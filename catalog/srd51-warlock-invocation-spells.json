@@ -1,0 +1,516 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-armor-of-shadows",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Доспех теней",
+        "en": "Armor of Shadows"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=48",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 48",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Можешь по желанию сотворять «Доспехи мага» на себя без расхода ячейки и материальных компонентов.",
+      "links": [
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:spell:mage-armor"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "По желанию · без ячейки · без материальных компонентов"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-ascendant-step",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Восходящий шаг",
+        "en": "Ascendant Step"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=48",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 48",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Требование: 9-й уровень колдуна.\n\nМожешь по желанию сотворять «Левитация» на себя без расхода ячейки и материальных компонентов.",
+      "links": [
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:spell:levitate"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "С 9-го уровня колдуна",
+          "По желанию · без ячейки · без материальных компонентов"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-beast-speech",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Речь зверей",
+        "en": "Beast Speech"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=48",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 48",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Можешь по желанию сотворять «Разговор с животными» без расхода ячейки.",
+      "links": [
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:spell:speak-with-animals"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "По желанию · без ячейки"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-bewitching-whispers",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Завораживающий шёпот",
+        "en": "Bewitching Whispers"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=48",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 48",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Требование: 7-й уровень колдуна.\n\nМожешь один раз сотворить «Принуждение», потратив ячейку Магии договора. После применения снова можешь использовать воззвание, когда завершишь продолжительный отдых.",
+      "links": [
+        "legacy:2014:mechanic:warlock-pact-magic",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:spell:compulsion"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "С 7-го уровня колдуна",
+          "Один раз за продолжительный отдых · ячейка Магии договора"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-dreadful-word",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Ужасное слово",
+        "en": "Dreadful Word"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=49",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 49",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Требование: 7-й уровень колдуна.\n\nМожешь один раз сотворить «Смятение», потратив ячейку Магии договора. После применения снова можешь использовать воззвание, когда завершишь продолжительный отдых.",
+      "links": [
+        "legacy:2014:mechanic:warlock-pact-magic",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:spell:confusion"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "С 7-го уровня колдуна",
+          "Один раз за продолжительный отдых · ячейка Магии договора"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-eldritch-sight",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Мистическое зрение",
+        "en": "Eldritch Sight"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=49",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 49",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Можешь по желанию сотворять «Обнаружение магии» без расхода ячейки.",
+      "links": [
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:spell:detect-magic"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "По желанию · без ячейки"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-fiendish-vigor",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дьявольская выносливость",
+        "en": "Fiendish Vigor"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=49",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 49",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Можешь по желанию сотворять «Псевдожизнь» на себя как заклинание 1-го круга без расхода ячейки и материальных компонентов.",
+      "links": [
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:spell:false-life"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "По желанию · без ячейки · без материальных компонентов"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-mask-of-many-faces",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Маска многих лиц",
+        "en": "Mask of Many Faces"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=49",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 49",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Можешь по желанию сотворять «Маскировка» без расхода ячейки.",
+      "links": [
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:spell:disguise-self"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "По желанию · без ячейки"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-master-of-myriad-forms",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Мастер бесчисленных обликов",
+        "en": "Master of Myriad Forms"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=49",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 49",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Требование: 15-й уровень колдуна.\n\nМожешь по желанию сотворять «Изменение облика» без расхода ячейки.",
+      "links": [
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:spell:alter-self"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "С 15-го уровня колдуна",
+          "По желанию · без ячейки"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-minions-of-chaos",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Слуги хаоса",
+        "en": "Minions of Chaos"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=49",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 49",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Требование: 9-й уровень колдуна.\n\nМожешь один раз сотворить «Призыв элементаля», потратив ячейку Магии договора. После применения снова можешь использовать воззвание, когда завершишь продолжительный отдых.",
+      "links": [
+        "legacy:2014:mechanic:warlock-pact-magic",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:spell:conjure-elemental"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "С 9-го уровня колдуна",
+          "Один раз за продолжительный отдых · ячейка Магии договора"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-mire-the-mind",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Трясина разума",
+        "en": "Mire the Mind"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=49",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 49",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Требование: 5-й уровень колдуна.\n\nМожешь один раз сотворить «Замедление», потратив ячейку Магии договора. После применения снова можешь использовать воззвание, когда завершишь продолжительный отдых.",
+      "links": [
+        "legacy:2014:mechanic:warlock-pact-magic",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:spell:slow"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "С 5-го уровня колдуна",
+          "Один раз за продолжительный отдых · ячейка Магии договора"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-misty-visions",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Туманные видения",
+        "en": "Misty Visions"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=49",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 49",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Можешь по желанию сотворять «Безмолвный образ» без расхода ячейки и материальных компонентов.",
+      "links": [
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:spell:silent-image"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "По желанию · без ячейки · без материальных компонентов"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-otherworldly-leap",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Потусторонний прыжок",
+        "en": "Otherworldly Leap"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=49",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 49",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Требование: 9-й уровень колдуна.\n\nМожешь по желанию сотворять «Прыжок» на себя без расхода ячейки и материальных компонентов.",
+      "links": [
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:spell:jump"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "С 9-го уровня колдуна",
+          "По желанию · без ячейки · без материальных компонентов"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-sculptor-of-flesh",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Скульптор плоти",
+        "en": "Sculptor of Flesh"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=50",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 50",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Требование: 7-й уровень колдуна.\n\nМожешь один раз сотворить «Превращение», потратив ячейку Магии договора. После применения снова можешь использовать воззвание, когда завершишь продолжительный отдых.",
+      "links": [
+        "legacy:2014:mechanic:warlock-pact-magic",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:spell:polymorph"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "С 7-го уровня колдуна",
+          "Один раз за продолжительный отдых · ячейка Магии договора"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-sign-of-ill-omen",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Знак дурного предзнаменования",
+        "en": "Sign of Ill Omen"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=50",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 50",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Требование: 5-й уровень колдуна.\n\nМожешь один раз сотворить «Проклятие», потратив ячейку Магии договора. После применения снова можешь использовать воззвание, когда завершишь продолжительный отдых.",
+      "links": [
+        "legacy:2014:mechanic:warlock-pact-magic",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:spell:bestow-curse"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "С 5-го уровня колдуна",
+          "Один раз за продолжительный отдых · ячейка Магии договора"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-thief-of-five-fates",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Вор пяти судеб",
+        "en": "Thief of Five Fates"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=50",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 50",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Можешь один раз сотворить «Порча», потратив ячейку Магии договора. После применения снова можешь использовать воззвание, когда завершишь продолжительный отдых.",
+      "links": [
+        "legacy:2014:mechanic:warlock-pact-magic",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:spell:bane"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Один раз за продолжительный отдых · ячейка Магии договора"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-visions-of-distant-realms",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Видения далёких миров",
+        "en": "Visions of Distant Realms"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=50",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 50",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Требование: 15-й уровень колдуна.\n\nМожешь по желанию сотворять «Магический глаз» без расхода ячейки.",
+      "links": [
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:spell:arcane-eye"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "С 15-го уровня колдуна",
+          "По желанию · без ячейки"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-whispers-of-the-grave",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Шёпот могилы",
+        "en": "Whispers of the Grave"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=50",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 50",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Требование: 9-й уровень колдуна.\n\nМожешь по желанию сотворять «Разговор с мёртвыми» без расхода ячейки.",
+      "links": [
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:spell:speak-with-dead"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "С 9-го уровня колдуна",
+          "По желанию · без ячейки"
+        ]
+      }
+    }
+  ]
+}
