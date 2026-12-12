@@ -1,0 +1,624 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:rogue-class",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Плут",
+        "en": "Rogue"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=39",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 39",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Кость хитов — к8 за уровень плута. На первом общем уровне максимум равен 8 + модификатор Телосложения. На последующих уровнях плута прибавляешь к максимуму 1к8 или фиксированные 5 и модификатор Телосложения по общему правилу повышения.\n\nНачальные владения: лёгкие доспехи, простое оружие, ручные арбалеты, длинные мечи, рапиры, короткие мечи и воровские инструменты. Спасброски Ловкости и Интеллекта. Выбери четыре навыка: Акробатика, Атлетика, Обман, Проницательность, Запугивание, Анализ, Внимательность, Выступление, Убеждение, Ловкость рук или Скрытность.\n\nПри старте плутом получаешь кожаный доспех, два кинжала и воровские инструменты. Выбери рапиру или короткий меч, затем короткий лук с колчаном и 20 стрелами или ещё один короткий меч. Выбери набор взломщика, подземельщика или путешественника. Снаряжение предыстории учитывается отдельно. При мультиклассе применяются отдельные правила владений.",
+      "links": [
+        "srd51:2014:item:thieves-tools",
+        "srd51:2014:mechanic:backgrounds",
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:rogue-expertise",
+        "srd51:2014:mechanic:rogue-level-progression",
+        "srd51:2014:mechanic:rogue-roguish-archetype",
+        "srd51:2014:mechanic:rogue-sneak-attack",
+        "srd51:2014:mechanic:weapon-proficiency"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Кость хитов к8 · Ловкость и Интеллект для спасбросков",
+          "Четыре начальных навыка · архетип на 3-м уровне"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:rogue-level-progression",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Развитие плута по уровням",
+        "en": "Rogue Level Progression"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=39",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 39",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Каждая строка показывает уровень плута, бонус мастерства для одноклассового персонажа, кости Скрытой атаки и новые умения. В мультиклассе бонус мастерства определяется общим уровнем персонажа, а кости — уровнем плута.\n\n1 / +2 / 1к6 / Компетентность, Скрытая атака, Воровской жаргон\n2 / +2 / 1к6 / Хитрое действие\n3 / +2 / 2к6 / Архетип плута\n4 / +2 / 2к6 / Увеличение характеристик\n5 / +3 / 3к6 / Невероятное уклонение\n6 / +3 / 3к6 / Компетентность\n7 / +3 / 4к6 / Увёртливость\n8 / +3 / 4к6 / Увеличение характеристик\n9 / +4 / 5к6 / Умение архетипа\n10 / +4 / 5к6 / Увеличение характеристик\n11 / +4 / 6к6 / Надёжный талант\n12 / +4 / 6к6 / Увеличение характеристик\n13 / +5 / 7к6 / Умение архетипа\n14 / +5 / 7к6 / Слепое чутьё\n15 / +5 / 8к6 / Изворотливый ум\n16 / +5 / 8к6 / Увеличение характеристик\n17 / +6 / 9к6 / Умение архетипа\n18 / +6 / 9к6 / Неуловимый\n19 / +6 / 10к6 / Увеличение характеристик\n20 / +6 / 10к6 / Удача",
+      "links": [
+        "srd51:2014:mechanic:proficiency-bonus",
+        "srd51:2014:mechanic:rogue-ability-score-improvement",
+        "srd51:2014:mechanic:rogue-blindsense",
+        "srd51:2014:mechanic:rogue-class",
+        "srd51:2014:mechanic:rogue-cunning-action",
+        "srd51:2014:mechanic:rogue-elusive",
+        "srd51:2014:mechanic:rogue-evasion",
+        "srd51:2014:mechanic:rogue-expertise",
+        "srd51:2014:mechanic:rogue-reliable-talent",
+        "srd51:2014:mechanic:rogue-roguish-archetype",
+        "srd51:2014:mechanic:rogue-slippery-mind",
+        "srd51:2014:mechanic:rogue-sneak-attack",
+        "srd51:2014:mechanic:rogue-stroke-of-luck",
+        "srd51:2014:mechanic:rogue-thieves-cant",
+        "srd51:2014:mechanic:rogue-uncanny-dodge"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "20 уровней · Скрытая атака от 1к6 до 10к6"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:rogue-expertise",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Компетентность",
+        "en": "Expertise"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=39",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 39",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 1-м уровне выбери два навыка, которыми владеешь, или один такой навык и владение воровскими инструментами. При проверке характеристики с использованием выбранного владения удвой бонус мастерства. На 6-м уровне выбери ещё два своих владения из навыков и воровских инструментов.",
+      "links": [
+        "srd51:2014:item:thieves-tools",
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:proficiency-bonus",
+        "srd51:2014:mechanic:rogue-class",
+        "srd51:2014:mechanic:rogue-level-progression"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Проверки с выбранным владением · двойной бонус мастерства"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:rogue-sneak-attack",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Скрытая атака",
+        "en": "Sneak Attack"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=39",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 39",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 1-го уровня один раз за ход при попадании по существу атакой фехтовальным или дальнобойным оружием можешь нанести дополнительный урон, если у броска атаки было преимущество. Преимущество не нужно, если в пределах 5 футов от цели есть другой её враг, он не недееспособен и на твоём броске атаки нет помехи. Начальный урон — 1к6. Бери число костей из строки уровня плута.",
+      "links": [
+        "srd51:2014:mechanic:advantage-and-disadvantage",
+        "srd51:2014:mechanic:incapacitated",
+        "srd51:2014:mechanic:melee-weapon-properties",
+        "srd51:2014:mechanic:ranged-weapon-properties",
+        "srd51:2014:mechanic:rogue-class",
+        "srd51:2014:mechanic:rogue-level-progression"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Один раз за ход · попадание фехтовальным или дальнобойным оружием"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:rogue-thieves-cant",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Воровской жаргон",
+        "en": "Thieves’ Cant"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=39",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 39–40",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 1-го уровня умеешь прятать сообщения в обычной беседе. Их понимает только тот, кто знает жаргон. Передача такой фразы занимает в четыре раза больше времени, чем прямое сообщение. Ты также читаешь тайные знаки о местной опасности, территории гильдии, добыче, лёгких целях или безопасном убежище.",
+      "links": [
+        "srd51:2014:mechanic:rogue-class",
+        "srd51:2014:mechanic:rogue-level-progression"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Скрытые фразы и тайные знаки"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:rogue-cunning-action",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Хитрое действие",
+        "en": "Cunning Action"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=40",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 40",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Со 2-го уровня в каждый свой ход боя можешь потратить бонусное действие на Рывок, Отход или действие «Спрятаться». Все три варианта используют твоё обычное бонусное действие. «Быстрые руки» Вора добавляют к этому выбору свои варианты.",
+      "links": [
+        "srd51:2014:mechanic:bonus-actions",
+        "srd51:2014:mechanic:hide-action",
+        "srd51:2014:mechanic:rogue-class",
+        "srd51:2014:mechanic:rogue-fast-hands"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Рывок, Отход или «Спрятаться» бонусным действием"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:rogue-roguish-archetype",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Архетип плута",
+        "en": "Roguish Archetype"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=40",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 40",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Выбери архетип на 3-м уровне плута. Он даёт умения на 3-м, 9-м, 13-м и 17-м уровнях. Из этого раздела SRD в справочнике доступен Вор.",
+      "links": [
+        "srd51:2014:mechanic:rogue-class",
+        "srd51:2014:mechanic:rogue-level-progression",
+        "srd51:2014:mechanic:rogue-thief"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Уровни архетипа 3, 9, 13 и 17"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:rogue-ability-score-improvement",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Увеличение характеристик плута",
+        "en": "Rogue Ability Score Improvement"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=40",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 40",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 4-м, 8-м, 10-м, 12-м, 16-м и 19-м уровнях плута выбери одну характеристику, чтобы увеличить её на 2, или две разные, чтобы увеличить каждую на 1. Этим умением нельзя поднять характеристику выше 20.",
+      "links": [
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:rogue-class",
+        "srd51:2014:mechanic:rogue-level-progression"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+2 к одной или +1 к двум · максимум 20"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:rogue-uncanny-dodge",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Невероятное уклонение",
+        "en": "Uncanny Dodge"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=40",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 40",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 5-го уровня, когда видимый тобой атакующий попадает по тебе атакой, можешь реакцией уменьшить вдвое урон этой атаки по тебе.",
+      "links": [
+        "srd51:2014:mechanic:reactions",
+        "srd51:2014:mechanic:rogue-class",
+        "srd51:2014:mechanic:rogue-evasion"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Реакция на попадание видимого атакующего · половина урона"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:rogue-evasion",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Увёртливость",
+        "en": "Evasion"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=40",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 40",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 7-го уровня, если эффект позволяет пройти спасбросок Ловкости, чтобы получить половину урона, при успехе ты не получаешь урона, а при провале получаешь половину.",
+      "links": [
+        "srd51:2014:mechanic:rogue-class",
+        "srd51:2014:mechanic:rogue-uncanny-dodge",
+        "srd51:2014:mechanic:saving-throws"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Спасбросок Ловкости на половину урона · успех 0, провал ½"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:rogue-reliable-talent",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Надёжный талант",
+        "en": "Reliable Talent"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=40",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 40",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 11-го уровня, когда к проверке характеристики ты можешь прибавить бонус мастерства, результат к20 от 1 до 9 можно считать равным 10. Модификаторы проверки применяются затем.",
+      "links": [
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:proficiency-bonus",
+        "srd51:2014:mechanic:rogue-class",
+        "srd51:2014:mechanic:rogue-expertise"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Проверка с бонусом мастерства · к20 от 1 до 9 считается 10"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:rogue-blindsense",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Слепое чутьё",
+        "en": "Blindsense"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=40",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 40",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 14-го уровня, пока ты способен слышать, знаешь местоположение любого скрытого или невидимого существа в пределах 10 футов от тебя.",
+      "links": [
+        "srd51:2014:mechanic:hide-action",
+        "srd51:2014:mechanic:rogue-class",
+        "srd51:2014:mechanic:vision-light"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Пока способен слышать · местоположение в пределах 10 футов"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:rogue-slippery-mind",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изворотливый ум",
+        "en": "Slippery Mind"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=40",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 40",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 15-м уровне получаешь владение спасбросками Мудрости.",
+      "links": [
+        "srd51:2014:mechanic:rogue-class",
+        "srd51:2014:mechanic:saving-throws"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Владение спасбросками Мудрости"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:rogue-elusive",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Неуловимый",
+        "en": "Elusive"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=40",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 40",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 18-го уровня броски атак по тебе не получают преимущества, пока ты не недееспособен.",
+      "links": [
+        "srd51:2014:mechanic:advantage-and-disadvantage",
+        "srd51:2014:mechanic:incapacitated",
+        "srd51:2014:mechanic:rogue-class"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Пока дееспособен · атаки по тебе без преимущества"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:rogue-stroke-of-luck",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Удача",
+        "en": "Stroke of Luck"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=40",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 40",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 20-го уровня можешь превратить промах своей атаки по цели в пределах дистанции в попадание. Вместо этого, если провалил проверку характеристики, можешь считать результат к20 равным 20. После любого из этих вариантов нужен короткий или продолжительный отдых.",
+      "links": [
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:rogue-class",
+        "srd51:2014:mechanic:short-rest"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Попадание вместо промаха или к20 = 20 при провале проверки · один раз до отдыха"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:rogue-thief",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Вор",
+        "en": "Thief"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=40",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 40–41",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Вор — архетип плута с умениями на 3-м, 9-м, 13-м и 17-м уровнях. На 3-м уровне получаешь «Быстрые руки» и «Работу на втором этаже», на 9-м — «Высокую скрытность», на 13-м — «Использование магических устройств», на 17-м — «Воровские рефлексы».",
+      "links": [
+        "srd51:2014:mechanic:rogue-class",
+        "srd51:2014:mechanic:rogue-fast-hands",
+        "srd51:2014:mechanic:rogue-roguish-archetype",
+        "srd51:2014:mechanic:rogue-second-story-work",
+        "srd51:2014:mechanic:rogue-supreme-sneak",
+        "srd51:2014:mechanic:rogue-thiefs-reflexes",
+        "srd51:2014:mechanic:rogue-use-magic-device"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Пять умений · уровни 3, 3, 9, 13 и 17"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:rogue-fast-hands",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Быстрые руки",
+        "en": "Fast Hands"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=40",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 40–41, 207",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 3-го уровня Вора бонусное действие от «Хитрого действия» подходит также для проверки Ловкости (Ловкость рук), обезвреживания ловушки или взлома замка воровскими инструментами либо действия «Использование предмета». Если для активации магического предмета нужно действие, такая активация не относится к действию «Использование предмета».",
+      "links": [
+        "srd51:2014:item:thieves-tools",
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:activating-magic-items",
+        "srd51:2014:mechanic:bonus-actions",
+        "srd51:2014:mechanic:rogue-cunning-action",
+        "srd51:2014:mechanic:rogue-thief"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Ловкость рук, ловушка, замок или Использование предмета · бонусное действие"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:rogue-second-story-work",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Работа на втором этаже",
+        "en": "Second-Story Work"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=41",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 41",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 3-го уровня Вора лазание не требует дополнительного перемещения. При прыжке с разбега прибавляй к его дистанции столько футов, сколько составляет твой модификатор Ловкости.",
+      "links": [
+        "srd51:2014:mechanic:climbing-swimming",
+        "srd51:2014:mechanic:jumping",
+        "srd51:2014:mechanic:rogue-thief"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Лазание без дополнительного перемещения · прибавка к прыжку с разбега"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:rogue-supreme-sneak",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Высокая скрытность",
+        "en": "Supreme Sneak"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=41",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 41",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 9-го уровня Вора получаешь преимущество на проверку Ловкости (Скрытность), если в тот же ход перемещаешься не дальше половины своей скорости.",
+      "links": [
+        "srd51:2014:mechanic:advantage-and-disadvantage",
+        "srd51:2014:mechanic:hide-action",
+        "srd51:2014:mechanic:rogue-thief"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Преимущество на Скрытность · перемещение не дальше половины скорости"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:rogue-use-magic-device",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Использование магических устройств",
+        "en": "Use Magic Device"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=41",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 41",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 13-го уровня Вора при использовании магических предметов игнорируешь требования к классу, расе и уровню. Другие условия конкретного предмета продолжают действовать.",
+      "links": [
+        "srd51:2014:mechanic:rogue-fast-hands",
+        "srd51:2014:mechanic:rogue-thief"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Игнорируются требования к классу, расе и уровню"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:rogue-thiefs-reflexes",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Воровские рефлексы",
+        "en": "Thief’s Reflexes"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=41",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 41",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 17-го уровня Вора в первом раунде боя можешь совершить два хода. Первый ход идёт по твоей обычной инициативе, второй — по твоей инициативе минус 10. Если застигнут врасплох, применить умение нельзя.",
+      "links": [
+        "srd51:2014:mechanic:initiative",
+        "srd51:2014:mechanic:order-of-combat",
+        "srd51:2014:mechanic:rogue-thief",
+        "srd51:2014:mechanic:surprise"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Два хода в первом раунде · второй при инициативе −10"
+        ]
+      }
+    }
+  ]
+}
