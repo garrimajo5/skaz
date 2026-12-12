@@ -40,6 +40,29 @@ node scripts/verify-catalog-input-hashes.mjs
 
 Повторное извлечение оглавлений: `python scripts/extract-race-toc-evidence.py --directory <каталог трёх HTML twbtw/ggtr/pota> --output <новый JSON>`. HTML временные вне Git. Это извлечение ранее полученных официальных страниц, не средство обхода доступа.
 
+## Равника и Терос
+
+[Снимок оглавлений](../catalog/ravnica-theros-race-toc-2014.json) фиксирует две главы создания героя. У каждой строки указаны книга и её ссылка на раздел. У Равники восемь заголовков между *Races* и *Classes by Guild*. У Тероса шесть между *Races* и *Subclass Options*. Во втором томе Leonin, Satyr и Triton также имеют одноимённые подразделы главы *Friends and Foes*. Разбор сохраняет эти три ссылки отдельно. [Оглавление Равники](https://www.dndbeyond.com/sources/dnd/ggtr) · [оглавление Тероса](https://www.dndbeyond.com/sources/dnd/moot).
+
+| Книга | В главе создания героя | Под собственным заголовком книги в текущем индексе видов |
+| --- | --- | --- |
+| Guildmasters’ Guide to Ravnica, источник 112 | Human, Elf, Centaur, Goblin, Loxodon, Minotaur, Simic Hybrid, Vedalken | Centaur, Loxodon, Minotaur, Simic Hybrid, Vedalken |
+| Mythic Odysseys of Theros, источник 121 | Human, Centaur, Leonin, Minotaur, Satyr, Triton | Leonin, Satyr |
+
+Числа относятся к двум разным источникам свидетельств. Например, кентавр и минотавр есть в обоих оглавлениях. Цифровые карточки [67624](https://www.dndbeyond.com/species/67624-centaur) и [67599](https://www.dndbeyond.com/species/67599-minotaur) в индексе подписаны Равникой. [Редакционная статья издателя о Теросе](https://www.dndbeyond.com/posts/821-welcome-to-theros) прямо подтверждает первую публикацию этих двух вариантов в Равнике. Это основание планировать сравнение двух изданий, сохраняя различие от выпущенных вариантов MotM. В Теросе собственные цифровые ссылки имеют [леонин 410992](https://www.dndbeyond.com/species/410992-leonin) и [сатир 410993](https://www.dndbeyond.com/species/410993-satyr). [Индекс видов издателя](https://www.dndbeyond.com/species).
+
+Тритон присутствует в главе Тероса. Текущий индекс выводит старую цифровую карточку [31](https://www.dndbeyond.com/species/31-triton) под Воло. Издатель подтвердил перенос тёмного зрения из Тероса в исправление Воло. Эррата v3.0 также уточняет отдельное восстановление заклинаний и формулировку сопротивления холоду. Одного этого свидетельства недостаточно для объединения редакций. [Сообщение издателя](https://www.dndbeyond.com/forums/d-d-beyond-general/release-issues-support/69382-mythic-odysseys-of-theros-issues-and-support) · [эррата Воло v3.0, с. 1](https://media.wizards.com/2021/dnd/downloads/VGtM-Errata.pdf#page=1).
+
+Публичные оглавления получены с HTTP 200. Переходы к полным главам и выбранным карточкам требуют издательского доступа. Сохранены только названия, адреса и контрольные суммы оглавлений. Следующий шаг при доступе к книгам — построчно сверить кентавра и минотавра Равники и Тероса, затем отдельно проверить отличия тёмного зрения, магии и ограничений тритона в каждом издании. Исторические наблюдения без источника и знаменатель каталога сохраняют прежний статус.
+
+```sh
+python -B scripts/extract-race-toc-evidence.py --ravnica-theros --directory <каталог с ggtr.html и moot.html> --output <новый JSON>
+python -B -m unittest discover -s tests -p test_race_toc_evidence.py
+node --test tests/other-race-version-proposals.test.mjs tests/catalog-input-hashes.test.mjs
+```
+
+Повторное извлечение из тех же снимков побайтно совпало. Проверка отклоняет неверный якорь, смену главы, изменённый набор заголовков, пропавшую границу и неоднозначный раздел. Прежний режим извлечения использует тот же формат. Код приложения и карточки СКАЗ этим шагом не менялись.
+
 ## Передача
 
 Независимые content/QA должны сверить17подтверждённых атрибуций с первичными метаданными и пять неполных групп. Геймдизайнер принимает принцип отдельного выбора версий без автоматической миграции. Полные тексты/варианты/перевод/права остаются открытыми, denominator не меняется. Браузер/Android/выпуск приложения к этому слою неприменимы; #77/M0 не закрывать.

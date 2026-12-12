@@ -1,0 +1,119 @@
+{
+  "schemaVersion": 1,
+  "checkedOn": "2026-12-13",
+  "status": "selected-publication-headings-not-full-rules",
+  "sources": [
+    {
+      "sourceId": "112",
+      "book": "ggtr",
+      "title": "Guildmasters' Guide to Ravnica",
+      "url": "https://www.dndbeyond.com/sources/dnd/ggtr",
+      "htmlSha256": "abd1770e309ba19f110f5f0b0337a79dd756fede4e0c00924c43004cae229a93",
+      "chapterUrl": "https://www.dndbeyond.com/compendium/rules/ggtr/character-creation",
+      "sectionUrl": "https://www.dndbeyond.com/compendium/rules/ggtr/character-creation#Races",
+      "sameNamesInFriendsAndFoes": [],
+      "records": [
+        {
+          "name": "human",
+          "heading": "Human",
+          "targetUrl": "https://www.dndbeyond.com/compendium/rules/ggtr/character-creation#Human"
+        },
+        {
+          "name": "elf",
+          "heading": "Elf",
+          "targetUrl": "https://www.dndbeyond.com/compendium/rules/ggtr/character-creation#Elf"
+        },
+        {
+          "name": "centaur",
+          "heading": "Centaur",
+          "targetUrl": "https://www.dndbeyond.com/compendium/rules/ggtr/character-creation#Centaur"
+        },
+        {
+          "name": "goblin",
+          "heading": "Goblin",
+          "targetUrl": "https://www.dndbeyond.com/compendium/rules/ggtr/character-creation#Goblin"
+        },
+        {
+          "name": "loxodon",
+          "heading": "Loxodon",
+          "targetUrl": "https://www.dndbeyond.com/compendium/rules/ggtr/character-creation#Loxodon"
+        },
+        {
+          "name": "minotaur",
+          "heading": "Minotaur",
+          "targetUrl": "https://www.dndbeyond.com/compendium/rules/ggtr/character-creation#Minotaur"
+        },
+        {
+          "name": "simic-hybrid",
+          "heading": "Simic Hybrid",
+          "targetUrl": "https://www.dndbeyond.com/compendium/rules/ggtr/character-creation#SimicHybrid"
+        },
+        {
+          "name": "vedalken",
+          "heading": "Vedalken",
+          "targetUrl": "https://www.dndbeyond.com/compendium/rules/ggtr/character-creation#Vedalken"
+        }
+      ]
+    },
+    {
+      "sourceId": "121",
+      "book": "moot",
+      "title": "Mythic Odysseys of Theros",
+      "url": "https://www.dndbeyond.com/sources/dnd/moot",
+      "htmlSha256": "237b67f776fc0bad802ee7006b1c70926a097d0fc55acbeacc2209d7aa070a94",
+      "chapterUrl": "https://www.dndbeyond.com/sources/moot/character-creation",
+      "sectionUrl": "https://www.dndbeyond.com/sources/moot/character-creation#Races",
+      "sameNamesInFriendsAndFoes": [
+        {
+          "heading": "Leonin",
+          "targetUrl": "https://www.dndbeyond.com/sources/moot/friends-and-foes#Leonin"
+        },
+        {
+          "heading": "Satyr",
+          "targetUrl": "https://www.dndbeyond.com/sources/moot/friends-and-foes#Satyr"
+        },
+        {
+          "heading": "Triton",
+          "targetUrl": "https://www.dndbeyond.com/sources/moot/friends-and-foes#Triton"
+        }
+      ],
+      "records": [
+        {
+          "name": "human",
+          "heading": "Human",
+          "targetUrl": "https://www.dndbeyond.com/sources/moot/character-creation#Human"
+        },
+        {
+          "name": "centaur",
+          "heading": "Centaur",
+          "targetUrl": "https://www.dndbeyond.com/sources/moot/character-creation#Centaur"
+        },
+        {
+          "name": "leonin",
+          "heading": "Leonin",
+          "targetUrl": "https://www.dndbeyond.com/sources/moot/character-creation#Leonin"
+        },
+        {
+          "name": "minotaur",
+          "heading": "Minotaur",
+          "targetUrl": "https://www.dndbeyond.com/sources/moot/character-creation#Minotaur"
+        },
+        {
+          "name": "satyr",
+          "heading": "Satyr",
+          "targetUrl": "https://www.dndbeyond.com/sources/moot/character-creation#Satyr"
+        },
+        {
+          "name": "triton",
+          "heading": "Triton",
+          "targetUrl": "https://www.dndbeyond.com/sources/moot/character-creation#Triton"
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Contents headings establish publication attribution only.",
+    "The character creation chapters require publisher access.",
+    "An absent heading is unresolved evidence, not proof a book lacks the race."
+  ]
+}

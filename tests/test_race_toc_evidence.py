@@ -25,4 +25,33 @@ class RaceTocTests(unittest.TestCase):
         raw=b'<h1>Guildmasters&#39; Guide to Ravnica</h1><a href="/compendium/rules/ggtr/character-creation#Centaur"><span>Centaur</span></a><a href="/sources/dnd/ggtr/character-creation#Minotaur">Minotaur</a>'
         self.assertEqual(len(m.extract(raw,'ggtr')['records']),2)
 
+    def theros_html(self):
+        chapter = '/sources/moot/character-creation'
+        races = ['Human', 'Centaur', 'Leonin', 'Minotaur', 'Satyr', 'Triton']
+        headings = [(chapter, 'Ch. 1: Character Creation'), (chapter+'#Races', 'Races'),
+                    *[(chapter+'#'+race, race) for race in races],
+                    (chapter+'#SubclassOptions', 'Subclass Options'),
+                    ('/sources/moot/friends-and-foes#Satyr', 'Satyr')]
+        return ('<h1>Mythic Odysseys of Theros</h1>' +
+                ''.join(f'<a href="{url}">{name}</a>' for url, name in headings)).encode()
+
+    def test_creation_chapter_excludes_same_names_in_other_chapter(self):
+        evidence = m.extract(self.theros_html(), 'moot', settings=True)
+        self.assertEqual(len(evidence['records']), 6)
+        self.assertEqual(evidence['sectionUrl'], 'https://www.dndbeyond.com/sources/moot/character-creation#Races')
+        self.assertTrue(all('/character-creation#' in entry['targetUrl'] for entry in evidence['records']))
+        self.assertEqual(evidence['sameNamesInFriendsAndFoes'], [
+            {'heading': 'Satyr', 'targetUrl': 'https://www.dndbeyond.com/sources/moot/friends-and-foes#Satyr'},
+        ])
+
+    def test_requires_exact_heading_order_and_scope(self):
+        raw = self.theros_html()
+        for changed in [raw.replace(b'#Centaur', b'#Minotaur'),
+                        raw.replace(b'/character-creation#Centaur', b'/friends-and-foes#Centaur'),
+                        raw.replace(b'>Races<', b'>Other<'),
+                        raw.replace(b'>Satyr<', b'>Other<'),
+                        raw.replace(b'#Triton">Triton', b'#Triton">Ravnica optional variant')]:
+            with self.assertRaises(ValueError):
+                m.extract(changed, 'moot', settings=True)
+
 if __name__ == '__main__': unittest.main()
