@@ -1,0 +1,445 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-agonizing-blast",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Мучительный взрыв",
+        "en": "Agonizing Blast"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=48",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 48",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Требование: заговор «Мистический заряд».\n\nКогда попадаешь лучом «Мистического заряда», прибавь свой модификатор Харизмы к урону этого попадания.",
+      "links": [
+        "srd51:2014:mechanic:damage-rolls",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:mechanic:warlock-invocation-index",
+        "srd51:2014:spell:eldritch-blast"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Модификатор Харизмы к урону попадания «Мистическим зарядом»"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-beguiling-influence",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Обманчивое влияние",
+        "en": "Beguiling Influence"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=48",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 48",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Получаешь владение навыками Обман и Убеждение.",
+      "links": [
+        "srd51:2014:mechanic:charisma-checks",
+        "srd51:2014:mechanic:skills-and-abilities",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:mechanic:warlock-invocation-index"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Владение Обманом и Убеждением"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-chains-of-carceri",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Цепи Карцери",
+        "en": "Chains of Carceri"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=49",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 49",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Требования: 15-й уровень колдуна и Договор цепи.\n\nПо желанию можешь сотворять «Удержание чудовища» без расхода ячейки и материальных компонентов. При таком сотворении цель должна быть небожителем, исчадием или элементалем. На то же существо этим воззванием можно подействовать повторно после продолжительного отдыха. До отдыха можно выбрать другое подходящее существо.",
+      "links": [
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:pact-of-the-chain",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:mechanic:warlock-invocation-index",
+        "srd51:2014:spell:hold-monster"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "По желанию · без ячейки и материальных компонентов",
+          "Одна и та же цель · повтор после продолжительного отдыха"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-devils-sight",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дьявольское зрение",
+        "en": "Devil’s Sight"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=49",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 49",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Ты нормально видишь в темноте, включая магическую, на расстоянии до 120 футов.",
+      "links": [
+        "srd51:2014:mechanic:darkvision",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:mechanic:warlock-invocation-index",
+        "srd51:2014:spell:darkness"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Нормальное зрение в обычной и магической темноте до 120 футов"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-eldritch-spear",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Мистическое копьё",
+        "en": "Eldritch Spear"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=49",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 49",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Требование: заговор «Мистический заряд».\n\nКогда сотворяешь «Мистический заряд», его дистанция составляет 300 футов.",
+      "links": [
+        "legacy:2014:mechanic:spell-targeting",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:mechanic:warlock-invocation-index",
+        "srd51:2014:spell:eldritch-blast"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Дистанция «Мистического заряда» 300 футов"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-eyes-of-the-rune-keeper",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Глаза хранителя рун",
+        "en": "Eyes of the Rune Keeper"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=49",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 49",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Можешь читать любые письмена.",
+      "links": [
+        "srd51:2014:mechanic:character-languages",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:mechanic:warlock-invocation-index"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Позволяет читать любые письмена"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-gaze-of-two-minds",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Взгляд двух умов",
+        "en": "Gaze of Two Minds"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=49",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 49",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Действием можешь коснуться согласного гуманоидного существа и воспринимать мир его чувствами до конца твоего следующего хода. Пока вы на одном плане, можешь в последующие ходы тратить действие, чтобы продлить связь до конца следующего своего хода.\n\nПри таком восприятии доступны особые чувства этого существа. По отношению к собственному окружению ты ослеплён и оглох.",
+      "links": [
+        "srd51:2014:mechanic:blinded",
+        "srd51:2014:mechanic:deafened",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:mechanic:warlock-invocation-index"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Действие · согласный гуманоид",
+          "Продление действием, пока вы на одном плане"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-lifedrinker",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Пьющий жизнь",
+        "en": "Lifedrinker"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=49",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 49",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Требования: 12-й уровень колдуна и Договор клинка.\n\nКогда попадаешь по существу оружием договора, цель получает дополнительный некротический урон, равный твоему модификатору Харизмы, минимум 1.",
+      "links": [
+        "srd51:2014:mechanic:damage-rolls",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:mechanic:warlock-invocation-index",
+        "srd51:2014:mechanic:warlock-pact-of-the-blade"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Дополнительный некротический урон при попадании оружием договора"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-one-with-shadows",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Единство с тенями",
+        "en": "One with Shadows"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=49",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 49",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Требование: 5-й уровень колдуна.\n\nВ области тусклого света или темноты можешь действием стать невидимым. Невидимость длится, пока ты не переместишься, не совершишь действие или не используешь реакцию.",
+      "links": [
+        "srd51:2014:mechanic:darkvision",
+        "srd51:2014:mechanic:invisible",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:mechanic:warlock-invocation-index"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Действие в тусклом свете или темноте",
+          "Действует до перемещения, действия или реакции"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-repelling-blast",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Отталкивающий взрыв",
+        "en": "Repelling Blast"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=49",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 49",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Требование: заговор «Мистический заряд».\n\nКогда попадаешь «Мистическим зарядом» по существу, можешь оттолкнуть его на расстояние до 10 футов по прямой от себя.",
+      "links": [
+        "srd51:2014:mechanic:attack-rolls",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:mechanic:warlock-invocation-index",
+        "srd51:2014:spell:eldritch-blast"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "При попадании · оттолкни до 10 футов по прямой"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-thirsting-blade",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Жаждущий клинок",
+        "en": "Thirsting Blade"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=50",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 50",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Требования: 5-й уровень колдуна и Договор клинка.\n\nКогда на своём ходу совершаешь действие Атака, можешь атаковать оружием договора дважды вместо одного раза. Совмещение с «Дополнительной атакой» описано в общем правиле классовых умений при мультиклассе.",
+      "links": [
+        "srd51:2014:mechanic:multiclass-feature-exceptions",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:mechanic:warlock-invocation-index",
+        "srd51:2014:mechanic:warlock-pact-of-the-blade"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Действие Атака на своём ходу · две атаки оружием договора"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-voice-of-the-chain-master",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Голос хозяина цепи",
+        "en": "Voice of the Chain Master"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=50",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 50",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Требование: Договор цепи.\n\nМожешь телепатически общаться со своим фамильяром и воспринимать мир его чувствами, пока вы на одном плане. Когда воспринимаешь мир его чувствами, можешь говорить через фамильяра своим голосом, даже если фамильяр обычно не способен говорить.",
+      "links": [
+        "srd51:2014:mechanic:pact-of-the-chain",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:mechanic:warlock-invocation-index",
+        "srd51:2014:spell:find-familiar"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Телепатия и чувства фамильяра на одном плане",
+          "Можно говорить через фамильяра своим голосом"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-witch-sight",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Ведьминское зрение",
+        "en": "Witch Sight"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=50",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 50",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Требование: 15-й уровень колдуна.\n\nВидишь истинный облик перевёртыша или существа, скрытого магией Иллюзии или Преобразования, если оно находится в пределах 30 футов и в твоей прямой видимости.",
+      "links": [
+        "srd51:2014:mechanic:darkvision",
+        "srd51:2014:mechanic:schools-of-magic",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:mechanic:warlock-invocation-index"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Истинный облик видимой цели в пределах 30 футов"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:warlock-invocation-index",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Все воззвания колдуна",
+        "en": "Warlock Invocation Index"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=48",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 48–50",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Здесь собраны все 32 воззвания колдуна, приведённые в SRD 5.1. Выбери карточку в списке связанных материалов. В ней указаны условия выбора, доступные цели, расход ячейки и восстановление, когда они применимы. Уровень в требованиях означает уровень колдуна. Число выбираемых воззваний и возможность замены при повышении описаны в отдельном общем правиле.",
+      "links": [
+        "srd51:2014:mechanic:warlock-book-of-ancient-secrets",
+        "srd51:2014:mechanic:warlock-eldritch-invocations",
+        "srd51:2014:mechanic:warlock-invocation-agonizing-blast",
+        "srd51:2014:mechanic:warlock-invocation-armor-of-shadows",
+        "srd51:2014:mechanic:warlock-invocation-ascendant-step",
+        "srd51:2014:mechanic:warlock-invocation-beast-speech",
+        "srd51:2014:mechanic:warlock-invocation-beguiling-influence",
+        "srd51:2014:mechanic:warlock-invocation-bewitching-whispers",
+        "srd51:2014:mechanic:warlock-invocation-chains-of-carceri",
+        "srd51:2014:mechanic:warlock-invocation-devils-sight",
+        "srd51:2014:mechanic:warlock-invocation-dreadful-word",
+        "srd51:2014:mechanic:warlock-invocation-eldritch-sight",
+        "srd51:2014:mechanic:warlock-invocation-eldritch-spear",
+        "srd51:2014:mechanic:warlock-invocation-eyes-of-the-rune-keeper",
+        "srd51:2014:mechanic:warlock-invocation-fiendish-vigor",
+        "srd51:2014:mechanic:warlock-invocation-gaze-of-two-minds",
+        "srd51:2014:mechanic:warlock-invocation-lifedrinker",
+        "srd51:2014:mechanic:warlock-invocation-mask-of-many-faces",
+        "srd51:2014:mechanic:warlock-invocation-master-of-myriad-forms",
+        "srd51:2014:mechanic:warlock-invocation-minions-of-chaos",
+        "srd51:2014:mechanic:warlock-invocation-mire-the-mind",
+        "srd51:2014:mechanic:warlock-invocation-misty-visions",
+        "srd51:2014:mechanic:warlock-invocation-one-with-shadows",
+        "srd51:2014:mechanic:warlock-invocation-otherworldly-leap",
+        "srd51:2014:mechanic:warlock-invocation-repelling-blast",
+        "srd51:2014:mechanic:warlock-invocation-sculptor-of-flesh",
+        "srd51:2014:mechanic:warlock-invocation-sign-of-ill-omen",
+        "srd51:2014:mechanic:warlock-invocation-thief-of-five-fates",
+        "srd51:2014:mechanic:warlock-invocation-thirsting-blade",
+        "srd51:2014:mechanic:warlock-invocation-visions-of-distant-realms",
+        "srd51:2014:mechanic:warlock-invocation-voice-of-the-chain-master",
+        "srd51:2014:mechanic:warlock-invocation-whispers-of-the-grave",
+        "srd51:2014:mechanic:warlock-invocation-witch-sight",
+        "srd51:2014:mechanic:warlock-level-progression"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "32 воззвания из SRD 5.1"
+        ]
+      }
+    }
+  ]
+}
