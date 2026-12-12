@@ -1,0 +1,249 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-battle-smith-specialty",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изобретатель Таши: Боевой кузнец",
+        "en": "Tasha Artificer Battle Smith"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Боевой кузнец",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Battle Smith, Tool Proficiency; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Боевого кузнеца Таши в 5e14."
+      },
+      "text": "Боевой кузнец — специальность, которую можно выбрать с 3-го уровня изобретателя. Специальность даёт владение инструментами кузнеца. Если у тебя уже есть это владение, получи владение другим набором ремесленных инструментов на выбор.\n\nВ начале доступны всегда подготовленные заклинания, Боевая готовность и Стальной защитник. Дальнейшие умения открываются на 5-м, 9-м и 15-м уровнях изобретателя.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-battle-smith-arcane-jolt",
+        "legacy:2014:mechanic:artificer-tasha-battle-smith-battle-ready",
+        "legacy:2014:mechanic:artificer-tasha-battle-smith-extra-attack",
+        "legacy:2014:mechanic:artificer-tasha-battle-smith-improved-defender",
+        "legacy:2014:mechanic:artificer-tasha-battle-smith-spell-table",
+        "legacy:2014:mechanic:artificer-tasha-battle-smith-steel-defender",
+        "legacy:2014:mechanic:artificer-tasha-class",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "srd51:2014:item:smiths-tools"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "3-й уровень · инструменты кузнеца или другой набор ремесленника, если владение уже есть"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-battle-smith-spell-table",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изобретатель Таши: заклинания Боевого кузнеца",
+        "en": "Tasha Artificer Battle Smith Spells"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Боевой кузнец",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Battle Smith Spells; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Боевого кузнеца Таши в 5e14."
+      },
+      "text": "Пары из таблицы становятся всегда подготовленными на указанном уровне изобретателя. Они считаются твоими заклинаниями изобретателя и идут сверх обычного числа подготовленных заклинаний. При сотворении действуют обычные правила, включая расход ячейки.\n\nУровень изобретателя / заклинания\n3 / Щит и Героизм\n5 / Клеймящая кара и Охраняющая связь\n9 / Аура живучести и Призыв заграждения\n13 / Аура очищения и Огненный щит\n17 / Изгоняющая кара и Множественное лечение ран",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-battle-smith-specialty",
+        "legacy:2014:mechanic:artificer-tasha-class",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "legacy:2014:mechanic:artificer-tasha-multiclass-preparation",
+        "legacy:2014:mechanic:spell-slots",
+        "phb:2014:spell:aura-of-purity",
+        "phb:2014:spell:aura-of-vitality",
+        "phb:2014:spell:banishing-smite",
+        "phb:2014:spell:conjure-barrage",
+        "srd51:2014:spell:branding-smite",
+        "srd51:2014:spell:fire-shield",
+        "srd51:2014:spell:heroism",
+        "srd51:2014:spell:mass-cure-wounds",
+        "srd51:2014:spell:shield",
+        "srd51:2014:spell:warding-bond"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Пять пар · всегда подготовлены · уровни изобретателя 3 / 5 / 9 / 13 / 17"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-battle-smith-battle-ready",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Боевой кузнец: Боевая готовность",
+        "en": "Tasha Battle Smith Battle Ready"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Боевой кузнец",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Battle Ready; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Боевого кузнеца Таши в 5e14."
+      },
+      "text": "С 3-го уровня изобретателя ты владеешь воинским оружием. Для броска атаки и урона магическим оружием можно заменить модификатор Силы или Ловкости своим модификатором Интеллекта. Выбор касается конкретной атаки. С обычным оружием этот выбор не появляется.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-battle-smith-specialty"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "3-й уровень · владение воинским оружием",
+          "Магическое оружие · можно выбрать Интеллект для атаки и урона"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-battle-smith-steel-defender",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Боевой кузнец: Стальной защитник",
+        "en": "Tasha Battle Smith Steel Defender"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Боевой кузнец",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Steel Defender; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Боевого кузнеца Таши в 5e14."
+      },
+      "text": "На 3-м уровне изобретателя у тебя появляется дружелюбный конструкт. Выбери его вид и две или четыре ноги. Эти решения не меняют параметры.\n\nЗащитник делит твою инициативу и ходит сразу после тебя. Перемещаться и использовать реакцию он может самостоятельно. По умолчанию его действие — Уклонение. Своим бонусным действием в свой ход можно приказать ему совершить другое действие из его блока или доступное ему обычное действие. Пока ты недееспособен, он сам выбирает действие.\n\n«Починка» восстанавливает ему 2к6 хитов. Если со смерти защитника прошло не больше часа, находясь в пределах 5 футов от него, используй действие и инструменты кузнеца, потрать ячейку 1-го круга или выше. Через минуту защитник возвращается с полными хитами. В конце продолжительного отдыха с инструментами кузнеца можно сделать нового. Прежний при замене погибает. Защитник также погибает, если погибаешь ты.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-battle-smith-specialty",
+        "legacy:2014:mechanic:artificer-tasha-battle-smith-steel-defender-stat-block",
+        "srd51:2014:item:smiths-tools",
+        "srd51:2014:spell:mending"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "3-й уровень · ход сразу после создателя",
+          "Бонусное действие создателя позволяет отдать приказ",
+          "Починка восстанавливает 2к6 хитов"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-battle-smith-steel-defender-stat-block",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Стальной защитник: параметры и действия",
+        "en": "Tasha Steel Defender Statistics"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/bestiary/3988-steel-defender/",
+        "title": "Котёл Таши · Боевой кузнец",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Steel Defender stat block; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Боевого кузнеца Таши в 5e14."
+      },
+      "text": "Средний конструкт. КД 15 за счёт природного доспеха. Скорость 40 футов. Максимум хитов равен 2 + модификатор Интеллекта создателя + 5 × его уровень изобретателя. Число костей хитов к8 равно уровню изобретателя. Бонус мастерства (БМ) равен БМ создателя. Показатель опасности и опыт не заданы.\n\nСила 14, Ловкость 12, Телосложение 14, Интеллект 4, Мудрость 10, Харизма 6. Спасброски Ловкости +1 + БМ и Телосложения +2 + БМ. Атлетика +2 + БМ, Восприятие удвоенный БМ. Тёмное зрение 60 футов, пассивное Восприятие 10 + два БМ. Понимает языки создателя. Не получает урон ядом, не подвержен очарованию, истощению и отравлению. Его нельзя застать врасплох.\n\nИсполненный силы удар. Рукопашная атака оружием по одной видимой цели в пределах 5 футов. Для попадания — модификатор атаки заклинанием создателя. Урон при попадании — 1к8 + БМ силовым полем.\n\nРемонт. До трёх раз в день действием восстанавливает 2к8 + БМ хитов себе, одному конструкту либо одному предмету в пределах 5 футов от защитника.\n\nОтражение атаки. Реакцией даёт помеху одному броску атаки видимого атакующего в пределах 5 футов от защитника. Целью атаки должно быть другое существо.\n\nПример: у изобретателя 3-го уровня с модификатором Интеллекта +3 у защитника 20 хитов. Уровни других классов не прибавляются к формуле хитов.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-battle-smith-improved-defender",
+        "legacy:2014:mechanic:artificer-tasha-battle-smith-steel-defender"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "КД 15 · скорость 40 футов · максимум хитов зависит от создателя",
+          "Удар 1к8 + БМ · три ремонта в день · реакция с помехой"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-battle-smith-extra-attack",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Боевой кузнец: Дополнительная атака",
+        "en": "Tasha Battle Smith Extra Attack"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Боевой кузнец",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Extra Attack; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Боевого кузнеца Таши в 5e14."
+      },
+      "text": "Начиная с 5-го уровня изобретателя, действием Атака в свой ход ты можешь совершить две атаки. Умения «Дополнительная атака» разных классов не складываются между собой. Срабатывание связано с действием Атака и не добавляет отдельное действие.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-battle-smith-specialty"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "5-й уровень · две атаки в действии Атака в свой ход"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-battle-smith-arcane-jolt",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Боевой кузнец: Магическая встряска",
+        "en": "Tasha Battle Smith Arcane Jolt"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Боевой кузнец",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Arcane Jolt; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Боевого кузнеца Таши в 5e14."
+      },
+      "text": "С 9-го уровня изобретателя ты можешь направить магию через попадание своим магическим оружием или через попадание Стального защитника. Выбери один эффект: нанести поражённой цели дополнительно 2к6 урона силовым полем либо восстановить 2к6 хитов одному видимому существу или предмету в пределах 30 футов от поражённой цели.\n\nЧисло использований равно твоему модификатору Интеллекта, минимум одно. Встряску можно применить максимум один раз за ход. Продолжительный отдых возвращает все использования.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-battle-smith-improved-defender",
+        "legacy:2014:mechanic:artificer-tasha-battle-smith-specialty",
+        "legacy:2014:mechanic:artificer-tasha-battle-smith-steel-defender"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "9-й уровень · 2к6 урона или лечения после попадания",
+          "Не чаще раза за ход · все использования возвращаются за продолжительный отдых"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-battle-smith-improved-defender",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Боевой кузнец: Улучшенный защитник",
+        "en": "Tasha Battle Smith Improved Defender"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Боевой кузнец",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Improved Defender; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Боевого кузнеца Таши в 5e14."
+      },
+      "text": "На 15-м уровне изобретателя «Магическая встряска» наносит 4к6 дополнительного урона или восстанавливает 4к6 хитов. Стальной защитник получает +2 к КД. Если он применяет «Отражение атаки», атакующий также получает урон силовым полем: 1к4 + модификатор Интеллекта изобретателя.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-battle-smith-arcane-jolt",
+        "legacy:2014:mechanic:artificer-tasha-battle-smith-specialty",
+        "legacy:2014:mechanic:artificer-tasha-battle-smith-steel-defender-stat-block"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "15-й уровень · встряска 4к6 · КД защитника +2",
+          "Отражение атаки наносит 1к4 + Интеллект изобретателя силовым полем"
+        ]
+      }
+    }
+  ]
+}

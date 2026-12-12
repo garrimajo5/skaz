@@ -51,6 +51,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-tasha-later-infusions-and-lifetime.json',
     'legacy-2014-tasha-alchemist-foundation.json',
     'legacy-2014-tasha-alchemist-later-features.json',
+    'legacy-2014-tasha-battle-smith.json',
     'legacy-2014-tasha-artillerist-later-features.json',
     'legacy-2014-spelljammer-compendium-low.json',
     'legacy-2014-spelljammer-compendium-remaining.json',
