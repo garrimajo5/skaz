@@ -52,6 +52,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-tasha-alchemist-foundation.json',
     'legacy-2014-tasha-alchemist-later-features.json',
     'legacy-2014-tasha-armor-of-magical-strength.json',
+    'legacy-2014-tasha-infusion-index.json',
     'legacy-2014-tasha-battle-smith.json',
     'legacy-2014-tasha-armorer.json',
     'legacy-2014-tasha-artillerist-later-features.json',
