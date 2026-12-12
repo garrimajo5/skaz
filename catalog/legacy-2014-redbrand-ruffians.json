@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:monster:lmop-redbrand-ruffian",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Красноклейменный головорез",
+        "en": "Redbrand Ruffian"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/monsters/22030-redbrand-ruffian",
+        "title": "Lost Mine of Phandelver",
+        "version": "D&D 5e (2014), печатное издание 2014, с. 61. Сверка 12.12.2026.",
+        "usage": "original-summary",
+        "terms": "Авторская русская справка по игровым характеристикам и действиям печатной версии."
+      },
+      "text": "Средний гуманоид (человек), нейтрально-злой. Носит проклёпанный кожаный доспех. Хиты 16 (3к8 + 3). Запугивание +2, пассивное Восприятие 9. Говорит на Общем.\n\nМультиатака позволяет провести две рукопашные атаки одним действием.\n\nКороткий меч: рукопашная атака оружием с +4 к попаданию по одной цели в пределах 5 футов. При попадании цель получает 5 (1к6 + 2) колющего урона.",
+      "links": [
+        "srd51:2014:item:shortsword"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "humanoid",
+        "armorClass": 14,
+        "hitPoints": 16,
+        "speed": {
+          "walk": 30
+        },
+        "abilities": {
+          "str": 11,
+          "dex": 14,
+          "con": 12,
+          "int": 9,
+          "wis": 9,
+          "cha": 11
+        },
+        "challenge": "1/2",
+        "xp": 100
+      }
+    },
+    {
+      "id": "legacy:2014:monster:pbtso-redbrand-ruffian",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Красноклейменный головорез",
+        "en": "Redbrand Ruffian"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/monsters/3805766-redbrand-ruffian",
+        "title": "Phandelver and Below: The Shattered Obelisk",
+        "version": "D&D 5e (2014), печатное издание 2023, с. 216. Сверка 12.12.2026.",
+        "usage": "original-summary",
+        "terms": "Авторская русская справка по игровым характеристикам и действиям печатной версии."
+      },
+      "text": "Средний гуманоид, обычно нейтрально-злой. Носит кожаный доспех. Хиты 16 (3к8 + 3). Запугивание +2, пассивное Восприятие 9. Говорит на Общем. Бонус мастерства +2.\n\nКороткий меч: рукопашная атака оружием с +4 к попаданию по одной цели в пределах 5 футов. При попадании цель получает 5 (1к6 + 2) колющего урона.",
+      "links": [
+        "srd51:2014:item:shortsword"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "humanoid",
+        "armorClass": 11,
+        "hitPoints": 16,
+        "speed": {
+          "walk": 30
+        },
+        "abilities": {
+          "str": 14,
+          "dex": 10,
+          "con": 12,
+          "int": 9,
+          "wis": 9,
+          "cha": 11
+        },
+        "challenge": "1/2",
+        "xp": 100
+      }
+    }
+  ]
+}
