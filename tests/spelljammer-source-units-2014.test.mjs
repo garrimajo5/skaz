@@ -5,16 +5,16 @@ import { test } from 'node:test';
 const read = file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
 const report = read('spelljammer-source-units-2014.json');
 
-test('Spelljammer publisher contents separate four playable entries and twelve individual stat blocks', () => {
+test('Spelljammer publisher contents separate six playable entries and eighteen individual stat blocks', () => {
   const {sources,groups} = report;
   assert.equal(report.ruleset,'5e-2014');
   assert.equal(report.evidence,'public-publisher-contents');
   assert.equal(report.bodyCoverage,'not-verified');
   assert.deepEqual(groups.map(({family,bestiary})=>[family,bestiary.length]),
-    [['astral-elf',5],['autognome',1],['hadozee',3],['thri-kreen',3]]);
+    [['astral-elf',5],['autognome',1],['giff',3],['hadozee',3],['plasmoid',3],['thri-kreen',3]]);
   const rows=groups.flatMap(({playable,bestiary})=>[playable,...bestiary]);
-  assert.equal(new Set(rows.map(({observationId})=>observationId)).size,16);
-  assert.equal(new Set(rows.map(({url})=>url)).size,16);
+  assert.equal(new Set(rows.map(({observationId})=>observationId)).size,24);
+  assert.equal(new Set(rows.map(({url})=>url)).size,24);
   for (const [book,source] of Object.entries(sources)) {
     assert.match(source.sha256,/^[a-f\d]{64}$/);
     assert.ok(source.bytes>0);

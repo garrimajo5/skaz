@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "scope": "Four selected character-option and bestiary families in the 2022 Spelljammer boxed set",
+  "scope": "The six listed playable ancestries and their named bestiary counterparts in the 2022 Spelljammer boxed set",
   "evidence": "public-publisher-contents",
   "bodyCoverage": "not-verified",
   "sources": {
@@ -80,6 +80,35 @@
       ]
     },
     {
+      "family": "giff",
+      "playable": {
+        "observationId": "dndsu:multiverse:race:215",
+        "book": "aag",
+        "heading": "Giff",
+        "url": "https://www.dndbeyond.com/sources/sais/aag/character-options#Giff"
+      },
+      "bestiary": [
+        {
+          "observationId": "dndsu:bestiary:8835",
+          "book": "bam",
+          "heading": "Giff Shipmate",
+          "url": "https://www.dndbeyond.com/sources/sais/bam/bestiary#GiffShipmate"
+        },
+        {
+          "observationId": "dndsu:bestiary:8836",
+          "book": "bam",
+          "heading": "Giff Shock Trooper",
+          "url": "https://www.dndbeyond.com/sources/sais/bam/bestiary#GiffShockTrooper"
+        },
+        {
+          "observationId": "dndsu:bestiary:8837",
+          "book": "bam",
+          "heading": "Giff Warlord",
+          "url": "https://www.dndbeyond.com/sources/sais/bam/bestiary#GiffWarlord"
+        }
+      ]
+    },
+    {
       "family": "hadozee",
       "playable": {
         "observationId": "dndsu:multiverse:race:216",
@@ -105,6 +134,35 @@
           "book": "bam",
           "heading": "Hadozee Warrior",
           "url": "https://www.dndbeyond.com/sources/sais/bam/bestiary#HadozeeWarrior"
+        }
+      ]
+    },
+    {
+      "family": "plasmoid",
+      "playable": {
+        "observationId": "dndsu:multiverse:race:217",
+        "book": "aag",
+        "heading": "Plasmoid",
+        "url": "https://www.dndbeyond.com/sources/sais/aag/character-options#Plasmoid"
+      },
+      "bestiary": [
+        {
+          "observationId": "dndsu:bestiary:8854",
+          "book": "bam",
+          "heading": "Plasmoid Boss",
+          "url": "https://www.dndbeyond.com/sources/sais/bam/bestiary#PlasmoidBoss"
+        },
+        {
+          "observationId": "dndsu:bestiary:8855",
+          "book": "bam",
+          "heading": "Plasmoid Explorer",
+          "url": "https://www.dndbeyond.com/sources/sais/bam/bestiary#PlasmoidExplorer"
+        },
+        {
+          "observationId": "dndsu:bestiary:8856",
+          "book": "bam",
+          "heading": "Plasmoid Warrior",
+          "url": "https://www.dndbeyond.com/sources/sais/bam/bestiary#PlasmoidWarrior"
         }
       ]
     },
