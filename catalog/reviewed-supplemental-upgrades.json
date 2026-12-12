@@ -118,5 +118,17 @@
     "fromSha256": "d30150d548cca121ff950f72fe7edd56988bc90c75e74067876af6bf7948fb0f",
     "toSha256": "1e4e90dcaa0a9dd15957d345c1272440e54efe056561ababdabf4c5665bd187c",
     "reason": "Open the reviewed Alchemist specialty from the Tasha Artificer class"
+  },
+  {
+    "id": "legacy:2014:mechanic:artificer-tasha-class",
+    "fromSha256": "1e4e90dcaa0a9dd15957d345c1272440e54efe056561ababdabf4c5665bd187c",
+    "toSha256": "78fa7ef5ac967c814e570e176481e3e1c8dfb1e2ec3e5d23c21b64a3b56b1a85",
+    "reason": "Open the reviewed Battle Smith specialty from the Tasha Artificer class"
+  },
+  {
+    "id": "legacy:2014:mechanic:artificer-tasha-class",
+    "fromSha256": "d30150d548cca121ff950f72fe7edd56988bc90c75e74067876af6bf7948fb0f",
+    "toSha256": "78fa7ef5ac967c814e570e176481e3e1c8dfb1e2ec3e5d23c21b64a3b56b1a85",
+    "reason": "Keep the original reviewed Tasha Artificer class compatible with both additive specialty links"
   }
 ]
