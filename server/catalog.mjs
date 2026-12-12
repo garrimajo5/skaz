@@ -215,7 +215,8 @@ export function isReviewedCatalogEntry(entry) {
     ];
     const supplements = packages.flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
     supplements.push(...reviewedSupplementalReferences());
-    for (const card of validateCatalog({schemaVersion:1,entries:supplements})) {
+    // The local reviewed corpus combines multiple packages and can exceed one import request.
+    for (const card of validateCatalogEntries(supplements)) {
       if (card.source.usage !== 'original-summary' || byId.has(card.id)) {
         throw new AppError(500, 'Пакет сводок содержит неподходящую или повторную запись');
       }
@@ -461,8 +462,12 @@ function artifact(value) {
 export function validateCatalog(bundle) {
   object(bundle, ['schemaVersion', 'entries']);
   if (bundle.schemaVersion !== 1 || !Array.isArray(bundle.entries) || bundle.entries.length > 1000 || !bundle.entries.length) fail('Ожидается пакет версии 1: от 1 до 1000 записей');
+  return validateCatalogEntries(bundle.entries);
+}
+
+function validateCatalogEntries(entries) {
   const ids = new Set();
-  return bundle.entries.map(entry => {
+  return entries.map(entry => {
     object(entry, ['id', 'ruleset', 'kind', 'name', 'source', 'text', 'links', 'spell', 'item', 'monster', 'mechanic', 'artifact']);
     const entryId = id(entry.id);
     if (ids.has(entryId)) fail(`Повтор ID: ${entryId}`);
@@ -531,10 +536,10 @@ export function createCatalog(db, { visible, preferred } = {}) {
       if (withBundledLinks) {
         const { bundle: stock } = bundledCatalog();
         const licensed = stock.entries.filter(entry => entry.source.usage === 'cc-by-4.0');
-        // These are two trusted sources for lookup, each validated as its own bundle.
+        // Validate the contents of both local sources; only the resulting import has a size limit.
         const linkedCards = [
           ...validateCatalog({schemaVersion:1,entries:licensed}),
-          ...validateCatalog({schemaVersion:1,entries:reviewedSupplementalReferences()}),
+          ...validateCatalogEntries(reviewedSupplementalReferences()),
         ];
         const stockById = new Map(linkedCards.map(entry => [entry.id, entry]));
         // Resolve links with the same trust check as the protected catalogue.
