@@ -61,10 +61,17 @@
       "links": [
         "legacy:2014:mechanic:artificer-tasha-artillerist-spell-table",
         "legacy:2014:mechanic:artificer-tasha-class",
+        "legacy:2014:mechanic:artificer-tasha-flash-of-genius",
         "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+        "legacy:2014:mechanic:artificer-tasha-magic-item-adept",
+        "legacy:2014:mechanic:artificer-tasha-magic-item-master",
+        "legacy:2014:mechanic:artificer-tasha-magic-item-savant",
         "legacy:2014:mechanic:artificer-tasha-magical-tinkering",
         "legacy:2014:mechanic:artificer-tasha-multiclass-preparation",
         "legacy:2014:mechanic:artificer-tasha-right-tool-for-the-job",
+        "legacy:2014:mechanic:artificer-tasha-soul-of-artifice",
+        "legacy:2014:mechanic:artificer-tasha-spell-storing-item",
+        "legacy:2014:mechanic:artificer-tasha-tool-expertise",
         "srd51:2014:mechanic:character-advancement",
         "srd51:2014:mechanic:multiclass-spellcasting"
       ],
