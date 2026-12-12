@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-replicate-magic-item-level-six",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Инфузия Таши: Копия магического предмета на 6-м уровне",
+        "en": "Tasha Artificer Replicate Magic Item at Level Six"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Artificer Infusions, Replicable Items, level 6; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по таблице Таши в 5e14. Условия предметов сверены с их карточками 2014."
+      },
+      "text": "Эти предметы становятся доступны для выбора при изучении инфузии с 6-го уровня изобретателя. Варианты из таблиц более низких уровней остаются доступны. На одно изучение выбирается один предмет.\n\n• Кольцо хождения по воде · без настройки\n• Очки очарования · требует настройки\n• Перчатки воровства · без настройки\n• Плащ ската · без настройки\n• Свирели ужаса · без настройки\n• Фонарь обнаружения · без настройки\n• Сапоги эльфов · без настройки\n• Плащ эльфов · требует настройки\n\nОбщие условия и варианты 2-го уровня открываются в связанной карточке.",
+      "links": [
+        "legacy:2014:item:gloves-of-thievery",
+        "legacy:2014:mechanic:artificer-tasha-replicate-magic-item-level-fourteen",
+        "legacy:2014:mechanic:artificer-tasha-replicate-magic-item-level-ten",
+        "legacy:2014:mechanic:artificer-tasha-replicate-magic-item-level-two",
+        "srd51:2014:item:boots-of-elvenkind",
+        "srd51:2014:item:cloak-of-elvenkind",
+        "srd51:2014:item:cloak-of-the-manta-ray",
+        "srd51:2014:item:eyes-of-charming",
+        "srd51:2014:item:lantern-of-revealing",
+        "srd51:2014:item:pipes-of-haunting",
+        "srd51:2014:item:ring-of-water-walking"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Новые варианты с 6-го уровня изобретателя · 8 предметов"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-replicate-magic-item-level-ten",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Инфузия Таши: Копия магического предмета на 10-м уровне",
+        "en": "Tasha Artificer Replicate Magic Item at Level Ten"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Artificer Infusions, Replicable Items, level 10; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по таблице Таши в 5e14. Условия предметов сверены с их карточками 2014."
+      },
+      "text": "Эти предметы становятся доступны для выбора при изучении инфузии с 10-го уровня изобретателя. Варианты из таблиц более низких уровней остаются доступны. На одно изучение выбирается один предмет.\n\n• Брошь защиты · требует настройки\n• Сапоги зимних земель · требует настройки\n• Колчан Элонны (Вместительный колчан в справочнике) · без настройки\n• Кольцо защиты разума · требует настройки\n• Кольцо прыжков · требует настройки\n• Крылатые сапоги · требует настройки\n• Амулет затягивания ран · требует настройки\n• Медальон мыслей · требует настройки\n• Наручи стрельбы · требует настройки\n• Ожерелье адаптации · требует настройки\n• Очки орлиного зрения · требует настройки\n• Перчатки ловли снарядов · требует настройки\n• Перчатки плавания и лазания · требует настройки\n• Плащ защиты · требует настройки\n• Повязка интеллекта · требует настройки\n• Рукавицы силы огра · требует настройки\n• Сапоги ходьбы и прыжков · требует настройки\n• Крысиные свирели · требует настройки\n• Туфли паука · требует настройки\n• Шляпа маскировки · требует настройки\n• Шлем телепатии · требует настройки\n\nОбщие условия и варианты 2-го уровня открываются в связанной карточке.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-replicate-magic-item-level-fourteen",
+        "legacy:2014:mechanic:artificer-tasha-replicate-magic-item-level-six",
+        "legacy:2014:mechanic:artificer-tasha-replicate-magic-item-level-two",
+        "srd51:2014:item:boots-of-striding-and-springing",
+        "srd51:2014:item:boots-of-the-winterlands",
+        "srd51:2014:item:bracers-of-archery",
+        "srd51:2014:item:brooch-of-shielding",
+        "srd51:2014:item:cloak-of-protection",
+        "srd51:2014:item:efficient-quiver",
+        "srd51:2014:item:eyes-of-the-eagle",
+        "srd51:2014:item:gauntlets-of-ogre-power",
+        "srd51:2014:item:gloves-of-missile-snaring",
+        "srd51:2014:item:gloves-of-swimming-and-climbing",
+        "srd51:2014:item:hat-of-disguise",
+        "srd51:2014:item:headband-of-intellect",
+        "srd51:2014:item:helm-of-telepathy",
+        "srd51:2014:item:medallion-of-thoughts",
+        "srd51:2014:item:necklace-of-adaptation",
+        "srd51:2014:item:periapt-of-wound-closure",
+        "srd51:2014:item:pipes-of-the-sewers",
+        "srd51:2014:item:ring-of-jumping",
+        "srd51:2014:item:ring-of-mind-shielding",
+        "srd51:2014:item:slippers-of-spider-climbing",
+        "srd51:2014:item:winged-boots"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Новые варианты с 10-го уровня изобретателя · 21 предмет"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-replicate-magic-item-level-fourteen",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Инфузия Таши: Копия магического предмета на 14-м уровне",
+        "en": "Tasha Artificer Replicate Magic Item at Level Fourteen"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Artificer Infusions, Replicable Items, level 14; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по таблице Таши в 5e14. Условия предметов сверены с их карточками 2014."
+      },
+      "text": "Эти предметы становятся доступны для выбора при изучении инфузии с 14-го уровня изобретателя. Варианты из таблиц более низких уровней остаются доступны. На одно изучение выбирается один предмет.\n\n• Амулет здоровья · требует настройки\n• Камень зрения · требует настройки\n• Кольцо защиты · требует настройки\n• Кольцо свободных действий · требует настройки\n• Кольцо тарана · требует настройки\n• Наручи защиты · требует настройки\n• Пространственные кандалы · без настройки\n• Плащ летучей мыши · требует настройки\n• Пояс силы холмового великана · требует настройки\n• Рог взрыва · без настройки\n• Сапоги левитации · требует настройки\n• Сапоги скорости · требует настройки\n\nОбщие условия и варианты 2-го уровня открываются в связанной карточке.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-replicate-magic-item-level-six",
+        "legacy:2014:mechanic:artificer-tasha-replicate-magic-item-level-ten",
+        "legacy:2014:mechanic:artificer-tasha-replicate-magic-item-level-two",
+        "srd51:2014:item:amulet-of-health",
+        "srd51:2014:item:belt-of-hill-giant-strength",
+        "srd51:2014:item:boots-of-levitation",
+        "srd51:2014:item:boots-of-speed",
+        "srd51:2014:item:bracers-of-defense",
+        "srd51:2014:item:cloak-of-the-bat",
+        "srd51:2014:item:dimensional-shackles",
+        "srd51:2014:item:gem-of-seeing",
+        "srd51:2014:item:horn-of-blasting",
+        "srd51:2014:item:ring-of-free-action",
+        "srd51:2014:item:ring-of-protection",
+        "srd51:2014:item:ring-of-the-ram"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Новые варианты с 14-го уровня изобретателя · 12 предметов"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:item:gloves-of-thievery",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Перчатки воровства",
+        "en": "Gloves of Thievery"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/magic-items/5352-gloves-of-thievery",
+        "title": "Dungeon Master’s Guide 2014",
+        "version": "D&D 5e 2014; Gloves of Thievery (DMG14, p. 172); сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ. Цифровая карточка издателя и карточка DMG14 в 5e14 сверены."
+      },
+      "text": "Надетые перчатки невидимы. Пока ты их носишь, добавляй +5 к проверкам Ловкости (Ловкость рук), а также к проверкам Ловкости для вскрытия замков. В СКАЗ бонус учитывается вручную.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-replicate-magic-item-level-six",
+        "srd51:2014:item:thieves-tools",
+        "srd51:2014:mechanic:ability-checks"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "uncommon",
+        "attunement": false
+      }
+    }
+  ]
+}
