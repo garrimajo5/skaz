@@ -40,6 +40,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-phb-wizard-feat-ammunition.json',
     'legacy-2014-phb-feats-first.json',
     'legacy-2014-phb-feats-remaining.json',
+    'legacy-2014-tasha-feats.json',
     'legacy-2014-wizard-conjuration.json',
     'legacy-2014-tasha-artillerist.json',
     'legacy-2014-tasha-artificer-basics.json',
