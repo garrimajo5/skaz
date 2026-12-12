@@ -18,7 +18,10 @@
       },
       "text": "Алхимик — специальность изобретателя с 3-го уровня. При выборе получаешь владение инструментами алхимика. Если уже ими владеешь, выбери другой набор ремесленных инструментов для нового владения.\n\nНа 3-м уровне открываются таблица всегда подготовленных заклинаний и Экспериментальный эликсир. На 5-м, 9-м и 15-м уровнях открываются новые умения специальности.",
       "links": [
+        "legacy:2014:mechanic:artificer-tasha-alchemist-alchemical-savant",
+        "legacy:2014:mechanic:artificer-tasha-alchemist-chemical-mastery",
         "legacy:2014:mechanic:artificer-tasha-alchemist-experimental-elixir",
+        "legacy:2014:mechanic:artificer-tasha-alchemist-restorative-reagents",
         "legacy:2014:mechanic:artificer-tasha-alchemist-spell-table",
         "legacy:2014:mechanic:artificer-tasha-class",
         "legacy:2014:mechanic:artificer-tasha-level-progression",
