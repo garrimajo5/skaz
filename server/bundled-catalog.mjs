@@ -78,6 +78,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-motm-second-five.json',
     'legacy-2014-volo-five-ancestries.json',
     'legacy-2014-kobold-orc-editions.json',
+    'legacy-2014-volo-second-five.json',
     'srd51-figurines-of-wondrous-power.json',
     'srd51-ordinary-armor.json',
     'srd51-ordinary-weapons.json',
