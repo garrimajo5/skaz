@@ -205,6 +205,7 @@ export function isKnownBundledUpgrade(previous,next,upgrades=bundledCatalog().up
   return previous?.id===next?.id && upgrades.some(rule=>rule.id===next.id&&rule.fromSha256===fingerprint(previous)&&rule.toSha256===fingerprint(next));
 }
 const reviewedLinkedSpellIds = new Set([
+  'eepc:2014:spell:wall-of-water',
   'phb:2014:spell:ray-of-sickness',
   'phb:2014:spell:aura-of-vitality',
   'phb:2014:spell:conjure-barrage',
