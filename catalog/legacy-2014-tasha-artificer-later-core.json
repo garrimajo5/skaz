@@ -1,0 +1,156 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-magic-item-adept",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изобретатель Таши: Эксперт в обращении с магическими предметами",
+        "en": "Tasha Artificer Magic Item Adept"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Magic Item Adept; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Таши в 5e14."
+      },
+      "text": "С 10-го уровня изобретателя можешь поддерживать настройку на четыре магических предмета одновременно.\n\nЕсли создаёшь обычный или необычный магический предмет, потрать четверть обычного времени и половину обычной стоимости в золоте. Например, если по выбранным правилам изготовление заняло бы 20 дней и стоило бы 200 зм, для тебя это 5 дней и 100 зм. Требования к знаниям, материалам и условиям определяет применяемое правило изготовления.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "legacy:2014:mechanic:artificer-tasha-magic-item-savant",
+        "srd51:2014:mechanic:attunement",
+        "srd51:2014:mechanic:downtime-crafting"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "10-й уровень · четыре настройки · обычное и необычное изготовление за ¼ времени и ½ цены"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-spell-storing-item",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изобретатель Таши: Хранящий заклинания предмет",
+        "en": "Tasha Artificer Spell-Storing Item"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/sac/sage-advice-compendium#Artificer",
+        "title": "Sage Advice Compendium 2014 · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Spell-Storing Item, and Sage Advice Compendium 2014; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ. Категория действия сверена по Sage Advice 2014, условия умения Таши — по 5e14."
+      },
+      "text": "С 11-го уровня изобретателя в конце продолжительного отдыха можешь сохранить одно заклинание в одном предмете. Коснись простого или воинского оружия либо предмета, который подходит тебе как заклинательная фокусировка. Выбери заклинание 1-го или 2-го круга из списка изобретателя со временем наложения «1 действие». Подготовка выбранного заклинания не требуется.\n\nСущество с предметом в руке может действием «Использование предмета» вызвать сохранённый эффект. Применяется твой модификатор заклинательной характеристики. Если нужна концентрация, её поддерживает существо, вызвавшее эффект.\n\nЗапас предмета равен удвоенному модификатору твоего Интеллекта, минимум два использования. Заклинание остаётся в предмете, пока запас не иссякнет или пока ты снова не применишь это классовое умение. При Интеллекте 18 в предмете восемь использований. Например, «Огонь фей» может вызвать держащий предмет союзник, который сам поддерживает концентрацию.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "legacy:2014:mechanic:artificer-tasha-spellcasting-tools",
+        "srd51:2014:mechanic:concentration",
+        "srd51:2014:mechanic:interacting-with-objects-in-the-environment",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:spell:faerie-fire"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "11-й уровень · 1-й или 2-й круг · Использование предмета · 2 × модификатор Интеллекта, минимум 2"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-magic-item-savant",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изобретатель Таши: Учёный по магическим предметам",
+        "en": "Tasha Artificer Magic Item Savant"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Magic Item Savant; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Таши в 5e14."
+      },
+      "text": "С 14-го уровня изобретателя можешь поддерживать настройку на пять магических предметов одновременно.\n\nПри настройке на магический предмет или его использовании игнорируй требования к классу, расе, заклинанию и уровню. Сама настройка, когда она нужна предмету, по-прежнему требуется. Остальные условия предмета продолжают действовать.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "legacy:2014:mechanic:artificer-tasha-magic-item-adept",
+        "legacy:2014:mechanic:artificer-tasha-magic-item-master",
+        "srd51:2014:mechanic:activating-magic-items",
+        "srd51:2014:mechanic:attunement"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "14-й уровень · пять настроек · игнорируй четыре перечисленных требования к настройке или использованию"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-magic-item-master",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изобретатель Таши: Мастер в обращении с магическими предметами",
+        "en": "Tasha Artificer Magic Item Master"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Magic Item Master; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Таши в 5e14."
+      },
+      "text": "С 18-го уровня изобретателя можешь поддерживать настройку на шесть магических предметов одновременно. Теперь предел шесть вместо пяти. Преимущества изготовления и исключения из требований к предметам сохраняются.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "legacy:2014:mechanic:artificer-tasha-magic-item-savant",
+        "legacy:2014:mechanic:artificer-tasha-soul-of-artifice",
+        "srd51:2014:mechanic:attunement"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "18-й уровень · шесть одновременных настроек"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-soul-of-artifice",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изобретатель Таши: Душа изобретения",
+        "en": "Tasha Artificer Soul of Artifice"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Soul of Artifice; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Таши в 5e14."
+      },
+      "text": "С 20-го уровня изобретателя прибавляй +1 к каждому спасброску за каждый магический предмет, на который настроен в данный момент. Например, с четырьмя такими предметами получаешь +4.\n\nЕсли хиты должны снизиться до 0 и это не убивает тебя мгновенно, можешь реакцией завершить одну из своих действующих инфузий. Тогда текущие хиты снижаются до 1 вместо 0. Применяются обычные последствия прекращения именно этой инфузии. При мгновенной смерти этот способ не срабатывает.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "legacy:2014:mechanic:artificer-tasha-magic-item-master",
+        "srd51:2014:mechanic:attunement",
+        "srd51:2014:mechanic:instant-death",
+        "srd51:2014:mechanic:reactions",
+        "srd51:2014:mechanic:saving-throws"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "20-й уровень · +1 к спасброскам за каждую настройку · реакция, чтобы остаться с 1 хитом"
+        ]
+      }
+    }
+  ]
+}
