@@ -72,6 +72,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-redbrand-ruffians.json',
     'legacy-2014-eepc-genasi.json',
     'legacy-2014-eepc-other-ancestries.json',
+    'legacy-2014-motm-ancestry-versions.json',
     'srd51-figurines-of-wondrous-power.json',
     'srd51-ordinary-armor.json',
     'srd51-ordinary-weapons.json',
