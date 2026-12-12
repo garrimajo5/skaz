@@ -51,3 +51,11 @@ test('Xanathar’s fifteen racial feats are visible in search and selectable fro
   assert.deepEqual(featOriginFromChoice({ catalogId: dragon }, lookup), { catalogId: dragon, agreedWithGm: false });
   assert.deepEqual(featOriginFromChoice({ catalogId: dragon, agreedWithGm: true }, lookup), { catalogId: dragon, agreedWithGm: true });
 });
+
+
+test('racial feat summaries retain both rest intervals and the flame boundary from the printed rules', () => {
+  const text = slug => packageData.entries.find(card => card.id === 'legacy:2014:mechanic:feat-' + slug).text;
+  assert.match(text('second-chance'), /инициативы в начале боя или после короткого либо длительного отдыха/);
+  assert.match(text('orcish-fury'), /урон того же типа[\s\S]*после короткого или длительного отдыха/);
+  assert.match(text('flames-of-phlegethos'), /до конца своего следующего хода[\s\S]*не вредит ни тебе, ни твоим вещам/);
+});
