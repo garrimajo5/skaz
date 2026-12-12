@@ -22,6 +22,7 @@ test('five 2014 versions keep exact source and the combat and movement boundarie
   }
   assert.match(firbolg.text, /3 футов ниже или выше собственного роста/);
   assert.match(firbolg.text, /невидимым до начала своего следующего хода.*атакуешь, бросаешь урон или вынуждаешь другого сделать спасбросок/);
+  assert.match(firbolg.mechanic.effects.join(" "), /атакуешь, бросаешь урон или вынуждаешь другого сделать спасбросок/);
   assert.match(firbolg.text, /Звери, растения и растительность.*не даёт способности понимать.*проверки Харизмы/);
   assert.match(kenku.text, /двумя навыками на выбор.*любого навыка, которым владеешь.*до броска к20.*бонусу мастерства/);
   assert.match(kenku.text, /Проницательность.*8 \+ твой бонус мастерства \+ модификатор Харизмы/);
