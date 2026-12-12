@@ -1,0 +1,548 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:cleric-class",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Жрец",
+        "en": "Cleric"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=15",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 15",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Кость хитов — к8 за уровень жреца. На первом общем уровне максимум равен 8 + модификатор Телосложения. На последующих уровнях жреца прибавь 1к8 или фиксированные 5 и модификатор Телосложения к максимуму по общему правилу повышения.\n\nНачальные владения: лёгкие и средние доспехи, щиты и простое оружие. Спасброски Мудрости и Харизмы. Выбери два навыка из пяти: История, Проницательность, Медицина, Убеждение, Религия.\n\nПри старте жрецом получаешь щит и священный символ. Выбери булаву или боевой молот, если владеешь им. Выбери чешуйчатый или кожаный доспех либо кольчугу, если владеешь ею. Также выбери лёгкий арбалет с 20 болтами или простое оружие, затем набор священника или путешественника. Снаряжение предыстории учитывается отдельно.",
+      "links": [
+        "srd51:2014:item:holy-symbol-amulet",
+        "srd51:2014:mechanic:backgrounds",
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:cleric-domain",
+        "srd51:2014:mechanic:cleric-level-progression",
+        "srd51:2014:mechanic:cleric-spellcasting",
+        "srd51:2014:mechanic:multiclass-proficiencies"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Кость хитов к8 · Мудрость и Харизма для спасбросков",
+          "Два начальных навыка · домен на 1-м уровне"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:cleric-level-progression",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Развитие жреца по уровням",
+        "en": "Cleric Level Progression"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=15",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 15",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Строки: уровень жреца / бонус мастерства одноклассового персонажа / известные заговоры / ячейки кругов 1–9 / умения и улучшения. В мультиклассе бонус мастерства зависит от общего уровня, ячейки определяются общими правилами.\n\n1 / +2 / 3 / 2, 0, 0, 0, 0, 0, 0, 0, 0 / Использование заклинаний, Божественный домен\n2 / +2 / 3 / 3, 0, 0, 0, 0, 0, 0, 0, 0 / Божественный канал (применений до отдыха: 1), Умение домена\n3 / +2 / 3 / 4, 2, 0, 0, 0, 0, 0, 0, 0 / —\n4 / +2 / 4 / 4, 3, 0, 0, 0, 0, 0, 0, 0 / Увеличение характеристик\n5 / +3 / 4 / 4, 3, 2, 0, 0, 0, 0, 0, 0 / Уничтожение нежити (ПО до 1/2)\n6 / +3 / 4 / 4, 3, 3, 0, 0, 0, 0, 0, 0 / Божественный канал (применений до отдыха: 2), Умение домена\n7 / +3 / 4 / 4, 3, 3, 1, 0, 0, 0, 0, 0 / —\n8 / +3 / 4 / 4, 3, 3, 2, 0, 0, 0, 0, 0 / Увеличение характеристик, Уничтожение нежити (ПО до 1), Умение домена\n9 / +4 / 4 / 4, 3, 3, 3, 1, 0, 0, 0, 0 / —\n10 / +4 / 5 / 4, 3, 3, 3, 2, 0, 0, 0, 0 / Божественное вмешательство\n11 / +4 / 5 / 4, 3, 3, 3, 2, 1, 0, 0, 0 / Уничтожение нежити (ПО до 2)\n12 / +4 / 5 / 4, 3, 3, 3, 2, 1, 0, 0, 0 / Увеличение характеристик\n13 / +5 / 5 / 4, 3, 3, 3, 2, 1, 1, 0, 0 / —\n14 / +5 / 5 / 4, 3, 3, 3, 2, 1, 1, 0, 0 / Уничтожение нежити (ПО до 3)\n15 / +5 / 5 / 4, 3, 3, 3, 2, 1, 1, 1, 0 / —\n16 / +5 / 5 / 4, 3, 3, 3, 2, 1, 1, 1, 0 / Увеличение характеристик\n17 / +6 / 5 / 4, 3, 3, 3, 2, 1, 1, 1, 1 / Уничтожение нежити (ПО до 4), Умение домена\n18 / +6 / 5 / 4, 3, 3, 3, 3, 1, 1, 1, 1 / Божественный канал (применений до отдыха: 3)\n19 / +6 / 5 / 4, 3, 3, 3, 3, 2, 1, 1, 1 / Увеличение характеристик\n20 / +6 / 5 / 4, 3, 3, 3, 3, 2, 2, 1, 1 / Улучшение Божественного вмешательства",
+      "links": [
+        "srd51:2014:mechanic:cleric-ability-score-improvement",
+        "srd51:2014:mechanic:cleric-channel-divinity",
+        "srd51:2014:mechanic:cleric-class",
+        "srd51:2014:mechanic:cleric-destroy-undead",
+        "srd51:2014:mechanic:cleric-divine-intervention",
+        "srd51:2014:mechanic:cleric-domain",
+        "srd51:2014:mechanic:cleric-spellcasting",
+        "srd51:2014:mechanic:proficiency-bonus"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "20 уровней · ячейки 1–9, Божественный канал и пороги Уничтожения нежити"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:cleric-spellcasting",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Использование заклинаний жреца",
+        "en": "Cleric Spellcasting"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=15",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 15–16",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 1-м уровне выбери три заговора из списка жреца, на 4-м добавь четвёртый, на 10-м — пятый. Заговоры не входят в число подготовленных заклинаний.\n\nПодготовь из списка жреца заклинания кругов, доступных по таблице жреца. Число равно уровню жреца плюс модификатор Мудрости, минимум одно. Заклинания домена считаются отдельно. Список можно менять после продолжительного отдыха, проведя в молитве и медитации не менее 1 минуты за круг каждого заклинания в новом списке.\n\nСотворение заклинания 1-го круга или выше тратит ячейку его круга или выше. Заклинание остаётся подготовленным. Ячейки восстанавливаются после продолжительного отдыха. Ритуал требует подготовленного заклинания жреца с меткой ритуала. Священный символ подходит как фокусировка. СЛ = 8 + бонус мастерства + модификатор Мудрости. Бонус к атаке заклинанием = бонус мастерства + модификатор Мудрости.",
+      "links": [
+        "srd51:2014:item:holy-symbol-amulet",
+        "srd51:2014:mechanic:cleric-class",
+        "srd51:2014:mechanic:cleric-domain-spells",
+        "srd51:2014:mechanic:cleric-level-progression",
+        "srd51:2014:mechanic:known-and-prepared-spells",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:multiclass-spellcasting"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Подготовка: уровень жреца + модификатор Мудрости, минимум одно",
+          "Ритуал — только подготовленное заклинание с меткой ритуала"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:cleric-domain",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Божественный домен",
+        "en": "Divine Domain"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=16",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 16",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 1-м уровне выбери один домен, связанный с божеством жреца. Он даёт умения и заклинания домена. На 2-м уровне домен добавляет вариант Божественного канала. Следующие умения домена появляются на 6-м, 8-м и 17-м уровнях. Из этого раздела SRD доступен Домен жизни.",
+      "links": [
+        "srd51:2014:mechanic:cleric-channel-divinity",
+        "srd51:2014:mechanic:cleric-class",
+        "srd51:2014:mechanic:cleric-domain-spells",
+        "srd51:2014:mechanic:cleric-life-domain"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Умения домена на уровнях 1, 2, 6, 8 и 17"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:cleric-domain-spells",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Заклинания домена жреца",
+        "en": "Cleric Domain Spells"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=16",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 16",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На уровнях жреца, указанных в таблице домена, открываются его заклинания. С этого момента они всегда подготовлены и не входят в обычный предел подготовки. Заклинание домена вне общего списка жреца всё равно считается для тебя заклинанием жреца.",
+      "links": [
+        "srd51:2014:mechanic:cleric-domain",
+        "srd51:2014:mechanic:cleric-life-domain-spells",
+        "srd51:2014:mechanic:cleric-spellcasting"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Всегда подготовлены · сверх обычного предела"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:cleric-channel-divinity",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Божественный канал",
+        "en": "Channel Divinity"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=16",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 16",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Со 2-го уровня жреца при использовании Божественного канала выбирай эффект. Изначально доступны Изгнание нежити и эффект домена. Доступно одно применение до отдыха, два с 6-го уровня и три с 18-го. Все потраченные применения возвращаются после короткого или продолжительного отдыха. Если эффект жреца требует спасброска, используй СЛ заклинаний жреца.",
+      "links": [
+        "srd51:2014:mechanic:cleric-class",
+        "srd51:2014:mechanic:cleric-preserve-life",
+        "srd51:2014:mechanic:cleric-spellcasting",
+        "srd51:2014:mechanic:cleric-turn-undead",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:short-rest"
+      ],
+      "mechanic": {
+        "category": "rest",
+        "effects": [
+          "Общий запас для эффектов · 1, 2 или 3 до отдыха"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:cleric-turn-undead",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Божественный канал: Изгнание нежити",
+        "en": "Channel Divinity: Turn Undead"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=16",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 16",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Действием покажи священный символ и произнеси молитву. Каждая нежить в пределах 30 футов, которая может видеть или слышать тебя, совершает спасбросок Мудрости. При провале она изгнана на 1 минуту или до любого полученного урона.\n\nИзгнанное существо тратит свои ходы, чтобы удалиться от тебя насколько возможно, и добровольно не приближается в пределы 30 футов. Реакции недоступны. Действием оно может совершить Рывок или попытаться освободиться от эффекта, мешающего двигаться. Когда двигаться некуда, может совершить Уклонение.",
+      "links": [
+        "srd51:2014:item:holy-symbol-amulet",
+        "srd51:2014:mechanic:cleric-channel-divinity",
+        "srd51:2014:mechanic:cleric-destroy-undead",
+        "srd51:2014:mechanic:reactions",
+        "srd51:2014:mechanic:saving-throws"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Нежить, которая видит или слышит, в 30 футах · спасбросок Мудрости",
+          "Провал: 1 минута или до урона"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:cleric-ability-score-improvement",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Увеличение характеристик жреца",
+        "en": "Cleric Ability Score Improvement"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=17",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 17",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 4-м, 8-м, 12-м, 16-м и 19-м уровнях жреца подними одну характеристику на 2 или две разные на 1 каждую. Этим умением нельзя поднять характеристику выше 20.",
+      "links": [
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:cleric-class",
+        "srd51:2014:mechanic:cleric-level-progression"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+2 к одной или +1 к двум · максимум 20"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:cleric-destroy-undead",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Уничтожение нежити",
+        "en": "Destroy Undead"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=17",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 17",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 5-го уровня, если нежить провалила спасбросок против твоего Изгнания нежити, она мгновенно уничтожается при ПО не выше порога для твоего уровня жреца.\n\n5-й уровень жреца / ПО 1/2\n8-й / ПО 1\n11-й / ПО 2\n14-й / ПО 3\n17-й / ПО 4.",
+      "links": [
+        "srd51:2014:mechanic:cleric-class",
+        "srd51:2014:mechanic:cleric-level-progression",
+        "srd51:2014:mechanic:cleric-turn-undead"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Провал против Изгнания нежити · ПО не выше порога уровня жреца"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:cleric-divine-intervention",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Божественное вмешательство",
+        "en": "Divine Intervention"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=17",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 17",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 10-го уровня жреца действием опиши, какую помощь просишь у божества, и брось к100. При результате не выше уровня жреца божество вмешивается. Как именно, решает мастер, например может выбрать эффект заклинания жреца или домена. После успешного вмешательства повтор доступен через 7 дней. После провала повтор доступен после продолжительного отдыха. С 20-го уровня вмешательство успешно без броска.",
+      "links": [
+        "srd51:2014:mechanic:cleric-class",
+        "srd51:2014:mechanic:cleric-domain-spells",
+        "srd51:2014:mechanic:long-rest"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Действие · к100 не выше уровня жреца · с 20-го уровня без броска"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:cleric-life-domain",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Домен жизни",
+        "en": "Life Domain"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=17",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 17",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Домен жизни посвящён исцелению и защите жизни. На 1-м уровне жреца даёт Дополнительное владение и «Поборника жизни». На 2-м добавляет «Сохранение жизни» к Божественному каналу. «Благословенный целитель» доступен с 6-го уровня, «Божественный удар» — с 8-го, «Высшее исцеление» — с 17-го. Заклинания домена открываются по его таблице.",
+      "links": [
+        "srd51:2014:mechanic:cleric-blessed-healer",
+        "srd51:2014:mechanic:cleric-class",
+        "srd51:2014:mechanic:cleric-disciple-of-life",
+        "srd51:2014:mechanic:cleric-divine-strike",
+        "srd51:2014:mechanic:cleric-domain",
+        "srd51:2014:mechanic:cleric-life-bonus-proficiency",
+        "srd51:2014:mechanic:cleric-life-domain-spells",
+        "srd51:2014:mechanic:cleric-preserve-life",
+        "srd51:2014:mechanic:cleric-supreme-healing"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Шесть умений · заклинания на уровнях 1, 3, 5, 7 и 9"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:cleric-life-domain-spells",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Заклинания Домена жизни",
+        "en": "Life Domain Spells"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=17",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 17",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Заклинания Домена жизни всегда подготовлены и не входят в обычный предел подготовки. Строки показывают уровень жреца и два открываемых заклинания.\n\n1 / Благословение / Лечение ран\n3 / Малое восстановление / Божественное оружие\n5 / Маяк надежды / Возрождение\n7 / Защита от смерти / Страж веры\n9 / Множественное лечение ран / Оживление",
+      "links": [
+        "srd51:2014:mechanic:cleric-domain-spells",
+        "srd51:2014:mechanic:cleric-life-domain",
+        "srd51:2014:spell:beacon-of-hope",
+        "srd51:2014:spell:bless",
+        "srd51:2014:spell:cure-wounds",
+        "srd51:2014:spell:death-ward",
+        "srd51:2014:spell:guardian-of-faith",
+        "srd51:2014:spell:lesser-restoration",
+        "srd51:2014:spell:mass-cure-wounds",
+        "srd51:2014:spell:raise-dead",
+        "srd51:2014:spell:revivify",
+        "srd51:2014:spell:spiritual-weapon"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Два постоянно подготовленных заклинания на каждом пороге"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:cleric-life-bonus-proficiency",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дополнительное владение Домена жизни",
+        "en": "Life Domain Bonus Proficiency"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=17",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 17",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "При выборе Домена жизни на 1-м уровне жреца получаешь владение тяжёлыми доспехами.",
+      "links": [
+        "srd51:2014:mechanic:cleric-class",
+        "srd51:2014:mechanic:cleric-life-domain"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Владение тяжёлыми доспехами на 1-м уровне"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:cleric-disciple-of-life",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Поборник жизни",
+        "en": "Disciple of Life"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=17",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 17",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 1-го уровня Домена жизни, когда используешь заклинание 1-го круга или выше для восстановления хитов существа, оно дополнительно восстанавливает 2 + круг заклинания хитов.",
+      "links": [
+        "srd51:2014:mechanic:cleric-blessed-healer",
+        "srd51:2014:mechanic:cleric-life-domain",
+        "srd51:2014:mechanic:cleric-spellcasting",
+        "srd51:2014:spell:cure-wounds"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Дополнительные хиты цели · 2 + круг заклинания"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:cleric-preserve-life",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Божественный канал: Сохранение жизни",
+        "en": "Channel Divinity: Preserve Life"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=17",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 17",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Со 2-го уровня Домена жизни действием покажи священный символ и используй Божественный канал. Распредели запас исцеления, равный уровню жреца, умноженному на пять, между выбранными существами в пределах 30 футов. Этим умением нельзя поднять хиты существа выше половины его максимума. Нежить и конструкты этим умением исцелять нельзя.",
+      "links": [
+        "srd51:2014:item:holy-symbol-amulet",
+        "srd51:2014:mechanic:cleric-channel-divinity",
+        "srd51:2014:mechanic:cleric-life-domain",
+        "srd51:2014:mechanic:hit-points"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "5 × уровень жреца · 30 футов · максимум половина хитов каждой цели"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:cleric-blessed-healer",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Благословенный целитель",
+        "en": "Blessed Healer"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=17",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 17",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 6-го уровня Домена жизни, когда сотворяешь заклинание 1-го круга или выше, которое восстанавливает хиты другому существу, сам восстанавливаешь 2 + круг заклинания хитов.",
+      "links": [
+        "srd51:2014:mechanic:cleric-disciple-of-life",
+        "srd51:2014:mechanic:cleric-life-domain",
+        "srd51:2014:mechanic:cleric-spellcasting"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "При исцелении другого существа · себе 2 + круг заклинания хитов"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:cleric-divine-strike",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Божественный удар",
+        "en": "Divine Strike"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=17",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 17",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 8-го уровня Домена жизни один раз в каждый свой ход при попадании по существу атакой оружием можешь нанести ему дополнительно 1к8 урона излучением. С 14-го уровня жреца дополнительный урон составляет 2к8.",
+      "links": [
+        "srd51:2014:mechanic:cleric-level-progression",
+        "srd51:2014:mechanic:cleric-life-domain",
+        "srd51:2014:mechanic:weapon-proficiency"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Раз в свой ход при попадании оружием · 1к8 или 2к8 излучением"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:cleric-supreme-healing",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Высшее исцеление",
+        "en": "Supreme Healing"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=17",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 17–18",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 17-го уровня Домена жизни, когда заклинание восстанавливает хиты и для этого нужно бросить кости, используй максимум каждой кости. Например, вместо броска 2к6 получатель восстанавливает 12 хитов по этим костям.",
+      "links": [
+        "srd51:2014:mechanic:cleric-blessed-healer",
+        "srd51:2014:mechanic:cleric-disciple-of-life",
+        "srd51:2014:mechanic:cleric-life-domain",
+        "srd51:2014:spell:cure-wounds"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Кости исцеления заклинанием дают максимальные значения"
+        ]
+      }
+    }
+  ]
+}
