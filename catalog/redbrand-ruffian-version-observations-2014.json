@@ -55,7 +55,70 @@
           "canonicalId": null,
           "fullRules": "unverified",
           "exactErrataVersion": "unverified",
-          "translationReusePermission": "not-established"
+          "translationReusePermission": "not-established",
+          "printComparison": {
+            "edition": "Lost Mine of Phandelver (2014)",
+            "printPage": 61,
+            "heading": "Appendix B: Monsters",
+            "publisherListingUrl": "https://www.dndbeyond.com/sources/dnd/lmop",
+            "excerptUrl": "https://studylib.net/doc/28271679/lost-mine-of-phandelver",
+            "evidenceKind": "publicly-indexed-printed-page",
+            "checkedOn": "2026-12-12",
+            "fields": {
+              "size": "medium",
+              "creatureType": "humanoid",
+              "hitPoints": 16,
+              "hitDice": {
+                "count": 3,
+                "faces": 8,
+                "modifier": 3
+              },
+              "speedFeet": 30,
+              "intimidation": 2,
+              "passivePerception": 9,
+              "languages": [
+                "common"
+              ],
+              "challenge": "1/2",
+              "xp": 100,
+              "subtype": "human",
+              "alignment": "neutral-evil",
+              "alignmentQualifier": null,
+              "armorClass": 14,
+              "armorType": "studded-leather",
+              "abilities": {
+                "strength": 11,
+                "dexterity": 14,
+                "constitution": 12,
+                "intelligence": 9,
+                "wisdom": 9,
+                "charisma": 11
+              },
+              "actions": [
+                {
+                  "key": "multiattack",
+                  "meleeAttacks": 2
+                },
+                {
+                  "key": "shortsword",
+                  "attackType": "melee-weapon",
+                  "attackBonus": 4,
+                  "reachFeet": 5,
+                  "targets": 1,
+                  "damage": {
+                    "average": 5,
+                    "dice": {
+                      "count": 1,
+                      "faces": 6,
+                      "modifier": 2
+                    },
+                    "type": "piercing"
+                  }
+                }
+              ]
+            },
+            "relatedEvidenceUrl": "https://www.fantasygrounds.com/library/dnd5e/npcs/redbrand-ruffian"
+          }
         },
         {
           "observationId": "dndsu:bestiary:12554",
@@ -96,7 +159,70 @@
           "canonicalId": null,
           "fullRules": "unverified",
           "exactErrataVersion": "unverified",
-          "translationReusePermission": "not-established"
+          "translationReusePermission": "not-established",
+          "printComparison": {
+            "edition": "Phandelver and Below: The Shattered Obelisk (2023)",
+            "printPage": 216,
+            "heading": "Appendix A: Bestiary",
+            "publisherListingUrl": "https://www.dndbeyond.com/sources/dnd/pbtso",
+            "excerptUrl": "https://www.scribd.com/document/691923752/Phandelver-and-Below",
+            "evidenceKind": "publicly-indexed-printed-page",
+            "checkedOn": "2026-12-12",
+            "fields": {
+              "size": "medium",
+              "creatureType": "humanoid",
+              "hitPoints": 16,
+              "hitDice": {
+                "count": 3,
+                "faces": 8,
+                "modifier": 3
+              },
+              "speedFeet": 30,
+              "intimidation": 2,
+              "passivePerception": 9,
+              "languages": [
+                "common"
+              ],
+              "challenge": "1/2",
+              "xp": 100,
+              "subtype": null,
+              "alignment": "neutral-evil",
+              "alignmentQualifier": "typically",
+              "armorClass": 11,
+              "armorType": "leather",
+              "abilities": {
+                "strength": 14,
+                "dexterity": 10,
+                "constitution": 12,
+                "intelligence": 9,
+                "wisdom": 9,
+                "charisma": 11
+              },
+              "proficiencyBonus": 2,
+              "actions": [
+                {
+                  "key": "shortsword",
+                  "attackType": "melee-weapon",
+                  "attackBonus": 4,
+                  "reachFeet": 5,
+                  "targets": 1,
+                  "damage": {
+                    "average": 5,
+                    "dice": {
+                      "count": 1,
+                      "faces": 6,
+                      "modifier": 2
+                    },
+                    "type": "piercing"
+                  }
+                }
+              ]
+            },
+            "observationDifferences": [
+              "human-subtype-not-specified-by-printed-version",
+              "alignment-described-as-typical-by-printed-version"
+            ]
+          }
         }
       ]
     }

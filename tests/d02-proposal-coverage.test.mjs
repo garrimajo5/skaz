@@ -46,6 +46,16 @@ test('Redbrand evidence preserves source-specific observations without accepting
   assert.equal(unit.fullRules, 'unverified');
   assert.equal(unit.exactErrataVersion, 'unverified');
   assert.equal(unit.translationReusePermission, 'not-established');
+  const { fields, ...source } = unit.printComparison;
+  assert.equal(source.evidenceKind, 'publicly-indexed-printed-page');
+  assert.equal(source.printPage, unit.publishedListing.cardId === 22030 ? 61 : 216);
+  assert.equal(fields.armorClass, unit.observedFacts.armorClass);
+  assert.equal(fields.hitPoints, unit.observedFacts.hitPoints);
+  assert.equal(fields.abilities.strength, unit.observedFacts.strength);
+  assert.equal(fields.abilities.dexterity, unit.observedFacts.dexterity);
+  assert.deepEqual(fields.actions.map(action => action.key), unit.observedFacts.actionKeys);
+  const sword = fields.actions.find(action => action.key === 'shortsword');
+  assert.deepEqual([sword.attackBonus, sword.reachFeet, sword.damage.dice.modifier, sword.damage.type], [4,5,2,'piercing']);
   assert.equal(unit.canonicalId, null);
   return [unit.publishedListing.cardId, unit.observedFacts.armorClass,
    unit.observedFacts.hitPoints, unit.observedFacts.actionKeys, unit.publishedListing.anonymousCardResult];
@@ -54,4 +64,11 @@ test('Redbrand evidence preserves source-specific observations without accepting
   [22030, 14, 16, ['multiattack', 'shortsword'], 'claim-page'],
   [3805766, 11, 16, ['shortsword'], 'marketplace'],
  ]);
+ const [old, revised] = group.units.map(unit => unit.printComparison.fields);
+ assert.equal(old.subtype, 'human');
+ assert.equal(old.alignmentQualifier, null);
+ assert.equal(old.actions.find(action => action.key === 'multiattack').meleeAttacks, 2);
+ assert.equal(revised.subtype, null);
+ assert.equal(revised.alignmentQualifier, 'typically');
+ assert.ok(group.units[1].printComparison.observationDifferences.includes('human-subtype-not-specified-by-printed-version'));
 });
