@@ -91,6 +91,7 @@ export function reviewedSupplementalReferences() {
     'srd51-sorcerer-core-and-metamagic.json',
     'srd51-sorcerer-draconic-bloodline.json',
     'srd51-rogue-class-and-thief.json',
+    'srd51-druid-core-and-wild-shape.json',
     'srd51-ordinary-armor-rules.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }
