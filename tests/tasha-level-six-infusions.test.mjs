@@ -39,7 +39,7 @@ test('paths, resistance selection and spell recovery preserve their 2014 limits'
   assert.match(armor, /при наложении инфузии выбирает.*пока носит доспех/);
 
   const ring = get('spell-refueling-ring').text;
-  assert.match(ring, /Действием носитель восстанавливает себе одну потраченную ячейку.*3-го круга или ниже.*со следующего рассвета/);
+  assert.match(ring, /Действием носитель восстанавливает себе одну потраченную ячейку.*3-го круга или ниже.*кольцо снова можно применить только со следующего рассвета/);
 });
 
 test('five infusion cards and dependencies are searchable and their repeat installation leaves the game unchanged', t => {
