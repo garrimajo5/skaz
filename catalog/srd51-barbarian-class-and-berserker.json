@@ -88,7 +88,7 @@
         "usage": "original-summary",
         "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
       },
-      "text": "На своём ходу можешь войти в ярость бонусным действием. Пока ты в ярости и без тяжёлого доспеха, получаешь преимущество на проверки и спасброски Силы, бонус к урону рукопашных атак оружием с использованием Силы по таблице варвара и сопротивление дробящему, колющему и рубящему урону. Во время ярости нельзя накладывать заклинания и поддерживать на них концентрацию.\n\nЯрость длится 1 минуту. Она заканчивается досрочно, если теряешь сознание либо заканчиваешь ход и с прошлого хода ни разу не атаковал враждебное существо и не получал урон. На своём ходу можешь завершить ярость бонусным действием. Израсходованные применения возвращаются после продолжительного отдыха. С 15-го уровня условия досрочного завершения меняются.",
+      "text": "На своём ходу можешь войти в ярость бонусным действием. Пока ты в ярости и без тяжёлого доспеха, получаешь преимущество на проверки и спасброски Силы, бонус к урону рукопашных атак категории «атака оружием» с использованием Силы по таблице варвара, включая безоружный удар и сопротивление дробящему, колющему и рубящему урону. Во время ярости нельзя накладывать заклинания и поддерживать на них концентрацию.\n\nЯрость длится 1 минуту. Она заканчивается досрочно, если теряешь сознание либо заканчиваешь ход и с прошлого хода ни разу не атаковал враждебное существо и не получал урон. На своём ходу можешь завершить ярость бонусным действием. Израсходованные применения возвращаются после продолжительного отдыха. С 15-го уровня условия досрочного завершения меняются.",
       "links": [
         "srd51:2014:mechanic:barbarian-class",
         "srd51:2014:mechanic:barbarian-frenzy",
@@ -148,7 +148,7 @@
         "usage": "original-summary",
         "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
       },
-      "text": "Со 2-го уровня варвара, совершая первую атаку на своём ходу, можешь объявить её безрассудной. Получаешь преимущество на броски рукопашных атак оружием с использованием Силы в этот ход. До твоего следующего хода броски атак по тебе тоже совершаются с преимуществом.",
+      "text": "Со 2-го уровня варвара, совершая первую атаку на своём ходу, можешь объявить её безрассудной. Получаешь преимущество на броски рукопашных атак категории «атака оружием» с использованием Силы, включая безоружный удар, в этот ход. До твоего следующего хода броски атак по тебе тоже совершаются с преимуществом.",
       "links": [
         "srd51:2014:mechanic:advantage-and-disadvantage",
         "srd51:2014:mechanic:attack-action",
@@ -316,7 +316,7 @@
         "usage": "original-summary",
         "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
       },
-      "text": "С 7-го уровня варвара бросаешь инициативу с преимуществом. Если застигнут врасплох в начале боя и дееспособен, можешь действовать обычно в свой первый ход, если войдёшь в ярость до любых других действий в этом ходу.",
+      "text": "С 7-го уровня варвара бросаешь инициативу с преимуществом. Если застигнут врасплох в начале боя и дееспособен, можешь действовать обычно в свой первый ход, если войдёшь в ярость прежде чем сделать что-либо ещё в этом ходу.",
       "links": [
         "srd51:2014:mechanic:barbarian-class",
         "srd51:2014:mechanic:barbarian-rage",
@@ -327,7 +327,7 @@
       "mechanic": {
         "category": "combat",
         "effects": [
-          "Преимущество к инициативе · вход в ярость прежде прочих действий при неожиданности"
+          "Преимущество к инициативе · при неожиданности сначала войти в ярость"
         ]
       }
     },
@@ -521,7 +521,7 @@
         "usage": "original-summary",
         "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
       },
-      "text": "С 3-го уровня Пути берсерка, когда входишь в ярость, можешь перейти в бешенство. Пока длится эта ярость, на каждом своём ходу после хода входа в ярость можешь бонусным действием совершить одну рукопашную атаку оружием. Когда ярость заканчивается, получаешь один уровень истощения.",
+      "text": "С 3-го уровня Пути берсерка, когда входишь в ярость, можешь перейти в бешенство. Пока длится эта ярость, на каждом своём ходу после хода входа в ярость можешь бонусным действием совершить одну рукопашную атаку категории «атака оружием», включая безоружный удар. Когда ярость заканчивается, получаешь один уровень истощения.",
       "links": [
         "srd51:2014:mechanic:barbarian-berserker",
         "srd51:2014:mechanic:barbarian-rage",
@@ -607,7 +607,7 @@
         "usage": "original-summary",
         "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
       },
-      "text": "С 14-го уровня Пути берсерка, получив урон от существа в пределах 5 футов, можешь реакцией совершить по нему рукопашную атаку оружием.",
+      "text": "С 14-го уровня Пути берсерка, получив урон от существа в пределах 5 футов, можешь реакцией совершить по нему рукопашную атаку категории «атака оружием», включая безоружный удар.",
       "links": [
         "srd51:2014:mechanic:attack-action",
         "srd51:2014:mechanic:barbarian-berserker",

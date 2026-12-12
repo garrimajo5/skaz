@@ -30,8 +30,9 @@ test('the 2014 Barbarian table preserves 20 levels, rage uses, damage and extra 
 test('Rage distinguishes heavy armor, early expiry, losing consciousness and Relentless Rage', () => {
  assert.match(text('rage'), /бонусным действием.*без тяжёлого доспеха.*с использованием Силы.*дробящему, колющему и рубящему.*нельзя накладывать заклинания и поддерживать на них концентрацию/s);
  assert.match(text('rage'), /1 минуту.*теряешь сознание.*ни разу не атаковал враждебное существо и не получал урон.*после продолжительного отдыха/s);
+ assert.match(text('reckless-attack'), /первую атаку.*с использованием Силы, включая безоружный удар/);
  assert.match(text('unarmored-defense'), /10 \+ модификатор Ловкости \+ модификатор Телосложения.*Щит/);
- assert.match(text('feral-instinct'), /дееспособен.*войдёшь в ярость до любых других действий/);
+ assert.match(text('feral-instinct'), /дееспособен.*войдёшь в ярость прежде чем сделать что-либо ещё/);
  assert.match(text('relentless-rage'), /до 0 и ты не погибаешь сразу.*СЛ 10.*остаётся 1 хит.*увеличивается на 5.*короткого или продолжительного отдыха/s);
  assert.match(text('persistent-rage'), /только при потере сознания или если ты решаешь завершить её/);
 });
@@ -40,10 +41,10 @@ test('Berserker rules retain the four levels, reaction distance, action economy 
  const slugs = ['frenzy', 'mindless-rage', 'intimidating-presence', 'retaliation'];
  assert.match(text('berserker'), /3-м.*6-м.*10-м.*14-м/);
  for (const slug of slugs) assert.ok(get('berserker').links.includes(get(slug).id), slug);
- assert.match(text('frenzy'), /после хода входа в ярость.*бонусным действием.*одну рукопашную атаку оружием.*один уровень истощения/);
+ assert.match(text('frenzy'), /после хода входа в ярость.*бонусным действием.*одну рукопашную атаку категории «атака оружием», включая безоружный удар.*один уровень истощения/);
  assert.match(text('mindless-rage'), /очарован или испуган.*приостанавливается на время этой ярости/);
  assert.match(text('intimidating-presence'), /30 футов.*видит или слышит.*СЛ 8 \+ бонус мастерства \+ модификатор твоей Харизмы.*продлева.*дальше 60 футов.*24 часа/s);
- assert.match(text('retaliation'), /получив урон от существа в пределах 5 футов.*реакцией/);
+ assert.match(text('retaliation'), /получив урон от существа в пределах 5 футов.*реакцией.*включая безоружный удар/);
 });
 
 test('all reviewed Barbarian references open by name and ID while preserving the game', t => {
