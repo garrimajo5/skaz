@@ -150,6 +150,7 @@ const artificerSubclassTables = [
   ['artificer-alchemist', 'Алхимик', 'legacy-2014-tasha-alchemist-foundation.json', 'alchemist-spell-table'],
   ['artificer-artillerist', 'Артиллерист', 'legacy-2014-tasha-artificer-start-and-progression.json', 'artillerist-spell-table'],
   ['artificer-battle-smith', 'Боевой кузнец', 'legacy-2014-tasha-battle-smith.json', 'battle-smith-spell-table'],
+  ['artificer-armorer', 'Бронник', 'legacy-2014-tasha-armorer.json', 'armorer-spell-table'],
 ];
 for (const [id, name, file, table] of artificerSubclassTables) {
   const {entries} = JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
