@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-alchemist-alchemical-savant",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изобретатель Таши: Учёный алхимик",
+        "en": "Tasha Artificer Alchemical Savant"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Алхимик",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Alchemical Savant; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Алхимика Таши в 5e14."
+      },
+      "text": "С 5-го уровня изобретателя добавляй бонус к одному броску заклинания, которое накладываешь с инструментами алхимика в качестве заклинательной фокусировки. Выбранный бросок должен восстанавливать хиты либо наносить урон кислотой, огнём, некротической энергией или ядом. Бонус равен твоему модификатору Интеллекта, минимум +1.\n\nНапример, при Интеллекте 18 прибавь +4 к одному подходящему броску урона или лечения. Бросок атаки и спасбросок цели в этот бонус не входят.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-alchemist-specialty",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "legacy:2014:mechanic:artificer-tasha-spellcasting-tools",
+        "srd51:2014:item:alchemists-supplies",
+        "srd51:2014:mechanic:damage-rolls",
+        "srd51:2014:mechanic:damage-types",
+        "srd51:2014:mechanic:healing"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "5-й уровень · один бросок лечения или указанного урона · Интеллект, минимум +1"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-alchemist-restorative-reagents",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изобретатель Таши: Восстанавливающие реагенты",
+        "en": "Tasha Artificer Restorative Reagents"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Алхимик",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Restorative Reagents; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Алхимика Таши в 5e14."
+      },
+      "text": "С 9-го уровня изобретателя любое существо, которое выпило твой экспериментальный эликсир, дополнительно получает 2к6 + твой модификатор Интеллекта временных хитов, минимум 1 временный хит. Это действует при любом результате эликсира.\n\nС инструментами алхимика в качестве фокусировки можешь накладывать «Малое восстановление» без подготовки и без ячейки. Запас такого применения равен твоему модификатору Интеллекта, минимум 1. Весь запас восстанавливается после продолжительного отдыха.\n\nПри Интеллекте 18 выпивший получает 2к6 + 4 временных хита. Для «Малого восстановления» при этом доступно четыре применения умения за продолжительный отдых.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-alchemist-experimental-elixir",
+        "legacy:2014:mechanic:artificer-tasha-alchemist-specialty",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "srd51:2014:item:alchemists-supplies",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:temporary-hit-points",
+        "srd51:2014:spell:lesser-restoration"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "9-й уровень · 2к6 + Интеллект временных хитов · отдельный запас «Малого восстановления»"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-alchemist-chemical-mastery",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изобретатель Таши: Химическое мастерство",
+        "en": "Tasha Artificer Chemical Mastery"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Алхимик",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Chemical Mastery; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Алхимика Таши в 5e14."
+      },
+      "text": "С 15-го уровня изобретателя получаешь сопротивление урону кислотой и ядом и иммунитет к состоянию «отравление».\n\nС инструментами алхимика в качестве заклинательной фокусировки можешь наложить «Высшее восстановление» и «Полное исцеление» без подготовки, расхода ячейки и материальных компонентов. Каждое из этих двух заклинаний можно применить через умение один раз до следующего продолжительного отдыха. Применение «Высшего восстановления» оставляет доступным «Полное исцеление» в рамках этого умения.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-alchemist-specialty",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "srd51:2014:item:alchemists-supplies",
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:poisoned",
+        "srd51:2014:mechanic:spell-components",
+        "srd51:2014:spell:greater-restoration",
+        "srd51:2014:spell:heal"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "15-й уровень · сопротивление кислоте и яду · иммунитет к отравлению · одно применение каждого заклинания"
+        ]
+      }
+    }
+  ]
+}
