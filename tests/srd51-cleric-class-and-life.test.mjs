@@ -24,7 +24,7 @@ test('the cleric reference agrees with all level, cantrip, proficiency and slot 
  assert.match(rows[5], /Божественный канал \(применений до отдыха: 2\)/);
  assert.match(rows[17], /Божественный канал \(применений до отдыха: 3\)/);
  assert.match(rows[19], /Улучшение Божественного вмешательства/);
- assert.match(text('class'), /Спасброски Мудрости и Харизмы.*два навыка/);
+ assert.match(text('class'), /Владений инструментами класс не даёт.*Спасброски Мудрости и Харизмы.*два навыка/);
  assert.match(text('class'), /боевой молот, если владеешь им.*кольчугу, если владеешь ею.*20 болтами/);
  assert.match(text('spellcasting'), /уровню жреца плюс модификатор Мудрости, минимум одно/);
  assert.match(text('spellcasting'), /Ритуал требует подготовленного заклинания жреца с меткой ритуала/);
@@ -33,7 +33,7 @@ test('the cleric reference agrees with all level, cantrip, proficiency and slot 
 test('the shared channel, Turn Undead and Divine Intervention keep different limits', () => {
  assert.match(text('channel-divinity'), /одно применение до отдыха, два с 6-го уровня и три с 18-го.*короткого или продолжительного отдыха.*СЛ заклинаний жреца/);
  assert.match(text('turn-undead'), /пределах 30 футов.*видеть или слышать.*спасбросок Мудрости.*1 минуту или до любого полученного урона/);
- assert.match(text('turn-undead'), /Реакции недоступны.*Рывок.*мешающего двигаться.*двигаться некуда.*Уклонение/);
+ assert.match(text('turn-undead'), /не может добровольно переместиться в пространство в пределах 30 футов.*Реакции недоступны.*только совершить Рывок.*мешающего двигаться.*двигаться некуда.*Уклонение/);
  const thresholds=text('destroy-undead').split('\n').filter(line=>/^\d/.test(line));
  assert.deepEqual(thresholds,['5-й уровень жреца / ПО 1/2','8-й / ПО 1','11-й / ПО 2','14-й / ПО 3','17-й / ПО 4.']);
  assert.match(text('destroy-undead'), /провалила спасбросок.*мгновенно уничтожается/);
