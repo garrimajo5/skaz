@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-armorer-specialty",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изобретатель Таши: Бронник",
+        "en": "Tasha Artificer Armorer"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/#specialist.armorer",
+        "title": "Котёл Таши · Бронник",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Armorer, Tools of the Trade; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Бронника Таши в 5e14."
+      },
+      "text": "Бронника можно выбрать с 3-го уровня изобретателя. Специальность даёт владение тяжёлыми доспехами и инструментами кузнеца. Если у тебя уже есть владение этими инструментами, выбери другой набор ремесленника.\n\nВ начале доступны всегда подготовленные заклинания и Мистический доспех с двумя моделями. Новые умения появляются на 5-м, 9-м и 15-м уровнях изобретателя.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-armorer-arcane-armor",
+        "legacy:2014:mechanic:artificer-tasha-armorer-armor-modifications",
+        "legacy:2014:mechanic:artificer-tasha-armorer-extra-attack",
+        "legacy:2014:mechanic:artificer-tasha-armorer-guardian",
+        "legacy:2014:mechanic:artificer-tasha-armorer-infiltrator",
+        "legacy:2014:mechanic:artificer-tasha-armorer-perfected-armor",
+        "legacy:2014:mechanic:artificer-tasha-armorer-spell-table",
+        "legacy:2014:mechanic:artificer-tasha-class",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "srd51:2014:item:smiths-tools"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "3-й уровень · тяжёлые доспехи · инструменты кузнеца или другой набор, если владение уже есть"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-armorer-spell-table",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изобретатель Таши: заклинания Бронника",
+        "en": "Tasha Artificer Armorer Spells"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/#specialist.armorer",
+        "title": "Котёл Таши · Бронник",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Armorer Spells; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Бронника Таши в 5e14."
+      },
+      "text": "На указанных уровнях изобретателя оба заклинания каждой пары становятся всегда подготовленными. Это твои заклинания изобретателя сверх обычного числа подготовленных. Правила сотворения и расход ячеек остаются обычными.\n\nУровень изобретателя / заклинания\n3 / Волшебная стрела и Волна грома\n5 / Отражения и Дребезги\n9 / Гипнотический узор и Молния\n13 / Огненный щит и Высшая невидимость\n17 / Проход сквозь стену и Силовая стена",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-armorer-specialty",
+        "legacy:2014:mechanic:artificer-tasha-class",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "legacy:2014:mechanic:artificer-tasha-multiclass-preparation",
+        "legacy:2014:mechanic:spell-slots",
+        "srd51:2014:spell:fire-shield",
+        "srd51:2014:spell:greater-invisibility",
+        "srd51:2014:spell:hypnotic-pattern",
+        "srd51:2014:spell:lightning-bolt",
+        "srd51:2014:spell:magic-missile",
+        "srd51:2014:spell:mirror-image",
+        "srd51:2014:spell:passwall",
+        "srd51:2014:spell:shatter",
+        "srd51:2014:spell:thunderwave",
+        "srd51:2014:spell:wall-of-force"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Пять пар · всегда подготовлены · уровни изобретателя 3 / 5 / 9 / 13 / 17"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-armorer-arcane-armor",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Бронник: Мистический доспех",
+        "en": "Tasha Armorer Arcane Armor"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/#specialist.armorer",
+        "title": "Котёл Таши · Бронник",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Arcane Armor, Armor Model; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Бронника Таши в 5e14."
+      },
+      "text": "С 3-го уровня преврати надетый доспех в мистический действием, держа инструменты кузнеца. Пока доспех надет, для тебя не действует его требование к Силе. Надетый доспех служит фокусом для твоих заклинаний изобретателя. Он покрывает всё тело и не снимается против твоей воли, а замены отсутствующих конечностей работают как обычные конечности. Шлем можно убрать или вернуть бонусным действием. Надеть или снять весь доспех можно одним действием.\n\nМистическим доспех остаётся до момента, когда ты наденешь другой доспех или умрёшь. Выбери модель «Страж» или «Лазутчик». Для атаки и урона специальным оружием выбранной модели можно взять Интеллект вместо Силы или Ловкости. В конце короткого или продолжительного отдыха можно сменить модель, если держишь инструменты кузнеца.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-armorer-armor-modifications",
+        "legacy:2014:mechanic:artificer-tasha-armorer-guardian",
+        "legacy:2014:mechanic:artificer-tasha-armorer-infiltrator",
+        "legacy:2014:mechanic:artificer-tasha-armorer-specialty",
+        "srd51:2014:item:smiths-tools"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Действие · надетый доспех и инструменты кузнеца",
+          "Модель можно сменить в конце короткого либо продолжительного отдыха"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-armorer-guardian",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Бронник: модель «Страж»",
+        "en": "Tasha Armorer Guardian Model"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/#specialist.armorer",
+        "title": "Котёл Таши · Бронник",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Armor Model: Guardian; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Бронника Таши в 5e14."
+      },
+      "text": "Громовая перчатка считается простым рукопашным оружием, пока в этой руке ничего нет. Попадание наносит 1к8 урона громом. До начала твоего следующего хода поражённое существо получает помеху к броскам атак по любым целям, кроме тебя.\n\nЗащитное поле включается бонусным действием. Ты получаешь временные хиты в количестве, равном уровню изобретателя, взамен имеющихся временных хитов. При снятии доспеха эти хиты теряются. Количество применений равно твоему бонусу мастерства. Продолжительный отдых восстанавливает все применения.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-armorer-arcane-armor",
+        "legacy:2014:mechanic:artificer-tasha-armorer-perfected-armor",
+        "legacy:2014:mechanic:artificer-tasha-armorer-specialty"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Свободная рука · 1к8 урона громом",
+          "Защитное поле · бонусное действие · временные хиты по уровню изобретателя"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-armorer-infiltrator",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Бронник: модель «Лазутчик»",
+        "en": "Tasha Armorer Infiltrator Model"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/#specialist.armorer",
+        "title": "Котёл Таши · Бронник",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Armor Model: Infiltrator; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Бронника Таши в 5e14."
+      },
+      "text": "Метатель молний можно разместить на бронированном кулаке или на груди. Это простое дальнобойное оружие с дистанцией 90/300 футов. При попадании оно причиняет 1к6 урона электричеством. Один раз в каждый свой ход можешь добавить ещё 1к6 урона электричеством к попаданию по существу.\n\nСкорость ходьбы увеличивается на 5 футов. Заглушающее поле даёт преимущество на проверки Ловкости (Скрытность). Если сам доспех даёт помеху на эту проверку, они взаимно погашаются.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-armorer-arcane-armor",
+        "legacy:2014:mechanic:artificer-tasha-armorer-perfected-armor",
+        "legacy:2014:mechanic:artificer-tasha-armorer-specialty"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Метатель молний · 90/300 футов · 1к6, ещё 1к6 один раз в свой ход",
+          "Скорость ходьбы +5 футов · преимущество к Скрытности"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-armorer-extra-attack",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Бронник: Дополнительная атака",
+        "en": "Tasha Armorer Extra Attack"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/#specialist.armorer",
+        "title": "Котёл Таши · Бронник",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Extra Attack; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Бронника Таши в 5e14."
+      },
+      "text": "Начиная с 5-го уровня изобретателя, действием Атака в свой ход ты можешь совершить две атаки. Если такое умение получено и от другого класса, эти умения не складываются.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-armorer-specialty"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "5-й уровень · две атаки в действии Атака в свой ход"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-armorer-armor-modifications",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Бронник: Модификации доспеха",
+        "en": "Tasha Armorer Armor Modifications"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/#specialist.armorer",
+        "title": "Котёл Таши · Бронник",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Armor Modifications; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Бронника Таши в 5e14."
+      },
+      "text": "С 9-го уровня изобретателя для «Инфузирования предмета» четыре части Мистического доспеха считаются отдельными предметами: нагрудник, ботинки, шлем и специальное оружие. На каждую часть можно наложить одну подходящую инфузию. При смене модели инфузии сохраняются.\n\nПредел активных насыщенных предметов повышается на два. Каждое используемое дополнительное место можно занять только частью твоего Мистического доспеха.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-armorer-arcane-armor",
+        "legacy:2014:mechanic:artificer-tasha-armorer-specialty",
+        "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "9-й уровень · четыре отдельные части для инфузий · два дополнительных места только для своего доспеха"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-armorer-perfected-armor",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Бронник: Идеальная броня",
+        "en": "Tasha Armorer Perfected Armor"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/#specialist.armorer",
+        "title": "Котёл Таши · Бронник",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Perfected Armor; эррата 2021; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Бронника Таши в 5e14."
+      },
+      "text": "На 15-м уровне изобретателя Мистический доспех получает эффект своей модели.\n\nСтраж. Если видимое существо Огромного или меньшего размера заканчивает ход в пределах 30 футов от тебя, реакцией потребуй спасбросок Силы против СЛ твоих заклинаний. При провале подтяни его по прямой к себе на расстояние до 25 футов в свободное пространство. Если подтянул на позицию в пределах 5 футов от себя, той же реакцией можешь совершить рукопашную атаку оружием по этому существу. Доступно число применений, равное бонусу мастерства. Продолжительный отдых возвращает все применения.\n\nЛазутчик. Существо, которому Метатель молний причинил урон электричеством, до начала твоего следующего хода излучает тусклый свет на 5 футов и с помехой атакует тебя. Следующий бросок атаки по светящемуся существу получает преимущество. При попадании от этой атаки цель дополнительно получает 1к6 урона электричеством.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-armorer-arcane-armor",
+        "legacy:2014:mechanic:artificer-tasha-armorer-guardian",
+        "legacy:2014:mechanic:artificer-tasha-armorer-infiltrator",
+        "legacy:2014:mechanic:artificer-tasha-armorer-specialty"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "15-й уровень · Страж: реакция и притягивание по прямой до 25 футов",
+          "Лазутчик: свет, помеха по тебе и бонус следующей атаке по цели"
+        ]
+      }
+    }
+  ]
+}

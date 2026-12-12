@@ -24,6 +24,7 @@ test('Artificer specialty filters list the exact reviewed Alchemist and Artiller
     { id: 'artificer-alchemist', classId: 'artificer', name: 'Алхимик' },
     { id: 'artificer-artillerist', classId: 'artificer', name: 'Артиллерист' },
     { id: 'artificer-battle-smith', classId: 'artificer', name: 'Боевой кузнец' },
+    { id: 'artificer-armorer', classId: 'artificer', name: 'Бронник' },
   ]);
   for (const [spellSubclass, table] of [
     ['artificer-alchemist', alchemist], ['artificer-artillerist', artillerist],
