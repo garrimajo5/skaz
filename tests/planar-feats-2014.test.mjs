@@ -42,6 +42,6 @@ test('seven Planescape feats share the setting prerequisite card and remain advi
     }
   }
   const wandererId = 'legacy:2014:mechanic:feat-planar-wanderer';
-  assert.match(lookup(wandererId).text, /любым из пяти вариантов[\s\S]*Сл 20[\s\S]*3к8[\s\S]*30 футах/);
+  assert.match(lookup(wandererId).text, /любым из пяти вариантов[\s\S]*Сл 20[\s\S]*3к8 психического[\s\S]*30 футах[\s\S]*хотя бы один портал/);
   assert.deepEqual(featOriginFromChoice({ catalogId: wandererId }, lookup), { catalogId: wandererId, agreedWithGm: false });
 });
