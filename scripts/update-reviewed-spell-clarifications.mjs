@@ -157,7 +157,8 @@ const areaEntryBatch = 'sage-advice-area-entry';
 const areaEffectsBatch = 'sage-advice-area-effects';
 const eepcEffectsBatch = 'eepc-effect-boundaries';
 const supplementalFiles = {
-  "tasha-battle-smith-class-link": ["legacy-2014-tasha-artificer-start-and-progression.json"],
+  "tasha-armorer-class-link": ["legacy-2014-tasha-artificer-start-and-progression.json"],
+  "tasha-battle-smith-class-link": ["history/2026-12-12/tasha-armorer-class-link-prior.json"],
   "tasha-alchemist-class-link": ["history/2026-12-12/tasha-battle-smith-class-link-prior.json"],
   "tasha-artificer-progression-links": ["legacy-2014-tasha-artificer-start-and-progression.json"],
   'srd51-class-reference-links': ['srd51-sorcerer-core-and-metamagic.json','srd51-warlock-pact-boons.json','srd51-druid-core-and-wild-shape.json','srd51-wizard-class-and-evocation.json'],
@@ -172,6 +173,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  "tasha-armorer-class-link": "history/2026-12-12/tasha-armorer-class-link-prior.json",
   "tasha-battle-smith-class-link": "history/2026-12-12/tasha-battle-smith-class-link-prior.json",
   "tasha-alchemist-class-link": "history/2026-12-12/tasha-alchemist-class-link-prior.json",
   "tasha-artificer-progression-links": "history/2026-12-12/tasha-artificer-progression-links-prior.json",
@@ -286,6 +288,7 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  "tasha-armorer-class-link": ["legacy:2014:mechanic:artificer-tasha-class"],
   "tasha-battle-smith-class-link": ["legacy:2014:mechanic:artificer-tasha-class"],
   "tasha-alchemist-class-link": ["legacy:2014:mechanic:artificer-tasha-class"],
   "tasha-artificer-progression-links": ["legacy:2014:mechanic:artificer-tasha-level-progression"],
