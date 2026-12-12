@@ -5,7 +5,10 @@ import { test } from 'node:test';
 import { createCatalog, isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
 
 const read = file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
-const pack = read('legacy-2014-tasha-artificer-basics.json');
+const currentPack = read('legacy-2014-tasha-artificer-basics.json');
+const [previousInfusions] = validateCatalog(read('history/2026-12-12/tasha-infusion-index-link-prior.json'));
+// Exercise the original plain import with the dependencies that accompanied that version.
+const pack = { ...currentPack, entries: currentPack.entries.map(card => card.id === previousInfusions.id ? previousInfusions : card) };
 const cards = validateCatalog(pack);
 const [preparation, tools, infusions] = cards;
 const lookup = (catalog, id) => catalog.lookup(new URLSearchParams({ id }));
