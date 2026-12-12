@@ -17,7 +17,7 @@ test('the 10th-level helmet and 14th-level armor distinguish prerequisites, effe
   const armor = get('arcane-propulsion-armor').text;
   assert.match(armor, /С 14-го уровня изобретателя.*немагическому доспеху.*требует настройки.*скорость ходьбы увеличена на 5 футов/);
   assert.match(armor, /нельзя снять против твоей воли.*конечности.*те же функции/);
-  assert.match(armor, /рукавиц.*простое магическое рукопашное оружие.*владеешь.*рука пуста.*1к8 урона силовым полем.*20 футов.*60 футов.*сразу возвращается после атаки/s);
+  assert.match(armor, /рукавиц.*простое магическое рукопашное оружие.*владеешь.*рука пуста.*1к8 урона силовым полем.*свойство «метательное».*20 футов.*60 футов.*сразу возвращается после атаки/s);
 });
 
 test('2014 infusion lifetime distinguishes replacement, death, capacity and the Soul of Artifice reaction', () => {
