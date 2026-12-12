@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { bundledCatalog, reviewedSupplementalReferences } from '../server/bundled-catalog.mjs';
+import { bundledCatalog } from '../server/bundled-catalog.mjs';
 import { createCatalog, isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
 import { updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
 
@@ -17,7 +17,7 @@ const classId = prefix + 'class';
 const related = prefix + 'battle-smith-specialty';
 const [before] = validateCatalog(read('history/2026-12-12/' + battleBatch + '-prior.json'));
 const [original] = validateCatalog(read('history/2026-12-12/' + alchemistBatch + '-prior.json'));
-const current = reviewedSupplementalReferences().find(entry => entry.id === classId);
+const [current] = validateCatalog(read('history/2026-12-12/tasha-armorer-class-link-prior.json'));
 
 function fixture(t) {
   const db = new DatabaseSync(':memory:');

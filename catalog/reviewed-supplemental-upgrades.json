@@ -130,5 +130,23 @@
     "fromSha256": "d30150d548cca121ff950f72fe7edd56988bc90c75e74067876af6bf7948fb0f",
     "toSha256": "78fa7ef5ac967c814e570e176481e3e1c8dfb1e2ec3e5d23c21b64a3b56b1a85",
     "reason": "Keep the original reviewed Tasha Artificer class compatible with both additive specialty links"
+  },
+  {
+    "id": "legacy:2014:mechanic:artificer-tasha-class",
+    "fromSha256": "78fa7ef5ac967c814e570e176481e3e1c8dfb1e2ec3e5d23c21b64a3b56b1a85",
+    "toSha256": "093fe938cd39fe2aa04de3fc7a4fb00a8cf241257fa1bca46939ee22e5df6186",
+    "reason": "Open the reviewed Armorer specialty from the Tasha Artificer class"
+  },
+  {
+    "id": "legacy:2014:mechanic:artificer-tasha-class",
+    "fromSha256": "1e4e90dcaa0a9dd15957d345c1272440e54efe056561ababdabf4c5665bd187c",
+    "toSha256": "093fe938cd39fe2aa04de3fc7a4fb00a8cf241257fa1bca46939ee22e5df6186",
+    "reason": "Keep the reviewed Alchemist-era Tasha Artificer class compatible with the additive specialty links"
+  },
+  {
+    "id": "legacy:2014:mechanic:artificer-tasha-class",
+    "fromSha256": "d30150d548cca121ff950f72fe7edd56988bc90c75e74067876af6bf7948fb0f",
+    "toSha256": "093fe938cd39fe2aa04de3fc7a4fb00a8cf241257fa1bca46939ee22e5df6186",
+    "reason": "Keep the original reviewed Tasha Artificer class compatible with the additive specialty links"
   }
 ]
