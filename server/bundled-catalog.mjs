@@ -48,6 +48,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-tasha-level-six-infusions.json',
     'legacy-2014-tasha-tools-and-genius.json',
     'legacy-2014-tasha-artificer-later-core.json',
+    'legacy-2014-tasha-later-infusions-and-lifetime.json',
     'legacy-2014-tasha-artillerist-later-features.json',
     'legacy-2014-spelljammer-compendium-low.json',
     'legacy-2014-spelljammer-compendium-remaining.json',
