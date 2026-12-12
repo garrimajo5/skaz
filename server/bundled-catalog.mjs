@@ -84,6 +84,7 @@ export function reviewedSupplementalReferences() {
     'srd51-levels-and-multiclass.json',
     'srd51-races-and-subraces.json',
     'srd51-wizard-class-and-evocation.json',
+    'srd51-wizard-level-progression.json',
     'srd51-warlock-pact-boons.json',
     'srd51-warlock-fiend-patron.json',
     'srd51-warlock-invocation-spells.json',
