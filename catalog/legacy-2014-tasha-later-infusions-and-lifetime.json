@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-helm-of-awareness",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Инфузия Таши: Шлем осведомлённости",
+        "en": "Tasha Artificer Helm of Awareness"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Helm of Awareness; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Таши в 5e14."
+      },
+      "text": "С 10-го уровня изобретателя можно применить эту инфузию к немагическому шлему. После инфузии шлем требует настройки.\n\nПока носишь такой шлем, бросай инициативу с преимуществом. Тебя нельзя застать врасплох, кроме случаев, когда ты недееспособен.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "srd51:2014:mechanic:incapacitated",
+        "srd51:2014:mechanic:initiative",
+        "srd51:2014:mechanic:surprise"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "10-й уровень · настройка · преимущество к инициативе · защита от внезапности"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-arcane-propulsion-armor",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Инфузия Таши: Движимый магией доспех",
+        "en": "Tasha Artificer Arcane Propulsion Armor"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Arcane Propulsion Armor; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Таши в 5e14."
+      },
+      "text": "С 14-го уровня изобретателя можно применить эту инфузию к немагическому доспеху. После инфузии доспех требует настройки. Пока носишь его, скорость ходьбы увеличена на 5 футов. Доспех нельзя снять против твоей воли. Если тебе недостаёт конечности, доспех заменяет её, и замена выполняет те же функции.\n\nКаждая из двух рукавиц доспеха — простое магическое рукопашное оружие, которым ты владеешь. Ею можно атаковать, если соответствующая рука пуста. При попадании она наносит 1к8 урона силовым полем. Её можно метнуть на обычную дальность 20 футов или на максимальную 60 футов. Брошенная рукавица сразу возвращается после атаки и снова крепится к доспеху.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "srd51:2014:mechanic:adventuring-speed",
+        "srd51:2014:mechanic:attack-rolls",
+        "srd51:2014:mechanic:ranged-attacks-and-range"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "14-й уровень · настройка · ходьба +5 футов · рукавица 1к8 силовым полем, 20/60 футов"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-infusion-lifetime",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изобретатель Таши: когда заканчивается инфузия",
+        "en": "Tasha Artificer Infusion Lifetime"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/sac/sage-advice-compendium#Artificer",
+        "title": "Sage Advice Compendium 2014 · Изобретатель",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Infusing an Item and Sage Advice Compendium 2014; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ. Отсутствие свободного прекращения сверено по Sage Advice 2014, условия Таши — по 5e14."
+      },
+      "text": "Обычную инфузию нельзя снять досрочно по желанию. Она продолжает действовать через обычные отдыхи. Если изобретатель меняет эту изученную инфузию на другую, эффект на предмете прекращается. Если изобретатель умер, эффект исчезает по истечении числа дней, равного его модификатору Интеллекта, минимум через один день.\n\nПри применении новой инфузии сверх предела сначала немедленно прекращается самая давняя из действующих. Если инфузия завершилась на предмете-вместилище, его содержимое без вреда появляется на месте предмета и рядом. Особый способ предусмотрен «Душой изобретения»: с 20-го уровня можно реакцией завершить одну из своих инфузий, чтобы остаться с 1 хитом вместо 0, если снижение до нуля не убило бы тебя мгновенно.",
+      "links": [
+        "legacy:2014:mechanic:artificer-eberron-container-infusion-end",
+        "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "legacy:2014:mechanic:artificer-tasha-soul-of-artifice",
+        "srd51:2014:mechanic:long-rest"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Окончание при замене, превышении предела или после смерти · отдельная реакция 20-го уровня"
+        ]
+      }
+    }
+  ]
+}
