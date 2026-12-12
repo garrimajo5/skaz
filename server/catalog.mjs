@@ -149,6 +149,7 @@ const subclassLists = subclassReferences.flatMap(({id, classId, name, spellTable
 const artificerSubclassTables = [
   ['artificer-alchemist', 'Алхимик', 'legacy-2014-tasha-alchemist-foundation.json', 'alchemist-spell-table'],
   ['artificer-artillerist', 'Артиллерист', 'legacy-2014-tasha-artificer-start-and-progression.json', 'artillerist-spell-table'],
+  ['artificer-battle-smith', 'Боевой кузнец', 'legacy-2014-tasha-battle-smith.json', 'battle-smith-spell-table'],
 ];
 for (const [id, name, file, table] of artificerSubclassTables) {
   const {entries} = JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
@@ -202,7 +203,13 @@ const fingerprint=entry=>createHash('sha256').update(JSON.stringify(entry)).dige
 export function isKnownBundledUpgrade(previous,next,upgrades=bundledCatalog().upgrades) {
   return previous?.id===next?.id && upgrades.some(rule=>rule.id===next.id&&rule.fromSha256===fingerprint(previous)&&rule.toSha256===fingerprint(next));
 }
-const reviewedLinkedSpellIds = new Set(['phb:2014:spell:ray-of-sickness']);
+const reviewedLinkedSpellIds = new Set([
+  'phb:2014:spell:ray-of-sickness',
+  'phb:2014:spell:aura-of-vitality',
+  'phb:2014:spell:conjure-barrage',
+  'phb:2014:spell:aura-of-purity',
+  'phb:2014:spell:banishing-smite',
+]);
 let reviewedBundle;
 function reviewedCatalogBundle() {
   if (!reviewedBundle) {

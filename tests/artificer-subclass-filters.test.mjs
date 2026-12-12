@@ -23,6 +23,7 @@ test('Artificer specialty filters list the exact reviewed Alchemist and Artiller
   assert.deepEqual(store.catalog.coverage().filters.spellSubclasses.filter(option => option.classId === 'artificer'), [
     { id: 'artificer-alchemist', classId: 'artificer', name: 'Алхимик' },
     { id: 'artificer-artillerist', classId: 'artificer', name: 'Артиллерист' },
+    { id: 'artificer-battle-smith', classId: 'artificer', name: 'Боевой кузнец' },
   ]);
   for (const [spellSubclass, table] of [
     ['artificer-alchemist', alchemist], ['artificer-artillerist', artillerist],
