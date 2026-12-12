@@ -22,7 +22,7 @@ test('the 2014 Ranger table preserves the 20 levels, spell count and spell slots
   String(level),'+'+proficiency,spellsKnown?String(spellsKnown):'—',spellSlots.join(', '),
  ]));
  assert.match(text('class'),/длинный лук с колчаном и 20 стрелами/);
- assert.match(text('favored-enemy'),/две разновидности гуманоидов.*проверку Мудрости \(Выживание\).*проверки Интеллекта.*6-м и 14-м уровнях/);
+ assert.match(text('favored-enemy'),/две разновидности гуманоидов.*проверку Мудрости \(Выживание\).*проверки Интеллекта.*6-м и 14-м уровнях.*если враги на нём говорят/);
  assert.match(text('natural-explorer'),/проверки Интеллекта или Мудрости удваивай бонус мастерства, если используешь навык, которым владеешь/);
  assert.match(text('natural-explorer'),/не менее часа.*труднопроходимые участки не замедляют.*заблудиться.*только из-за магии.*точное количество, размеры/is);
  assert.match(text('spellcasting'),/При изучении и при замене.*из списка следопыта.*круг доступен по таблице следопыта.*общие ячейки мультикласса не открывают этот круг/);
@@ -31,6 +31,8 @@ test('the 2014 Ranger table preserves the 20 levels, spell count and spell slots
 test('the Ranger rules preserve the limits of awareness, camouflage, and enemy attacks', () => {
  assert.match(text('primeval-awareness'),/потрать одну ячейку.*1 минуту за круг.*1 милю.*до 6 миль.*местоположение и число существ/);
  assert.match(text('hide-in-plain-sight'),/1 минуту.*попытаться спрятаться.*твёрдой поверхности не ниже и не уже.*\+10.*без действий.*действия или реакции.*заново/);
+ assert.match(text('lands-stride'), /немагические растения.*другими подобными опасностями/i);
+ assert.match(text('natural-explorer'), /Лес, Луга, Горы/);
  assert.match(text('feral-senses'),/не получаешь помеху из-за того.*невидимого существа в пределах 30 футов.*не спрятано.*не ослеплён и не оглох/);
  assert.match(text('foe-slayer'),/один раз в каждый свой ход.*либо к броску атаки, либо к броску урона.*избранному врагу.*до или после броска.*эффекты ещё не применены/);
 });
