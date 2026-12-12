@@ -45,6 +45,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-setting-feats.json',
     'legacy-2014-bigby-feats.json',
     'legacy-2014-planar-feats.json',
+    'legacy-2014-dragonlance-feats.json',
     'legacy-2014-wizard-conjuration.json',
     'legacy-2014-tasha-artillerist.json',
     'legacy-2014-tasha-artificer-basics.json',
