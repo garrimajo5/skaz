@@ -21,14 +21,15 @@ test('the 2014 Monk reference preserves 20 levels and the limits of Martial Arts
   String(level),'+'+proficiency,martialArts.replace('d','к'),kiPoints?String(kiPoints):'—',unarmoredMovement?'+'+unarmoredMovement:'—',
  ]));
  assert.match(text('martial-arts'),/короткие мечи и простое рукопашное оружие без свойств «двуручное» и «тяжёлое»/);
- assert.match(text('martial-arts'),/без оружия или держишь только оружие монаха.*не носишь доспех и не держишь щит.*Ловкость вместо Силы/);
+ assert.match(text('martial-arts'),/без оружия или держишь только оружие монаха.*не носишь доспех и не держишь щит, доступны все три преимущества.*Ловкость вместо Силы/is);
+ assert.match(text('martial-arts'), /фиксированный базовый урон безоружного удара или обычную кость урона оружия монаха.*сохраняя соответствующий модификатор/);
  assert.match(text('ki'),/короткого или продолжительного отдыха.*30 минут.*8 \+ бонус мастерства \+ модификатор Мудрости/);
  assert.match(text('flurry-of-blows'),/Сразу после действия «Атака» на своём ходу.*1 очко ци.*два безоружных удара/);
  assert.match(text('step-of-the-wind'),/Отход или Рывок.*дистанция прыжка удваивается/);
 });
 
 test('the Monk reference keeps reaction, turn and resource boundaries', () => {
- assert.match(text('deflect-missiles'),/атакой дальнобойным оружием.*реакцией.*1к10 \+ модификатор Ловкости \+ уровень монаха.*урон стал равен 0.*свободной руки/);
+ assert.match(text('deflect-missiles'),/дальнобойной атакой категории «атака оружием».*метательным оружием.*реакцией.*1к10 \+ модификатор Ловкости \+ уровень монаха.*урон стал равен 0.*свободной руки/);
  assert.match(text('deflect-missiles'),/рамках этой же реакции.*1 очко ци.*бонус мастерства.*Дистанция 20\/60 футов/);
  assert.match(text('stunning-strike'),/в том числе безоружным ударом.*1 очко ци.*спасбросок Телосложения.*конца твоего следующего хода/);
  assert.match(text('diamond-soul'),/владение всеми спасбросками.*провалил.*1 очко ци.*использовать второй результат/);
@@ -46,7 +47,7 @@ test('all four Open Hand features preserve selection, immunity and expiration co
   assert.ok(get('open-hand').links.includes(entry.id));
   assert.ok(entry.links.includes(get('open-hand').id));
  }
- assert.match(text('open-hand-technique'),/одной из атак Шквала ударов.*один эффект.*Ловкости.*Силы.*15 футов.*запрет реакций/);
+ assert.match(text('open-hand-technique'),/одной из атак Шквала ударов.*один эффект.*Ловкости.*Силы.*при провале которого можешь оттолкнуть.*15 футов.*запрет реакций/);
  assert.match(text('wholeness-of-body'),/действием.*утроенному уровню монаха.*продолжительного отдыха/);
  assert.match(text('tranquility'),/по завершении продолжительного отдыха.*до начала следующего продолжительного отдыха.*может закончиться раньше/);
  assert.match(text('quivering-palm'),/попадания безоружным ударом.*3 очка ци.*дней, равное уровню монаха.*одном плане.*Телосложения.*до 0.*10к10/);
