@@ -536,9 +536,9 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const memory=parsed?.memory;
       const payload = parsed?.game??validateTransfer(request.file);
       if(payload.advancement&&!classAdvancement)throw new AppError(403,'Перенос повышения уровня ещё не включён');
-      if(!featWrites&&payload.advancement?.events.some(event=>event.feat))throw new AppError(403,'Перенос черт пока не включён');
       const hash = createHash('sha256').update(JSON.stringify({ operation: 'import-active', expectedRevision: request.expectedRevision, payload,...(withArt?{personalArt:request.file.personalArt}:{}),...(withMemory?{memory}:{}) })).digest('hex');
       return mutate(request, hash, withMemory?'Импорт игры с картотекой':'Импорт игры с инвентарём', () => {
+        if(!featWrites&&payload.advancement?.events.some(event=>event.feat))throw new AppError(403,'Перенос черт пока не включён');
         const transferVersion = (withArt || withMemory ? request.file.game : request.file).schemaVersion;
         if (profileWriteFormat === 14 && transferVersion >= 15) throw profileUpgradePending();
         if (payload.state.coins)requireCoinWrite();

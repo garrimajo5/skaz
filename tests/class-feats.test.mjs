@@ -92,7 +92,7 @@ test('missing and personal same-ID cards fail the canonical command but the manu
   assert.throws(() => store.advanceCharacter(advancement(store, { feat: { name: 'Вручную' }, increases: {} })), { status: 422 });
   assert.deepEqual(store.read().state, before.state);
   assert.equal(store.read().characterSheet.level, 5);
-  const manual = store.advanceCharacter(advancement(store, { feat: { name: '  Знак ветра  ', agreedWithGm: true } }));
+  const manual = store.advanceCharacter(advancement(store, { feat: { name: ' '.repeat(120) + 'Знак ветра  ', agreedWithGm: true } }));
   assert.deepEqual(manual.classFeats, [{ classId: 'fighter', classLevel: 6, name: 'Знак ветра', catalogId: null, agreedWithGm: true }]);
 });
 
@@ -162,4 +162,30 @@ test('server startup accepts feat acquisition only with class advancement explic
   assert.equal(startupOptions({ database: ':memory:', classAdvancement: '1', featWrites: '1' }).featWrites, true);
   assert.throws(() => startupOptions({ database: ':memory:', featWrites: '1' }), /SKAZ_ADVANCEMENT_FEATS/);
   assert.throws(() => startupOptions({ database: ':memory:', classAdvancement: '1', featWrites: 'yes' }), /SKAZ_ADVANCEMENT_FEATS/);
+});
+
+test('pausing acquisition still allows replay of a previously accepted feat transfer', t => {
+  const directory = mkdtempSync(join(tmpdir(), 'skaz-feat-import-replay-'));
+  const filename = join(directory, 'fixture.sqlite');
+  const source = openStore(':memory:', { classAdvancement: true, featWrites: true });
+  const receiver = openStore(filename, { classAdvancement: true, featWrites: true });
+  t.after(() => { source.close(); rmSync(directory, { recursive: true, force: true }); });
+  let command, saved;
+  try {
+    prepare(source);
+    install(source);
+    source.advanceCharacter(advancement(source, { feat: { catalogId: grapplerId } }));
+    command = { mutationId: randomUUID(), expectedRevision: receiver.read().revision, destination: 'new-campaign', file: source.exportActive(15) };
+    saved = receiver.importActive(command);
+  } finally { receiver.close(); }
+  const paused = openStore(filename, { classAdvancement: true });
+  try {
+    const replay = paused.importActive(command);
+    assert.equal(replay.replayed, true);
+    assert.deepEqual(replay.advancement, saved.advancement);
+    assert.equal(replay.revision, saved.revision);
+    const before = paused.read();
+    assert.throws(() => paused.importActive({ ...command, mutationId: randomUUID(), expectedRevision: before.revision }), { status: 403 });
+    assert.deepEqual(paused.read(), before);
+  } finally { paused.close(); }
 });

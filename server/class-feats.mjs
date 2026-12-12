@@ -9,10 +9,11 @@ const exact = (value, keys) => value && typeof value === 'object' && !Array.isAr
   Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
 
 function manualName(value) {
-  if (typeof value !== 'string' || value.length > 120 || !value.trim() || /[\u0000-\u001f\u007f]/.test(value)) {
+  const name = typeof value === 'string' ? value.trim() : '';
+  if (!name || name.length > 120 || /[\u0000-\u001f\u007f]/.test(value)) {
     fail(422, 'Введи название черты до 120 символов.');
   }
-  return value.trim();
+  return name;
 }
 
 function findReference(catalogId) {
