@@ -189,3 +189,34 @@ test('pausing acquisition still allows replay of a previously accepted feat tran
     assert.deepEqual(paused.read(), before);
   } finally { paused.close(); }
 });
+
+test('campaign and ancestry prerequisites are displayed from the checked reference, and elemental repeat stays available', t => {
+  const store = openStore(':memory:', { classAdvancement: true, featWrites: true });
+  t.after(() => store.close());
+  prepare(store);
+  const elemental = 'legacy:2014:mechanic:feat-elemental-adept';
+  const scion = 'legacy:2014:mechanic:feat-scion-of-the-outer-planes';
+  const dragon = 'legacy:2014:mechanic:feat-dragon-fear';
+  const normal = 'legacy:2014:mechanic:feat-lucky';
+  const packs = ['phb-feats-first','phb-feats-remaining','planar-feats','xgte-feats'];
+  const ids = new Set([elemental, scion, dragon, normal]);
+  const entries = packs.flatMap(name => readPack('legacy-2014-' + name + '.json').entries).filter(card => ids.has(card.id));
+  store.catalog.importEntries({ schemaVersion: 1, entries }, { apply: true });
+
+  const options = () => new Map(advancementView(store.read(), 'fighter', lookup(store)).featOptions.map(feat => [feat.id, feat]));
+  const first = options();
+  assert.equal(first.get(scion).requirement, 'Требование: кампания Planescape.');
+  assert.equal(first.get(dragon).requirement, 'Требование: драконорождённый.');
+  assert.ok(first.get(scion).text.startsWith(first.get(scion).requirement + ' Выбери тип плана.'));
+  assert.deepEqual(first.get(scion).warnings, []);
+  assert.equal(first.get(normal).requirement, undefined);
+  assert.deepEqual(first.get(elemental).warnings, []);
+
+  store.advanceCharacter(advancement(store, { feat: { catalogId: elemental } }));
+  store.advanceCharacter(advancement(store));
+  assert.match(options().get(elemental).warnings[0], /повторно для другого типа урона/);
+  const command = advancement(store, { feat: { catalogId: elemental } });
+  const result = store.advanceCharacter(command);
+  assert.deepEqual(result.classFeats.map(feat => [feat.catalogId, feat.agreedWithGm]), [[elemental, false], [elemental, false]]);
+  assert.equal(store.advanceCharacter(command).replayed, true);
+});
