@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:creature-type-and-spell-targets",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Тип существа и цель заклинания",
+        "en": "Creature Type and Spell Targets"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=254",
+        "title": "System Reference Document 5.1",
+        "version": "SRD 5.1 (2014), с. 132, 155, 173 и 254; сверка 13.12.2026.",
+        "usage": "original-summary",
+        "terms": "Русское изложение правил и примеры подготовлены для СКАЗ. Тип феи дополнительно сверен по статье Wizards от 04.10.2021. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Проверь тип в статблоке существа. Заклинание может требовать определённый тип цели, не действовать на некоторые типы или защищать от них. Тип феи, гуманоида, конструкта или нежити сам по себе не даёт общего иммунитета к заклинаниям.\n\n«Удержание личности» требует видимого гуманоида в пределах дистанции. У феи из «Монстров Мультивселенной» тип «фея», поэтому выбрать её целью этого заклинания нельзя.\n\n«Лечение ран» не действует на нежить и конструктов. Тип «фея» этому лечению не препятствует. У других лечебных эффектов проверяй их собственные условия.\n\n«Защиту от добра и зла» накладывают касанием на согласное существо. Затем проверяют тип существа, от которого действует защита. Феи и нежить входят в список, гуманоиды и конструкты вне списка. Мировоззрение существа на это не влияет.",
+      "links": [
+        "srd51:2014:mechanic:monster-stat-block",
+        "legacy:2014:mechanic:spell-targeting",
+        "legacy:2014:mechanic:motm-fairy",
+        "srd51:2014:spell:hold-person",
+        "srd51:2014:spell:cure-wounds",
+        "srd51:2014:spell:protection-from-evil-and-good"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "«Удержание личности»: цель должна быть гуманоидом",
+          "«Лечение ран»: на нежить и конструктов не действует",
+          "«Защита от добра и зла»: учитывает тип существа, от которого защищает"
+        ]
+      }
+    }
+  ]
+}

@@ -87,6 +87,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-volo-yuan-ti.json',
     'legacy-2014-witchlight-rabbit-hop.json',
     'legacy-2014-monster-spellcasting-action.json',
+    'legacy-2014-creature-type-spell-targets.json',
     'srd51-figurines-of-wondrous-power.json',
     'srd51-ordinary-armor.json',
     'srd51-ordinary-weapons.json',
