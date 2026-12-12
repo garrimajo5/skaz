@@ -35,7 +35,7 @@ test('all fifteen Tasha feats are distinct, reviewed and searchable together wit
   }
   const eldritch = cards.find(card => card.id.endsWith('-eldritch-adept'));
   assert.match(eldritch.source.url, /\bsae\b/);
-  assert.match(eldritch.text, /Интеллект, Мудрость или Харизму/);
+  assert.match(eldritch.text, /При выборе черты.*Интеллект, Мудрость или Харизма/);
   assert.match(eldritch.text, /только колдуну/);
   assert.match(cards.find(card => card.id.endsWith('-poisoner')).text, /СЛ 14[\s\S]*2к8/);
 });
