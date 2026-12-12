@@ -1,3 +1,4 @@
+import {ASI_CHOICE,featOriginFromChoice,validateFeatOrigin} from './class-feats.mjs';
 import {createRogueExpertise,validateRogueExpertise} from './class-rogue-expertise.mjs';
 import {planPrimalChampion,validatePrimalChampionOrigin} from './class-primal-champion.mjs';
 import {createLoreSkills,advanceLoreSkills,validateLoreSkills} from './class-bard-lore.mjs';
@@ -64,8 +65,14 @@ export function validateAdvancementLedger(value){
  if(value.binding!==null&&(!exact(value.binding,['mutationId','requestHash'])||!id(value.binding.mutationId)||!/^[a-f0-9]{64}$/.test(value.binding.requestHash)))fail(422,'Неверное подключение ресурсов');
  const seen=new Set(value.binding?[value.binding.mutationId]:[]);
  for(const [i,event] of value.events.entries()){
-  if(!exact(event,['mutationId','level','requestHash','sourcePage','featuresReviewed'])||!id(event.mutationId)||seen.has(event.mutationId)||event.level!==value.baselineLevel+i+1||!/^[a-f0-9]{64}$/.test(event.requestHash)||event.sourcePage!==classProgression(value.classId,event.level).sourcePage||!Array.isArray(event.featuresReviewed)||new Set(event.featuresReviewed).size!==event.featuresReviewed.length)fail(422,'Неверная запись происхождения');
-  const features=previewClassLevel({classId:value.classId,fromLevel:event.level-1,toLevel:event.level,constitution:10}).requiresFeatureReview;
+  const hasFeat=Object.hasOwn(event || {},'feat');
+  if(!exact(event,['mutationId','level','requestHash','sourcePage','featuresReviewed',...(hasFeat?['feat']:[])])||!id(event.mutationId)||seen.has(event.mutationId)||event.level!==value.baselineLevel+i+1||!/^[a-f0-9]{64}$/.test(event.requestHash)||event.sourcePage!==classProgression(value.classId,event.level).sourcePage||!Array.isArray(event.featuresReviewed)||new Set(event.featuresReviewed).size!==event.featuresReviewed.length)fail(422,'Неверная запись происхождения');
+  const plan=previewClassLevel({classId:value.classId,fromLevel:event.level-1,toLevel:event.level,constitution:10});
+  if(hasFeat){
+   if(!plan.choices.some(choice=>choice.kind===ASI_CHOICE))fail(422,'Выбор черты не относится к этому уровню класса');
+   validateFeatOrigin(event.feat);
+  }
+  const features=plan.requiresFeatureReview;
   if(features.length!==event.featuresReviewed.length||features.some(f=>!event.featuresReviewed.includes(f)))fail(422,'Неполная запись проверки умений');
   seen.add(event.mutationId);
  }
@@ -160,10 +167,10 @@ export function validateAdvancementLedger(value){
  return structuredClone(value);
 }
 
-export function buildAdvancementChange(current,input){
- try{return build(current,validateAdvancementCommand(input));}catch(error){if(error instanceof AppError)throw error;throw new AppError(422,error.message);}
+export function buildAdvancementChange(current,input,lookup){
+ try{return build(current,validateAdvancementCommand(input),lookup);}catch(error){if(error instanceof AppError)throw error;throw new AppError(422,error.message);}
 }
-function build(current,request){
+function build(current,request,lookup){
  if(current.context?.characterId!==request.characterId)fail(409,'Активный персонаж изменился');
  if(current.revision!==request.expectedRevision)fail(409,'Герой изменился после предпросмотра');
  const sheet=validateCharacterSheet(current.characterSheet),stats=validateCharacterStats(current.characterStats),state=validateState(current.state);
@@ -184,13 +191,17 @@ function build(current,request){
  for(const key of Object.keys(request.choices))if(!choices.has(key))fail(422,'Выбор не относится к этому уровню');
  for(const choice of choices.values()){
   if(!Object.hasOwn(request.choices,choice.id)){if(choice.required)fail(422,'Не завершён выбор: '+choice.kind);continue;}
-  if(!spellKinds.has(choice.kind)&&choice.kind!=='ability-score-improvement-or-feat'&&choice.kind!=='fighting-style'&&choice.kind!=='metamagic'&&choice.kind!=='invocations'&&choice.kind!=='replace-invocation'&&choice.kind!=='pact-boon'&&choice.kind!=='subclass'&&choice.kind!=='hunter-option'&&choice.kind!=='champion-style'&&choice.kind!=='spell-mastery'&&choice.kind!=='favored-enemy-and-language'&&choice.kind!=='favored-terrain'&&choice.kind!=='signature-spells'&&choice.kind!=='confirm-subclass'&&choice.kind!=='land-terrain'&&choice.kind!=='confirm-draconic'&&choice.kind!=='confirm-fiend'&&choice.kind!=='lore-skills'&&choice.kind!=='lore-secrets'&&!(choice.kind==='expertise'&&['bard','rogue'].includes(request.classId)))fail(422,'Этот выбор ещё не поддерживается: '+choice.kind);
+  if(!spellKinds.has(choice.kind)&&choice.kind!==ASI_CHOICE&&choice.kind!=='fighting-style'&&choice.kind!=='metamagic'&&choice.kind!=='invocations'&&choice.kind!=='replace-invocation'&&choice.kind!=='pact-boon'&&choice.kind!=='subclass'&&choice.kind!=='hunter-option'&&choice.kind!=='champion-style'&&choice.kind!=='spell-mastery'&&choice.kind!=='favored-enemy-and-language'&&choice.kind!=='favored-terrain'&&choice.kind!=='signature-spells'&&choice.kind!=='confirm-subclass'&&choice.kind!=='land-terrain'&&choice.kind!=='confirm-draconic'&&choice.kind!=='confirm-fiend'&&choice.kind!=='lore-skills'&&choice.kind!=='lore-secrets'&&!(choice.kind==='expertise'&&['bard','rogue'].includes(request.classId)))fail(422,'Этот выбор ещё не поддерживается: '+choice.kind);
  }
- let abilities=stats.abilities;
- for(const choice of choices.values())if(choice.kind==='ability-score-improvement-or-feat'){
+ let abilities=stats.abilities,feat;
+ for(const choice of choices.values())if(choice.kind===ASI_CHOICE){
   const selection=request.choices[choice.id];
-  if(!exact(selection,['increases']))fail(422,'Черты пока не поддерживаются; выбери повышение характеристик');
-  abilities=applyAbilityScoreChoice(before,abilities,selection.increases);
+  if(exact(selection,['increases']))abilities=applyAbilityScoreChoice(before,abilities,selection.increases);
+  else if(exact(selection,['feat'])){
+   if(current.advancementFeatsEnabled!==true)fail(403,'Выбор черт пока не включён');
+   feat=featOriginFromChoice(selection.feat,lookup);
+  }
+  else fail(422,'Выбери прибавки характеристик или одну черту');
  }
  let primal=null;if(request.classId==='barbarian'&&sheet.level===19){if(previous?.version!==5||previous.subclass?.id!=='barbarian-berserker')fail(422,'Нужна подтверждённая история пути варвара; прошлые бонусы не угадываются');primal=planPrimalChampion({classId:'barbarian',fromLevel:19,toLevel:20,stats,hpMethod:request.hpMethod,hpRoll:request.hpRoll});abilities=primal.characterStats.abilities;}
  const plan=appendSubclassChoices(previewClassLevel({classId:request.classId,fromLevel:sheet.level,toLevel:sheet.level+1,constitution:abilities.con,previousConstitution:stats.abilities.con,hpMethod:request.hpMethod,hpRoll:request.hpRoll}),current);
@@ -310,9 +321,9 @@ function build(current,request){
   preparedSpells=planSubclassSpellUpdates({classId:request.classId,subclassId:ledger.subclass.id,level:plan.toLevel,tableId:ledger.subclass.terrain?.id??null},current.spellbook||[],subclassPreparedSource);
   ledger.version=ledger.subclass.id==='cleric-life'?10:ledger.subclass.id==='druid-land'?(plan.toLevel===20?12:11):8;ledger.subclassSpells=subclassPreparedOrigins(request.classId,ledger.subclass.id,plan.toLevel,{tableId:ledger.subclass.terrain?.id??null});
  }
- ledger.level=plan.toLevel;ledger.events.push({mutationId:request.mutationId,level:plan.toLevel,requestHash:hash(request),sourcePage:plan.sourcePage,featuresReviewed:[...request.reviewedFeatures]});
+ ledger.level=plan.toLevel;ledger.events.push({mutationId:request.mutationId,level:plan.toLevel,requestHash:hash(request),sourcePage:plan.sourcePage,featuresReviewed:[...request.reviewedFeatures],...(feat?{feat}:{})});
  return {state:nextState,characterSheet:nextSheet,characterStats:nextStats,advancement:validateAdvancementLedger(ledger),addSpells:additions,preparedSpells,
-  summary:{primalChampion:primal?.origin??null,preparedSpells:preparedSpells?[...preparedSpells.additions,...preparedSpells.promotions].map(o=>({catalogId:o.catalogId,name:subclassPreparedSource(o.catalogId).name,previous:preparedSpells.promotions.some(p=>p.catalogId===o.catalogId)})):[],fromLevel:plan.fromLevel,toLevel:plan.toLevel,hitPoints:{...plan.hitPoints,beforeMaximum:state.maxHp,afterMaximum:nextState.maxHp,current:nextState.hp},abilityChanges,proficiency:plan.proficiency,newResources,featuresReviewed:[...request.reviewedFeatures],unmanagedResources:maxima.filter(r=>oldMaxima.has(r.id)&&!managed.has(r.id)).map(r=>r.id)}};
+  summary:{...(feat?{feat}:{}),primalChampion:primal?.origin??null,preparedSpells:preparedSpells?[...preparedSpells.additions,...preparedSpells.promotions].map(o=>({catalogId:o.catalogId,name:subclassPreparedSource(o.catalogId).name,previous:preparedSpells.promotions.some(p=>p.catalogId===o.catalogId)})):[],fromLevel:plan.fromLevel,toLevel:plan.toLevel,hitPoints:{...plan.hitPoints,beforeMaximum:state.maxHp,afterMaximum:nextState.maxHp,current:nextState.hp},abilityChanges,proficiency:plan.proficiency,newResources,featuresReviewed:[...request.reviewedFeatures],unmanagedResources:maxima.filter(r=>oldMaxima.has(r.id)&&!managed.has(r.id)).map(r=>r.id)}};
 }
 // Check transferred/current provenance against its actual hero, never just names.
 export function validateAdvancementSnapshot(ledger,sheet,stats,spellbook,lookup){

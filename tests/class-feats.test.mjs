@@ -1,0 +1,191 @@
+import { startupOptions } from '../server/startup.mjs';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { openStore } from '../server/store.mjs';
+import { templateStats } from '../server/character-stats.mjs';
+import { previewClassLevel } from '../server/class-progression.mjs';
+import { advancementView } from '../server/class-advancement-view.mjs';
+
+const grapplerId = 'legacy:2014:mechanic:feat-grappler';
+const readPack = name => JSON.parse(readFileSync(new URL('../catalog/' + name, import.meta.url), 'utf8'));
+const featPack = readPack('legacy-2014-phb-feats-first.json');
+const install = store => store.catalog.importEntries(featPack, { apply: true, withBundledLinks: true });
+const header = store => ({ mutationId: randomUUID(), expectedRevision: store.read().revision, characterId: store.read().context.characterId });
+const lookup = store => id => store.catalog.lookup(new URLSearchParams({ id })).entry;
+
+function prepare(store) {
+  store.saveCharacterStats({ ...header(store), stats: { ...templateStats, abilities: { ...templateStats.abilities, str: 10 } } });
+  store.saveCharacterSheet({ ...header(store), sheet: { ruleset: '5e-2014', ancestry: '', className: 'fighter', subclass: '', level: 5, counters: [] } });
+}
+
+function advancement(store, selected) {
+  const snapshot = store.read();
+  const classId = snapshot.advancement?.classId || 'fighter';
+  const fromLevel = snapshot.characterSheet.level;
+  const toLevel = fromLevel + 1;
+  const plan = previewClassLevel({ classId, fromLevel, toLevel, constitution: snapshot.characterStats.abilities.con });
+  return { ...header(store), classId, fromLevel, hpMethod: 'fixed', hpRoll: null,
+    choices: selected ? { [classId + ':' + toLevel + ':ability-score-improvement-or-feat']: selected } : {},
+    reviewedFeatures: plan.requiresFeatureReview };
+}
+
+test('Fighter level six selects a reviewed feat with an unmet prerequisite, persists once, and preserves it on later levels', t => {
+  const store = openStore(':memory:', { classAdvancement: true, featWrites: true });
+  const receiver = openStore(':memory:', { classAdvancement: true, featWrites: true });
+  t.after(() => { store.close(); receiver.close(); });
+  prepare(store);
+  install(store);
+  const former = store.read();
+  const view = advancementView(former, 'fighter', lookup(store));
+  assert.equal(view.featOptions.length, 8);
+  assert.match(view.featOptions.find(feat => feat.id === grapplerId).warnings[0], /Сила 13/);
+  const command = advancement(store, { feat: { catalogId: grapplerId } });
+  const saved = store.advanceCharacter(command);
+  assert.equal(saved.characterSheet.level, 6);
+  assert.deepEqual(saved.characterStats.abilities, former.characterStats.abilities);
+  assert.equal(saved.state.maxHp, former.state.maxHp + 8);
+  assert.deepEqual(saved.classFeats, [{ classId: 'fighter', classLevel: 6, name: 'Борец', catalogId: grapplerId, agreedWithGm: false }]);
+  assert.equal(store.advanceCharacter(command).replayed, true);
+  assert.throws(() => store.advanceCharacter({ ...command, mutationId: randomUUID() }), { status: 409 });
+
+  const seven = advancementView(store.read(), 'fighter', lookup(store));
+  assert.equal(seven.featOptions, undefined);
+  assert.throws(() => store.advanceCharacter(advancement(store, { feat: { catalogId: grapplerId } })), { status: 422 });
+  assert.deepEqual(store.advanceCharacter(advancement(store)).classFeats, saved.classFeats);
+  const eight = advancementView(store.read(), 'fighter', lookup(store));
+  assert.match(eight.featOptions.find(feat => feat.id === grapplerId).warnings.join(' '), /повторно/);
+  const repeat = store.advanceCharacter(advancement(store, { feat: { catalogId: grapplerId, agreedWithGm: true } }));
+  assert.equal(repeat.classFeats.length, 2);
+  assert.equal(repeat.classFeats[1].agreedWithGm, true);
+  assert.throws(() => store.exportActive(12), { status: 409 });
+  for (const version of [13, 14, 15, 16]) {
+    const file = store.exportActive(version);
+    const imported = receiver.importActive({ mutationId: randomUUID(), expectedRevision: receiver.read().revision, destination: 'new-campaign', file });
+    assert.deepEqual(imported.classFeats, repeat.classFeats);
+    assert.deepEqual(imported.advancement, repeat.advancement);
+    assert.deepEqual(receiver.exportActive(version).advancement, file.advancement);
+  }
+  const bad = store.exportActive(15);
+  bad.advancement.events.find(event => event.level === 7).feat = { catalogId: grapplerId, agreedWithGm: false };
+  const before = receiver.read();
+  assert.throws(() => receiver.importActive({ mutationId: randomUUID(), expectedRevision: before.revision, destination: 'new-campaign', file: bad }), { status: 422 });
+  assert.deepEqual(receiver.read(), before);
+});
+
+test('missing and personal same-ID cards fail the canonical command but the manual choice is available', t => {
+  const store = openStore(':memory:', { classAdvancement: true, featWrites: true });
+  t.after(() => store.close());
+  prepare(store);
+  const change = advancement(store, { feat: { catalogId: grapplerId } });
+  const before = store.read();
+  assert.throws(() => store.advanceCharacter(change), { status: 409 });
+  const privateCard = { ...featPack.entries.find(entry => entry.id === grapplerId), links: [], text: 'Тестовое правило ведущего.' };
+  store.catalog.importEntries({ schemaVersion: 1, entries: [privateCard] }, { apply: true });
+  assert.deepEqual(advancementView(store.read(), 'fighter', lookup(store)).featOptions, []);
+  assert.throws(() => store.advanceCharacter(change), { status: 409 });
+  assert.throws(() => store.advanceCharacter(advancement(store, { feat: { catalogId: 'legacy:2014:mechanic:feat-unknown' } })), { status: 422 });
+  assert.throws(() => store.advanceCharacter(advancement(store, { feat: { name: 'Вручную' }, increases: {} })), { status: 422 });
+  assert.deepEqual(store.read().state, before.state);
+  assert.equal(store.read().characterSheet.level, 5);
+  const manual = store.advanceCharacter(advancement(store, { feat: { name: ' '.repeat(120) + 'Знак ветра  ', agreedWithGm: true } }));
+  assert.deepEqual(manual.classFeats, [{ classId: 'fighter', classLevel: 6, name: 'Знак ветра', catalogId: null, agreedWithGm: true }]);
+});
+
+test('one transaction protects feat history, schema capability, receipt and rollback on a late failure', async t => {
+  const directory = mkdtempSync(join(tmpdir(), 'skaz-feat-history-'));
+  const filename = join(directory, 'fixture.sqlite');
+  const store = openStore(filename, { classAdvancement: true, featWrites: true });
+  const db = new DatabaseSync(filename);
+  t.after(() => { db.close(); store.close(); rmSync(directory, { recursive: true, force: true }); });
+  prepare(store);
+  install(store);
+  const before = store.read();
+  const command = advancement(store, { feat: { catalogId: grapplerId } });
+  db.exec("CREATE TRIGGER fail_feat_audit BEFORE INSERT ON advancement_changes BEGIN SELECT RAISE(ABORT,'late feat audit'); END");
+  assert.throws(() => store.advanceCharacter(command), /late feat audit/);
+  assert.deepEqual(store.read(), before);
+  const marker = other => other.prepare('SELECT version FROM class_advancement_schema').get().version;
+  assert.equal(marker(db), 1);
+  db.exec('DROP TRIGGER fail_feat_audit');
+  assert.equal(store.advanceCharacter(command).classFeats.length, 1);
+  assert.equal(marker(db), 17);
+  const backupPath = join(directory, 'backup.sqlite');
+  await store.backup(backupPath);
+  const restored = openStore(backupPath, { classAdvancement: true, featWrites: true });
+  try {
+    assert.deepEqual(restored.read(), store.read());
+    assert.equal(restored.advanceCharacter(command).replayed, true);
+  } finally { restored.close(); }
+  const oldMarker = new DatabaseSync(backupPath);
+  oldMarker.exec('UPDATE class_advancement_schema SET version=16');
+  oldMarker.close();
+  assert.throws(() => openStore(backupPath, { classAdvancement: true, featWrites: true }), { status: 409 });
+});
+
+test('the compatibility release reads existing feat history with acquisition paused', t => {
+  const directory = mkdtempSync(join(tmpdir(), 'skaz-feat-paused-'));
+  const filename = join(directory, 'fixture.sqlite');
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const writer = openStore(filename, { classAdvancement: true, featWrites: true });
+  let first, saved, transfer;
+  try {
+    prepare(writer);
+    install(writer);
+    first = advancement(writer, { feat: { catalogId: grapplerId } });
+    saved = writer.advanceCharacter(first);
+    transfer = writer.exportActive(15);
+  } finally { writer.close(); }
+  const paused = openStore(filename, { classAdvancement: true });
+  try {
+    assert.equal(paused.read().advancementFeatsEnabled, undefined);
+    assert.deepEqual(paused.read().classFeats, saved.classFeats);
+    assert.deepEqual(paused.exportActive(15).advancement, transfer.advancement);
+    assert.equal(paused.advanceCharacter(first).replayed, true);
+    assert.throws(() => paused.importActive({ mutationId: randomUUID(), expectedRevision: paused.read().revision, destination: 'new-campaign', file: transfer }), { status: 403 });
+    paused.advanceCharacter(advancement(paused));
+    assert.equal(advancementView(paused.read(), 'fighter', lookup(paused)).featOptions, undefined);
+    const before = paused.read();
+    assert.throws(() => paused.advanceCharacter(advancement(paused, { feat: { name: 'Пробный выбор' } })), { status: 403 });
+    assert.deepEqual(paused.read(), before);
+    const gains = { str: 2, dex: 0, con: 0, int: 0, wis: 0, cha: 0 };
+    assert.deepEqual(paused.advanceCharacter(advancement(paused, { increases: gains })).classFeats, saved.classFeats);
+  } finally { paused.close(); }
+});
+
+test('server startup accepts feat acquisition only with class advancement explicitly enabled', () => {
+  assert.equal(startupOptions({ database: ':memory:' }).featWrites, undefined);
+  assert.equal(startupOptions({ database: ':memory:', classAdvancement: '1', featWrites: '1' }).featWrites, true);
+  assert.throws(() => startupOptions({ database: ':memory:', featWrites: '1' }), /SKAZ_ADVANCEMENT_FEATS/);
+  assert.throws(() => startupOptions({ database: ':memory:', classAdvancement: '1', featWrites: 'yes' }), /SKAZ_ADVANCEMENT_FEATS/);
+});
+
+test('pausing acquisition still allows replay of a previously accepted feat transfer', t => {
+  const directory = mkdtempSync(join(tmpdir(), 'skaz-feat-import-replay-'));
+  const filename = join(directory, 'fixture.sqlite');
+  const source = openStore(':memory:', { classAdvancement: true, featWrites: true });
+  const receiver = openStore(filename, { classAdvancement: true, featWrites: true });
+  t.after(() => { source.close(); rmSync(directory, { recursive: true, force: true }); });
+  let command, saved;
+  try {
+    prepare(source);
+    install(source);
+    source.advanceCharacter(advancement(source, { feat: { catalogId: grapplerId } }));
+    command = { mutationId: randomUUID(), expectedRevision: receiver.read().revision, destination: 'new-campaign', file: source.exportActive(15) };
+    saved = receiver.importActive(command);
+  } finally { receiver.close(); }
+  const paused = openStore(filename, { classAdvancement: true });
+  try {
+    const replay = paused.importActive(command);
+    assert.equal(replay.replayed, true);
+    assert.deepEqual(replay.advancement, saved.advancement);
+    assert.equal(replay.revision, saved.revision);
+    const before = paused.read();
+    assert.throws(() => paused.importActive({ ...command, mutationId: randomUUID(), expectedRevision: before.revision }), { status: 403 });
+    assert.deepEqual(paused.read(), before);
+  } finally { paused.close(); }
+});

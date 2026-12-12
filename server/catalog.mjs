@@ -248,6 +248,10 @@ function reviewedCatalogBundle() {
   return reviewedBundle;
 }
 
+export function reviewedFeatReferences() {
+  return [...reviewedCatalogBundle().byId.values()].filter(entry => entry.mechanic?.category === 'feat').map(entry => structuredClone(entry));
+}
+
 export function isReviewedCatalogEntry(entry) {
   const {byId, upgrades} = reviewedCatalogBundle();
   const current = byId.get(entry?.id);
