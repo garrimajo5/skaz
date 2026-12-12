@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-artillerist",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Артиллерист Таши",
+        "en": "Tasha Artillerist Specialty"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/#specialist.artillerist",
+        "title": "Котёл Таши · Артиллерист",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, с. 17–18, Artillerist; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ после сверки раздела Таши в 5e14. Издательский Artificer 101 подтверждает уровни Мистического огнестрельного оружия и Взрывоопасной пушки. Полная цифровая глава Таши пока недоступна."
+      },
+      "text": "Выбор доступен на 3-м уровне изобретателя. На этом уровне получаешь владение инструментами резчика по дереву. Если уже владеешь ими, выбери владение другим видом ремесленных инструментов. Открываются Мистическая пушка и первые два всегда подготовленных заклинания специальности.\n\nНа 5-м уровне получаешь Мистическое огнестрельное оружие, на 9-м — Взрывоопасную пушку, на 15-м — Укреплённую позицию. Дополнительные пары заклинаний открываются на 5-м, 9-м, 13-м и 17-м уровнях изобретателя. Условия и расход указаны в связанных справках.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-artillerist-arcane-firearm",
+        "legacy:2014:mechanic:artificer-tasha-artillerist-explosive-cannon",
+        "legacy:2014:mechanic:artificer-tasha-artillerist-fortified-position",
+        "legacy:2014:mechanic:artificer-tasha-artillerist-spell-table",
+        "legacy:2014:mechanic:artificer-tasha-artillerist-third-level",
+        "legacy:2014:mechanic:artificer-tasha-class",
+        "legacy:2014:mechanic:artificer-tasha-eldritch-cannon-creation",
+        "legacy:2014:mechanic:artificer-tasha-eldritch-cannon-modes"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Умения на 3, 5, 9 и 15-м уровнях · пять пар заклинаний"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-artillerist-arcane-firearm",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Артиллерист Таши: Мистическое огнестрельное оружие",
+        "en": "Tasha Artillerist Arcane Firearm"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/#specialist.artillerist",
+        "title": "Котёл Таши · Артиллерист",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, с. 17–18, Arcane Firearm; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ после сверки раздела Таши в 5e14. Издательский Artificer 101 подтверждает уровни Мистического огнестрельного оружия и Взрывоопасной пушки. Полная цифровая глава Таши пока недоступна."
+      },
+      "text": "С 5-го уровня, заканчивая продолжительный отдых, можешь инструментами резчика нанести знаки на одну палочку, посох или жезл и сделать предмет своим Мистическим огнестрельным оружием. Прежние знаки исчезают, если вырезаешь их на другом предмете. В остальных случаях они сохраняются.\n\nИспользуй этот предмет как фокусировку для заклинаний изобретателя. Когда накладываешь через него заклинание изобретателя, брось к8 и прибавь результат к одному броску урона этого заклинания.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-artillerist",
+        "legacy:2014:mechanic:artificer-tasha-artillerist-spell-table",
+        "legacy:2014:mechanic:artificer-tasha-spellcasting-tools",
+        "srd51:2014:item:woodcarvers-tools",
+        "srd51:2014:mechanic:damage-rolls",
+        "srd51:2014:mechanic:long-rest"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Фокус изобретателя · к8 к одному броску урона заклинания"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-artillerist-explosive-cannon",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Артиллерист Таши: Взрывоопасная пушка",
+        "en": "Tasha Artillerist Explosive Cannon"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/#specialist.artillerist",
+        "title": "Котёл Таши · Артиллерист",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, с. 17–18, Explosive Cannon; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ после сверки раздела Таши в 5e14. Издательский Artificer 101 подтверждает уровни Мистического огнестрельного оружия и Взрывоопасной пушки. Полная цифровая глава Таши пока недоступна."
+      },
+      "text": "С 9-го уровня броски урона каждой созданной тобой Мистической пушки получают дополнительную к8. Защитник даёт временные хиты, поэтому этот бонус применяется к урону, а его временные хиты считаются по прежней формуле.\n\nВ пределах 60 футов от своей пушки можешь действием подорвать её. Пушка уничтожается. Все существа в пределах 20 футов от пушки совершают спасбросок Ловкости против СЛ заклинаний изобретателя. При провале подрыв наносит 3к8 урона силовым полем, при успехе — половину.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-artillerist",
+        "legacy:2014:mechanic:artificer-tasha-eldritch-cannon-creation",
+        "legacy:2014:mechanic:artificer-tasha-eldritch-cannon-modes",
+        "srd51:2014:mechanic:damage-rolls",
+        "srd51:2014:mechanic:saving-throws"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Пушка получает к8 к урону · подрыв действием · 3к8 в 20 футах"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-artillerist-fortified-position",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Артиллерист Таши: Укреплённая позиция",
+        "en": "Tasha Artillerist Fortified Position"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/#specialist.artillerist",
+        "title": "Котёл Таши · Артиллерист",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, с. 17–18, Fortified Position; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ после сверки раздела Таши в 5e14. Издательский Artificer 101 подтверждает уровни Мистического огнестрельного оружия и Взрывоопасной пушки. Полная цифровая глава Таши пока недоступна."
+      },
+      "text": "С 15-го уровня ты и союзники получаете укрытие наполовину в пределах 10 футов от Мистической пушки, которую ты создал.\n\nУ тебя могут быть две пушки одновременно, одного или разных типов. Можешь создать обе одним действием, но одной ячейкой оплачивается только одна пушка. Правило бесплатного создания и расхода ячеек остаётся общим. Обе пушки можно активировать одним бонусным действием, если каждая находится в пределах 60 футов от тебя. Пока существуют две пушки, третью создать нельзя.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-artillerist",
+        "legacy:2014:mechanic:artificer-tasha-eldritch-cannon-creation",
+        "legacy:2014:mechanic:artificer-tasha-eldritch-cannon-modes",
+        "srd51:2014:mechanic:bonus-actions",
+        "srd51:2014:mechanic:cover"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Укрытие наполовину в 10 футах · две пушки · одно бонусное действие"
+        ]
+      }
+    }
+  ]
+}
