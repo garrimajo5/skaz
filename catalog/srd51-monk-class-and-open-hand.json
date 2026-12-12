@@ -1,0 +1,846 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:monk-class",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Монах",
+        "en": "Monk"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=26",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 26",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Кость хитов — к8 за уровень монаха. На первом общем уровне максимум равен 8 + модификатор Телосложения. На последующих уровнях монаха прибавляй 1к8 или фиксированные 5 и модификатор Телосложения к максимуму по общему правилу повышения.\n\nНачальные владения: простое оружие и короткие мечи. Владения доспехами класс не даёт. Выбери один вид инструментов ремесленника или один музыкальный инструмент. Спасброски Силы и Ловкости. Выбери два навыка: Акробатика, Атлетика, История, Проницательность, Религия или Скрытность.\n\nПри старте монахом получаешь 10 дротиков. Выбери короткий меч или простое оружие и набор подземельщика или путешественника. Снаряжение предыстории учитывается отдельно.",
+      "links": [
+        "srd51:2014:mechanic:backgrounds",
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:monk-ki",
+        "srd51:2014:mechanic:monk-level-progression",
+        "srd51:2014:mechanic:monk-martial-arts",
+        "srd51:2014:mechanic:monk-monastic-tradition",
+        "srd51:2014:mechanic:monk-unarmored-defense",
+        "srd51:2014:mechanic:multiclass-proficiencies"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Кость хитов к8 · Сила и Ловкость для спасбросков"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-level-progression",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Развитие монаха по уровням",
+        "en": "Monk Level Progression"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=26",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 26",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Строки: уровень монаха / бонус мастерства одноклассового персонажа / кость боевых искусств / очки ци / прибавка к скорости в футах / новые умения и улучшения. При мультиклассе бонус мастерства зависит от общего уровня.\n\n1 / +2 / 1к4 / — / — / Защита без доспехов, Боевые искусства\n2 / +2 / 1к4 / 2 / +10 / Ци, Движение без доспехов\n3 / +2 / 1к4 / 3 / +10 / Монастырская традиция, Отражение снарядов\n4 / +2 / 1к4 / 4 / +10 / Увеличение характеристик, Медленное падение\n5 / +3 / 1к6 / 5 / +10 / Дополнительная атака, Ошеломляющий удар\n6 / +3 / 1к6 / 6 / +15 / Энергетические удары, Умение традиции\n7 / +3 / 1к6 / 7 / +15 / Увёртливость, Спокойствие разума\n8 / +3 / 1к6 / 8 / +15 / Увеличение характеристик\n9 / +4 / 1к6 / 9 / +15 / Улучшение движения без доспехов\n10 / +4 / 1к6 / 10 / +20 / Чистота тела\n11 / +4 / 1к8 / 11 / +20 / Умение традиции\n12 / +4 / 1к8 / 12 / +20 / Увеличение характеристик\n13 / +5 / 1к8 / 13 / +20 / Язык солнца и луны\n14 / +5 / 1к8 / 14 / +25 / Алмазная душа\n15 / +5 / 1к8 / 15 / +25 / Безвременное тело\n16 / +5 / 1к8 / 16 / +25 / Увеличение характеристик\n17 / +6 / 1к10 / 17 / +25 / Умение традиции\n18 / +6 / 1к10 / 18 / +30 / Пустое тело\n19 / +6 / 1к10 / 19 / +30 / Увеличение характеристик\n20 / +6 / 1к10 / 20 / +30 / Совершенство",
+      "links": [
+        "srd51:2014:mechanic:monk-class",
+        "srd51:2014:mechanic:monk-diamond-soul",
+        "srd51:2014:mechanic:monk-empty-body",
+        "srd51:2014:mechanic:monk-ki",
+        "srd51:2014:mechanic:monk-martial-arts",
+        "srd51:2014:mechanic:monk-monastic-tradition",
+        "srd51:2014:mechanic:monk-perfect-self",
+        "srd51:2014:mechanic:monk-unarmored-movement",
+        "srd51:2014:mechanic:proficiency-bonus"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "20 уровней · кость, очки ци и прибавка скорости"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-unarmored-defense",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Защита без доспехов монаха",
+        "en": "Monk Unarmored Defense"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=26",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 26",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 1-го уровня монаха, пока не носишь доспех и не держишь щит, КД равен 10 + модификатор Ловкости + модификатор Мудрости.",
+      "links": [
+        "srd51:2014:mechanic:monk-class",
+        "srd51:2014:mechanic:monk-unarmored-movement"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Без доспеха и щита · КД 10 + ЛОВ + МДР"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-martial-arts",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Боевые искусства",
+        "en": "Martial Arts"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=26",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 26–27",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Оружие монаха — короткие мечи и простое рукопашное оружие без свойств «двуручное» и «тяжёлое». С 1-го уровня, пока ты без оружия или держишь только оружие монаха и при этом не носишь доспех и не держишь щит, доступны все три преимущества.\n\nМожешь использовать Ловкость вместо Силы для атаки и урона безоружным ударом или оружием монаха.\n\nМожешь заменить фиксированный базовый урон безоружного удара или обычную кость урона оружия монаха костью боевых искусств, сохраняя соответствующий модификатор. Кость указана в таблице монаха: к4 на 1-м, к6 на 5-м, к8 на 11-м, к10 на 17-м. Если на своём ходу действием «Атака» атакуешь безоружным ударом или оружием монаха, можешь бонусным действием нанести один безоружный удар.",
+      "links": [
+        "srd51:2014:mechanic:attack-action",
+        "srd51:2014:mechanic:bonus-actions",
+        "srd51:2014:mechanic:melee-weapon-properties",
+        "srd51:2014:mechanic:monk-class",
+        "srd51:2014:mechanic:monk-flurry-of-blows",
+        "srd51:2014:mechanic:monk-level-progression"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Ловкость вместо Силы · кость по уровню · один безоружный удар бонусным действием"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-ki",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Ци",
+        "en": "Ki"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=27",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 27",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Со 2-го уровня монаха доступен запас очков ци по таблице класса. Израсходованные очки полностью возвращаются после короткого или продолжительного отдыха, если не менее 30 минут отдыха ты медитировал. СЛ спасброска против твоего умения ци = 8 + бонус мастерства + модификатор Мудрости. Начальные способы применения: Шквал ударов, Терпеливая оборона и Поступь ветра.",
+      "links": [
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:monk-class",
+        "srd51:2014:mechanic:monk-flurry-of-blows",
+        "srd51:2014:mechanic:monk-level-progression",
+        "srd51:2014:mechanic:monk-patient-defense",
+        "srd51:2014:mechanic:monk-step-of-the-wind",
+        "srd51:2014:mechanic:short-rest"
+      ],
+      "mechanic": {
+        "category": "rest",
+        "effects": [
+          "Полное восстановление после отдыха с медитацией не менее 30 минут"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-flurry-of-blows",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Шквал ударов",
+        "en": "Flurry of Blows"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=27",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 27",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Сразу после действия «Атака» на своём ходу можешь потратить 1 очко ци и бонусным действием нанести два безоружных удара.",
+      "links": [
+        "srd51:2014:mechanic:attack-action",
+        "srd51:2014:mechanic:bonus-actions",
+        "srd51:2014:mechanic:monk-ki",
+        "srd51:2014:mechanic:monk-martial-arts",
+        "srd51:2014:mechanic:monk-open-hand-technique"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "1 очко ци · два безоружных удара бонусным действием"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-patient-defense",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Терпеливая оборона",
+        "en": "Patient Defense"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=27",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 27",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На своём ходу можешь потратить 1 очко ци, чтобы бонусным действием совершить Уклонение.",
+      "links": [
+        "srd51:2014:mechanic:bonus-actions",
+        "srd51:2014:mechanic:monk-ki"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "1 очко ци · Уклонение бонусным действием"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-step-of-the-wind",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Поступь ветра",
+        "en": "Step of the Wind"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=27",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 27",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На своём ходу можешь потратить 1 очко ци, чтобы бонусным действием совершить Отход или Рывок. На этот ход дистанция прыжка удваивается.",
+      "links": [
+        "srd51:2014:mechanic:bonus-actions",
+        "srd51:2014:mechanic:jumping",
+        "srd51:2014:mechanic:monk-ki"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "1 очко ци · Отход или Рывок · двойная дистанция прыжка"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-unarmored-movement",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Движение без доспехов",
+        "en": "Unarmored Movement"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=27",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 27",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Со 2-го уровня монаха, пока не носишь доспех и не держишь щит, скорость повышается. Прибавка по уровням монаха: 2-й — 10 футов, 6-й — 15, 10-й — 20, 14-й — 25, 18-й — 30. С 9-го уровня на своём ходу можешь перемещаться по вертикальным поверхностям и по жидкостям без падения во время этого перемещения.",
+      "links": [
+        "srd51:2014:mechanic:climbing-swimming",
+        "srd51:2014:mechanic:monk-class",
+        "srd51:2014:mechanic:monk-level-progression",
+        "srd51:2014:mechanic:monk-unarmored-defense"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Без доспеха и щита · прибавка 10–30 футов"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-monastic-tradition",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Монастырская традиция",
+        "en": "Monastic Tradition"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=27",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 27",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 3-м уровне выбери монастырскую традицию. Она даёт умения на 3-м, 6-м, 11-м и 17-м уровнях. Из этого раздела SRD доступен Путь открытой ладони.",
+      "links": [
+        "srd51:2014:mechanic:monk-class",
+        "srd51:2014:mechanic:monk-level-progression",
+        "srd51:2014:mechanic:monk-open-hand"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Уровни традиции 3, 6, 11 и 17"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-deflect-missiles",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Отражение снарядов",
+        "en": "Deflect Missiles"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=27",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 27",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 3-го уровня монаха при попадании по тебе дальнобойной атакой категории «атака оружием», в том числе метательным оружием можешь реакцией уменьшить её урон на 1к10 + модификатор Ловкости + уровень монаха. Если урон стал равен 0, можешь поймать снаряд, помещающийся в одной руке, при наличии свободной руки.\n\nПоймав снаряд таким образом, можешь в рамках этой же реакции потратить 1 очко ци и совершить им дальнобойную атаку. Прибавляй бонус мастерства независимо от владений оружием. Для этой атаки снаряд считается оружием монаха. Дистанция 20/60 футов.",
+      "links": [
+        "srd51:2014:mechanic:monk-class",
+        "srd51:2014:mechanic:monk-ki",
+        "srd51:2014:mechanic:monk-martial-arts",
+        "srd51:2014:mechanic:ranged-weapon-properties",
+        "srd51:2014:mechanic:reactions"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Реакция · 1к10 + ЛОВ + уровень монаха · обратный бросок за 1 ци"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-ability-score-improvement",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Увеличение характеристик монаха",
+        "en": "Monk Ability Score Improvement"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=27",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 27",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 4-м, 8-м, 12-м, 16-м и 19-м уровнях монаха подними одну характеристику на 2 или две разные на 1 каждую. Этим умением нельзя поднять характеристику выше 20.",
+      "links": [
+        "srd51:2014:mechanic:character-advancement",
+        "srd51:2014:mechanic:monk-class",
+        "srd51:2014:mechanic:monk-level-progression"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "+2 к одной или +1 к двум · максимум 20"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-slow-fall",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Медленное падение",
+        "en": "Slow Fall"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=27",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 27",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 4-го уровня монаха, когда падаешь, можешь реакцией уменьшить урон от падения на величину, равную уровню монаха, умноженному на пять.",
+      "links": [
+        "srd51:2014:mechanic:falling",
+        "srd51:2014:mechanic:monk-class",
+        "srd51:2014:mechanic:reactions"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Реакция · уменьшение урона на 5 × уровень монаха"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-extra-attack",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дополнительная атака монаха",
+        "en": "Monk Extra Attack"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=27",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 27",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 5-го уровня монаха, когда используешь действие «Атака» на своём ходу, можешь атаковать дважды.",
+      "links": [
+        "srd51:2014:mechanic:attack-action",
+        "srd51:2014:mechanic:monk-class",
+        "srd51:2014:mechanic:monk-flurry-of-blows"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Действие «Атака» на своём ходу · две атаки"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-stunning-strike",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Ошеломляющий удар",
+        "en": "Stunning Strike"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=28",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 28, 95",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 5-го уровня монаха при попадании по другому существу рукопашной атакой категории «атака оружием», в том числе безоружным ударом, можешь потратить 1 очко ци. Цель должна пройти спасбросок Телосложения или будет ошеломлена до конца твоего следующего хода.",
+      "links": [
+        "srd51:2014:mechanic:monk-class",
+        "srd51:2014:mechanic:monk-ki",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:mechanic:stunned"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "1 очко ци после попадания · спасбросок Телосложения"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-ki-empowered-strikes",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Энергетические удары",
+        "en": "Ki-Empowered Strikes"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=28",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 28",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 6-го уровня монаха твои безоружные удары считаются магическими для преодоления сопротивления и иммунитета к немагическим атакам и урону.",
+      "links": [
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability",
+        "srd51:2014:mechanic:monk-class",
+        "srd51:2014:mechanic:monk-martial-arts"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Безоружные удары преодолевают защиту от немагических атак"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-evasion",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Увёртливость монаха",
+        "en": "Monk Evasion"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=28",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 28",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 7-го уровня монаха, если эффект допускает спасбросок Ловкости для половины урона, при успехе ты не получаешь урона, а при провале получаешь половину.",
+      "links": [
+        "srd51:2014:mechanic:monk-class",
+        "srd51:2014:mechanic:saving-throws"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Спасбросок Ловкости на половину · успех 0, провал ½"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-stillness-of-mind",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Спокойствие разума",
+        "en": "Stillness of Mind"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=28",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 28",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 7-го уровня монаха можешь действием завершить один действующий на тебя эффект, из-за которого ты очарован или испуган.",
+      "links": [
+        "srd51:2014:mechanic:charmed",
+        "srd51:2014:mechanic:frightened",
+        "srd51:2014:mechanic:monk-class"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Действие · завершить один эффект очарования или испуга"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-purity-of-body",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Чистота тела",
+        "en": "Purity of Body"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=28",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 28",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 10-го уровня монаха получаешь иммунитет к болезням и яду.",
+      "links": [
+        "srd51:2014:mechanic:monk-class",
+        "srd51:2014:mechanic:poisoned"
+      ],
+      "mechanic": {
+        "category": "condition",
+        "effects": [
+          "Иммунитет к болезням и яду"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-tongue",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Язык солнца и луны",
+        "en": "Tongue of the Sun and Moon"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=28",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 28",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 13-го уровня монаха понимаешь все устные языки. Любое существо, способное понимать хотя бы один язык, понимает твою речь.",
+      "links": [
+        "srd51:2014:mechanic:monk-class",
+        "srd51:2014:mechanic:skills-and-abilities"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Понимание устной речи · тебя понимают существа, знающие язык"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-diamond-soul",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Алмазная душа",
+        "en": "Diamond Soul"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=28",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 28",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 14-го уровня монаха получаешь владение всеми спасбросками. Если провалил спасбросок, можешь потратить 1 очко ци, чтобы перебросить и использовать второй результат.",
+      "links": [
+        "srd51:2014:mechanic:death-saving-throws",
+        "srd51:2014:mechanic:monk-class",
+        "srd51:2014:mechanic:monk-ki",
+        "srd51:2014:mechanic:saving-throws"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Все спасброски · переброс проваленного за 1 ци"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-timeless-body",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Безвременное тело монаха",
+        "en": "Monk Timeless Body"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=28",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 28",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 15-го уровня монаха тело не испытывает немощи старости и не может быть состарено магией. Естественная смерть от старости всё ещё возможна. Еда и вода больше не нужны.",
+      "links": [
+        "srd51:2014:mechanic:food-water",
+        "srd51:2014:mechanic:monk-class"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Возраст без немощи · защита от магического старения"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-empty-body",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Пустое тело",
+        "en": "Empty Body"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=28",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 28",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 18-го уровня монаха можешь действием потратить 4 очка ци и стать невидимым на 1 минуту. Пока действует умение, получаешь сопротивление всему урону, кроме урона силовым полем. Также можешь потратить 8 очков ци, чтобы сотворить «Астральную проекцию» без материальных компонентов. Взять с собой других существ таким способом нельзя.",
+      "links": [
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability",
+        "srd51:2014:mechanic:invisible",
+        "srd51:2014:mechanic:monk-class",
+        "srd51:2014:mechanic:monk-ki",
+        "srd51:2014:spell:astral-projection"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "4 ци: невидимость и сопротивление на минуту · 8 ци: «Астральная проекция» только для себя"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-perfect-self",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Совершенство",
+        "en": "Perfect Self"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=28",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 28",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 20-м уровне монаха, если при броске инициативы у тебя не осталось очков ци, восстанови 4 очка.",
+      "links": [
+        "srd51:2014:mechanic:initiative",
+        "srd51:2014:mechanic:monk-class",
+        "srd51:2014:mechanic:monk-ki"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Бросок инициативы при 0 ци · восстанови 4"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-open-hand",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Путь открытой ладони",
+        "en": "Way of the Open Hand"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=28",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 28–29",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "На 3-м уровне Путь открытой ладони даёт одноимённую Технику. «Целостность тела» доступна с 6-го уровня, «Безмятежность» — с 11-го, «Дрожащая ладонь» — с 17-го.",
+      "links": [
+        "srd51:2014:mechanic:monk-class",
+        "srd51:2014:mechanic:monk-monastic-tradition",
+        "srd51:2014:mechanic:monk-open-hand-technique",
+        "srd51:2014:mechanic:monk-quivering-palm",
+        "srd51:2014:mechanic:monk-tranquility",
+        "srd51:2014:mechanic:monk-wholeness-of-body"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Четыре умения · уровни 3, 6, 11 и 17"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-open-hand-technique",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Техника открытой ладони",
+        "en": "Open Hand Technique"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=28",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 28",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 3-го уровня Пути открытой ладони, когда попадаешь по существу одной из атак Шквала ударов, можешь выбрать один эффект для этой цели: спасбросок Ловкости, при провале которого цель падает ничком, спасбросок Силы, при провале которого можешь оттолкнуть цель от себя на расстояние до 15 футов, либо запрет реакций до конца твоего следующего хода.",
+      "links": [
+        "srd51:2014:mechanic:monk-flurry-of-blows",
+        "srd51:2014:mechanic:monk-ki",
+        "srd51:2014:mechanic:monk-open-hand",
+        "srd51:2014:mechanic:prone",
+        "srd51:2014:mechanic:reactions"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "При попадании Шквалом · падение, толчок или запрет реакций"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-wholeness-of-body",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Целостность тела",
+        "en": "Wholeness of Body"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=28",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 28–29",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 6-го уровня Пути открытой ладони можешь действием восстановить себе хиты в количестве, равном утроенному уровню монаха. Повтор доступен после продолжительного отдыха.",
+      "links": [
+        "srd51:2014:mechanic:hit-points",
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:monk-open-hand"
+      ],
+      "mechanic": {
+        "category": "rest",
+        "effects": [
+          "Действие · 3 × уровень монаха · до продолжительного отдыха"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-tranquility",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Безмятежность",
+        "en": "Tranquility"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=29",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 29",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 11-го уровня Пути открытой ладони по завершении продолжительного отдыха получаешь эффект «Убежища» до начала следующего продолжительного отдыха. Эффект может закончиться раньше по обычным правилам заклинания. СЛ спасброска равна 8 + модификатор Мудрости + бонус мастерства.",
+      "links": [
+        "srd51:2014:mechanic:long-rest",
+        "srd51:2014:mechanic:monk-ki",
+        "srd51:2014:mechanic:monk-open-hand",
+        "srd51:2014:spell:sanctuary"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "«Убежище» с конца одного продолжительного отдыха до начала следующего"
+        ]
+      }
+    },
+    {
+      "id": "srd51:2014:mechanic:monk-quivering-palm",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дрожащая ладонь",
+        "en": "Quivering Palm"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=29",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-12; с. 29",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "С 17-го уровня Пути открытой ладони после попадания безоружным ударом можешь потратить 3 очка ци, чтобы наложить на цель незаметные вибрации на число дней, равное уровню монаха. Они безвредны, пока ты не завершишь их действием. Для этого вы должны быть на одном плане существования. Цель совершает спасбросок Телосложения. При провале её хиты падают до 0, при успехе она получает 10к10 урона некротической энергией.\n\nПод действием умения может находиться только одно существо. Можешь прекратить вибрации безвредно, без действия.",
+      "links": [
+        "srd51:2014:mechanic:hit-points",
+        "srd51:2014:mechanic:monk-ki",
+        "srd51:2014:mechanic:monk-martial-arts",
+        "srd51:2014:mechanic:monk-open-hand",
+        "srd51:2014:mechanic:saving-throws"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "3 очка ци · одна цель · спасбросок Телосложения при завершении"
+        ]
+      }
+    }
+  ]
+}
