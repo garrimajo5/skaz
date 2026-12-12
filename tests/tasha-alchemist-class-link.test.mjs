@@ -13,7 +13,7 @@ const id = prefix + 'class';
 const related = prefix + 'alchemist-specialty';
 const [before] = validateCatalog(read('history/2026-12-12/' + batch + '-prior.json'));
 const available = new Map(reviewedSupplementalReferences().map(entry => [entry.id, entry]));
-const after = available.get(id);
+const [after] = validateCatalog(read('history/2026-12-12/tasha-battle-smith-class-link-prior.json'));
 const starter = read('legacy-2014-tasha-artificer-start-and-progression.json');
 const ray = read('phb-2014-low-circle-summaries.json').entries.find(card => card.id === 'phb:2014:spell:ray-of-sickness');
 
