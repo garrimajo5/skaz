@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-alchemist-specialty",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изобретатель Таши: Алхимик",
+        "en": "Tasha Artificer Alchemist"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Алхимик",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Alchemist, Tool Proficiency; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Алхимика Таши в 5e14."
+      },
+      "text": "Алхимик — специальность изобретателя с 3-го уровня. При выборе получаешь владение инструментами алхимика. Если уже ими владеешь, выбери другой набор ремесленных инструментов для нового владения.\n\nНа 3-м уровне открываются таблица всегда подготовленных заклинаний и Экспериментальный эликсир. На 5-м, 9-м и 15-м уровнях открываются новые умения специальности.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-alchemist-experimental-elixir",
+        "legacy:2014:mechanic:artificer-tasha-alchemist-spell-table",
+        "legacy:2014:mechanic:artificer-tasha-class",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "srd51:2014:item:alchemists-supplies"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "3-й уровень · владение инструментами алхимика или выбранными ремесленными инструментами"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-alchemist-spell-table",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изобретатель Таши: заклинания Алхимика",
+        "en": "Tasha Artificer Alchemist Spells"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Алхимик",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Alchemist Spells; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Алхимика Таши в 5e14."
+      },
+      "text": "На перечисленных уровнях изобретателя Алхимик получает всегда подготовленные заклинания. Для него это заклинания изобретателя. Они не занимают места в обычном списке подготовки. Применяй обычные правила сотворения и расхода ячеек.\n\nУровень изобретателя / заклинания\n3 / Лечащее слово и Луч болезни\n5 / Пылающий шар и Кислотная стрела\n9 / Газообразная форма и Множественное лечащее слово\n13 / Усыхание и Защита от смерти\n17 / Облако смерти и Оживление",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-alchemist-specialty",
+        "legacy:2014:mechanic:artificer-tasha-class",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "legacy:2014:mechanic:artificer-tasha-multiclass-preparation",
+        "legacy:2014:mechanic:spell-slots",
+        "phb:2014:spell:ray-of-sickness",
+        "srd51:2014:spell:acid-arrow",
+        "srd51:2014:spell:blight",
+        "srd51:2014:spell:cloudkill",
+        "srd51:2014:spell:death-ward",
+        "srd51:2014:spell:flaming-sphere",
+        "srd51:2014:spell:gaseous-form",
+        "srd51:2014:spell:healing-word",
+        "srd51:2014:spell:mass-healing-word",
+        "srd51:2014:spell:raise-dead"
+      ],
+      "mechanic": {
+        "category": "spellcasting",
+        "effects": [
+          "Пять пар · всегда подготовлены · уровни изобретателя 3 / 5 / 9 / 13 / 17"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-alchemist-experimental-elixir",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изобретатель Таши: Экспериментальный эликсир",
+        "en": "Tasha Artificer Experimental Elixir"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Алхимик",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Experimental Elixir; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Алхимика Таши в 5e14."
+      },
+      "text": "С 3-го уровня изобретателя, закончив продолжительный отдых, можешь создать экспериментальный эликсир в пустом сосуде, которого касаешься. Нужны инструменты алхимика при себе. Определи эффект броском к6. С 6-го уровня изобретателя так можно получить два эликсира, с 15-го — три. Для каждого нужен отдельный пустой сосуд и отдельный бросок.\n\nВне этого запаса можешь действием создать дополнительный эликсир. Потрать одну ячейку 1-го круга или выше, коснись пустого сосуда и выбери один эффект сам. Наличие инструментов алхимика по-прежнему требуется.\n\nЭликсир остаётся до выпития или до конца твоего следующего продолжительного отдыха. Существо может действием выпить его само или влить в недееспособное существо. Например, Алхимик 6-го уровня может сделать два случайных эликсира при завершении отдыха, а потратив позже действие и ячейку 1-го круга, создать третий с выбранным эффектом.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-alchemist-elixir-effects",
+        "legacy:2014:mechanic:artificer-tasha-alchemist-specialty",
+        "legacy:2014:mechanic:artificer-tasha-class",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "legacy:2014:mechanic:spell-slots",
+        "srd51:2014:item:alchemists-supplies",
+        "srd51:2014:mechanic:incapacitated",
+        "srd51:2014:mechanic:long-rest"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "1 / 2 / 3 случайных после отдыха · дополнительный за действие и ячейку · применение действием"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:artificer-tasha-alchemist-elixir-effects",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Изобретатель Таши: эффекты экспериментального эликсира",
+        "en": "Tasha Artificer Experimental Elixir Effects"
+      },
+      "source": {
+        "url": "https://5e14.dnd.su/class/137-artificer/",
+        "title": "Котёл Таши · Алхимик",
+        "version": "D&D 5e 2014; Tasha’s Cauldron of Everything, Experimental Elixir table; сверка 12.12.2026",
+        "usage": "original-summary",
+        "terms": "Авторская справка СКАЗ по версии Алхимика Таши в 5e14."
+      },
+      "text": "Эффект действует на выпившего. При создании после продолжительного отдыха его определяет к6. При расходовании ячейки Алхимик выбирает результат.\n\n1 / Лечение. Восстанови 2к4 + модификатор Интеллекта Алхимика хитов.\n2 / Стремительность. Увеличь скорость ходьбы на 10 футов на 1 час.\n3 / Устойчивость. Получи +1 к КД на 10 минут.\n4 / Смелость. В течение 1 минуты можешь прибавлять результат броска к4 к броскам атаки и спасброскам.\n5 / Полёт. Получи скорость полёта 10 футов на 10 минут.\n6 / Трансформация. Выбери превращение из «Изменения облика». Оно продлится 10 минут.\n\nНапример, при Интеллекте Алхимика 16 «Лечение» восстанавливает 2к4 + 3 хита. Эффект определяется при создании эликсира и применяется при выпитии.",
+      "links": [
+        "legacy:2014:mechanic:artificer-tasha-alchemist-experimental-elixir",
+        "legacy:2014:mechanic:artificer-tasha-class",
+        "legacy:2014:mechanic:artificer-tasha-level-progression",
+        "srd51:2014:mechanic:attack-rolls",
+        "srd51:2014:mechanic:healing",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:spell:alter-self"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "Шесть эффектов к6 · хиты, ходьба, КД, атака и спасбросок, полёт, изменение облика"
+        ]
+      }
+    }
+  ]
+}
