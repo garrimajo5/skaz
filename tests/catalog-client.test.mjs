@@ -387,6 +387,31 @@ test('a failed linked card keeps the existing actions and can retry the exact ID
  assert.match(h.view(),/value="parent"/);
 });
 
+test('optional catalog relations belong to the response entry and survive navigation without changing its links',async()=>{
+ const h=harness(), {related}=h.separateRelated();
+ const parent={...entry,id:'test:parent',links:[],text:'Parent'};
+ const child={...entry,id:'test:child',links:[],name:{ru:'Child',en:'Child'}};
+ h.submit('parent');
+ respond(h.requests[0],{entries:[parent],total:1,relatedHints:[parent.id]});respond(h.requests[1],coverage);
+ await settle();h.detail();
+ assert.match(h.dialog(),/catalog-links-title/);
+ respond(h.requests[2],{entry:structuredClone(parent),related:[child]});await settle();
+ assert.match(related.innerHTML,/data-catalog-related="test:child"/);
+ assert.deepEqual(parent.links,[]);
+ h.click('',{catalogRelated:child.id});
+ respond(h.requests[3],{entry:child,related:[]});await settle();
+ assert.match(h.dialog(),/Child/);
+ h.click('catalog-detail-back');await settle();
+ assert.match(related.innerHTML,/data-catalog-related="test:child"/);
+
+ h.close();h.submit('same ID with a personal entry');
+ const personal={...parent,text:'Personal card'};
+ respond(h.requests[4],{entries:[personal],total:1});respond(h.requests[5],coverage);
+ await settle();h.detail();
+ assert.doesNotMatch(h.dialog(),/catalog-links-title/);
+ assert.equal(h.requests.length,6);
+});
+
 test('retry of the linked list requests the parent until links are available',async()=>{
  const h=harness(),parent={...entry,id:'test:parent',links:['test:child']};
  h.submit('parent');

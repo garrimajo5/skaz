@@ -259,6 +259,9 @@ export function isReviewedCatalogEntry(entry) {
   return Boolean(current && (isDeepStrictEqual(current, entry) || isKnownBundledUpgrade(entry, current, upgrades)));
 }
 
+const rabbitHopClarificationId = 'legacy:2014:mechanic:witchlight-rabbit-hop-sage-advice';
+const rabbitHopCardIds = new Set(['legacy:2014:mechanic:motm-harengon','srd51:2014:spell:jump']);
+
 const whelmEntryId = 'srd51:2014:monster:water-elemental';
 const reviewedWhelmEntrySha256 = '3b4cba2b1fef1afc0b87c0c594fe1b4acab465c8222eb667d4bb79a5b7a49212';
 const whelmErrataUrl = 'https://media.wizards.com/2018/dnd/downloads/MM-Errata.pdf#page=2';
@@ -714,7 +717,7 @@ export function createCatalog(db, { visible, preferred } = {}) {
       && (!damageCandidates || matchesDamageType(entry, damageCandidates)));
     if (!q) {
       if (order) eligible.sort(order);
-      return { entries: eligible.slice(offset, offset + limit), total: eligible.length, limit, offset };
+      return withRelatedHints({ entries: eligible.slice(offset, offset + limit), total: eligible.length, limit, offset });
     }
 
     const personal = preferredIds ?? preferred?.() ?? new Set();
@@ -729,7 +732,7 @@ export function createCatalog(db, { visible, preferred } = {}) {
       || Number(personal.has(b.id)) - Number(personal.has(a.id))
       || (a.spell?.level ?? 99) - (b.spell?.level ?? 99)
       || a.name.ru.localeCompare(b.name.ru, 'ru') || a.id.localeCompare(b.id));
-    return { entries: matches.slice(offset, offset + limit).map(({entry}) => entry), total: matches.length, limit, offset };
+    return withRelatedHints({ entries: matches.slice(offset, offset + limit).map(({entry}) => entry), total: matches.length, limit, offset });
   }
   function reviewedImport(request,apply=false) {
     const keys=apply?['bundle','version']:['bundle'];
@@ -750,20 +753,34 @@ export function createCatalog(db, { visible, preferred } = {}) {
     const {bundle,version,upgrades}=bundledCatalog();validateBundledInstall(request,version);
     return {...importRecords(bundle,{apply:true,upgrades}),version};
   }
+  function rabbitHopRelated(entry) {
+    if (!rabbitHopCardIds.has(entry.id) || entry.links.includes(rabbitHopClarificationId) || !isReviewedCatalogEntry(entry)) return null;
+    const row=db.prepare('SELECT entry_json FROM catalog_entries WHERE id=?').get(rabbitHopClarificationId);
+    if (!row) return null;
+    const clarification=JSON.parse(row.entry_json);
+    return canRead(clarification) && isReviewedCatalogEntry(clarification) && clarification.links.includes(entry.id) ? clarification : null;
+  }
+  function withRelatedHints(result) {
+    const relatedHints=result.entries.filter(rabbitHopRelated).map(({id})=>id);
+    return relatedHints.length ? {...result,relatedHints} : result;
+  }
   function lookup(params) {
     if ([...params.keys()].some(key=>key!=='id') || params.getAll('id').length!==1) throw new AppError(400,'Нужен один ID материала');
     const entryId=id(params.get('id'));
-    const row=db.prepare('SELECT entry_json FROM catalog_entries WHERE id=?').get(entryId);
+    const findEntry=db.prepare('SELECT entry_json FROM catalog_entries WHERE id=?');
+    const row=findEntry.get(entryId);
     if(!row)throw new AppError(404,'Материал не найден');
     const entry=JSON.parse(row.entry_json);
     if (!canRead(entry)) throw new AppError(404,'Материал не найден');
     const related=entry.links.map(link=>{
-      const linked=db.prepare('SELECT entry_json FROM catalog_entries WHERE id=?').get(link);
+      const linked=findEntry.get(link);
       if(!linked)throw new AppError(409,'В каталоге отсутствует связанный материал');
       const item=JSON.parse(linked.entry_json);
       if (!canRead(item)) throw new AppError(404,'Материал не найден');
       return {id:item.id,kind:item.kind,name:item.name};
     });
+    const clarification=rabbitHopRelated(entry);
+    if (clarification) related.push({id:clarification.id,kind:clarification.kind,name:clarification.name});
     return {entry,related};
   }
   function spellInventory() {
