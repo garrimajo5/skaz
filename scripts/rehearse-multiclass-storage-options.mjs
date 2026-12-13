@@ -12,11 +12,11 @@ import {privateDatabaseBackup} from './private-backup.mjs';
 
 // This rehearsal always generates its own source and restored copy.
 if(process.argv.length!==2)throw new Error('No database arguments are accepted');
+const feats=JSON.parse(await readFile(new URL('../catalog/legacy-2014-phb-feats-first.json',import.meta.url),'utf8'));
 const directory=await mkdtemp(join(tmpdir(),'skaz-multiclass-rehearsal-'));
 const original=join(directory,'source.sqlite');
 const copy=join(directory,'rehearsal.sqlite');
 const options={classAdvancement:true, featWrites:true};
-const feats=JSON.parse(await readFile(new URL('../catalog/legacy-2014-phb-feats-first.json',import.meta.url),'utf8'));
 const feat='legacy:2014:mechanic:feat-grappler';
 const game=(store)=>({mutationId:randomUUID(),expectedRevision:store.read().revision,characterId:store.read().context.characterId});
 const comparable=({exportedAt,...record})=>record;
@@ -34,10 +34,16 @@ try{
  const foe=randomUUID();
  store.createCharacter({...game(store),campaignId:sourceContext.campaignId,characterId:foe,template:'bard5-demo',
    profile:{name:'Synthetic multiclass fixture',tagline:''}});
+ const secondContext=store.read().context;
+ const secondViewId='synthetic-multiclass-rehearsal';
+ const secondView=store.forView(secondViewId);
+ secondView.selectContext({mutationId:randomUUID(),expectedRevision:secondView.read().revision,context:secondContext});
  store.selectContext({mutationId:randomUUID(),expectedRevision:store.read().revision,context:sourceContext});
  const before=store.read();
  const inventory=store.history();
  const exported=store.exportActive(16);
+ const secondExported=secondView.exportActive(16);
+ assert.equal(secondExported.source.context.characterId,foe);
  assert.equal(before.classFeats[0].catalogId,feat);
  store.close();store=null;
  const signature=await hash(original);
@@ -127,8 +133,11 @@ try{
  assert.deepEqual(reopened.read(),before);
  assert.deepEqual(reopened.history(),inventory);
  assert.deepEqual(comparable(reopened.exportActive(16)),comparable(exported));
+ const secondReopened=reopened.forView(secondViewId).exportActive(16);
+ assert.equal(secondReopened.source.context.characterId,foe);
+ assert.deepEqual(comparable(secondReopened),comparable(secondExported));
  assert.equal(await hash(original),signature);
- console.log('Rehearsed five draft tables on a restored synthetic game; ordinary v16/actions unchanged.');
+ console.log('Rehearsed five draft tables on a restored synthetic game; old active view, history and both v16 exports unchanged.');
  console.log('Confirmed separate ASI source and hero-level transition, atomic rollback after a forged source, two sources and old acquired feat preservation.');
  console.log('The existing v16 omits the experimental rows; an explicit newer portable payload is required before such rows can be written by the app.');
 }finally{
