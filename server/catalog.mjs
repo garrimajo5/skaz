@@ -265,7 +265,10 @@ const reviewedBacklinks = new Map([
   ['legacy:2014:mechanic:motm-harengon', rabbitHopClarificationId],
   ['srd51:2014:spell:jump', rabbitHopClarificationId],
   ['srd51:2014:mechanic:monster-stat-block', creatureTypeClarificationId],
-  ['legacy:2014:mechanic:spell-targeting', creatureTypeClarificationId]
+  ['legacy:2014:mechanic:spell-targeting', creatureTypeClarificationId],
+  ['legacy:2014:mechanic:spelljammer-wildspace-gravity', 'legacy:2014:mechanic:spelljammer-weightless-melee'],
+  ['legacy:2014:mechanic:spelljammer-wildspace-air', 'legacy:2014:mechanic:spelljammer-astral-sea-travel'],
+  ['srd51:2014:spell:astral-projection', 'legacy:2014:mechanic:planar-travel-methods']
 ]);
 
 const whelmEntryId = 'srd51:2014:monster:water-elemental';
