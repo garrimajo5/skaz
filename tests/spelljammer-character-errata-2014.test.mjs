@@ -28,7 +28,10 @@ test('both languages locate each correction and all its reviewed references open
   const feats = ['phb-feats-first','phb-feats-remaining','xgte-feats']
     .flatMap(file=>read('legacy-2014-'+file+'.json').entries);
   const relatedFeatIds = new Set(cards.flatMap(({links})=>links));
-  catalog.importEntries({schemaVersion:1,entries:feats.filter(({id})=>relatedFeatIds.has(id))},{apply:true});
+  catalog.importEntries(
+    {schemaVersion:1,entries:feats.filter(({id})=>relatedFeatIds.has(id))},
+    {apply:true,withBundledLinks:true},
+  );
   const before = store.read();
   const lookup = id => catalog.lookup(new URLSearchParams({id}));
   const linkedBefore = new Map(cards.flatMap(({links})=>links).filter(id=>id.startsWith('legacy:')).map(id=>[id,lookup(id).entry]));
