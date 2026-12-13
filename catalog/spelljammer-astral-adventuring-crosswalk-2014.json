@@ -16,10 +16,10 @@
     "sections": 30,
     "previouslyCountedVessels": 16,
     "counts": {
-      "partial-reference": 16,
+      "partial-reference": 17,
       "public-inventory": 3,
       "general-rules-only": 1,
-      "public-preview": 1,
+      "public-preview": 0,
       "contents-only": 9
     }
   },
@@ -105,9 +105,10 @@
     },
     {
       "anchor": "Temperature",
-      "coverage": "public-preview",
+      "coverage": "partial-reference",
       "url": "https://www.dndbeyond.com/posts/1285-building-your-character-to-survive-spelljammer",
-      "locator": "Is It Hot or Cold in Space?"
+      "locator": "Is It Hot or Cold in Space?",
+      "catalogId": "legacy:2014:mechanic:spelljammer-wildspace-temperature"
     },
     {
       "anchor": "AstralFishing",

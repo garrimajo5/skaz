@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:spelljammer-wildspace-temperature",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Жара и холод в Диком космосе",
+        "en": "Wildspace Temperature"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/posts/1285-building-your-character-to-survive-spelljammer",
+        "title": "D&D Beyond · Building Your Character to Survive Spelljammer Adventures",
+        "version": "Michael Galvis, 14.07.2022, «Is It Hot or Cold in Space?»; примеры из Basic Rules 2014. Сверка 13.12.2026.",
+        "terms": "Авторское русское изложение публичного предпросмотра Spelljammer и практические примеры существующих правил 2014.",
+        "usage": "original-summary"
+      },
+      "text": "В Диком космосе встречаются и сильный мороз, и сильная жара. Предпросмотр Spelljammer предлагает учитывать сопротивление урону холодом в сильный мороз и сопротивление урону огнём в сильную жару.\n\nВ правилах 2014 «Защита от энергии» даёт согласной цели сопротивление к одному выбранному типу урона при концентрации до 1 часа. Можно выбрать холод или огонь. «Зелье сопротивления» даёт сопротивление к одному установленному для него типу урона на 1 час.\n\nКонкретные температуры, частота проверок и их последствия зависят от правила местности. Запас воздуха проверь отдельно.",
+      "links": [
+        "srd51:2014:spell:protection-from-energy",
+        "srd51:2014:item:potion-of-resistance",
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability",
+        "legacy:2014:mechanic:spelljammer-wildspace-air"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Подбирай сопротивление холоду или огню по условиям среды.",
+          "В правилах 2014 заклинание и зелье действуют на один тип урона каждое."
+        ]
+      }
+    }
+  ]
+}
