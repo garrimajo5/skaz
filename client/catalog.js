@@ -119,7 +119,7 @@ const SkazCatalog = (() => {
   const mechanicCategories={condition:'Состояния',spellcasting:'Накладывание заклинаний',combat:'Бой',rest:'Отдых',equipment:'Снаряжение',exploration:'Исследование и среда',feat:'Черты'};
   const extraKeys={spell:['school','ritual','concentration','spellClass','spellSubclass','component','castingGroup','source','damageType'],monster:['challengeMax','monsterType','size','movement','alignment','language','habitat','source'],item:['itemType','attunement','source'],artifact:['itemType','attunement','source']};
   const filterKeys={spell:'level',monster:'challengeMin',item:'rarity',mechanic:'mechanicCategory'};
-  const rarityLabels={common:'Обычный',uncommon:'Необычный',rare:'Редкий','very-rare':'Очень редкий',legendary:'Легендарный',varies:'Разная редкость'};
+  const rarityLabels={common:'Обычный',uncommon:'Необычный',rare:'Редкий','very-rare':'Очень редкий',legendary:'Легендарный',unique:'Уникальный',varies:'Разная редкость'};
   const filterFields = [...Object.values(filterKeys), ...new Set(Object.values(extraKeys).flat())];
   const classLabels = {bard:'Бард',cleric:'Жрец',druid:'Друид',artificer:'Изобретатель',paladin:'Паладин',ranger:'Следопыт',sorcerer:'Чародей',warlock:'Колдун',wizard:'Волшебник'};
   const castingLabels = {action:'Действие',bonus:'Бонусное действие',reaction:'Реакция',long:'Дольше действия'};

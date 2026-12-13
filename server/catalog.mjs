@@ -161,7 +161,8 @@ for (const [id, name, file, table] of artificerSubclassTables) {
   subclassLists.push({id, classId: 'artificer', name, spells});
 }
 const spellsBySubclass = new Map(subclassLists.map(row => [row.id, row]));
-const rarityOrder = {common:0, uncommon:1, rare:2, 'very-rare':3, legendary:4};
+const rarityOrder = {common:0, uncommon:1, rare:2, 'very-rare':3, legendary:4, unique:5};
+const itemRarities = new Set([...Object.keys(rarityOrder), 'varies']);
 const movementModes = ['walk','fly','swim','climb','burrow'];
 const castingGroups = ['action','bonus','reaction','long'];
 const challengeNumber = value => {
@@ -453,7 +454,7 @@ function item(value) {
     return {type: 'armor', attunement: false, ordinaryArmor: ordinaryArmor(value.ordinaryArmor)};
   }
   if (!itemTypes.includes(value.type)) fail('Неизвестный тип магического предмета');
-  if (!['common', 'uncommon', 'rare', 'very-rare', 'legendary', 'varies'].includes(value.rarity)) fail('Неизвестная редкость предмета');
+  if (!itemRarities.has(value.rarity)) fail('Неизвестная редкость предмета');
   if (typeof value.attunement !== 'boolean') fail('Настройка предмета должна быть boolean');
   if (value.attunementRequirement !== undefined && !value.attunement) fail('Условие настройки требует attunement=true');
   let healing;
@@ -657,7 +658,7 @@ export function createCatalog(db, { visible, preferred } = {}) {
     const monsterType=params.get('monsterType'),size=params.get('size');
     if(monsterType!==null && (kind!=='monster' || !monsterTypes.includes(monsterType)))throw new AppError(400,'Неверный тип существа или категория');
     if(size!==null && (kind!=='monster' || !monsterSizes.includes(size)))throw new AppError(400,'Неверный размер существа или категория');
-    if (rarity!==null && (kind!=='item' || !['common','uncommon','rare','very-rare','legendary','varies'].includes(rarity))) throw new AppError(400,'Неверная редкость или категория');
+    if (rarity!==null && (kind!=='item' || !itemRarities.has(rarity))) throw new AppError(400,'Неверная редкость или категория');
     const itemType=params.get('itemType'),attunement=params.get('attunement');
     const typeChoices = Object.hasOwn(equipmentTypes, kind) ? equipmentTypes[kind] : null;
     if(itemType!==null && !typeChoices?.includes(itemType))throw new AppError(400,'Неверный тип предмета или категория');

@@ -172,7 +172,7 @@ node scripts/import-catalog.mjs catalog/srd51-items.json --apply
 `item` необязателен для совместимости прежних пакетов. Допустим только у kind=item, запрещён для reference-only. Поля:
 
 - type (обязательно): armor/potion/ring/rod/scroll/staff/wand/weapon/wondrous.
-- rarity (обязательно): common/uncommon/rare/very-rare/legendary/varies. Артефакты не включены в эту схему.
+- Обязательное поле `rarity` принимает `common`, `uncommon`, `rare`, `very-rare`, `legendary`, `unique` и `varies`. Используйте `unique`, когда издатель назвал сам предмет уникальным. Это значение сохраняется в обычном переносе v15 и v16. Фильтр редкости использует то же значение, а при сортировке по возрастанию уникальный предмет следует за легендарным. У артефактов отдельная схема.
 - attunement (обязательно): boolean. Необязательный attunementRequirement — непустая строка до 200 символов, разрешена только при true.
 - healing (необязательно): только для potion; объект с обязательными целыми diceCount (1–100), diceSides (4/6/8/10/12/20), bonus (0–10000). Границы технические; сами по себе не подтверждают соответствие правилам.
 
