@@ -17,6 +17,7 @@ test('the 2014 older faerie dragon gains a cumulative list, with one use per spe
     abilities:{str:3,dex:20,con:13,int:14,wis:12,cha:16}, challenge:'2', xp:450,
   });
   assert.match(dragon.text,/Харизма, СЛ 13, материальные компоненты не требуются.*добавляет заклинания к предыдущим цветам.*один раз в день/);
+  assert.match(dragon.text,/Красный, 5 лет и младше/);
   assert.match(dragon.text,/Зелёный, 21–30 лет — Внушение/);
   assert.match(dragon.text,/фамильяр Покупателя — зелёный. Ему доступны заклинания красного, оранжевого, жёлтого и зелёного цветов/);
   assert.deepEqual(dragon.links.filter(id=>id.startsWith('srd51:2014:spell:')),[
@@ -26,8 +27,8 @@ test('the 2014 older faerie dragon gains a cumulative list, with one use per spe
 });
 
 test('invisibility, telepathy and the two breath outcomes keep their distinct conditions', () => {
-  assert.match(dragon.text,/Бонусным действием.*вместе со всем снаряжением.*концентрацию как на заклинании/);
-  assert.match(dragon.text,/Телепатия действует только с другими волшебными дракончиками в пределах 60 футов/);
+  assert.match(dragon.text,/Бонусным действием.*магически становится невидимым.*вместе со всем снаряжением.*концентрацию как на заклинании/);
+  assert.match(dragon.text,/Магическая телепатия действует только с другими волшебными дракончиками в пределах 60 футов/);
   assert.match(dragon.text,/Дыхание эйфории, перезарядка 5–6.*Одно существо.*5 футов.*Мудрости СЛ 11/);
   assert.match(dragon.text,/При провале.*не может использовать реакции.*1 минуты.*в начале каждого своего хода/);
   assert.match(dragon.text,/На 1–4.*не совершает действий и бонусных действий.*в случайном направлении/);
