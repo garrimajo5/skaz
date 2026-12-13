@@ -21,7 +21,7 @@
 
 ## Текущие направления и следующие шаги
 
-**Последнее по [#77](https://github.com/garrimajo5/skaz/issues/77).** В `826c8ff` опубликованы [Болотник, Троглодит и Крылатый кобольд](hoard-supplement-bestiary-2014.md). Всего 2203 карточки. Из семи пропусков в двух PDF Hoard остаются [четыре с проверенными страницами](https://github.com/garrimajo5/skaz/issues/77#issuecomment-7673047318). [Пять статблоков DDEN1](dden1-encounters-bestiary-2014.md) выпущены ранее. Для [цифровых таблиц Spelljammer](spelljammer-source-units-2014.md#дополнительные-таблицы-ширмы-ведущего), [Скалы Брал](spelljammer-bral-source-boundary-2014.md) и полного бестиария нужен доступ к соответствующей книге. [Выпуск и откат](deployment.md).
+**Последнее по [#77](https://github.com/garrimajo5/skaz/issues/77).** В рабочем `c7bcedd` 2216 карточек. Списки [Hoard](hoard-supplement-bestiary-2014.md) покрыты полностью по имени и КД. В [Princes](pota-supplement-bestiary-2014.md) есть 66 из 86 статблоков, все 84 заклинания и 32 из 39 вариантов предметов. Следующий шаг — сверить правила и добавить [семь отсутствующих предметов](pota-supplement-bestiary-2014.md#магические-предметы), затем 20 статблоков. Для [цифровых таблиц Spelljammer](spelljammer-source-units-2014.md#дополнительные-таблицы-ширмы-ведущего), [Скалы Брал](spelljammer-bral-source-boundary-2014.md) и полного бестиария нужен доступ к соответствующей книге. [Выпуск и откат](deployment.md).
 
 Визуальный ориентир для задач интерфейса — [прототип СКАЗ и правила его применения](design/visual-guidelines.md#прототип-интерфейса).
 
