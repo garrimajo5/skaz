@@ -106,7 +106,7 @@ def main():
     parser.add_argument('capture', type=Path)
     parser.add_argument('report', type=Path)
     args = parser.parse_args()
-    args.report.write_text(json.dumps(audit(args.capture), ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+    args.report.write_bytes((json.dumps(audit(args.capture), ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
 
 
 if __name__ == '__main__':
