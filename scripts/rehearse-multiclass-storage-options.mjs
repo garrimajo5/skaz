@@ -20,6 +20,42 @@ const options={classAdvancement:true, featWrites:true};
 const feat='legacy:2014:mechanic:feat-grappler';
 const game=(store)=>({mutationId:randomUUID(),expectedRevision:store.read().revision,characterId:store.read().context.characterId});
 const comparable=({exportedAt,...record})=>record;
+function classGraph(db,characterId) {
+ const all=sql=>db.prepare(sql).all(characterId).map(row=>({...row}));
+ const [origin]=all('SELECT first_class_key AS classKey FROM rehearsal_origin WHERE character_id=?');
+ return {
+  classes:all(`SELECT class_key AS key, class_id AS classId, manual_name AS manualName,
+   class_level AS level, confirmed FROM rehearsal_classes WHERE character_id=? ORDER BY class_key`),
+  firstClassKey:origin?.classKey??null,
+  events:all(`SELECT event_key AS key,class_key AS classKey,class_before AS classBefore,class_after AS classAfter,
+   hero_before AS heroBefore,hero_after AS heroAfter FROM rehearsal_events WHERE character_id=? ORDER BY event_key`),
+  feats:all(`SELECT event_key AS eventKey,catalog_id AS catalogId
+   FROM rehearsal_feats WHERE character_id=? ORDER BY event_key`),
+  spells:all(`SELECT catalog_id AS catalogId,source_key AS sourceKey,class_key AS classKey,state
+   FROM rehearsal_spell_sources WHERE character_id=? ORDER BY catalog_id,source_key`),
+ };
+}
+
+function copyClassGraph(db,characterId,graph) {
+ const classes=db.prepare('INSERT INTO rehearsal_classes VALUES (?,?,?,?,?,?)');
+ const events=db.prepare('INSERT INTO rehearsal_events VALUES (?,?,?,?,?,?,?)');
+ const feats=db.prepare('INSERT INTO rehearsal_feats VALUES (?,?,?)');
+ const spells=db.prepare('INSERT INTO rehearsal_spell_sources VALUES (?,?,?,?,?)');
+ db.exec('BEGIN IMMEDIATE');
+ try{
+  for(const row of graph.classes){
+   classes.run(characterId,row.key,row.classId,row.manualName,row.level,row.confirmed);
+  }
+  db.prepare('INSERT INTO rehearsal_origin VALUES (?,?)').run(characterId,graph.firstClassKey);
+  for(const row of graph.events){
+   events.run(characterId,row.key,row.classKey,row.classBefore,row.classAfter,row.heroBefore,row.heroAfter);
+  }
+  for(const row of graph.feats)feats.run(characterId,row.eventKey,row.catalogId);
+  for(const row of graph.spells)spells.run(characterId,row.catalogId,row.sourceKey,row.classKey,row.state);
+  db.exec('COMMIT');
+ }catch(error){db.exec('ROLLBACK');throw error;}
+}
+
 const hash=async path=>createHash('sha256').update(await readFile(path)).digest('hex');
 let store,db,reopened;
 try{
@@ -136,10 +172,38 @@ try{
  const secondReopened=reopened.forView(secondViewId).exportActive(16);
  assert.equal(secondReopened.source.context.characterId,foe);
  assert.deepEqual(comparable(secondReopened),comparable(secondExported));
+ const games=reopened.forView('synthetic-multiclass-transfer');
+ const request={mutationId:randomUUID(),expectedRevision:games.read().revision,destination:'new-campaign',file:secondReopened};
+ const imported=games.importActive(request);
+ assert.equal(games.importActive(request).replayed,true);
+ assert.notEqual(imported.context.characterId,foe);
+ const destination=imported.context.characterId;
+ reopened.close();reopened=null;
+
+ db=new DatabaseSync(copy);
+ const sourceGraph=classGraph(db,foe);
+ const portableGraph=JSON.parse(JSON.stringify(sourceGraph));
+ assert.equal(portableGraph.firstClassKey,'origin-wizard');
+ assert.ok(portableGraph.classes.some(row=>row.key==='unknown-ranger'&&row.level===null));
+ assert.deepEqual(portableGraph.feats,[{eventKey:'class-step-4',catalogId:feat}]);
+ assert.equal(portableGraph.spells.length,2);
+ const emptyGraph={classes:[],firstClassKey:null,events:[],feats:[],spells:[]};
+ assert.deepEqual(classGraph(db,destination),emptyGraph);
+ const foreignSource=structuredClone(portableGraph);
+ foreignSource.spells.at(-1).classKey='legacy-warrior';
+ assert.throws(()=>copyClassGraph(db,destination,foreignSource),/FOREIGN KEY/);
+ assert.deepEqual(classGraph(db,destination),emptyGraph);
+ copyClassGraph(db,destination,portableGraph);
+ assert.deepEqual(classGraph(db,destination),sourceGraph);
+ assert.deepEqual(classGraph(db,foe),sourceGraph);
+ assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
+ assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check,'ok');
+ db.close();db=null;
  assert.equal(await hash(original),signature);
  console.log('Rehearsed five draft tables on a restored synthetic game; old active view, history and both v16 exports unchanged.');
  console.log('Confirmed separate ASI source and hero-level transition, atomic rollback after a forged source, two sources and old acquired feat preservation.');
- console.log('The existing v16 omits the experimental rows; an explicit newer portable payload is required before such rows can be written by the app.');
+ console.log('The game import allocated a new character. A separate experimental graph transfer preserved all local keys, and a cross-character link left the destination graph empty.');
+ console.log('The existing v16 omits the experimental graph. The script runs both steps separately and does not change application import.');
 }finally{
  reopened?.close();
  db?.close();
