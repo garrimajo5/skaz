@@ -12,8 +12,8 @@ const [scroll, plate, cold, poison] = cards;
 test('the protection scroll distinguishes an individual breakthrough from the end of the barrier', () => {
   assert.deepEqual(scroll.item,{type:'scroll',rarity:'rare',attunement:false});
   assert.match(scroll.text,/за действие.*5 минут.*радиусом 5 футов и высотой 10 футов/);
-  assert.match(scroll.text,/указанного вида не могут войти в цилиндр или воздействовать на то, что находится внутри/);
-  assert.match(scroll.text,/твоё перемещение поместит существо этого вида внутрь цилиндра, действие свитка заканчивается/);
+  assert.match(scroll.text,/указанного типа не могут войти в цилиндр или воздействовать на то, что находится внутри/);
+  assert.match(scroll.text,/твоё перемещение поместит существо этого типа внутрь цилиндра, действие свитка заканчивается/);
   assert.match(scroll.text,/действие на проверку Харизмы СЛ 15.*барьер перестаёт действовать на это существо/);
 });
 
