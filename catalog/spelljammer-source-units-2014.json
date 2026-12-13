@@ -195,5 +195,107 @@
         }
       ]
     }
-  ]
+  ],
+  "additionalSections": {
+    "backgrounds": {
+      "sectionUrl": "https://www.dndbeyond.com/sources/sais/aag/character-options#Backgrounds",
+      "entries": [
+        {
+          "heading": "Astral Drifter",
+          "url": "https://www.dndbeyond.com/sources/sais/aag/character-options#AstralDrifter",
+          "observationId": "dndsu:multiverse:backgrounds:815"
+        },
+        {
+          "heading": "Wildspacer",
+          "url": "https://www.dndbeyond.com/sources/sais/aag/character-options#Wildspacer",
+          "observationId": "dndsu:multiverse:backgrounds:814"
+        }
+      ]
+    },
+    "vessels": {
+      "sectionUrl": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#SpelljammerVessels",
+      "entries": [
+        {
+          "heading": "Bombard",
+          "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#Bombard",
+          "exactNameObservations": []
+        },
+        {
+          "heading": "Damselfly Ship",
+          "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#DamselflyShip",
+          "exactNameObservations": []
+        },
+        {
+          "heading": "Flying Fish Ship",
+          "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#FlyingFishShip",
+          "exactNameObservations": []
+        },
+        {
+          "heading": "Hammerhead Ship",
+          "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#HammerheadShip",
+          "exactNameObservations": []
+        },
+        {
+          "heading": "Lamprey Ship",
+          "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#LampreyShip",
+          "exactNameObservations": []
+        },
+        {
+          "heading": "Living Ship",
+          "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#LivingShip",
+          "exactNameObservations": []
+        },
+        {
+          "heading": "Nautiloid",
+          "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#Nautiloid",
+          "exactNameObservations": []
+        },
+        {
+          "heading": "Nightspider",
+          "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#Nightspider",
+          "exactNameObservations": []
+        },
+        {
+          "heading": "Scorpion Ship",
+          "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#ScorpionShip",
+          "exactNameObservations": []
+        },
+        {
+          "heading": "Shrike Ship",
+          "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#ShrikeShip",
+          "exactNameObservations": []
+        },
+        {
+          "heading": "Space Galleon",
+          "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#SpaceGalleon",
+          "exactNameObservations": []
+        },
+        {
+          "heading": "Squid Ship",
+          "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#SquidShip",
+          "exactNameObservations": []
+        },
+        {
+          "heading": "Star Moth",
+          "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#StarMoth",
+          "exactNameObservations": []
+        },
+        {
+          "heading": "Turtle Ship",
+          "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#TurtleShip",
+          "exactNameObservations": []
+        },
+        {
+          "heading": "Tyrant Ship",
+          "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#TyrantShip",
+          "exactNameObservations": []
+        },
+        {
+          "heading": "Wasp Ship",
+          "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#WaspShip",
+          "exactNameObservations": []
+        }
+      ]
+    }
+  }
 }

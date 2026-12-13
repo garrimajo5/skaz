@@ -47,3 +47,29 @@ test('each publisher heading matches one pinned index observation within its own
     for (const row of bestiary) requireMatch(row,'bam','bestiary');
   }
 });
+
+test('the AAG contents keep the two backgrounds and sixteen named vessels separate', () => {
+ const {backgrounds,vessels}=report.additionalSections;
+ assert.equal(new URL(backgrounds.sectionUrl).hash,'#Backgrounds');
+ assert.equal(new URL(vessels.sectionUrl).hash,'#SpelljammerVessels');
+ assert.deepEqual(backgrounds.entries.map(({heading})=>heading),['Astral Drifter','Wildspacer']);
+ assert.deepEqual(vessels.entries.map(({heading})=>heading),[
+  'Bombard','Damselfly Ship','Flying Fish Ship','Hammerhead Ship','Lamprey Ship','Living Ship',
+  'Nautiloid','Nightspider','Scorpion Ship','Shrike Ship','Space Galleon','Squid Ship',
+  'Star Moth','Turtle Ship','Tyrant Ship','Wasp Ship'
+ ]);
+ const records=read('scope-register-2014.json').records.filter(row=>row.sourceIds?.includes('160'));
+ const byId=new Map(records.map(row=>[row.id,row]));
+ for(const {heading,url,observationId} of backgrounds.entries){
+  const observed=byId.get(observationId);
+  assert.equal(observed?.section,'backgrounds');
+  assert.equal(observed.names.en,heading);
+  assert.equal(new URL(url).pathname,'/sources/sais/aag/character-options');
+ }
+ const key=text=>text.toLocaleLowerCase('en');
+ for(const {heading,url,exactNameObservations} of vessels.entries){
+  assert.equal(new URL(url).pathname,'/sources/sais/aag/astral-adventuring');
+  assert.deepEqual(exactNameObservations,records.filter(row=>key(row.names.en)===key(heading)).map(row=>row.id));
+ }
+ assert.equal(new Set([...backgrounds.entries,...vessels.entries].map(({url})=>url)).size,18);
+});
