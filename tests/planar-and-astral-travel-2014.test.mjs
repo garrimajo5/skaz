@@ -11,12 +11,12 @@ test('Spelljammer mental flight and Basic Rules planar travel have distinct sour
   const [astral, planar] = validateCatalog(packageFile);
   assert.match(astral.source.url, /dndbeyond\.com\/posts\/1238-/);
   assert.match(astral.source.version, /Michael Galvis.*Into the Astral Sea/);
-  assert.match(astral.text, /направление, когда думает о месте назначения.*пятикратному значению Интеллекта в футах.*Интеллекте 12 скорость составляет 60 футов/);
-  assert.match(astral.text, /не стареют и не нуждаются в еде, питье или дыхании.*возвращении в Дикий космос эти потребности снова действуют/);
-  assert.match(astral.text, /Астральная проекция.*оставляет физическое тело на исходном плане/);
+  assert.match(astral.text, /направление, когда думает о месте назначения в Астральном море или Диком космосе.*пятикратному значению Интеллекта в футах.*Интеллекте 12 скорость составляет 60 футов/);
+  assert.match(astral.text, /не стареют и обходятся без еды и питья.*предпросмотре D&D Beyond.*дыхание там также не требуется.*возвращения в Дикий космос потребности в еде, питье и воздухе снова действуют/);
+  assert.match(astral.text, /При накладывании «Астральной проекции».*физическое остаётся на исходном плане/);
   assert.match(planar.source.url, /basic-rules-2014\/appendix-d-the-planes-of-existence#PlanarTravel/);
   assert.match(planar.text, /портал соединяет конкретные места на двух планах/i);
-  assert.match(planar.text, /в общих чертах.*Врата» открывают проход в заданную точку/);
+  assert.match(planar.text, /Уход в иной мир.*в общих чертах.*знаешь последовательность знаков круга телепортации на другом плане.*ближайшей свободной точке рядом с кругом.*Врата» открывают проход в заданную точку/);
   assert.match(planar.text, /Эфирность.*в Пограничный Эфир.*Астральная проекция.*в Астральный план/);
   assert.ok([astral, planar].every(isReviewedCatalogEntry));
 });
@@ -56,6 +56,7 @@ test('both travel references are searchable, connect to real spells and keep the
   for (const [slug, level] of [['astral-projection', 9], ['plane-shift', 7], ['gate', 9], ['etherealness', 7]]) {
     assert.equal(lookup('srd51:2014:spell:' + slug).entry.spell.level, level);
   }
+  assert.equal(lookup('srd51:2014:spell:plane-shift').entry.name.ru, 'Уход в иной мир');
   assert.deepEqual(store.read(), snapshot);
   assert.deepEqual(store.history(), []);
 });
