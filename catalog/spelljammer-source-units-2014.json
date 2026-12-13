@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "scope": "The playable ancestries and their named bestiary counterparts, two backgrounds, and sixteen named vessels in the 2022 Spelljammer boxed set",
+  "scope": "The playable ancestries and their named bestiary counterparts, two backgrounds, sixteen named vessels, and the four public magic item listings for the 2022 Spelljammer boxed set",
   "evidence": "public-publisher-contents",
   "bodyCoverage": "not-verified",
   "sources": {
@@ -675,6 +675,66 @@
         },
         "detailAccess": "requires-book-access"
       }
+    },
+    "magicItems": {
+      "publicListing": {
+        "url": "https://www.dndbeyond.com/magic-items?filter-source=90",
+        "source": "Spelljammer: Adventures in Space",
+        "sourceId": 90,
+        "observedAt": "2026-12-13",
+        "bytes": 839234,
+        "sha256": "01a81fd11fe3149bd6b3875a84c81198fb5883ecb2df98eef09372a0d818bc47"
+      },
+      "detailAccess": "redirected-to-publisher-store",
+      "entries": [
+        {
+          "heading": "Fish Suit",
+          "observationId": "dndsu:items:4388",
+          "type": "wondrous",
+          "rarity": "very-rare",
+          "attunement": {
+            "required": false
+          },
+          "speedModes": [
+            "fly",
+            "swim"
+          ],
+          "entryUrl": "https://www.dndbeyond.com/magic-items/5439866-fish-suit"
+        },
+        {
+          "heading": "Spelljamming Helm",
+          "observationId": "dndsu:items:4387",
+          "type": "wondrous",
+          "rarity": "rare",
+          "attunement": {
+            "required": true,
+            "qualification": "spellcaster"
+          },
+          "entryUrl": "https://www.dndbeyond.com/magic-items/5439867-spelljamming-helm"
+        },
+        {
+          "heading": "Talarith",
+          "observationId": "dndsu:items:4501",
+          "type": "wondrous",
+          "rarity": "legendary",
+          "attunement": {
+            "required": true,
+            "qualification": "reigar-creator"
+          },
+          "damageType": "force",
+          "entryUrl": "https://www.dndbeyond.com/magic-items/5439868-talarith"
+        },
+        {
+          "heading": "Wildspace Orrery",
+          "observationId": "dndsu:items:4389",
+          "type": "wondrous",
+          "rarity": "uncommon",
+          "attunement": {
+            "required": false
+          },
+          "entryUrl": "https://www.dndbeyond.com/magic-items/5439869-wildspace-orrery"
+        }
+      ]
     }
   }
 }
