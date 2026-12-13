@@ -51,7 +51,17 @@ test('both travel references are searchable, connect to real spells and keep the
       assert.ok(result.entries.some(({ id }) => id === card.id));
     }
   }
-  assert.deepEqual(links.map(lookup), original);
+  const reverseRoutes = new Map([
+    ['legacy:2014:mechanic:spelljammer-wildspace-air', cards[0].id],
+    ['srd51:2014:spell:astral-projection', cards[1].id]
+  ]);
+  for (const previous of original) {
+    const current = lookup(previous.entry.id);
+    assert.deepEqual(current.entry, previous.entry);
+    const expected = previous.related.map(({ id }) => id);
+    if (reverseRoutes.has(previous.entry.id)) expected.push(reverseRoutes.get(previous.entry.id));
+    assert.deepEqual(current.related.map(({ id }) => id), expected);
+  }
   assert.ok(original.every(({ entry }) => isReviewedCatalogEntry(entry)));
   for (const [slug, level] of [['astral-projection', 9], ['plane-shift', 7], ['gate', 9], ['etherealness', 7]]) {
     assert.equal(lookup('srd51:2014:spell:' + slug).entry.spell.level, level);

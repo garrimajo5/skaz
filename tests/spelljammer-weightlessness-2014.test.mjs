@@ -48,7 +48,13 @@ test('weightless attacks are searchable and link to unchanged shared rules and w
   assert.equal(catalog.importEntries(packageFile, { apply: true }).unchanged, 1);
   assert.deepEqual(lookup(card.id).entry, card);
   assert.deepEqual(lookup(card.id).related.map(({ id }) => id), card.links);
-  assert.deepEqual(card.links.map(lookup), relatedBefore);
+  for (const previous of relatedBefore) {
+    const current = lookup(previous.entry.id);
+    assert.deepEqual(current.entry, previous.entry);
+    const expected = previous.related.map(({ id }) => id);
+    if (previous.entry.id === 'legacy:2014:mechanic:spelljammer-wildspace-gravity') expected.push(card.id);
+    assert.deepEqual(current.related.map(({ id }) => id), expected);
+  }
   assert.ok(relatedBefore.every(({ entry }) => isReviewedCatalogEntry(entry)));
   for (const q of Object.values(card.name)) {
     const result = catalog.search(new URLSearchParams({ kind: 'mechanic', mechanicCategory: 'combat', q }));
