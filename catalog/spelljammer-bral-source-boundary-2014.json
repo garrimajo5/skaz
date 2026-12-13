@@ -1,0 +1,141 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": "Publisher contents for chapter 3 of Astral Adventurer’s Guide (2022)",
+  "source": {
+    "title": "Astral Adventurer’s Guide",
+    "url": "https://www.dndbeyond.com/sources/dnd/sais/aag",
+    "capturedAt": "2026-12-12T23:37Z",
+    "bytes": 245485,
+    "sha256": "0038c44fd8976633ab671d781a4d529986f48fc1eb735931eceb1d183b37722d",
+    "chapterUrl": "https://www.dndbeyond.com/sources/sais/aag/the-rock-of-bral",
+    "chapterRoute": "publisher-store-redirect"
+  },
+  "preview": {
+    "url": "https://www.dndbeyond.com/posts/1302-welcome-to-bral-a-primer-on-spelljammers-asteroid",
+    "bytes": 362389,
+    "sha256": "7457857eed9021ab88c9759765c6177010bf31f65ea6e091c3d91cda039bcba2",
+    "capturedAt": "2026-12-13T02:50:55.566Z",
+    "coverage": "partial-editorial-preview",
+    "backstoryTable": {
+      "rows": 6,
+      "scope": "editorial-homebrew-excluded"
+    }
+  },
+  "observed": {
+    "contentsRows": 12,
+    "uniqueSectionUrls": 11,
+    "partialPreviewRows": 10,
+    "headingRows": 2
+  },
+  "chapterBody": "not-verified",
+  "canonicalUnitsProposed": 0,
+  "sections": [
+    {
+      "number": 1,
+      "label": "Past and Present",
+      "url": "https://www.dndbeyond.com/sources/sais/aag/the-rock-of-bral#PastandPresent",
+      "coverage": "partial-public-preview",
+      "previewSection": "A Brief History of Bral",
+      "verifiedScope": "Основание поселения и смена власти."
+    },
+    {
+      "number": 2,
+      "label": "Life on the Rock",
+      "url": "https://www.dndbeyond.com/sources/sais/aag/the-rock-of-bral#LifeontheRock",
+      "coverage": "partial-public-preview",
+      "previewSection": "Living in Bral",
+      "verifiedScope": "Торговый порт, платная защита местного бизнеса криминальными организациями и различия районов."
+    },
+    {
+      "number": 3,
+      "label": "Keeping Order",
+      "url": "https://www.dndbeyond.com/sources/sais/aag/the-rock-of-bral#KeepingOrder",
+      "coverage": "partial-public-preview",
+      "previewSection": "Living in Bral",
+      "verifiedScope": "Три магистрата и их стража."
+    },
+    {
+      "number": 4,
+      "label": "Who’s Who",
+      "url": "https://www.dndbeyond.com/sources/sais/aag/the-rock-of-bral#WhosWho",
+      "coverage": "heading-observed"
+    },
+    {
+      "number": 5,
+      "label": "Prince Andru and His Court",
+      "url": "https://www.dndbeyond.com/sources/sais/aag/the-rock-of-bral#PrinceAndruandHisCourt",
+      "coverage": "partial-public-preview",
+      "previewSection": "High City",
+      "verifiedScope": "Андру и его дворец Стархейвен. Состав двора требует сверки."
+    },
+    {
+      "number": 6,
+      "label": "Underbarons",
+      "url": "https://www.dndbeyond.com/sources/sais/aag/the-rock-of-bral#Underbarons",
+      "coverage": "heading-observed"
+    },
+    {
+      "number": 7,
+      "label": "Getting Your Bearings",
+      "url": "https://www.dndbeyond.com/sources/sais/aag/the-rock-of-bral#GettingYourBearings",
+      "coverage": "partial-public-preview",
+      "previewSection": "Living in Bral",
+      "verifiedScope": "Обзор районов и причалов для прибывающих."
+    },
+    {
+      "number": 8,
+      "label": "High City",
+      "url": "https://www.dndbeyond.com/sources/sais/aag/the-rock-of-bral#Underbarons",
+      "coverage": "partial-public-preview",
+      "previewSection": "High City",
+      "verifiedScope": "Дворец и верхний район подтверждены отдельным подзаголовком статьи."
+    },
+    {
+      "number": 9,
+      "label": "Middle City",
+      "url": "https://www.dndbeyond.com/sources/sais/aag/the-rock-of-bral#MiddleCity",
+      "coverage": "partial-public-preview",
+      "previewSection": "Middle City",
+      "verifiedScope": "Большой рынок и услуги района."
+    },
+    {
+      "number": 10,
+      "label": "Low City",
+      "url": "https://www.dndbeyond.com/sources/sais/aag/the-rock-of-bral#LowCity",
+      "coverage": "partial-public-preview",
+      "previewSection": "Low City",
+      "verifiedScope": "Основные причалы прибытия и отправления."
+    },
+    {
+      "number": 11,
+      "label": "Sidebar: Historic Enclaves",
+      "url": "https://www.dndbeyond.com/sources/sais/aag/the-rock-of-bral#HistoricEnclaves",
+      "coverage": "partial-public-preview",
+      "previewSection": "Creating Characters From Bral",
+      "verifiedScope": "Гиффтаун как один пример квартала."
+    },
+    {
+      "number": 12,
+      "label": "Underside",
+      "url": "https://www.dndbeyond.com/sources/sais/aag/the-rock-of-bral#Underside",
+      "coverage": "partial-public-preview",
+      "previewSection": "Other Areas",
+      "verifiedScope": "Плоскость гравитации и ограниченный доступ на нижнюю сторону."
+    }
+  ],
+  "locatorCollision": {
+    "url": "https://www.dndbeyond.com/sources/sais/aag/the-rock-of-bral#Underbarons",
+    "observedSectionNumbers": [
+      6,
+      8
+    ],
+    "resolution": "separate-labels-published-anchor-shared"
+  },
+  "additionalTables": {
+    "url": "https://www.dndbeyond.com/sources/sais/aag/additional-spelljammer-tables",
+    "route": "publisher-store-redirect",
+    "body": "not-verified",
+    "partOfChapter": false
+  }
+}
