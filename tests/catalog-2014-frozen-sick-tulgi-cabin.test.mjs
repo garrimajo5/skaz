@@ -15,14 +15,17 @@ test('Tulgi has her source-specific movement and surrender at the named hit thre
  assert.deepEqual(tulgi.monster,{...thug.monster,speed:{walk:10}});
  assert.match(tulgi.text,/Хиты 32 \(5к8 \+ 10\).*скорость ходьбы 10 футов/u);
  assert.match(tulgi.text,/сражается до 10 хитов и тогда сдаётся.*волка, Иро и Джира/u);
- assert.match(tulgi.text,/рукопашные атаки.*\+4.*5 \(1к6 \+ 2\).*\+2.*100\/400 футов/u);
+ assert.match(tulgi.text,/рукопашные атаки.*\+4.*5 \(1к6 \+ 2\).*\+2.*100\/400 футов, одна цель/u);
+ assert.match(tulgi.text,/броску атаки по существу.*5 футов.*дееспособный союзник/u);
+ assert.match(tulgi.text,/Услышав стук, Тулги отвечает криком через дверь.*Харизмы СЛ 12.*При провале она игнорирует дальнейшие слова/u);
 });
 
 test('fire, smoke and locks in Tulgi’s cabin retain their separate triggers',()=>{
- assert.match(fire.text,/впервые в свой ход касается жаровни или камина либо начинает там свой ход.*2 \(1к4\) урона огнём/u);
+ assert.match(fire.text,/впервые в свой ход касается жаровни или камина либо уже касается одного из них в начале своего хода.*2 \(1к4\) урона огнём/u);
+ assert.match(fire.mechanic.effects[0],/контакт с очагом в начале хода/u);
  assert.match(fire.text,/Дым слабо заслоняет видимость.*яркое освещение/u);
  assert.match(entry.text,/Силы \(Атлетика\) СЛ 10.*КД 15, 18 хитов, иммунитет/u);
- assert.match(entry.text,/Ловкости СЛ 12.*Силы \(Атлетика\) СЛ 15.*с проверкой Ловкости СЛ 12/u);
+ assert.match(entry.text,/Ловкости СЛ 12.*Силы \(Атлетика\) СЛ 15.*ставнями, запертыми на защёлку изнутри.*успешной проверке Ловкости СЛ 12/u);
 });
 
 test('protected search follows all cabin references and leaves the saved game untouched',()=>{
