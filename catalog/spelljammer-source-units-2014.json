@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "scope": "The six listed playable ancestries and their named bestiary counterparts in the 2022 Spelljammer boxed set",
+  "scope": "The playable ancestries and their named bestiary counterparts, two backgrounds, and sixteen named vessels in the 2022 Spelljammer boxed set",
   "evidence": "public-publisher-contents",
   "bodyCoverage": "not-verified",
   "sources": {
