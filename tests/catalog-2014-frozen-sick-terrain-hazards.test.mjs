@@ -14,6 +14,7 @@ test('Frozen Sick distinguishes both exposure timers and their exemptions',()=>{
  assert.match(water.source.url,/#SalsvaultFeatures$/);
  assert.match(pools.text,/При полном погружении.*Телосложения СЛ 10.*одну степень истощения/u);
  assert.match(pools.text,/каждую минуту под водой.*Сопротивление или иммунитет к урону холодом дают автоматический успех/u);
+ assert.ok(pools.mechanic.effects.includes('Сопротивление или иммунитет к урону холодом дают автоматический успех.'));
  assert.match(water.text,/начинает свой ход в ледяной воде.*Телосложения СЛ 10.*одну степень истощения/u);
  assert.match(water.text,/чьи логова находятся в воде комплекса, невосприимчивы к этому эффекту/u);
  assert.doesNotMatch(water.text,/урону холодом дают автоматический успех/u);
