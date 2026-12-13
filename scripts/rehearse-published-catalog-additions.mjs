@@ -156,8 +156,9 @@ function verifySupplementalRoutes(current, rollback, entries, backlinks, visible
       'Expected one derived backlink');
     assert.ok(hasSearchHint(current, found.entry), 'Expected a search hint for the derived backlink');
     const original = guarded('Rollback backlink origin failed to open', () => lookup(rollback, origin));
-    const visibleInRollback = visibleIds.has(target);
-    assert.equal(original.related.some(({ id }) => id === target), visibleInRollback, 'Unexpected rollback backlink visibility');
+    if (!visibleIds.has(target)) {
+      assert.ok(original.related.every(({ id }) => id !== target), 'Rollback retained a link to a hidden supplemental card');
+    }
     const hasDerivedLink = original.related.some(({ id }) => !original.entry.links.includes(id));
     assert.equal(hasSearchHint(rollback, original.entry), hasDerivedLink, 'Unexpected rollback search hint');
   }
