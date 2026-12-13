@@ -16,7 +16,7 @@ test('Frozen Sick keeps the ice frog and both Uttolot profiles distinct from the
   assert.match(frog.text, /невосприимчив к урону холодом/u);
   assert.match(frog.text, /Проглатывание — отдельное действие.*один раз атакует укусом удерживаемую ею цель/u);
   assert.match(frog.text, /не нападать или прекратить начатую атаку/u);
-  assert.match(frog.text, /9 хитах или меньше.*СЛ 15.*мышью даёт преимущество/u);
+  assert.match(frog.text, /половина максимума хитов или меньше.*СЛ 15.*предложивший этой лягушке мёртвую летучую мышь, получает преимущество/u);
   assert.match(frog.text, /незамеченная лягушка застаёт врасплох/i);
   assert.match(frog.source.url, /#GiantIceFrogs$/);
   for (const entry of [dwarf, elf]) {
