@@ -1,0 +1,224 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "publication": "Light of Xaryxis",
+  "collection": "Spelljammer: Adventures in Space",
+  "releaseYear": 2022,
+  "evidence": "public-publisher-contents-and-scoped-adventurers-league-adaptation",
+  "runtimeEntries": 0,
+  "fullAdventureText": "not-verified",
+  "toc": {
+    "url": "https://www.dndbeyond.com/sources/dnd/sais/lox",
+    "bytes": 247339,
+    "sha256": "ff08269911803d78302fe3f1928cb2eeb13a74895de87c353024f53ae30d89ce",
+    "captureDate": "2026-12-13",
+    "introduction": {
+      "title": "Wildspace Awaits!",
+      "url": "https://www.dndbeyond.com/sources/sais/lox/wildspace-awaits"
+    },
+    "parts": [
+      {
+        "number": 1,
+        "title": "Seeds of Destruction",
+        "url": "https://www.dndbeyond.com/sources/sais/lox/seeds-of-destruction",
+        "chapters": [
+          {
+            "number": 1,
+            "title": "Astral Rain",
+            "url": "https://www.dndbeyond.com/sources/sais/lox/seeds-of-destruction#Chapter1AstralRain"
+          },
+          {
+            "number": 2,
+            "title": "Attack of the Star Moth",
+            "url": "https://www.dndbeyond.com/sources/sais/lox/seeds-of-destruction#Chapter2AttackoftheStarMoth"
+          },
+          {
+            "number": 3,
+            "title": "Treacherous Salvage",
+            "url": "https://www.dndbeyond.com/sources/sais/lox/seeds-of-destruction#Chapter3TreacherousSalvage"
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "title": "Terrors of the Void",
+        "url": "https://www.dndbeyond.com/sources/sais/lox/terrors-of-the-void",
+        "chapters": [
+          {
+            "number": 4,
+            "title": "A Friend Indeed",
+            "url": "https://www.dndbeyond.com/sources/sais/lox/terrors-of-the-void#Chapter4AFriendIndeed"
+          },
+          {
+            "number": 5,
+            "title": "Living on the Edge",
+            "url": "https://www.dndbeyond.com/sources/sais/lox/terrors-of-the-void#Chapter5LivingontheEdge"
+          },
+          {
+            "number": 6,
+            "title": "Grave Alliance",
+            "url": "https://www.dndbeyond.com/sources/sais/lox/terrors-of-the-void#Chapter6GraveAlliance"
+          }
+        ]
+      },
+      {
+        "number": 3,
+        "title": "Chaos in Doomspace",
+        "url": "https://www.dndbeyond.com/sources/sais/lox/chaos-in-doomspace",
+        "chapters": [
+          {
+            "number": 7,
+            "title": "Trust Issues",
+            "url": "https://www.dndbeyond.com/sources/sais/lox/chaos-in-doomspace#Chapter7TrustIssues"
+          },
+          {
+            "number": 8,
+            "title": "Arena of Blood",
+            "url": "https://www.dndbeyond.com/sources/sais/lox/chaos-in-doomspace#Chapter8ArenaofBlood"
+          },
+          {
+            "number": 9,
+            "title": "Discord and Diplomacy",
+            "url": "https://www.dndbeyond.com/sources/sais/lox/chaos-in-doomspace#Chapter9DiscordandDiplomacy"
+          }
+        ]
+      },
+      {
+        "number": 4,
+        "title": "Saviors of the Multiverse",
+        "url": "https://www.dndbeyond.com/sources/sais/lox/saviors-of-the-multiverse",
+        "chapters": [
+          {
+            "number": 10,
+            "title": "Space Invaders",
+            "url": "https://www.dndbeyond.com/sources/sais/lox/saviors-of-the-multiverse#Chapter10SpaceInvaders"
+          },
+          {
+            "number": 11,
+            "title": "Crowning Moment",
+            "url": "https://www.dndbeyond.com/sources/sais/lox/saviors-of-the-multiverse#Chapter11CrowningMoment"
+          },
+          {
+            "number": 12,
+            "title": "Light of Xaryxis",
+            "url": "https://www.dndbeyond.com/sources/sais/lox/saviors-of-the-multiverse#Chapter12LightofXaryxis"
+          }
+        ]
+      }
+    ]
+  },
+  "publishedErrata": {
+    "url": "https://media.dndbeyond.com/compendium-images/errata/SAiS/SJA-Errata.pdf#page=2",
+    "webCompendiumUrl": "https://www.dndbeyond.com/sources/dnd/sae/spelljammer-adventures-in-space",
+    "pdfPages": [
+      2,
+      3
+    ],
+    "headingPageRanges": [
+      [
+        13,
+        15
+      ],
+      [
+        16,
+        16
+      ],
+      [
+        25,
+        25
+      ],
+      [
+        28,
+        28
+      ],
+      [
+        42,
+        51
+      ],
+      [
+        50,
+        50
+      ],
+      [
+        50,
+        50
+      ],
+      [
+        55,
+        55
+      ],
+      [
+        60,
+        60
+      ],
+      [
+        62,
+        62
+      ],
+      [
+        62,
+        62
+      ],
+      [
+        63,
+        63
+      ],
+      [
+        64,
+        64
+      ]
+    ],
+    "removedSpellbookEntry": {
+      "heading": "Second Floor",
+      "bookPage": 28,
+      "spellLabel": "repair object"
+    }
+  },
+  "adventurersLeague": {
+    "appliesTo": "D&D Adventurers League adaptation only",
+    "sourceUrl": "https://media.dndbeyond.com/compendium-images/ddal/reference-docs/03-2024/d%26d-adventurers-league-adaptation-guides-v2.4.pdf",
+    "sourcePages": [
+      47,
+      48
+    ],
+    "previouslyPinnedGuideSha256": "ee0ffa32ccab84212b518380ab81d720d15e8c1ccaa529750666fc235123dcbb",
+    "previouslyPinnedGuideBytes": 1476910,
+    "partLevels": [
+      {
+        "part": 1,
+        "designedLevel": 5,
+        "tier": 2
+      },
+      {
+        "part": 2,
+        "designedLevel": 6,
+        "tier": 2
+      },
+      {
+        "part": 3,
+        "designedLevel": 7,
+        "tier": 2
+      },
+      {
+        "part": 4,
+        "designedLevel": 8,
+        "tier": 2
+      }
+    ],
+    "optionalAdvancementAfterParts": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "shipAndHelmAreStoryItems": true,
+    "shipAndHelmSaleAllowed": false,
+    "otherLevelsWithinTierAllowed": true
+  },
+  "chapterAccess": {
+    "protocol": "public HEAD on canonical introduction and part pages",
+    "status": 307,
+    "pagesChecked": 5,
+    "location": "https://www.dndbeyond.com/marketplace/sourcebooks/spelljammer-adventures-in-space"
+  }
+}
