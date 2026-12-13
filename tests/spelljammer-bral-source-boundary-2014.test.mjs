@@ -22,6 +22,7 @@ test('Bral keeps twelve headings under eleven published locations and retains th
 test('the chapter, the editorial preview and the separate Tables entry have independent coverage', () => {
   const byName = new Map(report.sections.map(row => [row.label, row]));
   assert.equal(byName.get('High City').previewSection, 'High City');
+  assert.match(byName.get('Life on the Rock').verifiedScope, /платная защита местного бизнеса криминальными организациями/);
   assert.equal(byName.get('Underbarons').coverage, 'heading-observed');
   assert.equal(byName.get('Who’s Who').coverage, 'heading-observed');
   assert.equal(byName.get('Sidebar: Historic Enclaves').verifiedScope, 'Гиффтаун как один пример квартала.');
