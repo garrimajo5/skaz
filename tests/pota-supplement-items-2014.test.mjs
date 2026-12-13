@@ -37,7 +37,7 @@ test('the sphere, elixir and armor retain the conditional boundaries', () => {
   assert.deepEqual(sphere.links, ['srd51:2014:spell:daylight', 'srd51:2014:spell:light']);
   assert.match(elixir.text, /всех болезней.*ослепления, глухоты, паралича и отравления/);
   assert.deepEqual(elixir.links.map(id => id.split(':').at(-1)), ['blinded', 'deafened', 'paralyzed', 'poisoned']);
-  assert.match(armor.text, /лёгкий, средний или тяжёлый.*плавания равна скорости ходьбы.*начале твоего хода ты под водой.*0 хитов.*60 футов/);
+  assert.match(armor.text, /лёгкий, средний или тяжёлый.*плавания равна скорости ходьбы.*начале твоего хода ты в этом доспехе, под водой.*0 хитов.*60 футов/);
 });
 
 test('the four potions and rod preserve dice, saves and durations without fabricated item charges', () => {
@@ -45,8 +45,8 @@ test('the four potions and rod preserve dice, saves and durations without fabric
   assert.match(breath.text, /третьего такого выдоха или через 1 час/);
   assert.match(invulnerability.text, /сопротивление ко всему урону на 1 минуту/);
   assert.match(longevity.text, /1к6 \+ 6 лет.*13 лет/);
-  assert.match(longevity.text, /каждом последующем.*10 процентных пунктов.*увеличивается на 1к6 \+ 6 лет/);
-  assert.match(rod.text, /действие.*трёх щупалец.*видимую цель.*15 футов.*отдельную рукопашную атаку.*\+9.*1к6 дробящего урона/);
+  assert.match(longevity.text, /каждом последующем.*10 процентных пунктов.*увеличивается на 1к6 \+ 6 лет.*остальных случаях зелье омолаживает/);
+  assert.match(rod.text, /действие.*трёх щупалец.*существо, которое видишь не дальше 15 футов от себя.*отдельную рукопашную атаку.*\+9.*1к6 дробящего урона/);
   assert.match(rod.text, /все три щупальца попали в одну цель.*Телосложения против СЛ 15.*1 минуту.*скорость уменьшается вдвое.*Ловкости совершаются с помехой, реакции недоступны/);
   assert.match(rod.text, /действие или бонусное действие.*конце каждого своего хода.*повторить этот спасбросок.*при успехе/);
 });
@@ -87,4 +87,3 @@ test('items are installed once and appear in reviewed search with item filters a
   assert.deepEqual(reader.search(new URLSearchParams({kind:'item', q:rod.name.en, attunement:'false'})).entries, []);
   assert.deepEqual(reader.search(new URLSearchParams({kind:'item', q:invulnerability.name.en, itemType:'armor'})).entries, []);
 });
-
