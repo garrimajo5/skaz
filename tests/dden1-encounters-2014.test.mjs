@@ -90,6 +90,8 @@ test('the protected reader finds each entry by both names and opens the exact li
   const spellCircles = [0,0,0,1,1,1,1,2,2,2,3,3];
   const spells = lookup(reader,frulam.id).related.filter(({kind})=>kind==='spell');
   assert.deepEqual(spells.map(({id})=>lookup(reader,id).entry.spell.level).sort(),spellCircles);
+  assert.ok(frulam.text.includes('Подготовленные заклинания жреца'));
+  for (const { id } of spells) assert.ok(frulam.text.includes(lookup(reader,id).entry.name.ru), id);
   assert.equal(reader.search(new URLSearchParams({kind:'monster',q:'Guard Drake',source:guard.source.title})).total,1);
 });
 
