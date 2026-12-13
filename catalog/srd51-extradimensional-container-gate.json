@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "srd51:2014:mechanic:extradimensional-container-gate",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Внепространственные ёмкости и астральные врата",
+        "en": "Extradimensional Containers and the Astral Gate"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=210",
+        "title": "System Reference Document 5.1",
+        "version": "5.1; checked 2026-12-13; с. 210, 224–225 и 233",
+        "usage": "original-summary",
+        "terms": "Русское изложение игровых правил подготовлено для СКАЗ. This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode."
+      },
+      "text": "Если поместить Сумку хранения, Удобный рюкзак Хеварда или Переносную дыру во внепространственное хранилище другой такой ёмкости или подобного предмета, оба предмета сразу уничтожаются. В месте вложения открываются врата на Астральный план.\n\nВсех существ в пределах 10 футов от врат затягивает в случайное место на Астральном плане. Врата односторонние. Затем они закрываются и больше не открываются.\n\nПри любом порядке вложения этих трёх ёмкостей врата ведут на Астральный план. Например, если поместить Переносную дыру в Сумку хранения, врата откроются в точке, где дыру вложили в сумку. Существо в 10 футах от врат затягивает, существо в 11 футах находится вне их действия. Судьбу предметов и перенос отмечай вручную.",
+      "links": [
+        "srd51:2014:item:bag-of-holding",
+        "srd51:2014:item:handy-haversack",
+        "srd51:2014:item:portable-hole"
+      ],
+      "mechanic": {
+        "category": "equipment",
+        "effects": [
+          "При вложении обе ёмкости уничтожаются, врата открываются в месте вложения.",
+          "Врата переносят существ в пределах 10 футов на Астральный план и закрываются навсегда."
+        ]
+      }
+    }
+  ]
+}

@@ -168,6 +168,7 @@ export function reviewedSupplementalReferences() {
     'srd51-ranger-class-and-hunter.json',
     'srd51-barbarian-class-and-berserker.json',
     'srd51-ordinary-armor-rules.json',
+    'srd51-extradimensional-container-gate.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }
 export function reviewedSupplementalUpgrades() {
