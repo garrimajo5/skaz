@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
+import {reviewedFeatReferences} from '../server/catalog.mjs';
 import {templateStats} from '../server/character-stats.mjs';
-async function fixture(t,{enabled=true,write=true}={}){
- const store=openStore(':memory:',{classAdvancement:enabled}),ctx=store.read().context,user='advance-http-user';
+async function fixture(t,{enabled=true,write=true,featWrites=false}={}){
+ const store=openStore(':memory:',{classAdvancement:enabled,featWrites}),ctx=store.read().context,user='advance-http-user';
  const command=extra=>({mutationId:randomUUID(),expectedRevision:store.read().revision,characterId:ctx.characterId,...extra});
  store.saveCharacterStats(command({stats:structuredClone(templateStats)}));store.saveCharacterSheet(command({sheet:{ruleset:'5e-2014',ancestry:'',className:'fighter',subclass:'',level:1,counters:[]}}));
  store.access.apply({action:'bootstrap-owner',userId:user,displayName:'Test',campaignId:ctx.campaignId,characterId:ctx.characterId});
@@ -54,6 +55,55 @@ test('the class list identifies the exact missing profile parts without allowing
   assert.deepEqual(f.store.read(),before);
  }
 });
+test('protected advancement plans offer the full feat catalog only at each class’s ASI levels', async t => {
+ const f=await fixture(t,{featWrites:true});
+ f.store.catalog.installBundled({version:f.store.catalog.previewBundled().version});
+ f.store.catalog.importEntries({schemaVersion:1,entries:reviewedFeatReferences()},{apply:true,withBundledLinks:true});
+
+ const catalogIds=[];
+ for(const offset of [0,100]){
+  const response=await f.request('/api/catalog?kind=mechanic&mechanicCategory=feat&limit=100&offset='+offset);
+  assert.equal(response.status,200);
+  const page=await response.json();
+  assert.equal(page.total,105);
+  catalogIds.push(...page.entries.map(entry=>entry.id));
+ }
+ assert.equal(new Set(catalogIds).size,105);
+ catalogIds.sort();
+
+ // SRD 5.1 class tables are the expected schedule, independent of the planner.
+ const ordinary=[4,8,12,16,19];
+ const levelsByClass={barbarian:ordinary,bard:ordinary,cleric:ordinary,druid:ordinary,
+  fighter:[4,6,8,12,14,16,19],monk:ordinary,paladin:ordinary,ranger:ordinary,
+  rogue:[4,8,10,12,16,19],sorcerer:ordinary,warlock:ordinary,wizard:ordinary};
+ const classResponse=await f.request(prefix+'classes');
+ assert.equal(classResponse.status,200);
+ const {classes}=await classResponse.json();
+ assert.deepEqual(classes.map(({slug})=>slug).sort(),Object.keys(levelsByClass).sort());
+ const kind='ability-score-improvement-or-feat';
+ for(const [classId,levels] of Object.entries(levelsByClass)){
+  for(let fromLevel=1;fromLevel<=20;fromLevel++){
+   const context=classId+' from '+fromLevel;
+   f.store.saveCharacterSheet(f.command({sheet:{ruleset:'5e-2014',ancestry:'',className:classId,subclass:'',level:fromLevel,counters:[]}}));
+   const before=f.store.read();
+   const response=await f.request(prefix+'plan?classId='+classId);
+   const view=await response.json();
+   assert.equal(response.status,200,context+' '+(view.error??''));
+   assert.equal(view.fromLevel,fromLevel,context);
+   assert.equal(view.atMaximum,fromLevel===20,context);
+   const choice=view.plan.choices.filter(item=>item.kind===kind);
+   if(levels.includes(fromLevel+1)){
+    assert.deepEqual(choice,[{id:classId+':'+(fromLevel+1)+':'+kind,kind,count:1,required:true}],context);
+    assert.deepEqual(view.featOptions.map(({id})=>id).sort(),catalogIds,context);
+   }else{
+    assert.deepEqual(choice,[],context);
+    assert.ok(!Object.hasOwn(view,'featOptions'),context);
+   }
+   assert.equal(f.store.read().revision,before.revision,context);
+  }
+ }
+});
+
 test('invalid hit rolls identify the field without changing the saved character',async t=>{
  const f=await fixture(t);
  const {plan,hitDie}=await (await f.request(prefix+'plan?classId=fighter')).json();
