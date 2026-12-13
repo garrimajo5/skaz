@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:spelljammer-astral-fishing",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Астральная рыбалка",
+        "en": "Astral Fishing"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/posts/1285-building-your-character-to-survive-spelljammer",
+        "title": "D&D Beyond · Building Your Character to Survive Spelljammer Adventures",
+        "version": "Michael Galvis, 14.07.2022, «Finding Breakfast...and Lunch...and Dinner». Сверка 13.12.2026.",
+        "terms": "Авторское русское изложение публичного предпросмотра Spelljammer для правил 2014.",
+        "usage": "original-summary"
+      },
+      "text": "В Диком космосе астральная рыбалка может дать экипажу свежую пищу в долгом перелёте. Предпросмотр предлагает проверку Мудрости (Выживание). По обстоятельствам мастер может назначить другую проверку.\n\nВ карточке «Комплект для рыбалки» перечислены обычные снасти. Сложность проверки, время попытки и результат улова для конкретной ситуации определяются правилами игры и мастером. «Ягоды доброго дерева» и «Сотворение пищи и воды» дают отдельные способы пополнить запасы.",
+      "links": [
+        "srd51:2014:mechanic:wisdom-checks",
+        "srd51:2014:item:fishing-tackle",
+        "srd51:2014:spell:goodberry",
+        "srd51:2014:spell:create-food-and-water",
+        "legacy:2014:mechanic:spelljammer-astral-sea-travel"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Проверка из предпросмотра — Мудрость (Выживание).",
+          "Мастер может выбрать другую проверку по ситуации."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:spelljammer-ship-repairs",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Ремонт корабля Spelljammer",
+        "en": "Spelljamming Ship Repairs"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/posts/1285-building-your-character-to-survive-spelljammer",
+        "title": "D&D Beyond · Building Your Character to Survive Spelljammer Adventures",
+        "version": "Michael Galvis, 14.07.2022, «Repairing Your Spelljamming Ship»; Basic Rules 2014, «Mending». Сверка 13.12.2026.",
+        "terms": "Авторское русское изложение предпросмотра Spelljammer и условия заговора из Basic Rules 2014.",
+        "usage": "original-summary"
+      },
+      "text": "Обычный ремонт корабля и его вооружения в Spelljammer требует материалов и времени. Предпросмотр издателя указывает, что «Починка» может ускорить такой ремонт. При серьёзном повреждении или нехватке времени может потребоваться дополнительная помощь.\n\nПо общим правилам «Починка» накладывается за минуту касанием и чинит один разрыв или излом размером не больше 1 фута в каждом измерении. Так можно починить сломанное звено цепи, если оно укладывается в этот предел. Утраченная магия не возвращается. Стоимость, длительность и восстановление хитов корабля регулируются отдельным правилом Ship Repairs.",
+      "links": [
+        "srd51:2014:spell:mending",
+        "srd51:2014:mechanic:object-hit-points",
+        "legacy:2014:mechanic:spelljammer-shipboard-weapons",
+        "legacy:2014:mechanic:spelljammer-helm-and-pilots"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "На ремонт корабля и его вооружения нужны материалы и время.",
+          "Предпросмотр называет «Починку» способом ускорить ремонт."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:spelljammer-shipboard-weapons",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Корабельное вооружение Spelljammer",
+        "en": "Spelljammer Shipboard Weapons"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/posts/1285-building-your-character-to-survive-spelljammer",
+        "title": "D&D Beyond · Building Your Character to Survive Spelljammer Adventures",
+        "version": "Michael Galvis, 14.07.2022, «Combating Other Ships»; публичный индекс D&D Beyond «Vehicles». Сверка 13.12.2026.",
+        "terms": "Авторское русское изложение публичных материалов Spelljammer для правил 2014.",
+        "usage": "original-summary"
+      },
+      "text": "В бою между кораблями экипаж может пользоваться установленным на борту вооружением. Некоторым орудиям требуется несколько действий. Количество действий и характеристики определяются правилами конкретного орудия.\n\n«Всплеск действий» даёт воину ещё одно действие в его ход. Если он участвует в работе с орудием, это действие может пригодиться на одном из необходимых шагов. Полные условия классового умения есть в связанной карточке.\n\nКомплектация различается. Например, в открытом списке издателя у «Корабля-молота» (Hammerhead Ship) есть баллиста, таран и два мангонеля. Этот список описывает оборудование конкретного корабля. Правило атаки, роли расчёта и параметры каждого компонента определяет статблок.",
+      "links": [
+        "legacy:2014:mechanic:spelljammer-helm-and-pilots",
+        "srd51:2014:mechanic:fighter-action-surge",
+        "srd51:2014:mechanic:your-turn",
+        "legacy:2014:mechanic:spelljammer-ship-repairs"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Отдельным корабельным орудиям нужны несколько действий.",
+          "Число действий и требования определяет статблок конкретного орудия."
+        ]
+      }
+    }
+  ]
+}

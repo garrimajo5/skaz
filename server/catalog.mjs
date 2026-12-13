@@ -268,7 +268,10 @@ const reviewedBacklinks = new Map([
   ['legacy:2014:mechanic:spell-targeting', creatureTypeClarificationId],
   ['legacy:2014:mechanic:spelljammer-wildspace-gravity', 'legacy:2014:mechanic:spelljammer-weightless-melee'],
   ['legacy:2014:mechanic:spelljammer-wildspace-air', 'legacy:2014:mechanic:spelljammer-astral-sea-travel'],
-  ['srd51:2014:spell:astral-projection', 'legacy:2014:mechanic:planar-travel-methods']
+  ['srd51:2014:spell:astral-projection', 'legacy:2014:mechanic:planar-travel-methods'],
+  ['srd51:2014:item:fishing-tackle', 'legacy:2014:mechanic:spelljammer-astral-fishing'],
+  ['srd51:2014:spell:mending', 'legacy:2014:mechanic:spelljammer-ship-repairs'],
+  ['legacy:2014:mechanic:spelljammer-helm-and-pilots', 'legacy:2014:mechanic:spelljammer-shipboard-weapons']
 ]);
 
 const whelmEntryId = 'srd51:2014:monster:water-elemental';
