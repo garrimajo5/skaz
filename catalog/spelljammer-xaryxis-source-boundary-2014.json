@@ -114,64 +114,108 @@
       2,
       3
     ],
-    "headingPageRanges": [
-      [
-        13,
-        15
-      ],
-      [
-        16,
-        16
-      ],
-      [
-        25,
-        25
-      ],
-      [
-        28,
-        28
-      ],
-      [
-        42,
-        51
-      ],
-      [
-        50,
-        50
-      ],
-      [
-        50,
-        50
-      ],
-      [
-        55,
-        55
-      ],
-      [
-        60,
-        60
-      ],
-      [
-        62,
-        62
-      ],
-      [
-        62,
-        62
-      ],
-      [
-        63,
-        63
-      ],
-      [
-        64,
-        64
-      ]
-    ],
     "removedSpellbookEntry": {
-      "heading": "Second Floor",
+      "anchor": "#SecondFloor",
       "bookPage": 28,
+      "spellbookOwner": "Topolah",
       "spellLabel": "repair object"
+    },
+    "corrections": [
+      {
+        "anchor": "#WhenElvesAttack",
+        "bookPages": [
+          13,
+          15
+        ]
+      },
+      {
+        "anchor": "#TheLucentEdict",
+        "bookPages": [
+          16,
+          16
+        ]
+      },
+      {
+        "anchor": "#RuthlessReigar",
+        "bookPages": [
+          25,
+          25
+        ]
+      },
+      {
+        "anchor": "#SecondFloor",
+        "bookPages": [
+          28,
+          28
+        ]
+      },
+      {
+        "anchor": "#Chapters89",
+        "bookPages": [
+          42,
+          51
+        ]
+      },
+      {
+        "anchor": "#WhatCoalition",
+        "bookPages": [
+          50,
+          50
+        ]
+      },
+      {
+        "anchor": "#Sidebar",
+        "bookPages": [
+          50,
+          50
+        ]
+      },
+      {
+        "anchor": "#XaryxispaceTable",
+        "bookPages": [
+          55,
+          55
+        ]
+      },
+      {
+        "anchor": "#AstralFont",
+        "bookPages": [
+          60,
+          60
+        ]
+      },
+      {
+        "anchor": "#DyingWish",
+        "bookPages": [
+          62,
+          62
+        ]
+      },
+      {
+        "anchor": "#ObtainingtheRing",
+        "bookPages": [
+          62,
+          62
+        ]
+      },
+      {
+        "anchor": "#FateoftheImperialCitadel",
+        "bookPages": [
+          63,
+          63
+        ]
+      },
+      {
+        "anchor": "#DeathofaStar",
+        "bookPages": [
+          64,
+          64
+        ]
+      }
+    ],
+    "webCapture": {
+      "bytes": 256874,
+      "sha256": "010b787c271d530863bb32aebf5fbac5e2d9e9f1f7c99cc152b0eeffc8e04843"
     }
   },
   "adventurersLeague": {

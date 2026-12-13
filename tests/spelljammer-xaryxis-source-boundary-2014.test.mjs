@@ -36,11 +36,13 @@ test('Light of Xaryxis retains all four published parts and twelve distinct chap
 test('printed errata ranges and league restrictions remain scoped separately',()=>{
  const {publishedErrata:errata,adventurersLeague:league}=report;
  assert.deepEqual(errata.pdfPages,[2,3]);
- assert.equal(errata.headingPageRanges.length,13);
- assert.equal(errata.headingPageRanges.filter(pair=>pair[0]===50&&pair[1]===50).length,2);
- assert.equal(errata.headingPageRanges.filter(pair=>pair[0]===62&&pair[1]===62).length,2);
- assert.deepEqual(errata.headingPageRanges.find(pair=>pair[0]===42),[42,51]);
- assert.deepEqual(errata.removedSpellbookEntry,{heading:'Second Floor',bookPage:28,spellLabel:'repair object'});
+ assert.equal(errata.corrections.length,13);
+ assert.equal(new Set(errata.corrections.map(({anchor})=>anchor)).size,13);
+ assert.match(errata.webCapture.sha256,/^[a-f\d]{64}$/);
+ assert.deepEqual(errata.corrections.filter(({bookPages})=>bookPages[0]===50).map(({anchor})=>anchor),['#WhatCoalition','#Sidebar']);
+ assert.deepEqual(errata.corrections.filter(({bookPages})=>bookPages[0]===62).map(({anchor})=>anchor),['#DyingWish','#ObtainingtheRing']);
+ assert.deepEqual(errata.corrections.find(({anchor})=>anchor==='#Chapters89').bookPages,[42,51]);
+ assert.deepEqual(errata.removedSpellbookEntry,{anchor:'#SecondFloor',bookPage:28,spellbookOwner:'Topolah',spellLabel:'repair object'});
 
  const earlier=read('spelljammer-academy-series-boundary-2014.json');
  assert.equal(earlier.seriesToc.title,'Spelljammer Academy');
