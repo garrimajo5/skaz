@@ -175,7 +175,7 @@ test('rehearsal fails closed for an ambiguous backup path and hides paths on rea
   assert.deepEqual(readdirSync(fixture.dir), ['alias.sqlite', 'fixture.sqlite']);
 });
 
-function rollbackWithoutOperations(t) {
+function rollbackWithoutOperations(t, { additionallyVisible, erroneousHint = false } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'skaz-rehearsal-older-reader-'));
   const server = join(dir, 'server');
   const module = join(server, 'catalog.mjs');
@@ -186,12 +186,25 @@ function rollbackWithoutOperations(t) {
     rmdirSync(dir);
   });
   const url = pathToFileURL(join(root, 'server', 'catalog.mjs')).href;
-  const ids = operationsFiles.flatMap(file => source(file).entries.map(({ id }) => id));
+  const ids = operationsFiles.flatMap(file => source(file).entries.map(({ id }) => id))
+    .filter(id => id !== additionallyVisible);
   writeFileSync(module, [
-    'export { createCatalog } from ' + JSON.stringify(url) + ';',
+    'import { createCatalog as createCurrent } from ' + JSON.stringify(url) + ';',
     'import { isReviewedCatalogEntry as current } from ' + JSON.stringify(url) + ';',
     'const excluded = new Set(' + JSON.stringify(ids) + ');',
     'export const isReviewedCatalogEntry = entry => current(entry) && !excluded.has(entry.id);',
+    'export function createCatalog(...args) {',
+    '  const catalog = createCurrent(...args);',
+    ...(erroneousHint ? [
+      '  const search = catalog.search;',
+      '  catalog.search = params => {',
+      '    const result = search(params);',
+      '    const origin = "srd51:2014:item:fishing-tackle";',
+      '    return result.entries.some(row => row.id === origin) ? { ...result, relatedHints: [origin] } : result;',
+      '  };',
+    ] : []),
+    '  return catalog;',
+    '}',
   ].join('\n'));
   return dir;
 }
@@ -203,9 +216,13 @@ test('supplemental rehearsal checks a four-card batch, three backlinks, replay a
   const result = run(fixture, operationsArgs, older);
   assert.equal(result.status, 0, result.stderr);
   const report = JSON.parse(result.stdout);
-  assert.deepEqual(report.supplemental, {
+  const { digest: packetDigest, ...selection } = report.supplemental;
+  assert.match(packetDigest, /^[a-f0-9]{64}$/);
+  assert.deepEqual(selection, {
     files: operationsFiles.map(file => file + '.json'),
     reviewedEntries: 4, added: 4, verifiedBacklinks: 3,
+    visibleOnRollback: [],
+    hiddenOnRollback: operationsFiles.flatMap(file => source(file).entries.map(({ id }) => id)).sort(),
   });
   assert.equal(report.total, report.previousTotal + 4);
   assert.equal(report.repeatAdded, 0);
@@ -221,7 +238,7 @@ test('supplemental rehearsal rejects an incorrect backlink and leaves no copy', 
     '--backlink', 'srd51:2014:spell:mending=legacy:2014:mechanic:spelljammer-astral-fishing',
   ];
   const bytes = readFileSync(fixture.filename);
-  const result = run(fixture, args);
+  const result = run(fixture, args, rollbackWithoutOperations(t));
   assert.equal(result.status, 1);
   assert.equal(result.stdout, '');
   assert.match(result.stderr, /Backlink target must be an explicitly selected card with a forward link/);
@@ -232,7 +249,7 @@ test('supplemental rehearsal rejects an incorrect backlink and leaves no copy', 
 test('supplemental rehearsal rejects a private same-ID row and a package path outside the catalogue', t => {
   const fixture = scenario(t, { collideSupplement: true });
   const bytes = readFileSync(fixture.filename);
-  const result = run(fixture, operationsArgs);
+  const result = run(fixture, operationsArgs, rollbackWithoutOperations(t));
   assert.equal(result.status, 1);
   assert.equal(result.stdout, '');
   assert.match(result.stderr, /Supplemental preview encountered a collision or missing link/);
@@ -241,6 +258,23 @@ test('supplemental rehearsal rejects a private same-ID row and a package path ou
   assert.equal(traversal.status, 1);
   assert.match(traversal.stderr, /Usage:/);
   assert.doesNotMatch(traversal.stderr, /private-package/);
+  assert.deepEqual(readFileSync(fixture.filename), bytes);
+  assert.deepEqual(readdirSync(fixture.dir), ['fixture.sqlite']);
+});
+
+test('supplemental rehearsal checks declared rollback visibility and rejects a misleading legacy hint', t => {
+  const fixture = scenario(t, { operations: true });
+  const retained = 'legacy:2014:mechanic:spelljammer-astral-fishing';
+  const partiallyOlder = rollbackWithoutOperations(t, { additionallyVisible: retained });
+  const bytes = readFileSync(fixture.filename);
+  assert.match(run(fixture, operationsArgs, partiallyOlder).stderr, /disagrees with the declared card visibility/);
+  assert.match(run(fixture, operationsArgs).stderr, /separate release directory/);
+  const acknowledged = run(fixture, [...operationsArgs, '--visible-on-rollback', retained], partiallyOlder);
+  assert.equal(acknowledged.status, 0, acknowledged.stderr);
+  assert.deepEqual(JSON.parse(acknowledged.stdout).supplemental.visibleOnRollback, [retained]);
+  const misleading = run(fixture, operationsArgs, rollbackWithoutOperations(t, { erroneousHint: true }));
+  assert.equal(misleading.status, 1);
+  assert.match(misleading.stderr, /Unexpected rollback search hint/);
   assert.deepEqual(readFileSync(fixture.filename), bytes);
   assert.deepEqual(readdirSync(fixture.dir), ['fixture.sqlite']);
 });

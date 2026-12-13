@@ -82,27 +82,30 @@ function verifyReader(reader, reviewedEntries, byId, verifyIndexedSpells) {
 }
 
 function rehearsalOptions() {
-  const usage = 'Usage: node scripts/rehearse-published-catalog-additions.mjs ABSOLUTE_RELEASE_DIRECTORY ABSOLUTE_ROLLBACK_DIRECTORY ABSOLUTE_BACKUP_FILE [--supplemental FILE.json] [--backlink ORIGIN=TARGET]';
+  const usage = 'Usage: node scripts/rehearse-published-catalog-additions.mjs ABSOLUTE_RELEASE_DIRECTORY ABSOLUTE_ROLLBACK_DIRECTORY ABSOLUTE_BACKUP_FILE [--supplemental FILE.json] [--backlink ORIGIN=TARGET] [--visible-on-rollback ID]';
   const { positionals, values } = guarded(usage, () => parseArgs({
     args: process.argv.slice(2),
     allowPositionals: true,
     options: {
       supplemental: { type: 'string', multiple: true },
       backlink: { type: 'string', multiple: true },
+      'visible-on-rollback': { type: 'string', multiple: true },
     },
   }));
   const files = values.supplemental ?? [];
   const backlinks = (values.backlink ?? []).map(pair => pair.split('='));
+  const visibleIds = values['visible-on-rollback'] ?? [];
   const validId = value => /^[a-z0-9][a-z0-9:._-]{2,119}$/.test(value);
   if (positionals.length !== 3 || !positionals.every(isAbsolute)
     || files.some(file => !/^[a-z0-9][a-z0-9-]*\.json$/.test(file))
-    || new Set(files).size !== files.length || (!files.length && backlinks.length)
+    || new Set(files).size !== files.length || (!files.length && (backlinks.length || visibleIds.length))
     || backlinks.some(pair => pair.length !== 2 || !pair.every(validId) || pair[0] === pair[1])
-    || new Set(values.backlink).size !== backlinks.length) {
+    || new Set(values.backlink).size !== backlinks.length
+    || !visibleIds.every(validId) || new Set(visibleIds).size !== visibleIds.length) {
     throw new RehearsalFailure(usage);
   }
   const [releaseRoot, rollbackRoot, backupFile] = positionals;
-  return { releaseRoot, rollbackRoot, backupFile, files, backlinks };
+  return { releaseRoot, rollbackRoot, backupFile, files, backlinks, visibleIds };
 }
 
 async function selectedBundle(releaseRoot, files, validateCatalog) {
@@ -120,44 +123,52 @@ async function selectedBundle(releaseRoot, files, validateCatalog) {
   return { schemaVersion: 1, entries };
 }
 
-function verifySupplementalRoutes(current, rollback, entries, backlinks, isReviewedRollbackEntry) {
-  const lookup = (reader, id) => reader.lookup(new URLSearchParams({ id }));
+const lookup = (reader, id) => reader.lookup(new URLSearchParams({ id }));
+
+function hasSearchHint(reader, entry) {
+  const { id, kind, name } = entry;
+  const search = guarded('Reviewed backlink search failed', () => reader.search(new URLSearchParams({ kind, q: name.en })));
+  assert.ok(search.entries.some(result => result.id === id), 'Backlink origin missing from search results');
+  return search.relatedHints?.includes(id) ?? false;
+}
+
+function verifySupplementalRoutes(current, rollback, entries, backlinks, visibleIds) {
   for (const card of entries) {
     const found = guarded('Reviewed supplemental card failed to open', () => lookup(current, card.id));
     const links = found.related.map(({ id }) => id);
     assert.ok(card.links.every(id => links.includes(id)), 'A reviewed supplemental link is missing');
-    const visibleInRollback = isReviewedRollbackEntry(card);
+    const visibleInRollback = visibleIds.has(card.id);
     for (const q of Object.values(card.name)) {
       const results = guarded('Reviewed supplemental search failed', () => current.search(new URLSearchParams({ kind: card.kind, q })));
       assert.ok(results.entries.some(({ id }) => id === card.id), 'A reviewed supplemental card is missing from search');
-      if (!visibleInRollback) {
-        const previous = guarded('Rollback supplemental search failed', () => rollback.search(new URLSearchParams({ kind: card.kind, q })));
-        assert.ok(previous.entries.every(({ id }) => id !== card.id), 'Rollback found an unrecognized supplemental card');
-      }
+      const previous = guarded('Rollback supplemental search failed', () => rollback.search(new URLSearchParams({ kind: card.kind, q })));
+      assert.equal(previous.entries.some(({ id }) => id === card.id), visibleInRollback,
+        'Unexpected rollback supplemental search visibility');
     }
     if (!visibleInRollback) {
       assert.throws(() => lookup(rollback, card.id), { status: 404 }, 'Rollback exposes an unrecognized supplemental card');
     }
   }
   for (const [origin, target] of backlinks) {
-    const card = entries.find(({ id }) => id === target);
-    assert.ok(card?.links.includes(origin), 'Backlink target must be an explicitly selected card with a forward link');
     const found = guarded('Reviewed backlink origin failed to open', () => lookup(current, origin));
     const links = found.related.map(({ id }) => id);
     assert.ok(!found.entry.links.includes(target) && links.filter(id => id === target).length === 1,
       'Expected one derived backlink');
-    const { name, kind } = found.entry;
-    const search = guarded('Reviewed backlink search failed', () => current.search(new URLSearchParams({ kind, q: name.en })));
-    assert.ok(search.relatedHints?.includes(origin), 'Expected a search hint for the derived backlink');
-    if (!isReviewedRollbackEntry(card)) {
-      const original = guarded('Rollback backlink origin failed to open', () => lookup(rollback, origin));
-      assert.ok(original.related.every(({ id }) => id !== target), 'Rollback retained a link to a hidden supplemental card');
-    }
+    assert.ok(hasSearchHint(current, found.entry), 'Expected a search hint for the derived backlink');
+    const original = guarded('Rollback backlink origin failed to open', () => lookup(rollback, origin));
+    const visibleInRollback = visibleIds.has(target);
+    assert.equal(original.related.some(({ id }) => id === target), visibleInRollback, 'Unexpected rollback backlink visibility');
+    const hasDerivedLink = original.related.some(({ id }) => !original.entry.links.includes(id));
+    assert.equal(hasSearchHint(rollback, original.entry), hasDerivedLink, 'Unexpected rollback search hint');
   }
 }
 
 async function main() {
-  const { releaseRoot, rollbackRoot, backupFile, files, backlinks } = rehearsalOptions();
+  const { releaseRoot, rollbackRoot, backupFile, files, backlinks, visibleIds } = rehearsalOptions();
+  const supplemental = files.length > 0;
+  if (supplemental && await realpath(releaseRoot) === await realpath(rollbackRoot)) {
+    throw new RehearsalFailure('The rollback must use a separate release directory');
+  }
 
   const load = (root, path) => import(pathToFileURL(join(root, path)));
   const { privateDatabaseBackup } = await load(releaseRoot, 'scripts/private-backup.mjs');
@@ -169,11 +180,15 @@ async function main() {
   const verifiedSpellCounts = [46, 79, 88, 74, 53, 62, 48, 28, 24, 22];
   const verifyIndexedSpells = (reader) => assertPlayableIndexedSpells(reader, verifiedSpellCounts);
   const { bundle: stock, version } = bundledCatalog();
-  const supplemental = files.length > 0;
   const bundle = supplemental ? await selectedBundle(releaseRoot, files, validateCatalog) : stock;
   const entries = guarded('Invalid catalogue selection', () => validateCatalog(bundle));
+  const rollbackVisible = new Set(visibleIds);
   if (supplemental) {
+    const ids = new Set(entries.map(({ id }) => id));
     assert.ok(entries.every(isReviewedCatalogEntry), 'A supplemental card does not match the reviewed catalogue');
+    assert.ok(visibleIds.every(id => ids.has(id)), 'Rollback visibility must refer to a selected card');
+    assert.ok(entries.every(entry => Boolean(isReviewedRollbackEntry(entry)) === rollbackVisible.has(entry.id)),
+      'The rollback release disagrees with the declared card visibility');
   }
   const stockEntries = supplemental ? validateCatalog(stock) : entries;
   const byId = new Map(stockEntries.map(entry => [entry.id, entry]));
@@ -207,6 +222,11 @@ async function main() {
         'Expected additions consist only of items and stat blocks');
     }
     const catalog = createCatalog(copy);
+    const rollbackReader = createRollbackCatalog(copy, { visible: isReviewedRollbackEntry });
+    for (const [origin, target] of backlinks) {
+      assert.ok(entries.some(card => card.id === target && card.links.includes(origin)),
+        'Backlink target must be an explicitly selected card with a forward link');
+    }
     const changes = () => copy.prepare('SELECT total_changes() AS count').get().count;
     const start = changes();
 
@@ -238,12 +258,11 @@ async function main() {
     assert.equal(changes() - start, additions.length, 'Install caused extra writes');
 
     const currentReader = createCatalog(copy, { visible: isReviewedCatalogEntry });
-    const rollbackReader = createRollbackCatalog(copy, { visible: isReviewedRollbackEntry });
     const currentSpells = verifyReader(currentReader, supplemental ? entries : additions, byId, verifyIndexedSpells);
-    const rollbackEntries = supplemental ? entries.filter(isReviewedRollbackEntry) : additions;
+    const rollbackEntries = supplemental ? entries.filter(entry => rollbackVisible.has(entry.id)) : additions;
     verifyReader(rollbackReader, rollbackEntries, byId, verifyIndexedSpells);
     if (supplemental) {
-      verifySupplementalRoutes(currentReader, rollbackReader, entries, backlinks, isReviewedRollbackEntry);
+      verifySupplementalRoutes(currentReader, rollbackReader, entries, backlinks, rollbackVisible);
     }
     verifyIntegrity(copy);
     assert.ok(isDeepStrictEqual(snapshot(copy), after), 'A repeat or rollback check changed restored data');
@@ -251,7 +270,15 @@ async function main() {
       bundleVersion: version,
       tables: before.tables.length,
       previousTotal: installed.size,
-      ...(supplemental ? { supplemental: { files, reviewedEntries: entries.length, added: additions.length, verifiedBacklinks: backlinks.length } }
+      ...(supplemental ? { supplemental: {
+        files,
+        digest: digest({ schemaVersion: 1, entries: entries.toSorted((a, b) => a.id.localeCompare(b.id, 'en')) }),
+        reviewedEntries: entries.length,
+        added: additions.length,
+        verifiedBacklinks: backlinks.length,
+        visibleOnRollback: visibleIds.toSorted(),
+        hiddenOnRollback: entries.filter(({ id }) => !rollbackVisible.has(id)).map(({ id }) => id).sort(),
+      } }
         : { outsideBundle: installed.size - preview.unchanged }),
       itemsAdded: additions.filter(entry => entry.kind === 'item').length,
       statBlocksAdded: additions.filter(entry => entry.kind === 'monster').length,
