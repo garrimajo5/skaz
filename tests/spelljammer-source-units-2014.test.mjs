@@ -73,3 +73,30 @@ test('the AAG contents keep the two backgrounds and sixteen named vessels separa
  }
  assert.equal(new Set([...backgrounds.entries,...vessels.entries].map(({url})=>url)).size,18);
 });
+test('all sixteen Spelljammer ships have exact public equipment and vehicle listing identities', () => {
+ const {entries,publicListings}=report.additionalSections.vessels;
+ assert.equal(publicListings.detailAccess,'requires-book-access');
+ assert.equal(publicListings.vehicles.url,'https://www.dndbeyond.com/vehicles');
+ assert.equal(publicListings.equipment.url,'https://www.dndbeyond.com/equipment?filter-source=90');
+ for(const source of [publicListings.vehicles,publicListings.equipment]){
+  assert.match(source.sha256,/^[a-f\d]{64}$/);
+  assert.ok(source.bytes>0);
+ }
+ assert.equal(new Set(entries.map(({listing})=>listing.equipmentUrl)).size,16);
+ assert.equal(new Set(entries.map(({listing})=>listing.vehicleUrl)).size,16);
+ for(const {heading,listing} of entries){
+  const slug=heading.toLowerCase().replaceAll(' ','-');
+  assert.equal(new URL(listing.vehicleUrl).pathname,'/vehicles/'+slug);
+  assert.match(new URL(listing.equipmentUrl).pathname,new RegExp('^/equipment/[0-9]+-'+slug+'$'));
+  assert.ok(listing.priceGold===null||Number.isSafeInteger(listing.priceGold)&&listing.priceGold>0,heading);
+  assert.equal(listing.speed.filter(row=>row.mode==='fly').length,1,heading);
+  assert.ok(listing.speed.every(row=>Number.isSafeInteger(row.feet)&&row.feet>0&&row.milesPerHour>0),heading);
+  assert.ok(listing.components.length&&listing.components.every(row=>row.count>0&&Number.isSafeInteger(row.count)),heading);
+ }
+ const ships=new Map(entries.map(({heading,listing})=>[heading,listing]));
+ assert.deepEqual([...ships].filter(([,listing])=>listing.priceGold===null).map(([name])=>name),['Tyrant Ship']);
+ assert.deepEqual(ships.get('Turtle Ship').speed,[{mode:'fly',feet:25,milesPerHour:3},{mode:'swim',feet:25,milesPerHour:3}]);
+ assert.deepEqual(ships.get('Scorpion Ship').speed,[{mode:'unspecified',feet:30,milesPerHour:3.5},{mode:'fly',feet:30,milesPerHour:3.5}]);
+ assert.deepEqual(ships.get('Squid Ship').components,[{kind:'ballista',count:2},{kind:'mangonel',count:1},{kind:'piercing-ram',count:1}]);
+ assert.equal(ships.get('Space Galleon').priceGold,30000);
+});

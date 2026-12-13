@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "ruleset": "5e-2014",
-  "scope": "The six listed playable ancestries and their named bestiary counterparts in the 2022 Spelljammer boxed set",
+  "scope": "The playable ancestries and their named bestiary counterparts, two backgrounds, and sixteen named vessels in the 2022 Spelljammer boxed set",
   "evidence": "public-publisher-contents",
   "bodyCoverage": "not-verified",
   "sources": {
@@ -218,84 +218,463 @@
         {
           "heading": "Bombard",
           "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#Bombard",
-          "exactNameObservations": []
+          "exactNameObservations": [],
+          "listing": {
+            "vehicleUrl": "https://www.dndbeyond.com/vehicles/bombard",
+            "equipmentUrl": "https://www.dndbeyond.com/equipment/331-bombard",
+            "priceGold": 50000,
+            "speed": [
+              {
+                "mode": "fly",
+                "feet": 35,
+                "milesPerHour": 4
+              }
+            ],
+            "components": [
+              {
+                "kind": "ballista",
+                "count": 2
+              },
+              {
+                "kind": "giant-cannon",
+                "count": 1
+              }
+            ]
+          }
         },
         {
           "heading": "Damselfly Ship",
           "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#DamselflyShip",
-          "exactNameObservations": []
+          "exactNameObservations": [],
+          "listing": {
+            "vehicleUrl": "https://www.dndbeyond.com/vehicles/damselfly-ship",
+            "equipmentUrl": "https://www.dndbeyond.com/equipment/332-damselfly-ship",
+            "priceGold": 20000,
+            "speed": [
+              {
+                "mode": "fly",
+                "feet": 70,
+                "milesPerHour": 8
+              }
+            ],
+            "components": [
+              {
+                "kind": "ballista",
+                "count": 1
+              },
+              {
+                "kind": "mangonel",
+                "count": 1
+              }
+            ]
+          }
         },
         {
           "heading": "Flying Fish Ship",
           "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#FlyingFishShip",
-          "exactNameObservations": []
+          "exactNameObservations": [],
+          "listing": {
+            "vehicleUrl": "https://www.dndbeyond.com/vehicles/flying-fish-ship",
+            "equipmentUrl": "https://www.dndbeyond.com/equipment/333-flying-fish-ship",
+            "priceGold": 20000,
+            "speed": [
+              {
+                "mode": "fly",
+                "feet": 40,
+                "milesPerHour": 4.5
+              }
+            ],
+            "components": [
+              {
+                "kind": "ballista",
+                "count": 1
+              },
+              {
+                "kind": "mangonel",
+                "count": 1
+              }
+            ]
+          }
         },
         {
           "heading": "Hammerhead Ship",
           "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#HammerheadShip",
-          "exactNameObservations": []
+          "exactNameObservations": [],
+          "listing": {
+            "vehicleUrl": "https://www.dndbeyond.com/vehicles/hammerhead-ship",
+            "equipmentUrl": "https://www.dndbeyond.com/equipment/334-hammerhead-ship",
+            "priceGold": 40000,
+            "speed": [
+              {
+                "mode": "fly",
+                "feet": 35,
+                "milesPerHour": 4
+              }
+            ],
+            "components": [
+              {
+                "kind": "ballista",
+                "count": 1
+              },
+              {
+                "kind": "blunt-ram",
+                "count": 1
+              },
+              {
+                "kind": "mangonel",
+                "count": 2
+              }
+            ]
+          }
         },
         {
           "heading": "Lamprey Ship",
           "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#LampreyShip",
-          "exactNameObservations": []
+          "exactNameObservations": [],
+          "listing": {
+            "vehicleUrl": "https://www.dndbeyond.com/vehicles/lamprey-ship",
+            "equipmentUrl": "https://www.dndbeyond.com/equipment/336-lamprey-ship",
+            "priceGold": 20000,
+            "speed": [
+              {
+                "mode": "fly",
+                "feet": 35,
+                "milesPerHour": 4
+              }
+            ],
+            "components": [
+              {
+                "kind": "ballista",
+                "count": 4
+              },
+              {
+                "kind": "grappling-jaws",
+                "count": 1
+              }
+            ]
+          }
         },
         {
           "heading": "Living Ship",
           "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#LivingShip",
-          "exactNameObservations": []
+          "exactNameObservations": [],
+          "listing": {
+            "vehicleUrl": "https://www.dndbeyond.com/vehicles/living-ship",
+            "equipmentUrl": "https://www.dndbeyond.com/equipment/337-living-ship",
+            "priceGold": 25000,
+            "speed": [
+              {
+                "mode": "fly",
+                "feet": 40,
+                "milesPerHour": 4.5
+              }
+            ],
+            "components": [
+              {
+                "kind": "ballista",
+                "count": 1
+              }
+            ]
+          }
         },
         {
           "heading": "Nautiloid",
           "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#Nautiloid",
-          "exactNameObservations": []
+          "exactNameObservations": [],
+          "listing": {
+            "vehicleUrl": "https://www.dndbeyond.com/vehicles/nautiloid",
+            "equipmentUrl": "https://www.dndbeyond.com/equipment/338-nautiloid",
+            "priceGold": 50000,
+            "speed": [
+              {
+                "mode": "fly",
+                "feet": 40,
+                "milesPerHour": 4.5
+              }
+            ],
+            "components": [
+              {
+                "kind": "ballista",
+                "count": 4
+              },
+              {
+                "kind": "mangonel",
+                "count": 1
+              },
+              {
+                "kind": "tentacles",
+                "count": 1
+              }
+            ]
+          }
         },
         {
           "heading": "Nightspider",
           "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#Nightspider",
-          "exactNameObservations": []
+          "exactNameObservations": [],
+          "listing": {
+            "vehicleUrl": "https://www.dndbeyond.com/vehicles/nightspider",
+            "equipmentUrl": "https://www.dndbeyond.com/equipment/339-nightspider",
+            "priceGold": 50000,
+            "speed": [
+              {
+                "mode": "fly",
+                "feet": 40,
+                "milesPerHour": 4.5
+              }
+            ],
+            "components": [
+              {
+                "kind": "ballista",
+                "count": 4
+              },
+              {
+                "kind": "mangonel",
+                "count": 1
+              }
+            ]
+          }
         },
         {
           "heading": "Scorpion Ship",
           "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#ScorpionShip",
-          "exactNameObservations": []
+          "exactNameObservations": [],
+          "listing": {
+            "vehicleUrl": "https://www.dndbeyond.com/vehicles/scorpion-ship",
+            "equipmentUrl": "https://www.dndbeyond.com/equipment/340-scorpion-ship",
+            "priceGold": 25000,
+            "speed": [
+              {
+                "mode": "unspecified",
+                "feet": 30,
+                "milesPerHour": 3.5
+              },
+              {
+                "mode": "fly",
+                "feet": 30,
+                "milesPerHour": 3.5
+              }
+            ],
+            "components": [
+              {
+                "kind": "ballista",
+                "count": 1
+              },
+              {
+                "kind": "claw",
+                "count": 2
+              },
+              {
+                "kind": "mangonel",
+                "count": 1
+              }
+            ]
+          }
         },
         {
           "heading": "Shrike Ship",
           "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#ShrikeShip",
-          "exactNameObservations": []
+          "exactNameObservations": [],
+          "listing": {
+            "vehicleUrl": "https://www.dndbeyond.com/vehicles/shrike-ship",
+            "equipmentUrl": "https://www.dndbeyond.com/equipment/341-shrike-ship",
+            "priceGold": 20000,
+            "speed": [
+              {
+                "mode": "fly",
+                "feet": 70,
+                "milesPerHour": 8
+              }
+            ],
+            "components": [
+              {
+                "kind": "ballista",
+                "count": 3
+              },
+              {
+                "kind": "piercing-ram",
+                "count": 1
+              }
+            ]
+          }
         },
         {
           "heading": "Space Galleon",
           "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#SpaceGalleon",
-          "exactNameObservations": []
+          "exactNameObservations": [],
+          "listing": {
+            "vehicleUrl": "https://www.dndbeyond.com/vehicles/space-galleon",
+            "equipmentUrl": "https://www.dndbeyond.com/equipment/342-space-galleon",
+            "priceGold": 30000,
+            "speed": [
+              {
+                "mode": "fly",
+                "feet": 35,
+                "milesPerHour": 4
+              }
+            ],
+            "components": [
+              {
+                "kind": "ballista",
+                "count": 2
+              },
+              {
+                "kind": "mangonel",
+                "count": 1
+              }
+            ]
+          }
         },
         {
           "heading": "Squid Ship",
           "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#SquidShip",
-          "exactNameObservations": []
+          "exactNameObservations": [],
+          "listing": {
+            "vehicleUrl": "https://www.dndbeyond.com/vehicles/squid-ship",
+            "equipmentUrl": "https://www.dndbeyond.com/equipment/343-squid-ship",
+            "priceGold": 25000,
+            "speed": [
+              {
+                "mode": "fly",
+                "feet": 30,
+                "milesPerHour": 3.5
+              }
+            ],
+            "components": [
+              {
+                "kind": "ballista",
+                "count": 2
+              },
+              {
+                "kind": "mangonel",
+                "count": 1
+              },
+              {
+                "kind": "piercing-ram",
+                "count": 1
+              }
+            ]
+          }
         },
         {
           "heading": "Star Moth",
           "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#StarMoth",
-          "exactNameObservations": []
+          "exactNameObservations": [],
+          "listing": {
+            "vehicleUrl": "https://www.dndbeyond.com/vehicles/star-moth",
+            "equipmentUrl": "https://www.dndbeyond.com/equipment/344-star-moth",
+            "priceGold": 40000,
+            "speed": [
+              {
+                "mode": "fly",
+                "feet": 50,
+                "milesPerHour": 5.5
+              }
+            ],
+            "components": [
+              {
+                "kind": "ballista",
+                "count": 2
+              },
+              {
+                "kind": "mangonel",
+                "count": 1
+              }
+            ]
+          }
         },
         {
           "heading": "Turtle Ship",
           "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#TurtleShip",
-          "exactNameObservations": []
+          "exactNameObservations": [],
+          "listing": {
+            "vehicleUrl": "https://www.dndbeyond.com/vehicles/turtle-ship",
+            "equipmentUrl": "https://www.dndbeyond.com/equipment/345-turtle-ship",
+            "priceGold": 40000,
+            "speed": [
+              {
+                "mode": "fly",
+                "feet": 25,
+                "milesPerHour": 3
+              },
+              {
+                "mode": "swim",
+                "feet": 25,
+                "milesPerHour": 3
+              }
+            ],
+            "components": [
+              {
+                "kind": "ballista",
+                "count": 3
+              },
+              {
+                "kind": "mangonel",
+                "count": 1
+              }
+            ]
+          }
         },
         {
           "heading": "Tyrant Ship",
           "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#TyrantShip",
-          "exactNameObservations": []
+          "exactNameObservations": [],
+          "listing": {
+            "vehicleUrl": "https://www.dndbeyond.com/vehicles/tyrant-ship",
+            "equipmentUrl": "https://www.dndbeyond.com/equipment/346-tyrant-ship",
+            "priceGold": null,
+            "speed": [
+              {
+                "mode": "fly",
+                "feet": 40,
+                "milesPerHour": 4.5
+              }
+            ],
+            "components": [
+              {
+                "kind": "eyestalk-cannon",
+                "count": 3
+              }
+            ]
+          }
         },
         {
           "heading": "Wasp Ship",
           "url": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring#WaspShip",
-          "exactNameObservations": []
+          "exactNameObservations": [],
+          "listing": {
+            "vehicleUrl": "https://www.dndbeyond.com/vehicles/wasp-ship",
+            "equipmentUrl": "https://www.dndbeyond.com/equipment/347-wasp-ship",
+            "priceGold": 20000,
+            "speed": [
+              {
+                "mode": "fly",
+                "feet": 50,
+                "milesPerHour": 5.5
+              }
+            ],
+            "components": [
+              {
+                "kind": "ballista",
+                "count": 1
+              }
+            ]
+          }
         }
-      ]
+      ],
+      "publicListings": {
+        "vehicles": {
+          "url": "https://www.dndbeyond.com/vehicles",
+          "sha256": "5f06ffc827b1ff96be88782bfe7d93de8c1abdf7785c587e2a23351ff73d8476",
+          "bytes": 279766
+        },
+        "equipment": {
+          "url": "https://www.dndbeyond.com/equipment?filter-source=90",
+          "sha256": "9564a1e49bde808756b6b89a34421f9b0cfe6fd9b3a1bf773313d544550656aa",
+          "bytes": 314764
+        },
+        "detailAccess": "requires-book-access"
+      }
     }
   }
 }
