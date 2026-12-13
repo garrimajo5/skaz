@@ -16,10 +16,10 @@
     "sections": 30,
     "previouslyCountedVessels": 16,
     "counts": {
-      "partial-reference": 12,
+      "partial-reference": 16,
       "public-inventory": 3,
       "general-rules-only": 1,
-      "public-preview": 5,
+      "public-preview": 1,
       "contents-only": 9
     }
   },
@@ -111,9 +111,10 @@
     },
     {
       "anchor": "AstralFishing",
-      "coverage": "public-preview",
+      "coverage": "partial-reference",
       "url": "https://www.dndbeyond.com/posts/1285-building-your-character-to-survive-spelljammer",
-      "locator": "Finding Breakfast...and Lunch...and Dinner"
+      "locator": "Finding Breakfast...and Lunch...and Dinner",
+      "catalogId": "legacy:2014:mechanic:spelljammer-astral-fishing"
     },
     {
       "anchor": "Weightlessness",
@@ -148,9 +149,10 @@
     },
     {
       "anchor": "ShiptoShipCombat",
-      "coverage": "public-preview",
+      "coverage": "partial-reference",
       "url": "https://www.dndbeyond.com/posts/1285-building-your-character-to-survive-spelljammer",
-      "locator": "Combating Other Ships"
+      "locator": "Combating Other Ships",
+      "catalogId": "legacy:2014:mechanic:spelljammer-shipboard-weapons"
     },
     {
       "anchor": "Crashing",
@@ -158,15 +160,17 @@
     },
     {
       "anchor": "ShipRepairs",
-      "coverage": "public-preview",
+      "coverage": "partial-reference",
       "url": "https://www.dndbeyond.com/posts/1285-building-your-character-to-survive-spelljammer",
-      "locator": "Repairing Your Spelljamming Ship"
+      "locator": "Repairing Your Spelljamming Ship",
+      "catalogId": "legacy:2014:mechanic:spelljammer-ship-repairs"
     },
     {
       "anchor": "ShipboardWeapons",
-      "coverage": "public-preview",
+      "coverage": "partial-reference",
       "url": "https://www.dndbeyond.com/posts/1285-building-your-character-to-survive-spelljammer",
-      "locator": "Combating Other Ships"
+      "locator": "Combating Other Ships",
+      "catalogId": "legacy:2014:mechanic:spelljammer-shipboard-weapons"
     },
     {
       "anchor": "SpelljammerVessels",
