@@ -16,11 +16,11 @@
     "sections": 30,
     "previouslyCountedVessels": 16,
     "counts": {
-      "partial-reference": 11,
+      "partial-reference": 12,
       "public-inventory": 3,
       "general-rules-only": 1,
-      "public-preview": 2,
-      "contents-only": 13
+      "public-preview": 5,
+      "contents-only": 9
     }
   },
   "sections": [
@@ -105,12 +105,15 @@
     },
     {
       "anchor": "Temperature",
-      "coverage": "contents-only"
+      "coverage": "public-preview",
+      "url": "https://www.dndbeyond.com/posts/1285-building-your-character-to-survive-spelljammer",
+      "locator": "Is It Hot or Cold in Space?"
     },
     {
       "anchor": "AstralFishing",
       "coverage": "public-preview",
-      "url": "https://www.dndbeyond.com/posts/1285-building-your-character-to-survive-spelljammer"
+      "url": "https://www.dndbeyond.com/posts/1285-building-your-character-to-survive-spelljammer",
+      "locator": "Finding Breakfast...and Lunch...and Dinner"
     },
     {
       "anchor": "Weightlessness",
@@ -129,7 +132,8 @@
     {
       "anchor": "MagicItems",
       "coverage": "public-inventory",
-      "report": "catalog/spelljammer-source-units-2014.json"
+      "report": "catalog/spelljammer-source-units-2014.json",
+      "inventoryScope": "boxed-set"
     },
     {
       "anchor": "CostofaSpelljammingHelm",
@@ -137,11 +141,16 @@
     },
     {
       "anchor": "SpelljammingShips",
-      "coverage": "contents-only"
+      "coverage": "partial-reference",
+      "catalogId": "legacy:2014:mechanic:spelljammer-helm-and-pilots",
+      "url": "https://www.dndbeyond.com/posts/1238-the-spelljammers-guide-to-wildspace-in-dungeons",
+      "locator": "Spelljamming Ships"
     },
     {
       "anchor": "ShiptoShipCombat",
-      "coverage": "contents-only"
+      "coverage": "public-preview",
+      "url": "https://www.dndbeyond.com/posts/1285-building-your-character-to-survive-spelljammer",
+      "locator": "Combating Other Ships"
     },
     {
       "anchor": "Crashing",
@@ -150,11 +159,14 @@
     {
       "anchor": "ShipRepairs",
       "coverage": "public-preview",
-      "url": "https://www.dndbeyond.com/posts/1285-building-your-character-to-survive-spelljammer"
+      "url": "https://www.dndbeyond.com/posts/1285-building-your-character-to-survive-spelljammer",
+      "locator": "Repairing Your Spelljamming Ship"
     },
     {
       "anchor": "ShipboardWeapons",
-      "coverage": "contents-only"
+      "coverage": "public-preview",
+      "url": "https://www.dndbeyond.com/posts/1285-building-your-character-to-survive-spelljammer",
+      "locator": "Combating Other Ships"
     },
     {
       "anchor": "SpelljammerVessels",
