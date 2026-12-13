@@ -8,6 +8,9 @@ import {DatabaseSync} from 'node:sqlite';
 import {openStore} from '../server/store.mjs';
 import {templateStats} from '../server/character-stats.mjs';
 import {previewClassLevel} from '../server/class-progression.mjs';
+import {importTransfer,validateTransfer} from '../server/transfer.mjs';
+import {activeSelection,ensureView} from '../server/views.mjs';
+import {contextIds,joinState,readEntities} from '../server/entities.mjs';
 import {privateDatabaseBackup} from './private-backup.mjs';
 
 // This rehearsal always generates its own source and restored copy.
@@ -36,24 +39,62 @@ function classGraph(db,characterId) {
  };
 }
 
-function copyClassGraph(db,characterId,graph) {
+function inWriteTransaction(db,work) {
+ db.exec('BEGIN IMMEDIATE');
+ try{
+  const value=work();
+  db.exec('COMMIT');
+  return value;
+ }catch(error){db.exec('ROLLBACK');throw error;}
+}
+
+function writeClassGraph(db,characterId,graph) {
  const classes=db.prepare('INSERT INTO rehearsal_classes VALUES (?,?,?,?,?,?)');
  const events=db.prepare('INSERT INTO rehearsal_events VALUES (?,?,?,?,?,?,?)');
  const feats=db.prepare('INSERT INTO rehearsal_feats VALUES (?,?,?)');
  const spells=db.prepare('INSERT INTO rehearsal_spell_sources VALUES (?,?,?,?,?)');
- db.exec('BEGIN IMMEDIATE');
- try{
-  for(const row of graph.classes){
-   classes.run(characterId,row.key,row.classId,row.manualName,row.level,row.confirmed);
-  }
-  db.prepare('INSERT INTO rehearsal_origin VALUES (?,?)').run(characterId,graph.firstClassKey);
-  for(const row of graph.events){
-   events.run(characterId,row.key,row.classKey,row.classBefore,row.classAfter,row.heroBefore,row.heroAfter);
-  }
-  for(const row of graph.feats)feats.run(characterId,row.eventKey,row.catalogId);
-  for(const row of graph.spells)spells.run(characterId,row.catalogId,row.sourceKey,row.classKey,row.state);
-  db.exec('COMMIT');
- }catch(error){db.exec('ROLLBACK');throw error;}
+ for(const row of graph.classes){
+  classes.run(characterId,row.key,row.classId,row.manualName,row.level,row.confirmed);
+ }
+ db.prepare('INSERT INTO rehearsal_origin VALUES (?,?)').run(characterId,graph.firstClassKey);
+ for(const row of graph.events){
+  events.run(characterId,row.key,row.classKey,row.classBefore,row.classAfter,row.heroBefore,row.heroAfter);
+ }
+ for(const row of graph.feats)feats.run(characterId,row.eventKey,row.catalogId);
+ for(const row of graph.spells)spells.run(characterId,row.catalogId,row.sourceKey,row.classKey,row.state);
+}
+
+// The graph is a rehearsal input, not a new game file version. This uses the
+// same write primitive as the live import, with an explicit caller-owned transaction.
+function rehearseComposedImport(db,payload,graph,viewId,mutationId) {
+ return inWriteTransaction(db,()=>{
+  ensureView(db,viewId);
+  const before=readEntities(db,viewId);
+  const beforeState=joinState({campaign:before.campaign.data,character:before.character.data,session:before.session.data});
+  importTransfer(db,payload,mutationId,viewId);
+  const ids=contextIds(readEntities(db,viewId));
+  // Inventory audit has a deferred FK to changes. Supply a fixture receipt in
+  // the same transaction; production still owns authorization and idempotence.
+  const {revision}=db.prepare('SELECT revision FROM workspace WHERE id=1').get();
+  const now=new Date().toISOString();
+  db.prepare('INSERT INTO changes VALUES (?,?,?,?,?,?,?)').run(mutationId,revision+1,
+    createHash('sha256').update(mutationId).digest('hex'),'Synthetic composed import',
+    JSON.stringify(beforeState),JSON.stringify(payload.state),now);
+  db.prepare('INSERT INTO context_changes VALUES (?,?,?,?)').run(mutationId,'import-active',
+    JSON.stringify(contextIds(before)),JSON.stringify(ids));
+  db.prepare('UPDATE workspace SET revision=?,updated_at=? WHERE id=1').run(revision+1,now);
+  writeClassGraph(db,ids.characterId,graph);
+  return ids;
+ });
+}
+
+function importRowCounts(db) {
+ const tables=[
+  'campaigns','characters','sessions','browser_contexts','session_details',
+  'character_sheets','character_stats','inventory','inventory_changes','changes','context_changes',
+  'rehearsal_classes','rehearsal_origin','rehearsal_events','rehearsal_feats','rehearsal_spell_sources',
+ ];
+ return Object.fromEntries(tables.map(table=>[table,db.prepare('SELECT count(*) n FROM '+table).get().n]));
 }
 
 const hash=async path=>createHash('sha256').update(await readFile(path)).digest('hex');
@@ -74,12 +115,15 @@ try{
  const secondViewId='synthetic-multiclass-rehearsal';
  const secondView=store.forView(secondViewId);
  secondView.selectContext({mutationId:randomUUID(),expectedRevision:secondView.read().revision,context:secondContext});
+ const carriedItem='srd51:2014:item:potion-of-healing';
+ secondView.addInventory({...game(secondView),catalogId:carriedItem,quantity:3});
  store.selectContext({mutationId:randomUUID(),expectedRevision:store.read().revision,context:sourceContext});
  const before=store.read();
  const inventory=store.history();
  const exported=store.exportActive(16);
  const secondExported=secondView.exportActive(16);
  assert.equal(secondExported.source.context.characterId,foe);
+ assert.ok(secondExported.inventory.some(row=>row.catalogId===carriedItem&&row.quantity===3));
  assert.equal(before.classFeats[0].catalogId,feat);
  store.close();store=null;
  const signature=await hash(original);
@@ -191,19 +235,56 @@ try{
  assert.deepEqual(classGraph(db,destination),emptyGraph);
  const foreignSource=structuredClone(portableGraph);
  foreignSource.spells.at(-1).classKey='legacy-warrior';
- assert.throws(()=>copyClassGraph(db,destination,foreignSource),/FOREIGN KEY/);
+ assert.throws(()=>inWriteTransaction(db,()=>writeClassGraph(db,destination,foreignSource)),/FOREIGN KEY/);
  assert.deepEqual(classGraph(db,destination),emptyGraph);
- copyClassGraph(db,destination,portableGraph);
+ inWriteTransaction(db,()=>writeClassGraph(db,destination,portableGraph));
  assert.deepEqual(classGraph(db,destination),sourceGraph);
  assert.deepEqual(classGraph(db,foe),sourceGraph);
+ assert.throws(()=>validateTransfer({...secondReopened,classGraph:portableGraph}),{status:422});
+ const gamePayload=validateTransfer(secondReopened);
+ const composedView='synthetic-multiclass-composed';
+ const previousCounts=importRowCounts(db);
+ const previousSelection=activeSelection(db,secondViewId);
+ const workspace=()=>db.prepare('SELECT revision,state_json,updated_at FROM workspace WHERE id=1').get();
+ const previousWorkspace=workspace();
+ const failedMutation=randomUUID();
+ assert.throws(()=>rehearseComposedImport(db,gamePayload,foreignSource,secondViewId,failedMutation),/FOREIGN KEY/);
+ assert.deepEqual(importRowCounts(db),previousCounts);
+ assert.deepEqual(activeSelection(db,secondViewId),previousSelection);
+ assert.deepEqual(workspace(),previousWorkspace);
+ assert.throws(()=>rehearseComposedImport(db,gamePayload,foreignSource,composedView,failedMutation),/FOREIGN KEY/);
+ assert.equal(activeSelection(db,composedView),undefined);
+ assert.deepEqual(workspace(),previousWorkspace);
+ assert.deepEqual(importRowCounts(db),previousCounts);
+ const ids=rehearseComposedImport(db,gamePayload,portableGraph,composedView,failedMutation);
+ assert.equal(workspace().revision,previousWorkspace.revision+1);
+ const receipt=db.prepare('SELECT after_json FROM context_changes WHERE mutation_id=?').get(failedMutation);
+ assert.deepEqual(JSON.parse(receipt.after_json),ids);
+ assert.notEqual(ids.characterId,foe);
+ assert.notEqual(ids.characterId,destination);
+ assert.deepEqual(activeSelection(db,secondViewId),previousSelection);
+ assert.deepEqual(classGraph(db,ids.characterId),sourceGraph);
  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
  assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check,'ok');
+ db.close();db=null;
+ reopened=openStore(copy,options);
+ const composed=reopened.forView(composedView);
+ assert.deepEqual(composed.read().context,ids);
+ assert.deepEqual(composed.exportActive(16).inventory,secondReopened.inventory);
+ assert.deepEqual(composed.exportActive(16).characterSheet,secondReopened.characterSheet);
+ assert.deepEqual(composed.exportActive(16).state,secondReopened.state);
+ reopened.close();reopened=null;
+ db=new DatabaseSync(copy);
+ assert.deepEqual(classGraph(db,ids.characterId),sourceGraph);
+ assert.deepEqual(classGraph(db,foe),sourceGraph);
+ assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
  db.close();db=null;
  assert.equal(await hash(original),signature);
  console.log('Rehearsed five draft tables on a restored synthetic game; old active view, history and both v16 exports unchanged.');
  console.log('Confirmed separate ASI source and hero-level transition, atomic rollback after a forged source, two sources and old acquired feat preservation.');
  console.log('The game import allocated a new character. A separate experimental graph transfer preserved all local keys, and a cross-character link left the destination graph empty.');
- console.log('The existing v16 omits the experimental graph. The script runs both steps separately and does not change application import.');
+ console.log('Composed import rolls back the new game, item quantities and both existing and new view selections when the last graph link fails.');
+ console.log('After one successful transaction the recreated state, inventory and class graph survive reopening. The live v16 rejects a classGraph field and remains unchanged.');
 }finally{
  reopened?.close();
  db?.close();
