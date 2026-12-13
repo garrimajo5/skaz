@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:item:rise-mask-of-the-dragon-queen",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Маска Королевы Драконов",
+        "en": "Mask of the Dragon Queen"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2014/downloads/dnd/RiseTiamat_Excerpt.pdf#page=1",
+        "title": "The Rise of Tiamat · Appendix B",
+        "version": "D&D 5e 2014, открытый отрывок Appendix B, с. 1",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка для СКАЗ по игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Когда вместе собирают две или больше драконьих масок, они магически превращаются в Маску Королевы Драконов. Цветные маски уменьшаются и располагаются подобно короне над новым драконьим лицом.\n\nПока ты носишь настроенную маску, тебе доступны свойства по выбору из любой одной из пяти драконьих масок. Кроме того, ты получаешь поглощение урона всех пяти масок: от кислоты, электричества, яда, огня и холода. Легендарное сопротивление доступно пять раз. Правила поглощения и легендарного сопротивления описаны в общей справке.",
+      "links": [
+        "legacy:2014:mechanic:rise-dragon-mask-properties",
+        "legacy:2014:item:rise-black-dragon-mask",
+        "legacy:2014:item:rise-blue-dragon-mask",
+        "legacy:2014:item:rise-green-dragon-mask",
+        "legacy:2014:item:rise-red-dragon-mask",
+        "legacy:2014:item:rise-white-dragon-mask"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "unique",
+        "attunement": true
+      }
+    }
+  ]
+}
