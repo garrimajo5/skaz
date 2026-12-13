@@ -11,6 +11,16 @@ node scripts/rehearse-published-catalog-additions.mjs ABSOLUTE_RELEASE_DIRECTORY
 node --test tests/rehearse-published-catalog-additions.test.mjs tests/audit-published-nonspells.test.mjs
 ~~~
 
+## Репетиция дополнительных справок
+
+Явный список дополнительных пакетов можно проверить тем же скриптом на полной резервной копии. Используются точные карточки из комплекта выпуска и отдельная временная копия. Проверяются совпадение прежних строк и схемы, строгая установка, точный повтор, поиск на обоих языках и видимость при откате.
+
+Флаг `--supplemental` повторяется для каждого файла из каталога выпуска. Флаг `--backlink` проверяет ожидаемую обратную ссылку и подсказку поиска. По умолчанию выбранные карточки должны скрываться при откате. Если какая-то карточка доступна в предыдущей версии, её ID указывают явно через `--visible-on-rollback`. Проверка сверяет объявленную видимость, ссылки и подсказки поиска. Отчёт содержит SHA-256 нормализованного пакета и списки карточек, видимых и скрытых при откате. Следующая команда относится к проверенному примеру из двух пакетов.
+
+~~~sh
+node scripts/rehearse-published-catalog-additions.mjs ABSOLUTE_RELEASE_DIRECTORY ABSOLUTE_ROLLBACK_DIRECTORY ABSOLUTE_BACKUP_FILE --supplemental legacy-2014-spelljammer-wildspace-operations.json --supplemental legacy-2014-spelljammer-wildspace-temperature.json --backlink srd51:2014:item:fishing-tackle=legacy:2014:mechanic:spelljammer-astral-fishing
+~~~
+
 ## Предыдущая сверка 05.12.2026
 
 [Задача #77](https://github.com/garrimajo5/skaz/issues/77), 05.12.2026. Сверена публичная часть свежей резервной копии выпуска `2898db3`. SQLite открывалась только для чтения. Аудит обращался к известным ID текущей штатной подборки, а опубликованный [отчёт](published-nonspells-77/backup-evidence.json) содержит только сводку и ID из неё. Существующую [сверку 319 заклинаний](https://github.com/garrimajo5/skaz/issues/77#issuecomment-7395874699) использовали как отдельное доказательство.
