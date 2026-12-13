@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-bandit-camp-pit",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Яма в лагере разбойников Пещеры Квакуна",
+        "en": "Croaker Cave Bandit Camp Pit"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#C4BanditCamp",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), C4 · Bandit Camp, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя. Использована основная сцена C4."
+      },
+      "text": "Один из спальников в лагере C4 скрывает яму глубиной 10 футов. Успешная проверка Мудрости (Внимательность) СЛ 10 позволяет заметить ловушку. Тот, кто не заметил её и ступил на спальник, падает, получает 3 (1к6) дробящего урона и оказывается сбитым с ног. Шум падения привлекает разбойников из C2.",
+      "links": [
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:prone",
+        "legacy:2014:monster:wildemount-uttolot-dwarf-bandit"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Скрытый спальником провал глубиной 10 футов. Обнаружение: Мудрость (Внимательность) СЛ 10.",
+          "Падение наносит 3 (1к6) дробящего урона, сбивает с ног и привлекает разбойников из C2."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-hulil-cavern-campfire",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Костёр в пещере Хулил",
+        "en": "Hulil’s Cavern Campfire"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#C6HulilsCavern",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), C6 · Campfire, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя. Правило относится к сцене C6."
+      },
+      "text": "В пещере Хулил (C6) существо получает 3 (1к6) урона огнём, когда впервые в свой ход входит в область костра или начинает ход внутри этой области.",
+      "links": [
+        "srd51:2014:mechanic:damage-types",
+        "legacy:2014:monster:wildemount-hulil-lutan"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Первый вход в область костра в свой ход или начало хода в этой области.",
+          "Урон огнём 3 (1к6)."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-hulil-cavern-stone-chest",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Каменный сундук Хулил с Морозной хворью",
+        "en": "Hulil’s Trapped Stone Chest"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#C6HulilsCavern",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), C6 · Stone Chest, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя. Правило относится к сцене C6."
+      },
+      "text": "Осмотр каменного сундука C6 с успешной проверкой Мудрости (Внимательность) СЛ 12 обнаруживает мелкие отверстия во рту вырезанного на крышке дракона и синий порошок в них. Успешная проверка Ловкости СЛ 15 с инструментами вора позволяет удалить порошок. При провале именно работавший с инструментами персонаж совершает спасбросок Телосложения СЛ 11. Провал означает заражение Морозной хворью.\n\n«Обнаружение магии» показывает ауру школы Воплощения. Если существо касается сундука, не произнеся молитву Тиамат, изо рта дракона вырывается порыв ветра. Если порошок ещё на месте, он образует облако в кубе со стороной 15 футов перед сундуком. Каждое существо в этой области совершает спасбросок Телосложения СЛ 11 или заражается Морозной хворью.",
+      "links": [
+        "srd51:2014:spell:detect-magic",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:mechanic:ability-checks",
+        "legacy:2014:mechanic:wildemount-frozen-sick-frigid-woe",
+        "legacy:2014:monster:wildemount-hulil-lutan",
+        "srd51:2014:item:arrows-plus-1"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Обнаружение порошка: Мудрость (Внимательность) СЛ 12. Удаление: Ловкость СЛ 15 с инструментами вора.",
+          "Провал удаления: только работавший персонаж совершает спасбросок Телосложения СЛ 11.",
+          "Касание без молитвы Тиамат при оставшемся порошке создаёт облако перед сундуком. Каждое существо в кубе 15 футов совершает тот же спасбросок."
+        ]
+      }
+    }
+  ]
+}
