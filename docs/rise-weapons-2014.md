@@ -9,3 +9,5 @@
 ~~~sh
 node --test tests/rise-weapons-2014.test.mjs
 ~~~
+
+Обе записи и шесть переходов подтверждены в рабочем `4f9bdcd`. [Квитанция](https://github.com/garrimajo5/skaz/issues/77#issuecomment-7677497886).
