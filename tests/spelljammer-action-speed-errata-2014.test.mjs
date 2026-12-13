@@ -10,6 +10,8 @@ const cards = validateCatalog(packageFile);
 
 test('the official 2022 errata preserves corrected spell, action and range contexts', () => {
   const [bestiary,ship] = cards;
+  assert.match(bestiary.source.url,/#page=1$/);
+  assert.match(bestiary.source.version,/с\. 1–2/);
   assert.match(bestiary.text,/Aartuk Priest и Aartuk Warrior.*Aartuk Starhorror и Aartuk Weedling/);
   assert.match(bestiary.text,/Скрытность \+4 вместо Религии \+3/);
   assert.ok(bestiary.links.includes('srd51:2014:spell:speak-with-plants'));
@@ -17,7 +19,7 @@ test('the official 2022 errata preserves corrected spell, action and range conte
   assert.match(bestiary.text,/лунного дракона бонус атаки хвостом \+11.*удалены отдельные строки навыков и спасбросков/);
   assert.match(bestiary.text,/Flashing Eyes.*Summon Duplicate.*создал/);
   assert.match(ship.text,/автоматически переходит на скорость полёта.*в пределах 1 мили.*не менее 1 тонны/);
-  assert.match(ship.text,/на скорости полёта может разогнаться до 100 миллионов миль за 24 часа.*в пределах 1 мили нет объектов массой от 1 тонны/);
+  assert.match(ship.text,/на скорости полёта может разогнаться до скорости 100 миллионов миль за 24 часа.*в пределах 1 мили нет объектов массой от 1 тонны/);
   for(const entry of cards) assert.ok(isReviewedCatalogEntry(entry));
 });
 
