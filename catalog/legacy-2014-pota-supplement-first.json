@@ -1,0 +1,211 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:monster:pota-supplement-aarakocra",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Ааракокра",
+        "en": "Aarakocra"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=6",
+        "title": "Princes of the Apocalypse · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1.0 от 08.04.2015, с. 6",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка по наблюдаемым игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Средний гуманоид (ааракокра), нейтрально-добрый. Хиты 13 (3к8). Восприятие +5, пассивное Восприятие 15. Язык ауран.\n\nАтака с пикирования. Если летящий ааракокра пикирует прямо к цели не менее 30 футов и затем попадает по ней рукопашной атакой оружием, цель получает дополнительно 3 (1к6) урона.\n\nКогти: рукопашная атака оружием +4, 5 футов, одна цель, 4 (1к4 + 2) рубящего при попадании. Метательное копьё: рукопашная или дальнобойная атака оружием +4, 5 футов либо 30/120 футов, одна цель, 5 (1к6 + 2) колющего при попадании.",
+      "links": [
+        "srd51:2014:item:javelin"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "humanoid",
+        "armorClass": 12,
+        "hitPoints": 13,
+        "speed": {
+          "walk": 20,
+          "fly": 50
+        },
+        "abilities": {
+          "str": 10,
+          "dex": 14,
+          "con": 10,
+          "int": 11,
+          "wis": 12,
+          "cha": 11
+        },
+        "challenge": "1/4",
+        "xp": 50
+      }
+    },
+    {
+      "id": "legacy:2014:monster:pota-supplement-crawling-claw",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Ползающая рука",
+        "en": "Crawling Claw"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=12",
+        "title": "Princes of the Apocalypse · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1.0 от 08.04.2015, с. 12",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка по наблюдаемым игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Крошечная нежить, нейтрально-злая. Хиты 2 (1к4). Слепое зрение 30 футов, за пределами этого радиуса рука слепа. Пассивное Восприятие 10. Понимает Общий, говорить не может.\n\nРука невосприимчива к изгнанию нежити. Иммунитет к урону ядом, очарованию, истощению и отравлению.\n\nКоготь: рукопашная атака оружием +3, 5 футов, одна цель. При попадании наносит 3 (1к4 + 1) дробящего или рубящего урона по выбору руки.",
+      "links": [
+        "srd51:2014:mechanic:charmed",
+        "srd51:2014:mechanic:exhaustion",
+        "srd51:2014:mechanic:poisoned"
+      ],
+      "monster": {
+        "size": "tiny",
+        "type": "undead",
+        "armorClass": 12,
+        "hitPoints": 2,
+        "speed": {
+          "walk": 20,
+          "climb": 20
+        },
+        "abilities": {
+          "str": 13,
+          "dex": 14,
+          "con": 11,
+          "int": 5,
+          "wis": 10,
+          "cha": 4
+        },
+        "challenge": "0",
+        "xp": 10
+      }
+    },
+    {
+      "id": "legacy:2014:monster:pota-supplement-kenku",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Кенку",
+        "en": "Kenku"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=21",
+        "title": "Princes of the Apocalypse · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1.0 от 08.04.2015, с. 21",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка по наблюдаемым игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Средний гуманоид (кенку), хаотично-нейтральный. Хиты 13 (3к8). Обман +4, Восприятие +2 и Скрытность +5. Пассивное Восприятие 12. Понимает ауран и Общий. Говорит только подражая услышанному.\n\nКенку бросает атаки с преимуществом против существ, которых застал врасплох. Он может воспроизводить любые услышанные звуки, в том числе голоса. Слушатель распознаёт подражание успешной проверкой Мудрости (Проницательность) СЛ 14.\n\nКороткий меч: рукопашная атака оружием +5, 5 футов, одна цель. Короткий лук: дальнобойная атака оружием +5, 80/320 футов, одна цель. При попадании обе атаки наносят 6 (1к6 + 3) колющего урона.",
+      "links": [
+        "srd51:2014:mechanic:advantage-and-disadvantage",
+        "srd51:2014:mechanic:surprise",
+        "srd51:2014:item:shortsword",
+        "srd51:2014:item:shortbow"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "humanoid",
+        "armorClass": 13,
+        "hitPoints": 13,
+        "speed": {
+          "walk": 30
+        },
+        "abilities": {
+          "str": 10,
+          "dex": 16,
+          "con": 10,
+          "int": 11,
+          "wis": 10,
+          "cha": 10
+        },
+        "challenge": "1/4",
+        "xp": 50
+      }
+    },
+    {
+      "id": "legacy:2014:monster:pota-supplement-piercer",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Пронзатель",
+        "en": "Piercer"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=28",
+        "title": "Princes of the Apocalypse · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1.0 от 08.04.2015, с. 28",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка по наблюдаемым игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Среднее чудовище без мировоззрения. Природный доспех. Хиты 22 (3к8 + 9). Скрытность +5. Слепое зрение 30 футов, тёмное зрение 60 футов, пассивное Восприятие 8. Языков нет.\n\nНеподвижный пронзатель на потолке выглядит как обычный сталактит. Он лазает по трудным поверхностям и потолку вниз головой без проверки характеристики.\n\nПадение. Рукопашная атака оружием +3 по одному существу строго под пронзателем. При попадании цель получает 3 (1к6) колющего за каждые 10 футов падения, максимум 21 (6к6). При промахе пронзатель получает половину обычного урона от падения с этой высоты.",
+      "links": [
+        "srd51:2014:mechanic:falling"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "monstrosity",
+        "armorClass": 15,
+        "hitPoints": 22,
+        "speed": {
+          "walk": 5,
+          "climb": 5
+        },
+        "abilities": {
+          "str": 10,
+          "dex": 13,
+          "con": 16,
+          "int": 1,
+          "wis": 7,
+          "cha": 3
+        },
+        "challenge": "1/2",
+        "xp": 100
+      }
+    },
+    {
+      "id": "legacy:2014:monster:pota-supplement-smoke-mephit",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Дымовой мефит",
+        "en": "Smoke Mephit"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=32",
+        "title": "Princes of the Apocalypse · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1.0 от 08.04.2015, с. 32",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка по наблюдаемым игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Маленький элементаль, нейтрально-злой. Хиты 22 (5к6 + 5). Восприятие +2, Скрытность +4. Тёмное зрение 60 футов, пассивное Восприятие 12. Языки ауран и игнан. Иммунитет к огню, яду и состоянию «Отравление».\n\nПосле смерти мефита вокруг его места остаётся плотный дым в сфере радиусом 5 футов. Область сильно заслонена до рассеивания ветром или истечения 1 минуты.\n\nРаз в день мефит врождённо накладывает «Пляшущие огоньки» без материальных компонентов. Характеристика заклинаний — Харизма.\n\nКогти: рукопашная атака оружием +4, 5 футов, одно существо. Попадание наносит 4 (1к4 + 2) рубящего. Дыхание пеплом восстанавливается на 6. В 15-футовом конусе каждое существо делает спасбросок Ловкости СЛ 10. При провале оно ослеплено до конца следующего хода мефита.",
+      "links": [
+        "srd51:2014:spell:dancing-lights",
+        "srd51:2014:mechanic:blinded",
+        "srd51:2014:mechanic:poisoned"
+      ],
+      "monster": {
+        "size": "small",
+        "type": "elemental",
+        "armorClass": 12,
+        "hitPoints": 22,
+        "speed": {
+          "walk": 30,
+          "fly": 30
+        },
+        "abilities": {
+          "str": 6,
+          "dex": 14,
+          "con": 12,
+          "int": 10,
+          "wis": 10,
+          "cha": 11
+        },
+        "challenge": "1/4",
+        "xp": 50
+      }
+    }
+  ]
+}
