@@ -1,0 +1,498 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "release": "April 8, 2015 (version 1)",
+  "sources": [
+    {
+      "url": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf",
+      "sha256": "4140d76e9b1f782c8ee318b4dd2c1ad732338c9a3c42fe1eb5d30982fd38a5e0",
+      "bytes": 1513211,
+      "spellPages": [
+        39,
+        55
+      ],
+      "normalizedSpellPageSha256": [
+        "7f56c41fffa2f9b943aad67e21cde04e68431319e36d00f24c9f685f0dbc7919",
+        "ce4985f9bdeeb434a4516a47257819bfdea3475461a8537b23327679354bea76",
+        "701aeb51816f22cb7544c5218c2a5dfe095883ab74f6a39fa935290668be9cf0",
+        "975b42902a4651a68b745c8bb1cd06ac2a054ac36e8738e6bb3b6cd0f240b583",
+        "795116f466ec7cde4a603446b8bc7ab72d1c9b9cd8122f630678cdc9d4312afe",
+        "c5d647cbee399fbd68b3eef27855614e7272c456a5d3b6e57b70ad32e1280125",
+        "bcc7ba2ace4143a565f279b858af4e7024d07bab1f7a5c5ef8d23fd7958139b7",
+        "3b2382fe03faf5e5c298d28f5f0595ed349cf83758a3936b852e159388ba4f12",
+        "7578bc7217061df81cbac0f7a71200b31ac904fef2ee5fd2637913ee87511cd5",
+        "ffb143f825b296412e8092a1257e6e381b845a74ead5c6d5846a5f0e2f443faf",
+        "f83d1eec45817ded1de1d82c7082f82b54798ac66448469ae2c9c515f9e3b53c",
+        "8896e9235b6eb03a0e5494cab365a532223140df5e8c5c6a13a52447883f6377",
+        "41d16a5829655a509a342e7c789adaf997e68e95909dbb8c20ea66d61d373a74",
+        "e24bf41fc138c45ac87123eaf1a5935b83a87de0cf03b593177ca95a690e443d",
+        "51bc5a7141abd806004fd0ca027eb2f21df9bc7405e76bd787f95f33eea18e5d",
+        "7574d2ec6672fa657d8e0e70aa81b1e43e1753144906e25a8902006de6b5d85d",
+        "e8e28565cbc3d65599104f5fceca3d12300d3bdedab3f9f05d9a7c49b588dd0a"
+      ]
+    },
+    {
+      "url": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0_PrinterFriendly.pdf",
+      "sha256": "b8e7d7c8619291f1e607f6a998c8a80d192d5c437318227fb6112468b2222b55",
+      "bytes": 1323956,
+      "spellPages": [
+        39,
+        55
+      ],
+      "normalizedSpellPageSha256": [
+        "7f56c41fffa2f9b943aad67e21cde04e68431319e36d00f24c9f685f0dbc7919",
+        "ce4985f9bdeeb434a4516a47257819bfdea3475461a8537b23327679354bea76",
+        "701aeb51816f22cb7544c5218c2a5dfe095883ab74f6a39fa935290668be9cf0",
+        "975b42902a4651a68b745c8bb1cd06ac2a054ac36e8738e6bb3b6cd0f240b583",
+        "795116f466ec7cde4a603446b8bc7ab72d1c9b9cd8122f630678cdc9d4312afe",
+        "c5d647cbee399fbd68b3eef27855614e7272c456a5d3b6e57b70ad32e1280125",
+        "bcc7ba2ace4143a565f279b858af4e7024d07bab1f7a5c5ef8d23fd7958139b7",
+        "3b2382fe03faf5e5c298d28f5f0595ed349cf83758a3936b852e159388ba4f12",
+        "7578bc7217061df81cbac0f7a71200b31ac904fef2ee5fd2637913ee87511cd5",
+        "ffb143f825b296412e8092a1257e6e381b845a74ead5c6d5846a5f0e2f443faf",
+        "f83d1eec45817ded1de1d82c7082f82b54798ac66448469ae2c9c515f9e3b53c",
+        "8896e9235b6eb03a0e5494cab365a532223140df5e8c5c6a13a52447883f6377",
+        "41d16a5829655a509a342e7c789adaf997e68e95909dbb8c20ea66d61d373a74",
+        "e24bf41fc138c45ac87123eaf1a5935b83a87de0cf03b593177ca95a690e443d",
+        "51bc5a7141abd806004fd0ca027eb2f21df9bc7405e76bd787f95f33eea18e5d",
+        "7574d2ec6672fa657d8e0e70aa81b1e43e1753144906e25a8902006de6b5d85d",
+        "e8e28565cbc3d65599104f5fceca3d12300d3bdedab3f9f05d9a7c49b588dd0a"
+      ]
+    }
+  ],
+  "verifiedSpells": 84,
+  "throughFifth": 80,
+  "countsByLevel": {
+    "0": 11,
+    "1": 19,
+    "2": 15,
+    "3": 18,
+    "4": 9,
+    "5": 8,
+    "6": 2,
+    "7": 1,
+    "8": 1
+  },
+  "spells": {
+    "phb:2014:spell:armor-of-agathys": {
+      "page": 40,
+      "level": 1,
+      "name": "Armor of Agathys"
+    },
+    "phb:2014:spell:blade-ward": {
+      "page": 40,
+      "level": 0,
+      "name": "Blade Ward"
+    },
+    "phb:2014:spell:chromatic-orb": {
+      "page": 41,
+      "level": 1,
+      "name": "Chromatic Orb"
+    },
+    "phb:2014:spell:dissonant-whispers": {
+      "page": 44,
+      "level": 1,
+      "name": "Dissonant Whispers"
+    },
+    "phb:2014:spell:friends": {
+      "page": 47,
+      "level": 0,
+      "name": "Friends"
+    },
+    "phb:2014:spell:hex": {
+      "page": 49,
+      "level": 1,
+      "name": "Hex"
+    },
+    "phb:2014:spell:phantasmal-force": {
+      "page": 51,
+      "level": 2,
+      "name": "Phantasmal Force"
+    },
+    "phb:2014:spell:thorn-whip": {
+      "page": 54,
+      "level": 0,
+      "name": "Thorn Whip"
+    },
+    "phb:2014:spell:witch-bolt": {
+      "page": 55,
+      "level": 1,
+      "name": "Witch Bolt"
+    },
+    "srd51:2014:spell:acid-arrow": {
+      "page": 50,
+      "level": 2,
+      "name": "Acid Arrow"
+    },
+    "srd51:2014:spell:alarm": {
+      "page": 39,
+      "level": 1,
+      "name": "Alarm"
+    },
+    "srd51:2014:spell:alter-self": {
+      "page": 39,
+      "level": 2,
+      "name": "Alter Self"
+    },
+    "srd51:2014:spell:animal-friendship": {
+      "page": 39,
+      "level": 1,
+      "name": "Animal Friendship"
+    },
+    "srd51:2014:spell:animal-messenger": {
+      "page": 39,
+      "level": 2,
+      "name": "Animal Messenger"
+    },
+    "srd51:2014:spell:animate-dead": {
+      "page": 40,
+      "level": 3,
+      "name": "Animate Dead"
+    },
+    "srd51:2014:spell:bane": {
+      "page": 40,
+      "level": 1,
+      "name": "Bane"
+    },
+    "srd51:2014:spell:barkskin": {
+      "page": 40,
+      "level": 2,
+      "name": "Barkskin"
+    },
+    "srd51:2014:spell:black-tentacles": {
+      "page": 46,
+      "level": 4,
+      "name": "Black Tentacles"
+    },
+    "srd51:2014:spell:blight": {
+      "page": 40,
+      "level": 4,
+      "name": "Blight"
+    },
+    "srd51:2014:spell:blindness-deafness": {
+      "page": 41,
+      "level": 2,
+      "name": "Blindness/Deafness"
+    },
+    "srd51:2014:spell:chill-touch": {
+      "page": 41,
+      "level": 0,
+      "name": "Chill Touch"
+    },
+    "srd51:2014:spell:cloudkill": {
+      "page": 41,
+      "level": 5,
+      "name": "Cloudkill"
+    },
+    "srd51:2014:spell:color-spray": {
+      "page": 41,
+      "level": 1,
+      "name": "Color Spray"
+    },
+    "srd51:2014:spell:confusion": {
+      "page": 41,
+      "level": 4,
+      "name": "Confusion"
+    },
+    "srd51:2014:spell:conjure-animals": {
+      "page": 42,
+      "level": 3,
+      "name": "Conjure Animals"
+    },
+    "srd51:2014:spell:conjure-elemental": {
+      "page": 42,
+      "level": 5,
+      "name": "Conjure Elemental"
+    },
+    "srd51:2014:spell:continual-flame": {
+      "page": 42,
+      "level": 2,
+      "name": "Continual Flame"
+    },
+    "srd51:2014:spell:control-water": {
+      "page": 42,
+      "level": 4,
+      "name": "Control Water"
+    },
+    "srd51:2014:spell:control-weather": {
+      "page": 43,
+      "level": 8,
+      "name": "Control Weather"
+    },
+    "srd51:2014:spell:create-food-and-water": {
+      "page": 43,
+      "level": 3,
+      "name": "Create Food and Water"
+    },
+    "srd51:2014:spell:creation": {
+      "page": 43,
+      "level": 5,
+      "name": "Creation"
+    },
+    "srd51:2014:spell:daylight": {
+      "page": 44,
+      "level": 3,
+      "name": "Daylight"
+    },
+    "srd51:2014:spell:detect-evil-and-good": {
+      "page": 44,
+      "level": 1,
+      "name": "Detect Evil and Good"
+    },
+    "srd51:2014:spell:detect-thoughts": {
+      "page": 44,
+      "level": 2,
+      "name": "Detect Thoughts"
+    },
+    "srd51:2014:spell:dominate-beast": {
+      "page": 44,
+      "level": 4,
+      "name": "Dominate Beast"
+    },
+    "srd51:2014:spell:druidcraft": {
+      "page": 45,
+      "level": 0,
+      "name": "Druidcraft"
+    },
+    "srd51:2014:spell:eldritch-blast": {
+      "page": 45,
+      "level": 0,
+      "name": "Eldritch Blast"
+    },
+    "srd51:2014:spell:enlarge-reduce": {
+      "page": 45,
+      "level": 2,
+      "name": "Enlarge/Reduce"
+    },
+    "srd51:2014:spell:entangle": {
+      "page": 45,
+      "level": 1,
+      "name": "Entangle"
+    },
+    "srd51:2014:spell:expeditious-retreat": {
+      "page": 46,
+      "level": 1,
+      "name": "Expeditious Retreat"
+    },
+    "srd51:2014:spell:false-life": {
+      "page": 46,
+      "level": 1,
+      "name": "False Life"
+    },
+    "srd51:2014:spell:fear": {
+      "page": 46,
+      "level": 3,
+      "name": "Fear"
+    },
+    "srd51:2014:spell:feather-fall": {
+      "page": 46,
+      "level": 1,
+      "name": "Feather Fall"
+    },
+    "srd51:2014:spell:fire-shield": {
+      "page": 46,
+      "level": 4,
+      "name": "Fire Shield"
+    },
+    "srd51:2014:spell:flame-blade": {
+      "page": 46,
+      "level": 2,
+      "name": "Flame Blade"
+    },
+    "srd51:2014:spell:fog-cloud": {
+      "page": 47,
+      "level": 1,
+      "name": "Fog Cloud"
+    },
+    "srd51:2014:spell:gaseous-form": {
+      "page": 47,
+      "level": 3,
+      "name": "Gaseous Form"
+    },
+    "srd51:2014:spell:glyph-of-warding": {
+      "page": 47,
+      "level": 3,
+      "name": "Glyph of Warding"
+    },
+    "srd51:2014:spell:gust-of-wind": {
+      "page": 48,
+      "level": 2,
+      "name": "Gust of Wind"
+    },
+    "srd51:2014:spell:hallow": {
+      "page": 48,
+      "level": 5,
+      "name": "Hallow"
+    },
+    "srd51:2014:spell:heat-metal": {
+      "page": 48,
+      "level": 2,
+      "name": "Heat Metal"
+    },
+    "srd51:2014:spell:hellish-rebuke": {
+      "page": 48,
+      "level": 1,
+      "name": "Hellish Rebuke"
+    },
+    "srd51:2014:spell:hold-monster": {
+      "page": 49,
+      "level": 5,
+      "name": "Hold Monster"
+    },
+    "srd51:2014:spell:hypnotic-pattern": {
+      "page": 49,
+      "level": 3,
+      "name": "Hypnotic Pattern"
+    },
+    "srd51:2014:spell:jump": {
+      "page": 49,
+      "level": 1,
+      "name": "Jump"
+    },
+    "srd51:2014:spell:longstrider": {
+      "page": 49,
+      "level": 1,
+      "name": "Longstrider"
+    },
+    "srd51:2014:spell:meld-into-stone": {
+      "page": 49,
+      "level": 3,
+      "name": "Meld into Stone"
+    },
+    "srd51:2014:spell:mending": {
+      "page": 50,
+      "level": 0,
+      "name": "Mending"
+    },
+    "srd51:2014:spell:message": {
+      "page": 50,
+      "level": 0,
+      "name": "Message"
+    },
+    "srd51:2014:spell:mirror-image": {
+      "page": 50,
+      "level": 2,
+      "name": "Mirror Image"
+    },
+    "srd51:2014:spell:move-earth": {
+      "page": 50,
+      "level": 6,
+      "name": "Move Earth"
+    },
+    "srd51:2014:spell:nondetection": {
+      "page": 51,
+      "level": 3,
+      "name": "Nondetection"
+    },
+    "srd51:2014:spell:phantasmal-killer": {
+      "page": 51,
+      "level": 4,
+      "name": "Phantasmal Killer"
+    },
+    "srd51:2014:spell:plane-shift": {
+      "page": 51,
+      "level": 7,
+      "name": "Plane Shift"
+    },
+    "srd51:2014:spell:plant-growth": {
+      "page": 51,
+      "level": 3,
+      "name": "Plant Growth"
+    },
+    "srd51:2014:spell:polymorph": {
+      "page": 52,
+      "level": 4,
+      "name": "Polymorph"
+    },
+    "srd51:2014:spell:produce-flame": {
+      "page": 52,
+      "level": 0,
+      "name": "Produce Flame"
+    },
+    "srd51:2014:spell:scorching-ray": {
+      "page": 52,
+      "level": 2,
+      "name": "Scorching Ray"
+    },
+    "srd51:2014:spell:scrying": {
+      "page": 52,
+      "level": 5,
+      "name": "Scrying"
+    },
+    "srd51:2014:spell:seeming": {
+      "page": 53,
+      "level": 5,
+      "name": "Seeming"
+    },
+    "srd51:2014:spell:sending": {
+      "page": 53,
+      "level": 3,
+      "name": "Sending"
+    },
+    "srd51:2014:spell:shillelagh": {
+      "page": 53,
+      "level": 0,
+      "name": "Shillelagh"
+    },
+    "srd51:2014:spell:sleet-storm": {
+      "page": 53,
+      "level": 3,
+      "name": "Sleet Storm"
+    },
+    "srd51:2014:spell:slow": {
+      "page": 53,
+      "level": 3,
+      "name": "Slow"
+    },
+    "srd51:2014:spell:speak-with-animals": {
+      "page": 53,
+      "level": 1,
+      "name": "Speak with Animals"
+    },
+    "srd51:2014:spell:spike-growth": {
+      "page": 54,
+      "level": 2,
+      "name": "Spike Growth"
+    },
+    "srd51:2014:spell:stinking-cloud": {
+      "page": 54,
+      "level": 3,
+      "name": "Stinking Cloud"
+    },
+    "srd51:2014:spell:stone-shape": {
+      "page": 54,
+      "level": 4,
+      "name": "Stone Shape"
+    },
+    "srd51:2014:spell:telekinesis": {
+      "page": 54,
+      "level": 5,
+      "name": "Telekinesis"
+    },
+    "srd51:2014:spell:tongues": {
+      "page": 55,
+      "level": 3,
+      "name": "Tongues"
+    },
+    "srd51:2014:spell:vampiric-touch": {
+      "page": 55,
+      "level": 3,
+      "name": "Vampiric Touch"
+    },
+    "srd51:2014:spell:vicious-mockery": {
+      "page": 55,
+      "level": 0,
+      "name": "Vicious Mockery"
+    },
+    "srd51:2014:spell:water-breathing": {
+      "page": 55,
+      "level": 3,
+      "name": "Water Breathing"
+    },
+    "srd51:2014:spell:wind-walk": {
+      "page": 55,
+      "level": 6,
+      "name": "Wind Walk"
+    }
+  }
+}
