@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { copyFile, mkdtemp, realpath, rm, rmdir, stat } from 'node:fs/promises';
+import { copyFile, mkdtemp, readFile, realpath, rm, rmdir, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DatabaseSync } from 'node:sqlite';
-import { isDeepStrictEqual } from 'node:util';
+import { isDeepStrictEqual, parseArgs } from 'node:util';
 
 class RehearsalFailure extends Error {}
 
@@ -81,12 +81,83 @@ function verifyReader(reader, reviewedEntries, byId, verifyIndexedSpells) {
   return guarded('Indexed spells are missing or have changed', () => verifyIndexedSpells(reader));
 }
 
-async function main() {
-  const [releaseRoot, rollbackRoot, backupFile, ...extra] = process.argv.slice(2);
-  if (!releaseRoot || !rollbackRoot || !backupFile || extra.length
-    || ![releaseRoot, rollbackRoot, backupFile].every(isAbsolute)) {
-    throw new RehearsalFailure('Usage: node scripts/rehearse-published-catalog-additions.mjs ABSOLUTE_RELEASE_DIRECTORY ABSOLUTE_ROLLBACK_DIRECTORY ABSOLUTE_BACKUP_FILE');
+function rehearsalOptions() {
+  const usage = 'Usage: node scripts/rehearse-published-catalog-additions.mjs ABSOLUTE_RELEASE_DIRECTORY ABSOLUTE_ROLLBACK_DIRECTORY ABSOLUTE_BACKUP_FILE [--supplemental FILE.json] [--backlink ORIGIN=TARGET]';
+  const { positionals, values } = guarded(usage, () => parseArgs({
+    args: process.argv.slice(2),
+    allowPositionals: true,
+    options: {
+      supplemental: { type: 'string', multiple: true },
+      backlink: { type: 'string', multiple: true },
+    },
+  }));
+  const files = values.supplemental ?? [];
+  const backlinks = (values.backlink ?? []).map(pair => pair.split('='));
+  const validId = value => /^[a-z0-9][a-z0-9:._-]{2,119}$/.test(value);
+  if (positionals.length !== 3 || !positionals.every(isAbsolute)
+    || files.some(file => !/^[a-z0-9][a-z0-9-]*\.json$/.test(file))
+    || new Set(files).size !== files.length || (!files.length && backlinks.length)
+    || backlinks.some(pair => pair.length !== 2 || !pair.every(validId) || pair[0] === pair[1])
+    || new Set(values.backlink).size !== backlinks.length) {
+    throw new RehearsalFailure(usage);
   }
+  const [releaseRoot, rollbackRoot, backupFile] = positionals;
+  return { releaseRoot, rollbackRoot, backupFile, files, backlinks };
+}
+
+async function selectedBundle(releaseRoot, files, validateCatalog) {
+  const catalogRoot = join(await realpath(releaseRoot), 'catalog');
+  if (await realpath(catalogRoot) !== catalogRoot) throw new RehearsalFailure('The catalogue directory must be inside the release');
+  const entries = [];
+  for (const file of files) {
+    const path = join(catalogRoot, file);
+    if (await realpath(path) !== path || !(await stat(path)).isFile()) {
+      throw new RehearsalFailure('A supplemental package must be a regular catalogue file');
+    }
+    const contents = await readFile(path, 'utf8');
+    entries.push(...guarded('Invalid supplemental package', () => validateCatalog(JSON.parse(contents))));
+  }
+  return { schemaVersion: 1, entries };
+}
+
+function verifySupplementalRoutes(current, rollback, entries, backlinks, isReviewedRollbackEntry) {
+  const lookup = (reader, id) => reader.lookup(new URLSearchParams({ id }));
+  for (const card of entries) {
+    const found = guarded('Reviewed supplemental card failed to open', () => lookup(current, card.id));
+    const links = found.related.map(({ id }) => id);
+    assert.ok(card.links.every(id => links.includes(id)), 'A reviewed supplemental link is missing');
+    const visibleInRollback = isReviewedRollbackEntry(card);
+    for (const q of Object.values(card.name)) {
+      const results = guarded('Reviewed supplemental search failed', () => current.search(new URLSearchParams({ kind: card.kind, q })));
+      assert.ok(results.entries.some(({ id }) => id === card.id), 'A reviewed supplemental card is missing from search');
+      if (!visibleInRollback) {
+        const previous = guarded('Rollback supplemental search failed', () => rollback.search(new URLSearchParams({ kind: card.kind, q })));
+        assert.ok(previous.entries.every(({ id }) => id !== card.id), 'Rollback found an unrecognized supplemental card');
+      }
+    }
+    if (!visibleInRollback) {
+      assert.throws(() => lookup(rollback, card.id), { status: 404 }, 'Rollback exposes an unrecognized supplemental card');
+    }
+  }
+  for (const [origin, target] of backlinks) {
+    const card = entries.find(({ id }) => id === target);
+    assert.ok(card?.links.includes(origin), 'Backlink target must be an explicitly selected card with a forward link');
+    const found = guarded('Reviewed backlink origin failed to open', () => lookup(current, origin));
+    const links = found.related.map(({ id }) => id);
+    assert.ok(!found.entry.links.includes(target) && links.filter(id => id === target).length === 1,
+      'Expected one derived backlink');
+    const { name, kind } = found.entry;
+    const search = guarded('Reviewed backlink search failed', () => current.search(new URLSearchParams({ kind, q: name.en })));
+    assert.ok(search.relatedHints?.includes(origin), 'Expected a search hint for the derived backlink');
+    if (!isReviewedRollbackEntry(card)) {
+      const original = guarded('Rollback backlink origin failed to open', () => lookup(rollback, origin));
+      assert.ok(original.related.every(({ id }) => id !== target), 'Rollback retained a link to a hidden supplemental card');
+    }
+  }
+}
+
+async function main() {
+  const { releaseRoot, rollbackRoot, backupFile, files, backlinks } = rehearsalOptions();
 
   const load = (root, path) => import(pathToFileURL(join(root, path)));
   const { privateDatabaseBackup } = await load(releaseRoot, 'scripts/private-backup.mjs');
@@ -97,9 +168,15 @@ async function main() {
   const { assertPlayableIndexedSpells } = await load(releaseRoot, 'tests/playable-indexed-spell-coverage-2014.mjs');
   const verifiedSpellCounts = [46, 79, 88, 74, 53, 62, 48, 28, 24, 22];
   const verifyIndexedSpells = (reader) => assertPlayableIndexedSpells(reader, verifiedSpellCounts);
-  const { bundle, version } = bundledCatalog();
-  const entries = validateCatalog(bundle);
-  const byId = new Map(entries.map(entry => [entry.id, entry]));
+  const { bundle: stock, version } = bundledCatalog();
+  const supplemental = files.length > 0;
+  const bundle = supplemental ? await selectedBundle(releaseRoot, files, validateCatalog) : stock;
+  const entries = guarded('Invalid catalogue selection', () => validateCatalog(bundle));
+  if (supplemental) {
+    assert.ok(entries.every(isReviewedCatalogEntry), 'A supplemental card does not match the reviewed catalogue');
+  }
+  const stockEntries = supplemental ? validateCatalog(stock) : entries;
+  const byId = new Map(stockEntries.map(entry => [entry.id, entry]));
   const temporaryDirectory = await mkdtemp(join(tmpdir(), 'skaz-catalog-rehearsal-'));
   const stagedBackup = join(temporaryDirectory, 'backup.sqlite');
   const restored = join(temporaryDirectory, 'restored.sqlite');
@@ -125,22 +202,30 @@ async function main() {
     const installed = new Set(copy.prepare('SELECT id FROM catalog_entries').all().map(row => row.id));
     const additions = entries.filter(entry => !installed.has(entry.id));
     const additionIds = new Set(additions.map(entry => entry.id));
-    assert.ok(additions.every(entry => ['item', 'monster'].includes(entry.kind)),
-      'Expected additions consist only of items and stat blocks');
+    if (!supplemental) {
+      assert.ok(additions.every(entry => ['item', 'monster'].includes(entry.kind)),
+        'Expected additions consist only of items and stat blocks');
+    }
     const catalog = createCatalog(copy);
     const changes = () => copy.prepare('SELECT total_changes() AS count').get().count;
     const start = changes();
 
-    const preview = guarded('Bundled preview encountered a collision or missing link', () => catalog.previewBundled());
+    const preview = supplemental
+      ? guarded('Supplemental preview encountered a collision or missing link', () => catalog.importEntries(bundle))
+      : guarded('Bundled preview encountered a collision or missing link', () => catalog.previewBundled());
     assert.equal(preview.added, additions.length);
-    assert.equal(preview.updated, 0, 'This rehearsal supports additions only');
-    assert.throws(() => catalog.installBundled({ version: '0'.repeat(64) }), { status: 409 });
+    assert.equal(preview.updated ?? 0, 0, 'This rehearsal supports additions only');
+    if (!supplemental) {
+      assert.throws(() => catalog.installBundled({ version: '0'.repeat(64) }), { status: 409 });
+    }
     assert.equal(changes(), start, 'Preview or a stale version caused writes');
     assert.ok(isDeepStrictEqual(snapshot(copy), before), 'Preview changed restored data');
 
     // The usual import performs the link and identity checks in one transaction
     // and does not permit any existing ID to be overwritten.
-    const install = () => guarded('Strict bundled import encountered a collision or missing link',
+    const importFailure = supplemental ? 'Strict supplemental import encountered a collision or missing link'
+      : 'Strict bundled import encountered a collision or missing link';
+    const install = () => guarded(importFailure,
       () => catalog.importEntries(bundle, { apply: true }));
     const first = install();
     assert.equal(first.added, additions.length);
@@ -154,15 +239,20 @@ async function main() {
 
     const currentReader = createCatalog(copy, { visible: isReviewedCatalogEntry });
     const rollbackReader = createRollbackCatalog(copy, { visible: isReviewedRollbackEntry });
-    const currentSpells = verifyReader(currentReader, additions, byId, verifyIndexedSpells);
-    verifyReader(rollbackReader, additions, byId, verifyIndexedSpells);
+    const currentSpells = verifyReader(currentReader, supplemental ? entries : additions, byId, verifyIndexedSpells);
+    const rollbackEntries = supplemental ? entries.filter(isReviewedRollbackEntry) : additions;
+    verifyReader(rollbackReader, rollbackEntries, byId, verifyIndexedSpells);
+    if (supplemental) {
+      verifySupplementalRoutes(currentReader, rollbackReader, entries, backlinks, isReviewedRollbackEntry);
+    }
     verifyIntegrity(copy);
     assert.ok(isDeepStrictEqual(snapshot(copy), after), 'A repeat or rollback check changed restored data');
     console.log(JSON.stringify({
       bundleVersion: version,
       tables: before.tables.length,
       previousTotal: installed.size,
-      outsideBundle: installed.size - preview.unchanged,
+      ...(supplemental ? { supplemental: { files, reviewedEntries: entries.length, added: additions.length, verifiedBacklinks: backlinks.length } }
+        : { outsideBundle: installed.size - preview.unchanged }),
       itemsAdded: additions.filter(entry => entry.kind === 'item').length,
       statBlocksAdded: additions.filter(entry => entry.kind === 'monster').length,
       total: first.total,
