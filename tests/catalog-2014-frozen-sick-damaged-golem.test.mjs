@@ -15,6 +15,7 @@ test('Frozen Sick keeps the golem’s initial 5 hits separate from the standard 
   const [damaged] = validateCatalog(pack);
   assert.match(damaged.source.url, /#S16GolemLaboratory$/);
   assert.match(damaged.text, /Берсерк уже начался до встречи/u);
+  assert.match(damaged.text, /Любое заклинание или эффект, меняющие форму голема, на него не действуют/u);
   assert.match(damaged.text, /одной рукой и может выполнить одиночный удар/u);
   assert.deepEqual(normal, standard);
   assert.deepEqual(damaged.monster, {...standard.monster, initialHitPoints:5, challenge:'1', xp:200});
