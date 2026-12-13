@@ -28,11 +28,17 @@ test('three Hoard Online Supplement v0.3 humanoids keep source pages and distinc
       challenge:'1/4', xp:50,
     });
   }
+  assert.match(bullywug.text,/гуманоид \(болотник\)/);
+  assert.match(troglodyte.text,/гуманоид \(троглодит\)/);
+  assert.match(kobold.text,/гуманоид \(кобольд\)/);
+  for (const card of [troglodyte,kobold]) {
+    assert.match(card.text,/ко всем броскам атаки\. Помеха также действует на проверки Мудрости \(Восприятие\), основанные на зрении/);
+  }
   assert.match(bullywug.text, /20 футов в длину и до 10 футов в высоту.*с места/);
   assert.match(bullywug.text, /из укуса и удара копьём.*20\/60 футов.*двумя руками в ближнем бою/);
-  assert.match(troglodyte.text, /кроме троглодита.*в 5 футах.*СЛ 12.*отравлено до начала своего следующего хода.*всех троглодитов на 1 час/);
+  assert.match(troglodyte.text, /кроме троглодита.*не дальше 5 футов.*СЛ 12.*отравлено до начала своего следующего хода.*всех троглодитов на 1 час/);
   assert.match(troglodyte.text, /один укус и два удара когтями/);
-  assert.match(kobold.text, /один дееспособный союзник кобольда/);
+  assert.match(kobold.text, /не дальше 5 футов от цели есть хотя бы один дееспособный союзник кобольда/);
   assert.match(kobold.text, /дальнобойная атака оружием \+5 по одной цели строго под кобольдом.*6 \(1к6 \+ 3\) дробящего/);
 });
 
