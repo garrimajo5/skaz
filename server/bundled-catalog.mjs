@@ -79,6 +79,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-pota-supplement-terrain.json',
     'legacy-2014-pota-supplement-kuotoa-lizardfolk.json',
     'legacy-2014-pota-supplement-gaze-orcs.json',
+    'legacy-2014-pota-supplement-demon-drow.json',
     'legacy-2014-eepc-genasi.json',
     'legacy-2014-eepc-other-ancestries.json',
     'legacy-2014-motm-ancestry-versions.json',
