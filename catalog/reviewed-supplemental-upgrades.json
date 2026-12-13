@@ -160,5 +160,17 @@
     "fromSha256": "a5a172ceded38b29245df2f035b424c450b29af522c42c40927c0d8850157913",
     "toSha256": "ebcdac33267f6bca8b43aa25bf4fe38dfe7b8502b44add1739e922e642a2a5f1",
     "reason": "Open the complete reviewed infusion index from the 2014 Artificer infusion rules"
+  },
+  {
+    "id": "legacy:2014:mechanic:feat-grappler",
+    "fromSha256": "994e0f243d87eb358b53cde627c887a33fb08e830eb3bb71a6ab59ad4378237f",
+    "toSha256": "5feff2f8547697a35607f1859d93c5cc943ba679ea12844248d61495a3edb580",
+    "reason": "SRD 5.1 page 75: Grappler stays recorded while lost Strength temporarily prevents its benefits"
+  },
+  {
+    "id": "legacy:2014:mechanic:feat-magic-initiate",
+    "fromSha256": "d4ea7d30f4f09eee32c40bd747e4c3272477b52e31fd85558d61b832be507a04",
+    "toSha256": "bae62bfb334b486996dcff2c5b9bb48889440253a9cf9dc46a527ada0ae16740",
+    "reason": "Sage Advice v2.7 page 9: distinguish the feat use from a spell prepared for Wizard spell slots"
   }
 ]

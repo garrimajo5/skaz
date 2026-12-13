@@ -34,7 +34,11 @@ test('all 42 Player Handbook 2014 observations map exactly once to reviewed in-a
   for (const card of validateCatalog(remaining)) {
     assert.equal(card.ruleset, '5e-2014');
     assert.equal(card.source.usage, 'original-summary');
-    assert.match(card.source.url, /^https:\/\/5e14\.dnd\.su\/feats\/\d+-/);
+    if (card.id === featId('magic-initiate')) {
+      assert.equal(card.source.url, 'https://media.wizards.com/2020/dnd/downloads/SA-Compendium.pdf#page=9');
+    } else {
+      assert.match(card.source.url, /^https:\/\/5e14\.dnd\.su\/feats\/\d+-/);
+    }
     const value = reader.lookup(new URLSearchParams({ id: card.id }));
     assert.deepEqual(value.entry, card);
     assert.deepEqual(value.related.map(({ id }) => id), card.links);

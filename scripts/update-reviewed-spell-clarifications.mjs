@@ -157,6 +157,7 @@ const areaEntryBatch = 'sage-advice-area-entry';
 const areaEffectsBatch = 'sage-advice-area-effects';
 const eepcEffectsBatch = 'eepc-effect-boundaries';
 const supplementalFiles = {
+  'feat-usage': ['legacy-2014-phb-feats-first.json', 'legacy-2014-phb-feats-remaining.json'],
   "tasha-infusion-index-link": ["legacy-2014-tasha-artificer-basics.json"],
   "tasha-alchemist-boldness": ["legacy-2014-tasha-alchemist-foundation.json"],
   "tasha-armorer-class-link": ["legacy-2014-tasha-artificer-start-and-progression.json"],
@@ -175,6 +176,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  'feat-usage': 'history/2026-12-13/feat-usage-prior.json',
   'suffocation-dying': 'history/2026-12-13/suffocation-dying-prior.json',
   "tasha-infusion-index-link": "history/2026-12-12/tasha-infusion-index-link-prior.json",
   "tasha-alchemist-boldness": "history/2026-12-12/tasha-alchemist-boldness-prior.json",
@@ -293,6 +295,7 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  'feat-usage': ['legacy:2014:mechanic:feat-grappler', 'legacy:2014:mechanic:feat-magic-initiate'],
   'suffocation-dying': ['srd51:2014:mechanic:suffocating'],
   "tasha-infusion-index-link": ["legacy:2014:mechanic:artificer-tasha-known-and-active-infusions"],
   "tasha-alchemist-boldness": ["legacy:2014:mechanic:artificer-tasha-alchemist-elixir-effects"],
