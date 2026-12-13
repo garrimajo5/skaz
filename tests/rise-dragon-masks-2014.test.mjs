@@ -20,15 +20,16 @@ test('the five attuned legendary masks have distinct damage types and share the 
     assert.deepEqual(card.item, {type:'wondrous',rarity:'legendary',attunement:true});
     assert.ok(card.links.includes(common.id));
     assert.ok(card.text.includes('Вид урона маски — ' + damage + '.'));
+    assert.match(card.text, /Пока ты носишь настроенную маску, действует её особое свойство/);
     assert.ok(isReviewedCatalogEntry(card));
   }
   assert.equal(common.source.url, november.url + '#page=4');
 });
 
 test('common mask conditions distinguish outside resistance and immunity, account for rest and separate the sight modes', () => {
-  assert.match(common.text, /настроен на одну из пяти масок и носишь её/);
+  assert.match(common.text, /принимает форму лица и головы владельца.*настроен на одну из пяти масок и носишь её/);
   assert.match(common.text, /Маска даёт сопротивление.*уже есть сопротивление от другого источника, маска даёт иммунитет.*от другого источника уже есть иммунитет.*половины урона/);
-  assert.match(common.text, /без доспеха.*бонус Харизмы к КД.*оружие дыхания восстанавливается после отдыха.*перезарядку на 6/);
+  assert.match(common.text, /без доспеха.*бонус Харизмы к КД.*оружие дыхания восстанавливается после отдыха.*получает перезарядку на 6/);
   assert.match(common.text, /60 футов.*дальность увеличивается на 60 футов.*Раз в день.*слепое зрение на 30 футов на 5 минут/);
   assert.match(common.text, /Проверки Харизмы против драконов цвета твоей маски.*с преимуществом.*Раз в день можешь изменить проваленный спасбросок на успешный/);
 });
