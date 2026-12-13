@@ -1,0 +1,217 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:monster:dden1-ambush-drake",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Охотничий дрейк",
+        "en": "Ambush Drake"
+      },
+      "source": {
+        "url": "https://media.wizards.com/downloads/dnd/HoardDragonQueen_Encounters.pdf#page=36",
+        "title": "Hoard of the Dragon Queen · D&D Encounters",
+        "version": "D&D 5e 2014, вводное издание DDEN1, приложение B, с. 36",
+        "usage": "original-summary",
+        "terms": "Авторская русская справка по наблюдаемым игровым характеристикам и действиям из открытого выпуска Wizards of the Coast."
+      },
+      "text": "Средний дракон без мировоззрения. Природный доспех. Хиты 22 (4к6 + 8). Восприятие и Скрытность +4. Сопротивление яду, тёмное зрение 60 футов, пассивное Восприятие 14. Понимает Драконий без способности говорить.\n\nКогда в 5 футах от цели есть дееспособный союзник дрейка, атаки по этой цели совершаются с преимуществом. Попадание по застигнутой им врасплох цели в первом раунде добавляет 7 (2к6) урона.\n\nУкус: +4 к рукопашной атаке оружием, 5 футов, одна цель. Урон при попадании — 4 (1к6 + 1) колющего.",
+      "links": [
+        "srd51:2014:mechanic:advantage-and-disadvantage",
+        "srd51:2014:mechanic:surprise"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "dragon",
+        "armorClass": 13,
+        "hitPoints": 22,
+        "speed": {
+          "walk": 30
+        },
+        "abilities": {
+          "str": 13,
+          "dex": 15,
+          "con": 14,
+          "int": 4,
+          "wis": 11,
+          "cha": 6
+        },
+        "challenge": "1/2",
+        "xp": 100
+      }
+    },
+    {
+      "id": "legacy:2014:monster:dden1-dragonclaw",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Драконий коготь",
+        "en": "Dragonclaw"
+      },
+      "source": {
+        "url": "https://media.wizards.com/downloads/dnd/HoardDragonQueen_Encounters.pdf#page=36",
+        "title": "Hoard of the Dragon Queen · D&D Encounters",
+        "version": "D&D 5e 2014, вводное издание DDEN1, приложение B, с. 36",
+        "usage": "original-summary",
+        "terms": "Авторская русская справка по наблюдаемым игровым характеристикам и действиям из открытого выпуска Wizards of the Coast."
+      },
+      "text": "Средний гуманоид (человек), нейтрально-злой. Кожаный доспех. Хиты 16 (3к8 + 3). Спасбросок Мудрости +2, Обман +3, Скрытность +5, пассивное Восприятие 10. Общий и Драконий языки.\n\nБросает с преимуществом спасброски против очарования и испуга. Пока видит дружественного дракона или дружественного старшего члена Культа Дракона, игнорирует эффекты этих состояний.\n\nПреимущество на атаки по цели даёт дееспособный союзник в 5 футах от неё. Раз за ход попадание оружием с преимуществом добавляет 7 (2к6) урона.\n\nЗа действие два удара скимитаром. Каждый — рукопашная атака оружием +5, 5 футов, одна цель, 6 (1к6 + 3) рубящего урона при попадании.",
+      "links": [
+        "srd51:2014:item:scimitar",
+        "srd51:2014:mechanic:charmed",
+        "srd51:2014:mechanic:frightened"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "humanoid",
+        "armorClass": 14,
+        "hitPoints": 16,
+        "speed": {
+          "walk": 30
+        },
+        "abilities": {
+          "str": 9,
+          "dex": 16,
+          "con": 13,
+          "int": 11,
+          "wis": 10,
+          "cha": 12
+        },
+        "challenge": "1",
+        "xp": 200
+      }
+    },
+    {
+      "id": "legacy:2014:monster:dden1-langdedrosa-cyanwrath",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Лангдедроса Цианврас",
+        "en": "Langdedrosa Cyanwrath"
+      },
+      "source": {
+        "url": "https://media.wizards.com/downloads/dnd/HoardDragonQueen_Encounters.pdf#page=37",
+        "title": "Hoard of the Dragon Queen · D&D Encounters",
+        "version": "D&D 5e 2014, вводное издание DDEN1, приложение B, с. 37",
+        "usage": "original-summary",
+        "terms": "Авторская русская справка по наблюдаемым игровым характеристикам и действиям из открытого выпуска Wizards of the Coast."
+      },
+      "text": "Средний гуманоид (полудракон), законно-злой. Наборный доспех. Хиты 57 (6к12 + 18). Спасброски Силы +6 и Телосложения +5. Атлетика +6, Запугивание +3, Восприятие +4. Сопротивление электричеству. Слепое зрение 10 футов, тёмное 60 футов, пассивное Восприятие 14. Общий и Драконий языки.\n\n«Всплеск действий» даёт ещё одно действие в свой ход, восстанавливается после короткого или продолжительного отдыха. Атаки оружием становятся критическими на 19 и 20.\n\nМультиатака — два удара двуручным мечом или копьём. Меч: рукопашная атака оружием +6, 5 футов, одна цель, 11 (2к6 + 4) рубящего урона. Копьё: рукопашная или дальнобойная атака оружием +6, 5 футов либо 20/60 футов, одна цель, 7 (1к6 + 4) колющего урона.\n\nДыхание молнией перезаряжается на 5–6. Линия длиной 30 футов и шириной 5 футов. Каждое существо в линии делает спасбросок Ловкости Сл 13. При провале 22 (4к10) урона электричеством, при успехе половина.",
+      "links": [
+        "srd51:2014:item:greatsword",
+        "srd51:2014:item:spear",
+        "srd51:2014:mechanic:blindsight"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "humanoid",
+        "armorClass": 17,
+        "hitPoints": 57,
+        "speed": {
+          "walk": 30
+        },
+        "abilities": {
+          "str": 19,
+          "dex": 13,
+          "con": 16,
+          "int": 10,
+          "wis": 14,
+          "cha": 12
+        },
+        "challenge": "4",
+        "xp": 1100
+      }
+    },
+    {
+      "id": "legacy:2014:monster:dden1-frulam-mondath",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Фрулам Мондат",
+        "en": "Frulam Mondath"
+      },
+      "source": {
+        "url": "https://media.wizards.com/downloads/dnd/HoardDragonQueen_Encounters.pdf#page=37",
+        "title": "Hoard of the Dragon Queen · D&D Encounters",
+        "version": "D&D 5e 2014, вводное издание DDEN1, приложение B, с. 37",
+        "usage": "original-summary",
+        "terms": "Авторская русская справка по наблюдаемым игровым характеристикам и действиям из открытого выпуска Wizards of the Coast."
+      },
+      "text": "Средний гуманоид (человек), законно-злая. Кольчуга. Хиты 44 (8к8 + 8). Спасброски Мудрости +6 и Харизмы +4. Обман +4, История и Религия +2. Пассивное Восприятие 14. Языки: Общий, Драконий, Инфернальный.\n\nЗаклинательница 5-го уровня, характеристика Мудрость. Сл спасброска 14, атака заклинанием +6.\n\nЗаговоры по желанию: Свет, Священное пламя, Чудотворство. 1-й круг, 4 ячейки: Приказ, Лечение ран, Лечащее слово, Убежище. 2-й круг, 3 ячейки: Умиротворение, Удержание личности, Духовное оружие. 3-й круг, 2 ячейки: Массовое лечащее слово, Духовные стражи.\n\nМультиатака — два удара алебардой. Каждый — рукопашная атака оружием +5, 10 футов, одна цель. В приложении DDEN1 указан дробящий урон 7 (1к10 + 2).",
+      "links": [
+        "srd51:2014:item:halberd",
+        "srd51:2014:spell:light",
+        "srd51:2014:spell:sacred-flame",
+        "srd51:2014:spell:thaumaturgy",
+        "srd51:2014:spell:command",
+        "srd51:2014:spell:cure-wounds",
+        "srd51:2014:spell:healing-word",
+        "srd51:2014:spell:sanctuary",
+        "srd51:2014:spell:calm-emotions",
+        "srd51:2014:spell:hold-person",
+        "srd51:2014:spell:spiritual-weapon",
+        "srd51:2014:spell:mass-healing-word",
+        "srd51:2014:spell:spirit-guardians"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "humanoid",
+        "armorClass": 16,
+        "hitPoints": 44,
+        "speed": {
+          "walk": 30
+        },
+        "abilities": {
+          "str": 14,
+          "dex": 10,
+          "con": 13,
+          "int": 11,
+          "wis": 18,
+          "cha": 15
+        },
+        "challenge": "2",
+        "xp": 450
+      }
+    },
+    {
+      "id": "legacy:2014:monster:dden1-guard-drake",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Сторожевой дрейк",
+        "en": "Guard Drake"
+      },
+      "source": {
+        "url": "https://media.wizards.com/downloads/dnd/HoardDragonQueen_Encounters.pdf#page=37",
+        "title": "Hoard of the Dragon Queen · D&D Encounters",
+        "version": "D&D 5e 2014, вводное издание DDEN1, приложение B, с. 37",
+        "usage": "original-summary",
+        "terms": "Авторская русская справка по наблюдаемым игровым характеристикам и действиям из открытого выпуска Wizards of the Coast."
+      },
+      "text": "Средний дракон без мировоззрения. Природный доспех. Хиты 52 (7к8 + 21). Восприятие +2, пассивное Восприятие 12, тёмное зрение 60 футов. Понимает Драконий без способности говорить. В версии DDEN1 есть сопротивление электричеству.\n\nМультиатака объединяет один укус и один удар хвостом. У обеих рукопашных атак оружием +5, досягаемость 5 футов, одна цель. Укус наносит 7 (1к8 + 3) колющего урона, хвост — 6 (1к6 + 3) дробящего.",
+      "links": [
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "dragon",
+        "armorClass": 14,
+        "hitPoints": 52,
+        "speed": {
+          "walk": 30
+        },
+        "abilities": {
+          "str": 16,
+          "dex": 11,
+          "con": 16,
+          "int": 4,
+          "wis": 10,
+          "cha": 7
+        },
+        "challenge": "2",
+        "xp": 450
+      }
+    }
+  ]
+}
