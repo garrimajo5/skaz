@@ -46,3 +46,13 @@
 | Green Dragon Mask | 4 | `legacy:2014:item:rise-green-dragon-mask` |
 | Red Dragon Mask | 4 | `legacy:2014:item:rise-red-dragon-mask` |
 | White Dragon Mask | 4 | `legacy:2014:item:rise-white-dragon-mask` |
+
+## Где заканчиваются открытые правила Драахорна
+
+Открытый отрывок Appendix B на странице 1 называет Драахорн уникальным чудесным предметом и описывает назначение сигнала. Сам отрывок отправляет за игровыми эффектами в область 8. [Отрывок WotC](https://media.wizards.com/2014/downloads/dnd/RiseTiamat_Excerpt.pdf#page=1).
+
+Открытое оглавление оригинального Rise указывает раздел The Well of Dragons в главе 17. Отдельной ссылки на область 8 в оглавлении нет. Текст раздела в проверенной открытой выдаче не найден. Из оглавления объединённого Tyranny of Dragons пункт The Draakhorn ведёт к продаже книги. [Оглавление Rise](https://www.dndbeyond.com/sources/dnd/rot) · [Оглавление Tyranny of Dragons](https://www.dndbeyond.com/sources/dnd/tod).
+
+Руководство Adventurers League v2.4 на странице 56 классифицирует предмет как артефакт без механических способностей для организованной игры и запрещает его обмен. Эта классификация относится к Adventurers League. По ней нельзя заполнить область 8 оригинала. Следующий шаг по Драахорну — сверить область 8 по экземпляру книги с разрешённым доступом. [Руководство Adventurers League](https://media.dndbeyond.com/compendium-images/ddal/reference-docs/03-2024/d%26d-adventurers-league-adaptation-guides-v2.4.pdf#page=56).
+
+В оглавлении объединённого Tyranny of Dragons указаны ещё четыре позиции без точного совпадения имени в действующих пакетах: Hazirawn, Insignia of Claws, Tankard of Plenty и Wand of Winter. Все четыре указателя ведут к продаже книги. Наличие отдельной страницы издателя для каждого предмета ещё предстоит проверить. [Именные указатели Appendix C](https://www.dndbeyond.com/sources/dnd/tod).
