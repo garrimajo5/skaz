@@ -22,7 +22,7 @@ test('C6 keeps Hulil’s reduced speed, defenses and exact prepared cleric spell
   });
   assert.match(hulil.text,/преимущество на спасброски против яда и сопротивление урону ядом/);
   assert.match(hulil.text,/4-го уровня.*Мудрость, СЛ 11, атака заклинанием \+3/);
-  assert.match(hulil.text,/1-й круг, 4 ячейки.*2-й круг, 3 ячейки/);
+  assert.match(hulil.text,/Подготовлены следующие заклинания жреца.*1-й круг, 4 ячейки.*2-й круг, 3 ячейки/);
   assert.match(hulil.text,/две рукопашные атаки.*\+4 к попаданию.*20\/60 футов.*4 \(1к4 \+ 2\)/);
   assert.deepEqual(spells(hulil), [
     'command','hold-person','inflict-wounds','light','sacred-flame','shield-of-faith','spiritual-weapon','thaumaturgy',
@@ -37,7 +37,7 @@ test('Raegrin’s ancestry protects against magical sleep and does not give him 
     size:'medium', type:'humanoid', armorClass:12, hitPoints:9, speed:{walk:30},
     abilities:{str:11,dex:12,con:10,int:10,wis:11,cha:10}, challenge:'1/8', xp:25,
   });
-  assert.match(raegrin.text,/Наследие фей.*преимущество против очарования и защищает от магии, которая усыпляет/);
+  assert.match(raegrin.text,/Наследие фей.*преимущество на спасброски против очарования.*Магия не может усыпить Рейгрина/);
   assert.match(raegrin.text,/Скимитар.*\+3 к попаданию.*4 \(1к6 \+ 1\)/);
   assert.doesNotMatch(raegrin.text,/Заклинатель|ячейки/);
   assert.deepEqual(spells(raegrin), ['srd51:2014:spell:sleep']);
@@ -52,6 +52,7 @@ test('Ferol keeps his Wight attacks, save and recovery limits with the Aeorian l
   });
   assert.match(ferol.text,/архаичные Драконий и Эльфийский.*Общим не владеет/);
   assert.match(ferol.text,/немагических непосеребрённых атак/);
+  assert.match(ferol.text,/помехой все броски атаки.*Помеха также действует.*опираются на зрение/);
   assert.match(ferol.text,/дважды атакует длинным луком.*Одну атаку мечом можно заменить Вытягиванием жизни/);
   assert.match(ferol.text,/при провале спасброска Телосложения СЛ 13 максимум хитов цели уменьшается на полученный урон до конца её длительного отдыха/iu);
   assert.match(ferol.text,/через 24 часа.*не вернули к жизни и тело не уничтожено.*12 таких зомби/);
