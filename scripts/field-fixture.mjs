@@ -44,6 +44,7 @@ export function createManualFieldFixture() {
 
 const advancementProfiles = {
  fighter: {name:'Мирен Таль', className:'Воин', level:4},
+ 'fighter-feat': {name:'Лея Таль', className:'Воин', level:5, strength:10},
  multiclass: {name:'Тео Лесной', className:'Изобретатель 3 / Волшебник 6', level:9},
 };
 
@@ -58,7 +59,9 @@ export function createAdvancementFieldFixture(kind) {
    ...store.read().state,hp:12,maxHp:30,slots:{1:0,2:0,3:0},inspiration:0,
    profile:{name:profile.name,tagline:'Вымышленная игра для проверки повышения',campaign:'Учебное повышение уровня'},
   }}));
-  store.saveCharacterStats(command({stats:structuredClone(templateStats)}));
+  const stats=structuredClone(templateStats);
+  stats.abilities.str=profile.strength ?? stats.abilities.str;
+  store.saveCharacterStats(command({stats}));
   store.saveCharacterSheet(command({
    sheet:{
     ruleset:'5e-2014',ancestry:'',className:profile.className,subclass:'',level:profile.level,
@@ -79,7 +82,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     options: {output: {type: 'string'}, manual: {type: 'boolean'}, advancement: {type: 'string'}},
   });
   if (!output?.toLowerCase().endsWith('.json') || advancement!==undefined && (manual||!Object.hasOwn(advancementProfiles,advancement))) {
-    console.error('Использование: node scripts/field-fixture.mjs --output <новый файл.json> [--manual | --advancement fighter | --advancement multiclass]');
+    console.error('Использование: node scripts/field-fixture.mjs --output <новый файл.json> [--manual | --advancement fighter|fighter-feat|multiclass]');
     process.exitCode = 1;
   } else {
     const store = advancement ? createAdvancementFieldFixture(advancement) : manual ? createManualFieldFixture() : createFieldFixture();

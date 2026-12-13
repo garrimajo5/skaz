@@ -7,6 +7,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {openStore} from '../server/store.mjs';
+import {reviewedFeatReferences} from '../server/catalog.mjs';
 import {advancementClasses,advancementView} from '../server/class-advancement-view.mjs';
 import {randomUUID} from 'node:crypto';
 const counts=s=>({items:s.inventory().entries.length,spells:s.spellbook().entries.length,journal:s.read().state.journal.length,quests:s.quests().quests.length,places:s.places().places.length});
@@ -100,4 +101,37 @@ test('advancement exercise exports start the intended automatic and manual paths
    }
   } finally {source.close();target.close();}
  }
+});
+
+test('the fighter feat exercise starts at the right level and retains the allowed warned selection', t => {
+  const source=createAdvancementFieldFixture('fighter-feat');
+  const target=openStore(':memory:',{classAdvancement:true,featWrites:true});
+  t.after(()=>{source.close();target.close();});
+  const file=source.exportActive(15);
+  target.catalog.installBundled({version:target.catalog.previewBundled().version});
+  target.catalog.importEntries({schemaVersion:1,entries:reviewedFeatReferences()},{apply:true,withBundledLinks:true});
+  target.importActive({mutationId:randomUUID(),expectedRevision:target.read().revision,destination:'new-campaign',file});
+  const current=target.read();
+  assert.equal(current.characterStats.abilities.str,10);
+  assert.equal(current.characterSheet.level,5);
+  assert.deepEqual(current.classFeats??[],[]);
+  const plan=advancementView(current,'fighter',id=>target.catalog.lookup(new URLSearchParams({id})).entry);
+  assert.equal(plan.fromLevel,5);
+  assert.equal(plan.featOptions.length,105);
+  const grappler=plan.featOptions.find(({id})=>id==='legacy:2014:mechanic:feat-grappler');
+  assert.match(grappler.warnings.join(' '),/Сила 13/);
+  const choice=plan.plan.choices.find(({kind})=>kind==='ability-score-improvement-or-feat');
+  const command={
+    mutationId:randomUUID(),expectedRevision:current.revision,characterId:current.context.characterId,
+    classId:'fighter',fromLevel:5,hpMethod:'fixed',hpRoll:null,
+    choices:{[choice.id]:{feat:{catalogId:grappler.id}}},
+    reviewedFeatures:plan.plan.requiresFeatureReview,
+  };
+  const saved=target.advanceCharacter(command);
+  assert.equal(saved.characterSheet.level,6);
+  assert.equal(saved.state.hp,12);
+  assert.equal(saved.state.maxHp,38);
+  assert.equal(saved.revision,current.revision+1);
+  assert.deepEqual(saved.classFeats,[{classId:'fighter',classLevel:6,name:'Борец',catalogId:grappler.id,agreedWithGm:false}]);
+  assert.equal(target.advanceCharacter(command).revision,saved.revision);
 });
