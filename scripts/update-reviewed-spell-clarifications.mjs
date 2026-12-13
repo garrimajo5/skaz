@@ -175,6 +175,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  'suffocation-dying': 'history/2026-12-13/suffocation-dying-prior.json',
   "tasha-infusion-index-link": "history/2026-12-12/tasha-infusion-index-link-prior.json",
   "tasha-alchemist-boldness": "history/2026-12-12/tasha-alchemist-boldness-prior.json",
   "tasha-armorer-class-link": "history/2026-12-12/tasha-armorer-class-link-prior.json",
@@ -292,6 +293,7 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  'suffocation-dying': ['srd51:2014:mechanic:suffocating'],
   "tasha-infusion-index-link": ["legacy:2014:mechanic:artificer-tasha-known-and-active-infusions"],
   "tasha-alchemist-boldness": ["legacy:2014:mechanic:artificer-tasha-alchemist-elixir-effects"],
   "tasha-armorer-class-link": ["legacy:2014:mechanic:artificer-tasha-class"],
