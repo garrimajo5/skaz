@@ -76,6 +76,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-pota-supplement-first.json',
     'legacy-2014-pota-supplement-second.json',
     'legacy-2014-pota-supplement-items.json',
+    'legacy-2014-pota-supplement-terrain.json',
     'legacy-2014-eepc-genasi.json',
     'legacy-2014-eepc-other-ancestries.json',
     'legacy-2014-motm-ancestry-versions.json',
