@@ -1,0 +1,109 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:monster:wildemount-tulgi-lutan",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Тулги Лутан",
+        "en": "Tulgi Lutan"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#TulgisCabin",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), Tulgi’s Cabin, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытой сцене издателя и связанному базовому статблоку 2014."
+      },
+      "text": "Средний гуманоид: горная дварфийка, нейтрально-злая. Хиты 32 (5к8 + 10) из базового статблока головореза, кожаный доспех. В этой сцене скорость ходьбы 10 футов. Запугивание +2 и пассивная Внимательность 10.\n\nТактика стаи: Тулги атакует с преимуществом, если в пределах 5 футов от цели есть хотя бы один её союзник, который не недееспособен. Мультиатака: две рукопашные атаки. Булава: +4 к рукопашной атаке, 5 футов, одна цель, 5 (1к6 + 2) дробящего урона. Тяжёлый арбалет: +2 к дальнобойной атаке, 100/400 футов, 5 (1к10) колющего урона.\n\nПерсонаж может уговорить Тулги открыть дверь успешной проверкой Харизмы СЛ 12 с Обманом, Запугиванием или Убеждением. Если персонажи взломали хижину, Тулги атакует при виде незваных, сражается до 10 хитов и тогда сдаётся. При начале боя её защищают два ручных волка, Иро и Джира.",
+      "links": [
+        "srd51:2014:monster:thug",
+        "srd51:2014:monster:wolf",
+        "srd51:2014:mechanic:incapacitated",
+        "legacy:2014:mechanic:wildemount-frozen-sick-tulgi-fire",
+        "legacy:2014:mechanic:wildemount-frozen-sick-tulgi-cabin-entry",
+        "srd51:2014:item:dagger-plus-1"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "humanoid",
+        "armorClass": 11,
+        "hitPoints": 32,
+        "speed": {
+          "walk": 10
+        },
+        "abilities": {
+          "str": 15,
+          "dex": 11,
+          "con": 14,
+          "int": 10,
+          "wis": 10,
+          "cha": 11
+        },
+        "challenge": "1/2",
+        "xp": 100
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-tulgi-fire",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Огонь в хижине Тулги",
+        "en": "Tulgi Cabin Fire Hazards"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#TulgisCabin",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), Tulgi’s Cabin, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытой сцене издателя и связанному базовому статблоку 2014."
+      },
+      "text": "Когда существо впервые в свой ход касается жаровни или камина либо начинает там свой ход, оно получает 2 (1к4) урона огнём. Дым слабо заслоняет видимость внутри хижины, несмотря на яркое освещение от обоих очагов.",
+      "links": [
+        "srd51:2014:mechanic:vision-light",
+        "legacy:2014:monster:wildemount-tulgi-lutan",
+        "legacy:2014:mechanic:wildemount-frozen-sick-tulgi-cabin-entry"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Первый контакт в свой ход или начало хода у очага: 2 (1к4) урона огнём.",
+          "Яркий свет, дым слабо заслоняет видимость."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-tulgi-cabin-entry",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Вход в хижину Тулги",
+        "en": "Tulgi Cabin Entry"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#TulgisCabin",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), Tulgi’s Cabin, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытой сцене издателя и связанному базовому статблоку 2014."
+      },
+      "text": "Крыша хижины находится на высоте 12 футов. Для подъёма по наружной стене нужна успешная проверка Силы (Атлетика) СЛ 10. У запертой деревянной двери КД 15, 18 хитов, иммунитет к урону ядом и психическому урону. Ключ от двери у Тулги.\n\nЗамок двери можно открыть инструментами вора при успешной проверке Ловкости СЛ 12. Для силового открытия нужна проверка Силы (Атлетика) СЛ 15. В каждой из четырёх стен одно окно, закрытое изнутри. Защёлка окна снаружи открывается инструментами вора с проверкой Ловкости СЛ 12.",
+      "links": [
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:climbing-swimming",
+        "legacy:2014:monster:wildemount-tulgi-lutan",
+        "legacy:2014:mechanic:wildemount-frozen-sick-tulgi-fire"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Стена: Сила (Атлетика) СЛ 10.",
+          "Дверь: КД 15, 18 хитов, иммунитет к урону ядом и психическому урону.",
+          "Замок двери и защёлка окна: Ловкость СЛ 12 с инструментами вора."
+        ]
+      }
+    }
+  ]
+}
