@@ -18,10 +18,10 @@ test('S11 Animated Knife distinguishes encounter damage from the stand-alone blo
     abilities:{str:12,dex:15,con:11,int:1,wis:5,cha:1}, challenge:'1/8', xp:25,
   });
   assert.match(knife.text, /Нож\. Рукопашная атака оружием: \+4.*5 футов.*одна цель/);
-  assert.match(knife.text, /В сцене S11.*3 \(1к4 \+ 1\).*приводит среднее 5 при той же формуле/);
+  assert.match(knife.text, /В сцене S11.*3 \(1к4 \+ 1\).*напечатано 5 при той же формуле/);
   assert.match(knife.text, /поле антимагии нож недееспособен/);
   assert.match(knife.text, /«Рассеивание магии».*спасбросок Телосложения.*При провале теряет сознание на 1 минуту/);
-  assert.match(knife.text, /неподвижен и не летит/);
+  assert.match(knife.text, /неподвижен и не летит.*невозможно отличить/);
 });
 
 test('the scene variant can be installed once with all references and leaves the Flying Sword intact', t => {
