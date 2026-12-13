@@ -74,3 +74,19 @@ test('a protected owner can open the mask and reimport it through both ordinary 
     assert.equal(writer.inventory().entries[0].quantity,1);
   }
 });
+
+test('the common rules discover a stored reviewed mask without changing the saved reference', t => {
+  const store = openStore(':memory:');
+  t.after(()=>store.close());
+  installReferences(store);
+  const lookup = () => store.catalog.lookup(new URLSearchParams({id:commonId}));
+  const search = () => store.catalog.search(new URLSearchParams({kind:'mechanic',q:'Dragon Mask Properties'}));
+  const before = lookup();
+  assert.ok(before.related.every(({id})=>id!==mask.id));
+  assert.equal(search().relatedHints,undefined);
+  store.catalog.importEntries(pack,{apply:true});
+  const after = lookup();
+  assert.deepEqual(after.entry,before.entry);
+  assert.deepEqual(after.related,[...before.related,{id:mask.id,kind:mask.kind,name:mask.name}]);
+  assert.deepEqual(search().relatedHints,[commonId]);
+});
