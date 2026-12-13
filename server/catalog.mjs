@@ -273,7 +273,10 @@ const reviewedBacklinks = new Map([
   ['srd51:2014:item:fishing-tackle', 'legacy:2014:mechanic:spelljammer-astral-fishing'],
   ['srd51:2014:spell:mending', 'legacy:2014:mechanic:spelljammer-ship-repairs'],
   ['legacy:2014:mechanic:spelljammer-helm-and-pilots', 'legacy:2014:mechanic:spelljammer-shipboard-weapons'],
-  ['legacy:2014:mechanic:rise-dragon-mask-properties', 'legacy:2014:item:rise-mask-of-the-dragon-queen']
+  ['legacy:2014:mechanic:rise-dragon-mask-properties', 'legacy:2014:item:rise-mask-of-the-dragon-queen'],
+  ['srd51:2014:item:bag-of-holding', 'srd51:2014:mechanic:extradimensional-container-gate'],
+  ['srd51:2014:item:handy-haversack', 'srd51:2014:mechanic:extradimensional-container-gate'],
+  ['srd51:2014:item:portable-hole', 'srd51:2014:mechanic:extradimensional-container-gate']
 ]);
 
 const whelmEntryId = 'srd51:2014:monster:water-elemental';
