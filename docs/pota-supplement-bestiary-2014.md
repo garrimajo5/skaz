@@ -14,7 +14,7 @@ SHA-256 цветного файла `4140d76e9b1f782c8ee318b4dd2c1ad732338c9a3c4
 | Пронзатель | 28 | `legacy:2014:monster:pota-supplement-piercer` |
 | Дымовой мефит | 32 | `legacy:2014:monster:pota-supplement-smoke-mephit` |
 
-После [выпуска ещё четырёх записей](pota-supplement-creature-controls-2014.md) в рабочем справочнике 66 из 86 статблоков. Остались Barlgura (9), Dao (13), Drow Mage (15), Fire Snake и Galeb Duhr (17), Gnoll Pack Lord (18), Half-Ogre (19), Jackalwere (21), Kuo-toa и Kuo-toa Archpriest (22), Kuo-toa Whip (23), Lizardfolk Shaman и Lizard King/Queen (24), Mezzoloth (26), Nycaloth (27), Orc Eye of Gruumsh и Orog (28), Revenant (29), Shadow Demon (32) и Umber Hulk (35).
+После выпуска [четырёх записей о захвате](pota-supplement-creature-controls-2014.md) и [четырёх существ с особыми правилами движения и оружия](pota-supplement-terrain-and-weapons-2014.md) в рабочем справочнике 70 из 86 статблоков. Остались Barlgura (9), Dao (13), Drow Mage (15), Jackalwere (21), Kuo-toa и Kuo-toa Archpriest (22), Kuo-toa Whip (23), Lizardfolk Shaman и Lizard King/Queen (24), Mezzoloth (26), Nycaloth (27), Orc Eye of Gruumsh и Orog (28), Revenant (29), Shadow Demon (32) и Umber Hulk (35).
 
 Проверены пять записей, 12 внутренних переходов, оба языка и безопасный повтор установки. В Edge 159 размеры 1512×982, 820×1180, 1180×820 и 390×844, три темы. Из карточки Дымового мефита открываются «Пляшущие огоньки», после возврата фокус остаётся на ссылке. В вымышленной игре при 1180×820 карточка призыва показывает 22 базовых хита и длительность ослепления.
 
@@ -32,13 +32,7 @@ python scripts/audit-pota-spell-supplement-2014.py CAPTURE_DIR REPORT_JSON
 
 ## Магические предметы
 
-На с. 2–5 цветного и печатного PDF совпали 32 заголовка предметов. С учётом шести зелий силы великана, трёх вариантов Палочки боевого мага (+1, +2, +3) и одной напечатанной фигурки «Серебряный ворон» сверены 39 вариантов. Рабочий справочник на выпуске `608540f` содержит 32 варианта. Остаются семь предметов.
-
-| Страница | Предметы |
-| --- | --- |
-| 2 | Driftglobe, Elixir of Health |
-| 3 | Mariner’s Armor, Potion of Fire Breath |
-| 4 | Potion of Invulnerability, Potion of Longevity, Tentacle Rod |
+На с. 2–5 цветного и печатного PDF совпали 32 заголовка предметов. С учётом шести зелий силы великана, трёх вариантов Палочки боевого мага (+1, +2, +3) и одной напечатанной фигурки «Серебряный ворон» сверены 39 вариантов. Рабочий справочник на выпуске `8407e8b` содержит все 39 по именам и ID. Семь последних добавлений перечислены ниже. Остальные карточки сверены по составу, формулировки в них отдельно не сопоставлялись.
 
 [Раздел предметов в PDF издателя](https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=2).
 
