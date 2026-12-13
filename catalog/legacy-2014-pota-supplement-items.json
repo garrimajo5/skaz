@@ -1,0 +1,187 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:item:pota-supplement-driftglobe",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Парящая сфера",
+        "en": "Driftglobe"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=2",
+        "title": "Princes of the Apocalypse · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1.0 от 08.04.2015, с. 2",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка для СКАЗ по игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Стеклянный шар весит 1 фунт. Команда из пределов 60 футов включает эффект «Света» или «Дневного света» на выбор. После «Дневного света» этот вариант снова доступен на рассвете.\n\nПока шар светится, второй командой за действие можно поднять его над землёй на высоту до 5 футов. Он остаётся в воздухе, пока его кто-нибудь не возьмёт. Если отойти от парящего шара дальше 60 футов, он движется к тебе кратчайшим путём, пока расстояние не сократится до 60 футов или меньше. Если шар не может двигаться, он плавно опускается на землю, выключается и гаснет.",
+      "links": [
+        "srd51:2014:spell:light",
+        "srd51:2014:spell:daylight"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "uncommon",
+        "attunement": false
+      }
+    },
+    {
+      "id": "legacy:2014:item:pota-supplement-elixir-of-health",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Эликсир здоровья",
+        "en": "Elixir of Health"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=2",
+        "title": "Princes of the Apocalypse · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1.0 от 08.04.2015, с. 2",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка для СКАЗ по игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Выпив эликсир, ты избавляешься от всех болезней и четырёх состояний: ослепления, глухоты, паралича и отравления.",
+      "links": [
+        "srd51:2014:mechanic:blinded",
+        "srd51:2014:mechanic:deafened",
+        "srd51:2014:mechanic:paralyzed",
+        "srd51:2014:mechanic:poisoned"
+      ],
+      "item": {
+        "type": "potion",
+        "rarity": "rare",
+        "attunement": false
+      }
+    },
+    {
+      "id": "legacy:2014:item:pota-supplement-mariners-armor",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Доспех моряка",
+        "en": "Mariner’s Armor"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=3",
+        "title": "Princes of the Apocalypse · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1.0 от 08.04.2015, с. 3",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка для СКАЗ по игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Любой лёгкий, средний или тяжёлый доспех. Пока ты его носишь, твоя скорость плавания равна скорости ходьбы. Если в начале твоего хода ты под водой и у тебя 0 хитов, доспех поднимает тебя на 60 футов в сторону поверхности.",
+      "links": [
+        "srd51:2014:mechanic:underwater-combat"
+      ],
+      "item": {
+        "type": "armor",
+        "rarity": "uncommon",
+        "attunement": false
+      }
+    },
+    {
+      "id": "legacy:2014:item:pota-supplement-potion-of-fire-breath",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Зелье огненного дыхания",
+        "en": "Potion of Fire Breath"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=3",
+        "title": "Princes of the Apocalypse · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1.0 от 08.04.2015, с. 3",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка для СКАЗ по игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "После питья зелья можешь бонусным действием выдохнуть огонь по одной цели в пределах 30 футов. Цель бросает спасбросок Ловкости против СЛ 13. При провале она получает 4к6 урона огнём, при успехе — половину выпавшего урона.\n\nЭффект заканчивается после третьего такого выдоха или через 1 час, смотря что случится раньше.",
+      "links": [
+        "srd51:2014:mechanic:bonus-actions",
+        "srd51:2014:mechanic:saving-throws"
+      ],
+      "item": {
+        "type": "potion",
+        "rarity": "uncommon",
+        "attunement": false
+      }
+    },
+    {
+      "id": "legacy:2014:item:pota-supplement-potion-of-invulnerability",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Зелье неуязвимости",
+        "en": "Potion of Invulnerability"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=4",
+        "title": "Princes of the Apocalypse · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1.0 от 08.04.2015, с. 4",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка для СКАЗ по игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "После того как выпьешь зелье, получаешь сопротивление ко всему урону на 1 минуту.",
+      "links": [
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability"
+      ],
+      "item": {
+        "type": "potion",
+        "rarity": "rare",
+        "attunement": false
+      }
+    },
+    {
+      "id": "legacy:2014:item:pota-supplement-potion-of-longevity",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Зелье долголетия",
+        "en": "Potion of Longevity"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=4",
+        "title": "Princes of the Apocalypse · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1.0 от 08.04.2015, с. 4",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка для СКАЗ по игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Первое зелье уменьшает твой физический возраст на 1к6 + 6 лет, с нижней границей 13 лет.\n\nПри каждом последующем питье зелья долголетия шанс обратного эффекта накапливается на 10 процентных пунктов (10%, 20%, 30% и далее). Если он срабатывает, физический возраст вместо омоложения увеличивается на 1к6 + 6 лет.",
+      "links": [],
+      "item": {
+        "type": "potion",
+        "rarity": "very-rare",
+        "attunement": false
+      }
+    },
+    {
+      "id": "legacy:2014:item:pota-supplement-tentacle-rod",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Жезл щупалец",
+        "en": "Tentacle Rod"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=4",
+        "title": "Princes of the Apocalypse · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1.0 от 08.04.2015, с. 4–5",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка для СКАЗ по игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Дроу изготовили этот жезл как магическое оружие. Держа жезл, потрать действие: для каждого из трёх щупалец выбери видимую цель в пределах 15 футов. Каждое щупальце делает отдельную рукопашную атаку с бонусом +9 и при попадании наносит 1к6 дробящего урона.\n\nЕсли все три щупальца попали в одну цель, она делает спасбросок Телосложения против СЛ 15. При провале на 1 минуту её скорость уменьшается вдвое, спасброски Ловкости совершаются с помехой, реакции недоступны. В каждый свой ход цель может совершить действие или бонусное действие, только одно из них. В конце каждого своего хода она может повторить этот спасбросок и прекратить эффект при успехе.",
+      "links": [
+        "srd51:2014:mechanic:attack-rolls",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:mechanic:reactions",
+        "srd51:2014:mechanic:bonus-actions",
+        "srd51:2014:mechanic:attunement"
+      ],
+      "item": {
+        "type": "rod",
+        "rarity": "rare",
+        "attunement": true
+      }
+    }
+  ]
+}
