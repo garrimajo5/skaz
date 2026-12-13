@@ -1,0 +1,151 @@
+import assert from 'node:assert/strict';
+import {randomUUID,createHash} from 'node:crypto';
+import {readFile,mkdtemp,rm,rmdir} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import {DatabaseSync} from 'node:sqlite';
+
+import {openStore} from '../server/store.mjs';
+import {templateStats} from '../server/character-stats.mjs';
+import {previewClassLevel} from '../server/class-progression.mjs';
+import {privateDatabaseBackup} from './private-backup.mjs';
+
+// This rehearsal always generates its own source and restored copy.
+if(process.argv.length!==2)throw new Error('No database arguments are accepted');
+const feats=JSON.parse(await readFile(new URL('../catalog/legacy-2014-phb-feats-first.json',import.meta.url),'utf8'));
+const directory=await mkdtemp(join(tmpdir(),'skaz-multiclass-rehearsal-'));
+const original=join(directory,'source.sqlite');
+const copy=join(directory,'rehearsal.sqlite');
+const options={classAdvancement:true, featWrites:true};
+const feat='legacy:2014:mechanic:feat-grappler';
+const game=(store)=>({mutationId:randomUUID(),expectedRevision:store.read().revision,characterId:store.read().context.characterId});
+const comparable=({exportedAt,...record})=>record;
+const hash=async path=>createHash('sha256').update(await readFile(path)).digest('hex');
+let store,db,reopened;
+try{
+ store=openStore(original,options);
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ store.catalog.importEntries(feats,{apply:true,withBundledLinks:true});
+ store.saveCharacterStats({...game(store),stats:{...templateStats,abilities:{...templateStats.abilities,str:10}}});
+ store.saveCharacterSheet({...game(store),sheet:{ruleset:'5e-2014',ancestry:'',className:'fighter',subclass:'',level:5,counters:[]}});
+ store.advanceCharacter({...game(store),classId:'fighter',fromLevel:5,hpMethod:'fixed',hpRoll:null,
+  choices:{'fighter:6:ability-score-improvement-or-feat':{feat:{catalogId:feat}}},reviewedFeatures:previewClassLevel({classId:'fighter',fromLevel:5,toLevel:6,constitution:store.read().characterStats.abilities.con}).requiresFeatureReview});
+ const sourceContext=store.read().context;
+ const foe=randomUUID();
+ store.createCharacter({...game(store),campaignId:sourceContext.campaignId,characterId:foe,template:'bard5-demo',
+   profile:{name:'Synthetic multiclass fixture',tagline:''}});
+ const secondContext=store.read().context;
+ const secondViewId='synthetic-multiclass-rehearsal';
+ const secondView=store.forView(secondViewId);
+ secondView.selectContext({mutationId:randomUUID(),expectedRevision:secondView.read().revision,context:secondContext});
+ store.selectContext({mutationId:randomUUID(),expectedRevision:store.read().revision,context:sourceContext});
+ const before=store.read();
+ const inventory=store.history();
+ const exported=store.exportActive(16);
+ const secondExported=secondView.exportActive(16);
+ assert.equal(secondExported.source.context.characterId,foe);
+ assert.equal(before.classFeats[0].catalogId,feat);
+ store.close();store=null;
+ const signature=await hash(original);
+ await privateDatabaseBackup(original,copy);
+ db=new DatabaseSync(copy);
+ db.exec(`
+   CREATE TABLE rehearsal_classes (
+     character_id TEXT NOT NULL REFERENCES characters(id), class_key TEXT NOT NULL,
+     class_id TEXT, manual_name TEXT, class_level INTEGER CHECK(class_level IS NULL OR class_level>0),
+     confirmed INTEGER NOT NULL CHECK(confirmed IN (0,1)),
+     PRIMARY KEY(character_id,class_key),
+     CHECK((class_id IS NULL) != (manual_name IS NULL))
+   ) STRICT;
+   CREATE UNIQUE INDEX rehearsal_one_confirmed_class ON rehearsal_classes(character_id,class_id)
+     WHERE confirmed=1 AND class_id IS NOT NULL;
+   CREATE TABLE rehearsal_origin (
+     character_id TEXT PRIMARY KEY NOT NULL REFERENCES characters(id), first_class_key TEXT,
+     FOREIGN KEY(character_id,first_class_key) REFERENCES rehearsal_classes(character_id,class_key)
+   ) STRICT;
+   CREATE TABLE rehearsal_events (
+     character_id TEXT NOT NULL, event_key TEXT NOT NULL, class_key TEXT NOT NULL,
+     class_before INTEGER NOT NULL, class_after INTEGER NOT NULL,
+     hero_before INTEGER NOT NULL, hero_after INTEGER NOT NULL,
+     PRIMARY KEY(character_id,event_key),
+     FOREIGN KEY(character_id,class_key) REFERENCES rehearsal_classes(character_id,class_key),
+     CHECK(class_before>=0 AND class_after=class_before+1),
+     CHECK(hero_before>=1 AND hero_after=hero_before+1)
+   ) STRICT;
+   CREATE TABLE rehearsal_feats (
+     character_id TEXT NOT NULL, event_key TEXT NOT NULL, catalog_id TEXT NOT NULL,
+     PRIMARY KEY(character_id,event_key),
+     FOREIGN KEY(character_id,event_key) REFERENCES rehearsal_events(character_id,event_key)
+   ) STRICT;
+   CREATE TABLE rehearsal_spell_sources (
+     character_id TEXT NOT NULL, catalog_id TEXT NOT NULL, source_key TEXT NOT NULL,
+     class_key TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN ('prepared','always-prepared','book')),
+     PRIMARY KEY(character_id,catalog_id,source_key),
+     FOREIGN KEY(character_id,class_key) REFERENCES rehearsal_classes(character_id,class_key)
+   ) STRICT;
+ `);
+ const a=sourceContext.characterId,b=foe;
+ const add=db.prepare('INSERT INTO rehearsal_classes VALUES (?,?,?,?,?,?)');
+ add.run(a,'legacy-warrior','fighter',null,6,1);
+ add.run(b,'origin-wizard','wizard',null,6,1);
+ add.run(b,'origin-artificer','artificer',null,3,1);
+ add.run(b,'unknown-ranger','ranger',null,null,0);
+ assert.equal(db.prepare('SELECT class_level FROM rehearsal_classes WHERE class_key=?').get('unknown-ranger').class_level,null);
+ assert.throws(()=>add.run(b,'invalid-zero','rogue',null,0,1),/CHECK/);
+ assert.throws(()=>add.run(b,'another-wizard','wizard',null,2,1),/UNIQUE/);
+ const first=db.prepare('INSERT INTO rehearsal_origin VALUES (?,?)');
+ assert.throws(()=>first.run(a,'origin-wizard'),/FOREIGN KEY/);
+ first.run(b,'origin-wizard');
+ const event=db.prepare('INSERT INTO rehearsal_events VALUES (?,?,?,?,?,?,?)');
+ const take=db.prepare('INSERT INTO rehearsal_feats VALUES (?,?,?)');
+ const link=db.prepare('INSERT INTO rehearsal_spell_sources VALUES (?,?,?,?,?)');
+ assert.throws(()=>event.run(a,'cross-hero','origin-wizard',6,7,9,10),/FOREIGN KEY/);
+ const tick='srd51:2014:spell:shield';
+ link.run(b,tick,'wizard-book','origin-wizard','prepared');
+ link.run(b,tick,'artillerist','origin-artificer','always-prepared');
+ const stop=db.prepare('UPDATE rehearsal_spell_sources SET state=? WHERE character_id=? AND catalog_id=? AND source_key=?');
+ stop.run('book',b,tick,'wizard-book');
+ assert.equal(db.prepare('SELECT count(*) n FROM rehearsal_spell_sources WHERE state=?').get('always-prepared').n,1);
+ db.exec('BEGIN');
+ try{
+  db.prepare('UPDATE rehearsal_classes SET class_level=4 WHERE character_id=? AND class_key=?').run(b,'origin-artificer');
+  event.run(b,'class-step-4','origin-artificer',3,4,9,10);
+  take.run(b,'class-step-4',feat);
+  assert.throws(()=>link.run(b,tick,'forged','legacy-warrior','prepared'),/FOREIGN KEY/);
+ }finally{db.exec('ROLLBACK');}
+ assert.equal(db.prepare('SELECT class_level FROM rehearsal_classes WHERE class_key=?').get('origin-artificer').class_level,3);
+ assert.equal(db.prepare('SELECT count(*) n FROM rehearsal_events').get().n,0);
+ assert.equal(db.prepare('SELECT count(*) n FROM rehearsal_feats').get().n,0);
+ db.exec('BEGIN');
+ try{
+  db.prepare('UPDATE rehearsal_classes SET class_level=4 WHERE character_id=? AND class_key=?').run(b,'origin-artificer');
+  event.run(b,'class-step-4','origin-artificer',3,4,9,10);
+  take.run(b,'class-step-4',feat);
+  db.exec('COMMIT');
+ }catch(error){db.exec('ROLLBACK');throw error;}
+ const transition=db.prepare('SELECT class_before, class_after, hero_before, hero_after FROM rehearsal_events WHERE character_id=? AND event_key=?').get(b,'class-step-4');
+ assert.deepEqual(Object.values(transition),[3,4,9,10]);
+ assert.equal(db.prepare('SELECT catalog_id FROM rehearsal_feats WHERE character_id=? AND event_key=?').get(b,'class-step-4').catalog_id,feat);
+ assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check,'ok');
+ assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
+ db.close();db=null;
+ reopened=openStore(copy,options);
+ assert.deepEqual(reopened.read(),before);
+ assert.deepEqual(reopened.history(),inventory);
+ assert.deepEqual(comparable(reopened.exportActive(16)),comparable(exported));
+ const secondReopened=reopened.forView(secondViewId).exportActive(16);
+ assert.equal(secondReopened.source.context.characterId,foe);
+ assert.deepEqual(comparable(secondReopened),comparable(secondExported));
+ assert.equal(await hash(original),signature);
+ console.log('Rehearsed five draft tables on a restored synthetic game; old active view, history and both v16 exports unchanged.');
+ console.log('Confirmed separate ASI source and hero-level transition, atomic rollback after a forged source, two sources and old acquired feat preservation.');
+ console.log('The existing v16 omits the experimental rows; an explicit newer portable payload is required before such rows can be written by the app.');
+}finally{
+ reopened?.close();
+ db?.close();
+ store?.close();
+ for(const file of [original,copy]){
+  for(const suffix of ['', '-wal', '-shm', '-journal'])await rm(file+suffix,{force:true});
+ }
+ await rmdir(directory);
+}
