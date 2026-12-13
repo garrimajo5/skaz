@@ -93,6 +93,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-spelljammer-action-speed-errata.json',
     'legacy-2014-spelljammer-wildspace.json',
     'legacy-2014-spelljammer-weightlessness.json',
+    'legacy-2014-planar-and-astral-travel.json',
     'srd51-figurines-of-wondrous-power.json',
     'srd51-ordinary-armor.json',
     'srd51-ordinary-weapons.json',
