@@ -100,3 +100,33 @@ test('all sixteen Spelljammer ships have exact public equipment and vehicle list
  assert.deepEqual(ships.get('Squid Ship').components,[{kind:'ballista',count:2},{kind:'mangonel',count:1},{kind:'piercing-ram',count:1}]);
  assert.equal(ships.get('Space Galleon').priceGold,30000);
 });
+
+test('Spelljammer item listings retain four distinct source-160 identities and explicit qualifications', () => {
+ const {entries,publicListing,detailAccess}=report.additionalSections.magicItems;
+ const byId=new Map(read('scope-register-2014.json').records.map(row=>[row.id,row]));
+ assert.equal(detailAccess,'redirected-to-publisher-store');
+ assert.equal(publicListing.url,'https://www.dndbeyond.com/magic-items?filter-source=90');
+ assert.deepEqual([publicListing.sourceId,publicListing.source],[90,'Spelljammer: Adventures in Space']);
+ assert.match(publicListing.sha256,/^[a-f\d]{64}$/);
+ assert.ok(publicListing.bytes>0);
+ assert.deepEqual(entries.map(row=>[row.heading,row.rarity,row.attunement,new URL(row.entryUrl).pathname]),[
+  ['Fish Suit','very-rare',{required:false},'/magic-items/5439866-fish-suit'],
+  ['Spelljamming Helm','rare',{required:true,qualification:'spellcaster'},'/magic-items/5439867-spelljamming-helm'],
+  ['Talarith','legendary',{required:true,qualification:'reigar-creator'},'/magic-items/5439868-talarith'],
+  ['Wildspace Orrery','uncommon',{required:false},'/magic-items/5439869-wildspace-orrery']
+ ]);
+ assert.equal(new Set(entries.map(row=>row.observationId)).size,4);
+ for(const row of entries){
+  const observed=byId.get(row.observationId);
+  assert.equal(observed?.section,'items');
+  assert.equal(observed.names.en.toLowerCase(),row.heading.toLowerCase());
+  assert.ok(observed.sourceIds.includes('160'));
+  assert.equal(row.type,'wondrous');
+ }
+ assert.deepEqual(entries[0].speedModes,['fly','swim']);
+ assert.equal(entries[2].damageType,'force');
+ const bestiary=read('spelljammer-bestiary-source-units-2014.json');
+ const talarith=bestiary.entries.find(row=>row.anchor==='#Talarith');
+ assert.equal(entries[2].observationId,talarith.observationId);
+ assert.equal(entries[2].attunement.qualification,talarith.metadata.attunement);
+});
