@@ -12,8 +12,8 @@ test('Wildspace temperature keeps preview conditions and 2014 resistance example
   assert.match(card.source.url, /dndbeyond\.com\/posts\/1285-/);
   assert.match(card.source.version, /Is It Hot or Cold in Space\?.*Basic Rules 2014/);
   assert.match(card.text, /сопротивление урону холодом в сильный мороз.*сопротивление урону огнём в сильную жару/);
-  assert.match(card.text, /согласной цели сопротивление к одному выбранному типу урона при концентрации до 1 часа/);
-  assert.match(card.text, /«Зелье сопротивления».*к одному установленному для него типу урона на 1 час/);
+  assert.match(card.text, /согласному существу, которого касается заклинатель.*к одному типу из перечня заклинания.*Концентрация длится до 1 часа/);
+  assert.match(card.text, /выпьет «Зелье сопротивления».*к одному установленному для зелья типу урона на 1 час/);
   assert.match(card.text, /температуры, частота проверок и их последствия зависят от правила местности.*Запас воздуха проверь отдельно/);
   assert.ok(isReviewedCatalogEntry(card));
 });
