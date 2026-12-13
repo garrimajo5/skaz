@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {DatabaseSync} from 'node:sqlite';
 import {openStore} from '../server/store.mjs';
-import {validateCatalog} from '../server/catalog.mjs';
+import {createCatalog,isReviewedCatalogEntry,validateCatalog} from '../server/catalog.mjs';
+import {updateReviewedSpellClarifications} from '../scripts/update-reviewed-spell-clarifications.mjs';
 const read=name=>JSON.parse(readFileSync(new URL('../catalog/'+name,import.meta.url),'utf8'));
 const pack=read('srd51-exploration.json'),coverage=read('srd51-exploration.coverage.json');
 test('exploration subset preserves 2014 limits, source pages and explicit scope',()=>{
@@ -22,4 +24,45 @@ test('exploration search excludes unstructured references and install does not a
   assert.equal(s.catalog.importEntries(pack,{apply:true}).unchanged,13);assert.deepEqual(s.read(),before);assert.deepEqual(s.history(),[]);
   assert.throws(()=>s.catalog.search(new URLSearchParams({kind:'item',mechanicCategory:'exploration'})),{status:400});
  }finally{s.close();}
+});
+
+
+test('suffocation enters the dying state and the exact installed correction is reversible', t=>{
+ const db=new DatabaseSync(':memory:');
+ t.after(()=>db.close());
+ const catalog=createCatalog(db);
+ const id='srd51:2014:mechanic:suffocating';
+ const prior=read('history/2026-12-13/suffocation-dying-prior.json');
+ const previous=validateCatalog(prior)[0];
+ const current=validateCatalog(pack).find(entry=>entry.id===id);
+ const update=mode=>updateReviewedSpellClarifications(db,mode,'suffocation-dying');
+ const lookup=()=>catalog.lookup(new URLSearchParams({id})).entry;
+ const assertRule=text=>{
+  assert.match(text,/минимум 1 раунд.*следующего своего хода хиты падают до 0, и существо начинает умирать/);
+  assert.match(text,/Пока оно снова не сможет дышать, оно не может восстановить хиты или стабилизироваться/);
+  assert.doesNotMatch(text,/существо умирает(?:[,.]|$)/);
+ };
+
+ assert.ok(isReviewedCatalogEntry(previous));
+ assert.ok(isReviewedCatalogEntry(current));
+ assert.deepEqual(current.links,previous.links);
+ assert.equal(current.source.url,previous.source.url);
+ assertRule(current.text);
+ assertRule(current.mechanic.effects[1]);
+ catalog.installBundled({version:catalog.previewBundled().version});
+ const set=db.prepare('UPDATE catalog_entries SET entry_json=? WHERE id=?');
+ assert.equal(set.run(JSON.stringify(previous),id).changes,1);
+ assert.deepEqual(update('--preview').pending,[id]);
+ assert.deepEqual(lookup(),previous);
+ assert.equal(update('--apply').changed,1);
+ assert.equal(update('--apply').changed,0);
+ assert.deepEqual(lookup(),current);
+ assert.equal(update('--rollback').changed,1);
+ assert.equal(update('--rollback').changed,0);
+ assert.deepEqual(lookup(),previous);
+
+ const edited={...previous,text:'Личное правило кампании об удушье.'};
+ set.run(JSON.stringify(edited),id);
+ assert.throws(()=>update('--apply'),/Unreviewed version/);
+ assert.equal(db.prepare('SELECT entry_json FROM catalog_entries WHERE id=?').get(id).entry_json,JSON.stringify(edited));
 });
