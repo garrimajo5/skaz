@@ -12,9 +12,9 @@ test('S4 distinguishes a cold beam attack from teleportation without a damage ro
   for (const card of [chest, door]) assert.match(card.source.url, /#S4FrigidWoeLaboratory$/u);
   assert.match(chest.text, /При провале взлома замка, атаке по сундуку или попытке открыть его силой/u);
   assert.match(chest.text, /Бросок атаки луча \+4.*4 \(1к8\) урона холодом/u);
-  assert.match(chest.text, /Мудрости \(Внимательность\) СЛ 13.*Интеллекта \(Магия\) СЛ 10/u);
+  assert.match(chest.text, /Осмотр сундука снаружи.*Мудрости \(Внимательность\) СЛ 13.*Интеллекта \(Магия\) СЛ 10/u);
   assert.match(chest.text, /на этом сундуке.*два флакона/u);
-  assert.match(door.text, /из лаборатории S4 в хранилище S5.*ауру школы Вызова/u);
+  assert.match(door.text, /между лабораторией S4 и хранилищем S5.*ауру школы Вызова/u);
   assert.match(door.text, /при провале взлома замка, атаке по двери или попытке открыть её силой.*в середину оружейного склада S15/iu);
   assert.match(door.text, /Интеллекта \(Расследование\) СЛ 13.*с обеих сторон.*Интеллекта \(Магия\) СЛ 10/u);
   assert.match(door.text, /стереть любую из двух надписей/u);
@@ -26,6 +26,8 @@ test('S5 ties the saving throw to active flames and preserves the published leve
   assert.match(flames.text, /4 \(1к8\) урона огнём, при успехе — половину/u);
   assert.match(flames.text, /Когда огонь выключен.*Мудрости \(Внимательность\) СЛ 13/u);
   assert.match(flames.text, /нижнее положение включает огонь, верхнее выключает.*S5 описывает огонь при поднятом рычаге/u);
+  assert.match(flames.text, /осмотре рычага в лаборатории S4.*Мудрости \(Внимательность\) СЛ 13.*выцветшей красной краски/u);
+  assert.match(flames.mechanic.effects[0], /спасбросок на входе/u);
   assert.match(flames.mechanic.effects[2], /Состояние огня задаёт мастер/u);
 });
 
