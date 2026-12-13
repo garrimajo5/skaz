@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:spelljammer-bestiary-actions-and-spells",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Действия и заклинания существ Spelljammer",
+        "en": "Spelljammer Monster Actions and Spells"
+      },
+      "source": {
+        "url": "https://media.dndbeyond.com/compendium-images/errata/SAiS/SJA-Errata.pdf#page=2",
+        "title": "Wizards of the Coast · Spelljammer: Adventures in Space Errata",
+        "version": "v1.0, 2022. Boo’s Astral Menagerie, с. 8–9, 31, 34, 45, 47. Сверка 13.12.2026.",
+        "usage": "original-summary",
+        "terms": "Русская справка по выбранным публичным исправлениям Wizards of the Coast."
+      },
+      "text": "Старые названия Aartuk Priest и Aartuk Warrior заменены на Aartuk Starhorror и Aartuk Weedling соответственно. У звёздного ужаса в навыках указана Скрытность +4 вместо Религии +3. В списке его псионических заклинаний «Языки» заменено на «Разговор с растениями».\n\nУ взрослого лунного дракона бонус атаки хвостом +11. У псурлона-притворщика из статблока удалены отдельные строки навыков и спасбросков. Броски определяются общими правилами и характеристиками статблока.\n\nБонусное действие киндори называется Flashing Eyes. Свойство рейгара называется Summon Duplicate. В описаниях этого свойства и Таларита используется слово duplicate. Таларит требует настройки рейгаром, который его создал.",
+      "links": [
+        "srd51:2014:spell:speak-with-plants",
+        "srd51:2014:spell:tongues",
+        "srd51:2014:mechanic:monster-saves-skills-and-defenses",
+        "srd51:2014:mechanic:attack-rolls",
+        "srd51:2014:mechanic:attunement"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Звёздный ужас: Скрытность +4, «Разговор с растениями»",
+          "Взрослый лунный дракон: атака хвостом +11",
+          "Таларит: настройка создавшим его рейгаром"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:spelljammer-ship-speed-transition",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Переход между скоростями корабля Spelljammer",
+        "en": "Spelljammer Ship Speed Transition"
+      },
+      "source": {
+        "url": "https://media.dndbeyond.com/compendium-images/errata/SAiS/SJA-Errata.pdf#page=1",
+        "title": "Wizards of the Coast · Spelljammer: Adventures in Space Errata",
+        "version": "v1.0, 2022. Astral Adventurer’s Guide, с. 17. Сверка 13.12.2026.",
+        "usage": "original-summary",
+        "terms": "Русская справка по выбранным публичным исправлениям Wizards of the Coast."
+      },
+      "text": "Корабль автоматически переходит на скорость полёта, когда оказывается в пределах 1 мили от объекта массой не менее 1 тонны. Это может быть другой корабль, крупное существо или небесное тело.\n\nКорабль на скорости полёта может разогнаться до 100 миллионов миль за 24 часа, если в пределах 1 мили нет объектов массой от 1 тонны. Обычная скорость полёта берётся из характеристик корабля.",
+      "links": [
+        "srd51:2014:mechanic:travel-pace",
+        "legacy:2014:spell:create-spelljamming-helm"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "В пределах 1 мили от объекта массой от 1 тонны корабль замедляется до скорости полёта",
+          "В свободном пространстве возможен разгон до 100 миллионов миль за 24 часа"
+        ]
+      }
+    }
+  ]
+}

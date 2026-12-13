@@ -90,6 +90,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-creature-type-spell-targets.json',
     'legacy-2014-spelljammer-character-errata.json',
     'legacy-2014-spelljammer-bestiary-errata.json',
+    'legacy-2014-spelljammer-action-speed-errata.json',
     'srd51-figurines-of-wondrous-power.json',
     'srd51-ordinary-armor.json',
     'srd51-ordinary-weapons.json',
