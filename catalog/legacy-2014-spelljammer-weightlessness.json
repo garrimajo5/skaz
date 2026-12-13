@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:spelljammer-weightless-melee",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Ближние атаки оружием в невесомости",
+        "en": "Melee Weapon Attacks in Weightlessness"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/posts/1285-building-your-character-to-survive-spelljammer",
+        "title": "D&D Beyond · Building Your Character to Survive Spelljammer Adventures",
+        "version": "Astral Adventurer’s Guide (2022), с. 21, «Weightlessness». Открытый предпросмотр Michael Galvis, 14.07.2022. Сверка 13.12.2026.",
+        "terms": "Авторское изложение правила ближней атаки оружием. Ссылка ведёт на публичный предпросмотр D&D Beyond.",
+        "usage": "original-summary"
+      },
+      "text": "В области без гравитации бросок ближней атаки оружием совершается с помехой, если у атакующего нет ни скорости плавания, ни скорости полёта и оружие не наносит колющий урон.\n\nНапример, без обеих скоростей удар булавой получает помеху, а укол рапирой не получает помеху от невесомости. Достаточно скорости плавания или скорости полёта, чтобы снять эту помеху и для булавы. Другие причины помехи по-прежнему действуют.\n\nПод водой действуют свои исключения. Например, рапира не входит в список оружия, которым можно атаковать под водой без этой помехи при отсутствии скорости плавания.",
+      "links": [
+        "legacy:2014:mechanic:spelljammer-wildspace-gravity",
+        "srd51:2014:mechanic:attack-rolls",
+        "srd51:2014:mechanic:flying-movement",
+        "srd51:2014:mechanic:climbing-swimming",
+        "srd51:2014:mechanic:underwater-combat",
+        "srd51:2014:item:mace",
+        "srd51:2014:item:rapier"
+      ],
+      "mechanic": {
+        "category": "combat",
+        "effects": [
+          "Ближняя атака оружием в невесомости: помеха к броску.",
+          "Любое из трёх исключений снимает эту помеху: скорость плавания, скорость полёта или колющий урон оружия."
+        ]
+      }
+    }
+  ]
+}
