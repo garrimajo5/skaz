@@ -21,7 +21,7 @@ test('Old Croaker retains cold immunity, swallow timing and one-target limit', (
   assert.match(croaker.text,/Иммунитет к урону холодом/);
   assert.match(croaker.text,/опутывает её до конца захвата, СЛ высвобождения 13.*другую цель укусить нельзя/);
   assert.match(croaker.text,/удерживаемую цель Среднего размера или меньше.*заканчивает захват.*полностью укрыта.*В начале каждого хода Квакуна.*10 \(3к6\).*одна цель/);
-  assert.match(croaker.text,/после гибели.*5 футов перемещения.*ничком/iu);
+  assert.match(croaker.text,/после гибели.*5 футов перемещения. При выходе.*ничком/iu);
 });
 
 test('the undead swarm preserves its poison defenses, health threshold and full poison damage', () => {
@@ -33,7 +33,7 @@ test('the undead swarm preserves its poison defenses, health threshold and full 
   });
   assert.match(swarm.text,/Иммунитет к урону ядом.*Отравление/);
   assert.match(swarm.text,/не восстанавливает хиты и не получает временные хиты.*без воздуха, еды, питья и сна/);
-  assert.match(swarm.text,/\+6 к попаданию, досягаемость 0 футов.*7 \(2к6\).*18 хитах или меньше.*3 \(1к6\).*СЛ 10.*14 \(4к6\).*половина при успехе/);
+  assert.match(swarm.text,/\+6 к попаданию, досягаемость 0 футов.*7 \(2к6\).*у роя осталось не больше половины максимума хитов.*18 при максимуме 36.*3 \(1к6\).*СЛ 10.*14 \(4к6\).*половина при успехе/);
 });
 
 test('two adventure stat blocks keep vanilla base entries and play state intact', t => {
