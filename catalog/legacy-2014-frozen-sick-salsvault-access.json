@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-sealed-entrance",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Обледеневший вход в Салсволт",
+        "en": "Salsvault Sealed Entrance"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#SealedEntrance",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), Sealed Entrance, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя. Параметры относятся к указанным объектам и сценам."
+      },
+      "text": "Особое правило для промёрзшего входа снаружи. Дверь можно открыть проверкой Силы СЛ 15. Другой способ — нанести запирающему льду 10 дробящего урона или урона огнём. Если вход освободили дробящим уроном, два оживлённых доспеха из S3 переходят в S1 и атакуют вошедших персонажей.\n\nДля обычных запертых дверей внутри Салсволта действуют отдельные правила.",
+      "links": [
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:monster:animated-armor",
+        "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-stone-objects"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Внешний вход: проверка Силы СЛ 15 или 10 дробящего либо огненного урона льду.",
+          "Дробящий урон при открытии предупреждает два оживлённых доспеха."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-stone-objects",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Каменные двери, стены и сундуки Салсволта",
+        "en": "Salsvault Stone Doors Walls and Chests"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#SalsvaultFeatures",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), Salsvault Features · Chests, Doors and Walls; S17 · Ferol’s Keys, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя. Параметры относятся к указанным объектам и сценам."
+      },
+      "text": "У каждой каменной двери, встроенного сундука и каждого участка стены длиной 10 футов КД 17 и 27 хитов. Они сопротивляются дробящему, колющему и рубящему урону. Иммунитет к урону ядом и психическому урону. «Обнаружение магии» показывает слабую ауру Ограждения.\n\nЕсли дверь или сундук заперты, замок можно открыть инструментами вора при успешной проверке Ловкости СЛ 15. Силой их открывают успешной проверкой СЛ 18. У Ферола Сала два ключа. Один подходит к дверям Салсволта, другой к встроенным сундукам.",
+      "links": [
+        "srd51:2014:spell:detect-magic",
+        "legacy:2014:monster:wildemount-ferol-sal",
+        "srd51:2014:mechanic:ability-checks",
+        "legacy:2014:mechanic:wildemount-frozen-sick-sealed-entrance"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "КД 17, 27 хитов на дверь, сундук или 10 футов стены.",
+          "Замок: Ловкость СЛ 15 с инструментами вора или Сила СЛ 18.",
+          "Два отдельных ключа Ферола: двери и встроенные сундуки."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-aeorian-robes",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Эйорианские одеяния Салсволта",
+        "en": "Salsvault Aeorian Robes"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#SalsvaultFeatures",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), Salsvault Features · Aeorian Robes; S7, S8, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя. Параметры относятся к указанным объектам и сценам."
+      },
+      "text": "Стиль древних одеяний можно узнать успешной проверкой Интеллекта (История) СЛ 12. Зомби и конструкты Салсволта не нападают на персонажа в целых эйорианских одеяниях, пока этот персонаж не нападает первым. Правило относится к этим существам внутри комплекса.\n\nВ S7 целое одеяние лежит в одном из сундуков под кроватями. В S8 его можно найти при обыске обломков и успешной проверке Мудрости (Внимательность) СЛ 14.",
+      "links": [
+        "srd51:2014:mechanic:skills-and-abilities",
+        "srd51:2014:monster:zombie",
+        "srd51:2014:monster:animated-armor"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Интеллект (История) СЛ 12 узнаёт стиль.",
+          "Здешние зомби и конструкты не атакуют носителя, пока он сам не нападёт первым.",
+          "В S8 поиск одеяния требует Внимательности СЛ 14."
+        ]
+      }
+    }
+  ]
+}
