@@ -1,0 +1,898 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "article": {
+    "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
+    "sha256": "a37b7f2d4d202a3b0293470b510421fb8675c17ef250937621322981adfac9b4"
+  },
+  "catalogueBasis": {
+    "version": "3245564",
+    "reviewedCount": 2260,
+    "comparison": "exact English name or stable-ID slug; edition identity remains a separate check"
+  },
+  "linkObservations": [
+    {
+      "providerId": 17045,
+      "slug": "veteran",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/17045-veteran",
+      "kind": "monsters",
+      "locationAnchors": [
+        "JollyDwarf",
+        "MysteryinPalebankVillage"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:veteran",
+          "name": "Veteran",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=403",
+          "version": "5.1; checked 2026-10-20; skaz common NPCs v1"
+        }
+      ]
+    },
+    {
+      "providerId": 17007,
+      "slug": "scout",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/17007-scout",
+      "kind": "monsters",
+      "locationAnchors": [
+        "EiselcrossEncountersLevels14",
+        "OrvoMustave",
+        "UrgonsCabin"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:scout",
+          "name": "Scout",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=401",
+          "version": "5.1; checked 2026-10-20; skaz common NPCs v1"
+        }
+      ]
+    },
+    {
+      "providerId": 17035,
+      "slug": "thug",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/17035-thug",
+      "kind": "monsters",
+      "locationAnchors": [
+        "TulgisCabin"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:thug",
+          "name": "Thug",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=402",
+          "version": "5.1; checked 2026-10-20; skaz common NPCs v1"
+        }
+      ]
+    },
+    {
+      "providerId": 17062,
+      "slug": "wolf",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/17062-wolf",
+      "kind": "monsters",
+      "locationAnchors": [
+        "TulgisCabin"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:wolf",
+          "name": "Wolf",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=393",
+          "version": "5.1; checked 2026-10-19; skaz encounters subset v1"
+        }
+      ]
+    },
+    {
+      "providerId": 744316,
+      "slug": "hulil-lutan",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/744316-hulil-lutan",
+      "kind": "monsters",
+      "locationAnchors": [
+        "C6HulilsCavern",
+        "CroakerCave",
+        "FrontShopArea",
+        "HulilsCavernDevelopment",
+        "JollyDwarf",
+        "WhatHulilKnows",
+        "WhatTulgiKnows"
+      ],
+      "exact": []
+    },
+    {
+      "providerId": 5225,
+      "slug": "dagger-1",
+      "sourceUrl": "https://www.dndbeyond.com/magic-items/5225-dagger-1",
+      "kind": "magic-items",
+      "locationAnchors": [
+        "TulgisCabinTreasure"
+      ],
+      "exact": []
+    },
+    {
+      "providerId": 16798,
+      "slug": "bandit",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/16798-bandit",
+      "kind": "monsters",
+      "locationAnchors": [
+        "C2TrainingPool",
+        "FrontShopArea",
+        "UttolotBandits"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:bandit",
+          "name": "Bandit",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=396",
+          "version": "5.1; checked 2026-10-20; skaz common NPCs v1"
+        }
+      ]
+    },
+    {
+      "providerId": 744327,
+      "slug": "old-croaker",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/744327-old-croaker",
+      "kind": "monsters",
+      "locationAnchors": [
+        "C5OldCroakersPool",
+        "GiantIceFrogs"
+      ],
+      "exact": []
+    },
+    {
+      "providerId": 16884,
+      "slug": "giant-frog",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/16884-giant-frog",
+      "kind": "monsters",
+      "locationAnchors": [
+        "C2TrainingPool",
+        "GiantIceFrogs"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:giant-frog",
+          "name": "Giant Frog",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=376",
+          "version": "5.1; checked 2026-12-01; skaz giant beasts v1"
+        }
+      ]
+    },
+    {
+      "providerId": 17028,
+      "slug": "swarm-of-bats",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/17028-swarm-of-bats",
+      "kind": "monsters",
+      "locationAnchors": [
+        "C3BatCavern"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:swarm-of-bats",
+          "name": "Swarm of Bats",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=389",
+          "version": "5.1; checked 2026-12-01; skaz swarms v1"
+        }
+      ]
+    },
+    {
+      "providerId": 16896,
+      "slug": "giant-toad",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/16896-giant-toad",
+      "kind": "monsters",
+      "locationAnchors": [
+        "C5OldCroakersPool"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:giant-toad",
+          "name": "Giant Toad",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=380",
+          "version": "5.1; checked 2026-12-01; skaz giant beasts v1"
+        }
+      ]
+    },
+    {
+      "providerId": 16836,
+      "slug": "cult-fanatic",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/16836-cult-fanatic",
+      "kind": "monsters",
+      "locationAnchors": [
+        "C6HulilsCavern"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:cult-fanatic",
+          "name": "Cult Fanatic",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=398",
+          "version": "5.1; checked 2026-10-20; skaz NPC casters v1"
+        }
+      ]
+    },
+    {
+      "providerId": 744330,
+      "slug": "raegrin-mau",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/744330-raegrin-mau",
+      "kind": "monsters",
+      "locationAnchors": [
+        "C6HulilsCavern",
+        "HulilsCavernDevelopment"
+      ],
+      "exact": []
+    },
+    {
+      "providerId": 16835,
+      "slug": "cultist",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/16835-cultist",
+      "kind": "monsters",
+      "locationAnchors": [
+        "C6HulilsCavern"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:cultist",
+          "name": "Cultist",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=398",
+          "version": "5.1; checked 2026-10-20; skaz common NPCs v1"
+        }
+      ]
+    },
+    {
+      "providerId": 4839,
+      "slug": "arrows-1",
+      "sourceUrl": "https://www.dndbeyond.com/magic-items/4839-arrows-1",
+      "kind": "magic-items",
+      "locationAnchors": [
+        "HulilsCavernTreasure"
+      ],
+      "exact": []
+    },
+    {
+      "providerId": 16829,
+      "slug": "commoner",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/16829-commoner",
+      "kind": "monsters",
+      "locationAnchors": [
+        "JollyDwarf"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:commoner",
+          "name": "Commoner",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=398",
+          "version": "5.1; checked 2026-10-20; skaz NPC roles v1"
+        }
+      ]
+    },
+    {
+      "providerId": 17053,
+      "slug": "werebear",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/17053-werebear",
+      "kind": "monsters",
+      "locationAnchors": [
+        "VoyageoftheRemorhaz"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:werebear",
+          "name": "Werebear",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=326",
+          "version": "5.1; checked 2026-12-02; skaz humanoids v1"
+        }
+      ]
+    },
+    {
+      "providerId": 78,
+      "slug": "rope-silk-50-feet",
+      "sourceUrl": "https://www.dndbeyond.com/equipment/78-rope-silk-50-feet",
+      "kind": "equipment",
+      "locationAnchors": [
+        "BertronsYurt"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:item:silk-rope-50-feet",
+          "name": "Rope, silk (50 feet)",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=68",
+          "version": "5.1; checked 2026-12-11; с. 66–70"
+        }
+      ]
+    },
+    {
+      "providerId": 26,
+      "slug": "blanket",
+      "sourceUrl": "https://www.dndbeyond.com/equipment/26-blanket",
+      "kind": "equipment",
+      "locationAnchors": [
+        "BertronsYurt"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:item:blanket",
+          "name": "Blanket",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+          "version": "5.1; checked 2026-12-11; с. 66–70"
+        }
+      ]
+    },
+    {
+      "providerId": 46,
+      "slug": "grappling-hook",
+      "sourceUrl": "https://www.dndbeyond.com/equipment/46-grappling-hook",
+      "kind": "equipment",
+      "locationAnchors": [
+        "BertronsYurt"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:item:grappling-hook",
+          "name": "Grappling hook",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=69",
+          "version": "5.1; checked 2026-12-11; с. 66–70"
+        }
+      ]
+    },
+    {
+      "providerId": 16947,
+      "slug": "mage",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/16947-mage",
+      "kind": "monsters",
+      "locationAnchors": [
+        "EiselcrossEncountersLevels14",
+        "TheBuyer"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:mage",
+          "name": "Mage",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=400",
+          "version": "5.1; checked 2026-10-20; skaz NPC casters v1"
+        }
+      ]
+    },
+    {
+      "providerId": 17108,
+      "slug": "faerie-dragon-older",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/17108-faerie-dragon-older",
+      "kind": "monsters",
+      "locationAnchors": [
+        "TheBuyer"
+      ],
+      "exact": []
+    },
+    {
+      "providerId": 17002,
+      "slug": "saber-toothed-tiger",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/17002-saber-toothed-tiger",
+      "kind": "monsters",
+      "locationAnchors": [
+        "EiselcrossEncountersLevels14"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:saber-toothed-tiger",
+          "name": "Saber-Toothed Tiger",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=388",
+          "version": "5.1; checked 2026-12-01; skaz final base beasts v1"
+        }
+      ]
+    },
+    {
+      "providerId": 16913,
+      "slug": "griffon",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/16913-griffon",
+      "kind": "monsters",
+      "locationAnchors": [
+        "EiselcrossEncountersLevels14"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:griffon",
+          "name": "Griffon",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=318",
+          "version": "5.1; checked 2026-12-02; skaz hybrid predators v1"
+        }
+      ]
+    },
+    {
+      "providerId": 17196,
+      "slug": "revenant",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/17196-revenant",
+      "kind": "monsters",
+      "locationAnchors": [
+        "EiselcrossEncountersLevels14"
+      ],
+      "exact": [
+        {
+          "id": "legacy:2014:monster:pota-supplement-revenant",
+          "name": "Revenant",
+          "source": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=29",
+          "version": "D&D 5e 2014, Online Supplement v1.0 от 08.04.2015, с. 29"
+        }
+      ]
+    },
+    {
+      "providerId": 17058,
+      "slug": "white-dragon-wyrmling",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/17058-white-dragon-wyrmling",
+      "kind": "monsters",
+      "locationAnchors": [
+        "EiselcrossEncountersLevels14"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:white-dragon-wyrmling",
+          "name": "White Dragon Wyrmling",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=290",
+          "version": "5.1; checked 2026-10-20; skaz srd51-chromatic-young v1"
+        }
+      ]
+    },
+    {
+      "providerId": 17195,
+      "slug": "young-remorhaz",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/17195-young-remorhaz",
+      "kind": "monsters",
+      "locationAnchors": [
+        "EiselcrossEncountersLevels14"
+      ],
+      "exact": []
+    },
+    {
+      "providerId": 16932,
+      "slug": "ice-mephit",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/16932-ice-mephit",
+      "kind": "monsters",
+      "locationAnchors": [
+        "ApproachingSalsvault"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:ice-mephit",
+          "name": "Ice Mephit",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=331",
+          "version": "5.1; checked 2026-12-01; skaz mephits v1"
+        }
+      ]
+    },
+    {
+      "providerId": 744310,
+      "slug": "ferol-sal",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/744310-ferol-sal",
+      "kind": "monsters",
+      "locationAnchors": [
+        "Chests",
+        "DoorsAndWalls",
+        "S17FerolsLaboratory",
+        "Undead"
+      ],
+      "exact": []
+    },
+    {
+      "providerId": 16786,
+      "slug": "animated-armor",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/16786-animated-armor",
+      "kind": "monsters",
+      "locationAnchors": [
+        "S3AnimatedArmorLaboratory"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:animated-armor",
+          "name": "Animated Armor",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=263",
+          "version": "5.1; checked 2026-10-20; skaz animated objects v1"
+        }
+      ]
+    },
+    {
+      "providerId": 17077,
+      "slug": "zombie",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/17077-zombie",
+      "kind": "monsters",
+      "locationAnchors": [
+        "RescueMission",
+        "S12DiningHall",
+        "S14SouthHall",
+        "S6NorthHall",
+        "S9ZombieDorm"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:zombie",
+          "name": "Zombie",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=356",
+          "version": "5.1; checked 2026-10-19; skaz encounters subset v1"
+        }
+      ]
+    },
+    {
+      "providerId": 17000,
+      "slug": "rug-of-smothering",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/17000-rug-of-smothering",
+      "kind": "monsters",
+      "locationAnchors": [
+        "S8RuinedDorm"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:rug-of-smothering",
+          "name": "Rug of Smothering",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=264",
+          "version": "5.1; checked 2026-10-20; skaz animated objects v1"
+        }
+      ]
+    },
+    {
+      "providerId": 744338,
+      "slug": "swarm-of-undead-snakes",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/744338-swarm-of-undead-snakes",
+      "kind": "monsters",
+      "locationAnchors": [
+        "FerolSalsChamberChest"
+      ],
+      "exact": []
+    },
+    {
+      "providerId": 17030,
+      "slug": "swarm-of-poisonous-snakes",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/17030-swarm-of-poisonous-snakes",
+      "kind": "monsters",
+      "locationAnchors": [
+        "FerolSalsChamberChest"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:swarm-of-poisonous-snakes",
+          "name": "Swarm of Poisonous Snakes",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=390",
+          "version": "5.1; checked 2026-12-01; skaz mixed swarms v1"
+        }
+      ]
+    },
+    {
+      "providerId": 744300,
+      "slug": "animated-knife",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/744300-animated-knife",
+      "kind": "monsters",
+      "locationAnchors": [
+        "S11Kitchen"
+      ],
+      "exact": []
+    },
+    {
+      "providerId": 16865,
+      "slug": "flying-sword",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/16865-flying-sword",
+      "kind": "monsters",
+      "locationAnchors": [
+        "S11Kitchen",
+        "S15AnimatedWeaponStorage"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:flying-sword",
+          "name": "Flying Sword",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=264",
+          "version": "5.1; checked 2026-10-20; skaz animated objects v1"
+        }
+      ]
+    },
+    {
+      "providerId": 16888,
+      "slug": "giant-octopus",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/16888-giant-octopus",
+      "kind": "monsters",
+      "locationAnchors": [
+        "S13DrownedLibrary"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:giant-octopus",
+          "name": "Giant Octopus",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=377",
+          "version": "5.1; checked 2026-12-01; skaz aquatic beasts v1"
+        }
+      ]
+    },
+    {
+      "providerId": 5418,
+      "slug": "spell-scroll",
+      "sourceUrl": "https://www.dndbeyond.com/magic-items/5418-spell-scroll",
+      "kind": "magic-items",
+      "locationAnchors": [
+        "DrownedLibraryTreasure"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:item:spell-scroll",
+          "name": "Spell Scroll",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=242",
+          "version": "5.1; checked 2026-12-09; skaz spell scroll v2"
+        }
+      ]
+    },
+    {
+      "providerId": 744309,
+      "slug": "damaged-flesh-golem",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/744309-damaged-flesh-golem",
+      "kind": "monsters",
+      "locationAnchors": [
+        "S16GolemLaboratory"
+      ],
+      "exact": []
+    },
+    {
+      "providerId": 16863,
+      "slug": "flesh-golem",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/16863-flesh-golem",
+      "kind": "monsters",
+      "locationAnchors": [
+        "S16GolemLaboratory"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:flesh-golem",
+          "name": "Flesh Golem",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=316",
+          "version": "5.1; checked 2026-10-20; skaz golems v1"
+        }
+      ]
+    },
+    {
+      "providerId": 17059,
+      "slug": "wight",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/17059-wight",
+      "kind": "monsters",
+      "locationAnchors": [
+        "S17FerolsLaboratory"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:wight",
+          "name": "Wight",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=354",
+          "version": "5.1; checked 2026-10-20; skaz created undead v1"
+        }
+      ]
+    },
+    {
+      "providerId": 102,
+      "slug": "alchemists-supplies",
+      "sourceUrl": "https://www.dndbeyond.com/equipment/102-alchemists-supplies",
+      "kind": "equipment",
+      "locationAnchors": [
+        "Shelves",
+        "Tables"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:item:alchemists-supplies",
+          "name": "Alchemist’s supplies",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=70",
+          "version": "5.1; checked 2026-12-11; с. 70–71"
+        }
+      ]
+    },
+    {
+      "providerId": 16879,
+      "slug": "giant-crab",
+      "sourceUrl": "https://www.dndbeyond.com/monsters/16879-giant-crab",
+      "kind": "monsters",
+      "locationAnchors": [
+        "S18DrownedCurativeLaboratory"
+      ],
+      "exact": [
+        {
+          "id": "srd51:2014:monster:giant-crab",
+          "name": "Giant Crab",
+          "source": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=374",
+          "version": "5.1; checked 2026-12-01; skaz aquatic beasts v1"
+        }
+      ]
+    },
+    {
+      "providerId": 27048,
+      "slug": "ersatz-eye",
+      "sourceUrl": "https://www.dndbeyond.com/magic-items/27048-ersatz-eye",
+      "kind": "magic-items",
+      "locationAnchors": [
+        "DrownedCurativeLaboratoryTreasure"
+      ],
+      "exact": []
+    }
+  ],
+  "openMissingMonsterStatBlocks": [
+    {
+      "providerId": 744316,
+      "slug": "hulil-lutan",
+      "url": "https://www.dndbeyond.com/monsters/744316-hulil-lutan",
+      "status": "downloaded",
+      "http": 200,
+      "sha": "dc560aba73f4b4ec1c29437699fa37a9b393077d995a11f5ef84ba6a382177fa",
+      "bytes": 285013,
+      "name": "Hulil Lutan",
+      "armorClass": 13,
+      "displayedHitPoints": 33,
+      "challenge": "2",
+      "xp": 450,
+      "sourceLabel": [
+        "Explorer's Guide to Wildemount, pg. 240"
+      ],
+      "scenarioLocations": [
+        "C6HulilsCavern",
+        "CroakerCave",
+        "FrontShopArea",
+        "HulilsCavernDevelopment",
+        "JollyDwarf",
+        "WhatHulilKnows",
+        "WhatTulgiKnows"
+      ]
+    },
+    {
+      "providerId": 744327,
+      "slug": "old-croaker",
+      "url": "https://www.dndbeyond.com/monsters/744327-old-croaker",
+      "status": "downloaded",
+      "http": 200,
+      "sha": "10a6fce0f4d108ddece515a3bcf2e75ff2086056fd3dbe6aeff4b9f2f555c655",
+      "bytes": 362415,
+      "name": "Old Croaker",
+      "armorClass": 11,
+      "displayedHitPoints": 39,
+      "challenge": "1",
+      "xp": 200,
+      "sourceLabel": [
+        "Explorer's Guide to Wildemount, pg. 240"
+      ],
+      "scenarioLocations": [
+        "C5OldCroakersPool",
+        "GiantIceFrogs"
+      ]
+    },
+    {
+      "providerId": 744330,
+      "slug": "raegrin-mau",
+      "url": "https://www.dndbeyond.com/monsters/744330-raegrin-mau",
+      "status": "downloaded",
+      "http": 200,
+      "sha": "9baaf31d690d13a39c40648c9db105e148a449b68c1da494f4bd0830927dfaa5",
+      "bytes": 261477,
+      "name": "Raegrin Mau",
+      "armorClass": 12,
+      "displayedHitPoints": 9,
+      "challenge": "1/8",
+      "xp": 25,
+      "sourceLabel": [
+        "Explorer's Guide to Wildemount, pg. 240"
+      ],
+      "scenarioLocations": [
+        "C6HulilsCavern",
+        "HulilsCavernDevelopment"
+      ]
+    },
+    {
+      "providerId": 744310,
+      "slug": "ferol-sal",
+      "url": "https://www.dndbeyond.com/monsters/744310-ferol-sal",
+      "status": "downloaded",
+      "http": 200,
+      "sha": "69bbe9c7a5fb783818f5429780e3e3059a2395c7c212e533ecdbfc36122c20b4",
+      "bytes": 309646,
+      "name": "Ferol Sal",
+      "armorClass": 14,
+      "displayedHitPoints": 45,
+      "challenge": "3",
+      "xp": 700,
+      "sourceLabel": [
+        "Explorer's Guide to Wildemount, pg. 249"
+      ],
+      "scenarioLocations": [
+        "Chests",
+        "DoorsAndWalls",
+        "S17FerolsLaboratory",
+        "Undead"
+      ]
+    },
+    {
+      "providerId": 744338,
+      "slug": "swarm-of-undead-snakes",
+      "url": "https://www.dndbeyond.com/monsters/744338-swarm-of-undead-snakes",
+      "status": "downloaded",
+      "http": 200,
+      "sha": "fc8f4505150e2ea51cdc21946468dcb98a5a13d3e06f95973806c1ae29d3160b",
+      "bytes": 283067,
+      "name": "Swarm of Undead Snakes",
+      "armorClass": 14,
+      "displayedHitPoints": 36,
+      "challenge": "2",
+      "xp": 450,
+      "sourceLabel": [
+        "Explorer's Guide to Wildemount, pg. 247"
+      ],
+      "scenarioLocations": [
+        "FerolSalsChamberChest"
+      ]
+    },
+    {
+      "providerId": 744300,
+      "slug": "animated-knife",
+      "url": "https://www.dndbeyond.com/monsters/744300-animated-knife",
+      "status": "downloaded",
+      "http": 200,
+      "sha": "a3470232a95850ef104322eab307f04d7f3b433b365c07e8f322f70b4299e3c3",
+      "bytes": 322064,
+      "name": "Animated Knife",
+      "armorClass": 17,
+      "displayedHitPoints": 12,
+      "challenge": "1/8",
+      "xp": 25,
+      "sourceLabel": [
+        "Explorer's Guide to Wildemount, pg. 248"
+      ],
+      "scenarioLocations": [
+        "S11Kitchen"
+      ]
+    },
+    {
+      "providerId": 744309,
+      "slug": "damaged-flesh-golem",
+      "url": "https://www.dndbeyond.com/monsters/744309-damaged-flesh-golem",
+      "status": "downloaded",
+      "http": 200,
+      "sha": "a72e30e52dc5de0ce3217cf6fc57068fc42f46ca46e83cfbb43eb22d57e11f84",
+      "bytes": 310961,
+      "name": "Damaged Flesh Golem",
+      "armorClass": 9,
+      "displayedHitPoints": 5,
+      "challenge": "1",
+      "xp": 200,
+      "sourceLabel": [
+        "Explorer's Guide to Wildemount, pg. 248"
+      ],
+      "scenarioLocations": [
+        "S16GolemLaboratory"
+      ],
+      "displayedHitPointsMeaning": "remaining hit points at encounter start according to S16",
+      "chapterWitness": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#S16GolemLaboratory"
+    },
+    {
+      "providerId": 17108,
+      "slug": "faerie-dragon-older",
+      "url": "https://www.dndbeyond.com/monsters/17108-faerie-dragon-older",
+      "status": "downloaded",
+      "http": 200,
+      "sha": "ac3769da9c0cea73ef616f9d3956da3b0dbf782c1e6d607d29f1629ccb33603b",
+      "bytes": 376693,
+      "name": "Faerie Dragon (Older)",
+      "armorClass": 15,
+      "displayedHitPoints": 14,
+      "challenge": "2",
+      "xp": 450,
+      "sourceLabel": [
+        "Monster Manual (2014), pg. 133"
+      ],
+      "scenarioLocations": [
+        "TheBuyer"
+      ]
+    },
+    {
+      "providerId": 17195,
+      "slug": "young-remorhaz",
+      "url": "https://www.dndbeyond.com/monsters/17195-young-remorhaz",
+      "status": "downloaded",
+      "http": 200,
+      "sha": "5e0f5b2566ea85f67a7f271b45b39b4b81b95c1c5f93954d0d6ac4e2d7b6e655",
+      "bytes": 364788,
+      "name": "Young Remorhaz",
+      "armorClass": 14,
+      "displayedHitPoints": 93,
+      "challenge": "5",
+      "xp": 1800,
+      "sourceLabel": [
+        "Monster Manual (2014), pg. 258"
+      ],
+      "scenarioLocations": [
+        "EiselcrossEncountersLevels14"
+      ]
+    }
+  ]
+}
