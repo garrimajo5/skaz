@@ -15,9 +15,9 @@ test('Tulgi has her source-specific movement and surrender at the named hit thre
  assert.deepEqual(tulgi.monster,{...thug.monster,speed:{walk:10}});
  assert.match(tulgi.text,/Хиты 32 \(5к8 \+ 10\).*скорость ходьбы 10 футов/u);
  assert.match(tulgi.text,/сражается до 10 хитов и тогда сдаётся.*волка, Иро и Джира/u);
- assert.match(tulgi.text,/рукопашные атаки.*\+4.*5 \(1к6 \+ 2\).*\+2.*100\/400 футов, одна цель/u);
+ assert.match(tulgi.text,/рукопашные атаки.*\+4.*одно существо, 5 \(1к6 \+ 2\).*\+2.*100\/400 футов, одна цель/u);
  assert.match(tulgi.text,/броску атаки по существу.*5 футов.*дееспособный союзник/u);
- assert.match(tulgi.text,/Услышав стук, Тулги отвечает криком через дверь.*Харизмы СЛ 12.*При провале она игнорирует дальнейшие слова/u);
+ assert.match(tulgi.text,/Услышав стук, Тулги отвечает криком через дверь.*Персонаж, который отвечает криком через дверь.*Харизмы СЛ 12.*При провале она игнорирует дальнейшие слова/u);
 });
 
 test('fire, smoke and locks in Tulgi’s cabin retain their separate triggers',()=>{
