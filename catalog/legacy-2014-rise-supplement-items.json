@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:item:rise-supplement-scroll-of-protection",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Свиток защиты",
+        "en": "Scroll of Protection"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2014/downloads/dnd/RiseTiamatSupplement.pdf#page=3",
+        "title": "The Rise of Tiamat · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1 от октября 2014, с. 3",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка для СКАЗ по игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Каждый свиток защищает от указанного вида существ. Прочти свиток за действие. На 5 минут вокруг тебя возникает невидимый цилиндр радиусом 5 футов и высотой 10 футов. Он движется вместе с тобой. Существа указанного вида не могут войти в цилиндр или воздействовать на то, что находится внутри.\n\nЕсли твоё перемещение поместит существо этого вида внутрь цилиндра, действие свитка заканчивается. Существо может потратить действие на проверку Харизмы СЛ 15. При успехе барьер перестаёт действовать на это существо.",
+      "links": [
+        "legacy:2014:mechanic:creature-type-and-spell-targets",
+        "srd51:2014:mechanic:ability-checks"
+      ],
+      "item": {
+        "type": "scroll",
+        "rarity": "rare",
+        "attunement": false
+      }
+    },
+    {
+      "id": "legacy:2014:item:rise-supplement-plate-armor-of-lightning-resistance",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Латы сопротивления электричеству",
+        "en": "Plate Armor of Lightning Resistance"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2014/downloads/dnd/RiseTiamatSupplement.pdf#page=2",
+        "title": "The Rise of Tiamat · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1 от октября 2014, с. 2",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка для СКАЗ по игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Настройся на эти латы. Пока ты их носишь, у тебя есть сопротивление урону электричеством. Характеристики базового доспеха указаны в карточке лат.",
+      "links": [
+        "srd51:2014:item:plate-armor",
+        "srd51:2014:item:armor-of-resistance",
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability"
+      ],
+      "item": {
+        "type": "armor",
+        "rarity": "rare",
+        "attunement": true
+      }
+    },
+    {
+      "id": "legacy:2014:item:rise-supplement-ring-of-cold-resistance",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кольцо сопротивления холоду",
+        "en": "Ring of Cold Resistance"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2014/downloads/dnd/RiseTiamatSupplement.pdf#page=3",
+        "title": "The Rise of Tiamat · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1 от октября 2014, с. 3",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка для СКАЗ по игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Кольцо с турмалином. После настройки сопротивление урону холодом действует, пока ты носишь кольцо.",
+      "links": [
+        "srd51:2014:item:ring-of-resistance",
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability"
+      ],
+      "item": {
+        "type": "ring",
+        "rarity": "rare",
+        "attunement": true
+      }
+    },
+    {
+      "id": "legacy:2014:item:rise-supplement-ring-of-poison-resistance",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кольцо сопротивления яду",
+        "en": "Ring of Poison Resistance"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2014/downloads/dnd/RiseTiamatSupplement.pdf#page=3",
+        "title": "The Rise of Tiamat · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1 от октября 2014, с. 3",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка для СКАЗ по игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Кольцо с аметистом. После настройки сопротивление урону ядом действует, пока ты носишь кольцо.",
+      "links": [
+        "srd51:2014:item:ring-of-resistance",
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability"
+      ],
+      "item": {
+        "type": "ring",
+        "rarity": "rare",
+        "attunement": true
+      }
+    }
+  ]
+}
