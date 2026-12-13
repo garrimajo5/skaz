@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:spelljammer-wildspace-air",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Воздух и удушье в Диком космосе",
+        "en": "Wildspace Air Envelopes and Suffocation"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/posts/1238-the-spelljammers-guide-to-wildspace-in-dungeons",
+        "title": "D&D Beyond · The Spelljammer’s Guide to Wildspace",
+        "version": "Mike Bernier, 29.07.2022, предпросмотр Spelljammer 5e. Сверка 13.12.2026.",
+        "terms": "Авторское русское изложение публичного предпросмотра D&D Beyond.",
+        "usage": "original-summary"
+      },
+      "text": "При выходе из пригодной для дыхания атмосферы в Дикий космос существо уносит запас воздуха на 1 минуту. Когда запас иссякнет, применяется обычное правило задержки дыхания: 1 + модификатор Телосложения минут, минимум 30 секунд.\n\nВ обычных условиях непереполненному судну хватает свежего воздуха на 120 дней. Воздух может испортиться раньше при особых обстоятельствах. Дышащие испорченным воздухом получают «Отравление» до первого вдоха свежего воздуха. Без пополнения через 120 дней после порчи воздух становится непригодным для дыхания, и начинается удушье.\n\nПри пересечении воздушных оболочек больший корабль определяет качество общего воздуха. Корабль может пополнить запас в атмосфере с пригодным для дыхания воздухом.",
+      "links": [
+        "legacy:2014:mechanic:spelljammer-wildspace-gravity",
+        "legacy:2014:spell:air-bubble",
+        "srd51:2014:mechanic:poisoned",
+        "srd51:2014:mechanic:suffocating"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "При выходе из пригодной атмосферы в Дикий космос личный запас воздуха — 1 минута",
+          "Обычные пороги для судна — 120 дней до порчи и ещё 120 дней до удушья",
+          "Качество общей оболочки определяет больший корабль"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:spelljammer-wildspace-gravity",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Гравитация и дрейф в Диком космосе",
+        "en": "Wildspace Gravity Planes and Drifting"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/posts/1238-the-spelljammers-guide-to-wildspace-in-dungeons",
+        "title": "D&D Beyond · The Spelljammer’s Guide to Wildspace",
+        "version": "Mike Bernier, 29.07.2022, предпросмотр Spelljammer 5e. Сверка 13.12.2026.",
+        "terms": "Авторское русское изложение публичного предпросмотра D&D Beyond.",
+        "usage": "original-summary"
+      },
+      "text": "В корабельной воздушной оболочке направление «вниз» обращено к плоскости, проходящей вдоль горизонтальной оси судна. Стоять можно на палубе и на нижней стороне корпуса. Когда два корабля соприкасаются, плоскость корабля с бо́льшим числом хитов начинает действовать и на второй. Одного пересечения воздушных оболочек для этого недостаточно.\n\nНезакреплённое существо или предмет без опоры дрейфует внутри воздушной оболочки к её заднему краю, против движения корабля. Скорость дрейфа — 10 футов в минуту.",
+      "links": [
+        "legacy:2014:mechanic:spelljammer-ship-speed-transition",
+        "legacy:2014:mechanic:spelljammer-wildspace-air",
+        "srd51:2014:mechanic:falling",
+        "srd51:2014:spell:fly"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Гравитационные плоскости взаимодействуют при контакте кораблей",
+          "Дрейф без опоры — 10 футов в минуту"
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:spelljammer-helm-and-pilots",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Магический руль и дуэль пилотов Spelljammer",
+        "en": "Spelljamming Helm and Pilot Duels"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/posts/1285-building-your-character-to-survive-spelljammer",
+        "title": "D&D Beyond · Building Your Character to Survive Spelljammer Adventures",
+        "version": "Michael Galvis, 14.07.2022, предпросмотр Spelljammer 5e. Сверка 13.12.2026.",
+        "terms": "Авторское русское изложение публичного предпросмотра D&D Beyond.",
+        "usage": "original-summary"
+      },
+      "text": "Пилот космического корабля — заклинатель, который управляет судном через магический руль. В корабельном бою пилот может вызвать рулевого другого судна на дуэль. В ней нужно пройти одну или несколько проверок Телосложения. Победа прекращает связь соперника с его кораблём, и он временно теряет управление.\n\nДетали создания руля и общий порядок настройки есть в связанных карточках. Точную процедуру дуэли и срок потери управления сверяй по книге.",
+      "links": [
+        "legacy:2014:mechanic:spelljammer-ship-speed-transition",
+        "legacy:2014:spell:create-spelljamming-helm",
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:attunement"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "В роли пилота выступает заклинатель",
+          "Одна или несколько проверок Телосложения в дуэли пилотов"
+        ]
+      }
+    }
+  ]
+}
