@@ -14,6 +14,8 @@ test('Frozen Sick keeps the ice frog and both Uttolot profiles distinct from the
   const ordinaryBandit = read('srd51-common-npcs').entries.find(entry => entry.id === dwarf.links[0]);
   assert.deepEqual(frog.monster, ordinaryFrog.monster);
   assert.match(frog.text, /невосприимчив к урону холодом/u);
+  assert.match(frog.text, /Проглатывание — отдельное действие.*один раз атакует укусом удерживаемую ею цель/u);
+  assert.match(frog.text, /не нападать или прекратить начатую атаку/u);
   assert.match(frog.text, /9 хитах или меньше.*СЛ 15.*мышью даёт преимущество/u);
   assert.match(frog.text, /незамеченная лягушка застаёт врасплох/i);
   assert.match(frog.source.url, /#GiantIceFrogs$/);
@@ -21,6 +23,7 @@ test('Frozen Sick keeps the ice frog and both Uttolot profiles distinct from the
     assert.deepEqual(entry.monster, ordinaryBandit.monster);
     assert.match(entry.source.url, /#UttolotBandits$/);
     assert.match(entry.text, /Тёмное зрение 60 футов/u);
+    assert.match(entry.text, /как только замечает их.*половина хитов или меньше, он убегает из пещер/u);
   }
   assert.notEqual(dwarf.id, elf.id);
   assert.match(dwarf.text, /Сопротивляется урону ядом и делает спасброски против яда с преимуществом/u);
