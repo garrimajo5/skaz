@@ -14,12 +14,12 @@ test('the Wildspace previews separate breathing, contact gravity and piloting', 
   assert.equal(air.source.url, 'https://www.dndbeyond.com/posts/1238-the-spelljammers-guide-to-wildspace-in-dungeons');
   assert.equal(gravity.source.url, air.source.url);
   assert.equal(piloting.source.url, 'https://www.dndbeyond.com/posts/1285-building-your-character-to-survive-spelljammer');
-  assert.match(air.text, /запас иссякнет.*1 \+ модификатор Телосложения минут, минимум 30 секунд/);
-  assert.match(air.text, /судно не переполнено.*120 дней.*Отравление.*Ещё через 120 дней.*удушье/);
+  assert.match(air.text, /из пригодной для дыхания атмосферы в Дикий космос.*на 1 минуту.*запас иссякнет.*1 \+ модификатор Телосложения минут, минимум 30 секунд/);
+  assert.match(air.text, /непереполненному судну.*120 дней.*испортиться раньше.*Отравление.*120 дней после порчи.*удушье/);
   assert.match(air.text, /пересечении воздушных оболочек больший корабль определяет качество/);
-  assert.match(gravity.text, /соприкосновении двух кораблей.*бо́льшим числом хитов.*пересечения воздушных оболочек для этого недостаточно/);
-  assert.match(gravity.text, /к её заднему краю со скоростью 10 футов в минуту/);
-  assert.match(piloting.text, /Пилот космического корабля — заклинатель.*проверки Телосложения.*временно лишает его управления/);
+  assert.match(gravity.text, /вдоль горизонтальной оси судна.*корабля соприкасаются.*бо́льшим числом хитов.*пересечения воздушных оболочек для этого недостаточно/);
+  assert.match(gravity.text, /к её заднему краю, против движения корабля.*10 футов в минуту/);
+  assert.match(piloting.text, /Пилот космического корабля — заклинатель.*одну или несколько проверок Телосложения.*с его кораблём.*временно теряет управление/);
   assert.match(piloting.text, /Точную процедуру дуэли и срок потери управления сверяй по книге/);
   assert.ok(cards.every(isReviewedCatalogEntry));
 });
