@@ -45,15 +45,16 @@ test('Yuan-ti preserves innate spell limits, shape restrictions, and reach and a
     size:'large', type:'monstrosity', armorClass:15, hitPoints:127, speed:{walk:40},
     abilities:{str:19,dex:16,con:17,int:17,wis:15,cha:18},challenge:'7',xp:2900,
   });
-  assert.match(yuanTi.text, /Врождённая магия работает только в истинной форме.*СЛ 15.*только на змей.*3 раза в день.*1 раз в день/);
+  assert.match(yuanTi.text, /Врождённая магия работает только в истинной форме.*СЛ 15.*только на змей.*3 раза в день.*«Ужас» — 1 раз в день/);
   assert.match(yuanTi.text, /две дальнобойные или три рукопашные атаки.*по одному разу/);
-  assert.match(yuanTi.text, /Сдавливание: \+7, 10 футов.*СЛ освобождения 14.*опутана до конца захвата/);
-  assert.match(yuanTi.text, /Длинный лук только в истинной форме: \+6, 150\/600 футов.*12 \(2к8 \+ 3\).*10 \(3к6\)/);
+  assert.match(yuanTi.text, /Сдавливание, рукопашная атака оружием: \+7, 10 футов.*СЛ освобождения 14.*опутана до конца захвата/);
+  assert.match(yuanTi.text, /Длинный лук только в истинной форме, дальнобойная атака оружием: \+6, 150\/600 футов.*12 \(2к8 \+ 3\).*10 \(3к6\)/);
 });
 
 test('the familiar has independent bond and magic resistance ranges while retaining the original sting', () => {
   assert.match(familiar.text, /с согласным спутником.*до 1 мили.*10 футов.*Сопротивление магии.*разорвать связь/);
-  assert.match(familiar.text, /Телосложения СЛ 11.*на 1 час.*на 5 и более.*теряет сознание.*действие другого существа по пробуждению/);
+  assert.match(familiar.text, /При попадании жала.*Телосложения СЛ 11.*на 1 час.*на 5 и более.*теряет сознание.*другое существо действием расталкивает/);
+  assert.match(familiar.text, /магически общаться телепатией с существом в пределах 100 футов/);
   assert.equal(familiar.links.some(id => id.includes(':spell:')), false);
 });
 
@@ -82,6 +83,9 @@ test('adding the two Rise cards preserves installed cards and provides all eleve
       const {entry:target} = reader.lookup(new URLSearchParams({id:link.id}));
       assert.equal(target.ruleset, '5e-2014');
       assert.ok(target.text.trim());
+      if (target.id === 'srd51:2014:spell:fear' || (target.id === 'srd51:2014:mechanic:poisoned' && card === yuanTi)) {
+        assert.ok(card.text.includes('«' + target.name.ru + '»'));
+      }
     }
     for (const q of Object.values(card.name)) {
       const result = reader.search(new URLSearchParams({
