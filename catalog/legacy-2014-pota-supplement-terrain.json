@@ -1,0 +1,176 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:monster:pota-supplement-fire-snake",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Огненная змея",
+        "en": "Fire Snake"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=17",
+        "title": "Princes of the Apocalypse · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1.0 от 08.04.2015, с. 17",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка для СКАЗ по игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Средний элементаль, нейтрально-злой. КД 14 от природного доспеха, хиты 22 (5к8). Тёмное зрение 60 футов, пассивное Восприятие 10. Понимает Игнан, говорить не может. Уязвима к холоду, невосприимчива к огню. Сопротивляется дробящему, колющему и рубящему урону от немагического оружия.\n\nРаскалённое тело причиняет существу 3 (1к6) урона огнём, когда оно касается змеи или попадает по ней рукопашной атакой с расстояния до 5 футов.\n\nЗа мультиатаку змея один раз кусает и один раз бьёт хвостом. У обеих атак +3 к попаданию, досягаемость 5 футов и одна цель. Укус наносит 3 (1к4 + 1) колющего и 3 (1к6) урона огнём. Хвост наносит 3 (1к4 + 1) дробящего и 3 (1к6) урона огнём.",
+      "links": [
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability",
+        "srd51:2014:mechanic:attack-rolls"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "elemental",
+        "armorClass": 14,
+        "hitPoints": 22,
+        "speed": {
+          "walk": 30
+        },
+        "abilities": {
+          "str": 12,
+          "dex": 14,
+          "con": 11,
+          "int": 7,
+          "wis": 10,
+          "cha": 8
+        },
+        "challenge": "1",
+        "xp": 200
+      }
+    },
+    {
+      "id": "legacy:2014:monster:pota-supplement-galeb-duhr",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Галеб дур",
+        "en": "Galeb Duhr"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=17",
+        "title": "Princes of the Apocalypse · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1.0 от 08.04.2015, с. 17",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка для СКАЗ по игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Средний элементаль, нейтральный. КД 16 от природного доспеха, хиты 85 (9к8 + 45). Ходьба 15 футов, при перекатывании 30 футов, при перекатывании вниз по склону 60 футов. Тёмное зрение и чувство вибрации по 60 футов. Пассивное Восприятие 11. Говорит на Терране. Яд как урон не действует. Иммунитет к истощению, параличу, отравлению и окаменению. Сопротивляется дробящему, колющему и рубящему урону от немагического оружия. Пока галеб дур неподвижен, его невозможно отличить от обычного валуна.\n\nУдар: рукопашная атака оружием +8, одна цель в пределах 5 футов. Урон при попадании — 12 (2к6 + 5) дробящего. Если галеб дур в тот же ход прокатился прямо к цели хотя бы 20 футов до попадания ударом, цель получает дополнительно 7 (2к6) дробящего урона. Если цель — существо, оно также бросает спасбросок Силы СЛ 16 и падает при провале.\n\nРаз в день действием магически оживляет до двух видимых валунов не дальше 60 футов. У каждого такой же статблок, но Интеллект и Харизма равны 1, он невосприимчив к очарованию и испугу и сам не оживляет валуны. Оживление длится, пока галеб дур поддерживает концентрацию как на заклинании, максимум 1 минуту.",
+      "links": [
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability",
+        "srd51:2014:mechanic:prone",
+        "srd51:2014:mechanic:concentration",
+        "srd51:2014:mechanic:frightened",
+        "srd51:2014:mechanic:charmed",
+        "srd51:2014:mechanic:paralyzed",
+        "srd51:2014:mechanic:petrified",
+        "srd51:2014:mechanic:exhaustion",
+        "srd51:2014:mechanic:poisoned"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "elemental",
+        "armorClass": 16,
+        "hitPoints": 85,
+        "speed": {
+          "walk": 15
+        },
+        "abilities": {
+          "str": 20,
+          "dex": 14,
+          "con": 20,
+          "int": 11,
+          "wis": 12,
+          "cha": 11
+        },
+        "challenge": "6",
+        "xp": 2300
+      }
+    },
+    {
+      "id": "legacy:2014:monster:pota-supplement-gnoll-pack-lord",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Вожак стаи гноллов",
+        "en": "Gnoll Pack Lord"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=18",
+        "title": "Princes of the Apocalypse · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1.0 от 08.04.2015, с. 18",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка для СКАЗ по игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Средний гуманоид (гнолл), хаотично-злой. КД 15 даёт кольчужная рубаха. Хиты 49 (9к8 + 9). Тёмное зрение 60 футов, пассивное Восприятие 10, говорит на гнолльем.\n\nЕсли в свой ход вожак снижает хиты существа до 0 рукопашной атакой, он может бонусным действием пройти до половины своей скорости и укусить.\n\nВ мультиатаке вожак дважды атакует глефой или длинным луком и подстрекает к бойне, если умение доступно. Укус: +5, одна цель-существо, 5 футов, при попадании 5 (1к4 + 3) колющего. Глефа: +5, одна цель, 10 футов, 8 (1к10 + 3) рубящего. Длинный лук: +4, одна цель, дальность 150/600 футов, 6 (1к8 + 2) колющего.\n\nПодстрекательство к бойне восстанавливается на 5–6. Одно видимое вожаку существо в пределах 30 футов может реакцией сделать рукопашную атаку. Условия для существа — слышит вожака и обладает умением «Бойня» (Rampage).",
+      "links": [
+        "srd51:2014:mechanic:bonus-actions",
+        "srd51:2014:mechanic:reactions",
+        "srd51:2014:item:chain-shirt",
+        "srd51:2014:item:glaive",
+        "srd51:2014:item:longbow"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "humanoid",
+        "armorClass": 15,
+        "hitPoints": 49,
+        "speed": {
+          "walk": 30
+        },
+        "abilities": {
+          "str": 16,
+          "dex": 14,
+          "con": 13,
+          "int": 8,
+          "wis": 11,
+          "cha": 9
+        },
+        "challenge": "2",
+        "xp": 450
+      }
+    },
+    {
+      "id": "legacy:2014:monster:pota-supplement-half-ogre",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Полуогр",
+        "en": "Half-Ogre"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=19",
+        "title": "Princes of the Apocalypse · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1.0 от 08.04.2015, с. 19",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка для СКАЗ по игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Большой великан, любое хаотичное мировоззрение. КД 12 даёт шкурный доспех. Хиты 30 (4к10 + 8). Тёмное зрение 60 футов, пассивное Восприятие 9. Говорит на Общем и Великаньем.\n\nБоевой топор: рукопашная атака оружием +5, досягаемость 5 футов, одна цель. При попадании одной рукой наносит 12 (2к8 + 3) рубящего урона, двумя руками — 14 (2к10 + 3) рубящего.\n\nМетательное копьё: рукопашная или дальнобойная атака оружием +5 по одной цели. Досягаемость в рукопашной 5 футов, дальность броска 30/120 футов. Попадание наносит 10 (2к6 + 3) колющего урона.",
+      "links": [
+        "srd51:2014:item:hide-armor",
+        "srd51:2014:item:battleaxe",
+        "srd51:2014:item:javelin"
+      ],
+      "monster": {
+        "size": "large",
+        "type": "giant",
+        "armorClass": 12,
+        "hitPoints": 30,
+        "speed": {
+          "walk": 30
+        },
+        "abilities": {
+          "str": 17,
+          "dex": 10,
+          "con": 14,
+          "int": 7,
+          "wis": 9,
+          "cha": 10
+        },
+        "challenge": "1",
+        "xp": 200
+      }
+    }
+  ]
+}
