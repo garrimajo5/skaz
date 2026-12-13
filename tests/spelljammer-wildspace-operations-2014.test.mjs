@@ -24,9 +24,10 @@ test('Wildspace operations distinguish the preview, the basic spell and the ship
   assert.match(fishing.text, /Сложность проверки, время попытки и результат улова/);
   assert.match(repairs.text, /Починка» накладывается за минуту касанием.*не больше 1 фута.*Утраченная магия не возвращается/);
   assert.match(repairs.text, /восстановление хитов корабля регулируются отдельным правилом/);
+  assert.match(repairs.text, /серьёзном повреждении и нехватке времени одного заговора может не хватить/);
   assert.match(weapons.text, /Некоторым орудиям требуется несколько действий.*характеристики определяются правилами конкретного орудия/);
   assert.match(weapons.text, /Всплеск действий» даёт воину ещё одно действие в его ход/);
-  assert.match(weapons.text, /баллиста, таран и два мангонеля/);
+  assert.match(weapons.text, /баллиста, тупой таран и два мангонеля/);
   const ships = read('spelljammer-source-units-2014.json').additionalSections.vessels.entries;
   assert.deepEqual(ships.find(row => row.heading === 'Hammerhead Ship').listing.components, [
     { kind: 'ballista', count: 1 }, { kind: 'blunt-ram', count: 1 }, { kind: 'mangonel', count: 2 }
@@ -67,6 +68,9 @@ test('three cards add only verified routes without rewriting existing records or
     assert.deepEqual(get(catalog, card.id).related.map(({ id }) => id), card.links);
     for (const q of Object.values(card.name)) assert.ok(search(catalog, card.kind, q).entries.some(row => row.id === card.id));
   }
+  const goodberry = get(catalog, 'srd51:2014:spell:goodberry').entry;
+  assert.ok(cards[0].links.includes(goodberry.id));
+  assert.ok(cards[0].text.includes('«' + goodberry.name.ru + '»'));
   const hidden = createCatalog(db, { visible: ({ id }) => !cardsById.has(id) });
   const replace = db.prepare('UPDATE catalog_entries SET entry_json=? WHERE id=?');
   const write = entry => replace.run(JSON.stringify(entry), entry.id);
