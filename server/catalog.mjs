@@ -276,7 +276,8 @@ const reviewedBacklinks = new Map([
   ['legacy:2014:mechanic:rise-dragon-mask-properties', 'legacy:2014:item:rise-mask-of-the-dragon-queen'],
   ['srd51:2014:item:bag-of-holding', 'srd51:2014:mechanic:extradimensional-container-gate'],
   ['srd51:2014:item:handy-haversack', 'srd51:2014:mechanic:extradimensional-container-gate'],
-  ['srd51:2014:item:portable-hole', 'srd51:2014:mechanic:extradimensional-container-gate']
+  ['srd51:2014:item:portable-hole', 'srd51:2014:mechanic:extradimensional-container-gate'],
+  ['srd51:2014:mechanic:fantasy-diseases', 'legacy:2014:mechanic:wildemount-frozen-sick-frigid-woe']
 ]);
 
 const whelmEntryId = 'srd51:2014:monster:water-elemental';
