@@ -3,7 +3,7 @@ import Casting from '../client/casting.js';
 import {createHash} from 'node:crypto';
 import {isDeepStrictEqual} from 'node:util';
 import {readFileSync} from 'node:fs';
-import { bundledCatalog, reviewedSupplementalReferences, reviewedSupplementalUpgrades, validateBundledInstall } from './bundled-catalog.mjs';
+import { bundledCatalog, reviewedSupplementalReferences, reviewedSupplementalSrdItems, reviewedSupplementalUpgrades, validateBundledInstall } from './bundled-catalog.mjs';
 import { AppError } from './state.mjs';
 
 const spellIndex=JSON.parse(readFileSync(new URL('../catalog/srd51-spells.index.json',import.meta.url),'utf8'));
@@ -238,12 +238,18 @@ function reviewedCatalogBundle() {
     ];
     const supplements = packages.flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
     supplements.push(...reviewedSupplementalReferences());
-    // The local reviewed corpus combines multiple packages and can exceed one import request.
-    for (const card of validateCatalogEntries(supplements)) {
-      if (card.source.usage !== 'original-summary' || byId.has(card.id)) {
-        throw new AppError(500, 'Пакет сводок содержит неподходящую или повторную запись');
+    // Only the explicit SRD item registry can supplement the reviewed summaries.
+    const groups = [
+      {entries: supplements, usage: 'original-summary'},
+      {entries: reviewedSupplementalSrdItems(), usage: 'cc-by-4.0', kind: 'item'},
+    ];
+    for (const {entries, usage, kind} of groups) {
+      for (const card of validateCatalogEntries(entries)) {
+        if (card.source.usage !== usage || (kind && card.kind !== kind) || byId.has(card.id)) {
+          throw new AppError(500, 'Пакет сводок содержит неподходящую или повторную запись');
+        }
+        byId.set(card.id, card);
       }
-      byId.set(card.id, card);
     }
     reviewedBundle = {byId, upgrades:[...upgrades, ...reviewedSupplementalUpgrades()]};
   }

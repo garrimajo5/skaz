@@ -178,6 +178,10 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-frozen-sick-linked-items.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }
+export function reviewedSupplementalSrdItems() {
+  const file = new URL('../catalog/srd51-frozen-sick-linked-weapons.json', import.meta.url);
+  return JSON.parse(readFileSync(file, 'utf8')).entries;
+}
 export function reviewedSupplementalUpgrades() {
   return readUpgrades('reviewed-supplemental-upgrades.json');
 }
