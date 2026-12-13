@@ -177,6 +177,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-faerie-dragon-older.json',
     'legacy-2014-frozen-sick-linked-items.json',
     'legacy-2014-frozen-sick-damaged-golem.json',
+    'legacy-2014-frozen-sick-cave-variants.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }
 export function reviewedSupplementalSrdItems() {
