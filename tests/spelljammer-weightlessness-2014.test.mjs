@@ -11,7 +11,8 @@ test('weightless weapon attacks cover the three exceptions using verified exampl
   const [card] = validateCatalog(packageFile);
   assert.equal(card.mechanic.category, 'combat');
   assert.equal(card.source.url, 'https://www.dndbeyond.com/posts/1285-building-your-character-to-survive-spelljammer');
-  assert.match(card.text, /бросок ближней атаки оружием совершается с помехой.*нет скорости плавания или полёта.*не наносит колющий урон/);
+  assert.match(card.source.version, /с. 21.*Weightlessness.*предпросмотр/);
+  assert.match(card.text, /бросок ближней атаки оружием совершается с помехой.*нет ни скорости плавания, ни скорости полёта.*не наносит колющий урон/);
   assert.match(card.text, /удар булавой получает помеху.*укол рапирой не получает помеху от невесомости/);
   assert.match(card.text, /Достаточно скорости плавания или скорости полёта.*Другие причины помехи по-прежнему действуют/);
   assert.match(card.text, /Под водой действуют свои исключения\. Например, рапира не входит в список/);
