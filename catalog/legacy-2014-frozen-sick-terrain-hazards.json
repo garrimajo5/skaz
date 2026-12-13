@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-croaker-pools",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Ледяные бассейны Пещеры Квакуна",
+        "en": "Croaker Cave Frigid Pools"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#CroakerCaveFeatures",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), Croaker Cave Features · Frigid Pools, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя. Правило относится к указанной сцене."
+      },
+      "text": "Глубина бассейна — 10 футов. При полном погружении существо совершает спасбросок Телосложения СЛ 10. При провале оно получает одну степень истощения. За каждую минуту под водой спасбросок повторяется, и каждый новый провал добавляет степень истощения. Сопротивление или иммунитет к урону холодом дают автоматический успех на этих спасбросках.\n\nЭто правило бассейнов Пещеры Квакуна. Для затопленных комнат Салсволта действуют свои условия.",
+      "links": [
+        "srd51:2014:mechanic:exhaustion",
+        "srd51:2014:mechanic:saving-throws",
+        "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-water"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Первый спасбросок при полном погружении.",
+          "Повтор за каждую минуту под водой.",
+          "Защита от урона холодом даёт автоматический успех."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-water",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Ледяная вода Салсволта",
+        "en": "Salsvault Frigid Water"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#SalsvaultFeatures",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), Salsvault Features · Water, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя. Правило относится к указанной сцене."
+      },
+      "text": "Если существо начинает свой ход в ледяной воде Салсволта, оно совершает спасбросок Телосложения СЛ 10. При провале оно получает одну степень истощения. Существа, чьи логова находятся в воде комплекса, невосприимчивы к этому эффекту.\n\nДля этого правила достаточно начать ход в воде. Условие полного погружения и минутный отсчёт относятся к бассейнам Пещеры Квакуна.",
+      "links": [
+        "srd51:2014:mechanic:exhaustion",
+        "srd51:2014:mechanic:saving-throws",
+        "legacy:2014:mechanic:wildemount-frozen-sick-croaker-pools"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Спасбросок в начале хода в ледяной воде.",
+          "Обитатели водных логов комплекса иммунны к эффекту."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-bat-cavern-floor",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Скользкий пол пещеры летучих мышей",
+        "en": "Bat Cavern Treacherous Floor"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#C3BatCavern",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), C3 · Treacherous Floor, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя. Правило относится к указанной сцене."
+      },
+      "text": "Когда существо получает урон, стоя на скользком полу пещеры летучих мышей, оно проходит проверку Ловкости (Акробатика) СЛ 10. При провале существо падает ничком. Проверка повторяется при каждом таком получении урона.",
+      "links": [
+        "srd51:2014:mechanic:prone",
+        "srd51:2014:mechanic:skills-and-abilities",
+        "srd51:2014:monster:swarm-of-bats"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Урон по стоящему на полу существу запускает проверку.",
+          "Провал Ловкости (Акробатика) СЛ 10 сбивает с ног."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-weapon-storage-floor",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Обломки склада оживлённого оружия",
+        "en": "Animated Weapon Storage Broken Weapons"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#S15AnimatedWeaponStorage",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), S15 · Animated Weapon Storage, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя. Правило относится к указанной сцене."
+      },
+      "text": "Сломанное оружие под ногами делает склад труднопроходимой местностью. Существо, которое падает ничком в этой комнате, получает 2 (1к4) колющего урона. В комнате находятся пять летающих мечей, которые атакуют вошедших персонажей.",
+      "links": [
+        "srd51:2014:mechanic:difficult-terrain",
+        "srd51:2014:mechanic:prone",
+        "srd51:2014:monster:flying-sword"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Обломки оружия создают труднопроходимую местность.",
+          "Падение ничком в комнате наносит 2 (1к4) колющего урона."
+        ]
+      }
+    }
+  ]
+}
