@@ -1,0 +1,178 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:monster:pota-supplement-grell",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Грелл",
+        "en": "Grell"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=18",
+        "title": "Princes of the Apocalypse · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1.0 от 08.04.2015, с. 18",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка по наблюдаемым игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Средняя аберрация, нейтрально-злая. Хиты 55 (10к8 + 10). Может зависать при полёте. Восприятие +4, Скрытность +6, пассивное Восприятие 14, слепое зрение 60 футов. За пределами этого радиуса слеп. Язык греллов. Иммунитет к электричеству, ослеплению и состоянию «Сбит с ног».\n\nМультиатака состоит из одной атаки щупальцами и одного удара клювом. Щупальца: рукопашная атака оружием +4, 10 футов, одно существо. Попадание наносит 7 (1к10 + 2) колющего. Цель делает спасбросок Телосложения СЛ 11. При провале она отравлена на 1 минуту и парализована, пока действует это отравление. В конце каждого своего хода цель может повторить спасбросок и завершить эффект при успехе.\n\nПри попадании щупальцами цель также попадает в захват, СЛ освобождения 15. Цель Среднего размера или меньше дополнительно опутана до конца захвата. Пока грелл удерживает такую цель, она перемещается вместе с ним. Пока длится захват, грелл бросает атаки с преимуществом против этой цели и не может атаковать щупальцами другую цель.\n\nКлюв: рукопашная атака оружием +4, 5 футов, одно существо. Урон при попадании — 7 (2к4 + 2) колющего.",
+      "links": [
+        "srd51:2014:mechanic:advantage-and-disadvantage",
+        "srd51:2014:mechanic:poisoned",
+        "srd51:2014:mechanic:paralyzed",
+        "srd51:2014:mechanic:grappled",
+        "srd51:2014:mechanic:restrained",
+        "srd51:2014:mechanic:blinded",
+        "srd51:2014:mechanic:prone"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "aberration",
+        "armorClass": 12,
+        "hitPoints": 55,
+        "speed": {
+          "walk": 10,
+          "fly": 30
+        },
+        "abilities": {
+          "str": 15,
+          "dex": 14,
+          "con": 13,
+          "int": 12,
+          "wis": 11,
+          "cha": 9
+        },
+        "challenge": "3",
+        "xp": 700
+      }
+    },
+    {
+      "id": "legacy:2014:monster:pota-supplement-hook-horror",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Крюкастый ужас",
+        "en": "Hook Horror"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=20",
+        "title": "Princes of the Apocalypse · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1.0 от 08.04.2015, с. 20",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка по наблюдаемым игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Большое чудовище, нейтральное. Природный доспех. Хиты 75 (10к10 + 20). Восприятие +3, пассивное Восприятие 13. Слепое зрение 60 футов и тёмное зрение 10 футов. Знает язык крюкастых ужасов.\n\nЭхолокация. Слепое зрение зависит от слуха и недоступно при глухоте. Крюкастый ужас получает преимущество на проверках Мудрости (Восприятие), основанных на слухе.\n\nМультиатака даёт два удара крюком. Каждый — рукопашная атака оружием +6, 10 футов, одна цель. Урон при попадании — 11 (2к6 + 4) колющего.",
+      "links": [
+        "srd51:2014:mechanic:deafened",
+        "srd51:2014:mechanic:advantage-and-disadvantage"
+      ],
+      "monster": {
+        "size": "large",
+        "type": "monstrosity",
+        "armorClass": 15,
+        "hitPoints": 75,
+        "speed": {
+          "walk": 30,
+          "climb": 30
+        },
+        "abilities": {
+          "str": 18,
+          "dex": 10,
+          "con": 15,
+          "int": 6,
+          "wis": 12,
+          "cha": 7
+        },
+        "challenge": "3",
+        "xp": 700
+      }
+    },
+    {
+      "id": "legacy:2014:monster:pota-supplement-mud-mephit",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Грязевой мефит",
+        "en": "Mud Mephit"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=26",
+        "title": "Princes of the Apocalypse · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1.0 от 08.04.2015, с. 26",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка по наблюдаемым игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Маленький элементаль, нейтрально-злой. Хиты 27 (6к6 + 6). Скрытность +3. Тёмное зрение 60 футов, пассивное Восприятие 10. Языки акван и терран. Иммунитет к яду и состоянию «Отравление». Неподвижный мефит неотличим от обычной кучи грязи.\n\nПри смерти мефита каждое существо Среднего размера или меньше не дальше 5 футов от него делает спасбросок Ловкости СЛ 11. При провале существо опутано до конца своего следующего хода.\n\nКулаки: рукопашная атака оружием +3, 5 футов, одно существо, 4 (1к6 + 1) дробящего при попадании. Грязевое дыхание восстанавливается на 6. Мефит выбирает одно существо не дальше 5 футов. Цель Среднего размера или меньше делает спасбросок Ловкости СЛ 11. При провале она опутана на 1 минуту. В конце каждого своего хода цель может повторить спасбросок, успех прекращает эффект.",
+      "links": [
+        "srd51:2014:mechanic:poisoned",
+        "srd51:2014:mechanic:restrained"
+      ],
+      "monster": {
+        "size": "small",
+        "type": "elemental",
+        "armorClass": 11,
+        "hitPoints": 27,
+        "speed": {
+          "walk": 20,
+          "fly": 20,
+          "swim": 20
+        },
+        "abilities": {
+          "str": 8,
+          "dex": 12,
+          "con": 12,
+          "int": 9,
+          "wis": 11,
+          "cha": 7
+        },
+        "challenge": "1/4",
+        "xp": 50
+      }
+    },
+    {
+      "id": "legacy:2014:monster:pota-supplement-water-weird",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Водная аномалия",
+        "en": "Water Weird"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=36",
+        "title": "Princes of the Apocalypse · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1.0 от 08.04.2015, с. 36",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка по наблюдаемым игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Большой элементаль, нейтральный. Хиты 58 (9к10 + 9). Слепое зрение 30 футов, пассивное Восприятие 10. Понимает акван, говорить не может.\n\nСопротивляется огню, а также дробящему, колющему и рубящему урону от немагического оружия. Иммунитет к яду и состояниям «Истощение», «Захват», «Паралич», «Отравление», «Опутывание», «Сбит с ног» и «Без сознания».\n\nАномалия невидима при полном погружении в воду. Она погибает, если покидает воду, к которой привязана, или если эта вода уничтожена.\n\nСдавливание: рукопашная атака оружием +5, 10 футов, одно существо. Попадание наносит 13 (3к6 + 3) дробящего. Цель Среднего размера или меньше попадает в захват (СЛ освобождения 13) и подтягивается на 5 футов к аномалии. Пока длится захват, цель опутана, аномалия пытается её утопить и не может сдавливать другую цель.",
+      "links": [
+        "srd51:2014:mechanic:damage-resistance-and-vulnerability",
+        "srd51:2014:mechanic:invisible",
+        "srd51:2014:mechanic:grappled",
+        "srd51:2014:mechanic:restrained",
+        "srd51:2014:mechanic:suffocating"
+      ],
+      "monster": {
+        "size": "large",
+        "type": "elemental",
+        "armorClass": 13,
+        "hitPoints": 58,
+        "speed": {
+          "walk": 0,
+          "swim": 60
+        },
+        "abilities": {
+          "str": 17,
+          "dex": 16,
+          "con": 13,
+          "int": 11,
+          "wis": 10,
+          "cha": 10
+        },
+        "challenge": "3",
+        "xp": 700
+      }
+    }
+  ]
+}
