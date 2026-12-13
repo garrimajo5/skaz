@@ -17,3 +17,5 @@
 ~~~sh
 node --test tests/rise-dragon-masks-2014.test.mjs
 ~~~
+
+Пять масок, общая справка и 17 внутренних переходов проверены в рабочем `78f31a0` после защищённого выпуска. [Квитанция](https://github.com/garrimajo5/skaz/issues/77#issuecomment-7677227191).
