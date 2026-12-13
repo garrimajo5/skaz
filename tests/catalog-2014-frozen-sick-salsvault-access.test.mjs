@@ -14,7 +14,7 @@ test('Salsvault keeps the frozen entrance, inner locks and their owners separate
  assert.match(entrance.text,/Силы СЛ 15.*10 дробящего урона или урона огнём.*дробящим уроном, два оживлённых доспеха из S3 переходят в S1/u);
  assert.doesNotMatch(entrance.text,/СЛ 18/u);
  assert.match(stone.text,/КД 17 и 27 хитов.*сопротивляются дробящему, колющему и рубящему урону.*Иммунитет к урону ядом и психическому урону/u);
- assert.match(stone.text,/инструментами вора.*Ловкости СЛ 15.*СЛ 18.*два ключа.*дверям Салсволта, другой к встроенным сундукам/u);
+ assert.match(stone.text,/инструментами вора.*Ловкости СЛ 15.*СЛ 18.*два мастер-ключа.*все двери Салсволта, второй все встроенные в пол сундуки/u);
  assert.ok(entrance.links.includes(stone.id)&&stone.links.includes(entrance.id));
 });
 
