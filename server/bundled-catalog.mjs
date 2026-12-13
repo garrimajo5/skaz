@@ -72,6 +72,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-redbrand-ruffians.json',
     'legacy-2014-dden1-encounters.json',
     'legacy-2014-hotdq-supplement-humanoids.json',
+    'legacy-2014-hotdq-supplement-last.json',
     'legacy-2014-eepc-genasi.json',
     'legacy-2014-eepc-other-ancestries.json',
     'legacy-2014-motm-ancestry-versions.json',
