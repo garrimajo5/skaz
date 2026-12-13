@@ -194,7 +194,7 @@ node scripts/import-catalog.mjs catalog/srd51-monsters.json --apply
 
 - size: tiny/small/medium/large/huge/gargantuan.
 - type: aberration/beast/celestial/construct/dragon/elemental/fey/fiend/giant/humanoid/monstrosity/ooze/plant/undead.
-- armorClass: целое 0–100; hitPoints: целое 1–1000000; xp: целое 0–10000000. Это технические пределы импорта, не подтверждение правил.
+- armorClass: целое 0–100; hitPoints: целое 1–1000000 и означает максимум; необязательное initialHitPoints: целое от 0 до hitPoints, если в источнике задан стартовый остаток. При добавлении как призыва начальные хиты равны этому остатку, а при его отсутствии — максимуму. xp: целое 0–10000000. Это технические пределы импорта, не подтверждение правил.
 - speed: непустой объект; допустимы walk/burrow/climb/fly/swim, целые 0–10000 футов. Порядок полей нормализуется. Отсутствующая скорость не подставляется автоматически.
 - abilities: все шесть str/dex/con/int/wis/cha, целые 1–30; фиксированный порядок хранения.
 - challenge: строка 0, 1/8, 1/4, 1/2 либо целое 1–30 в строковом виде. Числа и произвольные дроби запрещены.

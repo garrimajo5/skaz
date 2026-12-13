@@ -33,6 +33,8 @@ const SkazPlay = (()=>{
    typeof entry.text==='string'&&Boolean(entry.text.trim())&&entry.text.length<=65536&&
    Array.isArray(entry.links)&&entry.links.every(link=>typeof link==='string')&&
    Number.isInteger(monster?.armorClass)&& Number.isInteger(monster?.hitPoints)&&monster.hitPoints>=1&&monster.hitPoints<=9999&&
+   (monster.initialHitPoints===undefined||
+    (Number.isSafeInteger(monster.initialHitPoints)&&monster.initialHitPoints>=0&&monster.initialHitPoints<=monster.hitPoints))&&
    monster.speed&&typeof monster.speed==='object'&&Object.values(monster.speed).every(Number.isFinite)&&
    ['str','dex','con','int','wis','cha'].every(key=>Number.isInteger(monster.abilities?.[key]));
  }
@@ -153,8 +155,8 @@ const SkazPlay = (()=>{
   if(!canSummonEntry(entry))return;
   const snapshot={id:entry.id,ruleset:entry.ruleset,kind:entry.kind,name:entry.name,
    source:entry.source,monster:entry.monster,text:entry.text,links:entry.links};
-  const hp=snapshot.monster.hitPoints;
-  addSummon({name:snapshot.name.ru.slice(0,80).trim(),hp,maxHp:hp,entry:snapshot});
+  const {hitPoints:maxHp,initialHitPoints=maxHp}=snapshot.monster;
+  addSummon({name:snapshot.name.ru.slice(0,80).trim(),hp:initialHitPoints,maxHp,entry:snapshot});
  }
  function readSummonStatBlock(){
   const summon=activeSummon(),captured=battleKey;

@@ -622,7 +622,7 @@ const SkazCatalog = (() => {
       effect=typeof SkazSpellFacts!=='undefined'?SkazSpellFacts.summary(entry)||'':'';
     }else if(entry.monster){const m=entry.monster;
       subtitle=[monsterSizes[m.size]||m.size,monsterTypes[m.type]||m.type].filter(present).join(' · ')||'Существо';
-      add('Опасность',m.challenge);add('Класс доспеха',m.armorClass);add('Хиты (базовые)',m.hitPoints);
+      add('Опасность',m.challenge);add('Класс доспеха',m.armorClass);add(monsterHitsLabel(m),monsterHits(m));
       add('Скорость',Object.entries(movementLabels).filter(([key])=>present(m.speed?.[key])).map(([key,label])=>label+' '+m.speed[key]+' фт').join(' · '));
     }else if(equipment){
       subtitle=equipment.category;
@@ -668,7 +668,7 @@ const SkazCatalog = (() => {
   function cardSummary(entry) {
     const parts=[];
     if(entry.spell){const s=entry.spell;parts.push(s.level===0?'Заговор':`${s.level} ур`,String(s.castingTime||'').split(',')[0],s.range?.type==='feet'?s.range.feet+' фт':({self:'На себя',touch:'Касание',sight:'Видимость',unlimited:'Не ограничена',special:'Особая'}[s.range?.type]||''));if(s.ritual)parts.push('Ритуал');if(s.concentration)parts.push('Концентрация');}
-    if(entry.monster){const m=entry.monster;parts.push(monsterTypes[m.type]||m.type,`Опасность ${m.challenge}`,`КД ${m.armorClass}`,`Хиты ${m.hitPoints}`);}
+    if(entry.monster){const m=entry.monster;parts.push(monsterTypes[m.type]||m.type,`Опасность ${m.challenge}`,`КД ${m.armorClass}`,`Хиты ${monsterHits(m)}`);}
     const item=entry.item||entry.artifact;
     const equipment=SkazUI.ordinaryEquipmentFacts(item);
     if(equipment){
@@ -917,13 +917,19 @@ const SkazCatalog = (() => {
       if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
     }
   }
+  function monsterHits(monster) {
+    return monster.initialHitPoints === undefined ? monster.hitPoints : monster.initialHitPoints + ' / ' + monster.hitPoints;
+  }
+  function monsterHitsLabel(monster) {
+    return monster.initialHitPoints === undefined ? 'Хиты (базовые)' : 'Хиты (на старте / максимум)';
+  }
   function facts(entry) {
     const rows=[];
     const add=(label,value,appearance)=>rows.push(`<div${appearance?` class="catalog-fact-${appearance}"`:''}><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`);
     const school=schools;
     if(entry.mechanic)add('Раздел',mechanicCategories[entry.mechanic.category]||entry.mechanic.category);
     if(entry.spell){const x=entry.spell;add('Уровень',x.level===0?'Заговор':x.level);add('Школа',school[x.school]||x.school);add('Накладывание',x.castingTime,'primary');add('Дистанция',SkazUI.spellRange(x.range,{unit:'футов'}),'primary');add('Компоненты',x.components.join(', '));add('Длительность',x.duration);add('Концентрация',x.concentration?'Нужна':'Не нужна','primary');add('Ритуал',x.ritual?'Да':'Нет');}
-    if(entry.monster){const x=entry.monster;add('Размер',monsterSizes[x.size]||x.size);add('Тип',monsterTypes[x.type]||x.type);add('Класс доспеха',x.armorClass,'primary');add('Хиты (базовые)',x.hitPoints,'primary');add('Опасность',x.challenge,'primary');add('Опыт',x.xp);for(const [key,n] of Object.entries(x.speed))add({walk:'Скорость',climb:'Лазание',swim:'Плавание',fly:'Полёт',burrow:'Копание'}[key]||key,n+' футов');for(const [key,n] of Object.entries(x.abilities)){const mod=Math.floor((n-10)/2);add({str:'СИЛ',dex:'ЛОВ',con:'ТЕЛ',int:'ИНТ',wis:'МДР',cha:'ХАР'}[key]||key,`${n} (${mod>=0?'+':''}${mod})`);}}
+    if(entry.monster){const x=entry.monster;add('Размер',monsterSizes[x.size]||x.size);add('Тип',monsterTypes[x.type]||x.type);add('Класс доспеха',x.armorClass,'primary');add(monsterHitsLabel(x),monsterHits(x),'primary');add('Опасность',x.challenge,'primary');add('Опыт',x.xp);for(const [key,n] of Object.entries(x.speed))add({walk:'Скорость',climb:'Лазание',swim:'Плавание',fly:'Полёт',burrow:'Копание'}[key]||key,n+' футов');for(const [key,n] of Object.entries(x.abilities)){const mod=Math.floor((n-10)/2);add({str:'СИЛ',dex:'ЛОВ',con:'ТЕЛ',int:'ИНТ',wis:'МДР',cha:'ХАР'}[key]||key,`${n} (${mod>=0?'+':''}${mod})`);}}
     const x=entry.item||entry.artifact;
     const equipment=SkazUI.ordinaryEquipmentFacts(x);
     if(equipment){
