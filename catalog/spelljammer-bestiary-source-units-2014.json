@@ -1,0 +1,614 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "evidence": "public-publisher-contents",
+  "bodyCoverage": "not-verified",
+  "source": {
+    "title": "Boo’s Astral Menagerie",
+    "url": "https://www.dndbeyond.com/sources/dnd/sais/bam",
+    "capturedAt": "2026-12-12T23:37Z",
+    "bytes": 246290,
+    "sha256": "be569dfa7c6efbd23e6e0454bf9d84bfe74c03909b708ef3d887dc17305231d6",
+    "bestiaryUrl": "https://www.dndbeyond.com/sources/sais/bam/bestiary"
+  },
+  "evidenceLinks": {
+    "talarithCategory": "https://www.dndbeyond.com/magic-items?page=56",
+    "errata": "https://media.dndbeyond.com/compendium-images/errata/SAiS/SJA-Errata.pdf#page=2"
+  },
+  "entries": [
+    {
+      "anchor": "#Aartuks",
+      "heading": "Aartuks",
+      "type": "group"
+    },
+    {
+      "anchor": "#AartukElder",
+      "heading": "Aartuk Elder",
+      "parent": "#Aartuks",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8699"
+    },
+    {
+      "anchor": "#AartukStarhorror",
+      "heading": "Aartuk Starhorror",
+      "parent": "#Aartuks",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8700"
+    },
+    {
+      "anchor": "#AartukWeedling",
+      "heading": "Aartuk Weedling",
+      "parent": "#Aartuks",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8701"
+    },
+    {
+      "anchor": "#AstralElves",
+      "heading": "Astral Elves",
+      "type": "group"
+    },
+    {
+      "anchor": "#AstralElfAristocrat",
+      "heading": "Astral Elf Aristocrat",
+      "parent": "#AstralElves",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8702"
+    },
+    {
+      "anchor": "#AstralElfCommander",
+      "heading": "Astral Elf Commander",
+      "parent": "#AstralElves",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8703"
+    },
+    {
+      "anchor": "#AstralElfHonorGuard",
+      "heading": "Astral Elf Honor Guard",
+      "parent": "#AstralElves",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8704"
+    },
+    {
+      "anchor": "#AstralElfStarPriest",
+      "heading": "Astral Elf Star Priest",
+      "parent": "#AstralElves",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8705"
+    },
+    {
+      "anchor": "#AstralElfWarrior",
+      "heading": "Astral Elf Warrior",
+      "parent": "#AstralElves",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8706"
+    },
+    {
+      "anchor": "#Autognome",
+      "heading": "Autognome",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8707"
+    },
+    {
+      "anchor": "#Braxat",
+      "heading": "Braxat",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8716"
+    },
+    {
+      "anchor": "#Brohg",
+      "heading": "B’rohg",
+      "type": "stat-block",
+      "listing": "brohg",
+      "metadata": {
+        "challenge": 6,
+        "creatureType": "giant",
+        "size": "huge",
+        "alignment": "any"
+      }
+    },
+    {
+      "anchor": "#Chwinga",
+      "heading": "Chwinga",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8718"
+    },
+    {
+      "anchor": "#CosmicHorror",
+      "heading": "Cosmic Horror",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8821"
+    },
+    {
+      "anchor": "#Dohwar",
+      "heading": "Dohwar",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8822"
+    },
+    {
+      "anchor": "#Esthetic",
+      "heading": "Esthetic",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8823"
+    },
+    {
+      "anchor": "#EyeMonger",
+      "heading": "Eye Monger",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8832"
+    },
+    {
+      "anchor": "#Feyr",
+      "heading": "Feyr",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8833"
+    },
+    {
+      "anchor": "#Gaj",
+      "heading": "Gaj",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8834"
+    },
+    {
+      "anchor": "#Giff",
+      "heading": "Giff",
+      "type": "group"
+    },
+    {
+      "anchor": "#GiffShipmate",
+      "heading": "Giff Shipmate",
+      "parent": "#Giff",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8835"
+    },
+    {
+      "anchor": "#GiffShockTrooper",
+      "heading": "Giff Shock Trooper",
+      "parent": "#Giff",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8836"
+    },
+    {
+      "anchor": "#GiffWarlord",
+      "heading": "Giff Warlord",
+      "parent": "#Giff",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8837"
+    },
+    {
+      "anchor": "#Githyanki",
+      "heading": "Githyanki",
+      "type": "group"
+    },
+    {
+      "anchor": "#GithyankiBuccaneer",
+      "heading": "Githyanki Buccaneer",
+      "parent": "#Githyanki",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8838"
+    },
+    {
+      "anchor": "#GithyankiStarSeer",
+      "heading": "Githyanki Star Seer",
+      "parent": "#Githyanki",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8839"
+    },
+    {
+      "anchor": "#GithyankiXenomancer",
+      "heading": "Githyanki Xenomancer",
+      "parent": "#Githyanki",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8840"
+    },
+    {
+      "anchor": "#Hadozees",
+      "heading": "Hadozees",
+      "type": "group"
+    },
+    {
+      "anchor": "#HadozeeExplorer",
+      "heading": "Hadozee Explorer",
+      "parent": "#Hadozees",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8841"
+    },
+    {
+      "anchor": "#HadozeeShipmate",
+      "heading": "Hadozee Shipmate",
+      "parent": "#Hadozees",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8842"
+    },
+    {
+      "anchor": "#HadozeeWarrior",
+      "heading": "Hadozee Warrior",
+      "parent": "#Hadozees",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8843"
+    },
+    {
+      "anchor": "#JammerLeech",
+      "heading": "Jammer Leech",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8844"
+    },
+    {
+      "anchor": "#Kindori",
+      "heading": "Kindori",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8845"
+    },
+    {
+      "anchor": "#LunarDragons",
+      "heading": "Lunar Dragons",
+      "type": "group"
+    },
+    {
+      "anchor": "#AncientLunarDragon",
+      "heading": "Ancient Lunar Dragon",
+      "parent": "#LunarDragons",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8770"
+    },
+    {
+      "anchor": "#AdultLunarDragon",
+      "heading": "Adult Lunar Dragon",
+      "parent": "#LunarDragons",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8771"
+    },
+    {
+      "anchor": "#YoungLunarDragon",
+      "heading": "Young Lunar Dragon",
+      "parent": "#LunarDragons",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8772"
+    },
+    {
+      "anchor": "#LunarDragonWyrmling",
+      "heading": "Lunar Dragon Wyrmling",
+      "parent": "#LunarDragons",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8773"
+    },
+    {
+      "anchor": "#Megapede",
+      "heading": "Megapede",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8846"
+    },
+    {
+      "anchor": "#Mercane",
+      "heading": "Mercane",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8848"
+    },
+    {
+      "anchor": "#MurderComet",
+      "heading": "Murder Comet",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8849"
+    },
+    {
+      "anchor": "#Nehthalggu",
+      "heading": "Neh-thalggu",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8850"
+    },
+    {
+      "anchor": "#Neogi",
+      "heading": "Neogi",
+      "type": "group"
+    },
+    {
+      "anchor": "#NeogiHatchlingSwarm",
+      "heading": "Neogi Hatchling Swarm",
+      "parent": "#Neogi",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8851"
+    },
+    {
+      "anchor": "#NeogiPirate",
+      "heading": "Neogi Pirate",
+      "parent": "#Neogi",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8852"
+    },
+    {
+      "anchor": "#NeogiVoidHunter",
+      "heading": "Neogi Void Hunter",
+      "parent": "#Neogi",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8853"
+    },
+    {
+      "anchor": "#Plasmoids",
+      "heading": "Plasmoids",
+      "type": "group"
+    },
+    {
+      "anchor": "#PlasmoidBoss",
+      "heading": "Plasmoid Boss",
+      "parent": "#Plasmoids",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8854"
+    },
+    {
+      "anchor": "#PlasmoidExplorer",
+      "heading": "Plasmoid Explorer",
+      "parent": "#Plasmoids",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8855"
+    },
+    {
+      "anchor": "#PlasmoidWarrior",
+      "heading": "Plasmoid Warrior",
+      "parent": "#Plasmoids",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8856"
+    },
+    {
+      "anchor": "#Psurlons",
+      "heading": "Psurlons",
+      "type": "group"
+    },
+    {
+      "anchor": "#Psurlon",
+      "heading": "Psurlon",
+      "parent": "#Psurlons",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8857"
+    },
+    {
+      "anchor": "#PsurlonLeader",
+      "heading": "Psurlon Leader",
+      "parent": "#Psurlons",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8858"
+    },
+    {
+      "anchor": "#PsurlonRinger",
+      "heading": "Psurlon Ringer",
+      "parent": "#Psurlons",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8859"
+    },
+    {
+      "anchor": "#Reigar",
+      "heading": "Reigar",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8860"
+    },
+    {
+      "anchor": "#Talarith",
+      "heading": "Talarith",
+      "parent": "#Reigar",
+      "type": "magic-item",
+      "observationId": "dndsu:items:4501",
+      "listing": "talarith",
+      "metadata": {
+        "type": "wondrous",
+        "rarity": "legendary",
+        "attunement": "reigar-creator"
+      }
+    },
+    {
+      "anchor": "#Scavvers",
+      "heading": "Scavvers",
+      "type": "group"
+    },
+    {
+      "anchor": "#BrownScavver",
+      "heading": "Brown Scavver",
+      "parent": "#Scavvers",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8866"
+    },
+    {
+      "anchor": "#GrayScavver",
+      "heading": "Gray Scavver",
+      "parent": "#Scavvers",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8867"
+    },
+    {
+      "anchor": "#NightScavver",
+      "heading": "Night Scavver",
+      "parent": "#Scavvers",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8868"
+    },
+    {
+      "anchor": "#VoidScavver",
+      "heading": "Void Scavver",
+      "parent": "#Scavvers",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8869"
+    },
+    {
+      "anchor": "#SolarDragons",
+      "heading": "Solar Dragons",
+      "type": "group"
+    },
+    {
+      "anchor": "#AncientSolarDragon",
+      "heading": "Ancient Solar Dragon",
+      "parent": "#SolarDragons",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8774"
+    },
+    {
+      "anchor": "#AdultSolarDragon",
+      "heading": "Adult Solar Dragon",
+      "parent": "#SolarDragons",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8870"
+    },
+    {
+      "anchor": "#YoungSolarDragon",
+      "heading": "Young Solar Dragon",
+      "parent": "#SolarDragons",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8871"
+    },
+    {
+      "anchor": "#SolarDragonWyrmling",
+      "heading": "Solar Dragon Wyrmling",
+      "parent": "#SolarDragons",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8872"
+    },
+    {
+      "anchor": "#SpaceClown",
+      "heading": "Space Clown",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8873"
+    },
+    {
+      "anchor": "#SpaceEel",
+      "heading": "Space Eel",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8874"
+    },
+    {
+      "anchor": "#SpaceGuppy",
+      "heading": "Space Guppy",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8875"
+    },
+    {
+      "anchor": "#SpaceHamsters",
+      "heading": "Space Hamsters",
+      "type": "group"
+    },
+    {
+      "anchor": "#GiantSpaceHamster",
+      "heading": "Giant Space Hamster",
+      "parent": "#SpaceHamsters",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8692"
+    },
+    {
+      "anchor": "#SpaceHamster",
+      "heading": "Space Hamster",
+      "parent": "#SpaceHamsters",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8691"
+    },
+    {
+      "anchor": "#SpaceMollymawk",
+      "heading": "Space Mollymawk",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8876"
+    },
+    {
+      "anchor": "#SpaceSwine",
+      "heading": "Space Swine",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8877"
+    },
+    {
+      "anchor": "#Ssurran",
+      "heading": "Ssurran",
+      "type": "group"
+    },
+    {
+      "anchor": "#SsurranDefiler",
+      "heading": "Ssurran Defiler",
+      "parent": "#Ssurran",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8878"
+    },
+    {
+      "anchor": "#SsurranPoisoner",
+      "heading": "Ssurran Poisoner",
+      "parent": "#Ssurran",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8879"
+    },
+    {
+      "anchor": "#StarlightApparition",
+      "heading": "Starlight Apparition",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8880"
+    },
+    {
+      "anchor": "#Thrikreen",
+      "heading": "Thri-kreen",
+      "type": "group"
+    },
+    {
+      "anchor": "#ThrikreenGladiator",
+      "heading": "Thri-kreen Gladiator",
+      "parent": "#Thrikreen",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8881"
+    },
+    {
+      "anchor": "#ThrikreenHunter",
+      "heading": "Thri-kreen Hunter",
+      "parent": "#Thrikreen",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8882"
+    },
+    {
+      "anchor": "#ThrikreenMystic",
+      "heading": "Thri-kreen Mystic",
+      "parent": "#Thrikreen",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8883"
+    },
+    {
+      "anchor": "#Vampirates",
+      "heading": "Vampirates",
+      "type": "group"
+    },
+    {
+      "anchor": "#Vampirate",
+      "heading": "Vampirate",
+      "parent": "#Vampirates",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8884"
+    },
+    {
+      "anchor": "#VampirateCaptain",
+      "heading": "Vampirate Captain",
+      "parent": "#Vampirates",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8885"
+    },
+    {
+      "anchor": "#VampirateMage",
+      "heading": "Vampirate Mage",
+      "parent": "#Vampirates",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8886"
+    },
+    {
+      "anchor": "#Zodar",
+      "heading": "Zodar",
+      "type": "stat-block",
+      "observationId": "dndsu:bestiary:8887"
+    }
+  ],
+  "publicListings": {
+    "brohg": {
+      "url": "https://www.dndbeyond.com/monsters?filter-search=B%27rohg",
+      "entryUrl": "https://www.dndbeyond.com/monsters/2821157-brohg",
+      "status": "public-showcase-metadata",
+      "capturedAt": "2026-12-13T00:13Z",
+      "bytes": 377522,
+      "sha256": "533cd40e1f3c30b0f364fe65859a5b83274c9fe12b0d852df57ff55efedf8169",
+      "bodyAccess": "redirected-to-publisher-store"
+    },
+    "talarith": {
+      "url": "https://www.dndbeyond.com/magic-items?filter-search=Talarith",
+      "entryUrl": "https://www.dndbeyond.com/magic-items/5439868-talarith",
+      "status": "public-showcase-metadata",
+      "capturedAt": "2026-12-13T00:13Z",
+      "bytes": 834481,
+      "sha256": "9e8a2732e28489a22db20c94d4a1d5a058461e4aa6050667ced281b140deda0f",
+      "bodyAccess": "redirected-to-publisher-store"
+    }
+  }
+}
