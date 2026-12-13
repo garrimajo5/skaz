@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "publication": "Astral Adventurer’s Guide (2022)",
+  "source": {
+    "title": "Astral Adventurer’s Guide",
+    "url": "https://www.dndbeyond.com/sources/dnd/sais/aag",
+    "capturedAt": "2026-12-12T23:37Z",
+    "bytes": 245485,
+    "sha256": "0038c44fd8976633ab671d781a4d529986f48fc1eb735931eceb1d183b37722d",
+    "chapterUrl": "https://www.dndbeyond.com/sources/sais/aag/astral-adventuring"
+  },
+  "bodyCoverage": "not-verified",
+  "runtimeEntriesAdded": 0,
+  "observed": {
+    "sections": 30,
+    "previouslyCountedVessels": 16,
+    "counts": {
+      "partial-reference": 11,
+      "public-inventory": 3,
+      "general-rules-only": 1,
+      "public-preview": 2,
+      "contents-only": 13
+    }
+  },
+  "sections": [
+    {
+      "anchor": "HowSpelljammingWorks",
+      "coverage": "partial-reference",
+      "catalogId": "legacy:2014:mechanic:spelljammer-helm-and-pilots"
+    },
+    {
+      "anchor": "Speed",
+      "coverage": "partial-reference",
+      "catalogId": "legacy:2014:mechanic:spelljammer-ship-speed-transition"
+    },
+    {
+      "anchor": "Sensations",
+      "coverage": "contents-only"
+    },
+    {
+      "anchor": "SpelljammerDuels",
+      "coverage": "partial-reference",
+      "catalogId": "legacy:2014:mechanic:spelljammer-helm-and-pilots"
+    },
+    {
+      "anchor": "AirEnvelopes",
+      "coverage": "partial-reference",
+      "catalogId": "legacy:2014:mechanic:spelljammer-wildspace-air"
+    },
+    {
+      "anchor": "FireinWildspace",
+      "coverage": "contents-only"
+    },
+    {
+      "anchor": "GravityPlanes",
+      "coverage": "partial-reference",
+      "catalogId": "legacy:2014:mechanic:spelljammer-wildspace-gravity"
+    },
+    {
+      "anchor": "OverlappingGravityPlanes",
+      "coverage": "partial-reference",
+      "catalogId": "legacy:2014:mechanic:spelljammer-wildspace-gravity"
+    },
+    {
+      "anchor": "Drifting",
+      "coverage": "partial-reference",
+      "catalogId": "legacy:2014:mechanic:spelljammer-wildspace-gravity"
+    },
+    {
+      "anchor": "Falling",
+      "coverage": "general-rules-only",
+      "catalogId": "srd51:2014:mechanic:falling"
+    },
+    {
+      "anchor": "TheAstralPlane",
+      "coverage": "partial-reference",
+      "catalogId": "legacy:2014:mechanic:spelljammer-astral-sea-travel"
+    },
+    {
+      "anchor": "AstralDominionsandDeadGods",
+      "coverage": "contents-only"
+    },
+    {
+      "anchor": "CreatingaWildspaceSystem",
+      "coverage": "contents-only"
+    },
+    {
+      "anchor": "TravelbetweenWorlds",
+      "coverage": "contents-only"
+    },
+    {
+      "anchor": "TravelbetweenSystems",
+      "coverage": "partial-reference",
+      "catalogId": "legacy:2014:mechanic:spelljammer-astral-sea-travel"
+    },
+    {
+      "anchor": "TraversingtheAstralSea",
+      "coverage": "partial-reference",
+      "catalogId": "legacy:2014:mechanic:spelljammer-astral-sea-travel"
+    },
+    {
+      "anchor": "TrackingTimeinWildspace",
+      "coverage": "contents-only"
+    },
+    {
+      "anchor": "Temperature",
+      "coverage": "contents-only"
+    },
+    {
+      "anchor": "AstralFishing",
+      "coverage": "public-preview",
+      "url": "https://www.dndbeyond.com/posts/1285-building-your-character-to-survive-spelljammer"
+    },
+    {
+      "anchor": "Weightlessness",
+      "coverage": "partial-reference",
+      "catalogId": "legacy:2014:mechanic:spelljammer-weightless-melee"
+    },
+    {
+      "anchor": "Magic",
+      "coverage": "contents-only"
+    },
+    {
+      "anchor": "Spells",
+      "coverage": "public-inventory",
+      "report": "catalog/d07-spelljammer-spell-source-2014.json"
+    },
+    {
+      "anchor": "MagicItems",
+      "coverage": "public-inventory",
+      "report": "catalog/spelljammer-source-units-2014.json"
+    },
+    {
+      "anchor": "CostofaSpelljammingHelm",
+      "coverage": "contents-only"
+    },
+    {
+      "anchor": "SpelljammingShips",
+      "coverage": "contents-only"
+    },
+    {
+      "anchor": "ShiptoShipCombat",
+      "coverage": "contents-only"
+    },
+    {
+      "anchor": "Crashing",
+      "coverage": "contents-only"
+    },
+    {
+      "anchor": "ShipRepairs",
+      "coverage": "public-preview",
+      "url": "https://www.dndbeyond.com/posts/1285-building-your-character-to-survive-spelljammer"
+    },
+    {
+      "anchor": "ShipboardWeapons",
+      "coverage": "contents-only"
+    },
+    {
+      "anchor": "SpelljammerVessels",
+      "coverage": "public-inventory",
+      "report": "catalog/spelljammer-source-units-2014.json"
+    }
+  ],
+  "vessels": {
+    "inventory": "catalog/spelljammer-source-units-2014.json",
+    "anchors": [
+      "Bombard",
+      "DamselflyShip",
+      "FlyingFishShip",
+      "HammerheadShip",
+      "LampreyShip",
+      "LivingShip",
+      "Nautiloid",
+      "Nightspider",
+      "ScorpionShip",
+      "ShrikeShip",
+      "SpaceGalleon",
+      "SquidShip",
+      "StarMoth",
+      "TurtleShip",
+      "TyrantShip",
+      "WaspShip"
+    ]
+  }
+}
