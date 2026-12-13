@@ -482,7 +482,7 @@ function item(value) {
     ...(value.charges === undefined ? {} : { charges: chargeDefinition(value.charges) }) };
 }
 function monster(value) {
-  object(value, ['size', 'type', 'armorClass', 'hitPoints', 'speed', 'abilities', 'challenge', 'xp']);
+  object(value, ['size', 'type', 'armorClass', 'hitPoints', 'initialHitPoints', 'speed', 'abilities', 'challenge', 'xp']);
   const integer = (n, min, max) => { if (!Number.isSafeInteger(n) || n < min || n > max) fail('Неверное числовое поле существа'); return n; };
   if (!monsterSizes.includes(value.size)) fail('Неизвестный размер существа');
   if (!monsterTypes.includes(value.type)) fail('Неизвестный тип существа');
@@ -492,7 +492,9 @@ function monster(value) {
   const speed = Object.fromEntries(['walk', 'burrow', 'climb', 'fly', 'swim'].filter(key => value.speed[key] !== undefined).map(key => [key, integer(value.speed[key], 0, 10000)]));
   object(value.abilities, ['str', 'dex', 'con', 'int', 'wis', 'cha']);
   const abilities = Object.fromEntries(['str', 'dex', 'con', 'int', 'wis', 'cha'].map(key => [key, integer(value.abilities[key], 1, 30)]));
-  return { size: value.size, type: value.type, armorClass: integer(value.armorClass, 0, 100), hitPoints: integer(value.hitPoints, 1, 1000000), speed, abilities, challenge: value.challenge, xp: integer(value.xp, 0, 10000000) };
+  const hitPoints = integer(value.hitPoints, 1, 1000000);
+  const initialHitPoints = value.initialHitPoints === undefined ? {} : {initialHitPoints: integer(value.initialHitPoints, 0, hitPoints)};
+  return { size: value.size, type: value.type, armorClass: integer(value.armorClass, 0, 100), hitPoints, ...initialHitPoints, speed, abilities, challenge: value.challenge, xp: integer(value.xp, 0, 10000000) };
 }
 function mechanic(value) {
   object(value, ['category', 'effects']);

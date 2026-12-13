@@ -1,3 +1,4 @@
+import {readFileSync} from 'node:fs';
 import {bundledCatalog} from '../server/bundled-catalog.mjs';
 const profileRulesSource=await readFile(new URL('../client/profile-rules.js',import.meta.url),'utf8');
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import{readFile}from'node:fs/promises';
@@ -1704,4 +1705,22 @@ test('button and native cancellation restore the same unsaved summon draft',asyn
   assert.equal(h.cancelDialog(),undefined,'The restored manager uses native closing again');
   assert.equal(h.memory.get(key),initial);
  }
+});
+
+test('a wounded bestiary summon starts at the source remainder and preserves the maximum', () => {
+ const h=harness({environment:{render(){}}}),key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
+ const [entry]=JSON.parse(readFileSync(new URL('../catalog/legacy-2014-frozen-sick-damaged-golem.json',import.meta.url),'utf8')).entries;
+ for(const initialHitPoints of [94,-1,1.5,'5',null]){
+  assert.equal(h.api.canSummonEntry({...entry,monster:{...entry.monster,initialHitPoints}}),false);
+ }
+ h.api.addCatalogSummon(entry);
+ const atZero={...entry,monster:{...entry.monster,initialHitPoints:0}};
+ h.api.addCatalogSummon(atZero);
+ const saved=JSON.parse(h.memory.get(key));
+ assert.deepEqual(saved.summons.map(summon=>[summon.hp,summon.maxHp]),[[5,93],[0,93]]);
+ assert.deepEqual(saved.summons[0].entry,entry);
+ h.context('other','hero-b');
+ h.context('again','hero-a');
+ assert.equal(h.api.summonActive(),true);
+ assert.match(h.api.view(),/id="play-summon-stat-block"/);
 });
