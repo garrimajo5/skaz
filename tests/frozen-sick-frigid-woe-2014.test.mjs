@@ -33,7 +33,8 @@ test('Frozen Sick keeps its adventure scope, save, timing, outcome and specific 
   assert.equal(rule.source.usage, 'original-summary');
   assert.equal(rule.source.url, 'https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#FrigidWoe');
   assert.deepEqual(rule.links, [diseases, savingThrows, restoration]);
-  assert.match(rule.text, /Телосложения СЛ 11.*провале существо заражается/);
+  assert.match(rule.text, /вдыхание синих спор.*при контакте с ними.*Телосложения СЛ 11.*при провале заражается/iu);
+  assert.match(rule.mechanic.effects[1], /спасброска Телосложения СЛ 11/);
   assert.match(rule.text, /через 1к4 суток.*скорость снижена на 5 футов/);
   assert.match(rule.text, /после появления симптомов каждые 10 суток.*СЛ 11.*провале скорость снижается ещё на 5 футов/iu);
   assert.match(rule.text, /из-за этой болезни скорость упала до 0.*погибает.*ледяную статую/);
