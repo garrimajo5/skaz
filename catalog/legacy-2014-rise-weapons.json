@@ -1,0 +1,59 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:item:rise-arrow-of-dragon-slaying",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Стрела убийства драконов",
+        "en": "Arrow of Dragon Slaying"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2014/downloads/dnd/RiseTiamatSupplement.pdf#page=2",
+        "title": "The Rise of Tiamat · Online Supplement",
+        "version": "D&D 5e 2014, Online Supplement v1 от октября 2014, с. 2",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка для СКАЗ по игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Когда дракон получает урон от этой стрелы, он совершает спасбросок Телосложения СЛ 17. При провале он получает дополнительно 6к10 колющего урона, при успехе — половину этого дополнительного урона. После того как стрела наносит дракону дополнительный урон, её магия исчезает и она становится обычной стрелой.",
+      "links": [
+        "srd51:2014:item:arrow-of-slaying",
+        "srd51:2014:mechanic:saving-throws",
+        "srd51:2014:mechanic:damage-types"
+      ],
+      "item": {
+        "type": "weapon",
+        "rarity": "very-rare",
+        "attunement": false
+      }
+    },
+    {
+      "id": "legacy:2014:item:rise-dragontooth-dagger",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кинжал драконьего зуба",
+        "en": "Dragontooth Dagger"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2014/downloads/dnd/RiseTiamat_Excerpt.pdf#page=1",
+        "title": "The Rise of Tiamat · Appendix B",
+        "version": "D&D 5e 2014, открытый отрывок Appendix B, с. 1",
+        "usage": "original-summary",
+        "terms": "Самостоятельная русская справка для СКАЗ по игровым фактам из PDF Wizards of the Coast."
+      },
+      "text": "Атаки этим кинжалом получают +1 к броскам атаки и урона. При попадании цель получает ещё 1к6 урона кислотой. Против врагов Культа Дракона его бонус к броскам атаки и урона составляет +2, а дополнительный урон кислотой — 2к6.",
+      "links": [
+        "srd51:2014:item:dagger",
+        "srd51:2014:mechanic:attack-rolls",
+        "srd51:2014:mechanic:damage-types"
+      ],
+      "item": {
+        "type": "weapon",
+        "rarity": "rare",
+        "attunement": false
+      }
+    }
+  ]
+}
