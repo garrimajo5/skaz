@@ -172,6 +172,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-frozen-sick-frigid-woe.json',
     'legacy-2014-young-remorhaz.json',
     'legacy-2014-wildemount-animated-knife.json',
+    'legacy-2014-frozen-sick-croaker-and-swarm.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }
 export function reviewedSupplementalUpgrades() {
