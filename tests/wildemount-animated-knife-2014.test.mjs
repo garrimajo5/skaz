@@ -19,6 +19,7 @@ test('S11 Animated Knife distinguishes encounter damage from the stand-alone blo
   });
   assert.match(knife.text, /Нож\. Рукопашная атака оружием: \+4.*5 футов.*одна цель/);
   assert.match(knife.text, /В сцене S11.*3 \(1к4 \+ 1\).*напечатано 5 при той же формуле/);
+  assert.match(knife.text, /В S11 сохраняет способность зависать от Летающего меча. Отдельная карточка издателя не уточняет зависание/);
   assert.match(knife.text, /поле антимагии нож недееспособен/);
   assert.match(knife.text, /«Рассеивание магии».*спасбросок Телосложения.*При провале теряет сознание на 1 минуту/);
   assert.match(knife.text, /неподвижен и не летит.*невозможно отличить/);
