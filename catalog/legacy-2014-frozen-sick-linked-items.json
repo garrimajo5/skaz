@@ -1,0 +1,86 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:item:xgte-ersatz-eye-ddb-legacy",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Запасной глаз",
+        "en": "Ersatz Eye"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/magic-items/27048-ersatz-eye",
+        "title": "Xanathar’s Guide to Everything · D&D Beyond Legacy",
+        "version": "D&D 5e (2014); с. 137; цифровая карточка Legacy 27048 и колонка настройки сверены 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по текущей публичной карточке Legacy издателя."
+      },
+      "text": "Обычный чудесный предмет. Искусственный глаз заменяет утраченный или удалённый глаз. Вставив его в глазницу, владелец видит через него как через обычный глаз и может сам его вынуть. Другие существа не могут вынуть глаз, пока он находится в глазнице.\n\nВ актуальной цифровой карточке Legacy настройка не требуется. Если партия использует раннее печатное издание, сверяй требование по своему экземпляру. Эффект замены глаза учитывается вручную.",
+      "links": [
+        "srd51:2014:mechanic:attunement"
+      ],
+      "item": {
+        "type": "wondrous",
+        "rarity": "common",
+        "attunement": false
+      }
+    },
+    {
+      "id": "srd51:2014:item:dagger-plus-1",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Кинжал +1",
+        "en": "Dagger, +1"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=250",
+        "title": "System Reference Document 5.1",
+        "version": "5.1 (2014); с. 250; кинжал с улучшением «Оружие +1», базовое оружие с. 66; сверено 14.12.2026",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/system-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское изложение и указание конкретного вида предмета подготовлены для СКАЗ. Это не официальный перевод."
+      },
+      "text": "Необычное магическое оружие. При атаке этим кинжалом прибавь +1 к броскам атаки и урона. Кинжал остаётся простым рукопашным оружием. Он наносит 1к4 колющего урона до прибавок, весит 1 фунт и обладает свойствами «Лёгкое», «Фехтовальное» и «Метательное» с дальностью 20/60 футов. Настройка не нужна.\n\nБонусы применяются вручную. Этот вид встречается в сокровище хижины Тулги в Frozen Sick.",
+      "links": [
+        "srd51:2014:item:dagger",
+        "srd51:2014:item:weapon-plus-1"
+      ],
+      "item": {
+        "type": "weapon",
+        "rarity": "uncommon",
+        "attunement": false
+      }
+    },
+    {
+      "id": "srd51:2014:item:arrows-plus-1",
+      "ruleset": "5e-2014",
+      "kind": "item",
+      "name": {
+        "ru": "Стрела +1",
+        "en": "Arrows, +1"
+      },
+      "source": {
+        "url": "https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=207",
+        "title": "System Reference Document 5.1",
+        "version": "5.1 (2014); с. 207; стрела как вариант «Боеприпаса +1»; сверено 14.12.2026",
+        "usage": "cc-by-4.0",
+        "terms": "CC BY 4.0 — https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/system-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
+        "changes": "Русское изложение и указание конкретного вида предмета подготовлены для СКАЗ. Это не официальный перевод."
+      },
+      "text": "Необычный магический боеприпас для лука. При выстреле этой стрелой прибавь +1 к броскам атаки и урона. Если стрела попала в цель, она становится немагической. Настройка не нужна. Применение бонуса и расход стрелы отмечаются вручную.\n\nОдна единица в инвентаре — одна стрела. В сокровище Хулил в Frozen Sick их шесть, это количество находки в конкретной сцене.",
+      "links": [
+        "srd51:2014:item:ammunition-plus-1",
+        "srd51:2014:item:arrows-20"
+      ],
+      "item": {
+        "type": "weapon",
+        "rarity": "uncommon",
+        "attunement": false
+      }
+    }
+  ]
+}
