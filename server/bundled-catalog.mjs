@@ -84,6 +84,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-rise-supplement-bestiary.json',
     'legacy-2014-rise-supplement-items.json',
     'legacy-2014-rise-dragon-masks.json',
+    'legacy-2014-rise-weapons.json',
     'legacy-2014-eepc-genasi.json',
     'legacy-2014-eepc-other-ancestries.json',
     'legacy-2014-motm-ancestry-versions.json',
