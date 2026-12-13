@@ -170,6 +170,7 @@ export function reviewedSupplementalReferences() {
     'srd51-ordinary-armor-rules.json',
     'srd51-extradimensional-container-gate.json',
     'legacy-2014-frozen-sick-frigid-woe.json',
+    'legacy-2014-young-remorhaz.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }
 export function reviewedSupplementalUpgrades() {
