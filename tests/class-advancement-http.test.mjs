@@ -128,6 +128,33 @@ test('verified catalog lookup keeps an installed feat readable and rejects alter
  assert.throws(()=>unprotected.catalog.lookup(new URLSearchParams({id:candidate.id,reviewed:'1'})),{status:404});
 });
 
+test('the verified reader leaves a feat readable when an installed dependency is personal',async t=>{
+ const f=await fixture(t,{featWrites:true});
+ const candidate=reviewedFeatReferences().find(entry=>entry.id==='legacy:2014:mechanic:feat-grappler');
+ f.store.catalog.installBundled({version:f.store.catalog.previewBundled().version});
+ f.store.catalog.importEntries({schemaVersion:1,entries:[candidate]},{apply:true,withBundledLinks:true});
+ const [linkedId]=candidate.links;
+ assert.equal(candidate.links.length,1);
+ const linked=f.store.catalog.lookup(new URLSearchParams({id:linkedId})).entry;
+ const route='/api/catalog/entry?'+new URLSearchParams({id:candidate.id,reviewed:'1'});
+ const canonical=await f.request(route);
+ assert.equal(canonical.status,200);
+ assert.equal((await canonical.json()).related[0].id,linkedId);
+
+ const local=openStore(':memory:');
+ t.after(()=>local.close());
+ const edited={...linked,text:'Моя заметка о связанном правиле',links:[]};
+ local.catalog.importEntries({schemaVersion:1,entries:[candidate,edited]},{apply:true});
+ const before=local.read();
+ const checked=local.catalog.lookup(new URLSearchParams({id:candidate.id,reviewed:'1'}));
+ assert.equal(checked.entry.text,candidate.text);
+ assert.deepEqual(checked.related,[]);
+ assert.equal(local.catalog.lookup(new URLSearchParams({id:candidate.id})).related[0].id,linkedId);
+ assert.equal(local.catalog.lookup(new URLSearchParams({id:linkedId})).entry.text,edited.text);
+ assert.throws(()=>local.catalog.lookup(new URLSearchParams({id:linkedId,reviewed:'1'})),{status:404});
+ assert.deepEqual(local.read(),before);
+});
+
 test('invalid hit rolls identify the field without changing the saved character',async t=>{
  const f=await fixture(t);
  const {plan,hitDie}=await (await f.request(prefix+'plan?classId=fighter')).json();

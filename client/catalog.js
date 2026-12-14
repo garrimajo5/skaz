@@ -1056,7 +1056,7 @@ const SkazCatalog = (() => {
     const button=document.getElementById('catalog-material-load');if(button)button.disabled=true;
     const notice=document.getElementById('catalog-material-status');if(notice)notice.textContent='Загружаем справку…';
     try{
-      const value=await getEntry(entry.id);
+      const value=await getEntry(entry.id,{reviewed:referenceReturn?.reviewed});
       if(!detailVisible(token)||key!==snapshot()||entry!==currentEntry)return;
       materialReferences.set(entry,JSON.stringify(entry)===JSON.stringify(value.entry)?materialReferences.get(value.entry)||null:null);
       const searchToken=serial;document.getElementById('dialog')?.addEventListener('close',()=>{
@@ -1107,7 +1107,7 @@ const SkazCatalog = (() => {
     try {
       let related=relatedCache.get(entry);
       if(!related){
-        const value=await getEntry(entry.id);
+        const value=await getEntry(entry.id,{reviewed:referenceReturn?.reviewed});
         related=JSON.stringify(value.entry)===JSON.stringify(entry)?value.related:
           value.related.filter(item=>entry.links?.includes(item.id));
       }
@@ -1143,7 +1143,7 @@ const SkazCatalog = (() => {
     setRelatedBusy(region,true);
     relatedFeedback('Открываем материал…');
     try{
-      const value=await getEntry(id);if(!detailVisible(token))return;
+      const value=await getEntry(id,{reviewed:referenceReturn?.reviewed});if(!detailVisible(token))return;
       trail.push({entry:previous,relatedId:id});if(trail.length>20)trail.shift();
       showDetails(value.entry,value.related);
     }catch{
@@ -1156,7 +1156,7 @@ const SkazCatalog = (() => {
     if(typeof onBack!=='function'||typeof valid!=='function'||!valid())return;
     const token=++detailSerial;trail=[];returnToInventory=false;
     const label=feat?'К листу персонажа':undefined;
-    referenceReturn={onBack,valid,label,focusReturn};
+    referenceReturn={onBack,valid,label,focusReturn,reviewed:feat};
     const visible=()=>token===detailSerial&&valid()&&document.getElementById('dialog')?.open&&document.getElementById('catalog-reference-loading');
     const back='<button id="catalog-reference-back"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> '+(label||'К сохранённому предмету')+'</button>';
     const showStatus=(title,message)=>modal('<div id="catalog-reference-loading"><h2>'+title+'</h2><p>'+message+'</p>'+back+'</div>',{focusReturn});
