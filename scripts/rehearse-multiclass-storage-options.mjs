@@ -7,8 +7,8 @@ import {DatabaseSync} from 'node:sqlite';
 
 import {openStore} from '../server/store.mjs';
 import {templateStats} from '../server/character-stats.mjs';
-import {previewClassLevel,recognizedSheetClass} from '../server/class-progression.mjs';
-import {validateFeatOrigin} from '../server/class-feats.mjs';
+import {classList,previewClassLevel,recognizedSheetClass} from '../server/class-progression.mjs';
+import {ASI_CHOICE,validateFeatOrigin} from '../server/class-feats.mjs';
 import {isReviewedCatalogEntry} from '../server/catalog.mjs';
 import {importTransfer,validateTransfer} from '../server/transfer.mjs';
 import {activeSelection,ensureView} from '../server/views.mjs';
@@ -165,6 +165,23 @@ function normalizeDraftGraph(graph) {
 }
 
 const draftGraphDigest=graph=>createHash('sha256').update(JSON.stringify(graph)).digest('hex');
+
+const classTables=new Set(classList().map(({slug})=>slug));
+
+// Only probes the class-table choice. Other multiclass calculations are out of scope.
+function draftClassFeatChoice(graph,{classKey,characterLevel,constitution}) {
+ const selected=graph.classes.find(row=>row.key===classKey);
+ if(!selected)throw new Error('Unknown selected class key');
+ const known=graph.classes.every(row=>row.confirmed===1&&row.classId!==null&&Number.isSafeInteger(row.level));
+ const total=graph.classes.reduce((sum,row)=>sum+(row.level??0),0);
+ if(!known||total!==characterLevel||characterLevel>=20||!classTables.has(selected.classId))return {mode:'manual'};
+ const classLevel=selected.level+1;
+ const {choices}=previewClassLevel({classId:selected.classId,fromLevel:selected.level,toLevel:classLevel,constitution});
+ return {
+  mode:'class-table',classLevel,characterLevel:characterLevel+1,
+  featChoiceId:choices.find(choice=>choice.kind===ASI_CHOICE)?.id??null,
+ };
+}
 
 // A proposed envelope for this rehearsal, outside the application import.
 function parseDraftEnvelope(file) {
@@ -405,6 +422,37 @@ try{
  ]));
  const unchangedGraph=JSON.stringify(reordered);
  const normal=parseDraftEnvelope({...roundTrip,classGraph:twoSteps}).graph;
+ const confirmedClass=(key,classId,level)=>({key,classId,manualName:null,level,confirmed:1});
+ const scoutAndWarrior={firstClassKey:'scout',classes:[
+  confirmedClass('scout','rogue',1),confirmedClass('warrior','fighter',13),
+ ]};
+ const forecast=(graph,classKey,characterLevel)=>draftClassFeatChoice(graph,{classKey,characterLevel,constitution:14});
+ const originalRoster=structuredClone(scoutAndWarrior);
+ const fighterFourteen={mode:'class-table',classLevel:14,characterLevel:15,featChoiceId:'fighter:14:'+ASI_CHOICE};
+ assert.deepEqual(forecast(scoutAndWarrior,'warrior',14),fighterFourteen);
+ assert.deepEqual(forecast(scoutAndWarrior,'scout',14),{
+  mode:'class-table',classLevel:2,characterLevel:15,featChoiceId:null,
+ });
+ assert.deepEqual(forecast({firstClassKey:'warrior',classes:scoutAndWarrior.classes.toReversed()},'warrior',14),fighterFourteen);
+ assert.deepEqual(scoutAndWarrior,originalRoster);
+ assert.throws(()=>forecast(scoutAndWarrior,'missing',14),/Unknown selected class key/);
+
+ const veteranAndScout={classes:[
+  confirmedClass('scout','rogue',9),confirmedClass('warrior','fighter',5),
+ ]};
+ assert.deepEqual(forecast(veteranAndScout,'scout',14),{
+  mode:'class-table',classLevel:10,characterLevel:15,featChoiceId:'rogue:10:'+ASI_CHOICE,
+ });
+ const spellcasters={classes:[confirmedClass('mage','wizard',6),confirmedClass('artisan','artificer',3)]};
+ assert.deepEqual(forecast(spellcasters,'mage',9),{
+  mode:'class-table',classLevel:7,characterLevel:10,featChoiceId:null,
+ });
+ const artificerFour=forecast(spellcasters,'artisan',9);
+ assert.deepEqual(artificerFour,classTables.has('artificer')
+  ? {mode:'class-table',classLevel:4,characterLevel:10,featChoiceId:'artificer:4:'+ASI_CHOICE}
+  : {mode:'manual'});
+ const unknownLevel={classes:[confirmedClass('mage','wizard',6),confirmedClass('artisan','artificer',null)]};
+ assert.deepEqual(forecast(unknownLevel,'mage',9),{mode:'manual'});
  assert.equal(draftGraphDigest(parseDraftEnvelope({...roundTrip,classGraph:reordered}).graph),draftGraphDigest(normal));
  assert.equal(JSON.stringify(reordered),unchangedGraph);
  const changedPreparation={...twoSteps,spells:twoSteps.spells.map(row=>row.sourceKey==='wizard-book'?{...row,state:'prepared'}:row)};
@@ -510,6 +558,7 @@ try{
  console.log('The game import allocated a new character. A separate experimental graph transfer preserved all local keys, and a cross-character link left the destination graph empty.');
  console.log('Composed import rolls back the new game, item quantities and both existing and new view selections when the last graph link fails.');
  console.log('After one successful transaction the recreated state, inventory and class graph survive reopening. The live v16 rejects a classGraph field and remains unchanged.');
+ console.log('The class-table probe uses the selected class step for feat choices and leaves unverified levels and classes on the manual path.');
  console.log('Graph normalization keeps the same digest after reordering, changes it on authored choices, and rejects duplicate level transitions.');
  console.log('The draft includes the referenced feat and spell snapshots, rejects missing or altered feat cards and missing or wrongly typed spell cards, and preserves both manual choices without a feat snapshot.');
  console.log('The private envelope checks types and local links, and keeps the catalog or manual feat origin, including the optional GM agreement, after reopening. SQLite still rejects a late invalid link if the reader is bypassed.');
