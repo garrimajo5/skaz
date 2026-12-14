@@ -209,11 +209,6 @@ el('p','Подтверждается прежний покровитель Ис�
     updateList();
     if(changedSelection)updateDetails();
     syncMode();
-  function catalogueGuide(){
-   return feat.querySelectorAll('option').length>1
-    ? {label:'К выбору черты',target:feat}
-    : {label:'К поиску черты',target:search};
-  }
     if(wasCatalog&&(changedSelection||!options.length))return options.length ? {
      message:'Карточка изменилась или недоступна. Выбери черту заново.',
      ...catalogueGuide(),
