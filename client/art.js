@@ -107,8 +107,26 @@ const SkazArt=(()=>{
   if(closed||!node.isConnected||renderVersion!==renderGeneration)return;
   if(useThumbnailCache&&!blob){failed.add(node);return;}
   const img=document.createElement('img');img.alt='';img.width=file.width;img.height=file.height;img.loading='eager';img.decoding='async';
-  img.addEventListener('load',()=>node.classList.add('skaz-art-loaded'),{once:true});
-  img.addEventListener('error',()=>{node.classList.remove('skaz-art-loaded');img.remove();const url=objectUrls.get(node);if(url){URL.revokeObjectURL(url);objectUrls.delete(node);}void cache?.remove(file.url);if(node.isConnected)failed.add(node);},{once:true});
+  const imageConnection=connectionVersion;
+  img.addEventListener('load',()=>{
+   if(!closed&&node.isConnected&&renderVersion===renderGeneration)node.classList.add('skaz-art-loaded');
+  },{once:true});
+  img.addEventListener('error',()=>{
+   if(closed||renderVersion!==renderGeneration)return;
+   node.classList.remove('skaz-art-loaded');
+   img.remove();
+   if(blob){
+    const url=objectUrls.get(node);
+    if(url){URL.revokeObjectURL(url);objectUrls.delete(node);}
+    void cache.remove(file.url);
+   }
+   if(!node.isConnected)return;
+   // Direct images report errors separately from the index and thumbnail fetches.
+   if(!blob&&imageConnection!==connectionVersion){
+    seen.delete(node);
+    scan();
+   }else failed.add(node);
+  },{once:true});
   if(blob){const url=URL.createObjectURL(blob);objectUrls.set(node,url);img.src=url;}else img.src=file.url;
   node.append(img);
  }
