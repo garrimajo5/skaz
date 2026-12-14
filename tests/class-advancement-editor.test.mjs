@@ -1302,6 +1302,11 @@ test('the feat picker shares catalog ranking and retains the existing choice', a
  picker.value='magic';picker.emit('change');
  await e.button('Проверить повышение').onclick();
  assert.deepEqual(found('fighting initiate'),['','magic','fighting']);
+ assert.equal(picker.children[1].textContent,'Посвящённый в магию / Magic Initiate · вне поиска');
+ assert.deepEqual(found('неизвестная черта'),['','magic']);
+ assert.equal(picker.children[1].textContent,'Посвящённый в магию / Magic Initiate · вне поиска');
+ assert.deepEqual(found('magic initiate'),['','magic']);
+ assert.equal(picker.children[1].textContent,'Посвящённый в магию / Magic Initiate');
  assert.equal(picker.value,'magic');
  assert.equal(e.button('Подтвердить повышение').hidden,false);
 });

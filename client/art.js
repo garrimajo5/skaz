@@ -1,27 +1,49 @@
 // Common catalog art is decorative: names, rules and actions never depend on it.
 const SkazArt=(()=>{
  const escape=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- let pendingIndex,indexLoading=false,retryAfter=0;
+ let pendingIndex,indexLoading=false,retryAfter=0,connectionVersion=0;
  const failed=new Set();
  let closed=false,cacheGeneration=0,renderGeneration=0;
  const objectUrls=new Map(),thumbnailLoads=new Map();
  const cache=(()=>{try{return typeof createSkazArtCache==='function'?createSkazArtCache({storage:globalThis.caches,locks:globalThis.navigator?.locks,identity:typeof SkazAccount!=='undefined'?SkazAccount.userId||'local':'local',origin:location.origin}):null;}catch{return null;}})();
+ function requestArt(url,stillCurrent=()=>true){
+  const version=connectionVersion;
+  const send=()=>fetch(url,{cache:'no-store',signal:AbortSignal.timeout(10000)});
+  const reconnected=()=>!closed&&version!==connectionVersion&&stillCurrent();
+  // A failure from before a reconnect may arrive after the online handler.
+  return send().then(response=>{
+   if(response.status>=500&&reconnected()){
+    void response.body?.cancel().catch(()=>{});
+    return send();
+   }
+   return response;
+  },error=>{
+   if(!reconnected())throw error;
+   return send();
+  });
+ }
+ async function readIndex(){
+  const response=await requestArt('/api/art');
+  if(!response.ok)throw Error('Art unavailable');
+  const data=await response.json();
+  if(data.schemaVersion!==1||!Array.isArray(data.entries)||data.entries.length>1000)throw Error('Invalid art index');
+  const entries=new Map();
+  for(const item of data.entries){
+   if(typeof item.id!=='string'||entries.has(item.id))throw Error('Invalid art identity');
+   for(const role of ['thumbnail','card']){
+    const file=item.files?.[role];
+    if(!file||!/^\/art\/common\/[a-f0-9]{64}\.png$/.test(file.url)||!['width','height'].every(key=>Number.isInteger(file[key])&&file[key]>0&&file[key]<=384))throw Error('Invalid art file');
+   }
+   entries.set(item.id,item);
+  }
+  return entries;
+ }
  async function index(){
   if(closed||location.protocol==='file:'||!pendingIndex&&Date.now()<retryAfter)return null;
-  if(!pendingIndex){indexLoading=true;pendingIndex=fetch('/api/art',{cache:'no-store',signal:AbortSignal.timeout(10000)}).then(async response=>{
-   if(!response.ok)throw Error('Art unavailable');const data=await response.json();
-   if(data.schemaVersion!==1||!Array.isArray(data.entries)||data.entries.length>1000)throw Error('Invalid art index');
-   const entries=new Map();
-   for(const item of data.entries){
-    if(typeof item.id!=='string'||entries.has(item.id))throw Error('Invalid art identity');
-    for(const role of ['thumbnail','card']){
-     const file=item.files?.[role];
-     if(!file||!/^\/art\/common\/[a-f0-9]{64}\.png$/.test(file.url)||!['width','height'].every(key=>Number.isInteger(file[key])&&file[key]>0&&file[key]<=384))throw Error('Invalid art file');
-    }
-    entries.set(item.id,item);
-   }
-   return entries;
-  }).catch(()=>{pendingIndex=null;retryAfter=Date.now()+10000;return null;}).finally(()=>{indexLoading=false;});}
+  if(!pendingIndex){
+   indexLoading=true;
+   pendingIndex=readIndex().catch(()=>{pendingIndex=null;retryAfter=Date.now()+10000;return null;}).finally(()=>{indexLoading=false;});
+  }
   return pendingIndex;
  }
  function markup(entry,role='thumbnail'){
@@ -37,7 +59,7 @@ const SkazArt=(()=>{
    const saved=await cache.get(url);
    if(saved)return {blob:saved};
    if(closed)return null;
-   const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(10000)});
+   const response=await requestArt(url,()=>generation===cacheGeneration);
    if(response.status===401||response.status===403){
     if(typeof SkazAccount!=='undefined'&&SkazAccount.userId)SkazAccount.lock();else lock();
     await response.body?.cancel();return null;
@@ -104,7 +126,7 @@ const SkazArt=(()=>{
  // A transient outage must not poison the page until reload. Retry only failed
  // slots after reconnect, through visibility observation; never replay actions.
  if(typeof addEventListener==='function')addEventListener('online',()=>{
-  retryAfter=0;if(!indexLoading)pendingIndex=null;
+  connectionVersion++;retryAfter=0;if(!indexLoading)pendingIndex=null;
   for(const node of failed)seen.delete(node);failed.clear();scan();
  });
  if(typeof MutationObserver==='function'){
