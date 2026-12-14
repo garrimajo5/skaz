@@ -11,7 +11,7 @@ test('the first three Croaker Cave rooms preserve detection, specific advantages
   assert.match(entrance.text, /Днём и в ясную лунную ночь.*25 футов.*западной стены с южной стороны/u);
   assert.match(entrance.text, /две гигантские ледяные лягушки.*начинается бой.*разбойники из C2/u);
   assert.match(training.text, /один дварф и два эльфа.*с двумя гигантскими ледяными лягушками/u);
-  assert.match(training.text, /ушли проверить шум.*лягушки прячутся/u);
+  assert.match(training.text, /ушли проверить, что случилось в соседних помещениях.*лягушки прячутся/u);
   assert.match(training.text, /шесть мёртвых летучих мышей.*преимущество на следующую проверку Мудрости \(Уход за животными\).*этой лягушки/u);
   assert.match(bats.text, /светом или громким шумом.*атакуют источник.*половина хитов или меньше.*улетает из всего пещерного комплекса/u);
   assert.match(bats.text, /в C3 вспыхивает бой, разбойники из C2/u);
