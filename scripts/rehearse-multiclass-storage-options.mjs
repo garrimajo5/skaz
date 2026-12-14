@@ -9,6 +9,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {openStore} from '../server/store.mjs';
 import {createAccess,createUserReader} from '../server/access.mjs';
 import {readAdvancement} from '../server/class-advancement-store.mjs';
+import {AppError} from '../server/state.mjs';
 import {templateStats} from '../server/character-stats.mjs';
 import {classList,previewClassLevel,recognizedSheetClass} from '../server/class-progression.mjs';
 import {ASI_CHOICE,advancementFeats,validateFeatOrigin} from '../server/class-feats.mjs';
@@ -54,6 +55,7 @@ function createDraftReader(db,access,userId,clientViewId) {
    const graph=validateDraftGraph(classGraph(db,context.characterId));
    return {
     context:{...context},
+    revision:db.prepare('SELECT revision FROM workspace WHERE id=1').get().revision,
     draftGraph:graph.classes.length?graph:null,
     legacyFeats:advancementFeats(readAdvancement(db,context.characterId)),
    };
@@ -225,6 +227,28 @@ function draftClassFeatChoice(graph,{classKey,characterLevel,constitution}) {
  };
 }
 
+// Combine only trusted reader output, never a request-supplied snapshot.
+function exportDraftView(view,game,version,lookup) {
+ if(!isDeepStrictEqual(game.source.context,view.context)||game.source.revision!==view.revision)
+  throw new AppError(409,'Game and class graph came from different views or revisions');
+ if(version===16){
+  if(view.draftGraph)throw new AppError(409,'Use the export with structured class history');
+  return game;
+ }
+ if(version!=='draft')throw new AppError(422,'Unknown multiclass rehearsal export');
+ if(!view.draftGraph)throw new AppError(409,'No structured class history to export');
+ const roots=[
+  ...view.draftGraph.feats.map(row=>row.origin.catalogId).filter(Boolean),
+  ...view.draftGraph.spells.map(row=>row.catalogId),
+ ];
+ const file={
+  app:'skaz-multiclass-transfer-draft',schemaVersion:1,
+  game:copyCatalogReferences(game,roots,lookup),
+  classGraph:view.draftGraph,
+ };
+ return {...file,classGraph:parseDraftEnvelope(file).graph};
+}
+
 // A proposed envelope for this rehearsal, outside the application import.
 function parseDraftEnvelope(file) {
  if(!hasExactFields(file,['app','schemaVersion','game','classGraph'])
@@ -371,9 +395,14 @@ try{
  const playerReader=createDraftReader(db,access,playerId,clientViewId);
  assert.equal(ownerReader.permissions().character,false);
  assert.equal(playerReader.permissions().character,false);
- const legacyRead={context:sourceContext,draftGraph:null,legacyFeats:before.classFeats};
+ const legacyRead={context:sourceContext,revision:before.revision,draftGraph:null,legacyFeats:before.classFeats};
+ const plainPlayerRead={context:secondContext,revision:before.revision,draftGraph:null,legacyFeats:[]};
  assert.deepEqual(ownerReader.read(),legacyRead);
- assert.deepEqual(playerReader.read(),{context:secondContext,draftGraph:null,legacyFeats:[]});
+ assert.deepEqual(playerReader.read(),plainPlayerRead);
+ assert.equal(exportDraftView(ownerReader.read(),exported,16),exported);
+ assert.throws(()=>exportDraftView(ownerReader.read(),exported,'draft'),{status:409});
+ assert.throws(()=>exportDraftView(ownerReader.read(),exported,17),{status:422});
+ assert.throws(()=>exportDraftView(playerReader.read(),exported,16),{status:409});
  assert.throws(()=>createDraftReader(db,access,'unknown-reader',clientViewId),{status:404});
  const confirmClass={...classChoice,confirmed:true};
  assert.equal(draftLegacyClassGraph(exported,{...classChoice,confirmed:false},restoredLegacy),null);
@@ -452,7 +481,8 @@ try{
  const readCounts=importRowCounts(db);
  const readRevision=db.prepare('SELECT revision FROM workspace WHERE id=1').get().revision;
  assert.deepEqual(ownerReader.read(),{...legacyRead,draftGraph:existingGraph});
- assert.deepEqual(playerReader.read(),{context:secondContext,draftGraph:graphEvidence,legacyFeats:[]});
+ const playerDraft=playerReader.read();
+ assert.deepEqual(playerDraft,{...plainPlayerRead,draftGraph:graphEvidence});
  assert.deepEqual(graphEvidence.spells.map(({sourceKey,state})=>[sourceKey,state]),[
   ['artillerist','always-prepared'],['wizard-book','book'],
  ]);
@@ -461,6 +491,20 @@ try{
  });
  assert.throws(()=>ownerReader.advanceCharacter({}),{status:403});
  assert.throws(()=>playerReader.importActive({}),{status:403});
+ reopened=openStore(copy,{classAdvancement:true,featWrites:false});
+ const protectedDraftReader=reopened.forUser(playerId,clientViewId);
+ const protectedGame=protectedDraftReader.exportActive(16);
+ assert.equal(protectedDraftReader.read().advancementFeatsEnabled,undefined);
+ assert.throws(()=>exportDraftView(playerDraft,protectedGame,16),{status:409});
+ assert.throws(()=>exportDraftView(playerDraft,{...protectedGame,source:{...protectedGame.source,revision:readRevision+1}},'draft'),{status:409});
+ assert.throws(()=>exportDraftView(playerDraft,exported,'draft'),{status:409});
+ const protectedEnvelope=exportDraftView(playerDraft,protectedGame,'draft',id=>
+  protectedDraftReader.catalog.lookup(new URLSearchParams({id})).entry);
+ assert.deepEqual(protectedEnvelope.classGraph,graphEvidence);
+ assert.equal(protectedEnvelope.game.catalog.entries.filter(row=>row.id===shield).length,1);
+ assert.ok(protectedEnvelope.game.catalog.entries.some(row=>row.id===feat));
+ assert.deepEqual(comparable(protectedDraftReader.exportActive(16)),comparable(protectedGame));
+ reopened.close();reopened=null;
  // Membership in the same campaign does not let a bound window fall back to another hero.
  access.apply({action:'revoke-character',userId:playerId,campaignId,characterId:b});
  assert.throws(()=>playerReader.read(),{status:404});
@@ -483,8 +527,6 @@ try{
  const secondReopened=reopened.forView(secondViewId).exportActive(16);
  const graphOnlyCards=[feat,shield];
  for(const id of graphOnlyCards)assert.ok(!secondReopened.catalog.entries.some(entry=>entry.id===id));
- const gameWithGraphCards=copyCatalogReferences(secondReopened,graphOnlyCards,id=>
-  reopened.catalog.lookup(new URLSearchParams({id})).entry);
  assert.deepEqual(comparable(reopened.forView(secondViewId).exportActive(16)),comparable(secondReopened));
  assert.equal(secondReopened.source.context.characterId,foe);
  assert.deepEqual(comparable(secondReopened),comparable(secondExported));
@@ -514,8 +556,7 @@ try{
  assert.deepEqual(classGraph(db,destination),sourceGraph);
  assert.deepEqual(classGraph(db,foe),sourceGraph);
  assert.throws(()=>validateTransfer({...secondReopened,classGraph:portableGraph}),{status:422});
- const envelope={app:'skaz-multiclass-transfer-draft',schemaVersion:1,game:gameWithGraphCards,classGraph:portableGraph};
- const roundTrip=JSON.parse(JSON.stringify(envelope));
+ const roundTrip=JSON.parse(JSON.stringify(protectedEnvelope));
  assert.throws(()=>validateTransfer(roundTrip),{status:422});
  assert.throws(()=>parseDraftEnvelope({...roundTrip,schemaVersion:2}),/Unsupported/);
  assert.throws(()=>parseDraftEnvelope({...roundTrip,game:{...roundTrip.game,schemaVersion:15}}),/Unsupported/);
@@ -691,6 +732,7 @@ try{
  console.log('Explicitly connecting a legacy class preserved both earlier feats and only the recorded levels; the normal v16 export and game state remained unchanged.');
  console.log('The class-table probe uses the selected class step for feat choices and leaves unverified levels and classes on the manual path.');
  console.log('The production read-only capability scopes the legacy feats and draft graph by the bound hero, blocks mutation, and rejects the same player window after a grant is revoked.');
+ console.log('The draft export with writes off refuses v16 when it would omit the graph; exact scope and revision are required, and older unstructured exports still work.');
  console.log('Graph normalization keeps the same digest after reordering, changes it on authored choices, and rejects duplicate level transitions.');
  console.log('The draft includes the referenced feat and spell snapshots, rejects missing or altered feat cards and missing or wrongly typed spell cards, and preserves both manual choices without a feat snapshot.');
  console.log('The private envelope checks types and local links, and keeps the catalog or manual feat origin, including the optional GM agreement, after reopening. SQLite still rejects a late invalid link if the reader is bypassed.');
