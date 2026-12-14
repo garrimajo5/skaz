@@ -117,7 +117,7 @@ const SkazCatalog = (() => {
   const artifactTypes={armor:itemTypes.armor,ring:itemTypes.ring,rod:itemTypes.rod,staff:itemTypes.staff,wand:itemTypes.wand,weapon:itemTypes.weapon,wondrous:itemTypes.wondrous,other:'Другое'};
   const equipmentTypeLabel=type=>itemTypes[type]||artifactTypes[type]||type;
   const mechanicCategories={condition:'Состояния',spellcasting:'Накладывание заклинаний',combat:'Бой',rest:'Отдых',equipment:'Снаряжение',exploration:'Исследование и среда',feat:'Черты'};
-  const extraKeys={spell:['school','ritual','concentration','spellClass','spellSubclass','component','castingGroup','source','damageType'],monster:['challengeMax','monsterType','size','movement','alignment','language','habitat','source'],item:['itemType','attunement','source'],artifact:['itemType','attunement','source']};
+  const extraKeys={spell:['school','ritual','concentration','spellClass','spellSubclass','component','castingGroup','source','damageType'],monster:['challengeMax','monsterType','size','movement','alignment','language','habitat','namedNpc','source'],item:['itemType','attunement','source'],artifact:['itemType','attunement','source']};
   const filterKeys={spell:'level',monster:'challengeMin',item:'rarity',mechanic:'mechanicCategory'};
   const rarityLabels={common:'Обычный',uncommon:'Необычный',rare:'Редкий','very-rare':'Очень редкий',legendary:'Легендарный',unique:'Уникальный',varies:'Разная редкость'};
   const filterFields = [...Object.values(filterKeys), ...new Set(Object.values(extraKeys).flat())];
@@ -284,16 +284,17 @@ const SkazCatalog = (() => {
       +select('monsterType','Тип существа',Object.entries(monsterTypes),extra.monsterType)
       +select('size','Размер',Object.entries(monsterSizes),extra.size)
       +select('movement','Способ передвижения',Object.entries(movementLabels),extra.movement)
-      +select('alignment','Мировоззрение · SRD 5.1',Object.entries(alignmentLabels),extra.alignment)
+      +select('alignment','Мировоззрение',Object.entries(alignmentLabels),extra.alignment)
       +select('language','Языки · SRD 5.1',languageChoices(),extra.language)
       +select('habitat','Местность · часть SRD 5.1',habitatChoices(),extra.habitat):'';
     const typeChoices=category==='item'?itemTypes:category==='artifact'?artifactTypes:null;
     const items=typeChoices?select('itemType',category==='artifact'?'Тип артефакта':'Тип предмета',Object.entries(typeChoices),extra.itemType)
       +select('attunement','Настройка',[['true','Требуется'],['false','Не требуется']],extra.attunement):'';
     const source=['spell','monster','item','artifact'].includes(category)?select('source','Источник',sourceChoices(category,extra.source),extra.source):'';
+    const namedNpc=category==='monster'?select('namedNpc','Именные НИП',[['verified','Только проверенные']],extra.namedNpc):'';
     const spellDamage=category==='spell'?select('damageType','Прямой урон · проверено',spellDamageChoices(),extra.damageType):'';
     const primary=key?select(key,label,options,value,invalidRange):'';
-    return primary+spells+monsters+items+source+spellDamage
+    return primary+spells+monsters+items+source+namedNpc+spellDamage
       +(category==='monster'?`<p>Для точной опасности выбери одинаковые границы. Пустая граница означает отсутствие ограничения.</p><span id="${challengeRangeHint}" class="visually-hidden"${invalidRange?'':' hidden'}>${challengeRangeError}</span>`:'');
   }
 
@@ -578,6 +579,9 @@ const SkazCatalog = (() => {
     if(coverage?.total===0)return setupHint();
     if(homeMode)return homeResults();
     if (!result?.entries.length && visiblePublisherGroup()?.items?.length) return '<div class="empty"><h2>В СКАЗ нет карточки по этому запросу</h2></div>';
+    if (!result?.entries.length && extraFilters.namedNpc) {
+      return '<div class="empty"><h2>Ничего не найдено</h2><p>Фильтр ищет среди карточек с проверенным именем. Попробуй другие слова или сними фильтр «Именные НИП».</p></div>';
+    }
     if (!result?.entries.length && extraFilters.habitat) return `<div class="empty"><h2>Ничего не найдено</h2><p>Метки местности проверены у части карточек SRD 5.1. Попробуй другую местность или сбрось фильтры.</p></div>`;
     if (!result?.entries.length) return `<div class="empty"><h2>${query || kind ? 'Ничего не найдено' : 'Каталог пока пуст'}</h2><p>${query || kind ? 'Попробуй другие слова, поиск по описаниям или сбрось фильтры.' : 'Добавь справочные ссылки или личные материалы. Демо-заклинания доступны отдельно.'}</p></div>`;
     const bookNotice=cardBookState==='error'?'<p class="catalog-book-note" role="status">Личные отметки не загрузились. Справочник доступен; открой заклинание, чтобы проверить его в книге.</p>':'';
@@ -1056,7 +1060,7 @@ const SkazCatalog = (() => {
     const button=document.getElementById('catalog-material-load');if(button)button.disabled=true;
     const notice=document.getElementById('catalog-material-status');if(notice)notice.textContent='Загружаем справку…';
     try{
-      const value=await getEntry(entry.id);
+      const value=await getEntry(entry.id,{reviewed:referenceReturn?.reviewed});
       if(!detailVisible(token)||key!==snapshot()||entry!==currentEntry)return;
       materialReferences.set(entry,JSON.stringify(entry)===JSON.stringify(value.entry)?materialReferences.get(value.entry)||null:null);
       const searchToken=serial;document.getElementById('dialog')?.addEventListener('close',()=>{
@@ -1071,8 +1075,10 @@ const SkazCatalog = (() => {
       if(button)button.disabled=false;if(notice)notice.textContent='Справка недоступна. Можно повторить; запись и действия остаются доступны.';
     }
   }
-  async function getEntry(id) {
-    const response=await fetch('/api/catalog/entry?'+new URLSearchParams({id,includeMaterials:'1'}),{cache:'no-store',signal:AbortSignal.timeout(10000)});
+  async function getEntry(id,{reviewed=false}={}) {
+    const params=new URLSearchParams({id,includeMaterials:'1'});
+    if(reviewed)params.set('reviewed','1');
+    const response=await fetch('/api/catalog/entry?'+params,{cache:'no-store',signal:AbortSignal.timeout(10000)});
     if(!response.ok)throw new Error('Материал недоступен');
     return acceptCatalogReferences(await response.json());
   }
@@ -1105,7 +1111,7 @@ const SkazCatalog = (() => {
     try {
       let related=relatedCache.get(entry);
       if(!related){
-        const value=await getEntry(entry.id);
+        const value=await getEntry(entry.id,{reviewed:referenceReturn?.reviewed});
         related=JSON.stringify(value.entry)===JSON.stringify(entry)?value.related:
           value.related.filter(item=>entry.links?.includes(item.id));
       }
@@ -1141,7 +1147,7 @@ const SkazCatalog = (() => {
     setRelatedBusy(region,true);
     relatedFeedback('Открываем материал…');
     try{
-      const value=await getEntry(id);if(!detailVisible(token))return;
+      const value=await getEntry(id,{reviewed:referenceReturn?.reviewed});if(!detailVisible(token))return;
       trail.push({entry:previous,relatedId:id});if(trail.length>20)trail.shift();
       showDetails(value.entry,value.related);
     }catch{
@@ -1150,13 +1156,28 @@ const SkazCatalog = (() => {
       relatedFeedback('Материал недоступен. Выбери эту связь ещё раз.');
     }
   }
-  async function openReference(id,onBack,valid) {
+  async function openReference(id,onBack,valid,{feat=false,focusReturn=null}={}) {
     if(typeof onBack!=='function'||typeof valid!=='function'||!valid())return;
-    const token=++detailSerial;trail=[];returnToInventory=false;referenceReturn={onBack,valid};
+    const token=++detailSerial;trail=[];returnToInventory=false;
+    const label=feat?'К листу персонажа':undefined;
+    referenceReturn={onBack,valid,label,focusReturn,reviewed:feat};
     const visible=()=>token===detailSerial&&valid()&&document.getElementById('dialog')?.open&&document.getElementById('catalog-reference-loading');
-    modal('<div id="catalog-reference-loading"><h2>Справка о предмете</h2><p>Открываем актуальный материал…</p><button id="catalog-reference-back"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> К сохранённому предмету</button></div>');
-    try{const value=await getEntry(id);if(visible())showDetails(value.entry,value.related);}
-    catch{if(visible())modal('<div id="catalog-reference-loading"><h2>Материал недоступен</h2><p>Сохранённая карточка остаётся в инвентаре. Вернись к ней и попробуй открыть справку позже.</p><button id="catalog-reference-back"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> К сохранённому предмету</button></div>');}
+    const back='<button id="catalog-reference-back"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> '+(label||'К сохранённому предмету')+'</button>';
+    const showStatus=(title,message)=>modal('<div id="catalog-reference-loading"><h2>'+title+'</h2><p>'+message+'</p>'+back+'</div>',{focusReturn});
+    showStatus(feat?'Правила черты':'Справка о предмете','Открываем актуальный материал…');
+    try{
+      const value=await getEntry(id,{reviewed:feat});
+      if(!visible())return;
+      const backFocused=document.activeElement?.id==='catalog-reference-back';
+      showDetails(value.entry,value.related);
+      if(feat)document.getElementById(backFocused?'catalog-reference-back':'catalog-detail-title')?.focus({preventScroll:true});
+    }
+    catch{
+      if(!visible())return;
+      const backFocused=document.activeElement?.id==='catalog-reference-back';
+      showStatus('Материал недоступен',feat?'Черта остаётся в листе. Вернись к ней и попробуй открыть правила позже.':'Сохранённая карточка остаётся в инвентаре. Вернись к ней и попробуй открыть справку позже.');
+      if(feat&&backFocused)document.getElementById('catalog-reference-back')?.focus({preventScroll:true});
+    }
   }
   const bundleVisible = token => token===bundleSerial && document.getElementById('dialog')?.open && document.getElementById('bundled-catalog');
   async function previewBundled() {

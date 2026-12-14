@@ -1,0 +1,65 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-elro-first-request",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Первое поручение Элро в Пейлбанке",
+        "en": "Elro’s First Request in Palebank"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#ElrosRequest",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), Elro’s Request, сверено 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Самостоятельное русское изложение открытой сцены издателя."
+      },
+      "text": "Элро Альдатаур опасается, что болезнь Ургона Уэнта и Тулги Лутан распространится, но Тулги отказывается говорить с ним. Если герои соглашаются выяснить причину болезни, Элро предлагает им 100 зм за расследование. Он советует начать с обыска дома Ургона или разговора с Тулги у неё дома.",
+      "links": [
+        "legacy:2014:mechanic:wildemount-frozen-sick-urgon-equipment",
+        "legacy:2014:mechanic:wildemount-frozen-sick-tulgi-cabin-entry"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "При согласии расследовать причину болезни Элро предлагает группе 100 зм.",
+          "Две зацепки на выбор: дом Ургона или разговор с Тулги."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-urgon-equipment",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Снаряжение Ургона в Пейлбанке",
+        "en": "Urgon’s Adventuring Equipment in Palebank"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#UrgonsCabin",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), Urgon’s Cabin · Adventuring Equipment, сверено 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Самостоятельное русское изложение открытой сцены издателя."
+      },
+      "text": "В доме Ургона Уэнта есть посеребрённый молот. Наборный доспех и объёмная одежда на меху рассчитаны на дварфа. Там же лежат крюк-кошка и закрытый фонарь.",
+      "links": [
+        "srd51:2014:item:maul",
+        "srd51:2014:mechanic:silvered-weapons",
+        "srd51:2014:item:splint-armor",
+        "srd51:2014:item:grappling-hook",
+        "srd51:2014:item:hooded-lantern"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Молот посеребрён.",
+          "Наборный доспех и меховая одежда подходят дварфу.",
+          "Крюк-кошка и закрытый фонарь."
+        ]
+      }
+    }
+  ]
+}

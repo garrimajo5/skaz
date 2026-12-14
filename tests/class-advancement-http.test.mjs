@@ -104,6 +104,57 @@ test('protected advancement plans offer the full feat catalog only at each class
  }
 });
 
+test('verified catalog lookup keeps an installed feat readable and rejects altered same-ID text', async t=>{
+ const f=await fixture(t,{featWrites:true});
+ const candidate=reviewedFeatReferences().find(entry=>entry.id==='legacy:2014:mechanic:feat-grappler');
+ const id=new URLSearchParams({id:candidate.id});
+ const route='/api/catalog/entry?'+id;
+ const before=f.store.read();
+ assert.equal((await f.request(route+'&reviewed=1')).status,404);
+ f.store.catalog.installBundled({version:f.store.catalog.previewBundled().version});
+ f.store.catalog.importEntries({schemaVersion:1,entries:[candidate]},{apply:true,withBundledLinks:true});
+ const checked=await f.request(route+'&includeMaterials=1&reviewed=1');
+ assert.equal(checked.status,200);
+ assert.equal((await checked.json()).entry.text,candidate.text);
+ assert.equal((await f.request(route+'&reviewed=0')).status,400);
+ assert.equal((await f.request(route+'&reviewed=1&reviewed=1')).status,400);
+ assert.deepEqual(f.store.read(),before);
+
+ const unprotected=openStore(':memory:');
+ t.after(()=>unprotected.close());
+ const edited={...candidate,text:'Личное толкование',links:[]};
+ unprotected.catalog.importEntries({schemaVersion:1,entries:[edited]},{apply:true});
+ assert.equal(unprotected.catalog.lookup(id).entry.text,edited.text);
+ assert.throws(()=>unprotected.catalog.lookup(new URLSearchParams({id:candidate.id,reviewed:'1'})),{status:404});
+});
+
+test('the verified reader leaves a feat readable when an installed dependency is personal',async t=>{
+ const f=await fixture(t,{featWrites:true});
+ const candidate=reviewedFeatReferences().find(entry=>entry.id==='legacy:2014:mechanic:feat-grappler');
+ f.store.catalog.installBundled({version:f.store.catalog.previewBundled().version});
+ f.store.catalog.importEntries({schemaVersion:1,entries:[candidate]},{apply:true,withBundledLinks:true});
+ const [linkedId]=candidate.links;
+ assert.equal(candidate.links.length,1);
+ const linked=f.store.catalog.lookup(new URLSearchParams({id:linkedId})).entry;
+ const route='/api/catalog/entry?'+new URLSearchParams({id:candidate.id,reviewed:'1'});
+ const canonical=await f.request(route);
+ assert.equal(canonical.status,200);
+ assert.equal((await canonical.json()).related[0].id,linkedId);
+
+ const local=openStore(':memory:');
+ t.after(()=>local.close());
+ const edited={...linked,text:'Моя заметка о связанном правиле',links:[]};
+ local.catalog.importEntries({schemaVersion:1,entries:[candidate,edited]},{apply:true});
+ const before=local.read();
+ const checked=local.catalog.lookup(new URLSearchParams({id:candidate.id,reviewed:'1'}));
+ assert.equal(checked.entry.text,candidate.text);
+ assert.deepEqual(checked.related,[]);
+ assert.equal(local.catalog.lookup(new URLSearchParams({id:candidate.id})).related[0].id,linkedId);
+ assert.equal(local.catalog.lookup(new URLSearchParams({id:linkedId})).entry.text,edited.text);
+ assert.throws(()=>local.catalog.lookup(new URLSearchParams({id:linkedId,reviewed:'1'})),{status:404});
+ assert.deepEqual(local.read(),before);
+});
+
 test('invalid hit rolls identify the field without changing the saved character',async t=>{
  const f=await fixture(t);
  const {plan,hitDie}=await (await f.request(prefix+'plan?classId=fighter')).json();
@@ -210,7 +261,7 @@ test('enabled authenticated shell serves every advancement module and disabled m
  const enabled=await fixture(t),disabled=await fixture(t,{enabled:false});
  const html=await (await enabled.request('/')).text();
  assert.match(html,/data-class-advancement="enabled"/);
- for(const name of ['class-advancement-transport.js','class-advancement.js','class-advancement-shell.js']){
+ for(const name of ['class-advancement-transport.js','catalog-search.js','class-advancement.js','class-advancement-shell.js']){
   assert.ok(html.includes(name));const response=await enabled.request('/'+name);
   assert.equal(response.status,200,name);assert.match(response.headers.get('content-type'),/javascript/);
  }

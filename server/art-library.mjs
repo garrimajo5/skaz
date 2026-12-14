@@ -2,14 +2,45 @@
 // caller's responsibility; personal art must never enter this shared library.
 import {readFileSync,realpathSync,statSync} from 'node:fs';
 import {resolve,sep} from 'node:path';
+import {Worker} from 'node:worker_threads';
 import {inventory,validate,sha256} from '../scripts/art-registry.mjs';
 import {derivePng,recipe} from '../scripts/art-derivatives.mjs';
 
-export function createArtLibrary(manifest,{base,entries=inventory(),maxCacheBytes=8*1024*1024}={}) {
+const defaultCacheBytes=8*1024*1024;
+
+function checkOptions(base,maxCacheBytes) {
  if(!base || !Number.isSafeInteger(maxCacheBytes) || maxCacheBytes<0 || maxCacheBytes>64*1024*1024)throw Error('Invalid art library options');
- const snapshot=structuredClone(manifest);
- const report=validate(snapshot,entries,base);
+}
+
+function requireValidLibrary(report) {
  if(report.errors.length)throw Error('Invalid art library: '+report.errors.map(e=>e.error).join('; '));
+}
+
+export function createArtLibrary(manifest,{base,entries=inventory(),maxCacheBytes=defaultCacheBytes}={}) {
+ checkOptions(base,maxCacheBytes);
+ const snapshot=structuredClone(manifest);
+ requireValidLibrary(validate(snapshot,entries,base));
+ return createValidatedLibrary(snapshot,base,maxCacheBytes);
+}
+
+// Full PNG validation includes synchronous decompression. Keep it off the HTTP
+// event loop, and build routes only for the exact snapshot the worker checked.
+export async function createArtLibraryAsync(manifest,{base,entries,maxCacheBytes=defaultCacheBytes}={}) {
+ checkOptions(base,maxCacheBytes);
+ const snapshot=structuredClone(manifest);
+ const report=await new Promise((resolve,reject)=>{
+  const worker=new Worker(new URL('./art-library-validation-worker.mjs',import.meta.url),{
+   workerData:{manifest:snapshot,entries,base},
+  });
+  worker.once('message',resolve);
+  worker.once('error',reject);
+  worker.once('exit',code=>reject(new Error('Art validation worker exited before reporting ('+code+')')));
+ });
+ requireValidLibrary(report);
+ return createValidatedLibrary(snapshot,base,maxCacheBytes);
+}
+
+function createValidatedLibrary(snapshot,base,maxCacheBytes) {
  const boundary=resolve(realpathSync(base),'assets/art')+sep;
  const routes=new Map(),cache=new Map();let cacheBytes=0;
  const encoder=process.versions.zlib;

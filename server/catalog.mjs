@@ -19,6 +19,10 @@ const sourceCreatureSections=[...creatureTypeIndex.sections,...constructTypeInde
 const sourceUsages = ['reference-only', 'personal', 'cc-by-4.0', 'original-summary'];
 const monsterTypes = ['aberration', 'beast', 'celestial', 'construct', 'dragon', 'elemental', 'fey', 'fiend', 'giant', 'humanoid', 'monstrosity', 'ooze', 'plant', 'undead'];
 const alignmentIndex = JSON.parse(readFileSync(new URL('../catalog/srd51-monster-alignments.json', import.meta.url), 'utf8'));
+const namedMonsterIndex = JSON.parse(readFileSync(new URL('../catalog/named-monsters-2014.json', import.meta.url), 'utf8'));
+const namedMonstersById = new Map(Object.entries(namedMonsterIndex.entries));
+const frozenSickAlignmentIndex = JSON.parse(readFileSync(new URL('../catalog/legacy-2014-frozen-sick-monster-alignments.json', import.meta.url), 'utf8'));
+const frozenSickAlignmentsById = new Map(Object.entries(frozenSickAlignmentIndex.entries));
 const alignmentsById = new Map(Object.entries(alignmentIndex.entries));
 const alignmentFilters = new Set([...alignmentsById.values()].flatMap(({alignment}) =>
   alignment.kind === 'fixed' ? alignment.values : [alignment.kind, ...alignment.values]));
@@ -28,7 +32,20 @@ function matchesReviewedPage(entry, sourceUrl, page) {
     && isReviewedCatalogEntry(entry);
 }
 
+function matchesReviewedMonsterAlignment(entry, indexed, selection) {
+  return Boolean(indexed
+    && (selection === null || indexed.alignment === selection)
+    && entry.source.url === indexed.sourceUrl
+    && isReviewedCatalogEntry(entry));
+}
+
+function matchesNamedMonster(entry, selection) {
+  return matchesReviewedMonsterAlignment(entry, namedMonstersById.get(entry.id), selection);
+}
+
 function matchesAlignment(entry, selection) {
+  const supplemental = namedMonstersById.get(entry.id) ?? frozenSickAlignmentsById.get(entry.id);
+  if (supplemental) return matchesReviewedMonsterAlignment(entry, supplemental, selection);
   const indexed = alignmentsById.get(entry.id);
   if (!indexed) return false;
   const {kind, values} = indexed.alignment;
@@ -264,6 +281,20 @@ export function isReviewedCatalogEntry(entry) {
   const {byId, upgrades} = reviewedCatalogBundle();
   const current = byId.get(entry?.id);
   return Boolean(current && (isDeepStrictEqual(current, entry) || isKnownBundledUpgrade(entry, current, upgrades)));
+}
+
+export function reviewedCatalogClosure(root, lookup) {
+  const entries = new Map();
+  const pending = [root];
+  while (pending.length) {
+    const id = pending.pop();
+    if (entries.has(id)) continue;
+    const entry = lookup(id);
+    if (!isReviewedCatalogEntry(entry)) return null;
+    entries.set(id, entry);
+    pending.push(...entry.links);
+  }
+  return entries;
 }
 
 const rabbitHopClarificationId = 'legacy:2014:mechanic:witchlight-rabbit-hop-sage-advice';
@@ -651,7 +682,7 @@ export function createCatalog(db, { visible, preferred } = {}) {
     } catch (error) { db.exec('ROLLBACK'); throw error; }
   }
   function search(params = new URLSearchParams(), preferredIds) {
-    for (const key of params.keys()) if (!['q', 'scope', 'kind', 'level', 'school', 'ritual', 'concentration', 'challenge', 'challengeMin', 'challengeMax', 'monsterType', 'size', 'rarity', 'itemType', 'attunement', 'mechanicCategory', 'source', 'spellClass', 'spellSubclass', 'component', 'castingGroup', 'movement', 'alignment', 'language', 'habitat', 'damageType', 'sort', 'limit', 'offset'].includes(key) || params.getAll(key).length !== 1) throw new AppError(400, 'Неизвестный или повторный фильтр');
+    for (const key of params.keys()) if (!['q', 'scope', 'kind', 'level', 'school', 'ritual', 'concentration', 'challenge', 'challengeMin', 'challengeMax', 'monsterType', 'size', 'rarity', 'itemType', 'attunement', 'mechanicCategory', 'source', 'spellClass', 'spellSubclass', 'component', 'castingGroup', 'movement', 'alignment', 'language', 'habitat', 'namedNpc', 'damageType', 'sort', 'limit', 'offset'].includes(key) || params.getAll(key).length !== 1) throw new AppError(400, 'Неизвестный или повторный фильтр');
     const q = (params.get('q') || '').trim().toLocaleLowerCase('ru');
     const kind = params.get('kind');
     const scope=params.get('scope')??'name';
@@ -687,6 +718,9 @@ export function createCatalog(db, { visible, preferred } = {}) {
     const habitat = params.get('habitat');
     if (habitat !== null && (kind !== 'monster' || !habitatFilters.has(habitat)))
       throw new AppError(400, 'Неверная местность или категория');
+    const namedNpc = params.get('namedNpc');
+    if (namedNpc !== null && (kind !== 'monster' || namedNpc !== 'verified'))
+      throw new AppError(400, 'Неверный фильтр именных НИП или категория');
     const language = params.get('language');
     const languageCandidates = monstersByLanguage.get(language);
     if (language !== null && (kind !== 'monster' || !languageCandidates))
@@ -737,7 +771,7 @@ export function createCatalog(db, { visible, preferred } = {}) {
       && components.every(part => entry.spell?.components.includes(part))
       && (castingGroup === null || Casting.castingGroup(entry.spell) === castingGroup)
       && (movement === null || entry.monster?.speed[movement] > 0)
-      && (alignment === null || matchesAlignment(entry, alignment))
+      && (namedNpc === null ? alignment === null || matchesAlignment(entry, alignment) : matchesNamedMonster(entry, alignment))
       && (habitat === null || matchesHabitat(entry, habitat))
       && (!languageCandidates || matchesReviewedPage(entry, languageIndex.sourceUrl, languageCandidates.get(entry.id)))
       && (!damageCandidates || matchesDamageType(entry, damageCandidates)));
@@ -792,20 +826,29 @@ export function createCatalog(db, { visible, preferred } = {}) {
     return relatedHints.length ? {...result,relatedHints} : result;
   }
   function lookup(params) {
-    if ([...params.keys()].some(key=>key!=='id') || params.getAll('id').length!==1) throw new AppError(400,'Нужен один ID материала');
+    if ([...params.keys()].some(key=>key!=='id' && key!=='reviewed') || params.getAll('id').length!==1) throw new AppError(400,'Нужен один ID материала');
+    const reviewedOnly=params.has('reviewed');
+    if (reviewedOnly && (params.getAll('reviewed').length!==1 || params.get('reviewed')!=='1')) throw new AppError(400,'reviewed должен быть единственным значением 1');
     const entryId=id(params.get('id'));
     const findEntry=db.prepare('SELECT entry_json FROM catalog_entries WHERE id=?');
     const row=findEntry.get(entryId);
     if(!row)throw new AppError(404,'Материал не найден');
     const entry=JSON.parse(row.entry_json);
-    if (!canRead(entry)) throw new AppError(404,'Материал не найден');
-    const related=entry.links.map(link=>{
+    if (!canRead(entry) || (reviewedOnly && !isReviewedCatalogEntry(entry))) throw new AppError(404,'Материал не найден');
+    const related=[];
+    for (const link of entry.links) {
       const linked=findEntry.get(link);
-      if(!linked)throw new AppError(409,'В каталоге отсутствует связанный материал');
+      if (!linked) {
+        if (reviewedOnly) continue;
+        throw new AppError(409,'В каталоге отсутствует связанный материал');
+      }
       const item=JSON.parse(linked.entry_json);
-      if (!canRead(item)) throw new AppError(404,'Материал не найден');
-      return {id:item.id,kind:item.kind,name:item.name};
-    });
+      if (!canRead(item) || (reviewedOnly && !isReviewedCatalogEntry(item))) {
+        if (reviewedOnly) continue;
+        throw new AppError(404,'Материал не найден');
+      }
+      related.push({id:item.id,kind:item.kind,name:item.name});
+    }
     const clarification=reviewedRelated(entry);
     if (clarification) related.push({id:clarification.id,kind:clarification.kind,name:clarification.name});
     return {entry,related};

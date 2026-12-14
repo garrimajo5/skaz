@@ -5,6 +5,24 @@ const data=()=>({revision:2,characterId:'fixture-character',classId:'fighter',cl
 const summary=({fromLevel=4}={})=>({fromLevel,toLevel:fromLevel+1,hitPoints:{maximumDelta:8,beforeMaximum:20,afterMaximum:28,current:7,fromLevel:8,retroactive:0},abilityChanges:[],proficiency:{before:2,after:3},newResources:[],unmanagedResources:[]});
 const saved=()=>({characterSheet:{level:5},state:{maxHp:28}});
 
+test('the selected feat marks its open rules for reading position preservation',async()=>{
+ const e=environment(),id='fighter:6:ability-score-improvement-or-feat';
+ const feat={id:'legacy:2014:mechanic:feat-grappler',name:{ru:'Борец',en:'Grappler'},text:'Первый абзац.\n\nВторой абзац.',source:{title:'PHB',version:'2014'},warnings:[]};
+ await e.mount(e.root,{
+  load:async()=>({...data(),fromLevel:5,plan:{requiresFeatureReview:[],choices:[{id,kind:'ability-score-improvement-or-feat'}]},featOptions:[feat]}),
+  preview:async()=>summary({fromLevel:5}),send:async()=>saved(),
+ });
+ const mode=walk(e.root).find(node=>node.name===id+':mode');
+ mode.value='catalog';mode.emit('change');
+ const picker=walk(e.root).find(node=>node.name===id+':feat');
+ picker.value=feat.id;picker.emit('change');
+ const details=walk(e.root).find(node=>node.tagName==='details');
+ assert.equal(details.open,true);
+ assert.equal(details['data-advancement-reading'],'');
+ assert.equal(details.children[0].textContent,feat.name.ru);
+ assert.deepEqual(details.children.filter(node=>node.tagName==='p').map(node=>node.textContent),['Первый абзац.','Второй абзац.','PHB · 2014']);
+});
+
 test('lost response preserves byte-identical command and double submit cannot duplicate a pending save',async()=>{
  const e=environment(),bodies=[];let release,returns=0;const editor=await e.mount(e.root,{load:async()=>({...data(),manualAdvancementAvailable:true}),preview:async()=>summary(),onBack:()=>{returns++;},send:body=>{bodies.push(body);if(bodies.length===1)return Promise.reject(Error('Lost'));return new Promise(resolve=>release=resolve);}});
  await e.button('Проверить повышение').onclick();assert.equal(editor.writeUnconfirmed,false);await e.button('Подтвердить повышение').onclick();assert.equal(editor.writeUnconfirmed,true);assert.equal(e.button('Повторить сохранение').hidden,false);assert.equal(e.button('Проверить повышение').disabled,true);
@@ -953,6 +971,149 @@ test('preview reconciliation rebuilds the choices when the server plan changes',
  assert.equal(previewed.hpRoll,null);
 });
 
+test('catalog-only reconciliation preserves fields and rechecks the exact verified feat',async()=>{
+ const listed={id:'legacy:2014:mechanic:feat-grappler',name:{ru:'Борец',en:'Grappler'},text:'Сила 13.',source:{title:'Книга игрока 2014',version:'стр. 167'},warnings:['Требование — Сила 13.']};
+ const other={...listed,id:'legacy:2014:mechanic:feat-alert',name:{ru:'Бдительный',en:'Alert'}};
+ const choice='fighter:5:ability-score-improvement-or-feat';
+ for(const [newOptions,expectedMode,expectedCatalog] of [
+  [[other,listed],'catalog',listed.id],
+  [[other,{...listed,warnings:['Черта уже получена.']}],'catalog',''],
+  [[other],'catalog',''],
+  [[], 'manual',''],
+ ]){
+  const e=environment(),commands=[];
+  let loads=0,sendCount=0;
+  await e.mount(e.root,{
+   load:async()=>({...data(),revision:2+loads,featOptions:loads++===0?[listed]:newOptions,
+    plan:{choices:[{id:choice,kind:'ability-score-improvement-or-feat',count:1,required:true}],requiresFeatureReview:[]}}),
+   preview:async command=>{
+    commands.push(command);
+    if(command.expectedRevision===2)throw Object.assign(Error('Карточка изменилась'),{status:409});
+    return {...summary(),feat:command.choices[choice].feat};
+   },
+   send:async()=>{sendCount++;return saved();}
+  });
+  const field=suffix=>walk(e.root).find(node=>node.name===choice+':'+suffix);
+  const mode=field('mode'),picker=field('feat'),manual=field('manual'),agreement=field('agreement');
+  const hpRoll=walk(e.root).find(node=>node.name==='hpRoll');
+  const search=walk(e.root).find(node=>node.type==='search');
+  mode.value='manual';mode.emit('change');
+  manual.value='Страж перевала';manual.emit('input');
+  mode.value='catalog';mode.emit('change');
+  picker.value=listed.id;picker.emit('change');
+  agreement.checked=true;agreement.emit('change');
+  search.value='бор';search.emit('input');
+  hpRoll.value='5';hpRoll.emit('input');
+  await e.button('Проверить повышение').onclick();
+  const reconcile=e.button('Обновить план');
+  assert.equal(reconcile.hidden,false);
+  await reconcile.onclick();
+  assert.ok(field('mode')===mode,'keeps the existing mode field');
+  assert.equal(mode.value,expectedMode);
+  assert.equal(search.value,'бор');
+  assert.equal(hpRoll.value,'5');
+  assert.equal(manual.value,'Страж перевала');
+  assert.equal(picker.value,expectedCatalog);
+  assert.equal(agreement.checked,Boolean(expectedCatalog));
+  assert.equal(e.button('Подтвердить повышение').hidden,true);
+  assert.equal(commands.length,1);
+  assert.equal(sendCount,0);
+  if(expectedCatalog){
+   await e.button('Проверить повышение').onclick();
+   assert.equal(commands[1].expectedRevision,3);
+   assert.equal(commands[1].choices[choice].feat.catalogId,listed.id);
+   assert.equal(commands[1].choices[choice].feat.agreedWithGm,true);
+  }else{
+   const error=walk(e.root).find(node=>node.role==='alert');
+   assert.match(error.textContent,/Выбери черту заново|введи название/i);
+   const hasResults=picker.querySelectorAll('option').length>1;
+   const guide=e.button(expectedMode==='catalog'?hasResults?'К выбору черты':'К поиску черты':'К названию черты');
+   guide.focus();
+   guide.onclick();
+   assert.equal(e.document.activeElement,expectedMode==='catalog'?hasResults?picker:search:manual);
+  }
+ }
+});
+
+test('manual draft survives the last catalogue option disappearing during reconciliation',async()=>{
+ const e=environment();
+ const choice='fighter:5:ability-score-improvement-or-feat';
+ const option={id:'legacy:2014:mechanic:feat-grappler',name:{ru:'Борец',en:'Grappler'},text:'Сила 13.',source:{title:'Книга игрока 2014',version:'2014'},warnings:[]};
+ let loads=0,previewed;
+ await e.mount(e.root,{
+  load:async()=>({...data(),revision:2+loads,featOptions:loads++===0?[option]:[],
+   plan:{choices:[{id:choice,kind:'ability-score-improvement-or-feat',count:1,required:true}],requiresFeatureReview:[]}}),
+  preview:async command=>{
+   if(command.expectedRevision===2)throw Object.assign(Error('Игра изменилась'),{status:409});
+   previewed=command;return {...summary(),feat:command.choices[choice].feat};
+  },
+  send:async()=>saved()
+ });
+ const field=suffix=>walk(e.root).find(node=>node.name===choice+':'+suffix);
+ const mode=field('mode'),manual=field('manual'),agreement=field('agreement');
+ mode.value='manual';mode.emit('change');
+ manual.value='Страж';manual.emit('input');
+ agreement.checked=true;agreement.emit('change');
+ await e.button('Проверить повышение').onclick();
+ await e.button('Обновить план').onclick();
+ assert.ok(field('manual')===manual,'keeps the existing manual field');
+ assert.equal(mode.value,'manual');
+ assert.equal(manual.value,'Страж');
+ assert.equal(agreement.checked,true);
+ await e.button('Проверить повышение').onclick();
+ assert.equal(previewed.choices[choice].feat.name,'Страж');
+ assert.equal(previewed.choices[choice].feat.agreedWithGm,true);
+});
+
+test('empty listed and manual feats guide to the exact field before requesting a preview', async () => {
+ const e=environment(),previews=[];
+ const option={id:'legacy:2014:mechanic:feat-grappler',name:{ru:'Борец',en:'Grappler'},text:'Сила 13.',source:{title:'Книга игрока 2014',version:'стр. 167'},warnings:['Обычное требование — Сила 13.']};
+ const choice='fighter:5:ability-score-improvement-or-feat';
+ await e.mount(e.root,{
+  load:async()=>({...data(),featOptions:[option],plan:{choices:[{id:choice,kind:'ability-score-improvement-or-feat',count:1,required:true}],requiresFeatureReview:[]}}),
+  preview:async command=>{previews.push(command);return {...summary(),feat:command.choices[choice].feat};},
+  send:async()=>saved()
+ });
+ const field=suffix=>walk(e.root).find(node=>node.name===choice+':'+suffix);
+ const mode=field('mode'),picker=field('feat'),manual=field('manual');
+ const check=e.button('Проверить повышение'),apply=e.button('Подтвердить повышение');
+ const error=walk(e.root).find(node=>node.role==='alert');
+ for(const [name,target,event,guideLabel,message] of [
+  ['catalog',picker,'change','К выбору черты','Выбери черту из справочника.'],
+  ['manual',manual,'input','К названию черты','Введи название черты.']
+ ]){
+  mode.value=name;
+  mode.emit('change');
+  target.value=name==='manual'?'   ':'';
+  target.emit(event);
+  const count=previews.length;
+  check.focus();
+  await check.onclick();
+  assert.equal(previews.length,count);
+  assert.equal(apply.hidden,true);
+  assert.equal(e.document.activeElement,error);
+  assert.equal(error.textContent,message);
+  assert.equal(target['aria-invalid'],'true');
+  assert.equal(target['aria-describedby'],error.id);
+  const guide=e.button(guideLabel);
+  assert.equal(guide.hidden,false);
+  guide.focus();
+  guide.onclick();
+  assert.equal(e.document.activeElement,target);
+  target.value=name==='catalog'?option.id:'  Страж перевала  ';
+  target.emit(event);
+  assert.equal(target['aria-invalid'],undefined);
+  assert.equal(target['aria-describedby'],undefined);
+  assert.equal(error.hidden,true);
+  assert.equal(guide.hidden,true);
+  await check.onclick();
+  assert.equal(previews.length,count+1);
+  assert.equal(apply.hidden,false);
+ }
+ assert.equal(previews[0].choices[choice].feat.catalogId,option.id);
+ assert.equal(previews[1].choices[choice].feat.name,'Страж перевала');
+});
+
 test('the feat picker keeps the reviewed choice while searching and requires a fresh exact preview after editing', async () => {
  const e=environment(),commands=[];
  const option={id:'legacy:2014:mechanic:feat-grappler',name:{ru:'Борец',en:'Grappler'},text:'Требование: Сила 13.',source:{title:'Книга игрока 2014',version:'стр. 167'},warnings:['Обычное требование — Сила 13.']};
@@ -976,10 +1137,26 @@ test('the feat picker keeps the reviewed choice while searching and requires a f
  await check.onclick();assert.equal(apply.hidden,false);
  assert.equal(commands.at(-1).choices[choice].feat.catalogId,option.id);
  const search=walk(e.root).find(node=>node.type==='search');
+ const searchStatus=walk(e.root).find(node=>node.role==='status'&&node.textContent==='Найдено: 1');
+ assert.ok(searchStatus);
  search.value='не найдено';search.emit('input');
+ assert.equal(searchStatus.textContent,'Найдено: 0');
  assert.equal(picker.value,option.id);
  assert.equal(apply.hidden,false);
+ choose(picker,'');
+ assert.deepEqual(picker.children.map(node=>node.value),['']);
+ assert.equal(apply.hidden,true);
+ search.value='борец';search.emit('input');
+ assert.equal(searchStatus.textContent,'Найдено: 1');
+ assert.deepEqual(picker.children.map(node=>node.value),['',option.id]);
+ choose(picker,option.id);
+ await check.onclick();assert.equal(apply.hidden,false);
  agreement.checked=true;agreement.emit('change');assert.equal(apply.hidden,true);
+ choose(mode,'ability');
+ choose(mode,'catalog');
+ assert.equal(picker.value,option.id);
+ assert.equal(agreement.checked,true);
+ assert.equal(apply.hidden,true);
  wrong=true;await check.onclick();
  assert.equal(apply.hidden,true);
  assert.match(walk(e.root).find(node=>node.role==='alert').textContent,/Сервер не подтвердил/);
@@ -992,6 +1169,19 @@ test('the feat picker keeps the reviewed choice while searching and requires a f
  assert.equal(apply.hidden,true);
  await check.onclick();assert.equal(Object.hasOwn(commands.at(-1).choices[choice],'increases'),true);
  assert.equal(Object.hasOwn(commands.at(-1).choices[choice],'feat'),false);
+ choose(mode,'manual');
+ agreement.checked=true;agreement.emit('change');
+ choose(mode,'catalog');
+ assert.equal(agreement.checked,true);
+ choose(picker,'');
+ assert.equal(agreement.checked,false);
+ choose(mode,'manual');
+ assert.equal(agreement.checked,true);
+ assert.equal(manual.value,'  Личный выбор  ');
+ manual.value='Другая черта';manual.emit('input');
+ assert.equal(agreement.checked,false);
+ choose(mode,'catalog');choose(picker,option.id);
+ assert.equal(agreement.checked,false);
 });
 
 test('the selected feat requirement is announced without moving focus and remains visible on preview', async () => {
@@ -1013,6 +1203,7 @@ test('the selected feat requirement is announced without moving focus and remain
  const notice=walk(e.root).find(node=>node.role==='status'&&walk(node).some(part=>part.textContent===requirement));
  assert.ok(notice);
  assert.equal(e.document.activeElement,picker);
+ assert.equal(walk(e.root).find(node=>node.tagName==='summary')?.textContent,option.name.ru);
  assert.equal(walk(e.root).filter(node=>node.textContent===requirement).length,1);
  assert.ok(walk(e.root).some(node=>node.textContent===description));
  await e.button('Проверить повышение').onclick();
@@ -1022,4 +1213,33 @@ test('the selected feat requirement is announced without moving focus and remain
  assert.equal(confirm.hidden,false);
  await confirm.onclick();
  assert.deepEqual(commands[0].choices[choice].feat,{catalogId:option.id,agreedWithGm:false});
+});
+
+
+test('the feat picker shares the catalog word matching without changing the order or an existing choice', async () => {
+ const e=environment(),choice='fighter:5:ability-score-improvement-or-feat';
+ const options=[
+  {id:'fighting',name:{ru:'Посвящённый в боевое искусство',en:'Fighting Initiate'}},
+  {id:'magic',name:{ru:'Посвящённый в магию',en:'Magic Initiate'}},
+ ].map(option=>({...option,text:'Краткая справка.',source:{title:'D&D 2014',version:'2014'}}));
+ await e.mount(e.root,{
+  load:async()=>({...data(),featOptions:options,plan:{choices:[{id:choice,kind:'ability-score-improvement-or-feat',count:1,required:true}],requiresFeatureReview:[]}}),
+  preview:async command=>({...summary(),feat:command.choices[choice].feat}),send:async()=>saved()
+ });
+ const field=suffix=>walk(e.root).find(node=>node.name===choice+':'+suffix);
+ field('mode').value='catalog';field('mode').emit('change');
+ const picker=field('feat'),search=walk(e.root).find(node=>node.type==='search');
+ const ids=()=>picker.children.map(option=>option.value);
+ const found=value=>{search.value=value;search.emit('input');return ids();};
+ assert.deepEqual(found('initiate'),['','fighting','magic']);
+ for(const query of ['искусство посвящённый','посвящённого боевому','fighting   initiate','initiate fighting']){
+  assert.deepEqual(found(query),['','fighting'],query);
+ }
+ assert.deepEqual(found('неизвестная черта'),['']);
+ assert.deepEqual(found('магии посвящённый'),['','magic']);
+ picker.value='magic';picker.emit('change');
+ await e.button('Проверить повышение').onclick();
+ assert.deepEqual(found('fighting initiate'),['','magic','fighting']);
+ assert.equal(picker.value,'magic');
+ assert.equal(e.button('Подтвердить повышение').hidden,false);
 });

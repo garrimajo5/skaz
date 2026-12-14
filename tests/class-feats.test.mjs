@@ -65,8 +65,13 @@ test('Fighter level six selects a reviewed feat with an unmet prerequisite, pers
   assert.throws(() => store.exportActive(12), { status: 409 });
   for (const version of [13, 14, 15, 16]) {
     const file = store.exportActive(version);
+    const expected = lookup(store)(grapplerId);
+    assert.deepEqual(file.catalog.entries.filter(entry => entry.id === grapplerId), [expected]);
+    assert.ok(expected.links.length > 0);
+    for (const id of expected.links) assert.ok(file.catalog.entries.some(entry => entry.id === id));
     const imported = receiver.importActive({ mutationId: randomUUID(), expectedRevision: receiver.read().revision, destination: 'new-campaign', file });
     assert.deepEqual(imported.classFeats, repeat.classFeats);
+    assert.deepEqual(receiver.catalog.lookup(new URLSearchParams({id:grapplerId})).entry, expected);
     assert.deepEqual(imported.advancement, repeat.advancement);
     assert.deepEqual(receiver.exportActive(version).advancement, file.advancement);
   }
@@ -75,6 +80,94 @@ test('Fighter level six selects a reviewed feat with an unmet prerequisite, pers
   const before = receiver.read();
   assert.throws(() => receiver.importActive({ mutationId: randomUUID(), expectedRevision: before.revision, destination: 'new-campaign', file: bad }), { status: 422 });
   assert.deepEqual(receiver.read(), before);
+});
+
+test('v16 rejects an edited feat snapshot but still imports older files with only the recorded feat ID', t => {
+  const store = openStore(':memory:', { classAdvancement: true, featWrites: true });
+  const receiver = openStore(':memory:', { classAdvancement: true, featWrites: true });
+  t.after(() => { store.close(); receiver.close(); });
+  prepare(store);
+  install(store);
+  const original = store.advanceCharacter(advancement(store, { feat: { catalogId: grapplerId } }));
+  const file = store.exportActive(16);
+  const change = structuredClone(file);
+  const record = change.catalog.entries.find(entry => entry.id === grapplerId);
+  assert.ok(record);
+  record.text = 'Вымышленная локальная правка.';
+  const before = receiver.read();
+  const importFile = file => receiver.importActive({mutationId:randomUUID(), expectedRevision:receiver.read().revision, destination:'new-campaign', file});
+  assert.throws(() => importFile(change), { status: 422 });
+  assert.deepEqual(receiver.read(), before);
+  assert.throws(() => lookup(receiver)(grapplerId), { status: 404 });
+
+  const previous = {...file,catalog:{schemaVersion:1,entries:[]}};
+  const restored = importFile(previous);
+  assert.deepEqual(restored.classFeats, original.classFeats);
+  assert.deepEqual(receiver.exportActive(16).catalog.entries, []);
+
+  receiver.catalog.importEntries({schemaVersion:1,entries:[{...record,links:[]}]},{apply:true});
+  const withLocalCard = receiver.read();
+  assert.throws(() => importFile(file), {status:409});
+  assert.deepEqual(receiver.read(),withLocalCard);
+  assert.equal(lookup(receiver)(grapplerId).text,record.text);
+  assert.deepEqual(receiver.exportActive(16).catalog.entries,[]);
+});
+
+
+test('an installed personal dependency does not make an exported acquired feat unverifiable', t => {
+  const directory = mkdtempSync(join(tmpdir(), 'skaz-feat-export-dependency-'));
+  const filename = join(directory, 'fixture.sqlite');
+  const source = openStore(filename, { classAdvancement: true, featWrites: true });
+  const receiver = openStore(':memory:', { classAdvancement: true, featWrites: true });
+  const db = new DatabaseSync(filename);
+  t.after(() => { db.close(); source.close(); receiver.close(); rmSync(directory, { recursive: true, force: true }); });
+  const alertId = 'legacy:2014:mechanic:feat-alert';
+  prepare(source);
+  install(source);
+  source.advanceCharacter(advancement(source, { feat: { catalogId: grapplerId, agreedWithGm: true } }));
+  source.advanceCharacter(advancement(source));
+  const saved = source.advanceCharacter(advancement(source, { feat: { catalogId: alertId } }));
+  const [directRuleId] = lookup(source)(grapplerId).links;
+  const [linkedId] = lookup(source)(directRuleId).links;
+  const linked = lookup(source)(linkedId);
+  const former = source.exportActive(16);
+  const snapshot = former.catalog.entries.find(entry => entry.id === linkedId);
+  assert.deepEqual(snapshot, linked);
+  const altered = { ...linked, text: 'Personal replacement of a linked rule.' };
+  snapshot.text = altered.text;
+  const receiverBefore = receiver.read();
+  assert.throws(() => receiver.importActive({ mutationId: randomUUID(), expectedRevision: receiverBefore.revision, destination: 'new-campaign', file: former }), { status: 422 });
+  assert.deepEqual(receiver.read(), receiverBefore);
+  assert.throws(() => lookup(receiver)(linkedId), { status: 404 });
+
+  const replace = db.prepare('UPDATE catalog_entries SET entry_json=? WHERE id=?');
+  replace.run(JSON.stringify(altered), linkedId);
+  const readBeforeExport = source.read();
+  for (const version of [13, 14, 15, 16]) {
+    const file = source.exportActive(version);
+    assert.deepEqual(file.advancement, saved.advancement);
+    assert.deepEqual(file.catalog.entries.map(entry => entry.id), [alertId]);
+    const imported = receiver.importActive({ mutationId: randomUUID(), expectedRevision: receiver.read().revision, destination: 'new-campaign', file });
+    assert.deepEqual(imported.classFeats, saved.classFeats);
+    assert.equal(lookup(receiver)(alertId).id, alertId);
+    assert.throws(() => lookup(receiver)(grapplerId), { status: 404 });
+  }
+  db.prepare('DELETE FROM catalog_entries WHERE id=?').run(linkedId);
+  assert.deepEqual(source.exportActive(16).catalog.entries.map(entry => entry.id), [alertId]);
+  assert.deepEqual(source.read(), readBeforeExport);
+
+  const [base] = readPack('srd51-items.json').entries;
+  const item = { ...base, id: 'test:item:feat-reference', links: [grapplerId] };
+  db.prepare('INSERT INTO catalog_entries (id, entry_json) VALUES (?, ?)').run(linkedId, JSON.stringify(altered));
+  source.catalog.importEntries({ schemaVersion: 1, entries: [item] }, { apply: true });
+  source.addInventory({ ...header(source), catalogId: item.id, quantity: 1 });
+  const inventoryRead = source.read();
+  assert.throws(() => source.exportActive(16), { status: 409, message: 'Связанная карточка приобретённой черты не прошла проверку: ' + grapplerId });
+  assert.deepEqual(source.read(), inventoryRead);
+  replace.run(JSON.stringify(linked), linkedId);
+  const repaired = source.exportActive(16);
+  assert.deepEqual(repaired.inventory, [{ catalogId: item.id, quantity: 1 }]);
+  assert.ok(repaired.catalog.entries.some(entry => entry.id === grapplerId));
 });
 
 test('missing and personal same-ID cards fail the canonical command but the manual choice is available', t => {

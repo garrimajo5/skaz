@@ -674,6 +674,49 @@ test('reference fetch failure keeps a return action and ordinary catalog cards r
  h.submit('');respond(h.requests[1],{entries:[{...entry,id:'test:item',kind:'item'}],total:1});respond(h.requests[2],coverage);await settle();h.detail();assert.match(h.dialog(),/catalog-add-inventory/);
 });
 
+test('a saved feat uses the verified reader with sheet-specific success and failure returns',async()=>{
+ const h=harness();let returned=0;
+ const options={feat:true,focusReturn:{}};
+ const feat={...entry,id:'test:feat',kind:'mechanic',links:[],mechanic:{category:'feat',effects:[]}};
+ const opening=h.openReference(feat.id,()=>returned++,()=>true,options);
+ assert.match(h.dialog(),/Правила черты/);
+ assert.match(h.dialog(),/К листу персонажа/);
+ assert.match(h.requests[0].url,/[?&]reviewed=1(?:&|$)/);
+ respond(h.requests[0],{entry:feat,related:[]});await opening;
+ assert.match(h.dialog(),/К листу персонажа/);
+ assert.doesNotMatch(h.dialog(),/catalog-add-(?:spell|inventory)/);
+ h.click('catalog-reference-back');assert.equal(returned,1);
+ const missing=h.openReference(feat.id,()=>returned++,()=>true,options);
+ h.focusId('catalog-reference-back');
+ h.requests[1].reject(new Error('offline'));await missing;
+ assert.match(h.dialog(),/Черта остаётся в листе/);
+ assert.ok(h.movement.some(([type,id])=>type==='focus-id'&&id==='catalog-reference-back'));
+ h.click('catalog-reference-back');assert.equal(returned,2);
+});
+
+test('references reached from a feat stay verified even after opening another relation',async()=>{
+ const h=harness('http:',true);h.separateRelated();
+ const feat={...entry,id:'test:feat',kind:'mechanic',links:['test:first'],mechanic:{category:'feat',effects:[]}};
+ const first={...entry,id:'test:first',links:['test:second'],name:{ru:'First rule',en:'First rule'}};
+ const second={...entry,id:'test:second',links:[],name:{ru:'Second rule',en:'Second rule'}};
+ let returned=0;
+ const opening=h.openReference(feat.id,()=>returned++,()=>true,{feat:true});
+ respond(h.requests[0],{entry:feat,related:[first]});await opening;
+ h.click('',{catalogRelated:first.id});
+ assert.match(h.requests[1].url,/[?&]reviewed=1(?:&|$)/);
+ const {related,feedback}=h.separateRelated();
+ respond(h.requests[1],{entry:first,related:[second]});await settle();
+ assert.match(h.dialog(),/First rule/);
+ h.click('',{catalogRelated:second.id});
+ assert.match(h.requests[2].url,/[?&]reviewed=1(?:&|$)/);
+ h.requests[2].resolve({ok:false,status:404});await settle();
+ assert.match(h.dialog(),/First rule/);
+ assert.doesNotMatch(h.dialog(),/Second rule/);
+ assert.match(feedback.textContent,/Материал недоступен/);
+ assert.equal(related.getAttribute('aria-busy'),'false');
+ h.click('catalog-reference-back');assert.equal(returned,1);
+});
+
 test('return from a stale reference closes the reader without reopening its former context',()=>{
  const h=harness();
  let valid=true,returned=0;

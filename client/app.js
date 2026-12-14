@@ -73,8 +73,14 @@ function heroView(){
   sheet?'Статистики шаблона: настрой их под свой класс':'Характеристики шаблона барда 5 уровня';
  const overview=SkazCharacterSheet.overview(stats,sheet,SkazStorage.classSaveBenefits?.(),statsNote);
  const feats=SkazStorage.classFeats?.()||[];
+ const featRows=feats.map(feat=>{
+  const name=esc(feat.name);
+  const meta=' · уровень класса '+Number(feat.classLevel)+(feat.agreedWithGm?' · согласовано с мастером':'');
+  if(!feat.catalogId)return '<li><strong>'+name+'</strong>'+meta+'</li>';
+  return '<li><button type="button" class="text-button" data-feat-reference="'+esc(feat.catalogId)+'" aria-label="Правила черты: '+name+'"><strong>'+name+'</strong><span>'+meta+'</span></button></li>';
+ }).join('');
  const lower=`<div class="hero-collection">
-  ${feats.length?`<section class="panel hero-feats"><h2>Черты</h2><ul>${feats.map(feat=>`<li><strong>${esc(feat.name)}</strong> · уровень класса ${Number(feat.classLevel)}${feat.agreedWithGm?' · согласовано с мастером':''}</li>`).join('')}</ul></section>`:''}
+  ${featRows?`<section class="panel hero-feats"><h2>Черты</h2><ul>${featRows}</ul></section>`:''}
   ${sheet?SkazCharacterSheet.view(sheet):''}
   <section class="panel hero-inventory">
    <div class="panel-title"><h2>Инвентарь и кошелёк</h2><button data-page="inventory">Открыть инвентарь <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></div>
@@ -1371,6 +1377,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
   scheduleWorkspaceNotice();
   return;
  }
+ if(b.dataset.featReference&&page==='hero'){
+  const context=SkazStorage.contextKey();
+  const valid=()=>page==='hero'&&b.isConnected&&context===SkazStorage.contextKey();
+  void SkazCatalog.openReference(b.dataset.featReference,closeModal,valid,{feat:true,focusReturn:b});
+  return;
+ }
  if(b.id==='workspace-hero-link'){
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
   e.preventDefault();
@@ -1479,25 +1491,32 @@ function dialogControlViewport(content,region,field){
  }
  return {top,bottom,pinned};
 }
-function isOpenAdvancementFeature(field){
- return field?.matches?.('#class-advancement-host .advancement-feature-review > details[open] > summary');
+function isOpenAdvancementReading(field){
+ return field?.matches?.('#class-advancement-host details[data-advancement-reading][open] > summary');
 }
 function preservesDialogReadingFocus(content,field){
- return content.parentElement?.getAttribute?.('data-reveal-focus-on-resize')==='when-visible'||isOpenAdvancementFeature(field);
+ return content.parentElement?.getAttribute?.('data-reveal-focus-on-resize')==='when-visible'||isOpenAdvancementReading(field);
 }
-function advancementReadingAnchor(field,bounds,top,bottom){
- if(!isOpenAdvancementFeature(field)||bounds.bottom>top)return null;
- for(let node=field.nextElementSibling;node;node=node.nextElementSibling){
+function advancementReadingHeading(field){
+ if(isOpenAdvancementReading(field))return field;
+ if(!field?.matches?.('select'))return null;
+ return field.closest('[data-advancement-feat-picker]')?.querySelector('details[data-advancement-reading][open] > summary')??null;
+}
+function advancementReadingAnchor(heading,bounds,top,bottom){
+ if(!heading||bounds.bottom>top)return null;
+ for(let node=heading.nextElementSibling;node;node=node.nextElementSibling){
   const box=node.getBoundingClientRect();
   if(box.top>=bottom)break;
-  if(box.height>0&&box.bottom>top)return {node,fraction:(top-box.top)/box.height};
+  if(box.height>0&&box.bottom>top)return {heading,node,fraction:(top-box.top)/box.height};
  }
  return null;
 }
 function rememberDialogReadingFocus(content,scrolled=false){
  const field=document.activeElement;
  if(field===content||!content.contains(field))return;
- if(!preservesDialogReadingFocus(content,field)){
+ const keepPosition=preservesDialogReadingFocus(content,field);
+ const readingHeading=advancementReadingHeading(field);
+ if(!keepPosition&&!readingHeading){
   if(dialogReadingFocus?.field===field)dialogReadingFocus=null;
   return;
  }
@@ -1509,8 +1528,10 @@ function rememberDialogReadingFocus(content,scrolled=false){
  const box=field.getBoundingClientRect();
  const navigationBounds=field.closest('.catalog-reader-nav')?.getBoundingClientRect();
  const horizontallyVisible=!navigationBounds||(box.left>=navigationBounds.left-1&&box.right<=navigationBounds.right+1);
- dialogReadingFocus={field,width,height,visible:box.top>=top-1&&box.bottom<=bottom+1&&horizontallyVisible,
-  advancementAnchor:advancementReadingAnchor(field,box,top,bottom)};
+ const advancementAnchor=advancementReadingAnchor(readingHeading,box,top,bottom);
+ dialogReadingFocus=keepPosition||advancementAnchor
+  ?{field,width,height,visible:box.top>=top-1&&box.bottom<=bottom+1&&horizontallyVisible,advancementAnchor}
+  :null;
 }
 function revealWorkspaceDialogControl({resized=false}={}){
  const field=document.activeElement;
@@ -1518,10 +1539,13 @@ function revealWorkspaceDialogControl({resized=false}={}){
  const fitted=resizeFocus||field?.matches?.('#dialog[open][data-dialog-viewport="form"] [data-fit-dialog-viewport] *');
  if(!fitted&&!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form,[data-fit-dialog-viewport]) :is(input,textarea,select)'))return;
  const content=field.closest('#dialog-content');
- if(resizeFocus&&dialogReadingFocus?.field===field&&!dialogReadingFocus.visible&&preservesDialogReadingFocus(content,field)){
-  const {advancementAnchor,width}=dialogReadingFocus;
+ const previous=resizeFocus&&dialogReadingFocus?.field===field?dialogReadingFocus:null;
+ const advancementAnchor=previous?.advancementAnchor;
+ const activeAnchor=advancementAnchor&&advancementReadingHeading(field)===advancementAnchor.heading
+  &&advancementAnchor.heading.parentElement.contains(advancementAnchor.node);
+ if(previous&&!previous.visible&&(activeAnchor||preservesDialogReadingFocus(content,field))){
   const currentWidth=window.visualViewport?.width??window.innerWidth;
-  if(advancementAnchor&&width!==currentWidth&&isOpenAdvancementFeature(field)&&field.parentElement.contains(advancementAnchor.node)){
+  if(activeAnchor&&previous.width!==currentWidth){
    const region=dialogControlRegion(content,field);
    const {top}=dialogControlViewport(content,region,field);
    const box=advancementAnchor.node.getBoundingClientRect();
@@ -1541,7 +1565,7 @@ function revealWorkspaceDialogControl({resized=false}={}){
  const showLabel=labelBounds&&labelBounds.height+2*clearance<=bottom-top;
  const visibleTarget=showLabel?label:field;
  const targetBounds=showLabel?labelBounds:focused;
- const description=resizeFocus&&isOpenAdvancementFeature(field)
+ const description=resizeFocus&&isOpenAdvancementReading(field)
   ?field.nextElementSibling:null;
  let readingMargin=0;
  if(description){

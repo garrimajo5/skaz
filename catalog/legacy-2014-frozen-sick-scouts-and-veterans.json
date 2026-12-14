@@ -1,0 +1,161 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:monster:wildemount-elro-aldataur",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Элро Альдатаур",
+        "en": "Elro Aldataur"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
+        "title": "Explorer’s Guide to Wildemount (2020) · Frozen Sick",
+        "version": "D&D 5e (2014); Mystery in Palebank Village; сверено 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Сцена и назначение статблока по открытой главе издателя. Параметры, атаки и атрибуция SRD 5.1 доступны на связанной карточке."
+      },
+      "text": "Лесной эльф, нейтрально-добрый. Бывший следопыт руководит Пейлбэнком. Именно он просит разобраться, что случилось с Ургоном Вентом.\n\nВ этой сцене используется статблок «Ветеран». Хиты 58 (9к8 + 18). В мультиатаке два удара длинным мечом. Можно добавить удар коротким мечом, если он обнажён. Тяжёлый арбалет используется отдельно. Полные характеристики и атаки открываются по связанной карточке.",
+      "links": [
+        "srd51:2014:monster:veteran"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "humanoid",
+        "armorClass": 17,
+        "hitPoints": 58,
+        "speed": {
+          "walk": 30
+        },
+        "abilities": {
+          "str": 16,
+          "dex": 13,
+          "con": 14,
+          "int": 10,
+          "wis": 11,
+          "cha": 10
+        },
+        "challenge": "3",
+        "xp": 700
+      }
+    },
+    {
+      "id": "legacy:2014:monster:wildemount-mila-teno",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Мила Тено",
+        "en": "Mila Teno"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
+        "title": "Explorer’s Guide to Wildemount (2020) · Frozen Sick",
+        "version": "D&D 5e (2014); Urgon’s Cabin; сверено 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Сцена и назначение статблока по открытой главе издателя. Параметры, атаки и атрибуция SRD 5.1 доступны на связанной карточке."
+      },
+      "text": "Лесная эльфийка, законопослушно-добрая. Новобранец Стеклянных клинков стоит у входа в дом Ургона. Она пропускает тех, кто объяснит цель визита.\n\nВ этой сцене используется статблок «Разведчик». Хиты 16 (3к8 + 3). Острые слух и зрение дают преимущество на проверки Восприятия, которые на них опираются. Мультиатака позволяет провести две рукопашные или две дальнобойные атаки. Полные характеристики и атаки открываются по связанной карточке.",
+      "links": [
+        "srd51:2014:monster:scout"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "humanoid",
+        "armorClass": 13,
+        "hitPoints": 16,
+        "speed": {
+          "walk": 30
+        },
+        "abilities": {
+          "str": 11,
+          "dex": 14,
+          "con": 12,
+          "int": 11,
+          "wis": 13,
+          "cha": 11
+        },
+        "challenge": "1/2",
+        "xp": 100
+      }
+    },
+    {
+      "id": "legacy:2014:monster:wildemount-orvo-mustave",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Орво Мустав",
+        "en": "Orvo Mustave"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
+        "title": "Explorer’s Guide to Wildemount (2020) · Frozen Sick",
+        "version": "D&D 5e (2014); Orvo Mustave; сверено 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Сцена и назначение статблока по открытой главе издателя. Параметры, атаки и атрибуция SRD 5.1 доступны на связанной карточке."
+      },
+      "text": "Горный дворф, хаотично-добрый. Исследователь из Сиринлии ходил с Ургоном в экспедиции по Эйселкроссу. У своего костра он может рассказать, где они нашли Салсволт.\n\nВ этой сцене используется статблок «Разведчик». Хиты 16 (3к8 + 3). Острые слух и зрение дают преимущество на проверки Восприятия, которые на них опираются. Мультиатака позволяет провести две рукопашные или две дальнобойные атаки. Полные характеристики и атаки открываются по связанной карточке.",
+      "links": [
+        "srd51:2014:monster:scout"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "humanoid",
+        "armorClass": 13,
+        "hitPoints": 16,
+        "speed": {
+          "walk": 30
+        },
+        "abilities": {
+          "str": 11,
+          "dex": 14,
+          "con": 12,
+          "int": 11,
+          "wis": 13,
+          "cha": 11
+        },
+        "challenge": "1/2",
+        "xp": 100
+      }
+    },
+    {
+      "id": "legacy:2014:monster:wildemount-arl-bortock",
+      "ruleset": "5e-2014",
+      "kind": "monster",
+      "name": {
+        "ru": "Арл Борток",
+        "en": "Arl Bortock"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
+        "title": "Explorer’s Guide to Wildemount (2020) · Frozen Sick",
+        "version": "D&D 5e (2014); Jolly Dwarf; сверено 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Сцена и назначение статблока по открытой главе издателя. Параметры, атаки и атрибуция SRD 5.1 доступны на связанной карточке."
+      },
+      "text": "Горный дворф, нейтрально-добрый. Оставив приключения, стал хозяином трактира «Весёлый дворф» в Пейлбэнке. Подскажет, где сидит семья Ирвена.\n\nВ этой сцене используется статблок «Ветеран». Хиты 58 (9к8 + 18). В мультиатаке два удара длинным мечом. Можно добавить удар коротким мечом, если он обнажён. Тяжёлый арбалет используется отдельно. Полные характеристики и атаки открываются по связанной карточке.",
+      "links": [
+        "srd51:2014:monster:veteran"
+      ],
+      "monster": {
+        "size": "medium",
+        "type": "humanoid",
+        "armorClass": 17,
+        "hitPoints": 58,
+        "speed": {
+          "walk": 30
+        },
+        "abilities": {
+          "str": 16,
+          "dex": 13,
+          "con": 14,
+          "int": 10,
+          "wis": 11,
+          "cha": 10
+        },
+        "challenge": "3",
+        "xp": 700
+      }
+    }
+  ]
+}

@@ -874,6 +874,7 @@ body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-fac
 /* Native disclosures keep keyboard semantics and a full touch target. */
 .class-advancement details>summary{min-height:44px;padding:10px 4px;box-sizing:border-box;cursor:pointer;line-height:1.5}
 .class-advancement details>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--radius-s)}
+.class-advancement .advancement-feat-heading{list-style-position:outside;overflow-wrap:anywhere}
 #class-advancement-host input:not([type=checkbox]),#class-advancement-host select{border-color:var(--control-line)}
 #class-advancement-host input[aria-invalid=true],#class-advancement-host select[aria-invalid=true]{border-color:var(--danger)}
 
@@ -1027,3 +1028,6 @@ body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-fac
   height: 72px;
  }
 }
+
+.hero-feats [data-feat-reference]{display:block;min-height:44px;max-width:100%;font-size:inherit;line-height:inherit;text-align:left;overflow-wrap:anywhere;white-space:normal}
+.hero-feats [data-feat-reference] span{color:var(--text);font-weight:normal}

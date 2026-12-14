@@ -88,3 +88,38 @@ for(const manual of [false,true])test((manual?'Manual':'Ordinary')+' casting and
  assert.throws(()=>s.forUser('caster-player','cast-reader').changeResource(r),{status:403});player.changeResource(r);assert.throws(()=>owner.changeResource(r),{status:404});assert.throws(()=>undo(owner,r.mutationId),{status:404});
  s.access.apply({action:'revoke-character',userId:'caster-player',campaignId:own.campaignId,characterId:own.characterId});assert.throws(()=>player.changeResource(r),{status:404});assert.throws(()=>undo(player,r.mutationId),{status:404});
 }finally{s.close();}});
+
+
+test('cast undo explains the later cast, health change or related spend without changing the saved balances',()=>{
+ const setupCases=[
+  {
+   reason:/появилась другая запись о сотворении/,
+   change(s){s.changeResource(cast(s,focus.id,{kind:'slot',level:3}));},
+  },
+  {
+   reason:/менялось здоровье/,
+   change(s){
+    const snapshot=s.read(),resource={kind:'health',operation:'damage',temporaryBefore:snapshot.state.tempHp||0,concentrationBefore:snapshot.state.concentration,checksBefore:snapshot.state.concentrationChecks||[]};
+    s.changeResource(cmd(s,{context:snapshot.context,resource,delta:1,before:snapshot.state.hp,maximum:snapshot.state.maxHp}));
+   },
+  },
+  {
+   reason:/менялся связанный ресурс/,
+   change(s){
+    const snapshot=s.read(),resource={kind:'slot',level:2};
+    s.changeResource(cmd(s,{context:snapshot.context,resource,delta:-1,before:snapshot.state.slots[2],maximum:3}));
+   },
+  },
+ ];
+ for(const {reason,change} of setupCases){
+  const s=setup();
+  try{
+   const first=cast(s);
+   s.changeResource(first);
+   change(s);
+   const beforeUndo=s.read();
+   assert.throws(()=>undo(s,first.mutationId),{status:409,message:reason});
+   assert.deepEqual(s.read(),beforeUndo);
+  }finally{s.close();}
+ }
+});
