@@ -172,5 +172,17 @@
     "fromSha256": "d4ea7d30f4f09eee32c40bd747e4c3272477b52e31fd85558d61b832be507a04",
     "toSha256": "bae62bfb334b486996dcff2c5b9bb48889440253a9cf9dc46a527ada0ae16740",
     "reason": "Sage Advice v2.7 page 9: distinguish the feat use from a spell prepared for Wizard spell slots"
+  },
+  {
+    "id": "legacy:2014:mechanic:feat-strixhaven-initiate",
+    "fromSha256": "227fbdd0519d54e8967dea789061ca894f3fdeead92dd280a797ee0b1b995c0c",
+    "toSha256": "fd6eeb0f4474fd6a8cbb753d15d1df414795bcafc913cc9ce3a6b31ac0ec1669",
+    "reason": "Open the twelve 2014 cantrips listed in Strixhaven Initiate"
+  },
+  {
+    "id": "legacy:2014:mechanic:feat-strixhaven-mascot",
+    "fromSha256": "bf90daed0feb6e896cc44d82f91441bb58f385e1c9a51a0fea8b06cce7263097",
+    "toSha256": "0cb349d657dfe133e29f83a36def68d44e6d7229eb21eda38eb5c2a3a6ce1d7c",
+    "reason": "Open the Strixhaven prerequisite feat and the 2014 Find Familiar ritual from Mascot"
   }
 ]

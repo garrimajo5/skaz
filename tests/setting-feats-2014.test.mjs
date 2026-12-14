@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { createCatalog, isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
 import { advancementFeatOptions } from '../server/class-feats.mjs';
+import { updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
 
 const read = file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
 
@@ -43,4 +44,73 @@ test('nine additional WotC feats are searchable and appear in advancement withou
   }
   assert.match(lookup('legacy:2014:mechanic:feat-strixhaven-mascot').text, /4-й уровень[\s\S]*60 футов[\s\S]*2-го круга/);
   assert.match(lookup('legacy:2014:mechanic:feat-gift-of-gem-dragon').text, /2к8[\s\S]*половину урона/);
+});
+
+test('Strixhaven opens exactly the cantrips in its five choices and the two Mascot references', t => {
+  const prior = validateCatalog(read('history/2026-12-14/strixhaven-feat-links-prior.json'));
+  const current = validateCatalog(read('legacy-2014-setting-feats.json'));
+  const [initiate, mascot] = prior.map(({ id }) => current.find(entry => entry.id === id));
+  const spell = slug => 'srd51:2014:spell:' + slug;
+  const colleges = [
+    ['light', 'sacred-flame', 'thaumaturgy'],
+    ['fire-bolt', 'prestidigitation', 'ray-of-frost'],
+    ['druidcraft', 'guidance', 'mage-hand'],
+    ['sacred-flame', 'thaumaturgy', 'vicious-mockery'],
+    ['chill-touch', 'druidcraft', 'spare-the-dying'],
+  ];
+  assert.deepEqual(initiate.links, [...new Set(colleges.flat())].map(spell).sort());
+  assert.deepEqual(mascot.links, [initiate.id, spell('find-familiar')]);
+  assert.deepEqual([initiate, mascot].map(entry => ({ ...entry, links: [] })), prior);
+
+  const db = new DatabaseSync(':memory:');
+  t.after(() => db.close());
+  const writer = createCatalog(db);
+  const reader = createCatalog(db, { visible: isReviewedCatalogEntry });
+  writer.installBundled({ version: writer.previewBundled().version });
+  writer.importEntries({ schemaVersion: 1, entries: [initiate, mascot] }, { apply: true });
+  const details = id => reader.lookup(new URLSearchParams({ id }));
+  const related = details(initiate.id).related;
+  assert.deepEqual(related.map(({ id }) => id), initiate.links);
+  const cantrips = related.map(({ id }) => details(id).entry);
+  assert.ok(cantrips.every(card => card.ruleset === '5e-2014' && card.kind === 'spell' && card.spell.level === 0));
+  const mascotRelated = details(mascot.id).related.map(({ id }) => id);
+  assert.deepEqual(mascotRelated, [initiate.id, spell('find-familiar')]);
+  const ritual = details(spell('find-familiar')).entry;
+  assert.equal(ritual.spell.level, 1);
+  assert.equal(ritual.spell.ritual, true);
+});
+
+test('both Strixhaven link upgrades are atomic, reversible and refuse an unreviewed link', t => {
+  const previous = read('history/2026-12-14/strixhaven-feat-links-prior.json');
+  const ids = previous.entries.map(({ id }) => id);
+  const db = new DatabaseSync(':memory:');
+  t.after(() => db.close());
+  const writer = createCatalog(db);
+  const reader = createCatalog(db, { visible: isReviewedCatalogEntry });
+  writer.installBundled({ version: writer.previewBundled().version });
+  writer.importEntries(previous, { apply: true, withBundledLinks: true });
+  const details = id => reader.lookup(new URLSearchParams({ id }));
+  const run = mode => updateReviewedSpellClarifications(db, mode, 'strixhaven-feat-links');
+  const knownEntries = () => ids.map(id => details(id).entry);
+  const initial = knownEntries();
+  assert.ok(initial.every(entry => entry.links.length === 0));
+  assert.deepEqual(run('--preview').pending, ids);
+  assert.deepEqual(knownEntries(), initial);
+
+  const spellId = 'srd51:2014:spell:light';
+  const original = details(spellId).entry;
+  const updateExternal = db.prepare('UPDATE catalog_entries SET entry_json=? WHERE id=?');
+  const custom = JSON.stringify({ ...original, text: 'Правило из вымышленной кампании.' });
+  updateExternal.run(custom, spellId);
+  assert.throws(() => run('--apply'), /Unreviewed linked catalog card/);
+  assert.deepEqual(knownEntries(), initial);
+  assert.equal(db.prepare('SELECT entry_json FROM catalog_entries WHERE id=?').get(spellId).entry_json, custom);
+  updateExternal.run(JSON.stringify(original), spellId);
+
+  assert.equal(run('--apply').changed, 2);
+  assert.equal(run('--apply').changed, 0);
+  assert.deepEqual(knownEntries().map(entry => entry.links.length), [12, 2]);
+  assert.equal(run('--rollback').changed, 2);
+  assert.equal(run('--rollback').changed, 0);
+  assert.deepEqual(knownEntries(), initial);
 });
