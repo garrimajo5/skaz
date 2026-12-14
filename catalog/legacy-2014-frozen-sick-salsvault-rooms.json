@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-armor-noise",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Шум у входа и в лаборатории Салсволта",
+        "en": "Salsvault Entrance and Laboratory Noise"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#S1EntranceChamber",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), S1–S3 · реакция доспехов, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя. Использованы основные сцены S1–S3."
+      },
+      "text": "Если персонажи шумят громче шёпота во входной комнате S1 или разгромленной лаборатории S2, оживлённые доспехи из S3 идут проверить шум. Обычно в S3 их двое. Если они ушли на шум, в S3 их может не оказаться.\n\nНадпись S1 написана на древнем драконьем. Знающий драконий читает её после нескольких минут изучения. Помогает также «Понимание языков» или аналогичная магия. Осмотр приоткрытой двери из S1 в S2 с успешной проверкой Интеллекта (Расследование) СЛ 10 показывает, что её недавно взломали. В S2 успешная проверка Мудрости (Внимательность) СЛ 12 рядом с сундуками обнаруживает на песке две цепочки следов дварфов и две цепочки следов доспехов размером с человека.",
+      "links": [
+        "srd51:2014:monster:animated-armor",
+        "srd51:2014:spell:comprehend-languages",
+        "srd51:2014:mechanic:ability-checks",
+        "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-stone-objects"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Шум громче шёпота в S1 или S2 привлекает доспехи из S3 для проверки.",
+          "Дверь в S2: Интеллект (Расследование) СЛ 10. Следы у сундуков S2: Мудрость (Внимательность) СЛ 12."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-zombie-rescue",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Кузнец под завалом Салсволта",
+        "en": "Salsvault Trapped Blacksmith"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#S3AnimatedArmorLaboratory",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), S3 · Rescue Mission, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя. Использована основная сцена S3."
+      },
+      "text": "Под завалом в комнате S3 зажат зомби, бывший кузнец. Пока он под обломками, он опутан и сам выбраться не может. При осмотре выступающих ног успешная проверка Мудрости (Внимательность) СЛ 12 позволяет заметить, как они подёргиваются.\n\nОдин персонаж может освободить кузнеца за 10 минут. Если несколько персонажей разбирают завал вместе, время сокращается пропорционально. Освобождённый зомби сразу атакует. В его фартуке лежат повреждённые мифриловые инструменты кузнеца стоимостью 50 зм.",
+      "links": [
+        "srd51:2014:monster:zombie",
+        "srd51:2014:mechanic:restrained",
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:item:smiths-tools"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Подёргивание ног обнаруживается при осмотре, Мудрость (Внимательность) СЛ 12.",
+          "Один персонаж разбирает завал за 10 минут. Совместная помощь сокращает время пропорционально.",
+          "Освобождённый зомби немедленно атакует."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-ruined-dorm",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Завал разрушенной спальни Салсволта",
+        "en": "Salsvault Ruined Dorm Rubble"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#S8RuinedDorm",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), S8 · Ruined Dorm, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя. Использована основная сцена S8."
+      },
+      "text": "В спальне S8 темно, а покрытый обломками пол считается труднопроходимой местностью. Под обломками спрятан ковёр-убийца. Персонаж с пассивной Мудростью (Внимательность) 12 или выше замечает ковёр, но не распознаёт, что он оживлён.\n\nЕсли персонаж обыскивает завал и успешно проходит проверку Мудрости (Внимательность) СЛ 14, он находит целое эйорианское одеяние.",
+      "links": [
+        "srd51:2014:mechanic:difficult-terrain",
+        "srd51:2014:mechanic:passive-checks",
+        "srd51:2014:monster:rug-of-smothering",
+        "legacy:2014:mechanic:wildemount-frozen-sick-aeorian-robes"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Темнота и труднопроходимая местность под обломками.",
+          "Пассивная Внимательность 12 помогает заметить ковёр. Его природа остаётся скрытой.",
+          "Целое одеяние: обыск и проверка Мудрости (Внимательность) СЛ 14."
+        ]
+      }
+    }
+  ]
+}
