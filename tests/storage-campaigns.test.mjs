@@ -1044,6 +1044,29 @@ test('character picker selects the requested hero in the current session and sta
  h.api.newCharacter();current=payload(2,'other');await h.api.boot();await h.get('#character-form').onsubmit({preventDefault(){}});assert.equal(calls.length,1);assert.match(h.messages.at(-1),/Игра изменилась/);
 });
 
+test('nested spell save keeps the reader and applies current permanent preparation to the receipt',async()=>{
+ const entry={id:'test:spell',kind:'spell'},saved={catalogId:entry.id,status:'known'};
+ for(const mode of ['direct','replayed','legacy']){
+  let write;
+  const h=harness(memory(),memory(),async(url,options)=>{
+   if(!options?.method)return response(payload(1));
+   assert.equal(url,'/api/spellbook');
+   write=JSON.parse(options.body);
+   if(mode==='legacy')return response(payload(2));
+   return response({...payload(mode==='replayed'?3:2),replayed:mode==='replayed',
+     spellbook:[saved],alwaysPreparedSpellIds:mode==='replayed'?[entry.id]:[]});
+  });
+  await h.api.boot();
+  h.get('dialog').open=true;
+  const confirmed=await h.api.setSpell(entry,'known',h.api.snapshotKey(),{keepReader:true});
+  assert.equal(h.get('dialog').open,true);
+  assert.equal(write.catalogId,entry.id);
+  assert.equal(write.expectedRevision,1);
+  assert.equal(Object.hasOwn(write,'keepReader'),false);
+  if(mode==='legacy')assert.equal(confirmed,undefined);
+  else assert.deepEqual(structuredClone(confirmed),[mode==='replayed'?{...saved,alwaysPrepared:true}:saved]);
+ }
+});
 test('personal spellbook transport checks response revision and character context',async()=>{
  let current=payload(0),pending;
  const h=harness(memory(),memory(),async url=>url==='/api/workspace'?response(current):new Promise(resolve=>pending=resolve));await h.api.boot();

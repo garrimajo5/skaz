@@ -1021,18 +1021,19 @@ const SkazCatalog = (() => {
             status.tabIndex=-1;
             status.focus();
           }
-        }
-        button.disabled=true;
+          for(const action of button.closest('.catalog-spell-actions').querySelectorAll('button'))action.disabled=true;
+          editor.setAttribute('aria-disabled','true');
+        }else button.disabled=true;
         try{
-          await SkazStorage.setSpell(entry,mark,detail.key,{keepReader});
+          const confirmedBook=await SkazStorage.setSpell(entry,mark,detail.key,{keepReader});
           if(keepReader&&button.isConnected&&detailBook===detail&&owner()===readerOwner&&detailVisible(detailSerial)){
-            prepareDetailBook(entry,detailSerial,knownCaster);
+            prepareDetailBook(entry,detailSerial,knownCaster,confirmedBook);
           }
         }catch(error){if(detailVisible(detail.token)&&detail.scope===snapshot()){paintDetailBook(detail);status.textContent=error.message;}}
       };
     }
   }
-  function prepareDetailBook(entry,token,knownCaster){
+  function prepareDetailBook(entry,token,knownCaster,confirmedBook){
     const scope=snapshot();
     const detail={entry,token,knownCaster,scope,key:SkazStorage.snapshotKey(),loaded:false,owned:null,retained:false};
     detailBook=detail;
@@ -1040,7 +1041,9 @@ const SkazCatalog = (() => {
       if(!detailVisible(token)||scope!==snapshot())return;
       detail.owned=owned;detail.loaded=true;paintDetailBook(detail);
     };
-    if(bookWaitsForResources()&&page==='library'&&status==='ready'&&cardBookState==='ready'&&resultOwner===owner()&&ownerKey===scope){
+    if(Array.isArray(confirmedBook)){
+      accept(confirmedBook.find(item=>item.catalogId===entry.id));
+    }else if(bookWaitsForResources()&&page==='library'&&status==='ready'&&cardBookState==='ready'&&resultOwner===owner()&&ownerKey===scope){
       detail.retained=true;
       accept(cardBook?.get(entry.id));
     }else{
