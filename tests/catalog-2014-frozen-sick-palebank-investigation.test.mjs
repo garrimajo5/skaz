@@ -11,7 +11,7 @@ const [cabin, entry, bandits] = validateCatalog(pack);
 test('Urgon’s house has separate footprint, receipt and trophy checks', () => {
   assert.match(cabin.source.url, /#UrgonsCabin$/u);
   assert.match(cabin.text, /Мила Тено пропускает тех, кто объяснил цель визита/u);
-  assert.match(cabin.text, /Расследование\) СЛ 12.*следы Тулги/u);
+  assert.match(cabin.text, /Расследование\) СЛ 12.*следы нарушителя, ведущие к хижине Тулги/u);
   assert.match(cabin.text, /книжной полки.*Расследование\) СЛ 10.*квитанцию.*1000 зм.*два синих стеклянных флакона/u);
   assert.match(cabin.text, /Природа\) СЛ 15.*йети/u);
 });
@@ -22,6 +22,8 @@ test('the approach and the bandit interrogation have distinct conditions', () =>
   assert.match(entry.text, /пассивная Мудрость \(Внимательность\) 11.*групповая проверка Ловкости \(Скрытность\) СЛ 10/iu);
   assert.match(bandits.source.url, /#FrontShopArea$/u);
   assert.match(bandits.text, /Пять разбойников.*сражаются, пока не останется один\. Тот сдаётся/u);
+  assert.match(bandits.text, /иммунитет к магии, которая усыпляет/u);
+  assert.match(bandits.text, /письменный приказ Хулил с указанием Пещеры Квакуна/u);
   assert.match(bandits.text, /Харизмы \(Запугивание\) СЛ 10.*два месяца назад.*поиски ничего не дали.*скрывается в Пещере Квакуна/u);
 });
 
