@@ -52,7 +52,9 @@ export function classList(){return data.classes.map(c=>({id:c.id,slug:c.slug,nam
  * fromLevel and toLevel select the class table. characterLevel is the total before the step.
  * @param {{classId:string,fromLevel:number,toLevel:number,characterLevel?:number,constitution:number,previousConstitution?:number,hpMethod?:'fixed'|'roll',hpRoll?:number|null}} step
  */
-export function previewClassLevel({classId,fromLevel,toLevel,characterLevel=fromLevel,constitution,previousConstitution=constitution,hpMethod='fixed',hpRoll=null}){
+export function previewClassLevel(step){
+ const {classId,fromLevel,toLevel,constitution,previousConstitution=constitution,hpMethod='fixed',hpRoll=null}=step;
+ const characterLevel=Object.hasOwn(step,'characterLevel')?step.characterLevel:fromLevel;
  integer(fromLevel,1,19,'Текущий уровень должен быть от 1 до 19');
  integer(characterLevel,fromLevel,19,'Уровень персонажа до повышения должен быть не ниже уровня класса и не выше 19');
  if(toLevel!==fromLevel+1)throw new Error('Повышай уровень по одному, чтобы не пропустить выбор');

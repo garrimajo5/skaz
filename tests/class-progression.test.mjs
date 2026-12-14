@@ -54,7 +54,7 @@ test('M04 uses the class step for the feat and the character step for proficienc
 });
 
 test('missing or contradictory explicit character levels never masquerade as an ordinary class step',()=>{
- for(const characterLevel of [null,4,0,20,7.5,'8']){
+ for(const characterLevel of [undefined,null,4,0,20,7.5,'8']){
   assert.throws(()=>preview('fighter',5,{characterLevel}),/Уровень персонажа/u);
  }
  const edge=preview('fighter',5,{characterLevel:19,constitution:1,hpMethod:'roll',hpRoll:1});
