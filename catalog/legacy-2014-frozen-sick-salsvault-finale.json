@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-weapon-storage",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Склад оживлённого оружия Салсволта",
+        "en": "Salsvault Animated Weapon Storage"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#S15AnimatedWeaponStorage",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), S15 · Animated Weapon Storage, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя."
+      },
+      "text": "Каменная дверь в S15 заперта. Пять летающих мечей лежат среди обломков и нападают на вошедших персонажей. Обломки оружия превращают пол в труднопроходимую местность. Любое существо, которое падает ничком в этой комнате, получает 2 (1к4) колющего урона. Сюда же может перенести ловушка на двери из S4 в S5.",
+      "links": [
+        "srd51:2014:monster:flying-sword",
+        "srd51:2014:mechanic:difficult-terrain",
+        "srd51:2014:mechanic:prone",
+        "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-stone-objects",
+        "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-teleport-door"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Пять летающих мечей нападают на вошедших персонажей.",
+          "При падении ничком в S15 существо получает 2 (1к4) колющего урона."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-golem-laboratory",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Запертая лаборатория голема в Салсволте",
+        "en": "Salsvault Golem Laboratory"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#S16GolemLaboratory",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), S16 · Golem Laboratory, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя."
+      },
+      "text": "На запертой каменной двери S16 виден красный крест. Из-за двери доносится грохот. Если персонажи открывают её, им навстречу бросается повреждённый голем из плоти, которого Ферол давно запер здесь. У голема осталось 5 хитов, он уже в состоянии берсерка и может пользоваться только одной рукой, поэтому у него нет мультиатаки. Опасность 1 (200 опыта). Поиск среди обломков даёт лишь куски кости, глины, железа, камня и бумаги.",
+      "links": [
+        "legacy:2014:monster:egtw-damaged-flesh-golem",
+        "legacy:2014:mechanic:wildemount-frozen-sick-ferol-negotiation",
+        "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-stone-objects",
+        "legacy:2014:monster:wildemount-ferol-sal"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Опасность выдают красный крест и грохот за запертой дверью.",
+          "При открытии двери встречается повреждённый голем с 5 оставшимися хитами."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-conclusion",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Доставка противоядия и завершение «Морозной хвори»",
+        "en": "Frozen Sick: Delivering the Antidote"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#ConcludingtheAdventure",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), Concluding the Adventure · Character Advancement, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя."
+      },
+      "text": "На обратном пути в Сиринлию ведущий может провести случайные встречи Эйселкросса или оставить переход спокойным. В Сиринлии персонажи могут договориться с Покупателем, чтобы он телепортировал лекарство в Пейлбанк. После доставки он выдаёт 200 зм от имени Элро Альдатаура. Если герои не добыли противоядие вовремя, Ирвен и ещё трое членов его семьи умирают. В конце приключения герои достигают 3-го уровня.",
+      "links": [
+        "legacy:2014:mechanic:wildemount-frozen-sick-drowned-curative-lab",
+        "legacy:2014:mechanic:wildemount-frozen-sick-frigid-woe",
+        "srd51:2014:mechanic:character-advancement"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Возвращение может пройти со случайными встречами или спокойно.",
+          "После отправки противоядия в Пейлбанк Покупатель выдаёт награду 200 зм.",
+          "В конце приключения герои достигают 3-го уровня."
+        ]
+      }
+    }
+  ]
+}
