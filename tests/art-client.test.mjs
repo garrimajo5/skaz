@@ -184,6 +184,35 @@ test('a failed thumbnail uses one request, retains its fallback, and can retry o
  assert.equal(puts,1);
 });
 
+test('a late common thumbnail request after reconnect retries once and still shares the cache write',async()=>{
+ let releaseOld,calls=0,writes=0;
+ const cache={get:async()=>null,put:async()=>{writes++;}};
+ const imageFetch=()=>++calls===1?new Promise(resolve=>{releaseOld=resolve;}):new Response('png',{headers:{'Content-Type':'image/png'}});
+ const h=harness(index,'http:',cache,imageFetch),first=h.node(),second=h.node();
+ h.visible(first);h.visible(second);await settle();
+ assert.deepEqual(h.requests.map(([url])=>url),['/api/art',file.url]);
+ h.online();
+ assert.equal(calls,1);
+ releaseOld(new Response(null,{status:503}));await settle();
+ assert.deepEqual(h.requests.map(([url])=>url),['/api/art',file.url,file.url]);
+ assert.equal(writes,1);
+ assert.equal(first.children[0].src,'blob:test');
+ assert.equal(second.children[0].src,'blob:test');
+});
+
+test('a late thumbnail does not retry after its cache generation was cleared',async()=>{
+ let rejectOld,calls=0,writes=0;
+ const cache={get:async()=>null,put:async()=>{writes++;},clear:async()=>true};
+ const imageFetch=()=>{calls++;return new Promise((_resolve,reject)=>{rejectOld=reject;});};
+ const h=harness(index,'http:',cache,imageFetch),first=h.node();
+ h.visible(first);await settle();
+ await h.api.clearCache();h.online();
+ rejectOld(Error('Old connection dropped'));await settle();
+ assert.equal(calls,1);
+ assert.equal(writes,0);
+ assert.equal(first.children.length,0);
+});
+
 test('clearing storage detaches in-flight thumbnails before a new copy is requested',async()=>{
  const deliveries=[],sizes=[];
  const cache={get:async()=>null,put:async(url,blob)=>sizes.push(blob.size),clear:async()=>true};

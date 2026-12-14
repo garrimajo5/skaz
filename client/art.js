@@ -6,21 +6,24 @@ const SkazArt=(()=>{
  let closed=false,cacheGeneration=0,renderGeneration=0;
  const objectUrls=new Map(),thumbnailLoads=new Map();
  const cache=(()=>{try{return typeof createSkazArtCache==='function'?createSkazArtCache({storage:globalThis.caches,locks:globalThis.navigator?.locks,identity:typeof SkazAccount!=='undefined'?SkazAccount.userId||'local':'local',origin:location.origin}):null;}catch{return null;}})();
- async function readIndex(){
+ function requestArt(url,stillCurrent=()=>true){
   const version=connectionVersion;
-  const fetchIndex=()=>fetch('/api/art',{cache:'no-store',signal:AbortSignal.timeout(10000)});
-  const reconnected=()=>!closed&&version!==connectionVersion;
+  const send=()=>fetch(url,{cache:'no-store',signal:AbortSignal.timeout(10000)});
+  const reconnected=()=>!closed&&version!==connectionVersion&&stillCurrent();
   // A failure from before a reconnect may arrive after the online handler.
-  const response=await fetchIndex().then(result=>{
-   if(result.status>=500&&reconnected()){
-    void result.body?.cancel().catch(()=>{});
-    return fetchIndex();
+  return send().then(response=>{
+   if(response.status>=500&&reconnected()){
+    void response.body?.cancel().catch(()=>{});
+    return send();
    }
-   return result;
+   return response;
   },error=>{
    if(!reconnected())throw error;
-   return fetchIndex();
+   return send();
   });
+ }
+ async function readIndex(){
+  const response=await requestArt('/api/art');
   if(!response.ok)throw Error('Art unavailable');
   const data=await response.json();
   if(data.schemaVersion!==1||!Array.isArray(data.entries)||data.entries.length>1000)throw Error('Invalid art index');
@@ -56,7 +59,7 @@ const SkazArt=(()=>{
    const saved=await cache.get(url);
    if(saved)return {blob:saved};
    if(closed)return null;
-   const response=await fetch(url,{cache:'no-store',signal:AbortSignal.timeout(10000)});
+   const response=await requestArt(url,()=>generation===cacheGeneration);
    if(response.status===401||response.status===403){
     if(typeof SkazAccount!=='undefined'&&SkazAccount.userId)SkazAccount.lock();else lock();
     await response.body?.cancel();return null;
