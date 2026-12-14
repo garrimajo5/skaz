@@ -266,6 +266,12 @@ export function isReviewedCatalogEntry(entry) {
   return Boolean(current && (isDeepStrictEqual(current, entry) || isKnownBundledUpgrade(entry, current, upgrades)));
 }
 
+export function isKnownFeatReferenceUpgrade(previous, installed) {
+  if (previous.mechanic?.category !== 'feat') return false;
+  const { byId, upgrades } = reviewedCatalogBundle();
+  return isDeepStrictEqual(byId.get(installed.id), installed) && isKnownBundledUpgrade(previous, installed, upgrades);
+}
+
 export function reviewedCatalogClosure(root, lookup) {
   const entries = new Map();
   const pending = [root];
