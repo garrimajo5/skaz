@@ -1178,7 +1178,8 @@ const SkazCatalog = (() => {
     if(!region||region.getAttribute('aria-busy')==='true')return;
     const rendered=renderedRelated.get(region);
     if(!(currentEntry?.links?.includes(id)||rendered?.entry===currentEntry&&rendered.related.some(item=>item.id===id)))return;
-    const previous=currentEntry,token=++detailSerial;
+    // The parent stays actionable until its linked material replaces it.
+    const previous=currentEntry,token=detailSerial;
     setRelatedBusy(region,true);
     relatedFeedback('Открываем материал…');
     try{
