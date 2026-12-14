@@ -1271,9 +1271,12 @@ test('the selected feat requirement is announced without moving focus and remain
 });
 
 
-test('the feat picker shares the catalog word matching without changing the order or an existing choice', async () => {
+test('the feat picker shares catalog ranking and retains the existing choice', async () => {
  const e=environment(),choice='fighter:5:ability-score-improvement-or-feat';
  const options=[
+  {id:'great-weapon',name:{ru:'Мастер большого оружия',en:'Great Weapon Master'}},
+  {id:'polearm',name:{ru:'Мастер древкового оружия',en:'Polearm Master'}},
+  {id:'weapon',name:{ru:'Мастер оружия',en:'Weapon Master'}},
   {id:'fighting',name:{ru:'Посвящённый в боевое искусство',en:'Fighting Initiate'}},
   {id:'magic',name:{ru:'Посвящённый в магию',en:'Magic Initiate'}},
  ].map(option=>({...option,text:'Краткая справка.',source:{title:'D&D 2014',version:'2014'}}));
@@ -1286,6 +1289,10 @@ test('the feat picker shares the catalog word matching without changing the orde
  const picker=field('feat'),search=walk(e.root).find(node=>node.type==='search');
  const ids=()=>picker.children.map(option=>option.value);
  const found=value=>{search.value=value;search.emit('input');return ids();};
+ assert.deepEqual(found(''),['','great-weapon','polearm','weapon','fighting','magic']);
+ assert.deepEqual(found('Мастер оружия'),['','weapon','great-weapon','polearm']);
+ assert.deepEqual(found('Weapon Master'),['','weapon','great-weapon']);
+ assert.deepEqual(found('Weapon'),['','weapon','great-weapon']);
  assert.deepEqual(found('initiate'),['','fighting','magic']);
  for(const query of ['искусство посвящённый','посвящённого боевому','fighting   initiate','initiate fighting']){
   assert.deepEqual(found(query),['','fighting'],query);

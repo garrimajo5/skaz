@@ -24,7 +24,8 @@ function fixture(t) {
 test('official PHB feats are available in their own filter with complete internal articles and bilingual search', t => {
   const { writer, reader } = fixture(t);
   writer.importEntries(read('legacy-2014-phb-wizard-feat-ammunition.json'), { apply: true, withBundledLinks: true });
-  assert.equal(writer.importEntries(packageData, { apply: true, withBundledLinks: true }).added, 8);
+  const installed = writer.importEntries(packageData, { apply: true, withBundledLinks: true });
+  assert.equal(installed.added - installed.bundledLinks.length, 8);
   assert.equal(writer.importEntries(packageData, { apply: true, withBundledLinks: true }).unchanged, 8);
   assert.equal(reader.search(featQuery('')).total, 8);
   for (const card of cards) {
