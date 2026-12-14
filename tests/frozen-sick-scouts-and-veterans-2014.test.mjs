@@ -32,7 +32,7 @@ test('Frozen Sick names carry only the explicitly assigned Scout or Veteran stat
     assert.deepEqual(card.links, [baseId]);
     assert.deepEqual(card.monster, base.monster);
     assert.equal(card.source.url, chapter);
-    assert.equal(names[card.id], chapter);
+    assert.equal(names[card.id].sourceUrl, chapter);
     assert.equal(card.source.usage, 'original-summary');
     assert.ok(card.source.version.includes(scene));
     assert.ok(card.text.includes(base.name.ru));

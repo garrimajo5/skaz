@@ -284,7 +284,7 @@ const SkazCatalog = (() => {
       +select('monsterType','Тип существа',Object.entries(monsterTypes),extra.monsterType)
       +select('size','Размер',Object.entries(monsterSizes),extra.size)
       +select('movement','Способ передвижения',Object.entries(movementLabels),extra.movement)
-      +select('alignment','Мировоззрение · SRD 5.1',Object.entries(alignmentLabels),extra.alignment)
+      +select('alignment','Мировоззрение',Object.entries(alignmentLabels),extra.alignment)
       +select('language','Языки · SRD 5.1',languageChoices(),extra.language)
       +select('habitat','Местность · часть SRD 5.1',habitatChoices(),extra.habitat):'';
     const typeChoices=category==='item'?itemTypes:category==='artifact'?artifactTypes:null;

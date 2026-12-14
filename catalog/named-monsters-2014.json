@@ -1,22 +1,68 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "ruleset": "5e-2014",
   "checkedOn": "2026-12-14",
   "entries": {
-    "legacy:2014:monster:dden1-frulam-mondath": "https://media.wizards.com/downloads/dnd/HoardDragonQueen_Encounters.pdf#page=37",
-    "legacy:2014:monster:dden1-langdedrosa-cyanwrath": "https://media.wizards.com/downloads/dnd/HoardDragonQueen_Encounters.pdf#page=37",
-    "legacy:2014:monster:wildemount-arl-bortock": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
-    "legacy:2014:monster:wildemount-dew": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
-    "legacy:2014:monster:wildemount-elro-aldataur": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
-    "legacy:2014:monster:wildemount-fenton-tethwick": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
-    "legacy:2014:monster:wildemount-ferol-sal": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
-    "legacy:2014:monster:wildemount-hulil-lutan": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
-    "legacy:2014:monster:wildemount-irven-liel": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
-    "legacy:2014:monster:wildemount-mila-teno": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
-    "legacy:2014:monster:wildemount-old-croaker": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
-    "legacy:2014:monster:wildemount-orvo-mustave": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
-    "legacy:2014:monster:wildemount-raegrin-mau": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
-    "legacy:2014:monster:wildemount-the-buyer": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
-    "legacy:2014:monster:wildemount-tulgi-lutan": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick"
+    "legacy:2014:monster:dden1-frulam-mondath": {
+      "sourceUrl": "https://media.wizards.com/downloads/dnd/HoardDragonQueen_Encounters.pdf#page=37",
+      "alignment": "lawful-evil"
+    },
+    "legacy:2014:monster:dden1-langdedrosa-cyanwrath": {
+      "sourceUrl": "https://media.wizards.com/downloads/dnd/HoardDragonQueen_Encounters.pdf#page=37",
+      "alignment": "lawful-evil"
+    },
+    "legacy:2014:monster:wildemount-arl-bortock": {
+      "sourceUrl": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
+      "alignment": "neutral-good"
+    },
+    "legacy:2014:monster:wildemount-dew": {
+      "sourceUrl": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
+      "alignment": "chaotic-good",
+      "alignmentSourceUrl": "https://www.dndbeyond.com/monsters/17108-faerie-dragon-older"
+    },
+    "legacy:2014:monster:wildemount-elro-aldataur": {
+      "sourceUrl": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
+      "alignment": "neutral-good"
+    },
+    "legacy:2014:monster:wildemount-fenton-tethwick": {
+      "sourceUrl": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
+      "alignment": "neutral-good"
+    },
+    "legacy:2014:monster:wildemount-ferol-sal": {
+      "sourceUrl": "https://www.dndbeyond.com/monsters/744310-ferol-sal",
+      "alignment": "neutral-evil"
+    },
+    "legacy:2014:monster:wildemount-hulil-lutan": {
+      "sourceUrl": "https://www.dndbeyond.com/monsters/744316-hulil-lutan",
+      "alignment": "neutral-evil"
+    },
+    "legacy:2014:monster:wildemount-irven-liel": {
+      "sourceUrl": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
+      "alignment": "neutral-good"
+    },
+    "legacy:2014:monster:wildemount-mila-teno": {
+      "sourceUrl": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
+      "alignment": "lawful-good"
+    },
+    "legacy:2014:monster:wildemount-old-croaker": {
+      "sourceUrl": "https://www.dndbeyond.com/monsters/744327-old-croaker",
+      "alignment": "unaligned"
+    },
+    "legacy:2014:monster:wildemount-orvo-mustave": {
+      "sourceUrl": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
+      "alignment": "chaotic-good"
+    },
+    "legacy:2014:monster:wildemount-raegrin-mau": {
+      "sourceUrl": "https://www.dndbeyond.com/monsters/744330-raegrin-mau",
+      "alignment": "neutral-evil"
+    },
+    "legacy:2014:monster:wildemount-the-buyer": {
+      "sourceUrl": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
+      "alignment": "lawful-neutral"
+    },
+    "legacy:2014:monster:wildemount-tulgi-lutan": {
+      "sourceUrl": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#TulgisCabin",
+      "alignment": "neutral-evil"
+    }
   }
 }
