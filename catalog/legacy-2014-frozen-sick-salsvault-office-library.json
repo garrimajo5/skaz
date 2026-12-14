@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-ferol-desk-note",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Записка в покоях Ферола",
+        "en": "Ferol’s Chamber Desk Note"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#S10FerolSalsChamber",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), S10 · Desk, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя. Использована основная сцена S10."
+      },
+      "text": "При обыске стола в покоях S10 персонажи находят выцветшую записку Ферола на древнем драконьем. Тот, кто понимает драконий, может разобрать её за несколько минут. Помогает также «Понимание языков» или аналогичная магия.\n\nФерол сообщает о гибели своего народа и о продолжении опытов после собственной смерти. Он хочет отомстить богам за разрушение Эйора и ищет болезнь, способную их поразить. Прочитанная записка может помочь в отдельном состязании при разговоре с Феролом в S17.",
+      "links": [
+        "legacy:2014:monster:wildemount-ferol-sal",
+        "srd51:2014:spell:comprehend-languages",
+        "legacy:2014:mechanic:wildemount-frozen-sick-ferol-negotiation"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Обыск стола открывает записку. Драконий: несколько минут изучения. Возможна магическая помощь.",
+          "Сведения из прочитанной записки связаны с отдельным условием переговоров в S17."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-ferol-chamber-chest",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Сундук в покоях Ферола",
+        "en": "Ferol’s Chamber Chest"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#FerolSalsChamberChest",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), S10 · Chest и Treasure, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя. Использована основная сцена S10."
+      },
+      "text": "Дверь в покои Ферола S10 заперта. В комнате есть каменный сундук, встроенный в пол. Рой змей-нежити из сундука атакует существо, которое его открыло. В сундуке лежат эйорианские монеты: 1006 см, 45 эм и 201 зм.",
+      "links": [
+        "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-stone-objects",
+        "legacy:2014:monster:wildemount-swarm-of-undead-snakes",
+        "legacy:2014:monster:wildemount-ferol-sal",
+        "legacy:2014:mechanic:wildemount-frozen-sick-ferol-desk-note"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Заперта дверь в S10. Существо, открывшее сундук, становится целью роя змей-нежити.",
+          "Монеты в сундуке: 1006 см, 45 эм и 201 зм."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-drowned-library",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Затопленная библиотека Салсволта",
+        "en": "Salsvault Drowned Library"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#S13DrownedLibrary",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), S13 · Drowned Library, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя. Использована основная сцена S13."
+      },
+      "text": "У восточной стены затопленной библиотеки S13 пол обвалился, и глубина достигает 15 футов. Здесь скрывается гигантский осьминог. Чтобы его заметить, персонаж должен выиграть состязание своей Мудрости (Внимательность) против Ловкости (Скрытность) осьминога. Для ледяной воды действуют общие правила Салсволта.\n\nПассивная Мудрость (Внимательность) 12 или выше либо успешная проверка Мудрости (Внимательность) СЛ 12 позволяет заметить плавающий водонепроницаемый футляр. Внутри два свитка «Обнаружения магии».",
+      "links": [
+        "srd51:2014:monster:giant-octopus",
+        "srd51:2014:mechanic:contests",
+        "srd51:2014:mechanic:passive-checks",
+        "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-water",
+        "srd51:2014:item:spell-scroll",
+        "srd51:2014:spell:detect-magic"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Вода достигает 15 футов у восточной стены.",
+          "Осьминога замечает тот, кто выигрывает состязание Внимательности против Скрытности.",
+          "Для обнаружения футляра достаточно пассивной Внимательности 12 или проверки Мудрости (Внимательность) СЛ 12."
+        ]
+      }
+    }
+  ]
+}
