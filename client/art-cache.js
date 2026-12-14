@@ -1,9 +1,13 @@
 // Only common thumbnails. No game data, cookies, personal uploads or API bodies.
-function createSkazArtCache({storage,locks,identity,origin,limit=2*1024*1024,maxFiles=128}){
- const prefix='skaz-art-thumbnails-v1:',name=prefix+identity;
+function createSkazArtCache({storage,locks,identity,origin,generations,limit=2*1024*1024,maxFiles=128}){
+ const prefix='skaz-art-thumbnails-v1:',name=prefix+identity,generationKey=name+':generation';
  let closed=false,epoch=0,unavailable=false;
  const safe=url=>typeof url==='string'&&/^\/art\/common\/[a-f0-9]{64}\.png$/.test(url);
  const enabled=Boolean(storage&&locks?.request&&/^(local|[a-zA-Z0-9-]{8,80})$/.test(identity));
+ function readGeneration(){
+  try{return generations?.getItem(generationKey)??null;}
+  catch{unavailable=true;return null;}
+ }
  async function run(fn){
   if(!enabled||closed||unavailable)return null;
   const generation=epoch;
@@ -22,6 +26,7 @@ function createSkazArtCache({storage,locks,identity,origin,limit=2*1024*1024,max
   return rows;
  }
  return {
+  generation:readGeneration,
   async remove(url){if(!safe(url))return false;return run(cache=>cache.delete(origin+url));},
   async get(url){if(!safe(url))return null;return run(async(cache,live)=>{
    const response=await cache.match(origin+url);if(!response)return null;
@@ -32,8 +37,9 @@ function createSkazArtCache({storage,locks,identity,origin,limit=2*1024*1024,max
    await cache.delete(origin+url);await cache.put(origin+url,new Response(blob,{headers:{'Content-Type':'image/png','X-Skaz-Bytes':String(blob.size)}}));
    return live()?blob:null;
   });},
-  async put(url,blob){if(!safe(url)||blob.type!=='image/png'||blob.size<1||blob.size>32768||blob.size>limit)return false;
+  async put(url,blob,generation=readGeneration()){if(!safe(url)||blob.type!=='image/png'||blob.size<1||blob.size>32768||blob.size>limit)return false;
    return run(async(cache,live)=>{
+    if(generation!==readGeneration()||unavailable)return false;
     await cache.delete(origin+url);const rows=await list(cache);let bytes=rows.reduce((n,r)=>n+r.size,0);
     while(rows.length&&(bytes+blob.size>limit||rows.length>=maxFiles)){const row=rows.shift();await cache.delete(row.key);bytes-=row.size;}
     if(!live())return false;
@@ -44,7 +50,13 @@ function createSkazArtCache({storage,locks,identity,origin,limit=2*1024*1024,max
   async clear({lock=false}={}){
    epoch++;if(lock)closed=true;
    if(!enabled)return false;
-   try{await locks.request(name,()=>storage.delete(name));return true;}catch{unavailable=true;return false;}
+   try{
+    await locks.request(name,async()=>{
+     await storage.delete(name);
+     generations?.setItem(generationKey,crypto.randomUUID());
+    });
+    return true;
+   }catch{unavailable=true;return false;}
   }
  };
 }
