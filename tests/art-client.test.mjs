@@ -3,9 +3,16 @@ const source=await readFile(new URL('../client/art.js',import.meta.url),'utf8');
 const file={url:'/art/common/'+'a'.repeat(64)+'.png',width:96,height:48};
 const index={schemaVersion:1,entries:[{id:'spell-a',files:{thumbnail:file,card:{...file,width:384,height:192}}}]};
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
-function harness(data=index,protocol='http:',cache=null,imageFetch=null,privateRead=null){
+function harness(data=index,protocol='http:',cache=null,imageFetch=null,privateRead=null,indexFetch=null){
  const nodes=[],observed=[],requests=[],images=[],events={};let mutation,visibility,networkError=false;
- const context=vm.createContext({...(privateRead?{SkazPersonalArtView:{sync(){},read:privateRead}}:{}),location:{protocol},AbortSignal,queueMicrotask,URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},...(cache?{createSkazArtCache:()=>cache}:{}),addEventListener:(type,fn)=>events[type]=fn,fetch:async(...args)=>{requests.push(args);if(args[0].startsWith('/art/')&&imageFetch)return imageFetch();if(networkError)throw Error('Network unavailable');return {ok:true,json:async()=>data};},
+ const fetchArt=async(...args)=>{
+  requests.push(args);
+  if(args[0].startsWith('/art/')&&imageFetch)return imageFetch();
+  if(args[0]==='/api/art'&&indexFetch)return indexFetch();
+  if(networkError)throw Error('Network unavailable');
+  return {ok:true,json:async()=>data};
+ };
+ const context=vm.createContext({...(privateRead?{SkazPersonalArtView:{sync(){},read:privateRead}}:{}),location:{protocol},AbortSignal,queueMicrotask,URL:{createObjectURL:()=> 'blob:test',revokeObjectURL(){}},...(cache?{createSkazArtCache:()=>cache}:{}),addEventListener:(type,fn)=>events[type]=fn,fetch:fetchArt,
   MutationObserver:class{constructor(fn){mutation=fn;}observe(){}},IntersectionObserver:class{constructor(fn){visibility=fn;}observe(node){observed.push(node);}unobserve(){}},
   document:{body:{},querySelectorAll:()=>nodes,createElement:()=>{const image={handlers:{},addEventListener(type,fn){this.handlers[type]=fn;},remove(){this.removed=true;}};images.push(image);return image;}}
  });vm.runInContext(source,context);
@@ -52,6 +59,53 @@ test('network failure is shared and throttled; reconnect retries failed visible 
  h.offline(false);h.online();assert.equal(h.requests.length,1);h.visible(a);h.visible(b);h.visible(c);await settle();assert.equal(h.requests.length,2);assert.equal(h.images.length,3);
  h.scan();await settle();assert.equal(h.requests.length,2);
 });
+test('a late index failure after reconnect is retried once for all waiting visible slots',async()=>{
+ let rejectFirst,calls=0;
+ const indexFetch=()=>++calls===1?new Promise((_resolve,reject)=>{rejectFirst=reject;}):new Response(JSON.stringify(index));
+ const h=harness(index,'http:',null,null,null,indexFetch),first=h.node(),second=h.node(),gone=h.node(),hidden=h.node();
+ h.scan();await settle();h.visible(first);h.visible(second);h.visible(gone);await settle();
+ assert.deepEqual(h.requests.map(([url])=>url),['/api/art']);
+ h.online();gone.isConnected=false;
+ assert.equal(calls,1);
+ rejectFirst(Error('Old connection dropped'));await settle();
+ assert.deepEqual(h.requests.map(([url])=>url),['/api/art','/api/art']);
+ assert.equal(first.children[0].src,file.url);
+ assert.equal(second.children[0].src,file.url);
+ assert.equal(gone.children.length,0);
+ assert.equal(hidden.children.length,0);
+});
+
+test('a late successful index after reconnect is reused without another request',async()=>{
+ let release;
+ const indexFetch=()=>new Promise(resolve=>{release=resolve;});
+ const h=harness(index,'http:',null,null,null,indexFetch),first=h.node(),second=h.node();
+ h.visible(first);await settle();h.online();h.visible(second);
+ release(new Response(JSON.stringify(index)));await settle();
+ assert.deepEqual(h.requests.map(([url])=>url),['/api/art']);
+ assert.equal(first.children[0].src,file.url);
+ assert.equal(second.children[0].src,file.url);
+});
+
+test('a failed reconnect attempt keeps its fallback and does not retry without a new signal',async()=>{
+ let rejectFirst,calls=0;
+ const indexFetch=()=>++calls===1?new Promise((_resolve,reject)=>{rejectFirst=reject;}):Promise.reject(Error('Still unavailable'));
+ const h=harness(index,'http:',null,null,null,indexFetch),first=h.node();
+ h.visible(first);await settle();h.online();rejectFirst(Error('Old connection dropped'));await settle();
+ assert.equal(calls,2);
+ assert.equal(first.children.length,0);
+ h.visible(h.node());await settle();
+ assert.equal(calls,2);
+});
+
+test('locking during the old request prevents a reconnect retry or a late image',async()=>{
+ let rejectFirst;
+ const h=harness(index,'http:',null,null,null,()=>new Promise((_resolve,reject)=>{rejectFirst=reject;}));
+ const first=h.node();
+ h.visible(first);await settle();h.online();h.api.lock();rejectFirst(Error('Old connection dropped'));await settle();
+ assert.deepEqual(h.requests.map(([url])=>url),['/api/art']);
+ assert.equal(first.children.length,0);
+});
+
 test('reconnect restores failed images but does not duplicate successful or detached slots',async()=>{
  const h=harness(),good=h.node(),bad=h.node(),gone=h.node();h.scan();await settle();h.visible(good);h.visible(bad);h.visible(gone);await settle();
  good.children[0].handlers.load();bad.children[0].handlers.error();gone.children[0].handlers.error();gone.isConnected=false;
