@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-layout-and-light",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Свет и устройство помещений Салсволта",
+        "en": "Salsvault Layout and Light"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#SalsvaultFeatures",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), Salsvault Features, открытые правила сверены 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя."
+      },
+      "text": "Если у помещения нет своего исключения, высота потолка составляет 10 футов, высота дверного проёма — 8 футов. Комплекс наклонён в сторону востока, поэтому во всех помещениях пол слегка понижается к восточной стороне. Яркий свет дают настенные светильники с «Вечным огнём». В отдельных комнатах, например в S8, источники света разрушены. Стены укрывают от ветра и снега, но температура остаётся значительно ниже нуля. Для хода в ледяной воде действует отдельное правило.",
+      "links": [
+        "srd51:2014:spell:continual-flame",
+        "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-ruined-dorm",
+        "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-water"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Обычно потолок 10 футов, проём 8 футов.",
+          "Общий наклон на восток. Яркий свет, если у комнаты нет отдельного условия."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-sea-beasts",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Нападение и отход морских зверей Салсволта",
+        "en": "Salsvault Sea Beasts and Retreat"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#DenizensofSalsvault",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), Denizens of Salsvault · Beasts, открытые правила сверены 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя."
+      },
+      "text": "В затопленных помещениях Салсволта обитают морские звери. Они нападают на персонажей, которые заходят в воду. Зверь продолжает бой, пока у него остаётся больше половины максимума хитов. Когда остаётся половина или меньше, он спасается бегством. У конкретных помещений есть дополнительные условия обнаружения зверей.",
+      "links": [
+        "srd51:2014:monster:giant-crab",
+        "srd51:2014:monster:giant-octopus",
+        "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-water",
+        "legacy:2014:mechanic:wildemount-frozen-sick-drowned-curative-lab",
+        "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-drowned-library"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Звери атакуют вошедших в воду.",
+          "При половине хитов или меньше зверь убегает."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-denizen-pursuit",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Преследование и цели стражей Салсволта",
+        "en": "Salsvault Guardians and Pursuit"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#DenizensofSalsvault",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), Denizens of Salsvault · Constructs and Undead, открытые правила сверены 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя."
+      },
+      "text": "Охраняющие Салсволт конструкты бьются с нарушителями, пока те остаются в комплексе. Когда персонажи покидают Салсволт, погоня прекращается. Конструкты добровольно за ними не выходят. Нежить комплекса они не атакуют, поскольку узнают создателей. Большинство оживших обитателей стали зомби. Они нападают на замеченных чужаков и сражаются до гибели. Отдельные правила описывают исключение для целых эйорианских одеяний и встречу с Феролом.",
+      "links": [
+        "srd51:2014:monster:animated-armor",
+        "srd51:2014:monster:zombie",
+        "legacy:2014:mechanic:wildemount-frozen-sick-aeorian-robes",
+        "legacy:2014:mechanic:wildemount-frozen-sick-ferol-negotiation"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Конструкты прекращают погоню за пределами комплекса.",
+          "Конструкты не атакуют нежить Салсволта."
+        ]
+      }
+    }
+  ]
+}
