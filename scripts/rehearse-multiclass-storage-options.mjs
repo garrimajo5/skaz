@@ -211,6 +211,7 @@ function draftLegacyClassGraph(file,{confirmed,classId,classKey},restored) {
 }
 
 const classTables=new Set(classList().map(({slug})=>slug));
+const artificerFeatTable=JSON.parse(await readFile(new URL('../catalog/artificer-2014-feat-levels.json',import.meta.url),'utf8'));
 
 // Only probes the class-table choice. Other multiclass calculations are out of scope.
 function draftClassFeatChoice(graph,{classKey,characterLevel,constitution}) {
@@ -218,8 +219,15 @@ function draftClassFeatChoice(graph,{classKey,characterLevel,constitution}) {
  if(!selected)throw new Error('Unknown selected class key');
  const known=graph.classes.every(row=>row.confirmed===1&&row.classId!==null&&Number.isSafeInteger(row.level));
  const total=graph.classes.reduce((sum,row)=>sum+(row.level??0),0);
- if(!known||total!==characterLevel||characterLevel>=20||!classTables.has(selected.classId))return {mode:'manual'};
+ if(!known||total!==characterLevel||characterLevel>=20)return {mode:'manual'};
  const classLevel=selected.level+1;
+ if(selected.classId===artificerFeatTable.classId){
+  return {
+   mode:'feat-table-only',classLevel,characterLevel:characterLevel+1,
+   featChoiceId:artificerFeatTable.levels.includes(classLevel)?selected.classId+':'+classLevel+':'+ASI_CHOICE:null,
+  };
+ }
+ if(!classTables.has(selected.classId))return {mode:'manual'};
  const {choices}=previewClassLevel({classId:selected.classId,fromLevel:selected.level,toLevel:classLevel,constitution});
  return {
   mode:'class-table',classLevel,characterLevel:characterLevel+1,
@@ -618,12 +626,36 @@ try{
  assert.deepEqual(forecast(spellcasters,'mage',9),{
   mode:'class-table',classLevel:7,characterLevel:10,featChoiceId:null,
  });
- const artificerFour=forecast(spellcasters,'artisan',9);
- assert.deepEqual(artificerFour,classTables.has('artificer')
-  ? {mode:'class-table',classLevel:4,characterLevel:10,featChoiceId:'artificer:4:'+ASI_CHOICE}
-  : {mode:'manual'});
+ assert.deepEqual(forecast(spellcasters,'artisan',9),{
+  mode:'feat-table-only',classLevel:4,characterLevel:10,featChoiceId:'artificer:4:'+ASI_CHOICE,
+ });
+ // The source has five positive class levels. Every other legal step is negative.
+ const sourceCardPack=JSON.parse(await readFile(new URL('../catalog/legacy-2014-tasha-artificer-start-and-progression.json',import.meta.url),'utf8'));
+ const sourceCard=sourceCardPack.entries.find(row=>row.id==='legacy:2014:mechanic:artificer-tasha-level-progression');
+ const printedLevels=sourceCard.text.split('\n').map(row=>row.match(/^(\d+) \/ .* \/ Увеличение характеристик$/u))
+  .filter(Boolean).map(row=>Number(row[1]));
+ assert.deepEqual(artificerFeatTable.levels,printedLevels);
+ const expectedArtificerLevels=[4,8,12,16,19];
+ const checkedLevels=[];
+ for(let level=1;level<20;level++){
+  const graph={classes:[confirmedClass('artisan','artificer',level)]};
+  const result=forecast(graph,'artisan',level);
+  assert.equal(result.mode,'feat-table-only');
+  assert.equal(result.classLevel,level+1);
+  assert.equal(result.characterLevel,level+1);
+  if(result.featChoiceId!==null){
+   assert.equal(result.featChoiceId,'artificer:'+(level+1)+':'+ASI_CHOICE);
+   checkedLevels.push(level+1);
+  }
+  assert.ok(!Object.hasOwn(result,'hitPoints')&&!Object.hasOwn(result,'spellSlots'));
+ }
+ assert.deepEqual(checkedLevels,expectedArtificerLevels);
+ const atCap={classes:[confirmedClass('artisan','artificer',19),confirmedClass('mage','wizard',1)]};
+ assert.deepEqual(forecast(atCap,'artisan',20),{mode:'manual'});
+ assert.deepEqual(forecast(spellcasters,'artisan',8),{mode:'manual'});
  const unknownLevel={classes:[confirmedClass('mage','wizard',6),confirmedClass('artisan','artificer',null)]};
  assert.deepEqual(forecast(unknownLevel,'mage',9),{mode:'manual'});
+ assert.deepEqual(forecast(unknownLevel,'artisan',9),{mode:'manual'});
  assert.equal(draftGraphDigest(parseDraftEnvelope({...roundTrip,classGraph:reordered}).graph),draftGraphDigest(normal));
  assert.equal(JSON.stringify(reordered),unchangedGraph);
  const changedPreparation={...twoSteps,spells:twoSteps.spells.map(row=>row.sourceKey==='wizard-book'?{...row,state:'prepared'}:row)};
@@ -730,7 +762,7 @@ try{
  console.log('Composed import rolls back the new game, item quantities and both existing and new view selections when the last graph link fails.');
  console.log('After one successful transaction the recreated state, inventory and class graph survive reopening. The live v16 rejects a classGraph field and remains unchanged.');
  console.log('Explicitly connecting a legacy class preserved both earlier feats and only the recorded levels; the normal v16 export and game state remained unchanged.');
- console.log('The class-table probe uses the selected class step for feat choices and leaves unverified levels and classes on the manual path.');
+ console.log('The class-table probe uses the selected class step for feat choices. The published Artificer table gives five choices across 19 tested advances; unknown levels and the total-level cap remain on the manual path.');
  console.log('The production read-only capability scopes the legacy feats and draft graph by the bound hero, blocks mutation, and rejects the same player window after a grant is revoked.');
  console.log('The draft export with writes off refuses v16 when it would omit the graph; exact scope and revision are required, and older unstructured exports still work.');
  console.log('Graph normalization keeps the same digest after reordering, changes it on authored choices, and rejects duplicate level transitions.');

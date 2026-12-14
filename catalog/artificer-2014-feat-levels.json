@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "classId": "artificer",
+  "feature": "Ability Score Improvement",
+  "levels": [
+    4,
+    8,
+    12,
+    16,
+    19
+  ],
+  "source": {
+    "publication": "Tasha’s Cauldron of Everything",
+    "published": 2020,
+    "tablePage": 10,
+    "featurePage": 13,
+    "publisherLocator": "https://www.dndbeyond.com/sources/dnd/tcoe/artificer#AbilityScoreImprovement",
+    "featsRule": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/customization-options#Feats"
+  }
+}
