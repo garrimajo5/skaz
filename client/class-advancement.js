@@ -124,6 +124,11 @@ el('p','Подтверждается прежний покровитель Ис�
   }
   const increases=()=>({increases:Object.fromEntries(Object.entries(fields).map(([id,input])=>[id,input.value===''?null:Number(input.value)]))});
   if(!mode)return increases;
+  const agreements={catalog:false,manual:false};
+  const resetAgreement=source=>{
+   agreements[source]=false;
+   if(mode.value===source)agreement.checked=false;
+  };
   if(options.length){
    featPanel=el('div',undefined,parent);
    const searchLabel=el('label','Поиск черты на русском или английском',featPanel);
@@ -164,7 +169,7 @@ el('p','Подтверждается прежний покровитель Ис�
     el('p',reference.source.title+' · '+reference.source.version,details).className='small';
    };
    search.addEventListener('input',updateList);
-   feat.addEventListener('change',()=>{agreement.checked=false;updateList();updateDetails();});
+   feat.addEventListener('change',()=>{resetAgreement('catalog');updateList();updateDetails();});
    updateList();
   }
   manualPanel=el('div',undefined,parent);
@@ -179,9 +184,11 @@ el('p','Подтверждается прежний покровитель Ис�
    if(featPanel)featPanel.hidden=mode.value!=='catalog';
    manualPanel.hidden=mode.value!=='manual';
    agreementPanel.hidden=mode.value==='ability';
+   agreement.checked=agreements[mode.value]===true;
   };
-  mode.addEventListener('change',()=>{agreement.checked=false;syncMode();});
-  manual.addEventListener('input',()=>{agreement.checked=false;});
+  mode.addEventListener('change',syncMode);
+  agreement.addEventListener('change',()=>{agreements[mode.value]=agreement.checked;});
+  manual.addEventListener('input',()=>resetAgreement('manual'));
   syncMode();
   return ()=>{
    const agreedWithGm=agreement.checked===true;

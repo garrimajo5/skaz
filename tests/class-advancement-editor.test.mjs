@@ -991,6 +991,11 @@ test('the feat picker keeps the reviewed choice while searching and requires a f
  choose(picker,option.id);
  await check.onclick();assert.equal(apply.hidden,false);
  agreement.checked=true;agreement.emit('change');assert.equal(apply.hidden,true);
+ choose(mode,'ability');
+ choose(mode,'catalog');
+ assert.equal(picker.value,option.id);
+ assert.equal(agreement.checked,true);
+ assert.equal(apply.hidden,true);
  wrong=true;await check.onclick();
  assert.equal(apply.hidden,true);
  assert.match(walk(e.root).find(node=>node.role==='alert').textContent,/Сервер не подтвердил/);
@@ -1003,6 +1008,19 @@ test('the feat picker keeps the reviewed choice while searching and requires a f
  assert.equal(apply.hidden,true);
  await check.onclick();assert.equal(Object.hasOwn(commands.at(-1).choices[choice],'increases'),true);
  assert.equal(Object.hasOwn(commands.at(-1).choices[choice],'feat'),false);
+ choose(mode,'manual');
+ agreement.checked=true;agreement.emit('change');
+ choose(mode,'catalog');
+ assert.equal(agreement.checked,true);
+ choose(picker,'');
+ assert.equal(agreement.checked,false);
+ choose(mode,'manual');
+ assert.equal(agreement.checked,true);
+ assert.equal(manual.value,'  Личный выбор  ');
+ manual.value='Другая черта';manual.emit('input');
+ assert.equal(agreement.checked,false);
+ choose(mode,'catalog');choose(picker,option.id);
+ assert.equal(agreement.checked,false);
 });
 
 test('the selected feat requirement is announced without moving focus and remains visible on preview', async () => {
