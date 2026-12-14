@@ -23,6 +23,26 @@ function harness({hash='#hero',rememberedMode=null,protocol='http:',matchMedia}=
  return {get,writes,keyDown:event=>handlers.keydown(event),pointerDown:target=>pointerHandlers.forEach(listener=>listener({target})),focusInsideBottomNav:button=>handlers['.bottomnav:focusin']({currentTarget:get('.bottomnav'),target:{closest:()=>button}}),block:()=>editable=false,run:code=>vm.runInContext(code,context),state:()=>JSON.parse(vm.runInContext('JSON.stringify(state)',context)),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset,focus(){},classList:{contains:()=>false}})}})};
 }
 
+
+test('route changes close only the editor scoped to its original route',()=>{
+ const h=harness();
+ const dialog=h.get('#dialog');
+ let routeBound=true;
+ dialog.querySelector=selector=>selector==='[data-close-on-route-change]'&&routeBound?{}:null;
+ dialog.showModal();
+ h.run("go('hero')");
+ assert.equal(dialog.open,true);
+ h.run("go('play')");
+ assert.equal(dialog.open,false);
+ h.run("go('hero')");
+ assert.equal(dialog.open,false);
+ routeBound=false;
+ dialog.showModal();
+ h.run("go('play')");
+ assert.equal(dialog.open,true);
+});
+
+
 test('focusing a bottom navigation button reveals it in both scroll directions',()=>{
  const h=harness();
  const nav=h.get('.bottomnav');

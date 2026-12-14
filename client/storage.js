@@ -1395,13 +1395,15 @@ const SkazStorage = (() => {
     return `<button type="submit" class="primary" id="${id}" data-catalog-save="edit"><span class="catalog-save-edit">${esc(label)}</span><span class="catalog-save-busy">Сохраняем…</span><span class="catalog-save-retry">Повторить</span></button>`;
   }
   function catalogSaveFeedback(id){return `<p id="${id}-feedback" class="catalog-save-feedback" role="status"></p>`;}
-  function bindCatalogSave({formId,fieldId,saveId,back,operation,catalogId,readData,staleMessage,retryMessage,savedMessage,afterSave}){
+  function bindCatalogSave({formId,fieldId,saveId,back,operation,catalogId,readData,staleMessage,retryMessage,savedMessage,afterSave,returnAfterSave}){
     const form=$('#'+formId),field=$('#'+fieldId),save=$('#'+saveId),feedback=$('#'+saveId+'-feedback');
     const key=contextKey(),version=revision,characterId=activeContext.characterId;
     const openedPage=typeof page==='undefined'?null:page;
+    const openedRoute=returnAfterSave&&typeof routeVersion==='number'?routeVersion:null;
     let command=null;
     const visible=()=>document.getElementById('dialog')?.open&&$('#'+formId)===form&&
-      key===contextKey()&&(typeof page==='undefined'||openedPage===page);
+      key===contextKey()&&(typeof page==='undefined'||openedPage===page)&&
+      (openedRoute===null||openedRoute===routeVersion);
     const setMode=mode=>{
       save.dataset.catalogSave=mode;
       save.setAttribute('aria-disabled',String(mode!=='retry'));
@@ -1419,12 +1421,13 @@ const SkazStorage = (() => {
       if(back)back.disabled=true;
       setMode('busy');
       feedback.textContent='';
+      let payload;
       try{
-        if(retrying)await sendPending();
+        if(retrying)payload=await sendPending();
         else{
           const write=campaignCommand(operation,{characterId,catalogId,...data},undefined,{closeDialog:false});
           command=pending?.operation===operation&&pending.characterId===characterId&&pending.catalogId===catalogId?pending:null;
-          await write;
+          payload=await write;
         }
       }catch(error){
         if(!visible())return;
@@ -1435,9 +1438,10 @@ const SkazStorage = (() => {
         return;
       }
       if(!visible())return;
-      closeModal();
+      const returned=returnAfterSave?.(payload);
+      if(!returned)closeModal();
       if(retrying)toast(savedMessage);
-      await afterSave();
+      if(!returned)await afterSave?.();
     };
   }
   function addInventory(entry,{returnToPicker=null}={}) {
@@ -1525,24 +1529,32 @@ const SkazStorage = (() => {
   async function setSpell(entry,mark,key,{keepReader=false}={}){
     if(key!==snapshotKey()||!can('character')||entry.kind!=='spell'||!['known','prepared'].includes(mark))throw new Error('Игра или права изменились. Открой карточку заново.');
     const payload=await campaignCommand('spell-set',{characterId:activeContext.characterId,catalogId:entry.id,status:mark},undefined,{closeDialog:!keepReader});
-    if(keepReader&&payload.revision===revision&&sameWorkspaceContext(payload.context)&&Array.isArray(payload.spellbook)){
+    if(keepReader)return confirmedSpellbook(payload);
+  }
+  function confirmedSpellbook(payload){
+    if(payload.revision===revision&&sameWorkspaceContext(payload.context)&&Array.isArray(payload.spellbook)){
       return spellbookWithPreparation(payload.spellbook);
     }
   }
-  function editSpell(entry, selected = null, afterSave = null, {returnToSearch = null} = {}) {
+  function editSpell(entry, selected = null, afterSave = null, {returnToSearch = null,returnToCard = null} = {}) {
     if (demo || status !== 'ready' || !activeContext) return toast('Сначала сохрани черновик или загрузи актуальные данные');
     if (entry.kind !== 'spell') return;
     let sourceLink='';
     try{const source=new URL(entry.source.url);if(['https:','http:'].includes(source.protocol)&&!source.username&&!source.password)sourceLink=`<p><a href="${esc(source.href)}" target="_blank" rel="noopener noreferrer">Открыть первоисточник <span class="ui-inline-icon" data-ui-icon="external"></span></a></p>`;}catch{}
     const alwaysPrepared=alwaysPreparedIds.has(entry.id);
     const editable=!alwaysPrepared&&can('character');
-    const backToSearch=returnToSearch?()=>($('#spellbook-save')?.dataset.catalogSave??'edit')==='edit'&&returnToSearch():null;
+    const returnToPrevious=returnToCard?.cancel||returnToSearch;
+    const openedRoute=returnToCard&&typeof routeVersion==='number'?routeVersion:null;
+    const goBack=returnToPrevious?()=>($('#spellbook-save')?.dataset.catalogSave??'edit')==='edit'&&
+      (openedRoute===null||openedRoute===routeVersion)&&returnToPrevious():null;
+    const backId=returnToCard?'spellbook-reader-back':'spellbook-search-back';
+    const backLabel=returnToCard?'К карточке заклинания':'К поиску';
     const alwaysNote='<p>Постоянно подготовлено умением класса. Не входит в обычный предел подготовки; снять подготовку или удалить нельзя. Применение учитывай по правилам своего умения.</p>';
     const editForm=editable?`<p>Ручная отметка; ячейки и эффекты не меняются. ${classGrantedIds.has(entry.id)?"Заклинание связано с историей класса; удалить его нельзя.":selected?"Удаление убирает запись только из списка персонажа.":"Выбери отметку и добавь заклинание в свою книгу."}</p>
-      <form id="spellbook-form"><label for="spellbook-status">Отметка</label><select id="spellbook-status">${spellLearning==='known'?'<option value="known" selected>Известно</option>':`<option value="known" ${selected==='known'?'selected':''}>Изучено</option><option value="prepared" ${selected==='prepared'?'selected':''}>Подготовлено</option>`}${selected&&!classGrantedIds.has(entry.id)?'<option value="remove">Убрать из моего списка</option>':''}</select>${catalogSaveButton('spellbook-save',selected?'Сохранить отметку':'Добавить в книгу')}${catalogSaveFeedback('spellbook-save')}</form>`:'';
-    modal(`${editable?`<div class="overline">${esc(state.profile.name)}</div>`:''}<h2 tabindex="-1" autofocus>${esc(entry.name.ru)}</h2>${returnToSearch?`<p class="small" id="spellbook-search-identity">${SkazUI.spellIdentityMarkup(entry)}</p><button type="button" class="text-button" id="spellbook-search-back">К поиску</button>`:''}${typeof SkazArt==='undefined'?'':SkazArt.markup(entry,'card')}${alwaysPrepared?alwaysNote:editForm}<p class="session-text">${esc(entry.text||(alwaysPrepared?'':'Сохранена только справочная ссылка; текста нет.'))}</p><p>${esc(entry.source.title)} · ${esc(entry.source.version)}</p><p>${esc(entry.source.terms)}</p>${sourceLink}${entry.source.attribution?`<p>${esc(entry.source.attribution)}</p><p>${esc(entry.source.changes)}</p>`:''}`,{onCancel:backToSearch,revealFocusOnResize:editable});
-    const back=returnToSearch?$('#spellbook-search-back'):null;
-    if(back)back.onclick=()=>{if(!backToSearch())closeModal();};
+      <form id="spellbook-form"${returnToCard?' data-close-on-route-change':''}><label for="spellbook-status">Отметка</label><select id="spellbook-status">${spellLearning==='known'?'<option value="known" selected>Известно</option>':`<option value="known" ${selected==='known'?'selected':''}>Изучено</option><option value="prepared" ${selected==='prepared'?'selected':''}>Подготовлено</option>`}${selected&&!classGrantedIds.has(entry.id)?'<option value="remove">Убрать из моего списка</option>':''}</select>${catalogSaveButton('spellbook-save',selected?'Сохранить отметку':'Добавить в книгу')}${catalogSaveFeedback('spellbook-save')}</form>`:'';
+    modal(`${editable?`<div class="overline">${esc(state.profile.name)}</div>`:''}<h2 tabindex="-1" autofocus>${esc(entry.name.ru)}</h2>${returnToSearch?`<p class="small" id="spellbook-search-identity">${SkazUI.spellIdentityMarkup(entry)}</p>`:''}${goBack?`<button type="button" class="text-button" id="${backId}">${backLabel}</button>`:''}${typeof SkazArt==='undefined'?'':SkazArt.markup(entry,'card')}${alwaysPrepared?alwaysNote:editForm}<p class="session-text">${esc(entry.text||(alwaysPrepared?'':'Сохранена только справочная ссылка; текста нет.'))}</p><p>${esc(entry.source.title)} · ${esc(entry.source.version)}</p><p>${esc(entry.source.terms)}</p>${sourceLink}${entry.source.attribution?`<p>${esc(entry.source.attribution)}</p><p>${esc(entry.source.changes)}</p>`:''}`,{onCancel:goBack,revealFocusOnResize:editable});
+    const back=goBack?$('#'+backId):null;
+    if(back)back.onclick=()=>{if(!goBack())closeModal();};
     if(typeof SkazPersonalArtCards!=='undefined')SkazPersonalArtCards.mount($('#dialog-content'),entry);
     if(!editable)return;
     bindCatalogSave({
@@ -1550,7 +1562,8 @@ const SkazStorage = (() => {
       operation:'spell-set',catalogId:entry.id,readData:status=>({status}),
       staleMessage:'Игра изменилась. Открой список заново.',
       retryMessage:'Подтверждение не получено. Повтори отправку той же отметки.',
-      savedMessage:spellSavedMessage,afterSave:afterSave||spellbook,
+      savedMessage:spellSavedMessage,afterSave:afterSave||(returnToCard?null:spellbook),
+      returnAfterSave:returnToCard?payload=>returnToCard.saved(confirmedSpellbook(payload)):null,
     });
   }
   function editStats({focusFirstAbility=false}={}){

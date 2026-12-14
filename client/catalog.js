@@ -955,7 +955,7 @@ const SkazCatalog = (() => {
     trail=[];
     return previous?.valid()&&previous.onBack()!==false;
   }
-  function showDetails(entry, related, returnToLink) {
+  function showDetails(entry, related, returnToLink, spellReturn) {
     if(referenceReturn&&!referenceReturn.valid())return;
     const token=++detailSerial; currentEntry=entry;rememberEntry(entry);
     refreshQueuedItem=null;
@@ -976,7 +976,15 @@ const SkazCatalog = (() => {
     modal(`${navigation}${returnToInventory?`<button id="inventory-return"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> К ${inventoryMode==='creature'?'перечню существ':'охвату заклинаний'}</button>`:''}${trail.length?'<button id="catalog-detail-back"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> К предыдущему материалу</button>':''}<div class="overline catalog-reader-edition">${names[entry.kind]} · D&D 2014</div><h2 id="catalog-detail-title" tabindex="-1" autofocus>${escape(entry.name.ru)}</h2>${typeof SkazArt!=='undefined'?SkazArt.markup(entry,'card'):''}<p class="catalog-reader-alias">${escape(entry.name.en)}</p>${summonAction?'<button id="catalog-add-summon" class="primary">Добавить как призыв</button>':''}${!referenceReturn&&["item", "artifact"].includes(entry.kind) ? '<button id="catalog-add-inventory" class="primary">В инвентарь <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button>' : ''}${!referenceReturn&&entry.kind === "spell" ? '<div class="catalog-spell-actions"><button id="catalog-known" disabled>'+(knownCaster?'Добавить в известные':'Изучить')+'</button>'+(knownCaster?'':'<button id="catalog-prepared" class="primary" disabled>Подготовить</button>')+'<button id="catalog-add-spell" disabled>Отметка в книге…</button><p id="catalog-book-status" role="status">Проверяем книгу…</p></div>' : ''}${spellSummaryMarkup}${facts(entry)}${materialDetails(entry)}<h3 id="catalog-body-title" tabindex="-1">Описание</h3>${entry.text ? `<div class="catalog-text">${escape(entry.text)}</div>` : '<p>Здесь сохранена справочная ссылка. Текст материала не импортирован.</p>'}${whelmClarificationLink(entry)}${hasRelated?'<section class="catalog-related"><h3 id="catalog-links-title" tabindex="-1">Связанные материалы</h3><div id="catalog-related" aria-live="polite">Загружаем связи…</div><p id="catalog-related-feedback" class="small" role="status"></p></section>':''}<details class="catalog-source-details"><summary id="catalog-source-title" tabindex="-1">Источник и версия</summary><dl class="catalog-meta"><dt>Источник</dt><dd>${escape(entry.source.title)}</dd><dt>Версия</dt><dd>${escape(entry.source.version)}</dd><dt>Использование</dt><dd>${usageLabel(entry.source.usage)}</dd><dt>Условия, указанные при импорте</dt><dd>${escape(entry.source.terms)}</dd>${entry.source.attribution ? `<dt>Атрибуция</dt><dd>${escape(entry.source.attribution)}</dd><dt>Изменения</dt><dd>${escape(entry.source.changes)}</dd>` : ''}</dl>${source}</details>`,{onCancel:referenceReturn?.returnOnEscape?returnFromReference:null,focusReturn:referenceReturn?.focusReturn,revealFocusOnResize:'when-visible'});
     if(typeof SkazPersonalArtCards!=='undefined')SkazPersonalArtCards.mount(document.getElementById('dialog-content'),entry);
     if(hasRelated)loadRelated(entry,token,returnToLink);
-    if(!referenceReturn&&entry.kind==='spell'&&SkazStorage.spellbookData)prepareDetailBook(entry,token,knownCaster);
+    if(!referenceReturn&&entry.kind==='spell'&&SkazStorage.spellbookData){
+      prepareDetailBook(entry,token,knownCaster,spellReturn?.book);
+      if(spellReturn){
+        const status=document.getElementById('catalog-book-status');
+        const editor=document.getElementById('catalog-add-spell');
+        status.tabIndex=-1;
+        (spellReturn.focusEditor&&!editor.disabled?editor:status).focus();
+      }
+    }
     if(summonAction){
       const context=SkazStorage.contextKey();
       document.getElementById('catalog-add-summon').onclick=()=>{
@@ -997,6 +1005,19 @@ const SkazCatalog = (() => {
   }
   const detailVisible = token => (!referenceReturn||referenceReturn.valid()) && token===detailSerial && document.getElementById('dialog')?.open && document.getElementById('catalog-detail-title');
   let detailBook=null,refreshQueuedItem=null;
+  function editRelatedSpell(detail){
+    const {entry,owned}=detail,readerOwner=owner(),openedPage=page,editorTrail=trail;
+    ++detailSerial;
+    const reopen=(book,focusEditor)=>{
+      if(editorTrail!==trail||currentEntry!==entry||readerOwner!==owner()||openedPage!==page)return false;
+      showDetails(entry,undefined,undefined,{book,focusEditor});
+      return true;
+    };
+    SkazStorage.editSpell(entry,owned?.status??null,null,{returnToCard:{
+      cancel:()=>reopen(detail.scope===snapshot()?(owned?[owned]:[]):undefined,true),
+      saved:book=>reopen(book,false),
+    }});
+  }
   function paintDetailBook(detail){
     if(!detail.loaded||detail.scope!==snapshot()||!detailVisible(detail.token))return;
     const {entry,knownCaster,owned}=detail,existing=owned?.status,alwaysPrepared=owned?.alwaysPrepared===true;
@@ -1008,7 +1029,9 @@ const SkazCatalog = (() => {
     if(allowed&&editor.title==='Недоступно с текущими правами')editor.removeAttribute('title');
     editor.textContent=owned?'Изменить отметку…':'В книгу заклинаний…';
     editor.onclick=()=>{
-      if(detailVisible(detail.token)&&detail.scope===snapshot()&&!alwaysPrepared&&SkazStorage.can('character'))editCatalogSpell(entry,owned);
+      if(!detailVisible(detail.token)||detail.scope!==snapshot()||alwaysPrepared||!SkazStorage.can('character'))return;
+      if(trail.length)editRelatedSpell(detail);
+      else editCatalogSpell(entry,owned);
     };
     status.textContent=alwaysPrepared?'Постоянно подготовлено умением класса · вне обычного предела подготовки':knownCaster&&existing?'В книге · Известно':existing==='prepared'?'В книге · Подготовлено':existing==='known'?'В книге · Изучено':'Ещё не в книге';
     if(!allowed&&detail.retained)status.textContent+=' · '+bookWriteUnavailable;

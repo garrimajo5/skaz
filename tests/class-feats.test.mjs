@@ -419,7 +419,7 @@ test('campaign and ancestry prerequisites are displayed from the checked referen
   const packs = ['phb-feats-first','phb-feats-remaining','planar-feats','xgte-feats'];
   const ids = new Set([elemental, scion, dragon, normal]);
   const entries = packs.flatMap(name => readPack('legacy-2014-' + name + '.json').entries).filter(card => ids.has(card.id));
-  store.catalog.importEntries({ schemaVersion: 1, entries }, { apply: true });
+  store.catalog.importEntries({ schemaVersion: 1, entries }, { apply: true, withBundledLinks: true });
 
   const options = () => new Map(advancementView(store.read(), 'fighter', lookup(store)).featOptions.map(feat => [feat.id, feat]));
   const first = options();

@@ -24,7 +24,9 @@ test('eight Bigby feats keep variants in the base card and link the six follow-u
   for (const name of ['phb-feats-first', 'phb-feats-remaining', 'tasha-feats', 'xgte-feats', 'setting-feats']) {
     writer.importEntries(read('legacy-2014-' + name + '.json'), { apply: true, withBundledLinks: true });
   }
-  assert.equal(writer.importEntries(pack, { apply: true, withBundledLinks: true }).added, 8);
+  const installed = writer.importEntries(pack, { apply: true, withBundledLinks: true });
+  assert.equal(installed.added, 10);
+  assert.deepEqual(installed.bundledLinks.sort(), ['phb:2014:spell:armor-of-agathys', 'phb:2014:spell:chromatic-orb']);
   assert.equal(writer.importEntries(pack, { apply: true, withBundledLinks: true }).unchanged, 8);
   const lookup = id => reader.lookup(new URLSearchParams({ id }));
   const character = { characterStats: { abilities: { str: 10, dex: 10, int: 10, wis: 10, cha: 10 } } };

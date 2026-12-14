@@ -701,7 +701,11 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null}={}){
  }else if(page==='campaign' && p!=='campaign') SkazCampaign.unmount();
  if(p!=='library')summonCatalogReturn=null;
  else if(returnToSummons)summonCatalogReturn={context:SkazStorage.contextKey(),resume:returnToSummons};
- if(page!==p)routeVersion++;
+ if(page!==p){
+  routeVersion++;
+  const dialog=$('#dialog');
+  if(dialog.open&&dialog.querySelector('[data-close-on-route-change]'))closeModal();
+ }
  page=p;
  campaignEntry=p==='campaign'&&campaignSection?{section:campaignSection,trigger:document.activeElement}:null;
  if(p!=='campaign')SkazPlay.remember(p);
