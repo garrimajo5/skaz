@@ -181,6 +181,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-frozen-sick-terrain-hazards.json',
     'legacy-2014-frozen-sick-salsvault-access.json',
     'legacy-2014-frozen-sick-salsvault-traps.json',
+    'legacy-2014-frozen-sick-croaker-cave-hazards.json',
     'legacy-2014-frozen-sick-tulgi-cabin.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }
