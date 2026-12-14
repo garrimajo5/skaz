@@ -814,13 +814,15 @@ export function createCatalog(db, { visible, preferred } = {}) {
     return relatedHints.length ? {...result,relatedHints} : result;
   }
   function lookup(params) {
-    if ([...params.keys()].some(key=>key!=='id') || params.getAll('id').length!==1) throw new AppError(400,'Нужен один ID материала');
+    if ([...params.keys()].some(key=>key!=='id' && key!=='reviewed') || params.getAll('id').length!==1) throw new AppError(400,'Нужен один ID материала');
+    const reviewedOnly=params.has('reviewed');
+    if (reviewedOnly && (params.getAll('reviewed').length!==1 || params.get('reviewed')!=='1')) throw new AppError(400,'reviewed должен быть единственным значением 1');
     const entryId=id(params.get('id'));
     const findEntry=db.prepare('SELECT entry_json FROM catalog_entries WHERE id=?');
     const row=findEntry.get(entryId);
     if(!row)throw new AppError(404,'Материал не найден');
     const entry=JSON.parse(row.entry_json);
-    if (!canRead(entry)) throw new AppError(404,'Материал не найден');
+    if (!canRead(entry) || (reviewedOnly && !isReviewedCatalogEntry(entry))) throw new AppError(404,'Материал не найден');
     const related=entry.links.map(link=>{
       const linked=findEntry.get(link);
       if(!linked)throw new AppError(409,'В каталоге отсутствует связанный материал');
