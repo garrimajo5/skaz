@@ -114,3 +114,47 @@ test('both Strixhaven link upgrades are atomic, reversible and refuse an unrevie
   assert.equal(run('--rollback').changed, 0);
   assert.deepEqual(knownEntries(), initial);
 });
+
+
+test('three setting feats open their six named 2014 spells and update atomically', t => {
+  const prior = read('history/2026-12-14/setting-feat-spell-links-prior.json');
+  const expected = new Map([
+    ['Gift of the Metallic Dragon', [['cure-wounds', 1]]],
+    ['Svirfneblin Magic', [['blindness-deafness', 2], ['blur', 2], ['disguise-self', 1], ['nondetection', 3]]],
+    ['Cartomancer', [['prestidigitation', 0]]],
+  ]);
+  const db = new DatabaseSync(':memory:');
+  t.after(() => db.close());
+  const writer = createCatalog(db);
+  const reader = createCatalog(db, { visible: isReviewedCatalogEntry });
+  writer.installBundled({ version: writer.previewBundled().version });
+  writer.importEntries(prior, { apply: true });
+  const ids = prior.entries.map(entry => entry.id);
+  const lookup = id => reader.lookup(new URLSearchParams({ id }));
+  const readFeats = () => ids.map(id => lookup(id).entry);
+  const run = mode => updateReviewedSpellClarifications(db, mode, 'setting-feat-spell-links');
+  const before = readFeats();
+  assert.deepEqual(run('--preview').pending, ids);
+  assert.deepEqual(readFeats(), before);
+
+  const missing = 'srd51:2014:spell:nondetection';
+  const original = lookup(missing).entry;
+  db.prepare('DELETE FROM catalog_entries WHERE id=?').run(missing);
+  assert.throws(() => run('--apply'), /Missing linked catalog card/);
+  assert.deepEqual(readFeats(), before);
+  db.prepare('INSERT INTO catalog_entries (id, entry_json) VALUES (?, ?)').run(missing, JSON.stringify(original));
+
+  assert.equal(run('--apply').changed, 3);
+  assert.equal(run('--apply').changed, 0);
+  for (const card of readFeats()) {
+    const wanted = expected.get(card.name.en);
+    const spells = lookup(card.id).related.map(({ id }) => lookup(id).entry);
+    assert.deepEqual(spells.map(({ id, spell }) => [id, spell.level]),
+      wanted.map(([slug, level]) => ['srd51:2014:spell:' + slug, level]));
+    assert.ok(spells.every(spell => spell.ruleset === '5e-2014'));
+  }
+  assert.deepEqual(readFeats().map(entry => ({ ...entry, links: [] })), before);
+  assert.equal(run('--rollback').changed, 3);
+  assert.equal(run('--rollback').changed, 0);
+  assert.deepEqual(readFeats(), before);
+});

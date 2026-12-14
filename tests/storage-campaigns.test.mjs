@@ -1044,6 +1044,29 @@ test('character picker selects the requested hero in the current session and sta
  h.api.newCharacter();current=payload(2,'other');await h.api.boot();await h.get('#character-form').onsubmit({preventDefault(){}});assert.equal(calls.length,1);assert.match(h.messages.at(-1),/Игра изменилась/);
 });
 
+test('nested spell save keeps the reader and applies current permanent preparation to the receipt',async()=>{
+ const entry={id:'test:spell',kind:'spell'},saved={catalogId:entry.id,status:'known'};
+ for(const mode of ['direct','replayed','legacy']){
+  let write;
+  const h=harness(memory(),memory(),async(url,options)=>{
+   if(!options?.method)return response(payload(1));
+   assert.equal(url,'/api/spellbook');
+   write=JSON.parse(options.body);
+   if(mode==='legacy')return response(payload(2));
+   return response({...payload(mode==='replayed'?3:2),replayed:mode==='replayed',
+     spellbook:[saved],alwaysPreparedSpellIds:mode==='replayed'?[entry.id]:[]});
+  });
+  await h.api.boot();
+  h.get('dialog').open=true;
+  const confirmed=await h.api.setSpell(entry,'known',h.api.snapshotKey(),{keepReader:true});
+  assert.equal(h.get('dialog').open,true);
+  assert.equal(write.catalogId,entry.id);
+  assert.equal(write.expectedRevision,1);
+  assert.equal(Object.hasOwn(write,'keepReader'),false);
+  if(mode==='legacy')assert.equal(confirmed,undefined);
+  else assert.deepEqual(structuredClone(confirmed),[mode==='replayed'?{...saved,alwaysPrepared:true}:saved]);
+ }
+});
 test('personal spellbook transport checks response revision and character context',async()=>{
  let current=payload(0),pending;
  const h=harness(memory(),memory(),async url=>url==='/api/workspace'?response(current):new Promise(resolve=>pending=resolve));await h.api.boot();
@@ -3215,4 +3238,26 @@ test('active download reports missing feat cards only after downloading and keep
  assert.equal(h.downloads.length,3);
  assert.equal(h.messages.at(-1),'Черты в файле. Нет карточек: 1.');
  assert.equal(h.messageOptions.at(-1).inDialog,false);
+});
+
+test('ordinary spell save closes its dialog while the nested reader can keep it open',async()=>{
+ for(const keepReader of [false,true]){
+  const calls=[];
+  const h=harness(memory(),memory(),async(path,options={})=>{
+   if(path==='/api/workspace')return response(payload(2));
+   assert.equal(path,'/api/spellbook');
+   calls.push(JSON.parse(options.body));
+   return response({...payload(3),spellbook:[]});
+  });
+  await h.api.boot();
+  h.api.settings();
+  const dialog=h.dialog();
+  await h.api.setSpell({id:'test:spell',kind:'spell'},'known',h.api.snapshotKey(),{keepReader});
+  assert.equal(h.dialog(),keepReader?dialog:'');
+  assert.equal(calls.length,1);
+  assert.equal(calls[0].catalogId,'test:spell');
+  assert.equal(calls[0].expectedRevision,2);
+  assert.equal(calls[0].status,'known');
+  assert.ok(!Object.hasOwn(calls[0],'keepReader'));
+ }
 });
