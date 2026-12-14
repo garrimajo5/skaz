@@ -176,6 +176,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-frozen-sick-named-npcs.json',
     'legacy-2014-frozen-sick-scouts-and-veterans.json',
     'legacy-2014-frozen-sick-booksellers-and-buyer.json',
+    'legacy-2014-frozen-sick-morgo.json',
     'legacy-2014-faerie-dragon-older.json',
     'legacy-2014-frozen-sick-linked-items.json',
     'legacy-2014-frozen-sick-damaged-golem.json',

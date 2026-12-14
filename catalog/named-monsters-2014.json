@@ -44,6 +44,10 @@
       "sourceUrl": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
       "alignment": "lawful-good"
     },
+    "legacy:2014:monster:wildemount-morgo-delwur": {
+      "sourceUrl": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick",
+      "alignment": "neutral-good"
+    },
     "legacy:2014:monster:wildemount-old-croaker": {
       "sourceUrl": "https://www.dndbeyond.com/monsters/744327-old-croaker",
       "alignment": "unaligned"
