@@ -10,7 +10,7 @@ import { validatePlace } from './places.mjs';
 import { randomUUID } from 'node:crypto';
 import { validateQuestCommand } from './quests.mjs';
 import { AppError, validateState } from './state.mjs';
-import { validateCatalog, isKnownBundledUpgrade, reviewedCatalogClosure } from './catalog.mjs';
+import { validateCatalog, isKnownBundledUpgrade, isKnownFeatReferenceUpgrade, reviewedCatalogClosure } from './catalog.mjs';
 import { validateSession } from './sessions.mjs';
 import { createGame } from './entities.mjs';
 
@@ -116,7 +116,10 @@ export function validateTransfer(file) {
 export function importTransfer(db, data, mutationId, viewId, previousSessions) {
   for (const entry of data.entries) {
     const existing = db.prepare('SELECT entry_json FROM catalog_entries WHERE id=?').get(entry.id);
-    if (existing && existing.entry_json !== JSON.stringify(entry) && !isKnownBundledUpgrade(entry,JSON.parse(existing.entry_json))) throw new AppError(409, 'Конфликт источника каталога: ' + entry.id);
+    if (!existing || existing.entry_json === JSON.stringify(entry)) continue;
+    const installed = JSON.parse(existing.entry_json);
+    if (isKnownBundledUpgrade(entry, installed) || isKnownFeatReferenceUpgrade(entry, installed)) continue;
+    throw new AppError(409, 'Конфликт источника каталога: ' + entry.id);
   }
   for (const entry of data.entries) db.prepare('INSERT OR IGNORE INTO catalog_entries VALUES (?, ?)').run(entry.id, JSON.stringify(entry));
   const ids = createGame(db, data.state, viewId, previousSessions);
