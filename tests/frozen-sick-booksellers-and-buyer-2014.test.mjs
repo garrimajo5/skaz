@@ -26,7 +26,7 @@ test('the adventure uses the two commoners, a mage and one green faerie dragon',
     assert.equal(names[base.id], undefined);
   }
   assert.equal(irven.monster.challenge, '0');
-  assert.match(fenton.text, /треснувший пузырёк/);
+  assert.match(fenton.text, /Если искатели объяснят Ирвену, чем опасен пузырёк, Фентон отдаёт им треснувший сосуд/);
   assert.match(buyer.text, /СЛ 14.*\+6/);
   assert.match(buyer.text, /Перенос предметов в этой сцене связан с сундуком/);
   assert.ok(buyer.links.includes(dew.id));
