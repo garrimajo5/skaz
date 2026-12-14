@@ -11,8 +11,9 @@ test('the weapons and the locked golem use their own encounter triggers', () => 
   assert.match(weapons.source.url, /#S15AnimatedWeaponStorage$/u);
   assert.match(weapons.text, /Пять летающих мечей.*нападают на вошедших персонажей/u);
   assert.match(weapons.text, /труднопроходимую местность.*падает ничком.*2 \(1к4\) колющего урона/u);
+  assert.match(weapons.text, /между S4 и S5 переносит существо в середину S15/u);
   assert.match(golem.source.url, /#S16GolemLaboratory$/u);
-  assert.match(golem.text, /запертой каменной двери S16 виден красный крест.*открывают её.*бросается повреждённый голем/u);
+  assert.match(golem.text, /запертой каменной двери S16 виден красный косой крест.*открывают её.*бросается повреждённый голем/u);
   assert.match(golem.text, /5 хитов.*берсерка.*одной рукой.*нет мультиатаки/u);
 });
 
