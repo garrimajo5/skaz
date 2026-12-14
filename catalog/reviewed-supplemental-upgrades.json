@@ -184,5 +184,29 @@
     "fromSha256": "bf90daed0feb6e896cc44d82f91441bb58f385e1c9a51a0fea8b06cce7263097",
     "toSha256": "0cb349d657dfe133e29f83a36def68d44e6d7229eb21eda38eb5c2a3a6ce1d7c",
     "reason": "Open the Strixhaven prerequisite feat and the 2014 Find Familiar ritual from Mascot"
+  },
+  {
+    "id": "legacy:2014:mechanic:feat-fey-touched",
+    "fromSha256": "8a55d469512ec136a7f5501207a3991db298eb9fe7961aabbd642b1d4a1798ce",
+    "toSha256": "ac76807d997c854a1542c1dcb018c13e2f31fca7684776ff9955c0c1a00066a4",
+    "reason": "Open the named 2014 spell from the published Tasha feat: Fey Touched"
+  },
+  {
+    "id": "legacy:2014:mechanic:feat-shadow-touched",
+    "fromSha256": "73f90272be9d4f8ff1926a73a1aa2a13307ef654040fef257b32795618a578dc",
+    "toSha256": "3448a68c3db37e20e3b2136dafaeb54994de8df59986218d11066acfcb906091",
+    "reason": "Open the named 2014 spell from the published Tasha feat: Shadow Touched"
+  },
+  {
+    "id": "legacy:2014:mechanic:feat-telekinetic",
+    "fromSha256": "abd73b5e19f70c72ffc0b95b60f8f4cf61ae5ed588ac8aff825bd7c47aa52096",
+    "toSha256": "c180dfec03817f542762cc4a87afe883e5a85aa4b0069d1879a3e030067c4dee",
+    "reason": "Open the named 2014 spell from the published Tasha feat: Telekinetic"
+  },
+  {
+    "id": "legacy:2014:mechanic:feat-telepathic",
+    "fromSha256": "8ae5c94dc68508e171634f2054ae776655e85d1fd22ef9a5adfd505dce1663ba",
+    "toSha256": "eb0afd8cc80b54481473d9cf002b5141c74422a75674867f3befa97775581379",
+    "reason": "Open the named 2014 spell from the published Tasha feat: Telepathic"
   }
 ]
