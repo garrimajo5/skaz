@@ -1479,14 +1479,14 @@ function dialogControlViewport(content,region,field){
  }
  return {top,bottom,pinned};
 }
-function isOpenAdvancementFeature(field){
- return field?.matches?.('#class-advancement-host .advancement-feature-review > details[open] > summary');
+function isOpenAdvancementReading(field){
+ return field?.matches?.('#class-advancement-host details[data-advancement-reading][open] > summary');
 }
 function preservesDialogReadingFocus(content,field){
- return content.parentElement?.getAttribute?.('data-reveal-focus-on-resize')==='when-visible'||isOpenAdvancementFeature(field);
+ return content.parentElement?.getAttribute?.('data-reveal-focus-on-resize')==='when-visible'||isOpenAdvancementReading(field);
 }
 function advancementReadingAnchor(field,bounds,top,bottom){
- if(!isOpenAdvancementFeature(field)||bounds.bottom>top)return null;
+ if(!isOpenAdvancementReading(field)||bounds.bottom>top)return null;
  for(let node=field.nextElementSibling;node;node=node.nextElementSibling){
   const box=node.getBoundingClientRect();
   if(box.top>=bottom)break;
@@ -1521,7 +1521,7 @@ function revealWorkspaceDialogControl({resized=false}={}){
  if(resizeFocus&&dialogReadingFocus?.field===field&&!dialogReadingFocus.visible&&preservesDialogReadingFocus(content,field)){
   const {advancementAnchor,width}=dialogReadingFocus;
   const currentWidth=window.visualViewport?.width??window.innerWidth;
-  if(advancementAnchor&&width!==currentWidth&&isOpenAdvancementFeature(field)&&field.parentElement.contains(advancementAnchor.node)){
+  if(advancementAnchor&&width!==currentWidth&&isOpenAdvancementReading(field)&&field.parentElement.contains(advancementAnchor.node)){
    const region=dialogControlRegion(content,field);
    const {top}=dialogControlViewport(content,region,field);
    const box=advancementAnchor.node.getBoundingClientRect();
@@ -1541,7 +1541,7 @@ function revealWorkspaceDialogControl({resized=false}={}){
  const showLabel=labelBounds&&labelBounds.height+2*clearance<=bottom-top;
  const visibleTarget=showLabel?label:field;
  const targetBounds=showLabel?labelBounds:focused;
- const description=resizeFocus&&isOpenAdvancementFeature(field)
+ const description=resizeFocus&&isOpenAdvancementReading(field)
   ?field.nextElementSibling:null;
  let readingMargin=0;
  if(description){

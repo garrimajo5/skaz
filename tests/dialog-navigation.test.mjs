@@ -187,7 +187,7 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  const field={
   matches(selector){
    if(selector===':focus-visible')return true;
-   if(selector==='#class-advancement-host .advancement-feature-review > details[open] > summary')return Boolean(featureDescription);
+   if(selector==='#class-advancement-host details[data-advancement-reading][open] > summary')return Boolean(featureDescription);
    if(selector.includes('[data-dialog-viewport="form"]'))return fieldType==='keyboard-form';
    if(selector.includes('[data-reveal-focus-on-resize]'))return fieldType==='resize-enabled';
    return false;
