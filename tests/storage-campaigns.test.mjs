@@ -3163,7 +3163,7 @@ test('active import preview explains missing feat cards without counting duplica
   await choose(missing);
   assert.match(h.dialog(),/Черты без вложенных карточек: 1/);
   assert.match(h.dialog(),/Записи о них сохранятся/);
-  assert.match(h.dialog(),/если карточки уже есть в справочнике/);
+  assert.match(h.dialog(),/если проверенные карточки уже есть в справочнике/);
   assert.equal(calls.length,0);
  }
  await choose(file);
