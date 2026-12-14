@@ -19,6 +19,8 @@ const sourceCreatureSections=[...creatureTypeIndex.sections,...constructTypeInde
 const sourceUsages = ['reference-only', 'personal', 'cc-by-4.0', 'original-summary'];
 const monsterTypes = ['aberration', 'beast', 'celestial', 'construct', 'dragon', 'elemental', 'fey', 'fiend', 'giant', 'humanoid', 'monstrosity', 'ooze', 'plant', 'undead'];
 const alignmentIndex = JSON.parse(readFileSync(new URL('../catalog/srd51-monster-alignments.json', import.meta.url), 'utf8'));
+const namedMonsterIndex = JSON.parse(readFileSync(new URL('../catalog/named-monsters-2014.json', import.meta.url), 'utf8'));
+const namedMonstersById = new Map(Object.entries(namedMonsterIndex.entries));
 const alignmentsById = new Map(Object.entries(alignmentIndex.entries));
 const alignmentFilters = new Set([...alignmentsById.values()].flatMap(({alignment}) =>
   alignment.kind === 'fixed' ? alignment.values : [alignment.kind, ...alignment.values]));
@@ -28,7 +30,16 @@ function matchesReviewedPage(entry, sourceUrl, page) {
     && isReviewedCatalogEntry(entry);
 }
 
+function matchesNamedMonster(entry, selection = null) {
+  const indexed = namedMonstersById.get(entry.id);
+  return Boolean(indexed
+    && (selection === null || indexed.alignment === selection)
+    && entry.source.url === indexed.sourceUrl
+    && isReviewedCatalogEntry(entry));
+}
+
 function matchesAlignment(entry, selection) {
+  if (namedMonstersById.has(entry.id)) return matchesNamedMonster(entry, selection);
   const indexed = alignmentsById.get(entry.id);
   if (!indexed) return false;
   const {kind, values} = indexed.alignment;
@@ -50,9 +61,6 @@ function matchesHabitat(entry, selection) {
   const row = habitatsById.get(entry.id);
   return row?.habitats.includes(selection) && matchesReviewedPage(entry, row.sourceUrl, row.page);
 }
-
-const namedMonsterIndex = JSON.parse(readFileSync(new URL('../catalog/named-monsters-2014.json', import.meta.url), 'utf8'));
-const namedMonsterIds = new Set(Object.keys(namedMonsterIndex.entries));
 
 const languageIndex = JSON.parse(readFileSync(new URL('../catalog/srd51-monster-languages.json', import.meta.url), 'utf8'));
 const monstersByLanguage = new Map();
@@ -743,9 +751,8 @@ export function createCatalog(db, { visible, preferred } = {}) {
       && components.every(part => entry.spell?.components.includes(part))
       && (castingGroup === null || Casting.castingGroup(entry.spell) === castingGroup)
       && (movement === null || entry.monster?.speed[movement] > 0)
-      && (alignment === null || matchesAlignment(entry, alignment))
+      && (namedNpc === null ? alignment === null || matchesAlignment(entry, alignment) : matchesNamedMonster(entry, alignment))
       && (habitat === null || matchesHabitat(entry, habitat))
-      && (namedNpc === null || namedMonsterIds.has(entry.id) && isReviewedCatalogEntry(entry))
       && (!languageCandidates || matchesReviewedPage(entry, languageIndex.sourceUrl, languageCandidates.get(entry.id)))
       && (!damageCandidates || matchesDamageType(entry, damageCandidates)));
     if (!q) {

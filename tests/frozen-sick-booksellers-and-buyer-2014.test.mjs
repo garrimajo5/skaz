@@ -22,7 +22,7 @@ test('the adventure uses the two commoners, a mage and one green faerie dragon',
     assert.ok(isReviewedCatalogEntry(card));
     assert.deepEqual(card.monster, base.monster);
     assert.ok(card.links.includes(base.id));
-    assert.equal(names[card.id], 'https://www.dndbeyond.com/sources/dnd/wa/frozen-sick');
+    assert.equal(names[card.id].sourceUrl, 'https://www.dndbeyond.com/sources/dnd/wa/frozen-sick');
     assert.equal(names[base.id], undefined);
   }
   assert.equal(irven.monster.challenge, '0');
