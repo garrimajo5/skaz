@@ -130,6 +130,21 @@ const calmEmotionsId = 'srd51:2014:spell:calm-emotions';
 const magicMissileShieldBatch = 'magic-missile-shield-link';
 const magicMissileId = 'srd51:2014:spell:magic-missile';
 const installableReferenceIds = {
+  'feat-rule-links': [
+    'srd51:2014:item:healers-kit',
+    'srd51:2014:mechanic:improvised-weapons',
+    'srd51:2014:mechanic:damage-resistance-and-vulnerability',
+    'srd51:2014:item:club',
+    'srd51:2014:mechanic:ranged-weapon-properties',
+    'srd51:2014:mechanic:underwater-combat',
+    'legacy:2014:mechanic:ammunition-one-handed-loading',
+    'srd51:2014:item:light-crossbow',
+    'srd51:2014:item:net',
+    'srd51:2014:item:sling',
+    'srd51:2014:item:javelin',
+    'srd51:2014:item:trident',
+    'legacy:2014:mechanic:artificer-tasha-repeating-shot-ammunition',
+  ],
   'six-faces-censer': ['legacy:2014:monster:vampiric-mist'],
   [chainFamiliarBatch]: [
     'srd51:2014:mechanic:pact-of-the-chain',
@@ -157,6 +172,7 @@ const areaEntryBatch = 'sage-advice-area-entry';
 const areaEffectsBatch = 'sage-advice-area-effects';
 const eepcEffectsBatch = 'eepc-effect-boundaries';
 const supplementalFiles = {
+  'feat-rule-links': ['legacy-2014-bigby-feats.json', 'legacy-2014-phb-feats-first.json', 'legacy-2014-phb-feats-remaining.json'],
   'planar-lunar-feat-spell-links': ['legacy-2014-planar-feats.json', 'legacy-2014-dragonlance-feats.json'],
   'campaign-feat-spell-links': ["legacy-2014-bigby-feats.json","legacy-2014-dragonlance-feats.json","legacy-2014-planar-feats.json"],
   'setting-feat-spell-links': ['legacy-2014-setting-feats.json'],
@@ -182,6 +198,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  'feat-rule-links': 'history/2026-12-15/feat-rule-links-prior.json',
   'planar-lunar-feat-spell-links': 'history/2026-12-15/planar-lunar-feat-spell-links-prior.json',
   'campaign-feat-spell-links': 'history/2026-12-15/campaign-feat-spell-links-prior.json',
   'setting-feat-spell-links': 'history/2026-12-14/setting-feat-spell-links-prior.json',
@@ -307,6 +324,14 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  'feat-rule-links': [
+    'legacy:2014:mechanic:feat-keenness-of-the-stone-giant',
+    'legacy:2014:mechanic:feat-war-caster',
+    'legacy:2014:mechanic:feat-tavern-brawler',
+    'legacy:2014:mechanic:feat-healer',
+    'legacy:2014:mechanic:feat-elemental-adept',
+    'legacy:2014:mechanic:feat-mage-slayer',
+  ],
   'planar-lunar-feat-spell-links': [
     'legacy:2014:mechanic:feat-scion-of-the-outer-planes',
     'legacy:2014:mechanic:feat-initiate-of-high-sorcery',

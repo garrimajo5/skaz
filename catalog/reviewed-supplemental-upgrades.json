@@ -274,5 +274,41 @@
     "fromSha256": "4d76174499ba4ef6ff243d260968bf01550b498485ecde71176230511e53a5b3",
     "toSha256": "10fb3dd1624d4f7ddc15c4c589bd5d7fdd23934c976fec72a6544c8ecda14a6a",
     "reason": "Open only named 2014 choices from the published feat: Initiate of High Sorcery"
+  },
+  {
+    "id": "legacy:2014:mechanic:feat-keenness-of-the-stone-giant",
+    "fromSha256": "87d3b00745e245db131584b85f2c7eaca5abaa2d0a70ad46406817785aba54b2",
+    "toSha256": "dd136155ad05e5ec9a582bfd2490bf26855d6b7a3fe10e051696474ba1ff9963",
+    "reason": "Link to existing 2014 rules mentioned by the feat: Keenness of the Stone Giant"
+  },
+  {
+    "id": "legacy:2014:mechanic:feat-war-caster",
+    "fromSha256": "509a3907c91c5e36dc86e17034c641ee272e2ab84317d0920b41e716a95fd86f",
+    "toSha256": "bb76f1a5d3f768ea8e32cee7ad13c8f29ca4d42a1b58edbf986b837746e1a4b8",
+    "reason": "Link to existing 2014 rules mentioned by the feat: War Caster"
+  },
+  {
+    "id": "legacy:2014:mechanic:feat-tavern-brawler",
+    "fromSha256": "89b47f56851ede47283e42b7ab55f564d16e4d851646739388894d94442cfc1d",
+    "toSha256": "dd46e72c5887dce5f2bb4866311e1cad325e5741dabdbab319a83a8abaabfbbc",
+    "reason": "Link to existing 2014 rules mentioned by the feat: Tavern Brawler"
+  },
+  {
+    "id": "legacy:2014:mechanic:feat-healer",
+    "fromSha256": "19ca3e23ba3f3feace1e340e2761b7c064e35b60e94ed2d5e788810fabebe018",
+    "toSha256": "a8c638d6080eeb20b082637a02a6b01017a7d754bb12865c208f6f2f3b558893",
+    "reason": "Link to existing 2014 rules mentioned by the feat: Healer"
+  },
+  {
+    "id": "legacy:2014:mechanic:feat-elemental-adept",
+    "fromSha256": "4154948d8193b7a0cbdfba77063ca4ead4abc6700ae4bb48e688baf70d24f7ad",
+    "toSha256": "9c1e810f1f958d1707e62587f8817d8b0df09622300d3bfaaa51b242dcda41c1",
+    "reason": "Link to existing 2014 rules mentioned by the feat: Elemental Adept"
+  },
+  {
+    "id": "legacy:2014:mechanic:feat-mage-slayer",
+    "fromSha256": "68a244f29ba5b5074fc9edb2b2097794381a455e2e30e10a6f186d25cefc46ae",
+    "toSha256": "51e3415c0090330b8c7a04c6eac2fcad47f4644f4bb78614be3d3ef0dd281ade",
+    "reason": "Link to existing 2014 rules mentioned by the feat: Mage Slayer"
   }
 ]
