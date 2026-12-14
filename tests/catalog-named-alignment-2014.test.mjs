@@ -15,18 +15,18 @@ const expected = new Map([
   ['lawful-evil', ['dden1-frulam-mondath', 'dden1-langdedrosa-cyanwrath']],
   ['lawful-good', ['wildemount-mila-teno']],
   ['lawful-neutral', ['wildemount-the-buyer']],
-  ['neutral-good', ['wildemount-arl-bortock', 'wildemount-elro-aldataur', 'wildemount-fenton-tethwick', 'wildemount-irven-liel']],
+  ['neutral-good', ['wildemount-arl-bortock', 'wildemount-elro-aldataur', 'wildemount-fenton-tethwick', 'wildemount-irven-liel', 'wildemount-morgo-delwur']],
   ['neutral-evil', ['wildemount-ferol-sal', 'wildemount-hulil-lutan', 'wildemount-raegrin-mau', 'wildemount-tulgi-lutan']],
   ['chaotic-good', ['wildemount-dew', 'wildemount-orvo-mustave']],
   ['unaligned', ['wildemount-old-croaker']],
 ]);
 const namedCards = reviewedSupplementalReferences().filter(card => Object.hasOwn(sourceRegistry, card.id));
 
-test('each of the fifteen curated names has one factual alignment, with inherited evidence for Dew', () => {
+test('each of the sixteen curated names has one factual alignment, with inherited evidence for Dew', () => {
   const reported = [...expected].flatMap(([alignment, slugs]) => slugs.map(slug => [id(slug), alignment]));
   const actual = Object.entries(sourceRegistry).map(([id, value]) => [id, value.alignment]);
   assert.deepEqual(actual.sort(), reported.sort());
-  assert.equal(namedCards.length, 15);
+  assert.equal(namedCards.length, 16);
   for (const card of namedCards) assert.equal(sourceRegistry[card.id].sourceUrl, card.source.url);
   assert.deepEqual(sourceRegistry[id('wildemount-dew')], {sourceUrl:source, alignment:'chaotic-good', alignmentSourceUrl:dragonSource});
 });
