@@ -157,6 +157,7 @@ const areaEntryBatch = 'sage-advice-area-entry';
 const areaEffectsBatch = 'sage-advice-area-effects';
 const eepcEffectsBatch = 'eepc-effect-boundaries';
 const supplementalFiles = {
+  'setting-feat-spell-links': ['legacy-2014-setting-feats.json'],
   'xgte-feat-spell-links': ['legacy-2014-xgte-feats.json'],
   'tasha-feat-spell-links': ['legacy-2014-tasha-feats.json'],
   'strixhaven-feat-links': ['legacy-2014-setting-feats.json'],
@@ -179,6 +180,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  'setting-feat-spell-links': 'history/2026-12-14/setting-feat-spell-links-prior.json',
   'xgte-feat-spell-links': 'history/2026-12-14/xgte-feat-spell-links-prior.json',
   'tasha-feat-spell-links': 'history/2026-12-14/tasha-feat-spell-links-prior.json',
   'strixhaven-feat-links': 'history/2026-12-14/strixhaven-feat-links-prior.json',
@@ -301,6 +303,11 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  'setting-feat-spell-links': [
+    'legacy:2014:mechanic:feat-gift-of-metallic-dragon',
+    'legacy:2014:mechanic:feat-svirfneblin-magic',
+    'legacy:2014:mechanic:feat-cartomancer',
+  ],
   'xgte-feat-spell-links': [
     'legacy:2014:mechanic:feat-drow-high-magic',
     'legacy:2014:mechanic:feat-wood-elf-magic',
