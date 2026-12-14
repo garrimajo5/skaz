@@ -10,7 +10,7 @@ import { validatePlace } from './places.mjs';
 import { randomUUID } from 'node:crypto';
 import { validateQuestCommand } from './quests.mjs';
 import { AppError, validateState } from './state.mjs';
-import { validateCatalog, isKnownBundledUpgrade, isReviewedCatalogEntry } from './catalog.mjs';
+import { validateCatalog, isKnownBundledUpgrade, reviewedCatalogClosure } from './catalog.mjs';
 import { validateSession } from './sessions.mjs';
 import { createGame } from './entities.mjs';
 
@@ -105,8 +105,9 @@ export function validateTransfer(file) {
   }
   const advancement=file.schemaVersion>=13?validateAdvancementSnapshot(file.advancement,characterSheet,characterStats,spellbook,id=>byId.get(id)):undefined;
   for (const {catalogId} of advancementFeats(advancement)) {
-    const snapshot = byId.get(catalogId);
-    if (snapshot && !isReviewedCatalogEntry(snapshot)) fail('Проверенная карточка черты изменена: ' + catalogId);
+    if (byId.has(catalogId) && !reviewedCatalogClosure(catalogId, id => byId.get(id))) {
+      fail('Проверенная карточка черты или её связанный материал изменены: ' + catalogId);
+    }
   }
   // Preserve the normalized v2 payload and its existing mutation hashes.
   return { state, session, inventory, ...(advancement!==undefined?{advancement}:{}), ...(characterSheet!==undefined?{characterSheet}:{}), ...(characterStats!==undefined?{characterStats}:{}), ...(proposals ? { proposals } : {}), ...(places ? { places } : {}), ...(quests ? { quests } : {}), ...(spellbook ? { spellbook } : {}), entries: entries.sort((a,b) => a.id.localeCompare(b.id, 'en')) };

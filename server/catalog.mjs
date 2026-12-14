@@ -266,6 +266,20 @@ export function isReviewedCatalogEntry(entry) {
   return Boolean(current && (isDeepStrictEqual(current, entry) || isKnownBundledUpgrade(entry, current, upgrades)));
 }
 
+export function reviewedCatalogClosure(root, lookup) {
+  const entries = new Map();
+  const pending = [root];
+  while (pending.length) {
+    const id = pending.pop();
+    if (entries.has(id)) continue;
+    const entry = lookup(id);
+    if (!isReviewedCatalogEntry(entry)) return null;
+    entries.set(id, entry);
+    pending.push(...entry.links);
+  }
+  return entries;
+}
+
 const rabbitHopClarificationId = 'legacy:2014:mechanic:witchlight-rabbit-hop-sage-advice';
 const creatureTypeClarificationId = 'legacy:2014:mechanic:creature-type-and-spell-targets';
 const reviewedBacklinks = new Map([
