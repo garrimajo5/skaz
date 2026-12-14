@@ -202,7 +202,11 @@ el('p','Подтверждается прежний покровитель Ис�
   return {
    read(){
     const agreedWithGm=agreement.checked===true;
-    if(mode.value==='catalog')return {feat:{catalogId:feat.value,agreedWithGm}};
+    if(mode.value==='catalog'){
+     const selected=options.find(option=>option.id===feat.value);
+     const referenceVersion=selected?.referenceVersion;
+     return {feat:{catalogId:feat.value,agreedWithGm,...(referenceVersion===undefined?{}:{referenceVersion})}};
+    }
     if(mode.value==='manual')return {feat:{name:manual.value.trim(),agreedWithGm}};
     return increases();
    },

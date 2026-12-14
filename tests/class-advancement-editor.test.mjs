@@ -1157,8 +1157,8 @@ test('empty listed and manual feats guide to the exact field before requesting a
 });
 
 test('the feat picker keeps the reviewed choice while searching and requires a fresh exact preview after editing', async () => {
- const e=environment(),commands=[];
- const option={id:'legacy:2014:mechanic:feat-grappler',name:{ru:'Борец',en:'Grappler'},text:'Требование: Сила 13.',source:{title:'Книга игрока 2014',version:'стр. 167'},warnings:['Обычное требование — Сила 13.']};
+ const e=environment(),commands=[],writes=[];
+ const option={id:'legacy:2014:mechanic:feat-grappler',name:{ru:'Борец',en:'Grappler'},text:'Требование: Сила 13.',source:{title:'Книга игрока 2014',version:'стр. 167'},referenceVersion:'a'.repeat(64),warnings:['Обычное требование — Сила 13.']};
  const choice='fighter:5:ability-score-improvement-or-feat';
  let wrong=false;
  await e.mount(e.root,{
@@ -1166,9 +1166,11 @@ test('the feat picker keeps the reviewed choice while searching and requires a f
   preview:async command=>{
    commands.push(command);
    const value=command.choices[choice].feat;
-   return {...summary(),...(value?{feat:wrong?{...value,catalogId:'wrong'}:value}:{})};
+   if(!value)return summary();
+   const {referenceVersion,...origin}=value;
+   return {...summary(),feat:wrong?{...origin,catalogId:'wrong'}:origin};
   },
-  send:async()=>saved()
+  send:async command=>{writes.push(command);if(writes.length===1)throw Error('Connection lost');return saved();}
  });
  const field=suffix=>walk(e.root).find(node=>node.name===choice+':'+suffix);
  const mode=field('mode'),picker=field('feat'),agreement=field('agreement'),manual=field('manual');
@@ -1178,6 +1180,7 @@ test('the feat picker keeps the reviewed choice while searching and requires a f
  assert.ok(walk(e.root).some(node=>node.textContent===option.warnings[0]));
  await check.onclick();assert.equal(apply.hidden,false);
  assert.equal(commands.at(-1).choices[choice].feat.catalogId,option.id);
+ assert.equal(commands.at(-1).choices[choice].feat.referenceVersion,option.referenceVersion);
  const search=walk(e.root).find(node=>node.type==='search');
  const searchStatus=walk(e.root).find(node=>node.role==='status'&&node.textContent==='Найдено: 1');
  assert.ok(searchStatus);
@@ -1207,10 +1210,20 @@ test('the feat picker keeps the reviewed choice while searching and requires a f
  await check.onclick();assert.equal(apply.hidden,false);
  assert.equal(commands.at(-1).choices[choice].feat.name,'Личный выбор');
  assert.equal(commands.at(-1).choices[choice].feat.agreedWithGm,false);
+ assert.equal(Object.hasOwn(commands.at(-1).choices[choice].feat,'referenceVersion'),false);
  choose(mode,'ability');
  assert.equal(apply.hidden,true);
  await check.onclick();assert.equal(Object.hasOwn(commands.at(-1).choices[choice],'increases'),true);
  assert.equal(Object.hasOwn(commands.at(-1).choices[choice],'feat'),false);
+ choose(mode,'catalog');
+ await check.onclick();
+ await apply.onclick();
+ const repeat=e.button('Повторить сохранение');
+ assert.equal(repeat.hidden,false);
+ await repeat.onclick();
+ assert.equal(writes.length,2);
+ assert.equal(JSON.stringify(writes[1]),JSON.stringify(writes[0]));
+ assert.equal(JSON.parse(writes[0]).choices[choice].feat.referenceVersion,option.referenceVersion);
  choose(mode,'manual');
  agreement.checked=true;agreement.emit('change');
  choose(mode,'catalog');
