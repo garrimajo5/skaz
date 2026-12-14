@@ -3197,7 +3197,7 @@ test('active download reports missing feat cards only after downloading and keep
  h.api.settings();
  await h.get('#export-active').onclick();
  assert.deepEqual(h.downloads,['skaz-active-v13.json']);
- assert.match(h.messages.at(-1),/Черты без вложенных карточек: 1/);
+ assert.equal(h.messages.at(-1),'Черты в файле. Нет карточек: 1.');
  assert.equal(h.messageOptions.at(-1).inDialog,true);
  assert.equal(h.messageOptions.at(-1).error,undefined);
 
@@ -3213,6 +3213,6 @@ test('active download reports missing feat cards only after downloading and keep
  delayed.resolve(response(fixture));
  await download;
  assert.equal(h.downloads.length,3);
- assert.match(h.messages.at(-1),/Черты без вложенных карточек: 1/);
+ assert.equal(h.messages.at(-1),'Черты в файле. Нет карточек: 1.');
  assert.equal(h.messageOptions.at(-1).inDialog,false);
 });

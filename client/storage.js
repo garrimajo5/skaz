@@ -734,7 +734,7 @@ const SkazStorage = (() => {
       normalizedStats(file.characterStats);
       download(file, 'skaz-active-v'+fileVersion+'.json');
       const missing=missingFeatCardCount(file);
-      if(missing)toast('Черты без вложенных карточек: '+missing+'. Записи о них есть в файле.',undefined,
+      if(missing)toast('Черты в файле. Нет карточек: '+missing+'.',undefined,
         {inDialog:dialog.open&&content.firstElementChild===view});
     } catch (error) { toast(error.message || 'Не удалось скачать игру'); }
   }

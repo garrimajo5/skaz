@@ -157,6 +157,7 @@ const areaEntryBatch = 'sage-advice-area-entry';
 const areaEffectsBatch = 'sage-advice-area-effects';
 const eepcEffectsBatch = 'eepc-effect-boundaries';
 const supplementalFiles = {
+  'strixhaven-feat-links': ['legacy-2014-setting-feats.json'],
   'feat-usage': ['legacy-2014-phb-feats-first.json', 'legacy-2014-phb-feats-remaining.json'],
   "tasha-infusion-index-link": ["legacy-2014-tasha-artificer-basics.json"],
   "tasha-alchemist-boldness": ["legacy-2014-tasha-alchemist-foundation.json"],
@@ -176,6 +177,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  'strixhaven-feat-links': 'history/2026-12-14/strixhaven-feat-links-prior.json',
   'feat-usage': 'history/2026-12-13/feat-usage-prior.json',
   'suffocation-dying': 'history/2026-12-13/suffocation-dying-prior.json',
   "tasha-infusion-index-link": "history/2026-12-12/tasha-infusion-index-link-prior.json",
@@ -295,6 +297,7 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  'strixhaven-feat-links': ['legacy:2014:mechanic:feat-strixhaven-initiate', 'legacy:2014:mechanic:feat-strixhaven-mascot'],
   'feat-usage': ['legacy:2014:mechanic:feat-grappler', 'legacy:2014:mechanic:feat-magic-initiate'],
   'suffocation-dying': ['srd51:2014:mechanic:suffocating'],
   "tasha-infusion-index-link": ["legacy:2014:mechanic:artificer-tasha-known-and-active-infusions"],
