@@ -157,6 +157,7 @@ const areaEntryBatch = 'sage-advice-area-entry';
 const areaEffectsBatch = 'sage-advice-area-effects';
 const eepcEffectsBatch = 'eepc-effect-boundaries';
 const supplementalFiles = {
+  'planar-lunar-feat-spell-links': ['legacy-2014-planar-feats.json', 'legacy-2014-dragonlance-feats.json'],
   'campaign-feat-spell-links': ["legacy-2014-bigby-feats.json","legacy-2014-dragonlance-feats.json","legacy-2014-planar-feats.json"],
   'setting-feat-spell-links': ['legacy-2014-setting-feats.json'],
   'xgte-feat-spell-links': ['legacy-2014-xgte-feats.json'],
@@ -181,6 +182,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  'planar-lunar-feat-spell-links': 'history/2026-12-15/planar-lunar-feat-spell-links-prior.json',
   'campaign-feat-spell-links': 'history/2026-12-15/campaign-feat-spell-links-prior.json',
   'setting-feat-spell-links': 'history/2026-12-14/setting-feat-spell-links-prior.json',
   'xgte-feat-spell-links': 'history/2026-12-14/xgte-feat-spell-links-prior.json',
@@ -305,6 +307,10 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  'planar-lunar-feat-spell-links': [
+    'legacy:2014:mechanic:feat-scion-of-the-outer-planes',
+    'legacy:2014:mechanic:feat-initiate-of-high-sorcery',
+  ],
   'campaign-feat-spell-links': [
     'legacy:2014:mechanic:feat-rune-shaper',
     'legacy:2014:mechanic:feat-divinely-favored',

@@ -215,6 +215,7 @@ const reviewedLinkedSpellIds = new Set([
 ]);
 const reviewedFeatSpellLinks = new Map([
   ['legacy:2014:mechanic:feat-rune-shaper', ['phb:2014:spell:armor-of-agathys', 'phb:2014:spell:chromatic-orb']],
+  ['legacy:2014:mechanic:feat-initiate-of-high-sorcery', ['phb:2014:spell:dissonant-whispers', 'phb:2014:spell:hex']],
 ]);
 let reviewedBundle;
 function reviewedCatalogBundle() {
