@@ -45,6 +45,41 @@ test('large cards bypass thumbnail storage and keep their direct URL',async()=>{
  assert.equal(node.children[0].width,384);assert.equal(node.children[0].src,file.url);
 });
 
+test('a late direct image error retries only the affected connected slot after reconnect',async()=>{
+ const h=harness(),card=h.node('spell-a','card'),good=h.node('spell-a','card'),gone=h.node('spell-a','card');
+ h.scan();await settle();
+ for(const node of [card,good,gone])h.visible(node);
+ await settle();
+ h.online();
+ const observations=h.observed.length;
+ good.children[0].handlers.load();
+ gone.isConnected=false;
+ gone.children[0].handlers.error();
+ card.children[0].handlers.error();
+ assert.deepEqual(h.observed.slice(observations),[card]);
+ assert.equal(h.images.length,3);
+ h.visible(card);await settle();
+ const retry=card.children[1];
+ assert.equal(retry.src,file.url);
+ retry.handlers.error();
+ h.scan();await settle();
+ assert.deepEqual(h.observed.slice(observations),[card]);
+ assert.equal(h.images.length,4);
+ assert.ok(good.classes.has('skaz-art-loaded'));
+ assert.equal(card.classes.has('skaz-art-loaded'),false);
+ h.online();
+ assert.deepEqual(h.observed.slice(observations),[card,card]);
+});
+
+test('a direct image error after closing art does not observe the slot again',async()=>{
+ const h=harness(),card=h.node('spell-a','card');
+ h.scan();await settle();h.visible(card);await settle();
+ h.online();h.api.lock();
+ card.children[0].handlers.error();
+ assert.deepEqual(h.observed,[card]);
+ assert.equal(h.images.length,1);
+});
+
 test('denied thumbnail locks art, clears storage and never falls back to an unauthenticated image',async()=>{
  for(const status of [401,403]){
   let cleared=false,cancelled=false;const cache={get:async()=>null,clear:async options=>{cleared=options.lock;}};

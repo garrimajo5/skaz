@@ -785,7 +785,7 @@ test('reference responses cannot replace a closed dialog, another form or anothe
 
 test('reference fetch failure keeps a return action and ordinary catalog cards regain add actions',async()=>{
  const h=harness();let returned=0;const pending=h.openReference('test:item',()=>returned++,()=>true);h.requests[0].reject(new Error('offline'));await pending;
- assert.match(h.dialog(),/Материал недоступен/);h.click('catalog-reference-back');assert.equal(returned,1);
+ assert.match(h.dialog(),/id="catalog-reference-loading" data-close-on-route-change/);assert.match(h.dialog(),/Материал недоступен/);h.click('catalog-reference-back');assert.equal(returned,1);
  h.submit('');respond(h.requests[1],{entries:[{...entry,id:'test:item',kind:'item'}],total:1});respond(h.requests[2],coverage);await settle();h.detail();assert.match(h.dialog(),/catalog-add-inventory/);
 });
 
@@ -844,9 +844,93 @@ test('return from a stale reference closes the reader without reopening its form
 });
 
 
+test('a failed relation leaves the parent spell actions working and can be retried',async()=>{
+ const h=harness('http:',true,new Map(),'prepared');
+ const source={...entry,id:'test:dawn',kind:'spell',links:['test:light'],name:{ru:'Рассвет',en:'Dawn'}};
+ const target={...entry,id:'test:light',links:[],name:{ru:'Дневной свет',en:'Daylight'}};
+ const {related,feedback}=h.separateRelated();
+ h.submit('Dawn',{kind:'spell'});
+ respond(h.requests[0],{entries:[source],total:1});
+ respond(h.requests[1],coverage);
+ await settle();
+ h.detail();
+ h.requests.find(request=>request.book).resolve({entries:[]});
+ respond(h.requests.find(request=>request.url.includes('id=test%3Adawn')),{entry:source,related:[target]});
+ await settle();
+ const edit=h.spellControls['catalog-add-spell'];
+ assert.equal(edit.disabled,false);
+ h.click('',{catalogRelated:target.id});
+ h.click('',{catalogRelated:target.id});
+ const linkRequests=()=>h.requests.filter(request=>request.url.includes('id=test%3Alight'));
+ assert.equal(linkRequests().length,1);
+ linkRequests()[0].reject(new Error('Offline'));
+ await settle();
+ assert.match(feedback.textContent,/Материал недоступен/);
+ assert.equal(related.getAttribute('aria-busy'),'false');
+ edit.onclick();
+ assert.deepEqual(h.additions,[source]);
+ h.click('',{catalogRelated:target.id});
+ assert.equal(linkRequests().length,2);
+ h.otherModal();
+ respond(linkRequests()[1],{entry:target,related:[]});
+ await settle();
+ assert.equal(h.dialog(),'<h2>Other</h2>');
+ assert.deepEqual(h.additions,[source]);
+});
+
+test('a spell write and related navigation cannot replace the reader out of order',async()=>{
+ for(const relationFirst of [true,false]){
+  const h=harness('http:',true,new Map(),'prepared');
+  const root={...entry,id:'test:root',links:['test:dawn'],name:{ru:'Истоки',en:'Origins'}};
+  const source={...entry,id:'test:dawn',kind:'spell',links:['test:light'],name:{ru:'Рассвет',en:'Dawn'}};
+  const target={...entry,id:'test:light',links:[],name:{ru:'Дневной свет',en:'Daylight'}};
+  h.separateRelated();
+  h.submit('Origins');
+  respond(h.requests[0],{entries:[root],total:1});
+  respond(h.requests[1],coverage);
+  await settle();
+  h.detail();
+  respond(h.requests.at(-1),{entry:root,related:[source]});
+  await settle();
+  h.click('',{catalogRelated:source.id});
+  const {related,feedback}=h.separateRelated();
+  respond(h.requests.at(-1),{entry:source,related:[target]});
+  await settle();
+  h.requests.find(request=>request.book).resolve({entries:[]});
+  await settle();
+  const linked=()=>h.click('',{catalogRelated:target.id});
+  const linkRequests=()=>h.requests.filter(request=>request.url.includes('id=test%3Alight'));
+  if(relationFirst)linked();
+  let confirm;
+  h.setSpellResult(()=>new Promise(resolve=>{confirm=resolve;}));
+  const writing=h.spellControls['catalog-known'].onclick();
+  await settle();
+  assert.equal(h.marks.length,1);
+  assert.equal(h.marks[0][3].keepReader,true);
+  assert.equal(related.getAttribute('aria-busy'),'true');
+  assert.match(feedback.textContent,/Сохраняем отметку/);
+  linked();
+  assert.equal(linkRequests().length,relationFirst?1:0);
+  if(relationFirst){respond(linkRequests()[0],{entry:target,related:[]});await settle();}
+  assert.match(h.dialog(),/Рассвет/);
+  assert.doesNotMatch(h.dialog(),/Дневной свет/);
+  const confirmed=[{catalogId:source.id,status:'known'}];
+  confirm(confirmed);
+  await writing;
+  assert.equal(related.getAttribute('aria-busy'),'false');
+  assert.match(h.spellControls['catalog-book-status'].textContent,/В книге/);
+  linked();
+  assert.equal(linkRequests().length,relationFirst?2:1);
+  respond(linkRequests().at(-1),{entry:target,related:[]});
+  await settle();
+  assert.match(h.dialog(),/Дневной свет/);
+  assert.equal(h.marks.length,1);
+ }
+});
+
 test('reader section navigation stays in the visible card and never fetches or applies changes',async()=>{
  const h=harness();h.submit('');respond(h.requests[0],{entries:[entry],total:1});respond(h.requests[1],coverage);await settle();h.detail();
- assert.match(h.dialog(),/Разделы карточки/);assert.match(h.dialog(),/catalog-reader-name[^>]*&lt;img/);assert.doesNotMatch(h.dialog(),/data-catalog-section="catalog-links-title"/);
+ assert.match(h.dialog(),/Разделы карточки/);assert.match(h.dialog(),/id="catalog-detail-title" data-close-on-route-change/);assert.match(h.dialog(),/catalog-reader-name[^>]*&lt;img/);assert.doesNotMatch(h.dialog(),/data-catalog-section="catalog-links-title"/);
  h.click('',{catalogSection:'catalog-source-title'});assert.equal(h.movement.length,2);assert.equal(h.requests.length,2);assert.equal(h.additions.length,0);
  h.click('',{catalogSection:'session-settings'});assert.equal(h.movement.length,2);
  h.otherModal();h.click('',{catalogSection:'catalog-body-title'});assert.equal(h.movement.length,2);
