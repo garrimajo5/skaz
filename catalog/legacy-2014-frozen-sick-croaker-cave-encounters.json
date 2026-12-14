@@ -1,0 +1,97 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-old-croaker-ferry",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Переправа со Старым Квакуном",
+        "en": "Old Croaker’s Ferry"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#C5OldCroakersPool",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), C5 · Old Croaker’s Pool, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя. Использована основная сцена C5."
+      },
+      "text": "Старого Квакуна приучили перевозить Хулил и её гостей через бассейн C5 в пещеру C6. Персонаж, который успешной проверкой Мудрости (Уход за животными) СЛ 15 убеждает Квакуна не нападать на группу, может этим же успехом уговорить его перевезти всех персонажей через бассейн по одному.",
+      "links": [
+        "legacy:2014:monster:wildemount-old-croaker",
+        "legacy:2014:mechanic:wildemount-frozen-sick-croaker-pools",
+        "srd51:2014:mechanic:skills-and-abilities",
+        "legacy:2014:mechanic:wildemount-frozen-sick-hulil-negotiation"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Убедить Квакуна не нападать: проверка Мудрости (Уход за животными) СЛ 15.",
+          "Тот же успех позволяет уговорить его переправить группу в C6 по одному."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-hulil-negotiation",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Переговоры с Хулил Лутан",
+        "en": "Negotiating with Hulil Lutan"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#C6HulilsCavern",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), C6 · Hulil’s Cavern и What Hulil Knows, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя. Использована основная сцена C6."
+      },
+      "text": "Хулил и Рэйгрин медитируют в C6. Даже бой в C5 не обращает их внимание на персонажей. Они замечают пришедших, когда их тревожат или атакуют. Если на Хулил не напали, при встрече она требует объяснить приход. Персонаж, заявивший, что пришёл помочь ей, убеждает Хулил считать всю группу союзниками, если выигрывает состязание Харизмы (Обман) против её Мудрости (Проницательность). При провале или если группа бросает Хулил вызов, она и Рэйгрин атакуют.\n\nЕсли Хулил считает группу союзниками, она рассказывает о Морозной хвори и украденных синих флаконах. Те же сведения можно получить, захватив Хулил или Рэйгрина и успешно пройдя проверку Харизмы (Запугивание) СЛ 14. Один флакон стал ловушкой сундука, другой Хулил продала Ирвену Лиэлю из гостиницы «Весёлый дварф».",
+      "links": [
+        "legacy:2014:monster:wildemount-hulil-lutan",
+        "legacy:2014:monster:wildemount-raegrin-mau",
+        "srd51:2014:mechanic:contests",
+        "legacy:2014:mechanic:wildemount-frozen-sick-frigid-woe",
+        "legacy:2014:mechanic:wildemount-frozen-sick-hulil-cavern-stone-chest"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "При мирной встрече: победа Обмана в состязании против Проницательности Хулил.",
+          "При провале или вызове Хулил нападают оба обитателя.",
+          "Сведения доступны союзникам или после захвата Хулил либо Рэйгрина и проверки Запугивания СЛ 14."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-captured-uttolot-bandit",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Допрос разбойника Уттолотов в Пещере Квакуна",
+        "en": "Questioning a Captured Uttolot Bandit"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#UttolotBandits",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), Croaker Cave · Uttolot Bandits, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя. Использованы правила пещеры."
+      },
+      "text": "Захваченного разбойника Уттолотов в Пещере Квакуна можно разговорить успешной проверкой Харизмы (Запугивание) СЛ 10. Он рассказывает, что Хулил больна тем же недугом, от которого умер Ургон Уэнт. Хулил собирается отправиться в Шейдикрик-Ран и надеется обменять украденное Тулги из лавки Пелка на лечение.",
+      "links": [
+        "legacy:2014:monster:wildemount-uttolot-dwarf-bandit",
+        "legacy:2014:monster:wildemount-uttolot-elf-bandit",
+        "srd51:2014:mechanic:ability-checks",
+        "legacy:2014:monster:wildemount-hulil-lutan"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Только захваченный разбойник: Харизма (Запугивание) СЛ 10.",
+          "Сведения о болезни Хулил, украденных вещах и плане получить лечение."
+        ]
+      }
+    }
+  ]
+}
