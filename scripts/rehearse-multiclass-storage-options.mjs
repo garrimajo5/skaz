@@ -9,6 +9,7 @@ import {openStore} from '../server/store.mjs';
 import {templateStats} from '../server/character-stats.mjs';
 import {previewClassLevel,recognizedSheetClass} from '../server/class-progression.mjs';
 import {validateFeatOrigin} from '../server/class-feats.mjs';
+import {isReviewedCatalogEntry} from '../server/catalog.mjs';
 import {importTransfer,validateTransfer} from '../server/transfer.mjs';
 import {activeSelection,ensureView} from '../server/views.mjs';
 import {contextIds,joinState,readEntities} from '../server/entities.mjs';
@@ -22,6 +23,7 @@ const original=join(directory,'source.sqlite');
 const copy=join(directory,'rehearsal.sqlite');
 const options={classAdvancement:true, featWrites:true};
 const feat='legacy:2014:mechanic:feat-grappler';
+const shield='srd51:2014:spell:shield';
 const catalogOrigin={catalogId:feat,agreedWithGm:false};
 const game=(store)=>({mutationId:randomUUID(),expectedRevision:store.read().revision,characterId:store.read().context.characterId});
 const comparable=({exportedAt,...record})=>record;
@@ -110,6 +112,30 @@ function validateDraftGraph(graph) {
  return graph;
 }
 
+function copyCatalogReferences(game, rootIds, lookup) {
+ const entries=new Map(game.catalog.entries.map(entry=>[entry.id,entry]));
+ const pending=new Set(rootIds);
+ for(const id of pending){
+  if(entries.has(id))continue;
+  const entry=lookup(id);
+  entries.set(id,entry);
+  for(const link of entry.links)pending.add(link);
+ }
+ return {...game,catalog:{...game.catalog,entries:[...entries.values()]}};
+}
+
+function validateDraftCatalog(graph, entries) {
+ const byId=new Map(entries.map(entry=>[entry.id,entry]));
+ for(const {origin:{catalogId}} of graph.feats){
+  if(catalogId===undefined)continue;
+  const entry=byId.get(catalogId);
+  if(entry?.mechanic?.category!=='feat'||!isReviewedCatalogEntry(entry))throw new Error('Missing or changed reviewed feat card');
+ }
+ for(const {catalogId} of graph.spells){
+  if(byId.get(catalogId)?.kind!=='spell')throw new Error('Missing or invalid spell source card');
+ }
+}
+
 // A proposed envelope for this rehearsal, outside the application import.
 function parseDraftEnvelope(file) {
  if(!hasExactFields(file,['app','schemaVersion','game','classGraph'])
@@ -127,7 +153,10 @@ function parseDraftEnvelope(file) {
    ||Object.entries(rowFields).some(([key,fields])=>
       !Array.isArray(classGraph[key])||classGraph[key].some(row=>!hasExactFields(row,fields))))
    throw new Error('Invalid class graph shape');
- return {game:validateTransfer(file.game),graph:validateDraftGraph(classGraph)};
+ const game=validateTransfer(file.game);
+ const graph=validateDraftGraph(classGraph);
+ validateDraftCatalog(graph,game.entries);
+ return {game,graph};
 }
 
 // The graph is a rehearsal input, not a new game file version. This uses the
@@ -247,18 +276,17 @@ try{
  const take=db.prepare('INSERT INTO rehearsal_feats VALUES (?,?,?)');
  const link=db.prepare('INSERT INTO rehearsal_spell_sources VALUES (?,?,?,?,?)');
  assert.throws(()=>event.run(a,'cross-hero','origin-wizard',6,7,9,10),/FOREIGN KEY/);
- const tick='srd51:2014:spell:shield';
- link.run(b,tick,'wizard-book','origin-wizard','prepared');
- link.run(b,tick,'artillerist','origin-artificer','always-prepared');
+ link.run(b,shield,'wizard-book','origin-wizard','prepared');
+ link.run(b,shield,'artillerist','origin-artificer','always-prepared');
  const stop=db.prepare('UPDATE rehearsal_spell_sources SET state=? WHERE character_id=? AND catalog_id=? AND source_key=?');
- stop.run('book',b,tick,'wizard-book');
+ stop.run('book',b,shield,'wizard-book');
  assert.equal(db.prepare('SELECT count(*) n FROM rehearsal_spell_sources WHERE state=?').get('always-prepared').n,1);
  db.exec('BEGIN');
  try{
   db.prepare('UPDATE rehearsal_classes SET class_level=4 WHERE character_id=? AND class_key=?').run(b,'origin-artificer');
   event.run(b,'class-step-4','origin-artificer',3,4,9,10);
   take.run(b,'class-step-4',JSON.stringify(catalogOrigin));
-  assert.throws(()=>link.run(b,tick,'forged','legacy-warrior','prepared'),/FOREIGN KEY/);
+  assert.throws(()=>link.run(b,shield,'forged','legacy-warrior','prepared'),/FOREIGN KEY/);
  }finally{db.exec('ROLLBACK');}
  assert.equal(db.prepare('SELECT class_level FROM rehearsal_classes WHERE class_key=?').get('origin-artificer').class_level,3);
  assert.equal(db.prepare('SELECT count(*) n FROM rehearsal_events').get().n,0);
@@ -281,6 +309,11 @@ try{
  assert.deepEqual(reopened.history(),inventory);
  assert.deepEqual(comparable(reopened.exportActive(16)),comparable(exported));
  const secondReopened=reopened.forView(secondViewId).exportActive(16);
+ const graphOnlyCards=[feat,shield];
+ for(const id of graphOnlyCards)assert.ok(!secondReopened.catalog.entries.some(entry=>entry.id===id));
+ const gameWithGraphCards=copyCatalogReferences(secondReopened,graphOnlyCards,id=>
+  reopened.catalog.lookup(new URLSearchParams({id})).entry);
+ assert.deepEqual(comparable(reopened.forView(secondViewId).exportActive(16)),comparable(secondReopened));
  assert.equal(secondReopened.source.context.characterId,foe);
  assert.deepEqual(comparable(secondReopened),comparable(secondExported));
  const games=reopened.forView('synthetic-multiclass-transfer');
@@ -308,7 +341,7 @@ try{
  assert.deepEqual(classGraph(db,destination),sourceGraph);
  assert.deepEqual(classGraph(db,foe),sourceGraph);
  assert.throws(()=>validateTransfer({...secondReopened,classGraph:portableGraph}),{status:422});
- const envelope={app:'skaz-multiclass-transfer-draft',schemaVersion:1,game:secondReopened,classGraph:portableGraph};
+ const envelope={app:'skaz-multiclass-transfer-draft',schemaVersion:1,game:gameWithGraphCards,classGraph:portableGraph};
  const roundTrip=JSON.parse(JSON.stringify(envelope));
  assert.throws(()=>validateTransfer(roundTrip),{status:422});
  assert.throws(()=>parseDraftEnvelope({...roundTrip,schemaVersion:2}),/Unsupported/);
@@ -332,17 +365,37 @@ try{
  rejectGraph({...portableGraph,feats:[{...portableGraph.feats[0],eventKey:'missing'}]},/Invalid feat event reference/);
  rejectGraph({...portableGraph,spells:[...portableGraph.spells,portableGraph.spells[0]]},/Duplicate spell source/);
  rejectGraph(foreignSource,/Invalid spell source/);
+ const changeCatalog=entries=>({...roundTrip,game:{...roundTrip.game,catalog:{schemaVersion:1,entries}}});
+ const withoutFeat=changeCatalog(roundTrip.game.catalog.entries.filter(entry=>entry.id!==feat));
+ const withoutShield=changeCatalog(roundTrip.game.catalog.entries.filter(entry=>entry.id!==shield));
+ assert.throws(()=>parseDraftEnvelope(withoutFeat),/Missing or changed reviewed feat card/);
+ assert.throws(()=>parseDraftEnvelope(withoutShield),{status:422});
+ rejectGraph({...portableGraph,spells:portableGraph.spells.map(row=>({...row,catalogId:carriedItem}))},/Missing or invalid spell source card/);
+ const changedFeat=changeCatalog(roundTrip.game.catalog.entries.map(entry=>entry.id===feat?{...entry,text:entry.text+' Проверочная подмена.'}:entry));
+ assert.throws(()=>parseDraftEnvelope(changedFeat),/Missing or changed reviewed feat card/);
+ const draftSpell=roundTrip.game.catalog.entries.find(entry=>entry.id===shield);
+ const personalizedSpell={...draftSpell,text:draftSpell.text+' Проверочная ручная заметка.'};
+ const withPersonalSpell=changeCatalog(roundTrip.game.catalog.entries.map(entry=>entry.id===shield?personalizedSpell:entry));
+ assert.deepEqual(parseDraftEnvelope(withPersonalSpell).game.entries.find(entry=>entry.id===shield),personalizedSpell);
  const manualRow={key:'personal-class',classId:null,manualName:'Ручной класс',level:null,confirmed:0};
  assert.deepEqual(parseDraftEnvelope(roundTrip).graph.classes.find(row=>row.key==='personal-class'),manualRow);
  const manualOrigin={name:'Ручная проверочная черта',agreedWithGm:true};
  const withOrigin=origin=>({...portableGraph,feats:[{...portableGraph.feats[0],origin}]});
  const manualGraph=withOrigin(manualOrigin);
+ assert.throws(()=>parseDraftEnvelope({...roundTrip,game:secondReopened,classGraph:manualGraph}),/Missing or invalid spell source card/);
  const unmarked={...manualOrigin,agreedWithGm:false};
  assert.deepEqual(parseDraftEnvelope({...roundTrip,classGraph:withOrigin(unmarked)}).graph.feats[0].origin,unmarked);
  rejectGraph(withOrigin({name:manualOrigin.name}),{status:422});
  rejectGraph(withOrigin({...manualOrigin,catalogId:feat}),{status:422});
  rejectGraph(withOrigin({...catalogOrigin,catalogId:'unknown:feat'}),{status:422});
+ for(const origin of [unmarked,manualOrigin]){
+  const manual=parseDraftEnvelope({...withoutFeat,classGraph:withOrigin(origin)});
+  assert.deepEqual(manual.graph.feats[0].origin,origin);
+  assert.ok(!manual.game.entries.some(entry=>entry.id===feat));
+ }
  const {game:gamePayload,graph:validatedGraph}=parseDraftEnvelope(roundTrip);
+ assert.equal(gamePayload.entries.filter(entry=>entry.id===shield).length,1);
+ assert.equal(validatedGraph.spells.filter(row=>row.catalogId===shield).length,2);
  const composedView='synthetic-multiclass-composed';
  const previousCounts=importRowCounts(db);
  const previousSelection=activeSelection(db,secondViewId);
@@ -366,7 +419,7 @@ try{
  assert.deepEqual(activeSelection(db,secondViewId),previousSelection);
  assert.deepEqual(classGraph(db,ids.characterId),sourceGraph);
  const importedManual=[manualGraph,withOrigin(unmarked)].map((graph,index)=>{
-  const transfer=parseDraftEnvelope({...roundTrip,classGraph:graph});
+  const transfer=parseDraftEnvelope({...withoutFeat,classGraph:graph});
   const viewId='synthetic-multiclass-manual-feat-'+index;
   const result=rehearseComposedImport(db,transfer.game,transfer.graph,viewId,randomUUID());
   assert.deepEqual(classGraph(db,result.characterId),graph);
@@ -396,6 +449,7 @@ try{
  console.log('The game import allocated a new character. A separate experimental graph transfer preserved all local keys, and a cross-character link left the destination graph empty.');
  console.log('Composed import rolls back the new game, item quantities and both existing and new view selections when the last graph link fails.');
  console.log('After one successful transaction the recreated state, inventory and class graph survive reopening. The live v16 rejects a classGraph field and remains unchanged.');
+ console.log('The draft includes the referenced feat and spell snapshots, rejects missing or altered feat cards and missing or wrongly typed spell cards, and preserves both manual choices without a feat snapshot.');
  console.log('The private envelope checks types and local links, and keeps the catalog or manual feat origin, including the optional GM agreement, after reopening. SQLite still rejects a late invalid link if the reader is bypassed.');
 }finally{
  reopened?.close();
