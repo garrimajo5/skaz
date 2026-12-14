@@ -801,13 +801,20 @@ export function createCatalog(db, { visible, preferred } = {}) {
     if(!row)throw new AppError(404,'Материал не найден');
     const entry=JSON.parse(row.entry_json);
     if (!canRead(entry) || (reviewedOnly && !isReviewedCatalogEntry(entry))) throw new AppError(404,'Материал не найден');
-    const related=entry.links.map(link=>{
+    const related=[];
+    for (const link of entry.links) {
       const linked=findEntry.get(link);
-      if(!linked)throw new AppError(409,'В каталоге отсутствует связанный материал');
+      if (!linked) {
+        if (reviewedOnly) continue;
+        throw new AppError(409,'В каталоге отсутствует связанный материал');
+      }
       const item=JSON.parse(linked.entry_json);
-      if (!canRead(item)) throw new AppError(404,'Материал не найден');
-      return {id:item.id,kind:item.kind,name:item.name};
-    });
+      if (!canRead(item) || (reviewedOnly && !isReviewedCatalogEntry(item))) {
+        if (reviewedOnly) continue;
+        throw new AppError(404,'Материал не найден');
+      }
+      related.push({id:item.id,kind:item.kind,name:item.name});
+    }
     const clarification=reviewedRelated(entry);
     if (clarification) related.push({id:clarification.id,kind:clarification.kind,name:clarification.name});
     return {entry,related};

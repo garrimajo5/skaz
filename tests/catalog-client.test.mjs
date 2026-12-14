@@ -694,6 +694,29 @@ test('a saved feat uses the verified reader with sheet-specific success and fail
  h.click('catalog-reference-back');assert.equal(returned,2);
 });
 
+test('references reached from a feat stay verified even after opening another relation',async()=>{
+ const h=harness('http:',true);h.separateRelated();
+ const feat={...entry,id:'test:feat',kind:'mechanic',links:['test:first'],mechanic:{category:'feat',effects:[]}};
+ const first={...entry,id:'test:first',links:['test:second'],name:{ru:'First rule',en:'First rule'}};
+ const second={...entry,id:'test:second',links:[],name:{ru:'Second rule',en:'Second rule'}};
+ let returned=0;
+ const opening=h.openReference(feat.id,()=>returned++,()=>true,{feat:true});
+ respond(h.requests[0],{entry:feat,related:[first]});await opening;
+ h.click('',{catalogRelated:first.id});
+ assert.match(h.requests[1].url,/[?&]reviewed=1(?:&|$)/);
+ const {related,feedback}=h.separateRelated();
+ respond(h.requests[1],{entry:first,related:[second]});await settle();
+ assert.match(h.dialog(),/First rule/);
+ h.click('',{catalogRelated:second.id});
+ assert.match(h.requests[2].url,/[?&]reviewed=1(?:&|$)/);
+ h.requests[2].resolve({ok:false,status:404});await settle();
+ assert.match(h.dialog(),/First rule/);
+ assert.doesNotMatch(h.dialog(),/Second rule/);
+ assert.match(feedback.textContent,/Материал недоступен/);
+ assert.equal(related.getAttribute('aria-busy'),'false');
+ h.click('catalog-reference-back');assert.equal(returned,1);
+});
+
 test('return from a stale reference closes the reader without reopening its former context',()=>{
  const h=harness();
  let valid=true,returned=0;
