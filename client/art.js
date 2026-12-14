@@ -120,7 +120,7 @@ const SkazArt=(()=>{
    if(blob){
     const url=objectUrls.get(node);
     if(url){URL.revokeObjectURL(url);objectUrls.delete(node);}
-    void cache.remove(file.url);
+    void cache.remove(file.url,blob);
    }
    if(!node.isConnected)return;
    // Direct images report errors separately from the index and thumbnail fetches.

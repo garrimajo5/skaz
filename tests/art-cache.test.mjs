@@ -66,6 +66,23 @@ test('a cache hit with an unavailable shared marker may be read without rewritin
  assert.equal((await first.get(url(2))).size,10);
 });
 
+test('a late decode failure evicts only bytes that are still stored for that URL',async()=>{
+ const env=environment(),first=factory(env),second=factory(env);
+ const key=url(8);
+ const invalid=new Blob(['bad PNG'],{type:'image/png'});
+ const replacement=new Blob(['new PNG'],{type:'image/png'});
+ await first.put(key,invalid);
+ const old=await first.get(key);
+ assert.equal(await second.clear(),true);
+ assert.equal(await second.put(key,replacement),true);
+ assert.equal(await first.remove(key,old),false);
+ assert.equal(await (await second.get(key)).text(),'new PNG');
+ assert.equal(await second.put(key,invalid),true);
+ assert.equal(await first.remove(key,old),true);
+ assert.equal(await second.get(key),null);
+ assert.equal(await first.remove(key,old),false);
+});
+
 test('only common PNG thumbnails within the per-file limit can enter storage',async()=>{
  const a=factory({...environment(),limit:100000});
  for(const path of ['/api/workspace','https://tracking.test/a','/art/private/a.png'])assert.equal(await a.put(path,blob(10)),false);
