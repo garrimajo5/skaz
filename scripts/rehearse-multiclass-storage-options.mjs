@@ -160,6 +160,124 @@ function checkConcurrentCabinetRead(path,userId,clientViewId,old) {
  }
 }
 
+
+function checkCompetingClassChoices(path,userId,clientViewId) {
+ const writer=new DatabaseSync(path);
+ const readerDb=new DatabaseSync(path);
+ try{
+  writer.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL');
+  readerDb.exec('PRAGMA foreign_keys=ON');
+  const access=createAccess(readerDb);
+  const openWindow=id=>createDraftReader(readerDb,access,userId,id);
+  const first=openWindow(clientViewId);
+  const second=openWindow('competing-rehearsal-window');
+  const characterId=first.read().context.characterId;
+  assert.equal(second.read().context.characterId,characterId);
+
+  // Restore the two confirmed classes on this disposable copy only.
+  inWriteTransaction(writer,()=>{
+   writer.prepare('DELETE FROM rehearsal_feats WHERE character_id=?').run(characterId);
+   writer.prepare('DELETE FROM rehearsal_events WHERE character_id=?').run(characterId);
+   writer.prepare('DELETE FROM rehearsal_classes WHERE character_id=? AND confirmed=0').run(characterId);
+   writer.prepare('UPDATE rehearsal_classes SET class_level=3 WHERE character_id=? AND class_key=?').run(characterId,'origin-artificer');
+   writer.exec('CREATE TABLE rehearsal_advancement_receipts (mutation_id TEXT PRIMARY KEY, body TEXT NOT NULL, revision INTEGER NOT NULL) STRICT');
+  });
+  const commands=writer.prepare('SELECT body,revision FROM rehearsal_advancement_receipts WHERE mutation_id=?');
+  const revision=writer.prepare('SELECT revision FROM workspace WHERE id=1');
+  const planned=(view,classKey,origin)=>{
+   const snapshot=view.read();
+   const graph=snapshot.draftGraph;
+   const characterLevel=graph.classes.reduce((sum,row)=>sum+row.level,0);
+   const choice=draftClassFeatChoice(graph,{classKey,characterLevel,constitution:15});
+   return {
+    choice,
+    request:{mutationId:randomUUID(),expectedRevision:snapshot.revision,characterId:snapshot.context.characterId,
+     classKey,classLevel:choice.classLevel,characterLevel:choice.characterLevel,origin},
+   };
+  };
+  const submit=request=>inWriteTransaction(writer,()=>{
+   const body=JSON.stringify(request);
+   const receipt=commands.get(request.mutationId);
+   if(receipt){
+    if(receipt.body!==body)throw new AppError(409,'Advancement key already records a different request');
+    return {replayed:true,revision:receipt.revision};
+   }
+   const current=revision.get().revision;
+   if(request.characterId!==characterId||request.expectedRevision!==current)throw new AppError(409,'Stale class preview');
+   const graph=classGraph(writer,characterId);
+   const selected=graph.classes.find(row=>row.key===request.classKey);
+   const choice=draftClassFeatChoice(graph,{
+    classKey:request.classKey,characterLevel:graph.classes.reduce((sum,row)=>sum+row.level,0),constitution:15,
+   });
+   if(choice.classLevel!==request.classLevel||choice.characterLevel!==request.characterLevel||Boolean(choice.featChoiceId)!==Boolean(request.origin))
+    throw new AppError(409,'Class step no longer matches the preview');
+   writer.prepare('UPDATE rehearsal_classes SET class_level=? WHERE character_id=? AND class_key=?')
+    .run(choice.classLevel,characterId,selected.key);
+   writer.prepare('INSERT INTO rehearsal_events VALUES (?,?,?,?,?,?,?)')
+    .run(characterId,request.mutationId,selected.key,selected.level,choice.classLevel,choice.characterLevel-1,choice.characterLevel);
+   if(request.origin)writer.prepare('INSERT INTO rehearsal_feats VALUES (?,?,?)')
+    .run(characterId,request.mutationId,JSON.stringify(request.origin));
+   if(selected.classId==='wizard'){
+    const row=writer.prepare('SELECT data_json FROM characters WHERE id=?').get(characterId);
+    const data=JSON.parse(row.data_json);
+    // Write distinguishable fixture values, without implementing wizard advancement rules.
+    data.maxHp+=4;
+    writer.prepare('UPDATE characters SET data_json=? WHERE id=?').run(JSON.stringify(data),characterId);
+    writer.prepare("UPDATE rehearsal_spell_sources SET state='book' WHERE character_id=? AND source_key='wizard-book'").run(characterId);
+   }
+   writer.prepare('UPDATE workspace SET revision=? WHERE id=1').run(current+1);
+   writer.prepare('INSERT INTO rehearsal_advancement_receipts VALUES (?,?,?)').run(request.mutationId,body,current+1);
+   return {replayed:false,revision:current+1};
+  });
+
+  const former=first.read();
+  assert.deepEqual(second.read(),former);
+  const stale=planned(first,'origin-artificer',catalogOrigin);
+  const accepted=planned(second,'origin-wizard',null);
+  assert.equal(stale.request.expectedRevision,accepted.request.expectedRevision);
+  assert.deepEqual(stale.choice,{mode:'feat-table-only',classLevel:4,characterLevel:10,featChoiceId:'artificer:4:'+ASI_CHOICE});
+  assert.deepEqual(accepted.choice,{mode:'class-table',classLevel:7,characterLevel:10,featChoiceId:null});
+
+  assert.deepEqual(submit(accepted.request),{replayed:false,revision:former.revision+1});
+  const after=first.read();
+  assert.equal(after.cabinet.state.maxHp,former.cabinet.state.maxHp+4);
+  assert.equal(after.cabinet.state.hp,former.cabinet.state.hp);
+  assert.deepEqual(after.draftGraph.spells.map(({sourceKey,state})=>[sourceKey,state]),
+   [['artillerist','always-prepared'],['wizard-book','book']]);
+  assert.deepEqual(after.draftGraph.feats,[]);
+  assert.equal(after.draftGraph.events.length,1);
+  assert.equal(after.draftGraph.events[0].classKey,'origin-wizard');
+  const changeCount=writer.prepare('SELECT total_changes() n').get().n;
+  assert.throws(()=>submit(stale.request),{status:409,message:'Stale class preview'});
+  assert.equal(commands.get(stale.request.mutationId),undefined);
+  assert.throws(()=>submit({...accepted.request,classKey:stale.request.classKey}),{status:409});
+  assert.deepEqual(submit(accepted.request),{replayed:true,revision:after.revision});
+  assert.equal(writer.prepare('SELECT total_changes() n').get().n,changeCount);
+  assert.deepEqual(second.read(),after);
+  assert.deepEqual(first.read(),after);
+  const fresh=planned(first,'origin-artificer',catalogOrigin);
+  assert.deepEqual(fresh.choice,{...stale.choice,characterLevel:11});
+  assert.equal(fresh.request.expectedRevision,after.revision);
+  assert.deepEqual(submit(fresh.request),{replayed:false,revision:after.revision+1});
+  const finished=second.read();
+  assert.equal(finished.draftGraph.events.length,2);
+  assert.deepEqual(finished.draftGraph.feats,[{eventKey:fresh.request.mutationId,origin:catalogOrigin}]);
+  assert.deepEqual(finished.draftGraph.spells,after.draftGraph.spells);
+  const reopened=new DatabaseSync(path,{readOnly:true});
+  try{
+   assert.equal(reopened.prepare('SELECT count(*) n FROM rehearsal_advancement_receipts').get().n,2);
+   assert.equal(reopened.prepare('PRAGMA integrity_check').get().integrity_check,'ok');
+  }finally{reopened.close();}
+  assert.deepEqual(submit(accepted.request),{replayed:true,revision:after.revision});
+  assert.deepEqual(submit(fresh.request),{replayed:true,revision:finished.revision});
+  assert.deepEqual(first.read(),finished);
+  assert.deepEqual(writer.prepare('PRAGMA foreign_key_check').all(),[]);
+ }finally{
+  readerDb.close();
+  writer.close();
+ }
+}
+
 function cabinetFields({state,characterStats,characterSheet,spellbook,inventory}) {
  return {state,characterStats,characterSheet,spellbook,inventory};
 }
@@ -611,6 +729,8 @@ try{
  reopened.close();reopened=null;
  await privateDatabaseBackup(copy,snapshotCopy);
  checkConcurrentCabinetRead(snapshotCopy,playerId,clientViewId,playerDraft);
+ checkCompetingClassChoices(snapshotCopy,playerId,clientViewId);
+ console.log('M07: same-revision branches, wizard commit, stale Artificer rejection, exact receipt and refreshed level 11 verified.');
  // Membership in the same campaign does not let a bound window fall back to another hero.
  access.apply({action:'revoke-character',userId:playerId,campaignId,characterId:b});
  assert.throws(()=>playerReader.read(),{status:404});
