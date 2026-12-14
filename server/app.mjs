@@ -12,7 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { AppError } from './state.mjs';
 import { cookieToken, sessionCookie, clearSessionCookie } from './authentication.mjs';
-import { createArtLibrary } from './art-library.mjs';
+import { createArtLibraryAsync } from './art-library.mjs';
 import { createArtIndexRepresentations } from './art-index-http.mjs';
 import {personalArtHttp} from './personal-art-http.mjs';
 import {gameArtPackageMaxBytes} from './game-art-package.mjs';
@@ -46,7 +46,7 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
   // A trusted fixture can inject a library; requests cannot select a manifest,
   // directory, or pilot status. Production always uses the accepted registry.
   let artPromise;
-  const art = () => artPromise ??= artLibrary ? Promise.resolve(artLibrary) : readFile(new URL('../catalog/art-manifest.json',import.meta.url),'utf8').then(text=>createArtLibrary(JSON.parse(text),{base:fileURLToPath(new URL('../',import.meta.url))}));
+  const art = () => artPromise ??= artLibrary ? Promise.resolve(artLibrary) : readFile(new URL('../catalog/art-manifest.json',import.meta.url),'utf8').then(text=>createArtLibraryAsync(JSON.parse(text),{base:fileURLToPath(new URL('../',import.meta.url))}));
   const artIndex = createArtIndexRepresentations(art, { stable: artLibrary === undefined });
   if (sessions !== undefined) {
     if (!publicOrigin || authenticate !== undefined || !sessions || ['login','authenticate','check','logout'].some(key=>typeof sessions[key]!=='function')) throw new Error('Сессии требуют HTTPS origin и отдельный доверенный провайдер');
