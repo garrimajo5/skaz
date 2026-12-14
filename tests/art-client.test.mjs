@@ -106,6 +106,17 @@ test('locking during the old request prevents a reconnect retry or a late image'
  assert.equal(first.children.length,0);
 });
 
+test('a late authorization denial or invalid index is not retried on reconnect',async()=>{
+ for(const data of [new Response(null,{status:401}),new Response(null,{status:403}),new Response(JSON.stringify({schemaVersion:2}))]){
+  let release;
+  const h=harness(index,'http:',null,null,null,()=>new Promise(resolve=>{release=resolve;}));
+  const first=h.node();
+  h.visible(first);await settle();h.online();release(data);await settle();
+  assert.deepEqual(h.requests.map(([url])=>url),['/api/art']);
+  assert.equal(first.children.length,0);
+ }
+});
+
 test('reconnect restores failed images but does not duplicate successful or detached slots',async()=>{
  const h=harness(),good=h.node(),bad=h.node(),gone=h.node();h.scan();await settle();h.visible(good);h.visible(bad);h.visible(gone);await settle();
  good.children[0].handlers.load();bad.children[0].handlers.error();gone.children[0].handlers.error();gone.isConnected=false;

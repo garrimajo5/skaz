@@ -7,7 +7,20 @@ const SkazArt=(()=>{
  const objectUrls=new Map(),thumbnailLoads=new Map();
  const cache=(()=>{try{return typeof createSkazArtCache==='function'?createSkazArtCache({storage:globalThis.caches,locks:globalThis.navigator?.locks,identity:typeof SkazAccount!=='undefined'?SkazAccount.userId||'local':'local',origin:location.origin}):null;}catch{return null;}})();
  async function readIndex(){
-  const response=await fetch('/api/art',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+  const version=connectionVersion;
+  const fetchIndex=()=>fetch('/api/art',{cache:'no-store',signal:AbortSignal.timeout(10000)});
+  const reconnected=()=>!closed&&version!==connectionVersion;
+  // A failure from before a reconnect may arrive after the online handler.
+  const response=await fetchIndex().then(result=>{
+   if(result.status>=500&&reconnected()){
+    void result.body?.cancel().catch(()=>{});
+    return fetchIndex();
+   }
+   return result;
+  },error=>{
+   if(!reconnected())throw error;
+   return fetchIndex();
+  });
   if(!response.ok)throw Error('Art unavailable');
   const data=await response.json();
   if(data.schemaVersion!==1||!Array.isArray(data.entries)||data.entries.length>1000)throw Error('Invalid art index');
@@ -26,13 +39,7 @@ const SkazArt=(()=>{
   if(closed||location.protocol==='file:'||!pendingIndex&&Date.now()<retryAfter)return null;
   if(!pendingIndex){
    indexLoading=true;
-   const version=connectionVersion;
-   // A failure from before a reconnect may arrive after the online handler.
-   // Keep one shared promise so waiting slots receive the retry's result.
-   pendingIndex=readIndex().catch(error=>{
-    if(closed||version===connectionVersion)throw error;
-    return readIndex();
-   }).catch(()=>{pendingIndex=null;retryAfter=Date.now()+10000;return null;}).finally(()=>{indexLoading=false;});
+   pendingIndex=readIndex().catch(()=>{pendingIndex=null;retryAfter=Date.now()+10000;return null;}).finally(()=>{indexLoading=false;});
   }
   return pendingIndex;
  }
