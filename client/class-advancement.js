@@ -123,7 +123,7 @@ el('p','Подтверждается прежний покровитель Ис�
    input.setAttribute('aria-label',name+': прибавка');fields[key]=input;
   }
   const increases=()=>({increases:Object.fromEntries(Object.entries(fields).map(([id,input])=>[id,input.value===''?null:Number(input.value)]))});
-  if(!mode)return increases;
+  if(!mode)return {read:increases};
   if(options.length){
    featPanel=el('div',undefined,parent);
    const searchLabel=el('label','Поиск черты на русском или английском',featPanel);
@@ -177,11 +177,18 @@ el('p','Подтверждается прежний покровитель Ис�
   mode.addEventListener('change',()=>{agreement.checked=false;syncMode();});
   manual.addEventListener('input',()=>{agreement.checked=false;});
   syncMode();
-  return ()=>{
-   const agreedWithGm=agreement.checked===true;
-   if(mode.value==='catalog')return {feat:{catalogId:feat.value,agreedWithGm}};
-   if(mode.value==='manual')return {feat:{name:manual.value.trim(),agreedWithGm}};
-   return increases();
+  return {
+   read(){
+    const agreedWithGm=agreement.checked===true;
+    if(mode.value==='catalog')return {feat:{catalogId:feat.value,agreedWithGm}};
+    if(mode.value==='manual')return {feat:{name:manual.value.trim(),agreedWithGm}};
+    return increases();
+   },
+   missingField(){
+    if(mode.value==='catalog'&&!feat.value)return {target:feat,label:'К выбору черты',message:'Выбери черту из справочника.'};
+    if(mode.value==='manual'&&!manual.value.trim())return {target:manual,label:'К названию черты',message:'Введи название черты.'};
+    return null;
+   }
   };
  }
  function verifiedPreviewFeat(result, data, command){
@@ -313,6 +320,11 @@ el('p','Подтверждается прежний покровитель Ис�
    invalidField?.removeAttribute('aria-describedby');
    invalidField=null;
   }
+  function markInvalid(field){
+   invalidField=field;
+   field.setAttribute('aria-invalid','true');
+   field.setAttribute('aria-describedby',actionError.id);
+  }
   function showActionError(message,guide){
    status.textContent='';actionError.hidden=false;actionError.textContent=message;
    if(guide){
@@ -435,7 +447,7 @@ el('p','Подтверждается прежний покровитель Ис�
    const rollLabelText=Number.isSafeInteger(data.hitDie)?'Мой бросок (к'+data.hitDie+')':'Мой бросок кости';
    for(const [value,label]of [['fixed',fixedLabel],['roll',rollLabelText]]){const o=el('option',label,method);o.value=value;}
    const rollLabel=el('label','Результат броска',form),roll=el('input',undefined,rollLabel);roll.type='number';roll.min='1';roll.max=String(data.hitDie);roll.name='hpRoll';rollLabel.className='advancement-field';rollLabel.hidden=true;method.addEventListener('change',()=>rollLabel.hidden=method.value!=='roll');
-   const controls=new Map(),spellSearch=new Map(),fiendRows=[],wizardFields=[],invocationFields=[],secretFields=[],rangerUpdates=[];let blocked=false,lorePicker=null,loreExpert=null;
+   const controls=new Map(),spellSearch=new Map(),fiendRows=[],wizardFields=[],invocationFields=[],secretFields=[],rangerUpdates=[];let blocked=false,lorePicker=null,loreExpert=null,checkFeat;
    function updateLoreSkills(){const known=lorePicker?lorePicker.known():[...(data.loreHistory?.baseline.skillIds||[]),...(data.loreHistory?.bonus.skillIds||[])],old=(data.loreHistory?.expertise||[]).flatMap(o=>o.skillIds);if(loreExpert)for(const row of loreExpert.rows){row.disabled=!known.includes(row.value)||old.includes(row.value);row.skillLabel.hidden=row.disabled;if(row.disabled)row.checked=false;}loreExpert?.update();}
    function skillPicker(parent,title,name,count,options=data.loreSkills){const group=el('fieldset',undefined,parent);el('legend',title,group);const counter=el('p','',group);counter.setAttribute('aria-live','polite');const list=el('div',undefined,group);list.className='advancement-spells';const rows=[];const read=()=>rows.filter(r=>r.checked).map(r=>r.value),update=()=>counter.textContent='Выбрано '+read().length+(count?' из '+count:'');for(const option of options){const label=el('label',undefined,list),box=el('input',undefined,label);box.skillLabel=label;box.type='checkbox';box.name=name;box.value=option.id;el('span',option.name,label);rows.push(box);box.addEventListener('change',update);}update();return {rows,read,update,group};}
    for(const choice of data.plan.choices){
@@ -486,7 +498,9 @@ el('p','Подтверждается прежний покровитель Ис�
     }else if(choice.kind==='hunter-option'&&data.hunterOptions?.[choice.id]){
      const group=data.hunterOptions[choice.id],label=el('label',group.name,fs),select=el('select',undefined,label);select.name=choice.id;const blank=el('option','Выбери умение…',select);blank.value='';select.value='';for(const o of group.options){const row=el('option',o.name,select);row.value=o.id;el('p',o.name+' — '+o.text,fs);}el('p','Сохраняется выбранное умение. Его применение и эффекты учитываются вручную.',fs);controls.set(choice.id,()=>({id:select.value}));
     }else if(choice.kind==='ability-score-improvement-or-feat'){
-     controls.set(choice.id,renderAbilityChoice(fs,choice,data));
+     const abilityChoice=renderAbilityChoice(fs,choice,data);
+     controls.set(choice.id,abilityChoice.read);
+     checkFeat=abilityChoice.missingField;
     }else if(choice.kind==='pact-boon'&&data.pactOptions?.length){
      const label=el('label','Дар договора',fs),select=el('select',undefined,label);select.name=choice.id;
      const blank=el('option','Выбери дар…',select);blank.value='';select.value='';
@@ -622,6 +636,14 @@ el('p','Подтверждается прежний покровитель Ис�
      restoreFocus(origin,actionError);
      return;
     }
+    const missingFeat=checkFeat?.();
+    if(missingFeat){
+     invalidate();
+     markInvalid(missingFeat.target);
+     showActionError(missingFeat.message,missingFeat);
+     restoreFocus(origin,actionError);
+     return;
+    }
     let nextFocus=check,presenting=false;
     running=true;
     lock(true,{action:check,label:previewWaiting});
@@ -691,11 +713,7 @@ el('p','Подтверждается прежний покровитель Ис�
      const hitRollError=error.status===422&&error.field==='hpRoll'&&method.value==='roll';
      const search=error.status===422?spellSearch.get(error.choiceId):undefined;
      const guide=hitRollError?{label:'К броску хитов',target:roll}:search&&{label:'К выбору заклинаний',target:search};
-     if(hitRollError){
-      invalidField=roll;
-      roll.setAttribute('aria-invalid','true');
-      roll.setAttribute('aria-describedby',actionError.id);
-     }
+     if(hitRollError)markInvalid(roll);
      showActionError(error.message,guide);
      if(error.status===422){
       nextFocus=actionError;
