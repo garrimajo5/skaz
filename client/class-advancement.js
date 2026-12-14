@@ -126,6 +126,7 @@ el('p','Подтверждается прежний покровитель Ис�
   if(!mode)return increases;
   if(options.length){
    featPanel=el('div',undefined,parent);
+   featPanel.setAttribute('data-advancement-feat-picker','');
    const searchLabel=el('label','Поиск черты на русском или английском',featPanel);
    searchLabel.className='advancement-field';
    const search=el('input',undefined,searchLabel);search.type='search';search.maxLength=120;

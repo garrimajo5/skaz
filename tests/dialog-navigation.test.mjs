@@ -182,17 +182,24 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  const region={scrollTop:0,getBoundingClientRect:()=>({top:20,bottom:400})};
  let position={top:420,bottom:464};
  let fieldType='resize-enabled';
- let label=null,inlineNav=null,featureDescription=null;
+ let label=null,inlineNav=null,featureDescription=null,featPicker=null;
  const inlineCalls=[],scrolls=[];
  const field={
   matches(selector){
    if(selector===':focus-visible')return true;
-   if(selector==='#class-advancement-host details[data-advancement-reading][open] > summary')return Boolean(featureDescription);
+   if(selector==='select')return fieldType==='feat-picker';
+   if(selector==='#class-advancement-host details[data-advancement-reading][open] > summary')return Boolean(featureDescription)&&fieldType!=='feat-picker';
    if(selector.includes('[data-dialog-viewport="form"]'))return fieldType==='keyboard-form';
-   if(selector.includes('[data-reveal-focus-on-resize]'))return fieldType==='resize-enabled';
+   if(selector.includes('[data-reveal-focus-on-resize]'))return fieldType==='resize-enabled'||fieldType==='feat-picker';
    return false;
   },
-  closest(selector){return selector==='#dialog-content'?region:selector==='#sheet-form .sheet-counter label'?label:selector==='.catalog-reader-nav'?inlineNav:null;},
+  closest(selector){
+   if(selector==='#dialog-content')return region;
+   if(selector==='#sheet-form .sheet-counter label')return label;
+   if(selector==='.catalog-reader-nav')return inlineNav;
+   if(selector==='[data-advancement-feat-picker]')return featPicker;
+   return null;
+  },
   get nextElementSibling(){return featureDescription;},
   parentElement:{contains:node=>node===featureDescription},
   getBoundingClientRect(){return {...position,height:position.bottom-position.top};},
@@ -350,4 +357,32 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
  assert.equal(region.scrollTop,464,'the same paragraph stays at its relative reading position after wrapping');
  assert.equal(context.document.activeElement,field);
+
+ fieldType='feat-picker';
+ let selectedSummary={
+  nextElementSibling:featureDescription,
+  parentElement:{contains:node=>node===featureDescription},
+ };
+ featPicker={querySelector:()=>selectedSummary};
+ context.window.innerWidth=700;
+ position={top:100,bottom:144};
+ vm.runInContext('rememberDialogReadingFocus(readingRegion)',context);
+ position={top:-80,bottom:-36};
+ context.window.innerWidth=700;
+ paragraph={top:-19,bottom:101,height:120};
+ vm.runInContext('rememberDialogReadingFocus(readingRegion,true)',context);
+ region.scrollTop=500;
+ context.window.innerWidth=390;
+ paragraph={top:-5,bottom:265,height:270};
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(region.scrollTop,564,'scrolling into the selected feat preserves its paragraph with focus still on the list');
+ assert.equal(context.document.activeElement,field);
+ selectedSummary={...selectedSummary};
+ const beforeChangedSelection=scrolls.length;
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(scrolls.length,beforeChangedSelection+1,'an old paragraph cannot suppress focus reveal after a different feat is selected');
+ selectedSummary=null;
+ vm.runInContext('rememberDialogReadingFocus(readingRegion,true)',context);
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(scrolls.length,beforeChangedSelection+2,'a collapsed description leaves normal focus reveal in control');
 });
