@@ -99,6 +99,8 @@ function validateDraftGraph(graph) {
     ||!isLevel(row.heroBefore,1)||!isLevel(row.heroAfter,2)||row.heroAfter!==row.heroBefore+1)throw new Error('Invalid class event transition');
  }
  const eventKeys=uniqueKeys(events,row=>row.key,'event key');
+ uniqueKeys(events,row=>row.heroAfter,'hero level transition');
+ uniqueKeys(events,row=>JSON.stringify([row.classKey,row.classAfter]),'class level transition');
  for(const row of feats){
   if(!eventKeys.has(row.eventKey))throw new Error('Invalid feat event reference');
   validateFeatOrigin(row.origin);
@@ -136,17 +138,39 @@ function validateDraftCatalog(graph, entries) {
  }
 }
 
+const rowFields={
+ classes:['key','classId','manualName','level','confirmed'],
+ events:['key','classKey','classBefore','classAfter','heroBefore','heroAfter'],
+ feats:['eventKey','origin'],
+ spells:['catalogId','sourceKey','classKey','state'],
+};
+const compareKey=(left,right)=>left<right?-1:left>right?1:0;
+
+function normalizeDraftGraph(graph) {
+ const ordered=(kind,compare)=>graph[kind]
+   .map(row=>Object.fromEntries(rowFields[kind].map(field=>[field,row[field]]))).sort(compare);
+ const byKey=(left,right)=>compareKey(left.key,right.key);
+ return {
+  classes:ordered('classes',byKey),
+  firstClassKey:graph.firstClassKey,
+  events:ordered('events',byKey),
+  feats:ordered('feats',(left,right)=>compareKey(left.eventKey,right.eventKey)).map(({eventKey,origin})=>({
+   eventKey,
+   origin:origin.catalogId===undefined
+    ? {name:origin.name,agreedWithGm:origin.agreedWithGm}
+    : {catalogId:origin.catalogId,agreedWithGm:origin.agreedWithGm},
+  })),
+  spells:ordered('spells',(left,right)=>compareKey(left.catalogId,right.catalogId)||compareKey(left.sourceKey,right.sourceKey)),
+ };
+}
+
+const draftGraphDigest=graph=>createHash('sha256').update(JSON.stringify(graph)).digest('hex');
+
 // A proposed envelope for this rehearsal, outside the application import.
 function parseDraftEnvelope(file) {
  if(!hasExactFields(file,['app','schemaVersion','game','classGraph'])
    ||file.app!=='skaz-multiclass-transfer-draft'
    ||file.schemaVersion!==1||file.game?.schemaVersion!==16)throw new Error('Unsupported multiclass transfer draft');
- const rowFields={
-  classes:['key','classId','manualName','level','confirmed'],
-  events:['key','classKey','classBefore','classAfter','heroBefore','heroAfter'],
-  feats:['eventKey','origin'],
-  spells:['catalogId','sourceKey','classKey','state'],
- };
  const {classGraph}=file;
  if(!hasExactFields(classGraph,['firstClassKey',...Object.keys(rowFields)])
    ||!(classGraph.firstClassKey===null||typeof classGraph.firstClassKey==='string')
@@ -156,7 +180,7 @@ function parseDraftEnvelope(file) {
  const game=validateTransfer(file.game);
  const graph=validateDraftGraph(classGraph);
  validateDraftCatalog(graph,game.entries);
- return {game,graph};
+ return {game,graph:normalizeDraftGraph(graph)};
 }
 
 // The graph is a rehearsal input, not a new game file version. This uses the
@@ -243,6 +267,8 @@ try{
      class_before INTEGER NOT NULL, class_after INTEGER NOT NULL,
      hero_before INTEGER NOT NULL, hero_after INTEGER NOT NULL,
      PRIMARY KEY(character_id,event_key),
+     UNIQUE(character_id,hero_after),
+     UNIQUE(character_id,class_key,class_after),
      FOREIGN KEY(character_id,class_key) REFERENCES rehearsal_classes(character_id,class_key),
      CHECK(class_before>=0 AND class_after=class_before+1),
      CHECK(hero_before>=1 AND hero_after=hero_before+1)
@@ -361,6 +387,30 @@ try{
  rejectGraph({...portableGraph,classes:[...portableGraph.classes,{...portableGraph.classes[0],key:'repeated-confirmed'}]},/Duplicate confirmed class/);
  rejectGraph({...portableGraph,firstClassKey:'legacy-warrior'},/Unknown first class key/);
  rejectGraph({...portableGraph,events:[...portableGraph.events,portableGraph.events[0]]},/Duplicate event key/);
+ const earlierWizardEvent={key:'wizard-class-step-6',classKey:'origin-wizard',classBefore:5,classAfter:6,heroBefore:8,heroAfter:9};
+ const twoSteps={...portableGraph,events:[earlierWizardEvent,...portableGraph.events]};
+ const competingHero={...twoSteps,
+  classes:twoSteps.classes.map(row=>row.key==='origin-wizard'?{...row,level:7}:row),
+  events:[...twoSteps.events,{
+   key:'competing-hero-step',classKey:'origin-wizard',classBefore:6,classAfter:7,heroBefore:9,heroAfter:10,
+  }],
+ };
+ const competingClass={...twoSteps,events:[...twoSteps.events,{
+  ...earlierWizardEvent,key:'competing-class-step',heroBefore:10,heroAfter:11,
+ }]};
+ rejectGraph(competingHero,/Duplicate hero level transition/);
+ rejectGraph(competingClass,/Duplicate class level transition/);
+ const reordered=Object.fromEntries(Object.entries(twoSteps).reverse().map(([kind,rows])=>[
+  kind,Array.isArray(rows)?rows.toReversed().map(row=>Object.fromEntries(Object.entries(row).reverse())):rows,
+ ]));
+ const unchangedGraph=JSON.stringify(reordered);
+ const normal=parseDraftEnvelope({...roundTrip,classGraph:twoSteps}).graph;
+ assert.equal(draftGraphDigest(parseDraftEnvelope({...roundTrip,classGraph:reordered}).graph),draftGraphDigest(normal));
+ assert.equal(JSON.stringify(reordered),unchangedGraph);
+ const changedPreparation={...twoSteps,spells:twoSteps.spells.map(row=>row.sourceKey==='wizard-book'?{...row,state:'prepared'}:row)};
+ assert.notEqual(draftGraphDigest(parseDraftEnvelope({...roundTrip,classGraph:changedPreparation}).graph),draftGraphDigest(normal));
+ const changedSource={...twoSteps,firstClassKey:'origin-artificer'};
+ assert.notEqual(draftGraphDigest(parseDraftEnvelope({...roundTrip,classGraph:changedSource}).graph),draftGraphDigest(normal));
  rejectGraph({...portableGraph,events:[{...portableGraph.events[0],heroAfter:11}]},/Invalid class event transition/);
  rejectGraph({...portableGraph,feats:[{...portableGraph.feats[0],eventKey:'missing'}]},/Invalid feat event reference/);
  rejectGraph({...portableGraph,spells:[...portableGraph.spells,portableGraph.spells[0]]},/Duplicate spell source/);
@@ -382,6 +432,12 @@ try{
  const manualOrigin={name:'Ручная проверочная черта',agreedWithGm:true};
  const withOrigin=origin=>({...portableGraph,feats:[{...portableGraph.feats[0],origin}]});
  const manualGraph=withOrigin(manualOrigin);
+ const manualDigest=draftGraphDigest(parseDraftEnvelope({...roundTrip,classGraph:manualGraph}).graph);
+ const reorderedOrigin=withOrigin({agreedWithGm:true,name:manualOrigin.name});
+ assert.equal(draftGraphDigest(parseDraftEnvelope({...roundTrip,classGraph:reorderedOrigin}).graph),manualDigest);
+ const changedAgreement=withOrigin({name:manualOrigin.name,agreedWithGm:false});
+ assert.notEqual(draftGraphDigest(parseDraftEnvelope({...roundTrip,classGraph:changedAgreement}).graph),manualDigest);
+ assert.notEqual(draftGraphDigest(parseDraftEnvelope(roundTrip).graph),manualDigest);
  assert.throws(()=>parseDraftEnvelope({...roundTrip,game:secondReopened,classGraph:manualGraph}),/Missing or invalid spell source card/);
  const unmarked={...manualOrigin,agreedWithGm:false};
  assert.deepEqual(parseDraftEnvelope({...roundTrip,classGraph:withOrigin(unmarked)}).graph.feats[0].origin,unmarked);
@@ -401,6 +457,11 @@ try{
  const previousSelection=activeSelection(db,secondViewId);
  const workspace=()=>db.prepare('SELECT revision,state_json,updated_at FROM workspace WHERE id=1').get();
  const previousWorkspace=workspace();
+ assert.throws(()=>rehearseComposedImport(db,gamePayload,competingHero,composedView,randomUUID()),/rehearsal_events.hero_after/);
+ assert.throws(()=>rehearseComposedImport(db,gamePayload,competingClass,composedView,randomUUID()),/rehearsal_events.class_after/);
+ assert.deepEqual(importRowCounts(db),previousCounts);
+ assert.deepEqual(workspace(),previousWorkspace);
+ assert.equal(activeSelection(db,composedView),undefined);
  const failedMutation=randomUUID();
  assert.throws(()=>rehearseComposedImport(db,gamePayload,foreignSource,secondViewId,failedMutation),/FOREIGN KEY/);
  assert.deepEqual(importRowCounts(db),previousCounts);
@@ -449,6 +510,7 @@ try{
  console.log('The game import allocated a new character. A separate experimental graph transfer preserved all local keys, and a cross-character link left the destination graph empty.');
  console.log('Composed import rolls back the new game, item quantities and both existing and new view selections when the last graph link fails.');
  console.log('After one successful transaction the recreated state, inventory and class graph survive reopening. The live v16 rejects a classGraph field and remains unchanged.');
+ console.log('Graph normalization keeps the same digest after reordering, changes it on authored choices, and rejects duplicate level transitions.');
  console.log('The draft includes the referenced feat and spell snapshots, rejects missing or altered feat cards and missing or wrongly typed spell cards, and preserves both manual choices without a feat snapshot.');
  console.log('The private envelope checks types and local links, and keeps the catalog or manual feat origin, including the optional GM agreement, after reopening. SQLite still rejects a late invalid link if the reader is bypassed.');
 }finally{
