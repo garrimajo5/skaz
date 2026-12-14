@@ -1034,3 +1034,32 @@ test('the selected feat requirement is announced without moving focus and remain
  await confirm.onclick();
  assert.deepEqual(commands[0].choices[choice].feat,{catalogId:option.id,agreedWithGm:false});
 });
+
+
+test('the feat picker shares the catalog word matching without changing the order or an existing choice', async () => {
+ const e=environment(),choice='fighter:5:ability-score-improvement-or-feat';
+ const options=[
+  {id:'fighting',name:{ru:'Посвящённый в боевое искусство',en:'Fighting Initiate'}},
+  {id:'magic',name:{ru:'Посвящённый в магию',en:'Magic Initiate'}},
+ ].map(option=>({...option,text:'Краткая справка.',source:{title:'D&D 2014',version:'2014'}}));
+ await e.mount(e.root,{
+  load:async()=>({...data(),featOptions:options,plan:{choices:[{id:choice,kind:'ability-score-improvement-or-feat',count:1,required:true}],requiresFeatureReview:[]}}),
+  preview:async command=>({...summary(),feat:command.choices[choice].feat}),send:async()=>saved()
+ });
+ const field=suffix=>walk(e.root).find(node=>node.name===choice+':'+suffix);
+ field('mode').value='catalog';field('mode').emit('change');
+ const picker=field('feat'),search=walk(e.root).find(node=>node.type==='search');
+ const ids=()=>picker.children.map(option=>option.value);
+ const found=value=>{search.value=value;search.emit('input');return ids();};
+ assert.deepEqual(found('initiate'),['','fighting','magic']);
+ for(const query of ['искусство посвящённый','посвящённого боевому','fighting   initiate','initiate fighting']){
+  assert.deepEqual(found(query),['','fighting'],query);
+ }
+ assert.deepEqual(found('неизвестная черта'),['']);
+ assert.deepEqual(found('магии посвящённый'),['','magic']);
+ picker.value='magic';picker.emit('change');
+ await e.button('Проверить повышение').onclick();
+ assert.deepEqual(found('fighting initiate'),['','magic','fighting']);
+ assert.equal(picker.value,'magic');
+ assert.equal(e.button('Подтвердить повышение').hidden,false);
+});

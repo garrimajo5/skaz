@@ -138,9 +138,8 @@ el('p','Подтверждается прежний покровитель Ис�
    notices.setAttribute('role','status');
    const help=el('div',undefined,featPanel);
    const updateList=()=>{
-    const active=feat.value,query=search.value.trim().toLocaleLowerCase('ru').replaceAll('ё','е');
-    const matches=options.filter(option=>(option.name.ru+' '+option.name.en)
-     .toLocaleLowerCase('ru').replaceAll('ё','е').includes(query));
+    const active=feat.value,rank=SkazCatalogSearch.createSearchRank(search.value);
+    const matches=options.filter(option=>Number.isFinite(rank(option)));
     const retained=matches.some(option=>option.id===active)?undefined:options.find(option=>option.id===active);
     const status='Найдено: '+matches.length;
     if(searchStatus.textContent!==status)searchStatus.textContent=status;

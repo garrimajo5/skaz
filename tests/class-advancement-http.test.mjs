@@ -210,7 +210,7 @@ test('enabled authenticated shell serves every advancement module and disabled m
  const enabled=await fixture(t),disabled=await fixture(t,{enabled:false});
  const html=await (await enabled.request('/')).text();
  assert.match(html,/data-class-advancement="enabled"/);
- for(const name of ['class-advancement-transport.js','class-advancement.js','class-advancement-shell.js']){
+ for(const name of ['class-advancement-transport.js','catalog-search.js','class-advancement.js','class-advancement-shell.js']){
   assert.ok(html.includes(name));const response=await enabled.request('/'+name);
   assert.equal(response.status,200,name);assert.match(response.headers.get('content-type'),/javascript/);
  }
