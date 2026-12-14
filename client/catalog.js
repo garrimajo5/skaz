@@ -1242,7 +1242,12 @@ const SkazCatalog = (() => {
       showDetails(value.entry,value.related);
       if(feat)document.getElementById(backFocused?'catalog-reference-back':'catalog-detail-title')?.focus({preventScroll:true});
     }
-    catch{if(visible())showStatus('Материал недоступен',feat?'Черта остаётся в листе. Вернись к ней и попробуй открыть правила позже.':'Сохранённая карточка остаётся в инвентаре. Вернись к ней и попробуй открыть справку позже.');}
+    catch{
+      if(!visible())return;
+      const backFocused=document.activeElement?.id==='catalog-reference-back';
+      showStatus('Материал недоступен',feat?'Черта остаётся в листе. Вернись к ней и попробуй открыть правила позже.':'Сохранённая карточка остаётся в инвентаре. Вернись к ней и попробуй открыть справку позже.');
+      if(feat&&backFocused)document.getElementById('catalog-reference-back')?.focus({preventScroll:true});
+    }
   }
   const bundleVisible = token => token===bundleSerial && document.getElementById('dialog')?.open && document.getElementById('bundled-catalog');
   async function previewBundled() {
