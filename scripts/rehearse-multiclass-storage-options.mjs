@@ -10,7 +10,10 @@ import {openStore} from '../server/store.mjs';
 import {createAccess,createUserReader} from '../server/access.mjs';
 import {readAdvancement} from '../server/class-advancement-store.mjs';
 import {AppError} from '../server/state.mjs';
-import {templateStats} from '../server/character-stats.mjs';
+import {readCharacterStats,templateStats} from '../server/character-stats.mjs';
+import {readCharacterSheet} from '../server/character-sheet.mjs';
+import {readInventory} from '../server/inventory.mjs';
+import {readSpellbook} from '../server/spellbook.mjs';
 import {classList,previewClassLevel,recognizedSheetClass} from '../server/class-progression.mjs';
 import {ASI_CHOICE,advancementFeats,validateFeatOrigin} from '../server/class-feats.mjs';
 import {isReviewedCatalogEntry} from '../server/catalog.mjs';
@@ -25,6 +28,7 @@ const feats=JSON.parse(await readFile(new URL('../catalog/legacy-2014-phb-feats-
 const directory=await mkdtemp(join(tmpdir(),'skaz-multiclass-rehearsal-'));
 const original=join(directory,'source.sqlite');
 const copy=join(directory,'rehearsal.sqlite');
+const snapshotCopy=join(directory,'concurrent-reader.sqlite');
 const options={classAdvancement:true, featWrites:true};
 const feat='legacy:2014:mechanic:feat-grappler';
 const shield='srd51:2014:spell:shield';
@@ -48,16 +52,28 @@ function classGraph(db,characterId) {
 }
 
 // Use the reader's authorized active character and transaction for both formats.
-function createDraftReader(db,access,userId,clientViewId) {
- return createUserReader(db,access,userId,clientViewId,(_viewId,active)=>({
+function createDraftReader(db,access,userId,clientViewId,afterCabinetRead=()=>{}) {
+ return createUserReader(db,access,userId,clientViewId,(viewId,active)=>({
   read(){
    const context=active();
-   const graph=validateDraftGraph(classGraph(db,context.characterId));
+   const entities=readEntities(db,viewId);
+   const id=context.characterId;
+   const cabinet={
+    state:joinState({campaign:entities.campaign.data,character:entities.character.data,session:entities.session.data}),
+    characterStats:readCharacterStats(db,id),
+    characterSheet:readCharacterSheet(db,id),
+    spellbook:readSpellbook(db,id),
+    inventory:readInventory(db,id),
+   };
+   // The synthetic second connection may commit here while this reader holds its snapshot.
+   afterCabinetRead();
+   const graph=validateDraftGraph(classGraph(db,id));
    return {
     context:{...context},
-    revision:db.prepare('SELECT revision FROM workspace WHERE id=1').get().revision,
+    revision:entities.revision,
+    cabinet,
     draftGraph:graph.classes.length?graph:null,
-    legacyFeats:advancementFeats(readAdvancement(db,context.characterId)),
+    legacyFeats:advancementFeats(readAdvancement(db,id)),
    };
   },
  }));
@@ -70,6 +86,50 @@ function inWriteTransaction(db,work) {
   db.exec('COMMIT');
   return value;
  }catch(error){db.exec('ROLLBACK');throw error;}
+}
+
+function checkConcurrentCabinetRead(path,userId,clientViewId,old) {
+ const writer=new DatabaseSync(path);
+ const readerDb=new DatabaseSync(path);
+ try{
+  writer.exec('PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON');
+  assert.equal(writer.prepare('PRAGMA journal_mode').get().journal_mode,'wal');
+  readerDb.exec('PRAGMA foreign_keys=ON');
+  const characterId=old.context.characterId;
+  const hp=old.cabinet.state.hp>0?old.cabinet.state.hp-1:old.cabinet.state.hp+1;
+  let committed=false;
+  const reader=createDraftReader(readerDb,createAccess(readerDb),userId,clientViewId,()=>{
+   if(committed)return;
+   inWriteTransaction(writer,()=>{
+    const character=JSON.parse(writer.prepare('SELECT data_json FROM characters WHERE id=?').get(characterId).data_json);
+    assert.equal(character.hp,old.cabinet.state.hp);
+    character.hp=hp;
+    assert.equal(writer.prepare('UPDATE characters SET data_json=? WHERE id=?').run(JSON.stringify(character),characterId).changes,1);
+    assert.equal(writer.prepare("UPDATE rehearsal_spell_sources SET state='prepared' WHERE character_id=? AND source_key='wizard-book' AND state='book'").run(characterId).changes,1);
+    assert.equal(writer.prepare('UPDATE workspace SET revision=revision+1 WHERE id=1').run().changes,1);
+   });
+   committed=true;
+  });
+  const held=reader.read();
+  assert.equal(committed,true);
+  assert.deepEqual(held,old);
+  const expected=structuredClone(old);
+  expected.revision++;
+  expected.cabinet.state.hp=hp;
+  expected.draftGraph.spells.find(row=>row.sourceKey==='wizard-book').state='prepared';
+  assert.deepEqual(reader.read(),expected);
+  assert.equal(expected.draftGraph.spells.find(row=>row.sourceKey==='artillerist').state,'always-prepared');
+  assert.equal(reader.permissions().character,false);
+  assert.deepEqual(writer.prepare('PRAGMA integrity_check').all().map(row=>Object.values(row)[0]),['ok']);
+  assert.deepEqual(writer.prepare('PRAGMA foreign_key_check').all(),[]);
+ }finally{
+  readerDb.close();
+  writer.close();
+ }
+}
+
+function cabinetFields({state,characterStats,characterSheet,spellbook,inventory}) {
+ return {state,characterStats,characterSheet,spellbook,inventory};
 }
 
 function writeClassGraph(db,characterId,graph) {
@@ -395,8 +455,12 @@ try{
  const playerReader=createDraftReader(db,access,playerId,clientViewId);
  assert.equal(ownerReader.permissions().character,false);
  assert.equal(playerReader.permissions().character,false);
- const legacyRead={context:sourceContext,revision:before.revision,draftGraph:null,legacyFeats:before.classFeats};
- const plainPlayerRead={context:secondContext,revision:before.revision,draftGraph:null,legacyFeats:[]};
+ reopened=openStore(copy,options);
+ const ownerCabinet=cabinetFields(reopened.forUser(ownerId,clientViewId).readWithInventory());
+ const playerCabinet=cabinetFields(reopened.forUser(playerId,clientViewId).readWithInventory());
+ reopened.close();reopened=null;
+ const legacyRead={context:sourceContext,revision:before.revision,cabinet:ownerCabinet,draftGraph:null,legacyFeats:before.classFeats};
+ const plainPlayerRead={context:secondContext,revision:before.revision,cabinet:playerCabinet,draftGraph:null,legacyFeats:[]};
  assert.deepEqual(ownerReader.read(),legacyRead);
  assert.deepEqual(playerReader.read(),plainPlayerRead);
  assert.equal(exportDraftView(ownerReader.read(),exported,16),exported);
@@ -505,6 +569,8 @@ try{
  assert.ok(protectedEnvelope.game.catalog.entries.some(row=>row.id===feat));
  assert.deepEqual(comparable(protectedDraftReader.exportActive(16)),comparable(protectedGame));
  reopened.close();reopened=null;
+ await privateDatabaseBackup(copy,snapshotCopy);
+ checkConcurrentCabinetRead(snapshotCopy,playerId,clientViewId,playerDraft);
  // Membership in the same campaign does not let a bound window fall back to another hero.
  access.apply({action:'revoke-character',userId:playerId,campaignId,characterId:b});
  assert.throws(()=>playerReader.read(),{status:404});
@@ -732,6 +798,7 @@ try{
  console.log('Explicitly connecting a legacy class preserved both earlier feats and only the recorded levels; the normal v16 export and game state remained unchanged.');
  console.log('The class-table probe uses the selected class step for feat choices and leaves unverified levels and classes on the manual path.');
  console.log('The production read-only capability scopes the legacy feats and draft graph by the bound hero, blocks mutation, and rejects the same player window after a grant is revoked.');
+ console.log('The active cabinet and class graph stay on the same authorized revision across a concurrent WAL commit; the next read sees both changes.');
  console.log('The draft export with writes off refuses v16 when it would omit the graph; exact scope and revision are required, and older unstructured exports still work.');
  console.log('Graph normalization keeps the same digest after reordering, changes it on authored choices, and rejects duplicate level transitions.');
  console.log('The draft includes the referenced feat and spell snapshots, rejects missing or altered feat cards and missing or wrongly typed spell cards, and preserves both manual choices without a feat snapshot.');
@@ -740,7 +807,7 @@ try{
  reopened?.close();
  db?.close();
  store?.close();
- for(const file of [original,copy]){
+ for(const file of [original,copy,snapshotCopy]){
   for(const suffix of ['', '-wal', '-shm', '-journal'])await rm(file+suffix,{force:true});
  }
  await rmdir(directory);
