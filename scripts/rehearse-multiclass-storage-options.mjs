@@ -4,6 +4,7 @@ import {readFile,mkdtemp,rm,rmdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
+import {isDeepStrictEqual} from 'node:util';
 
 import {openStore} from '../server/store.mjs';
 import {templateStats} from '../server/character-stats.mjs';
@@ -166,9 +167,13 @@ function normalizeDraftGraph(graph) {
 
 const draftGraphDigest=graph=>createHash('sha256').update(JSON.stringify(graph)).digest('hex');
 
-function draftLegacyClassGraph(file,{confirmed,classId,classKey}) {
+function draftLegacyClassGraph(file,{confirmed,classId,classKey},restored) {
  if(confirmed!==true)return null;
  const {advancement,characterSheet}=validateTransfer(file);
+ if(file.source.context.characterId!==restored.context.characterId
+  ||file.source.revision!==restored.revision
+  ||!isDeepStrictEqual(advancement,restored.advancement)
+  ||!isDeepStrictEqual(characterSheet,restored.characterSheet))throw new Error('Legacy history differs from the restored character');
  if(!advancement)return null;
  if(advancement.classId!==classId||recognizedSheetClass(characterSheet?.className)?.slug!==classId
   ||characterSheet.level!==advancement.level)throw new Error('Confirmed class does not match the legacy history');
@@ -290,6 +295,11 @@ try{
  store.close();store=null;
  const signature=await hash(original);
  await privateDatabaseBackup(original,copy);
+ reopened=openStore(copy,options);
+ const restoredLegacy=reopened.read();
+ const restoredWithoutLedger=reopened.forView(secondViewId).read();
+ assert.deepEqual(restoredLegacy,before);
+ reopened.close();reopened=null;
  db=new DatabaseSync(copy);
  db.exec(`
    CREATE TABLE rehearsal_classes (
@@ -332,17 +342,26 @@ try{
  const add=db.prepare('INSERT INTO rehearsal_classes VALUES (?,?,?,?,?,?)');
  const classChoice={classId:'fighter',classKey:'legacy-warrior'};
  const emptyLegacyGraph=classGraph(db,a);
- assert.equal(draftLegacyClassGraph(exported,{...classChoice,confirmed:false}),null);
- assert.equal(draftLegacyClassGraph(secondExported,{...classChoice,confirmed:true}),null);
- assert.throws(()=>draftLegacyClassGraph(exported,{...classChoice,classId:'rogue',confirmed:true}),
+ const confirmClass={...classChoice,confirmed:true};
+ assert.equal(draftLegacyClassGraph(exported,{...classChoice,confirmed:false},restoredLegacy),null);
+ assert.equal(draftLegacyClassGraph(secondExported,confirmClass,restoredWithoutLedger),null);
+ assert.throws(()=>draftLegacyClassGraph(exported,{...confirmClass,classId:'rogue'},restoredLegacy),
   /does not match the legacy history/);
- assert.deepEqual(classGraph(db,a),emptyLegacyGraph);
  const wrongStep=structuredClone(exported);
  wrongStep.advancement.events.find(event=>event.level===7).feat=catalogOrigin;
- assert.throws(()=>draftLegacyClassGraph(wrongStep,{...classChoice,confirmed:true}),{status:422});
- assert.throws(()=>draftLegacyClassGraph(exported,{...classChoice,classKey:'',confirmed:true}),/Invalid class row/);
+ assert.throws(()=>draftLegacyClassGraph(wrongStep,confirmClass,restoredLegacy),{status:422});
+ const changedOrigin=structuredClone(exported);
+ changedOrigin.advancement.events.find(event=>event.level===6).feat.catalogId='legacy:2014:mechanic:feat-alert';
+ assert.doesNotThrow(()=>validateTransfer(changedOrigin));
+ assert.throws(()=>draftLegacyClassGraph(changedOrigin,confirmClass,restoredLegacy),/differs from the restored character/);
+ const wrongRevision=structuredClone(exported);
+ wrongRevision.source.revision++;
+ assert.throws(()=>draftLegacyClassGraph(wrongRevision,confirmClass,restoredLegacy),/differs from the restored character/);
+ assert.throws(()=>draftLegacyClassGraph(secondExported,confirmClass,restoredLegacy),/differs from the restored character/);
+ assert.throws(()=>draftLegacyClassGraph(exported,{...confirmClass,classKey:''},restoredLegacy),/Invalid class row/);
+ assert.deepEqual(classGraph(db,a),emptyLegacyGraph);
  const originalLegacyExport=structuredClone(exported);
- const existingGraph=draftLegacyClassGraph(exported,{...classChoice,confirmed:true});
+ const existingGraph=draftLegacyClassGraph(exported,confirmClass,restoredLegacy);
  assert.equal(existingGraph.firstClassKey,null);
  assert.deepEqual(existingGraph.spells,[]);
  assert.deepEqual(existingGraph.classes,[{key:'legacy-warrior',classId:'fighter',manualName:null,level:8,confirmed:1}]);
