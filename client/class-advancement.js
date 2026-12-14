@@ -149,7 +149,7 @@ el('p','Подтверждается прежний покровитель Ис�
     feat.replaceChildren();
     el('option',matches.length||retained?'Выбери черту…':'По этому запросу черт нет',feat).value='';
     for(const option of retained?[retained,...matches]:matches){
-     const label=option.name.ru+' / '+option.name.en+(option===retained?' · вне поиска':'');
+     const label=(option===retained?'Вне поиска · ':'')+option.name.ru+' / '+option.name.en;
      el('option',label,feat).value=option.id;
     }
     feat.value=active;
