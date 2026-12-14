@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "entries": {
+    "legacy:2014:monster:faerie-dragon-older": {
+      "sourceUrl": "https://www.dndbeyond.com/monsters/17108-faerie-dragon-older",
+      "alignment": "chaotic-good"
+    },
+    "legacy:2014:monster:pota-supplement-revenant": {
+      "sourceUrl": "https://media.wizards.com/2015/downloads/dnd/PrincesApocalypse_AdvSupplementv1.0.pdf#page=29",
+      "alignment": "neutral",
+      "alignmentSourceUrl": "https://www.dndbeyond.com/monsters/17196-revenant"
+    },
+    "legacy:2014:monster:young-remorhaz": {
+      "sourceUrl": "https://www.dndbeyond.com/monsters/17195-young-remorhaz",
+      "alignment": "unaligned"
+    }
+  }
+}

@@ -21,6 +21,8 @@ const monsterTypes = ['aberration', 'beast', 'celestial', 'construct', 'dragon',
 const alignmentIndex = JSON.parse(readFileSync(new URL('../catalog/srd51-monster-alignments.json', import.meta.url), 'utf8'));
 const namedMonsterIndex = JSON.parse(readFileSync(new URL('../catalog/named-monsters-2014.json', import.meta.url), 'utf8'));
 const namedMonstersById = new Map(Object.entries(namedMonsterIndex.entries));
+const frozenSickAlignmentIndex = JSON.parse(readFileSync(new URL('../catalog/legacy-2014-frozen-sick-monster-alignments.json', import.meta.url), 'utf8'));
+const frozenSickAlignmentsById = new Map(Object.entries(frozenSickAlignmentIndex.entries));
 const alignmentsById = new Map(Object.entries(alignmentIndex.entries));
 const alignmentFilters = new Set([...alignmentsById.values()].flatMap(({alignment}) =>
   alignment.kind === 'fixed' ? alignment.values : [alignment.kind, ...alignment.values]));
@@ -30,16 +32,20 @@ function matchesReviewedPage(entry, sourceUrl, page) {
     && isReviewedCatalogEntry(entry);
 }
 
-function matchesNamedMonster(entry, selection = null) {
-  const indexed = namedMonstersById.get(entry.id);
+function matchesReviewedMonsterAlignment(entry, indexed, selection) {
   return Boolean(indexed
     && (selection === null || indexed.alignment === selection)
     && entry.source.url === indexed.sourceUrl
     && isReviewedCatalogEntry(entry));
 }
 
+function matchesNamedMonster(entry, selection) {
+  return matchesReviewedMonsterAlignment(entry, namedMonstersById.get(entry.id), selection);
+}
+
 function matchesAlignment(entry, selection) {
-  if (namedMonstersById.has(entry.id)) return matchesNamedMonster(entry, selection);
+  const supplemental = namedMonstersById.get(entry.id) ?? frozenSickAlignmentsById.get(entry.id);
+  if (supplemental) return matchesReviewedMonsterAlignment(entry, supplemental, selection);
   const indexed = alignmentsById.get(entry.id);
   if (!indexed) return false;
   const {kind, values} = indexed.alignment;
