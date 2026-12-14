@@ -65,8 +65,13 @@ test('Fighter level six selects a reviewed feat with an unmet prerequisite, pers
   assert.throws(() => store.exportActive(12), { status: 409 });
   for (const version of [13, 14, 15, 16]) {
     const file = store.exportActive(version);
+    const expected = lookup(store)(grapplerId);
+    assert.deepEqual(file.catalog.entries.filter(entry => entry.id === grapplerId), [expected]);
+    assert.ok(expected.links.length > 0);
+    for (const id of expected.links) assert.ok(file.catalog.entries.some(entry => entry.id === id));
     const imported = receiver.importActive({ mutationId: randomUUID(), expectedRevision: receiver.read().revision, destination: 'new-campaign', file });
     assert.deepEqual(imported.classFeats, repeat.classFeats);
+    assert.deepEqual(receiver.catalog.lookup(new URLSearchParams({id:grapplerId})).entry, expected);
     assert.deepEqual(imported.advancement, repeat.advancement);
     assert.deepEqual(receiver.exportActive(version).advancement, file.advancement);
   }
@@ -75,6 +80,37 @@ test('Fighter level six selects a reviewed feat with an unmet prerequisite, pers
   const before = receiver.read();
   assert.throws(() => receiver.importActive({ mutationId: randomUUID(), expectedRevision: before.revision, destination: 'new-campaign', file: bad }), { status: 422 });
   assert.deepEqual(receiver.read(), before);
+});
+
+test('v16 rejects an edited feat snapshot but still imports older files with only the recorded feat ID', t => {
+  const store = openStore(':memory:', { classAdvancement: true, featWrites: true });
+  const receiver = openStore(':memory:', { classAdvancement: true, featWrites: true });
+  t.after(() => { store.close(); receiver.close(); });
+  prepare(store);
+  install(store);
+  const original = store.advanceCharacter(advancement(store, { feat: { catalogId: grapplerId } }));
+  const file = store.exportActive(16);
+  const change = structuredClone(file);
+  const record = change.catalog.entries.find(entry => entry.id === grapplerId);
+  assert.ok(record);
+  record.text = 'Вымышленная локальная правка.';
+  const before = receiver.read();
+  const importFile = file => receiver.importActive({mutationId:randomUUID(), expectedRevision:receiver.read().revision, destination:'new-campaign', file});
+  assert.throws(() => importFile(change), { status: 422 });
+  assert.deepEqual(receiver.read(), before);
+  assert.throws(() => lookup(receiver)(grapplerId), { status: 404 });
+
+  const previous = {...file,catalog:{schemaVersion:1,entries:[]}};
+  const restored = importFile(previous);
+  assert.deepEqual(restored.classFeats, original.classFeats);
+  assert.deepEqual(receiver.exportActive(16).catalog.entries, []);
+
+  receiver.catalog.importEntries({schemaVersion:1,entries:[{...record,links:[]}]},{apply:true});
+  const withLocalCard = receiver.read();
+  assert.throws(() => importFile(file), {status:409});
+  assert.deepEqual(receiver.read(),withLocalCard);
+  assert.equal(lookup(receiver)(grapplerId).text,record.text);
+  assert.deepEqual(receiver.exportActive(16).catalog.entries,[]);
 });
 
 test('missing and personal same-ID cards fail the canonical command but the manual choice is available', t => {

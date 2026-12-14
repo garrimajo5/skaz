@@ -62,7 +62,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { AppError, seed, validateState } from './state.mjs';
 import CoinWallet from '../client/coin-wallet.js';
-import { createCatalog, isKnownBundledUpgrade,isReviewedCatalogEntry } from './catalog.mjs';
+import { createCatalog, isKnownBundledUpgrade, isReviewedCatalogEntry } from './catalog.mjs';
 import { validateChargeCommand, changeCharges, setupInventory, validateInventoryQuantity, readInventory, addInventory, removeInventory, validateInventoryUndo, undoInventory, requiresChargeV15, hasChargeV15Data } from './inventory.mjs';
 import { setupSessions, validateSession, startSession, listSessions, readSession } from './sessions.mjs';
 import { migrateEntities, readEntities, writeEntities, joinState, contextIds, createGame, selectGame, listGames } from './entities.mjs';
@@ -299,8 +299,15 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       if (version === 2 && spellbook.length) throw new AppError(409, 'Список заклинаний требует экспорт v3 или SQLite backup');
       const entries = new Map();
       const snapshots=new Map([...inventory,...spellbook].map(item=>[item.catalogId,item.entry]));
-      const pending = [...snapshots.keys(), ...(classGraph?multiclassCatalogRoots(classGraph):[])];
       const lookup = db.prepare('SELECT entry_json FROM catalog_entries WHERE id=?');
+      for (const {catalogId} of current.classFeats ?? []) {
+        if (!catalogId || snapshots.has(catalogId)) continue;
+        const row = lookup.get(catalogId);
+        if (!row) continue;
+        const entry = JSON.parse(row.entry_json);
+        if (isReviewedCatalogEntry(entry)) snapshots.set(catalogId, entry);
+      }
+      const pending = [...snapshots.keys(), ...(classGraph?multiclassCatalogRoots(classGraph):[])];
       while (pending.length) {
         const id = pending.pop();
         if (entries.has(id)) continue;
