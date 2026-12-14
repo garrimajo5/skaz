@@ -64,6 +64,31 @@ function writeClassGraph(db,characterId,graph) {
  for(const row of graph.spells)spells.run(characterId,row.catalogId,row.sourceKey,row.classKey,row.state);
 }
 
+function hasExactFields(value,fields) {
+ return value&&typeof value==='object'&&!Array.isArray(value)
+   &&Object.keys(value).length===fields.length&&fields.every(key=>Object.hasOwn(value,key));
+}
+
+// A proposed envelope for this rehearsal, outside the application import.
+function parseDraftEnvelope(file) {
+ if(!hasExactFields(file,['app','schemaVersion','game','classGraph'])
+   ||file.app!=='skaz-multiclass-transfer-draft'
+   ||file.schemaVersion!==1||file.game?.schemaVersion!==16)throw new Error('Unsupported multiclass transfer draft');
+ const rowFields={
+  classes:['key','classId','manualName','level','confirmed'],
+  events:['key','classKey','classBefore','classAfter','heroBefore','heroAfter'],
+  feats:['eventKey','catalogId'],
+  spells:['catalogId','sourceKey','classKey','state'],
+ };
+ const {classGraph}=file;
+ if(!hasExactFields(classGraph,['firstClassKey',...Object.keys(rowFields)])
+   ||!(classGraph.firstClassKey===null||typeof classGraph.firstClassKey==='string')
+   ||Object.entries(rowFields).some(([key,fields])=>
+      !Array.isArray(classGraph[key])||classGraph[key].some(row=>!hasExactFields(row,fields))))
+   throw new Error('Invalid class graph shape');
+ return {game:validateTransfer(file.game),graph:classGraph};
+}
+
 // The graph is a rehearsal input, not a new game file version. This uses the
 // same write primitive as the live import, with an explicit caller-owned transaction.
 function rehearseComposedImport(db,payload,graph,viewId,mutationId) {
@@ -241,7 +266,18 @@ try{
  assert.deepEqual(classGraph(db,destination),sourceGraph);
  assert.deepEqual(classGraph(db,foe),sourceGraph);
  assert.throws(()=>validateTransfer({...secondReopened,classGraph:portableGraph}),{status:422});
- const gamePayload=validateTransfer(secondReopened);
+ const envelope={app:'skaz-multiclass-transfer-draft',schemaVersion:1,game:secondReopened,classGraph:portableGraph};
+ const roundTrip=JSON.parse(JSON.stringify(envelope));
+ assert.throws(()=>validateTransfer(roundTrip),{status:422});
+ assert.throws(()=>parseDraftEnvelope({...roundTrip,schemaVersion:2}),/Unsupported/);
+ assert.throws(()=>parseDraftEnvelope({...roundTrip,game:{...roundTrip.game,schemaVersion:15}}),/Unsupported/);
+ assert.throws(()=>parseDraftEnvelope({...roundTrip,externalCharacter:foe}),/Unsupported/);
+ assert.throws(()=>parseDraftEnvelope({...roundTrip,classGraph:{...portableGraph,characterId:foe}}),/Invalid class graph shape/);
+ const classRows=portableGraph.classes.map(row=>({...row,characterId:foe}));
+ assert.throws(()=>parseDraftEnvelope({...roundTrip,classGraph:{...portableGraph,classes:classRows}}),/Invalid class graph shape/);
+ assert.throws(()=>parseDraftEnvelope({...roundTrip,classGraph:{...portableGraph,spells:null}}),/Invalid class graph shape/);
+ assert.throws(()=>parseDraftEnvelope({...roundTrip,game:{...roundTrip.game,source:{...roundTrip.game.source,revision:-1}}}),{status:422});
+ const {game:gamePayload,graph:validatedGraph}=parseDraftEnvelope(roundTrip);
  const composedView='synthetic-multiclass-composed';
  const previousCounts=importRowCounts(db);
  const previousSelection=activeSelection(db,secondViewId);
@@ -256,7 +292,7 @@ try{
  assert.equal(activeSelection(db,composedView),undefined);
  assert.deepEqual(workspace(),previousWorkspace);
  assert.deepEqual(importRowCounts(db),previousCounts);
- const ids=rehearseComposedImport(db,gamePayload,portableGraph,composedView,failedMutation);
+ const ids=rehearseComposedImport(db,gamePayload,validatedGraph,composedView,failedMutation);
  assert.equal(workspace().revision,previousWorkspace.revision+1);
  const receipt=db.prepare('SELECT after_json FROM context_changes WHERE mutation_id=?').get(failedMutation);
  assert.deepEqual(JSON.parse(receipt.after_json),ids);
@@ -285,6 +321,7 @@ try{
  console.log('The game import allocated a new character. A separate experimental graph transfer preserved all local keys, and a cross-character link left the destination graph empty.');
  console.log('Composed import rolls back the new game, item quantities and both existing and new view selections when the last graph link fails.');
  console.log('After one successful transaction the recreated state, inventory and class graph survive reopening. The live v16 rejects a classGraph field and remains unchanged.');
+ console.log('A private draft envelope preserves the unchanged v16 payload and rejects unknown envelope versions, external character IDs and a malformed game.');
 }finally{
  reopened?.close();
  db?.close();
