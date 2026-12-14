@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { reviewedFeatReferences } from './catalog.mjs';
 import { AppError } from './state.mjs';
@@ -19,6 +20,8 @@ function manualName(value) {
 function findReference(catalogId) {
   if (typeof catalogId === 'string') return reviewedFeatReferences().find(entry => entry.id === catalogId);
 }
+
+const referenceVersion = entry => createHash('sha256').update(JSON.stringify(entry)).digest('hex');
 
 function hasCheckedEntry(reference, lookup) {
   if (!lookup) return false;
@@ -44,10 +47,14 @@ export function featOriginFromChoice(choice, lookup) {
   const agreement = Object.hasOwn(choice, 'agreedWithGm') ? ['agreedWithGm'] : [];
   const agreedWithGm = choice.agreedWithGm ?? false;
   if (agreement.length && typeof choice.agreedWithGm !== 'boolean') fail(422, 'Неверная отметка согласования черты.');
-  if (exact(choice, ['catalogId', ...agreement])) {
+  const versioned = Object.hasOwn(choice, 'referenceVersion');
+  if (exact(choice, ['catalogId', ...agreement, ...(versioned ? ['referenceVersion'] : [])])) {
     const reference = findReference(choice.catalogId);
     if (!reference) fail(422, 'Черта отсутствует в проверенном справочнике 2014.');
-    if (!hasCheckedEntry(reference, lookup)) {
+    if (versioned && (typeof choice.referenceVersion !== 'string' || !/^[a-f0-9]{64}$/u.test(choice.referenceVersion))) {
+      fail(422, 'Неверная версия проверенной черты.');
+    }
+    if (!hasCheckedEntry(reference, lookup) || (versioned && choice.referenceVersion !== referenceVersion(reference))) {
       fail(409, 'Проверенная карточка изменилась или недоступна. Обнови список либо введи название вручную.');
     }
     return { catalogId: reference.id, agreedWithGm };
@@ -96,6 +103,6 @@ export function advancementFeatOptions(current, lookup) {
           ? 'Эту черту можно взять повторно для другого типа урона. Сверь уже выбранные типы с листом.'
           : 'Эта черта уже записана. Обычно её берут один раз. Проверь, согласовано ли взять её повторно.');
       }
-      return { id: entry.id, name: entry.name, text: entry.text, source: entry.source, warnings, ...(requirement ? { requirement } : {}) };
+      return { id: entry.id, name: entry.name, text: entry.text, source: entry.source, referenceVersion: referenceVersion(entry), warnings, ...(requirement ? { requirement } : {}) };
   });
 }

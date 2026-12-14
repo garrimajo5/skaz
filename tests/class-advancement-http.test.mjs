@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {randomUUID} from 'node:crypto';
+import {createHash,randomUUID} from 'node:crypto';
 import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 import {reviewedFeatReferences} from '../server/catalog.mjs';
@@ -102,6 +102,55 @@ test('protected advancement plans offer the full feat catalog only at each class
    assert.equal(f.store.read().revision,before.revision,context);
   }
  }
+});
+
+
+test('preview and apply reject a different edition of the same installed feat without writing',async t=>{
+ const f=await fixture(t,{featWrites:true});
+ f.store.catalog.installBundled({version:f.store.catalog.previewBundled().version});
+ const id='legacy:2014:mechanic:feat-grappler';
+ const reference=reviewedFeatReferences().find(entry=>entry.id===id);
+ f.store.catalog.importEntries({schemaVersion:1,entries:[reference]},{apply:true,withBundledLinks:true});
+ f.store.saveCharacterSheet(f.command({sheet:{ruleset:'5e-2014',ancestry:'',className:'fighter',subclass:'',level:5,counters:[]}}));
+ const before=f.store.read();
+ const view=await (await f.request(prefix+'plan?classId=fighter')).json();
+ const option=view.featOptions.find(item=>item.id===id);
+ const expected=createHash('sha256').update(JSON.stringify(reference)).digest('hex');
+ const oldEdition={...reference,text:'Previously viewed synthetic text. '+reference.text};
+ const stale=createHash('sha256').update(JSON.stringify(oldEdition)).digest('hex');
+ assert.notEqual(stale,expected);
+ assert.equal(option.referenceVersion,expected);
+ const choiceId=view.plan.choices.find(row=>row.kind==='ability-score-improvement-or-feat').id;
+ const make=extras=>f.command({classId:'fighter',fromLevel:5,hpMethod:'fixed',hpRoll:null,
+  choices:{[choiceId]:{feat:{catalogId:id,agreedWithGm:true,...extras}}},reviewedFeatures:view.plan.requiresFeatureReview});
+ const staleCommand=make({referenceVersion:stale});
+ const goodCommand=make({referenceVersion:expected});
+ for(const route of ['preview','apply']){
+  const staleResponse=await f.request(prefix+route,staleCommand);
+  assert.equal(staleResponse.status,409);
+  assert.match((await staleResponse.json()).error,/карточка изменилась/i);
+  assert.equal((await f.request(prefix+route,make({referenceVersion:null}))).status,422);
+  assert.equal((await f.request(prefix+route,make({name:'Другая черта',referenceVersion:expected}))).status,422);
+  assert.deepEqual(f.store.read(),before);
+ }
+ assert.equal((await f.request(prefix+'preview',make({}))).status,200);
+ const preview=await (await f.request(prefix+'preview',goodCommand)).json();
+ assert.deepEqual(preview.feat,{catalogId:id,agreedWithGm:true});
+ assert.deepEqual(f.store.read(),before);
+
+ const applied=await f.request(prefix+'apply',goodCommand);
+ assert.equal(applied.status,200);
+ const result=await applied.json();
+ assert.equal(result.revision,before.revision+1);
+ assert.deepEqual(result.advancement.events[0].feat,preview.feat);
+ assert.equal(result.classFeats.length,1);
+ const replay=await (await f.request(prefix+'apply',goodCommand)).json();
+ assert.equal(replay.replayed,true);
+ assert.equal(replay.revision,result.revision);
+ const changed=structuredClone(goodCommand);
+ changed.choices[choiceId].feat.referenceVersion=stale;
+ assert.equal((await f.request(prefix+'apply',changed)).status,409);
+ assert.equal(f.store.read().revision,result.revision);
 });
 
 test('invalid hit rolls identify the field without changing the saved character',async t=>{
