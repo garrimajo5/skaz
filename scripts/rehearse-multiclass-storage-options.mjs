@@ -4,6 +4,7 @@ import {readFile,mkdtemp,rm,rmdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
+import {isDeepStrictEqual} from 'node:util';
 
 import {openStore} from '../server/store.mjs';
 import {templateStats} from '../server/character-stats.mjs';
@@ -166,6 +167,30 @@ function normalizeDraftGraph(graph) {
 
 const draftGraphDigest=graph=>createHash('sha256').update(JSON.stringify(graph)).digest('hex');
 
+function draftLegacyClassGraph(file,{confirmed,classId,classKey},restored) {
+ if(confirmed!==true)return null;
+ const {advancement,characterSheet}=validateTransfer(file);
+ if(file.source.context.characterId!==restored.context.characterId
+  ||file.source.revision!==restored.revision
+  ||!isDeepStrictEqual(advancement,restored.advancement)
+  ||!isDeepStrictEqual(characterSheet,restored.characterSheet))throw new Error('Legacy history differs from the restored character');
+ if(!advancement)return null;
+ if(advancement.classId!==classId||recognizedSheetClass(characterSheet?.className)?.slug!==classId
+  ||characterSheet.level!==advancement.level)throw new Error('Confirmed class does not match the legacy history');
+ const events=[],feats=[];
+ for(const {level,feat}of advancement.events){
+  const key='legacy-level-'+level;
+  events.push({key,classKey,classBefore:level-1,classAfter:level,heroBefore:level-1,heroAfter:level});
+  if(feat)feats.push({eventKey:key,origin:structuredClone(feat)});
+ }
+ const graph={
+  classes:[{key:classKey,classId,manualName:null,level:advancement.level,confirmed:1}],
+  firstClassKey:null,events,feats,spells:[],
+ };
+ validateDraftGraph(graph);
+ return graph;
+}
+
 const classTables=new Set(classList().map(({slug})=>slug));
 
 // Only probes the class-table choice. Other multiclass calculations are out of scope.
@@ -241,8 +266,14 @@ try{
  store.catalog.importEntries(feats,{apply:true,withBundledLinks:true});
  store.saveCharacterStats({...game(store),stats:{...templateStats,abilities:{...templateStats.abilities,str:10}}});
  store.saveCharacterSheet({...game(store),sheet:{ruleset:'5e-2014',ancestry:'',className:'fighter',subclass:'',level:5,counters:[]}});
- store.advanceCharacter({...game(store),classId:'fighter',fromLevel:5,hpMethod:'fixed',hpRoll:null,
-  choices:{'fighter:6:ability-score-improvement-or-feat':{feat:{catalogId:feat}}},reviewedFeatures:previewClassLevel({classId:'fighter',fromLevel:5,toLevel:6,constitution:store.read().characterStats.abilities.con}).requiresFeatureReview});
+ const formerManualOrigin={name:'Страж мостов',agreedWithGm:true};
+ for(const [fromLevel,origin]of [[5,{catalogId:feat}],[6,null],[7,formerManualOrigin]]){
+  const plan=previewClassLevel({classId:'fighter',fromLevel,toLevel:fromLevel+1,
+   constitution:store.read().characterStats.abilities.con});
+  store.advanceCharacter({...game(store),classId:'fighter',fromLevel,hpMethod:'fixed',hpRoll:null,
+   choices:origin?{['fighter:'+(fromLevel+1)+':'+ASI_CHOICE]:{feat:origin}}:{},
+   reviewedFeatures:plan.requiresFeatureReview});
+ }
  const sourceContext=store.read().context;
  const foe=randomUUID();
  store.createCharacter({...game(store),campaignId:sourceContext.campaignId,characterId:foe,template:'bard5-demo',
@@ -264,6 +295,11 @@ try{
  store.close();store=null;
  const signature=await hash(original);
  await privateDatabaseBackup(original,copy);
+ reopened=openStore(copy,options);
+ const restoredLegacy=reopened.read();
+ const restoredWithoutLedger=reopened.forView(secondViewId).read();
+ assert.deepEqual(restoredLegacy,before);
+ reopened.close();reopened=null;
  db=new DatabaseSync(copy);
  db.exec(`
    CREATE TABLE rehearsal_classes (
@@ -304,7 +340,41 @@ try{
  `);
  const a=sourceContext.characterId,b=foe;
  const add=db.prepare('INSERT INTO rehearsal_classes VALUES (?,?,?,?,?,?)');
- add.run(a,'legacy-warrior','fighter',null,6,1);
+ const classChoice={classId:'fighter',classKey:'legacy-warrior'};
+ const emptyLegacyGraph=classGraph(db,a);
+ const confirmClass={...classChoice,confirmed:true};
+ assert.equal(draftLegacyClassGraph(exported,{...classChoice,confirmed:false},restoredLegacy),null);
+ assert.equal(draftLegacyClassGraph(secondExported,confirmClass,restoredWithoutLedger),null);
+ assert.throws(()=>draftLegacyClassGraph(exported,{...confirmClass,classId:'rogue'},restoredLegacy),
+  /does not match the legacy history/);
+ const wrongStep=structuredClone(exported);
+ wrongStep.advancement.events.find(event=>event.level===7).feat=catalogOrigin;
+ assert.throws(()=>draftLegacyClassGraph(wrongStep,confirmClass,restoredLegacy),{status:422});
+ const changedOrigin=structuredClone(exported);
+ changedOrigin.advancement.events.find(event=>event.level===6).feat.catalogId='legacy:2014:mechanic:feat-alert';
+ assert.doesNotThrow(()=>validateTransfer(changedOrigin));
+ assert.throws(()=>draftLegacyClassGraph(changedOrigin,confirmClass,restoredLegacy),/differs from the restored character/);
+ const wrongRevision=structuredClone(exported);
+ wrongRevision.source.revision++;
+ assert.throws(()=>draftLegacyClassGraph(wrongRevision,confirmClass,restoredLegacy),/differs from the restored character/);
+ assert.throws(()=>draftLegacyClassGraph(secondExported,confirmClass,restoredLegacy),/differs from the restored character/);
+ assert.throws(()=>draftLegacyClassGraph(exported,{...confirmClass,classKey:''},restoredLegacy),/Invalid class row/);
+ assert.deepEqual(classGraph(db,a),emptyLegacyGraph);
+ const originalLegacyExport=structuredClone(exported);
+ const existingGraph=draftLegacyClassGraph(exported,confirmClass,restoredLegacy);
+ assert.equal(existingGraph.firstClassKey,null);
+ assert.deepEqual(existingGraph.spells,[]);
+ assert.deepEqual(existingGraph.classes,[{key:'legacy-warrior',classId:'fighter',manualName:null,level:8,confirmed:1}]);
+ assert.deepEqual(existingGraph.events.map(event=>[event.classBefore,event.classAfter,event.heroBefore,event.heroAfter]),
+  [[5,6,5,6],[6,7,6,7],[7,8,7,8]]);
+ assert.deepEqual(existingGraph.feats,[
+  {eventKey:'legacy-level-6',origin:catalogOrigin},
+  {eventKey:'legacy-level-8',origin:formerManualOrigin},
+ ]);
+ assert.deepEqual(exported,originalLegacyExport);
+ inWriteTransaction(db,()=>writeClassGraph(db,a,existingGraph));
+ assert.throws(()=>inWriteTransaction(db,()=>writeClassGraph(db,a,existingGraph)),/UNIQUE/);
+ assert.deepEqual(classGraph(db,a),existingGraph);
  add.run(b,'origin-wizard','wizard',null,6,1);
  add.run(b,'origin-artificer','artificer',null,3,1);
  add.run(b,'unknown-ranger','ranger',null,null,0);
@@ -313,7 +383,7 @@ try{
  assert.throws(()=>add.run(b,'invalid-zero','rogue',null,0,1),/CHECK/);
  assert.throws(()=>add.run(b,'another-wizard','wizard',null,2,1),/UNIQUE/);
  const first=db.prepare('INSERT INTO rehearsal_origin VALUES (?,?)');
- assert.throws(()=>first.run(a,'origin-wizard'),/FOREIGN KEY/);
+ assert.throws(()=>db.prepare('UPDATE rehearsal_origin SET first_class_key=? WHERE character_id=?').run('origin-wizard',a),/FOREIGN KEY/);
  first.run(b,'origin-wizard');
  const event=db.prepare('INSERT INTO rehearsal_events VALUES (?,?,?,?,?,?,?)');
  const take=db.prepare('INSERT INTO rehearsal_feats VALUES (?,?,?)');
@@ -332,8 +402,9 @@ try{
   assert.throws(()=>link.run(b,shield,'forged','legacy-warrior','prepared'),/FOREIGN KEY/);
  }finally{db.exec('ROLLBACK');}
  assert.equal(db.prepare('SELECT class_level FROM rehearsal_classes WHERE class_key=?').get('origin-artificer').class_level,3);
- assert.equal(db.prepare('SELECT count(*) n FROM rehearsal_events').get().n,0);
- assert.equal(db.prepare('SELECT count(*) n FROM rehearsal_feats').get().n,0);
+ assert.equal(db.prepare('SELECT count(*) n FROM rehearsal_events WHERE character_id=?').get(b).n,0);
+ assert.equal(db.prepare('SELECT count(*) n FROM rehearsal_feats WHERE character_id=?').get(b).n,0);
+ assert.deepEqual(classGraph(db,a),existingGraph);
  db.exec('BEGIN');
  try{
   db.prepare('UPDATE rehearsal_classes SET class_level=4 WHERE character_id=? AND class_key=?').run(b,'origin-artificer');
@@ -368,6 +439,7 @@ try{
  reopened.close();reopened=null;
 
  db=new DatabaseSync(copy);
+ assert.deepEqual(classGraph(db,a),existingGraph);
  const sourceGraph=classGraph(db,foe);
  const portableGraph=JSON.parse(JSON.stringify(sourceGraph));
  assert.equal(portableGraph.firstClassKey,'origin-wizard');
@@ -558,6 +630,7 @@ try{
  console.log('The game import allocated a new character. A separate experimental graph transfer preserved all local keys, and a cross-character link left the destination graph empty.');
  console.log('Composed import rolls back the new game, item quantities and both existing and new view selections when the last graph link fails.');
  console.log('After one successful transaction the recreated state, inventory and class graph survive reopening. The live v16 rejects a classGraph field and remains unchanged.');
+ console.log('Explicitly connecting a legacy class preserved both earlier feats and only the recorded levels; the normal v16 export and game state remained unchanged.');
  console.log('The class-table probe uses the selected class step for feat choices and leaves unverified levels and classes on the manual path.');
  console.log('Graph normalization keeps the same digest after reordering, changes it on authored choices, and rejects duplicate level transitions.');
  console.log('The draft includes the referenced feat and spell snapshots, rejects missing or altered feat cards and missing or wrongly typed spell cards, and preserves both manual choices without a feat snapshot.');
