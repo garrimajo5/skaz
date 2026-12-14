@@ -1013,6 +1013,7 @@ test('the selected feat requirement is announced without moving focus and remain
  const notice=walk(e.root).find(node=>node.role==='status'&&walk(node).some(part=>part.textContent===requirement));
  assert.ok(notice);
  assert.equal(e.document.activeElement,picker);
+ assert.equal(walk(e.root).find(node=>node.tagName==='summary')?.textContent,option.name.ru);
  assert.equal(walk(e.root).filter(node=>node.textContent===requirement).length,1);
  assert.ok(walk(e.root).some(node=>node.textContent===description));
  await e.button('Проверить повышение').onclick();

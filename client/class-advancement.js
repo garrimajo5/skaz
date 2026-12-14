@@ -153,7 +153,7 @@ el('p','Подтверждается прежний покровитель Ис�
      ? reference.text.slice(reference.requirement.length).trimStart() : reference.text;
     const paragraphs=description.split(/\n\s*\n/);
     const details=el('details',undefined,help);details.open=true;
-    el('summary','Описание и условия',details);
+    el('summary',reference.name.ru,details).className='advancement-feat-heading';
     for(const paragraph of paragraphs)el('p',paragraph,details);
     el('p',reference.source.title+' · '+reference.source.version,details).className='small';
    };
