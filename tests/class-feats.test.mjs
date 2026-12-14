@@ -190,6 +190,84 @@ test('pausing acquisition still allows replay of a previously accepted feat tran
   } finally { paused.close(); }
 });
 
+test('protected v16 import preserves both manual feat choices and only the owner can replay while acquisition is paused', t => {
+  const directory = mkdtempSync(join(tmpdir(), 'skaz-manual-feat-protected-import-'));
+  const filename = join(directory, 'restored.sqlite');
+  const source = openStore(':memory:', { classAdvancement: true, featWrites: true });
+  const receiver = openStore(filename, { classAdvancement: true, featWrites: true });
+  const ownerId = 'synthetic-manual-feat-owner';
+  const otherId = 'synthetic-manual-feat-neighbor';
+  const viewId = 'manual-feat-import-window';
+  t.after(() => { source.close(); rmSync(directory, { recursive: true, force: true }); });
+
+  let request, saved, otherBefore;
+  const manualChoices = [
+    { name: 'Страж мостов', agreedWithGm: false },
+    { name: 'Знак ветра', agreedWithGm: true },
+  ];
+  try {
+    prepare(source);
+    source.advanceCharacter(advancement(source, { feat: manualChoices[0] }));
+    source.advanceCharacter(advancement(source));
+    source.advanceCharacter(advancement(source, { feat: manualChoices[1] }));
+    const file = source.exportActive(16);
+    assert.deepEqual(file.advancement.events.filter(event => event.feat).map(({feat}) => feat), manualChoices);
+    assert.equal(file.catalog.entries.length, 0);
+
+    const first = receiver.read();
+    receiver.access.apply({ action: 'bootstrap-owner', userId: ownerId, displayName: 'Synthetic owner',
+      campaignId: first.context.campaignId, characterId: first.context.characterId });
+    const second = receiver.createCampaign({ mutationId: randomUUID(), expectedRevision: first.revision,
+      state: { ...first.state, profile: { ...first.state.profile, name: 'Вымышленный сосед' } } });
+    receiver.access.apply({ action: 'bootstrap-owner', userId: otherId, displayName: 'Synthetic neighbor',
+      campaignId: second.context.campaignId, characterId: second.context.characterId });
+
+    const owner = receiver.forUser(ownerId, viewId, { write: true });
+    const other = receiver.forUser(otherId, viewId, { write: true });
+    otherBefore = other.read();
+    request = { mutationId: randomUUID(), expectedRevision: owner.read().revision, destination: 'new-campaign', file };
+    saved = owner.importActive(request);
+    assert.equal(saved.revision, request.expectedRevision + 1);
+    assert.deepEqual(saved.classFeats, manualChoices.map((feat, index) => ({
+      ...feat, classId: 'fighter', classLevel: index === 0 ? 6 : 8, catalogId: null,
+    })));
+    assert.deepEqual(other.read().context, otherBefore.context);
+    assert.deepEqual(other.read().state, otherBefore.state);
+  } finally { receiver.close(); }
+
+  const paused = openStore(filename, { classAdvancement: true });
+  try {
+    const owner = paused.forUser(ownerId, viewId, { write: true });
+    assert.equal(owner.read().advancementFeatsEnabled, undefined);
+    const replay = owner.importActive(request);
+    assert.equal(replay.replayed, true);
+    assert.equal(replay.revision, saved.revision);
+    assert.deepEqual(replay.affectedContext, saved.affectedContext);
+    assert.deepEqual(replay.classFeats, saved.classFeats);
+    assert.deepEqual(owner.exportActive(16).advancement, request.file.advancement);
+    assert.equal(owner.history().filter(row => row.mutationId === request.mutationId).length, 1);
+
+    const changed = structuredClone(request);
+    changed.file.advancement.events.find(event => event.feat).feat.agreedWithGm = true;
+    const before = owner.read();
+    assert.throws(() => owner.importActive(changed), { status: 409 });
+    assert.throws(() => owner.importActive({
+      ...request, mutationId: randomUUID(), expectedRevision: before.revision,
+    }), { status: 403 });
+    assert.throws(() => paused.forUser(ownerId, 'manual-feat-other-window', { write: true }).importActive(request), { status: 409 });
+    assert.throws(() => paused.forUser(ownerId, viewId).importActive(request), { status: 403 });
+
+    const other = paused.forUser(otherId, viewId, { write: true });
+    assert.throws(() => other.importActive(request), { status: 404 });
+    assert.throws(() => other.selectContext({
+      mutationId: randomUUID(), expectedRevision: other.read().revision, context: saved.context,
+    }), { status: 404 });
+    assert.deepEqual(other.read().context, otherBefore.context);
+    assert.deepEqual(other.read().state, otherBefore.state);
+    assert.deepEqual(owner.read(), before);
+  } finally { paused.close(); }
+});
+
 test('campaign and ancestry prerequisites are displayed from the checked reference, and elemental repeat stays available', t => {
   const store = openStore(':memory:', { classAdvancement: true, featWrites: true });
   t.after(() => store.close());
