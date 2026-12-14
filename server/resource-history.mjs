@@ -47,7 +47,15 @@ export function inverseResource(db,current,target){
  if(db.prepare('SELECT 1 FROM changes c LEFT JOIN resource_changes r ON r.mutation_id=c.mutation_id WHERE c.revision>? AND r.mutation_id IS NULL LIMIT 1').get(row.revision))throw new AppError(409,'После действия были другие правки. Нужна ручная сверка');
  const balance=resourceBalance(db,current,value.resource),delta=value.before-value.after;
  const later=db.prepare('SELECT r.data_json FROM changes c JOIN resource_changes r ON r.mutation_id=c.mutation_id WHERE c.revision>?').all(row.revision).map(r=>JSON.parse(r.data_json));
- if(later.some(r=>r.context.characterId===current.context.characterId&&Health.overlaps(r.resource,value.resource)&&(['health','cast'].includes(r.resource.kind)||['health','cast'].includes(value.resource.kind))))throw new AppError(409,'После действия менялось здоровье. Нужна сверка');
+ const conflict=later.find(r=>r.context.characterId===current.context.characterId&&Health.overlaps(r.resource,value.resource)&&(['health','cast'].includes(r.resource.kind)||['health','cast'].includes(value.resource.kind)));
+ if(conflict){
+  const messages={
+   health:'После этого действия менялось здоровье. Проверь его состояние.',
+   hp:'После этого действия менялось здоровье. Проверь его состояние.',
+   cast:'Позже появилась другая запись о сотворении. Проверь историю и остаток ресурсов.',
+  };
+  throw new AppError(409,messages[conflict.resource.kind]??'После этого действия менялся связанный ресурс. Проверь его остаток.');
+ }
  if(value.resource.kind==='cast'){
   try{Casting.restore(current,value.casting);}catch(error){throw new AppError(409,error.message);}
   if(value.casting.cost===null&&!value.casting.changesFocus)throw new AppError(409,'Заговор не изменил ресурсы');
