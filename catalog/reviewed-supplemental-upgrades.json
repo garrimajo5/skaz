@@ -244,5 +244,23 @@
     "fromSha256": "15481f7640a9393e197784a0340aed39cb0e916f2dcf0161fe79665df681882d",
     "toSha256": "eb1abc239c2da0f01f1f7914de67b314a52fec42730e58e2a359727ee799469e",
     "reason": "Open the named 2014 spells from the published feat: Cartomancer"
+  },
+  {
+    "id": "legacy:2014:mechanic:feat-rune-shaper",
+    "fromSha256": "9583ee16fc5b1740b7f381ea21c528d85287794c2c0479097e66bd0da51075ec",
+    "toSha256": "f636884ca912f77958a95904bdd9423fe8386bf2fda9129dddff2c73497ce570",
+    "reason": "Open the named 2014 spells from the published feat: Rune Shaper"
+  },
+  {
+    "id": "legacy:2014:mechanic:feat-divinely-favored",
+    "fromSha256": "0a657984beb28f2eaeec22ecc0a033d5f58721e82106251140a9b8fe9fb31371",
+    "toSha256": "966917f926e68f4323fb5fe1cd209eddd766eb3db8800efdef110d6fe43317c9",
+    "reason": "Open the named 2014 spells from the published feat: Divinely Favored"
+  },
+  {
+    "id": "legacy:2014:mechanic:feat-outlands-envoy",
+    "fromSha256": "38ee8483604a70adfe0f1b213e093b2e4494b79ad63b9196433a6a16a12b4ea6",
+    "toSha256": "5fcb1e32961ce2a71294f09b95bb286ed24e37cf08ffe4d1bba3c9979cd8d15b",
+    "reason": "Open the named 2014 spells from the published feat: Outlands Envoy"
   }
 ]
