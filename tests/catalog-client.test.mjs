@@ -687,8 +687,10 @@ test('a saved feat uses the verified reader with sheet-specific success and fail
  assert.doesNotMatch(h.dialog(),/catalog-add-(?:spell|inventory)/);
  h.click('catalog-reference-back');assert.equal(returned,1);
  const missing=h.openReference(feat.id,()=>returned++,()=>true,options);
+ h.focusId('catalog-reference-back');
  h.requests[1].reject(new Error('offline'));await missing;
  assert.match(h.dialog(),/Черта остаётся в листе/);
+ assert.ok(h.movement.some(([type,id])=>type==='focus-id'&&id==='catalog-reference-back'));
  h.click('catalog-reference-back');assert.equal(returned,2);
 });
 
