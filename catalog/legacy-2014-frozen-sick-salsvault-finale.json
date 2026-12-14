@@ -6,8 +6,8 @@
       "ruleset": "5e-2014",
       "kind": "mechanic",
       "name": {
-        "ru": "Склад оживлённого оружия Салсволта",
-        "en": "Salsvault Animated Weapon Storage"
+        "ru": "Дверь склада оживлённого оружия Салсволта",
+        "en": "Entering Salsvault’s Animated Weapon Storage"
       },
       "source": {
         "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#S15AnimatedWeaponStorage",
@@ -16,19 +16,18 @@
         "usage": "original-summary",
         "terms": "Русское изложение проверено по открытому тексту издателя."
       },
-      "text": "Каменная дверь в S15 заперта. Пять летающих мечей лежат среди обломков и нападают на вошедших персонажей. Обломки оружия превращают пол в труднопроходимую местность. Любое существо, которое падает ничком в этой комнате, получает 2 (1к4) колющего урона. Ловушка на двери между S4 и S5 переносит существо в середину S15.",
+      "text": "Каменная дверь S15 заперта. Есть и другой путь в помещение: ловушка на двери между S4 и S5 переносит попавшее в неё существо в середину склада. Войдя внутрь, персонажи оказываются рядом с пятью летающими мечами. Правила атаки мечей, движения по обломкам и урона при падении собраны в связанной карточке пола.",
       "links": [
         "srd51:2014:monster:flying-sword",
-        "srd51:2014:mechanic:difficult-terrain",
-        "srd51:2014:mechanic:prone",
         "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-stone-objects",
-        "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-teleport-door"
+        "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-teleport-door",
+        "legacy:2014:mechanic:wildemount-frozen-sick-weapon-storage-floor"
       ],
       "mechanic": {
         "category": "exploration",
         "effects": [
-          "Пять летающих мечей нападают на вошедших персонажей.",
-          "При падении ничком в S15 существо получает 2 (1к4) колющего урона."
+          "Обычный вход через запертую каменную дверь.",
+          "Ловушка на двери между S4 и S5 переносит существо в середину S15."
         ]
       }
     },
