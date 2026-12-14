@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-infected-npcs",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Сроки Морозной хвори в приключении",
+        "en": "Frozen Sick: NPCs Infected with Frigid Woe"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#NPCsInfectedwithFrozenWoe",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), NPCs Infected with Frozen Woe; открытая глава сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытой главе Wizards of the Coast. Сроки относятся к перечисленным персонажам Frozen Sick."
+      },
+      "text": "У Ирвена и его семьи есть как минимум 60 дней до возможной смерти от Морозной хвори. У Хулил Лутан этот срок составляет минимум 30 дней, у Тулги Лутан — минимум 20. Это нижние границы. День смерти заранее не задан.\n\nВедущий может раз в 10 дней делать за этих персонажей спасброски от болезни или сам решить их судьбу. Поиск лекарства нужен, чтобы спасти семью Ирвена. Помогать ли сёстрам Лутан, решают герои. Заражённым героям отслеживай дни отдельно по общему правилу Морозной хвори. Порядок отправки найденного противоядия описан в карточке завершения приключения.",
+      "links": [
+        "legacy:2014:mechanic:wildemount-frozen-sick-frigid-woe",
+        "legacy:2014:monster:wildemount-hulil-lutan",
+        "legacy:2014:monster:wildemount-tulgi-lutan",
+        "legacy:2014:mechanic:wildemount-frozen-sick-conclusion"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Минимальные сроки до возможной смерти: семья Ирвена — 60 дней, Хулил — 30, Тулги — 20.",
+          "Для этих персонажей ведущий выбирает между спасбросками каждые 10 дней и решением их судьбы."
+        ]
+      }
+    }
+  ]
+}
