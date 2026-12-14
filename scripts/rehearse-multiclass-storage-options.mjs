@@ -91,10 +91,16 @@ function inWriteTransaction(db,work) {
 function checkConcurrentCabinetRead(path,userId,clientViewId,old) {
  const writer=new DatabaseSync(path);
  const readerDb=new DatabaseSync(path);
+ let protectedStore;
  try{
   writer.exec('PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON');
   assert.equal(writer.prepare('PRAGMA journal_mode').get().journal_mode,'wal');
   readerDb.exec('PRAGMA foreign_keys=ON');
+  protectedStore=openStore(path,{classAdvancement:true,featWrites:false});
+  const view=protectedStore.forUser(userId,clientViewId);
+  const oldExport=view.exportActive(16);
+  assert.equal(oldExport.source.revision,old.revision);
+  assert.equal(oldExport.state.hp,old.cabinet.state.hp);
   const characterId=old.context.characterId;
   const hp=old.cabinet.state.hp>0?old.cabinet.state.hp-1:old.cabinet.state.hp+1;
   let committed=false;
@@ -117,12 +123,38 @@ function checkConcurrentCabinetRead(path,userId,clientViewId,old) {
   expected.revision++;
   expected.cabinet.state.hp=hp;
   expected.draftGraph.spells.find(row=>row.sourceKey==='wizard-book').state='prepared';
-  assert.deepEqual(reader.read(),expected);
+  const fresh=reader.read();
+  assert.deepEqual(fresh,expected);
+  const newExport=view.exportActive(16);
+  assert.equal(newExport.source.revision,fresh.revision);
+  assert.equal(newExport.state.hp,fresh.cabinet.state.hp);
+  const beforeExports=importRowCounts(writer);
+  let lookups=0;
+  const lookup=id=>{
+   lookups++;
+   return view.catalog.lookup(new URLSearchParams({id})).entry;
+  };
+  assert.throws(()=>exportDraftView(held,newExport,'draft',lookup),{status:409});
+  assert.throws(()=>exportDraftView(fresh,oldExport,'draft',lookup),{status:409});
+  assert.equal(lookups,0);
+  for(const [projection,file] of [[held,oldExport],[fresh,newExport]]){
+   const exported=exportDraftView(projection,file,'draft',lookup);
+   assert.equal(exported.game.source.revision,projection.revision);
+   assert.equal(exported.game.state.hp,projection.cabinet.state.hp);
+   assert.deepEqual(exported.classGraph,projection.draftGraph);
+   const spellId=projection.draftGraph.spells.find(row=>row.sourceKey==='wizard-book').catalogId;
+   assert.equal(exported.game.catalog.entries.filter(row=>row.id===spellId).length,1);
+   assert.throws(()=>exportDraftView(projection,file,16,lookup),{status:409});
+  }
+  assert.ok(lookups>0);
+  assert.deepEqual(importRowCounts(writer),beforeExports);
+  assert.deepEqual(reader.read(),fresh);
   assert.equal(expected.draftGraph.spells.find(row=>row.sourceKey==='artillerist').state,'always-prepared');
   assert.equal(reader.permissions().character,false);
   assert.deepEqual(writer.prepare('PRAGMA integrity_check').all().map(row=>Object.values(row)[0]),['ok']);
   assert.deepEqual(writer.prepare('PRAGMA foreign_key_check').all(),[]);
  }finally{
+  protectedStore?.close();
   readerDb.close();
   writer.close();
  }
@@ -799,6 +831,7 @@ try{
  console.log('The class-table probe uses the selected class step for feat choices and leaves unverified levels and classes on the manual path.');
  console.log('The production read-only capability scopes the legacy feats and draft graph by the bound hero, blocks mutation, and rejects the same player window after a grant is revoked.');
  console.log('The active cabinet and class graph stay on the same authorized revision across a concurrent WAL commit; the next read sees both changes.');
+ console.log('The real protected exports before and after the writer commit cannot be paired with the other revision; both matching draft envelopes retain their own contents.');
  console.log('The draft export with writes off refuses v16 when it would omit the graph; exact scope and revision are required, and older unstructured exports still work.');
  console.log('Graph normalization keeps the same digest after reordering, changes it on authored choices, and rejects duplicate level transitions.');
  console.log('The draft includes the referenced feat and spell snapshots, rejects missing or altered feat cards and missing or wrongly typed spell cards, and preserves both manual choices without a feat snapshot.');
