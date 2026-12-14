@@ -17,7 +17,7 @@ test('Elro offers the first group reward and leaves both investigation leads ava
 });
 
 test('Urgon has the five listed pieces and the size restriction stays scoped',()=>{
- assert.match(equipment.text,/посеребрённый молот, наборный доспех и объёмная одежда на меху, рассчитанные на дварфа\. Там же лежат крюк-кошка и закрытый фонарь/u);
+ assert.match(equipment.text,/посеребрённый молот\. Наборный доспех и объёмная одежда на меху рассчитаны на дварфа\. Там же лежат крюк-кошка и закрытый фонарь/u);
  assert.doesNotMatch(equipment.text,/\b(?:100|200|1000)\b/u);
  assert.deepEqual(equipment.links,[
   'srd51:2014:item:maul','srd51:2014:mechanic:silvered-weapons',
