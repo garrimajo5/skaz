@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-ferol-negotiation",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Переговоры с Феролом Салом",
+        "en": "Negotiating with Ferol Sal"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#S17FerolsLaboratory",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), S17 · Roleplaying Ferol, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя. Использована основная сцена S17."
+      },
+      "text": "Заметив персонажей, Ферол требует объяснить их приход. С ним можно медленно говорить на драконьем или эльфийском. Персонаж, который говорит, что пришёл помочь Феролу с работой, завоёвывает его доверие, если проверка Харизмы (Обман) выигрывает состязание с Мудростью (Проницательность) Ферола. Если персонажи нашли и смогли прочитать записку в S10 и упоминают замысел Ферола создать болезнь, способную убить богов, проверка Обмана совершается с преимуществом.\n\nЕсли Ферол поверил персонажам, он велит держаться подальше от запертой лаборатории голема S16. Если спросить о лекарстве, Ферол укажет на сундук в S18. Успешная проверка Харизмы (Убеждение) СЛ 15 позволяет получить ключ, которым сундук открывается безопасно. Если доверие завоевать не удалось, Ферол вступает в бой и сражается до уничтожения.",
+      "links": [
+        "legacy:2014:monster:wildemount-ferol-sal",
+        "srd51:2014:mechanic:contests",
+        "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-stone-objects",
+        "legacy:2014:mechanic:wildemount-frozen-sick-drowned-curative-lab"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Состязание Харизмы (Обман) персонажа и Мудрости (Проницательность) Ферола.",
+          "Преимущество на Обман при упоминании замысла создать болезнь, способную убить богов, из найденной и прочитанной записки S10.",
+          "После доверия и разговора о лекарстве: Харизма (Убеждение) СЛ 15, чтобы получить ключ."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-ferol-laboratory-tables",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Лабораторные столы Ферола",
+        "en": "Ferol’s Laboratory Tables"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#S17FerolsLaboratory",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), S17 · Shelves и Tables, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя. Использована основная сцена S17."
+      },
+      "text": "За несколько минут поисков на полках S17 можно собрать один пригодный набор принадлежностей алхимика. На каждом столе Ферола также стоит рабочий набор. Когда существо принудительно перемещают так, что оно врезается в стол, принадлежности на этом столе ломаются. Само существо должно совершить спасбросок Телосложения СЛ 11. При провале оно заражается Морозной хворью.",
+      "links": [
+        "srd51:2014:item:alchemists-supplies",
+        "srd51:2014:mechanic:saving-throws",
+        "legacy:2014:mechanic:wildemount-frozen-sick-frigid-woe"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Принудительное перемещение с ударом о стол ломает принадлежности на этом столе.",
+          "Это существо совершает спасбросок Телосложения СЛ 11. Провал означает заражение."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-drowned-curative-lab",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Затопленная лечебная лаборатория Салсволта",
+        "en": "Salsvault Drowned Curative Laboratory"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#S18DrownedCurativeLaboratory",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), S18 · Drowned Curative Laboratory, открытая сцена сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя. Использована основная сцена S18."
+      },
+      "text": "Под водорослями в воде глубиной 5 футов прячутся четыре гигантских краба. Они нападают на вошедших в лабораторию. Пассивная Мудрость (Внимательность) 14 или выше позволяет увидеть крабов до атаки. Крабы застают врасплох тех, кто их не заметил. Водоросли делают воду труднопроходимой для всех существ, кроме гигантских крабов. Время спасброска в ледяной воде и исключения определяет общее правило Салсволта.\n\nПассивная Мудрость (Внимательность) 11 или выше позволяет заметить запертый каменный сундук, встроенный в пол под водой у дальней стены. В песке внутри лежат двадцать доз противоядия от Морозной хвори и Запасной глаз.",
+      "links": [
+        "srd51:2014:monster:giant-crab",
+        "srd51:2014:mechanic:surprise",
+        "srd51:2014:mechanic:difficult-terrain",
+        "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-water",
+        "legacy:2014:mechanic:wildemount-frozen-sick-salsvault-stone-objects",
+        "legacy:2014:mechanic:wildemount-frozen-sick-frigid-woe",
+        "legacy:2014:item:xgte-ersatz-eye-ddb-legacy"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Пассивная Внимательность 14: увидеть четырёх гигантских крабов.",
+          "Водоросли затрудняют движение всех существ, кроме гигантских крабов.",
+          "Пассивная Внимательность 11: заметить сундук под водой. Внутри двадцать доз противоядия и Запасной глаз."
+        ]
+      }
+    }
+  ]
+}
