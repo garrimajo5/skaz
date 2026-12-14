@@ -5,6 +5,24 @@ const data=()=>({revision:2,characterId:'fixture-character',classId:'fighter',cl
 const summary=({fromLevel=4}={})=>({fromLevel,toLevel:fromLevel+1,hitPoints:{maximumDelta:8,beforeMaximum:20,afterMaximum:28,current:7,fromLevel:8,retroactive:0},abilityChanges:[],proficiency:{before:2,after:3},newResources:[],unmanagedResources:[]});
 const saved=()=>({characterSheet:{level:5},state:{maxHp:28}});
 
+test('the selected feat marks its open rules for reading position preservation',async()=>{
+ const e=environment(),id='fighter:6:ability-score-improvement-or-feat';
+ const feat={id:'legacy:2014:mechanic:feat-grappler',name:{ru:'Борец',en:'Grappler'},text:'Первый абзац.\n\nВторой абзац.',source:{title:'PHB',version:'2014'},warnings:[]};
+ await e.mount(e.root,{
+  load:async()=>({...data(),fromLevel:5,plan:{requiresFeatureReview:[],choices:[{id,kind:'ability-score-improvement-or-feat'}]},featOptions:[feat]}),
+  preview:async()=>summary({fromLevel:5}),send:async()=>saved(),
+ });
+ const mode=walk(e.root).find(node=>node.name===id+':mode');
+ mode.value='catalog';mode.emit('change');
+ const picker=walk(e.root).find(node=>node.name===id+':feat');
+ picker.value=feat.id;picker.emit('change');
+ const details=walk(e.root).find(node=>node.tagName==='details');
+ assert.equal(details.open,true);
+ assert.equal(details['data-advancement-reading'],'');
+ assert.equal(details.children[0].textContent,feat.name.ru);
+ assert.deepEqual(details.children.filter(node=>node.tagName==='p').map(node=>node.textContent),['Первый абзац.','Второй абзац.','PHB · 2014']);
+});
+
 test('lost response preserves byte-identical command and double submit cannot duplicate a pending save',async()=>{
  const e=environment(),bodies=[];let release,returns=0;const editor=await e.mount(e.root,{load:async()=>({...data(),manualAdvancementAvailable:true}),preview:async()=>summary(),onBack:()=>{returns++;},send:body=>{bodies.push(body);if(bodies.length===1)return Promise.reject(Error('Lost'));return new Promise(resolve=>release=resolve);}});
  await e.button('Проверить повышение').onclick();assert.equal(editor.writeUnconfirmed,false);await e.button('Подтвердить повышение').onclick();assert.equal(editor.writeUnconfirmed,true);assert.equal(e.button('Повторить сохранение').hidden,false);assert.equal(e.button('Проверить повышение').disabled,true);

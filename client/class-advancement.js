@@ -126,6 +126,7 @@ el('p','Подтверждается прежний покровитель Ис�
   if(!mode)return increases;
   if(options.length){
    featPanel=el('div',undefined,parent);
+   featPanel.setAttribute('data-advancement-feat-picker','');
    const searchLabel=el('label','Поиск черты на русском или английском',featPanel);
    searchLabel.className='advancement-field';
    const search=el('input',undefined,searchLabel);search.type='search';search.maxLength=120;
@@ -153,6 +154,7 @@ el('p','Подтверждается прежний покровитель Ис�
      ? reference.text.slice(reference.requirement.length).trimStart() : reference.text;
     const paragraphs=description.split(/\n\s*\n/);
     const details=el('details',undefined,help);details.open=true;
+    details.setAttribute('data-advancement-reading','');
     el('summary',reference.name.ru,details).className='advancement-feat-heading';
     for(const paragraph of paragraphs)el('p',paragraph,details);
     el('p',reference.source.title+' · '+reference.source.version,details).className='small';
@@ -598,6 +600,7 @@ el('p','Подтверждается прежний покровитель Ис�
    if(data.plan.requiresFeatureReview.length){const fs=el('fieldset',undefined,form);fs.className='advancement-feature-review';el('legend','Новые умения: ручная проверка',fs);el('p','Проверь условия применения новых умений. Автоматические изменения перечислены в итоге повышения; остальные эффекты учитывай вручную.',fs);for(const feature of data.plan.requiresFeatureReview){
       const info=data.plan.featureDetails?.find(item=>item.key===feature);
       const {details,heading}=renderFeatureHelp(fs,info,feature);
+      details.setAttribute('data-advancement-reading','');
       const l=el('label',undefined,fs),box=el('input',undefined,l);box.type='checkbox';
       const name=info?.name||feature;
       el('span','Проверил: '+name,l);reviews.push({feature,name,box,details,heading});
