@@ -8,6 +8,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {openStore} from '../server/store.mjs';
 import {templateStats} from '../server/character-stats.mjs';
 import {previewClassLevel,recognizedSheetClass} from '../server/class-progression.mjs';
+import {validateFeatOrigin} from '../server/class-feats.mjs';
 import {importTransfer,validateTransfer} from '../server/transfer.mjs';
 import {activeSelection,ensureView} from '../server/views.mjs';
 import {contextIds,joinState,readEntities} from '../server/entities.mjs';
@@ -21,6 +22,7 @@ const original=join(directory,'source.sqlite');
 const copy=join(directory,'rehearsal.sqlite');
 const options={classAdvancement:true, featWrites:true};
 const feat='legacy:2014:mechanic:feat-grappler';
+const catalogOrigin={catalogId:feat,agreedWithGm:false};
 const game=(store)=>({mutationId:randomUUID(),expectedRevision:store.read().revision,characterId:store.read().context.characterId});
 const comparable=({exportedAt,...record})=>record;
 function classGraph(db,characterId) {
@@ -32,8 +34,8 @@ function classGraph(db,characterId) {
   firstClassKey:origin?.classKey??null,
   events:all(`SELECT event_key AS key,class_key AS classKey,class_before AS classBefore,class_after AS classAfter,
    hero_before AS heroBefore,hero_after AS heroAfter FROM rehearsal_events WHERE character_id=? ORDER BY event_key`),
-  feats:all(`SELECT event_key AS eventKey,catalog_id AS catalogId
-   FROM rehearsal_feats WHERE character_id=? ORDER BY event_key`),
+  feats:all(`SELECT event_key AS eventKey,origin_json AS origin
+   FROM rehearsal_feats WHERE character_id=? ORDER BY event_key`).map(row=>({...row,origin:JSON.parse(row.origin)})),
   spells:all(`SELECT catalog_id AS catalogId,source_key AS sourceKey,class_key AS classKey,state
    FROM rehearsal_spell_sources WHERE character_id=? ORDER BY catalog_id,source_key`),
  };
@@ -60,7 +62,7 @@ function writeClassGraph(db,characterId,graph) {
  for(const row of graph.events){
   events.run(characterId,row.key,row.classKey,row.classBefore,row.classAfter,row.heroBefore,row.heroAfter);
  }
- for(const row of graph.feats)feats.run(characterId,row.eventKey,row.catalogId);
+ for(const row of graph.feats)feats.run(characterId,row.eventKey,JSON.stringify(row.origin));
  for(const row of graph.spells)spells.run(characterId,row.catalogId,row.sourceKey,row.classKey,row.state);
 }
 
@@ -96,7 +98,8 @@ function validateDraftGraph(graph) {
  }
  const eventKeys=uniqueKeys(events,row=>row.key,'event key');
  for(const row of feats){
-  if(!isText(row.catalogId)||!eventKeys.has(row.eventKey))throw new Error('Invalid feat event reference');
+  if(!eventKeys.has(row.eventKey))throw new Error('Invalid feat event reference');
+  validateFeatOrigin(row.origin);
  }
  uniqueKeys(feats,row=>row.eventKey,'feat event');
  for(const row of spells){
@@ -115,7 +118,7 @@ function parseDraftEnvelope(file) {
  const rowFields={
   classes:['key','classId','manualName','level','confirmed'],
   events:['key','classKey','classBefore','classAfter','heroBefore','heroAfter'],
-  feats:['eventKey','catalogId'],
+  feats:['eventKey','origin'],
   spells:['catalogId','sourceKey','classKey','state'],
  };
  const {classGraph}=file;
@@ -216,7 +219,7 @@ try{
      CHECK(hero_before>=1 AND hero_after=hero_before+1)
    ) STRICT;
    CREATE TABLE rehearsal_feats (
-     character_id TEXT NOT NULL, event_key TEXT NOT NULL, catalog_id TEXT NOT NULL,
+     character_id TEXT NOT NULL, event_key TEXT NOT NULL, origin_json TEXT NOT NULL CHECK(json_valid(origin_json)),
      PRIMARY KEY(character_id,event_key),
      FOREIGN KEY(character_id,event_key) REFERENCES rehearsal_events(character_id,event_key)
    ) STRICT;
@@ -254,7 +257,7 @@ try{
  try{
   db.prepare('UPDATE rehearsal_classes SET class_level=4 WHERE character_id=? AND class_key=?').run(b,'origin-artificer');
   event.run(b,'class-step-4','origin-artificer',3,4,9,10);
-  take.run(b,'class-step-4',feat);
+  take.run(b,'class-step-4',JSON.stringify(catalogOrigin));
   assert.throws(()=>link.run(b,tick,'forged','legacy-warrior','prepared'),/FOREIGN KEY/);
  }finally{db.exec('ROLLBACK');}
  assert.equal(db.prepare('SELECT class_level FROM rehearsal_classes WHERE class_key=?').get('origin-artificer').class_level,3);
@@ -264,12 +267,12 @@ try{
  try{
   db.prepare('UPDATE rehearsal_classes SET class_level=4 WHERE character_id=? AND class_key=?').run(b,'origin-artificer');
   event.run(b,'class-step-4','origin-artificer',3,4,9,10);
-  take.run(b,'class-step-4',feat);
+  take.run(b,'class-step-4',JSON.stringify(catalogOrigin));
   db.exec('COMMIT');
  }catch(error){db.exec('ROLLBACK');throw error;}
  const transition=db.prepare('SELECT class_before, class_after, hero_before, hero_after FROM rehearsal_events WHERE character_id=? AND event_key=?').get(b,'class-step-4');
  assert.deepEqual(Object.values(transition),[3,4,9,10]);
- assert.equal(db.prepare('SELECT catalog_id FROM rehearsal_feats WHERE character_id=? AND event_key=?').get(b,'class-step-4').catalog_id,feat);
+ assert.deepEqual(classGraph(db,b).feats,[{eventKey:'class-step-4',origin:catalogOrigin}]);
  assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check,'ok');
  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
  db.close();db=null;
@@ -293,7 +296,7 @@ try{
  const portableGraph=JSON.parse(JSON.stringify(sourceGraph));
  assert.equal(portableGraph.firstClassKey,'origin-wizard');
  assert.ok(portableGraph.classes.some(row=>row.key==='unknown-ranger'&&row.level===null));
- assert.deepEqual(portableGraph.feats,[{eventKey:'class-step-4',catalogId:feat}]);
+ assert.deepEqual(portableGraph.feats,[{eventKey:'class-step-4',origin:catalogOrigin}]);
  assert.equal(portableGraph.spells.length,2);
  const emptyGraph={classes:[],firstClassKey:null,events:[],feats:[],spells:[]};
  assert.deepEqual(classGraph(db,destination),emptyGraph);
@@ -331,6 +334,14 @@ try{
  rejectGraph(foreignSource,/Invalid spell source/);
  const manualRow={key:'personal-class',classId:null,manualName:'Ручной класс',level:null,confirmed:0};
  assert.deepEqual(parseDraftEnvelope(roundTrip).graph.classes.find(row=>row.key==='personal-class'),manualRow);
+ const manualOrigin={name:'Ручная проверочная черта',agreedWithGm:true};
+ const withOrigin=origin=>({...portableGraph,feats:[{...portableGraph.feats[0],origin}]});
+ const manualGraph=withOrigin(manualOrigin);
+ const unmarked={...manualOrigin,agreedWithGm:false};
+ assert.deepEqual(parseDraftEnvelope({...roundTrip,classGraph:withOrigin(unmarked)}).graph.feats[0].origin,unmarked);
+ rejectGraph(withOrigin({name:manualOrigin.name}),{status:422});
+ rejectGraph(withOrigin({...manualOrigin,catalogId:feat}),{status:422});
+ rejectGraph(withOrigin({...catalogOrigin,catalogId:'unknown:feat'}),{status:422});
  const {game:gamePayload,graph:validatedGraph}=parseDraftEnvelope(roundTrip);
  const composedView='synthetic-multiclass-composed';
  const previousCounts=importRowCounts(db);
@@ -354,6 +365,14 @@ try{
  assert.notEqual(ids.characterId,destination);
  assert.deepEqual(activeSelection(db,secondViewId),previousSelection);
  assert.deepEqual(classGraph(db,ids.characterId),sourceGraph);
+ const importedManual=[manualGraph,withOrigin(unmarked)].map((graph,index)=>{
+  const transfer=parseDraftEnvelope({...roundTrip,classGraph:graph});
+  const viewId='synthetic-multiclass-manual-feat-'+index;
+  const result=rehearseComposedImport(db,transfer.game,transfer.graph,viewId,randomUUID());
+  assert.deepEqual(classGraph(db,result.characterId),graph);
+  return {characterId:result.characterId,graph};
+ });
+ assert.equal(new Set([ids.characterId,...importedManual.map(record=>record.characterId)]).size,3);
  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
  assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check,'ok');
  db.close();db=null;
@@ -367,6 +386,7 @@ try{
  db=new DatabaseSync(copy);
  assert.deepEqual(classGraph(db,ids.characterId),sourceGraph);
  assert.deepEqual(classGraph(db,ids.characterId).classes.find(row=>row.key==='personal-class'),manualRow);
+ for(const record of importedManual)assert.deepEqual(classGraph(db,record.characterId),record.graph);
  assert.deepEqual(classGraph(db,foe),sourceGraph);
  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
  db.close();db=null;
@@ -376,7 +396,7 @@ try{
  console.log('The game import allocated a new character. A separate experimental graph transfer preserved all local keys, and a cross-character link left the destination graph empty.');
  console.log('Composed import rolls back the new game, item quantities and both existing and new view selections when the last graph link fails.');
  console.log('After one successful transaction the recreated state, inventory and class graph survive reopening. The live v16 rejects a classGraph field and remains unchanged.');
- console.log('The private envelope checks field types, unique class and event keys, feat and spell references, and keeps unknown levels and manual names. SQLite still rejects a late invalid link if the reader is bypassed.');
+ console.log('The private envelope checks types and local links, and keeps the catalog or manual feat origin, including the optional GM agreement, after reopening. SQLite still rejects a late invalid link if the reader is bypassed.');
 }finally{
  reopened?.close();
  db?.close();
