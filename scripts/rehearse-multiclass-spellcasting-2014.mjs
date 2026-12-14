@@ -87,10 +87,19 @@ export function previewArtificerWizardStep({classes,selectedKey,intelligence,con
  const selected=classes.find(row=>row.key===selectedKey);
  const validScore=score=>Number.isSafeInteger(score)&&score>=1&&score<=30;
  if(!validScore(intelligence)||(selected.classId==='wizard'&&!validScore(constitution)))return null;
- if(!Array.isArray(spellSources)||!Array.from(spellSources).every(row=>row&&
-    (row.classKey===null||(keys.has(row.classKey)&&typeof row.catalogId==='string'&&row.catalogId.trim()&&
-     Number.isSafeInteger(row.spellLevel)&&row.spellLevel>=0&&row.spellLevel<=9&&
-     ['book','prepared','always-prepared'].includes(row.state)))))return null;
+ if(!Array.isArray(spellSources))return null;
+ const wizardKey=classes.find(row=>row.classId==='wizard').key;
+ const levelsById=new Map();
+ for(const row of spellSources){
+  if(!row)return null;
+  if(row.classKey===null)continue;
+  const {classKey,catalogId,spellLevel,state}=row;
+  if(!keys.has(classKey)||typeof catalogId!=='string'||!catalogId.trim()||
+     !Number.isSafeInteger(spellLevel)||spellLevel<0||spellLevel>9||
+     !['book','prepared','always-prepared'].includes(state)||(state==='book'&&classKey!==wizardKey))return null;
+  if(levelsById.has(catalogId)&&levelsById.get(catalogId)!==spellLevel)return null;
+  levelsById.set(catalogId,spellLevel);
+ }
 
  const raised=classes.map(row=>row===selected?{...row,level:row.level+1}:row);
  const after=previewSpellcastingLevels(raised);
