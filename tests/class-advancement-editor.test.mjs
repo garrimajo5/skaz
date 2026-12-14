@@ -1008,10 +1008,11 @@ test('catalog-only reconciliation preserves fields and rechecks the exact verifi
   }else{
    const error=walk(e.root).find(node=>node.role==='alert');
    assert.match(error.textContent,/Выбери черту заново|введи название/i);
-   const guide=e.button(expectedMode==='catalog'?'К выбору черты':'К названию черты');
+   const hasResults=picker.querySelectorAll('option').length>1;
+   const guide=e.button(expectedMode==='catalog'?hasResults?'К выбору черты':'К поиску черты':'К названию черты');
    guide.focus();
    guide.onclick();
-   assert.equal(e.document.activeElement,expectedMode==='catalog'?picker:manual);
+   assert.equal(e.document.activeElement,expectedMode==='catalog'?hasResults?picker:search:manual);
   }
  }
 });

@@ -179,6 +179,11 @@ el('p','Подтверждается прежний покровитель Ис�
   mode.addEventListener('change',()=>{agreement.checked=false;syncMode();});
   manual.addEventListener('input',()=>{agreement.checked=false;});
   syncMode();
+  function catalogueGuide(){
+   return feat.querySelectorAll('option').length>1
+    ? {label:'К выбору черты',target:feat}
+    : {label:'К поиску черты',target:search};
+  }
   return {
    read(){
     const agreedWithGm=agreement.checked===true;
@@ -187,8 +192,8 @@ el('p','Подтверждается прежний покровитель Ис�
     return increases();
    },
    missingField(){
-    if(mode.value==='catalog'&&!feat.value)return {target:feat,label:'К выбору черты',message:'Выбери черту из справочника.'};
-    if(mode.value==='manual'&&!manual.value.trim())return {target:manual,label:'К названию черты',message:'Введи название черты.'};
+    if(mode.value==='catalog'&&!feat.value)return {field:feat,...catalogueGuide(),message:'Выбери черту из справочника.'};
+    if(mode.value==='manual'&&!manual.value.trim())return {field:manual,target:manual,label:'К названию черты',message:'Введи название черты.'};
     return null;
    },
    refreshOptions(next){
@@ -204,9 +209,14 @@ el('p','Подтверждается прежний покровитель Ис�
     updateList();
     if(changedSelection)updateDetails();
     syncMode();
+  function catalogueGuide(){
+   return feat.querySelectorAll('option').length>1
+    ? {label:'К выбору черты',target:feat}
+    : {label:'К поиску черты',target:search};
+  }
     if(wasCatalog&&(changedSelection||!options.length))return options.length ? {
      message:'Карточка изменилась или недоступна. Выбери черту заново.',
-     label:'К выбору черты',target:feat,
+     ...catalogueGuide(),
     } : {
      message:'Справочный выбор недоступен. Повысь характеристики или введи название черты.',
      label:'К названию черты',target:manual,
@@ -666,7 +676,7 @@ el('p','Подтверждается прежний покровитель Ис�
     const missingFeat=checkFeat?.();
     if(missingFeat){
      invalidate();
-     markInvalid(missingFeat.target);
+     markInvalid(missingFeat.field);
      showActionError(missingFeat.message,missingFeat);
      restoreFocus(origin,actionError);
      return;
