@@ -941,9 +941,10 @@ function isTransientSuccessNotice(message){
  return Boolean(message?.matches?.('.show[data-kind="success"]:not([data-persistent="true"])'));
 }
 function workspaceNoticeVisible(){
- return Object.hasOwn(workspaceNoticeControls,page) &&
-  isTransientSuccessNotice($('#toast')) &&
-  (page!=='play'||$('#toast')?.dataset?.position==='top'||window.matchMedia?.('(max-width: 999px), (max-height: 599px), (orientation: portrait)').matches);
+ const message=$('#toast');
+ return message?.parentElement!==$('#dialog') && Object.hasOwn(workspaceNoticeControls,page) &&
+  isTransientSuccessNotice(message) &&
+  (page!=='play'||message.dataset?.position==='top'||window.matchMedia?.('(max-width: 999px), (max-height: 599px), (orientation: portrait)').matches);
 }
 function resetWorkspaceNoticeLayout(message){
  message.style?.removeProperty('transform');
@@ -1016,7 +1017,7 @@ function revealCharacterTabsAtTop(){
 function positionWorkspaceNotice(campaign=false){
  const message=$('#toast');
  resetWorkspaceNoticeLayout(message);
- if((!campaign&&!workspaceNoticeVisible())||$('.concentration-question'))return false;
+ if(message.parentElement===$('#dialog')||(!campaign&&!workspaceNoticeVisible())||$('.concentration-question'))return false;
  const viewport=window.visualViewport;
  const bounds=workspaceVerticalBounds(viewport);
  const topUndo=message.dataset?.position==='top';
