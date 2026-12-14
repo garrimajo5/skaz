@@ -11,7 +11,7 @@ const lookup = (reader, id) => reader.catalog.lookup(new URLSearchParams({ id })
 test('Ferol has an opposed initial check and a separate request for the key', () => {
   assert.match(negotiation.source.url, /#S17FerolsLaboratory$/u);
   assert.match(negotiation.text, /Харизмы \(Обман\).*состязание с Мудростью \(Проницательность\)/u);
-  assert.match(negotiation.text, /нашли и смогли прочитать записку в S10 и упоминают замысел.*с преимуществом/u);
+  assert.match(negotiation.text, /нашли и смогли прочитать записку в S10 и упоминают замысел Ферола создать болезнь, способную убить богов.*с преимуществом/u);
   assert.match(negotiation.text, /Если Ферол поверил.*Если спросить о лекарстве.*Харизмы \(Убеждение\) СЛ 15.*ключ/u);
   assert.match(negotiation.text, /доверие завоевать не удалось.*сражается до уничтожения/u);
 });
@@ -20,6 +20,7 @@ test('the lab table accident and the independent passive thresholds preserve the
   assert.match(tables.text, /принудительно перемещают.*врезается в стол.*на этом столе ломаются.*Телосложения СЛ 11/u);
   assert.match(cure.source.url, /#S18DrownedCurativeLaboratory$/u);
   assert.match(cure.text, /глубиной 5 футов.*четыре гигантских краба.*пассивная Мудрость \(Внимательность\) 14/iu);
+  assert.match(cure.text, /Крабы застают врасплох тех, кто их не заметил/u);
   assert.match(cure.text, /труднопроходимой для всех существ, кроме гигантских крабов/u);
   assert.match(cure.text, /пассивная Мудрость \(Внимательность\) 11.*запертый каменный сундук.*двадцать доз.*Запасной глаз/iu);
 });
