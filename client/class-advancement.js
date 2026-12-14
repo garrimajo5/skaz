@@ -129,6 +129,9 @@ el('p','Подтверждается прежний покровитель Ис�
    const searchLabel=el('label','Поиск черты на русском или английском',featPanel);
    searchLabel.className='advancement-field';
    const search=el('input',undefined,searchLabel);search.type='search';search.maxLength=120;
+   const searchStatus=el('p',undefined,featPanel);
+   searchStatus.className='small';
+   searchStatus.setAttribute('role','status');
    const selectLabel=el('label','Черта из справочника',featPanel);selectLabel.className='advancement-field';
    feat=el('select',undefined,selectLabel);feat.name=choice.id+':feat';
    const notices=el('div',undefined,featPanel);
@@ -136,11 +139,15 @@ el('p','Подтверждается прежний покровитель Ис�
    const help=el('div',undefined,featPanel);
    const updateList=()=>{
     const active=feat.value,query=search.value.trim().toLocaleLowerCase('ru').replaceAll('ё','е');
-    const filtered=options.filter(option=>option.id===active||
-     (option.name.ru+' '+option.name.en).toLocaleLowerCase('ru').replaceAll('ё','е').includes(query));
+    const matches=options.filter(option=>(option.name.ru+' '+option.name.en)
+     .toLocaleLowerCase('ru').replaceAll('ё','е').includes(query));
+    const retained=matches.some(option=>option.id===active)?undefined:options.find(option=>option.id===active);
+    const status='Найдено: '+matches.length;
+    if(searchStatus.textContent!==status)searchStatus.textContent=status;
     feat.replaceChildren();
-    el('option',filtered.length?'Выбери черту…':'По этому запросу черт нет',feat).value='';
-    for(const option of filtered)el('option',option.name.ru+' / '+option.name.en,feat).value=option.id;
+    el('option',matches.length||retained?'Выбери черту…':'По этому запросу черт нет',feat).value='';
+    for(const option of retained?[retained,...matches]:matches)
+     el('option',option.name.ru+' / '+option.name.en,feat).value=option.id;
     feat.value=active;
    };
    const updateDetails=()=>{
@@ -158,7 +165,7 @@ el('p','Подтверждается прежний покровитель Ис�
     el('p',reference.source.title+' · '+reference.source.version,details).className='small';
    };
    search.addEventListener('input',updateList);
-   feat.addEventListener('change',()=>{agreement.checked=false;updateDetails();});
+   feat.addEventListener('change',()=>{agreement.checked=false;updateList();updateDetails();});
    updateList();
   }
   manualPanel=el('div',undefined,parent);
