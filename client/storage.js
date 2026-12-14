@@ -711,9 +711,19 @@ const SkazStorage = (() => {
     return [names[draft.entityKind]||'Форма',typeof title==='string'&&title.trim()?title.trim():'Без названия',draft.campaignName,draft.characterName,draft.sessionName,Number.isSafeInteger(draft.revision)?'версия '+draft.revision:''].filter(value=>typeof value==='string'&&value.trim()).join(' · ');
   }
   function exportState() { if(state.coins)return toast('Остатки монет требуют активную игру v16'); if(state.conditions!==undefined)return toast('Состояния требуют активную игру v14'); if(state.deathSaves!==undefined)return toast('Спасброски от смерти требуют активную игру v12');if(state.concentrationChecks!==undefined)return toast('Проверки концентрации требуют активную игру v12');if(state.tempHp!==undefined)return toast('Временные хиты требуют активную игру v11');if(characterStats||characterSheet)return toast("Ручные характеристики требуют активную игру v9 или SQLite backup");download({ app: 'skaz', schemaVersion: 1, exportedAt: new Date().toISOString(), state: clean(state) }, 'skaz-backup.json'); }
+  function missingFeatCardCount(file) {
+    const events=file.schemaVersion>=13?file.advancement?.events:null;
+    if(!Array.isArray(events)||!Array.isArray(file.catalog?.entries))return 0;
+    const missing=new Set(events.map(event=>event?.feat?.catalogId).filter(id=>typeof id==='string'&&id));
+    for(const entry of file.catalog.entries){
+      if(entry?.kind==='mechanic'&&entry.mechanic?.category==='feat')missing.delete(entry.id);
+    }
+    return missing.size;
+  }
   async function exportActive() {
     if (demo || status !== 'ready') return toast('Сначала сохрани черновик или загрузи актуальные данные');
     const key = JSON.stringify(activeContext), version = revision;
+    const dialog=document.getElementById('dialog'),content=document.getElementById('dialog-content'),view=content.firstElementChild;
     try {
       const fileVersion=activeTransferVersion();
       const file = await request('/api/export/active-v'+fileVersion);
@@ -723,6 +733,9 @@ const SkazStorage = (() => {
       if(!Object.hasOwn(file,'characterSheet'))throw new Error('В экспорте отсутствует ручной лист');normalizedSheet(file.characterSheet);
       normalizedStats(file.characterStats);
       download(file, 'skaz-active-v'+fileVersion+'.json');
+      const missing=missingFeatCardCount(file);
+      if(missing)toast('Черты без вложенных карточек: '+missing+'. Записи о них есть в файле.',undefined,
+        {inDialog:dialog.open&&content.firstElementChild===view});
     } catch (error) { toast(error.message || 'Не удалось скачать игру'); }
   }
   function previewActive(file,returnTo) {
@@ -749,17 +762,8 @@ const SkazStorage = (() => {
     if(file.schemaVersion>=9){if(!Object.hasOwn(file,'characterSheet'))throw new Error('В файле отсутствует ручной лист');normalizedSheet(file.characterSheet);}
     if(file.schemaVersion>=8){if(!Object.hasOwn(file,'characterStats'))throw new Error('В файле отсутствуют характеристики');normalizedStats(file.characterStats);}
     const key = JSON.stringify(activeContext), version = revision;
-    let featPreview='';
-    const events=file.schemaVersion>=13?file.advancement?.events:null;
-    if(Array.isArray(events)){
-      const missing=new Set(events.map(event=>event?.feat?.catalogId).filter(id=>typeof id==='string'&&id));
-      for(const entry of file.catalog.entries){
-        if(entry?.kind==='mechanic'&&entry.mechanic?.category==='feat')missing.delete(entry.id);
-      }
-      if(missing.size){
-        featPreview='<p>Черты без вложенных карточек: '+missing.size+'. Записи о них сохранятся. Правила откроются, если проверенные карточки уже есть в справочнике.</p>';
-      }
-    }
+    const missing=missingFeatCardCount(file);
+    const featPreview=missing?'<p>Черты без вложенных карточек: '+missing+'. Записи о них сохранятся. Правила откроются, если проверенные карточки уже есть в справочнике.</p>':'';
     modal(`<section class="active-import-preview" data-fit-dialog-viewport><div class="overline">ПЕРЕНОС D&D 2014 · НОВАЯ КАМПАНИЯ</div><h2 id="active-import-preview-title">${esc(file.state.profile.campaign)}</h2><p>Персонаж: ${esc(file.state.profile.name)}. Видов предметов: ${file.inventory.length}. Материалов каталога: ${file.catalog.entries.length}. Заклинаний: ${file.schemaVersion >= 3 ? file.spellbook.length : 'не включены в v2'}. Заданий: ${file.schemaVersion >= 4 ? file.quests.length : 'не включены в v' + file.schemaVersion}. Мест на карте: ${file.schemaVersion >= 5 ? file.places.length : 'не включены в этот формат'}. Предложений событий: ${file.schemaVersion >= 6 ? file.proposals.length : 'не включены в этот формат'}.</p>${walletPreview}${featPreview}<p>${file.schemaVersion>=8&&file.characterStats?'Ручные характеристики: '+[...['str','dex','con','int','wis','cha'].map((id,i)=>['СИЛ','ЛОВ','ТЕЛ','ИНТ','МДР','ХАР'][i]+' '+file.characterStats.abilities[id]),'КД '+file.characterStats.armorClass,'Инициатива '+file.characterStats.initiative,'Скорость '+file.characterStats.speed+' футов'].join(' · '):'Характеристики шаблона барда 5 уровня.'}</p>${file.schemaVersion >= 4 ? '<p>Задания и места появятся в новой кампании. Сведения об исходной сессии сохранятся, даже если её архив отсутствует в файле.</p>' : ''}${file.state.conditions!==undefined?'<p>Ручные состояния: '+esc(SkazConditions.names(file.state.conditions).join(', ')||'нет отметок')+'. Механические эффекты не применяются автоматически.</p>':''}${file.schemaVersion>=9&&file.characterSheet?`<p>Свой класс: ${esc(file.characterSheet.className)}, уровень ${file.characterSheet.level}. Счётчиков: ${file.characterSheet.counters.length}.</p>`:''}<p>Будет создана и открыта новая кампания. Существующие игры сохранятся. В файле только выбранный персонаж и текущая сессия: другие персонажи и архивы не переносятся. ${file.schemaVersion>=13?'Происхождение повышения сохранится; общий журнал изменений не переносится.':'История изменений не переносится.'} Сервер проверит данные и источники; конфликт отменит весь импорт.</p><div class="dialog-actions"><button id="confirm-active-import" class="primary">Создать новую кампанию из файла</button>${importPreviewBack}</div></section>`,{revealFocusOnResize:true});
     $('#import-preview-back').onclick=returnTo;
     $('#confirm-active-import').onclick = async () => {

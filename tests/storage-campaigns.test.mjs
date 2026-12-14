@@ -3177,3 +3177,42 @@ test('active import preview explains missing feat cards without counting duplica
  assert.deepEqual(calls[0].body.file,legacy);
  assert.equal(calls.length,1);
 });
+
+
+test('active download reports missing feat cards only after downloading and keeps unrelated dialogs silent',async()=>{
+ const context=payload(4).context;
+ const alertId='legacy:2014:mechanic:feat-alert';
+ const fixture={app:'skaz-active',schemaVersion:13,source:{context,revision:4},
+  characterSheet:null,characterStats:null,advancement:{events:[
+   {feat:{catalogId:alertId,agreedWithGm:true}},
+   {feat:{catalogId:alertId,agreedWithGm:false}},
+   {feat:{name:'Страж дороги',agreedWithGm:false}},
+  ]},catalog:{schemaVersion:1,entries:[]}};
+ const current=structuredClone(fixture);
+ const delayed=Promise.withResolvers();
+ let pendingResponse=null;
+ const h=harness(memory(),memory(),url=>url==='/api/workspace'?response(payload(4)):pendingResponse||response(current));
+ h.advancementEnabled();
+ await h.api.boot();
+ h.api.settings();
+ await h.get('#export-active').onclick();
+ assert.deepEqual(h.downloads,['skaz-active-v13.json']);
+ assert.match(h.messages.at(-1),/Черты без вложенных карточек: 1/);
+ assert.equal(h.messageOptions.at(-1).inDialog,true);
+ assert.equal(h.messageOptions.at(-1).error,undefined);
+
+ current.catalog.entries.push({id:alertId,kind:'mechanic',mechanic:{category:'feat'}});
+ const notes=h.messages.length;
+ await h.get('#export-active').onclick();
+ assert.deepEqual(h.downloads,['skaz-active-v13.json','skaz-active-v13.json']);
+ assert.equal(h.messages.length,notes);
+
+ pendingResponse=delayed.promise;
+ const download=h.get('#export-active').onclick();
+ h.api.settings();
+ delayed.resolve(response(fixture));
+ await download;
+ assert.equal(h.downloads.length,3);
+ assert.match(h.messages.at(-1),/Черты без вложенных карточек: 1/);
+ assert.equal(h.messageOptions.at(-1).inDialog,false);
+});
