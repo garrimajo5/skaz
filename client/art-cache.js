@@ -33,6 +33,8 @@ function createSkazArtCache({storage,locks,identity,origin,generations,limit=2*1
    const blob=await response.blob();
    if(blob.type!=='image/png'||blob.size>32768||blob.size!==Number(response.headers.get('X-Skaz-Bytes'))){await cache.delete(origin+url);return null;}
    if(!live())return null;
+   readGeneration();
+   if(unavailable)return blob;
    // Cache insertion order is the LRU order, under the cross-tab lock.
    await cache.delete(origin+url);await cache.put(origin+url,new Response(blob,{headers:{'Content-Type':'image/png','X-Skaz-Bytes':String(blob.size)}}));
    return live()?blob:null;
@@ -52,8 +54,8 @@ function createSkazArtCache({storage,locks,identity,origin,generations,limit=2*1
    if(!enabled)return false;
    try{
     await locks.request(name,async()=>{
-     await storage.delete(name);
      generations?.setItem(generationKey,crypto.randomUUID());
+     await storage.delete(name);
     });
     return true;
    }catch{unavailable=true;return false;}

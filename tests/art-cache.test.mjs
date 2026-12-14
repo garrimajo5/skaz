@@ -43,6 +43,29 @@ test('clearing in one tab blocks writes started in another tab before the clear'
  assert.equal((await other.stats()).bytes,15);
 });
 
+test('a failed shared marker write leaves the previous cache in place and reports failure',async()=>{
+ const env=environment();
+ const generations={getItem:()=>null,setItem:()=>{throw Error('Storage disabled');}};
+ const first=factory({...env,generations}),second=factory({...env,generations});
+ await first.put(url(1),blob(10));
+ assert.equal(await second.clear(),false);
+ assert.equal((await first.stats()).files,1);
+});
+
+test('a cache hit with an unavailable shared marker may be read without rewriting the image',async()=>{
+ const env=environment(),first=factory(env);
+ await first.put(url(1),blob(10));
+ await first.put(url(2),blob(10));
+ await first.put(url(3),blob(10));
+ const generations={getItem:()=>{throw Error('Storage disabled');}};
+ const second=factory({...env,generations});
+ assert.equal((await second.get(url(1))).size,10);
+ // A read that wrote back the PNG would move it to the end of the LRU.
+ await first.put(url(4),blob(10));
+ assert.equal(await first.get(url(1)),null);
+ assert.equal((await first.get(url(2))).size,10);
+});
+
 test('only common PNG thumbnails within the per-file limit can enter storage',async()=>{
  const a=factory({...environment(),limit:100000});
  for(const path of ['/api/workspace','https://tracking.test/a','/art/private/a.png'])assert.equal(await a.put(path,blob(10)),false);
