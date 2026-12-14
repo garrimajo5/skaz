@@ -35,6 +35,37 @@ test('HP minimum, actual roll, and retroactive Constitution changes are separate
  assert.throws(()=>preview('wizard',4,{hpRoll:4}));
  assert.throws(()=>preview('wizard',4,{toLevel:7}));
 });
+test('M04 uses the class step for the feat and the character step for proficiency and retroactive HP',()=>{
+ const increased=preview('fighter',5,{characterLevel:8,constitution:16,previousConstitution:15});
+ assert.deepEqual(increased.choices.map(({id})=>id),['fighter:6:ability-score-improvement-or-feat']);
+ assert.deepEqual(increased.proficiency,{before:3,after:4});
+ assert.equal(increased.automaticTableValues.after.proficiency,3);
+ assert.deepEqual(increased.hitPoints,{method:'fixed',base:6,constitutionModifier:3,fromLevel:9,retroactive:8,maximumDelta:17});
+
+ const feat=preview('fighter',5,{characterLevel:8,constitution:15});
+ assert.deepEqual(feat.choices,increased.choices);
+ assert.equal(feat.hitPoints.fromLevel,8);
+ assert.equal(feat.hitPoints.retroactive,0);
+ assert.equal(feat.hitPoints.maximumDelta,8);
+ const otherClass=preview('rogue',3,{characterLevel:8,constitution:15});
+ assert.equal(otherClass.choices[0].id,'rogue:4:ability-score-improvement-or-feat');
+ assert.equal(otherClass.hitPoints.base,5);
+ assert.deepEqual(otherClass.proficiency,increased.proficiency);
+});
+
+test('missing or contradictory explicit character levels never masquerade as an ordinary class step',()=>{
+ for(const characterLevel of [null,4,0,20,7.5,'8']){
+  assert.throws(()=>preview('fighter',5,{characterLevel}),/Уровень персонажа/u);
+ }
+ const edge=preview('fighter',5,{characterLevel:19,constitution:1,hpMethod:'roll',hpRoll:1});
+ assert.equal(edge.hitPoints.fromLevel,1);
+ assert.deepEqual(edge.proficiency,{before:6,after:6});
+ for(const {slug} of classList())for(let level=1;level<20;level++){
+  const plan=preview(slug,level);
+  assert.deepEqual(plan.proficiency,{before:plan.automaticTableValues.before.proficiency,after:plan.automaticTableValues.after.proficiency});
+ }
+});
+
 test('resource resize preserves spent uses and leaves manual object unchanged',()=>{
  const r={id:'managed-slot-1',max:3,current:1};assert.deepEqual(resizeManagedResource(r,4),{id:r.id,max:4,current:2});assert.equal(r.max,3);
  assert.equal(resizeManagedResource(r,1).current,0);assert.throws(()=>resizeManagedResource({...r,current:4},5));

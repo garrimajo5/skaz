@@ -1,6 +1,7 @@
 import {classFeatureDetails} from './class-features.mjs';
 import {AppError} from './state.mjs';
 import {readFileSync} from 'node:fs';
+import ProfileRules from '../client/profile-rules.js';
 const data=JSON.parse(readFileSync(new URL('../catalog/srd51-class-progression.json',import.meta.url),'utf8'));
 const classes=new Map(data.classes.map(c=>[c.slug,c]));
 const normalizeClassName=name=>name.normalize('NFC').trim().toLowerCase().replaceAll('ё','е');
@@ -47,8 +48,13 @@ export function classList(){return data.classes.map(c=>({id:c.id,slug:c.slug,nam
 
 // Pure preview: no campaign writes, no guessing from a free-form class name.
 // A future commit command must validate this result again against the current revision.
-export function previewClassLevel({classId,fromLevel,toLevel,constitution,previousConstitution=constitution,hpMethod='fixed',hpRoll=null}){
+/**
+ * fromLevel and toLevel select the class table. characterLevel is the total before the step.
+ * @param {{classId:string,fromLevel:number,toLevel:number,characterLevel?:number,constitution:number,previousConstitution?:number,hpMethod?:'fixed'|'roll',hpRoll?:number|null}} step
+ */
+export function previewClassLevel({classId,fromLevel,toLevel,characterLevel=fromLevel,constitution,previousConstitution=constitution,hpMethod='fixed',hpRoll=null}){
  integer(fromLevel,1,19,'Текущий уровень должен быть от 1 до 19');
+ integer(characterLevel,fromLevel,19,'Уровень персонажа до повышения должен быть не ниже уровня класса и не выше 19');
  if(toLevel!==fromLevel+1)throw new Error('Повышай уровень по одному, чтобы не пропустить выбор');
  integer(constitution,1,30,'Телосложение должно быть от 1 до 30');integer(previousConstitution,1,30,'Прежнее Телосложение должно быть от 1 до 30');
  const before=classProgression(classId,fromLevel),after=classProgression(classId,toLevel),a=before.progression,b=after.progression;
@@ -57,7 +63,7 @@ export function previewClassLevel({classId,fromLevel,toLevel,constitution,previo
  else if(hpRoll!==null)throw new Error('При фиксированных хитах бросок не нужен');
  const con=Math.floor((constitution-10)/2),oldCon=Math.floor((previousConstitution-10)/2);
  const hpBase=hpMethod==='roll'?hpRoll:after.hitDie/2+1;
- const hpFromLevel=Math.max(1,hpBase+con),hpRetroactive=(con-oldCon)*fromLevel;
+ const hpFromLevel=Math.max(1,hpBase+con),hpRetroactive=(con-oldCon)*characterLevel;
  const choices=[];
  const add=(id,count,required=true)=>choices.push({id:classId+':'+toLevel+':'+id,kind:id,count,required});
  if(toLevel===after.subclassLevel)add('subclass',1);
@@ -85,7 +91,7 @@ export function previewClassLevel({classId,fromLevel,toLevel,constitution,previo
  if(classId==='wizard'&&toLevel===20)add('signature-spells',2);
  return {ruleset:'5e-2014',classId,fromLevel,toLevel,sourcePage:after.sourcePage,
   hitPoints:{method:hpMethod,base:hpBase,constitutionModifier:con,fromLevel:hpFromLevel,retroactive:hpRetroactive,maximumDelta:hpFromLevel+hpRetroactive},
-  proficiency:{before:a.proficiency,after:b.proficiency},
+  proficiency:{before:ProfileRules.proficiency(characterLevel),after:ProfileRules.proficiency(characterLevel+1)},
   automaticTableValues:{before:a,after:b},
   choices,
   featureDetails:classFeatureDetails(classId,b.featuresEn),
