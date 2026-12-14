@@ -114,6 +114,53 @@ test('v16 rejects an edited feat snapshot but still imports older files with onl
 });
 
 
+
+test('v13 and v16 keep an updated feat card when an older checked snapshot is imported', t => {
+  const source = openStore(':memory:', { classAdvancement: true, featWrites: true });
+  const receiver = openStore(':memory:', { classAdvancement: true, featWrites: true });
+  const localReceiver = openStore(':memory:', { classAdvancement: true, featWrites: true });
+  t.after(() => { source.close(); receiver.close(); localReceiver.close(); });
+  prepare(source);
+  install(source);
+  install(receiver);
+  const original = source.advanceCharacter(advancement(source, { feat: { catalogId: grapplerId, agreedWithGm: true } }));
+  const current = lookup(receiver)(grapplerId);
+  const prior = readPack('history/2026-12-13/feat-usage-prior.json').entries.find(entry => entry.id === grapplerId);
+  assert.notDeepEqual(prior, current);
+  assert.deepEqual(prior.links, current.links);
+
+  const local = { ...current, links: [], text: 'Личное правило вымышленного героя.' };
+  localReceiver.catalog.importEntries({ schemaVersion: 1, entries: [local] }, { apply: true });
+  const localBefore = localReceiver.read();
+
+  for (const version of [13, 16]) {
+    const file = source.exportActive(version);
+    file.catalog.entries = file.catalog.entries.map(entry => entry.id === grapplerId ? prior : entry);
+    const before = receiver.read();
+    const command = { mutationId: randomUUID(), expectedRevision: before.revision, destination: 'new-campaign', file };
+    const accepted = receiver.importActive(command);
+    assert.notEqual(accepted.context.campaignId, before.context.campaignId);
+    assert.equal(accepted.revision, before.revision + 1);
+    assert.deepEqual(accepted.advancement, original.advancement);
+    assert.deepEqual(accepted.classFeats, original.classFeats);
+    assert.deepEqual(lookup(receiver)(grapplerId), current);
+    assert.equal(receiver.importActive(command).replayed, true);
+    assert.equal(receiver.history().filter(row => row.mutationId === command.mutationId).length, 1);
+    assert.deepEqual(receiver.exportActive(version).catalog.entries.find(entry => entry.id === grapplerId), current);
+
+    assert.throws(() => localReceiver.importActive({ ...command, expectedRevision: localBefore.revision }), { status: 409 });
+    assert.deepEqual(localReceiver.read(), localBefore);
+    assert.deepEqual(lookup(localReceiver)(grapplerId), local);
+
+    const edited = structuredClone(file);
+    edited.catalog.entries.find(entry => entry.id === grapplerId).text = local.text;
+    const updated = receiver.read();
+    assert.throws(() => receiver.importActive({ ...command, file: edited, mutationId: randomUUID(), expectedRevision: updated.revision }), { status: 422 });
+    assert.deepEqual(receiver.read(), updated);
+  }
+});
+
+
 test('an installed personal dependency does not make an exported acquired feat unverifiable', t => {
   const directory = mkdtempSync(join(tmpdir(), 'skaz-feat-export-dependency-'));
   const filename = join(directory, 'fixture.sqlite');
