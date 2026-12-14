@@ -208,6 +208,8 @@ export function isKnownBundledUpgrade(previous,next,upgrades=bundledCatalog().up
 const reviewedLinkedSpellIds = new Set([
   'phb:2014:spell:armor-of-agathys',
   'phb:2014:spell:chromatic-orb',
+  'phb:2014:spell:dissonant-whispers',
+  'phb:2014:spell:hex',
   'eepc:2014:spell:wall-of-water',
   'phb:2014:spell:ray-of-sickness',
   'phb:2014:spell:aura-of-vitality',
