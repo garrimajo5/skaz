@@ -7,7 +7,7 @@ import {DatabaseSync} from 'node:sqlite';
 
 import {openStore} from '../server/store.mjs';
 import {templateStats} from '../server/character-stats.mjs';
-import {previewClassLevel} from '../server/class-progression.mjs';
+import {previewClassLevel,recognizedSheetClass} from '../server/class-progression.mjs';
 import {importTransfer,validateTransfer} from '../server/transfer.mjs';
 import {activeSelection,ensureView} from '../server/views.mjs';
 import {contextIds,joinState,readEntities} from '../server/entities.mjs';
@@ -69,6 +69,44 @@ function hasExactFields(value,fields) {
    &&Object.keys(value).length===fields.length&&fields.every(key=>Object.hasOwn(value,key));
 }
 
+const isText=value=>typeof value==='string'&&value.trim().length>0;
+const isLevel=(value,minimum)=>Number.isSafeInteger(value)&&value>=minimum;
+
+function uniqueKeys(rows,keyFor,label) {
+ const keys=new Set(rows.map(keyFor));
+ if(keys.size!==rows.length)throw new Error('Duplicate '+label+' in class graph');
+ return keys;
+}
+
+function validateDraftGraph(graph) {
+ const {classes,firstClassKey,events,feats,spells}=graph;
+ for(const row of classes){
+  const canonical=isText(row.classId)&&recognizedSheetClass(row.classId)?.slug===row.classId;
+  const titled=row.classId===null&&isText(row.manualName);
+  if(!isText(row.key)||!(canonical&&row.manualName===null||titled)
+    ||!(row.level===null||isLevel(row.level,1))||![0,1].includes(row.confirmed))throw new Error('Invalid class row');
+ }
+ const classKeys=uniqueKeys(classes,row=>row.key,'class key');
+ uniqueKeys(classes.filter(row=>row.confirmed===1&&row.classId!==null),row=>row.classId,'confirmed class');
+ if(firstClassKey!==null&&!classKeys.has(firstClassKey))throw new Error('Unknown first class key');
+ for(const row of events){
+  if(!isText(row.key)||!classKeys.has(row.classKey))throw new Error('Invalid class event key');
+  if(!isLevel(row.classBefore,0)||!isLevel(row.classAfter,1)||row.classAfter!==row.classBefore+1
+    ||!isLevel(row.heroBefore,1)||!isLevel(row.heroAfter,2)||row.heroAfter!==row.heroBefore+1)throw new Error('Invalid class event transition');
+ }
+ const eventKeys=uniqueKeys(events,row=>row.key,'event key');
+ for(const row of feats){
+  if(!isText(row.catalogId)||!eventKeys.has(row.eventKey))throw new Error('Invalid feat event reference');
+ }
+ uniqueKeys(feats,row=>row.eventKey,'feat event');
+ for(const row of spells){
+  if(!isText(row.catalogId)||!isText(row.sourceKey)||!classKeys.has(row.classKey)
+    ||!['prepared','always-prepared','book'].includes(row.state))throw new Error('Invalid spell source');
+ }
+ uniqueKeys(spells,row=>JSON.stringify([row.catalogId,row.sourceKey]),'spell source');
+ return graph;
+}
+
 // A proposed envelope for this rehearsal, outside the application import.
 function parseDraftEnvelope(file) {
  if(!hasExactFields(file,['app','schemaVersion','game','classGraph'])
@@ -86,7 +124,7 @@ function parseDraftEnvelope(file) {
    ||Object.entries(rowFields).some(([key,fields])=>
       !Array.isArray(classGraph[key])||classGraph[key].some(row=>!hasExactFields(row,fields))))
    throw new Error('Invalid class graph shape');
- return {game:validateTransfer(file.game),graph:classGraph};
+ return {game:validateTransfer(file.game),graph:validateDraftGraph(classGraph)};
 }
 
 // The graph is a rehearsal input, not a new game file version. This uses the
@@ -195,6 +233,7 @@ try{
  add.run(b,'origin-wizard','wizard',null,6,1);
  add.run(b,'origin-artificer','artificer',null,3,1);
  add.run(b,'unknown-ranger','ranger',null,null,0);
+ add.run(b,'personal-class',null,'Ручной класс',null,0);
  assert.equal(db.prepare('SELECT class_level FROM rehearsal_classes WHERE class_key=?').get('unknown-ranger').class_level,null);
  assert.throws(()=>add.run(b,'invalid-zero','rogue',null,0,1),/CHECK/);
  assert.throws(()=>add.run(b,'another-wizard','wizard',null,2,1),/UNIQUE/);
@@ -277,6 +316,21 @@ try{
  assert.throws(()=>parseDraftEnvelope({...roundTrip,classGraph:{...portableGraph,classes:classRows}}),/Invalid class graph shape/);
  assert.throws(()=>parseDraftEnvelope({...roundTrip,classGraph:{...portableGraph,spells:null}}),/Invalid class graph shape/);
  assert.throws(()=>parseDraftEnvelope({...roundTrip,game:{...roundTrip.game,source:{...roundTrip.game.source,revision:-1}}}),{status:422});
+ const rejectGraph=(classGraph,expected)=>assert.throws(()=>parseDraftEnvelope({...roundTrip,classGraph}),expected);
+ const withClass=(changes)=>portableGraph.classes.map((row,index)=>index===0?{...row,...changes}:row);
+ rejectGraph({...portableGraph,classes:withClass({level:'4'})},/Invalid class row/);
+ rejectGraph({...portableGraph,classes:withClass({confirmed:true})},/Invalid class row/);
+ rejectGraph({...portableGraph,classes:withClass({classId:'Волшебник'})},/Invalid class row/);
+ rejectGraph({...portableGraph,classes:[...portableGraph.classes,portableGraph.classes[0]]},/Duplicate class key/);
+ rejectGraph({...portableGraph,classes:[...portableGraph.classes,{...portableGraph.classes[0],key:'repeated-confirmed'}]},/Duplicate confirmed class/);
+ rejectGraph({...portableGraph,firstClassKey:'legacy-warrior'},/Unknown first class key/);
+ rejectGraph({...portableGraph,events:[...portableGraph.events,portableGraph.events[0]]},/Duplicate event key/);
+ rejectGraph({...portableGraph,events:[{...portableGraph.events[0],heroAfter:11}]},/Invalid class event transition/);
+ rejectGraph({...portableGraph,feats:[{...portableGraph.feats[0],eventKey:'missing'}]},/Invalid feat event reference/);
+ rejectGraph({...portableGraph,spells:[...portableGraph.spells,portableGraph.spells[0]]},/Duplicate spell source/);
+ rejectGraph(foreignSource,/Invalid spell source/);
+ const manualRow={key:'personal-class',classId:null,manualName:'Ручной класс',level:null,confirmed:0};
+ assert.deepEqual(parseDraftEnvelope(roundTrip).graph.classes.find(row=>row.key==='personal-class'),manualRow);
  const {game:gamePayload,graph:validatedGraph}=parseDraftEnvelope(roundTrip);
  const composedView='synthetic-multiclass-composed';
  const previousCounts=importRowCounts(db);
@@ -312,6 +366,7 @@ try{
  reopened.close();reopened=null;
  db=new DatabaseSync(copy);
  assert.deepEqual(classGraph(db,ids.characterId),sourceGraph);
+ assert.deepEqual(classGraph(db,ids.characterId).classes.find(row=>row.key==='personal-class'),manualRow);
  assert.deepEqual(classGraph(db,foe),sourceGraph);
  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
  db.close();db=null;
@@ -321,7 +376,7 @@ try{
  console.log('The game import allocated a new character. A separate experimental graph transfer preserved all local keys, and a cross-character link left the destination graph empty.');
  console.log('Composed import rolls back the new game, item quantities and both existing and new view selections when the last graph link fails.');
  console.log('After one successful transaction the recreated state, inventory and class graph survive reopening. The live v16 rejects a classGraph field and remains unchanged.');
- console.log('A private draft envelope preserves the unchanged v16 payload and rejects unknown envelope versions, external character IDs and a malformed game.');
+ console.log('The private envelope checks field types, unique class and event keys, feat and spell references, and keeps unknown levels and manual names. SQLite still rejects a late invalid link if the reader is bypassed.');
 }finally{
  reopened?.close();
  db?.close();
