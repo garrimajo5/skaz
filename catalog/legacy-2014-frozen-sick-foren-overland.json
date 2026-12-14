@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-orvos-story",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Рассказ Орво о находке Салсволта",
+        "en": "Orvo’s Story of Salsvault"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#OrvosStory",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), Orvo Mustave · Orvo’s Story, открытые правила сверены 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя."
+      },
+      "text": "Если спросить Орво Мустава о синих флаконах, он может рассказать, где они с Ургоном их нашли. Салсволт лежит в 200 милях к северо-западу от Сиринлии, в районе Тонкого льда (Thin Sheets). Тогда дварфы проследили за ледяным мефитом и вышли к частично затопленным руинам. По мнению Орво, это эйорианская лаборатория, которую сохранила укрепляющая магия.\n\nДварфы успели осмотреть три помещения, прежде чем их прогнали оживлённые доспехи. Они не знали, что содержат флаконы. Орво продал свою долю найденного Покупателю. Ургон увёз свою в Пейлбанк.",
+      "links": [
+        "srd51:2014:monster:scout",
+        "srd51:2014:monster:ice-mephit",
+        "srd51:2014:monster:animated-armor",
+        "legacy:2014:mechanic:wildemount-frozen-sick-frigid-woe",
+        "legacy:2014:mechanic:wildemount-frozen-sick-foren-overland-travel"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "200 миль к северо-западу от Сиринлии.",
+          "Ледяной мефит вывел дварфов к руинам."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-foren-overland-travel",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Путь через Форен и темп при Морозной хвори",
+        "en": "Foren Overland Travel and Frigid Woe Pace"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#OverlandTravel",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), Into the Wilds · Overland Travel, открытые правила сверены 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя."
+      },
+      "text": "От Сиринлии до Салсволта 200 миль по льду и снегу. После первых 40 миль группа входит в район Тонкого льда (Thin Sheets). Перед выходом можно обменять припасы у других исследователей лагеря. Участники сами выбирают медленный, обычный или быстрый темп.\n\nЕсли Морозная хворь снизила скорость ходьбы хотя бы одного персонажа ниже 25 футов, бери скорость самого медленного. При 15–20 футах группа проходит за день 12 миль медленно, 18 обычным ходом или 24 быстро. При 5–10 футах пределы составляют соответственно 6, 12 и 18 миль. Сценарий отдельно описывает дорожные встречи и правила тонкого льда.",
+      "links": [
+        "legacy:2014:mechanic:wildemount-frozen-sick-frigid-woe",
+        "srd51:2014:mechanic:travel-pace",
+        "legacy:2014:mechanic:wildemount-frozen-sick-finding-salsvault"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Тонкий лёд начинается после 40 миль. До Салсволта 200 миль.",
+          "При ходьбе 15–20 футов из-за хвори: 12 / 18 / 24 мили в день.",
+          "При ходьбе 5–10 футов из-за хвори: 6 / 12 / 18 миль в день."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-finding-salsvault",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Поиск Салсволта по следу мефита",
+        "en": "Finding Salsvault by the Ice Mephit’s Trail"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#FindingSalsvault",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), Into the Wilds · Finding Salsvault, открытые правила сверены 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя."
+      },
+      "text": "Когда группа прошла 200 миль, один ведущий разведку персонаж каждый день проверяет Мудрость (Выживание) со СЛ 15. При провале он не находит признаков руин. При успехе он замечает след ледяного мефита и может по нему дойти до Салсволта за 1к4 часа. Если результат проверки выше СЛ на 5 или больше, разведчик находит комплекс сразу.",
+      "links": [
+        "legacy:2014:mechanic:wildemount-frozen-sick-foren-overland-travel",
+        "srd51:2014:monster:ice-mephit",
+        "legacy:2014:mechanic:wildemount-frozen-sick-sealed-entrance"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Одна проверка Мудрости (Выживание) СЛ 15 в день после 200 миль.",
+          "Успех: след и ещё 1к4 часа. Превышение СЛ на 5 или больше: сразу."
+        ]
+      }
+    }
+  ]
+}

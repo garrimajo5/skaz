@@ -180,6 +180,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-frozen-sick-cave-variants.json',
     'legacy-2014-frozen-sick-terrain-hazards.json',
     'legacy-2014-frozen-sick-salsvault-access.json',
+    'legacy-2014-frozen-sick-foren-overland.json',
     'legacy-2014-frozen-sick-salsvault-traps.json',
     'legacy-2014-frozen-sick-croaker-cave-hazards.json',
     'legacy-2014-frozen-sick-salsvault-rooms.json',
