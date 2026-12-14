@@ -11,8 +11,8 @@ const lookup=(store,id)=>store.catalog.lookup(new URLSearchParams({id}));
 
 test('the two explicit vial triggers keep the throw radius separate from the direct touch',()=>{
  const [throwing,touch]=vials.text.split('\n\n');
- assert.match(throwing,/действием бросить.*до 20 футов.*При ударе он разбивается.*каждое существо в пределах 5 футов.*Телосложения СЛ 11.*При провале/u);
- assert.match(touch,/завёрнутым в ткань.*Непосредственное касание этого флакона.*Телосложения СЛ 11.*При провале.*дни от заражения/u);
+ assert.match(throwing,/действием бросить.*до 20 футов.*При ударе он разбивается и выпускает облако спор.*каждое существо в пределах 5 футов.*Телосложения СЛ 11.*При провале/u);
+ assert.match(touch,/рассказывают Ирвену правду о флаконе.*завёрнутым в ткань.*Непосредственное касание этого флакона.*Телосложения СЛ 11.*При провале.*дни от заражения/u);
  assert.doesNotMatch(touch,/5 футов/u);
 });
 
