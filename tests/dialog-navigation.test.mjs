@@ -162,6 +162,7 @@ test('switching character tabs preserves requested page scroll without restoring
  const events=[];
  const context=vm.createContext({
   page:'hero',routeVersion:0,campaignEntry:null,
+  $:()=>({open:false}),
   history:{replaceState(){}},
   window:{scrollTo:({top})=>events.push(top)},
   SkazPlay:{remember(){}},

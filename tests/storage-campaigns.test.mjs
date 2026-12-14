@@ -842,6 +842,41 @@ test('nested spell editor preserves its route on cancellation and an exact retry
 });
 
 
+
+test('nested spell editor ignores an old form after a route round trip',async()=>{
+ const pending=Promise.withResolvers(),calls=[];
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(url==='/api/workspace')return response(payload(3));
+  assert.equal(url,'/api/spellbook');
+  calls.push(JSON.parse(options.body));
+  return pending.promise;
+ });
+ await h.api.boot();
+ h.setPage('library');
+ h.setRouteVersion(1);
+ const entry={id:'test:spell',kind:'spell',name:{ru:'Тест'},source:{title:'Own',version:'1',terms:'Own'}};
+ const returnToCard={cancel(){assert.fail('stale cancel');},saved(){assert.fail('stale receipt');}};
+ h.api.editSpell(entry,'known',null,{returnToCard});
+ const submit=()=>h.get('#spellbook-form').onsubmit({preventDefault(){}});
+ h.get('#spellbook-status').value='prepared';
+
+ h.setPage('play');h.setRouteVersion(2);
+ h.setPage('library');h.setRouteVersion(3);
+ assert.equal(h.cancelDialog(),false);
+ await submit();
+ assert.equal(calls.length,0);
+
+ h.api.editSpell(entry,'known',null,{returnToCard});
+ const writing=submit();
+ assert.equal(calls.length,1);
+ h.setPage('play');h.setRouteVersion(4);
+ h.setPage('library');h.setRouteVersion(5);
+ pending.resolve(response({...payload(4),spellbook:[{catalogId:entry.id,status:'prepared'}]}));
+ await writing;
+ assert.equal(calls.length,1);
+});
+
+
 test('book writes retain a same-game view for a full receipt and a verified replay',async()=>{
  const entry={id:'test:spell',kind:'spell'};
  for(const result of ['saved','replayed','missing book','changed character']){
