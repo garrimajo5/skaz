@@ -15,7 +15,7 @@ test('the same Animal Handling check can prevent the attack and win passage', ()
 
 test('Hulil and the captured bandit have separate conditions and outcomes', () => {
   assert.match(hulil.source.url, /#C6HulilsCavern$/u);
-  assert.match(hulil.text, /бой в C5 не выдаёт им присутствия персонажей.*сложить оружие и объяснить приход/u);
+  assert.match(hulil.text, /бой в C5 не выдаёт им присутствия персонажей.*воздержаться от враждебных действий и объяснить свой приход/u);
   assert.match(hulil.text, /состязание Харизмы \(Обман\) против её Мудрости \(Проницательность\)/u);
   assert.match(hulil.text, /захватив Хулил или Рэйгрина.*Харизмы \(Запугивание\) СЛ 14/u);
   assert.match(bandit.source.url, /#UttolotBandits$/u);
