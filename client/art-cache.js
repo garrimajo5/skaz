@@ -27,7 +27,20 @@ function createSkazArtCache({storage,locks,identity,origin,generations,limit=2*1
  }
  return {
   generation:readGeneration,
-  async remove(url){if(!safe(url))return false;return run(cache=>cache.delete(origin+url));},
+  async remove(url,failedBlob){
+   if(!safe(url))return false;
+   return run(async(cache,live)=>{
+    const key=origin+url,response=await cache.match(key);
+    if(!response)return false;
+    const saved=await response.blob();
+    if(saved.size!==failedBlob.size)return false;
+    // Another tab may already have replaced the bytes for this URL.
+    const expected=new Uint8Array(await failedBlob.arrayBuffer());
+    const current=new Uint8Array(await saved.arrayBuffer());
+    if(!live()||!current.every((byte,index)=>byte===expected[index]))return false;
+    return cache.delete(key);
+   });
+  },
   async get(url){if(!safe(url))return null;return run(async(cache,live)=>{
    const response=await cache.match(origin+url);if(!response)return null;
    const blob=await response.blob();

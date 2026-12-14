@@ -21,10 +21,10 @@ function harness(data=index,protocol='http:',cache=null,imageFetch=null,privateR
 }
 
 test('cached thumbnail avoids image network and decoding errors evict it',async()=>{
- const removed=[],cache={get:async()=>new Blob(['png']),remove:async url=>removed.push(url),clear:async()=>true};
+ const removed=[],blob=new Blob(['png']),cache={get:async()=>blob,remove:async(...args)=>removed.push(args),clear:async()=>true};
  const h=harness(index,'http:',cache),node=h.node();h.visible(node);await settle();
  assert.equal(node.children[0].src,'blob:test');assert.equal(h.requests.length,1);
- node.children[0].handlers.error();await settle();assert.deepEqual(removed,[file.url]);
+ node.children[0].handlers.error();await settle();assert.deepEqual(removed,[[file.url,blob]]);
 });
 test('manual clear during a fetch cannot silently repopulate the cache',async()=>{
  let deliver,puts=0;const cache={get:async()=>null,put:async()=>puts++,clear:async()=>true};
