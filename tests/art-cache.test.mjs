@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
 const source=readFileSync(new URL('../client/art-cache.js',import.meta.url),'utf8');
-const factory=vm.runInNewContext(source+';createSkazArtCache',{Response});
+const factory=vm.runInNewContext(source+';createSkazArtCache',{Response,crypto});
 const url=n=>'/art/common/'+String(n).padStart(64,'a')+'.png';
 const blob=n=>new Blob([new Uint8Array(n)],{type:'image/png'});
 function environment(){
@@ -29,6 +29,20 @@ test('manual clear permits future caching and unavailable storage degrades witho
  const bad=factory({...env,storage:{open:async()=>{throw Error('Quota or private mode');}}});assert.equal(await bad.put(url(1),blob(10)),null);assert.equal(await bad.get(url(1)),null);
  assert.equal(await factory({...env,locks:null}).stats(),null);
 });
+test('clearing in one tab blocks writes started in another tab before the clear',async()=>{
+ const values=new Map();
+ const generations={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)};
+ const env={...environment(),generations},first=factory(env),second=factory(env),other=factory({...env,identity:'other-user'});
+ const before=first.generation?.(),otherBefore=other.generation?.();
+ assert.equal(await second.clear(),true);
+ assert.equal(await first.put(url(1),blob(10),before),false);
+ assert.equal((await second.stats()).files,0);
+ assert.equal(await other.put(url(1),blob(15),otherBefore),true);
+ assert.equal(await first.put(url(2),blob(10),first.generation()),true);
+ assert.equal((await second.stats()).files,1);
+ assert.equal((await other.stats()).bytes,15);
+});
+
 test('only common PNG thumbnails within the per-file limit can enter storage',async()=>{
  const a=factory({...environment(),limit:100000});
  for(const path of ['/api/workspace','https://tracking.test/a','/art/private/a.png'])assert.equal(await a.put(path,blob(10)),false);
