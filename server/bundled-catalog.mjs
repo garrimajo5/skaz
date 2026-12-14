@@ -189,6 +189,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-frozen-sick-salsvault-finale.json',
     'legacy-2014-frozen-sick-salsvault-common.json',
     'legacy-2014-frozen-sick-tulgi-cabin.json',
+    'legacy-2014-frozen-sick-palebank-first-steps.json',
   ].flatMap(file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8')).entries);
 }
 export function reviewedSupplementalSrdItems() {
