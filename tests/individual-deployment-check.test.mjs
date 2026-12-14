@@ -1,13 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 import {verifyIndividualDeployment} from '../scripts/verify-individual-deployment.mjs';
 const origin='https://deployment.example',outerLogin={username:'synthetic-basic',password:'synthetic outer password'},account={login:'owner',password:'synthetic personal password'};
 const basic='Basic '+Buffer.from(outerLogin.username+':'+outerLogin.password).toString('base64');
-async function fixture(t,transform,{classAdvancement=false}={}){
+async function fixture(t,transform,{classAdvancement=false,reviewedCatalog}={}){
  const store=openStore(':memory:',{classAdvancement}),first=store.read();
  store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ if(reviewedCatalog)store.catalog.importEntries(reviewedCatalog,{apply:true,withBundledLinks:true});
  store.access.apply({action:'bootstrap-owner',userId:'deployment-owner',displayName:'Synthetic',campaignId:first.context.campaignId,characterId:first.context.characterId});
  const auth=store.authentication();await auth.setPassword('deployment-owner',account.login,account.password);
  const server=createApp(store,{publicOrigin:origin,sessions:auth,individualWrites:true,classAdvancement});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
@@ -16,8 +18,8 @@ async function fixture(t,transform,{classAdvancement=false}={}){
  const fetchImpl=async(url,init)=>{
   assert.equal(new URL(url).origin,origin);assert.equal(init.redirect,'manual');calls.push({url,init});
   if(init.headers.Authorization!==basic)return new Response(null,{status:401});
-  const headers=new Headers(init.headers);headers.delete('Authorization');const route=new URL(url).pathname;
-  const response=await fetch(base+route,{...init,headers});
+  const headers=new Headers(init.headers);headers.delete('Authorization');const {pathname:route,search}=new URL(url);
+  const response=await fetch(base+route+search,{...init,headers});
   if(route==='/api/auth/login'&&response.status===200)token=response.headers.get('set-cookie').split(';')[0].split('=')[1];
   return transform?await transform(route,response,init):response;
  };
@@ -64,5 +66,39 @@ test('advancement release check verifies gated v13 provenance and still revokes 
   const work=verifyIndividualDeployment({origin,outerLogin,account,classAdvancement:true,fetchImpl:f.fetchImpl});
   if(fault)await assert.rejects(work,/происхождения/);else assert.ok((await work).checks.some(x=>x.includes('v13')));
   assert.deepEqual(f.store.read(),before);assert.equal(f.auth.check(f.token()),null);
+ }
+});
+
+const reviewedCatalog=JSON.parse(readFileSync(new URL('../catalog/legacy-2014-frozen-sick-salsvault-rooms.json',import.meta.url),'utf8'));
+
+test('a protected reviewed package verifies exact cards and direct links alongside other search results',async t=>{
+ const f=await fixture(t,async(route,response)=>{
+  if(route!=='/api/catalog')return response;
+  const value=await response.json();
+  return Response.json({...value,entries:[{id:'synthetic-related-result'},...value.entries]});
+ },{reviewedCatalog});
+ const before=f.store.read();
+ const result=await verifyIndividualDeployment({origin,outerLogin,account,reviewedCatalog,fetchImpl:f.fetchImpl});
+ assert.deepEqual(result.reviewed,{entries:3,links:12});
+ assert.equal(f.calls.filter(call=>new URL(call.url).pathname==='/api/catalog').length,6);
+ assert.equal(f.auth.check(f.token()),null);
+ assert.deepEqual(f.store.read(),before);
+});
+
+test('missing target, missing link, and changed text fail the package check and revoke the session',async t=>{
+ for(const fault of ['search','links','text']){
+  const f=await fixture(t,async(route,response)=>{
+   if(fault==='search'&&route==='/api/catalog')return Response.json({entries:[]});
+   if(route!=='/api/catalog/entry'||fault==='search')return response;
+   const value=await response.json();
+   if(fault==='links')value.related=[];
+   else value.entry.text+=' Synthetic mismatch';
+   return Response.json(value);
+  },{reviewedCatalog});
+  const before=f.store.read();
+  const work=verifyIndividualDeployment({origin,outerLogin,account,reviewedCatalog,fetchImpl:f.fetchImpl});
+  await assert.rejects(work,/карточка|переходы/iu);
+  assert.equal(f.auth.check(f.token()),null);
+  assert.deepEqual(f.store.read(),before);
  }
 });

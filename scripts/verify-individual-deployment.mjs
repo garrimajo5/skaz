@@ -2,10 +2,31 @@ import {readFile,realpath} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 import {deploymentOrigin} from './verify-deployment.mjs';
+import {isReviewedCatalogEntry, validateCatalog} from '../server/catalog.mjs';
+
+export async function verifyReviewedCatalogDelivery(bundle,readJson){
+ const entries=validateCatalog(bundle);
+ if(!entries.every(isReviewedCatalogEntry))throw new Error('Проверка применима к утверждённому каталогу');
+ let links=0;
+ for(const entry of entries){
+  const detail=await readJson('/api/catalog/entry?'+new URLSearchParams({id:entry.id}));
+  if(!isDeepStrictEqual(detail?.entry,entry))throw new Error('Карточка не совпадает с проверенным пакетом');
+  const related=new Set(Array.isArray(detail.related)?detail.related.map(link=>link?.id):[]);
+  if(!entry.links.every(id=>related.has(id)))throw new Error('Не найдены проверенные переходы');
+  links+=entry.links.length;
+  for(const name of Object.values(entry.name)){
+   const filters={q:name,kind:entry.kind};
+   if(entry.mechanic?.category)filters.mechanicCategory=entry.mechanic.category;
+   const found=await readJson('/api/catalog?'+new URLSearchParams(filters));
+   if(!Array.isArray(found?.entries)||!found.entries.some(card=>card?.id===entry.id))throw new Error('Карточка отсутствует в поиске');
+  }
+ }
+ return {entries:entries.length,links};
+}
 
 // Only login/logout mutate session metadata. Never writes game data or prints
 // a response body, identity, cookie or credential. Redirects are never followed.
-export async function verifyIndividualDeployment({origin,outerLogin,account,minimumCatalogCount=1,classAdvancement=false,fetchImpl=fetch}){
+export async function verifyIndividualDeployment({origin,outerLogin,account,minimumCatalogCount=1,classAdvancement=false,reviewedCatalog,fetchImpl=fetch}){
  origin=deploymentOrigin(origin);
  if(!outerLogin||typeof outerLogin.username!=='string'||!outerLogin.username||/[:\r\n]/.test(outerLogin.username)||typeof outerLogin.password!=='string'||!outerLogin.password||/[\r\n]/.test(outerLogin.password)||!account||typeof account.login!=='string'||!account.login||typeof account.password!=='string'||!account.password)throw new Error('Нужны оба набора данных входа');
  if(!Number.isSafeInteger(minimumCatalogCount)||minimumCatalogCount<1)throw new Error('Неверный минимум каталога');
@@ -39,8 +60,9 @@ export async function verifyIndividualDeployment({origin,outerLogin,account,mini
    if(!Array.isArray(classes.classes)||classes.classes.length!==12||classes.classId!==(game.advancement?.classId??null))throw new Error('Не подтверждён доступ к повышению');
   }
   const coverage=await json('/api/catalog/coverage',{personal:true});if(!Number.isSafeInteger(coverage.total)||coverage.total<minimumCatalogCount)throw new Error('Недостаточный охват личного каталога');
+  const reviewed=reviewedCatalog===undefined?undefined:await verifyReviewedCatalogDelivery(reviewedCatalog,route=>json(route,{personal:true}));
   await status('/api/health',{personal:true,originHeader:'https://skaz-check.invalid'},403);
-  return {catalogTotal:coverage.total,checks:['HTTPS и общий вход защищают страницы и API','Общего пароля недостаточно для личного листа','Индивидуальный вход и защищённая cookie подтверждены',`Личный режим, экспорт v${exportVersion} и каталог проверены`,'Чужой Origin отклонён','Проверочный сеанс отозван после проверки']};
+  return {catalogTotal:coverage.total,...(reviewed?{reviewed}:{}),checks:['HTTPS и общий вход защищают страницы и API','Общего пароля недостаточно для личного листа','Индивидуальный вход и защищённая cookie подтверждены',`Личный режим, экспорт v${exportVersion} и каталог проверены`,'Чужой Origin отклонён','Проверочный сеанс отозван после проверки']};
  }finally{
   if(cookie){
    // Without a pinned identity, first obtain it only from authenticated HTML.
