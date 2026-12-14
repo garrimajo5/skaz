@@ -174,6 +174,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-wildemount-animated-knife.json',
     'legacy-2014-frozen-sick-croaker-and-swarm.json',
     'legacy-2014-frozen-sick-named-npcs.json',
+    'legacy-2014-frozen-sick-scouts-and-veterans.json',
     'legacy-2014-faerie-dragon-older.json',
     'legacy-2014-frozen-sick-linked-items.json',
     'legacy-2014-frozen-sick-damaged-golem.json',
