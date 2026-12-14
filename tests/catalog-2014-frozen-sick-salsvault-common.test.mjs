@@ -19,7 +19,9 @@ test('sea beasts retreat at half hit points while constructs cease pursuit at th
   assert.match(beasts.text, /нападают на персонажей, которые заходят в воду.*половина или меньше, он спасается бегством/u);
   assert.match(guards.source.url, /#DenizensofSalsvault$/u);
   assert.match(guards.text, /Когда персонажи покидают Салсволт, погоня прекращается/u);
-  assert.match(guards.text, /Нежить комплекса они не атакуют/u);
+  assert.match(guards.text, /Нежить комплекса они не атакуют.*считают эту нежить останками своих создателей/u);
+  assert.match(guards.mechanic.effects[0], /когда персонажи покидают комплекс/u);
+  assert.match(beasts.mechanic.effects[0], /персонажей, вошедших в воду/u);
 });
 
 test('a protected reader can follow twelve links without starting encounters or changing the hero', () => {
