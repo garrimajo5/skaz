@@ -206,16 +206,16 @@ export function isKnownBundledUpgrade(previous,next,upgrades=bundledCatalog().up
   return previous?.id===next?.id && upgrades.some(rule=>rule.id===next.id&&rule.fromSha256===fingerprint(previous)&&rule.toSha256===fingerprint(next));
 }
 const reviewedLinkedSpellIds = new Set([
-  'phb:2014:spell:armor-of-agathys',
-  'phb:2014:spell:chromatic-orb',
-  'phb:2014:spell:dissonant-whispers',
-  'phb:2014:spell:hex',
   'eepc:2014:spell:wall-of-water',
   'phb:2014:spell:ray-of-sickness',
   'phb:2014:spell:aura-of-vitality',
   'phb:2014:spell:conjure-barrage',
   'phb:2014:spell:aura-of-purity',
   'phb:2014:spell:banishing-smite',
+]);
+const reviewedFeatSpellLinks = new Map([
+  ['legacy:2014:mechanic:feat-rune-shaper', ['phb:2014:spell:armor-of-agathys', 'phb:2014:spell:chromatic-orb']],
+  ['legacy:2014:mechanic:feat-initiate-of-high-sorcery', ['phb:2014:spell:dissonant-whispers', 'phb:2014:spell:hex']],
 ]);
 let reviewedBundle;
 function reviewedCatalogBundle() {
@@ -619,7 +619,8 @@ export function createCatalog(db, { visible, preferred } = {}) {
               queue.push(installed);
               continue;
             }
-            const dependency = stockById.get(link) ?? (reviewedLinkedSpellIds.has(link) ? reviewedCatalogBundle().byId.get(link) : undefined);
+            const reviewedSpell = reviewedLinkedSpellIds.has(link) || reviewedFeatSpellLinks.get(entry.id)?.includes(link);
+            const dependency = stockById.get(link) ?? (reviewedSpell ? reviewedCatalogBundle().byId.get(link) : undefined);
             if (!dependency || !isReviewedCatalogEntry(dependency)) fail(`Не найдена проверенная связь ${entry.id} → ${link}`);
             if (entries.length >= 1000) fail('Пакет со связанными материалами превышает 1000 записей');
             entries.push(dependency);
