@@ -148,8 +148,10 @@ el('p','Подтверждается прежний покровитель Ис�
     if(searchStatus.textContent!==status)searchStatus.textContent=status;
     feat.replaceChildren();
     el('option',matches.length||retained?'Выбери черту…':'По этому запросу черт нет',feat).value='';
-    for(const option of retained?[retained,...matches]:matches)
-     el('option',option.name.ru+' / '+option.name.en,feat).value=option.id;
+    for(const option of retained?[retained,...matches]:matches){
+     const label=option.name.ru+' / '+option.name.en+(option===retained?' · вне поиска':'');
+     el('option',label,feat).value=option.id;
+    }
     feat.value=active;
    };
    const updateDetails=()=>{
