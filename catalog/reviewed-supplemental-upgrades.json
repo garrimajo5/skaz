@@ -208,5 +208,23 @@
     "fromSha256": "8ae5c94dc68508e171634f2054ae776655e85d1fd22ef9a5adfd505dce1663ba",
     "toSha256": "eb0afd8cc80b54481473d9cf002b5141c74422a75674867f3befa97775581379",
     "reason": "Open the named 2014 spell from the published Tasha feat: Telepathic"
+  },
+  {
+    "id": "legacy:2014:mechanic:feat-drow-high-magic",
+    "fromSha256": "0b1b903763f8fe6033c5a5de8744b888770fbefba35a3346432ab2cc372c33fb",
+    "toSha256": "a22166a3b6770b0fdc18f95668a73bed1ea70eef7d336fb851a5244d60b3a1ec",
+    "reason": "Open the named 2014 spells from the published Xanathar feat: Drow High Magic"
+  },
+  {
+    "id": "legacy:2014:mechanic:feat-wood-elf-magic",
+    "fromSha256": "c2c662666d68bce39e757e6a52cf224f851f612736015eae79e4e759ff0cdc16",
+    "toSha256": "16269a1ed863fb17f695e8c934db67c770de2b5f6e14cc6ca1ec4009d257e199",
+    "reason": "Open the named 2014 spells from the published Xanathar feat: Wood Elf Magic"
+  },
+  {
+    "id": "legacy:2014:mechanic:feat-fey-teleportation",
+    "fromSha256": "a3d0d602cd555c507555f2f2a62ac9d61e01e702acb1db146b68613f915d7af0",
+    "toSha256": "ed28648677202cc10ed213285b7befaff6a49d2b87c01b944784676de94d1e0a",
+    "reason": "Open the named 2014 spells from the published Xanathar feat: Fey Teleportation"
   }
 ]

@@ -157,6 +157,7 @@ const areaEntryBatch = 'sage-advice-area-entry';
 const areaEffectsBatch = 'sage-advice-area-effects';
 const eepcEffectsBatch = 'eepc-effect-boundaries';
 const supplementalFiles = {
+  'xgte-feat-spell-links': ['legacy-2014-xgte-feats.json'],
   'tasha-feat-spell-links': ['legacy-2014-tasha-feats.json'],
   'strixhaven-feat-links': ['legacy-2014-setting-feats.json'],
   'feat-usage': ['legacy-2014-phb-feats-first.json', 'legacy-2014-phb-feats-remaining.json'],
@@ -178,6 +179,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  'xgte-feat-spell-links': 'history/2026-12-14/xgte-feat-spell-links-prior.json',
   'tasha-feat-spell-links': 'history/2026-12-14/tasha-feat-spell-links-prior.json',
   'strixhaven-feat-links': 'history/2026-12-14/strixhaven-feat-links-prior.json',
   'feat-usage': 'history/2026-12-13/feat-usage-prior.json',
@@ -299,6 +301,11 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  'xgte-feat-spell-links': [
+    'legacy:2014:mechanic:feat-drow-high-magic',
+    'legacy:2014:mechanic:feat-wood-elf-magic',
+    'legacy:2014:mechanic:feat-fey-teleportation',
+  ],
   'tasha-feat-spell-links': [
     'legacy:2014:mechanic:feat-fey-touched',
     'legacy:2014:mechanic:feat-shadow-touched',
