@@ -3121,3 +3121,25 @@ test('campaign reads classify a mismatched response context as a conflict', asyn
  await assert.rejects(h.api.campaignApi.history(scope,'person-test',7),{status:409,message:'Выбрана другая кампания.'});
  assert.equal(h.api.campaignApi.scope().key,scope.key);
 });
+
+test('ordinary spell save closes its dialog while the nested reader can keep it open',async()=>{
+ for(const keepReader of [false,true]){
+  const calls=[];
+  const h=harness(memory(),memory(),async(path,options={})=>{
+   if(path==='/api/workspace')return response(payload(2));
+   assert.equal(path,'/api/spellbook');
+   calls.push(JSON.parse(options.body));
+   return response({...payload(3),spellbook:[]});
+  });
+  await h.api.boot();
+  h.api.settings();
+  const dialog=h.dialog();
+  await h.api.setSpell({id:'test:spell',kind:'spell'},'known',h.api.snapshotKey(),{keepReader});
+  assert.equal(h.dialog(),keepReader?dialog:'');
+  assert.equal(calls.length,1);
+  assert.equal(calls[0].catalogId,'test:spell');
+  assert.equal(calls[0].expectedRevision,2);
+  assert.equal(calls[0].status,'known');
+  assert.ok(!Object.hasOwn(calls[0],'keepReader'));
+ }
+});

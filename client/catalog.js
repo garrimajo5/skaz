@@ -1013,9 +1013,22 @@ const SkazCatalog = (() => {
       button.disabled=alwaysPrepared||(knownCaster?!!existing:existing===mark)||!allowed;
       button.onclick=async()=>{
         if(!detailVisible(detail.token)||detail.scope!==snapshot()||alwaysPrepared||!SkazStorage.can('character'))return;
+        const keepReader=trail.length>0;
+        const readerOwner=owner();
+        if(keepReader){
+          status.textContent='Сохраняем отметку…';
+          if(document.activeElement===button){
+            status.tabIndex=-1;
+            status.focus();
+          }
+        }
         button.disabled=true;
-        try{await SkazStorage.setSpell(entry,mark,detail.key);}
-        catch(error){if(detailVisible(detail.token)&&detail.scope===snapshot()){paintDetailBook(detail);status.textContent=error.message;}}
+        try{
+          await SkazStorage.setSpell(entry,mark,detail.key,{keepReader});
+          if(keepReader&&button.isConnected&&detailBook===detail&&owner()===readerOwner&&detailVisible(detailSerial)){
+            prepareDetailBook(entry,detailSerial,knownCaster);
+          }
+        }catch(error){if(detailVisible(detail.token)&&detail.scope===snapshot()){paintDetailBook(detail);status.textContent=error.message;}}
       };
     }
   }
@@ -1099,6 +1112,8 @@ const SkazCatalog = (() => {
     const region=document.getElementById('catalog-related');
     if(!region||region.getAttribute('aria-busy')==='true')return;
     const retry=region.querySelector('#catalog-related-retry');
+    if(returnToLink)region.dataset.returnToLink=returnToLink;
+    const linkToRestore=region.dataset.returnToLink;
     const originalFocus=document.activeElement;
     setRelatedBusy(region,true);
     if(retry)relatedFeedback('Повторяем загрузку связей…');
@@ -1118,11 +1133,11 @@ const SkazCatalog = (() => {
       renderedRelated.set(region,{entry,related});
       setRelatedBusy(region,false);
       relatedFeedback('');
-      if(returnToLink&&document.activeElement===originalFocus){
-        const link=[...region.querySelectorAll('[data-catalog-related]')].find(button=>button.dataset.catalogRelated===returnToLink);
-        link?.focus();
-      }else if(restoreRetry){
-        (region.querySelector('[data-catalog-related]')||document.getElementById('catalog-links-title'))?.focus();
+      delete region.dataset.returnToLink;
+      if((returnToLink&&document.activeElement===originalFocus)||restoreRetry){
+        const links=[...region.querySelectorAll('[data-catalog-related]')];
+        const restored=links.find(button=>button.dataset.catalogRelated===linkToRestore);
+        (restored||links[0]||document.getElementById('catalog-links-title'))?.focus();
       }
     }catch{
       if(!detailVisible(token))return;

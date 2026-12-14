@@ -13,10 +13,10 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
   const edits=[];
   const busyAction={getAttribute(name){return this[name];},setAttribute(name,value){this[name]=value;},hasAttribute(name){return Object.hasOwn(this,name);},removeAttribute(name){delete this[name];}};
   const movement=[], marks=[], spellControls=Object.fromEntries(['catalog-known','catalog-prepared','catalog-book-status','catalog-add-spell'].map(id=>[id,{}]));
-  const region = { style:{}, parentElement:{open:false}, innerHTML: '', querySelectorAll(selector){return selector.includes('.catalog-pages button')?[busyAction]:[];}, querySelector(selector){return selector==='.catalog-result-caption'&&this.innerHTML.includes('catalog-result-caption')?{}:null;}, getAttribute(name){return this[name];}, setAttribute(name,value){this[name]=value;}, focus:options=>movement.push(['focus',options]),scrollIntoView:options=>movement.push(['scroll',options]) };
+  const region = { dataset:{}, style:{}, parentElement:{open:false}, innerHTML: '', querySelectorAll(selector){return selector.includes('.catalog-pages button')?[busyAction]:[];}, querySelector(selector){return selector==='.catalog-result-caption'&&this.innerHTML.includes('catalog-result-caption')?{}:null;}, getAttribute(name){return this[name];}, setAttribute(name,value){this[name]=value;}, focus:options=>movement.push(['focus',options]),scrollIntoView:options=>movement.push(['scroll',options]) };
   const focusTargets=new Map();
   function separateRelated(){
-    const attributes=new Map(),feedback={textContent:''},related={innerHTML:'',
+    const attributes=new Map(),feedback={textContent:''},related={dataset:{},innerHTML:'',
       getAttribute:name=>attributes.get(name),setAttribute:(name,value)=>attributes.set(name,value),
       querySelector:selector=>selector==='button'&&related.innerHTML.includes('<button')?busyAction:null,
       querySelectorAll:()=>[]};
@@ -43,7 +43,7 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
   vm.runInContext(factsSource,context);const facts=vm.runInContext('SkazSpellFacts',context),factsCalls=[],summary=facts.summary;facts.summary=(...args)=>{factsCalls.push(args);return summary(...args);};
   vm.runInContext(uiSource,context);vm.runInContext(source, context);
   const view = options => vm.runInContext('SkazCatalog', context).view(options);
-  return { separateRelated,busyAction,searchStatus,filterPanel,filterToggle,escapeFilter:()=>{context.document.activeElement=filterField;handlers.keydown({target:filterField,key:'Escape',preventDefault(){}});},filterRestored:()=>context.document.activeElement===filterToggle,edits,setCharacterAllowed:value=>characterAllowed=value,factsCalls,publisherRegion,setPage:value=>{context.page=value;},readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id};}, activeId:()=>context.document.activeElement?.id, focusCard:index=>{context.document.activeElement={dataset:{catalogEntry:String(index)}};}, marks,spellControls,offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[],options)=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons},options),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,isDialogOpen:()=>isOpen,
+  return { separateRelated,busyAction,searchStatus,filterPanel,filterToggle,escapeFilter:()=>{context.document.activeElement=filterField;handlers.keydown({target:filterField,key:'Escape',preventDefault(){}});},filterRestored:()=>context.document.activeElement===filterToggle,edits,setCharacterAllowed:value=>characterAllowed=value,factsCalls,publisherRegion,setPage:value=>{context.page=value;},readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id};}, activeId:()=>context.document.activeElement?.id, focusNode:node=>{context.document.activeElement=node;}, focusCard:index=>{context.document.activeElement={dataset:{catalogEntry:String(index)}};}, marks,spellControls,offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[],options)=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons},options),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,isDialogOpen:()=>isOpen,
     click: (id,dataset={}) => {
       const button={id,dataset,hasAttribute:()=>false,focus(){context.document.activeElement=this;}};
       return handlers.click({target:{closest:()=>button}});
@@ -499,6 +499,42 @@ test('a late linked list from the previous revision does not replace newer relat
  assert.match(related.innerHTML,/New link/);
  assert.doesNotMatch(related.innerHTML,/Old link/);
 });
+
+
+test('retry returns to the same linked rule unless the link or focus has moved',async()=>{
+ for(const outcome of ['retained','removed','focus-moved']){
+  const h=harness('http:',true),{related}=h.separateRelated();
+  const first={...entry,id:'test:first',links:[],name:{ru:'Первое',en:'First'}};
+  const chosen={...entry,id:'test:chosen',links:[],name:{ru:'Выбранное',en:'Selected'}};
+  const parent={...entry,id:'test:parent',links:[first.id,chosen.id]};
+  const retry={id:'catalog-related-retry'};
+  const focused=[];
+  const controls=[first,chosen].map(item=>({dataset:{catalogRelated:item.id},focus:()=>focused.push(item.id)}));
+  const otherQuery=related.querySelector;
+  related.querySelector=selector=>selector==='#catalog-related-retry'
+   ? related.innerHTML.includes('catalog-related-retry')?retry:null : otherQuery(selector);
+  related.querySelectorAll=selector=>selector==='[data-catalog-related]'
+   ? controls.filter(button=>related.innerHTML.includes('data-catalog-related="'+button.dataset.catalogRelated+'"')) : [];
+  h.submit('parent');
+  respond(h.requests[0],{entries:[parent],total:1});respond(h.requests[1],coverage);
+  await settle();
+  h.detail();
+  respond(h.requests[2],{entry:parent,related:[first,chosen]});await settle();
+  h.click('',{catalogRelated:chosen.id});
+  respond(h.requests.at(-1),{entry:chosen,related:[]});await settle();
+  h.setOwner('hero:1');h.updateResources();
+  h.click('catalog-detail-back');
+  h.requests.at(-1).reject(new Error('no connection'));await settle();
+  assert.match(related.innerHTML,/catalog-related-retry/);
+  h.focusNode(retry);h.click('catalog-related-retry');
+  if(outcome==='focus-moved')h.focusNode({id:'catalog-source-title'});
+  respond(h.requests.at(-1),{entry:parent,related:outcome==='removed'?[first]:[first,chosen]});
+  await settle();
+  const expected=outcome==='retained'?[chosen.id]:outcome==='removed'?[first.id]:[];
+  assert.deepEqual(focused,expected);
+ }
+});
+
 
 test('late linked material cannot reopen closed dialog or replace another form',async()=>{
  const parent={...entry,id:'test:parent',links:['test:child']};

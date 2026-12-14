@@ -1507,9 +1507,9 @@ const SkazStorage = (() => {
     if(demo || status!=='ready' || !activeContext)return toast('Список доступен после подключения и сохранения черновика');
     closeModal();location.hash='spells';
   }
-  async function setSpell(entry,mark,key){
+  async function setSpell(entry,mark,key,{keepReader=false}={}){
     if(key!==snapshotKey()||!can('character')||entry.kind!=='spell'||!['known','prepared'].includes(mark))throw new Error('Игра или права изменились. Открой карточку заново.');
-    await campaignCommand('spell-set',{characterId:activeContext.characterId,catalogId:entry.id,status:mark});
+    await campaignCommand('spell-set',{characterId:activeContext.characterId,catalogId:entry.id,status:mark},undefined,{closeDialog:!keepReader});
   }
   function editSpell(entry, selected = null, afterSave = null, {returnToSearch = null} = {}) {
     if (demo || status !== 'ready' || !activeContext) return toast('Сначала сохрани черновик или загрузи актуальные данные');
