@@ -835,6 +835,56 @@ test('a failed relation leaves the parent spell actions working and can be retri
  assert.deepEqual(h.additions,[source]);
 });
 
+test('a spell write and related navigation cannot replace the reader out of order',async()=>{
+ for(const relationFirst of [true,false]){
+  const h=harness('http:',true,new Map(),'prepared');
+  const root={...entry,id:'test:root',links:['test:dawn'],name:{ru:'Истоки',en:'Origins'}};
+  const source={...entry,id:'test:dawn',kind:'spell',links:['test:light'],name:{ru:'Рассвет',en:'Dawn'}};
+  const target={...entry,id:'test:light',links:[],name:{ru:'Дневной свет',en:'Daylight'}};
+  h.separateRelated();
+  h.submit('Origins');
+  respond(h.requests[0],{entries:[root],total:1});
+  respond(h.requests[1],coverage);
+  await settle();
+  h.detail();
+  respond(h.requests.at(-1),{entry:root,related:[source]});
+  await settle();
+  h.click('',{catalogRelated:source.id});
+  const {related,feedback}=h.separateRelated();
+  respond(h.requests.at(-1),{entry:source,related:[target]});
+  await settle();
+  h.requests.find(request=>request.book).resolve({entries:[]});
+  await settle();
+  const linked=()=>h.click('',{catalogRelated:target.id});
+  const linkRequests=()=>h.requests.filter(request=>request.url.includes('id=test%3Alight'));
+  if(relationFirst)linked();
+  let confirm;
+  h.setSpellResult(()=>new Promise(resolve=>{confirm=resolve;}));
+  const writing=h.spellControls['catalog-known'].onclick();
+  await settle();
+  assert.equal(h.marks.length,1);
+  assert.equal(h.marks[0][3].keepReader,true);
+  assert.equal(related.getAttribute('aria-busy'),'true');
+  assert.match(feedback.textContent,/Сохраняем отметку/);
+  linked();
+  assert.equal(linkRequests().length,relationFirst?1:0);
+  if(relationFirst){respond(linkRequests()[0],{entry:target,related:[]});await settle();}
+  assert.match(h.dialog(),/Рассвет/);
+  assert.doesNotMatch(h.dialog(),/Дневной свет/);
+  const confirmed=[{catalogId:source.id,status:'known'}];
+  confirm(confirmed);
+  await writing;
+  assert.equal(related.getAttribute('aria-busy'),'false');
+  assert.match(h.spellControls['catalog-book-status'].textContent,/В книге/);
+  linked();
+  assert.equal(linkRequests().length,relationFirst?2:1);
+  respond(linkRequests().at(-1),{entry:target,related:[]});
+  await settle();
+  assert.match(h.dialog(),/Дневной свет/);
+  assert.equal(h.marks.length,1);
+ }
+});
+
 test('reader section navigation stays in the visible card and never fetches or applies changes',async()=>{
  const h=harness();h.submit('');respond(h.requests[0],{entries:[entry],total:1});respond(h.requests[1],coverage);await settle();h.detail();
  assert.match(h.dialog(),/Разделы карточки/);assert.match(h.dialog(),/catalog-reader-name[^>]*&lt;img/);assert.doesNotMatch(h.dialog(),/data-catalog-section="catalog-links-title"/);

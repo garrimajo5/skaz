@@ -1000,7 +1000,7 @@ const SkazCatalog = (() => {
     }
   }
   const detailVisible = token => (!referenceReturn||referenceReturn.valid()) && token===detailSerial && document.getElementById('dialog')?.open && document.getElementById('catalog-detail-title');
-  let detailBook=null,refreshQueuedItem=null;
+  let detailBook=null,refreshQueuedItem=null,relatedOpening=null;
   function editRelatedSpell(detail){
     const {entry,owned}=detail,readerOwner=owner(),openedPage=page,editorTrail=trail;
     ++detailSerial;
@@ -1035,9 +1035,16 @@ const SkazCatalog = (() => {
       const button=document.getElementById(id);
       button.disabled=alwaysPrepared||(knownCaster?!!existing:existing===mark)||!allowed;
       button.onclick=async()=>{
-        if(!detailVisible(detail.token)||detail.scope!==snapshot()||alwaysPrepared||!SkazStorage.can('character'))return;
+        if(!detailVisible(detail.token)||detail.scope!==snapshot()||alwaysPrepared||detail.writing||!SkazStorage.can('character'))return;
         const keepReader=trail.length>0;
-        const readerOwner=owner();
+        const readerOwner=owner(),related=document.getElementById('catalog-related');
+        const lockLinks=renderedRelated.get(related)?.entry===entry;
+        detail.writing=true;
+        relatedOpening=null;
+        if(lockLinks){
+          setRelatedBusy(related,true);
+          relatedFeedback('Сохраняем отметку…');
+        }
         if(keepReader){
           status.textContent='Сохраняем отметку…';
           if(document.activeElement===button){
@@ -1053,6 +1060,13 @@ const SkazCatalog = (() => {
             prepareDetailBook(entry,detailSerial,knownCaster,confirmedBook);
           }
         }catch(error){if(detailVisible(detail.token)&&detail.scope===snapshot()){paintDetailBook(detail);status.textContent=error.message;}}
+        finally{
+          detail.writing=false;
+          if(lockLinks&&detailVisible(detailSerial)&&currentEntry===entry&&document.getElementById('catalog-related')===related){
+            setRelatedBusy(related,false);
+            relatedFeedback('');
+          }
+        }
       };
     }
   }
@@ -1173,23 +1187,27 @@ const SkazCatalog = (() => {
     }
   }
   async function openRelated(id) {
-    if(!detailVisible(detailSerial))return;
+    if(!detailVisible(detailSerial)||detailBook?.writing&&detailBook.entry===currentEntry)return;
     const region=document.getElementById('catalog-related');
     if(!region||region.getAttribute('aria-busy')==='true')return;
     const rendered=renderedRelated.get(region);
     if(!(currentEntry?.links?.includes(id)||rendered?.entry===currentEntry&&rendered.related.some(item=>item.id===id)))return;
-    // The parent stays actionable until its linked material replaces it.
-    const previous=currentEntry,token=detailSerial;
+    // Loading a link belongs to this reader but can be superseded by a book write.
+    const previous=currentEntry,token=detailSerial,opening={};
+    relatedOpening=opening;
+    const visible=()=>relatedOpening===opening&&detailVisible(token);
     setRelatedBusy(region,true);
     relatedFeedback('Открываем материал…');
     try{
-      const value=await getEntry(id);if(!detailVisible(token))return;
+      const value=await getEntry(id);if(!visible())return;
       trail.push({entry:previous,relatedId:id});if(trail.length>20)trail.shift();
       showDetails(value.entry,value.related);
     }catch{
-      if(!detailVisible(token))return;
+      if(!visible())return;
       setRelatedBusy(region,false);
       relatedFeedback('Материал недоступен. Выбери эту связь ещё раз.');
+    }finally{
+      if(relatedOpening===opening)relatedOpening=null;
     }
   }
   async function openReference(id,onBack,valid) {
