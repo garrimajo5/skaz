@@ -807,6 +807,41 @@ test('an open spell form retries the same command after a lost response and keep
  assert.equal(h.dialog(),'');
 });
 
+
+test('nested spell editor preserves its route on cancellation and an exact retry',async()=>{
+ const calls=[], entry={id:'test:spell',kind:'spell',name:{ru:'Тест'},source:{title:'Own',version:'1',terms:'Own'}};
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(url==='/api/workspace')return response(payload(3));
+  assert.equal(url,'/api/spellbook');
+  calls.push(JSON.parse(options.body));
+  if(calls.length===1)return {ok:false,status:503,json:async()=>({error:'Ответ потерян'})};
+  return response({...payload(4),replayed:true,spellbook:[{catalogId:entry.id,status:'prepared'}],alwaysPreparedSpellIds:[entry.id]});
+ });
+ await h.api.boot();
+ const returned=[];
+ const returnToCard={
+  cancel(){returned.push('cancel');return true;},
+  saved(book){returned.push(structuredClone(book));return true;},
+ };
+ h.api.editSpell(entry,'known',null,{returnToCard});
+ assert.match(h.dialog(),/id="spellbook-reader-back">К карточке заклинания/);
+ h.get('#spellbook-reader-back').onclick();
+ assert.deepEqual(returned,['cancel']);
+ h.api.editSpell(entry,'known',null,{returnToCard});
+ const submit=()=>h.get('#spellbook-form').onsubmit({preventDefault(){}});
+ h.get('#spellbook-status').value='prepared';
+ await submit();
+ assert.equal(h.cancelDialog(),false);
+ assert.equal(h.get('#spellbook-reader-back').disabled,true);
+ assert.match(h.get('#spellbook-save-feedback').textContent,/Повтори отправку/);
+ assert.deepEqual(returned,['cancel']);
+ await submit();
+ assert.deepEqual(calls,[calls[0],calls[0]]);
+ assert.deepEqual(returned,['cancel',[{catalogId:entry.id,status:'prepared',alwaysPrepared:true}]]);
+ assert.equal(h.get('dialog').open,true);
+});
+
+
 test('book writes retain a same-game view for a full receipt and a verified replay',async()=>{
  const entry={id:'test:spell',kind:'spell'};
  for(const result of ['saved','replayed','missing book','changed character']){
