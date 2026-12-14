@@ -7,9 +7,11 @@ import {DatabaseSync} from 'node:sqlite';
 import {isDeepStrictEqual} from 'node:util';
 
 import {openStore} from '../server/store.mjs';
+import {createAccess,createUserReader} from '../server/access.mjs';
+import {readAdvancement} from '../server/class-advancement-store.mjs';
 import {templateStats} from '../server/character-stats.mjs';
 import {classList,previewClassLevel,recognizedSheetClass} from '../server/class-progression.mjs';
-import {ASI_CHOICE,validateFeatOrigin} from '../server/class-feats.mjs';
+import {ASI_CHOICE,advancementFeats,validateFeatOrigin} from '../server/class-feats.mjs';
 import {isReviewedCatalogEntry} from '../server/catalog.mjs';
 import {importTransfer,validateTransfer} from '../server/transfer.mjs';
 import {activeSelection,ensureView} from '../server/views.mjs';
@@ -42,6 +44,21 @@ function classGraph(db,characterId) {
   spells:all(`SELECT catalog_id AS catalogId,source_key AS sourceKey,class_key AS classKey,state
    FROM rehearsal_spell_sources WHERE character_id=? ORDER BY catalog_id,source_key`),
  };
+}
+
+// Use the reader's authorized active character and transaction for both formats.
+function createDraftReader(db,access,userId,clientViewId) {
+ return createUserReader(db,access,userId,clientViewId,(_viewId,active)=>({
+  read(){
+   const context=active();
+   const graph=validateDraftGraph(classGraph(db,context.characterId));
+   return {
+    context:{...context},
+    draftGraph:graph.classes.length?graph:null,
+    legacyFeats:advancementFeats(readAdvancement(db,context.characterId)),
+   };
+  },
+ }));
 }
 
 function inWriteTransaction(db,work) {
@@ -342,6 +359,22 @@ try{
  const add=db.prepare('INSERT INTO rehearsal_classes VALUES (?,?,?,?,?,?)');
  const classChoice={classId:'fighter',classKey:'legacy-warrior'};
  const emptyLegacyGraph=classGraph(db,a);
+ const access=createAccess(db);
+ const campaignId=sourceContext.campaignId;
+ const ownerId='synthetic-rehearsal-owner',playerId='synthetic-rehearsal-player';
+ const clientViewId='same-rehearsal-window';
+ access.apply({action:'bootstrap-owner',userId:ownerId,displayName:'Synthetic owner',campaignId,characterId:a});
+ access.apply({action:'create-user',userId:playerId,displayName:'Synthetic player'});
+ access.apply({action:'set-member',userId:playerId,campaignId,role:'player'});
+ access.apply({action:'grant-character',userId:playerId,campaignId,characterId:b});
+ const ownerReader=createDraftReader(db,access,ownerId,clientViewId);
+ const playerReader=createDraftReader(db,access,playerId,clientViewId);
+ assert.equal(ownerReader.permissions().character,false);
+ assert.equal(playerReader.permissions().character,false);
+ const legacyRead={context:sourceContext,draftGraph:null,legacyFeats:before.classFeats};
+ assert.deepEqual(ownerReader.read(),legacyRead);
+ assert.deepEqual(playerReader.read(),{context:secondContext,draftGraph:null,legacyFeats:[]});
+ assert.throws(()=>createDraftReader(db,access,'unknown-reader',clientViewId),{status:404});
  const confirmClass={...classChoice,confirmed:true};
  assert.equal(draftLegacyClassGraph(exported,{...classChoice,confirmed:false},restoredLegacy),null);
  assert.equal(draftLegacyClassGraph(secondExported,confirmClass,restoredWithoutLedger),null);
@@ -415,6 +448,27 @@ try{
  const transition=db.prepare('SELECT class_before, class_after, hero_before, hero_after FROM rehearsal_events WHERE character_id=? AND event_key=?').get(b,'class-step-4');
  assert.deepEqual(Object.values(transition),[3,4,9,10]);
  assert.deepEqual(classGraph(db,b).feats,[{eventKey:'class-step-4',origin:catalogOrigin}]);
+ const graphEvidence=classGraph(db,b);
+ const readCounts=importRowCounts(db);
+ const readRevision=db.prepare('SELECT revision FROM workspace WHERE id=1').get().revision;
+ assert.deepEqual(ownerReader.read(),{...legacyRead,draftGraph:existingGraph});
+ assert.deepEqual(playerReader.read(),{context:secondContext,draftGraph:graphEvidence,legacyFeats:[]});
+ assert.deepEqual(graphEvidence.spells.map(({sourceKey,state})=>[sourceKey,state]),[
+  ['artillerist','always-prepared'],['wizard-book','book'],
+ ]);
+ assert.deepEqual(graphEvidence.classes.find(row=>row.key==='personal-class'),{
+  key:'personal-class',classId:null,manualName:'Ручной класс',level:null,confirmed:0,
+ });
+ assert.throws(()=>ownerReader.advanceCharacter({}),{status:403});
+ assert.throws(()=>playerReader.importActive({}),{status:403});
+ // Membership in the same campaign does not let a bound window fall back to another hero.
+ access.apply({action:'revoke-character',userId:playerId,campaignId,characterId:b});
+ assert.throws(()=>playerReader.read(),{status:404});
+ assert.throws(()=>createDraftReader(db,access,playerId,clientViewId),{status:404});
+ assert.deepEqual(ownerReader.read(),{...legacyRead,draftGraph:existingGraph});
+ assert.deepEqual(classGraph(db,b),graphEvidence);
+ assert.deepEqual(importRowCounts(db),readCounts);
+ assert.equal(db.prepare('SELECT revision FROM workspace WHERE id=1').get().revision,readRevision);
  assert.equal(db.prepare('PRAGMA integrity_check').get().integrity_check,'ok');
  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
  db.close();db=null;
@@ -422,6 +476,10 @@ try{
  assert.deepEqual(reopened.read(),before);
  assert.deepEqual(reopened.history(),inventory);
  assert.deepEqual(comparable(reopened.exportActive(16)),comparable(exported));
+ const protectedOldReader=reopened.forUser(ownerId,clientViewId);
+ assert.deepEqual(protectedOldReader.read().classFeats,before.classFeats);
+ assert.deepEqual(comparable(protectedOldReader.exportActive(16)),comparable(exported));
+ assert.throws(()=>reopened.forUser(playerId,clientViewId),{status:404});
  const secondReopened=reopened.forView(secondViewId).exportActive(16);
  const graphOnlyCards=[feat,shield];
  for(const id of graphOnlyCards)assert.ok(!secondReopened.catalog.entries.some(entry=>entry.id===id));
@@ -632,6 +690,7 @@ try{
  console.log('After one successful transaction the recreated state, inventory and class graph survive reopening. The live v16 rejects a classGraph field and remains unchanged.');
  console.log('Explicitly connecting a legacy class preserved both earlier feats and only the recorded levels; the normal v16 export and game state remained unchanged.');
  console.log('The class-table probe uses the selected class step for feat choices and leaves unverified levels and classes on the manual path.');
+ console.log('The production read-only capability scopes the legacy feats and draft graph by the bound hero, blocks mutation, and rejects the same player window after a grant is revoked.');
  console.log('Graph normalization keeps the same digest after reordering, changes it on authored choices, and rejects duplicate level transitions.');
  console.log('The draft includes the referenced feat and spell snapshots, rejects missing or altered feat cards and missing or wrongly typed spell cards, and preserves both manual choices without a feat snapshot.');
  console.log('The private envelope checks types and local links, and keeps the catalog or manual feat origin, including the optional GM agreement, after reopening. SQLite still rejects a late invalid link if the reader is bypassed.');
