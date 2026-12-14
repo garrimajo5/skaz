@@ -373,6 +373,10 @@ try{
  rejectGraph({...portableGraph,spells:portableGraph.spells.map(row=>({...row,catalogId:carriedItem}))},/Missing or invalid spell source card/);
  const changedFeat=changeCatalog(roundTrip.game.catalog.entries.map(entry=>entry.id===feat?{...entry,text:entry.text+' Проверочная подмена.'}:entry));
  assert.throws(()=>parseDraftEnvelope(changedFeat),/Missing or changed reviewed feat card/);
+ const draftSpell=roundTrip.game.catalog.entries.find(entry=>entry.id===shield);
+ const personalizedSpell={...draftSpell,text:draftSpell.text+' Проверочная ручная заметка.'};
+ const withPersonalSpell=changeCatalog(roundTrip.game.catalog.entries.map(entry=>entry.id===shield?personalizedSpell:entry));
+ assert.deepEqual(parseDraftEnvelope(withPersonalSpell).game.entries.find(entry=>entry.id===shield),personalizedSpell);
  const manualRow={key:'personal-class',classId:null,manualName:'Ручной класс',level:null,confirmed:0};
  assert.deepEqual(parseDraftEnvelope(roundTrip).graph.classes.find(row=>row.key==='personal-class'),manualRow);
  const manualOrigin={name:'Ручная проверочная черта',agreedWithGm:true};
@@ -445,7 +449,7 @@ try{
  console.log('The game import allocated a new character. A separate experimental graph transfer preserved all local keys, and a cross-character link left the destination graph empty.');
  console.log('Composed import rolls back the new game, item quantities and both existing and new view selections when the last graph link fails.');
  console.log('After one successful transaction the recreated state, inventory and class graph survive reopening. The live v16 rejects a classGraph field and remains unchanged.');
- console.log('The draft includes the referenced feat and spell snapshots, refuses missing or altered catalog sources, and preserves both manual choices without a feat snapshot.');
+ console.log('The draft includes the referenced feat and spell snapshots, rejects missing or altered feat cards and missing or wrongly typed spell cards, and preserves both manual choices without a feat snapshot.');
  console.log('The private envelope checks types and local links, and keeps the catalog or manual feat origin, including the optional GM agreement, after reopening. SQLite still rejects a late invalid link if the reader is bypassed.');
 }finally{
  reopened?.close();
