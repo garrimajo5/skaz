@@ -1027,3 +1027,6 @@ body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-fac
   height: 72px;
  }
 }
+
+.hero-feats [data-feat-reference]{display:block;min-height:44px;max-width:100%;font-size:inherit;line-height:inherit;text-align:left;overflow-wrap:anywhere;white-space:normal}
+.hero-feats [data-feat-reference] span{color:var(--text);font-weight:normal}

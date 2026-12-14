@@ -1071,8 +1071,10 @@ const SkazCatalog = (() => {
       if(button)button.disabled=false;if(notice)notice.textContent='Справка недоступна. Можно повторить; запись и действия остаются доступны.';
     }
   }
-  async function getEntry(id) {
-    const response=await fetch('/api/catalog/entry?'+new URLSearchParams({id,includeMaterials:'1'}),{cache:'no-store',signal:AbortSignal.timeout(10000)});
+  async function getEntry(id,{reviewed=false}={}) {
+    const params=new URLSearchParams({id,includeMaterials:'1'});
+    if(reviewed)params.set('reviewed','1');
+    const response=await fetch('/api/catalog/entry?'+params,{cache:'no-store',signal:AbortSignal.timeout(10000)});
     if(!response.ok)throw new Error('Материал недоступен');
     return acceptCatalogReferences(await response.json());
   }
@@ -1150,13 +1152,23 @@ const SkazCatalog = (() => {
       relatedFeedback('Материал недоступен. Выбери эту связь ещё раз.');
     }
   }
-  async function openReference(id,onBack,valid) {
+  async function openReference(id,onBack,valid,{feat=false,focusReturn=null}={}) {
     if(typeof onBack!=='function'||typeof valid!=='function'||!valid())return;
-    const token=++detailSerial;trail=[];returnToInventory=false;referenceReturn={onBack,valid};
+    const token=++detailSerial;trail=[];returnToInventory=false;
+    const label=feat?'К листу персонажа':undefined;
+    referenceReturn={onBack,valid,label,focusReturn};
     const visible=()=>token===detailSerial&&valid()&&document.getElementById('dialog')?.open&&document.getElementById('catalog-reference-loading');
-    modal('<div id="catalog-reference-loading"><h2>Справка о предмете</h2><p>Открываем актуальный материал…</p><button id="catalog-reference-back"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> К сохранённому предмету</button></div>');
-    try{const value=await getEntry(id);if(visible())showDetails(value.entry,value.related);}
-    catch{if(visible())modal('<div id="catalog-reference-loading"><h2>Материал недоступен</h2><p>Сохранённая карточка остаётся в инвентаре. Вернись к ней и попробуй открыть справку позже.</p><button id="catalog-reference-back"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> К сохранённому предмету</button></div>');}
+    const back='<button id="catalog-reference-back"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> '+(label||'К сохранённому предмету')+'</button>';
+    const showStatus=(title,message)=>modal('<div id="catalog-reference-loading"><h2>'+title+'</h2><p>'+message+'</p>'+back+'</div>',{focusReturn});
+    showStatus(feat?'Правила черты':'Справка о предмете','Открываем актуальный материал…');
+    try{
+      const value=await getEntry(id,{reviewed:feat});
+      if(!visible())return;
+      const backFocused=document.activeElement?.id==='catalog-reference-back';
+      showDetails(value.entry,value.related);
+      if(feat)document.getElementById(backFocused?'catalog-reference-back':'catalog-detail-title')?.focus({preventScroll:true});
+    }
+    catch{if(visible())showStatus('Материал недоступен',feat?'Черта остаётся в листе. Вернись к ней и попробуй открыть правила позже.':'Сохранённая карточка остаётся в инвентаре. Вернись к ней и попробуй открыть справку позже.');}
   }
   const bundleVisible = token => token===bundleSerial && document.getElementById('dialog')?.open && document.getElementById('bundled-catalog');
   async function previewBundled() {
