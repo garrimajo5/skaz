@@ -213,6 +213,9 @@ const reviewedLinkedSpellIds = new Set([
   'phb:2014:spell:aura-of-purity',
   'phb:2014:spell:banishing-smite',
 ]);
+const reviewedFeatSpellLinks = new Map([
+  ['legacy:2014:mechanic:feat-rune-shaper', ['phb:2014:spell:armor-of-agathys', 'phb:2014:spell:chromatic-orb']],
+]);
 let reviewedBundle;
 function reviewedCatalogBundle() {
   if (!reviewedBundle) {
@@ -615,7 +618,8 @@ export function createCatalog(db, { visible, preferred } = {}) {
               queue.push(installed);
               continue;
             }
-            const dependency = stockById.get(link) ?? (reviewedLinkedSpellIds.has(link) ? reviewedCatalogBundle().byId.get(link) : undefined);
+            const reviewedSpell = reviewedLinkedSpellIds.has(link) || reviewedFeatSpellLinks.get(entry.id)?.includes(link);
+            const dependency = stockById.get(link) ?? (reviewedSpell ? reviewedCatalogBundle().byId.get(link) : undefined);
             if (!dependency || !isReviewedCatalogEntry(dependency)) fail(`Не найдена проверенная связь ${entry.id} → ${link}`);
             if (entries.length >= 1000) fail('Пакет со связанными материалами превышает 1000 записей');
             entries.push(dependency);
