@@ -12,7 +12,9 @@ test('the ordinary guards move on noise above a whisper in either chamber', () =
   assert.match(noise.source.url, /#S1EntranceChamber$/u);
   assert.match(noise.text, /громче шёпота.*S1 или.*S2.*доспехи из S3 идут проверить шум/u);
   assert.match(noise.text, /Обычно в S3 их двое.*их может не оказаться/u);
-  assert.match(noise.text, /Интеллекта \(Расследование\) СЛ 10.*Мудрости \(Внимательность\) СЛ 12/u);
+  assert.match(noise.text, /умеет читать на драконьем.*за несколько минут/u);
+  assert.match(noise.text, /Интеллекта \(Расследование\) СЛ 10.*осмотре песка возле сундуков.*Мудрости \(Внимательность\) СЛ 12/u);
+  assert.match(noise.text, /следов обуви дварфьего размера и две человеческого.*Для мастера: первые оставили Ургон и Орво/u);
 });
 
 test('the rescue and the dorm distinguish successful examination, time and passive observation', () => {
