@@ -660,6 +660,16 @@ test('first class levels preserve 2014 choices, warnings and earlier training on
  rejected.classGraph.eventReviews[0].review.entry.training.fixed.push('heavy-armor');
  assert.throws(()=>parseMulticlassTransfer(rejected),{status:422});
  assert.throws(()=>parseMulticlassTransfer({...file,schemaVersion:5}),{status:422});
+ const missing=structuredClone(file);
+ missing.classGraph.eventReviews=missing.classGraph.eventReviews.filter(row=>row.eventKey!==command.mutationId);
+ assert.throws(()=>parseMulticlassTransfer(missing),/Missing recorded review/);
+ const falseFirst=structuredClone(file);
+ falseFirst.classGraph.firstClassKey=file.classGraph.classes.find(row=>row.classId==='rogue').key;
+ assert.throws(()=>parseMulticlassTransfer(falseFirst),/Invalid entry review/);
+ const premature=structuredClone(file);
+ premature.classGraph.eventReviews.find(row=>row.eventKey===command.mutationId).review.entry.requirements
+  .push({classId:'rogue',code:'unknown'});
+ assert.throws(()=>parseMulticlassTransfer(premature),/Invalid entry review/);
  const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
  assert.notEqual(restored.context.characterId,hero);
  assert.deepEqual(restored.multiclassProfile.classes,rogue.multiclassProfile.classes);

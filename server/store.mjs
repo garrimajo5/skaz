@@ -469,7 +469,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           const graph=readMulticlassGraph(db,id);
           const change=buildMulticlassEnter(current,payload,graph);
           const {event,review,newClass}=change;
-          validateMulticlassEventReview(review,null,{event,newClass,classes:[...graph.classes,newClass]});
+          validateMulticlassEventReview(review,null,{event,newClass,firstClassKey:graph.firstClassKey,
+            classes:[...graph.classes,newClass],events:[...graph.events,event]});
           if(!writeMulticlassRaise(db,id,event,review,null,newClass))throw new AppError(409,'Состав классов изменился');
           saveCharacterSheet(db,{characterId:id,sheet:change.characterSheet},payload.mutationId,id);
           writeEntities(db,change.state,viewId);

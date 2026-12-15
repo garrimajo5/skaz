@@ -89,14 +89,16 @@ export function validateMulticlassEventReview(review,feat,entryContext=null) {
    changes.reduce((sum,change)=>sum+change.after-change.before,0)!==2)throw new Error('Invalid recorded ability increases');
  }else if(changes.length)throw new Error('Unexpected ability increase in event review');
  if(withEntry){
-  const {event,newClass,classes}=entryContext??{};
+  const {event,newClass,classes,events,firstClassKey}=entryContext??{};
   const {training,requirements}=review.entry??{};
   if(event?.classBefore!==0||event.classAfter!==1||newClass?.confirmed!==1||
-    !newClass.classId||newClass.key!==event.classKey||newClass.level<1||review.choice!=='manual'||
+    !newClass.classId||newClass.key!==event.classKey||newClass.key!=='entry-'+event.key||newClass.key===firstClassKey||
+    newClass.level<1||review.choice!=='manual'||
     !hasExactFields(review.entry,['training','requirements'])||
     !Array.isArray(requirements)||requirements.length>classes.length||
     requirements.some(item=>!hasExactFields(item,['classId','code'])||
-      !classes.some(row=>row.confirmed===1&&row.classId===item.classId)||
+      !classes.some(row=>row.confirmed===1&&row.classId===item.classId&&
+        !events.some(step=>step.classKey===row.key&&step.classBefore===0&&step.heroAfter>event.heroAfter))||
       !['unknown','below-minimum'].includes(item.code))||
     new Set(requirements.map(item=>item.classId)).size!==requirements.length)throw new Error('Invalid entry review');
   const selections=readEntrySelections(training?.selections);
@@ -109,11 +111,17 @@ function validateEventReviews(graph,withEntry) {
  const feats=new Map(graph.feats.map(({eventKey,origin})=>[eventKey,origin]));
  const rows=graph.eventReviews??[];
  uniqueKeys(rows,row=>row.eventKey,'reviewed event');
+ const reviews=new Map(rows.map(({eventKey,review})=>[eventKey,review]));
+ for(const event of graph.events){
+  if(event.classBefore===0&&event.classKey==='entry-'+event.key&&!reviews.get(event.key)?.entry) {
+   throw new Error('Missing recorded review for class entry');
+  }
+ }
  for(const {eventKey,review} of rows) {
   const event=events.get(eventKey);
   if(!event)throw new Error('Invalid event review key');
   const newClass=graph.classes.find(row=>row.key===event.classKey);
-  validateMulticlassEventReview(review,feats.get(eventKey),withEntry?{event,newClass,classes:graph.classes}:null);
+  validateMulticlassEventReview(review,feats.get(eventKey),withEntry?{...graph,event,newClass}:null);
  }
 }
 
