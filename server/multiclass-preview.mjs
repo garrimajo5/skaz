@@ -42,6 +42,7 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  const nextClasses=entering?[...classes,next]:next?classes.map(row=>row===selected?next:row):classes;
  const eventKey=Symbol('multiclass-preview');
  const origin=chosen?.origin??(native?.origin?{...native.origin,eventKey}:null);
+ if(origin&&next)next.reviewedSubclass=true;
  const subclasses=origin?[...(graph.subclasses??[]),origin]:graph.subclasses;
  const nextGraph={...graph,classes:nextClasses,subclasses};
  const heroAfter=(snapshot.characterSheet?.level??0)+1;
@@ -61,7 +62,7 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  const plan=previewMulticlassAdvancement({
   classes,characterLevel:snapshot.characterSheet?.level??null,
   baseAbilityScores:snapshot.characterStats?.abilities,selection,spellSources,nextSpellSources,hpMethod,hpRoll,abilityIncreases,
-  entryClassKey:entering?.key??null,nextSubclassId:next?.subclassId,
+  entryClassKey:entering?.key??null,nextSubclassId:next?.subclassId,reviewedNextSubclass:next?.reviewedSubclass,
  });
  if(chosen&&(plan.mode==='review'||plan.reason==='constitution-unconfirmed'||
    selection.subclassId!==undefined&&plan.reason==='character-at-maximum')){
@@ -136,15 +137,18 @@ export function hasCoherentMulticlassLevel(snapshot,classes) {
 }
 
 export function confirmedClassRows(snapshot,graph) {
- const subclasses=new Map((graph.subclasses??[]).map(row=>[row.classKey,row.subclassId]));
+ const subclasses=new Map((graph.subclasses??[]).map(row=>[row.classKey,row]));
  const legacy=snapshot.advancement;
  const legacyClass=graph.classes.find(row=>row.confirmed===1&&row.classId===legacy?.classId&&row.level===legacy.level);
  if(legacyClass&&legacy.subclass&&!subclasses.has(legacyClass.key)&&
    confirmedSubclassLevel(legacyClass.classId,legacy.subclass.id)!==null&&
    classSpellcastingFacts({...legacyClass,subclassId:legacy.subclass.id})) {
-  subclasses.set(legacyClass.key,legacy.subclass.id);
+  subclasses.set(legacyClass.key,{subclassId:legacy.subclass.id});
  }
- return graph.classes.map(row=>({...row,subclassId:subclasses.get(row.key)??null}));
+ return graph.classes.map(row=>{
+  const origin=subclasses.get(row.key);
+  return {...row,subclassId:origin?.subclassId??null,...(origin?.eventKey!==undefined?{reviewedSubclass:true}:{})};
+ });
 }
 
 const defensiveClasses=new Set(['barbarian','monk']);
