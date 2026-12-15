@@ -8,6 +8,7 @@ import { test } from 'node:test';
 import { createApp } from '../server/app.mjs';
 import { openStore } from '../server/store.mjs';
 import { templateStats } from '../server/character-stats.mjs';
+import { multiclassTransferPackage } from '../server/multiclass-transfer.mjs';
 
 const options = {classAdvancement: true, multiclassRead: true};
 const windowName = 'multiclass-verified-window';
@@ -137,6 +138,91 @@ test('the real protected reader serves only the bound profile and old ordinary e
   assert.deepEqual(owner.read(),snapshot);
   store.access.apply({action:'revoke-character',userId:otherId,campaignId:other.campaignId,characterId:other.characterId});
   assert.equal((await request(otherId,{characterId:other.characterId})).status,404);
+});
+
+
+test('protected profile and advancement preview share class-only combat feature facts',async t=>{
+  const {store}=temporaryStore(t,{...options,multiclassWrites:true});
+  configure(store);
+  const user='synthetic-reader-owner';
+  const owner=store.forUser(user,windowName,{write:true});
+  const base=owner.exportActive(16);
+  base.characterStats.armorClass=0;
+  const token=randomUUID().replaceAll('-','').repeat(2);
+  const authenticate=value=>value===token?user:null,publicOrigin='https://multiclass-combat.invalid';
+  const app=createApp(store,{publicOrigin,individualWrites:true,classAdvancement:true,
+    sessions:{authenticate,check:authenticate,login(){},logout(){}}});
+  await new Promise((resolve,reject)=>{
+    app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+  });
+  t.after(async()=>{
+    app.closeAllConnections();
+    await new Promise(resolve=>app.close(resolve));
+  });
+  const request=(path,authenticated=true)=>fetch('http://127.0.0.1:'+app.address().port+'/api/'+path,{
+    headers:{Origin:publicOrigin,'X-Skaz-View':windowName,'X-Skaz-Identity':user,'X-Skaz-Client':'local-v1',
+      ...(authenticated?{Cookie:'__Host-skaz-session='+token}:{})},
+  });
+  const make=(rows,firstClassKey=null)=>{
+    const classes=rows.map(([classId,level])=>({key:classId+'-origin',classId,manualName:null,level,confirmed:1}));
+    const file=multiclassTransferPackage({...base,characterSheet:{...base.characterSheet,level:classes.reduce((n,row)=>n+row.level,0)}},
+      {classes,firstClassKey,events:[],feats:[],spells:[]});
+    return owner.importActive(change(owner,{destination:'new-campaign',file}));
+  };
+  const reviewed=async(snapshot,selection)=>{
+    const params=new URLSearchParams({version:'1',characterId:snapshot.context.characterId,
+      expectedRevision:String(snapshot.revision),...selection});
+    const result=await request('class-advancement/multiclass-plan?'+params);
+    assert.equal(result.status,200,await result.clone().text());
+    return (await result.json()).plan.features;
+  };
+
+  const priest=make([['cleric',5],['paladin',4]]);
+  const divinity=await reviewed(priest,{kind:'raise',classKey:'cleric-origin'});
+  assert.deepEqual(divinity.before.channelDivinity,{maximum:1,effectClassIds:['cleric','paladin']});
+  assert.deepEqual(divinity.after.channelDivinity,{maximum:2,effectClassIds:['cleric','paladin']});
+
+  const soldier=make([['fighter',10],['ranger',5]]);
+  const read=await request('workspace');
+  assert.equal(read.status,200,await read.clone().text());
+  const snapshot=await read.json();
+  const attacks=await reviewed(soldier,{kind:'raise',classKey:'fighter-origin'});
+  assert.deepEqual(snapshot.multiclassProfile.features,attacks.before);
+  assert.equal(snapshot.characterStats.armorClass,0);
+  assert.equal(attacks.before.attackAction.standard.extraAttackLimit,2);
+  assert.equal(attacks.after.attackAction.standard.extraAttackLimit,3);
+  assert.deepEqual(attacks.after.attackAction.standard.options,[{source:'fighter',attacks:3},{source:'ranger',attacks:2}]);
+  assert.equal(attacks.after.attackAction.oneWeapon.extraAttackLimit,1);
+  assert.equal(owner.read().revision,soldier.revision);
+
+  const manualOrder=make([['barbarian',3],['monk',2]]);
+  assert.deepEqual(manualOrder.multiclassProfile.features.unarmoredDefense,{state:'unknown',classId:null});
+  const rookie=make([['rogue',3]]);
+  const enter=classId=>owner.enterMulticlass(change(owner,{version:1,characterId:rookie.context.characterId,
+    classId,hitPoints:{kind:'fixed'},selections:[],reviewedManually:true}));
+  enter('barbarian');
+  const both=enter('monk');
+  assert.deepEqual(both.multiclassProfile.features.unarmoredDefense,{state:'known',classId:'barbarian'});
+  const mixed=owner.exportActive('with-multiclass');
+  const monkRow=mixed.classGraph.classes.find(row=>row.classId==='monk');
+  const oldEvent=mixed.classGraph.events.find(row=>row.classKey===monkRow.key);
+  monkRow.key=oldEvent.classKey='legacy-monk-row';
+  delete mixed.classGraph.eventReviews.find(row=>row.eventKey===oldEvent.key).review.entry;
+  const mixedHistory=owner.importActive(change(owner,{destination:'new-campaign',file:mixed}));
+  assert.deepEqual(mixedHistory.multiclassProfile.features.unarmoredDefense,{state:'unknown',classId:null});
+
+  const knownOrder=make([['barbarian',3],['monk',2]],'monk-origin');
+  assert.deepEqual(knownOrder.multiclassProfile.features.unarmoredDefense,{state:'known',classId:'monk'});
+  const monk=make([['monk',2],['rogue',1]]);
+  const entry=await reviewed(monk,{kind:'enter',classId:'barbarian'});
+  assert.deepEqual(entry.after.unarmoredDefense,{state:'known',classId:'monk'});
+  const joined=owner.enterMulticlass(change(owner,{version:1,characterId:monk.context.characterId,
+    classId:'barbarian',hitPoints:{kind:'fixed'},selections:[],reviewedManually:true}));
+  assert.deepEqual(joined.multiclassProfile.features.unarmoredDefense,entry.after.unarmoredDefense);
+  const restored=owner.importActive(change(owner,{destination:'new-campaign',file:owner.exportActive('with-multiclass')}));
+  assert.deepEqual(restored.multiclassProfile.features,joined.multiclassProfile.features);
+  assert.equal(restored.characterStats.armorClass,0);
+  assert.equal((await request('workspace',false)).status,401);
 });
 
 test('the standard reader keeps class and sheet on one WAL revision while another connection commits', t => {
