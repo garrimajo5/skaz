@@ -37,20 +37,25 @@ export function previewMulticlassCastSlots({classes, spell, remaining}) {
     : Object.hasOwn(pools.classCircles, spell.classId) ? pools.classCircles[spell.classId] : undefined;
   if (!ownMaximum) return manual('castable-class-source-unconfirmed');
 
+  const options = poolOptions(pools, spell.circle, remaining);
+  if (!options.length) return manual('no-matching-class-slot');
+  return {mode: 'slots', notice: spell.circle > ownMaximum ? 'above-own-class-circle' : null, options};
+}
+
+function poolOptions(pools, minimumCircle, remaining) {
   const options = [];
   for (const [index, maximum] of pools.shared.slots.entries()) {
     const circle = index + 1;
-    if (circle >= spell.circle && maximum > 0) {
+    if (circle >= minimumCircle && maximum > 0) {
       options.push(slot('shared', circle, maximum, 'long-rest', remaining?.shared?.[index]));
     }
   }
-  if (pools.pact && pools.pact.circle >= spell.circle) {
+  if (pools.pact && pools.pact.circle >= minimumCircle) {
     const {circle, count} = pools.pact;
     const confirmedRemaining = remaining?.pact?.circle === circle ? remaining.pact.count : null;
     options.push(slot('pact', circle, count, 'short-or-long-rest', confirmedRemaining));
   }
-  if (!options.length) return manual('no-matching-class-slot');
-  return {mode: 'slots', notice: spell.circle > ownMaximum ? 'above-own-class-circle' : null, options};
+  return options;
 }
 
 const counterIdPattern = /^[a-zA-Z0-9-]{8,80}$/u;
@@ -64,6 +69,10 @@ const poolKey = (pool, circle) => pool + ':' + circle;
 export function previewBoundMulticlassCastSlots({classes, spell, counters, confirmedBindings}) {
   const preview = previewMulticlassCastSlots({classes, spell});
   if (preview.mode !== 'slots') return preview;
+  return {...preview, ...bindPoolOptions(preview.options, counters, confirmedBindings)};
+}
+
+function bindPoolOptions(options, counters, confirmedBindings) {
   const byPool = new Map(), counterIds = new Set(), byCounter = new Map();
   const valid = Array.isArray(confirmedBindings) && Array.isArray(counters) &&
     confirmedBindings.every(binding => {
@@ -82,13 +91,13 @@ export function previewBoundMulticlassCastSlots({classes, spell, counters, confi
       return true;
     });
 
-  return {...preview, bindingNotice: valid ? null : 'counter-bindings-unconfirmed',
-    options: preview.options.map(candidate => {
+  return {bindingNotice: valid ? null : 'counter-bindings-unconfirmed',
+    options: options.map(candidate => {
       const counterId = valid ? byPool.get(poolKey(candidate.pool, candidate.circle)) : undefined;
       const counter = byCounter.get(counterId);
-      if (counter?.max !== candidate.maximum) return {...candidate, cost: null};
+      if (counter?.max !== candidate.maximum) return {...candidate, counterId: null, cost: null};
       const bound = slot(candidate.pool, candidate.circle, candidate.maximum, candidate.rest, counter.current);
-      return {...bound, cost: bound.availability === 'available' ? {kind: 'counter', counterId, level: candidate.circle} : null};
+      return {...bound, counterId, cost: bound.availability === 'available' ? {kind: 'counter', counterId, level: candidate.circle} : null};
     }),
   };
 }
@@ -106,4 +115,23 @@ export function previewClassSpellCastCosts({
   const preview = previewBoundMulticlassCastSlots({classes, counters, confirmedBindings,
     spell: {classId: chosen.classId, state: origin.state, circle: spellEntry.spell.level}});
   return {...preview, sourceKey, classKey: chosen.key};
+}
+
+/** Prepare an explicit rest review using only verified base class-slot rules. */
+export function previewMulticlassSlotRecovery({classes, counters, confirmedBindings, rest}) {
+  if (rest !== 'short-rest' && rest !== 'long-rest') {
+    return {mode: 'manual', notice: 'rest-kind-unconfirmed', changes: [], unresolved: []};
+  }
+  const pools = previewSpellcastingLevels(classes);
+  if (!pools) return {mode: 'manual', notice: 'class-pools-unconfirmed', changes: [], unresolved: []};
+
+  const eligible = poolOptions(pools, 1).filter(option => rest === 'long-rest' || option.rest === 'short-or-long-rest');
+  const bound = bindPoolOptions(eligible, counters, confirmedBindings);
+  const changes = [], unresolved = [];
+  for (const option of bound.options) {
+    const {pool, circle, counterId, remaining, maximum} = option;
+    if (remaining === null) unresolved.push({pool,circle});
+    else if (remaining < maximum) changes.push({pool,circle,counterId,before:remaining,after:maximum});
+  }
+  return {mode: 'review', notice: eligible.length ? bound.bindingNotice : null, changes, unresolved};
 }
