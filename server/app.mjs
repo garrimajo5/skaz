@@ -8,6 +8,7 @@ import {AdvancementSpellChoiceError,buildAdvancementChange} from './class-advanc
 import {AdvancementHitRollError} from './class-progression.mjs';
 import {parseMulticlassPreviewQuery} from './multiclass-preview-request.mjs';
 import {parseMulticlassCastQuery} from './multiclass-casting.mjs';
+import {parseMulticlassArmorQuery} from './multiclass-armor-class.mjs';
 import {parseMulticlassRestQuery} from './multiclass-rest.mjs';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
@@ -143,6 +144,11 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
               throw new AppError(409,'Герой или ревизия изменились');
             }
             return json(response,200,{...plan,version:1,selection:selection.selection});
+          }
+          if(pathname==='/api/class-advancement/multiclass-armor-class'){
+            if(!sessions||typeof view.multiclassArmorPlan!=='function')return json(response,404,{error:'Расчёт КД мультикласса недоступен'});
+            if(request.method!=='GET')return json(response,405,{error:'Метод не поддерживается'},{Allow:'GET'});
+            return json(response,200,view.multiclassArmorPlan(parseMulticlassArmorQuery(url.searchParams)));
           }
           const operation=multiclassCommands.get(pathname);
           if(operation) {
