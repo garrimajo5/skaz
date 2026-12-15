@@ -3208,6 +3208,44 @@ test('stale manual class and level confirmations cannot write or displace a newe
  }
 });
 
+test('advancement statistics draft and review remain bound to their original route',async()=>{
+ const writes=[];
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(options.method)writes.push(url);
+  return response(payload(writes.length));
+ });
+ const event={preventDefault(){}};
+ await h.api.boot();
+ h.setPage('hero');
+ h.setRouteVersion(0);
+ h.api.editStats({focusFirstAbility:true});
+ assert.match(h.dialog(),/id="stats-form"[^>]*data-close-on-route-change/);
+ statsValues(h,{dex:'32'});
+ const draft=h.get('#stats-form').onsubmit;
+ await draft(event);
+ assert.match(h.dialog(),/class="stats-review"[^>]*data-close-on-route-change/);
+ const revise=h.get('#stats-warning-back').onclick;
+ const submit=h.get('#stats-warning-save').onclick;
+ revise();
+ assert.match(h.dialog(),/id="stats-form"[^>]*data-close-on-route-change/);
+ await h.get('#stats-form').onsubmit(event);
+ const closedReview=h.get('#stats-warning-save').onclick;
+
+ h.setPage('play');
+ h.setRouteVersion(1);
+ h.api.settings();
+ const newer=h.dialog();
+ await draft(event);
+ revise();
+ await submit();
+ await closedReview();
+ assert.equal(h.dialog(),newer);
+ assert.deepEqual(writes,[]);
+
+ h.api.editStats();
+ assert.doesNotMatch(h.dialog(),/data-close-on-route-change/);
+});
+
 test('campaign reads classify a mismatched response context as a conflict', async () => {
  const h=harness(memory(),memory(),url=>{
   if(url==='/api/workspace')return response(payload(5));
