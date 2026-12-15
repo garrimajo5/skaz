@@ -29,6 +29,23 @@ const SkazClassAdvancementTransport=(()=>{
    new Set(group.options.map(row=>row.catalogId)).size===group.options.length;
  }
 
+ function usableLearningOptions(groups,plan){
+  if(groups===undefined)return true;
+  return Array.isArray(groups)&&groups.length>=1&&groups.length<=2&&
+   new Set(groups.map(group=>group?.kind)).size===groups.length&&groups.every(group=>{
+    if(!usableChoice(group)||!['cantrips','known-spells'].includes(group.kind)||group.scope!=='srd51'||
+      group.id!==plan.classId+':'+plan.classLevel.after+':'+group.kind||!boundedInteger(group.missing,0,1000))return false;
+    const cantrip=group.kind==='cantrips',minimum=cantrip?0:1;
+    const ownCircle=plan.classId==='warlock'?plan.spellcasting?.after?.pact?.circle:
+     plan.spellcasting?.after?.classCircles?.[plan.classId];
+    return boundedInteger(group.maximumCircle,minimum,cantrip?0:9)&&
+     (cantrip||ownCircle===undefined||group.maximumCircle===ownCircle)&&
+     Array.isArray(group.options)&&group.options.every(row=>hasText(row?.catalogId)&&hasText(row.name?.ru)&&
+      hasText(row.name?.en)&&boundedInteger(row.level,minimum,group.maximumCircle)&&typeof row.alreadyInCabinet==='boolean')&&
+     new Set(group.options.map(row=>row.catalogId)).size===group.options.length;
+   });
+ }
+
  function usableEntry(entry,classId) {
   return entry?.targetClassId===classId&&Array.isArray(entry.prerequisites)&&Array.isArray(entry.warnings)&&
    Array.isArray(entry.training?.fixed)&&Array.isArray(entry.training?.choices)&&Array.isArray(entry.training?.notices)&&
@@ -89,7 +106,8 @@ const SkazClassAdvancementTransport=(()=>{
         (spellChoices?.preparation===null||objectRecord(spellChoices?.preparation)&&
           objectRecord(spellChoices.preparation.before)&&objectRecord(spellChoices.preparation.after))&&
         (spellChoices.bookChoice===null||usableChoice(spellChoices.bookChoice))&&
-        usableBookOptions(spellChoices.bookOptions,spellChoices.bookChoice,plan))){
+        usableBookOptions(spellChoices.bookOptions,spellChoices.bookChoice,plan)&&
+        usableLearningOptions(spellChoices.learning,plan))){
    return false;
   }
   return kind==='raise'?entry===null:usableEntry(entry,plan.classId);
@@ -182,10 +200,17 @@ const SkazClassAdvancementTransport=(()=>{
     }
     if (plan?.mode === 'manual' && hasText(plan.reason)) {
      if(plan.entry!==undefined&&(kind!=='enter'||!usableEntry(plan.entry,classId)))throw Error(incompletePlanMessage);
-     if(plan.spellChoices!==undefined&&(kind!=='raise'||plan.classKey!==classKey||plan.classId!=='wizard'||
-       plan.reason!=='constitution-unconfirmed'||!progressionStep(plan.classLevel,1)||
-       !usableChoice(plan.spellChoices.bookChoice)||!usableBookOptions(
-        plan.spellChoices.bookOptions,plan.spellChoices.bookChoice,plan)))throw Error(incompletePlanMessage);
+     if(plan.spellChoices!==undefined){
+      if(!objectRecord(plan.spellChoices))throw Error(incompletePlanMessage);
+      const {preparation,bookChoice,bookOptions,learning}=plan.spellChoices;
+      const matchesClass=kind==='raise'?plan.classKey===classKey&&hasText(plan.classId):
+       kind==='enter'&&plan.classKey===null&&plan.classId===classId;
+      if(!matchesClass||plan.reason!=='constitution-unconfirmed'||
+        !progressionStep(plan.classLevel,kind==='enter'?0:1)||kind==='enter'&&plan.classLevel.before!==0||
+        preparation!==null||!(bookChoice===null||usableChoice(bookChoice))||
+        !usableBookOptions(bookOptions,bookChoice,plan)||!usableLearningOptions(learning,plan)||
+        !(bookChoice||learning?.length))throw Error(incompletePlanMessage);
+     }
      return value;
     }
 

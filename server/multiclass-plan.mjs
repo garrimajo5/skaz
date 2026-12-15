@@ -3,6 +3,7 @@ import {
  applyAbilityScoreIncreases, classProgression, normalizeAbilityIncreases, previewAdvancementHitPoints, previewClassLevel, recognizedSheetClass,
 } from './class-progression.mjs';
 import { previewMulticlassEntry } from './multiclass-entry.mjs';
+import { classLearningRules } from './multiclass-class-learning.mjs';
 import { previewPreparationChange, previewSpellcastingLevels, wizardBookChoice } from './multiclass-spellcasting.mjs';
 
 const artificerAsiLevels=new Set([4,8,12,16,19]); // Tasha's, Artificer class table.
@@ -64,10 +65,12 @@ export function previewMulticlassAdvancement({
 
  const classLevel={before:existing?.level??0,after:(existing?.level??0)+1};
  const bookChoice=existing&&classId==='wizard'?wizardBookChoice(classLevel,characterLevel):null;
+ const learning=characterLevel<20?classLearningRules(classId,classLevel):[];
  const unableToCalculate=total>=20?'character-at-maximum':
   !knownAbility(baseAbilityScores?.con)?'constitution-unconfirmed':null;
  if(unableToCalculate)return {...manual(unableToCalculate),...(entry?{entry}:{}),
-  ...(bookChoice?{classId,classKey:existing.key,classLevel,spellChoices:{preparation:null,bookChoice}}:{})};
+  ...(bookChoice||learning.length?{classId,classKey:existing?.key??null,classLevel,
+   spellChoices:{preparation:null,bookChoice,...(learning.length?{learning}:{})}}:{})};
 
  const nextClasses=entering?[...classes,{classId,level:1,confirmed:1}]:
   classes.map(row=>row===existing?{...row,level:classLevel.after}:row);
@@ -83,6 +86,8 @@ export function previewMulticlassAdvancement({
   hitDie,characterLevel,constitution:abilities.con,previousConstitution:baseAbilityScores.con,hpMethod,hpRoll,
  });
  const preparation=previewPreparationChange(classes,nextClasses,spellSources,baseAbilityScores,abilities);
+ const spellChoices=preparation||bookChoice||learning.length
+  ? {preparation,bookChoice,...(learning.length?{learning}:{})}:null;
  return {
   mode:'review',classId,classKey:existing?.key??null,classLevel,
   characterLevel:{before:characterLevel,after:characterLevel+1},
@@ -90,6 +95,6 @@ export function previewMulticlassAdvancement({
   entry,hitPoints,featChoice,
   ...(abilityIncreases!==null?{updatedAbilities:abilities}:{}),
   spellcasting:{before:previewSpellcastingLevels(classes),after:previewSpellcastingLevels(nextClasses)},
-  spellChoices:preparation||bookChoice?{preparation,bookChoice}:null,
+  spellChoices,
  };
 }

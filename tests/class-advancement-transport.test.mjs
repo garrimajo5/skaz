@@ -184,6 +184,22 @@ test('multiclass transport keeps the proposed ability increases tied to the corr
  transport.api.destroy();
 });
 
+test('multiclass transport validates the learned spells offered by the selected class step',async()=>{
+ const payload=multiclassReply();
+ const card={catalogId:'srd51:2014:spell:light',level:0,name:{ru:'Свет',en:'Light'},alreadyInCabinet:true};
+ const group={id:'wizard:4:cantrips',kind:'cantrips',count:1,required:true,maximumCircle:0,scope:'srd51',
+  options:[card],missing:0};
+ payload.plan.spellChoices={preparation:null,bookChoice:null,learning:[group]};
+ const f=fixture(async()=>Response.json(payload));
+ assert.deepEqual((await f.api.multiclassPlan(q.expectedRevision,multiclassRaise)).plan.spellChoices.learning,[group]);
+ group.options=[{...card,level:1}];
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassRaise),/полный план/i);
+ group.options=[card];
+ group.id='bard:4:cantrips';
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassRaise),/полный план/i);
+ f.api.destroy();
+});
+
 test('wrong revision, hero, selection or review branch never acknowledges a preview',async()=>{
  for(const edit of [
   value=>value.version=2,

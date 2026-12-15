@@ -141,6 +141,21 @@ test('preparation starts at Paladin two and an unknown casting ability leaves it
  assert.equal(plan(classes,5,raise('paladin'),{spellSources:[]}).spellChoices.preparation.after.paladin.limit,2);
 });
 
+test('class learning follows the new class’s own table from its first spellcasting level',()=>{
+ const wizard=row('mage','wizard',5);
+ const grouped=choice=>choice.spellChoices?.learning?.map(({kind,count,maximumCircle})=>[kind,count,maximumCircle]);
+ assert.deepEqual(grouped(plan([wizard],5,enter('bard'))),[['cantrips',2,0],['known-spells',4,1]]);
+ assert.deepEqual(grouped(plan([wizard],5,enter('sorcerer'))),[['cantrips',4,0],['known-spells',2,1]]);
+ assert.deepEqual(grouped(plan([wizard],5,enter('cleric'))),[['cantrips',3,0]]);
+ assert.deepEqual(grouped(plan([wizard],5,enter('druid'))),[['cantrips',2,0]]);
+ assert.equal(grouped(plan([wizard],5,enter('ranger'))),undefined);
+ assert.deepEqual(grouped(plan([wizard,row('hunter','ranger',1)],6,raise('hunter'))),[['known-spells',2,1]]);
+ assert.deepEqual(grouped(plan([wizard,row('singer','bard',9)],14,raise('singer'))),[['cantrips',1,0]]);
+ const manual=plan([wizard],5,enter('bard'),{baseAbilityScores:{...skills,con:null}});
+ assert.equal(manual.mode,'manual');
+ assert.deepEqual(grouped(manual),[['cantrips',2,0],['known-spells',4,1]]);
+});
+
 test('manual remains available with a complete snapshot and an unearned ASI never alters derived facts',()=>{
  assert.deepEqual(plan(pair,9,{kind:'manual'}),{mode:'manual',reason:'player-selected-manual'});
  assert.deepEqual(plan(pair,9,raise('mage'),{abilityIncreases:asi({con:2})}),{

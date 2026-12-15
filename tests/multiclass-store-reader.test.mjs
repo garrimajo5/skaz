@@ -141,6 +141,80 @@ test('the real protected reader serves only the bound profile and old ordinary e
 });
 
 
+test('protected learning uses each class table and preserves cards from another class',async t=>{
+  const {store,writer}=temporaryStore(t,{...options,multiclassWrites:true});
+  configure(store);
+  const user='synthetic-reader-owner';
+  const owner=store.forUser(user,windowName,{write:true});
+  store.catalog.installBundled({version:store.catalog.previewBundled().version});
+  const spell=(name)=>'srd51:2014:spell:'+name;
+  const alarm=spell('alarm'),fogCloud=spell('fog-cloud'),higher=spell('pass-without-trace');
+  const characterId=owner.read().context.characterId;
+  for(const catalogId of [alarm,fogCloud]){
+    owner.setSpell(change(owner,{characterId,catalogId,status:'known'}));
+  }
+  const game=owner.exportActive(16);
+  const classes=[['wizard',4],['ranger',2]].map(([classId,level])=>
+    ({key:classId+'-origin',classId,manualName:null,level,confirmed:1}));
+  const file=multiclassTransferPackage(game,{classes,firstClassKey:null,events:[],feats:[],spells:[
+    {catalogId:alarm,classKey:'wizard-origin',sourceKey:'wizard-alarm',state:'book'},
+    {catalogId:fogCloud,classKey:'ranger-origin',sourceKey:'ranger-fog',state:'known'},
+  ]});
+  owner.importActive(change(owner,{destination:'new-campaign',file}));
+  const token=randomUUID().replaceAll('-','').repeat(2);
+  const authenticate=value=>value===token?user:null,publicOrigin='https://multiclass-learning.invalid';
+  const app=createApp(store,{publicOrigin,individualWrites:true,classAdvancement:true,
+    sessions:{authenticate,check:authenticate,login(){},logout(){}}});
+  await new Promise((resolve,reject)=>{
+    app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+  });
+  t.after(async()=>{
+    app.closeAllConnections();
+    await new Promise(resolve=>app.close(resolve));
+  });
+  const request=(selection,snapshot=owner.read(),authenticated=true)=>{
+    const params=new URLSearchParams({version:'1',characterId:snapshot.context.characterId,
+      expectedRevision:String(snapshot.revision),...selection});
+    return fetch('http://127.0.0.1:'+app.address().port+'/api/class-advancement/multiclass-plan?'+params,{
+      headers:{Origin:publicOrigin,'X-Skaz-View':windowName,'X-Skaz-Identity':user,'X-Skaz-Client':'local-v1',
+        ...(authenticated?{Cookie:'__Host-skaz-session='+token}:{})},
+    });
+  };
+  const initial=owner.read(),selection={kind:'raise',classKey:'ranger-origin'};
+  const response=await request(selection,initial);
+  assert.equal(response.status,200,await response.clone().text());
+  const {plan}=await response.json();
+  assert.equal(plan.spellcasting.after.shared.slots[2],2);
+  assert.equal(plan.spellcasting.after.classCircles.ranger,1);
+  const [known]=plan.spellChoices.learning;
+  assert.equal(known.id,'ranger:3:known-spells');
+  assert.equal(known.count,1);
+  assert.equal(known.maximumCircle,1);
+  assert.equal(known.options.find(row=>row.catalogId===alarm).alreadyInCabinet,true);
+  assert.ok(!known.options.some(row=>row.catalogId===fogCloud||row.catalogId===higher));
+  assert.ok(known.options.every(row=>row.level===1));
+  assert.deepEqual(owner.read(),initial);
+  assert.equal((await request(selection,initial,false)).status,401);
+
+  const other=await (await request({kind:'enter',classId:'warlock'})).json();
+  assert.deepEqual(other.plan.spellChoices.learning.map(({kind,count,maximumCircle})=>[kind,count,maximumCircle]),
+    [['cantrips',2,0],['known-spells',2,1]]);
+  assert.ok(other.plan.spellChoices.learning[0].options.every(row=>row.level===0));
+
+  const savedAlarm=initial.spellbook.find(row=>row.catalogId===alarm).entry;
+  writer.prepare('UPDATE character_spells SET entry_json=? WHERE character_id=? AND catalog_id=?')
+    .run(JSON.stringify({...savedAlarm,text:savedAlarm.text+' Личная правка.'}),initial.context.characterId,alarm);
+  const altered=(await (await request(selection)).json()).plan.spellChoices.learning[0];
+  assert.ok(!altered.options.some(row=>row.catalogId===alarm));
+  assert.equal(altered.missing,known.missing+1);
+
+  owner.saveCharacterStats(change(owner,{characterId:initial.context.characterId,stats:null}));
+  const manual=(await (await request({kind:'enter',classId:'bard'})).json()).plan;
+  assert.equal(manual.reason,'constitution-unconfirmed');
+  assert.ok(manual.entry);
+  assert.deepEqual(manual.spellChoices.learning.map(({kind,count})=>[kind,count]),[['cantrips',2],['known-spells',4]]);
+});
+
 test('protected profile and advancement preview share class-only combat feature facts',async t=>{
   const {store}=temporaryStore(t,{...options,multiclassWrites:true});
   configure(store);

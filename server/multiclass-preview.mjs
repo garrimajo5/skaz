@@ -4,6 +4,7 @@ import { classProgression,spellChoiceOptions } from './class-progression.mjs';
 import { previewMulticlassAdvancement } from './multiclass-plan.mjs';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
 import { activeInvocationOrigins } from './class-invocations.mjs';
+import { projectClassLearningOptions } from './multiclass-class-learning.mjs';
 import { projectPactRitualGrants } from './multiclass-pact-rituals.mjs';
 import { projectArcanumGrants } from './multiclass-arcanum.mjs';
 import { firstReviewedEntry } from './multiclass-legacy-evidence.mjs';
@@ -28,6 +29,9 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  });
  if(plan.spellChoices?.bookChoice&&lookupSpell) {
   plan.spellChoices.bookOptions=projectWizardBookOptions(snapshot,graph,plan,lookupSpell);
+ }
+ if(plan.spellChoices?.learning&&lookupSpell){
+  plan.spellChoices.learning=projectClassLearningOptions(snapshot,graph,plan,lookupSpell);
  }
  if(plan.mode==='review'){
   const legacy=snapshot.advancement,legacyClassKey=legacyFeatureKey(classes,graph,legacy);
