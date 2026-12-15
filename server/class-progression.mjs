@@ -16,16 +16,21 @@ export function recognizedSheetClass(className){
  return match?{slug:match.slug,name:match.name.ru}:null;
 }
 
+const classAnnotations=/\([^()]*\)|\[[^\[\]]*\]/gu;
+const classSeparators=/\s+(?:и|and|&)\s+|[/,+;·•\r\n]/iu;
+const classLevelSuffix=/\s*(?:[-–—:]\s*)?(?:(?:уровень|ур\.?|level|lvl\.?)\s+)?\d+(?:-й)?(?:\s*(?:ур\.?|уров(?:ень|ня)|levels?|lvl\.?))?$/iu;
+
 // A free-form label can show that a single-class calculation is inapplicable.
 // Never derive a class level or establish advancement history from that label.
 export function automaticAdvancementRestriction(className){
  if(typeof className!=='string')return null;
- const namedClasses=className.split(/\s+и\s+|\s+and\s+|[/,+;]/iu).map(part=>{
-  const name=normalizeClassName(part).replace(/\s+[0-9]+(?:\s+(?:ур\.?|уров(?:ень|ня)|levels?))?$/u,'');
-  return classAliases.get(name);
+ const namedClasses=className.replace(classAnnotations,' ').split(classSeparators).map(part=>{
+  const label=normalizeClassName(part);
+  return classAliases.get(label.replace(classLevelSuffix,'').trim());
  }).filter(Boolean);
  return new Set(namedClasses).size>1?'В листе указано несколько классов. Внеси новые уровни вручную: автоматическое повышение пока использует уровень одного класса.':null;
 }
+
 export class AdvancementHitRollError extends AppError {
  constructor(message){super(422,message);}
 }
