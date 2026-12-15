@@ -10,8 +10,8 @@ import {openStore} from '../server/store.mjs';
 import {createAccess,createUserReader} from '../server/access.mjs';
 import {readAdvancement} from '../server/class-advancement-store.mjs';
 import {AppError} from '../server/state.mjs';
-import {readCharacterStats,templateStats} from '../server/character-stats.mjs';
-import {readCharacterSheet} from '../server/character-sheet.mjs';
+import {readCharacterStats,templateStats,writeCharacterStats} from '../server/character-stats.mjs';
+import {readCharacterSheet,writeCharacterSheet} from '../server/character-sheet.mjs';
 import {readInventory} from '../server/inventory.mjs';
 import {readSpellbook} from '../server/spellbook.mjs';
 import {classList,previewClassLevel,recognizedSheetClass} from '../server/class-progression.mjs';
@@ -21,6 +21,7 @@ import {importTransfer,validateTransfer} from '../server/transfer.mjs';
 import {activeSelection,ensureView} from '../server/views.mjs';
 import {contextIds,joinState,readEntities} from '../server/entities.mjs';
 import {privateDatabaseBackup} from './private-backup.mjs';
+import {previewMulticlassAdvancement} from './rehearse-multiclass-plan-2014.mjs';
 
 // This rehearsal always generates its own source and restored copy.
 if(process.argv.length!==2)throw new Error('No database arguments are accepted');
@@ -127,6 +128,94 @@ function checkConcurrentCabinetRead(path,userId,clientViewId,old) {
   writer.close();
  }
 }
+
+function readDraftPlan(reader,{characterId,expectedRevision,selection}) {
+ const view=reader.read();
+ if(view.context.characterId!==characterId||view.revision!==expectedRevision){
+  throw new AppError(409,'Draft plan context changed');
+ }
+ const {cabinet,draftGraph}=view;
+ if(!draftGraph)return {revision:view.revision,plan:{mode:'manual',reason:'class-levels-unconfirmed'}};
+ const levels=new Map(cabinet.spellbook
+  .filter(row=>row.entry?.id===row.catalogId&&row.entry.kind==='spell'&&row.entry.ruleset==='5e-2014'&&
+   Number.isSafeInteger(row.entry.spell?.level)&&row.entry.spell.level>=0&&row.entry.spell.level<=9&&isReviewedCatalogEntry(row.entry))
+  .map(row=>[row.catalogId,row.entry.spell.level]));
+ const spellSources=draftGraph.spells.every(row=>levels.has(row.catalogId))?
+  draftGraph.spells.map(row=>({...row,spellLevel:levels.get(row.catalogId)})):null;
+ const plan=previewMulticlassAdvancement({
+  classes:draftGraph.classes,characterLevel:cabinet.characterSheet?.level??null,
+  baseAbilityScores:cabinet.characterStats?.abilities,selection,spellSources,
+ });
+ return {revision:view.revision,plan};
+}
+
+function checkCoherentAdvancementPlan(path,userId,clientViewId,characterId) {
+ const writer=new DatabaseSync(path),readerDb=new DatabaseSync(path);
+ try{
+  writer.exec('PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON');
+  readerDb.exec('PRAGMA foreign_keys=ON');
+  const access=createAccess(readerDb);
+  const everyday=createDraftReader(readerDb,access,userId,clientViewId);
+  const incomplete=everyday.read();
+  const character={characterId,selection:{kind:'raise',classKey:'origin-wizard'}};
+  assert.equal(readDraftPlan(everyday,{...character,expectedRevision:incomplete.revision}).plan.mode,'manual');
+  const fixtureSheet={ruleset:'5e-2014',ancestry:'',className:'Synthetic Artificer / Wizard',
+   subclass:'',level:10,counters:[]};
+  // This is a separate backup of a synthetic fixture. Provide confirmed inputs
+  // without changing the incomplete graph proven in the original file above.
+  inWriteTransaction(writer,()=>{
+   assert.equal(writer.prepare("DELETE FROM rehearsal_classes WHERE character_id=? AND class_key IN ('personal-class','unknown-ranger') AND confirmed=0").run(characterId).changes,2);
+   writeCharacterSheet(writer,characterId,fixtureSheet);
+   writeCharacterStats(writer,characterId,{...templateStats,abilities:{...templateStats.abilities,int:16}});
+   assert.equal(writer.prepare(
+    "INSERT OR REPLACE INTO character_spells SELECT ?,id,'known',entry_json FROM catalog_entries WHERE id=?",
+   ).run(characterId,shield).changes,1);
+   assert.equal(writer.prepare("UPDATE rehearsal_spell_sources SET state='book' WHERE character_id=? AND source_key='wizard-book'").run(characterId).changes,1);
+   writer.prepare('UPDATE workspace SET revision=revision+1 WHERE id=1').run();
+  });
+  const expectedRevision=everyday.read().revision;
+  const acceptedBefore=readDraftPlan(everyday,{...character,expectedRevision});
+  assert.equal(acceptedBefore.plan.mode,'review');
+  assert.deepEqual(acceptedBefore.plan.classLevel,{before:6,after:7});
+  assert.deepEqual(acceptedBefore.plan.characterLevel,{before:10,after:11});
+  assert.equal(acceptedBefore.plan.featChoice,null);
+  assert.equal(acceptedBefore.plan.spellChoices.preparation.before.wizard.ordinaryPrepared,0);
+  assert.equal(acceptedBefore.plan.spellChoices.preparation.before.artificer.alwaysPrepared,1);
+
+  let committed=false;
+  const racing=createDraftReader(readerDb,access,userId,clientViewId,()=>{
+   if(committed)return;
+   inWriteTransaction(writer,()=>{
+    writeCharacterSheet(writer,characterId,{...fixtureSheet,level:11});
+    assert.equal(writer.prepare("UPDATE rehearsal_classes SET class_level=7 WHERE character_id=? AND class_key='origin-wizard' AND class_level=6").run(characterId).changes,1);
+    writer.prepare('INSERT INTO rehearsal_events VALUES (?,?,?,?,?,?,?)').run(
+     characterId,'synthetic-wizard-step','origin-wizard',6,7,10,11,
+    );
+    assert.equal(writer.prepare("UPDATE rehearsal_spell_sources SET state='prepared' WHERE character_id=? AND source_key='wizard-book'").run(characterId).changes,1);
+    writer.prepare('UPDATE workspace SET revision=revision+1 WHERE id=1').run();
+   });
+   committed=true;
+  });
+  assert.deepEqual(readDraftPlan(racing,{...character,expectedRevision}),acceptedBefore);
+  assert.equal(committed,true);
+  assert.throws(()=>readDraftPlan(racing,{...character,expectedRevision}),{status:409});
+  assert.throws(()=>readDraftPlan(racing,{...character,characterId:'synthetic-foreign',expectedRevision:expectedRevision+1}),{status:409});
+
+  const after=readDraftPlan(racing,{...character,expectedRevision:expectedRevision+1});
+  assert.deepEqual(after.plan.classLevel,{before:7,after:8});
+  assert.deepEqual(after.plan.characterLevel,{before:11,after:12});
+  assert.equal(after.plan.featChoice.id,'wizard:8:ability-score-improvement-or-feat');
+  assert.equal(after.plan.spellChoices.preparation.before.wizard.ordinaryPrepared,1);
+  assert.equal(after.plan.spellChoices.preparation.before.artificer.alwaysPrepared,1);
+  assert.equal(racing.permissions().character,false);
+  assert.equal(writer.prepare('SELECT revision FROM workspace WHERE id=1').get().revision,after.revision);
+  assert.deepEqual(writer.prepare('PRAGMA foreign_key_check').all(),[]);
+ }finally{
+  readerDb.close();
+  writer.close();
+ }
+}
+
 
 function cabinetFields({state,characterStats,characterSheet,spellbook,inventory}) {
  return {state,characterStats,characterSheet,spellbook,inventory};
@@ -571,6 +660,7 @@ try{
  reopened.close();reopened=null;
  await privateDatabaseBackup(copy,snapshotCopy);
  checkConcurrentCabinetRead(snapshotCopy,playerId,clientViewId,playerDraft);
+ checkCoherentAdvancementPlan(snapshotCopy,playerId,clientViewId,b);
  // Membership in the same campaign does not let a bound window fall back to another hero.
  access.apply({action:'revoke-character',userId:playerId,campaignId,characterId:b});
  assert.throws(()=>playerReader.read(),{status:404});
@@ -799,6 +889,7 @@ try{
  console.log('The class-table probe uses the selected class step for feat choices and leaves unverified levels and classes on the manual path.');
  console.log('The production read-only capability scopes the legacy feats and draft graph by the bound hero, blocks mutation, and rejects the same player window after a grant is revoked.');
  console.log('The active cabinet and class graph stay on the same authorized revision across a concurrent WAL commit; the next read sees both changes.');
+ console.log('The review plan consumes one authorized revision; a concurrent class step and spell preparation do not produce a hybrid plan.');
  console.log('The draft export with writes off refuses v16 when it would omit the graph; exact scope and revision are required, and older unstructured exports still work.');
  console.log('Graph normalization keeps the same digest after reordering, changes it on authored choices, and rejects duplicate level transitions.');
  console.log('The draft includes the referenced feat and spell snapshots, rejects missing or altered feat cards and missing or wrongly typed spell cards, and preserves both manual choices without a feat snapshot.');
