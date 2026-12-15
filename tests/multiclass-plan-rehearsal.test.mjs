@@ -130,6 +130,17 @@ test('the accepted ASI recalculates both class preparations and Constitution in 
  });
 });
 
+test('preparation starts at Paladin two and an unknown casting ability leaves its own limit unknown',()=>{
+ const classes=[row('paladin','paladin',1),row('cleric','cleric',4)];
+ const ready=plan(classes,5,raise('paladin'),{spellSources:[],baseAbilityScores:{...skills,cha:null}});
+ assert.deepEqual(Object.keys(ready.spellChoices.preparation.before),['cleric']);
+ assert.equal(ready.spellChoices.preparation.after.cleric.limit,5);
+ assert.equal(ready.spellChoices.preparation.after.paladin.limit,null);
+ assert.equal(ready.spellChoices.preparation.after.paladin.overLimit,null);
+ assert.equal(ready.spellChoices.preparation.after.paladin.ordinaryPrepared,0);
+ assert.equal(plan(classes,5,raise('paladin'),{spellSources:[]}).spellChoices.preparation.after.paladin.limit,2);
+});
+
 test('manual remains available with a complete snapshot and an unearned ASI never alters derived facts',()=>{
  assert.deepEqual(plan(pair,9,{kind:'manual'}),{mode:'manual',reason:'player-selected-manual'});
  assert.deepEqual(plan(pair,9,raise('mage'),{abilityIncreases:asi({con:2})}),{

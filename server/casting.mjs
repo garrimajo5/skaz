@@ -10,11 +10,11 @@ export function castingBalance(current,resource){
 // Invoked inside the existing resource transaction after authorization/revision
 // checks. A restore resource is accepted only after inverseResource matched it
 // against the persisted original receipt. No client-provided receipt is trusted.
-export function applyCasting(db,current,payload,mutationId,writeState){
+export function applyCasting(db,current,payload,mutationId,writeState,ritualEntry){
  const r=payload.resource,snapshot={...current,spellbook:readSpellbook(db,current.context.characterId)};
  let next,receipt;
  try{
-  if(r.operation==='cast'){const result=Casting.project(snapshot,r.command);next=result.snapshot;receipt=result.receipt;}
+  if(r.operation==='cast'){const result=Casting.project(snapshot,r.command,ritualEntry);next=result.snapshot;receipt=result.receipt;}
   else next=Casting.restore(snapshot,r.receipt);
  }catch(error){throw new AppError(409,error.message);}
  const cost=r.operation==='cast'?r.command.cost:r.receipt.cost;

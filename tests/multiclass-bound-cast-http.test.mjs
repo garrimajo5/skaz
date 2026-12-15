@@ -526,4 +526,146 @@ test('protected casts and rests use independent pools through the ordinary resou
       assert.deepEqual(reader.forUser(ownerId,'synthetic-slot-window').exportActive('with-multiclass').arcaneRecoveries,[record,override,permitted]);
     }finally{reader.close();}
   });
+
+  await t.test('the sheet and advancement share independent preparation for Cleric, Druid and Paladin',async()=>{
+    const prepared=[
+      {classKey:'class-cleric',sourceKey:'cleric-cure',catalogId:'srd51:2014:spell:cure-wounds',state:'prepared'},
+      {classKey:'class-paladin',sourceKey:'paladin-cure',catalogId:'srd51:2014:spell:cure-wounds',state:'always-prepared'},
+      {classKey:'class-paladin',sourceKey:'paladin-aid',catalogId:'srd51:2014:spell:aid',state:'prepared'},
+      {classKey:'class-druid',sourceKey:'druid-goodberry',catalogId:'srd51:2014:spell:goodberry',state:'prepared'},
+    ];
+    const catalogIds=[...new Set(prepared.map(row=>row.catalogId))];
+    const sourceHero=view.read().context.characterId;
+    for(const catalogId of catalogIds)view.setSpell(command(view,{characterId:sourceHero,catalogId,status:'prepared'}));
+    const game=view.exportActive('with-multiclass').game;
+    game.characterSheet.level=8;
+    game.characterStats.abilities={...game.characterStats.abilities,wis:15,cha:17};
+    const graph={classes:[['cleric',3],['paladin',3],['druid',2]].map(([classId,level])=>
+      ({key:'class-'+classId,classId,level,manualName:null,confirmed:1})),firstClassKey:null,
+      events:[],feats:[],spells:prepared};
+    const imported=view.importActive(command(view,{destination:'new-campaign',file:multiclassTransferPackage(game,graph)}));
+    const hero=imported.context.characterId,start=view.read();
+    const planPath=(snapshot=start)=>'class-advancement/multiclass-plan?'+new URLSearchParams({
+      version:'1',characterId:snapshot.context.characterId,expectedRevision:String(snapshot.revision),kind:'raise',classKey:'class-cleric',
+    });
+    const response=await request(planPath());
+    assert.equal(response.status,200,await response.clone().text());
+    const {plan}=await response.json();
+    const counts=snapshot=>Object.fromEntries(snapshot.multiclassProfile.spellPreparation.map(({classKey,...row})=>
+      [classKey.slice('class-'.length),row]));
+    const totals=(limit,ordinaryPrepared=1,alwaysPrepared=0,aboveOwnCircle=0)=>
+      ({limit,ordinaryPrepared,alwaysPrepared,overLimit:0,aboveOwnCircle});
+    assert.deepEqual(plan.spellChoices.preparation.before,counts(imported));
+    assert.deepEqual(plan.spellChoices.preparation,{before:{
+      cleric:totals(5),paladin:totals(4,1,1,1),druid:totals(4),
+    },after:{
+      cleric:totals(6),paladin:totals(4,1,1,1),druid:totals(4),
+    }});
+    assert.equal(plan.spellcasting.after.shared.slots[3],1);
+    assert.equal(plan.spellcasting.after.classCircles.paladin,1);
+    assert.deepEqual(imported.multiclassProfile.spellWarnings,
+      [{catalogId:'srd51:2014:spell:aid',sourceKey:'paladin-aid',codes:['above-own-class-circle']}]);
+    assert.deepEqual(view.read(),start);
+
+    const change=command(view,{version:1,characterId:hero,classKey:'class-cleric',hitPoints:{kind:'fixed'},
+      choice:{kind:'abilities',increases:{str:0,dex:0,con:0,int:0,wis:1,cha:1}},reviewedManually:true});
+    const result=await request('class-advancement/multiclass-raise',change);
+    assert.equal(result.status,200,await result.clone().text());
+    const raised=await result.json();
+    assert.deepEqual(counts(raised),{cleric:totals(7),paladin:totals(5,1,1,1),druid:totals(5)});
+    assert.equal((await request(planPath())).status,409);
+    assert.deepEqual((await (await request(planPath(raised))).json()).plan.spellChoices.preparation.before,counts(raised));
+    assert.deepEqual(raised.multiclassProfile.spellSources,imported.multiclassProfile.spellSources);
+
+    const cure='srd51:2014:spell:cure-wounds';
+    const original=raised.spellbook.find(row=>row.catalogId===cure).entry;
+    sqlite.prepare('UPDATE character_spells SET entry_json=? WHERE character_id=? AND catalog_id=?')
+      .run(JSON.stringify({...original,text:original.text+' Личная формулировка.'}),hero,cure);
+    const partial=view.read(),partialPlan=(await (await request(planPath(partial))).json()).plan;
+    const unknown=limit=>({limit,ordinaryPrepared:null,alwaysPrepared:null,overLimit:null,aboveOwnCircle:null});
+    assert.deepEqual(counts(partial),{cleric:unknown(7),paladin:unknown(5),druid:totals(5)});
+    assert.deepEqual(partialPlan.spellChoices.preparation.before,counts(partial));
+    assert.deepEqual(partial.multiclassProfile.spellWarnings.filter(row=>row.catalogId===cure).map(row=>row.codes),
+      [['spell-card-unconfirmed'],['spell-card-unconfirmed']]);
+
+    const empty=view.importActive(command(view,{destination:'new-campaign',file:multiclassTransferPackage(game,{...graph,spells:[]})}));
+    const emptyPlan=(await (await request(planPath(empty))).json()).plan;
+    assert.deepEqual(counts(empty),{cleric:totals(5,0),paladin:totals(4,0),druid:totals(4,0)});
+    assert.deepEqual(emptyPlan.spellChoices.preparation.before,counts(empty));
+  });
+
+  await t.test('Warlock 4 to 5 moves one confirmed Pact counter to circle three and preserves spent slots',async()=>{
+    const game=structuredClone(portable.game);
+    game.characterSheet.level=7;
+    game.characterSheet.counters.find(row=>row.id==='pact-second').current=1;
+    const graph={...portable.classGraph,classes:portable.classGraph.classes.map(row=>
+      row.classId==='warlock'?{...row,level:4}:row),slotBindings:bindings};
+    const initial=multiclassTransferPackage(game,graph);
+    const imported=view.importActive(command(view,{destination:'new-campaign',file:initial}));
+    const hero=imported.context.characterId;
+    const operation='class-advancement/multiclass-slot-binding';
+    const bind=fields=>command(view,{version:1,characterId:hero,pool:'pact',...fields});
+    const migrate=(fields={})=>bind({previousCircle:2,circle:3,counterId:'pact-second',preserveSpent:true,...fields});
+    const pending=migrate();
+    assert.equal((await request(operation,pending)).status,409);
+    const raise=command(view,{version:1,characterId:hero,classKey:'class-warlock',
+      hitPoints:{kind:'fixed'},choice:{kind:'manual'},reviewedManually:true});
+    const response=await request('class-advancement/multiclass-raise',raise);
+    assert.equal(response.status,200,await response.clone().text());
+    const raised=await response.json();
+    assert.equal(raised.multiclassRaise.classLevel,5);
+    assert.equal(raised.characterSheet.level,8);
+    assert.deepEqual(raised.characterSheet.counters,imported.characterSheet.counters);
+    assert.deepEqual(raised.multiclassProfile.slotWarnings,
+      [{pool:'pact',circle:2,counterId:'pact-second',code:'slot-not-in-current-pool'}]);
+    assert.equal((await request(operation,pending)).status,409);
+    assert.equal((await request(operation,migrate({previousCircle:1}))).status,409);
+    assert.equal((await request(operation,migrate({previousCircle:3}))).status,422);
+    assert.equal((await request(operation,migrate({pool:'shared'}))).status,422);
+
+    assert.equal((await request(operation,bind({circle:3,counterId:'other-feature'}))).status,200);
+    const occupied=view.read();
+    assert.equal((await request(operation,migrate())).status,409);
+    assert.deepEqual(view.read(),occupied);
+    assert.equal((await request(operation,bind({circle:3,counterId:null}))).status,200);
+
+    const before=view.read(),move=migrate();
+    const quote=async()=>{
+      const reply=await request('multiclass-cast?'+new URLSearchParams({version:'1',
+        characterId:hero,expectedRevision:String(view.read().revision),catalogId:wizard.id,sourceKey:'source-wizard'}));
+      assert.equal(reply.status,200,await reply.clone().text());
+      return (await reply.json()).plan.options.find(row=>row.pool==='pact');
+    };
+    assert.deepEqual([(await quote()).circle,(await quote()).cost],[3,null]);
+    assert.equal((await request(operation,move,otherId)).status,409);
+    sqlite.exec("CREATE TRIGGER stop_pact_move BEFORE INSERT ON user_changes BEGIN SELECT RAISE(ABORT,'synthetic Pact circle move failure'); END");
+    assert.equal((await request(operation,move)).status,500);
+    assert.deepEqual(view.read(),before);
+    sqlite.exec('DROP TRIGGER stop_pact_move');
+
+    const moved=await request(operation,move);
+    assert.equal(moved.status,200,await moved.clone().text());
+    const saved=await moved.json();
+    const balance={current:1,maximum:2};
+    assert.deepEqual(saved.multiclassSlotBinding,{version:1,mutationId:move.mutationId,pool:'pact',circle:3,
+      previousCircle:2,counterId:'pact-second',balance:{before:balance,after:balance}});
+    assert.deepEqual(saved.multiclassProfile.slotBindings,[{...bindings[1],circle:3},bindings[0]]);
+    assert.equal(saved.multiclassProfile.slotWarnings,undefined);
+    assert.deepEqual(saved.characterSheet.counters,before.characterSheet.counters);
+    assert.deepEqual((await quote()).cost,{kind:'counter',counterId:'pact-second',level:3});
+    assert.equal((await request(operation,{...move,previousCircle:1})).status,409);
+
+    const rest=command(view,{version:1,characterId:hero,rest:'short-rest'});
+    const restored=await request('multiclass-rest',rest);
+    assert.equal(restored.status,200,await restored.clone().text());
+    assert.deepEqual((await restored.json()).multiclassRest.changes,[{counterId:'pact-second',before:1,after:2}]);
+    const replay=await (await request(operation,move)).json();
+    assert.equal(replay.replayed,true);
+    assert.deepEqual(replay.multiclassSlotBinding,saved.multiclassSlotBinding);
+    assert.equal(replay.characterSheet.counters.find(row=>row.id==='pact-second').current,2);
+    const file=await (await request('export/game-multiclass')).json();
+    const roundTrip=await request('import/game-multiclass',command(view,{destination:'new-campaign',file}));
+    assert.equal(roundTrip.status,200,await roundTrip.clone().text());
+    assert.deepEqual((await roundTrip.json()).multiclassProfile.slotBindings,saved.multiclassProfile.slotBindings);
+  });
 });

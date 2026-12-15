@@ -1,6 +1,6 @@
 import { isReviewedBaseClassSpell, isReviewedCatalogEntry } from './catalog.mjs';
 import { resolveClassSpellOrigin } from './multiclass-spell-origin.mjs';
-import { isChainRitualOrigin } from './multiclass-pact-rituals.mjs';
+import { isPactRitualOrigin } from './multiclass-pact-rituals.mjs';
 import { classPreparesSpells, classSpellcastingFacts, independentPactPool, previewSpellcastingLevels } from './multiclass-spellcasting.mjs';
 
 function slot(pool, circle, maximum, rest, knownRemaining) {
@@ -106,17 +106,22 @@ function bindPoolOptions(options, counters, confirmedBindings) {
 
 /** Project cost and class identity from the same authorized spell evidence. */
 export function previewClassSpellCastCosts({
-  classes, characterLevel, sources, sourceKey, spellEntry, counters, confirmedBindings, ritual=false,
+  classes, characterLevel, sources, sourceKey, spellEntry, counters, confirmedBindings, ritual=false, bookInHand=false, bookInvocation,
 }) {
   if (spellEntry?.kind !== 'spell' || spellEntry.ruleset !== '5e-2014' || !isReviewedCatalogEntry(spellEntry)) {
     return {mode: 'manual', notice: 'spell-card-unconfirmed', options: []};
   }
-  const resolved = resolveClassSpellOrigin({classes, characterLevel, sources, sourceKey, catalogId: spellEntry.id, ritual});
+  const resolved = resolveClassSpellOrigin({classes, characterLevel, sources, sourceKey, catalogId: spellEntry.id, ritual, bookInvocation});
   if (!resolved) return {mode: 'manual', notice: 'castable-class-source-unconfirmed', options: []};
   const {chosen, origin} = resolved;
   if (ritual) {
-    if (spellEntry.spell.ritual!==true||!isChainRitualOrigin(origin,chosen.classId)&&!isReviewedBaseClassSpell(chosen.classId,spellEntry.id)) {
+    const classRitual=isPactRitualOrigin(origin,chosen.classId)||chosen.classId==='bard'&&Boolean(origin.secret)||
+      isReviewedBaseClassSpell(chosen.classId,spellEntry.id);
+    if (spellEntry.spell.ritual!==true||!classRitual) {
       return {mode:'manual',notice:'class-ritual-unconfirmed',options:[]};
+    }
+    if(origin.requiresBook===true&&!bookInHand){
+      return {mode:'manual',notice:'book-in-hand-unconfirmed',options:[],sourceKey,classKey:chosen.key};
     }
     const circle=spellEntry.spell.level;
     const spellcasting=classSpellcastingFacts(chosen);

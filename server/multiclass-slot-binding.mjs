@@ -8,10 +8,13 @@ const id=value=>typeof value==='string'&&/^[a-zA-Z0-9-]{8,80}$/u.test(value);
 
 export function validateMulticlassSlotBinding(input) {
  const preserve=Object.hasOwn(input??{},'preserveSpent');
- const keys=preserve?[...fields,'preserveSpent']:fields;
+ const move=Object.hasOwn(input??{},'previousCircle');
+ const keys=[...fields,...(preserve?['preserveSpent']:[]),...(move?['previousCircle']:[])];
  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).length!==keys.length||
    !keys.every(field=>Object.hasOwn(input,field))||input.version!==1||!id(input.characterId)||!id(input.mutationId)||
    preserve&&(input.preserveSpent!==true||input.counterId===null)||
+   move&&(!preserve||input.pool!=='pact'||!Number.isSafeInteger(input.previousCircle)||
+    input.previousCircle<1||input.previousCircle>=input.circle)||
    !Number.isSafeInteger(input.expectedRevision)||input.expectedRevision<0||!['shared','pact'].includes(input.pool)||
    !Number.isSafeInteger(input.circle)||input.circle<1||input.circle>(input.pool==='pact'?5:9)||
    !(input.counterId===null||id(input.counterId))) {
@@ -72,15 +75,20 @@ export function confirmSlotBinding(snapshot,graph,payload) {
  if(!snapshot.characterSheet.counters.some(row=>row.id===payload.counterId)) {
   throw new AppError(409,'Счётчик отсутствует на листе героя');
  }
+ const priorCircle=payload.previousCircle??payload.circle;
+ if(payload.previousCircle!==undefined&&graph.slotBindings?.some(row=>row.pool===payload.pool&&row.circle===payload.circle)){
+  throw new AppError(409,'У нового круга Договора уже есть счётчик. Сначала сверь эту связь');
+ }
  if(conflictsWithRecordedCounter(snapshot.advancement,payload)||
-   graph.slotBindings?.some(row=>row.counterId===payload.counterId&&(row.pool!==payload.pool||row.circle!==payload.circle))) {
+   graph.slotBindings?.some(row=>row.counterId===payload.counterId&&(row.pool!==payload.pool||row.circle!==priorCircle))) {
   throw new AppError(409,'Этот счётчик связан с другим ресурсом. Сначала сверь или сними прежнюю связь');
  }
 }
 
 export function reconcileSlotCounter(snapshot,graph,request) {
  const {pool,circle,counterId}=request;
- const matches=graph.slotBindings?.some(row=>row.pool===pool&&row.circle===circle&&row.counterId===counterId);
+ const previousCircle=request.previousCircle??circle;
+ const matches=graph.slotBindings?.some(row=>row.pool===pool&&row.circle===previousCircle&&row.counterId===counterId);
  if(!matches||snapshot.advancement?.resources.some(row=>row.counterId===counterId)) {
   throw new AppError(409,'Подтверди ранее привязанный счётчик. Для ресурса прежней истории требуется ручная сверка');
  }

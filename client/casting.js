@@ -58,10 +58,10 @@ const SkazCasting = (() => {
  function confirmsManualNote(snapshot,note,present){
   return (snapshot.state.notes||[]).filter(item=>noteMatches(item,note)).length===(present?1:0);
  }
- function spell(snapshot,catalogId){
+ function spell(snapshot,catalogId,ritualEntry){
   const owned=snapshot.spellbook?.find(item=>item.catalogId===catalogId);
-  const entry=owned?.entry;
-  if(!owned||!['known','prepared'].includes(owned.status)||entry?.id!==catalogId||entry.kind!=='spell'||entry.ruleset!=='5e-2014'||!Number.isInteger(entry.spell?.level)||entry.spell.level<0||entry.spell.level>9||typeof entry.spell.concentration!=='boolean'||typeof entry.name?.ru!=='string'||!entry.name.ru.trim()||entry.name.ru.length>200)reject('Нужно сохранённое заклинание редакции 2014');
+  const entry=owned?.entry??ritualEntry;
+  if(owned&&!['known','prepared'].includes(owned.status)||entry?.id!==catalogId||entry.kind!=='spell'||entry.ruleset!=='5e-2014'||!Number.isInteger(entry.spell?.level)||entry.spell.level<0||entry.spell.level>9||typeof entry.spell.concentration!=='boolean'||typeof entry.name?.ru!=='string'||!entry.name.ru.trim()||entry.name.ru.length>200)reject('Нужно сохранённое заклинание редакции 2014');
   return {catalogId,level:entry.spell.level,concentration:entry.spell.concentration,name:entry.name.ru};
  }
  function balance(snapshot,cost){
@@ -87,10 +87,12 @@ const SkazCasting = (() => {
   return copy(c);
  }
  function focus(snapshot){return {concentration:snapshot.state.concentration,checks:copy(snapshot.state.concentrationChecks||[])};}
- function prepare(snapshot,catalogId,cost=null){
-  const metadata=spell(snapshot,catalogId),b=balance(snapshot,cost);
-  if(cost?.kind==='ritual'){
-   const entry=snapshot.spellbook.find(row=>row.catalogId===catalogId).entry;
+ function prepare(snapshot,catalogId,cost=null,ritualEntry){
+  const isRitual=cost?.kind==='ritual';
+  // The protected server re-derives a book-only entry from the selected origin.
+  const metadata=spell(snapshot,catalogId,isRitual?ritualEntry:undefined),b=balance(snapshot,cost);
+  if(isRitual){
+   const entry=snapshot.spellbook?.find(row=>row.catalogId===catalogId)?.entry??ritualEntry;
    if(entry.spell.ritual!==true||cost.level!==metadata.level)reject('Для ритуала нужна подходящая карточка заклинания');
   }else if(metadata.level===0&&cost!==null||metadata.level>0&&(cost===null||cost.level<metadata.level)){
    reject('Круг ячейки не подходит заклинанию');
@@ -112,9 +114,9 @@ const SkazCasting = (() => {
   if(cost?.kind==='slot')snapshot.state.slots[cost.level]=value;
   if(cost?.kind==='counter'){snapshot.characterSheet.counters.find(item=>item.id===cost.counterId).current=value;if(snapshot.characterSheet.ruleAcknowledgements)snapshot.characterSheet.ruleAcknowledgements=snapshot.characterSheet.ruleAcknowledgements.filter(a=>a.key!=='counter:'+cost.counterId);}
  }
- function project(snapshot,command){
+ function project(snapshot,command,ritualEntry){
   if(!exact(command,['kind','context','spell','cost','before','maximum','focusBefore',...(command?.cost?.kind==='manual'?['manualBasis']:[])])||command.kind!=='cast')reject('Неверная составная команда');
-  const expected=prepare(snapshot,command.spell?.catalogId,command.cost);
+  const expected=prepare(snapshot,command.spell?.catalogId,command.cost,ritualEntry);
   if(!equal(command,expected))reject('Заклинание, игра или ресурсы изменились');
   const next=copy(snapshot),manual=command.cost?.kind==='manual';
   const after=noDebit(command.cost)?0:command.before-1;
