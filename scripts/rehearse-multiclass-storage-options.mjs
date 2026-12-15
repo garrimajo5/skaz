@@ -7,6 +7,7 @@ import {DatabaseSync} from 'node:sqlite';
 import {isDeepStrictEqual} from 'node:util';
 
 import {openStore} from '../server/store.mjs';
+import {createApp} from '../server/app.mjs';
 import {createAccess,createUserReader} from '../server/access.mjs';
 import {readAdvancement} from '../server/class-advancement-store.mjs';
 import {AppError} from '../server/state.mjs';
@@ -56,7 +57,7 @@ function classGraph(db,characterId) {
 }
 
 // Use the reader's authorized active character and transaction for both formats.
-function createDraftReader(db,access,userId,clientViewId,afterCabinetRead=()=>{}) {
+function createDraftReader(db,access,userId,clientViewId,afterCabinetRead=()=>{},guard) {
  return createUserReader(db,access,userId,clientViewId,(viewId,active)=>({
   read(){
    const context=active();
@@ -80,7 +81,7 @@ function createDraftReader(db,access,userId,clientViewId,afterCabinetRead=()=>{}
     legacyFeats:advancementFeats(readAdvancement(db,id)),
    };
   },
- }));
+ }),guard);
 }
 
 function inWriteTransaction(db,work) {
@@ -138,7 +139,7 @@ function readDraftPlan(reader,{characterId,expectedRevision,selection}) {
   throw new AppError(409,'Draft plan context changed');
  }
  const {cabinet,draftGraph}=view;
- if(!draftGraph)return {revision:view.revision,plan:{mode:'manual',reason:'class-levels-unconfirmed'}};
+ if(!draftGraph)return {characterId:view.context.characterId,revision:view.revision,plan:{mode:'manual',reason:'class-levels-unconfirmed'}};
  const levels=new Map(cabinet.spellbook
   .filter(row=>row.entry?.id===row.catalogId&&row.entry.kind==='spell'&&row.entry.ruleset==='5e-2014'&&
    Number.isSafeInteger(row.entry.spell?.level)&&row.entry.spell.level>=0&&row.entry.spell.level<=9&&isReviewedCatalogEntry(row.entry))
@@ -153,7 +154,7 @@ function readDraftPlan(reader,{characterId,expectedRevision,selection}) {
  const notices=draftGraph.classes.filter(row=>subclasses.has(row.key)&&
   Number.isSafeInteger(row.level)&&row.level<classProgression(row.classId,1).subclassLevel)
   .map(row=>({classKey:row.key,code:'subclass-before-class-milestone'}));
- return {revision:view.revision,plan,...(notices.length?{notices}:{})};
+ return {characterId:view.context.characterId,revision:view.revision,plan,...(notices.length?{notices}:{})};
 }
 
 function checkCoherentAdvancementPlan(path,userId,clientViewId,characterId) {
@@ -224,7 +225,69 @@ function checkCoherentAdvancementPlan(path,userId,clientViewId,characterId) {
 }
 
 
-function checkSubclassOrigins(path,userId,clientViewId,characterId) {
+async function checkHttpPlan(store,db,{userId,clientViewId,characterId,arcane}) {
+ const access=createAccess(db);
+ let live=true;
+ const token=randomUUID().replaceAll('-','').repeat(2);
+ const authenticate=value=>live&&value===token?userId:null;
+ const publicOrigin='https://multiclass-fixture.invalid';
+ const sessions={login(){},logout(){live=false;},authenticate,check:authenticate};
+ const rehearsal={
+  ...store,
+  forUser(id,viewId,options){
+   const view=store.forUser(id,viewId,options);
+   const scoped=createDraftReader(db,access,id,viewId,undefined,options.guard);
+   return {...view,multiclassPlan:selection=>readDraftPlan(scoped,selection)};
+  },
+ };
+ const app=createApp(rehearsal,{classAdvancement:true,publicOrigin,sessions});
+ try{
+  await new Promise((resolve,reject)=>{
+   app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+  });
+  const url='http://127.0.0.1:'+app.address().port+'/api/class-advancement/multiclass-plan';
+  const query=new URLSearchParams({version:'1',characterId,expectedRevision:String(arcane.revision),
+   kind:'raise',classKey:'multiclass-fighter'});
+  const request=(params=query,options={})=>fetch(url+'?'+params,{
+   method:options.method??'GET',
+   headers:{Origin:publicOrigin,'X-Skaz-View':clientViewId,'X-Skaz-Identity':userId,'X-Skaz-Client':'local-v1',
+    Cookie:'__Host-skaz-session='+token,...options.headers},
+  });
+  const mutate=(key,value)=>{const copy=new URLSearchParams(query);copy.set(key,value);return copy;};
+  const source=createDraftReader(db,access,userId,clientViewId);
+  const initial=source.read();
+  const response=await request();
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get('cache-control'),'no-store');
+  assert.deepEqual(await response.json(),{...arcane,version:1});
+  assert.equal((await request(mutate('expectedRevision',String(arcane.revision-1)))).status,409);
+  assert.equal((await request(mutate('characterId','synthetic-unrelated-hero'))).status,409);
+  assert.equal((await request(mutate('version','2'))).status,422);
+  assert.equal((await request(mutate('expectedRevision','01'))).status,422);
+  assert.equal((await request(query+'&classKey=origin-wizard')).status,422);
+  assert.equal((await request(query+'&abilities=unknown')).status,422);
+  assert.equal((await request(query,{headers:{Cookie:''}})).status,401);
+  assert.equal((await request(query,{headers:{'X-Skaz-Identity':'someone-else'}})).status,401);
+  assert.equal((await request(query,{headers:{Origin:'https://unrelated.invalid'}})).status,403);
+  const unauthorizedMethod=await request(query,{method:'POST'});
+  assert.equal(unauthorizedMethod.status,405);
+  assert.equal(unauthorizedMethod.headers.get('allow'),'GET');
+  const manual=new URLSearchParams(query);
+  manual.set('kind','manual'); manual.delete('classKey');
+  const manualReply=await request(manual);
+  assert.equal(manualReply.status,200);
+  assert.deepEqual((await manualReply.json()).plan,{mode:'manual',reason:'player-selected-manual'});
+  assert.deepEqual(source.read(),initial);
+  live=false;
+  assert.equal((await request()).status,401);
+ }finally{
+  app.closeAllConnections();
+  if(app.listening)await new Promise(resolve=>app.close(resolve));
+ }
+}
+
+
+async function checkSubclassOrigins(path,userId,clientViewId,characterId) {
  const db=new DatabaseSync(path);
  let synthetic,reopened;
  try{
@@ -273,6 +336,7 @@ function checkSubclassOrigins(path,userId,clientViewId,characterId) {
 
   const snapshot=reader.read();
   synthetic=openStore(path,options);
+  await checkHttpPlan(synthetic,db,{userId,clientViewId,characterId,arcane});
   const source=synthetic.forUser(userId,clientViewId);
   const base=source.exportActive(16);
   const envelope=exportDraftView(snapshot,base,'draft',id=>source.catalog.lookup(new URLSearchParams({id})).entry);
@@ -792,7 +856,7 @@ try{
  await privateDatabaseBackup(copy,snapshotCopy);
  checkConcurrentCabinetRead(snapshotCopy,playerId,clientViewId,playerDraft);
  checkCoherentAdvancementPlan(snapshotCopy,playerId,clientViewId,b);
- checkSubclassOrigins(snapshotCopy,playerId,clientViewId,b);
+ await checkSubclassOrigins(snapshotCopy,playerId,clientViewId,b);
  // Membership in the same campaign does not let a bound window fall back to another hero.
  access.apply({action:'revoke-character',userId:playerId,campaignId,characterId:b});
  assert.throws(()=>playerReader.read(),{status:404});
@@ -1023,6 +1087,7 @@ try{
  console.log('The active cabinet and class graph stay on the same authorized revision across a concurrent WAL commit; the next read sees both changes.');
  console.log('The review plan consumes one authorized revision; a concurrent class step and spell preparation do not produce a hybrid plan.');
  console.log('Confirmed Fighter and Rogue subclass origins update the shared pool, survive draft v2 transfer, and cannot use a class key from another hero.');
+ console.log('A protected GET preview returns the exact actor, revision and class plan. Unsupported versions, invalid queries, foreign contexts, writes and revoked sessions leave the game unchanged.');
  console.log('The draft export with writes off refuses v16 when it would omit the graph; exact scope and revision are required, and older unstructured exports still work.');
  console.log('Graph normalization keeps the same digest after reordering, changes it on authored choices, and rejects duplicate level transitions.');
  console.log('The draft includes the referenced feat and spell snapshots, rejects missing or altered feat cards and missing or wrongly typed spell cards, and preserves both manual choices without a feat snapshot.');
