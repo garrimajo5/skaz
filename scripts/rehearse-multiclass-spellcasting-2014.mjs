@@ -90,7 +90,7 @@ function preparationByClass(classes, spellSources, classCircles, intelligence) {
  return Object.fromEntries(classes.map(({key,classId,level})=>{
   const ordinary=new Set(),granted=new Set(),outside=new Set();
   for(const {classKey,catalogId,spellLevel,state} of spellSources){
-   if(classKey!==key||spellLevel===0||state==='book')continue;
+   if(classKey!==key||spellLevel===0||state==='book'||state==='known')continue;
    (state==='always-prepared'?granted:ordinary).add(catalogId);
    if(spellLevel>classCircles[classId])outside.add(catalogId);
   }
@@ -127,7 +127,7 @@ export function previewArtificerWizardStep({classes,selectedKey,intelligence,nex
   const {classKey,catalogId,spellLevel,state}=row;
   if(!keys.has(classKey)||typeof catalogId!=='string'||!catalogId.trim()||
      !Number.isSafeInteger(spellLevel)||spellLevel<0||spellLevel>9||
-     !['book','prepared','always-prepared'].includes(state)||(state==='book'&&classKey!==wizardKey))return null;
+     !['book','known','prepared','always-prepared'].includes(state)||(state==='book'&&classKey!==wizardKey))return null;
   if(levelsById.has(catalogId)&&levelsById.get(catalogId)!==spellLevel)return null;
   levelsById.set(catalogId,spellLevel);
  }
