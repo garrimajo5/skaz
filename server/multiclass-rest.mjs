@@ -3,6 +3,7 @@ import {previewMulticlassSlotRecovery} from './multiclass-cast-slots.mjs';
 import {confirmedClassRows,hasCoherentMulticlassLevel} from './multiclass-preview.mjs';
 import {usableMulticlassSlotBindings} from './multiclass-slot-binding.mjs';
 import {projectArcanumGrants} from './multiclass-arcanum.mjs';
+import {boundChannelDivinity} from './multiclass-combat-rules.mjs';
 import {previewArcaneRecovery,readArcaneRecoverySelection,validRecoveryDay} from './multiclass-arcane-recovery.mjs';
 
 const rests=['short-rest','long-rest'];
@@ -65,7 +66,11 @@ export function projectMulticlassRest(snapshot,graph,request) {
  const arcaneRecovery=day===undefined?null:coherent
   ? previewArcaneRecovery({classes,counters,confirmedBindings,records:graph.arcaneRecoveries,day,advancement:snapshot.advancement})
   : {mode:'manual',notice:'class-levels-unconfirmed',day,options:[],unresolved:[]};
- return {version:1,characterId,revision:snapshot.revision,rest,plan,...(arcaneRecovery?{arcaneRecovery}:{})};
+ const channel=coherent?boundChannelDivinity(snapshot,classes):null;
+ const channelChange=channel?.remaining!=null&&channel.remaining<channel.maximum
+  ? {counterId:channel.counterId,before:channel.remaining,after:channel.maximum}:null;
+ return {version:1,characterId,revision:snapshot.revision,rest,plan,
+  ...(arcaneRecovery?{arcaneRecovery}:{}),...(channel?{channelDivinity:{...channel,change:channelChange}}:{})};
 }
 
 export function restCharacterSheet(sheet,changes) {

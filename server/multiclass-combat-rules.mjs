@@ -18,6 +18,27 @@ export function previewSharedChannelDivinity({clericLevel,paladinLevel}){
  };
 }
 
+export function previewChannelDivinityClasses(classes){
+ const levelOf=classId=>{
+  const row=classes.find(candidate=>candidate.classId===classId);
+  return row?row.confirmed===1?row.level:null:0;
+ };
+ return previewSharedChannelDivinity({clericLevel:levelOf('cleric'),paladinLevel:levelOf('paladin')});
+}
+
+export function boundChannelDivinity(snapshot,classes,shared=previewChannelDivinityClasses(classes)){
+ const legacy=snapshot.advancement;
+ if(!legacy||!shared?.maximum||!shared.effectClassIds.includes(legacy.classId)||
+   !classes.some(row=>row.classId===legacy.classId&&row.confirmed===1&&row.level>=legacy.level))return null;
+ const binding=legacy.resources.find(row=>row.resourceId==='class-'+legacy.classId+'-channel');
+ const counter=snapshot.characterSheet?.counters.find(row=>row.id===binding?.counterId);
+ if(!counter)return null;
+ const {maximum}=shared;
+ const remaining=counter.max===maximum&&Number.isSafeInteger(counter.current)&&counter.current>=0&&counter.current<=maximum
+  ? counter.current : null;
+ return {counterId:counter.id,remaining,maximum};
+}
+
 /**
  * The Barbarian and Monk abilities begin at class level 1. If both classes
  * exist, only a confirmed acquisition order can identify the first source.
