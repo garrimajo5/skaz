@@ -1,0 +1,65 @@
+import {isReviewedCatalogEntry} from './catalog.mjs';
+import {alwaysPreparedOrigins} from './class-subclass-prepared.mjs';
+import {legacyClassRow,retiredLegacySpellIds} from './multiclass-legacy-evidence.mjs';
+import {isReviewedLegacySubclassCard,recordedSubclassGrant} from './multiclass-subclass-progression.mjs';
+
+const preparedSourceKey='legacy-subclass-prepared';
+const learnedSourceKey='legacy-class-learned';
+const learnedKinds=new Set(['cantrips','known-spells','magical-secrets','spellbook-spells']);
+
+function learnedOrigins(ledger) {
+ const origins=ledger.spells.flatMap(({catalogId,choiceId,acquiredLevel})=>{
+  const kind=choiceId.split(':').at(-1);
+  return learnedKinds.has(kind)?[{catalogId,kind,acquiredLevel,state:kind==='spellbook-spells'?'book':'known'}]:[];
+ });
+ const landCantrip=ledger.subclass?.id==='druid-land'?ledger.subclass.bonusCantrip:null;
+ if(landCantrip)origins.push({catalogId:landCantrip.catalogId,kind:'land-cantrip',acquiredLevel:landCantrip.acquiredLevel,state:'known'});
+ if(ledger.version===15&&ledger.lore.secrets){
+  const {spellIds,acquiredLevel}=ledger.lore.secrets;
+  for(const catalogId of spellIds)origins.push({catalogId,kind:'additional-magical-secrets',acquiredLevel,state:'known'});
+ }
+ return origins;
+}
+
+function unusedSourceKey(occupied,catalogId,key) {
+ let sourceKey=key;
+ for(let suffix=1;occupied.has(JSON.stringify([catalogId,sourceKey]));suffix++)sourceKey=key+'-'+suffix;
+ return sourceKey;
+}
+
+export function legacySubclassSupportsSpell(snapshot,graph,classKey,catalogId) {
+ const ledger=snapshot.advancement;
+ const bound=legacyClassRow(ledger,graph);
+ if(!ledger?.subclassSpells?.length||!bound||bound.key!==classKey)return false;
+ return alwaysPreparedOrigins(snapshot.advancement).some(row=>row.catalogId===catalogId)||
+  graph.spells.some(row=>row.classKey===classKey&&row.catalogId===catalogId&&recordedSubclassGrant(graph,row));
+}
+
+/** Project class sources from validated saved cards and the retained single-class history. */
+export function multiclassSpellSources(snapshot,graph) {
+ const ledger=snapshot.advancement;
+ const bound=legacyClassRow(ledger,graph);
+ if(!bound)return graph.spells;
+ const classKey=bound.key;
+ const occupied=new Set(graph.spells.map(row=>JSON.stringify([row.catalogId,row.sourceKey])));
+ const cards=new Map(snapshot.spellbook.filter(row=>row.catalogId===row.entry?.id).map(row=>[row.catalogId,row]));
+ const saved=graph.spells.map(row=>row.classKey===classKey&&recordedSubclassGrant(graph,row)&&
+  isReviewedLegacySubclassCard(row.catalogId,cards.get(row.catalogId)?.entry)?{...row,legacySubclassStepPrepared:true}:row);
+ const prepared=ledger.subclassSpells?.length?alwaysPreparedOrigins(ledger).flatMap(({catalogId})=>{
+  const card=cards.get(catalogId);
+  if(card?.status!=='prepared'||!isReviewedCatalogEntry(card.entry))return [];
+  return [{catalogId,sourceKey:unusedSourceKey(occupied,catalogId,preparedSourceKey),
+   classKey,state:'always-prepared',legacySubclassPrepared:true}];
+ }):[];
+
+ const retired=retiredLegacySpellIds(graph,classKey);
+ const resolved=new Set(graph.spells.filter(row=>row.classKey===classKey).map(row=>JSON.stringify([row.catalogId,row.state])));
+ const learned=learnedOrigins(ledger).flatMap(({catalogId,kind,acquiredLevel,state})=>{
+  const entry=cards.get(catalogId)?.entry;
+  const reviewed=kind==='land-cantrip'?isReviewedLegacySubclassCard(catalogId,entry):isReviewedCatalogEntry(entry);
+  if(!reviewed||retired.has(catalogId)||resolved.has(JSON.stringify([catalogId,state])))return [];
+  return [{catalogId,sourceKey:unusedSourceKey(occupied,catalogId,learnedSourceKey),
+   classKey,state,legacyLearned:{kind,acquiredLevel}}];
+ });
+ return [...saved,...prepared,...learned];
+}

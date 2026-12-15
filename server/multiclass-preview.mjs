@@ -10,7 +10,7 @@ import { projectClassLearningOptions,projectClassReplacementOptions } from './mu
 import { projectPactRitualGrants } from './multiclass-pact-rituals.mjs';
 import { projectArcanumGrants } from './multiclass-arcanum.mjs';
 import { firstReviewedEntry } from './multiclass-legacy-evidence.mjs';
-import { multiclassSpellSources } from './multiclass-prepared-origins.mjs';
+import { multiclassSpellSources } from './multiclass-spell-sources.mjs';
 import { planLegacySubclassStep,projectLegacySubclassReconciliation } from './multiclass-subclass-progression.mjs';
 import { boundChannelDivinity,previewAttackAction2014,previewChannelDivinityClasses,previewUnarmoredDefenseSource } from './multiclass-combat-rules.mjs';
 

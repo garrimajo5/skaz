@@ -3,6 +3,7 @@ import {isReviewedBaseClassSpell,isReviewedCatalogEntry,reviewedBaseClassCantrip
 import {classSpellcastingFacts} from './multiclass-spellcasting.mjs';
 import {AppError} from './state.mjs';
 import {readWizardBookSelections} from './multiclass-wizard-learning.mjs';
+import {retiredLegacySpellIds} from './multiclass-legacy-evidence.mjs';
 
 const supportedClasses=new Set(['artificer','bard','cleric','druid','ranger','sorcerer','warlock','wizard']);
 const learningKinds=new Set(['cantrips','known-spells']);
@@ -57,9 +58,7 @@ function classSpellIds(snapshot,graph,classId,classKey){
  const ids=new Set(graph.spells.filter(row=>row.classKey===classKey&&row.state==='known').map(row=>row.catalogId));
  const legacy=snapshot.advancement;
  if(legacy?.classId===classId){
-  const events=new Set(graph.events.filter(event=>event.classKey===classKey).map(event=>event.key));
-  const forgotten=new Set((graph.eventReviews??[]).filter(row=>events.has(row.eventKey))
-   .flatMap(row=>(row.review.classLearning??[]).flatMap(group=>group.replaces?[group.replaces.catalogId]:[])));
+  const forgotten=retiredLegacySpellIds(graph,classKey);
   for(const row of legacy.spells)if(!forgotten.has(row.catalogId))ids.add(row.catalogId);
   for(const id of legacy.pact?.spells??[])ids.add(id);
   for(const id of legacy.lore?.secrets?.spellIds??[])if(!forgotten.has(id))ids.add(id);

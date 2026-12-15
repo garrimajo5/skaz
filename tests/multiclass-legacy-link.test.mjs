@@ -18,6 +18,7 @@ import { parseMulticlassTransfer, multiclassTransferPackage } from '../server/mu
 import { loreCommand, prepareLore } from '../scripts/fixtures/lore-commands.mjs';
 import { prepareDivine } from '../scripts/fixtures/divine-commands.mjs';
 import { projectMulticlassPreview } from '../server/multiclass-preview.mjs';
+import { multiclassSpellSources } from '../server/multiclass-spell-sources.mjs';
 
 const options={classAdvancement:true,featWrites:true,multiclassRead:true,multiclassWrites:true};
 const player='synthetic-link-owner', other='synthetic-link-other';
@@ -2168,6 +2169,10 @@ test('Magical Secrets give Bard rituals an independent Charisma source and disti
  view.linkMulticlass(mutation(view,{version:1,characterId,classId:'bard',confirmed:true}));
  const entered=view.enterMulticlass(entryRequest(view,{classId:'wizard',selections:[]}));
  const wizard=entered.multiclassProfile.classes.find(row=>row.classId==='wizard').key;
+ const origins=new Map(entered.multiclassProfile.spellSources.filter(row=>row.classKey==='legacy-bard').map(row=>[row.catalogId,row]));
+ assert.deepEqual(origins.get(additional).legacyLearned,{kind:'additional-magical-secrets',acquiredLevel:6});
+ assert.deepEqual(origins.get(ordinary).legacyLearned,{kind:'magical-secrets',acquiredLevel:10});
+ assert.equal(origins.has(unproven),false);
  const source=(catalogId,classKey='legacy-bard',state='known')=>view.saveMulticlassSpellSource(mutation(view,
   {version:1,characterId,catalogId,classKey,sourceKey:null,state})).multiclassSpellSource.sourceKey;
  const keys={additional:source(additional),ordinary:source(ordinary),unproven:source(unproven),wizard:source(additional,wizard,'book')};
@@ -2227,6 +2232,7 @@ test('Magical Secrets give Bard rituals an independent Charisma source and disti
  view.saveMulticlassSpellSource(mutation(view,{version:1,characterId:transferred.context.characterId,
   catalogId:additional,classKey:'legacy-bard',sourceKey:keys.additional,state:null}));
  assert.equal((await quote(additional,keys.additional)).plan.mode,'manual');
+ assert.equal((await quote(additional,origins.get(additional).sourceKey)).source.ability,'cha');
  assert.equal((await quote(additional,keys.wizard)).source.ability,'int');
 });
 
@@ -2241,6 +2247,13 @@ test('the Desert Circle keeps its off-list ritual, own ability and preparation a
  const wizardKey=entered.multiclassProfile.classes.find(row=>row.classId==='wizard').key;
  const source=entered.multiclassProfile.spellSources.find(row=>row.catalogId===catalogId);
  assert.deepEqual(source,{catalogId,sourceKey:'legacy-subclass-prepared',classKey,state:'always-prepared',legacySubclassPrepared:true});
+ const bonusCantrip=entered.advancement.subclass.bonusCantrip.catalogId;
+ const bonus=entered.multiclassProfile.spellSources.find(row=>row.catalogId===bonusCantrip);
+ assert.deepEqual(bonus,{catalogId:bonusCantrip,sourceKey:'legacy-class-learned',classKey,state:'known',
+  legacyLearned:{kind:'land-cantrip',acquiredLevel:2}});
+ const cantrip=view.multiclassCastPlan({version:1,characterId,expectedRevision:entered.revision,catalogId:bonusCantrip,sourceKey:bonus.sourceKey});
+ assert.equal(cantrip.plan.mode,'cantrip');
+ assert.equal(cantrip.source.ability,'wis');
  const preparation=snapshot=>snapshot.multiclassProfile.spellPreparation.find(row=>row.classKey===classKey);
  assert.equal(preparation(entered).alwaysPrepared,2);
  assert.equal(preparation(entered).ordinaryPrepared,0);
@@ -2297,6 +2310,48 @@ test('the Desert Circle keeps its off-list ritual, own ability and preparation a
  const derived=mixed.multiclassProfile.spellSources.find(row=>row.catalogId===catalogId&&row.classKey===classKey);
  assert.equal(quote(mixed).plan.mode,'manual');
  assert.equal(quote(mixed,derived.sourceKey).source.ability,'wis');
+});
+
+test('legacy Wizard book entries keep their own rituals and wait for an explicit preparation',t=>{
+ const {store,view,db,context}=configure(t,{legacy:false});
+ const {characterId}=context,classId='wizard',classKey='legacy-wizard';
+ const catalogId=FIND_FAMILIAR_ID,manual='srd51:2014:spell:mage-hand',fog='srd51:2014:spell:fog-cloud';
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:classId,level:2,counters:[]}}));
+ const level=previewClassLevel({classId,fromLevel:2,toLevel:3,constitution:templateStats.abilities.con});
+ view.advanceCharacter(mutation(view,{characterId,classId,fromLevel:2,hpMethod:'fixed',hpRoll:null,
+  choices:{'wizard:3:spellbook-spells':[catalogId,fog]},reviewedFeatures:level.requiresFeatureReview}));
+ view.setSpell(mutation(view,{characterId,catalogId:manual,status:'known'}));
+ view.setSpell(mutation(view,{characterId,catalogId,status:'prepared'}));
+ view.linkMulticlass(mutation(view,{version:1,characterId,classId,confirmed:true}));
+ const entered=view.enterMulticlass(entryRequest(view,{classId:'cleric',selections:[]}));
+ const clericKey=entered.multiclassProfile.classes.find(row=>row.classId==='cleric').key;
+ const origin=entered.multiclassProfile.spellSources.find(row=>row.catalogId===catalogId);
+ assert.deepEqual(origin,{catalogId,sourceKey:'legacy-class-learned',classKey,state:'book',
+  legacyLearned:{kind:'spellbook-spells',acquiredLevel:3}});
+ assert.ok(!entered.multiclassProfile.spellSources.some(row=>row.catalogId===manual));
+ const quote=(snapshot,key=origin.sourceKey,ritual=true)=>view.multiclassCastPlan({version:1,
+  characterId:snapshot.context.characterId,expectedRevision:snapshot.revision,catalogId,sourceKey:key,ritual});
+ assert.equal(quote(entered,origin.sourceKey,false).plan.mode,'manual');
+ assert.equal(quote(entered).plan.mode,'ritual');
+ assert.equal(quote(entered).source.ability,'int');
+ const untouched=readMulticlassGraph(db,characterId),altered=structuredClone(entered);
+ altered.spellbook.find(row=>row.catalogId===catalogId).entry.text+=' changed';
+ assert.ok(!multiclassSpellSources(altered,untouched).some(row=>row.catalogId===catalogId));
+
+ const manualCleric=view.saveMulticlassSpellSource(mutation(view,{version:1,characterId,catalogId,classKey:clericKey,
+  sourceKey:null,state:'prepared'}));
+ assert.equal(quote(manualCleric,manualCleric.multiclassSpellSource.sourceKey,false).source.ability,'wis');
+ assert.equal(quote(manualCleric,manualCleric.multiclassSpellSource.sourceKey).plan.mode,'manual');
+ const wizardPrepared=view.saveMulticlassSpellSource(mutation(view,{version:1,characterId,catalogId,classKey,
+  sourceKey:null,state:'prepared'}));
+ assert.equal(quote(wizardPrepared,wizardPrepared.multiclassSpellSource.sourceKey,false).source.ability,'int');
+ assert.equal(quote(wizardPrepared).plan.mode,'ritual');
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,7);
+ assert.ok(!file.classGraph.spells.some(row=>row.sourceKey===origin.sourceKey));
+ const transferred=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(transferred.multiclassProfile.spellSources,wizardPrepared.multiclassProfile.spellSources);
 });
 
 test('the Life Domain contributes always-prepared spells to its class after entering Wizard',t=>{
@@ -2616,6 +2671,11 @@ test('a recorded Mystic Arcanum uses only its own counter and recovers after a l
   view.bindMulticlassSlot(mutation(view,{version:1,characterId,...row}));
  }
  const before=view.read(),grant=before.multiclassProfile.arcanumGrants[0];
+ assert.ok(!before.multiclassProfile.spellSources.some(row=>row.catalogId===catalogId));
+ const ordinary=before.advancement.spells.find(row=>row.choiceId.endsWith(':known-spells')).catalogId;
+ const known=before.multiclassProfile.spellSources.find(row=>row.catalogId===ordinary);
+ assert.deepEqual(known.legacyLearned,{kind:'known-spells',acquiredLevel:11});
+ assert.equal(known.state,'known');
  const {sourceKey,counterId}=grant;
  assert.deepEqual(grant,{catalogId,sourceKey:'legacy-warlock-arcanum',classKey:'legacy-warlock',grant:'mystic-arcanum',
   circle:6,counterId:'class-warlock-arcanum-6',remaining:1});

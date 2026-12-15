@@ -5,7 +5,7 @@ import {classPreparationFacts,classPreparesSpells} from './multiclass-spellcasti
 import {confirmedClassRows} from './multiclass-preview.mjs';
 import {isArtificerSpecialtyId} from './multiclass-subclasses.mjs';
 import {reconciledSpecialtySourceKey,specialtySupportsSpell} from './class-artificer-specialty-spells.mjs';
-import {legacySubclassSupportsSpell,multiclassSpellSources} from './multiclass-prepared-origins.mjs';
+import {legacySubclassSupportsSpell,multiclassSpellSources} from './multiclass-spell-sources.mjs';
 import {reconciledLegacySubclassKey} from './multiclass-subclass-progression.mjs';
 
 const fields=['version','mutationId','characterId','expectedRevision','catalogId','classKey','sourceKey','state'];
