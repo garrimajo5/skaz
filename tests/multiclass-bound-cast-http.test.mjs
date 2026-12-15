@@ -158,6 +158,15 @@ test('protected casts and rests use independent pools through the ordinary resou
     assert.throws(()=>view.saveCharacterSheet(command(view,{characterId:active.characterId,sheet:{
       ...credited.characterSheet,counters:credited.characterSheet.counters.filter(row=>row.id!=='shared-second'),
     }})),{status:409});
+    view.saveCharacterSheet(command(view,{characterId:active.characterId,sheet:{...credited.characterSheet,
+      counters:credited.characterSheet.counters.map(row=>row.id==='shared-second'?{...row,current:2,max:3}:row)}}));
+    const reconcile=bind({...bindings[0],preserveSpent:true});
+    assert.equal((await request(operation,reconcile,otherId)).status,409);
+    const repaired=await request(operation,reconcile);
+    assert.equal(repaired.status,200,await repaired.clone().text());
+    assert.deepEqual((await repaired.json()).multiclassSlotBinding.balance,
+      {before:{current:2,maximum:3},after:{current:1,maximum:2}});
+    assert.deepEqual(view.read().characterSheet,credited.characterSheet);
   });
   for (const [spell, wantedPool] of [[wizard, 'pact'], [warlock, 'shared']]) {
     const before = view.read();

@@ -902,6 +902,42 @@ test('a protected manual sheet confirms class levels, can correct an unrecorded 
  assert.equal(advanced.multiclassRaise.characterLevel,12);
 });
 
+
+test('Wizard 6 to 7 reconciles a bound fourth-circle counter without losing spent uses',t=>{
+ const {view,db,hero}=preparedMulticlass(t);
+ const savedCounter={id:'shared-fourth',name:'Обычные 4',current:1,max:2};
+ const earlier=view.read();
+ view.saveCharacterSheet(mutation(view,{characterId:hero,sheet:{...earlier.characterSheet,
+  counters:[savedCounter,...earlier.characterSheet.counters]}}));
+ const bind=(extra={})=>mutation(view,{version:1,characterId:hero,pool:'shared',circle:4,counterId:savedCounter.id,...extra});
+ assert.throws(()=>view.bindMulticlassSlot(bind({preserveSpent:true})),{status:409});
+ const initial=view.bindMulticlassSlot(bind());
+ assert.equal(initial.multiclassProfile.slotWarnings,undefined);
+ const raised=view.raiseMulticlass(raiseRequest(view,{classKey:'wizard-class',choice:{kind:'manual'}}));
+ const before=view.read(),command=bind({preserveSpent:true});
+ assert.equal(raised.multiclassRaise.classLevel,7);
+ assert.deepEqual(raised.characterSheet.counters.find(row=>row.id===savedCounter.id),savedCounter);
+ assert.deepEqual(raised.multiclassProfile.slotWarnings,[
+  {pool:'shared',circle:4,counterId:savedCounter.id,code:'slot-balance-requires-review'},
+ ]);
+ assert.throws(()=>view.bindMulticlassSlot({...command,circle:5}),{status:409});
+ assert.throws(()=>view.bindMulticlassSlot({...command,counterId:null}),{status:422});
+ sqliteFailure(db,true);
+ assert.throws(()=>view.bindMulticlassSlot(command),/synthetic composition failure/);
+ assert.deepEqual(view.read(),before);
+ sqliteFailure(db,false);
+ const updated=view.bindMulticlassSlot(command);
+ assert.deepEqual(updated.multiclassSlotBinding.balance,{before:{current:1,maximum:2},after:{current:2,maximum:3}});
+ assert.deepEqual(updated.characterSheet.counters,[{...savedCounter,current:2,max:3},...earlier.characterSheet.counters]);
+ assert.equal(updated.multiclassProfile.slotWarnings,undefined);
+ assert.deepEqual(updated.state,before.state);
+ const replay=view.bindMulticlassSlot(command);
+ assert.equal(replay.replayed,true);
+ assert.deepEqual(replay.multiclassSlotBinding,updated.multiclassSlotBinding);
+ const transfer=view.exportActive('with-multiclass');
+ assert.deepEqual(transfer.game.characterSheet.counters,updated.characterSheet.counters);
+});
+
 test('a recorded class feature cannot become a slot counter by relabelling it',t=>{
  const {view,context}=configure(t,{legacy:false,withSubclass:true});
  view.bindClassResources(mutation(view,{characterId:context.characterId,
