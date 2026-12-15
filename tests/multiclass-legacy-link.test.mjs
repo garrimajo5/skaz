@@ -19,7 +19,7 @@ import { loreCommand, prepareLore } from '../scripts/fixtures/lore-commands.mjs'
 import { prepareDivine } from '../scripts/fixtures/divine-commands.mjs';
 import { projectMulticlassPreview } from '../server/multiclass-preview.mjs';
 import { multiclassSpellSources } from '../server/multiclass-spell-sources.mjs';
-import { classLearningRules } from '../server/multiclass-class-learning.mjs';
+import { classLearningRules, projectArchetypeKnowledge } from '../server/multiclass-class-learning.mjs';
 
 const options={classAdvancement:true,featWrites:true,multiclassRead:true,multiclassWrites:true};
 const player='synthetic-link-owner', other='synthetic-link-other';
@@ -2871,11 +2871,92 @@ test('third caster school grants match the 2014 table at every own level',()=>{
    if(unrestricted)assert.equal(unrestricted.allowedSchools,undefined);
    return [after,restricted?.count??0,unrestricted?.count??0,restricted?.maximumCircle??unrestricted?.maximumCircle??0];
   }).filter(([,restricted,unrestricted])=>restricted||unrestricted);
+  const cumulative=Array.from({length:18},(_,index)=>{
+   const [row]=projectArchetypeKnowledge([{key:classId,classId,subclassId,level:index+3,confirmed:1}],[]);
+   return [row.spells.limit,row.cantrips.limit];
+  });
+  assert.deepEqual(cumulative.map(([spells])=>spells),[3,4,4,4,5,6,6,7,8,8,9,10,10,11,11,11,12,13]);
+  assert.deepEqual(cumulative.map(([,cantrips])=>cantrips),
+   Array.from({length:18},(_,index)=>(classId==='rogue'?3:2)+Number(index>=7)));
   assert.deepEqual(steps,[
    [3,2,1,1],[4,1,0,1],[7,1,0,2],[8,0,1,2],[10,1,0,2],[11,1,0,2],
    [13,1,0,3],[14,0,1,3],[16,1,0,3],[19,1,0,4],[20,0,1,4],
   ]);
  }
+});
+
+test('protected knowledge counts each archetype by its own level and preserves manual over-limit sources',async t=>{
+ const fixture=nativeSubclassFixture(t);
+ const {view,db,characterId}=fixture;
+ const {call,transport}=await nativeSubclassTransport(t,fixture);
+ const knight='profile-fighter',trickster='profile-rogue',wizard='profile-wizard';
+ const spell=name=>'srd51:2014:spell:'+name;
+ const [shield,hands,missile,armor,light,frost,firebolt]=
+  ['shield','burning-hands','magic-missile','mage-armor','light','ray-of-frost','fire-bolt'].map(spell);
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'fighter/rogue/wizard',level:9,counters:[]}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'fighter',classes:[
+  {classId:'fighter',level:3,subclassId:'fighter-eldritch-knight'},
+  {classId:'rogue',level:3,subclassId:'rogue-arcane-trickster'},{classId:'wizard',level:3},
+ ]}));
+ const headers={'Content-Type':'application/json','X-Skaz-View':windowName,'X-Skaz-Identity':player,'X-Skaz-Client':'local-v1'};
+ const settings=(catalogId,classKey,extra={})=>mutation(view,{version:1,characterId,catalogId,classKey,
+  sourceKey:null,state:'known',...extra});
+ const write=async body=>{
+  const response=await call('/api/class-advancement/multiclass-spell-source',{
+   method:'POST',headers,body:JSON.stringify(body),
+  });
+  assert.equal(response.status,200,await response.clone().text());
+  return response.json();
+ };
+ const counts=snapshot=>snapshot.multiclassProfile.spellKnowledge;
+ const totals=(count,limit,overLimit=0)=>({count,limit,overLimit});
+ for(const id of [shield,hands,missile])await write(settings(id,knight));
+ await write(settings(shield,knight)); // A separate source for the same card still counts once.
+ await write(settings(shield,wizard,{state:'prepared'}));
+ await write(settings(shield,trickster));
+ await write(settings(armor,knight,{state:'book'}));
+ view.setSpell(mutation(view,{characterId,catalogId:spell('levitate'),status:'known'}));
+ assert.deepEqual(counts(view.read()),[
+  {classKey:knight,spells:totals(3,3),cantrips:totals(0,2),unconfirmed:0},
+  {classKey:trickster,spells:totals(1,3),cantrips:totals(0,3),unconfirmed:0},
+ ]);
+ const fourth=settings(armor,knight);
+ const saved=await write(fourth);
+ assert.deepEqual(counts(saved)[0].spells,totals(4,3,1));
+ const replay=await write(fourth);
+ assert.equal(replay.replayed,true);
+ assert.deepEqual(counts(replay),counts(saved));
+ const sourceKey=saved.multiclassSpellSource.sourceKey;
+ assert.deepEqual(counts(await write(settings(armor,knight,{sourceKey,state:'prepared'})))[0].spells,totals(4,3,1));
+ assert.deepEqual(counts(await write(settings(armor,knight,{sourceKey,state:'always-prepared'})))[0].spells,totals(4,3,1));
+ for(const id of [light,frost,firebolt])await write(settings(id,knight));
+ assert.deepEqual(counts(view.read())[0],{classKey:knight,spells:totals(4,3,1),cantrips:totals(3,2,1),unconfirmed:0});
+ const before=view.read();
+ const {plan}=await transport.multiclassPlan(before.revision,{kind:'raise',classKey:knight});
+ assert.equal(plan.mode,'review');
+ const {knowledge}=plan.spellChoices;
+ assert.deepEqual(structuredClone(knowledge.before),counts(before));
+ assert.deepEqual(structuredClone(knowledge.after),[
+  {classKey:knight,spells:totals(4,4),cantrips:totals(3,2,1),unconfirmed:0},
+  {classKey:trickster,spells:totals(1,3),cantrips:totals(0,3),unconfirmed:0},
+ ]);
+ assert.equal(view.read().revision,before.revision);
+
+ const file=view.exportActive('with-multiclass');
+ assert.equal(Object.hasOwn(file,'spellKnowledge'),false);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(counts(restored),counts(before));
+ assert.deepEqual(view.exportActive('with-multiclass').classGraph.spells,file.classGraph.spells);
+
+ const liveId=restored.context.characterId;
+ const original=restored.spellbook.find(row=>row.catalogId===armor).entry;
+ db.prepare('UPDATE character_spells SET entry_json=? WHERE character_id=? AND catalog_id=?')
+  .run(JSON.stringify({...original,text:original.text+' Личная формулировка.'}),liveId,armor);
+ const partial=view.read();
+ assert.deepEqual(counts(partial)[0],{classKey:knight,spells:totals(3,3,null),cantrips:totals(3,2,1),unconfirmed:1});
+ assert.deepEqual(counts(partial)[1],counts(before)[1]);
+ assert.ok(partial.multiclassProfile.spellWarnings.some(row=>row.sourceKey===sourceKey&&
+  row.codes.includes('spell-card-unconfirmed')));
 });
 
 test('existing third-caster spell sources share school advice with the protected cast preview',async t=>{

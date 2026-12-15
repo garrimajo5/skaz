@@ -191,6 +191,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       ...(multiclassProfile?{multiclassProfile:{...multiclassProfile,...(slotWarnings.length?{slotWarnings}:{}),
         ...(spellSettings.warnings.length?{spellWarnings:spellSettings.warnings}:{}),
         ...(spellSettings.preparation.length?{spellPreparation:spellSettings.preparation}:{}),
+        ...(spellSettings.knowledge.length?{spellKnowledge:spellSettings.knowledge}:{}),
         ...(spellSettings.agreements.length?{spellAgreements:spellSettings.agreements}:{})}}:{}),
       ...(featWrites?{advancementFeatsEnabled:true}:{}),
       ...(classAdvancement?{advancement,spellSlotCounterIds:boundSpellSlotCounterIds(advancement)}:{}),

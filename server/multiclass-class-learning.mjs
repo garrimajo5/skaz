@@ -1,6 +1,6 @@
 import {classProgression,previewClassLevel,spellChoiceOptions} from './class-progression.mjs';
 import {isReviewedBaseClassSpell,isReviewedCatalogEntry,reviewedBaseClassCantripIds,reviewedBaseClassSpellOptions} from './catalog.mjs';
-import {classSpellcastingFacts,isThirdCastingSubclass} from './multiclass-spellcasting.mjs';
+import {classSpellcastingFacts,isOrdinaryClassSpellState,isThirdCastingSubclass} from './multiclass-spellcasting.mjs';
 import {AppError} from './state.mjs';
 import {readWizardBookSelections} from './multiclass-wizard-learning.mjs';
 import {retiredLegacySpellIds} from './multiclass-legacy-evidence.mjs';
@@ -104,6 +104,34 @@ export function classLearningRules(classId,{before,after},subclassId=null){
  return choices.filter(choice=>learningKinds.has(choice.kind)).map(choice=>({
   ...choice,maximumCircle:choice.kind==='cantrips'?0:circle,
  }));
+}
+
+/** Counts per class, with an explicit lower bound if a saved card has an unverified circle. */
+export function projectArchetypeKnowledge(classes,spellSources){
+ return classes.flatMap(({key:classKey,classId,subclassId,level,confirmed})=>{
+  if(confirmed!==1||!isThirdCastingSubclass(classId,subclassId)||
+     !Number.isSafeInteger(level)||level<3||level>20)return [];
+
+  let spellLimit=0,cantripLimit=0;
+  for(let after=3;after<=level;after++){
+   for(const rule of classLearningRules(classId,{before:after-1,after},subclassId)){
+    if(rule.kind==='cantrips')cantripLimit+=rule.count;
+    else spellLimit+=rule.count;
+   }
+  }
+
+  const spells=new Set(),cantrips=new Set(),unconfirmed=new Set();
+  for(const row of spellSources){
+   if(row.classKey!==classKey||!isOrdinaryClassSpellState(row.state))continue;
+   if(row.spellLevel==null)unconfirmed.add(row.catalogId);
+   else (row.spellLevel===0?cantrips:spells).add(row.catalogId);
+  }
+  const totals=(count,limit)=>({count,limit,overLimit:count>limit?count-limit:count+unconfirmed.size>limit?null:0});
+  return [{
+   classKey,spells:totals(spells.size,spellLimit),cantrips:totals(cantrips.size,cantripLimit),
+   unconfirmed:unconfirmed.size,
+  }];
+ });
 }
 
 export function classReplacementRule(classId,{before,after},subclassId=null){
