@@ -14,6 +14,10 @@ import {readSpellbook} from './spellbook.mjs';
 import {hasMulticlassSchema} from './multiclass-profile-store.mjs';
 
 export const multiclassStorageVersion=18;
+export function markMulticlassStorage(db) {
+ db.prepare('UPDATE class_advancement_schema SET version=? WHERE id=1 AND version<?')
+   .run(multiclassStorageVersion,multiclassStorageVersion);
+}
 
 const requiredCapability=ledger=>{
  if(ledger.events.some(event=>event.feat))return 17;

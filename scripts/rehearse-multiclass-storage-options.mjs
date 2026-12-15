@@ -1,5 +1,7 @@
-import {setupMulticlassProfiles,readMulticlassGraph as classGraph,writeMulticlassGraph as writeClassGraph,validateSlotBindings} from '../server/multiclass-profile-store.mjs';
+import {setupMulticlassProfiles,readMulticlassGraph as classGraph,writeMulticlassGraph as writeClassGraph} from '../server/multiclass-profile-store.mjs';
 import {buildLegacyMulticlassGraph} from '../server/multiclass-legacy-link.mjs';
+import {compareKey,validateDraftGraph,normalizeDraftGraph,parseMulticlassTransfer as parseDraftEnvelope,
+ multiclassCatalogRoots,multiclassTransferPackage} from '../server/multiclass-transfer.mjs';
 import assert from 'node:assert/strict';
 import {randomUUID,createHash} from 'node:crypto';
 import {readFile,mkdtemp,rm,rmdir} from 'node:fs/promises';
@@ -19,14 +21,13 @@ import {readCharacterSheet,writeCharacterSheet} from '../server/character-sheet.
 import {readInventory} from '../server/inventory.mjs';
 import {readSpellbook} from '../server/spellbook.mjs';
 import {classList,classProgression,previewClassLevel,recognizedSheetClass} from '../server/class-progression.mjs';
-import {ASI_CHOICE,advancementFeats,validateFeatOrigin} from '../server/class-feats.mjs';
+import {ASI_CHOICE,advancementFeats} from '../server/class-feats.mjs';
 import {isReviewedCatalogEntry} from '../server/catalog.mjs';
 import {importTransfer,validateTransfer} from '../server/transfer.mjs';
 import {activeSelection,ensureView} from '../server/views.mjs';
 import {contextIds,joinState,readEntities} from '../server/entities.mjs';
 import {privateDatabaseBackup} from './private-backup.mjs';
 import {projectMulticlassPreview} from '../server/multiclass-preview.mjs';
-import {classSpellcastingFacts} from '../server/multiclass-spellcasting.mjs';
 import {previewClassSpellCastCosts,previewMulticlassSlotRecovery} from './rehearse-multiclass-cast-slots-2014.mjs';
 
 // This rehearsal always generates its own source and restored copy.
@@ -494,115 +495,6 @@ function cabinetFields({state,characterStats,characterSheet,spellbook,inventory}
  return {state,characterStats,characterSheet,spellbook,inventory};
 }
 
-function hasExactFields(value,fields) {
- return value&&typeof value==='object'&&!Array.isArray(value)
-   &&Object.keys(value).length===fields.length&&fields.every(key=>Object.hasOwn(value,key));
-}
-
-const isText=value=>typeof value==='string'&&value.trim().length>0;
-const isLevel=(value,minimum)=>Number.isSafeInteger(value)&&value>=minimum;
-
-function uniqueKeys(rows,keyFor,label) {
- const keys=new Set(rows.map(keyFor));
- if(keys.size!==rows.length)throw new Error('Duplicate '+label+' in class graph');
- return keys;
-}
-
-function validateDraftGraph(graph) {
- const {classes,firstClassKey,events,feats,spells,subclasses=[]}=graph;
- for(const row of classes){
-  const canonical=isText(row.classId)&&recognizedSheetClass(row.classId)?.slug===row.classId;
-  const titled=row.classId===null&&isText(row.manualName);
-  if(!isText(row.key)||!(canonical&&row.manualName===null||titled)
-    ||!(row.level===null||isLevel(row.level,1))||![0,1].includes(row.confirmed))throw new Error('Invalid class row');
- }
- const classKeys=uniqueKeys(classes,row=>row.key,'class key');
- uniqueKeys(classes.filter(row=>row.confirmed===1&&row.classId!==null),row=>row.classId,'confirmed class');
- for(const {classKey,subclassId,origin} of subclasses){
-  const row=classes.find(candidate=>candidate.key===classKey);
-  if(origin!=='confirmed'||!isText(subclassId)||row?.confirmed!==1||
-    !['fighter','rogue'].includes(row.classId)||
-    !classSpellcastingFacts({...row,subclassId,level:classProgression(row.classId,1).subclassLevel}))throw new Error('Invalid confirmed subclass origin');
- }
- uniqueKeys(subclasses,row=>row.classKey,'subclass origin class key');
- if(firstClassKey!==null&&!classKeys.has(firstClassKey))throw new Error('Unknown first class key');
- for(const row of events){
-  if(!isText(row.key)||!classKeys.has(row.classKey))throw new Error('Invalid class event key');
-  if(!isLevel(row.classBefore,0)||!isLevel(row.classAfter,1)||row.classAfter!==row.classBefore+1
-    ||!isLevel(row.heroBefore,1)||!isLevel(row.heroAfter,2)||row.heroAfter!==row.heroBefore+1)throw new Error('Invalid class event transition');
- }
- const eventKeys=uniqueKeys(events,row=>row.key,'event key');
- uniqueKeys(events,row=>row.heroAfter,'hero level transition');
- uniqueKeys(events,row=>JSON.stringify([row.classKey,row.classAfter]),'class level transition');
- for(const row of feats){
-  if(!eventKeys.has(row.eventKey))throw new Error('Invalid feat event reference');
-  validateFeatOrigin(row.origin);
- }
- uniqueKeys(feats,row=>row.eventKey,'feat event');
- for(const row of spells){
-  if(!isText(row.catalogId)||!isText(row.sourceKey)||!classKeys.has(row.classKey)
-    ||!['known','prepared','always-prepared','book'].includes(row.state))throw new Error('Invalid spell source');
- }
- uniqueKeys(spells,row=>JSON.stringify([row.catalogId,row.sourceKey]),'spell source');
- return graph;
-}
-
-function copyCatalogReferences(game, rootIds, lookup) {
- const entries=new Map(game.catalog.entries.map(entry=>[entry.id,entry]));
- const pending=new Set(rootIds);
- for(const id of pending){
-  if(entries.has(id))continue;
-  const entry=lookup(id);
-  entries.set(id,entry);
-  for(const link of entry.links)pending.add(link);
- }
- return {...game,catalog:{...game.catalog,entries:[...entries.values()]}};
-}
-
-function validateDraftCatalog(graph, entries) {
- const byId=new Map(entries.map(entry=>[entry.id,entry]));
- for(const {origin:{catalogId}} of graph.feats){
-  if(catalogId===undefined)continue;
-  const entry=byId.get(catalogId);
-  if(entry?.mechanic?.category!=='feat'||!isReviewedCatalogEntry(entry))throw new Error('Missing or changed reviewed feat card');
- }
- for(const {catalogId} of graph.spells){
-  if(byId.get(catalogId)?.kind!=='spell')throw new Error('Missing or invalid spell source card');
- }
-}
-
-const rowFields={
- classes:['key','classId','manualName','level','confirmed'],
- events:['key','classKey','classBefore','classAfter','heroBefore','heroAfter'],
- feats:['eventKey','origin'],
- spells:['catalogId','sourceKey','classKey','state'],
-};
-const subclassFields=['classKey','subclassId','origin'];
-const slotBindingFields=['pool','circle','counterId'];
-const compareKey=(left,right)=>left<right?-1:left>right?1:0;
-
-function normalizeDraftGraph(graph) {
- const ordered=(kind,compare)=>graph[kind]
-   .map(row=>Object.fromEntries(rowFields[kind].map(field=>[field,row[field]]))).sort(compare);
- const byKey=(left,right)=>compareKey(left.key,right.key);
- return {
-  classes:ordered('classes',byKey),
-  ...(graph.subclasses?.length?{subclasses:graph.subclasses.map(({classKey,subclassId,origin})=>({classKey,subclassId,origin}))
-   .sort((left,right)=>compareKey(left.classKey,right.classKey))}:{}),
-  firstClassKey:graph.firstClassKey,
-  events:ordered('events',byKey),
-  feats:ordered('feats',(left,right)=>compareKey(left.eventKey,right.eventKey)).map(({eventKey,origin})=>({
-   eventKey,
-   origin:origin.catalogId===undefined
-    ? {name:origin.name,agreedWithGm:origin.agreedWithGm}
-    : {catalogId:origin.catalogId,agreedWithGm:origin.agreedWithGm},
-  })),
-  spells:ordered('spells',(left,right)=>compareKey(left.catalogId,right.catalogId)||compareKey(left.sourceKey,right.sourceKey)),
-  ...(graph.slotBindings?.length?{slotBindings:graph.slotBindings.map(({pool,circle,counterId})=>({pool,circle,counterId}))
-   .sort((left,right)=>compareKey(left.pool,right.pool)||left.circle-right.circle)}:{}),
- };
-}
-
 const draftGraphDigest=graph=>createHash('sha256').update(JSON.stringify(graph)).digest('hex');
 
 function draftLegacyClassGraph(file,{confirmed,classId,classKey},restored) {
@@ -645,42 +537,19 @@ function exportDraftView(view,game,version,lookup) {
  }
  if(version!=='draft')throw new AppError(422,'Unknown multiclass rehearsal export');
  if(!view.draftGraph)throw new AppError(409,'No structured class history to export');
- const roots=[
-  ...view.draftGraph.feats.map(row=>row.origin.catalogId).filter(Boolean),
-  ...view.draftGraph.spells.map(row=>row.catalogId),
- ];
- const file={
-  app:'skaz-multiclass-transfer-draft',
-  schemaVersion:view.draftGraph.slotBindings?.length?4:
-   view.draftGraph.spells.some(row=>row.state==='known')?3:view.draftGraph.subclasses?.length?2:1,
-  game:copyCatalogReferences(game,roots,lookup),
-  classGraph:view.draftGraph,
- };
- return {...file,classGraph:parseDraftEnvelope(file).graph};
+ return multiclassTransferPackage(copyCatalogReferences(game,multiclassCatalogRoots(view.draftGraph),lookup),view.draftGraph);
 }
 
-// A proposed envelope for this rehearsal, outside the application import.
-function parseDraftEnvelope(file) {
- if(!hasExactFields(file,['app','schemaVersion','game','classGraph'])
-   ||file.app!=='skaz-multiclass-transfer-draft'
-   ||![1,2,3,4].includes(file.schemaVersion)||file.game?.schemaVersion!==16)throw new Error('Unsupported multiclass transfer draft');
- const {classGraph}=file;
- const includesSubclasses=file.schemaVersion===2||file.schemaVersion>=3&&Object.hasOwn(classGraph??{},'subclasses');
- const fieldsByKind={...rowFields,...(includesSubclasses?{subclasses:subclassFields}:{}),
-  ...(file.schemaVersion===4?{slotBindings:slotBindingFields}:{})};
- if(!hasExactFields(classGraph,['firstClassKey',...Object.keys(fieldsByKind)])
-   ||!(classGraph.firstClassKey===null||typeof classGraph.firstClassKey==='string')
-   ||Object.entries(fieldsByKind).some(([key,fields])=>
-      !Array.isArray(classGraph[key])||classGraph[key].some(row=>!hasExactFields(row,fields))))
-   throw new Error('Invalid class graph shape');
- const game=validateTransfer(file.game);
- const graph=validateDraftGraph(classGraph);
- if(file.schemaVersion<3&&graph.spells.some(row=>row.state==='known'))
-  throw new Error('Known spell sources require draft v3');
- if(file.schemaVersion===4&&!graph.slotBindings.length)throw new Error('No slot bindings in draft v4');
- validateSlotBindings(graph.slotBindings??[],game.characterSheet);
- validateDraftCatalog(graph,game.entries);
- return {game,graph:normalizeDraftGraph(graph)};
+function copyCatalogReferences(game, rootIds, lookup) {
+ const entries=new Map(game.catalog.entries.map(entry=>[entry.id,entry]));
+ const pending=new Set(rootIds);
+ for(const id of pending){
+  if(entries.has(id))continue;
+  const entry=lookup(id);
+  entries.set(id,entry);
+  for(const link of entry.links)pending.add(link);
+ }
+ return {...game,catalog:{...game.catalog,entries:[...entries.values()]}};
 }
 
 // The graph is a rehearsal input, not a new game file version. This uses the
