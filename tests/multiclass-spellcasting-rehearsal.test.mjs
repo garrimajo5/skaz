@@ -69,7 +69,6 @@ test('the verified slot table witnesses agree without treating unknown class dat
   [row('wizard',3),row('fighter',3)],
   [row('wizard',3),row('wizard',3)],
   [row('wizard',3),row('ranger',18)],
-  [row('wizard',3),row('ranger',3),row('artificer',3)],
  ])assert.equal(previewSpellcastingLevels(classes),null);
 });
 
@@ -141,4 +140,72 @@ test('preparation rehearsal leaves an unknown input manual and respects the mini
    {catalogId:'shield',spellLevel:2,classKey:'artisan',state:'prepared'},
   ]},
  ])assert.equal(previewArtificerWizardStep(wrong),null);
+});
+
+test('rounds each odd half-caster before adding, then rounds Artificer up',()=>{
+ const pair=[row('paladin',3),row('ranger',5)];
+ const rounded=previewSpellcastingLevels(pair);
+ assert.deepEqual(rounded.shared,{effectiveCasterLevel:3,slots:[4,2,0,0,0,0,0,0,0]});
+ assert.deepEqual(rounded.classCircles,{paladin:1,ranger:2});
+ const withArtificer=previewSpellcastingLevels([...pair,row('artificer',3)]);
+ assert.deepEqual(withArtificer.shared,{effectiveCasterLevel:5,slots:[4,3,2,0,0,0,0,0,0]});
+ assert.deepEqual(withArtificer.classCircles,{paladin:1,ranger:2,artificer:1});
+});
+
+test('confirmed third-casters use their own table and round down separately for the shared pool',()=>{
+ const knight=level=>({...row('fighter',level),subclassId:'fighter-eldritch-knight'});
+ const trickster=level=>({...row('rogue',level),subclassId:'rogue-arcane-trickster'});
+ const witnesses=[
+  [3,[2,0,0,0]],[4,[3,0,0,0]],[5,[3,0,0,0]],[6,[3,0,0,0]],
+  [7,[4,2,0,0]],[8,[4,2,0,0]],[9,[4,2,0,0]],
+  [10,[4,3,0,0]],[11,[4,3,0,0]],[12,[4,3,0,0]],
+  [13,[4,3,2,0]],[14,[4,3,2,0]],[15,[4,3,2,0]],
+  [16,[4,3,3,0]],[17,[4,3,3,0]],[18,[4,3,3,0]],[19,[4,3,3,1]],
+ ];
+ for(const [level,ownSlots] of witnesses){
+  for(const subclass of [knight(level),trickster(level)]){
+   const only=previewSpellcastingLevels([subclass,row('barbarian',1)]);
+   assert.equal(only.shared.effectiveCasterLevel,null);
+   assert.deepEqual(only.shared.slots,[...ownSlots,0,0,0,0,0],subclass.subclassId+' '+level);
+   assert.equal(only.classCircles[subclass.classId],ownSlots.filter(Boolean).length);
+  }
+ }
+ const mixed=previewSpellcastingLevels([knight(5),trickster(5),row('wizard',3),row('warlock',3)]);
+ assert.deepEqual(mixed.shared,{effectiveCasterLevel:5,slots:[4,3,2,0,0,0,0,0,0]});
+ assert.deepEqual(mixed.classCircles,{fighter:1,rogue:1,wizard:2});
+ assert.deepEqual(mixed.pact,{circle:2,count:2});
+});
+
+test('counts Spellcasting only after acquisition and keeps a lone half-caster on its own table',()=>{
+ const lone=previewSpellcastingLevels([row('paladin',5),row('ranger',1),row('rogue',2),row('warlock',1)]);
+ assert.deepEqual(lone.shared,{effectiveCasterLevel:null,slots:[4,2,0,0,0,0,0,0,0]});
+ assert.deepEqual(lone.classCircles,{paladin:2,ranger:0});
+ assert.deepEqual(lone.pact,{circle:1,count:1});
+ const onlyPact=previewSpellcastingLevels([row('ranger',1),row('fighter',1),row('warlock',3)]);
+ assert.deepEqual(onlyPact.shared,{effectiveCasterLevel:null,slots:Array(9).fill(0)});
+ assert.deepEqual(onlyPact.pact,{circle:2,count:2});
+ const knownMartial=previewSpellcastingLevels([{...row('fighter',4),subclassId:'fighter-champion'},row('rogue',2)]);
+ assert.deepEqual(knownMartial.shared,{effectiveCasterLevel:null,slots:Array(9).fill(0)});
+ assert.equal(knownMartial.pact,null);
+ assert.equal(previewSpellcastingLevels([{...row('fighter',4),subclassId:'custom'},row('wizard',1)]),null);
+ assert.equal(previewSpellcastingLevels([{...row('fighter',4),subclassId:'rogue-arcane-trickster'},row('wizard',1)]),null);
+});
+
+test('all full casters add their class levels without sharing their spell-learning caps',()=>{
+ const classes=[row('bard',3),row('cleric',2),row('druid',4),row('sorcerer',5),row('wizard',6)];
+ const result=previewSpellcastingLevels(classes);
+ assert.deepEqual(result.shared,{effectiveCasterLevel:20,slots:[4,3,3,3,3,2,2,1,1]});
+ assert.deepEqual(result.classCircles,{bard:2,cleric:1,druid:2,sorcerer:3,wizard:3});
+ assert.deepEqual(previewSpellcastingLevels([...classes].reverse()),result);
+ assert.equal(previewSpellcastingLevels([...classes,row('monk',1)]),null);
+});
+
+test('the Artificer-Wizard preparation helper still requires exactly those two classes',()=>{
+ const artificer={...row('artificer',3),key:'artificer'};
+ const wizard={...row('wizard',6),key:'wizard'};
+ const bard={...row('bard',2),key:'bard'};
+ for(const classes of [[artificer,bard],[artificer,wizard,bard]]){
+  assert.equal(previewArtificerWizardStep({classes,selectedKey:'artificer',
+   intelligence:16,constitution:14,spellSources:[]}),null);
+ }
 });
