@@ -4,7 +4,7 @@ import { isReviewedCatalogEntry } from './catalog.mjs';
 import { validateTransfer } from './transfer.mjs';
 import { recognizedSheetClass } from './class-progression.mjs';
 import { validateFeatOrigin } from './class-feats.mjs';
-import {confirmedSubclassLevel,usesArtificerSpecialty} from './multiclass-subclasses.mjs';
+import {confirmedSubclassLevel,usesArtificerSpecialty,validateArtificerSpecialtyChoice} from './multiclass-subclasses.mjs';
 import {artilleristSourceKey,artilleristSpellThreshold,isArtilleristSpellOrigin,validateArtilleristSpellReview} from './class-artillerist-spells.mjs';
 import { validateSlotBindings } from './multiclass-profile-store.mjs';
 import { validateAdvancementSnapshot } from './class-advancement.mjs';
@@ -71,7 +71,8 @@ export function validateDraftGraph(graph) {
 }
 
 const reviewFields=['hitPointMethod','choice','agreedWithGm','maximumBefore','maximumAfter','abilityChanges','warnings'];
-const reviewWarnings=['character-at-maximum','constitution-unconfirmed','feat-outside-class-step','ability-choice-manual','feat-ability-prerequisite'];
+const reviewWarnings=['character-at-maximum','constitution-unconfirmed','feat-outside-class-step','ability-choice-manual',
+ 'feat-ability-prerequisite','artificer-specialty-unconfirmed'];
 const abilities=['str','dex','con','int','wis','cha'];
 const hitMaximum=value=>Number.isSafeInteger(value)&&value>=1&&value<=999;
 
@@ -79,8 +80,10 @@ export function validateMulticlassEventReview(review,feat,entryContext=null) {
  const withEntry=Object.hasOwn(review??{},'entry');
  const withBook=Object.hasOwn(review??{},'book'),withClassLearning=Object.hasOwn(review??{},'classLearning');
  const withArtilleristSpells=Object.hasOwn(review??{},'specialtySpells');
+ const withSpecialtyChoice=Object.hasOwn(review??{},'specialtyChoice');
  const fields=[...reviewFields,...(withEntry?['entry']:[]),...(withBook?['book']:[]),
-  ...(withClassLearning?['classLearning']:[]),...(withArtilleristSpells?['specialtySpells']:[])];
+  ...(withClassLearning?['classLearning']:[]),...(withArtilleristSpells?['specialtySpells']:[]),
+  ...(withSpecialtyChoice?['specialtyChoice']:[])];
  if(!hasExactFields(review,fields)||
   !['fixed','roll','manual'].includes(review.hitPointMethod)||
   !['manual','abilities','feat'].includes(review.choice)||typeof review.agreedWithGm!=='boolean'||
@@ -126,7 +129,8 @@ export function validateMulticlassEventReview(review,feat,entryContext=null) {
   if(!entryContext?.spells)throw new Error('Unexpected class learning review');
   validateClassLearningReview(review.classLearning,entryContext.event,entryContext.newClass,entryContext.spells);
  }
- if(withArtilleristSpells)validateArtilleristSpellReview(review.specialtySpells,entryContext);
+ if(withSpecialtyChoice)validateArtificerSpecialtyChoice(review.specialtyChoice,entryContext);
+ if(withArtilleristSpells)validateArtilleristSpellReview(review.specialtySpells,{...entryContext,specialtyChoice:review.specialtyChoice});
 }
 
 export const reviewNeedsClassLearningFormat=review=>!!(review?.classLearning||review?.entry&&review.book);
@@ -155,10 +159,19 @@ function validateEventReviews(graph,withEntry,withLearning,withClassLearning) {
    throw new Error('Missing recorded review for class learning');
   }
  }
+ const confirmations=new Map();
+ for(const {eventKey,review} of rows){
+  if(!review?.specialtyChoice?.newlyConfirmed)continue;
+  const event=events.get(eventKey);
+  if(!event||confirmations.has(event.classKey))throw new Error('Duplicate Artificer specialty confirmation');
+  confirmations.set(event.classKey,event);
+ }
  for(const source of graph.spells){
   if(source.sourceKey!==artilleristSourceKey)continue;
   const threshold=artilleristSpellThreshold(source.catalogId);
-  const event=graph.events.find(row=>row.classKey===source.classKey&&row.classAfter===threshold);
+  const confirmation=confirmations.get(source.classKey);
+  const event=confirmation&&confirmation.classAfter>=threshold?confirmation:
+   graph.events.find(row=>row.classKey===source.classKey&&row.classAfter===threshold);
   if(event&&!reviews.get(event.key)?.specialtySpells?.grants?.some(row=>row.catalogId===source.catalogId&&row.sourceKey===source.sourceKey)){
    throw new Error('Missing recorded review for Artillerist spell');
   }
@@ -235,6 +248,7 @@ export function normalizeDraftGraph(graph) {
     ...(review.book?{book:{maximumCircle:review.book.maximumCircle,
      choices:review.book.choices.map(({catalogId,sourceKey,warnings})=>({catalogId,sourceKey,warnings:[...warnings].sort()}))
       .sort((a,b)=>compareKey(a.catalogId,b.catalogId)),warnings:[...review.book.warnings]}}:{}),
+    ...(review.specialtyChoice?{specialtyChoice:{...review.specialtyChoice,warnings:[...review.specialtyChoice.warnings]}}:{}),
     ...(review.specialtySpells?{specialtySpells:{subclassId:review.specialtySpells.subclassId,
      grants:review.specialtySpells.grants.map(row=>({...row})).sort((a,b)=>compareKey(a.catalogId,b.catalogId)),
      unavailable:review.specialtySpells.unavailable.map(row=>({...row})).sort((a,b)=>compareKey(a.catalogId,b.catalogId)),
@@ -334,7 +348,7 @@ function verifyEnvelope(file,withLearning=false,withClassLearning=false,withArti
   throw new Error('No class learning reviews in draft v11');
  }
  validateEventReviews(graph,withEntry,withLearning,withClassLearning);
- if(withLearning||withClassLearning||graph.eventReviews?.some(row=>row.review.specialtySpells)){
+ if(withLearning||withClassLearning||graph.eventReviews?.some(row=>row.review.specialtySpells||row.review.specialtyChoice)){
   const levels=new Map(graph.classes.map(row=>[row.key,row.confirmed===1&&row.classId?row.level:null]));
   const total=[...levels.values()].reduce((sum,level)=>sum+(level??NaN),0);
   if(!Number.isSafeInteger(total)||total!==game.characterSheet?.level||

@@ -3,7 +3,7 @@ import { isReviewedCatalogEntry } from './catalog.mjs';
 import { spellChoiceOptions } from './class-progression.mjs';
 import { previewMulticlassAdvancement } from './multiclass-plan.mjs';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
-import {confirmedSubclassLevel,earlySubclassNotices} from './multiclass-subclasses.mjs';
+import {chooseArtificerSpecialty,confirmedSubclassLevel,earlySubclassNotices} from './multiclass-subclasses.mjs';
 import {planArtilleristPreparation} from './class-artillerist-spells.mjs';
 import { activeInvocationOrigins } from './class-invocations.mjs';
 import { projectClassLearningOptions,projectClassReplacementOptions } from './multiclass-class-learning.mjs';
@@ -26,9 +26,11 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  const spellSources=graph.spells.map(row=>({...row,spellLevel:levels.get(row.catalogId)??null}));
  const classes=confirmedClassRows(snapshot,graph);
  const selected=selection.kind==='raise'?classes.find(row=>row.key===selection.classKey&&row.confirmed===1):null;
+ const chosen=chooseArtificerSpecialty(graph,selected,selection.subclassId);
  const nextClasses=selected&&Number.isSafeInteger(selected.level)?
-  classes.map(row=>row===selected?{...row,level:row.level+1}:row):classes;
- const specialty=selected&&planArtilleristPreparation(snapshot,graph,{...graph,classes:nextClasses},
+  classes.map(row=>row===selected?{...row,level:row.level+1,...(chosen?{subclassId:chosen.plan.selectedId}:{})}:row):classes;
+ const subclasses=chosen?.origin?[...(graph.subclasses??[]),chosen.origin]:graph.subclasses;
+ const specialty=selected&&planArtilleristPreparation(snapshot,graph,{...graph,classes:nextClasses,subclasses},
   (snapshot.characterSheet?.level??0)+1,lookupSpell);
  const levelsGranted=new Map(specialty?.review.grants.map(({catalogId,level})=>[catalogId,level]));
  const nextSpellSources=specialty?[...spellSources,...specialty.addSources.map(row=>({...row,spellLevel:levelsGranted.get(row.catalogId)}))]:spellSources;
@@ -36,6 +38,11 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
   classes,characterLevel:snapshot.characterSheet?.level??null,
   baseAbilityScores:snapshot.characterStats?.abilities,selection,spellSources,nextSpellSources,hpMethod,hpRoll,abilityIncreases,
  });
+ if(chosen&&(plan.mode==='review'||plan.reason==='constitution-unconfirmed'||
+   selection.subclassId!==undefined&&plan.reason==='character-at-maximum')){
+  plan.classId??=selected.classId;
+  plan.artificerSpecialty=chosen.plan;
+ }
  if(specialty&&(plan.mode==='review'||plan.reason==='constitution-unconfirmed')){
   plan.spellChoices={preparation:null,bookChoice:null,...plan.spellChoices,specialtySpells:specialty.review};
  }

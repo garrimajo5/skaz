@@ -235,13 +235,15 @@ export function replaceMulticlassBaseline(db,characterId,graph) {
 }
 
 /** Persist a confirmed step in the same transaction as the character and receipt. */
-export function writeMulticlassRaise(db,characterId,event,review,feat,newClass=null) {
+export function writeMulticlassRaise(db,characterId,event,review,feat,newClass=null,newSubclass=null) {
  const result=newClass
   ? db.prepare('INSERT INTO multiclass_classes VALUES (?,?,?,?,?,?)')
     .run(characterId,newClass.key,newClass.classId,newClass.manualName,newClass.level,newClass.confirmed)
   : db.prepare('UPDATE multiclass_classes SET class_level=? WHERE character_id=? AND class_key=? AND class_level=? AND confirmed=1')
     .run(event.classAfter,characterId,event.classKey,event.classBefore);
  if(result.changes!==1)return false;
+ if(newSubclass)db.prepare('INSERT INTO multiclass_subclasses VALUES (?,?,?,?)')
+  .run(characterId,newSubclass.classKey,newSubclass.subclassId,newSubclass.origin);
  db.prepare('INSERT INTO multiclass_events VALUES (?,?,?,?,?,?,?)')
   .run(characterId,event.key,event.classKey,event.classBefore,event.classAfter,event.heroBefore,event.heroAfter);
  db.prepare('INSERT INTO multiclass_event_reviews VALUES (?,?,?)').run(characterId,event.key,JSON.stringify(review));

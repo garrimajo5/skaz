@@ -1097,18 +1097,107 @@ test('Artillerist specialty grants use its own levels and a different Shield ori
  assert.deepEqual(view.exportActive('with-multiclass').classGraph,final.classGraph);
 });
 
+test('protected Artificer advancement records the selected specialty without retroactive class levels',async t=>{
+ const {store,view,db,context,after}=configure(t,{legacy:false});
+ const {characterId}=context,classKey='profile-artificer',subclassId='artificer-artillerist';
+ const fighter='fighter-eldritch-knight',armor='artificer-armorer';
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,level:8}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'wizard',classes:[
+  {classId:'artificer',level:2},{classId:'wizard',level:6},
+ ]}));
+ const token=randomUUID().replaceAll('-','').repeat(2);
+ const authenticate=value=>value===token?player:null,publicOrigin='https://artificer-specialization-step.invalid';
+ const app=createApp(store,{publicOrigin,individualWrites:true,classAdvancement:true,
+  sessions:{authenticate,check:authenticate,login(){},logout(){}}});
+ await new Promise((resolve,reject)=>{
+  app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+ });
+ after.push(async()=>{
+  app.closeAllConnections();
+  await new Promise(resolve=>app.close(resolve));
+ });
+ const call=(path,body)=>fetch('http://127.0.0.1:'+app.address().port+'/api/class-advancement/'+path,{
+  method:body?'POST':'GET',...(body?{body:JSON.stringify(body)}:{}),
+  headers:{Origin:publicOrigin,'Content-Type':'application/json','X-Skaz-View':windowName,'X-Skaz-Identity':player,
+   'X-Skaz-Client':'local-v1',Cookie:'__Host-skaz-session='+token},
+ });
+ const readJSON=async response=>{
+  assert.equal(response.status,200,await response.clone().text());
+  return response.json();
+ };
+ const query=(fields={})=>new URLSearchParams({version:'1',characterId,expectedRevision:String(view.read().revision),
+  kind:'raise',classKey,...fields});
+ const prepare=fields=>call('multiclass-plan?'+query(fields));
+ const raiseBody=fields=>raiseRequest(view,{classKey,choice:{kind:'manual'},...fields});
+ const raise=(body=raiseBody())=>call('multiclass-raise',body);
+ const before=view.read(),plan=(await readJSON(await prepare())).plan;
+ assert.equal(plan.artificerSpecialty.minimumLevel,3);
+ assert.deepEqual(plan.artificerSpecialty.options,['artificer-alchemist','artificer-armorer','artificer-artillerist','artificer-battle-smith']);
+ assert.deepEqual(plan.artificerSpecialty.warnings,['artificer-specialty-unconfirmed']);
+ assert.equal((await prepare({subclassId:fighter})).status,422);
+ assert.equal((await prepare({classKey:'profile-wizard',subclassId})).status,422);
+ assert.equal((await raise(raiseBody({subclassId:fighter}))).status,422);
+ const offer=await readJSON(await prepare({subclassId}));
+ assert.equal(offer.selection.subclassId,subclassId);
+ assert.equal(offer.plan.artificerSpecialty.selectedId,subclassId);
+ assert.equal(offer.plan.spellChoices.specialtySpells.grants.length,2);
+ assert.deepEqual(view.read(),before);
+ const third=await readJSON(await raise());
+ assert.deepEqual(third.multiclassRaise.review.warnings,['artificer-specialty-unconfirmed']);
+ assert.equal(third.multiclassProfile.subclassOrigins,undefined);
+ await readJSON(await raise());
+
+ const late=(await readJSON(await prepare({subclassId}))).plan;
+ assert.equal(late.classLevel.after,5);
+ assert.equal(late.spellChoices.specialtySpells.grants.length,4);
+ assert.equal(late.spellChoices.preparation.after.artificer.alwaysPrepared,4);
+ const command=raiseBody({subclassId});
+ const unmodified=view.read();
+ sqliteFailure(db,true);
+ try {
+  assert.equal((await raise(command)).status,500);
+  assert.deepEqual(view.read(),unmodified);
+ } finally {sqliteFailure(db,false);}
+ const saved=await readJSON(await raise(command));
+ assert.deepEqual(saved.multiclassRaise.review.specialtyChoice,{subclassId,newlyConfirmed:true,warnings:[]});
+ assert.deepEqual(saved.multiclassRaise.review.specialtySpells,late.spellChoices.specialtySpells);
+ assert.deepEqual(saved.multiclassProfile.subclassOrigins,[{classKey,subclassId,origin:'confirmed'}]);
+ assert.equal(saved.multiclassProfile.spellSources.length,4);
+ const replay=await readJSON(await raise(command));
+ assert.equal(replay.replayed,true);
+ assert.deepEqual(replay.multiclassRaise.review,saved.multiclassRaise.review);
+ assert.equal((await prepare({subclassId:armor})).status,409);
+ assert.equal((await raise(raiseBody({subclassId:armor}))).status,409);
+ assert.equal(db.prepare('SELECT version FROM class_advancement_schema WHERE id=1').get().version,26);
+ const portable=view.exportActive('with-multiclass');
+ assert.equal(portable.schemaVersion,12);
+ const thirdRecord=portable.classGraph.eventReviews.find(row=>row.eventKey===third.multiclassRaise.eventKey);
+ assert.deepEqual(thirdRecord.review.warnings,['artificer-specialty-unconfirmed']);
+ assert.equal(thirdRecord.review.specialtySpells,undefined);
+ const incomplete=structuredClone(portable);
+ delete incomplete.classGraph.eventReviews.find(row=>row.eventKey===command.mutationId).review.specialtySpells;
+ assert.throws(()=>parseMulticlassTransfer(incomplete),/Missing recorded review for Artillerist spell/);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file:portable}));
+ assert.deepEqual(restored.multiclassProfile.subclassOrigins,saved.multiclassProfile.subclassOrigins);
+ assert.deepEqual(restored.multiclassProfile.spellSources,saved.multiclassProfile.spellSources);
+});
+
 test('manual Artillerist advancement beyond 20 does not silently grant specialty spells',t=>{
  const {store,view,context}=configure(t,{legacy:false});
  const {characterId}=context,classKey='profile-artificer';
  store.catalog.installBundled({version:store.catalog.previewBundled().version});
  view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,level:20}}));
+ const subclassId='artificer-artillerist';
  const baseline=view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'wizard',classes:[
-  {classId:'artificer',level:2,subclassId:'artificer-artillerist'},{classId:'wizard',level:18},
+  {classId:'artificer',level:2},{classId:'wizard',level:18},
  ]}));
- const quote=view.multiclassPlan({characterId,expectedRevision:baseline.revision,selection:{kind:'raise',classKey}});
+ const quote=view.multiclassPlan({characterId,expectedRevision:baseline.revision,selection:{kind:'raise',classKey,subclassId}});
  assert.equal(quote.plan.reason,'character-at-maximum');
+ assert.equal(quote.plan.artificerSpecialty.selectedId,subclassId);
  assert.equal(quote.plan.spellChoices?.specialtySpells,undefined);
- const result=view.raiseMulticlass(raiseRequest(view,{classKey,hitPoints:{kind:'manual',maximum:60},choice:{kind:'manual',agreedWithGm:true}}));
+ const result=view.raiseMulticlass(raiseRequest(view,{classKey,subclassId,hitPoints:{kind:'manual',maximum:60},choice:{kind:'manual',agreedWithGm:true}}));
+ assert.deepEqual(result.multiclassRaise.review.specialtyChoice,{subclassId,newlyConfirmed:true,warnings:[]});
  assert.equal(result.characterSheet.level,21);
  assert.equal(result.state.maxHp,60);
  assert.deepEqual(result.multiclassRaise.review.warnings,['character-at-maximum']);

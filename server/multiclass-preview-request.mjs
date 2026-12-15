@@ -1,4 +1,5 @@
 import { AppError } from './state.mjs';
+import {isArtificerSpecialtyId} from './multiclass-subclasses.mjs';
 
 const selectionTargets = new Map([
  ['raise','classKey'],
@@ -12,9 +13,9 @@ export function parseMulticlassPreviewQuery(params) {
  const kind = params.get('kind');
  if (!selectionTargets.has(kind)) throw new AppError(422,'Выбери действие повышения');
  const target = selectionTargets.get(kind);
- const hasIncreases=params.has('abilityIncreases');
+ const hasIncreases=params.has('abilityIncreases'),hasSpecialty=params.has('subclassId');
  const fields = ['version','characterId','expectedRevision','kind',...(target?[target]:[]),
-  ...(kind==='raise'&&hasIncreases?['abilityIncreases']:[])];
+  ...(kind==='raise'&&hasIncreases?['abilityIncreases']:[]),...(kind==='raise'&&hasSpecialty?['subclassId']:[])];
  const keys = [...params.keys()];
  if (keys.length!==fields.length || fields.some(name=>!params.has(name))) {
   throw new AppError(422,'Нужны версия, герой, ревизия и один вариант повышения');
@@ -41,6 +42,8 @@ export function parseMulticlassPreviewQuery(params) {
    }
   }catch{throw new AppError(422,'Нужен выбор прибавок характеристик');}
  }
- return {characterId,expectedRevision,selection:{kind,...(target?{[target]:value}:{})},
+ const subclassId=params.get('subclassId');
+ if(hasSpecialty&&!isArtificerSpecialtyId(subclassId))throw new AppError(422,'Выбери специализацию Изобретателя 2014');
+ return {characterId,expectedRevision,selection:{kind,...(target?{[target]:value}:{}),...(hasSpecialty?{subclassId}:{})},
   ...(hasIncreases?{abilityIncreases}:{})};
 }

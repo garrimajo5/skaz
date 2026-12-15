@@ -667,7 +667,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           const removed=change.classLearning?.removeSource;
           const previous=removed?graph.spells.filter(row=>row.catalogId!==removed.catalogId||row.sourceKey!==removed.sourceKey):graph.spells;
           const spells=[...previous,...learning.flatMap(step=>step.addSources)];
-          const nextGraph={...graph,classes,spells,events:[...graph.events,change.event]};
+          const subclasses=change.newSubclass?[...(graph.subclasses??[]),change.newSubclass]:graph.subclasses;
+          const nextGraph={...graph,classes,spells,subclasses,events:[...graph.events,change.event]};
           const candidate={...current,spellbook:[...current.spellbook,...learning.flatMap(step=>step.addCards)
             .map(entry=>({catalogId:entry.id,entry}))]};
           const specialty=planArtilleristPreparation(candidate,graph,nextGraph,change.event.heroAfter,lookupSpellForAdvancement);
@@ -682,11 +683,14 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           verifyStoredClass(current,{sheet:change.characterSheet,stats:change.characterStats??current.characterStats,
             graph:nextGraph});
           if(learning.length)saveLearningCards(id,payload.mutationId,learning);
-          if(!writeMulticlassRaise(db,id,change.event,change.review,change.feat))throw new AppError(409,'Уровень класса изменился');
+          if(!writeMulticlassRaise(db,id,change.event,change.review,change.feat,null,change.newSubclass)){
+            throw new AppError(409,'Уровень класса изменился');
+          }
           saveCharacterSheet(db,{characterId:id,sheet:change.characterSheet},payload.mutationId,id);
           if(change.characterStats)saveCharacterStats(db,{characterId:id,stats:change.characterStats},payload.mutationId,id);
           writeEntities(db,change.state,viewId);
-          markMulticlassStorage(db,{withReviews:true,withWizardLearning:!!change.learning,withClassLearning:!!change.classLearning});
+          markMulticlassStorage(db,{withReviews:true,withWizardLearning:!!change.learning,
+            withClassLearning:!!change.classLearning,withArtificerSpecialty:usesArtificerSpecialty(nextGraph)});
           return change.state;
         },'multiclass-raise');
         return {...result,multiclassRaise:readMulticlassRaiseReceipt(db,payload.characterId,payload.mutationId)};

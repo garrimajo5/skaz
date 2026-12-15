@@ -67,12 +67,13 @@ const unavailableReasons=new Set(['spell-origin-conflict','spell-card-unconfirme
 const fields=(value,keys)=>value!==null&&typeof value==='object'&&!Array.isArray(value)&&
  Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
 
-export function validateArtilleristSpellReview(review,{event,newClass,subclasses}={}){
+export function validateArtilleristSpellReview(review,{event,newClass,subclasses,specialtyChoice}={}){
  if(!event||event.heroAfter>20||newClass?.classId!=='artificer'||newClass.key!==event.classKey||
    !subclasses?.some(row=>row.classKey===event.classKey&&row.subclassId===artilleristSubclassId&&row.origin==='confirmed')||
    !fields(review,['subclassId','grants','unavailable'])||review.subclassId!==artilleristSubclassId||
    !Array.isArray(review.grants)||!Array.isArray(review.unavailable))throw new Error('Invalid Artillerist spell review');
- const eligible=available(event.classAfter).filter(rule=>rule.threshold>event.classBefore);
+ const before=specialtyChoice?.newlyConfirmed?0:event.classBefore;
+ const eligible=available(event.classAfter).filter(rule=>rule.threshold>before);
  const rules=new Map(eligible.map(rule=>[rule.catalogId,rule]));
  const validate=(row,isGrant)=>{
   const rule=rules.get(row?.catalogId);
