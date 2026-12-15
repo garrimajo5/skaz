@@ -10,6 +10,7 @@ import { projectClassLearningOptions,projectClassReplacementOptions } from './mu
 import { projectPactRitualGrants } from './multiclass-pact-rituals.mjs';
 import { projectArcanumGrants } from './multiclass-arcanum.mjs';
 import { firstReviewedEntry } from './multiclass-legacy-evidence.mjs';
+import { multiclassSpellSources } from './multiclass-prepared-origins.mjs';
 import { boundChannelDivinity,previewAttackAction2014,previewChannelDivinityClasses,previewUnarmoredDefenseSource } from './multiclass-combat-rules.mjs';
 
 export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph,{hpMethod,hpRoll,abilityIncreases,lookupSpell}={}) {
@@ -23,7 +24,7 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
   .filter(row=>row.entry?.id===row.catalogId&&row.entry.kind==='spell'&&row.entry.ruleset==='5e-2014'&&
    Number.isSafeInteger(row.entry.spell?.level)&&row.entry.spell.level>=0&&row.entry.spell.level<=9&&isReviewedCatalogEntry(row.entry))
   .map(row=>[row.catalogId,row.entry.spell.level]));
- const spellSources=graph.spells.map(row=>({...row,spellLevel:levels.get(row.catalogId)??null}));
+ const spellSources=multiclassSpellSources(snapshot,graph).map(row=>({...row,spellLevel:levels.get(row.catalogId)??null}));
  const classes=confirmedClassRows(snapshot,graph);
  const selected=selection.kind==='raise'?classes.find(row=>row.key===selection.classKey&&row.confirmed===1):null;
  const chosen=chooseArtificerSpecialty(graph,selected,selection.subclassId);
@@ -175,7 +176,7 @@ export function projectMulticlassProfile(graph,snapshot,lookupSpell) {
  const subclassNotices=earlySubclassNotices(classes);
  const specialtyPreparation=projectSpecialtyReconciliation(snapshot,graph,lookupSpell);
  return {classes:graph.classes,firstClassKey:graph.firstClassKey,entryTraining,
-  spellSources:graph.spells,slotBindings:graph.slotBindings??[],features,
+  spellSources:multiclassSpellSources(snapshot,graph),slotBindings:graph.slotBindings??[],features,
   ...(graph.subclasses?.length?{subclassOrigins:graph.subclasses}:{}),
   ...(subclassNotices.length?{subclassNotices}:{}),
   ...(specialtyPreparation?{specialtyPreparation}:{}),

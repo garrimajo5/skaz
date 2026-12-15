@@ -5,8 +5,7 @@ import {classPreparationFacts,classPreparesSpells} from './multiclass-spellcasti
 import {confirmedClassRows} from './multiclass-preview.mjs';
 import {isArtificerSpecialtyId} from './multiclass-subclasses.mjs';
 import {reconciledSpecialtySourceKey,specialtySupportsSpell} from './class-artificer-specialty-spells.mjs';
-import {alwaysPreparedOrigins} from './class-subclass-prepared.mjs';
-import {firstReviewedEntry} from './multiclass-legacy-evidence.mjs';
+import {legacySubclassSupportsSpell,multiclassSpellSources} from './multiclass-prepared-origins.mjs';
 
 const fields=['version','mutationId','characterId','expectedRevision','catalogId','classKey','sourceKey','state'];
 const id=value=>typeof value==='string'&&/^[a-zA-Z0-9-]{8,80}$/u.test(value);
@@ -99,14 +98,11 @@ export function classPreparationListWarning(snapshot,graph,{catalogId,classKey,s
  if(state!=='prepared'||!Number.isSafeInteger(spellLevel)||spellLevel<1||!classPreparesSpells(classId)||
    isReviewedBaseClassSpell(classId,catalogId)||specialtySupportsSpell(graph,classKey,catalogId))return null;
 
- const legacy=snapshot.advancement;
- const bound=graph.classes.find(row=>row.key===classKey&&row.classId===legacy?.classId&&row.confirmed===1);
- const matches=bound&&(bound.level===legacy.level||bound.level>legacy.level&&firstReviewedEntry(graph));
- return matches&&alwaysPreparedOrigins(legacy).some(row=>row.catalogId===catalogId)?null:listWarning;
+ return legacySubclassSupportsSpell(snapshot,graph,classKey,catalogId)?null:listWarning;
 }
 
 export function projectClassSpellSettings(snapshot,graph) {
- const sources=graph.spells;
+ const sources=multiclassSpellSources(snapshot,graph);
  const savedIds=new Set(sources.map(row=>row.catalogId));
  const checked=new Map(snapshot.spellbook.filter(row=>savedIds.has(row.catalogId)&&isReviewedCatalogEntry(row.entry))
   .map(row=>[row.catalogId,row.entry.spell.level]));
