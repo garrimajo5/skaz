@@ -1,3 +1,5 @@
+import { ASI_CHOICE,isFeatAbilityBelowPrerequisite } from './class-feats.mjs';
+import { validateLegacyEvidence } from './multiclass-transfer.mjs';
 import { AppError } from './state.mjs';
 import { classProgression, recognizedSheetClass } from './class-progression.mjs';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
@@ -44,4 +46,35 @@ export function buildLegacyMulticlassGraph({advancement,characterSheet},classId,
   ...(canCarrySubclass?{subclasses:[{classKey,subclassId,origin:'confirmed'}]}:{}),
   firstClassKey:null,events,feats,spells:[],
  };
+}
+
+export function confirmedSingleClassKey(current,graph,classId) {
+ if(!current.advancement||graph.classes.length!==1||current.advancement.classId!==classId||
+   graph.events.length!==current.advancement.events.length||
+   graph.feats.length!==current.advancement.events.filter(event=>event.feat).length) {
+  throw new AppError(409,'Используй совместимую команду мультикласса');
+ }
+ try { validateLegacyEvidence(graph,current.advancement); }
+ catch { throw new AppError(409,'Сверь прежнюю историю с подтверждёнными ступенями'); }
+ return graph.classes[0].key;
+}
+
+export function evidenceForLinkedLegacyRaise(current,change,request,classKey) {
+ const ledger=change.advancement,recorded=ledger.events.at(-1),level=recorded.level;
+ const feat=recorded.feat??null;
+ const increases=request.choices[classChoiceId(request.classId,level)]?.increases;
+ const abilities=increases?change.summary.abilityChanges.map(({id,before,after})=>({ability:id,before,after})):[];
+ const warnings=isFeatAbilityBelowPrerequisite(feat?.catalogId,current.characterStats?.abilities)?
+  ['feat-ability-prerequisite']:[];
+ return {
+  event:{key:request.mutationId,classKey,classBefore:level-1,classAfter:level,heroBefore:level-1,heroAfter:level},
+  review:{hitPointMethod:request.hpMethod,choice:feat?'feat':increases?'abilities':'manual',
+   agreedWithGm:feat?.agreedWithGm??false,maximumBefore:current.state.maxHp,maximumAfter:change.state.maxHp,
+   abilityChanges:abilities,warnings},
+  feat,subclass:buildLegacyMulticlassGraph(change,request.classId,classKey).subclasses?.[0]??null,
+ };
+}
+
+function classChoiceId(classId,level) {
+ return classId+':'+level+':'+ASI_CHOICE;
 }

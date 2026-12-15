@@ -111,7 +111,7 @@ function validateDraftCatalog(graph, entries) {
  }
 }
 
-function validateLegacyEvidence(graph,ledger) {
+export function validateLegacyEvidence(graph,ledger) {
  if(!ledger)return;
  const row=graph.classes.find(candidate=>candidate.classId===ledger.classId&&candidate.confirmed===1);
  if(!row||row.level!==ledger.level)throw new Error('Class graph does not preserve the recorded legacy class');

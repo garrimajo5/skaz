@@ -131,7 +131,7 @@ test('protected link copies the recorded steps once and guards legacy commands a
  assert.equal(view.multiclassPlan({characterId:context.characterId,expectedRevision:reply.revision,
   selection:{kind:'raise',classKey:'legacy-fighter'}}).plan.classLevel.after,7);
  const preview=previewClassLevel({classId:'fighter',fromLevel:6,toLevel:7,constitution:templateStats.abilities.con});
- assert.throws(()=>view.advanceCharacter(mutation(view,{characterId:context.characterId,classId:'fighter',fromLevel:6,
+ assert.throws(()=>store.advanceCharacter(mutation(store,{characterId:context.characterId,classId:'fighter',fromLevel:6,
   hpMethod:'fixed',hpRoll:null,choices:{},reviewedFeatures:preview.requiresFeatureReview})),{status:409});
  assert.throws(()=>view.exportActive(16),{status:409});
  assert.equal(view.read().revision,reply.revision);
@@ -478,4 +478,52 @@ test('a known unmet feat ability warns and preserves the confirmed choice',t=>{
  const restored=view.exportActive('with-multiclass');
  assert.deepEqual(restored.classGraph.feats,readMulticlassGraph(db,hero).feats);
  assert.ok(restored.game.catalog.entries.some(entry=>entry.id===catalogId));
+});
+
+test('the ordinary protected step keeps the bound single-class ledger and graph in lockstep',t=>{
+ const {view,db,request,context}=configure(t);
+ view.linkMulticlass(request);
+ const before=view.read(),preview=previewClassLevel({classId:'fighter',fromLevel:6,toLevel:7,
+  constitution:before.characterStats.abilities.con});
+ const advance=mutation(view,{characterId:context.characterId,classId:'fighter',fromLevel:6,hpMethod:'fixed',
+  hpRoll:null,choices:{},reviewedFeatures:preview.requiresFeatureReview});
+ db.exec("CREATE TRIGGER stop_dual_legacy_raise BEFORE INSERT ON user_changes BEGIN SELECT RAISE(ABORT,'synthetic dual receipt failure'); END");
+ assert.throws(()=>view.advanceCharacter(advance),/synthetic dual receipt failure/);
+ assert.equal(marker(db).version,18);
+ assert.deepEqual(view.read(),before);
+ assert.equal(readMulticlassGraph(db,context.characterId).events.length,1);
+ assert.equal(db.prepare('SELECT 1 FROM advancement_changes WHERE mutation_id=?').get(advance.mutationId),undefined);
+ db.exec('DROP TRIGGER stop_dual_legacy_raise');
+
+ const saved=view.advanceCharacter(advance);
+ assert.equal(saved.revision,before.revision+1);
+ assert.equal(saved.characterSheet.level,7);
+ assert.equal(saved.advancement.level,7);
+ const graph=readMulticlassGraph(db,context.characterId);
+ assert.equal(graph.classes[0].level,7);
+ assert.deepEqual(graph.events.find(row=>row.key===advance.mutationId),
+  {key:advance.mutationId,classKey:'legacy-fighter',classBefore:6,classAfter:7,heroBefore:6,heroAfter:7});
+ assert.equal(graph.eventReviews[0].eventKey,advance.mutationId);
+ assert.equal(graph.feats.length,1);
+ assert.equal(marker(db).version,19);
+ assert.equal(view.advanceCharacter(advance).replayed,true);
+ assert.equal(view.read().revision,saved.revision);
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,5);
+ assert.equal(file.game.advancement.level,7);
+ assert.deepEqual(file.classGraph.events,graph.events);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(restored.advancement,saved.advancement);
+ assert.deepEqual(readMulticlassGraph(db,restored.context.characterId),file.classGraph);
+ const step=previewClassLevel({classId:'fighter',fromLevel:7,toLevel:8,
+  constitution:restored.characterStats.abilities.con});
+ const next=view.advanceCharacter(mutation(view,{characterId:restored.context.characterId,classId:'fighter',fromLevel:7,
+  hpMethod:'fixed',hpRoll:null,choices:{'fighter:8:ability-score-improvement-or-feat':{increases:{str:1,dex:0,con:1,int:0,wis:0,cha:0}}},
+  reviewedFeatures:step.requiresFeatureReview}));
+ const portable=view.exportActive('with-multiclass');
+ assert.equal(next.advancement.level,8);
+ assert.equal(portable.game.advancement.level,8);
+ assert.equal(portable.classGraph.classes[0].level,8);
+ assert.equal(portable.classGraph.eventReviews.length,2);
+ assert.ok(portable.classGraph.eventReviews.some(({review})=>review.choice==='abilities'&&review.abilityChanges.length===2));
 });
