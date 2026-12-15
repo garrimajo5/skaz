@@ -61,7 +61,7 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  const plan=previewMulticlassAdvancement({
   classes,characterLevel:snapshot.characterSheet?.level??null,
   baseAbilityScores:snapshot.characterStats?.abilities,selection,spellSources,nextSpellSources,hpMethod,hpRoll,abilityIncreases,
-  entryClassKey:entering?.key??null,
+  entryClassKey:entering?.key??null,nextSubclassId:next?.subclassId,
  });
  if(chosen&&(plan.mode==='review'||plan.reason==='constitution-unconfirmed'||
    selection.subclassId!==undefined&&plan.reason==='character-at-maximum')){

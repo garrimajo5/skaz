@@ -7,7 +7,9 @@ const SkazClassAdvancementTransport=(()=>{
  const boundedInteger=(value,minimum,maximum)=>Number.isSafeInteger(value)&&value>=minimum&&value<=maximum;
  const progressionStep=(step,minimum)=>boundedInteger(step?.before,minimum,19)&&step.after===step.before+1;
  const objectRecord=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
- const nativeSubclasses={'cleric-life':'cleric','druid-land':'druid','paladin-devotion':'paladin'};
+ const nativeSubclasses={'cleric-life':'cleric','druid-land':'druid','paladin-devotion':'paladin',
+  'fighter-eldritch-knight':'fighter','fighter-champion':'fighter','fighter-battle-master':'fighter',
+  'rogue-arcane-trickster':'rogue','rogue-thief':'rogue','rogue-assassin':'rogue'};
  const landFields=['landCantripId','landTerrainId'];
  const isNativeSubclass=id=>typeof id==='string'&&Object.hasOwn(nativeSubclasses,id);
  function usableSpellPools(value) {

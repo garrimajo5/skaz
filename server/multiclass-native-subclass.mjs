@@ -6,14 +6,19 @@ import {subclassPreparedOrigins,subclassPreparedSource} from './class-subclass-p
 import {isReviewedLegacySubclassCard} from './multiclass-subclass-progression.mjs';
 import {planPreparedSubclassGrants,validatePreparedSubclassGrants} from './multiclass-prepared-grants.mjs';
 import {landSelectionBefore,landSubclassId} from './multiclass-native-land.mjs';
+import {isThirdCastingSubclass,spellcastingSubclassOptions} from './multiclass-spellcasting.mjs';
 
 const subclasses=new Map([
  ['cleric-life',{classId:'cleric',proficiencies:['heavy-armor']}],
  [landSubclassId,{classId:'druid',proficiencies:[]}],
  ['paladin-devotion',{classId:'paladin',proficiencies:[]}],
+ ...['fighter','rogue'].flatMap(classId=>spellcastingSubclassOptions(classId)
+  .map(id=>[id,{classId,proficiencies:[],baseline:true}])),
 ]);
 const prefix='class-subclass-v17-';
 export const isNativeSubclassId=id=>subclasses.has(id);
+export const requiresNativeSubclassEvent=id=>isNativeSubclassId(id)&&!subclasses.get(id).baseline;
+const usesBaselineSubclass=id=>subclasses.get(id)?.baseline===true;
 export const isNativeSubclassSourceKey=key=>typeof key==='string'&&key.startsWith(prefix);
 const sourceKey=(classId,level)=>prefix+classId+'-'+level;
 const ownStep=classId=>classProgression(classId,1).subclassLevel;
@@ -24,46 +29,59 @@ export function nativeSubclassLevel(classId,subclassId) {
 }
 
 export function usesNativeSubclassSteps(graph) {
- return graph?.subclasses?.some(row=>isNativeSubclassId(row?.subclassId))||
+ return graph?.subclasses?.some(row=>requiresNativeSubclassEvent(row?.subclassId)||
+  row?.eventKey!==undefined&&isNativeSubclassId(row?.subclassId))||
   graph?.spells?.some(row=>isNativeSubclassSourceKey(row?.sourceKey))||
   graph?.eventReviews?.some(row=>Object.hasOwn(row?.review??{},'nativeSubclassChoice')||
    Object.hasOwn(row?.review??{},'nativeSubclassSpells'))||false;
 }
 
-function subclassRule(classId) {
- const entry=[...subclasses].find(([,rule])=>rule.classId===classId);
- return entry?{id:entry[0],proficiencies:entry[1].proficiencies,minimumLevel:ownStep(classId)}:null;
+export function usesReviewedFighterRogueChoices(graph){
+ return graph?.subclasses?.some(row=>row?.eventKey!==undefined&&usesBaselineSubclass(row.subclassId))||
+  graph?.eventReviews?.some(row=>usesBaselineSubclass(row?.review?.nativeSubclassChoice?.subclassId))||false;
+}
+
+function subclassOptions(classId){
+ return [...subclasses].filter(([,rule])=>rule.classId===classId).map(([id])=>id);
+}
+
+function nativeChoiceWarnings(classId,id,level){
+ const minimum=ownStep(classId);
+ if(!id)return ['subclass-unconfirmed'];
+ if(level<minimum)return early(level,minimum);
+ return isThirdCastingSubclass(classId,id)?['subclass-spell-choices-manual']:[];
 }
 
 export function chooseNativeSubclass(snapshot,graph,step,requested) {
- const classId=step?.classId,rule=subclassRule(classId);
- if(!rule){
-  if(requested!==undefined)throw new AppError(422,'Выбери подкласс подтверждённого Жреца, Друида или Паладина');
+ const classId=step?.classId,options=subclassOptions(classId);
+ if(!options.length){
+  if(requested!==undefined)throw new AppError(422,'Выбери проверенный подкласс подтверждённого класса');
   return null;
  }
- if(requested!==undefined&&requested!==rule.id)throw new AppError(422,'Подкласс не относится к выбранному классу');
+ if(requested!==undefined&&!options.includes(requested))throw new AppError(422,'Подкласс не относится к выбранному классу');
  const existing=graph.subclasses?.find(row=>row.classKey===step.key);
  const legacy=legacyClassRow(snapshot.advancement,graph);
  const previous=existing?.subclassId??(legacy?.key===step.key?snapshot.advancement.subclass?.id:null)??null;
  if(requested!==undefined&&previous&&previous!==requested)throw new AppError(409,'Подкласс уже подтверждён');
  if(requested!==undefined&&previous&&!existing)throw new AppError(409,'Выбор уже сохранён в прежней истории');
- if(!previous&&requested===undefined&&step.level<rule.minimumLevel)return null;
+ const minimumLevel=ownStep(classId);
+ if(!previous&&requested===undefined&&step.level<minimumLevel)return null;
  const selectedId=requested??previous;
- const warnings=selectedId?early(step.level,rule.minimumLevel):['subclass-unconfirmed'];
- const proficiencies=selectedId&&step.level>=rule.minimumLevel?[...rule.proficiencies]:[];
+ const warnings=nativeChoiceWarnings(classId,selectedId,step.level);
+ const proficiencies=selectedId&&step.level>=minimumLevel?[...subclasses.get(selectedId).proficiencies]:[];
  const newlyConfirmed=!!selectedId&&!previous;
  return {
   origin:newlyConfirmed?{classKey:step.key,subclassId:selectedId,origin:'confirmed'}:null,
   choice:requested===undefined?null:{subclassId:requested,newlyConfirmed,warnings},
-  plan:{minimumLevel:rule.minimumLevel,currentId:previous,selectedId,options:[rule.id],warnings,proficiencies},
+  plan:{minimumLevel,currentId:previous,selectedId,options,warnings,proficiencies},
  };
 }
 
 export function projectNativeSubclassProficiencies(graph) {
  return (graph.subclasses??[]).flatMap(({classKey,subclassId})=>{
   const owner=graph.classes.find(row=>row.key===classKey&&row.confirmed===1);
-  const rule=owner?subclassRule(owner.classId):null;
-  if(rule?.id!==subclassId||owner.level<rule.minimumLevel||!rule.proficiencies.length)return [];
+  const rule=subclasses.get(subclassId),minimum=owner?nativeSubclassLevel(owner.classId,subclassId):null;
+  if(minimum===null||owner.level<minimum||!rule.proficiencies.length)return [];
   return [{classKey,subclassId,proficiencies:[...rule.proficiencies]}];
  });
 }
@@ -77,17 +95,19 @@ function contextOrigin(graph,event,newClass) {
 
 export function validateNativeSubclassChoice(review,context={}) {
  const {event,newClass}=context;
- const origin=contextOrigin(context,event,newClass);
+ const recorded=contextOrigin(context,event,newClass);
+ const baseline=event&&context.subclasses?.find(row=>row.classKey===event.classKey&&row.eventKey===undefined&&
+  usesBaselineSubclass(row.subclassId)&&nativeSubclassLevel(newClass?.classId,row.subclassId)!==null&&row.origin==='confirmed');
+ const origin=recorded??baseline;
  if(!origin||!newClass||newClass.confirmed!==1||event.classAfter>newClass.level||
-   review?.subclassId!==origin.subclassId||
    !isDeepStrictEqual(review,{subclassId:origin.subclassId,newlyConfirmed:origin.eventKey===event.key,
-    warnings:early(event.classAfter,ownStep(newClass.classId))})){
+    warnings:nativeChoiceWarnings(newClass.classId,origin.subclassId,event.classAfter)})){
   throw new Error('Invalid confirmed multiclass subclass choice');
  }
 }
 
 function eligibleRules(origin,event,newClass,graph,landChoice){
- if(!origin||!event||newClass?.confirmed!==1||event.classAfter>20||event.heroAfter>20||
+ if(!origin||usesBaselineSubclass(origin.subclassId)||!event||newClass?.confirmed!==1||event.classAfter>20||event.heroAfter>20||
    nativeSubclassLevel(newClass.classId,origin.subclassId)>event.classAfter)return [];
  const land=origin.subclassId===landSubclassId;
  const priorTerrain=land?landSelectionBefore(graph,event).landTerrainId:null;
