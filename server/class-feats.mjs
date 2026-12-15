@@ -56,17 +56,24 @@ export function featOriginFromChoice(choice, lookup) {
   fail(422, 'Укажи одну черту из справочника или введи её название.');
 }
 
-export function advancementFeats(ledger) {
-  return (ledger?.events || []).filter(event => event.feat).map(({ level, feat }) => {
-    const entry = findReference(feat.catalogId);
-    return {
-      classId: ledger.classId,
-      classLevel: level,
-      name: entry?.name.ru ?? feat.name,
-      catalogId: entry?.id ?? null,
-      agreedWithGm: feat.agreedWithGm,
-    };
-  });
+function featView(classId, classLevel, feat) {
+  const entry=findReference(feat.catalogId);
+  return {classId,classLevel,name:entry?.name.ru??feat.name,catalogId:entry?.id??null,agreedWithGm:feat.agreedWithGm};
+}
+
+export function advancementFeats(ledger,graph) {
+  const legacy=(ledger?.events??[]).filter(event=>event.feat).map(({level,feat})=>featView(ledger.classId,level,feat));
+  if(!graph?.feats.length)return legacy;
+
+  const events=new Map(graph.events.map(event=>[event.key,event]));
+  const classes=new Map(graph.classes.map(row=>[row.key,row.classId]));
+  const recorded=graph.feats.map(({eventKey,origin})=>({event:events.get(eventKey),origin}))
+    .sort((left,right)=>left.event.heroAfter-right.event.heroAfter)
+    .map(({event,origin})=>featView(classes.get(event.classKey),event.classAfter,origin));
+  // A linked single-class level is also present in the graph and should appear once in the sheet.
+  const key=({classId,classLevel})=>classId+':'+classLevel;
+  const represented=new Set(recorded.map(key));
+  return [...legacy.filter(row=>!represented.has(key(row))),...recorded];
 }
 
 const featId = name => 'legacy:2014:mechanic:feat-' + name;
@@ -86,8 +93,8 @@ export function isFeatAbilityBelowPrerequisite(catalogId,abilities) {
     Number.isSafeInteger(abilities?.[id])&&abilities[id]<prerequisite.minimum);
 }
 
-export function advancementFeatOptions(current, lookup) {
-  const loggedIds = new Set(advancementFeats(current.advancement).map(feat => feat.catalogId));
+function projectFeatOptions(current, lookup) {
+  const loggedIds = new Set((current.classFeats??advancementFeats(current.advancement)).map(feat => feat.catalogId));
   return reviewedFeatReferences().filter(reference => hasCheckedEntry(reference, lookup))
     .sort((left,right) => left.name.ru.localeCompare(right.name.ru,'ru')).map(entry => {
       // Only extract the authored condition for display. Adjacent benefits stay in the description.
@@ -95,13 +102,31 @@ export function advancementFeatOptions(current, lookup) {
       const warnings = [];
       const ability = abilityPrerequisites.get(entry.id);
       if (isFeatAbilityBelowPrerequisite(entry.id,current.characterStats?.abilities)) {
-        warnings.push('Для этой черты обычно нужна характеристика '+ability.label+' '+ability.minimum+'. Значение персонажа ниже.');
+        warnings.push({code:'feat-ability-prerequisite',abilities:ability.abilities,minimum:ability.minimum});
       }
       if (loggedIds.has(entry.id)) {
-        warnings.push(entry.id === elementalAdeptId
-          ? 'Эту черту можно взять повторно для другого типа урона. Сверь уже выбранные типы с листом.'
-          : 'Эта черта уже записана. Обычно её берут один раз. Проверь, согласовано ли взять её повторно.');
+        warnings.push({code:entry.id===elementalAdeptId?'feat-repeat-damage-type':'feat-already-recorded'});
       }
       return { id: entry.id, name: entry.name, text: entry.text, source: entry.source, warnings, ...(requirement ? { requirement } : {}) };
   });
+}
+
+function formatFeatWarning(id,{code,minimum}) {
+  if(code==='feat-ability-prerequisite'){
+    const {label}=abilityPrerequisites.get(id);
+    return 'Для этой черты обычно нужна характеристика '+label+' '+minimum+'. Значение персонажа ниже.';
+  }
+  return code==='feat-repeat-damage-type'
+    ? 'Эту черту можно взять повторно для другого типа урона. Сверь уже выбранные типы с листом.'
+    : 'Эта черта уже записана. Обычно её берут один раз. Проверь, согласовано ли взять её повторно.';
+}
+
+export function advancementFeatOptions(current,lookup) {
+  return projectFeatOptions(current,lookup).map(({warnings,...entry})=>
+    ({...entry,warnings:warnings.map(warning=>formatFeatWarning(entry.id,warning))}));
+}
+
+export function multiclassFeatOptions(current,lookup) {
+  return projectFeatOptions(current,lookup).map(({id,name,requirement,warnings})=>
+    ({id,name,warnings,...(requirement?{requirement}:{})}));
 }

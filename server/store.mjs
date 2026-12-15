@@ -172,9 +172,9 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     const characterStats=readCharacterStats(db,context.character.id);
     const spellbook=readSpellbook(db,context.character.id);
     const advancement = classAdvancement ? readAdvancement(db, context.character.id) : null;
-    const classFeats = advancementFeats(advancement);
     const classGraph=multiclassRead&&userId&&hasMulticlassProfile(db,context.character.id)?
       readMulticlassGraph(db,context.character.id):null;
+    const classFeats=advancementFeats(advancement,classGraph);
     const evidence={advancement,characterSheet,characterStats,spellbook};
     const multiclassProfile=classGraph&&projectMulticlassProfile(classGraph,evidence,lookupSpellForAdvancement);
     const slotWarnings=multiclassProfile?multiclassSlotWarnings(evidence,classGraph):[];
@@ -999,6 +999,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         lookupSpell:lookupSpellForAdvancement,expandedArchetypeCatalog:request.expandedArchetypeCatalog===true,
         expandedWizardBookCatalog:request.expandedWizardBookCatalog===true,
         expandedBaseClassCatalog:request.expandedBaseClassCatalog===true,
+        lookupFeat:lookupSpellForAdvancement,
       }),
       multiclassRestPlan: request => {
         const snapshot=read();

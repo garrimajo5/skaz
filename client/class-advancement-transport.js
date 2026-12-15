@@ -246,6 +246,13 @@ const SkazClassAdvancementTransport=(()=>{
    hasText(choice.catalogId)&&hasText(choice.sourceKey)&&Array.isArray(choice.warnings));
  }
 
+ function usableMulticlassFeatOptions(options,choice){
+  return options===undefined||choice!==null&&Array.isArray(options)&&
+   new Set(options.map(row=>row?.id)).size===options.length&&options.every(row=>
+    hasText(row?.id)&&hasText(row.name?.ru)&&(row.requirement===undefined||hasText(row.requirement))&&
+    Array.isArray(row.warnings)&&row.warnings.every(warning=>hasText(warning?.code)));
+ }
+
  function usableMulticlassReview(plan,kind) {
   const {classLevel,characterLevel,proficiency,hitPoints,featChoice,entry,spellcasting,spellChoices}=plan;
   if (!progressionStep(classLevel,kind==='enter'?0:1)||!progressionStep(characterLevel,1)||
@@ -254,7 +261,7 @@ const SkazClassAdvancementTransport=(()=>{
       !['fixed','roll'].includes(hitPoints?.method)||!boundedInteger(hitPoints?.base,1,12)||
       !boundedInteger(hitPoints?.fromLevel,1,22)||
       !['constitutionModifier','retroactive','maximumDelta'].every(field=>Number.isSafeInteger(hitPoints[field]))||
-      !(featChoice===null||usableChoice(featChoice))||
+      !(featChoice===null||usableChoice(featChoice))||!usableMulticlassFeatOptions(plan.featOptions,featChoice)||
       !objectRecord(spellcasting)||!usableSpellPools(spellcasting.before)||!usableSpellPools(spellcasting.after)||
       !(spellChoices===null||
         (spellChoices?.preparation===null||objectRecord(spellChoices?.preparation)&&
