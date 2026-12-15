@@ -9,6 +9,7 @@ import Casting from '../client/casting.js';
 import { createApp } from '../server/app.mjs';
 import { isReviewedCatalogEntry } from '../server/catalog.mjs';
 import { previewClassSpellSourceStats } from '../server/multiclass-spell-origin.mjs';
+import { applyArcaneRecovery, previewArcaneRecovery } from '../server/multiclass-arcane-recovery.mjs';
 import { openStore } from '../server/store.mjs';
 import { templateStats } from '../server/character-stats.mjs';
 import { multiclassTransferPackage } from '../server/multiclass-transfer.mjs';
@@ -49,15 +50,28 @@ test('bindings use IDs, preserve zero and unknown, and never debit an unrelated 
   assert.equal(quote(wizard, [counters[0], counters[0]]).bindingNotice, 'counter-bindings-unconfirmed');
 });
 
+test('Arcane Recovery above the fifth circle is an explicit exception even within the Wizard budget',()=>{
+  const arcane={id:'shared-sixth',name:'Обычные 6',current:0,max:1};
+  const plan=previewArcaneRecovery({
+    classes:[{...classes[0],level:17},classes[1]],counters:[arcane,counters[1]],
+    confirmedBindings:[{pool:'shared',circle:6,counterId:arcane.id},bindings[1]],day:1,
+  });
+  assert.equal(plan.budget,9);
+  assert.deepEqual(plan.options,[{circle:6,counterId:arcane.id,remaining:0,recoverable:1,standard:false}]);
+  const except=applyArcaneRecovery(plan,{day:1,slots:[{counterId:arcane.id,count:1}],agreedWithGm:false},'synthetic-recovery');
+  assert.deepEqual(except.warnings,['circle-above-five']);
+  assert.deepEqual(except.slots,[{counterId:arcane.id,circle:6,before:0,after:1,maximum:1}]);
+});
+
 test('protected casts and rests use independent pools through the ordinary resource routes', async t => {
   const folder=mkdtempSync(join(tmpdir(),'skaz-multiclass-cast-rest-'));
-  const filename=join(folder,'fixture.sqlite');
+  const filename=join(folder,'fixture.sqlite'),backupFile=join(folder,'recovery-copy.sqlite');
   const store=openStore(filename,{classAdvancement:true,multiclassRead:true,multiclassWrites:true});
   const sqlite=new DatabaseSync(filename);
   t.after(()=>{
     sqlite.close();
     store.close();
-    for(const suffix of ['','-wal','-shm','-journal'])rmSync(filename+suffix,{force:true});
+    for(const path of [filename,backupFile])for(const suffix of ['','-wal','-shm','-journal'])rmSync(path+suffix,{force:true});
     rmdirSync(folder);
   });
   store.catalog.installBundled({version: store.catalog.previewBundled().version});
@@ -103,7 +117,7 @@ test('protected casts and rests use independent pools through the ordinary resou
     await new Promise(resolve => app.close(resolve));
   });
   const request=(path,body,user=ownerId)=>fetch('http://127.0.0.1:'+app.address().port+'/api/'+
-    (path.startsWith('class-advancement/')?path:'resources/'+path), {
+    (/^(?:class-advancement|export|import)\//u.test(path)?path:'resources/'+path), {
     method: body?'POST':'GET', ...(body?{body:JSON.stringify(body)}:{}),
     headers: {Origin: origin, 'Content-Type': 'application/json',
       'X-Skaz-View': 'synthetic-slot-window', 'X-Skaz-Identity': user, 'X-Skaz-Client': 'local-v1',
@@ -394,5 +408,113 @@ test('protected casts and rests use independent pools through the ordinary resou
     assert.equal(unchanged.status,200);
     assert.deepEqual((await unchanged.json()).multiclassRest.changes,[]);
     assert.equal(view.read().characterSheet.counters.find(row=>row.id==='pact-second').current,0);
+  });
+
+  await t.test('short rest records daily Arcane Recovery using the Wizard level and restores it from v10',async()=>{
+    const first={id:'shared-first',name:'Обычные 1',current:0,max:4};
+    const game=structuredClone(portable.game);
+    game.characterSheet.counters=[first,...counters.map(row=>({...row,current:row.id==='other-feature'?4:0}))];
+    const proposed=[{pool:'shared',circle:1,counterId:first.id},...bindings];
+    const setup=multiclassTransferPackage(game,{...portable.classGraph,slotBindings:proposed});
+    const made=view.importActive(command(view,{destination:'new-campaign',file:setup}));
+    const hero=made.context.characterId;
+    const rest=(fields={})=>command(view,{version:1,characterId:hero,rest:'short-rest',...fields});
+    const quote=(day=7,rest='short-rest')=>request('multiclass-rest?'+new URLSearchParams({version:'1',
+      characterId:hero,expectedRevision:String(view.read().revision),rest,arcaneRecoveryDay:String(day)}));
+    const begin=view.read();
+    const forecast=await quote();
+    assert.equal(forecast.status,200,await forecast.clone().text());
+    const advice=await forecast.json();
+    assert.deepEqual(advice.arcaneRecovery,{mode:'review',notice:null,day:7,classKey:'class-wizard',
+      classLevel:3,budget:2,previousUses:0,options:[
+        {circle:1,counterId:first.id,remaining:0,recoverable:4,standard:true},
+        {circle:2,counterId:'shared-second',remaining:0,recoverable:2,standard:true},
+      ],unresolved:[]});
+    assert.deepEqual(advice.plan.changes.map(row=>row.pool),['pact']);
+    assert.equal((await quote(7,'long-rest')).status,422);
+    assert.equal((await quote('007')).status,422);
+
+    const input=rest({arcaneRecovery:{day:7,slots:[{counterId:first.id,count:2}]}});
+    const selection=(counterId,count=1)=>({...input,arcaneRecovery:{day:7,slots:[{counterId,count}]}});
+    assert.equal((await request('multiclass-rest',input,otherId)).status,409);
+    assert.equal((await request('multiclass-rest',{...input,rest:'long-rest'})).status,422);
+    assert.equal((await request('multiclass-rest',selection('pact-second'))).status,409);
+    assert.equal((await request('multiclass-rest',selection('other-feature'))).status,409);
+    assert.equal((await request('multiclass-rest',selection(first.id,5))).status,422);
+    assert.deepEqual(view.read(),begin);
+
+    sqlite.exec("CREATE TRIGGER stop_arcane_use BEFORE INSERT ON user_changes BEGIN SELECT RAISE(ABORT,'synthetic recovery receipt failure'); END");
+    assert.equal((await request('multiclass-rest',input)).status,500);
+    assert.deepEqual(view.read(),begin);
+    assert.equal(sqlite.prepare('SELECT count(*) n FROM multiclass_arcane_recoveries WHERE character_id=?').get(hero).n,0);
+    assert.equal(sqlite.prepare('SELECT version FROM class_advancement_schema WHERE id=1').get().version,18);
+    sqlite.exec('DROP TRIGGER stop_arcane_use');
+
+    const response=await request('multiclass-rest',input);
+    assert.equal(response.status,200,await response.clone().text());
+    const saved=await response.json();
+    const record=saved.multiclassRest.arcaneRecovery;
+    assert.deepEqual(record,{mutationId:input.mutationId,classKey:'class-wizard',day:7,ordinal:1,classLevel:3,
+      slots:[{counterId:first.id,circle:1,before:0,after:2,maximum:4}],agreedWithGm:false,warnings:[]});
+    assert.deepEqual(saved.multiclassRest.changes,[{counterId:first.id,before:0,after:2},
+      {counterId:'pact-second',before:0,after:2}]);
+    assert.deepEqual(saved.state,begin.state);
+    assert.equal(saved.characterSheet.counters.find(row=>row.id==='other-feature').current,4);
+    assert.equal(sqlite.prepare('SELECT version FROM class_advancement_schema WHERE id=1').get().version,24);
+    const replay=await (await request('multiclass-rest',input)).json();
+    assert.equal(replay.replayed,true);
+    assert.deepEqual(replay.multiclassRest,saved.multiclassRest);
+    assert.equal((await request('multiclass-rest',{...input,expectedRevision:saved.revision})).status,409);
+
+    const second=rest({arcaneRecovery:{day:7,agreedWithGm:true,slots:[{counterId:'shared-second',count:1},{counterId:first.id,count:1}]}});
+    const exceptional=await (await request('multiclass-rest',second)).json();
+    const override=exceptional.multiclassRest.arcaneRecovery;
+    assert.equal(override.ordinal,2);
+    assert.equal(override.agreedWithGm,true);
+    assert.deepEqual(override.warnings,['already-used-on-game-day','above-wizard-recovery-budget']);
+    assert.equal(exceptional.multiclassRest.changes.some(row=>row.counterId==='pact-second'),false);
+    const inDifferentOrder=await (await request('multiclass-rest',{...second,arcaneRecovery:{
+      ...second.arcaneRecovery,slots:[...second.arcaneRecovery.slots].reverse()}})).json();
+    assert.equal(inDifferentOrder.replayed,true);
+    assert.deepEqual(inDifferentOrder.multiclassRest,exceptional.multiclassRest);
+    const third=rest({arcaneRecovery:{day:7,slots:[{counterId:first.id,count:1}]}});
+    const permitted=(await (await request('multiclass-rest',third)).json()).multiclassRest.arcaneRecovery;
+    assert.equal(permitted.ordinal,3);
+    assert.equal(permitted.agreedWithGm,false);
+    assert.deepEqual(permitted.warnings,['already-used-on-game-day']);
+    assert.equal((await (await quote()).json()).arcaneRecovery.previousUses,3);
+    assert.equal((await (await quote(8)).json()).arcaneRecovery.previousUses,0);
+    assert.equal((await request('multiclass-rest',rest({rest:'long-rest'}))).status,200);
+    assert.equal((await (await quote()).json()).arcaneRecovery.previousUses,3);
+
+    const download=await request('export/game-multiclass');
+    assert.equal(download.status,200,await download.clone().text());
+    const file=await download.json();
+    assert.equal(file.schemaVersion,10);
+    assert.equal(file.classSchemaVersion,4);
+    assert.deepEqual(file.arcaneRecoveries,[record,override,permitted]);
+    const bad=structuredClone(file);
+    bad.arcaneRecoveries[1].warnings=[];
+    const snapshot=view.read();
+    const rejected=await request('import/game-multiclass',command(view,{destination:'new-campaign',file:bad}));
+    assert.equal(rejected.status,422);
+    assert.deepEqual(view.read(),snapshot);
+    bad.arcaneRecoveries[1].warnings=override.warnings;
+    bad.arcaneRecoveries[0].ordinal=2;
+    assert.equal((await request('import/game-multiclass',command(view,{destination:'new-campaign',file:bad}))).status,422);
+    const restored=await request('import/game-multiclass',command(view,{destination:'new-campaign',file}));
+    assert.equal(restored.status,200,await restored.clone().text());
+    const restoredHero=(await restored.json()).context.characterId;
+    assert.notEqual(restoredHero,hero);
+    assert.deepEqual(view.exportActive('with-multiclass').arcaneRecoveries,file.arcaneRecoveries);
+    const restoredPlan=(await (await request('multiclass-rest?'+new URLSearchParams({version:'1',
+      characterId:restoredHero,expectedRevision:String(view.read().revision),rest:'short-rest',arcaneRecoveryDay:'7'}))).json()).arcaneRecovery;
+    assert.equal(restoredPlan.previousUses,3);
+    await store.backup(backupFile);
+    assert.throws(()=>openStore(backupFile,{classAdvancement:true}),{status:409});
+    const reader=openStore(backupFile,{classAdvancement:true,multiclassRead:true});
+    try{
+      assert.deepEqual(reader.forUser(ownerId,'synthetic-slot-window').exportActive('with-multiclass').arcaneRecoveries,[record,override,permitted]);
+    }finally{reader.close();}
   });
 });

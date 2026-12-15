@@ -1170,6 +1170,13 @@ test('protected Wizard learning is atomic, keeps other classes and transfers its
  const withoutAgreements={...file};
  delete withoutAgreements.spellAgreements;
  assert.equal(parseMulticlassTransfer(withoutAgreements).graph.spellAgreements,undefined);
+ const day={mutationId:'older-arcane-recovery',classKey:'wizard-class',day:2,ordinal:1,classLevel:7,
+  slots:[{counterId:'retired-counter',circle:2,before:0,after:1,maximum:3}],agreedWithGm:false,warnings:[]};
+ const comprehensive=multiclassTransferPackage(file.game,{...file.classGraph,spellAgreements:file.spellAgreements,arcaneRecoveries:[day]});
+ assert.equal(comprehensive.schemaVersion,10);
+ assert.deepEqual(comprehensive.classGraph,file.classGraph);
+ assert.deepEqual(comprehensive.spellAgreements,file.spellAgreements);
+ assert.deepEqual(parseMulticlassTransfer(comprehensive).graph.arcaneRecoveries,[day]);
  const badImport=await send('/api/import/game-multiclass',mutation(view,{destination:'new-campaign',file:missing}));
  assert.equal(badImport.status,422);
  assert.equal(view.read().revision,allowed.revision);

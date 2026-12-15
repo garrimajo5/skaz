@@ -10,7 +10,7 @@ import {spellLearningMode} from './spell-learning.mjs';
 import {boundSpellSlotCounterIds} from './class-progression.mjs';
 import {buildAdvancementChange,validateAdvancementCommand,validateAdvancementSnapshot,buildResourceBinding,validateResourceBindingCommand} from './class-advancement.mjs';
 import {checkAdvancementCompatibility,setupAdvancement,readAdvancement,persistAdvancement,markMulticlassStorage,writeAdvancementOrigin} from './class-advancement-store.mjs';
-import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassSpellSource,writeMulticlassSpellAgreement,writeMulticlassSlotBinding,replaceMulticlassBaseline,writeMulticlassRaise,readMulticlassRaiseReceipt} from './multiclass-profile-store.mjs';
+import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassSpellSource,writeMulticlassSpellAgreement,writeMulticlassSlotBinding,replaceMulticlassBaseline,writeMulticlassRaise,readMulticlassRaiseReceipt,writeArcaneRecovery,readArcaneRecoveryReceipt} from './multiclass-profile-store.mjs';
 import {projectMulticlassPreview,projectMulticlassProfile} from './multiclass-preview.mjs';
 import {validateMulticlassLegacyLink,buildLegacyMulticlassGraph,legacyMulticlassClassKey,confirmedSingleClassKey,evidenceForLinkedLegacyRaise} from './multiclass-legacy-link.mjs';
 import {validateMulticlassRaise,buildMulticlassRaise} from './multiclass-raise.mjs';
@@ -18,6 +18,7 @@ import {validateMulticlassEnter,buildMulticlassEnter} from './multiclass-enter.m
 import {firstReviewedEntry,sheetForLegacyEvidence} from './multiclass-legacy-evidence.mjs';
 import {projectMulticlassCast,verifyMulticlassCast} from './multiclass-casting.mjs';
 import {projectMulticlassRest,validateMulticlassRest,restCharacterSheet,multiclassRestReceipt} from './multiclass-rest.mjs';
+import {applyArcaneRecovery,arcaneRecoveryHistoryLimit} from './multiclass-arcane-recovery.mjs';
 import {baselineGraph,isEditableMulticlassBaseline,validateMulticlassBaseline} from './multiclass-baseline.mjs';
 import {confirmSlotBinding,multiclassSlotWarnings,validateMulticlassSlotBinding} from './multiclass-slot-binding.mjs';
 import {classSpellSourceKey,checkMulticlassSpellSettings,prepareMulticlassSpellAgreement,projectClassSpellSettings,validateMulticlassSpellSettings} from './multiclass-spell-settings.mjs';
@@ -563,13 +564,26 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         const result=mutate(payload,hash,payload.rest==='short-rest'?'Ячейки после короткого отдыха':'Ячейки после продолжительного отдыха',()=>{
           const current=read(),id=current.context.characterId;
           const graph=readMulticlassGraph(db,id);
-          const {plan}=projectMulticlassRest(current,graph,payload);
+          const {plan,arcaneRecovery}=projectMulticlassRest(current,graph,payload);
           if(!current.characterSheet||!graph.classes.length)throw new AppError(409,'Нужен подтверждённый лист мультикласса');
-          const sheet=restCharacterSheet(current.characterSheet,plan.changes);
+          if(payload.arcaneRecovery&&(graph.arcaneRecoveries?.length??0)>=arcaneRecoveryHistoryLimit) {
+            throw new AppError(409,'Достигнут предел записей Магического восстановления');
+          }
+          if(payload.arcaneRecovery&&graph.arcaneRecoveries?.some(row=>row.mutationId===payload.mutationId)) {
+            throw new AppError(409,'Идентификатор уже принадлежит записи восстановления');
+          }
+          const recovery=payload.arcaneRecovery?applyArcaneRecovery(arcaneRecovery,payload.arcaneRecovery,payload.mutationId):null;
+          const sheet=restCharacterSheet(current.characterSheet,[...plan.changes,...(recovery?.slots??[])]);
           saveCharacterSheet(db,{characterId:id,sheet},payload.mutationId,id);
+          if(recovery){
+            writeArcaneRecovery(db,id,recovery);
+            markMulticlassStorage(db,{withArcaneRecovery:true});
+          }
           return current.state;
         },'multiclass-rest');
-        return {...result,multiclassRest:multiclassRestReceipt(db,payload)};
+        const receipt=multiclassRestReceipt(db,payload);
+        if(payload.arcaneRecovery)receipt.arcaneRecovery=readArcaneRecoveryReceipt(db,payload.characterId,payload.mutationId);
+        return {...result,multiclassRest:receipt};
       },
       enterMulticlass: request => {
         const payload=validateMulticlassEnter(request);
@@ -814,7 +828,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           markMulticlassStorage(db,{withReviews:!!classGraph.eventReviews?.length,
             withEntry:classGraph.eventReviews?.some(({review})=>review.entry),splitLegacy:!!classGraph.legacyLedger,
             withSpellAgreements:!!classGraph.spellAgreements?.length,
-            withWizardLearning:classGraph.eventReviews?.some(({review})=>review.book)});
+            withWizardLearning:classGraph.eventReviews?.some(({review})=>review.book),
+            withArcaneRecovery:!!classGraph.arcaneRecoveries?.length});
         }
         return read().state;
       }, 'import-active',undefined,withArt?context=>personalArt.importCharacter({characterId:context.characterId,mutationId:request.mutationId,expectedRevisions:Object.fromEntries(parsed.art.map(entry=>[entry.catalogId,0])),bundle:request.file.personalArt}):undefined);
