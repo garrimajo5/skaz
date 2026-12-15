@@ -2387,6 +2387,61 @@ test('Magical Secrets give Bard rituals an independent Charisma source and disti
  assert.equal((await quote(ordinary,reacquired,recovered)).plan.notice,'class-ritual-unconfirmed');
 });
 
+test('Bard knowledge puts a Magical Secrets cantrip in spells and preserves exempt Lore sources',async t=>{
+ const fixture=configure(t,{legacy:false});
+ const {store,view,context}=fixture,characterId=context.characterId;
+ const {transport}=await nativeSubclassTransport(t,{...fixture,characterId});
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ const bard='legacy-bard',spell=name=>'srd51:2014:spell:'+name;
+ const secretCantrip=spell('fire-bolt'),freeCantrip=spell('guidance');
+ prepareLore(view,5,{installCatalog:false});
+ const six=loreCommand(view);
+ six.choices['bard:6:lore-secrets']={spellIds:[freeCantrip,FIND_FAMILIAR_ID]};
+ view.advanceCharacter(six);
+ while(view.read().characterSheet.level<9)view.advanceCharacter(loreCommand(view));
+ const ten=loreCommand(view);
+ ten.choices['bard:10:magical-secrets']=[secretCantrip,spell('phantom-steed')];
+ const singleClass=view.advanceCharacter(ten);
+ view.saveCharacterStats(mutation(view,{characterId,stats:{...singleClass.characterStats,
+  abilities:{...singleClass.characterStats.abilities,int:14,cha:18}}}));
+ view.linkMulticlass(mutation(view,{version:1,characterId,classId:'bard',confirmed:true}));
+ const entered=view.enterMulticlass(entryRequest(view,{classId:'wizard',selections:[]}));
+ const wizard=entered.multiclassProfile.classes.find(row=>row.classId==='wizard').key;
+ const counts=state=>state.multiclassProfile.spellKnowledge;
+ const expected=(spells,limit,unconfirmed=0)=>[{classKey:bard,spells:{count:spells,limit,overLimit:0},
+  cantrips:{count:2,limit:4,overLimit:0},unconfirmed}];
+ assert.deepEqual(counts(entered),expected(9,14));
+ const set=(catalogId,classKey=bard,state='known')=>view.saveMulticlassSpellSource(mutation(view,{
+  version:1,characterId,catalogId,classKey,sourceKey:null,state,
+ }));
+ set(secretCantrip,wizard,'known');
+ set(secretCantrip);
+ set(freeCantrip);
+ set(FIND_FAMILIAR_ID);
+ assert.deepEqual(counts(view.read()),expected(9,14));
+ const uncertain=set(spell('augury'));
+ assert.deepEqual(counts(uncertain),expected(9,14,1));
+ const plan=(await transport.multiclassPlan(uncertain.revision,{kind:'raise',classKey:bard})).plan;
+ assert.deepEqual(structuredClone(plan.spellChoices.knowledge),{before:expected(9,14,1),after:expected(9,15,1)});
+ assert.deepEqual(counts(view.importActive(mutation(view,{destination:'new-campaign',file:view.exportActive('with-multiclass')}))),
+  expected(9,14,1));
+});
+
+test('manual Bard sources are not assigned a subclass or Magical Secrets without evidence',()=>{
+ const classKey='profile-bard',classId='bard';
+ const source=catalogId=>({catalogId:'srd51:2014:spell:'+catalogId,classKey,sourceKey:'manual',state:'known',
+  spellLevel:catalogId==='light'?0:1});
+ const cards=[source('light'),source('cure-wounds')];
+ const counts=level=>{
+  const classes=[{key:classKey,classId,level,confirmed:1}];
+  return projectSpellKnowledge(classes,cards,{classes,events:[]},{advancement:null,spellbook:cards})[0];
+ };
+ assert.deepEqual(counts(5),{classKey,spells:{count:1,limit:8,overLimit:0},
+  cantrips:{count:1,limit:3,overLimit:0},unconfirmed:0});
+ assert.deepEqual(counts(10),{classKey,spells:{count:0,limit:14,overLimit:0},
+  cantrips:{count:0,limit:4,overLimit:0},unconfirmed:2});
+});
+
 const manualNaturalCounter={id:'manual-druid-resource',name:'Естественное восстановление',max:2,current:1};
 
 function nativeSubclassFixture(t,{preserveManualRecovery=false}={}){
