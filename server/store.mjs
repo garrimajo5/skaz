@@ -995,7 +995,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     ...(multiclassRead&&userId?{
       multiclassPlan: request => projectMulticlassPreview(read(),request,id=>readMulticlassGraph(db,id),{
         abilityIncreases:request.abilityIncreases,
-        lookupSpell:lookupSpellForAdvancement,expandedWizardCatalog:request.expandedWizardCatalog===true,
+        lookupSpell:lookupSpellForAdvancement,expandedArchetypeCatalog:request.expandedArchetypeCatalog===true,
+        expandedWizardBookCatalog:request.expandedWizardBookCatalog===true,
       }),
       multiclassRestPlan: request => {
         const snapshot=read();

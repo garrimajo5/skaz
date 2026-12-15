@@ -2378,7 +2378,9 @@ test('multiclass Wizard book offers checked supplements within its own circle an
  assert.ok(!offered.spellChoices.bookOptions.options.some(row=>row.catalogId===fifth));
  const oldTransport=await call('/api/class-advancement/multiclass-plan?'+new URLSearchParams({
   version:'1',characterId,expectedRevision:String(view.read().revision),kind:'raise',classKey,
- }),{headers:{'X-Skaz-View':windowName,'X-Skaz-Identity':player,'X-Skaz-Client':'local-v1'}});
+ }),{headers:{'X-Skaz-View':windowName,'X-Skaz-Identity':player,'X-Skaz-Client':'local-v1',
+  'X-Skaz-Class-Spell-Catalog':'wizard-2014',
+ }});
  assert.equal(oldTransport.status,200,await oldTransport.clone().text());
  const oldOptions=(await oldTransport.json()).plan.spellChoices.bookOptions;
  assert.equal(oldOptions.scope,'srd51');

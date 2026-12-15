@@ -140,7 +140,8 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
             if(request.method!=='GET')return json(response,405,{error:'Метод не поддерживается'},{Allow:'GET'});
             const selection=parseMulticlassPreviewQuery(url.searchParams);
             const plan=view.multiclassPlan({...selection,
-              expandedWizardCatalog:request.headers['x-skaz-class-spell-catalog']==='wizard-2014',
+              expandedArchetypeCatalog:request.headers['x-skaz-class-spell-catalog']==='wizard-2014',
+              expandedWizardBookCatalog:request.headers['x-skaz-wizard-book-catalog']==='wizard-2014',
             });
             if(plan?.characterId!==selection.characterId||plan.revision!==selection.expectedRevision){
               throw new AppError(409,'Герой или ревизия изменились');

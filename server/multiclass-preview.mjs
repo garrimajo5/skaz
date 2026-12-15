@@ -17,7 +17,7 @@ import { multiclassSpellSources } from './multiclass-spell-sources.mjs';
 import { planLegacySubclassStep,projectLegacySubclassReconciliation } from './multiclass-subclass-progression.mjs';
 import { boundChannelDivinity,previewAttackAction2014,previewChannelDivinityClasses,previewUnarmoredDefenseSource } from './multiclass-combat-rules.mjs';
 
-export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph,{hpMethod,hpRoll,abilityIncreases,lookupSpell,expandedWizardCatalog=false}={}) {
+export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph,{hpMethod,hpRoll,abilityIncreases,lookupSpell,expandedArchetypeCatalog=false,expandedWizardBookCatalog=false}={}) {
  if(snapshot.context.characterId!==characterId||snapshot.revision!==expectedRevision){
   throw new AppError(409,'Герой или ревизия изменились');
  }
@@ -89,13 +89,13 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
    ...(nativeSpells?{nativeSubclassSpells:nativeSpells.review}:{}),...(nativeCantrip?{nativeLandCantrip:nativeCantrip.review}:{})};
  }
  if(plan.spellChoices?.bookChoice&&lookupSpell) {
-  plan.spellChoices.bookOptions=projectWizardBookOptions(snapshot,graph,plan,lookupSpell,expandedWizardCatalog);
+  plan.spellChoices.bookOptions=projectWizardBookOptions(snapshot,graph,plan,lookupSpell,expandedWizardBookCatalog);
  }
  if(plan.spellChoices?.learning&&lookupSpell){
-  plan.spellChoices.learning=projectClassLearningOptions(snapshot,graph,plan,lookupSpell,expandedWizardCatalog);
+  plan.spellChoices.learning=projectClassLearningOptions(snapshot,graph,plan,lookupSpell,expandedArchetypeCatalog);
  }
  if(plan.spellChoices?.replacement&&lookupSpell){
-  plan.spellChoices.replacement=projectClassReplacementOptions(snapshot,graph,plan,lookupSpell,expandedWizardCatalog);
+  plan.spellChoices.replacement=projectClassReplacementOptions(snapshot,graph,plan,lookupSpell,expandedArchetypeCatalog);
  }
  if(plan.mode==='review'){
   const legacy=snapshot.advancement,legacyClassKey=legacyFeatureKey(classes,graph,legacy);
