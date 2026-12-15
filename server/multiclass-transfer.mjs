@@ -56,6 +56,10 @@ export function validateDraftGraph(graph) {
     ||!isLevel(row.heroBefore,1)||!isLevel(row.heroAfter,2)||row.heroAfter!==row.heroBefore+1)throw new Error('Invalid class event transition');
  }
  const eventKeys=uniqueKeys(events,row=>row.key,'event key');
+ for(const {classKey,eventKey} of subclasses){
+  if(eventKey!==undefined&&(!isText(eventKey)||!events.some(row=>row.key===eventKey&&row.classKey===classKey)||
+    classes.find(row=>row.key===classKey)?.classId!=='artificer'))throw new Error('Invalid Artificer specialty event');
+ }
  uniqueKeys(events,row=>row.heroAfter,'hero level transition');
  uniqueKeys(events,row=>JSON.stringify([row.classKey,row.classAfter]),'class level transition');
  for(const row of feats){
@@ -146,6 +150,11 @@ function validateEventReviews(graph,withEntry,withLearning,withClassLearning) {
  const rows=graph.eventReviews??[];
  uniqueKeys(rows,row=>row.eventKey,'reviewed event');
  const reviews=new Map(rows.map(({eventKey,review})=>[eventKey,review]));
+ for(const {eventKey,subclassId} of graph.subclasses??[]){
+  if(eventKey===undefined)continue;
+  const choice=reviews.get(eventKey)?.specialtyChoice;
+  if(choice?.newlyConfirmed!==true||choice.subclassId!==subclassId)throw new Error('Missing recorded choice for Artificer specialty');
+ }
  for(const event of graph.events){
   const generated=event.classBefore===0&&(event.classKey==='entry-'+event.key||isLegacyClassSplit(event));
   if(generated&&!reviews.get(event.key)?.entry) {
@@ -231,7 +240,8 @@ export function normalizeDraftGraph(graph) {
  const byKey=(left,right)=>compareKey(left.key,right.key);
  return {
   classes:ordered('classes',byKey),
-  ...(graph.subclasses?.length?{subclasses:graph.subclasses.map(({classKey,subclassId,origin})=>({classKey,subclassId,origin}))
+  ...(graph.subclasses?.length?{subclasses:graph.subclasses.map(({classKey,subclassId,origin,eventKey})=>({classKey,subclassId,origin,
+   ...(eventKey!==undefined?{eventKey}:{})}))
    .sort((left,right)=>compareKey(left.classKey,right.classKey))}:{}),
   firstClassKey:graph.firstClassKey,
   ...(graph.legacyLedger?{legacyLedger:structuredClone(graph.legacyLedger)}:{}),
@@ -304,7 +314,10 @@ function verifyEnvelope(file,withLearning=false,withClassLearning=false,withArti
  if(!hasExactFields(classGraph,['firstClassKey',...Object.keys(fieldsByKind),...(withLegacyLedger?['legacyLedger']:[])])
    ||!(classGraph.firstClassKey===null||typeof classGraph.firstClassKey==='string')
    ||Object.entries(fieldsByKind).some(([key,fields])=>
-      !Array.isArray(classGraph[key])||classGraph[key].some(row=>!hasExactFields(row,fields))))
+      !Array.isArray(classGraph[key])||classGraph[key].some(row=>{
+       const eventLink=key==='subclasses'&&withArtificerStep&&Object.hasOwn(row??{},'eventKey');
+       return !hasExactFields(row,eventLink?[...fields,'eventKey']:fields);
+      })))
    throw new Error('Invalid class graph shape');
  if(classGraph.classes.length>40||classGraph.events.length>200||classGraph.feats.length>200||
    classGraph.spells.length>3000||(classGraph.subclasses?.length??0)>40||(classGraph.slotBindings?.length??0)>14||(classGraph.eventReviews?.length??0)>200) {

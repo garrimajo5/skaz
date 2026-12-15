@@ -1169,7 +1169,7 @@ test('protected Artificer advancement records the selected specialty without ret
  const {grants,...specialtyReview}=saved.multiclassRaise.review.specialtySpells;
  assert.deepEqual({...specialtyReview,grants:grants.map(({sourceKey,...grant})=>grant)},late.spellChoices.specialtySpells);
  assert.ok(grants.every(row=>row.sourceKey==='class-specialty-v13-artillerist-'+command.mutationId));
- assert.deepEqual(saved.multiclassProfile.subclassOrigins,[{classKey,subclassId,origin:'confirmed'}]);
+ assert.deepEqual(saved.multiclassProfile.subclassOrigins,[{classKey,subclassId,origin:'confirmed',eventKey:command.mutationId}]);
  assert.equal(saved.multiclassProfile.spellSources.length,4);
  const replay=await readJSON(await raise(command));
  assert.equal(replay.replayed,true);
@@ -1187,10 +1187,41 @@ test('protected Artificer advancement records the selected specialty without ret
  assert.throws(()=>parseMulticlassTransfer(incomplete),/Missing recorded review for Artillerist spell/);
  const lostChoice=structuredClone(portable);
  delete lostChoice.classGraph.eventReviews.find(row=>row.eventKey===command.mutationId).review.specialtyChoice;
- assert.throws(()=>parseMulticlassTransfer(lostChoice),/Missing recorded choice for Artillerist spell/);
+ assert.throws(()=>parseMulticlassTransfer(lostChoice),/Missing recorded choice for Artificer specialty/);
  const restored=view.importActive(mutation(view,{destination:'new-campaign',file:portable}));
  assert.deepEqual(restored.multiclassProfile.subclassOrigins,saved.multiclassProfile.subclassOrigins);
  assert.deepEqual(restored.multiclassProfile.spellSources,saved.multiclassProfile.spellSources);
+});
+
+test('early Artificer specialty retains the selection event when spells arrive at a later level',async t=>{
+ const {store,view,context,backupFile}=configure(t,{legacy:false});
+ const {characterId}=context,classKey='profile-artificer',subclassId='artificer-artillerist';
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,level:7}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'wizard',classes:[
+  {classId:'artificer',level:1},{classId:'wizard',level:6},
+ ]}));
+ const request=raiseRequest(view,{classKey,subclassId,choice:{kind:'manual'}});
+ const chosen=view.raiseMulticlass(request);
+ assert.deepEqual(chosen.multiclassRaise.review.specialtyChoice,{subclassId,newlyConfirmed:true,
+  warnings:['subclass-before-class-milestone']});
+ assert.deepEqual(chosen.multiclassProfile.spellSources,[]);
+ const later=view.raiseMulticlass(raiseRequest(view,{classKey,choice:{kind:'manual'}}));
+ assert.equal(later.multiclassProfile.spellSources.length,2);
+ const exported=view.exportActive('with-multiclass');
+ assert.equal(exported.schemaVersion,13);
+ assert.deepEqual(exported.classGraph.subclasses,[{classKey,subclassId,origin:'confirmed',eventKey:request.mutationId}]);
+ const missing=structuredClone(exported);
+ delete missing.classGraph.eventReviews.find(row=>row.eventKey===request.mutationId).review.specialtyChoice;
+ assert.throws(()=>parseMulticlassTransfer(missing),/Missing recorded choice for Artificer specialty/);
+ assert.throws(()=>parseMulticlassTransfer({...missing,schemaVersion:12}),/Invalid class graph shape/);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file:exported}));
+ assert.deepEqual(restored.multiclassProfile.subclassOrigins,exported.classGraph.subclasses);
+ await store.backup(backupFile);
+ const reopened=openStore(backupFile,{classAdvancement:true,multiclassRead:true});
+ try {
+  assert.deepEqual(reopened.forUser(player,windowName).read().multiclassProfile.subclassOrigins,exported.classGraph.subclasses);
+ } finally {reopened.close();}
 });
 
 test('manual Artillerist advancement beyond 20 does not silently grant specialty spells',t=>{

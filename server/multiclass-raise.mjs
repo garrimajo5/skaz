@@ -116,5 +116,5 @@ export function buildMulticlassRaise(current,request,graph,lookup) {
   ...(specialty?.choice?{specialtyChoice:specialty.choice}:{})};
  return {state,characterSheet:{...current.characterSheet,level:event.heroAfter},
   characterStats:abilities?{...current.characterStats,abilities}:null,event,review,feat,learning,classLearning,
-  newSubclass:specialty?.origin??null};
+  newSubclass:specialty?.origin?{...specialty.origin,eventKey:event.key}:null};
 }

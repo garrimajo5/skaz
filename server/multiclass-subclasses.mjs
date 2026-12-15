@@ -7,8 +7,9 @@ const artificerSpecialties=new Set([
 ]);
 
 export const usesArtificerSpecialty=graph=>graph.subclasses?.some(row=>artificerSpecialties.has(row.subclassId))===true;
-export const usesArtificerSpecialtyStep=graph=>graph.eventReviews?.some(({review})=>
- review?.specialtyChoice||review?.warnings?.includes('artificer-specialty-unconfirmed'))===true;
+export const usesArtificerSpecialtyStep=graph=>graph.subclasses?.some(row=>row.eventKey!==undefined)===true||
+ graph.eventReviews?.some(({review})=>
+  review?.specialtyChoice||review?.warnings?.includes('artificer-specialty-unconfirmed'))===true;
 
 export function confirmedSubclassLevel(classId,subclassId){
  if(classId==='artificer')return isArtificerSpecialtyId(subclassId)?artificerMinimumLevel:null;
@@ -47,7 +48,8 @@ export function validateArtificerSpecialtyChoice(choice,{event,newClass,subclass
    typeof choice.newlyConfirmed!=='boolean'||!Array.isArray(choice.warnings)||
    choice.warnings.length!==earlyArtificerSelection(event.classAfter).length||
    choice.warnings.some(warning=>warning!=='subclass-before-class-milestone')||
-   !subclasses?.some(row=>row.classKey===event.classKey&&row.subclassId===choice.subclassId&&row.origin==='confirmed')){
+   !subclasses?.some(row=>row.classKey===event.classKey&&row.subclassId===choice.subclassId&&row.origin==='confirmed'&&
+    (choice.newlyConfirmed?row.eventKey===event.key:row.eventKey!==event.key))){
   throw new Error('Invalid Artificer specialty choice');
  }
 }

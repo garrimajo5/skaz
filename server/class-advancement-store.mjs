@@ -11,7 +11,7 @@ import {validateAdvancementLedger,validateAdvancementSnapshot} from './class-adv
 import {saveCharacterSheet,readCharacterSheet} from './character-sheet.mjs';
 import {saveCharacterStats,readCharacterStats} from './character-stats.mjs';
 import {readSpellbook} from './spellbook.mjs';
-import {hasMulticlassSchema,hasMulticlassEventSchema,hasMulticlassSpellAgreementSchema,hasArcaneRecoverySchema,readMulticlassGraph} from './multiclass-profile-store.mjs';
+import {hasMulticlassSchema,hasMulticlassEventSchema,hasMulticlassSpellAgreementSchema,hasArcaneRecoverySchema,hasMulticlassSpecialtySchema,readMulticlassGraph} from './multiclass-profile-store.mjs';
 import {sheetForLegacyEvidence} from './multiclass-legacy-evidence.mjs';
 
 export const multiclassStorageVersion=18;
@@ -50,7 +50,8 @@ export function checkAdvancementCompatibility(db,{enabled,multiclassRead=false})
  if(rows[0].version>=multiclassStorageVersion&&(!multiclassRead||!hasMulticlassSchema(db)||
   rows[0].version>=multiclassReviewStorageVersion&&!hasMulticlassEventSchema(db)||
   rows[0].version>=multiclassSpellAgreementStorageVersion&&!hasMulticlassSpellAgreementSchema(db)||
-  rows[0].version>=multiclassArcaneRecoveryStorageVersion&&!hasArcaneRecoverySchema(db))) {
+  rows[0].version>=multiclassArcaneRecoveryStorageVersion&&!hasArcaneRecoverySchema(db)||
+  rows[0].version>=multiclassSpecialtyStepStorageVersion&&!hasMulticlassSpecialtySchema(db))) {
   throw new AppError(409,'В базе есть мультиклассовая история. Нужен совместимый режим чтения и полная схема');
  }
  for(const row of db.prepare('SELECT character_id,ledger_json FROM character_advancement').iterate()){
