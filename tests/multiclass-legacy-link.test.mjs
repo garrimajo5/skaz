@@ -3459,7 +3459,12 @@ test('archetype cantrip learning recognizes a later review of an existing baseli
     {classId:'wizard',level:2},{classId:'rogue',level:rogueBefore,subclassId},
    ]}));
    assert.equal(view.exportActive('with-multiclass').schemaVersion,2);
-   assert.equal((await transport.multiclassPlan(view.read().revision,selected)).plan.spellChoices?.learning,undefined);
+   const initial=(await transport.multiclassPlan(view.read().revision,selected)).plan;
+   if(previousStep)assert.equal(initial.spellChoices?.learning,undefined);
+   else {
+    assert.equal(initial.spellChoices.learning[0].count,1);
+    assert.equal(initial.nativeSubclass.learningSubclassId,subclassId);
+   }
    let activeCharacter=characterId;
    if(previousStep){
     const command=raiseRequest(view,{classKey,choice,subclassId});
