@@ -403,9 +403,21 @@ const SkazCatalog = (() => {
       results.querySelector('#inventory-picker-retry')?.setAttribute('aria-disabled','true');
     };
 
+    function showPickerNeedsRefresh(){
+      const focused=document.activeElement;
+      const restoreFocus=results.contains(focused)||pages.contains(focused);
+      loading=false;
+      status.textContent='Игра изменилась. Закрой окно, обнови игру и снова открой выбор предмета.';
+      results.replaceChildren();
+      results.setAttribute('aria-busy','false');
+      pages.hidden=true;
+      if(restoreFocus)field.focus({preventScroll:true});
+    }
+
     async function load(){
       clearTimeout(timer);
-      if(!visible()||!current())return;
+      if(!visible())return;
+      if(!current()){showPickerNeedsRefresh();return;}
       const token=++serial;
       const kind=group==='all'?'inventory':group==='artifact'?'artifact':'item';
       const params=new URLSearchParams({kind,q:query,limit:String(limit),offset:String(offset)});
@@ -416,7 +428,7 @@ const SkazCatalog = (() => {
         if(!response.ok)throw Error();
         const data=await response.json();
         if(!visible()||token!==serial)return;
-        if(!current()){status.textContent='Игра изменилась. Открой выбор предмета заново.';return;}
+        if(!current()){showPickerNeedsRefresh();return;}
         if(!Array.isArray(data.entries)||!Number.isSafeInteger(data.total))throw Error();
         const entries=data.entries.filter(entry=>kind==='inventory'?['item','artifact'].includes(entry.kind):entry.kind===kind);
         const focused=document.activeElement;
@@ -454,6 +466,7 @@ const SkazCatalog = (() => {
         }
       }catch{
         if(visible()&&token===serial){
+          if(!current()){showPickerNeedsRefresh();return;}
           const pageFocused=pageButtons.includes(document.activeElement);
           let retry=results.querySelector('#inventory-picker-retry');
           if(!retry){
