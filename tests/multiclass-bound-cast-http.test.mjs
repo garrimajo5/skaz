@@ -84,7 +84,7 @@ test('protected casts and rests use independent pools through the ordinary resou
     catalogId:row.id,state:row.state}));
   const portable=multiclassTransferPackage(view.exportActive(16),{
     classes:classes.map(row=>({...row,manualName:null})),
-    firstClassKey:null,events:[],feats:[],spells,slotBindings:bindings,
+    firstClassKey:null,events:[],feats:[],spells,
   });
   const active=view.importActive(command(view,{destination:'new-campaign',file:portable})).context;
   const ownerToken = randomUUID().replaceAll('-', '').repeat(2);
@@ -101,11 +101,48 @@ test('protected casts and rests use independent pools through the ordinary resou
     app.closeAllConnections();
     await new Promise(resolve => app.close(resolve));
   });
-  const request = (path, body, user = ownerId) => fetch('http://127.0.0.1:' + app.address().port + '/api/resources/' + path, {
+  const request=(path,body,user=ownerId)=>fetch('http://127.0.0.1:'+app.address().port+'/api/'+
+    (path.startsWith('class-advancement/')?path:'resources/'+path), {
     method: body?'POST':'GET', ...(body?{body:JSON.stringify(body)}:{}),
     headers: {Origin: origin, 'Content-Type': 'application/json',
       'X-Skaz-View': 'synthetic-slot-window', 'X-Skaz-Identity': user, 'X-Skaz-Client': 'local-v1',
       Cookie: '__Host-skaz-session=' + (user === ownerId ? ownerToken : otherToken)},
+  });
+  await t.test('binds only distinct current counters and writes no balance before confirmation',async()=>{
+    const operation='class-advancement/multiclass-slot-binding';
+    const bind=fields=>command(view,{version:1,characterId:active.characterId,...fields});
+    const before=view.read(),shared=bind(bindings[0]);
+    assert.deepEqual(before.multiclassProfile.slotBindings,[]);
+    assert.equal((await request(operation,shared,otherId)).status,409);
+    assert.equal((await request(operation,{...shared,counterId:'foreign-counter'})).status,409);
+    sqlite.exec("CREATE TRIGGER stop_slot_binding BEFORE INSERT ON user_changes BEGIN SELECT RAISE(ABORT,'synthetic binding failure'); END");
+    assert.equal((await request(operation,shared)).status,500);
+    assert.deepEqual(view.read(),before);
+    sqlite.exec('DROP TRIGGER stop_slot_binding');
+    const changed=await request(operation,shared);
+    assert.equal(changed.status,200,await changed.clone().text());
+    assert.deepEqual((await changed.json()).multiclassSlotBinding,{version:1,mutationId:shared.mutationId,...bindings[0]});
+    assert.equal((await request(operation,{...shared,circle:1})).status,409);
+    const duplicate=bind({...bindings[1],counterId:shared.counterId});
+    assert.equal((await request(operation,duplicate)).status,409);
+    const wrong=bind({pool:'pact',circle:1,counterId:'other-feature'});
+    const savedWrong=await (await request(operation,wrong)).json();
+    assert.deepEqual(savedWrong.multiclassProfile.slotWarnings,[
+      {pool:'pact',circle:1,counterId:'other-feature',code:'slot-not-in-current-pool'},
+    ]);
+    const unlink=bind({pool:wrong.pool,circle:wrong.circle,counterId:null});
+    assert.equal((await request(operation,unlink)).status,200);
+    const pact=bind(bindings[1]);
+    assert.equal((await request(operation,pact)).status,200);
+    const credited=view.read();
+    assert.equal((await (await request(operation,shared)).json()).replayed,true);
+    assert.equal(view.read().revision,credited.revision);
+    assert.deepEqual(credited.characterSheet,before.characterSheet);
+    assert.deepEqual(credited.state,before.state);
+    assert.equal(view.exportActive('with-multiclass').schemaVersion,4);
+    assert.throws(()=>view.saveCharacterSheet(command(view,{characterId:active.characterId,sheet:{
+      ...credited.characterSheet,counters:credited.characterSheet.counters.filter(row=>row.id!=='shared-second'),
+    }})),{status:409});
   });
   for (const [spell, wantedPool] of [[wizard, 'pact'], [warlock, 'shared']]) {
     const before = view.read();
@@ -132,7 +169,7 @@ test('protected casts and rests use independent pools through the ordinary resou
     assert.equal(quote.source.dc,spell.classId==='wizard'?13:15);
     assert.equal(quote.source.attack,spell.classId==='wizard'?5:7);
     assert.deepEqual(before.multiclassProfile.spellSources,portable.classGraph.spells);
-    assert.deepEqual(before.multiclassProfile.slotBindings,portable.classGraph.slotBindings);
+    assert.deepEqual(before.multiclassProfile.slotBindings,[...bindings].reverse());
     const wrongQuote=await request('multiclass-cast?'+new URLSearchParams({...Object.fromEntries(params),sourceKey:wrongSource}));
     assert.equal((await wrongQuote.json()).plan.notice,'castable-class-source-unconfirmed');
     const fremd=await request('multiclass-cast?'+params,undefined,otherId);

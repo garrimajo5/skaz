@@ -2,6 +2,7 @@ import {AppError} from './state.mjs';
 import {previewClassSpellCastCosts} from './multiclass-cast-slots.mjs';
 import {previewClassSpellSourceStats} from './multiclass-spell-origin.mjs';
 import {confirmedClassRows} from './multiclass-preview.mjs';
+import {usableMulticlassSlotBindings} from './multiclass-slot-binding.mjs';
 
 export const validClassSpellSource=value=>typeof value==='string'&&value.length<=120&&Boolean(value.trim());
 
@@ -24,7 +25,7 @@ export function projectMulticlassCast(snapshot,graph,{catalogId,sourceKey}) {
  const characterLevel=snapshot.characterSheet?.level??null;
  const selection={classes,sources,characterLevel,sourceKey};
  const plan=previewClassSpellCastCosts({...selection,spellEntry,counters:snapshot.characterSheet?.counters,
-  confirmedBindings:graph.slotBindings??[]});
+  confirmedBindings:usableMulticlassSlotBindings(snapshot,graph)});
  const source=plan.classKey?previewClassSpellSourceStats({...selection,catalogId,
   abilityScores:snapshot.characterStats?.abilities}):null;
  return {plan,source};

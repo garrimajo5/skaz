@@ -1,6 +1,7 @@
 import {AppError} from './state.mjs';
 import {previewMulticlassSlotRecovery} from './multiclass-cast-slots.mjs';
-import {confirmedClassRows} from './multiclass-preview.mjs';
+import {confirmedClassRows,hasCoherentMulticlassLevel} from './multiclass-preview.mjs';
+import {usableMulticlassSlotBindings} from './multiclass-slot-binding.mjs';
 
 const rests=['short-rest','long-rest'];
 const id=value=>typeof value==='string'&&/^[a-zA-Z0-9-]{8,80}$/u.test(value);
@@ -37,14 +38,10 @@ export function projectMulticlassRest(snapshot,graph,request) {
   throw new AppError(409,'Герой или ревизия изменились');
  }
  const classes=confirmedClassRows(snapshot,graph);
- const allLevelsKnown=classes.every(row=>Number.isSafeInteger(row.level));
- const minimum=classes.reduce((sum,row)=>sum+(row.level??1),0);
- const total=snapshot.characterSheet?.level;
- const coherent=classes.length>0&&Number.isSafeInteger(total)&&total>=minimum&&(!allLevelsKnown||total===minimum);
- const plan=!coherent?
+ const plan=!hasCoherentMulticlassLevel(snapshot,classes)?
   {mode:'manual',notice:'class-levels-unconfirmed',changes:[],unresolved:[]}:
   previewMulticlassSlotRecovery({classes,rest,counters:snapshot.characterSheet?.counters,
-   confirmedBindings:graph.slotBindings??[]});
+   confirmedBindings:usableMulticlassSlotBindings(snapshot,graph)});
  return {version:1,characterId,revision:snapshot.revision,rest,plan};
 }
 
