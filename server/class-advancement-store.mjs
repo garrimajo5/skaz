@@ -40,7 +40,25 @@ export function checkAdvancementCompatibility(db,{enabled,multiclassRead=false})
   throw new AppError(409,'В базе есть мультиклассовая история. Нужен совместимый режим чтения и полная схема');
  }
  for(const row of db.prepare('SELECT character_id,ledger_json FROM character_advancement').iterate()){
-  try{const ledger=validateAdvancementLedger(JSON.parse(row.ledger_json));if(!ledger||rows[0].version<requiredCapability(ledger))throw Error('mismatched capability');if([8,9,10,11,12].includes(ledger.version))validateSubclassPreparedBook(alwaysPreparedOrigins(ledger),readSpellbook(db,row.character_id));if([11,12].includes(ledger.version)){validateLandCantripBook(ledger.subclass,readSpellbook(db,row.character_id));validateNaturalRecovery(ledger.subclass.naturalRecovery,readCharacterSheet(db,row.character_id)?.counters||[]);}const sheet=readCharacterSheet(db,row.character_id);const split=rows[0].version>=multiclassSplitStorageVersion?readMulticlassGraph(db,row.character_id):null;const evidenceSheet=sheetForLegacyEvidence(ledger,sheet,split);if([13,14,15,16,17].includes(ledger.version)||evidenceSheet!==sheet)validateAdvancementSnapshot(ledger,evidenceSheet,readCharacterStats(db,row.character_id),readSpellbook(db,row.character_id));if(ledger.version===12)validateUnlimitedSheet(ledger,readCharacterSheet(db,row.character_id));if(ledger.version===9)validateSignatureCounters(ledger.signatureCounters,ledger.wizardChoices[1],readCharacterSheet(db,row.character_id)?.counters||[]);}
+  try{
+   const ledger=validateAdvancementLedger(JSON.parse(row.ledger_json));
+   if(!ledger||rows[0].version<requiredCapability(ledger))throw new Error('mismatched capability');
+   const sheet=readCharacterSheet(db,row.character_id);
+   const split=rows[0].version>=multiclassSplitStorageVersion?readMulticlassGraph(db,row.character_id):null;
+   const evidenceSheet=sheetForLegacyEvidence(ledger,sheet,split);
+   if([13,14,15,16,17].includes(ledger.version)||evidenceSheet!==sheet||split?.classes.length>1) {
+    validateAdvancementSnapshot(ledger,evidenceSheet,readCharacterStats(db,row.character_id),readSpellbook(db,row.character_id));
+   }
+   if([8,9,10,11,12].includes(ledger.version)) {
+    validateSubclassPreparedBook(alwaysPreparedOrigins(ledger),readSpellbook(db,row.character_id));
+   }
+   if([11,12].includes(ledger.version)){
+    validateLandCantripBook(ledger.subclass,readSpellbook(db,row.character_id));
+    validateNaturalRecovery(ledger.subclass.naturalRecovery,sheet?.counters||[]);
+   }
+   if(ledger.version===12)validateUnlimitedSheet(ledger,sheet);
+   if(ledger.version===9)validateSignatureCounters(ledger.signatureCounters,ledger.wizardChoices[1],sheet?.counters||[]);
+  }
   catch{throw new AppError(409,'История повышения повреждена или требует совместимой версии приложения; база не изменена');}
  }
  if(!enabled&&db.prepare('SELECT 1 FROM character_advancement LIMIT 1').get())throw new AppError(409,'База содержит повышение уровня: нужен совместимый режим или резервная копия до включения');

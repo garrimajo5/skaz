@@ -7,7 +7,7 @@ import { validateFeatOrigin } from './class-feats.mjs';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
 import { validateSlotBindings } from './multiclass-profile-store.mjs';
 import { validateAdvancementSnapshot } from './class-advancement.mjs';
-import { firstReviewedEntry,sheetForLegacyEvidence,validateLegacyEvidence } from './multiclass-legacy-evidence.mjs';
+import { firstReviewedEntry,isLegacyClassSplit,sheetForLegacyEvidence,validateLegacyEvidence } from './multiclass-legacy-evidence.mjs';
 import { readEntrySelections,recordEntryTraining } from './multiclass-entry.mjs';
 
 export const multiclassTransferApp='skaz-multiclass-transfer-draft';
@@ -94,7 +94,8 @@ export function validateMulticlassEventReview(review,feat,entryContext=null) {
   const {event,newClass,classes,events,firstClassKey}=entryContext??{};
   const {training,requirements}=review.entry??{};
   if(event?.classBefore!==0||event.classAfter!==1||newClass?.confirmed!==1||
-    !newClass.classId||newClass.key!==event.classKey||newClass.key!=='entry-'+event.key||newClass.key===firstClassKey||
+    !newClass.classId||newClass.key!==event.classKey||!(newClass.key==='entry-'+event.key||isLegacyClassSplit(event))||
+    newClass.key===firstClassKey||
     newClass.level<1||review.choice!=='manual'||
     !hasExactFields(review.entry,['training','requirements'])||
     !Array.isArray(requirements)||requirements.length>classes.length||
@@ -115,7 +116,8 @@ function validateEventReviews(graph,withEntry) {
  uniqueKeys(rows,row=>row.eventKey,'reviewed event');
  const reviews=new Map(rows.map(({eventKey,review})=>[eventKey,review]));
  for(const event of graph.events){
-  if(event.classBefore===0&&event.classKey==='entry-'+event.key&&!reviews.get(event.key)?.entry) {
+  const generated=event.classBefore===0&&(event.classKey==='entry-'+event.key||isLegacyClassSplit(event));
+  if(generated&&!reviews.get(event.key)?.entry) {
    throw new Error('Missing recorded review for class entry');
   }
  }
@@ -210,19 +212,30 @@ function verifyEnvelope(file) {
  if(file.schemaVersion===4&&!graph.slotBindings.length)throw new Error('No slot bindings in draft v4');
  if(file.schemaVersion>=5&&!graph.eventReviews.length)throw new Error('No reviewed steps in draft');
  const withEntry=file.schemaVersion>=6;
- if(withEntry&&!graph.eventReviews.some(({review})=>Object.hasOwn(review??{},'entry')))throw new Error('No entry reviews in draft v6');
+ if(withEntry) {
+  if(!graph.eventReviews.some(({review})=>Object.hasOwn(review??{},'entry')))throw new Error('No entry reviews in draft v6');
+  const currentLevels=new Map(graph.classes.map(row=>[row.key,row.confirmed===1&&row.classId?row.level:null]));
+  const total=graph.classes.reduce((sum,row)=>sum+(currentLevels.get(row.key)??NaN),0);
+  if(!Number.isSafeInteger(total)||game.characterSheet?.level!==total||
+    graph.events.some(event=>event.classAfter>currentLevels.get(event.classKey)||event.heroAfter>total)) {
+   throw new Error('Class entry history does not match the character sheet and confirmed levels');
+  }
+ }
  validateEventReviews(graph,withEntry);
  validateSlotBindings(graph.slotBindings??[],game.characterSheet);
  if(!graph.classes.length&&graph.firstClassKey===null&&!graph.slotBindings?.length)
   throw new Error('No structured class history to transfer');
  validateDraftCatalog(graph,game.entries);
+ const splits=graph.events.filter(isLegacyClassSplit);
  if(withLegacyLedger) {
-  if(game.advancement||!graph.legacyLedger||!firstReviewedEntry(graph))throw new Error('Ambiguous legacy class history');
+  if(game.advancement||!graph.legacyLedger||splits.length!==1||firstReviewedEntry(graph)!==splits[0]) {
+   throw new Error('Ambiguous legacy class history');
+  }
   const sheet=sheetForLegacyEvidence(graph.legacyLedger,game.characterSheet,graph);
   const entries=new Map(game.entries.map(entry=>[entry.id,entry]));
   graph.legacyLedger=validateAdvancementSnapshot(graph.legacyLedger,sheet,game.characterStats,game.spellbook,id=>entries.get(id));
  }else{
-  if(game.advancement&&firstReviewedEntry(graph))throw new Error('Split legacy history requires its portable version');
+  if(splits.length||game.advancement&&firstReviewedEntry(graph))throw new Error('Split legacy history requires its portable version');
   validateLegacyEvidence(graph,game.advancement);
  }
  return {game,graph:normalizeDraftGraph(graph)};

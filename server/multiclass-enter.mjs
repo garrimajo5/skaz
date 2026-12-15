@@ -28,16 +28,15 @@ export function validateMulticlassEnter(value) {
 }
 
 export function buildMulticlassEnter(current,request,graph) {
- if(current.advancement&&!firstReviewedEntry(graph)) {
-  confirmedSingleClassKey(current,graph,current.advancement.classId);
- }
+ const splitLegacy=!!current.advancement&&!firstReviewedEntry(graph);
+ if(splitLegacy)confirmedSingleClassKey(current,graph,current.advancement.classId);
  const {classId,hitPoints}=request;
  const {plan}=projectMulticlassPreview(current,{
   characterId:request.characterId,expectedRevision:request.expectedRevision,selection:{kind:'enter',classId},
  },()=>graph,{hpMethod:hitPoints.kind==='roll'?'roll':'fixed',hpRoll:hitPoints.value});
  const manualMaximum=plan.mode==='manual'&&plan.entry&&hitPoints.kind==='manual';
  if(plan.mode!=='review'&&!manualMaximum)throw new AppError(409,'Сверь состав классов и общий уровень или введи максимум хитов вручную');
- const classKey='entry-'+request.mutationId;
+ const classKey=(splitLegacy?'entry-split-':'entry-')+request.mutationId;
  if(graph.classes.some(row=>row.key===classKey||row.classId===classId))throw new AppError(409,'Класс уже есть в истории');
  const heroBefore=current.characterSheet.level;
  const state=multiclassLevelHitPoints(current.state,hitPoints,plan);

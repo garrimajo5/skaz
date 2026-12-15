@@ -1,6 +1,7 @@
 import { AppError, validateState } from './state.mjs';
 import { featOriginFromChoice, validateFeatOrigin, isFeatAbilityBelowPrerequisite } from './class-feats.mjs';
 import { projectMulticlassPreview } from './multiclass-preview.mjs';
+import { firstReviewedEntry } from './multiclass-legacy-evidence.mjs';
 
 const exact=(value,fields)=>value&&typeof value==='object'&&!Array.isArray(value)&&
  Object.keys(value).length===fields.length&&fields.every(field=>Object.hasOwn(value,field));
@@ -55,7 +56,7 @@ export function multiclassLevelHitPoints(state,hitPoints,plan) {
 }
 
 export function buildMulticlassRaise(current,request,graph,lookup) {
- if(current.advancement)throw new AppError(409,'Сначала перенеси наследуемую историю класса в совместимый режим повышения');
+ if(current.advancement&&!firstReviewedEntry(graph))throw new AppError(409,'Сначала перенеси наследуемую историю класса в совместимый режим повышения');
  const {classKey,hitPoints,choice}=request;
  const row=graph.classes.find(candidate=>candidate.key===classKey&&candidate.confirmed===1);
  if(!row||!Number.isSafeInteger(row.level))throw new AppError(409,'Выбранная строка класса требует сверки');

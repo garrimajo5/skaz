@@ -1,5 +1,7 @@
 import {isDeepStrictEqual} from 'node:util';
 
+export const isLegacyClassSplit=event=>event?.classBefore===0&&event.classKey==='entry-split-'+event.key;
+
 export function firstReviewedEntry(graph) {
  let first=null;
  const keys=new Set((graph?.eventReviews??[]).filter(({review})=>review.entry).map(({eventKey})=>eventKey));
