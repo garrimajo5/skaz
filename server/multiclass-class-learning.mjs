@@ -147,9 +147,13 @@ export function classReplacementRule(classId,{before,after},subclassId=null){
   maximumCircle:ownLearningCircle(classId,after)};
 }
 
+function isActiveLearningSource(row,classId,classKey){
+ return row.classKey===classKey&&(isThirdCaster(classId)?isOrdinaryClassSpellState(row.state):row.state==='known');
+}
+
 function classSpellIds(snapshot,graph,classId,classKey){
  if(classKey===null)return new Set();
- const ids=new Set(graph.spells.filter(row=>row.classKey===classKey&&row.state==='known').map(row=>row.catalogId));
+ const ids=new Set(graph.spells.filter(row=>isActiveLearningSource(row,classId,classKey)).map(row=>row.catalogId));
  const legacy=snapshot.advancement;
  if(legacy?.classId===classId){
   const forgotten=retiredLegacySpellIds(graph,classKey);
@@ -205,7 +209,7 @@ function replacementSources(snapshot,graph,classId,classKey,saved,kind){
   : []);
  const byId=new Map();
  for(const source of multiclassSpellSources(snapshot,graph)){
-  if(source.classKey!==classKey||source.state!=='known'||fixed.has(source.catalogId))continue;
+  if(!isActiveLearningSource(source,classId,classKey)||fixed.has(source.catalogId))continue;
   const card=saved.get(source.catalogId);
   if((cantrip?card?.spell?.level===0:card?.spell?.level>0)&&isReviewedCatalogEntry(card)){
    byId.set(source.catalogId,byId.has(source.catalogId)?null:source);
@@ -323,7 +327,8 @@ export function prepareClassLearning({current,graph,classId,event,selection={},r
   const schoolScope=thirdCaster&&isReplacement(kind)
    ?thirdCasterOriginScope(graph,event.classKey,event.heroBefore,removeSource):null;
   const choices=ids.map(catalogId=>{
-   const existing=graph.spells.find(row=>row.catalogId===catalogId&&row.classKey===event.classKey&&row.state==='known');
+   const sources=graph.spells.filter(row=>row.catalogId===catalogId&&isActiveLearningSource(row,classId,event.classKey));
+   const existing=sources.find(row=>row.state==='known')??sources[0];
    const card=saved.get(catalogId)??lookup(catalogId);
    if(card?.id!==catalogId||card.kind!=='spell'||card.ruleset!=='5e-2014'||
      !Number.isSafeInteger(card.spell?.level)||card.spell.level<0||card.spell.level>9){
