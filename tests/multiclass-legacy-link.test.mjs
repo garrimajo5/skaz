@@ -2606,6 +2606,25 @@ test('manual advancement above hero level 20 preserves a terrain choice without 
  assert.equal(saved.multiclassRaise.review.nativeSubclassSpells,undefined);
 });
 
+test('choosing a cantrip the Druid already knows warns and preserves the explicit decision',async t=>{
+ const fixture=nativeSubclassFixture(t);
+ const {view}=fixture;
+ const {transport}=await nativeSubclassTransport(t,fixture);
+ const classId='druid',landCantripId='srd51:2014:spell:druidcraft';
+ const {multiclassEntry:{classKey}}=view.enterMulticlass(entryRequest(view,{classId,selections:[],
+  spellSelections:{cantrips:[landCantripId,'srd51:2014:spell:guidance']}}));
+ const selection={classKey,subclassId:'druid-land',landCantripId};
+ const {plan}=await transport.multiclassPlan(view.read().revision,{kind:'raise',...selection});
+ assert.deepEqual(plan.nativeSubclass.land.warnings,['land-cantrip-already-known']);
+ const saved=await transport.sendMulticlass(JSON.stringify(raiseRequest(view,{...selection,choice:{kind:'manual'}})),'raise');
+ assert.deepEqual(saved.multiclassRaise.review.warnings,['land-cantrip-already-known']);
+ assert.equal(saved.spellbook.filter(row=>row.catalogId===landCantripId).length,1);
+ assert.equal(saved.multiclassProfile.spellSources.filter(row=>row.classKey===classKey&&row.catalogId===landCantripId).length,2);
+ const file=view.exportActive('with-multiclass');
+ assert.deepEqual(parseMulticlassTransfer(file).graph.eventReviews.find(row=>row.eventKey===saved.multiclassRaise.eventKey).review.warnings,
+  ['land-cantrip-already-known']);
+});
+
 test('late Circle of the Land confirmation credits both distinct choices once without requiring either',t=>{
  const {view,characterId}=nativeSubclassFixture(t);
  const classKey=view.enterMulticlass(entryRequest(view,{classId:'druid',selections:[]})).multiclassEntry.classKey;

@@ -42,6 +42,11 @@ export function verifiedCircle(graph,event){
    step.classKey===event.classKey&&step.heroAfter<event.heroAfter)))??false;
 }
 
+export function landCantripAlreadyKnown(spells,classKey,catalogId){
+ return catalogId!==undefined&&spells.some(row=>row.classKey===classKey&&row.catalogId===catalogId&&
+  row.state==='known'&&!isNativeLandCantripKey(row.sourceKey));
+}
+
 export function projectNativeLandChoice(graph,event,subclassId,choice){
  const explicit=Object.keys(choice).length>0;
  if(subclassId!==landSubclassId){
@@ -58,6 +63,7 @@ export function projectNativeLandChoice(graph,event,subclassId,choice){
   ...(event.classAfter>=3&&!landTerrainId?['land-terrain-unconfirmed']:[]),
   ...(event.classAfter<2&&landCantripId?['land-cantrip-before-class-milestone']:[]),
   ...(event.classAfter<3&&landTerrainId?['land-terrain-before-class-milestone']:[]),
+  ...(landCantripAlreadyKnown(graph.spells,event.classKey,choice.landCantripId)?['land-cantrip-already-known']:[]),
  ];
  return {choice:explicit?choice:null,plan:{landCantripId,landTerrainId,warnings,
   cantrips:landCantripOptions(),terrains:landTerrainOptions()}};

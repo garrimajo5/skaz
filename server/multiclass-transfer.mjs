@@ -88,7 +88,7 @@ export function validateDraftGraph(graph) {
 
 const reviewFields=['hitPointMethod','choice','agreedWithGm','maximumBefore','maximumAfter','abilityChanges','warnings'];
 const reviewWarnings=['character-at-maximum','constitution-unconfirmed','feat-outside-class-step','ability-choice-manual',
- 'feat-ability-prerequisite','artificer-specialty-unconfirmed'];
+ 'feat-ability-prerequisite','artificer-specialty-unconfirmed','land-cantrip-already-known'];
 const abilities=['str','dex','con','int','wis','cha'];
 const hitMaximum=value=>Number.isSafeInteger(value)&&value>=1&&value<=999;
 
@@ -160,6 +160,9 @@ export function validateMulticlassEventReview(review,feat,entryContext=null) {
  if(withLegacySubclassSpells)validateLegacySubclassStep(review.legacySubclassSpells,entryContext);
  if(withNativeSubclassChoice)validateNativeSubclassChoice(review.nativeSubclassChoice,entryContext);
  if(withNativeLandChoice)validateNativeLandChoice(review.nativeLandChoice,entryContext);
+ if(review.warnings.includes('land-cantrip-already-known')&&!review.nativeLandChoice?.landCantripId){
+  throw new Error('Cantrip warning requires a recorded Circle of the Land choice');
+ }
  const nativeContext={...entryContext,nativeLandChoice:review.nativeLandChoice};
  if(!withNativeSubclassSpells&&requiresNativeSubclassSpells(nativeContext))throw new Error('Missing recorded new subclass spell review');
  if(withNativeSubclassSpells)validateNativeSubclassSpells(review.nativeSubclassSpells,nativeContext);

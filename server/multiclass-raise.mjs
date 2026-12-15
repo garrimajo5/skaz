@@ -7,7 +7,7 @@ import { prepareWizardLearning } from './multiclass-wizard-learning.mjs';
 import { prepareClassLearning,readLevelSpellSelections } from './multiclass-class-learning.mjs';
 import {chooseArtificerSpecialty,isArtificerSpecialtyId} from './multiclass-subclasses.mjs';
 import {chooseNativeSubclass,isNativeSubclassId} from './multiclass-native-subclass.mjs';
-import {landSelectionFields,readNativeLandChoice} from './multiclass-native-land.mjs';
+import {landCantripAlreadyKnown,landSelectionFields,readNativeLandChoice} from './multiclass-native-land.mjs';
 
 const exact=(value,fields)=>value&&typeof value==='object'&&!Array.isArray(value)&&
  Object.keys(value).length===fields.length&&fields.every(field=>Object.hasOwn(value,field));
@@ -114,6 +114,10 @@ export function buildMulticlassRaise(current,request,graph,lookup,previewLookup)
  if(isFeatAbilityBelowPrerequisite(feat?.catalogId,current.characterStats?.abilities))warnings.push('feat-ability-prerequisite');
  if(choice.kind==='manual'&&plan.featChoice)warnings.push('ability-choice-manual');
  if(specialty&&!specialty.plan.selectedId)warnings.push(...specialty.plan.warnings);
+ if(land.landCantripId!==undefined&&
+   landCantripAlreadyKnown([...graph.spells,...(classLearning?.addSources??[])],classKey,land.landCantripId)){
+  warnings.push('land-cantrip-already-known');
+ }
  const review={hitPointMethod:hitPoints.kind,choice:choice.kind,
   agreedWithGm:choice.kind==='manual'?choice.agreedWithGm:choice.feat?.agreedWithGm??false,
   maximumBefore:oldMax,maximumAfter:maximum,abilityChanges:changes,warnings,
