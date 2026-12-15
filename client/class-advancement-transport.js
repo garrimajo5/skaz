@@ -11,6 +11,8 @@ const SkazClassAdvancementTransport=(()=>{
   'fighter-eldritch-knight':'fighter','fighter-champion':'fighter','fighter-battle-master':'fighter',
   'rogue-arcane-trickster':'rogue','rogue-thief':'rogue','rogue-assassin':'rogue'};
  const landFields=['landCantripId','landTerrainId'];
+ const learningKinds=['cantrips','known-spells','unrestricted-spells'];
+ const validSchoolScope=scope=>['restricted','unrestricted','unconfirmed'].includes(scope);
  const isNativeSubclass=id=>typeof id==='string'&&Object.hasOwn(nativeSubclasses,id);
  function usableSpellPools(value) {
   return value===null||(
@@ -41,20 +43,23 @@ const SkazClassAdvancementTransport=(()=>{
     group.id!==plan.classId+':'+plan.classLevel.after+':'+group.kind||!boundedInteger(group.missing,0,1000))return false;
   const cantrip=['cantrips','replace-cantrip'].includes(group.kind),minimum=cantrip?0:1;
   if(group.requiredSpellId!==undefined&&(group.kind!=='cantrips'||!hasText(group.requiredSpellId)))return false;
+  if(group.allowedSchools!==undefined&&(cantrip||!Array.isArray(group.allowedSchools)||
+    !group.allowedSchools.length||!group.allowedSchools.every(hasText)))return false;
   const ownCircle=plan.classId==='warlock'?plan.spellcasting?.after?.pact?.circle:
    plan.spellcasting?.after?.classCircles?.[plan.classId];
   return boundedInteger(group.maximumCircle,minimum,cantrip?0:9)&&
    (cantrip||ownCircle===undefined||group.maximumCircle===ownCircle)&&
    Array.isArray(group.options)&&group.options.every(row=>hasText(row?.catalogId)&&hasText(row.name?.ru)&&
-    hasText(row.name?.en)&&boundedInteger(row.level,minimum,group.maximumCircle)&&typeof row.alreadyInCabinet==='boolean')&&
+    hasText(row.name?.en)&&boundedInteger(row.level,minimum,group.maximumCircle)&&typeof row.alreadyInCabinet==='boolean'&&
+    (row.school===undefined||!cantrip&&hasText(row.school)))&&
    new Set(group.options.map(row=>row.catalogId)).size===group.options.length;
  }
 
  function usableLearningOptions(groups,plan){
   if(groups===undefined)return true;
-  return Array.isArray(groups)&&groups.length>=1&&groups.length<=2&&
+  return Array.isArray(groups)&&groups.length>=1&&groups.length<=learningKinds.length&&
    new Set(groups.map(group=>group?.kind)).size===groups.length&&groups.every(group=>
-    ['cantrips','known-spells'].includes(group?.kind)&&group.required&&usableClassSpellOptions(group,plan));
+    learningKinds.includes(group?.kind)&&group.required&&usableClassSpellOptions(group,plan));
  }
 
  function usableReplacementOptions(group,plan){
@@ -63,7 +68,8 @@ const SkazClassAdvancementTransport=(()=>{
   return group?.kind===(cantrip?'replace-cantrip':'replace-known-spell')&&group.count===1&&group.required===false&&
    usableClassSpellOptions(group,plan)&&Array.isArray(group.fromOptions)&&
    group.fromOptions.every(row=>hasText(row?.catalogId)&&hasText(row.sourceKey)&&
-    hasText(row.name?.ru)&&hasText(row.name?.en)&&boundedInteger(row.level,cantrip?0:1,cantrip?0:9))&&
+    hasText(row.name?.ru)&&hasText(row.name?.en)&&boundedInteger(row.level,cantrip?0:1,cantrip?0:9)&&
+    (row.schoolScope===undefined||!cantrip&&validSchoolScope(row.schoolScope)))&&
    new Set(group.fromOptions.map(row=>row.catalogId)).size===group.fromOptions.length;
  }
 
@@ -209,13 +215,14 @@ const SkazClassAdvancementTransport=(()=>{
    kinds.every(kind=>groups.some(group=>group?.kind===kind))&&
    new Set(groups.map(group=>group?.kind)).size===groups.length&&groups.every(group=>{
     if(!Array.isArray(group?.warnings)||!Array.isArray(group.choices))return false;
-    if(!Object.hasOwn(requested,group.kind))return ['cantrips','known-spells'].includes(group.kind)&&
+    if(!Object.hasOwn(requested,group.kind))return learningKinds.includes(group.kind)&&
      group.choices.length===0&&group.warnings.includes('choice-count')&&group.replaces===undefined;
     const expected=requested[group.kind];
     if(!Array.isArray(expected)||group.choices.length!==expected.length)return false;
     if(group.kind===replacementKind
       ? group.replaces?.catalogId!==replacement?.catalogId||group.replaces?.sourceKey!==replacement?.sourceKey
       : group.replaces!==undefined)return false;
+    if(group.schoolScope!==undefined&&(group.kind!==replacementKind||!validSchoolScope(group.schoolScope)))return false;
     const ids=new Set(group.choices.map(choice=>choice?.catalogId));
     return ids.size===group.choices.length&&expected.every(id=>ids.has(id))&&
      group.choices.every(choice=>hasText(choice.catalogId)&&hasText(choice.sourceKey)&&

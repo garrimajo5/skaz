@@ -14,7 +14,7 @@ import {usesArtificerSpecialty,usesArtificerSpecialtyStep} from './multiclass-su
 import {confirmSpecialtySpell,planSpecialtyPreparation,specialtySourceIdentity,usesExpandedSpecialtySpells} from './class-artificer-specialty-spells.mjs';
 import {confirmLegacySubclassSpell,isLegacySubclassStepKey,planLegacySubclassStep,usesLegacySubclassSteps} from './multiclass-subclass-progression.mjs';
 import {isNativeSubclassSourceKey,planNativeSubclassSpells,usesNativeSubclassSteps,usesReviewedFighterRogueChoices} from './multiclass-native-subclass.mjs';
-import {usesThirdCasterCantripLearning} from './multiclass-class-learning.mjs';
+import {usesThirdCasterCantripLearning,usesThirdCasterSpellLearning} from './multiclass-class-learning.mjs';
 import {isNativeLandCantripKey,planNativeLandCantrip,usesNativeLandSteps,usesNativeUnderdark} from './multiclass-native-land.mjs';
 import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassSpellSource,writeMulticlassSpellAgreement,writeMulticlassSlotBinding,replaceMulticlassBaseline,writeMulticlassRaise,readMulticlassRaiseReceipt,writeArcaneRecovery,readArcaneRecoveryReceipt,writeNaturalRecovery,readNaturalRecoveryReceipt} from './multiclass-profile-store.mjs';
 import {projectMulticlassPreview,projectMulticlassProfile} from './multiclass-preview.mjs';
@@ -766,7 +766,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             withNativeLandSteps:usesNativeLandSteps(nextGraph),
             withUnderdark:usesNativeUnderdark({eventReviews:[{review:change.review}]}),withNaturalRecovery:!!natural,
             withFighterRogueChoices:usesReviewedFighterRogueChoices({eventReviews:[{review:change.review}]}),
-            withThirdCasterCantrips:usesThirdCasterCantripLearning(reviewedGraph)});
+            withThirdCasterCantrips:usesThirdCasterCantripLearning(reviewedGraph),
+            withThirdCasterSpells:usesThirdCasterSpellLearning(reviewedGraph)});
           return change.state;
         },'multiclass-raise');
         return {...result,multiclassRaise:readMulticlassRaiseReceipt(db,payload.characterId,payload.mutationId)};
@@ -976,7 +977,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             withNativeLandSteps:usesNativeLandSteps(classGraph),withUnderdark:usesNativeUnderdark(classGraph),
             withNaturalRecovery:usesNativeNaturalRecovery(classGraph)||!!classGraph.naturalRecoveries?.length,
             withFighterRogueChoices:usesReviewedFighterRogueChoices(classGraph),
-            withThirdCasterCantrips:usesThirdCasterCantripLearning(classGraph)});
+            withThirdCasterCantrips:usesThirdCasterCantripLearning(classGraph),
+            withThirdCasterSpells:usesThirdCasterSpellLearning(classGraph)});
         }
         return read().state;
       }, 'import-active',undefined,withArt?context=>personalArt.importCharacter({characterId:context.characterId,mutationId:request.mutationId,expectedRevisions:Object.fromEntries(parsed.art.map(entry=>[entry.catalogId,0])),bundle:request.file.personalArt}):undefined);
