@@ -269,6 +269,7 @@ test('protected casts and rests use independent pools through the ordinary resou
     assert.equal(completed.status,200,await completed.clone().text());
     const saved=await completed.json();
     assert.deepEqual(saved.resourceReceipt.castingOrigin,{source:quote.source,pool:null,circle:1,mode:'ritual'});
+    assert.equal(saved.resourceReceipt.casting.cost,null);
     assert.deepEqual(saved.characterSheet.counters,before.characterSheet.counters);
     assert.equal(saved.state.concentration,card.name.ru);
     assert.equal((await (await request('change',input)).json()).replayed,true);

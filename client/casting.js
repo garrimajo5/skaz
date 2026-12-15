@@ -123,7 +123,9 @@ const SkazCasting = (() => {
   writeCost(next,command.cost,after);
   const changesFocus=!manual&&command.spell.concentration;
   if(changesFocus){next.state.concentration=command.spell.name;next.state.concentrationChecks=[];}
-  const receipt={context:copy(command.context),cost:copy(command.cost),before:command.before,after,maximum:command.maximum,focusBefore:copy(command.focusBefore),focusAfter:focus(next),changesFocus,...(record?{record}:{})};
+  // A ritual records its mode as casting origin. The inverse uses the existing no-debit receipt.
+  const receiptCost=command.cost?.kind==='ritual'?null:command.cost;
+  const receipt={context:copy(command.context),cost:copy(receiptCost),before:command.before,after,maximum:command.maximum,focusBefore:copy(command.focusBefore),focusAfter:focus(next),changesFocus,...(record?{record}:{})};
   return {snapshot:next,receipt};
  }
  // Only a server-owned receipt can authorize this inverse. Never accept this
