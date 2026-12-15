@@ -2320,12 +2320,10 @@ test('the Life Domain contributes always-prepared spells to its class after ente
  assert.equal(blocked.plan.notice,'class-ritual-unconfirmed');
 });
 
-test('Devotion keeps its oath preparation and Charisma after Paladin enters Wizard',t=>{
- const {store,view,context}=configure(t,{legacy:false});
- const {characterId}=context,classId='paladin',classKey='legacy-paladin';
- store.catalog.installBundled({version:store.catalog.previewBundled().version});
+function prepareDevotion(view,to){
+ const classId='paladin',characterId=view.read().context.characterId;
  view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:classId,level:2,counters:[]}}));
- for(let fromLevel=2;fromLevel<17;fromLevel++){
+ for(let fromLevel=2;fromLevel<to;fromLevel++){
   const toLevel=fromLevel+1;
   const level=previewClassLevel({classId,fromLevel,toLevel,constitution:templateStats.abilities.con});
   const choices={};
@@ -2336,6 +2334,13 @@ test('Devotion keeps its oath preparation and Charisma after Paladin enters Wiza
   view.advanceCharacter(mutation(view,{characterId,classId,fromLevel,hpMethod:'fixed',hpRoll:null,
    choices,reviewedFeatures:level.requiresFeatureReview}));
  }
+}
+
+test('Devotion keeps its oath preparation and Charisma after Paladin enters Wizard',t=>{
+ const {store,view,context}=configure(t,{legacy:false});
+ const {characterId}=context,classId='paladin',classKey='legacy-paladin';
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ prepareDevotion(view,17);
  view.linkMulticlass(mutation(view,{version:1,characterId,classId,confirmed:true}));
  const entered=view.enterMulticlass(entryRequest(view,{classId:'wizard',selections:[]}));
  const sources=entered.multiclassProfile.spellSources.filter(row=>row.classKey===classKey);
@@ -2350,6 +2355,140 @@ test('Devotion keeps its oath preparation and Charisma after Paladin enters Wiza
  const restored=view.multiclassCastPlan({...command,ritual:true});
  assert.equal(restored.plan.mode,'manual');
  assert.equal(restored.source,null);
+});
+
+function legacySubclassEntry(t,classId,{level=4,terrain='desert'}={}){
+ const field=configure(t,{legacy:false});
+ const {store,view,context}=field;
+ const {characterId}=context;
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ if(classId==='paladin')prepareDevotion(view,level);
+ else prepareDivine(view,classId,level,{terrain,installCatalog:false});
+ view.linkMulticlass(mutation(view,{version:1,characterId,classId,confirmed:true}));
+ const entered=view.enterMulticlass(entryRequest(view,{classId:'wizard',selections:[]}));
+ const wizardKey=entered.multiclassProfile.classes.find(row=>row.classId==='wizard').key;
+ return {...field,characterId,classKey:'legacy-'+classId,wizardKey};
+}
+
+for(const scenario of [
+ {classId:'druid',subclassId:'druid-land',ability:'wis',circle:3,previous:2,
+  spells:['create-food-and-water','protection-from-energy']},
+ {classId:'cleric',subclassId:'cleric-life',ability:'wis',circle:3,previous:4,
+  spells:['beacon-of-hope','revivify']},
+ {classId:'paladin',subclassId:'paladin-devotion',ability:'cha',circle:2,previous:2,
+  spells:['lesser-restoration','zone-of-truth']},
+]){
+ const {classId,subclassId,ability,circle,previous}=scenario;
+ test(classId+' earns only its own next permanent preparation and preserves it in v16',t=>{
+  const {view,db,characterId,classKey,wizardKey}=legacySubclassEntry(t,classId);
+  const spellIds=scenario.spells.map(slug=>'srd51:2014:spell:'+slug);
+  const keyOfOwn=snapshot=>snapshot.multiclassProfile.spellPreparation.find(row=>row.classKey===classKey);
+  const manual=view.saveMulticlassSpellSource(mutation(view,{version:1,characterId,
+   catalogId:spellIds[0],classKey:wizardKey,sourceKey:null,state:'prepared',agreement:{note:'Synthetic decision'}}));
+  const wizardSource=manual.multiclassSpellSource.sourceKey;
+  const wizardStep=view.raiseMulticlass(raiseRequest(view,{classKey:wizardKey,choice:{kind:'manual'}}));
+  assert.equal(wizardStep.multiclassRaise.review.legacySubclassSpells,undefined);
+  const before=view.read();
+  assert.equal(keyOfOwn(before).alwaysPrepared,previous);
+  const oldPackage=view.exportActive('with-multiclass');
+  assert.equal(oldPackage.schemaVersion,15);
+  assert.equal(marker(db).version,29);
+  const beforeAgreement=before.multiclassProfile.spellAgreements.find(row=>row.sourceKey===wizardSource);
+
+  const forecast=view.multiclassPlan({characterId,expectedRevision:before.revision,selection:{kind:'raise',classKey}}).plan;
+  const sourceKey='class-legacy-subclass-v16-'+classId+'-5';
+  const review={subclassId,grants:spellIds.map(catalogId=>({catalogId,threshold:5,level:circle,sourceKey})),unavailable:[]};
+  assert.deepEqual(forecast.spellChoices.legacySubclassSpells,review);
+  assert.equal(forecast.spellChoices.preparation.before[classId].alwaysPrepared,previous);
+  assert.equal(forecast.spellChoices.preparation.after[classId].alwaysPrepared,previous+2);
+
+  const command=raiseRequest(view,{classKey,choice:{kind:'manual'}});
+  if(classId==='druid'){
+   db.exec("CREATE TRIGGER stop_legacy_subclass_step BEFORE INSERT ON user_changes BEGIN SELECT RAISE(ABORT,'synthetic subclass grant failure'); END");
+   assert.throws(()=>view.raiseMulticlass(command),/synthetic subclass grant failure/);
+   assert.deepEqual(view.read(),before);
+   assert.equal(marker(db).version,29);
+   db.exec('DROP TRIGGER stop_legacy_subclass_step');
+  }
+  const saved=view.raiseMulticlass(command);
+  assert.equal(saved.multiclassRaise.classLevel,5);
+  assert.equal(saved.multiclassRaise.characterLevel,7);
+  assert.deepEqual(saved.multiclassRaise.review.legacySubclassSpells,review);
+  assert.deepEqual(saved.advancement,before.advancement);
+  assert.deepEqual(saved.characterSheet.counters,before.characterSheet.counters);
+  assert.equal(keyOfOwn(saved).ordinaryPrepared,0);
+  assert.equal(keyOfOwn(saved).alwaysPrepared,previous+2);
+  assert.equal(marker(db).version,30);
+  assert.deepEqual(saved.multiclassProfile.spellAgreements.find(row=>row.sourceKey===wizardSource),beforeAgreement);
+  assert.ok(saved.multiclassProfile.spellSources.some(row=>row.catalogId===spellIds[0]&&row.sourceKey===wizardSource&&row.classKey===wizardKey));
+  for(const catalogId of spellIds){
+   assert.equal(saved.spellbook.filter(row=>row.catalogId===catalogId).length,1);
+   const quoted=view.multiclassCastPlan({version:1,characterId,expectedRevision:saved.revision,catalogId,sourceKey});
+   assert.equal(quoted.plan.mode,'slots');
+   assert.equal(quoted.source.ability,ability);
+  }
+  const replay=view.raiseMulticlass(command);
+  assert.equal(replay.replayed,true);
+  assert.deepEqual(replay.multiclassRaise,saved.multiclassRaise);
+  assert.equal(view.read().revision,saved.revision);
+  assert.throws(()=>view.saveMulticlassSpellSource(mutation(view,{version:1,characterId,classKey,
+   catalogId:spellIds[0],sourceKey,state:'known'})),{status:409});
+
+  const file=view.exportActive('with-multiclass');
+  assert.equal(file.schemaVersion,16);
+  assert.equal(file.classSchemaVersion,7);
+  assert.ok(file.spellAgreements.some(row=>row.sourceKey===wizardSource&&row.agreement.scope.codes.includes('class-list-unconfirmed')));
+  const receipt=candidate=>candidate.classGraph.eventReviews.find(row=>row.eventKey===command.mutationId).review;
+  const source=candidate=>candidate.classGraph.spells.find(row=>row.catalogId===spellIds[0]&&row.sourceKey===sourceKey);
+  for(const edit of [
+   candidate=>candidate.schemaVersion=15,
+   candidate=>delete receipt(candidate).legacySubclassSpells,
+   candidate=>receipt(candidate).legacySubclassSpells.grants[0].threshold=7,
+   candidate=>receipt(candidate).legacySubclassSpells.subclassId='wrong-subclass',
+   candidate=>source(candidate).classKey=wizardKey,
+   candidate=>source(candidate).state='known',
+   candidate=>candidate.game.spellbook=candidate.game.spellbook.filter(row=>row.catalogId!==spellIds[1]),
+  ]){
+   const bad=structuredClone(file);
+   edit(bad);
+   assert.throws(()=>parseMulticlassTransfer(bad),{status:422});
+  }
+  const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+  assert.deepEqual(restored.multiclassProfile.spellSources,saved.multiclassProfile.spellSources);
+  assert.deepEqual(restored.multiclassProfile.spellAgreements,saved.multiclassProfile.spellAgreements);
+  assert.deepEqual(view.exportActive('with-multiclass').classGraph,file.classGraph);
+  assert.equal(view.importActive(mutation(view,{destination:'new-campaign',file:oldPackage}))
+   .multiclassProfile.spellPreparation.find(row=>row.classKey===classKey).alwaysPrepared,previous);
+ });
+}
+
+test('Paladin uses his own oath progression at level 17 and a ritual tag does not grant ritual casting',t=>{
+ const {view,classKey,characterId}=legacySubclassEntry(t,'paladin',{level:16});
+ const raised=view.raiseMulticlass(raiseRequest(view,{classKey,choice:{kind:'manual'}}));
+ const commune=raised.multiclassRaise.review.legacySubclassSpells.grants.find(row=>row.catalogId==='srd51:2014:spell:commune');
+ const fields={version:1,characterId,expectedRevision:raised.revision,catalogId:commune.catalogId,sourceKey:commune.sourceKey};
+ assert.equal(raised.spellbook.find(row=>row.catalogId===commune.catalogId).entry.spell.ritual,true);
+ assert.equal(view.multiclassCastPlan(fields).source.ability,'cha');
+ const quote=view.multiclassCastPlan({...fields,ritual:true});
+ assert.equal(quote.plan.mode,'manual');
+ assert.equal(quote.source,null);
+});
+
+test('a later subclass step preserves a missing card warning and counts the remaining grant',t=>{
+ const {view,db,classKey}=legacySubclassEntry(t,'druid');
+ const missing='srd51:2014:spell:create-food-and-water';
+ db.prepare('DELETE FROM catalog_entries WHERE id=?').run(missing);
+ const saved=view.raiseMulticlass(raiseRequest(view,{classKey,choice:{kind:'manual'}}));
+ assert.deepEqual(saved.multiclassRaise.review.legacySubclassSpells.unavailable,[
+  {catalogId:missing,threshold:5,level:3,reason:'spell-card-unconfirmed'},
+ ]);
+ assert.equal(saved.multiclassRaise.review.legacySubclassSpells.grants.length,1);
+ assert.equal(saved.multiclassProfile.spellPreparation.find(row=>row.classKey===classKey).alwaysPrepared,3);
+ assert.equal(saved.spellbook.some(row=>row.catalogId===missing),false);
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,16);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(restored.multiclassProfile.spellSources,saved.multiclassProfile.spellSources);
 });
 
 test('a recorded Mystic Arcanum uses only its own counter and recovers after a long rest',async t=>{

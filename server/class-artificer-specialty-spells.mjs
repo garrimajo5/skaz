@@ -1,5 +1,6 @@
 import {isReviewedCatalogEntry} from './catalog.mjs';
 import {AppError} from './state.mjs';
+import {planPreparedSubclassGrants,validatePreparedSubclassGrants} from './multiclass-prepared-grants.mjs';
 
 const artillerist='artificer-artillerist';
 const srd=name=>'srd51:2014:spell:'+name;
@@ -137,56 +138,20 @@ export function planSpecialtyPreparation(snapshot,previous,next,characterLevel,l
  const {key:classKey,level,subclassId}=specialist;
  const old=specialistClass(previous);
  const before=old?.key===classKey&&old.subclassId===subclassId?old.level:0;
- const gained=available(subclassId,level).filter(rule=>rule.threshold>before);
- if(!gained.length)return null;
-
- const sourceKey=specialtySourceKey(subclassId,eventKey);
- const owned=new Map(snapshot.spellbook.map(row=>[row.catalogId,row.entry]));
- const addCards=[],addSources=[],grants=[],unavailable=[];
- for(const rule of gained){
-  const key=rule.catalogId;
-  const entry=reviewedSpecialtyCard(rule,owned,lookup);
-  const existing=next.spells.find(row=>row.catalogId===key&&row.sourceKey===sourceKey);
-  const reason=existing?'spell-origin-conflict':
-   !entry?'spell-card-unconfirmed':
-   !owned.has(key)&&owned.size+addCards.length>=1000?'spellbook-capacity':
-   next.spells.length+addSources.length>=3000?'spell-source-capacity':null;
-  if(reason){
-   unavailable.push({...rule,reason});
-   continue;
-  }
-  if(!owned.has(key))addCards.push(entry);
-  addSources.push({catalogId:key,sourceKey,classKey,state:'always-prepared'});
-  grants.push({...rule,sourceKey});
- }
- return {addCards,addSources,review:{subclassId,grants,unavailable}};
+ const rules=available(subclassId,level).filter(rule=>rule.threshold>before);
+ return planPreparedSubclassGrants({subclassId,classKey,sourceKey:specialtySourceKey(subclassId,eventKey),rules,
+  spellbook:snapshot.spellbook,spells:next.spells,reviewCard:(rule,owned)=>reviewedSpecialtyCard(rule,owned,lookup)});
 }
-
-const unavailableReasons=new Set(['spell-origin-conflict','spell-card-unconfirmed','spellbook-capacity','spell-source-capacity']);
-const fields=(value,keys)=>value!==null&&typeof value==='object'&&!Array.isArray(value)&&
- Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
 
 export function validateSpecialtySpellReview(review,{event,newClass,subclasses,specialtyChoice}={}){
  const subclassId=review?.subclassId;
  if(!event||event.heroAfter>20||newClass?.classId!=='artificer'||newClass.key!==event.classKey||
    !spellTables.has(subclassId)||
-   !subclasses?.some(row=>row.classKey===event.classKey&&row.subclassId===subclassId&&row.origin==='confirmed')||
-   !fields(review,['subclassId','grants','unavailable'])||
-   !Array.isArray(review.grants)||!Array.isArray(review.unavailable))throw new Error('Invalid specialty spell review');
+   !subclasses?.some(row=>row.classKey===event.classKey&&row.subclassId===subclassId&&row.origin==='confirmed')){
+  throw new Error('Invalid specialty spell review');
+ }
  const before=specialtyChoice?.newlyConfirmed?0:event.classBefore;
  const sourceKey=specialtySourceKey(subclassId,specialtyChoice?.newlyConfirmed?event.key:null);
- const eligible=available(subclassId,event.classAfter).filter(rule=>rule.threshold>before);
- const rules=new Map(eligible.map(rule=>[rule.catalogId,rule]));
- const validate=(row,isGrant)=>{
-  const rule=rules.get(row?.catalogId);
-  if(!rule||!fields(row,['catalogId','threshold','level',isGrant?'sourceKey':'reason'])||
-    row.threshold!==rule.threshold||row.level!==rule.level||
-    (isGrant?row.sourceKey!==sourceKey:!unavailableReasons.has(row.reason))){
-   throw new Error('Invalid specialty spell eligibility');
-  }
-  rules.delete(row.catalogId);
- };
- for(const row of review.grants)validate(row,true);
- for(const row of review.unavailable)validate(row,false);
- if(!eligible.length||rules.size)throw new Error('Missing specialty spell eligibility');
+ const rules=available(subclassId,event.classAfter).filter(rule=>rule.threshold>before);
+ validatePreparedSubclassGrants(review,{subclassId,sourceKey,rules},'specialty');
 }
