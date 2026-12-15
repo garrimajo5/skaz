@@ -16,15 +16,26 @@ export function recognizedSheetClass(className){
  return match?{slug:match.slug,name:match.name.ru}:null;
 }
 
-const classAnnotations=/\([^()]*\)|\[[^\[\]]*\]/gu;
-const classSeparators=/\s+(?:и|and|&)\s+|[/,+;·•\r\n]/iu;
-const classLevelSuffix=/\s*(?:[-–—:]\s*)?(?:(?:уровень|ур\.?|level|lvl\.?)\s+)?\d+(?:-й)?(?:\s*(?:ур\.?|уров(?:ень|ня)|levels?|lvl\.?))?$/iu;
+const classAnnotations=/\([^()[\]]*\)|\[[^()[\]]*\]/gu;
+const classSeparators=/\s+(?:и|and)\s+|[/,+;&·•\r\n]/iu;
+const classLevelSuffix=/\s*(?:[-–—:]\s*)?(?:(?:уровень|ур\.?|level|lvl\.?)\s+)?\d+(?:-(?:й|го))?(?:\s*(?:ур\.?|уров(?:ень|ня)|levels?|lvl\.?))?$/iu;
+
+function withoutClassAnnotations(label){
+ // Remove innermost complete groups first so their separators cannot split the label.
+ let previous;
+ do{
+  previous=label;
+  label=label.replace(classAnnotations,' ');
+ }while(label!==previous);
+ return label;
+}
+
 
 // A free-form label can show that a single-class calculation is inapplicable.
 // Never derive a class level or establish advancement history from that label.
 export function automaticAdvancementRestriction(className){
  if(typeof className!=='string')return null;
- const namedClasses=className.replace(classAnnotations,' ').split(classSeparators).map(part=>{
+ const namedClasses=withoutClassAnnotations(className).split(classSeparators).map(part=>{
   const label=normalizeClassName(part);
   return classAliases.get(label.replace(classLevelSuffix,'').trim());
  }).filter(Boolean);
