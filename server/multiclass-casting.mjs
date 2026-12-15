@@ -1,4 +1,6 @@
 import {AppError} from './state.mjs';
+import {isReviewedCatalogEntry} from './catalog.mjs';
+import {classSpellcastingFacts} from './multiclass-spellcasting.mjs';
 import {previewClassSpellCastCosts} from './multiclass-cast-slots.mjs';
 import {previewClassSpellSourceStats} from './multiclass-spell-origin.mjs';
 import {confirmedClassRows} from './multiclass-preview.mjs';
@@ -57,9 +59,10 @@ export function projectMulticlassCast(snapshot,graph,{catalogId,sourceKey,ritual
   confirmedBindings:usableMulticlassSlotBindings(snapshot,graph)});
  const source=plan.classKey?previewClassSpellSourceStats({...selection,catalogId,
   abilityScores:snapshot.characterStats?.abilities}):null;
- const selected=source?selectedSources.find(row=>row.classKey===plan.classKey&&row.sourceKey===sourceKey&&row.catalogId===catalogId):null;
- const classId=selected?classes.find(row=>row.key===selected.classKey)?.classId:null;
- const warning=selected&&classPreparationListWarning(snapshot,graph,selected,classId,spellEntry?.spell?.level);
+ const selected=selectedSources.find(row=>row.sourceKey===sourceKey&&row.catalogId===catalogId);
+ const chosen=classes.find(row=>row.key===selected?.classKey&&row.confirmed===1);
+ const warning=chosen&&classSpellcastingFacts(chosen)?.ability&&isReviewedCatalogEntry(spellEntry)&&
+  classPreparationListWarning(snapshot,graph,selected,chosen.classId,spellEntry.spell.level);
  const agreed=warning&&snapshot.multiclassProfile?.spellAgreements?.some(row=>
   row.catalogId===catalogId&&row.sourceKey===sourceKey&&row.applies&&row.scope.codes.includes(warning));
  return {plan,source,...(warning?{sourceWarnings:[warning],sourceWarningAccepted:!!agreed}:{}),

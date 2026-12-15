@@ -1576,6 +1576,27 @@ test('an ordinary prepared spell outside the selected class list warns but still
  } finally {reopened.close();}
 });
 
+test('a known class-list warning survives a manual cast plan with an incomplete second class',t=>{
+ const {store,view,context}=configure(t,{legacy:false});
+ const {characterId}=context,classKey='profile-artificer';
+ const catalogId='srd51:2014:spell:magic-missile';
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,level:9}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:null,classes:[
+  {classId:'artificer',level:3},{classId:'wizard',level:null},
+ ]}));
+ const recorded=view.saveMulticlassSpellSource(mutation(view,{version:1,characterId,classKey,
+  catalogId,sourceKey:null,state:'prepared',agreement:{note:'Сверено на вымышленном герое'}}));
+ const sourceKey=recorded.multiclassSpellSource.sourceKey;
+ assert.ok(recorded.multiclassProfile.spellWarnings.some(row=>row.sourceKey===sourceKey&&row.codes.includes('class-list-unconfirmed')));
+ const quote=view.multiclassCastPlan({characterId,expectedRevision:recorded.revision,catalogId,sourceKey});
+ assert.equal(quote.plan.mode,'manual');
+ assert.deepEqual(quote.sourceWarnings,['class-list-unconfirmed']);
+ assert.equal(quote.sourceWarningAccepted,true);
+ assert.equal(quote.source,null);
+ assert.equal(view.read().revision,recorded.revision);
+});
+
 test('Wizard 6 to 7 reconciles a bound fourth-circle counter without losing spent uses',t=>{
  const {view,db,hero}=preparedMulticlass(t);
  const savedCounter={id:'shared-fourth',name:'Обычные 4',current:1,max:2};
