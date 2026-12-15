@@ -171,7 +171,10 @@ export function writeMulticlassRaise(db,characterId,event,review,feat,newClass=n
 }
 
 export function readMulticlassRaiseReceipt(db,characterId,eventKey) {
- const row=db.prepare('SELECT review_json FROM multiclass_event_reviews WHERE character_id=? AND event_key=?')
-  .get(characterId,eventKey);
- return row?{eventKey,review:JSON.parse(row.review_json)}:null;
+ const row=db.prepare(`SELECT e.class_key,e.class_after,e.hero_after,r.review_json
+  FROM multiclass_event_reviews r JOIN multiclass_events e
+   ON e.character_id=r.character_id AND e.event_key=r.event_key
+  WHERE r.character_id=? AND r.event_key=?`).get(characterId,eventKey);
+ return row?{eventKey,classKey:row.class_key,classLevel:row.class_after,characterLevel:row.hero_after,
+  review:JSON.parse(row.review_json)}:null;
 }

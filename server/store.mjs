@@ -479,7 +479,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           markMulticlassStorage(db);
           return current.state;
         },'multiclass-legacy-link');
-        return {...result,multiclassLink:{version:1,classKey:legacyMulticlassClassKey(payload.classId),classId:payload.classId}};
+        return {...result,multiclassLink:{version:1,mutationId:payload.mutationId,
+          classKey:legacyMulticlassClassKey(payload.classId),classId:payload.classId}};
       },
       confirmMulticlass: request => {
         const payload=validateMulticlassBaseline(request);
@@ -499,7 +500,9 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           markMulticlassStorage(db);
           return current.state;
         },'multiclass-confirm');
-        return {...result,multiclassConfirmation:{mutationId:payload.mutationId,firstClassKey:payload.firstClassKey}};
+        const first=payload.classes.find(row=>row.key===payload.firstClassKey);
+        return {...result,multiclassConfirmation:{version:1,mutationId:payload.mutationId,
+          firstClassId:first?.classId??null,firstClassKey:payload.firstClassKey}};
       },
       restMulticlass: request => {
         const payload=validateMulticlassRest(request);
