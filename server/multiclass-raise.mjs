@@ -82,8 +82,10 @@ export function buildMulticlassRaise(current,request,graph,lookup,previewLookup)
    abilityIncreases:choice.kind==='abilities'?choice.increases:null,lookupSpell:previewLookup,
   }).plan;
 
- const canRecordManual=plan.mode==='manual'&&hitPoints.kind==='manual'&&choice.kind==='manual'&&
-  ['character-at-maximum','constitution-unconfirmed'].includes(plan.reason);
+ const canRecordManual=plan.mode==='manual'&&hitPoints.kind==='manual'&&(
+  choice.kind==='manual'&&['character-at-maximum','constitution-unconfirmed'].includes(plan.reason)||
+  choice.kind==='feat'&&plan.reason==='constitution-unconfirmed'&&plan.featChoice
+ );
  if(plan.mode!=='review'&&!canRecordManual) {
   const message={
    'ability-improvement-unverified':'Поправки к характеристикам требуют сверки. Доступен ручной путь.',

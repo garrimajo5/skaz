@@ -92,6 +92,16 @@ export function wizardBookProgression(level){
   : null;
 }
 
+const artificerAbilityImprovementLevels=new Set([4,8,12,16,19]); // Tasha's, Artificer class table.
+
+export function classAbilityImprovementChoice(classId,level){
+ if(!Number.isSafeInteger(level)||level<2||level>20)return null;
+ const available=classId==='artificer'?artificerAbilityImprovementLevels.has(level):
+  classes.get(classId)?.levels[level-1].featuresEn.includes('Ability Score Improvement');
+ const kind='ability-score-improvement-or-feat';
+ return available?{id:classId+':'+level+':'+kind,kind,count:1,required:true}:null;
+}
+
 export function previewClassLevel(step){
  const {classId,fromLevel,toLevel,constitution,previousConstitution=constitution,hpMethod='fixed',hpRoll=null}=step;
  const characterLevel=Object.hasOwn(step,'characterLevel')?step.characterLevel:fromLevel;
@@ -103,7 +113,8 @@ export function previewClassLevel(step){
  const choices=[];
  const add=(id,count,required=true)=>choices.push({id:classId+':'+toLevel+':'+id,kind:id,count,required});
  if(toLevel===after.subclassLevel)add('subclass',1);
- if(b.featuresEn.includes('Ability Score Improvement'))add('ability-score-improvement-or-feat',1);
+ const abilityChoice=classAbilityImprovementChoice(classId,toLevel);
+ if(abilityChoice)choices.push(abilityChoice);
  const cantrips=Math.max(0,(b.cantrips||0)-(a.cantrips||0));if(cantrips)add('cantrips',cantrips);
  let known=Math.max(0,(b.spellsKnown||0)-(a.spellsKnown||0));
  if(classId==='bard'&&b.featuresEn.includes('Magical Secrets')){add('magical-secrets',2);known-=2;}

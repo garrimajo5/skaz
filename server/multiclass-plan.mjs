@@ -1,29 +1,16 @@
 import ProfileRules from '../client/profile-rules.js';
 import {
- applyAbilityScoreIncreases, classProgression, normalizeAbilityIncreases, previewAdvancementHitPoints, previewClassLevel, recognizedSheetClass,
+ applyAbilityScoreIncreases, classAbilityImprovementChoice, classProgression, normalizeAbilityIncreases, previewAdvancementHitPoints, recognizedSheetClass,
 } from './class-progression.mjs';
 import { previewMulticlassEntry } from './multiclass-entry.mjs';
 import { classLearningRules,classReplacementRule } from './multiclass-class-learning.mjs';
 import { previewPreparationChange, previewSpellcastingLevels, wizardBookChoice } from './multiclass-spellcasting.mjs';
 
-const artificerAsiLevels=new Set([4,8,12,16,19]); // Tasha's, Artificer class table.
-const asiKind='ability-score-improvement-or-feat';
 const canonicalClass=id=>typeof id==='string'&&recognizedSheetClass(id)?.slug===id;
 const confirmedRow=row=>row?.confirmed===1&&typeof row.key==='string'&&Boolean(row.key.trim())&&
  canonicalClass(row.classId)&&Number.isSafeInteger(row.level)&&row.level>=1;
 const knownAbility=value=>Number.isSafeInteger(value)&&value>=1&&value<=30;
 const manual=reason=>({mode:'manual',reason});
-
-function featAtStep(classId,classLevel,characterLevel,constitution){
- if(classId==='artificer'){
-  return artificerAsiLevels.has(classLevel.after)?
-   {id:classId+':'+classLevel.after+':'+asiKind,kind:asiKind,count:1,required:true}:null;
- }
- if(classLevel.before===0)return null;
- const plan=previewClassLevel({classId,fromLevel:classLevel.before,toLevel:classLevel.after,characterLevel,constitution});
- return plan.choices.find(choice=>choice.kind===asiKind)??null;
-}
-
 
 /**
  * Compose review facts from one confirmed snapshot. An entry does not allocate
@@ -74,14 +61,15 @@ export function previewMulticlassAdvancement({
  const hasChoices=bookChoice||learning.length||replacement;
  const unableToCalculate=total>=20?'character-at-maximum':
   !knownAbility(baseAbilityScores?.con)?'constitution-unconfirmed':null;
+ const featChoice=existing&&total<20?classAbilityImprovementChoice(classId,classLevel.after):null;
  if(unableToCalculate)return {...manual(unableToCalculate),...(entry?{entry}:{}),
-  ...(hasChoices?{classId,classKey:existing?.key??null,classLevel,spellChoices:{preparation:null,...options}}:{})};
+  ...(hasChoices||featChoice?{classId,classKey:existing?.key??null,classLevel}:{}),
+  ...(hasChoices?{spellChoices:{preparation:null,...options}}:{}),...(featChoice?{featChoice}:{})};
 
  const nextSubclass=nextSubclassId===undefined?{}:{subclassId:nextSubclassId,
   ...(reviewedNextSubclass?{reviewedSubclass:true}:{})};
  const nextClasses=entering?[...classes,{key:entryClassKey,classId,level:1,confirmed:1,...nextSubclass}]:
   classes.map(row=>row===existing?{...row,level:classLevel.after,...nextSubclass}:row);
- const featChoice=featAtStep(classId,classLevel,characterLevel,baseAbilityScores.con);
  let abilities=baseAbilityScores;
  if(abilityIncreases!==null){
   if(!featChoice)return manual('step-has-no-ability-improvement');

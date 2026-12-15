@@ -533,6 +533,43 @@ test('multiclass ASI offers checked feats and the existing profile reports the c
  assert.deepEqual(restored.classFeats,[projected]);
 });
 
+test('manual HP preserves a confirmed feat choice when Constitution is missing',async t=>{
+ const fixture=preparedMulticlass(t);
+ const {store,view,hero}=fixture;
+ const {transport}=await nativeSubclassTransport(t,{...fixture,characterId:hero});
+ const grappler='legacy:2014:mechanic:feat-grappler';
+ const card=reviewedFeatReferences().find(row=>row.id===grappler);
+ store.catalog.importEntries({schemaVersion:1,entries:[card]},{apply:true,withBundledLinks:true});
+ view.saveCharacterStats(mutation(view,{characterId:hero,stats:null}));
+ const before=view.read(),plan=classKey=>transport.multiclassPlan(before.revision,{kind:'raise',classKey});
+ const {plan:available}=await plan('artificer-class');
+ assert.equal(available.reason,'constitution-unconfirmed');
+ assert.equal(available.hitPoints,undefined);
+ assert.ok(available.featChoice);
+ assert.deepEqual(Array.from(available.featOptions,row=>row.id),[grappler]);
+ assert.deepEqual(Array.from(available.featOptions[0].warnings),[]);
+ const {plan:other}=await plan('wizard-class');
+ assert.equal(other.featChoice,undefined);
+ assert.equal(other.featOptions,undefined);
+ const choice={kind:'feat',feat:{catalogId:grappler}};
+ for(const fields of [{choice},{classKey:'wizard-class',hitPoints:{kind:'manual',maximum:46},choice}]){
+  await assert.rejects(transport.sendMulticlass(JSON.stringify(raiseRequest(view,fields)),'raise'),{status:409});
+ }
+ assert.deepEqual(view.read(),before);
+ const request=JSON.stringify(raiseRequest(view,{hitPoints:{kind:'manual',maximum:46},choice}));
+ const saved=await transport.sendMulticlass(request,'raise');
+ assert.equal(saved.state.maxHp,46);
+ assert.equal(saved.state.hp,before.state.hp);
+ assert.equal(saved.characterStats,null);
+ assert.equal(saved.multiclassRaise.review.hitPointMethod,'manual');
+ assert.deepEqual(saved.multiclassRaise.review.warnings,['constitution-unconfirmed']);
+ assert.equal(saved.multiclassRaise.review.agreedWithGm,false);
+ assert.equal(saved.classFeats[0].catalogId,grappler);
+ assert.equal((await transport.sendMulticlass(request,'raise')).replayed,true);
+ const file=view.exportActive('with-multiclass');
+ assert.deepEqual(view.importActive(mutation(view,{destination:'new-campaign',file})).classFeats,saved.classFeats);
+});
+
 test('the ordinary protected step keeps the bound single-class ledger and graph in lockstep',t=>{
  const {view,db,request,context}=configure(t);
  view.linkMulticlass(request);
