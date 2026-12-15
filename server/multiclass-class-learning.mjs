@@ -4,6 +4,7 @@ import {classSpellcastingFacts} from './multiclass-spellcasting.mjs';
 import {AppError} from './state.mjs';
 import {readWizardBookSelections} from './multiclass-wizard-learning.mjs';
 import {retiredLegacySpellIds} from './multiclass-legacy-evidence.mjs';
+import {multiclassSpellSources} from './multiclass-spell-sources.mjs';
 
 const supportedClasses=new Set(['artificer','bard','cleric','druid','ranger','sorcerer','warlock','wizard']);
 const learningKinds=new Set(['cantrips','known-spells']);
@@ -99,7 +100,7 @@ function replacementSources(snapshot,graph,classId,classKey,saved,kind){
   ? [...(legacy.pact?.spells??[]),...legacy.spells.filter(row=>row.choiceId.endsWith(':mystic-arcanum')).map(row=>row.catalogId)]
   : []);
  const byId=new Map();
- for(const source of graph.spells){
+ for(const source of multiclassSpellSources(snapshot,graph)){
   if(source.classKey!==classKey||source.state!=='known'||fixed.has(source.catalogId))continue;
   const card=saved.get(source.catalogId);
   if((cantrip?card?.spell?.level===0:card?.spell?.level>0)&&isReviewedCatalogEntry(card)){
@@ -211,7 +212,7 @@ export function prepareClassLearning({current,graph,classId,event,selection={},r
   return {kind,choices,warnings:warning?[warning]:[],...(isReplacement(kind)?
    {replaces:{catalogId:removeSource.catalogId,sourceKey:removeSource.sourceKey}}:{})};
  });
- return {review,addCards,addSources,removeSource};
+ return {review,addCards,addSources,removeSource:removeSource?.legacyLearned?null:removeSource};
 }
 
 export function validateClassLearningReview(review,event,newClass,sources){

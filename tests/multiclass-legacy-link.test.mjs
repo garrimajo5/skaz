@@ -1959,6 +1959,43 @@ function legacyWarlock(t,pact,level,{replaceBook=false,knownRitual=null}={}){
 }
 
 
+test('a verified legacy known spell can be replaced without affecting another class or resurfacing on import',t=>{
+ const {view,context}=legacyWarlock(t,'blade',4);
+ const {characterId}=context,classKey='legacy-warlock';
+ const initial=view.read(),wizard=initial.multiclassProfile.classes.find(row=>row.classId==='wizard');
+ const origin=initial.multiclassProfile.spellSources.find(row=>row.classKey===classKey&&row.legacyLearned?.kind==='known-spells');
+ const {catalogId,sourceKey}=origin;
+ const wizardSource=view.saveMulticlassSpellSource(mutation(view,{version:1,characterId,catalogId,
+  classKey:wizard.key,sourceKey:null,state:'prepared'})).multiclassSpellSource.sourceKey;
+ const before=view.read(),plan=view.multiclassPlan({characterId,expectedRevision:before.revision,
+  selection:{kind:'raise',classKey}}).plan;
+ assert.ok(plan.spellChoices.replacement.fromOptions.some(row=>row.catalogId===catalogId&&row.sourceKey===sourceKey));
+ assert.ok(!plan.spellChoices.replacement.fromOptions.some(row=>row.sourceKey===wizardSource));
+ const newCatalogId=plan.spellChoices.replacement.options.find(row=>!row.alreadyInCabinet).catalogId;
+ const newKnown=plan.spellChoices.learning.find(group=>group.kind==='known-spells').options
+  .find(row=>!row.alreadyInCabinet&&row.catalogId!==newCatalogId).catalogId;
+ const command=raiseRequest(view,{classKey,choice:{kind:'manual'},spellSelections:{'known-spells':[newKnown]},
+  spellReplacement:{catalogId,sourceKey,newCatalogId}});
+ const saved=view.raiseMulticlass(command);
+ const replacement=saved.multiclassRaise.review.classLearning.find(row=>row.kind==='replace-known-spell');
+ assert.deepEqual(replacement.replaces,{catalogId,sourceKey});
+ assert.equal(replacement.choices[0].catalogId,newCatalogId);
+ assert.ok(!saved.multiclassProfile.spellSources.some(row=>row.classKey===classKey&&row.catalogId===catalogId));
+ assert.ok(saved.multiclassProfile.spellSources.some(row=>row.sourceKey===wizardSource&&row.classKey===wizard.key));
+ assert.ok(saved.spellbook.some(row=>row.catalogId===catalogId));
+ assert.equal(view.raiseMulticlass(command).replayed,true);
+ assert.equal(view.read().revision,saved.revision);
+
+ const savedFile=view.exportActive('with-multiclass');
+ assert.equal(savedFile.schemaVersion,11);
+ assert.equal(savedFile.classSchemaVersion,7);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file:savedFile}));
+ assert.deepEqual(restored.multiclassProfile.spellSources,saved.multiclassProfile.spellSources);
+ const forecast=view.multiclassPlan({characterId:restored.context.characterId,expectedRevision:restored.revision,
+  selection:{kind:'raise',classKey}}).plan;
+ assert.ok(!forecast.spellChoices.replacement.fromOptions.some(row=>row.catalogId===catalogId));
+});
+
 test('a linked Pact of the Chain grants only its own verified familiar ritual source',async t=>{
  const {store,view,context,after}=legacyWarlock(t,'chain',3);
  const characterId=context.characterId,catalogId=FIND_FAMILIAR_ID;
@@ -2234,6 +2271,22 @@ test('Magical Secrets give Bard rituals an independent Charisma source and disti
  assert.equal((await quote(additional,keys.additional)).plan.mode,'manual');
  assert.equal((await quote(additional,origins.get(additional).sourceKey)).source.ability,'cha');
  assert.equal((await quote(additional,keys.wizard)).source.ability,'int');
+
+ const hero=transferred.context.characterId,classKey='legacy-bard';
+ const plan=view.multiclassPlan({characterId:hero,expectedRevision:view.read().revision,selection:{kind:'raise',classKey}}).plan;
+ const newCatalogId=plan.spellChoices.replacement.options.find(row=>!row.alreadyInCabinet).catalogId;
+ const newKnown=plan.spellChoices.learning?.find(group=>group.kind==='known-spells')?.options
+  .find(row=>!row.alreadyInCabinet&&row.catalogId!==newCatalogId).catalogId;
+ view.raiseMulticlass(raiseRequest(view,{classKey,choice:{kind:'manual'},
+  ...(newKnown?{spellSelections:{'known-spells':[newKnown]}}:{}),
+  spellReplacement:{catalogId:ordinary,sourceKey:keys.ordinary,newCatalogId}}));
+ const reacquired=view.saveMulticlassSpellSource(mutation(view,{version:1,characterId:hero,catalogId:ordinary,
+  classKey,sourceKey:null,state:'known'})).multiclassSpellSource.sourceKey;
+ assert.equal((await quote(ordinary,reacquired)).plan.notice,'class-ritual-unconfirmed');
+ assert.equal((await quote(additional,origins.get(additional).sourceKey)).source.grant,'additional-magical-secrets');
+ const reacquiredFile=view.exportActive('with-multiclass');
+ const recovered=view.importActive(mutation(view,{destination:'new-campaign',file:reacquiredFile}));
+ assert.equal((await quote(ordinary,reacquired,recovered)).plan.notice,'class-ritual-unconfirmed');
 });
 
 test('the Desert Circle keeps its off-list ritual, own ability and preparation after a class split and transfer',t=>{
