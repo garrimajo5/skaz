@@ -162,7 +162,7 @@ export function projectClassSpellSettings(snapshot,graph) {
   .map(row=>[row.catalogId,row.entry]));
  const leveled=sources.map(row=>({...row,spellLevel:checked.get(row.catalogId)?.spell.level}));
  const classes=confirmedClassRows(snapshot,graph);
- const knowledge=projectSpellKnowledge(classes,leveled,graph,snapshot.advancement);
+ const knowledge=projectSpellKnowledge(classes,leveled,graph,snapshot);
  const facts=new Map(),preparation=[];
  for(const row of classes) {
   const prepared=classPreparationFacts(row,leveled,snapshot.characterStats?.abilities);

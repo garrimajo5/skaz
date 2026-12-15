@@ -140,7 +140,7 @@ function rangerStudySources(graph,classKey){
  return known;
 }
 
-export function projectSpellKnowledge(classes,spellSources,graph,legacy){
+export function projectSpellKnowledge(classes,spellSources,graph,{advancement:legacy,spellbook}){
  const knowledge=projectArchetypeKnowledge(classes,spellSources);
  for(const ranger of classes){
   const {key:classKey,classId,level,confirmed}=ranger;
@@ -165,6 +165,10 @@ export function projectSpellKnowledge(classes,spellSources,graph,legacy){
     !(hasLegacyHunter&&catalogId===feyReinforcementsSpell);
    if(spellLevel==null||!ordinarySource&&(!isReviewedBaseClassSpell(classId,catalogId)||possibleBonus))pending.add(catalogId);
    else known.add(catalogId);
+  }
+  // A local edit can hide a retained ledger source. Keep its saved card visible as unconfirmed.
+  for(const {catalogId} of spellbook){
+   if(legacyKnown.has(catalogId))pending.add(catalogId);
   }
   for(const id of known)pending.delete(id);
   const limit=classProgression(classId,level).progression.spellsKnown;

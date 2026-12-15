@@ -3026,7 +3026,7 @@ test('third caster school grants match the 2014 table at every own level',()=>{
 
 test('Ranger knowledge retains a linked study receipt when a manual source hides its projection',async t=>{
  const fixture=configure(t,{legacy:false});
- const {store,view,context}=fixture,characterId=context.characterId;
+ const {store,view,context,db}=fixture,characterId=context.characterId;
  store.catalog.installBundled({version:store.catalog.previewBundled().version});
  const {call,transport}=await nativeSubclassTransport(t,{...fixture,characterId});
  const spell=name=>'srd51:2014:spell:'+name;
@@ -3045,6 +3045,13 @@ test('Ranger knowledge retains a linked study receipt when a manual source hides
  const entered=view.enterMulticlass(entryRequest(view,{classId:'wizard',selections:[]}));
  const expected=[{classKey,spells:{count:3,limit:3,overLimit:0},cantrips:null,unconfirmed:0}];
  assert.deepEqual(entered.multiclassProfile.spellKnowledge,expected);
+ const card=entered.spellbook.find(row=>row.catalogId===speak).entry;
+ const changeCard=db.prepare('UPDATE character_spells SET entry_json=? WHERE character_id=? AND catalog_id=?');
+ changeCard.run(JSON.stringify({...card,text:card.text+' Личная формулировка.'}),characterId,speak);
+ assert.deepEqual(view.read().multiclassProfile.spellKnowledge,[
+  {classKey,spells:{count:2,limit:3,overLimit:0},cantrips:null,unconfirmed:1},
+ ]);
+ changeCard.run(JSON.stringify(card),characterId,speak);
  const response=await call('/api/class-advancement/multiclass-spell-source',{
   method:'POST',headers:{'Content-Type':'application/json','X-Skaz-View':windowName,'X-Skaz-Identity':player,
    'X-Skaz-Client':'local-v1'},
@@ -3068,7 +3075,7 @@ test('Ranger knowledge uses only active study receipts and bounds a Fey Wanderer
  const legacy={classId:'ranger',level:11,subclass:{id:'ranger-hunter'},
   spells:[{catalogId:speak,choiceId:'ranger:2:known-spells',acquiredLevel:2}]};
  const graph={classes,events:[{classKey,key:'replacement',heroAfter:11}],eventReviews:[]};
- const counts=(ledger,history=graph)=>projectSpellKnowledge(classes,sources,history,ledger)
+ const counts=(ledger,history=graph)=>projectSpellKnowledge(classes,sources,history,{advancement:ledger,spellbook:sources})
   .map(({spells:{count},unconfirmed})=>[count,unconfirmed]);
  assert.deepEqual(counts(null),[[0,2]]);
  assert.deepEqual(counts({...legacy,level:10}),[[0,2]]);
