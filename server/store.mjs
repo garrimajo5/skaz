@@ -165,8 +165,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     const classFeats = advancementFeats(advancement);
     const classGraph=multiclassRead&&userId&&hasMulticlassProfile(db,context.character.id)?
       readMulticlassGraph(db,context.character.id):null;
-    const multiclassProfile=classGraph&&projectMulticlassProfile(classGraph);
     const evidence={advancement,characterSheet,characterStats,spellbook};
+    const multiclassProfile=classGraph&&projectMulticlassProfile(classGraph,evidence);
     const slotWarnings=multiclassProfile?multiclassSlotWarnings(evidence,classGraph):[];
     const spellSettings=multiclassProfile?projectClassSpellSettings(evidence,classGraph):null;
     const skillLevel=multiclassProfile?.entryTraining.length?characterSheet?.level:advancement?.level;

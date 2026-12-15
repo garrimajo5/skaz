@@ -3,6 +3,9 @@ import { isReviewedCatalogEntry } from './catalog.mjs';
 import { classProgression,spellChoiceOptions } from './class-progression.mjs';
 import { previewMulticlassAdvancement } from './multiclass-plan.mjs';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
+import { activeInvocationOrigins } from './class-invocations.mjs';
+import { firstReviewedEntry } from './multiclass-legacy-evidence.mjs';
+import { previewAttackAction2014,previewSharedChannelDivinity,previewUnarmoredDefenseSource } from './multiclass-combat-rules.mjs';
 
 export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph,{hpMethod,hpRoll,abilityIncreases,lookupSpell}={}) {
  if(snapshot.context.characterId!==characterId||snapshot.revision!==expectedRevision){
@@ -24,6 +27,16 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  });
  if(plan.spellChoices?.bookChoice&&lookupSpell) {
   plan.spellChoices.bookOptions=projectWizardBookOptions(snapshot,graph,plan,lookupSpell);
+ }
+ if(plan.mode==='review'){
+  const legacy=snapshot.advancement,legacyClassKey=legacyFeatureKey(classes,graph,legacy);
+  const enteringClassId=selection.kind==='enter'?plan.classId:null;
+  const after=enteringClassId?[...classes,{classId:enteringClassId,level:1,confirmed:1}]:
+   classes.map(row=>row.key===plan.classKey?{...row,level:plan.classLevel.after}:row);
+  plan.features={
+   before:projectCombatFacts(classes,graph,plan.characterLevel.before,legacy,{legacyClassKey}),
+   after:projectCombatFacts(after,graph,plan.characterLevel.after,legacy,{legacyClassKey,enteringClassId}),
+  };
  }
  const notices=classes.filter(row=>row.confirmed===1&&['fighter','rogue'].includes(row.classId)&&row.subclassId&&
   Number.isSafeInteger(row.level)&&row.level<classProgression(row.classId,1).subclassLevel)
@@ -69,7 +82,53 @@ export function confirmedClassRows(snapshot,graph) {
  return graph.classes.map(row=>({...row,subclassId:subclasses.get(row.key)??null}));
 }
 
-export function projectMulticlassProfile(graph) {
+const defensiveClasses=new Set(['barbarian','monk']);
+
+function firstUnarmoredDefenseClass(classes,graph,enteringClassId){
+ const candidates=classes.filter(row=>defensiveClasses.has(row.classId));
+ if(candidates.length!==2)return null;
+ if(defensiveClasses.has(enteringClassId))return candidates.find(row=>row.classId!==enteringClassId).classId;
+ const initial=candidates.find(row=>row.key===graph.firstClassKey);
+ if(initial)return initial.classId;
+ const reviewedEntries=new Set((graph.eventReviews??[]).filter(row=>row.review.entry).map(row=>row.eventKey));
+ const acquisitions=new Map(graph.events.filter(event=>reviewedEntries.has(event.key))
+  .map(event=>[event.classKey,event.heroAfter]));
+ const [left,right]=candidates;
+ const earlier=acquisitions.get(left.key),later=acquisitions.get(right.key);
+ // A confirmed new-class event makes a class without a new-class event part of the preceding baseline.
+ if(earlier===undefined&&later===undefined)return null;
+ return (earlier??0)<(later??0)?left.classId:right.classId;
+}
+
+function projectCombatFacts(classes,graph,level,legacy,{enteringClassId=null,legacyClassKey=null}={}){
+ if(classes.some(row=>row.confirmed!==1||!row.classId||!Number.isSafeInteger(row.level))||
+   classes.reduce((sum,row)=>sum+row.level,0)!==level||level>20) {
+  return {mode:'manual',notice:'class-levels-unconfirmed'};
+ }
+ const featureRows=classes.map(row=>row.key===legacyClassKey&&legacy?.subclass?.id
+  ? {...row,subclassId:legacy.subclass.id} : row);
+ const byClass=new Map(featureRows.map(row=>[row.classId,row]));
+ const confirmedPact=legacyClassKey&&legacy?.classId==='warlock'&&[4,14].includes(legacy.version);
+ const hasThirstingBlade=confirmedPact
+  ? activeInvocationOrigins(legacy.invocations,legacy).some(row=>row.id==='thirsting-blade') : null;
+ const firstSource=firstUnarmoredDefenseClass(classes,graph,enteringClassId);
+ return {mode:'review',
+  channelDivinity:previewSharedChannelDivinity({clericLevel:byClass.get('cleric')?.level??0,paladinLevel:byClass.get('paladin')?.level??0}),
+  unarmoredDefense:previewUnarmoredDefenseSource({hasBarbarian:byClass.has('barbarian'),hasMonk:byClass.has('monk'),firstSource}),
+  attackAction:{
+   standard:previewAttackAction2014({classes:featureRows,scope:'normal',hasThirstingBlade}),
+   oneWeapon:previewAttackAction2014({classes:featureRows,scope:'one-weapon',hasThirstingBlade}),
+  },
+ };
+}
+
+function legacyFeatureKey(classes,graph,legacy){
+ const known=firstReviewedEntry(graph);
+ return classes.find(row=>row.confirmed===1&&row.classId===legacy?.classId&&
+  (row.level===legacy.level||known&&row.level>=legacy.level))?.key??null;
+}
+
+export function projectMulticlassProfile(graph,snapshot) {
  if(!graph.classes.length)return null;
  const events=new Map(graph.events.map(event=>[event.key,event]));
  const entryTraining=(graph.eventReviews??[]).flatMap(({eventKey,review})=>{
@@ -77,6 +136,9 @@ export function projectMulticlassProfile(graph) {
   const event=events.get(eventKey);
   return event?[{eventKey,classKey:event.classKey,heroLevel:event.heroAfter,...review.entry,agreedWithGm:review.agreedWithGm}]:[];
  }).sort((left,right)=>left.heroLevel-right.heroLevel);
+ const classes=confirmedClassRows(snapshot,graph),legacy=snapshot.advancement;
+ const features=projectCombatFacts(classes,graph,snapshot.characterSheet?.level,legacy,
+  {legacyClassKey:legacyFeatureKey(classes,graph,legacy)});
  return {classes:graph.classes,firstClassKey:graph.firstClassKey,entryTraining,
-  spellSources:graph.spells,slotBindings:graph.slotBindings??[]};
+  spellSources:graph.spells,slotBindings:graph.slotBindings??[],features};
 }
