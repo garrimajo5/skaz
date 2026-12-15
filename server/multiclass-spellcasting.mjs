@@ -8,7 +8,7 @@ const wizardSpellList=new Set(spellChoiceOptions('wizard',20,'spellbook-spells')
 
 export const classPreparesSpells=classId=>preparedClasses.has(classId);
 export const isOrdinaryClassSpellState=state=>['known','prepared','always-prepared'].includes(state);
-export const isReviewedWizardBookSpell=catalogId=>wizardSpellList.has(catalogId);
+export const isSrdWizardBookSpell=catalogId=>wizardSpellList.has(catalogId);
 const subclassRules = {
  fighter:{thirdCaster:'fighter-eldritch-knight',nonCasters:['fighter-champion','fighter-battle-master']},
  rogue:{thirdCaster:'rogue-arcane-trickster',nonCasters:['rogue-thief','rogue-assassin']},

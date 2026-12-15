@@ -1,5 +1,6 @@
 import { AppError } from './state.mjs';
-import { isReviewedCatalogEntry } from './catalog.mjs';
+import { isReviewedCatalogEntry, reviewedBaseClassSpellOptions } from './catalog.mjs';
+import { expandedWizardBookScope } from './multiclass-wizard-learning.mjs';
 import { spellChoiceOptions } from './class-progression.mjs';
 import { previewMulticlassAdvancement } from './multiclass-plan.mjs';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
@@ -16,7 +17,7 @@ import { multiclassSpellSources } from './multiclass-spell-sources.mjs';
 import { planLegacySubclassStep,projectLegacySubclassReconciliation } from './multiclass-subclass-progression.mjs';
 import { boundChannelDivinity,previewAttackAction2014,previewChannelDivinityClasses,previewUnarmoredDefenseSource } from './multiclass-combat-rules.mjs';
 
-export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph,{hpMethod,hpRoll,abilityIncreases,lookupSpell,expandedArchetypeCatalog=false}={}) {
+export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph,{hpMethod,hpRoll,abilityIncreases,lookupSpell,expandedWizardCatalog=false}={}) {
  if(snapshot.context.characterId!==characterId||snapshot.revision!==expectedRevision){
   throw new AppError(409,'Герой или ревизия изменились');
  }
@@ -88,13 +89,13 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
    ...(nativeSpells?{nativeSubclassSpells:nativeSpells.review}:{}),...(nativeCantrip?{nativeLandCantrip:nativeCantrip.review}:{})};
  }
  if(plan.spellChoices?.bookChoice&&lookupSpell) {
-  plan.spellChoices.bookOptions=projectWizardBookOptions(snapshot,graph,plan,lookupSpell);
+  plan.spellChoices.bookOptions=projectWizardBookOptions(snapshot,graph,plan,lookupSpell,expandedWizardCatalog);
  }
  if(plan.spellChoices?.learning&&lookupSpell){
-  plan.spellChoices.learning=projectClassLearningOptions(snapshot,graph,plan,lookupSpell,expandedArchetypeCatalog);
+  plan.spellChoices.learning=projectClassLearningOptions(snapshot,graph,plan,lookupSpell,expandedWizardCatalog);
  }
  if(plan.spellChoices?.replacement&&lookupSpell){
-  plan.spellChoices.replacement=projectClassReplacementOptions(snapshot,graph,plan,lookupSpell,expandedArchetypeCatalog);
+  plan.spellChoices.replacement=projectClassReplacementOptions(snapshot,graph,plan,lookupSpell,expandedWizardCatalog);
  }
  if(plan.mode==='review'){
   const legacy=snapshot.advancement,legacyClassKey=legacyFeatureKey(classes,graph,legacy);
@@ -109,7 +110,7 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  return {characterId:snapshot.context.characterId,revision:snapshot.revision,plan,...(notices.length?{notices}:{})};
 }
 
-function projectWizardBookOptions(snapshot,graph,plan,lookupSpell) {
+function projectWizardBookOptions(snapshot,graph,plan,lookupSpell,expanded) {
  const own=new Set(graph.spells.filter(row=>plan.classKey!==null&&row.classKey===plan.classKey&&['book','known','prepared'].includes(row.state))
   .map(row=>row.catalogId));
  const legacy=snapshot.advancement;
@@ -117,8 +118,10 @@ function projectWizardBookOptions(snapshot,graph,plan,lookupSpell) {
  const saved=new Map(snapshot.spellbook.map(row=>[row.catalogId,row.entry]));
  const options=[];
  let missing=0;
- for(const {spellId,level} of spellChoiceOptions('wizard',plan.classLevel.after,'spellbook-spells')){
-  if(own.has(spellId))continue;
+ const list=expanded?reviewedBaseClassSpellOptions('wizard'):spellChoiceOptions('wizard',plan.classLevel.after,'spellbook-spells');
+ const {maximumCircle}=plan.spellChoices.bookChoice;
+ for(const {spellId,level} of list){
+  if(level<1||level>maximumCircle||own.has(spellId))continue;
   const entry=saved.get(spellId)??lookupSpell(spellId);
   if(entry?.id!==spellId||entry.kind!=='spell'||entry.spell.level!==level||!isReviewedCatalogEntry(entry)) {
    missing++;
@@ -126,7 +129,7 @@ function projectWizardBookOptions(snapshot,graph,plan,lookupSpell) {
   }
   options.push({catalogId:spellId,level,name:{ru:entry.name.ru,en:entry.name.en},alreadyInCabinet:saved.has(spellId)});
  }
- return {scope:'srd51',options,missing};
+ return {scope:expanded?expandedWizardBookScope:'srd51',options,missing};
 }
 
 export function hasCoherentMulticlassLevel(snapshot,classes) {

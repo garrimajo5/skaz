@@ -1,6 +1,6 @@
 import {AppError} from './state.mjs';
-import {isReviewedCatalogEntry} from './catalog.mjs';
-import {isReviewedWizardBookSpell,wizardBookChoice} from './multiclass-spellcasting.mjs';
+import {isReviewedBaseClassSpell,isReviewedCatalogEntry} from './catalog.mjs';
+import {isSrdWizardBookSpell,wizardBookChoice} from './multiclass-spellcasting.mjs';
 
 const catalogId=value=>typeof value==='string'&&/^[a-z0-9][a-z0-9:._-]{2,119}$/u.test(value);
 const exact=(value,fields)=>value&&typeof value==='object'&&!Array.isArray(value)&&
@@ -9,11 +9,21 @@ const bookStates=['book','known','prepared'];
 const warningCodes=['already-in-book','spell-card-unconfirmed','class-list-unconfirmed','above-own-class-circle'];
 
 export const wizardLevelSourceKey=eventKey=>'level-book-'+eventKey;
+export const expandedWizardBookScope='wizard-2014';
+export const usesExpandedWizardBooks=graph=>graph.eventReviews?.some(({review})=>review.book?.scope===expandedWizardBookScope)===true;
 
-export function wizardLearningWarnings(card,maximumCircle) {
+export function isExpandedWizardBookCard(card){
+ return card?.kind==='spell'&&card.spell?.level>0&&isReviewedBaseClassSpell('wizard',card.id)&&
+  !isSrdWizardBookSpell(card.id)&&isReviewedCatalogEntry(card);
+}
+
+export function wizardLearningWarnings(card,maximumCircle,scope) {
  if(!isReviewedCatalogEntry(card))return ['spell-card-unconfirmed'];
  const warnings=[];
- if(!isReviewedWizardBookSpell(card.id))warnings.push('class-list-unconfirmed');
+ const inList=scope===expandedWizardBookScope
+  ? card.spell.level>0&&isReviewedBaseClassSpell('wizard',card.id)
+  : isSrdWizardBookSpell(card.id);
+ if(!inList)warnings.push('class-list-unconfirmed');
  if(maximumCircle!==null&&card.spell.level>maximumCircle)warnings.push('above-own-class-circle');
  return warnings;
 }
@@ -31,6 +41,7 @@ export function prepareWizardLearning({current,graph,row,event,selection,bookCho
  const legacySpells=new Set(current.advancement?.classId==='wizard'?current.advancement.spells.map(row=>row.catalogId):[]);
  const addCards=[],addSources=[];
  const maximumCircle=bookChoice?.maximumCircle??null;
+ let expanded=false;
  const choices=selection.map(catalogId=>{
   const existing=graph.spells.find(source=>source.catalogId===catalogId&&source.classKey===event.classKey&&bookStates.includes(source.state));
   const card=saved.get(catalogId)??lookup(catalogId);
@@ -40,9 +51,11 @@ export function prepareWizardLearning({current,graph,row,event,selection,bookCho
   }
   const trusted=isReviewedCatalogEntry(card);
   if(!saved.has(catalogId)&&!trusted)throw new AppError(404,'Проверенное заклинание не найдено');
+  const fromSupplement=isExpandedWizardBookCard(card);
+  if(fromSupplement)expanded=true;
   const warnings=[
    ...(existing||legacySpells.has(catalogId)?['already-in-book']:[]),
-   ...wizardLearningWarnings(card,maximumCircle),
+   ...wizardLearningWarnings(card,maximumCircle,fromSupplement?expandedWizardBookScope:undefined),
   ];
   const sourceKey=existing?.sourceKey??wizardLevelSourceKey(event.key);
   if(!existing){
@@ -58,14 +71,16 @@ export function prepareWizardLearning({current,graph,row,event,selection,bookCho
  const warnings=[];
  if(!bookChoice)warnings.push('book-choice-unverified');
  else if(selection.length!==bookChoice.count)warnings.push('book-choice-count');
- return {review:{maximumCircle,choices,warnings},addCards,addSources};
+ const review={maximumCircle,choices,warnings,...(expanded?{scope:expandedWizardBookScope}:{})};
+ return {review,addCards,addSources};
 }
 
 export function validateWizardLearningReview(review,event,newClass,sources) {
  const choices=review?.choices;
  const rule=event&&wizardBookChoice({before:event.classBefore,after:event.classAfter},event.heroBefore);
  if(!event||newClass?.classId!=='wizard'||newClass.confirmed!==1||newClass.level<event.classAfter||
-   !exact(review,['maximumCircle','choices','warnings'])||
+   !exact(review,['maximumCircle','choices','warnings',...(Object.hasOwn(review??{},'scope')?['scope']:[])])||
+   (Object.hasOwn(review,'scope')&&review.scope!==expandedWizardBookScope)||
    review.maximumCircle!==(rule?.maximumCircle??null)||
    !Array.isArray(choices)||choices.length>8||new Set(choices.map(choice=>choice?.catalogId)).size!==choices.length||
    !Array.isArray(review.warnings)||review.warnings.length>1||

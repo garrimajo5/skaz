@@ -29,7 +29,7 @@ const SkazClassAdvancementTransport=(()=>{
   return plan.classId==='wizard'&&choice.kind==='spellbook-spells'&&
    choice.id==='wizard:'+plan.classLevel.after+':spellbook-spells'&&
    choice.count===(plan.classLevel.after===1?6:2)&&choice.required===true&&
-   group?.scope==='srd51'&&boundedInteger(choice.maximumCircle,1,9)&&
+   ['srd51','wizard-2014'].includes(group?.scope)&&boundedInteger(choice.maximumCircle,1,9)&&
    (circle===undefined||circle===choice.maximumCircle)&&
    boundedInteger(group.missing,0,1000)&&Array.isArray(group.options)&&
    group.options.every(row=>hasText(row?.catalogId)&&hasText(row.name?.ru)&&hasText(row.name?.en)&&
@@ -273,8 +273,8 @@ const SkazClassAdvancementTransport=(()=>{
     throw Error('Герой, сеанс или права изменились. Открой повышение заново.');
    }
   }
-  async function call(path,body,{write=false,expandedArchetypeCatalog=false}={}){
-   check();const response=await request('/api/class-advancement/'+path,{method:body?'POST':'GET',...(body?{body:typeof body==='string'?body:JSON.stringify(body)}:{}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([abort.signal,AbortSignal.timeout(30000)]),headers:{'X-Skaz-View':scope.viewId,'X-Skaz-Client':'local-v1',...(expandedArchetypeCatalog?{'X-Skaz-Class-Spell-Catalog':'wizard-2014'}:{}),...(scope.identity?{'X-Skaz-Identity':scope.identity}:{}),...(body?{'Content-Type':'application/json'}:{})}});
+  async function call(path,body,{write=false,expandedWizardCatalog=false}={}){
+   check();const response=await request('/api/class-advancement/'+path,{method:body?'POST':'GET',...(body?{body:typeof body==='string'?body:JSON.stringify(body)}:{}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([abort.signal,AbortSignal.timeout(30000)]),headers:{'X-Skaz-View':scope.viewId,'X-Skaz-Client':'local-v1',...(expandedWizardCatalog?{'X-Skaz-Class-Spell-Catalog':'wizard-2014'}:{}),...(scope.identity?{'X-Skaz-Identity':scope.identity}:{}),...(body?{'Content-Type':'application/json'}:{})}});
    check(write);
    const value=await response.json().catch(()=>null);
    check(write);
@@ -344,7 +344,7 @@ const SkazClassAdvancementTransport=(()=>{
 
     let value;
     try {
-     value = await call('multiclass-plan?' + params,undefined,{expandedArchetypeCatalog:true});
+     value = await call('multiclass-plan?' + params,undefined,{expandedWizardCatalog:true});
     } catch (error) {
      stillLatest();
      throw error;
