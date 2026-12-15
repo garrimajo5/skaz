@@ -911,6 +911,71 @@ test('a recorded class feature cannot become a slot counter by relabelling it',t
  assert.deepEqual(view.read(),before);
 });
 
+test('class spell changes preserve independent sources, book cards and the reviewed own circle',async t=>{
+ const {store,view,db,hero,after}=preparedMulticlass(t);
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ const shield='srd51:2014:spell:shield', banishment='srd51:2014:spell:banishment';
+ const token=randomUUID().replaceAll('-','').repeat(2);
+ const authenticate=value=>value===token?player:null, publicOrigin='https://multiclass-spell.invalid';
+ const app=createApp(store,{publicOrigin,individualWrites:true,classAdvancement:true,
+  sessions:{authenticate,check:authenticate,login(){},logout(){}}});
+ await new Promise((resolve,reject)=>{
+  app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+ });
+ after.push(async()=>{
+  app.closeAllConnections();
+  await new Promise(resolve=>app.close(resolve));
+ });
+ const call=(input,authenticated=true)=>fetch('http://127.0.0.1:'+app.address().port+'/api/class-advancement/multiclass-spell-source',
+  {method:'POST',body:JSON.stringify(input),headers:{Origin:publicOrigin,'Content-Type':'application/json',
+   'X-Skaz-View':windowName,'X-Skaz-Client':'local-v1','X-Skaz-Identity':player,
+   ...(authenticated?{Cookie:'__Host-skaz-session='+token}:{})}});
+ const source=(fields={})=>mutation(view,{version:1,characterId:hero,catalogId:shield,classKey:'wizard-class',
+  sourceKey:null,state:'prepared',...fields});
+ const prepare=source();
+ assert.equal((await call(prepare,false)).status,401);
+ const before=view.read();
+ sqliteFailure(db,true);
+ assert.equal((await call(prepare)).status,500);
+ assert.deepEqual(view.read(),before);
+ assert.equal(db.prepare('SELECT 1 FROM spell_changes WHERE mutation_id=?').get(prepare.mutationId),undefined);
+ sqliteFailure(db,false);
+
+ const prepared=await call(prepare);
+ assert.equal(prepared.status,200,await prepared.clone().text());
+ const saved=await prepared.json(),wizardKey=saved.multiclassSpellSource.sourceKey;
+ assert.equal(saved.spellbook[0].catalogId,shield);
+ assert.equal(saved.multiclassProfile.spellPreparation.find(row=>row.classKey==='wizard-class').ordinaryPrepared,1);
+ assert.equal((await (await call(prepare)).json()).replayed,true);
+ assert.equal((await call(source({classKey:'artificer-class',sourceKey:wizardKey}))).status,409);
+ const art=await (await call(source({classKey:'artificer-class',state:'always-prepared'}))).json();
+ const artKey=art.multiclassSpellSource.sourceKey;
+ assert.equal(art.multiclassProfile.spellPreparation.find(row=>row.classKey==='artificer-class').alwaysPrepared,1);
+ assert.equal(art.multiclassProfile.spellPreparation.find(row=>row.classKey==='artificer-class').ordinaryPrepared,0);
+ const moved=await (await call(source({sourceKey:wizardKey,state:'book'}))).json();
+ assert.equal(moved.spellbook[0].status,'prepared');
+ assert.equal(moved.multiclassProfile.spellPreparation.find(row=>row.classKey==='wizard-class').ordinaryPrepared,0);
+ assert.deepEqual(moved.multiclassProfile.spellSources.map(row=>[row.classKey,row.state]).sort(),
+  [['artificer-class','always-prepared'],['wizard-class','book']]);
+ assert.equal(view.multiclassCastPlan({version:1,characterId:hero,expectedRevision:moved.revision,
+  catalogId:shield,sourceKey:wizardKey}).plan.mode,'manual');
+ assert.equal(view.multiclassCastPlan({version:1,characterId:hero,expectedRevision:moved.revision,
+  catalogId:shield,sourceKey:artKey}).plan.mode,'slots');
+ assert.throws(()=>view.setSpell(mutation(view,{characterId:hero,catalogId:shield,status:'remove'})),{status:409});
+ const above=await call(source({catalogId:banishment}));
+ assert.equal(above.status,200,await above.clone().text());
+ const raisedCircle=await above.json();
+ assert.deepEqual(raisedCircle.multiclassProfile.spellWarnings.find(row=>row.catalogId===banishment).codes,
+  ['above-own-class-circle']);
+ assert.equal(raisedCircle.characterSheet.level,9);
+ assert.deepEqual(raisedCircle.state,before.state);
+ const book=view.exportActive('with-multiclass');
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file:book}));
+ assert.deepEqual(restored.multiclassProfile.spellSources,raisedCircle.multiclassProfile.spellSources);
+ assert.deepEqual(restored.multiclassProfile.spellPreparation,raisedCircle.multiclassProfile.spellPreparation);
+ assert.deepEqual(view.exportActive('with-multiclass').classGraph,book.classGraph);
+});
+
 function sqliteFailure(db,enabled) {
  db.exec(enabled?
   "CREATE TRIGGER stop_multiclass_baseline BEFORE INSERT ON user_changes BEGIN SELECT RAISE(ABORT,'synthetic composition failure'); END":

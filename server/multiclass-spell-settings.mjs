@@ -38,7 +38,8 @@ export function checkMulticlassSpellSettings(snapshot,graph,settings) {
 export function projectClassSpellSettings(snapshot,graph) {
  const sources=graph.spells;
  if(!sources.length)return {warnings:[],preparation:[]};
- const checked=new Map(snapshot.spellbook.filter(row=>isReviewedCatalogEntry(row.entry))
+ const savedIds=new Set(sources.map(row=>row.catalogId));
+ const checked=new Map(snapshot.spellbook.filter(row=>savedIds.has(row.catalogId)&&isReviewedCatalogEntry(row.entry))
   .map(row=>[row.catalogId,row.entry.spell.level]));
  const leveled=sources.map(row=>({...row,spellLevel:checked.get(row.catalogId)}));
  const facts=new Map(),preparation=[];
