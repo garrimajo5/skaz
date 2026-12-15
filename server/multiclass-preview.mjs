@@ -2,6 +2,7 @@ import { AppError } from './state.mjs';
 import { isReviewedCatalogEntry } from './catalog.mjs';
 import { classProgression } from './class-progression.mjs';
 import { previewMulticlassAdvancement } from './multiclass-plan.mjs';
+import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
 
 export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph) {
  if(snapshot.context.characterId!==characterId||snapshot.revision!==expectedRevision){
@@ -17,6 +18,12 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  const spellSources=graph.spells.every(row=>levels.has(row.catalogId))?
   graph.spells.map(row=>({...row,spellLevel:levels.get(row.catalogId)})):null;
  const subclasses=new Map((graph.subclasses??[]).map(row=>[row.classKey,row.subclassId]));
+ const legacy=snapshot.advancement;
+ const legacyClass=graph.classes.find(row=>row.confirmed===1&&row.classId===legacy?.classId&&row.level===legacy.level);
+ if(legacyClass&&legacy.subclass&&['fighter','rogue'].includes(legacyClass.classId)&&
+   classSpellcastingFacts({...legacyClass,subclassId:legacy.subclass.id})) {
+  subclasses.set(legacyClass.key,legacy.subclass.id);
+ }
  const plan=previewMulticlassAdvancement({
   classes:graph.classes.map(row=>({...row,subclassId:subclasses.get(row.key)??null})),characterLevel:snapshot.characterSheet?.level??null,
   baseAbilityScores:snapshot.characterStats?.abilities,selection,spellSources,

@@ -76,9 +76,13 @@ function validateDraftCatalog(graph, entries) {
 }
 
 function validateLegacyEvidence(graph,ledger) {
- if(!ledger||!graph.classes.length)return;
+ if(!ledger)return;
  const row=graph.classes.find(candidate=>candidate.classId===ledger.classId&&candidate.confirmed===1);
  if(!row||row.level!==ledger.level)throw new Error('Class graph does not preserve the recorded legacy class');
+ const transferredSubclass=graph.subclasses?.find(candidate=>candidate.classKey===row.key);
+ if(ledger.subclass&&transferredSubclass&&transferredSubclass.subclassId!==ledger.subclass.id) {
+  throw new Error('Class graph conflicts with the confirmed legacy subclass');
+ }
  const feats=new Map(graph.feats.map(event=>[event.eventKey,event.origin]));
  for(const {level,feat} of ledger.events) {
   const match=graph.events.find(event=>event.classKey===row.key&&event.classBefore===level-1&&

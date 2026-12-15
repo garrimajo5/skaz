@@ -20,7 +20,7 @@ const sheet={ruleset:'5e-2014',ancestry:'',className:'fighter',subclass:'',level
 const feat={name:'Страж мостов',agreedWithGm:true};
 const mutation=(view,fields)=>({mutationId:randomUUID(),expectedRevision:view.read().revision,...fields});
 
-function configure(t,{legacy=true}={}) {
+function configure(t,{legacy=true,withSubclass=false}={}) {
  const folder=mkdtempSync(join(tmpdir(),'skaz-multiclass-link-'));
  const filename=join(folder,'legacy.sqlite'), backupFile=join(folder,'restored.sqlite');
  const store=openStore(filename,options),db=new DatabaseSync(filename);
@@ -34,13 +34,16 @@ function configure(t,{legacy=true}={}) {
   rmdirSync(folder);
  });
  const context=store.read().context;
- store.saveCharacterSheet(mutation(store,{characterId:context.characterId,sheet}));
+ const from=withSubclass?2:5;
+ store.saveCharacterSheet(mutation(store,{characterId:context.characterId,sheet:{...sheet,level:from}}));
  store.saveCharacterStats(mutation(store,{characterId:context.characterId,stats:{...templateStats,
   armorClass:0}}));
  if(legacy){
-  const level=previewClassLevel({classId:'fighter',fromLevel:5,toLevel:6,constitution:templateStats.abilities.con});
-  store.advanceCharacter(mutation(store,{characterId:context.characterId,classId:'fighter',fromLevel:5,
-   hpMethod:'fixed',hpRoll:null,choices:{[level.choices.find(choice=>choice.kind==='ability-score-improvement-or-feat').id]:{feat}},
+  const level=previewClassLevel({classId:'fighter',fromLevel:from,toLevel:from+1,constitution:templateStats.abilities.con});
+  const kind=withSubclass?'subclass':'ability-score-improvement-or-feat';
+  const value=withSubclass?{id:'fighter-champion'}:{feat};
+  store.advanceCharacter(mutation(store,{characterId:context.characterId,classId:'fighter',fromLevel:from,
+   hpMethod:'fixed',hpRoll:null,choices:{[level.choices.find(choice=>choice.kind===kind).id]:value},
    reviewedFeatures:level.requiresFeatureReview}));
  }
  store.access.apply({action:'bootstrap-owner',userId:player,displayName:'Synthetic owner',
@@ -288,4 +291,29 @@ test('with real protected HTTP a v4 package restores graphs and current counters
  assert.equal(store.forUser(other,windowName).read().context.characterId,context.characterId);
  assert.deepEqual(readMulticlassGraph(db,context.characterId),file.classGraph);
  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
+});
+
+test('portable graph cannot discard an anchored class or replace a confirmed historical subclass',t=>{
+ const {view,request,context}=configure(t,{withSubclass:true});
+ view.linkMulticlass(request);
+ const original=view.exportActive('with-multiclass');
+ assert.equal(original.schemaVersion,2);
+ assert.equal(original.classGraph.subclasses[0].subclassId,'fighter-champion');
+
+ const slotsOnly={...original,schemaVersion:4,classGraph:{classes:[],firstClassKey:null,events:[],feats:[],spells:[],
+  slotBindings:[{pool:'shared',circle:1,counterId:sheet.counters[0].id}]}};
+ assert.throws(()=>parseMulticlassTransfer(slotsOnly),/preserve the recorded legacy class/);
+ const substitution=structuredClone(original);
+ substitution.classGraph.subclasses[0].subclassId='fighter-eldritch-knight';
+ assert.throws(()=>parseMulticlassTransfer(substitution),/conflicts with the confirmed legacy subclass/);
+
+ const older=structuredClone(original);
+ older.schemaVersion=1;
+ delete older.classGraph.subclasses;
+ const saved=view.importActive(mutation(view,{destination:'new-campaign',file:older}));
+ assert.notEqual(saved.context.characterId,context.characterId);
+ assert.equal(saved.advancement.subclass.id,'fighter-champion');
+ const forecast=view.multiclassPlan({characterId:saved.context.characterId,expectedRevision:saved.revision,
+  selection:{kind:'raise',classKey:'legacy-fighter'}});
+ assert.deepEqual(forecast.plan.spellcasting.before.shared.slots,Array(9).fill(0));
 });
