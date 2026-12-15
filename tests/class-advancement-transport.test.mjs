@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
 const q={mutationId:'test-mutation',expectedRevision:2,characterId:'test-character',classId:'fighter',fromLevel:3},body=JSON.stringify(q);
 const saved=()=>({context:{characterId:q.characterId},affectedContext:{characterId:q.characterId},revision:3,characterSheet:{level:4},state:{maxHp:42},advancement:{classId:'fighter',events:[{mutationId:q.mutationId,level:4}]}});
-function fixture(request){let current=true;const c=vm.createContext({AbortController,AbortSignal,fetch:request});vm.runInContext(readFileSync(new URL('../client/class-advancement-transport.js',import.meta.url),'utf8'),c);const api=vm.runInContext('SkazClassAdvancementTransport',c).create({scope:{identity:'test-user',viewId:'test-window',characterId:q.characterId},isCurrent:()=>current,request});return {api,change:()=>current=false};}
+function fixture(request){let current=true;const c=vm.createContext({AbortController,AbortSignal,URLSearchParams,fetch:request});vm.runInContext(readFileSync(new URL('../client/class-advancement-transport.js',import.meta.url),'utf8'),c);const api=vm.runInContext('SkazClassAdvancementTransport',c).create({scope:{identity:'test-user',viewId:'test-window',characterId:q.characterId},isCurrent:()=>current,request});return {api,change:()=>current=false};}
 test('transport validates mutation provenance before acknowledging any successful response',async()=>{
  for(const mutate of [v=>delete v.advancement,v=>v.advancement.events=[],v=>v.context.characterId='other',v=>v.affectedContext.characterId='other',v=>v.revision=2,v=>v.advancement.classId='wizard']){const v=saved();mutate(v);const f=fixture(async()=>Response.json(v));await assert.rejects(f.api.send(body,'advance'),/происхождение/);f.api.destroy();}
  const calls=[],f=fixture(async(path,o)=>{calls.push({path,o});return Response.json(saved());});await f.api.send(body,'advance');assert.equal(calls[0].o.body,body);assert.equal(calls[0].o.headers['X-Skaz-Identity'],'test-user');assert.equal(calls[0].o.headers['X-Skaz-View'],'test-window');assert.equal(calls[0].o.redirect,'error');f.api.destroy();
@@ -123,5 +123,100 @@ test('unreadable response from an old character does not become a retry message'
  f.change();
  finish(new SyntaxError());
  await assert.rejects(work,/изменились/);
+ f.api.destroy();
+});
+
+const multiclassRaise={kind:'raise',classKey:'origin-wizard'};
+const multiclassEnter={kind:'enter',classId:'fighter'};
+function multiclassReply(selection=multiclassRaise) {
+ const plan=selection.kind==='manual'?{mode:'manual',reason:'player-selected-manual'}:
+  selection.kind==='enter'?{mode:'review',classId:selection.classId,classKey:null}:
+   {mode:'review',classId:'wizard',classKey:selection.classKey};
+ if(plan.mode==='review')Object.assign(plan,{
+  classLevel:selection.kind==='enter'?{before:0,after:1}:{before:3,after:4},
+  characterLevel:{before:5,after:6},
+  proficiency:{before:3,after:3},
+  hitPoints:{method:'fixed',base:4,constitutionModifier:1,fromLevel:5,retroactive:0,maximumDelta:5},
+  featChoice:null,spellcasting:{before:null,after:null},spellChoices:null,
+  entry:selection.kind==='enter'?{targetClassId:selection.classId,prerequisites:[],warnings:[],
+   training:{fixed:[],choices:[],notices:[]}}:null,
+ });
+ return {version:1,characterId:q.characterId,revision:q.expectedRevision,selection,plan};
+}
+
+test('multiclass transport encodes exactly one versioned selection and preserves technical context',async()=>{
+ for(const selection of [multiclassRaise,multiclassEnter,{kind:'manual'}]){
+  const calls=[],payload=multiclassReply(selection);
+  const f=fixture(async(path,options)=>{calls.push({path,options});return Response.json(payload);});
+  assert.deepEqual(await f.api.multiclassPlan(q.expectedRevision,selection),payload);
+  const {path,options}=calls[0];
+  const url=new URL(path,'http://127.0.0.1');
+  assert.equal(url.pathname,'/api/class-advancement/multiclass-plan');
+  assert.deepEqual(Object.fromEntries(url.searchParams),{
+   version:'1',characterId:q.characterId,expectedRevision:String(q.expectedRevision),...selection,
+  });
+  assert.equal(options.method,'GET');
+  assert.equal(options.credentials,'same-origin');
+  assert.equal(options.cache,'no-store');
+  assert.equal(options.headers['X-Skaz-Identity'],'test-user');
+  assert.equal(options.headers['X-Skaz-View'],'test-window');
+  for(const invalid of [{},{kind:'raise',classKey:'origin-wizard',classId:'wizard'},{kind:'manual',classKey:'origin-wizard'}]){
+   await assert.rejects(f.api.multiclassPlan(q.expectedRevision,invalid),/Выбери один вариант/);
+  }
+  assert.equal(calls.length,1);
+  f.api.destroy();
+ }
+});
+
+test('wrong revision, hero, selection or review branch never acknowledges a preview',async()=>{
+ for(const edit of [
+  value=>value.version=2,
+  value=>value.revision++,
+  value=>value.characterId='other-hero',
+  value=>value.selection={...multiclassRaise,classKey:'other-class'},
+  value=>value.selection={...multiclassRaise,classId:'wizard'},
+  value=>value.plan.classKey='other-class',
+  value=>value.plan={mode:'review',classId:'wizard',classKey:'origin-wizard'},
+  value=>value.plan.classLevel={before:2,after:4},
+  value=>value.plan.characterLevel={before:2,after:3},
+  value=>value.plan.proficiency=null,
+  value=>value.plan.hitPoints={...value.plan.hitPoints,maximumDelta:null},
+  value=>value.plan.featChoice={id:'wrong'},
+  value=>value.plan.spellcasting={before:null},
+  value=>value.plan.spellcasting.after={shared:{slots:[2],effectiveCasterLevel:1},classCircles:{wizard:1},pact:null},
+  value=>value.plan.spellChoices={},
+  value=>value.plan={mode:'manual',reason:''},
+  value=>value.plan=null,
+ ]){
+  const payload=multiclassReply();
+  edit(payload);
+  const f=fixture(async()=>Response.json(payload));
+  await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassRaise),/полный план/);
+  f.api.destroy();
+ }
+ const f=fixture(async()=>Response.json({error:'Версия игры изменилась'},{status:409}));
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassRaise),{status:409});
+ f.api.destroy();
+});
+
+test('changed choice invalidates late successes and failures while leaving the new plan usable',async()=>{
+ for(const oldReply of [Response.json(multiclassReply()),Response.json({error:'Старый запрос'},{status:409})]){
+  const late=Promise.withResolvers();
+  let requests=0;
+  const f=fixture(()=>++requests===1?late.promise:Response.json(multiclassReply(multiclassEnter)));
+  const old=f.api.multiclassPlan(q.expectedRevision,multiclassRaise);
+  const rejection=assert.rejects(old,{superseded:true});
+  assert.deepEqual(await f.api.multiclassPlan(q.expectedRevision,multiclassEnter),multiclassReply(multiclassEnter));
+  late.resolve(oldReply);
+  await rejection;
+  f.api.destroy();
+ }
+ const late=Promise.withResolvers();
+ const f=fixture(()=>late.promise);
+ const pending=f.api.multiclassPlan(q.expectedRevision,multiclassRaise);
+ const rejection=assert.rejects(pending,/изменились/);
+ f.change();
+ late.resolve(Response.json(multiclassReply()));
+ await rejection;
  f.api.destroy();
 });

@@ -131,7 +131,7 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
             if(plan?.characterId!==selection.characterId||plan.revision!==selection.expectedRevision){
               throw new AppError(409,'Герой или ревизия изменились');
             }
-            return json(response,200,{...plan,version:1});
+            return json(response,200,{...plan,version:1,selection:selection.selection});
           }
           if(pathname==='/api/class-advancement/plan'&&request.method==='GET'){
             const params=new URL(request.url,`http://${host}`).searchParams;

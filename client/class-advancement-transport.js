@@ -4,8 +4,39 @@ const SkazClassAdvancementTransport=(()=>{
  const hasText=value=>typeof value==='string'&&value.trim().length>0;
  const usableChoice=choice=>hasText(choice?.id)&&hasText(choice.kind)&&
   Number.isSafeInteger(choice.count)&&choice.count>0&&typeof choice.required==='boolean';
+ const boundedInteger=(value,minimum,maximum)=>Number.isSafeInteger(value)&&value>=minimum&&value<=maximum;
+ const progressionStep=(step,minimum)=>boundedInteger(step?.before,minimum,19)&&step.after===step.before+1;
+ const objectRecord=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+ function usableSpellPools(value) {
+  return value===null||(
+   Array.isArray(value?.shared?.slots)&&value.shared.slots.length===9&&
+   value.shared.slots.every(count=>boundedInteger(count,0,4))&&
+   (value.shared.effectiveCasterLevel===null||boundedInteger(value.shared.effectiveCasterLevel,1,20))&&
+   objectRecord(value.classCircles)&&Object.values(value.classCircles).every(circle=>boundedInteger(circle,0,9))&&
+   (value.pact===null||boundedInteger(value.pact?.circle,1,5)&&boundedInteger(value.pact.count,1,4))
+  );
+ }
+ function usableMulticlassReview(plan,kind) {
+  const {classLevel,characterLevel,proficiency,hitPoints,featChoice,entry,spellcasting,spellChoices}=plan;
+  if (!progressionStep(classLevel,kind==='enter'?0:1)||!progressionStep(characterLevel,1)||
+      classLevel.before>characterLevel.before||kind==='enter'&&classLevel.before!==0||
+      !boundedInteger(proficiency?.before,2,6)||!boundedInteger(proficiency?.after,2,6)||
+      !['fixed','roll'].includes(hitPoints?.method)||!boundedInteger(hitPoints?.base,1,12)||
+      !boundedInteger(hitPoints?.fromLevel,1,22)||
+      !['constitutionModifier','retroactive','maximumDelta'].every(field=>Number.isSafeInteger(hitPoints[field]))||
+      !(featChoice===null||usableChoice(featChoice))||
+      !objectRecord(spellcasting)||!usableSpellPools(spellcasting.before)||!usableSpellPools(spellcasting.after)||
+      !(spellChoices===null||objectRecord(spellChoices?.preparation)&&
+       objectRecord(spellChoices.preparation.before)&&objectRecord(spellChoices.preparation.after)&&
+       (spellChoices.bookChoice===null||usableChoice(spellChoices.bookChoice)))){
+   return false;
+  }
+  return kind==='raise'?entry===null:entry?.targetClassId===plan.classId&&
+   Array.isArray(entry.prerequisites)&&Array.isArray(entry.warnings)&&
+   Array.isArray(entry.training?.fixed)&&Array.isArray(entry.training?.choices)&&Array.isArray(entry.training?.notices);
+ }
  function create({scope,isCurrent,request=(...args)=>fetch(...args)}){
-  const abort=new AbortController();let closed=false;
+  const abort=new AbortController();let closed=false,latestMulticlassRequest=0;
   function check(receivingWrite=false){
    if(abort.signal.aborted||(!receivingWrite&&closed)||!isCurrent()){
     throw Error('Герой, сеанс или права изменились. Открой повышение заново.');
@@ -49,6 +80,48 @@ const SkazClassAdvancementTransport=(()=>{
        value.atMaximum!==(fromLevel>=20)||
        !Array.isArray(plan?.choices)||!plan.choices.every(usableChoice)||
        !Array.isArray(plan.requiresFeatureReview)||!plan.requiresFeatureReview.every(hasText)){
+     throw Error(incompletePlanMessage);
+    }
+    return value;
+   },
+   async multiclassPlan(expectedRevision, selection) {
+    const {kind,classKey,classId} = selection ?? {};
+    if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0 ||
+        !['raise','enter','manual'].includes(kind) ||
+        (kind === 'raise' && (!hasText(classKey) || classId !== undefined)) ||
+        (kind === 'enter' && (!hasText(classId) || classKey !== undefined)) ||
+        (kind === 'manual' && (classKey !== undefined || classId !== undefined))) {
+     throw Error('Выбери один вариант повышения для текущей версии героя.');
+    }
+
+    const order = ++latestMulticlassRequest;
+    const params = new URLSearchParams({version:'1', characterId:scope.characterId,
+     expectedRevision:String(expectedRevision), kind,
+     ...(kind === 'raise' ? {classKey} : kind === 'enter' ? {classId} : {})});
+    const stillLatest = () => {
+     if (order !== latestMulticlassRequest) {
+      throw Object.assign(Error('Вариант повышения изменился.'), {superseded:true});
+     }
+    };
+
+    let value;
+    try {
+     value = await call('multiclass-plan?' + params);
+    } catch (error) {
+     stillLatest();
+     throw error;
+    }
+    stillLatest();
+    const {plan,selection:echo} = value;
+    if (value.version !== 1 || value.characterId !== scope.characterId || value.revision !== expectedRevision ||
+        echo?.kind !== kind || echo.classKey !== classKey || echo.classId !== classId) {
+     throw Error(incompletePlanMessage);
+    }
+    if (plan?.mode === 'manual' && hasText(plan.reason)) return value;
+
+    if (plan?.mode !== 'review' || !hasText(plan.classId) || kind === 'manual' ||
+        (kind === 'raise' && plan.classKey !== classKey) ||
+        (kind === 'enter' && (plan.classId !== classId || plan.classKey !== null)) || !usableMulticlassReview(plan,kind)) {
      throw Error(incompletePlanMessage);
     }
     return value;
