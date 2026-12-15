@@ -3,6 +3,8 @@ import {AppError} from './state.mjs';
 import {isReviewedCatalogEntry} from './catalog.mjs';
 import {classPreparationFacts,classPreparesSpells} from './multiclass-spellcasting.mjs';
 import {confirmedClassRows} from './multiclass-preview.mjs';
+import {isArtificerSpecialtyId} from './multiclass-subclasses.mjs';
+import {reconciledSpecialtySourceKey} from './class-artificer-specialty-spells.mjs';
 
 const fields=['version','mutationId','characterId','expectedRevision','catalogId','classKey','sourceKey','state'];
 const id=value=>typeof value==='string'&&/^[a-zA-Z0-9-]{8,80}$/u.test(value);
@@ -47,24 +49,25 @@ export function normalizeMulticlassSpellAgreements(rows,sources) {
 }
 
 export function validateMulticlassSpellSettings(input) {
- const withAgreement=Object.hasOwn(input??{},'agreement');
- const keys=withAgreement?[...fields,'agreement']:fields;
+ const withAgreement=Object.hasOwn(input??{},'agreement'),withSpecialty=Object.hasOwn(input??{},'specialtyId');
+ const keys=[...fields,...(withAgreement?['agreement']:[]),...(withSpecialty?['specialtyId']:[])];
  if(!exact(input,keys)||input.version!==1||!id(input.characterId)||!id(input.mutationId)||
    !Number.isSafeInteger(input.expectedRevision)||input.expectedRevision<0||
    typeof input.catalogId!=='string'||!/^[a-z0-9][a-z0-9:._-]{2,119}$/u.test(input.catalogId)||!key(input.classKey)||
-   !(input.sourceKey===null||key(input.sourceKey))||!(states.includes(input.state)||input.state===null&&input.sourceKey!==null)) {
+   !(input.sourceKey===null||key(input.sourceKey))||!(states.includes(input.state)||input.state===null&&input.sourceKey!==null)||
+   withSpecialty&&(input.state!=='always-prepared'||input.sourceKey!==null||!isArtificerSpecialtyId(input.specialtyId))) {
   throw new AppError(422,'Выбери класс, заклинание и его статус');
  }
  if(withAgreement&&input.agreement!==null&&
    (input.state===null||!exact(input.agreement,['note'])||!validNote(input.agreement.note))) {
   throw new AppError(422,'Запиши согласование мастера и пояснение до 200 символов');
  }
- return {...Object.fromEntries(fields.map(field=>[field,input[field]])),
+ return {...Object.fromEntries(fields.map(field=>[field,input[field]])),...(withSpecialty?{specialtyId:input.specialtyId}:{}),
   ...(withAgreement?{agreement:input.agreement===null?null:{note:input.agreement.note.trim()}}:{})};
 }
 
 export function classSpellSourceKey(settings) {
- return settings.sourceKey??'source-'+settings.mutationId;
+ return settings.sourceKey??(settings.specialtyId?reconciledSpecialtySourceKey(settings.specialtyId):'source-'+settings.mutationId);
 }
 
 export function checkMulticlassSpellSettings(snapshot,graph,settings) {

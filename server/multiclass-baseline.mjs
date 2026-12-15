@@ -2,7 +2,7 @@ import {createHash} from 'node:crypto';
 import {AppError} from './state.mjs';
 import {recognizedSheetClass} from './class-progression.mjs';
 import {confirmedSubclassLevel} from './multiclass-subclasses.mjs';
-import {isArtilleristSpellOrigin} from './class-artillerist-spells.mjs';
+import {isSpecialtySpellOrigin} from './class-artificer-specialty-spells.mjs';
 
 const exact=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&
  Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
@@ -54,7 +54,7 @@ export function validateMulticlassBaseline(input) {
 
 export function isEditableMulticlassBaseline(graph) {
  return graph.classes.length>0&&graph.classes.every(row=>row.key===rowKey(row))&&
-  !graph.events.length&&graph.spells.every(row=>isArtilleristSpellOrigin(row,graph))&&
+  !graph.events.length&&graph.spells.every(row=>isSpecialtySpellOrigin(row,graph))&&
   !graph.slotBindings?.length&&!graph.spellAgreements?.length&&!graph.arcaneRecoveries?.length;
 }
 
@@ -69,5 +69,5 @@ export function baselineGraph(request,previous=null) {
  });
  const graph={classes:request.classes,firstClassKey:request.firstClassKey,events:[],feats:[],
   ...(subclasses.length?{subclasses}:{})};
- return {...graph,spells:previous?.spells.filter(row=>isArtilleristSpellOrigin(row,graph))??[]};
+ return {...graph,spells:previous?.spells.filter(row=>isSpecialtySpellOrigin(row,graph))??[]};
 }

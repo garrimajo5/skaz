@@ -4,7 +4,7 @@ import { spellChoiceOptions } from './class-progression.mjs';
 import { previewMulticlassAdvancement } from './multiclass-plan.mjs';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
 import {chooseArtificerSpecialty,confirmedSubclassLevel,earlySubclassNotices} from './multiclass-subclasses.mjs';
-import {planArtilleristPreparation} from './class-artillerist-spells.mjs';
+import {planSpecialtyPreparation,projectSpecialtyReconciliation} from './class-artificer-specialty-spells.mjs';
 import { activeInvocationOrigins } from './class-invocations.mjs';
 import { projectClassLearningOptions,projectClassReplacementOptions } from './multiclass-class-learning.mjs';
 import { projectPactRitualGrants } from './multiclass-pact-rituals.mjs';
@@ -30,7 +30,7 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  const nextClasses=selected&&Number.isSafeInteger(selected.level)?
   classes.map(row=>row===selected?{...row,level:row.level+1,...(chosen?{subclassId:chosen.plan.selectedId}:{})}:row):classes;
  const subclasses=chosen?.origin?[...(graph.subclasses??[]),chosen.origin]:graph.subclasses;
- const specialty=selected&&planArtilleristPreparation(snapshot,graph,{...graph,classes:nextClasses,subclasses},
+ const specialty=selected&&planSpecialtyPreparation(snapshot,graph,{...graph,classes:nextClasses,subclasses},
   (snapshot.characterSheet?.level??0)+1,lookupSpell);
  const levelsGranted=new Map(specialty?.review.grants.map(({catalogId,level})=>[catalogId,level]));
  const nextSpellSources=specialty?[...spellSources,...specialty.addSources.map(row=>({...row,spellLevel:levelsGranted.get(row.catalogId)}))]:spellSources;
@@ -157,7 +157,7 @@ function legacyFeatureKey(classes,graph,legacy){
   (row.level===legacy.level||known&&row.level>=legacy.level))?.key??null;
 }
 
-export function projectMulticlassProfile(graph,snapshot) {
+export function projectMulticlassProfile(graph,snapshot,lookupSpell) {
  if(!graph.classes.length)return null;
  const events=new Map(graph.events.map(event=>[event.key,event]));
  const entryTraining=(graph.eventReviews??[]).flatMap(({eventKey,review})=>{
@@ -173,9 +173,11 @@ export function projectMulticlassProfile(graph,snapshot) {
  const ritualGrants=projectPactRitualGrants(snapshot,graph);
  const arcanumGrants=projectArcanumGrants(snapshot,classes);
  const subclassNotices=earlySubclassNotices(classes);
+ const specialtyPreparation=projectSpecialtyReconciliation(snapshot,graph,lookupSpell);
  return {classes:graph.classes,firstClassKey:graph.firstClassKey,entryTraining,
   spellSources:graph.spells,slotBindings:graph.slotBindings??[],features,
   ...(graph.subclasses?.length?{subclassOrigins:graph.subclasses}:{}),
   ...(subclassNotices.length?{subclassNotices}:{}),
+  ...(specialtyPreparation?{specialtyPreparation}:{}),
   ...(ritualGrants.length?{ritualGrants}:{}),...(arcanumGrants.length?{arcanumGrants}:{})};
 }

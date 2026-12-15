@@ -11,7 +11,7 @@ import {boundSpellSlotCounterIds} from './class-progression.mjs';
 import {buildAdvancementChange,validateAdvancementCommand,validateAdvancementSnapshot,buildResourceBinding,validateResourceBindingCommand} from './class-advancement.mjs';
 import {checkAdvancementCompatibility,setupAdvancement,readAdvancement,persistAdvancement,markMulticlassStorage,writeAdvancementOrigin} from './class-advancement-store.mjs';
 import {usesArtificerSpecialty,usesArtificerSpecialtyStep} from './multiclass-subclasses.mjs';
-import {isArtilleristSourceKey,planArtilleristPreparation} from './class-artillerist-spells.mjs';
+import {confirmSpecialtySpell,planSpecialtyPreparation,specialtySourceIdentity,usesExpandedSpecialtySpells} from './class-artificer-specialty-spells.mjs';
 import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassSpellSource,writeMulticlassSpellAgreement,writeMulticlassSlotBinding,replaceMulticlassBaseline,writeMulticlassRaise,readMulticlassRaiseReceipt,writeArcaneRecovery,readArcaneRecoveryReceipt} from './multiclass-profile-store.mjs';
 import {projectMulticlassPreview,projectMulticlassProfile} from './multiclass-preview.mjs';
 import {validateMulticlassLegacyLink,buildLegacyMulticlassGraph,legacyMulticlassClassKey,confirmedSingleClassKey,evidenceForLinkedLegacyRaise} from './multiclass-legacy-link.mjs';
@@ -169,7 +169,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     const classGraph=multiclassRead&&userId&&hasMulticlassProfile(db,context.character.id)?
       readMulticlassGraph(db,context.character.id):null;
     const evidence={advancement,characterSheet,characterStats,spellbook};
-    const multiclassProfile=classGraph&&projectMulticlassProfile(classGraph,evidence);
+    const multiclassProfile=classGraph&&projectMulticlassProfile(classGraph,evidence,lookupSpellForAdvancement);
     const slotWarnings=multiclassProfile?multiclassSlotWarnings(evidence,classGraph):[];
     const spellSettings=multiclassProfile?projectClassSpellSettings(evidence,classGraph):null;
     const skillLevel=multiclassProfile?.entryTraining.length?characterSheet?.level:advancement?.level;
@@ -530,12 +530,13 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             throw new AppError(409,'У классов уже есть связанные решения. Открой сохранённую историю');
           }
           const graph=baselineGraph(payload,previous);
-          const specialty=planArtilleristPreparation(current,previous,graph,null,lookupSpellForAdvancement);
+          const specialty=planSpecialtyPreparation(current,previous,graph,null,lookupSpellForAdvancement);
           if(specialty)graph.spells.push(...specialty.addSources);
           if(previous)replaceMulticlassBaseline(db,id,graph);
           else writeMulticlassGraph(db,id,graph);
           if(specialty)addLevelLearningCards(db,id,specialty.addCards,payload.mutationId);
-          markMulticlassStorage(db,{withArtificerSpecialty:usesArtificerSpecialty(graph)});
+          markMulticlassStorage(db,{withArtificerSpecialty:usesArtificerSpecialty(graph),
+            withExpandedSpecialtySpells:usesExpandedSpecialtySpells(graph)});
           return current.state;
         },'multiclass-confirm');
         const first=payload.classes.find(row=>row.key===payload.firstClassKey);
@@ -552,7 +553,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           if(id!==payload.characterId)throw new AppError(409,'Выбран другой персонаж');
           const graph=readMulticlassGraph(db,id);
           checkMulticlassSpellSettings(current,graph,payload);
-          if(usesArtificerSpecialty(graph)&&isArtilleristSourceKey(sourceKey)&&
+          if(payload.specialtyId)confirmSpecialtySpell(current,graph,payload,lookupSpellForAdvancement);
+          if(usesArtificerSpecialty(graph)&&specialtySourceIdentity(sourceKey)&&
             payload.state!==null&&payload.state!=='always-prepared'){
             throw new AppError(409,'Сними источник специальности и добавь отдельную ручную отметку');
           }
@@ -568,11 +570,12 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             const agreement=prepareMulticlassSpellAgreement(next,readMulticlassGraph(db,id),payload);
             writeMulticlassSpellAgreement(db,id,{catalogId:payload.catalogId,sourceKey},agreement);
           }
-          markMulticlassStorage(db,{withSpellAgreements:!!payload.agreement});
+          markMulticlassStorage(db,{withSpellAgreements:!!payload.agreement,withExpandedSpecialtySpells:!!payload.specialtyId});
           return current.state;
         },'multiclass-spell-source');
         const {mutationId,catalogId,classKey,state}=payload;
         return {...result,multiclassSpellSource:{version:1,mutationId,catalogId,sourceKey,classKey,state,
+          ...(payload.specialtyId?{specialtyId:payload.specialtyId}:{}),
           ...(Object.hasOwn(payload,'agreement')?{agreement:payload.agreement}:{})}};
       },
       bindMulticlassSlot: request => {
@@ -671,7 +674,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           const nextGraph={...graph,classes,spells,subclasses,events:[...graph.events,change.event]};
           const candidate={...current,spellbook:[...current.spellbook,...learning.flatMap(step=>step.addCards)
             .map(entry=>({catalogId:entry.id,entry}))]};
-          const specialty=planArtilleristPreparation(candidate,graph,nextGraph,change.event.heroAfter,
+          const specialty=planSpecialtyPreparation(candidate,graph,nextGraph,change.event.heroAfter,
             lookupSpellForAdvancement,change.newSubclass?change.event.key:null);
           if(specialty){
             spells.push(...specialty.addSources);
@@ -692,7 +695,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           writeEntities(db,change.state,viewId);
           markMulticlassStorage(db,{withReviews:true,withWizardLearning:!!change.learning,
             withClassLearning:!!change.classLearning,withArtificerSpecialty:usesArtificerSpecialty(nextGraph),
-            withArtificerStep:usesArtificerSpecialtyStep({eventReviews:[{review:change.review}]})});
+            withArtificerStep:usesArtificerSpecialtyStep({eventReviews:[{review:change.review}]}),
+            withExpandedSpecialtySpells:usesExpandedSpecialtySpells({...nextGraph,eventReviews:[{review:change.review}]})});
           return change.state;
         },'multiclass-raise');
         return {...result,multiclassRaise:readMulticlassRaiseReceipt(db,payload.characterId,payload.mutationId)};
@@ -895,7 +899,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             withWizardLearning:classGraph.eventReviews?.some(({review})=>review.book),
             withArcaneRecovery:!!classGraph.arcaneRecoveries?.length,
             withClassLearning:classGraph.eventReviews?.some(({review})=>reviewNeedsClassLearningFormat(review)),
-            withArtificerSpecialty:usesArtificerSpecialty(classGraph),withArtificerStep:usesArtificerSpecialtyStep(classGraph)});
+            withArtificerSpecialty:usesArtificerSpecialty(classGraph),withArtificerStep:usesArtificerSpecialtyStep(classGraph),
+            withExpandedSpecialtySpells:usesExpandedSpecialtySpells(classGraph)});
         }
         return read().state;
       }, 'import-active',undefined,withArt?context=>personalArt.importCharacter({characterId:context.characterId,mutationId:request.mutationId,expectedRevisions:Object.fromEntries(parsed.art.map(entry=>[entry.catalogId,0])),bundle:request.file.personalArt}):undefined);

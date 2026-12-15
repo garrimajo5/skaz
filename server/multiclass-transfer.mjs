@@ -5,8 +5,8 @@ import { validateTransfer } from './transfer.mjs';
 import { recognizedSheetClass } from './class-progression.mjs';
 import { validateFeatOrigin } from './class-feats.mjs';
 import {confirmedSubclassLevel,usesArtificerSpecialty,usesArtificerSpecialtyStep,validateArtificerSpecialtyChoice} from './multiclass-subclasses.mjs';
-import {artilleristSourceKey,artilleristSpellThreshold,artilleristStepSourceKey,isArtilleristSourceKey,
- isArtilleristSpellOrigin,validateArtilleristSpellReview} from './class-artillerist-spells.mjs';
+import {isSpecialtySpellOrigin,specialtySourceIdentity,specialtySpellThreshold,usesExpandedSpecialtySpells,
+ validateSpecialtySpellReview} from './class-artificer-specialty-spells.mjs';
 import { validateSlotBindings } from './multiclass-profile-store.mjs';
 import { validateAdvancementSnapshot } from './class-advancement.mjs';
 import { firstReviewedEntry,isLegacyClassSplit,sheetForLegacyEvidence,validateLegacyEvidence } from './multiclass-legacy-evidence.mjs';
@@ -84,10 +84,10 @@ const hitMaximum=value=>Number.isSafeInteger(value)&&value>=1&&value<=999;
 export function validateMulticlassEventReview(review,feat,entryContext=null) {
  const withEntry=Object.hasOwn(review??{},'entry');
  const withBook=Object.hasOwn(review??{},'book'),withClassLearning=Object.hasOwn(review??{},'classLearning');
- const withArtilleristSpells=Object.hasOwn(review??{},'specialtySpells');
+ const withPreparedSpecialtySpells=Object.hasOwn(review??{},'specialtySpells');
  const withSpecialtyChoice=Object.hasOwn(review??{},'specialtyChoice');
  const fields=[...reviewFields,...(withEntry?['entry']:[]),...(withBook?['book']:[]),
-  ...(withClassLearning?['classLearning']:[]),...(withArtilleristSpells?['specialtySpells']:[]),
+  ...(withClassLearning?['classLearning']:[]),...(withPreparedSpecialtySpells?['specialtySpells']:[]),
   ...(withSpecialtyChoice?['specialtyChoice']:[])];
  if(!hasExactFields(review,fields)||
   !['fixed','roll','manual'].includes(review.hitPointMethod)||
@@ -139,7 +139,7 @@ export function validateMulticlassEventReview(review,feat,entryContext=null) {
   throw new Error('Invalid missing Artificer specialty warning');
  }
  if(withSpecialtyChoice)validateArtificerSpecialtyChoice(review.specialtyChoice,entryContext);
- if(withArtilleristSpells)validateArtilleristSpellReview(review.specialtySpells,{...entryContext,specialtyChoice:review.specialtyChoice});
+ if(withPreparedSpecialtySpells)validateSpecialtySpellReview(review.specialtySpells,{...entryContext,specialtyChoice:review.specialtyChoice});
 }
 
 export const reviewNeedsClassLearningFormat=review=>!!(review?.classLearning||review?.entry&&review.book);
@@ -181,15 +181,16 @@ function validateEventReviews(graph,withEntry,withLearning,withClassLearning) {
   confirmations.set(event.classKey,event);
  }
  for(const source of graph.spells){
-  if(!isArtilleristSourceKey(source.sourceKey))continue;
-  const eventRequired=source.sourceKey!==artilleristSourceKey;
+  const origin=specialtySourceIdentity(source.sourceKey);
+  if(!origin||origin.reconciled)continue;
+  const eventRequired=origin.eventKey!==null;
   const event=eventRequired?confirmations.get(source.classKey):
-   graph.events.find(row=>row.classKey===source.classKey&&row.classAfter===artilleristSpellThreshold(source.catalogId));
-  if(eventRequired&&(!event||source.sourceKey!==artilleristStepSourceKey(event.key))){
-   throw new Error('Missing recorded choice for Artillerist spell');
+   graph.events.find(row=>row.classKey===source.classKey&&row.classAfter===specialtySpellThreshold(origin.subclassId,source.catalogId));
+  if(eventRequired&&(!event||event.key!==origin.eventKey)){
+   throw new Error('Missing recorded choice for specialty spell');
   }
   if(event&&!reviews.get(event.key)?.specialtySpells?.grants?.some(row=>row.catalogId===source.catalogId&&row.sourceKey===source.sourceKey)){
-   throw new Error('Missing recorded review for Artillerist spell');
+   throw new Error('Missing recorded review for specialty spell');
   }
  }
  for(const {eventKey,review} of rows) {
@@ -215,8 +216,8 @@ function validateDraftCatalog(graph, entries, spellbook) {
  for(const row of graph.spells){
   const entry=byId.get(row.catalogId);
   if(entry?.kind!=='spell')throw new Error('Missing or invalid spell source card');
-  if(isArtilleristSpellOrigin(row,graph)&&(!owned.has(row.catalogId)||!isReviewedCatalogEntry(entry))){
-   throw new Error('Missing or changed Artillerist spell card');
+  if(isSpecialtySpellOrigin(row,graph)&&(!owned.has(row.catalogId)||!isReviewedCatalogEntry(entry))){
+   throw new Error('Missing or changed specialty spell card');
   }
  }
 }
@@ -278,10 +279,12 @@ export function normalizeDraftGraph(graph) {
  };
 }
 
-function verifyEnvelope(file,withLearning=false,withClassLearning=false,withArtificerSpecialty=false,withArtificerStep=false) {
- if([8,9,10,11,12,13].includes(file?.schemaVersion)) {
-  const artificerStep=file.schemaVersion===13;
-  const artificerSpecialty=file.schemaVersion===12||artificerStep;
+function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArtificerSpecialty=false,
+ withArtificerStep=false,withExpandedSpecialtySpells=false}={}) {
+ if([8,9,10,11,12,13,14].includes(file?.schemaVersion)) {
+  const expandedSpecialtySpells=file.schemaVersion===14;
+  const artificerStep=file.schemaVersion===13||expandedSpecialtySpells&&usesArtificerSpecialtyStep(file.classGraph??{});
+  const artificerSpecialty=file.schemaVersion===12||artificerStep||expandedSpecialtySpells;
   const reviews=file.classGraph?.eventReviews;
   const classLearning=file.schemaVersion===11||artificerSpecialty&&
    Array.isArray(reviews)&&reviews.some(row=>reviewNeedsClassLearningFormat(row?.review));
@@ -294,7 +297,10 @@ function verifyEnvelope(file,withLearning=false,withClassLearning=false,withArti
   const {app,classSchemaVersion,game,classGraph}=file;
   const learning=file.schemaVersion===9||(hasRecovery||classLearning||artificerSpecialty)&&Array.isArray(reviews)&&
    reviews.some(row=>Object.hasOwn(row?.review??{},'book'));
-  const parsed=verifyEnvelope({app,schemaVersion:classSchemaVersion,game,classGraph},learning,classLearning,artificerSpecialty,artificerStep);
+  const parsed=verifyEnvelope({app,schemaVersion:classSchemaVersion,game,classGraph},{
+   withLearning:learning,withClassLearning:classLearning,withArtificerSpecialty:artificerSpecialty,
+   withArtificerStep:artificerStep,withExpandedSpecialtySpells:expandedSpecialtySpells,
+  });
   const graph={...parsed.graph};
   if(hasAgreements)graph.spellAgreements=normalizeMulticlassSpellAgreements(file.spellAgreements,graph.spells);
   if(hasRecovery)graph.arcaneRecoveries=normalizeArcaneRecoveryHistory(file.arcaneRecoveries,graph,parsed.game.characterSheet,
@@ -327,10 +333,12 @@ function verifyEnvelope(file,withLearning=false,withClassLearning=false,withArti
  const graph=validateDraftGraph(classGraph);
  if(!withArtificerStep&&usesArtificerSpecialty(graph)!==withArtificerSpecialty)throw new Error('Artificer specialties require draft v12');
  if(usesArtificerSpecialtyStep(graph)!==withArtificerStep)throw new Error('Artificer specialty steps require draft v13');
- if(graph.spells.some(row=>isArtilleristSourceKey(row.sourceKey)&&
-   (!withArtificerSpecialty||!isArtilleristSpellOrigin(row,graph)))){
-  throw new Error('Invalid Artillerist spell source');
+ if(usesExpandedSpecialtySpells(graph)!==withExpandedSpecialtySpells)throw new Error('Expanded specialty spells require draft v14');
+ const specialtySources=graph.spells.filter(row=>specialtySourceIdentity(row.sourceKey));
+ if(specialtySources.some(row=>!withArtificerSpecialty||!isSpecialtySpellOrigin(row,graph))){
+  throw new Error('Invalid specialty spell source');
  }
+ uniqueKeys(specialtySources,row=>JSON.stringify([row.classKey,row.catalogId]),'specialty spell source');
  if(file.schemaVersion<3&&graph.spells.some(row=>row.state==='known'))
   throw new Error('Known spell sources require draft v3');
  if(file.schemaVersion===4&&!graph.slotBindings.length)throw new Error('No slot bindings in draft v4');
@@ -440,7 +448,7 @@ export function multiclassTransferPackage(game,graph) {
  const {spellAgreements,arcaneRecoveries,...classGraph}=graph;
  const withLearning=graph.eventReviews?.some(({review})=>review.book);
  const withClassLearning=graph.eventReviews?.some(({review})=>reviewNeedsClassLearningFormat(review));
- const extendedVersion=usesArtificerSpecialtyStep(graph)?13:usesArtificerSpecialty(graph)?12:
+ const extendedVersion=usesExpandedSpecialtySpells(graph)?14:usesArtificerSpecialtyStep(graph)?13:usesArtificerSpecialty(graph)?12:
   withClassLearning?11:arcaneRecoveries?.length?10:withLearning?9:spellAgreements?.length?8:null;
  const file=extendedVersion?
   {app:multiclassTransferApp,schemaVersion:extendedVersion,classSchemaVersion:schemaVersion,game,classGraph,
