@@ -1091,7 +1091,9 @@ test('class spell changes preserve independent sources, book cards and the revie
  const partialGame=view.importActive(mutation(view,{destination:'new-campaign',file:partial}));
  const incomplete=view.multiclassPlan({characterId:partialGame.context.characterId,expectedRevision:partialGame.revision,
   selection:{kind:'raise',classKey:'wizard-class'}}).plan;
- assert.equal(incomplete.spellChoices.preparation,null);
+ assert.equal(incomplete.spellChoices.preparation.before.artificer.ordinaryPrepared,null);
+ assert.equal(incomplete.spellChoices.preparation.before.artificer.overLimit,null);
+ assert.equal(incomplete.spellChoices.preparation.before.wizard.ordinaryPrepared,0);
  assert.equal(incomplete.spellChoices.bookChoice.count,2);
  assert.ok(incomplete.spellChoices.bookOptions.options.some(row=>row.catalogId===banishment));
 });

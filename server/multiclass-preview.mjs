@@ -19,8 +19,7 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
   .filter(row=>row.entry?.id===row.catalogId&&row.entry.kind==='spell'&&row.entry.ruleset==='5e-2014'&&
    Number.isSafeInteger(row.entry.spell?.level)&&row.entry.spell.level>=0&&row.entry.spell.level<=9&&isReviewedCatalogEntry(row.entry))
   .map(row=>[row.catalogId,row.entry.spell.level]));
- const spellSources=graph.spells.every(row=>levels.has(row.catalogId))?
-  graph.spells.map(row=>({...row,spellLevel:levels.get(row.catalogId)})):null;
+ const spellSources=graph.spells.map(row=>({...row,spellLevel:levels.get(row.catalogId)??null}));
  const classes=confirmedClassRows(snapshot,graph);
  const plan=previewMulticlassAdvancement({
   classes,characterLevel:snapshot.characterSheet?.level??null,

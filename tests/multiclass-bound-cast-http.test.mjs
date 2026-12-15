@@ -546,7 +546,7 @@ test('protected casts and rests use independent pools through the ordinary resou
     const imported=view.importActive(command(view,{destination:'new-campaign',file:multiclassTransferPackage(game,graph)}));
     const hero=imported.context.characterId,start=view.read();
     const planPath=(snapshot=start)=>'class-advancement/multiclass-plan?'+new URLSearchParams({
-      version:'1',characterId:hero,expectedRevision:String(snapshot.revision),kind:'raise',classKey:'class-cleric',
+      version:'1',characterId:snapshot.context.characterId,expectedRevision:String(snapshot.revision),kind:'raise',classKey:'class-cleric',
     });
     const response=await request(planPath());
     assert.equal(response.status,200,await response.clone().text());
@@ -576,6 +576,22 @@ test('protected casts and rests use independent pools through the ordinary resou
     assert.equal((await request(planPath())).status,409);
     assert.deepEqual((await (await request(planPath(raised))).json()).plan.spellChoices.preparation.before,counts(raised));
     assert.deepEqual(raised.multiclassProfile.spellSources,imported.multiclassProfile.spellSources);
+
+    const cure='srd51:2014:spell:cure-wounds';
+    const original=raised.spellbook.find(row=>row.catalogId===cure).entry;
+    sqlite.prepare('UPDATE character_spells SET entry_json=? WHERE character_id=? AND catalog_id=?')
+      .run(JSON.stringify({...original,text:original.text+' Личная формулировка.'}),hero,cure);
+    const partial=view.read(),partialPlan=(await (await request(planPath(partial))).json()).plan;
+    const unknown=limit=>({limit,ordinaryPrepared:null,alwaysPrepared:null,overLimit:null,aboveOwnCircle:null});
+    assert.deepEqual(counts(partial),{cleric:unknown(7),paladin:unknown(5),druid:totals(5)});
+    assert.deepEqual(partialPlan.spellChoices.preparation.before,counts(partial));
+    assert.deepEqual(partial.multiclassProfile.spellWarnings.filter(row=>row.catalogId===cure).map(row=>row.codes),
+      [['spell-card-unconfirmed'],['spell-card-unconfirmed']]);
+
+    const empty=view.importActive(command(view,{destination:'new-campaign',file:multiclassTransferPackage(game,{...graph,spells:[]})}));
+    const emptyPlan=(await (await request(planPath(empty))).json()).plan;
+    assert.deepEqual(counts(empty),{cleric:totals(5,0),paladin:totals(4,0),druid:totals(4,0)});
+    assert.deepEqual(emptyPlan.spellChoices.preparation.before,counts(empty));
   });
 
   await t.test('Warlock 4 to 5 moves one confirmed Pact counter to circle three and preserves spent slots',async()=>{

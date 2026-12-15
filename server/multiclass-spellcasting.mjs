@@ -117,7 +117,12 @@ export function classPreparationFacts(row,spellSources,abilities){
  if(!rules?.ability)return null;
  const circle=rules.pact?.circle??maximumCircle(rules.slots);
  const limit=multiclassPreparationLimit(row.classId,row.level,abilities?.[rules.ability]);
- return {circle,totals:countClassPreparation(spellSources,row.key,circle,limit)};
+ const incomplete=spellSources.some(source=>source.classKey===row.key&&source.spellLevel==null&&
+  ['prepared','always-prepared'].includes(source.state));
+ const totals=incomplete
+  ? {limit,ordinaryPrepared:null,alwaysPrepared:null,overLimit:null,aboveOwnCircle:null}
+  : countClassPreparation(spellSources,row.key,circle,limit);
+ return {circle,totals};
 }
 
 function preparationByClass(classes,spellSources,abilities){
@@ -128,7 +133,7 @@ function preparationByClass(classes,spellSources,abilities){
  }));
 }
 
-function validPreparationSources(keys,spellSources){
+function validPreparationSources(keys,spellSources,{allowUnknownCircle=false}={}){
  if(!Array.isArray(spellSources))return false;
  const levelsById=new Map();
  for(const row of spellSources){
@@ -136,7 +141,7 @@ function validPreparationSources(keys,spellSources){
   if(row.classKey===null)continue;
   const {classKey,catalogId,spellLevel,state}=row;
   if(!keys.has(classKey)||typeof catalogId!=='string'||!catalogId.trim()||
-     !Number.isSafeInteger(spellLevel)||spellLevel<0||spellLevel>9||
+     !(allowUnknownCircle&&spellLevel===null||Number.isSafeInteger(spellLevel)&&spellLevel>=0&&spellLevel<=9)||
      !['book','known','prepared','always-prepared'].includes(state))return false;
   if(levelsById.has(catalogId)&&levelsById.get(catalogId)!==spellLevel)return false;
   levelsById.set(catalogId,spellLevel);
@@ -145,7 +150,7 @@ function validPreparationSources(keys,spellSources){
 }
 
 export function previewPreparationChange(classes,nextClasses,spellSources,abilities,nextAbilities){
- if(!validPreparationSources(new Set(classes.map(row=>row.key)),spellSources))return null;
+ if(!validPreparationSources(new Set(classes.map(row=>row.key)),spellSources,{allowUnknownCircle:true}))return null;
  const before=preparationByClass(classes,spellSources,abilities);
  const after=preparationByClass(nextClasses,spellSources,nextAbilities);
  return Object.keys(before).length||Object.keys(after).length?{before,after}:null;
