@@ -9,7 +9,7 @@ const bounded=(value,min,max)=>Number.isSafeInteger(value)&&value>=min&&value<=m
 const abilityIds=['str','dex','con','int','wis','cha'];
 const fields=['version','mutationId','expectedRevision','characterId','classKey','hitPoints','choice','reviewedManually'];
 
-function validateHitPoints(value) {
+export function validateMulticlassHitPoints(value) {
  if(exact(value,['kind'])&&value.kind==='fixed')return {kind:'fixed'};
  if(exact(value,['kind','value'])&&value.kind==='roll'&&bounded(value.value,1,12))return {kind:'roll',value:value.value};
  if(exact(value,['kind','maximum'])&&value.kind==='manual'&&bounded(value.maximum,1,999))return {kind:'manual',maximum:value.maximum};
@@ -46,7 +46,12 @@ export function validateMulticlassRaise(value) {
  }
  const {version,mutationId,expectedRevision,characterId,classKey,reviewedManually}=value;
  return {version,mutationId,expectedRevision,characterId,classKey,
-  hitPoints:validateHitPoints(value.hitPoints),choice:validateChoice(value.choice),reviewedManually};
+  hitPoints:validateMulticlassHitPoints(value.hitPoints),choice:validateChoice(value.choice),reviewedManually};
+}
+
+export function multiclassLevelHitPoints(state,hitPoints,plan) {
+ const maxHp=hitPoints.kind==='manual'?hitPoints.maximum:state.maxHp+plan.hitPoints.maximumDelta;
+ return validateState({...state,maxHp});
 }
 
 export function buildMulticlassRaise(current,request,graph,lookup) {
@@ -73,8 +78,8 @@ export function buildMulticlassRaise(current,request,graph,lookup) {
 
  const feat=choice.kind==='feat'?featOriginFromChoice(choice.feat,lookup):null;
  const oldMax=current.state.maxHp;
- const maximum=hitPoints.kind==='manual'?hitPoints.maximum:oldMax+plan.hitPoints.maximumDelta;
- const state=validateState({...current.state,maxHp:maximum});
+ const state=multiclassLevelHitPoints(current.state,hitPoints,plan);
+ const maximum=state.maxHp;
  const heroBefore=current.characterSheet.level;
  const event={key:request.mutationId,classKey,classBefore:row.level,classAfter:row.level+1,
   heroBefore,heroAfter:heroBefore+1};

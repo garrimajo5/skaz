@@ -33,3 +33,14 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
   .map(row=>({classKey:row.key,code:'subclass-before-class-milestone'}));
  return {characterId:snapshot.context.characterId,revision:snapshot.revision,plan,...(notices.length?{notices}:{})};
 }
+
+export function projectMulticlassProfile(graph) {
+ if(!graph.classes.length)return null;
+ const events=new Map(graph.events.map(event=>[event.key,event]));
+ const entryTraining=(graph.eventReviews??[]).flatMap(({eventKey,review})=>{
+  if(!review.entry)return [];
+  const event=events.get(eventKey);
+  return event?[{eventKey,classKey:event.classKey,heroLevel:event.heroAfter,...review.entry,agreedWithGm:review.agreedWithGm}]:[];
+ }).sort((left,right)=>left.heroLevel-right.heroLevel);
+ return {classes:graph.classes,firstClassKey:graph.firstClassKey,entryTraining};
+}

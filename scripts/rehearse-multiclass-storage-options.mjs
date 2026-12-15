@@ -817,7 +817,7 @@ try{
  assert.throws(()=>validateTransfer({...secondReopened,classGraph:portableGraph}),{status:422});
  const roundTrip=JSON.parse(JSON.stringify(protectedEnvelope));
  assert.throws(()=>validateTransfer(roundTrip),{status:422});
- assert.throws(()=>parseDraftEnvelope({...roundTrip,schemaVersion:6}),/Unsupported/);
+ assert.throws(()=>parseDraftEnvelope({...roundTrip,schemaVersion:99}),/Unsupported/);
  assert.throws(()=>parseDraftEnvelope({...roundTrip,game:{...roundTrip.game,schemaVersion:15}}),/Unsupported/);
  assert.throws(()=>parseDraftEnvelope({...roundTrip,externalCharacter:foe}),/Unsupported/);
  assert.throws(()=>parseDraftEnvelope({...roundTrip,classGraph:{...portableGraph,characterId:foe}}),/Invalid class graph shape/);
