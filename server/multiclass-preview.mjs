@@ -3,7 +3,7 @@ import { isReviewedCatalogEntry, reviewedBaseClassSpellOptions } from './catalog
 import { expandedWizardBookScope } from './multiclass-wizard-learning.mjs';
 import { spellChoiceOptions } from './class-progression.mjs';
 import { previewMulticlassAdvancement } from './multiclass-plan.mjs';
-import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
+import { classSpellcastingFacts, isThirdCastingSubclass } from './multiclass-spellcasting.mjs';
 import {chooseArtificerSpecialty,confirmedSubclassLevel,earlySubclassNotices,isArtificerSpecialtyId} from './multiclass-subclasses.mjs';
 import {chooseNativeSubclass,isNativeSubclassId,manualSubclassSpellWarning,planNativeSubclassSpells,projectNativeSubclassProficiencies} from './multiclass-native-subclass.mjs';
 import {planNativeLandCantrip,projectNativeLandChoice,readNativeLandChoice,verifiedCircle} from './multiclass-native-land.mjs';
@@ -41,6 +41,7 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  const chosen=chooseArtificerSpecialty(graph,selected,isArtificerSpecialtyId(requested)?requested:undefined);
  const native=chooseNativeSubclass(snapshot,graph,next,isNativeSubclassId(requested)?requested:undefined);
  if(next&&(native||chosen))next.subclassId=(native??chosen).plan.selectedId;
+ const baselineLearningId=baselineArchetypeLearningId(graph,selected,native?.plan);
  const nextClasses=entering?[...classes,next]:next?classes.map(row=>row===selected?next:row):classes;
  const eventKey=Symbol('multiclass-preview');
  const origin=chosen?.origin??(native?.origin?{...native.origin,eventKey}:null);
@@ -64,7 +65,7 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  const plan=previewMulticlassAdvancement({
   classes,characterLevel:snapshot.characterSheet?.level??null,
   baseAbilityScores:snapshot.characterStats?.abilities,selection,spellSources,nextSpellSources,hpMethod,hpRoll,abilityIncreases,
-  entryClassKey:entering?.key??null,nextSubclassId:next?.subclassId,reviewedNextSubclass:next?.reviewedSubclass,
+  entryClassKey:entering?.key??null,nextSubclassId:next?.subclassId,reviewedNextSubclass:next?.reviewedSubclass||baselineLearningId!==null,
  });
  if(chosen&&(plan.mode==='review'||plan.reason==='constitution-unconfirmed'||
    selection.subclassId!==undefined&&plan.reason==='character-at-maximum')){
@@ -111,6 +112,9 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
   const canLearn=learning?.some(group=>group.options?.length);
   const canReplace=replacement?.fromOptions?.some(source=>replacement.options.some(option=>
    !archetypeSchoolWarning(plan.classId,option.school,source.schoolScope)));
+  if((learning?.length||replacement)&&baselineLearningId&&requested===undefined){
+   plan.nativeSubclass.learningSubclassId=baselineLearningId;
+  }
   if(canLearn||canReplace){
    plan.nativeSubclass.warnings=plan.nativeSubclass.warnings.filter(code=>code!==manualSubclassSpellWarning);
   }
@@ -132,6 +136,15 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  }
  const notices=earlySubclassNotices(classes);
  return {characterId:snapshot.context.characterId,revision:snapshot.revision,plan,...(notices.length?{notices}:{})};
+}
+
+// A confirmed baseline identifies the active rules. The first recorded study still needs the existing subclass evidence in its command.
+function baselineArchetypeLearningId(graph,selected,nativePlan){
+ if(!selected||!nativePlan||selected.reviewedSubclass||selected.level<nativePlan.minimumLevel||
+    !isThirdCastingSubclass(selected.classId,nativePlan.currentId))return null;
+ const origin=graph.subclasses?.find(row=>row.classKey===selected.key&&row.subclassId===nativePlan.currentId&&
+  row.origin==='confirmed'&&row.eventKey===undefined);
+ return origin?.subclassId??null;
 }
 
 function projectWizardBookOptions(snapshot,graph,plan,lookupSpell,expanded) {

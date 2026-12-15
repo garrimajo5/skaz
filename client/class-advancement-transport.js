@@ -118,6 +118,8 @@ const SkazClassAdvancementTransport=(()=>{
    value.selectedId===(requested??value.currentId)&&(value.selectedId===null||value.options.includes(value.selectedId))&&
    Array.isArray(value.warnings)&&value.warnings.every(hasText)&&
    Array.isArray(value.proficiencies)&&value.proficiencies.every(hasText)&&
+   (value.learningSubclassId===undefined||requested===undefined&&value.learningSubclassId===value.currentId&&
+    ['fighter-eldritch-knight','rogue-arcane-trickster'].includes(value.currentId))&&
    (value.land===undefined?!explicitLand:value.selectedId==='druid-land'&&usableLandPlan(value.land,landChoice));
  }
 

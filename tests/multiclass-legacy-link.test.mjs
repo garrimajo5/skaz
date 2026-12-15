@@ -2639,6 +2639,58 @@ test('archetype preview keeps the manual notice until reviewed options are avail
  assert.deepEqual((await quote({})).nativeSubclass.warnings,['subclass-unconfirmed']);
 });
 
+test('confirmed baseline archetypes offer their next level choices without inventing acquisition history',async t=>{
+ const fixture=nativeSubclassFixture(t);
+ const {view,characterId}=fixture;
+ const {transport}=await nativeSubclassTransport(t,fixture);
+ const knight='profile-fighter',trickster='profile-rogue';
+ const knightId='fighter-eldritch-knight',tricksterId='rogue-arcane-trickster';
+ const shield='srd51:2014:spell:shield',charm='srd51:2014:spell:charm-person';
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'fighter/rogue/wizard',level:9,counters:[]}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'fighter',classes:[
+  {classId:'fighter',level:3,subclassId:knightId},{classId:'rogue',level:3,subclassId:tricksterId},
+  {classId:'wizard',level:3},
+ ]}));
+ const quote=async classKey=>(await transport.multiclassPlan(view.read().revision,{kind:'raise',classKey})).plan;
+ const raise=(classKey,fields)=>raiseRequest(view,{classKey,choice:{kind:'manual'},...fields});
+ const starting=view.exportActive('with-multiclass');
+ assert.deepEqual(starting.classGraph.events,[]);
+ const wizard=await transport.sendMulticlass(JSON.stringify(raise('profile-wizard',{})),'raise');
+ assert.equal(wizard.multiclassRaise.review.nativeSubclassChoice,undefined);
+ for(const [key,subclassId,catalogId] of [[knight,knightId,shield],[trickster,tricksterId,charm]]){
+  const before=view.read(),plan=await quote(key);
+  assert.equal(plan.nativeSubclass.selectedId,subclassId);
+  const known=plan.spellChoices.learning.find(group=>group.kind==='known-spells');
+  assert.equal(known.count,1);
+  assert.equal(known.maximumCircle,1);
+  assert.ok(known.options.some(row=>row.catalogId===catalogId));
+  assert.equal(plan.nativeSubclass.warnings.includes('subclass-spell-choices-manual'),false);
+  assert.equal(view.read().revision,before.revision);
+
+  assert.equal(plan.nativeSubclass.learningSubclassId,subclassId);
+  const request=JSON.stringify(raise(key,{subclassId:plan.nativeSubclass.learningSubclassId,
+   spellSelections:{'known-spells':[catalogId]},
+  }));
+  const saved=await transport.sendMulticlass(request,'raise');
+  assert.equal(saved.multiclassRaise.classLevel,4);
+  const review=saved.multiclassRaise.review;
+  assert.equal(review.nativeSubclassChoice.subclassId,subclassId);
+  assert.equal(review.nativeSubclassChoice.newlyConfirmed,false);
+  assert.ok(review.classLearning.some(group=>group.choices.some(row=>row.catalogId===catalogId)));
+  assert.equal(saved.multiclassProfile.subclassOrigins.find(row=>row.classKey===key).eventKey,undefined);
+  assert.equal((await transport.sendMulticlass(request,'raise')).replayed,true);
+  assert.equal((await quote(key)).spellChoices.replacement.maximumCircle,1);
+ }
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,23);
+ assert.equal(file.classGraph.events.length,3);
+ assert.deepEqual(file.classGraph.subclasses,starting.classGraph.subclasses);
+ assert.equal(parseMulticlassTransfer(file).graph.eventReviews.length,3);
+ const sources=view.read().multiclassProfile.spellSources;
+ const imported=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(imported.multiclassProfile.spellSources,sources);
+});
+
 test('confirmed third-caster cantrip choices follow own class levels and retain addressed sources',async t=>{
  const fixture=nativeSubclassFixture(t);
  const {view,db,characterId}=fixture;
