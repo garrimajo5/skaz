@@ -121,13 +121,15 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
   }
  }
  if(plan.featChoice&&lookupFeat)plan.featOptions=multiclassFeatOptions(snapshot,lookupFeat);
- if(plan.mode==='review'){
+ if(plan.mode==='review'||plan.reason==='constitution-unconfirmed'&&plan.spellChoices){
   const knowledgeBefore=projectSpellKnowledge(classes,spellSources,graph,snapshot);
   const knowledgeAfter=projectSpellKnowledge(nextClasses,nextSpellSources,graph,snapshot);
   if(knowledgeBefore.length||knowledgeAfter.length){
    // Proposed spells still have to be chosen and saved. Reevaluate existing sources at the proposed limits and class levels.
    plan.spellChoices={preparation:null,bookChoice:null,...plan.spellChoices,knowledge:{before:knowledgeBefore,after:knowledgeAfter}};
   }
+ }
+ if(plan.mode==='review'){
   const legacy=snapshot.advancement,legacyClassKey=legacyFeatureKey(classes,graph,legacy);
   const enteringClassId=selection.kind==='enter'?plan.classId:null;
   const after=nextClasses;

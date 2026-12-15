@@ -262,6 +262,18 @@ const SkazClassAdvancementTransport=(()=>{
     Array.isArray(row.warnings)&&row.warnings.every(usableFeatWarning));
  }
 
+ function usableSpellKnowledge(value){
+  if(value===undefined)return true;
+  const usableTotals=totals=>boundedInteger(totals?.count,0,3000)&&boundedInteger(totals.limit,0,3000)&&
+   (totals.overLimit===null||boundedInteger(totals.overLimit,0,3000));
+  return ['before','after'].every(phase=>{
+   const rows=value?.[phase];
+   return Array.isArray(rows)&&new Set(rows.map(row=>row?.classKey)).size===rows.length&&
+    rows.every(row=>hasText(row?.classKey)&&usableTotals(row.spells)&&
+     (row.cantrips===null||usableTotals(row.cantrips))&&boundedInteger(row.unconfirmed,0,3000));
+  });
+ }
+
  function usableMulticlassReview(plan,kind) {
   const {classLevel,characterLevel,proficiency,hitPoints,featChoice,entry,spellcasting,spellChoices}=plan;
   if (!progressionStep(classLevel,kind==='enter'?0:1)||!progressionStep(characterLevel,1)||
@@ -275,7 +287,7 @@ const SkazClassAdvancementTransport=(()=>{
       !(spellChoices===null||
         (spellChoices?.preparation===null||objectRecord(spellChoices?.preparation)&&
           objectRecord(spellChoices.preparation.before)&&objectRecord(spellChoices.preparation.after))&&
-        (spellChoices.bookChoice===null||usableChoice(spellChoices.bookChoice))&&
+        (spellChoices.bookChoice===null||usableChoice(spellChoices.bookChoice))&&usableSpellKnowledge(spellChoices.knowledge)&&
         usableBookOptions(spellChoices.bookOptions,spellChoices.bookChoice,plan)&&
         usableLearningOptions(spellChoices.learning,plan)&&usableReplacementOptions(spellChoices.replacement,plan)&&
         usableSpecialtySpells(spellChoices.specialtySpells,plan.classId,classLevel.after)&&
@@ -397,7 +409,7 @@ const SkazClassAdvancementTransport=(()=>{
        kind==='enter'&&plan.classKey===null&&plan.classId===classId;
       if(!matchesClass||plan.reason!=='constitution-unconfirmed'||
         !progressionStep(plan.classLevel,kind==='enter'?0:1)||kind==='enter'&&plan.classLevel.before!==0||
-        preparation!==null||!(bookChoice===null||usableChoice(bookChoice))||
+        preparation!==null||!(bookChoice===null||usableChoice(bookChoice))||!usableSpellKnowledge(plan.spellChoices.knowledge)||
         !usableBookOptions(bookOptions,bookChoice,plan)||!usableLearningOptions(learning,plan)||
         !usableReplacementOptions(replacement,plan)||!usableSpecialtySpells(specialtySpells,plan.classId,plan.classLevel.after)||
         !usableLegacySubclassSpells(legacySubclassSpells,plan.classId,plan.classLevel.after,kind)||
