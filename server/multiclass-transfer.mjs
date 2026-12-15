@@ -10,6 +10,7 @@ import { validateAdvancementSnapshot } from './class-advancement.mjs';
 import { firstReviewedEntry,isLegacyClassSplit,sheetForLegacyEvidence,validateLegacyEvidence } from './multiclass-legacy-evidence.mjs';
 import { readEntrySelections,recordEntryTraining } from './multiclass-entry.mjs';
 import { normalizeMulticlassSpellAgreements } from './multiclass-spell-settings.mjs';
+import { normalizeArcaneRecoveryHistory } from './multiclass-arcane-recovery.mjs';
 import { validateWizardLearningReview,wizardLearningWarnings,wizardLevelSourceKey } from './multiclass-wizard-learning.mjs';
 
 export const multiclassTransferApp='skaz-multiclass-transfer-draft';
@@ -205,15 +206,21 @@ export function normalizeDraftGraph(graph) {
 }
 
 function verifyEnvelope(file,withLearning=false) {
- if([8,9].includes(file?.schemaVersion)) {
-  const hasAgreements=Object.hasOwn(file,'spellAgreements');
-  const fields=['app','schemaVersion','classSchemaVersion','game','classGraph',...(hasAgreements?['spellAgreements']:[])];
+ if([8,9,10].includes(file?.schemaVersion)) {
+  const hasAgreements=Object.hasOwn(file,'spellAgreements'),hasRecovery=file.schemaVersion===10;
+  const fields=['app','schemaVersion','classSchemaVersion','game','classGraph',
+   ...(hasAgreements?['spellAgreements']:[]),...(hasRecovery?['arcaneRecoveries']:[])];
   if(!hasExactFields(file,fields)||file.schemaVersion===8&&!hasAgreements||
     ![1,2,3,4,5,6,7].includes(file.classSchemaVersion))throw new Error('Unsupported multiclass spell transfer');
   const {app,classSchemaVersion,game,classGraph}=file;
-  const parsed=verifyEnvelope({app,schemaVersion:classSchemaVersion,game,classGraph},file.schemaVersion===9);
-  if(!hasAgreements)return parsed;
-  return {...parsed,graph:{...parsed.graph,spellAgreements:normalizeMulticlassSpellAgreements(file.spellAgreements,parsed.graph.spells)}};
+  const learning=file.schemaVersion===9||hasRecovery&&Array.isArray(classGraph?.eventReviews)&&
+   classGraph.eventReviews.some(row=>Object.hasOwn(row?.review??{},'book'));
+  const parsed=verifyEnvelope({app,schemaVersion:classSchemaVersion,game,classGraph},learning);
+  const graph={...parsed.graph};
+  if(hasAgreements)graph.spellAgreements=normalizeMulticlassSpellAgreements(file.spellAgreements,graph.spells);
+  if(hasRecovery)graph.arcaneRecoveries=normalizeArcaneRecoveryHistory(file.arcaneRecoveries,graph,parsed.game.characterSheet,
+   graph.legacyLedger??parsed.game.advancement);
+  return {...parsed,graph};
  }
  if(!hasExactFields(file,['app','schemaVersion','game','classGraph'])
    ||file.app!==multiclassTransferApp
@@ -332,14 +339,17 @@ export function parseMulticlassTransfer(file) {
 export function multiclassTransferPackage(game,graph) {
  const schemaVersion=graph.legacyLedger?7:graph.eventReviews?.some(({review})=>review.entry)?6:graph.eventReviews?.length?5:graph.slotBindings?.length?4:
   graph.spells.some(row=>row.state==='known')?3:graph.subclasses?.length?2:1;
- const {spellAgreements,...classGraph}=graph;
+ const {spellAgreements,arcaneRecoveries,...classGraph}=graph;
  const withLearning=graph.eventReviews?.some(({review})=>review.book);
- const file=withLearning||spellAgreements?.length?
-  {app:multiclassTransferApp,schemaVersion:withLearning?9:8,classSchemaVersion:schemaVersion,game,classGraph,
-   ...(spellAgreements?.length?{spellAgreements}:{})}:
+ const extendedVersion=arcaneRecoveries?.length?10:withLearning?9:spellAgreements?.length?8:null;
+ const file=extendedVersion?
+  {app:multiclassTransferApp,schemaVersion:extendedVersion,classSchemaVersion:schemaVersion,game,classGraph,
+   ...(spellAgreements?.length?{spellAgreements}:{}),...(arcaneRecoveries?.length?{arcaneRecoveries}:{})}:
   {app:multiclassTransferApp,schemaVersion,game,classGraph};
- const {spellAgreements:normalizedAgreements,...normalizedGraph}=parseMulticlassTransfer(file).graph;
- const normalized={...file,classGraph:normalizedGraph,...(normalizedAgreements?{spellAgreements:normalizedAgreements}:{})};
+ const {spellAgreements:normalizedAgreements,arcaneRecoveries:normalizedRecoveries,...normalizedGraph}=parseMulticlassTransfer(file).graph;
+ const normalized={...file,classGraph:normalizedGraph,
+  ...(normalizedAgreements?{spellAgreements:normalizedAgreements}:{}),
+  ...(normalizedRecoveries?{arcaneRecoveries:normalizedRecoveries}:{})};
  if(Buffer.byteLength(JSON.stringify(normalized))>multiclassTransferMaxBytes) {
   throw new AppError(409,'Пакет мультиклассов превышает размер совместимого импорта');
  }

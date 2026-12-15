@@ -13,6 +13,10 @@ export function hasMulticlassSpellAgreementSchema(db) {
  return !!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='multiclass_spell_agreements'").get();
 }
 
+export function hasArcaneRecoverySchema(db) {
+ return !!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='multiclass_arcane_recoveries'").get();
+}
+
 export function hasMulticlassSchema(db) {
  const exists=db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name=?");
  return tableNames.every(table=>exists.get(table));
@@ -82,6 +86,14 @@ export function setupMulticlassProfiles(db) {
      FOREIGN KEY(character_id,catalog_id,source_key)
        REFERENCES multiclass_spell_sources(character_id,catalog_id,source_key) ON DELETE CASCADE
    ) STRICT;
+   CREATE TABLE IF NOT EXISTS multiclass_arcane_recoveries (
+     character_id TEXT NOT NULL, mutation_id TEXT NOT NULL, class_key TEXT NOT NULL,
+     game_day INTEGER NOT NULL CHECK(game_day BETWEEN 1 AND 1000000),
+     use_ordinal INTEGER NOT NULL CHECK(use_ordinal BETWEEN 1 AND 1000),
+     record_json TEXT NOT NULL CHECK(json_valid(record_json)),
+     PRIMARY KEY(character_id,mutation_id), UNIQUE(character_id,class_key,game_day,use_ordinal),
+     FOREIGN KEY(character_id,class_key) REFERENCES multiclass_classes(character_id,class_key)
+   ) STRICT;
  `);
   db.exec('COMMIT');
  } catch (error) {
@@ -107,7 +119,11 @@ export function readMulticlassGraph(db,characterId) {
  const eventReviews=hasMulticlassEventSchema(db)?
   all('SELECT event_key AS eventKey,review_json AS review FROM multiclass_event_reviews WHERE character_id=? ORDER BY event_key')
    .map(({eventKey,review})=>({eventKey,review:JSON.parse(review)})):[];
+ const arcaneRecoveries=hasArcaneRecoverySchema(db)?
+  all('SELECT record_json AS record FROM multiclass_arcane_recoveries WHERE character_id=? ORDER BY game_day,use_ordinal')
+   .map(row=>JSON.parse(row.record)):[];
  return {
+  ...(arcaneRecoveries.length?{arcaneRecoveries}:{}),
   ...(subclasses.length?{subclasses}:{}),
   ...(slotBindings.length?{slotBindings}:{}),
   ...(eventReviews.length?{eventReviews}:{}),
@@ -163,6 +179,18 @@ export function writeMulticlassGraph(db,characterId,graph) {
  }
  for(const row of graph.spells)spells.run(characterId,row.catalogId,row.sourceKey,row.classKey,row.state);
  for(const row of graph.spellAgreements??[])writeMulticlassSpellAgreement(db,characterId,row,row.agreement);
+ for(const row of graph.arcaneRecoveries??[])writeArcaneRecovery(db,characterId,row);
+}
+
+export function writeArcaneRecovery(db,characterId,record) {
+ db.prepare('INSERT INTO multiclass_arcane_recoveries VALUES (?,?,?,?,?,?)')
+  .run(characterId,record.mutationId,record.classKey,record.day,record.ordinal,JSON.stringify(record));
+}
+
+export function readArcaneRecoveryReceipt(db,characterId,mutationId) {
+ const row=db.prepare('SELECT record_json AS record FROM multiclass_arcane_recoveries WHERE character_id=? AND mutation_id=?')
+  .get(characterId,mutationId);
+ return row?JSON.parse(row.record):null;
 }
 
 export function writeMulticlassSpellAgreement(db,characterId,{catalogId,sourceKey},agreement) {

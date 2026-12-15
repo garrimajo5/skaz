@@ -1170,6 +1170,13 @@ test('protected Wizard learning is atomic, keeps other classes and transfers its
  const withoutAgreements={...file};
  delete withoutAgreements.spellAgreements;
  assert.equal(parseMulticlassTransfer(withoutAgreements).graph.spellAgreements,undefined);
+ const day={mutationId:'older-arcane-recovery',classKey:'wizard-class',day:2,ordinal:1,classLevel:7,
+  slots:[{counterId:'retired-counter',circle:2,before:0,after:1,maximum:3}],agreedWithGm:false,warnings:[]};
+ const comprehensive=multiclassTransferPackage(file.game,{...file.classGraph,spellAgreements:file.spellAgreements,arcaneRecoveries:[day]});
+ assert.equal(comprehensive.schemaVersion,10);
+ assert.deepEqual(comprehensive.classGraph,file.classGraph);
+ assert.deepEqual(comprehensive.spellAgreements,file.spellAgreements);
+ assert.deepEqual(parseMulticlassTransfer(comprehensive).graph.arcaneRecoveries,[day]);
  const badImport=await send('/api/import/game-multiclass',mutation(view,{destination:'new-campaign',file:missing}));
  assert.equal(badImport.status,422);
  assert.equal(view.read().revision,allowed.revision);
@@ -1184,6 +1191,43 @@ test('protected Wizard learning is atomic, keeps other classes and transfers its
  try {
   assert.deepEqual(safe.forUser(player,windowName).exportActive('with-multiclass').classGraph,file.classGraph);
  }finally{safe.close();}
+});
+
+test('Arcane Recovery keeps a legacy spent counter as evidence with an unconfirmed game day',t=>{
+ const {view,context}=configure(t,{legacy:false});
+ const characterId=context.characterId,shared='wizard-fifth',legacy='class-wizard-arcane-recovery';
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'wizard',level:9,
+  counters:[{id:shared,name:'Общие 5',current:0,max:2}]}}));
+ view.saveCharacterStats(mutation(view,{characterId,stats:{...templateStats,
+  abilities:{...templateStats.abilities,int:16,con:12}}}));
+ view.bindClassResources(mutation(view,{characterId,classId:'wizard',bindings:[],create:[legacy]}));
+ view.changeCharacterCounter(mutation(view,{characterId,counterId:legacy,delta:-1}));
+ view.linkMulticlass(mutation(view,{version:1,characterId,classId:'wizard',confirmed:true}));
+ view.enterMulticlass(entryRequest(view,{classId:'artificer',selections:[]}));
+ view.bindMulticlassSlot(mutation(view,{version:1,characterId,pool:'shared',circle:5,counterId:shared}));
+ const before=view.read(),command=mutation(view,{version:1,characterId,rest:'short-rest',
+  arcaneRecovery:{day:2,slots:[{counterId:shared,count:1}]}});
+ const plan=view.multiclassRestPlan({version:1,characterId,expectedRevision:before.revision,rest:'short-rest',arcaneRecoveryDay:2});
+ assert.equal(plan.arcaneRecovery.previousUses,0);
+ assert.deepEqual(plan.arcaneRecovery.legacyCounter,{counterId:legacy,remaining:0});
+ assert.deepEqual(plan.arcaneRecovery.warnings,['legacy-counter-day-unconfirmed']);
+
+ const result=view.restMulticlass(command),record=result.multiclassRest.arcaneRecovery;
+ assert.deepEqual(record.legacyCounter,plan.arcaneRecovery.legacyCounter);
+ assert.deepEqual(record.warnings,['legacy-counter-day-unconfirmed']);
+ assert.equal(result.characterSheet.counters.find(row=>row.id===legacy).current,0);
+ assert.equal(result.characterSheet.counters.find(row=>row.id===shared).current,1);
+ const portable=view.exportActive('with-multiclass');
+ assert.equal(portable.schemaVersion,10);
+ assert.equal(portable.classSchemaVersion,7);
+ assert.deepEqual(parseMulticlassTransfer(portable).graph.arcaneRecoveries,[record]);
+ const tampered=structuredClone(portable);
+ tampered.arcaneRecoveries[0].legacyCounter.counterId=shared;
+ assert.throws(()=>parseMulticlassTransfer(tampered),{status:422});
+ const observationRemoved=structuredClone(portable);
+ delete observationRemoved.arcaneRecoveries[0].legacyCounter;
+ observationRemoved.arcaneRecoveries[0].warnings=[];
+ assert.throws(()=>parseMulticlassTransfer(observationRemoved),{status:422});
 });
 
 function sqliteFailure(db,enabled) {

@@ -2,6 +2,7 @@ import {AppError} from './state.mjs';
 import {previewMulticlassSlotRecovery} from './multiclass-cast-slots.mjs';
 import {confirmedClassRows,hasCoherentMulticlassLevel} from './multiclass-preview.mjs';
 import {usableMulticlassSlotBindings} from './multiclass-slot-binding.mjs';
+import {previewArcaneRecovery,readArcaneRecoverySelection,validRecoveryDay} from './multiclass-arcane-recovery.mjs';
 
 const rests=['short-rest','long-rest'];
 const id=value=>typeof value==='string'&&/^[a-zA-Z0-9-]{8,80}$/u.test(value);
@@ -15,21 +16,32 @@ function validateScope({version,characterId,expectedRevision,rest}) {
 }
 
 export function parseMulticlassRestQuery(params) {
- const revision=params.get('expectedRevision');
- if([...params.keys()].length!==scopeFields.length||!scopeFields.every(field=>params.has(field))||
+ const revision=params.get('expectedRevision'),rawDay=params.get('arcaneRecoveryDay');
+ const fields=rawDay===null?scopeFields:[...scopeFields,'arcaneRecoveryDay'];
+ if([...params.keys()].length!==fields.length||!fields.every(field=>params.has(field))||
    !/^(?:0|[1-9]\d*)$/u.test(revision)||params.get('version')!=='1') {
   throw new AppError(422,'Нужен один план отдыха для текущей версии героя');
  }
- return validateScope({version:1,characterId:params.get('characterId'),expectedRevision:Number(revision),rest:params.get('rest')});
+ const scope=validateScope({version:1,characterId:params.get('characterId'),expectedRevision:Number(revision),rest:params.get('rest')});
+ if(rawDay===null)return scope;
+ const day=Number(rawDay);
+ if(scope.rest!=='short-rest'||!/^[1-9]\d*$/u.test(rawDay)||!validRecoveryDay(day)){
+  throw new AppError(422,'Магическое восстановление требует короткого отдыха и игрового дня');
+ }
+ return {...scope,arcaneRecoveryDay:day};
 }
 
 export function validateMulticlassRest(input) {
- const fields=[...scopeFields,'mutationId'];
+ const withRecovery=Object.hasOwn(input??{},'arcaneRecovery');
+ const fields=[...scopeFields,'mutationId',...(withRecovery?['arcaneRecovery']:[])];
  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).length!==fields.length||
    !fields.every(field=>Object.hasOwn(input,field))||!id(input.mutationId)) {
   throw new AppError(422,'Подтверди план отдыха и его идентификатор');
  }
- return {...validateScope(input),mutationId:input.mutationId};
+ const scope=validateScope(input);
+ if(withRecovery&&scope.rest!=='short-rest')throw new AppError(422,'Магическое восстановление требует короткого отдыха');
+ return {...scope,mutationId:input.mutationId,
+  ...(withRecovery?{arcaneRecovery:readArcaneRecoverySelection(input.arcaneRecovery)}:{})};
 }
 
 export function projectMulticlassRest(snapshot,graph,request) {
@@ -38,11 +50,15 @@ export function projectMulticlassRest(snapshot,graph,request) {
   throw new AppError(409,'Герой или ревизия изменились');
  }
  const classes=confirmedClassRows(snapshot,graph);
- const plan=!hasCoherentMulticlassLevel(snapshot,classes)?
-  {mode:'manual',notice:'class-levels-unconfirmed',changes:[],unresolved:[]}:
-  previewMulticlassSlotRecovery({classes,rest,counters:snapshot.characterSheet?.counters,
-   confirmedBindings:usableMulticlassSlotBindings(snapshot,graph)});
- return {version:1,characterId,revision:snapshot.revision,rest,plan};
+ const coherent=hasCoherentMulticlassLevel(snapshot,classes);
+ const counters=snapshot.characterSheet?.counters,confirmedBindings=usableMulticlassSlotBindings(snapshot,graph);
+ const plan=coherent?previewMulticlassSlotRecovery({classes,rest,counters,confirmedBindings}):
+  {mode:'manual',notice:'class-levels-unconfirmed',changes:[],unresolved:[]};
+ const day=request.arcaneRecovery?.day??request.arcaneRecoveryDay;
+ const arcaneRecovery=day===undefined?null:coherent
+  ? previewArcaneRecovery({classes,counters,confirmedBindings,records:graph.arcaneRecoveries,day,advancement:snapshot.advancement})
+  : {mode:'manual',notice:'class-levels-unconfirmed',day,options:[],unresolved:[]};
+ return {version:1,characterId,revision:snapshot.revision,rest,plan,...(arcaneRecovery?{arcaneRecovery}:{})};
 }
 
 export function restCharacterSheet(sheet,changes) {

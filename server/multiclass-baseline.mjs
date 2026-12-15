@@ -42,7 +42,7 @@ export function validateMulticlassBaseline(input) {
 
 export function isEditableMulticlassBaseline(graph) {
  return graph.classes.length>0&&graph.classes.every(row=>row.key===rowKey(row))&&
-  !graph.events.length&&!graph.spells.length&&!graph.subclasses?.length&&!graph.slotBindings?.length;
+  !graph.events.length&&!graph.spells.length&&!graph.subclasses?.length&&!graph.slotBindings?.length&&!graph.arcaneRecoveries?.length;
 }
 
 export function baselineGraph(request) {
