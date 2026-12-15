@@ -8,7 +8,7 @@ import { createMemberManagement } from './members.mjs';
 import { campaignMemoryApp } from './campaign-memory-transfer.mjs';
 import {multiclassTransferApp} from './multiclass-transfer.mjs';
 
-const multiclassMethods=['linkMulticlass','raiseMulticlass','enterMulticlass','restMulticlass','confirmMulticlass','bindMulticlassSlot'];
+const multiclassMethods=['linkMulticlass','raiseMulticlass','enterMulticlass','restMulticlass','confirmMulticlass','bindMulticlassSlot','saveMulticlassSpellSource'];
 
 const missing = () => { throw new AppError(404, 'Данные недоступны'); };
 const disabled = () => { throw new AppError(403, 'Операция пока недоступна в режиме индивидуального доступа'); };

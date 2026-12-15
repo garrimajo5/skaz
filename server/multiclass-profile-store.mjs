@@ -149,6 +149,17 @@ export function writeMulticlassGraph(db,characterId,graph) {
  for(const row of graph.spells)spells.run(characterId,row.catalogId,row.sourceKey,row.classKey,row.state);
 }
 
+export function writeMulticlassSpellSource(db,characterId,{catalogId,sourceKey,classKey,state}) {
+ if(state===null) {
+  db.prepare('DELETE FROM multiclass_spell_sources WHERE character_id=? AND catalog_id=? AND source_key=?')
+   .run(characterId,catalogId,sourceKey);
+ }else{
+  db.prepare(`INSERT INTO multiclass_spell_sources VALUES (?,?,?,?,?)
+   ON CONFLICT(character_id,catalog_id,source_key) DO UPDATE SET state=excluded.state`)
+   .run(characterId,catalogId,sourceKey,classKey,state);
+ }
+}
+
 export function writeMulticlassSlotBinding(db,characterId,{pool,circle,counterId}) {
  if(counterId===null) {
   db.prepare('DELETE FROM multiclass_slot_bindings WHERE character_id=? AND pool=? AND circle=?')
