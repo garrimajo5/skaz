@@ -10,7 +10,7 @@ import {chooseNativeSubclass,isNativeSubclassId,manualSubclassSpellWarning,planN
 import {planNativeLandCantrip,projectNativeLandChoice,readNativeLandChoice,verifiedCircle} from './multiclass-native-land.mjs';
 import {planSpecialtyPreparation,projectSpecialtyReconciliation} from './class-artificer-specialty-spells.mjs';
 import { activeInvocationOrigins } from './class-invocations.mjs';
-import { archetypeSchoolWarning,projectArchetypeKnowledge,projectClassLearningOptions,projectClassReplacementOptions,reviewedThirdCasterSubclass } from './multiclass-class-learning.mjs';
+import { archetypeSchoolWarning,projectSpellKnowledge,projectClassLearningOptions,projectClassReplacementOptions,reviewedThirdCasterSubclass } from './multiclass-class-learning.mjs';
 import { projectPactRitualGrants } from './multiclass-pact-rituals.mjs';
 import { projectArcanumGrants } from './multiclass-arcanum.mjs';
 import { firstReviewedEntry } from './multiclass-legacy-evidence.mjs';
@@ -122,8 +122,8 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  }
  if(plan.featChoice&&lookupFeat)plan.featOptions=multiclassFeatOptions(snapshot,lookupFeat);
  if(plan.mode==='review'){
-  const knowledgeBefore=projectArchetypeKnowledge(classes,spellSources);
-  const knowledgeAfter=projectArchetypeKnowledge(nextClasses,nextSpellSources);
+  const knowledgeBefore=projectSpellKnowledge(classes,spellSources,graph);
+  const knowledgeAfter=projectSpellKnowledge(nextClasses,nextSpellSources,graph);
   if(knowledgeBefore.length||knowledgeAfter.length){
    // Proposed spells still have to be chosen and saved. Show the effect on limits only.
    plan.spellChoices={preparation:null,bookChoice:null,...plan.spellChoices,knowledge:{before:knowledgeBefore,after:knowledgeAfter}};

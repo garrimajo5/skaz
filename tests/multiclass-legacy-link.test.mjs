@@ -3024,6 +3024,56 @@ test('third caster school grants match the 2014 table at every own level',()=>{
  }
 });
 
+test('Ranger knowledge separates ordinary study from ambiguous grants through a protected class step',async t=>{
+ const fixture=nativeSubclassFixture(t);
+ const {store,view,db,characterId}=fixture;
+ const {transport}=await nativeSubclassTransport(t,fixture);
+ const ranger='profile-ranger',wizard='profile-wizard';
+ const spell=name=>'srd51:2014:spell:'+name;
+ const beast='phb:2014:spell:beast-sense';
+ const beastPack=JSON.parse(readFileSync(new URL('../catalog/phb-2014-spell-summaries-2-5.json',import.meta.url),'utf8'));
+ store.catalog.importEntries({schemaVersion:1,entries:beastPack.entries.filter(row=>row.id===beast)},{apply:true,withBundledLinks:true});
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'ranger/wizard',level:7,counters:[]}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'ranger',classes:[
+  {classId:'ranger',level:4},{classId:'wizard',level:3},
+ ]}));
+ const set=(catalogId,classKey=ranger,state='known')=>view.saveMulticlassSpellSource(mutation(view,{
+  version:1,characterId,catalogId,classKey,state,sourceKey:null,
+ }));
+ const knowledge=snapshot=>snapshot.multiclassProfile.spellKnowledge;
+ const totals=(count,limit,overLimit,unconfirmed)=>({classKey:ranger,spells:{count,limit,overLimit},cantrips:null,unconfirmed});
+ for(const name of ['animal-friendship','cure-wounds','detect-magic'])set(spell(name));
+ set(spell('detect-magic'),wizard,'prepared');
+ set(spell('detect-magic'));
+ set(spell('speak-with-animals')); // Ordinary Ranger spell, also a possible Primal Awareness grant.
+ set(spell('charm-person')); // Possible subclass grant, without confirmed ordinary study.
+ set(spell('mage-hand'));
+ set(spell('goodberry'),ranger,'book');
+ assert.deepEqual(knowledge(view.read()),[totals(3,3,null,2)]);
+ const fourth=set(spell('goodberry'));
+ assert.deepEqual(knowledge(fourth),[totals(4,3,1,2)]);
+ const wizardPlan=(await transport.multiclassPlan(fourth.revision,{kind:'raise',classKey:wizard})).plan;
+ assert.deepEqual(structuredClone(wizardPlan.spellChoices.knowledge.after),knowledge(fourth));
+ const forecast=(await transport.multiclassPlan(fourth.revision,{kind:'raise',classKey:ranger})).plan;
+ assert.equal(forecast.spellcasting.after.classCircles.ranger,2);
+ assert.equal(forecast.spellcasting.after.shared.slots[2],2);
+ assert.deepEqual(structuredClone(forecast.spellChoices.knowledge),{
+  before:[totals(4,3,1,2)],after:[totals(4,4,null,2)],
+ });
+ assert.ok(forecast.spellChoices.learning[0].options.some(row=>row.catalogId===beast));
+ const command=JSON.stringify(raiseRequest(view,{classKey:ranger,choice:{kind:'manual'},spellSelections:{'known-spells':[beast]}}));
+ const advanced=await transport.sendMulticlass(command,'raise');
+ assert.deepEqual(knowledge(advanced),[totals(5,4,1,2)]);
+ assert.equal((await transport.sendMulticlass(command,'raise')).replayed,true);
+ const file=view.exportActive('with-multiclass');
+ assert.deepEqual(view.importActive(mutation(view,{destination:'new-campaign',file})).multiclassProfile.spellKnowledge,
+  knowledge(advanced));
+ const imported=view.read(),originalCard=imported.spellbook.find(row=>row.catalogId===beast).entry;
+ db.prepare('UPDATE character_spells SET entry_json=? WHERE character_id=? AND catalog_id=?')
+  .run(JSON.stringify({...originalCard,text:originalCard.text+' Личная формулировка.'}),imported.context.characterId,beast);
+ assert.deepEqual(knowledge(view.read()),[totals(4,4,null,3)]);
+});
+
 test('protected knowledge counts each archetype by its own level and preserves manual over-limit sources',async t=>{
  const fixture=nativeSubclassFixture(t);
  const {view,db,characterId}=fixture;

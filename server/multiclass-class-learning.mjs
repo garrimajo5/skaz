@@ -106,6 +106,64 @@ export function classLearningRules(classId,{before,after},subclassId=null){
  }));
 }
 
+// The only overlaps with the checked ordinary Ranger list are Primal Awareness (TCE p. 57)
+// and Fey Reinforcements (TCE p. 59). A matching manual source needs separate provenance.
+const rangerBonusOverlap=new Map([
+ ['srd51:2014:spell:speak-with-animals',3],
+ ['phb:2014:spell:beast-sense',5],
+ ['srd51:2014:spell:speak-with-plants',9],
+ ['srd51:2014:spell:locate-creature',13],
+ ['srd51:2014:spell:commune-with-nature',17],
+ ['legacy:2014:spell:summon-fey',11],
+]);
+
+const knowledgeTotals=(count,limit,unconfirmed)=>({
+ count,limit,overLimit:count>limit?count-limit:count+unconfirmed>limit?null:0,
+});
+
+function rangerStudySources(graph,classKey){
+ const events=new Set(graph.events.filter(event=>event.classKey===classKey).map(event=>event.key));
+ const known=new Set();
+ for(const {eventKey,review} of graph.eventReviews??[]){
+  if(!events.has(eventKey))continue;
+  for(const group of review.classLearning??[]){
+   if(!['known-spells',spellReplacementKind].includes(group.kind))continue;
+   for(const choice of group.choices){
+    if(choice.reviewed&&choice.level>0&&choice.sourceKey===classLearnedSourceKey(eventKey)&&
+      !choice.warnings.includes('already-known')){
+     known.add(JSON.stringify([choice.catalogId,choice.sourceKey]));
+    }
+   }
+  }
+ }
+ return known;
+}
+
+export function projectSpellKnowledge(classes,spellSources,graph){
+ const knowledge=projectArchetypeKnowledge(classes,spellSources);
+ for(const ranger of classes){
+  const {key:classKey,classId,level,confirmed}=ranger;
+  if(classId!=='ranger'||confirmed!==1||!Number.isSafeInteger(level)||level<1||level>20)continue;
+
+  const learned=rangerStudySources(graph,classKey);
+  const known=new Set(),pending=new Set();
+  for(const source of spellSources){
+   const {catalogId,sourceKey,spellLevel}=source;
+   if(source.classKey!==classKey||!isOrdinaryClassSpellState(source.state)||spellLevel===0||
+     source.nativeSubclassPrepared||source.legacySubclassPrepared||source.legacySubclassStepPrepared)continue;
+
+   const ordinarySource=source.legacyLearned?.kind==='known-spells'||learned.has(JSON.stringify([catalogId,sourceKey]));
+   const possibleBonus=(rangerBonusOverlap.get(catalogId)??Infinity)<=level;
+   if(spellLevel==null||!ordinarySource&&(!isReviewedBaseClassSpell(classId,catalogId)||possibleBonus))pending.add(catalogId);
+   else known.add(catalogId);
+  }
+  for(const id of known)pending.delete(id);
+  const limit=classProgression(classId,level).progression.spellsKnown;
+  knowledge.push({classKey,spells:knowledgeTotals(known.size,limit,pending.size),cantrips:null,unconfirmed:pending.size});
+ }
+ return knowledge;
+}
+
 /** Counts per class, with an explicit lower bound if a saved card has an unverified circle. */
 export function projectArchetypeKnowledge(classes,spellSources){
  return classes.flatMap(({key:classKey,classId,subclassId,level,confirmed})=>{
@@ -126,9 +184,9 @@ export function projectArchetypeKnowledge(classes,spellSources){
    if(row.spellLevel==null)unconfirmed.add(row.catalogId);
    else (row.spellLevel===0?cantrips:spells).add(row.catalogId);
   }
-  const totals=(count,limit)=>({count,limit,overLimit:count>limit?count-limit:count+unconfirmed.size>limit?null:0});
   return [{
-   classKey,spells:totals(spells.size,spellLimit),cantrips:totals(cantrips.size,cantripLimit),
+   classKey,spells:knowledgeTotals(spells.size,spellLimit,unconfirmed.size),
+   cantrips:knowledgeTotals(cantrips.size,cantripLimit,unconfirmed.size),
    unconfirmed:unconfirmed.size,
   }];
  });
