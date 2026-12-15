@@ -30,8 +30,8 @@ function unusedSourceKey(occupied,catalogId,key) {
 
 export function validateLegacyLearnedReplacements(graph,entries) {
  const replacements=(graph.eventReviews??[]).flatMap(({eventKey,review})=>(review.classLearning??[])
-  .filter(({replaces})=>replaces&&derivedLearnedKey.test(replaces.sourceKey))
-  .map(({kind,replaces})=>({eventKey,kind,catalogId:replaces.catalogId})));
+  .filter(({replaces})=>replaces)
+  .map(({kind,replaces})=>({eventKey,kind,...replaces})));
  if(!replacements.length)return;
  const ledger=graph.legacyLedger;
  const owner=legacyClassRow(ledger,graph);
@@ -40,12 +40,15 @@ export function validateLegacyLearnedReplacements(graph,entries) {
  const cards=new Map(entries.map(card=>[card.id,card]));
  const learned=new Map(ledger?learnedOrigins(ledger).map(origin=>[origin.catalogId,origin]):[]);
 
- for(const {eventKey,kind,catalogId} of replacements){
+ for(const {eventKey,kind,catalogId,sourceKey} of replacements){
   const event=events.get(eventKey),spell=learned.get(catalogId),card=cards.get(catalogId);
-  if(!owner||!entry||!event||event.classKey!==owner.key||event.heroAfter<=entry.heroAfter||
-    event.classBefore<ledger.level||spell?.state!=='known'||spell.acquiredLevel>event.classBefore||
+  const usesDerivedKey=derivedLearnedKey.test(sourceKey);
+  const retiresLegacySpell=owner&&event?.classKey===owner.key&&spell?.state==='known';
+  if(!usesDerivedKey&&!retiresLegacySpell)continue;
+  if(!retiresLegacySpell||!entry||event.heroAfter<=entry.heroAfter||
+    event.classBefore<ledger.level||spell.acquiredLevel>event.classBefore||
     card?.kind!=='spell'||!isReviewedCatalogEntry(card)||(card.spell.level===0)!==(kind==='replace-cantrip')||
-    retiredLegacySpellIds(graph,owner.key,event.heroAfter).has(catalogId)){
+    usesDerivedKey&&retiredLegacySpellIds(graph,owner.key,event.heroAfter).has(catalogId)){
    throw new Error('Legacy replacement does not match the recorded known spell');
   }
  }

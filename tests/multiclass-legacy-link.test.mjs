@@ -1989,10 +1989,14 @@ test('a verified legacy known spell can be replaced without affecting another cl
  const savedFile=view.exportActive('with-multiclass');
  assert.equal(savedFile.schemaVersion,11);
  assert.equal(savedFile.classSchemaVersion,7);
- for(const wrongId of ['srd51:2014:spell:eldritch-blast',newKnown]){
+ for(const [wrongId,replacementKey] of [
+  ['srd51:2014:spell:eldritch-blast',sourceKey],
+  ['srd51:2014:spell:eldritch-blast','source-'+randomUUID()],
+  [newKnown,sourceKey],
+ ]){
   const altered=structuredClone(savedFile);
   const review=altered.classGraph.eventReviews.find(row=>row.eventKey===command.mutationId).review;
-  review.classLearning.find(row=>row.kind==='replace-known-spell').replaces.catalogId=wrongId;
+  review.classLearning.find(row=>row.kind==='replace-known-spell').replaces={catalogId:wrongId,sourceKey:replacementKey};
   assert.throws(()=>parseMulticlassTransfer(altered),{status:422});
  }
  const restored=view.importActive(mutation(view,{destination:'new-campaign',file:savedFile}));
