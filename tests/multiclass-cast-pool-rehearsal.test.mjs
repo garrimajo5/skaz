@@ -54,7 +54,29 @@ test('cantrips, book-only entries, missing origin and undefined slot math stay d
   assert.equal(forecast({...prepared, classId: 'constructor'}).notice, 'castable-class-source-unconfirmed');
   assert.equal(forecast({...known, circle: null}).notice, 'spell-circle-unconfirmed');
   assert.equal(forecast({...known, circle: 6}).notice, 'no-matching-class-slot');
-  assert.equal(forecast(known, [...both, confirmed('fighter', 3)]).notice, 'class-pools-unconfirmed');
+  assert.equal(forecast(prepared, [confirmed('wizard',3),confirmed('fighter',3)]).notice,'class-pools-unconfirmed');
+});
+
+test('confirmed Pact slots survive an unknown archetype only with a verified class composition', () => {
+  const unknownArchetype=[...both,confirmed('fighter',3)];
+  const offered=forecast(known,unknownArchetype);
+  assert.equal(offered.mode,'slots');
+  assert.equal(offered.poolNotice,'shared-pool-unconfirmed');
+  assert.equal(offered.notice,null);
+  assert.deepEqual(offered.options.map(({pool,circle})=>[pool,circle]),[['pact',2]]);
+  for(const rows of [
+    [...both,{confirmed:1,level:3}],[...both,confirmed(null,3)],[...both,confirmed('',3)],
+    [...both,confirmed('custom-class',3)],[...both,confirmed('Воин',3)],
+    [...both,{...confirmed('fighter',3),confirmed:0}],[...both,confirmed('fighter',null)],
+    [...both,confirmed('wizard',1)],[...both,confirmed('fighter',16)],
+  ]){
+    assert.deepEqual(forecast(known,rows),{mode:'manual',notice:'class-pools-unconfirmed',options:[]});
+  }
+  assert.equal(forecast({...prepared,circle:3},unknownArchetype).notice,'class-pools-unconfirmed');
+  const manualException=forecast({...prepared,circle:3},[confirmed('wizard',1),confirmed('warlock',5),confirmed('rogue',3)]);
+  assert.equal(manualException.mode,'slots');
+  assert.equal(manualException.notice,'above-own-class-circle');
+  assert.equal(manualException.poolNotice,'shared-pool-unconfirmed');
 });
 
 test('cantrips need only their own confirmed casting origin and reject ambiguous or non-string origins', () => {

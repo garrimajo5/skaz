@@ -685,4 +685,66 @@ test('protected casts and rests use independent pools through the ordinary resou
     assert.equal(roundTrip.status,200,await roundTrip.clone().text());
     assert.deepEqual((await roundTrip.json()).multiclassProfile.slotBindings,saved.multiclassProfile.slotBindings);
   });
+
+  await t.test('an unknown Fighter archetype only hides shared slots, not verified Pact casts',async()=>{
+    const game=structuredClone(portable.game);
+    game.characterSheet.level=9;
+    const fighter={key:'class-fighter',classId:'fighter',level:3,manualName:null,confirmed:1};
+    const graph={...portable.classGraph,classes:[...portable.classGraph.classes,fighter],slotBindings:bindings};
+    const file=multiclassTransferPackage(game,graph);
+    const imported=view.importActive(command(view,{destination:'new-campaign',file}));
+    const hero=imported.context.characterId;
+    assert.deepEqual(imported.multiclassProfile.slotWarnings,[
+      {pool:'shared',circle:2,counterId:'shared-second',code:'slot-rules-unconfirmed'},
+    ]);
+    const scope=(spell,sourceKey='source-'+spell.classId)=>'multiclass-cast?'+new URLSearchParams({
+      version:'1',characterId:hero,expectedRevision:String(view.read().revision),catalogId:spell.id,sourceKey,
+    });
+    let mutation;
+    for(const [spell,ability] of [[wizard,'int'],[warlock,'cha']]){
+      const before=view.read(),route=scope(spell);
+      assert.equal((await request(route,undefined,otherId)).status,409);
+      const response=await request(route);
+      assert.equal(response.status,200,await response.clone().text());
+      const {plan,source}=await response.json();
+      assert.equal(plan.mode,'slots');
+      assert.equal(plan.poolNotice,'shared-pool-unconfirmed');
+      assert.equal(plan.notice,null);
+      assert.equal(source.ability,ability);
+      assert.deepEqual(plan.options.map(row=>[row.pool,row.counterId,row.remaining]),[
+        ['pact','pact-second',before.characterSheet.counters.find(row=>row.id==='pact-second').current],
+      ]);
+      const cost=plan.options[0].cost;
+      const submit=cost=>{
+        const cast=Casting.prepare(before,spell.id,cost);
+        return command(view,{context:before.context,resource:{kind:'cast',operation:'cast',command:cast,
+          classSource:source.sourceKey},delta:1,before:cast.before,maximum:cast.maximum});
+      };
+      assert.equal((await request('change',submit({...cost,counterId:'shared-second'}))).status,409);
+      assert.deepEqual(view.read(),before);
+      mutation=submit(cost);
+      const applied=await request('change',mutation);
+      assert.equal(applied.status,200,await applied.clone().text());
+      const saved=await applied.json();
+      assert.deepEqual(saved.resourceReceipt.castingOrigin,{source,pool:'pact',circle:2});
+      assert.deepEqual(saved.characterSheet.counters,before.characterSheet.counters.map(row=>
+        row.id===cost.counterId?{...row,current:row.current-1}:row));
+      assert.equal((await request(route)).status,409);
+    }
+    const replay=await (await request('change',mutation)).json();
+    assert.equal(replay.replayed,true);
+    const spent=(await (await request(scope(warlock))).json()).plan;
+    assert.equal(spent.options[0].availability,'spent');
+    assert.equal(spent.options[0].cost,null);
+
+    const uncertain=multiclassTransferPackage(game,{...graph,classes:graph.classes.map(row=>
+      row===fighter?{...fighter,level:null,confirmed:0}:row)});
+    const partial=view.importActive(command(view,{destination:'new-campaign',file:uncertain}));
+    const response=await request('multiclass-cast?'+new URLSearchParams({
+      version:'1',characterId:partial.context.characterId,expectedRevision:String(partial.revision),
+      catalogId:warlock.id,sourceKey:'source-warlock',
+    }));
+    assert.equal(response.status,200,await response.clone().text());
+    assert.equal((await response.json()).plan.mode,'manual');
+  });
 });

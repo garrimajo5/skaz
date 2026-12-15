@@ -1,4 +1,4 @@
-import { classProgression, preparedSpellLimit, spellChoiceOptions, wizardBookProgression } from '../server/class-progression.mjs';
+import { classProgression, preparedSpellLimit, recognizedSheetClass, spellChoiceOptions, wizardBookProgression } from '../server/class-progression.mjs';
 
 const fullCasters={bard:'cha',cleric:'wis',druid:'wis',sorcerer:'cha',wizard:'int'};
 const halfCasters={paladin:'cha',ranger:'wis'};
@@ -66,25 +66,33 @@ export function independentPactPool(classes) {
  return warlocks.length===1&&warlocks[0].confirmed===1?classSpellcastingFacts(warlocks[0])?.pact??null:null;
 }
 
+export function classSpellcastingCircle(rules){
+ return rules?.pact?.circle??(rules?.slots?maximumCircle(rules.slots):null);
+}
+
+export function haveConfirmedSpellcastingLevels(classes){
+ return Array.isArray(classes)&&classes.length>0&&classes.length<=13&&
+  [...classes].every(row=>row?.confirmed===1&&typeof row.classId==='string'&&
+    recognizedSheetClass(row.classId)?.slug===row.classId&&
+    Number.isSafeInteger(row.level)&&row.level>=1&&row.level<=20)&&
+  new Set(classes.map(row=>row.classId)).size===classes.length&&
+  classes.reduce((sum,row)=>sum+row.level,0)<=20;
+}
+
 /**
  * Shared and pact pool maxima, with separate own spell circles. Null means
  * the composition or one of its relevant subclasses has unverified data.
  * @param {readonly {classId:string,level:number|null,confirmed:number,subclassId?:string|null,reviewedSubclass?:boolean}[]} classes
  */
 export function previewSpellcastingLevels(classes) {
- if(!Array.isArray(classes)||classes.length===0||classes.length>13)return null;
- const rows=[...classes];
- if(rows.some(row=>row?.confirmed!==1||typeof row.classId!=='string'||
-    !Number.isSafeInteger(row.level)||row.level<1||row.level>20)||
-    new Set(rows.map(row=>row.classId)).size!==rows.length||
-    rows.reduce((sum,row)=>sum+row.level,0)>20)return null;
+ if(!haveConfirmedSpellcastingLevels(classes))return null;
 
  const classCircles={};
  let effectiveCasterLevel=0;
  let soleCasterSlots=null;
  let spellcastingClasses=0;
  let pact=null;
- for(const row of rows){
+ for(const row of classes){
   const rules=classSpellcastingFacts(row);
   if(!rules)return null;
   if(rules.pact)pact=rules.pact;
@@ -127,7 +135,7 @@ export function countClassPreparation(spellSources,classKey,ownCircle,limit) {
 export function classPreparationFacts(row,spellSources,abilities){
  const rules=row.confirmed===1?classSpellcastingFacts(row):null;
  if(!rules?.ability)return null;
- const circle=rules.pact?.circle??maximumCircle(rules.slots);
+ const circle=classSpellcastingCircle(rules);
  const limit=multiclassPreparationLimit(row.classId,row.level,abilities?.[rules.ability]);
  const incomplete=spellSources.some(source=>source.classKey===row.key&&source.spellLevel==null&&
   ['prepared','always-prepared'].includes(source.state));
