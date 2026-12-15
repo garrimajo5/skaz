@@ -116,7 +116,9 @@ export function validateMulticlassEventReview(review,feat,entryContext=null) {
  }
  if(withBook){
   if(!entryContext?.spells||entryContext.event?.classBefore===0&&!withEntry)throw new Error('Unexpected Wizard learning review');
-  if(entryContext.event.classBefore===0&&!withClassLearning)throw new Error('Missing starting cantrip choices');
+  if(entryContext.event.classBefore===0&&entryContext.event.heroBefore<20&&!withClassLearning){
+   throw new Error('Missing starting cantrip choices');
+  }
   validateWizardLearningReview(review.book,entryContext.event,entryContext.newClass,entryContext.spells);
  }
  if(withClassLearning){

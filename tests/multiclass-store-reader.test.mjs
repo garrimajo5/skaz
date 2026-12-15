@@ -414,6 +414,24 @@ test('protected learning uses each class table and preserves cards from another 
     delete downgraded.classGraph.eventReviews[0].review.classLearning;
     downgraded.classGraph.spells=downgraded.classGraph.spells.filter(row=>!row.sourceKey.startsWith('class-learned-v11-'));
     assert.throws(()=>owner.importActive(change(owner,{destination:'new-campaign',file:downgraded})),{status:422});
+
+    mageBookGame.characterSheet.level=20;
+    const maximum=multiclassTransferPackage(mageBookGame,{classes:[
+      {key:'ranger-origin',classId:'ranger',manualName:null,level:20,confirmed:1},
+    ],firstClassKey:'ranger-origin',events:[],feats:[],spells:[]});
+    const maximumHero=owner.importActive(change(owner,{destination:'new-campaign',file:maximum}));
+    const manualEntry={...initialRequest(maximumHero.context.characterId),hitPoints:{kind:'manual',maximum:60},agreedWithGm:true};
+    const manualResponse=await submit(manualEntry);
+    assert.equal(manualResponse.status,200,await manualResponse.clone().text());
+    const manualSaved=await manualResponse.json();
+    assert.equal(manualSaved.multiclassEntry.characterLevel,21);
+    assert.equal(manualSaved.multiclassEntry.review.maximumAfter,60);
+    assert.ok(manualSaved.multiclassEntry.review.warnings.includes('character-at-maximum'));
+    assert.ok(manualSaved.multiclassEntry.review.book.warnings.includes('book-choice-unverified'));
+    assert.equal(manualSaved.multiclassEntry.review.classLearning,undefined);
+    const manualExport=owner.exportActive('with-multiclass');
+    assert.equal(manualExport.schemaVersion,11);
+    assert.equal(owner.importActive(change(owner,{destination:'new-campaign',file:manualExport})).characterSheet.level,21);
   });
   await t.test('entering and advancing Artificer uses verified 2014 cantrips and separate class origins',async()=>{
     assert.deepEqual([[0,1],[2,3],[8,9],[9,10],[12,13],[13,14],[14,15]].map(([before,after])=>

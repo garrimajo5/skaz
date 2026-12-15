@@ -94,7 +94,7 @@ const SkazClassAdvancementTransport=(()=>{
   const row=classes.find(candidate=>candidate?.key===receipt.classKey);
   if(!row||!Number.isSafeInteger(row.level)||row.level<receipt.classLevel||
     !matchesClassLearningReceipt(review.classLearning,request.spellSelections,request.spellReplacement,row.classId,
-      kind==='enter'&&request.bookSelections!==undefined)||
+      kind==='enter'&&receipt.characterLevel<=20&&request.bookSelections!==undefined)||
     !matchesBookReceipt(row,review.book,request.bookSelections))return false;
   if(kind==='raise')return receipt.classKey===request.classKey;
   return receipt.classLevel===1&&objectRecord(review.entry)&&row.classId===request.classId;

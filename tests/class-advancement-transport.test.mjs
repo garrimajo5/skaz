@@ -345,6 +345,11 @@ test('Wizard starting book alone requires a visible missing cantrip choice',asyn
  await assert.rejects(f.api.sendMulticlass(input,'enter'),/Повтори ту же команду/);
  delete reply.multiclassEntry.review.classLearning;
  await assert.rejects(f.api.sendMulticlass(input,'enter'),/Повтори ту же команду/);
+ reply.characterSheet.level=21;
+ reply.multiclassEntry.characterLevel=21;
+ reply.multiclassEntry.review.hitPointMethod='manual';
+ reply.multiclassEntry.review.warnings=['character-at-maximum'];
+ assert.equal((await f.api.sendMulticlass(input,'enter')).multiclassEntry.characterLevel,21);
  f.api.destroy();
 });
 
