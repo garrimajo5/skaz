@@ -4,6 +4,37 @@ const SkazClassAdvancementTransport=(()=>{
  const hasText=value=>typeof value==='string'&&value.trim().length>0;
  const usableChoice=choice=>hasText(choice?.id)&&hasText(choice.kind)&&
   Number.isSafeInteger(choice.count)&&choice.count>0&&typeof choice.required==='boolean';
+ const boundedInteger=(value,minimum,maximum)=>Number.isSafeInteger(value)&&value>=minimum&&value<=maximum;
+ const progressionStep=(step,minimum)=>boundedInteger(step?.before,minimum,19)&&step.after===step.before+1;
+ const objectRecord=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+ function usableSpellPools(value) {
+  return value===null||(
+   Array.isArray(value?.shared?.slots)&&value.shared.slots.length===9&&
+   value.shared.slots.every(count=>boundedInteger(count,0,4))&&
+   (value.shared.effectiveCasterLevel===null||boundedInteger(value.shared.effectiveCasterLevel,1,20))&&
+   objectRecord(value.classCircles)&&Object.values(value.classCircles).every(circle=>boundedInteger(circle,0,9))&&
+   (value.pact===null||boundedInteger(value.pact?.circle,1,5)&&boundedInteger(value.pact.count,1,4))
+  );
+ }
+ function usableMulticlassReview(plan,kind) {
+  const {classLevel,characterLevel,proficiency,hitPoints,featChoice,entry,spellcasting,spellChoices}=plan;
+  if (!progressionStep(classLevel,kind==='enter'?0:1)||!progressionStep(characterLevel,1)||
+      classLevel.before>characterLevel.before||kind==='enter'&&classLevel.before!==0||
+      !boundedInteger(proficiency?.before,2,6)||!boundedInteger(proficiency?.after,2,6)||
+      !['fixed','roll'].includes(hitPoints?.method)||!boundedInteger(hitPoints?.base,1,12)||
+      !boundedInteger(hitPoints?.fromLevel,1,22)||
+      !['constitutionModifier','retroactive','maximumDelta'].every(field=>Number.isSafeInteger(hitPoints[field]))||
+      !(featChoice===null||usableChoice(featChoice))||
+      !objectRecord(spellcasting)||!usableSpellPools(spellcasting.before)||!usableSpellPools(spellcasting.after)||
+      !(spellChoices===null||objectRecord(spellChoices?.preparation)&&
+       objectRecord(spellChoices.preparation.before)&&objectRecord(spellChoices.preparation.after)&&
+       (spellChoices.bookChoice===null||usableChoice(spellChoices.bookChoice)))){
+   return false;
+  }
+  return kind==='raise'?entry===null:entry?.targetClassId===plan.classId&&
+   Array.isArray(entry.prerequisites)&&Array.isArray(entry.warnings)&&
+   Array.isArray(entry.training?.fixed)&&Array.isArray(entry.training?.choices)&&Array.isArray(entry.training?.notices);
+ }
  function create({scope,isCurrent,request=(...args)=>fetch(...args)}){
   const abort=new AbortController();let closed=false,latestMulticlassRequest=0;
   function check(receivingWrite=false){
@@ -90,7 +121,7 @@ const SkazClassAdvancementTransport=(()=>{
 
     if (plan?.mode !== 'review' || !hasText(plan.classId) || kind === 'manual' ||
         (kind === 'raise' && plan.classKey !== classKey) ||
-        (kind === 'enter' && (plan.classId !== classId || plan.classKey !== null))) {
+        (kind === 'enter' && (plan.classId !== classId || plan.classKey !== null)) || !usableMulticlassReview(plan,kind)) {
      throw Error(incompletePlanMessage);
     }
     return value;

@@ -132,6 +132,15 @@ function multiclassReply(selection=multiclassRaise) {
  const plan=selection.kind==='manual'?{mode:'manual',reason:'player-selected-manual'}:
   selection.kind==='enter'?{mode:'review',classId:selection.classId,classKey:null}:
    {mode:'review',classId:'wizard',classKey:selection.classKey};
+ if(plan.mode==='review')Object.assign(plan,{
+  classLevel:selection.kind==='enter'?{before:0,after:1}:{before:3,after:4},
+  characterLevel:{before:5,after:6},
+  proficiency:{before:3,after:3},
+  hitPoints:{method:'fixed',base:4,constitutionModifier:1,fromLevel:5,retroactive:0,maximumDelta:5},
+  featChoice:null,spellcasting:{before:null,after:null},spellChoices:null,
+  entry:selection.kind==='enter'?{targetClassId:selection.classId,prerequisites:[],warnings:[],
+   training:{fixed:[],choices:[],notices:[]}}:null,
+ });
  return {version:1,characterId:q.characterId,revision:q.expectedRevision,selection,plan};
 }
 
@@ -167,6 +176,15 @@ test('wrong revision, hero, selection or review branch never acknowledges a prev
   value=>value.selection={...multiclassRaise,classKey:'other-class'},
   value=>value.selection={...multiclassRaise,classId:'wizard'},
   value=>value.plan.classKey='other-class',
+  value=>value.plan={mode:'review',classId:'wizard',classKey:'origin-wizard'},
+  value=>value.plan.classLevel={before:2,after:4},
+  value=>value.plan.characterLevel={before:2,after:3},
+  value=>value.plan.proficiency=null,
+  value=>value.plan.hitPoints={...value.plan.hitPoints,maximumDelta:null},
+  value=>value.plan.featChoice={id:'wrong'},
+  value=>value.plan.spellcasting={before:null},
+  value=>value.plan.spellcasting.after={shared:{slots:[2],effectiveCasterLevel:1},classCircles:{wizard:1},pact:null},
+  value=>value.plan.spellChoices={},
   value=>value.plan={mode:'manual',reason:''},
   value=>value.plan=null,
  ]){
