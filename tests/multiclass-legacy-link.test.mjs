@@ -2408,6 +2408,141 @@ test('reviewed Fighter and Rogue archetypes affect only their own spellcasting a
  assert.deepEqual(transferred.spellcasting.before,final.spellcasting.before);
 });
 
+test('confirmed third-caster cantrip choices follow own class levels and retain addressed sources',async t=>{
+ const fixture=nativeSubclassFixture(t);
+ const {view,db,characterId}=fixture;
+ const {transport}=await nativeSubclassTransport(t,fixture);
+ const spell=name=>'srd51:2014:spell:'+name;
+ const [mageHand,fireBolt,minorIllusion,light]=['mage-hand','fire-bolt','minor-illusion','light'].map(spell);
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'wizard',level:3,counters:[]}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,classes:[{classId:'wizard',level:3}],firstClassId:'wizard'}));
+ const enter=(classId,selections=[])=>view.enterMulticlass(entryRequest(view,{classId,selections})).multiclassEntry.classKey;
+ const request=(classKey,fields={})=>raiseRequest(view,{classKey,choice:{kind:'manual'},...fields});
+ const raise=(classKey,fields)=>transport.sendMulticlass(JSON.stringify(request(classKey,fields)),'raise');
+ const quote=async (classKey,fields)=>(await transport.multiclassPlan(view.read().revision,{kind:'raise',classKey,...fields})).plan;
+
+ const fighter=enter('fighter');
+ const knight={subclassId:'fighter-eldritch-knight'};
+ assert.equal((await quote(fighter,knight)).spellChoices?.learning,undefined);
+ await raise(fighter,knight);
+ const olderFile=view.exportActive('with-multiclass');
+ assert.equal(olderFile.schemaVersion,21);
+ await raise('profile-wizard',{spellSelections:{cantrips:[mageHand]}});
+ assert.equal(view.read().multiclassProfile.spellSources.some(row=>row.classKey===fighter),false);
+ const [fighterChoices]=(await quote(fighter,{})).spellChoices.learning;
+ assert.equal(fighterChoices.count,2);
+ assert.equal(fighterChoices.maximumCircle,0);
+ assert.equal(fighterChoices.requiredSpellId,undefined);
+ assert.ok([fireBolt,minorIllusion].every(id=>fighterChoices.options.some(row=>row.catalogId===id)));
+ const knightSaved=await raise(fighter,{spellSelections:{cantrips:[fireBolt,minorIllusion]}});
+ assert.deepEqual(knightSaved.multiclassRaise.review.classLearning[0].warnings,[]);
+ assert.equal(marker(db).version,36);
+ assert.equal(view.exportActive('with-multiclass').schemaVersion,22);
+
+ const rogue=enter('rogue',[{kind:'skill',id:'stealth'}]);
+ const trickster={subclassId:'rogue-arcane-trickster'};
+ await raise(rogue,{});
+ const [rogueChoices]=(await quote(rogue,trickster)).spellChoices.learning;
+ assert.equal(rogueChoices.count,3);
+ assert.equal(rogueChoices.requiredSpellId,mageHand);
+ for(const id of [mageHand,fireBolt,minorIllusion]){
+  assert.equal(rogueChoices.options.find(row=>row.catalogId===id).alreadyInCabinet,true);
+ }
+ const command=request(rogue,{...trickster,spellSelections:{cantrips:[mageHand,fireBolt,light]}});
+ const learned=await transport.sendMulticlass(JSON.stringify(command),'raise');
+ assert.deepEqual(learned.multiclassRaise.review.classLearning[0].warnings,[]);
+ const retry=await transport.sendMulticlass(JSON.stringify(command),'raise');
+ assert.equal(retry.replayed,true);
+ assert.deepEqual(retry.multiclassRaise,learned.multiclassRaise);
+
+ const origins=(id)=>view.read().multiclassProfile.spellSources.filter(row=>row.catalogId===id).map(row=>row.classKey).sort();
+ assert.deepEqual(origins(mageHand),['profile-wizard',rogue].sort());
+ assert.deepEqual(origins(fireBolt),[fighter,rogue].sort());
+ for(let after=4;after<=9;after++){
+  assert.equal((await quote(rogue,{})).spellChoices?.learning,undefined);
+  await raise(rogue,{});
+ }
+ const [tenth]=(await quote(rogue,{})).spellChoices.learning;
+ assert.equal(tenth.count,1);
+ assert.equal(tenth.requiredSpellId,undefined);
+ assert.equal(tenth.options.some(row=>row.catalogId===mageHand),false);
+ assert.equal(tenth.options.find(row=>row.catalogId===minorIllusion).alreadyInCabinet,true);
+ await raise(rogue,{spellSelections:{cantrips:[minorIllusion]}});
+
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,22);
+ assert.equal(parseMulticlassTransfer(olderFile).graph.subclasses[0].subclassId,knight.subclassId);
+ assert.throws(()=>parseMulticlassTransfer({...file,schemaVersion:21}),{status:422});
+ const tampered=structuredClone(file);
+ tampered.classGraph.eventReviews.find(row=>row.eventKey===command.mutationId).review.classLearning[0].warnings.push('required-cantrip-missing');
+ assert.throws(()=>parseMulticlassTransfer(tampered),{status:422});
+ const before=view.read().multiclassProfile.spellSources;
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(restored.multiclassProfile.spellSources,before);
+ assert.equal(view.exportActive('with-multiclass').schemaVersion,22);
+});
+
+test('archetype cantrip learning recognizes a later review of an existing baseline',async t=>{
+ for(const previousStep of [true,false]){
+  await t.test(previousStep?'from imported earlier review':'from the same reviewed step',async t=>{
+   const fixture=nativeSubclassFixture(t);
+   const {view,characterId}=fixture;
+   const {transport}=await nativeSubclassTransport(t,fixture);
+   const rogueBefore=previousStep?8:9, classKey='profile-rogue', subclassId='rogue-arcane-trickster';
+   const light='srd51:2014:spell:light';
+   const selected={kind:'raise',classKey};
+   const choice={kind:'manual'};
+   view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'wizard/rogue',level:rogueBefore+2,counters:[]}}));
+   view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'wizard',classes:[
+    {classId:'wizard',level:2},{classId:'rogue',level:rogueBefore,subclassId},
+   ]}));
+   assert.equal(view.exportActive('with-multiclass').schemaVersion,2);
+   assert.equal((await transport.multiclassPlan(view.read().revision,selected)).plan.spellChoices?.learning,undefined);
+   let activeCharacter=characterId;
+   if(previousStep){
+    const command=raiseRequest(view,{classKey,choice,subclassId});
+    const result=await transport.sendMulticlass(JSON.stringify(command),'raise');
+    assert.equal(result.multiclassRaise.review.nativeSubclassChoice.newlyConfirmed,false);
+    const file=view.exportActive('with-multiclass');
+    assert.equal(file.schemaVersion,21);
+    activeCharacter=view.importActive(mutation(view,{destination:'new-campaign',file})).context.characterId;
+   }
+   const explicit=previousStep?{}:{subclassId};
+   const {plan}=view.multiclassPlan({characterId:activeCharacter,expectedRevision:view.read().revision,selection:{...selected,...explicit}});
+   assert.equal(plan.spellChoices.learning[0].count,1);
+   const saved=view.raiseMulticlass(raiseRequest(view,{classKey,choice,...explicit,spellSelections:{cantrips:[light]}}));
+   assert.deepEqual(saved.multiclassRaise.review.classLearning[0].warnings,[]);
+   assert.equal(saved.multiclassRaise.classLevel,10);
+   assert.equal(saved.multiclassProfile.spellSources.filter(row=>row.classKey===classKey).length,1);
+   const file=view.exportActive('with-multiclass');
+   assert.equal(file.schemaVersion,22);
+   assert.equal(file.classGraph.subclasses[0].eventKey,undefined);
+   assert.equal(parseMulticlassTransfer(file).graph.spells[0].catalogId,light);
+
+   const tampered=structuredClone(file);
+   const proof=tampered.classGraph.eventReviews.find(row=>row.review.nativeSubclassChoice);
+   delete proof.review.nativeSubclassChoice;
+   assert.throws(()=>parseMulticlassTransfer(tampered),{status:422});
+  });
+ }
+});
+
+test('missing Mage Hand is an advisory choice at the Trickster milestone',async t=>{
+ const fixture=nativeSubclassFixture(t);
+ const {view,characterId}=fixture;
+ const {transport}=await nativeSubclassTransport(t,fixture);
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'wizard/rogue',level:5,counters:[]}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,classes:[{classId:'wizard',level:3},{classId:'rogue',level:2}],firstClassId:'wizard'}));
+ const classKey='profile-rogue';
+ const cantrips=['light','minor-illusion'].map(name=>'srd51:2014:spell:'+name);
+ const command=raiseRequest(view,{classKey,subclassId:'rogue-arcane-trickster',choice:{kind:'manual'},spellSelections:{cantrips}});
+ const result=await transport.sendMulticlass(JSON.stringify(command),'raise');
+ assert.equal(result.multiclassRaise.classLevel,3);
+ assert.deepEqual(result.multiclassRaise.review.classLearning[0].warnings,['choice-count','required-cantrip-missing']);
+ assert.deepEqual(result.multiclassProfile.spellSources.filter(row=>row.classKey===classKey).map(row=>row.catalogId).sort(),cantrips);
+ assert.equal(view.exportActive('with-multiclass').schemaVersion,22);
+});
+
 test('a baseline martial archetype remains readable and can be acknowledged at a later step',t=>{
  const {view,characterId}=nativeSubclassFixture(t);
  view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'wizard/rogue',level:5,counters:[]}}));

@@ -40,6 +40,7 @@ const SkazClassAdvancementTransport=(()=>{
   if(!usableChoice(group)||group.scope!==scope||
     group.id!==plan.classId+':'+plan.classLevel.after+':'+group.kind||!boundedInteger(group.missing,0,1000))return false;
   const cantrip=['cantrips','replace-cantrip'].includes(group.kind),minimum=cantrip?0:1;
+  if(group.requiredSpellId!==undefined&&(group.kind!=='cantrips'||!hasText(group.requiredSpellId)))return false;
   const ownCircle=plan.classId==='warlock'?plan.spellcasting?.after?.pact?.circle:
    plan.spellcasting?.after?.classCircles?.[plan.classId];
   return boundedInteger(group.maximumCircle,minimum,cantrip?0:9)&&

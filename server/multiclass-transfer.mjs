@@ -14,7 +14,7 @@ import { readEntrySelections,recordEntryTraining } from './multiclass-entry.mjs'
 import { normalizeMulticlassSpellAgreements,usesSpellListAgreements } from './multiclass-spell-settings.mjs';
 import { normalizeArcaneRecoveryHistory } from './multiclass-arcane-recovery.mjs';
 import { validateWizardLearningReview,wizardLearningWarnings,wizardLevelSourceKey } from './multiclass-wizard-learning.mjs';
-import { classLearnedSourceKey,validateClassLearningReview } from './multiclass-class-learning.mjs';
+import { classLearnedSourceKey,usesThirdCasterCantripLearning,validateClassLearningReview } from './multiclass-class-learning.mjs';
 import {validateLegacyLearnedReplacements} from './multiclass-spell-sources.mjs';
 import {isLegacySubclassStepKey,isReviewedLegacySubclassCard,recordedSubclassGrant,usesLegacySubclassSteps,
  validateLegacySubclassStep} from './multiclass-subclass-progression.mjs';
@@ -154,7 +154,7 @@ export function validateMulticlassEventReview(review,feat,entryContext=null) {
  }
  if(withClassLearning){
   if(!entryContext?.spells)throw new Error('Unexpected class learning review');
-  validateClassLearningReview(review.classLearning,entryContext.event,entryContext.newClass,entryContext.spells);
+  validateClassLearningReview(review.classLearning,entryContext.event,entryContext.newClass,entryContext.spells,entryContext);
  }
  if(review.warnings.includes('artificer-specialty-unconfirmed')&&
    (withSpecialtyChoice||entryContext?.newClass?.classId!=='artificer'||entryContext.event?.classAfter!==3)){
@@ -350,10 +350,12 @@ export function normalizeDraftGraph(graph) {
 
 function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArtificerSpecialty=false,
  withArtificerStep=false,withExpandedSpecialtySpells=false,withLegacySubclassSteps=false,withNativeSubclassSteps=false,
- withNativeLandSteps=false,withUnderdark=false,withNaturalRecovery=false,withFighterRogueChoices=false}={}) {
- if([8,9,10,11,12,13,14,15,16,17,18,19,20,21].includes(file?.schemaVersion)) {
+ withNativeLandSteps=false,withUnderdark=false,withNaturalRecovery=false,withFighterRogueChoices=false,
+ withThirdCasterCantrips=false}={}) {
+ if([8,9,10,11,12,13,14,15,16,17,18,19,20,21,22].includes(file?.schemaVersion)) {
   const rawGraph=file.classGraph??{};
-  const fighterRogueChoices=file.schemaVersion===21;
+  const thirdCasterCantrips=file.schemaVersion===22;
+  const fighterRogueChoices=file.schemaVersion===21||thirdCasterCantrips;
   const naturalRecovery=file.schemaVersion===20||fighterRogueChoices&&
    (Object.hasOwn(file,'naturalRecoveries')||usesNativeNaturalRecovery(rawGraph));
   const underdark=file.schemaVersion===19||(naturalRecovery||fighterRogueChoices)&&usesNativeUnderdark(rawGraph);
@@ -386,6 +388,7 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
    withArtificerStep:artificerStep,withExpandedSpecialtySpells:expandedSpecialtySpells,
    withLegacySubclassSteps:legacySubclassSteps,withNativeSubclassSteps:nativeSubclassSteps,withNativeLandSteps:nativeLandSteps,
    withUnderdark:underdark,withNaturalRecovery:naturalRecovery,withFighterRogueChoices:fighterRogueChoices,
+   withThirdCasterCantrips:thirdCasterCantrips,
   });
   const graph={...parsed.graph};
   if(hasAgreements)graph.spellAgreements=normalizeMulticlassSpellAgreements(file.spellAgreements,graph.spells);
@@ -433,7 +436,10 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
  if(usesNativeUnderdark(graph)!==withUnderdark)throw new Error('Confirmed Underdark choice requires draft v19');
  if(usesNativeNaturalRecovery(graph)&&!withNaturalRecovery)throw new Error('Confirmed Natural Recovery requires draft v20');
  if(usesReviewedFighterRogueChoices(graph)!==withFighterRogueChoices){
-  throw new Error('Reviewed Fighter and Rogue subclass choices require draft v21');
+  throw new Error('Reviewed Fighter and Rogue subclass choices require draft v21 or later');
+ }
+ if(usesThirdCasterCantripLearning(graph)!==withThirdCasterCantrips){
+  throw new Error('Recorded archetype cantrip learning requires draft v22');
  }
  const specialtySources=graph.spells.filter(row=>specialtySourceIdentity(row.sourceKey));
  if(specialtySources.some(row=>!withArtificerSpecialty||!isSpecialtySpellOrigin(row,graph))){
@@ -553,7 +559,7 @@ export function multiclassTransferPackage(game,graph) {
  const {spellAgreements,arcaneRecoveries,naturalRecoveries,...classGraph}=graph;
  const withLearning=graph.eventReviews?.some(({review})=>review.book);
  const withClassLearning=graph.eventReviews?.some(({review})=>reviewNeedsClassLearningFormat(review));
- const extendedVersion=usesReviewedFighterRogueChoices(graph)?21:
+ const extendedVersion=usesThirdCasterCantripLearning(graph)?22:usesReviewedFighterRogueChoices(graph)?21:
   usesNativeNaturalRecovery(graph)||naturalRecoveries?.length?20:
   usesNativeUnderdark(graph)?19:usesNativeLandSteps(graph)?18:usesNativeSubclassSteps(graph)?17:usesLegacySubclassSteps(graph)?16:usesSpellListAgreements(spellAgreements)?15:usesExpandedSpecialtySpells(graph)?14:
   usesArtificerSpecialtyStep(graph)?13:usesArtificerSpecialty(graph)?12:
