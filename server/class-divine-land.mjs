@@ -7,7 +7,9 @@ export function lifeConfirmation(value){if(!exact(value,['id','rulesConfirmed'])
 export function validateLifeConfirmation(origin,{classId,baselineLevel,level}){if(classId!=='cleric'||baselineLevel!==1||level<2||!isDeepStrictEqual(origin,lifeConfirmation({id:'cleric-life',rulesConfirmed:true})))throw Error('Неверное подтверждение прежнего Домена Жизни');return structuredClone(origin);}
 export function landCantripOptions(){return spellChoiceOptions('druid',2,'cantrips').map(o=>({id:o.spellId,name:subclassPreparedSource(o.spellId).name}));}
 export function landCantripOrigin(catalogId){if(!landCantripOptions().some(o=>o.id===catalogId))throw Error('Выбери один заговор друида');return {catalogId,acquiredLevel:2,sourcePage:21};}
-export function landTerrainOptions(){return previewSubclassSpells({classId:'druid',subclassId:'druid-land',level:2}).tableChoices;}
+export function landTerrainOptions({includeUnderdark=false}={}){
+ return previewSubclassSpells({classId:'druid',subclassId:'druid-land',level:2,includeUnderdark}).tableChoices;
+}
 export function landTerrainOrigin(id){if(!landTerrainOptions().some(o=>o.id===id))throw Error('Выбери одну местность Круга Земли из SRD');return {id,acquiredLevel:3,sourcePage:21};}
 export function validateLandChoices(subclass,level){if(!isDeepStrictEqual(subclass.naturalRecovery,naturalRecoveryOrigin()))throw Error('Неверное происхождение Естественного восстановления');if(!isDeepStrictEqual(subclass.bonusCantrip,landCantripOrigin(subclass.bonusCantrip?.catalogId))||!isDeepStrictEqual(subclass.terrain,level>=3?landTerrainOrigin(subclass.terrain?.id):null))throw Error('Неверное происхождение выбора Круга Земли');}
 // Choices that belong to a confirmed subclass, not to every member of the class.

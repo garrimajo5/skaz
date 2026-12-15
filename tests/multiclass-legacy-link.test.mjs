@@ -2584,6 +2584,79 @@ test('a new Circle of the Land grants its cantrip at Druid 2 and its chosen terr
  assert.equal(view.exportActive('with-multiclass').schemaVersion,18);
 });
 
+test('Underdark grants its four published tiers on Druid levels and requires a compatible transfer',async t=>{
+ const fixture=nativeSubclassFixture(t);
+ const {view,db,characterId}=fixture;
+ const {transport}=await nativeSubclassTransport(t,fixture);
+ const {multiclassEntry:{classKey}}=view.enterMulticlass(entryRequest(view,{classId:'druid',selections:[]}));
+ const plan=async fields=>(await transport.multiclassPlan(view.read().revision,{kind:'raise',classKey,...fields})).plan;
+ const request=fields=>raiseRequest(view,{classKey,choice:{kind:'manual'},...fields});
+ const raise=fields=>transport.sendMulticlass(JSON.stringify(request(fields)),'raise');
+ const selection={subclassId:'druid-land',landCantripId:'srd51:2014:spell:druidcraft',landTerrainId:'underdark'};
+ const early=await plan(selection);
+ const option=early.nativeSubclass.land.terrains.find(row=>row.id==='underdark');
+ assert.equal(early.nativeSubclass.land.terrains.length,8);
+ assert.deepEqual(option.name,{ru:'Подземье',en:'Underdark'});
+ assert.equal(option.source.url,'https://www.dndbeyond.com/subclasses/20-circle-of-the-land');
+ assert.deepEqual(early.nativeSubclass.land.warnings,['land-terrain-before-class-milestone']);
+ assert.equal(early.spellChoices.nativeSubclassSpells,undefined);
+ const second=await raise(selection);
+ assert.equal(second.multiclassRaise.review.nativeSubclassSpells,undefined);
+ assert.equal(marker(db).version,33);
+ assert.equal(view.exportActive('with-multiclass').schemaVersion,19);
+ const unrelated=view.raiseMulticlass(raiseRequest(view,{classKey:'profile-wizard',choice:{kind:'manual'}}));
+ assert.equal(unrelated.multiclassRaise.review.nativeSubclassSpells,undefined);
+
+ const pairs={
+  3:['spider-climb','web'],
+  5:['gaseous-form','stinking-cloud'],
+  7:['greater-invisibility','stone-shape'],
+  9:['cloudkill','insect-plague'],
+ };
+ let current=unrelated;
+ for(let level=3;level<=9;level++){
+  const forecast=await plan({});
+  const command=request({});
+  current=await transport.sendMulticlass(JSON.stringify(command),'raise');
+  assert.equal(current.multiclassRaise.classLevel,level);
+  const review=current.multiclassRaise.review.nativeSubclassSpells;
+  if(!pairs[level]){
+   assert.equal(review,undefined);
+   continue;
+  }
+  assert.deepEqual(review,forecast.spellChoices.nativeSubclassSpells);
+  assert.deepEqual(review.grants.map(({catalogId,threshold,level:circle})=>[catalogId,threshold,circle]),
+   pairs[level].map(slug=>['srd51:2014:spell:'+slug,level,(level+1)/2]));
+  assert.equal(forecast.spellChoices.preparation.after.druid.alwaysPrepared,level-1);
+  if(level===3){
+   const repeat=await transport.sendMulticlass(JSON.stringify(command),'raise');
+   assert.equal(repeat.replayed,true);
+   assert.deepEqual(repeat.multiclassRaise,current.multiclassRaise);
+  }
+ }
+ const sources=current.multiclassProfile.spellSources.filter(row=>row.classKey===classKey&&row.nativeSubclassPrepared);
+ assert.equal(sources.length,8);
+ const web=sources.find(row=>row.catalogId==='srd51:2014:spell:web');
+ const quote=view.multiclassCastPlan({version:1,characterId,expectedRevision:current.revision,
+  catalogId:web.catalogId,sourceKey:web.sourceKey});
+ assert.equal(quote.plan.mode,'slots');
+ assert.equal(quote.source.ability,'wis');
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,19);
+ for(const edit of [
+  data=>data.schemaVersion=18,
+  data=>data.classGraph.eventReviews.find(row=>row.review.nativeLandChoice?.landTerrainId).review.nativeLandChoice.landTerrainId='desert',
+  data=>data.classGraph.eventReviews.find(row=>row.review.nativeSubclassSpells).review.nativeSubclassSpells.grants[0].threshold=5,
+ ]){
+  const modified=structuredClone(file);
+  edit(modified);
+  assert.throws(()=>parseMulticlassTransfer(modified),{status:422});
+ }
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(restored.multiclassProfile.spellSources,current.multiclassProfile.spellSources);
+ assert.equal(view.exportActive('with-multiclass').schemaVersion,19);
+});
+
 test('manual advancement above hero level 20 preserves a terrain choice without automatic grants',async t=>{
  const fixture=nativeSubclassFixture(t);
  const {view,characterId}=fixture;

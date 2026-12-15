@@ -94,7 +94,7 @@ function eligibleRules(origin,event,newClass,graph,landChoice){
  const tableId=land?(landChoice?.landTerrainId??priorTerrain):null;
  if(land&&(!tableId||event.classAfter<3))return [];
  const before=origin.eventKey===event.key||land&&!priorTerrain?0:event.classBefore;
- return subclassPreparedOrigins(newClass.classId,origin.subclassId,event.classAfter,{tableId})
+ return subclassPreparedOrigins(newClass.classId,origin.subclassId,event.classAfter,{tableId,includeUnderdark:land})
   .filter(row=>row.threshold>before)
   .map(({catalogId,threshold})=>({catalogId,threshold,level:subclassPreparedSource(catalogId).spell.level}))
   .sort((left,right)=>left.catalogId<right.catalogId?-1:1);
