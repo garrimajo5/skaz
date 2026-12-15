@@ -62,6 +62,24 @@ export function classFeatureReference(classId,level){
 }
 export function classList(){return data.classes.map(c=>({id:c.id,slug:c.slug,name:{...c.name}}));}
 
+/** Hit points gained after character level 1, including the first level in a new class. */
+export function previewAdvancementHitPoints({
+ hitDie, characterLevel, constitution, previousConstitution=constitution, hpMethod='fixed', hpRoll=null,
+}){
+ integer(characterLevel,1,19,'Текущий уровень персонажа должен быть от 1 до 19');
+ if(![6,8,10,12].includes(hitDie))throw new Error('Неизвестная кость хитов');
+ integer(constitution,1,30,'Телосложение должно быть от 1 до 30');
+ integer(previousConstitution,1,30,'Прежнее Телосложение должно быть от 1 до 30');
+ if(!['fixed','roll'].includes(hpMethod))throw new Error('Выбери фиксированные хиты или бросок');
+ if(hpMethod==='roll')integer(hpRoll,1,hitDie,'Введи целый результат броска от 1 до '+hitDie+'.',AdvancementHitRollError);
+ else if(hpRoll!==null)throw new Error('При фиксированных хитах бросок не нужен');
+ const con=Math.floor((constitution-10)/2),oldCon=Math.floor((previousConstitution-10)/2);
+ const hpBase=hpMethod==='roll'?hpRoll:hitDie/2+1;
+ const hpFromLevel=Math.max(1,hpBase+con),hpRetroactive=(con-oldCon)*characterLevel;
+ return {method:hpMethod,base:hpBase,constitutionModifier:con,fromLevel:hpFromLevel,retroactive:hpRetroactive,maximumDelta:hpFromLevel+hpRetroactive};
+}
+
+
 // Pure preview: no campaign writes, no guessing from a free-form class name.
 // A future commit command must validate this result again against the current revision.
 /**
@@ -74,14 +92,8 @@ export function previewClassLevel(step){
  integer(fromLevel,1,19,'Текущий уровень должен быть от 1 до 19');
  integer(characterLevel,fromLevel,19,'Уровень персонажа до повышения должен быть не ниже уровня класса и не выше 19');
  if(toLevel!==fromLevel+1)throw new Error('Повышай уровень по одному, чтобы не пропустить выбор');
- integer(constitution,1,30,'Телосложение должно быть от 1 до 30');integer(previousConstitution,1,30,'Прежнее Телосложение должно быть от 1 до 30');
  const before=classProgression(classId,fromLevel),after=classProgression(classId,toLevel),a=before.progression,b=after.progression;
- if(!['fixed','roll'].includes(hpMethod))throw new Error('Выбери фиксированные хиты или бросок');
- if(hpMethod==='roll')integer(hpRoll,1,after.hitDie,'Введи целый результат броска от 1 до '+after.hitDie+'.',AdvancementHitRollError);
- else if(hpRoll!==null)throw new Error('При фиксированных хитах бросок не нужен');
- const con=Math.floor((constitution-10)/2),oldCon=Math.floor((previousConstitution-10)/2);
- const hpBase=hpMethod==='roll'?hpRoll:after.hitDie/2+1;
- const hpFromLevel=Math.max(1,hpBase+con),hpRetroactive=(con-oldCon)*characterLevel;
+ const hitPoints=previewAdvancementHitPoints({hitDie:after.hitDie,characterLevel,constitution,previousConstitution,hpMethod,hpRoll});
  const choices=[];
  const add=(id,count,required=true)=>choices.push({id:classId+':'+toLevel+':'+id,kind:id,count,required});
  if(toLevel===after.subclassLevel)add('subclass',1);
@@ -108,7 +120,7 @@ export function previewClassLevel(step){
  if(classId==='wizard'&&toLevel===18)add('spell-mastery',2);
  if(classId==='wizard'&&toLevel===20)add('signature-spells',2);
  return {ruleset:'5e-2014',classId,fromLevel,toLevel,sourcePage:after.sourcePage,
-  hitPoints:{method:hpMethod,base:hpBase,constitutionModifier:con,fromLevel:hpFromLevel,retroactive:hpRetroactive,maximumDelta:hpFromLevel+hpRetroactive},
+  hitPoints,
   proficiency:{before:ProfileRules.proficiency(characterLevel),after:ProfileRules.proficiency(characterLevel+1)},
   automaticTableValues:{before:a,after:b},
   choices,
@@ -224,6 +236,10 @@ export function classResourceMaximums(classId,level,abilities){
 export function applyAbilityScoreChoice(plan,abilities,increases){
  const p=previewClassLevel({classId:plan.classId,fromLevel:plan.fromLevel,toLevel:plan.toLevel,constitution:10});
  if(!p.choices.some(c=>c.kind==='ability-score-improvement-or-feat'))throw new Error('На этом уровне нет повышения характеристик');
+ return applyAbilityScoreIncreases(abilities,increases);
+}
+
+export function applyAbilityScoreIncreases(abilities,increases){
  const keys=['str','dex','con','int','wis','cha'];
  if(!increases||typeof increases!=='object'||Array.isArray(increases)||Object.keys(increases).length!==6||Object.keys(increases).some(k=>!keys.includes(k)))throw new Error('Нужны шесть прибавок характеристик');
  const result={};let sum=0;
