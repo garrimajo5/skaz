@@ -170,6 +170,7 @@ export function reviewedSupplementalReferences() {
     'srd51-ordinary-armor-rules.json',
     'srd51-extradimensional-container-gate.json',
     'legacy-2014-frozen-sick-frigid-woe.json',
+    'legacy-2014-frozen-sick-frigid-vials.json',
     'legacy-2014-young-remorhaz.json',
     'legacy-2014-wildemount-animated-knife.json',
     'legacy-2014-frozen-sick-croaker-and-swarm.json',
