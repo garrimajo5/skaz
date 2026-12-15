@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {AppError} from './state.mjs';
 import {recognizedSheetClass} from './class-progression.mjs';
 import {confirmedSubclassLevel} from './multiclass-subclasses.mjs';
+import {isArtilleristSpellOrigin} from './class-artillerist-spells.mjs';
 
 const exact=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&
  Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
@@ -53,7 +54,8 @@ export function validateMulticlassBaseline(input) {
 
 export function isEditableMulticlassBaseline(graph) {
  return graph.classes.length>0&&graph.classes.every(row=>row.key===rowKey(row))&&
-  !graph.events.length&&!graph.spells.length&&!graph.slotBindings?.length&&!graph.arcaneRecoveries?.length;
+  !graph.events.length&&graph.spells.every(row=>isArtilleristSpellOrigin(row,graph))&&
+  !graph.slotBindings?.length&&!graph.spellAgreements?.length&&!graph.arcaneRecoveries?.length;
 }
 
 export function baselineGraph(request,previous=null) {
@@ -65,6 +67,7 @@ export function baselineGraph(request,previous=null) {
   if(row.confirmed!==1)throw new AppError(409,'Сначала сверь подтверждённую специализацию для этого класса');
   return [{classKey:row.key,subclassId,origin:'confirmed'}];
  });
- return {classes:request.classes,firstClassKey:request.firstClassKey,events:[],feats:[],spells:[],
+ const graph={classes:request.classes,firstClassKey:request.firstClassKey,events:[],feats:[],
   ...(subclasses.length?{subclasses}:{})};
+ return {...graph,spells:previous?.spells.filter(row=>isArtilleristSpellOrigin(row,graph))??[]};
 }

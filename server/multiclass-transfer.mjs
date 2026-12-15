@@ -5,6 +5,7 @@ import { validateTransfer } from './transfer.mjs';
 import { recognizedSheetClass } from './class-progression.mjs';
 import { validateFeatOrigin } from './class-feats.mjs';
 import {confirmedSubclassLevel,usesArtificerSpecialty} from './multiclass-subclasses.mjs';
+import {artilleristSourceKey,isArtilleristSpellOrigin,validateArtilleristSpellReview} from './class-artillerist-spells.mjs';
 import { validateSlotBindings } from './multiclass-profile-store.mjs';
 import { validateAdvancementSnapshot } from './class-advancement.mjs';
 import { firstReviewedEntry,isLegacyClassSplit,sheetForLegacyEvidence,validateLegacyEvidence } from './multiclass-legacy-evidence.mjs';
@@ -77,8 +78,9 @@ const hitMaximum=value=>Number.isSafeInteger(value)&&value>=1&&value<=999;
 export function validateMulticlassEventReview(review,feat,entryContext=null) {
  const withEntry=Object.hasOwn(review??{},'entry');
  const withBook=Object.hasOwn(review??{},'book'),withClassLearning=Object.hasOwn(review??{},'classLearning');
+ const withArtilleristSpells=Object.hasOwn(review??{},'specialtySpells');
  const fields=[...reviewFields,...(withEntry?['entry']:[]),...(withBook?['book']:[]),
-  ...(withClassLearning?['classLearning']:[])];
+  ...(withClassLearning?['classLearning']:[]),...(withArtilleristSpells?['specialtySpells']:[])];
  if(!hasExactFields(review,fields)||
   !['fixed','roll','manual'].includes(review.hitPointMethod)||
   !['manual','abilities','feat'].includes(review.choice)||typeof review.agreedWithGm!=='boolean'||
@@ -124,6 +126,7 @@ export function validateMulticlassEventReview(review,feat,entryContext=null) {
   if(!entryContext?.spells)throw new Error('Unexpected class learning review');
   validateClassLearningReview(review.classLearning,entryContext.event,entryContext.newClass,entryContext.spells);
  }
+ if(withArtilleristSpells)validateArtilleristSpellReview(review.specialtySpells,entryContext);
 }
 
 export const reviewNeedsClassLearningFormat=review=>!!(review?.classLearning||review?.entry&&review.book);
@@ -164,15 +167,20 @@ function validateEventReviews(graph,withEntry,withLearning,withClassLearning) {
  }
 }
 
-function validateDraftCatalog(graph, entries) {
+function validateDraftCatalog(graph, entries, spellbook) {
  const byId=new Map(entries.map(entry=>[entry.id,entry]));
+ const owned=new Set(spellbook.map(row=>row.catalogId));
  for(const {origin:{catalogId}} of graph.feats){
   if(catalogId===undefined)continue;
   const entry=byId.get(catalogId);
   if(entry?.mechanic?.category!=='feat'||!isReviewedCatalogEntry(entry))throw new Error('Missing or changed reviewed feat card');
  }
- for(const {catalogId} of graph.spells){
-  if(byId.get(catalogId)?.kind!=='spell')throw new Error('Missing or invalid spell source card');
+ for(const row of graph.spells){
+  const entry=byId.get(row.catalogId);
+  if(entry?.kind!=='spell')throw new Error('Missing or invalid spell source card');
+  if(isArtilleristSpellOrigin(row,graph)&&(!owned.has(row.catalogId)||!isReviewedCatalogEntry(entry))){
+   throw new Error('Missing or changed Artillerist spell card');
+  }
  }
 }
 
@@ -219,6 +227,10 @@ export function normalizeDraftGraph(graph) {
     ...(review.book?{book:{maximumCircle:review.book.maximumCircle,
      choices:review.book.choices.map(({catalogId,sourceKey,warnings})=>({catalogId,sourceKey,warnings:[...warnings].sort()}))
       .sort((a,b)=>compareKey(a.catalogId,b.catalogId)),warnings:[...review.book.warnings]}}:{}),
+    ...(review.specialtySpells?{specialtySpells:{subclassId:review.specialtySpells.subclassId,
+     grants:review.specialtySpells.grants.map(row=>({...row})).sort((a,b)=>compareKey(a.catalogId,b.catalogId)),
+     unavailable:review.specialtySpells.unavailable.map(row=>({...row})).sort((a,b)=>compareKey(a.catalogId,b.catalogId)),
+    }}:{}),
     ...(review.classLearning?{classLearning:review.classLearning.map(({kind,choices,warnings,replaces})=>({kind,
      choices:choices.map(choice=>({...choice,warnings:[...choice.warnings].sort()}))
       .sort((a,b)=>compareKey(a.catalogId,b.catalogId)),warnings:[...warnings],...(replaces?{replaces:{...replaces}}:{})}))
@@ -271,6 +283,9 @@ function verifyEnvelope(file,withLearning=false,withClassLearning=false,withArti
  const game=validateTransfer(file.game);
  const graph=validateDraftGraph(classGraph);
  if(usesArtificerSpecialty(graph)!==withArtificerSpecialty)throw new Error('Artificer specialties require draft v12');
+ if(withArtificerSpecialty&&graph.spells.some(row=>row.sourceKey===artilleristSourceKey&&!isArtilleristSpellOrigin(row,graph))){
+  throw new Error('Invalid Artillerist spell source');
+ }
  if(file.schemaVersion<3&&graph.spells.some(row=>row.state==='known'))
   throw new Error('Known spell sources require draft v3');
  if(file.schemaVersion===4&&!graph.slotBindings.length)throw new Error('No slot bindings in draft v4');
@@ -346,7 +361,7 @@ function verifyEnvelope(file,withLearning=false,withClassLearning=false,withArti
  validateSlotBindings(graph.slotBindings??[],game.characterSheet);
  if(!graph.classes.length&&graph.firstClassKey===null&&!graph.slotBindings?.length)
   throw new Error('No structured class history to transfer');
- validateDraftCatalog(graph,game.entries);
+ validateDraftCatalog(graph,game.entries,game.spellbook);
  const splits=graph.events.filter(isLegacyClassSplit);
  if(withLegacyLedger) {
   if(game.advancement||!graph.legacyLedger||splits.length!==1||firstReviewedEntry(graph)!==splits[0]) {
