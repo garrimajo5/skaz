@@ -1,6 +1,7 @@
 import {isDeepStrictEqual} from 'node:util';
 import {spellChoiceOptions} from './class-progression.mjs';
 import {validateCharacterStats} from './character-stats.mjs';
+import ProfileRules from '../client/profile-rules.js';
 const rows=[['acrobatics','Акробатика','dex'],['animal-handling','Уход за животными','wis'],['arcana','Магия','int'],['athletics','Атлетика','str'],['deception','Обман','cha'],['history','История','int'],['insight','Проницательность','wis'],['intimidation','Запугивание','cha'],['investigation','Анализ','int'],['medicine','Медицина','wis'],['nature','Природа','int'],['perception','Внимательность','wis'],['performance','Выступление','cha'],['persuasion','Убеждение','cha'],['religion','Религия','int'],['sleight-of-hand','Ловкость рук','dex'],['stealth','Скрытность','dex'],['survival','Выживание','wis']];
 export const loreSkillOptions=()=>rows.map(([id,name,ability])=>({id,name,ability}));
 const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
@@ -26,7 +27,7 @@ export function validateLoreSkills(value,{classId,baselineLevel,level}){
  if(level>=10)expected=advanceLoreSkills(expected,10,{skillIds:value.expertise[1]?.skillIds});
  if(!isDeepStrictEqual(value,expected))throw Error('Неверное происхождение навыков или Магических тайн Коллегии знаний');return structuredClone(expected);
 }
-export function loreSkillView(ledger,stats){
- if(ledger?.version!==15)return null;const lore=validateLoreSkills(ledger.lore,ledger),abilities=validateCharacterStats(stats).abilities,bonus=2+Math.floor((ledger.level-1)/4),proficient=new Set([...lore.baseline.skillIds,...lore.bonus.skillIds]),expert=new Set(lore.expertise.flatMap(o=>o.skillIds));
+export function loreSkillView(ledger,stats,characterLevel=ledger?.level){
+ if(ledger?.version!==15)return null;const lore=validateLoreSkills(ledger.lore,ledger),abilities=validateCharacterStats(stats).abilities,bonus=ProfileRules.proficiency(characterLevel),proficient=new Set([...lore.baseline.skillIds,...lore.bonus.skillIds]),expert=new Set(lore.expertise.flatMap(o=>o.skillIds));
  return {classId:'bard',level:ledger.level,proficiency:bonus,skills:rows.map(([id,name,ability])=>{const rank=expert.has(id)?'expertise':proficient.has(id)?'proficient':'untrained';return {id,name,ability,rank,modifier:Math.floor((abilities[ability]-10)/2)+(rank==='expertise'?2*bonus:rank==='proficient'?bonus:Math.floor(bonus/2))};}),jackOfAllTrades:true};
 }

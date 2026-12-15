@@ -9,12 +9,13 @@ import {alwaysPreparedOrigins} from './class-subclass-prepared.mjs';
 import {spellLearningMode} from './spell-learning.mjs';
 import {boundSpellSlotCounterIds} from './class-progression.mjs';
 import {buildAdvancementChange,validateAdvancementCommand,validateAdvancementSnapshot,buildResourceBinding,validateResourceBindingCommand} from './class-advancement.mjs';
-import {checkAdvancementCompatibility,setupAdvancement,readAdvancement,persistAdvancement,markMulticlassStorage} from './class-advancement-store.mjs';
+import {checkAdvancementCompatibility,setupAdvancement,readAdvancement,persistAdvancement,markMulticlassStorage,writeAdvancementOrigin} from './class-advancement-store.mjs';
 import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassRaise,readMulticlassRaiseReceipt} from './multiclass-profile-store.mjs';
 import {projectMulticlassPreview,projectMulticlassProfile} from './multiclass-preview.mjs';
 import {validateMulticlassLegacyLink,buildLegacyMulticlassGraph,legacyMulticlassClassKey,confirmedSingleClassKey,evidenceForLinkedLegacyRaise} from './multiclass-legacy-link.mjs';
 import {validateMulticlassRaise,buildMulticlassRaise} from './multiclass-raise.mjs';
 import {validateMulticlassEnter,buildMulticlassEnter} from './multiclass-enter.mjs';
+import {firstReviewedEntry,sheetForLegacyEvidence} from './multiclass-legacy-evidence.mjs';
 import {multiclassTransferApp,multiclassCatalogRoots,multiclassTransferPackage,parseMulticlassTransfer,validateMulticlassEventReview} from './multiclass-transfer.mjs';
 import {validateResourceCommand,applyResourceCommand} from './resource-operations.mjs';
 import {setupResourceHistory,recordResource,inverseResource,historyDetail,independentResourcesSince,resourceReceipt} from './resource-history.mjs';
@@ -157,18 +158,27 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     const classFeats = advancementFeats(advancement);
     const multiclassProfile=multiclassRead&&userId&&hasMulticlassProfile(db,context.character.id)?
       projectMulticlassProfile(readMulticlassGraph(db,context.character.id)):null;
+    const skillLevel=multiclassProfile?.entryTraining.length?characterSheet?.level:advancement?.level;
     const spellLearning = advancement ? spellLearningMode({classId:advancement.classId}) : characterSheet ? spellLearningMode({manual:true,selectedMode:characterSheet.spellLearning}) : spellLearningMode({classId:"bard"});
     return { schemaVersion: 1, revision: context.revision, updatedAt: context.updatedAt, context: contextIds(context),
       session: { name: session.name, playedOn: session.playedOn }, sessionNumber: session.number,
       spellbook:readSpellbook(db,context.character.id),
       characterStats,
       profileRuleWarnings:ProfileRules.warnings({stats:characterStats,sheet:characterSheet}),
-      characterSheet, spellLearning, classSaveBenefits:classSaveBenefits(advancement),classCheckBenefits:classCheckBenefits(advancement),classSkills:advancement?.version===17?rogueSkillView(advancement.rogueSkills,{classId:advancement.classId,level:advancement.level,abilities:characterStats.abilities}):loreSkillView(advancement,characterStats),alwaysPreparedSpellIds:alwaysPreparedOrigins(advancement).map(o=>o.catalogId),unlimitedResources:unlimitedResourceViews(advancement),classGrantedSpellIds:[13,14,15].includes(advancement?.version)?[...new Set([...advancement.spells.map(o=>o.catalogId),...(advancement.version===14?invocationRequiredSpellIds(advancement):[]),...(advancement.version===15?advancement.lore.secrets?.spellIds||[]:[])])]:[11,12].includes(advancement?.version)?[advancement.subclass.bonusCantrip.catalogId]:[],
+      characterSheet, spellLearning, classSaveBenefits:classSaveBenefits(advancement),classCheckBenefits:classCheckBenefits(advancement),classSkills:advancement?.version===17?rogueSkillView(advancement.rogueSkills,{classId:advancement.classId,level:advancement.level,characterLevel:skillLevel,abilities:characterStats.abilities}):loreSkillView(advancement,characterStats,skillLevel),alwaysPreparedSpellIds:alwaysPreparedOrigins(advancement).map(o=>o.catalogId),unlimitedResources:unlimitedResourceViews(advancement),classGrantedSpellIds:[13,14,15].includes(advancement?.version)?[...new Set([...advancement.spells.map(o=>o.catalogId),...(advancement.version===14?invocationRequiredSpellIds(advancement):[]),...(advancement.version===15?advancement.lore.secrets?.spellIds||[]:[])])]:[11,12].includes(advancement?.version)?[advancement.subclass.bonusCantrip.catalogId]:[],
       ...(classFeats.length?{classFeats}:{}),
       ...(multiclassProfile?{multiclassProfile}:{}),
       ...(featWrites?{advancementFeatsEnabled:true}:{}),
       ...(classAdvancement?{advancement,spellSlotCounterIds:boundSpellSlotCounterIds(advancement)}:{}),
       state: joinState({ campaign: context.campaign.data, character: context.character.data, session: context.session.data }) };
+  }
+  function verifyStoredClass(current,{sheet=current.characterSheet,stats=current.characterStats,
+    spellbook=current.spellbook,graph}={}) {
+    if(!current.advancement)return;
+    const id=current.context.characterId;
+    const evidenceGraph=graph??(hasMulticlassProfile(db,id)&&readMulticlassGraph(db,id));
+    const evidenceSheet=sheetForLegacyEvidence(current.advancement,sheet,evidenceGraph);
+    return validateAdvancementSnapshot(current.advancement,evidenceSheet,stats,spellbook);
   }
   function exportActive(version = 2) {
     const withArt=version==='with-art';
@@ -198,7 +208,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       if(advisory&&version<15)throw new AppError(409,'Ручные отклонения и согласования требуют экспорт v15');
       if(current.state.conditions!==undefined&&version<14)throw new AppError(409,'Состояния требуют экспорт v14');
       if(current.advancement&&version<13)throw new AppError(409,'Повышение уровня требует экспорт v13 или полную SQLite-копию');
-      if(current.advancement)validateAdvancementSnapshot(current.advancement,current.characterSheet,current.characterStats,current.spellbook);
+      verifyStoredClass(current,{graph:classGraph});
+      const splitLegacy=current.advancement&&firstReviewedEntry(classGraph);
       if(!personalArt&&db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='personal_art_versions'").get()){
         const hasArt=db.prepare(`SELECT 1 FROM personal_art_versions v WHERE character_id=? ${userId?'AND user_id=?':''} AND master IS NOT NULL AND revision=(SELECT max(n.revision) FROM personal_art_versions n WHERE n.user_id=v.user_id AND n.character_id=v.character_id AND n.catalog_id=v.catalog_id) LIMIT 1`).get(current.context.characterId,...(userId?[userId]:[]));
         if(hasArt)throw new AppError(409,'Личные изображения требуют экспорт игры с изображениями');
@@ -243,7 +254,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         state: current.state, session: current.session,
         ...(version>=8?{characterStats:current.characterStats}:{}),
         ...(version>=9?{characterSheet:current.characterSheet}:{}),
-        ...(version>=13?{advancement:current.advancement??null}:{}),
+        ...(version>=13?{advancement:splitLegacy?null:current.advancement??null}:{}),
         inventory: inventory.map(({catalogId,quantity,chargeCounts,chargeAgreements})=>({catalogId,quantity,
           ...(version>=7&&chargeCounts?{chargeCounts}:{}),...(version>=15&&chargeAgreements?.length?{chargeAgreements}:{})})),
         ...(version >= 3 ? { spellbook: spellbook.map(({ catalogId, status }) => ({ catalogId, status })) } : {}),
@@ -255,7 +266,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       let exported=result;
       if(withArt)exported=gameArtPackage(result,art,{lookup:id=>{const row=lookup.get(id);return row?JSON.parse(row.entry_json):null;}});
       if(withMemory)exported=campaignMemoryPackage(db,result,{places,quests});
-      if(withMulticlass)exported=multiclassTransferPackage(result,classGraph);
+      if(withMulticlass)exported=multiclassTransferPackage(result,
+        splitLegacy?{...classGraph,legacyLedger:current.advancement}:classGraph);
       db.exec('COMMIT');
       return exported;
     } catch (error) { db.exec('ROLLBACK'); throw error; }
@@ -469,12 +481,14 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           const graph=readMulticlassGraph(db,id);
           const change=buildMulticlassEnter(current,payload,graph);
           const {event,review,newClass}=change;
-          validateMulticlassEventReview(review,null,{event,newClass,firstClassKey:graph.firstClassKey,
-            classes:[...graph.classes,newClass],events:[...graph.events,event]});
+          const nextGraph={...graph,classes:[...graph.classes,newClass],events:[...graph.events,event],
+            eventReviews:[...(graph.eventReviews??[]),{eventKey:event.key,review}]};
+          validateMulticlassEventReview(review,null,{...nextGraph,event,newClass});
+          verifyStoredClass(current,{sheet:change.characterSheet,graph:nextGraph});
           if(!writeMulticlassRaise(db,id,event,review,null,newClass))throw new AppError(409,'Состав классов изменился');
           saveCharacterSheet(db,{characterId:id,sheet:change.characterSheet},payload.mutationId,id);
           writeEntities(db,change.state,viewId);
-          markMulticlassStorage(db,{withEntry:true});
+          markMulticlassStorage(db,{withEntry:true,splitLegacy:!!current.advancement});
           return change.state;
         },'multiclass-enter');
         return {...result,multiclassEntry:readMulticlassRaiseReceipt(db,payload.characterId,payload.mutationId)};
@@ -485,8 +499,12 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         const result=mutate(payload,hash,'Уровень мультиклассового персонажа',()=>{
           const current=read(),id=current.context.characterId;
           if(id!==payload.characterId)throw new AppError(409,'Выбран другой персонаж');
-          const change=buildMulticlassRaise(current,payload,readMulticlassGraph(db,id),key=>catalog.lookup(new URLSearchParams({id:key})).entry);
+          const graph=readMulticlassGraph(db,id);
+          const change=buildMulticlassRaise(current,payload,graph,key=>catalog.lookup(new URLSearchParams({id:key})).entry);
           validateMulticlassEventReview(change.review,change.feat);
+          const classes=graph.classes.map(row=>row.key===change.event.classKey?{...row,level:change.event.classAfter}:row);
+          verifyStoredClass(current,{sheet:change.characterSheet,stats:change.characterStats??current.characterStats,
+            graph:{...graph,classes,events:[...graph.events,change.event]}});
           if(!writeMulticlassRaise(db,id,change.event,change.review,change.feat))throw new AppError(409,'Уровень класса изменился');
           saveCharacterSheet(db,{characterId:id,sheet:change.characterSheet},payload.mutationId,id);
           if(change.characterStats)saveCharacterStats(db,{characterId:id,stats:change.characterStats},payload.mutationId,id);
@@ -543,7 +561,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     },
     saveCharacterSheet:request=>{
       const payload=validateSheetCommand(request),hash=createHash('sha256').update(JSON.stringify({operation:'character-sheet',expectedRevision:request.expectedRevision,payload})).digest('hex');
-      return mutate(request,hash,'Ручной класс и счётчики',()=>{const current=read();if(hasMulticlassProfile(db,current.context.characterId)&&(!payload.sheet||payload.sheet.level!==current.characterSheet?.level))throw new AppError(409,'Общий уровень связан с историей классов');if(payload.sheet&&current.characterSheet?.ruleAcknowledgements&&!Object.hasOwn(payload.sheet,'ruleAcknowledgements'))throw new AppError(409,'Обнови страницу: отсутствуют сохранённые согласования');if(payload.sheet&&current.characterSheet?.spellLearning!=null&&!Object.hasOwn(payload.sheet,'spellLearning'))throw new AppError(409,'Обнови страницу: отсутствует выбор модели заклинаний');if(current.advancement&&(!payload.sheet||payload.sheet.level!==current.characterSheet.level||payload.sheet.className!==current.characterSheet.className||current.advancement.version>=5&&payload.sheet.subclass!==current.characterSheet.subclass))throw new AppError(409,'Класс и уровень связаны с историей повышения');if([9,11,12,13,14,15,16,17].includes(current.advancement?.version))validateAdvancementSnapshot(current.advancement,payload.sheet,current.characterStats,current.spellbook);saveCharacterSheet(db,payload,request.mutationId,current.context.characterId);return read().state;},'character-sheet');
+      return mutate(request,hash,'Ручной класс и счётчики',()=>{const current=read();if(hasMulticlassProfile(db,current.context.characterId)&&(!payload.sheet||payload.sheet.level!==current.characterSheet?.level))throw new AppError(409,'Общий уровень связан с историей классов');if(payload.sheet&&current.characterSheet?.ruleAcknowledgements&&!Object.hasOwn(payload.sheet,'ruleAcknowledgements'))throw new AppError(409,'Обнови страницу: отсутствуют сохранённые согласования');if(payload.sheet&&current.characterSheet?.spellLearning!=null&&!Object.hasOwn(payload.sheet,'spellLearning'))throw new AppError(409,'Обнови страницу: отсутствует выбор модели заклинаний');if(current.advancement&&(!payload.sheet||payload.sheet.level!==current.characterSheet.level||payload.sheet.className!==current.characterSheet.className||current.advancement.version>=5&&payload.sheet.subclass!==current.characterSheet.subclass))throw new AppError(409,'Класс и уровень связаны с историей повышения');if([9,11,12,13,14,15,16,17].includes(current.advancement?.version)||current.multiclassProfile?.entryTraining.length)verifyStoredClass(current,{sheet:payload.sheet});saveCharacterSheet(db,payload,request.mutationId,current.context.characterId);return read().state;},'character-sheet');
     },
     saveCharacterStats: request => {
       const payload=validateStatsCommand(request);
@@ -551,7 +569,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       return mutate(request,hash,'Ручные характеристики персонажа',()=>{
         if(payload.stats&&read().characterStats?.ruleAcknowledgements&&!Object.hasOwn(payload.stats,'ruleAcknowledgements'))throw new AppError(409,'Обнови страницу: отсутствуют сохранённые согласования');
         saveCharacterStats(db,payload,request.mutationId,read().context.characterId);
-        const current=read();if([13,14,15,16,17].includes(current.advancement?.version))validateAdvancementSnapshot(current.advancement,current.characterSheet,current.characterStats,current.spellbook);
+        const current=read();
+        if([13,14,15,16,17].includes(current.advancement?.version)||current.multiclassProfile?.entryTraining.length)verifyStoredClass(current);
         return current.state;
       },'character-stats');
     },
@@ -565,7 +584,9 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         if([11,12].includes(current.advancement?.version)&&current.advancement.subclass.bonusCantrip.catalogId===payload.catalogId&&payload.status==='remove')throw new AppError(409,'Дополнительный заговор Круга Земли связан с историей выбора; удалить его нельзя');
         if(protectedSpell&&payload.status!=='prepared')throw new AppError(409,'Заклинание постоянно подготовлено умением класса; снять подготовку или удалить его нельзя');
         setSpell(db, payload, request.mutationId,current.context.characterId);
-        if(protectedSpell)validateAdvancementSnapshot(current.advancement,current.characterSheet,current.characterStats,readSpellbook(db,current.context.characterId));
+        if(protectedSpell||current.advancement&&current.multiclassProfile?.entryTraining.length) {
+          verifyStoredClass(current,{spellbook:readSpellbook(db,current.context.characterId)});
+        }
         return read().state;
       }, 'spell-set');
     },
@@ -651,8 +672,13 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         if(memory)importCampaignMemory(db,memory,ids,archives);
         if(classGraph) {
           writeMulticlassGraph(db,ids.characterId,classGraph);
+          if(classGraph.legacyLedger) {
+            writeAdvancementOrigin(db,ids.characterId,classGraph.legacyLedger);
+            db.prepare('INSERT INTO advancement_changes VALUES (?,?,?,?)')
+              .run(request.mutationId,ids.characterId,'null',JSON.stringify(classGraph.legacyLedger));
+          }
           markMulticlassStorage(db,{withReviews:!!classGraph.eventReviews?.length,
-            withEntry:classGraph.eventReviews?.some(({review})=>review.entry)});
+            withEntry:classGraph.eventReviews?.some(({review})=>review.entry),splitLegacy:!!classGraph.legacyLedger});
         }
         return read().state;
       }, 'import-active',undefined,withArt?context=>personalArt.importCharacter({characterId:context.characterId,mutationId:request.mutationId,expectedRevisions:Object.fromEntries(parsed.art.map(entry=>[entry.catalogId,0])),bundle:request.file.personalArt}):undefined);

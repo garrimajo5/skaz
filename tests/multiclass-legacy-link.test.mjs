@@ -325,7 +325,7 @@ function preparedMulticlass(t,{nearMaximum=false}={}) {
  const wizard=nearMaximum?17:6,artificer=3,level=wizard+artificer;
  const stats={...templateStats,abilities:{...templateStats.abilities,str:12,con:15,int:17},armorClass:0};
  view.saveCharacterSheet(mutation(view,{characterId:context.characterId,
-  sheet:{...sheet,className:'Волшебник / Изобретатель',level}}));
+  sheet:{...sheet,className:'Волшебник / Изобретатель',level,saveProficiencies:['int','wis']}}));
  view.saveCharacterStats(mutation(view,{characterId:context.characterId,stats}));
  view.update(mutation(view,{label:'Synthetic wounds and temporary HP',
   state:{...view.read().state,hp:12,maxHp:38,tempHp:4,concentration:'Синтетическое сосредоточение'}}));
@@ -615,13 +615,13 @@ test('first class levels preserve 2014 choices, warnings and earlier training on
  assert.deepEqual(before.multiclassProfile.entryTraining,[]);
  assert.throws(()=>view.enterMulticlass({...command,selections:[{kind:'instrument',id:'lute'},{kind:'instrument',id:'drum'}]}),{status:422});
  assert.throws(()=>view.enterMulticlass({...command,hitPoints:{kind:'roll',value:9}}),{status:422});
- const gear=view.inventory().items;
+ const gear=view.inventory().entries;
  const bard=view.enterMulticlass(command);
  assert.equal(bard.characterSheet.level,10);
  assert.deepEqual(bard.state,{...before.state,maxHp:45});
  assert.deepEqual(bard.characterSheet,{...before.characterSheet,level:10});
  assert.deepEqual(bard.characterStats,before.characterStats);
- assert.deepEqual(view.inventory().items,gear);
+ assert.deepEqual(view.inventory().entries,gear);
  const evidence=bard.multiclassEntry.review.entry;
  assert.deepEqual(evidence.training,{
   fixed:['light-armor'],selections:[{kind:'instrument',id:'lute'},{kind:'skill',id:'arcana'}],warnings:[],
@@ -660,6 +660,9 @@ test('first class levels preserve 2014 choices, warnings and earlier training on
  rejected.classGraph.eventReviews[0].review.entry.training.fixed.push('heavy-armor');
  assert.throws(()=>parseMulticlassTransfer(rejected),{status:422});
  assert.throws(()=>parseMulticlassTransfer({...file,schemaVersion:5}),{status:422});
+ const incompleteSheet=structuredClone(file);
+ incompleteSheet.game.characterSheet=null;
+ assert.throws(()=>parseMulticlassTransfer(incompleteSheet),/does not match the character sheet/);
  const missing=structuredClone(file);
  missing.classGraph.eventReviews=missing.classGraph.eventReviews.filter(row=>row.eventKey!==command.mutationId);
  assert.throws(()=>parseMulticlassTransfer(missing),/Missing recorded review/);
@@ -730,4 +733,81 @@ test('the first-class HTTP command rolls back the class, sheet and transfer mark
  assert.equal(replay.status,200);
  assert.equal((await replay.json()).replayed,true);
  assert.equal(view.read().revision,result.revision);
+});
+
+test('adding a class to a linked legacy sheet preserves the old ledger and accepts later structured raises',async t=>{
+ const {store,view,db,request,context,backupFile}=configure(t);
+ view.linkMulticlass(request);
+ const before=view.read(),command=entryRequest(view);
+ assert.equal(before.advancement.level,6);
+ assert.equal(before.advancement.events[0].feat.name,feat.name);
+ const saved=view.enterMulticlass(command);
+ assert.equal(saved.characterSheet.level,7);
+ assert.deepEqual(saved.advancement,before.advancement);
+ assert.deepEqual(saved.classFeats,before.classFeats);
+ assert.deepEqual(saved.characterSheet.counters,before.characterSheet.counters);
+ assert.equal(saved.multiclassProfile.classes.find(row=>row.classId==='fighter').level,6);
+ const bard=saved.multiclassProfile.classes.find(row=>row.classId==='bard');
+ assert.equal(bard.level,1);
+ assert.equal(saved.multiclassProfile.firstClassKey,null);
+ assert.equal(marker(db).version,21);
+ assert.equal(view.enterMulticlass(command).replayed,true);
+ assert.throws(()=>view.exportActive(16),{status:409});
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,7);
+ assert.equal(file.game.advancement,null);
+ assert.deepEqual(file.classGraph.legacyLedger,before.advancement);
+ const downgrade=structuredClone(file);
+ downgrade.schemaVersion=6;
+ delete downgrade.classGraph.legacyLedger;
+ assert.throws(()=>parseMulticlassTransfer(downgrade),/Split legacy history/);
+ const falseTotal=structuredClone(file);
+ falseTotal.game.characterSheet.level=6;
+ assert.throws(()=>parseMulticlassTransfer(falseTotal),/does not match the character sheet/);
+ const bogusFeat=structuredClone(file);
+ bogusFeat.classGraph.legacyLedger.events[0].feat.name='Новая вымышленная черта';
+ assert.throws(()=>parseMulticlassTransfer(bogusFeat),/preserve a recorded legacy step/);
+ const truncated=structuredClone(file);
+ truncated.classGraph.legacyLedger.baselineLevel=6;
+ truncated.classGraph.legacyLedger.events=[];
+ assert.throws(()=>parseMulticlassTransfer(truncated),/Legacy history omits a recorded step/);
+ const raised=view.raiseMulticlass(raiseRequest(view,{classKey:bard.key,choice:{kind:'manual'}}));
+ assert.equal(raised.characterSheet.level,8);
+ assert.deepEqual(raised.advancement,before.advancement);
+ assert.equal(raised.multiclassProfile.classes.find(row=>row.classId==='bard').level,2);
+ const advancedBase=view.raiseMulticlass(raiseRequest(view,{classKey:'legacy-fighter',choice:{kind:'manual'}}));
+ assert.equal(advancedBase.characterSheet.level,9);
+ assert.equal(advancedBase.multiclassProfile.classes.find(row=>row.classId==='fighter').level,7);
+ assert.equal(advancedBase.advancement.level,6);
+ const copied=view.exportActive('with-multiclass');
+ const reordered=structuredClone(copied);
+ const early=reordered.classGraph.events.find(row=>row.classKey===bard.key&&row.classAfter===2);
+ Object.assign(early,{heroBefore:1,heroAfter:2});
+ assert.throws(()=>parseMulticlassTransfer(reordered),/omits a reviewed character level/);
+ const lost=structuredClone(copied);
+ lost.classGraph.events=lost.classGraph.events.filter(row=>row.key!==early.key);
+ lost.classGraph.eventReviews=lost.classGraph.eventReviews.filter(row=>row.eventKey!==early.key);
+ assert.throws(()=>parseMulticlassTransfer(lost),/omits a reviewed character level/);
+ const lostLegacy=structuredClone(copied);
+ const lostLegacyStep=lostLegacy.classGraph.events.find(row=>row.classKey==='legacy-fighter'&&row.classAfter===7);
+ lostLegacy.classGraph.events=lostLegacy.classGraph.events.filter(row=>row.key!==lostLegacyStep.key);
+ lostLegacy.classGraph.eventReviews=lostLegacy.classGraph.eventReviews.filter(row=>row.eventKey!==lostLegacyStep.key);
+ assert.throws(()=>parseMulticlassTransfer(lostLegacy),/omits a reviewed character level/);
+ const lostReview=structuredClone(copied);
+ lostReview.classGraph.eventReviews=lostReview.classGraph.eventReviews.filter(row=>row.eventKey!==lostLegacyStep.key);
+ assert.throws(()=>parseMulticlassTransfer(lostReview),/omits a reviewed character level/);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file:copied}));
+ assert.notEqual(restored.context.characterId,context.characterId);
+ assert.deepEqual(restored.advancement,before.advancement);
+ assert.deepEqual(restored.multiclassProfile,advancedBase.multiclassProfile);
+ assert.deepEqual(view.exportActive('with-multiclass').classGraph,copied.classGraph);
+ await store.backup(backupFile);
+ assert.throws(()=>openStore(backupFile,{classAdvancement:true}),{status:409});
+ const readStore=openStore(backupFile,{classAdvancement:true,multiclassRead:true});
+ try {
+  const reopened=readStore.forUser(player,windowName).read();
+  assert.deepEqual(reopened.advancement,before.advancement);
+  assert.deepEqual(reopened.multiclassProfile,advancedBase.multiclassProfile);
+  assert.equal(reopened.characterSheet.level,9);
+ } finally {readStore.close();}
 });
