@@ -25,18 +25,20 @@ const validNote=note=>typeof note==='string'&&note.length<=200&&!/[\u0000-\u001f
 export const usesSpellListAgreements=rows=>rows?.some(row=>row.agreement.scope.codes.includes(listWarning))===true;
 export const usesArchetypeSchoolAgreements=rows=>rows?.some(row=>row.agreement.scope.codes.some(code=>schoolWarnings.includes(code)))===true;
 
-function validSchoolScope(scope){
+function validSchoolScope(scope,classId){
  const codes=scope.codes.filter(code=>schoolWarnings.includes(code));
  if(!codes.length)return !Object.hasOwn(scope,'school');
  const school=scope.school;
  return codes.length===1&&scope.state==='known'&&scope.spellLevel>0&&
-  exact(school,['classId','spellSchool','origin'])&&['restricted','unconfirmed'].includes(school.origin)&&
+  exact(school,['classId','spellSchool','origin'])&&school.classId===classId&&
+  ['restricted','unconfirmed'].includes(school.origin)&&
   archetypeSchoolWarning(school.classId,school.spellSchool,school.origin)===codes[0];
 }
 
-export function normalizeMulticlassSpellAgreements(rows,sources) {
+export function normalizeMulticlassSpellAgreements(rows,{spells,classes}) {
  if(!Array.isArray(rows)||!rows.length||rows.length>3000)throw new Error('Invalid spell agreements');
- const byKey=new Map(sources.map(row=>[decisionKey(row.catalogId,row.sourceKey),row]));
+ const byKey=new Map(spells.map(row=>[decisionKey(row.catalogId,row.sourceKey),row]));
+ const classIds=new Map(classes.filter(row=>row.confirmed===1).map(row=>[row.key,row.classId]));
  const seen=new Set();
  return rows.map(({catalogId,sourceKey,agreement,...extra})=>{
   const key=decisionKey(catalogId,sourceKey),row=byKey.get(key);
@@ -54,7 +56,7 @@ export function normalizeMulticlassSpellAgreements(rows,sources) {
   if((above?!(scope.spellLevel>scope.circle&&scope.circle!==null):scope.circle!==null)||
     (exceeds?!(scope.prepared?.limit>=1&&scope.prepared.count>scope.prepared.limit):scope.prepared!==null)||
     scope.codes.includes('spell-card-unconfirmed')!==(scope.spellLevel===null)||
-    scope.codes.includes('book-requires-manual-review')&&scope.state!=='book'||!validSchoolScope(scope)||
+    scope.codes.includes('book-requires-manual-review')&&scope.state!=='book'||!validSchoolScope(scope,classIds.get(row.classKey))||
     scope.codes.includes(listWarning)&&(scope.state!=='prepared'||!Number.isSafeInteger(scope.spellLevel)||scope.spellLevel<1)){
    throw new Error('Invalid spell agreement conditions');
   }

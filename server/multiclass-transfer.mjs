@@ -406,7 +406,7 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
    withThirdCasterCantrips:thirdCasterCantrips,withThirdCasterSpells:thirdCasterSpells,
   });
   const graph={...parsed.graph};
-  if(hasAgreements)graph.spellAgreements=normalizeMulticlassSpellAgreements(file.spellAgreements,graph.spells);
+  if(hasAgreements)graph.spellAgreements=normalizeMulticlassSpellAgreements(file.spellAgreements,graph);
   if(usesArchetypeSchoolAgreements(graph.spellAgreements)!==schoolAgreements){
    throw new Error('Archetype school agreements require draft v24');
   }

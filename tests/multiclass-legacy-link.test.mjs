@@ -2681,6 +2681,10 @@ test('existing third-caster spell sources share school advice with the protected
   edited=>edited.spellAgreements[0].agreement.scope.school.origin='unrestricted',
   edited=>edited.spellAgreements[0].agreement.scope.school.spellSchool='illusion',
   edited=>edited.spellAgreements[0].agreement.scope.codes=['outside-archetype-schools'],
+  edited=>{
+   edited.spellAgreements[0].sourceKey=wizardSource;
+   edited.spellAgreements[0].agreement.scope.classKey=wizard;
+  },
   edited=>delete edited.spellAgreements,
  ]){
   const edited=structuredClone(file);
@@ -2694,6 +2698,10 @@ test('existing third-caster spell sources share school advice with the protected
   ...settings(shield,rogue,{sourceKey,state:'prepared'}),characterId:restored.context.characterId,
  }));
  assert.equal(changed.multiclassProfile.spellAgreements[0].applies,false);
+ const withStaleAgreement=view.exportActive('with-multiclass');
+ assert.equal(withStaleAgreement.schemaVersion,24);
+ const restoredStale=view.importActive(mutation(view,{destination:'new-campaign',file:withStaleAgreement}));
+ assert.equal(restoredStale.multiclassProfile.spellAgreements[0].applies,false);
 });
 
 test('school replacement preserves manual exceptions without inferring an unrestricted origin',async t=>{
