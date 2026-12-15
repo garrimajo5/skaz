@@ -1224,6 +1224,10 @@ test('Arcane Recovery keeps a legacy spent counter as evidence with an unconfirm
  const tampered=structuredClone(portable);
  tampered.arcaneRecoveries[0].legacyCounter.counterId=shared;
  assert.throws(()=>parseMulticlassTransfer(tampered),{status:422});
+ const observationRemoved=structuredClone(portable);
+ delete observationRemoved.arcaneRecoveries[0].legacyCounter;
+ observationRemoved.arcaneRecoveries[0].warnings=[];
+ assert.throws(()=>parseMulticlassTransfer(observationRemoved),{status:422});
 });
 
 function sqliteFailure(db,enabled) {

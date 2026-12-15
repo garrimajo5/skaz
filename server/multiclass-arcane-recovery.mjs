@@ -83,7 +83,7 @@ export function normalizeArcaneRecoveryHistory(rows,graph,sheet,advancement){
  const normalized=rows.map(row=>{
   const withLegacy=Object.hasOwn(row??{},'legacyCounter');
   if(!exact(row,['mutationId','classKey','day','ordinal','classLevel','slots','agreedWithGm','warnings',
-     ...(withLegacy?['legacyCounter']:[])])||!id(row.mutationId)||
+     ...(withLegacy?['legacyCounter']:[])])||!id(row.mutationId)||withLegacy!==!!priorCounterId||
     withLegacy&&(!exact(row.legacyCounter,['counterId','remaining'])||!priorCounterId||row.legacyCounter.counterId!==priorCounterId||
      !(row.legacyCounter.remaining===null||integer(row.legacyCounter.remaining,0,1)))||
     !validRecoveryDay(row.day)||!integer(row.ordinal,1,arcaneRecoveryHistoryLimit)||!integer(row.classLevel,1,20)||
