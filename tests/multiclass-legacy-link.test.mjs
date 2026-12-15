@@ -16,6 +16,7 @@ import { previewClassLevel, spellChoiceOptions } from '../server/class-progressi
 import { readMulticlassGraph, writeMulticlassGraph } from '../server/multiclass-profile-store.mjs';
 import { parseMulticlassTransfer, multiclassTransferPackage } from '../server/multiclass-transfer.mjs';
 import { loreCommand, prepareLore } from '../scripts/fixtures/lore-commands.mjs';
+import { prepareDivine } from '../scripts/fixtures/divine-commands.mjs';
 
 const options={classAdvancement:true,featWrites:true,multiclassRead:true,multiclassWrites:true};
 const player='synthetic-link-owner', other='synthetic-link-other';
@@ -2226,6 +2227,129 @@ test('Magical Secrets give Bard rituals an independent Charisma source and disti
   catalogId:additional,classKey:'legacy-bard',sourceKey:keys.additional,state:null}));
  assert.equal((await quote(additional,keys.additional)).plan.mode,'manual');
  assert.equal((await quote(additional,keys.wizard)).source.ability,'int');
+});
+
+test('the Desert Circle keeps its off-list ritual, own ability and preparation after a class split and transfer',t=>{
+ const {store,view,db,context}=configure(t,{legacy:false});
+ const {characterId}=context;
+ const catalogId='srd51:2014:spell:silence',classKey='legacy-druid';
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ prepareDivine(view,'druid',3,{terrain:'desert',installCatalog:false});
+ view.linkMulticlass(mutation(view,{version:1,characterId,classId:'druid',confirmed:true}));
+ const entered=view.enterMulticlass(entryRequest(view,{classId:'wizard',selections:[]}));
+ const wizardKey=entered.multiclassProfile.classes.find(row=>row.classId==='wizard').key;
+ const source=entered.multiclassProfile.spellSources.find(row=>row.catalogId===catalogId);
+ assert.deepEqual(source,{catalogId,sourceKey:'legacy-subclass-prepared',classKey,state:'always-prepared',legacySubclassPrepared:true});
+ const preparation=snapshot=>snapshot.multiclassProfile.spellPreparation.find(row=>row.classKey===classKey);
+ assert.equal(preparation(entered).alwaysPrepared,2);
+ assert.equal(preparation(entered).ordinaryPrepared,0);
+ const preview=view.multiclassPlan({characterId,expectedRevision:entered.revision,selection:{kind:'raise',classKey}}).plan;
+ assert.equal(preview.spellChoices.preparation.before.druid.alwaysPrepared,2);
+ assert.equal(preview.spellChoices.preparation.after.druid.alwaysPrepared,2);
+
+ const quote=(snapshot,key=source.sourceKey,ritual=true)=>view.multiclassCastPlan({version:1,
+  characterId:snapshot.context.characterId,expectedRevision:snapshot.revision,catalogId,sourceKey:key,ritual});
+ const ritual=quote(entered);
+ assert.equal(ritual.plan.mode,'ritual');
+ assert.equal(ritual.source.ability,'wis');
+ assert.deepEqual(ritual.plan.ritual,{extraMinutes:10,cost:{kind:'ritual',level:2}});
+ assert.equal(quote(entered,source.sourceKey,false).source.ability,'wis');
+ const prepared=Casting.prepare(entered,catalogId,ritual.plan.ritual.cost);
+ const command=mutation(view,{context:entered.context,delta:1,before:prepared.before,maximum:prepared.maximum,
+  resource:{kind:'cast',operation:'cast',command:prepared,classSource:source.sourceKey}});
+ const cast=view.changeResource(command);
+ assert.deepEqual(cast.characterSheet.counters,entered.characterSheet.counters);
+ assert.deepEqual(cast.resourceReceipt.castingOrigin,{source:ritual.source,pool:null,circle:2,mode:'ritual'});
+ assert.equal(view.changeResource(command).replayed,true);
+
+ const saved=view.saveMulticlassSpellSource(mutation(view,{version:1,characterId,catalogId,
+  classKey:wizardKey,sourceKey:null,state:'prepared'}));
+ const manual=saved.multiclassProfile.spellSources.find(row=>row.catalogId===catalogId&&row.classKey===wizardKey);
+ assert.ok(saved.multiclassProfile.spellWarnings.some(row=>row.sourceKey===manual.sourceKey&&row.codes.includes('class-list-unconfirmed')));
+ assert.equal(quote(saved,manual.sourceKey).plan.mode,'manual');
+ assert.equal(quote(saved).plan.mode,'ritual');
+ assert.equal(preparation(saved).alwaysPrepared,2);
+ assert.equal(preparation(saved).ordinaryPrepared,0);
+ assert.ok(!readMulticlassGraph(db,characterId).spells.some(row=>row.sourceKey===source.sourceKey));
+ const raised=view.raiseMulticlass(raiseRequest(view,{classKey,choice:{kind:'manual'}}));
+ assert.equal(raised.multiclassRaise.classLevel,4);
+ assert.equal(raised.advancement.level,3);
+ assert.equal(preparation(raised).alwaysPrepared,2);
+ const currentRitual=quote(raised);
+ assert.equal(currentRitual.plan.mode,'ritual');
+ assert.equal(currentRitual.source.proficiency,3);
+ const exported=view.exportActive('with-multiclass');
+ assert.equal(exported.schemaVersion,7);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file:exported}));
+ assert.deepEqual(restored.multiclassProfile.spellSources,raised.multiclassProfile.spellSources);
+ const fromTransfer=quote(restored);
+ assert.deepEqual(fromTransfer.plan,currentRitual.plan);
+ assert.deepEqual(fromTransfer.source,currentRitual.source);
+ const forged=structuredClone(exported);
+ forged.classGraph.spells.find(row=>row.catalogId===catalogId).legacySubclassPrepared=true;
+ assert.throws(()=>view.importActive(mutation(view,{destination:'new-campaign',file:forged})),{status:422});
+ assert.equal(view.read().revision,restored.revision);
+
+ const collision=structuredClone(exported);
+ collision.classGraph.spells.find(row=>row.catalogId===catalogId).sourceKey=source.sourceKey;
+ const mixed=view.importActive(mutation(view,{destination:'new-campaign',file:collision}));
+ const derived=mixed.multiclassProfile.spellSources.find(row=>row.catalogId===catalogId&&row.classKey===classKey);
+ assert.equal(quote(mixed).plan.mode,'manual');
+ assert.equal(quote(mixed,derived.sourceKey).source.ability,'wis');
+});
+
+test('the Life Domain contributes always-prepared spells to its class after entering Wizard',t=>{
+ const {store,view,context}=configure(t,{legacy:false});
+ const {characterId}=context,classKey='legacy-cleric',catalogId='srd51:2014:spell:bless';
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ prepareDivine(view,'cleric',2,{installCatalog:false});
+ view.linkMulticlass(mutation(view,{version:1,characterId,classId:'cleric',confirmed:true}));
+ const entered=view.enterMulticlass(entryRequest(view,{classId:'wizard',selections:[]}));
+ const source=entered.multiclassProfile.spellSources.find(row=>row.catalogId===catalogId);
+ const counts=entered.multiclassProfile.spellPreparation.find(row=>row.classKey===classKey);
+ assert.equal(source.classKey,classKey);
+ assert.equal(counts.alwaysPrepared,2);
+ assert.equal(counts.ordinaryPrepared,0);
+ const cast=view.multiclassCastPlan({version:1,characterId,expectedRevision:entered.revision,
+  catalogId,sourceKey:source.sourceKey});
+ assert.equal(cast.plan.mode,'slots');
+ assert.equal(cast.source.ability,'wis');
+ const blocked=view.multiclassCastPlan({version:1,characterId,expectedRevision:entered.revision,
+  catalogId,sourceKey:source.sourceKey,ritual:true});
+ assert.equal(blocked.plan.mode,'manual');
+ assert.equal(blocked.plan.notice,'class-ritual-unconfirmed');
+});
+
+test('Devotion keeps its oath preparation and Charisma after Paladin enters Wizard',t=>{
+ const {store,view,context}=configure(t,{legacy:false});
+ const {characterId}=context,classId='paladin',classKey='legacy-paladin';
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:classId,level:2,counters:[]}}));
+ for(let fromLevel=2;fromLevel<17;fromLevel++){
+  const toLevel=fromLevel+1;
+  const level=previewClassLevel({classId,fromLevel,toLevel,constitution:templateStats.abilities.con});
+  const choices={};
+  if(toLevel===3)choices['paladin:3:subclass']={id:'paladin-devotion'};
+  for(const choice of level.choices.filter(row=>row.kind==='ability-score-improvement-or-feat')){
+   choices[choice.id]={increases:{str:2,dex:0,con:0,int:0,wis:0,cha:0}};
+  }
+  view.advanceCharacter(mutation(view,{characterId,classId,fromLevel,hpMethod:'fixed',hpRoll:null,
+   choices,reviewedFeatures:level.requiresFeatureReview}));
+ }
+ view.linkMulticlass(mutation(view,{version:1,characterId,classId,confirmed:true}));
+ const entered=view.enterMulticlass(entryRequest(view,{classId:'wizard',selections:[]}));
+ const sources=entered.multiclassProfile.spellSources.filter(row=>row.classKey===classKey);
+ const counts=entered.multiclassProfile.spellPreparation.find(row=>row.classKey===classKey);
+ assert.equal(sources.length,10);
+ assert.equal(counts.alwaysPrepared,10);
+ assert.equal(counts.ordinaryPrepared,0);
+ const {catalogId,sourceKey}=sources.find(row=>row.catalogId==='srd51:2014:spell:commune');
+ assert.equal(entered.spellbook.find(row=>row.catalogId===catalogId).entry.spell.ritual,true);
+ const command={version:1,characterId,expectedRevision:entered.revision,catalogId,sourceKey};
+ assert.equal(view.multiclassCastPlan(command).source.ability,'cha');
+ const restored=view.multiclassCastPlan({...command,ritual:true});
+ assert.equal(restored.plan.mode,'manual');
+ assert.equal(restored.source,null);
 });
 
 test('a recorded Mystic Arcanum uses only its own counter and recovers after a long rest',async t=>{
