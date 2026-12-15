@@ -359,13 +359,14 @@ const SkazCatalog = (() => {
     ['artifact','Артефакты'],
   ];
   function openInventoryPicker(){
-    const snapshot=SkazStorage.snapshotKey();
-    const current=()=>page==='inventory'&&snapshot===SkazStorage.snapshotKey()&&SkazStorage.can('character');
+    const snapshot=SkazStorage.snapshotKey(),openedRoute=typeof routeVersion==='number'?routeVersion:null;
+    const current=()=>page==='inventory'&&snapshot===SkazStorage.snapshotKey()&&SkazStorage.can('character')&&
+      (openedRoute===null||openedRoute===routeVersion);
     if(!current())return;
     const limit=8;
     let group='all',query='',offset=0;
 
-    modal(`<section id="inventory-picker" class="catalog-picker" aria-labelledby="inventory-picker-title">
+    modal(`<section id="inventory-picker" class="catalog-picker" data-close-on-route-change aria-labelledby="inventory-picker-title">
       <h2 id="inventory-picker-title">Добавить предмет</h2>
       <form class="inventory-picker-search">
         <label for="inventory-picker-query">Поиск RU / EN</label>
