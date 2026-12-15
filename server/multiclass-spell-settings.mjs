@@ -50,13 +50,14 @@ export function projectClassSpellSettings(snapshot,graph) {
   const score=snapshot.characterStats?.abilities[rules.ability];
   const limit=multiclassPreparationLimit(row.classId,row.level,score);
   const totals=countClassPreparation(leveled,row.key,circle,limit);
-  facts.set(row.key,{circle,totals});
+  facts.set(row.key,{classId:row.classId,circle,totals});
   if(limit!==null||totals.ordinaryPrepared||totals.alwaysPrepared)preparation.push({classKey:row.key,...totals});
  }
  const warnings=leveled.flatMap(({catalogId,classKey,sourceKey,state,spellLevel})=>{
   const own=facts.get(classKey),codes=[];
   if(spellLevel===undefined)codes.push('spell-card-unconfirmed');
   if(!own)codes.push('class-spellcasting-unconfirmed');
+  if(state==='book'&&own&&own.classId!=='wizard')codes.push('book-requires-manual-review');
   if(own&&spellLevel>own.circle)codes.push('above-own-class-circle');
   if(state==='prepared'&&spellLevel>0&&own?.totals.overLimit>0)codes.push('prepared-limit-exceeded');
   return codes.length?[{catalogId,sourceKey,codes}]:[];

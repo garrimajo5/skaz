@@ -962,6 +962,14 @@ test('class spell changes preserve independent sources, book cards and the revie
  assert.equal(view.multiclassCastPlan({version:1,characterId:hero,expectedRevision:moved.revision,
   catalogId:shield,sourceKey:artKey}).plan.mode,'slots');
  assert.throws(()=>view.setSpell(mutation(view,{characterId:hero,catalogId:shield,status:'remove'})),{status:409});
+ const otherBook=await (await call(source({classKey:'artificer-class',state:'book'}))).json();
+ const manualBookKey=otherBook.multiclassSpellSource.sourceKey;
+ assert.deepEqual(otherBook.multiclassProfile.spellWarnings.find(row=>row.sourceKey===manualBookKey).codes,
+  ['book-requires-manual-review']);
+ const wizardPlan=view.multiclassPlan({characterId:hero,expectedRevision:otherBook.revision,selection:{kind:'raise',classKey:'wizard-class'}});
+ assert.equal(wizardPlan.plan.spellChoices.bookChoice.count,2);
+ assert.equal(wizardPlan.plan.spellChoices.preparation.before.artificer.ordinaryPrepared,0);
+ assert.equal(wizardPlan.plan.spellChoices.preparation.before.artificer.alwaysPrepared,1);
  const above=await call(source({catalogId:banishment}));
  assert.equal(above.status,200,await above.clone().text());
  const raisedCircle=await above.json();
