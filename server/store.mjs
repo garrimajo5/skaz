@@ -10,6 +10,8 @@ import {spellLearningMode} from './spell-learning.mjs';
 import {boundSpellSlotCounterIds} from './class-progression.mjs';
 import {buildAdvancementChange,validateAdvancementCommand,validateAdvancementSnapshot,buildResourceBinding,validateResourceBindingCommand} from './class-advancement.mjs';
 import {checkAdvancementCompatibility,setupAdvancement,readAdvancement,persistAdvancement} from './class-advancement-store.mjs';
+import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile} from './multiclass-profile-store.mjs';
+import {projectMulticlassPreview} from './multiclass-preview.mjs';
 import {validateResourceCommand,applyResourceCommand} from './resource-operations.mjs';
 import {setupResourceHistory,recordResource,inverseResource,historyDetail,independentResourcesSince,resourceReceipt} from './resource-history.mjs';
 import {setupCharacterSheets,readCharacterSheet,validateSheetCommand,saveCharacterSheet,validateCounterCommand,changeCharacterCounter} from './character-sheet.mjs';
@@ -66,11 +68,14 @@ function checkProfileWriteCompatibility(db) {
   }
 }
 
-export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false}={}) {
+export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,multiclassRead=false}={}) {
   if(typeof coinWalletWrites!=='boolean')throw new AppError(422,'Неверный режим записи номиналов');
   if(typeof campaignPeople!=='boolean')throw new AppError(422,'Неверный режим картотеки кампании');
   if(typeof featWrites!=='boolean'||featWrites&&!classAdvancement)throw new AppError(422,'Выбор черт требует включённого повышения уровня');
   if(typeof classAdvancement!=='boolean')throw new AppError(422,'Неверный режим повышения уровня');
+  if(typeof multiclassRead!=='boolean'||multiclassRead&&(!classAdvancement||profileWriteFormat!==15)) {
+    throw new AppError(422,'Мультиклассовое чтение требует повышения уровня и формата v15');
+  }
   if (![14, 15].includes(profileWriteFormat)) throw new AppError(422, 'Формат записи профилей: 14 или 15');
   if (campaignPeople && profileWriteFormat!==15) throw new AppError(422,'Перенос картотеки требует формат v15');
   if (filename !== ':memory:') mkdirSync(path.dirname(filename), { recursive: true });
@@ -109,6 +114,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   setupCharacterStats(db);
   setupCharacterSheets(db);
   if(classAdvancement)try{setupAdvancement(db);}catch(error){db.close();throw error;}
+  if(multiclassRead)try{setupMulticlassProfiles(db);}catch(error){db.close();throw error;}
   setupResourceHistory(db);
   setupQuests(db);
   setupPlaces(db);
@@ -118,7 +124,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     mutation_id TEXT PRIMARY KEY REFERENCES changes(mutation_id),
     operation TEXT NOT NULL, before_json TEXT NOT NULL, after_json TEXT NOT NULL
   )`);
-  function createView(viewId, authorize = () => {}, authorizeMutation = () => {}, personalArt, artOwner) {
+  function createView(viewId, authorize = () => {}, authorizeMutation = () => {}, personalArt, userId) {
   function projectSnapshot(project) {
     db.exec('BEGIN');
     try {
@@ -164,6 +170,9 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     db.exec('BEGIN');
     try {
       const current = read();
+      if(hasMulticlassProfile(db,current.context.characterId)) {
+        throw new AppError(409,'Структурированные уровни требуют совместимый экспорт игры');
+      }
       if(!withMemory)assertCampaignPeopleExportable(db, current.context.campaignId);
       if(withArt&&current.state.conditions!==undefined)version=14;
       const inventory=readInventory(db,current.context.characterId);
@@ -177,7 +186,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       if(current.advancement&&version<13)throw new AppError(409,'Повышение уровня требует экспорт v13 или полную SQLite-копию');
       if(current.advancement)validateAdvancementSnapshot(current.advancement,current.characterSheet,current.characterStats,current.spellbook);
       if(!personalArt&&db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='personal_art_versions'").get()){
-        const hasArt=db.prepare(`SELECT 1 FROM personal_art_versions v WHERE character_id=? ${artOwner?'AND user_id=?':''} AND master IS NOT NULL AND revision=(SELECT max(n.revision) FROM personal_art_versions n WHERE n.user_id=v.user_id AND n.character_id=v.character_id AND n.catalog_id=v.catalog_id) LIMIT 1`).get(current.context.characterId,...(artOwner?[artOwner]:[]));
+        const hasArt=db.prepare(`SELECT 1 FROM personal_art_versions v WHERE character_id=? ${userId?'AND user_id=?':''} AND master IS NOT NULL AND revision=(SELECT max(n.revision) FROM personal_art_versions n WHERE n.user_id=v.user_id AND n.character_id=v.character_id AND n.catalog_id=v.catalog_id) LIMIT 1`).get(current.context.characterId,...(userId?[userId]:[]));
         if(hasArt)throw new AppError(409,'Личные изображения требуют экспорт игры с изображениями');
       }
       const art=personalArt?.exportCharacter(current.context.characterId);
@@ -549,6 +558,9 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       }, 'import-active',undefined,withArt?context=>personalArt.importCharacter({characterId:context.characterId,mutationId:request.mutationId,expectedRevisions:Object.fromEntries(parsed.art.map(entry=>[entry.catalogId,0])),bundle:request.file.personalArt}):undefined);
     },
     read, readWithInventory:()=>projectSnapshot(withInventory), update, exportActive,
+    ...(multiclassRead&&userId?{
+      multiclassPlan: request => projectMulticlassPreview(read(),request,id=>readMulticlassGraph(db,id)),
+    }:{}),
     history: (scope='all') => {const current=read();const rows=scope==='session'?db.prepare(`SELECT c.* FROM changes c JOIN context_changes x ON x.mutation_id=c.mutation_id WHERE json_extract(x.after_json,'$.campaignId')=? AND json_extract(x.after_json,'$.characterId')=? AND json_extract(x.after_json,'$.sessionId')=? ORDER BY c.revision DESC LIMIT 50`).all(current.context.campaignId,current.context.characterId,current.context.sessionId):db.prepare('SELECT * FROM changes ORDER BY revision DESC LIMIT 50').all();return rows.map(row=>historyDetail(db,row,current));},
     backup: destination => backup(db, destination),
     close: () => db.close(),

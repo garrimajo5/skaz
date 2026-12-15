@@ -1,5 +1,5 @@
 import ProfileRules from '../client/profile-rules.js';
-import { classSpellcastingFacts } from './rehearse-multiclass-spellcasting-2014.mjs';
+import { classSpellcastingFacts } from '../server/multiclass-spellcasting.mjs';
 
 const castableStates=new Set(['known','prepared','always-prepared']);
 const isKey=value=>typeof value==='string'&&Boolean(value.trim());
