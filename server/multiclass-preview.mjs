@@ -8,7 +8,7 @@ import {chooseNativeSubclass,isNativeSubclassId,planNativeSubclassSpells,project
 import {planNativeLandCantrip,projectNativeLandChoice,readNativeLandChoice,verifiedCircle} from './multiclass-native-land.mjs';
 import {planSpecialtyPreparation,projectSpecialtyReconciliation} from './class-artificer-specialty-spells.mjs';
 import { activeInvocationOrigins } from './class-invocations.mjs';
-import { projectClassLearningOptions,projectClassReplacementOptions } from './multiclass-class-learning.mjs';
+import { projectClassLearningOptions,projectClassReplacementOptions,reviewedThirdCasterSubclass } from './multiclass-class-learning.mjs';
 import { projectPactRitualGrants } from './multiclass-pact-rituals.mjs';
 import { projectArcanumGrants } from './multiclass-arcanum.mjs';
 import { firstReviewedEntry } from './multiclass-legacy-evidence.mjs';
@@ -42,7 +42,7 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  const nextClasses=entering?[...classes,next]:next?classes.map(row=>row===selected?next:row):classes;
  const eventKey=Symbol('multiclass-preview');
  const origin=chosen?.origin??(native?.origin?{...native.origin,eventKey}:null);
- if(origin&&next)next.reviewedSubclass=true;
+ if(next&&(origin||native?.choice))next.reviewedSubclass=true;
  const subclasses=origin?[...(graph.subclasses??[]),origin]:graph.subclasses;
  const nextGraph={...graph,classes:nextClasses,subclasses};
  const heroAfter=(snapshot.characterSheet?.level??0)+1;
@@ -147,7 +147,8 @@ export function confirmedClassRows(snapshot,graph) {
  }
  return graph.classes.map(row=>{
   const origin=subclasses.get(row.key);
-  return {...row,subclassId:origin?.subclassId??null,...(origin?.eventKey!==undefined?{reviewedSubclass:true}:{})};
+  const reviewed=origin?.eventKey!==undefined||reviewedThirdCasterSubclass(graph,row.classId,row.key)!==null;
+  return {...row,subclassId:origin?.subclassId??null,...(reviewed?{reviewedSubclass:true}:{})};
  });
 }
 

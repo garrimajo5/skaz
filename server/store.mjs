@@ -746,8 +746,9 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           }
           recordNativeSubclassLearning(current,nextGraph,change,learning);
           if(spells.length>3000)throw new AppError(409,'В истории уже 3000 источников заклинаний');
+          const reviewedGraph={...nextGraph,eventReviews:[...(graph.eventReviews??[]),{eventKey:change.event.key,review:change.review}]};
           validateMulticlassEventReview(change.review,change.feat,
-            {...nextGraph,legacyLedger:current.advancement,event:change.event,newClass:classes.find(row=>row.key===change.event.classKey)});
+            {...reviewedGraph,legacyLedger:current.advancement,event:change.event,newClass:classes.find(row=>row.key===change.event.classKey)});
           verifyStoredClass(current,{sheet:change.characterSheet,stats:change.characterStats??current.characterStats,
             graph:nextGraph});
           if(learning.length)saveLearningCards(id,payload.mutationId,learning);
@@ -765,7 +766,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             withNativeLandSteps:usesNativeLandSteps(nextGraph),
             withUnderdark:usesNativeUnderdark({eventReviews:[{review:change.review}]}),withNaturalRecovery:!!natural,
             withFighterRogueChoices:usesReviewedFighterRogueChoices({eventReviews:[{review:change.review}]}),
-            withThirdCasterCantrips:usesThirdCasterCantripLearning({...nextGraph,eventReviews:[{eventKey:change.event.key,review:change.review}]})});
+            withThirdCasterCantrips:usesThirdCasterCantripLearning(reviewedGraph)});
           return change.state;
         },'multiclass-raise');
         return {...result,multiclassRaise:readMulticlassRaiseReceipt(db,payload.characterId,payload.mutationId)};

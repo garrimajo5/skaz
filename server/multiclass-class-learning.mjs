@@ -33,12 +33,15 @@ function ownLearningCircle(classId,level){
  return pact?pact.circle:slots.findLastIndex(count=>count>0)+1;
 }
 
-function recordedThirdCasterSubclass(classId,event,graph){
- const origin=graph.subclasses?.find(row=>row.classKey===event.classKey&&row.eventKey!==undefined&&
+export function reviewedThirdCasterSubclass(graph,classId,classKey,throughHeroLevel=Infinity){
+ const origin=graph.subclasses?.find(row=>row.classKey===classKey&&
   row.origin==='confirmed'&&isThirdCastingSubclass(classId,row.subclassId));
  if(!origin)return null;
- const confirmation=graph.events.find(step=>step.key===origin.eventKey&&step.classKey===event.classKey);
- return origin.eventKey===event.key||confirmation?.heroAfter<event.heroAfter?origin.subclassId:null;
+ const events=new Set((graph.events??[]).filter(step=>step.classKey===classKey&&step.heroAfter<=throughHeroLevel)
+  .map(step=>step.key));
+ const confirmed=events.has(origin.eventKey)||graph.eventReviews?.some(({eventKey,review})=>
+  events.has(eventKey)&&review.nativeSubclassChoice?.subclassId===origin.subclassId);
+ return confirmed?origin.subclassId:null;
 }
 
 export function usesThirdCasterCantripLearning(graph){
@@ -175,7 +178,8 @@ export function readLevelSpellSelections(value){
 const replacementRuleForEvent=(classId,event)=>event.heroBefore<20
  ? classReplacementRule(classId,{before:event.classBefore,after:event.classAfter}):null;
 const rulesForEvent=(classId,event,graph)=>event.heroBefore<20
- ? classLearningRules(classId,{before:event.classBefore,after:event.classAfter},recordedThirdCasterSubclass(classId,event,graph)):[];
+ ? classLearningRules(classId,{before:event.classBefore,after:event.classAfter},
+  reviewedThirdCasterSubclass(graph,classId,event.classKey,event.heroAfter)):[];
 
 function studyWarnings(rule,ids){
  if(!rule)return ['class-choice-unconfirmed'];

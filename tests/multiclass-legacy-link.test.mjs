@@ -2482,6 +2482,51 @@ test('confirmed third-caster cantrip choices follow own class levels and retain 
  assert.equal(view.exportActive('with-multiclass').schemaVersion,22);
 });
 
+test('archetype cantrip learning recognizes a later review of an existing baseline',async t=>{
+ for(const previousStep of [true,false]){
+  await t.test(previousStep?'from imported earlier review':'from the same reviewed step',async t=>{
+   const fixture=nativeSubclassFixture(t);
+   const {view,characterId}=fixture;
+   const {transport}=await nativeSubclassTransport(t,fixture);
+   const rogueBefore=previousStep?8:9, classKey='profile-rogue', subclassId='rogue-arcane-trickster';
+   const light='srd51:2014:spell:light';
+   const selected={kind:'raise',classKey};
+   const choice={kind:'manual'};
+   view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'wizard/rogue',level:rogueBefore+2,counters:[]}}));
+   view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'wizard',classes:[
+    {classId:'wizard',level:2},{classId:'rogue',level:rogueBefore,subclassId},
+   ]}));
+   assert.equal(view.exportActive('with-multiclass').schemaVersion,2);
+   assert.equal((await transport.multiclassPlan(view.read().revision,selected)).plan.spellChoices?.learning,undefined);
+   let activeCharacter=characterId;
+   if(previousStep){
+    const command=raiseRequest(view,{classKey,choice,subclassId});
+    const result=await transport.sendMulticlass(JSON.stringify(command),'raise');
+    assert.equal(result.multiclassRaise.review.nativeSubclassChoice.newlyConfirmed,false);
+    const file=view.exportActive('with-multiclass');
+    assert.equal(file.schemaVersion,21);
+    activeCharacter=view.importActive(mutation(view,{destination:'new-campaign',file})).context.characterId;
+   }
+   const explicit=previousStep?{}:{subclassId};
+   const {plan}=view.multiclassPlan({characterId:activeCharacter,expectedRevision:view.read().revision,selection:{...selected,...explicit}});
+   assert.equal(plan.spellChoices.learning[0].count,1);
+   const saved=view.raiseMulticlass(raiseRequest(view,{classKey,choice,...explicit,spellSelections:{cantrips:[light]}}));
+   assert.deepEqual(saved.multiclassRaise.review.classLearning[0].warnings,[]);
+   assert.equal(saved.multiclassRaise.classLevel,10);
+   assert.equal(saved.multiclassProfile.spellSources.filter(row=>row.classKey===classKey).length,1);
+   const file=view.exportActive('with-multiclass');
+   assert.equal(file.schemaVersion,22);
+   assert.equal(file.classGraph.subclasses[0].eventKey,undefined);
+   assert.equal(parseMulticlassTransfer(file).graph.spells[0].catalogId,light);
+
+   const tampered=structuredClone(file);
+   const proof=tampered.classGraph.eventReviews.find(row=>row.review.nativeSubclassChoice);
+   delete proof.review.nativeSubclassChoice;
+   assert.throws(()=>parseMulticlassTransfer(tampered),{status:422});
+  });
+ }
+});
+
 test('missing Mage Hand is an advisory choice at the Trickster milestone',async t=>{
  const fixture=nativeSubclassFixture(t);
  const {view,characterId}=fixture;
