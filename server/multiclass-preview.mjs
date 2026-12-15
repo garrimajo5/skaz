@@ -8,6 +8,7 @@ import { classSpellcastingFacts, isThirdCastingSubclass } from './multiclass-spe
 import {chooseArtificerSpecialty,confirmedSubclassLevel,earlySubclassNotices,isArtificerSpecialtyId} from './multiclass-subclasses.mjs';
 import {chooseNativeSubclass,isNativeSubclassId,manualSubclassSpellWarning,planNativeSubclassSpells,projectNativeSubclassProficiencies} from './multiclass-native-subclass.mjs';
 import {planNativeLandCantrip,projectNativeLandChoice,readNativeLandChoice,verifiedCircle} from './multiclass-native-land.mjs';
+import {applyDraconicResilience} from './class-draconic.mjs';
 import {planSpecialtyPreparation,projectSpecialtyReconciliation} from './class-artificer-specialty-spells.mjs';
 import { activeInvocationOrigins } from './class-invocations.mjs';
 import { archetypeSchoolWarning,projectSpellKnowledge,projectClassLearningOptions,projectClassReplacementOptions,reviewedThirdCasterSubclass } from './multiclass-class-learning.mjs';
@@ -131,6 +132,7 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  }
  if(plan.mode==='review'){
   const legacy=snapshot.advancement,legacyClassKey=legacyFeatureKey(classes,graph,legacy);
+  if(selected&&selected.key===legacyClassKey)plan.hitPoints=applyDraconicResilience(plan.hitPoints,legacy.subclass);
   const enteringClassId=selection.kind==='enter'?plan.classId:null;
   const after=nextClasses;
   plan.features={
