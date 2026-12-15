@@ -10,6 +10,7 @@ import {spellLearningMode} from './spell-learning.mjs';
 import {boundSpellSlotCounterIds} from './class-progression.mjs';
 import {buildAdvancementChange,validateAdvancementCommand,validateAdvancementSnapshot,buildResourceBinding,validateResourceBindingCommand} from './class-advancement.mjs';
 import {checkAdvancementCompatibility,setupAdvancement,readAdvancement,persistAdvancement,markMulticlassStorage,writeAdvancementOrigin} from './class-advancement-store.mjs';
+import {usesArtificerSpecialty} from './multiclass-subclasses.mjs';
 import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassSpellSource,writeMulticlassSpellAgreement,writeMulticlassSlotBinding,replaceMulticlassBaseline,writeMulticlassRaise,readMulticlassRaiseReceipt,writeArcaneRecovery,readArcaneRecoveryReceipt} from './multiclass-profile-store.mjs';
 import {projectMulticlassPreview,projectMulticlassProfile} from './multiclass-preview.mjs';
 import {validateMulticlassLegacyLink,buildLegacyMulticlassGraph,legacyMulticlassClassKey,confirmedSingleClassKey,evidenceForLinkedLegacyRaise} from './multiclass-legacy-link.mjs';
@@ -519,19 +520,20 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           if(id!==payload.characterId)throw new AppError(409,'Выбран другой персонаж');
           if(!current.characterSheet)throw new AppError(409,'Сначала сохрани лист персонажа');
           if(current.advancement)throw new AppError(409,'Используй подтверждение уже записанной истории класса');
-          const graph=baselineGraph(payload);
-          if(hasMulticlassProfile(db,id)) {
-            if(!isEditableMulticlassBaseline(readMulticlassGraph(db,id))) {
-              throw new AppError(409,'У классов уже есть связанные решения. Открой сохранённую историю');
-            }
-            replaceMulticlassBaseline(db,id,graph);
-          }else writeMulticlassGraph(db,id,graph);
-          markMulticlassStorage(db);
+          const previous=hasMulticlassProfile(db,id)?readMulticlassGraph(db,id):null;
+          if(previous&&!isEditableMulticlassBaseline(previous)){
+            throw new AppError(409,'У классов уже есть связанные решения. Открой сохранённую историю');
+          }
+          const graph=baselineGraph(payload,previous);
+          if(previous)replaceMulticlassBaseline(db,id,graph);
+          else writeMulticlassGraph(db,id,graph);
+          markMulticlassStorage(db,{withArtificerSpecialty:usesArtificerSpecialty(graph)});
           return current.state;
         },'multiclass-confirm');
         const first=payload.classes.find(row=>row.key===payload.firstClassKey);
         return {...result,multiclassConfirmation:{version:1,mutationId:payload.mutationId,
-          firstClassId:first?.classId??null,firstClassKey:payload.firstClassKey}};
+          firstClassId:first?.classId??null,firstClassKey:payload.firstClassKey,
+          ...(payload.specialtyChoices?{specialtyChoices:payload.specialtyChoices}:{})}};
       },
       saveMulticlassSpellSource: request => {
         const payload=validateMulticlassSpellSettings(request);
@@ -865,7 +867,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             withSpellAgreements:!!classGraph.spellAgreements?.length,
             withWizardLearning:classGraph.eventReviews?.some(({review})=>review.book),
             withArcaneRecovery:!!classGraph.arcaneRecoveries?.length,
-            withClassLearning:classGraph.eventReviews?.some(({review})=>reviewNeedsClassLearningFormat(review))});
+            withClassLearning:classGraph.eventReviews?.some(({review})=>reviewNeedsClassLearningFormat(review)),
+            withArtificerSpecialty:usesArtificerSpecialty(classGraph)});
         }
         return read().state;
       }, 'import-active',undefined,withArt?context=>personalArt.importCharacter({characterId:context.characterId,mutationId:request.mutationId,expectedRevisions:Object.fromEntries(parsed.art.map(entry=>[entry.catalogId,0])),bundle:request.file.personalArt}):undefined);

@@ -82,7 +82,8 @@ const SkazClassAdvancementTransport=(()=>{
    receipt.classId===request.classId&&receipt.classKey==='legacy-'+request.classId;
   if(kind==='confirm')return receipt?.version===1&&receipt.mutationId===request.mutationId&&
    receipt.firstClassId===request.firstClassId&&
-   receipt.firstClassKey===(request.firstClassId===null?null:'profile-'+request.firstClassId);
+   receipt.firstClassKey===(request.firstClassId===null?null:'profile-'+request.firstClassId)&&
+   matchesSubclassChoices(receipt.specialtyChoices,request.classes);
   if(receipt?.eventKey!==request.mutationId||!hasText(receipt.classKey)||
     !boundedInteger(receipt.classLevel,1,Number.MAX_SAFE_INTEGER)||
     !boundedInteger(receipt.characterLevel,receipt.classLevel,value.characterSheet.level))return false;
@@ -98,6 +99,13 @@ const SkazClassAdvancementTransport=(()=>{
     !matchesBookReceipt(row,review.book,request.bookSelections))return false;
   if(kind==='raise')return receipt.classKey===request.classKey;
   return receipt.classLevel===1&&objectRecord(review.entry)&&row.classId===request.classId;
+ }
+
+ function matchesSubclassChoices(receipt,classes){
+  const submitted=(classes??[]).filter(row=>Object.hasOwn(row,'subclassId'));
+  if(!submitted.length)return receipt===undefined;
+  return Array.isArray(receipt)&&receipt.length===submitted.length&&submitted.every(({classId,subclassId})=>
+   receipt.some(row=>row?.classId===classId&&row.classKey==='profile-'+classId&&row.subclassId===subclassId));
  }
 
  function matchesClassLearningReceipt(groups,selections,replacement,classId,initialBook){

@@ -2,9 +2,9 @@ import {isDeepStrictEqual} from 'node:util';
 import { AppError } from './state.mjs';
 import { isReviewedCatalogEntry } from './catalog.mjs';
 import { validateTransfer } from './transfer.mjs';
-import { recognizedSheetClass, classProgression } from './class-progression.mjs';
+import { recognizedSheetClass } from './class-progression.mjs';
 import { validateFeatOrigin } from './class-feats.mjs';
-import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
+import {confirmedSubclassLevel,usesArtificerSpecialty} from './multiclass-subclasses.mjs';
 import { validateSlotBindings } from './multiclass-profile-store.mjs';
 import { validateAdvancementSnapshot } from './class-advancement.mjs';
 import { firstReviewedEntry,isLegacyClassSplit,sheetForLegacyEvidence,validateLegacyEvidence } from './multiclass-legacy-evidence.mjs';
@@ -44,8 +44,7 @@ export function validateDraftGraph(graph) {
  for(const {classKey,subclassId,origin} of subclasses){
   const row=classes.find(candidate=>candidate.key===classKey);
   if(origin!=='confirmed'||!isText(subclassId)||row?.confirmed!==1||
-    !['fighter','rogue'].includes(row.classId)||
-    !classSpellcastingFacts({...row,subclassId,level:classProgression(row.classId,1).subclassLevel}))throw new Error('Invalid confirmed subclass origin');
+    confirmedSubclassLevel(row.classId,subclassId)===null)throw new Error('Invalid confirmed subclass origin');
  }
  uniqueKeys(subclasses,row=>row.classKey,'subclass origin class key');
  if(firstClassKey!==null&&!classKeys.has(firstClassKey))throw new Error('Unknown first class key');
@@ -228,19 +227,22 @@ export function normalizeDraftGraph(graph) {
  };
 }
 
-function verifyEnvelope(file,withLearning=false,withClassLearning=false) {
- if([8,9,10,11].includes(file?.schemaVersion)) {
-  const classLearning=file.schemaVersion===11;
+function verifyEnvelope(file,withLearning=false,withClassLearning=false,withArtificerSpecialty=false) {
+ if([8,9,10,11,12].includes(file?.schemaVersion)) {
+  const artificerSpecialty=file.schemaVersion===12;
+  const reviews=file.classGraph?.eventReviews;
+  const classLearning=file.schemaVersion===11||artificerSpecialty&&
+   Array.isArray(reviews)&&reviews.some(row=>reviewNeedsClassLearningFormat(row?.review));
   const hasAgreements=Object.hasOwn(file,'spellAgreements');
-  const hasRecovery=file.schemaVersion===10||classLearning&&Object.hasOwn(file,'arcaneRecoveries');
+  const hasRecovery=file.schemaVersion===10||(classLearning||artificerSpecialty)&&Object.hasOwn(file,'arcaneRecoveries');
   const fields=['app','schemaVersion','classSchemaVersion','game','classGraph',
    ...(hasAgreements?['spellAgreements']:[]),...(hasRecovery?['arcaneRecoveries']:[])];
   if(!hasExactFields(file,fields)||file.schemaVersion===8&&!hasAgreements||
     ![1,2,3,4,5,6,7].includes(file.classSchemaVersion))throw new Error('Unsupported multiclass spell transfer');
   const {app,classSchemaVersion,game,classGraph}=file;
-  const learning=file.schemaVersion===9||(hasRecovery||classLearning)&&Array.isArray(classGraph?.eventReviews)&&
-   classGraph.eventReviews.some(row=>Object.hasOwn(row?.review??{},'book'));
-  const parsed=verifyEnvelope({app,schemaVersion:classSchemaVersion,game,classGraph},learning,classLearning);
+  const learning=file.schemaVersion===9||(hasRecovery||classLearning||artificerSpecialty)&&Array.isArray(reviews)&&
+   reviews.some(row=>Object.hasOwn(row?.review??{},'book'));
+  const parsed=verifyEnvelope({app,schemaVersion:classSchemaVersion,game,classGraph},learning,classLearning,artificerSpecialty);
   const graph={...parsed.graph};
   if(hasAgreements)graph.spellAgreements=normalizeMulticlassSpellAgreements(file.spellAgreements,graph.spells);
   if(hasRecovery)graph.arcaneRecoveries=normalizeArcaneRecoveryHistory(file.arcaneRecoveries,graph,parsed.game.characterSheet,
@@ -268,6 +270,7 @@ function verifyEnvelope(file,withLearning=false,withClassLearning=false) {
  }
  const game=validateTransfer(file.game);
  const graph=validateDraftGraph(classGraph);
+ if(usesArtificerSpecialty(graph)!==withArtificerSpecialty)throw new Error('Artificer specialties require draft v12');
  if(file.schemaVersion<3&&graph.spells.some(row=>row.state==='known'))
   throw new Error('Known spell sources require draft v3');
  if(file.schemaVersion===4&&!graph.slotBindings.length)throw new Error('No slot bindings in draft v4');
@@ -377,7 +380,8 @@ export function multiclassTransferPackage(game,graph) {
  const {spellAgreements,arcaneRecoveries,...classGraph}=graph;
  const withLearning=graph.eventReviews?.some(({review})=>review.book);
  const withClassLearning=graph.eventReviews?.some(({review})=>reviewNeedsClassLearningFormat(review));
- const extendedVersion=withClassLearning?11:arcaneRecoveries?.length?10:withLearning?9:spellAgreements?.length?8:null;
+ const extendedVersion=usesArtificerSpecialty(graph)?12:
+  withClassLearning?11:arcaneRecoveries?.length?10:withLearning?9:spellAgreements?.length?8:null;
  const file=extendedVersion?
   {app:multiclassTransferApp,schemaVersion:extendedVersion,classSchemaVersion:schemaVersion,game,classGraph,
    ...(spellAgreements?.length?{spellAgreements}:{}),...(arcaneRecoveries?.length?{arcaneRecoveries}:{})}:
