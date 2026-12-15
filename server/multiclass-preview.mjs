@@ -5,11 +5,11 @@ import { spellChoiceOptions } from './class-progression.mjs';
 import { previewMulticlassAdvancement } from './multiclass-plan.mjs';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
 import {chooseArtificerSpecialty,confirmedSubclassLevel,earlySubclassNotices,isArtificerSpecialtyId} from './multiclass-subclasses.mjs';
-import {chooseNativeSubclass,isNativeSubclassId,planNativeSubclassSpells,projectNativeSubclassProficiencies} from './multiclass-native-subclass.mjs';
+import {chooseNativeSubclass,isNativeSubclassId,manualSubclassSpellWarning,planNativeSubclassSpells,projectNativeSubclassProficiencies} from './multiclass-native-subclass.mjs';
 import {planNativeLandCantrip,projectNativeLandChoice,readNativeLandChoice,verifiedCircle} from './multiclass-native-land.mjs';
 import {planSpecialtyPreparation,projectSpecialtyReconciliation} from './class-artificer-specialty-spells.mjs';
 import { activeInvocationOrigins } from './class-invocations.mjs';
-import { projectClassLearningOptions,projectClassReplacementOptions,reviewedThirdCasterSubclass } from './multiclass-class-learning.mjs';
+import { archetypeSchoolWarning,projectClassLearningOptions,projectClassReplacementOptions,reviewedThirdCasterSubclass } from './multiclass-class-learning.mjs';
 import { projectPactRitualGrants } from './multiclass-pact-rituals.mjs';
 import { projectArcanumGrants } from './multiclass-arcanum.mjs';
 import { firstReviewedEntry } from './multiclass-legacy-evidence.mjs';
@@ -104,6 +104,15 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
   }
   if(plan.spellChoices.replacement){
    plan.spellChoices.replacement=projectClassReplacementOptions(snapshot,graph,plan,lookupOnce,catalog);
+  }
+ }
+ if(plan.nativeSubclass?.warnings.includes(manualSubclassSpellWarning)){
+  const {learning,replacement}=plan.spellChoices??{};
+  const canLearn=learning?.some(group=>group.options?.length);
+  const canReplace=replacement?.fromOptions?.some(source=>replacement.options.some(option=>
+   !archetypeSchoolWarning(plan.classId,option.school,source.schoolScope)));
+  if(canLearn||canReplace){
+   plan.nativeSubclass.warnings=plan.nativeSubclass.warnings.filter(code=>code!==manualSubclassSpellWarning);
   }
  }
  if(plan.mode==='review'){

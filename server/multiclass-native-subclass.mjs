@@ -45,11 +45,13 @@ function subclassOptions(classId){
  return [...subclasses].filter(([,rule])=>rule.classId===classId).map(([id])=>id);
 }
 
+export const manualSubclassSpellWarning='subclass-spell-choices-manual';
+
 function nativeChoiceWarnings(classId,id,level){
  const minimum=ownStep(classId);
  if(!id)return ['subclass-unconfirmed'];
  if(level<minimum)return early(level,minimum);
- return isThirdCastingSubclass(classId,id)?['subclass-spell-choices-manual']:[];
+ return isThirdCastingSubclass(classId,id)?[manualSubclassSpellWarning]:[];
 }
 
 export function chooseNativeSubclass(snapshot,graph,step,requested) {

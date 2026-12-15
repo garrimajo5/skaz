@@ -1,8 +1,7 @@
 import ProfileRules from '../client/profile-rules.js';
-import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
+import { classSpellcastingFacts, isOrdinaryClassSpellState } from './multiclass-spellcasting.mjs';
 import { BOOK_RITUAL_GRANT, isPactRitualOrigin } from './multiclass-pact-rituals.mjs';
 
-const castableStates=new Set(['known','prepared','always-prepared']);
 const preparedRitualStates=new Set(['prepared','always-prepared']);
 const ritualStates=new Map([
  ['wizard',new Set(['book','known','prepared'])],
@@ -45,7 +44,7 @@ export function resolveClassSpellOrigin({classes,characterLevel,sources,catalogI
   bookInvocation===BOOK_RITUAL_GRANT;
  const allowed=ritual
   ? knownWarlockRitual||ritualStates.get(chosen?.classId)?.has(origin.state)||isPactRitualOrigin(origin,chosen?.classId)
-  : castableStates.has(origin.state);
+  : isOrdinaryClassSpellState(origin.state);
  const ability=allowed&&chosen&&classSpellcastingFacts(chosen)?.ability;
  if(!ability)return null;
  return {origin:knownWarlockRitual?{...origin,grant:bookInvocation}:origin,chosen,ability};
