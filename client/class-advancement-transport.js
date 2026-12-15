@@ -39,7 +39,8 @@ const SkazClassAdvancementTransport=(()=>{
 
  function usableClassSpellOptions(group,plan){
   const scope=plan.classId==='artificer'?'artificer-2014':'srd51';
-  if(!usableChoice(group)||group.scope!==scope||
+  const reviewedArchetype=group?.scope==='wizard-2014'&&['fighter','rogue'].includes(plan.classId);
+  if(!usableChoice(group)||group.scope!==scope&&!reviewedArchetype||
     group.id!==plan.classId+':'+plan.classLevel.after+':'+group.kind||!boundedInteger(group.missing,0,1000))return false;
   const cantrip=['cantrips','replace-cantrip'].includes(group.kind),minimum=cantrip?0:1;
   if(group.requiredSpellId!==undefined&&(group.kind!=='cantrips'||!hasText(group.requiredSpellId)))return false;
@@ -51,7 +52,8 @@ const SkazClassAdvancementTransport=(()=>{
    (cantrip||ownCircle===undefined||group.maximumCircle===ownCircle)&&
    Array.isArray(group.options)&&group.options.every(row=>hasText(row?.catalogId)&&hasText(row.name?.ru)&&
     hasText(row.name?.en)&&boundedInteger(row.level,minimum,group.maximumCircle)&&typeof row.alreadyInCabinet==='boolean'&&
-    (row.school===undefined||!cantrip&&hasText(row.school)))&&
+    (reviewedArchetype&&!cantrip?hasText(row.school):row.school===undefined||!cantrip&&hasText(row.school))&&
+    (!reviewedArchetype||group.kind!=='known-spells'||group.allowedSchools?.includes(row.school)))&&
    new Set(group.options.map(row=>row.catalogId)).size===group.options.length;
  }
 

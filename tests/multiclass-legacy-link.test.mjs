@@ -2312,6 +2312,17 @@ function nativeSubclassFixture(t,{preserveManualRecovery=false}={}){
  return {...fixture,characterId};
 }
 
+function installArchetypeCatalogExamples(store){
+ const examples=[
+  ['eepc-2014-spell-summaries.json','eepc:2014:spell:absorb-elements'],
+  ['eepc-2014-spell-summaries.json','eepc:2014:spell:shape-water'],
+  ['legacy-2014-second-circle-summaries.json','legacy:2014:spell:shadow-blade'],
+ ];
+ const entries=examples.map(([file,id])=>JSON.parse(readFileSync(new URL('../catalog/'+file,import.meta.url),'utf8')).entries
+  .find(row=>row.id===id));
+ store.catalog.importEntries({schemaVersion:1,entries},{apply:true,withBundledLinks:true});
+}
+
 async function nativeSubclassTransport(t,{store,after,characterId}){
  const token=randomUUID().replaceAll('-','').repeat(2);
  const publicOrigin='https://native-subclass.invalid';
@@ -2486,6 +2497,7 @@ test('confirmed third-caster cantrip choices follow own class levels and retain 
 test('reviewed archetypes choose own spell circles and preserve the unrestricted source through replacement',async t=>{
  const fixture=nativeSubclassFixture(t);
  const {view,db,characterId}=fixture;
+ installArchetypeCatalogExamples(fixture.store);
  const {transport}=await nativeSubclassTransport(t,fixture);
  const spell=name=>'srd51:2014:spell:'+name;
  const [charm,disguise,image,shield,mageArmor,magicMissile,alarm,fireball,sleep]=
@@ -2505,13 +2517,30 @@ test('reviewed archetypes choose own spell circles and preserve the unrestricted
  const options=start.spellChoices.learning;
  const restricted=options.find(group=>group.kind==='known-spells');
  const unrestricted=options.find(group=>group.kind==='unrestricted-spells');
+ const absorb='eepc:2014:spell:absorb-elements',shadowBlade='legacy:2014:spell:shadow-blade';
  assert.deepEqual(restricted.allowedSchools,['enchantment','illusion']);
+ assert.equal(restricted.scope,'wizard-2014');
+ assert.ok(options.find(group=>group.kind==='cantrips').options.some(row=>row.catalogId==='eepc:2014:spell:shape-water'));
+ assert.ok(restricted.options.length>0&&restricted.options.every(row=>restricted.allowedSchools.includes(row.school)));
+ assert.ok(!restricted.options.some(row=>row.catalogId===shield||row.catalogId===absorb));
+ assert.equal(unrestricted.options.find(row=>row.catalogId===absorb).school,'abjuration');
+ assert.ok(!unrestricted.options.some(row=>row.catalogId===shadowBlade||row.catalogId===spell('augury')));
  assert.deepEqual([restricted.count,unrestricted.count], [2,1]);
  assert.equal(restricted.maximumCircle,1);
  assert.equal(unrestricted.maximumCircle,1);
  assert.ok(start.spellcasting.after.shared.slots[3]>0);
  assert.equal(unrestricted.options.find(row=>row.catalogId===image).alreadyInCabinet,true);
  assert.equal(unrestricted.options.find(row=>row.catalogId===image).school,'illusion');
+ const entry=view.read().spellbook.find(row=>row.catalogId===image).entry;
+ const update=db.prepare('UPDATE character_spells SET entry_json=? WHERE character_id=? AND catalog_id=?');
+ update.run(JSON.stringify({...entry,text:entry.text+' Личная правка.'}),characterId,image);
+ try {
+  const personal=(await quote(rogue,trickster)).spellChoices.learning.find(group=>group.kind==='unrestricted-spells');
+  assert.ok(!personal.options.some(row=>row.catalogId===image));
+  assert.equal(personal.missing,unrestricted.missing+1);
+ } finally {
+  update.run(JSON.stringify(entry),characterId,image);
+ }
  assert.equal(restricted.options.some(row=>row.catalogId===fireball),false);
  const both={...trickster,spellSelections:{'known-spells':[charm,disguise],'unrestricted-spells':[image]}};
  const before=view.read().revision;
@@ -2559,10 +2588,17 @@ test('reviewed archetypes choose own spell circles and preserve the unrestricted
  const seventhPlan=await quote(rogue,{});
  const seventhChoices=seventhPlan.spellChoices.learning[0];
  assert.equal(seventhChoices.maximumCircle,2);
+ assert.equal(seventhChoices.options.find(row=>row.catalogId===shadowBlade).school,'illusion');
  assert.equal(seventhChoices.options.some(row=>row.catalogId===fireball),false);
- const seventh=await raise(rogue,{spellSelections:{'known-spells':[fireball]}});
+ assert.ok(seventhPlan.spellChoices.replacement.options.some(row=>row.catalogId===absorb));
+ const releaseCharm=source(charm,'restricted',seventhPlan);
+ const seventh=await raise(rogue,{spellSelections:{'known-spells':[fireball]},
+  spellReplacement:{catalogId:charm,sourceKey:releaseCharm.sourceKey,newCatalogId:shadowBlade}});
  assert.deepEqual(seventh.multiclassRaise.review.classLearning[0].choices[0].warnings,
   ['above-own-class-circle','outside-archetype-schools']);
+ const supplemental=seventh.multiclassRaise.review.classLearning.find(group=>group.kind==='replace-known-spell');
+ assert.equal(supplemental.choices[0].catalogId,shadowBlade);
+ assert.deepEqual(supplemental.choices[0].warnings,[]);
 
  const file=view.exportActive('with-multiclass');
  assert.equal(file.schemaVersion,23);
@@ -2707,6 +2743,7 @@ test('existing third-caster spell sources share school advice with the protected
 test('school replacement preserves manual exceptions without inferring an unrestricted origin',async t=>{
  const fixture=nativeSubclassFixture(t);
  const {view,db,characterId}=fixture;
+ installArchetypeCatalogExamples(fixture.store);
  const {transport}=await nativeSubclassTransport(t,fixture);
  const spell=name=>'srd51:2014:spell:'+name;
  const [manual,wizardSpell,charm,free,disguise]=['mirror-image','shield','charm-person','feather-fall','disguise-self'].map(spell);
@@ -2729,6 +2766,11 @@ test('school replacement preserves manual exceptions without inferring an unrest
  assert.equal(marker(db).version,36);
  const quote=async ()=>(await transport.multiclassPlan(view.read().revision,{kind:'raise',classKey:fighter})).plan;
  const plan=await quote();
+ const knightStudy=plan.spellChoices.learning[0];
+ assert.equal(knightStudy.scope,'wizard-2014');
+ assert.ok(knightStudy.options.length>0&&knightStudy.options.every(row=>['abjuration','evocation'].includes(row.school)));
+ assert.equal(knightStudy.options.find(row=>row.catalogId==='eepc:2014:spell:absorb-elements').school,'abjuration');
+ assert.ok(!knightStudy.options.some(row=>row.catalogId===charm));
  assert.deepEqual(plan.spellChoices.replacement.allowedSchools,['abjuration','evocation']);
  assert.equal(plan.spellChoices.replacement.fromOptions.find(row=>row.catalogId===manual).schoolScope,'unconfirmed');
  assert.ok(!plan.spellChoices.replacement.fromOptions.some(row=>row.sourceKey===wizardSource));

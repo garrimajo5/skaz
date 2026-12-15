@@ -140,6 +140,14 @@ for (const file of classListFiles) {
 export const isReviewedBaseClassSpell=(classId,catalogId)=>spellsByClass.get(classId)?.has(catalogId)===true;
 export const reviewedBaseClassCantripIds=classId=>[...(baseCantripIdsByClass.get(classId)??[])];
 
+export function reviewedBaseClassSpellOptions(classId){
+  const cards=reviewedCatalogBundle().byId;
+  return [...(spellsByClass.get(classId)??[])].flatMap(spellId=>{
+    const card=cards.get(spellId);
+    return card?.kind==='spell'?[{spellId,level:card.spell.level,school:card.spell.school}]:[];
+  });
+}
+
 const optionalSpellLists = JSON.parse(readFileSync(new URL('../catalog/tce-2014-optional-spell-lists.json', import.meta.url), 'utf8')).classes;
 const spellClassVariants = optionalSpellLists.map(({classId, rows}) => {
   const id = classId + '-tce';
