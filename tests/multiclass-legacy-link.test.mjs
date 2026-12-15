@@ -2959,6 +2959,59 @@ test('protected knowledge counts each archetype by its own level and preserves m
   row.codes.includes('spell-card-unconfirmed')));
 });
 
+test('archetype learning and replacement recognize an ordinary source after changing its status',async t=>{
+ const fixture=nativeSubclassFixture(t);
+ const {view,characterId}=fixture;
+ const {transport}=await nativeSubclassTransport(t,fixture);
+ const knight='profile-fighter',wizard='profile-wizard';
+ const spell=name=>'srd51:2014:spell:'+name;
+ const [shield,missile,hands,armor]=['shield','magic-missile','burning-hands','mage-armor'].map(spell);
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'fighter/wizard',level:5,counters:[]}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'fighter',classes:[
+  {classId:'fighter',level:2},{classId:'wizard',level:3},
+ ]}));
+ const raise=fields=>raiseRequest(view,{classKey:knight,choice:{kind:'manual'},...fields});
+ await transport.sendMulticlass(JSON.stringify(raise({subclassId:'fighter-eldritch-knight'})),'raise');
+ const set=(catalogId,classKey,state)=>view.saveMulticlassSpellSource(mutation(view,{
+  version:1,characterId,catalogId,classKey,sourceKey:null,state,
+ })).multiclassSpellSource.sourceKey;
+ const prepared=set(shield,knight,'prepared');
+ set(missile,knight,'always-prepared');
+ const duplicate=set(missile,knight,'known');
+ const otherOrigin=set(hands,wizard,'known');
+ set(armor,knight,'book');
+ const quote=async ()=>(await transport.multiclassPlan(view.read().revision,{kind:'raise',classKey:knight})).plan.spellChoices;
+ const initial=await quote();
+ const options=initial.learning.find(group=>group.kind==='known-spells').options;
+ assert.ok(!options.some(row=>row.catalogId===shield||row.catalogId===missile));
+ assert.ok(options.some(row=>row.catalogId===hands&&row.alreadyInCabinet));
+ assert.ok(options.some(row=>row.catalogId===armor&&row.alreadyInCabinet));
+ assert.ok(initial.replacement.fromOptions.some(row=>row.catalogId===shield&&row.sourceKey===prepared));
+ assert.ok(!initial.replacement.fromOptions.some(row=>row.catalogId===missile||row.catalogId===hands||row.catalogId===armor));
+ const request=JSON.stringify(raise({spellSelections:{'known-spells':[shield]}}));
+ const fourth=await transport.sendMulticlass(request,'raise');
+ const sourceRows=(snapshot,id)=>snapshot.multiclassProfile.spellSources.filter(row=>row.catalogId===id);
+ assert.deepEqual(sourceRows(fourth,shield),[{catalogId:shield,classKey:knight,sourceKey:prepared,state:'prepared'}]);
+ const recorded=fourth.multiclassRaise.review.classLearning.find(group=>group.kind==='known-spells').choices[0];
+ assert.equal(recorded.sourceKey,prepared);
+ assert.deepEqual(structuredClone(recorded.warnings),['already-known']);
+ assert.equal((await transport.sendMulticlass(request,'raise')).replayed,true);
+
+ const ambiguous=raise({spellReplacement:{catalogId:missile,sourceKey:duplicate,newCatalogId:hands}});
+ await assert.rejects(transport.sendMulticlass(JSON.stringify(ambiguous),'raise'),{status:409});
+ assert.equal(view.read().revision,fourth.revision);
+ const request2=raise({spellReplacement:{catalogId:shield,sourceKey:prepared,newCatalogId:hands}});
+ const fifth=await transport.sendMulticlass(JSON.stringify(request2),'raise');
+ assert.deepEqual(sourceRows(fifth,shield),[]);
+ assert.deepEqual(sourceRows(fifth,hands).map(row=>row.classKey).sort(),[knight,wizard]);
+ assert.ok(sourceRows(fifth,hands).some(row=>row.classKey===wizard&&row.sourceKey===otherOrigin));
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,23);
+ assert.equal(parseMulticlassTransfer(file).graph.spells.length,fifth.multiclassProfile.spellSources.length);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(restored.multiclassProfile.spellSources,fifth.multiclassProfile.spellSources);
+});
+
 test('existing third-caster spell sources share school advice with the protected cast preview',async t=>{
  const fixture=nativeSubclassFixture(t);
  const {view,db,characterId}=fixture;
