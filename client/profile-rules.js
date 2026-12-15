@@ -70,6 +70,21 @@ const SkazProfileRules = (() => {
   function proficiency(level) {
     return Number.isSafeInteger(level) && level >= 1 && level <= 20 ? 2 + Math.floor((level - 1) / 4) : null;
   }
+  /**
+   * Shared spell statistics after the caller has resolved the spell's source.
+   * @param {{level:number|null, ability:'int'|'wis'|'cha', score:number|null, dcOverride?:number|null, attackOverride?:number|null}} input
+   */
+  function spellcastingFacts({level,ability,score,dcOverride=null,attackOverride=null}) {
+    const bonus = proficiency(level);
+    const modifier = Number.isSafeInteger(score) && score >= 1 ? Math.floor((score-10)/2) : null;
+    const baseAttack = bonus === null || modifier === null ? null : bonus + modifier;
+    return {
+      proficiency:bonus, modifier, ability,
+      dc:dcOverride ?? (baseAttack === null ? null : 8 + baseAttack),
+      attack:attackOverride ?? baseAttack,
+      manualDc:dcOverride !== null, manualAttack:attackOverride !== null,
+    };
+  }
   function adjustCounter(counter, delta) {
     if (!counter || !validKey('counter:'+counter.id) || ![1,-1].includes(delta) ||
         !Number.isSafeInteger(counter.current) || counter.current < 0 ||
@@ -96,6 +111,6 @@ const SkazProfileRules = (() => {
     return items.flatMap((item,index) => root.querySelector('[data-rule-agree="'+index+'"]')?.checked ?
       [acknowledge(item,root.querySelector('[data-rule-note="'+index+'"]')?.value ?? '')] : []);
   }
-  return {warnings,requiresV15,validateAcknowledgements,acknowledge,reconcile,proficiency,adjustCounter,render,readAcknowledgements,maxAcknowledgements};
+  return {warnings,requiresV15,validateAcknowledgements,acknowledge,reconcile,proficiency,spellcastingFacts,adjustCounter,render,readAcknowledgements,maxAcknowledgements};
 })();
 if (typeof module !== 'undefined') module.exports = SkazProfileRules;
