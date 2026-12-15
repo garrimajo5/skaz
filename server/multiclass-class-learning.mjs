@@ -2,9 +2,13 @@ import {classProgression,previewClassLevel,spellChoiceOptions} from './class-pro
 import {isReviewedBaseClassSpell,isReviewedCatalogEntry} from './catalog.mjs';
 import {classSpellcastingFacts} from './multiclass-spellcasting.mjs';
 import {AppError} from './state.mjs';
+import {readWizardBookSelections} from './multiclass-wizard-learning.mjs';
 
 const supportedClasses=new Set(['bard','cleric','druid','ranger','sorcerer','warlock','wizard']);
 const learningKinds=new Set(['cantrips','known-spells']);
+const replacementClasses=new Set(['bard','ranger','sorcerer','warlock']);
+const replacementKind='replace-known-spell';
+const validSourceKey=value=>typeof value==='string'&&value.trim().length>0&&value.length<=120;
 const validId=value=>typeof value==='string'&&/^[a-z0-9][a-z0-9:._-]{2,119}$/u.test(value);
 const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const fields=(value,keys)=>record(value)&&Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
@@ -29,14 +33,24 @@ export function classLearningRules(classId,{before,after}){
  }));
 }
 
+export function classReplacementRule(classId,{before,after}){
+ if(!replacementClasses.has(classId)||!Number.isSafeInteger(before)||before<1||before>=20||
+   after!==before+1||!classProgression(classId,before).progression.spellsKnown)return null;
+ return {id:classId+':'+after+':'+replacementKind,kind:replacementKind,count:1,required:false,
+  maximumCircle:ownLearningCircle(classId,after)};
+}
+
 function classSpellIds(snapshot,graph,classId,classKey){
  if(classKey===null)return new Set();
  const ids=new Set(graph.spells.filter(row=>row.classKey===classKey&&row.state==='known').map(row=>row.catalogId));
  const legacy=snapshot.advancement;
  if(legacy?.classId===classId){
-  for(const row of legacy.spells)ids.add(row.catalogId);
+  const events=new Set(graph.events.filter(event=>event.classKey===classKey).map(event=>event.key));
+  const forgotten=new Set((graph.eventReviews??[]).filter(row=>events.has(row.eventKey))
+   .flatMap(row=>(row.review.classLearning??[]).flatMap(group=>group.replaces?[group.replaces.catalogId]:[])));
+  for(const row of legacy.spells)if(!forgotten.has(row.catalogId))ids.add(row.catalogId);
   for(const id of legacy.pact?.spells??[])ids.add(id);
-  for(const id of legacy.lore?.secrets?.spellIds??[])ids.add(id);
+  for(const id of legacy.lore?.secrets?.spellIds??[])if(!forgotten.has(id))ids.add(id);
  }
  return ids;
 }
@@ -46,23 +60,52 @@ export function projectClassLearningOptions(snapshot,graph,plan,lookup){
  const {classId,classKey,classLevel,spellChoices}=plan;
  const own=classSpellIds(snapshot,graph,classId,classKey);
  const saved=new Map(snapshot.spellbook.map(row=>[row.catalogId,row.entry]));
- return spellChoices.learning.map(rule=>{
-  const options=[];
-  let missing=0;
-  for(const {spellId,level} of spellChoiceOptions(classId,classLevel.after,rule.kind)){
-   if(own.has(spellId))continue;
-   const source=saved.get(spellId)??lookup(spellId);
-   if(source?.id!==spellId||source.kind!=='spell'||source.spell?.level!==level||!isReviewedCatalogEntry(source)){
-    missing++;
-    continue;
-   }
-   options.push({catalogId:spellId,level,name:{ru:source.name.ru,en:source.name.en},alreadyInCabinet:saved.has(spellId)});
-  }
-  return {...rule,scope:'srd51',options,missing};
- });
+ return spellChoices.learning.map(rule=>projectOptions(classId,classLevel.after,rule,own,saved,lookup));
 }
 
-export function readClassSpellSelections(value){
+function projectOptions(classId,levelAfter,rule,own,saved,lookup){
+ const options=[];
+ let missing=0;
+ for(const {spellId,level} of spellChoiceOptions(classId,levelAfter,rule.kind)){
+  if(own.has(spellId))continue;
+  const source=saved.get(spellId)??lookup(spellId);
+  if(source?.id!==spellId||source.kind!=='spell'||source.spell?.level!==level||!isReviewedCatalogEntry(source)){
+   missing++;
+   continue;
+  }
+  options.push({catalogId:spellId,level,name:{ru:source.name.ru,en:source.name.en},alreadyInCabinet:saved.has(spellId)});
+ }
+ return {...rule,scope:'srd51',options,missing};
+}
+
+function replacementSources(snapshot,graph,classId,classKey,saved){
+ const legacy=snapshot.advancement;
+ const fixed=new Set(legacy?.classId===classId
+  ? [...(legacy.pact?.spells??[]),...legacy.spells.filter(row=>row.choiceId.endsWith(':mystic-arcanum')).map(row=>row.catalogId)]
+  : []);
+ const byId=new Map();
+ for(const source of graph.spells){
+  if(source.classKey!==classKey||source.state!=='known'||fixed.has(source.catalogId))continue;
+  const card=saved.get(source.catalogId);
+  if(card?.spell?.level>0&&isReviewedCatalogEntry(card)){
+   byId.set(source.catalogId,byId.has(source.catalogId)?null:source);
+  }
+ }
+ return [...byId.values()].filter(Boolean);
+}
+
+export function projectClassReplacementOptions(snapshot,graph,plan,lookup){
+ const {classId,classKey,classLevel,spellChoices}=plan;
+ const own=classSpellIds(snapshot,graph,classId,classKey);
+ const saved=new Map(snapshot.spellbook.map(row=>[row.catalogId,row.entry]));
+ const fromOptions=replacementSources(snapshot,graph,classId,classKey,saved).map(({catalogId,sourceKey})=>{
+  const card=saved.get(catalogId);
+  return {catalogId,sourceKey,level:card.spell.level,name:{ru:card.name.ru,en:card.name.en}};
+ });
+ return {...projectOptions(classId,classLevel.after,spellChoices.replacement,own,saved,lookup),fromOptions};
+}
+
+function readClassSpellSelections(value){
  const kinds=record(value)?Object.keys(value).sort():[];
  const ids=kinds.flatMap(kind=>Array.isArray(value[kind])?value[kind]:[]);
  if(!kinds.length||kinds.some(kind=>!learningKinds.has(kind)||!Array.isArray(value[kind])||value[kind].length>8)||
@@ -70,6 +113,27 @@ export function readClassSpellSelections(value){
  return Object.fromEntries(kinds.map(kind=>[kind,[...value[kind]].sort()]));
 }
 
+function readClassSpellReplacement(value){
+ if(!fields(value,['catalogId','sourceKey','newCatalogId'])||!validId(value.catalogId)||
+   !validSourceKey(value.sourceKey)||!validId(value.newCatalogId)||value.newCatalogId===value.catalogId){
+  throw new AppError(422,'Выбери другое заклинание и прежний подтверждённый источник');
+ }
+ return {catalogId:value.catalogId,sourceKey:value.sourceKey,newCatalogId:value.newCatalogId};
+}
+
+export function readLevelSpellSelections(value){
+ const bookSelections=Object.hasOwn(value,'bookSelections')?readWizardBookSelections(value.bookSelections):null;
+ const spellSelections=Object.hasOwn(value,'spellSelections')?readClassSpellSelections(value.spellSelections):null;
+ const spellReplacement=Object.hasOwn(value,'spellReplacement')?readClassSpellReplacement(value.spellReplacement):null;
+ const ids=[...(bookSelections??[]),...Object.values(spellSelections??{}).flat(),
+  ...(spellReplacement?[spellReplacement.catalogId,spellReplacement.newCatalogId]:[])];
+ if(new Set(ids).size!==ids.length)throw new AppError(422,'Выбери один способ изучения или замены для каждой карточки');
+ return {...(bookSelections?{bookSelections}:{}),...(spellSelections?{spellSelections}:{}),
+  ...(spellReplacement?{spellReplacement}:{})};
+}
+
+const replacementRuleForEvent=(classId,event)=>event.heroBefore<20
+ ? classReplacementRule(classId,{before:event.classBefore,after:event.classAfter}):null;
 const rulesForEvent=(classId,event)=>event.heroBefore<20
  ? classLearningRules(classId,{before:event.classBefore,after:event.classAfter}):[];
 
@@ -82,17 +146,29 @@ function studyCardWarnings(classId,to,kind,catalogId,level,reviewed){
  const warnings=[];
  if((level===0)!==(kind==='cantrips'))warnings.push('different-spell-kind');
  if(!isReviewedBaseClassSpell(classId,catalogId))warnings.push('class-list-unconfirmed');
- if(kind==='known-spells'&&level>ownLearningCircle(classId,to))warnings.push('above-own-class-circle');
+ if(kind!=='cantrips'&&level>ownLearningCircle(classId,to))warnings.push('above-own-class-circle');
  return warnings;
 }
 
-export function prepareClassLearning({current,graph,classId,event,selection,lookup}){
+export function prepareClassLearning({current,graph,classId,event,selection={},replacement,lookup}){
  if(!supportedClasses.has(classId))throw new AppError(409,'Для этого класса используй ручной список заклинаний');
  const saved=new Map(current.spellbook.map(row=>[row.catalogId,row.entry]));
  const own=classSpellIds(current,graph,classId,event.classBefore>0?event.classKey:null);
  const rules=rulesForEvent(classId,event);
+ const selected=Object.entries(selection);
+ for(const rule of rules)if(!Object.hasOwn(selection,rule.kind))selected.push([rule.kind,[]]);
+ let removeSource=null;
+ if(replacement){
+  const rule=replacementRuleForEvent(classId,event);
+  removeSource=rule&&replacementSources(current,graph,classId,event.classKey,saved).find(row=>
+   row.catalogId===replacement.catalogId&&row.sourceKey===replacement.sourceKey);
+  if(!removeSource)throw new AppError(409,'Прежний источник заклинания изменился. Сверь замену в выбранном классе');
+  rules.push(rule);
+  selected.push([replacementKind,[replacement.newCatalogId]]);
+ }
  const addCards=[],addSources=[];
- const review=Object.entries(selection).map(([kind,ids])=>{
+ selected.sort(([a],[b])=>a<b?-1:a>b?1:0);
+ const review=selected.map(([kind,ids])=>{
   const rule=rules.find(rule=>rule.kind===kind);
   const warning=studyWarning(rule,ids.length);
   const choices=ids.map(catalogId=>{
@@ -117,22 +193,34 @@ export function prepareClassLearning({current,graph,classId,event,selection,look
    if(!saved.has(catalogId))addCards.push(card);
    return {catalogId,sourceKey,level,reviewed,warnings};
   });
-  return {kind,choices,warnings:warning?[warning]:[]};
+  return {kind,choices,warnings:warning?[warning]:[],...(kind===replacementKind?
+   {replaces:{catalogId:removeSource.catalogId,sourceKey:removeSource.sourceKey}}:{})};
  });
- return {review,addCards,addSources};
+ return {review,addCards,addSources,removeSource};
 }
 
 export function validateClassLearningReview(review,event,newClass,sources){
- if(!Array.isArray(review)||!review.length||review.length>learningKinds.size||
+ if(!Array.isArray(review)||!review.length||review.length>learningKinds.size+1||
    !event||!supportedClasses.has(newClass?.classId)||newClass.confirmed!==1||
    newClass.key!==event.classKey||newClass.level<event.classAfter)throw new Error('Invalid class learning review');
  const rules=rulesForEvent(newClass.classId,event);
  const seenKinds=new Set(),seenIds=new Set();
  for(const group of review){
-  if(!fields(group,['kind','choices','warnings'])||!learningKinds.has(group.kind)||seenKinds.has(group.kind)||
+  const replacing=group?.kind===replacementKind;
+  const accepted=['kind','choices','warnings',...(replacing?['replaces']:[])];
+  if(!fields(group,accepted)||!(replacing||learningKinds.has(group.kind))||seenKinds.has(group.kind)||
     !Array.isArray(group.choices)||group.choices.length>8||!Array.isArray(group.warnings)||group.warnings.length>1||
     group.warnings.some(warning=>!groupWarnings.has(warning)))throw new Error('Invalid class spell choices');
-  const rule=rules.find(rule=>rule.kind===group.kind);
+  const rule=replacing?replacementRuleForEvent(newClass.classId,event):rules.find(rule=>rule.kind===group.kind);
+  if(replacing){
+   const old=group.replaces;
+   if(!rule||!fields(old,['catalogId','sourceKey'])||!validId(old.catalogId)||!validSourceKey(old.sourceKey)||
+     group.choices.length!==1||group.choices[0]?.catalogId===old.catalogId||seenIds.has(old.catalogId)||
+     sources.some(source=>source.catalogId===old.catalogId&&source.sourceKey===old.sourceKey)){
+    throw new Error('Invalid replaced spell origin');
+   }
+   seenIds.add(old.catalogId);
+  }
   if((group.warnings[0]??null)!==studyWarning(rule,group.choices.length))throw new Error('Invalid class spell choice warning');
   seenKinds.add(group.kind);
   for(const choice of group.choices){
@@ -151,4 +239,5 @@ export function validateClassLearningReview(review,event,newClass,sources){
    seenIds.add(choice.catalogId);
   }
  }
+ if(rules.some(rule=>rule.required&&!seenKinds.has(rule.kind)))throw new Error('Missing class learning choice group');
 }

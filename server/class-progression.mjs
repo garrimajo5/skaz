@@ -71,8 +71,8 @@ export function previewAdvancementHitPoints({
  * @param {{classId:string,fromLevel:number,toLevel:number,characterLevel?:number,constitution:number,previousConstitution?:number,hpMethod?:'fixed'|'roll',hpRoll?:number|null}} step
  */
 export function wizardBookProgression(level){
- return Number.isSafeInteger(level)&&level>=2&&level<=20
-  ? {id:'wizard:'+level+':spellbook-spells',kind:'spellbook-spells',count:2,required:true}
+ return Number.isSafeInteger(level)&&level>=1&&level<=20
+  ? {id:'wizard:'+level+':spellbook-spells',kind:'spellbook-spells',count:level===1?6:2,required:true}
   : null;
 }
 

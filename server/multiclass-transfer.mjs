@@ -115,7 +115,7 @@ export function validateMulticlassEventReview(review,feat,entryContext=null) {
   if(!isDeepStrictEqual(training,recordEntryTraining(newClass.classId,selections)))throw new Error('Invalid entry training');
  }
  if(withBook){
-  if(!entryContext?.spells||withEntry)throw new Error('Unexpected Wizard learning review');
+  if(!entryContext?.spells||entryContext.event?.classBefore===0&&!withEntry)throw new Error('Unexpected Wizard learning review');
   validateWizardLearningReview(review.book,entryContext.event,entryContext.newClass,entryContext.spells);
  }
  if(withClassLearning){
@@ -123,6 +123,8 @@ export function validateMulticlassEventReview(review,feat,entryContext=null) {
   validateClassLearningReview(review.classLearning,entryContext.event,entryContext.newClass,entryContext.spells);
  }
 }
+
+export const reviewNeedsClassLearningFormat=review=>!!(review?.classLearning||review?.entry&&review.book);
 
 function validateEventReviews(graph,withEntry,withLearning,withClassLearning) {
  const events=new Map(graph.events.map(row=>[row.key,row]));
@@ -141,13 +143,11 @@ function validateEventReviews(graph,withEntry,withLearning,withClassLearning) {
   if(event&&(!withLearning||!reviews.get(event.key)?.book?.choices?.some(choice=>choice.catalogId===source.catalogId&&
     choice.sourceKey===source.sourceKey)))throw new Error('Missing recorded review for Wizard learning');
  }
- if(withClassLearning){
-  for(const source of graph.spells){
-   const event=graph.events.find(row=>classLearnedSourceKey(row.key)===source.sourceKey);
-   if(event&&!reviews.get(event.key)?.classLearning?.some(group=>group.choices.some(choice=>
-    choice.catalogId===source.catalogId&&choice.sourceKey===source.sourceKey))){
-    throw new Error('Missing recorded review for class learning');
-   }
+ for(const source of graph.spells){
+  const event=graph.events.find(row=>classLearnedSourceKey(row.key)===source.sourceKey);
+  if(event&&(!withClassLearning||!reviews.get(event.key)?.classLearning?.some(group=>group.choices.some(choice=>
+    choice.catalogId===source.catalogId&&choice.sourceKey===source.sourceKey)))){
+   throw new Error('Missing recorded review for class learning');
   }
  }
  for(const {eventKey,review} of rows) {
@@ -155,7 +155,7 @@ function validateEventReviews(graph,withEntry,withLearning,withClassLearning) {
   if(!event)throw new Error('Invalid event review key');
   const newClass=graph.classes.find(row=>row.key===event.classKey);
   if(Object.hasOwn(review??{},'entry')&&!withEntry||Object.hasOwn(review??{},'book')&&!withLearning||
-    Object.hasOwn(review??{},'classLearning')&&!withClassLearning) {
+    reviewNeedsClassLearningFormat(review)&&!withClassLearning) {
    throw new Error('Class review requires a newer transfer version');
   }
   validateMulticlassEventReview(review,feats.get(eventKey),{...graph,event,newClass});
@@ -217,9 +217,9 @@ export function normalizeDraftGraph(graph) {
     ...(review.book?{book:{maximumCircle:review.book.maximumCircle,
      choices:review.book.choices.map(({catalogId,sourceKey,warnings})=>({catalogId,sourceKey,warnings:[...warnings].sort()}))
       .sort((a,b)=>compareKey(a.catalogId,b.catalogId)),warnings:[...review.book.warnings]}}:{}),
-    ...(review.classLearning?{classLearning:review.classLearning.map(({kind,choices,warnings})=>({kind,
+    ...(review.classLearning?{classLearning:review.classLearning.map(({kind,choices,warnings,replaces})=>({kind,
      choices:choices.map(choice=>({...choice,warnings:[...choice.warnings].sort()}))
-      .sort((a,b)=>compareKey(a.catalogId,b.catalogId)),warnings:[...warnings]}))
+      .sort((a,b)=>compareKey(a.catalogId,b.catalogId)),warnings:[...warnings],...(replaces?{replaces:{...replaces}}:{})}))
      .sort((a,b)=>compareKey(a.kind,b.kind))}:{})},
   })).sort((left,right)=>compareKey(left.eventKey,right.eventKey))}:{}),
  };
@@ -300,7 +300,7 @@ function verifyEnvelope(file,withLearning=false,withClassLearning=false) {
  if(withLearning&&!graph.eventReviews?.some(({review})=>Object.hasOwn(review??{},'book'))) {
   throw new Error('No Wizard learning reviews in draft v9');
  }
- if(withClassLearning&&!graph.eventReviews?.some(({review})=>Object.hasOwn(review??{},'classLearning'))){
+ if(withClassLearning&&!graph.eventReviews?.some(({review})=>reviewNeedsClassLearningFormat(review))){
   throw new Error('No class learning reviews in draft v11');
  }
  validateEventReviews(graph,withEntry,withLearning,withClassLearning);
@@ -325,7 +325,7 @@ function verifyEnvelope(file,withLearning=false,withClassLearning=false) {
      const retained=graph.spells.some(source=>source.catalogId===choice.catalogId&&source.sourceKey===choice.sourceKey);
      const entry=entries.get(choice.catalogId);
      if(retained&&(!bookIds.has(choice.catalogId)||entry?.spell?.level!==choice.level||
-       choice.reviewed!==isReviewedCatalogEntry(entry)))throw new Error('Class learning does not match its saved spell card');
+       choice.reviewed&&!isReviewedCatalogEntry(entry)))throw new Error('Class learning does not match its saved spell card');
     }
    }
    for(const choice of book?.choices??[]){
@@ -373,7 +373,7 @@ export function multiclassTransferPackage(game,graph) {
   graph.spells.some(row=>row.state==='known')?3:graph.subclasses?.length?2:1;
  const {spellAgreements,arcaneRecoveries,...classGraph}=graph;
  const withLearning=graph.eventReviews?.some(({review})=>review.book);
- const withClassLearning=graph.eventReviews?.some(({review})=>review.classLearning);
+ const withClassLearning=graph.eventReviews?.some(({review})=>reviewNeedsClassLearningFormat(review));
  const extendedVersion=withClassLearning?11:arcaneRecoveries?.length?10:withLearning?9:spellAgreements?.length?8:null;
  const file=extendedVersion?
   {app:multiclassTransferApp,schemaVersion:extendedVersion,classSchemaVersion:schemaVersion,game,classGraph,

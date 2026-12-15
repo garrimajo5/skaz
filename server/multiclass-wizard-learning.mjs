@@ -65,7 +65,7 @@ export function validateWizardLearningReview(review,event,newClass,sources) {
  const choices=review?.choices;
  const rule=event&&wizardBookChoice({before:event.classBefore,after:event.classAfter},event.heroBefore);
  if(!event||newClass?.classId!=='wizard'||newClass.confirmed!==1||newClass.level<event.classAfter||
-   event.classBefore<1||!exact(review,['maximumCircle','choices','warnings'])||
+   !exact(review,['maximumCircle','choices','warnings'])||
    review.maximumCircle!==(rule?.maximumCircle??null)||
    !Array.isArray(choices)||choices.length>8||new Set(choices.map(choice=>choice?.catalogId)).size!==choices.length||
    !Array.isArray(review.warnings)||review.warnings.length>1||

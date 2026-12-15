@@ -269,6 +269,12 @@ test('protected learning uses each class table and preserves cards from another 
     assert.equal(artifact.schemaVersion,11);
     assert.equal(artifact.classSchemaVersion,5);
     assert.equal(writer.prepare('SELECT version FROM class_advancement_schema WHERE id=1').get().version,25);
+    const older={app:artifact.app,schemaVersion:artifact.classSchemaVersion,game:artifact.game,
+      classGraph:structuredClone(artifact.classGraph)};
+    delete older.classGraph.eventReviews[0].review.classLearning;
+    const downgrade=await post('import/game-multiclass',change(owner,{destination:'new-campaign',file:older}));
+    assert.equal(downgrade.status,422);
+    assert.match((await downgrade.json()).error,/Missing recorded review for class learning/);
     const malformed=structuredClone(artifact);
     malformed.classGraph.eventReviews[0].review.classLearning[0].choices[1].warnings=[];
     const rejected=await post('import/game-multiclass',change(owner,{destination:'new-campaign',file:malformed}));
@@ -278,13 +284,43 @@ test('protected learning uses each class table and preserves cards from another 
     const restored=owner.importActive(change(owner,{destination:'new-campaign',file:artifact}));
     const hero=restored.context.characterId;
     assert.deepEqual(restored.multiclassProfile.spellSources,learned.multiclassProfile.spellSources);
-    for(const catalogId of [alarm,higher]){
-      owner.saveMulticlassSpellSource(change(owner,{version:1,characterId:hero,catalogId,classKey:'ranger-origin',sourceKey,state:null}));
-    }
+    const goodberry=spell('goodberry'),raisedSelection={kind:'raise',classKey:'ranger-origin'};
+    const offer=(await (await request(raisedSelection)).json()).plan.spellChoices.replacement;
+    assert.equal(offer.maximumCircle,1);
+    assert.equal(offer.required,false);
+    assert.ok(offer.fromOptions.some(row=>row.catalogId===alarm&&row.sourceKey===sourceKey));
+    assert.ok(!offer.fromOptions.some(row=>row.sourceKey==='wizard-alarm'));
+    assert.ok(offer.options.some(row=>row.catalogId===goodberry));
+    const replacement=change(owner,{version:1,characterId:hero,classKey:'ranger-origin',
+      hitPoints:{kind:'fixed'},choice:{kind:'manual'},reviewedManually:true,
+      spellReplacement:{catalogId:alarm,sourceKey,newCatalogId:goodberry}});
+    const wrong={...replacement,spellReplacement:{...replacement.spellReplacement,sourceKey:'wizard-alarm'}};
+    assert.equal((await post(path,wrong)).status,409);
+    const beforeReplacement=owner.read();
+    writer.exec("CREATE TRIGGER stop_replacement BEFORE INSERT ON user_changes BEGIN SELECT RAISE(ABORT,'synthetic replacement failure'); END");
+    assert.equal((await post(path,replacement)).status,500);
+    assert.deepEqual(owner.read(),beforeReplacement);
+    writer.exec('DROP TRIGGER stop_replacement');
+    const replaced=await post(path,replacement);
+    assert.equal(replaced.status,200,await replaced.clone().text());
+    const replacedState=await replaced.json();
+    const [receipt]=replacedState.multiclassRaise.review.classLearning;
+    assert.equal(receipt.kind,'replace-known-spell');
+    assert.deepEqual(receipt.replaces,{catalogId:alarm,sourceKey});
+    assert.deepEqual(receipt.choices,[{catalogId:goodberry,sourceKey:'class-learned-v11-'+replacement.mutationId,
+      level:1,reviewed:true,warnings:[]}]);
+    assert.deepEqual(replacedState.multiclassProfile.spellSources.filter(row=>row.catalogId===alarm),
+      [{catalogId:alarm,sourceKey:'wizard-alarm',classKey:'wizard-origin',state:'book'}]);
+    const replaceReplay=await (await post(path,replacement)).json();
+    assert.equal(replaceReplay.replayed,true);
+    assert.deepEqual(replaceReplay.multiclassRaise.review.classLearning,[receipt]);
+
+    owner.saveMulticlassSpellSource(change(owner,{version:1,characterId:hero,catalogId:higher,classKey:'ranger-origin',sourceKey,state:null}));
     owner.setSpell(change(owner,{characterId:hero,catalogId:higher,status:'remove'}));
     const afterRemoval=owner.exportActive('with-multiclass');
     assert.equal(afterRemoval.schemaVersion,11);
-    assert.deepEqual(afterRemoval.classGraph.eventReviews[0].review.classLearning,groups);
+    assert.deepEqual(afterRemoval.classGraph.eventReviews.find(row=>row.eventKey===command.mutationId).review.classLearning,groups);
+    assert.deepEqual(afterRemoval.classGraph.eventReviews.find(row=>row.eventKey===replacement.mutationId).review.classLearning,[receipt]);
     assert.deepEqual(afterRemoval.classGraph.spells.filter(row=>row.catalogId===alarm),
       [{catalogId:alarm,sourceKey:'wizard-alarm',classKey:'wizard-origin',state:'book'}]);
     assert.ok(!afterRemoval.game.spellbook.some(row=>row.catalogId===higher));
@@ -302,6 +338,13 @@ test('protected learning uses each class table and preserves cards from another 
     assert.equal(warlock.multiclassEntry.classLevel,1);
     assert.deepEqual(warlock.multiclassEntry.review.classLearning.map(({kind,choices,warnings})=>[kind,choices.length,warnings]),
       [['cantrips',2,[]],['known-spells',2,[]]]);
+    const incompleteEntry=owner.importActive(change(owner,{destination:'new-campaign',file:afterRemoval}));
+    const partial=await post('class-advancement/multiclass-enter',change(owner,{version:1,
+      characterId:incompleteEntry.context.characterId,classId:'warlock',hitPoints:{kind:'manual',maximum:60},
+      selections:[],reviewedManually:true,spellSelections:{'known-spells':[spell('charm-person'),spell('hellish-rebuke')]}}));
+    assert.equal(partial.status,200,await partial.clone().text());
+    const partialReview=(await partial.json()).multiclassEntry.review.classLearning;
+    assert.deepEqual(partialReview[0],{kind:'cantrips',choices:[],warnings:['choice-count']});
     const final=owner.exportActive('with-multiclass');
     assert.equal(final.schemaVersion,11);
     assert.equal(final.classSchemaVersion,6);
@@ -314,6 +357,51 @@ test('protected learning uses each class table and preserves cards from another 
       const restored=readBackup.forUser(user,windowName).exportActive('with-multiclass');
       assert.deepEqual(restored,{...final,game:{...final.game,exportedAt:restored.game.exportedAt}});
     }finally{readBackup.close();}
+  });
+
+  await t.test('entering Wizard grants the separate initial book and cantrip choices',async()=>{
+    const sourceHero=owner.read().context.characterId;
+    const mageBookGame=structuredClone(game);
+    mageBookGame.characterSheet.level=6;
+    const mageBook=multiclassTransferPackage(mageBookGame,{classes:[
+      {key:'ranger-origin',classId:'ranger',manualName:null,level:6,confirmed:1},
+    ],firstClassKey:'ranger-origin',events:[],feats:[],spells:[
+      {catalogId:alarm,classKey:'ranger-origin',sourceKey:'ranger-alarm',state:'known'},
+    ]});
+    const newHero=owner.importActive(change(owner,{destination:'new-campaign',file:mageBook}));
+    assert.notEqual(newHero.context.characterId,sourceHero);
+    const {plan}=await (await request({kind:'enter',classId:'wizard'})).json();
+    assert.deepEqual(plan.spellChoices.bookChoice,
+      {id:'wizard:1:spellbook-spells',kind:'spellbook-spells',count:6,required:true,maximumCircle:1});
+    assert.equal(plan.spellChoices.learning[0].count,3);
+    assert.ok(plan.spellChoices.bookOptions.options.every(row=>row.level===1));
+    assert.equal(plan.spellChoices.bookOptions.options.find(row=>row.catalogId===alarm).alreadyInCabinet,true);
+    const bookSelections=[alarm,...plan.spellChoices.bookOptions.options.filter(row=>row.catalogId!==alarm).slice(0,5).map(row=>row.catalogId)];
+    const cantrips=plan.spellChoices.learning[0].options.slice(0,3).map(row=>row.catalogId);
+    assert.equal(bookSelections.length,6);
+    assert.equal(cantrips.length,3);
+    const command=change(owner,{version:1,characterId:newHero.context.characterId,classId:'wizard',
+      hitPoints:{kind:'fixed'},selections:[],reviewedManually:true,bookSelections,spellSelections:{cantrips}});
+    const submit=payload=>fetch('http://127.0.0.1:'+app.address().port+'/api/class-advancement/multiclass-enter',{
+      method:'POST',body:JSON.stringify(payload),headers:{'Content-Type':'application/json',Origin:publicOrigin,
+        'X-Skaz-View':windowName,'X-Skaz-Identity':user,'X-Skaz-Client':'local-v1',Cookie:'__Host-skaz-session='+token},
+    });
+    assert.equal((await submit({...command,bookSelections:[...bookSelections,cantrips[0]]})).status,422);
+    const response=await submit(command);
+    assert.equal(response.status,200,await response.clone().text());
+    const saved=await response.json(),review=saved.multiclassEntry.review;
+    assert.equal(review.book.choices.length,6);
+    assert.deepEqual(review.book.warnings,[]);
+    assert.equal(review.classLearning[0].choices.length,3);
+    assert.equal(saved.multiclassProfile.spellSources.filter(row=>row.catalogId===alarm).length,2);
+    const exported=owner.exportActive('with-multiclass');
+    assert.equal(exported.schemaVersion,11);
+    assert.equal(exported.classSchemaVersion,6);
+    assert.deepEqual((await (await submit(command)).json()).multiclassEntry.review,review);
+    const downgraded={...exported,schemaVersion:9,classGraph:structuredClone(exported.classGraph)};
+    delete downgraded.classGraph.eventReviews[0].review.classLearning;
+    downgraded.classGraph.spells=downgraded.classGraph.spells.filter(row=>!row.sourceKey.startsWith('class-learned-v11-'));
+    assert.throws(()=>owner.importActive(change(owner,{destination:'new-campaign',file:downgraded})),{status:422});
   });
 });
 

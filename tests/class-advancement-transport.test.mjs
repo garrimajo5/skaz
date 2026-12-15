@@ -358,6 +358,22 @@ test('level learning receipt confirms the chosen group and card for a new class 
  }
 });
 
+test('replacement transport confirms both the removed source and the selected new spell',async()=>{
+ const catalogId='srd51:2014:spell:alarm',newCatalogId='srd51:2014:spell:goodberry',classKey='profile-ranger';
+ const sourceKey='old-ranger-spell';
+ const input=JSON.stringify({...q,version:1,classKey,spellReplacement:{catalogId,sourceKey,newCatalogId}});
+ const reply={...saved(),characterSheet:{level:7},multiclassProfile:{classes:[{key:classKey,classId:'ranger',level:4}]},
+  multiclassRaise:{eventKey:q.mutationId,classKey,classLevel:4,characterLevel:7,
+   review:{hitPointMethod:'fixed',choice:'manual',maximumBefore:38,maximumAfter:42,agreedWithGm:false,abilityChanges:[],warnings:[],
+    classLearning:[{kind:'replace-known-spell',replaces:{catalogId,sourceKey},warnings:[],
+     choices:[{catalogId:newCatalogId,sourceKey:'class-learned-v11-event',level:1,reviewed:true,warnings:[]}]}]}}};
+ const f=fixture(async()=>Response.json(reply));
+ assert.equal((await f.api.sendMulticlass(input,'raise')).multiclassRaise.review.classLearning[0].replaces.sourceKey,sourceKey);
+ reply.multiclassRaise.review.classLearning[0].replaces.sourceKey='wizard-origin';
+ await assert.rejects(f.api.sendMulticlass(input,'raise'),/Повтори ту же команду/);
+ f.api.destroy();
+});
+
 test('confirmation and linking verify immutable class identities even after a later correction',async()=>{
  const payload={...saved(),multiclassProfile:{classes:[{key:'profile-wizard',classId:'wizard',level:4}]}};
  const input=JSON.stringify({...q,version:1,firstClassId:'fighter'});

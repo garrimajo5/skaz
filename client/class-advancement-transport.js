@@ -21,6 +21,7 @@ const SkazClassAdvancementTransport=(()=>{
   const circle=plan.spellcasting?.after?.classCircles?.wizard;
   return plan.classId==='wizard'&&choice.kind==='spellbook-spells'&&
    choice.id==='wizard:'+plan.classLevel.after+':spellbook-spells'&&
+   choice.count===(plan.classLevel.after===1?6:2)&&choice.required===true&&
    group?.scope==='srd51'&&boundedInteger(choice.maximumCircle,1,9)&&
    (circle===undefined||circle===choice.maximumCircle)&&
    boundedInteger(group.missing,0,1000)&&Array.isArray(group.options)&&
@@ -29,21 +30,33 @@ const SkazClassAdvancementTransport=(()=>{
    new Set(group.options.map(row=>row.catalogId)).size===group.options.length;
  }
 
+ function usableClassSpellOptions(group,plan){
+  if(!usableChoice(group)||group.scope!=='srd51'||
+    group.id!==plan.classId+':'+plan.classLevel.after+':'+group.kind||!boundedInteger(group.missing,0,1000))return false;
+  const cantrip=group.kind==='cantrips',minimum=cantrip?0:1;
+  const ownCircle=plan.classId==='warlock'?plan.spellcasting?.after?.pact?.circle:
+   plan.spellcasting?.after?.classCircles?.[plan.classId];
+  return boundedInteger(group.maximumCircle,minimum,cantrip?0:9)&&
+   (cantrip||ownCircle===undefined||group.maximumCircle===ownCircle)&&
+   Array.isArray(group.options)&&group.options.every(row=>hasText(row?.catalogId)&&hasText(row.name?.ru)&&
+    hasText(row.name?.en)&&boundedInteger(row.level,minimum,group.maximumCircle)&&typeof row.alreadyInCabinet==='boolean')&&
+   new Set(group.options.map(row=>row.catalogId)).size===group.options.length;
+ }
+
  function usableLearningOptions(groups,plan){
   if(groups===undefined)return true;
   return Array.isArray(groups)&&groups.length>=1&&groups.length<=2&&
-   new Set(groups.map(group=>group?.kind)).size===groups.length&&groups.every(group=>{
-    if(!usableChoice(group)||!['cantrips','known-spells'].includes(group.kind)||group.scope!=='srd51'||
-      group.id!==plan.classId+':'+plan.classLevel.after+':'+group.kind||!boundedInteger(group.missing,0,1000))return false;
-    const cantrip=group.kind==='cantrips',minimum=cantrip?0:1;
-    const ownCircle=plan.classId==='warlock'?plan.spellcasting?.after?.pact?.circle:
-     plan.spellcasting?.after?.classCircles?.[plan.classId];
-    return boundedInteger(group.maximumCircle,minimum,cantrip?0:9)&&
-     (cantrip||ownCircle===undefined||group.maximumCircle===ownCircle)&&
-     Array.isArray(group.options)&&group.options.every(row=>hasText(row?.catalogId)&&hasText(row.name?.ru)&&
-      hasText(row.name?.en)&&boundedInteger(row.level,minimum,group.maximumCircle)&&typeof row.alreadyInCabinet==='boolean')&&
-     new Set(group.options.map(row=>row.catalogId)).size===group.options.length;
-   });
+   new Set(groups.map(group=>group?.kind)).size===groups.length&&groups.every(group=>
+    ['cantrips','known-spells'].includes(group?.kind)&&group.required&&usableClassSpellOptions(group,plan));
+ }
+
+ function usableReplacementOptions(group,plan){
+  if(group===undefined)return true;
+  return group?.kind==='replace-known-spell'&&group.count===1&&group.required===false&&
+   usableClassSpellOptions(group,plan)&&Array.isArray(group.fromOptions)&&
+   group.fromOptions.every(row=>hasText(row?.catalogId)&&hasText(row.sourceKey)&&
+    hasText(row.name?.ru)&&hasText(row.name?.en)&&boundedInteger(row.level,1,9))&&
+   new Set(group.fromOptions.map(row=>row.catalogId)).size===group.fromOptions.length;
  }
 
  function usableEntry(entry,classId) {
@@ -78,21 +91,29 @@ const SkazClassAdvancementTransport=(()=>{
     !Array.isArray(review.abilityChanges)||!Array.isArray(review.warnings))return false;
   const row=classes.find(candidate=>candidate?.key===receipt.classKey);
   if(!row||!Number.isSafeInteger(row.level)||row.level<receipt.classLevel||
-    !matchesClassLearningReceipt(review.classLearning,request.spellSelections))return false;
-  if(kind==='raise')return receipt.classKey===request.classKey&&matchesBookReceipt(row,review.book,request.bookSelections);
+    !matchesClassLearningReceipt(review.classLearning,request.spellSelections,request.spellReplacement)||
+    !matchesBookReceipt(row,review.book,request.bookSelections))return false;
+  if(kind==='raise')return receipt.classKey===request.classKey;
   return receipt.classLevel===1&&objectRecord(review.entry)&&row.classId===request.classId;
  }
 
- function matchesClassLearningReceipt(groups,selections){
-  if(selections===undefined)return groups===undefined;
-  const kinds=objectRecord(selections)?Object.keys(selections):[];
-  return kinds.length>0&&Array.isArray(groups)&&groups.length===kinds.length&&
-   new Set(groups.map(group=>group?.kind)).size===kinds.length&&groups.every(group=>{
-    if(!kinds.includes(group.kind)||!Array.isArray(selections[group.kind])||
-      !Array.isArray(group.warnings)||!Array.isArray(group.choices)||
-      group.choices.length!==selections[group.kind].length)return false;
+ function matchesClassLearningReceipt(groups,selections,replacement){
+  if(selections===undefined&&replacement===undefined)return groups===undefined;
+  const requested={...(selections??{}),...(replacement?{'replace-known-spell':[replacement.newCatalogId]}:{})};
+  const kinds=Object.keys(requested);
+  return kinds.length>0&&Array.isArray(groups)&&
+   kinds.every(kind=>groups.some(group=>group?.kind===kind))&&
+   new Set(groups.map(group=>group?.kind)).size===groups.length&&groups.every(group=>{
+    if(!Array.isArray(group?.warnings)||!Array.isArray(group.choices))return false;
+    if(!Object.hasOwn(requested,group.kind))return ['cantrips','known-spells'].includes(group.kind)&&
+     group.choices.length===0&&group.warnings.includes('choice-count')&&group.replaces===undefined;
+    const expected=requested[group.kind];
+    if(!Array.isArray(expected)||group.choices.length!==expected.length)return false;
+    if(group.kind==='replace-known-spell'
+      ? group.replaces?.catalogId!==replacement?.catalogId||group.replaces?.sourceKey!==replacement?.sourceKey
+      : group.replaces!==undefined)return false;
     const ids=new Set(group.choices.map(choice=>choice?.catalogId));
-    return ids.size===group.choices.length&&selections[group.kind].every(id=>ids.has(id))&&
+    return ids.size===group.choices.length&&expected.every(id=>ids.has(id))&&
      group.choices.every(choice=>hasText(choice.catalogId)&&hasText(choice.sourceKey)&&
       boundedInteger(choice.level,0,9)&&typeof choice.reviewed==='boolean'&&Array.isArray(choice.warnings));
    });
@@ -123,7 +144,7 @@ const SkazClassAdvancementTransport=(()=>{
           objectRecord(spellChoices.preparation.before)&&objectRecord(spellChoices.preparation.after))&&
         (spellChoices.bookChoice===null||usableChoice(spellChoices.bookChoice))&&
         usableBookOptions(spellChoices.bookOptions,spellChoices.bookChoice,plan)&&
-        usableLearningOptions(spellChoices.learning,plan))){
+        usableLearningOptions(spellChoices.learning,plan)&&usableReplacementOptions(spellChoices.replacement,plan))){
    return false;
   }
   return kind==='raise'?entry===null:usableEntry(entry,plan.classId);
@@ -218,14 +239,16 @@ const SkazClassAdvancementTransport=(()=>{
      if(plan.entry!==undefined&&(kind!=='enter'||!usableEntry(plan.entry,classId)))throw Error(incompletePlanMessage);
      if(plan.spellChoices!==undefined){
       if(!objectRecord(plan.spellChoices))throw Error(incompletePlanMessage);
-      const {preparation,bookChoice,bookOptions,learning}=plan.spellChoices;
+      const {preparation,bookChoice,bookOptions,learning,replacement}=plan.spellChoices;
       const matchesClass=kind==='raise'?plan.classKey===classKey&&hasText(plan.classId):
        kind==='enter'&&plan.classKey===null&&plan.classId===classId;
       if(!matchesClass||plan.reason!=='constitution-unconfirmed'||
         !progressionStep(plan.classLevel,kind==='enter'?0:1)||kind==='enter'&&plan.classLevel.before!==0||
         preparation!==null||!(bookChoice===null||usableChoice(bookChoice))||
         !usableBookOptions(bookOptions,bookChoice,plan)||!usableLearningOptions(learning,plan)||
-        !(bookChoice||learning?.length))throw Error(incompletePlanMessage);
+        !usableReplacementOptions(replacement,plan)||!(bookChoice||learning?.length||replacement)){
+        throw Error(incompletePlanMessage);
+      }
      }
      return value;
     }
