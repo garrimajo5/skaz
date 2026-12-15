@@ -1,8 +1,9 @@
 import { AppError } from './state.mjs';
 import { isReviewedCatalogEntry } from './catalog.mjs';
-import { classProgression,spellChoiceOptions } from './class-progression.mjs';
+import { spellChoiceOptions } from './class-progression.mjs';
 import { previewMulticlassAdvancement } from './multiclass-plan.mjs';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
+import {confirmedSubclassLevel,earlySubclassNotices} from './multiclass-subclasses.mjs';
 import { activeInvocationOrigins } from './class-invocations.mjs';
 import { projectClassLearningOptions,projectClassReplacementOptions } from './multiclass-class-learning.mjs';
 import { projectPactRitualGrants } from './multiclass-pact-rituals.mjs';
@@ -46,9 +47,7 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
    after:projectCombatFacts(after,graph,plan.characterLevel.after,legacy,{legacyClassKey,enteringClassId}),
   };
  }
- const notices=classes.filter(row=>row.confirmed===1&&['fighter','rogue'].includes(row.classId)&&row.subclassId&&
-  Number.isSafeInteger(row.level)&&row.level<classProgression(row.classId,1).subclassLevel)
-  .map(row=>({classKey:row.key,code:'subclass-before-class-milestone'}));
+ const notices=earlySubclassNotices(classes);
  return {characterId:snapshot.context.characterId,revision:snapshot.revision,plan,...(notices.length?{notices}:{})};
 }
 
@@ -83,7 +82,8 @@ export function confirmedClassRows(snapshot,graph) {
  const subclasses=new Map((graph.subclasses??[]).map(row=>[row.classKey,row.subclassId]));
  const legacy=snapshot.advancement;
  const legacyClass=graph.classes.find(row=>row.confirmed===1&&row.classId===legacy?.classId&&row.level===legacy.level);
- if(legacyClass&&legacy.subclass&&['fighter','rogue'].includes(legacyClass.classId)&&
+ if(legacyClass&&legacy.subclass&&!subclasses.has(legacyClass.key)&&
+   confirmedSubclassLevel(legacyClass.classId,legacy.subclass.id)!==null&&
    classSpellcastingFacts({...legacyClass,subclassId:legacy.subclass.id})) {
   subclasses.set(legacyClass.key,legacy.subclass.id);
  }
@@ -152,7 +152,10 @@ export function projectMulticlassProfile(graph,snapshot) {
  if(channel)features.channelDivinity.counter=channel;
  const ritualGrants=projectPactRitualGrants(snapshot,graph);
  const arcanumGrants=projectArcanumGrants(snapshot,classes);
+ const subclassNotices=earlySubclassNotices(classes);
  return {classes:graph.classes,firstClassKey:graph.firstClassKey,entryTraining,
   spellSources:graph.spells,slotBindings:graph.slotBindings??[],features,
+  ...(graph.subclasses?.length?{subclassOrigins:graph.subclasses}:{}),
+  ...(subclassNotices.length?{subclassNotices}:{}),
   ...(ritualGrants.length?{ritualGrants}:{}),...(arcanumGrants.length?{arcanumGrants}:{})};
 }

@@ -434,6 +434,20 @@ test('confirmation and linking verify immutable class identities even after a la
  }
 });
 
+test('confirming a specialty verifies the class and explicit selection in the receipt',async()=>{
+ const classId='artificer',classKey='profile-artificer',subclassId='artificer-artillerist';
+ const input=JSON.stringify({...q,version:1,firstClassId:null,classes:[{classId,level:3,subclassId}]});
+ const payload={...saved(),multiclassProfile:{classes:[{classId,key:classKey,level:3}]},
+  multiclassConfirmation:{version:1,mutationId:q.mutationId,firstClassId:null,firstClassKey:null,
+   specialtyChoices:[{classId,classKey,subclassId}]}};
+ const f=fixture(async()=>Response.json(payload));
+ assert.deepEqual((await f.api.sendMulticlass(input,'confirm')).multiclassConfirmation.specialtyChoices,
+  [{classId,classKey,subclassId}]);
+ payload.multiclassConfirmation.specialtyChoices[0].subclassId='artificer-armorer';
+ await assert.rejects(f.api.sendMulticlass(input,'confirm'),/Повтори ту же команду/);
+ f.api.destroy();
+});
+
 test('wizard book options use the class circle and tolerate an explicitly unknown preparation count',async()=>{
  const reply=multiclassReply();
  reply.plan.spellChoices={preparation:null,bookChoice:{id:'wizard:4:spellbook-spells',kind:'spellbook-spells',

@@ -905,6 +905,79 @@ test('a protected manual sheet confirms class levels, can correct an unrecorded 
 });
 
 
+test('protected baseline keeps a verified Artificer specialty editable before class history',async t=>{
+ const {store,view,db,context,after,backupFile}=configure(t,{legacy:false});
+ const {characterId}=context;
+ const raw='Волшебник 6 / Изобретатель 2, ручная подпись';
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:raw,level:8,saveProficiencies:['int','wis']}}));
+ const token=randomUUID().replaceAll('-','').repeat(2);
+ const authenticate=value=>value===token?player:null,publicOrigin='https://artificer-specialty.invalid';
+ const app=createApp(store,{publicOrigin,individualWrites:true,classAdvancement:true,
+  sessions:{authenticate,check:authenticate,login(){},logout(){}}});
+ await new Promise((resolve,reject)=>{
+  app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+ });
+ after.push(async()=>{
+  app.closeAllConnections();
+  await new Promise(resolve=>app.close(resolve));
+ });
+ const call=(input,authenticated=true)=>fetch('http://127.0.0.1:'+app.address().port+'/api/class-advancement/multiclass-confirm',
+  {method:'POST',body:JSON.stringify(input),headers:{Origin:publicOrigin,'Content-Type':'application/json',
+   'X-Skaz-View':windowName,'X-Skaz-Client':'local-v1','X-Skaz-Identity':player,
+   ...(authenticated?{Cookie:'__Host-skaz-session='+token}:{})}});
+ const wizard={classId:'wizard',level:6},artificer={classId:'artificer',level:2};
+ const origin={classKey:'profile-artificer',subclassId:'artificer-artillerist',origin:'confirmed'};
+ const confirm=(artificerRow=artificer)=>mutation(view,{version:1,characterId,classes:[wizard,artificerRow],firstClassId:'wizard'});
+ const command=confirm({...artificer,subclassId:origin.subclassId});
+ assert.equal((await call(command,false)).status,401);
+ assert.equal((await call(confirm({...artificer,subclassId:'fighter-eldritch-knight'}))).status,422);
+ assert.equal((await call(confirm({...artificer,level:null,subclassId:origin.subclassId}))).status,422);
+ const response=await call(command);
+ assert.equal(response.status,200,await response.clone().text());
+ const saved=await response.json();
+ assert.deepEqual(saved.multiclassConfirmation.specialtyChoices,[{classKey:origin.classKey,classId:'artificer',subclassId:origin.subclassId}]);
+ assert.deepEqual(saved.multiclassProfile.subclassOrigins,[origin]);
+ assert.deepEqual(saved.multiclassProfile.subclassNotices,[{classKey:origin.classKey,code:'subclass-before-class-milestone'}]);
+ assert.equal(saved.characterSheet.className,raw);
+ assert.deepEqual(saved.characterSheet.saveProficiencies,['int','wis']);
+ const plan=view.multiclassPlan({characterId,expectedRevision:saved.revision,selection:{kind:'raise',classKey:origin.classKey}});
+ assert.equal(plan.plan.spellcasting.after.classCircles.artificer,1);
+ assert.deepEqual(plan.notices,saved.multiclassProfile.subclassNotices);
+ const replay=await (await call({...command,classes:[...command.classes].reverse()})).json();
+ assert.equal(replay.replayed,true);
+ assert.deepEqual(replay.multiclassConfirmation,saved.multiclassConfirmation);
+ assert.equal((await call({...command,classes:[wizard,{...artificer,subclassId:'artificer-armorer'}]})).status,409);
+ assert.equal((await call(confirm({...artificer,level:null}))).status,409);
+ const legacyReply=await (await call(confirm())).json();
+ assert.deepEqual(legacyReply.multiclassProfile.subclassOrigins,[origin]);
+ assert.equal(legacyReply.multiclassConfirmation.specialtyChoices,undefined);
+ const clear=confirm({...artificer,subclassId:null});
+ sqliteFailure(db,true);
+ assert.equal((await call(clear)).status,500);
+ assert.deepEqual(view.read().multiclassProfile.subclassOrigins,[origin]);
+ sqliteFailure(db,false);
+ const removed=await (await call(clear)).json();
+ assert.equal(removed.multiclassProfile.subclassOrigins,undefined);
+ assert.equal(view.exportActive('with-multiclass').schemaVersion,1);
+ const selected=await (await call(confirm({...artificer,subclassId:origin.subclassId}))).json();
+ assert.deepEqual(selected.multiclassProfile.subclassOrigins,[origin]);
+ const exported=view.exportActive('with-multiclass');
+ assert.equal(exported.schemaVersion,12);
+ assert.equal(exported.classSchemaVersion,2);
+ assert.equal(db.prepare('SELECT version FROM class_advancement_schema WHERE id=1').get().version,26);
+ const older={app:exported.app,schemaVersion:2,classGraph:exported.classGraph,game:exported.game};
+ assert.throws(()=>parseMulticlassTransfer(older),/Artificer specialties require draft v12/);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file:exported}));
+ assert.deepEqual(restored.multiclassProfile.subclassOrigins,[origin]);
+ assert.deepEqual(view.exportActive('with-multiclass').classGraph,exported.classGraph);
+ await store.backup(backupFile);
+ assert.throws(()=>openStore(backupFile,{classAdvancement:true}),{status:409});
+ const reopened=openStore(backupFile,{classAdvancement:true,multiclassRead:true});
+ try {
+  assert.deepEqual(reopened.forUser(player,windowName).read().multiclassProfile.subclassOrigins,[origin]);
+ } finally {reopened.close();}
+});
+
 test('Wizard 6 to 7 reconciles a bound fourth-circle counter without losing spent uses',t=>{
  const {view,db,hero}=preparedMulticlass(t);
  const savedCounter={id:'shared-fourth',name:'Обычные 4',current:1,max:2};
