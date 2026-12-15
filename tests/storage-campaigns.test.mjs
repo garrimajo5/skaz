@@ -1280,6 +1280,74 @@ test('saving Quick Access charges leaves the editor closed and skips the Invento
  assert.match(h.dialog(),/id="inventory-view"/);
 });
 
+test('a charge draft belongs to the dialog and route that opened it',async()=>{
+ const item={catalogId:'test:wand',quantity:1,chargeCounts:[3],entry:{name:{ru:'Wand',en:'Wand'},item:{charges:{max:7,recharge:'Dawn'}}}};
+ const writes=[];
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(options.method)writes.push({url,body:JSON.parse(options.body)});
+  return response(payload(writes.length));
+ });
+ const event={preventDefault(){}};
+ await h.api.boot();
+ h.setPage('play');
+ h.setRouteVersion(0);
+ h.api.editCharges(item,{fromQuickAccess:true});
+ const initial=h.get('#charges-form').onsubmit;
+ h.get('#charges-unit').value='0';
+ h.get('#charges-operation').value='set';
+ h.get('#charges-amount').value='2';
+
+ h.setPage('hero');
+ h.setRouteVersion(1);
+ await initial(event);
+ h.setPage('play');
+ h.setRouteVersion(2);
+ await initial(event);
+ assert.equal(writes.length,0);
+
+ h.api.editCharges(item,{fromQuickAccess:true});
+ assert.match(h.dialog(),/id="charges-form"[^>]*data-close-on-route-change/);
+ const current=h.get('#charges-form').onsubmit;
+ h.get('#charges-amount').value='1';
+ await current(event);
+ await current(event);
+ assert.equal(h.dialog(),'');
+ assert.equal(writes.length,1);
+ assert.equal(writes[0].url,'/api/inventory/charges');
+ assert.equal(writes[0].body.expectedRevision,0);
+ assert.equal(writes[0].body.amount,1);
+});
+
+test('a late charge save from Inventory never replaces a newer dialog',async()=>{
+ const item={catalogId:'test:wand',quantity:1,chargeCounts:[3],entry:{name:{ru:'Wand',en:'Wand'},item:{charges:{max:7,recharge:'Dawn'}}}};
+ const write=Promise.withResolvers(), requests=[];
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(url==='/api/workspace')return response(payload(0));
+  requests.push([url,options.method]);
+  if(options.method==='POST')return write.promise;
+  return response({...payload(1),entries:[item]});
+ });
+ await h.api.boot();
+ h.setPage('inventory');
+ h.setRouteVersion(0);
+ h.api.editCharges(item);
+ h.get('#charges-unit').value='0';
+ h.get('#charges-operation').value='set';
+ h.get('#charges-amount').value='2';
+ const submitted=h.get('#charges-form').onsubmit({preventDefault(){}});
+ await tick();
+ h.setPage('play');
+ h.setRouteVersion(1);
+ h.api.settings();
+ const nextDialog=h.dialog();
+ assert.ok(nextDialog);
+ write.resolve(response(payload(1)));
+ await submitted;
+ assert.equal(h.dialog(),nextDialog);
+ assert.deepEqual(requests,[['/api/inventory/charges','POST']]);
+ assert.equal(JSON.parse(h.api.snapshotKey()).revision,1);
+});
+
 test('private server responses label storage honestly without changing local defaults',async()=>{
  const h=harness(memory(),memory(),async()=>({...response(payload(0)),headers:{get:()=> 'private-server'}}));
  await h.api.boot();h.api.paint();assert.match(h.get('session-menu-content').innerHTML,/Сохранено на сервере/);assert.match(h.get('app-mode').textContent,/Закрытый сервер/);
