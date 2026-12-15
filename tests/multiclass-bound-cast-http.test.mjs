@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
+import { DatabaseSync } from 'node:sqlite';
+import { mkdtempSync, rmSync, rmdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import Casting from '../client/casting.js';
 import { createApp } from '../server/app.mjs';
 import { isReviewedCatalogEntry } from '../server/catalog.mjs';
@@ -44,9 +48,17 @@ test('bindings use IDs, preserve zero and unknown, and never debit an unrelated 
   assert.equal(quote(wizard, [counters[0], counters[0]]).bindingNotice, 'counter-bindings-unconfirmed');
 });
 
-test('a protected cast can spend either quoted pool, retry once, and undo only that pool', async t => {
-  const store = openStore(':memory:',{classAdvancement:true,multiclassRead:true,multiclassWrites:true});
-  t.after(() => store.close());
+test('protected casts and rests use independent pools through the ordinary resource routes', async t => {
+  const folder=mkdtempSync(join(tmpdir(),'skaz-multiclass-cast-rest-'));
+  const filename=join(folder,'fixture.sqlite');
+  const store=openStore(filename,{classAdvancement:true,multiclassRead:true,multiclassWrites:true});
+  const sqlite=new DatabaseSync(filename);
+  t.after(()=>{
+    sqlite.close();
+    store.close();
+    for(const suffix of ['','-wal','-shm','-journal'])rmSync(filename+suffix,{force:true});
+    rmdirSync(folder);
+  });
   store.catalog.installBundled({version: store.catalog.previewBundled().version});
   const context = store.read().context;
   const command = (view, fields) => ({mutationId: randomUUID(), expectedRevision: view.read().revision, ...fields});
@@ -167,4 +179,52 @@ test('a protected cast can spend either quoted pool, retry once, and undo only t
     assert.deepEqual(view.read().characterSheet.counters, before.characterSheet.counters);
     assert.equal(view.read().state.concentration, before.state.concentration);
   }
+  await t.test('short restore touches only pact, long restore touches both, and late failure leaves no trace',async()=>{
+    const spendPact=()=>view.changeCharacterCounter(command(view,{characterId:active.characterId,counterId:'pact-second',delta:-1}));
+    spendPact();
+    const before=view.read(),makeRest=kind=>command(view,{version:1,characterId:active.characterId,rest:kind});
+    const short=makeRest('short-rest'),long=makeRest('long-rest');
+    const query=value=>{
+      const {mutationId,...scope}=value;
+      return 'multiclass-rest?'+new URLSearchParams(scope);
+    };
+    const shortForecast=await request(query(short));
+    assert.equal(shortForecast.status,200);
+    assert.deepEqual((await shortForecast.json()).plan.changes,[
+      {pool:'pact',circle:2,counterId:'pact-second',before:1,after:2},
+    ]);
+    const longForecast=await request(query(long));
+    assert.equal(longForecast.status,200);
+    const longPlan=(await longForecast.json()).plan;
+    assert.deepEqual(longPlan.changes.map(row=>row.pool),['shared','pact']);
+    assert.deepEqual(longPlan.unresolved,[{pool:'shared',circle:1}]);
+    assert.equal((await request('multiclass-rest',short,otherId)).status,409);
+    sqlite.exec("CREATE TRIGGER stop_multiclass_rest BEFORE INSERT ON user_changes BEGIN SELECT RAISE(ABORT,'synthetic rest failure'); END");
+    assert.equal((await request('multiclass-rest',short)).status,500);
+    assert.deepEqual(view.read(),before);
+    assert.equal(sqlite.prepare('SELECT 1 FROM character_sheet_changes WHERE mutation_id=?').get(short.mutationId),undefined);
+    sqlite.exec('DROP TRIGGER stop_multiclass_rest');
+    const restoredPact=await request('multiclass-rest',short);
+    assert.equal(restoredPact.status,200,await restoredPact.clone().text());
+    const pact=(await restoredPact.json()).multiclassRest;
+    assert.deepEqual(pact,{mutationId:short.mutationId,rest:'short-rest',changes:[{counterId:'pact-second',before:1,after:2}]});
+    assert.equal(view.read().characterSheet.counters.find(row=>row.id==='shared-second').current,1);
+    assert.equal((await request('multiclass-rest',long)).status,409);
+    spendPact();
+    const restoredBoth=await request('multiclass-rest',makeRest('long-rest'));
+    assert.equal(restoredBoth.status,200,await restoredBoth.clone().text());
+    assert.deepEqual((await restoredBoth.json()).multiclassRest.changes,[
+      {counterId:'shared-second',before:1,after:2},{counterId:'pact-second',before:1,after:2},
+    ]);
+    assert.deepEqual(view.read().state,before.state);
+    assert.equal(view.read().characterSheet.counters.find(row=>row.id==='other-feature').current,4);
+    const repeat=await request('multiclass-rest',short);
+    assert.equal(repeat.status,200);
+    const reused=await repeat.json();
+    assert.equal(reused.replayed,true);
+    assert.deepEqual(reused.multiclassRest,pact);
+    const alreadyFull=await request('multiclass-rest',makeRest('short-rest'));
+    assert.equal(alreadyFull.status,200);
+    assert.deepEqual((await alreadyFull.json()).multiclassRest.changes,[]);
+  });
 });

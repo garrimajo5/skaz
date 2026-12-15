@@ -17,6 +17,7 @@ import {validateMulticlassRaise,buildMulticlassRaise} from './multiclass-raise.m
 import {validateMulticlassEnter,buildMulticlassEnter} from './multiclass-enter.mjs';
 import {firstReviewedEntry,sheetForLegacyEvidence} from './multiclass-legacy-evidence.mjs';
 import {projectMulticlassCast,verifyMulticlassCast} from './multiclass-casting.mjs';
+import {projectMulticlassRest,validateMulticlassRest,restCharacterSheet,multiclassRestReceipt} from './multiclass-rest.mjs';
 import {multiclassTransferApp,multiclassCatalogRoots,multiclassTransferPackage,parseMulticlassTransfer,validateMulticlassEventReview} from './multiclass-transfer.mjs';
 import {validateResourceCommand,applyResourceCommand} from './resource-operations.mjs';
 import {setupResourceHistory,recordResource,inverseResource,historyDetail,independentResourcesSince,resourceReceipt} from './resource-history.mjs';
@@ -479,6 +480,20 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         },'multiclass-legacy-link');
         return {...result,multiclassLink:{version:1,classKey:legacyMulticlassClassKey(payload.classId),classId:payload.classId}};
       },
+      restMulticlass: request => {
+        const payload=validateMulticlassRest(request);
+        const hash=createHash('sha256').update(JSON.stringify({operation:'multiclass-rest',payload})).digest('hex');
+        const result=mutate(payload,hash,payload.rest==='short-rest'?'Ячейки после короткого отдыха':'Ячейки после продолжительного отдыха',()=>{
+          const current=read(),id=current.context.characterId;
+          const graph=readMulticlassGraph(db,id);
+          const {plan}=projectMulticlassRest(current,graph,payload);
+          if(!current.characterSheet||!graph.classes.length)throw new AppError(409,'Нужен подтверждённый лист мультикласса');
+          const sheet=restCharacterSheet(current.characterSheet,plan.changes);
+          saveCharacterSheet(db,{characterId:id,sheet},payload.mutationId,id);
+          return current.state;
+        },'multiclass-rest');
+        return {...result,multiclassRest:multiclassRestReceipt(db,payload)};
+      },
       enterMulticlass: request => {
         const payload=validateMulticlassEnter(request);
         const hash=createHash('sha256').update(JSON.stringify({operation:'multiclass-enter',payload})).digest('hex');
@@ -693,6 +708,10 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     read, readWithInventory:()=>projectSnapshot(withInventory), update, exportActive,
     ...(multiclassRead&&userId?{
       multiclassPlan: request => projectMulticlassPreview(read(),request,id=>readMulticlassGraph(db,id)),
+      multiclassRestPlan: request => {
+        const snapshot=read();
+        return projectMulticlassRest(snapshot,readMulticlassGraph(db,snapshot.context.characterId),request);
+      },
       multiclassCastPlan: request => {
         const snapshot=read(),{characterId,expectedRevision,catalogId,sourceKey}=request;
         if(snapshot.context.characterId!==characterId||snapshot.revision!==expectedRevision) {
