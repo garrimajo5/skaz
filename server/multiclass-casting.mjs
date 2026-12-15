@@ -3,33 +3,39 @@ import {previewClassSpellCastCosts} from './multiclass-cast-slots.mjs';
 import {previewClassSpellSourceStats} from './multiclass-spell-origin.mjs';
 import {confirmedClassRows} from './multiclass-preview.mjs';
 import {usableMulticlassSlotBindings} from './multiclass-slot-binding.mjs';
-import {currentBookInvocation,isPactRitualKey,pactRitualEntry,projectPactRitualGrants} from './multiclass-pact-rituals.mjs';
+import {BOOK_RITUAL_GRANT,currentBookInvocation,isChainRitualKey,pactRitualEntry,projectPactRitualGrants} from './multiclass-pact-rituals.mjs';
 
 export const validClassSpellSource=value=>typeof value==='string'&&value.length<=120&&Boolean(value.trim());
 
 export function parseMulticlassCastQuery(params) {
  const ritual=params.get('mode')==='ritual';
+ const ritualGrant=params.get('ritualGrant');
  const hasBook=params.has('bookInHand');
  const fields=['version','characterId','expectedRevision','catalogId','sourceKey',...(ritual?['mode']:[]),
-  ...(ritual&&hasBook?['bookInHand']:[])];
+  ...(ritual&&ritualGrant!==null?['ritualGrant']:[]),...(ritual&&hasBook?['bookInHand']:[])];
  const characterId=params.get('characterId'),revision=params.get('expectedRevision'),expectedRevision=Number(revision);
  const catalogId=params.get('catalogId'),sourceKey=params.get('sourceKey');
  if([...params.keys()].length!==fields.length||!fields.every(field=>params.has(field))||params.get('version')!=='1'||
    !/^[a-zA-Z0-9-]{8,80}$/u.test(characterId)||!/^(?:0|[1-9]\d*)$/u.test(revision)||!Number.isSafeInteger(expectedRevision)||
    !/^[a-z0-9][a-z0-9:._-]{2,119}$/u.test(catalogId)||!validClassSpellSource(sourceKey)||
-   hasBook&&!['true','false'].includes(params.get('bookInHand'))) {
+   ritualGrant!==null&&ritualGrant!==BOOK_RITUAL_GRANT||
+   hasBook&&(ritualGrant!==BOOK_RITUAL_GRANT||!['true','false'].includes(params.get('bookInHand')))) {
   throw new AppError(422,'Выбери заклинание и его классовый источник для текущей версии героя');
  }
  return {characterId,expectedRevision,catalogId,sourceKey,...(ritual?{ritual:true}:{}),
-  ...(hasBook?{bookInHand:params.get('bookInHand')==='true'}:{})};
+  ...(ritualGrant!==null?{ritualGrant}:{}),...(hasBook?{bookInHand:params.get('bookInHand')==='true'}:{})};
 }
 
-export function projectMulticlassCast(snapshot,graph,{catalogId,sourceKey,ritual=false,bookInHand=false}) {
+export function projectMulticlassCast(snapshot,graph,{catalogId,sourceKey,ritual=false,ritualGrant,bookInHand=false}) {
  const classes=confirmedClassRows(snapshot,graph);
  const owned=snapshot.spellbook.find(row=>row.catalogId===catalogId)?.entry;
- const pactSource=ritual&&isPactRitualKey(catalogId,sourceKey);
+ // A portable graph can contain arbitrary source keys. Select Book evidence
+ // only through an explicit grant, never through an imported key alone.
+ const bookSource=ritualGrant===BOOK_RITUAL_GRANT;
+ const pactSource=ritual&&(bookSource||isChainRitualKey(catalogId,sourceKey));
  const grants=pactSource ? projectPactRitualGrants(snapshot,graph)
-  .filter(row=>row.catalogId===catalogId&&row.sourceKey===sourceKey) : [];
+  .filter(row=>row.catalogId===catalogId&&row.sourceKey===sourceKey&&
+   (row.grant===BOOK_RITUAL_GRANT)===bookSource) : [];
  const spellEntry=owned??(grants.length?pactRitualEntry(snapshot,catalogId):null);
  const selectedSources=pactSource ? grants.map(row=>({...row,state:'ritual-grant'})) : graph.spells;
  const sources=selectedSources.map(row=>({...row,key:row.sourceKey,confirmed:1}));
@@ -48,7 +54,7 @@ export function verifyMulticlassCast(snapshot,graph,resource) {
  const {command,classSource}=resource;
  const cost=command?.cost;
  const {plan,source,ritualEntry}=projectMulticlassCast(snapshot,graph,{catalogId:command?.spell?.catalogId,
-  sourceKey:classSource,ritual:cost?.kind==='ritual',bookInHand:resource.bookInHand===true});
+  sourceKey:classSource,ritual:cost?.kind==='ritual',ritualGrant:resource.ritualGrant,bookInHand:resource.bookInHand===true});
  if(plan.mode==='cantrip'&&cost===null)return {origin:{source,pool:null,circle:0}};
  if(plan.mode==='ritual'&&cost?.level===plan.ritual.cost.level) {
   return {origin:{source,pool:null,circle:cost.level,mode:'ritual'},ritualEntry};

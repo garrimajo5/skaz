@@ -1370,16 +1370,17 @@ test('a linked Pact of the Tome casts its verified book rituals without learning
   version:'1',characterId:snapshot.context.characterId,expectedRevision:String(snapshot.revision),
   catalogId,sourceKey,...extra,
  });
- const inHand={mode:'ritual',bookInHand:'true'};
+ const bookSource={mode:'ritual',ritualGrant:'book-of-ancient-secrets'};
+ const inHand={...bookSource,bookInHand:'true'};
  assert.equal((await call(planPath(before,inHand),undefined,false)).status,401);
- assert.equal((await call(planPath(before,{mode:'ritual',bookInHand:'1'}))).status,422);
+ assert.equal((await call(planPath(before,{...bookSource,bookInHand:'1'}))).status,422);
  assert.equal((await call(planPath(before,{bookInHand:'true'}))).status,422);
  assert.equal((await (await call(planPath())).json()).plan.mode,'manual');
  const known=await (await call(planPath(before,{mode:'ritual',catalogId:knownRitual,sourceKey:knownSource}))).json();
  assert.equal(known.plan.mode,'ritual');
  assert.equal(known.source.ability,'cha');
  assert.equal(known.ritualEntry,undefined);
- for(const extra of [{mode:'ritual'},{mode:'ritual',bookInHand:'false'}]){
+ for(const extra of [bookSource,{...bookSource,bookInHand:'false'}]){
   const missingBook=await (await call(planPath(before,extra))).json();
   assert.equal(missingBook.plan.notice,'book-in-hand-unconfirmed');
   assert.equal(missingBook.ritualEntry,undefined);
@@ -1399,7 +1400,7 @@ test('a linked Pact of the Tome casts its verified book rituals without learning
 
  const prepared=Casting.prepare(before,catalogId,plan.ritual.cost,ritualEntry);
  const command=mutation(view,{context:before.context,resource:{kind:'cast',operation:'cast',command:prepared,
-  classSource:sourceKey,bookInHand:true},delta:1,before:prepared.before,maximum:prepared.maximum});
+  classSource:sourceKey,ritualGrant:bookSource.ritualGrant,bookInHand:true},delta:1,before:prepared.before,maximum:prepared.maximum});
  const noBook=structuredClone(command);
  delete noBook.resource.bookInHand;
  assert.equal((await call('change',noBook)).status,409);
@@ -1419,6 +1420,16 @@ test('a linked Pact of the Tome casts its verified book rituals without learning
 
  const file=view.exportActive('with-multiclass');
  assert.equal(file.schemaVersion,7);
+ const wizard=before.multiclassProfile.classes.find(row=>row.classId==='wizard');
+ const collision=structuredClone(file);
+ collision.game.catalog.entries.push(ritualEntry);
+ collision.game.spellbook.push({catalogId,status:'known'});
+ collision.classGraph.spells.push({catalogId,sourceKey,classKey:wizard.key,state:'book'});
+ const conflicting=view.importActive(mutation(view,{destination:'new-campaign',file:collision}));
+ const wizardQuote=await (await call(planPath(conflicting,{mode:'ritual'}))).json();
+ assert.equal(wizardQuote.plan.mode,'ritual');
+ assert.equal(wizardQuote.source.ability,'int');
+ assert.equal((await (await call(planPath(conflicting,inHand))).json()).source.ability,'cha');
  const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
  assert.deepEqual(restored.multiclassProfile.ritualGrants,grants);
  assert.equal((await (await call(planPath(restored,inHand))).json()).source.ability,'cha');

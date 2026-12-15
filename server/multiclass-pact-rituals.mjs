@@ -5,7 +5,7 @@ import {firstReviewedEntry} from './multiclass-legacy-evidence.mjs';
 
 const chainGrant='pact-of-the-chain';
 const chainKey='legacy-pact-of-the-chain';
-const bookGrant='book-of-ancient-secrets';
+export const BOOK_RITUAL_GRANT='book-of-ancient-secrets';
 const bookKey='legacy-book-of-ancient-secrets';
 
 export function pactRitualEntry(snapshot,catalogId){
@@ -17,7 +17,7 @@ export function currentBookInvocation(legacy,origin){
  // A later Warlock level may replace an invocation without changing the pact boon.
  if(legacy?.classId!=='warlock'||![4,14].includes(legacy.version)||legacy.pact?.id!=='tome'||
    origin?.level!==legacy.level)return null;
- return activeInvocationOrigins(legacy.invocations,legacy).find(row=>row.id===bookGrant)??null;
+ return activeInvocationOrigins(legacy.invocations,legacy).find(row=>row.id===BOOK_RITUAL_GRANT)??null;
 }
 
 export function projectPactRitualGrants(snapshot,graph){
@@ -34,15 +34,15 @@ export function projectPactRitualGrants(snapshot,graph){
  }
  const book=currentBookInvocation(legacy,origin);
  return (book?.rituals??[]).filter(id=>isReviewedCatalogEntry(pactRitualEntry(snapshot,id)))
-  .map(catalogId=>({catalogId,sourceKey:bookKey,classKey,grant:bookGrant,requiresBook:true}));
+  .map(catalogId=>({catalogId,sourceKey:bookKey,classKey,grant:BOOK_RITUAL_GRANT,requiresBook:true}));
 }
 
-export function isPactRitualKey(catalogId,key){
- return key===bookKey||catalogId===FIND_FAMILIAR_ID&&key===chainKey;
+export function isChainRitualKey(catalogId,key){
+ return catalogId===FIND_FAMILIAR_ID&&key===chainKey;
 }
 
 export function isPactRitualOrigin(origin,classId){
  return classId==='warlock'&&origin?.state==='ritual-grant'&&
-  (origin.grant===bookGrant&&origin.key===bookKey&&origin.requiresBook===true||
+  (origin.grant===BOOK_RITUAL_GRANT&&origin.key===bookKey&&origin.requiresBook===true||
    origin.grant===chainGrant&&origin.key===chainKey&&origin.catalogId===FIND_FAMILIAR_ID);
 }

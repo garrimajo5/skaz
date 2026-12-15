@@ -1,6 +1,6 @@
 import ProfileRules from '../client/profile-rules.js';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
-import { isPactRitualOrigin } from './multiclass-pact-rituals.mjs';
+import { BOOK_RITUAL_GRANT, isPactRitualOrigin } from './multiclass-pact-rituals.mjs';
 
 const castableStates=new Set(['known','prepared','always-prepared']);
 const preparedRitualStates=new Set(['prepared','always-prepared']);
@@ -41,7 +41,7 @@ export function resolveClassSpellOrigin({classes,characterLevel,sources,catalogI
     !validOverride(origin.dcOverride,0,100)||!validOverride(origin.attackOverride,-20,40))return null;
  const chosen=classes.find(row=>row.key===origin.classKey);
  const knownWarlockRitual=ritual&&chosen?.classId==='warlock'&&origin.state==='known'&&
-  bookInvocation==='book-of-ancient-secrets';
+  bookInvocation===BOOK_RITUAL_GRANT;
  const allowed=ritual
   ? knownWarlockRitual||ritualStates.get(chosen?.classId)?.has(origin.state)||isPactRitualOrigin(origin,chosen?.classId)
   : castableStates.has(origin.state);
