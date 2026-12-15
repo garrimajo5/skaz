@@ -2271,13 +2271,24 @@ test('the Desert Circle keeps its off-list ritual, own ability and preparation a
  assert.equal(preparation(saved).alwaysPrepared,2);
  assert.equal(preparation(saved).ordinaryPrepared,0);
  assert.ok(!readMulticlassGraph(db,characterId).spells.some(row=>row.sourceKey===source.sourceKey));
+ const raised=view.raiseMulticlass(raiseRequest(view,{classKey,choice:{kind:'manual'}}));
+ assert.equal(raised.multiclassRaise.classLevel,4);
+ assert.equal(raised.advancement.level,3);
+ assert.equal(preparation(raised).alwaysPrepared,2);
+ const currentRitual=quote(raised);
+ assert.equal(currentRitual.plan.mode,'ritual');
+ assert.equal(currentRitual.source.proficiency,3);
  const exported=view.exportActive('with-multiclass');
  assert.equal(exported.schemaVersion,7);
  const restored=view.importActive(mutation(view,{destination:'new-campaign',file:exported}));
- assert.deepEqual(restored.multiclassProfile.spellSources,saved.multiclassProfile.spellSources);
+ assert.deepEqual(restored.multiclassProfile.spellSources,raised.multiclassProfile.spellSources);
  const fromTransfer=quote(restored);
- assert.deepEqual(fromTransfer.plan,ritual.plan);
- assert.deepEqual(fromTransfer.source,ritual.source);
+ assert.deepEqual(fromTransfer.plan,currentRitual.plan);
+ assert.deepEqual(fromTransfer.source,currentRitual.source);
+ const forged=structuredClone(exported);
+ forged.classGraph.spells.find(row=>row.catalogId===catalogId).legacySubclassPrepared=true;
+ assert.throws(()=>view.importActive(mutation(view,{destination:'new-campaign',file:forged})),{status:422});
+ assert.equal(view.read().revision,restored.revision);
 
  const collision=structuredClone(exported);
  collision.classGraph.spells.find(row=>row.catalogId===catalogId).sourceKey=source.sourceKey;
@@ -2314,19 +2325,26 @@ test('Devotion keeps its oath preparation and Charisma after Paladin enters Wiza
  const {characterId}=context,classId='paladin',classKey='legacy-paladin';
  store.catalog.installBundled({version:store.catalog.previewBundled().version});
  view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:classId,level:2,counters:[]}}));
- const level=previewClassLevel({classId,fromLevel:2,toLevel:3,constitution:templateStats.abilities.con});
- view.advanceCharacter(mutation(view,{characterId,classId,fromLevel:2,hpMethod:'fixed',hpRoll:null,
-  choices:{'paladin:3:subclass':{id:'paladin-devotion'}},reviewedFeatures:level.requiresFeatureReview}));
+ for(let fromLevel=2;fromLevel<17;fromLevel++){
+  const toLevel=fromLevel+1;
+  const level=previewClassLevel({classId,fromLevel,toLevel,constitution:templateStats.abilities.con});
+  const choices={};
+  if(toLevel===3)choices['paladin:3:subclass']={id:'paladin-devotion'};
+  for(const choice of level.choices.filter(row=>row.kind==='ability-score-improvement-or-feat')){
+   choices[choice.id]={increases:{str:2,dex:0,con:0,int:0,wis:0,cha:0}};
+  }
+  view.advanceCharacter(mutation(view,{characterId,classId,fromLevel,hpMethod:'fixed',hpRoll:null,
+   choices,reviewedFeatures:level.requiresFeatureReview}));
+ }
  view.linkMulticlass(mutation(view,{version:1,characterId,classId,confirmed:true}));
  const entered=view.enterMulticlass(entryRequest(view,{classId:'wizard',selections:[]}));
  const sources=entered.multiclassProfile.spellSources.filter(row=>row.classKey===classKey);
  const counts=entered.multiclassProfile.spellPreparation.find(row=>row.classKey===classKey);
- assert.deepEqual(sources.map(row=>row.catalogId).sort(),[
-  'srd51:2014:spell:protection-from-evil-and-good','srd51:2014:spell:sanctuary',
- ]);
- assert.equal(counts.alwaysPrepared,2);
+ assert.equal(sources.length,10);
+ assert.equal(counts.alwaysPrepared,10);
  assert.equal(counts.ordinaryPrepared,0);
- const {catalogId,sourceKey}=sources[0];
+ const {catalogId,sourceKey}=sources.find(row=>row.catalogId==='srd51:2014:spell:commune');
+ assert.equal(entered.spellbook.find(row=>row.catalogId===catalogId).entry.spell.ritual,true);
  const command={version:1,characterId,expectedRevision:entered.revision,catalogId,sourceKey};
  assert.equal(view.multiclassCastPlan(command).source.ability,'cha');
  const restored=view.multiclassCastPlan({...command,ritual:true});
