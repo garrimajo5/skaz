@@ -220,3 +220,46 @@ test('changed choice invalidates late successes and failures while leaving the n
  await rejection;
  f.api.destroy();
 });
+
+test('multiclass writes repeat exact input and acknowledge only the requested class, event and hero',async()=>{
+ const input=JSON.stringify({...q,version:1,classKey:'profile-fighter'});
+ const reply={...saved(),multiclassRaise:{eventKey:q.mutationId,classKey:'profile-fighter',
+  classLevel:4,characterLevel:7,review:{choice:'manual'}}};
+ const writes=[];
+ const f=fixture(async(path,options)=>{
+  writes.push({path,body:options.body});
+  return Response.json({...reply,replayed:writes.length>1,revision:7+writes.length});
+ });
+ assert.equal((await f.api.sendMulticlass(input,'raise')).replayed,false);
+ assert.equal((await f.api.sendMulticlass(input,'raise')).replayed,true);
+ assert.deepEqual(writes,Array(2).fill({path:'/api/class-advancement/multiclass-raise',body:input}));
+ await assert.rejects(f.api.sendMulticlass(JSON.stringify({...q,version:1,characterId:'foreign'}),'raise'),/герой/);
+ assert.equal(writes.length,2);
+ f.api.destroy();
+
+ for(const modify of [
+  value=>value.context.characterId='foreign',
+  value=>value.affectedContext.characterId='foreign',
+  value=>value.multiclassRaise.eventKey='different-mutation',
+  value=>value.multiclassRaise.classKey='different-class',
+  value=>value.multiclassRaise.classLevel=0,
+  value=>value.revision=2,
+ ]){
+  const payload=structuredClone(reply);
+  modify(payload);
+  const bad=fixture(async()=>Response.json(payload));
+  await assert.rejects(bad.api.sendMulticlass(input,'raise'),/Повтори ту же команду/);
+  bad.api.destroy();
+ }
+});
+
+test('manual HP preview retains a validated entry selection and refuses options from a different class',async()=>{
+ const reply=multiclassReply(multiclassEnter);
+ reply.plan={mode:'manual',reason:'constitution-unconfirmed',entry:reply.plan.entry};
+ reply.plan.entry.choiceOptions=[{kind:'skill',scope:'class',ids:['athletics']}];
+ const f=fixture(async()=>Response.json(reply));
+ assert.deepEqual(await f.api.multiclassPlan(q.expectedRevision,multiclassEnter),reply);
+ reply.plan.entry.choiceOptions[0].ids=[null];
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassEnter),/полный план/);
+ f.api.destroy();
+});

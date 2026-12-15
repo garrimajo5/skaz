@@ -479,7 +479,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           markMulticlassStorage(db);
           return current.state;
         },'multiclass-legacy-link');
-        return {...result,multiclassLink:{version:1,classKey:legacyMulticlassClassKey(payload.classId),classId:payload.classId}};
+        return {...result,multiclassLink:{version:1,mutationId:payload.mutationId,
+          classKey:legacyMulticlassClassKey(payload.classId),classId:payload.classId}};
       },
       confirmMulticlass: request => {
         const payload=validateMulticlassBaseline(request);

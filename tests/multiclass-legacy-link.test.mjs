@@ -110,7 +110,7 @@ test('protected link copies the recorded steps once and guards legacy commands a
  const saved=await call();
  assert.equal(saved.status,200,await saved.clone().text());
  const reply=await saved.json();
- assert.deepEqual(reply.multiclassLink,{version:1,classKey:'legacy-fighter',classId:'fighter'});
+ assert.deepEqual(reply.multiclassLink,{version:1,mutationId:request.mutationId,classKey:'legacy-fighter',classId:'fighter'});
  assert.equal(reply.revision,before.revision+1);
  assert.deepEqual(reply.affectedContext,context);
  const retry=await call();
@@ -875,6 +875,29 @@ test('a protected manual sheet confirms class levels, can correct an unrecorded 
  assert.equal(raised.characterSheet.level,10);
  assert.equal((await call(confirm([wizard,artificer]))).status,409);
  assert.equal(view.read().multiclassProfile.classes.find(row=>row.classId==='wizard').level,7);
+
+ const client=createContext({AbortController,AbortSignal,URLSearchParams});
+ runInContext(readFileSync(new URL('../client/class-advancement-transport.js',import.meta.url),'utf8'),client);
+ const transport=runInContext('SkazClassAdvancementTransport',client).create({
+  scope:{identity:player,viewId:windowName,characterId},isCurrent:()=>true,
+  request:(path,opts)=>fetch('http://127.0.0.1:'+app.address().port+path,
+   {...opts,headers:{...opts.headers,Origin:publicOrigin,Cookie:'__Host-skaz-session='+token}}),
+ });
+ after.push(()=>transport.destroy());
+ const confirmed=await transport.sendMulticlass(JSON.stringify(correction),'confirm');
+ assert.equal(confirmed.replayed,true);
+ assert.equal(confirmed.multiclassConfirmation.mutationId,correction.mutationId);
+ const entry=await transport.multiclassPlan(confirmed.revision,{kind:'enter',classId:'bard'});
+ assert.equal(entry.plan.entry.choiceOptions.find(row=>row.kind==='instrument').ids.includes('lute'),true);
+ const newBard=JSON.stringify(entryRequest(view));
+ const bard=await transport.sendMulticlass(newBard,'enter');
+ assert.equal(bard.multiclassEntry.classLevel,1);
+ assert.equal(bard.multiclassEntry.characterLevel,11);
+ assert.equal((await transport.sendMulticlass(newBard,'enter')).replayed,true);
+ const next=JSON.stringify(raiseRequest(view,{classKey:bard.multiclassEntry.classKey,choice:{kind:'manual'}}));
+ const advanced=await transport.sendMulticlass(next,'raise');
+ assert.equal(advanced.multiclassRaise.classLevel,2);
+ assert.equal(advanced.multiclassRaise.characterLevel,12);
 });
 
 function sqliteFailure(db,enabled) {
