@@ -2737,6 +2737,7 @@ test('Natural Recovery preserves its class source, shared slots, rest boundary a
   data=>data.schemaVersion=19,
   data=>delete data.classGraph.eventReviews.find(row=>row.review.nativeNaturalRecovery).review.nativeNaturalRecovery,
   data=>data.naturalRecoveries.find(row=>row.mutationId===together.mutationId).slots[0].before=1,
+  data=>data.naturalRecoveries.find(row=>row.mutationId===together.mutationId).slots[0].counterId=pact.id,
  ]){
   const modified=structuredClone(file);
   edit(modified);

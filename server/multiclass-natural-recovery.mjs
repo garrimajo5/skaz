@@ -130,8 +130,8 @@ export function normalizeNaturalRecoveryHistory(records,graph,advancement){
      !integer(slot.circle,1,9)||!integer(slot.maximum,1,maximumSlots[slot.circle-1])||
      !integer(slot.before,0,slot.maximum-1)||!integer(slot.after,slot.before+1,slot.maximum))||
     !distinct(record.slots,'counterId')||!distinct(record.slots,'circle')||
-    record.slots.some(slot=>earlier.some(prior=>prior.counterId===slot.counterId&&
-     (prior.after!==slot.before||prior.circle!==slot.circle||prior.maximum!==slot.maximum)))||
+    record.slots.some(slot=>earlier.some(prior=>(prior.counterId===slot.counterId||prior.circle===slot.circle)&&
+     (prior.counterId!==slot.counterId||prior.after!==slot.before||prior.circle!==slot.circle||prior.maximum!==slot.maximum)))||
     !isDeepStrictEqual(record.warnings,recoveryWarnings(record))){
    throw new Error('Invalid Natural Recovery record');
   }
