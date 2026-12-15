@@ -3,7 +3,7 @@ import {
  applyAbilityScoreIncreases, classProgression, previewAdvancementHitPoints, previewClassLevel, recognizedSheetClass,
 } from './class-progression.mjs';
 import { previewMulticlassEntry } from './multiclass-entry.mjs';
-import { previewArtificerWizardStep, previewSpellcastingLevels, wizardBookChoice } from './multiclass-spellcasting.mjs';
+import { previewPreparationChange, previewSpellcastingLevels, wizardBookChoice } from './multiclass-spellcasting.mjs';
 
 const artificerAsiLevels=new Set([4,8,12,16,19]); // Tasha's, Artificer class table.
 const asiKind='ability-score-improvement-or-feat';
@@ -82,20 +82,14 @@ export function previewMulticlassAdvancement({
  const hitPoints=previewAdvancementHitPoints({
   hitDie,characterLevel,constitution:abilities.con,previousConstitution:baseAbilityScores.con,hpMethod,hpRoll,
  });
- const pair=existing&&classes.length===2&&spellSources!==null?
-  previewArtificerWizardStep({
-   classes,selectedKey:existing.key,intelligence:baseAbilityScores.int,nextIntelligence:abilities.int,constitution:abilities.con,spellSources,
-  }):null;
+ const preparation=previewPreparationChange(classes,nextClasses,spellSources,baseAbilityScores,abilities);
  return {
   mode:'review',classId,classKey:existing?.key??null,classLevel,
   characterLevel:{before:characterLevel,after:characterLevel+1},
   proficiency:{before:ProfileRules.proficiency(characterLevel),after:ProfileRules.proficiency(characterLevel+1)},
   entry,hitPoints,featChoice,
   ...(abilityIncreases!==null?{updatedAbilities:abilities}:{}),
-  spellcasting:pair?{
-   before:{shared:pair.before.shared,classCircles:pair.before.classCircles,pact:pair.before.pact},
-   after:{shared:pair.after.shared,classCircles:pair.after.classCircles,pact:pair.after.pact},
-  }:{before:previewSpellcastingLevels(classes),after:previewSpellcastingLevels(nextClasses)},
-  spellChoices:pair||bookChoice?{preparation:pair?{before:pair.before.preparation,after:pair.after.preparation}:null,bookChoice}:null,
+  spellcasting:{before:previewSpellcastingLevels(classes),after:previewSpellcastingLevels(nextClasses)},
+  spellChoices:preparation||bookChoice?{preparation,bookChoice}:null,
  };
 }
