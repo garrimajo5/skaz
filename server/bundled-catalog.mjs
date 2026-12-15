@@ -182,6 +182,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-frozen-sick-salsvault-access.json',
     'legacy-2014-frozen-sick-salsvault-traps.json',
     'legacy-2014-frozen-sick-croaker-cave-hazards.json',
+    'legacy-2014-frozen-sick-croaker-common.json',
     'legacy-2014-frozen-sick-salsvault-rooms.json',
     'legacy-2014-frozen-sick-ferol-cure.json',
     'legacy-2014-frozen-sick-salsvault-office-library.json',

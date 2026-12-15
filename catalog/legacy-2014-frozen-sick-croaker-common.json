@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-croaker-cave-terrain",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Стены и освещение Пещеры Квакуна",
+        "en": "Croaker Cave Walls and Lighting"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#CroakerCaveFeatures",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), Croaker Cave Features и C1 · Entrance Pool, сверено 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Самостоятельное русское изложение открытых правил издателя. Для глубоких бассейнов действует отдельная карточка."
+      },
+      "text": "В пещерах от пола до потолка 10 футов, а под сталактитами остаётся 8 футов свободного пространства. Чтобы взобраться по неровной стене, нужна успешная проверка Силы (Атлетика) СЛ 12.\n\nВнутри нет источников света, кроме пещеры Хулил (C6). Обитатели ориентируются с помощью тёмного зрения. У входного бассейна C1 бывает тусклый свет днём и ясной лунной ночью.",
+      "links": [
+        "srd51:2014:mechanic:ability-checks",
+        "srd51:2014:mechanic:darkvision",
+        "legacy:2014:mechanic:wildemount-frozen-sick-croaker-pools",
+        "legacy:2014:mechanic:wildemount-frozen-sick-hulil-cavern-campfire"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Высота 10 футов, под сталактитами свободно 8 футов.",
+          "Подъём по стене: Сила (Атлетика) СЛ 12.",
+          "C6 имеет источник света, C1 получает слабый свет снаружи при указанных условиях."
+        ]
+      }
+    }
+  ]
+}
