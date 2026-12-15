@@ -8,7 +8,8 @@ import { test } from 'node:test';
 import { createContext, runInContext } from 'node:vm';
 import { createApp } from '../server/app.mjs';
 import Casting from '../client/casting.js';
-import { FIND_FAMILIAR_ID } from '../server/class-pacts.mjs';
+import { FIND_FAMILIAR_ID, pactCantripOptions } from '../server/class-pacts.mjs';
+import { initialRitualOptions } from '../server/class-rituals.mjs';
 import { openStore } from '../server/store.mjs';
 import { templateStats } from '../server/character-stats.mjs';
 import { previewClassLevel, spellChoiceOptions } from '../server/class-progression.mjs';
@@ -1231,7 +1232,7 @@ test('protected Wizard learning is atomic, keeps other classes and transfers its
  }finally{safe.close();}
 });
 
-function legacyWarlock(t,pact,level){
+function legacyWarlock(t,pact,level,{replaceBook=false,knownRitual=null}={}){
  const fixture=configure(t,{legacy:false});
  const {store,view,context}=fixture,characterId=context.characterId;
  store.catalog.installBundled({version:store.catalog.previewBundled().version});
@@ -1240,14 +1241,17 @@ function legacyWarlock(t,pact,level){
   abilities:{...templateStats.abilities,int:14,cha:16,con:12}}}));
  const selections={
   2:{'warlock:2:invocations':['armor-of-shadows','eldritch-sight']},
-  3:{'warlock:3:pact-boon':{id:pact,cantrips:[]}},
+  3:{'warlock:3:pact-boon':{id:pact,cantrips:pact==='tome'?pactCantripOptions().slice(0,3).map(row=>row.spellId):[]},
+    ...(pact==='tome'?{'warlock:3:replace-invocation':{remove:'armor-of-shadows',
+     add:{id:'book-of-ancient-secrets',rituals:initialRitualOptions().slice(0,2).map(row=>row.id)}}}:{})},
   4:{'warlock:4:cantrips':['srd51:2014:spell:eldritch-blast'],
+    ...(replaceBook?{'warlock:4:replace-invocation':{remove:'book-of-ancient-secrets',add:'armor-of-shadows'}}:{}),
     'warlock:4:ability-score-improvement-or-feat':{increases:{str:0,dex:0,con:0,int:0,wis:0,cha:2}}},
  };
  for(let to=2;to<=level;to++){
   const plan=previewClassLevel({classId:'warlock',fromLevel:to-1,toLevel:to,constitution:12});
   const knownIds=view.read().spellbook.map(row=>row.catalogId);
-  const known=spellChoiceOptions('warlock',to,'known-spells',{knownIds})[0].spellId;
+  const known=to===2&&knownRitual?knownRitual:spellChoiceOptions('warlock',to,'known-spells',{knownIds})[0].spellId;
   view.advanceCharacter(mutation(view,{characterId,classId:'warlock',fromLevel:to-1,hpMethod:'fixed',hpRoll:null,
     choices:{...selections[to],['warlock:'+to+':known-spells']:[known]},reviewedFeatures:plan.requiresFeatureReview}));
  }
@@ -1331,6 +1335,111 @@ test('a linked Pact of the Chain grants only its own verified familiar ritual so
  assert.deepEqual((await fromMixed.json()).source,proof);
  assert.ok(view.exportActive('with-multiclass').classGraph.spells.some(row=>
   row.sourceKey===grant.sourceKey&&row.classKey===wizard.key));
+});
+
+test('a linked Pact of the Tome casts its verified book rituals without learning them or spending slots',async t=>{
+ const knownRitual='srd51:2014:spell:illusory-script';
+ const {store,view,context,after,db}=legacyWarlock(t,'tome',3,{knownRitual});
+ const {characterId}=context;
+ const knownSource=view.saveMulticlassSpellSource(mutation(view,{version:1,characterId,catalogId:knownRitual,
+  classKey:'legacy-warlock',sourceKey:null,state:'known'})).multiclassSpellSource.sourceKey;
+ const before=view.read(),grants=before.multiclassProfile.ritualGrants;
+ assert.deepEqual(grants.map(row=>row.catalogId),initialRitualOptions().slice(0,2).map(row=>row.id));
+ const {catalogId,sourceKey}=grants[0];
+ assert.deepEqual(grants[0],{catalogId,sourceKey:'legacy-book-of-ancient-secrets',
+  classKey:'legacy-warlock',grant:'book-of-ancient-secrets',requiresBook:true});
+ assert.ok(!before.spellbook.some(row=>row.catalogId===catalogId));
+
+ const token=randomUUID().replaceAll('-','').repeat(2);
+ const authenticate=value=>value===token?player:null,publicOrigin='https://multiclass-tome.invalid';
+ const app=createApp(store,{publicOrigin,individualWrites:true,classAdvancement:true,
+  sessions:{authenticate,check:authenticate,login(){},logout(){}}});
+ await new Promise((resolve,reject)=>{
+  app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+ });
+ after.push(async()=>{
+  app.closeAllConnections();
+  await new Promise(resolve=>app.close(resolve));
+ });
+ const call=(path,body,authenticateRequest=true)=>fetch('http://127.0.0.1:'+app.address().port+'/api/resources/'+path,{
+  method:body?'POST':'GET',...(body?{body:JSON.stringify(body)}:{}),
+  headers:{Origin:publicOrigin,'Content-Type':'application/json','X-Skaz-View':windowName,'X-Skaz-Identity':player,
+   'X-Skaz-Client':'local-v1',...(authenticateRequest?{Cookie:'__Host-skaz-session='+token}:{})},
+ });
+ const planPath=(snapshot=before,extra={})=>'multiclass-cast?'+new URLSearchParams({
+  version:'1',characterId:snapshot.context.characterId,expectedRevision:String(snapshot.revision),
+  catalogId,sourceKey,...extra,
+ });
+ const inHand={mode:'ritual',bookInHand:'true'};
+ assert.equal((await call(planPath(before,inHand),undefined,false)).status,401);
+ assert.equal((await call(planPath(before,{mode:'ritual',bookInHand:'1'}))).status,422);
+ assert.equal((await call(planPath(before,{bookInHand:'true'}))).status,422);
+ assert.equal((await (await call(planPath())).json()).plan.mode,'manual');
+ const known=await (await call(planPath(before,{mode:'ritual',catalogId:knownRitual,sourceKey:knownSource}))).json();
+ assert.equal(known.plan.mode,'ritual');
+ assert.equal(known.source.ability,'cha');
+ assert.equal(known.ritualEntry,undefined);
+ for(const extra of [{mode:'ritual'},{mode:'ritual',bookInHand:'false'}]){
+  const missingBook=await (await call(planPath(before,extra))).json();
+  assert.equal(missingBook.plan.notice,'book-in-hand-unconfirmed');
+  assert.equal(missingBook.ritualEntry,undefined);
+ }
+ const anotherRitual=initialRitualOptions()[2].id;
+ assert.equal((await (await call(planPath(before,{...inHand,catalogId:anotherRitual}))).json()).plan.mode,'manual');
+ const quote=await call(planPath(before,inHand));
+ assert.equal(quote.status,200,await quote.clone().text());
+ const {plan,source,ritualEntry}=await quote.json();
+ assert.equal(plan.mode,'ritual');
+ assert.equal(source.ability,'cha');
+ assert.equal(source.grant,'book-of-ancient-secrets');
+ assert.equal(ritualEntry.id,catalogId);
+ assert.deepEqual(plan.ritual,{extraMinutes:10,cost:{kind:'ritual',level:1}});
+ assert.throws(()=>Casting.prepare(before,catalogId,{kind:'counter',counterId:'test-counter',level:1},ritualEntry),
+  /Нужно сохранённое заклинание/);
+
+ const prepared=Casting.prepare(before,catalogId,plan.ritual.cost,ritualEntry);
+ const command=mutation(view,{context:before.context,resource:{kind:'cast',operation:'cast',command:prepared,
+  classSource:sourceKey,bookInHand:true},delta:1,before:prepared.before,maximum:prepared.maximum});
+ const noBook=structuredClone(command);
+ delete noBook.resource.bookInHand;
+ assert.equal((await call('change',noBook)).status,409);
+ assert.equal((await call('change',{...command,resource:{...command.resource,bookInHand:false}})).status,409);
+ assert.deepEqual(view.read(),before);
+ const completed=await call('change',command);
+ assert.equal(completed.status,200,await completed.clone().text());
+ const saved=await completed.json();
+ assert.deepEqual(saved.resourceReceipt.castingOrigin,{source,pool:null,circle:1,mode:'ritual'});
+ assert.deepEqual(saved.characterSheet.counters,before.characterSheet.counters);
+ assert.deepEqual(saved.spellbook,before.spellbook);
+ const replay=await (await call('change',command)).json();
+ assert.equal(replay.replayed,true);
+ assert.deepEqual(replay.resourceReceipt,saved.resourceReceipt);
+ view.undoResource(mutation(view,{characterId,targetMutationId:command.mutationId}));
+ assert.deepEqual(view.read().state,{...before.state,concentrationChecks:before.state.concentrationChecks??[]});
+
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,7);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(restored.multiclassProfile.ritualGrants,grants);
+ assert.equal((await (await call(planPath(restored,inHand))).json()).source.ability,'cha');
+ const altered={...ritualEntry,name:{...ritualEntry.name,ru:'Личная версия ритуала'}};
+ view.setSpell(mutation(view,{characterId:restored.context.characterId,catalogId,status:'known'}));
+ db.prepare('UPDATE character_spells SET entry_json=? WHERE character_id=? AND catalog_id=?')
+  .run(JSON.stringify(altered),restored.context.characterId,catalogId);
+ const withPersonal=view.read();
+ assert.equal((await (await call(planPath(withPersonal,inHand))).json()).plan.notice,'spell-card-unconfirmed');
+ assert.ok(withPersonal.spellbook.some(row=>row.entry.name.ru===altered.name.ru));
+ view.setSpell(mutation(view,{characterId:restored.context.characterId,catalogId,status:'remove'}));
+
+ const raised=view.raiseMulticlass(raiseRequest(view,{classKey:'legacy-warlock',choice:{kind:'manual'}}));
+ assert.equal(raised.advancement.level,3);
+ assert.equal(raised.multiclassProfile.ritualGrants,undefined);
+ assert.equal((await (await call(planPath(raised,inHand))).json()).plan.mode,'manual');
+});
+
+test('replacing the Book of Ancient Secrets removes its former ritual origins',t=>{
+ const {view}=legacyWarlock(t,'tome',4,{replaceBook:true});
+ assert.equal(view.read().multiclassProfile.ritualGrants,undefined);
 });
 
 test('a linked Warlock 4 ledger does not prove which invocation will be available at Warlock 5',t=>{

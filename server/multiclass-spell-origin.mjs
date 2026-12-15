@@ -1,6 +1,6 @@
 import ProfileRules from '../client/profile-rules.js';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
-import { isChainRitualOrigin } from './multiclass-pact-rituals.mjs';
+import { isPactRitualOrigin } from './multiclass-pact-rituals.mjs';
 
 const castableStates=new Set(['known','prepared','always-prepared']);
 const preparedRitualStates=new Set(['prepared','always-prepared']);
@@ -22,11 +22,11 @@ const validOverride=(value,min,max)=>value==null||Number.isSafeInteger(value)&&v
  *  classes: readonly {key:string,classId:string,level:number|null,confirmed:number,subclassId?:string|null}[],
  *  characterLevel:number|null,
  *  sources:readonly {key:string,classKey:string|null,catalogId:string,state:string,confirmed:number,
- *   dcOverride?:number|null,attackOverride?:number|null}[],
- *  catalogId:string, sourceKey:string, ritual?:boolean,
+ *   dcOverride?:number|null,attackOverride?:number|null,grant?:string,requiresBook?:boolean}[],
+ *  catalogId:string, sourceKey:string, ritual?:boolean, bookInvocation?:string,
  * }} input
  */
-export function resolveClassSpellOrigin({classes,characterLevel,sources,catalogId,sourceKey,ritual=false}){
+export function resolveClassSpellOrigin({classes,characterLevel,sources,catalogId,sourceKey,ritual=false,bookInvocation}){
  if(!isKey(sourceKey)||!isKey(catalogId)||!Array.isArray(classes)||!Array.isArray(sources)||
     [...classes].some(row=>!isKey(row?.key)||row.confirmed!==1||!Number.isSafeInteger(row.level)||row.level<1||row.level>20)||
     !uniqueKeys(classes)||
@@ -40,12 +40,14 @@ export function resolveClassSpellOrigin({classes,characterLevel,sources,catalogI
  if(!origin||origin.confirmed!==1||
     !validOverride(origin.dcOverride,0,100)||!validOverride(origin.attackOverride,-20,40))return null;
  const chosen=classes.find(row=>row.key===origin.classKey);
+ const knownWarlockRitual=ritual&&chosen?.classId==='warlock'&&origin.state==='known'&&
+  bookInvocation==='book-of-ancient-secrets';
  const allowed=ritual
-  ? ritualStates.get(chosen?.classId)?.has(origin.state)||isChainRitualOrigin(origin,chosen?.classId)
+  ? knownWarlockRitual||ritualStates.get(chosen?.classId)?.has(origin.state)||isPactRitualOrigin(origin,chosen?.classId)
   : castableStates.has(origin.state);
  const ability=allowed&&chosen&&classSpellcastingFacts(chosen)?.ability;
  if(!ability)return null;
- return {origin,chosen,ability};
+ return {origin:knownWarlockRitual?{...origin,grant:bookInvocation}:origin,chosen,ability};
 }
 
 /**
