@@ -24,7 +24,8 @@ import {projectMulticlassRest,validateMulticlassRest,restCharacterSheet,multicla
 import {applyArcaneRecovery,arcaneRecoveryHistoryLimit} from './multiclass-arcane-recovery.mjs';
 import {baselineGraph,isEditableMulticlassBaseline,validateMulticlassBaseline} from './multiclass-baseline.mjs';
 import {confirmSlotBinding,multiclassSlotWarnings,readSlotCounterReconciliation,reconcileSlotCounter,validateMulticlassSlotBinding} from './multiclass-slot-binding.mjs';
-import {classSpellSourceKey,checkMulticlassSpellSettings,prepareMulticlassSpellAgreement,projectClassSpellSettings,validateMulticlassSpellSettings} from './multiclass-spell-settings.mjs';
+import {classSpellSourceKey,checkMulticlassSpellSettings,prepareMulticlassSpellAgreement,projectClassSpellSettings,
+ usesSpellListAgreements,validateMulticlassSpellSettings} from './multiclass-spell-settings.mjs';
 import {multiclassTransferApp,multiclassCatalogRoots,multiclassTransferPackage,parseMulticlassTransfer,reviewNeedsClassLearningFormat,validateMulticlassEventReview} from './multiclass-transfer.mjs';
 import {validateResourceCommand,applyResourceCommand} from './resource-operations.mjs';
 import {setupResourceHistory,recordResource,inverseResource,historyDetail,independentResourcesSince,resourceReceipt} from './resource-history.mjs';
@@ -565,12 +566,14 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             setSpell(db,{characterId:id,catalogId:payload.catalogId,status},payload.mutationId,id);
           }
           writeMulticlassSpellSource(db,id,{...payload,sourceKey});
+          let agreement=null;
           if(Object.hasOwn(payload,'agreement')) {
             const next={...current,spellbook:readSpellbook(db,id)};
-            const agreement=prepareMulticlassSpellAgreement(next,readMulticlassGraph(db,id),payload);
+            agreement=prepareMulticlassSpellAgreement(next,readMulticlassGraph(db,id),payload);
             writeMulticlassSpellAgreement(db,id,{catalogId:payload.catalogId,sourceKey},agreement);
           }
-          markMulticlassStorage(db,{withSpellAgreements:!!payload.agreement,withExpandedSpecialtySpells:!!payload.specialtyId});
+          markMulticlassStorage(db,{withSpellAgreements:!!agreement,withExpandedSpecialtySpells:!!payload.specialtyId,
+            withSpellListAgreements:!!agreement&&usesSpellListAgreements([{agreement}])});
           return current.state;
         },'multiclass-spell-source');
         const {mutationId,catalogId,classKey,state}=payload;
@@ -900,7 +903,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             withArcaneRecovery:!!classGraph.arcaneRecoveries?.length,
             withClassLearning:classGraph.eventReviews?.some(({review})=>reviewNeedsClassLearningFormat(review)),
             withArtificerSpecialty:usesArtificerSpecialty(classGraph),withArtificerStep:usesArtificerSpecialtyStep(classGraph),
-            withExpandedSpecialtySpells:usesExpandedSpecialtySpells(classGraph)});
+            withExpandedSpecialtySpells:usesExpandedSpecialtySpells(classGraph),
+            withSpellListAgreements:usesSpellListAgreements(classGraph.spellAgreements)});
         }
         return read().state;
       }, 'import-active',undefined,withArt?context=>personalArt.importCharacter({characterId:context.characterId,mutationId:request.mutationId,expectedRevisions:Object.fromEntries(parsed.art.map(entry=>[entry.catalogId,0])),bundle:request.file.personalArt}):undefined);
