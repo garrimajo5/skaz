@@ -382,6 +382,12 @@ const SkazClassAdvancementTransport=(()=>{
      throw Error(incompletePlanMessage);
     }
     if (plan?.mode === 'manual' && hasText(plan.reason)) {
+     if(plan.featChoice!==undefined||plan.featOptions!==undefined){
+      if(kind!=='raise'||plan.reason!=='constitution-unconfirmed'||plan.classKey!==classKey||!hasText(plan.classId)||
+        !progressionStep(plan.classLevel,1)||!usableChoice(plan.featChoice)||
+        plan.featChoice.kind!=='ability-score-improvement-or-feat'||
+        !usableMulticlassFeatOptions(plan.featOptions,plan.featChoice))throw Error(incompletePlanMessage);
+     }
      if(plan.entry!==undefined&&(kind!=='enter'||!usableEntry(plan.entry,classId)))throw Error(incompletePlanMessage);
      if(plan.spellChoices!==undefined){
       if(!objectRecord(plan.spellChoices))throw Error(incompletePlanMessage);

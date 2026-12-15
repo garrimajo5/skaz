@@ -120,8 +120,8 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
    plan.nativeSubclass.warnings=plan.nativeSubclass.warnings.filter(code=>code!==manualSubclassSpellWarning);
   }
  }
+ if(plan.featChoice&&lookupFeat)plan.featOptions=multiclassFeatOptions(snapshot,lookupFeat);
  if(plan.mode==='review'){
-  if(plan.featChoice&&lookupFeat)plan.featOptions=multiclassFeatOptions(snapshot,lookupFeat);
   const knowledgeBefore=projectArchetypeKnowledge(classes,spellSources);
   const knowledgeAfter=projectArchetypeKnowledge(nextClasses,nextSpellSources);
   if(knowledgeBefore.length||knowledgeAfter.length){
