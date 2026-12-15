@@ -270,9 +270,15 @@ test('protected casts and rests use independent pools through the ordinary resou
     const saved=await completed.json();
     assert.deepEqual(saved.resourceReceipt.castingOrigin,{source:quote.source,pool:null,circle:1,mode:'ritual'});
     assert.equal(saved.resourceReceipt.casting.cost,null);
+    assert.deepEqual(saved.resourceReceipt.resource,input.resource);
+    const stored=JSON.parse(sqlite.prepare('SELECT data_json FROM resource_changes WHERE mutation_id=?').get(input.mutationId).data_json);
+    assert.equal(stored.resource.command.cost,null);
+    assert.deepEqual(stored.castingOrigin,saved.resourceReceipt.castingOrigin);
     assert.deepEqual(saved.characterSheet.counters,before.characterSheet.counters);
     assert.equal(saved.state.concentration,card.name.ru);
-    assert.equal((await (await request('change',input)).json()).replayed,true);
+    const replay=await (await request('change',input)).json();
+    assert.equal(replay.replayed,true);
+    assert.deepEqual(replay.resourceReceipt,saved.resourceReceipt);
     const undo=await request('undo',command(view,{characterId:active.characterId,targetMutationId:input.mutationId}));
     assert.equal(undo.status,200,await undo.clone().text());
     assert.deepEqual(view.read().characterSheet.counters,before.characterSheet.counters);
