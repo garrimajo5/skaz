@@ -189,7 +189,9 @@ export function createUserReader(db, access, userId, clientViewId, createView, g
     catch(error) { db.exec('ROLLBACK'); throw error; }
   }
   const result={};
-  if(typeof view.linkMulticlass==='function')result.linkMulticlass=disabled;
+  for(const method of ['linkMulticlass','raiseMulticlass']) {
+    if(typeof view[method]==='function')result[method]=disabled;
+  }
   result.permissions=()=>read(()=>permissions(access.membership(userId,active().campaignId),false));
   for (const method of ['read','context','proposals','places','quests','spellbook','inventory']) result[method]=()=>read(()=>view[method]());
   result.inventory=()=>read(()=>({...view.inventory(),undo:null}));
@@ -276,13 +278,14 @@ export function createUserWriter(db, access, userId, clientViewId, createView, g
     } catch(error) {db.exec('ROLLBACK');throw error;}
   };
   const methods=['bindClassResources','advanceCharacter','undoResource','changeResource','update','createCampaign','selectContext','startSession','createCharacter','importActive','createProposal','decideProposal','savePlace','saveQuest','saveCampaignPerson','setSpell','saveCharacterStats','saveCharacterSheet','changeCharacterCounter','changeCharges','addInventory','removeInventory','undoInventory'];
-  if(Object.hasOwn(reader,'linkMulticlass'))methods.push('linkMulticlass');
+  const multiclassMethods=['linkMulticlass','raiseMulticlass'];
+  methods.push(...multiclassMethods.filter(method=>Object.hasOwn(reader,method)));
   for (const method of methods) result[method]=request=>{
     const mutationView=createView(viewId,()=>{},event=>{
       // Revocation is checked inside BEGIN IMMEDIATE, not merely at dispatch.
       if (event.phase !== 'after') {
         const selected=current();
-        if(method==='linkMulticlass'&&selected.characterId!==request?.characterId) {
+        if(multiclassMethods.includes(method)&&selected.characterId!==request?.characterId) {
           throw new AppError(409,'Выбран другой персонаж');
         }
       }

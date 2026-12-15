@@ -5,6 +5,10 @@ const tableNames=[
  'multiclass_feats','multiclass_slot_bindings','multiclass_spell_sources',
 ];
 
+export function hasMulticlassEventSchema(db) {
+ return !!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='multiclass_event_reviews'").get();
+}
+
 export function hasMulticlassSchema(db) {
  const exists=db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name=?");
  return tableNames.every(table=>exists.get(table));
@@ -44,6 +48,12 @@ export function setupMulticlassProfiles(db) {
      CHECK(class_before>=0 AND class_after=class_before+1),
      CHECK(hero_before>=1 AND hero_after=hero_before+1)
    ) STRICT;
+   CREATE TABLE IF NOT EXISTS multiclass_event_reviews (
+     character_id TEXT NOT NULL, event_key TEXT NOT NULL,
+     review_json TEXT NOT NULL CHECK(json_valid(review_json)),
+     PRIMARY KEY(character_id,event_key),
+     FOREIGN KEY(character_id,event_key) REFERENCES multiclass_events(character_id,event_key)
+   ) STRICT;
    CREATE TABLE IF NOT EXISTS multiclass_feats (
      character_id TEXT NOT NULL, event_key TEXT NOT NULL, origin_json TEXT NOT NULL CHECK(json_valid(origin_json)),
      PRIMARY KEY(character_id,event_key),
@@ -80,9 +90,13 @@ export function readMulticlassGraph(db,characterId) {
  const subclasses=all('SELECT class_key AS classKey,subclass_id AS subclassId,origin FROM multiclass_subclasses WHERE character_id=? ORDER BY class_key');
  const slotBindings=all('SELECT pool,circle,counter_id AS counterId FROM multiclass_slot_bindings WHERE character_id=? ORDER BY pool,circle');
  const [origin]=all('SELECT first_class_key AS classKey FROM multiclass_origin WHERE character_id=?');
+ const eventReviews=hasMulticlassEventSchema(db)?
+  all('SELECT event_key AS eventKey,review_json AS review FROM multiclass_event_reviews WHERE character_id=? ORDER BY event_key')
+   .map(({eventKey,review})=>({eventKey,review:JSON.parse(review)})):[];
  return {
   ...(subclasses.length?{subclasses}:{}),
   ...(slotBindings.length?{slotBindings}:{}),
+  ...(eventReviews.length?{eventReviews}:{}),
   classes:all(`SELECT class_key AS key, class_id AS classId, manual_name AS manualName,
    class_level AS level, confirmed FROM multiclass_classes WHERE character_id=? ORDER BY class_key`),
   firstClassKey:origin?.classKey??null,
@@ -128,5 +142,27 @@ export function writeMulticlassGraph(db,characterId,graph) {
   events.run(characterId,row.key,row.classKey,row.classBefore,row.classAfter,row.heroBefore,row.heroAfter);
  }
  for(const row of graph.feats)feats.run(characterId,row.eventKey,JSON.stringify(row.origin));
+ if(graph.eventReviews?.length) {
+  const review=db.prepare('INSERT INTO multiclass_event_reviews VALUES (?,?,?)');
+  for(const row of graph.eventReviews)review.run(characterId,row.eventKey,JSON.stringify(row.review));
+ }
  for(const row of graph.spells)spells.run(characterId,row.catalogId,row.sourceKey,row.classKey,row.state);
+}
+
+/** Persist a confirmed step in the same transaction as the character and receipt. */
+export function writeMulticlassRaise(db,characterId,event,review,feat) {
+ const result=db.prepare('UPDATE multiclass_classes SET class_level=? WHERE character_id=? AND class_key=? AND class_level=? AND confirmed=1')
+  .run(event.classAfter,characterId,event.classKey,event.classBefore);
+ if(result.changes!==1)return false;
+ db.prepare('INSERT INTO multiclass_events VALUES (?,?,?,?,?,?,?)')
+  .run(characterId,event.key,event.classKey,event.classBefore,event.classAfter,event.heroBefore,event.heroAfter);
+ db.prepare('INSERT INTO multiclass_event_reviews VALUES (?,?,?)').run(characterId,event.key,JSON.stringify(review));
+ if(feat)db.prepare('INSERT INTO multiclass_feats VALUES (?,?,?)').run(characterId,event.key,JSON.stringify(feat));
+ return true;
+}
+
+export function readMulticlassRaiseReceipt(db,characterId,eventKey) {
+ const row=db.prepare('SELECT review_json FROM multiclass_event_reviews WHERE character_id=? AND event_key=?')
+  .get(characterId,eventKey);
+ return row?{eventKey,review:JSON.parse(row.review_json)}:null;
 }

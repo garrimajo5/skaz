@@ -11,12 +11,13 @@ import {validateAdvancementLedger,validateAdvancementSnapshot} from './class-adv
 import {saveCharacterSheet,readCharacterSheet} from './character-sheet.mjs';
 import {saveCharacterStats,readCharacterStats} from './character-stats.mjs';
 import {readSpellbook} from './spellbook.mjs';
-import {hasMulticlassSchema} from './multiclass-profile-store.mjs';
+import {hasMulticlassSchema,hasMulticlassEventSchema} from './multiclass-profile-store.mjs';
 
 export const multiclassStorageVersion=18;
-export function markMulticlassStorage(db) {
- db.prepare('UPDATE class_advancement_schema SET version=? WHERE id=1 AND version<?')
-   .run(multiclassStorageVersion,multiclassStorageVersion);
+export const multiclassReviewStorageVersion=19;
+export function markMulticlassStorage(db,{withReviews=false}={}) {
+ const version=withReviews?multiclassReviewStorageVersion:multiclassStorageVersion;
+ db.prepare('UPDATE class_advancement_schema SET version=? WHERE id=1 AND version<?').run(version,version);
 }
 
 const requiredCapability=ledger=>{
@@ -29,8 +30,9 @@ export function checkAdvancementCompatibility(db,{enabled,multiclassRead=false})
  if(!present.length)return;
  if(present.length!==tables.length)throw new AppError(409,'Неполная схема повышения уровня; нужна совместимая резервная копия');
  const rows=db.prepare('SELECT id,version FROM class_advancement_schema').all();
- if(rows.length!==1||rows[0].id!==1||![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,multiclassStorageVersion].includes(rows[0].version))throw new AppError(409,'Версия повышения уровня не поддерживается');
- if(rows[0].version===multiclassStorageVersion&&(!multiclassRead||!hasMulticlassSchema(db))) {
+ if(rows.length!==1||rows[0].id!==1||![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,multiclassStorageVersion,multiclassReviewStorageVersion].includes(rows[0].version))throw new AppError(409,'Версия повышения уровня не поддерживается');
+ if(rows[0].version>=multiclassStorageVersion&&(!multiclassRead||!hasMulticlassSchema(db)||
+  rows[0].version===multiclassReviewStorageVersion&&!hasMulticlassEventSchema(db))) {
   throw new AppError(409,'В базе есть мультиклассовая история. Нужен совместимый режим чтения и полная схема');
  }
  for(const row of db.prepare('SELECT character_id,ledger_json FROM character_advancement').iterate()){

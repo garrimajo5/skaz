@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { mkdtempSync, rmSync, rmdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, rmdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -10,7 +10,7 @@ import { openStore } from '../server/store.mjs';
 import { templateStats } from '../server/character-stats.mjs';
 import { previewClassLevel } from '../server/class-progression.mjs';
 import { readMulticlassGraph, writeMulticlassGraph } from '../server/multiclass-profile-store.mjs';
-import { parseMulticlassTransfer } from '../server/multiclass-transfer.mjs';
+import { parseMulticlassTransfer, multiclassTransferPackage } from '../server/multiclass-transfer.mjs';
 
 const options={classAdvancement:true,featWrites:true,multiclassRead:true,multiclassWrites:true};
 const player='synthetic-link-owner', other='synthetic-link-other';
@@ -316,4 +316,163 @@ test('portable graph cannot discard an anchored class or replace a confirmed his
  const forecast=view.multiclassPlan({characterId:saved.context.characterId,expectedRevision:saved.revision,
   selection:{kind:'raise',classKey:'legacy-fighter'}});
  assert.deepEqual(forecast.plan.spellcasting.before.shared.slots,Array(9).fill(0));
+});
+
+function preparedMulticlass(t,{nearMaximum=false}={}) {
+ const fixture=configure(t,{legacy:false});
+ const {view,context}=fixture;
+ const wizard=nearMaximum?17:6,artificer=3,level=wizard+artificer;
+ const stats={...templateStats,abilities:{...templateStats.abilities,str:12,con:15,int:17},armorClass:0};
+ view.saveCharacterSheet(mutation(view,{characterId:context.characterId,
+  sheet:{...sheet,className:'Волшебник / Изобретатель',level}}));
+ view.saveCharacterStats(mutation(view,{characterId:context.characterId,stats}));
+ view.update(mutation(view,{label:'Synthetic wounds and temporary HP',
+  state:{...view.read().state,hp:12,maxHp:38,tempHp:4,concentration:'Синтетическое сосредоточение'}}));
+ const graph={classes:[
+  {key:'wizard-class',classId:'wizard',manualName:null,level:wizard,confirmed:1},
+  {key:'artificer-class',classId:'artificer',manualName:null,level:artificer,confirmed:1}],
+  firstClassKey:null,events:[],feats:[],spells:[]};
+ const packageFile=multiclassTransferPackage(view.exportActive(16),graph);
+ const imported=view.importActive(mutation(view,{destination:'new-campaign',file:packageFile}));
+ return {...fixture,hero:imported.context.characterId,graph};
+}
+
+const raiseRequest=(view,fields={})=>mutation(view,{version:1,characterId:view.read().context.characterId,
+ classKey:'artificer-class',hitPoints:{kind:'fixed'},choice:{kind:'abilities',increases:{str:1,con:1}},reviewedManually:true,...fields});
+
+test('raising a recorded class uses the class step and retroactive Constitution, then transfers its evidence',t=>{
+ const {view,db,hero,context,filename}=preparedMulticlass(t);
+ const before=view.read(),command=raiseRequest(view);
+ assert.throws(()=>view.raiseMulticlass({...command,reviewedManually:false}),{status:422});
+ assert.throws(()=>view.raiseMulticlass({...command,characterId:context.characterId}),{status:409});
+ assert.throws(()=>view.raiseMulticlass({...command,expectedRevision:before.revision-1}),{status:409});
+ assert.throws(()=>view.raiseMulticlass({...command,hitPoints:{kind:'roll',value:10}}),{status:422});
+ assert.throws(()=>view.raiseMulticlass({...command,choice:{kind:'abilities',increases:{str:2,con:2}}}),{status:409});
+ assert.deepEqual(view.read(),before);
+ const saved=view.raiseMulticlass(command);
+ assert.equal(saved.revision,before.revision+1);
+ assert.equal(saved.characterSheet.level,10);
+ assert.deepEqual(saved.state,{...before.state,maxHp:55});
+ assert.deepEqual(saved.characterStats.abilities,{...before.characterStats.abilities,str:13,con:16});
+ assert.equal(saved.characterStats.armorClass,0);
+ assert.deepEqual(saved.characterSheet.counters,before.characterSheet.counters);
+ const afterASI=readMulticlassGraph(db,hero);
+ assert.deepEqual(afterASI.classes.map(({classId,level})=>[classId,level]),[['artificer',4],['wizard',6]]);
+ assert.deepEqual(afterASI.events,[{key:command.mutationId,classKey:'artificer-class',
+  classBefore:3,classAfter:4,heroBefore:9,heroAfter:10}]);
+ assert.deepEqual(saved.multiclassRaise.review,{hitPointMethod:'fixed',choice:'abilities',agreedWithGm:false,
+  maximumBefore:38,maximumAfter:55,abilityChanges:[{ability:'str',before:12,after:13},{ability:'con',before:15,after:16}],warnings:[]});
+ assert.equal(marker(db).version,19);
+ assert.equal(view.raiseMulticlass({...command,choice:{kind:'abilities',increases:{con:1,str:1}}}).replayed,true);
+ assert.equal(view.read().revision,saved.revision);
+
+ const bonusFeat={name:'Мастерская на колёсах',agreedWithGm:true};
+ const second=raiseRequest(view,{classKey:'wizard-class',hitPoints:{kind:'manual',maximum:60},choice:{kind:'feat',feat:bonusFeat}});
+ const next=view.raiseMulticlass(second);
+ assert.equal(next.characterSheet.level,11);
+ assert.equal(next.state.maxHp,60);
+ assert.deepEqual(next.multiclassRaise.review.warnings,['feat-outside-class-step']);
+ const graph=readMulticlassGraph(db,hero);
+ assert.deepEqual(graph.feats,[{eventKey:second.mutationId,origin:bonusFeat}]);
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,5);
+ assert.equal(file.classGraph.eventReviews.length,2);
+ const lost=structuredClone(file);
+ lost.classGraph.eventReviews.find(row=>row.eventKey===command.mutationId).review.abilityChanges[0].after=20;
+ assert.throws(()=>parseMulticlassTransfer(lost),/Invalid recorded ability increases/);
+ assert.throws(()=>openStore(filename,{classAdvancement:true}),{status:409});
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(restored.state,next.state);
+ assert.deepEqual(restored.characterStats,next.characterStats);
+ assert.deepEqual(readMulticlassGraph(db,restored.context.characterId),file.classGraph);
+ assert.throws(()=>view.raiseMulticlass(command),{status:409});
+});
+
+test('protected raise rejects unauthorized or stale commands and rolls back a late receipt failure',async t=>{
+ const {store,view,db,hero,context,after}=preparedMulticlass(t);
+ const tokens=new Map([[player,randomUUID().replaceAll('-','').repeat(2)],[other,randomUUID().replaceAll('-','').repeat(2)]]);
+ const auth=token=>[...tokens].find(([,candidate])=>candidate===token)?.[0]??null;
+ const origin='https://multiclass-raise.invalid';
+ const app=createApp(store,{publicOrigin:origin,individualWrites:true,classAdvancement:true,
+  sessions:{authenticate:auth,check:auth,login(){},logout(){}}});
+ await new Promise((resolve,reject)=>{
+  app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+ });
+ after.push(async()=>{
+  app.closeAllConnections();
+  await new Promise(resolve=>app.close(resolve));
+ });
+ const call=(body,user=player)=>fetch('http://127.0.0.1:'+app.address().port+'/api/class-advancement/multiclass-raise',
+  {method:'POST',body:JSON.stringify(body),headers:{Origin:origin,'Content-Type':'application/json',
+   'X-Skaz-View':windowName,'X-Skaz-Identity':user,'X-Skaz-Client':'local-v1',
+   ...(tokens.has(user)?{Cookie:'__Host-skaz-session='+tokens.get(user)}:{})}});
+ const before=view.read(),command=raiseRequest(view);
+ assert.equal((await call(command,'anonymous')).status,401);
+ assert.equal((await call(command,other)).status,409);
+ assert.equal((await call({...command,expectedRevision:before.revision-1})).status,409);
+ assert.equal(marker(db).version,18);
+ db.exec("CREATE TRIGGER stop_multiclass_raise BEFORE INSERT ON user_changes BEGIN SELECT RAISE(ABORT,'synthetic raise receipt failure'); END");
+ assert.equal((await call(command)).status,500);
+ assert.deepEqual(view.read(),before);
+ assert.equal(readMulticlassGraph(db,hero).events.length,0);
+ assert.equal(Object.hasOwn(readMulticlassGraph(db,hero),'eventReviews'),false);
+ assert.equal(marker(db).version,18);
+ assert.equal(db.prepare('SELECT 1 FROM character_sheet_changes WHERE mutation_id=?').get(command.mutationId),undefined);
+ assert.equal(db.prepare('SELECT 1 FROM character_stats_changes WHERE mutation_id=?').get(command.mutationId),undefined);
+ db.exec('DROP TRIGGER stop_multiclass_raise');
+
+ const response=await call(command);
+ assert.equal(response.status,200,await response.clone().text());
+ const saved=await response.json();
+ assert.equal(saved.multiclassRaise.eventKey,command.mutationId);
+ assert.equal(saved.revision,before.revision+1);
+ assert.equal(saved.state.maxHp,55);
+ assert.equal(marker(db).version,19);
+ const repeat=await call(command);
+ assert.equal(repeat.status,200);
+ assert.equal((await repeat.json()).replayed,true);
+ assert.equal(view.read().revision,saved.revision);
+ const otherView=store.forUser(other,windowName);
+ assert.equal(otherView.read().context.characterId,context.characterId);
+ assert.deepEqual(readMulticlassGraph(db,context.characterId).events,[]);
+});
+
+test('manual agreed step beyond twenty stays available without auto-calculating unsupported rules',t=>{
+ const {view,db,hero}=preparedMulticlass(t,{nearMaximum:true});
+ const command=raiseRequest(view,{classKey:'wizard-class',hitPoints:{kind:'manual',maximum:40},
+  choice:{kind:'manual',agreedWithGm:true}});
+ const before=view.read();
+ assert.throws(()=>view.raiseMulticlass({...command,hitPoints:{kind:'fixed'}}),{status:409});
+ const saved=view.raiseMulticlass(command);
+ assert.equal(saved.characterSheet.level,21);
+ assert.deepEqual(saved.state,{...before.state,maxHp:40});
+ assert.deepEqual(saved.multiclassRaise.review.warnings,['character-at-maximum']);
+ assert.equal(saved.multiclassRaise.review.agreedWithGm,true);
+ assert.deepEqual(readMulticlassGraph(db,hero).classes.map(({classId,level})=>[classId,level]),[['artificer',3],['wizard',18]]);
+ assert.equal(view.exportActive('with-multiclass').schemaVersion,5);
+});
+
+test('a linked legacy ledger remains available without applying an incompatible structured raise',t=>{
+ const {view,db,request,context}=configure(t);
+ view.linkMulticlass(request);
+ const before=view.read();
+ const manual=raiseRequest(view,{classKey:'legacy-fighter',hitPoints:{kind:'manual',maximum:45},choice:{kind:'manual'}});
+ assert.throws(()=>view.raiseMulticlass(manual),{status:409});
+ assert.deepEqual(view.read(),before);
+ assert.equal(readMulticlassGraph(db,context.characterId).events.length,1);
+ assert.equal(marker(db).version,18);
+});
+
+test('a known unmet feat ability warns and preserves the confirmed choice',t=>{
+ const {store,view,db,hero}=preparedMulticlass(t);
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ const catalogId='legacy:2014:mechanic:feat-grappler';
+ const featPack=JSON.parse(readFileSync(new URL('../catalog/legacy-2014-phb-feats-first.json',import.meta.url),'utf8'));
+ store.catalog.importEntries(featPack,{apply:true,withBundledLinks:true});
+ const saved=view.raiseMulticlass(raiseRequest(view,{choice:{kind:'feat',feat:{catalogId,agreedWithGm:true}}}));
+ assert.deepEqual(saved.multiclassRaise.review.warnings,['feat-ability-prerequisite']);
+ assert.equal(saved.multiclassRaise.review.agreedWithGm,true);
+ const restored=view.exportActive('with-multiclass');
+ assert.deepEqual(restored.classGraph.feats,readMulticlassGraph(db,hero).feats);
+ assert.ok(restored.game.catalog.entries.some(entry=>entry.id===catalogId));
 });

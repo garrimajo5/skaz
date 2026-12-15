@@ -10,9 +10,10 @@ import {spellLearningMode} from './spell-learning.mjs';
 import {boundSpellSlotCounterIds} from './class-progression.mjs';
 import {buildAdvancementChange,validateAdvancementCommand,validateAdvancementSnapshot,buildResourceBinding,validateResourceBindingCommand} from './class-advancement.mjs';
 import {checkAdvancementCompatibility,setupAdvancement,readAdvancement,persistAdvancement,markMulticlassStorage} from './class-advancement-store.mjs';
-import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph} from './multiclass-profile-store.mjs';
+import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassRaise,readMulticlassRaiseReceipt} from './multiclass-profile-store.mjs';
 import {projectMulticlassPreview} from './multiclass-preview.mjs';
 import {validateMulticlassLegacyLink,buildLegacyMulticlassGraph,legacyMulticlassClassKey} from './multiclass-legacy-link.mjs';
+import {validateMulticlassRaise,buildMulticlassRaise} from './multiclass-raise.mjs';
 import {multiclassTransferApp,multiclassCatalogRoots,multiclassTransferPackage,parseMulticlassTransfer} from './multiclass-transfer.mjs';
 import {validateResourceCommand,applyResourceCommand} from './resource-operations.mjs';
 import {setupResourceHistory,recordResource,inverseResource,historyDetail,independentResourcesSince,resourceReceipt} from './resource-history.mjs';
@@ -455,6 +456,22 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         },'multiclass-legacy-link');
         return {...result,multiclassLink:{version:1,classKey:legacyMulticlassClassKey(payload.classId),classId:payload.classId}};
       },
+      raiseMulticlass: request => {
+        const payload=validateMulticlassRaise(request);
+        const hash=createHash('sha256').update(JSON.stringify({operation:'multiclass-raise',payload})).digest('hex');
+        const result=mutate(payload,hash,'Уровень мультиклассового персонажа',()=>{
+          const current=read(),id=current.context.characterId;
+          if(id!==payload.characterId)throw new AppError(409,'Выбран другой персонаж');
+          const change=buildMulticlassRaise(current,payload,readMulticlassGraph(db,id),key=>catalog.lookup(new URLSearchParams({id:key})).entry);
+          if(!writeMulticlassRaise(db,id,change.event,change.review,change.feat))throw new AppError(409,'Уровень класса изменился');
+          saveCharacterSheet(db,{characterId:id,sheet:change.characterSheet},payload.mutationId,id);
+          if(change.characterStats)saveCharacterStats(db,{characterId:id,stats:change.characterStats},payload.mutationId,id);
+          writeEntities(db,change.state,viewId);
+          markMulticlassStorage(db,{withReviews:true});
+          return change.state;
+        },'multiclass-raise');
+        return {...result,multiclassRaise:readMulticlassRaiseReceipt(db,payload.characterId,payload.mutationId)};
+      },
     }:{}),
     bindClassResources:request=>{
       if(!classAdvancement)throw new AppError(403,'Повышение уровня ещё не включено');
@@ -591,7 +608,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         if(memory)importCampaignMemory(db,memory,ids,archives);
         if(classGraph) {
           writeMulticlassGraph(db,ids.characterId,classGraph);
-          markMulticlassStorage(db);
+          markMulticlassStorage(db,{withReviews:!!classGraph.eventReviews?.length});
         }
         return read().state;
       }, 'import-active',undefined,withArt?context=>personalArt.importCharacter({characterId:context.characterId,mutationId:request.mutationId,expectedRevisions:Object.fromEntries(parsed.art.map(entry=>[entry.catalogId,0])),bundle:request.file.personalArt}):undefined);
