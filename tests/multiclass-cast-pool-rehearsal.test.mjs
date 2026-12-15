@@ -50,6 +50,7 @@ test('cantrips, book-only entries, missing origin and undefined slot math stay d
   assert.deepEqual(forecast({...prepared, circle: 0}), {mode: 'cantrip', notice: null, options: []});
   assert.equal(forecast({...prepared, state: 'book'}).notice, 'castable-class-source-unconfirmed');
   assert.equal(forecast({...known, classId: 'wizard'}, [confirmed('warlock', 3)]).notice, 'castable-class-source-unconfirmed');
+  assert.equal(forecast({...known, classId: 'wizard'}).notice, 'class-spell-not-prepared');
   assert.equal(forecast({...prepared, classId: 'constructor'}).notice, 'castable-class-source-unconfirmed');
   assert.equal(forecast({...known, circle: null}).notice, 'spell-circle-unconfirmed');
   assert.equal(forecast({...known, circle: 6}).notice, 'no-matching-class-slot');

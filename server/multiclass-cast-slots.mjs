@@ -1,6 +1,6 @@
-import { isReviewedCatalogEntry } from './catalog.mjs';
+import { isReviewedBaseClassSpell, isReviewedCatalogEntry } from './catalog.mjs';
 import { resolveClassSpellOrigin } from './multiclass-spell-origin.mjs';
-import { classSpellcastingFacts, independentPactPool, previewSpellcastingLevels } from './multiclass-spellcasting.mjs';
+import { classPreparesSpells, classSpellcastingFacts, independentPactPool, previewSpellcastingLevels } from './multiclass-spellcasting.mjs';
 
 function slot(pool, circle, maximum, rest, knownRemaining) {
   const valid = Number.isSafeInteger(knownRemaining) && knownRemaining >= 0 && knownRemaining <= maximum;
@@ -36,6 +36,7 @@ export function previewMulticlassCastSlots({classes, spell, remaining}) {
     ? pools.pact?.circle
     : Object.hasOwn(pools.classCircles, spell.classId) ? pools.classCircles[spell.classId] : undefined;
   if (!ownMaximum) return manual('castable-class-source-unconfirmed');
+  if (spell.state==='known'&&classPreparesSpells(spell.classId)) return manual('class-spell-not-prepared');
 
   const options = poolOptions(pools, spell.circle, remaining);
   if (!options.length) return manual('no-matching-class-slot');
@@ -104,14 +105,23 @@ function bindPoolOptions(options, counters, confirmedBindings) {
 
 /** Project cost and class identity from the same authorized spell evidence. */
 export function previewClassSpellCastCosts({
-  classes, characterLevel, sources, sourceKey, spellEntry, counters, confirmedBindings,
+  classes, characterLevel, sources, sourceKey, spellEntry, counters, confirmedBindings, ritual=false,
 }) {
   if (spellEntry?.kind !== 'spell' || spellEntry.ruleset !== '5e-2014' || !isReviewedCatalogEntry(spellEntry)) {
     return {mode: 'manual', notice: 'spell-card-unconfirmed', options: []};
   }
-  const resolved = resolveClassSpellOrigin({classes, characterLevel, sources, sourceKey, catalogId: spellEntry.id});
+  const resolved = resolveClassSpellOrigin({classes, characterLevel, sources, sourceKey, catalogId: spellEntry.id, ritual});
   if (!resolved) return {mode: 'manual', notice: 'castable-class-source-unconfirmed', options: []};
   const {chosen, origin} = resolved;
+  if (ritual) {
+    if (spellEntry.spell.ritual!==true||!isReviewedBaseClassSpell(chosen.classId,spellEntry.id)) {
+      return {mode:'manual',notice:'class-ritual-unconfirmed',options:[]};
+    }
+    const circle=spellEntry.spell.level;
+    const maximum=classSpellcastingFacts(chosen).slots.findLastIndex(count=>count>0)+1;
+    return {mode:'ritual',notice:circle>maximum?'above-own-class-circle':null,options:[],sourceKey,classKey:chosen.key,
+      ritual:{extraMinutes:10,cost:{kind:'ritual',level:circle}}};
+  }
   const preview = previewBoundMulticlassCastSlots({classes, counters, confirmedBindings,
     spell: {classId: chosen.classId, state: origin.state, circle: spellEntry.spell.level}});
   return {...preview, sourceKey, classKey: chosen.key};

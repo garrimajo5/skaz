@@ -2,6 +2,10 @@ import ProfileRules from '../client/profile-rules.js';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
 
 const castableStates=new Set(['known','prepared','always-prepared']);
+const ritualStates=new Map([
+ ['wizard',new Set(['book','known','prepared'])],
+ ['artificer',new Set(['prepared','always-prepared'])],
+]);
 const isKey=value=>typeof value==='string'&&Boolean(value.trim());
 const uniqueKeys=rows=>new Set(rows.map(row=>row.key)).size===rows.length;
 const validOverride=(value,min,max)=>value==null||Number.isSafeInteger(value)&&value>=min&&value<=max;
@@ -14,10 +18,10 @@ const validOverride=(value,min,max)=>value==null||Number.isSafeInteger(value)&&v
  *  characterLevel:number|null,
  *  sources:readonly {key:string,classKey:string|null,catalogId:string,state:string,confirmed:number,
  *   dcOverride?:number|null,attackOverride?:number|null}[],
- *  catalogId:string, sourceKey:string,
+ *  catalogId:string, sourceKey:string, ritual?:boolean,
  * }} input
  */
-export function resolveClassSpellOrigin({classes,characterLevel,sources,catalogId,sourceKey}){
+export function resolveClassSpellOrigin({classes,characterLevel,sources,catalogId,sourceKey,ritual=false}){
  if(!isKey(sourceKey)||!isKey(catalogId)||!Array.isArray(classes)||!Array.isArray(sources)||
     [...classes].some(row=>!isKey(row?.key)||row.confirmed!==1||!Number.isSafeInteger(row.level)||row.level<1||row.level>20)||
     !uniqueKeys(classes)||
@@ -28,10 +32,13 @@ export function resolveClassSpellOrigin({classes,characterLevel,sources,catalogI
  const cardSources=sources.filter(row=>row?.catalogId===catalogId);
  if(cardSources.some(row=>!isKey(row.key))||!uniqueKeys(cardSources))return null;
  const origin=cardSources.find(row=>row.key===sourceKey);
- if(!origin||origin.confirmed!==1||!castableStates.has(origin.state)||
+ if(!origin||origin.confirmed!==1||
     !validOverride(origin.dcOverride,0,100)||!validOverride(origin.attackOverride,-20,40))return null;
  const chosen=classes.find(row=>row.key===origin.classKey);
- const ability=chosen&&classSpellcastingFacts(chosen)?.ability;
+ const allowed=ritual
+  ? ritualStates.get(chosen?.classId)?.has(origin.state)
+  : castableStates.has(origin.state);
+ const ability=allowed&&chosen&&classSpellcastingFacts(chosen)?.ability;
  if(!ability)return null;
  return {origin,chosen,ability};
 }

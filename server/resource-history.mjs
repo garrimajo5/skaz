@@ -12,7 +12,11 @@ export function setupResourceHistory(db){
  data_json TEXT NOT NULL, undo_target TEXT UNIQUE REFERENCES resource_changes(mutation_id))`);
 }
 export function recordResource(db,id,payload,after,undoTarget=null){
- db.prepare('INSERT INTO resource_changes VALUES (?,?,?)').run(id,JSON.stringify({...payload,after}),undoTarget);
+ // Undo readers also inspect the original command before applying the inverse.
+ const resource=payload.castingOrigin?.mode==='ritual'
+  ? {...payload.resource,command:{...payload.resource.command,cost:null}}
+  : payload.resource;
+ db.prepare('INSERT INTO resource_changes VALUES (?,?,?)').run(id,JSON.stringify({...payload,resource,after}),undoTarget);
 }
 export function independentResourcesSince(db,revision,payload){
  const rows=db.prepare('SELECT r.data_json FROM changes c LEFT JOIN resource_changes r ON r.mutation_id=c.mutation_id WHERE c.revision>? ORDER BY c.revision').all(revision);
@@ -24,7 +28,12 @@ export function independentResourcesSince(db,revision,payload){
 }
 export function resourceReceipt(db,id){
  const row=db.prepare('SELECT r.data_json,c.revision FROM resource_changes r JOIN changes c ON c.mutation_id=r.mutation_id WHERE r.mutation_id=?').get(id);
- return row?{mutationId:id,revision:row.revision,...JSON.parse(row.data_json)}:null;
+ if(!row)return null;
+ const payload=JSON.parse(row.data_json);
+ if(payload.castingOrigin?.mode==='ritual'){
+  payload.resource.command.cost={kind:'ritual',level:payload.castingOrigin.circle};
+ }
+ return {mutationId:id,revision:row.revision,...payload};
 }
 export function inverseResource(db,current,target){
  const row=db.prepare('SELECT r.*,c.revision FROM resource_changes r JOIN changes c ON c.mutation_id=r.mutation_id WHERE r.mutation_id=?').get(target);

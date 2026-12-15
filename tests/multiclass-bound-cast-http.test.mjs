@@ -216,6 +216,81 @@ test('protected casts and rests use independent pools through the ordinary resou
     assert.deepEqual(view.read().characterSheet.counters, before.characterSheet.counters);
     assert.equal(view.read().state.concentration, before.state.concentration);
   }
+
+  await t.test('a confirmed Wizard ritual from the book uses no shared or Pact slot',async()=>{
+    const catalogId='srd51:2014:spell:detect-magic';
+    const bind=fields=>view.saveMulticlassSpellSource(command(view,{version:1,characterId:active.characterId,catalogId,
+      sourceKey:null,...fields})).multiclassSpellSource.sourceKey;
+    const sourceKey=bind({classKey:'class-wizard',state:'book'});
+    const wrongSource=bind({classKey:'class-warlock',state:'known'});
+    const before=view.read();
+    const params=new URLSearchParams({version:'1',characterId:active.characterId,expectedRevision:String(before.revision),
+      catalogId,sourceKey});
+    const forecast=(query,user)=>request('multiclass-cast?'+query,undefined,user);
+    const ordinary=await forecast(params);
+    assert.equal((await ordinary.json()).plan.mode,'manual');
+    params.set('mode','ritual');
+    assert.equal((await forecast(params,otherId)).status,409);
+    const wrong=new URLSearchParams(params);
+    wrong.set('sourceKey',wrongSource);
+    assert.equal((await (await forecast(wrong)).json()).plan.mode,'manual');
+    const withoutTag=new URLSearchParams(params);
+    withoutTag.set('catalogId',wizard.id);
+    withoutTag.set('sourceKey','source-wizard');
+    assert.equal((await (await forecast(withoutTag)).json()).plan.notice,'class-ritual-unconfirmed');
+    const extra=new URLSearchParams(params);
+    extra.append('mode','ritual');
+    assert.equal((await forecast(extra)).status,422);
+    const quotation=await forecast(params);
+    assert.equal(quotation.status,200,await quotation.clone().text());
+    const quote=await quotation.json();
+    assert.deepEqual(quote.plan,{mode:'ritual',notice:null,options:[],sourceKey,classKey:'class-wizard',
+      ritual:{extraMinutes:10,cost:{kind:'ritual',level:1}}});
+    assert.equal(quote.source.ability,'int');
+    const card=before.spellbook.find(row=>row.catalogId===catalogId).entry;
+    assert.equal(previewClassSpellCastCosts({classes,characterLevel:6,sourceKey,ritual:true,
+      sources:[{key:sourceKey,classKey:'class-wizard',catalogId,state:'book',confirmed:1}],
+      spellEntry:{...card,text:card.text+' Личная редакция.'}}).notice,'spell-card-unconfirmed');
+    const cast=Casting.prepare(before,catalogId,quote.plan.ritual.cost);
+    const input=command(view,{context:active,resource:{kind:'cast',operation:'cast',command:cast,classSource:sourceKey},
+      delta:1,before:cast.before,maximum:cast.maximum});
+    const withoutProof=structuredClone(input);
+    delete withoutProof.resource.classSource;
+    assert.equal((await request('change',withoutProof)).status,422);
+    assert.equal((await request('change',{...input,resource:{...input.resource,classSource:wrongSource}})).status,409);
+    const forged=structuredClone(input);
+    forged.resource.command.cost.level=2;
+    assert.equal((await request('change',forged)).status,409);
+    sqlite.exec("CREATE TRIGGER stop_ritual BEFORE INSERT ON user_changes BEGIN SELECT RAISE(ABORT,'synthetic ritual failure'); END");
+    assert.equal((await request('change',input)).status,500);
+    assert.deepEqual(view.read(),before);
+    sqlite.exec('DROP TRIGGER stop_ritual');
+    const completed=await request('change',input);
+    assert.equal(completed.status,200,await completed.clone().text());
+    const saved=await completed.json();
+    assert.deepEqual(saved.resourceReceipt.castingOrigin,{source:quote.source,pool:null,circle:1,mode:'ritual'});
+    assert.equal(saved.resourceReceipt.casting.cost,null);
+    assert.deepEqual(saved.resourceReceipt.resource,input.resource);
+    const stored=JSON.parse(sqlite.prepare('SELECT data_json FROM resource_changes WHERE mutation_id=?').get(input.mutationId).data_json);
+    assert.equal(stored.resource.command.cost,null);
+    assert.deepEqual(stored.castingOrigin,saved.resourceReceipt.castingOrigin);
+    assert.deepEqual(saved.characterSheet.counters,before.characterSheet.counters);
+    assert.equal(saved.state.concentration,card.name.ru);
+    const replay=await (await request('change',input)).json();
+    assert.equal(replay.replayed,true);
+    assert.deepEqual(replay.resourceReceipt,saved.resourceReceipt);
+    const undo=await request('undo',command(view,{characterId:active.characterId,targetMutationId:input.mutationId}));
+    assert.equal(undo.status,200,await undo.clone().text());
+    assert.deepEqual(view.read().characterSheet.counters,before.characterSheet.counters);
+    assert.deepEqual(view.read().state,before.state);
+    view.saveMulticlassSpellSource(command(view,{version:1,characterId:active.characterId,catalogId,
+      classKey:'class-wizard',sourceKey,state:'known'}));
+    params.set('expectedRevision',String(view.read().revision));
+    assert.equal((await (await forecast(params)).json()).plan.mode,'ritual');
+    params.delete('mode');
+    assert.equal((await (await forecast(params)).json()).plan.notice,'class-spell-not-prepared');
+  });
+
   await t.test('short restore touches only pact, long restore touches both, and late failure leaves no trace',async()=>{
     const spendPact=()=>view.changeCharacterCounter(command(view,{characterId:active.characterId,counterId:'pact-second',delta:-1}));
     spendPact();
