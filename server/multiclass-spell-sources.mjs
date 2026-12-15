@@ -1,10 +1,11 @@
 import {isReviewedCatalogEntry} from './catalog.mjs';
 import {alwaysPreparedOrigins} from './class-subclass-prepared.mjs';
-import {legacyClassRow,retiredLegacySpellIds} from './multiclass-legacy-evidence.mjs';
+import {firstReviewedEntry,legacyClassRow,retiredLegacySpellIds} from './multiclass-legacy-evidence.mjs';
 import {isReviewedLegacySubclassCard,recordedSubclassGrant} from './multiclass-subclass-progression.mjs';
 
 const preparedSourceKey='legacy-subclass-prepared';
 const learnedSourceKey='legacy-class-learned';
+const derivedLearnedKey=/^legacy-class-learned(?:-[1-9]\d*)?$/u;
 const learnedKinds=new Set(['cantrips','known-spells','magical-secrets','spellbook-spells']);
 
 function learnedOrigins(ledger) {
@@ -25,6 +26,29 @@ function unusedSourceKey(occupied,catalogId,key) {
  let sourceKey=key;
  for(let suffix=1;occupied.has(JSON.stringify([catalogId,sourceKey]));suffix++)sourceKey=key+'-'+suffix;
  return sourceKey;
+}
+
+export function validateLegacyLearnedReplacements(graph,entries) {
+ const replacements=(graph.eventReviews??[]).flatMap(({eventKey,review})=>(review.classLearning??[])
+  .filter(({replaces})=>replaces&&derivedLearnedKey.test(replaces.sourceKey))
+  .map(({kind,replaces})=>({eventKey,kind,catalogId:replaces.catalogId})));
+ if(!replacements.length)return;
+ const ledger=graph.legacyLedger;
+ const owner=legacyClassRow(ledger,graph);
+ const entry=firstReviewedEntry(graph);
+ const events=new Map(graph.events.map(event=>[event.key,event]));
+ const cards=new Map(entries.map(card=>[card.id,card]));
+ const learned=new Map(ledger?learnedOrigins(ledger).map(origin=>[origin.catalogId,origin]):[]);
+
+ for(const {eventKey,kind,catalogId} of replacements){
+  const event=events.get(eventKey),spell=learned.get(catalogId),card=cards.get(catalogId);
+  if(!owner||!entry||!event||event.classKey!==owner.key||event.heroAfter<=entry.heroAfter||
+    event.classBefore<ledger.level||spell?.state!=='known'||spell.acquiredLevel>event.classBefore||
+    card?.kind!=='spell'||!isReviewedCatalogEntry(card)||(card.spell.level===0)!==(kind==='replace-cantrip')||
+    retiredLegacySpellIds(graph,owner.key,event.heroAfter).has(catalogId)){
+   throw new Error('Legacy replacement does not match the recorded known spell');
+  }
+ }
 }
 
 export function legacySubclassSupportsSpell(snapshot,graph,classKey,catalogId) {

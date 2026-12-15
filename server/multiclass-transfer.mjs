@@ -15,6 +15,7 @@ import { normalizeMulticlassSpellAgreements,usesSpellListAgreements } from './mu
 import { normalizeArcaneRecoveryHistory } from './multiclass-arcane-recovery.mjs';
 import { validateWizardLearningReview,wizardLearningWarnings,wizardLevelSourceKey } from './multiclass-wizard-learning.mjs';
 import { classLearnedSourceKey,validateClassLearningReview } from './multiclass-class-learning.mjs';
+import {validateLegacyLearnedReplacements} from './multiclass-spell-sources.mjs';
 import {isLegacySubclassStepKey,isReviewedLegacySubclassCard,recordedSubclassGrant,usesLegacySubclassSteps,
  validateLegacySubclassStep} from './multiclass-subclass-progression.mjs';
 
@@ -448,6 +449,7 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
   if(splits.length||game.advancement&&firstReviewedEntry(graph))throw new Error('Split legacy history requires its portable version');
   validateLegacyEvidence(graph,game.advancement);
  }
+ validateLegacyLearnedReplacements(graph,game.entries);
  return {game,graph:normalizeDraftGraph(graph)};
 }
 

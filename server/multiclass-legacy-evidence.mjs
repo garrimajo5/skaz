@@ -17,8 +17,8 @@ export function legacyClassRow(ledger,graph) {
   (row.level===ledger.level||row.level>ledger.level&&firstReviewedEntry(graph)))??null;
 }
 
-export function retiredLegacySpellIds(graph,classKey) {
- const events=new Set(graph.events.filter(event=>event.classKey===classKey).map(event=>event.key));
+export function retiredLegacySpellIds(graph,classKey,beforeHeroLevel=Infinity) {
+ const events=new Set(graph.events.filter(event=>event.classKey===classKey&&event.heroAfter<beforeHeroLevel).map(event=>event.key));
  return new Set((graph.eventReviews??[]).filter(row=>events.has(row.eventKey))
   .flatMap(row=>(row.review.classLearning??[]).flatMap(group=>group.replaces?[group.replaces.catalogId]:[])));
 }
