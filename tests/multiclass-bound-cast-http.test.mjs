@@ -268,6 +268,9 @@ test('protected casts and rests use independent pools through the ordinary resou
     file.classGraph.classes.find(row=>row.classId==='wizard').confirmed=0;
     file.game.characterSheet.counters.find(row=>row.id==='pact-second').current=0;
     const validPartial=view.importActive(command(view,{destination:'new-campaign',file}));
+    assert.deepEqual(validPartial.multiclassProfile.slotWarnings,[
+      {pool:'shared',circle:2,counterId:'shared-second',code:'slot-rules-unconfirmed'},
+    ]);
     const partialRest=command(view,{version:1,characterId:validPartial.context.characterId,rest:'long-rest'});
     const partialForecast=(await (await request(query(partialRest))).json()).plan;
     assert.equal(partialForecast.notice,'shared-pool-unconfirmed');

@@ -1,6 +1,6 @@
 import { isReviewedCatalogEntry } from './catalog.mjs';
 import { resolveClassSpellOrigin } from './multiclass-spell-origin.mjs';
-import { classSpellcastingFacts, previewSpellcastingLevels } from './multiclass-spellcasting.mjs';
+import { classSpellcastingFacts, independentPactPool, previewSpellcastingLevels } from './multiclass-spellcasting.mjs';
 
 function slot(pool, circle, maximum, rest, knownRemaining) {
   const valid = Number.isSafeInteger(knownRemaining) && knownRemaining >= 0 && knownRemaining <= maximum;
@@ -125,10 +125,9 @@ export function previewMulticlassSlotRecovery({classes, counters, confirmedBindi
   const pools = previewSpellcastingLevels(classes);
   let available = pools ? poolOptions(pools, 1) : [];
   if (!pools) {
-    const warlocks = Array.isArray(classes) ? classes.filter(row => row?.classId === 'warlock') : [];
-    const origin = warlocks.length === 1 && warlocks[0].confirmed === 1 ? classSpellcastingFacts(warlocks[0]) : null;
-    if (!origin?.pact) return {mode: 'manual', notice: 'class-pools-unconfirmed', changes: [], unresolved: []};
-    const {circle,count} = origin.pact;
+    const pact=independentPactPool(classes);
+    if (!pact) return {mode: 'manual', notice: 'class-pools-unconfirmed', changes: [], unresolved: []};
+    const {circle,count} = pact;
     available = [slot('pact', circle, count, 'short-or-long-rest')];
   }
 

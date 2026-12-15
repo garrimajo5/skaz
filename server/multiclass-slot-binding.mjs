@@ -1,5 +1,5 @@
 import {AppError} from './state.mjs';
-import {classSpellcastingFacts,previewSpellcastingLevels} from './multiclass-spellcasting.mjs';
+import {classSpellcastingFacts,independentPactPool,previewSpellcastingLevels} from './multiclass-spellcasting.mjs';
 import {confirmedClassRows,hasCoherentMulticlassLevel} from './multiclass-preview.mjs';
 
 const fields=['version','mutationId','expectedRevision','characterId','pool','circle','counterId'];
@@ -35,15 +35,18 @@ export function usableMulticlassSlotBindings(snapshot,graph) {
 export function multiclassSlotWarnings(snapshot,graph) {
  if(!graph.slotBindings?.length)return [];
  const classes=confirmedClassRows(snapshot,graph);
- const slots=hasCoherentMulticlassLevel(snapshot,classes)?previewSpellcastingLevels(classes):null;
+ const coherent=hasCoherentMulticlassLevel(snapshot,classes);
+ const slots=coherent?previewSpellcastingLevels(classes):null;
+ const pact=slots?slots.pact:coherent?independentPactPool(classes):null;
  const counters=new Map((snapshot.characterSheet?.counters??[]).map(row=>[row.id,row]));
  return graph.slotBindings.flatMap(binding=>{
   const {pool,circle,counterId}=binding;
-  const maximum=pool==='shared'?slots?.shared.slots[circle-1]:slots?.pact?.circle===circle?slots.pact.count:0;
+  const maximum=pool==='shared'?slots?.shared.slots[circle-1]:
+   pact?.circle===circle?pact.count:slots||pact?0:undefined;
   const counter=counters.get(counterId);
   let code;
   if(conflictsWithRecordedCounter(snapshot.advancement,binding))code='counter-already-has-purpose';
-  else if(!slots)code='slot-rules-unconfirmed';
+  else if(maximum===undefined)code='slot-rules-unconfirmed';
   else if(!maximum)code='slot-not-in-current-pool';
   else if(counter?.max!==maximum||counter.current>maximum)code='slot-balance-requires-review';
   return code?[{pool,circle,counterId,code}]:[];
