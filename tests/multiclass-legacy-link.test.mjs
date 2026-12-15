@@ -377,6 +377,9 @@ test('raising a recorded class uses the class step and retroactive Constitution,
  const file=view.exportActive('with-multiclass');
  assert.equal(file.schemaVersion,5);
  assert.equal(file.classGraph.eventReviews.length,2);
+ const inconsistent=structuredClone(file);
+ inconsistent.classGraph.eventReviews.find(row=>row.eventKey===second.mutationId).review.agreedWithGm=false;
+ assert.throws(()=>parseMulticlassTransfer(inconsistent),/Invalid event review/);
  const lost=structuredClone(file);
  lost.classGraph.eventReviews.find(row=>row.eventKey===command.mutationId).review.abilityChanges[0].after=20;
  assert.throws(()=>parseMulticlassTransfer(lost),/Invalid recorded ability increases/);

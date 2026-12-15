@@ -68,27 +68,34 @@ const reviewWarnings=['character-at-maximum','constitution-unconfirmed','feat-ou
 const abilities=['str','dex','con','int','wis','cha'];
 const hitMaximum=value=>Number.isSafeInteger(value)&&value>=1&&value<=999;
 
+export function validateMulticlassEventReview(review,feat) {
+ if(!hasExactFields(review,reviewFields)||
+  !['fixed','roll','manual'].includes(review.hitPointMethod)||
+  !['manual','abilities','feat'].includes(review.choice)||typeof review.agreedWithGm!=='boolean'||
+  !hitMaximum(review.maximumBefore)||!hitMaximum(review.maximumAfter)||
+  !Array.isArray(review.abilityChanges)||!Array.isArray(review.warnings)||
+  new Set(review.warnings).size!==review.warnings.length||review.warnings.some(warning=>!reviewWarnings.includes(warning))||
+  !!feat!==(review.choice==='feat')||
+  review.choice==='feat'&&review.agreedWithGm!==feat?.agreedWithGm||
+  review.choice==='abilities'&&review.agreedWithGm)throw new Error('Invalid event review');
+ const changes=review.abilityChanges;
+ if(review.choice==='abilities'){
+  if(!changes.length||changes.length>2||changes.some(change=>
+   !hasExactFields(change,['ability','before','after'])||!abilities.includes(change.ability)||
+   !isLevel(change.before,1)||!isLevel(change.after,2)||change.after>20||change.after<=change.before)||
+   new Set(changes.map(change=>change.ability)).size!==changes.length||
+   changes.reduce((sum,change)=>sum+change.after-change.before,0)!==2)throw new Error('Invalid recorded ability increases');
+ }else if(changes.length)throw new Error('Unexpected ability increase in event review');
+}
+
 function validateEventReviews(graph) {
  const eventKeys=new Set(graph.events.map(row=>row.key));
- const featKeys=new Set(graph.feats.map(row=>row.eventKey));
+ const feats=new Map(graph.feats.map(({eventKey,origin})=>[eventKey,origin]));
  const rows=graph.eventReviews??[];
  uniqueKeys(rows,row=>row.eventKey,'reviewed event');
  for(const {eventKey,review} of rows) {
-  if(!eventKeys.has(eventKey)||!hasExactFields(review,reviewFields)||
-   !['fixed','roll','manual'].includes(review.hitPointMethod)||
-   !['manual','abilities','feat'].includes(review.choice)||typeof review.agreedWithGm!=='boolean'||
-   !hitMaximum(review.maximumBefore)||!hitMaximum(review.maximumAfter)||
-   !Array.isArray(review.abilityChanges)||!Array.isArray(review.warnings)||
-   new Set(review.warnings).size!==review.warnings.length||review.warnings.some(warning=>!reviewWarnings.includes(warning))||
-   featKeys.has(eventKey)!==(review.choice==='feat'))throw new Error('Invalid event review');
-  const changes=review.abilityChanges;
-  if(review.choice==='abilities'){
-   if(!changes.length||changes.length>2||changes.some(change=>
-    !hasExactFields(change,['ability','before','after'])||!abilities.includes(change.ability)||
-    !isLevel(change.before,1)||!isLevel(change.after,2)||change.after>20||change.after<=change.before)||
-    new Set(changes.map(change=>change.ability)).size!==changes.length||
-    changes.reduce((sum,change)=>sum+change.after-change.before,0)!==2)throw new Error('Invalid recorded ability increases');
-  }else if(changes.length)throw new Error('Unexpected ability increase in event review');
+  if(!eventKeys.has(eventKey))throw new Error('Invalid event review key');
+  validateMulticlassEventReview(review,feats.get(eventKey));
  }
 }
 
