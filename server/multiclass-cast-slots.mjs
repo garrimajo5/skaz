@@ -1,7 +1,7 @@
 import { isReviewedBaseClassSpell, isReviewedCatalogEntry } from './catalog.mjs';
 import { resolveClassSpellOrigin } from './multiclass-spell-origin.mjs';
 import { isPactRitualOrigin } from './multiclass-pact-rituals.mjs';
-import { classPreparesSpells, classSpellcastingFacts, independentPactPool, isOrdinaryClassSpellState, previewSpellcastingLevels } from './multiclass-spellcasting.mjs';
+import { classPreparesSpells, classSpellcastingCircle, classSpellcastingFacts, haveConfirmedSpellcastingLevels, independentPactPool, isOrdinaryClassSpellState, previewSpellcastingLevels } from './multiclass-spellcasting.mjs';
 
 function slot(pool, circle, maximum, rest, knownRemaining) {
   const valid = Number.isSafeInteger(knownRemaining) && knownRemaining >= 0 && knownRemaining <= maximum;
@@ -31,22 +31,23 @@ export function previewMulticlassCastSlots({classes, spell, remaining}) {
   }
 
   const pools = previewSpellcastingLevels(classes);
-  if (!pools) return manual('class-pools-unconfirmed');
+  const independentPact = !pools && haveConfirmedSpellcastingLevels(classes) ? independentPactPool(classes) : null;
+  if (!pools && !independentPact) return manual('class-pools-unconfirmed');
 
-  const ownMaximum = spell.classId === 'warlock'
-    ? pools.pact?.circle
-    : Object.hasOwn(pools.classCircles, spell.classId) ? pools.classCircles[spell.classId] : undefined;
+  const origin = classes.find(row => row.classId === spell.classId);
+  const ownMaximum = origin && classSpellcastingCircle(classSpellcastingFacts(origin));
   if (!ownMaximum) return manual('castable-class-source-unconfirmed');
   if (spell.state==='known'&&classPreparesSpells(spell.classId)) return manual('class-spell-not-prepared');
 
-  const options = poolOptions(pools, spell.circle, remaining);
-  if (!options.length) return manual('no-matching-class-slot');
-  return {mode: 'slots', notice: spell.circle > ownMaximum ? 'above-own-class-circle' : null, options};
+  const options = poolOptions(pools ?? {shared: null, pact: independentPact}, spell.circle, remaining);
+  if (!options.length) return manual(pools ? 'no-matching-class-slot' : 'class-pools-unconfirmed');
+  return {mode: 'slots', notice: spell.circle > ownMaximum ? 'above-own-class-circle' : null, options,
+    ...(independentPact ? {poolNotice: 'shared-pool-unconfirmed'} : {})};
 }
 
 function poolOptions(pools, minimumCircle, remaining) {
   const options = [];
-  for (const [index, maximum] of pools.shared.slots.entries()) {
+  for (const [index, maximum] of (pools.shared?.slots ?? []).entries()) {
     const circle = index + 1;
     if (circle >= minimumCircle && maximum > 0) {
       options.push(slot('shared', circle, maximum, 'long-rest', remaining?.shared?.[index]));
@@ -125,8 +126,7 @@ export function previewClassSpellCastCosts({
       return {mode:'manual',notice:'book-in-hand-unconfirmed',options:[],sourceKey,classKey:chosen.key};
     }
     const circle=spellEntry.spell.level;
-    const spellcasting=classSpellcastingFacts(chosen);
-    const maximum=spellcasting.pact?.circle??spellcasting.slots.findLastIndex(count=>count>0)+1;
+    const maximum=classSpellcastingCircle(classSpellcastingFacts(chosen));
     return {mode:'ritual',notice:circle>maximum?'above-own-class-circle':null,options:[],sourceKey,classKey:chosen.key,
       ritual:{extraMinutes:10,cost:{kind:'ritual',level:circle}}};
   }
