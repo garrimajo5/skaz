@@ -964,6 +964,35 @@ test('creature inventory errors retry its own route and late replies cannot repl
 
 test('missing undead source headings remain searchable without fabricated names or open actions',async()=>{const h=harness(),data={entries:[{id:'srd51:2014:monster:lich',nameEn:'Lich',nameRu:null,page:325,monsterType:'undead',status:'missing'},{id:'srd51:2014:monster:ghost',nameEn:'Ghost',nameRu:'Привидение',page:311,monsterType:'undead',status:'installed'}]};h.click('catalog-creature-inventory');respond(h.requests[0],data);await settle();assert.match(h.dialog(),/value="undead"/);h.inventorySubmit('','missing','undead');assert.match(h.dialog(),/подготовлено 1 из 2/);assert.match(h.dialog(),/Lich/);assert.match(h.dialog(),/Не подготовлено/);assert.doesNotMatch(h.dialog(),/data-inventory-read/);h.click('ignored',{inventoryRead:'srd51:2014:monster:lich'});assert.equal(h.requests.length,1);h.inventorySubmit('привидение','installed','undead');assert.match(h.dialog(),/Найдено: 1/);assert.match(h.dialog(),/data-inventory-read="srd51:2014:monster:ghost"/);assert.equal(h.additions.length,0);});
 
+test('a source list search supersedes its pending card and keeps the new focus',async()=>{
+ const h=harness();
+ const data={entries:[
+  {id:'test:shield',nameEn:'Shield',nameRu:'Щит',page:273,level:1,status:'installed'},
+  {id:'test:mage',nameEn:'Mage Armor',nameRu:'Доспехи мага',page:256,level:1,status:'installed'},
+ ]};
+ h.click('catalog-inventory');
+ assert.match(h.dialog(),/id="spell-inventory" data-close-on-route-change/);
+ h.requests[0].reject(new Error('Offline'));
+ await settle();
+ assert.match(h.dialog(),/id="spell-inventory" data-close-on-route-change/);
+ h.click('catalog-inventory');
+ respond(h.requests[1],data);
+ await settle();
+ assert.match(h.dialog(),/id="spell-inventory" data-close-on-route-change/);
+ h.inventorySubmit('Shield','all');
+ h.click('',{inventoryRead:'test:shield'});
+ assert.match(h.requests[2].url,/id=test%3Ashield/);
+ h.inventorySubmit('Mage Armor','all');
+ const current=h.dialog(),moves=h.movement.length;
+ respond(h.requests[2],{entry:{...entry,id:'test:shield',name:{ru:'Щит',en:'Shield'}},related:[]});
+ await settle();
+ assert.equal(h.dialog(),current);
+ assert.match(current,/<h3>Доспехи мага<\/h3>/);
+ assert.doesNotMatch(current,/<h3>Щит<\/h3>/);
+ assert.equal(h.movement.length,moves);
+ assert.deepEqual(h.additions,[]);
+});
+
 test('source list search and paging bring the result count into view without writing or fetching again',async()=>{const h=harness();h.click('catalog-creature-inventory');respond(h.requests[0],{entries:Array.from({length:21},(_,i)=>({id:'source:'+i,nameEn:'Ghost '+i,page:311,monsterType:'undead',status:'installed'}))});await settle();assert.equal(h.movement.length,0);h.inventorySubmit('Ghost','all','undead');assert.deepEqual(h.movement.map(x=>x[0]),['focus','scroll']);assert.equal(h.movement[1][1].block,'start');h.click('inventory-next');assert.match(h.dialog(),/21–21 из 21/);assert.deepEqual(h.movement.map(x=>x[0]),['focus','scroll','focus','scroll']);assert.equal(h.requests.length,1);assert.equal(h.additions.length,0);});
 
 test('new source types filter celestial, giant and aberration independently while keeping readiness counts bounded',async()=>{const h=harness();h.click('catalog-creature-inventory');respond(h.requests[0],{entries:[{id:'source:solar',nameEn:'Solar',nameRu:'Солар',page:262,monsterType:'celestial',status:'installed'},{id:'source:ettin',nameEn:'Ettin',nameRu:'Эттин',page:308,monsterType:'giant',status:'prepared'},{id:'source:chuul',nameEn:'Chuul',nameRu:'Чууль',page:267,monsterType:'aberration',status:'installed'}]});await settle();for(const type of ['celestial','giant','aberration'])assert.match(h.dialog(),new RegExp('value="'+type+'"'));h.inventorySubmit('','prepared','giant');assert.match(h.dialog(),/Эттин/);assert.doesNotMatch(h.dialog(),/data-inventory-read/);h.inventorySubmit('','installed','aberration');assert.match(h.dialog(),/Чууль/);assert.match(h.dialog(),/Найдено: 1/);assert.doesNotMatch(h.dialog(),/<h3>Солар/);assert.equal(h.requests.length,1);assert.equal(h.additions.length,0);});

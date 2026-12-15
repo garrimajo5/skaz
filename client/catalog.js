@@ -298,7 +298,7 @@ const SkazCatalog = (() => {
       +(category==='monster'?`<p>Для точной опасности выбери одинаковые границы. Пустая граница означает отсутствие ограничения.</p><span id="${challengeRangeHint}" class="visually-hidden"${invalidRange?'':' hidden'}>${challengeRangeError}</span>`:'');
   }
 
-  let detailSerial=0, currentEntry=null, trail=[], returnToInventory=false, referenceReturn=null;
+  let detailSerial=0, currentEntry=null, trail=[], returnToInventory=null, referenceReturn=null;
   let relatedCache=new WeakMap();
   const renderedRelated=new WeakMap();
   let bundleSerial=0, installing=false;
@@ -946,7 +946,7 @@ const SkazCatalog = (() => {
     if(status!=='ready'||queryPending()||ownerKey!==snapshot())return;
     const entry = result?.entries[index];
     if (!entry) return;
-    trail=[]; returnToInventory=false; referenceReturn=null; showDetails(entry);
+    trail=[]; returnToInventory=null; referenceReturn=null; showDetails(entry);
   }
   function returnFromReference(){
     const previous=referenceReturn;
@@ -1218,7 +1218,7 @@ const SkazCatalog = (() => {
   }
   async function openReference(id,onBack,valid,{feat=false,focusReturn=null}={}) {
     if(typeof onBack!=='function'||typeof valid!=='function'||!valid())return;
-    const token=++detailSerial;trail=[];returnToInventory=false;
+    const token=++detailSerial;trail=[];returnToInventory=null;
     const label=feat?'К листу персонажа':undefined;
     referenceReturn={onBack,valid,label,focusReturn,reviewed:feat};
     const visible=()=>token===detailSerial&&valid()&&document.getElementById('dialog')?.open&&document.getElementById('catalog-reference-loading');
@@ -1271,24 +1271,27 @@ const SkazCatalog = (() => {
   const inventoryLabels={missing:'Не подготовлено',prepared:'Готово к установке',installed:'Установлено','update-available':'Доступно обновление',conflict:'ID занят личной версией'};
   const inventoryVisible=token=>token===inventorySerial && document.getElementById('dialog')?.open && document.getElementById('spell-inventory');
   async function openInventory(mode='spell'){
-    const token=++inventorySerial;inventoryMode=mode;returnToInventory=false;referenceReturn=null;inventoryData=null;inventoryQuery='';inventoryStatus='all';inventoryLevel='';inventoryOffset=0;
-    modal(`<div id="spell-inventory"><h2>${mode==='creature'?'Перечень существ SRD':'Охват заклинаний SRD 5.1'}</h2><p>Загружаем перечень…</p></div>`);
+    const token=++inventorySerial;inventoryMode=mode;returnToInventory=null;referenceReturn=null;inventoryData=null;inventoryQuery='';inventoryStatus='all';inventoryLevel='';inventoryOffset=0;
+    modal(`<div id="spell-inventory" data-close-on-route-change><h2>${mode==='creature'?'Перечень существ SRD':'Охват заклинаний SRD 5.1'}</h2><p>Загружаем перечень…</p></div>`);
     try{const response=await fetch(mode==='creature'?'/api/catalog/creature-inventory':'/api/catalog/spell-inventory',{cache:'no-store',signal:AbortSignal.timeout(10000)});if(!response.ok)throw new Error();const value=await response.json();if(!inventoryVisible(token))return;inventoryData=value;paintInventory();}
-    catch{if(inventoryVisible(token))modal(`<div id="spell-inventory"><h2>Перечень недоступен</h2><button id="${mode==='creature'?'catalog-creature-inventory':'catalog-inventory'}">Повторить</button></div>`);}
+    catch{if(inventoryVisible(token))modal(`<div id="spell-inventory" data-close-on-route-change><h2>Перечень недоступен</h2><button id="${mode==='creature'?'catalog-creature-inventory':'catalog-inventory'}">Повторить</button></div>`);}
   }
   function paintInventory(focusResults=false){
+    // Changing the search or page supersedes an unfinished card request.
+    ++inventorySerial;
     const creature=inventoryMode==='creature',expected=creature?inventoryData.entries.length:319;
     const levelEntries=inventoryData.entries.filter(e=>inventoryLevel===''||(creature?e.monsterType===inventoryLevel:e.level===Number(inventoryLevel)));
     const ready=levelEntries.filter(e=>e.status!=='missing').length,installed=levelEntries.filter(e=>e.status==='installed').length;
     const matches=levelEntries.filter(e=>(inventoryStatus==='all'||e.status===inventoryStatus)&&`${e.nameEn} ${e.nameRu||''}`.toLocaleLowerCase('ru').includes(inventoryQuery.toLocaleLowerCase('ru')));
     inventoryOffset=Math.min(inventoryOffset,Math.floor(Math.max(0,matches.length-1)/20)*20);
-    modal(`<div id="spell-inventory"><h2>${creature?'Перечень существ SRD':'Охват заклинаний SRD 5.1'}</h2><p>${creature?`Выбранные типы существ SRD 2014 — это не весь бестиарий. Подготовлено ${inventoryData.entries.filter(e=>e.status!=='missing').length} из ${expected}. Установленные версии учитываются отдельно.`:`319 названий из открытого SRD 2014. Подготовлено кратких изложений: ${inventoryData.entries.filter(e=>e.status!=='missing').length} из 319. Это охват открытого SRD, не всех книг D&D. Установка в твою базу учитывается отдельно.`}</p><form id="spell-inventory-search" class="personal-spell-search"><label>Название RU / EN<input name="q" type="search" maxlength="200" value="${escape(inventoryQuery)}"></label><label>${creature?'Тип существа':'Уровень'}<select name="level"><option value="">${creature?'Все выбранные типы':'Все уровни'}</option>${creature?['fey','plant','construct','undead','celestial','giant','aberration','fiend','dragon'].map(key=>`<option value="${key}" ${inventoryLevel===key?'selected':''}>${monsterTypes[key]}</option>`).join(''):Array.from({length:10},(_,n)=>`<option value="${n}" ${inventoryLevel===String(n)?'selected':''}>${n===0?'Заговор':n+' уровень'}</option>`).join('')}</select></label><label>Готовность<select name="status"><option value="all">Все</option>${Object.entries(inventoryLabels).map(([k,v])=>`<option value="${k}" ${inventoryStatus===k?'selected':''}>${v}</option>`).join('')}</select></label><button type="submit">Показать</button></form><p>${creature?'В выбранных типах':'В выбранном уровне'}: подготовлено ${ready} из ${levelEntries.length}, актуальных версий установлено ${installed}.</p><p id="inventory-result-count" tabindex="-1">Найдено: ${matches.length}</p><div class="map-pagination"><button id="inventory-prev" ${inventoryOffset===0?'disabled':''}>Назад</button><span>${matches.length?inventoryOffset+1:0}–${Math.min(inventoryOffset+20,matches.length)} из ${matches.length}</span><button id="inventory-next" ${inventoryOffset+20>=matches.length?'disabled':''}>Дальше</button></div><p id="inventory-open-message" role="status"></p><div class="inventory-index">${matches.slice(inventoryOffset,inventoryOffset+20).map(e=>`<article><h3>${escape(e.nameRu||e.nameEn)}</h3>${e.nameRu?`<p>${escape(e.nameEn)}</p>`:''}<p>${creature?escape(monsterTypes[e.monsterType]||e.monsterType):e.level===0?'Заговор':Number(e.level)+' уровень'} · ${inventoryLabels[e.status]}</p><a href="https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=${Number(e.page)}" target="_blank" rel="noopener noreferrer">Источник · стр. ${Number(e.page)}</a>${['installed','update-available'].includes(e.status)?`<button data-inventory-read="${escape(e.id)}">Открыть карточку <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button>`:''}</article>`).join('')||'<p>Совпадений нет.</p>'}</div></div>`);
+    modal(`<div id="spell-inventory" data-close-on-route-change><h2>${creature?'Перечень существ SRD':'Охват заклинаний SRD 5.1'}</h2><p>${creature?`Выбранные типы существ SRD 2014 — это не весь бестиарий. Подготовлено ${inventoryData.entries.filter(e=>e.status!=='missing').length} из ${expected}. Установленные версии учитываются отдельно.`:`319 названий из открытого SRD 2014. Подготовлено кратких изложений: ${inventoryData.entries.filter(e=>e.status!=='missing').length} из 319. Это охват открытого SRD, не всех книг D&D. Установка в твою базу учитывается отдельно.`}</p><form id="spell-inventory-search" class="personal-spell-search"><label>Название RU / EN<input name="q" type="search" maxlength="200" value="${escape(inventoryQuery)}"></label><label>${creature?'Тип существа':'Уровень'}<select name="level"><option value="">${creature?'Все выбранные типы':'Все уровни'}</option>${creature?['fey','plant','construct','undead','celestial','giant','aberration','fiend','dragon'].map(key=>`<option value="${key}" ${inventoryLevel===key?'selected':''}>${monsterTypes[key]}</option>`).join(''):Array.from({length:10},(_,n)=>`<option value="${n}" ${inventoryLevel===String(n)?'selected':''}>${n===0?'Заговор':n+' уровень'}</option>`).join('')}</select></label><label>Готовность<select name="status"><option value="all">Все</option>${Object.entries(inventoryLabels).map(([k,v])=>`<option value="${k}" ${inventoryStatus===k?'selected':''}>${v}</option>`).join('')}</select></label><button type="submit">Показать</button></form><p>${creature?'В выбранных типах':'В выбранном уровне'}: подготовлено ${ready} из ${levelEntries.length}, актуальных версий установлено ${installed}.</p><p id="inventory-result-count" tabindex="-1">Найдено: ${matches.length}</p><div class="map-pagination"><button id="inventory-prev" ${inventoryOffset===0?'disabled':''}>Назад</button><span>${matches.length?inventoryOffset+1:0}–${Math.min(inventoryOffset+20,matches.length)} из ${matches.length}</span><button id="inventory-next" ${inventoryOffset+20>=matches.length?'disabled':''}>Дальше</button></div><p id="inventory-open-message" role="status"></p><div class="inventory-index">${matches.slice(inventoryOffset,inventoryOffset+20).map(e=>`<article><h3>${escape(e.nameRu||e.nameEn)}</h3>${e.nameRu?`<p>${escape(e.nameEn)}</p>`:''}<p>${creature?escape(monsterTypes[e.monsterType]||e.monsterType):e.level===0?'Заговор':Number(e.level)+' уровень'} · ${inventoryLabels[e.status]}</p><a href="https://media.wizards.com/2023/downloads/dnd/SRD_CC_v5.1.pdf#page=${Number(e.page)}" target="_blank" rel="noopener noreferrer">Источник · стр. ${Number(e.page)}</a>${['installed','update-available'].includes(e.status)?`<button data-inventory-read="${escape(e.id)}">Открыть карточку <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button>`:''}</article>`).join('')||'<p>Совпадений нет.</p>'}</div></div>`);
     if(focusResults){const result=document.getElementById('inventory-result-count');result?.focus({preventScroll:true});result?.scrollIntoView({block:'start',behavior:'instant'});}
   }
   async function readInventoryEntry(id){
     if(!inventoryVisible(inventorySerial)||!inventoryData.entries.some(e=>e.id===id&&['installed','update-available'].includes(e.status)))return;
     const token=++inventorySerial,region=document.getElementById('inventory-open-message');if(region)region.textContent='Открываем карточку…';
-    try{const value=await getEntry(id);if(!inventoryVisible(token))return;trail=[];returnToInventory=true;showDetails(value.entry,value.related);}
+    const scrollTop=document.getElementById('dialog-content')?.scrollTop??0;
+    try{const value=await getEntry(id);if(!inventoryVisible(token))return;trail=[];returnToInventory={id,scrollTop};showDetails(value.entry,value.related);}
     catch{if(inventoryVisible(token)&&region)region.textContent='Не удалось открыть карточку. Нажми её кнопку, чтобы повторить.';}
   }
   document.addEventListener('submit', event => {
@@ -1477,7 +1480,18 @@ const SkazCatalog = (() => {
     if(button.id==='catalog-inventory')openInventory();
     if(button.id==='catalog-creature-inventory')openInventory('creature');
     if(button.dataset.inventoryRead)readInventoryEntry(button.dataset.inventoryRead);
-    if(button.id==='inventory-return'&&returnToInventory&&inventoryData){++detailSerial;returnToInventory=false;paintInventory();}
+    if(button.id==='inventory-return'&&returnToInventory&&inventoryData){
+      const {id,scrollTop}=returnToInventory;
+      ++detailSerial;
+      returnToInventory=null;
+      paintInventory();
+      const content=document.getElementById('dialog-content');
+      const target=[...content.querySelectorAll('[data-inventory-read]')].find(link=>link.dataset.inventoryRead===id)
+        ||document.getElementById('inventory-result-count');
+      content.scrollTop=scrollTop;
+      target?.focus({preventScroll:true});
+      target?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    }
     if(inventoryData && inventoryVisible(inventorySerial) && ['inventory-prev','inventory-next'].includes(button.id)){inventoryOffset=Math.max(0,inventoryOffset+(button.id==='inventory-next'?20:-20));paintInventory(true);}
     if(button.id==='catalog-bundled'||button.id==='catalog-install-empty')previewBundled();
     if(button.id==='bundled-done')closeModal();
@@ -1486,7 +1500,7 @@ const SkazCatalog = (() => {
   function readSnapshot(entry,onBack,valid,label,{returnOnEscape=false,focusReturn=null,spellFactsLevel}={}){
     if(!entry||typeof onBack!=='function'||typeof valid!=='function'||!valid())return;
     trail=[];
-    returnToInventory=false;
+    returnToInventory=null;
     referenceReturn={onBack,valid,label,returnOnEscape,focusReturn,spellFactsLevel};
     showDetails(entry);
   }
