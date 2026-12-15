@@ -5,7 +5,7 @@ import { validateTransfer } from './transfer.mjs';
 import { recognizedSheetClass } from './class-progression.mjs';
 import { validateFeatOrigin } from './class-feats.mjs';
 import {confirmedSubclassLevel,usesArtificerSpecialty} from './multiclass-subclasses.mjs';
-import {artilleristSourceKey,isArtilleristSpellOrigin,validateArtilleristSpellReview} from './class-artillerist-spells.mjs';
+import {artilleristSourceKey,artilleristSpellThreshold,isArtilleristSpellOrigin,validateArtilleristSpellReview} from './class-artillerist-spells.mjs';
 import { validateSlotBindings } from './multiclass-profile-store.mjs';
 import { validateAdvancementSnapshot } from './class-advancement.mjs';
 import { firstReviewedEntry,isLegacyClassSplit,sheetForLegacyEvidence,validateLegacyEvidence } from './multiclass-legacy-evidence.mjs';
@@ -155,6 +155,14 @@ function validateEventReviews(graph,withEntry,withLearning,withClassLearning) {
    throw new Error('Missing recorded review for class learning');
   }
  }
+ for(const source of graph.spells){
+  if(source.sourceKey!==artilleristSourceKey)continue;
+  const threshold=artilleristSpellThreshold(source.catalogId);
+  const event=graph.events.find(row=>row.classKey===source.classKey&&row.classAfter===threshold);
+  if(event&&!reviews.get(event.key)?.specialtySpells?.grants?.some(row=>row.catalogId===source.catalogId&&row.sourceKey===source.sourceKey)){
+   throw new Error('Missing recorded review for Artillerist spell');
+  }
+ }
  for(const {eventKey,review} of rows) {
   const event=events.get(eventKey);
   if(!event)throw new Error('Invalid event review key');
@@ -283,7 +291,8 @@ function verifyEnvelope(file,withLearning=false,withClassLearning=false,withArti
  const game=validateTransfer(file.game);
  const graph=validateDraftGraph(classGraph);
  if(usesArtificerSpecialty(graph)!==withArtificerSpecialty)throw new Error('Artificer specialties require draft v12');
- if(withArtificerSpecialty&&graph.spells.some(row=>row.sourceKey===artilleristSourceKey&&!isArtilleristSpellOrigin(row,graph))){
+ if(graph.spells.some(row=>row.sourceKey===artilleristSourceKey&&
+   (!withArtificerSpecialty||!isArtilleristSpellOrigin(row,graph)))){
   throw new Error('Invalid Artillerist spell source');
  }
  if(file.schemaVersion<3&&graph.spells.some(row=>row.state==='known'))
@@ -325,7 +334,7 @@ function verifyEnvelope(file,withLearning=false,withClassLearning=false,withArti
   throw new Error('No class learning reviews in draft v11');
  }
  validateEventReviews(graph,withEntry,withLearning,withClassLearning);
- if(withLearning||withClassLearning){
+ if(withLearning||withClassLearning||graph.eventReviews?.some(row=>row.review.specialtySpells)){
   const levels=new Map(graph.classes.map(row=>[row.key,row.confirmed===1&&row.classId?row.level:null]));
   const total=[...levels.values()].reduce((sum,level)=>sum+(level??NaN),0);
   if(!Number.isSafeInteger(total)||total!==game.characterSheet?.level||

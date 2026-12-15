@@ -1071,6 +1071,13 @@ test('Artillerist specialty grants use its own levels and a different Shield ori
  const forgedReview=structuredClone(exported);
  forgedReview.classGraph.eventReviews.find(row=>row.eventKey===command.mutationId).review.specialtySpells.grants[0].threshold=2;
  assert.throws(()=>parseMulticlassTransfer(forgedReview),/Invalid Artillerist spell eligibility/);
+ const missingReview=structuredClone(exported);
+ delete missingReview.classGraph.eventReviews.find(row=>row.eventKey===command.mutationId).review.specialtySpells;
+ assert.throws(()=>parseMulticlassTransfer(missingReview),/Missing recorded review for Artillerist spell/);
+ delete missingReview.classGraph.subclasses;
+ const downgraded={app:missingReview.app,game:missingReview.game,classGraph:missingReview.classGraph,
+  schemaVersion:missingReview.classSchemaVersion};
+ assert.throws(()=>parseMulticlassTransfer(downgraded),/Invalid Artillerist spell source/);
  assert.deepEqual(parseMulticlassTransfer(exported).graph,exported.classGraph);
 
  const unprepare=state=>mutation(view,{version:1,characterId,catalogId:wave,classKey,sourceKey,state});

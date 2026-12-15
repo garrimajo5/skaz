@@ -15,6 +15,10 @@ const table=[
 const available=level=>table.filter(row=>row.threshold<=level)
  .flatMap(({threshold,level,spells})=>spells.map(name=>({threshold,level,catalogId:spellId(name)})));
 
+export function artilleristSpellThreshold(catalogId){
+ return table.find(({spells})=>spells.some(name=>spellId(name)===catalogId))?.threshold??null;
+}
+
 function artilleristClass(graph){
  const choice=graph?.subclasses?.find(row=>row.subclassId===artilleristSubclassId&&row.origin==='confirmed');
  return graph?.classes.find(row=>row.key===choice?.classKey&&row.classId==='artificer'&&row.confirmed===1);
