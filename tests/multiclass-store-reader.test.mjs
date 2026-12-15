@@ -9,6 +9,7 @@ import { createApp } from '../server/app.mjs';
 import { openStore } from '../server/store.mjs';
 import { templateStats } from '../server/character-stats.mjs';
 import { multiclassTransferPackage } from '../server/multiclass-transfer.mjs';
+import { classLearningRules } from '../server/multiclass-class-learning.mjs';
 
 const options = {classAdvancement: true, multiclassRead: true};
 const windowName = 'multiclass-verified-window';
@@ -402,6 +403,83 @@ test('protected learning uses each class table and preserves cards from another 
     delete downgraded.classGraph.eventReviews[0].review.classLearning;
     downgraded.classGraph.spells=downgraded.classGraph.spells.filter(row=>!row.sourceKey.startsWith('class-learned-v11-'));
     assert.throws(()=>owner.importActive(change(owner,{destination:'new-campaign',file:downgraded})),{status:422});
+  });
+  await t.test('entering and advancing Artificer uses verified 2014 cantrips and separate class origins',async()=>{
+    assert.deepEqual([[0,1],[2,3],[8,9],[9,10],[12,13],[13,14],[14,15]].map(([before,after])=>
+      classLearningRules('artificer',{before,after})[0]?.count??0),[2,0,0,1,0,1,0]);
+    const oldCantrip=spell('fire-bolt'),unconfirmedForClass=spell('eldritch-blast');
+    for(const catalogId of [oldCantrip,unconfirmedForClass]){
+      owner.setSpell(change(owner,{characterId:owner.read().context.characterId,catalogId,status:'known'}));
+    }
+    const base=owner.exportActive('with-multiclass').game;
+    base.characterSheet.level=6;
+    const file=multiclassTransferPackage(base,{classes:[
+      {key:'wizard-origin',classId:'wizard',manualName:null,level:6,confirmed:1},
+    ],firstClassKey:'wizard-origin',events:[],feats:[],spells:[
+      {catalogId:oldCantrip,classKey:'wizard-origin',sourceKey:'wizard-fire-bolt',state:'known'},
+    ]});
+    const {context:{characterId}}=owner.importActive(change(owner,{destination:'new-campaign',file}));
+    const post=(path,input)=>fetch('http://127.0.0.1:'+app.address().port+'/api/class-advancement/'+path,{
+      method:'POST',body:JSON.stringify(input),headers:{'Content-Type':'application/json',Origin:publicOrigin,
+        'X-Skaz-View':windowName,'X-Skaz-Identity':user,'X-Skaz-Client':'local-v1',Cookie:'__Host-skaz-session='+token},
+    });
+    const readPlan=async selection=>{
+      const response=await request(selection);
+      assert.equal(response.status,200,await response.clone().text());
+      return (await response.json()).plan;
+    };
+    const plan=await readPlan({kind:'enter',classId:'artificer'});
+    assert.equal(plan.spellChoices.replacement,undefined);
+    assert.equal(plan.spellcasting.after.classCircles.artificer,1);
+    const [offer]=plan.spellChoices.learning;
+    assert.equal(offer.scope,'artificer-2014');
+    assert.equal(offer.count,2);
+    assert.equal(offer.maximumCircle,0);
+    assert.equal(offer.options.find(row=>row.catalogId===oldCantrip).alreadyInCabinet,true);
+    assert.ok(offer.options.length>2&&offer.options.every(row=>row.level===0));
+    assert.ok(!offer.options.some(row=>row.catalogId===unconfirmedForClass));
+    const second=offer.options.find(row=>row.catalogId!==oldCantrip).catalogId;
+    const enter=change(owner,{version:1,characterId,classId:'artificer',hitPoints:{kind:'fixed'},
+      selections:[],reviewedManually:true,spellSelections:{cantrips:[oldCantrip,second]}});
+    const result=await post('multiclass-enter',enter);
+    assert.equal(result.status,200,await result.clone().text());
+    const entered=await result.json(),classKey=entered.multiclassEntry.classKey;
+    assert.equal(entered.multiclassEntry.review.classLearning[0].choices.length,2);
+    assert.deepEqual(entered.multiclassEntry.review.classLearning[0].warnings,[]);
+    const later=(await readPlan({kind:'raise',classKey})).spellChoices;
+    assert.equal(later.learning,undefined);
+    assert.equal(later.replacement.kind,'replace-cantrip');
+    assert.ok(later.replacement.options.every(row=>row.level===0));
+    assert.equal(later.replacement.fromOptions.length,2);
+    const {sourceKey}=later.replacement.fromOptions.find(row=>row.catalogId===oldCantrip);
+    const raise=change(owner,{version:1,characterId,classKey,hitPoints:{kind:'fixed'},choice:{kind:'manual'},reviewedManually:true,
+      spellReplacement:{catalogId:oldCantrip,sourceKey,newCatalogId:unconfirmedForClass}});
+    const rejected=await post('multiclass-raise',{...raise,spellReplacement:{...raise.spellReplacement,sourceKey:'wizard-fire-bolt'}});
+    assert.equal(rejected.status,409);
+    const replacement=await post('multiclass-raise',raise);
+    assert.equal(replacement.status,200,await replacement.clone().text());
+    const saved=await replacement.json();
+    const [group]=saved.multiclassRaise.review.classLearning;
+    assert.equal(group.kind,'replace-cantrip');
+    assert.deepEqual(group.replaces,{catalogId:oldCantrip,sourceKey});
+    assert.deepEqual(group.choices[0].warnings,['class-list-unconfirmed']);
+    assert.deepEqual(saved.multiclassProfile.spellSources.filter(row=>row.catalogId===oldCantrip),[
+      {catalogId:oldCantrip,sourceKey:'wizard-fire-bolt',classKey:'wizard-origin',state:'known'},
+    ]);
+    const replay=await (await post('multiclass-raise',raise)).json();
+    assert.equal(replay.replayed,true);
+    assert.deepEqual(replay.multiclassRaise.review.classLearning,[group]);
+    const exported=owner.exportActive('with-multiclass');
+    assert.equal(exported.schemaVersion,11);
+    const forged=structuredClone(exported);
+    forged.classGraph.eventReviews.find(row=>row.eventKey===raise.mutationId).review.classLearning[0].kind='replace-known-spell';
+    assert.throws(()=>owner.importActive(change(owner,{destination:'new-campaign',file:forged})),{status:422});
+    const priorEvidence=structuredClone(exported);
+    const originalReview=priorEvidence.classGraph.eventReviews.find(row=>row.eventKey===enter.mutationId).review;
+    originalReview.classLearning[0].choices.find(choice=>choice.catalogId===second).warnings.push('class-list-unconfirmed');
+    const restored=owner.importActive(change(owner,{destination:'new-campaign',file:priorEvidence}));
+    assert.deepEqual(restored.multiclassProfile.spellSources,saved.multiclassProfile.spellSources);
+    assert.deepEqual(owner.exportActive('with-multiclass').classGraph.eventReviews,priorEvidence.classGraph.eventReviews);
   });
 });
 

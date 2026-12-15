@@ -374,6 +374,25 @@ test('replacement transport confirms both the removed source and the selected ne
  f.api.destroy();
 });
 
+test('Artificer transport retains only its own cantrip choice and replacement contract',async()=>{
+ const reply=multiclassReply();
+ const card={catalogId:'srd51:2014:spell:fire-bolt',name:{ru:'Огненный снаряд',en:'Fire Bolt'},
+  level:0,alreadyInCabinet:true};
+ const group={kind:'replace-cantrip',id:'artificer:4:replace-cantrip',scope:'artificer-2014',count:1,
+  required:false,maximumCircle:0,missing:0,options:[card],
+  fromOptions:[{...card,catalogId:'srd51:2014:spell:mending',sourceKey:'artificer-origin'}]};
+ reply.plan.classId='artificer';
+ reply.plan.spellChoices={preparation:null,bookChoice:null,replacement:group};
+ const f=fixture(async()=>Response.json(reply));
+ assert.deepEqual(await f.api.multiclassPlan(q.expectedRevision,multiclassRaise),reply);
+ group.scope='srd51';
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassRaise),/полный план/);
+ group.scope='artificer-2014';
+ group.fromOptions[0].level=1;
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassRaise),/полный план/);
+ f.api.destroy();
+});
+
 test('confirmation and linking verify immutable class identities even after a later correction',async()=>{
  const payload={...saved(),multiclassProfile:{classes:[{key:'profile-wizard',classId:'wizard',level:4}]}};
  const input=JSON.stringify({...q,version:1,firstClassId:'fighter'});

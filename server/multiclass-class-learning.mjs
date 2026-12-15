@@ -1,13 +1,19 @@
 import {classProgression,previewClassLevel,spellChoiceOptions} from './class-progression.mjs';
-import {isReviewedBaseClassSpell,isReviewedCatalogEntry} from './catalog.mjs';
+import {isReviewedBaseClassSpell,isReviewedCatalogEntry,reviewedBaseClassCantripIds} from './catalog.mjs';
 import {classSpellcastingFacts} from './multiclass-spellcasting.mjs';
 import {AppError} from './state.mjs';
 import {readWizardBookSelections} from './multiclass-wizard-learning.mjs';
 
-const supportedClasses=new Set(['bard','cleric','druid','ranger','sorcerer','warlock','wizard']);
+const supportedClasses=new Set(['artificer','bard','cleric','druid','ranger','sorcerer','warlock','wizard']);
 const learningKinds=new Set(['cantrips','known-spells']);
 const replacementClasses=new Set(['bard','ranger','sorcerer','warlock']);
-const replacementKind='replace-known-spell';
+const spellReplacementKind='replace-known-spell';
+const cantripReplacementKind='replace-cantrip';
+const isReplacement=kind=>kind===spellReplacementKind||kind===cantripReplacementKind;
+const isCantripChoice=kind=>kind==='cantrips'||kind===cantripReplacementKind;
+
+// Tasha's Artificer table, p. 10. Level 0 represents a class not yet taken.
+const artificerCantrips=level=>level===0?0:2+Number(level>=10)+Number(level>=14);
 const validSourceKey=value=>typeof value==='string'&&value.trim().length>0&&value.length<=120;
 const validId=value=>typeof value==='string'&&/^[a-z0-9][a-z0-9:._-]{2,119}$/u.test(value);
 const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
@@ -23,6 +29,10 @@ function ownLearningCircle(classId,level){
 
 export function classLearningRules(classId,{before,after}){
  if(!supportedClasses.has(classId)||!Number.isSafeInteger(before)||before<0||before>=20||after!==before+1)return [];
+ if(classId==='artificer'){
+  const count=artificerCantrips(after)-artificerCantrips(before);
+  return count?[{id:'artificer:'+after+':cantrips',kind:'cantrips',count,required:true,maximumCircle:0}]:[];
+ }
  const step=classProgression(classId,after).progression;
  const circle=ownLearningCircle(classId,after);
  const choices=before>0?previewClassLevel({classId,fromLevel:before,toLevel:after,constitution:10}).choices:
@@ -34,9 +44,11 @@ export function classLearningRules(classId,{before,after}){
 }
 
 export function classReplacementRule(classId,{before,after}){
- if(!replacementClasses.has(classId)||!Number.isSafeInteger(before)||before<1||before>=20||
-   after!==before+1||!classProgression(classId,before).progression.spellsKnown)return null;
- return {id:classId+':'+after+':'+replacementKind,kind:replacementKind,count:1,required:false,
+ if(!Number.isSafeInteger(before)||before<1||before>=20||after!==before+1)return null;
+ if(classId==='artificer')return {id:classId+':'+after+':'+cantripReplacementKind,
+  kind:cantripReplacementKind,count:1,required:false,maximumCircle:0};
+ if(!replacementClasses.has(classId)||!classProgression(classId,before).progression.spellsKnown)return null;
+ return {id:classId+':'+after+':'+spellReplacementKind,kind:spellReplacementKind,count:1,required:false,
   maximumCircle:ownLearningCircle(classId,after)};
 }
 
@@ -66,7 +78,10 @@ export function projectClassLearningOptions(snapshot,graph,plan,lookup){
 function projectOptions(classId,levelAfter,rule,own,saved,lookup){
  const options=[];
  let missing=0;
- for(const {spellId,level} of spellChoiceOptions(classId,levelAfter,rule.kind)){
+ const list=classId==='artificer'
+  ? reviewedBaseClassCantripIds(classId).map(spellId=>({spellId,level:0}))
+  : spellChoiceOptions(classId,levelAfter,rule.kind);
+ for(const {spellId,level} of list){
   if(own.has(spellId))continue;
   const source=saved.get(spellId)??lookup(spellId);
   if(source?.id!==spellId||source.kind!=='spell'||source.spell?.level!==level||!isReviewedCatalogEntry(source)){
@@ -75,10 +90,11 @@ function projectOptions(classId,levelAfter,rule,own,saved,lookup){
   }
   options.push({catalogId:spellId,level,name:{ru:source.name.ru,en:source.name.en},alreadyInCabinet:saved.has(spellId)});
  }
- return {...rule,scope:'srd51',options,missing};
+ return {...rule,scope:classId==='artificer'?'artificer-2014':'srd51',options,missing};
 }
 
-function replacementSources(snapshot,graph,classId,classKey,saved){
+function replacementSources(snapshot,graph,classId,classKey,saved,kind){
+ const cantrip=isCantripChoice(kind);
  const legacy=snapshot.advancement;
  const fixed=new Set(legacy?.classId===classId
   ? [...(legacy.pact?.spells??[]),...legacy.spells.filter(row=>row.choiceId.endsWith(':mystic-arcanum')).map(row=>row.catalogId)]
@@ -87,7 +103,7 @@ function replacementSources(snapshot,graph,classId,classKey,saved){
  for(const source of graph.spells){
   if(source.classKey!==classKey||source.state!=='known'||fixed.has(source.catalogId))continue;
   const card=saved.get(source.catalogId);
-  if(card?.spell?.level>0&&isReviewedCatalogEntry(card)){
+  if((cantrip?card?.spell?.level===0:card?.spell?.level>0)&&isReviewedCatalogEntry(card)){
    byId.set(source.catalogId,byId.has(source.catalogId)?null:source);
   }
  }
@@ -98,7 +114,7 @@ export function projectClassReplacementOptions(snapshot,graph,plan,lookup){
  const {classId,classKey,classLevel,spellChoices}=plan;
  const own=classSpellIds(snapshot,graph,classId,classKey);
  const saved=new Map(snapshot.spellbook.map(row=>[row.catalogId,row.entry]));
- const fromOptions=replacementSources(snapshot,graph,classId,classKey,saved).map(({catalogId,sourceKey})=>{
+ const fromOptions=replacementSources(snapshot,graph,classId,classKey,saved,spellChoices.replacement.kind).map(({catalogId,sourceKey})=>{
   const card=saved.get(catalogId);
   return {catalogId,sourceKey,level:card.spell.level,name:{ru:card.name.ru,en:card.name.en}};
  });
@@ -144,9 +160,9 @@ function studyWarning(rule,count){
 function studyCardWarnings(classId,to,kind,catalogId,level,reviewed){
  if(!reviewed)return ['spell-card-unconfirmed'];
  const warnings=[];
- if((level===0)!==(kind==='cantrips'))warnings.push('different-spell-kind');
+ if((level===0)!==isCantripChoice(kind))warnings.push('different-spell-kind');
  if(!isReviewedBaseClassSpell(classId,catalogId))warnings.push('class-list-unconfirmed');
- if(kind!=='cantrips'&&level>ownLearningCircle(classId,to))warnings.push('above-own-class-circle');
+ if(!isCantripChoice(kind)&&level>ownLearningCircle(classId,to))warnings.push('above-own-class-circle');
  return warnings;
 }
 
@@ -160,11 +176,11 @@ export function prepareClassLearning({current,graph,classId,event,selection={},r
  let removeSource=null;
  if(replacement){
   const rule=replacementRuleForEvent(classId,event);
-  removeSource=rule&&replacementSources(current,graph,classId,event.classKey,saved).find(row=>
+  removeSource=rule&&replacementSources(current,graph,classId,event.classKey,saved,rule.kind).find(row=>
    row.catalogId===replacement.catalogId&&row.sourceKey===replacement.sourceKey);
   if(!removeSource)throw new AppError(409,'Прежний источник заклинания изменился. Сверь замену в выбранном классе');
   rules.push(rule);
-  selected.push([replacementKind,[replacement.newCatalogId]]);
+  selected.push([rule.kind,[replacement.newCatalogId]]);
  }
  const addCards=[],addSources=[];
  selected.sort(([a],[b])=>a<b?-1:a>b?1:0);
@@ -193,7 +209,7 @@ export function prepareClassLearning({current,graph,classId,event,selection={},r
    if(!saved.has(catalogId))addCards.push(card);
    return {catalogId,sourceKey,level,reviewed,warnings};
   });
-  return {kind,choices,warnings:warning?[warning]:[],...(kind===replacementKind?
+  return {kind,choices,warnings:warning?[warning]:[],...(isReplacement(kind)?
    {replaces:{catalogId:removeSource.catalogId,sourceKey:removeSource.sourceKey}}:{})};
  });
  return {review,addCards,addSources,removeSource};
@@ -206,7 +222,7 @@ export function validateClassLearningReview(review,event,newClass,sources){
  const rules=rulesForEvent(newClass.classId,event);
  const seenKinds=new Set(),seenIds=new Set();
  for(const group of review){
-  const replacing=group?.kind===replacementKind;
+  const replacing=isReplacement(group?.kind);
   const accepted=['kind','choices','warnings',...(replacing?['replaces']:[])];
   if(!fields(group,accepted)||!(replacing||learningKinds.has(group.kind))||seenKinds.has(group.kind)||
     !Array.isArray(group.choices)||group.choices.length>8||!Array.isArray(group.warnings)||group.warnings.length>1||
@@ -214,7 +230,7 @@ export function validateClassLearningReview(review,event,newClass,sources){
   const rule=replacing?replacementRuleForEvent(newClass.classId,event):rules.find(rule=>rule.kind===group.kind);
   if(replacing){
    const old=group.replaces;
-   if(!rule||!fields(old,['catalogId','sourceKey'])||!validId(old.catalogId)||!validSourceKey(old.sourceKey)||
+   if(rule?.kind!==group.kind||!fields(old,['catalogId','sourceKey'])||!validId(old.catalogId)||!validSourceKey(old.sourceKey)||
      group.choices.length!==1||group.choices[0]?.catalogId===old.catalogId||seenIds.has(old.catalogId)||
      sources.some(source=>source.catalogId===old.catalogId&&source.sourceKey===old.sourceKey)){
     throw new Error('Invalid replaced spell origin');
@@ -231,8 +247,11 @@ export function validateClassLearningReview(review,event,newClass,sources){
      new Set(choice.warnings).size!==choice.warnings.length||choice.warnings.some(warning=>!cardWarnings.has(warning))||
      sources.some(source=>source.catalogId===choice.catalogId&&source.sourceKey===choice.sourceKey&&
        source.classKey!==event.classKey))throw new Error('Invalid class spell origin');
-   const computed=studyCardWarnings(newClass.classId,event.classAfter,group.kind,choice.catalogId,choice.level,choice.reviewed);
-   const historical=choice.warnings.filter(warning=>warning!=='already-known');
+   // Availability and ownership can change after the event. Spell kind and class circle come from the recorded step.
+   const isStableWarning=warning=>warning!=='already-known'&&warning!=='class-list-unconfirmed';
+   const computed=studyCardWarnings(newClass.classId,event.classAfter,group.kind,choice.catalogId,choice.level,choice.reviewed)
+    .filter(isStableWarning);
+   const historical=choice.warnings.filter(isStableWarning);
    if(computed.length!==historical.length||computed.some(warning=>!historical.includes(warning))){
     throw new Error('Invalid recorded spell warnings');
    }

@@ -123,15 +123,22 @@ const classListFiles = [
   'additional-2014-class-spells.json',
 ];
 const spellsByClass = new Map();
+const baseCantripIdsByClass = new Map();
 for (const file of classListFiles) {
   const {classes} = JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
   for (const [classId, spells] of Object.entries(classes)) {
     const ids = spellsByClass.get(classId) ?? new Set();
-    for (const {spellId} of spells) ids.add(spellId);
+    const cantripIds = baseCantripIdsByClass.get(classId) ?? new Set();
+    for (const {spellId,level} of spells) {
+      ids.add(spellId);
+      if (level === 0) cantripIds.add(spellId);
+    }
     spellsByClass.set(classId, ids);
+    baseCantripIdsByClass.set(classId, cantripIds);
   }
 }
 export const isReviewedBaseClassSpell=(classId,catalogId)=>spellsByClass.get(classId)?.has(catalogId)===true;
+export const reviewedBaseClassCantripIds=classId=>[...(baseCantripIdsByClass.get(classId)??[])];
 
 const optionalSpellLists = JSON.parse(readFileSync(new URL('../catalog/tce-2014-optional-spell-lists.json', import.meta.url), 'utf8')).classes;
 const spellClassVariants = optionalSpellLists.map(({classId, rows}) => {
