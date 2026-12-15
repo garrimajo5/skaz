@@ -12,7 +12,7 @@ const SkazClassAdvancementShell=(()=>{
  async function open(){
   const captured=scope();
   if(!captured)return toast('Повышение сейчас недоступно. Сначала сохрани изменения героя.');
-  modal('<h2 id="class-advancement-title">Повышение уровня · 2014</h2><div id="class-advancement-host" data-fit-dialog-viewport></div>');
+  modal('<h2 id="class-advancement-title">Повышение уровня · 2014</h2><div id="class-advancement-host" data-fit-dialog-viewport data-close-on-route-change></div>');
   const root=document.getElementById('class-advancement-host');
   const status=document.createElement('p');
   status.setAttribute('role','status');
