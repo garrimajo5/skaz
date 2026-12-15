@@ -37,8 +37,7 @@ function validateCasting(value){
  function spellStats(stats,sheet){
   const casting=sheet?sheet.spellcasting:{ability:'cha',dcOverride:null,attackOverride:null};
   if(!casting)return null;
-  const proficiency=SkazProfileRules.proficiency(sheet?.level??5),modifier=abilityModifier(stats.abilities[casting.ability]);
-  return {proficiency,modifier,ability:casting.ability,dc:casting.dcOverride??(proficiency===null?null:8+proficiency+modifier),attack:casting.attackOverride??(proficiency===null?null:proficiency+modifier),manualDc:casting.dcOverride!==null,manualAttack:casting.attackOverride!==null};
+  return SkazProfileRules.spellcastingFacts({level:sheet?.level??5,score:stats.abilities[casting.ability],...casting});
  }
  function renderSpellTiles(c){
   if(!c)return '';

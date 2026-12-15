@@ -1,7 +1,7 @@
 import { classProgression, preparedSpellLimit, previewClassLevel } from '../server/class-progression.mjs';
 
-const fullCasters = new Set(['bard','cleric','druid','sorcerer','wizard']);
-const halfCasters = new Set(['paladin','ranger']);
+const fullCasters={bard:'cha',cleric:'wis',druid:'wis',sorcerer:'cha',wizard:'int'};
+const halfCasters={paladin:'cha',ranger:'wis'};
 const nonCasters = new Set(['barbarian','monk']);
 const subclassRules = {
  fighter:{thirdCaster:'fighter-eldritch-knight',nonCasters:['fighter-champion','fighter-battle-master']},
@@ -16,17 +16,23 @@ function maximumCircle(slots) {
  return slots.findLastIndex(count=>count>0)+1;
 }
 
-function classSpellcasting({classId,level,subclassId}) {
- if(fullCasters.has(classId))return {contribution:level,slots:classProgression(classId,level).progression.spellSlots};
- if(halfCasters.has(classId))return {contribution:Math.floor(level/2),slots:classProgression(classId,level).progression.spellSlots};
+export function classSpellcastingFacts({classId,level,subclassId}) {
+ if(typeof classId!=='string'||!Number.isSafeInteger(level)||level<1||level>20)return null;
+ if(Object.hasOwn(fullCasters,classId)){
+  return {contribution:level,slots:classProgression(classId,level).progression.spellSlots,ability:fullCasters[classId]};
+ }
+ if(Object.hasOwn(halfCasters,classId)){
+  return {contribution:Math.floor(level/2),slots:classProgression(classId,level).progression.spellSlots,
+   ability:level>=2?halfCasters[classId]:null};
+ }
  if(classId==='artificer'){
   // Tasha p. 10. The own class table matches these first five slot columns.
   const contribution=Math.ceil(level/2);
-  return {contribution,slots:fullCasterSlots(contribution).slice(0,5)};
+  return {contribution,slots:fullCasterSlots(contribution).slice(0,5),ability:'int'};
  }
  if(classId==='warlock'){
   const {pactSlotLevel,pactSlots}=classProgression(classId,level).progression;
-  return {contribution:0,pact:{circle:pactSlotLevel,count:pactSlots}};
+  return {contribution:0,pact:{circle:pactSlotLevel,count:pactSlots},ability:'cha'};
  }
  if(nonCasters.has(classId))return {contribution:0};
  if(!Object.hasOwn(subclassRules,classId))return null;
@@ -35,7 +41,7 @@ function classSpellcasting({classId,level,subclassId}) {
  if(subclassRule.nonCasters.includes(subclassId))return {contribution:0};
  if(subclassId!==subclassRule.thirdCaster)return null;
  // PHB p. 75 and p. 98: own spellcasting tables advance at levels 3, 4, 7, 10, 13, 16, 19.
- return {contribution:Math.floor(level/3),slots:fullCasterSlots(Math.ceil(level/3)).slice(0,4)};
+ return {contribution:Math.floor(level/3),slots:fullCasterSlots(Math.ceil(level/3)).slice(0,4),ability:'int'};
 }
 
 /**
@@ -57,7 +63,7 @@ export function previewSpellcastingLevels(classes) {
  let spellcastingClasses=0;
  let pact=null;
  for(const row of rows){
-  const rules=classSpellcasting(row);
+  const rules=classSpellcastingFacts(row);
   if(!rules)return null;
   if(rules.pact)pact=rules.pact;
   if(!rules.slots)continue;
