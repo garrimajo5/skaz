@@ -55,3 +55,13 @@ test('cantrips, book-only entries, missing origin and undefined slot math stay d
   assert.equal(forecast({...known, circle: 6}).notice, 'no-matching-class-slot');
   assert.equal(forecast(known, [...both, confirmed('fighter', 3)]).notice, 'class-pools-unconfirmed');
 });
+
+test('cantrips need only their own confirmed casting origin and reject ambiguous or non-string origins', () => {
+  const unknownFighter = confirmed('fighter', 3);
+  const cantrip = {...prepared, circle: 0};
+  assert.deepEqual(forecast(cantrip, [...both, unknownFighter]), {mode: 'cantrip', notice: null, options: []});
+  assert.equal(forecast({...cantrip, classId: 'fighter'}, [...both, unknownFighter]).notice, 'castable-class-source-unconfirmed');
+  assert.equal(forecast(cantrip, [...both, {...both[0], confirmed: 0}]).notice, 'castable-class-source-unconfirmed');
+  assert.equal(forecast({...cantrip, classId: ['wizard']}).notice, 'castable-class-source-unconfirmed');
+  assert.equal(forecast({...prepared, classId: ['wizard']}).notice, 'castable-class-source-unconfirmed');
+});

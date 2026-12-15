@@ -1,4 +1,4 @@
-import { previewSpellcastingLevels } from './rehearse-multiclass-spellcasting-2014.mjs';
+import { classSpellcastingFacts, previewSpellcastingLevels } from './rehearse-multiclass-spellcasting-2014.mjs';
 
 function slot(pool, circle, maximum, rest, knownRemaining) {
   const valid = Number.isSafeInteger(knownRemaining) && knownRemaining >= 0 && knownRemaining <= maximum;
@@ -17,9 +17,16 @@ export function previewMulticlassCastSlots({classes, spell, remaining}) {
   if (!Number.isSafeInteger(spell?.circle) || spell.circle < 0 || spell.circle > 9) {
     return manual('spell-circle-unconfirmed');
   }
-  if (!['known', 'prepared', 'always-prepared'].includes(spell.state)) {
+  if (typeof spell.classId !== 'string' || !['known', 'prepared', 'always-prepared'].includes(spell.state)) {
     return manual('castable-class-source-unconfirmed');
   }
+  if (spell.circle === 0) {
+    const origins = Array.isArray(classes) ? classes.filter(row => row?.classId === spell.classId) : [];
+    const origin = origins.length === 1 && origins[0].confirmed === 1 ? classSpellcastingFacts(origins[0]) : null;
+    return origin?.ability ? {mode: 'cantrip', notice: null, options: []}
+      : manual('castable-class-source-unconfirmed');
+  }
+
   const pools = previewSpellcastingLevels(classes);
   if (!pools) return manual('class-pools-unconfirmed');
 
@@ -27,7 +34,6 @@ export function previewMulticlassCastSlots({classes, spell, remaining}) {
     ? pools.pact?.circle
     : Object.hasOwn(pools.classCircles, spell.classId) ? pools.classCircles[spell.classId] : undefined;
   if (!ownMaximum) return manual('castable-class-source-unconfirmed');
-  if (spell.circle === 0) return {mode: 'cantrip', notice: null, options: []};
 
   const options = [];
   for (const [index, maximum] of pools.shared.slots.entries()) {
