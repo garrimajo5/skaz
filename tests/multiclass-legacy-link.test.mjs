@@ -811,3 +811,74 @@ test('adding a class to a linked legacy sheet preserves the old ledger and accep
   assert.equal(reopened.characterSheet.level,9);
  } finally {readStore.close();}
 });
+
+test('a protected manual sheet confirms class levels, can correct an unrecorded baseline, then advances normally',async t=>{
+ const {store,view,db,context,after}=configure(t,{legacy:false});
+ const {characterId}=context;
+ const raw='Волшебник 6 / Изобретатель 3, запись игрока';
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:raw,level:9,saveProficiencies:['int','wis']}}));
+ const token=randomUUID().replaceAll('-','').repeat(2);
+ const authenticate=value=>value===token?player:null;
+ const publicOrigin='https://multiclass-baseline.invalid';
+ const app=createApp(store,{publicOrigin,individualWrites:true,classAdvancement:true,
+  sessions:{authenticate,check:authenticate,login(){},logout(){}}});
+ await new Promise((resolve,reject)=>{
+  app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+ });
+ after.push(async()=>{
+  app.closeAllConnections();
+  await new Promise(resolve=>app.close(resolve));
+ });
+ const call=(input,authenticated=true)=>fetch('http://127.0.0.1:'+app.address().port+'/api/class-advancement/multiclass-confirm',
+  {method:'POST',body:JSON.stringify(input),headers:{Origin:publicOrigin,'Content-Type':'application/json',
+   'X-Skaz-View':windowName,'X-Skaz-Client':'local-v1','X-Skaz-Identity':player,
+   ...(authenticated?{Cookie:'__Host-skaz-session='+token}:{})}});
+ const before=view.read(),wizard={classId:'wizard',level:6},artificer={classId:'artificer',level:3};
+ const confirm=(classes,firstClassId=null)=>mutation(view,{version:1,characterId,classes,firstClassId});
+ const unconfirmed=confirm([wizard,{manualName:'Старое название',level:null}]);
+ assert.equal((await call(unconfirmed,false)).status,401);
+ const initialResponse=await call(unconfirmed);
+ assert.equal(initialResponse.status,200,await initialResponse.clone().text());
+ const initial=await initialResponse.json();
+ assert.deepEqual(initial.characterSheet,before.characterSheet);
+ assert.deepEqual(initial.state,before.state);
+ assert.equal(initial.multiclassProfile.firstClassKey,null);
+ assert.equal(initial.multiclassProfile.classes.find(row=>row.classId===null).level,null);
+ assert.equal(view.multiclassPlan({characterId,expectedRevision:initial.revision,
+  selection:{kind:'raise',classKey:'profile-wizard'}}).plan.reason,'class-levels-unconfirmed');
+ assert.equal((await (await call({...unconfirmed,classes:[...unconfirmed.classes].reverse()})).json()).replayed,true);
+ assert.equal((await call({...unconfirmed,classes:[wizard,artificer]})).status,409);
+
+ const mismatch=await (await call(confirm([wizard,{...artificer,level:4}]))).json();
+ assert.equal(mismatch.multiclassProfile.classes.find(row=>row.classId==='artificer').level,4);
+ assert.equal(view.multiclassPlan({characterId,expectedRevision:mismatch.revision,
+  selection:{kind:'raise',classKey:'profile-wizard'}}).plan.reason,'character-level-unconfirmed');
+
+ const correction=confirm([wizard,artificer],'wizard');
+ sqliteFailure(db,true);
+ assert.equal((await call(correction)).status,500);
+ assert.deepEqual(view.read().multiclassProfile,mismatch.multiclassProfile);
+ sqliteFailure(db,false);
+ const resolved=await (await call(correction)).json();
+ assert.equal(resolved.characterSheet.className,raw);
+ assert.deepEqual(resolved.characterSheet.saveProficiencies,['int','wis']);
+ assert.equal(resolved.multiclassProfile.firstClassKey,'profile-wizard');
+ const plan=view.multiclassPlan({characterId,expectedRevision:resolved.revision,
+  selection:{kind:'raise',classKey:'profile-wizard'}}).plan;
+ assert.equal(plan.spellcasting.before.shared.effectiveCasterLevel,8);
+ assert.deepEqual(plan.spellcasting.before.shared.slots.slice(0,5),[4,3,3,2,0]);
+ assert.deepEqual(plan.spellcasting.after.shared.slots.slice(0,5),[4,3,3,3,1]);
+ assert.equal(plan.spellcasting.after.classCircles.wizard,4);
+ assert.equal(plan.spellcasting.after.classCircles.artificer,1);
+ assert.equal(view.exportActive('with-multiclass').schemaVersion,1);
+ const raised=view.raiseMulticlass(raiseRequest(view,{classKey:'profile-wizard',choice:{kind:'manual'}}));
+ assert.equal(raised.characterSheet.level,10);
+ assert.equal((await call(confirm([wizard,artificer]))).status,409);
+ assert.equal(view.read().multiclassProfile.classes.find(row=>row.classId==='wizard').level,7);
+});
+
+function sqliteFailure(db,enabled) {
+ db.exec(enabled?
+  "CREATE TRIGGER stop_multiclass_baseline BEFORE INSERT ON user_changes BEGIN SELECT RAISE(ABORT,'synthetic composition failure'); END":
+  'DROP TRIGGER stop_multiclass_baseline');
+}
