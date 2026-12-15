@@ -47,5 +47,6 @@ export function projectMulticlassProfile(graph) {
   const event=events.get(eventKey);
   return event?[{eventKey,classKey:event.classKey,heroLevel:event.heroAfter,...review.entry,agreedWithGm:review.agreedWithGm}]:[];
  }).sort((left,right)=>left.heroLevel-right.heroLevel);
- return {classes:graph.classes,firstClassKey:graph.firstClassKey,entryTraining};
+ return {classes:graph.classes,firstClassKey:graph.firstClassKey,entryTraining,
+  spellSources:graph.spells,slotBindings:graph.slotBindings??[]};
 }

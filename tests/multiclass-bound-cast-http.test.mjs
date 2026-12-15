@@ -117,6 +117,10 @@ test('a protected cast can spend either quoted pool, retry once, and undo only t
     const quote=await quoted.json();
     assert.deepEqual(quote.plan,forecast);
     assert.equal(quote.source.ability,spell.classId==='wizard'?'int':'cha');
+    assert.equal(quote.source.dc,spell.classId==='wizard'?13:15);
+    assert.equal(quote.source.attack,spell.classId==='wizard'?5:7);
+    assert.deepEqual(before.multiclassProfile.spellSources,portable.classGraph.spells);
+    assert.deepEqual(before.multiclassProfile.slotBindings,portable.classGraph.slotBindings);
     const wrongQuote=await request('multiclass-cast?'+new URLSearchParams({...Object.fromEntries(params),sourceKey:wrongSource}));
     assert.equal((await wrongQuote.json()).plan.notice,'castable-class-source-unconfirmed');
     const fremd=await request('multiclass-cast?'+params,undefined,otherId);
