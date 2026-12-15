@@ -76,6 +76,11 @@ export function checkMulticlassSpellSettings(snapshot,graph,settings) {
  if(settings.sourceKey!==null&&existing?.classKey!==settings.classKey||settings.sourceKey===null&&existing) {
   throw new AppError(409,'Источник заклинания изменился или принадлежит другому классу');
  }
+ if(existing&&(settings.state===null||settings.state==='always-prepared')&&
+   graph.eventReviews?.some(({review})=>review.book?.choices.some(choice=>
+    choice.catalogId===existing.catalogId&&choice.sourceKey===existing.sourceKey))) {
+  throw new AppError(409,'Этот источник сохранён в ступени Волшебника. Можно изменить подготовку книги');
+ }
  if(!existing&&graph.spells.length>=3000)throw new AppError(409,'В истории уже 3000 источников заклинаний');
 }
 

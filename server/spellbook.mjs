@@ -19,6 +19,16 @@ export function validateSpellCommand(input) {
   if (!['known','prepared','remove'].includes(status)) throw new AppError(422, 'Статус: known, prepared или remove');
   return { characterId, catalogId, status };
 }
+export function addWizardLearningCards(db,characterId,entries,mutationId) {
+ if(!entries.length)return;
+ const before=readSpellbook(db,characterId);
+ if(before.length+entries.length>1000)throw new AppError(422,'Не более 1000 заклинаний');
+ const insert=db.prepare("INSERT INTO character_spells VALUES (?,?,'known',?)");
+ for(const entry of entries)insert.run(characterId,entry.id,JSON.stringify(entry));
+ db.prepare('INSERT INTO spell_changes VALUES (?, ?, ?, ?)').run(mutationId,characterId,
+  JSON.stringify(before),JSON.stringify(readSpellbook(db,characterId)));
+}
+
 export function setSpell(db, payload, mutationId, activeId) {
   if (payload.characterId !== activeId) throw new AppError(409, 'Активный персонаж изменился');
   const before = readSpellbook(db, activeId);
