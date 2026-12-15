@@ -530,7 +530,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             throw new AppError(409,'У классов уже есть связанные решения. Открой сохранённую историю');
           }
           const graph=baselineGraph(payload,previous);
-          const specialty=planArtilleristPreparation(current,previous,graph,current.characterSheet.level,lookupSpellForAdvancement);
+          const specialty=planArtilleristPreparation(current,previous,graph,null,lookupSpellForAdvancement);
           if(specialty)graph.spells.push(...specialty.addSources);
           if(previous)replaceMulticlassBaseline(db,id,graph);
           else writeMulticlassGraph(db,id,graph);

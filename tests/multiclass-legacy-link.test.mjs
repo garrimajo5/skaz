@@ -1130,11 +1130,16 @@ test('confirming an experienced Artillerist installs only verified permanent spe
   .get(characterId,ray).entry_json);
  db.prepare('UPDATE character_spells SET entry_json=? WHERE character_id=? AND catalog_id=?')
   .run(JSON.stringify({...initial,text:initial.text+' Личная правка.'}),characterId,ray);
- const command=specialty=>mutation(view,{version:1,characterId,firstClassId:'wizard',classes:[
+ const command=(specialty,wizardLevel=2)=>mutation(view,{version:1,characterId,firstClassId:'wizard',classes:[
   {classId:'artificer',level:17,...(specialty===undefined?{}:{subclassId:specialty})},
-  {classId:'wizard',level:2},
+  {classId:'wizard',level:wizardLevel},
  ]});
- const saved=view.confirmMulticlass(command(skill));
+ const partial=view.confirmMulticlass(command(skill,null));
+ const partialPlan=view.multiclassPlan({characterId,expectedRevision:partial.revision,selection:{kind:'raise',classKey}});
+ assert.equal(partialPlan.plan.reason,'class-levels-unconfirmed');
+ assert.equal(partial.multiclassProfile.spellSources.length,9);
+ const saved=view.confirmMulticlass(command(undefined));
+ assert.deepEqual(saved.multiclassProfile.spellSources,partial.multiclassProfile.spellSources);
  const table=JSON.parse(readFileSync(new URL('../catalog/legacy-2014-tasha-artificer-start-and-progression.json',import.meta.url),'utf8'))
   .entries.find(row=>row.id.endsWith('-artillerist-spell-table'));
  const required=table.links.filter(key=>key.includes(':spell:')).filter(key=>key!==ray).sort();
@@ -1151,8 +1156,10 @@ test('confirming an experienced Artillerist installs only verified permanent spe
  missingCard.game.spellbook=missingCard.game.spellbook.filter(row=>row.catalogId!==shield);
  assert.throws(()=>parseMulticlassTransfer(missingCard),/Missing or changed Artillerist spell card/);
  view.saveMulticlassSpellSource(mutation(view,{version:1,characterId,catalogId:shield,classKey,sourceKey,state:null}));
+ const reopenedBaseline=view.confirmMulticlass(command(undefined,null));
+ assert.ok(!reopenedBaseline.multiclassProfile.spellSources.some(row=>row.catalogId===shield));
  const reconfirmed=view.confirmMulticlass(command(undefined));
- assert.ok(!reconfirmed.multiclassProfile.spellSources.some(row=>row.catalogId===shield));
+ assert.deepEqual(reconfirmed.multiclassProfile.spellSources,reopenedBaseline.multiclassProfile.spellSources);
  assert.equal(reconfirmed.spellbook.find(row=>row.catalogId===shield).status,'known');
  const cleared=view.confirmMulticlass(command(null));
  assert.deepEqual(cleared.multiclassProfile.spellSources,[]);

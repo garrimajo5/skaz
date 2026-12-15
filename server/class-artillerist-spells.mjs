@@ -31,9 +31,10 @@ export function isArtilleristSpellOrigin(row,graph){
 }
 
 export function planArtilleristPreparation(snapshot,previous,next,characterLevel,lookup){
- if(!Number.isSafeInteger(characterLevel)||characterLevel<1||characterLevel>20||
+ // An initial confirmation needs only the independently confirmed Artificer level.
+ if(characterLevel!==null&&(!Number.isSafeInteger(characterLevel)||characterLevel<1||characterLevel>20||
    next.classes.some(row=>row.confirmed!==1||!Number.isSafeInteger(row.level))||
-   next.classes.reduce((sum,row)=>sum+row.level,0)!==characterLevel)return null;
+   next.classes.reduce((sum,row)=>sum+row.level,0)!==characterLevel))return null;
  const artillerist=artilleristClass(next);
  if(!artillerist)return null;
  const old=artilleristClass(previous);
