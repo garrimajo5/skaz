@@ -133,24 +133,19 @@ function classSpellIds(snapshot,graph,classId,classKey){
 }
 
 /** Verified list and character ownership are independent: another class may already own the card. */
-export function projectClassLearningOptions(snapshot,graph,plan,lookup,expandedArchetypeCatalog){
+export function projectClassLearningOptions(snapshot,graph,plan,lookup,catalog){
  const {classId,classKey,classLevel,spellChoices}=plan;
  const own=classSpellIds(snapshot,graph,classId,classKey);
  const saved=new Map(snapshot.spellbook.map(row=>[row.catalogId,row.entry]));
- const checked=new Map();
- const lookupOnce=id=>{
-  if(!checked.has(id))checked.set(id,lookup(id));
-  return checked.get(id);
- };
- return spellChoices.learning.map(rule=>projectOptions(classId,classLevel.after,rule,own,saved,lookupOnce,expandedArchetypeCatalog));
+ return spellChoices.learning.map(rule=>projectOptions(classId,classLevel.after,rule,own,saved,lookup,catalog));
 }
 
-function projectOptions(classId,levelAfter,rule,own,saved,lookup,expandedArchetypeCatalog){
+function projectOptions(classId,levelAfter,rule,own,saved,lookup,{expandedArchetypeCatalog,expandedBaseClassCatalog}={}){
  const options=[];
  let missing=0;
  const archetype=isThirdCaster(classId);
  const cantrip=isCantripChoice(rule.kind);
- const expanded=archetype&&expandedArchetypeCatalog;
+ const expanded=archetype?expandedArchetypeCatalog:classId!=='artificer'&&expandedBaseClassCatalog;
  const list=expanded
   ? reviewedBaseClassSpellOptions(spellListClass(classId))
   : classId==='artificer'
@@ -170,7 +165,7 @@ function projectOptions(classId,levelAfter,rule,own,saved,lookup,expandedArchety
   options.push({catalogId:spellId,level,name:{ru:source.name.ru,en:source.name.en},alreadyInCabinet:saved.has(spellId),
    ...(archetype&&!cantrip?{school:source.spell.school}:{})});
  }
- const scope=expanded?'wizard-2014':classId==='artificer'?'artificer-2014':'srd51';
+ const scope=expanded?(archetype?'wizard-2014':'class-2014'):classId==='artificer'?'artificer-2014':'srd51';
  return {...rule,scope,options,missing};
 }
 
@@ -191,7 +186,7 @@ function replacementSources(snapshot,graph,classId,classKey,saved,kind){
  return [...byId.values()].filter(Boolean);
 }
 
-export function projectClassReplacementOptions(snapshot,graph,plan,lookup,expandedArchetypeCatalog){
+export function projectClassReplacementOptions(snapshot,graph,plan,lookup,catalog){
  const {classId,classKey,classLevel,spellChoices}=plan;
  const own=classSpellIds(snapshot,graph,classId,classKey);
  const saved=new Map(snapshot.spellbook.map(row=>[row.catalogId,row.entry]));
@@ -200,7 +195,7 @@ export function projectClassReplacementOptions(snapshot,graph,plan,lookup,expand
   return {catalogId,sourceKey,level:card.spell.level,name:{ru:card.name.ru,en:card.name.en},
    ...(isThirdCaster(classId)?{schoolScope:thirdCasterOriginScope(graph,classKey,snapshot.characterSheet.level,{catalogId,sourceKey})}:{})};
  });
- return {...projectOptions(classId,classLevel.after,spellChoices.replacement,own,saved,lookup,expandedArchetypeCatalog),fromOptions};
+ return {...projectOptions(classId,classLevel.after,spellChoices.replacement,own,saved,lookup,catalog),fromOptions};
 }
 
 function readClassSpellSelections(value){

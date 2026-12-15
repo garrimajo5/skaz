@@ -2451,6 +2451,96 @@ test('entering Wizard records an expanded starting book and its separate cantrip
  assert.throws(()=>parseMulticlassTransfer({...file,schemaVersion:11}),{status:422});
 });
 
+test('confirmed base class supplements are available at their own known or cantrip step',async t=>{
+ const cases=[
+  {classId:'bard',before:3,kind:'known-spells',circle:2,file:'phb-2014-spell-summaries-2-5.json',catalogId:'phb:2014:spell:cloud-of-daggers'},
+  {classId:'sorcerer',before:6,kind:'known-spells',circle:4,file:'eepc-2014-spell-summaries.json',catalogId:'eepc:2014:spell:storm-sphere'},
+  {classId:'warlock',before:4,kind:'known-spells',circle:3,file:'phb-2014-low-circle-summaries.json',catalogId:'phb:2014:spell:hex'},
+  {classId:'cleric',before:3,kind:'cantrips',circle:0,file:'legacy-2014-cantrip-summaries.json',catalogId:'legacy:2014:spell:toll-the-dead'},
+  {classId:'druid',before:3,kind:'cantrips',circle:0,file:'legacy-2014-cantrip-summaries.json',catalogId:'legacy:2014:spell:primal-savagery'},
+ ];
+ for(const {classId,before,kind,circle,file,catalogId} of cases)await t.test(classId,async t=>{
+  const fixture=nativeSubclassFixture(t);
+  const {store,view,characterId}=fixture;
+  const {transport}=await nativeSubclassTransport(t,fixture);
+  view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'wizard/'+classId,level:before+3,counters:[]}}));
+  view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'wizard',classes:[
+   {classId:'wizard',level:3},{classId,level:before},
+  ]}));
+  const classKey='profile-'+classId;
+  const pick=async()=>((await transport.multiclassPlan(view.read().revision,{kind:'raise',classKey})).plan)
+   .spellChoices.learning.find(group=>group.kind===kind);
+  const unavailable=await pick();
+  assert.ok(!unavailable.options.some(row=>row.catalogId===catalogId));
+  const card=JSON.parse(readFileSync(new URL('../catalog/'+file,import.meta.url),'utf8')).entries.find(row=>row.id===catalogId);
+  store.catalog.importEntries({schemaVersion:1,entries:[card]},{apply:true,withBundledLinks:true});
+  const offered=await pick();
+  assert.equal(offered.scope,'class-2014');
+  assert.equal(offered.maximumCircle,circle);
+  assert.equal(offered.missing,unavailable.missing-1);
+  assert.equal(offered.options.find(row=>row.catalogId===catalogId).level,card.spell.level);
+  const request=raiseRequest(view,{classKey,choice:{kind:'manual'},spellSelections:{[kind]:[catalogId]}});
+  const saved=await transport.sendMulticlass(JSON.stringify(request),'raise');
+  assert.deepEqual(saved.multiclassRaise.review.classLearning.find(row=>row.kind===kind).choices[0].warnings,[]);
+  assert.equal(view.exportActive('with-multiclass').schemaVersion,11);
+ });
+});
+
+test('Ranger learns and replaces from its checked base class list without suggesting optional spells',async t=>{
+ const fixture=nativeSubclassFixture(t);
+ const {store,view,characterId}=fixture;
+ const {transport,call}=await nativeSubclassTransport(t,fixture);
+ installExpandedWizardExamples(store);
+ const zephyr='legacy:2014:spell:zephyr-strike',absorb='eepc:2014:spell:absorb-elements',goodberry='srd51:2014:spell:goodberry';
+ const card=JSON.parse(readFileSync(new URL('../catalog/legacy-2014-first-circle-summaries.json',import.meta.url),'utf8'))
+  .entries.find(row=>row.id===zephyr);
+ store.catalog.importEntries({schemaVersion:1,entries:[card]},{apply:true,withBundledLinks:true});
+ const ranger='profile-ranger',wizard='profile-wizard';
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'wizard/ranger',level:10,counters:[]}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'wizard',classes:[
+  {classId:'wizard',level:6},{classId:'ranger',level:4},
+ ]}));
+ const source=(catalogId,classKey,state)=>view.saveMulticlassSpellSource(mutation(view,{
+  version:1,characterId,catalogId,classKey,state,sourceKey:null,
+ })).multiclassSpellSource.sourceKey;
+ const wizardSource=source(absorb,wizard,'prepared');
+ const sourceKey=source(goodberry,ranger,'known');
+ const plan=(await transport.multiclassPlan(view.read().revision,{kind:'raise',classKey:ranger})).plan;
+ const learning=plan.spellChoices.learning[0],replacement=plan.spellChoices.replacement;
+ assert.ok(plan.spellcasting.after.shared.slots[3]>0);
+ assert.equal(learning.maximumCircle,2);
+ assert.equal(replacement.maximumCircle,2);
+ assert.equal(learning.scope,'class-2014');
+ assert.equal(replacement.scope,'class-2014');
+ assert.equal(learning.options.find(row=>row.catalogId===absorb).alreadyInCabinet,true);
+ assert.ok(replacement.options.some(row=>row.catalogId===zephyr));
+ assert.ok(!learning.options.some(row=>row.catalogId==='srd51:2014:spell:entangle'));
+ assert.ok(!replacement.options.some(row=>row.catalogId==='srd51:2014:spell:entangle'));
+ assert.deepEqual(replacement.fromOptions.map(row=>[row.catalogId,row.sourceKey]),[[goodberry,sourceKey]]);
+ const legacy=await call('/api/class-advancement/multiclass-plan?'+new URLSearchParams({
+  version:'1',characterId,expectedRevision:String(view.read().revision),kind:'raise',classKey:ranger,
+ }),{headers:{'X-Skaz-View':windowName,'X-Skaz-Identity':player,'X-Skaz-Client':'local-v1',
+  'X-Skaz-Class-Spell-Catalog':'wizard-2014','X-Skaz-Wizard-Book-Catalog':'wizard-2014',
+ }});
+ assert.equal(legacy.status,200,await legacy.clone().text());
+ const oldGroups=(await legacy.json()).plan.spellChoices;
+ for(const group of [...oldGroups.learning,oldGroups.replacement]){
+  assert.equal(group.scope,'srd51');
+  assert.ok(!group.options.some(row=>[absorb,zephyr].includes(row.catalogId)));
+ }
+ const command=raiseRequest(view,{classKey:ranger,choice:{kind:'manual'},spellSelections:{'known-spells':[absorb]},
+  spellReplacement:{catalogId:goodberry,sourceKey,newCatalogId:zephyr},
+ });
+ const saved=await transport.sendMulticlass(JSON.stringify(command),'raise');
+ assert.deepEqual(saved.multiclassRaise.review.classLearning.flatMap(row=>row.choices.map(pick=>pick.warnings)),[[],[]]);
+ assert.ok(saved.multiclassProfile.spellSources.some(row=>row.catalogId===absorb&&row.sourceKey===wizardSource&&row.classKey===wizard));
+ assert.ok(!saved.multiclassProfile.spellSources.some(row=>row.catalogId===goodberry));
+ const exported=view.exportActive('with-multiclass');
+ assert.equal(exported.schemaVersion,11);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file:exported}));
+ assert.deepEqual(restored.multiclassProfile.spellSources,saved.multiclassProfile.spellSources);
+});
+
 test('reviewed Fighter and Rogue archetypes affect only their own spellcasting and the shared pool',async t=>{
  const fixture=nativeSubclassFixture(t);
  const {view,db,characterId}=fixture;
