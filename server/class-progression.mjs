@@ -148,6 +148,11 @@ export function boundSpellSlotCounterIds(ledger) {
  return ledger.resources.filter(resource => slotIds.has(resource.resourceId)).map(resource => resource.counterId);
 }
 
+export function classChannelDivinityMaximum(classId,level){
+ if(classId==='cleric'&&level>=2)return level>=18?3:level>=6?2:1;
+ return classId==='paladin'&&level>=3?1:0;
+}
+
 export function classResourceMaximums(classId,level,abilities){
  const c=classProgression(classId,level),r=c.progression;
  for(const key of ['str','dex','con','int','wis','cha'])integer(abilities?.[key],1,30,'Нужны все шесть характеристик 1–30');
@@ -156,7 +161,8 @@ export function classResourceMaximums(classId,level,abilities){
  for(const [i,max] of (r.spellSlots||[]).entries())if(max)add(spellSlotKey(i+1),'Ячейки '+(i+1)+' круга',max,'long-rest');
  if(classId==='barbarian')add('rage','Ярость',r.rages,'long-rest');
  if(classId==='bard')add('inspiration','Вдохновение барда',Math.max(1,mod('cha')),level>=5?'short-rest':'long-rest');
- if(classId==='cleric'&&level>=2)add('channel','Божественный канал',level>=18?3:level>=6?2:1,'short-rest');
+ const channel=classChannelDivinityMaximum(classId,level);
+ if(classId==='cleric'&&channel)add('channel','Божественный канал',channel,'short-rest');
  if(classId==='druid'&&level>=2)add('wild-shape','Дикий облик',level===20?null:2,'short-rest');
  if(classId==='fighter'){
   add('second-wind','Второе дыхание',1,'short-rest');
@@ -167,7 +173,7 @@ export function classResourceMaximums(classId,level,abilities){
  if(classId==='paladin'){
   add('divine-sense','Божественное чувство',Math.max(0,1+mod('cha')),'long-rest');
   add('lay-on-hands','Наложение рук',5*level,'long-rest');
-  if(level>=3)add('channel','Божественный канал',1,'short-rest');
+  if(channel)add('channel','Божественный канал',channel,'short-rest');
   if(level>=14)add('cleansing-touch','Очищающее касание',Math.max(1,mod('cha')),'long-rest');
  }
  if(classId==='rogue'&&level===20)add('stroke-of-luck','Удача',1,'short-rest');
