@@ -2,6 +2,7 @@ import {createHash} from 'node:crypto';
 import {AppError} from './state.mjs';
 import {recognizedSheetClass} from './class-progression.mjs';
 import {confirmedSubclassLevel} from './multiclass-subclasses.mjs';
+import {isNativeSubclassId} from './multiclass-native-subclass.mjs';
 import {isSpecialtySpellOrigin} from './class-artificer-specialty-spells.mjs';
 
 const exact=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&
@@ -16,6 +17,9 @@ const rowKey=row=>row.classId?classKey(row.classId):manualKey(row.manualName);
 function confirmClass(input) {
  const explicit=Object.hasOwn(input??{},'subclassId');
  if(exact(input,['classId','level',...(explicit?['subclassId']:[])])&&canonical(input.classId)&&level(input.level)) {
+  if(explicit&&isNativeSubclassId(input.subclassId)){
+   throw new AppError(422,'Выбери домен или клятву при входе или повышении этого класса');
+  }
   if(explicit&&input.subclassId!==null&&
     (input.level===null||confirmedSubclassLevel(input.classId,input.subclassId)===null)){
    throw new AppError(422,'Выбери подтверждённую специализацию этого класса и укажи уровень');

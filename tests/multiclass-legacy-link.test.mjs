@@ -2412,6 +2412,37 @@ test('an incomplete Life Domain spell catalog records the shown warning and keep
  assert.throws(()=>parseMulticlassTransfer(incomplete),/Missing recorded new subclass spell review/);
 });
 
+test('native subclass confirmation needs a class event and retains every subsequent reviewed step',t=>{
+ const {view,characterId}=nativeSubclassFixture(t);
+ const classId='paladin',subclassId='paladin-devotion';
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'wizard',level:3,counters:[]}}));
+ const baseline=classes=>mutation(view,{version:1,characterId,classes,firstClassId:'wizard'});
+ const classes=[{classId:'wizard',level:1},{classId,level:2}];
+ const before=view.read();
+ assert.throws(()=>view.confirmMulticlass(baseline([classes[0],{...classes[1],subclassId}])),{status:422});
+ assert.deepEqual(view.read(),before);
+ const base=view.confirmMulticlass(baseline(classes));
+ const classKey=base.multiclassProfile.classes.find(row=>row.classId===classId).key;
+ const raise=extra=>raiseRequest(view,{classKey,choice:{kind:'manual'},...extra});
+ view.raiseMulticlass(raise({subclassId}));
+ view.raiseMulticlass(raise({}));
+ const fifth=view.raiseMulticlass(raise({}));
+ const eventKey=fifth.multiclassRaise.eventKey;
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,17);
+ assert.equal(file.classSchemaVersion,5);
+ for(const omitEvent of [false,true]){
+  const altered=structuredClone(file);
+  altered.classGraph.eventReviews=altered.classGraph.eventReviews.filter(row=>row.eventKey!==eventKey);
+  const keys=new Set(fifth.multiclassRaise.review.nativeSubclassSpells.grants.map(row=>row.sourceKey));
+  altered.classGraph.spells=altered.classGraph.spells.filter(row=>!keys.has(row.sourceKey));
+  if(omitEvent)altered.classGraph.events=altered.classGraph.events.filter(row=>row.key!==eventKey);
+  assert.throws(()=>parseMulticlassTransfer(altered),/Missing reviewed advancement after subclass confirmation/);
+ }
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(restored.multiclassProfile.spellSources,fifth.multiclassProfile.spellSources);
+});
+
 test('Devotion before its milestone warns and grants oath spells at its own third level',t=>{
  const {view,characterId}=nativeSubclassFixture(t);
  const classId='paladin',subclassId='paladin-devotion';

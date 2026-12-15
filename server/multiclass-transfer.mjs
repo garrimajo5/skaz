@@ -167,13 +167,23 @@ function validateEventReviews(graph,withEntry,withLearning,withClassLearning) {
  const rows=graph.eventReviews??[];
  uniqueKeys(rows,row=>row.eventKey,'reviewed event');
  const reviews=new Map(rows.map(({eventKey,review})=>[eventKey,review]));
- for(const {eventKey,subclassId} of graph.subclasses??[]){
+ for(const {eventKey,subclassId,classKey} of graph.subclasses??[]){
   if(eventKey===undefined)continue;
   const review=reviews.get(eventKey);
   const native=isNativeSubclassId(subclassId);
   const choice=native?review?.nativeSubclassChoice:review?.specialtyChoice;
   if(choice?.newlyConfirmed!==true||choice.subclassId!==subclassId){
    throw new Error(native?'Missing recorded choice for subclass':'Missing recorded choice for Artificer specialty');
+  }
+  if(native){
+   const first=events.get(eventKey);
+   const owner=graph.classes.find(row=>row.key===classKey);
+   const steps=graph.events.filter(event=>event.classKey===classKey&&event.classAfter>=first.classAfter)
+    .sort((left,right)=>left.classAfter-right.classAfter);
+   if(steps.length!==owner.level-first.classAfter+1||steps.some((event,index)=>
+     event.classAfter!==first.classAfter+index||!reviews.has(event.key))){
+    throw new Error('Missing reviewed advancement after subclass confirmation');
+   }
   }
  }
  for(const event of graph.events){
