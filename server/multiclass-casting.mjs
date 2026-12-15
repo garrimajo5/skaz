@@ -8,7 +8,7 @@ import {usableMulticlassSlotBindings} from './multiclass-slot-binding.mjs';
 import {bardMagicalSecretOrigin} from './class-bard-lore.mjs';
 import {previewArcanumCast,projectArcanumGrants} from './multiclass-arcanum.mjs';
 import {legacyClassRow,retiredLegacySpellIds} from './multiclass-legacy-evidence.mjs';
-import {classPreparationListWarning} from './multiclass-spell-settings.mjs';
+import {classSpellSourceListReview} from './multiclass-spell-settings.mjs';
 import {multiclassSpellSources} from './multiclass-spell-sources.mjs';
 import {BOOK_RITUAL_GRANT,currentBookInvocation,isChainRitualKey,pactRitualEntry,projectPactRitualGrants} from './multiclass-pact-rituals.mjs';
 
@@ -62,7 +62,7 @@ export function projectMulticlassCast(snapshot,graph,{catalogId,sourceKey,ritual
  const selected=selectedSources.find(row=>row.sourceKey===sourceKey&&row.catalogId===catalogId);
  const chosen=classes.find(row=>row.key===selected?.classKey&&row.confirmed===1);
  const warning=chosen&&classSpellcastingFacts(chosen)?.ability&&isReviewedCatalogEntry(spellEntry)&&
-  classPreparationListWarning(snapshot,graph,selected,chosen.classId,spellEntry.spell.level);
+  classSpellSourceListReview(snapshot,graph,selected,chosen,spellEntry)?.code;
  const agreed=warning&&snapshot.multiclassProfile?.spellAgreements?.some(row=>
   row.catalogId===catalogId&&row.sourceKey===sourceKey&&row.applies&&row.scope.codes.includes(warning));
  return {plan,source,...(warning?{sourceWarnings:[warning],sourceWarningAccepted:!!agreed}:{}),

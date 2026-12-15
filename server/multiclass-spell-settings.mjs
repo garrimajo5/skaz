@@ -1,7 +1,8 @@
 import {isDeepStrictEqual} from 'node:util';
 import {AppError} from './state.mjs';
 import {isReviewedBaseClassSpell,isReviewedCatalogEntry} from './catalog.mjs';
-import {classPreparationFacts,classPreparesSpells} from './multiclass-spellcasting.mjs';
+import {classPreparationFacts,classPreparesSpells,isThirdCastingSubclass} from './multiclass-spellcasting.mjs';
+import {archetypeSchoolWarning,thirdCasterOriginScope} from './multiclass-class-learning.mjs';
 import {confirmedClassRows} from './multiclass-preview.mjs';
 import {isArtificerSpecialtyId} from './multiclass-subclasses.mjs';
 import {reconciledSpecialtySourceKey,specialtySupportsSpell} from './class-artificer-specialty-spells.mjs';
@@ -13,14 +14,25 @@ const id=value=>typeof value==='string'&&/^[a-zA-Z0-9-]{8,80}$/u.test(value);
 const key=value=>typeof value==='string'&&value.length<=120&&value.trim().length>0;
 const states=['known','prepared','always-prepared','book'];
 const listWarning='class-list-unconfirmed';
+const schoolWarnings=['outside-archetype-schools','archetype-school-origin-unconfirmed'];
 const warningCodes=['spell-card-unconfirmed','class-spellcasting-unconfirmed','book-requires-manual-review',
- 'above-own-class-circle','prepared-limit-exceeded',listWarning];
+ 'above-own-class-circle','prepared-limit-exceeded',listWarning,...schoolWarnings];
 const exact=(value,fields)=>value&&typeof value==='object'&&!Array.isArray(value)&&
  Object.keys(value).length===fields.length&&fields.every(field=>Object.hasOwn(value,field));
 const decisionKey=(catalogId,sourceKey)=>JSON.stringify([catalogId,sourceKey]);
 const validNote=note=>typeof note==='string'&&note.length<=200&&!/[\u0000-\u001f\u007f]/u.test(note);
 
 export const usesSpellListAgreements=rows=>rows?.some(row=>row.agreement.scope.codes.includes(listWarning))===true;
+export const usesArchetypeSchoolAgreements=rows=>rows?.some(row=>row.agreement.scope.codes.some(code=>schoolWarnings.includes(code)))===true;
+
+function validSchoolScope(scope){
+ const codes=scope.codes.filter(code=>schoolWarnings.includes(code));
+ if(!codes.length)return !Object.hasOwn(scope,'school');
+ const school=scope.school;
+ return codes.length===1&&scope.state==='known'&&scope.spellLevel>0&&
+  exact(school,['classId','spellSchool','origin'])&&['restricted','unconfirmed'].includes(school.origin)&&
+  archetypeSchoolWarning(school.classId,school.spellSchool,school.origin)===codes[0];
+}
 
 export function normalizeMulticlassSpellAgreements(rows,sources) {
  if(!Array.isArray(rows)||!rows.length||rows.length>3000)throw new Error('Invalid spell agreements');
@@ -30,7 +42,7 @@ export function normalizeMulticlassSpellAgreements(rows,sources) {
   const key=decisionKey(catalogId,sourceKey),row=byKey.get(key);
   const scope=agreement?.scope;
   if(Object.keys(extra).length||!row||seen.has(key)||!exact(agreement,['note','scope'])||!validNote(agreement.note)||
-    !exact(scope,['classKey','state','spellLevel','circle','prepared','codes'])||
+    !exact(scope,['classKey','state','spellLevel','circle','prepared','codes',...(Object.hasOwn(scope??{},'school')?['school']:[])])||
     scope.classKey!==row.classKey||!states.includes(scope.state)||
     ![scope.spellLevel,scope.circle].every(level=>level===null||Number.isSafeInteger(level)&&level>=0&&level<=9)||
     !(scope.prepared===null||exact(scope.prepared,['limit','count'])&&
@@ -42,7 +54,7 @@ export function normalizeMulticlassSpellAgreements(rows,sources) {
   if((above?!(scope.spellLevel>scope.circle&&scope.circle!==null):scope.circle!==null)||
     (exceeds?!(scope.prepared?.limit>=1&&scope.prepared.count>scope.prepared.limit):scope.prepared!==null)||
     scope.codes.includes('spell-card-unconfirmed')!==(scope.spellLevel===null)||
-    scope.codes.includes('book-requires-manual-review')&&scope.state!=='book'||
+    scope.codes.includes('book-requires-manual-review')&&scope.state!=='book'||!validSchoolScope(scope)||
     scope.codes.includes(listWarning)&&(scope.state!=='prepared'||!Number.isSafeInteger(scope.spellLevel)||scope.spellLevel<1)){
    throw new Error('Invalid spell agreement conditions');
   }
@@ -102,24 +114,38 @@ export function checkMulticlassSpellSettings(snapshot,graph,settings) {
  if(!existing&&graph.spells.length>=3000)throw new AppError(409,'В истории уже 3000 источников заклинаний');
 }
 
-export function classPreparationListWarning(snapshot,graph,{catalogId,classKey,state},classId,spellLevel){
+function classPreparationListWarning(snapshot,graph,{catalogId,classKey,state},classId,spellLevel){
  if(state!=='prepared'||!Number.isSafeInteger(spellLevel)||spellLevel<1||!classPreparesSpells(classId)||
    isReviewedBaseClassSpell(classId,catalogId)||specialtySupportsSpell(graph,classKey,catalogId))return null;
 
  return legacySubclassSupportsSpell(snapshot,graph,classKey,catalogId)?null:listWarning;
 }
 
+export function classSpellSourceListReview(snapshot,graph,source,owner,card){
+ if(!owner||!card)return null;
+ const {classId,subclassId,level}=owner;
+ const spellLevel=card.spell.level;
+ const preparation=classPreparationListWarning(snapshot,graph,source,classId,spellLevel);
+ if(preparation)return {code:preparation};
+ if(source.state!=='known'||spellLevel<1||level<3||!isThirdCastingSubclass(classId,subclassId))return null;
+
+ const origin=thirdCasterOriginScope(graph,source.classKey,snapshot.characterSheet.level,source);
+ const spellSchool=card.spell.school;
+ const code=archetypeSchoolWarning(classId,spellSchool,origin);
+ return code?{code,school:{classId,spellSchool,origin}}:null;
+}
+
 export function projectClassSpellSettings(snapshot,graph) {
  const sources=multiclassSpellSources(snapshot,graph);
  const savedIds=new Set(sources.map(row=>row.catalogId));
  const checked=new Map(snapshot.spellbook.filter(row=>savedIds.has(row.catalogId)&&isReviewedCatalogEntry(row.entry))
-  .map(row=>[row.catalogId,row.entry.spell.level]));
- const leveled=sources.map(row=>({...row,spellLevel:checked.get(row.catalogId)}));
+  .map(row=>[row.catalogId,row.entry]));
+ const leveled=sources.map(row=>({...row,spellLevel:checked.get(row.catalogId)?.spell.level}));
  const facts=new Map(),preparation=[];
  for(const row of confirmedClassRows(snapshot,graph)) {
   const prepared=classPreparationFacts(row,leveled,snapshot.characterStats?.abilities);
   if(!prepared)continue;
-  facts.set(row.key,{classId:row.classId,...prepared});
+  facts.set(row.key,{owner:row,...prepared});
   const {totals}=prepared;
   if(classPreparesSpells(row.classId)||totals.ordinaryPrepared||totals.alwaysPrepared)preparation.push({classKey:row.key,...totals});
  }
@@ -128,14 +154,15 @@ export function projectClassSpellSettings(snapshot,graph) {
   const own=facts.get(classKey),codes=[];
   if(spellLevel===undefined)codes.push('spell-card-unconfirmed');
   if(!own)codes.push('class-spellcasting-unconfirmed');
-  if(state==='book'&&own&&own.classId!=='wizard')codes.push('book-requires-manual-review');
+  if(state==='book'&&own&&own.owner.classId!=='wizard')codes.push('book-requires-manual-review');
   if(own&&spellLevel>own.circle)codes.push('above-own-class-circle');
   if(state==='prepared'&&spellLevel>0&&own?.totals.overLimit>0)codes.push('prepared-limit-exceeded');
-  const listWarning=classPreparationListWarning(snapshot,graph,{catalogId,classKey,state},own?.classId,spellLevel);
-  if(listWarning)codes.push(listWarning);
+  const listReview=classSpellSourceListReview(snapshot,graph,{catalogId,classKey,sourceKey,state},own?.owner,checked.get(catalogId));
+  if(listReview)codes.push(listReview.code);
   const prepared=codes.includes('prepared-limit-exceeded')?{limit:own.totals.limit,count:own.totals.ordinaryPrepared}:null;
   const circle=codes.includes('above-own-class-circle')?own.circle:null;
-  scopes.set(decisionKey(catalogId,sourceKey),{classKey,state,spellLevel:spellLevel??null,circle,prepared,codes});
+  scopes.set(decisionKey(catalogId,sourceKey),{classKey,state,spellLevel:spellLevel??null,circle,prepared,codes,
+   ...(listReview?.school?{school:listReview.school}:{})});
   return codes.length?[{catalogId,sourceKey,codes}]:[];
  });
  const agreements=(graph.spellAgreements??[]).map(({catalogId,sourceKey,agreement})=>({

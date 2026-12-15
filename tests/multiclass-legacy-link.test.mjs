@@ -2539,6 +2539,9 @@ test('reviewed archetypes choose own spell circles and preserve the unrestricted
  assert.equal(a.find(group=>group.kind==='replace-known-spell').schoolScope,'unrestricted');
  assert.deepEqual(a.find(group=>group.kind==='replace-known-spell').choices[0].warnings,[]);
  assert.deepEqual(a.find(group=>group.kind==='known-spells').choices[0].warnings,['outside-archetype-schools']);
+ const schoolWarningRow=fourth.multiclassProfile.spellWarnings.find(row=>row.catalogId===magicMissile&&row.codes.includes('outside-archetype-schools'));
+ assert.ok(schoolWarningRow);
+ assert.ok(!fourth.multiclassProfile.spellWarnings.some(row=>row.catalogId===shield));
  const retry=await transport.sendMulticlass(JSON.stringify(fourthCommand),'raise');
  assert.equal(retry.replayed,true);
  assert.deepEqual(retry.multiclassRaise,fourth.multiclassRaise);
@@ -2578,6 +2581,16 @@ test('reviewed archetypes choose own spell circles and preserve the unrestricted
  const restoredPlan=view.multiclassPlan({
   characterId:restored.context.characterId,expectedRevision:restored.revision,selection:{kind:'raise',classKey:rogue},
  }).plan;
+ const approved=view.saveMulticlassSpellSource(mutation(view,{version:1,characterId:restored.context.characterId,
+  catalogId:magicMissile,classKey:rogue,sourceKey:schoolWarningRow.sourceKey,state:'known',
+  agreement:{note:'Изучено с согласия мастера'},
+ }));
+ assert.equal(approved.multiclassProfile.spellAgreements[0].scope.school.origin,'restricted');
+ assert.equal(approved.multiclassProfile.spellAgreements[0].applies,true);
+ const combined=view.exportActive('with-multiclass');
+ assert.equal(combined.schemaVersion,24);
+ assert.throws(()=>parseMulticlassTransfer({...combined,schemaVersion:23}),{status:422});
+ assert.deepEqual(parseMulticlassTransfer(combined).graph.eventReviews,parseMulticlassTransfer(file).graph.eventReviews);
  assert.ok(source(mageArmor,'unrestricted',restoredPlan));
  const eighthChoices=restoredPlan.spellChoices.learning[0];
  assert.equal(eighthChoices.kind,'unrestricted-spells');
@@ -2602,6 +2615,85 @@ test('third caster school grants match the 2014 table at every own level',()=>{
    [13,1,0,3],[14,0,1,3],[16,1,0,3],[19,1,0,4],[20,0,1,4],
   ]);
  }
+});
+
+test('existing third-caster spell sources share school advice with the protected cast preview',async t=>{
+ const fixture=nativeSubclassFixture(t);
+ const {view,db,characterId}=fixture;
+ const {call}=await nativeSubclassTransport(t,fixture);
+ const shield='srd51:2014:spell:shield',charm='srd51:2014:spell:charm-person';
+ const wizard='profile-wizard',rogue='profile-rogue';
+ const shared={id:'shared-first',name:'Общие',current:3,max:4};
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'wizard/rogue',level:6,counters:[shared]}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'wizard',classes:[
+  {classId:'wizard',level:3},{classId:'rogue',level:3,subclassId:'rogue-arcane-trickster'},
+ ]}));
+ view.bindMulticlassSlot(mutation(view,{version:1,characterId,pool:'shared',circle:1,counterId:shared.id}));
+ const headers={'Content-Type':'application/json','X-Skaz-View':windowName,'X-Skaz-Identity':player,'X-Skaz-Client':'local-v1'};
+ const responseJson=async response=>{
+  assert.equal(response.status,200,await response.clone().text());
+  return response.json();
+ };
+ const settings=(catalogId,classKey,extra={})=>mutation(view,{version:1,characterId,catalogId,classKey,
+  sourceKey:null,state:'known',...extra});
+ const write=async body=>responseJson(await call('/api/class-advancement/multiclass-spell-source',{
+  method:'POST',headers,body:JSON.stringify(body),
+ }));
+ const quote=async (catalogId,sourceKey)=>responseJson(await call('/api/resources/multiclass-cast?'+new URLSearchParams({
+  version:'1',characterId,expectedRevision:String(view.read().revision),catalogId,sourceKey,
+ }),{headers}));
+ const schoolWarning='archetype-school-origin-unconfirmed';
+ const wizardSource=(await write(settings(shield,wizard,{state:'prepared'}))).multiclassSpellSource.sourceKey;
+ const charmSource=(await write(settings(charm,rogue))).multiclassSpellSource.sourceKey;
+ const saved=await write(settings(shield,rogue));
+ const sourceKey=saved.multiclassSpellSource.sourceKey;
+ assert.deepEqual(saved.multiclassProfile.spellWarnings,[{catalogId:shield,sourceKey,codes:[schoolWarning]}]);
+ assert.equal((await quote(shield,wizardSource)).sourceWarnings,undefined);
+ assert.equal((await quote(charm,charmSource)).sourceWarnings,undefined);
+ const preview=await quote(shield,sourceKey);
+ assert.deepEqual(preview.sourceWarnings,[schoolWarning]);
+ assert.equal(preview.sourceWarningAccepted,false);
+ assert.equal(preview.source.classKey,rogue);
+ assert.notEqual(view.exportActive('with-multiclass').schemaVersion,24);
+
+ const cost=preview.plan.options.find(row=>row.counterId===shared.id).cost;
+ const snapshot=view.read(),command=Casting.prepare(snapshot,shield,cost);
+ const applied=await responseJson(await call('/api/resources/change',{method:'POST',headers,body:JSON.stringify(
+  mutation(view,{context:snapshot.context,resource:{kind:'cast',operation:'cast',command,classSource:sourceKey},
+   delta:1,before:command.before,maximum:command.maximum})
+ )}));
+ assert.equal(applied.characterSheet.counters.find(row=>row.id===shared.id).current,2);
+ assert.equal(applied.resourceReceipt.castingOrigin.source.classKey,rogue);
+
+ const agreement={note:'Разрешено мастером вымышленной игры'};
+ const request=settings(shield,rogue,{sourceKey,agreement});
+ const agreed=await write(request);
+ const record=agreed.multiclassProfile.spellAgreements[0];
+ assert.equal(record.applies,true);
+ assert.deepEqual(record.scope.school,{classId:'rogue',spellSchool:'abjuration',origin:'unconfirmed'});
+ assert.equal((await quote(shield,sourceKey)).sourceWarningAccepted,true);
+ assert.equal((await write(request)).replayed,true);
+ assert.equal(marker(db).version,38);
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,24);
+ assert.throws(()=>parseMulticlassTransfer({...file,schemaVersion:22}),{status:422});
+ for(const change of [
+  edited=>edited.spellAgreements[0].agreement.scope.school.origin='unrestricted',
+  edited=>edited.spellAgreements[0].agreement.scope.school.spellSchool='illusion',
+  edited=>edited.spellAgreements[0].agreement.scope.codes=['outside-archetype-schools'],
+  edited=>delete edited.spellAgreements,
+ ]){
+  const edited=structuredClone(file);
+  change(edited);
+  assert.throws(()=>parseMulticlassTransfer(edited),{status:422});
+ }
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(restored.multiclassProfile.spellAgreements,[record]);
+ assert.deepEqual(restored.multiclassProfile.spellWarnings,saved.multiclassProfile.spellWarnings);
+ const changed=view.saveMulticlassSpellSource(mutation(view,{
+  ...settings(shield,rogue,{sourceKey,state:'prepared'}),characterId:restored.context.characterId,
+ }));
+ assert.equal(changed.multiclassProfile.spellAgreements[0].applies,false);
 });
 
 test('school replacement preserves manual exceptions without inferring an unrestricted origin',async t=>{
