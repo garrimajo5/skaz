@@ -4,7 +4,7 @@ import {previewClassSpellSourceStats} from './multiclass-spell-origin.mjs';
 import {confirmedClassRows} from './multiclass-preview.mjs';
 import {usableMulticlassSlotBindings} from './multiclass-slot-binding.mjs';
 import {bardMagicalSecretOrigin} from './class-bard-lore.mjs';
-import {previewArcanumCast} from './multiclass-arcanum.mjs';
+import {previewArcanumCast,projectArcanumGrants} from './multiclass-arcanum.mjs';
 import {firstReviewedEntry} from './multiclass-legacy-evidence.mjs';
 import {BOOK_RITUAL_GRANT,currentBookInvocation,isChainRitualKey,pactRitualEntry,projectPactRitualGrants} from './multiclass-pact-rituals.mjs';
 
@@ -57,6 +57,17 @@ export function projectMulticlassCast(snapshot,graph,{catalogId,sourceKey,ritual
  const source=plan.classKey?previewClassSpellSourceStats({...selection,catalogId,
   abilityScores:snapshot.characterStats?.abilities}):null;
  return {plan,source,...(plan.mode==='ritual'&&!owned?{ritualEntry:spellEntry}:{})};
+}
+
+export function verifyArcanumCounterChoice(snapshot,graph,resource){
+ const classes=confirmedClassRows(snapshot,graph);
+ const requiresReview=projectArcanumGrants(snapshot,classes).some(rule=>rule.catalogId===resource.command.spell?.catalogId);
+ if(requiresReview&&resource.arcanumException!==true){
+  throw new AppError(409,'Выбери расход Таинственного арканума или подтверди ручное отклонение');
+ }
+ if(!requiresReview&&resource.arcanumException===true){
+  throw new AppError(409,'Происхождение Арканума изменилось. Нужна повторная сверка');
+ }
 }
 
 export function verifyMulticlassCast(snapshot,graph,resource) {

@@ -1601,8 +1601,24 @@ test('a recorded Mystic Arcanum uses only its own counter and recovers after a l
  assert.equal((await call('change',cast(before,cost,false))).status,409);
  assert.equal((await call('change',cast(before,{...cost,counterId:pact.id}))).status,409);
  assert.equal((await call('change',cast(before,{...cost,level:7}))).status,409);
+ const request=cast(before,{...cost,counterId:pact.id},false);
+ delete request.resource.classSource;
+ const overlooked=await call('change',request);
+ assert.equal(overlooked.status,409);
+ assert.match((await overlooked.json()).error,/подтверди ручное отклонение/);
  assert.deepEqual(view.read(),before);
- const command=cast(before,cost);
+
+ const exception={...request,resource:{...request.resource,arcanumException:true}};
+ const manualCast=await call('change',exception);
+ assert.equal(manualCast.status,200,await manualCast.clone().text());
+ const manualSaved=await manualCast.json();
+ assert.equal(manualSaved.resourceReceipt.resource.arcanumException,true);
+ assert.equal(manualSaved.multiclassProfile.arcanumGrants[0].remaining,1);
+ assert.equal(manualSaved.characterSheet.counters.find(row=>row.id===pact.id).current,1);
+ view.undoResource(mutation(view,{characterId,targetMutationId:exception.mutationId}));
+ assert.deepEqual(view.read().characterSheet.counters,before.characterSheet.counters);
+
+ const command=cast(view.read(),cost);
  const response=await call('change',command);
  assert.equal(response.status,200,await response.clone().text());
  const saved=await response.json();
