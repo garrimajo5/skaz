@@ -143,7 +143,8 @@ function ordinaryStudySources(graph,classKey){
  return known;
 }
 
-function projectBardKnowledge({key:classKey,classId,level},spellSources,graph,legacy,spellbook){
+function projectFullCasterKnowledge({key:classKey,classId,level},spellSources,graph,legacy,spellbook){
+ const bard=classId==='bard';
  const learned=ordinaryStudySources(graph,classKey);
  const retired=legacy?retiredLegacySpellIds(graph,classKey):new Set();
  const recorded=new Set((legacy?.spells??[]).filter(row=>!retired.has(row.catalogId)&&
@@ -161,15 +162,16 @@ function projectBardKnowledge({key:classKey,classId,level},spellSources,graph,le
   }
  }
 
- // Without the old subclass ledger, a manual record may be a Lore or Spirits grant.
- const possibleExtraGrant=level>=6&&(!legacy?.subclass||
-  legacy.subclass.id==='bard-lore'&&!legacy.lore?.secrets);
+ // A manual record may be an extra spell from a subclass whose grants are unconfirmed.
+ const possibleExtraGrant=bard
+  ?level>=6&&(!legacy?.subclass||legacy.subclass.id==='bard-lore'&&!legacy.lore?.secrets)
+  :legacy?.subclass?.id!=='sorcerer-draconic';
  let spells=0,cantrips=0,unconfirmed=0,pendingSpells=0,pendingCantrips=0;
  for(const [catalogId,circle] of cards){
   const secret=retired.has(catalogId)?null:bardMagicalSecretOrigin(legacy,catalogId)?.secret;
   if(secret?.countsAgainstKnown===false)continue;
   const ordinary=explicit.has(catalogId)||recorded.has(catalogId);
-  const couldBeSecret=circle===0&&level>=10&&!ordinary;
+  const couldBeSecret=bard&&circle===0&&level>=10&&!ordinary;
   const listProven=isReviewedBaseClassSpell(classId,catalogId);
   if(circle==null||!secret&&!ordinary&&(!listProven||possibleExtraGrant||couldBeSecret)){
    unconfirmed++;
@@ -193,8 +195,8 @@ export function projectSpellKnowledge(classes,spellSources,graph,{advancement:le
   const {key:classKey,classId,level,confirmed}=row;
   if(confirmed!==1||!Number.isSafeInteger(level)||level<1||level>20)continue;
   const linkedLegacy=legacyKey===classKey;
-  if(classId==='bard'){
-   knowledge.push(projectBardKnowledge(row,spellSources,graph,linkedLegacy?legacy:null,spellbook));
+  if(classId==='bard'||classId==='sorcerer'){
+   knowledge.push(projectFullCasterKnowledge(row,spellSources,graph,linkedLegacy?legacy:null,spellbook));
    continue;
   }
   if(classId!=='ranger')continue;
