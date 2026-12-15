@@ -70,6 +70,12 @@ export function previewAdvancementHitPoints({
  * fromLevel and toLevel select the class table. characterLevel is the total before the step.
  * @param {{classId:string,fromLevel:number,toLevel:number,characterLevel?:number,constitution:number,previousConstitution?:number,hpMethod?:'fixed'|'roll',hpRoll?:number|null}} step
  */
+export function wizardBookProgression(level){
+ return Number.isSafeInteger(level)&&level>=2&&level<=20
+  ? {id:'wizard:'+level+':spellbook-spells',kind:'spellbook-spells',count:2,required:true}
+  : null;
+}
+
 export function previewClassLevel(step){
  const {classId,fromLevel,toLevel,constitution,previousConstitution=constitution,hpMethod='fixed',hpRoll=null}=step;
  const characterLevel=Object.hasOwn(step,'characterLevel')?step.characterLevel:fromLevel;
@@ -87,7 +93,7 @@ export function previewClassLevel(step){
  if(classId==='bard'&&b.featuresEn.includes('Magical Secrets')){add('magical-secrets',2);known-=2;}
  if(known)add('known-spells',known);
  if(['bard','ranger','sorcerer','warlock'].includes(classId)&&a.spellsKnown>0)add('replace-known-spell',1,false);
- if(classId==='wizard')add('spellbook-spells',2);
+ if(classId==='wizard')choices.push(wizardBookProgression(toLevel));
  if(b.featuresEn.includes('Expertise'))add('expertise',2);
  if(b.featuresEn.includes('Fighting Style'))add('fighting-style',1);
  if(b.featuresEn.includes('Metamagic'))add('metamagic',toLevel===3?2:1);

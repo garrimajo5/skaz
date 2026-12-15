@@ -19,8 +19,10 @@ export const multiclassReviewStorageVersion=19;
 export const multiclassEntryStorageVersion=20;
 export const multiclassSplitStorageVersion=21;
 export const multiclassSpellAgreementStorageVersion=22;
-export function markMulticlassStorage(db,{withReviews=false,withEntry=false,splitLegacy=false,withSpellAgreements=false}={}) {
- const version=withSpellAgreements?multiclassSpellAgreementStorageVersion:
+export const multiclassWizardLearningStorageVersion=23;
+export function markMulticlassStorage(db,{withReviews=false,withEntry=false,splitLegacy=false,
+ withSpellAgreements=false,withWizardLearning=false}={}) {
+ const version=withWizardLearning?multiclassWizardLearningStorageVersion:withSpellAgreements?multiclassSpellAgreementStorageVersion:
   splitLegacy?multiclassSplitStorageVersion:withEntry?multiclassEntryStorageVersion:
   withReviews?multiclassReviewStorageVersion:multiclassStorageVersion;
  db.prepare('UPDATE class_advancement_schema SET version=? WHERE id=1 AND version<?').run(version,version);
@@ -36,7 +38,7 @@ export function checkAdvancementCompatibility(db,{enabled,multiclassRead=false})
  if(!present.length)return;
  if(present.length!==tables.length)throw new AppError(409,'Неполная схема повышения уровня; нужна совместимая резервная копия');
  const rows=db.prepare('SELECT id,version FROM class_advancement_schema').all();
- if(rows.length!==1||rows[0].id!==1||![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,multiclassStorageVersion,multiclassReviewStorageVersion,multiclassEntryStorageVersion,multiclassSplitStorageVersion,multiclassSpellAgreementStorageVersion].includes(rows[0].version))throw new AppError(409,'Версия повышения уровня не поддерживается');
+ if(rows.length!==1||rows[0].id!==1||![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,multiclassStorageVersion,multiclassReviewStorageVersion,multiclassEntryStorageVersion,multiclassSplitStorageVersion,multiclassSpellAgreementStorageVersion,multiclassWizardLearningStorageVersion].includes(rows[0].version))throw new AppError(409,'Версия повышения уровня не поддерживается');
  if(rows[0].version>=multiclassStorageVersion&&(!multiclassRead||!hasMulticlassSchema(db)||
   rows[0].version>=multiclassReviewStorageVersion&&!hasMulticlassEventSchema(db)||
   rows[0].version>=multiclassSpellAgreementStorageVersion&&!hasMulticlassSpellAgreementSchema(db))) {

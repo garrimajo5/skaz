@@ -40,7 +40,7 @@ import {
   validateCampaignPersonCommand, saveCampaignPerson, assertCampaignPeopleExportable,
 } from './campaign-people.mjs';
 import { setupQuests, readQuests, validateQuestCommand, saveQuest } from './quests.mjs';
-import { setupSpellbook, readSpellbook, validateSpellCommand, setSpell } from './spellbook.mjs';
+import { setupSpellbook, readSpellbook, validateSpellCommand, setSpell, addWizardLearningCards } from './spellbook.mjs';
 import { validateTransfer, importTransfer } from './transfer.mjs';
 import {
   campaignMemoryApp, campaignMemoryPackage, validateCampaignMemoryPackage, prepareCampaignArchives, importCampaignMemory,
@@ -599,15 +599,21 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           if(id!==payload.characterId)throw new AppError(409,'Выбран другой персонаж');
           const graph=readMulticlassGraph(db,id);
           const change=buildMulticlassRaise(current,payload,graph,key=>catalog.lookup(new URLSearchParams({id:key})).entry);
-          validateMulticlassEventReview(change.review,change.feat);
           const classes=graph.classes.map(row=>row.key===change.event.classKey?{...row,level:change.event.classAfter}:row);
+          const spells=[...graph.spells,...(change.learning?.addSources??[])];
+          validateMulticlassEventReview(change.review,change.feat,
+            {event:change.event,newClass:classes.find(row=>row.key===change.event.classKey),spells});
           verifyStoredClass(current,{sheet:change.characterSheet,stats:change.characterStats??current.characterStats,
-            graph:{...graph,classes,events:[...graph.events,change.event]}});
+            graph:{...graph,classes,spells,events:[...graph.events,change.event]}});
+          if(change.learning){
+            addWizardLearningCards(db,id,change.learning.addCards,payload.mutationId);
+            for(const source of change.learning.addSources)writeMulticlassSpellSource(db,id,source);
+          }
           if(!writeMulticlassRaise(db,id,change.event,change.review,change.feat))throw new AppError(409,'Уровень класса изменился');
           saveCharacterSheet(db,{characterId:id,sheet:change.characterSheet},payload.mutationId,id);
           if(change.characterStats)saveCharacterStats(db,{characterId:id,stats:change.characterStats},payload.mutationId,id);
           writeEntities(db,change.state,viewId);
-          markMulticlassStorage(db,{withReviews:true});
+          markMulticlassStorage(db,{withReviews:true,withWizardLearning:!!change.learning});
           return change.state;
         },'multiclass-raise');
         return {...result,multiclassRaise:readMulticlassRaiseReceipt(db,payload.characterId,payload.mutationId)};
@@ -806,7 +812,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           }
           markMulticlassStorage(db,{withReviews:!!classGraph.eventReviews?.length,
             withEntry:classGraph.eventReviews?.some(({review})=>review.entry),splitLegacy:!!classGraph.legacyLedger,
-            withSpellAgreements:!!classGraph.spellAgreements?.length});
+            withSpellAgreements:!!classGraph.spellAgreements?.length,
+            withWizardLearning:classGraph.eventReviews?.some(({review})=>review.book)});
         }
         return read().state;
       }, 'import-active',undefined,withArt?context=>personalArt.importCharacter({characterId:context.characterId,mutationId:request.mutationId,expectedRevisions:Object.fromEntries(parsed.art.map(entry=>[entry.catalogId,0])),bundle:request.file.personalArt}):undefined);
