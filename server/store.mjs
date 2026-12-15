@@ -193,7 +193,11 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   }
   function lookupSpellForAdvancement(key){
     try{return catalog.lookup(new URLSearchParams({id:key})).entry;}
-    catch(error){if(error.status!==404)throw error;return null;}
+    catch(error){
+      // A linked card can be incomplete even when its own catalog row exists.
+      if(error.status!==404&&error.status!==409)throw error;
+      return null;
+    }
   }
   function saveLearningCards(id,mutationId,learning){
     addLevelLearningCards(db,id,learning.flatMap(step=>step.addCards),mutationId);

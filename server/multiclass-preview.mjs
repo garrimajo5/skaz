@@ -56,6 +56,8 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
   plan.spellChoices={preparation:null,bookChoice:null,...plan.spellChoices,specialtySpells};
  }
  if(legacyStep&&(plan.mode==='review'||plan.reason==='constitution-unconfirmed')){
+  if(plan.mode==='manual')Object.assign(plan,{classId:selected.classId,classKey:selected.key,
+   classLevel:{before:selected.level,after:selected.level+1}});
   plan.spellChoices={preparation:null,bookChoice:null,...plan.spellChoices,legacySubclassSpells:legacyStep.review};
  }
  if(plan.spellChoices?.bookChoice&&lookupSpell) {

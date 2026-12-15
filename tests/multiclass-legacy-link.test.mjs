@@ -17,6 +17,7 @@ import { readMulticlassGraph, writeMulticlassGraph } from '../server/multiclass-
 import { parseMulticlassTransfer, multiclassTransferPackage } from '../server/multiclass-transfer.mjs';
 import { loreCommand, prepareLore } from '../scripts/fixtures/lore-commands.mjs';
 import { prepareDivine } from '../scripts/fixtures/divine-commands.mjs';
+import { projectMulticlassPreview } from '../server/multiclass-preview.mjs';
 
 const options={classAdvancement:true,featWrites:true,multiclassRead:true,multiclassWrites:true};
 const player='synthetic-link-owner', other='synthetic-link-other';
@@ -2472,6 +2473,40 @@ test('Paladin uses his own oath progression at level 17 and a ritual tag does no
  const quote=view.multiclassCastPlan({...fields,ritual:true});
  assert.equal(quote.plan.mode,'manual');
  assert.equal(quote.source,null);
+});
+
+test('a confirmed subclass preview remains complete with manually supplied hit points',t=>{
+ const {store,view,db,classKey,characterId}=legacySubclassEntry(t,'druid');
+ const before=view.read(),request={characterId,expectedRevision:before.revision,selection:{kind:'raise',classKey}};
+ const plan=projectMulticlassPreview({...before,characterStats:null},request,()=>readMulticlassGraph(db,characterId),
+  {lookupSpell:id=>store.catalog.lookup(new URLSearchParams({id})).entry}).plan;
+ assert.equal(plan.mode,'manual');
+ assert.equal(plan.reason,'constitution-unconfirmed');
+ assert.equal(plan.classId,'druid');
+ assert.equal(plan.classKey,classKey);
+ assert.deepEqual(plan.classLevel,{before:4,after:5});
+ assert.equal(plan.spellChoices.legacySubclassSpells.grants.length,2);
+
+ const raised=view.raiseMulticlass(raiseRequest(view,{classKey,hitPoints:{kind:'manual',maximum:79},choice:{kind:'manual'}}));
+ assert.equal(raised.state.maxHp,79);
+ assert.deepEqual(raised.multiclassRaise.review.legacySubclassSpells,plan.spellChoices.legacySubclassSpells);
+ assert.equal(raised.multiclassRaise.review.hitPointMethod,'manual');
+});
+
+test('an installed class card with a missing related spell leaves the subclass step usable',t=>{
+ const {view,db,classKey,characterId}=legacySubclassEntry(t,'druid',{terrain:'coast'});
+ const missing='srd51:2014:spell:water-breathing',related='srd51:2014:spell:water-walk';
+ db.prepare('DELETE FROM catalog_entries WHERE id=?').run(missing);
+ const before=view.read();
+ const plan=view.multiclassPlan({characterId,expectedRevision:before.revision,selection:{kind:'raise',classKey}}).plan;
+ assert.deepEqual(plan.spellChoices.legacySubclassSpells.unavailable,[missing,related].map(catalogId=>({
+  catalogId,threshold:5,level:3,reason:'spell-card-unconfirmed',
+ })));
+ const raised=view.raiseMulticlass(raiseRequest(view,{classKey,choice:{kind:'manual'}}));
+ assert.equal(raised.multiclassRaise.classLevel,5);
+ assert.deepEqual(raised.multiclassRaise.review.legacySubclassSpells,plan.spellChoices.legacySubclassSpells);
+ assert.ok(!raised.spellbook.some(row=>[missing,related].includes(row.catalogId)));
+ assert.equal(view.exportActive('with-multiclass').schemaVersion,16);
 });
 
 test('a later subclass step preserves a missing card warning and counts the remaining grant',t=>{
