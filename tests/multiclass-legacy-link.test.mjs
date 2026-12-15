@@ -2299,6 +2299,175 @@ test('Magical Secrets give Bard rituals an independent Charisma source and disti
  assert.equal((await quote(ordinary,reacquired,recovered)).plan.notice,'class-ritual-unconfirmed');
 });
 
+function nativeSubclassFixture(t){
+ const fixture=configure(t,{legacy:false});
+ const {store,view,context}=fixture,characterId=context.characterId;
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'wizard',level:1,counters:[]}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,classes:[{classId:'wizard',level:1}],firstClassId:'wizard'}));
+ return {...fixture,characterId};
+}
+
+test('Life Domain at first Cleric level confirms training and spells through the protected transport',async t=>{
+ const {store,view,db,after,characterId}=nativeSubclassFixture(t);
+ const classId='cleric',subclassId='cleric-life';
+ const token=randomUUID().replaceAll('-','').repeat(2);
+ const publicOrigin='https://native-subclass.invalid';
+ const authenticate=value=>value===token?player:null;
+ const app=createApp(store,{publicOrigin,individualWrites:true,classAdvancement:true,
+  sessions:{authenticate,check:authenticate,login(){},logout(){}}});
+ await new Promise((resolve,reject)=>{
+  app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+ });
+ after.push(async()=>{
+  app.closeAllConnections();
+  await new Promise(resolve=>app.close(resolve));
+ });
+ const call=(path,options={},session=true)=>fetch('http://127.0.0.1:'+app.address().port+path,{
+  ...options,headers:{...options.headers,Origin:publicOrigin,...(session?{Cookie:'__Host-skaz-session='+token}:{})},
+ });
+ const sandbox=createContext({AbortController,AbortSignal,URLSearchParams});
+ runInContext(readFileSync(new URL('../client/class-advancement-transport.js',import.meta.url),'utf8'),sandbox);
+ const transport=runInContext('SkazClassAdvancementTransport',sandbox).create({
+  scope:{identity:player,viewId:windowName,characterId},isCurrent:()=>true,request:call,
+ });
+ t.after(()=>transport.destroy());
+ const before=view.read(),selection={kind:'enter',classId};
+ const pending=await transport.multiclassPlan(before.revision,selection);
+ assert.deepEqual(pending.plan.nativeSubclass.warnings,['subclass-unconfirmed']);
+ assert.equal(pending.plan.nativeSubclass.selectedId,null);
+ const forecast=await transport.multiclassPlan(before.revision,{...selection,subclassId});
+ assert.deepEqual(forecast.plan.nativeSubclass.proficiencies,['heavy-armor']);
+ assert.deepEqual(forecast.plan.spellChoices.preparation.after.cleric,{limit:1,ordinaryPrepared:0,alwaysPrepared:2,overLimit:0,aboveOwnCircle:0});
+ assert.deepEqual(forecast.plan.entry.training.fixed,['light-armor','medium-armor','shields']);
+ assert.equal(view.read().revision,before.revision);
+
+ const request=entryRequest(view,{classId,subclassId,selections:[]});
+ const path='/api/class-advancement/multiclass-enter';
+ const post=payload=>({method:'POST',headers:{'X-Skaz-View':windowName,'X-Skaz-Identity':player,
+  'X-Skaz-Client':'local-v1','Content-Type':'application/json'},body:JSON.stringify(payload)});
+ assert.equal((await call(path,post(request),false)).status,401);
+ assert.equal((await call(path,post({...request,subclassId:'paladin-devotion'}))).status,422);
+ db.exec("CREATE TRIGGER stop_native_subclass_receipt BEFORE INSERT ON user_changes BEGIN SELECT RAISE(ABORT,'synthetic domain receipt failure'); END");
+ assert.equal((await call(path,post(request))).status,500);
+ assert.deepEqual(view.read(),before);
+ db.exec('DROP TRIGGER stop_native_subclass_receipt');
+
+ const recorded=await transport.sendMulticlass(JSON.stringify(request),'enter');
+ const {classKey,review}=recorded.multiclassEntry;
+ const expected={classKey,subclassId,origin:'confirmed',eventKey:request.mutationId};
+ assert.deepEqual(recorded.multiclassProfile.subclassOrigins,[expected]);
+ assert.deepEqual(recorded.multiclassProfile.subclassProficiencies,[{classKey,subclassId,proficiencies:['heavy-armor']}]);
+ assert.deepEqual(review.nativeSubclassChoice,{subclassId,newlyConfirmed:true,warnings:[]});
+ assert.deepEqual(review.nativeSubclassSpells,forecast.plan.spellChoices.nativeSubclassSpells);
+ assert.equal(marker(db).version,31);
+ for(const {catalogId,sourceKey} of review.nativeSubclassSpells.grants){
+  const quote=view.multiclassCastPlan({version:1,characterId,expectedRevision:recorded.revision,catalogId,sourceKey});
+  assert.equal(quote.plan.mode,'slots');
+  assert.equal(quote.source.ability,'wis');
+ }
+ const repeat=await transport.sendMulticlass(JSON.stringify(request),'enter');
+ assert.equal(repeat.replayed,true);
+ assert.deepEqual(repeat.multiclassEntry,recorded.multiclassEntry);
+ assert.equal(view.read().revision,recorded.revision);
+
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,17);
+ assert.equal(file.classSchemaVersion,6);
+ for(const remove of [
+  data=>data.schemaVersion=16,
+  data=>delete data.classGraph.subclasses[0].eventKey,
+  data=>delete data.classGraph.eventReviews[0].review.nativeSubclassChoice,
+  data=>delete data.classGraph.eventReviews[0].review.nativeSubclassSpells,
+  data=>data.classGraph.spells[0].state='known',
+ ]){
+  const changed=structuredClone(file);
+  remove(changed);
+  assert.throws(()=>parseMulticlassTransfer(changed),{status:422});
+ }
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(restored.multiclassProfile.subclassOrigins,[expected]);
+ assert.deepEqual(restored.multiclassProfile.subclassProficiencies,recorded.multiclassProfile.subclassProficiencies);
+ assert.deepEqual(restored.multiclassProfile.spellSources,recorded.multiclassProfile.spellSources);
+});
+
+test('an incomplete Life Domain spell catalog records the shown warning and keeps Cleric entry available',t=>{
+ const {view,db,characterId}=nativeSubclassFixture(t);
+ const classId='cleric',subclassId='cleric-life';
+ const missing='srd51:2014:spell:cure-wounds';
+ db.prepare('DELETE FROM catalog_entries WHERE id=?').run(missing);
+ const command=entryRequest(view,{classId,subclassId,selections:[]});
+ const preview=view.multiclassPlan({characterId,expectedRevision:command.expectedRevision,
+  selection:{kind:'enter',classId,subclassId}}).plan;
+ assert.ok(preview.spellChoices.nativeSubclassSpells.unavailable.some(row=>row.catalogId===missing));
+ const saved=view.enterMulticlass(command);
+ assert.equal(saved.multiclassEntry.classLevel,1);
+ assert.deepEqual(saved.multiclassEntry.review.nativeSubclassSpells,preview.spellChoices.nativeSubclassSpells);
+ assert.ok(!saved.spellbook.some(row=>row.catalogId===missing));
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,17);
+ const incomplete=structuredClone(file);
+ delete incomplete.classGraph.eventReviews[0].review.nativeSubclassSpells;
+ incomplete.classGraph.spells=[];
+ assert.throws(()=>parseMulticlassTransfer(incomplete),/Missing recorded new subclass spell review/);
+});
+
+test('Devotion before its milestone warns and grants oath spells at its own third level',t=>{
+ const {view,characterId}=nativeSubclassFixture(t);
+ const classId='paladin',subclassId='paladin-devotion';
+ const entered=view.enterMulticlass(entryRequest(view,{classId,selections:[]}));
+ const classKey=entered.multiclassEntry.classKey;
+ const after=()=>view.read();
+ const raise=extra=>raiseRequest(view,{classKey,choice:{kind:'manual'},...extra});
+ const earlyCommand=raise({subclassId});
+ const early=view.raiseMulticlass(earlyCommand);
+ assert.deepEqual(early.multiclassRaise.review.nativeSubclassChoice,{subclassId,newlyConfirmed:true,warnings:['subclass-before-class-milestone']});
+ assert.equal(early.multiclassRaise.review.nativeSubclassSpells,undefined);
+ assert.ok(!early.multiclassProfile.spellSources.some(row=>row.classKey===classKey));
+ const cleric=view.enterMulticlass(entryRequest(view,{classId:'cleric',selections:[]}));
+ assert.equal(cleric.multiclassEntry.review.nativeSubclassSpells,undefined);
+ assert.ok(!cleric.multiclassProfile.spellSources.some(row=>row.classKey===classKey));
+ const before=after();
+ const quote=view.multiclassPlan({characterId,expectedRevision:before.revision,selection:{kind:'raise',classKey}}).plan;
+ assert.equal(quote.spellChoices.preparation.after.paladin.alwaysPrepared,2);
+ const third=view.raiseMulticlass(raise({}));
+ assert.deepEqual(third.multiclassRaise.review.nativeSubclassSpells,quote.spellChoices.nativeSubclassSpells);
+ assert.deepEqual(third.multiclassProfile.subclassOrigins,[{classKey,subclassId,origin:'confirmed',eventKey:earlyCommand.mutationId}]);
+ const oath=third.multiclassProfile.spellSources.filter(row=>row.classKey===classKey);
+ assert.deepEqual(oath.map(row=>row.catalogId),['srd51:2014:spell:protection-from-evil-and-good','srd51:2014:spell:sanctuary']);
+ assert.ok(oath.every(row=>row.nativeSubclassPrepared));
+ assert.equal(third.multiclassProfile.subclassProficiencies,undefined);
+ const quoteSpell=view.multiclassCastPlan({version:1,characterId,expectedRevision:third.revision,
+  catalogId:oath[0].catalogId,sourceKey:oath[0].sourceKey});
+ assert.equal(quoteSpell.source.ability,'cha');
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file:view.exportActive('with-multiclass')}));
+ assert.deepEqual(restored.multiclassProfile.spellSources,third.multiclassProfile.spellSources);
+});
+
+test('skipping the oath allows manual advancement, and later confirmation grants the reached thresholds once',t=>{
+ const {view,db,characterId}=nativeSubclassFixture(t);
+ const classId='paladin',subclassId='paladin-devotion';
+ const classKey=view.enterMulticlass(entryRequest(view,{classId,selections:[]})).multiclassEntry.classKey;
+ const raise=extra=>raiseRequest(view,{classKey,choice:{kind:'manual'},...extra});
+ view.raiseMulticlass(raise({}));
+ const forecast=view.multiclassPlan({characterId,expectedRevision:view.read().revision,selection:{kind:'raise',classKey}}).plan;
+ assert.deepEqual(forecast.nativeSubclass.warnings,['subclass-unconfirmed']);
+ view.raiseMulticlass(raise({}));
+ view.raiseMulticlass(raise({}));
+ assert.equal(marker(db).version,20);
+ assert.equal(view.exportActive('with-multiclass').schemaVersion,6);
+ const saved=view.raiseMulticlass(raise({subclassId}));
+ assert.equal(saved.multiclassRaise.classLevel,5);
+ assert.equal(saved.multiclassRaise.review.nativeSubclassSpells.grants.length,4);
+ assert.deepEqual(saved.multiclassRaise.review.nativeSubclassSpells.grants.map(row=>row.threshold).sort(),[3,3,5,5]);
+ const next=view.raiseMulticlass(raise({subclassId}));
+ assert.equal(next.multiclassRaise.review.nativeSubclassChoice.newlyConfirmed,false);
+ assert.equal(next.multiclassRaise.review.nativeSubclassSpells,undefined);
+ assert.equal(next.multiclassProfile.spellSources.filter(row=>row.classKey===classKey).length,4);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file:view.exportActive('with-multiclass')}));
+ assert.deepEqual(restored.multiclassProfile.spellSources,next.multiclassProfile.spellSources);
+});
+
 test('the Desert Circle keeps its off-list ritual, own ability and preparation after a class split and transfer',t=>{
  const {store,view,db,context}=configure(t,{legacy:false});
  const {characterId}=context;

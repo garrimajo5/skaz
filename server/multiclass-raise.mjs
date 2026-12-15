@@ -6,6 +6,7 @@ import { firstReviewedEntry } from './multiclass-legacy-evidence.mjs';
 import { prepareWizardLearning } from './multiclass-wizard-learning.mjs';
 import { prepareClassLearning,readLevelSpellSelections } from './multiclass-class-learning.mjs';
 import {chooseArtificerSpecialty,isArtificerSpecialtyId} from './multiclass-subclasses.mjs';
+import {chooseNativeSubclass,isNativeSubclassId} from './multiclass-native-subclass.mjs';
 
 const exact=(value,fields)=>value&&typeof value==='object'&&!Array.isArray(value)&&
  Object.keys(value).length===fields.length&&fields.every(field=>Object.hasOwn(value,field));
@@ -50,7 +51,7 @@ export function validateMulticlassRaise(value) {
    !Number.isSafeInteger(value.expectedRevision)||value.expectedRevision<0||
    typeof value.classKey!=='string'||value.classKey.trim()!==value.classKey||
    !bounded(value.classKey.length,1,120)||value.reviewedManually!==true||
-   withSpecialty&&!isArtificerSpecialtyId(value.subclassId)) {
+   withSpecialty&&!isArtificerSpecialtyId(value.subclassId)&&!isNativeSubclassId(value.subclassId)) {
   throw new AppError(422,'Подтверди выбранную ступень и ручную сверку остальных классовых эффектов');
  }
  const {version,mutationId,expectedRevision,characterId,classKey,reviewedManually}=value;
@@ -64,17 +65,18 @@ export function multiclassLevelHitPoints(state,hitPoints,plan) {
  return validateState({...state,maxHp});
 }
 
-export function buildMulticlassRaise(current,request,graph,lookup) {
+export function buildMulticlassRaise(current,request,graph,lookup,previewLookup) {
  if(current.advancement&&!firstReviewedEntry(graph))throw new AppError(409,'Сначала перенеси наследуемую историю класса в совместимый режим повышения');
  const {classKey,hitPoints,choice,subclassId}=request;
  const row=graph.classes.find(candidate=>candidate.key===classKey&&candidate.confirmed===1);
  if(!row||!Number.isSafeInteger(row.level))throw new AppError(409,'Выбранная строка класса требует сверки');
- const specialty=chooseArtificerSpecialty(graph,row,subclassId);
+ const specialty=chooseArtificerSpecialty(graph,row,isArtificerSpecialtyId(subclassId)?subclassId:undefined);
+ const native=chooseNativeSubclass(current,graph,{...row,level:row.level+1},isNativeSubclassId(subclassId)?subclassId:undefined);
  const plan=projectMulticlassPreview(current,{characterId:request.characterId,expectedRevision:request.expectedRevision,
   selection:{kind:'raise',classKey,...(subclassId!==undefined?{subclassId}:{})}},()=>graph,{
    hpMethod:hitPoints.kind==='roll'?'roll':'fixed',
    hpRoll:hitPoints.kind==='roll'?hitPoints.value:null,
-   abilityIncreases:choice.kind==='abilities'?choice.increases:null,
+   abilityIncreases:choice.kind==='abilities'?choice.increases:null,lookupSpell:previewLookup,
   }).plan;
 
  const canRecordManual=plan.mode==='manual'&&hitPoints.kind==='manual'&&choice.kind==='manual'&&
@@ -113,8 +115,10 @@ export function buildMulticlassRaise(current,request,graph,lookup) {
   agreedWithGm:choice.kind==='manual'?choice.agreedWithGm:choice.feat?.agreedWithGm??false,
   maximumBefore:oldMax,maximumAfter:maximum,abilityChanges:changes,warnings,
   ...(learning?{book:learning.review}:{}),...(classLearning?{classLearning:classLearning.review}:{}),
-  ...(specialty?.choice?{specialtyChoice:specialty.choice}:{})};
+  ...(specialty?.choice?{specialtyChoice:specialty.choice}:{}),
+  ...(native?.choice?{nativeSubclassChoice:native.choice}:{})};
+ const origin=specialty?.origin??native?.origin;
  return {state,characterSheet:{...current.characterSheet,level:event.heroAfter},
   characterStats:abilities?{...current.characterStats,abilities}:null,event,review,feat,learning,classLearning,
-  newSubclass:specialty?.origin?{...specialty.origin,eventKey:event.key}:null};
+  newSubclass:origin?{...origin,eventKey:event.key}:null};
 }

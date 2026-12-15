@@ -22,7 +22,7 @@ const validOverride=(value,min,max)=>value==null||Number.isSafeInteger(value)&&v
  *  classes: readonly {key:string,classId:string,level:number|null,confirmed:number,subclassId?:string|null}[],
  *  characterLevel:number|null,
  *  sources:readonly {key:string,classKey:string|null,catalogId:string,state:string,confirmed:number,
- *   dcOverride?:number|null,attackOverride?:number|null,grant?:string,requiresBook?:boolean,legacySubclassPrepared?:boolean,legacySubclassStepPrepared?:boolean,
+ *   dcOverride?:number|null,attackOverride?:number|null,grant?:string,requiresBook?:boolean,legacySubclassPrepared?:boolean,legacySubclassStepPrepared?:boolean,nativeSubclassPrepared?:boolean,
  *   secret?:{acquiredLevel:number,countsAgainstKnown:boolean}}[],
  *  catalogId:string, sourceKey:string, ritual?:boolean, bookInvocation?:string,
  * }} input
