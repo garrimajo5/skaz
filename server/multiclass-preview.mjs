@@ -122,10 +122,10 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  }
  if(plan.featChoice&&lookupFeat)plan.featOptions=multiclassFeatOptions(snapshot,lookupFeat);
  if(plan.mode==='review'){
-  const knowledgeBefore=projectSpellKnowledge(classes,spellSources,graph);
-  const knowledgeAfter=projectSpellKnowledge(nextClasses,nextSpellSources,graph);
+  const knowledgeBefore=projectSpellKnowledge(classes,spellSources,graph,snapshot.advancement);
+  const knowledgeAfter=projectSpellKnowledge(nextClasses,nextSpellSources,graph,snapshot.advancement);
   if(knowledgeBefore.length||knowledgeAfter.length){
-   // Proposed spells still have to be chosen and saved. Show the effect on limits only.
+   // Proposed spells still have to be chosen and saved. Reevaluate existing sources at the proposed limits and class levels.
    plan.spellChoices={preparation:null,bookChoice:null,...plan.spellChoices,knowledge:{before:knowledgeBefore,after:knowledgeAfter}};
   }
   const legacy=snapshot.advancement,legacyClassKey=legacyFeatureKey(classes,graph,legacy);

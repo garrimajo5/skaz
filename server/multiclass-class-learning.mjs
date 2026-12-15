@@ -3,7 +3,7 @@ import {isReviewedBaseClassSpell,isReviewedCatalogEntry,reviewedBaseClassCantrip
 import {classSpellcastingFacts,isOrdinaryClassSpellState,isThirdCastingSubclass} from './multiclass-spellcasting.mjs';
 import {AppError} from './state.mjs';
 import {readWizardBookSelections} from './multiclass-wizard-learning.mjs';
-import {retiredLegacySpellIds} from './multiclass-legacy-evidence.mjs';
+import {legacyClassRow,retiredLegacySpellIds} from './multiclass-legacy-evidence.mjs';
 import {multiclassSpellSources} from './multiclass-spell-sources.mjs';
 
 const supportedClasses=new Set(['artificer','bard','cleric','druid','fighter','ranger','rogue','sorcerer','warlock','wizard']);
@@ -108,13 +108,14 @@ export function classLearningRules(classId,{before,after},subclassId=null){
 
 // The only overlaps with the checked ordinary Ranger list are Primal Awareness (TCE p. 57)
 // and Fey Reinforcements (TCE p. 59). A matching manual source needs separate provenance.
+const feyReinforcementsSpell='legacy:2014:spell:summon-fey';
 const rangerBonusOverlap=new Map([
  ['srd51:2014:spell:speak-with-animals',3],
  ['phb:2014:spell:beast-sense',5],
  ['srd51:2014:spell:speak-with-plants',9],
  ['srd51:2014:spell:locate-creature',13],
  ['srd51:2014:spell:commune-with-nature',17],
- ['legacy:2014:spell:summon-fey',11],
+ [feyReinforcementsSpell,11],
 ]);
 
 const knowledgeTotals=(count,limit,unconfirmed)=>({
@@ -139,21 +140,29 @@ function rangerStudySources(graph,classKey){
  return known;
 }
 
-export function projectSpellKnowledge(classes,spellSources,graph){
+export function projectSpellKnowledge(classes,spellSources,graph,legacy){
  const knowledge=projectArchetypeKnowledge(classes,spellSources);
  for(const ranger of classes){
   const {key:classKey,classId,level,confirmed}=ranger;
   if(classId!=='ranger'||confirmed!==1||!Number.isSafeInteger(level)||level<1||level>20)continue;
 
   const learned=rangerStudySources(graph,classKey);
+  const linkedLegacy=legacy?.classId==='ranger'&&legacyClassRow(legacy,graph)?.key===classKey;
+  // A manual row can hide the equivalent projected source. The original study receipt still applies.
+  const retired=linkedLegacy?retiredLegacySpellIds(graph,classKey):new Set();
+  const legacyKnown=new Set(linkedLegacy?legacy.spells.filter(row=>
+   row.choiceId.endsWith(':known-spells')&&!retired.has(row.catalogId)).map(row=>row.catalogId):[]);
+  const hasLegacyHunter=linkedLegacy&&legacy.subclass?.id==='ranger-hunter';
   const known=new Set(),pending=new Set();
   for(const source of spellSources){
    const {catalogId,sourceKey,spellLevel}=source;
    if(source.classKey!==classKey||!isOrdinaryClassSpellState(source.state)||spellLevel===0||
      source.nativeSubclassPrepared||source.legacySubclassPrepared||source.legacySubclassStepPrepared)continue;
 
-   const ordinarySource=source.legacyLearned?.kind==='known-spells'||learned.has(JSON.stringify([catalogId,sourceKey]));
-   const possibleBonus=(rangerBonusOverlap.get(catalogId)??Infinity)<=level;
+   const ordinarySource=source.legacyLearned?.kind==='known-spells'||legacyKnown.has(catalogId)||
+    learned.has(JSON.stringify([catalogId,sourceKey]));
+   const possibleBonus=(rangerBonusOverlap.get(catalogId)??Infinity)<=level&&
+    !(hasLegacyHunter&&catalogId===feyReinforcementsSpell);
    if(spellLevel==null||!ordinarySource&&(!isReviewedBaseClassSpell(classId,catalogId)||possibleBonus))pending.add(catalogId);
    else known.add(catalogId);
   }

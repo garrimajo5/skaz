@@ -20,7 +20,7 @@ import { loreCommand, prepareLore } from '../scripts/fixtures/lore-commands.mjs'
 import { prepareDivine } from '../scripts/fixtures/divine-commands.mjs';
 import { projectMulticlassPreview } from '../server/multiclass-preview.mjs';
 import { multiclassSpellSources } from '../server/multiclass-spell-sources.mjs';
-import { classLearningRules, projectArchetypeKnowledge } from '../server/multiclass-class-learning.mjs';
+import { classLearningRules, projectArchetypeKnowledge, projectSpellKnowledge } from '../server/multiclass-class-learning.mjs';
 
 const options={classAdvancement:true,featWrites:true,multiclassRead:true,multiclassWrites:true};
 const player='synthetic-link-owner', other='synthetic-link-other';
@@ -3022,6 +3022,62 @@ test('third caster school grants match the 2014 table at every own level',()=>{
    [13,1,0,3],[14,0,1,3],[16,1,0,3],[19,1,0,4],[20,0,1,4],
   ]);
  }
+});
+
+test('Ranger knowledge retains a linked study receipt when a manual source hides its projection',async t=>{
+ const fixture=configure(t,{legacy:false});
+ const {store,view,context}=fixture,characterId=context.characterId;
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ const {call,transport}=await nativeSubclassTransport(t,{...fixture,characterId});
+ const spell=name=>'srd51:2014:spell:'+name;
+ const speak=spell('speak-with-animals'),classKey='legacy-ranger';
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'ranger',level:1,counters:[]}}));
+ function advance(fromLevel,choices){
+  const level=previewClassLevel({classId:'ranger',fromLevel,toLevel:fromLevel+1,
+   constitution:templateStats.abilities.con});
+  return view.advanceCharacter(mutation(view,{characterId,classId:'ranger',fromLevel,hpMethod:'fixed',hpRoll:null,
+   choices,reviewedFeatures:level.requiresFeatureReview}));
+ }
+ advance(1,{'ranger:2:fighting-style':['archery'],'ranger:2:known-spells':[speak,spell('goodberry')]});
+ advance(2,{'ranger:3:subclass':{id:'ranger-hunter',optionId:'colossus-slayer'},
+  'ranger:3:known-spells':[spell('cure-wounds')]});
+ view.linkMulticlass(mutation(view,{version:1,characterId,classId:'ranger',confirmed:true}));
+ const entered=view.enterMulticlass(entryRequest(view,{classId:'wizard',selections:[]}));
+ const expected=[{classKey,spells:{count:3,limit:3,overLimit:0},cantrips:null,unconfirmed:0}];
+ assert.deepEqual(entered.multiclassProfile.spellKnowledge,expected);
+ const response=await call('/api/class-advancement/multiclass-spell-source',{
+  method:'POST',headers:{'Content-Type':'application/json','X-Skaz-View':windowName,'X-Skaz-Identity':player,
+   'X-Skaz-Client':'local-v1'},
+  body:JSON.stringify(mutation(view,{version:1,characterId,catalogId:speak,classKey,sourceKey:null,state:'known'})),
+ });
+ assert.equal(response.status,200,await response.clone().text());
+ const saved=await response.json();
+ assert.deepEqual(saved.multiclassProfile.spellKnowledge,expected);
+ const {plan}=await transport.multiclassPlan(saved.revision,{kind:'raise',classKey});
+ assert.deepEqual(structuredClone(plan.spellChoices.knowledge),{before:expected,after:expected});
+ const file=view.exportActive('with-multiclass');
+ assert.deepEqual(view.importActive(mutation(view,{destination:'new-campaign',file})).multiclassProfile.spellKnowledge,
+  expected);
+});
+
+test('Ranger knowledge uses only active study receipts and bounds a Fey Wanderer grant by its class',()=>{
+ const classKey='legacy-ranger',speak='srd51:2014:spell:speak-with-animals',fey='legacy:2014:spell:summon-fey';
+ const classes=[{key:classKey,classId:'ranger',level:11,confirmed:1}];
+ const sources=[speak,fey].map(catalogId=>({catalogId,classKey,sourceKey:'manual',state:'known',spellLevel:1}));
+ sources[1].spellLevel=3;
+ const legacy={classId:'ranger',level:11,subclass:{id:'ranger-hunter'},
+  spells:[{catalogId:speak,choiceId:'ranger:2:known-spells',acquiredLevel:2}]};
+ const graph={classes,events:[{classKey,key:'replacement',heroAfter:11}],eventReviews:[]};
+ const counts=(ledger,history=graph)=>projectSpellKnowledge(classes,sources,history,ledger)
+  .map(({spells:{count},unconfirmed})=>[count,unconfirmed]);
+ assert.deepEqual(counts(null),[[0,2]]);
+ assert.deepEqual(counts({...legacy,level:10}),[[0,2]]);
+ assert.deepEqual(counts({...legacy,subclass:null}),[[1,1]]);
+ assert.deepEqual(counts(legacy),[[2,0]]);
+ const replaced={...graph,eventReviews:[{eventKey:'replacement',review:{
+  classLearning:[{kind:'replace-known-spell',choices:[],replaces:{catalogId:speak}}],
+ }}]};
+ assert.deepEqual(counts(legacy,replaced),[[1,1]]);
 });
 
 test('Ranger knowledge separates ordinary study from ambiguous grants through a protected class step',async t=>{
