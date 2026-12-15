@@ -8,7 +8,8 @@ const fields=['version','mutationId','characterId','expectedRevision','catalogId
 const id=value=>typeof value==='string'&&/^[a-zA-Z0-9-]{8,80}$/u.test(value);
 const key=value=>typeof value==='string'&&value.length<=120&&value.trim().length>0;
 const states=['known','prepared','always-prepared','book'];
-const warningCodes=['spell-card-unconfirmed','class-spellcasting-unconfirmed','above-own-class-circle','prepared-limit-exceeded'];
+const warningCodes=['spell-card-unconfirmed','class-spellcasting-unconfirmed','book-requires-manual-review',
+ 'above-own-class-circle','prepared-limit-exceeded'];
 const exact=(value,fields)=>value&&typeof value==='object'&&!Array.isArray(value)&&
  Object.keys(value).length===fields.length&&fields.every(field=>Object.hasOwn(value,field));
 const decisionKey=(catalogId,sourceKey)=>JSON.stringify([catalogId,sourceKey]);
@@ -29,6 +30,12 @@ export function normalizeMulticlassSpellAgreements(rows,sources) {
       [scope.prepared.limit,scope.prepared.count].every(number=>Number.isSafeInteger(number)&&number>=0&&number<=3000))||
     !Array.isArray(scope.codes)||new Set(scope.codes).size!==scope.codes.length||
     scope.codes.some(code=>!warningCodes.includes(code)))throw new Error('Invalid spell agreement scope');
+  const above=scope.codes.includes('above-own-class-circle');
+  const exceeds=scope.codes.includes('prepared-limit-exceeded');
+  if((above?!(scope.spellLevel>scope.circle&&scope.circle!==null):scope.circle!==null)||
+    (exceeds?!(scope.prepared?.limit>=1&&scope.prepared.count>scope.prepared.limit):scope.prepared!==null)||
+    scope.codes.includes('spell-card-unconfirmed')!==(scope.spellLevel===null)||
+    scope.codes.includes('book-requires-manual-review')&&scope.state!=='book')throw new Error('Invalid spell agreement conditions');
   seen.add(key);
   return {catalogId,sourceKey,agreement:{note:agreement.note,
    scope:{...scope,prepared:scope.prepared?{limit:scope.prepared.limit,count:scope.prepared.count}:null,
@@ -98,9 +105,9 @@ export function projectClassSpellSettings(snapshot,graph) {
   if(state==='book'&&own&&own.classId!=='wizard')codes.push('book-requires-manual-review');
   if(own&&spellLevel>own.circle)codes.push('above-own-class-circle');
   if(state==='prepared'&&spellLevel>0&&own?.totals.overLimit>0)codes.push('prepared-limit-exceeded');
-  const prepared=state==='prepared'&&spellLevel>0&&own?.totals.limit!=null?
-   {limit:own.totals.limit,count:own.totals.ordinaryPrepared}:null;
-  scopes.set(decisionKey(catalogId,sourceKey),{classKey,state,spellLevel:spellLevel??null,circle:own?.circle??null,prepared,codes});
+  const prepared=codes.includes('prepared-limit-exceeded')?{limit:own.totals.limit,count:own.totals.ordinaryPrepared}:null;
+  const circle=codes.includes('above-own-class-circle')?own.circle:null;
+  scopes.set(decisionKey(catalogId,sourceKey),{classKey,state,spellLevel:spellLevel??null,circle,prepared,codes});
   return codes.length?[{catalogId,sourceKey,codes}]:[];
  });
  const agreements=(graph.spellAgreements??[]).map(({catalogId,sourceKey,agreement})=>({

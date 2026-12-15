@@ -10,7 +10,7 @@ import {spellLearningMode} from './spell-learning.mjs';
 import {boundSpellSlotCounterIds} from './class-progression.mjs';
 import {buildAdvancementChange,validateAdvancementCommand,validateAdvancementSnapshot,buildResourceBinding,validateResourceBindingCommand} from './class-advancement.mjs';
 import {checkAdvancementCompatibility,setupAdvancement,readAdvancement,persistAdvancement,markMulticlassStorage,writeAdvancementOrigin} from './class-advancement-store.mjs';
-import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassSpellSource,writeMulticlassSlotBinding,replaceMulticlassBaseline,writeMulticlassRaise,readMulticlassRaiseReceipt} from './multiclass-profile-store.mjs';
+import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassSpellSource,writeMulticlassSpellAgreement,writeMulticlassSlotBinding,replaceMulticlassBaseline,writeMulticlassRaise,readMulticlassRaiseReceipt} from './multiclass-profile-store.mjs';
 import {projectMulticlassPreview,projectMulticlassProfile} from './multiclass-preview.mjs';
 import {validateMulticlassLegacyLink,buildLegacyMulticlassGraph,legacyMulticlassClassKey,confirmedSingleClassKey,evidenceForLinkedLegacyRaise} from './multiclass-legacy-link.mjs';
 import {validateMulticlassRaise,buildMulticlassRaise} from './multiclass-raise.mjs';
@@ -20,7 +20,7 @@ import {projectMulticlassCast,verifyMulticlassCast} from './multiclass-casting.m
 import {projectMulticlassRest,validateMulticlassRest,restCharacterSheet,multiclassRestReceipt} from './multiclass-rest.mjs';
 import {baselineGraph,isEditableMulticlassBaseline,validateMulticlassBaseline} from './multiclass-baseline.mjs';
 import {confirmSlotBinding,multiclassSlotWarnings,validateMulticlassSlotBinding} from './multiclass-slot-binding.mjs';
-import {classSpellSourceKey,checkMulticlassSpellSettings,projectClassSpellSettings,validateMulticlassSpellSettings} from './multiclass-spell-settings.mjs';
+import {classSpellSourceKey,checkMulticlassSpellSettings,prepareMulticlassSpellAgreement,projectClassSpellSettings,validateMulticlassSpellSettings} from './multiclass-spell-settings.mjs';
 import {multiclassTransferApp,multiclassCatalogRoots,multiclassTransferPackage,parseMulticlassTransfer,validateMulticlassEventReview} from './multiclass-transfer.mjs';
 import {validateResourceCommand,applyResourceCommand} from './resource-operations.mjs';
 import {setupResourceHistory,recordResource,inverseResource,historyDetail,independentResourcesSince,resourceReceipt} from './resource-history.mjs';
@@ -179,7 +179,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       ...(classFeats.length?{classFeats}:{}),
       ...(multiclassProfile?{multiclassProfile:{...multiclassProfile,...(slotWarnings.length?{slotWarnings}:{}),
         ...(spellSettings.warnings.length?{spellWarnings:spellSettings.warnings}:{}),
-        ...(spellSettings.preparation.length?{spellPreparation:spellSettings.preparation}:{})}}:{}),
+        ...(spellSettings.preparation.length?{spellPreparation:spellSettings.preparation}:{}),
+        ...(spellSettings.agreements.length?{spellAgreements:spellSettings.agreements}:{})}}:{}),
       ...(featWrites?{advancementFeatsEnabled:true}:{}),
       ...(classAdvancement?{advancement,spellSlotCounterIds:boundSpellSlotCounterIds(advancement)}:{}),
       state: joinState({ campaign: context.campaign.data, character: context.character.data, session: context.session.data }) };
@@ -529,11 +530,17 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             setSpell(db,{characterId:id,catalogId:payload.catalogId,status},payload.mutationId,id);
           }
           writeMulticlassSpellSource(db,id,{...payload,sourceKey});
-          markMulticlassStorage(db);
+          if(Object.hasOwn(payload,'agreement')) {
+            const next={...current,spellbook:readSpellbook(db,id)};
+            const agreement=prepareMulticlassSpellAgreement(next,readMulticlassGraph(db,id),payload);
+            writeMulticlassSpellAgreement(db,id,{catalogId:payload.catalogId,sourceKey},agreement);
+          }
+          markMulticlassStorage(db,{withSpellAgreements:!!payload.agreement});
           return current.state;
         },'multiclass-spell-source');
         const {mutationId,catalogId,classKey,state}=payload;
-        return {...result,multiclassSpellSource:{version:1,mutationId,catalogId,sourceKey,classKey,state}};
+        return {...result,multiclassSpellSource:{version:1,mutationId,catalogId,sourceKey,classKey,state,
+          ...(Object.hasOwn(payload,'agreement')?{agreement:payload.agreement}:{})}};
       },
       bindMulticlassSlot: request => {
         const payload=validateMulticlassSlotBinding(request);
@@ -798,7 +805,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
               .run(request.mutationId,ids.characterId,'null',JSON.stringify(classGraph.legacyLedger));
           }
           markMulticlassStorage(db,{withReviews:!!classGraph.eventReviews?.length,
-            withEntry:classGraph.eventReviews?.some(({review})=>review.entry),splitLegacy:!!classGraph.legacyLedger});
+            withEntry:classGraph.eventReviews?.some(({review})=>review.entry),splitLegacy:!!classGraph.legacyLedger,
+            withSpellAgreements:!!classGraph.spellAgreements?.length});
         }
         return read().state;
       }, 'import-active',undefined,withArt?context=>personalArt.importCharacter({characterId:context.characterId,mutationId:request.mutationId,expectedRevisions:Object.fromEntries(parsed.art.map(entry=>[entry.catalogId,0])),bundle:request.file.personalArt}):undefined);

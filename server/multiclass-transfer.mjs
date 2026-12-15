@@ -9,6 +9,7 @@ import { validateSlotBindings } from './multiclass-profile-store.mjs';
 import { validateAdvancementSnapshot } from './class-advancement.mjs';
 import { firstReviewedEntry,isLegacyClassSplit,sheetForLegacyEvidence,validateLegacyEvidence } from './multiclass-legacy-evidence.mjs';
 import { readEntrySelections,recordEntryTraining } from './multiclass-entry.mjs';
+import { normalizeMulticlassSpellAgreements } from './multiclass-spell-settings.mjs';
 
 export const multiclassTransferApp='skaz-multiclass-transfer-draft';
 export const multiclassTransferMaxBytes=8*1024*1024;
@@ -186,6 +187,13 @@ export function normalizeDraftGraph(graph) {
 }
 
 function verifyEnvelope(file) {
+ if(file?.schemaVersion===8) {
+  if(!hasExactFields(file,['app','schemaVersion','classSchemaVersion','game','classGraph','spellAgreements'])||
+    ![1,2,3,4,5,6,7].includes(file.classSchemaVersion))throw new Error('Unsupported multiclass spell agreement transfer');
+  const {app,classSchemaVersion,game,classGraph}=file;
+  const parsed=verifyEnvelope({app,schemaVersion:classSchemaVersion,game,classGraph});
+  return {...parsed,graph:{...parsed.graph,spellAgreements:normalizeMulticlassSpellAgreements(file.spellAgreements,parsed.graph.spells)}};
+ }
  if(!hasExactFields(file,['app','schemaVersion','game','classGraph'])
    ||file.app!==multiclassTransferApp
    ||![1,2,3,4,5,6,7].includes(file.schemaVersion)||file.game?.schemaVersion!==16)throw new Error('Unsupported multiclass transfer draft');
@@ -274,8 +282,12 @@ export function parseMulticlassTransfer(file) {
 export function multiclassTransferPackage(game,graph) {
  const schemaVersion=graph.legacyLedger?7:graph.eventReviews?.some(({review})=>review.entry)?6:graph.eventReviews?.length?5:graph.slotBindings?.length?4:
   graph.spells.some(row=>row.state==='known')?3:graph.subclasses?.length?2:1;
- const file={app:multiclassTransferApp,schemaVersion,game,classGraph:graph};
- const normalized={...file,classGraph:parseMulticlassTransfer(file).graph};
+ const {spellAgreements,...classGraph}=graph;
+ const file=spellAgreements?.length?
+  {app:multiclassTransferApp,schemaVersion:8,classSchemaVersion:schemaVersion,game,classGraph,spellAgreements}:
+  {app:multiclassTransferApp,schemaVersion,game,classGraph};
+ const {spellAgreements:normalizedAgreements,...normalizedGraph}=parseMulticlassTransfer(file).graph;
+ const normalized={...file,classGraph:normalizedGraph,...(normalizedAgreements?{spellAgreements:normalizedAgreements}:{})};
  if(Buffer.byteLength(JSON.stringify(normalized))>multiclassTransferMaxBytes) {
   throw new AppError(409,'Пакет мультиклассов превышает размер совместимого импорта');
  }
