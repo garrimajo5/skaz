@@ -196,6 +196,16 @@ test('protected learning uses each class table and preserves cards from another 
   assert.deepEqual(owner.read(),initial);
   assert.equal((await request(selection,initial,false)).status,401);
 
+  const manualBook=owner.saveMulticlassSpellSource(change(owner,{version:1,characterId:initial.context.characterId,
+    catalogId:alarm,classKey:'ranger-origin',sourceKey:null,state:'book'}));
+  const manualKey=manualBook.multiclassSpellSource.sourceKey;
+  assert.ok(manualBook.multiclassProfile.spellWarnings.some(row=>row.sourceKey===manualKey&&
+    row.codes.includes('book-requires-manual-review')));
+  const withManualBook=(await (await request(selection)).json()).plan.spellChoices.learning[0];
+  assert.equal(withManualBook.options.find(row=>row.catalogId===alarm).alreadyInCabinet,true);
+  owner.saveMulticlassSpellSource(change(owner,{version:1,characterId:initial.context.characterId,
+    catalogId:alarm,classKey:'ranger-origin',sourceKey:manualKey,state:null}));
+
   const other=await (await request({kind:'enter',classId:'warlock'})).json();
   assert.deepEqual(other.plan.spellChoices.learning.map(({kind,count,maximumCircle})=>[kind,count,maximumCircle]),
     [['cantrips',2,0],['known-spells',2,1]]);

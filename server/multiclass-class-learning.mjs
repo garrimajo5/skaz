@@ -20,7 +20,7 @@ export function classLearningRules(classId,{before,after}){
 
 function classSpellIds(snapshot,graph,classId,classKey){
  if(classKey===null)return new Set();
- const ids=new Set(graph.spells.filter(row=>row.classKey===classKey).map(row=>row.catalogId));
+ const ids=new Set(graph.spells.filter(row=>row.classKey===classKey&&row.state==='known').map(row=>row.catalogId));
  const legacy=snapshot.advancement;
  if(legacy?.classId===classId){
   for(const row of legacy.spells)ids.add(row.catalogId);
