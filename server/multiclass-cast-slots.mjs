@@ -1,5 +1,6 @@
 import { isReviewedCatalogEntry } from './catalog.mjs';
 import { resolveClassSpellOrigin } from './multiclass-spell-origin.mjs';
+import { spellChoiceOptions } from './class-progression.mjs';
 import { classSpellcastingFacts, independentPactPool, previewSpellcastingLevels } from './multiclass-spellcasting.mjs';
 
 function slot(pool, circle, maximum, rest, knownRemaining) {
@@ -60,6 +61,7 @@ function poolOptions(pools, minimumCircle, remaining) {
 
 const counterIdPattern = /^[a-zA-Z0-9-]{8,80}$/u;
 const poolKey = (pool, circle) => pool + ':' + circle;
+const wizardSpellList = new Set(spellChoiceOptions('wizard',20,'spellbook-spells').map(row=>row.spellId));
 
 /**
  * Attach the existing casting cost only when the current snapshot explicitly
@@ -104,14 +106,23 @@ function bindPoolOptions(options, counters, confirmedBindings) {
 
 /** Project cost and class identity from the same authorized spell evidence. */
 export function previewClassSpellCastCosts({
-  classes, characterLevel, sources, sourceKey, spellEntry, counters, confirmedBindings,
+  classes, characterLevel, sources, sourceKey, spellEntry, counters, confirmedBindings, ritual=false,
 }) {
   if (spellEntry?.kind !== 'spell' || spellEntry.ruleset !== '5e-2014' || !isReviewedCatalogEntry(spellEntry)) {
     return {mode: 'manual', notice: 'spell-card-unconfirmed', options: []};
   }
-  const resolved = resolveClassSpellOrigin({classes, characterLevel, sources, sourceKey, catalogId: spellEntry.id});
+  const resolved = resolveClassSpellOrigin({classes, characterLevel, sources, sourceKey, catalogId: spellEntry.id, ritual});
   if (!resolved) return {mode: 'manual', notice: 'castable-class-source-unconfirmed', options: []};
   const {chosen, origin} = resolved;
+  if (ritual) {
+    if (spellEntry.spell.ritual!==true||!wizardSpellList.has(spellEntry.id)) {
+      return {mode:'manual',notice:'class-ritual-unconfirmed',options:[]};
+    }
+    const circle=spellEntry.spell.level;
+    const maximum=classSpellcastingFacts(chosen).slots.findLastIndex(count=>count>0)+1;
+    return {mode:'ritual',notice:circle>maximum?'above-own-class-circle':null,options:[],sourceKey,classKey:chosen.key,
+      ritual:{extraMinutes:10,cost:{kind:'ritual',level:circle}}};
+  }
   const preview = previewBoundMulticlassCastSlots({classes, counters, confirmedBindings,
     spell: {classId: chosen.classId, state: origin.state, circle: spellEntry.spell.level}});
   return {...preview, sourceKey, classKey: chosen.key};

@@ -7,7 +7,8 @@ import {usableMulticlassSlotBindings} from './multiclass-slot-binding.mjs';
 export const validClassSpellSource=value=>typeof value==='string'&&value.length<=120&&Boolean(value.trim());
 
 export function parseMulticlassCastQuery(params) {
- const fields=['version','characterId','expectedRevision','catalogId','sourceKey'];
+ const ritual=params.get('mode')==='ritual';
+ const fields=['version','characterId','expectedRevision','catalogId','sourceKey',...(ritual?['mode']:[])];
  const characterId=params.get('characterId'),revision=params.get('expectedRevision'),expectedRevision=Number(revision);
  const catalogId=params.get('catalogId'),sourceKey=params.get('sourceKey');
  if([...params.keys()].length!==fields.length||!fields.every(field=>params.has(field))||params.get('version')!=='1'||
@@ -15,15 +16,15 @@ export function parseMulticlassCastQuery(params) {
    !/^[a-z0-9][a-z0-9:._-]{2,119}$/u.test(catalogId)||!validClassSpellSource(sourceKey)) {
   throw new AppError(422,'Выбери заклинание и его классовый источник для текущей версии героя');
  }
- return {characterId,expectedRevision,catalogId,sourceKey};
+ return {characterId,expectedRevision,catalogId,sourceKey,...(ritual?{ritual:true}:{})};
 }
 
-export function projectMulticlassCast(snapshot,graph,{catalogId,sourceKey}) {
+export function projectMulticlassCast(snapshot,graph,{catalogId,sourceKey,ritual=false}) {
  const classes=confirmedClassRows(snapshot,graph);
  const spellEntry=snapshot.spellbook.find(row=>row.catalogId===catalogId)?.entry;
  const sources=graph.spells.map(row=>({...row,key:row.sourceKey,confirmed:1}));
  const characterLevel=snapshot.characterSheet?.level??null;
- const selection={classes,sources,characterLevel,sourceKey};
+ const selection={classes,sources,characterLevel,sourceKey,ritual};
  const plan=previewClassSpellCastCosts({...selection,spellEntry,counters:snapshot.characterSheet?.counters,
   confirmedBindings:usableMulticlassSlotBindings(snapshot,graph)});
  const source=plan.classKey?previewClassSpellSourceStats({...selection,catalogId,
@@ -33,9 +34,13 @@ export function projectMulticlassCast(snapshot,graph,{catalogId,sourceKey}) {
 
 export function verifyMulticlassCast(snapshot,graph,resource) {
  const {command,classSource}=resource;
- const {plan,source}=projectMulticlassCast(snapshot,graph,{catalogId:command?.spell?.catalogId,sourceKey:classSource});
  const cost=command?.cost;
+ const {plan,source}=projectMulticlassCast(snapshot,graph,{catalogId:command?.spell?.catalogId,
+  sourceKey:classSource,ritual:cost?.kind==='ritual'});
  if(plan.mode==='cantrip'&&cost===null)return {source,pool:null,circle:0};
+ if(plan.mode==='ritual'&&cost?.level===plan.ritual.cost.level) {
+  return {source,pool:null,circle:cost.level,mode:'ritual'};
+ }
  const chosen=plan.options.find(option=>option.cost&&cost?.kind==='counter'&&
   option.cost.counterId===cost.counterId&&option.cost.level===cost.level);
  if(!chosen)throw new AppError(409,'Выбранная ячейка или классовый источник требуют сверки');

@@ -23,7 +23,9 @@ export function validateResourceCommand(input){
   try{PersonalNote.entry(r);}catch(error){fail(error.message);}
  }
  if(r.kind==='cast'&&(!['cast','restore'].includes(r.operation)||input.delta!==1||r.operation==='restore'&&!input.targetMutationId||r.operation==='cast'&&input.targetMutationId))fail('Неверная команда сотворения');
- if(r.kind==='cast'&&Object.hasOwn(r,'classSource')&&!validClassSpellSource(r.classSource))fail('Неверный классовый источник');
+ if(r.kind==='cast'&&(Object.hasOwn(r,'classSource')||r.command?.cost?.kind==='ritual')&&!validClassSpellSource(r.classSource)) {
+  fail('Нужен подтверждённый классовый источник');
+ }
  if(r.kind==='health'&&([r.concentrationBefore,...(r.operation==='restore'?[r.concentrationAfter]:[])].some(c=>c!==null&&(typeof c!=='string'||!c.trim()||c.length>200))||!['damage','heal','temporary','restore','pass','fail','critical-damage','death-success','death-failure','death-1','death-20','death-stabilize'].includes(r.operation)||!Number.isSafeInteger(r.temporaryBefore)||r.temporaryBefore<0||r.temporaryBefore>9999||input.delta<0||r.operation==='restore'&&!input.targetMutationId))fail('Неверная операция здоровья');
  if(r.kind==='health'&&Object.hasOwn(r,'checksBefore'))for(const entries of [r.checksBefore,...(r.operation==='restore'?[r.checksAfter]:[])])if(!Array.isArray(entries)||entries.length>100)fail('Неверный список проверок');
  if(r.kind==='health'&&['pass','fail'].includes(r.operation)&&(!id(r.checkId)||input.delta!==1||!Object.hasOwn(r,'checksBefore')))fail('Неверное решение проверки');
