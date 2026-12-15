@@ -785,6 +785,7 @@ test('an open spell form retries the same command after a lost response and keep
  const entry={id:'test:spell',kind:'spell',name:{ru:'Тест'},source:{title:'Own',version:'1',terms:'Own'}};
  await h.api.boot();
  h.api.editSpell(entry,'known',()=>{});
+ assert.match(h.dialog(),/<h2 data-close-on-route-change[^>]*>Тест<\/h2>/);
  const mark=h.get('#spellbook-status'),button=h.get('#spellbook-save');
  const submit=()=>h.get('#spellbook-form').onsubmit({preventDefault(){}});
  mark.value='prepared';
@@ -807,6 +808,23 @@ test('an open spell form retries the same command after a lost response and keep
  assert.equal(h.dialog(),'');
 });
 
+
+test('a spell editor opened from the book search is bound to the same route',async()=>{
+ const h=harness(memory(),memory(),async()=>response(payload(3)));
+ const entry={id:'test:spell',kind:'spell',name:{ru:'Тест'},source:{title:'Own',version:'1',terms:'Own'}};
+ await h.api.boot();
+ h.setRouteVersion(1);
+ let returned=0;
+ const opt={returnToSearch:()=>{returned++;return true;}};
+ h.api.editSpell(entry,'known',null,opt);
+ assert.match(h.dialog(),/<h2 data-close-on-route-change[^>]*>Тест<\/h2>/);
+ assert.equal(h.cancelDialog(),true);
+ assert.equal(returned,1);
+ h.api.editSpell(entry,'known',null,opt);
+ h.setRouteVersion(3);
+ assert.equal(h.cancelDialog(),false);
+ assert.equal(returned,1);
+});
 
 test('nested spell editor preserves its route on cancellation and an exact retry',async()=>{
  const calls=[], entry={id:'test:spell',kind:'spell',name:{ru:'Тест'},source:{title:'Own',version:'1',terms:'Own'}};
