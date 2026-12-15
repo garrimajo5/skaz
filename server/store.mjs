@@ -9,9 +9,10 @@ import {alwaysPreparedOrigins} from './class-subclass-prepared.mjs';
 import {spellLearningMode} from './spell-learning.mjs';
 import {boundSpellSlotCounterIds} from './class-progression.mjs';
 import {buildAdvancementChange,validateAdvancementCommand,validateAdvancementSnapshot,buildResourceBinding,validateResourceBindingCommand} from './class-advancement.mjs';
-import {checkAdvancementCompatibility,setupAdvancement,readAdvancement,persistAdvancement} from './class-advancement-store.mjs';
-import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile} from './multiclass-profile-store.mjs';
+import {checkAdvancementCompatibility,setupAdvancement,readAdvancement,persistAdvancement,multiclassStorageVersion} from './class-advancement-store.mjs';
+import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph} from './multiclass-profile-store.mjs';
 import {projectMulticlassPreview} from './multiclass-preview.mjs';
+import {validateMulticlassLegacyLink,buildLegacyMulticlassGraph,legacyMulticlassClassKey} from './multiclass-legacy-link.mjs';
 import {validateResourceCommand,applyResourceCommand} from './resource-operations.mjs';
 import {setupResourceHistory,recordResource,inverseResource,historyDetail,independentResourcesSince,resourceReceipt} from './resource-history.mjs';
 import {setupCharacterSheets,readCharacterSheet,validateSheetCommand,saveCharacterSheet,validateCounterCommand,changeCharacterCounter} from './character-sheet.mjs';
@@ -68,7 +69,7 @@ function checkProfileWriteCompatibility(db) {
   }
 }
 
-export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,multiclassRead=false}={}) {
+export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
   if(typeof coinWalletWrites!=='boolean')throw new AppError(422,'Неверный режим записи номиналов');
   if(typeof campaignPeople!=='boolean')throw new AppError(422,'Неверный режим картотеки кампании');
   if(typeof featWrites!=='boolean'||featWrites&&!classAdvancement)throw new AppError(422,'Выбор черт требует включённого повышения уровня');
@@ -76,12 +77,15 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   if(typeof multiclassRead!=='boolean'||multiclassRead&&(!classAdvancement||profileWriteFormat!==15)) {
     throw new AppError(422,'Мультиклассовое чтение требует повышения уровня и формата v15');
   }
+  if(typeof multiclassWrites!=='boolean'||multiclassWrites&&!multiclassRead) {
+    throw new AppError(422,'Запись мультиклассов требует включённого чтения');
+  }
   if (![14, 15].includes(profileWriteFormat)) throw new AppError(422, 'Формат записи профилей: 14 или 15');
   if (campaignPeople && profileWriteFormat!==15) throw new AppError(422,'Перенос картотеки требует формат v15');
   if (filename !== ':memory:') mkdirSync(path.dirname(filename), { recursive: true });
   const db = new DatabaseSync(filename);
   try {
-    checkAdvancementCompatibility(db, {enabled:classAdvancement});
+    checkAdvancementCompatibility(db, {enabled:classAdvancement,multiclassRead});
     if (profileWriteFormat === 14) checkProfileWriteCompatibility(db);
   } catch (error) {
     db.close();
@@ -113,7 +117,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   setupSpellbook(db);
   setupCharacterStats(db);
   setupCharacterSheets(db);
-  if(classAdvancement)try{setupAdvancement(db);}catch(error){db.close();throw error;}
+  if(classAdvancement)try{setupAdvancement(db,{multiclassRead});}catch(error){db.close();throw error;}
   if(multiclassRead)try{setupMulticlassProfiles(db);}catch(error){db.close();throw error;}
   setupResourceHistory(db);
   setupQuests(db);
@@ -429,12 +433,32 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       }, 'quest-save');
     },
     changeCharacterCounter:request=>{const payload=validateCounterCommand(request),hash=createHash('sha256').update(JSON.stringify({operation:'character-sheet-counter',expectedRevision:request.expectedRevision,payload})).digest('hex');return mutate(request,hash,'Изменение счётчика класса',()=>{changeCharacterCounter(db,payload,request.mutationId,read().context.characterId);return read().state;},'character-sheet-counter');},
+    ...(multiclassWrites&&userId?{
+      linkMulticlass: request => {
+        const payload=validateMulticlassLegacyLink(request);
+        const hash=createHash('sha256').update(JSON.stringify({operation:'multiclass-legacy-link',payload})).digest('hex');
+        const result=mutate(payload,hash,'Подтверждение истории класса',()=>{
+          const current=read(),id=current.context.characterId;
+          if(id!==payload.characterId)throw new AppError(409,'Выбран другой персонаж');
+          if(hasMulticlassProfile(db,id))throw new AppError(409,'Структурированная история уже сохранена');
+          const graph=buildLegacyMulticlassGraph(current,payload.classId);
+          if(!graph)throw new AppError(409,'Для подтверждения нужна записанная история класса');
+          writeMulticlassGraph(db,id,graph);
+          db.prepare('UPDATE class_advancement_schema SET version=? WHERE id=1 AND version<?')
+            .run(multiclassStorageVersion,multiclassStorageVersion);
+          return current.state;
+        },'multiclass-legacy-link');
+        return {...result,multiclassLink:{version:1,classKey:legacyMulticlassClassKey(payload.classId),classId:payload.classId}};
+      },
+    }:{}),
     bindClassResources:request=>{
       if(!classAdvancement)throw new AppError(403,'Повышение уровня ещё не включено');
       const payload=validateResourceBindingCommand(request);
       const hash=createHash('sha256').update(JSON.stringify({operation:'class-resource-binding',payload})).digest('hex');
       return mutate(request,hash,'Подключение ресурсов класса',()=>{
-        const change=buildResourceBinding(read(),payload);
+        const current=read();
+        if(hasMulticlassProfile(db,current.context.characterId))throw new AppError(409,'Используй совместимую команду мультикласса');
+        const change=buildResourceBinding(current,payload);
         persistAdvancement(db,change,request.mutationId,payload.characterId);
         return change.state;
       },'class-resource-binding');
@@ -444,7 +468,9 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const payload=validateAdvancementCommand(request);
       const hash=createHash('sha256').update(JSON.stringify({operation:'class-advancement',payload})).digest('hex');
       return mutate(request,hash,'Повышение уровня персонажа',()=>{
-        const change=buildAdvancementChange(read(),payload,id=>catalog.lookup(new URLSearchParams({id})).entry);
+        const current=read();
+        if(hasMulticlassProfile(db,current.context.characterId))throw new AppError(409,'Используй совместимую команду мультикласса');
+        const change=buildAdvancementChange(current,payload,id=>catalog.lookup(new URLSearchParams({id})).entry);
         persistAdvancement(db,change,request.mutationId,payload.characterId);
         writeEntities(db,change.state,viewId);
         return change.state;

@@ -11,26 +11,32 @@ import {validateAdvancementLedger,validateAdvancementSnapshot} from './class-adv
 import {saveCharacterSheet,readCharacterSheet} from './character-sheet.mjs';
 import {saveCharacterStats,readCharacterStats} from './character-stats.mjs';
 import {readSpellbook} from './spellbook.mjs';
+import {hasMulticlassSchema} from './multiclass-profile-store.mjs';
+
+export const multiclassStorageVersion=18;
 
 const requiredCapability=ledger=>{
  if(ledger.events.some(event=>event.feat))return 17;
  return ledger.version <= 3 ? Math.min(ledger.version,2) : ledger.version - 1;
 };
 const tables=['class_advancement_schema','character_advancement','advancement_changes'];
-export function checkAdvancementCompatibility(db,{enabled}){
+export function checkAdvancementCompatibility(db,{enabled,multiclassRead=false}){
  const present=tables.filter(name=>db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(name));
  if(!present.length)return;
  if(present.length!==tables.length)throw new AppError(409,'Неполная схема повышения уровня; нужна совместимая резервная копия');
  const rows=db.prepare('SELECT id,version FROM class_advancement_schema').all();
- if(rows.length!==1||rows[0].id!==1||![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].includes(rows[0].version))throw new AppError(409,'Версия повышения уровня не поддерживается');
+ if(rows.length!==1||rows[0].id!==1||![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,multiclassStorageVersion].includes(rows[0].version))throw new AppError(409,'Версия повышения уровня не поддерживается');
+ if(rows[0].version===multiclassStorageVersion&&(!multiclassRead||!hasMulticlassSchema(db))) {
+  throw new AppError(409,'В базе есть мультиклассовая история. Нужен совместимый режим чтения и полная схема');
+ }
  for(const row of db.prepare('SELECT character_id,ledger_json FROM character_advancement').iterate()){
   try{const ledger=validateAdvancementLedger(JSON.parse(row.ledger_json));if(!ledger||rows[0].version<requiredCapability(ledger))throw Error('mismatched capability');if([8,9,10,11,12].includes(ledger.version))validateSubclassPreparedBook(alwaysPreparedOrigins(ledger),readSpellbook(db,row.character_id));if([11,12].includes(ledger.version)){validateLandCantripBook(ledger.subclass,readSpellbook(db,row.character_id));validateNaturalRecovery(ledger.subclass.naturalRecovery,readCharacterSheet(db,row.character_id)?.counters||[]);}if([13,14,15,16,17].includes(ledger.version))validateAdvancementSnapshot(ledger,readCharacterSheet(db,row.character_id),readCharacterStats(db,row.character_id),readSpellbook(db,row.character_id));if(ledger.version===12)validateUnlimitedSheet(ledger,readCharacterSheet(db,row.character_id));if(ledger.version===9)validateSignatureCounters(ledger.signatureCounters,ledger.wizardChoices[1],readCharacterSheet(db,row.character_id)?.counters||[]);}
   catch{throw new AppError(409,'История повышения повреждена или требует совместимой версии приложения; база не изменена');}
  }
  if(!enabled&&db.prepare('SELECT 1 FROM character_advancement LIMIT 1').get())throw new AppError(409,'База содержит повышение уровня: нужен совместимый режим или резервная копия до включения');
 }
-export function setupAdvancement(db){
- checkAdvancementCompatibility(db,{enabled:true});
+export function setupAdvancement(db,{multiclassRead=false}={}){
+ checkAdvancementCompatibility(db,{enabled:true,multiclassRead});
  if(db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='class_advancement_schema'").get())return;
  db.exec('BEGIN IMMEDIATE');
  try{

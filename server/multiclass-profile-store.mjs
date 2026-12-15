@@ -1,3 +1,15 @@
+import { readCharacterSheet } from './character-sheet.mjs';
+
+const tableNames=[
+ 'multiclass_classes','multiclass_subclasses','multiclass_origin','multiclass_events',
+ 'multiclass_feats','multiclass_slot_bindings','multiclass_spell_sources',
+];
+
+export function hasMulticlassSchema(db) {
+ const exists=db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name=?");
+ return tableNames.every(table=>exists.get(table));
+}
+
 export function setupMulticlassProfiles(db) {
  db.exec('BEGIN IMMEDIATE');
  try {
@@ -81,4 +93,40 @@ export function readMulticlassGraph(db,characterId) {
   spells:all(`SELECT catalog_id AS catalogId,source_key AS sourceKey,class_key AS classKey,state
    FROM multiclass_spell_sources WHERE character_id=? ORDER BY catalog_id,source_key`),
  };
+}
+
+export function validateSlotBindings(rows,sheet) {
+ const counters=new Set(sheet?.counters.map(counter=>counter.id)??[]);
+ const pools=new Set(),ids=new Set();
+ for(const {pool,circle,counterId} of rows){
+  if(!['shared','pact'].includes(pool)||!Number.isSafeInteger(circle)||circle<1||
+   circle>(pool==='pact'?5:9)||!counters.has(counterId))throw new Error('Invalid slot binding for imported character');
+  const key=pool+':'+circle;
+  if(pools.has(key))throw new Error('Duplicate slot binding in class graph');
+  if(ids.has(counterId))throw new Error('Duplicate slot counter in class graph');
+  pools.add(key);
+  ids.add(counterId);
+ }
+}
+
+// Call only inside the transaction that owns authorization and the mutation receipt.
+export function writeMulticlassGraph(db,characterId,graph) {
+ validateSlotBindings(graph.slotBindings??[],readCharacterSheet(db,characterId));
+ const slots=db.prepare('INSERT INTO multiclass_slot_bindings VALUES (?,?,?,?)');
+ for(const {pool,circle,counterId} of graph.slotBindings??[])slots.run(characterId,pool,circle,counterId);
+ const classes=db.prepare('INSERT INTO multiclass_classes VALUES (?,?,?,?,?,?)');
+ const events=db.prepare('INSERT INTO multiclass_events VALUES (?,?,?,?,?,?,?)');
+ const feats=db.prepare('INSERT INTO multiclass_feats VALUES (?,?,?)');
+ const spells=db.prepare('INSERT INTO multiclass_spell_sources VALUES (?,?,?,?,?)');
+ for(const row of graph.classes){
+  classes.run(characterId,row.key,row.classId,row.manualName,row.level,row.confirmed);
+ }
+ const subclasses=db.prepare('INSERT INTO multiclass_subclasses VALUES (?,?,?,?)');
+ for(const row of graph.subclasses??[])subclasses.run(characterId,row.classKey,row.subclassId,row.origin);
+ db.prepare('INSERT INTO multiclass_origin VALUES (?,?)').run(characterId,graph.firstClassKey);
+ for(const row of graph.events){
+  events.run(characterId,row.key,row.classKey,row.classBefore,row.classAfter,row.heroBefore,row.heroAfter);
+ }
+ for(const row of graph.feats)feats.run(characterId,row.eventKey,JSON.stringify(row.origin));
+ for(const row of graph.spells)spells.run(characterId,row.catalogId,row.sourceKey,row.classKey,row.state);
 }

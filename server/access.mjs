@@ -188,6 +188,7 @@ export function createUserReader(db, access, userId, clientViewId, createView, g
     catch(error) { db.exec('ROLLBACK'); throw error; }
   }
   const result={};
+  if(typeof view.linkMulticlass==='function')result.linkMulticlass=disabled;
   result.permissions=()=>read(()=>permissions(access.membership(userId,active().campaignId),false));
   for (const method of ['read','context','proposals','places','quests','spellbook','inventory']) result[method]=()=>read(()=>view[method]());
   result.inventory=()=>read(()=>({...view.inventory(),undo:null}));
@@ -274,10 +275,16 @@ export function createUserWriter(db, access, userId, clientViewId, createView, g
     } catch(error) {db.exec('ROLLBACK');throw error;}
   };
   const methods=['bindClassResources','advanceCharacter','undoResource','changeResource','update','createCampaign','selectContext','startSession','createCharacter','importActive','createProposal','decideProposal','savePlace','saveQuest','saveCampaignPerson','setSpell','saveCharacterStats','saveCharacterSheet','changeCharacterCounter','changeCharges','addInventory','removeInventory','undoInventory'];
+  if(Object.hasOwn(reader,'linkMulticlass'))methods.push('linkMulticlass');
   for (const method of methods) result[method]=request=>{
     const mutationView=createView(viewId,()=>{},event=>{
       // Revocation is checked inside BEGIN IMMEDIATE, not merely at dispatch.
-      if (event.phase !== 'after') current();
+      if (event.phase !== 'after') {
+        const selected=current();
+        if(method==='linkMulticlass'&&selected.characterId!==request?.characterId) {
+          throw new AppError(409,'Выбран другой персонаж');
+        }
+      }
       else access.context(userId,event.beforeContext);
       if (event.phase==='before') allowed(method,request,current(),mutationView.read().state);
       if (event.phase==='replay') {

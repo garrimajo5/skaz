@@ -133,6 +133,12 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
             }
             return json(response,200,{...plan,version:1,selection:selection.selection});
           }
+          if(pathname==='/api/class-advancement/multiclass-link') {
+            if(!sessions||typeof view.linkMulticlass!=='function')return json(response,404,{error:'Подтверждение истории недоступно'});
+            if(request.method!=='POST')return json(response,405,{error:'Метод не поддерживается'},{Allow:'POST'});
+            if(request.headers['x-skaz-client']!=='local-v1')throw new AppError(403,'Запрос должен исходить из приложения');
+            return json(response,200,view.linkMulticlass(await body(request,4096)));
+          }
           if(pathname==='/api/class-advancement/plan'&&request.method==='GET'){
             const params=new URL(request.url,`http://${host}`).searchParams;
             if([...params.keys()].length!==1||!params.has('classId'))throw new AppError(422,'Нужен один класс');

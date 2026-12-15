@@ -1,4 +1,5 @@
-import {setupMulticlassProfiles,readMulticlassGraph as classGraph} from '../server/multiclass-profile-store.mjs';
+import {setupMulticlassProfiles,readMulticlassGraph as classGraph,writeMulticlassGraph as writeClassGraph,validateSlotBindings} from '../server/multiclass-profile-store.mjs';
+import {buildLegacyMulticlassGraph} from '../server/multiclass-legacy-link.mjs';
 import assert from 'node:assert/strict';
 import {randomUUID,createHash} from 'node:crypto';
 import {readFile,mkdtemp,rm,rmdir} from 'node:fs/promises';
@@ -493,27 +494,6 @@ function cabinetFields({state,characterStats,characterSheet,spellbook,inventory}
  return {state,characterStats,characterSheet,spellbook,inventory};
 }
 
-function writeClassGraph(db,characterId,graph) {
- validateSlotBindings(graph.slotBindings??[],readCharacterSheet(db,characterId));
- const slots=db.prepare('INSERT INTO multiclass_slot_bindings VALUES (?,?,?,?)');
- for(const {pool,circle,counterId} of graph.slotBindings??[])slots.run(characterId,pool,circle,counterId);
- const classes=db.prepare('INSERT INTO multiclass_classes VALUES (?,?,?,?,?,?)');
- const events=db.prepare('INSERT INTO multiclass_events VALUES (?,?,?,?,?,?,?)');
- const feats=db.prepare('INSERT INTO multiclass_feats VALUES (?,?,?)');
- const spells=db.prepare('INSERT INTO multiclass_spell_sources VALUES (?,?,?,?,?)');
- for(const row of graph.classes){
-  classes.run(characterId,row.key,row.classId,row.manualName,row.level,row.confirmed);
- }
- const subclasses=db.prepare('INSERT INTO multiclass_subclasses VALUES (?,?,?,?)');
- for(const row of graph.subclasses??[])subclasses.run(characterId,row.classKey,row.subclassId,row.origin);
- db.prepare('INSERT INTO multiclass_origin VALUES (?,?)').run(characterId,graph.firstClassKey);
- for(const row of graph.events){
-  events.run(characterId,row.key,row.classKey,row.classBefore,row.classAfter,row.heroBefore,row.heroAfter);
- }
- for(const row of graph.feats)feats.run(characterId,row.eventKey,JSON.stringify(row.origin));
- for(const row of graph.spells)spells.run(characterId,row.catalogId,row.sourceKey,row.classKey,row.state);
-}
-
 function hasExactFields(value,fields) {
  return value&&typeof value==='object'&&!Array.isArray(value)
    &&Object.keys(value).length===fields.length&&fields.every(key=>Object.hasOwn(value,key));
@@ -565,16 +545,6 @@ function validateDraftGraph(graph) {
  }
  uniqueKeys(spells,row=>JSON.stringify([row.catalogId,row.sourceKey]),'spell source');
  return graph;
-}
-
-function validateSlotBindings(rows,sheet) {
- const counters=new Set(sheet?.counters.map(counter=>counter.id)??[]);
- for(const {pool,circle,counterId} of rows){
-  if(!['shared','pact'].includes(pool)||!isLevel(circle,1)||circle>(pool==='pact'?5:9)||!counters.has(counterId))
-   throw new Error('Invalid slot binding for imported character');
- }
- uniqueKeys(rows,row=>row.pool+':'+row.circle,'slot binding');
- uniqueKeys(rows,row=>row.counterId,'slot counter');
 }
 
 function copyCatalogReferences(game, rootIds, lookup) {
@@ -642,19 +612,8 @@ function draftLegacyClassGraph(file,{confirmed,classId,classKey},restored) {
   ||file.source.revision!==restored.revision
   ||!isDeepStrictEqual(advancement,restored.advancement)
   ||!isDeepStrictEqual(characterSheet,restored.characterSheet))throw new Error('Legacy history differs from the restored character');
- if(!advancement)return null;
- if(advancement.classId!==classId||recognizedSheetClass(characterSheet?.className)?.slug!==classId
-  ||characterSheet.level!==advancement.level)throw new Error('Confirmed class does not match the legacy history');
- const events=[],feats=[];
- for(const {level,feat}of advancement.events){
-  const key='legacy-level-'+level;
-  events.push({key,classKey,classBefore:level-1,classAfter:level,heroBefore:level-1,heroAfter:level});
-  if(feat)feats.push({eventKey:key,origin:structuredClone(feat)});
- }
- const graph={
-  classes:[{key:classKey,classId,manualName:null,level:advancement.level,confirmed:1}],
-  firstClassKey:null,events,feats,spells:[],
- };
+ const graph=buildLegacyMulticlassGraph({advancement,characterSheet},classId,classKey);
+ if(!graph)return null;
  validateDraftGraph(graph);
  return graph;
 }
@@ -834,7 +793,7 @@ try{
  assert.equal(draftLegacyClassGraph(exported,{...classChoice,confirmed:false},restoredLegacy),null);
  assert.equal(draftLegacyClassGraph(secondExported,confirmClass,restoredWithoutLedger),null);
  assert.throws(()=>draftLegacyClassGraph(exported,{...confirmClass,classId:'rogue'},restoredLegacy),
-  /does not match the legacy history/);
+  /не совпадает с историей повышения/);
  const wrongStep=structuredClone(exported);
  wrongStep.advancement.events.find(event=>event.level===7).feat=catalogOrigin;
  assert.throws(()=>draftLegacyClassGraph(wrongStep,confirmClass,restoredLegacy),{status:422});
