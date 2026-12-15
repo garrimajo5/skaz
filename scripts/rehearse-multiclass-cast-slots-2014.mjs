@@ -1,3 +1,5 @@
+import { isReviewedCatalogEntry } from '../server/catalog.mjs';
+import { resolveClassSpellOrigin } from './rehearse-class-spell-origin-2014.mjs';
 import { classSpellcastingFacts, previewSpellcastingLevels } from './rehearse-multiclass-spellcasting-2014.mjs';
 
 function slot(pool, circle, maximum, rest, knownRemaining) {
@@ -49,4 +51,59 @@ export function previewMulticlassCastSlots({classes, spell, remaining}) {
   }
   if (!options.length) return manual('no-matching-class-slot');
   return {mode: 'slots', notice: spell.circle > ownMaximum ? 'above-own-class-circle' : null, options};
+}
+
+const counterIdPattern = /^[a-zA-Z0-9-]{8,80}$/u;
+const poolKey = (pool, circle) => pool + ':' + circle;
+
+/**
+ * Attach the existing casting cost only when the current snapshot explicitly
+ * binds this pool and circle to a unique saved counter with the expected max.
+ * This quotes a cost; the existing cast command owns the debit and receipt.
+ */
+export function previewBoundMulticlassCastSlots({classes, spell, counters, confirmedBindings}) {
+  const preview = previewMulticlassCastSlots({classes, spell});
+  if (preview.mode !== 'slots') return preview;
+  const byPool = new Map(), counterIds = new Set(), byCounter = new Map();
+  const valid = Array.isArray(confirmedBindings) && Array.isArray(counters) &&
+    confirmedBindings.every(binding => {
+      const {pool, circle, counterId} = binding ?? {};
+      if (!['shared', 'pact'].includes(pool) || !Number.isSafeInteger(circle) || circle < 1 ||
+          circle > (pool === 'pact' ? 5 : 9) || typeof counterId !== 'string' || !counterIdPattern.test(counterId)) return false;
+      const key = poolKey(pool, circle);
+      if (byPool.has(key) || counterIds.has(counterId)) return false;
+      byPool.set(key, counterId);
+      counterIds.add(counterId);
+      return true;
+    }) &&
+    counters.every(counter => {
+      if (typeof counter?.id !== 'string' || !counterIdPattern.test(counter.id) || byCounter.has(counter.id)) return false;
+      byCounter.set(counter.id, counter);
+      return true;
+    });
+
+  return {...preview, bindingNotice: valid ? null : 'counter-bindings-unconfirmed',
+    options: preview.options.map(candidate => {
+      const counterId = valid ? byPool.get(poolKey(candidate.pool, candidate.circle)) : undefined;
+      const counter = byCounter.get(counterId);
+      if (counter?.max !== candidate.maximum) return {...candidate, cost: null};
+      const bound = slot(candidate.pool, candidate.circle, candidate.maximum, candidate.rest, counter.current);
+      return {...bound, cost: bound.availability === 'available' ? {kind: 'counter', counterId, level: candidate.circle} : null};
+    }),
+  };
+}
+
+/** Project cost and class identity from the same authorized spell evidence. */
+export function previewClassSpellCastCosts({
+  classes, characterLevel, sources, sourceKey, spellEntry, counters, confirmedBindings,
+}) {
+  if (spellEntry?.kind !== 'spell' || spellEntry.ruleset !== '5e-2014' || !isReviewedCatalogEntry(spellEntry)) {
+    return {mode: 'manual', notice: 'spell-card-unconfirmed', options: []};
+  }
+  const resolved = resolveClassSpellOrigin({classes, characterLevel, sources, sourceKey, catalogId: spellEntry.id});
+  if (!resolved) return {mode: 'manual', notice: 'castable-class-source-unconfirmed', options: []};
+  const {chosen, origin} = resolved;
+  const preview = previewBoundMulticlassCastSlots({classes, counters, confirmedBindings,
+    spell: {classId: chosen.classId, state: origin.state, circle: spellEntry.spell.level}});
+  return {...preview, sourceKey, classKey: chosen.key};
 }

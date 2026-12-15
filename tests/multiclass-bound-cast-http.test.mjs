@@ -1,0 +1,131 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { test } from 'node:test';
+import Casting from '../client/casting.js';
+import { createApp } from '../server/app.mjs';
+import { isReviewedCatalogEntry } from '../server/catalog.mjs';
+import { openStore } from '../server/store.mjs';
+import { previewBoundMulticlassCastSlots, previewClassSpellCastCosts } from '../scripts/rehearse-multiclass-cast-slots-2014.mjs';
+
+const classes = [{key: 'class-wizard', classId: 'wizard', level: 3, confirmed: 1}, {key: 'class-warlock', classId: 'warlock', level: 3, confirmed: 1}];
+const bindings = [{pool: 'shared', circle: 2, counterId: 'shared-second'}, {pool: 'pact', circle: 2, counterId: 'pact-second'}];
+const counters = [
+  {id: 'shared-second', name: 'Обычные 2', current: 1, max: 2},
+  {id: 'pact-second', name: 'Договор 2', current: 2, max: 2},
+  {id: 'other-feature', name: 'Ручной ресурс', current: 4, max: 4},
+];
+const wizard = {id: 'srd51:2014:spell:web', classId: 'wizard', state: 'prepared'};
+const warlock = {id: 'srd51:2014:spell:darkness', classId: 'warlock', state: 'known'};
+const quote = (spell, current = counters, confirmedBindings = bindings) =>
+  previewBoundMulticlassCastSlots({classes, spell: {...spell, circle: 2}, counters: current, confirmedBindings});
+
+test('bindings use IDs, preserve zero and unknown, and never debit an unrelated manual counter', () => {
+  const initial = quote(wizard);
+  assert.deepEqual(initial.options.map(({pool, remaining, cost}) => [pool, remaining, cost?.counterId]), [
+    ['shared', 1, 'shared-second'], ['pact', 2, 'pact-second'],
+  ]);
+  const zeroAndUnknown = quote(warlock, counters.map(counter => {
+    if (counter.id === 'shared-second') return {...counter, current: 0};
+    if (counter.id === 'pact-second') return {...counter, max: 3};
+    return counter;
+  }));
+  assert.deepEqual(zeroAndUnknown.options.map(({availability, cost}) => [availability, cost]), [['spent', null], ['unknown', null]]);
+  const oldCircle = quote(wizard, counters, [{...bindings[1], circle: 1}]);
+  assert.equal(oldCircle.options.find(({pool}) => pool === 'pact').cost, null);
+  const copiedName = quote(wizard, [{...counters[1], id: 'foreign-pact-id'}]);
+  assert.equal(copiedName.options.find(({pool}) => pool === 'pact').cost, null);
+  for (const ambiguous of [[bindings[0], {...bindings[1], counterId: 'shared-second'}], [bindings[0], bindings[0]]]) {
+    const preview = quote(warlock, counters, ambiguous);
+    assert.equal(preview.bindingNotice, 'counter-bindings-unconfirmed');
+    assert.ok(preview.options.every(({cost}) => cost === null));
+  }
+  assert.equal(quote(wizard, [counters[0], counters[0]]).bindingNotice, 'counter-bindings-unconfirmed');
+});
+
+test('a protected cast can spend either quoted pool, retry once, and undo only that pool', async t => {
+  const store = openStore(':memory:');
+  t.after(() => store.close());
+  store.catalog.installBundled({version: store.catalog.previewBundled().version});
+  const context = store.read().context;
+  const command = (view, fields) => ({mutationId: randomUUID(), expectedRevision: view.read().revision, ...fields});
+  store.saveCharacterSheet(command(store, {characterId: context.characterId, sheet: {
+    ruleset: '5e-2014', ancestry: '', className: 'Волшебник 3 / Колдун 3', subclass: '', level: 6, counters,
+  }}));
+  for (const spell of [wizard, warlock]) {
+    const entry = store.catalog.lookup(new URLSearchParams({id: spell.id})).entry;
+    assert.ok(isReviewedCatalogEntry(entry));
+    assert.equal(entry.spell.level, 2);
+    store.setSpell(command(store, {characterId: context.characterId, catalogId: spell.id, status: spell.state}));
+  }
+
+  const ownerId = 'synthetic-slot-owner', otherId = 'synthetic-slot-observer';
+  store.access.apply({action: 'bootstrap-owner', userId: ownerId, displayName: 'Owner', campaignId: context.campaignId, characterId: context.characterId});
+  store.access.apply({action: 'create-user', userId: otherId, displayName: 'Observer'});
+  store.access.apply({action: 'set-member', userId: otherId, campaignId: context.campaignId, role: 'player'});
+  store.access.apply({action: 'grant-character', userId: otherId, campaignId: context.campaignId, characterId: context.characterId});
+  const ownerToken = randomUUID().replaceAll('-', '').repeat(2);
+  const otherToken = randomUUID().replaceAll('-', '').repeat(2);
+  const authenticate = token => token === ownerToken ? ownerId : token === otherToken ? otherId : null;
+  const origin = 'https://multiclass-cast.invalid';
+  const app = createApp(store, {individualWrites: true, publicOrigin: origin,
+    sessions: {login(){}, logout(){}, authenticate, check: authenticate}});
+  await new Promise((resolve, reject) => {
+    app.once('error', reject);
+    app.listen(0, '127.0.0.1', resolve);
+  });
+  t.after(async () => {
+    app.closeAllConnections();
+    await new Promise(resolve => app.close(resolve));
+  });
+  const request = (path, body, user = ownerId) => fetch('http://127.0.0.1:' + app.address().port + '/api/resources/' + path, {
+    method: 'POST', body: JSON.stringify(body), headers: {Origin: origin, 'Content-Type': 'application/json',
+      'X-Skaz-View': 'synthetic-slot-window', 'X-Skaz-Identity': user, 'X-Skaz-Client': 'local-v1',
+      Cookie: '__Host-skaz-session=' + (user === ownerId ? ownerToken : otherToken)},
+  });
+  const view = store.forUser(ownerId, 'synthetic-slot-window', {write: true});
+  for (const [spell, wantedPool] of [[wizard, 'pact'], [warlock, 'shared']]) {
+    const before = view.read();
+    const snapshot = {...before, spellbook: view.spellbook().entries};
+    const spellEntry = snapshot.spellbook.find(row => row.catalogId === spell.id).entry;
+    const sources = [wizard, warlock].map(row => ({key: 'source-' + row.classId, classKey: 'class-' + row.classId,
+      catalogId: row.id, confirmed: 1, state: row.state}));
+    const checkedInput = {classes, characterLevel: before.characterSheet.level, sources, sourceKey: 'source-' + spell.classId,
+      spellEntry, counters: before.characterSheet.counters, confirmedBindings: bindings};
+    const forecast = previewClassSpellCastCosts(checkedInput);
+    assert.equal(forecast.classKey, 'class-' + spell.classId);
+    const wrongSource = spell === wizard ? 'source-warlock' : 'source-wizard';
+    assert.equal(previewClassSpellCastCosts({...checkedInput, sourceKey: wrongSource}).notice, 'castable-class-source-unconfirmed');
+    const changedCard = {...spellEntry, text: spellEntry.text + ' Личная версия.'};
+    assert.equal(previewClassSpellCastCosts({...checkedInput, spellEntry: changedCard}).notice, 'spell-card-unconfirmed');
+    const options = forecast.options;
+    const cost = options.find(option => option.pool === wantedPool).cost;
+    const cast = Casting.prepare(snapshot, spell.id, cost);
+    const input = command(view, {context, resource: {kind: 'cast', operation: 'cast', command: cast},
+      delta: 1, before: cast.before, maximum: cast.maximum});
+    const response = await request('change', input);
+    assert.equal(response.status, 200, await response.clone().text());
+    const saved = await response.json();
+    assert.deepEqual(saved.resourceReceipt.casting.cost, cost);
+    assert.equal(saved.revision, before.revision + 1);
+    assert.deepEqual(saved.characterSheet.counters, before.characterSheet.counters.map(counter =>
+      counter.id === cost.counterId ? {...counter, current: counter.current - 1} : counter));
+
+    const replay = await request('change', input);
+    assert.equal(replay.status, 200);
+    assert.equal((await replay.json()).replayed, true);
+    assert.equal(view.read().revision, saved.revision);
+    assert.equal((await request('change', input, otherId)).status, 404);
+    assert.equal((await request('change', {...input, mutationId: randomUUID()})).status, 409);
+
+    const otherCounter = options.find(option => option.cost && option.pool !== wantedPool).cost;
+    const forged = structuredClone(input);
+    forged.resource.command.cost = otherCounter;
+    assert.equal((await request('change', forged)).status, 409);
+    assert.deepEqual(view.read().characterSheet.counters, saved.characterSheet.counters);
+
+    const undo = await request('undo', command(view, {characterId: context.characterId, targetMutationId: input.mutationId}));
+    assert.equal(undo.status, 200);
+    assert.deepEqual(view.read().characterSheet.counters, before.characterSheet.counters);
+    assert.equal(view.read().state.concentration, before.state.concentration);
+  }
+});

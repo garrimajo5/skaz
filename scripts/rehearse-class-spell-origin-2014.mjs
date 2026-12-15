@@ -7,19 +7,17 @@ const uniqueKeys=rows=>new Set(rows.map(row=>row.key)).size===rows.length;
 const validOverride=(value,min,max)=>value==null||Number.isSafeInteger(value)&&value>=min&&value<=max;
 
 /**
- * Project one confirmed class spell source. Source identity, never the chosen
- * slot, determines the ability and any source-specific manual value.
- * The upstream caller verifies catalog provenance and authorizes casting.
+ * Resolve an explicitly chosen class origin within one confirmed character snapshot.
+ * The caller verifies catalog provenance before supplying the spell ID.
  * @param {{
  *  classes: readonly {key:string,classId:string,level:number|null,confirmed:number,subclassId?:string|null}[],
  *  characterLevel:number|null,
- *  abilityScores:Partial<Record<'int'|'wis'|'cha',number|null>>,
  *  sources:readonly {key:string,classKey:string|null,catalogId:string,state:string,confirmed:number,
  *   dcOverride?:number|null,attackOverride?:number|null}[],
  *  catalogId:string, sourceKey:string,
  * }} input
  */
-export function previewClassSpellSourceStats({classes,characterLevel,abilityScores,sources,catalogId,sourceKey}){
+export function resolveClassSpellOrigin({classes,characterLevel,sources,catalogId,sourceKey}){
  if(!isKey(sourceKey)||!isKey(catalogId)||!Array.isArray(classes)||!Array.isArray(sources)||
     [...classes].some(row=>!isKey(row?.key)||row.confirmed!==1||!Number.isSafeInteger(row.level)||row.level<1||row.level>20)||
     [...sources].some(row=>!isKey(row?.key))||!uniqueKeys(classes)||!uniqueKeys(sources)||
@@ -33,6 +31,18 @@ export function previewClassSpellSourceStats({classes,characterLevel,abilityScor
  const chosen=classes.find(row=>row.key===origin.classKey);
  const ability=chosen&&classSpellcastingFacts(chosen)?.ability;
  if(!ability)return null;
+ return {origin,chosen,ability};
+}
+
+/**
+ * Source identity, never the chosen slot, determines the spellcasting ability
+ * and source-specific manual values.
+ */
+export function previewClassSpellSourceStats({abilityScores,...selection}){
+ const result=resolveClassSpellOrigin(selection);
+ if(!result)return null;
+ const {origin,chosen,ability}=result;
+ const {characterLevel,sourceKey}=selection;
 
  const score=abilityScores?.[ability]??null;
  const facts=ProfileRules.spellcastingFacts({level:characterLevel,ability,score,
