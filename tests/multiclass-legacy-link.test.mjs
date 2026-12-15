@@ -2562,7 +2562,8 @@ test('reviewed Fighter and Rogue archetypes affect only their own spellcasting a
  assert.equal(started.multiclassRaise.review.nativeSubclassChoice.newlyConfirmed,true);
  assert.equal(marker(db).version,35);
  const fighterThird=await quote(fighter,{});
- assert.deepEqual(fighterThird.nativeSubclass.warnings,['subclass-spell-choices-manual']);
+ assert.deepEqual(fighterThird.nativeSubclass.warnings,[]);
+ assert.ok(fighterThird.spellChoices.learning.some(group=>group.options.length));
  assert.deepEqual(fighterThird.spellcasting.after.shared,{effectiveCasterLevel:4,slots:[4,3,0,0,0,0,0,0,0]});
  assert.deepEqual(fighterThird.spellcasting.after.classCircles,{fighter:1,wizard:2});
  await raise(fighter,{});
@@ -2574,10 +2575,11 @@ test('reviewed Fighter and Rogue archetypes affect only their own spellcasting a
  assert.deepEqual(rogueThird.spellcasting.before.classCircles,{fighter:1,wizard:2});
  assert.deepEqual(rogueThird.spellcasting.after.shared,{effectiveCasterLevel:5,slots:[4,3,2,0,0,0,0,0,0]});
  assert.deepEqual(rogueThird.spellcasting.after.classCircles,{fighter:1,rogue:1,wizard:2});
- assert.deepEqual(rogueThird.nativeSubclass.warnings,['subclass-spell-choices-manual']);
+ assert.deepEqual(rogueThird.nativeSubclass.warnings,[]);
+ assert.ok(rogueThird.spellChoices.learning.some(group=>group.options.length));
  const command=request(rogue,trickster);
  const learned=await transport.sendMulticlass(JSON.stringify(command),'raise');
- assert.deepEqual(learned.multiclassRaise.review.nativeSubclassChoice.warnings,rogueThird.nativeSubclass.warnings);
+ assert.deepEqual(learned.multiclassRaise.review.nativeSubclassChoice.warnings,['subclass-spell-choices-manual']);
  assert.equal(learned.multiclassRaise.review.nativeSubclassSpells,undefined);
  const retry=await transport.sendMulticlass(JSON.stringify(command),'raise');
  assert.equal(retry.replayed,true);
@@ -2611,6 +2613,30 @@ test('reviewed Fighter and Rogue archetypes affect only their own spellcasting a
  const transferred=view.multiclassPlan({characterId:restored.context.characterId,expectedRevision:restored.revision,
   selection:{kind:'raise',classKey:'profile-wizard'}}).plan;
  assert.deepEqual(transferred.spellcasting.before,final.spellcasting.before);
+});
+
+test('archetype preview keeps the manual notice until reviewed options are available',async t=>{
+ const fixture=configure(t,{legacy:false});
+ const {store,view,context}=fixture,characterId=context.characterId;
+ const {transport}=await nativeSubclassTransport(t,{...fixture,characterId});
+ const classKey='profile-rogue',subclassId='rogue-arcane-trickster';
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'wizard/rogue',level:5,counters:[]}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'wizard',classes:[
+  {classId:'wizard',level:3},{classId:'rogue',level:2},
+ ]}));
+ const quote=async fields=>(await transport.multiclassPlan(view.read().revision,{kind:'raise',classKey,...fields})).plan;
+ assert.deepEqual((await quote({})).nativeSubclass.warnings,['subclass-unconfirmed']);
+ const unloaded=await quote({subclassId});
+ assert.deepEqual(unloaded.nativeSubclass.warnings,['subclass-spell-choices-manual']);
+ assert.ok(unloaded.spellChoices.learning.every(group=>!group.options.length));
+
+ const revision=view.read().revision;
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ const loaded=await quote({subclassId});
+ assert.equal(view.read().revision,revision);
+ assert.deepEqual(loaded.nativeSubclass.warnings,[]);
+ assert.ok(loaded.spellChoices.learning.some(group=>group.options.length));
+ assert.deepEqual((await quote({})).nativeSubclass.warnings,['subclass-unconfirmed']);
 });
 
 test('confirmed third-caster cantrip choices follow own class levels and retain addressed sources',async t=>{
