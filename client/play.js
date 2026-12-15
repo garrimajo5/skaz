@@ -10,6 +10,8 @@ const SkazPlay = (()=>{
  const mode=()=>{try{return sessionStorage.getItem('skaz-play-mode-v1')==='play'?'play':'prepare';}catch{return 'prepare';}};
  function remember(page){if(page!=='play'){returnFocus=null;++serial;++searchSerial;if(status==='loading'||status==='retrying')status='idle';}try{sessionStorage.setItem('skaz-play-mode-v1',page==='play'?'play':'prepare');}catch{}}
  const active=()=>typeof page!=='undefined'&&page==='play';
+ const actionFormVisible=(id,form,openedRoute)=>active()&&
+  (openedRoute===null||openedRoute===routeVersion)&&document.getElementById('dialog')?.open&&document.getElementById(id)===form;
 
  // Combat notes track this tab's current game. Hero data stays in the shared store.
  let battleKey='', battle={round:0,summons:[],selected:null};
@@ -289,19 +291,20 @@ const SkazPlay = (()=>{
  }
  function editTurnCounter(kind,trigger){
   const current=battleState(),round=current.round,selected=current.selected;
+  const openedRoute=typeof routeVersion==='number'?routeVersion:null;
   if(!round||!Object.hasOwn(initialTurn,kind))return;
   const labels=SkazPlayPresentation.turnLabels[kind];
   const turn=selectedTurn(current);
   trigger.focus({preventScroll:true});
-  modal('<form id="play-turn-form" data-fit-dialog-viewport><h2>'+labels.editor+'</h2><p>Ручная отметка этого участника.</p>'+
+  modal('<form id="play-turn-form" data-fit-dialog-viewport data-close-on-route-change><h2>'+labels.editor+'</h2><p>Ручная отметка этого участника.</p>'+
    '<label>Осталось<input name="remaining" type="number" min="0" max="9999" step="1" required value="'+turn.remaining[kind]+'"></label>'+
    '<label>На новый раунд<input name="maximum" type="number" min="0" max="9999" step="1" required value="'+turn.maximum[kind]+'"></label>'+
    '<div class="dialog-actions"><button type="submit" class="primary">Сохранить</button></div></form>',{revealFocusOnResize:true});
   const form=document.getElementById('play-turn-form');
   form.onsubmit=event=>{
    event.preventDefault();
-   const same=battleState()===current&&active()&&current.round===round&&current.selected===selected&&
-    document.getElementById('dialog').open&&document.getElementById('play-turn-form')===form;
+   const same=actionFormVisible('play-turn-form',form,openedRoute)&&battleState()===current&&
+    current.round===round&&current.selected===selected;
    const {remaining,maximum}=event.target.elements;
    if(!same||remaining.value===''||maximum.value===''||!validTurnCount(Number(remaining.value))||!validTurnCount(Number(maximum.value)))return;
    turn.remaining[kind]=Number(remaining.value);
@@ -489,13 +492,14 @@ const SkazPlay = (()=>{
  }
  function openManualCast(item,captured,snapshot,trigger){
   const {catalogId,entry}=item,level=entry.spell.level;
+  const openedRoute=typeof routeVersion==='number'?routeVersion:null;
   const agreed=SkazCasting.manualAgreement(snapshot,catalogId,level);
   const shortage=snapshot.characterSheet?'У доступных счётчиков нет остатка. Обычно списывается 1 единица из выбранного счётчика.':'Доступно 0 ячеек для '+level+' круга и выше. Обычно нужна 1 ячейка.';
   const explanation=agreed
    ? '<p class="small">Согласовано с мастером для этого заклинания '+level+' круга.</p>'
    : '<p class="cast-warning">'+shortage+'</p>';
   modal('<h2>'+escape(entry.name.ru)+' · ручное сотворение</h2>'+explanation+
-   '<form id="play-manual-cast-form" data-fit-dialog-viewport><p>Запись появится в истории и личных заметках. Ячейки, концентрация и эффекты остаются как есть.</p>'+
+   '<form id="play-manual-cast-form" data-fit-dialog-viewport data-close-on-route-change><p>Запись появится в истории и личных заметках. Ячейки, концентрация и эффекты остаются как есть.</p>'+
    '<label for="play-manual-cast-reason">Пояснение (необязательно)</label><textarea id="play-manual-cast-reason" maxlength="500">'+escape(agreed?.reason||'')+'</textarea>'+
    '<label class="manual-cast-agreement"><input id="play-manual-cast-agreed" type="checkbox" '+(agreed?'checked':'')+'> Согласовано с мастером (необязательно)</label>'+
    '<p id="play-manual-cast-error" class="red" role="alert" hidden></p>'+
@@ -504,9 +508,9 @@ const SkazPlay = (()=>{
   let submitted=false;
   form.onsubmit=event=>{
    event.preventDefault();
-   if(submitted)return;
+   if(submitted||!actionFormVisible('play-manual-cast-form',form,openedRoute))return;
    try{
-    if(!active()||captured!==SkazStorage.snapshotKey())throw Error('Игра изменилась. Скопируй пояснение и открой сотворение заново');
+    if(captured!==SkazStorage.snapshotKey())throw Error('Игра изменилась. Скопируй пояснение и открой сотворение заново');
     const reason=document.getElementById('play-manual-cast-reason').value.trim();
     const agreed=document.getElementById('play-manual-cast-agreed').checked;
     SkazStorage.castSpell(catalogId,{kind:'manual',level,id:crypto.randomUUID(),at:Date.now(),reason,agreed},captured);
@@ -530,13 +534,25 @@ const SkazPlay = (()=>{
   const changingFocus=spell.concentration&&state.concentration;
   const directCost=spell.level===0?null:{kind:'slot',level:selectedLevel(item)};
   if(!(manual&&spell.level>0)&&!changingFocus){try{SkazStorage.castSpell(item.catalogId,directCost,captured);}catch(error){toast(error.message);}return;}
+  const openedRoute=typeof routeVersion==='number'?routeVersion:null;
   let counterId=counters[0]?.id,circle=manual?spell.level:selectedLevel(item),submitted=false;
   const warning=changingFocus?'<p class="cast-warning">Сменит концентрацию «'+escape(state.concentration)+'» и завершит её ожидающие проверки.</p>':'';
   const choices=spell.level>0&&manual?'<p>Укажи счётчик ячеек и круг вручную. Правила класса автоматически не проверяются.</p><fieldset><legend>Счётчик ячеек</legend>'+counters.map(c=>'<button type="button" data-cast-counter="'+escape(c.id)+'" aria-pressed="'+(c.id===counterId)+'">'+escape(c.name)+' · '+c.current+'/'+c.max+'</button>').join('')+'</fieldset><fieldset><legend>Круг выбранной ячейки</legend>'+Array.from({length:10-spell.level},(_,i)=>i+spell.level).map(n=>'<button type="button" data-cast-circle="'+n+'" aria-pressed="'+(n===circle)+'">'+n+'</button>').join('')+'</fieldset>':spell.level===0?'<p>Заговор — ячейка не требуется.</p>':'<p>Ячейка '+circle+' круга · осталось '+state.slots[circle]+'</p>';
-  modal('<h2>'+escape(item.entry.name.ru)+'</h2>'+warning+'<form id="play-cast-form">'+choices+'<p class="small">Эффект, компоненты и действие подтверждаются за столом.</p><button class="primary" type="submit">'+(spell.level?'Сотворить':'Применить заговор')+'</button></form>',{focusReturn:trigger,revealFocusOnResize:true});
+  modal('<h2>'+escape(item.entry.name.ru)+'</h2>'+warning+'<form id="play-cast-form" data-close-on-route-change>'+choices+'<p class="small">Эффект, компоненты и действие подтверждаются за столом.</p><button class="primary" type="submit">'+(spell.level?'Сотворить':'Применить заговор')+'</button></form>',{focusReturn:trigger,revealFocusOnResize:true});
   for(const button of document.querySelectorAll('[data-cast-counter]'))button.onclick=()=>{counterId=button.dataset.castCounter;for(const b of document.querySelectorAll('[data-cast-counter]'))b.setAttribute('aria-pressed',String(b===button));};
   for(const button of document.querySelectorAll('[data-cast-circle]'))button.onclick=()=>{circle=Number(button.dataset.castCircle);for(const b of document.querySelectorAll('[data-cast-circle]'))b.setAttribute('aria-pressed',String(b===button));};
-  document.getElementById('play-cast-form').onsubmit=event=>{event.preventDefault();if(submitted)return;try{if(!active()||captured!==SkazStorage.snapshotKey())throw Error('Игра изменилась. Открой сотворение заново');const cost=spell.level===0?null:manual?{kind:'counter',counterId,level:circle}:{kind:'slot',level:circle};SkazStorage.castSpell(item.catalogId,cost,captured);submitted=true;closeModal();}catch(error){toast(error.message);}};
+  const form=document.getElementById('play-cast-form');
+  form.onsubmit=event=>{
+   event.preventDefault();
+   if(submitted||!actionFormVisible('play-cast-form',form,openedRoute))return;
+   try{
+    if(captured!==SkazStorage.snapshotKey())throw Error('Игра изменилась. Открой сотворение заново');
+    const cost=spell.level===0?null:manual?{kind:'counter',counterId,level:circle}:{kind:'slot',level:circle};
+    SkazStorage.castSpell(item.catalogId,cost,captured);
+    submitted=true;
+    closeModal();
+   }catch(error){toast(error.message);}
+  };
  }
  function spellAction(item,group,label,level){
   const {entry,catalogId}=item,spell=entry.spell;

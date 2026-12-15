@@ -779,6 +779,27 @@ test('exhausted casting opens an explicit manual form with no required agreement
  assert.equal(cost.kind,'manual');assert.equal(cost.level,2);assert.equal(cost.agreed,false);
  assert.equal(cost.reason,'Внешний ресурс');assert.ok(Number.isSafeInteger(cost.at));
 });
+test('old casting confirmations cannot apply after a route round trip',async()=>{
+ for(const manual of [false,true]){
+  const h=harness({environment:{routeVersion:1}}),name='Focus';
+  const entry=spell(name,manual?4:1);
+  entry.entry.spell.concentration=true;
+  await loaded(h,[entry]);
+  h.concentration('Old focus');
+  const trigger={dataset:{playCast:name}};
+  await h.click('',trigger.dataset,trigger);
+  const id=manual?'play-manual-cast-form':'play-cast-form';
+  assert.match(h.html(),new RegExp('id="'+id+'"[^>]*data-close-on-route-change'));
+  const submit=h.get(id).onsubmit;
+  h.setPage('hero');
+  h.setRouteVersion(2);
+  h.setPage('play');
+  h.setRouteVersion(3);
+  submit({preventDefault(){}});
+  assert.deepEqual(h.casts,[]);
+ }
+});
+
 test('manual casting remains explicit and has no native select',async()=>{
  const h=harness();h.setSheet({level:5,counters:[{id:'manual-slot',name:'Мой ресурс',current:2,max:3}]});await loaded(h,[spell('Manual',2)]);await h.click('',{playCast:'Manual'});assert.equal(h.casts.length,0);
  assert.equal(h.get('dialog').revealFocusOnResize,true);assert.match(h.html(),/Мой ресурс/);assert.match(h.html(),/data-cast-circle="2"/);assert.doesNotMatch(h.html(),/<select/);h.get('play-cast-form').onsubmit({preventDefault(){}});assert.equal(JSON.stringify(h.casts[0][1]),JSON.stringify({kind:'counter',counterId:'manual-slot',level:2}));
