@@ -1,21 +1,11 @@
 import { classProgression, preparedSpellLimit, previewClassLevel } from '../server/class-progression.mjs';
 
-const companionRules={
- ranger(level) {
-  return {
-   contribution:Math.floor(level/2),
-   circle:maximumCircle(classProgression('ranger',level).progression.spellSlots),
-  };
- },
- artificer(level) {
-  // Tasha p. 10. The class table matches these first five slot columns.
-  const contribution=Math.ceil(level/2);
-  return {contribution,circle:maximumCircle(fullCasterSlots(contribution).slice(0,5))};
- },
- warlock(level) {
-  const {pactSlotLevel,pactSlots}=classProgression('warlock',level).progression;
-  return {contribution:0,pact:{circle:pactSlotLevel,count:pactSlots}};
- },
+const fullCasters = new Set(['bard','cleric','druid','sorcerer','wizard']);
+const halfCasters = new Set(['paladin','ranger']);
+const nonCasters = new Set(['barbarian','monk']);
+const subclassRules = {
+ fighter:{thirdCaster:'fighter-eldritch-knight',nonCasters:['fighter-champion','fighter-battle-master']},
+ rogue:{thirdCaster:'rogue-arcane-trickster',nonCasters:['rogue-thief','rogue-assassin']},
 };
 
 function fullCasterSlots(level) {
@@ -26,29 +16,63 @@ function maximumCircle(slots) {
  return slots.findLastIndex(count=>count>0)+1;
 }
 
+function classSpellcasting({classId,level,subclassId}) {
+ if(fullCasters.has(classId))return {contribution:level,slots:classProgression(classId,level).progression.spellSlots};
+ if(halfCasters.has(classId))return {contribution:Math.floor(level/2),slots:classProgression(classId,level).progression.spellSlots};
+ if(classId==='artificer'){
+  // Tasha p. 10. The own class table matches these first five slot columns.
+  const contribution=Math.ceil(level/2);
+  return {contribution,slots:fullCasterSlots(contribution).slice(0,5)};
+ }
+ if(classId==='warlock'){
+  const {pactSlotLevel,pactSlots}=classProgression(classId,level).progression;
+  return {contribution:0,pact:{circle:pactSlotLevel,count:pactSlots}};
+ }
+ if(nonCasters.has(classId))return {contribution:0};
+ if(!Object.hasOwn(subclassRules,classId))return null;
+ const subclassRule=subclassRules[classId];
+ if(level<3)return subclassId==null?{contribution:0}:null;
+ if(subclassRule.nonCasters.includes(subclassId))return {contribution:0};
+ if(subclassId!==subclassRule.thirdCaster)return null;
+ // PHB p. 75 and p. 98: own spellcasting tables advance at levels 3, 4, 7, 10, 13, 16, 19.
+ return {contribution:Math.floor(level/3),slots:fullCasterSlots(Math.ceil(level/3)).slice(0,4)};
+}
+
 /**
- * Rehearsal for Wizard paired with one verified companion. Null leaves manual values in place.
- * @param {readonly {classId:string,level:number|null,confirmed:number}[]} classes
+ * Shared and pact pool maxima, with separate own spell circles. Null means
+ * the composition or one of its relevant subclasses has unverified data.
+ * @param {readonly {classId:string,level:number|null,confirmed:number,subclassId?:string|null}[]} classes
  */
 export function previewSpellcastingLevels(classes) {
- if(!Array.isArray(classes)||classes.length!==2)return null;
- const [first,second]=classes;
- if(![first,second].every(row=>row?.confirmed===1&&Number.isSafeInteger(row.level)&&row.level>0)||
-    first.level+second.level>20)return null;
- const wizard=classes.find(row=>row.classId==='wizard');
- const companion=classes.find(row=>row.classId!=='wizard');
- if(!wizard||!companion||!Object.hasOwn(companionRules,companion.classId))return null;
+ if(!Array.isArray(classes)||classes.length<2||classes.length>13)return null;
+ const rows=[...classes];
+ if(rows.some(row=>row?.confirmed!==1||typeof row.classId!=='string'||
+    !Number.isSafeInteger(row.level)||row.level<1||row.level>20)||
+    new Set(rows.map(row=>row.classId)).size!==rows.length||
+    rows.reduce((sum,row)=>sum+row.level,0)>20)return null;
 
- const ownWizardSlots=fullCasterSlots(wizard.level);
- const {contribution,circle,pact=null}=companionRules[companion.classId](companion.level);
- const effectiveCasterLevel=contribution>0?wizard.level+contribution:null;
- const classCircles={wizard:maximumCircle(ownWizardSlots)};
- if(pact===null)classCircles[companion.classId]=circle;
- return {
-  shared:{effectiveCasterLevel,slots:effectiveCasterLevel===null?ownWizardSlots:fullCasterSlots(effectiveCasterLevel)},
-  classCircles,
-  pact,
- };
+ const classCircles={};
+ let effectiveCasterLevel=0;
+ let soleCasterSlots=null;
+ let spellcastingClasses=0;
+ let pact=null;
+ for(const row of rows){
+  const rules=classSpellcasting(row);
+  if(!rules)return null;
+  if(rules.pact)pact=rules.pact;
+  if(!rules.slots)continue;
+  const circle=maximumCircle(rules.slots);
+  classCircles[row.classId]=circle;
+  if(circle===0)continue;
+  spellcastingClasses++;
+  effectiveCasterLevel+=rules.contribution;
+  soleCasterSlots=rules.slots;
+ }
+
+ const combined=spellcastingClasses>1;
+ const slots=combined?fullCasterSlots(effectiveCasterLevel):
+  Array.from({length:9},(_,index)=>soleCasterSlots?.[index]??0);
+ return {shared:{effectiveCasterLevel:combined?effectiveCasterLevel:null,slots},classCircles,pact};
 }
 
 
@@ -81,7 +105,8 @@ function preparationByClass(classes, spellSources, classCircles, intelligence) {
  */
 export function previewArtificerWizardStep({classes,selectedKey,intelligence,constitution,spellSources}) {
  const before=previewSpellcastingLevels(classes);
- if(!before||!Object.hasOwn(before.classCircles,'artificer'))return null;
+ if(!before||classes.length!==2||!Object.hasOwn(before.classCircles,'artificer')||
+    !Object.hasOwn(before.classCircles,'wizard'))return null;
  const keys=new Set(classes.map(row=>row.key));
  if(keys.size!==2||classes.some(row=>typeof row.key!=='string'||!row.key.trim())||!keys.has(selectedKey))return null;
  const selected=classes.find(row=>row.key===selectedKey);
