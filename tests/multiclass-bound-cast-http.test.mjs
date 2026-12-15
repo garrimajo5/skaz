@@ -5,7 +5,7 @@ import Casting from '../client/casting.js';
 import { createApp } from '../server/app.mjs';
 import { isReviewedCatalogEntry } from '../server/catalog.mjs';
 import { openStore } from '../server/store.mjs';
-import { previewBoundMulticlassCastSlots, previewClassSpellCastCosts } from '../scripts/rehearse-multiclass-cast-slots-2014.mjs';
+import { previewBoundMulticlassCastSlots, previewClassSpellCastCosts } from '../server/multiclass-cast-slots.mjs';
 
 const classes = [{key: 'class-wizard', classId: 'wizard', level: 3, confirmed: 1}, {key: 'class-warlock', classId: 'warlock', level: 3, confirmed: 1}];
 const bindings = [{pool: 'shared', circle: 2, counterId: 'shared-second'}, {pool: 'pact', circle: 2, counterId: 'pact-second'}];

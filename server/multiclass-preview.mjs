@@ -17,6 +17,18 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
   .map(row=>[row.catalogId,row.entry.spell.level]));
  const spellSources=graph.spells.every(row=>levels.has(row.catalogId))?
   graph.spells.map(row=>({...row,spellLevel:levels.get(row.catalogId)})):null;
+ const classes=confirmedClassRows(snapshot,graph);
+ const plan=previewMulticlassAdvancement({
+  classes,characterLevel:snapshot.characterSheet?.level??null,
+  baseAbilityScores:snapshot.characterStats?.abilities,selection,spellSources,hpMethod,hpRoll,abilityIncreases,
+ });
+ const notices=classes.filter(row=>row.confirmed===1&&['fighter','rogue'].includes(row.classId)&&row.subclassId&&
+  Number.isSafeInteger(row.level)&&row.level<classProgression(row.classId,1).subclassLevel)
+  .map(row=>({classKey:row.key,code:'subclass-before-class-milestone'}));
+ return {characterId:snapshot.context.characterId,revision:snapshot.revision,plan,...(notices.length?{notices}:{})};
+}
+
+export function confirmedClassRows(snapshot,graph) {
  const subclasses=new Map((graph.subclasses??[]).map(row=>[row.classKey,row.subclassId]));
  const legacy=snapshot.advancement;
  const legacyClass=graph.classes.find(row=>row.confirmed===1&&row.classId===legacy?.classId&&row.level===legacy.level);
@@ -24,14 +36,7 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
    classSpellcastingFacts({...legacyClass,subclassId:legacy.subclass.id})) {
   subclasses.set(legacyClass.key,legacy.subclass.id);
  }
- const plan=previewMulticlassAdvancement({
-  classes:graph.classes.map(row=>({...row,subclassId:subclasses.get(row.key)??null})),characterLevel:snapshot.characterSheet?.level??null,
-  baseAbilityScores:snapshot.characterStats?.abilities,selection,spellSources,hpMethod,hpRoll,abilityIncreases,
- });
- const notices=graph.classes.filter(row=>row.confirmed===1&&['fighter','rogue'].includes(row.classId)&&subclasses.has(row.key)&&
-  Number.isSafeInteger(row.level)&&row.level<classProgression(row.classId,1).subclassLevel)
-  .map(row=>({classKey:row.key,code:'subclass-before-class-milestone'}));
- return {characterId:snapshot.context.characterId,revision:snapshot.revision,plan,...(notices.length?{notices}:{})};
+ return graph.classes.map(row=>({...row,subclassId:subclasses.get(row.key)??null}));
 }
 
 export function projectMulticlassProfile(graph) {

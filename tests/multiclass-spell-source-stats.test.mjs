@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { previewClassSpellSourceStats } from '../scripts/rehearse-class-spell-origin-2014.mjs';
+import { previewClassSpellSourceStats } from '../server/multiclass-spell-origin.mjs';
 import { previewSpellcastingLevels } from '../server/multiclass-spellcasting.mjs';
 
 const hold='srd51:2014:spell:hold-person';

@@ -16,6 +16,7 @@ import {validateMulticlassLegacyLink,buildLegacyMulticlassGraph,legacyMulticlass
 import {validateMulticlassRaise,buildMulticlassRaise} from './multiclass-raise.mjs';
 import {validateMulticlassEnter,buildMulticlassEnter} from './multiclass-enter.mjs';
 import {firstReviewedEntry,sheetForLegacyEvidence} from './multiclass-legacy-evidence.mjs';
+import {projectMulticlassCast,verifyMulticlassCast} from './multiclass-casting.mjs';
 import {multiclassTransferApp,multiclassCatalogRoots,multiclassTransferPackage,parseMulticlassTransfer,validateMulticlassEventReview} from './multiclass-transfer.mjs';
 import {validateResourceCommand,applyResourceCommand} from './resource-operations.mjs';
 import {setupResourceHistory,recordResource,inverseResource,historyDetail,independentResourcesSince,resourceReceipt} from './resource-history.mjs';
@@ -374,8 +375,14 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const label=payload.resource.kind==='note'?'Личная заметка':payload.resource.kind==='cast'?(manualCast?'Ручное сотворение: ':'Сотворение: ')+(payload.resource.command?.spell?.name||'отмена'):payload.resource.kind==='health'?'Здоровье: '+({damage:'урон',heal:'лечение',temporary:'временные хиты',restore:'отмена',pass:'концентрация пройдена',fail:'концентрация провалена','critical-damage':'критический урон','death-success':'успех от смерти','death-failure':'провал от смерти','death-1':'натуральная 1','death-20':'натуральная 20','death-stabilize':'стабилизация'}[payload.resource.operation])+' '+payload.delta:(payload.resource.kind==='hp'?'Хиты':payload.resource.kind==='slot'?payload.resource.level+' круг':payload.resource.kind==='inspiration'?'Вдохновение':payload.resource.kind==='counter'?'Счётчик':'Заряды')+': '+payload.before+' → '+(payload.resource.kind==='hp'?Math.max(0,Math.min(payload.maximum,payload.before+payload.delta)):payload.before+payload.delta);
       const saved=mutate(request,hash,payload.targetMutationId?'Отмена изменения ресурса':label,()=>{
         if(payload.targetMutationId){const inverse=inverseResource(db,read(),payload.targetMutationId);if(['delta','before','maximum'].some(k=>payload[k]!==inverse[k])||JSON.stringify(payload.resource)!==JSON.stringify(inverse.resource))throw new AppError(409,'Отмена не соответствует исходной операции');}
-        const result=applyResourceCommand(db,read(),payload,request.mutationId,next=>writeEntities(db,next,viewId));
-        recordResource(db,request.mutationId,{...payload,title:result.title,...(Object.hasOwn(result,'chargeAgreementAfter')?{chargeAgreementAfter:result.chargeAgreementAfter}:{}),...(result.casting?{casting:result.casting}:{}),...(result.health?{tempAfter:result.health.tempHp,concentrationAfter:result.health.concentration,...(result.health.deathSaves?{deathAfter:result.health.deathSaves}:{}),...(result.health.concentrationChecks?{checksAfter:result.health.concentrationChecks}:{})}:{})},result.after,payload.targetMutationId||null);
+        const current=read(),resource=payload.resource;
+        let castingOrigin;
+        if(resource.kind==='cast'&&Object.hasOwn(resource,'classSource')) {
+          if(!multiclassWrites||!userId)throw new AppError(403,'Подтверждённое сотворение мультикласса недоступно');
+          castingOrigin=verifyMulticlassCast(current,readMulticlassGraph(db,current.context.characterId),resource);
+        }
+        const result=applyResourceCommand(db,current,payload,request.mutationId,next=>writeEntities(db,next,viewId));
+        recordResource(db,request.mutationId,{...payload,title:result.title,...(castingOrigin?{castingOrigin}:{}),...(Object.hasOwn(result,'chargeAgreementAfter')?{chargeAgreementAfter:result.chargeAgreementAfter}:{}),...(result.casting?{casting:result.casting}:{}),...(result.health?{tempAfter:result.health.tempHp,concentrationAfter:result.health.concentration,...(result.health.deathSaves?{deathAfter:result.health.deathSaves}:{}),...(result.health.concentrationChecks?{checksAfter:result.health.concentrationChecks}:{})}:{})},result.after,payload.targetMutationId||null);
         return result.state;
       },'resource',()=>payload.resource.kind!=='note'&&independentResourcesSince(db,request.expectedRevision,payload));
       return {...saved,resourceReceipt:resourceReceipt(db,request.mutationId)};
@@ -686,6 +693,14 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     read, readWithInventory:()=>projectSnapshot(withInventory), update, exportActive,
     ...(multiclassRead&&userId?{
       multiclassPlan: request => projectMulticlassPreview(read(),request,id=>readMulticlassGraph(db,id)),
+      multiclassCastPlan: request => {
+        const snapshot=read(),{characterId,expectedRevision,catalogId,sourceKey}=request;
+        if(snapshot.context.characterId!==characterId||snapshot.revision!==expectedRevision) {
+          throw new AppError(409,'Герой или ревизия изменились');
+        }
+        return {version:1,characterId,revision:snapshot.revision,catalogId,sourceKey,
+          ...projectMulticlassCast(snapshot,readMulticlassGraph(db,characterId),request)};
+      },
     }:{}),
     history: (scope='all') => {const current=read();const rows=scope==='session'?db.prepare(`SELECT c.* FROM changes c JOIN context_changes x ON x.mutation_id=c.mutation_id WHERE json_extract(x.after_json,'$.campaignId')=? AND json_extract(x.after_json,'$.characterId')=? AND json_extract(x.after_json,'$.sessionId')=? ORDER BY c.revision DESC LIMIT 50`).all(current.context.campaignId,current.context.characterId,current.context.sessionId):db.prepare('SELECT * FROM changes ORDER BY revision DESC LIMIT 50').all();return rows.map(row=>historyDetail(db,row,current));},
     backup: destination => backup(db, destination),
