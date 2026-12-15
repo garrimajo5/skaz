@@ -14,7 +14,7 @@ import {readCharacterStats,templateStats,writeCharacterStats} from '../server/ch
 import {readCharacterSheet,writeCharacterSheet} from '../server/character-sheet.mjs';
 import {readInventory} from '../server/inventory.mjs';
 import {readSpellbook} from '../server/spellbook.mjs';
-import {classList,previewClassLevel,recognizedSheetClass} from '../server/class-progression.mjs';
+import {classList,classProgression,previewClassLevel,recognizedSheetClass} from '../server/class-progression.mjs';
 import {ASI_CHOICE,advancementFeats,validateFeatOrigin} from '../server/class-feats.mjs';
 import {isReviewedCatalogEntry} from '../server/catalog.mjs';
 import {importTransfer,validateTransfer} from '../server/transfer.mjs';
@@ -22,6 +22,7 @@ import {activeSelection,ensureView} from '../server/views.mjs';
 import {contextIds,joinState,readEntities} from '../server/entities.mjs';
 import {privateDatabaseBackup} from './private-backup.mjs';
 import {previewMulticlassAdvancement} from './rehearse-multiclass-plan-2014.mjs';
+import {classSpellcastingFacts} from './rehearse-multiclass-spellcasting-2014.mjs';
 
 // This rehearsal always generates its own source and restored copy.
 if(process.argv.length!==2)throw new Error('No database arguments are accepted');
@@ -38,8 +39,10 @@ const game=(store)=>({mutationId:randomUUID(),expectedRevision:store.read().revi
 const comparable=({exportedAt,...record})=>record;
 function classGraph(db,characterId) {
  const all=sql=>db.prepare(sql).all(characterId).map(row=>({...row}));
+ const subclasses=all('SELECT class_key AS classKey,subclass_id AS subclassId,origin FROM rehearsal_subclasses WHERE character_id=? ORDER BY class_key');
  const [origin]=all('SELECT first_class_key AS classKey FROM rehearsal_origin WHERE character_id=?');
  return {
+  ...(subclasses.length?{subclasses}:{}),
   classes:all(`SELECT class_key AS key, class_id AS classId, manual_name AS manualName,
    class_level AS level, confirmed FROM rehearsal_classes WHERE character_id=? ORDER BY class_key`),
   firstClassKey:origin?.classKey??null,
@@ -142,11 +145,15 @@ function readDraftPlan(reader,{characterId,expectedRevision,selection}) {
   .map(row=>[row.catalogId,row.entry.spell.level]));
  const spellSources=draftGraph.spells.every(row=>levels.has(row.catalogId))?
   draftGraph.spells.map(row=>({...row,spellLevel:levels.get(row.catalogId)})):null;
+ const subclasses=new Map((draftGraph.subclasses??[]).map(row=>[row.classKey,row.subclassId]));
  const plan=previewMulticlassAdvancement({
-  classes:draftGraph.classes,characterLevel:cabinet.characterSheet?.level??null,
+  classes:draftGraph.classes.map(row=>({...row,subclassId:subclasses.get(row.key)??null})),characterLevel:cabinet.characterSheet?.level??null,
   baseAbilityScores:cabinet.characterStats?.abilities,selection,spellSources,
  });
- return {revision:view.revision,plan};
+ const notices=draftGraph.classes.filter(row=>subclasses.has(row.key)&&
+  Number.isSafeInteger(row.level)&&row.level<classProgression(row.classId,1).subclassLevel)
+  .map(row=>({classKey:row.key,code:'subclass-before-class-milestone'}));
+ return {revision:view.revision,plan,...(notices.length?{notices}:{})};
 }
 
 function checkCoherentAdvancementPlan(path,userId,clientViewId,characterId) {
@@ -217,6 +224,111 @@ function checkCoherentAdvancementPlan(path,userId,clientViewId,characterId) {
 }
 
 
+function checkSubclassOrigins(path,userId,clientViewId,characterId) {
+ const db=new DatabaseSync(path);
+ let synthetic,reopened;
+ try{
+  db.exec('PRAGMA foreign_keys=ON');
+  const reader=createDraftReader(db,createAccess(db),userId,clientViewId);
+  const old=reader.read();
+  const qualified={...old.cabinet.characterSheet,level:19,subclass:'Мистический рыцарь / Мистический ловкач'};
+  const choose={characterId,selection:{kind:'raise',classKey:'multiclass-fighter'}};
+  const readPlan=()=>readDraftPlan(reader,{...choose,expectedRevision:reader.read().revision});
+  const advanceRevision=()=>db.prepare('UPDATE workspace SET revision=revision+1 WHERE id=1').run();
+  const addClass=db.prepare('INSERT INTO rehearsal_classes VALUES (?,?,?,?,?,?)');
+  const addOrigin=db.prepare('INSERT INTO rehearsal_subclasses VALUES (?,?,?,?)');
+  const setOrigin=db.prepare('UPDATE rehearsal_subclasses SET subclass_id=? WHERE character_id=? AND class_key=?');
+  inWriteTransaction(db,()=>{
+   addClass.run(characterId,'multiclass-fighter','fighter',null,5,1);
+   addClass.run(characterId,'multiclass-rogue','rogue',null,3,1);
+   writeCharacterSheet(db,characterId,qualified);
+   advanceRevision();
+  });
+
+  // Human-readable text does not confirm either origin in older profiles.
+  const unconfirmed=readPlan();
+  assert.equal(unconfirmed.plan.mode,'review');
+  assert.equal(unconfirmed.plan.spellcasting.before,null);
+  assert.equal(unconfirmed.plan.featChoice.id,'fighter:6:'+ASI_CHOICE);
+  assert.throws(()=>addOrigin.run(characterId,'legacy-warrior','fighter-champion','confirmed'),/FOREIGN KEY/);
+
+  inWriteTransaction(db,()=>{
+   addOrigin.run(characterId,'multiclass-fighter','fighter-champion','confirmed');
+   addOrigin.run(characterId,'multiclass-rogue','rogue-thief','confirmed');
+   advanceRevision();
+  });
+  const martial=readPlan();
+  assert.equal(martial.plan.spellcasting.before.shared.effectiveCasterLevel,9);
+  assert.deepEqual(martial.plan.spellcasting.before.classCircles,{artificer:1,wizard:4});
+  inWriteTransaction(db,()=>{
+   setOrigin.run('fighter-eldritch-knight',characterId,'multiclass-fighter');
+   setOrigin.run('rogue-arcane-trickster',characterId,'multiclass-rogue');
+   advanceRevision();
+  });
+  const arcane=readPlan();
+  assert.equal(arcane.plan.spellcasting.before.shared.effectiveCasterLevel,11);
+  assert.equal(arcane.plan.spellcasting.after.shared.effectiveCasterLevel,12);
+  assert.deepEqual(arcane.plan.spellcasting.before.classCircles,{artificer:1,wizard:4,fighter:1,rogue:1});
+  assert.equal(arcane.plan.featChoice.id,martial.plan.featChoice.id);
+
+  const snapshot=reader.read();
+  synthetic=openStore(path,options);
+  const source=synthetic.forUser(userId,clientViewId);
+  const base=source.exportActive(16);
+  const envelope=exportDraftView(snapshot,base,'draft',id=>source.catalog.lookup(new URLSearchParams({id})).entry);
+  synthetic.close();synthetic=null;
+  assert.equal(envelope.schemaVersion,2);
+  assert.throws(()=>exportDraftView(snapshot,base,16),{status:409});
+  assert.throws(()=>validateTransfer(envelope),{status:422});
+  assert.throws(()=>parseDraftEnvelope({...envelope,schemaVersion:1}),/Invalid class graph shape/);
+  const {game,graph}=parseDraftEnvelope(JSON.parse(JSON.stringify(envelope)));
+  const withOrigin=row=>({...graph,subclasses:[row,graph.subclasses[1]]});
+  const readEnvelope=classGraph=>parseDraftEnvelope({...envelope,classGraph});
+  const fighter=graph.subclasses[0];
+  assert.throws(()=>readEnvelope(withOrigin({...fighter,subclassId:'rogue-arcane-trickster'})),/Invalid confirmed subclass/);
+  assert.throws(()=>readEnvelope(withOrigin({...fighter,classKey:'legacy-warrior'})),/Invalid confirmed subclass/);
+  assert.throws(()=>readEnvelope(withOrigin({...fighter,origin:'guessed'})),/Invalid confirmed subclass/);
+  assert.throws(()=>readEnvelope({...graph,subclasses:[...graph.subclasses,fighter]}),/Duplicate subclass origin/);
+  const early={...graph,classes:graph.classes.map(row=>row.key===fighter.classKey?{...row,level:2}:row)};
+  assert.deepEqual(readEnvelope(early).graph.subclasses,graph.subclasses);
+  assert.deepEqual(draftGraphDigest(readEnvelope({...graph,subclasses:graph.subclasses.toReversed()}).graph),draftGraphDigest(graph));
+
+  const counts=importRowCounts(db);
+  const newView='synthetic-rehearsal-subclass-transfer';
+  const mutationId=randomUUID();
+  assert.throws(()=>rehearseComposedImport(db,game,withOrigin({...fighter,classKey:'legacy-warrior'}),newView,mutationId),
+   /FOREIGN KEY/);
+  assert.deepEqual(importRowCounts(db),counts);
+  assert.equal(activeSelection(db,newView),undefined);
+  const result=rehearseComposedImport(db,game,graph,newView,mutationId);
+  assert.notEqual(result.characterId,characterId);
+  reopened=new DatabaseSync(path,{readOnly:true});
+  assert.deepEqual(normalizeDraftGraph(classGraph(reopened,result.characterId)),graph);
+  assert.deepEqual(readCharacterSheet(reopened,result.characterId),qualified);
+  assert.deepEqual(normalizeDraftGraph(classGraph(reopened,characterId)),graph);
+
+  reopened.close();reopened=null;
+  inWriteTransaction(db,()=>{
+   writeCharacterSheet(db,characterId,{...qualified,level:16});
+   assert.equal(db.prepare("UPDATE rehearsal_classes SET class_level=2 WHERE character_id=? AND class_key='multiclass-fighter'")
+    .run(characterId).changes,1);
+   advanceRevision();
+  });
+  const earlyPlan=readPlan();
+  assert.equal(earlyPlan.plan.mode,'review');
+  assert.equal(earlyPlan.plan.spellcasting.before,null);
+  assert.equal(earlyPlan.plan.spellcasting.after.shared.effectiveCasterLevel,11);
+  assert.deepEqual(earlyPlan.notices,[{classKey:'multiclass-fighter',code:'subclass-before-class-milestone'}]);
+  assert.deepEqual(reader.read().draftGraph.subclasses,graph.subclasses);
+  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
+ }finally{
+  reopened?.close();
+  synthetic?.close();
+  db.close();
+ }
+}
+
+
 function cabinetFields({state,characterStats,characterSheet,spellbook,inventory}) {
  return {state,characterStats,characterSheet,spellbook,inventory};
 }
@@ -229,6 +341,8 @@ function writeClassGraph(db,characterId,graph) {
  for(const row of graph.classes){
   classes.run(characterId,row.key,row.classId,row.manualName,row.level,row.confirmed);
  }
+ const subclasses=db.prepare('INSERT INTO rehearsal_subclasses VALUES (?,?,?,?)');
+ for(const row of graph.subclasses??[])subclasses.run(characterId,row.classKey,row.subclassId,row.origin);
  db.prepare('INSERT INTO rehearsal_origin VALUES (?,?)').run(characterId,graph.firstClassKey);
  for(const row of graph.events){
   events.run(characterId,row.key,row.classKey,row.classBefore,row.classAfter,row.heroBefore,row.heroAfter);
@@ -252,7 +366,7 @@ function uniqueKeys(rows,keyFor,label) {
 }
 
 function validateDraftGraph(graph) {
- const {classes,firstClassKey,events,feats,spells}=graph;
+ const {classes,firstClassKey,events,feats,spells,subclasses=[]}=graph;
  for(const row of classes){
   const canonical=isText(row.classId)&&recognizedSheetClass(row.classId)?.slug===row.classId;
   const titled=row.classId===null&&isText(row.manualName);
@@ -261,6 +375,13 @@ function validateDraftGraph(graph) {
  }
  const classKeys=uniqueKeys(classes,row=>row.key,'class key');
  uniqueKeys(classes.filter(row=>row.confirmed===1&&row.classId!==null),row=>row.classId,'confirmed class');
+ for(const {classKey,subclassId,origin} of subclasses){
+  const row=classes.find(candidate=>candidate.key===classKey);
+  if(origin!=='confirmed'||!isText(subclassId)||row?.confirmed!==1||
+    !['fighter','rogue'].includes(row.classId)||
+    !classSpellcastingFacts({...row,subclassId,level:classProgression(row.classId,1).subclassLevel}))throw new Error('Invalid confirmed subclass origin');
+ }
+ uniqueKeys(subclasses,row=>row.classKey,'subclass origin class key');
  if(firstClassKey!==null&&!classKeys.has(firstClassKey))throw new Error('Unknown first class key');
  for(const row of events){
   if(!isText(row.key)||!classKeys.has(row.classKey))throw new Error('Invalid class event key');
@@ -313,6 +434,7 @@ const rowFields={
  feats:['eventKey','origin'],
  spells:['catalogId','sourceKey','classKey','state'],
 };
+const subclassFields=['classKey','subclassId','origin'];
 const compareKey=(left,right)=>left<right?-1:left>right?1:0;
 
 function normalizeDraftGraph(graph) {
@@ -321,6 +443,8 @@ function normalizeDraftGraph(graph) {
  const byKey=(left,right)=>compareKey(left.key,right.key);
  return {
   classes:ordered('classes',byKey),
+  ...(graph.subclasses?.length?{subclasses:graph.subclasses.map(({classKey,subclassId,origin})=>({classKey,subclassId,origin}))
+   .sort((left,right)=>compareKey(left.classKey,right.classKey))}:{}),
   firstClassKey:graph.firstClassKey,
   events:ordered('events',byKey),
   feats:ordered('feats',(left,right)=>compareKey(left.eventKey,right.eventKey)).map(({eventKey,origin})=>({
@@ -391,7 +515,7 @@ function exportDraftView(view,game,version,lookup) {
   ...view.draftGraph.spells.map(row=>row.catalogId),
  ];
  const file={
-  app:'skaz-multiclass-transfer-draft',schemaVersion:1,
+  app:'skaz-multiclass-transfer-draft',schemaVersion:view.draftGraph.subclasses?.length?2:1,
   game:copyCatalogReferences(game,roots,lookup),
   classGraph:view.draftGraph,
  };
@@ -402,11 +526,12 @@ function exportDraftView(view,game,version,lookup) {
 function parseDraftEnvelope(file) {
  if(!hasExactFields(file,['app','schemaVersion','game','classGraph'])
    ||file.app!=='skaz-multiclass-transfer-draft'
-   ||file.schemaVersion!==1||file.game?.schemaVersion!==16)throw new Error('Unsupported multiclass transfer draft');
+   ||![1,2].includes(file.schemaVersion)||file.game?.schemaVersion!==16)throw new Error('Unsupported multiclass transfer draft');
  const {classGraph}=file;
- if(!hasExactFields(classGraph,['firstClassKey',...Object.keys(rowFields)])
+ const fieldsByKind=file.schemaVersion===2?{...rowFields,subclasses:subclassFields}:rowFields;
+ if(!hasExactFields(classGraph,['firstClassKey',...Object.keys(fieldsByKind)])
    ||!(classGraph.firstClassKey===null||typeof classGraph.firstClassKey==='string')
-   ||Object.entries(rowFields).some(([key,fields])=>
+   ||Object.entries(fieldsByKind).some(([key,fields])=>
       !Array.isArray(classGraph[key])||classGraph[key].some(row=>!hasExactFields(row,fields))))
    throw new Error('Invalid class graph shape');
  const game=validateTransfer(file.game);
@@ -443,7 +568,7 @@ function importRowCounts(db) {
  const tables=[
   'campaigns','characters','sessions','browser_contexts','session_details',
   'character_sheets','character_stats','inventory','inventory_changes','changes','context_changes',
-  'rehearsal_classes','rehearsal_origin','rehearsal_events','rehearsal_feats','rehearsal_spell_sources',
+  'rehearsal_classes','rehearsal_subclasses','rehearsal_origin','rehearsal_events','rehearsal_feats','rehearsal_spell_sources',
  ];
  return Object.fromEntries(tables.map(table=>[table,db.prepare('SELECT count(*) n FROM '+table).get().n]));
 }
@@ -501,6 +626,12 @@ try{
    ) STRICT;
    CREATE UNIQUE INDEX rehearsal_one_confirmed_class ON rehearsal_classes(character_id,class_id)
      WHERE confirmed=1 AND class_id IS NOT NULL;
+   CREATE TABLE rehearsal_subclasses (
+     character_id TEXT NOT NULL, class_key TEXT NOT NULL, subclass_id TEXT NOT NULL,
+     origin TEXT NOT NULL CHECK(origin='confirmed'),
+     PRIMARY KEY(character_id,class_key),
+     FOREIGN KEY(character_id,class_key) REFERENCES rehearsal_classes(character_id,class_key)
+   ) STRICT;
    CREATE TABLE rehearsal_origin (
      character_id TEXT PRIMARY KEY NOT NULL REFERENCES characters(id), first_class_key TEXT,
      FOREIGN KEY(character_id,first_class_key) REFERENCES rehearsal_classes(character_id,class_key)
@@ -661,6 +792,7 @@ try{
  await privateDatabaseBackup(copy,snapshotCopy);
  checkConcurrentCabinetRead(snapshotCopy,playerId,clientViewId,playerDraft);
  checkCoherentAdvancementPlan(snapshotCopy,playerId,clientViewId,b);
+ checkSubclassOrigins(snapshotCopy,playerId,clientViewId,b);
  // Membership in the same campaign does not let a bound window fall back to another hero.
  access.apply({action:'revoke-character',userId:playerId,campaignId,characterId:b});
  assert.throws(()=>playerReader.read(),{status:404});
@@ -714,7 +846,7 @@ try{
  assert.throws(()=>validateTransfer({...secondReopened,classGraph:portableGraph}),{status:422});
  const roundTrip=JSON.parse(JSON.stringify(protectedEnvelope));
  assert.throws(()=>validateTransfer(roundTrip),{status:422});
- assert.throws(()=>parseDraftEnvelope({...roundTrip,schemaVersion:2}),/Unsupported/);
+ assert.throws(()=>parseDraftEnvelope({...roundTrip,schemaVersion:3}),/Unsupported/);
  assert.throws(()=>parseDraftEnvelope({...roundTrip,game:{...roundTrip.game,schemaVersion:15}}),/Unsupported/);
  assert.throws(()=>parseDraftEnvelope({...roundTrip,externalCharacter:foe}),/Unsupported/);
  assert.throws(()=>parseDraftEnvelope({...roundTrip,classGraph:{...portableGraph,characterId:foe}}),/Invalid class graph shape/);
@@ -880,7 +1012,7 @@ try{
  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
  db.close();db=null;
  assert.equal(await hash(original),signature);
- console.log('Rehearsed five draft tables on a restored synthetic game; old active view, history and both v16 exports unchanged.');
+ console.log('Rehearsed six draft tables on a restored synthetic game; old active view, history and both v16 exports unchanged.');
  console.log('Confirmed separate ASI source and hero-level transition, atomic rollback after a forged source, two sources and old acquired feat preservation.');
  console.log('The game import allocated a new character. A separate experimental graph transfer preserved all local keys, and a cross-character link left the destination graph empty.');
  console.log('Composed import rolls back the new game, item quantities and both existing and new view selections when the last graph link fails.');
@@ -890,6 +1022,7 @@ try{
  console.log('The production read-only capability scopes the legacy feats and draft graph by the bound hero, blocks mutation, and rejects the same player window after a grant is revoked.');
  console.log('The active cabinet and class graph stay on the same authorized revision across a concurrent WAL commit; the next read sees both changes.');
  console.log('The review plan consumes one authorized revision; a concurrent class step and spell preparation do not produce a hybrid plan.');
+ console.log('Confirmed Fighter and Rogue subclass origins update the shared pool, survive draft v2 transfer, and cannot use a class key from another hero.');
  console.log('The draft export with writes off refuses v16 when it would omit the graph; exact scope and revision are required, and older unstructured exports still work.');
  console.log('Graph normalization keeps the same digest after reordering, changes it on authored choices, and rejects duplicate level transitions.');
  console.log('The draft includes the referenced feat and spell snapshots, rejects missing or altered feat cards and missing or wrongly typed spell cards, and preserves both manual choices without a feat snapshot.');
