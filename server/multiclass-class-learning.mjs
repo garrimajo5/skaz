@@ -1,12 +1,16 @@
 import {classProgression,previewClassLevel,spellChoiceOptions} from './class-progression.mjs';
 import {isReviewedBaseClassSpell,isReviewedCatalogEntry,reviewedBaseClassCantripIds} from './catalog.mjs';
-import {classSpellcastingFacts} from './multiclass-spellcasting.mjs';
+import {classSpellcastingFacts,isThirdCastingSubclass} from './multiclass-spellcasting.mjs';
 import {AppError} from './state.mjs';
 import {readWizardBookSelections} from './multiclass-wizard-learning.mjs';
 import {retiredLegacySpellIds} from './multiclass-legacy-evidence.mjs';
 import {multiclassSpellSources} from './multiclass-spell-sources.mjs';
 
-const supportedClasses=new Set(['artificer','bard','cleric','druid','ranger','sorcerer','warlock','wizard']);
+const supportedClasses=new Set(['artificer','bard','cleric','druid','fighter','ranger','rogue','sorcerer','warlock','wizard']);
+const thirdCasterClasses=new Set(['fighter','rogue']);
+const mageHand='srd51:2014:spell:mage-hand';
+const thirdCasterCantripLevels=new Set([3,10]);
+const spellListClass=classId=>thirdCasterClasses.has(classId)?'wizard':classId;
 const learningKinds=new Set(['cantrips','known-spells']);
 const replacementClasses=new Set(['bard','ranger','sorcerer','warlock']);
 const spellReplacementKind='replace-known-spell';
@@ -20,7 +24,7 @@ const validSourceKey=value=>typeof value==='string'&&value.trim().length>0&&valu
 const validId=value=>typeof value==='string'&&/^[a-z0-9][a-z0-9:._-]{2,119}$/u.test(value);
 const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const fields=(value,keys)=>record(value)&&Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
-const groupWarnings=new Set(['class-choice-unconfirmed','choice-count']);
+const groupWarnings=new Set(['class-choice-unconfirmed','choice-count','required-cantrip-missing']);
 const cardWarnings=new Set(['already-known','spell-card-unconfirmed','different-spell-kind','class-list-unconfirmed','above-own-class-circle']);
 export const classLearnedSourceKey=eventKey=>'class-learned-v11-'+eventKey;
 
@@ -29,8 +33,28 @@ function ownLearningCircle(classId,level){
  return pact?pact.circle:slots.findLastIndex(count=>count>0)+1;
 }
 
-export function classLearningRules(classId,{before,after}){
+function recordedThirdCasterSubclass(classId,event,graph){
+ const origin=graph.subclasses?.find(row=>row.classKey===event.classKey&&row.eventKey!==undefined&&
+  row.origin==='confirmed'&&isThirdCastingSubclass(classId,row.subclassId));
+ if(!origin)return null;
+ const confirmation=graph.events.find(step=>step.key===origin.eventKey&&step.classKey===event.classKey);
+ return origin.eventKey===event.key||confirmation?.heroAfter<event.heroAfter?origin.subclassId:null;
+}
+
+export function usesThirdCasterCantripLearning(graph){
+ const classes=new Set(graph.classes?.filter(row=>thirdCasterClasses.has(row.classId)).map(row=>row.key));
+ const events=new Set(graph.events?.filter(event=>classes.has(event.classKey)).map(event=>event.key));
+ return graph.eventReviews?.some(row=>events.has(row.eventKey)&&Boolean(row.review?.classLearning))??false;
+}
+
+export function classLearningRules(classId,{before,after},subclassId=null){
  if(!supportedClasses.has(classId)||!Number.isSafeInteger(before)||before<0||before>=20||after!==before+1)return [];
+ if(thirdCasterClasses.has(classId)){
+  if(!isThirdCastingSubclass(classId,subclassId)||!thirdCasterCantripLevels.has(after))return [];
+  const requiresMageHand=classId==='rogue'&&after===3;
+  return [{id:classId+':'+after+':cantrips',kind:'cantrips',count:after===10?1:requiresMageHand?3:2,
+   required:true,maximumCircle:0,...(requiresMageHand?{requiredSpellId:mageHand}:{})}];
+ }
  if(classId==='artificer'){
   const count=artificerCantrips(after)-artificerCantrips(before);
   return count?[{id:'artificer:'+after+':cantrips',kind:'cantrips',count,required:true,maximumCircle:0}]:[];
@@ -80,9 +104,9 @@ function projectOptions(classId,levelAfter,rule,own,saved,lookup){
  let missing=0;
  const list=classId==='artificer'
   ? reviewedBaseClassCantripIds(classId).map(spellId=>({spellId,level:0}))
-  : spellChoiceOptions(classId,levelAfter,rule.kind);
+  : spellChoiceOptions(spellListClass(classId),levelAfter,rule.kind);
  for(const {spellId,level} of list){
-  if(own.has(spellId))continue;
+  if(own.has(spellId)&&spellId!==rule.requiredSpellId)continue;
   const source=saved.get(spellId)??lookup(spellId);
   if(source?.id!==spellId||source.kind!=='spell'||source.spell?.level!==level||!isReviewedCatalogEntry(source)){
    missing++;
@@ -150,18 +174,22 @@ export function readLevelSpellSelections(value){
 
 const replacementRuleForEvent=(classId,event)=>event.heroBefore<20
  ? classReplacementRule(classId,{before:event.classBefore,after:event.classAfter}):null;
-const rulesForEvent=(classId,event)=>event.heroBefore<20
- ? classLearningRules(classId,{before:event.classBefore,after:event.classAfter}):[];
+const rulesForEvent=(classId,event,graph)=>event.heroBefore<20
+ ? classLearningRules(classId,{before:event.classBefore,after:event.classAfter},recordedThirdCasterSubclass(classId,event,graph)):[];
 
-function studyWarning(rule,count){
- return !rule?'class-choice-unconfirmed':rule.count!==count?'choice-count':null;
+function studyWarnings(rule,ids){
+ if(!rule)return ['class-choice-unconfirmed'];
+ const warnings=[];
+ if(rule.count!==ids.length)warnings.push('choice-count');
+ if(rule.requiredSpellId&&!ids.includes(rule.requiredSpellId))warnings.push('required-cantrip-missing');
+ return warnings;
 }
 
 function studyCardWarnings(classId,to,kind,catalogId,level,reviewed){
  if(!reviewed)return ['spell-card-unconfirmed'];
  const warnings=[];
  if((level===0)!==isCantripChoice(kind))warnings.push('different-spell-kind');
- if(!isReviewedBaseClassSpell(classId,catalogId))warnings.push('class-list-unconfirmed');
+ if(!isReviewedBaseClassSpell(spellListClass(classId),catalogId))warnings.push('class-list-unconfirmed');
  if(!isCantripChoice(kind)&&level>ownLearningCircle(classId,to))warnings.push('above-own-class-circle');
  return warnings;
 }
@@ -170,7 +198,10 @@ export function prepareClassLearning({current,graph,classId,event,selection={},r
  if(!supportedClasses.has(classId))throw new AppError(409,'Для этого класса используй ручной список заклинаний');
  const saved=new Map(current.spellbook.map(row=>[row.catalogId,row.entry]));
  const own=classSpellIds(current,graph,classId,event.classBefore>0?event.classKey:null);
- const rules=rulesForEvent(classId,event);
+ const rules=rulesForEvent(classId,event,graph);
+ if(thirdCasterClasses.has(classId)&&(!rules.length||replacement||Object.hasOwn(selection,'known-spells'))){
+  throw new AppError(409,'На этой ступени используй ручной список заклинаний архетипа');
+ }
  const selected=Object.entries(selection);
  for(const rule of rules)if(!Object.hasOwn(selection,rule.kind))selected.push([rule.kind,[]]);
  let removeSource=null;
@@ -186,7 +217,7 @@ export function prepareClassLearning({current,graph,classId,event,selection={},r
  selected.sort(([a],[b])=>a<b?-1:a>b?1:0);
  const review=selected.map(([kind,ids])=>{
   const rule=rules.find(rule=>rule.kind===kind);
-  const warning=studyWarning(rule,ids.length);
+  const warnings=studyWarnings(rule,ids);
   const choices=ids.map(catalogId=>{
    const existing=graph.spells.find(row=>row.catalogId===catalogId&&row.classKey===event.classKey&&row.state==='known');
    const card=saved.get(catalogId)??lookup(catalogId);
@@ -197,7 +228,7 @@ export function prepareClassLearning({current,graph,classId,event,selection={},r
    const reviewed=isReviewedCatalogEntry(card);
    if(!saved.has(catalogId)&&!reviewed)throw new AppError(404,'Проверенное заклинание не найдено');
    const level=card.spell.level;
-   const warnings=[...(own.has(catalogId)?['already-known']:[]),
+   const warnings=[...(own.has(catalogId)&&catalogId!==rule?.requiredSpellId?['already-known']:[]),
     ...studyCardWarnings(classId,event.classAfter,kind,catalogId,level,reviewed)];
    const sourceKey=existing?.sourceKey??classLearnedSourceKey(event.key);
    if(!existing){
@@ -209,23 +240,26 @@ export function prepareClassLearning({current,graph,classId,event,selection={},r
    if(!saved.has(catalogId))addCards.push(card);
    return {catalogId,sourceKey,level,reviewed,warnings};
   });
-  return {kind,choices,warnings:warning?[warning]:[],...(isReplacement(kind)?
+  return {kind,choices,warnings,...(isReplacement(kind)?
    {replaces:{catalogId:removeSource.catalogId,sourceKey:removeSource.sourceKey}}:{})};
  });
  return {review,addCards,addSources,removeSource:removeSource?.legacyLearned?null:removeSource};
 }
 
-export function validateClassLearningReview(review,event,newClass,sources){
+export function validateClassLearningReview(review,event,newClass,sources,graph){
  if(!Array.isArray(review)||!review.length||review.length>learningKinds.size+1||
    !event||!supportedClasses.has(newClass?.classId)||newClass.confirmed!==1||
    newClass.key!==event.classKey||newClass.level<event.classAfter)throw new Error('Invalid class learning review');
- const rules=rulesForEvent(newClass.classId,event);
+ const rules=rulesForEvent(newClass.classId,event,graph);
+ if(thirdCasterClasses.has(newClass.classId)&&(!rules.length||review.some(group=>group?.kind!=='cantrips'))){
+  throw new Error('Cantrip learning requires an already reviewed casting archetype');
+ }
  const seenKinds=new Set(),seenIds=new Set();
  for(const group of review){
   const replacing=isReplacement(group?.kind);
   const accepted=['kind','choices','warnings',...(replacing?['replaces']:[])];
   if(!fields(group,accepted)||!(replacing||learningKinds.has(group.kind))||seenKinds.has(group.kind)||
-    !Array.isArray(group.choices)||group.choices.length>8||!Array.isArray(group.warnings)||group.warnings.length>1||
+    !Array.isArray(group.choices)||group.choices.length>8||!Array.isArray(group.warnings)||group.warnings.length>2||
     group.warnings.some(warning=>!groupWarnings.has(warning)))throw new Error('Invalid class spell choices');
   const rule=replacing?replacementRuleForEvent(newClass.classId,event):rules.find(rule=>rule.kind===group.kind);
   if(replacing){
@@ -237,7 +271,9 @@ export function validateClassLearningReview(review,event,newClass,sources){
    }
    seenIds.add(old.catalogId);
   }
-  if((group.warnings[0]??null)!==studyWarning(rule,group.choices.length))throw new Error('Invalid class spell choice warning');
+  const expectedWarnings=studyWarnings(rule,group.choices.map(choice=>choice?.catalogId));
+  if(group.warnings.length!==expectedWarnings.length||
+    expectedWarnings.some((warning,index)=>warning!==group.warnings[index]))throw new Error('Invalid class spell choice warning');
   seenKinds.add(group.kind);
   for(const choice of group.choices){
    if(!fields(choice,['catalogId','sourceKey','level','reviewed','warnings'])||!validId(choice.catalogId)||
