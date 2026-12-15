@@ -1,6 +1,6 @@
 import ProfileRules from '../client/profile-rules.js';
 import {
- applyAbilityScoreIncreases, classProgression, previewAdvancementHitPoints, previewClassLevel, recognizedSheetClass,
+ applyAbilityScoreIncreases, classProgression, normalizeAbilityIncreases, previewAdvancementHitPoints, previewClassLevel, recognizedSheetClass,
 } from './class-progression.mjs';
 import { previewMulticlassEntry } from './multiclass-entry.mjs';
 import { previewPreparationChange, previewSpellcastingLevels, wizardBookChoice } from './multiclass-spellcasting.mjs';
@@ -75,7 +75,7 @@ export function previewMulticlassAdvancement({
  let abilities=baseAbilityScores;
  if(abilityIncreases!==null){
   if(!featChoice)return manual('step-has-no-ability-improvement');
-  try{abilities=applyAbilityScoreIncreases(baseAbilityScores,abilityIncreases);}
+  try{abilities=applyAbilityScoreIncreases(baseAbilityScores,normalizeAbilityIncreases(abilityIncreases));}
   catch{return manual('ability-improvement-unverified');}
  }
  const hitDie=classId==='artificer'?8:classProgression(classId,classLevel.after).hitDie;

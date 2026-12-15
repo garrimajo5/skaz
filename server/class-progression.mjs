@@ -229,8 +229,17 @@ export function applyAbilityScoreChoice(plan,abilities,increases){
  return applyAbilityScoreIncreases(abilities,increases);
 }
 
+const abilityScoreIds=['str','dex','con','int','wis','cha'];
+
+export function normalizeAbilityIncreases(increases){
+ if(!increases||typeof increases!=='object'||Array.isArray(increases)||
+   Object.keys(increases).some(key=>!abilityScoreIds.includes(key)||!Number.isSafeInteger(increases[key])||
+    increases[key]<0||increases[key]>2))return null;
+ return Object.fromEntries(abilityScoreIds.map(key=>[key,increases[key]??0]));
+}
+
 export function applyAbilityScoreIncreases(abilities,increases){
- const keys=['str','dex','con','int','wis','cha'];
+ const keys=abilityScoreIds;
  if(!increases||typeof increases!=='object'||Array.isArray(increases)||Object.keys(increases).length!==6||Object.keys(increases).some(k=>!keys.includes(k)))throw new Error('Нужны шесть прибавок характеристик');
  const result={};let sum=0;
  for(const key of keys){

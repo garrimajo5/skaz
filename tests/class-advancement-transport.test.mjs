@@ -169,7 +169,7 @@ test('multiclass transport encodes exactly one versioned selection and preserves
 });
 
 test('multiclass transport keeps the proposed ability increases tied to the correct preview',async()=>{
- const abilityIncreases={str:0,dex:0,con:0,int:0,wis:1,cha:1};
+ const abilityIncreases={wis:1,cha:1};
  let responseIncreases=abilityIncreases;
  const transport=fixture(async path=>{
   const params=new URL(path,'http://127.0.0.1').searchParams;

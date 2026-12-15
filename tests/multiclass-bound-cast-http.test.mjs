@@ -567,7 +567,7 @@ test('protected casts and rests use independent pools through the ordinary resou
       [{catalogId:'srd51:2014:spell:aid',sourceKey:'paladin-aid',codes:['above-own-class-circle']}]);
     assert.deepEqual(view.read(),start);
 
-    const increases={str:0,dex:0,con:0,int:0,wis:1,cha:1};
+    const increases={wis:1,cha:1};
     const selectedPath=planPath()+'&'+new URLSearchParams({abilityIncreases:JSON.stringify(increases)});
     const selected=await request(selectedPath);
     assert.equal(selected.status,200,await selected.clone().text());

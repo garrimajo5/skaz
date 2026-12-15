@@ -1,6 +1,7 @@
 import { AppError, validateState } from './state.mjs';
 import { featOriginFromChoice, validateFeatOrigin, isFeatAbilityBelowPrerequisite } from './class-feats.mjs';
 import { projectMulticlassPreview } from './multiclass-preview.mjs';
+import { normalizeAbilityIncreases } from './class-progression.mjs';
 import { firstReviewedEntry } from './multiclass-legacy-evidence.mjs';
 import { prepareWizardLearning,readWizardBookSelections } from './multiclass-wizard-learning.mjs';
 
@@ -8,7 +9,6 @@ const exact=(value,fields)=>value&&typeof value==='object'&&!Array.isArray(value
  Object.keys(value).length===fields.length&&fields.every(field=>Object.hasOwn(value,field));
 const id=value=>typeof value==='string'&&/^[a-zA-Z0-9-]{8,80}$/u.test(value);
 const bounded=(value,min,max)=>Number.isSafeInteger(value)&&value>=min&&value<=max;
-const abilityIds=['str','dex','con','int','wis','cha'];
 const fields=['version','mutationId','expectedRevision','characterId','classKey','hitPoints','choice','reviewedManually'];
 
 export function validateMulticlassHitPoints(value) {
@@ -32,9 +32,9 @@ function validateChoice(value) {
   const id=submitted[source],label=source==='name'&&typeof id==='string'?id.trim():id;
   return {kind:'feat',feat:validateFeatOrigin({[source]:label,agreedWithGm:submitted.agreedWithGm??false})};
  }
- if(exact(value,['kind','increases'])&&value.kind==='abilities'&&value.increases&&typeof value.increases==='object'&&
-   !Array.isArray(value.increases)&&Object.keys(value.increases).every(key=>abilityIds.includes(key)&&bounded(value.increases[key],0,2))) {
-  return {kind:'abilities',increases:Object.fromEntries(abilityIds.map(key=>[key,value.increases[key]??0]))};
+ if(exact(value,['kind','increases'])&&value.kind==='abilities') {
+  const increases=normalizeAbilityIncreases(value.increases);
+  if(increases)return {kind:'abilities',increases};
  }
  throw new AppError(422,'Подтверди ручной шаг, выбери черту или внеси улучшение характеристик');
 }
