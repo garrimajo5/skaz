@@ -197,6 +197,20 @@ test('protected profile and advancement preview share class-only combat feature 
 
   const manualOrder=make([['barbarian',3],['monk',2]]);
   assert.deepEqual(manualOrder.multiclassProfile.features.unarmoredDefense,{state:'unknown',classId:null});
+  const rookie=make([['rogue',3]]);
+  const enter=classId=>owner.enterMulticlass(change(owner,{version:1,characterId:rookie.context.characterId,
+    classId,hitPoints:{kind:'fixed'},selections:[],reviewedManually:true}));
+  enter('barbarian');
+  const both=enter('monk');
+  assert.deepEqual(both.multiclassProfile.features.unarmoredDefense,{state:'known',classId:'barbarian'});
+  const mixed=owner.exportActive('with-multiclass');
+  const monkRow=mixed.classGraph.classes.find(row=>row.classId==='monk');
+  const oldEvent=mixed.classGraph.events.find(row=>row.classKey===monkRow.key);
+  monkRow.key=oldEvent.classKey='legacy-monk-row';
+  delete mixed.classGraph.eventReviews.find(row=>row.eventKey===oldEvent.key).review.entry;
+  const mixedHistory=owner.importActive(change(owner,{destination:'new-campaign',file:mixed}));
+  assert.deepEqual(mixedHistory.multiclassProfile.features.unarmoredDefense,{state:'unknown',classId:null});
+
   const knownOrder=make([['barbarian',3],['monk',2]],'monk-origin');
   assert.deepEqual(knownOrder.multiclassProfile.features.unarmoredDefense,{state:'known',classId:'monk'});
   const monk=make([['monk',2],['rogue',1]]);

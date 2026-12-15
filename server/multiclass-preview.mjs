@@ -88,16 +88,16 @@ function firstUnarmoredDefenseClass(classes,graph,enteringClassId){
  const candidates=classes.filter(row=>defensiveClasses.has(row.classId));
  if(candidates.length!==2)return null;
  if(defensiveClasses.has(enteringClassId))return candidates.find(row=>row.classId!==enteringClassId).classId;
+ const candidateKeys=new Set(candidates.map(row=>row.key));
+ const entries=graph.events.filter(event=>event.classBefore===0&&candidateKeys.has(event.classKey));
  const initial=candidates.find(row=>row.key===graph.firstClassKey);
- if(initial)return initial.classId;
+ if(initial)return entries.some(event=>event.classKey===initial.key)?null:initial.classId;
  const reviewedEntries=new Set((graph.eventReviews??[]).filter(row=>row.review.entry).map(row=>row.eventKey));
- const acquisitions=new Map(graph.events.filter(event=>reviewedEntries.has(event.key))
-  .map(event=>[event.classKey,event.heroAfter]));
+ if(!entries.length||entries.some(event=>!reviewedEntries.has(event.key)))return null;
+ const acquisitions=new Map(entries.map(event=>[event.classKey,event.heroAfter]));
  const [left,right]=candidates;
- const earlier=acquisitions.get(left.key),later=acquisitions.get(right.key);
- // A confirmed new-class event makes a class without a new-class event part of the preceding baseline.
- if(earlier===undefined&&later===undefined)return null;
- return (earlier??0)<(later??0)?left.classId:right.classId;
+ // With reviewed entries only, a class without an entry was already part of the preceding baseline.
+ return (acquisitions.get(left.key)??0)<(acquisitions.get(right.key)??0)?left.classId:right.classId;
 }
 
 function projectCombatFacts(classes,graph,level,legacy,{enteringClassId=null,legacyClassKey=null}={}){
