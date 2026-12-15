@@ -49,23 +49,23 @@ function prerequisite(classId, scores) {
 }
 
 /**
- * Preview a first level in a new class using confirmed class IDs and ability scores.
+ * Preview a first level in a new class using confirmed class IDs and permanent ability scores.
  * Each inner prerequisite group is AND. The outer array is OR.
  * A null result means the input could not describe a supported transition.
  * A game-rule warning still returns a preview for the manual path.
  *
  * @param {{classIds: readonly string[], targetClassId: string,
- *  abilityScores?: Partial<Record<'str'|'dex'|'con'|'int'|'wis'|'cha', number|null>>}} input
+ *  baseAbilityScores?: Partial<Record<'str'|'dex'|'con'|'int'|'wis'|'cha', number|null>>}} input
  */
-export function previewMulticlassEntry({classIds,targetClassId,abilityScores={}}) {
+export function previewMulticlassEntry({classIds,targetClassId,baseAbilityScores={}}) {
  if(!Array.isArray(classIds)||classIds.length===0||new Set(classIds).size!==classIds.length||
     typeof targetClassId!=='string'||!Object.hasOwn(required,targetClassId)||classIds.includes(targetClassId)||
     [...classIds].some(classId=>typeof classId!=='string'||!Object.hasOwn(required,classId)))return null;
- if(!abilityScores||typeof abilityScores!=='object'||Array.isArray(abilityScores))return null;
+ if(!baseAbilityScores||typeof baseAbilityScores!=='object'||Array.isArray(baseAbilityScores))return null;
 
  const scores={};
  for(const ability of abilities){
-  const score=Object.hasOwn(abilityScores,ability)?abilityScores[ability]??null:null;
+  const score=Object.hasOwn(baseAbilityScores,ability)?baseAbilityScores[ability]??null:null;
   if(score!==null&&(!Number.isSafeInteger(score)||score<1||score>30))return null;
   scores[ability]=score;
  }

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { previewMulticlassEntry } from '../scripts/rehearse-multiclass-entry-2014.mjs';
 
-const preview = (classIds,targetClassId,abilityScores)=>previewMulticlassEntry({classIds,targetClassId,abilityScores});
+const preview = (classIds,targetClassId,baseAbilityScores)=>previewMulticlassEntry({classIds,targetClassId,baseAbilityScores});
 
 test('each of the 13 classes checks the required score at the 12/13 boundary',()=>{
  const full = {str:13,dex:13,int:13,wis:13,cha:13};
