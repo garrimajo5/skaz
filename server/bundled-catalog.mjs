@@ -50,6 +50,7 @@ export function reviewedSupplementalReferences() {
     'legacy-2014-tasha-artillerist.json',
     'legacy-2014-tasha-artificer-basics.json',
     'legacy-2014-tasha-artificer-start-and-progression.json',
+    'legacy-2014-tasha-artificer-feat-choice.json',
     'legacy-2014-tasha-artificer-low-level-infusions.json',
     'legacy-2014-tasha-infusion-references.json',
     'legacy-2014-tasha-replication-tiers.json',
