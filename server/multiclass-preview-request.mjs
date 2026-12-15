@@ -1,6 +1,7 @@
 import { AppError } from './state.mjs';
 import {isArtificerSpecialtyId} from './multiclass-subclasses.mjs';
 import {isNativeSubclassId} from './multiclass-native-subclass.mjs';
+import {landSelectionFields,readNativeLandChoice} from './multiclass-native-land.mjs';
 
 const selectionTargets = new Map([
  ['raise','classKey'],
@@ -15,7 +16,8 @@ export function parseMulticlassPreviewQuery(params) {
  if (!selectionTargets.has(kind)) throw new AppError(422,'Выбери действие повышения');
  const target = selectionTargets.get(kind);
  const hasIncreases=params.has('abilityIncreases'),hasSubclass=params.has('subclassId');
- const fields = ['version','characterId','expectedRevision','kind',...(target?[target]:[]),
+ const landFields=kind==='raise'?landSelectionFields.filter(field=>params.has(field)):[];
+ const fields = ['version','characterId','expectedRevision','kind',...(target?[target]:[]),...landFields,
   ...(kind==='raise'&&hasIncreases?['abilityIncreases']:[]),...(kind!=='manual'&&hasSubclass?['subclassId']:[])];
  const keys = [...params.keys()];
  if (keys.length!==fields.length || fields.some(name=>!params.has(name))) {
@@ -47,6 +49,7 @@ export function parseMulticlassPreviewQuery(params) {
  if(hasSubclass&&!isNativeSubclassId(subclassId)&&!(kind==='raise'&&isArtificerSpecialtyId(subclassId))){
   throw new AppError(422,'Выбери поддержанный подкласс 2014');
  }
- return {characterId,expectedRevision,selection:{kind,...(target?{[target]:value}:{}),...(hasSubclass?{subclassId}:{})},
+ const land=readNativeLandChoice(Object.fromEntries(landFields.map(field=>[field,params.get(field)])));
+ return {characterId,expectedRevision,selection:{kind,...(target?{[target]:value}:{}),...(hasSubclass?{subclassId}:{}),...land},
   ...(hasIncreases?{abilityIncreases}:{})};
 }

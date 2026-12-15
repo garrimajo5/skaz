@@ -7,6 +7,7 @@ import { prepareWizardLearning } from './multiclass-wizard-learning.mjs';
 import { prepareClassLearning,readLevelSpellSelections } from './multiclass-class-learning.mjs';
 import {chooseArtificerSpecialty,isArtificerSpecialtyId} from './multiclass-subclasses.mjs';
 import {chooseNativeSubclass,isNativeSubclassId} from './multiclass-native-subclass.mjs';
+import {landSelectionFields,readNativeLandChoice} from './multiclass-native-land.mjs';
 
 const exact=(value,fields)=>value&&typeof value==='object'&&!Array.isArray(value)&&
  Object.keys(value).length===fields.length&&fields.every(field=>Object.hasOwn(value,field));
@@ -46,7 +47,8 @@ export function validateMulticlassRaise(value) {
  const withBook=Object.hasOwn(value??{},'bookSelections'),withSpells=Object.hasOwn(value??{},'spellSelections');
  const withReplacement=Object.hasOwn(value??{},'spellReplacement'),withSpecialty=Object.hasOwn(value??{},'subclassId');
  const accepted=[...fields,...(withBook?['bookSelections']:[]),...(withSpells?['spellSelections']:[]),
-  ...(withReplacement?['spellReplacement']:[]),...(withSpecialty?['subclassId']:[])];
+  ...(withReplacement?['spellReplacement']:[]),...(withSpecialty?['subclassId']:[]),
+  ...landSelectionFields.filter(field=>Object.hasOwn(value??{},field))];
  if(!exact(value,accepted)||value.version!==1||!id(value.mutationId)||!id(value.characterId)||
    !Number.isSafeInteger(value.expectedRevision)||value.expectedRevision<0||
    typeof value.classKey!=='string'||value.classKey.trim()!==value.classKey||
@@ -57,7 +59,7 @@ export function validateMulticlassRaise(value) {
  const {version,mutationId,expectedRevision,characterId,classKey,reviewedManually}=value;
  return {version,mutationId,expectedRevision,characterId,classKey,
   hitPoints:validateMulticlassHitPoints(value.hitPoints),choice:validateChoice(value.choice),reviewedManually,
-  ...readLevelSpellSelections(value),...(withSpecialty?{subclassId:value.subclassId}:{})};
+  ...readLevelSpellSelections(value),...(withSpecialty?{subclassId:value.subclassId}:{}),...readNativeLandChoice(value)};
 }
 
 export function multiclassLevelHitPoints(state,hitPoints,plan) {
@@ -68,12 +70,13 @@ export function multiclassLevelHitPoints(state,hitPoints,plan) {
 export function buildMulticlassRaise(current,request,graph,lookup,previewLookup) {
  if(current.advancement&&!firstReviewedEntry(graph))throw new AppError(409,'Сначала перенеси наследуемую историю класса в совместимый режим повышения');
  const {classKey,hitPoints,choice,subclassId}=request;
+ const land=readNativeLandChoice(request);
  const row=graph.classes.find(candidate=>candidate.key===classKey&&candidate.confirmed===1);
  if(!row||!Number.isSafeInteger(row.level))throw new AppError(409,'Выбранная строка класса требует сверки');
  const specialty=chooseArtificerSpecialty(graph,row,isArtificerSpecialtyId(subclassId)?subclassId:undefined);
  const native=chooseNativeSubclass(current,graph,{...row,level:row.level+1},isNativeSubclassId(subclassId)?subclassId:undefined);
  const plan=projectMulticlassPreview(current,{characterId:request.characterId,expectedRevision:request.expectedRevision,
-  selection:{kind:'raise',classKey,...(subclassId!==undefined?{subclassId}:{})}},()=>graph,{
+  selection:{kind:'raise',classKey,...(subclassId!==undefined?{subclassId}:{}),...land}},()=>graph,{
    hpMethod:hitPoints.kind==='roll'?'roll':'fixed',
    hpRoll:hitPoints.kind==='roll'?hitPoints.value:null,
    abilityIncreases:choice.kind==='abilities'?choice.increases:null,lookupSpell:previewLookup,
@@ -116,7 +119,8 @@ export function buildMulticlassRaise(current,request,graph,lookup,previewLookup)
   maximumBefore:oldMax,maximumAfter:maximum,abilityChanges:changes,warnings,
   ...(learning?{book:learning.review}:{}),...(classLearning?{classLearning:classLearning.review}:{}),
   ...(specialty?.choice?{specialtyChoice:specialty.choice}:{}),
-  ...(native?.choice?{nativeSubclassChoice:native.choice}:{})};
+  ...(native?.choice?{nativeSubclassChoice:native.choice}:{}),
+  ...(Object.keys(land).length?{nativeLandChoice:land}:{})};
  const origin=specialty?.origin??native?.origin;
  return {state,characterSheet:{...current.characterSheet,level:event.heroAfter},
   characterStats:abilities?{...current.characterStats,abilities}:null,event,review,feat,learning,classLearning,

@@ -5,6 +5,7 @@ import { previewMulticlassAdvancement } from './multiclass-plan.mjs';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
 import {chooseArtificerSpecialty,confirmedSubclassLevel,earlySubclassNotices,isArtificerSpecialtyId} from './multiclass-subclasses.mjs';
 import {chooseNativeSubclass,isNativeSubclassId,planNativeSubclassSpells,projectNativeSubclassProficiencies} from './multiclass-native-subclass.mjs';
+import {planNativeLandCantrip,projectNativeLandChoice,readNativeLandChoice,verifiedCircle} from './multiclass-native-land.mjs';
 import {planSpecialtyPreparation,projectSpecialtyReconciliation} from './class-artificer-specialty-spells.mjs';
 import { activeInvocationOrigins } from './class-invocations.mjs';
 import { projectClassLearningOptions,projectClassReplacementOptions } from './multiclass-class-learning.mjs';
@@ -46,11 +47,16 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  const heroAfter=(snapshot.characterSheet?.level??0)+1;
  const specialty=selected&&planSpecialtyPreparation(snapshot,graph,nextGraph,heroAfter,lookupSpell);
  const event=next?{key:eventKey,classKey:next.key,classBefore:next.level-1,classAfter:next.level,heroAfter}:null;
+ const land=readNativeLandChoice(selection);
+ const landStep=projectNativeLandChoice(graph,event,event&&verifiedCircle(nextGraph,event)?native?.plan.selectedId:null,land);
  const legacyStep=selected&&planLegacySubclassStep(snapshot,nextGraph,event,lookupSpell);
- const nativeSpells=next&&planNativeSubclassSpells(snapshot,nextGraph,event,lookupSpell);
- const granted=specialty??legacyStep??nativeSpells;
- const levelsGranted=new Map(granted?.review.grants.map(({catalogId,level})=>[catalogId,level]));
- const nextSpellSources=granted?[...spellSources,...granted.addSources.map(row=>({...row,spellLevel:levelsGranted.get(row.catalogId)}))]:spellSources;
+ const nativeSpells=next&&planNativeSubclassSpells(snapshot,nextGraph,event,lookupSpell,landStep?.choice);
+ const nativeCantrip=next&&planNativeLandCantrip(snapshot,nextGraph,event,landStep?.choice,lookupSpell);
+ const granted=[specialty,legacyStep,nativeSpells,nativeCantrip].filter(Boolean);
+ const nextSpellSources=[...spellSources,...granted.flatMap(({review,addSources})=>{
+  const levelsGranted=new Map(review.grants.map(({catalogId,level})=>[catalogId,level]));
+  return addSources.map(row=>({...row,spellLevel:levelsGranted.get(row.catalogId)}));
+ })];
  const plan=previewMulticlassAdvancement({
   classes,characterLevel:snapshot.characterSheet?.level??null,
   baseAbilityScores:snapshot.characterStats?.abilities,selection,spellSources,nextSpellSources,hpMethod,hpRoll,abilityIncreases,
@@ -73,10 +79,11 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  }
  if(native&&(plan.mode==='review'||plan.reason==='constitution-unconfirmed'||
    requested!==undefined&&plan.reason==='character-at-maximum')){
-  plan.nativeSubclass=native.plan;
+  plan.nativeSubclass={...native.plan,...(landStep?{land:landStep.plan}:{})};
   if(plan.mode==='manual')Object.assign(plan,{classId:next.classId,classKey:entering?null:next.key,
    classLevel:{before:next.level-1,after:next.level}});
-  if(nativeSpells)plan.spellChoices={preparation:null,bookChoice:null,...plan.spellChoices,nativeSubclassSpells:nativeSpells.review};
+  if(nativeSpells||nativeCantrip)plan.spellChoices={preparation:null,bookChoice:null,...plan.spellChoices,
+   ...(nativeSpells?{nativeSubclassSpells:nativeSpells.review}:{}),...(nativeCantrip?{nativeLandCantrip:nativeCantrip.review}:{})};
  }
  if(plan.spellChoices?.bookChoice&&lookupSpell) {
   plan.spellChoices.bookOptions=projectWizardBookOptions(snapshot,graph,plan,lookupSpell);

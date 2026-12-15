@@ -20,6 +20,8 @@ import {isLegacySubclassStepKey,isReviewedLegacySubclassCard,recordedSubclassGra
  validateLegacySubclassStep} from './multiclass-subclass-progression.mjs';
 import {isNativeSubclassId,isNativeSubclassSourceKey,recordedNativeSubclassGrant,requiresNativeSubclassSpells,usesNativeSubclassSteps,
  validateNativeSubclassChoice,validateNativeSubclassSpells} from './multiclass-native-subclass.mjs';
+import {isNativeLandCantripKey,recordedNativeLandCantrip,requiresNativeLandCantrip,usesNativeLandSteps,
+ readNativeLandChoice,validateNativeLandCantrip,validateNativeLandChoice} from './multiclass-native-land.mjs';
 
 export const multiclassTransferApp='skaz-multiclass-transfer-draft';
 export const multiclassTransferMaxBytes=8*1024*1024;
@@ -98,10 +100,12 @@ export function validateMulticlassEventReview(review,feat,entryContext=null) {
  const withLegacySubclassSpells=Object.hasOwn(review??{},'legacySubclassSpells');
  const withNativeSubclassChoice=Object.hasOwn(review??{},'nativeSubclassChoice');
  const withNativeSubclassSpells=Object.hasOwn(review??{},'nativeSubclassSpells');
+ const withNativeLandChoice=Object.hasOwn(review??{},'nativeLandChoice'),withNativeLandCantrip=Object.hasOwn(review??{},'nativeLandCantrip');
  const fields=[...reviewFields,...(withEntry?['entry']:[]),...(withBook?['book']:[]),
   ...(withClassLearning?['classLearning']:[]),...(withPreparedSpecialtySpells?['specialtySpells']:[]),
   ...(withSpecialtyChoice?['specialtyChoice']:[]),...(withLegacySubclassSpells?['legacySubclassSpells']:[]),
-  ...(withNativeSubclassChoice?['nativeSubclassChoice']:[]),...(withNativeSubclassSpells?['nativeSubclassSpells']:[])];
+  ...(withNativeSubclassChoice?['nativeSubclassChoice']:[]),...(withNativeSubclassSpells?['nativeSubclassSpells']:[]),
+  ...(withNativeLandChoice?['nativeLandChoice']:[]),...(withNativeLandCantrip?['nativeLandCantrip']:[])];
  if(!hasExactFields(review,fields)||
   !['fixed','roll','manual'].includes(review.hitPointMethod)||
   !['manual','abilities','feat'].includes(review.choice)||typeof review.agreedWithGm!=='boolean'||
@@ -155,8 +159,12 @@ export function validateMulticlassEventReview(review,feat,entryContext=null) {
  if(withPreparedSpecialtySpells)validateSpecialtySpellReview(review.specialtySpells,{...entryContext,specialtyChoice:review.specialtyChoice});
  if(withLegacySubclassSpells)validateLegacySubclassStep(review.legacySubclassSpells,entryContext);
  if(withNativeSubclassChoice)validateNativeSubclassChoice(review.nativeSubclassChoice,entryContext);
- if(!withNativeSubclassSpells&&requiresNativeSubclassSpells(entryContext))throw new Error('Missing recorded new subclass spell review');
- if(withNativeSubclassSpells)validateNativeSubclassSpells(review.nativeSubclassSpells,entryContext);
+ if(withNativeLandChoice)validateNativeLandChoice(review.nativeLandChoice,entryContext);
+ const nativeContext={...entryContext,nativeLandChoice:review.nativeLandChoice};
+ if(!withNativeSubclassSpells&&requiresNativeSubclassSpells(nativeContext))throw new Error('Missing recorded new subclass spell review');
+ if(withNativeSubclassSpells)validateNativeSubclassSpells(review.nativeSubclassSpells,nativeContext);
+ if(!withNativeLandCantrip&&requiresNativeLandCantrip(nativeContext))throw new Error('Missing recorded Circle of the Land cantrip review');
+ if(withNativeLandCantrip)validateNativeLandCantrip(review.nativeLandCantrip,nativeContext);
 }
 
 export const reviewNeedsClassLearningFormat=review=>!!(review?.classLearning||review?.entry&&review.book);
@@ -258,6 +266,10 @@ function validateDraftCatalog(graph, entries, spellbook) {
     !owned.has(row.catalogId)||!isReviewedLegacySubclassCard(row.catalogId,entry))){
    throw new Error('Missing or changed new subclass spell source');
   }
+  if(isNativeLandCantripKey(row.sourceKey)&&(!recordedNativeLandCantrip(graph,row)||
+    !owned.has(row.catalogId)||!isReviewedLegacySubclassCard(row.catalogId,entry))){
+   throw new Error('Missing or changed Circle of the Land cantrip source');
+  }
  }
 }
 
@@ -316,6 +328,8 @@ export function normalizeDraftGraph(graph) {
     ...(review.legacySubclassSpells?{legacySubclassSpells:normalizePreparedReview(review.legacySubclassSpells)}:{}),
     ...(review.nativeSubclassChoice?{nativeSubclassChoice:{...review.nativeSubclassChoice,warnings:[...review.nativeSubclassChoice.warnings]}}:{}),
     ...(review.nativeSubclassSpells?{nativeSubclassSpells:normalizePreparedReview(review.nativeSubclassSpells)}:{}),
+    ...(review.nativeLandChoice?{nativeLandChoice:readNativeLandChoice(review.nativeLandChoice)}:{}),
+    ...(review.nativeLandCantrip?{nativeLandCantrip:normalizePreparedReview(review.nativeLandCantrip)}:{}),
     ...(review.classLearning?{classLearning:review.classLearning.map(({kind,choices,warnings,replaces})=>({kind,
      choices:choices.map(choice=>({...choice,warnings:[...choice.warnings].sort()}))
       .sort((a,b)=>compareKey(a.catalogId,b.catalogId)),warnings:[...warnings],...(replaces?{replaces:{...replaces}}:{})}))
@@ -325,10 +339,12 @@ export function normalizeDraftGraph(graph) {
 }
 
 function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArtificerSpecialty=false,
- withArtificerStep=false,withExpandedSpecialtySpells=false,withLegacySubclassSteps=false,withNativeSubclassSteps=false}={}) {
- if([8,9,10,11,12,13,14,15,16,17].includes(file?.schemaVersion)) {
+ withArtificerStep=false,withExpandedSpecialtySpells=false,withLegacySubclassSteps=false,withNativeSubclassSteps=false,
+ withNativeLandSteps=false}={}) {
+ if([8,9,10,11,12,13,14,15,16,17,18].includes(file?.schemaVersion)) {
   const rawGraph=file.classGraph??{};
-  const nativeSubclassSteps=file.schemaVersion===17,spellListAgreements=file.schemaVersion===15;
+  const nativeLandSteps=file.schemaVersion===18,spellListAgreements=file.schemaVersion===15;
+  const nativeSubclassSteps=file.schemaVersion===17||nativeLandSteps&&usesNativeSubclassSteps(rawGraph);
   const legacySubclassSteps=file.schemaVersion===16||nativeSubclassSteps&&usesLegacySubclassSteps(rawGraph);
   const canIncludeEarlierSpellHistory=spellListAgreements||legacySubclassSteps||nativeSubclassSteps;
   const expandedSpecialtySpells=file.schemaVersion===14||canIncludeEarlierSpellHistory&&usesExpandedSpecialtySpells(rawGraph);
@@ -351,7 +367,7 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
   const parsed=verifyEnvelope({app,schemaVersion:classSchemaVersion,game,classGraph},{
    withLearning:learning,withClassLearning:classLearning,withArtificerSpecialty:artificerSpecialty,
    withArtificerStep:artificerStep,withExpandedSpecialtySpells:expandedSpecialtySpells,
-   withLegacySubclassSteps:legacySubclassSteps,withNativeSubclassSteps:nativeSubclassSteps,
+   withLegacySubclassSteps:legacySubclassSteps,withNativeSubclassSteps:nativeSubclassSteps,withNativeLandSteps:nativeLandSteps,
   });
   const graph={...parsed.graph};
   if(hasAgreements)graph.spellAgreements=normalizeMulticlassSpellAgreements(file.spellAgreements,graph.spells);
@@ -391,6 +407,7 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
  if(usesExpandedSpecialtySpells(graph)!==withExpandedSpecialtySpells)throw new Error('Expanded specialty spells require draft v14');
  if(usesLegacySubclassSteps(graph)!==withLegacySubclassSteps)throw new Error('Legacy subclass spell steps require draft v16');
  if(usesNativeSubclassSteps(graph)!==withNativeSubclassSteps)throw new Error('Confirmed new subclass steps require draft v17');
+ if(usesNativeLandSteps(graph)!==withNativeLandSteps)throw new Error('Confirmed Circle of the Land steps require draft v18');
  const specialtySources=graph.spells.filter(row=>specialtySourceIdentity(row.sourceKey));
  if(specialtySources.some(row=>!withArtificerSpecialty||!isSpecialtySpellOrigin(row,graph))){
   throw new Error('Invalid specialty spell source');
@@ -506,7 +523,7 @@ export function multiclassTransferPackage(game,graph) {
  const {spellAgreements,arcaneRecoveries,...classGraph}=graph;
  const withLearning=graph.eventReviews?.some(({review})=>review.book);
  const withClassLearning=graph.eventReviews?.some(({review})=>reviewNeedsClassLearningFormat(review));
- const extendedVersion=usesNativeSubclassSteps(graph)?17:usesLegacySubclassSteps(graph)?16:usesSpellListAgreements(spellAgreements)?15:usesExpandedSpecialtySpells(graph)?14:
+ const extendedVersion=usesNativeLandSteps(graph)?18:usesNativeSubclassSteps(graph)?17:usesLegacySubclassSteps(graph)?16:usesSpellListAgreements(spellAgreements)?15:usesExpandedSpecialtySpells(graph)?14:
   usesArtificerSpecialtyStep(graph)?13:usesArtificerSpecialty(graph)?12:
   withClassLearning?11:arcaneRecoveries?.length?10:withLearning?9:spellAgreements?.length?8:null;
  const file=extendedVersion?

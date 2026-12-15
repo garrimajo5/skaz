@@ -3,6 +3,7 @@ import {alwaysPreparedOrigins} from './class-subclass-prepared.mjs';
 import {firstReviewedEntry,legacyClassRow,retiredLegacySpellIds} from './multiclass-legacy-evidence.mjs';
 import {isReviewedLegacySubclassCard,recordedSubclassGrant} from './multiclass-subclass-progression.mjs';
 import {recordedNativeSubclassGrant} from './multiclass-native-subclass.mjs';
+import {isNativeLandCantripKey,recordedNativeLandCantrip} from './multiclass-native-land.mjs';
 
 const preparedSourceKey='legacy-subclass-prepared';
 const learnedSourceKey='legacy-class-learned';
@@ -69,15 +70,19 @@ export function multiclassSpellSources(snapshot,graph) {
  const ledger=snapshot.advancement;
  const bound=legacyClassRow(ledger,graph),classKey=bound?.key;
  const cards=new Map(snapshot.spellbook.filter(row=>row.catalogId===row.entry?.id).map(row=>[row.catalogId,row]));
- const saved=graph.spells.map(row=>{
-  if(recordedNativeSubclassGrant(graph,row)&&isReviewedLegacySubclassCard(row.catalogId,cards.get(row.catalogId)?.entry)){
-   return {...row,nativeSubclassPrepared:true};
+ const saved=graph.spells.flatMap(row=>{
+  const card=cards.get(row.catalogId)?.entry;
+  if(isNativeLandCantripKey(row.sourceKey)){
+   return recordedNativeLandCantrip(graph,row)&&isReviewedLegacySubclassCard(row.catalogId,card)
+    ?[{...row,nativeLandCantrip:true}]:[];
   }
-  if(row.classKey===classKey&&recordedSubclassGrant(graph,row)&&
-    isReviewedLegacySubclassCard(row.catalogId,cards.get(row.catalogId)?.entry)){
-   return {...row,legacySubclassStepPrepared:true};
+  if(recordedNativeSubclassGrant(graph,row)&&isReviewedLegacySubclassCard(row.catalogId,card)){
+   return [{...row,nativeSubclassPrepared:true}];
   }
-  return row;
+  if(row.classKey===classKey&&recordedSubclassGrant(graph,row)&&isReviewedLegacySubclassCard(row.catalogId,card)){
+   return [{...row,legacySubclassStepPrepared:true}];
+  }
+  return [row];
  });
  if(!bound)return saved;
  const occupied=new Set(graph.spells.map(row=>JSON.stringify([row.catalogId,row.sourceKey])));

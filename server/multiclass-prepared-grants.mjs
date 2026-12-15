@@ -3,7 +3,7 @@ const fields=(value,keys)=>value!==null&&typeof value==='object'&&!Array.isArray
  Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
 
 /** Resolve each spell once and retain the reason for an incomplete automatic grant. */
-export function planPreparedSubclassGrants({subclassId,classKey,sourceKey,rules,spellbook,spells,reviewCard}) {
+export function planPreparedSubclassGrants({subclassId,classKey,sourceKey,rules,spellbook,spells,reviewCard,state='always-prepared'}) {
  if(!rules.length)return null;
  const owned=new Map(spellbook.map(row=>[row.catalogId,row.entry]));
  const addCards=[],addSources=[],grants=[],unavailable=[];
@@ -20,7 +20,7 @@ export function planPreparedSubclassGrants({subclassId,classKey,sourceKey,rules,
    continue;
   }
   if(!owned.has(catalogId))addCards.push(entry);
-  addSources.push({catalogId,sourceKey,classKey,state:'always-prepared'});
+  addSources.push({catalogId,sourceKey,classKey,state});
   grants.push({...rule,sourceKey});
  }
  return {addCards,addSources,review:{subclassId,grants,unavailable}};

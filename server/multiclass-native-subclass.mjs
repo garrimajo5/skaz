@@ -5,9 +5,11 @@ import {legacyClassRow} from './multiclass-legacy-evidence.mjs';
 import {subclassPreparedOrigins,subclassPreparedSource} from './class-subclass-prepared.mjs';
 import {isReviewedLegacySubclassCard} from './multiclass-subclass-progression.mjs';
 import {planPreparedSubclassGrants,validatePreparedSubclassGrants} from './multiclass-prepared-grants.mjs';
+import {landSelectionBefore,landSubclassId} from './multiclass-native-land.mjs';
 
 const subclasses=new Map([
  ['cleric-life',{classId:'cleric',proficiencies:['heavy-armor']}],
+ [landSubclassId,{classId:'druid',proficiencies:[]}],
  ['paladin-devotion',{classId:'paladin',proficiencies:[]}],
 ]);
 const prefix='class-subclass-v17-';
@@ -36,7 +38,7 @@ function subclassRule(classId) {
 export function chooseNativeSubclass(snapshot,graph,step,requested) {
  const classId=step?.classId,rule=subclassRule(classId);
  if(!rule){
-  if(requested!==undefined)throw new AppError(422,'Выбери подкласс подтверждённого Жреца или Паладина');
+  if(requested!==undefined)throw new AppError(422,'Выбери подкласс подтверждённого Жреца, Друида или Паладина');
   return null;
  }
  if(requested!==undefined&&requested!==rule.id)throw new AppError(422,'Подкласс не относится к выбранному классу');
@@ -84,22 +86,26 @@ export function validateNativeSubclassChoice(review,context={}) {
  }
 }
 
-function eligibleRules(origin,event,newClass){
+function eligibleRules(origin,event,newClass,graph,landChoice){
  if(!origin||!event||newClass?.confirmed!==1||event.classAfter>20||event.heroAfter>20||
    nativeSubclassLevel(newClass.classId,origin.subclassId)>event.classAfter)return [];
- const before=origin.eventKey===event.key?0:event.classBefore;
- return subclassPreparedOrigins(newClass.classId,origin.subclassId,event.classAfter,{tableId:null})
+ const land=origin.subclassId===landSubclassId;
+ const priorTerrain=land?landSelectionBefore(graph,event).landTerrainId:null;
+ const tableId=land?(landChoice?.landTerrainId??priorTerrain):null;
+ if(land&&(!tableId||event.classAfter<3))return [];
+ const before=origin.eventKey===event.key||land&&!priorTerrain?0:event.classBefore;
+ return subclassPreparedOrigins(newClass.classId,origin.subclassId,event.classAfter,{tableId})
   .filter(row=>row.threshold>before)
   .map(({catalogId,threshold})=>({catalogId,threshold,level:subclassPreparedSource(catalogId).spell.level}))
   .sort((left,right)=>left.catalogId<right.catalogId?-1:1);
 }
 
-export function planNativeSubclassSpells(snapshot,graph,event,lookup) {
+export function planNativeSubclassSpells(snapshot,graph,event,lookup,landChoice) {
  if(!Number.isSafeInteger(event?.heroAfter)||graph.classes.some(row=>row.confirmed!==1||!Number.isSafeInteger(row.level))||
    graph.classes.reduce((sum,row)=>sum+row.level,0)!==event.heroAfter)return null;
  const owner=graph.classes.find(row=>row.key===event.classKey);
  const origin=contextOrigin(graph,event,owner);
- const rules=eligibleRules(origin,event,owner);
+ const rules=eligibleRules(origin,event,owner,graph,landChoice);
  if(!rules.length)return null;
  return planPreparedSubclassGrants({subclassId:origin.subclassId,classKey:owner.key,sourceKey:sourceKey(owner.classId,event.classAfter),
   rules,spellbook:snapshot.spellbook,spells:graph.spells,reviewCard:({catalogId},owned)=>{
@@ -111,13 +117,13 @@ export function planNativeSubclassSpells(snapshot,graph,event,lookup) {
 export function requiresNativeSubclassSpells(context) {
  const {event,newClass}=context??{};
  if(!event||!newClass)return false;
- return eligibleRules(contextOrigin(context,event,newClass),event,newClass).length>0;
+ return eligibleRules(contextOrigin(context,event,newClass),event,newClass,context,context.nativeLandChoice).length>0;
 }
 
 export function validateNativeSubclassSpells(review,context={}) {
  const {event,newClass}=context,origin=contextOrigin(context,event,newClass);
  if(!event||!origin||!newClass)throw new Error('Missing multiclass subclass spell origin');
- const rules=eligibleRules(origin,event,newClass);
+ const rules=eligibleRules(origin,event,newClass,context,context.nativeLandChoice);
  validatePreparedSubclassGrants(review,{subclassId:origin.subclassId,sourceKey:sourceKey(newClass.classId,event.classAfter),rules});
 }
 

@@ -7,7 +7,8 @@ const SkazClassAdvancementTransport=(()=>{
  const boundedInteger=(value,minimum,maximum)=>Number.isSafeInteger(value)&&value>=minimum&&value<=maximum;
  const progressionStep=(step,minimum)=>boundedInteger(step?.before,minimum,19)&&step.after===step.before+1;
  const objectRecord=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
- const nativeSubclasses={'cleric-life':'cleric','paladin-devotion':'paladin'};
+ const nativeSubclasses={'cleric-life':'cleric','druid-land':'druid','paladin-devotion':'paladin'};
+ const landFields=['landCantripId','landTerrainId'];
  const isNativeSubclass=id=>typeof id==='string'&&Object.hasOwn(nativeSubclasses,id);
  function usableSpellPools(value) {
   return value===null||(
@@ -94,15 +95,36 @@ const SkazClassAdvancementTransport=(()=>{
    usablePreparedSubclassRows(review,row=>row.threshold===classLevel&&boundedInteger(row.level,1,9),true);
  }
 
- function usableNativeSubclassPlan(value,classId,requested){
-  if(value===undefined)return requested===undefined;
+ function usableNativeSubclassPlan(value,classId,requested,landChoice){
+  const explicitLand=landFields.some(field=>landChoice[field]!==undefined);
+  if(value===undefined)return requested===undefined&&!explicitLand;
   const compatible=id=>isNativeSubclass(id)&&nativeSubclasses[id]===classId;
   return boundedInteger(value?.minimumLevel,1,20)&&Array.isArray(value.options)&&value.options.length>0&&
    new Set(value.options).size===value.options.length&&value.options.every(compatible)&&
    (value.currentId===null||value.options.includes(value.currentId))&&
    value.selectedId===(requested??value.currentId)&&(value.selectedId===null||value.options.includes(value.selectedId))&&
    Array.isArray(value.warnings)&&value.warnings.every(hasText)&&
-   Array.isArray(value.proficiencies)&&value.proficiencies.every(hasText);
+   Array.isArray(value.proficiencies)&&value.proficiencies.every(hasText)&&
+   (value.land===undefined?!explicitLand:value.selectedId==='druid-land'&&usableLandPlan(value.land,landChoice));
+ }
+
+ function usableLandPlan(value,choice){
+  if(!objectRecord(value)||!Array.isArray(value.warnings)||!value.warnings.every(hasText))return false;
+  return [['landCantripId','cantrips'],['landTerrainId','terrains']].every(([field,list])=>
+   Array.isArray(value[list])&&value[list].length>0&&value[list].every(item=>hasText(item?.id))&&
+   (value[field]===null||value[list].some(item=>item.id===value[field]))&&
+   (choice[field]===undefined||value[field]===choice[field]));
+ }
+
+ function usableNativeLandCantrip(review,classId,level){
+  return review===undefined||classId==='druid'&&level>=2&&review?.subclassId==='druid-land'&&
+   usablePreparedSubclassRows(review,row=>row.threshold===2&&row.level===0,true)&&review.grants.length+review.unavailable.length===1;
+ }
+
+ function matchesLandChoice(receipt,request){
+  const fields=landFields.filter(field=>request[field]!==undefined);
+  return fields.length===0?receipt===undefined:objectRecord(receipt)&&Object.keys(receipt).length===fields.length&&
+   fields.every(field=>hasText(request[field])&&receipt[field]===request[field]);
  }
 
  function usableNativeSubclassSpells(review,classId,level){
@@ -154,7 +176,9 @@ const SkazClassAdvancementTransport=(()=>{
     !matchesBookReceipt(row,review.book,request.bookSelections)||
     !usableSpecialtySpells(review.specialtySpells,row.classId,receipt.classLevel,true)||
     !usableLegacySubclassSpells(review.legacySubclassSpells,row.classId,receipt.classLevel,kind)||
-    !usableNativeSubclassSpells(review.nativeSubclassSpells,row.classId,receipt.classLevel))return false;
+    !usableNativeSubclassSpells(review.nativeSubclassSpells,row.classId,receipt.classLevel)||
+    !usableNativeLandCantrip(review.nativeLandCantrip,row.classId,receipt.classLevel)||
+    !matchesLandChoice(review.nativeLandChoice,request)||review.nativeLandChoice!==undefined&&(kind!=='raise'||row.classId!=='druid'))return false;
   const native=isNativeSubclass(request.subclassId)?request.subclassId:undefined;
   const specialty=native===undefined?request.subclassId:undefined;
   if(!matchesSubclassStep(review.nativeSubclassChoice,native)||
@@ -224,7 +248,8 @@ const SkazClassAdvancementTransport=(()=>{
         usableLearningOptions(spellChoices.learning,plan)&&usableReplacementOptions(spellChoices.replacement,plan)&&
         usableSpecialtySpells(spellChoices.specialtySpells,plan.classId,classLevel.after)&&
         usableLegacySubclassSpells(spellChoices.legacySubclassSpells,plan.classId,classLevel.after,kind)&&
-        usableNativeSubclassSpells(spellChoices.nativeSubclassSpells,plan.classId,classLevel.after))){
+        usableNativeSubclassSpells(spellChoices.nativeSubclassSpells,plan.classId,classLevel.after)&&
+        usableNativeLandCantrip(spellChoices.nativeLandCantrip,plan.classId,classLevel.after))){
    return false;
   }
   return kind==='raise'?entry===null:usableEntry(entry,plan.classId);
@@ -280,8 +305,10 @@ const SkazClassAdvancementTransport=(()=>{
    },
    async multiclassPlan(expectedRevision, selection, abilityIncreases=null) {
     const {kind,classKey,classId,subclassId} = selection ?? {};
+    const landChoice=Object.fromEntries(landFields.filter(field=>selection?.[field]!==undefined).map(field=>[field,selection[field]]));
     if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0 ||
         !['raise','enter','manual'].includes(kind) ||
+        Object.values(landChoice).some(value=>kind!=='raise'||!hasText(value)) ||
         (subclassId!==undefined&&(!hasText(subclassId)||kind==='manual'||
           kind==='enter'&&(!isNativeSubclass(subclassId)||nativeSubclasses[subclassId]!==classId))) ||
         (kind === 'raise' && (!hasText(classKey) || classId !== undefined)) ||
@@ -296,7 +323,7 @@ const SkazClassAdvancementTransport=(()=>{
     const params = new URLSearchParams({version:'1', characterId:scope.characterId,
      expectedRevision:String(expectedRevision), kind,
      ...(kind === 'raise' ? {classKey} : kind === 'enter' ? {classId} : {}),
-     ...(serialized!==undefined?{abilityIncreases:serialized}:{}),...(subclassId!==undefined?{subclassId}:{})});
+     ...(serialized!==undefined?{abilityIncreases:serialized}:{}),...(subclassId!==undefined?{subclassId}:{}),...landChoice});
     const stillLatest = () => {
      if (order !== latestMulticlassRequest) {
       throw Object.assign(Error('Вариант повышения изменился.'), {superseded:true});
@@ -314,19 +341,20 @@ const SkazClassAdvancementTransport=(()=>{
     const {plan,selection:echo} = value;
     if (value.version !== 1 || value.characterId !== scope.characterId || value.revision !== expectedRevision ||
         echo?.kind !== kind || echo.classKey !== classKey || echo.classId !== classId||echo.subclassId!==subclassId||
-        JSON.stringify(value.abilityIncreases)!==serialized) {
+        landFields.some(field=>echo[field]!==landChoice[field])||JSON.stringify(value.abilityIncreases)!==serialized) {
      throw Error(incompletePlanMessage);
     }
     const native=isNativeSubclass(subclassId)?subclassId:undefined;
     if(!usableArtificerPlan(plan?.artificerSpecialty,plan?.classId,kind,native===undefined?subclassId:undefined)||
-      !usableNativeSubclassPlan(plan?.nativeSubclass,plan?.classId,native)){
+      !usableNativeSubclassPlan(plan?.nativeSubclass,plan?.classId,native,landChoice)){
      throw Error(incompletePlanMessage);
     }
     if (plan?.mode === 'manual' && hasText(plan.reason)) {
      if(plan.entry!==undefined&&(kind!=='enter'||!usableEntry(plan.entry,classId)))throw Error(incompletePlanMessage);
      if(plan.spellChoices!==undefined){
       if(!objectRecord(plan.spellChoices))throw Error(incompletePlanMessage);
-      const {preparation,bookChoice,bookOptions,learning,replacement,specialtySpells,legacySubclassSpells,nativeSubclassSpells}=plan.spellChoices;
+      const {preparation,bookChoice,bookOptions,learning,replacement,specialtySpells,legacySubclassSpells,
+       nativeSubclassSpells,nativeLandCantrip}=plan.spellChoices;
       const matchesClass=kind==='raise'?plan.classKey===classKey&&hasText(plan.classId):
        kind==='enter'&&plan.classKey===null&&plan.classId===classId;
       if(!matchesClass||plan.reason!=='constitution-unconfirmed'||
@@ -336,7 +364,8 @@ const SkazClassAdvancementTransport=(()=>{
         !usableReplacementOptions(replacement,plan)||!usableSpecialtySpells(specialtySpells,plan.classId,plan.classLevel.after)||
         !usableLegacySubclassSpells(legacySubclassSpells,plan.classId,plan.classLevel.after,kind)||
         !usableNativeSubclassSpells(nativeSubclassSpells,plan.classId,plan.classLevel.after)||
-        !(bookChoice||learning?.length||replacement||specialtySpells||legacySubclassSpells||nativeSubclassSpells)){
+        !usableNativeLandCantrip(nativeLandCantrip,plan.classId,plan.classLevel.after)||
+        !(bookChoice||learning?.length||replacement||specialtySpells||legacySubclassSpells||nativeSubclassSpells||nativeLandCantrip)){
         throw Error(incompletePlanMessage);
       }
      }

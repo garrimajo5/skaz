@@ -18,7 +18,7 @@ function confirmClass(input) {
  const explicit=Object.hasOwn(input??{},'subclassId');
  if(exact(input,['classId','level',...(explicit?['subclassId']:[])])&&canonical(input.classId)&&level(input.level)) {
   if(explicit&&isNativeSubclassId(input.subclassId)){
-   throw new AppError(422,'Выбери домен или клятву при входе или повышении этого класса');
+   throw new AppError(422,'Выбери домен, круг или клятву при входе или повышении этого класса');
   }
   if(explicit&&input.subclassId!==null&&
     (input.level===null||confirmedSubclassLevel(input.classId,input.subclassId)===null)){

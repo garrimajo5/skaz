@@ -14,6 +14,7 @@ import {usesArtificerSpecialty,usesArtificerSpecialtyStep} from './multiclass-su
 import {confirmSpecialtySpell,planSpecialtyPreparation,specialtySourceIdentity,usesExpandedSpecialtySpells} from './class-artificer-specialty-spells.mjs';
 import {confirmLegacySubclassSpell,isLegacySubclassStepKey,planLegacySubclassStep,usesLegacySubclassSteps} from './multiclass-subclass-progression.mjs';
 import {isNativeSubclassSourceKey,planNativeSubclassSpells,usesNativeSubclassSteps} from './multiclass-native-subclass.mjs';
+import {isNativeLandCantripKey,planNativeLandCantrip,usesNativeLandSteps} from './multiclass-native-land.mjs';
 import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassSpellSource,writeMulticlassSpellAgreement,writeMulticlassSlotBinding,replaceMulticlassBaseline,writeMulticlassRaise,readMulticlassRaiseReceipt,writeArcaneRecovery,readArcaneRecoveryReceipt} from './multiclass-profile-store.mjs';
 import {projectMulticlassPreview,projectMulticlassProfile} from './multiclass-preview.mjs';
 import {validateMulticlassLegacyLink,buildLegacyMulticlassGraph,legacyMulticlassClassKey,confirmedSingleClassKey,evidenceForLinkedLegacyRaise} from './multiclass-legacy-link.mjs';
@@ -216,11 +217,18 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       .map(entry=>({catalogId:entry.id,entry}))]};
   }
   function recordNativeSubclassLearning(current,graph,change,learning){
-    const planned=planNativeSubclassSpells(learningSnapshot(current,learning),graph,change.event,lookupSpellForAdvancement);
-    if(!planned)return;
-    graph.spells.push(...planned.addSources);
-    change.review.nativeSubclassSpells=planned.review;
-    learning.push(planned);
+    const landChoice=change.review.nativeLandChoice;
+    const steps=[
+      ['nativeSubclassSpells',snapshot=>planNativeSubclassSpells(snapshot,graph,change.event,lookupSpellForAdvancement,landChoice)],
+      ['nativeLandCantrip',snapshot=>planNativeLandCantrip(snapshot,graph,change.event,landChoice,lookupSpellForAdvancement)],
+    ];
+    for(const [field,plan] of steps){
+      const step=plan(learningSnapshot(current,learning));
+      if(!step)continue;
+      graph.spells.push(...step.addSources);
+      change.review[field]=step.review;
+      learning.push(step);
+    }
   }
   function verifyStoredClass(current,{sheet=current.characterSheet,stats=current.characterStats,
     spellbook=current.spellbook,graph}={}) {
@@ -578,7 +586,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             throw new AppError(409,'Сними источник специальности и добавь отдельную ручную отметку');
           }
           if((isLegacySubclassStepKey(sourceKey)||isNativeSubclassSourceKey(sourceKey))&&
-            payload.state!==null&&payload.state!=='always-prepared'){
+            payload.state!==null&&payload.state!=='always-prepared'||
+            isNativeLandCantripKey(sourceKey)&&payload.state!==null&&payload.state!=='known'){
             throw new AppError(409,'Сними источник подкласса и добавь отдельную ручную отметку');
           }
           if(payload.state!==null&&!current.spellbook.some(row=>row.catalogId===payload.catalogId)) {
@@ -682,7 +691,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           saveCharacterSheet(db,{characterId:id,sheet:change.characterSheet},payload.mutationId,id);
           writeEntities(db,change.state,viewId);
           markMulticlassStorage(db,{withEntry:true,splitLegacy:!!current.advancement,
-            withClassLearning:!!change.classLearning||!!change.learning,withNativeSubclassSteps:usesNativeSubclassSteps(nextGraph)});
+            withClassLearning:!!change.classLearning||!!change.learning,withNativeSubclassSteps:usesNativeSubclassSteps(nextGraph),
+            withNativeLandSteps:usesNativeLandSteps(nextGraph)});
           return change.state;
         },'multiclass-enter');
         return {...result,multiclassEntry:readMulticlassRaiseReceipt(db,payload.characterId,payload.mutationId)};
@@ -734,7 +744,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             withClassLearning:!!change.classLearning,withArtificerSpecialty:usesArtificerSpecialty(nextGraph),
             withArtificerStep:usesArtificerSpecialtyStep({eventReviews:[{review:change.review}]}),
             withExpandedSpecialtySpells:usesExpandedSpecialtySpells({...nextGraph,eventReviews:[{review:change.review}]}),
-            withLegacySubclassSteps:!!legacyStep,withNativeSubclassSteps:usesNativeSubclassSteps(nextGraph)});
+            withLegacySubclassSteps:!!legacyStep,withNativeSubclassSteps:usesNativeSubclassSteps(nextGraph),
+            withNativeLandSteps:usesNativeLandSteps(nextGraph)});
           return change.state;
         },'multiclass-raise');
         return {...result,multiclassRaise:readMulticlassRaiseReceipt(db,payload.characterId,payload.mutationId)};
@@ -940,7 +951,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             withArtificerSpecialty:usesArtificerSpecialty(classGraph),withArtificerStep:usesArtificerSpecialtyStep(classGraph),
             withExpandedSpecialtySpells:usesExpandedSpecialtySpells(classGraph),
             withSpellListAgreements:usesSpellListAgreements(classGraph.spellAgreements),
-            withLegacySubclassSteps:usesLegacySubclassSteps(classGraph),withNativeSubclassSteps:usesNativeSubclassSteps(classGraph)});
+            withLegacySubclassSteps:usesLegacySubclassSteps(classGraph),withNativeSubclassSteps:usesNativeSubclassSteps(classGraph),
+            withNativeLandSteps:usesNativeLandSteps(classGraph)});
         }
         return read().state;
       }, 'import-active',undefined,withArt?context=>personalArt.importCharacter({characterId:context.characterId,mutationId:request.mutationId,expectedRevisions:Object.fromEntries(parsed.art.map(entry=>[entry.catalogId,0])),bundle:request.file.personalArt}):undefined);

@@ -2308,9 +2308,7 @@ function nativeSubclassFixture(t){
  return {...fixture,characterId};
 }
 
-test('Life Domain at first Cleric level confirms training and spells through the protected transport',async t=>{
- const {store,view,db,after,characterId}=nativeSubclassFixture(t);
- const classId='cleric',subclassId='cleric-life';
+async function nativeSubclassTransport(t,{store,after,characterId}){
  const token=randomUUID().replaceAll('-','').repeat(2);
  const publicOrigin='https://native-subclass.invalid';
  const authenticate=value=>value===token?player:null;
@@ -2332,6 +2330,14 @@ test('Life Domain at first Cleric level confirms training and spells through the
   scope:{identity:player,viewId:windowName,characterId},isCurrent:()=>true,request:call,
  });
  t.after(()=>transport.destroy());
+ return {call,transport};
+}
+
+test('Life Domain at first Cleric level confirms training and spells through the protected transport',async t=>{
+ const fixture=nativeSubclassFixture(t);
+ const {view,db,characterId}=fixture;
+ const {call,transport}=await nativeSubclassTransport(t,fixture);
+ const classId='cleric',subclassId='cleric-life';
  const before=view.read(),selection={kind:'enter',classId};
  const pending=await transport.multiclassPlan(before.revision,selection);
  assert.deepEqual(pending.plan.nativeSubclass.warnings,['subclass-unconfirmed']);
@@ -2497,6 +2503,105 @@ test('skipping the oath allows manual advancement, and later confirmation grants
  assert.equal(next.multiclassProfile.spellSources.filter(row=>row.classKey===classKey).length,4);
  const restored=view.importActive(mutation(view,{destination:'new-campaign',file:view.exportActive('with-multiclass')}));
  assert.deepEqual(restored.multiclassProfile.spellSources,next.multiclassProfile.spellSources);
+});
+
+test('a new Circle of the Land grants its cantrip at Druid 2 and its chosen terrain spells at Druid 3 or later',async t=>{
+ const fixture=nativeSubclassFixture(t);
+ const {view,db,characterId}=fixture;
+ const {transport}=await nativeSubclassTransport(t,fixture);
+ const classId='druid',subclassId='druid-land';
+ const catalogId='srd51:2014:spell:druidcraft',landTerrainId='desert';
+ const entered=await transport.sendMulticlass(JSON.stringify(entryRequest(view,{classId,selections:[]})),'enter');
+ const classKey=entered.multiclassEntry.classKey;
+ const plan=async fields=>(await transport.multiclassPlan(view.read().revision,{kind:'raise',classKey,...fields})).plan;
+ const request=fields=>raiseRequest(view,{classKey,choice:{kind:'manual'},...fields});
+ const raise=fields=>transport.sendMulticlass(JSON.stringify(request(fields)),'raise');
+ const source=(snapshot,id)=>snapshot.multiclassProfile.spellSources.find(row=>row.classKey===classKey&&row.catalogId===id);
+ const cast=(snapshot,id,ritual=false)=>view.multiclassCastPlan({version:1,characterId,expectedRevision:snapshot.revision,
+  catalogId:id,sourceKey:source(snapshot,id).sourceKey,ritual});
+ const pending=await plan({});
+ assert.equal(pending.nativeSubclass.minimumLevel,2);
+ assert.deepEqual(pending.nativeSubclass.warnings,['subclass-unconfirmed']);
+ await assert.rejects(plan({landCantripId:catalogId}),{status:422});
+ const second=await plan({subclassId,landCantripId:catalogId});
+ assert.equal(second.nativeSubclass.land.landCantripId,catalogId);
+ assert.ok(second.nativeSubclass.land.terrains.some(row=>row.id===landTerrainId));
+ assert.deepEqual(second.spellChoices.nativeLandCantrip.grants.map(({catalogId,threshold,level})=>({catalogId,threshold,level})),
+  [{catalogId,threshold:2,level:0}]);
+ assert.equal(second.spellChoices.nativeSubclassSpells,undefined);
+
+ const gained=await raise({subclassId,landCantripId:catalogId});
+ assert.equal(gained.multiclassRaise.classLevel,2);
+ assert.deepEqual(gained.multiclassRaise.review.nativeLandCantrip,second.spellChoices.nativeLandCantrip);
+ assert.equal(marker(db).version,32);
+ assert.equal(source(gained,catalogId).state,'known');
+ assert.equal(source(gained,catalogId).nativeLandCantrip,true);
+ assert.equal(cast(gained,catalogId).plan.mode,'cantrip');
+ assert.equal(cast(gained,catalogId).source.ability,'wis');
+ const wizard=view.raiseMulticlass(raiseRequest(view,{classKey:'profile-wizard',choice:{kind:'manual'}}));
+ assert.equal(wizard.multiclassRaise.review.nativeSubclassSpells,undefined);
+ assert.ok(source(wizard,catalogId));
+
+ const third=await plan({});
+ assert.deepEqual(third.nativeSubclass.land.warnings,['land-terrain-unconfirmed']);
+ assert.equal(third.spellChoices.nativeSubclassSpells,undefined);
+ await raise({});
+ const fourth=await plan({landTerrainId});
+ assert.equal(fourth.spellChoices.preparation.after.druid.alwaysPrepared,2);
+ assert.equal(fourth.spellChoices.preparation.after.druid.ordinaryPrepared,0);
+ assert.equal(fourth.spellChoices.nativeLandCantrip,undefined);
+ const command=request({landTerrainId});
+ const learned=await transport.sendMulticlass(JSON.stringify(command),'raise');
+ assert.deepEqual(learned.multiclassRaise.review.nativeLandChoice,{landTerrainId});
+ assert.deepEqual(learned.multiclassRaise.review.nativeSubclassSpells,fourth.spellChoices.nativeSubclassSpells);
+ assert.deepEqual(learned.multiclassRaise.review.nativeSubclassSpells.grants.map(row=>[row.catalogId,row.threshold]),
+  [['srd51:2014:spell:blur',3],['srd51:2014:spell:silence',3]]);
+ assert.equal(cast(learned,'srd51:2014:spell:silence',true).plan.mode,'ritual');
+ assert.equal(cast(learned,'srd51:2014:spell:silence',true).source.ability,'wis');
+ const repeat=await transport.sendMulticlass(JSON.stringify(command),'raise');
+ assert.equal(repeat.replayed,true);
+ assert.deepEqual(repeat.multiclassRaise,learned.multiclassRaise);
+ await assert.rejects(plan({landTerrainId:'coast'}),{status:409});
+ const fifth=await plan({});
+ assert.equal(fifth.spellChoices.preparation.after.druid.alwaysPrepared,4);
+ assert.deepEqual(fifth.spellChoices.nativeSubclassSpells.grants.map(row=>row.threshold),[5,5]);
+ const saved=await raise({});
+
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,18);
+ for(const change of [
+  data=>data.schemaVersion=17,
+  data=>delete data.classGraph.eventReviews.find(row=>row.review.nativeLandCantrip).review.nativeLandCantrip,
+  data=>delete data.classGraph.eventReviews.find(row=>row.review.nativeLandChoice?.landTerrainId).review.nativeLandChoice,
+  data=>data.classGraph.spells.find(row=>row.catalogId===catalogId).state='always-prepared',
+ ]){
+  const modified=structuredClone(file);
+  change(modified);
+  assert.throws(()=>parseMulticlassTransfer(modified),{status:422});
+ }
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(restored.multiclassProfile.spellSources,saved.multiclassProfile.spellSources);
+ assert.equal(view.exportActive('with-multiclass').schemaVersion,18);
+});
+
+test('late Circle of the Land confirmation credits both distinct choices once without requiring either',t=>{
+ const {view,characterId}=nativeSubclassFixture(t);
+ const classKey=view.enterMulticlass(entryRequest(view,{classId:'druid',selections:[]})).multiclassEntry.classKey;
+ const raise=fields=>view.raiseMulticlass(raiseRequest(view,{classKey,choice:{kind:'manual'},...fields}));
+ raise({});
+ raise({});
+ assert.equal(view.exportActive('with-multiclass').schemaVersion,6);
+ const selection={subclassId:'druid-land',landCantripId:'srd51:2014:spell:guidance',landTerrainId:'grassland'};
+ const forecast=view.multiclassPlan({characterId,expectedRevision:view.read().revision,selection:{kind:'raise',classKey,...selection}}).plan;
+ assert.equal(forecast.spellChoices.nativeLandCantrip.grants.length,1);
+ assert.equal(forecast.spellChoices.nativeSubclassSpells.grants.length,2);
+ const saved=raise(selection);
+ assert.deepEqual(saved.multiclassRaise.review.nativeLandCantrip,forecast.spellChoices.nativeLandCantrip);
+ assert.deepEqual(saved.multiclassRaise.review.nativeSubclassSpells,forecast.spellChoices.nativeSubclassSpells);
+ const next=raise(selection);
+ assert.equal(next.multiclassRaise.review.nativeLandCantrip,undefined);
+ assert.ok(next.multiclassRaise.review.nativeSubclassSpells.grants.every(row=>row.threshold===5));
+ assert.equal(next.multiclassProfile.spellSources.filter(row=>row.nativeLandCantrip).length,1);
 });
 
 test('the Desert Circle keeps its off-list ritual, own ability and preparation after a class split and transfer',t=>{
