@@ -6,6 +6,7 @@ import {AppError} from './state.mjs';
 import {readCharacterSheet,saveCharacterSheet} from './character-sheet.mjs';
 import {readInventory,changeCharges} from './inventory.mjs';
 import {validClassSpellSource} from './multiclass-casting.mjs';
+import {BOOK_RITUAL_GRANT} from './multiclass-pact-rituals.mjs';
 
 const exact=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
 const fail=message=>{throw new AppError(422,message);};
@@ -16,7 +17,7 @@ export function validateResourceCommand(input){
  if(Object.hasOwn(input,'targetMutationId')&&(!id(input.targetMutationId)||input.targetMutationId===input.mutationId))fail('Неверная цель отмены');
  const r=input.resource;
  if(!r||!['cast','health','hp','slot','inspiration','counter','charges','note'].includes(r.kind))fail('Неизвестный ресурс');
- const keys=r.kind==='note'?['kind','text','at','time']:r.kind==='cast'?['kind','operation',r.operation==='restore'?'receipt':'command',...(r.operation==='cast'&&Object.hasOwn(r,'classSource')?['classSource']:[])]:r.kind==='health'?['kind','operation','temporaryBefore','concentrationBefore',...(Object.hasOwn(r,'checksBefore')?['checksBefore']:[]),...(Object.hasOwn(r,'deathBefore')?['deathBefore']:[]),...(['pass','fail'].includes(r.operation)?['checkId']:[]),...(r.operation==='restore'?['hpAfter','tempAfter','concentrationAfter',...(Object.hasOwn(r,'checksBefore')?['checksAfter']:[]),...(Object.hasOwn(r,'deathBefore')?['deathAfter']:[])]:[])]:r.kind==='slot'?['kind','level']:r.kind==='counter'?['kind','counterId']:r.kind==='charges'?['kind','catalogId','unit',...(Object.hasOwn(r,'agreement')?['agreement']:[])]:['kind'];
+ const keys=r.kind==='note'?['kind','text','at','time']:r.kind==='cast'?['kind','operation',r.operation==='restore'?'receipt':'command',...(r.operation==='cast'&&Object.hasOwn(r,'classSource')?['classSource']:[]),...(r.operation==='cast'&&Object.hasOwn(r,'ritualGrant')?['ritualGrant']:[]),...(r.operation==='cast'&&Object.hasOwn(r,'bookInHand')?['bookInHand']:[])]:r.kind==='health'?['kind','operation','temporaryBefore','concentrationBefore',...(Object.hasOwn(r,'checksBefore')?['checksBefore']:[]),...(Object.hasOwn(r,'deathBefore')?['deathBefore']:[]),...(['pass','fail'].includes(r.operation)?['checkId']:[]),...(r.operation==='restore'?['hpAfter','tempAfter','concentrationAfter',...(Object.hasOwn(r,'checksBefore')?['checksAfter']:[]),...(Object.hasOwn(r,'deathBefore')?['deathAfter']:[])]:[])]:r.kind==='slot'?['kind','level']:r.kind==='counter'?['kind','counterId']:r.kind==='charges'?['kind','catalogId','unit',...(Object.hasOwn(r,'agreement')?['agreement']:[])]:['kind'];
  if(!exact(r,keys))fail('Неверные поля ресурса');
  if(r.kind==='note'){
   if(input.delta!==1||input.maximum!==PersonalNote.maxCount||input.targetMutationId)fail('Неверная команда личной заметки');
@@ -26,6 +27,10 @@ export function validateResourceCommand(input){
  if(r.kind==='cast'&&(Object.hasOwn(r,'classSource')||r.command?.cost?.kind==='ritual')&&!validClassSpellSource(r.classSource)) {
   fail('Нужен подтверждённый классовый источник');
  }
+ if(r.kind==='cast'&&Object.hasOwn(r,'ritualGrant')&&
+   (r.command?.cost?.kind!=='ritual'||r.ritualGrant!==BOOK_RITUAL_GRANT))fail('Неизвестный источник ритуала');
+ if(r.kind==='cast'&&Object.hasOwn(r,'bookInHand')&&
+   (r.ritualGrant!==BOOK_RITUAL_GRANT||typeof r.bookInHand!=='boolean'))fail('Укажи наличие Книги теней для ритуала');
  if(r.kind==='health'&&([r.concentrationBefore,...(r.operation==='restore'?[r.concentrationAfter]:[])].some(c=>c!==null&&(typeof c!=='string'||!c.trim()||c.length>200))||!['damage','heal','temporary','restore','pass','fail','critical-damage','death-success','death-failure','death-1','death-20','death-stabilize'].includes(r.operation)||!Number.isSafeInteger(r.temporaryBefore)||r.temporaryBefore<0||r.temporaryBefore>9999||input.delta<0||r.operation==='restore'&&!input.targetMutationId))fail('Неверная операция здоровья');
  if(r.kind==='health'&&Object.hasOwn(r,'checksBefore'))for(const entries of [r.checksBefore,...(r.operation==='restore'?[r.checksAfter]:[])])if(!Array.isArray(entries)||entries.length>100)fail('Неверный список проверок');
  if(r.kind==='health'&&['pass','fail'].includes(r.operation)&&(!id(r.checkId)||input.delta!==1||!Object.hasOwn(r,'checksBefore')))fail('Неверное решение проверки');
@@ -58,7 +63,7 @@ export function resourceBalance(db,current,resource){
 }
 // Caller owns the transaction and durable mutation receipt. Never reorder or sum
 // operations: clamped HP changes do not commute, and absolute edits must conflict.
-export function applyResourceCommand(db,current,payload,mutationId,writeState){
+export function applyResourceCommand(db,current,payload,mutationId,writeState,{ritualEntry}={}){
  if(Object.keys(payload.context).some(k=>payload.context[k]!==current.context[k]))throw new AppError(409,'Активная игра изменилась');
  const balance=resourceBalance(db,current,payload.resource);
  if(balance.value!==payload.before||balance.maximum!==payload.maximum)throw new AppError(409,'Остаток или максимум ресурса изменился. Нужна сверка очереди');
@@ -69,7 +74,7 @@ export function applyResourceCommand(db,current,payload,mutationId,writeState){
   writeState(next);
   return {state:next,after:notes.length,title:balance.title,label:balance.title};
  }
- if(payload.resource.kind==='cast')return applyCasting(db,current,payload,mutationId,writeState);
+ if(payload.resource.kind==='cast')return applyCasting(db,current,payload,mutationId,writeState,ritualEntry);
  if(payload.resource.kind==='charges'){
   const {catalogId,unit,agreement}=payload.resource;
   try{

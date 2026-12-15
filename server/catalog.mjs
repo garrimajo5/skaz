@@ -262,6 +262,11 @@ export function reviewedFeatReferences() {
   return [...reviewedCatalogBundle().byId.values()].filter(entry => entry.mechanic?.category === 'feat').map(entry => structuredClone(entry));
 }
 
+export function reviewedCatalogRitual(catalogId) {
+  const entry=reviewedCatalogBundle().byId.get(catalogId);
+  return entry?.kind==='spell'&&entry.spell.ritual===true ? structuredClone(entry) : null;
+}
+
 export function isReviewedCatalogEntry(entry) {
   const {byId, upgrades} = reviewedCatalogBundle();
   const current = byId.get(entry?.id);

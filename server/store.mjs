@@ -391,12 +391,13 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const saved=mutate(request,hash,payload.targetMutationId?'Отмена изменения ресурса':label,()=>{
         if(payload.targetMutationId){const inverse=inverseResource(db,read(),payload.targetMutationId);if(['delta','before','maximum'].some(k=>payload[k]!==inverse[k])||JSON.stringify(payload.resource)!==JSON.stringify(inverse.resource))throw new AppError(409,'Отмена не соответствует исходной операции');}
         const current=read(),resource=payload.resource;
-        let castingOrigin;
+        let verified;
         if(resource.kind==='cast'&&Object.hasOwn(resource,'classSource')) {
           if(!multiclassWrites||!userId)throw new AppError(403,'Подтверждённое сотворение мультикласса недоступно');
-          castingOrigin=verifyMulticlassCast(current,readMulticlassGraph(db,current.context.characterId),resource);
+          verified=verifyMulticlassCast(current,readMulticlassGraph(db,current.context.characterId),resource);
         }
-        const result=applyResourceCommand(db,current,payload,request.mutationId,next=>writeEntities(db,next,viewId));
+        const castingOrigin=verified?.origin;
+        const result=applyResourceCommand(db,current,payload,request.mutationId,next=>writeEntities(db,next,viewId),verified);
         recordResource(db,request.mutationId,{...payload,title:result.title,...(castingOrigin?{castingOrigin}:{}),...(Object.hasOwn(result,'chargeAgreementAfter')?{chargeAgreementAfter:result.chargeAgreementAfter}:{}),...(result.casting?{casting:result.casting}:{}),...(result.health?{tempAfter:result.health.tempHp,concentrationAfter:result.health.concentration,...(result.health.deathSaves?{deathAfter:result.health.deathSaves}:{}),...(result.health.concentrationChecks?{checksAfter:result.health.concentrationChecks}:{})}:{})},result.after,payload.targetMutationId||null);
         return result.state;
       },'resource',()=>payload.resource.kind!=='note'&&independentResourcesSince(db,request.expectedRevision,payload));
