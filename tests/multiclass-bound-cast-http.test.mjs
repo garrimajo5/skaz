@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import Casting from '../client/casting.js';
 import { createApp } from '../server/app.mjs';
 import { isReviewedCatalogEntry } from '../server/catalog.mjs';
+import { previewClassSpellSourceStats } from '../server/multiclass-spell-origin.mjs';
 import { openStore } from '../server/store.mjs';
 import { templateStats } from '../server/character-stats.mjs';
 import { multiclassTransferPackage } from '../server/multiclass-transfer.mjs';
@@ -248,6 +249,40 @@ test('protected casts and rests use independent pools through the ordinary resou
       ritual:{extraMinutes:10,cost:{kind:'ritual',level:1}}});
     assert.equal(quote.source.ability,'int');
     const card=before.spellbook.find(row=>row.catalogId===catalogId).entry;
+    const ritualClasses=[
+      {key:'class-bard',classId:'bard',level:2,confirmed:1},
+      {key:'class-cleric',classId:'cleric',level:3,confirmed:1},
+      {key:'class-druid',classId:'druid',level:4,confirmed:1},
+      {key:'class-paladin',classId:'paladin',level:2,confirmed:1},
+    ];
+    const abilityScores={cha:16,wis:18};
+    const matrix=[
+      ['bard','known','cha',15],
+      ['bard','book',null,null],
+      ['cleric','known',null,null],
+      ['cleric','prepared','wis',16],
+      ['cleric','always-prepared','wis',16],
+      ['druid','known',null,null],
+      ['druid','prepared','wis',16],
+      ['druid','book',null,null],
+      ['paladin','prepared',null,null],
+    ];
+    for(const [classId,state,ability,dc] of matrix){
+      const selection={classes:ritualClasses,characterLevel:11,catalogId,sourceKey:'source-check',ritual:true,
+        sources:[{key:'source-check',classKey:'class-'+classId,catalogId,state,confirmed:1},
+          {key:'other-class',classKey:'class-cleric',catalogId,state:'prepared',confirmed:1}]};
+      const forecast=previewClassSpellCastCosts({...selection,spellEntry:card});
+      const stats=previewClassSpellSourceStats({...selection,abilityScores});
+      if(!ability){
+        assert.equal(forecast.mode,'manual',classId+' '+state);
+        assert.equal(stats,null);
+      }else{
+        assert.equal(forecast.mode,'ritual',classId+' '+state);
+        assert.deepEqual(forecast.ritual,{extraMinutes:10,cost:{kind:'ritual',level:1}});
+        assert.equal(stats.ability,ability);
+        assert.equal(stats.dc,dc);
+      }
+    }
     assert.equal(previewClassSpellCastCosts({classes,characterLevel:6,sourceKey,ritual:true,
       sources:[{key:sourceKey,classKey:'class-wizard',catalogId,state:'book',confirmed:1}],
       spellEntry:{...card,text:card.text+' Личная редакция.'}}).notice,'spell-card-unconfirmed');

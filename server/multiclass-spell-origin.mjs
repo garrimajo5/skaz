@@ -2,9 +2,13 @@ import ProfileRules from '../client/profile-rules.js';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
 
 const castableStates=new Set(['known','prepared','always-prepared']);
+const preparedRitualStates=new Set(['prepared','always-prepared']);
 const ritualStates=new Map([
  ['wizard',new Set(['book','known','prepared'])],
- ['artificer',new Set(['prepared','always-prepared'])],
+ ['bard',new Set(['known'])],
+ ['artificer',preparedRitualStates],
+ ['cleric',preparedRitualStates],
+ ['druid',preparedRitualStates],
 ]);
 const isKey=value=>typeof value==='string'&&Boolean(value.trim());
 const uniqueKeys=rows=>new Set(rows.map(row=>row.key)).size===rows.length;
