@@ -87,6 +87,7 @@ test('M01 and M02 separate ordinary preparation, always-prepared sources and new
   source('thunderwave',1,'artisan','always-prepared'),source('guidance',0,'artisan'),
   source('shield',1,'mage'),source('shield',1,'mage'),source('fireball',3,'mage'),
   source('telekinesis',5,'mage'),source('feather-fall',1,'mage','book'),
+  source('magic-missile',1,'mage','known'),source('detect-magic',1,'artisan','known'),
   {catalogId:'manual:spell',spellLevel:null,classKey:null,state:'prepared'},
  ];
  const input={classes,intelligence:16,constitution:15,spellSources};
