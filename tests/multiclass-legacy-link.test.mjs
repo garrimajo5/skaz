@@ -1536,6 +1536,117 @@ test('Magical Secrets give Bard rituals an independent Charisma source and disti
  assert.equal((await quote(additional,keys.wizard)).source.ability,'int');
 });
 
+test('a recorded Mystic Arcanum uses only its own counter and recovers after a long rest',async t=>{
+ const {store,view,context,after}=configure(t,{legacy:false});
+ const {characterId}=context;
+ const pact={id:'pact-fifth',name:'Договор',current:2,max:3};
+ const shared={id:'shared-first',name:'Общие',current:1,max:2};
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'warlock',level:10,counters:[pact,shared]}}));
+ view.saveCharacterStats(mutation(view,{characterId,stats:{...templateStats,
+  abilities:{...templateStats.abilities,int:14,cha:18}}}));
+ const plan=previewClassLevel({classId:'warlock',fromLevel:10,toLevel:11,constitution:14});
+ const catalogId=spellChoiceOptions('warlock',11,'mystic-arcanum')[0].spellId;
+ view.advanceCharacter(mutation(view,{characterId,classId:'warlock',fromLevel:10,hpMethod:'fixed',hpRoll:null,
+  choices:{'warlock:11:mystic-arcanum':[catalogId],
+   'warlock:11:known-spells':[spellChoiceOptions('warlock',11,'known-spells')[0].spellId]},
+  reviewedFeatures:plan.requiresFeatureReview}));
+ view.linkMulticlass(mutation(view,{version:1,characterId,classId:'warlock',confirmed:true}));
+ view.enterMulticlass(entryRequest(view,{classId:'wizard',selections:[]}));
+ for(const row of [{pool:'shared',circle:1,counterId:shared.id},{pool:'pact',circle:5,counterId:pact.id}]){
+  view.bindMulticlassSlot(mutation(view,{version:1,characterId,...row}));
+ }
+ const before=view.read(),grant=before.multiclassProfile.arcanumGrants[0];
+ const {sourceKey,counterId}=grant;
+ assert.deepEqual(grant,{catalogId,sourceKey:'legacy-warlock-arcanum',classKey:'legacy-warlock',grant:'mystic-arcanum',
+  circle:6,counterId:'class-warlock-arcanum-6',remaining:1});
+
+ const token=randomUUID().replaceAll('-','').repeat(2);
+ const authenticate=value=>value===token?player:null,publicOrigin='https://multiclass-arcanum.invalid';
+ const app=createApp(store,{publicOrigin,individualWrites:true,classAdvancement:true,
+  sessions:{authenticate,check:authenticate,login(){},logout(){}}});
+ await new Promise((resolve,reject)=>{
+  app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+ });
+ after.push(async()=>{
+  app.closeAllConnections();
+  await new Promise(resolve=>app.close(resolve));
+ });
+ const call=(path,body)=>fetch('http://127.0.0.1:'+app.address().port+'/api/resources/'+path,{
+  method:body?'POST':'GET',...(body?{body:JSON.stringify(body)}:{}),
+  headers:{Origin:publicOrigin,'Content-Type':'application/json','X-Skaz-View':windowName,'X-Skaz-Identity':player,
+   'X-Skaz-Client':'local-v1',Cookie:'__Host-skaz-session='+token},
+ });
+ const quote=async(extra={mode:'arcanum'})=>{
+  const snapshot=view.read();
+  const response=await call('multiclass-cast?'+new URLSearchParams({version:'1',
+   characterId:snapshot.context.characterId,expectedRevision:String(snapshot.revision),catalogId,sourceKey,...extra}));
+  assert.equal(response.status,200,await response.clone().text());
+  return response.json();
+ };
+ const selected=await quote();
+ const cost={kind:'counter',counterId,level:6};
+ assert.equal(selected.plan.mode,'arcanum');
+ assert.equal(selected.source.ability,'cha');
+ assert.deepEqual(selected.plan.options,[{pool:'arcanum',circle:6,maximum:1,remaining:1,
+  rest:'long-rest',counterId,cost,availability:'available'}]);
+ assert.equal((await quote({})).plan.mode,'manual');
+ assert.equal((await quote({mode:'arcanum',catalogId:'srd51:2014:spell:hex'})).plan.mode,'manual');
+
+ const cast=(snapshot,castCost,arcanum=true)=>{
+  const prepared=Casting.prepare(snapshot,catalogId,castCost);
+  return mutation(view,{context:snapshot.context,resource:{kind:'cast',operation:'cast',command:prepared,
+   classSource:sourceKey,...(arcanum?{arcanum:true}:{})},delta:1,before:prepared.before,maximum:prepared.maximum});
+ };
+ assert.equal((await call('change',cast(before,cost,false))).status,409);
+ assert.equal((await call('change',cast(before,{...cost,counterId:pact.id}))).status,409);
+ assert.equal((await call('change',cast(before,{...cost,level:7}))).status,409);
+ assert.deepEqual(view.read(),before);
+ const command=cast(before,cost);
+ const response=await call('change',command);
+ assert.equal(response.status,200,await response.clone().text());
+ const saved=await response.json();
+ assert.deepEqual(saved.resourceReceipt.castingOrigin,{source:selected.source,pool:'arcanum',circle:6,mode:'arcanum'});
+ assert.equal(saved.multiclassProfile.arcanumGrants[0].remaining,0);
+ assert.equal((await quote()).plan.options[0].availability,'spent');
+ const replay=await (await call('change',command)).json();
+ assert.equal(replay.replayed,true);
+ assert.deepEqual(replay.resourceReceipt,saved.resourceReceipt);
+ view.undoResource(mutation(view,{characterId,targetMutationId:command.mutationId}));
+ assert.deepEqual(view.read().characterSheet.counters,before.characterSheet.counters);
+ assert.equal((await call('change',cast(view.read(),cost))).status,200);
+
+ const rest=async restKind=>{
+  const response=await call('multiclass-rest',mutation(view,{version:1,characterId,rest:restKind}));
+  assert.equal(response.status,200,await response.clone().text());
+  return response.json();
+ };
+ const short=await rest('short-rest');
+ assert.deepEqual(short.multiclassRest.changes,[{counterId:pact.id,before:2,after:3}]);
+ assert.equal(short.multiclassProfile.arcanumGrants[0].remaining,0);
+ const long=await rest('long-rest');
+ assert.deepEqual(long.multiclassRest.changes,[{counterId:shared.id,before:1,after:2},{counterId,before:0,after:1}]);
+ assert.equal((await quote()).plan.options[0].remaining,1);
+
+ view.changeCharacterCounter(mutation(view,{characterId,counterId,delta:1}));
+ const exceptional=(await quote()).plan.options[0];
+ assert.equal(exceptional.remaining,null);
+ assert.equal(exceptional.cost,null);
+ const manual=await rest('long-rest');
+ assert.deepEqual(manual.multiclassRest.changes,[]);
+ assert.equal(manual.characterSheet.counters.find(row=>row.id===counterId).current,2);
+ view.changeCharacterCounter(mutation(view,{characterId,counterId,delta:-1}));
+
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,7);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(restored.multiclassProfile.arcanumGrants,[grant]);
+ assert.deepEqual((await quote()).source,selected.source);
+ const raised=view.raiseMulticlass(raiseRequest(view,{classKey:'legacy-warlock',choice:{kind:'manual'}}));
+ assert.equal(raised.multiclassProfile.arcanumGrants,undefined);
+ assert.equal((await quote()).plan.mode,'manual');
+});
+
 test('a linked Warlock 4 ledger does not prove which invocation will be available at Warlock 5',t=>{
  const {view,context}=legacyWarlock(t,'blade',4);
  const before=view.read(),classKey='legacy-warlock';
