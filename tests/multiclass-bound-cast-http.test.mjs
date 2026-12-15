@@ -526,4 +526,79 @@ test('protected casts and rests use independent pools through the ordinary resou
       assert.deepEqual(reader.forUser(ownerId,'synthetic-slot-window').exportActive('with-multiclass').arcaneRecoveries,[record,override,permitted]);
     }finally{reader.close();}
   });
+
+  await t.test('Warlock 4 to 5 moves one confirmed Pact counter to circle three and preserves spent slots',async()=>{
+    const game=structuredClone(portable.game);
+    game.characterSheet.level=7;
+    game.characterSheet.counters.find(row=>row.id==='pact-second').current=1;
+    const graph={...portable.classGraph,classes:portable.classGraph.classes.map(row=>
+      row.classId==='warlock'?{...row,level:4}:row),slotBindings:bindings};
+    const initial=multiclassTransferPackage(game,graph);
+    const imported=view.importActive(command(view,{destination:'new-campaign',file:initial}));
+    const hero=imported.context.characterId;
+    const operation='class-advancement/multiclass-slot-binding';
+    const bind=fields=>command(view,{version:1,characterId:hero,pool:'pact',...fields});
+    const migrate=(fields={})=>bind({previousCircle:2,circle:3,counterId:'pact-second',preserveSpent:true,...fields});
+    const pending=migrate();
+    assert.equal((await request(operation,pending)).status,409);
+    const raise=command(view,{version:1,characterId:hero,classKey:'class-warlock',
+      hitPoints:{kind:'fixed'},choice:{kind:'manual'},reviewedManually:true});
+    const response=await request('class-advancement/multiclass-raise',raise);
+    assert.equal(response.status,200,await response.clone().text());
+    const raised=await response.json();
+    assert.equal(raised.multiclassRaise.classLevel,5);
+    assert.equal(raised.characterSheet.level,8);
+    assert.deepEqual(raised.characterSheet.counters,imported.characterSheet.counters);
+    assert.deepEqual(raised.multiclassProfile.slotWarnings,
+      [{pool:'pact',circle:2,counterId:'pact-second',code:'slot-not-in-current-pool'}]);
+    assert.equal((await request(operation,pending)).status,409);
+    assert.equal((await request(operation,migrate({previousCircle:1}))).status,409);
+    assert.equal((await request(operation,migrate({previousCircle:3}))).status,422);
+    assert.equal((await request(operation,migrate({pool:'shared'}))).status,422);
+
+    assert.equal((await request(operation,bind({circle:3,counterId:'other-feature'}))).status,200);
+    const occupied=view.read();
+    assert.equal((await request(operation,migrate())).status,409);
+    assert.deepEqual(view.read(),occupied);
+    assert.equal((await request(operation,bind({circle:3,counterId:null}))).status,200);
+
+    const before=view.read(),move=migrate();
+    const quote=async()=>{
+      const reply=await request('multiclass-cast?'+new URLSearchParams({version:'1',
+        characterId:hero,expectedRevision:String(view.read().revision),catalogId:wizard.id,sourceKey:'source-wizard'}));
+      assert.equal(reply.status,200,await reply.clone().text());
+      return (await reply.json()).plan.options.find(row=>row.pool==='pact');
+    };
+    assert.deepEqual([(await quote()).circle,(await quote()).cost],[3,null]);
+    assert.equal((await request(operation,move,otherId)).status,409);
+    sqlite.exec("CREATE TRIGGER stop_pact_move BEFORE INSERT ON user_changes BEGIN SELECT RAISE(ABORT,'synthetic Pact circle move failure'); END");
+    assert.equal((await request(operation,move)).status,500);
+    assert.deepEqual(view.read(),before);
+    sqlite.exec('DROP TRIGGER stop_pact_move');
+
+    const moved=await request(operation,move);
+    assert.equal(moved.status,200,await moved.clone().text());
+    const saved=await moved.json();
+    const balance={current:1,maximum:2};
+    assert.deepEqual(saved.multiclassSlotBinding,{version:1,mutationId:move.mutationId,pool:'pact',circle:3,
+      previousCircle:2,counterId:'pact-second',balance:{before:balance,after:balance}});
+    assert.deepEqual(saved.multiclassProfile.slotBindings,[{...bindings[1],circle:3},bindings[0]]);
+    assert.equal(saved.multiclassProfile.slotWarnings,undefined);
+    assert.deepEqual(saved.characterSheet.counters,before.characterSheet.counters);
+    assert.deepEqual((await quote()).cost,{kind:'counter',counterId:'pact-second',level:3});
+    assert.equal((await request(operation,{...move,previousCircle:1})).status,409);
+
+    const rest=command(view,{version:1,characterId:hero,rest:'short-rest'});
+    const restored=await request('multiclass-rest',rest);
+    assert.equal(restored.status,200,await restored.clone().text());
+    assert.deepEqual((await restored.json()).multiclassRest.changes,[{counterId:'pact-second',before:1,after:2}]);
+    const replay=await (await request(operation,move)).json();
+    assert.equal(replay.replayed,true);
+    assert.deepEqual(replay.multiclassSlotBinding,saved.multiclassSlotBinding);
+    assert.equal(replay.characterSheet.counters.find(row=>row.id==='pact-second').current,2);
+    const file=await (await request('export/game-multiclass')).json();
+    const roundTrip=await request('import/game-multiclass',command(view,{destination:'new-campaign',file}));
+    assert.equal(roundTrip.status,200,await roundTrip.clone().text());
+    assert.deepEqual((await roundTrip.json()).multiclassProfile.slotBindings,saved.multiclassProfile.slotBindings);
+  });
 });
