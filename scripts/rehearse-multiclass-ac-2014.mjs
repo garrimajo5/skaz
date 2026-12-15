@@ -37,7 +37,7 @@ export function previewBaseArmorClass({
     reason = 'equipment-unconfirmed';
   } else {
     const shieldBonus = heldShield?.value ?? 0;
-    const dexterity = modifier(abilities.dex);
+    const dexterity = modifier(abilities?.dex);
     let armorDexterity = dexterity;
     if (baseArmor?.dexterityMode === 'ignored') armorDexterity = 0;
     if (baseArmor?.dexterityMode === 'capped' && dexterity !== null) {
@@ -52,7 +52,7 @@ export function previewBaseArmorClass({
       reason = 'unarmored-source-unconfirmed';
     }
     if (baseArmor === null && defense.state === 'known' && (defense.classId === 'barbarian' || heldShield === null)) {
-      const classModifier = modifier(abilities[defense.classId === 'barbarian' ? 'con' : 'wis']);
+      const classModifier = modifier(abilities?.[defense.classId === 'barbarian' ? 'con' : 'wis']);
       options.push({
         method: defense.classId,
         value: dexterity === null || classModifier === null ? null : 10 + dexterity + classModifier + shieldBonus,

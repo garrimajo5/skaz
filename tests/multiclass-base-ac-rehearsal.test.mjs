@@ -60,3 +60,10 @@ test('unknown gear or abilities cannot fill in numbers or override the manual va
   assert.equal(manuallyOverridden.calculatedValue, 19);
   assert.equal(manuallyOverridden.effectiveValue, 22);
 });
+
+test('an explicitly missing stats record preserves zero AC and fixed heavy armor', () => {
+  const unknown = previewBaseArmorClass({...unarmored, abilities: null, manualArmorClass: 0});
+  assert.equal(unknown.calculatedValue, null);
+  assert.equal(unknown.effectiveValue, 0);
+  assert.equal(previewBaseArmorClass({...unarmored, abilities: null, armor: card('chain-mail')}).effectiveValue, 16);
+});
