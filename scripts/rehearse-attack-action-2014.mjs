@@ -11,8 +11,8 @@ const subclassProgression={
 };
 
 /**
- * Facts for a single normal Attack action on the actor's turn, or an Attack
- * action explicitly limited to one weapon attack, such as from Haste.
+ * The limit includes the ordinary attack and only the stated features.
+ * Other contextual attacks require their own calculation.
  * The current manual turn budget is independent of these facts.
  * @param {{classes:readonly {classId:string,level:number,confirmed:number,subclassId?:string|null}[],
  *  scope:'normal'|'one-weapon', pactWeapon?:boolean|null, hasThirstingBlade?:boolean|null}} input
@@ -28,7 +28,7 @@ export function previewAttackAction2014({classes,scope,pactWeapon=null,hasThirst
 
  const options=[];
  const unknown=[];
- if(scope==='one-weapon')return {scope,maximum:1,options,unknown};
+ if(scope==='one-weapon')return {scope,extraAttackLimit:1,options,unknown};
  for(const {classId,level,subclassId} of rows){
   const count=classId==='artificer'?1:baseClassAttackActionMaximum(classId,level);
   if(count>1)options.push({source:classId,attacks:count});
@@ -36,7 +36,7 @@ export function previewAttackAction2014({classes,scope,pactWeapon=null,hasThirst
   if(!progression||level<progression.level)continue;
   if(progression.grants.includes(subclassId)){
    options.push({source:subclassId,attacks:2,
-    ...(subclassId==='wizard-bladesinging'?{replaceOneWithCantrip:true}:{})});
+    ...(subclassId==='wizard-bladesinging'?{replaceOneWithCantrip:true,sourceEdition:'TCE-2020-5e-2014'}:{})});
   }else if(!progression.knownWithoutGrant.includes(subclassId)){
    unknown.push({classId,code:'subclass-unverified'});
   }
@@ -54,6 +54,6 @@ export function previewAttackAction2014({classes,scope,pactWeapon=null,hasThirst
 
  options.sort((a,b)=>a.source.localeCompare(b.source,'en'));
  unknown.sort((a,b)=>a.classId.localeCompare(b.classId,'en'));
- const maximum=unknown.length?null:Math.max(1,...options.map(row=>row.attacks));
- return {scope,maximum,options,unknown};
+ const extraAttackLimit=unknown.length?null:Math.max(1,...options.map(row=>row.attacks));
+ return {scope,extraAttackLimit,options,unknown};
 }

@@ -14,18 +14,18 @@ test('each base grant uses class levels and Fighter progresses to four at class 
  }
  const boundaries=[[4,1],[5,2],[10,2],[11,3],[19,3],[20,4]];
  for(const [level,maximum] of boundaries){
-  assert.equal(plan([row('fighter',level)]).maximum,maximum);
+  assert.equal(plan([row('fighter',level)]).extraAttackLimit,maximum);
  }
- assert.equal(plan([row('fighter',4),row('rogue',7)]).maximum,1);
+ assert.equal(plan([row('fighter',4),row('rogue',7)]).extraAttackLimit,1);
 });
 
 test('grants are alternatives whose attack count never adds together',()=>{
  const classes=[row('fighter',11),row('ranger',5),row('paladin',4)];
  const result=plan(classes);
- assert.equal(result.maximum,3);
+ assert.equal(result.extraAttackLimit,3);
  assert.deepEqual(result.options,[{source:'fighter',attacks:3},{source:'ranger',attacks:2}]);
  assert.deepEqual(plan([...classes].reverse()),result);
- assert.deepEqual(plan(classes,{scope:'one-weapon'}),{scope:'one-weapon',maximum:1,options:[],unknown:[]});
+ assert.deepEqual(plan(classes,{scope:'one-weapon'}),{scope:'one-weapon',extraAttackLimit:1,options:[],unknown:[]});
  assert.equal(plan(classes,{scope:'reaction'}),null);
 });
 
@@ -34,20 +34,20 @@ test('Thirsting Blade applies only to a qualifying pact weapon and never stacks 
  assert.deepEqual(plan(warlock,{pactWeapon:true,hasThirstingBlade:true}).options,[
   {source:'thirsting-blade',attacks:2,requiresPactWeapon:true},
  ]);
- assert.equal(plan(warlock,{pactWeapon:false,hasThirstingBlade:true}).maximum,1);
- assert.equal(plan(warlock,{pactWeapon:true,hasThirstingBlade:false}).maximum,1);
+ assert.equal(plan(warlock,{pactWeapon:false,hasThirstingBlade:true}).extraAttackLimit,1);
+ assert.equal(plan(warlock,{pactWeapon:true,hasThirstingBlade:false}).extraAttackLimit,1);
  assert.deepEqual(plan(warlock,{hasThirstingBlade:true}).unknown,[
   {classId:'warlock',code:'pact-weapon-unverified'},
  ]);
  assert.deepEqual(plan(warlock,{pactWeapon:true}).unknown,[
   {classId:'warlock',code:'invocation-unverified'},
  ]);
- assert.equal(plan(warlock,{pactWeapon:true}).maximum,null);
+ assert.equal(plan(warlock,{pactWeapon:true}).extraAttackLimit,null);
  assert.equal(plan([row('warlock',4),row('fighter',5)],{pactWeapon:true,hasThirstingBlade:true}),null);
  for(const maximum of [2,3]){
   const fighter=maximum===2?5:11;
   assert.deepEqual(plan([row('warlock',5),row('fighter',fighter)],{hasThirstingBlade:true}),{
-   scope:'normal',maximum,options:[{source:'fighter',attacks:maximum}],unknown:[],
+   scope:'normal',extraAttackLimit:maximum,options:[{source:'fighter',attacks:maximum}],unknown:[],
   });
  }
 });
@@ -58,33 +58,41 @@ test('verified Bard and Artificer subclasses grant attacks at their own mileston
   ['artificer',5,['artificer-armorer','artificer-battle-smith']],
  ]){
   for(const subclassId of subclassIds){
-   assert.equal(plan([row(classId,level-1,subclassId),row('rogue',5)]).maximum,1);
+   assert.equal(plan([row(classId,level-1,subclassId),row('rogue',5)]).extraAttackLimit,1);
    assert.deepEqual(plan([row(classId,level,subclassId),row('rogue',5)]).options,[{source:subclassId,attacks:2}]);
   }
  }
  for(const subtype of ['artificer-artillerist','artificer-alchemist']){
-  assert.equal(plan([row('artificer',5,subtype),row('rogue',5)]).maximum,1);
+  assert.equal(plan([row('artificer',5,subtype),row('rogue',5)]).extraAttackLimit,1);
  }
- assert.equal(plan([row('artificer',3,'artificer-artillerist'),row('wizard',6,'wizard-evocation')]).maximum,1);
+ assert.equal(plan([row('artificer',3,'artificer-artillerist'),row('wizard',6,'wizard-evocation')]).extraAttackLimit,1);
 });
 
 test('Bladesinging remains its own alternative with a cantrip replacement',()=>{
  const classes=[row('fighter',11),row('wizard',6,'wizard-bladesinging')];
- assert.equal(plan(classes).maximum,3);
+ assert.equal(plan(classes).extraAttackLimit,3);
  assert.deepEqual(plan(classes).options,[
   {source:'fighter',attacks:3},
-  {source:'wizard-bladesinging',attacks:2,replaceOneWithCantrip:true},
+  {source:'wizard-bladesinging',attacks:2,replaceOneWithCantrip:true,sourceEdition:'TCE-2020-5e-2014'},
  ]);
  assert.deepEqual(plan(classes,{scope:'one-weapon'}).options,[]);
 });
 
 test('unverified or contradictory compositions preserve a manual decision',()=>{
  assert.deepEqual(plan([row('fighter',5),row('wizard',6)]),{
-  scope:'normal',maximum:null,options:[{source:'fighter',attacks:2}],
+  scope:'normal',extraAttackLimit:null,options:[{source:'fighter',attacks:2}],
   unknown:[{classId:'wizard',code:'subclass-unverified'}],
  });
  for(const classes of [[],Array(1),[row('custom',1)],[row('fighter',1),row('fighter',2)],
   [row('fighter',17),row('warlock',4)],[row('fighter',null)],[{...row('fighter',12),confirmed:0}]]){
   assert.equal(plan(classes),null);
  }
+});
+
+test('the Extra Attack limit excludes contextual attacks such as Dread Ambusher',()=>{
+ const snapshot=plan([row('ranger',5,'ranger-gloom-stalker'),row('fighter',2)]);
+ assert.deepEqual(snapshot,{
+  scope:'normal',extraAttackLimit:2,options:[{source:'ranger',attacks:2}],unknown:[],
+ });
+ assert.equal(Object.hasOwn(snapshot,'maximum'),false);
 });
