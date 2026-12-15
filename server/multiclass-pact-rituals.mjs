@@ -12,12 +12,15 @@ export function projectPactRitualGrants(snapshot,graph){
  const origin=graph.classes.find(row=>row.confirmed===1&&row.classId==='warlock'&&
   (row.level===legacy.level||row.level>=legacy.level&&firstReviewedEntry(graph)));
  const card=snapshot.spellbook.find(row=>row.catalogId===FIND_FAMILIAR_ID)?.entry;
- if(!origin||!isReviewedCatalogEntry(card)||
-   graph.spells.some(row=>row.catalogId===FIND_FAMILIAR_ID&&row.sourceKey===sourceKey))return [];
+ if(!origin||!isReviewedCatalogEntry(card))return [];
  return [{catalogId:FIND_FAMILIAR_ID,sourceKey,classKey:origin.key,grant:chainGrant}];
 }
 
+export function isChainRitualKey(catalogId,key){
+ return catalogId===FIND_FAMILIAR_ID&&key===sourceKey;
+}
+
 export function isChainRitualOrigin(origin,classId){
- return classId==='warlock'&&origin?.state==='ritual-grant'&&origin.key===sourceKey&&
-  origin.grant===chainGrant&&origin.catalogId===FIND_FAMILIAR_ID;
+ return classId==='warlock'&&origin?.state==='ritual-grant'&&origin.grant===chainGrant&&
+  isChainRitualKey(origin.catalogId,origin.key);
 }

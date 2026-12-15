@@ -1284,6 +1284,17 @@ test('a linked Pact of the Chain grants only its own verified familiar ritual so
  assert.ok(!file.classGraph.spells.some(row=>row.sourceKey===grant.sourceKey));
  const transferred=view.importActive(mutation(view,{destination:'new-campaign',file}));
  assert.deepEqual(transferred.multiclassProfile.ritualGrants,[grant]);
+ const conflict=structuredClone(file);
+ conflict.classGraph.spells.find(row=>row.sourceKey===wizardSource).sourceKey=grant.sourceKey;
+ const mixed=view.importActive(mutation(view,{destination:'new-campaign',file:conflict}));
+ assert.deepEqual(mixed.multiclassProfile.ritualGrants,[grant]);
+ const fromMixed=await call('multiclass-cast?'+new URLSearchParams({version:'1',
+  characterId:mixed.context.characterId,expectedRevision:String(mixed.revision),catalogId,
+  sourceKey:grant.sourceKey,mode:'ritual'}));
+ assert.equal(fromMixed.status,200,await fromMixed.clone().text());
+ assert.deepEqual((await fromMixed.json()).source,proof);
+ assert.ok(view.exportActive('with-multiclass').classGraph.spells.some(row=>
+  row.sourceKey===grant.sourceKey&&row.classKey===wizard.key));
 });
 
 test('a linked Warlock 4 ledger does not prove which invocation will be available at Warlock 5',t=>{
