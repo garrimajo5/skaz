@@ -498,12 +498,17 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         const graph=linked?readMulticlassGraph(db,id):null;
         const classKey=graph?confirmedSingleClassKey(current,graph,payload.classId):null;
         const change=buildAdvancementChange(current,payload,key=>catalog.lookup(new URLSearchParams({id:key})).entry);
+        const recordedSubclass=graph?.subclasses?.find(row=>row.classKey===classKey);
+        const selectedSubclass=change.advancement.subclass?.id;
+        if(recordedSubclass&&selectedSubclass&&recordedSubclass.subclassId!==selectedSubclass) {
+          throw new AppError(409,'Выбранный подкласс расходится с сохранённым. Сначала сверь подтверждённое происхождение.');
+        }
+        const evidence=graph?evidenceForLinkedLegacyRaise(current,change,payload,classKey):null;
+        if(evidence)validateMulticlassEventReview(evidence.review,evidence.feat);
         persistAdvancement(db,change,request.mutationId,payload.characterId);
-        if(graph) {
-          const evidence=evidenceForLinkedLegacyRaise(current,change,payload,classKey);
-          validateMulticlassEventReview(evidence.review,evidence.feat);
+        if(evidence) {
           if(!writeMulticlassRaise(db,id,evidence.event,evidence.review,evidence.feat))throw new AppError(409,'Уровень класса изменился');
-          if(evidence.subclass&&!graph.subclasses?.some(row=>row.classKey===classKey)) {
+          if(evidence.subclass&&!recordedSubclass) {
             db.prepare('INSERT INTO multiclass_subclasses VALUES (?,?,?,?)')
               .run(id,classKey,evidence.subclass.subclassId,evidence.subclass.origin);
           }

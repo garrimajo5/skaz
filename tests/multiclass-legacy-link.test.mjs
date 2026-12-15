@@ -579,3 +579,23 @@ test('the existing advancement transport can confirm a linked legacy step with a
  await assert.rejects(transport.send(body,'advance'),{status:401});
  assert.equal(view.read().revision,changed.revision);
 });
+
+test('linked advancement preserves an early subclass and rejects incompatible confirmed evidence atomically',t=>{
+ const {view,db,context}=configure(t,{legacy:false,withSubclass:true});
+ view.bindClassResources(mutation(view,{characterId:context.characterId,
+  classId:'fighter',bindings:[],create:['class-fighter-second-wind']}));
+ view.linkMulticlass(mutation(view,{version:1,characterId:context.characterId,classId:'fighter',confirmed:true}));
+ const file=view.exportActive('with-multiclass');
+ file.schemaVersion=2;
+ file.classGraph.subclasses=[{classKey:'legacy-fighter',subclassId:'fighter-eldritch-knight',origin:'confirmed'}];
+ const source=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ const before=view.read(),plan=previewClassLevel({classId:'fighter',fromLevel:2,toLevel:3,
+  constitution:before.characterStats.abilities.con});
+ const command=mutation(view,{characterId:source.context.characterId,classId:'fighter',fromLevel:2,hpMethod:'fixed',
+  hpRoll:null,choices:{'fighter:3:subclass':{id:'fighter-champion'}},reviewedFeatures:plan.requiresFeatureReview});
+ assert.throws(()=>view.advanceCharacter(command),{status:409,message:/подкласс расходится/});
+ assert.deepEqual(view.read(),before);
+ assert.equal(marker(db).version,18);
+ assert.deepEqual(readMulticlassGraph(db,source.context.characterId),file.classGraph);
+ assert.equal(db.prepare('SELECT 1 FROM changes WHERE mutation_id=?').get(command.mutationId),undefined);
+});
