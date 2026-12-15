@@ -32,6 +32,7 @@ function featAtStep(classId,classLevel,characterLevel,constitution){
  * @param {{
  *  classes: readonly {key:string,classId:string,level:number|null,confirmed:number,subclassId?:string|null}[],
  *  characterLevel:number|null,
+ *  entryClassKey?:string|null,
  *  selection:{kind:'raise',classKey:string}|{kind:'enter',classId:string}|{kind:'manual'},
  *  baseAbilityScores?:Partial<Record<'str'|'dex'|'con'|'int'|'wis'|'cha',number|null>>,
  *  abilityIncreases?:Record<'str'|'dex'|'con'|'int'|'wis'|'cha',number>|null,
@@ -42,7 +43,7 @@ function featAtStep(classId,classLevel,characterLevel,constitution){
  */
 export function previewMulticlassAdvancement({
  classes,characterLevel,selection,baseAbilityScores={},abilityIncreases=null,
- hpMethod='fixed',hpRoll=null,spellSources=null,nextSpellSources=spellSources,
+ hpMethod='fixed',hpRoll=null,spellSources=null,nextSpellSources=spellSources,entryClassKey=null,
 }){
  if(selection?.kind==='manual')return manual('player-selected-manual');
  if(!Array.isArray(classes)||!classes.length||classes.length>13||[...classes].some(row=>!confirmedRow(row))){
@@ -75,7 +76,7 @@ export function previewMulticlassAdvancement({
  if(unableToCalculate)return {...manual(unableToCalculate),...(entry?{entry}:{}),
   ...(hasChoices?{classId,classKey:existing?.key??null,classLevel,spellChoices:{preparation:null,...options}}:{})};
 
- const nextClasses=entering?[...classes,{classId,level:1,confirmed:1}]:
+ const nextClasses=entering?[...classes,{key:entryClassKey,classId,level:1,confirmed:1}]:
   classes.map(row=>row===existing?{...row,level:classLevel.after}:row);
  const featChoice=featAtStep(classId,classLevel,characterLevel,baseAbilityScores.con);
  let abilities=baseAbilityScores;

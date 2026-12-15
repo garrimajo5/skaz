@@ -3,7 +3,8 @@ import { isReviewedCatalogEntry } from './catalog.mjs';
 import { spellChoiceOptions } from './class-progression.mjs';
 import { previewMulticlassAdvancement } from './multiclass-plan.mjs';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
-import {chooseArtificerSpecialty,confirmedSubclassLevel,earlySubclassNotices} from './multiclass-subclasses.mjs';
+import {chooseArtificerSpecialty,confirmedSubclassLevel,earlySubclassNotices,isArtificerSpecialtyId} from './multiclass-subclasses.mjs';
+import {chooseNativeSubclass,isNativeSubclassId,planNativeSubclassSpells,projectNativeSubclassProficiencies} from './multiclass-native-subclass.mjs';
 import {planSpecialtyPreparation,projectSpecialtyReconciliation} from './class-artificer-specialty-spells.mjs';
 import { activeInvocationOrigins } from './class-invocations.mjs';
 import { projectClassLearningOptions,projectClassReplacementOptions } from './multiclass-class-learning.mjs';
@@ -28,22 +29,32 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  const spellSources=multiclassSpellSources(snapshot,graph).map(row=>({...row,spellLevel:levels.get(row.catalogId)??null}));
  const classes=confirmedClassRows(snapshot,graph);
  const selected=selection.kind==='raise'?classes.find(row=>row.key===selection.classKey&&row.confirmed===1):null;
- const chosen=chooseArtificerSpecialty(graph,selected,selection.subclassId);
- const nextClasses=selected&&Number.isSafeInteger(selected.level)?
-  classes.map(row=>row===selected?{...row,level:row.level+1,...(chosen?{subclassId:chosen.plan.selectedId}:{})}:row):classes;
- const subclasses=chosen?.origin?[...(graph.subclasses??[]),chosen.origin]:graph.subclasses;
+ const entering=selection.kind==='enter'?{key:'preview-entry-'+selection.classId,classId:selection.classId,level:1,confirmed:1}:null;
+ const next=entering??(Number.isSafeInteger(selected?.level)?{...selected,level:selected.level+1}:null);
+ const requested=selection.subclassId;
+ if(requested!==undefined&&!isArtificerSpecialtyId(requested)&&!isNativeSubclassId(requested)){
+  throw new AppError(422,'Выбери поддержанный подкласс 2014');
+ }
+ const chosen=chooseArtificerSpecialty(graph,selected,isArtificerSpecialtyId(requested)?requested:undefined);
+ const native=chooseNativeSubclass(snapshot,graph,next,isNativeSubclassId(requested)?requested:undefined);
+ if(next&&(native||chosen))next.subclassId=(native??chosen).plan.selectedId;
+ const nextClasses=entering?[...classes,next]:next?classes.map(row=>row===selected?next:row):classes;
+ const eventKey=Symbol('multiclass-preview');
+ const origin=chosen?.origin??(native?.origin?{...native.origin,eventKey}:null);
+ const subclasses=origin?[...(graph.subclasses??[]),origin]:graph.subclasses;
  const nextGraph={...graph,classes:nextClasses,subclasses};
  const heroAfter=(snapshot.characterSheet?.level??0)+1;
  const specialty=selected&&planSpecialtyPreparation(snapshot,graph,nextGraph,heroAfter,lookupSpell);
- const legacyStep=selected&&planLegacySubclassStep(snapshot,nextGraph,{
-  classKey:selected.key,classBefore:selected.level,classAfter:selected.level+1,heroAfter,
- },lookupSpell);
- const granted=specialty??legacyStep;
+ const event=next?{key:eventKey,classKey:next.key,classBefore:next.level-1,classAfter:next.level,heroAfter}:null;
+ const legacyStep=selected&&planLegacySubclassStep(snapshot,nextGraph,event,lookupSpell);
+ const nativeSpells=next&&planNativeSubclassSpells(snapshot,nextGraph,event,lookupSpell);
+ const granted=specialty??legacyStep??nativeSpells;
  const levelsGranted=new Map(granted?.review.grants.map(({catalogId,level})=>[catalogId,level]));
  const nextSpellSources=granted?[...spellSources,...granted.addSources.map(row=>({...row,spellLevel:levelsGranted.get(row.catalogId)}))]:spellSources;
  const plan=previewMulticlassAdvancement({
   classes,characterLevel:snapshot.characterSheet?.level??null,
   baseAbilityScores:snapshot.characterStats?.abilities,selection,spellSources,nextSpellSources,hpMethod,hpRoll,abilityIncreases,
+  entryClassKey:entering?.key??null,
  });
  if(chosen&&(plan.mode==='review'||plan.reason==='constitution-unconfirmed'||
    selection.subclassId!==undefined&&plan.reason==='character-at-maximum')){
@@ -60,6 +71,13 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
    classLevel:{before:selected.level,after:selected.level+1}});
   plan.spellChoices={preparation:null,bookChoice:null,...plan.spellChoices,legacySubclassSpells:legacyStep.review};
  }
+ if(native&&(plan.mode==='review'||plan.reason==='constitution-unconfirmed'||
+   requested!==undefined&&plan.reason==='character-at-maximum')){
+  plan.nativeSubclass=native.plan;
+  if(plan.mode==='manual')Object.assign(plan,{classId:next.classId,classKey:entering?null:next.key,
+   classLevel:{before:next.level-1,after:next.level}});
+  if(nativeSpells)plan.spellChoices={preparation:null,bookChoice:null,...plan.spellChoices,nativeSubclassSpells:nativeSpells.review};
+ }
  if(plan.spellChoices?.bookChoice&&lookupSpell) {
   plan.spellChoices.bookOptions=projectWizardBookOptions(snapshot,graph,plan,lookupSpell);
  }
@@ -72,8 +90,7 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  if(plan.mode==='review'){
   const legacy=snapshot.advancement,legacyClassKey=legacyFeatureKey(classes,graph,legacy);
   const enteringClassId=selection.kind==='enter'?plan.classId:null;
-  const after=enteringClassId?[...classes,{classId:enteringClassId,level:1,confirmed:1}]:
-   nextClasses;
+  const after=nextClasses;
   plan.features={
    before:projectCombatFacts(classes,graph,plan.characterLevel.before,legacy,{legacyClassKey}),
    after:projectCombatFacts(after,graph,plan.characterLevel.after,legacy,{legacyClassKey,enteringClassId}),
@@ -187,9 +204,11 @@ export function projectMulticlassProfile(graph,snapshot,lookupSpell) {
  const subclassNotices=earlySubclassNotices(classes);
  const specialtyPreparation=projectSpecialtyReconciliation(snapshot,graph,lookupSpell);
  const legacySubclassPreparation=projectLegacySubclassReconciliation(snapshot,graph,lookupSpell);
+ const subclassProficiencies=projectNativeSubclassProficiencies(graph);
  return {classes:graph.classes,firstClassKey:graph.firstClassKey,entryTraining,
   spellSources:multiclassSpellSources(snapshot,graph),slotBindings:graph.slotBindings??[],features,
   ...(graph.subclasses?.length?{subclassOrigins:graph.subclasses}:{}),
+  ...(subclassProficiencies.length?{subclassProficiencies}:{}),
   ...(subclassNotices.length?{subclassNotices}:{}),
   ...(specialtyPreparation?{specialtyPreparation}:{}),...(legacySubclassPreparation?{legacySubclassPreparation}:{}),
   ...(ritualGrants.length?{ritualGrants}:{}),...(arcanumGrants.length?{arcanumGrants}:{})};

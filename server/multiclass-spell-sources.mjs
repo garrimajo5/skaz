@@ -2,6 +2,7 @@ import {isReviewedCatalogEntry} from './catalog.mjs';
 import {alwaysPreparedOrigins} from './class-subclass-prepared.mjs';
 import {firstReviewedEntry,legacyClassRow,retiredLegacySpellIds} from './multiclass-legacy-evidence.mjs';
 import {isReviewedLegacySubclassCard,recordedSubclassGrant} from './multiclass-subclass-progression.mjs';
+import {recordedNativeSubclassGrant} from './multiclass-native-subclass.mjs';
 
 const preparedSourceKey='legacy-subclass-prepared';
 const learnedSourceKey='legacy-class-learned';
@@ -55,6 +56,7 @@ export function validateLegacyLearnedReplacements(graph,entries) {
 }
 
 export function legacySubclassSupportsSpell(snapshot,graph,classKey,catalogId) {
+ if(graph.spells.some(row=>row.classKey===classKey&&row.catalogId===catalogId&&recordedNativeSubclassGrant(graph,row)))return true;
  const ledger=snapshot.advancement;
  const bound=legacyClassRow(ledger,graph);
  if(!ledger?.subclassSpells?.length||!bound||bound.key!==classKey)return false;
@@ -65,13 +67,20 @@ export function legacySubclassSupportsSpell(snapshot,graph,classKey,catalogId) {
 /** Project class sources from validated saved cards and the retained single-class history. */
 export function multiclassSpellSources(snapshot,graph) {
  const ledger=snapshot.advancement;
- const bound=legacyClassRow(ledger,graph);
- if(!bound)return graph.spells;
- const classKey=bound.key;
- const occupied=new Set(graph.spells.map(row=>JSON.stringify([row.catalogId,row.sourceKey])));
+ const bound=legacyClassRow(ledger,graph),classKey=bound?.key;
  const cards=new Map(snapshot.spellbook.filter(row=>row.catalogId===row.entry?.id).map(row=>[row.catalogId,row]));
- const saved=graph.spells.map(row=>row.classKey===classKey&&recordedSubclassGrant(graph,row)&&
-  isReviewedLegacySubclassCard(row.catalogId,cards.get(row.catalogId)?.entry)?{...row,legacySubclassStepPrepared:true}:row);
+ const saved=graph.spells.map(row=>{
+  if(recordedNativeSubclassGrant(graph,row)&&isReviewedLegacySubclassCard(row.catalogId,cards.get(row.catalogId)?.entry)){
+   return {...row,nativeSubclassPrepared:true};
+  }
+  if(row.classKey===classKey&&recordedSubclassGrant(graph,row)&&
+    isReviewedLegacySubclassCard(row.catalogId,cards.get(row.catalogId)?.entry)){
+   return {...row,legacySubclassStepPrepared:true};
+  }
+  return row;
+ });
+ if(!bound)return saved;
+ const occupied=new Set(graph.spells.map(row=>JSON.stringify([row.catalogId,row.sourceKey])));
  const prepared=ledger.subclassSpells?.length?alwaysPreparedOrigins(ledger).flatMap(({catalogId})=>{
   const card=cards.get(catalogId);
   if(card?.status!=='prepared'||!isReviewedCatalogEntry(card.entry))return [];

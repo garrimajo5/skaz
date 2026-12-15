@@ -1,19 +1,20 @@
 import {classProgression} from './class-progression.mjs';
 import {classSpellcastingFacts} from './multiclass-spellcasting.mjs';
 import {AppError} from './state.mjs';
+import {nativeSubclassLevel} from './multiclass-native-subclass.mjs';
 
 const artificerSpecialties=new Set([
  'artificer-alchemist','artificer-armorer','artificer-artillerist','artificer-battle-smith',
 ]);
 
 export const usesArtificerSpecialty=graph=>graph.subclasses?.some(row=>artificerSpecialties.has(row.subclassId))===true;
-export const usesArtificerSpecialtyStep=graph=>graph.subclasses?.some(row=>row.eventKey!==undefined)===true||
+export const usesArtificerSpecialtyStep=graph=>graph.subclasses?.some(row=>row.eventKey!==undefined&&isArtificerSpecialtyId(row.subclassId))===true||
  graph.eventReviews?.some(({review})=>
   review?.specialtyChoice||review?.warnings?.includes('artificer-specialty-unconfirmed'))===true;
 
 export function confirmedSubclassLevel(classId,subclassId){
  if(classId==='artificer')return isArtificerSpecialtyId(subclassId)?artificerMinimumLevel:null;
- if(!['fighter','rogue'].includes(classId))return null;
+ if(!['fighter','rogue'].includes(classId))return nativeSubclassLevel(classId,subclassId);
  const level=classProgression(classId,1).subclassLevel;
  return classSpellcastingFacts({classId,level,subclassId})?level:null;
 }

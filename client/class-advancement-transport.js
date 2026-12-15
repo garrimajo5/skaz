@@ -7,6 +7,8 @@ const SkazClassAdvancementTransport=(()=>{
  const boundedInteger=(value,minimum,maximum)=>Number.isSafeInteger(value)&&value>=minimum&&value<=maximum;
  const progressionStep=(step,minimum)=>boundedInteger(step?.before,minimum,19)&&step.after===step.before+1;
  const objectRecord=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+ const nativeSubclasses={'cleric-life':'cleric','paladin-devotion':'paladin'};
+ const isNativeSubclass=id=>typeof id==='string'&&Object.hasOwn(nativeSubclasses,id);
  function usableSpellPools(value) {
   return value===null||(
    Array.isArray(value?.shared?.slots)&&value.shared.slots.length===9&&
@@ -92,6 +94,28 @@ const SkazClassAdvancementTransport=(()=>{
    usablePreparedSubclassRows(review,row=>row.threshold===classLevel&&boundedInteger(row.level,1,9),true);
  }
 
+ function usableNativeSubclassPlan(value,classId,requested){
+  if(value===undefined)return requested===undefined;
+  const compatible=id=>isNativeSubclass(id)&&nativeSubclasses[id]===classId;
+  return boundedInteger(value?.minimumLevel,1,20)&&Array.isArray(value.options)&&value.options.length>0&&
+   new Set(value.options).size===value.options.length&&value.options.every(compatible)&&
+   (value.currentId===null||value.options.includes(value.currentId))&&
+   value.selectedId===(requested??value.currentId)&&(value.selectedId===null||value.options.includes(value.selectedId))&&
+   Array.isArray(value.warnings)&&value.warnings.every(hasText)&&
+   Array.isArray(value.proficiencies)&&value.proficiencies.every(hasText);
+ }
+
+ function usableNativeSubclassSpells(review,classId,level){
+  if(review===undefined)return true;
+  return isNativeSubclass(review?.subclassId)&&nativeSubclasses[review.subclassId]===classId&&
+   usablePreparedSubclassRows(review,row=>boundedInteger(row.threshold,1,level)&&boundedInteger(row.level,1,9),true);
+ }
+
+ function matchesSubclassStep(value,requested){
+  return requested===undefined?value===undefined:value?.subclassId===requested&&
+   typeof value.newlyConfirmed==='boolean'&&Array.isArray(value.warnings)&&value.warnings.every(hasText);
+ }
+
  function usableEntry(entry,classId) {
   return entry?.targetClassId===classId&&Array.isArray(entry.prerequisites)&&Array.isArray(entry.warnings)&&
    Array.isArray(entry.training?.fixed)&&Array.isArray(entry.training?.choices)&&Array.isArray(entry.training?.notices)&&
@@ -129,14 +153,16 @@ const SkazClassAdvancementTransport=(()=>{
       kind==='enter'&&receipt.characterLevel<=20&&request.bookSelections!==undefined)||
     !matchesBookReceipt(row,review.book,request.bookSelections)||
     !usableSpecialtySpells(review.specialtySpells,row.classId,receipt.classLevel,true)||
-    !usableLegacySubclassSpells(review.legacySubclassSpells,row.classId,receipt.classLevel,kind))return false;
-  if(kind==='raise'){
-   const specialty=review.specialtyChoice;
-   return receipt.classKey===request.classKey&&(request.subclassId===undefined?specialty===undefined:
-    row.classId==='artificer'&&specialty?.subclassId===request.subclassId&&
-    typeof specialty.newlyConfirmed==='boolean'&&Array.isArray(specialty.warnings));
-  }
-  return receipt.classLevel===1&&objectRecord(review.entry)&&row.classId===request.classId;
+    !usableLegacySubclassSpells(review.legacySubclassSpells,row.classId,receipt.classLevel,kind)||
+    !usableNativeSubclassSpells(review.nativeSubclassSpells,row.classId,receipt.classLevel))return false;
+  const native=isNativeSubclass(request.subclassId)?request.subclassId:undefined;
+  const specialty=native===undefined?request.subclassId:undefined;
+  if(!matchesSubclassStep(review.nativeSubclassChoice,native)||
+    native!==undefined&&nativeSubclasses[native]!==row.classId||
+    !matchesSubclassStep(review.specialtyChoice,specialty)||
+    specialty!==undefined&&(kind!=='raise'||row.classId!=='artificer'))return false;
+  return kind==='raise'?receipt.classKey===request.classKey:
+   receipt.classLevel===1&&objectRecord(review.entry)&&row.classId===request.classId;
  }
 
  function matchesSubclassChoices(receipt,classes){
@@ -197,7 +223,8 @@ const SkazClassAdvancementTransport=(()=>{
         usableBookOptions(spellChoices.bookOptions,spellChoices.bookChoice,plan)&&
         usableLearningOptions(spellChoices.learning,plan)&&usableReplacementOptions(spellChoices.replacement,plan)&&
         usableSpecialtySpells(spellChoices.specialtySpells,plan.classId,classLevel.after)&&
-        usableLegacySubclassSpells(spellChoices.legacySubclassSpells,plan.classId,classLevel.after,kind))){
+        usableLegacySubclassSpells(spellChoices.legacySubclassSpells,plan.classId,classLevel.after,kind)&&
+        usableNativeSubclassSpells(spellChoices.nativeSubclassSpells,plan.classId,classLevel.after))){
    return false;
   }
   return kind==='raise'?entry===null:usableEntry(entry,plan.classId);
@@ -255,7 +282,8 @@ const SkazClassAdvancementTransport=(()=>{
     const {kind,classKey,classId,subclassId} = selection ?? {};
     if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0 ||
         !['raise','enter','manual'].includes(kind) ||
-        (subclassId!==undefined&&(kind!=='raise'||!hasText(subclassId))) ||
+        (subclassId!==undefined&&(!hasText(subclassId)||kind==='manual'||
+          kind==='enter'&&(!isNativeSubclass(subclassId)||nativeSubclasses[subclassId]!==classId))) ||
         (kind === 'raise' && (!hasText(classKey) || classId !== undefined)) ||
         (kind === 'enter' && (!hasText(classId) || classKey !== undefined)) ||
         (kind === 'manual' && (classKey !== undefined || classId !== undefined)) ||
@@ -289,14 +317,16 @@ const SkazClassAdvancementTransport=(()=>{
         JSON.stringify(value.abilityIncreases)!==serialized) {
      throw Error(incompletePlanMessage);
     }
-    if(!usableArtificerPlan(plan?.artificerSpecialty,plan?.classId,kind,subclassId)){
+    const native=isNativeSubclass(subclassId)?subclassId:undefined;
+    if(!usableArtificerPlan(plan?.artificerSpecialty,plan?.classId,kind,native===undefined?subclassId:undefined)||
+      !usableNativeSubclassPlan(plan?.nativeSubclass,plan?.classId,native)){
      throw Error(incompletePlanMessage);
     }
     if (plan?.mode === 'manual' && hasText(plan.reason)) {
      if(plan.entry!==undefined&&(kind!=='enter'||!usableEntry(plan.entry,classId)))throw Error(incompletePlanMessage);
      if(plan.spellChoices!==undefined){
       if(!objectRecord(plan.spellChoices))throw Error(incompletePlanMessage);
-      const {preparation,bookChoice,bookOptions,learning,replacement,specialtySpells,legacySubclassSpells}=plan.spellChoices;
+      const {preparation,bookChoice,bookOptions,learning,replacement,specialtySpells,legacySubclassSpells,nativeSubclassSpells}=plan.spellChoices;
       const matchesClass=kind==='raise'?plan.classKey===classKey&&hasText(plan.classId):
        kind==='enter'&&plan.classKey===null&&plan.classId===classId;
       if(!matchesClass||plan.reason!=='constitution-unconfirmed'||
@@ -305,7 +335,8 @@ const SkazClassAdvancementTransport=(()=>{
         !usableBookOptions(bookOptions,bookChoice,plan)||!usableLearningOptions(learning,plan)||
         !usableReplacementOptions(replacement,plan)||!usableSpecialtySpells(specialtySpells,plan.classId,plan.classLevel.after)||
         !usableLegacySubclassSpells(legacySubclassSpells,plan.classId,plan.classLevel.after,kind)||
-        !(bookChoice||learning?.length||replacement||specialtySpells||legacySubclassSpells)){
+        !usableNativeSubclassSpells(nativeSubclassSpells,plan.classId,plan.classLevel.after)||
+        !(bookChoice||learning?.length||replacement||specialtySpells||legacySubclassSpells||nativeSubclassSpells)){
         throw Error(incompletePlanMessage);
       }
      }
