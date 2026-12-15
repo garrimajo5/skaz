@@ -8,6 +8,7 @@ import {AdvancementSpellChoiceError,buildAdvancementChange} from './class-advanc
 import {AdvancementHitRollError} from './class-progression.mjs';
 import {parseMulticlassPreviewQuery} from './multiclass-preview-request.mjs';
 import {parseMulticlassCastQuery} from './multiclass-casting.mjs';
+import {parseMulticlassRestQuery} from './multiclass-rest.mjs';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -170,6 +171,18 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
           if(!sessions||typeof view.multiclassCastPlan!=='function')return json(response,404,{error:'План сотворения недоступен'});
           if(request.method!=='GET')return json(response,405,{error:'Метод не поддерживается'},{Allow:'GET'});
           return json(response,200,view.multiclassCastPlan(parseMulticlassCastQuery(url.searchParams)));
+        }
+        if(pathname==='/api/resources/multiclass-rest') {
+          if(request.method==='GET') {
+            if(!sessions||typeof view.multiclassRestPlan!=='function')return json(response,404,{error:'План отдыха недоступен'});
+            return json(response,200,view.multiclassRestPlan(parseMulticlassRestQuery(url.searchParams)));
+          }
+          if(request.method==='POST') {
+            if(!sessions||typeof view.restMulticlass!=='function')return json(response,404,{error:'Запись отдыха недоступна'});
+            if(request.headers['x-skaz-client']!=='local-v1')throw new AppError(403,'Запрос должен исходить из приложения');
+            return json(response,200,view.restMulticlass(await body(request,1024)));
+          }
+          return json(response,405,{error:'Метод не поддерживается'},{Allow:'GET, POST'});
         }
         if(await personalArtHttp(request,response,personal,body))return;
         if(['/api/export/game-multiclass','/api/import/game-multiclass'].includes(pathname)) {

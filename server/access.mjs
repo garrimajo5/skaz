@@ -8,7 +8,7 @@ import { createMemberManagement } from './members.mjs';
 import { campaignMemoryApp } from './campaign-memory-transfer.mjs';
 import {multiclassTransferApp} from './multiclass-transfer.mjs';
 
-const multiclassMethods=['linkMulticlass','raiseMulticlass','enterMulticlass'];
+const multiclassMethods=['linkMulticlass','raiseMulticlass','enterMulticlass','restMulticlass'];
 
 const missing = () => { throw new AppError(404, 'Данные недоступны'); };
 const disabled = () => { throw new AppError(403, 'Операция пока недоступна в режиме индивидуального доступа'); };
@@ -197,7 +197,7 @@ export function createUserReader(db, access, userId, clientViewId, createView, g
   result.permissions=()=>read(()=>permissions(access.membership(userId,active().campaignId),false));
   for (const method of ['read','context','proposals','places','quests','spellbook','inventory']) result[method]=()=>read(()=>view[method]());
   result.inventory=()=>read(()=>({...view.inventory(),undo:null}));
-  for(const method of ['multiclassPlan','multiclassCastPlan']) {
+  for(const method of ['multiclassPlan','multiclassCastPlan','multiclassRestPlan']) {
     if(typeof view[method]==='function')result[method]=request=>read(()=>view[method](request));
   }
   result.members=Object.freeze({list:()=>read(()=>access.management.list(userId,active().campaignId)),change:disabled});
