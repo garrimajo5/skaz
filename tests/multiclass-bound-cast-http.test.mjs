@@ -527,6 +527,57 @@ test('protected casts and rests use independent pools through the ordinary resou
     }finally{reader.close();}
   });
 
+  await t.test('the sheet and advancement share independent preparation for Cleric, Druid and Paladin',async()=>{
+    const prepared=[
+      {classKey:'class-cleric',sourceKey:'cleric-cure',catalogId:'srd51:2014:spell:cure-wounds',state:'prepared'},
+      {classKey:'class-paladin',sourceKey:'paladin-cure',catalogId:'srd51:2014:spell:cure-wounds',state:'always-prepared'},
+      {classKey:'class-paladin',sourceKey:'paladin-aid',catalogId:'srd51:2014:spell:aid',state:'prepared'},
+      {classKey:'class-druid',sourceKey:'druid-goodberry',catalogId:'srd51:2014:spell:goodberry',state:'prepared'},
+    ];
+    const catalogIds=[...new Set(prepared.map(row=>row.catalogId))];
+    const sourceHero=view.read().context.characterId;
+    for(const catalogId of catalogIds)view.setSpell(command(view,{characterId:sourceHero,catalogId,status:'prepared'}));
+    const game=view.exportActive('with-multiclass').game;
+    game.characterSheet.level=8;
+    game.characterStats.abilities={...game.characterStats.abilities,wis:15,cha:17};
+    const graph={classes:[['cleric',3],['paladin',3],['druid',2]].map(([classId,level])=>
+      ({key:'class-'+classId,classId,level,manualName:null,confirmed:1})),firstClassKey:null,
+      events:[],feats:[],spells:prepared};
+    const imported=view.importActive(command(view,{destination:'new-campaign',file:multiclassTransferPackage(game,graph)}));
+    const hero=imported.context.characterId,start=view.read();
+    const planPath=(snapshot=start)=>'class-advancement/multiclass-plan?'+new URLSearchParams({
+      version:'1',characterId:hero,expectedRevision:String(snapshot.revision),kind:'raise',classKey:'class-cleric',
+    });
+    const response=await request(planPath());
+    assert.equal(response.status,200,await response.clone().text());
+    const {plan}=await response.json();
+    const counts=snapshot=>Object.fromEntries(snapshot.multiclassProfile.spellPreparation.map(({classKey,...row})=>
+      [classKey.slice('class-'.length),row]));
+    const totals=(limit,ordinaryPrepared=1,alwaysPrepared=0,aboveOwnCircle=0)=>
+      ({limit,ordinaryPrepared,alwaysPrepared,overLimit:0,aboveOwnCircle});
+    assert.deepEqual(plan.spellChoices.preparation.before,counts(imported));
+    assert.deepEqual(plan.spellChoices.preparation,{before:{
+      cleric:totals(5),paladin:totals(4,1,1,1),druid:totals(4),
+    },after:{
+      cleric:totals(6),paladin:totals(4,1,1,1),druid:totals(4),
+    }});
+    assert.equal(plan.spellcasting.after.shared.slots[3],1);
+    assert.equal(plan.spellcasting.after.classCircles.paladin,1);
+    assert.deepEqual(imported.multiclassProfile.spellWarnings,
+      [{catalogId:'srd51:2014:spell:aid',sourceKey:'paladin-aid',codes:['above-own-class-circle']}]);
+    assert.deepEqual(view.read(),start);
+
+    const change=command(view,{version:1,characterId:hero,classKey:'class-cleric',hitPoints:{kind:'fixed'},
+      choice:{kind:'abilities',increases:{str:0,dex:0,con:0,int:0,wis:1,cha:1}},reviewedManually:true});
+    const result=await request('class-advancement/multiclass-raise',change);
+    assert.equal(result.status,200,await result.clone().text());
+    const raised=await result.json();
+    assert.deepEqual(counts(raised),{cleric:totals(7),paladin:totals(5,1,1,1),druid:totals(5)});
+    assert.equal((await request(planPath())).status,409);
+    assert.deepEqual((await (await request(planPath(raised))).json()).plan.spellChoices.preparation.before,counts(raised));
+    assert.deepEqual(raised.multiclassProfile.spellSources,imported.multiclassProfile.spellSources);
+  });
+
   await t.test('Warlock 4 to 5 moves one confirmed Pact counter to circle three and preserves spent slots',async()=>{
     const game=structuredClone(portable.game);
     game.characterSheet.level=7;

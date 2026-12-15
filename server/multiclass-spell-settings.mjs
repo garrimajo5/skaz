@@ -1,7 +1,7 @@
 import {isDeepStrictEqual} from 'node:util';
 import {AppError} from './state.mjs';
 import {isReviewedCatalogEntry} from './catalog.mjs';
-import {classSpellcastingFacts,countClassPreparation,multiclassPreparationLimit} from './multiclass-spellcasting.mjs';
+import {classPreparationFacts} from './multiclass-spellcasting.mjs';
 import {confirmedClassRows} from './multiclass-preview.mjs';
 
 const fields=['version','mutationId','characterId','expectedRevision','catalogId','classKey','sourceKey','state'];
@@ -93,14 +93,11 @@ export function projectClassSpellSettings(snapshot,graph) {
  const leveled=sources.map(row=>({...row,spellLevel:checked.get(row.catalogId)}));
  const facts=new Map(),preparation=[];
  for(const row of confirmedClassRows(snapshot,graph)) {
-  const rules=row.confirmed===1?classSpellcastingFacts(row):null;
-  if(!rules?.ability)continue;
-  const circle=rules.pact?.circle??rules.slots?.findLastIndex(count=>count>0)+1;
-  const score=snapshot.characterStats?.abilities[rules.ability];
-  const limit=multiclassPreparationLimit(row.classId,row.level,score);
-  const totals=countClassPreparation(leveled,row.key,circle,limit);
-  facts.set(row.key,{classId:row.classId,circle,totals});
-  if(limit!==null||totals.ordinaryPrepared||totals.alwaysPrepared)preparation.push({classKey:row.key,...totals});
+  const prepared=classPreparationFacts(row,leveled,snapshot.characterStats?.abilities);
+  if(!prepared)continue;
+  facts.set(row.key,{classId:row.classId,...prepared});
+  const {totals}=prepared;
+  if(totals.limit!==null||totals.ordinaryPrepared||totals.alwaysPrepared)preparation.push({classKey:row.key,...totals});
  }
  const scopes=new Map();
  const warnings=leveled.flatMap(({catalogId,classKey,sourceKey,state,spellLevel})=>{
