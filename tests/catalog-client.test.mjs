@@ -993,6 +993,22 @@ test('a source list search supersedes its pending card and keeps the new focus',
  assert.deepEqual(h.additions,[]);
 });
 
+test('a malformed source list response displays its retry state and can recover',async()=>{
+ for(const button of ['catalog-inventory','catalog-creature-inventory']){
+  const h=harness();
+  h.click(button);
+  respond(h.requests[0],{entries:null});
+  await settle();
+  assert.match(h.dialog(),/Перечень недоступен/);
+  assert.match(h.dialog(),/data-close-on-route-change/);
+  assert.doesNotMatch(h.dialog(),/Загружаем перечень/);
+  h.click(button);
+  respond(h.requests[1],{entries:[]});
+  await settle();
+  assert.match(h.dialog(),/Нет|Совпадений нет/);
+ }
+});
+
 test('source list search and paging bring the result count into view without writing or fetching again',async()=>{const h=harness();h.click('catalog-creature-inventory');respond(h.requests[0],{entries:Array.from({length:21},(_,i)=>({id:'source:'+i,nameEn:'Ghost '+i,page:311,monsterType:'undead',status:'installed'}))});await settle();assert.equal(h.movement.length,0);h.inventorySubmit('Ghost','all','undead');assert.deepEqual(h.movement.map(x=>x[0]),['focus','scroll']);assert.equal(h.movement[1][1].block,'start');h.click('inventory-next');assert.match(h.dialog(),/21–21 из 21/);assert.deepEqual(h.movement.map(x=>x[0]),['focus','scroll','focus','scroll']);assert.equal(h.requests.length,1);assert.equal(h.additions.length,0);});
 
 test('new source types filter celestial, giant and aberration independently while keeping readiness counts bounded',async()=>{const h=harness();h.click('catalog-creature-inventory');respond(h.requests[0],{entries:[{id:'source:solar',nameEn:'Solar',nameRu:'Солар',page:262,monsterType:'celestial',status:'installed'},{id:'source:ettin',nameEn:'Ettin',nameRu:'Эттин',page:308,monsterType:'giant',status:'prepared'},{id:'source:chuul',nameEn:'Chuul',nameRu:'Чууль',page:267,monsterType:'aberration',status:'installed'}]});await settle();for(const type of ['celestial','giant','aberration'])assert.match(h.dialog(),new RegExp('value="'+type+'"'));h.inventorySubmit('','prepared','giant');assert.match(h.dialog(),/Эттин/);assert.doesNotMatch(h.dialog(),/data-inventory-read/);h.inventorySubmit('','installed','aberration');assert.match(h.dialog(),/Чууль/);assert.match(h.dialog(),/Найдено: 1/);assert.doesNotMatch(h.dialog(),/<h3>Солар/);assert.equal(h.requests.length,1);assert.equal(h.additions.length,0);});
