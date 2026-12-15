@@ -1081,6 +1081,16 @@ test('protected Wizard learning is atomic, keeps other classes and transfers its
    headers:{Origin:publicOrigin,'Content-Type':'application/json','X-Skaz-View':windowName,
     'X-Skaz-Identity':player,'X-Skaz-Client':'local-v1',...(authenticated?{Cookie:'__Host-skaz-session='+token}:{})}});
  const call=(body,authenticated)=>send('/api/class-advancement/multiclass-raise',body,authenticated);
+ const ritualId='srd51:2014:spell:detect-magic';
+ const ritualSource=(state,sourceKey=null)=>view.saveMulticlassSpellSource(mutation(view,{version:1,characterId:hero,
+  classKey:'artificer-class',catalogId:ritualId,sourceKey,state})).multiclassSpellSource.sourceKey;
+ const ritualKey=ritualSource('known');
+ const ritual=()=>view.multiclassCastPlan({version:1,characterId:hero,expectedRevision:view.read().revision,
+  catalogId:ritualId,sourceKey:ritualKey,ritual:true}).plan;
+ assert.equal(ritual().mode,'manual');
+ ritualSource('prepared',ritualKey);
+ assert.deepEqual(ritual().ritual,{extraMinutes:10,cost:{kind:'ritual',level:1}});
+
  const before=view.read(),command=raiseRequest(view,{classKey:'wizard-class',choice:{kind:'manual'},bookSelections:[door,banishment]});
  assert.equal((await call(command,false)).status,401);
  assert.equal((await call({...command,expectedRevision:before.revision-1})).status,409);
@@ -1105,11 +1115,11 @@ test('protected Wizard learning is atomic, keeps other classes and transfers its
   choices:[banishment,door].map(catalogId=>({catalogId,sourceKey,warnings:[]}))});
  assert.deepEqual(saved.state,{...before.state,maxHp:44});
  assert.deepEqual(saved.characterSheet.counters,before.characterSheet.counters);
- assert.equal(saved.spellbook.find(row=>row.catalogId===banishment).status,before.spellbook[0].status);
+ assert.equal(saved.spellbook.find(row=>row.catalogId===banishment).status,before.spellbook.find(row=>row.catalogId===banishment).status);
  const sources=readMulticlassGraph(db,hero).spells;
  assert.equal(sources.filter(row=>row.catalogId===banishment).length,2);
  assert.ok(sources.some(row=>row.catalogId===door&&row.sourceKey===sourceKey&&row.state==='book'));
- assert.equal(sources.find(row=>row.classKey==='artificer-class').state,'always-prepared');
+ assert.equal(sources.find(row=>row.classKey==='artificer-class'&&row.catalogId===banishment).state,'always-prepared');
  assert.equal(marker(db).version,23);
  assert.equal(db.prepare('SELECT count(*) n FROM spell_changes WHERE mutation_id=?').get(command.mutationId).n,1);
  const repeated=await call({...command,bookSelections:[banishment,door]});

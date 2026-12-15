@@ -1,8 +1,13 @@
-import { classProgression, preparedSpellLimit, wizardBookProgression } from '../server/class-progression.mjs';
+import { classProgression, preparedSpellLimit, spellChoiceOptions, wizardBookProgression } from '../server/class-progression.mjs';
 
 const fullCasters={bard:'cha',cleric:'wis',druid:'wis',sorcerer:'cha',wizard:'int'};
 const halfCasters={paladin:'cha',ranger:'wis'};
 const nonCasters = new Set(['barbarian','monk']);
+const preparedClasses=new Set(['wizard','cleric','druid','paladin','artificer']);
+const wizardSpellList=new Set(spellChoiceOptions('wizard',20,'spellbook-spells').map(row=>row.spellId));
+
+export const classPreparesSpells=classId=>preparedClasses.has(classId);
+export const isReviewedWizardBookSpell=catalogId=>wizardSpellList.has(catalogId);
 const subclassRules = {
  fighter:{thirdCaster:'fighter-eldritch-knight',nonCasters:['fighter-champion','fighter-battle-master']},
  rogue:{thirdCaster:'rogue-arcane-trickster',nonCasters:['rogue-thief','rogue-assassin']},
@@ -94,7 +99,7 @@ export function previewSpellcastingLevels(classes) {
 export function multiclassPreparationLimit(classId,level,score) {
  if(!Number.isSafeInteger(score)||score<1||score>30)return null;
  if(classId==='artificer')return Math.max(1,Math.floor((score-10)/2)+Math.floor(level/2));
- if(!['wizard','cleric','druid','paladin'].includes(classId))return null;
+ if(!classPreparesSpells(classId))return null;
  return preparedSpellLimit(classId,level,score);
 }
 

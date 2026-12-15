@@ -2,6 +2,10 @@ import ProfileRules from '../client/profile-rules.js';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
 
 const castableStates=new Set(['known','prepared','always-prepared']);
+const ritualStates=new Map([
+ ['wizard',new Set(['book','known','prepared'])],
+ ['artificer',new Set(['prepared','always-prepared'])],
+]);
 const isKey=value=>typeof value==='string'&&Boolean(value.trim());
 const uniqueKeys=rows=>new Set(rows.map(row=>row.key)).size===rows.length;
 const validOverride=(value,min,max)=>value==null||Number.isSafeInteger(value)&&value>=min&&value<=max;
@@ -32,7 +36,7 @@ export function resolveClassSpellOrigin({classes,characterLevel,sources,catalogI
     !validOverride(origin.dcOverride,0,100)||!validOverride(origin.attackOverride,-20,40))return null;
  const chosen=classes.find(row=>row.key===origin.classKey);
  const allowed=ritual
-  ? chosen?.classId==='wizard'&&['book','known','prepared'].includes(origin.state)
+  ? ritualStates.get(chosen?.classId)?.has(origin.state)
   : castableStates.has(origin.state);
  const ability=allowed&&chosen&&classSpellcastingFacts(chosen)?.ability;
  if(!ability)return null;

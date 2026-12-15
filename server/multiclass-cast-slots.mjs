@@ -1,7 +1,6 @@
-import { isReviewedCatalogEntry } from './catalog.mjs';
+import { isReviewedBaseClassSpell, isReviewedCatalogEntry } from './catalog.mjs';
 import { resolveClassSpellOrigin } from './multiclass-spell-origin.mjs';
-import { spellChoiceOptions } from './class-progression.mjs';
-import { classSpellcastingFacts, independentPactPool, previewSpellcastingLevels } from './multiclass-spellcasting.mjs';
+import { classPreparesSpells, classSpellcastingFacts, independentPactPool, previewSpellcastingLevels } from './multiclass-spellcasting.mjs';
 
 function slot(pool, circle, maximum, rest, knownRemaining) {
   const valid = Number.isSafeInteger(knownRemaining) && knownRemaining >= 0 && knownRemaining <= maximum;
@@ -37,6 +36,7 @@ export function previewMulticlassCastSlots({classes, spell, remaining}) {
     ? pools.pact?.circle
     : Object.hasOwn(pools.classCircles, spell.classId) ? pools.classCircles[spell.classId] : undefined;
   if (!ownMaximum) return manual('castable-class-source-unconfirmed');
+  if (spell.state==='known'&&classPreparesSpells(spell.classId)) return manual('class-spell-not-prepared');
 
   const options = poolOptions(pools, spell.circle, remaining);
   if (!options.length) return manual('no-matching-class-slot');
@@ -61,7 +61,6 @@ function poolOptions(pools, minimumCircle, remaining) {
 
 const counterIdPattern = /^[a-zA-Z0-9-]{8,80}$/u;
 const poolKey = (pool, circle) => pool + ':' + circle;
-const wizardSpellList = new Set(spellChoiceOptions('wizard',20,'spellbook-spells').map(row=>row.spellId));
 
 /**
  * Attach the existing casting cost only when the current snapshot explicitly
@@ -115,7 +114,7 @@ export function previewClassSpellCastCosts({
   if (!resolved) return {mode: 'manual', notice: 'castable-class-source-unconfirmed', options: []};
   const {chosen, origin} = resolved;
   if (ritual) {
-    if (spellEntry.spell.ritual!==true||!wizardSpellList.has(spellEntry.id)) {
+    if (spellEntry.spell.ritual!==true||!isReviewedBaseClassSpell(chosen.classId,spellEntry.id)) {
       return {mode:'manual',notice:'class-ritual-unconfirmed',options:[]};
     }
     const circle=spellEntry.spell.level;

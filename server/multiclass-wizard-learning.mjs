@@ -1,21 +1,19 @@
 import {AppError} from './state.mjs';
 import {isReviewedCatalogEntry} from './catalog.mjs';
-import {spellChoiceOptions} from './class-progression.mjs';
-import {wizardBookChoice} from './multiclass-spellcasting.mjs';
+import {isReviewedWizardBookSpell,wizardBookChoice} from './multiclass-spellcasting.mjs';
 
 const catalogId=value=>typeof value==='string'&&/^[a-z0-9][a-z0-9:._-]{2,119}$/u.test(value);
 const exact=(value,fields)=>value&&typeof value==='object'&&!Array.isArray(value)&&
  Object.keys(value).length===fields.length&&fields.every(field=>Object.hasOwn(value,field));
 const bookStates=['book','known','prepared'];
 const warningCodes=['already-in-book','spell-card-unconfirmed','class-list-unconfirmed','above-own-class-circle'];
-const verifiedList=new Set(spellChoiceOptions('wizard',20,'spellbook-spells').map(row=>row.spellId));
 
 export const wizardLevelSourceKey=eventKey=>'level-book-'+eventKey;
 
 export function wizardLearningWarnings(card,maximumCircle) {
  if(!isReviewedCatalogEntry(card))return ['spell-card-unconfirmed'];
  const warnings=[];
- if(!verifiedList.has(card.id))warnings.push('class-list-unconfirmed');
+ if(!isReviewedWizardBookSpell(card.id))warnings.push('class-list-unconfirmed');
  if(maximumCircle!==null&&card.spell.level>maximumCircle)warnings.push('above-own-class-circle');
  return warnings;
 }
