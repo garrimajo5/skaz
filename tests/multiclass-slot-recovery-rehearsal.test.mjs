@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { previewMulticlassSlotRecovery } from '../scripts/rehearse-multiclass-cast-slots-2014.mjs';
+import { previewMulticlassSlotRecovery } from '../server/multiclass-cast-slots.mjs';
 
 const userData = {
   classes: [{classId: 'wizard', level: 3, confirmed: 1}, {classId: 'warlock', level: 3, confirmed: 1}],

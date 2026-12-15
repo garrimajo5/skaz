@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { previewMulticlassCastSlots } from '../scripts/rehearse-multiclass-cast-slots-2014.mjs';
+import { previewMulticlassCastSlots } from '../server/multiclass-cast-slots.mjs';
 
 const confirmed = (classId, level, subclassId) => ({classId, level, confirmed: 1, subclassId});
 const both = [confirmed('wizard', 3), confirmed('warlock', 3)];

@@ -28,7 +28,7 @@ import {activeSelection,ensureView} from '../server/views.mjs';
 import {contextIds,joinState,readEntities} from '../server/entities.mjs';
 import {privateDatabaseBackup} from './private-backup.mjs';
 import {projectMulticlassPreview} from '../server/multiclass-preview.mjs';
-import {previewClassSpellCastCosts,previewMulticlassSlotRecovery} from './rehearse-multiclass-cast-slots-2014.mjs';
+import {previewClassSpellCastCosts,previewMulticlassSlotRecovery} from '../server/multiclass-cast-slots.mjs';
 
 // This rehearsal always generates its own source and restored copy.
 if(process.argv.length!==2)throw new Error('No database arguments are accepted');

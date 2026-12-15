@@ -5,6 +5,7 @@ import {castingBalance,applyCasting} from './casting.mjs';
 import {AppError} from './state.mjs';
 import {readCharacterSheet,saveCharacterSheet} from './character-sheet.mjs';
 import {readInventory,changeCharges} from './inventory.mjs';
+import {validClassSpellSource} from './multiclass-casting.mjs';
 
 const exact=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
 const fail=message=>{throw new AppError(422,message);};
@@ -15,13 +16,14 @@ export function validateResourceCommand(input){
  if(Object.hasOwn(input,'targetMutationId')&&(!id(input.targetMutationId)||input.targetMutationId===input.mutationId))fail('Неверная цель отмены');
  const r=input.resource;
  if(!r||!['cast','health','hp','slot','inspiration','counter','charges','note'].includes(r.kind))fail('Неизвестный ресурс');
- const keys=r.kind==='note'?['kind','text','at','time']:r.kind==='cast'?['kind','operation',r.operation==='restore'?'receipt':'command']:r.kind==='health'?['kind','operation','temporaryBefore','concentrationBefore',...(Object.hasOwn(r,'checksBefore')?['checksBefore']:[]),...(Object.hasOwn(r,'deathBefore')?['deathBefore']:[]),...(['pass','fail'].includes(r.operation)?['checkId']:[]),...(r.operation==='restore'?['hpAfter','tempAfter','concentrationAfter',...(Object.hasOwn(r,'checksBefore')?['checksAfter']:[]),...(Object.hasOwn(r,'deathBefore')?['deathAfter']:[])]:[])]:r.kind==='slot'?['kind','level']:r.kind==='counter'?['kind','counterId']:r.kind==='charges'?['kind','catalogId','unit',...(Object.hasOwn(r,'agreement')?['agreement']:[])]:['kind'];
+ const keys=r.kind==='note'?['kind','text','at','time']:r.kind==='cast'?['kind','operation',r.operation==='restore'?'receipt':'command',...(r.operation==='cast'&&Object.hasOwn(r,'classSource')?['classSource']:[])]:r.kind==='health'?['kind','operation','temporaryBefore','concentrationBefore',...(Object.hasOwn(r,'checksBefore')?['checksBefore']:[]),...(Object.hasOwn(r,'deathBefore')?['deathBefore']:[]),...(['pass','fail'].includes(r.operation)?['checkId']:[]),...(r.operation==='restore'?['hpAfter','tempAfter','concentrationAfter',...(Object.hasOwn(r,'checksBefore')?['checksAfter']:[]),...(Object.hasOwn(r,'deathBefore')?['deathAfter']:[])]:[])]:r.kind==='slot'?['kind','level']:r.kind==='counter'?['kind','counterId']:r.kind==='charges'?['kind','catalogId','unit',...(Object.hasOwn(r,'agreement')?['agreement']:[])]:['kind'];
  if(!exact(r,keys))fail('Неверные поля ресурса');
  if(r.kind==='note'){
   if(input.delta!==1||input.maximum!==PersonalNote.maxCount||input.targetMutationId)fail('Неверная команда личной заметки');
   try{PersonalNote.entry(r);}catch(error){fail(error.message);}
  }
  if(r.kind==='cast'&&(!['cast','restore'].includes(r.operation)||input.delta!==1||r.operation==='restore'&&!input.targetMutationId||r.operation==='cast'&&input.targetMutationId))fail('Неверная команда сотворения');
+ if(r.kind==='cast'&&Object.hasOwn(r,'classSource')&&!validClassSpellSource(r.classSource))fail('Неверный классовый источник');
  if(r.kind==='health'&&([r.concentrationBefore,...(r.operation==='restore'?[r.concentrationAfter]:[])].some(c=>c!==null&&(typeof c!=='string'||!c.trim()||c.length>200))||!['damage','heal','temporary','restore','pass','fail','critical-damage','death-success','death-failure','death-1','death-20','death-stabilize'].includes(r.operation)||!Number.isSafeInteger(r.temporaryBefore)||r.temporaryBefore<0||r.temporaryBefore>9999||input.delta<0||r.operation==='restore'&&!input.targetMutationId))fail('Неверная операция здоровья');
  if(r.kind==='health'&&Object.hasOwn(r,'checksBefore'))for(const entries of [r.checksBefore,...(r.operation==='restore'?[r.checksAfter]:[])])if(!Array.isArray(entries)||entries.length>100)fail('Неверный список проверок');
  if(r.kind==='health'&&['pass','fail'].includes(r.operation)&&(!id(r.checkId)||input.delta!==1||!Object.hasOwn(r,'checksBefore')))fail('Неверное решение проверки');

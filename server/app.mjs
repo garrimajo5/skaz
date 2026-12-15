@@ -7,6 +7,7 @@ import {advancementClasses,advancementView} from './class-advancement-view.mjs';
 import {AdvancementSpellChoiceError,buildAdvancementChange} from './class-advancement.mjs';
 import {AdvancementHitRollError} from './class-progression.mjs';
 import {parseMulticlassPreviewQuery} from './multiclass-preview-request.mjs';
+import {parseMulticlassCastQuery} from './multiclass-casting.mjs';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -164,6 +165,11 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
             return json(response,200,{...result,...(authenticate?{permissions:view.permissions()}:{})});
           }
           return json(response,404,{error:'Неизвестный метод повышения'});
+        }
+        if(pathname==='/api/resources/multiclass-cast') {
+          if(!sessions||typeof view.multiclassCastPlan!=='function')return json(response,404,{error:'План сотворения недоступен'});
+          if(request.method!=='GET')return json(response,405,{error:'Метод не поддерживается'},{Allow:'GET'});
+          return json(response,200,view.multiclassCastPlan(parseMulticlassCastQuery(url.searchParams)));
         }
         if(await personalArtHttp(request,response,personal,body))return;
         if(['/api/export/game-multiclass','/api/import/game-multiclass'].includes(pathname)) {
