@@ -173,6 +173,7 @@ const SkazPlay = (()=>{
  }
  function manageSummons(triggerId='play-summons',mode='manage',returnToDraft=null){
   const current=battleState(),captured=battleKey;
+  const openedRoute=typeof routeVersion==='number'?routeVersion:null;
   const activeMember=activeSummon(),selected=mode==='create'?null:activeMember;
   const healthOnly=mode==='health';
   if(healthOnly&&!selected)return;
@@ -188,7 +189,7 @@ const SkazPlay = (()=>{
    returnToDraft();
    return true;
   };
-  modal('<section id="play-summon-dialog" data-fit-dialog-viewport><h2>'+heading+'</h2>'+actions+
+  modal('<section id="play-summon-dialog" data-fit-dialog-viewport data-close-on-route-change><h2>'+heading+'</h2>'+actions+
    '<form id="play-summon-form">'+(healthOnly?'':'<label>Имя<input name="name" maxlength="80" required value="'+escape(selected?.name)+'"></label>')+
    '<label>Текущие хиты<input id="play-summon-hp" name="hp" type="text" inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" required value="'+(selected?.hp??'')+'"></label>'+
    '<label>Максимум хитов<input name="maximum" type="text" inputmode="numeric" pattern="0*[1-9][0-9]*" maxlength="4" title="От 1 до 9999" required value="'+(selected?.maxHp??'')+'"></label>'+
@@ -199,8 +200,8 @@ const SkazPlay = (()=>{
   const dialog=document.getElementById('play-summon-dialog');
   const form=document.getElementById('play-summon-form');
   const sameSummon=()=>activeSummon()===activeMember&&captured===battleKey;
-  const valid=()=>active()&&sameSummon()&&document.getElementById('dialog').open&&
-   document.getElementById('play-summon-dialog')===dialog;
+  const valid=()=>active()&&sameSummon()&&(openedRoute===null||openedRoute===routeVersion)&&
+   document.getElementById('dialog').open&&document.getElementById('play-summon-dialog')===dialog;
   const keepDraft=focusId=>{
    const draft=['name','hp','maximum'].map(field=>[field,form.elements[field].value]);
    const content=document.getElementById('dialog-content');
@@ -253,11 +254,11 @@ const SkazPlay = (()=>{
  }
  function confirmRemoveSummon(summon,returnToManager){
   if(!summon)return;
-  const captured=battleKey;
+  const captured=battleKey,openedRoute=typeof routeVersion==='number'?routeVersion:null;
   const confirmationId='play-remove-summon-confirmation';
   let confirmation;
-  const valid=()=>active()&&activeSummon()===summon&&captured===battleKey&&document.getElementById('dialog').open&&
-   document.getElementById(confirmationId)===confirmation;
+  const valid=()=>active()&&activeSummon()===summon&&captured===battleKey&&(openedRoute===null||openedRoute===routeVersion)&&
+   document.getElementById('dialog').open&&document.getElementById(confirmationId)===confirmation;
   const cancelRemoval=()=>{
    if(!valid())return false;
    if(returnToManager){
@@ -268,7 +269,7 @@ const SkazPlay = (()=>{
    }
    return true;
   };
-  modal('<section id="'+confirmationId+'"><h2>Убрать призыв?</h2><p>«'+escape(summon.name)+'» исчезнет из списка участников.</p>'+
+  modal('<section id="'+confirmationId+'" data-close-on-route-change><h2>Убрать призыв?</h2><p>«'+escape(summon.name)+'» исчезнет из списка участников.</p>'+
    '<div class="dialog-actions"><button type="button" id="play-cancel-remove-summon">Отмена</button>'+
    '<button type="button" id="play-confirm-remove-summon">Убрать призыв</button></div></section>',{onCancel:cancelRemoval,revealFocusOnResize:true});
   confirmation=document.getElementById(confirmationId);
