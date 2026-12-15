@@ -6,6 +6,9 @@ import { createCatalog, isReviewedCatalogEntry } from './catalog.mjs';
 import { splitState } from './entities.mjs';
 import { createMemberManagement } from './members.mjs';
 import { campaignMemoryApp } from './campaign-memory-transfer.mjs';
+import {multiclassTransferApp} from './multiclass-transfer.mjs';
+
+const multiclassMethods=['linkMulticlass','raiseMulticlass','enterMulticlass','restMulticlass','confirmMulticlass','bindMulticlassSlot','saveMulticlassSpellSource'];
 
 const missing = () => { throw new AppError(404, 'Данные недоступны'); };
 const disabled = () => { throw new AppError(403, 'Операция пока недоступна в режиме индивидуального доступа'); };
@@ -188,9 +191,15 @@ export function createUserReader(db, access, userId, clientViewId, createView, g
     catch(error) { db.exec('ROLLBACK'); throw error; }
   }
   const result={};
+  for(const method of multiclassMethods) {
+    if(typeof view[method]==='function')result[method]=disabled;
+  }
   result.permissions=()=>read(()=>permissions(access.membership(userId,active().campaignId),false));
   for (const method of ['read','context','proposals','places','quests','spellbook','inventory']) result[method]=()=>read(()=>view[method]());
   result.inventory=()=>read(()=>({...view.inventory(),undo:null}));
+  for(const method of ['multiclassPlan','multiclassCastPlan','multiclassRestPlan','multiclassArmorPlan']) {
+    if(typeof view[method]==='function')result[method]=request=>read(()=>view[method](request));
+  }
   result.members=Object.freeze({list:()=>read(()=>access.management.list(userId,active().campaignId)),change:disabled});
   for (const method of ['readWithInventory','campaignPeople','campaignPerson','campaignPersonHistory','legacyExport']) {
     result[method]=(...args)=>read(()=>view[method](...args),true);
@@ -204,7 +213,7 @@ export function createUserReader(db, access, userId, clientViewId, createView, g
   result.sessionReview=sessionId=>read(()=>view.sessionReview(sessionId),true);
   result.exportActive=(version=7)=>read(()=>{
     const exported=view.exportActive(version);
-    if ((['skaz-game-with-art',campaignMemoryApp].includes(exported.app)?exported.game:exported).catalog.entries.some(entry=>!visible(entry))) disabled();
+    if ((['skaz-game-with-art',campaignMemoryApp,multiclassTransferApp].includes(exported.app)?exported.game:exported).catalog.entries.some(entry=>!visible(entry))) disabled();
     return exported;
   },true);
   result.catalog={};
@@ -250,7 +259,7 @@ export function createUserWriter(db, access, userId, clientViewId, createView, g
       if (!row || !visible(JSON.parse(row.entry_json))) missing();
     }
     if (method==='importActive') {
-      const file=['skaz-game-with-art',campaignMemoryApp].includes(request?.file?.app)?request.file.game:request?.file;
+      const file=['skaz-game-with-art',campaignMemoryApp,multiclassTransferApp].includes(request?.file?.app)?request.file.game:request?.file;
       if (!Array.isArray(file?.catalog?.entries) || file.catalog.entries.some(entry=>!visible(entry))) disabled();
     }
   }
@@ -271,10 +280,16 @@ export function createUserWriter(db, access, userId, clientViewId, createView, g
     } catch(error) {db.exec('ROLLBACK');throw error;}
   };
   const methods=['bindClassResources','advanceCharacter','undoResource','changeResource','update','createCampaign','selectContext','startSession','createCharacter','importActive','createProposal','decideProposal','savePlace','saveQuest','saveCampaignPerson','setSpell','saveCharacterStats','saveCharacterSheet','changeCharacterCounter','changeCharges','addInventory','removeInventory','undoInventory'];
+  methods.push(...multiclassMethods.filter(method=>Object.hasOwn(reader,method)));
   for (const method of methods) result[method]=request=>{
     const mutationView=createView(viewId,()=>{},event=>{
       // Revocation is checked inside BEGIN IMMEDIATE, not merely at dispatch.
-      if (event.phase !== 'after') current();
+      if (event.phase !== 'after') {
+        const selected=current();
+        if(multiclassMethods.includes(method)&&selected.characterId!==request?.characterId) {
+          throw new AppError(409,'Выбран другой персонаж');
+        }
+      }
       else access.context(userId,event.beforeContext);
       if (event.phase==='before') allowed(method,request,current(),mutationView.read().state);
       if (event.phase==='replay') {

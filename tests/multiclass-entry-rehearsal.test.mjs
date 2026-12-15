@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { previewMulticlassEntry } from '../scripts/rehearse-multiclass-entry-2014.mjs';
+import { previewMulticlassEntry } from '../server/multiclass-entry.mjs';
 
 const preview = (classIds,targetClassId,baseAbilityScores)=>previewMulticlassEntry({classIds,targetClassId,baseAbilityScores});
 

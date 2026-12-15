@@ -4,8 +4,98 @@ const SkazClassAdvancementTransport=(()=>{
  const hasText=value=>typeof value==='string'&&value.trim().length>0;
  const usableChoice=choice=>hasText(choice?.id)&&hasText(choice.kind)&&
   Number.isSafeInteger(choice.count)&&choice.count>0&&typeof choice.required==='boolean';
+ const boundedInteger=(value,minimum,maximum)=>Number.isSafeInteger(value)&&value>=minimum&&value<=maximum;
+ const progressionStep=(step,minimum)=>boundedInteger(step?.before,minimum,19)&&step.after===step.before+1;
+ const objectRecord=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+ function usableSpellPools(value) {
+  return value===null||(
+   Array.isArray(value?.shared?.slots)&&value.shared.slots.length===9&&
+   value.shared.slots.every(count=>boundedInteger(count,0,4))&&
+   (value.shared.effectiveCasterLevel===null||boundedInteger(value.shared.effectiveCasterLevel,1,20))&&
+   objectRecord(value.classCircles)&&Object.values(value.classCircles).every(circle=>boundedInteger(circle,0,9))&&
+   (value.pact===null||boundedInteger(value.pact?.circle,1,5)&&boundedInteger(value.pact.count,1,4))
+  );
+ }
+ function usableBookOptions(group,choice,plan) {
+  if(choice===null)return group===undefined;
+  const circle=plan.spellcasting?.after?.classCircles?.wizard;
+  return plan.classId==='wizard'&&choice.kind==='spellbook-spells'&&
+   choice.id==='wizard:'+plan.classLevel.after+':spellbook-spells'&&
+   group?.scope==='srd51'&&boundedInteger(choice.maximumCircle,1,9)&&
+   (circle===undefined||circle===choice.maximumCircle)&&
+   boundedInteger(group.missing,0,1000)&&Array.isArray(group.options)&&
+   group.options.every(row=>hasText(row?.catalogId)&&hasText(row.name?.ru)&&hasText(row.name?.en)&&
+    boundedInteger(row.level,1,choice.maximumCircle)&&typeof row.alreadyInCabinet==='boolean')&&
+   new Set(group.options.map(row=>row.catalogId)).size===group.options.length;
+ }
+
+ function usableEntry(entry,classId) {
+  return entry?.targetClassId===classId&&Array.isArray(entry.prerequisites)&&Array.isArray(entry.warnings)&&
+   Array.isArray(entry.training?.fixed)&&Array.isArray(entry.training?.choices)&&Array.isArray(entry.training?.notices)&&
+   (entry.choiceOptions===undefined||Array.isArray(entry.choiceOptions)&&entry.choiceOptions.every(option=>
+    ['skill','instrument'].includes(option?.kind)&&['class','any','musical'].includes(option.scope)&&
+    Array.isArray(option.ids)&&option.ids.every(hasText)));
+ }
+
+ const multiclassWrites=new Map([
+  ['link','multiclassLink'],['confirm','multiclassConfirmation'],['enter','multiclassEntry'],['raise','multiclassRaise'],
+ ]);
+ function matchesMulticlassReceipt(value,request,kind) {
+  const classes=value.multiclassProfile?.classes;
+  if(!Array.isArray(classes)||!classes.length||
+    !boundedInteger(value.characterSheet?.level,1,Number.MAX_SAFE_INTEGER)||
+    !boundedInteger(value.state?.maxHp,1,999))return false;
+  const receipt=value[multiclassWrites.get(kind)];
+  if(kind==='link')return receipt?.version===1&&receipt.mutationId===request.mutationId&&
+   receipt.classId===request.classId&&receipt.classKey==='legacy-'+request.classId;
+  if(kind==='confirm')return receipt?.version===1&&receipt.mutationId===request.mutationId&&
+   receipt.firstClassId===request.firstClassId&&
+   receipt.firstClassKey===(request.firstClassId===null?null:'profile-'+request.firstClassId);
+  if(receipt?.eventKey!==request.mutationId||!hasText(receipt.classKey)||
+    !boundedInteger(receipt.classLevel,1,Number.MAX_SAFE_INTEGER)||
+    !boundedInteger(receipt.characterLevel,receipt.classLevel,value.characterSheet.level))return false;
+  const review=receipt.review;
+  if(!['fixed','roll','manual'].includes(review?.hitPointMethod)||
+    !['manual','feat','abilities'].includes(review.choice)||typeof review.agreedWithGm!=='boolean'||
+    !boundedInteger(review.maximumBefore,1,999)||!boundedInteger(review.maximumAfter,1,999)||
+    !Array.isArray(review.abilityChanges)||!Array.isArray(review.warnings))return false;
+  const row=classes.find(candidate=>candidate?.key===receipt.classKey);
+  if(!row||!Number.isSafeInteger(row.level)||row.level<receipt.classLevel)return false;
+  if(kind==='raise')return receipt.classKey===request.classKey&&matchesBookReceipt(row,review.book,request.bookSelections);
+  return receipt.classLevel===1&&objectRecord(review.entry)&&row.classId===request.classId;
+ }
+
+ function matchesBookReceipt(row,book,selections) {
+  if(selections===undefined)return book===undefined;
+  if(row.classId!=='wizard'||!Array.isArray(selections)||!objectRecord(book)||
+    !(book.maximumCircle===null||boundedInteger(book.maximumCircle,1,9))||
+    !Array.isArray(book.warnings)||!Array.isArray(book.choices)||book.choices.length!==selections.length)return false;
+  const ids=new Set(book.choices.map(choice=>choice?.catalogId));
+  return ids.size===selections.length&&selections.every(id=>ids.has(id))&&book.choices.every(choice=>
+   hasText(choice.catalogId)&&hasText(choice.sourceKey)&&Array.isArray(choice.warnings));
+ }
+
+ function usableMulticlassReview(plan,kind) {
+  const {classLevel,characterLevel,proficiency,hitPoints,featChoice,entry,spellcasting,spellChoices}=plan;
+  if (!progressionStep(classLevel,kind==='enter'?0:1)||!progressionStep(characterLevel,1)||
+      classLevel.before>characterLevel.before||kind==='enter'&&classLevel.before!==0||
+      !boundedInteger(proficiency?.before,2,6)||!boundedInteger(proficiency?.after,2,6)||
+      !['fixed','roll'].includes(hitPoints?.method)||!boundedInteger(hitPoints?.base,1,12)||
+      !boundedInteger(hitPoints?.fromLevel,1,22)||
+      !['constitutionModifier','retroactive','maximumDelta'].every(field=>Number.isSafeInteger(hitPoints[field]))||
+      !(featChoice===null||usableChoice(featChoice))||
+      !objectRecord(spellcasting)||!usableSpellPools(spellcasting.before)||!usableSpellPools(spellcasting.after)||
+      !(spellChoices===null||
+        (spellChoices?.preparation===null||objectRecord(spellChoices?.preparation)&&
+          objectRecord(spellChoices.preparation.before)&&objectRecord(spellChoices.preparation.after))&&
+        (spellChoices.bookChoice===null||usableChoice(spellChoices.bookChoice))&&
+        usableBookOptions(spellChoices.bookOptions,spellChoices.bookChoice,plan))){
+   return false;
+  }
+  return kind==='raise'?entry===null:usableEntry(entry,plan.classId);
+ }
  function create({scope,isCurrent,request=(...args)=>fetch(...args)}){
-  const abort=new AbortController();let closed=false;
+  const abort=new AbortController();let closed=false,latestMulticlassRequest=0;
   function check(receivingWrite=false){
    if(abort.signal.aborted||(!receivingWrite&&closed)||!isCurrent()){
     throw Error('Герой, сеанс или права изменились. Открой повышение заново.');
@@ -50,6 +140,70 @@ const SkazClassAdvancementTransport=(()=>{
        !Array.isArray(plan?.choices)||!plan.choices.every(usableChoice)||
        !Array.isArray(plan.requiresFeatureReview)||!plan.requiresFeatureReview.every(hasText)){
      throw Error(incompletePlanMessage);
+    }
+    return value;
+   },
+   async multiclassPlan(expectedRevision, selection) {
+    const {kind,classKey,classId} = selection ?? {};
+    if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0 ||
+        !['raise','enter','manual'].includes(kind) ||
+        (kind === 'raise' && (!hasText(classKey) || classId !== undefined)) ||
+        (kind === 'enter' && (!hasText(classId) || classKey !== undefined)) ||
+        (kind === 'manual' && (classKey !== undefined || classId !== undefined))) {
+     throw Error('Выбери один вариант повышения для текущей версии героя.');
+    }
+
+    const order = ++latestMulticlassRequest;
+    const params = new URLSearchParams({version:'1', characterId:scope.characterId,
+     expectedRevision:String(expectedRevision), kind,
+     ...(kind === 'raise' ? {classKey} : kind === 'enter' ? {classId} : {})});
+    const stillLatest = () => {
+     if (order !== latestMulticlassRequest) {
+      throw Object.assign(Error('Вариант повышения изменился.'), {superseded:true});
+     }
+    };
+
+    let value;
+    try {
+     value = await call('multiclass-plan?' + params);
+    } catch (error) {
+     stillLatest();
+     throw error;
+    }
+    stillLatest();
+    const {plan,selection:echo} = value;
+    if (value.version !== 1 || value.characterId !== scope.characterId || value.revision !== expectedRevision ||
+        echo?.kind !== kind || echo.classKey !== classKey || echo.classId !== classId) {
+     throw Error(incompletePlanMessage);
+    }
+    if (plan?.mode === 'manual' && hasText(plan.reason)) {
+     if(plan.entry!==undefined&&(kind!=='enter'||!usableEntry(plan.entry,classId)))throw Error(incompletePlanMessage);
+     if(plan.spellChoices!==undefined&&(kind!=='raise'||plan.classKey!==classKey||plan.classId!=='wizard'||
+       plan.reason!=='constitution-unconfirmed'||!progressionStep(plan.classLevel,1)||
+       !usableChoice(plan.spellChoices.bookChoice)||!usableBookOptions(
+        plan.spellChoices.bookOptions,plan.spellChoices.bookChoice,plan)))throw Error(incompletePlanMessage);
+     return value;
+    }
+
+    if (plan?.mode !== 'review' || !hasText(plan.classId) || kind === 'manual' ||
+        (kind === 'raise' && plan.classKey !== classKey) ||
+        (kind === 'enter' && (plan.classId !== classId || plan.classKey !== null)) || !usableMulticlassReview(plan,kind)) {
+     throw Error(incompletePlanMessage);
+    }
+    return value;
+   },
+   async sendMulticlass(body,kind){
+    if(!multiclassWrites.has(kind))throw Error('Неизвестная операция мультикласса.');
+    const request=JSON.parse(body);
+    if(request?.version!==1||request.characterId!==scope.characterId||
+      !Number.isSafeInteger(request.expectedRevision)||request.expectedRevision<0||!hasText(request.mutationId)) {
+     throw Error('Нужны герой и сохранённая команда повышения.');
+    }
+    const value=await call('multiclass-'+kind,body,{write:true});
+    if(value.context?.characterId!==request.characterId||value.affectedContext?.characterId!==request.characterId||
+      !Number.isSafeInteger(value.revision)||value.revision<=request.expectedRevision||
+      !matchesMulticlassReceipt(value,request,kind)) {
+     throw Error('Сервер не подтвердил происхождение изменения. Повтори ту же команду.');
     }
     return value;
    },

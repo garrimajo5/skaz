@@ -1,0 +1,357 @@
+import {isDeepStrictEqual} from 'node:util';
+import { AppError } from './state.mjs';
+import { isReviewedCatalogEntry } from './catalog.mjs';
+import { validateTransfer } from './transfer.mjs';
+import { recognizedSheetClass, classProgression } from './class-progression.mjs';
+import { validateFeatOrigin } from './class-feats.mjs';
+import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
+import { validateSlotBindings } from './multiclass-profile-store.mjs';
+import { validateAdvancementSnapshot } from './class-advancement.mjs';
+import { firstReviewedEntry,isLegacyClassSplit,sheetForLegacyEvidence,validateLegacyEvidence } from './multiclass-legacy-evidence.mjs';
+import { readEntrySelections,recordEntryTraining } from './multiclass-entry.mjs';
+import { normalizeMulticlassSpellAgreements } from './multiclass-spell-settings.mjs';
+import { normalizeArcaneRecoveryHistory } from './multiclass-arcane-recovery.mjs';
+import { validateWizardLearningReview,wizardLearningWarnings,wizardLevelSourceKey } from './multiclass-wizard-learning.mjs';
+
+export const multiclassTransferApp='skaz-multiclass-transfer-draft';
+export const multiclassTransferMaxBytes=8*1024*1024;
+
+function hasExactFields(value,fields) {
+ return value&&typeof value==='object'&&!Array.isArray(value)
+   &&Object.keys(value).length===fields.length&&fields.every(key=>Object.hasOwn(value,key));
+}
+
+const isText=value=>typeof value==='string'&&value.trim().length>0&&value.length<=120;
+const isLevel=(value,minimum)=>Number.isSafeInteger(value)&&value>=minimum;
+
+function uniqueKeys(rows,keyFor,label) {
+ const keys=new Set(rows.map(keyFor));
+ if(keys.size!==rows.length)throw new Error('Duplicate '+label+' in class graph');
+ return keys;
+}
+
+export function validateDraftGraph(graph) {
+ const {classes,firstClassKey,events,feats,spells,subclasses=[]}=graph;
+ for(const row of classes){
+  const canonical=isText(row.classId)&&recognizedSheetClass(row.classId)?.slug===row.classId;
+  const titled=row.classId===null&&isText(row.manualName);
+  if(!isText(row.key)||!(canonical&&row.manualName===null||titled)
+    ||!(row.level===null||isLevel(row.level,1))||![0,1].includes(row.confirmed))throw new Error('Invalid class row');
+ }
+ const classKeys=uniqueKeys(classes,row=>row.key,'class key');
+ uniqueKeys(classes.filter(row=>row.confirmed===1&&row.classId!==null),row=>row.classId,'confirmed class');
+ for(const {classKey,subclassId,origin} of subclasses){
+  const row=classes.find(candidate=>candidate.key===classKey);
+  if(origin!=='confirmed'||!isText(subclassId)||row?.confirmed!==1||
+    !['fighter','rogue'].includes(row.classId)||
+    !classSpellcastingFacts({...row,subclassId,level:classProgression(row.classId,1).subclassLevel}))throw new Error('Invalid confirmed subclass origin');
+ }
+ uniqueKeys(subclasses,row=>row.classKey,'subclass origin class key');
+ if(firstClassKey!==null&&!classKeys.has(firstClassKey))throw new Error('Unknown first class key');
+ for(const row of events){
+  if(!isText(row.key)||!classKeys.has(row.classKey))throw new Error('Invalid class event key');
+  if(!isLevel(row.classBefore,0)||!isLevel(row.classAfter,1)||row.classAfter!==row.classBefore+1
+    ||!isLevel(row.heroBefore,1)||!isLevel(row.heroAfter,2)||row.heroAfter!==row.heroBefore+1)throw new Error('Invalid class event transition');
+ }
+ const eventKeys=uniqueKeys(events,row=>row.key,'event key');
+ uniqueKeys(events,row=>row.heroAfter,'hero level transition');
+ uniqueKeys(events,row=>JSON.stringify([row.classKey,row.classAfter]),'class level transition');
+ for(const row of feats){
+  if(!eventKeys.has(row.eventKey))throw new Error('Invalid feat event reference');
+  validateFeatOrigin(row.origin);
+ }
+ uniqueKeys(feats,row=>row.eventKey,'feat event');
+ for(const row of spells){
+  if(!isText(row.catalogId)||!isText(row.sourceKey)||!classKeys.has(row.classKey)
+    ||!['known','prepared','always-prepared','book'].includes(row.state))throw new Error('Invalid spell source');
+ }
+ uniqueKeys(spells,row=>JSON.stringify([row.catalogId,row.sourceKey]),'spell source');
+ return graph;
+}
+
+const reviewFields=['hitPointMethod','choice','agreedWithGm','maximumBefore','maximumAfter','abilityChanges','warnings'];
+const reviewWarnings=['character-at-maximum','constitution-unconfirmed','feat-outside-class-step','ability-choice-manual','feat-ability-prerequisite'];
+const abilities=['str','dex','con','int','wis','cha'];
+const hitMaximum=value=>Number.isSafeInteger(value)&&value>=1&&value<=999;
+
+export function validateMulticlassEventReview(review,feat,entryContext=null) {
+ const withEntry=Object.hasOwn(review??{},'entry');
+ const withBook=Object.hasOwn(review??{},'book');
+ const fields=[...reviewFields,...(withEntry?['entry']:[]),...(withBook?['book']:[])];
+ if(!hasExactFields(review,fields)||
+  !['fixed','roll','manual'].includes(review.hitPointMethod)||
+  !['manual','abilities','feat'].includes(review.choice)||typeof review.agreedWithGm!=='boolean'||
+  !hitMaximum(review.maximumBefore)||!hitMaximum(review.maximumAfter)||
+  !Array.isArray(review.abilityChanges)||!Array.isArray(review.warnings)||
+  new Set(review.warnings).size!==review.warnings.length||review.warnings.some(warning=>!reviewWarnings.includes(warning))||
+  !!feat!==(review.choice==='feat')||
+  review.choice==='feat'&&review.agreedWithGm!==feat?.agreedWithGm||
+  review.choice==='abilities'&&review.agreedWithGm)throw new Error('Invalid event review');
+ const changes=review.abilityChanges;
+ if(review.choice==='abilities'){
+  if(!changes.length||changes.length>2||changes.some(change=>
+   !hasExactFields(change,['ability','before','after'])||!abilities.includes(change.ability)||
+   !isLevel(change.before,1)||!isLevel(change.after,2)||change.after>20||change.after<=change.before)||
+   new Set(changes.map(change=>change.ability)).size!==changes.length||
+   changes.reduce((sum,change)=>sum+change.after-change.before,0)!==2)throw new Error('Invalid recorded ability increases');
+ }else if(changes.length)throw new Error('Unexpected ability increase in event review');
+ if(withEntry){
+  const {event,newClass,classes,events,firstClassKey}=entryContext??{};
+  const {training,requirements}=review.entry??{};
+  if(event?.classBefore!==0||event.classAfter!==1||newClass?.confirmed!==1||
+    !newClass.classId||newClass.key!==event.classKey||!(newClass.key==='entry-'+event.key||isLegacyClassSplit(event))||
+    newClass.key===firstClassKey||
+    newClass.level<1||review.choice!=='manual'||
+    !hasExactFields(review.entry,['training','requirements'])||
+    !Array.isArray(requirements)||requirements.length>classes.length||
+    requirements.some(item=>!hasExactFields(item,['classId','code'])||
+      !classes.some(row=>row.confirmed===1&&row.classId===item.classId&&
+        !events.some(step=>step.classKey===row.key&&step.classBefore===0&&step.heroAfter>event.heroAfter))||
+      !['unknown','below-minimum'].includes(item.code))||
+    new Set(requirements.map(item=>item.classId)).size!==requirements.length)throw new Error('Invalid entry review');
+  const selections=readEntrySelections(training?.selections);
+  if(!isDeepStrictEqual(training,recordEntryTraining(newClass.classId,selections)))throw new Error('Invalid entry training');
+ }
+ if(withBook){
+  if(!entryContext?.spells||withEntry)throw new Error('Unexpected Wizard learning review');
+  validateWizardLearningReview(review.book,entryContext.event,entryContext.newClass,entryContext.spells);
+ }
+}
+
+function validateEventReviews(graph,withEntry,withLearning) {
+ const events=new Map(graph.events.map(row=>[row.key,row]));
+ const feats=new Map(graph.feats.map(({eventKey,origin})=>[eventKey,origin]));
+ const rows=graph.eventReviews??[];
+ uniqueKeys(rows,row=>row.eventKey,'reviewed event');
+ const reviews=new Map(rows.map(({eventKey,review})=>[eventKey,review]));
+ for(const event of graph.events){
+  const generated=event.classBefore===0&&(event.classKey==='entry-'+event.key||isLegacyClassSplit(event));
+  if(generated&&!reviews.get(event.key)?.entry) {
+   throw new Error('Missing recorded review for class entry');
+  }
+ }
+ for(const source of graph.spells) {
+  const event=graph.events.find(row=>wizardLevelSourceKey(row.key)===source.sourceKey);
+  if(event&&(!withLearning||!reviews.get(event.key)?.book?.choices?.some(choice=>choice.catalogId===source.catalogId&&
+    choice.sourceKey===source.sourceKey)))throw new Error('Missing recorded review for Wizard learning');
+ }
+ for(const {eventKey,review} of rows) {
+  const event=events.get(eventKey);
+  if(!event)throw new Error('Invalid event review key');
+  const newClass=graph.classes.find(row=>row.key===event.classKey);
+  if(Object.hasOwn(review??{},'entry')&&!withEntry||Object.hasOwn(review??{},'book')&&!withLearning) {
+   throw new Error('Class review requires a newer transfer version');
+  }
+  validateMulticlassEventReview(review,feats.get(eventKey),{...graph,event,newClass});
+ }
+}
+
+function validateDraftCatalog(graph, entries) {
+ const byId=new Map(entries.map(entry=>[entry.id,entry]));
+ for(const {origin:{catalogId}} of graph.feats){
+  if(catalogId===undefined)continue;
+  const entry=byId.get(catalogId);
+  if(entry?.mechanic?.category!=='feat'||!isReviewedCatalogEntry(entry))throw new Error('Missing or changed reviewed feat card');
+ }
+ for(const {catalogId} of graph.spells){
+  if(byId.get(catalogId)?.kind!=='spell')throw new Error('Missing or invalid spell source card');
+ }
+}
+
+export { validateLegacyEvidence } from './multiclass-legacy-evidence.mjs';
+
+const rowFields={
+ classes:['key','classId','manualName','level','confirmed'],
+ events:['key','classKey','classBefore','classAfter','heroBefore','heroAfter'],
+ feats:['eventKey','origin'],
+ spells:['catalogId','sourceKey','classKey','state'],
+};
+const subclassFields=['classKey','subclassId','origin'];
+const slotBindingFields=['pool','circle','counterId'];
+const eventReviewFields=['eventKey','review'];
+export const compareKey=(left,right)=>left<right?-1:left>right?1:0;
+
+export function normalizeDraftGraph(graph) {
+ const ordered=(kind,compare)=>graph[kind]
+   .map(row=>Object.fromEntries(rowFields[kind].map(field=>[field,row[field]]))).sort(compare);
+ const byKey=(left,right)=>compareKey(left.key,right.key);
+ return {
+  classes:ordered('classes',byKey),
+  ...(graph.subclasses?.length?{subclasses:graph.subclasses.map(({classKey,subclassId,origin})=>({classKey,subclassId,origin}))
+   .sort((left,right)=>compareKey(left.classKey,right.classKey))}:{}),
+  firstClassKey:graph.firstClassKey,
+  ...(graph.legacyLedger?{legacyLedger:structuredClone(graph.legacyLedger)}:{}),
+  events:ordered('events',byKey),
+  feats:ordered('feats',(left,right)=>compareKey(left.eventKey,right.eventKey)).map(({eventKey,origin})=>({
+   eventKey,
+   origin:origin.catalogId===undefined
+    ? {name:origin.name,agreedWithGm:origin.agreedWithGm}
+    : {catalogId:origin.catalogId,agreedWithGm:origin.agreedWithGm},
+  })),
+  spells:ordered('spells',(left,right)=>compareKey(left.catalogId,right.catalogId)||compareKey(left.sourceKey,right.sourceKey)),
+  ...(graph.slotBindings?.length?{slotBindings:graph.slotBindings.map(({pool,circle,counterId})=>({pool,circle,counterId}))
+   .sort((left,right)=>compareKey(left.pool,right.pool)||left.circle-right.circle)}:{}),
+  ...(graph.eventReviews?.length?{eventReviews:graph.eventReviews.map(({eventKey,review})=>({eventKey,
+   review:{...Object.fromEntries(reviewFields.map(field=>[field,review[field]])),
+    abilityChanges:review.abilityChanges.map(({ability,before,after})=>({ability,before,after}))
+     .sort((left,right)=>abilities.indexOf(left.ability)-abilities.indexOf(right.ability)),
+    warnings:[...review.warnings].sort(),
+    ...(review.entry?{entry:{training:structuredClone(review.entry.training),
+     requirements:[...review.entry.requirements].sort((a,b)=>compareKey(a.classId,b.classId))}}:{}),
+    ...(review.book?{book:{maximumCircle:review.book.maximumCircle,
+     choices:review.book.choices.map(({catalogId,sourceKey,warnings})=>({catalogId,sourceKey,warnings:[...warnings].sort()}))
+      .sort((a,b)=>compareKey(a.catalogId,b.catalogId)),warnings:[...review.book.warnings]}}:{})},
+  })).sort((left,right)=>compareKey(left.eventKey,right.eventKey))}:{}),
+ };
+}
+
+function verifyEnvelope(file,withLearning=false) {
+ if([8,9,10].includes(file?.schemaVersion)) {
+  const hasAgreements=Object.hasOwn(file,'spellAgreements'),hasRecovery=file.schemaVersion===10;
+  const fields=['app','schemaVersion','classSchemaVersion','game','classGraph',
+   ...(hasAgreements?['spellAgreements']:[]),...(hasRecovery?['arcaneRecoveries']:[])];
+  if(!hasExactFields(file,fields)||file.schemaVersion===8&&!hasAgreements||
+    ![1,2,3,4,5,6,7].includes(file.classSchemaVersion))throw new Error('Unsupported multiclass spell transfer');
+  const {app,classSchemaVersion,game,classGraph}=file;
+  const learning=file.schemaVersion===9||hasRecovery&&Array.isArray(classGraph?.eventReviews)&&
+   classGraph.eventReviews.some(row=>Object.hasOwn(row?.review??{},'book'));
+  const parsed=verifyEnvelope({app,schemaVersion:classSchemaVersion,game,classGraph},learning);
+  const graph={...parsed.graph};
+  if(hasAgreements)graph.spellAgreements=normalizeMulticlassSpellAgreements(file.spellAgreements,graph.spells);
+  if(hasRecovery)graph.arcaneRecoveries=normalizeArcaneRecoveryHistory(file.arcaneRecoveries,graph,parsed.game.characterSheet,
+   graph.legacyLedger??parsed.game.advancement);
+  return {...parsed,graph};
+ }
+ if(!hasExactFields(file,['app','schemaVersion','game','classGraph'])
+   ||file.app!==multiclassTransferApp
+   ||![1,2,3,4,5,6,7].includes(file.schemaVersion)||file.game?.schemaVersion!==16)throw new Error('Unsupported multiclass transfer draft');
+ const {classGraph}=file;
+ const includesSubclasses=file.schemaVersion===2||file.schemaVersion>=3&&Object.hasOwn(classGraph??{},'subclasses');
+ const includesBindings=file.schemaVersion===4||file.schemaVersion>=5&&Object.hasOwn(classGraph??{},'slotBindings');
+ const fieldsByKind={...rowFields,...(includesSubclasses?{subclasses:subclassFields}:{}),
+  ...(includesBindings?{slotBindings:slotBindingFields}:{}),
+  ...(file.schemaVersion>=5?{eventReviews:eventReviewFields}:{})};
+ const withLegacyLedger=file.schemaVersion===7;
+ if(!hasExactFields(classGraph,['firstClassKey',...Object.keys(fieldsByKind),...(withLegacyLedger?['legacyLedger']:[])])
+   ||!(classGraph.firstClassKey===null||typeof classGraph.firstClassKey==='string')
+   ||Object.entries(fieldsByKind).some(([key,fields])=>
+      !Array.isArray(classGraph[key])||classGraph[key].some(row=>!hasExactFields(row,fields))))
+   throw new Error('Invalid class graph shape');
+ if(classGraph.classes.length>40||classGraph.events.length>200||classGraph.feats.length>200||
+   classGraph.spells.length>3000||(classGraph.subclasses?.length??0)>40||(classGraph.slotBindings?.length??0)>14||(classGraph.eventReviews?.length??0)>200) {
+  throw new Error('Too many records in class graph');
+ }
+ const game=validateTransfer(file.game);
+ const graph=validateDraftGraph(classGraph);
+ if(file.schemaVersion<3&&graph.spells.some(row=>row.state==='known'))
+  throw new Error('Known spell sources require draft v3');
+ if(file.schemaVersion===4&&!graph.slotBindings.length)throw new Error('No slot bindings in draft v4');
+ if(file.schemaVersion>=5&&!graph.eventReviews.length)throw new Error('No reviewed steps in draft');
+ const withEntry=file.schemaVersion>=6;
+ if(withEntry) {
+  if(!graph.eventReviews.some(({review})=>Object.hasOwn(review??{},'entry')))throw new Error('No entry reviews in draft v6');
+  const currentLevels=new Map(graph.classes.map(row=>[row.key,row.confirmed===1&&row.classId?row.level:null]));
+  const total=graph.classes.reduce((sum,row)=>sum+(currentLevels.get(row.key)??NaN),0);
+  if(!Number.isSafeInteger(total)||game.characterSheet?.level!==total||
+    graph.events.some(event=>event.classAfter>currentLevels.get(event.classKey)||event.heroAfter>total)) {
+   throw new Error('Class entry history does not match the character sheet and confirmed levels');
+  }
+  const firstEntry=firstReviewedEntry(graph);
+  const reviewed=new Set(graph.eventReviews.map(row=>row.eventKey));
+  const recent=graph.events.filter(event=>firstEntry&&event.heroAfter>=firstEntry.heroAfter)
+   .sort((a,b)=>a.heroAfter-b.heroAfter);
+  if(!firstEntry||recent.length!==total-firstEntry.heroAfter+1||
+    recent.some((event,index)=>event.heroAfter!==firstEntry.heroAfter+index||!reviewed.has(event.key))) {
+   throw new Error('Class entry history omits a reviewed character level');
+  }
+  for(const [classKey,level] of currentLevels){
+   const steps=graph.events.filter(event=>event.classKey===classKey).sort((a,b)=>a.classAfter-b.classAfter);
+   if(steps.some((step,index)=>index>0&&step.heroAfter<=steps[index-1].heroAfter)) {
+    throw new Error('Class history has out-of-order levels');
+   }
+   const first=steps[0];
+   if(first?.classBefore===0&&(first.classKey==='entry-'+first.key||isLegacyClassSplit(first))&&steps.length!==level) {
+    throw new Error('Class entry history omits an earned level');
+   }
+  }
+ }
+ if(withLearning&&!graph.eventReviews?.some(({review})=>Object.hasOwn(review??{},'book'))) {
+  throw new Error('No Wizard learning reviews in draft v9');
+ }
+ validateEventReviews(graph,withEntry,withLearning);
+ if(withLearning){
+  const levels=new Map(graph.classes.map(row=>[row.key,row.confirmed===1&&row.classId?row.level:null]));
+  const total=[...levels.values()].reduce((sum,level)=>sum+(level??NaN),0);
+  if(!Number.isSafeInteger(total)||total!==game.characterSheet?.level||
+    graph.events.some(event=>event.classAfter>levels.get(event.classKey)||event.heroAfter>total)) {
+   throw new Error('Wizard learning does not match the character sheet level');
+  }
+  for(const key of levels.keys()){
+   const steps=graph.events.filter(event=>event.classKey===key).sort((a,b)=>a.classAfter-b.classAfter);
+   if(steps.some((event,index)=>index>0&&event.heroAfter<=steps[index-1].heroAfter)) {
+    throw new Error('Wizard learning has out-of-order class levels');
+   }
+  }
+  const bookIds=new Set(game.spellbook.map(row=>row.catalogId));
+  const entries=new Map(game.entries.map(entry=>[entry.id,entry]));
+  for(const {review:{book}} of graph.eventReviews){
+   if(!book)continue;
+   for(const choice of book.choices){
+    if(!bookIds.has(choice.catalogId))throw new Error('Missing spellbook card for Wizard learning');
+    const warnings=choice.warnings.filter(warning=>warning!=='already-in-book').sort();
+    if(!isDeepStrictEqual(warnings,wizardLearningWarnings(entries.get(choice.catalogId),book.maximumCircle).sort())) {
+     throw new Error('Wizard learning warnings do not match the spell card');
+    }
+   }
+  }
+ }
+ validateSlotBindings(graph.slotBindings??[],game.characterSheet);
+ if(!graph.classes.length&&graph.firstClassKey===null&&!graph.slotBindings?.length)
+  throw new Error('No structured class history to transfer');
+ validateDraftCatalog(graph,game.entries);
+ const splits=graph.events.filter(isLegacyClassSplit);
+ if(withLegacyLedger) {
+  if(game.advancement||!graph.legacyLedger||splits.length!==1||firstReviewedEntry(graph)!==splits[0]) {
+   throw new Error('Ambiguous legacy class history');
+  }
+  const sheet=sheetForLegacyEvidence(graph.legacyLedger,game.characterSheet,graph);
+  const entries=new Map(game.entries.map(entry=>[entry.id,entry]));
+  graph.legacyLedger=validateAdvancementSnapshot(graph.legacyLedger,sheet,game.characterStats,game.spellbook,id=>entries.get(id));
+ }else{
+  if(splits.length||game.advancement&&firstReviewedEntry(graph))throw new Error('Split legacy history requires its portable version');
+  validateLegacyEvidence(graph,game.advancement);
+ }
+ return {game,graph:normalizeDraftGraph(graph)};
+}
+
+export function multiclassCatalogRoots(graph) {
+ return [...graph.feats.map(row=>row.origin.catalogId).filter(Boolean),...graph.spells.map(row=>row.catalogId)];
+}
+
+export function parseMulticlassTransfer(file) {
+ try { return verifyEnvelope(file); }
+ catch(error) {
+  if(error instanceof AppError)throw error;
+  throw new AppError(422,error.message);
+ }
+}
+
+export function multiclassTransferPackage(game,graph) {
+ const schemaVersion=graph.legacyLedger?7:graph.eventReviews?.some(({review})=>review.entry)?6:graph.eventReviews?.length?5:graph.slotBindings?.length?4:
+  graph.spells.some(row=>row.state==='known')?3:graph.subclasses?.length?2:1;
+ const {spellAgreements,arcaneRecoveries,...classGraph}=graph;
+ const withLearning=graph.eventReviews?.some(({review})=>review.book);
+ const extendedVersion=arcaneRecoveries?.length?10:withLearning?9:spellAgreements?.length?8:null;
+ const file=extendedVersion?
+  {app:multiclassTransferApp,schemaVersion:extendedVersion,classSchemaVersion:schemaVersion,game,classGraph,
+   ...(spellAgreements?.length?{spellAgreements}:{}),...(arcaneRecoveries?.length?{arcaneRecoveries}:{})}:
+  {app:multiclassTransferApp,schemaVersion,game,classGraph};
+ const {spellAgreements:normalizedAgreements,arcaneRecoveries:normalizedRecoveries,...normalizedGraph}=parseMulticlassTransfer(file).graph;
+ const normalized={...file,classGraph:normalizedGraph,
+  ...(normalizedAgreements?{spellAgreements:normalizedAgreements}:{}),
+  ...(normalizedRecoveries?{arcaneRecoveries:normalizedRecoveries}:{})};
+ if(Buffer.byteLength(JSON.stringify(normalized))>multiclassTransferMaxBytes) {
+  throw new AppError(409,'Пакет мультиклассов превышает размер совместимого импорта');
+ }
+ return normalized;
+}

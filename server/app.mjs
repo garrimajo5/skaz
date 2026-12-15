@@ -7,6 +7,9 @@ import {advancementClasses,advancementView} from './class-advancement-view.mjs';
 import {AdvancementSpellChoiceError,buildAdvancementChange} from './class-advancement.mjs';
 import {AdvancementHitRollError} from './class-progression.mjs';
 import {parseMulticlassPreviewQuery} from './multiclass-preview-request.mjs';
+import {parseMulticlassCastQuery} from './multiclass-casting.mjs';
+import {parseMulticlassArmorQuery} from './multiclass-armor-class.mjs';
+import {parseMulticlassRestQuery} from './multiclass-rest.mjs';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -17,12 +20,21 @@ import { createArtLibrary } from './art-library.mjs';
 import { createArtIndexRepresentations } from './art-index-http.mjs';
 import {personalArtHttp} from './personal-art-http.mjs';
 import {gameArtPackageMaxBytes} from './game-art-package.mjs';
+import {multiclassTransferApp,multiclassTransferMaxBytes} from './multiclass-transfer.mjs';
 import { campaignMemoryApp, campaignMemoryMaxBytes } from './campaign-memory-transfer.mjs';
 
 const clientRoot = fileURLToPath(new URL('../client/', import.meta.url));
 const files = new Set(['browser-compat.js', 'profile-rules.js', 'conditions.js', 'coin-wallet.js', 'icons.js', 'class-advancement-transport.js','class-advancement.js','class-advancement-shell.js','campaign-people-model.js','campaign-people.js','campaign-people.css','art-cache.js', 'art.js', 'fonts.css',"fonts/inter-400-800-cyrillic.woff2","fonts/inter-400-800-latin.woff2","fonts/pt-serif-400-cyrillic.woff2","fonts/pt-serif-400-latin.woff2","fonts/pt-serif-700-cyrillic.woff2","fonts/pt-serif-700-latin.woff2",'health.js', 'item-charges.js', 'casting.js', 'spell-facts.js', 'personal-note.js', 'resource-queue.js', 'index.html', 'login.html', 'waiting.html', 'login.js', 'login.css', 'personal-art-session.js', 'private-exit.js', 'game-art-transfer.js', 'game-art-transfer-panel.js', 'game-art-transfer-shell.js', 'personal-art-command.js', 'personal-art-transport.js', 'personal-art-preview.js', 'personal-art-history.js', 'personal-art-editor.js', 'personal-art-cards.js', 'personal-art-view.js', 'account.js', 'members.js', 'character-sheet.js', 'style.css', 'quick.css', 'play-layout.css', 'app.js', 'play-presentation.js', 'play.js', 'ui.js', 'storage.js', 'catalog.js', 'catalog.css', 'local.css', 'map.js', 'quests.js', 'events.js', 'archive.js', 'catalog-import.js', 'spellbook.js']);
 const contentTypes = { '.woff2': 'font/woff2', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
 const MAX_BODY = 512 * 1024;
+const multiclassCommands=new Map([
+  ['/api/class-advancement/multiclass-link','linkMulticlass'],
+  ['/api/class-advancement/multiclass-confirm','confirmMulticlass'],
+  ['/api/class-advancement/multiclass-slot-binding','bindMulticlassSlot'],
+  ['/api/class-advancement/multiclass-spell-source','saveMulticlassSpellSource'],
+  ['/api/class-advancement/multiclass-raise','raiseMulticlass'],
+  ['/api/class-advancement/multiclass-enter','enterMulticlass'],
+]);
 const jsonHeaders = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 function json(response, status, value, extra = {}) {
   response.writeHead(status, { ...jsonHeaders, ...extra });
@@ -131,7 +143,19 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
             if(plan?.characterId!==selection.characterId||plan.revision!==selection.expectedRevision){
               throw new AppError(409,'Герой или ревизия изменились');
             }
-            return json(response,200,{...plan,version:1});
+            return json(response,200,{...plan,version:1,selection:selection.selection});
+          }
+          if(pathname==='/api/class-advancement/multiclass-armor-class'){
+            if(!sessions||typeof view.multiclassArmorPlan!=='function')return json(response,404,{error:'Расчёт КД мультикласса недоступен'});
+            if(request.method!=='GET')return json(response,405,{error:'Метод не поддерживается'},{Allow:'GET'});
+            return json(response,200,view.multiclassArmorPlan(parseMulticlassArmorQuery(url.searchParams)));
+          }
+          const operation=multiclassCommands.get(pathname);
+          if(operation) {
+            if(!sessions||typeof view[operation]!=='function')return json(response,404,{error:'Запись мультиклассов недоступна'});
+            if(request.method!=='POST')return json(response,405,{error:'Метод не поддерживается'},{Allow:'POST'});
+            if(request.headers['x-skaz-client']!=='local-v1')throw new AppError(403,'Запрос должен исходить из приложения');
+            return json(response,200,view[operation](await body(request,4096)));
           }
           if(pathname==='/api/class-advancement/plan'&&request.method==='GET'){
             const params=new URL(request.url,`http://${host}`).searchParams;
@@ -141,13 +165,49 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
           if(['/api/class-advancement/preview','/api/class-advancement/apply','/api/class-advancement/bind'].includes(pathname)&&request.method==='POST'){
             if(request.headers['x-skaz-client']!=='local-v1')throw new AppError(403,'Запрос должен исходить из приложения');
             const data=await body(request,32768);
-            if(pathname.endsWith('/preview')){const change=buildAdvancementChange(view.read(),data,id=>view.catalog.lookup(new URLSearchParams({id})).entry);return json(response,200,{...change.summary,classCheckBenefits:classCheckBenefits(change.advancement),classSaveBenefits:classSaveBenefits(change.advancement)});}
+            if(pathname.endsWith('/preview')){
+              const current=view.read();
+              if(current.multiclassProfile?.classes.length>1)throw new AppError(409,'Открой план повышения выбранного класса');
+              const change=buildAdvancementChange(current,data,id=>view.catalog.lookup(new URLSearchParams({id})).entry);
+              return json(response,200,{...change.summary,classCheckBenefits:classCheckBenefits(change.advancement),classSaveBenefits:classSaveBenefits(change.advancement)});
+            }
             const result=pathname.endsWith('/bind')?view.bindClassResources(data):view.advanceCharacter(data);
             return json(response,200,{...result,...(authenticate?{permissions:view.permissions()}:{})});
           }
           return json(response,404,{error:'Неизвестный метод повышения'});
         }
+        if(pathname==='/api/resources/multiclass-cast') {
+          if(!sessions||typeof view.multiclassCastPlan!=='function')return json(response,404,{error:'План сотворения недоступен'});
+          if(request.method!=='GET')return json(response,405,{error:'Метод не поддерживается'},{Allow:'GET'});
+          return json(response,200,view.multiclassCastPlan(parseMulticlassCastQuery(url.searchParams)));
+        }
+        if(pathname==='/api/resources/multiclass-rest') {
+          if(request.method==='GET') {
+            if(!sessions||typeof view.multiclassRestPlan!=='function')return json(response,404,{error:'План отдыха недоступен'});
+            return json(response,200,view.multiclassRestPlan(parseMulticlassRestQuery(url.searchParams)));
+          }
+          if(request.method==='POST') {
+            if(!sessions||typeof view.restMulticlass!=='function')return json(response,404,{error:'Запись отдыха недоступна'});
+            if(request.headers['x-skaz-client']!=='local-v1')throw new AppError(403,'Запрос должен исходить из приложения');
+            return json(response,200,view.restMulticlass(await body(request,2048)));
+          }
+          return json(response,405,{error:'Метод не поддерживается'},{Allow:'GET, POST'});
+        }
         if(await personalArtHttp(request,response,personal,body))return;
+        if(['/api/export/game-multiclass','/api/import/game-multiclass'].includes(pathname)) {
+          if(!sessions||typeof view.multiclassPlan!=='function')return json(response,404,{error:'Перенос мультиклассов не включён'});
+          if(pathname==='/api/export/game-multiclass'&&request.method==='GET') {
+            return json(response,200,view.exportActive('with-multiclass'),
+              {'Content-Disposition':'attachment; filename="skaz-game-multiclass.json"'});
+          }
+          if(pathname==='/api/import/game-multiclass'&&request.method==='POST') {
+            if(request.headers['x-skaz-client']!=='local-v1')throw new AppError(403,'Запрос должен исходить из приложения');
+            const data=await body(request,multiclassTransferMaxBytes+4096);
+            if(data?.file?.app!==multiclassTransferApp)throw new AppError(422,'Нужен пакет игры с мультиклассовой историей');
+            return json(response,200,view.importActive(data));
+          }
+          return json(response,405,{error:'Метод не поддерживается'});
+        }
         if(['/api/export/game-with-art','/api/import/game-with-art'].includes(pathname)){
           if(!personalArt)return json(response,404,{error:'Перенос личных изображений не включён'});
           if(pathname==='/api/export/game-with-art'&&request.method==='GET')return json(response,200,view.exportActive('with-art'),{'Content-Disposition':'attachment; filename="skaz-game-with-art.json"'});
@@ -258,6 +318,9 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
           const data = await body(request);
           if (!data || typeof data !== 'object' || Array.isArray(data)) throw new AppError(400, 'Неверный запрос');
           if (pathname === '/api/import/active' && data.file?.app === campaignMemoryApp) throw new AppError(422,'Для картотеки нужен отдельный импорт');
+          if(pathname==='/api/import/active'&&data?.file?.app===multiclassTransferApp) {
+            return json(response,422,{error:'Мультиклассовый пакет требует защищённый маршрут переноса'});
+          }
           const result = pathname === '/api/campaign-people' ? view.saveCampaignPerson(data) : pathname === '/api/resources/undo' ? view.undoResource(data) : pathname === '/api/resources/change' ? view.changeResource(data) : pathname === '/api/catalog/import/preview' ? view.catalog.reviewedImport(data) : pathname === '/api/catalog/import' ? view.catalog.reviewedImport(data,true) : pathname === '/api/catalog/bundled' ? view.catalog.installBundled(data) : pathname === '/api/characters' ? view.createCharacter(data) : pathname === '/api/proposals' ? view.createProposal(data) : pathname === '/api/proposals/decide' ? view.decideProposal(data) : pathname === '/api/places' ? view.savePlace(data) : pathname === '/api/quests' ? view.saveQuest(data) : pathname === '/api/character-sheet/counter' ? view.changeCharacterCounter(data) : pathname === '/api/character-sheet' ? view.saveCharacterSheet(data) : pathname === '/api/character-stats' ? view.saveCharacterStats(data) : pathname === '/api/spellbook' ? view.setSpell(data) : pathname === '/api/import/active' ? view.importActive(data) : pathname === '/api/inventory/charges' ? view.changeCharges(data) : pathname === '/api/inventory/undo' ? view.undoInventory(data) : pathname === '/api/inventory/remove' ? view.removeInventory(data) : pathname === '/api/inventory' ? view.addInventory(data) : pathname === '/api/sessions' ? view.startSession(data) : pathname === '/api/campaigns' ? view.createCampaign(data) : pathname === '/api/context/select' ? view.selectContext(data) : view.update(data);
           return json(response, 200, { ...result, ...(authenticate && result?.state ? {permissions:view.permissions()} : {}) });
         }

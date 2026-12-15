@@ -1,15 +1,15 @@
 import ProfileRules from '../client/profile-rules.js';
 import {
  applyAbilityScoreIncreases, classProgression, previewAdvancementHitPoints, previewClassLevel, recognizedSheetClass,
-} from '../server/class-progression.mjs';
-import { previewMulticlassEntry } from './rehearse-multiclass-entry-2014.mjs';
-import { previewArtificerWizardStep, previewSpellcastingLevels } from './rehearse-multiclass-spellcasting-2014.mjs';
+} from './class-progression.mjs';
+import { previewMulticlassEntry } from './multiclass-entry.mjs';
+import { previewArtificerWizardStep, previewSpellcastingLevels, wizardBookChoice } from './multiclass-spellcasting.mjs';
 
 const artificerAsiLevels=new Set([4,8,12,16,19]); // Tasha's, Artificer class table.
 const asiKind='ability-score-improvement-or-feat';
 const canonicalClass=id=>typeof id==='string'&&recognizedSheetClass(id)?.slug===id;
 const confirmedRow=row=>row?.confirmed===1&&typeof row.key==='string'&&Boolean(row.key.trim())&&
- canonicalClass(row.classId)&&Number.isSafeInteger(row.level)&&row.level>=1&&row.level<=20;
+ canonicalClass(row.classId)&&Number.isSafeInteger(row.level)&&row.level>=1;
 const knownAbility=value=>Number.isSafeInteger(value)&&value>=1&&value<=30;
 const manual=reason=>({mode:'manual',reason});
 
@@ -52,9 +52,6 @@ export function previewMulticlassAdvancement({
  }
  const total=classes.reduce((sum,row)=>sum+row.level,0);
  if(!Number.isSafeInteger(characterLevel)||characterLevel!==total)return manual('character-level-unconfirmed');
- if(total>=20)return manual('character-at-maximum');
- if(!knownAbility(baseAbilityScores?.con))return manual('constitution-unconfirmed');
-
  const entering=selection?.kind==='enter';
  const existing=selection?.kind==='raise'?classes.find(row=>row.key===selection.classKey):null;
  if(!entering&&!existing)return manual('selected-class-unconfirmed');
@@ -66,6 +63,12 @@ export function previewMulticlassAdvancement({
  if(entering&&!entry)return manual('unsupported-entry');
 
  const classLevel={before:existing?.level??0,after:(existing?.level??0)+1};
+ const bookChoice=existing&&classId==='wizard'?wizardBookChoice(classLevel,characterLevel):null;
+ const unableToCalculate=total>=20?'character-at-maximum':
+  !knownAbility(baseAbilityScores?.con)?'constitution-unconfirmed':null;
+ if(unableToCalculate)return {...manual(unableToCalculate),...(entry?{entry}:{}),
+  ...(bookChoice?{classId,classKey:existing.key,classLevel,spellChoices:{preparation:null,bookChoice}}:{})};
+
  const nextClasses=entering?[...classes,{classId,level:1,confirmed:1}]:
   classes.map(row=>row===existing?{...row,level:classLevel.after}:row);
  const featChoice=featAtStep(classId,classLevel,characterLevel,baseAbilityScores.con);
@@ -88,10 +91,11 @@ export function previewMulticlassAdvancement({
   characterLevel:{before:characterLevel,after:characterLevel+1},
   proficiency:{before:ProfileRules.proficiency(characterLevel),after:ProfileRules.proficiency(characterLevel+1)},
   entry,hitPoints,featChoice,
+  ...(abilityIncreases!==null?{updatedAbilities:abilities}:{}),
   spellcasting:pair?{
    before:{shared:pair.before.shared,classCircles:pair.before.classCircles,pact:pair.before.pact},
    after:{shared:pair.after.shared,classCircles:pair.after.classCircles,pact:pair.after.pact},
   }:{before:previewSpellcastingLevels(classes),after:previewSpellcastingLevels(nextClasses)},
-  spellChoices:pair?{preparation:{before:pair.before.preparation,after:pair.after.preparation},bookChoice:pair.bookChoice}:null,
+  spellChoices:pair||bookChoice?{preparation:pair?{before:pair.before.preparation,after:pair.after.preparation}:null,bookChoice}:null,
  };
 }

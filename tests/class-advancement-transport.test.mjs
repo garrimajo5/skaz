@@ -1,7 +1,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
 const q={mutationId:'test-mutation',expectedRevision:2,characterId:'test-character',classId:'fighter',fromLevel:3},body=JSON.stringify(q);
 const saved=()=>({context:{characterId:q.characterId},affectedContext:{characterId:q.characterId},revision:3,characterSheet:{level:4},state:{maxHp:42},advancement:{classId:'fighter',events:[{mutationId:q.mutationId,level:4}]}});
-function fixture(request){let current=true;const c=vm.createContext({AbortController,AbortSignal,fetch:request});vm.runInContext(readFileSync(new URL('../client/class-advancement-transport.js',import.meta.url),'utf8'),c);const api=vm.runInContext('SkazClassAdvancementTransport',c).create({scope:{identity:'test-user',viewId:'test-window',characterId:q.characterId},isCurrent:()=>current,request});return {api,change:()=>current=false};}
+function fixture(request){let current=true;const c=vm.createContext({AbortController,AbortSignal,URLSearchParams,fetch:request});vm.runInContext(readFileSync(new URL('../client/class-advancement-transport.js',import.meta.url),'utf8'),c);const api=vm.runInContext('SkazClassAdvancementTransport',c).create({scope:{identity:'test-user',viewId:'test-window',characterId:q.characterId},isCurrent:()=>current,request});return {api,change:()=>current=false};}
 test('transport validates mutation provenance before acknowledging any successful response',async()=>{
  for(const mutate of [v=>delete v.advancement,v=>v.advancement.events=[],v=>v.context.characterId='other',v=>v.affectedContext.characterId='other',v=>v.revision=2,v=>v.advancement.classId='wizard']){const v=saved();mutate(v);const f=fixture(async()=>Response.json(v));await assert.rejects(f.api.send(body,'advance'),/происхождение/);f.api.destroy();}
  const calls=[],f=fixture(async(path,o)=>{calls.push({path,o});return Response.json(saved());});await f.api.send(body,'advance');assert.equal(calls[0].o.body,body);assert.equal(calls[0].o.headers['X-Skaz-Identity'],'test-user');assert.equal(calls[0].o.headers['X-Skaz-View'],'test-window');assert.equal(calls[0].o.redirect,'error');f.api.destroy();
@@ -123,5 +123,226 @@ test('unreadable response from an old character does not become a retry message'
  f.change();
  finish(new SyntaxError());
  await assert.rejects(work,/изменились/);
+ f.api.destroy();
+});
+
+const multiclassRaise={kind:'raise',classKey:'origin-wizard'};
+const multiclassEnter={kind:'enter',classId:'fighter'};
+function multiclassReply(selection=multiclassRaise) {
+ const plan=selection.kind==='manual'?{mode:'manual',reason:'player-selected-manual'}:
+  selection.kind==='enter'?{mode:'review',classId:selection.classId,classKey:null}:
+   {mode:'review',classId:'wizard',classKey:selection.classKey};
+ if(plan.mode==='review')Object.assign(plan,{
+  classLevel:selection.kind==='enter'?{before:0,after:1}:{before:3,after:4},
+  characterLevel:{before:5,after:6},
+  proficiency:{before:3,after:3},
+  hitPoints:{method:'fixed',base:4,constitutionModifier:1,fromLevel:5,retroactive:0,maximumDelta:5},
+  featChoice:null,spellcasting:{before:null,after:null},spellChoices:null,
+  entry:selection.kind==='enter'?{targetClassId:selection.classId,prerequisites:[],warnings:[],
+   training:{fixed:[],choices:[],notices:[]}}:null,
+ });
+ return {version:1,characterId:q.characterId,revision:q.expectedRevision,selection,plan};
+}
+
+test('multiclass transport encodes exactly one versioned selection and preserves technical context',async()=>{
+ for(const selection of [multiclassRaise,multiclassEnter,{kind:'manual'}]){
+  const calls=[],payload=multiclassReply(selection);
+  const f=fixture(async(path,options)=>{calls.push({path,options});return Response.json(payload);});
+  assert.deepEqual(await f.api.multiclassPlan(q.expectedRevision,selection),payload);
+  const {path,options}=calls[0];
+  const url=new URL(path,'http://127.0.0.1');
+  assert.equal(url.pathname,'/api/class-advancement/multiclass-plan');
+  assert.deepEqual(Object.fromEntries(url.searchParams),{
+   version:'1',characterId:q.characterId,expectedRevision:String(q.expectedRevision),...selection,
+  });
+  assert.equal(options.method,'GET');
+  assert.equal(options.credentials,'same-origin');
+  assert.equal(options.cache,'no-store');
+  assert.equal(options.headers['X-Skaz-Identity'],'test-user');
+  assert.equal(options.headers['X-Skaz-View'],'test-window');
+  for(const invalid of [{},{kind:'raise',classKey:'origin-wizard',classId:'wizard'},{kind:'manual',classKey:'origin-wizard'}]){
+   await assert.rejects(f.api.multiclassPlan(q.expectedRevision,invalid),/Выбери один вариант/);
+  }
+  assert.equal(calls.length,1);
+  f.api.destroy();
+ }
+});
+
+test('wrong revision, hero, selection or review branch never acknowledges a preview',async()=>{
+ for(const edit of [
+  value=>value.version=2,
+  value=>value.revision++,
+  value=>value.characterId='other-hero',
+  value=>value.selection={...multiclassRaise,classKey:'other-class'},
+  value=>value.selection={...multiclassRaise,classId:'wizard'},
+  value=>value.plan.classKey='other-class',
+  value=>value.plan={mode:'review',classId:'wizard',classKey:'origin-wizard'},
+  value=>value.plan.classLevel={before:2,after:4},
+  value=>value.plan.characterLevel={before:2,after:3},
+  value=>value.plan.proficiency=null,
+  value=>value.plan.hitPoints={...value.plan.hitPoints,maximumDelta:null},
+  value=>value.plan.featChoice={id:'wrong'},
+  value=>value.plan.spellcasting={before:null},
+  value=>value.plan.spellcasting.after={shared:{slots:[2],effectiveCasterLevel:1},classCircles:{wizard:1},pact:null},
+  value=>value.plan.spellChoices={},
+  value=>value.plan={mode:'manual',reason:''},
+  value=>value.plan=null,
+ ]){
+  const payload=multiclassReply();
+  edit(payload);
+  const f=fixture(async()=>Response.json(payload));
+  await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassRaise),/полный план/);
+  f.api.destroy();
+ }
+ const f=fixture(async()=>Response.json({error:'Версия игры изменилась'},{status:409}));
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassRaise),{status:409});
+ f.api.destroy();
+});
+
+test('changed choice invalidates late successes and failures while leaving the new plan usable',async()=>{
+ for(const oldReply of [Response.json(multiclassReply()),Response.json({error:'Старый запрос'},{status:409})]){
+  const late=Promise.withResolvers();
+  let requests=0;
+  const f=fixture(()=>++requests===1?late.promise:Response.json(multiclassReply(multiclassEnter)));
+  const old=f.api.multiclassPlan(q.expectedRevision,multiclassRaise);
+  const rejection=assert.rejects(old,{superseded:true});
+  assert.deepEqual(await f.api.multiclassPlan(q.expectedRevision,multiclassEnter),multiclassReply(multiclassEnter));
+  late.resolve(oldReply);
+  await rejection;
+  f.api.destroy();
+ }
+ const late=Promise.withResolvers();
+ const f=fixture(()=>late.promise);
+ const pending=f.api.multiclassPlan(q.expectedRevision,multiclassRaise);
+ const rejection=assert.rejects(pending,/изменились/);
+ f.change();
+ late.resolve(Response.json(multiclassReply()));
+ await rejection;
+ f.api.destroy();
+});
+
+test('multiclass writes repeat exact input and acknowledge only the requested class, event and hero',async()=>{
+ const input=JSON.stringify({...q,version:1,classKey:'profile-fighter'});
+ const reply={...saved(),characterSheet:{level:7},multiclassProfile:{classes:[{key:'profile-fighter',level:4}]},
+  multiclassRaise:{eventKey:q.mutationId,classKey:'profile-fighter',classLevel:4,characterLevel:7,
+   review:{hitPointMethod:'fixed',choice:'manual',maximumBefore:38,maximumAfter:42,agreedWithGm:false,abilityChanges:[],warnings:[]}}};
+ const writes=[];
+ const f=fixture(async(path,options)=>{
+  writes.push({path,body:options.body});
+  return Response.json({...reply,replayed:writes.length>1,revision:7+writes.length});
+ });
+ assert.equal((await f.api.sendMulticlass(input,'raise')).replayed,false);
+ assert.equal((await f.api.sendMulticlass(input,'raise')).replayed,true);
+ assert.deepEqual(writes,Array(2).fill({path:'/api/class-advancement/multiclass-raise',body:input}));
+ await assert.rejects(f.api.sendMulticlass(JSON.stringify({...q,version:1,characterId:'foreign'}),'raise'),/герой/);
+ assert.equal(writes.length,2);
+ f.api.destroy();
+
+ for(const modify of [
+  value=>value.context.characterId='foreign',
+  value=>value.affectedContext.characterId='foreign',
+  value=>value.multiclassRaise.eventKey='different-mutation',
+  value=>value.multiclassRaise.classKey='different-class',
+  value=>value.multiclassRaise.classLevel=0,
+  value=>value.multiclassRaise.review={},
+  value=>delete value.characterSheet,
+  value=>delete value.state,
+  value=>delete value.multiclassProfile,
+  value=>value.revision=2,
+ ]){
+  const payload=structuredClone(reply);
+  modify(payload);
+  const bad=fixture(async()=>Response.json(payload));
+  await assert.rejects(bad.api.sendMulticlass(input,'raise'),/Повтори ту же команду/);
+  bad.api.destroy();
+ }
+});
+
+test('manual HP can present Wizard book choices even when no automatic spellcasting preview is available',async()=>{
+ const selection={kind:'raise',classKey:'profile-wizard'};
+ const reply={...multiclassReply(selection),plan:{mode:'manual',reason:'constitution-unconfirmed',classId:'wizard',
+  classKey:selection.classKey,classLevel:{before:6,after:7},
+  spellChoices:{preparation:null,bookChoice:{id:'wizard:7:spellbook-spells',kind:'spellbook-spells',count:2,
+   maximumCircle:4,required:true},bookOptions:{scope:'srd51',options:[],missing:8}}}};
+ const readable=fixture(async()=>Response.json(reply));
+ assert.deepEqual(await readable.api.multiclassPlan(q.expectedRevision,selection),reply);
+ readable.api.destroy();
+ const incomplete=structuredClone(reply);
+ delete incomplete.plan.spellChoices.bookOptions;
+ const rejected=fixture(async()=>Response.json(incomplete));
+ await assert.rejects(rejected.api.multiclassPlan(q.expectedRevision,selection),/план/iu);
+ rejected.api.destroy();
+});
+
+test('Wizard book receipt must confirm the complete requested selection',async()=>{
+ const catalogId='srd51:2014:spell:shield',classKey='profile-wizard';
+ const input=JSON.stringify({...q,version:1,classKey,bookSelections:[catalogId]});
+ const reply={...saved(),characterSheet:{level:7},multiclassProfile:{classes:[{key:classKey,classId:'wizard',level:4}]},
+  multiclassRaise:{eventKey:q.mutationId,classKey,classLevel:4,characterLevel:7,
+   review:{hitPointMethod:'fixed',choice:'manual',maximumBefore:38,maximumAfter:42,agreedWithGm:false,abilityChanges:[],warnings:[],
+    book:{maximumCircle:2,choices:[{catalogId,sourceKey:'level-book-1',warnings:[]}],warnings:['book-choice-count']}}}};
+ const accepted=fixture(async()=>Response.json(reply));
+ assert.equal((await accepted.api.sendMulticlass(input,'raise')).multiclassRaise.review.book.choices[0].catalogId,catalogId);
+ accepted.api.destroy();
+ for(const modify of [
+  value=>delete value.multiclassRaise.review.book,
+  value=>value.multiclassRaise.review.book.choices[0].catalogId='different-card',
+  value=>value.multiclassRaise.review.book.choices[0].sourceKey=null,
+  value=>value.multiclassProfile.classes[0].classId='artificer',
+ ]){
+  const payload=structuredClone(reply);
+  modify(payload);
+  const rejected=fixture(async()=>Response.json(payload));
+  await assert.rejects(rejected.api.sendMulticlass(input,'raise'),/Повтори ту же команду/);
+  rejected.api.destroy();
+ }
+});
+
+test('confirmation and linking verify immutable class identities even after a later correction',async()=>{
+ const payload={...saved(),multiclassProfile:{classes:[{key:'profile-wizard',classId:'wizard',level:4}]}};
+ const input=JSON.stringify({...q,version:1,firstClassId:'fighter'});
+ const confirm={version:1,mutationId:q.mutationId,firstClassId:'fighter',firstClassKey:'profile-fighter'};
+ const link={version:1,mutationId:q.mutationId,classId:'fighter',classKey:'legacy-fighter'};
+ for(const [kind,key,receipt] of [['confirm','multiclassConfirmation',confirm],['link','multiclassLink',link]]){
+  const success=fixture(async()=>Response.json({...payload,replayed:true,[key]:receipt}));
+  assert.equal((await success.api.sendMulticlass(input,kind)).replayed,true);
+  success.api.destroy();
+  for(const falseKey of [undefined,'profile-wizard','legacy-wizard']){
+   const property=kind==='confirm'?'firstClassKey':'classKey';
+   const failed=fixture(async()=>Response.json({...payload,[key]:{...receipt,[property]:falseKey}}));
+   await assert.rejects(failed.api.sendMulticlass(input,kind),/Повтори ту же команду/);
+   failed.api.destroy();
+  }
+ }
+});
+
+test('wizard book options use the class circle and tolerate an explicitly unknown preparation count',async()=>{
+ const reply=multiclassReply();
+ reply.plan.spellChoices={preparation:null,bookChoice:{id:'wizard:4:spellbook-spells',kind:'spellbook-spells',
+  count:2,required:true,maximumCircle:2},bookOptions:{scope:'srd51',missing:0,options:[
+   {catalogId:'srd51:2014:spell:web',name:{ru:'Паутина',en:'Web'},level:2,alreadyInCabinet:true},
+  ]}};
+ const f=fixture(async()=>Response.json(reply));
+ assert.deepEqual(await f.api.multiclassPlan(q.expectedRevision,multiclassRaise),reply);
+ const options=reply.plan.spellChoices.bookOptions;
+ const [card]=options.options;
+ delete reply.plan.spellChoices.bookOptions;
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassRaise),/полный план/);
+ reply.plan.spellChoices.bookOptions={...options,options:[card,card]};
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassRaise),/полный план/);
+ reply.plan.spellChoices.bookOptions=options;
+ card.level=3;
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassRaise),/полный план/);
+ f.api.destroy();
+});
+
+test('manual HP preview retains a validated entry selection and refuses options from a different class',async()=>{
+ const reply=multiclassReply(multiclassEnter);
+ reply.plan={mode:'manual',reason:'constitution-unconfirmed',entry:reply.plan.entry};
+ reply.plan.entry.choiceOptions=[{kind:'skill',scope:'class',ids:['athletics']}];
+ const f=fixture(async()=>Response.json(reply));
+ assert.deepEqual(await f.api.multiclassPlan(q.expectedRevision,multiclassEnter),reply);
+ reply.plan.entry.choiceOptions[0].ids=[null];
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassEnter),/полный план/);
  f.api.destroy();
 });
