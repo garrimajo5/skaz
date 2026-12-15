@@ -37,9 +37,11 @@ export function projectMulticlassRest(snapshot,graph,request) {
   throw new AppError(409,'Герой или ревизия изменились');
  }
  const classes=confirmedClassRows(snapshot,graph);
- const allLevelsKnown=classes.every(row=>row.confirmed===1&&Number.isSafeInteger(row.level));
- const level=classes.reduce((sum,row)=>sum+row.level,0);
- const plan=!classes.length||allLevelsKnown&&snapshot.characterSheet?.level!==level?
+ const allLevelsKnown=classes.every(row=>Number.isSafeInteger(row.level));
+ const minimum=classes.reduce((sum,row)=>sum+(row.level??1),0);
+ const total=snapshot.characterSheet?.level;
+ const coherent=classes.length>0&&Number.isSafeInteger(total)&&total>=minimum&&(!allLevelsKnown||total===minimum);
+ const plan=!coherent?
   {mode:'manual',notice:'class-levels-unconfirmed',changes:[],unresolved:[]}:
   previewMulticlassSlotRecovery({classes,rest,counters:snapshot.characterSheet?.counters,
    confirmedBindings:graph.slotBindings??[]});
