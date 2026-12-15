@@ -16,6 +16,7 @@ import { templateStats } from '../server/character-stats.mjs';
 import { previewClassLevel, spellChoiceOptions } from '../server/class-progression.mjs';
 import { readMulticlassGraph, writeMulticlassGraph } from '../server/multiclass-profile-store.mjs';
 import { parseMulticlassTransfer, multiclassTransferPackage } from '../server/multiclass-transfer.mjs';
+import { prepareDraconic } from '../scripts/fixtures/draconic-commands.mjs';
 import { loreCommand, prepareLore } from '../scripts/fixtures/lore-commands.mjs';
 import { prepareDivine } from '../scripts/fixtures/divine-commands.mjs';
 import { projectMulticlassPreview } from '../server/multiclass-preview.mjs';
@@ -3077,6 +3078,44 @@ test('third caster school grants match the 2014 table at every own level',()=>{
    [13,1,0,3],[14,0,1,3],[16,1,0,3],[19,1,0,4],[20,0,1,4],
   ]);
  }
+});
+
+test('linked Draconic Resilience continues only on Sorcerer levels and respects manual HP',async t=>{
+ const fixture=configure(t,{legacy:false});
+ const {store,view,context}=fixture,characterId=context.characterId;
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ const {transport}=await nativeSubclassTransport(t,{...fixture,characterId});
+ prepareDraconic(view,2,{installCatalog:false});
+ const base=view.read();
+ view.linkMulticlass(mutation(view,{version:1,characterId,classId:'sorcerer',confirmed:true}));
+ const entered=view.enterMulticlass(entryRequest(view,{classId:'wizard',selections:[]}));
+ assert.equal(entered.state.maxHp-base.state.maxHp,6);
+ const classKey='legacy-sorcerer';
+ const wizard=entered.multiclassProfile.classes.find(row=>row.classId==='wizard').key;
+ const request=(key,hitPoints={kind:'fixed'})=>raiseRequest(view,{classKey:key,hitPoints,choice:{kind:'manual'}});
+ const forecast=(await transport.multiclassPlan(entered.revision,{kind:'raise',classKey})).plan;
+ assert.equal(forecast.hitPoints.maximumDelta,7);
+ assert.equal(forecast.hitPoints.draconicResilience,1);
+ const command=JSON.stringify(request(classKey));
+ const third=await transport.sendMulticlass(command,'raise');
+ assert.equal(third.state.maxHp,entered.state.maxHp+7);
+ assert.equal(third.state.hp,entered.state.hp);
+ assert.deepEqual(third.characterStats,entered.characterStats);
+ assert.equal((await transport.sendMulticlass(command,'raise')).replayed,true);
+ const wizardPlan=(await transport.multiclassPlan(third.revision,{kind:'raise',classKey:wizard})).plan;
+ assert.equal(wizardPlan.hitPoints.maximumDelta,6);
+ assert.equal(wizardPlan.hitPoints.draconicResilience,undefined);
+ const rolled=view.raiseMulticlass(request(classKey,{kind:'roll',value:2}));
+ assert.equal(rolled.state.maxHp,third.state.maxHp+5);
+ const file=view.exportActive('with-multiclass');
+ const recovered=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.equal(recovered.state.maxHp,rolled.state.maxHp);
+ const next=view.multiclassPlan({characterId:recovered.context.characterId,expectedRevision:recovered.revision,
+  selection:{kind:'raise',classKey}}).plan;
+ assert.equal(next.hitPoints.maximumDelta,7);
+ const manual=view.raiseMulticlass(request(classKey,{kind:'manual',maximum:73}));
+ assert.equal(manual.state.maxHp,73);
+ assert.equal(manual.state.hp,entered.state.hp);
 });
 
 test('Ranger knowledge retains a linked study receipt when a manual source hides its projection',async t=>{

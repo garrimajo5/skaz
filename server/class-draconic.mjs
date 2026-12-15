@@ -3,6 +3,12 @@ import {readFileSync} from 'node:fs';
 const data=JSON.parse(readFileSync(new URL('../catalog/srd51-subclass-reference.json',import.meta.url),'utf8'));
 const dragons=data.subclasses.find(s=>s.id==='sorcerer-draconic').ancestorOptions;
 export const draconicAncestors=()=>structuredClone(dragons);
+export function applyDraconicResilience(hitPoints,subclass){
+ if(subclass?.id!=='sorcerer-draconic')return hitPoints;
+ const draconicResilience=1;
+ return {...hitPoints,fromLevel:hitPoints.fromLevel+draconicResilience,
+  maximumDelta:hitPoints.maximumDelta+draconicResilience,draconicResilience};
+}
 export function confirmDraconic(value){
  const keys=['id','ancestorId','rulesConfirmed','baselineHpConfirmed'];
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length!==keys.length||keys.some(k=>!Object.hasOwn(value,k))||value.id!=='sorcerer-draconic'||value.rulesConfirmed!==true||value.baselineHpConfirmed!==true)throw Error('Подтверди прежнее наследие, предка и уже учтённый +1 к максимуму хитов первого уровня');
