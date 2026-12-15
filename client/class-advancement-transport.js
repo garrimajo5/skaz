@@ -246,11 +246,20 @@ const SkazClassAdvancementTransport=(()=>{
    hasText(choice.catalogId)&&hasText(choice.sourceKey)&&Array.isArray(choice.warnings));
  }
 
+ function usableFeatWarning(warning){
+  if(!hasText(warning?.code))return false;
+  if(warning.code!=='feat-ability-prerequisite')return true;
+  const {abilities,minimum}=warning;
+  return Array.isArray(abilities)&&abilities.length>=1&&abilities.length<=6&&
+   new Set(abilities).size===abilities.length&&abilities.every(id=>['str','dex','con','int','wis','cha'].includes(id))&&
+   boundedInteger(minimum,1,30);
+ }
+
  function usableMulticlassFeatOptions(options,choice){
   return options===undefined||choice!==null&&Array.isArray(options)&&
    new Set(options.map(row=>row?.id)).size===options.length&&options.every(row=>
     hasText(row?.id)&&hasText(row.name?.ru)&&(row.requirement===undefined||hasText(row.requirement))&&
-    Array.isArray(row.warnings)&&row.warnings.every(warning=>hasText(warning?.code)));
+    Array.isArray(row.warnings)&&row.warnings.every(usableFeatWarning));
  }
 
  function usableMulticlassReview(plan,kind) {
