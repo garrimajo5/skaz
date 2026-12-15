@@ -5,7 +5,7 @@ const SkazClassAdvancementTransport=(()=>{
  const usableChoice=choice=>hasText(choice?.id)&&hasText(choice.kind)&&
   Number.isSafeInteger(choice.count)&&choice.count>0&&typeof choice.required==='boolean';
  function create({scope,isCurrent,request=(...args)=>fetch(...args)}){
-  const abort=new AbortController();let closed=false;
+  const abort=new AbortController();let closed=false,latestMulticlassRequest=0;
   function check(receivingWrite=false){
    if(abort.signal.aborted||(!receivingWrite&&closed)||!isCurrent()){
     throw Error('Герой, сеанс или права изменились. Открой повышение заново.');
@@ -49,6 +49,48 @@ const SkazClassAdvancementTransport=(()=>{
        value.atMaximum!==(fromLevel>=20)||
        !Array.isArray(plan?.choices)||!plan.choices.every(usableChoice)||
        !Array.isArray(plan.requiresFeatureReview)||!plan.requiresFeatureReview.every(hasText)){
+     throw Error(incompletePlanMessage);
+    }
+    return value;
+   },
+   async multiclassPlan(expectedRevision, selection) {
+    const {kind,classKey,classId} = selection ?? {};
+    if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0 ||
+        !['raise','enter','manual'].includes(kind) ||
+        (kind === 'raise' && (!hasText(classKey) || classId !== undefined)) ||
+        (kind === 'enter' && (!hasText(classId) || classKey !== undefined)) ||
+        (kind === 'manual' && (classKey !== undefined || classId !== undefined))) {
+     throw Error('Выбери один вариант повышения для текущей версии героя.');
+    }
+
+    const order = ++latestMulticlassRequest;
+    const params = new URLSearchParams({version:'1', characterId:scope.characterId,
+     expectedRevision:String(expectedRevision), kind,
+     ...(kind === 'raise' ? {classKey} : kind === 'enter' ? {classId} : {})});
+    const stillLatest = () => {
+     if (order !== latestMulticlassRequest) {
+      throw Object.assign(Error('Вариант повышения изменился.'), {superseded:true});
+     }
+    };
+
+    let value;
+    try {
+     value = await call('multiclass-plan?' + params);
+    } catch (error) {
+     stillLatest();
+     throw error;
+    }
+    stillLatest();
+    const {plan,selection:echo} = value;
+    if (value.version !== 1 || value.characterId !== scope.characterId || value.revision !== expectedRevision ||
+        echo?.kind !== kind || echo.classKey !== classKey || echo.classId !== classId) {
+     throw Error(incompletePlanMessage);
+    }
+    if (plan?.mode === 'manual' && hasText(plan.reason)) return value;
+
+    if (plan?.mode !== 'review' || !hasText(plan.classId) || kind === 'manual' ||
+        (kind === 'raise' && plan.classKey !== classKey) ||
+        (kind === 'enter' && (plan.classId !== classId || plan.classKey !== null))) {
      throw Error(incompletePlanMessage);
     }
     return value;

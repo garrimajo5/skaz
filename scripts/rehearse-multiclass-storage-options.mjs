@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {DatabaseSync} from 'node:sqlite';
 import {isDeepStrictEqual} from 'node:util';
+import {createContext,runInContext} from 'node:vm';
 
 import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
@@ -259,7 +260,25 @@ async function checkHttpPlan(store,db,{userId,clientViewId,characterId,arcane}) 
   const response=await request();
   assert.equal(response.status,200);
   assert.equal(response.headers.get('cache-control'),'no-store');
-  assert.deepEqual(await response.json(),{...arcane,version:1});
+  const raise={kind:'raise',classKey:'multiclass-fighter'};
+  const envelope={...arcane,version:1,selection:raise};
+  assert.deepEqual(await response.json(),envelope);
+  const browser=createContext({AbortController,AbortSignal,URLSearchParams});
+  const transportJs=await readFile(new URL('../client/class-advancement-transport.js',import.meta.url),'utf8');
+  runInContext(transportJs,browser);
+  const transport=runInContext('SkazClassAdvancementTransport',browser).create({
+   scope:{characterId,viewId:clientViewId,identity:userId},isCurrent:()=>true,
+   request:(path,opts)=>fetch(new URL(path,url),{...opts,
+    headers:{...opts.headers,Origin:publicOrigin,Cookie:'__Host-skaz-session='+token}}),
+  });
+  assert.deepEqual(await transport.multiclassPlan(arcane.revision,raise),envelope);
+  const entering=await transport.multiclassPlan(arcane.revision,{kind:'enter',classId:'monk'});
+  assert.equal(entering.plan.classId,'monk');
+  assert.equal(entering.plan.classKey,null);
+  assert.deepEqual(entering.plan.characterLevel,{before:19,after:20});
+  const manualTransport=await transport.multiclassPlan(arcane.revision,{kind:'manual'});
+  assert.deepEqual(manualTransport.plan,{mode:'manual',reason:'player-selected-manual'});
+  await assert.rejects(transport.multiclassPlan(arcane.revision-1,raise),{status:409});
   assert.equal((await request(mutate('expectedRevision',String(arcane.revision-1)))).status,409);
   assert.equal((await request(mutate('characterId','synthetic-unrelated-hero'))).status,409);
   assert.equal((await request(mutate('version','2'))).status,422);
@@ -280,6 +299,8 @@ async function checkHttpPlan(store,db,{userId,clientViewId,characterId,arcane}) 
   assert.deepEqual(source.read(),initial);
   live=false;
   assert.equal((await request()).status,401);
+  await assert.rejects(transport.multiclassPlan(arcane.revision,raise),{status:401});
+  transport.destroy();
  }finally{
   app.closeAllConnections();
   if(app.listening)await new Promise(resolve=>app.close(resolve));
