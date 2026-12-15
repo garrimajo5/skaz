@@ -67,7 +67,7 @@ export function previewMulticlassAdvancement({
 
  const classLevel={before:existing?.level??0,after:(existing?.level??0)+1};
  const bookChoice=classId==='wizard'?wizardBookChoice(classLevel,characterLevel):null;
- const learning=characterLevel<20?classLearningRules(classId,classLevel):[];
+ const learning=characterLevel<20?classLearningRules(classId,classLevel,reviewedNextSubclass?nextSubclassId:null):[];
  const replacement=existing&&characterLevel<20?classReplacementRule(classId,classLevel):null;
  const options={bookChoice,...(learning.length?{learning}:{}),...(replacement?{replacement}:{})};
  const hasChoices=bookChoice||learning.length||replacement;

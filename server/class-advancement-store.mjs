@@ -32,12 +32,14 @@ export const multiclassNativeLandStepStorageVersion=32;
 export const multiclassUnderdarkStorageVersion=33;
 export const multiclassNaturalRecoveryStorageVersion=34;
 export const multiclassFighterRogueChoicesStorageVersion=35;
+export const multiclassThirdCasterCantripsStorageVersion=36;
 export function markMulticlassStorage(db,{withReviews=false,withEntry=false,splitLegacy=false,
  withSpellAgreements=false,withWizardLearning=false,withArcaneRecovery=false,withClassLearning=false,
  withArtificerSpecialty=false,withArtificerStep=false,withExpandedSpecialtySpells=false,withSpellListAgreements=false,
  withLegacySubclassSteps=false,withNativeSubclassSteps=false,withNativeLandSteps=false,withUnderdark=false,withNaturalRecovery=false,
- withFighterRogueChoices=false}={}) {
- const version=withFighterRogueChoices?multiclassFighterRogueChoicesStorageVersion:
+ withFighterRogueChoices=false,withThirdCasterCantrips=false}={}) {
+ const version=withThirdCasterCantrips?multiclassThirdCasterCantripsStorageVersion:
+  withFighterRogueChoices?multiclassFighterRogueChoicesStorageVersion:
   withNaturalRecovery?multiclassNaturalRecoveryStorageVersion:
   withUnderdark?multiclassUnderdarkStorageVersion:
   withNativeLandSteps?multiclassNativeLandStepStorageVersion:
@@ -63,7 +65,7 @@ export function checkAdvancementCompatibility(db,{enabled,multiclassRead=false})
  if(!present.length)return;
  if(present.length!==tables.length)throw new AppError(409,'Неполная схема повышения уровня; нужна совместимая резервная копия');
  const rows=db.prepare('SELECT id,version FROM class_advancement_schema').all();
- if(rows.length!==1||rows[0].id!==1||![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,multiclassStorageVersion,multiclassReviewStorageVersion,multiclassEntryStorageVersion,multiclassSplitStorageVersion,multiclassSpellAgreementStorageVersion,multiclassWizardLearningStorageVersion,multiclassArcaneRecoveryStorageVersion,multiclassClassLearningStorageVersion,multiclassSpecialtyStorageVersion,multiclassSpecialtyStepStorageVersion,multiclassSpecialtySpellsStorageVersion,multiclassSpellListAgreementStorageVersion,multiclassLegacySubclassStepStorageVersion,multiclassNativeSubclassStepStorageVersion,multiclassNativeLandStepStorageVersion,multiclassUnderdarkStorageVersion,multiclassNaturalRecoveryStorageVersion,multiclassFighterRogueChoicesStorageVersion].includes(rows[0].version))throw new AppError(409,'Версия повышения уровня не поддерживается');
+ if(rows.length!==1||rows[0].id!==1||![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,multiclassStorageVersion,multiclassReviewStorageVersion,multiclassEntryStorageVersion,multiclassSplitStorageVersion,multiclassSpellAgreementStorageVersion,multiclassWizardLearningStorageVersion,multiclassArcaneRecoveryStorageVersion,multiclassClassLearningStorageVersion,multiclassSpecialtyStorageVersion,multiclassSpecialtyStepStorageVersion,multiclassSpecialtySpellsStorageVersion,multiclassSpellListAgreementStorageVersion,multiclassLegacySubclassStepStorageVersion,multiclassNativeSubclassStepStorageVersion,multiclassNativeLandStepStorageVersion,multiclassUnderdarkStorageVersion,multiclassNaturalRecoveryStorageVersion,multiclassFighterRogueChoicesStorageVersion,multiclassThirdCasterCantripsStorageVersion].includes(rows[0].version))throw new AppError(409,'Версия повышения уровня не поддерживается');
  if(rows[0].version>=multiclassStorageVersion&&(!multiclassRead||!hasMulticlassSchema(db)||
   rows[0].version>=multiclassReviewStorageVersion&&!hasMulticlassEventSchema(db)||
   rows[0].version>=multiclassSpellAgreementStorageVersion&&!hasMulticlassSpellAgreementSchema(db)||

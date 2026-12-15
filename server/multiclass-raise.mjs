@@ -101,7 +101,12 @@ export function buildMulticlassRaise(current,request,graph,lookup,previewLookup)
   heroBefore,heroAfter:heroBefore+1};
  const learning=request.bookSelections?prepareWizardLearning({current,graph,row,event,
   selection:request.bookSelections,bookChoice:plan.spellChoices?.bookChoice,lookup}):null;
- const classLearning=request.spellSelections||request.spellReplacement?prepareClassLearning({current,graph,classId:row.classId,event,
+ const learningGraph=native?.choice?{...graph,
+  subclasses:native.origin?[...(graph.subclasses??[]),{...native.origin,eventKey:event.key}]:graph.subclasses,
+  events:[...graph.events,event],
+  eventReviews:[...(graph.eventReviews??[]),{eventKey:event.key,review:{nativeSubclassChoice:native.choice}}],
+ }:graph;
+ const classLearning=request.spellSelections||request.spellReplacement?prepareClassLearning({current,graph:learningGraph,classId:row.classId,event,
   selection:request.spellSelections,replacement:request.spellReplacement,lookup}):null;
  const abilities=plan.updatedAbilities??null;
  const changes=abilities?Object.keys(abilities).flatMap(ability=>{

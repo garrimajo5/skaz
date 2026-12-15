@@ -14,6 +14,7 @@ import {usesArtificerSpecialty,usesArtificerSpecialtyStep} from './multiclass-su
 import {confirmSpecialtySpell,planSpecialtyPreparation,specialtySourceIdentity,usesExpandedSpecialtySpells} from './class-artificer-specialty-spells.mjs';
 import {confirmLegacySubclassSpell,isLegacySubclassStepKey,planLegacySubclassStep,usesLegacySubclassSteps} from './multiclass-subclass-progression.mjs';
 import {isNativeSubclassSourceKey,planNativeSubclassSpells,usesNativeSubclassSteps,usesReviewedFighterRogueChoices} from './multiclass-native-subclass.mjs';
+import {usesThirdCasterCantripLearning} from './multiclass-class-learning.mjs';
 import {isNativeLandCantripKey,planNativeLandCantrip,usesNativeLandSteps,usesNativeUnderdark} from './multiclass-native-land.mjs';
 import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassSpellSource,writeMulticlassSpellAgreement,writeMulticlassSlotBinding,replaceMulticlassBaseline,writeMulticlassRaise,readMulticlassRaiseReceipt,writeArcaneRecovery,readArcaneRecoveryReceipt,writeNaturalRecovery,readNaturalRecoveryReceipt} from './multiclass-profile-store.mjs';
 import {projectMulticlassPreview,projectMulticlassProfile} from './multiclass-preview.mjs';
@@ -745,8 +746,9 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           }
           recordNativeSubclassLearning(current,nextGraph,change,learning);
           if(spells.length>3000)throw new AppError(409,'В истории уже 3000 источников заклинаний');
+          const reviewedGraph={...nextGraph,eventReviews:[...(graph.eventReviews??[]),{eventKey:change.event.key,review:change.review}]};
           validateMulticlassEventReview(change.review,change.feat,
-            {...nextGraph,legacyLedger:current.advancement,event:change.event,newClass:classes.find(row=>row.key===change.event.classKey)});
+            {...reviewedGraph,legacyLedger:current.advancement,event:change.event,newClass:classes.find(row=>row.key===change.event.classKey)});
           verifyStoredClass(current,{sheet:change.characterSheet,stats:change.characterStats??current.characterStats,
             graph:nextGraph});
           if(learning.length)saveLearningCards(id,payload.mutationId,learning);
@@ -763,7 +765,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             withLegacySubclassSteps:!!legacyStep,withNativeSubclassSteps:usesNativeSubclassSteps(nextGraph),
             withNativeLandSteps:usesNativeLandSteps(nextGraph),
             withUnderdark:usesNativeUnderdark({eventReviews:[{review:change.review}]}),withNaturalRecovery:!!natural,
-            withFighterRogueChoices:usesReviewedFighterRogueChoices({eventReviews:[{review:change.review}]})});
+            withFighterRogueChoices:usesReviewedFighterRogueChoices({eventReviews:[{review:change.review}]}),
+            withThirdCasterCantrips:usesThirdCasterCantripLearning(reviewedGraph)});
           return change.state;
         },'multiclass-raise');
         return {...result,multiclassRaise:readMulticlassRaiseReceipt(db,payload.characterId,payload.mutationId)};
@@ -972,7 +975,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             withLegacySubclassSteps:usesLegacySubclassSteps(classGraph),withNativeSubclassSteps:usesNativeSubclassSteps(classGraph),
             withNativeLandSteps:usesNativeLandSteps(classGraph),withUnderdark:usesNativeUnderdark(classGraph),
             withNaturalRecovery:usesNativeNaturalRecovery(classGraph)||!!classGraph.naturalRecoveries?.length,
-            withFighterRogueChoices:usesReviewedFighterRogueChoices(classGraph)});
+            withFighterRogueChoices:usesReviewedFighterRogueChoices(classGraph),
+            withThirdCasterCantrips:usesThirdCasterCantripLearning(classGraph)});
         }
         return read().state;
       }, 'import-active',undefined,withArt?context=>personalArt.importCharacter({characterId:context.characterId,mutationId:request.mutationId,expectedRevisions:Object.fromEntries(parsed.art.map(entry=>[entry.catalogId,0])),bundle:request.file.personalArt}):undefined);
