@@ -1486,6 +1486,117 @@ test('confirming an experienced Artillerist installs only verified permanent spe
  assert.equal(view.exportActive('with-multiclass').schemaVersion,1);
 });
 
+test('an ordinary prepared spell outside the selected class list warns but still casts and can be acknowledged',async t=>{
+ const {store,view,db,context,after,backupFile}=configure(t,{legacy:false});
+ const {characterId}=context,classKey='profile-artificer',wizardKey='profile-wizard';
+ const subclassId='artificer-artillerist',missiles='srd51:2014:spell:magic-missile',shield='srd51:2014:spell:shield';
+ const shared={id:'shared-first',name:'Общие',current:3,max:4};
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,level:9,counters:[shared]}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'wizard',classes:[
+  {classId:'artificer',level:3,subclassId},{classId:'wizard',level:6},
+ ]}));
+ view.bindMulticlassSlot(mutation(view,{version:1,characterId,pool:'shared',circle:1,counterId:shared.id}));
+ const source=(catalogId,origin,extra={})=>mutation(view,{version:1,characterId,catalogId,classKey:origin,
+  sourceKey:null,state:'prepared',...extra});
+ const artificer=view.saveMulticlassSpellSource(source(missiles,classKey));
+ const badSourceKey=artificer.multiclassSpellSource.sourceKey;
+ assert.ok(artificer.multiclassProfile.spellWarnings.some(warning=>warning.sourceKey===badSourceKey&&
+  warning.codes.includes('class-list-unconfirmed')));
+ assert.equal(db.prepare('SELECT version FROM class_advancement_schema WHERE id=1').get().version,26);
+ const wizard=view.saveMulticlassSpellSource(source(missiles,wizardKey));
+ const wizardSource=wizard.multiclassSpellSource.sourceKey;
+ const specialty=view.saveMulticlassSpellSource(source(shield,classKey));
+ assert.ok(!specialty.multiclassProfile.spellWarnings.some(row=>[wizardSource,specialty.multiclassSpellSource.sourceKey].includes(row.sourceKey)));
+ assert.equal(specialty.multiclassProfile.spellPreparation.find(row=>row.classKey===classKey).ordinaryPrepared,1);
+
+ const token=randomUUID().replaceAll('-','').repeat(2);
+ const authenticate=value=>value===token?player:null,publicOrigin='https://multiclass-list-advice.invalid';
+ const app=createApp(store,{publicOrigin,individualWrites:true,classAdvancement:true,
+  sessions:{authenticate,check:authenticate,login(){},logout(){}}});
+ await new Promise((resolve,reject)=>{
+  app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+ });
+ after.push(async()=>{
+  app.closeAllConnections();
+  await new Promise(resolve=>app.close(resolve));
+ });
+ const call=(path,input)=>fetch('http://127.0.0.1:'+app.address().port+'/api/'+path,{
+  method:input?'POST':'GET',...(input?{body:JSON.stringify(input)}:{}),
+  headers:{Origin:publicOrigin,'Content-Type':'application/json','X-Skaz-View':windowName,'X-Skaz-Identity':player,
+   'X-Skaz-Client':'local-v1',Cookie:'__Host-skaz-session='+token},
+ });
+ const readJSON=async response=>{
+  assert.equal(response.status,200,await response.clone().text());
+  return response.json();
+ };
+ const quote=async sourceKey=>readJSON(await call('resources/multiclass-cast?'+new URLSearchParams({
+  version:'1',characterId,expectedRevision:String(view.read().revision),catalogId:missiles,sourceKey,
+ })));
+ const warning=await quote(badSourceKey);
+ assert.deepEqual(warning.sourceWarnings,['class-list-unconfirmed']);
+ assert.equal(warning.sourceWarningAccepted,false);
+ assert.equal(warning.source.classKey,classKey);
+ assert.equal((await quote(wizardSource)).sourceWarnings,undefined);
+ const snapshot=view.read(),cost=warning.plan.options.find(row=>row.counterId===shared.id).cost;
+ const cast=Casting.prepare(snapshot,missiles,cost);
+ const applied=await readJSON(await call('resources/change',mutation(view,{context:snapshot.context,
+  resource:{kind:'cast',operation:'cast',command:cast,classSource:badSourceKey},delta:1,before:cast.before,maximum:cast.maximum})));
+ assert.equal(applied.characterSheet.counters.find(row=>row.id===shared.id).current,2);
+ assert.equal(applied.resourceReceipt.castingOrigin.source.classKey,classKey);
+
+ const agreement={note:'Согласованное исключение вымышленного героя'};
+ const confirmedRequest=()=>source(missiles,classKey,{sourceKey:badSourceKey,agreement});
+ const request=confirmedRequest(),before=view.read();
+ sqliteFailure(db,true);
+ try {
+  assert.equal((await call('class-advancement/multiclass-spell-source',request)).status,500);
+  assert.deepEqual(view.read(),before);
+ } finally {sqliteFailure(db,false);}
+ const saved=await readJSON(await call('class-advancement/multiclass-spell-source',request));
+ assert.equal(saved.multiclassProfile.spellAgreements[0].applies,true);
+ assert.deepEqual(saved.multiclassProfile.spellAgreements[0].scope.codes,['class-list-unconfirmed']);
+ assert.equal((await quote(badSourceKey)).sourceWarningAccepted,true);
+ const replay=await readJSON(await call('class-advancement/multiclass-spell-source',request));
+ assert.equal(replay.replayed,true);
+ assert.deepEqual(replay.multiclassSpellSource,saved.multiclassSpellSource);
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,15);
+ assert.equal(db.prepare('SELECT version FROM class_advancement_schema WHERE id=1').get().version,29);
+ const tampered=structuredClone(file);
+ tampered.spellAgreements[0].agreement.scope.state='known';
+ assert.throws(()=>parseMulticlassTransfer(tampered),/Invalid spell agreement conditions/);
+ assert.throws(()=>parseMulticlassTransfer({...file,schemaVersion:12}),/Prepared class-list agreements require draft v15/);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(restored.multiclassProfile.spellAgreements,saved.multiclassProfile.spellAgreements);
+ await store.backup(backupFile);
+ const reopened=openStore(backupFile,{classAdvancement:true,multiclassRead:true});
+ try {
+  assert.deepEqual(reopened.forUser(player,windowName).read().multiclassProfile.spellAgreements,saved.multiclassProfile.spellAgreements);
+ } finally {reopened.close();}
+});
+
+test('a known class-list warning survives a manual cast plan with an incomplete second class',t=>{
+ const {store,view,context}=configure(t,{legacy:false});
+ const {characterId}=context,classKey='profile-artificer';
+ const catalogId='srd51:2014:spell:magic-missile';
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,level:9}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:null,classes:[
+  {classId:'artificer',level:3},{classId:'wizard',level:null},
+ ]}));
+ const recorded=view.saveMulticlassSpellSource(mutation(view,{version:1,characterId,classKey,
+  catalogId,sourceKey:null,state:'prepared',agreement:{note:'Сверено на вымышленном герое'}}));
+ const sourceKey=recorded.multiclassSpellSource.sourceKey;
+ assert.ok(recorded.multiclassProfile.spellWarnings.some(row=>row.sourceKey===sourceKey&&row.codes.includes('class-list-unconfirmed')));
+ const quote=view.multiclassCastPlan({characterId,expectedRevision:recorded.revision,catalogId,sourceKey});
+ assert.equal(quote.plan.mode,'manual');
+ assert.deepEqual(quote.sourceWarnings,['class-list-unconfirmed']);
+ assert.equal(quote.sourceWarningAccepted,true);
+ assert.equal(quote.source,null);
+ assert.equal(view.read().revision,recorded.revision);
+});
+
 test('Wizard 6 to 7 reconciles a bound fourth-circle counter without losing spent uses',t=>{
  const {view,db,hero}=preparedMulticlass(t);
  const savedCounter={id:'shared-fourth',name:'Обычные 4',current:1,max:2};

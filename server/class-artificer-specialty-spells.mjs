@@ -81,6 +81,12 @@ function specialistClass(graph){
  return row?{...row,subclassId:choice.subclassId}:null;
 }
 
+export function specialtySupportsSpell(graph,classKey,catalogId){
+ const specialist=specialistClass(graph);
+ return Boolean(specialist?.key===classKey&&available(specialist.subclassId,specialist.level)
+  .some(rule=>rule.catalogId===catalogId));
+}
+
 export function isSpecialtySpellOrigin(row,graph){
  const specialist=specialistClass(graph),origin=specialtySourceIdentity(row?.sourceKey);
  return !!specialist&&origin?.subclassId===specialist.subclassId&&row.state==='always-prepared'&&specialist.key===row.classKey&&

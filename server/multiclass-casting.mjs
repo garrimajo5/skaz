@@ -1,4 +1,6 @@
 import {AppError} from './state.mjs';
+import {isReviewedCatalogEntry} from './catalog.mjs';
+import {classSpellcastingFacts} from './multiclass-spellcasting.mjs';
 import {previewClassSpellCastCosts} from './multiclass-cast-slots.mjs';
 import {previewClassSpellSourceStats} from './multiclass-spell-origin.mjs';
 import {confirmedClassRows} from './multiclass-preview.mjs';
@@ -6,6 +8,7 @@ import {usableMulticlassSlotBindings} from './multiclass-slot-binding.mjs';
 import {bardMagicalSecretOrigin} from './class-bard-lore.mjs';
 import {previewArcanumCast,projectArcanumGrants} from './multiclass-arcanum.mjs';
 import {firstReviewedEntry} from './multiclass-legacy-evidence.mjs';
+import {classPreparationListWarning} from './multiclass-spell-settings.mjs';
 import {BOOK_RITUAL_GRANT,currentBookInvocation,isChainRitualKey,pactRitualEntry,projectPactRitualGrants} from './multiclass-pact-rituals.mjs';
 
 export const validClassSpellSource=value=>typeof value==='string'&&value.length<=120&&Boolean(value.trim());
@@ -56,7 +59,14 @@ export function projectMulticlassCast(snapshot,graph,{catalogId,sourceKey,ritual
   confirmedBindings:usableMulticlassSlotBindings(snapshot,graph)});
  const source=plan.classKey?previewClassSpellSourceStats({...selection,catalogId,
   abilityScores:snapshot.characterStats?.abilities}):null;
- return {plan,source,...(plan.mode==='ritual'&&!owned?{ritualEntry:spellEntry}:{})};
+ const selected=selectedSources.find(row=>row.sourceKey===sourceKey&&row.catalogId===catalogId);
+ const chosen=classes.find(row=>row.key===selected?.classKey&&row.confirmed===1);
+ const warning=chosen&&classSpellcastingFacts(chosen)?.ability&&isReviewedCatalogEntry(spellEntry)&&
+  classPreparationListWarning(snapshot,graph,selected,chosen.classId,spellEntry.spell.level);
+ const agreed=warning&&snapshot.multiclassProfile?.spellAgreements?.some(row=>
+  row.catalogId===catalogId&&row.sourceKey===sourceKey&&row.applies&&row.scope.codes.includes(warning));
+ return {plan,source,...(warning?{sourceWarnings:[warning],sourceWarningAccepted:!!agreed}:{}),
+  ...(plan.mode==='ritual'&&!owned?{ritualEntry:spellEntry}:{})};
 }
 
 export function verifyArcanumCounterChoice(snapshot,graph,resource){
