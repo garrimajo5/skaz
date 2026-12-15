@@ -1677,6 +1677,78 @@ test('a linked Warlock 4 ledger does not prove which invocation will be availabl
  assert.deepEqual(after.multiclassProfile.features.attackAction.standard,forecast.after.attackAction.standard);
 });
 
+test('Cleric and Paladin share a recorded Channel Divinity counter across both kinds of rest',async t=>{
+ const {store,view,context,after}=configure(t,{legacy:false});
+ const {characterId}=context,counterId='class-cleric-channel';
+ const manual={id:'manual-paladin-channel',name:'Ручной счётчик паладина',current:0,max:1};
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'cleric',level:6,counters:[manual]}}));
+ view.saveCharacterStats(mutation(view,{characterId,stats:{...templateStats,
+  abilities:{...templateStats.abilities,str:14,wis:16,cha:16}}}));
+ view.bindClassResources(mutation(view,{characterId,classId:'cleric',bindings:[],create:[counterId]}));
+ view.changeCharacterCounter(mutation(view,{characterId,counterId,delta:-1}));
+ view.linkMulticlass(mutation(view,{version:1,characterId,classId:'cleric',confirmed:true}));
+ const entered=view.enterMulticlass(entryRequest(view,{classId:'paladin',selections:[]}));
+ const paladin=entered.multiclassProfile.classes.find(row=>row.classId==='paladin').key;
+ view.raiseMulticlass(raiseRequest(view,{classKey:paladin,choice:{kind:'manual'}}));
+ const before=view.raiseMulticlass(raiseRequest(view,{classKey:paladin,choice:{kind:'manual'}}));
+ const channel={counterId,remaining:1,maximum:2};
+ assert.deepEqual(before.multiclassProfile.features.channelDivinity,
+  {maximum:2,effectClassIds:['cleric','paladin'],counter:channel});
+
+ const token=randomUUID().replaceAll('-','').repeat(2);
+ const authenticate=value=>value===token?player:null,publicOrigin='https://multiclass-channel.invalid';
+ const app=createApp(store,{publicOrigin,individualWrites:true,classAdvancement:true,
+  sessions:{authenticate,check:authenticate,login(){},logout(){}}});
+ await new Promise((resolve,reject)=>{
+  app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+ });
+ after.push(async()=>{
+  app.closeAllConnections();
+  await new Promise(resolve=>app.close(resolve));
+ });
+ const call=(path,body,user=player)=>fetch('http://127.0.0.1:'+app.address().port+'/api/resources/'+path,{
+  method:body?'POST':'GET',...(body?{body:JSON.stringify(body)}:{}),
+  headers:{Origin:publicOrigin,'Content-Type':'application/json','X-Skaz-View':windowName,'X-Skaz-Identity':user,
+   'X-Skaz-Client':'local-v1',...(user===player?{Cookie:'__Host-skaz-session='+token}:{})},
+ });
+ const rest=(rest='short-rest')=>mutation(view,{version:1,characterId,rest});
+ const quote=async(rest='short-rest')=>{
+  const response=await call('multiclass-rest?'+new URLSearchParams({version:'1',
+   characterId,expectedRevision:String(view.read().revision),rest}));
+  assert.equal(response.status,200,await response.clone().text());
+  return (await response.json()).channelDivinity;
+ };
+ const expected={counterId,before:1,after:2};
+ assert.deepEqual(await quote(),{...channel,change:expected});
+ assert.deepEqual(await quote('long-rest'),{...channel,change:expected});
+ const command=rest();
+ assert.equal((await call('multiclass-rest',command,other)).status,401);
+
+ const short=await call('multiclass-rest',command);
+ assert.equal(short.status,200,await short.clone().text());
+ const rested=await short.json();
+ assert.deepEqual(rested.multiclassRest.changes,[expected]);
+ assert.deepEqual(rested.characterSheet.counters.find(row=>row.id===manual.id),manual);
+ const retry=await (await call('multiclass-rest',command)).json();
+ assert.equal(retry.replayed,true);
+ assert.deepEqual(retry.multiclassRest,rested.multiclassRest);
+ assert.equal((await quote()).change,null);
+
+ for(let spent=0;spent<2;spent++)view.changeCharacterCounter(mutation(view,{characterId,counterId,delta:-1}));
+ const long=await (await call('multiclass-rest',rest('long-rest'))).json();
+ assert.deepEqual(long.multiclassRest.changes,[{counterId,before:0,after:2}]);
+ view.changeCharacterCounter(mutation(view,{characterId,counterId,delta:1}));
+ assert.deepEqual(await quote(),{counterId,remaining:null,maximum:2,change:null});
+ const exceptional=await (await call('multiclass-rest',rest())).json();
+ assert.deepEqual(exceptional.multiclassRest.changes,[]);
+ assert.equal(exceptional.characterSheet.counters.find(row=>row.id===counterId).current,3);
+ assert.deepEqual(exceptional.characterSheet.counters.find(row=>row.id===manual.id),manual);
+
+ const file=view.exportActive('with-multiclass');
+ const transferred=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(transferred.multiclassProfile.features.channelDivinity,exceptional.multiclassProfile.features.channelDivinity);
+});
+
 test('Arcane Recovery keeps a legacy spent counter as evidence with an unconfirmed game day',t=>{
  const {view,context}=configure(t,{legacy:false});
  const characterId=context.characterId,shared='wizard-fifth',legacy='class-wizard-arcane-recovery';

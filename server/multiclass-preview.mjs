@@ -7,7 +7,7 @@ import { activeInvocationOrigins } from './class-invocations.mjs';
 import { projectPactRitualGrants } from './multiclass-pact-rituals.mjs';
 import { projectArcanumGrants } from './multiclass-arcanum.mjs';
 import { firstReviewedEntry } from './multiclass-legacy-evidence.mjs';
-import { previewAttackAction2014,previewSharedChannelDivinity,previewUnarmoredDefenseSource } from './multiclass-combat-rules.mjs';
+import { boundChannelDivinity,previewAttackAction2014,previewChannelDivinityClasses,previewUnarmoredDefenseSource } from './multiclass-combat-rules.mjs';
 
 export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph,{hpMethod,hpRoll,abilityIncreases,lookupSpell}={}) {
  if(snapshot.context.characterId!==characterId||snapshot.revision!==expectedRevision){
@@ -115,7 +115,7 @@ function projectCombatFacts(classes,graph,level,legacy,{enteringClassId=null,leg
   ? activeInvocationOrigins(legacy.invocations,legacy).some(row=>row.id==='thirsting-blade') : null;
  const firstSource=firstUnarmoredDefenseClass(classes,graph,enteringClassId);
  return {mode:'review',
-  channelDivinity:previewSharedChannelDivinity({clericLevel:byClass.get('cleric')?.level??0,paladinLevel:byClass.get('paladin')?.level??0}),
+  channelDivinity:previewChannelDivinityClasses(featureRows),
   unarmoredDefense:previewUnarmoredDefenseSource({hasBarbarian:byClass.has('barbarian'),hasMonk:byClass.has('monk'),firstSource}),
   attackAction:{
    standard:previewAttackAction2014({classes:featureRows,scope:'normal',hasThirstingBlade}),
@@ -141,6 +141,8 @@ export function projectMulticlassProfile(graph,snapshot) {
  const classes=confirmedClassRows(snapshot,graph),legacy=snapshot.advancement;
  const features=projectCombatFacts(classes,graph,snapshot.characterSheet?.level,legacy,
   {legacyClassKey:legacyFeatureKey(classes,graph,legacy)});
+ const channel=boundChannelDivinity(snapshot,classes,features.channelDivinity??null);
+ if(channel)features.channelDivinity.counter=channel;
  const ritualGrants=projectPactRitualGrants(snapshot,graph);
  const arcanumGrants=projectArcanumGrants(snapshot,classes);
  return {classes:graph.classes,firstClassKey:graph.firstClassKey,entryTraining,

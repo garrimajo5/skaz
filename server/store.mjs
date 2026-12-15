@@ -582,7 +582,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         const result=mutate(payload,hash,payload.rest==='short-rest'?'Ячейки после короткого отдыха':'Ячейки после продолжительного отдыха',()=>{
           const current=read(),id=current.context.characterId;
           const graph=readMulticlassGraph(db,id);
-          const {plan,arcaneRecovery}=projectMulticlassRest(current,graph,payload);
+          const {plan,arcaneRecovery,channelDivinity}=projectMulticlassRest(current,graph,payload);
           if(!current.characterSheet||!graph.classes.length)throw new AppError(409,'Нужен подтверждённый лист мультикласса');
           if(payload.arcaneRecovery&&(graph.arcaneRecoveries?.length??0)>=arcaneRecoveryHistoryLimit) {
             throw new AppError(409,'Достигнут предел записей Магического восстановления');
@@ -591,7 +591,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             throw new AppError(409,'Идентификатор уже принадлежит записи восстановления');
           }
           const recovery=payload.arcaneRecovery?applyArcaneRecovery(arcaneRecovery,payload.arcaneRecovery,payload.mutationId):null;
-          const sheet=restCharacterSheet(current.characterSheet,[...plan.changes,...(recovery?.slots??[])]);
+          const featureChanges=channelDivinity?.change?[channelDivinity.change]:[];
+          const sheet=restCharacterSheet(current.characterSheet,[...plan.changes,...(recovery?.slots??[]),...featureChanges]);
           saveCharacterSheet(db,{characterId:id,sheet},payload.mutationId,id);
           if(recovery){
             writeArcaneRecovery(db,id,recovery);
