@@ -1067,17 +1067,17 @@ test('Artillerist specialty grants use its own levels and a different Shield ori
  assert.equal(exported.schemaVersion,12);
  const forged=structuredClone(exported);
  forged.classGraph.spells.push({catalogId:ray,sourceKey,classKey,state:'always-prepared'});
- assert.throws(()=>parseMulticlassTransfer(forged),/Invalid Artillerist spell source/);
+ assert.throws(()=>parseMulticlassTransfer(forged),/Invalid specialty spell source/);
  const forgedReview=structuredClone(exported);
  forgedReview.classGraph.eventReviews.find(row=>row.eventKey===command.mutationId).review.specialtySpells.grants[0].threshold=2;
- assert.throws(()=>parseMulticlassTransfer(forgedReview),/Invalid Artillerist spell eligibility/);
+ assert.throws(()=>parseMulticlassTransfer(forgedReview),/Invalid specialty spell eligibility/);
  const missingReview=structuredClone(exported);
  delete missingReview.classGraph.eventReviews.find(row=>row.eventKey===command.mutationId).review.specialtySpells;
- assert.throws(()=>parseMulticlassTransfer(missingReview),/Missing recorded review for Artillerist spell/);
+ assert.throws(()=>parseMulticlassTransfer(missingReview),/Missing recorded review for specialty spell/);
  delete missingReview.classGraph.subclasses;
  const downgraded={app:missingReview.app,game:missingReview.game,classGraph:missingReview.classGraph,
   schemaVersion:missingReview.classSchemaVersion};
- assert.throws(()=>parseMulticlassTransfer(downgraded),/Invalid Artillerist spell source/);
+ assert.throws(()=>parseMulticlassTransfer(downgraded),/Invalid specialty spell source/);
  assert.deepEqual(parseMulticlassTransfer(exported).graph,exported.classGraph);
 
  const unprepare=state=>mutation(view,{version:1,characterId,catalogId:wave,classKey,sourceKey,state});
@@ -1095,6 +1095,113 @@ test('Artillerist specialty grants use its own levels and a different Shield ori
  const restored=view.importActive(mutation(view,{destination:'new-campaign',file:final}));
  assert.deepEqual(restored.multiclassProfile.spellSources,higher.multiclassProfile.spellSources);
  assert.deepEqual(view.exportActive('with-multiclass').classGraph,final.classGraph);
+});
+
+test('the four Artificer schools grant only the reviewed cards from their own Tasha table',async t=>{
+ const tables=[
+  ['artificer-alchemist','legacy-2014-tasha-alchemist-foundation.json','alchemist-spell-table'],
+  ['artificer-armorer','legacy-2014-tasha-armorer.json','armorer-spell-table'],
+  ['artificer-artillerist','legacy-2014-tasha-artificer-start-and-progression.json','artillerist-spell-table'],
+  ['artificer-battle-smith','legacy-2014-tasha-battle-smith.json','battle-smith-spell-table'],
+ ];
+ for(const [subclassId,pack,suffix] of tables)await t.test(subclassId,t=>{
+  const {store,view,db,context}=configure(t,{legacy:false});
+  const {characterId}=context;
+  store.catalog.installBundled({version:store.catalog.previewBundled().version});
+  view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,level:19}}));
+  const result=view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'wizard',classes:[
+   {classId:'artificer',level:17,subclassId},{classId:'wizard',level:2},
+  ]}));
+  const card=JSON.parse(readFileSync(new URL('../catalog/'+pack,import.meta.url),'utf8')).entries
+   .find(row=>row.id.endsWith('-'+suffix));
+  const catalogIds=card.links.filter(key=>key.includes(':spell:'));
+  assert.equal(catalogIds.length,10);
+  const installed=catalogIds.filter(id=>{
+   try { return store.catalog.lookup(new URLSearchParams({id})).entry.kind==='spell'; }
+   catch(error) { if(error.status===404)return false;throw error; }
+  });
+  assert.deepEqual(result.multiclassProfile.spellSources.map(row=>row.catalogId).sort(),installed.sort());
+  assert.ok(result.multiclassProfile.spellSources.every(row=>row.classKey==='profile-artificer'&&row.state==='always-prepared'));
+  assert.deepEqual(result.multiclassProfile.spellPreparation.find(row=>row.classKey==='profile-artificer'),{
+   classKey:'profile-artificer',limit:8+Math.floor((templateStats.abilities.int-10)/2),ordinaryPrepared:0,
+   alwaysPrepared:installed.length,overLimit:0,aboveOwnCircle:0,
+  });
+  const old=subclassId==='artificer-artillerist';
+  const file=view.exportActive('with-multiclass');
+  assert.equal(file.schemaVersion,old?12:14);
+  assert.equal(db.prepare('SELECT version FROM class_advancement_schema WHERE id=1').get().version,old?26:28);
+  assert.deepEqual(parseMulticlassTransfer(file).graph,file.classGraph);
+  if(!old)assert.throws(()=>parseMulticlassTransfer({...file,schemaVersion:12}),/Expanded specialty spells require draft v14/);
+  const substituted=structuredClone(file);
+  substituted.classGraph.spells[0].sourceKey=old?'class-specialty-v14-armorer':'class-specialty-v12-artillerist';
+  const rejected=old?/Expanded specialty spells require draft v14/:/Invalid specialty spell source/;
+  assert.throws(()=>parseMulticlassTransfer(substituted),rejected);
+ });
+});
+
+test('Alchemist preparation distinguishes an unavailable spell and preserves the level through protected replay',async t=>{
+ const {store,view,db,context,after}=configure(t,{legacy:false});
+ const {characterId}=context,classKey='profile-artificer',subclassId='artificer-alchemist';
+ const healing='srd51:2014:spell:healing-word',missing='phb:2014:spell:ray-of-sickness';
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ db.prepare('DELETE FROM catalog_entries WHERE id=?').run(missing);
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,level:8}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'wizard',classes:[
+  {classId:'artificer',level:2},{classId:'wizard',level:6},
+ ]}));
+ const token=randomUUID().replaceAll('-','').repeat(2);
+ const authenticate=value=>value===token?player:null,publicOrigin='https://alchemist-specialty.invalid';
+ const app=createApp(store,{publicOrigin,individualWrites:true,classAdvancement:true,
+  sessions:{authenticate,check:authenticate,login(){},logout(){}}});
+ await new Promise((resolve,reject)=>{
+  app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+ });
+ after.push(async()=>{
+  app.closeAllConnections();
+  await new Promise(resolve=>app.close(resolve));
+ });
+ const call=(path,body)=>fetch('http://127.0.0.1:'+app.address().port+'/api/class-advancement/'+path,{
+  method:body?'POST':'GET',...(body?{body:JSON.stringify(body)}:{}),
+  headers:{Origin:publicOrigin,'Content-Type':'application/json','X-Skaz-View':windowName,'X-Skaz-Identity':player,
+   'X-Skaz-Client':'local-v1',Cookie:'__Host-skaz-session='+token},
+ });
+ const readJSON=async response=>{
+  assert.equal(response.status,200,await response.clone().text());
+  return response.json();
+ };
+ const before=view.read();
+ const params=new URLSearchParams({version:'1',characterId,expectedRevision:String(before.revision),kind:'raise',classKey,subclassId});
+ const quote=(await readJSON(await call('multiclass-plan?'+params))).plan;
+ assert.equal(quote.spellChoices.preparation.after.artificer.alwaysPrepared,1);
+ assert.equal(quote.spellChoices.preparation.after.artificer.ordinaryPrepared,0);
+ assert.ok(quote.spellcasting.after.shared.slots[3]>0);
+ assert.deepEqual(quote.spellChoices.specialtySpells,{subclassId,
+  grants:[{catalogId:healing,threshold:3,level:1}],unavailable:[{catalogId:missing,threshold:3,level:1,reason:'spell-card-unconfirmed'}]});
+ assert.deepEqual(view.read(),before);
+ const command=raiseRequest(view,{classKey,subclassId,choice:{kind:'manual'}});
+ sqliteFailure(db,true);
+ try {
+  assert.equal((await call('multiclass-raise',command)).status,500);
+  assert.deepEqual(view.read(),before);
+ } finally {sqliteFailure(db,false);}
+ const saved=await readJSON(await call('multiclass-raise',command));
+ assert.equal(saved.multiclassRaise.classLevel,3);
+ assert.deepEqual(saved.multiclassRaise.review.specialtySpells.unavailable,quote.spellChoices.specialtySpells.unavailable);
+ assert.deepEqual(saved.multiclassProfile.spellSources,[{
+  catalogId:healing,classKey,state:'always-prepared',sourceKey:'class-specialty-v14-alchemist-'+command.mutationId,
+ }]);
+ const repeated=await readJSON(await call('multiclass-raise',command));
+ assert.equal(repeated.replayed,true);
+ assert.deepEqual(repeated.multiclassRaise.review,saved.multiclassRaise.review);
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,14);
+ const downgraded={...file,schemaVersion:13};
+ assert.throws(()=>parseMulticlassTransfer(downgraded),/Expanded specialty spells require draft v14/);
+ const falseReview=structuredClone(file);
+ delete falseReview.classGraph.eventReviews[0].review.specialtySpells;
+ assert.throws(()=>parseMulticlassTransfer(falseReview),/Missing recorded review for specialty spell/);
+ const copied=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(copied.multiclassProfile.spellSources,saved.multiclassProfile.spellSources);
 });
 
 test('protected Artificer advancement records the selected specialty without retroactive class levels',async t=>{
@@ -1184,7 +1291,7 @@ test('protected Artificer advancement records the selected specialty without ret
  assert.equal(thirdRecord.review.specialtySpells,undefined);
  const incomplete=structuredClone(portable);
  delete incomplete.classGraph.eventReviews.find(row=>row.eventKey===command.mutationId).review.specialtySpells;
- assert.throws(()=>parseMulticlassTransfer(incomplete),/Missing recorded review for Artillerist spell/);
+ assert.throws(()=>parseMulticlassTransfer(incomplete),/Missing recorded review for specialty spell/);
  const lostChoice=structuredClone(portable);
  delete lostChoice.classGraph.eventReviews.find(row=>row.eventKey===command.mutationId).review.specialtyChoice;
  assert.throws(()=>parseMulticlassTransfer(lostChoice),/Missing recorded choice for Artificer specialty/);
@@ -1284,7 +1391,7 @@ test('confirming an experienced Artillerist installs only verified permanent spe
  assert.equal(exact.schemaVersion,12);
  const missingCard=structuredClone(exact);
  missingCard.game.spellbook=missingCard.game.spellbook.filter(row=>row.catalogId!==shield);
- assert.throws(()=>parseMulticlassTransfer(missingCard),/Missing or changed Artillerist spell card/);
+ assert.throws(()=>parseMulticlassTransfer(missingCard),/Missing or changed specialty spell card/);
  view.saveMulticlassSpellSource(mutation(view,{version:1,characterId,catalogId:shield,classKey,sourceKey,state:null}));
  const reopenedBaseline=view.confirmMulticlass(command(undefined,null));
  assert.ok(!reopenedBaseline.multiclassProfile.spellSources.some(row=>row.catalogId===shield));

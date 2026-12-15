@@ -4,7 +4,7 @@ import { spellChoiceOptions } from './class-progression.mjs';
 import { previewMulticlassAdvancement } from './multiclass-plan.mjs';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
 import {chooseArtificerSpecialty,confirmedSubclassLevel,earlySubclassNotices} from './multiclass-subclasses.mjs';
-import {planArtilleristPreparation} from './class-artillerist-spells.mjs';
+import {planSpecialtyPreparation} from './class-artificer-specialty-spells.mjs';
 import { activeInvocationOrigins } from './class-invocations.mjs';
 import { projectClassLearningOptions,projectClassReplacementOptions } from './multiclass-class-learning.mjs';
 import { projectPactRitualGrants } from './multiclass-pact-rituals.mjs';
@@ -30,7 +30,7 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  const nextClasses=selected&&Number.isSafeInteger(selected.level)?
   classes.map(row=>row===selected?{...row,level:row.level+1,...(chosen?{subclassId:chosen.plan.selectedId}:{})}:row):classes;
  const subclasses=chosen?.origin?[...(graph.subclasses??[]),chosen.origin]:graph.subclasses;
- const specialty=selected&&planArtilleristPreparation(snapshot,graph,{...graph,classes:nextClasses,subclasses},
+ const specialty=selected&&planSpecialtyPreparation(snapshot,graph,{...graph,classes:nextClasses,subclasses},
   (snapshot.characterSheet?.level??0)+1,lookupSpell);
  const levelsGranted=new Map(specialty?.review.grants.map(({catalogId,level})=>[catalogId,level]));
  const nextSpellSources=specialty?[...spellSources,...specialty.addSources.map(row=>({...row,spellLevel:levelsGranted.get(row.catalogId)}))]:spellSources;

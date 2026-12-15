@@ -72,7 +72,7 @@ const SkazClassAdvancementTransport=(()=>{
 
  function usableSpecialtySpells(review,classId,level,confirmed=false){
   if(review===undefined)return true;
-  if(classId!=='artificer'||review?.subclassId!=='artificer-artillerist'||
+  if(classId!=='artificer'||!hasText(review?.subclassId)||!review.subclassId.startsWith('artificer-')||
     !Array.isArray(review.grants)||!Array.isArray(review.unavailable))return false;
   const rows=[...review.grants,...review.unavailable];
   const eligibility=row=>hasText(row?.catalogId)&&boundedInteger(row.threshold,3,level)&&boundedInteger(row.level,1,5);
