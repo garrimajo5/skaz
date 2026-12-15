@@ -1,5 +1,6 @@
 import ProfileRules from '../client/profile-rules.js';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
+import { isChainRitualOrigin } from './multiclass-pact-rituals.mjs';
 
 const castableStates=new Set(['known','prepared','always-prepared']);
 const preparedRitualStates=new Set(['prepared','always-prepared']);
@@ -40,7 +41,7 @@ export function resolveClassSpellOrigin({classes,characterLevel,sources,catalogI
     !validOverride(origin.dcOverride,0,100)||!validOverride(origin.attackOverride,-20,40))return null;
  const chosen=classes.find(row=>row.key===origin.classKey);
  const allowed=ritual
-  ? ritualStates.get(chosen?.classId)?.has(origin.state)
+  ? ritualStates.get(chosen?.classId)?.has(origin.state)||isChainRitualOrigin(origin,chosen?.classId)
   : castableStates.has(origin.state);
  const ability=allowed&&chosen&&classSpellcastingFacts(chosen)?.ability;
  if(!ability)return null;
@@ -60,5 +61,5 @@ export function previewClassSpellSourceStats({abilityScores,...selection}){
  const score=abilityScores?.[ability]??null;
  const facts=ProfileRules.spellcastingFacts({level:characterLevel,ability,score,
   dcOverride:origin.dcOverride,attackOverride:origin.attackOverride});
- return {sourceKey,classKey:chosen.key,...facts};
+ return {sourceKey,classKey:chosen.key,...facts,...(origin.grant?{grant:origin.grant}:{})};
 }
