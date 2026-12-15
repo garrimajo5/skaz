@@ -131,7 +131,6 @@ test('preparation rehearsal leaves an unknown input manual and respects the mini
   {...input,spellSources:[{catalogId:'shield',spellLevel:1,classKey:'unknown',state:'prepared'}]},
   {...input,spellSources:[{catalogId:'shield',spellLevel:null,classKey:'mage',state:'prepared'}]},
   {...input,spellSources:[{catalogId:'shield',spellLevel:1,classKey:'mage',state:'old'}]},
-  {...input,spellSources:[{catalogId:'shield',spellLevel:1,classKey:'artisan',state:'book'}]},
   {...input,spellSources:[
    {catalogId:'shield',spellLevel:1,classKey:'mage',state:'book'},
    {catalogId:'shield',spellLevel:2,classKey:'artisan',state:'prepared'},
