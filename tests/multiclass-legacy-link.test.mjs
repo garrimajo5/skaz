@@ -767,6 +767,10 @@ test('adding a class to a linked legacy sheet preserves the old ledger and accep
  const bogusFeat=structuredClone(file);
  bogusFeat.classGraph.legacyLedger.events[0].feat.name='Новая вымышленная черта';
  assert.throws(()=>parseMulticlassTransfer(bogusFeat),/preserve a recorded legacy step/);
+ const truncated=structuredClone(file);
+ truncated.classGraph.legacyLedger.baselineLevel=6;
+ truncated.classGraph.legacyLedger.events=[];
+ assert.throws(()=>parseMulticlassTransfer(truncated),/Legacy history omits a recorded step/);
  const raised=view.raiseMulticlass(raiseRequest(view,{classKey:bard.key,choice:{kind:'manual'}}));
  assert.equal(raised.characterSheet.level,8);
  assert.deepEqual(raised.advancement,before.advancement);
@@ -776,6 +780,14 @@ test('adding a class to a linked legacy sheet preserves the old ledger and accep
  assert.equal(advancedBase.multiclassProfile.classes.find(row=>row.classId==='fighter').level,7);
  assert.equal(advancedBase.advancement.level,6);
  const copied=view.exportActive('with-multiclass');
+ const reordered=structuredClone(copied);
+ const early=reordered.classGraph.events.find(row=>row.classKey===bard.key&&row.classAfter===2);
+ Object.assign(early,{heroBefore:1,heroAfter:2});
+ assert.throws(()=>parseMulticlassTransfer(reordered),/out-of-order levels/);
+ const lost=structuredClone(copied);
+ lost.classGraph.events=lost.classGraph.events.filter(row=>row.key!==early.key);
+ lost.classGraph.eventReviews=lost.classGraph.eventReviews.filter(row=>row.eventKey!==early.key);
+ assert.throws(()=>parseMulticlassTransfer(lost),/omits an earned level/);
  const restored=view.importActive(mutation(view,{destination:'new-campaign',file:copied}));
  assert.notEqual(restored.context.characterId,context.characterId);
  assert.deepEqual(restored.advancement,before.advancement);

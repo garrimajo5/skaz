@@ -36,6 +36,8 @@ export function sheetForLegacyEvidence(ledger,sheet,graph) {
  validateLegacyEvidence(graph,ledger,{prefix:true});
  const legacy=graph.classes.find(row=>row.confirmed===1&&row.classId===ledger.classId);
  const total=graph.classes.reduce((sum,row)=>sum+(row.confirmed===1&&Number.isSafeInteger(row.level)?row.level:NaN),0);
+ const oldSteps=graph.events.filter(event=>event.classKey===legacy.key&&event.heroAfter<=ledger.level);
+ if(oldSteps.length!==ledger.events.length)throw new Error('Legacy history omits a recorded step');
  if(!sheet||graph.classes.length<2||graph.classes.some(row=>!row.classId)||
    entry.heroBefore!==ledger.level||entry.classKey===legacy.key||sheet.level!==total) {
   throw new Error('Class graph does not preserve the split from the recorded legacy levels');

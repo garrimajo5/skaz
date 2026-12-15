@@ -220,6 +220,16 @@ function verifyEnvelope(file) {
     graph.events.some(event=>event.classAfter>currentLevels.get(event.classKey)||event.heroAfter>total)) {
    throw new Error('Class entry history does not match the character sheet and confirmed levels');
   }
+  for(const [classKey,level] of currentLevels){
+   const steps=graph.events.filter(event=>event.classKey===classKey).sort((a,b)=>a.classAfter-b.classAfter);
+   if(steps.some((step,index)=>index>0&&step.heroAfter<=steps[index-1].heroAfter)) {
+    throw new Error('Class history has out-of-order levels');
+   }
+   const first=steps[0];
+   if(first?.classBefore===0&&(first.classKey==='entry-'+first.key||isLegacyClassSplit(first))&&steps.length!==level) {
+    throw new Error('Class entry history omits an earned level');
+   }
+  }
  }
  validateEventReviews(graph,withEntry);
  validateSlotBindings(graph.slotBindings??[],game.characterSheet);
