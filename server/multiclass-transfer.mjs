@@ -218,7 +218,8 @@ function verifyEnvelope(file,withLearning=false) {
   const parsed=verifyEnvelope({app,schemaVersion:classSchemaVersion,game,classGraph},learning);
   const graph={...parsed.graph};
   if(hasAgreements)graph.spellAgreements=normalizeMulticlassSpellAgreements(file.spellAgreements,graph.spells);
-  if(hasRecovery)graph.arcaneRecoveries=normalizeArcaneRecoveryHistory(file.arcaneRecoveries,graph,parsed.game.characterSheet);
+  if(hasRecovery)graph.arcaneRecoveries=normalizeArcaneRecoveryHistory(file.arcaneRecoveries,graph,parsed.game.characterSheet,
+   graph.legacyLedger??parsed.game.advancement);
   return {...parsed,graph};
  }
  if(!hasExactFields(file,['app','schemaVersion','game','classGraph'])

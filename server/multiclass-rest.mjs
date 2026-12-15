@@ -56,7 +56,7 @@ export function projectMulticlassRest(snapshot,graph,request) {
   {mode:'manual',notice:'class-levels-unconfirmed',changes:[],unresolved:[]};
  const day=request.arcaneRecovery?.day??request.arcaneRecoveryDay;
  const arcaneRecovery=day===undefined?null:coherent
-  ? previewArcaneRecovery({classes,counters,confirmedBindings,records:graph.arcaneRecoveries,day})
+  ? previewArcaneRecovery({classes,counters,confirmedBindings,records:graph.arcaneRecoveries,day,advancement:snapshot.advancement})
   : {mode:'manual',notice:'class-levels-unconfirmed',day,options:[],unresolved:[]};
  return {version:1,characterId,revision:snapshot.revision,rest,plan,...(arcaneRecovery?{arcaneRecovery}:{})};
 }
