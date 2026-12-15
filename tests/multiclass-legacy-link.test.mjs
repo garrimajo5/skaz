@@ -3124,6 +3124,12 @@ test('Ranger knowledge separates ordinary study from ambiguous grants through a 
   before:[totals(4,3,1,2)],after:[totals(4,4,null,2)],
  });
  assert.ok(forecast.spellChoices.learning[0].options.some(row=>row.catalogId===beast));
+ view.saveCharacterStats(mutation(view,{characterId,stats:null}));
+ const manual=(await transport.multiclassPlan(view.read().revision,{kind:'raise',classKey:ranger})).plan;
+ assert.equal(manual.reason,'constitution-unconfirmed');
+ assert.equal(manual.hitPoints,undefined);
+ assert.deepEqual(manual.spellChoices.knowledge,forecast.spellChoices.knowledge);
+ view.saveCharacterStats(mutation(view,{characterId,stats:fourth.characterStats}));
  const command=JSON.stringify(raiseRequest(view,{classKey:ranger,choice:{kind:'manual'},spellSelections:{'known-spells':[beast]}}));
  const advanced=await transport.sendMulticlass(command,'raise');
  assert.deepEqual(knowledge(advanced),[totals(5,4,1,2)]);

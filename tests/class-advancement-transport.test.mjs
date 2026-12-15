@@ -144,6 +144,35 @@ function multiclassReply(selection=multiclassRaise) {
  return {version:1,characterId:q.characterId,revision:q.expectedRevision,selection,plan};
 }
 
+test('multiclass transport checks spell knowledge in reviewed and manual hit point plans',async()=>{
+ const payload=multiclassReply(),classKey=payload.plan.classKey;
+ payload.plan.classId='ranger';
+ payload.plan.classLevel={before:4,after:5};
+ const row={classKey,cantrips:null,spells:{count:3,limit:4,overLimit:null},unconfirmed:2};
+ payload.plan.spellChoices={preparation:null,bookChoice:null,learning:[{
+  id:'ranger:5:known-spells',kind:'known-spells',count:1,required:true,maximumCircle:2,scope:'srd51',options:[],missing:0,
+ }],knowledge:{before:[row],after:[row]}};
+ const {api}=fixture(async()=>Response.json(payload));
+ assert.deepEqual(await api.multiclassPlan(q.expectedRevision,multiclassRaise),payload);
+ payload.plan.mode='manual';
+ payload.plan.reason='constitution-unconfirmed';
+ delete payload.plan.hitPoints;
+ delete payload.plan.entry;
+ assert.deepEqual(await api.multiclassPlan(q.expectedRevision,multiclassRaise),payload);
+
+ for(const invalid of [
+  {...row,spells:{...row.spells,count:'3'}},{...row,unconfirmed:-1},{...row,cantrips:{}},null,
+ ]){
+  payload.plan.spellChoices.knowledge.after=[invalid];
+  await assert.rejects(api.multiclassPlan(q.expectedRevision,multiclassRaise),/полный план/);
+ }
+ payload.plan.spellChoices.knowledge.after=[row,row];
+ await assert.rejects(api.multiclassPlan(q.expectedRevision,multiclassRaise),/полный план/);
+ delete payload.plan.spellChoices.knowledge;
+ assert.deepEqual(await api.multiclassPlan(q.expectedRevision,multiclassRaise),payload);
+ api.destroy();
+});
+
 test('multiclass transport validates the requirement supplied with reviewed feat choices',async()=>{
  const payload=multiclassReply(),choiceId='wizard:4:ability-score-improvement-or-feat';
  payload.plan.featChoice={id:choiceId,kind:'ability-score-improvement-or-feat',count:1,required:true};
