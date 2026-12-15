@@ -1057,6 +1057,119 @@ test('class spell changes preserve independent sources, book cards and the revie
  assert.ok(incomplete.spellChoices.bookOptions.options.some(row=>row.catalogId===banishment));
 });
 
+
+test('protected Wizard learning is atomic, keeps other classes and transfers its exact book review',async t=>{
+ const {store,view,db,hero,after,backupFile}=preparedMulticlass(t);
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ const banishment='srd51:2014:spell:banishment',door='srd51:2014:spell:dimension-door',wall='srd51:2014:spell:wall-of-force';
+ const art=view.saveMulticlassSpellSource(mutation(view,{version:1,characterId:hero,catalogId:banishment,
+  classKey:'artificer-class',sourceKey:null,state:'always-prepared',agreement:{note:'Согласованный пример для теста'}}));
+ assert.equal(art.multiclassProfile.spellAgreements[0].applies,true);
+ const token=randomUUID().replaceAll('-','').repeat(2);
+ const authenticate=value=>value===token?player:null, publicOrigin='https://multiclass-book.invalid';
+ const app=createApp(store,{publicOrigin,individualWrites:true,classAdvancement:true,
+  sessions:{authenticate,check:authenticate,login(){},logout(){}}});
+ await new Promise((resolve,reject)=>{
+  app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+ });
+ after.push(async()=>{
+  app.closeAllConnections();
+  await new Promise(resolve=>app.close(resolve));
+ });
+ const send=(path,body,authenticated=true)=>fetch('http://127.0.0.1:'+app.address().port+path,
+  {method:body?'POST':'GET',...(body?{body:JSON.stringify(body)}:{}),
+   headers:{Origin:publicOrigin,'Content-Type':'application/json','X-Skaz-View':windowName,
+    'X-Skaz-Identity':player,'X-Skaz-Client':'local-v1',...(authenticated?{Cookie:'__Host-skaz-session='+token}:{})}});
+ const call=(body,authenticated)=>send('/api/class-advancement/multiclass-raise',body,authenticated);
+ const before=view.read(),command=raiseRequest(view,{classKey:'wizard-class',choice:{kind:'manual'},bookSelections:[door,banishment]});
+ assert.equal((await call(command,false)).status,401);
+ assert.equal((await call({...command,expectedRevision:before.revision-1})).status,409);
+ assert.equal((await call({...command,classKey:'artificer-class'})).status,409);
+ assert.equal((await call({...command,bookSelections:[door,door]})).status,422);
+ assert.equal((await call({...command,bookSelections:['missing-2014-spell']})).status,404);
+ assert.deepEqual(view.read(),before);
+ const oldMarker=marker(db).version;
+ sqliteFailure(db,true);
+ assert.equal((await call(command)).status,500);
+ assert.deepEqual(view.read(),before);
+ assert.equal(readMulticlassGraph(db,hero).events.length,0);
+ assert.equal(marker(db).version,oldMarker);
+ assert.equal(db.prepare('SELECT 1 FROM spell_changes WHERE mutation_id=?').get(command.mutationId),undefined);
+ sqliteFailure(db,false);
+
+ const response=await call(command);
+ assert.equal(response.status,200,await response.clone().text());
+ const saved=await response.json(), sourceKey='level-book-'+command.mutationId;
+ assert.equal(saved.multiclassRaise.classLevel,7);
+ assert.deepEqual(saved.multiclassRaise.review.book,{maximumCircle:4,warnings:[],
+  choices:[banishment,door].map(catalogId=>({catalogId,sourceKey,warnings:[]}))});
+ assert.deepEqual(saved.state,{...before.state,maxHp:44});
+ assert.deepEqual(saved.characterSheet.counters,before.characterSheet.counters);
+ assert.equal(saved.spellbook.find(row=>row.catalogId===banishment).status,before.spellbook[0].status);
+ const sources=readMulticlassGraph(db,hero).spells;
+ assert.equal(sources.filter(row=>row.catalogId===banishment).length,2);
+ assert.ok(sources.some(row=>row.catalogId===door&&row.sourceKey===sourceKey&&row.state==='book'));
+ assert.equal(sources.find(row=>row.classKey==='artificer-class').state,'always-prepared');
+ assert.equal(marker(db).version,23);
+ assert.equal(db.prepare('SELECT count(*) n FROM spell_changes WHERE mutation_id=?').get(command.mutationId).n,1);
+ const repeated=await call({...command,bookSelections:[banishment,door]});
+ assert.equal(repeated.status,200);
+ assert.equal((await repeated.json()).replayed,true);
+ assert.equal((await call({...command,bookSelections:[door]})).status,409);
+ assert.equal(view.read().revision,saved.revision);
+
+ const forecast=view.multiclassPlan({characterId:hero,expectedRevision:saved.revision,selection:{kind:'raise',classKey:'wizard-class'}}).plan;
+ assert.equal(forecast.spellcasting.before.classCircles.wizard,4);
+ assert.deepEqual(forecast.spellcasting.before.shared.slots.slice(0,5),[4,3,3,3,1]);
+ assert.ok(!forecast.spellChoices.bookOptions.options.some(row=>row.catalogId===door));
+ const cast=()=>view.multiclassCastPlan({version:1,characterId:hero,expectedRevision:view.read().revision,
+  catalogId:door,sourceKey}).plan;
+ assert.equal(cast().mode,'manual');
+ const respec=fields=>mutation(view,{version:1,characterId:hero,catalogId:door,classKey:'wizard-class',sourceKey,...fields});
+ assert.throws(()=>view.saveMulticlassSpellSource(respec({state:null})),{status:409});
+ view.saveMulticlassSpellSource(respec({state:'prepared'}));
+ assert.equal(readMulticlassGraph(db,hero).spells.find(row=>row.catalogId===door).state,'prepared');
+ assert.equal(cast().mode,'slots');
+
+ const special=raiseRequest(view,{classKey:'wizard-class',choice:{kind:'manual',agreedWithGm:true},bookSelections:[wall]});
+ const allowed=await (await call(special)).json();
+ assert.equal(allowed.multiclassRaise.classLevel,8);
+ assert.equal(allowed.multiclassRaise.review.agreedWithGm,true);
+ assert.deepEqual(allowed.multiclassRaise.review.book.warnings,['book-choice-count']);
+ assert.deepEqual(allowed.multiclassRaise.review.book.choices[0].warnings,['above-own-class-circle']);
+ const downloaded=await send('/api/export/game-multiclass');
+ assert.equal(downloaded.status,200,await downloaded.clone().text());
+ const file=await downloaded.json();
+ assert.equal(file.schemaVersion,9);
+ assert.equal(file.classSchemaVersion,5);
+ assert.equal(file.spellAgreements.length,1);
+ const tampered=structuredClone(file);
+ tampered.classGraph.eventReviews[0].review.book.choices[0].sourceKey='missing';
+ assert.throws(()=>parseMulticlassTransfer(tampered),{status:422});
+ const downgraded={...file,schemaVersion:8};
+ assert.throws(()=>parseMulticlassTransfer(downgraded),{status:422});
+ const missing=structuredClone(file);
+ missing.game.spellbook=missing.game.spellbook.filter(row=>row.catalogId!==door);
+ assert.throws(()=>parseMulticlassTransfer(missing),{status:422});
+ const withoutAgreements={...file};
+ delete withoutAgreements.spellAgreements;
+ assert.equal(parseMulticlassTransfer(withoutAgreements).graph.spellAgreements,undefined);
+ const badImport=await send('/api/import/game-multiclass',mutation(view,{destination:'new-campaign',file:missing}));
+ assert.equal(badImport.status,422);
+ assert.equal(view.read().revision,allowed.revision);
+ const uploaded=await send('/api/import/game-multiclass',mutation(view,{destination:'new-campaign',file}));
+ assert.equal(uploaded.status,200,await uploaded.clone().text());
+ const restored=await uploaded.json();
+ assert.deepEqual(restored.multiclassProfile.spellSources,allowed.multiclassProfile.spellSources);
+ assert.deepEqual(view.exportActive('with-multiclass').classGraph,file.classGraph);
+ await store.backup(backupFile);
+ assert.throws(()=>openStore(backupFile,{classAdvancement:true}),{status:409});
+ const safe=openStore(backupFile,{classAdvancement:true,multiclassRead:true});
+ try {
+  assert.deepEqual(safe.forUser(player,windowName).exportActive('with-multiclass').classGraph,file.classGraph);
+ }finally{safe.close();}
+});
+
 function sqliteFailure(db,enabled) {
  db.exec(enabled?
   "CREATE TRIGGER stop_multiclass_baseline BEFORE INSERT ON user_changes BEGIN SELECT RAISE(ABORT,'synthetic composition failure'); END":

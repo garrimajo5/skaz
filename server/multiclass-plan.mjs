@@ -62,11 +62,13 @@ export function previewMulticlassAdvancement({
  }):null;
  if(entering&&!entry)return manual('unsupported-entry');
 
+ const classLevel={before:existing?.level??0,after:(existing?.level??0)+1};
+ const bookChoice=existing&&classId==='wizard'?wizardBookChoice(classLevel,characterLevel):null;
  const unableToCalculate=total>=20?'character-at-maximum':
   !knownAbility(baseAbilityScores?.con)?'constitution-unconfirmed':null;
- if(unableToCalculate)return {...manual(unableToCalculate),...(entry?{entry}:{})};
+ if(unableToCalculate)return {...manual(unableToCalculate),...(entry?{entry}:{}),
+  ...(bookChoice?{classId,classKey:existing.key,classLevel,spellChoices:{preparation:null,bookChoice}}:{})};
 
- const classLevel={before:existing?.level??0,after:(existing?.level??0)+1};
  const nextClasses=entering?[...classes,{classId,level:1,confirmed:1}]:
   classes.map(row=>row===existing?{...row,level:classLevel.after}:row);
  const featChoice=featAtStep(classId,classLevel,characterLevel,baseAbilityScores.con);
@@ -84,7 +86,6 @@ export function previewMulticlassAdvancement({
   previewArtificerWizardStep({
    classes,selectedKey:existing.key,intelligence:baseAbilityScores.int,nextIntelligence:abilities.int,constitution:abilities.con,spellSources,
   }):null;
- const bookChoice=existing&&classId==='wizard'?(pair?.bookChoice??wizardBookChoice(classLevel,characterLevel,abilities.con)):null;
  return {
   mode:'review',classId,classKey:existing?.key??null,classLevel,
   characterLevel:{before:characterLevel,after:characterLevel+1},

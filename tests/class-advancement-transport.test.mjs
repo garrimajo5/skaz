@@ -258,6 +258,30 @@ test('multiclass writes repeat exact input and acknowledge only the requested cl
  }
 });
 
+test('Wizard book receipt must confirm the complete requested selection',async()=>{
+ const catalogId='srd51:2014:spell:shield',classKey='profile-wizard';
+ const input=JSON.stringify({...q,version:1,classKey,bookSelections:[catalogId]});
+ const reply={...saved(),characterSheet:{level:7},multiclassProfile:{classes:[{key:classKey,classId:'wizard',level:4}]},
+  multiclassRaise:{eventKey:q.mutationId,classKey,classLevel:4,characterLevel:7,
+   review:{hitPointMethod:'fixed',choice:'manual',maximumBefore:38,maximumAfter:42,agreedWithGm:false,abilityChanges:[],warnings:[],
+    book:{maximumCircle:2,choices:[{catalogId,sourceKey:'level-book-1',warnings:[]}],warnings:['book-choice-count']}}}};
+ const accepted=fixture(async()=>Response.json(reply));
+ assert.equal((await accepted.api.sendMulticlass(input,'raise')).multiclassRaise.review.book.choices[0].catalogId,catalogId);
+ accepted.api.destroy();
+ for(const modify of [
+  value=>delete value.multiclassRaise.review.book,
+  value=>value.multiclassRaise.review.book.choices[0].catalogId='different-card',
+  value=>value.multiclassRaise.review.book.choices[0].sourceKey=null,
+  value=>value.multiclassProfile.classes[0].classId='artificer',
+ ]){
+  const payload=structuredClone(reply);
+  modify(payload);
+  const rejected=fixture(async()=>Response.json(payload));
+  await assert.rejects(rejected.api.sendMulticlass(input,'raise'),/Повтори ту же команду/);
+  rejected.api.destroy();
+ }
+});
+
 test('confirmation and linking verify immutable class identities even after a later correction',async()=>{
  const payload={...saved(),multiclassProfile:{classes:[{key:'profile-wizard',classId:'wizard',level:4}]}};
  const input=JSON.stringify({...q,version:1,firstClassId:'fighter'});

@@ -1,7 +1,7 @@
 import {AppError} from './state.mjs';
 import {isReviewedCatalogEntry} from './catalog.mjs';
 import {spellChoiceOptions} from './class-progression.mjs';
-import {classSpellcastingFacts} from './multiclass-spellcasting.mjs';
+import {wizardBookChoice} from './multiclass-spellcasting.mjs';
 
 const catalogId=value=>typeof value==='string'&&/^[a-z0-9][a-z0-9:._-]{2,119}$/u.test(value);
 const exact=(value,fields)=>value&&typeof value==='object'&&!Array.isArray(value)&&
@@ -60,12 +60,13 @@ export function prepareWizardLearning({current,graph,row,event,selection,bookCho
 
 export function validateWizardLearningReview(review,event,newClass,sources) {
  const choices=review?.choices;
- const slots=event&&classSpellcastingFacts({classId:'wizard',level:event.classAfter})?.slots;
- if(newClass?.classId!=='wizard'||event?.classBefore<1||!exact(review,['maximumCircle','choices','warnings'])||
-   !(review.maximumCircle===null||slots&&review.maximumCircle===slots.findLastIndex(count=>count>0)+1)||
+ const rule=event&&wizardBookChoice({before:event.classBefore,after:event.classAfter},event.heroBefore);
+ if(!event||newClass?.classId!=='wizard'||newClass.confirmed!==1||newClass.level<event.classAfter||
+   event.classBefore<1||!exact(review,['maximumCircle','choices','warnings'])||
+   review.maximumCircle!==(rule?.maximumCircle??null)||
    !Array.isArray(choices)||choices.length>8||new Set(choices.map(choice=>choice?.catalogId)).size!==choices.length||
    !Array.isArray(review.warnings)||review.warnings.length>1||
-   !isCorrectBookWarning(review)||choices.some(choice=>
+   !isCorrectBookWarning(review,rule)||choices.some(choice=>
     !exact(choice,['catalogId','sourceKey','warnings'])||!catalogId(choice.catalogId)||
     !Array.isArray(choice.warnings)||new Set(choice.warnings).size!==choice.warnings.length||
     choice.warnings.some(warning=>!warningCodes.includes(warning))||
@@ -73,7 +74,7 @@ export function validateWizardLearningReview(review,event,newClass,sources) {
      source.classKey===event.classKey&&bookStates.includes(source.state))))throw new Error('Invalid Wizard learning review');
 }
 
-function isCorrectBookWarning({maximumCircle,choices,warnings}) {
- const expected=maximumCircle===null?'book-choice-unverified':choices.length!==2?'book-choice-count':undefined;
+function isCorrectBookWarning({choices,warnings},rule) {
+ const expected=!rule?'book-choice-unverified':choices.length!==rule.count?'book-choice-count':undefined;
  return warnings[0]===expected;
 }
