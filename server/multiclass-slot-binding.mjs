@@ -2,6 +2,7 @@ import {AppError} from './state.mjs';
 import {resizeManagedResource} from './class-progression.mjs';
 import {classSpellcastingFacts,independentPactPool,previewSpellcastingLevels} from './multiclass-spellcasting.mjs';
 import {confirmedClassRows,hasCoherentMulticlassLevel} from './multiclass-preview.mjs';
+import {dedicatedNaturalRecoveryCounter} from './multiclass-natural-recovery.mjs';
 
 const fields=['version','mutationId','expectedRevision','characterId','pool','circle','counterId'];
 const id=value=>typeof value==='string'&&/^[a-zA-Z0-9-]{8,80}$/u.test(value);
@@ -23,7 +24,8 @@ export function validateMulticlassSlotBinding(input) {
  return Object.fromEntries(keys.map(field=>[field,input[field]]));
 }
 
-export function conflictsWithRecordedCounter(legacy,{counterId,pool,circle}) {
+export function conflictsWithRecordedCounter(legacy,{counterId,pool,circle},graph) {
+ if(dedicatedNaturalRecoveryCounter(graph,counterId))return true;
  if(!legacy)return false;
  const dedicated=[...(legacy.signatureCounters??[]),...(legacy.fiendResources??[]),legacy.subclass?.naturalRecovery];
  if(dedicated.some(row=>row?.counterId===counterId))return true;
@@ -36,7 +38,7 @@ export function conflictsWithRecordedCounter(legacy,{counterId,pool,circle}) {
 }
 
 export function usableMulticlassSlotBindings(snapshot,graph) {
- return (graph.slotBindings??[]).filter(binding=>!conflictsWithRecordedCounter(snapshot.advancement,binding));
+ return (graph.slotBindings??[]).filter(binding=>!conflictsWithRecordedCounter(snapshot.advancement,binding,graph));
 }
 
 function slotPoolRules(snapshot,graph) {
@@ -61,7 +63,7 @@ export function multiclassSlotWarnings(snapshot,graph) {
   const maximum=slotMaximum(rules,binding);
   const counter=counters.get(counterId);
   let code;
-  if(conflictsWithRecordedCounter(snapshot.advancement,binding))code='counter-already-has-purpose';
+  if(conflictsWithRecordedCounter(snapshot.advancement,binding,graph))code='counter-already-has-purpose';
   else if(maximum===undefined)code='slot-rules-unconfirmed';
   else if(!maximum)code='slot-not-in-current-pool';
   else if(counter?.max!==maximum||counter.current>maximum)code='slot-balance-requires-review';
@@ -79,7 +81,7 @@ export function confirmSlotBinding(snapshot,graph,payload) {
  if(payload.previousCircle!==undefined&&graph.slotBindings?.some(row=>row.pool===payload.pool&&row.circle===payload.circle)){
   throw new AppError(409,'У нового круга Договора уже есть счётчик. Сначала сверь эту связь');
  }
- if(conflictsWithRecordedCounter(snapshot.advancement,payload)||
+ if(conflictsWithRecordedCounter(snapshot.advancement,payload,graph)||
    graph.slotBindings?.some(row=>row.counterId===payload.counterId&&(row.pool!==payload.pool||row.circle!==priorCircle))) {
   throw new AppError(409,'Этот счётчик связан с другим ресурсом. Сначала сверь или сними прежнюю связь');
  }

@@ -21,6 +21,10 @@ export function hasArcaneRecoverySchema(db) {
  return !!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='multiclass_arcane_recoveries'").get();
 }
 
+export function hasNaturalRecoverySchema(db) {
+ return !!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='multiclass_natural_recoveries'").get();
+}
+
 export function hasMulticlassSchema(db) {
  const exists=db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name=?");
  return tableNames.every(table=>exists.get(table));
@@ -96,6 +100,12 @@ export function setupMulticlassProfiles(db) {
      FOREIGN KEY(character_id,catalog_id,source_key)
        REFERENCES multiclass_spell_sources(character_id,catalog_id,source_key) ON DELETE CASCADE
    ) STRICT;
+   CREATE TABLE IF NOT EXISTS multiclass_natural_recoveries (
+     character_id TEXT NOT NULL, mutation_id TEXT NOT NULL, class_key TEXT NOT NULL,
+     record_json TEXT NOT NULL CHECK(json_valid(record_json)),
+     PRIMARY KEY(character_id,mutation_id),
+     FOREIGN KEY(character_id,class_key) REFERENCES multiclass_classes(character_id,class_key)
+   ) STRICT;
    CREATE TABLE IF NOT EXISTS multiclass_arcane_recoveries (
      character_id TEXT NOT NULL, mutation_id TEXT NOT NULL, class_key TEXT NOT NULL,
      game_day INTEGER NOT NULL CHECK(game_day BETWEEN 1 AND 1000000),
@@ -136,8 +146,12 @@ export function readMulticlassGraph(db,characterId) {
  const arcaneRecoveries=hasArcaneRecoverySchema(db)?
   all('SELECT record_json AS record FROM multiclass_arcane_recoveries WHERE character_id=? ORDER BY game_day,use_ordinal')
    .map(row=>JSON.parse(row.record)):[];
+ const naturalRecoveries=hasNaturalRecoverySchema(db)?
+  all('SELECT record_json AS record FROM multiclass_natural_recoveries WHERE character_id=? ORDER BY mutation_id')
+   .map(row=>JSON.parse(row.record)):[];
  return {
   ...(arcaneRecoveries.length?{arcaneRecoveries}:{}),
+  ...(naturalRecoveries.length?{naturalRecoveries}:{}),
   ...(subclasses.length?{subclasses}:{}),
   ...(slotBindings.length?{slotBindings}:{}),
   ...(eventReviews.length?{eventReviews}:{}),
@@ -195,6 +209,18 @@ export function writeMulticlassGraph(db,characterId,graph) {
  for(const row of graph.spells)spells.run(characterId,row.catalogId,row.sourceKey,row.classKey,row.state);
  for(const row of graph.spellAgreements??[])writeMulticlassSpellAgreement(db,characterId,row,row.agreement);
  for(const row of graph.arcaneRecoveries??[])writeArcaneRecovery(db,characterId,row);
+ for(const row of graph.naturalRecoveries??[])writeNaturalRecovery(db,characterId,row);
+}
+
+export function writeNaturalRecovery(db,characterId,record) {
+ db.prepare('INSERT INTO multiclass_natural_recoveries VALUES (?,?,?,?)')
+  .run(characterId,record.mutationId,record.classKey,JSON.stringify(record));
+}
+
+export function readNaturalRecoveryReceipt(db,characterId,mutationId) {
+ const row=db.prepare('SELECT record_json AS record FROM multiclass_natural_recoveries WHERE character_id=? AND mutation_id=?')
+  .get(characterId,mutationId);
+ return row?JSON.parse(row.record):null;
 }
 
 export function writeArcaneRecovery(db,characterId,record) {

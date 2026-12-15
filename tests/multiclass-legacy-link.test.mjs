@@ -2299,11 +2299,14 @@ test('Magical Secrets give Bard rituals an independent Charisma source and disti
  assert.equal((await quote(ordinary,reacquired,recovered)).plan.notice,'class-ritual-unconfirmed');
 });
 
-function nativeSubclassFixture(t){
+const manualNaturalCounter={id:'manual-druid-resource',name:'Естественное восстановление',max:2,current:1};
+
+function nativeSubclassFixture(t,{preserveManualRecovery=false}={}){
  const fixture=configure(t,{legacy:false});
  const {store,view,context}=fixture,characterId=context.characterId;
  store.catalog.installBundled({version:store.catalog.previewBundled().version});
- view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'wizard',level:1,counters:[]}}));
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'wizard',level:1,
+  counters:preserveManualRecovery?[manualNaturalCounter]:[]}}));
  view.confirmMulticlass(mutation(view,{version:1,characterId,classes:[{classId:'wizard',level:1}],firstClassId:'wizard'}));
  return {...fixture,characterId};
 }
@@ -2506,7 +2509,7 @@ test('skipping the oath allows manual advancement, and later confirmation grants
 });
 
 test('a new Circle of the Land grants its cantrip at Druid 2 and its chosen terrain spells at Druid 3 or later',async t=>{
- const fixture=nativeSubclassFixture(t);
+ const fixture=nativeSubclassFixture(t,{preserveManualRecovery:true});
  const {view,db,characterId}=fixture;
  const {transport}=await nativeSubclassTransport(t,fixture);
  const classId='druid',subclassId='druid-land';
@@ -2534,6 +2537,7 @@ test('a new Circle of the Land grants its cantrip at Druid 2 and its chosen terr
  assert.equal(gained.multiclassRaise.classLevel,2);
  assert.deepEqual(gained.multiclassRaise.review.nativeLandCantrip,second.spellChoices.nativeLandCantrip);
  assert.equal(marker(db).version,32);
+ assert.deepEqual(gained.characterSheet.counters,[manualNaturalCounter]);
  assert.equal(source(gained,catalogId).state,'known');
  assert.equal(source(gained,catalogId).nativeLandCantrip,true);
  assert.equal(cast(gained,catalogId).plan.mode,'cantrip');
@@ -2585,7 +2589,7 @@ test('a new Circle of the Land grants its cantrip at Druid 2 and its chosen terr
 });
 
 test('Underdark grants its four published tiers on Druid levels and requires a compatible transfer',async t=>{
- const fixture=nativeSubclassFixture(t);
+ const fixture=nativeSubclassFixture(t,{preserveManualRecovery:true});
  const {view,db,characterId}=fixture;
  const {transport}=await nativeSubclassTransport(t,fixture);
  const {multiclassEntry:{classKey}}=view.enterMulticlass(entryRequest(view,{classId:'druid',selections:[]}));
@@ -2646,7 +2650,8 @@ test('Underdark grants its four published tiers on Druid levels and requires a c
  for(const edit of [
   data=>data.schemaVersion=18,
   data=>data.classGraph.eventReviews.find(row=>row.review.nativeLandChoice?.landTerrainId).review.nativeLandChoice.landTerrainId='desert',
-  data=>data.classGraph.eventReviews.find(row=>row.review.nativeSubclassSpells).review.nativeSubclassSpells.grants[0].threshold=5,
+  data=>data.classGraph.eventReviews.flatMap(row=>row.review.nativeSubclassSpells?.grants??[])
+   .find(grant=>grant.threshold===3).threshold=5,
  ]){
   const modified=structuredClone(file);
   edit(modified);
@@ -2655,6 +2660,133 @@ test('Underdark grants its four published tiers on Druid levels and requires a c
  const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
  assert.deepEqual(restored.multiclassProfile.spellSources,current.multiclassProfile.spellSources);
  assert.equal(view.exportActive('with-multiclass').schemaVersion,19);
+});
+
+test('Natural Recovery preserves its class source, shared slots, rest boundary and protected receipts',async t=>{
+ const fixture=nativeSubclassFixture(t);
+ const {view,db,characterId}=fixture;
+ const {call}=await nativeSubclassTransport(t,fixture);
+ const first={id:'shared-first-circle',name:'Общие 1',current:1,max:4};
+ const sixth={id:'shared-sixth-circle',name:'Общие 6',current:0,max:1};
+ const pact={id:'warlock-pact-circle',name:'Договор',current:0,max:2};
+ const naturalId='class-druid-natural-recovery';
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'wizard',level:9,counters:[first,sixth,pact]}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,classes:[{classId:'wizard',level:9}],firstClassId:'wizard'}));
+ const druidKey=view.enterMulticlass(entryRequest(view,{classId:'druid',selections:[]})).multiclassEntry.classKey;
+ const druid=fields=>view.raiseMulticlass(raiseRequest(view,{classKey:druidKey,choice:{kind:'manual'},...fields}));
+ const selected=druid({subclassId:'druid-land',landTerrainId:'underdark'});
+ assert.equal(selected.multiclassRaise.review.nativeNaturalRecovery.counterId,naturalId);
+ assert.equal(marker(db).version,34);
+ assert.equal(druid({}).multiclassRaise.review.nativeNaturalRecovery,undefined);
+ const pactKey=view.enterMulticlass(entryRequest(view,{classId:'warlock',selections:[]})).multiclassEntry.classKey;
+ view.raiseMulticlass(raiseRequest(view,{classKey:pactKey,choice:{kind:'manual'}}));
+ for(const [pool,circle,counterId] of [['shared',1,first.id],['shared',6,sixth.id],['pact',1,pact.id]]){
+  view.bindMulticlassSlot(mutation(view,{version:1,characterId,pool,circle,counterId}));
+ }
+ assert.throws(()=>view.bindMulticlassSlot(mutation(view,{version:1,characterId,pool:'shared',circle:6,counterId:naturalId})),
+  {status:409});
+
+ const path='/api/resources/multiclass-rest';
+ const quote=async(rest='short-rest')=>{
+  const response=await call(path+'?'+new URLSearchParams({version:'1',characterId,expectedRevision:String(view.read().revision),rest}),
+   {headers:{'X-Skaz-View':windowName,'X-Skaz-Identity':player}});
+  assert.equal(response.status,200,await response.clone().text());
+  return (await response.json()).naturalRecovery;
+ };
+ const command=fields=>mutation(view,{version:1,characterId,rest:'short-rest',...fields});
+ const post=(payload,session=true)=>call(path,{method:'POST',headers:{'X-Skaz-View':windowName,'X-Skaz-Identity':player,
+  'X-Skaz-Client':'local-v1','Content-Type':'application/json'},body:JSON.stringify(payload)},session);
+ const run=async payload=>{
+  const response=await post(payload);
+  assert.equal(response.status,200,await response.clone().text());
+  return response.json();
+ };
+ const current=(snapshot,id)=>snapshot.characterSheet.counters.find(row=>row.id===id).current;
+ const preview=await quote();
+ assert.deepEqual([preview.classLevel,preview.budget,preview.maximumStandardCircle,preview.remaining],[3,2,5,1]);
+ assert.deepEqual(preview.options.map(row=>[row.counterId,row.standard]),[[first.id,true],[sixth.id,false]]);
+ const untrusted=command({naturalRecovery:{slots:[{counterId:pact.id,count:1}]}});
+ assert.equal((await post(untrusted,false)).status,401);
+ assert.equal((await post(untrusted)).status,409);
+ assert.equal((await post({...untrusted,rest:'long-rest'})).status,422);
+ const together=command({arcaneRecovery:{day:1,slots:[{counterId:first.id,count:1}]},
+  naturalRecovery:{slots:[{counterId:first.id,count:1}]}});
+ const before=view.read();
+ db.exec("CREATE TRIGGER stop_natural_recovery BEFORE INSERT ON multiclass_natural_recoveries BEGIN SELECT RAISE(ABORT,'synthetic recovery receipt failure'); END");
+ assert.equal((await post(together)).status,500);
+ assert.deepEqual(view.read(),before);
+ db.exec('DROP TRIGGER stop_natural_recovery');
+ const full=await run(together);
+ assert.deepEqual([current(full,first.id),current(full,pact.id),current(full,naturalId)],[3,2,0]);
+ const {arcaneRecovery,naturalRecovery}=full.multiclassRest;
+ assert.deepEqual([arcaneRecovery.slots[0].before,arcaneRecovery.slots[0].after],[1,2]);
+ assert.deepEqual([naturalRecovery.slots[0].before,naturalRecovery.slots[0].after],[2,3]);
+ assert.deepEqual(naturalRecovery.warnings,[]);
+ assert.equal((await quote()).remaining,0);
+
+ const explicit=await run(command({naturalRecovery:{slots:[{counterId:sixth.id,count:1}],agreedWithGm:true}}));
+ assert.equal(current(explicit,sixth.id),1);
+ assert.equal(current(explicit,naturalId),0);
+ assert.deepEqual(explicit.multiclassRest.naturalRecovery.warnings,
+  ['natural-recovery-already-used','above-druid-recovery-budget','circle-above-five']);
+ assert.equal(explicit.multiclassRest.naturalRecovery.agreedWithGm,true);
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,20);
+ assert.equal(file.naturalRecoveries.length,2);
+ for(const edit of [
+  data=>data.schemaVersion=19,
+  data=>delete data.classGraph.eventReviews.find(row=>row.review.nativeNaturalRecovery).review.nativeNaturalRecovery,
+  data=>data.naturalRecoveries.find(row=>row.mutationId===together.mutationId).slots[0].before=1,
+ ]){
+  const modified=structuredClone(file);
+  edit(modified);
+  assert.throws(()=>parseMulticlassTransfer(modified),{status:422});
+ }
+
+ assert.deepEqual((await quote('long-rest')).change,{counterId:naturalId,before:0,after:1});
+ assert.equal(current(await run(command({rest:'long-rest'})),naturalId),1);
+ const repeated=await run(together);
+ assert.equal(repeated.replayed,true);
+ assert.deepEqual(repeated.multiclassRest,full.multiclassRest);
+ assert.equal(current(repeated,naturalId),1);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.equal(current(restored,naturalId),0);
+ assert.deepEqual(view.exportActive('with-multiclass').naturalRecoveries,file.naturalRecoveries);
+});
+
+test('Natural Recovery preserves a legacy Druid counter and mixed reviewed subclass history',t=>{
+ const {store,view,db,context:{characterId}}=configure(t,{legacy:false});
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ prepareDivine(view,'druid',3,{terrain:'desert',installCatalog:false});
+ const naturalId='class-druid-natural-recovery',sharedId='review-shared-circle-one';
+ const currentSheet=view.read().characterSheet;
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...currentSheet,
+  counters:[...currentSheet.counters,{id:sharedId,name:'Общие 1',current:4,max:4}]}}));
+ view.linkMulticlass(mutation(view,{version:1,characterId,classId:'druid',confirmed:true}));
+ view.enterMulticlass(entryRequest(view,{classId:'wizard',selections:[]}));
+ view.enterMulticlass(entryRequest(view,{classId:'cleric',subclassId:'cleric-life',selections:[]}));
+ const raise=()=>view.raiseMulticlass(raiseRequest(view,{classKey:'legacy-druid',choice:{kind:'manual'}}));
+ raise();
+ const fifth=raise();
+ assert.equal(fifth.multiclassRaise.review.legacySubclassSpells.grants.length,2);
+ assert.equal(fifth.multiclassRaise.review.nativeNaturalRecovery,undefined);
+
+ view.bindMulticlassSlot(mutation(view,{version:1,characterId,pool:'shared',circle:1,counterId:sharedId}));
+ view.changeCharacterCounter(mutation(view,{characterId,counterId:sharedId,delta:-1}));
+ const rested=view.restMulticlass(mutation(view,{version:1,characterId,rest:'short-rest',
+  naturalRecovery:{slots:[{counterId:sharedId,count:1}]}}));
+ assert.equal(rested.multiclassRest.naturalRecovery.classLevel,5);
+ assert.equal(rested.multiclassRest.naturalRecovery.counterId,naturalId);
+ assert.equal(marker(db).version,34);
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,20);
+ assert.equal(file.classSchemaVersion,7);
+ assert.ok(file.classGraph.eventReviews.some(row=>row.review.legacySubclassSpells));
+ assert.ok(file.classGraph.eventReviews.some(row=>row.review.nativeSubclassSpells));
+ assert.ok(file.classGraph.eventReviews.every(row=>!row.review.nativeNaturalRecovery));
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(restored.multiclassProfile.spellSources,rested.multiclassProfile.spellSources);
+ assert.deepEqual(view.exportActive('with-multiclass').naturalRecoveries,file.naturalRecoveries);
 });
 
 test('manual advancement above hero level 20 preserves a terrain choice without automatic grants',async t=>{

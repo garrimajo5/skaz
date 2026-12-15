@@ -15,7 +15,7 @@ import {confirmSpecialtySpell,planSpecialtyPreparation,specialtySourceIdentity,u
 import {confirmLegacySubclassSpell,isLegacySubclassStepKey,planLegacySubclassStep,usesLegacySubclassSteps} from './multiclass-subclass-progression.mjs';
 import {isNativeSubclassSourceKey,planNativeSubclassSpells,usesNativeSubclassSteps} from './multiclass-native-subclass.mjs';
 import {isNativeLandCantripKey,planNativeLandCantrip,usesNativeLandSteps,usesNativeUnderdark} from './multiclass-native-land.mjs';
-import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassSpellSource,writeMulticlassSpellAgreement,writeMulticlassSlotBinding,replaceMulticlassBaseline,writeMulticlassRaise,readMulticlassRaiseReceipt,writeArcaneRecovery,readArcaneRecoveryReceipt} from './multiclass-profile-store.mjs';
+import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassSpellSource,writeMulticlassSpellAgreement,writeMulticlassSlotBinding,replaceMulticlassBaseline,writeMulticlassRaise,readMulticlassRaiseReceipt,writeArcaneRecovery,readArcaneRecoveryReceipt,writeNaturalRecovery,readNaturalRecoveryReceipt} from './multiclass-profile-store.mjs';
 import {projectMulticlassPreview,projectMulticlassProfile} from './multiclass-preview.mjs';
 import {validateMulticlassLegacyLink,buildLegacyMulticlassGraph,legacyMulticlassClassKey,confirmedSingleClassKey,evidenceForLinkedLegacyRaise} from './multiclass-legacy-link.mjs';
 import {validateMulticlassRaise,buildMulticlassRaise} from './multiclass-raise.mjs';
@@ -25,6 +25,7 @@ import {projectMulticlassCast,verifyArcanumCounterChoice,verifyMulticlassCast} f
 import {projectMulticlassArmorClass} from './multiclass-armor-class.mjs';
 import {projectMulticlassRest,validateMulticlassRest,restCharacterSheet,multiclassRestReceipt} from './multiclass-rest.mjs';
 import {applyArcaneRecovery,arcaneRecoveryHistoryLimit} from './multiclass-arcane-recovery.mjs';
+import {applyNaturalRecovery,naturalRecoveryHistoryLimit,prepareNativeNaturalRecovery,usesNativeNaturalRecovery} from './multiclass-natural-recovery.mjs';
 import {baselineGraph,isEditableMulticlassBaseline,validateMulticlassBaseline} from './multiclass-baseline.mjs';
 import {confirmSlotBinding,multiclassSlotWarnings,readSlotCounterReconciliation,reconcileSlotCounter,validateMulticlassSlotBinding} from './multiclass-slot-binding.mjs';
 import {classSpellSourceKey,checkMulticlassSpellSettings,prepareMulticlassSpellAgreement,projectClassSpellSettings,
@@ -645,7 +646,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         const result=mutate(payload,hash,payload.rest==='short-rest'?'Ячейки после короткого отдыха':'Ячейки после продолжительного отдыха',()=>{
           const current=read(),id=current.context.characterId;
           const graph=readMulticlassGraph(db,id);
-          const {plan,arcaneRecovery,channelDivinity}=projectMulticlassRest(current,graph,payload);
+          const {plan,arcaneRecovery,naturalRecovery,channelDivinity}=projectMulticlassRest(current,graph,payload);
           if(!current.characterSheet||!graph.classes.length)throw new AppError(409,'Нужен подтверждённый лист мультикласса');
           if(payload.arcaneRecovery&&(graph.arcaneRecoveries?.length??0)>=arcaneRecoveryHistoryLimit) {
             throw new AppError(409,'Достигнут предел записей Магического восстановления');
@@ -653,18 +654,28 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           if(payload.arcaneRecovery&&graph.arcaneRecoveries?.some(row=>row.mutationId===payload.mutationId)) {
             throw new AppError(409,'Идентификатор уже принадлежит записи восстановления');
           }
-          const recovery=payload.arcaneRecovery?applyArcaneRecovery(arcaneRecovery,payload.arcaneRecovery,payload.mutationId):null;
-          const featureChanges=channelDivinity?.change?[channelDivinity.change]:[];
-          const sheet=restCharacterSheet(current.characterSheet,[...plan.changes,...(recovery?.slots??[]),...featureChanges]);
-          saveCharacterSheet(db,{characterId:id,sheet},payload.mutationId,id);
-          if(recovery){
-            writeArcaneRecovery(db,id,recovery);
-            markMulticlassStorage(db,{withArcaneRecovery:true});
+          if(payload.naturalRecovery&&(graph.naturalRecoveries?.length??0)>=naturalRecoveryHistoryLimit){
+            throw new AppError(409,'Достигнут предел записей Естественного восстановления');
           }
+          if(payload.naturalRecovery&&graph.naturalRecoveries?.some(row=>row.mutationId===payload.mutationId)){
+            throw new AppError(409,'Идентификатор уже принадлежит записи восстановления');
+          }
+          const recovery=payload.arcaneRecovery?applyArcaneRecovery(arcaneRecovery,payload.arcaneRecovery,payload.mutationId):null;
+          const nature=payload.naturalRecovery
+            ?applyNaturalRecovery(naturalRecovery,payload.naturalRecovery,payload.mutationId,recovery?.slots):null;
+          const used=nature?{counterId:nature.counterId,after:nature.remainingAfter}:null;
+          const featureChanges=[channelDivinity?.change,naturalRecovery?.change,used].filter(Boolean);
+          const sheet=restCharacterSheet(current.characterSheet,[...plan.changes,...(recovery?.slots??[]),
+            ...(nature?.slots??[]),...featureChanges]);
+          saveCharacterSheet(db,{characterId:id,sheet},payload.mutationId,id);
+          if(recovery)writeArcaneRecovery(db,id,recovery);
+          if(nature)writeNaturalRecovery(db,id,nature);
+          if(recovery||nature)markMulticlassStorage(db,{withArcaneRecovery:!!recovery,withNaturalRecovery:!!nature});
           return current.state;
         },'multiclass-rest');
         const receipt=multiclassRestReceipt(db,payload);
         if(payload.arcaneRecovery)receipt.arcaneRecovery=readArcaneRecoveryReceipt(db,payload.characterId,payload.mutationId);
+        if(payload.naturalRecovery)receipt.naturalRecovery=readNaturalRecoveryReceipt(db,payload.characterId,payload.mutationId);
         return {...result,multiclassRest:receipt};
       },
       enterMulticlass: request => {
@@ -713,6 +724,11 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           const spells=[...previous,...learning.flatMap(step=>step.addSources)];
           const subclasses=change.newSubclass?[...(graph.subclasses??[]),change.newSubclass]:graph.subclasses;
           const nextGraph={...graph,classes,spells,subclasses,events:[...graph.events,change.event]};
+          const natural=prepareNativeNaturalRecovery(change.characterSheet,nextGraph,change.event);
+          if(natural){
+            change.review.nativeNaturalRecovery=natural.origin;
+            change.characterSheet={...change.characterSheet,counters:[...change.characterSheet.counters,natural.counter]};
+          }
           const candidate=learningSnapshot(current,learning);
           const specialty=planSpecialtyPreparation(candidate,graph,nextGraph,change.event.heroAfter,
             lookupSpellForAdvancement,change.newSubclass?change.event.key:null);
@@ -746,7 +762,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             withExpandedSpecialtySpells:usesExpandedSpecialtySpells({...nextGraph,eventReviews:[{review:change.review}]}),
             withLegacySubclassSteps:!!legacyStep,withNativeSubclassSteps:usesNativeSubclassSteps(nextGraph),
             withNativeLandSteps:usesNativeLandSteps(nextGraph),
-            withUnderdark:usesNativeUnderdark({eventReviews:[{review:change.review}]})});
+            withUnderdark:usesNativeUnderdark({eventReviews:[{review:change.review}]}),withNaturalRecovery:!!natural});
           return change.state;
         },'multiclass-raise');
         return {...result,multiclassRaise:readMulticlassRaiseReceipt(db,payload.characterId,payload.mutationId)};
@@ -953,7 +969,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             withExpandedSpecialtySpells:usesExpandedSpecialtySpells(classGraph),
             withSpellListAgreements:usesSpellListAgreements(classGraph.spellAgreements),
             withLegacySubclassSteps:usesLegacySubclassSteps(classGraph),withNativeSubclassSteps:usesNativeSubclassSteps(classGraph),
-            withNativeLandSteps:usesNativeLandSteps(classGraph),withUnderdark:usesNativeUnderdark(classGraph)});
+            withNativeLandSteps:usesNativeLandSteps(classGraph),withUnderdark:usesNativeUnderdark(classGraph),
+            withNaturalRecovery:usesNativeNaturalRecovery(classGraph)||!!classGraph.naturalRecoveries?.length});
         }
         return read().state;
       }, 'import-active',undefined,withArt?context=>personalArt.importCharacter({characterId:context.characterId,mutationId:request.mutationId,expectedRevisions:Object.fromEntries(parsed.art.map(entry=>[entry.catalogId,0])),bundle:request.file.personalArt}):undefined);
