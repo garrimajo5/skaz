@@ -9,7 +9,7 @@ import { createContext, runInContext } from 'node:vm';
 import { createApp } from '../server/app.mjs';
 import { openStore } from '../server/store.mjs';
 import { templateStats } from '../server/character-stats.mjs';
-import { previewClassLevel } from '../server/class-progression.mjs';
+import { previewClassLevel, spellChoiceOptions } from '../server/class-progression.mjs';
 import { readMulticlassGraph, writeMulticlassGraph } from '../server/multiclass-profile-store.mjs';
 import { parseMulticlassTransfer, multiclassTransferPackage } from '../server/multiclass-transfer.mjs';
 
@@ -1191,6 +1191,44 @@ test('protected Wizard learning is atomic, keeps other classes and transfers its
  try {
   assert.deepEqual(safe.forUser(player,windowName).exportActive('with-multiclass').classGraph,file.classGraph);
  }finally{safe.close();}
+});
+
+function legacyWarlock(t,pact,level){
+ const fixture=configure(t,{legacy:false});
+ const {store,view,context}=fixture,characterId=context.characterId;
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'warlock',level:1}}));
+ view.saveCharacterStats(mutation(view,{characterId,stats:{...templateStats,
+  abilities:{...templateStats.abilities,int:14,cha:16,con:12}}}));
+ const selections={
+  2:{'warlock:2:invocations':['armor-of-shadows','eldritch-sight']},
+  3:{'warlock:3:pact-boon':{id:pact,cantrips:[]}},
+  4:{'warlock:4:cantrips':['srd51:2014:spell:eldritch-blast'],
+    'warlock:4:ability-score-improvement-or-feat':{increases:{str:0,dex:0,con:0,int:0,wis:0,cha:2}}},
+ };
+ for(let to=2;to<=level;to++){
+  const plan=previewClassLevel({classId:'warlock',fromLevel:to-1,toLevel:to,constitution:12});
+  const knownIds=view.read().spellbook.map(row=>row.catalogId);
+  const known=spellChoiceOptions('warlock',to,'known-spells',{knownIds})[0].spellId;
+  view.advanceCharacter(mutation(view,{characterId,classId:'warlock',fromLevel:to-1,hpMethod:'fixed',hpRoll:null,
+    choices:{...selections[to],['warlock:'+to+':known-spells']:[known]},reviewedFeatures:plan.requiresFeatureReview}));
+ }
+ view.linkMulticlass(mutation(view,{version:1,characterId,classId:'warlock',confirmed:true}));
+ view.enterMulticlass(entryRequest(view,{classId:'wizard',selections:[]}));
+ return fixture;
+}
+
+test('a linked Warlock 4 ledger does not prove which invocation will be available at Warlock 5',t=>{
+ const {view,context}=legacyWarlock(t,'blade',4);
+ const before=view.read(),classKey='legacy-warlock';
+ const forecast=view.multiclassPlan({characterId:context.characterId,expectedRevision:before.revision,
+  selection:{kind:'raise',classKey}}).plan.features;
+ assert.equal(forecast.before.attackAction.standard.extraAttackLimit,1);
+ assert.equal(forecast.after.attackAction.standard.extraAttackLimit,null);
+ assert.deepEqual(forecast.after.attackAction.standard.unknown,[{classId:'warlock',code:'pact-weapon-unverified'}]);
+ const after=view.raiseMulticlass(raiseRequest(view,{classKey,choice:{kind:'manual'}}));
+ assert.equal(after.advancement.level,4);
+ assert.deepEqual(after.multiclassProfile.features.attackAction.standard,forecast.after.attackAction.standard);
 });
 
 test('Arcane Recovery keeps a legacy spent counter as evidence with an unconfirmed game day',t=>{

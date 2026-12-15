@@ -108,8 +108,9 @@ function projectCombatFacts(classes,graph,level,legacy,{enteringClassId=null,leg
  const featureRows=classes.map(row=>row.key===legacyClassKey&&legacy?.subclass?.id
   ? {...row,subclassId:legacy.subclass.id} : row);
  const byClass=new Map(featureRows.map(row=>[row.classId,row]));
- const confirmedPact=legacyClassKey&&legacy?.classId==='warlock'&&[4,14].includes(legacy.version);
- const hasThirstingBlade=confirmedPact
+ const invocationHistoryAtLevel=legacyClassKey&&legacy?.classId==='warlock'&&
+  legacy.level===byClass.get('warlock')?.level&&[4,14].includes(legacy.version);
+ const hasThirstingBlade=invocationHistoryAtLevel
   ? activeInvocationOrigins(legacy.invocations,legacy).some(row=>row.id==='thirsting-blade') : null;
  const firstSource=firstUnarmoredDefenseClass(classes,graph,enteringClassId);
  return {mode:'review',
