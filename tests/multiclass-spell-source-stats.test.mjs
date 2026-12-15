@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { previewClassSpellSourceStats } from '../scripts/rehearse-class-spell-origin-2014.mjs';
-import { previewSpellcastingLevels } from '../scripts/rehearse-multiclass-spellcasting-2014.mjs';
+import { previewSpellcastingLevels } from '../server/multiclass-spellcasting.mjs';
 
 const hold='srd51:2014:spell:hold-person';
 const row=(classId,level,subclassId)=>Object.freeze({key:'origin-'+classId,classId,level,subclassId,confirmed:1});

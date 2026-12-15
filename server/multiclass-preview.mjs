@@ -1,0 +1,28 @@
+import { AppError } from './state.mjs';
+import { isReviewedCatalogEntry } from './catalog.mjs';
+import { classProgression } from './class-progression.mjs';
+import { previewMulticlassAdvancement } from './multiclass-plan.mjs';
+
+export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph) {
+ if(snapshot.context.characterId!==characterId||snapshot.revision!==expectedRevision){
+  throw new AppError(409,'Герой или ревизия изменились');
+ }
+ if(selection.kind==='manual')return {characterId,revision:snapshot.revision,plan:{mode:'manual',reason:'player-selected-manual'}};
+ const graph=loadGraph(snapshot.context.characterId);
+ if(!graph?.classes.length)return {characterId:snapshot.context.characterId,revision:snapshot.revision,plan:{mode:'manual',reason:'class-levels-unconfirmed'}};
+ const levels=new Map(snapshot.spellbook
+  .filter(row=>row.entry?.id===row.catalogId&&row.entry.kind==='spell'&&row.entry.ruleset==='5e-2014'&&
+   Number.isSafeInteger(row.entry.spell?.level)&&row.entry.spell.level>=0&&row.entry.spell.level<=9&&isReviewedCatalogEntry(row.entry))
+  .map(row=>[row.catalogId,row.entry.spell.level]));
+ const spellSources=graph.spells.every(row=>levels.has(row.catalogId))?
+  graph.spells.map(row=>({...row,spellLevel:levels.get(row.catalogId)})):null;
+ const subclasses=new Map((graph.subclasses??[]).map(row=>[row.classKey,row.subclassId]));
+ const plan=previewMulticlassAdvancement({
+  classes:graph.classes.map(row=>({...row,subclassId:subclasses.get(row.key)??null})),characterLevel:snapshot.characterSheet?.level??null,
+  baseAbilityScores:snapshot.characterStats?.abilities,selection,spellSources,
+ });
+ const notices=graph.classes.filter(row=>subclasses.has(row.key)&&
+  Number.isSafeInteger(row.level)&&row.level<classProgression(row.classId,1).subclassLevel)
+  .map(row=>({classKey:row.key,code:'subclass-before-class-milestone'}));
+ return {characterId:snapshot.context.characterId,revision:snapshot.revision,plan,...(notices.length?{notices}:{})};
+}

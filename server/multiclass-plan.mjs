@@ -1,9 +1,9 @@
 import ProfileRules from '../client/profile-rules.js';
 import {
  applyAbilityScoreIncreases, classProgression, previewAdvancementHitPoints, previewClassLevel, recognizedSheetClass,
-} from '../server/class-progression.mjs';
-import { previewMulticlassEntry } from './rehearse-multiclass-entry-2014.mjs';
-import { previewArtificerWizardStep, previewSpellcastingLevels } from './rehearse-multiclass-spellcasting-2014.mjs';
+} from './class-progression.mjs';
+import { previewMulticlassEntry } from './multiclass-entry.mjs';
+import { previewArtificerWizardStep, previewSpellcastingLevels } from './multiclass-spellcasting.mjs';
 
 const artificerAsiLevels=new Set([4,8,12,16,19]); // Tasha's, Artificer class table.
 const asiKind='ability-score-improvement-or-feat';

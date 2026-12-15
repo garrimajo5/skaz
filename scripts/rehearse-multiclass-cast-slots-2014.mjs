@@ -1,6 +1,6 @@
 import { isReviewedCatalogEntry } from '../server/catalog.mjs';
 import { resolveClassSpellOrigin } from './rehearse-class-spell-origin-2014.mjs';
-import { classSpellcastingFacts, previewSpellcastingLevels } from './rehearse-multiclass-spellcasting-2014.mjs';
+import { classSpellcastingFacts, previewSpellcastingLevels } from '../server/multiclass-spellcasting.mjs';
 
 function slot(pool, circle, maximum, rest, knownRemaining) {
   const valid = Number.isSafeInteger(knownRemaining) && knownRemaining >= 0 && knownRemaining <= maximum;

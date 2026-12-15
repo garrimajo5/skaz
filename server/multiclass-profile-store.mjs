@@ -1,0 +1,82 @@
+export function setupMulticlassProfiles(db) {
+ db.exec('BEGIN IMMEDIATE');
+ try {
+ db.exec(`
+   CREATE TABLE IF NOT EXISTS multiclass_classes (
+     character_id TEXT NOT NULL REFERENCES characters(id), class_key TEXT NOT NULL,
+     class_id TEXT, manual_name TEXT, class_level INTEGER CHECK(class_level IS NULL OR class_level>0),
+     confirmed INTEGER NOT NULL CHECK(confirmed IN (0,1)),
+     PRIMARY KEY(character_id,class_key),
+     CHECK((class_id IS NULL) != (manual_name IS NULL))
+   ) STRICT;
+   CREATE UNIQUE INDEX IF NOT EXISTS multiclass_one_confirmed_class ON multiclass_classes(character_id,class_id)
+     WHERE confirmed=1 AND class_id IS NOT NULL;
+   CREATE TABLE IF NOT EXISTS multiclass_subclasses (
+     character_id TEXT NOT NULL, class_key TEXT NOT NULL, subclass_id TEXT NOT NULL,
+     origin TEXT NOT NULL CHECK(origin='confirmed'),
+     PRIMARY KEY(character_id,class_key),
+     FOREIGN KEY(character_id,class_key) REFERENCES multiclass_classes(character_id,class_key)
+   ) STRICT;
+   CREATE TABLE IF NOT EXISTS multiclass_origin (
+     character_id TEXT PRIMARY KEY NOT NULL REFERENCES characters(id), first_class_key TEXT,
+     FOREIGN KEY(character_id,first_class_key) REFERENCES multiclass_classes(character_id,class_key)
+   ) STRICT;
+   CREATE TABLE IF NOT EXISTS multiclass_events (
+     character_id TEXT NOT NULL, event_key TEXT NOT NULL, class_key TEXT NOT NULL,
+     class_before INTEGER NOT NULL, class_after INTEGER NOT NULL,
+     hero_before INTEGER NOT NULL, hero_after INTEGER NOT NULL,
+     PRIMARY KEY(character_id,event_key),
+     UNIQUE(character_id,hero_after),
+     UNIQUE(character_id,class_key,class_after),
+     FOREIGN KEY(character_id,class_key) REFERENCES multiclass_classes(character_id,class_key),
+     CHECK(class_before>=0 AND class_after=class_before+1),
+     CHECK(hero_before>=1 AND hero_after=hero_before+1)
+   ) STRICT;
+   CREATE TABLE IF NOT EXISTS multiclass_feats (
+     character_id TEXT NOT NULL, event_key TEXT NOT NULL, origin_json TEXT NOT NULL CHECK(json_valid(origin_json)),
+     PRIMARY KEY(character_id,event_key),
+     FOREIGN KEY(character_id,event_key) REFERENCES multiclass_events(character_id,event_key)
+   ) STRICT;
+   CREATE TABLE IF NOT EXISTS multiclass_slot_bindings (
+     character_id TEXT NOT NULL REFERENCES characters(id), pool TEXT NOT NULL CHECK(pool IN ('shared','pact')),
+     circle INTEGER NOT NULL CHECK(circle>=1 AND circle<=CASE WHEN pool='pact' THEN 5 ELSE 9 END),
+     counter_id TEXT NOT NULL,
+     PRIMARY KEY(character_id,pool,circle), UNIQUE(character_id,counter_id)
+   ) STRICT;
+   CREATE TABLE IF NOT EXISTS multiclass_spell_sources (
+     character_id TEXT NOT NULL, catalog_id TEXT NOT NULL, source_key TEXT NOT NULL,
+     class_key TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN ('known','prepared','always-prepared','book')),
+     PRIMARY KEY(character_id,catalog_id,source_key),
+     FOREIGN KEY(character_id,class_key) REFERENCES multiclass_classes(character_id,class_key)
+   ) STRICT;
+ `);
+  db.exec('COMMIT');
+ } catch (error) {
+  db.exec('ROLLBACK');
+  throw error;
+ }
+}
+
+export function hasMulticlassProfile(db,characterId) {
+ return !!db.prepare('SELECT 1 FROM multiclass_classes WHERE character_id=? LIMIT 1').get(characterId);
+}
+
+export function readMulticlassGraph(db,characterId) {
+ const all=sql=>db.prepare(sql).all(characterId).map(row=>({...row}));
+ const subclasses=all('SELECT class_key AS classKey,subclass_id AS subclassId,origin FROM multiclass_subclasses WHERE character_id=? ORDER BY class_key');
+ const slotBindings=all('SELECT pool,circle,counter_id AS counterId FROM multiclass_slot_bindings WHERE character_id=? ORDER BY pool,circle');
+ const [origin]=all('SELECT first_class_key AS classKey FROM multiclass_origin WHERE character_id=?');
+ return {
+  ...(subclasses.length?{subclasses}:{}),
+  ...(slotBindings.length?{slotBindings}:{}),
+  classes:all(`SELECT class_key AS key, class_id AS classId, manual_name AS manualName,
+   class_level AS level, confirmed FROM multiclass_classes WHERE character_id=? ORDER BY class_key`),
+  firstClassKey:origin?.classKey??null,
+  events:all(`SELECT event_key AS key,class_key AS classKey,class_before AS classBefore,class_after AS classAfter,
+   hero_before AS heroBefore,hero_after AS heroAfter FROM multiclass_events WHERE character_id=? ORDER BY event_key`),
+  feats:all(`SELECT event_key AS eventKey,origin_json AS origin
+   FROM multiclass_feats WHERE character_id=? ORDER BY event_key`).map(row=>({...row,origin:JSON.parse(row.origin)})),
+  spells:all(`SELECT catalog_id AS catalogId,source_key AS sourceKey,class_key AS classKey,state
+   FROM multiclass_spell_sources WHERE character_id=? ORDER BY catalog_id,source_key`),
+ };
+}

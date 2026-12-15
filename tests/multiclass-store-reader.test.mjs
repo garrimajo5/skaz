@@ -1,0 +1,177 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { mkdtempSync, rmSync, rmdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { test } from 'node:test';
+import { createApp } from '../server/app.mjs';
+import { openStore } from '../server/store.mjs';
+import { templateStats } from '../server/character-stats.mjs';
+
+const options = {classAdvancement: true, multiclassRead: true};
+const windowName = 'multiclass-verified-window';
+const sheet = level => ({ruleset: '5e-2014', ancestry: '', className: 'Волшебник / Колдун', subclass: '', level, counters: []});
+const change = (view, fields) => ({mutationId: randomUUID(), expectedRevision: view.read().revision, ...fields});
+
+function configure(store) {
+  const view = store.forView('multiclass-second-game');
+  const first = store.read().context;
+  view.createCharacter(change(view, {campaignId: first.campaignId, characterId: randomUUID(),
+    profile:{name:'Synthetic second hero',tagline:''}, template:'bard5-demo'}));
+  const other = view.read().context;
+  store.saveCharacterSheet(change(store, {characterId: first.characterId, sheet: sheet(6)}));
+  store.saveCharacterStats(change(store, {characterId: first.characterId, stats: templateStats}));
+  store.access.apply({action:'bootstrap-owner',userId:'synthetic-reader-owner',displayName:'Synthetic owner',
+    campaignId:first.campaignId,characterId:first.characterId});
+  store.access.apply({action:'create-user',userId:'synthetic-reader-other',displayName:'Synthetic other'});
+  store.access.apply({action:'set-member',userId:'synthetic-reader-other',campaignId:first.campaignId,role:'player'});
+  store.access.apply({action:'grant-character',userId:'synthetic-reader-other',
+    campaignId:other.campaignId,characterId:other.characterId});
+  return {first,other};
+}
+
+function seedGraph(db, id) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const insert = db.prepare('INSERT INTO multiclass_classes VALUES (?,?,?,?,?,?)');
+    insert.run(id,'owner-wizard','wizard',null,3,1);
+    insert.run(id,'owner-warlock','warlock',null,3,1);
+    db.prepare('UPDATE workspace SET revision=revision+1 WHERE id=1').run();
+    db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+}
+
+function temporaryStore(t, flags=options) {
+  const folder = mkdtempSync(join(tmpdir(), 'skaz-multiclass-reader-'));
+  const filename = join(folder, 'synthetic.sqlite');
+  const store = openStore(filename, flags);
+  const writer = new DatabaseSync(filename);
+  writer.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL');
+  t.after(() => {
+    writer.close();
+    store.close();
+    rmSync(filename, {force:true});
+    for (const suffix of ['-shm','-wal','-journal']) rmSync(filename+suffix, {force:true});
+    rmdirSync(folder);
+  });
+  return {store,writer};
+}
+
+function planRequest(snapshot, selection = {kind:'raise',classKey:'owner-wizard'}) {
+  return {characterId:snapshot.context.characterId,expectedRevision:snapshot.revision,selection};
+}
+
+test('multiclass reader is opt-in and does not create schema for old databases', t => {
+  for (const configuration of [
+    {multiclassRead:true}, {...options,profileWriteFormat:14}, {classAdvancement:true,multiclassRead:'yes'},
+  ]) assert.throws(() => openStore(':memory:', configuration), {status:422});
+
+  const {store,writer} = temporaryStore(t,{classAdvancement:true});
+  const context = store.read().context;
+  store.access.apply({action:'bootstrap-owner',userId:'synthetic-reader-off',displayName:'Synthetic owner',
+    campaignId:context.campaignId,characterId:context.characterId});
+  assert.equal(store.forUser('synthetic-reader-off',windowName).multiclassPlan,undefined);
+  assert.equal(store.multiclassPlan,undefined);
+  assert.equal(store.exportActive(16).schemaVersion,16);
+  assert.deepEqual(writer.prepare("SELECT name FROM sqlite_master WHERE name LIKE 'multiclass_%'").all(),[]);
+});
+
+test('the real protected reader serves only the bound profile and old ordinary exports remain guarded', async t => {
+  const {store,writer} = temporaryStore(t);
+  const {first,other} = configure(store);
+  const ownerId = 'synthetic-reader-owner', otherId = 'synthetic-reader-other';
+  const owner = store.forUser(ownerId,windowName,{write:true});
+  const otherView = store.forUser(otherId,windowName);
+  assert.equal(owner.read().context.characterId,first.characterId);
+  assert.equal(otherView.read().context.characterId,other.characterId);
+  assert.equal(store.multiclassPlan,undefined);
+  assert.equal(store.forView('unscoped-window').multiclassPlan,undefined);
+  assert.equal(owner.exportActive(16).characterSheet.className,'Волшебник / Колдун');
+  assert.equal(owner.multiclassPlan(planRequest(owner.read())).plan.reason,'class-levels-unconfirmed');
+  assert.equal(owner.multiclassPlan(planRequest(owner.read(),{kind:'manual'})).plan.reason,'player-selected-manual');
+
+  seedGraph(writer,first.characterId);
+  const snapshot = owner.read();
+  assert.throws(() => owner.exportActive(16), {status:409});
+  assert.equal(otherView.exportActive(16).schemaVersion,16);
+  const origin = 'https://multiclass-reader.invalid';
+  const tokens = new Map([[randomUUID().replaceAll('-','').repeat(2),ownerId],[randomUUID().replaceAll('-','').repeat(2),otherId]]);
+  const authenticate = token => tokens.get(token)??null;
+  const app = createApp(store, {publicOrigin:origin,individualWrites:true,classAdvancement:true,
+    sessions:{authenticate,check:authenticate,login(){},logout(){}}});
+  await new Promise((resolve,reject) => {
+    app.once('error',reject);
+    app.listen(0,'127.0.0.1',resolve);
+  });
+  t.after(async () => {
+    app.closeAllConnections();
+    await new Promise(resolve => app.close(resolve));
+  });
+  const request = (user, fields = {}, method = 'GET') => {
+    const query = new URLSearchParams({version:'1',characterId:first.characterId,
+      expectedRevision:String(snapshot.revision),kind:'raise',classKey:'owner-wizard',...fields});
+    const token = [...tokens.entries()].find(([,id])=>id===user)?.[0];
+    return fetch('http://127.0.0.1:'+app.address().port+'/api/class-advancement/multiclass-plan?'+query,
+      {method,headers:{Origin:origin,'X-Skaz-View':windowName,'X-Skaz-Identity':user,'X-Skaz-Client':'local-v1',
+        ...(token?{Cookie:'__Host-skaz-session='+token}:{})}});
+  };
+  const okay = await request(ownerId);
+  assert.equal(okay.status,200,await okay.clone().text());
+  assert.equal(okay.headers.get('cache-control'),'no-store');
+  const {plan,selection} = await okay.json();
+  assert.deepEqual(selection,{kind:'raise',classKey:'owner-wizard'});
+  assert.deepEqual(plan.characterLevel,{before:6,after:7});
+  assert.deepEqual(plan.classLevel,{before:3,after:4});
+  assert.equal(plan.spellcasting.before.pact.count,2);
+  assert.equal((await request(otherId)).status,409);
+  assert.equal((await request(ownerId,{characterId:other.characterId})).status,409);
+  assert.equal((await request(ownerId,{expectedRevision:String(snapshot.revision-1)})).status,409);
+  assert.equal((await request(ownerId,{},'POST')).status,405);
+  assert.equal((await request('anonymous')).status,401);
+  assert.deepEqual(owner.read(),snapshot);
+  store.access.apply({action:'revoke-character',userId:otherId,campaignId:other.campaignId,characterId:other.characterId});
+  assert.equal((await request(otherId,{characterId:other.characterId})).status,404);
+});
+
+test('the standard reader keeps class and sheet on one WAL revision while another connection commits', t => {
+  const {store,writer} = temporaryStore(t);
+  const {first} = configure(store);
+  seedGraph(writer,first.characterId);
+
+  let armed = false;
+  let checks = 0;
+  let committed = false;
+  const reader = store.forUser('synthetic-reader-owner',windowName,{guard:() => {
+    if (!armed || ++checks !== 2) return;
+    writer.exec('BEGIN IMMEDIATE');
+    try {
+      writer.prepare('UPDATE multiclass_classes SET class_level=4 WHERE character_id=? AND class_key=?').run(first.characterId,'owner-wizard');
+      writer.prepare('UPDATE character_sheets SET sheet_json=? WHERE character_id=?').run(JSON.stringify(sheet(7)),first.characterId);
+      writer.prepare('UPDATE workspace SET revision=revision+1 WHERE id=1').run();
+      writer.exec('COMMIT');
+      committed=true;
+    } catch (error) {
+      writer.exec('ROLLBACK');
+      throw error;
+    }
+  }});
+  const old = reader.read();
+  armed=true;
+  const during = reader.multiclassPlan(planRequest(old));
+  armed=false;
+  assert.equal(committed,true);
+  assert.equal(during.revision,old.revision);
+  assert.deepEqual(during.plan.characterLevel,{before:6,after:7});
+  assert.deepEqual(during.plan.classLevel,{before:3,after:4});
+  assert.throws(() => reader.multiclassPlan(planRequest(old)),{status:409});
+  const fresh = reader.read();
+  const after = reader.multiclassPlan(planRequest(fresh));
+  assert.equal(fresh.revision,old.revision+1);
+  assert.deepEqual(after.plan.characterLevel,{before:7,after:8});
+  assert.deepEqual(after.plan.classLevel,{before:4,after:5});
+  assert.deepEqual(writer.prepare('PRAGMA foreign_key_check').all(),[]);
+});

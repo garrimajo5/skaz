@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { classProgression } from '../server/class-progression.mjs';
-import { previewArtificerWizardStep, previewSpellcastingLevels } from '../scripts/rehearse-multiclass-spellcasting-2014.mjs';
+import { previewArtificerWizardStep, previewSpellcastingLevels } from '../server/multiclass-spellcasting.mjs';
 
 const row=(classId,level)=>({classId,level,confirmed:1});
 const pair=(wizard,companion,level)=>previewSpellcastingLevels([row('wizard',wizard),row(companion,level)]);

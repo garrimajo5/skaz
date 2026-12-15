@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { previewMulticlassAdvancement } from '../scripts/rehearse-multiclass-plan-2014.mjs';
+import { previewMulticlassAdvancement } from '../server/multiclass-plan.mjs';
 
 const row=(key,classId,level,subclassId)=>Object.freeze({key,classId,level,subclassId,confirmed:1});
 const pair=Object.freeze([row('artisan','artificer',3,'artificer-artillerist'),row('mage','wizard',6,'wizard-evocation')]);

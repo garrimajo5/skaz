@@ -1,3 +1,4 @@
+import {setupMulticlassProfiles,readMulticlassGraph as classGraph} from '../server/multiclass-profile-store.mjs';
 import assert from 'node:assert/strict';
 import {randomUUID,createHash} from 'node:crypto';
 import {readFile,mkdtemp,rm,rmdir} from 'node:fs/promises';
@@ -23,8 +24,8 @@ import {importTransfer,validateTransfer} from '../server/transfer.mjs';
 import {activeSelection,ensureView} from '../server/views.mjs';
 import {contextIds,joinState,readEntities} from '../server/entities.mjs';
 import {privateDatabaseBackup} from './private-backup.mjs';
-import {previewMulticlassAdvancement} from './rehearse-multiclass-plan-2014.mjs';
-import {classSpellcastingFacts} from './rehearse-multiclass-spellcasting-2014.mjs';
+import {projectMulticlassPreview} from '../server/multiclass-preview.mjs';
+import {classSpellcastingFacts} from '../server/multiclass-spellcasting.mjs';
 import {previewClassSpellCastCosts,previewMulticlassSlotRecovery} from './rehearse-multiclass-cast-slots-2014.mjs';
 
 // This rehearsal always generates its own source and restored copy.
@@ -40,26 +41,6 @@ const shield='srd51:2014:spell:shield';
 const catalogOrigin={catalogId:feat,agreedWithGm:false};
 const game=(store)=>({mutationId:randomUUID(),expectedRevision:store.read().revision,characterId:store.read().context.characterId});
 const comparable=({exportedAt,...record})=>record;
-function classGraph(db,characterId) {
- const all=sql=>db.prepare(sql).all(characterId).map(row=>({...row}));
- const subclasses=all('SELECT class_key AS classKey,subclass_id AS subclassId,origin FROM rehearsal_subclasses WHERE character_id=? ORDER BY class_key');
- const slotBindings=all('SELECT pool,circle,counter_id AS counterId FROM rehearsal_slot_bindings WHERE character_id=? ORDER BY pool,circle');
- const [origin]=all('SELECT first_class_key AS classKey FROM rehearsal_origin WHERE character_id=?');
- return {
-  ...(subclasses.length?{subclasses}:{}),
-  ...(slotBindings.length?{slotBindings}:{}),
-  classes:all(`SELECT class_key AS key, class_id AS classId, manual_name AS manualName,
-   class_level AS level, confirmed FROM rehearsal_classes WHERE character_id=? ORDER BY class_key`),
-  firstClassKey:origin?.classKey??null,
-  events:all(`SELECT event_key AS key,class_key AS classKey,class_before AS classBefore,class_after AS classAfter,
-   hero_before AS heroBefore,hero_after AS heroAfter FROM rehearsal_events WHERE character_id=? ORDER BY event_key`),
-  feats:all(`SELECT event_key AS eventKey,origin_json AS origin
-   FROM rehearsal_feats WHERE character_id=? ORDER BY event_key`).map(row=>({...row,origin:JSON.parse(row.origin)})),
-  spells:all(`SELECT catalog_id AS catalogId,source_key AS sourceKey,class_key AS classKey,state
-   FROM rehearsal_spell_sources WHERE character_id=? ORDER BY catalog_id,source_key`),
- };
-}
-
 // Use the reader's authorized active character and transaction for both formats.
 function createDraftReader(db,access,userId,clientViewId,afterCabinetRead=()=>{},guard) {
  return createUserReader(db,access,userId,clientViewId,(viewId,active)=>({
@@ -114,7 +95,7 @@ function checkConcurrentCabinetRead(path,userId,clientViewId,old) {
     assert.equal(character.hp,old.cabinet.state.hp);
     character.hp=hp;
     assert.equal(writer.prepare('UPDATE characters SET data_json=? WHERE id=?').run(JSON.stringify(character),characterId).changes,1);
-    assert.equal(writer.prepare("UPDATE rehearsal_spell_sources SET state='prepared' WHERE character_id=? AND source_key='wizard-book' AND state='book'").run(characterId).changes,1);
+    assert.equal(writer.prepare("UPDATE multiclass_spell_sources SET state='prepared' WHERE character_id=? AND source_key='wizard-book' AND state='book'").run(characterId).changes,1);
     assert.equal(writer.prepare('UPDATE workspace SET revision=revision+1 WHERE id=1').run().changes,1);
    });
    committed=true;
@@ -137,28 +118,9 @@ function checkConcurrentCabinetRead(path,userId,clientViewId,old) {
  }
 }
 
-function readDraftPlan(reader,{characterId,expectedRevision,selection}) {
+function readDraftPlan(reader,request) {
  const view=reader.read();
- if(view.context.characterId!==characterId||view.revision!==expectedRevision){
-  throw new AppError(409,'Draft plan context changed');
- }
- const {cabinet,draftGraph}=view;
- if(!draftGraph)return {characterId:view.context.characterId,revision:view.revision,plan:{mode:'manual',reason:'class-levels-unconfirmed'}};
- const levels=new Map(cabinet.spellbook
-  .filter(row=>row.entry?.id===row.catalogId&&row.entry.kind==='spell'&&row.entry.ruleset==='5e-2014'&&
-   Number.isSafeInteger(row.entry.spell?.level)&&row.entry.spell.level>=0&&row.entry.spell.level<=9&&isReviewedCatalogEntry(row.entry))
-  .map(row=>[row.catalogId,row.entry.spell.level]));
- const spellSources=draftGraph.spells.every(row=>levels.has(row.catalogId))?
-  draftGraph.spells.map(row=>({...row,spellLevel:levels.get(row.catalogId)})):null;
- const subclasses=new Map((draftGraph.subclasses??[]).map(row=>[row.classKey,row.subclassId]));
- const plan=previewMulticlassAdvancement({
-  classes:draftGraph.classes.map(row=>({...row,subclassId:subclasses.get(row.key)??null})),characterLevel:cabinet.characterSheet?.level??null,
-  baseAbilityScores:cabinet.characterStats?.abilities,selection,spellSources,
- });
- const notices=draftGraph.classes.filter(row=>subclasses.has(row.key)&&
-  Number.isSafeInteger(row.level)&&row.level<classProgression(row.classId,1).subclassLevel)
-  .map(row=>({classKey:row.key,code:'subclass-before-class-milestone'}));
- return {characterId:view.context.characterId,revision:view.revision,plan,...(notices.length?{notices}:{})};
+ return projectMulticlassPreview({...view.cabinet,context:view.context,revision:view.revision},request,()=>view.draftGraph);
 }
 
 function checkCoherentAdvancementPlan(path,userId,clientViewId,characterId) {
@@ -176,13 +138,13 @@ function checkCoherentAdvancementPlan(path,userId,clientViewId,characterId) {
   // This is a separate backup of a synthetic fixture. Provide confirmed inputs
   // without changing the incomplete graph proven in the original file above.
   inWriteTransaction(writer,()=>{
-   assert.equal(writer.prepare("DELETE FROM rehearsal_classes WHERE character_id=? AND class_key IN ('personal-class','unknown-ranger') AND confirmed=0").run(characterId).changes,2);
+   assert.equal(writer.prepare("DELETE FROM multiclass_classes WHERE character_id=? AND class_key IN ('personal-class','unknown-ranger') AND confirmed=0").run(characterId).changes,2);
    writeCharacterSheet(writer,characterId,fixtureSheet);
    writeCharacterStats(writer,characterId,{...templateStats,abilities:{...templateStats.abilities,int:16}});
    assert.equal(writer.prepare(
     "INSERT OR REPLACE INTO character_spells SELECT ?,id,'known',entry_json FROM catalog_entries WHERE id=?",
    ).run(characterId,shield).changes,1);
-   assert.equal(writer.prepare("UPDATE rehearsal_spell_sources SET state='book' WHERE character_id=? AND source_key='wizard-book'").run(characterId).changes,1);
+   assert.equal(writer.prepare("UPDATE multiclass_spell_sources SET state='book' WHERE character_id=? AND source_key='wizard-book'").run(characterId).changes,1);
    writer.prepare('UPDATE workspace SET revision=revision+1 WHERE id=1').run();
   });
   const expectedRevision=everyday.read().revision;
@@ -199,11 +161,11 @@ function checkCoherentAdvancementPlan(path,userId,clientViewId,characterId) {
    if(committed)return;
    inWriteTransaction(writer,()=>{
     writeCharacterSheet(writer,characterId,{...fixtureSheet,level:11});
-    assert.equal(writer.prepare("UPDATE rehearsal_classes SET class_level=7 WHERE character_id=? AND class_key='origin-wizard' AND class_level=6").run(characterId).changes,1);
-    writer.prepare('INSERT INTO rehearsal_events VALUES (?,?,?,?,?,?,?)').run(
+    assert.equal(writer.prepare("UPDATE multiclass_classes SET class_level=7 WHERE character_id=? AND class_key='origin-wizard' AND class_level=6").run(characterId).changes,1);
+    writer.prepare('INSERT INTO multiclass_events VALUES (?,?,?,?,?,?,?)').run(
      characterId,'synthetic-wizard-step','origin-wizard',6,7,10,11,
     );
-    assert.equal(writer.prepare("UPDATE rehearsal_spell_sources SET state='prepared' WHERE character_id=? AND source_key='wizard-book'").run(characterId).changes,1);
+    assert.equal(writer.prepare("UPDATE multiclass_spell_sources SET state='prepared' WHERE character_id=? AND source_key='wizard-book'").run(characterId).changes,1);
     writer.prepare('UPDATE workspace SET revision=revision+1 WHERE id=1').run();
    });
    committed=true;
@@ -322,9 +284,9 @@ async function checkSubclassOrigins(path,userId,clientViewId,characterId) {
   const choose={characterId,selection:{kind:'raise',classKey:'multiclass-fighter'}};
   const readPlan=()=>readDraftPlan(reader,{...choose,expectedRevision:reader.read().revision});
   const advanceRevision=()=>db.prepare('UPDATE workspace SET revision=revision+1 WHERE id=1').run();
-  const addClass=db.prepare('INSERT INTO rehearsal_classes VALUES (?,?,?,?,?,?)');
-  const addOrigin=db.prepare('INSERT INTO rehearsal_subclasses VALUES (?,?,?,?)');
-  const setOrigin=db.prepare('UPDATE rehearsal_subclasses SET subclass_id=? WHERE character_id=? AND class_key=?');
+  const addClass=db.prepare('INSERT INTO multiclass_classes VALUES (?,?,?,?,?,?)');
+  const addOrigin=db.prepare('INSERT INTO multiclass_subclasses VALUES (?,?,?,?)');
+  const setOrigin=db.prepare('UPDATE multiclass_subclasses SET subclass_id=? WHERE character_id=? AND class_key=?');
   inWriteTransaction(db,()=>{
    addClass.run(characterId,'multiclass-fighter','fighter',null,5,1);
    addClass.run(characterId,'multiclass-rogue','rogue',null,3,1);
@@ -398,7 +360,7 @@ async function checkSubclassOrigins(path,userId,clientViewId,characterId) {
   reopened.close();reopened=null;
   inWriteTransaction(db,()=>{
    writeCharacterSheet(db,characterId,{...qualified,level:16});
-   assert.equal(db.prepare("UPDATE rehearsal_classes SET class_level=2 WHERE character_id=? AND class_key='multiclass-fighter'")
+   assert.equal(db.prepare("UPDATE multiclass_classes SET class_level=2 WHERE character_id=? AND class_key='multiclass-fighter'")
     .run(characterId).changes,1);
    advanceRevision();
   });
@@ -526,18 +488,18 @@ function cabinetFields({state,characterStats,characterSheet,spellbook,inventory}
 
 function writeClassGraph(db,characterId,graph) {
  validateSlotBindings(graph.slotBindings??[],readCharacterSheet(db,characterId));
- const slots=db.prepare('INSERT INTO rehearsal_slot_bindings VALUES (?,?,?,?)');
+ const slots=db.prepare('INSERT INTO multiclass_slot_bindings VALUES (?,?,?,?)');
  for(const {pool,circle,counterId} of graph.slotBindings??[])slots.run(characterId,pool,circle,counterId);
- const classes=db.prepare('INSERT INTO rehearsal_classes VALUES (?,?,?,?,?,?)');
- const events=db.prepare('INSERT INTO rehearsal_events VALUES (?,?,?,?,?,?,?)');
- const feats=db.prepare('INSERT INTO rehearsal_feats VALUES (?,?,?)');
- const spells=db.prepare('INSERT INTO rehearsal_spell_sources VALUES (?,?,?,?,?)');
+ const classes=db.prepare('INSERT INTO multiclass_classes VALUES (?,?,?,?,?,?)');
+ const events=db.prepare('INSERT INTO multiclass_events VALUES (?,?,?,?,?,?,?)');
+ const feats=db.prepare('INSERT INTO multiclass_feats VALUES (?,?,?)');
+ const spells=db.prepare('INSERT INTO multiclass_spell_sources VALUES (?,?,?,?,?)');
  for(const row of graph.classes){
   classes.run(characterId,row.key,row.classId,row.manualName,row.level,row.confirmed);
  }
- const subclasses=db.prepare('INSERT INTO rehearsal_subclasses VALUES (?,?,?,?)');
+ const subclasses=db.prepare('INSERT INTO multiclass_subclasses VALUES (?,?,?,?)');
  for(const row of graph.subclasses??[])subclasses.run(characterId,row.classKey,row.subclassId,row.origin);
- db.prepare('INSERT INTO rehearsal_origin VALUES (?,?)').run(characterId,graph.firstClassKey);
+ db.prepare('INSERT INTO multiclass_origin VALUES (?,?)').run(characterId,graph.firstClassKey);
  for(const row of graph.events){
   events.run(characterId,row.key,row.classKey,row.classBefore,row.classAfter,row.heroBefore,row.heroAfter);
  }
@@ -783,7 +745,7 @@ function importRowCounts(db) {
  const tables=[
   'campaigns','characters','sessions','browser_contexts','session_details',
   'character_sheets','character_stats','inventory','inventory_changes','changes','context_changes',
-  'rehearsal_classes','rehearsal_subclasses','rehearsal_origin','rehearsal_events','rehearsal_feats','rehearsal_spell_sources','rehearsal_slot_bindings',
+  'multiclass_classes','multiclass_subclasses','multiclass_origin','multiclass_events','multiclass_feats','multiclass_spell_sources','multiclass_slot_bindings',
  ];
  return Object.fromEntries(tables.map(table=>[table,db.prepare('SELECT count(*) n FROM '+table).get().n]));
 }
@@ -831,57 +793,9 @@ try{
  assert.deepEqual(restoredLegacy,before);
  reopened.close();reopened=null;
  db=new DatabaseSync(copy);
- db.exec(`
-   CREATE TABLE rehearsal_classes (
-     character_id TEXT NOT NULL REFERENCES characters(id), class_key TEXT NOT NULL,
-     class_id TEXT, manual_name TEXT, class_level INTEGER CHECK(class_level IS NULL OR class_level>0),
-     confirmed INTEGER NOT NULL CHECK(confirmed IN (0,1)),
-     PRIMARY KEY(character_id,class_key),
-     CHECK((class_id IS NULL) != (manual_name IS NULL))
-   ) STRICT;
-   CREATE UNIQUE INDEX rehearsal_one_confirmed_class ON rehearsal_classes(character_id,class_id)
-     WHERE confirmed=1 AND class_id IS NOT NULL;
-   CREATE TABLE rehearsal_subclasses (
-     character_id TEXT NOT NULL, class_key TEXT NOT NULL, subclass_id TEXT NOT NULL,
-     origin TEXT NOT NULL CHECK(origin='confirmed'),
-     PRIMARY KEY(character_id,class_key),
-     FOREIGN KEY(character_id,class_key) REFERENCES rehearsal_classes(character_id,class_key)
-   ) STRICT;
-   CREATE TABLE rehearsal_origin (
-     character_id TEXT PRIMARY KEY NOT NULL REFERENCES characters(id), first_class_key TEXT,
-     FOREIGN KEY(character_id,first_class_key) REFERENCES rehearsal_classes(character_id,class_key)
-   ) STRICT;
-   CREATE TABLE rehearsal_events (
-     character_id TEXT NOT NULL, event_key TEXT NOT NULL, class_key TEXT NOT NULL,
-     class_before INTEGER NOT NULL, class_after INTEGER NOT NULL,
-     hero_before INTEGER NOT NULL, hero_after INTEGER NOT NULL,
-     PRIMARY KEY(character_id,event_key),
-     UNIQUE(character_id,hero_after),
-     UNIQUE(character_id,class_key,class_after),
-     FOREIGN KEY(character_id,class_key) REFERENCES rehearsal_classes(character_id,class_key),
-     CHECK(class_before>=0 AND class_after=class_before+1),
-     CHECK(hero_before>=1 AND hero_after=hero_before+1)
-   ) STRICT;
-   CREATE TABLE rehearsal_feats (
-     character_id TEXT NOT NULL, event_key TEXT NOT NULL, origin_json TEXT NOT NULL CHECK(json_valid(origin_json)),
-     PRIMARY KEY(character_id,event_key),
-     FOREIGN KEY(character_id,event_key) REFERENCES rehearsal_events(character_id,event_key)
-   ) STRICT;
-   CREATE TABLE rehearsal_slot_bindings (
-     character_id TEXT NOT NULL REFERENCES characters(id), pool TEXT NOT NULL CHECK(pool IN ('shared','pact')),
-     circle INTEGER NOT NULL CHECK(circle>=1 AND circle<=CASE WHEN pool='pact' THEN 5 ELSE 9 END),
-     counter_id TEXT NOT NULL,
-     PRIMARY KEY(character_id,pool,circle), UNIQUE(character_id,counter_id)
-   ) STRICT;
-   CREATE TABLE rehearsal_spell_sources (
-     character_id TEXT NOT NULL, catalog_id TEXT NOT NULL, source_key TEXT NOT NULL,
-     class_key TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN ('known','prepared','always-prepared','book')),
-     PRIMARY KEY(character_id,catalog_id,source_key),
-     FOREIGN KEY(character_id,class_key) REFERENCES rehearsal_classes(character_id,class_key)
-   ) STRICT;
- `);
+ setupMulticlassProfiles(db);
  const a=sourceContext.characterId,b=foe;
- const add=db.prepare('INSERT INTO rehearsal_classes VALUES (?,?,?,?,?,?)');
+ const add=db.prepare('INSERT INTO multiclass_classes VALUES (?,?,?,?,?,?)');
  const classChoice={classId:'fighter',classKey:'legacy-warrior'};
  const emptyLegacyGraph=classGraph(db,a);
  const access=createAccess(db);
@@ -946,40 +860,40 @@ try{
  add.run(b,'origin-artificer','artificer',null,3,1);
  add.run(b,'unknown-ranger','ranger',null,null,0);
  add.run(b,'personal-class',null,'Ручной класс',null,0);
- assert.equal(db.prepare('SELECT class_level FROM rehearsal_classes WHERE class_key=?').get('unknown-ranger').class_level,null);
+ assert.equal(db.prepare('SELECT class_level FROM multiclass_classes WHERE class_key=?').get('unknown-ranger').class_level,null);
  assert.throws(()=>add.run(b,'invalid-zero','rogue',null,0,1),/CHECK/);
  assert.throws(()=>add.run(b,'another-wizard','wizard',null,2,1),/UNIQUE/);
- const first=db.prepare('INSERT INTO rehearsal_origin VALUES (?,?)');
- assert.throws(()=>db.prepare('UPDATE rehearsal_origin SET first_class_key=? WHERE character_id=?').run('origin-wizard',a),/FOREIGN KEY/);
+ const first=db.prepare('INSERT INTO multiclass_origin VALUES (?,?)');
+ assert.throws(()=>db.prepare('UPDATE multiclass_origin SET first_class_key=? WHERE character_id=?').run('origin-wizard',a),/FOREIGN KEY/);
  first.run(b,'origin-wizard');
- const event=db.prepare('INSERT INTO rehearsal_events VALUES (?,?,?,?,?,?,?)');
- const take=db.prepare('INSERT INTO rehearsal_feats VALUES (?,?,?)');
- const link=db.prepare('INSERT INTO rehearsal_spell_sources VALUES (?,?,?,?,?)');
+ const event=db.prepare('INSERT INTO multiclass_events VALUES (?,?,?,?,?,?,?)');
+ const take=db.prepare('INSERT INTO multiclass_feats VALUES (?,?,?)');
+ const link=db.prepare('INSERT INTO multiclass_spell_sources VALUES (?,?,?,?,?)');
  assert.throws(()=>event.run(a,'cross-hero','origin-wizard',6,7,9,10),/FOREIGN KEY/);
  link.run(b,shield,'wizard-book','origin-wizard','prepared');
  link.run(b,shield,'artillerist','origin-artificer','always-prepared');
- const stop=db.prepare('UPDATE rehearsal_spell_sources SET state=? WHERE character_id=? AND catalog_id=? AND source_key=?');
+ const stop=db.prepare('UPDATE multiclass_spell_sources SET state=? WHERE character_id=? AND catalog_id=? AND source_key=?');
  stop.run('book',b,shield,'wizard-book');
- assert.equal(db.prepare('SELECT count(*) n FROM rehearsal_spell_sources WHERE state=?').get('always-prepared').n,1);
+ assert.equal(db.prepare('SELECT count(*) n FROM multiclass_spell_sources WHERE state=?').get('always-prepared').n,1);
  db.exec('BEGIN');
  try{
-  db.prepare('UPDATE rehearsal_classes SET class_level=4 WHERE character_id=? AND class_key=?').run(b,'origin-artificer');
+  db.prepare('UPDATE multiclass_classes SET class_level=4 WHERE character_id=? AND class_key=?').run(b,'origin-artificer');
   event.run(b,'class-step-4','origin-artificer',3,4,9,10);
   take.run(b,'class-step-4',JSON.stringify(catalogOrigin));
   assert.throws(()=>link.run(b,shield,'forged','legacy-warrior','prepared'),/FOREIGN KEY/);
  }finally{db.exec('ROLLBACK');}
- assert.equal(db.prepare('SELECT class_level FROM rehearsal_classes WHERE class_key=?').get('origin-artificer').class_level,3);
- assert.equal(db.prepare('SELECT count(*) n FROM rehearsal_events WHERE character_id=?').get(b).n,0);
- assert.equal(db.prepare('SELECT count(*) n FROM rehearsal_feats WHERE character_id=?').get(b).n,0);
+ assert.equal(db.prepare('SELECT class_level FROM multiclass_classes WHERE class_key=?').get('origin-artificer').class_level,3);
+ assert.equal(db.prepare('SELECT count(*) n FROM multiclass_events WHERE character_id=?').get(b).n,0);
+ assert.equal(db.prepare('SELECT count(*) n FROM multiclass_feats WHERE character_id=?').get(b).n,0);
  assert.deepEqual(classGraph(db,a),existingGraph);
  db.exec('BEGIN');
  try{
-  db.prepare('UPDATE rehearsal_classes SET class_level=4 WHERE character_id=? AND class_key=?').run(b,'origin-artificer');
+  db.prepare('UPDATE multiclass_classes SET class_level=4 WHERE character_id=? AND class_key=?').run(b,'origin-artificer');
   event.run(b,'class-step-4','origin-artificer',3,4,9,10);
   take.run(b,'class-step-4',JSON.stringify(catalogOrigin));
   db.exec('COMMIT');
  }catch(error){db.exec('ROLLBACK');throw error;}
- const transition=db.prepare('SELECT class_before, class_after, hero_before, hero_after FROM rehearsal_events WHERE character_id=? AND event_key=?').get(b,'class-step-4');
+ const transition=db.prepare('SELECT class_before, class_after, hero_before, hero_after FROM multiclass_events WHERE character_id=? AND event_key=?').get(b,'class-step-4');
  assert.deepEqual(Object.values(transition),[3,4,9,10]);
  assert.deepEqual(classGraph(db,b).feats,[{eventKey:'class-step-4',origin:catalogOrigin}]);
  const graphEvidence=classGraph(db,b);
@@ -1186,8 +1100,8 @@ try{
  const previousSelection=activeSelection(db,secondViewId);
  const workspace=()=>db.prepare('SELECT revision,state_json,updated_at FROM workspace WHERE id=1').get();
  const previousWorkspace=workspace();
- assert.throws(()=>rehearseComposedImport(db,gamePayload,competingHero,composedView,randomUUID()),/rehearsal_events.hero_after/);
- assert.throws(()=>rehearseComposedImport(db,gamePayload,competingClass,composedView,randomUUID()),/rehearsal_events.class_after/);
+ assert.throws(()=>rehearseComposedImport(db,gamePayload,competingHero,composedView,randomUUID()),/multiclass_events.hero_after/);
+ assert.throws(()=>rehearseComposedImport(db,gamePayload,competingClass,composedView,randomUUID()),/multiclass_events.class_after/);
  assert.deepEqual(importRowCounts(db),previousCounts);
  assert.deepEqual(workspace(),previousWorkspace);
  assert.equal(activeSelection(db,composedView),undefined);
