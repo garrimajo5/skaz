@@ -5,6 +5,7 @@ import {AppError} from './state.mjs';
 import {readWizardBookSelections} from './multiclass-wizard-learning.mjs';
 import {legacyClassRow,retiredLegacySpellIds} from './multiclass-legacy-evidence.mjs';
 import {multiclassSpellSources} from './multiclass-spell-sources.mjs';
+import {bardMagicalSecretOrigin} from './class-bard-lore.mjs';
 
 const supportedClasses=new Set(['artificer','bard','cleric','druid','fighter','ranger','rogue','sorcerer','warlock','wizard']);
 const thirdCasterSchools={
@@ -122,17 +123,19 @@ const knowledgeTotals=(count,limit,unconfirmed)=>({
  count,limit,overLimit:count>limit?count-limit:count+unconfirmed>limit?null:0,
 });
 
-function rangerStudySources(graph,classKey){
+const sourceIdentity=(catalogId,sourceKey)=>JSON.stringify([catalogId,sourceKey]);
+
+function ordinaryStudySources(graph,classKey){
  const events=new Set(graph.events.filter(event=>event.classKey===classKey).map(event=>event.key));
  const known=new Set();
  for(const {eventKey,review} of graph.eventReviews??[]){
   if(!events.has(eventKey))continue;
   for(const group of review.classLearning??[]){
-   if(!['known-spells',spellReplacementKind].includes(group.kind))continue;
+   if(!['cantrips','known-spells',spellReplacementKind].includes(group.kind))continue;
    for(const choice of group.choices){
-    if(choice.reviewed&&choice.level>0&&choice.sourceKey===classLearnedSourceKey(eventKey)&&
+    if(choice.reviewed&&(choice.level===0)===(group.kind==='cantrips')&&choice.sourceKey===classLearnedSourceKey(eventKey)&&
       !choice.warnings.includes('already-known')){
-     known.add(JSON.stringify([choice.catalogId,choice.sourceKey]));
+     known.add(sourceIdentity(choice.catalogId,choice.sourceKey));
     }
    }
   }
@@ -140,14 +143,63 @@ function rangerStudySources(graph,classKey){
  return known;
 }
 
+function projectBardKnowledge({key:classKey,classId,level},spellSources,graph,legacy,spellbook){
+ const learned=ordinaryStudySources(graph,classKey);
+ const retired=legacy?retiredLegacySpellIds(graph,classKey):new Set();
+ const recorded=new Set((legacy?.spells??[]).filter(row=>!retired.has(row.catalogId)&&
+  [':known-spells',':cantrips'].some(suffix=>row.choiceId.endsWith(suffix))).map(row=>row.catalogId));
+ const cards=new Map(),explicit=new Set();
+ for(const {catalogId,sourceKey,spellLevel,classKey:owner,state} of spellSources){
+  if(owner!==classKey||!isOrdinaryClassSpellState(state))continue;
+  cards.set(catalogId,spellLevel);
+  if(learned.has(sourceIdentity(catalogId,sourceKey)))explicit.add(catalogId);
+ }
+ for(const {catalogId} of spellbook){
+  if(!cards.has(catalogId)&&(recorded.has(catalogId)||
+    !retired.has(catalogId)&&bardMagicalSecretOrigin(legacy,catalogId)?.secret.countsAgainstKnown)){
+   cards.set(catalogId,null);
+  }
+ }
+
+ // Without the old subclass ledger, a manual record may be a Lore or Spirits grant.
+ const possibleExtraGrant=level>=6&&(!legacy?.subclass||
+  legacy.subclass.id==='bard-lore'&&!legacy.lore?.secrets);
+ let spells=0,cantrips=0,unconfirmed=0,pendingSpells=0,pendingCantrips=0;
+ for(const [catalogId,circle] of cards){
+  const secret=retired.has(catalogId)?null:bardMagicalSecretOrigin(legacy,catalogId)?.secret;
+  if(secret?.countsAgainstKnown===false)continue;
+  const ordinary=explicit.has(catalogId)||recorded.has(catalogId);
+  const couldBeSecret=circle===0&&level>=10&&!ordinary;
+  const listProven=isReviewedBaseClassSpell(classId,catalogId);
+  if(circle==null||!secret&&!ordinary&&(!listProven||possibleExtraGrant||couldBeSecret)){
+   unconfirmed++;
+   if(circle!==0||couldBeSecret)pendingSpells++;
+   if(!secret&&(circle===0||circle==null))pendingCantrips++;
+  }else if(secret||circle>0){
+   spells++;
+  }else{
+   cantrips++;
+  }
+ }
+ const progression=classProgression(classId,level).progression;
+ return {classKey,spells:knowledgeTotals(spells,progression.spellsKnown,pendingSpells),
+  cantrips:knowledgeTotals(cantrips,progression.cantrips,pendingCantrips),unconfirmed};
+}
+
 export function projectSpellKnowledge(classes,spellSources,graph,{advancement:legacy,spellbook}){
  const knowledge=projectArchetypeKnowledge(classes,spellSources);
- for(const ranger of classes){
-  const {key:classKey,classId,level,confirmed}=ranger;
-  if(classId!=='ranger'||confirmed!==1||!Number.isSafeInteger(level)||level<1||level>20)continue;
+ const legacyKey=legacyClassRow(legacy,graph)?.key;
+ for(const row of classes){
+  const {key:classKey,classId,level,confirmed}=row;
+  if(confirmed!==1||!Number.isSafeInteger(level)||level<1||level>20)continue;
+  const linkedLegacy=legacyKey===classKey;
+  if(classId==='bard'){
+   knowledge.push(projectBardKnowledge(row,spellSources,graph,linkedLegacy?legacy:null,spellbook));
+   continue;
+  }
+  if(classId!=='ranger')continue;
 
-  const learned=rangerStudySources(graph,classKey);
-  const linkedLegacy=legacy?.classId==='ranger'&&legacyClassRow(legacy,graph)?.key===classKey;
+  const learned=ordinaryStudySources(graph,classKey);
   // A manual row can hide the equivalent projected source. The original study receipt still applies.
   const retired=linkedLegacy?retiredLegacySpellIds(graph,classKey):new Set();
   const legacyKnown=new Set(linkedLegacy?legacy.spells.filter(row=>
@@ -160,7 +212,7 @@ export function projectSpellKnowledge(classes,spellSources,graph,{advancement:le
      source.nativeSubclassPrepared||source.legacySubclassPrepared||source.legacySubclassStepPrepared)continue;
 
    const ordinarySource=source.legacyLearned?.kind==='known-spells'||legacyKnown.has(catalogId)||
-    learned.has(JSON.stringify([catalogId,sourceKey]));
+    learned.has(sourceIdentity(catalogId,sourceKey));
    const possibleBonus=(rangerBonusOverlap.get(catalogId)??Infinity)<=level&&
     !(hasLegacyHunter&&catalogId===feyReinforcementsSpell);
    if(spellLevel==null||!ordinarySource&&(!isReviewedBaseClassSpell(classId,catalogId)||possibleBonus))pending.add(catalogId);
