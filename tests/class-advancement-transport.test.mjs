@@ -326,6 +326,42 @@ test('Artillerist manual and standard previews validate the shared specialty fac
  f.api.destroy();
 });
 
+test('legacy subclass facts survive the reviewed plan, manual HP and historical receipt',async()=>{
+ const classKey='legacy-druid',selection={kind:'raise',classKey};
+ const reply=multiclassReply(selection);
+ const grants=[{catalogId:'srd51:2014:spell:create-food-and-water',level:3,threshold:5,
+  sourceKey:'class-legacy-subclass-v16-druid-5'}];
+ const legacySubclassSpells={subclassId:'druid-land',grants,unavailable:[
+  {catalogId:'srd51:2014:spell:protection-from-energy',level:3,threshold:5,reason:'spell-card-unconfirmed'},
+ ]};
+ Object.assign(reply.plan,{classId:'druid',classLevel:{before:4,after:5},characterLevel:{before:5,after:6},
+  spellChoices:{preparation:null,bookChoice:null,legacySubclassSpells}});
+ const f=fixture(async()=>Response.json(reply));
+ assert.deepEqual(await f.api.multiclassPlan(q.expectedRevision,selection),reply);
+ reply.plan.mode='manual';
+ reply.plan.reason='constitution-unconfirmed';
+ delete reply.plan.entry;
+ assert.deepEqual(await f.api.multiclassPlan(q.expectedRevision,selection),reply);
+
+ const value={...saved(),characterSheet:{level:6},multiclassProfile:{classes:[{key:classKey,classId:'druid',level:5}]},
+  multiclassRaise:{eventKey:q.mutationId,classKey,classLevel:5,characterLevel:6,
+   review:{hitPointMethod:'manual',choice:'manual',maximumBefore:38,maximumAfter:42,agreedWithGm:false,
+    abilityChanges:[],warnings:['constitution-unconfirmed'],legacySubclassSpells}}};
+ const g=fixture(async()=>Response.json(value));
+ const request=JSON.stringify({...q,version:1,classKey});
+ assert.deepEqual((await g.api.sendMulticlass(request,'raise')).multiclassRaise.review.legacySubclassSpells,legacySubclassSpells);
+
+ legacySubclassSpells.subclassId='cleric-life';
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,selection),/полный план/);
+ await assert.rejects(g.api.sendMulticlass(request,'raise'),/Повтори ту же команду/);
+ legacySubclassSpells.subclassId='druid-land';
+ grants[0].threshold=3;
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,selection),/полный план/);
+ await assert.rejects(g.api.sendMulticlass(request,'raise'),/Повтори ту же команду/);
+ f.api.destroy();
+ g.api.destroy();
+});
+
 test('Artificer specialty selection is part of the preview and write receipt',async()=>{
  const subclassId='artificer-artillerist',selection={...multiclassRaise,subclassId};
  const reply=multiclassReply(selection);

@@ -11,6 +11,7 @@ import { projectPactRitualGrants } from './multiclass-pact-rituals.mjs';
 import { projectArcanumGrants } from './multiclass-arcanum.mjs';
 import { firstReviewedEntry } from './multiclass-legacy-evidence.mjs';
 import { multiclassSpellSources } from './multiclass-prepared-origins.mjs';
+import { planLegacySubclassStep,projectLegacySubclassReconciliation } from './multiclass-subclass-progression.mjs';
 import { boundChannelDivinity,previewAttackAction2014,previewChannelDivinityClasses,previewUnarmoredDefenseSource } from './multiclass-combat-rules.mjs';
 
 export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph,{hpMethod,hpRoll,abilityIncreases,lookupSpell}={}) {
@@ -31,10 +32,15 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  const nextClasses=selected&&Number.isSafeInteger(selected.level)?
   classes.map(row=>row===selected?{...row,level:row.level+1,...(chosen?{subclassId:chosen.plan.selectedId}:{})}:row):classes;
  const subclasses=chosen?.origin?[...(graph.subclasses??[]),chosen.origin]:graph.subclasses;
- const specialty=selected&&planSpecialtyPreparation(snapshot,graph,{...graph,classes:nextClasses,subclasses},
-  (snapshot.characterSheet?.level??0)+1,lookupSpell);
- const levelsGranted=new Map(specialty?.review.grants.map(({catalogId,level})=>[catalogId,level]));
- const nextSpellSources=specialty?[...spellSources,...specialty.addSources.map(row=>({...row,spellLevel:levelsGranted.get(row.catalogId)}))]:spellSources;
+ const nextGraph={...graph,classes:nextClasses,subclasses};
+ const heroAfter=(snapshot.characterSheet?.level??0)+1;
+ const specialty=selected&&planSpecialtyPreparation(snapshot,graph,nextGraph,heroAfter,lookupSpell);
+ const legacyStep=selected&&planLegacySubclassStep(snapshot,nextGraph,{
+  classKey:selected.key,classBefore:selected.level,classAfter:selected.level+1,heroAfter,
+ },lookupSpell);
+ const granted=specialty??legacyStep;
+ const levelsGranted=new Map(granted?.review.grants.map(({catalogId,level})=>[catalogId,level]));
+ const nextSpellSources=granted?[...spellSources,...granted.addSources.map(row=>({...row,spellLevel:levelsGranted.get(row.catalogId)}))]:spellSources;
  const plan=previewMulticlassAdvancement({
   classes,characterLevel:snapshot.characterSheet?.level??null,
   baseAbilityScores:snapshot.characterStats?.abilities,selection,spellSources,nextSpellSources,hpMethod,hpRoll,abilityIncreases,
@@ -48,6 +54,11 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
   const specialtySpells=chosen?.origin?{...specialty.review,
    grants:specialty.review.grants.map(({sourceKey,...grant})=>grant)}:specialty.review;
   plan.spellChoices={preparation:null,bookChoice:null,...plan.spellChoices,specialtySpells};
+ }
+ if(legacyStep&&(plan.mode==='review'||plan.reason==='constitution-unconfirmed')){
+  if(plan.mode==='manual')Object.assign(plan,{classId:selected.classId,classKey:selected.key,
+   classLevel:{before:selected.level,after:selected.level+1}});
+  plan.spellChoices={preparation:null,bookChoice:null,...plan.spellChoices,legacySubclassSpells:legacyStep.review};
  }
  if(plan.spellChoices?.bookChoice&&lookupSpell) {
   plan.spellChoices.bookOptions=projectWizardBookOptions(snapshot,graph,plan,lookupSpell);
@@ -175,10 +186,11 @@ export function projectMulticlassProfile(graph,snapshot,lookupSpell) {
  const arcanumGrants=projectArcanumGrants(snapshot,classes);
  const subclassNotices=earlySubclassNotices(classes);
  const specialtyPreparation=projectSpecialtyReconciliation(snapshot,graph,lookupSpell);
+ const legacySubclassPreparation=projectLegacySubclassReconciliation(snapshot,graph,lookupSpell);
  return {classes:graph.classes,firstClassKey:graph.firstClassKey,entryTraining,
   spellSources:multiclassSpellSources(snapshot,graph),slotBindings:graph.slotBindings??[],features,
   ...(graph.subclasses?.length?{subclassOrigins:graph.subclasses}:{}),
   ...(subclassNotices.length?{subclassNotices}:{}),
-  ...(specialtyPreparation?{specialtyPreparation}:{}),
+  ...(specialtyPreparation?{specialtyPreparation}:{}),...(legacySubclassPreparation?{legacySubclassPreparation}:{}),
   ...(ritualGrants.length?{ritualGrants}:{}),...(arcanumGrants.length?{arcanumGrants}:{})};
 }

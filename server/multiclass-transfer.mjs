@@ -15,6 +15,8 @@ import { normalizeMulticlassSpellAgreements,usesSpellListAgreements } from './mu
 import { normalizeArcaneRecoveryHistory } from './multiclass-arcane-recovery.mjs';
 import { validateWizardLearningReview,wizardLearningWarnings,wizardLevelSourceKey } from './multiclass-wizard-learning.mjs';
 import { classLearnedSourceKey,validateClassLearningReview } from './multiclass-class-learning.mjs';
+import {isLegacySubclassStepKey,isReviewedLegacySubclassCard,recordedSubclassGrant,usesLegacySubclassSteps,
+ validateLegacySubclassStep} from './multiclass-subclass-progression.mjs';
 
 export const multiclassTransferApp='skaz-multiclass-transfer-draft';
 export const multiclassTransferMaxBytes=8*1024*1024;
@@ -86,9 +88,10 @@ export function validateMulticlassEventReview(review,feat,entryContext=null) {
  const withBook=Object.hasOwn(review??{},'book'),withClassLearning=Object.hasOwn(review??{},'classLearning');
  const withPreparedSpecialtySpells=Object.hasOwn(review??{},'specialtySpells');
  const withSpecialtyChoice=Object.hasOwn(review??{},'specialtyChoice');
+ const withLegacySubclassSpells=Object.hasOwn(review??{},'legacySubclassSpells');
  const fields=[...reviewFields,...(withEntry?['entry']:[]),...(withBook?['book']:[]),
   ...(withClassLearning?['classLearning']:[]),...(withPreparedSpecialtySpells?['specialtySpells']:[]),
-  ...(withSpecialtyChoice?['specialtyChoice']:[])];
+  ...(withSpecialtyChoice?['specialtyChoice']:[]),...(withLegacySubclassSpells?['legacySubclassSpells']:[])];
  if(!hasExactFields(review,fields)||
   !['fixed','roll','manual'].includes(review.hitPointMethod)||
   !['manual','abilities','feat'].includes(review.choice)||typeof review.agreedWithGm!=='boolean'||
@@ -140,6 +143,7 @@ export function validateMulticlassEventReview(review,feat,entryContext=null) {
  }
  if(withSpecialtyChoice)validateArtificerSpecialtyChoice(review.specialtyChoice,entryContext);
  if(withPreparedSpecialtySpells)validateSpecialtySpellReview(review.specialtySpells,{...entryContext,specialtyChoice:review.specialtyChoice});
+ if(withLegacySubclassSpells)validateLegacySubclassStep(review.legacySubclassSpells,entryContext);
 }
 
 export const reviewNeedsClassLearningFormat=review=>!!(review?.classLearning||review?.entry&&review.book);
@@ -219,6 +223,10 @@ function validateDraftCatalog(graph, entries, spellbook) {
   if(isSpecialtySpellOrigin(row,graph)&&(!owned.has(row.catalogId)||!isReviewedCatalogEntry(entry))){
    throw new Error('Missing or changed specialty spell card');
   }
+  if(isLegacySubclassStepKey(row.sourceKey)&&(!recordedSubclassGrant(graph,row)||
+    !owned.has(row.catalogId)||!isReviewedLegacySubclassCard(row.catalogId,entry))){
+   throw new Error('Missing or changed recorded subclass spell source');
+  }
  }
 }
 
@@ -271,6 +279,10 @@ export function normalizeDraftGraph(graph) {
      grants:review.specialtySpells.grants.map(row=>({...row})).sort((a,b)=>compareKey(a.catalogId,b.catalogId)),
      unavailable:review.specialtySpells.unavailable.map(row=>({...row})).sort((a,b)=>compareKey(a.catalogId,b.catalogId)),
     }}:{}),
+    ...(review.legacySubclassSpells?{legacySubclassSpells:{subclassId:review.legacySubclassSpells.subclassId,
+     grants:review.legacySubclassSpells.grants.map(row=>({...row})).sort((a,b)=>compareKey(a.catalogId,b.catalogId)),
+     unavailable:review.legacySubclassSpells.unavailable.map(row=>({...row})).sort((a,b)=>compareKey(a.catalogId,b.catalogId)),
+    }}:{}),
     ...(review.classLearning?{classLearning:review.classLearning.map(({kind,choices,warnings,replaces})=>({kind,
      choices:choices.map(choice=>({...choice,warnings:[...choice.warnings].sort()}))
       .sort((a,b)=>compareKey(a.catalogId,b.catalogId)),warnings:[...warnings],...(replaces?{replaces:{...replaces}}:{})}))
@@ -280,33 +292,35 @@ export function normalizeDraftGraph(graph) {
 }
 
 function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArtificerSpecialty=false,
- withArtificerStep=false,withExpandedSpecialtySpells=false}={}) {
- if([8,9,10,11,12,13,14,15].includes(file?.schemaVersion)) {
-  const spellListAgreements=file.schemaVersion===15;
+ withArtificerStep=false,withExpandedSpecialtySpells=false,withLegacySubclassSteps=false}={}) {
+ if([8,9,10,11,12,13,14,15,16].includes(file?.schemaVersion)) {
+  const spellListAgreements=file.schemaVersion===15,legacySubclassSteps=file.schemaVersion===16;
+  const canIncludeEarlierSpellHistory=spellListAgreements||legacySubclassSteps;
   const rawGraph=file.classGraph??{};
-  const expandedSpecialtySpells=file.schemaVersion===14||spellListAgreements&&usesExpandedSpecialtySpells(rawGraph);
-  const artificerStep=file.schemaVersion===13||(expandedSpecialtySpells||spellListAgreements)&&usesArtificerSpecialtyStep(rawGraph);
+  const expandedSpecialtySpells=file.schemaVersion===14||canIncludeEarlierSpellHistory&&usesExpandedSpecialtySpells(rawGraph);
+  const artificerStep=file.schemaVersion===13||(expandedSpecialtySpells||canIncludeEarlierSpellHistory)&&usesArtificerSpecialtyStep(rawGraph);
   const artificerSpecialty=file.schemaVersion===12||artificerStep||expandedSpecialtySpells||
-   spellListAgreements&&usesArtificerSpecialty(rawGraph);
+   canIncludeEarlierSpellHistory&&usesArtificerSpecialty(rawGraph);
   const reviews=rawGraph.eventReviews;
-  const classLearning=file.schemaVersion===11||(artificerSpecialty||spellListAgreements)&&
+  const classLearning=file.schemaVersion===11||(artificerSpecialty||canIncludeEarlierSpellHistory)&&
    Array.isArray(reviews)&&reviews.some(row=>reviewNeedsClassLearningFormat(row?.review));
   const hasAgreements=Object.hasOwn(file,'spellAgreements');
-  const hasRecovery=file.schemaVersion===10||(classLearning||artificerSpecialty||spellListAgreements)&&Object.hasOwn(file,'arcaneRecoveries');
+  const hasRecovery=file.schemaVersion===10||(classLearning||artificerSpecialty||canIncludeEarlierSpellHistory)&&Object.hasOwn(file,'arcaneRecoveries');
   const fields=['app','schemaVersion','classSchemaVersion','game','classGraph',
    ...(hasAgreements?['spellAgreements']:[]),...(hasRecovery?['arcaneRecoveries']:[])];
   if(!hasExactFields(file,fields)||file.schemaVersion===8&&!hasAgreements||
+    legacySubclassSteps&&file.classSchemaVersion!==7||
     ![1,2,3,4,5,6,7].includes(file.classSchemaVersion))throw new Error('Unsupported multiclass spell transfer');
   const {app,classSchemaVersion,game,classGraph}=file;
-  const learning=file.schemaVersion===9||(hasRecovery||classLearning||artificerSpecialty||spellListAgreements)&&Array.isArray(reviews)&&
+  const learning=file.schemaVersion===9||(hasRecovery||classLearning||artificerSpecialty||canIncludeEarlierSpellHistory)&&Array.isArray(reviews)&&
    reviews.some(row=>Object.hasOwn(row?.review??{},'book'));
   const parsed=verifyEnvelope({app,schemaVersion:classSchemaVersion,game,classGraph},{
    withLearning:learning,withClassLearning:classLearning,withArtificerSpecialty:artificerSpecialty,
-   withArtificerStep:artificerStep,withExpandedSpecialtySpells:expandedSpecialtySpells,
+   withArtificerStep:artificerStep,withExpandedSpecialtySpells:expandedSpecialtySpells,withLegacySubclassSteps:legacySubclassSteps,
   });
   const graph={...parsed.graph};
   if(hasAgreements)graph.spellAgreements=normalizeMulticlassSpellAgreements(file.spellAgreements,graph.spells);
-  if(usesSpellListAgreements(graph.spellAgreements)!==spellListAgreements){
+  if(!legacySubclassSteps&&usesSpellListAgreements(graph.spellAgreements)!==spellListAgreements){
    throw new Error('Prepared class-list agreements require draft v15');
   }
   if(hasRecovery)graph.arcaneRecoveries=normalizeArcaneRecoveryHistory(file.arcaneRecoveries,graph,parsed.game.characterSheet,
@@ -340,6 +354,7 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
  if(!withArtificerStep&&usesArtificerSpecialty(graph)!==withArtificerSpecialty)throw new Error('Artificer specialties require draft v12');
  if(usesArtificerSpecialtyStep(graph)!==withArtificerStep)throw new Error('Artificer specialty steps require draft v13');
  if(usesExpandedSpecialtySpells(graph)!==withExpandedSpecialtySpells)throw new Error('Expanded specialty spells require draft v14');
+ if(usesLegacySubclassSteps(graph)!==withLegacySubclassSteps)throw new Error('Legacy subclass spell steps require draft v16');
  const specialtySources=graph.spells.filter(row=>specialtySourceIdentity(row.sourceKey));
  if(specialtySources.some(row=>!withArtificerSpecialty||!isSpecialtySpellOrigin(row,graph))){
   throw new Error('Invalid specialty spell source');
@@ -454,7 +469,7 @@ export function multiclassTransferPackage(game,graph) {
  const {spellAgreements,arcaneRecoveries,...classGraph}=graph;
  const withLearning=graph.eventReviews?.some(({review})=>review.book);
  const withClassLearning=graph.eventReviews?.some(({review})=>reviewNeedsClassLearningFormat(review));
- const extendedVersion=usesSpellListAgreements(spellAgreements)?15:usesExpandedSpecialtySpells(graph)?14:
+ const extendedVersion=usesLegacySubclassSteps(graph)?16:usesSpellListAgreements(spellAgreements)?15:usesExpandedSpecialtySpells(graph)?14:
   usesArtificerSpecialtyStep(graph)?13:usesArtificerSpecialty(graph)?12:
   withClassLearning?11:arcaneRecoveries?.length?10:withLearning?9:spellAgreements?.length?8:null;
  const file=extendedVersion?

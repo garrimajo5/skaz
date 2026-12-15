@@ -116,7 +116,7 @@ export function previewClassSpellCastCosts({
   const {chosen, origin} = resolved;
   if (ritual) {
     const classRitual=isPactRitualOrigin(origin,chosen.classId)||chosen.classId==='bard'&&Boolean(origin.secret)||
-      origin.legacySubclassPrepared===true||isReviewedBaseClassSpell(chosen.classId,spellEntry.id);
+      origin.legacySubclassPrepared===true||origin.legacySubclassStepPrepared===true||isReviewedBaseClassSpell(chosen.classId,spellEntry.id);
     if (spellEntry.spell.ritual!==true||!classRitual) {
       return {mode:'manual',notice:'class-ritual-unconfirmed',options:[]};
     }
