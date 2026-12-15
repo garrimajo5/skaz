@@ -14,7 +14,7 @@ import { readEntrySelections,recordEntryTraining } from './multiclass-entry.mjs'
 import { normalizeMulticlassSpellAgreements,usesSpellListAgreements } from './multiclass-spell-settings.mjs';
 import { normalizeArcaneRecoveryHistory } from './multiclass-arcane-recovery.mjs';
 import { validateWizardLearningReview,wizardLearningWarnings,wizardLevelSourceKey } from './multiclass-wizard-learning.mjs';
-import { classLearnedSourceKey,usesThirdCasterCantripLearning,validateClassLearningReview } from './multiclass-class-learning.mjs';
+import { classLearnedSourceKey,usesThirdCasterCantripLearning,usesThirdCasterSpellLearning,validateClassLearningReview } from './multiclass-class-learning.mjs';
 import {validateLegacyLearnedReplacements} from './multiclass-spell-sources.mjs';
 import {isLegacySubclassStepKey,isReviewedLegacySubclassCard,recordedSubclassGrant,usesLegacySubclassSteps,
  validateLegacySubclassStep} from './multiclass-subclass-progression.mjs';
@@ -256,6 +256,17 @@ function validateEventReviews(graph,withEntry,withLearning,withClassLearning) {
 function validateDraftCatalog(graph, entries, spellbook) {
  const byId=new Map(entries.map(entry=>[entry.id,entry]));
  const owned=new Set(spellbook.map(row=>row.catalogId));
+ for(const {review} of graph.eventReviews??[]){
+  for(const {choices} of review.classLearning??[]){
+   for(const choice of choices){
+    const card=byId.get(choice.catalogId);
+    if(choice.school&&card&&isReviewedCatalogEntry(card)&&
+      (card.spell?.school!==choice.school||card.spell?.level!==choice.level)){
+     throw new Error('Recorded archetype spell school does not match the reviewed card');
+    }
+   }
+  }
+ }
  for(const {origin:{catalogId}} of graph.feats){
   if(catalogId===undefined)continue;
   const entry=byId.get(catalogId);
@@ -340,9 +351,10 @@ export function normalizeDraftGraph(graph) {
     ...(review.nativeLandChoice?{nativeLandChoice:readNativeLandChoice(review.nativeLandChoice)}:{}),
     ...(review.nativeLandCantrip?{nativeLandCantrip:normalizePreparedReview(review.nativeLandCantrip)}:{}),
     ...(review.nativeNaturalRecovery?{nativeNaturalRecovery:{...review.nativeNaturalRecovery}}:{}),
-    ...(review.classLearning?{classLearning:review.classLearning.map(({kind,choices,warnings,replaces})=>({kind,
+    ...(review.classLearning?{classLearning:review.classLearning.map(({kind,choices,warnings,replaces,schoolScope})=>({kind,
      choices:choices.map(choice=>({...choice,warnings:[...choice.warnings].sort()}))
-      .sort((a,b)=>compareKey(a.catalogId,b.catalogId)),warnings:[...warnings],...(replaces?{replaces:{...replaces}}:{})}))
+      .sort((a,b)=>compareKey(a.catalogId,b.catalogId)),warnings:[...warnings],...(replaces?{replaces:{...replaces}}:{}),
+     ...(schoolScope?{schoolScope}:{})}))
      .sort((a,b)=>compareKey(a.kind,b.kind))}:{})},
   })).sort((left,right)=>compareKey(left.eventKey,right.eventKey))}:{}),
  };
@@ -351,10 +363,11 @@ export function normalizeDraftGraph(graph) {
 function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArtificerSpecialty=false,
  withArtificerStep=false,withExpandedSpecialtySpells=false,withLegacySubclassSteps=false,withNativeSubclassSteps=false,
  withNativeLandSteps=false,withUnderdark=false,withNaturalRecovery=false,withFighterRogueChoices=false,
- withThirdCasterCantrips=false}={}) {
- if([8,9,10,11,12,13,14,15,16,17,18,19,20,21,22].includes(file?.schemaVersion)) {
+ withThirdCasterCantrips=false,withThirdCasterSpells=false}={}) {
+ if([8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23].includes(file?.schemaVersion)) {
   const rawGraph=file.classGraph??{};
-  const thirdCasterCantrips=file.schemaVersion===22;
+  const thirdCasterSpells=file.schemaVersion===23;
+  const thirdCasterCantrips=file.schemaVersion===22||thirdCasterSpells;
   const fighterRogueChoices=file.schemaVersion===21||thirdCasterCantrips;
   const naturalRecovery=file.schemaVersion===20||fighterRogueChoices&&
    (Object.hasOwn(file,'naturalRecoveries')||usesNativeNaturalRecovery(rawGraph));
@@ -388,7 +401,7 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
    withArtificerStep:artificerStep,withExpandedSpecialtySpells:expandedSpecialtySpells,
    withLegacySubclassSteps:legacySubclassSteps,withNativeSubclassSteps:nativeSubclassSteps,withNativeLandSteps:nativeLandSteps,
    withUnderdark:underdark,withNaturalRecovery:naturalRecovery,withFighterRogueChoices:fighterRogueChoices,
-   withThirdCasterCantrips:thirdCasterCantrips,
+   withThirdCasterCantrips:thirdCasterCantrips,withThirdCasterSpells:thirdCasterSpells,
   });
   const graph={...parsed.graph};
   if(hasAgreements)graph.spellAgreements=normalizeMulticlassSpellAgreements(file.spellAgreements,graph.spells);
@@ -439,7 +452,10 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
   throw new Error('Reviewed Fighter and Rogue subclass choices require draft v21 or later');
  }
  if(usesThirdCasterCantripLearning(graph)!==withThirdCasterCantrips){
-  throw new Error('Recorded archetype cantrip learning requires draft v22');
+  throw new Error('Recorded archetype learning requires draft v22 or later');
+ }
+ if(usesThirdCasterSpellLearning(graph)!==withThirdCasterSpells){
+  throw new Error('Recorded archetype spell schools require draft v23');
  }
  const specialtySources=graph.spells.filter(row=>specialtySourceIdentity(row.sourceKey));
  if(specialtySources.some(row=>!withArtificerSpecialty||!isSpecialtySpellOrigin(row,graph))){
@@ -559,7 +575,7 @@ export function multiclassTransferPackage(game,graph) {
  const {spellAgreements,arcaneRecoveries,naturalRecoveries,...classGraph}=graph;
  const withLearning=graph.eventReviews?.some(({review})=>review.book);
  const withClassLearning=graph.eventReviews?.some(({review})=>reviewNeedsClassLearningFormat(review));
- const extendedVersion=usesThirdCasterCantripLearning(graph)?22:usesReviewedFighterRogueChoices(graph)?21:
+ const extendedVersion=usesThirdCasterSpellLearning(graph)?23:usesThirdCasterCantripLearning(graph)?22:usesReviewedFighterRogueChoices(graph)?21:
   usesNativeNaturalRecovery(graph)||naturalRecoveries?.length?20:
   usesNativeUnderdark(graph)?19:usesNativeLandSteps(graph)?18:usesNativeSubclassSteps(graph)?17:usesLegacySubclassSteps(graph)?16:usesSpellListAgreements(spellAgreements)?15:usesExpandedSpecialtySpells(graph)?14:
   usesArtificerSpecialtyStep(graph)?13:usesArtificerSpecialty(graph)?12:
