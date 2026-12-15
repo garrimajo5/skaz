@@ -1,7 +1,7 @@
 import { isReviewedBaseClassSpell, isReviewedCatalogEntry } from './catalog.mjs';
 import { resolveClassSpellOrigin } from './multiclass-spell-origin.mjs';
 import { isPactRitualOrigin } from './multiclass-pact-rituals.mjs';
-import { classPreparesSpells, classSpellcastingFacts, independentPactPool, previewSpellcastingLevels } from './multiclass-spellcasting.mjs';
+import { classPreparesSpells, classSpellcastingFacts, independentPactPool, isOrdinaryClassSpellState, previewSpellcastingLevels } from './multiclass-spellcasting.mjs';
 
 function slot(pool, circle, maximum, rest, knownRemaining) {
   const valid = Number.isSafeInteger(knownRemaining) && knownRemaining >= 0 && knownRemaining <= maximum;
@@ -20,7 +20,7 @@ export function previewMulticlassCastSlots({classes, spell, remaining}) {
   if (!Number.isSafeInteger(spell?.circle) || spell.circle < 0 || spell.circle > 9) {
     return manual('spell-circle-unconfirmed');
   }
-  if (typeof spell.classId !== 'string' || !['known', 'prepared', 'always-prepared'].includes(spell.state)) {
+  if (typeof spell.classId !== 'string' || !isOrdinaryClassSpellState(spell.state)) {
     return manual('castable-class-source-unconfirmed');
   }
   if (spell.circle === 0) {

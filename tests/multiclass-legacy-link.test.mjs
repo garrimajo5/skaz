@@ -2744,6 +2744,154 @@ test('existing third-caster spell sources share school advice with the protected
  assert.equal(withStaleAgreement.schemaVersion,24);
  const restoredStale=view.importActive(mutation(view,{destination:'new-campaign',file:withStaleAgreement}));
  assert.equal(restoredStale.multiclassProfile.spellAgreements[0].applies,false);
+ const renewed=view.saveMulticlassSpellSource(mutation(view,{
+  ...settings(shield,rogue,{sourceKey,state:'prepared',agreement}),characterId:restoredStale.context.characterId,
+ }));
+ const newScope=renewed.multiclassProfile.spellAgreements[0].scope;
+ assert.deepEqual(newScope.codes,[schoolWarning]);
+ assert.equal(newScope.archetypeClassId,'rogue');
+ assert.equal(renewed.multiclassProfile.spellAgreements[0].applies,true);
+ const schoolOnly=view.exportActive('with-multiclass');
+ assert.equal(schoolOnly.schemaVersion,25);
+ assert.throws(()=>parseMulticlassTransfer({...schoolOnly,schemaVersion:24}),/require draft v25/);
+});
+
+test('archetype list advice follows the same source through study, editing, casting and transfer',async t=>{
+ const fixture=nativeSubclassFixture(t);
+ const {view,db,characterId}=fixture;
+ const {call,transport}=await nativeSubclassTransport(t,fixture);
+ const fighter='profile-fighter',rogue='profile-rogue',cleric='profile-cleric';
+ const healing='srd51:2014:spell:healing-word',thaumaturgy='srd51:2014:spell:thaumaturgy';
+ const shield='srd51:2014:spell:shield',mageHand='srd51:2014:spell:mage-hand';
+ const list='class-list-unconfirmed',school='outside-archetype-schools';
+ const shared={id:'shared-first',name:'Общие',current:3,max:4};
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'fighter/rogue/cleric',level:8,counters:[shared]}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'fighter',classes:[
+  {classId:'fighter',level:3,subclassId:'fighter-eldritch-knight'},{classId:'rogue',level:2},{classId:'cleric',level:3},
+ ]}));
+ view.bindMulticlassSlot(mutation(view,{version:1,characterId,pool:'shared',circle:1,counterId:shared.id}));
+ const headers={'Content-Type':'application/json','X-Skaz-View':windowName,'X-Skaz-Identity':player,'X-Skaz-Client':'local-v1'};
+ const json=async response=>{
+  assert.equal(response.status,200,await response.clone().text());
+  return response.json();
+ };
+ const settings=(catalogId,classKey,extra={})=>mutation(view,{version:1,characterId,catalogId,classKey,
+  sourceKey:null,state:'known',...extra});
+ const write=async body=>json(await call('/api/class-advancement/multiclass-spell-source',{
+  method:'POST',headers,body:JSON.stringify(body),
+ }));
+ const quote=async (catalogId,sourceKey)=>json(await call('/api/resources/multiclass-cast?'+new URLSearchParams({
+  version:'1',characterId,expectedRevision:String(view.read().revision),catalogId,sourceKey,
+ }),{headers}));
+ const codes=(snapshot,catalogId,sourceKey)=>snapshot.multiclassProfile.spellWarnings
+  .find(row=>row.catalogId===catalogId&&row.sourceKey===sourceKey)?.codes;
+ const prepared=await write(settings(healing,cleric,{state:'prepared'}));
+ const clericSource=prepared.multiclassSpellSource.sourceKey;
+ const knightSaved=await write(settings(healing,fighter));
+ const fighterSource=knightSaved.multiclassSpellSource.sourceKey;
+ assert.deepEqual(codes(knightSaved,healing,fighterSource),[list]);
+ assert.deepEqual((await quote(healing,fighterSource)).sourceWarnings,[list]);
+ for(const state of ['prepared','always-prepared']){
+  const edited=await write(settings(healing,fighter,{sourceKey:fighterSource,state}));
+  assert.deepEqual(codes(edited,healing,fighterSource),[list]);
+  const cast=await quote(healing,fighterSource);
+  assert.equal(cast.plan.mode,'slots');
+  assert.deepEqual(cast.sourceWarnings,[list]);
+ }
+ assert.equal((await quote(healing,clericSource)).sourceWarnings,undefined);
+
+ const level=raiseRequest(view,{classKey:rogue,subclassId:'rogue-arcane-trickster',choice:{kind:'manual'},spellSelections:{
+  cantrips:[mageHand,thaumaturgy,'srd51:2014:spell:light'],
+  'known-spells':[healing,'srd51:2014:spell:charm-person'],
+  'unrestricted-spells':[shield],
+ }});
+ const advanced=await transport.sendMulticlass(JSON.stringify(level),'raise');
+ const chosen=advanced.multiclassRaise.review.classLearning.flatMap(group=>group.choices);
+ const rogueHealing=chosen.find(row=>row.catalogId===healing);
+ const rogueCantrip=chosen.find(row=>row.catalogId===thaumaturgy);
+ const free=chosen.find(row=>row.catalogId===shield);
+ assert.deepEqual(rogueHealing.warnings,[list,school]);
+ assert.deepEqual(rogueCantrip.warnings,[list]);
+ assert.deepEqual(free.warnings,[]);
+ assert.deepEqual(codes(advanced,healing,rogueHealing.sourceKey),[list,school]);
+ assert.deepEqual(codes(advanced,thaumaturgy,rogueCantrip.sourceKey),[list]);
+ assert.equal(codes(advanced,shield,free.sourceKey),undefined);
+ assert.equal((await quote(shield,free.sourceKey)).sourceWarnings,undefined);
+ const cantrip=await quote(thaumaturgy,rogueCantrip.sourceKey);
+ assert.equal(cantrip.plan.mode,'cantrip');
+ assert.deepEqual(cantrip.sourceWarnings,[list]);
+ const before=await quote(healing,rogueHealing.sourceKey);
+ assert.deepEqual(before.sourceWarnings,[list,school]);
+ assert.equal(before.sourceWarningAccepted,false);
+ assert.equal(before.source.classKey,rogue);
+ assert.equal(view.exportActive('with-multiclass').schemaVersion,23);
+
+ const cost=before.plan.options.find(row=>row.counterId===shared.id).cost;
+ const snapshot=view.read(),command=Casting.prepare(snapshot,healing,cost);
+ const applied=await json(await call('/api/resources/change',{method:'POST',headers,body:JSON.stringify(
+  mutation(view,{context:snapshot.context,resource:{kind:'cast',operation:'cast',command,classSource:rogueHealing.sourceKey},
+   delta:1,before:command.before,maximum:command.maximum})
+ )}));
+ assert.equal(applied.characterSheet.counters.find(row=>row.id===shared.id).current,2);
+ assert.equal(applied.resourceReceipt.castingOrigin.source.classKey,rogue);
+
+ const agreement={note:'Разрешено мастером вымышленной игры'};
+ const request=settings(healing,rogue,{sourceKey:rogueHealing.sourceKey,agreement});
+ const agreed=await write(request);
+ assert.equal(agreed.multiclassProfile.spellAgreements[0].applies,true);
+ assert.deepEqual(agreed.multiclassProfile.spellAgreements[0].scope.codes,[list,school]);
+ assert.equal(agreed.multiclassProfile.spellAgreements[0].scope.archetypeClassId,'rogue');
+ assert.equal((await quote(healing,rogueHealing.sourceKey)).sourceWarningAccepted,true);
+ assert.equal((await write(request)).replayed,true);
+ assert.equal(marker(db).version,39);
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,25);
+ assert.throws(()=>parseMulticlassTransfer({...file,schemaVersion:24}),/require draft v25/);
+ const forged=structuredClone(file);
+ forged.spellAgreements[0].sourceKey=clericSource;
+ forged.spellAgreements[0].agreement.scope.classKey=cleric;
+ delete forged.spellAgreements[0].agreement.scope.school;
+ forged.spellAgreements[0].agreement.scope.codes=[list];
+ assert.throws(()=>parseMulticlassTransfer(forged),/Invalid spell agreement conditions/);
+
+ const older=structuredClone(file);
+ older.schemaVersion=24;
+ older.spellAgreements[0].agreement.scope.codes=[school];
+ delete older.spellAgreements[0].agreement.scope.archetypeClassId;
+ const olderRestored=view.importActive(mutation(view,{destination:'new-campaign',file:older}));
+ assert.equal(olderRestored.multiclassProfile.spellAgreements[0].applies,false);
+ assert.deepEqual(codes(olderRestored,healing,rogueHealing.sourceKey),[list,school]);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(restored.multiclassProfile.spellAgreements,agreed.multiclassProfile.spellAgreements);
+ assert.deepEqual(codes(restored,healing,rogueHealing.sourceKey),[list,school]);
+ assert.deepEqual(codes(restored,healing,fighterSource),[list]);
+});
+
+test('manually known archetype cantrips can transfer a class-list agreement without school or learning history',t=>{
+ const {view,db,characterId}=nativeSubclassFixture(t);
+ const fighter='profile-fighter',catalogId='srd51:2014:spell:thaumaturgy';
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'wizard/fighter',level:6,counters:[]}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'wizard',classes:[
+  {classId:'wizard',level:3},{classId:'fighter',level:3,subclassId:'fighter-eldritch-knight'},
+ ]}));
+ const source=view.saveMulticlassSpellSource(mutation(view,{version:1,characterId,catalogId,classKey:fighter,
+  sourceKey:null,state:'known',agreement:{note:'Ручной заговор'}}));
+ const sourceKey=source.multiclassSpellSource.sourceKey;
+ const file=view.exportActive('with-multiclass');
+ const scope=file.spellAgreements[0].agreement.scope;
+ assert.equal(file.schemaVersion,25);
+ assert.equal(marker(db).version,39);
+ assert.deepEqual(scope.codes,['class-list-unconfirmed']);
+ assert.equal(scope.spellLevel,0);
+ assert.equal(scope.school,undefined);
+ assert.equal(scope.archetypeClassId,'fighter');
+ assert.equal(file.classGraph.eventReviews,undefined);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ const preview=view.multiclassCastPlan({version:1,characterId:restored.context.characterId,
+  expectedRevision:restored.revision,catalogId,sourceKey});
+ assert.equal(preview.plan.mode,'cantrip');
+ assert.deepEqual(preview.sourceWarnings,['class-list-unconfirmed']);
+ assert.equal(preview.sourceWarningAccepted,true);
 });
 
 test('school replacement preserves manual exceptions without inferring an unrestricted origin',async t=>{

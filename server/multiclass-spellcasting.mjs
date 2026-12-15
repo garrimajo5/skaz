@@ -7,6 +7,7 @@ const preparedClasses=new Set(['wizard','cleric','druid','paladin','artificer'])
 const wizardSpellList=new Set(spellChoiceOptions('wizard',20,'spellbook-spells').map(row=>row.spellId));
 
 export const classPreparesSpells=classId=>preparedClasses.has(classId);
+export const isOrdinaryClassSpellState=state=>['known','prepared','always-prepared'].includes(state);
 export const isReviewedWizardBookSpell=catalogId=>wizardSpellList.has(catalogId);
 const subclassRules = {
  fighter:{thirdCaster:'fighter-eldritch-knight',nonCasters:['fighter-champion','fighter-battle-master']},
