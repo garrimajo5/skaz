@@ -258,6 +258,22 @@ test('multiclass writes repeat exact input and acknowledge only the requested cl
  }
 });
 
+test('manual HP can present Wizard book choices even when no automatic spellcasting preview is available',async()=>{
+ const selection={kind:'raise',classKey:'profile-wizard'};
+ const reply={...multiclassReply(selection),plan:{mode:'manual',reason:'constitution-unconfirmed',classId:'wizard',
+  classKey:selection.classKey,classLevel:{before:6,after:7},
+  spellChoices:{preparation:null,bookChoice:{id:'wizard:7:spellbook-spells',kind:'spellbook-spells',count:2,
+   maximumCircle:4,required:true},bookOptions:{scope:'srd51',options:[],missing:8}}}};
+ const readable=fixture(async()=>Response.json(reply));
+ assert.deepEqual(await readable.api.multiclassPlan(q.expectedRevision,selection),reply);
+ readable.api.destroy();
+ const incomplete=structuredClone(reply);
+ delete incomplete.plan.spellChoices.bookOptions;
+ const rejected=fixture(async()=>Response.json(incomplete));
+ await assert.rejects(rejected.api.multiclassPlan(q.expectedRevision,selection),/план/iu);
+ rejected.api.destroy();
+});
+
 test('Wizard book receipt must confirm the complete requested selection',async()=>{
  const catalogId='srd51:2014:spell:shield',classKey='profile-wizard';
  const input=JSON.stringify({...q,version:1,classKey,bookSelections:[catalogId]});

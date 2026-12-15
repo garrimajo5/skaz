@@ -18,7 +18,7 @@ const SkazClassAdvancementTransport=(()=>{
  }
  function usableBookOptions(group,choice,plan) {
   if(choice===null)return group===undefined;
-  const circle=plan.spellcasting.after?.classCircles.wizard;
+  const circle=plan.spellcasting?.after?.classCircles?.wizard;
   return plan.classId==='wizard'&&choice.kind==='spellbook-spells'&&
    choice.id==='wizard:'+plan.classLevel.after+':spellbook-spells'&&
    group?.scope==='srd51'&&boundedInteger(choice.maximumCircle,1,9)&&

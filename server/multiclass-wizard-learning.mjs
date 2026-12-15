@@ -12,6 +12,14 @@ const verifiedList=new Set(spellChoiceOptions('wizard',20,'spellbook-spells').ma
 
 export const wizardLevelSourceKey=eventKey=>'level-book-'+eventKey;
 
+export function wizardLearningWarnings(card,maximumCircle) {
+ if(!isReviewedCatalogEntry(card))return ['spell-card-unconfirmed'];
+ const warnings=[];
+ if(!verifiedList.has(card.id))warnings.push('class-list-unconfirmed');
+ if(maximumCircle!==null&&card.spell.level>maximumCircle)warnings.push('above-own-class-circle');
+ return warnings;
+}
+
 export function readWizardBookSelections(value) {
  if(!Array.isArray(value)||value.length>8||new Set(value).size!==value.length||!value.every(catalogId)) {
   throw new AppError(422,'Выбери разные заклинания для книги Волшебника');
@@ -34,13 +42,10 @@ export function prepareWizardLearning({current,graph,row,event,selection,bookCho
   }
   const trusted=isReviewedCatalogEntry(card);
   if(!saved.has(catalogId)&&!trusted)throw new AppError(404,'Проверенное заклинание не найдено');
-  const warnings=[];
-  if(existing||legacySpells.has(catalogId))warnings.push('already-in-book');
-  if(!trusted)warnings.push('spell-card-unconfirmed');
-  else {
-   if(!verifiedList.has(catalogId))warnings.push('class-list-unconfirmed');
-   if(maximumCircle!==null&&card.spell.level>maximumCircle)warnings.push('above-own-class-circle');
-  }
+  const warnings=[
+   ...(existing||legacySpells.has(catalogId)?['already-in-book']:[]),
+   ...wizardLearningWarnings(card,maximumCircle),
+  ];
   const sourceKey=existing?.sourceKey??wizardLevelSourceKey(event.key);
   if(!existing){
    if(graph.spells.some(source=>source.catalogId===catalogId&&source.sourceKey===sourceKey)) {

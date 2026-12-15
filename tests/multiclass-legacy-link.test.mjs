@@ -1151,6 +1151,12 @@ test('protected Wizard learning is atomic, keeps other classes and transfers its
  const missing=structuredClone(file);
  missing.game.spellbook=missing.game.spellbook.filter(row=>row.catalogId!==door);
  assert.throws(()=>parseMulticlassTransfer(missing),{status:422});
+ const incoherent=structuredClone(file);
+ incoherent.game.characterSheet.level=30;
+ assert.throws(()=>parseMulticlassTransfer(incoherent),/character sheet level/);
+ const erasedWarning=structuredClone(file);
+ erasedWarning.classGraph.eventReviews.find(row=>row.eventKey===special.mutationId).review.book.choices[0].warnings=[];
+ assert.throws(()=>parseMulticlassTransfer(erasedWarning),/warnings do not match/);
  const withoutAgreements={...file};
  delete withoutAgreements.spellAgreements;
  assert.equal(parseMulticlassTransfer(withoutAgreements).graph.spellAgreements,undefined);

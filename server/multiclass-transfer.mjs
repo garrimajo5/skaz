@@ -10,7 +10,7 @@ import { validateAdvancementSnapshot } from './class-advancement.mjs';
 import { firstReviewedEntry,isLegacyClassSplit,sheetForLegacyEvidence,validateLegacyEvidence } from './multiclass-legacy-evidence.mjs';
 import { readEntrySelections,recordEntryTraining } from './multiclass-entry.mjs';
 import { normalizeMulticlassSpellAgreements } from './multiclass-spell-settings.mjs';
-import { validateWizardLearningReview,wizardLevelSourceKey } from './multiclass-wizard-learning.mjs';
+import { validateWizardLearningReview,wizardLearningWarnings,wizardLevelSourceKey } from './multiclass-wizard-learning.mjs';
 
 export const multiclassTransferApp='skaz-multiclass-transfer-draft';
 export const multiclassTransferMaxBytes=8*1024*1024;
@@ -273,13 +273,29 @@ function verifyEnvelope(file,withLearning=false) {
  }
  validateEventReviews(graph,withEntry,withLearning);
  if(withLearning){
-  const reviewed=new Set(graph.eventReviews.filter(({review})=>review.book).map(({eventKey})=>eventKey));
-  if(graph.events.some(event=>reviewed.has(event.key)&&event.heroAfter>game.characterSheet?.level)||!game.characterSheet) {
+  const levels=new Map(graph.classes.map(row=>[row.key,row.confirmed===1&&row.classId?row.level:null]));
+  const total=[...levels.values()].reduce((sum,level)=>sum+(level??NaN),0);
+  if(!Number.isSafeInteger(total)||total!==game.characterSheet?.level||
+    graph.events.some(event=>event.classAfter>levels.get(event.classKey)||event.heroAfter>total)) {
    throw new Error('Wizard learning does not match the character sheet level');
   }
+  for(const key of levels.keys()){
+   const steps=graph.events.filter(event=>event.classKey===key).sort((a,b)=>a.classAfter-b.classAfter);
+   if(steps.some((event,index)=>index>0&&event.heroAfter<=steps[index-1].heroAfter)) {
+    throw new Error('Wizard learning has out-of-order class levels');
+   }
+  }
   const bookIds=new Set(game.spellbook.map(row=>row.catalogId));
-  if(graph.eventReviews.some(({review})=>review.book?.choices.some(choice=>!bookIds.has(choice.catalogId)))) {
-   throw new Error('Missing spellbook card for Wizard learning');
+  const entries=new Map(game.entries.map(entry=>[entry.id,entry]));
+  for(const {review:{book}} of graph.eventReviews){
+   if(!book)continue;
+   for(const choice of book.choices){
+    if(!bookIds.has(choice.catalogId))throw new Error('Missing spellbook card for Wizard learning');
+    const warnings=choice.warnings.filter(warning=>warning!=='already-in-book').sort();
+    if(!isDeepStrictEqual(warnings,wizardLearningWarnings(entries.get(choice.catalogId),book.maximumCircle).sort())) {
+     throw new Error('Wizard learning warnings do not match the spell card');
+    }
+   }
   }
  }
  validateSlotBindings(graph.slotBindings??[],game.characterSheet);
