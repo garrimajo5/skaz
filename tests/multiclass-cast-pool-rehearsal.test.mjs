@@ -65,7 +65,8 @@ test('confirmed Pact slots survive an unknown archetype only with a verified cla
   assert.equal(offered.notice,null);
   assert.deepEqual(offered.options.map(({pool,circle})=>[pool,circle]),[['pact',2]]);
   for(const rows of [
-    [...both,confirmed('',3)],[...both,confirmed('custom-class',3)],[...both,confirmed('Воин',3)],
+    [...both,{confirmed:1,level:3}],[...both,confirmed(null,3)],[...both,confirmed('',3)],
+    [...both,confirmed('custom-class',3)],[...both,confirmed('Воин',3)],
     [...both,{...confirmed('fighter',3),confirmed:0}],[...both,confirmed('fighter',null)],
     [...both,confirmed('wizard',1)],[...both,confirmed('fighter',16)],
   ]){

@@ -72,7 +72,8 @@ export function classSpellcastingCircle(rules){
 
 export function haveConfirmedSpellcastingLevels(classes){
  return Array.isArray(classes)&&classes.length>0&&classes.length<=13&&
-  [...classes].every(row=>row?.confirmed===1&&recognizedSheetClass(row.classId)?.slug===row.classId&&
+  [...classes].every(row=>row?.confirmed===1&&typeof row.classId==='string'&&
+    recognizedSheetClass(row.classId)?.slug===row.classId&&
     Number.isSafeInteger(row.level)&&row.level>=1&&row.level<=20)&&
   new Set(classes.map(row=>row.classId)).size===classes.length&&
   classes.reduce((sum,row)=>sum+row.level,0)<=20;
