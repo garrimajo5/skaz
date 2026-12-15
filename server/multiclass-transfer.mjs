@@ -334,10 +334,11 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
  if(!withArtificerStep&&usesArtificerSpecialty(graph)!==withArtificerSpecialty)throw new Error('Artificer specialties require draft v12');
  if(usesArtificerSpecialtyStep(graph)!==withArtificerStep)throw new Error('Artificer specialty steps require draft v13');
  if(usesExpandedSpecialtySpells(graph)!==withExpandedSpecialtySpells)throw new Error('Expanded specialty spells require draft v14');
- if(graph.spells.some(row=>specialtySourceIdentity(row.sourceKey)&&
-   (!withArtificerSpecialty||!isSpecialtySpellOrigin(row,graph)))){
+ const specialtySources=graph.spells.filter(row=>specialtySourceIdentity(row.sourceKey));
+ if(specialtySources.some(row=>!withArtificerSpecialty||!isSpecialtySpellOrigin(row,graph))){
   throw new Error('Invalid specialty spell source');
  }
+ uniqueKeys(specialtySources,row=>JSON.stringify([row.classKey,row.catalogId]),'specialty spell source');
  if(file.schemaVersion<3&&graph.spells.some(row=>row.state==='known'))
   throw new Error('Known spell sources require draft v3');
  if(file.schemaVersion===4&&!graph.slotBindings.length)throw new Error('No slot bindings in draft v4');

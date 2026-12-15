@@ -1279,6 +1279,9 @@ test('an available specialty card can be explicitly reconciled without rewriting
  const forged=structuredClone(file);
  forged.classGraph.spells.find(row=>row.sourceKey===receipt.sourceKey).catalogId=ray;
  assert.throws(()=>parseMulticlassTransfer(forged),/Invalid specialty spell source/);
+ const duplicate=structuredClone(file);
+ duplicate.classGraph.spells.push({catalogId:shield,classKey,state:'always-prepared',sourceKey:receipt.sourceKey});
+ assert.throws(()=>parseMulticlassTransfer(duplicate),/Duplicate specialty spell source/);
  const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
  assert.deepEqual(restored.multiclassProfile.spellSources,saved.multiclassProfile.spellSources);
 });
