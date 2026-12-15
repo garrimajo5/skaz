@@ -16,7 +16,7 @@ import {validateMulticlassLegacyLink,buildLegacyMulticlassGraph,legacyMulticlass
 import {validateMulticlassRaise,buildMulticlassRaise} from './multiclass-raise.mjs';
 import {validateMulticlassEnter,buildMulticlassEnter} from './multiclass-enter.mjs';
 import {firstReviewedEntry,sheetForLegacyEvidence} from './multiclass-legacy-evidence.mjs';
-import {projectMulticlassCast,verifyMulticlassCast} from './multiclass-casting.mjs';
+import {projectMulticlassCast,verifyArcanumCounterChoice,verifyMulticlassCast} from './multiclass-casting.mjs';
 import {projectMulticlassArmorClass} from './multiclass-armor-class.mjs';
 import {projectMulticlassRest,validateMulticlassRest,restCharacterSheet,multiclassRestReceipt} from './multiclass-rest.mjs';
 import {applyArcaneRecovery,arcaneRecoveryHistoryLimit} from './multiclass-arcane-recovery.mjs';
@@ -395,6 +395,10 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         if(resource.kind==='cast'&&Object.hasOwn(resource,'classSource')) {
           if(!multiclassWrites||!userId)throw new AppError(403,'Подтверждённое сотворение мультикласса недоступно');
           verified=verifyMulticlassCast(current,readMulticlassGraph(db,current.context.characterId),resource);
+        }else if(resource.kind==='cast'&&resource.command?.cost?.kind==='counter'&&
+          (resource.arcanumException||current.advancement?.classId==='warlock'&&multiclassWrites&&userId)){
+          if(!multiclassWrites||!userId)throw new AppError(403,'Подтверждённое сотворение мультикласса недоступно');
+          verifyArcanumCounterChoice(current,readMulticlassGraph(db,current.context.characterId),resource);
         }
         const castingOrigin=verified?.origin;
         const result=applyResourceCommand(db,current,payload,request.mutationId,next=>writeEntities(db,next,viewId),verified);

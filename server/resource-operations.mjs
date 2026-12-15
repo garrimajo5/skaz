@@ -17,7 +17,7 @@ export function validateResourceCommand(input){
  if(Object.hasOwn(input,'targetMutationId')&&(!id(input.targetMutationId)||input.targetMutationId===input.mutationId))fail('Неверная цель отмены');
  const r=input.resource;
  if(!r||!['cast','health','hp','slot','inspiration','counter','charges','note'].includes(r.kind))fail('Неизвестный ресурс');
- const keys=r.kind==='note'?['kind','text','at','time']:r.kind==='cast'?['kind','operation',r.operation==='restore'?'receipt':'command',...(r.operation==='cast'&&Object.hasOwn(r,'classSource')?['classSource']:[]),...(r.operation==='cast'&&Object.hasOwn(r,'ritualGrant')?['ritualGrant']:[]),...(r.operation==='cast'&&Object.hasOwn(r,'bookInHand')?['bookInHand']:[])]:r.kind==='health'?['kind','operation','temporaryBefore','concentrationBefore',...(Object.hasOwn(r,'checksBefore')?['checksBefore']:[]),...(Object.hasOwn(r,'deathBefore')?['deathBefore']:[]),...(['pass','fail'].includes(r.operation)?['checkId']:[]),...(r.operation==='restore'?['hpAfter','tempAfter','concentrationAfter',...(Object.hasOwn(r,'checksBefore')?['checksAfter']:[]),...(Object.hasOwn(r,'deathBefore')?['deathAfter']:[])]:[])]:r.kind==='slot'?['kind','level']:r.kind==='counter'?['kind','counterId']:r.kind==='charges'?['kind','catalogId','unit',...(Object.hasOwn(r,'agreement')?['agreement']:[])]:['kind'];
+ const keys=r.kind==='note'?['kind','text','at','time']:r.kind==='cast'?['kind','operation',r.operation==='restore'?'receipt':'command',...(r.operation==='cast'&&Object.hasOwn(r,'classSource')?['classSource']:[]),...(r.operation==='cast'&&Object.hasOwn(r,'ritualGrant')?['ritualGrant']:[]),...(r.operation==='cast'&&Object.hasOwn(r,'bookInHand')?['bookInHand']:[]),...(r.operation==='cast'&&Object.hasOwn(r,'arcanum')?['arcanum']:[]),...(r.operation==='cast'&&Object.hasOwn(r,'arcanumException')?['arcanumException']:[])]:r.kind==='health'?['kind','operation','temporaryBefore','concentrationBefore',...(Object.hasOwn(r,'checksBefore')?['checksBefore']:[]),...(Object.hasOwn(r,'deathBefore')?['deathBefore']:[]),...(['pass','fail'].includes(r.operation)?['checkId']:[]),...(r.operation==='restore'?['hpAfter','tempAfter','concentrationAfter',...(Object.hasOwn(r,'checksBefore')?['checksAfter']:[]),...(Object.hasOwn(r,'deathBefore')?['deathAfter']:[])]:[])]:r.kind==='slot'?['kind','level']:r.kind==='counter'?['kind','counterId']:r.kind==='charges'?['kind','catalogId','unit',...(Object.hasOwn(r,'agreement')?['agreement']:[])]:['kind'];
  if(!exact(r,keys))fail('Неверные поля ресурса');
  if(r.kind==='note'){
   if(input.delta!==1||input.maximum!==PersonalNote.maxCount||input.targetMutationId)fail('Неверная команда личной заметки');
@@ -27,6 +27,10 @@ export function validateResourceCommand(input){
  if(r.kind==='cast'&&(Object.hasOwn(r,'classSource')||r.command?.cost?.kind==='ritual')&&!validClassSpellSource(r.classSource)) {
   fail('Нужен подтверждённый классовый источник');
  }
+ if(r.kind==='cast'&&Object.hasOwn(r,'arcanum')&&
+   (r.arcanum!==true||r.command?.cost?.kind!=='counter'||!validClassSpellSource(r.classSource)))fail('Укажи подтверждённый источник Таинственного арканума');
+ if(r.kind==='cast'&&Object.hasOwn(r,'arcanumException')&&
+   (r.arcanumException!==true||r.command?.cost?.kind!=='counter'||Object.hasOwn(r,'classSource')))fail('Подтверди ручной расход этого счётчика');
  if(r.kind==='cast'&&Object.hasOwn(r,'ritualGrant')&&
    (r.command?.cost?.kind!=='ritual'||r.ritualGrant!==BOOK_RITUAL_GRANT))fail('Неизвестный источник ритуала');
  if(r.kind==='cast'&&Object.hasOwn(r,'bookInHand')&&

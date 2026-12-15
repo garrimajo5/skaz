@@ -2,6 +2,7 @@ import {AppError} from './state.mjs';
 import {previewMulticlassSlotRecovery} from './multiclass-cast-slots.mjs';
 import {confirmedClassRows,hasCoherentMulticlassLevel} from './multiclass-preview.mjs';
 import {usableMulticlassSlotBindings} from './multiclass-slot-binding.mjs';
+import {projectArcanumGrants} from './multiclass-arcanum.mjs';
 import {previewArcaneRecovery,readArcaneRecoverySelection,validRecoveryDay} from './multiclass-arcane-recovery.mjs';
 
 const rests=['short-rest','long-rest'];
@@ -54,6 +55,12 @@ export function projectMulticlassRest(snapshot,graph,request) {
  const counters=snapshot.characterSheet?.counters,confirmedBindings=usableMulticlassSlotBindings(snapshot,graph);
  const plan=coherent?previewMulticlassSlotRecovery({classes,rest,counters,confirmedBindings}):
   {mode:'manual',notice:'class-levels-unconfirmed',changes:[],unresolved:[]};
+ if(plan.mode==='review'&&rest==='long-rest'){
+  for(const {circle,counterId,remaining} of projectArcanumGrants(snapshot,classes)){
+   if(remaining===null)plan.unresolved.push({pool:'arcanum',circle});
+   else if(remaining===0)plan.changes.push({pool:'arcanum',circle,counterId,before:0,after:1});
+  }
+ }
  const day=request.arcaneRecovery?.day??request.arcaneRecoveryDay;
  const arcaneRecovery=day===undefined?null:coherent
   ? previewArcaneRecovery({classes,counters,confirmedBindings,records:graph.arcaneRecoveries,day,advancement:snapshot.advancement})
