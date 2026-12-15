@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
+import { createContext, runInContext } from 'node:vm';
 import { createApp } from '../server/app.mjs';
 import { openStore } from '../server/store.mjs';
 import { templateStats } from '../server/character-stats.mjs';
@@ -526,4 +527,55 @@ test('the ordinary protected step keeps the bound single-class ledger and graph 
  assert.equal(portable.classGraph.classes[0].level,8);
  assert.equal(portable.classGraph.eventReviews.length,2);
  assert.ok(portable.classGraph.eventReviews.some(({review})=>review.choice==='abilities'&&review.abilityChanges.length===2));
+});
+
+test('the existing advancement transport can confirm a linked legacy step with a real cookie session',async t=>{
+ const {store,view,db,request,after,context}=configure(t);
+ view.linkMulticlass(request);
+ const origin='https://multiclass-linked.invalid';
+ const sessions=store.authentication();
+ const loginName='legacy-link-fixture',fixturePassword='synthetic local test password';
+ await sessions.setPassword(player,loginName,fixturePassword);
+ const app=createApp(store,{publicOrigin:origin,individualWrites:true,classAdvancement:true,sessions});
+ await new Promise((resolve,reject)=>{
+  app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+ });
+ after.push(async()=>{
+  app.closeAllConnections();
+  await new Promise(resolve=>app.close(resolve));
+ });
+ const local='http://127.0.0.1:'+app.address().port;
+ const signIn=await fetch(local+'/api/auth/login',{method:'POST',
+  headers:{Origin:origin,'Content-Type':'application/json','X-Skaz-Client':'local-v1'},
+  body:JSON.stringify({login:loginName,password:fixturePassword})});
+ assert.equal(signIn.status,200);
+ await signIn.json();
+ const cookie=signIn.headers.get('set-cookie').split(';',1)[0];
+ const browser=createContext({AbortController,AbortSignal,URLSearchParams});
+ runInContext(readFileSync(new URL('../client/class-advancement-transport.js',import.meta.url),'utf8'),browser);
+ const transport=runInContext('SkazClassAdvancementTransport',browser).create({
+  scope:{identity:player,viewId:windowName,characterId:context.characterId},isCurrent:()=>true,
+  request:(path,opts)=>fetch(local+path,{...opts,headers:{...opts.headers,Origin:origin,Cookie:cookie}}),
+ });
+ after.push(()=>transport.destroy());
+ const classes=await transport.classes();
+ assert.equal(classes.classId,'fighter');
+ const old=await transport.plan('fighter');
+ assert.equal(old.fromLevel,6);
+ const body=JSON.stringify({mutationId:randomUUID(),expectedRevision:old.revision,characterId:context.characterId,
+  classId:'fighter',fromLevel:6,hpMethod:'fixed',hpRoll:null,choices:{},
+  reviewedFeatures:old.plan.requiresFeatureReview});
+ const changed=await transport.send(body,'advance');
+ assert.equal(changed.characterSheet.level,7);
+ assert.equal(changed.advancement.level,7);
+ assert.equal((await transport.send(body,'advance')).replayed,true);
+ assert.equal(readMulticlassGraph(db,context.characterId).classes[0].level,7);
+ assert.equal(marker(db).version,19);
+ const signOut=await fetch(local+'/api/auth/logout',{method:'POST',
+  headers:{Origin:origin,'Content-Type':'application/json','X-Skaz-Client':'local-v1','X-Skaz-Identity':player,Cookie:cookie},
+  body:'{}'});
+ assert.equal(signOut.status,200);
+ await signOut.json();
+ await assert.rejects(transport.send(body,'advance'),{status:401});
+ assert.equal(view.read().revision,changed.revision);
 });
