@@ -1,4 +1,5 @@
 import {isReviewedCatalogEntry} from './catalog.mjs';
+import {AppError} from './state.mjs';
 
 const artillerist='artificer-artillerist';
 const srd=name=>'srd51:2014:spell:'+name;
@@ -41,12 +42,13 @@ const keys=new Map([...spellTables.keys()].map(subclassId=>{
  const suffix=subclassId.slice('artificer-'.length);
  const baseline=subclassId===artillerist?'class-specialty-v12-artillerist':'class-specialty-v14-'+suffix;
  const step=subclassId===artillerist?'class-specialty-v13-artillerist-':baseline+'-';
- return [subclassId,{baseline,step}];
+ return [subclassId,{baseline,step,reconciled:'class-specialty-v14-confirmed-'+suffix}];
 }));
 
 export function specialtySourceIdentity(key){
  if(typeof key!=='string')return null;
- for(const [subclassId,{baseline,step}] of keys){
+ for(const [subclassId,{baseline,step,reconciled}] of keys){
+  if(key===reconciled)return {subclassId,eventKey:null,reconciled:true};
   if(key===baseline)return {subclassId,eventKey:null};
   if(key.startsWith(step))return {subclassId,eventKey:key.slice(step.length)};
  }
@@ -56,10 +58,12 @@ export function specialtySourceIdentity(key){
 export function usesExpandedSpecialtySpells(graph){
  return graph.spells?.some(row=>{
   const origin=specialtySourceIdentity(row.sourceKey);
-  return origin&&origin.subclassId!==artillerist;
+  return origin&&(origin.reconciled||origin.subclassId!==artillerist);
  })===true||graph.eventReviews?.some(({review})=>
   spellTables.has(review?.specialtySpells?.subclassId)&&review.specialtySpells.subclassId!==artillerist)===true;
 }
+
+export const reconciledSpecialtySourceKey=subclassId=>keys.get(subclassId).reconciled;
 
 function specialtySourceKey(subclassId,eventKey){
  const {baseline,step}=keys.get(subclassId);
@@ -83,6 +87,40 @@ export function isSpecialtySpellOrigin(row,graph){
   available(specialist.subclassId,specialist.level).some(rule=>rule.catalogId===row.catalogId);
 }
 
+function hasSpecialtySpell(graph,classKey,subclassId,catalogId){
+ return graph.spells.some(row=>row.classKey===classKey&&row.catalogId===catalogId&&row.state==='always-prepared'&&
+  specialtySourceIdentity(row.sourceKey)?.subclassId===subclassId);
+}
+
+function reviewedSpecialtyCard(rule,owned,lookup){
+ const entry=owned.get(rule.catalogId)??lookup?.(rule.catalogId);
+ return entry?.spell?.level===rule.level&&isReviewedCatalogEntry(entry)?entry:null;
+}
+
+export function projectSpecialtyReconciliation(snapshot,graph,lookup){
+ const specialist=specialistClass(graph);
+ if(!specialist)return null;
+ const {key:classKey,subclassId,level}=specialist;
+ const owned=new Map(snapshot.spellbook.map(row=>[row.catalogId,row.entry]));
+ const missing=available(subclassId,level).filter(rule=>!hasSpecialtySpell(graph,classKey,subclassId,rule.catalogId))
+  .map(rule=>{
+   const card=reviewedSpecialtyCard(rule,owned,lookup);
+   return {...rule,available:!!card,...(card?{name:{ru:card.name.ru,en:card.name.en}}:{})};
+  });
+ return missing.length?{classKey,subclassId,missing}:null;
+}
+
+export function confirmSpecialtySpell(snapshot,graph,{classKey,specialtyId,catalogId},lookup){
+ const specialist=specialistClass(graph);
+ const rule=available(specialtyId,specialist?.level).find(row=>row.catalogId===catalogId);
+ if(!rule||specialist.key!==classKey||specialist.subclassId!==specialtyId){
+  throw new AppError(422,'Заклинание пока недоступно из подтверждённой специальности. Можно сохранить отдельную ручную отметку');
+ }
+ if(hasSpecialtySpell(graph,classKey,specialtyId,catalogId))throw new AppError(409,'Источник специальности уже сохранён');
+ const owned=new Map(snapshot.spellbook.map(row=>[row.catalogId,row.entry]));
+ if(!reviewedSpecialtyCard(rule,owned,lookup))throw new AppError(409,'Сначала сверь карточку заклинания 2014');
+}
+
 export function planSpecialtyPreparation(snapshot,previous,next,characterLevel,lookup,eventKey=null){
  // An initial confirmation needs only the independently confirmed Artificer level.
  if(characterLevel!==null&&(!Number.isSafeInteger(characterLevel)||characterLevel<1||characterLevel>20||
@@ -101,10 +139,10 @@ export function planSpecialtyPreparation(snapshot,previous,next,characterLevel,l
  const addCards=[],addSources=[],grants=[],unavailable=[];
  for(const rule of gained){
   const key=rule.catalogId;
-  const entry=owned.get(key)??lookup?.(key);
+  const entry=reviewedSpecialtyCard(rule,owned,lookup);
   const existing=next.spells.find(row=>row.catalogId===key&&row.sourceKey===sourceKey);
   const reason=existing?'spell-origin-conflict':
-   entry?.spell?.level!==rule.level||!isReviewedCatalogEntry(entry)?'spell-card-unconfirmed':
+   !entry?'spell-card-unconfirmed':
    !owned.has(key)&&owned.size+addCards.length>=1000?'spellbook-capacity':
    next.spells.length+addSources.length>=3000?'spell-source-capacity':null;
   if(reason){

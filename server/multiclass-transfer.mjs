@@ -182,7 +182,7 @@ function validateEventReviews(graph,withEntry,withLearning,withClassLearning) {
  }
  for(const source of graph.spells){
   const origin=specialtySourceIdentity(source.sourceKey);
-  if(!origin)continue;
+  if(!origin||origin.reconciled)continue;
   const eventRequired=origin.eventKey!==null;
   const event=eventRequired?confirmations.get(source.classKey):
    graph.events.find(row=>row.classKey===source.classKey&&row.classAfter===specialtySpellThreshold(origin.subclassId,source.catalogId));

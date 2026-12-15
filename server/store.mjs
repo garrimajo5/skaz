@@ -11,7 +11,7 @@ import {boundSpellSlotCounterIds} from './class-progression.mjs';
 import {buildAdvancementChange,validateAdvancementCommand,validateAdvancementSnapshot,buildResourceBinding,validateResourceBindingCommand} from './class-advancement.mjs';
 import {checkAdvancementCompatibility,setupAdvancement,readAdvancement,persistAdvancement,markMulticlassStorage,writeAdvancementOrigin} from './class-advancement-store.mjs';
 import {usesArtificerSpecialty,usesArtificerSpecialtyStep} from './multiclass-subclasses.mjs';
-import {planSpecialtyPreparation,specialtySourceIdentity,usesExpandedSpecialtySpells} from './class-artificer-specialty-spells.mjs';
+import {confirmSpecialtySpell,planSpecialtyPreparation,specialtySourceIdentity,usesExpandedSpecialtySpells} from './class-artificer-specialty-spells.mjs';
 import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassSpellSource,writeMulticlassSpellAgreement,writeMulticlassSlotBinding,replaceMulticlassBaseline,writeMulticlassRaise,readMulticlassRaiseReceipt,writeArcaneRecovery,readArcaneRecoveryReceipt} from './multiclass-profile-store.mjs';
 import {projectMulticlassPreview,projectMulticlassProfile} from './multiclass-preview.mjs';
 import {validateMulticlassLegacyLink,buildLegacyMulticlassGraph,legacyMulticlassClassKey,confirmedSingleClassKey,evidenceForLinkedLegacyRaise} from './multiclass-legacy-link.mjs';
@@ -169,7 +169,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     const classGraph=multiclassRead&&userId&&hasMulticlassProfile(db,context.character.id)?
       readMulticlassGraph(db,context.character.id):null;
     const evidence={advancement,characterSheet,characterStats,spellbook};
-    const multiclassProfile=classGraph&&projectMulticlassProfile(classGraph,evidence);
+    const multiclassProfile=classGraph&&projectMulticlassProfile(classGraph,evidence,lookupSpellForAdvancement);
     const slotWarnings=multiclassProfile?multiclassSlotWarnings(evidence,classGraph):[];
     const spellSettings=multiclassProfile?projectClassSpellSettings(evidence,classGraph):null;
     const skillLevel=multiclassProfile?.entryTraining.length?characterSheet?.level:advancement?.level;
@@ -553,6 +553,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           if(id!==payload.characterId)throw new AppError(409,'Выбран другой персонаж');
           const graph=readMulticlassGraph(db,id);
           checkMulticlassSpellSettings(current,graph,payload);
+          if(payload.specialtyId)confirmSpecialtySpell(current,graph,payload,lookupSpellForAdvancement);
           if(usesArtificerSpecialty(graph)&&specialtySourceIdentity(sourceKey)&&
             payload.state!==null&&payload.state!=='always-prepared'){
             throw new AppError(409,'Сними источник специальности и добавь отдельную ручную отметку');
@@ -569,11 +570,12 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             const agreement=prepareMulticlassSpellAgreement(next,readMulticlassGraph(db,id),payload);
             writeMulticlassSpellAgreement(db,id,{catalogId:payload.catalogId,sourceKey},agreement);
           }
-          markMulticlassStorage(db,{withSpellAgreements:!!payload.agreement});
+          markMulticlassStorage(db,{withSpellAgreements:!!payload.agreement,withExpandedSpecialtySpells:!!payload.specialtyId});
           return current.state;
         },'multiclass-spell-source');
         const {mutationId,catalogId,classKey,state}=payload;
         return {...result,multiclassSpellSource:{version:1,mutationId,catalogId,sourceKey,classKey,state,
+          ...(payload.specialtyId?{specialtyId:payload.specialtyId}:{}),
           ...(Object.hasOwn(payload,'agreement')?{agreement:payload.agreement}:{})}};
       },
       bindMulticlassSlot: request => {

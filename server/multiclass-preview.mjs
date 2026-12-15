@@ -4,7 +4,7 @@ import { spellChoiceOptions } from './class-progression.mjs';
 import { previewMulticlassAdvancement } from './multiclass-plan.mjs';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
 import {chooseArtificerSpecialty,confirmedSubclassLevel,earlySubclassNotices} from './multiclass-subclasses.mjs';
-import {planSpecialtyPreparation} from './class-artificer-specialty-spells.mjs';
+import {planSpecialtyPreparation,projectSpecialtyReconciliation} from './class-artificer-specialty-spells.mjs';
 import { activeInvocationOrigins } from './class-invocations.mjs';
 import { projectClassLearningOptions,projectClassReplacementOptions } from './multiclass-class-learning.mjs';
 import { projectPactRitualGrants } from './multiclass-pact-rituals.mjs';
@@ -157,7 +157,7 @@ function legacyFeatureKey(classes,graph,legacy){
   (row.level===legacy.level||known&&row.level>=legacy.level))?.key??null;
 }
 
-export function projectMulticlassProfile(graph,snapshot) {
+export function projectMulticlassProfile(graph,snapshot,lookupSpell) {
  if(!graph.classes.length)return null;
  const events=new Map(graph.events.map(event=>[event.key,event]));
  const entryTraining=(graph.eventReviews??[]).flatMap(({eventKey,review})=>{
@@ -173,9 +173,11 @@ export function projectMulticlassProfile(graph,snapshot) {
  const ritualGrants=projectPactRitualGrants(snapshot,graph);
  const arcanumGrants=projectArcanumGrants(snapshot,classes);
  const subclassNotices=earlySubclassNotices(classes);
+ const specialtyPreparation=projectSpecialtyReconciliation(snapshot,graph,lookupSpell);
  return {classes:graph.classes,firstClassKey:graph.firstClassKey,entryTraining,
   spellSources:graph.spells,slotBindings:graph.slotBindings??[],features,
   ...(graph.subclasses?.length?{subclassOrigins:graph.subclasses}:{}),
   ...(subclassNotices.length?{subclassNotices}:{}),
+  ...(specialtyPreparation?{specialtyPreparation}:{}),
   ...(ritualGrants.length?{ritualGrants}:{}),...(arcanumGrants.length?{arcanumGrants}:{})};
 }
