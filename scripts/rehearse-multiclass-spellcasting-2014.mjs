@@ -44,7 +44,7 @@ function classSpellcasting({classId,level,subclassId}) {
  * @param {readonly {classId:string,level:number|null,confirmed:number,subclassId?:string|null}[]} classes
  */
 export function previewSpellcastingLevels(classes) {
- if(!Array.isArray(classes)||classes.length<2||classes.length>13)return null;
+ if(!Array.isArray(classes)||classes.length===0||classes.length>13)return null;
  const rows=[...classes];
  if(rows.some(row=>row?.confirmed!==1||typeof row.classId!=='string'||
     !Number.isSafeInteger(row.level)||row.level<1||row.level>20)||
