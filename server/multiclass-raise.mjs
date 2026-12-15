@@ -4,6 +4,7 @@ import { projectMulticlassPreview } from './multiclass-preview.mjs';
 import { normalizeAbilityIncreases } from './class-progression.mjs';
 import { firstReviewedEntry } from './multiclass-legacy-evidence.mjs';
 import { prepareWizardLearning,readWizardBookSelections } from './multiclass-wizard-learning.mjs';
+import { prepareClassLearning,readClassSpellSelections } from './multiclass-class-learning.mjs';
 
 const exact=(value,fields)=>value&&typeof value==='object'&&!Array.isArray(value)&&
  Object.keys(value).length===fields.length&&fields.every(field=>Object.hasOwn(value,field));
@@ -40,17 +41,23 @@ function validateChoice(value) {
 }
 
 export function validateMulticlassRaise(value) {
- const withBook=Object.hasOwn(value??{},'bookSelections');
- if(!exact(value,withBook?[...fields,'bookSelections']:fields)||value.version!==1||!id(value.mutationId)||!id(value.characterId)||
+ const withBook=Object.hasOwn(value??{},'bookSelections'),withSpells=Object.hasOwn(value??{},'spellSelections');
+ const accepted=[...fields,...(withBook?['bookSelections']:[]),...(withSpells?['spellSelections']:[])];
+ if(!exact(value,accepted)||value.version!==1||!id(value.mutationId)||!id(value.characterId)||
    !Number.isSafeInteger(value.expectedRevision)||value.expectedRevision<0||
    typeof value.classKey!=='string'||value.classKey.trim()!==value.classKey||
    !bounded(value.classKey.length,1,120)||value.reviewedManually!==true) {
   throw new AppError(422,'Подтверди выбранную ступень и ручную сверку остальных классовых эффектов');
  }
  const {version,mutationId,expectedRevision,characterId,classKey,reviewedManually}=value;
+ const bookSelections=withBook?readWizardBookSelections(value.bookSelections):null;
+ const spellSelections=withSpells?readClassSpellSelections(value.spellSelections):null;
+ if(bookSelections&&spellSelections&&Object.values(spellSelections).flat().some(id=>bookSelections.includes(id))){
+  throw new AppError(422,'Выбери один способ изучения для каждой карточки');
+ }
  return {version,mutationId,expectedRevision,characterId,classKey,
   hitPoints:validateMulticlassHitPoints(value.hitPoints),choice:validateChoice(value.choice),reviewedManually,
-  ...(withBook?{bookSelections:readWizardBookSelections(value.bookSelections)}:{})};
+  ...(bookSelections?{bookSelections}:{}),...(spellSelections?{spellSelections}:{})};
 }
 
 export function multiclassLevelHitPoints(state,hitPoints,plan) {
@@ -89,6 +96,8 @@ export function buildMulticlassRaise(current,request,graph,lookup) {
   heroBefore,heroAfter:heroBefore+1};
  const learning=request.bookSelections?prepareWizardLearning({current,graph,row,event,
   selection:request.bookSelections,bookChoice:plan.spellChoices?.bookChoice,lookup}):null;
+ const classLearning=request.spellSelections?prepareClassLearning({current,graph,classId:row.classId,event,
+  selection:request.spellSelections,lookup}):null;
  const abilities=plan.updatedAbilities??null;
  const changes=abilities?Object.keys(abilities).flatMap(ability=>{
   const before=current.characterStats.abilities[ability],after=abilities[ability];
@@ -102,7 +111,7 @@ export function buildMulticlassRaise(current,request,graph,lookup) {
  const review={hitPointMethod:hitPoints.kind,choice:choice.kind,
   agreedWithGm:choice.kind==='manual'?choice.agreedWithGm:choice.feat?.agreedWithGm??false,
   maximumBefore:oldMax,maximumAfter:maximum,abilityChanges:changes,warnings,
-  ...(learning?{book:learning.review}:{})};
+  ...(learning?{book:learning.review}:{}),...(classLearning?{classLearning:classLearning.review}:{})};
  return {state,characterSheet:{...current.characterSheet,level:event.heroAfter},
-  characterStats:abilities?{...current.characterStats,abilities}:null,event,review,feat,learning};
+  characterStats:abilities?{...current.characterStats,abilities}:null,event,review,feat,learning,classLearning};
 }

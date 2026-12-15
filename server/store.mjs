@@ -42,7 +42,7 @@ import {
   validateCampaignPersonCommand, saveCampaignPerson, assertCampaignPeopleExportable,
 } from './campaign-people.mjs';
 import { setupQuests, readQuests, validateQuestCommand, saveQuest } from './quests.mjs';
-import { setupSpellbook, readSpellbook, validateSpellCommand, setSpell, addWizardLearningCards } from './spellbook.mjs';
+import { setupSpellbook, readSpellbook, validateSpellCommand, setSpell, addLevelLearningCards } from './spellbook.mjs';
 import { validateTransfer, importTransfer } from './transfer.mjs';
 import {
   campaignMemoryApp, campaignMemoryPackage, validateCampaignMemoryPackage, prepareCampaignArchives, importCampaignMemory,
@@ -186,6 +186,10 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       ...(featWrites?{advancementFeatsEnabled:true}:{}),
       ...(classAdvancement?{advancement,spellSlotCounterIds:boundSpellSlotCounterIds(advancement)}:{}),
       state: joinState({ campaign: context.campaign.data, character: context.character.data, session: context.session.data }) };
+  }
+  function saveLearningCards(id,mutationId,learning){
+    addLevelLearningCards(db,id,learning.flatMap(step=>step.addCards),mutationId);
+    for(const step of learning)for(const source of step.addSources)writeMulticlassSpellSource(db,id,source);
   }
   function verifyStoredClass(current,{sheet=current.characterSheet,stats=current.characterStats,
     spellbook=current.spellbook,graph}={}) {
@@ -611,16 +615,19 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           const current=read(),id=current.context.characterId;
           if(id!==payload.characterId)throw new AppError(409,'Выбран другой персонаж');
           const graph=readMulticlassGraph(db,id);
-          const change=buildMulticlassEnter(current,payload,graph);
-          const {event,review,newClass}=change;
+          const change=buildMulticlassEnter(current,payload,graph,key=>catalog.lookup(new URLSearchParams({id:key})).entry);
+          const {event,review,newClass,classLearning}=change;
           const nextGraph={...graph,classes:[...graph.classes,newClass],events:[...graph.events,event],
+            spells:[...graph.spells,...(classLearning?.addSources??[])],
             eventReviews:[...(graph.eventReviews??[]),{eventKey:event.key,review}]};
+          if(nextGraph.spells.length>3000)throw new AppError(409,'В истории уже 3000 источников заклинаний');
           validateMulticlassEventReview(review,null,{...nextGraph,event,newClass});
           verifyStoredClass(current,{sheet:change.characterSheet,graph:nextGraph});
           if(!writeMulticlassRaise(db,id,event,review,null,newClass))throw new AppError(409,'Состав классов изменился');
+          if(classLearning)saveLearningCards(id,payload.mutationId,[classLearning]);
           saveCharacterSheet(db,{characterId:id,sheet:change.characterSheet},payload.mutationId,id);
           writeEntities(db,change.state,viewId);
-          markMulticlassStorage(db,{withEntry:true,splitLegacy:!!current.advancement});
+          markMulticlassStorage(db,{withEntry:true,splitLegacy:!!current.advancement,withClassLearning:!!classLearning});
           return change.state;
         },'multiclass-enter');
         return {...result,multiclassEntry:readMulticlassRaiseReceipt(db,payload.characterId,payload.mutationId)};
@@ -634,20 +641,19 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           const graph=readMulticlassGraph(db,id);
           const change=buildMulticlassRaise(current,payload,graph,key=>catalog.lookup(new URLSearchParams({id:key})).entry);
           const classes=graph.classes.map(row=>row.key===change.event.classKey?{...row,level:change.event.classAfter}:row);
-          const spells=[...graph.spells,...(change.learning?.addSources??[])];
+          const learning=[change.learning,change.classLearning].filter(Boolean);
+          const spells=[...graph.spells,...learning.flatMap(step=>step.addSources)];
+          if(spells.length>3000)throw new AppError(409,'В истории уже 3000 источников заклинаний');
           validateMulticlassEventReview(change.review,change.feat,
             {event:change.event,newClass:classes.find(row=>row.key===change.event.classKey),spells});
           verifyStoredClass(current,{sheet:change.characterSheet,stats:change.characterStats??current.characterStats,
             graph:{...graph,classes,spells,events:[...graph.events,change.event]}});
-          if(change.learning){
-            addWizardLearningCards(db,id,change.learning.addCards,payload.mutationId);
-            for(const source of change.learning.addSources)writeMulticlassSpellSource(db,id,source);
-          }
+          if(learning.length)saveLearningCards(id,payload.mutationId,learning);
           if(!writeMulticlassRaise(db,id,change.event,change.review,change.feat))throw new AppError(409,'Уровень класса изменился');
           saveCharacterSheet(db,{characterId:id,sheet:change.characterSheet},payload.mutationId,id);
           if(change.characterStats)saveCharacterStats(db,{characterId:id,stats:change.characterStats},payload.mutationId,id);
           writeEntities(db,change.state,viewId);
-          markMulticlassStorage(db,{withReviews:true,withWizardLearning:!!change.learning});
+          markMulticlassStorage(db,{withReviews:true,withWizardLearning:!!change.learning,withClassLearning:!!change.classLearning});
           return change.state;
         },'multiclass-raise');
         return {...result,multiclassRaise:readMulticlassRaiseReceipt(db,payload.characterId,payload.mutationId)};
@@ -848,7 +854,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             withEntry:classGraph.eventReviews?.some(({review})=>review.entry),splitLegacy:!!classGraph.legacyLedger,
             withSpellAgreements:!!classGraph.spellAgreements?.length,
             withWizardLearning:classGraph.eventReviews?.some(({review})=>review.book),
-            withArcaneRecovery:!!classGraph.arcaneRecoveries?.length});
+            withArcaneRecovery:!!classGraph.arcaneRecoveries?.length,
+            withClassLearning:classGraph.eventReviews?.some(({review})=>review.classLearning)});
         }
         return read().state;
       }, 'import-active',undefined,withArt?context=>personalArt.importCharacter({characterId:context.characterId,mutationId:request.mutationId,expectedRevisions:Object.fromEntries(parsed.art.map(entry=>[entry.catalogId,0])),bundle:request.file.personalArt}):undefined);

@@ -330,6 +330,34 @@ test('Wizard book receipt must confirm the complete requested selection',async()
  }
 });
 
+test('level learning receipt confirms the chosen group and card for a new class and later step',async()=>{
+ const catalogId='srd51:2014:spell:light',classKey='profile-bard',kind='cantrips';
+ for(const operation of ['enter','raise']){
+  const input=JSON.stringify({...q,version:1,classKey,classId:'bard',spellSelections:{[kind]:[catalogId]}});
+  const groups=[{kind,choices:[{catalogId,level:0,reviewed:true,sourceKey:'class-learned-v11-event',warnings:[]}],
+   warnings:['choice-count']}];
+  const receipt={eventKey:q.mutationId,classKey,classLevel:operation==='enter'?1:4,characterLevel:7,
+   review:{hitPointMethod:'fixed',choice:'manual',maximumBefore:38,maximumAfter:42,agreedWithGm:false,abilityChanges:[],warnings:[],
+    ...(operation==='enter'?{entry:{training:{}}}:{}),classLearning:groups}};
+  const key=operation==='enter'?'multiclassEntry':'multiclassRaise';
+  const reply={...saved(),characterSheet:{level:7},multiclassProfile:{classes:[{key:classKey,classId:'bard',level:4}]},[key]:receipt};
+  const accepted=fixture(async()=>Response.json(reply));
+  assert.deepEqual((await accepted.api.sendMulticlass(input,operation))[key].review.classLearning,groups);
+  accepted.api.destroy();
+  for(const modify of [
+   review=>delete review.classLearning,
+   review=>review.classLearning[0].kind='known-spells',
+   review=>review.classLearning[0].choices[0].catalogId='different-card',
+  ]){
+   const payload=structuredClone(reply);
+   modify(payload[key].review);
+   const rejected=fixture(async()=>Response.json(payload));
+   await assert.rejects(rejected.api.sendMulticlass(input,operation),/Повтори ту же команду/);
+   rejected.api.destroy();
+  }
+ }
+});
+
 test('confirmation and linking verify immutable class identities even after a later correction',async()=>{
  const payload={...saved(),multiclassProfile:{classes:[{key:'profile-wizard',classId:'wizard',level:4}]}};
  const input=JSON.stringify({...q,version:1,firstClassId:'fighter'});

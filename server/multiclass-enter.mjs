@@ -5,6 +5,7 @@ import {readEntrySelections,recordEntryTraining} from './multiclass-entry.mjs';
 import {multiclassLevelHitPoints,validateMulticlassHitPoints} from './multiclass-raise.mjs';
 import {confirmedSingleClassKey} from './multiclass-legacy-link.mjs';
 import {firstReviewedEntry} from './multiclass-legacy-evidence.mjs';
+import {prepareClassLearning,readClassSpellSelections} from './multiclass-class-learning.mjs';
 
 const fields=['version','mutationId','expectedRevision','characterId','classId',
  'hitPoints','selections','reviewedManually','agreedWithGm'];
@@ -12,7 +13,8 @@ const id=value=>typeof value==='string'&&/^[a-zA-Z0-9-]{8,80}$/u.test(value);
 
 export function validateMulticlassEnter(value) {
  const {version,mutationId,expectedRevision,characterId,classId,reviewedManually,agreedWithGm=false}=value??{};
- const accepted=Object.hasOwn(value??{},'agreedWithGm')?fields:fields.slice(0,-1);
+ const withSpells=Object.hasOwn(value??{},'spellSelections');
+ const accepted=[...(Object.hasOwn(value??{},'agreedWithGm')?fields:fields.slice(0,-1)),...(withSpells?['spellSelections']:[])];
  if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length!==accepted.length||
    !accepted.every(field=>Object.hasOwn(value,field))||version!==1||!id(mutationId)||!id(characterId)||
    !Number.isSafeInteger(expectedRevision)||expectedRevision<0||
@@ -24,10 +26,10 @@ export function validateMulticlassEnter(value) {
  try { selections=readEntrySelections(value.selections); }
  catch(error){throw new AppError(422,error.message);}
  return {version,mutationId,expectedRevision,characterId,classId,hitPoints:validateMulticlassHitPoints(value.hitPoints),
-  selections,reviewedManually,agreedWithGm};
+  selections,reviewedManually,agreedWithGm,...(withSpells?{spellSelections:readClassSpellSelections(value.spellSelections)}:{})};
 }
 
-export function buildMulticlassEnter(current,request,graph) {
+export function buildMulticlassEnter(current,request,graph,lookup) {
  const splitLegacy=!!current.advancement&&!firstReviewedEntry(graph);
  if(splitLegacy)confirmedSingleClassKey(current,graph,current.advancement.classId);
  const {classId,hitPoints}=request;
@@ -41,11 +43,14 @@ export function buildMulticlassEnter(current,request,graph) {
  const heroBefore=current.characterSheet.level;
  const state=multiclassLevelHitPoints(current.state,hitPoints,plan);
  const event={key:request.mutationId,classKey,classBefore:0,classAfter:1,heroBefore,heroAfter:heroBefore+1};
+ const classLearning=request.spellSelections?prepareClassLearning({current,graph,classId,event,
+  selection:request.spellSelections,lookup}):null;
  const review={hitPointMethod:hitPoints.kind,choice:'manual',agreedWithGm:request.agreedWithGm,
   maximumBefore:current.state.maxHp,maximumAfter:state.maxHp,abilityChanges:[],
   warnings:manualMaximum?[plan.reason]:[],
   entry:{training:recordEntryTraining(classId,request.selections),
-   requirements:[...plan.entry.warnings].sort((a,b)=>a.classId<b.classId?-1:1)}};
- return {state,characterSheet:{...current.characterSheet,level:event.heroAfter},event,review,
+   requirements:[...plan.entry.warnings].sort((a,b)=>a.classId<b.classId?-1:1)},
+  ...(classLearning?{classLearning:classLearning.review}:{})};
+ return {state,characterSheet:{...current.characterSheet,level:event.heroAfter},event,review,classLearning,
   newClass:{key:classKey,classId,manualName:null,level:1,confirmed:1}};
 }

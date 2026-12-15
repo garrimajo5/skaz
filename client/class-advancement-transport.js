@@ -77,9 +77,25 @@ const SkazClassAdvancementTransport=(()=>{
     !boundedInteger(review.maximumBefore,1,999)||!boundedInteger(review.maximumAfter,1,999)||
     !Array.isArray(review.abilityChanges)||!Array.isArray(review.warnings))return false;
   const row=classes.find(candidate=>candidate?.key===receipt.classKey);
-  if(!row||!Number.isSafeInteger(row.level)||row.level<receipt.classLevel)return false;
+  if(!row||!Number.isSafeInteger(row.level)||row.level<receipt.classLevel||
+    !matchesClassLearningReceipt(review.classLearning,request.spellSelections))return false;
   if(kind==='raise')return receipt.classKey===request.classKey&&matchesBookReceipt(row,review.book,request.bookSelections);
   return receipt.classLevel===1&&objectRecord(review.entry)&&row.classId===request.classId;
+ }
+
+ function matchesClassLearningReceipt(groups,selections){
+  if(selections===undefined)return groups===undefined;
+  const kinds=objectRecord(selections)?Object.keys(selections):[];
+  return kinds.length>0&&Array.isArray(groups)&&groups.length===kinds.length&&
+   new Set(groups.map(group=>group?.kind)).size===kinds.length&&groups.every(group=>{
+    if(!kinds.includes(group.kind)||!Array.isArray(selections[group.kind])||
+      !Array.isArray(group.warnings)||!Array.isArray(group.choices)||
+      group.choices.length!==selections[group.kind].length)return false;
+    const ids=new Set(group.choices.map(choice=>choice?.catalogId));
+    return ids.size===group.choices.length&&selections[group.kind].every(id=>ids.has(id))&&
+     group.choices.every(choice=>hasText(choice.catalogId)&&hasText(choice.sourceKey)&&
+      boundedInteger(choice.level,0,9)&&typeof choice.reviewed==='boolean'&&Array.isArray(choice.warnings));
+   });
  }
 
  function matchesBookReceipt(row,book,selections) {
