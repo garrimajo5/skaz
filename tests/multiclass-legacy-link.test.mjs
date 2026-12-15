@@ -912,7 +912,7 @@ test('a recorded class feature cannot become a slot counter by relabelling it',t
 });
 
 test('class spell changes preserve independent sources, book cards and the reviewed own circle',async t=>{
- const {store,view,db,hero,after}=preparedMulticlass(t);
+ const {store,view,db,hero,after,backupFile}=preparedMulticlass(t);
  store.catalog.installBundled({version:store.catalog.previewBundled().version});
  const shield='srd51:2014:spell:shield', banishment='srd51:2014:spell:banishment';
  const token=randomUUID().replaceAll('-','').repeat(2);
@@ -982,6 +982,55 @@ test('class spell changes preserve independent sources, book cards and the revie
  assert.deepEqual(restored.multiclassProfile.spellSources,raisedCircle.multiclassProfile.spellSources);
  assert.deepEqual(restored.multiclassProfile.spellPreparation,raisedCircle.multiclassProfile.spellPreparation);
  assert.deepEqual(view.exportActive('with-multiclass').classGraph,book.classGraph);
+
+ const banishmentKey=raisedCircle.multiclassSpellSource.sourceKey;
+ const approve=source({catalogId:banishment,characterId:restored.context.characterId,sourceKey:banishmentKey,
+  agreement:{note:'Отдельное согласование мастера'}});
+ const beforeAgree=view.read(),previousMarker=marker(db).version;
+ sqliteFailure(db,true);
+ assert.equal((await call(approve)).status,500);
+ assert.deepEqual(view.read(),beforeAgree);
+ assert.equal(marker(db).version,previousMarker);
+ sqliteFailure(db,false);
+ const approved=await (await call(approve)).json();
+ const choice=approved.multiclassProfile.spellAgreements[0];
+ assert.equal(choice.applies,true);
+ assert.equal(choice.note,'Отдельное согласование мастера');
+ assert.deepEqual(choice.scope.codes,['above-own-class-circle']);
+ assert.equal(marker(db).version,22);
+
+ const changed=view.raiseMulticlass(raiseRequest(view,{classKey:'wizard-class',choice:{kind:'manual'}}));
+ assert.equal(changed.characterSheet.level,10);
+ assert.deepEqual(changed.multiclassProfile.spellAgreements,[{...choice,applies:false}]);
+ assert.ok(!changed.multiclassProfile.spellWarnings.some(row=>row.catalogId===banishment));
+ const replay=await (await call(approve)).json();
+ assert.equal(replay.replayed,true);
+ assert.deepEqual(replay.multiclassSpellSource.agreement,approve.agreement);
+ assert.deepEqual(replay.multiclassProfile.spellAgreements,[{...choice,applies:false}]);
+ const portable=view.exportActive('with-multiclass');
+ assert.equal(portable.schemaVersion,8);
+ assert.equal(portable.classSchemaVersion,5);
+ const orphan=structuredClone(portable);
+ orphan.spellAgreements[0].sourceKey='missing-source';
+ assert.throws(()=>parseMulticlassTransfer(orphan),{status:422});
+ const differentClass=structuredClone(portable);
+ differentClass.spellAgreements[0].agreement.scope.classKey='artificer-class';
+ assert.throws(()=>parseMulticlassTransfer(differentClass),{status:422});
+ const reopenedGame=view.importActive(mutation(view,{destination:'new-campaign',file:portable}));
+ assert.deepEqual(reopenedGame.multiclassProfile.spellAgreements,[{...choice,applies:false}]);
+ assert.deepEqual(view.exportActive('with-multiclass').spellAgreements,portable.spellAgreements);
+ await store.backup(backupFile);
+ assert.throws(()=>openStore(backupFile,{classAdvancement:true}),{status:409});
+ const safe=openStore(backupFile,{classAdvancement:true,multiclassRead:true});
+ try {
+  assert.deepEqual(safe.forUser(player,windowName).read().multiclassProfile.spellAgreements,[{...choice,applies:false}]);
+ }finally{safe.close();}
+
+ const unlink=source({catalogId:banishment,characterId:reopenedGame.context.characterId,sourceKey:banishmentKey,state:null});
+ const cleared=await (await call(unlink)).json();
+ assert.equal(cleared.multiclassProfile.spellAgreements,undefined);
+ assert.ok(cleared.spellbook.some(row=>row.catalogId===banishment));
+ assert.equal(view.exportActive('with-multiclass').schemaVersion,5);
 });
 
 function sqliteFailure(db,enabled) {

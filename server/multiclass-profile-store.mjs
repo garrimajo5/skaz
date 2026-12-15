@@ -9,6 +9,10 @@ export function hasMulticlassEventSchema(db) {
  return !!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='multiclass_event_reviews'").get();
 }
 
+export function hasMulticlassSpellAgreementSchema(db) {
+ return !!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='multiclass_spell_agreements'").get();
+}
+
 export function hasMulticlassSchema(db) {
  const exists=db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name=?");
  return tableNames.every(table=>exists.get(table));
@@ -71,6 +75,13 @@ export function setupMulticlassProfiles(db) {
      PRIMARY KEY(character_id,catalog_id,source_key),
      FOREIGN KEY(character_id,class_key) REFERENCES multiclass_classes(character_id,class_key)
    ) STRICT;
+   CREATE TABLE IF NOT EXISTS multiclass_spell_agreements (
+     character_id TEXT NOT NULL, catalog_id TEXT NOT NULL, source_key TEXT NOT NULL,
+     agreement_json TEXT NOT NULL CHECK(json_valid(agreement_json)),
+     PRIMARY KEY(character_id,catalog_id,source_key),
+     FOREIGN KEY(character_id,catalog_id,source_key)
+       REFERENCES multiclass_spell_sources(character_id,catalog_id,source_key) ON DELETE CASCADE
+   ) STRICT;
  `);
   db.exec('COMMIT');
  } catch (error) {
@@ -90,6 +101,9 @@ export function readMulticlassGraph(db,characterId) {
  const subclasses=all('SELECT class_key AS classKey,subclass_id AS subclassId,origin FROM multiclass_subclasses WHERE character_id=? ORDER BY class_key');
  const slotBindings=all('SELECT pool,circle,counter_id AS counterId FROM multiclass_slot_bindings WHERE character_id=? ORDER BY pool,circle');
  const [origin]=all('SELECT first_class_key AS classKey FROM multiclass_origin WHERE character_id=?');
+ const spellAgreements=hasMulticlassSpellAgreementSchema(db)?
+  all('SELECT catalog_id AS catalogId,source_key AS sourceKey,agreement_json AS agreement FROM multiclass_spell_agreements WHERE character_id=? ORDER BY catalog_id,source_key')
+   .map(row=>({...row,agreement:JSON.parse(row.agreement)})):[];
  const eventReviews=hasMulticlassEventSchema(db)?
   all('SELECT event_key AS eventKey,review_json AS review FROM multiclass_event_reviews WHERE character_id=? ORDER BY event_key')
    .map(({eventKey,review})=>({eventKey,review:JSON.parse(review)})):[];
@@ -97,6 +111,7 @@ export function readMulticlassGraph(db,characterId) {
   ...(subclasses.length?{subclasses}:{}),
   ...(slotBindings.length?{slotBindings}:{}),
   ...(eventReviews.length?{eventReviews}:{}),
+  ...(spellAgreements.length?{spellAgreements}:{}),
   classes:all(`SELECT class_key AS key, class_id AS classId, manual_name AS manualName,
    class_level AS level, confirmed FROM multiclass_classes WHERE character_id=? ORDER BY class_key`),
   firstClassKey:origin?.classKey??null,
@@ -147,6 +162,18 @@ export function writeMulticlassGraph(db,characterId,graph) {
   for(const row of graph.eventReviews)review.run(characterId,row.eventKey,JSON.stringify(row.review));
  }
  for(const row of graph.spells)spells.run(characterId,row.catalogId,row.sourceKey,row.classKey,row.state);
+ for(const row of graph.spellAgreements??[])writeMulticlassSpellAgreement(db,characterId,row,row.agreement);
+}
+
+export function writeMulticlassSpellAgreement(db,characterId,{catalogId,sourceKey},agreement) {
+ if(agreement===null) {
+  db.prepare('DELETE FROM multiclass_spell_agreements WHERE character_id=? AND catalog_id=? AND source_key=?')
+   .run(characterId,catalogId,sourceKey);
+ }else{
+  db.prepare(`INSERT INTO multiclass_spell_agreements VALUES (?,?,?,?)
+   ON CONFLICT(character_id,catalog_id,source_key) DO UPDATE SET agreement_json=excluded.agreement_json`)
+   .run(characterId,catalogId,sourceKey,JSON.stringify(agreement));
+ }
 }
 
 export function writeMulticlassSpellSource(db,characterId,{catalogId,sourceKey,classKey,state}) {
