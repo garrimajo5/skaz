@@ -12,6 +12,7 @@ import { readEntrySelections,recordEntryTraining } from './multiclass-entry.mjs'
 import { normalizeMulticlassSpellAgreements } from './multiclass-spell-settings.mjs';
 import { normalizeArcaneRecoveryHistory } from './multiclass-arcane-recovery.mjs';
 import { validateWizardLearningReview,wizardLearningWarnings,wizardLevelSourceKey } from './multiclass-wizard-learning.mjs';
+import { classLearnedSourceKey,validateClassLearningReview } from './multiclass-class-learning.mjs';
 
 export const multiclassTransferApp='skaz-multiclass-transfer-draft';
 export const multiclassTransferMaxBytes=8*1024*1024;
@@ -76,8 +77,9 @@ const hitMaximum=value=>Number.isSafeInteger(value)&&value>=1&&value<=999;
 
 export function validateMulticlassEventReview(review,feat,entryContext=null) {
  const withEntry=Object.hasOwn(review??{},'entry');
- const withBook=Object.hasOwn(review??{},'book');
- const fields=[...reviewFields,...(withEntry?['entry']:[]),...(withBook?['book']:[])];
+ const withBook=Object.hasOwn(review??{},'book'),withClassLearning=Object.hasOwn(review??{},'classLearning');
+ const fields=[...reviewFields,...(withEntry?['entry']:[]),...(withBook?['book']:[]),
+  ...(withClassLearning?['classLearning']:[])];
  if(!hasExactFields(review,fields)||
   !['fixed','roll','manual'].includes(review.hitPointMethod)||
   !['manual','abilities','feat'].includes(review.choice)||typeof review.agreedWithGm!=='boolean'||
@@ -113,12 +115,21 @@ export function validateMulticlassEventReview(review,feat,entryContext=null) {
   if(!isDeepStrictEqual(training,recordEntryTraining(newClass.classId,selections)))throw new Error('Invalid entry training');
  }
  if(withBook){
-  if(!entryContext?.spells||withEntry)throw new Error('Unexpected Wizard learning review');
+  if(!entryContext?.spells||entryContext.event?.classBefore===0&&!withEntry)throw new Error('Unexpected Wizard learning review');
+  if(entryContext.event.classBefore===0&&entryContext.event.heroBefore<20&&!withClassLearning){
+   throw new Error('Missing starting cantrip choices');
+  }
   validateWizardLearningReview(review.book,entryContext.event,entryContext.newClass,entryContext.spells);
+ }
+ if(withClassLearning){
+  if(!entryContext?.spells)throw new Error('Unexpected class learning review');
+  validateClassLearningReview(review.classLearning,entryContext.event,entryContext.newClass,entryContext.spells);
  }
 }
 
-function validateEventReviews(graph,withEntry,withLearning) {
+export const reviewNeedsClassLearningFormat=review=>!!(review?.classLearning||review?.entry&&review.book);
+
+function validateEventReviews(graph,withEntry,withLearning,withClassLearning) {
  const events=new Map(graph.events.map(row=>[row.key,row]));
  const feats=new Map(graph.feats.map(({eventKey,origin})=>[eventKey,origin]));
  const rows=graph.eventReviews??[];
@@ -135,11 +146,19 @@ function validateEventReviews(graph,withEntry,withLearning) {
   if(event&&(!withLearning||!reviews.get(event.key)?.book?.choices?.some(choice=>choice.catalogId===source.catalogId&&
     choice.sourceKey===source.sourceKey)))throw new Error('Missing recorded review for Wizard learning');
  }
+ for(const source of graph.spells){
+  const event=graph.events.find(row=>classLearnedSourceKey(row.key)===source.sourceKey);
+  if(event&&(!withClassLearning||!reviews.get(event.key)?.classLearning?.some(group=>group.choices.some(choice=>
+    choice.catalogId===source.catalogId&&choice.sourceKey===source.sourceKey)))){
+   throw new Error('Missing recorded review for class learning');
+  }
+ }
  for(const {eventKey,review} of rows) {
   const event=events.get(eventKey);
   if(!event)throw new Error('Invalid event review key');
   const newClass=graph.classes.find(row=>row.key===event.classKey);
-  if(Object.hasOwn(review??{},'entry')&&!withEntry||Object.hasOwn(review??{},'book')&&!withLearning) {
+  if(Object.hasOwn(review??{},'entry')&&!withEntry||Object.hasOwn(review??{},'book')&&!withLearning||
+    reviewNeedsClassLearningFormat(review)&&!withClassLearning) {
    throw new Error('Class review requires a newer transfer version');
   }
   validateMulticlassEventReview(review,feats.get(eventKey),{...graph,event,newClass});
@@ -200,22 +219,28 @@ export function normalizeDraftGraph(graph) {
      requirements:[...review.entry.requirements].sort((a,b)=>compareKey(a.classId,b.classId))}}:{}),
     ...(review.book?{book:{maximumCircle:review.book.maximumCircle,
      choices:review.book.choices.map(({catalogId,sourceKey,warnings})=>({catalogId,sourceKey,warnings:[...warnings].sort()}))
-      .sort((a,b)=>compareKey(a.catalogId,b.catalogId)),warnings:[...review.book.warnings]}}:{})},
+      .sort((a,b)=>compareKey(a.catalogId,b.catalogId)),warnings:[...review.book.warnings]}}:{}),
+    ...(review.classLearning?{classLearning:review.classLearning.map(({kind,choices,warnings,replaces})=>({kind,
+     choices:choices.map(choice=>({...choice,warnings:[...choice.warnings].sort()}))
+      .sort((a,b)=>compareKey(a.catalogId,b.catalogId)),warnings:[...warnings],...(replaces?{replaces:{...replaces}}:{})}))
+     .sort((a,b)=>compareKey(a.kind,b.kind))}:{})},
   })).sort((left,right)=>compareKey(left.eventKey,right.eventKey))}:{}),
  };
 }
 
-function verifyEnvelope(file,withLearning=false) {
- if([8,9,10].includes(file?.schemaVersion)) {
-  const hasAgreements=Object.hasOwn(file,'spellAgreements'),hasRecovery=file.schemaVersion===10;
+function verifyEnvelope(file,withLearning=false,withClassLearning=false) {
+ if([8,9,10,11].includes(file?.schemaVersion)) {
+  const classLearning=file.schemaVersion===11;
+  const hasAgreements=Object.hasOwn(file,'spellAgreements');
+  const hasRecovery=file.schemaVersion===10||classLearning&&Object.hasOwn(file,'arcaneRecoveries');
   const fields=['app','schemaVersion','classSchemaVersion','game','classGraph',
    ...(hasAgreements?['spellAgreements']:[]),...(hasRecovery?['arcaneRecoveries']:[])];
   if(!hasExactFields(file,fields)||file.schemaVersion===8&&!hasAgreements||
     ![1,2,3,4,5,6,7].includes(file.classSchemaVersion))throw new Error('Unsupported multiclass spell transfer');
   const {app,classSchemaVersion,game,classGraph}=file;
-  const learning=file.schemaVersion===9||hasRecovery&&Array.isArray(classGraph?.eventReviews)&&
+  const learning=file.schemaVersion===9||(hasRecovery||classLearning)&&Array.isArray(classGraph?.eventReviews)&&
    classGraph.eventReviews.some(row=>Object.hasOwn(row?.review??{},'book'));
-  const parsed=verifyEnvelope({app,schemaVersion:classSchemaVersion,game,classGraph},learning);
+  const parsed=verifyEnvelope({app,schemaVersion:classSchemaVersion,game,classGraph},learning,classLearning);
   const graph={...parsed.graph};
   if(hasAgreements)graph.spellAgreements=normalizeMulticlassSpellAgreements(file.spellAgreements,graph.spells);
   if(hasRecovery)graph.arcaneRecoveries=normalizeArcaneRecoveryHistory(file.arcaneRecoveries,graph,parsed.game.characterSheet,
@@ -278,25 +303,35 @@ function verifyEnvelope(file,withLearning=false) {
  if(withLearning&&!graph.eventReviews?.some(({review})=>Object.hasOwn(review??{},'book'))) {
   throw new Error('No Wizard learning reviews in draft v9');
  }
- validateEventReviews(graph,withEntry,withLearning);
- if(withLearning){
+ if(withClassLearning&&!graph.eventReviews?.some(({review})=>reviewNeedsClassLearningFormat(review))){
+  throw new Error('No class learning reviews in draft v11');
+ }
+ validateEventReviews(graph,withEntry,withLearning,withClassLearning);
+ if(withLearning||withClassLearning){
   const levels=new Map(graph.classes.map(row=>[row.key,row.confirmed===1&&row.classId?row.level:null]));
   const total=[...levels.values()].reduce((sum,level)=>sum+(level??NaN),0);
   if(!Number.isSafeInteger(total)||total!==game.characterSheet?.level||
     graph.events.some(event=>event.classAfter>levels.get(event.classKey)||event.heroAfter>total)) {
-   throw new Error('Wizard learning does not match the character sheet level');
+   throw new Error('Class learning does not match the character sheet level');
   }
   for(const key of levels.keys()){
    const steps=graph.events.filter(event=>event.classKey===key).sort((a,b)=>a.classAfter-b.classAfter);
    if(steps.some((event,index)=>index>0&&event.heroAfter<=steps[index-1].heroAfter)) {
-    throw new Error('Wizard learning has out-of-order class levels');
+    throw new Error('Class learning has out-of-order class levels');
    }
   }
   const bookIds=new Set(game.spellbook.map(row=>row.catalogId));
   const entries=new Map(game.entries.map(entry=>[entry.id,entry]));
-  for(const {review:{book}} of graph.eventReviews){
-   if(!book)continue;
-   for(const choice of book.choices){
+  for(const {review:{book,classLearning}} of graph.eventReviews){
+   for(const {choices} of classLearning??[]){
+    for(const choice of choices){
+     const retained=graph.spells.some(source=>source.catalogId===choice.catalogId&&source.sourceKey===choice.sourceKey);
+     const entry=entries.get(choice.catalogId);
+     if(retained&&(!bookIds.has(choice.catalogId)||entry?.spell?.level!==choice.level||
+       choice.reviewed&&!isReviewedCatalogEntry(entry)))throw new Error('Class learning does not match its saved spell card');
+    }
+   }
+   for(const choice of book?.choices??[]){
     if(!bookIds.has(choice.catalogId))throw new Error('Missing spellbook card for Wizard learning');
     const warnings=choice.warnings.filter(warning=>warning!=='already-in-book').sort();
     if(!isDeepStrictEqual(warnings,wizardLearningWarnings(entries.get(choice.catalogId),book.maximumCircle).sort())) {
@@ -341,7 +376,8 @@ export function multiclassTransferPackage(game,graph) {
   graph.spells.some(row=>row.state==='known')?3:graph.subclasses?.length?2:1;
  const {spellAgreements,arcaneRecoveries,...classGraph}=graph;
  const withLearning=graph.eventReviews?.some(({review})=>review.book);
- const extendedVersion=arcaneRecoveries?.length?10:withLearning?9:spellAgreements?.length?8:null;
+ const withClassLearning=graph.eventReviews?.some(({review})=>reviewNeedsClassLearningFormat(review));
+ const extendedVersion=withClassLearning?11:arcaneRecoveries?.length?10:withLearning?9:spellAgreements?.length?8:null;
  const file=extendedVersion?
   {app:multiclassTransferApp,schemaVersion:extendedVersion,classSchemaVersion:schemaVersion,game,classGraph,
    ...(spellAgreements?.length?{spellAgreements}:{}),...(arcaneRecoveries?.length?{arcaneRecoveries}:{})}:

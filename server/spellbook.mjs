@@ -19,7 +19,7 @@ export function validateSpellCommand(input) {
   if (!['known','prepared','remove'].includes(status)) throw new AppError(422, 'Статус: known, prepared или remove');
   return { characterId, catalogId, status };
 }
-export function addWizardLearningCards(db,characterId,entries,mutationId) {
+export function addLevelLearningCards(db,characterId,entries,mutationId) {
  if(!entries.length)return;
  const before=readSpellbook(db,characterId);
  if(before.length+entries.length>1000)throw new AppError(422,'Не более 1000 заклинаний');
