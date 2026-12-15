@@ -28,7 +28,8 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  const selected=selection.kind==='raise'?classes.find(row=>row.key===selection.classKey&&row.confirmed===1):null;
  const nextClasses=selected&&Number.isSafeInteger(selected.level)?
   classes.map(row=>row===selected?{...row,level:row.level+1}:row):classes;
- const specialty=selected&&planArtilleristPreparation(snapshot,graph,{...graph,classes:nextClasses},lookupSpell);
+ const specialty=selected&&planArtilleristPreparation(snapshot,graph,{...graph,classes:nextClasses},
+  (snapshot.characterSheet?.level??0)+1,lookupSpell);
  const levelsGranted=new Map(specialty?.review.grants.map(({catalogId,level})=>[catalogId,level]));
  const nextSpellSources=specialty?[...spellSources,...specialty.addSources.map(row=>({...row,spellLevel:levelsGranted.get(row.catalogId)}))]:spellSources;
  const plan=previewMulticlassAdvancement({

@@ -30,7 +30,10 @@ export function isArtilleristSpellOrigin(row,graph){
   available(artillerist.level).some(rule=>rule.catalogId===row.catalogId);
 }
 
-export function planArtilleristPreparation(snapshot,previous,next,lookup){
+export function planArtilleristPreparation(snapshot,previous,next,characterLevel,lookup){
+ if(!Number.isSafeInteger(characterLevel)||characterLevel<1||characterLevel>20||
+   next.classes.some(row=>row.confirmed!==1||!Number.isSafeInteger(row.level))||
+   next.classes.reduce((sum,row)=>sum+row.level,0)!==characterLevel)return null;
  const artillerist=artilleristClass(next);
  if(!artillerist)return null;
  const old=artilleristClass(previous);
@@ -64,7 +67,7 @@ const fields=(value,keys)=>value!==null&&typeof value==='object'&&!Array.isArray
  Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
 
 export function validateArtilleristSpellReview(review,{event,newClass,subclasses}={}){
- if(!event||newClass?.classId!=='artificer'||newClass.key!==event.classKey||
+ if(!event||event.heroAfter>20||newClass?.classId!=='artificer'||newClass.key!==event.classKey||
    !subclasses?.some(row=>row.classKey===event.classKey&&row.subclassId===artilleristSubclassId&&row.origin==='confirmed')||
    !fields(review,['subclassId','grants','unavailable'])||review.subclassId!==artilleristSubclassId||
    !Array.isArray(review.grants)||!Array.isArray(review.unavailable))throw new Error('Invalid Artillerist spell review');

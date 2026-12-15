@@ -530,7 +530,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             throw new AppError(409,'У классов уже есть связанные решения. Открой сохранённую историю');
           }
           const graph=baselineGraph(payload,previous);
-          const specialty=planArtilleristPreparation(current,previous,graph,lookupSpellForAdvancement);
+          const specialty=planArtilleristPreparation(current,previous,graph,current.characterSheet.level,lookupSpellForAdvancement);
           if(specialty)graph.spells.push(...specialty.addSources);
           if(previous)replaceMulticlassBaseline(db,id,graph);
           else writeMulticlassGraph(db,id,graph);
@@ -670,7 +670,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           const nextGraph={...graph,classes,spells,events:[...graph.events,change.event]};
           const candidate={...current,spellbook:[...current.spellbook,...learning.flatMap(step=>step.addCards)
             .map(entry=>({catalogId:entry.id,entry}))]};
-          const specialty=planArtilleristPreparation(candidate,graph,nextGraph,lookupSpellForAdvancement);
+          const specialty=planArtilleristPreparation(candidate,graph,nextGraph,change.event.heroAfter,lookupSpellForAdvancement);
           if(specialty){
             spells.push(...specialty.addSources);
             change.review.specialtySpells=specialty.review;

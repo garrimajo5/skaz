@@ -1097,6 +1097,26 @@ test('Artillerist specialty grants use its own levels and a different Shield ori
  assert.deepEqual(view.exportActive('with-multiclass').classGraph,final.classGraph);
 });
 
+test('manual Artillerist advancement beyond 20 does not silently grant specialty spells',t=>{
+ const {store,view,context}=configure(t,{legacy:false});
+ const {characterId}=context,classKey='profile-artificer';
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,level:20}}));
+ const baseline=view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'wizard',classes:[
+  {classId:'artificer',level:2,subclassId:'artificer-artillerist'},{classId:'wizard',level:18},
+ ]}));
+ const quote=view.multiclassPlan({characterId,expectedRevision:baseline.revision,selection:{kind:'raise',classKey}});
+ assert.equal(quote.plan.reason,'character-at-maximum');
+ assert.equal(quote.plan.spellChoices?.specialtySpells,undefined);
+ const result=view.raiseMulticlass(raiseRequest(view,{classKey,hitPoints:{kind:'manual',maximum:60},choice:{kind:'manual',agreedWithGm:true}}));
+ assert.equal(result.characterSheet.level,21);
+ assert.equal(result.state.maxHp,60);
+ assert.deepEqual(result.multiclassRaise.review.warnings,['character-at-maximum']);
+ assert.equal(result.multiclassRaise.review.specialtySpells,undefined);
+ assert.deepEqual(result.multiclassProfile.spellSources,[]);
+ assert.equal(view.exportActive('with-multiclass').schemaVersion,12);
+});
+
 test('confirming an experienced Artillerist installs only verified permanent spells and retains exceptions',t=>{
  const {store,view,db,context}=configure(t,{legacy:false});
  const {characterId}=context;
