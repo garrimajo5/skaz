@@ -276,6 +276,26 @@ test('confirmation and linking verify immutable class identities even after a la
  }
 });
 
+test('wizard book options use the class circle and tolerate an explicitly unknown preparation count',async()=>{
+ const reply=multiclassReply();
+ reply.plan.spellChoices={preparation:null,bookChoice:{id:'wizard:4:spellbook-spells',kind:'spellbook-spells',
+  count:2,required:true,maximumCircle:2},bookOptions:{scope:'srd51',missing:0,options:[
+   {catalogId:'srd51:2014:spell:web',name:{ru:'Паутина',en:'Web'},level:2,alreadyInCabinet:true},
+  ]}};
+ const f=fixture(async()=>Response.json(reply));
+ assert.deepEqual(await f.api.multiclassPlan(q.expectedRevision,multiclassRaise),reply);
+ const options=reply.plan.spellChoices.bookOptions;
+ const [card]=options.options;
+ delete reply.plan.spellChoices.bookOptions;
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassRaise),/полный план/);
+ reply.plan.spellChoices.bookOptions={...options,options:[card,card]};
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassRaise),/полный план/);
+ reply.plan.spellChoices.bookOptions=options;
+ card.level=3;
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassRaise),/полный план/);
+ f.api.destroy();
+});
+
 test('manual HP preview retains a validated entry selection and refuses options from a different class',async()=>{
  const reply=multiclassReply(multiclassEnter);
  reply.plan={mode:'manual',reason:'constitution-unconfirmed',entry:reply.plan.entry};

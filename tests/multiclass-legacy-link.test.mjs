@@ -913,6 +913,10 @@ test('a recorded class feature cannot become a slot counter by relabelling it',t
 
 test('class spell changes preserve independent sources, book cards and the reviewed own circle',async t=>{
  const {store,view,db,hero,after,backupFile}=preparedMulticlass(t);
+ const offline=view.multiclassPlan({characterId:hero,expectedRevision:view.read().revision,selection:{kind:'raise',classKey:'wizard-class'}});
+ assert.equal(offline.plan.spellChoices.bookChoice.maximumCircle,4);
+ assert.ok(offline.plan.spellChoices.bookOptions.missing>0);
+ assert.deepEqual(offline.plan.spellChoices.bookOptions.options,[]);
  store.catalog.installBundled({version:store.catalog.previewBundled().version});
  const shield='srd51:2014:spell:shield', banishment='srd51:2014:spell:banishment';
  const token=randomUUID().replaceAll('-','').repeat(2);
@@ -968,6 +972,11 @@ test('class spell changes preserve independent sources, book cards and the revie
   ['book-requires-manual-review']);
  const wizardPlan=view.multiclassPlan({characterId:hero,expectedRevision:otherBook.revision,selection:{kind:'raise',classKey:'wizard-class'}});
  assert.equal(wizardPlan.plan.spellChoices.bookChoice.count,2);
+ assert.equal(wizardPlan.plan.spellChoices.bookChoice.maximumCircle,4);
+ const options=wizardPlan.plan.spellChoices.bookOptions.options;
+ assert.ok(options.some(row=>row.catalogId===banishment&&row.level===4));
+ assert.ok(options.every(row=>row.level<=4));
+ assert.ok(!options.some(row=>row.catalogId===shield));
  assert.equal(wizardPlan.plan.spellChoices.preparation.before.artificer.ordinaryPrepared,0);
  assert.equal(wizardPlan.plan.spellChoices.preparation.before.artificer.alwaysPrepared,1);
  const above=await call(source({catalogId:banishment}));
@@ -1031,6 +1040,21 @@ test('class spell changes preserve independent sources, book cards and the revie
  assert.equal(cleared.multiclassProfile.spellAgreements,undefined);
  assert.ok(cleared.spellbook.some(row=>row.catalogId===banishment));
  assert.equal(view.exportActive('with-multiclass').schemaVersion,5);
+
+ const missile='srd51:2014:spell:magic-missile';
+ const otherOnly=await (await call(source({catalogId:missile,characterId:reopenedGame.context.characterId,
+  classKey:'artificer-class',state:'always-prepared'}))).json();
+ const viewPlan=view.multiclassPlan({characterId:otherOnly.context.characterId,expectedRevision:otherOnly.revision,
+  selection:{kind:'raise',classKey:'wizard-class'}}).plan;
+ assert.equal(viewPlan.spellChoices.bookOptions.options.find(row=>row.catalogId===missile).alreadyInCabinet,true);
+ const partial=view.exportActive('with-multiclass');
+ partial.game.spellbook=partial.game.spellbook.filter(row=>row.catalogId!==shield);
+ const partialGame=view.importActive(mutation(view,{destination:'new-campaign',file:partial}));
+ const incomplete=view.multiclassPlan({characterId:partialGame.context.characterId,expectedRevision:partialGame.revision,
+  selection:{kind:'raise',classKey:'wizard-class'}}).plan;
+ assert.equal(incomplete.spellChoices.preparation,null);
+ assert.equal(incomplete.spellChoices.bookChoice.count,2);
+ assert.ok(incomplete.spellChoices.bookOptions.options.some(row=>row.catalogId===banishment));
 });
 
 function sqliteFailure(db,enabled) {
