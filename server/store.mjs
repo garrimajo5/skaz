@@ -21,7 +21,7 @@ import {projectMulticlassArmorClass} from './multiclass-armor-class.mjs';
 import {projectMulticlassRest,validateMulticlassRest,restCharacterSheet,multiclassRestReceipt} from './multiclass-rest.mjs';
 import {applyArcaneRecovery,arcaneRecoveryHistoryLimit} from './multiclass-arcane-recovery.mjs';
 import {baselineGraph,isEditableMulticlassBaseline,validateMulticlassBaseline} from './multiclass-baseline.mjs';
-import {confirmSlotBinding,multiclassSlotWarnings,validateMulticlassSlotBinding} from './multiclass-slot-binding.mjs';
+import {confirmSlotBinding,multiclassSlotWarnings,readSlotCounterReconciliation,reconcileSlotCounter,validateMulticlassSlotBinding} from './multiclass-slot-binding.mjs';
 import {classSpellSourceKey,checkMulticlassSpellSettings,prepareMulticlassSpellAgreement,projectClassSpellSettings,validateMulticlassSpellSettings} from './multiclass-spell-settings.mjs';
 import {multiclassTransferApp,multiclassCatalogRoots,multiclassTransferPackage,parseMulticlassTransfer,validateMulticlassEventReview} from './multiclass-transfer.mjs';
 import {validateResourceCommand,applyResourceCommand} from './resource-operations.mjs';
@@ -551,13 +551,21 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         const result=mutate(payload,hash,'Связь счётчика с ячейками мультикласса',()=>{
           const current=read(),id=current.context.characterId;
           if(id!==payload.characterId)throw new AppError(409,'Выбран другой персонаж');
-          confirmSlotBinding(current,readMulticlassGraph(db,id),payload);
+          const graph=readMulticlassGraph(db,id);
+          confirmSlotBinding(current,graph,payload);
+          if(payload.preserveSpent){
+            const counter=reconcileSlotCounter(current,graph,payload);
+            const sheet={...current.characterSheet,counters:current.characterSheet.counters.map(row=>row.id===counter.id?counter:row)};
+            verifyStoredClass(current,{sheet,graph});
+            saveCharacterSheet(db,{characterId:id,sheet},payload.mutationId,id);
+          }
           writeMulticlassSlotBinding(db,id,payload);
           markMulticlassStorage(db);
           return current.state;
         },'multiclass-slot-binding');
         const {mutationId,pool,circle,counterId}=payload;
-        return {...result,multiclassSlotBinding:{version:1,mutationId,pool,circle,counterId}};
+        const balance=payload.preserveSpent?readSlotCounterReconciliation(db,payload):null;
+        return {...result,multiclassSlotBinding:{version:1,mutationId,pool,circle,counterId,...(balance?{balance}:{})}};
       },
       restMulticlass: request => {
         const payload=validateMulticlassRest(request);
