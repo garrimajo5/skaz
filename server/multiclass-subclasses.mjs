@@ -7,6 +7,8 @@ const artificerSpecialties=new Set([
 ]);
 
 export const usesArtificerSpecialty=graph=>graph.subclasses?.some(row=>artificerSpecialties.has(row.subclassId))===true;
+export const usesArtificerSpecialtyStep=graph=>graph.eventReviews?.some(({review})=>
+ review?.specialtyChoice||review?.warnings?.includes('artificer-specialty-unconfirmed'))===true;
 
 export function confirmedSubclassLevel(classId,subclassId){
  if(classId==='artificer')return isArtificerSpecialtyId(subclassId)?artificerMinimumLevel:null;

@@ -10,8 +10,8 @@ import {spellLearningMode} from './spell-learning.mjs';
 import {boundSpellSlotCounterIds} from './class-progression.mjs';
 import {buildAdvancementChange,validateAdvancementCommand,validateAdvancementSnapshot,buildResourceBinding,validateResourceBindingCommand} from './class-advancement.mjs';
 import {checkAdvancementCompatibility,setupAdvancement,readAdvancement,persistAdvancement,markMulticlassStorage,writeAdvancementOrigin} from './class-advancement-store.mjs';
-import {usesArtificerSpecialty} from './multiclass-subclasses.mjs';
-import {artilleristSourceKey,planArtilleristPreparation} from './class-artillerist-spells.mjs';
+import {usesArtificerSpecialty,usesArtificerSpecialtyStep} from './multiclass-subclasses.mjs';
+import {isArtilleristSourceKey,planArtilleristPreparation} from './class-artillerist-spells.mjs';
 import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassSpellSource,writeMulticlassSpellAgreement,writeMulticlassSlotBinding,replaceMulticlassBaseline,writeMulticlassRaise,readMulticlassRaiseReceipt,writeArcaneRecovery,readArcaneRecoveryReceipt} from './multiclass-profile-store.mjs';
 import {projectMulticlassPreview,projectMulticlassProfile} from './multiclass-preview.mjs';
 import {validateMulticlassLegacyLink,buildLegacyMulticlassGraph,legacyMulticlassClassKey,confirmedSingleClassKey,evidenceForLinkedLegacyRaise} from './multiclass-legacy-link.mjs';
@@ -552,7 +552,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           if(id!==payload.characterId)throw new AppError(409,'Выбран другой персонаж');
           const graph=readMulticlassGraph(db,id);
           checkMulticlassSpellSettings(current,graph,payload);
-          if(usesArtificerSpecialty(graph)&&sourceKey===artilleristSourceKey&&
+          if(usesArtificerSpecialty(graph)&&isArtilleristSourceKey(sourceKey)&&
             payload.state!==null&&payload.state!=='always-prepared'){
             throw new AppError(409,'Сними источник специальности и добавь отдельную ручную отметку');
           }
@@ -671,7 +671,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           const nextGraph={...graph,classes,spells,subclasses,events:[...graph.events,change.event]};
           const candidate={...current,spellbook:[...current.spellbook,...learning.flatMap(step=>step.addCards)
             .map(entry=>({catalogId:entry.id,entry}))]};
-          const specialty=planArtilleristPreparation(candidate,graph,nextGraph,change.event.heroAfter,lookupSpellForAdvancement);
+          const specialty=planArtilleristPreparation(candidate,graph,nextGraph,change.event.heroAfter,
+            lookupSpellForAdvancement,change.newSubclass?change.event.key:null);
           if(specialty){
             spells.push(...specialty.addSources);
             change.review.specialtySpells=specialty.review;
@@ -690,7 +691,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           if(change.characterStats)saveCharacterStats(db,{characterId:id,stats:change.characterStats},payload.mutationId,id);
           writeEntities(db,change.state,viewId);
           markMulticlassStorage(db,{withReviews:true,withWizardLearning:!!change.learning,
-            withClassLearning:!!change.classLearning,withArtificerSpecialty:usesArtificerSpecialty(nextGraph)});
+            withClassLearning:!!change.classLearning,withArtificerSpecialty:usesArtificerSpecialty(nextGraph),
+            withArtificerStep:usesArtificerSpecialtyStep({eventReviews:[{review:change.review}]})});
           return change.state;
         },'multiclass-raise');
         return {...result,multiclassRaise:readMulticlassRaiseReceipt(db,payload.characterId,payload.mutationId)};
@@ -893,7 +895,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             withWizardLearning:classGraph.eventReviews?.some(({review})=>review.book),
             withArcaneRecovery:!!classGraph.arcaneRecoveries?.length,
             withClassLearning:classGraph.eventReviews?.some(({review})=>reviewNeedsClassLearningFormat(review)),
-            withArtificerSpecialty:usesArtificerSpecialty(classGraph)});
+            withArtificerSpecialty:usesArtificerSpecialty(classGraph),withArtificerStep:usesArtificerSpecialtyStep(classGraph)});
         }
         return read().state;
       }, 'import-active',undefined,withArt?context=>personalArt.importCharacter({characterId:context.characterId,mutationId:request.mutationId,expectedRevisions:Object.fromEntries(parsed.art.map(entry=>[entry.catalogId,0])),bundle:request.file.personalArt}):undefined);

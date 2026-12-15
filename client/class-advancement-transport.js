@@ -70,14 +70,14 @@ const SkazClassAdvancementTransport=(()=>{
    value.selectedId===(requested??value.currentId)&&(value.selectedId===null||value.options.includes(value.selectedId));
  }
 
- function usableSpecialtySpells(review,classId,level){
+ function usableSpecialtySpells(review,classId,level,confirmed=false){
   if(review===undefined)return true;
   if(classId!=='artificer'||review?.subclassId!=='artificer-artillerist'||
     !Array.isArray(review.grants)||!Array.isArray(review.unavailable))return false;
   const rows=[...review.grants,...review.unavailable];
   const eligibility=row=>hasText(row?.catalogId)&&boundedInteger(row.threshold,3,level)&&boundedInteger(row.level,1,5);
   return boundedInteger(rows.length,1,10)&&new Set(rows.map(row=>row?.catalogId)).size===rows.length&&
-   review.grants.every(row=>eligibility(row)&&hasText(row.sourceKey))&&
+   review.grants.every(row=>eligibility(row)&&(hasText(row.sourceKey)||!confirmed&&row.sourceKey===undefined))&&
    review.unavailable.every(row=>eligibility(row)&&hasText(row.reason));
  }
 
@@ -117,7 +117,7 @@ const SkazClassAdvancementTransport=(()=>{
     !matchesClassLearningReceipt(review.classLearning,request.spellSelections,request.spellReplacement,row.classId,
       kind==='enter'&&receipt.characterLevel<=20&&request.bookSelections!==undefined)||
     !matchesBookReceipt(row,review.book,request.bookSelections)||
-    !usableSpecialtySpells(review.specialtySpells,row.classId,receipt.classLevel))return false;
+    !usableSpecialtySpells(review.specialtySpells,row.classId,receipt.classLevel,true))return false;
   if(kind==='raise'){
    const specialty=review.specialtyChoice;
    return receipt.classKey===request.classKey&&(request.subclassId===undefined?specialty===undefined:

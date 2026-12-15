@@ -44,7 +44,9 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
   plan.artificerSpecialty=chosen.plan;
  }
  if(specialty&&(plan.mode==='review'||plan.reason==='constitution-unconfirmed')){
-  plan.spellChoices={preparation:null,bookChoice:null,...plan.spellChoices,specialtySpells:specialty.review};
+  const specialtySpells=chosen?.origin?{...specialty.review,
+   grants:specialty.review.grants.map(({sourceKey,...grant})=>grant)}:specialty.review;
+  plan.spellChoices={preparation:null,bookChoice:null,...plan.spellChoices,specialtySpells};
  }
  if(plan.spellChoices?.bookChoice&&lookupSpell) {
   plan.spellChoices.bookOptions=projectWizardBookOptions(snapshot,graph,plan,lookupSpell);

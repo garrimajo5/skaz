@@ -1146,6 +1146,11 @@ test('protected Artificer advancement records the selected specialty without ret
  const third=await readJSON(await raise());
  assert.deepEqual(third.multiclassRaise.review.warnings,['artificer-specialty-unconfirmed']);
  assert.equal(third.multiclassProfile.subclassOrigins,undefined);
+ const skipped=view.exportActive('with-multiclass');
+ assert.equal(skipped.schemaVersion,13);
+ assert.equal(db.prepare('SELECT version FROM class_advancement_schema WHERE id=1').get().version,27);
+ const premature={app:skipped.app,game:skipped.game,classGraph:skipped.classGraph,schemaVersion:skipped.classSchemaVersion};
+ assert.throws(()=>parseMulticlassTransfer(premature),/Artificer specialty steps require draft v13/);
  await readJSON(await raise());
 
  const late=(await readJSON(await prepare({subclassId}))).plan;
@@ -1161,7 +1166,9 @@ test('protected Artificer advancement records the selected specialty without ret
  } finally {sqliteFailure(db,false);}
  const saved=await readJSON(await raise(command));
  assert.deepEqual(saved.multiclassRaise.review.specialtyChoice,{subclassId,newlyConfirmed:true,warnings:[]});
- assert.deepEqual(saved.multiclassRaise.review.specialtySpells,late.spellChoices.specialtySpells);
+ const {grants,...specialtyReview}=saved.multiclassRaise.review.specialtySpells;
+ assert.deepEqual({...specialtyReview,grants:grants.map(({sourceKey,...grant})=>grant)},late.spellChoices.specialtySpells);
+ assert.ok(grants.every(row=>row.sourceKey==='class-specialty-v13-artillerist-'+command.mutationId));
  assert.deepEqual(saved.multiclassProfile.subclassOrigins,[{classKey,subclassId,origin:'confirmed'}]);
  assert.equal(saved.multiclassProfile.spellSources.length,4);
  const replay=await readJSON(await raise(command));
@@ -1169,15 +1176,18 @@ test('protected Artificer advancement records the selected specialty without ret
  assert.deepEqual(replay.multiclassRaise.review,saved.multiclassRaise.review);
  assert.equal((await prepare({subclassId:armor})).status,409);
  assert.equal((await raise(raiseBody({subclassId:armor}))).status,409);
- assert.equal(db.prepare('SELECT version FROM class_advancement_schema WHERE id=1').get().version,26);
+ assert.equal(db.prepare('SELECT version FROM class_advancement_schema WHERE id=1').get().version,27);
  const portable=view.exportActive('with-multiclass');
- assert.equal(portable.schemaVersion,12);
+ assert.equal(portable.schemaVersion,13);
  const thirdRecord=portable.classGraph.eventReviews.find(row=>row.eventKey===third.multiclassRaise.eventKey);
  assert.deepEqual(thirdRecord.review.warnings,['artificer-specialty-unconfirmed']);
  assert.equal(thirdRecord.review.specialtySpells,undefined);
  const incomplete=structuredClone(portable);
  delete incomplete.classGraph.eventReviews.find(row=>row.eventKey===command.mutationId).review.specialtySpells;
  assert.throws(()=>parseMulticlassTransfer(incomplete),/Missing recorded review for Artillerist spell/);
+ const lostChoice=structuredClone(portable);
+ delete lostChoice.classGraph.eventReviews.find(row=>row.eventKey===command.mutationId).review.specialtyChoice;
+ assert.throws(()=>parseMulticlassTransfer(lostChoice),/Missing recorded choice for Artillerist spell/);
  const restored=view.importActive(mutation(view,{destination:'new-campaign',file:portable}));
  assert.deepEqual(restored.multiclassProfile.subclassOrigins,saved.multiclassProfile.subclassOrigins);
  assert.deepEqual(restored.multiclassProfile.spellSources,saved.multiclassProfile.spellSources);
@@ -1203,7 +1213,7 @@ test('manual Artillerist advancement beyond 20 does not silently grant specialty
  assert.deepEqual(result.multiclassRaise.review.warnings,['character-at-maximum']);
  assert.equal(result.multiclassRaise.review.specialtySpells,undefined);
  assert.deepEqual(result.multiclassProfile.spellSources,[]);
- assert.equal(view.exportActive('with-multiclass').schemaVersion,12);
+ assert.equal(view.exportActive('with-multiclass').schemaVersion,13);
 });
 
 test('confirming an experienced Artillerist installs only verified permanent spells and retains exceptions',t=>{
