@@ -1,5 +1,6 @@
 import {AppError} from './state.mjs';
 import {landCantripOptions,landTerrainOptions} from './class-divine-land.mjs';
+import {underdarkTerrainId} from './class-subclass-spells.mjs';
 import {isReviewedLegacySubclassCard} from './multiclass-subclass-progression.mjs';
 import {planPreparedSubclassGrants,validatePreparedSubclassGrants} from './multiclass-prepared-grants.mjs';
 
@@ -16,10 +17,14 @@ export function usesNativeLandSteps(graph) {
    Object.hasOwn(row?.review??{},'nativeLandCantrip'))||false;
 }
 
+export function usesNativeUnderdark(graph){
+ return graph?.eventReviews?.some(row=>row?.review?.nativeLandChoice?.landTerrainId===underdarkTerrainId)??false;
+}
+
 export function readNativeLandChoice(values){
  const choice=Object.fromEntries(landSelectionFields.filter(field=>Object.hasOwn(values??{},field)).map(field=>[field,values[field]]));
  if(Object.hasOwn(choice,'landCantripId')&&!landCantripOptions().some(row=>row.id===choice.landCantripId)||
-   Object.hasOwn(choice,'landTerrainId')&&!landTerrainOptions().some(row=>row.id===choice.landTerrainId)){
+   Object.hasOwn(choice,'landTerrainId')&&!landTerrainOptions({includeUnderdark:true}).some(row=>row.id===choice.landTerrainId)){
   throw new AppError(422,'Выбери проверенный заговор Друида или местность Круга Земли');
  }
  return choice;
@@ -66,7 +71,7 @@ export function projectNativeLandChoice(graph,event,subclassId,choice){
   ...(landCantripAlreadyKnown(graph.spells,event.classKey,choice.landCantripId)?['land-cantrip-already-known']:[]),
  ];
  return {choice:explicit?choice:null,plan:{landCantripId,landTerrainId,warnings,
-  cantrips:landCantripOptions(),terrains:landTerrainOptions()}};
+  cantrips:landCantripOptions(),terrains:landTerrainOptions({includeUnderdark:true})}};
 }
 
 export function validateNativeLandChoice(choice,context={}){
