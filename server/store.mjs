@@ -560,13 +560,17 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             verifyStoredClass(current,{sheet,graph});
             saveCharacterSheet(db,{characterId:id,sheet},payload.mutationId,id);
           }
+          if(payload.previousCircle!==undefined){
+            writeMulticlassSlotBinding(db,id,{pool:payload.pool,circle:payload.previousCircle,counterId:null});
+          }
           writeMulticlassSlotBinding(db,id,payload);
           markMulticlassStorage(db);
           return current.state;
         },'multiclass-slot-binding');
-        const {mutationId,pool,circle,counterId}=payload;
+        const {mutationId,pool,circle,counterId,previousCircle}=payload;
         const balance=payload.preserveSpent?readSlotCounterReconciliation(db,payload):null;
-        return {...result,multiclassSlotBinding:{version:1,mutationId,pool,circle,counterId,...(balance?{balance}:{})}};
+        return {...result,multiclassSlotBinding:{version:1,mutationId,pool,circle,counterId,
+          ...(previousCircle!==undefined?{previousCircle}:{}),...(balance?{balance}:{})}};
       },
       restMulticlass: request => {
         const payload=validateMulticlassRest(request);
