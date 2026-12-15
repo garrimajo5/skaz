@@ -20,13 +20,15 @@ const validOverride=(value,min,max)=>value==null||Number.isSafeInteger(value)&&v
 export function resolveClassSpellOrigin({classes,characterLevel,sources,catalogId,sourceKey}){
  if(!isKey(sourceKey)||!isKey(catalogId)||!Array.isArray(classes)||!Array.isArray(sources)||
     [...classes].some(row=>!isKey(row?.key)||row.confirmed!==1||!Number.isSafeInteger(row.level)||row.level<1||row.level>20)||
-    [...sources].some(row=>!isKey(row?.key))||!uniqueKeys(classes)||!uniqueKeys(sources)||
+    !uniqueKeys(classes)||
     new Set(classes.map(row=>row.classId)).size!==classes.length||
     ProfileRules.proficiency(characterLevel)===null||
     classes.reduce((sum,row)=>sum+row.level,0)!==characterLevel)return null;
 
- const origin=sources.find(row=>row.key===sourceKey);
- if(!origin||origin.catalogId!==catalogId||origin.confirmed!==1||!castableStates.has(origin.state)||
+ const cardSources=sources.filter(row=>row?.catalogId===catalogId);
+ if(cardSources.some(row=>!isKey(row.key))||!uniqueKeys(cardSources))return null;
+ const origin=cardSources.find(row=>row.key===sourceKey);
+ if(!origin||origin.confirmed!==1||!castableStates.has(origin.state)||
     !validOverride(origin.dcOverride,0,100)||!validOverride(origin.attackOverride,-20,40))return null;
  const chosen=classes.find(row=>row.key===origin.classKey);
  const ability=chosen&&classSpellcastingFacts(chosen)?.ability;

@@ -425,14 +425,15 @@ function checkKnownSpellSources(path,userId,clientViewId) {
   const source=store.forUser(userId,clientViewId);
   const original=scope.read();
   const base=source.exportActive(16);
-  const hold='srd51:2014:spell:hold-person';
+  const hold='srd51:2014:spell:hold-person',darkness='srd51:2014:spell:darkness';
   const characterSheet={...base.characterSheet,className:'Волшебник 3 / Колдун 3',subclass:'',level:6,counters:[]};
-  const nativeGame={...base,characterSheet,advancement:null,spellbook:[{catalogId:hold,status:'known'}]};
+  const nativeGame={...base,characterSheet,advancement:null,spellbook:[{catalogId:hold,status:'known'},{catalogId:darkness,status:'known'}]};
   const classes=[{key:'origin-wizard',classId:'wizard',manualName:null,level:3,confirmed:1},
    {key:'origin-warlock',classId:'warlock',manualName:null,level:3,confirmed:1}];
   const spells=[{catalogId:hold,sourceKey:'warlock-known',classKey:'origin-warlock',state:'known'},
    {catalogId:hold,sourceKey:'wizard-prepared',classKey:'origin-wizard',state:'prepared'},
-   {catalogId:hold,sourceKey:'wizard-book',classKey:'origin-wizard',state:'book'}];
+   {catalogId:hold,sourceKey:'wizard-book',classKey:'origin-wizard',state:'book'},
+   {catalogId:darkness,sourceKey:'warlock-known',classKey:'origin-warlock',state:'known'}];
   const graph={classes,firstClassKey:null,events:[],feats:[],spells};
   const view={...original,draftGraph:graph};
   const lookup=id=>source.catalog.lookup(new URLSearchParams({id})).entry;
@@ -442,7 +443,7 @@ function checkKnownSpellSources(path,userId,clientViewId) {
   assert.throws(()=>parseDraftEnvelope({...envelope,schemaVersion:2,classGraph:{...graph,subclasses:[]}}),/require draft v3/);
   const parsed=parseDraftEnvelope(JSON.parse(JSON.stringify(envelope)));
   assert.deepEqual(parsed.graph,normalizeDraftGraph(graph));
-  assert.deepEqual(parsed.game.spellbook,nativeGame.spellbook);
+  assert.deepEqual(parsed.game.spellbook,nativeGame.spellbook.toSorted((left,right)=>compareKey(left.catalogId,right.catalogId)));
   assert.throws(()=>validateTransfer(envelope),{status:422});
 
   const mutationId=randomUUID(), newView='synthetic-rehearsal-known-transfer';
@@ -462,17 +463,17 @@ function checkKnownSpellSources(path,userId,clientViewId) {
   const restored=createDraftReader(reopened,createAccess(reopened),restoredOwner,clientViewId).read();
   assert.equal(restored.context.characterId,ids.characterId);
   assert.deepEqual(normalizeDraftGraph(restored.draftGraph),parsed.graph);
-  assert.equal(restored.cabinet.spellbook.length,1);
-  assert.equal(restored.cabinet.spellbook[0].status,'known');
-  const forecast=sourceKey=>previewClassSpellCastCosts({
+  assert.equal(restored.cabinet.spellbook.length,2);
+  assert.ok(restored.cabinet.spellbook.every(row=>row.status==='known'));
+  const forecast=(sourceKey,catalogId=hold)=>previewClassSpellCastCosts({
    classes:restored.draftGraph.classes,characterLevel:restored.cabinet.characterSheet.level,
    sources:restored.draftGraph.spells.map(row=>({...row,key:row.sourceKey,confirmed:1})),
-   spellEntry:restored.cabinet.spellbook[0].entry,sourceKey,
+   spellEntry:restored.cabinet.spellbook.find(row=>row.catalogId===catalogId).entry,sourceKey,
   });
   const fromWarlock=forecast('warlock-known'),fromWizard=forecast('wizard-prepared');
   assert.equal(fromWarlock.classKey,'origin-warlock');
   assert.equal(fromWizard.classKey,'origin-wizard');
-  for(const plan of [fromWarlock,fromWizard]) {
+  for(const plan of [fromWarlock,fromWizard,forecast('warlock-known',darkness)]) {
    assert.equal(plan.mode,'slots');
    assert.deepEqual(plan.options.map(({pool,circle})=>[pool,circle]),[['shared',2],['pact',2]]);
   }

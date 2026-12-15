@@ -83,3 +83,13 @@ test('unverified sources, incompatible spell IDs, a library-only record and stal
  assert.equal(plan('wizard-book',{classes:[{...wizard,classId:['wizard']},warlock]}),null);
  assert.equal(plan('wizard-book',{characterLevel:5}),null);
 });
+
+test('source keys are unique per catalog card, as in the draft transfer', () => {
+ const darkness='srd51:2014:spell:darkness';
+ const secondCard={...known[1],catalogId:darkness};
+ const bothCards=[...known,secondCard];
+ assert.deepEqual(plan('warlock-known',{sources:bothCards}),plan('warlock-known'));
+ assert.deepEqual(plan('warlock-known',{sources:bothCards,catalogId:darkness}),plan('warlock-known'));
+ assert.equal(plan('warlock-known',{sources:[...bothCards,secondCard],catalogId:darkness}),null);
+ assert.deepEqual(plan('warlock-known',{sources:[...bothCards,secondCard]}),plan('warlock-known'));
+});
