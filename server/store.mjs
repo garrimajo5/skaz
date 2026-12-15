@@ -504,7 +504,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           validateMulticlassEventReview(change.review,change.feat);
           const classes=graph.classes.map(row=>row.key===change.event.classKey?{...row,level:change.event.classAfter}:row);
           verifyStoredClass(current,{sheet:change.characterSheet,stats:change.characterStats??current.characterStats,
-            graph:{...graph,classes}});
+            graph:{...graph,classes,events:[...graph.events,change.event]}});
           if(!writeMulticlassRaise(db,id,change.event,change.review,change.feat))throw new AppError(409,'Уровень класса изменился');
           saveCharacterSheet(db,{characterId:id,sheet:change.characterSheet},payload.mutationId,id);
           if(change.characterStats)saveCharacterStats(db,{characterId:id,stats:change.characterStats},payload.mutationId,id);

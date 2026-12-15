@@ -220,6 +220,14 @@ function verifyEnvelope(file) {
     graph.events.some(event=>event.classAfter>currentLevels.get(event.classKey)||event.heroAfter>total)) {
    throw new Error('Class entry history does not match the character sheet and confirmed levels');
   }
+  const firstEntry=firstReviewedEntry(graph);
+  const reviewed=new Set(graph.eventReviews.map(row=>row.eventKey));
+  const recent=graph.events.filter(event=>firstEntry&&event.heroAfter>=firstEntry.heroAfter)
+   .sort((a,b)=>a.heroAfter-b.heroAfter);
+  if(!firstEntry||recent.length!==total-firstEntry.heroAfter+1||
+    recent.some((event,index)=>event.heroAfter!==firstEntry.heroAfter+index||!reviewed.has(event.key))) {
+   throw new Error('Class entry history omits a reviewed character level');
+  }
   for(const [classKey,level] of currentLevels){
    const steps=graph.events.filter(event=>event.classKey===classKey).sort((a,b)=>a.classAfter-b.classAfter);
    if(steps.some((step,index)=>index>0&&step.heroAfter<=steps[index-1].heroAfter)) {
