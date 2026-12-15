@@ -5,6 +5,8 @@ import Casting from '../client/casting.js';
 import { createApp } from '../server/app.mjs';
 import { isReviewedCatalogEntry } from '../server/catalog.mjs';
 import { openStore } from '../server/store.mjs';
+import { templateStats } from '../server/character-stats.mjs';
+import { multiclassTransferPackage } from '../server/multiclass-transfer.mjs';
 import { previewBoundMulticlassCastSlots, previewClassSpellCastCosts } from '../server/multiclass-cast-slots.mjs';
 
 const classes = [{key: 'class-wizard', classId: 'wizard', level: 3, confirmed: 1}, {key: 'class-warlock', classId: 'warlock', level: 3, confirmed: 1}];
@@ -43,7 +45,7 @@ test('bindings use IDs, preserve zero and unknown, and never debit an unrelated 
 });
 
 test('a protected cast can spend either quoted pool, retry once, and undo only that pool', async t => {
-  const store = openStore(':memory:');
+  const store = openStore(':memory:',{classAdvancement:true,multiclassRead:true,multiclassWrites:true});
   t.after(() => store.close());
   store.catalog.installBundled({version: store.catalog.previewBundled().version});
   const context = store.read().context;
@@ -51,6 +53,8 @@ test('a protected cast can spend either quoted pool, retry once, and undo only t
   store.saveCharacterSheet(command(store, {characterId: context.characterId, sheet: {
     ruleset: '5e-2014', ancestry: '', className: 'Волшебник 3 / Колдун 3', subclass: '', level: 6, counters,
   }}));
+  store.saveCharacterStats(command(store,{characterId:context.characterId,
+    stats:{...templateStats,abilities:{...templateStats.abilities,int:14,cha:18}}}));
   for (const spell of [wizard, warlock]) {
     const entry = store.catalog.lookup(new URLSearchParams({id: spell.id})).entry;
     assert.ok(isReviewedCatalogEntry(entry));
@@ -63,11 +67,19 @@ test('a protected cast can spend either quoted pool, retry once, and undo only t
   store.access.apply({action: 'create-user', userId: otherId, displayName: 'Observer'});
   store.access.apply({action: 'set-member', userId: otherId, campaignId: context.campaignId, role: 'player'});
   store.access.apply({action: 'grant-character', userId: otherId, campaignId: context.campaignId, characterId: context.characterId});
+  const view = store.forUser(ownerId, 'synthetic-slot-window', {write: true});
+  const spells = [wizard,warlock].map(row=>({sourceKey:'source-'+row.classId,classKey:'class-'+row.classId,
+    catalogId:row.id,state:row.state}));
+  const portable=multiclassTransferPackage(view.exportActive(16),{
+    classes:classes.map(row=>({...row,manualName:null})),
+    firstClassKey:null,events:[],feats:[],spells,slotBindings:bindings,
+  });
+  const active=view.importActive(command(view,{destination:'new-campaign',file:portable})).context;
   const ownerToken = randomUUID().replaceAll('-', '').repeat(2);
   const otherToken = randomUUID().replaceAll('-', '').repeat(2);
   const authenticate = token => token === ownerToken ? ownerId : token === otherToken ? otherId : null;
   const origin = 'https://multiclass-cast.invalid';
-  const app = createApp(store, {individualWrites: true, publicOrigin: origin,
+  const app = createApp(store, {individualWrites: true, publicOrigin: origin, classAdvancement:true,
     sessions: {login(){}, logout(){}, authenticate, check: authenticate}});
   await new Promise((resolve, reject) => {
     app.once('error', reject);
@@ -78,11 +90,11 @@ test('a protected cast can spend either quoted pool, retry once, and undo only t
     await new Promise(resolve => app.close(resolve));
   });
   const request = (path, body, user = ownerId) => fetch('http://127.0.0.1:' + app.address().port + '/api/resources/' + path, {
-    method: 'POST', body: JSON.stringify(body), headers: {Origin: origin, 'Content-Type': 'application/json',
+    method: body?'POST':'GET', ...(body?{body:JSON.stringify(body)}:{}),
+    headers: {Origin: origin, 'Content-Type': 'application/json',
       'X-Skaz-View': 'synthetic-slot-window', 'X-Skaz-Identity': user, 'X-Skaz-Client': 'local-v1',
       Cookie: '__Host-skaz-session=' + (user === ownerId ? ownerToken : otherToken)},
   });
-  const view = store.forUser(ownerId, 'synthetic-slot-window', {write: true});
   for (const [spell, wantedPool] of [[wizard, 'pact'], [warlock, 'shared']]) {
     const before = view.read();
     const snapshot = {...before, spellbook: view.spellbook().entries};
@@ -97,15 +109,38 @@ test('a protected cast can spend either quoted pool, retry once, and undo only t
     assert.equal(previewClassSpellCastCosts({...checkedInput, sourceKey: wrongSource}).notice, 'castable-class-source-unconfirmed');
     const changedCard = {...spellEntry, text: spellEntry.text + ' Личная версия.'};
     assert.equal(previewClassSpellCastCosts({...checkedInput, spellEntry: changedCard}).notice, 'spell-card-unconfirmed');
-    const options = forecast.options;
+    const params=new URLSearchParams({version:'1',characterId:active.characterId,
+      expectedRevision:String(before.revision),catalogId:spell.id,sourceKey:checkedInput.sourceKey});
+    const quoted=await request('multiclass-cast?'+params);
+    assert.equal(quoted.status,200,await quoted.clone().text());
+    assert.match(quoted.headers.get('cache-control'),/no-store/);
+    const quote=await quoted.json();
+    assert.deepEqual(quote.plan,forecast);
+    assert.equal(quote.source.ability,spell.classId==='wizard'?'int':'cha');
+    const wrongQuote=await request('multiclass-cast?'+new URLSearchParams({...Object.fromEntries(params),sourceKey:wrongSource}));
+    assert.equal((await wrongQuote.json()).plan.notice,'castable-class-source-unconfirmed');
+    const fremd=await request('multiclass-cast?'+params,undefined,otherId);
+    assert.equal(fremd.status,409);
+    const options = quote.plan.options;
     const cost = options.find(option => option.pool === wantedPool).cost;
     const cast = Casting.prepare(snapshot, spell.id, cost);
-    const input = command(view, {context, resource: {kind: 'cast', operation: 'cast', command: cast},
-      delta: 1, before: cast.before, maximum: cast.maximum});
+    const input = command(view, {context:active,
+      resource:{kind:'cast',operation:'cast',command:cast,classSource:checkedInput.sourceKey},
+      delta:1,before:cast.before,maximum:cast.maximum});
+    const unrelatedCost={kind:'counter',counterId:'other-feature',level:2};
+    const unrelatedCast=Casting.prepare(snapshot,spell.id,unrelatedCost);
+    const unrelated={...input,resource:{...input.resource,command:unrelatedCast},
+      before:unrelatedCast.before,maximum:unrelatedCast.maximum};
+    assert.equal((await request('change',unrelated)).status,409);
+    assert.equal((await request('change',{...input,resource:{...input.resource,classSource:wrongSource}})).status,409);
+    assert.deepEqual(view.read().characterSheet.counters,before.characterSheet.counters);
     const response = await request('change', input);
     assert.equal(response.status, 200, await response.clone().text());
     const saved = await response.json();
-    assert.deepEqual(saved.resourceReceipt.casting.cost, cost);
+    assert.deepEqual(saved.resourceReceipt.casting.cost,cost);
+    assert.deepEqual(saved.resourceReceipt.castingOrigin,{source:quote.source,pool:wantedPool,circle:2});
+    const staleQuote=await request('multiclass-cast?'+params);
+    assert.equal(staleQuote.status,409);
     assert.equal(saved.revision, before.revision + 1);
     assert.deepEqual(saved.characterSheet.counters, before.characterSheet.counters.map(counter =>
       counter.id === cost.counterId ? {...counter, current: counter.current - 1} : counter));
@@ -123,7 +158,7 @@ test('a protected cast can spend either quoted pool, retry once, and undo only t
     assert.equal((await request('change', forged)).status, 409);
     assert.deepEqual(view.read().characterSheet.counters, saved.characterSheet.counters);
 
-    const undo = await request('undo', command(view, {characterId: context.characterId, targetMutationId: input.mutationId}));
+    const undo=await request('undo',command(view,{characterId:active.characterId,targetMutationId:input.mutationId}));
     assert.equal(undo.status, 200);
     assert.deepEqual(view.read().characterSheet.counters, before.characterSheet.counters);
     assert.equal(view.read().state.concentration, before.state.concentration);
