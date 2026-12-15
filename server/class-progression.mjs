@@ -220,6 +220,10 @@ export function classResourceMaximums(classId,level,abilities){
 export function applyAbilityScoreChoice(plan,abilities,increases){
  const p=previewClassLevel({classId:plan.classId,fromLevel:plan.fromLevel,toLevel:plan.toLevel,constitution:10});
  if(!p.choices.some(c=>c.kind==='ability-score-improvement-or-feat'))throw new Error('На этом уровне нет повышения характеристик');
+ return applyAbilityScoreIncreases(abilities,increases);
+}
+
+export function applyAbilityScoreIncreases(abilities,increases){
  const keys=['str','dex','con','int','wis','cha'];
  if(!increases||typeof increases!=='object'||Array.isArray(increases)||Object.keys(increases).length!==6||Object.keys(increases).some(k=>!keys.includes(k)))throw new Error('Нужны шесть прибавок характеристик');
  const result={};let sum=0;

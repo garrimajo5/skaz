@@ -100,10 +100,10 @@ function preparationByClass(classes, spellSources, classCircles, intelligence) {
  * M01/M02 rehearsal for a verified Wizard and Artificer. Spell levels come from
  * checked cards. Only the selected class advances. Source records stay intact.
  * @param {{classes:{key:string,classId:string,level:number,confirmed:number}[],
- *  selectedKey:string,intelligence:number,constitution:number|null,
+ *  selectedKey:string,intelligence:number,nextIntelligence?:number,constitution:number|null,
  *  spellSources:{classKey:string|null,catalogId:string,spellLevel:number|null,state:string}[]}} input
  */
-export function previewArtificerWizardStep({classes,selectedKey,intelligence,constitution,spellSources}) {
+export function previewArtificerWizardStep({classes,selectedKey,intelligence,nextIntelligence=intelligence,constitution,spellSources}) {
  const before=previewSpellcastingLevels(classes);
  if(!before||classes.length!==2||!Object.hasOwn(before.classCircles,'artificer')||
     !Object.hasOwn(before.classCircles,'wizard'))return null;
@@ -111,7 +111,7 @@ export function previewArtificerWizardStep({classes,selectedKey,intelligence,con
  if(keys.size!==2||classes.some(row=>typeof row.key!=='string'||!row.key.trim())||!keys.has(selectedKey))return null;
  const selected=classes.find(row=>row.key===selectedKey);
  const validScore=score=>Number.isSafeInteger(score)&&score>=1&&score<=30;
- if(!validScore(intelligence)||(selected.classId==='wizard'&&!validScore(constitution)))return null;
+ if(!validScore(intelligence)||!validScore(nextIntelligence)||(selected.classId==='wizard'&&!validScore(constitution)))return null;
  if(!Array.isArray(spellSources))return null;
  const wizardKey=classes.find(row=>row.classId==='wizard').key;
  const levelsById=new Map();
@@ -138,7 +138,7 @@ export function previewArtificerWizardStep({classes,selectedKey,intelligence,con
  return {
   classId:selected.classId,classLevel,characterLevel:{before:levelSum,after:levelSum+1},
   before:{...before,preparation:preparationByClass(classes,spellSources,before.classCircles,intelligence)},
-  after:{...after,preparation:preparationByClass(raised,spellSources,after.classCircles,intelligence)},
+  after:{...after,preparation:preparationByClass(raised,spellSources,after.classCircles,nextIntelligence)},
   bookChoice:choice?{...choice,maximumCircle:after.classCircles.wizard}:null,
  };
 }
