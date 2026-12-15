@@ -30,7 +30,7 @@ import {applyNaturalRecovery,naturalRecoveryHistoryLimit,prepareNativeNaturalRec
 import {baselineGraph,isEditableMulticlassBaseline,validateMulticlassBaseline} from './multiclass-baseline.mjs';
 import {confirmSlotBinding,multiclassSlotWarnings,readSlotCounterReconciliation,reconcileSlotCounter,validateMulticlassSlotBinding} from './multiclass-slot-binding.mjs';
 import {classSpellSourceKey,checkMulticlassSpellSettings,prepareMulticlassSpellAgreement,projectClassSpellSettings,
- usesSpellListAgreements,validateMulticlassSpellSettings} from './multiclass-spell-settings.mjs';
+ usesArchetypeSchoolAgreements,usesSpellListAgreements,validateMulticlassSpellSettings} from './multiclass-spell-settings.mjs';
 import {multiclassTransferApp,multiclassCatalogRoots,multiclassTransferPackage,parseMulticlassTransfer,reviewNeedsClassLearningFormat,validateMulticlassEventReview} from './multiclass-transfer.mjs';
 import {validateResourceCommand,applyResourceCommand} from './resource-operations.mjs';
 import {setupResourceHistory,recordResource,inverseResource,historyDetail,independentResourcesSince,resourceReceipt} from './resource-history.mjs';
@@ -606,7 +606,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             writeMulticlassSpellAgreement(db,id,{catalogId:payload.catalogId,sourceKey},agreement);
           }
           markMulticlassStorage(db,{withSpellAgreements:!!agreement,withExpandedSpecialtySpells:!!payload.specialtyId,
-            withSpellListAgreements:!!agreement&&usesSpellListAgreements([{agreement}])});
+            withSpellListAgreements:!!agreement&&usesSpellListAgreements([{agreement}]),
+            withArchetypeSchoolAgreements:!!agreement&&usesArchetypeSchoolAgreements([{agreement}])});
           return current.state;
         },'multiclass-spell-source');
         const {mutationId,catalogId,classKey,state}=payload;
@@ -973,6 +974,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             withArtificerSpecialty:usesArtificerSpecialty(classGraph),withArtificerStep:usesArtificerSpecialtyStep(classGraph),
             withExpandedSpecialtySpells:usesExpandedSpecialtySpells(classGraph),
             withSpellListAgreements:usesSpellListAgreements(classGraph.spellAgreements),
+            withArchetypeSchoolAgreements:usesArchetypeSchoolAgreements(classGraph.spellAgreements),
             withLegacySubclassSteps:usesLegacySubclassSteps(classGraph),withNativeSubclassSteps:usesNativeSubclassSteps(classGraph),
             withNativeLandSteps:usesNativeLandSteps(classGraph),withUnderdark:usesNativeUnderdark(classGraph),
             withNaturalRecovery:usesNativeNaturalRecovery(classGraph)||!!classGraph.naturalRecoveries?.length,

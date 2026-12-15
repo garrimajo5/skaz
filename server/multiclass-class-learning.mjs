@@ -63,7 +63,7 @@ export const usesThirdCasterSpellLearning=graph=>thirdCasterLearningReviews(grap
  row=>row.review.classLearning.some(group=>group?.kind!=='cantrips'));
 
 // Read the original choice for this source. A spell from an allowed school can still occupy a free choice.
-function thirdCasterOriginScope(graph,classKey,throughHeroLevel,{catalogId,sourceKey}){
+export function thirdCasterOriginScope(graph,classKey,throughHeroLevel,{catalogId,sourceKey}){
  const event=graph.events.find(step=>step.classKey===classKey&&step.heroAfter<=throughHeroLevel&&
   classLearnedSourceKey(step.key)===sourceKey);
  const review=event&&graph.eventReviews?.find(row=>row.eventKey===event.key)?.review;
@@ -228,15 +228,21 @@ function studyWarnings(rule,ids){
  return warnings;
 }
 
+export function archetypeSchoolWarning(classId,school,origin){
+ if(!isThirdCaster(classId)||!schoolNames.has(school)||origin==='unrestricted'||
+   thirdCasterSchools[classId].includes(school))return null;
+ return origin==='unconfirmed'?'archetype-school-origin-unconfirmed':'outside-archetype-schools';
+}
+
 function studyCardWarnings(classId,to,kind,{catalogId,level,reviewed,school},subclassId,schoolScope){
  if(!reviewed)return ['spell-card-unconfirmed'];
  const warnings=[];
  if((level===0)!==isCantripChoice(kind))warnings.push('different-spell-kind');
  if(!isReviewedBaseClassSpell(spellListClass(classId),catalogId))warnings.push('class-list-unconfirmed');
  if(!isCantripChoice(kind)&&level>ownLearningCircle(classId,to,subclassId))warnings.push('above-own-class-circle');
- if(level>0&&isThirdCaster(classId)&&!isCantripChoice(kind)&&kind!==unrestrictedKind&&
-   schoolScope!=='unrestricted'&&!thirdCasterSchools[classId].includes(school)){
-  warnings.push(schoolScope==='unconfirmed'?'archetype-school-origin-unconfirmed':'outside-archetype-schools');
+ if(level>0&&!isCantripChoice(kind)&&kind!==unrestrictedKind){
+  const warning=archetypeSchoolWarning(classId,school,schoolScope??'restricted');
+  if(warning)warnings.push(warning);
  }
  return warnings;
 }
