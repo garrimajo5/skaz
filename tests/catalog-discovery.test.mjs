@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync, readdirSync} from 'node:fs';
 import {openStore} from '../server/store.mjs';
+import {reviewedSupplementalReferences} from '../server/bundled-catalog.mjs';
 
 function fixture(t) {
   const store = openStore(':memory:');
@@ -1293,4 +1294,76 @@ test('artifact facets use structured type and attunement and hide private source
   assert.deepEqual(reader.catalog.coverage().filters.sources.artifact,[title]);
   assert.equal(search(reader,filtered).total,0);
   assert.equal(search(reader,base).entries[0]?.id,orb.id);
+});
+
+test('the verified named NPC filter combines with type and source and sorts before paging', t => {
+  const store = fixture(t);
+  const files = [
+    'legacy-2014-frozen-sick-named-npcs',
+    'legacy-2014-frozen-sick-tulgi-cabin',
+    'legacy-2014-frozen-sick-croaker-and-swarm',
+  ];
+  const entries = files.flatMap(file =>
+    JSON.parse(readFileSync(new URL('../catalog/' + file + '.json', import.meta.url))).entries
+  ).filter(entry => entry.kind === 'monster');
+  const expected = [
+    'dden1-frulam-mondath', 'dden1-langdedrosa-cyanwrath', 'wildemount-ferol-sal',
+    'wildemount-hulil-lutan', 'wildemount-old-croaker', 'wildemount-raegrin-mau', 'wildemount-tulgi-lutan',
+  ].map(id => 'legacy:2014:monster:' + id);
+  const supplements = reviewedSupplementalReferences()
+    .filter(card => expected.includes(card.id) && !entries.some(entry => entry.id === card.id));
+  const ordinaryWeapons = JSON.parse(readFileSync(new URL('../catalog/srd51-ordinary-weapons.json', import.meta.url)));
+  const linkedWeapons = JSON.parse(readFileSync(new URL('../catalog/srd51-frozen-sick-linked-weapons.json', import.meta.url)));
+  store.catalog.importEntries(ordinaryWeapons, {apply: true});
+  store.catalog.importEntries({schemaVersion: 1, entries: linkedWeapons.entries.filter(card => card.id.endsWith(':dagger-plus-1'))}, {apply: true});
+  store.catalog.importEntries({schemaVersion: 1, entries: [...entries, ...supplements]}, {apply: true, withBundledLinks: true});
+  const base = {kind: 'monster', namedNpc: 'verified'};
+  const before = store.read();
+  const options = {...base, sort: 'challenge-desc'};
+  const whole = search(store, options);
+  assert.equal(whole.total, 7);
+  assert.deepEqual(whole.entries.map(entry => entry.id).sort(), expected);
+  assert.deepEqual(
+    [0, 3, 6].flatMap(offset => search(store, {...options, limit: 3, offset}).entries.map(entry => entry.id)),
+    whole.entries.map(entry => entry.id)
+  );
+  assert.equal(whole.entries[0].name.en, 'Langdedrosa Cyanwrath');
+  assert.deepEqual(search(store, {...base, monsterType: 'beast', movement: 'swim'}).entries.map(row => row.name.en), ['Old Croaker']);
+  assert.deepEqual(search(store, {...base, monsterType: 'undead'}).entries.map(row => row.name.en), ['Ferol Sal']);
+  assert.equal(search(store, {kind: 'monster', q: 'Swarm of Undead Snakes'}).total, 1);
+  assert.equal(search(store, {...base, q: 'Swarm of Undead Snakes'}).total, 0);
+  assert.equal(search(store, {...base, movement: 'fly'}).total, 0);
+  assert.equal(search(store, {...base, source: supplements[0].source.title}).total, 2);
+  assert.equal(search(store, {...base, source: 'System Reference Document 5.1'}).total, 0);
+  assert.deepEqual(store.read(), before);
+});
+
+test('a same-ID personal or changed stat block does not gain a verified named NPC match', t => {
+  const store = openStore(':memory:');
+  t.after(() => store.close());
+  const cards = reviewedSupplementalReferences();
+  const hulil = cards.find(entry => entry.id.endsWith(':wildemount-hulil-lutan'));
+  const ferol = cards.find(entry => entry.id.endsWith(':wildemount-ferol-sal'));
+  const personal = {...hulil, source: {...hulil.source, usage: 'personal'}, links: []};
+  const changed = {...ferol, text: 'Другой вымышленный статблок.', links: []};
+  store.catalog.importEntries({schemaVersion: 1, entries: [personal, changed]}, {apply: true});
+  assert.equal(search(store, {kind: 'monster'}).total, 2);
+  assert.equal(search(store, {kind: 'monster', namedNpc: 'verified'}).total, 0);
+  const {campaignId, characterId} = store.read().context;
+  const userId = 'synthetic-named-npc-reader';
+  store.access.apply({action: 'bootstrap-owner', userId, displayName: 'Synthetic reader', campaignId, characterId});
+  const scoped = store.forUser(userId, 'synthetic-named-npc-view');
+  assert.equal(search(scoped, {kind: 'monster', namedNpc: 'verified'}).total, 0);
+});
+
+test('named NPC parameters reject unknown values, repeats and other categories', t => {
+  const store = fixture(t);
+  for (const fields of [
+    {kind: 'item', namedNpc: 'verified'}, {namedNpc: 'verified'},
+    {kind: 'monster', namedNpc: ''}, {kind: 'monster', namedNpc: 'all'},
+  ]) assert.throws(() => search(store, fields), {status: 400});
+  assert.throws(
+    () => store.catalog.search(new URLSearchParams('kind=monster&namedNpc=verified&namedNpc=verified')),
+    {status: 400}
+  );
 });

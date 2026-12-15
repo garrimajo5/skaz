@@ -51,6 +51,9 @@ function matchesHabitat(entry, selection) {
   return row?.habitats.includes(selection) && matchesReviewedPage(entry, row.sourceUrl, row.page);
 }
 
+const namedMonsterIndex = JSON.parse(readFileSync(new URL('../catalog/named-monsters-2014.json', import.meta.url), 'utf8'));
+const namedMonsterIds = new Set(Object.keys(namedMonsterIndex.entries));
+
 const languageIndex = JSON.parse(readFileSync(new URL('../catalog/srd51-monster-languages.json', import.meta.url), 'utf8'));
 const monstersByLanguage = new Map();
 
@@ -651,7 +654,7 @@ export function createCatalog(db, { visible, preferred } = {}) {
     } catch (error) { db.exec('ROLLBACK'); throw error; }
   }
   function search(params = new URLSearchParams(), preferredIds) {
-    for (const key of params.keys()) if (!['q', 'scope', 'kind', 'level', 'school', 'ritual', 'concentration', 'challenge', 'challengeMin', 'challengeMax', 'monsterType', 'size', 'rarity', 'itemType', 'attunement', 'mechanicCategory', 'source', 'spellClass', 'spellSubclass', 'component', 'castingGroup', 'movement', 'alignment', 'language', 'habitat', 'damageType', 'sort', 'limit', 'offset'].includes(key) || params.getAll(key).length !== 1) throw new AppError(400, 'Неизвестный или повторный фильтр');
+    for (const key of params.keys()) if (!['q', 'scope', 'kind', 'level', 'school', 'ritual', 'concentration', 'challenge', 'challengeMin', 'challengeMax', 'monsterType', 'size', 'rarity', 'itemType', 'attunement', 'mechanicCategory', 'source', 'spellClass', 'spellSubclass', 'component', 'castingGroup', 'movement', 'alignment', 'language', 'habitat', 'namedNpc', 'damageType', 'sort', 'limit', 'offset'].includes(key) || params.getAll(key).length !== 1) throw new AppError(400, 'Неизвестный или повторный фильтр');
     const q = (params.get('q') || '').trim().toLocaleLowerCase('ru');
     const kind = params.get('kind');
     const scope=params.get('scope')??'name';
@@ -687,6 +690,9 @@ export function createCatalog(db, { visible, preferred } = {}) {
     const habitat = params.get('habitat');
     if (habitat !== null && (kind !== 'monster' || !habitatFilters.has(habitat)))
       throw new AppError(400, 'Неверная местность или категория');
+    const namedNpc = params.get('namedNpc');
+    if (namedNpc !== null && (kind !== 'monster' || namedNpc !== 'verified'))
+      throw new AppError(400, 'Неверный фильтр именных НИП или категория');
     const language = params.get('language');
     const languageCandidates = monstersByLanguage.get(language);
     if (language !== null && (kind !== 'monster' || !languageCandidates))
@@ -739,6 +745,7 @@ export function createCatalog(db, { visible, preferred } = {}) {
       && (movement === null || entry.monster?.speed[movement] > 0)
       && (alignment === null || matchesAlignment(entry, alignment))
       && (habitat === null || matchesHabitat(entry, habitat))
+      && (namedNpc === null || namedMonsterIds.has(entry.id) && isReviewedCatalogEntry(entry))
       && (!languageCandidates || matchesReviewedPage(entry, languageIndex.sourceUrl, languageCandidates.get(entry.id)))
       && (!damageCandidates || matchesDamageType(entry, damageCandidates)));
     if (!q) {
