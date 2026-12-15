@@ -284,7 +284,14 @@ test('wizard book options use the class circle and tolerate an explicitly unknow
   ]}};
  const f=fixture(async()=>Response.json(reply));
  assert.deepEqual(await f.api.multiclassPlan(q.expectedRevision,multiclassRaise),reply);
- reply.plan.spellChoices.bookOptions.options[0].level=3;
+ const options=reply.plan.spellChoices.bookOptions;
+ const [card]=options.options;
+ delete reply.plan.spellChoices.bookOptions;
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassRaise),/полный план/);
+ reply.plan.spellChoices.bookOptions={...options,options:[card,card]};
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassRaise),/полный план/);
+ reply.plan.spellChoices.bookOptions=options;
+ card.level=3;
  await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassRaise),/полный план/);
  f.api.destroy();
 });
