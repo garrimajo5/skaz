@@ -1234,7 +1234,7 @@ try{
  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
  db.close();db=null;
  assert.equal(await hash(original),signature);
- console.log('Rehearsed six draft tables on a restored synthetic game; old active view, history and both v16 exports unchanged.');
+ console.log('Rehearsed seven draft tables on a restored synthetic game; old active view, history and both v16 exports unchanged.');
  console.log('Confirmed separate ASI source and hero-level transition, atomic rollback after a forged source, two sources and old acquired feat preservation.');
  console.log('The game import allocated a new character. A separate experimental graph transfer preserved all local keys, and a cross-character link left the destination graph empty.');
  console.log('Composed import rolls back the new game, item quantities and both existing and new view selections when the last graph link fails.');
