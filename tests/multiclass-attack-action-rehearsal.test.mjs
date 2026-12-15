@@ -78,11 +78,21 @@ test('Bladesinging remains its own alternative with a cantrip replacement',()=>{
  assert.deepEqual(plan(classes,{scope:'one-weapon'}).options,[]);
 });
 
-test('unverified or contradictory compositions preserve a manual decision',()=>{
+test('an unverified alternative cannot hide an equal or larger confirmed Extra Attack',()=>{
  assert.deepEqual(plan([row('fighter',5),row('wizard',6)]),{
-  scope:'normal',extraAttackLimit:null,options:[{source:'fighter',attacks:2}],
+  scope:'normal',extraAttackLimit:2,options:[{source:'fighter',attacks:2}],
   unknown:[{classId:'wizard',code:'subclass-unverified'}],
  });
+ assert.deepEqual(plan([row('fighter',11),row('wizard',6)]),{
+  scope:'normal',extraAttackLimit:3,options:[{source:'fighter',attacks:3}],
+  unknown:[{classId:'wizard',code:'subclass-unverified'}],
+ });
+ assert.deepEqual(plan([row('fighter',4),row('wizard',6)]),{
+  scope:'normal',extraAttackLimit:null,options:[],unknown:[{classId:'wizard',code:'subclass-unverified'}],
+ });
+});
+
+test('unverified or contradictory class compositions preserve a manual decision',()=>{
  for(const classes of [[],Array(1),[row('custom',1)],[row('fighter',1),row('fighter',2)],
   [row('fighter',17),row('warlock',4)],[row('fighter',null)],[{...row('fighter',12),confirmed:0}]]){
   assert.equal(plan(classes),null);

@@ -569,6 +569,22 @@ test('protected profile and advancement preview share class-only combat feature 
   assert.equal(attacks.after.attackAction.oneWeapon.extraAttackLimit,1);
   assert.equal(owner.read().revision,soldier.revision);
 
+  const warrior=make([['fighter',10],['wizard',6]]);
+  const warriorResponse=await request('workspace');
+  assert.equal(warriorResponse.status,200,await warriorResponse.clone().text());
+  const warriorRecord=await warriorResponse.json();
+  const warriorPlan=await reviewed(warrior,{kind:'raise',classKey:'fighter-origin'});
+  const unreviewedWizard=[{classId:'wizard',code:'subclass-unverified'}];
+  assert.deepEqual(warriorRecord.multiclassProfile.features,warriorPlan.before);
+  assert.deepEqual(warriorPlan.before.attackAction.standard,{
+    scope:'normal',extraAttackLimit:2,options:[{source:'fighter',attacks:2}],unknown:unreviewedWizard,
+  });
+  assert.deepEqual(warriorPlan.after.attackAction.standard,{
+    scope:'normal',extraAttackLimit:3,options:[{source:'fighter',attacks:3}],unknown:unreviewedWizard,
+  });
+  assert.equal(warriorPlan.after.attackAction.oneWeapon.extraAttackLimit,1);
+  assert.equal(owner.read().revision,warrior.revision);
+
   const manualOrder=make([['barbarian',3],['monk',2]]);
   assert.deepEqual(manualOrder.multiclassProfile.features.unarmoredDefense,{state:'unknown',classId:null});
   const rookie=make([['rogue',3]]);

@@ -54,6 +54,7 @@ export function previewUnarmoredDefenseSource({hasBarbarian,hasMonk,firstSource=
 
 const baseClassIds=new Set(classList().map(({slug})=>slug));
 const blade=invocationDescription('thirsting-blade');
+const standardExtraAttackCount=2;
 const subclassProgression={
  bard:{level:6,grants:['bard-valor','bard-swords'],knownWithoutGrant:['bard-lore']},
  wizard:{level:6,grants:['wizard-bladesinging'],knownWithoutGrant:['wizard-evocation']},
@@ -86,7 +87,7 @@ export function previewAttackAction2014({classes,scope,pactWeapon=null,hasThirst
   const progression=Object.hasOwn(subclassProgression,classId)?subclassProgression[classId]:null;
   if(!progression||level<progression.level)continue;
   if(progression.grants.includes(subclassId)){
-   options.push({source:subclassId,attacks:2,
+   options.push({source:subclassId,attacks:standardExtraAttackCount,
     ...(subclassId==='wizard-bladesinging'?{replaceOneWithCantrip:true,sourceEdition:'TCE-2020-5e-2014'}:{})});
   }else if(!progression.knownWithoutGrant.includes(subclassId)){
    unknown.push({classId,code:'subclass-unverified'});
@@ -97,7 +98,7 @@ export function previewAttackAction2014({classes,scope,pactWeapon=null,hasThirst
  if(hasThirstingBlade===true&&(!warlock||warlock.level<blade.minLevel))return null;
  if(!options.length&&warlock&&warlock.level>=blade.minLevel&&pactWeapon!==false&&hasThirstingBlade!==false){
   if(pactWeapon===true&&hasThirstingBlade===true){
-   options.push({source:blade.id,attacks:2,requiresPactWeapon:true});
+   options.push({source:blade.id,attacks:standardExtraAttackCount,requiresPactWeapon:true});
   }else{
    unknown.push({classId:'warlock',code:pactWeapon===null?'pact-weapon-unverified':'invocation-unverified'});
   }
@@ -105,6 +106,8 @@ export function previewAttackAction2014({classes,scope,pactWeapon=null,hasThirst
 
  options.sort((a,b)=>a.source.localeCompare(b.source,'en'));
  unknown.sort((a,b)=>a.classId.localeCompare(b.classId,'en'));
- const extraAttackLimit=unknown.length?null:Math.max(1,...options.map(row=>row.attacks));
+ const confirmedLimit=Math.max(1,...options.map(row=>row.attacks));
+ // Every unresolved alternative here can grant up to two, without stacking.
+ const extraAttackLimit=unknown.length&&confirmedLimit<standardExtraAttackCount?null:confirmedLimit;
  return {scope,extraAttackLimit,options,unknown};
 }
