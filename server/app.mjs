@@ -6,6 +6,7 @@ import {classCheckBenefits} from './class-check-benefits.mjs';
 import {advancementClasses,advancementView} from './class-advancement-view.mjs';
 import {AdvancementSpellChoiceError,buildAdvancementChange} from './class-advancement.mjs';
 import {AdvancementHitRollError} from './class-progression.mjs';
+import {parseMulticlassPreviewQuery} from './multiclass-preview-request.mjs';
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -122,6 +123,16 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
           if(!classAdvancement)return json(response,404,{error:'Повышение уровня не включено'});
           if(pathname==='/api/export/active-v13'&&request.method==='GET')return json(response,200,view.exportActive(13),{'Content-Disposition':'attachment; filename="skaz-active-v13.json"'});
           if(pathname==='/api/class-advancement/classes'&&request.method==='GET')return json(response,200,advancementClasses(view.read()));
+          if(pathname==='/api/class-advancement/multiclass-plan'){
+            if(!sessions||typeof view.multiclassPlan!=='function')return json(response,404,{error:'Мультиклассовый план недоступен'});
+            if(request.method!=='GET')return json(response,405,{error:'Метод не поддерживается'},{Allow:'GET'});
+            const selection=parseMulticlassPreviewQuery(url.searchParams);
+            const plan=view.multiclassPlan(selection);
+            if(plan?.characterId!==selection.characterId||plan.revision!==selection.expectedRevision){
+              throw new AppError(409,'Герой или ревизия изменились');
+            }
+            return json(response,200,{...plan,version:1});
+          }
           if(pathname==='/api/class-advancement/plan'&&request.method==='GET'){
             const params=new URL(request.url,`http://${host}`).searchParams;
             if([...params.keys()].length!==1||!params.has('classId'))throw new AppError(422,'Нужен один класс');

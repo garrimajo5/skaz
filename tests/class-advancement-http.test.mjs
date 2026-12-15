@@ -347,3 +347,19 @@ test('explicit multiclass labels keep the manual sheet while every automatic pat
  assert.deepEqual(saved.spellbook,before.spellbook);
  assert.equal(saved.advancement,before.advancement);
 });
+
+test('existing protected and local views do not opt into the multiclass endpoint',async t=>{
+ const fixtureWithAdvancement=await fixture(t);
+ const before=fixtureWithAdvancement.store.read();
+ const params=new URLSearchParams({version:'1',characterId:before.context.characterId,
+  expectedRevision:String(before.revision),kind:'manual'});
+ const route=prefix+'multiclass-plan?'+params;
+ assert.equal((await fixtureWithAdvancement.request(route)).status,404);
+ assert.equal((await fixtureWithAdvancement.request(prefix+'plan?classId=fighter')).status,200);
+ assert.deepEqual(fixtureWithAdvancement.store.read(),before);
+ const local=createApp(fixtureWithAdvancement.store,{classAdvancement:true});
+ await new Promise(resolve=>local.listen(0,'127.0.0.1',resolve));
+ t.after(async()=>{local.closeAllConnections();await new Promise(resolve=>local.close(resolve));});
+ assert.equal((await fetch('http://127.0.0.1:'+local.address().port+route)).status,404);
+ assert.deepEqual(fixtureWithAdvancement.store.read(),before);
+});
