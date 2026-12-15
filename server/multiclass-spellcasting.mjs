@@ -1,8 +1,13 @@
-import { classProgression, preparedSpellLimit, previewClassLevel } from '../server/class-progression.mjs';
+import { classProgression, preparedSpellLimit, spellChoiceOptions, wizardBookProgression } from '../server/class-progression.mjs';
 
 const fullCasters={bard:'cha',cleric:'wis',druid:'wis',sorcerer:'cha',wizard:'int'};
 const halfCasters={paladin:'cha',ranger:'wis'};
 const nonCasters = new Set(['barbarian','monk']);
+const preparedClasses=new Set(['wizard','cleric','druid','paladin','artificer']);
+const wizardSpellList=new Set(spellChoiceOptions('wizard',20,'spellbook-spells').map(row=>row.spellId));
+
+export const classPreparesSpells=classId=>preparedClasses.has(classId);
+export const isReviewedWizardBookSpell=catalogId=>wizardSpellList.has(catalogId);
 const subclassRules = {
  fighter:{thirdCaster:'fighter-eldritch-knight',nonCasters:['fighter-champion','fighter-battle-master']},
  rogue:{thirdCaster:'rogue-arcane-trickster',nonCasters:['rogue-thief','rogue-assassin']},
@@ -42,6 +47,11 @@ export function classSpellcastingFacts({classId,level,subclassId}) {
  if(subclassId!==subclassRule.thirdCaster)return null;
  // PHB p. 75 and p. 98: own spellcasting tables advance at levels 3, 4, 7, 10, 13, 16, 19.
  return {contribution:Math.floor(level/3),slots:fullCasterSlots(Math.ceil(level/3)).slice(0,4),ability:'int'};
+}
+
+export function independentPactPool(classes) {
+ const warlocks=Array.isArray(classes)?classes.filter(row=>row?.classId==='warlock'):[];
+ return warlocks.length===1&&warlocks[0].confirmed===1?classSpellcastingFacts(warlocks[0])?.pact??null:null;
 }
 
 /**
@@ -86,20 +96,38 @@ export function previewSpellcastingLevels(classes) {
  * @param {{key:string,classId:string,level:number,confirmed:number}[]} classes
  * @param {{classKey:string|null,catalogId:string,spellLevel:number|null,state:string}[]} spellSources
  */
-function preparationByClass(classes, spellSources, classCircles, intelligence) {
- return Object.fromEntries(classes.map(({key,classId,level})=>{
-  const ordinary=new Set(),granted=new Set(),outside=new Set();
-  for(const {classKey,catalogId,spellLevel,state} of spellSources){
-   if(classKey!==key||spellLevel===0||state==='book')continue;
-   (state==='always-prepared'?granted:ordinary).add(catalogId);
-   if(spellLevel>classCircles[classId])outside.add(catalogId);
-  }
-  for(const id of granted)ordinary.delete(id);
-  const limit=classId==='wizard'?preparedSpellLimit(classId,level,intelligence):
-   Math.max(1,Math.floor((intelligence-10)/2)+Math.floor(level/2));
-  return [classId,{limit,ordinaryPrepared:ordinary.size,alwaysPrepared:granted.size,
-   overLimit:Math.max(0,ordinary.size-limit),aboveOwnCircle:outside.size}];
- }));
+export function multiclassPreparationLimit(classId,level,score) {
+ if(!Number.isSafeInteger(score)||score<1||score>30)return null;
+ if(classId==='artificer')return Math.max(1,Math.floor((score-10)/2)+Math.floor(level/2));
+ if(!classPreparesSpells(classId))return null;
+ return preparedSpellLimit(classId,level,score);
+}
+
+export function countClassPreparation(spellSources,classKey,ownCircle,limit) {
+ const ordinary=new Set(),granted=new Set(),outside=new Set();
+ for(const row of spellSources){
+  if(row.classKey!==classKey||!Number.isSafeInteger(row.spellLevel)||row.spellLevel<1||
+    !['prepared','always-prepared'].includes(row.state))continue;
+  (row.state==='always-prepared'?granted:ordinary).add(row.catalogId);
+  if(ownCircle!==null&&row.spellLevel>ownCircle)outside.add(row.catalogId);
+ }
+ for(const id of granted)ordinary.delete(id);
+ return {limit,ordinaryPrepared:ordinary.size,alwaysPrepared:granted.size,
+  overLimit:limit===null?null:Math.max(0,ordinary.size-limit),aboveOwnCircle:outside.size};
+}
+
+function preparationByClass(classes,spellSources,classCircles,intelligence) {
+ return Object.fromEntries(classes.map(({key,classId,level})=>[classId,
+  countClassPreparation(spellSources,key,classCircles[classId],
+   multiclassPreparationLimit(classId,level,intelligence))]));
+}
+
+export function wizardBookChoice(classLevel,characterLevel) {
+ const choice=classLevel.after===classLevel.before+1&&characterLevel>=classLevel.before&&characterLevel<20
+  ? wizardBookProgression(classLevel.after) : null;
+ if(!choice)return null;
+ const ownSlots=classSpellcastingFacts({classId:'wizard',level:classLevel.after}).slots;
+ return {...choice,maximumCircle:maximumCircle(ownSlots)};
 }
 
 /**
@@ -119,7 +147,6 @@ export function previewArtificerWizardStep({classes,selectedKey,intelligence,nex
  const validScore=score=>Number.isSafeInteger(score)&&score>=1&&score<=30;
  if(!validScore(intelligence)||!validScore(nextIntelligence)||(selected.classId==='wizard'&&!validScore(constitution)))return null;
  if(!Array.isArray(spellSources))return null;
- const wizardKey=classes.find(row=>row.classId==='wizard').key;
  const levelsById=new Map();
  for(const row of spellSources){
   if(!row)return null;
@@ -127,7 +154,7 @@ export function previewArtificerWizardStep({classes,selectedKey,intelligence,nex
   const {classKey,catalogId,spellLevel,state}=row;
   if(!keys.has(classKey)||typeof catalogId!=='string'||!catalogId.trim()||
      !Number.isSafeInteger(spellLevel)||spellLevel<0||spellLevel>9||
-     !['book','prepared','always-prepared'].includes(state)||(state==='book'&&classKey!==wizardKey))return null;
+     !['book','known','prepared','always-prepared'].includes(state))return null;
   if(levelsById.has(catalogId)&&levelsById.get(catalogId)!==spellLevel)return null;
   levelsById.set(catalogId,spellLevel);
  }
@@ -137,14 +164,11 @@ export function previewArtificerWizardStep({classes,selectedKey,intelligence,nex
  if(!after)return null;
  const classLevel={before:selected.level,after:selected.level+1};
  const levelSum=classes.reduce((sum,row)=>sum+row.level,0);
- const wizardPlan=selected.classId==='wizard'?previewClassLevel({
-  classId:selected.classId,fromLevel:classLevel.before,toLevel:classLevel.after,constitution,
- }):null;
- const choice=wizardPlan?.choices.find(item=>item.kind==='spellbook-spells');
+ const bookChoice=selected.classId==='wizard'?wizardBookChoice(classLevel,levelSum):null;
  return {
   classId:selected.classId,classLevel,characterLevel:{before:levelSum,after:levelSum+1},
   before:{...before,preparation:preparationByClass(classes,spellSources,before.classCircles,intelligence)},
   after:{...after,preparation:preparationByClass(raised,spellSources,after.classCircles,nextIntelligence)},
-  bookChoice:choice?{...choice,maximumCircle:after.classCircles.wizard}:null,
+  bookChoice,
  };
 }

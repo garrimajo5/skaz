@@ -1,3 +1,5 @@
+import {loreSkillOptions} from './class-bard-lore.mjs';
+
 const minimum = 13;
 const abilities = ['str','dex','con','int','wis','cha'];
 const required = {
@@ -39,6 +41,52 @@ const choices = {
  rogue:[{kind:'skill',scope:'class'}],
 };
 
+const skills = loreSkillOptions().map(({id})=>id);
+const classSkills = {
+ ranger:['animal-handling','athletics','insight','investigation','nature','perception','stealth','survival'],
+ rogue:['acrobatics','athletics','deception','insight','intimidation','investigation','perception',
+  'performance','persuasion','sleight-of-hand','stealth'],
+};
+const instruments = ['bagpipes','drum','dulcimer','flute','horn','lute','lyre','pan-flute','shawm','viol'];
+
+export function entryTrainingOptions(classId) {
+ return (choices[classId]??[]).map(choice=>({
+  ...choice, ids:[...(choice.kind==='instrument'?instruments:choice.scope==='any'?skills:classSkills[classId])],
+ }));
+}
+
+const hasKeys=(object,keys)=>object&&typeof object==='object'&&!Array.isArray(object)&&
+ Object.keys(object).length===keys.length&&keys.every(key=>Object.hasOwn(object,key));
+
+export function readEntrySelections(selections) {
+ if(!Array.isArray(selections)||selections.length>2)throw new Error('Неверные поля выбора владений');
+ const kinds=new Set();
+ return selections.map(selection=>{
+  const {kind,id,name}=selection??{};
+  const pool=kind==='skill'?skills:kind==='instrument'?instruments:null;
+  if(!pool||kinds.has(kind))throw new Error('Укажи одно владение каждого вида');
+  kinds.add(kind);
+  if(hasKeys(selection,['kind','id'])&&pool.includes(id))return {kind,id};
+  if(hasKeys(selection,['kind','name'])&&typeof name==='string'&&name.trim()&&name.length<=80&&
+    !/[\u0000-\u001f\u007f]/u.test(name))return {kind,name:name.trim()};
+  throw new Error('Выбери владение из списка или запиши своё');
+ }).sort((left,right)=>left.kind<right.kind?-1:1);
+}
+
+export function recordEntryTraining(classId,selections) {
+ const options=entryTrainingOptions(classId);
+ const warnings=[];
+ for(const option of options){
+  if(!selections.some(selection=>selection.kind===option.kind))warnings.push('choice-unrecorded:'+option.kind);
+ }
+ for(const selection of selections){
+  const option=options.find(row=>row.kind===selection.kind);
+  if(!option?.ids.includes(selection.id))warnings.push('choice-manual:'+selection.kind);
+ }
+ return {fixed:[...grants[classId]],selections,warnings,
+  ...(classId==='druid'?{notices:['druid-metal-armor-and-shields']}:{})};
+}
+
 function prerequisite(classId, scores) {
  const alternatives = required[classId].map(group=>group.map(ability=>({
   ability,minimum,score:scores[ability],
@@ -74,6 +122,7 @@ export function previewMulticlassEntry({classIds,targetClassId,baseAbilityScores
  return {
   targetClassId,
   prerequisites,
+  choiceOptions:entryTrainingOptions(targetClassId),
   warnings:prerequisites.filter(row=>row.state!=='met').map(({classId,state})=>({classId,code:state})),
   training:{
    fixed:[...grants[targetClassId]],

@@ -9,7 +9,21 @@ import {alwaysPreparedOrigins} from './class-subclass-prepared.mjs';
 import {spellLearningMode} from './spell-learning.mjs';
 import {boundSpellSlotCounterIds} from './class-progression.mjs';
 import {buildAdvancementChange,validateAdvancementCommand,validateAdvancementSnapshot,buildResourceBinding,validateResourceBindingCommand} from './class-advancement.mjs';
-import {checkAdvancementCompatibility,setupAdvancement,readAdvancement,persistAdvancement} from './class-advancement-store.mjs';
+import {checkAdvancementCompatibility,setupAdvancement,readAdvancement,persistAdvancement,markMulticlassStorage,writeAdvancementOrigin} from './class-advancement-store.mjs';
+import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassSpellSource,writeMulticlassSpellAgreement,writeMulticlassSlotBinding,replaceMulticlassBaseline,writeMulticlassRaise,readMulticlassRaiseReceipt,writeArcaneRecovery,readArcaneRecoveryReceipt} from './multiclass-profile-store.mjs';
+import {projectMulticlassPreview,projectMulticlassProfile} from './multiclass-preview.mjs';
+import {validateMulticlassLegacyLink,buildLegacyMulticlassGraph,legacyMulticlassClassKey,confirmedSingleClassKey,evidenceForLinkedLegacyRaise} from './multiclass-legacy-link.mjs';
+import {validateMulticlassRaise,buildMulticlassRaise} from './multiclass-raise.mjs';
+import {validateMulticlassEnter,buildMulticlassEnter} from './multiclass-enter.mjs';
+import {firstReviewedEntry,sheetForLegacyEvidence} from './multiclass-legacy-evidence.mjs';
+import {projectMulticlassCast,verifyMulticlassCast} from './multiclass-casting.mjs';
+import {projectMulticlassArmorClass} from './multiclass-armor-class.mjs';
+import {projectMulticlassRest,validateMulticlassRest,restCharacterSheet,multiclassRestReceipt} from './multiclass-rest.mjs';
+import {applyArcaneRecovery,arcaneRecoveryHistoryLimit} from './multiclass-arcane-recovery.mjs';
+import {baselineGraph,isEditableMulticlassBaseline,validateMulticlassBaseline} from './multiclass-baseline.mjs';
+import {confirmSlotBinding,multiclassSlotWarnings,readSlotCounterReconciliation,reconcileSlotCounter,validateMulticlassSlotBinding} from './multiclass-slot-binding.mjs';
+import {classSpellSourceKey,checkMulticlassSpellSettings,prepareMulticlassSpellAgreement,projectClassSpellSettings,validateMulticlassSpellSettings} from './multiclass-spell-settings.mjs';
+import {multiclassTransferApp,multiclassCatalogRoots,multiclassTransferPackage,parseMulticlassTransfer,validateMulticlassEventReview} from './multiclass-transfer.mjs';
 import {validateResourceCommand,applyResourceCommand} from './resource-operations.mjs';
 import {setupResourceHistory,recordResource,inverseResource,historyDetail,independentResourcesSince,resourceReceipt} from './resource-history.mjs';
 import {setupCharacterSheets,readCharacterSheet,validateSheetCommand,saveCharacterSheet,validateCounterCommand,changeCharacterCounter} from './character-sheet.mjs';
@@ -28,7 +42,7 @@ import {
   validateCampaignPersonCommand, saveCampaignPerson, assertCampaignPeopleExportable,
 } from './campaign-people.mjs';
 import { setupQuests, readQuests, validateQuestCommand, saveQuest } from './quests.mjs';
-import { setupSpellbook, readSpellbook, validateSpellCommand, setSpell } from './spellbook.mjs';
+import { setupSpellbook, readSpellbook, validateSpellCommand, setSpell, addWizardLearningCards } from './spellbook.mjs';
 import { validateTransfer, importTransfer } from './transfer.mjs';
 import {
   campaignMemoryApp, campaignMemoryPackage, validateCampaignMemoryPackage, prepareCampaignArchives, importCampaignMemory,
@@ -39,7 +53,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { AppError, seed, validateState } from './state.mjs';
 import CoinWallet from '../client/coin-wallet.js';
-import { createCatalog, isKnownBundledUpgrade } from './catalog.mjs';
+import { createCatalog, isKnownBundledUpgrade,isReviewedCatalogEntry } from './catalog.mjs';
 import { validateChargeCommand, changeCharges, setupInventory, validateInventoryQuantity, readInventory, addInventory, removeInventory, validateInventoryUndo, undoInventory, requiresChargeV15, hasChargeV15Data } from './inventory.mjs';
 import { setupSessions, validateSession, startSession, listSessions, readSession } from './sessions.mjs';
 import { migrateEntities, readEntities, writeEntities, joinState, contextIds, createGame, selectGame, listGames } from './entities.mjs';
@@ -66,17 +80,23 @@ function checkProfileWriteCompatibility(db) {
   }
 }
 
-export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false}={}) {
+export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
   if(typeof coinWalletWrites!=='boolean')throw new AppError(422,'Неверный режим записи номиналов');
   if(typeof campaignPeople!=='boolean')throw new AppError(422,'Неверный режим картотеки кампании');
   if(typeof featWrites!=='boolean'||featWrites&&!classAdvancement)throw new AppError(422,'Выбор черт требует включённого повышения уровня');
   if(typeof classAdvancement!=='boolean')throw new AppError(422,'Неверный режим повышения уровня');
+  if(typeof multiclassRead!=='boolean'||multiclassRead&&(!classAdvancement||profileWriteFormat!==15)) {
+    throw new AppError(422,'Мультиклассовое чтение требует повышения уровня и формата v15');
+  }
+  if(typeof multiclassWrites!=='boolean'||multiclassWrites&&!multiclassRead) {
+    throw new AppError(422,'Запись мультиклассов требует включённого чтения');
+  }
   if (![14, 15].includes(profileWriteFormat)) throw new AppError(422, 'Формат записи профилей: 14 или 15');
   if (campaignPeople && profileWriteFormat!==15) throw new AppError(422,'Перенос картотеки требует формат v15');
   if (filename !== ':memory:') mkdirSync(path.dirname(filename), { recursive: true });
   const db = new DatabaseSync(filename);
   try {
-    checkAdvancementCompatibility(db, {enabled:classAdvancement});
+    checkAdvancementCompatibility(db, {enabled:classAdvancement,multiclassRead});
     if (profileWriteFormat === 14) checkProfileWriteCompatibility(db);
   } catch (error) {
     db.close();
@@ -108,7 +128,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   setupSpellbook(db);
   setupCharacterStats(db);
   setupCharacterSheets(db);
-  if(classAdvancement)try{setupAdvancement(db);}catch(error){db.close();throw error;}
+  if(classAdvancement)try{setupAdvancement(db,{multiclassRead});}catch(error){db.close();throw error;}
+  if(multiclassRead)try{setupMulticlassProfiles(db);}catch(error){db.close();throw error;}
   setupResourceHistory(db);
   setupQuests(db);
   setupPlaces(db);
@@ -118,7 +139,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     mutation_id TEXT PRIMARY KEY REFERENCES changes(mutation_id),
     operation TEXT NOT NULL, before_json TEXT NOT NULL, after_json TEXT NOT NULL
   )`);
-  function createView(viewId, authorize = () => {}, authorizeMutation = () => {}, personalArt, artOwner) {
+  function createView(viewId, authorize = () => {}, authorizeMutation = () => {}, personalArt, userId) {
   function projectSnapshot(project) {
     db.exec('BEGIN');
     try {
@@ -140,23 +161,46 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     const session = readSession(db, context.session.id);
     const characterSheet = readCharacterSheet(db, context.character.id);
     const characterStats=readCharacterStats(db,context.character.id);
+    const spellbook=readSpellbook(db,context.character.id);
     const advancement = classAdvancement ? readAdvancement(db, context.character.id) : null;
     const classFeats = advancementFeats(advancement);
+    const classGraph=multiclassRead&&userId&&hasMulticlassProfile(db,context.character.id)?
+      readMulticlassGraph(db,context.character.id):null;
+    const evidence={advancement,characterSheet,characterStats,spellbook};
+    const multiclassProfile=classGraph&&projectMulticlassProfile(classGraph,evidence);
+    const slotWarnings=multiclassProfile?multiclassSlotWarnings(evidence,classGraph):[];
+    const spellSettings=multiclassProfile?projectClassSpellSettings(evidence,classGraph):null;
+    const skillLevel=multiclassProfile?.entryTraining.length?characterSheet?.level:advancement?.level;
     const spellLearning = advancement ? spellLearningMode({classId:advancement.classId}) : characterSheet ? spellLearningMode({manual:true,selectedMode:characterSheet.spellLearning}) : spellLearningMode({classId:"bard"});
     return { schemaVersion: 1, revision: context.revision, updatedAt: context.updatedAt, context: contextIds(context),
       session: { name: session.name, playedOn: session.playedOn }, sessionNumber: session.number,
-      spellbook:readSpellbook(db,context.character.id),
+      spellbook,
       characterStats,
       profileRuleWarnings:ProfileRules.warnings({stats:characterStats,sheet:characterSheet}),
-      characterSheet, spellLearning, classSaveBenefits:classSaveBenefits(advancement),classCheckBenefits:classCheckBenefits(advancement),classSkills:advancement?.version===17?rogueSkillView(advancement.rogueSkills,{classId:advancement.classId,level:advancement.level,abilities:characterStats.abilities}):loreSkillView(advancement,characterStats),alwaysPreparedSpellIds:alwaysPreparedOrigins(advancement).map(o=>o.catalogId),unlimitedResources:unlimitedResourceViews(advancement),classGrantedSpellIds:[13,14,15].includes(advancement?.version)?[...new Set([...advancement.spells.map(o=>o.catalogId),...(advancement.version===14?invocationRequiredSpellIds(advancement):[]),...(advancement.version===15?advancement.lore.secrets?.spellIds||[]:[])])]:[11,12].includes(advancement?.version)?[advancement.subclass.bonusCantrip.catalogId]:[],
+      characterSheet, spellLearning, classSaveBenefits:classSaveBenefits(advancement),classCheckBenefits:classCheckBenefits(advancement),classSkills:advancement?.version===17?rogueSkillView(advancement.rogueSkills,{classId:advancement.classId,level:advancement.level,characterLevel:skillLevel,abilities:characterStats.abilities}):loreSkillView(advancement,characterStats,skillLevel),alwaysPreparedSpellIds:alwaysPreparedOrigins(advancement).map(o=>o.catalogId),unlimitedResources:unlimitedResourceViews(advancement),classGrantedSpellIds:[13,14,15].includes(advancement?.version)?[...new Set([...advancement.spells.map(o=>o.catalogId),...(advancement.version===14?invocationRequiredSpellIds(advancement):[]),...(advancement.version===15?advancement.lore.secrets?.spellIds||[]:[])])]:[11,12].includes(advancement?.version)?[advancement.subclass.bonusCantrip.catalogId]:[],
       ...(classFeats.length?{classFeats}:{}),
+      ...(multiclassProfile?{multiclassProfile:{...multiclassProfile,...(slotWarnings.length?{slotWarnings}:{}),
+        ...(spellSettings.warnings.length?{spellWarnings:spellSettings.warnings}:{}),
+        ...(spellSettings.preparation.length?{spellPreparation:spellSettings.preparation}:{}),
+        ...(spellSettings.agreements.length?{spellAgreements:spellSettings.agreements}:{})}}:{}),
       ...(featWrites?{advancementFeatsEnabled:true}:{}),
       ...(classAdvancement?{advancement,spellSlotCounterIds:boundSpellSlotCounterIds(advancement)}:{}),
       state: joinState({ campaign: context.campaign.data, character: context.character.data, session: context.session.data }) };
   }
+  function verifyStoredClass(current,{sheet=current.characterSheet,stats=current.characterStats,
+    spellbook=current.spellbook,graph}={}) {
+    if(!current.advancement)return;
+    const id=current.context.characterId;
+    const evidenceGraph=graph??(hasMulticlassProfile(db,id)&&readMulticlassGraph(db,id));
+    const evidenceSheet=sheetForLegacyEvidence(current.advancement,sheet,evidenceGraph);
+    return validateAdvancementSnapshot(current.advancement,evidenceSheet,stats,spellbook);
+  }
   function exportActive(version = 2) {
     const withArt=version==='with-art';
     const withMemory=version==='campaign-memory';
+    const withMulticlass=version==='with-multiclass';
+    if(withMulticlass&&(!multiclassRead||!userId))throw new AppError(403,'Перенос мультиклассов не включён');
+    if(withMulticlass)version=16;
     if(withMemory&&!campaignPeople)throw new AppError(403,'Перенос картотеки не включён');
     if(withMemory)version=15;
     if(withArt&&!personalArt)throw new AppError(403,'Перенос личных изображений не включён');
@@ -164,6 +208,10 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     db.exec('BEGIN');
     try {
       const current = read();
+      const structured=hasMulticlassProfile(db,current.context.characterId);
+      if(structured&&!withMulticlass)throw new AppError(409,'Структурированные уровни требуют совместимый экспорт игры');
+      if(withMulticlass&&!structured)throw new AppError(409,'У героя нет структурированной истории для переноса');
+      const classGraph=withMulticlass?readMulticlassGraph(db,current.context.characterId):null;
       if(!withMemory)assertCampaignPeopleExportable(db, current.context.campaignId);
       if(withArt&&current.state.conditions!==undefined)version=14;
       const inventory=readInventory(db,current.context.characterId);
@@ -175,9 +223,10 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       if(advisory&&version<15)throw new AppError(409,'Ручные отклонения и согласования требуют экспорт v15');
       if(current.state.conditions!==undefined&&version<14)throw new AppError(409,'Состояния требуют экспорт v14');
       if(current.advancement&&version<13)throw new AppError(409,'Повышение уровня требует экспорт v13 или полную SQLite-копию');
-      if(current.advancement)validateAdvancementSnapshot(current.advancement,current.characterSheet,current.characterStats,current.spellbook);
+      verifyStoredClass(current,{graph:classGraph});
+      const splitLegacy=current.advancement&&firstReviewedEntry(classGraph);
       if(!personalArt&&db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='personal_art_versions'").get()){
-        const hasArt=db.prepare(`SELECT 1 FROM personal_art_versions v WHERE character_id=? ${artOwner?'AND user_id=?':''} AND master IS NOT NULL AND revision=(SELECT max(n.revision) FROM personal_art_versions n WHERE n.user_id=v.user_id AND n.character_id=v.character_id AND n.catalog_id=v.catalog_id) LIMIT 1`).get(current.context.characterId,...(artOwner?[artOwner]:[]));
+        const hasArt=db.prepare(`SELECT 1 FROM personal_art_versions v WHERE character_id=? ${userId?'AND user_id=?':''} AND master IS NOT NULL AND revision=(SELECT max(n.revision) FROM personal_art_versions n WHERE n.user_id=v.user_id AND n.character_id=v.character_id AND n.catalog_id=v.catalog_id) LIMIT 1`).get(current.context.characterId,...(userId?[userId]:[]));
         if(hasArt)throw new AppError(409,'Личные изображения требуют экспорт игры с изображениями');
       }
       const art=personalArt?.exportCharacter(current.context.characterId);
@@ -200,7 +249,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       if (version === 2 && spellbook.length) throw new AppError(409, 'Список заклинаний требует экспорт v3 или SQLite backup');
       const entries = new Map();
       const snapshots=new Map([...inventory,...spellbook].map(item=>[item.catalogId,item.entry]));
-      const pending = [...snapshots.keys()];
+      const pending = [...snapshots.keys(), ...(classGraph?multiclassCatalogRoots(classGraph):[])];
       const lookup = db.prepare('SELECT entry_json FROM catalog_entries WHERE id=?');
       while (pending.length) {
         const id = pending.pop();
@@ -220,7 +269,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         state: current.state, session: current.session,
         ...(version>=8?{characterStats:current.characterStats}:{}),
         ...(version>=9?{characterSheet:current.characterSheet}:{}),
-        ...(version>=13?{advancement:current.advancement??null}:{}),
+        ...(version>=13?{advancement:splitLegacy?null:current.advancement??null}:{}),
         inventory: inventory.map(({catalogId,quantity,chargeCounts,chargeAgreements})=>({catalogId,quantity,
           ...(version>=7&&chargeCounts?{chargeCounts}:{}),...(version>=15&&chargeAgreements?.length?{chargeAgreements}:{})})),
         ...(version >= 3 ? { spellbook: spellbook.map(({ catalogId, status }) => ({ catalogId, status })) } : {}),
@@ -232,6 +281,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       let exported=result;
       if(withArt)exported=gameArtPackage(result,art,{lookup:id=>{const row=lookup.get(id);return row?JSON.parse(row.entry_json):null;}});
       if(withMemory)exported=campaignMemoryPackage(db,result,{places,quests});
+      if(withMulticlass)exported=multiclassTransferPackage(result,
+        splitLegacy?{...classGraph,legacyLedger:current.advancement}:classGraph);
       db.exec('COMMIT');
       return exported;
     } catch (error) { db.exec('ROLLBACK'); throw error; }
@@ -335,11 +386,18 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const payload=validateResourceCommand(request),hash=createHash('sha256').update(JSON.stringify({operation:'resource',expectedRevision:request.expectedRevision,payload})).digest('hex');
       // Preserve the established revision/identity receipt checks for replay.
       const manualCast=payload.resource.kind==='cast'&&(payload.resource.command?.cost?.kind==='manual'||payload.resource.receipt?.cost?.kind==='manual');
-      const label=payload.resource.kind==='note'?'Личная заметка':payload.resource.kind==='cast'?(manualCast?'Ручное сотворение: ':'Сотворение: ')+(payload.resource.command?.spell?.name||'отмена'):payload.resource.kind==='health'?'Здоровье: '+({damage:'урон',heal:'лечение',temporary:'временные хиты',restore:'отмена',pass:'концентрация пройдена',fail:'концентрация провалена','critical-damage':'критический урон','death-success':'успех от смерти','death-failure':'провал от смерти','death-1':'натуральная 1','death-20':'натуральная 20','death-stabilize':'стабилизация'}[payload.resource.operation])+' '+payload.delta:(payload.resource.kind==='hp'?'Хиты':payload.resource.kind==='slot'?payload.resource.level+' круг':payload.resource.kind==='inspiration'?'Вдохновение':payload.resource.kind==='counter'?'Счётчик':'Заряды')+': '+payload.before+' → '+(payload.resource.kind==='hp'?Math.max(0,Math.min(payload.maximum,payload.before+payload.delta)):payload.before+payload.delta);
+      const ritualCast=payload.resource.kind==='cast'&&payload.resource.command?.cost?.kind==='ritual';
+      const label=payload.resource.kind==='note'?'Личная заметка':payload.resource.kind==='cast'?(manualCast?'Ручное сотворение: ':ritualCast?'Ритуал: ':'Сотворение: ')+(payload.resource.command?.spell?.name||'отмена'):payload.resource.kind==='health'?'Здоровье: '+({damage:'урон',heal:'лечение',temporary:'временные хиты',restore:'отмена',pass:'концентрация пройдена',fail:'концентрация провалена','critical-damage':'критический урон','death-success':'успех от смерти','death-failure':'провал от смерти','death-1':'натуральная 1','death-20':'натуральная 20','death-stabilize':'стабилизация'}[payload.resource.operation])+' '+payload.delta:(payload.resource.kind==='hp'?'Хиты':payload.resource.kind==='slot'?payload.resource.level+' круг':payload.resource.kind==='inspiration'?'Вдохновение':payload.resource.kind==='counter'?'Счётчик':'Заряды')+': '+payload.before+' → '+(payload.resource.kind==='hp'?Math.max(0,Math.min(payload.maximum,payload.before+payload.delta)):payload.before+payload.delta);
       const saved=mutate(request,hash,payload.targetMutationId?'Отмена изменения ресурса':label,()=>{
         if(payload.targetMutationId){const inverse=inverseResource(db,read(),payload.targetMutationId);if(['delta','before','maximum'].some(k=>payload[k]!==inverse[k])||JSON.stringify(payload.resource)!==JSON.stringify(inverse.resource))throw new AppError(409,'Отмена не соответствует исходной операции');}
-        const result=applyResourceCommand(db,read(),payload,request.mutationId,next=>writeEntities(db,next,viewId));
-        recordResource(db,request.mutationId,{...payload,title:result.title,...(Object.hasOwn(result,'chargeAgreementAfter')?{chargeAgreementAfter:result.chargeAgreementAfter}:{}),...(result.casting?{casting:result.casting}:{}),...(result.health?{tempAfter:result.health.tempHp,concentrationAfter:result.health.concentration,...(result.health.deathSaves?{deathAfter:result.health.deathSaves}:{}),...(result.health.concentrationChecks?{checksAfter:result.health.concentrationChecks}:{})}:{})},result.after,payload.targetMutationId||null);
+        const current=read(),resource=payload.resource;
+        let castingOrigin;
+        if(resource.kind==='cast'&&Object.hasOwn(resource,'classSource')) {
+          if(!multiclassWrites||!userId)throw new AppError(403,'Подтверждённое сотворение мультикласса недоступно');
+          castingOrigin=verifyMulticlassCast(current,readMulticlassGraph(db,current.context.characterId),resource);
+        }
+        const result=applyResourceCommand(db,current,payload,request.mutationId,next=>writeEntities(db,next,viewId));
+        recordResource(db,request.mutationId,{...payload,title:result.title,...(castingOrigin?{castingOrigin}:{}),...(Object.hasOwn(result,'chargeAgreementAfter')?{chargeAgreementAfter:result.chargeAgreementAfter}:{}),...(result.casting?{casting:result.casting}:{}),...(result.health?{tempAfter:result.health.tempHp,concentrationAfter:result.health.concentration,...(result.health.deathSaves?{deathAfter:result.health.deathSaves}:{}),...(result.health.concentrationChecks?{checksAfter:result.health.concentrationChecks}:{})}:{})},result.after,payload.targetMutationId||null);
         return result.state;
       },'resource',()=>payload.resource.kind!=='note'&&independentResourcesSince(db,request.expectedRevision,payload));
       return {...saved,resourceReceipt:resourceReceipt(db,request.mutationId)};
@@ -420,12 +478,179 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       }, 'quest-save');
     },
     changeCharacterCounter:request=>{const payload=validateCounterCommand(request),hash=createHash('sha256').update(JSON.stringify({operation:'character-sheet-counter',expectedRevision:request.expectedRevision,payload})).digest('hex');return mutate(request,hash,'Изменение счётчика класса',()=>{changeCharacterCounter(db,payload,request.mutationId,read().context.characterId);return read().state;},'character-sheet-counter');},
+    ...(multiclassWrites&&userId?{
+      linkMulticlass: request => {
+        const payload=validateMulticlassLegacyLink(request);
+        const hash=createHash('sha256').update(JSON.stringify({operation:'multiclass-legacy-link',payload})).digest('hex');
+        const result=mutate(payload,hash,'Подтверждение истории класса',()=>{
+          const current=read(),id=current.context.characterId;
+          if(id!==payload.characterId)throw new AppError(409,'Выбран другой персонаж');
+          if(hasMulticlassProfile(db,id))throw new AppError(409,'Структурированная история уже сохранена');
+          const graph=buildLegacyMulticlassGraph(current,payload.classId);
+          if(!graph)throw new AppError(409,'Для подтверждения нужна записанная история класса');
+          writeMulticlassGraph(db,id,graph);
+          markMulticlassStorage(db);
+          return current.state;
+        },'multiclass-legacy-link');
+        return {...result,multiclassLink:{version:1,mutationId:payload.mutationId,
+          classKey:legacyMulticlassClassKey(payload.classId),classId:payload.classId}};
+      },
+      confirmMulticlass: request => {
+        const payload=validateMulticlassBaseline(request);
+        const hash=createHash('sha256').update(JSON.stringify({operation:'multiclass-confirm',payload})).digest('hex');
+        const result=mutate(payload,hash,'Подтверждение состава классов',()=>{
+          const current=read(),id=current.context.characterId;
+          if(id!==payload.characterId)throw new AppError(409,'Выбран другой персонаж');
+          if(!current.characterSheet)throw new AppError(409,'Сначала сохрани лист персонажа');
+          if(current.advancement)throw new AppError(409,'Используй подтверждение уже записанной истории класса');
+          const graph=baselineGraph(payload);
+          if(hasMulticlassProfile(db,id)) {
+            if(!isEditableMulticlassBaseline(readMulticlassGraph(db,id))) {
+              throw new AppError(409,'У классов уже есть связанные решения. Открой сохранённую историю');
+            }
+            replaceMulticlassBaseline(db,id,graph);
+          }else writeMulticlassGraph(db,id,graph);
+          markMulticlassStorage(db);
+          return current.state;
+        },'multiclass-confirm');
+        const first=payload.classes.find(row=>row.key===payload.firstClassKey);
+        return {...result,multiclassConfirmation:{version:1,mutationId:payload.mutationId,
+          firstClassId:first?.classId??null,firstClassKey:payload.firstClassKey}};
+      },
+      saveMulticlassSpellSource: request => {
+        const payload=validateMulticlassSpellSettings(request);
+        const hash=createHash('sha256').update(JSON.stringify({operation:'multiclass-spell-source',payload})).digest('hex');
+        const sourceKey=classSpellSourceKey(payload);
+        const result=mutate(payload,hash,'Классовый источник заклинания',()=>{
+          const current=read(),id=current.context.characterId;
+          if(id!==payload.characterId)throw new AppError(409,'Выбран другой персонаж');
+          const graph=readMulticlassGraph(db,id);
+          checkMulticlassSpellSettings(current,graph,payload);
+          if(payload.state!==null&&!current.spellbook.some(row=>row.catalogId===payload.catalogId)) {
+            const entry=catalog.lookup(new URLSearchParams({id:payload.catalogId})).entry;
+            if(entry.kind!=='spell'||!isReviewedCatalogEntry(entry))throw new AppError(404,'Проверенное заклинание не найдено');
+            const status=['prepared','always-prepared'].includes(payload.state)?'prepared':'known';
+            setSpell(db,{characterId:id,catalogId:payload.catalogId,status},payload.mutationId,id);
+          }
+          writeMulticlassSpellSource(db,id,{...payload,sourceKey});
+          if(Object.hasOwn(payload,'agreement')) {
+            const next={...current,spellbook:readSpellbook(db,id)};
+            const agreement=prepareMulticlassSpellAgreement(next,readMulticlassGraph(db,id),payload);
+            writeMulticlassSpellAgreement(db,id,{catalogId:payload.catalogId,sourceKey},agreement);
+          }
+          markMulticlassStorage(db,{withSpellAgreements:!!payload.agreement});
+          return current.state;
+        },'multiclass-spell-source');
+        const {mutationId,catalogId,classKey,state}=payload;
+        return {...result,multiclassSpellSource:{version:1,mutationId,catalogId,sourceKey,classKey,state,
+          ...(Object.hasOwn(payload,'agreement')?{agreement:payload.agreement}:{})}};
+      },
+      bindMulticlassSlot: request => {
+        const payload=validateMulticlassSlotBinding(request);
+        const hash=createHash('sha256').update(JSON.stringify({operation:'multiclass-slot-binding',payload})).digest('hex');
+        const result=mutate(payload,hash,'Связь счётчика с ячейками мультикласса',()=>{
+          const current=read(),id=current.context.characterId;
+          if(id!==payload.characterId)throw new AppError(409,'Выбран другой персонаж');
+          const graph=readMulticlassGraph(db,id);
+          confirmSlotBinding(current,graph,payload);
+          if(payload.preserveSpent){
+            const counter=reconcileSlotCounter(current,graph,payload);
+            const sheet={...current.characterSheet,counters:current.characterSheet.counters.map(row=>row.id===counter.id?counter:row)};
+            verifyStoredClass(current,{sheet,graph});
+            saveCharacterSheet(db,{characterId:id,sheet},payload.mutationId,id);
+          }
+          writeMulticlassSlotBinding(db,id,payload);
+          markMulticlassStorage(db);
+          return current.state;
+        },'multiclass-slot-binding');
+        const {mutationId,pool,circle,counterId}=payload;
+        const balance=payload.preserveSpent?readSlotCounterReconciliation(db,payload):null;
+        return {...result,multiclassSlotBinding:{version:1,mutationId,pool,circle,counterId,...(balance?{balance}:{})}};
+      },
+      restMulticlass: request => {
+        const payload=validateMulticlassRest(request);
+        const hash=createHash('sha256').update(JSON.stringify({operation:'multiclass-rest',payload})).digest('hex');
+        const result=mutate(payload,hash,payload.rest==='short-rest'?'Ячейки после короткого отдыха':'Ячейки после продолжительного отдыха',()=>{
+          const current=read(),id=current.context.characterId;
+          const graph=readMulticlassGraph(db,id);
+          const {plan,arcaneRecovery}=projectMulticlassRest(current,graph,payload);
+          if(!current.characterSheet||!graph.classes.length)throw new AppError(409,'Нужен подтверждённый лист мультикласса');
+          if(payload.arcaneRecovery&&(graph.arcaneRecoveries?.length??0)>=arcaneRecoveryHistoryLimit) {
+            throw new AppError(409,'Достигнут предел записей Магического восстановления');
+          }
+          if(payload.arcaneRecovery&&graph.arcaneRecoveries?.some(row=>row.mutationId===payload.mutationId)) {
+            throw new AppError(409,'Идентификатор уже принадлежит записи восстановления');
+          }
+          const recovery=payload.arcaneRecovery?applyArcaneRecovery(arcaneRecovery,payload.arcaneRecovery,payload.mutationId):null;
+          const sheet=restCharacterSheet(current.characterSheet,[...plan.changes,...(recovery?.slots??[])]);
+          saveCharacterSheet(db,{characterId:id,sheet},payload.mutationId,id);
+          if(recovery){
+            writeArcaneRecovery(db,id,recovery);
+            markMulticlassStorage(db,{withArcaneRecovery:true});
+          }
+          return current.state;
+        },'multiclass-rest');
+        const receipt=multiclassRestReceipt(db,payload);
+        if(payload.arcaneRecovery)receipt.arcaneRecovery=readArcaneRecoveryReceipt(db,payload.characterId,payload.mutationId);
+        return {...result,multiclassRest:receipt};
+      },
+      enterMulticlass: request => {
+        const payload=validateMulticlassEnter(request);
+        const hash=createHash('sha256').update(JSON.stringify({operation:'multiclass-enter',payload})).digest('hex');
+        const result=mutate(payload,hash,'Первый уровень нового класса',()=>{
+          const current=read(),id=current.context.characterId;
+          if(id!==payload.characterId)throw new AppError(409,'Выбран другой персонаж');
+          const graph=readMulticlassGraph(db,id);
+          const change=buildMulticlassEnter(current,payload,graph);
+          const {event,review,newClass}=change;
+          const nextGraph={...graph,classes:[...graph.classes,newClass],events:[...graph.events,event],
+            eventReviews:[...(graph.eventReviews??[]),{eventKey:event.key,review}]};
+          validateMulticlassEventReview(review,null,{...nextGraph,event,newClass});
+          verifyStoredClass(current,{sheet:change.characterSheet,graph:nextGraph});
+          if(!writeMulticlassRaise(db,id,event,review,null,newClass))throw new AppError(409,'Состав классов изменился');
+          saveCharacterSheet(db,{characterId:id,sheet:change.characterSheet},payload.mutationId,id);
+          writeEntities(db,change.state,viewId);
+          markMulticlassStorage(db,{withEntry:true,splitLegacy:!!current.advancement});
+          return change.state;
+        },'multiclass-enter');
+        return {...result,multiclassEntry:readMulticlassRaiseReceipt(db,payload.characterId,payload.mutationId)};
+      },
+      raiseMulticlass: request => {
+        const payload=validateMulticlassRaise(request);
+        const hash=createHash('sha256').update(JSON.stringify({operation:'multiclass-raise',payload})).digest('hex');
+        const result=mutate(payload,hash,'Уровень мультиклассового персонажа',()=>{
+          const current=read(),id=current.context.characterId;
+          if(id!==payload.characterId)throw new AppError(409,'Выбран другой персонаж');
+          const graph=readMulticlassGraph(db,id);
+          const change=buildMulticlassRaise(current,payload,graph,key=>catalog.lookup(new URLSearchParams({id:key})).entry);
+          const classes=graph.classes.map(row=>row.key===change.event.classKey?{...row,level:change.event.classAfter}:row);
+          const spells=[...graph.spells,...(change.learning?.addSources??[])];
+          validateMulticlassEventReview(change.review,change.feat,
+            {event:change.event,newClass:classes.find(row=>row.key===change.event.classKey),spells});
+          verifyStoredClass(current,{sheet:change.characterSheet,stats:change.characterStats??current.characterStats,
+            graph:{...graph,classes,spells,events:[...graph.events,change.event]}});
+          if(change.learning){
+            addWizardLearningCards(db,id,change.learning.addCards,payload.mutationId);
+            for(const source of change.learning.addSources)writeMulticlassSpellSource(db,id,source);
+          }
+          if(!writeMulticlassRaise(db,id,change.event,change.review,change.feat))throw new AppError(409,'Уровень класса изменился');
+          saveCharacterSheet(db,{characterId:id,sheet:change.characterSheet},payload.mutationId,id);
+          if(change.characterStats)saveCharacterStats(db,{characterId:id,stats:change.characterStats},payload.mutationId,id);
+          writeEntities(db,change.state,viewId);
+          markMulticlassStorage(db,{withReviews:true,withWizardLearning:!!change.learning});
+          return change.state;
+        },'multiclass-raise');
+        return {...result,multiclassRaise:readMulticlassRaiseReceipt(db,payload.characterId,payload.mutationId)};
+      },
+    }:{}),
     bindClassResources:request=>{
       if(!classAdvancement)throw new AppError(403,'Повышение уровня ещё не включено');
       const payload=validateResourceBindingCommand(request);
       const hash=createHash('sha256').update(JSON.stringify({operation:'class-resource-binding',payload})).digest('hex');
       return mutate(request,hash,'Подключение ресурсов класса',()=>{
-        const change=buildResourceBinding(read(),payload);
+        const current=read();
+        if(hasMulticlassProfile(db,current.context.characterId))throw new AppError(409,'Используй совместимую команду мультикласса');
+        const change=buildResourceBinding(current,payload);
         persistAdvancement(db,change,request.mutationId,payload.characterId);
         return change.state;
       },'class-resource-binding');
@@ -435,15 +660,61 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const payload=validateAdvancementCommand(request);
       const hash=createHash('sha256').update(JSON.stringify({operation:'class-advancement',payload})).digest('hex');
       return mutate(request,hash,'Повышение уровня персонажа',()=>{
-        const change=buildAdvancementChange(read(),payload,id=>catalog.lookup(new URLSearchParams({id})).entry);
+        const current=read();
+        const id=current.context.characterId;
+        const linked=hasMulticlassProfile(db,id);
+        if(linked&&(!multiclassWrites||!userId))throw new AppError(409,'Используй совместимую команду мультикласса');
+        const graph=linked?readMulticlassGraph(db,id):null;
+        const classKey=graph?confirmedSingleClassKey(current,graph,payload.classId):null;
+        const change=buildAdvancementChange(current,payload,key=>catalog.lookup(new URLSearchParams({id:key})).entry);
+        const recordedSubclass=graph?.subclasses?.find(row=>row.classKey===classKey);
+        const selectedSubclass=change.advancement.subclass?.id;
+        if(recordedSubclass&&selectedSubclass&&recordedSubclass.subclassId!==selectedSubclass) {
+          throw new AppError(409,'Выбранный подкласс расходится с сохранённым. Сначала сверь подтверждённое происхождение.');
+        }
+        const evidence=graph?evidenceForLinkedLegacyRaise(current,change,payload,classKey):null;
+        if(evidence)validateMulticlassEventReview(evidence.review,evidence.feat);
         persistAdvancement(db,change,request.mutationId,payload.characterId);
+        if(evidence) {
+          if(!writeMulticlassRaise(db,id,evidence.event,evidence.review,evidence.feat))throw new AppError(409,'Уровень класса изменился');
+          if(evidence.subclass&&!recordedSubclass) {
+            db.prepare('INSERT INTO multiclass_subclasses VALUES (?,?,?,?)')
+              .run(id,classKey,evidence.subclass.subclassId,evidence.subclass.origin);
+          }
+          markMulticlassStorage(db,{withReviews:true});
+        }
         writeEntities(db,change.state,viewId);
         return change.state;
       },'class-advancement');
     },
     saveCharacterSheet:request=>{
       const payload=validateSheetCommand(request),hash=createHash('sha256').update(JSON.stringify({operation:'character-sheet',expectedRevision:request.expectedRevision,payload})).digest('hex');
-      return mutate(request,hash,'Ручной класс и счётчики',()=>{const current=read();if(payload.sheet&&current.characterSheet?.ruleAcknowledgements&&!Object.hasOwn(payload.sheet,'ruleAcknowledgements'))throw new AppError(409,'Обнови страницу: отсутствуют сохранённые согласования');if(payload.sheet&&current.characterSheet?.spellLearning!=null&&!Object.hasOwn(payload.sheet,'spellLearning'))throw new AppError(409,'Обнови страницу: отсутствует выбор модели заклинаний');if(current.advancement&&(!payload.sheet||payload.sheet.level!==current.characterSheet.level||payload.sheet.className!==current.characterSheet.className||current.advancement.version>=5&&payload.sheet.subclass!==current.characterSheet.subclass))throw new AppError(409,'Класс и уровень связаны с историей повышения');if([9,11,12,13,14,15,16,17].includes(current.advancement?.version))validateAdvancementSnapshot(current.advancement,payload.sheet,current.characterStats,current.spellbook);saveCharacterSheet(db,payload,request.mutationId,current.context.characterId);return read().state;},'character-sheet');
+      return mutate(request,hash,'Ручной класс и счётчики',()=>{
+        const current=read(),id=current.context.characterId,sheet=payload.sheet;
+        const graph=hasMulticlassProfile(db,id)?readMulticlassGraph(db,id):null;
+        if(graph&&(!sheet||sheet.level!==current.characterSheet?.level&&!isEditableMulticlassBaseline(graph))) {
+          throw new AppError(409,'Общий уровень связан с историей классов');
+        }
+        if(sheet&&graph?.slotBindings?.some(binding=>
+          !sheet.counters.some(counter=>counter.id===binding.counterId))) {
+          throw new AppError(409,'Сначала сними связь удаляемого счётчика с пулом ячеек');
+        }
+        if(sheet&&current.characterSheet?.ruleAcknowledgements&&!Object.hasOwn(sheet,'ruleAcknowledgements')) {
+          throw new AppError(409,'Обнови страницу: отсутствуют сохранённые согласования');
+        }
+        if(sheet&&current.characterSheet?.spellLearning!=null&&!Object.hasOwn(sheet,'spellLearning')) {
+          throw new AppError(409,'Обнови страницу: отсутствует выбор модели заклинаний');
+        }
+        if(current.advancement&&(!sheet||sheet.level!==current.characterSheet.level||
+          sheet.className!==current.characterSheet.className||current.advancement.version>=5&&sheet.subclass!==current.characterSheet.subclass)) {
+          throw new AppError(409,'Класс и уровень связаны с историей повышения');
+        }
+        if([9,11,12,13,14,15,16,17].includes(current.advancement?.version)||current.multiclassProfile?.entryTraining.length) {
+          verifyStoredClass(current,{sheet});
+        }
+        saveCharacterSheet(db,payload,request.mutationId,id);
+        return read().state;
+      },'character-sheet');
     },
     saveCharacterStats: request => {
       const payload=validateStatsCommand(request);
@@ -451,7 +722,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       return mutate(request,hash,'Ручные характеристики персонажа',()=>{
         if(payload.stats&&read().characterStats?.ruleAcknowledgements&&!Object.hasOwn(payload.stats,'ruleAcknowledgements'))throw new AppError(409,'Обнови страницу: отсутствуют сохранённые согласования');
         saveCharacterStats(db,payload,request.mutationId,read().context.characterId);
-        const current=read();if([13,14,15,16,17].includes(current.advancement?.version))validateAdvancementSnapshot(current.advancement,current.characterSheet,current.characterStats,current.spellbook);
+        const current=read();
+        if([13,14,15,16,17].includes(current.advancement?.version)||current.multiclassProfile?.entryTraining.length)verifyStoredClass(current);
         return current.state;
       },'character-stats');
     },
@@ -461,11 +733,17 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const hash = createHash('sha256').update(JSON.stringify({ operation: 'spell-set', expectedRevision: request.expectedRevision, payload })).digest('hex');
       return mutate(request, hash, 'Изменение списка заклинаний', () => {
         const current=read(),protectedSpell=alwaysPreparedOrigins(current.advancement).some(o=>o.catalogId===payload.catalogId);
+        if(payload.status==='remove'&&hasMulticlassProfile(db,current.context.characterId)&&
+          readMulticlassGraph(db,current.context.characterId).spells.some(row=>row.catalogId===payload.catalogId)) {
+          throw new AppError(409,'Сначала сними классовые источники заклинания');
+        }
         if([13,14,15].includes(current.advancement?.version)&&payload.status==='remove'&&current.classGrantedSpellIds.includes(payload.catalogId))throw new AppError(409,'Заклинание связано с историей повышения; удаление требует отдельной замены');
         if([11,12].includes(current.advancement?.version)&&current.advancement.subclass.bonusCantrip.catalogId===payload.catalogId&&payload.status==='remove')throw new AppError(409,'Дополнительный заговор Круга Земли связан с историей выбора; удалить его нельзя');
         if(protectedSpell&&payload.status!=='prepared')throw new AppError(409,'Заклинание постоянно подготовлено умением класса; снять подготовку или удалить его нельзя');
         setSpell(db, payload, request.mutationId,current.context.characterId);
-        if(protectedSpell)validateAdvancementSnapshot(current.advancement,current.characterSheet,current.characterStats,readSpellbook(db,current.context.characterId));
+        if(protectedSpell||current.advancement&&current.multiclassProfile?.entryTraining.length) {
+          verifyStoredClass(current,{spellbook:readSpellbook(db,current.context.characterId)});
+        }
         return read().state;
       }, 'spell-set');
     },
@@ -530,25 +808,66 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       if (!request || typeof request !== 'object' || Array.isArray(request) || Object.keys(request).some(key => !['mutationId','expectedRevision','destination','file'].includes(key)) || request.destination !== 'new-campaign') throw new AppError(400, 'Импорт требует новую кампанию');
       const withArt=request.file?.app==='skaz-game-with-art';
       const withMemory=request.file?.app===campaignMemoryApp;
+      const withMulticlass=request.file?.app===multiclassTransferApp;
+      if(withMulticlass&&(!multiclassWrites||!userId))throw new AppError(403,'Импорт мультиклассов не включён');
       if(withMemory&&!campaignPeople)throw new AppError(403,'Перенос картотеки не включён');
       if(withArt&&!personalArt)throw new AppError(403,'Перенос личных изображений не включён');
-      const parsed=withArt?validateGameArtPackage(request.file):withMemory?validateCampaignMemoryPackage(request.file):null;
+      const parsed=withArt?validateGameArtPackage(request.file):withMemory?validateCampaignMemoryPackage(request.file):
+        withMulticlass?parseMulticlassTransfer(request.file):null;
+      const classGraph=withMulticlass?parsed.graph:null;
       const memory=parsed?.memory;
       const payload = parsed?.game??validateTransfer(request.file);
       if(payload.advancement&&!classAdvancement)throw new AppError(403,'Перенос повышения уровня ещё не включён');
-      const hash = createHash('sha256').update(JSON.stringify({ operation: 'import-active', expectedRevision: request.expectedRevision, payload,...(withArt?{personalArt:request.file.personalArt}:{}),...(withMemory?{memory}:{}) })).digest('hex');
+      const hash = createHash('sha256').update(JSON.stringify({ operation: 'import-active', expectedRevision: request.expectedRevision, payload,...(withArt?{personalArt:request.file.personalArt}:{}),...(withMemory?{memory}:{}),...(classGraph?{classGraph}:{}) })).digest('hex');
       return mutate(request, hash, withMemory?'Импорт игры с картотекой':'Импорт игры с инвентарём', () => {
-        if(!featWrites&&payload.advancement?.events.some(event=>event.feat))throw new AppError(403,'Перенос черт пока не включён');
-        const transferVersion = (withArt || withMemory ? request.file.game : request.file).schemaVersion;
+        if(!featWrites&&(payload.advancement?.events.some(event=>event.feat)||classGraph?.feats.length))throw new AppError(403,'Перенос черт пока не включён');
+        const transferVersion = (withArt || withMemory || withMulticlass ? request.file.game : request.file).schemaVersion;
         if (profileWriteFormat === 14 && transferVersion >= 15) throw profileUpgradePending();
         if (payload.state.coins)requireCoinWrite();
         const archives=memory ? prepareCampaignArchives(memory) : undefined;
         const ids=importTransfer(db, payload, request.mutationId, viewId, archives);
         if(memory)importCampaignMemory(db,memory,ids,archives);
+        if(classGraph) {
+          writeMulticlassGraph(db,ids.characterId,classGraph);
+          if(classGraph.legacyLedger) {
+            writeAdvancementOrigin(db,ids.characterId,classGraph.legacyLedger);
+            db.prepare('INSERT INTO advancement_changes VALUES (?,?,?,?)')
+              .run(request.mutationId,ids.characterId,'null',JSON.stringify(classGraph.legacyLedger));
+          }
+          markMulticlassStorage(db,{withReviews:!!classGraph.eventReviews?.length,
+            withEntry:classGraph.eventReviews?.some(({review})=>review.entry),splitLegacy:!!classGraph.legacyLedger,
+            withSpellAgreements:!!classGraph.spellAgreements?.length,
+            withWizardLearning:classGraph.eventReviews?.some(({review})=>review.book),
+            withArcaneRecovery:!!classGraph.arcaneRecoveries?.length});
+        }
         return read().state;
       }, 'import-active',undefined,withArt?context=>personalArt.importCharacter({characterId:context.characterId,mutationId:request.mutationId,expectedRevisions:Object.fromEntries(parsed.art.map(entry=>[entry.catalogId,0])),bundle:request.file.personalArt}):undefined);
     },
     read, readWithInventory:()=>projectSnapshot(withInventory), update, exportActive,
+    ...(multiclassRead&&userId?{
+      multiclassPlan: request => projectMulticlassPreview(read(),request,id=>readMulticlassGraph(db,id),{
+        lookupSpell:key=>{
+          try{return catalog.lookup(new URLSearchParams({id:key})).entry;}
+          catch(error){if(error.status!==404)throw error;return null;}
+        },
+      }),
+      multiclassRestPlan: request => {
+        const snapshot=read();
+        return projectMulticlassRest(snapshot,readMulticlassGraph(db,snapshot.context.characterId),request);
+      },
+      multiclassArmorPlan: request => {
+        const snapshot=read();
+        return projectMulticlassArmorClass(snapshot,request,()=>readInventory(db,snapshot.context.characterId));
+      },
+      multiclassCastPlan: request => {
+        const snapshot=read(),{characterId,expectedRevision,catalogId,sourceKey}=request;
+        if(snapshot.context.characterId!==characterId||snapshot.revision!==expectedRevision) {
+          throw new AppError(409,'Герой или ревизия изменились');
+        }
+        return {version:1,characterId,revision:snapshot.revision,catalogId,sourceKey,
+          ...projectMulticlassCast(snapshot,readMulticlassGraph(db,characterId),request)};
+      },
+    }:{}),
     history: (scope='all') => {const current=read();const rows=scope==='session'?db.prepare(`SELECT c.* FROM changes c JOIN context_changes x ON x.mutation_id=c.mutation_id WHERE json_extract(x.after_json,'$.campaignId')=? AND json_extract(x.after_json,'$.characterId')=? AND json_extract(x.after_json,'$.sessionId')=? ORDER BY c.revision DESC LIMIT 50`).all(current.context.campaignId,current.context.characterId,current.context.sessionId):db.prepare('SELECT * FROM changes ORDER BY revision DESC LIMIT 50').all();return rows.map(row=>historyDetail(db,row,current));},
     backup: destination => backup(db, destination),
     close: () => db.close(),

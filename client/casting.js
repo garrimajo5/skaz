@@ -10,6 +10,7 @@ const SkazCasting = (() => {
  const validId=value=>typeof value==='string'&&/^[a-zA-Z0-9-]{8,80}$/.test(value);
  const validSpellId=value=>typeof value==='string'&&/^[a-z0-9][a-z0-9:._-]{2,119}$/.test(value);
  const validLevel=value=>Number.isInteger(value)&&value>=1&&value<=9;
+ const noDebit=cost=>cost===null||cost?.kind==='manual'||cost?.kind==='ritual';
  const validReason=value=>typeof value==='string'&&value.length<=500&&value===value.trim();
  const validAt=value=>Number.isSafeInteger(value)&&value>0&&value<=8640000000000000;
  function choices(snapshot,level){
@@ -64,7 +65,7 @@ const SkazCasting = (() => {
   return {catalogId,level:entry.spell.level,concentration:entry.spell.concentration,name:entry.name.ru};
  }
  function balance(snapshot,cost){
-  if(cost===null)return {value:0,maximum:0};
+  if(cost===null||cost?.kind==='ritual'&&exact(cost,['kind','level'])&&validLevel(cost.level))return {value:0,maximum:0};
   if(cost?.kind==='manual'){validateManualCost(cost);return {value:0,maximum:0};}
   if(cost?.kind==='slot'&&exact(cost,['kind','level'])&&[1,2,3].includes(cost.level)){
    if(snapshot.characterSheet)reject('Для своего класса выбери счётчик явно');
@@ -88,7 +89,12 @@ const SkazCasting = (() => {
  function focus(snapshot){return {concentration:snapshot.state.concentration,checks:copy(snapshot.state.concentrationChecks||[])};}
  function prepare(snapshot,catalogId,cost=null){
   const metadata=spell(snapshot,catalogId),b=balance(snapshot,cost);
-  if(metadata.level===0&&cost!==null||metadata.level>0&&(cost===null||cost.level<metadata.level))reject('Круг ячейки не подходит заклинанию');
+  if(cost?.kind==='ritual'){
+   const entry=snapshot.spellbook.find(row=>row.catalogId===catalogId).entry;
+   if(entry.spell.ritual!==true||cost.level!==metadata.level)reject('Для ритуала нужна подходящая карточка заклинания');
+  }else if(metadata.level===0&&cost!==null||metadata.level>0&&(cost===null||cost.level<metadata.level)){
+   reject('Круг ячейки не подходит заклинанию');
+  }
   let manualBasis;
   if(cost?.kind==='manual'){
    const {levels,counters,basis}=choices(snapshot,metadata.level);
@@ -97,7 +103,7 @@ const SkazCasting = (() => {
    if((snapshot.state.notes||[]).length>=2000)reject('Личные заметки заполнены. Сохрани игру и освободи место для новой записи');
    if((snapshot.state.notes||[]).some(note=>readManualNote(note)?.id===cost.id))reject('Эта ручная запись уже существует');
   }else{
-   if(cost!==null&&b.value<1)reject('Нет доступной ячейки');
+   if(!noDebit(cost)&&b.value<1)reject('Нет доступной ячейки');
    if(!Number.isSafeInteger(snapshot.state.hp)||snapshot.state.hp<=0||snapshot.state.deathSaves?.status==='dead')reject('При 0 HP сотворение недоступно');
   }
   return {kind:'cast',context:context(snapshot),spell:metadata,cost:copy(cost),before:b.value,maximum:b.maximum,focusBefore:focus(snapshot),...(manualBasis?{manualBasis}:{})};
@@ -111,13 +117,15 @@ const SkazCasting = (() => {
   const expected=prepare(snapshot,command.spell?.catalogId,command.cost);
   if(!equal(command,expected))reject('Заклинание, игра или ресурсы изменились');
   const next=copy(snapshot),manual=command.cost?.kind==='manual';
-  const after=command.cost===null||manual?0:command.before-1;
+  const after=noDebit(command.cost)?0:command.before-1;
   const record=manual?createManualNote(command):null;
   if(record)next.state.notes=[...(next.state.notes||[]),record];
   writeCost(next,command.cost,after);
   const changesFocus=!manual&&command.spell.concentration;
   if(changesFocus){next.state.concentration=command.spell.name;next.state.concentrationChecks=[];}
-  const receipt={context:copy(command.context),cost:copy(command.cost),before:command.before,after,maximum:command.maximum,focusBefore:copy(command.focusBefore),focusAfter:focus(next),changesFocus,...(record?{record}:{})};
+  // A ritual records its mode as casting origin. The inverse uses the existing no-debit receipt.
+  const receiptCost=command.cost?.kind==='ritual'?null:command.cost;
+  const receipt={context:copy(command.context),cost:copy(receiptCost),before:command.before,after,maximum:command.maximum,focusBefore:copy(command.focusBefore),focusAfter:focus(next),changesFocus,...(record?{record}:{})};
   return {snapshot:next,receipt};
  }
  // Only a server-owned receipt can authorize this inverse. Never accept this
@@ -126,7 +134,7 @@ const SkazCasting = (() => {
   const manual=receipt?.cost?.kind==='manual';
   if(!exact(receipt,['context','cost','before','after','maximum','focusBefore','focusAfter','changesFocus',...(manual?['record']:[])])||!equal(context(snapshot),receipt.context))reject('Отмена относится к другой игре');
   const b=balance(snapshot,receipt.cost);
-  if(b.value!==receipt.after||b.maximum!==receipt.maximum||!Number.isSafeInteger(receipt.before)||receipt.before<0||receipt.before>(receipt.cost?.kind==='counter'?9999:b.maximum)||receipt.after!==(receipt.cost===null||manual?0:receipt.before-1))reject('Остаток после сотворения изменился');
+  if(b.value!==receipt.after||b.maximum!==receipt.maximum||!Number.isSafeInteger(receipt.before)||receipt.before<0||receipt.before>(receipt.cost?.kind==='counter'?9999:b.maximum)||receipt.after!==(noDebit(receipt.cost)?0:receipt.before-1))reject('Остаток после сотворения изменился');
   if(receipt.changesFocus&&!equal(focus(snapshot),receipt.focusAfter))reject('После сотворения менялась концентрация');
   const next=copy(snapshot);writeCost(next,receipt.cost,receipt.before);
   if(manual){

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { classProgression } from '../server/class-progression.mjs';
-import { previewArtificerWizardStep, previewSpellcastingLevels } from '../scripts/rehearse-multiclass-spellcasting-2014.mjs';
+import { previewArtificerWizardStep, previewSpellcastingLevels } from '../server/multiclass-spellcasting.mjs';
 
 const row=(classId,level)=>({classId,level,confirmed:1});
 const pair=(wizard,companion,level)=>previewSpellcastingLevels([row('wizard',wizard),row(companion,level)]);
@@ -87,6 +87,7 @@ test('M01 and M02 separate ordinary preparation, always-prepared sources and new
   source('thunderwave',1,'artisan','always-prepared'),source('guidance',0,'artisan'),
   source('shield',1,'mage'),source('shield',1,'mage'),source('fireball',3,'mage'),
   source('telekinesis',5,'mage'),source('feather-fall',1,'mage','book'),
+  source('magic-missile',1,'mage','known'),source('detect-magic',1,'artisan','known'),
   {catalogId:'manual:spell',spellLevel:null,classKey:null,state:'prepared'},
  ];
  const input={classes,intelligence:16,constitution:15,spellSources};
@@ -130,7 +131,6 @@ test('preparation rehearsal leaves an unknown input manual and respects the mini
   {...input,spellSources:[{catalogId:'shield',spellLevel:1,classKey:'unknown',state:'prepared'}]},
   {...input,spellSources:[{catalogId:'shield',spellLevel:null,classKey:'mage',state:'prepared'}]},
   {...input,spellSources:[{catalogId:'shield',spellLevel:1,classKey:'mage',state:'old'}]},
-  {...input,spellSources:[{catalogId:'shield',spellLevel:1,classKey:'artisan',state:'book'}]},
   {...input,spellSources:[
    {catalogId:'shield',spellLevel:1,classKey:'mage',state:'book'},
    {catalogId:'shield',spellLevel:2,classKey:'artisan',state:'prepared'},

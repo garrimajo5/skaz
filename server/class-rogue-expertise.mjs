@@ -1,5 +1,6 @@
 import {isDeepStrictEqual} from 'node:util';
 import {loreSkillOptions} from './class-bard-lore.mjs';
+import ProfileRules from '../client/profile-rules.js';
 export const THIEVES_TOOLS='thieves-tools';
 const exact=(v,keys)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).length===keys.length&&keys.every(k=>Object.hasOwn(v,k));
 const skillIds=new Set(loreSkillOptions().map(s=>s.id));
@@ -33,10 +34,10 @@ export function rogueExpertiseOptions(selected){
 }
 
 // Tools have no fixed governing ability; the caller must choose it for each check.
-export function rogueSkillView(value,{classId,level,abilities}={}){
+export function rogueSkillView(value,{classId,level,characterLevel=level,abilities}={}){
  const origin=validateRogueExpertise(value,{classId,level});
  for(const ability of ['str','dex','con','int','wis','cha'])if(!Number.isSafeInteger(abilities?.[ability])||abilities[ability]<1||abilities[ability]>30)throw Error('Нужны корректные характеристики');
- const proficiency=2+Math.floor((level-1)/4),known=new Set(origin.baseline.skillIds),expert=new Set([...origin.baseline.expertiseIds,...origin.expertise.ids]);
+ const proficiency=ProfileRules.proficiency(characterLevel),known=new Set(origin.baseline.skillIds),expert=new Set([...origin.baseline.expertiseIds,...origin.expertise.ids]);
  const rank=id=>expert.has(id)?'expertise':known.has(id)?'proficient':'untrained';
  return {classId,level,proficiency,jackOfAllTrades:false,skills:loreSkillOptions().map(s=>({...s,rank:rank(s.id),minimumD20:level>=11&&rank(s.id)!=='untrained'?10:null,modifier:Math.floor((abilities[s.ability]-10)/2)+(rank(s.id)==='expertise'?2*proficiency:rank(s.id)==='proficient'?proficiency:0)})),tools:{id:THIEVES_TOOLS,ability:null,minimumD20:level>=11&&origin.baseline.thievesTools?10:null,rank:expert.has(THIEVES_TOOLS)?'expertise':origin.baseline.thievesTools?'proficient':'untrained',proficiencyBonus:expert.has(THIEVES_TOOLS)?2*proficiency:origin.baseline.thievesTools?proficiency:0}};
 }

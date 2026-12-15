@@ -1,0 +1,147 @@
+import { AppError } from './state.mjs';
+import { isReviewedCatalogEntry } from './catalog.mjs';
+import { classProgression,spellChoiceOptions } from './class-progression.mjs';
+import { previewMulticlassAdvancement } from './multiclass-plan.mjs';
+import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
+import { activeInvocationOrigins } from './class-invocations.mjs';
+import { projectPactRitualGrants } from './multiclass-pact-rituals.mjs';
+import { firstReviewedEntry } from './multiclass-legacy-evidence.mjs';
+import { previewAttackAction2014,previewSharedChannelDivinity,previewUnarmoredDefenseSource } from './multiclass-combat-rules.mjs';
+
+export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph,{hpMethod,hpRoll,abilityIncreases,lookupSpell}={}) {
+ if(snapshot.context.characterId!==characterId||snapshot.revision!==expectedRevision){
+  throw new AppError(409,'Герой или ревизия изменились');
+ }
+ if(selection.kind==='manual')return {characterId,revision:snapshot.revision,plan:{mode:'manual',reason:'player-selected-manual'}};
+ const graph=loadGraph(snapshot.context.characterId);
+ if(!graph?.classes.length)return {characterId:snapshot.context.characterId,revision:snapshot.revision,plan:{mode:'manual',reason:'class-levels-unconfirmed'}};
+ const levels=new Map(snapshot.spellbook
+  .filter(row=>row.entry?.id===row.catalogId&&row.entry.kind==='spell'&&row.entry.ruleset==='5e-2014'&&
+   Number.isSafeInteger(row.entry.spell?.level)&&row.entry.spell.level>=0&&row.entry.spell.level<=9&&isReviewedCatalogEntry(row.entry))
+  .map(row=>[row.catalogId,row.entry.spell.level]));
+ const spellSources=graph.spells.every(row=>levels.has(row.catalogId))?
+  graph.spells.map(row=>({...row,spellLevel:levels.get(row.catalogId)})):null;
+ const classes=confirmedClassRows(snapshot,graph);
+ const plan=previewMulticlassAdvancement({
+  classes,characterLevel:snapshot.characterSheet?.level??null,
+  baseAbilityScores:snapshot.characterStats?.abilities,selection,spellSources,hpMethod,hpRoll,abilityIncreases,
+ });
+ if(plan.spellChoices?.bookChoice&&lookupSpell) {
+  plan.spellChoices.bookOptions=projectWizardBookOptions(snapshot,graph,plan,lookupSpell);
+ }
+ if(plan.mode==='review'){
+  const legacy=snapshot.advancement,legacyClassKey=legacyFeatureKey(classes,graph,legacy);
+  const enteringClassId=selection.kind==='enter'?plan.classId:null;
+  const after=enteringClassId?[...classes,{classId:enteringClassId,level:1,confirmed:1}]:
+   classes.map(row=>row.key===plan.classKey?{...row,level:plan.classLevel.after}:row);
+  plan.features={
+   before:projectCombatFacts(classes,graph,plan.characterLevel.before,legacy,{legacyClassKey}),
+   after:projectCombatFacts(after,graph,plan.characterLevel.after,legacy,{legacyClassKey,enteringClassId}),
+  };
+ }
+ const notices=classes.filter(row=>row.confirmed===1&&['fighter','rogue'].includes(row.classId)&&row.subclassId&&
+  Number.isSafeInteger(row.level)&&row.level<classProgression(row.classId,1).subclassLevel)
+  .map(row=>({classKey:row.key,code:'subclass-before-class-milestone'}));
+ return {characterId:snapshot.context.characterId,revision:snapshot.revision,plan,...(notices.length?{notices}:{})};
+}
+
+function projectWizardBookOptions(snapshot,graph,plan,lookupSpell) {
+ const own=new Set(graph.spells.filter(row=>row.classKey===plan.classKey&&['book','known','prepared'].includes(row.state))
+  .map(row=>row.catalogId));
+ const legacy=snapshot.advancement;
+ if(legacy?.classId==='wizard')for(const row of legacy.spells)own.add(row.catalogId);
+ const saved=new Set(snapshot.spellbook.map(row=>row.catalogId));
+ const options=[];
+ let missing=0;
+ for(const {spellId,level} of spellChoiceOptions('wizard',plan.classLevel.after,'spellbook-spells')){
+  if(own.has(spellId))continue;
+  const entry=lookupSpell(spellId);
+  if(entry?.id!==spellId||entry.kind!=='spell'||entry.spell.level!==level||!isReviewedCatalogEntry(entry)) {
+   missing++;
+   continue;
+  }
+  options.push({catalogId:spellId,level,name:{ru:entry.name.ru,en:entry.name.en},alreadyInCabinet:saved.has(spellId)});
+ }
+ return {scope:'srd51',options,missing};
+}
+
+export function hasCoherentMulticlassLevel(snapshot,classes) {
+ const allLevelsKnown=classes.every(row=>Number.isSafeInteger(row.level));
+ const minimum=classes.reduce((sum,row)=>sum+(row.level??1),0);
+ const total=snapshot.characterSheet?.level;
+ return classes.length>0&&Number.isSafeInteger(total)&&total>=minimum&&(!allLevelsKnown||total===minimum);
+}
+
+export function confirmedClassRows(snapshot,graph) {
+ const subclasses=new Map((graph.subclasses??[]).map(row=>[row.classKey,row.subclassId]));
+ const legacy=snapshot.advancement;
+ const legacyClass=graph.classes.find(row=>row.confirmed===1&&row.classId===legacy?.classId&&row.level===legacy.level);
+ if(legacyClass&&legacy.subclass&&['fighter','rogue'].includes(legacyClass.classId)&&
+   classSpellcastingFacts({...legacyClass,subclassId:legacy.subclass.id})) {
+  subclasses.set(legacyClass.key,legacy.subclass.id);
+ }
+ return graph.classes.map(row=>({...row,subclassId:subclasses.get(row.key)??null}));
+}
+
+const defensiveClasses=new Set(['barbarian','monk']);
+
+function firstUnarmoredDefenseClass(classes,graph,enteringClassId){
+ const candidates=classes.filter(row=>defensiveClasses.has(row.classId));
+ if(candidates.length!==2)return null;
+ if(defensiveClasses.has(enteringClassId))return candidates.find(row=>row.classId!==enteringClassId).classId;
+ const candidateKeys=new Set(candidates.map(row=>row.key));
+ const entries=graph.events.filter(event=>event.classBefore===0&&candidateKeys.has(event.classKey));
+ const initial=candidates.find(row=>row.key===graph.firstClassKey);
+ if(initial)return entries.some(event=>event.classKey===initial.key)?null:initial.classId;
+ const reviewedEntries=new Set((graph.eventReviews??[]).filter(row=>row.review.entry).map(row=>row.eventKey));
+ if(!entries.length||entries.some(event=>!reviewedEntries.has(event.key)))return null;
+ const acquisitions=new Map(entries.map(event=>[event.classKey,event.heroAfter]));
+ const [left,right]=candidates;
+ // With reviewed entries only, a class without an entry was already part of the preceding baseline.
+ return (acquisitions.get(left.key)??0)<(acquisitions.get(right.key)??0)?left.classId:right.classId;
+}
+
+function projectCombatFacts(classes,graph,level,legacy,{enteringClassId=null,legacyClassKey=null}={}){
+ if(classes.some(row=>row.confirmed!==1||!row.classId||!Number.isSafeInteger(row.level))||
+   classes.reduce((sum,row)=>sum+row.level,0)!==level||level>20) {
+  return {mode:'manual',notice:'class-levels-unconfirmed'};
+ }
+ const featureRows=classes.map(row=>row.key===legacyClassKey&&legacy?.subclass?.id
+  ? {...row,subclassId:legacy.subclass.id} : row);
+ const byClass=new Map(featureRows.map(row=>[row.classId,row]));
+ const invocationHistoryAtLevel=legacyClassKey&&legacy?.classId==='warlock'&&
+  legacy.level===byClass.get('warlock')?.level&&[4,14].includes(legacy.version);
+ const hasThirstingBlade=invocationHistoryAtLevel
+  ? activeInvocationOrigins(legacy.invocations,legacy).some(row=>row.id==='thirsting-blade') : null;
+ const firstSource=firstUnarmoredDefenseClass(classes,graph,enteringClassId);
+ return {mode:'review',
+  channelDivinity:previewSharedChannelDivinity({clericLevel:byClass.get('cleric')?.level??0,paladinLevel:byClass.get('paladin')?.level??0}),
+  unarmoredDefense:previewUnarmoredDefenseSource({hasBarbarian:byClass.has('barbarian'),hasMonk:byClass.has('monk'),firstSource}),
+  attackAction:{
+   standard:previewAttackAction2014({classes:featureRows,scope:'normal',hasThirstingBlade}),
+   oneWeapon:previewAttackAction2014({classes:featureRows,scope:'one-weapon',hasThirstingBlade}),
+  },
+ };
+}
+
+function legacyFeatureKey(classes,graph,legacy){
+ const known=firstReviewedEntry(graph);
+ return classes.find(row=>row.confirmed===1&&row.classId===legacy?.classId&&
+  (row.level===legacy.level||known&&row.level>=legacy.level))?.key??null;
+}
+
+export function projectMulticlassProfile(graph,snapshot) {
+ if(!graph.classes.length)return null;
+ const events=new Map(graph.events.map(event=>[event.key,event]));
+ const entryTraining=(graph.eventReviews??[]).flatMap(({eventKey,review})=>{
+  if(!review.entry)return [];
+  const event=events.get(eventKey);
+  return event?[{eventKey,classKey:event.classKey,heroLevel:event.heroAfter,...review.entry,agreedWithGm:review.agreedWithGm}]:[];
+ }).sort((left,right)=>left.heroLevel-right.heroLevel);
+ const classes=confirmedClassRows(snapshot,graph),legacy=snapshot.advancement;
+ const features=projectCombatFacts(classes,graph,snapshot.characterSheet?.level,legacy,
+  {legacyClassKey:legacyFeatureKey(classes,graph,legacy)});
+ const ritualGrants=projectPactRitualGrants(snapshot,graph);
+ return {classes:graph.classes,firstClassKey:graph.firstClassKey,entryTraining,
+  spellSources:graph.spells,slotBindings:graph.slotBindings??[],features,...(ritualGrants.length?{ritualGrants}:{})};
+}

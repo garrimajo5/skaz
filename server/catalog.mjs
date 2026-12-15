@@ -131,6 +131,8 @@ for (const file of classListFiles) {
     spellsByClass.set(classId, ids);
   }
 }
+export const isReviewedBaseClassSpell=(classId,catalogId)=>spellsByClass.get(classId)?.has(catalogId)===true;
+
 const optionalSpellLists = JSON.parse(readFileSync(new URL('../catalog/tce-2014-optional-spell-lists.json', import.meta.url), 'utf8')).classes;
 const spellClassVariants = optionalSpellLists.map(({classId, rows}) => {
   const id = classId + '-tce';

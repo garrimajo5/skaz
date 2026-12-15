@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { previewMulticlassAdvancement } from '../scripts/rehearse-multiclass-plan-2014.mjs';
+import { previewMulticlassAdvancement } from '../server/multiclass-plan.mjs';
 
 const row=(key,classId,level,subclassId)=>Object.freeze({key,classId,level,subclassId,confirmed:1});
 const pair=Object.freeze([row('artisan','artificer',3,'artificer-artillerist'),row('mage','wizard',6,'wizard-evocation')]);
@@ -89,7 +89,12 @@ test('unconfirmed totals, rows, choices or missing Constitution do not produce g
  assert.deepEqual(plan(pair,9,raise('wizard')),{mode:'manual',reason:'selected-class-unconfirmed'});
  assert.deepEqual(plan([row('mage','wizard',null)],6,raise('mage')),{mode:'manual',reason:'class-levels-unconfirmed'});
  assert.deepEqual(plan([pair[0],{...pair[1],key:'artisan'}],9,raise('artisan')),{mode:'manual',reason:'class-identities-ambiguous'});
- assert.deepEqual(plan(pair,9,raise('mage'),{baseAbilityScores:{...skills,con:null}}),{mode:'manual',reason:'constitution-unconfirmed'});
+ const unknownConstitution=plan(pair,9,raise('mage'),{baseAbilityScores:{...skills,con:null}});
+ assert.equal(unknownConstitution.mode,'manual');
+ assert.equal(unknownConstitution.reason,'constitution-unconfirmed');
+ assert.equal(unknownConstitution.hitPoints,undefined);
+ assert.equal(unknownConstitution.spellChoices.bookChoice.count,2);
+ assert.equal(unknownConstitution.spellChoices.bookChoice.maximumCircle,4);
  assert.deepEqual(plan([row('mage','wizard',19),row('artisan','artificer',1)],20,raise('mage')),{mode:'manual',reason:'character-at-maximum'});
  const unverified=plan([row('soldier','fighter',2),row('mage','wizard',3)],5,raise('soldier'));
  assert.equal(unverified.mode,'review');

@@ -1,0 +1,345 @@
+import assert from 'node:assert/strict';
+import { randomUUID } from 'node:crypto';
+import { mkdtempSync, readFileSync, rmSync, rmdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
+import { test } from 'node:test';
+import { createApp } from '../server/app.mjs';
+import { openStore } from '../server/store.mjs';
+import { templateStats } from '../server/character-stats.mjs';
+import { multiclassTransferPackage } from '../server/multiclass-transfer.mjs';
+
+const options = {classAdvancement: true, multiclassRead: true};
+const windowName = 'multiclass-verified-window';
+const sheet = level => ({ruleset: '5e-2014', ancestry: '', className: 'Волшебник / Колдун', subclass: '', level, counters: []});
+const change = (view, fields) => ({mutationId: randomUUID(), expectedRevision: view.read().revision, ...fields});
+
+function configure(store) {
+  const view = store.forView('multiclass-second-game');
+  const first = store.read().context;
+  view.createCharacter(change(view, {campaignId: first.campaignId, characterId: randomUUID(),
+    profile:{name:'Synthetic second hero',tagline:''}, template:'bard5-demo'}));
+  const other = view.read().context;
+  store.saveCharacterSheet(change(store, {characterId: first.characterId, sheet: sheet(6)}));
+  store.saveCharacterStats(change(store, {characterId: first.characterId, stats: templateStats}));
+  store.access.apply({action:'bootstrap-owner',userId:'synthetic-reader-owner',displayName:'Synthetic owner',
+    campaignId:first.campaignId,characterId:first.characterId});
+  store.access.apply({action:'create-user',userId:'synthetic-reader-other',displayName:'Synthetic other'});
+  store.access.apply({action:'set-member',userId:'synthetic-reader-other',campaignId:first.campaignId,role:'player'});
+  store.access.apply({action:'grant-character',userId:'synthetic-reader-other',
+    campaignId:other.campaignId,characterId:other.characterId});
+  return {first,other};
+}
+
+function seedGraph(db, id) {
+  db.exec('BEGIN IMMEDIATE');
+  try {
+    const insert = db.prepare('INSERT INTO multiclass_classes VALUES (?,?,?,?,?,?)');
+    insert.run(id,'owner-wizard','wizard',null,3,1);
+    insert.run(id,'owner-warlock','warlock',null,3,1);
+    db.prepare('UPDATE workspace SET revision=revision+1 WHERE id=1').run();
+    db.exec('COMMIT');
+  } catch (error) {
+    db.exec('ROLLBACK');
+    throw error;
+  }
+}
+
+function temporaryStore(t, flags=options) {
+  const folder = mkdtempSync(join(tmpdir(), 'skaz-multiclass-reader-'));
+  const filename = join(folder, 'synthetic.sqlite');
+  const store = openStore(filename, flags);
+  const writer = new DatabaseSync(filename);
+  writer.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL');
+  const extraClosers=[];
+  t.after(() => {
+    for(const close of extraClosers.reverse())close();
+    writer.close();
+    store.close();
+    rmSync(filename, {force:true});
+    for (const suffix of ['-shm','-wal','-journal']) rmSync(filename+suffix, {force:true});
+    rmdirSync(folder);
+  });
+  return {store,writer,filename,extraClosers};
+}
+
+function planRequest(snapshot, selection = {kind:'raise',classKey:'owner-wizard'}) {
+  return {characterId:snapshot.context.characterId,expectedRevision:snapshot.revision,selection};
+}
+
+test('multiclass reader is opt-in and does not create schema for old databases', t => {
+  for (const configuration of [
+    {multiclassRead:true}, {...options,profileWriteFormat:14}, {classAdvancement:true,multiclassRead:'yes'},
+  ]) assert.throws(() => openStore(':memory:', configuration), {status:422});
+
+  const {store,writer} = temporaryStore(t,{classAdvancement:true});
+  const context = store.read().context;
+  store.access.apply({action:'bootstrap-owner',userId:'synthetic-reader-off',displayName:'Synthetic owner',
+    campaignId:context.campaignId,characterId:context.characterId});
+  assert.equal(store.forUser('synthetic-reader-off',windowName).multiclassPlan,undefined);
+  assert.equal(store.multiclassPlan,undefined);
+  assert.equal(store.exportActive(16).schemaVersion,16);
+  assert.deepEqual(writer.prepare("SELECT name FROM sqlite_master WHERE name LIKE 'multiclass_%'").all(),[]);
+});
+
+test('the real protected reader serves only the bound profile and old ordinary exports remain guarded', async t => {
+  const {store,writer} = temporaryStore(t);
+  const {first,other} = configure(store);
+  const ownerId = 'synthetic-reader-owner', otherId = 'synthetic-reader-other';
+  const owner = store.forUser(ownerId,windowName,{write:true});
+  const otherView = store.forUser(otherId,windowName);
+  assert.equal(owner.read().context.characterId,first.characterId);
+  assert.equal(otherView.read().context.characterId,other.characterId);
+  assert.equal(store.multiclassPlan,undefined);
+  assert.equal(store.forView('unscoped-window').multiclassPlan,undefined);
+  assert.equal(owner.exportActive(16).characterSheet.className,'Волшебник / Колдун');
+  assert.equal(owner.multiclassPlan(planRequest(owner.read())).plan.reason,'class-levels-unconfirmed');
+  assert.equal(owner.multiclassPlan(planRequest(owner.read(),{kind:'manual'})).plan.reason,'player-selected-manual');
+
+  seedGraph(writer,first.characterId);
+  const snapshot = owner.read();
+  assert.throws(() => owner.exportActive(16), {status:409});
+  assert.equal(otherView.exportActive(16).schemaVersion,16);
+  const origin = 'https://multiclass-reader.invalid';
+  const tokens = new Map([[randomUUID().replaceAll('-','').repeat(2),ownerId],[randomUUID().replaceAll('-','').repeat(2),otherId]]);
+  const authenticate = token => tokens.get(token)??null;
+  const app = createApp(store, {publicOrigin:origin,individualWrites:true,classAdvancement:true,
+    sessions:{authenticate,check:authenticate,login(){},logout(){}}});
+  await new Promise((resolve,reject) => {
+    app.once('error',reject);
+    app.listen(0,'127.0.0.1',resolve);
+  });
+  t.after(async () => {
+    app.closeAllConnections();
+    await new Promise(resolve => app.close(resolve));
+  });
+  const request = (user, fields = {}, method = 'GET') => {
+    const query = new URLSearchParams({version:'1',characterId:first.characterId,
+      expectedRevision:String(snapshot.revision),kind:'raise',classKey:'owner-wizard',...fields});
+    const token = [...tokens.entries()].find(([,id])=>id===user)?.[0];
+    return fetch('http://127.0.0.1:'+app.address().port+'/api/class-advancement/multiclass-plan?'+query,
+      {method,headers:{Origin:origin,'X-Skaz-View':windowName,'X-Skaz-Identity':user,'X-Skaz-Client':'local-v1',
+        ...(token?{Cookie:'__Host-skaz-session='+token}:{})}});
+  };
+  const okay = await request(ownerId);
+  assert.equal(okay.status,200,await okay.clone().text());
+  assert.equal(okay.headers.get('cache-control'),'no-store');
+  const {plan,selection} = await okay.json();
+  assert.deepEqual(selection,{kind:'raise',classKey:'owner-wizard'});
+  assert.deepEqual(plan.characterLevel,{before:6,after:7});
+  assert.deepEqual(plan.classLevel,{before:3,after:4});
+  assert.equal(plan.spellcasting.before.pact.count,2);
+  assert.equal((await request(otherId)).status,409);
+  assert.equal((await request(ownerId,{characterId:other.characterId})).status,409);
+  assert.equal((await request(ownerId,{expectedRevision:String(snapshot.revision-1)})).status,409);
+  assert.equal((await request(ownerId,{},'POST')).status,405);
+  assert.equal((await request('anonymous')).status,401);
+  assert.deepEqual(owner.read(),snapshot);
+  store.access.apply({action:'revoke-character',userId:otherId,campaignId:other.campaignId,characterId:other.characterId});
+  assert.equal((await request(otherId,{characterId:other.characterId})).status,404);
+});
+
+
+test('protected profile and advancement preview share class-only combat feature facts',async t=>{
+  const {store}=temporaryStore(t,{...options,multiclassWrites:true});
+  configure(store);
+  const user='synthetic-reader-owner';
+  const owner=store.forUser(user,windowName,{write:true});
+  const base=owner.exportActive(16);
+  base.characterStats.armorClass=0;
+  base.characterStats.abilities={...base.characterStats.abilities,dex:18,con:14,wis:16};
+  const armorPack=JSON.parse(readFileSync(new URL('../catalog/srd51-ordinary-armor.json',import.meta.url),'utf8'));
+  store.catalog.importEntries(armorPack,{apply:true});
+  const token=randomUUID().replaceAll('-','').repeat(2);
+  const authenticate=value=>value===token?user:null,publicOrigin='https://multiclass-combat.invalid';
+  const app=createApp(store,{publicOrigin,individualWrites:true,classAdvancement:true,
+    sessions:{authenticate,check:authenticate,login(){},logout(){}}});
+  await new Promise((resolve,reject)=>{
+    app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+  });
+  t.after(async()=>{
+    app.closeAllConnections();
+    await new Promise(resolve=>app.close(resolve));
+  });
+  const request=(path,authenticated=true)=>fetch('http://127.0.0.1:'+app.address().port+'/api/'+path,{
+    headers:{Origin:publicOrigin,'X-Skaz-View':windowName,'X-Skaz-Identity':user,'X-Skaz-Client':'local-v1',
+      ...(authenticated?{Cookie:'__Host-skaz-session='+token}:{})},
+  });
+  const make=(rows,firstClassKey=null)=>{
+    const classes=rows.map(([classId,level])=>({key:classId+'-origin',classId,manualName:null,level,confirmed:1}));
+    const file=multiclassTransferPackage({...base,characterSheet:{...base.characterSheet,level:classes.reduce((n,row)=>n+row.level,0)}},
+      {classes,firstClassKey,events:[],feats:[],spells:[]});
+    return owner.importActive(change(owner,{destination:'new-campaign',file}));
+  };
+  const reviewed=async(snapshot,selection)=>{
+    const params=new URLSearchParams({version:'1',characterId:snapshot.context.characterId,
+      expectedRevision:String(snapshot.revision),...selection});
+    const result=await request('class-advancement/multiclass-plan?'+params);
+    assert.equal(result.status,200,await result.clone().text());
+    return (await result.json()).plan.features;
+  };
+
+  const priest=make([['cleric',5],['paladin',4]]);
+  const divinity=await reviewed(priest,{kind:'raise',classKey:'cleric-origin'});
+  assert.deepEqual(divinity.before.channelDivinity,{maximum:1,effectClassIds:['cleric','paladin']});
+  assert.deepEqual(divinity.after.channelDivinity,{maximum:2,effectClassIds:['cleric','paladin']});
+
+  const soldier=make([['fighter',10],['ranger',5]]);
+  const read=await request('workspace');
+  assert.equal(read.status,200,await read.clone().text());
+  const snapshot=await read.json();
+  const attacks=await reviewed(soldier,{kind:'raise',classKey:'fighter-origin'});
+  assert.deepEqual(snapshot.multiclassProfile.features,attacks.before);
+  assert.equal(snapshot.characterStats.armorClass,0);
+  assert.equal(attacks.before.attackAction.standard.extraAttackLimit,2);
+  assert.equal(attacks.after.attackAction.standard.extraAttackLimit,3);
+  assert.deepEqual(attacks.after.attackAction.standard.options,[{source:'fighter',attacks:3},{source:'ranger',attacks:2}]);
+  assert.equal(attacks.after.attackAction.oneWeapon.extraAttackLimit,1);
+  assert.equal(owner.read().revision,soldier.revision);
+
+  const manualOrder=make([['barbarian',3],['monk',2]]);
+  assert.deepEqual(manualOrder.multiclassProfile.features.unarmoredDefense,{state:'unknown',classId:null});
+  const rookie=make([['rogue',3]]);
+  const enter=classId=>owner.enterMulticlass(change(owner,{version:1,characterId:rookie.context.characterId,
+    classId,hitPoints:{kind:'fixed'},selections:[],reviewedManually:true}));
+  enter('barbarian');
+  const both=enter('monk');
+  assert.deepEqual(both.multiclassProfile.features.unarmoredDefense,{state:'known',classId:'barbarian'});
+  const mixed=owner.exportActive('with-multiclass');
+  const monkRow=mixed.classGraph.classes.find(row=>row.classId==='monk');
+  const oldEvent=mixed.classGraph.events.find(row=>row.classKey===monkRow.key);
+  monkRow.key=oldEvent.classKey='legacy-monk-row';
+  delete mixed.classGraph.eventReviews.find(row=>row.eventKey===oldEvent.key).review.entry;
+  const mixedHistory=owner.importActive(change(owner,{destination:'new-campaign',file:mixed}));
+  assert.deepEqual(mixedHistory.multiclassProfile.features.unarmoredDefense,{state:'unknown',classId:null});
+
+  const knownOrder=make([['barbarian',3],['monk',2]],'monk-origin');
+  assert.deepEqual(knownOrder.multiclassProfile.features.unarmoredDefense,{state:'known',classId:'monk'});
+  const monk=make([['monk',2],['rogue',1]]);
+  const entry=await reviewed(monk,{kind:'enter',classId:'barbarian'});
+  assert.deepEqual(entry.after.unarmoredDefense,{state:'known',classId:'monk'});
+  const joined=owner.enterMulticlass(change(owner,{version:1,characterId:monk.context.characterId,
+    classId:'barbarian',hitPoints:{kind:'fixed'},selections:[],reviewedManually:true}));
+  assert.deepEqual(joined.multiclassProfile.features.unarmoredDefense,entry.after.unarmoredDefense);
+  const restored=owner.importActive(change(owner,{destination:'new-campaign',file:owner.exportActive('with-multiclass')}));
+  assert.deepEqual(restored.multiclassProfile.features,joined.multiclassProfile.features);
+  assert.equal(restored.characterStats.armorClass,0);
+  assert.equal((await request('workspace',false)).status,401);
+
+  const shield='srd51:2014:item:shield',medium='srd51:2014:item:breastplate',heavy='srd51:2014:item:chain-mail';
+  const armorPlan=(fields={},authenticated=true)=>{
+    const snapshot=owner.read();
+    const params=new URLSearchParams({version:'1',characterId:snapshot.context.characterId,
+      expectedRevision:String(snapshot.revision),...fields});
+    return request('class-advancement/multiclass-armor-class?'+params,authenticated);
+  };
+  const armorAdd=catalogId=>owner.addInventory(change(owner,{characterId:owner.read().context.characterId,catalogId,quantity:1}));
+  assert.equal((await armorPlan({armorId:'',shieldId:shield})).status,409);
+  assert.equal((await armorPlan({method:'custom'})).status,422);
+  assert.equal((await armorPlan({armorId:'',shieldId:''},false)).status,401);
+  const empty=await armorPlan({armorId:'',shieldId:'',method:'monk'});
+  assert.equal(empty.status,200,await empty.clone().text());
+  const monkFree=await empty.json();
+  assert.deepEqual(monkFree.equipment,{armorId:null,shieldId:null});
+  assert.deepEqual(monkFree.plan,{options:[{method:'standard',value:14},{method:'monk',value:17}],
+    reason:null,manualValue:0,calculatedValue:17,effectiveValue:0});
+  const unknown=await (await armorPlan({shieldId:''})).json();
+  assert.deepEqual(unknown.equipment,{shieldId:null});
+  assert.equal(unknown.plan.reason,'equipment-unconfirmed');
+  armorAdd(shield);
+  const monkShield=await (await armorPlan({armorId:'',shieldId:shield,method:'monk'})).json();
+  assert.deepEqual(monkShield.plan.options,[{method:'standard',value:16}]);
+  assert.equal(monkShield.plan.reason,'armor-method-unavailable');
+  assert.equal(monkShield.plan.effectiveValue,0);
+
+  make([['barbarian',3],['monk',2]],'barbarian-origin');
+  for(const id of [shield,medium,heavy])armorAdd(id);
+  const before=owner.read();
+  const barbarianShield=await (await armorPlan({armorId:'',shieldId:shield,method:'barbarian'})).json();
+  assert.deepEqual(barbarianShield.plan.options,[{method:'standard',value:16},{method:'barbarian',value:18}]);
+  assert.equal(barbarianShield.plan.calculatedValue,18);
+  for(const armorId of [medium,heavy]){
+    const armored=await (await armorPlan({armorId,shieldId:shield})).json();
+    assert.deepEqual(armored.plan.options,[{method:'standard',value:18}]);
+    assert.equal(armored.plan.calculatedValue,18);
+  }
+  const wrongKind=await (await armorPlan({armorId:shield,shieldId:shield})).json();
+  assert.equal(wrongKind.plan.reason,'equipment-unconfirmed');
+  assert.equal(wrongKind.plan.effectiveValue,0);
+  assert.equal((await armorPlan({armorId:medium,shieldId:shield,expectedRevision:String(before.revision-1)})).status,409);
+  assert.deepEqual(owner.read(),before);
+});
+
+test('the standard reader keeps class and sheet on one WAL revision while another connection commits', t => {
+  const {store,writer} = temporaryStore(t);
+  const {first} = configure(store);
+  seedGraph(writer,first.characterId);
+
+  let armed = false;
+  let checks = 0;
+  let committed = false;
+  const reader = store.forUser('synthetic-reader-owner',windowName,{guard:() => {
+    if (!armed || ++checks !== 2) return;
+    writer.exec('BEGIN IMMEDIATE');
+    try {
+      writer.prepare('UPDATE multiclass_classes SET class_level=4 WHERE character_id=? AND class_key=?').run(first.characterId,'owner-wizard');
+      writer.prepare('UPDATE character_sheets SET sheet_json=? WHERE character_id=?').run(JSON.stringify(sheet(7)),first.characterId);
+      writer.prepare('UPDATE workspace SET revision=revision+1 WHERE id=1').run();
+      writer.exec('COMMIT');
+      committed=true;
+    } catch (error) {
+      writer.exec('ROLLBACK');
+      throw error;
+    }
+  }});
+  const old = reader.read();
+  armed=true;
+  const during = reader.multiclassPlan(planRequest(old));
+  armed=false;
+  assert.equal(committed,true);
+  assert.equal(during.revision,old.revision);
+  assert.deepEqual(during.plan.characterLevel,{before:6,after:7});
+  assert.deepEqual(during.plan.classLevel,{before:3,after:4});
+  assert.throws(() => reader.multiclassPlan(planRequest(old)),{status:409});
+  const fresh = reader.read();
+  const after = reader.multiclassPlan(planRequest(fresh));
+  assert.equal(fresh.revision,old.revision+1);
+  assert.deepEqual(after.plan.characterLevel,{before:7,after:8});
+  assert.deepEqual(after.plan.classLevel,{before:4,after:5});
+  assert.deepEqual(writer.prepare('PRAGMA foreign_key_check').all(),[]);
+});
+
+test('legacy exports preserve every standalone graph anchor even with the reader off', t => {
+  const {store,writer,filename,extraClosers}=temporaryStore(t);
+  const {first,other}=configure(store);
+  const oldMode=openStore(filename,{classAdvancement:true});
+  extraClosers.push(()=>oldMode.close());
+  const owner=oldMode.forUser('synthetic-reader-owner',windowName);
+  const otherReader=oldMode.forUser('synthetic-reader-other',windowName);
+  assert.equal(owner.exportActive(16).schemaVersion,16);
+  writer.prepare('INSERT INTO multiclass_slot_bindings VALUES (?,?,?,?)').run(first.characterId,'pact',2,'standalone-counter');
+  assert.throws(()=>owner.exportActive(16),{status:409});
+  assert.throws(()=>store.exportActive(16),{status:409});
+  assert.equal(otherReader.read().context.characterId,other.characterId);
+  assert.equal(otherReader.exportActive(16).schemaVersion,16);
+  writer.prepare('DELETE FROM multiclass_slot_bindings WHERE character_id=?').run(first.characterId);
+  writer.prepare('INSERT INTO multiclass_origin VALUES (?,NULL)').run(first.characterId);
+  assert.throws(()=>owner.exportActive(16),{status:409});
+  writer.prepare('DELETE FROM multiclass_origin WHERE character_id=?').run(first.characterId);
+  seedGraph(writer,first.characterId);
+  assert.throws(()=>owner.exportActive(16),{status:409});
+});
+
+test('unsupported saved class with a subclass keeps the manual path', t => {
+  const {store,writer}=temporaryStore(t);
+  const {first}=configure(store);
+  writer.prepare('INSERT INTO multiclass_classes VALUES (?,?,?,?,?,?)')
+    .run(first.characterId,'manual-class',null,'Ручной',6,0);
+  writer.prepare('INSERT INTO multiclass_subclasses VALUES (?,?,?,?)')
+    .run(first.characterId,'manual-class','fighter-champion','confirmed');
+  const view=store.forUser('synthetic-reader-owner',windowName);
+  const plan=view.multiclassPlan(planRequest(view.read(),{kind:'raise',classKey:'manual-class'}));
+  assert.deepEqual(plan.plan,{mode:'manual',reason:'class-levels-unconfirmed'});
+  assert.equal(Object.hasOwn(plan,'notices'),false);
+});

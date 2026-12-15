@@ -23,6 +23,7 @@ export function advancementClasses(current){
  return {classes:classList(),classId:current.advancement?.classId??null,sheetClass:recognizedSheetClass(current.characterSheet?.className),level:current.characterSheet?.level??null,ready:missingProfileParts.length===0,missingProfileParts,automaticRestriction:automaticAdvancementRestriction(current.characterSheet?.className)};
 }
 export function advancementView(current,classId,lookup){
+ if(current.multiclassProfile?.classes.length>1)throw new AppError(409,'Открой план повышения выбранного класса');
  if(!current.characterSheet||!current.characterStats)throw new AppError(409,'Сначала сохрани свой класс, уровень и характеристики героя.');
  if(!classList().some(c=>c.slug===classId))throw new AppError(422,'Выбери подтверждённый класс 2014.');
  if(current.advancement&&current.advancement.classId!==classId)throw new AppError(409,'Класс уже связан с историей повышения.');
