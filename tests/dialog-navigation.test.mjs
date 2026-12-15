@@ -160,18 +160,28 @@ test('returning from Campaign restores a captured resource pane only in the same
 test('switching character tabs preserves requested page scroll without restoring a resource pane',()=>{
  const go=source.slice(source.indexOf('function go(p,'),source.indexOf('function campaignReturnTarget(){'));
  const events=[];
+ let dialog=null;
  const context=vm.createContext({
   page:'hero',routeVersion:0,campaignEntry:null,
   history:{replaceState(){}},
   window:{scrollTo:({top})=>events.push(top)},
+  document:{getElementById:()=>dialog},
+  closeModal:()=>{dialog.open=false;},
   SkazPlay:{remember(){}},
   render:()=>events.push('render'),
  });
  vm.runInContext(go+"\ngo('spells',null,{scrollTop:94});go('hero');go('inventory');",context);
  assert.deepEqual(events,['render',94,'render',0,'render',0]);
  assert.equal(context.routeVersion,3);
+ dialog={open:true,querySelector:()=>({})};
  vm.runInContext("go('inventory');",context);
  assert.equal(context.routeVersion,3);
+ assert.equal(dialog.open,true);
+ vm.runInContext("go('play');",context);
+ assert.equal(dialog.open,false);
+ dialog={open:true,querySelector:()=>null};
+ vm.runInContext("go('hero');",context);
+ assert.equal(dialog.open,true);
 });
 
 
