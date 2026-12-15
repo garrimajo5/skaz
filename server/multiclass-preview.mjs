@@ -21,7 +21,7 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
   classes:graph.classes.map(row=>({...row,subclassId:subclasses.get(row.key)??null})),characterLevel:snapshot.characterSheet?.level??null,
   baseAbilityScores:snapshot.characterStats?.abilities,selection,spellSources,
  });
- const notices=graph.classes.filter(row=>subclasses.has(row.key)&&
+ const notices=graph.classes.filter(row=>row.confirmed===1&&['fighter','rogue'].includes(row.classId)&&subclasses.has(row.key)&&
   Number.isSafeInteger(row.level)&&row.level<classProgression(row.classId,1).subclassLevel)
   .map(row=>({classKey:row.key,code:'subclass-before-class-milestone'}));
  return {characterId:snapshot.context.characterId,revision:snapshot.revision,plan,...(notices.length?{notices}:{})};

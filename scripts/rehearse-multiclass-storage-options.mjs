@@ -273,7 +273,7 @@ async function checkHttpPlan(store,db,{userId,clientViewId,characterId,arcane}) 
 }
 
 
-async function checkSubclassOrigins(path,userId,clientViewId,characterId) {
+async function checkSubclassOrigins(path,userId,clientViewId,characterId,previousV16) {
  const db=new DatabaseSync(path);
  let synthetic,reopened;
  try{
@@ -324,7 +324,7 @@ async function checkSubclassOrigins(path,userId,clientViewId,characterId) {
   synthetic=openStore(path,options);
   await checkHttpPlan(synthetic,db,{userId,clientViewId,characterId,arcane});
   const source=synthetic.forUser(userId,clientViewId);
-  const base=source.exportActive(16);
+  const base=draftFixtureGame(previousV16,snapshot);
   const envelope=exportDraftView(snapshot,base,'draft',id=>source.catalog.lookup(new URLSearchParams({id})).entry);
   synthetic.close();synthetic=null;
   assert.equal(envelope.schemaVersion,2);
@@ -379,7 +379,7 @@ async function checkSubclassOrigins(path,userId,clientViewId,characterId) {
 }
 
 
-function checkKnownSpellSources(path,userId,clientViewId) {
+function checkKnownSpellSources(path,userId,clientViewId,previousV16) {
  const db=new DatabaseSync(path),store=openStore(path,options);
  let reopened;
  try {
@@ -388,7 +388,7 @@ function checkKnownSpellSources(path,userId,clientViewId) {
   const scope=createDraftReader(db,access,userId,clientViewId);
   const source=store.forUser(userId,clientViewId);
   const original=scope.read();
-  const base=source.exportActive(16);
+  const base=draftFixtureGame(previousV16,original);
   const hold='srd51:2014:spell:hold-person',darkness='srd51:2014:spell:darkness';
   const characterSheet={...base.characterSheet,className:'Волшебник 3 / Колдун 3',subclass:'',level:6,counters:[]};
   const nativeGame={...base,characterSheet,advancement:null,spellbook:[{catalogId:hold,status:'known'},{catalogId:darkness,status:'known'}]};
@@ -480,6 +480,13 @@ function checkKnownSpellSources(path,userId,clientViewId) {
   store.close();
   db.close();
  }
+}
+
+function draftFixtureGame(previousV16,snapshot) {
+ assert.deepEqual(previousV16.source.context,snapshot.context);
+ const {state,characterStats,characterSheet,spellbook}=snapshot.cabinet;
+ return {...previousV16,source:{context:snapshot.context,revision:snapshot.revision},state,characterStats,characterSheet,
+  spellbook:spellbook.map(({catalogId,status})=>({catalogId,status}))};
 }
 
 function cabinetFields({state,characterStats,characterSheet,spellbook,inventory}) {
@@ -912,7 +919,7 @@ try{
  assert.throws(()=>playerReader.importActive({}),{status:403});
  reopened=openStore(copy,{classAdvancement:true,featWrites:false});
  const protectedDraftReader=reopened.forUser(playerId,clientViewId);
- const protectedGame=protectedDraftReader.exportActive(16);
+ const protectedGame=draftFixtureGame(secondExported,playerDraft);
  assert.equal(protectedDraftReader.read().advancementFeatsEnabled,undefined);
  assert.throws(()=>exportDraftView(playerDraft,protectedGame,16),{status:409});
  assert.throws(()=>exportDraftView(playerDraft,{...protectedGame,source:{...protectedGame.source,revision:readRevision+1}},'draft'),{status:409});
@@ -922,13 +929,13 @@ try{
  assert.deepEqual(protectedEnvelope.classGraph,graphEvidence);
  assert.equal(protectedEnvelope.game.catalog.entries.filter(row=>row.id===shield).length,1);
  assert.ok(protectedEnvelope.game.catalog.entries.some(row=>row.id===feat));
- assert.deepEqual(comparable(protectedDraftReader.exportActive(16)),comparable(protectedGame));
+ assert.throws(()=>protectedDraftReader.exportActive(16),{status:409});
  reopened.close();reopened=null;
  await privateDatabaseBackup(copy,snapshotCopy);
  checkConcurrentCabinetRead(snapshotCopy,playerId,clientViewId,playerDraft);
  checkCoherentAdvancementPlan(snapshotCopy,playerId,clientViewId,b);
- await checkSubclassOrigins(snapshotCopy,playerId,clientViewId,b);
- checkKnownSpellSources(snapshotCopy,playerId,clientViewId);
+ await checkSubclassOrigins(snapshotCopy,playerId,clientViewId,b,secondExported);
+ checkKnownSpellSources(snapshotCopy,playerId,clientViewId,secondExported);
  // Membership in the same campaign does not let a bound window fall back to another hero.
  access.apply({action:'revoke-character',userId:playerId,campaignId,characterId:b});
  assert.throws(()=>playerReader.read(),{status:404});
@@ -943,15 +950,15 @@ try{
  reopened=openStore(copy,options);
  assert.deepEqual(reopened.read(),before);
  assert.deepEqual(reopened.history(),inventory);
- assert.deepEqual(comparable(reopened.exportActive(16)),comparable(exported));
+ assert.throws(()=>reopened.exportActive(16),{status:409});
  const protectedOldReader=reopened.forUser(ownerId,clientViewId);
  assert.deepEqual(protectedOldReader.read().classFeats,before.classFeats);
- assert.deepEqual(comparable(protectedOldReader.exportActive(16)),comparable(exported));
+ assert.throws(()=>protectedOldReader.exportActive(16),{status:409});
  assert.throws(()=>reopened.forUser(playerId,clientViewId),{status:404});
- const secondReopened=reopened.forView(secondViewId).exportActive(16);
+ const secondReopened=draftFixtureGame(secondExported,playerDraft);
  const graphOnlyCards=[feat,shield];
  for(const id of graphOnlyCards)assert.ok(!secondReopened.catalog.entries.some(entry=>entry.id===id));
- assert.deepEqual(comparable(reopened.forView(secondViewId).exportActive(16)),comparable(secondReopened));
+ assert.throws(()=>reopened.forView(secondViewId).exportActive(16),{status:409});
  assert.equal(secondReopened.source.context.characterId,foe);
  assert.deepEqual(comparable(secondReopened),comparable(secondExported));
  const games=reopened.forView('synthetic-multiclass-transfer');
@@ -1136,9 +1143,9 @@ try{
  reopened=openStore(copy,options);
  const composed=reopened.forView(composedView);
  assert.deepEqual(composed.read().context,ids);
- assert.deepEqual(composed.exportActive(16).inventory,secondReopened.inventory);
- assert.deepEqual(composed.exportActive(16).characterSheet,secondReopened.characterSheet);
- assert.deepEqual(composed.exportActive(16).state,secondReopened.state);
+ assert.deepEqual(composed.inventory().entries.map(({entry,...item})=>item),secondReopened.inventory);
+ assert.deepEqual(composed.read().characterSheet,secondReopened.characterSheet);
+ assert.deepEqual(composed.read().state,secondReopened.state);
  reopened.close();reopened=null;
  db=new DatabaseSync(copy);
  assert.deepEqual(classGraph(db,ids.characterId),sourceGraph);
@@ -1148,7 +1155,7 @@ try{
  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
  db.close();db=null;
  assert.equal(await hash(original),signature);
- console.log('Rehearsed seven draft tables on a restored synthetic game; old active view, history and both v16 exports unchanged.');
+ console.log('Rehearsed seven draft tables on a restored synthetic game; old active view and history unchanged; graph-bearing v16 exports fail closed.');
  console.log('Confirmed separate ASI source and hero-level transition, atomic rollback after a forged source, two sources and old acquired feat preservation.');
  console.log('The game import allocated a new character. A separate experimental graph transfer preserved all local keys, and a cross-character link left the destination graph empty.');
  console.log('Composed import rolls back the new game, item quantities and both existing and new view selections when the last graph link fails.');

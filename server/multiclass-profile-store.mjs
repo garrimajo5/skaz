@@ -58,7 +58,9 @@ export function setupMulticlassProfiles(db) {
 }
 
 export function hasMulticlassProfile(db,characterId) {
- return !!db.prepare('SELECT 1 FROM multiclass_classes WHERE character_id=? LIMIT 1').get(characterId);
+ const anchors=['multiclass_classes','multiclass_origin','multiclass_slot_bindings'];
+ const exists=db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name=?");
+ return anchors.some(table=>exists.get(table)&&db.prepare('SELECT 1 FROM '+table+' WHERE character_id=? LIMIT 1').get(characterId));
 }
 
 export function readMulticlassGraph(db,characterId) {

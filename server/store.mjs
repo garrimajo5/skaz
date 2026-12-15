@@ -170,7 +170,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     db.exec('BEGIN');
     try {
       const current = read();
-      if(multiclassRead&&hasMulticlassProfile(db,current.context.characterId)) {
+      if(hasMulticlassProfile(db,current.context.characterId)) {
         throw new AppError(409,'Структурированные уровни требуют совместимый экспорт игры');
       }
       if(!withMemory)assertCampaignPeopleExportable(db, current.context.campaignId);

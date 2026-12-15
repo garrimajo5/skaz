@@ -51,14 +51,16 @@ function temporaryStore(t, flags=options) {
   const store = openStore(filename, flags);
   const writer = new DatabaseSync(filename);
   writer.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL');
+  const extraClosers=[];
   t.after(() => {
+    for(const close of extraClosers.reverse())close();
     writer.close();
     store.close();
     rmSync(filename, {force:true});
     for (const suffix of ['-shm','-wal','-journal']) rmSync(filename+suffix, {force:true});
     rmdirSync(folder);
   });
-  return {store,writer};
+  return {store,writer,filename,extraClosers};
 }
 
 function planRequest(snapshot, selection = {kind:'raise',classKey:'owner-wizard'}) {
@@ -174,4 +176,38 @@ test('the standard reader keeps class and sheet on one WAL revision while anothe
   assert.deepEqual(after.plan.characterLevel,{before:7,after:8});
   assert.deepEqual(after.plan.classLevel,{before:4,after:5});
   assert.deepEqual(writer.prepare('PRAGMA foreign_key_check').all(),[]);
+});
+
+test('legacy exports preserve every standalone graph anchor even with the reader off', t => {
+  const {store,writer,filename,extraClosers}=temporaryStore(t);
+  const {first,other}=configure(store);
+  const oldMode=openStore(filename,{classAdvancement:true});
+  extraClosers.push(()=>oldMode.close());
+  const owner=oldMode.forUser('synthetic-reader-owner',windowName);
+  const otherReader=oldMode.forUser('synthetic-reader-other',windowName);
+  assert.equal(owner.exportActive(16).schemaVersion,16);
+  writer.prepare('INSERT INTO multiclass_slot_bindings VALUES (?,?,?,?)').run(first.characterId,'pact',2,'standalone-counter');
+  assert.throws(()=>owner.exportActive(16),{status:409});
+  assert.throws(()=>store.exportActive(16),{status:409});
+  assert.equal(otherReader.read().context.characterId,other.characterId);
+  assert.equal(otherReader.exportActive(16).schemaVersion,16);
+  writer.prepare('DELETE FROM multiclass_slot_bindings WHERE character_id=?').run(first.characterId);
+  writer.prepare('INSERT INTO multiclass_origin VALUES (?,NULL)').run(first.characterId);
+  assert.throws(()=>owner.exportActive(16),{status:409});
+  writer.prepare('DELETE FROM multiclass_origin WHERE character_id=?').run(first.characterId);
+  seedGraph(writer,first.characterId);
+  assert.throws(()=>owner.exportActive(16),{status:409});
+});
+
+test('unsupported saved class with a subclass keeps the manual path', t => {
+  const {store,writer}=temporaryStore(t);
+  const {first}=configure(store);
+  writer.prepare('INSERT INTO multiclass_classes VALUES (?,?,?,?,?,?)')
+    .run(first.characterId,'manual-class',null,'Ручной',6,0);
+  writer.prepare('INSERT INTO multiclass_subclasses VALUES (?,?,?,?)')
+    .run(first.characterId,'manual-class','fighter-champion','confirmed');
+  const view=store.forUser('synthetic-reader-owner',windowName);
+  const plan=view.multiclassPlan(planRequest(view.read(),{kind:'raise',classKey:'manual-class'}));
+  assert.deepEqual(plan.plan,{mode:'manual',reason:'class-levels-unconfirmed'});
+  assert.equal(Object.hasOwn(plan,'notices'),false);
 });
