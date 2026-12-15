@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {classList,classProgression,previewClassLevel,resizeManagedResource} from '../server/class-progression.mjs';
+import {automaticAdvancementRestriction,classList,classProgression,previewClassLevel,resizeManagedResource} from '../server/class-progression.mjs';
 const preview=(classId,fromLevel,extra={})=>previewClassLevel({classId,fromLevel,toLevel:fromLevel+1,constitution:14,...extra});
 test('12 base classes and all 240 table rows are complete and returned defensively',()=>{
  assert.equal(classList().length,12);
@@ -117,4 +117,27 @@ test('class spell lists keep existing stable IDs and cannot drift from catalog l
   for(const e of entries){const card=cards.get(e.spellId);assert.ok(card,e.spellId);assert.equal(e.level,card.spell.level);assert.equal(card.ruleset,lists.ruleset);assert.ok(e.sourcePage>=105&&e.sourcePage<=113);covered.add(e.spellId);links++;}
  }
  assert.equal(links,778);assert.deepEqual(covered,new Set(cards.keys()));
+});
+
+test('the legacy restriction recognises named multiclasses without treating annotations as another class',()=>{
+ for(const label of [
+  'Воин (Чемпион) 5 / Плут (Вор) 3',
+  'Воин 5 (Чемпион) / Плут 3 (Вор)',
+  'Воин — 5 / Плут — 3',
+  'Изобретатель ур. 3 • Волшебник ур. 6',
+  'fighter level 5 and rogue lvl. 3',
+  'воин5 / плут3',
+  'Воин 5-й уровень / Плут 3-го уровня',
+  'Изобретатель3&Волшебник6',
+  'Воин (архетип (Чемпион)) 5 / Плут 3',
+  'Воин [школа [Чемпион]] 5; Плут (Вор) 3',
+  'Воин (архетип [Чемпион]) 5 / Плут 3',
+ ]){
+  assert.match(automaticAdvancementRestriction(label),/несколько классов/,label);
+ }
+ for(const label of [null,'','Воин','Воин (прозвище Плут / Монах)','Воин 5, fighter 5',
+  'Воин [Легенда / Плут / Монах] 5','Воин (Чемпион) 5',
+  'Воин 5 (будущие классы / Плут / Монах / Жрец (на потом))','Школа огня и льда']){
+  assert.equal(automaticAdvancementRestriction(label),null,label);
+ }
 });
