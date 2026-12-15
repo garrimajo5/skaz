@@ -17,6 +17,7 @@ import {validateMulticlassRaise,buildMulticlassRaise} from './multiclass-raise.m
 import {validateMulticlassEnter,buildMulticlassEnter} from './multiclass-enter.mjs';
 import {firstReviewedEntry,sheetForLegacyEvidence} from './multiclass-legacy-evidence.mjs';
 import {projectMulticlassCast,verifyMulticlassCast} from './multiclass-casting.mjs';
+import {projectMulticlassArmorClass} from './multiclass-armor-class.mjs';
 import {projectMulticlassRest,validateMulticlassRest,restCharacterSheet,multiclassRestReceipt} from './multiclass-rest.mjs';
 import {applyArcaneRecovery,arcaneRecoveryHistoryLimit} from './multiclass-arcane-recovery.mjs';
 import {baselineGraph,isEditableMulticlassBaseline,validateMulticlassBaseline} from './multiclass-baseline.mjs';
@@ -845,6 +846,10 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       multiclassRestPlan: request => {
         const snapshot=read();
         return projectMulticlassRest(snapshot,readMulticlassGraph(db,snapshot.context.characterId),request);
+      },
+      multiclassArmorPlan: request => {
+        const snapshot=read();
+        return projectMulticlassArmorClass(snapshot,request,()=>readInventory(db,snapshot.context.characterId));
       },
       multiclassCastPlan: request => {
         const snapshot=read(),{characterId,expectedRevision,catalogId,sourceKey}=request;

@@ -197,7 +197,7 @@ export function createUserReader(db, access, userId, clientViewId, createView, g
   result.permissions=()=>read(()=>permissions(access.membership(userId,active().campaignId),false));
   for (const method of ['read','context','proposals','places','quests','spellbook','inventory']) result[method]=()=>read(()=>view[method]());
   result.inventory=()=>read(()=>({...view.inventory(),undo:null}));
-  for(const method of ['multiclassPlan','multiclassCastPlan','multiclassRestPlan']) {
+  for(const method of ['multiclassPlan','multiclassCastPlan','multiclassRestPlan','multiclassArmorPlan']) {
     if(typeof view[method]==='function')result[method]=request=>read(()=>view[method](request));
   }
   result.members=Object.freeze({list:()=>read(()=>access.management.list(userId,active().campaignId)),change:disabled});

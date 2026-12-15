@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { mkdtempSync, rmSync, rmdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, rmdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -148,6 +148,9 @@ test('protected profile and advancement preview share class-only combat feature 
   const owner=store.forUser(user,windowName,{write:true});
   const base=owner.exportActive(16);
   base.characterStats.armorClass=0;
+  base.characterStats.abilities={...base.characterStats.abilities,dex:18,con:14,wis:16};
+  const armorPack=JSON.parse(readFileSync(new URL('../catalog/srd51-ordinary-armor.json',import.meta.url),'utf8'));
+  store.catalog.importEntries(armorPack,{apply:true});
   const token=randomUUID().replaceAll('-','').repeat(2);
   const authenticate=value=>value===token?user:null,publicOrigin='https://multiclass-combat.invalid';
   const app=createApp(store,{publicOrigin,individualWrites:true,classAdvancement:true,
@@ -223,6 +226,49 @@ test('protected profile and advancement preview share class-only combat feature 
   assert.deepEqual(restored.multiclassProfile.features,joined.multiclassProfile.features);
   assert.equal(restored.characterStats.armorClass,0);
   assert.equal((await request('workspace',false)).status,401);
+
+  const shield='srd51:2014:item:shield',medium='srd51:2014:item:breastplate',heavy='srd51:2014:item:chain-mail';
+  const armorPlan=(fields={},authenticated=true)=>{
+    const snapshot=owner.read();
+    const params=new URLSearchParams({version:'1',characterId:snapshot.context.characterId,
+      expectedRevision:String(snapshot.revision),...fields});
+    return request('class-advancement/multiclass-armor-class?'+params,authenticated);
+  };
+  const armorAdd=catalogId=>owner.addInventory(change(owner,{characterId:owner.read().context.characterId,catalogId,quantity:1}));
+  assert.equal((await armorPlan({armorId:'',shieldId:shield})).status,409);
+  assert.equal((await armorPlan({method:'custom'})).status,422);
+  assert.equal((await armorPlan({armorId:'',shieldId:''},false)).status,401);
+  const empty=await armorPlan({armorId:'',shieldId:'',method:'monk'});
+  assert.equal(empty.status,200,await empty.clone().text());
+  const monkFree=await empty.json();
+  assert.deepEqual(monkFree.equipment,{armorId:null,shieldId:null});
+  assert.deepEqual(monkFree.plan,{options:[{method:'standard',value:14},{method:'monk',value:17}],
+    reason:null,manualValue:0,calculatedValue:17,effectiveValue:0});
+  const unknown=await (await armorPlan({shieldId:''})).json();
+  assert.deepEqual(unknown.equipment,{shieldId:null});
+  assert.equal(unknown.plan.reason,'equipment-unconfirmed');
+  armorAdd(shield);
+  const monkShield=await (await armorPlan({armorId:'',shieldId:shield,method:'monk'})).json();
+  assert.deepEqual(monkShield.plan.options,[{method:'standard',value:16}]);
+  assert.equal(monkShield.plan.reason,'armor-method-unavailable');
+  assert.equal(monkShield.plan.effectiveValue,0);
+
+  make([['barbarian',3],['monk',2]],'barbarian-origin');
+  for(const id of [shield,medium,heavy])armorAdd(id);
+  const before=owner.read();
+  const barbarianShield=await (await armorPlan({armorId:'',shieldId:shield,method:'barbarian'})).json();
+  assert.deepEqual(barbarianShield.plan.options,[{method:'standard',value:16},{method:'barbarian',value:18}]);
+  assert.equal(barbarianShield.plan.calculatedValue,18);
+  for(const armorId of [medium,heavy]){
+    const armored=await (await armorPlan({armorId,shieldId:shield})).json();
+    assert.deepEqual(armored.plan.options,[{method:'standard',value:18}]);
+    assert.equal(armored.plan.calculatedValue,18);
+  }
+  const wrongKind=await (await armorPlan({armorId:shield,shieldId:shield})).json();
+  assert.equal(wrongKind.plan.reason,'equipment-unconfirmed');
+  assert.equal(wrongKind.plan.effectiveValue,0);
+  assert.equal((await armorPlan({armorId:medium,shieldId:shield,expectedRevision:String(before.revision-1)})).status,409);
+  assert.deepEqual(owner.read(),before);
 });
 
 test('the standard reader keeps class and sheet on one WAL revision while another connection commits', t => {
