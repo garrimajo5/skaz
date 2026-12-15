@@ -2498,7 +2498,7 @@ test('reviewed archetypes choose own spell circles and preserve the unrestricted
  const fixture=nativeSubclassFixture(t);
  const {view,db,characterId}=fixture;
  installArchetypeCatalogExamples(fixture.store);
- const {transport}=await nativeSubclassTransport(t,fixture);
+ const {call,transport}=await nativeSubclassTransport(t,fixture);
  const spell=name=>'srd51:2014:spell:'+name;
  const [charm,disguise,image,shield,mageArmor,magicMissile,alarm,fireball,sleep]=
   ['charm-person','disguise-self','silent-image','shield','mage-armor','magic-missile','alarm','fireball','sleep'].map(spell);
@@ -2524,6 +2524,12 @@ test('reviewed archetypes choose own spell circles and preserve the unrestricted
  assert.ok(restricted.options.length>0&&restricted.options.every(row=>restricted.allowedSchools.includes(row.school)));
  assert.ok(!restricted.options.some(row=>row.catalogId===shield||row.catalogId===absorb));
  assert.equal(unrestricted.options.find(row=>row.catalogId===absorb).school,'abjuration');
+ const legacyPreview=await call('/api/class-advancement/multiclass-plan?'+new URLSearchParams({
+  version:'1',characterId,expectedRevision:String(view.read().revision),kind:'raise',classKey:rogue,subclassId:trickster.subclassId,
+ }),{headers:{'X-Skaz-View':windowName,'X-Skaz-Identity':player,'X-Skaz-Client':'local-v1'}});
+ assert.equal(legacyPreview.status,200,await legacyPreview.clone().text());
+ const legacyGroups=(await legacyPreview.json()).plan.spellChoices.learning;
+ assert.ok(legacyGroups.every(group=>group.scope==='srd51'&&group.options.every(row=>row.catalogId.startsWith('srd51:'))));
  assert.ok(!unrestricted.options.some(row=>row.catalogId===shadowBlade||row.catalogId===spell('augury')));
  assert.deepEqual([restricted.count,unrestricted.count], [2,1]);
  assert.equal(restricted.maximumCircle,1);

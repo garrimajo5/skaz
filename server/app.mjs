@@ -139,7 +139,9 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
             if(!sessions||typeof view.multiclassPlan!=='function')return json(response,404,{error:'Мультиклассовый план недоступен'});
             if(request.method!=='GET')return json(response,405,{error:'Метод не поддерживается'},{Allow:'GET'});
             const selection=parseMulticlassPreviewQuery(url.searchParams);
-            const plan=view.multiclassPlan(selection);
+            const plan=view.multiclassPlan({...selection,
+              expandedArchetypeCatalog:request.headers['x-skaz-class-spell-catalog']==='wizard-2014',
+            });
             if(plan?.characterId!==selection.characterId||plan.revision!==selection.expectedRevision){
               throw new AppError(409,'Герой или ревизия изменились');
             }

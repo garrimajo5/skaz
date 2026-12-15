@@ -273,8 +273,8 @@ const SkazClassAdvancementTransport=(()=>{
     throw Error('Герой, сеанс или права изменились. Открой повышение заново.');
    }
   }
-  async function call(path,body,{write=false}={}){
-   check();const response=await request('/api/class-advancement/'+path,{method:body?'POST':'GET',...(body?{body:typeof body==='string'?body:JSON.stringify(body)}:{}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([abort.signal,AbortSignal.timeout(30000)]),headers:{'X-Skaz-View':scope.viewId,'X-Skaz-Client':'local-v1',...(scope.identity?{'X-Skaz-Identity':scope.identity}:{}),...(body?{'Content-Type':'application/json'}:{})}});
+  async function call(path,body,{write=false,expandedArchetypeCatalog=false}={}){
+   check();const response=await request('/api/class-advancement/'+path,{method:body?'POST':'GET',...(body?{body:typeof body==='string'?body:JSON.stringify(body)}:{}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([abort.signal,AbortSignal.timeout(30000)]),headers:{'X-Skaz-View':scope.viewId,'X-Skaz-Client':'local-v1',...(expandedArchetypeCatalog?{'X-Skaz-Class-Spell-Catalog':'wizard-2014'}:{}),...(scope.identity?{'X-Skaz-Identity':scope.identity}:{}),...(body?{'Content-Type':'application/json'}:{})}});
    check(write);
    const value=await response.json().catch(()=>null);
    check(write);
@@ -344,7 +344,7 @@ const SkazClassAdvancementTransport=(()=>{
 
     let value;
     try {
-     value = await call('multiclass-plan?' + params);
+     value = await call('multiclass-plan?' + params,undefined,{expandedArchetypeCatalog:true});
     } catch (error) {
      stillLatest();
      throw error;
