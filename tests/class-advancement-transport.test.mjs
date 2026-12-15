@@ -223,8 +223,9 @@ test('changed choice invalidates late successes and failures while leaving the n
 
 test('multiclass writes repeat exact input and acknowledge only the requested class, event and hero',async()=>{
  const input=JSON.stringify({...q,version:1,classKey:'profile-fighter'});
- const reply={...saved(),multiclassRaise:{eventKey:q.mutationId,classKey:'profile-fighter',
-  classLevel:4,characterLevel:7,review:{choice:'manual'}}};
+ const reply={...saved(),characterSheet:{level:7},multiclassProfile:{classes:[{key:'profile-fighter',level:4}]},
+  multiclassRaise:{eventKey:q.mutationId,classKey:'profile-fighter',classLevel:4,characterLevel:7,
+   review:{hitPointMethod:'fixed',choice:'manual',maximumBefore:38,maximumAfter:42,agreedWithGm:false,abilityChanges:[],warnings:[]}}};
  const writes=[];
  const f=fixture(async(path,options)=>{
   writes.push({path,body:options.body});
@@ -243,6 +244,10 @@ test('multiclass writes repeat exact input and acknowledge only the requested cl
   value=>value.multiclassRaise.eventKey='different-mutation',
   value=>value.multiclassRaise.classKey='different-class',
   value=>value.multiclassRaise.classLevel=0,
+  value=>value.multiclassRaise.review={},
+  value=>delete value.characterSheet,
+  value=>delete value.state,
+  value=>delete value.multiclassProfile,
   value=>value.revision=2,
  ]){
   const payload=structuredClone(reply);
@@ -250,6 +255,24 @@ test('multiclass writes repeat exact input and acknowledge only the requested cl
   const bad=fixture(async()=>Response.json(payload));
   await assert.rejects(bad.api.sendMulticlass(input,'raise'),/Повтори ту же команду/);
   bad.api.destroy();
+ }
+});
+
+test('confirmation and linking verify immutable class identities even after a later correction',async()=>{
+ const payload={...saved(),multiclassProfile:{classes:[{key:'profile-wizard',classId:'wizard',level:4}]}};
+ const input=JSON.stringify({...q,version:1,firstClassId:'fighter'});
+ const confirm={version:1,mutationId:q.mutationId,firstClassId:'fighter',firstClassKey:'profile-fighter'};
+ const link={version:1,mutationId:q.mutationId,classId:'fighter',classKey:'legacy-fighter'};
+ for(const [kind,key,receipt] of [['confirm','multiclassConfirmation',confirm],['link','multiclassLink',link]]){
+  const success=fixture(async()=>Response.json({...payload,replayed:true,[key]:receipt}));
+  assert.equal((await success.api.sendMulticlass(input,kind)).replayed,true);
+  success.api.destroy();
+  for(const falseKey of [undefined,'profile-wizard','legacy-wizard']){
+   const property=kind==='confirm'?'firstClassKey':'classKey';
+   const failed=fixture(async()=>Response.json({...payload,[key]:{...receipt,[property]:falseKey}}));
+   await assert.rejects(failed.api.sendMulticlass(input,kind),/Повтори ту же команду/);
+   failed.api.destroy();
+  }
  }
 });
 

@@ -500,7 +500,9 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           markMulticlassStorage(db);
           return current.state;
         },'multiclass-confirm');
-        return {...result,multiclassConfirmation:{mutationId:payload.mutationId,firstClassKey:payload.firstClassKey}};
+        const first=payload.classes.find(row=>row.key===payload.firstClassKey);
+        return {...result,multiclassConfirmation:{version:1,mutationId:payload.mutationId,
+          firstClassId:first?.classId??null,firstClassKey:payload.firstClassKey}};
       },
       restMulticlass: request => {
         const payload=validateMulticlassRest(request);

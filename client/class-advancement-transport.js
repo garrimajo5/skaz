@@ -28,16 +28,28 @@ const SkazClassAdvancementTransport=(()=>{
   ['link','multiclassLink'],['confirm','multiclassConfirmation'],['enter','multiclassEntry'],['raise','multiclassRaise'],
  ]);
  function matchesMulticlassReceipt(value,request,kind) {
+  const classes=value.multiclassProfile?.classes;
+  if(!Array.isArray(classes)||!classes.length||
+    !boundedInteger(value.characterSheet?.level,1,Number.MAX_SAFE_INTEGER)||
+    !boundedInteger(value.state?.maxHp,1,999))return false;
   const receipt=value[multiclassWrites.get(kind)];
-  if(kind==='link')return receipt?.version===1&&receipt.mutationId===request.mutationId&&receipt.classId===request.classId;
-  if(kind==='confirm')return receipt?.mutationId===request.mutationId;
+  if(kind==='link')return receipt?.version===1&&receipt.mutationId===request.mutationId&&
+   receipt.classId===request.classId&&receipt.classKey==='legacy-'+request.classId;
+  if(kind==='confirm')return receipt?.version===1&&receipt.mutationId===request.mutationId&&
+   receipt.firstClassId===request.firstClassId&&
+   receipt.firstClassKey===(request.firstClassId===null?null:'profile-'+request.firstClassId);
   if(receipt?.eventKey!==request.mutationId||!hasText(receipt.classKey)||
     !boundedInteger(receipt.classLevel,1,Number.MAX_SAFE_INTEGER)||
-    !boundedInteger(receipt.characterLevel,receipt.classLevel,Number.MAX_SAFE_INTEGER)||!objectRecord(receipt.review))return false;
+    !boundedInteger(receipt.characterLevel,receipt.classLevel,value.characterSheet.level))return false;
+  const review=receipt.review;
+  if(!['fixed','roll','manual'].includes(review?.hitPointMethod)||
+    !['manual','feat','abilities'].includes(review.choice)||typeof review.agreedWithGm!=='boolean'||
+    !boundedInteger(review.maximumBefore,1,999)||!boundedInteger(review.maximumAfter,1,999)||
+    !Array.isArray(review.abilityChanges)||!Array.isArray(review.warnings))return false;
+  const row=classes.find(candidate=>candidate?.key===receipt.classKey);
+  if(!row||!Number.isSafeInteger(row.level)||row.level<receipt.classLevel)return false;
   if(kind==='raise')return receipt.classKey===request.classKey;
-  const classes=value.multiclassProfile?.classes;
-  return receipt.classLevel===1&&objectRecord(receipt.review.entry)&&Array.isArray(classes)&&
-   classes.some(row=>row?.key===receipt.classKey&&row.classId===request.classId);
+  return receipt.classLevel===1&&objectRecord(review.entry)&&row.classId===request.classId;
  }
 
  function usableMulticlassReview(plan,kind) {
