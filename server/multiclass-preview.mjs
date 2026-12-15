@@ -1,12 +1,20 @@
 import { AppError } from './state.mjs';
 import { isReviewedCatalogEntry } from './catalog.mjs';
-import { classProgression,spellChoiceOptions } from './class-progression.mjs';
+import { spellChoiceOptions } from './class-progression.mjs';
 import { previewMulticlassAdvancement } from './multiclass-plan.mjs';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
+import {chooseArtificerSpecialty,confirmedSubclassLevel,earlySubclassNotices,isArtificerSpecialtyId} from './multiclass-subclasses.mjs';
+import {chooseNativeSubclass,isNativeSubclassId,planNativeSubclassSpells,projectNativeSubclassProficiencies} from './multiclass-native-subclass.mjs';
+import {planNativeLandCantrip,projectNativeLandChoice,readNativeLandChoice,verifiedCircle} from './multiclass-native-land.mjs';
+import {planSpecialtyPreparation,projectSpecialtyReconciliation} from './class-artificer-specialty-spells.mjs';
 import { activeInvocationOrigins } from './class-invocations.mjs';
+import { projectClassLearningOptions,projectClassReplacementOptions } from './multiclass-class-learning.mjs';
 import { projectPactRitualGrants } from './multiclass-pact-rituals.mjs';
+import { projectArcanumGrants } from './multiclass-arcanum.mjs';
 import { firstReviewedEntry } from './multiclass-legacy-evidence.mjs';
-import { previewAttackAction2014,previewSharedChannelDivinity,previewUnarmoredDefenseSource } from './multiclass-combat-rules.mjs';
+import { multiclassSpellSources } from './multiclass-spell-sources.mjs';
+import { planLegacySubclassStep,projectLegacySubclassReconciliation } from './multiclass-subclass-progression.mjs';
+import { boundChannelDivinity,previewAttackAction2014,previewChannelDivinityClasses,previewUnarmoredDefenseSource } from './multiclass-combat-rules.mjs';
 
 export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph,{hpMethod,hpRoll,abilityIncreases,lookupSpell}={}) {
  if(snapshot.context.characterId!==characterId||snapshot.revision!==expectedRevision){
@@ -19,42 +27,98 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
   .filter(row=>row.entry?.id===row.catalogId&&row.entry.kind==='spell'&&row.entry.ruleset==='5e-2014'&&
    Number.isSafeInteger(row.entry.spell?.level)&&row.entry.spell.level>=0&&row.entry.spell.level<=9&&isReviewedCatalogEntry(row.entry))
   .map(row=>[row.catalogId,row.entry.spell.level]));
- const spellSources=graph.spells.map(row=>({...row,spellLevel:levels.get(row.catalogId)??null}));
+ const spellSources=multiclassSpellSources(snapshot,graph).map(row=>({...row,spellLevel:levels.get(row.catalogId)??null}));
  const classes=confirmedClassRows(snapshot,graph);
+ const selected=selection.kind==='raise'?classes.find(row=>row.key===selection.classKey&&row.confirmed===1):null;
+ const entering=selection.kind==='enter'?{key:'preview-entry-'+selection.classId,classId:selection.classId,level:1,confirmed:1}:null;
+ const next=entering??(Number.isSafeInteger(selected?.level)?{...selected,level:selected.level+1}:null);
+ const requested=selection.subclassId;
+ if(requested!==undefined&&!isArtificerSpecialtyId(requested)&&!isNativeSubclassId(requested)){
+  throw new AppError(422,'Выбери поддержанный подкласс 2014');
+ }
+ const chosen=chooseArtificerSpecialty(graph,selected,isArtificerSpecialtyId(requested)?requested:undefined);
+ const native=chooseNativeSubclass(snapshot,graph,next,isNativeSubclassId(requested)?requested:undefined);
+ if(next&&(native||chosen))next.subclassId=(native??chosen).plan.selectedId;
+ const nextClasses=entering?[...classes,next]:next?classes.map(row=>row===selected?next:row):classes;
+ const eventKey=Symbol('multiclass-preview');
+ const origin=chosen?.origin??(native?.origin?{...native.origin,eventKey}:null);
+ const subclasses=origin?[...(graph.subclasses??[]),origin]:graph.subclasses;
+ const nextGraph={...graph,classes:nextClasses,subclasses};
+ const heroAfter=(snapshot.characterSheet?.level??0)+1;
+ const specialty=selected&&planSpecialtyPreparation(snapshot,graph,nextGraph,heroAfter,lookupSpell);
+ const event=next?{key:eventKey,classKey:next.key,classBefore:next.level-1,classAfter:next.level,heroAfter}:null;
+ const land=readNativeLandChoice(selection);
+ const hasLandChoice=Object.keys(land).length>0;
+ const landStep=projectNativeLandChoice(graph,event,event&&verifiedCircle(nextGraph,event)?native?.plan.selectedId:null,land);
+ const legacyStep=selected&&planLegacySubclassStep(snapshot,nextGraph,event,lookupSpell);
+ const nativeSpells=next&&planNativeSubclassSpells(snapshot,nextGraph,event,lookupSpell,landStep?.choice);
+ const nativeCantrip=next&&planNativeLandCantrip(snapshot,nextGraph,event,landStep?.choice,lookupSpell);
+ const granted=[specialty,legacyStep,nativeSpells,nativeCantrip].filter(Boolean);
+ const nextSpellSources=[...spellSources,...granted.flatMap(({review,addSources})=>{
+  const levelsGranted=new Map(review.grants.map(({catalogId,level})=>[catalogId,level]));
+  return addSources.map(row=>({...row,spellLevel:levelsGranted.get(row.catalogId)}));
+ })];
  const plan=previewMulticlassAdvancement({
   classes,characterLevel:snapshot.characterSheet?.level??null,
-  baseAbilityScores:snapshot.characterStats?.abilities,selection,spellSources,hpMethod,hpRoll,abilityIncreases,
+  baseAbilityScores:snapshot.characterStats?.abilities,selection,spellSources,nextSpellSources,hpMethod,hpRoll,abilityIncreases,
+  entryClassKey:entering?.key??null,
  });
+ if(chosen&&(plan.mode==='review'||plan.reason==='constitution-unconfirmed'||
+   selection.subclassId!==undefined&&plan.reason==='character-at-maximum')){
+  plan.classId??=selected.classId;
+  plan.artificerSpecialty=chosen.plan;
+ }
+ if(specialty&&(plan.mode==='review'||plan.reason==='constitution-unconfirmed')){
+  const specialtySpells=chosen?.origin?{...specialty.review,
+   grants:specialty.review.grants.map(({sourceKey,...grant})=>grant)}:specialty.review;
+  plan.spellChoices={preparation:null,bookChoice:null,...plan.spellChoices,specialtySpells};
+ }
+ if(legacyStep&&(plan.mode==='review'||plan.reason==='constitution-unconfirmed')){
+  if(plan.mode==='manual')Object.assign(plan,{classId:selected.classId,classKey:selected.key,
+   classLevel:{before:selected.level,after:selected.level+1}});
+  plan.spellChoices={preparation:null,bookChoice:null,...plan.spellChoices,legacySubclassSpells:legacyStep.review};
+ }
+ if(native&&(plan.mode==='review'||plan.reason==='constitution-unconfirmed'||
+   (requested!==undefined||hasLandChoice)&&plan.reason==='character-at-maximum')){
+  plan.nativeSubclass={...native.plan,...(landStep?{land:landStep.plan}:{})};
+  if(plan.mode==='manual')Object.assign(plan,{classId:next.classId,classKey:entering?null:next.key,
+   classLevel:{before:next.level-1,after:next.level}});
+  if(nativeSpells||nativeCantrip)plan.spellChoices={preparation:null,bookChoice:null,...plan.spellChoices,
+   ...(nativeSpells?{nativeSubclassSpells:nativeSpells.review}:{}),...(nativeCantrip?{nativeLandCantrip:nativeCantrip.review}:{})};
+ }
  if(plan.spellChoices?.bookChoice&&lookupSpell) {
   plan.spellChoices.bookOptions=projectWizardBookOptions(snapshot,graph,plan,lookupSpell);
+ }
+ if(plan.spellChoices?.learning&&lookupSpell){
+  plan.spellChoices.learning=projectClassLearningOptions(snapshot,graph,plan,lookupSpell);
+ }
+ if(plan.spellChoices?.replacement&&lookupSpell){
+  plan.spellChoices.replacement=projectClassReplacementOptions(snapshot,graph,plan,lookupSpell);
  }
  if(plan.mode==='review'){
   const legacy=snapshot.advancement,legacyClassKey=legacyFeatureKey(classes,graph,legacy);
   const enteringClassId=selection.kind==='enter'?plan.classId:null;
-  const after=enteringClassId?[...classes,{classId:enteringClassId,level:1,confirmed:1}]:
-   classes.map(row=>row.key===plan.classKey?{...row,level:plan.classLevel.after}:row);
+  const after=nextClasses;
   plan.features={
    before:projectCombatFacts(classes,graph,plan.characterLevel.before,legacy,{legacyClassKey}),
    after:projectCombatFacts(after,graph,plan.characterLevel.after,legacy,{legacyClassKey,enteringClassId}),
   };
  }
- const notices=classes.filter(row=>row.confirmed===1&&['fighter','rogue'].includes(row.classId)&&row.subclassId&&
-  Number.isSafeInteger(row.level)&&row.level<classProgression(row.classId,1).subclassLevel)
-  .map(row=>({classKey:row.key,code:'subclass-before-class-milestone'}));
+ const notices=earlySubclassNotices(classes);
  return {characterId:snapshot.context.characterId,revision:snapshot.revision,plan,...(notices.length?{notices}:{})};
 }
 
 function projectWizardBookOptions(snapshot,graph,plan,lookupSpell) {
- const own=new Set(graph.spells.filter(row=>row.classKey===plan.classKey&&['book','known','prepared'].includes(row.state))
+ const own=new Set(graph.spells.filter(row=>plan.classKey!==null&&row.classKey===plan.classKey&&['book','known','prepared'].includes(row.state))
   .map(row=>row.catalogId));
  const legacy=snapshot.advancement;
  if(legacy?.classId==='wizard')for(const row of legacy.spells)own.add(row.catalogId);
- const saved=new Set(snapshot.spellbook.map(row=>row.catalogId));
+ const saved=new Map(snapshot.spellbook.map(row=>[row.catalogId,row.entry]));
  const options=[];
  let missing=0;
  for(const {spellId,level} of spellChoiceOptions('wizard',plan.classLevel.after,'spellbook-spells')){
   if(own.has(spellId))continue;
-  const entry=lookupSpell(spellId);
+  const entry=saved.get(spellId)??lookupSpell(spellId);
   if(entry?.id!==spellId||entry.kind!=='spell'||entry.spell.level!==level||!isReviewedCatalogEntry(entry)) {
    missing++;
    continue;
@@ -75,7 +139,8 @@ export function confirmedClassRows(snapshot,graph) {
  const subclasses=new Map((graph.subclasses??[]).map(row=>[row.classKey,row.subclassId]));
  const legacy=snapshot.advancement;
  const legacyClass=graph.classes.find(row=>row.confirmed===1&&row.classId===legacy?.classId&&row.level===legacy.level);
- if(legacyClass&&legacy.subclass&&['fighter','rogue'].includes(legacyClass.classId)&&
+ if(legacyClass&&legacy.subclass&&!subclasses.has(legacyClass.key)&&
+   confirmedSubclassLevel(legacyClass.classId,legacy.subclass.id)!==null&&
    classSpellcastingFacts({...legacyClass,subclassId:legacy.subclass.id})) {
   subclasses.set(legacyClass.key,legacy.subclass.id);
  }
@@ -114,7 +179,7 @@ function projectCombatFacts(classes,graph,level,legacy,{enteringClassId=null,leg
   ? activeInvocationOrigins(legacy.invocations,legacy).some(row=>row.id==='thirsting-blade') : null;
  const firstSource=firstUnarmoredDefenseClass(classes,graph,enteringClassId);
  return {mode:'review',
-  channelDivinity:previewSharedChannelDivinity({clericLevel:byClass.get('cleric')?.level??0,paladinLevel:byClass.get('paladin')?.level??0}),
+  channelDivinity:previewChannelDivinityClasses(featureRows),
   unarmoredDefense:previewUnarmoredDefenseSource({hasBarbarian:byClass.has('barbarian'),hasMonk:byClass.has('monk'),firstSource}),
   attackAction:{
    standard:previewAttackAction2014({classes:featureRows,scope:'normal',hasThirstingBlade}),
@@ -129,7 +194,7 @@ function legacyFeatureKey(classes,graph,legacy){
   (row.level===legacy.level||known&&row.level>=legacy.level))?.key??null;
 }
 
-export function projectMulticlassProfile(graph,snapshot) {
+export function projectMulticlassProfile(graph,snapshot,lookupSpell) {
  if(!graph.classes.length)return null;
  const events=new Map(graph.events.map(event=>[event.key,event]));
  const entryTraining=(graph.eventReviews??[]).flatMap(({eventKey,review})=>{
@@ -140,7 +205,19 @@ export function projectMulticlassProfile(graph,snapshot) {
  const classes=confirmedClassRows(snapshot,graph),legacy=snapshot.advancement;
  const features=projectCombatFacts(classes,graph,snapshot.characterSheet?.level,legacy,
   {legacyClassKey:legacyFeatureKey(classes,graph,legacy)});
+ const channel=boundChannelDivinity(snapshot,classes,features.channelDivinity??null);
+ if(channel)features.channelDivinity.counter=channel;
  const ritualGrants=projectPactRitualGrants(snapshot,graph);
+ const arcanumGrants=projectArcanumGrants(snapshot,classes);
+ const subclassNotices=earlySubclassNotices(classes);
+ const specialtyPreparation=projectSpecialtyReconciliation(snapshot,graph,lookupSpell);
+ const legacySubclassPreparation=projectLegacySubclassReconciliation(snapshot,graph,lookupSpell);
+ const subclassProficiencies=projectNativeSubclassProficiencies(graph);
  return {classes:graph.classes,firstClassKey:graph.firstClassKey,entryTraining,
-  spellSources:graph.spells,slotBindings:graph.slotBindings??[],features,...(ritualGrants.length?{ritualGrants}:{})};
+  spellSources:multiclassSpellSources(snapshot,graph),slotBindings:graph.slotBindings??[],features,
+  ...(graph.subclasses?.length?{subclassOrigins:graph.subclasses}:{}),
+  ...(subclassProficiencies.length?{subclassProficiencies}:{}),
+  ...(subclassNotices.length?{subclassNotices}:{}),
+  ...(specialtyPreparation?{specialtyPreparation}:{}),...(legacySubclassPreparation?{legacySubclassPreparation}:{}),
+  ...(ritualGrants.length?{ritualGrants}:{}),...(arcanumGrants.length?{arcanumGrants}:{})};
 }

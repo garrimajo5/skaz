@@ -149,10 +149,12 @@ function validPreparationSources(keys,spellSources,{allowUnknownCircle=false}={}
  return true;
 }
 
-export function previewPreparationChange(classes,nextClasses,spellSources,abilities,nextAbilities){
- if(!validPreparationSources(new Set(classes.map(row=>row.key)),spellSources,{allowUnknownCircle:true}))return null;
+export function previewPreparationChange(classes,nextClasses,spellSources,abilities,nextAbilities,nextSpellSources=spellSources){
+ const options={allowUnknownCircle:true};
+ if(!validPreparationSources(new Set(classes.map(row=>row.key)),spellSources,options)||
+   !validPreparationSources(new Set(nextClasses.map(row=>row.key)),nextSpellSources,options))return null;
  const before=preparationByClass(classes,spellSources,abilities);
- const after=preparationByClass(nextClasses,spellSources,nextAbilities);
+ const after=preparationByClass(nextClasses,nextSpellSources,nextAbilities);
  return Object.keys(before).length||Object.keys(after).length?{before,after}:null;
 }
 

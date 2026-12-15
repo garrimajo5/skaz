@@ -11,7 +11,7 @@ import {validateAdvancementLedger,validateAdvancementSnapshot} from './class-adv
 import {saveCharacterSheet,readCharacterSheet} from './character-sheet.mjs';
 import {saveCharacterStats,readCharacterStats} from './character-stats.mjs';
 import {readSpellbook} from './spellbook.mjs';
-import {hasMulticlassSchema,hasMulticlassEventSchema,hasMulticlassSpellAgreementSchema,hasArcaneRecoverySchema,readMulticlassGraph} from './multiclass-profile-store.mjs';
+import {hasMulticlassSchema,hasMulticlassEventSchema,hasMulticlassSpellAgreementSchema,hasArcaneRecoverySchema,hasMulticlassSpecialtySchema,readMulticlassGraph} from './multiclass-profile-store.mjs';
 import {sheetForLegacyEvidence} from './multiclass-legacy-evidence.mjs';
 
 export const multiclassStorageVersion=18;
@@ -21,9 +21,25 @@ export const multiclassSplitStorageVersion=21;
 export const multiclassSpellAgreementStorageVersion=22;
 export const multiclassWizardLearningStorageVersion=23;
 export const multiclassArcaneRecoveryStorageVersion=24;
+export const multiclassClassLearningStorageVersion=25;
+export const multiclassSpecialtyStorageVersion=26;
+export const multiclassSpecialtyStepStorageVersion=27;
+export const multiclassSpecialtySpellsStorageVersion=28;
+export const multiclassSpellListAgreementStorageVersion=29;
+export const multiclassLegacySubclassStepStorageVersion=30;
+export const multiclassNativeSubclassStepStorageVersion=31;
+export const multiclassNativeLandStepStorageVersion=32;
 export function markMulticlassStorage(db,{withReviews=false,withEntry=false,splitLegacy=false,
- withSpellAgreements=false,withWizardLearning=false,withArcaneRecovery=false}={}) {
- const version=withArcaneRecovery?multiclassArcaneRecoveryStorageVersion:
+ withSpellAgreements=false,withWizardLearning=false,withArcaneRecovery=false,withClassLearning=false,
+ withArtificerSpecialty=false,withArtificerStep=false,withExpandedSpecialtySpells=false,withSpellListAgreements=false,
+ withLegacySubclassSteps=false,withNativeSubclassSteps=false,withNativeLandSteps=false}={}) {
+ const version=withNativeLandSteps?multiclassNativeLandStepStorageVersion:
+  withNativeSubclassSteps?multiclassNativeSubclassStepStorageVersion:
+  withLegacySubclassSteps?multiclassLegacySubclassStepStorageVersion:
+  withSpellListAgreements?multiclassSpellListAgreementStorageVersion:
+  withExpandedSpecialtySpells?multiclassSpecialtySpellsStorageVersion:withArtificerStep?multiclassSpecialtyStepStorageVersion:
+  withArtificerSpecialty?multiclassSpecialtyStorageVersion:withClassLearning?multiclassClassLearningStorageVersion:
+  withArcaneRecovery?multiclassArcaneRecoveryStorageVersion:
   withWizardLearning?multiclassWizardLearningStorageVersion:withSpellAgreements?multiclassSpellAgreementStorageVersion:
   splitLegacy?multiclassSplitStorageVersion:withEntry?multiclassEntryStorageVersion:
   withReviews?multiclassReviewStorageVersion:multiclassStorageVersion;
@@ -40,11 +56,12 @@ export function checkAdvancementCompatibility(db,{enabled,multiclassRead=false})
  if(!present.length)return;
  if(present.length!==tables.length)throw new AppError(409,'Неполная схема повышения уровня; нужна совместимая резервная копия');
  const rows=db.prepare('SELECT id,version FROM class_advancement_schema').all();
- if(rows.length!==1||rows[0].id!==1||![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,multiclassStorageVersion,multiclassReviewStorageVersion,multiclassEntryStorageVersion,multiclassSplitStorageVersion,multiclassSpellAgreementStorageVersion,multiclassWizardLearningStorageVersion,multiclassArcaneRecoveryStorageVersion].includes(rows[0].version))throw new AppError(409,'Версия повышения уровня не поддерживается');
+ if(rows.length!==1||rows[0].id!==1||![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,multiclassStorageVersion,multiclassReviewStorageVersion,multiclassEntryStorageVersion,multiclassSplitStorageVersion,multiclassSpellAgreementStorageVersion,multiclassWizardLearningStorageVersion,multiclassArcaneRecoveryStorageVersion,multiclassClassLearningStorageVersion,multiclassSpecialtyStorageVersion,multiclassSpecialtyStepStorageVersion,multiclassSpecialtySpellsStorageVersion,multiclassSpellListAgreementStorageVersion,multiclassLegacySubclassStepStorageVersion,multiclassNativeSubclassStepStorageVersion,multiclassNativeLandStepStorageVersion].includes(rows[0].version))throw new AppError(409,'Версия повышения уровня не поддерживается');
  if(rows[0].version>=multiclassStorageVersion&&(!multiclassRead||!hasMulticlassSchema(db)||
   rows[0].version>=multiclassReviewStorageVersion&&!hasMulticlassEventSchema(db)||
   rows[0].version>=multiclassSpellAgreementStorageVersion&&!hasMulticlassSpellAgreementSchema(db)||
-  rows[0].version>=multiclassArcaneRecoveryStorageVersion&&!hasArcaneRecoverySchema(db))) {
+  rows[0].version>=multiclassArcaneRecoveryStorageVersion&&!hasArcaneRecoverySchema(db)||
+  rows[0].version>=multiclassSpecialtyStepStorageVersion&&!hasMulticlassSpecialtySchema(db))) {
   throw new AppError(409,'В базе есть мультиклассовая история. Нужен совместимый режим чтения и полная схема');
  }
  for(const row of db.prepare('SELECT character_id,ledger_json FROM character_advancement').iterate()){

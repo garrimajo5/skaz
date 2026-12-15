@@ -87,8 +87,8 @@ export function previewAdvancementHitPoints({
  * @param {{classId:string,fromLevel:number,toLevel:number,characterLevel?:number,constitution:number,previousConstitution?:number,hpMethod?:'fixed'|'roll',hpRoll?:number|null}} step
  */
 export function wizardBookProgression(level){
- return Number.isSafeInteger(level)&&level>=2&&level<=20
-  ? {id:'wizard:'+level+':spellbook-spells',kind:'spellbook-spells',count:2,required:true}
+ return Number.isSafeInteger(level)&&level>=1&&level<=20
+  ? {id:'wizard:'+level+':spellbook-spells',kind:'spellbook-spells',count:level===1?6:2,required:true}
   : null;
 }
 
@@ -245,8 +245,17 @@ export function applyAbilityScoreChoice(plan,abilities,increases){
  return applyAbilityScoreIncreases(abilities,increases);
 }
 
+const abilityScoreIds=['str','dex','con','int','wis','cha'];
+
+export function normalizeAbilityIncreases(increases){
+ if(!increases||typeof increases!=='object'||Array.isArray(increases)||
+   Object.keys(increases).some(key=>!abilityScoreIds.includes(key)||!Number.isSafeInteger(increases[key])||
+    increases[key]<0||increases[key]>2))return null;
+ return Object.fromEntries(abilityScoreIds.map(key=>[key,increases[key]??0]));
+}
+
 export function applyAbilityScoreIncreases(abilities,increases){
- const keys=['str','dex','con','int','wis','cha'];
+ const keys=abilityScoreIds;
  if(!increases||typeof increases!=='object'||Array.isArray(increases)||Object.keys(increases).length!==6||Object.keys(increases).some(k=>!keys.includes(k)))throw new Error('Нужны шесть прибавок характеристик');
  const result={};let sum=0;
  for(const key of keys){

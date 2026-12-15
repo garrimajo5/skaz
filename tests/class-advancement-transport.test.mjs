@@ -168,6 +168,38 @@ test('multiclass transport encodes exactly one versioned selection and preserves
  }
 });
 
+test('multiclass transport keeps the proposed ability increases tied to the correct preview',async()=>{
+ const abilityIncreases={wis:1,cha:1};
+ let responseIncreases=abilityIncreases;
+ const transport=fixture(async path=>{
+  const params=new URL(path,'http://127.0.0.1').searchParams;
+  assert.deepEqual(JSON.parse(params.get('abilityIncreases')),abilityIncreases);
+  return Response.json({...multiclassReply(),abilityIncreases:responseIncreases});
+ });
+ const result=await transport.api.multiclassPlan(q.expectedRevision,multiclassRaise,abilityIncreases);
+ assert.deepEqual(result.abilityIncreases,abilityIncreases);
+ responseIncreases={...abilityIncreases,wis:0,cha:2};
+ await assert.rejects(transport.api.multiclassPlan(q.expectedRevision,multiclassRaise,abilityIncreases),/полный план/i);
+ await assert.rejects(transport.api.multiclassPlan(q.expectedRevision,multiclassEnter,abilityIncreases),/Выбери один вариант/);
+ transport.api.destroy();
+});
+
+test('multiclass transport validates the learned spells offered by the selected class step',async()=>{
+ const payload=multiclassReply();
+ const card={catalogId:'srd51:2014:spell:light',level:0,name:{ru:'Свет',en:'Light'},alreadyInCabinet:true};
+ const group={id:'wizard:4:cantrips',kind:'cantrips',count:1,required:true,maximumCircle:0,scope:'srd51',
+  options:[card],missing:0};
+ payload.plan.spellChoices={preparation:null,bookChoice:null,learning:[group]};
+ const f=fixture(async()=>Response.json(payload));
+ assert.deepEqual((await f.api.multiclassPlan(q.expectedRevision,multiclassRaise)).plan.spellChoices.learning,[group]);
+ group.options=[{...card,level:1}];
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassRaise),/полный план/i);
+ group.options=[card];
+ group.id='bard:4:cantrips';
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassRaise),/полный план/i);
+ f.api.destroy();
+});
+
 test('wrong revision, hero, selection or review branch never acknowledges a preview',async()=>{
  for(const edit of [
   value=>value.version=2,
@@ -274,6 +306,87 @@ test('manual HP can present Wizard book choices even when no automatic spellcast
  rejected.api.destroy();
 });
 
+test('Artillerist manual and standard previews validate the shared specialty facts',async()=>{
+ const reply=multiclassReply(),scope=multiclassRaise;
+ const grant={catalogId:'srd51:2014:spell:shield',sourceKey:'class-specialty-v12-artillerist',level:1,threshold:3};
+ const specialtySpells={subclassId:'artificer-artillerist',grants:[grant],unavailable:[
+  {catalogId:'srd51:2014:spell:thunderwave',level:1,threshold:3,reason:'spell-card-unconfirmed'},
+ ]};
+ reply.plan.classId='artificer';
+ reply.plan.classLevel={before:2,after:3};
+ reply.plan.spellChoices={preparation:null,bookChoice:null,specialtySpells};
+ const f=fixture(async()=>Response.json(reply));
+ assert.deepEqual(await f.api.multiclassPlan(q.expectedRevision,scope),reply);
+ reply.plan.mode='manual';
+ reply.plan.reason='constitution-unconfirmed';
+ delete reply.plan.entry;
+ assert.deepEqual(await f.api.multiclassPlan(q.expectedRevision,scope),reply);
+ grant.threshold=5;
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,scope),/полный план/);
+ f.api.destroy();
+});
+
+test('legacy subclass facts survive the reviewed plan, manual HP and historical receipt',async()=>{
+ const classKey='legacy-druid',selection={kind:'raise',classKey};
+ const reply=multiclassReply(selection);
+ const grants=[{catalogId:'srd51:2014:spell:create-food-and-water',level:3,threshold:5,
+  sourceKey:'class-legacy-subclass-v16-druid-5'}];
+ const legacySubclassSpells={subclassId:'druid-land',grants,unavailable:[
+  {catalogId:'srd51:2014:spell:protection-from-energy',level:3,threshold:5,reason:'spell-card-unconfirmed'},
+ ]};
+ Object.assign(reply.plan,{classId:'druid',classLevel:{before:4,after:5},characterLevel:{before:5,after:6},
+  spellChoices:{preparation:null,bookChoice:null,legacySubclassSpells}});
+ const f=fixture(async()=>Response.json(reply));
+ assert.deepEqual(await f.api.multiclassPlan(q.expectedRevision,selection),reply);
+ reply.plan.mode='manual';
+ reply.plan.reason='constitution-unconfirmed';
+ delete reply.plan.entry;
+ assert.deepEqual(await f.api.multiclassPlan(q.expectedRevision,selection),reply);
+
+ const value={...saved(),characterSheet:{level:6},multiclassProfile:{classes:[{key:classKey,classId:'druid',level:5}]},
+  multiclassRaise:{eventKey:q.mutationId,classKey,classLevel:5,characterLevel:6,
+   review:{hitPointMethod:'manual',choice:'manual',maximumBefore:38,maximumAfter:42,agreedWithGm:false,
+    abilityChanges:[],warnings:['constitution-unconfirmed'],legacySubclassSpells}}};
+ const g=fixture(async()=>Response.json(value));
+ const request=JSON.stringify({...q,version:1,classKey});
+ assert.deepEqual((await g.api.sendMulticlass(request,'raise')).multiclassRaise.review.legacySubclassSpells,legacySubclassSpells);
+
+ legacySubclassSpells.subclassId='cleric-life';
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,selection),/полный план/);
+ await assert.rejects(g.api.sendMulticlass(request,'raise'),/Повтори ту же команду/);
+ legacySubclassSpells.subclassId='druid-land';
+ grants[0].threshold=3;
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,selection),/полный план/);
+ await assert.rejects(g.api.sendMulticlass(request,'raise'),/Повтори ту же команду/);
+ f.api.destroy();
+ g.api.destroy();
+});
+
+test('Artificer specialty selection is part of the preview and write receipt',async()=>{
+ const subclassId='artificer-artillerist',selection={...multiclassRaise,subclassId};
+ const reply=multiclassReply(selection);
+ reply.plan.classId='artificer';
+ reply.plan.artificerSpecialty={minimumLevel:3,currentId:null,selectedId:subclassId,options:[subclassId],warnings:[]};
+ const f=fixture(async()=>Response.json(reply));
+ assert.deepEqual(await f.api.multiclassPlan(q.expectedRevision,selection),reply);
+ reply.selection={...selection,subclassId:'artificer-armorer'};
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,selection),/полный план/);
+ f.api.destroy();
+
+ const eventKey=q.mutationId,classKey=multiclassRaise.classKey;
+ const confirmation={eventKey,classKey,classLevel:3,characterLevel:8,
+  review:{hitPointMethod:'fixed',choice:'manual',maximumBefore:38,maximumAfter:42,agreedWithGm:false,abilityChanges:[],warnings:[],
+   specialtyChoice:{subclassId,newlyConfirmed:true,warnings:[]}}};
+ const result={...saved(),characterSheet:{level:8},multiclassProfile:{classes:[{key:classKey,classId:'artificer',level:3}]},
+  multiclassRaise:confirmation};
+ const g=fixture(async()=>Response.json(result));
+ const input=JSON.stringify({...q,version:1,classKey,subclassId});
+ assert.equal((await g.api.sendMulticlass(input,'raise')).multiclassRaise.review.specialtyChoice.subclassId,subclassId);
+ confirmation.review.specialtyChoice.subclassId='artificer-armorer';
+ await assert.rejects(g.api.sendMulticlass(input,'raise'),/Повтори ту же команду/);
+ g.api.destroy();
+});
+
 test('Wizard book receipt must confirm the complete requested selection',async()=>{
  const catalogId='srd51:2014:spell:shield',classKey='profile-wizard';
  const input=JSON.stringify({...q,version:1,classKey,bookSelections:[catalogId]});
@@ -298,6 +411,92 @@ test('Wizard book receipt must confirm the complete requested selection',async()
  }
 });
 
+test('Wizard starting book alone requires a visible missing cantrip choice',async()=>{
+ const catalogId='srd51:2014:spell:shield',classKey='new-wizard';
+ const input=JSON.stringify({...q,version:1,classId:'wizard',bookSelections:[catalogId]});
+ const reply={...saved(),characterSheet:{level:7},multiclassProfile:{classes:[{key:classKey,classId:'wizard',level:1}]},
+  multiclassEntry:{eventKey:q.mutationId,classKey,classLevel:1,characterLevel:7,
+   review:{hitPointMethod:'fixed',choice:'manual',maximumBefore:38,maximumAfter:42,agreedWithGm:false,abilityChanges:[],warnings:[],
+    entry:{training:{}},book:{maximumCircle:1,choices:[{catalogId,sourceKey:'level-book-1',warnings:[]}],warnings:['book-choice-count']},
+    classLearning:[{kind:'cantrips',choices:[],warnings:['choice-count']}]}}};
+ const f=fixture(async()=>Response.json(reply));
+ assert.deepEqual((await f.api.sendMulticlass(input,'enter')).multiclassEntry.review.classLearning,
+  [{kind:'cantrips',choices:[],warnings:['choice-count']}]);
+ reply.multiclassEntry.review.classLearning[0].warnings=[];
+ await assert.rejects(f.api.sendMulticlass(input,'enter'),/Повтори ту же команду/);
+ delete reply.multiclassEntry.review.classLearning;
+ await assert.rejects(f.api.sendMulticlass(input,'enter'),/Повтори ту же команду/);
+ reply.characterSheet.level=21;
+ reply.multiclassEntry.characterLevel=21;
+ reply.multiclassEntry.review.hitPointMethod='manual';
+ reply.multiclassEntry.review.warnings=['character-at-maximum'];
+ assert.equal((await f.api.sendMulticlass(input,'enter')).multiclassEntry.characterLevel,21);
+ f.api.destroy();
+});
+
+test('level learning receipt confirms the chosen group and card for a new class and later step',async()=>{
+ const catalogId='srd51:2014:spell:light',classKey='profile-bard',kind='cantrips';
+ for(const operation of ['enter','raise']){
+  const input=JSON.stringify({...q,version:1,classKey,classId:'bard',spellSelections:{[kind]:[catalogId]}});
+  const groups=[{kind,choices:[{catalogId,level:0,reviewed:true,sourceKey:'class-learned-v11-event',warnings:[]}],
+   warnings:['choice-count']}];
+  const receipt={eventKey:q.mutationId,classKey,classLevel:operation==='enter'?1:4,characterLevel:7,
+   review:{hitPointMethod:'fixed',choice:'manual',maximumBefore:38,maximumAfter:42,agreedWithGm:false,abilityChanges:[],warnings:[],
+    ...(operation==='enter'?{entry:{training:{}}}:{}),classLearning:groups}};
+  const key=operation==='enter'?'multiclassEntry':'multiclassRaise';
+  const reply={...saved(),characterSheet:{level:7},multiclassProfile:{classes:[{key:classKey,classId:'bard',level:4}]},[key]:receipt};
+  const accepted=fixture(async()=>Response.json(reply));
+  assert.deepEqual((await accepted.api.sendMulticlass(input,operation))[key].review.classLearning,groups);
+  accepted.api.destroy();
+  for(const modify of [
+   review=>delete review.classLearning,
+   review=>review.classLearning[0].kind='known-spells',
+   review=>review.classLearning[0].choices[0].catalogId='different-card',
+  ]){
+   const payload=structuredClone(reply);
+   modify(payload[key].review);
+   const rejected=fixture(async()=>Response.json(payload));
+   await assert.rejects(rejected.api.sendMulticlass(input,operation),/Повтори ту же команду/);
+   rejected.api.destroy();
+  }
+ }
+});
+
+test('replacement transport confirms both the removed source and the selected new spell',async()=>{
+ const catalogId='srd51:2014:spell:alarm',newCatalogId='srd51:2014:spell:goodberry',classKey='profile-ranger';
+ const sourceKey='old-ranger-spell';
+ const input=JSON.stringify({...q,version:1,classKey,spellReplacement:{catalogId,sourceKey,newCatalogId}});
+ const reply={...saved(),characterSheet:{level:7},multiclassProfile:{classes:[{key:classKey,classId:'ranger',level:4}]},
+  multiclassRaise:{eventKey:q.mutationId,classKey,classLevel:4,characterLevel:7,
+   review:{hitPointMethod:'fixed',choice:'manual',maximumBefore:38,maximumAfter:42,agreedWithGm:false,abilityChanges:[],warnings:[],
+    classLearning:[{kind:'replace-known-spell',replaces:{catalogId,sourceKey},warnings:[],
+     choices:[{catalogId:newCatalogId,sourceKey:'class-learned-v11-event',level:1,reviewed:true,warnings:[]}]}]}}};
+ const f=fixture(async()=>Response.json(reply));
+ assert.equal((await f.api.sendMulticlass(input,'raise')).multiclassRaise.review.classLearning[0].replaces.sourceKey,sourceKey);
+ reply.multiclassRaise.review.classLearning[0].replaces.sourceKey='wizard-origin';
+ await assert.rejects(f.api.sendMulticlass(input,'raise'),/Повтори ту же команду/);
+ f.api.destroy();
+});
+
+test('Artificer transport retains only its own cantrip choice and replacement contract',async()=>{
+ const reply=multiclassReply();
+ const card={catalogId:'srd51:2014:spell:fire-bolt',name:{ru:'Огненный снаряд',en:'Fire Bolt'},
+  level:0,alreadyInCabinet:true};
+ const group={kind:'replace-cantrip',id:'artificer:4:replace-cantrip',scope:'artificer-2014',count:1,
+  required:false,maximumCircle:0,missing:0,options:[card],
+  fromOptions:[{...card,catalogId:'srd51:2014:spell:mending',sourceKey:'artificer-origin'}]};
+ reply.plan.classId='artificer';
+ reply.plan.spellChoices={preparation:null,bookChoice:null,replacement:group};
+ const f=fixture(async()=>Response.json(reply));
+ assert.deepEqual(await f.api.multiclassPlan(q.expectedRevision,multiclassRaise),reply);
+ group.scope='srd51';
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassRaise),/полный план/);
+ group.scope='artificer-2014';
+ group.fromOptions[0].level=1;
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,multiclassRaise),/полный план/);
+ f.api.destroy();
+});
+
 test('confirmation and linking verify immutable class identities even after a later correction',async()=>{
  const payload={...saved(),multiclassProfile:{classes:[{key:'profile-wizard',classId:'wizard',level:4}]}};
  const input=JSON.stringify({...q,version:1,firstClassId:'fighter'});
@@ -314,6 +513,20 @@ test('confirmation and linking verify immutable class identities even after a la
    failed.api.destroy();
   }
  }
+});
+
+test('confirming a specialty verifies the class and explicit selection in the receipt',async()=>{
+ const classId='artificer',classKey='profile-artificer',subclassId='artificer-artillerist';
+ const input=JSON.stringify({...q,version:1,firstClassId:null,classes:[{classId,level:3,subclassId}]});
+ const payload={...saved(),multiclassProfile:{classes:[{classId,key:classKey,level:3}]},
+  multiclassConfirmation:{version:1,mutationId:q.mutationId,firstClassId:null,firstClassKey:null,
+   specialtyChoices:[{classId,classKey,subclassId}]}};
+ const f=fixture(async()=>Response.json(payload));
+ assert.deepEqual((await f.api.sendMulticlass(input,'confirm')).multiclassConfirmation.specialtyChoices,
+  [{classId,classKey,subclassId}]);
+ payload.multiclassConfirmation.specialtyChoices[0].subclassId='artificer-armorer';
+ await assert.rejects(f.api.sendMulticlass(input,'confirm'),/Повтори ту же команду/);
+ f.api.destroy();
 });
 
 test('wizard book options use the class circle and tolerate an explicitly unknown preparation count',async()=>{

@@ -1,14 +1,18 @@
 import { AppError, validateState } from './state.mjs';
 import { featOriginFromChoice, validateFeatOrigin, isFeatAbilityBelowPrerequisite } from './class-feats.mjs';
 import { projectMulticlassPreview } from './multiclass-preview.mjs';
+import { normalizeAbilityIncreases } from './class-progression.mjs';
 import { firstReviewedEntry } from './multiclass-legacy-evidence.mjs';
-import { prepareWizardLearning,readWizardBookSelections } from './multiclass-wizard-learning.mjs';
+import { prepareWizardLearning } from './multiclass-wizard-learning.mjs';
+import { prepareClassLearning,readLevelSpellSelections } from './multiclass-class-learning.mjs';
+import {chooseArtificerSpecialty,isArtificerSpecialtyId} from './multiclass-subclasses.mjs';
+import {chooseNativeSubclass,isNativeSubclassId} from './multiclass-native-subclass.mjs';
+import {landCantripAlreadyKnown,landSelectionFields,readNativeLandChoice} from './multiclass-native-land.mjs';
 
 const exact=(value,fields)=>value&&typeof value==='object'&&!Array.isArray(value)&&
  Object.keys(value).length===fields.length&&fields.every(field=>Object.hasOwn(value,field));
 const id=value=>typeof value==='string'&&/^[a-zA-Z0-9-]{8,80}$/u.test(value);
 const bounded=(value,min,max)=>Number.isSafeInteger(value)&&value>=min&&value<=max;
-const abilityIds=['str','dex','con','int','wis','cha'];
 const fields=['version','mutationId','expectedRevision','characterId','classKey','hitPoints','choice','reviewedManually'];
 
 export function validateMulticlassHitPoints(value) {
@@ -32,25 +36,30 @@ function validateChoice(value) {
   const id=submitted[source],label=source==='name'&&typeof id==='string'?id.trim():id;
   return {kind:'feat',feat:validateFeatOrigin({[source]:label,agreedWithGm:submitted.agreedWithGm??false})};
  }
- if(exact(value,['kind','increases'])&&value.kind==='abilities'&&value.increases&&typeof value.increases==='object'&&
-   !Array.isArray(value.increases)&&Object.keys(value.increases).every(key=>abilityIds.includes(key)&&bounded(value.increases[key],0,2))) {
-  return {kind:'abilities',increases:Object.fromEntries(abilityIds.map(key=>[key,value.increases[key]??0]))};
+ if(exact(value,['kind','increases'])&&value.kind==='abilities') {
+  const increases=normalizeAbilityIncreases(value.increases);
+  if(increases)return {kind:'abilities',increases};
  }
  throw new AppError(422,'Подтверди ручной шаг, выбери черту или внеси улучшение характеристик');
 }
 
 export function validateMulticlassRaise(value) {
- const withBook=Object.hasOwn(value??{},'bookSelections');
- if(!exact(value,withBook?[...fields,'bookSelections']:fields)||value.version!==1||!id(value.mutationId)||!id(value.characterId)||
+ const withBook=Object.hasOwn(value??{},'bookSelections'),withSpells=Object.hasOwn(value??{},'spellSelections');
+ const withReplacement=Object.hasOwn(value??{},'spellReplacement'),withSpecialty=Object.hasOwn(value??{},'subclassId');
+ const accepted=[...fields,...(withBook?['bookSelections']:[]),...(withSpells?['spellSelections']:[]),
+  ...(withReplacement?['spellReplacement']:[]),...(withSpecialty?['subclassId']:[]),
+  ...landSelectionFields.filter(field=>Object.hasOwn(value??{},field))];
+ if(!exact(value,accepted)||value.version!==1||!id(value.mutationId)||!id(value.characterId)||
    !Number.isSafeInteger(value.expectedRevision)||value.expectedRevision<0||
    typeof value.classKey!=='string'||value.classKey.trim()!==value.classKey||
-   !bounded(value.classKey.length,1,120)||value.reviewedManually!==true) {
+   !bounded(value.classKey.length,1,120)||value.reviewedManually!==true||
+   withSpecialty&&!isArtificerSpecialtyId(value.subclassId)&&!isNativeSubclassId(value.subclassId)) {
   throw new AppError(422,'Подтверди выбранную ступень и ручную сверку остальных классовых эффектов');
  }
  const {version,mutationId,expectedRevision,characterId,classKey,reviewedManually}=value;
  return {version,mutationId,expectedRevision,characterId,classKey,
   hitPoints:validateMulticlassHitPoints(value.hitPoints),choice:validateChoice(value.choice),reviewedManually,
-  ...(withBook?{bookSelections:readWizardBookSelections(value.bookSelections)}:{})};
+  ...readLevelSpellSelections(value),...(withSpecialty?{subclassId:value.subclassId}:{}),...readNativeLandChoice(value)};
 }
 
 export function multiclassLevelHitPoints(state,hitPoints,plan) {
@@ -58,16 +67,19 @@ export function multiclassLevelHitPoints(state,hitPoints,plan) {
  return validateState({...state,maxHp});
 }
 
-export function buildMulticlassRaise(current,request,graph,lookup) {
+export function buildMulticlassRaise(current,request,graph,lookup,previewLookup) {
  if(current.advancement&&!firstReviewedEntry(graph))throw new AppError(409,'Сначала перенеси наследуемую историю класса в совместимый режим повышения');
- const {classKey,hitPoints,choice}=request;
+ const {classKey,hitPoints,choice,subclassId}=request;
+ const land=readNativeLandChoice(request);
  const row=graph.classes.find(candidate=>candidate.key===classKey&&candidate.confirmed===1);
  if(!row||!Number.isSafeInteger(row.level))throw new AppError(409,'Выбранная строка класса требует сверки');
+ const specialty=chooseArtificerSpecialty(graph,row,isArtificerSpecialtyId(subclassId)?subclassId:undefined);
+ const native=chooseNativeSubclass(current,graph,{...row,level:row.level+1},isNativeSubclassId(subclassId)?subclassId:undefined);
  const plan=projectMulticlassPreview(current,{characterId:request.characterId,expectedRevision:request.expectedRevision,
-  selection:{kind:'raise',classKey}},()=>graph,{
+  selection:{kind:'raise',classKey,...(subclassId!==undefined?{subclassId}:{}),...land}},()=>graph,{
    hpMethod:hitPoints.kind==='roll'?'roll':'fixed',
    hpRoll:hitPoints.kind==='roll'?hitPoints.value:null,
-   abilityIncreases:choice.kind==='abilities'?choice.increases:null,
+   abilityIncreases:choice.kind==='abilities'?choice.increases:null,lookupSpell:previewLookup,
   }).plan;
 
  const canRecordManual=plan.mode==='manual'&&hitPoints.kind==='manual'&&choice.kind==='manual'&&
@@ -89,6 +101,8 @@ export function buildMulticlassRaise(current,request,graph,lookup) {
   heroBefore,heroAfter:heroBefore+1};
  const learning=request.bookSelections?prepareWizardLearning({current,graph,row,event,
   selection:request.bookSelections,bookChoice:plan.spellChoices?.bookChoice,lookup}):null;
+ const classLearning=request.spellSelections||request.spellReplacement?prepareClassLearning({current,graph,classId:row.classId,event,
+  selection:request.spellSelections,replacement:request.spellReplacement,lookup}):null;
  const abilities=plan.updatedAbilities??null;
  const changes=abilities?Object.keys(abilities).flatMap(ability=>{
   const before=current.characterStats.abilities[ability],after=abilities[ability];
@@ -99,10 +113,20 @@ export function buildMulticlassRaise(current,request,graph,lookup) {
  if(choice.kind==='feat'&&!plan.featChoice)warnings.push('feat-outside-class-step');
  if(isFeatAbilityBelowPrerequisite(feat?.catalogId,current.characterStats?.abilities))warnings.push('feat-ability-prerequisite');
  if(choice.kind==='manual'&&plan.featChoice)warnings.push('ability-choice-manual');
+ if(specialty&&!specialty.plan.selectedId)warnings.push(...specialty.plan.warnings);
+ if(land.landCantripId!==undefined&&
+   landCantripAlreadyKnown([...graph.spells,...(classLearning?.addSources??[])],classKey,land.landCantripId)){
+  warnings.push('land-cantrip-already-known');
+ }
  const review={hitPointMethod:hitPoints.kind,choice:choice.kind,
   agreedWithGm:choice.kind==='manual'?choice.agreedWithGm:choice.feat?.agreedWithGm??false,
   maximumBefore:oldMax,maximumAfter:maximum,abilityChanges:changes,warnings,
-  ...(learning?{book:learning.review}:{})};
+  ...(learning?{book:learning.review}:{}),...(classLearning?{classLearning:classLearning.review}:{}),
+  ...(specialty?.choice?{specialtyChoice:specialty.choice}:{}),
+  ...(native?.choice?{nativeSubclassChoice:native.choice}:{}),
+  ...(Object.keys(land).length?{nativeLandChoice:land}:{})};
+ const origin=specialty?.origin??native?.origin;
  return {state,characterSheet:{...current.characterSheet,level:event.heroAfter},
-  characterStats:abilities?{...current.characterStats,abilities}:null,event,review,feat,learning};
+  characterStats:abilities?{...current.characterStats,abilities}:null,event,review,feat,learning,classLearning,
+  newSubclass:origin?{...origin,eventKey:event.key}:null};
 }

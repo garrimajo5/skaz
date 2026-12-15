@@ -7,6 +7,9 @@ const SkazClassAdvancementTransport=(()=>{
  const boundedInteger=(value,minimum,maximum)=>Number.isSafeInteger(value)&&value>=minimum&&value<=maximum;
  const progressionStep=(step,minimum)=>boundedInteger(step?.before,minimum,19)&&step.after===step.before+1;
  const objectRecord=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+ const nativeSubclasses={'cleric-life':'cleric','druid-land':'druid','paladin-devotion':'paladin'};
+ const landFields=['landCantripId','landTerrainId'];
+ const isNativeSubclass=id=>typeof id==='string'&&Object.hasOwn(nativeSubclasses,id);
  function usableSpellPools(value) {
   return value===null||(
    Array.isArray(value?.shared?.slots)&&value.shared.slots.length===9&&
@@ -21,12 +24,118 @@ const SkazClassAdvancementTransport=(()=>{
   const circle=plan.spellcasting?.after?.classCircles?.wizard;
   return plan.classId==='wizard'&&choice.kind==='spellbook-spells'&&
    choice.id==='wizard:'+plan.classLevel.after+':spellbook-spells'&&
+   choice.count===(plan.classLevel.after===1?6:2)&&choice.required===true&&
    group?.scope==='srd51'&&boundedInteger(choice.maximumCircle,1,9)&&
    (circle===undefined||circle===choice.maximumCircle)&&
    boundedInteger(group.missing,0,1000)&&Array.isArray(group.options)&&
    group.options.every(row=>hasText(row?.catalogId)&&hasText(row.name?.ru)&&hasText(row.name?.en)&&
     boundedInteger(row.level,1,choice.maximumCircle)&&typeof row.alreadyInCabinet==='boolean')&&
    new Set(group.options.map(row=>row.catalogId)).size===group.options.length;
+ }
+
+ function usableClassSpellOptions(group,plan){
+  const scope=plan.classId==='artificer'?'artificer-2014':'srd51';
+  if(!usableChoice(group)||group.scope!==scope||
+    group.id!==plan.classId+':'+plan.classLevel.after+':'+group.kind||!boundedInteger(group.missing,0,1000))return false;
+  const cantrip=['cantrips','replace-cantrip'].includes(group.kind),minimum=cantrip?0:1;
+  const ownCircle=plan.classId==='warlock'?plan.spellcasting?.after?.pact?.circle:
+   plan.spellcasting?.after?.classCircles?.[plan.classId];
+  return boundedInteger(group.maximumCircle,minimum,cantrip?0:9)&&
+   (cantrip||ownCircle===undefined||group.maximumCircle===ownCircle)&&
+   Array.isArray(group.options)&&group.options.every(row=>hasText(row?.catalogId)&&hasText(row.name?.ru)&&
+    hasText(row.name?.en)&&boundedInteger(row.level,minimum,group.maximumCircle)&&typeof row.alreadyInCabinet==='boolean')&&
+   new Set(group.options.map(row=>row.catalogId)).size===group.options.length;
+ }
+
+ function usableLearningOptions(groups,plan){
+  if(groups===undefined)return true;
+  return Array.isArray(groups)&&groups.length>=1&&groups.length<=2&&
+   new Set(groups.map(group=>group?.kind)).size===groups.length&&groups.every(group=>
+    ['cantrips','known-spells'].includes(group?.kind)&&group.required&&usableClassSpellOptions(group,plan));
+ }
+
+ function usableReplacementOptions(group,plan){
+  if(group===undefined)return true;
+  const cantrip=plan.classId==='artificer';
+  return group?.kind===(cantrip?'replace-cantrip':'replace-known-spell')&&group.count===1&&group.required===false&&
+   usableClassSpellOptions(group,plan)&&Array.isArray(group.fromOptions)&&
+   group.fromOptions.every(row=>hasText(row?.catalogId)&&hasText(row.sourceKey)&&
+    hasText(row.name?.ru)&&hasText(row.name?.en)&&boundedInteger(row.level,cantrip?0:1,cantrip?0:9))&&
+   new Set(group.fromOptions.map(row=>row.catalogId)).size===group.fromOptions.length;
+ }
+
+ function usableArtificerPlan(value,classId,kind,requested){
+  if(value===undefined)return requested===undefined;
+  return classId==='artificer'&&kind==='raise'&&boundedInteger(value?.minimumLevel,1,20)&&
+   Array.isArray(value.options)&&value.options.length>0&&value.options.every(hasText)&&
+   new Set(value.options).size===value.options.length&&Array.isArray(value.warnings)&&
+   (value.currentId===null||value.options.includes(value.currentId))&&
+   value.selectedId===(requested??value.currentId)&&(value.selectedId===null||value.options.includes(value.selectedId));
+ }
+
+ function usablePreparedSubclassRows(review,eligible,confirmed){
+  if(!Array.isArray(review.grants)||!Array.isArray(review.unavailable))return false;
+  const rows=[...review.grants,...review.unavailable];
+  const eligibility=row=>hasText(row?.catalogId)&&eligible(row);
+  return boundedInteger(rows.length,1,10)&&new Set(rows.map(row=>row?.catalogId)).size===rows.length&&
+   review.grants.every(row=>eligibility(row)&&(hasText(row.sourceKey)||!confirmed&&row.sourceKey===undefined))&&
+   review.unavailable.every(row=>eligibility(row)&&hasText(row.reason));
+ }
+
+ function usableSpecialtySpells(review,classId,level,confirmed=false){
+  if(review===undefined)return true;
+  return classId==='artificer'&&hasText(review?.subclassId)&&review.subclassId.startsWith('artificer-')&&
+   usablePreparedSubclassRows(review,row=>boundedInteger(row.threshold,3,level)&&boundedInteger(row.level,1,5),confirmed);
+ }
+
+ function usableLegacySubclassSpells(review,classId,classLevel,kind){
+  if(review===undefined)return true;
+  const subclasses={druid:'druid-land',cleric:'cleric-life',paladin:'paladin-devotion'};
+  return kind==='raise'&&Object.hasOwn(subclasses,classId)&&review?.subclassId===subclasses[classId]&&
+   usablePreparedSubclassRows(review,row=>row.threshold===classLevel&&boundedInteger(row.level,1,9),true);
+ }
+
+ function usableNativeSubclassPlan(value,classId,requested,landChoice){
+  const explicitLand=landFields.some(field=>landChoice[field]!==undefined);
+  if(value===undefined)return requested===undefined&&!explicitLand;
+  const compatible=id=>isNativeSubclass(id)&&nativeSubclasses[id]===classId;
+  return boundedInteger(value?.minimumLevel,1,20)&&Array.isArray(value.options)&&value.options.length>0&&
+   new Set(value.options).size===value.options.length&&value.options.every(compatible)&&
+   (value.currentId===null||value.options.includes(value.currentId))&&
+   value.selectedId===(requested??value.currentId)&&(value.selectedId===null||value.options.includes(value.selectedId))&&
+   Array.isArray(value.warnings)&&value.warnings.every(hasText)&&
+   Array.isArray(value.proficiencies)&&value.proficiencies.every(hasText)&&
+   (value.land===undefined?!explicitLand:value.selectedId==='druid-land'&&usableLandPlan(value.land,landChoice));
+ }
+
+ function usableLandPlan(value,choice){
+  if(!objectRecord(value)||!Array.isArray(value.warnings)||!value.warnings.every(hasText))return false;
+  return [['landCantripId','cantrips'],['landTerrainId','terrains']].every(([field,list])=>
+   Array.isArray(value[list])&&value[list].length>0&&value[list].every(item=>hasText(item?.id))&&
+   (value[field]===null||value[list].some(item=>item.id===value[field]))&&
+   (choice[field]===undefined||value[field]===choice[field]));
+ }
+
+ function usableNativeLandCantrip(review,classId,level){
+  return review===undefined||classId==='druid'&&level>=2&&review?.subclassId==='druid-land'&&
+   usablePreparedSubclassRows(review,row=>row.threshold===2&&row.level===0,true)&&review.grants.length+review.unavailable.length===1;
+ }
+
+ function matchesLandChoice(receipt,request){
+  const fields=landFields.filter(field=>request[field]!==undefined);
+  return fields.length===0?receipt===undefined:objectRecord(receipt)&&Object.keys(receipt).length===fields.length&&
+   fields.every(field=>hasText(request[field])&&receipt[field]===request[field]);
+ }
+
+ function usableNativeSubclassSpells(review,classId,level){
+  if(review===undefined)return true;
+  return isNativeSubclass(review?.subclassId)&&nativeSubclasses[review.subclassId]===classId&&
+   usablePreparedSubclassRows(review,row=>boundedInteger(row.threshold,1,level)&&boundedInteger(row.level,1,9),true);
+ }
+
+ function matchesSubclassStep(value,requested){
+  return requested===undefined?value===undefined:value?.subclassId===requested&&
+   typeof value.newlyConfirmed==='boolean'&&Array.isArray(value.warnings)&&value.warnings.every(hasText);
  }
 
  function usableEntry(entry,classId) {
@@ -50,7 +159,8 @@ const SkazClassAdvancementTransport=(()=>{
    receipt.classId===request.classId&&receipt.classKey==='legacy-'+request.classId;
   if(kind==='confirm')return receipt?.version===1&&receipt.mutationId===request.mutationId&&
    receipt.firstClassId===request.firstClassId&&
-   receipt.firstClassKey===(request.firstClassId===null?null:'profile-'+request.firstClassId);
+   receipt.firstClassKey===(request.firstClassId===null?null:'profile-'+request.firstClassId)&&
+   matchesSubclassChoices(receipt.specialtyChoices,request.classes);
   if(receipt?.eventKey!==request.mutationId||!hasText(receipt.classKey)||
     !boundedInteger(receipt.classLevel,1,Number.MAX_SAFE_INTEGER)||
     !boundedInteger(receipt.characterLevel,receipt.classLevel,value.characterSheet.level))return false;
@@ -60,9 +170,54 @@ const SkazClassAdvancementTransport=(()=>{
     !boundedInteger(review.maximumBefore,1,999)||!boundedInteger(review.maximumAfter,1,999)||
     !Array.isArray(review.abilityChanges)||!Array.isArray(review.warnings))return false;
   const row=classes.find(candidate=>candidate?.key===receipt.classKey);
-  if(!row||!Number.isSafeInteger(row.level)||row.level<receipt.classLevel)return false;
-  if(kind==='raise')return receipt.classKey===request.classKey&&matchesBookReceipt(row,review.book,request.bookSelections);
-  return receipt.classLevel===1&&objectRecord(review.entry)&&row.classId===request.classId;
+  if(!row||!Number.isSafeInteger(row.level)||row.level<receipt.classLevel||
+    !matchesClassLearningReceipt(review.classLearning,request.spellSelections,request.spellReplacement,row.classId,
+      kind==='enter'&&receipt.characterLevel<=20&&request.bookSelections!==undefined)||
+    !matchesBookReceipt(row,review.book,request.bookSelections)||
+    !usableSpecialtySpells(review.specialtySpells,row.classId,receipt.classLevel,true)||
+    !usableLegacySubclassSpells(review.legacySubclassSpells,row.classId,receipt.classLevel,kind)||
+    !usableNativeSubclassSpells(review.nativeSubclassSpells,row.classId,receipt.classLevel)||
+    !usableNativeLandCantrip(review.nativeLandCantrip,row.classId,receipt.classLevel)||
+    !matchesLandChoice(review.nativeLandChoice,request)||review.nativeLandChoice!==undefined&&(kind!=='raise'||row.classId!=='druid'))return false;
+  const native=isNativeSubclass(request.subclassId)?request.subclassId:undefined;
+  const specialty=native===undefined?request.subclassId:undefined;
+  if(!matchesSubclassStep(review.nativeSubclassChoice,native)||
+    native!==undefined&&nativeSubclasses[native]!==row.classId||
+    !matchesSubclassStep(review.specialtyChoice,specialty)||
+    specialty!==undefined&&(kind!=='raise'||row.classId!=='artificer'))return false;
+  return kind==='raise'?receipt.classKey===request.classKey:
+   receipt.classLevel===1&&objectRecord(review.entry)&&row.classId===request.classId;
+ }
+
+ function matchesSubclassChoices(receipt,classes){
+  const submitted=(classes??[]).filter(row=>Object.hasOwn(row,'subclassId'));
+  if(!submitted.length)return receipt===undefined;
+  return Array.isArray(receipt)&&receipt.length===submitted.length&&submitted.every(({classId,subclassId})=>
+   receipt.some(row=>row?.classId===classId&&row.classKey==='profile-'+classId&&row.subclassId===subclassId));
+ }
+
+ function matchesClassLearningReceipt(groups,selections,replacement,classId,initialBook){
+  if(selections===undefined&&replacement===undefined&&!initialBook)return groups===undefined;
+  const replacementKind=classId==='artificer'?'replace-cantrip':'replace-known-spell';
+  const requested={...(selections??{}),...(replacement?{[replacementKind]:[replacement.newCatalogId]}:{})};
+  const kinds=Object.keys(requested);
+  return Array.isArray(groups)&&
+   (!initialBook||groups.some(group=>group?.kind==='cantrips'))&&
+   kinds.every(kind=>groups.some(group=>group?.kind===kind))&&
+   new Set(groups.map(group=>group?.kind)).size===groups.length&&groups.every(group=>{
+    if(!Array.isArray(group?.warnings)||!Array.isArray(group.choices))return false;
+    if(!Object.hasOwn(requested,group.kind))return ['cantrips','known-spells'].includes(group.kind)&&
+     group.choices.length===0&&group.warnings.includes('choice-count')&&group.replaces===undefined;
+    const expected=requested[group.kind];
+    if(!Array.isArray(expected)||group.choices.length!==expected.length)return false;
+    if(group.kind===replacementKind
+      ? group.replaces?.catalogId!==replacement?.catalogId||group.replaces?.sourceKey!==replacement?.sourceKey
+      : group.replaces!==undefined)return false;
+    const ids=new Set(group.choices.map(choice=>choice?.catalogId));
+    return ids.size===group.choices.length&&expected.every(id=>ids.has(id))&&
+     group.choices.every(choice=>hasText(choice.catalogId)&&hasText(choice.sourceKey)&&
+      boundedInteger(choice.level,0,9)&&typeof choice.reviewed==='boolean'&&Array.isArray(choice.warnings));
+   });
  }
 
  function matchesBookReceipt(row,book,selections) {
@@ -89,7 +244,12 @@ const SkazClassAdvancementTransport=(()=>{
         (spellChoices?.preparation===null||objectRecord(spellChoices?.preparation)&&
           objectRecord(spellChoices.preparation.before)&&objectRecord(spellChoices.preparation.after))&&
         (spellChoices.bookChoice===null||usableChoice(spellChoices.bookChoice))&&
-        usableBookOptions(spellChoices.bookOptions,spellChoices.bookChoice,plan))){
+        usableBookOptions(spellChoices.bookOptions,spellChoices.bookChoice,plan)&&
+        usableLearningOptions(spellChoices.learning,plan)&&usableReplacementOptions(spellChoices.replacement,plan)&&
+        usableSpecialtySpells(spellChoices.specialtySpells,plan.classId,classLevel.after)&&
+        usableLegacySubclassSpells(spellChoices.legacySubclassSpells,plan.classId,classLevel.after,kind)&&
+        usableNativeSubclassSpells(spellChoices.nativeSubclassSpells,plan.classId,classLevel.after)&&
+        usableNativeLandCantrip(spellChoices.nativeLandCantrip,plan.classId,classLevel.after))){
    return false;
   }
   return kind==='raise'?entry===null:usableEntry(entry,plan.classId);
@@ -143,20 +303,27 @@ const SkazClassAdvancementTransport=(()=>{
     }
     return value;
    },
-   async multiclassPlan(expectedRevision, selection) {
-    const {kind,classKey,classId} = selection ?? {};
+   async multiclassPlan(expectedRevision, selection, abilityIncreases=null) {
+    const {kind,classKey,classId,subclassId} = selection ?? {};
+    const landChoice=Object.fromEntries(landFields.filter(field=>selection?.[field]!==undefined).map(field=>[field,selection[field]]));
     if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0 ||
         !['raise','enter','manual'].includes(kind) ||
+        Object.values(landChoice).some(value=>kind!=='raise'||!hasText(value)) ||
+        (subclassId!==undefined&&(!hasText(subclassId)||kind==='manual'||
+          kind==='enter'&&(!isNativeSubclass(subclassId)||nativeSubclasses[subclassId]!==classId))) ||
         (kind === 'raise' && (!hasText(classKey) || classId !== undefined)) ||
         (kind === 'enter' && (!hasText(classId) || classKey !== undefined)) ||
-        (kind === 'manual' && (classKey !== undefined || classId !== undefined))) {
+        (kind === 'manual' && (classKey !== undefined || classId !== undefined)) ||
+        (abilityIncreases!==null&&(kind!=='raise'||!objectRecord(abilityIncreases)))) {
      throw Error('Выбери один вариант повышения для текущей версии героя.');
     }
 
     const order = ++latestMulticlassRequest;
+    const serialized=abilityIncreases===null?undefined:JSON.stringify(abilityIncreases);
     const params = new URLSearchParams({version:'1', characterId:scope.characterId,
      expectedRevision:String(expectedRevision), kind,
-     ...(kind === 'raise' ? {classKey} : kind === 'enter' ? {classId} : {})});
+     ...(kind === 'raise' ? {classKey} : kind === 'enter' ? {classId} : {}),
+     ...(serialized!==undefined?{abilityIncreases:serialized}:{}),...(subclassId!==undefined?{subclassId}:{}),...landChoice});
     const stillLatest = () => {
      if (order !== latestMulticlassRequest) {
       throw Object.assign(Error('Вариант повышения изменился.'), {superseded:true});
@@ -173,15 +340,35 @@ const SkazClassAdvancementTransport=(()=>{
     stillLatest();
     const {plan,selection:echo} = value;
     if (value.version !== 1 || value.characterId !== scope.characterId || value.revision !== expectedRevision ||
-        echo?.kind !== kind || echo.classKey !== classKey || echo.classId !== classId) {
+        echo?.kind !== kind || echo.classKey !== classKey || echo.classId !== classId||echo.subclassId!==subclassId||
+        landFields.some(field=>echo[field]!==landChoice[field])||JSON.stringify(value.abilityIncreases)!==serialized) {
+     throw Error(incompletePlanMessage);
+    }
+    const native=isNativeSubclass(subclassId)?subclassId:undefined;
+    if(!usableArtificerPlan(plan?.artificerSpecialty,plan?.classId,kind,native===undefined?subclassId:undefined)||
+      !usableNativeSubclassPlan(plan?.nativeSubclass,plan?.classId,native,landChoice)){
      throw Error(incompletePlanMessage);
     }
     if (plan?.mode === 'manual' && hasText(plan.reason)) {
      if(plan.entry!==undefined&&(kind!=='enter'||!usableEntry(plan.entry,classId)))throw Error(incompletePlanMessage);
-     if(plan.spellChoices!==undefined&&(kind!=='raise'||plan.classKey!==classKey||plan.classId!=='wizard'||
-       plan.reason!=='constitution-unconfirmed'||!progressionStep(plan.classLevel,1)||
-       !usableChoice(plan.spellChoices.bookChoice)||!usableBookOptions(
-        plan.spellChoices.bookOptions,plan.spellChoices.bookChoice,plan)))throw Error(incompletePlanMessage);
+     if(plan.spellChoices!==undefined){
+      if(!objectRecord(plan.spellChoices))throw Error(incompletePlanMessage);
+      const {preparation,bookChoice,bookOptions,learning,replacement,specialtySpells,legacySubclassSpells,
+       nativeSubclassSpells,nativeLandCantrip}=plan.spellChoices;
+      const matchesClass=kind==='raise'?plan.classKey===classKey&&hasText(plan.classId):
+       kind==='enter'&&plan.classKey===null&&plan.classId===classId;
+      if(!matchesClass||plan.reason!=='constitution-unconfirmed'||
+        !progressionStep(plan.classLevel,kind==='enter'?0:1)||kind==='enter'&&plan.classLevel.before!==0||
+        preparation!==null||!(bookChoice===null||usableChoice(bookChoice))||
+        !usableBookOptions(bookOptions,bookChoice,plan)||!usableLearningOptions(learning,plan)||
+        !usableReplacementOptions(replacement,plan)||!usableSpecialtySpells(specialtySpells,plan.classId,plan.classLevel.after)||
+        !usableLegacySubclassSpells(legacySubclassSpells,plan.classId,plan.classLevel.after,kind)||
+        !usableNativeSubclassSpells(nativeSubclassSpells,plan.classId,plan.classLevel.after)||
+        !usableNativeLandCantrip(nativeLandCantrip,plan.classId,plan.classLevel.after)||
+        !(bookChoice||learning?.length||replacement||specialtySpells||legacySubclassSpells||nativeSubclassSpells||nativeLandCantrip)){
+        throw Error(incompletePlanMessage);
+      }
+     }
      return value;
     }
 

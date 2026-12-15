@@ -1,19 +1,26 @@
 import {isDeepStrictEqual} from 'node:util';
 import {AppError} from './state.mjs';
-import {isReviewedCatalogEntry} from './catalog.mjs';
+import {isReviewedBaseClassSpell,isReviewedCatalogEntry} from './catalog.mjs';
 import {classPreparationFacts,classPreparesSpells} from './multiclass-spellcasting.mjs';
 import {confirmedClassRows} from './multiclass-preview.mjs';
+import {isArtificerSpecialtyId} from './multiclass-subclasses.mjs';
+import {reconciledSpecialtySourceKey,specialtySupportsSpell} from './class-artificer-specialty-spells.mjs';
+import {legacySubclassSupportsSpell,multiclassSpellSources} from './multiclass-spell-sources.mjs';
+import {reconciledLegacySubclassKey} from './multiclass-subclass-progression.mjs';
 
 const fields=['version','mutationId','characterId','expectedRevision','catalogId','classKey','sourceKey','state'];
 const id=value=>typeof value==='string'&&/^[a-zA-Z0-9-]{8,80}$/u.test(value);
 const key=value=>typeof value==='string'&&value.length<=120&&value.trim().length>0;
 const states=['known','prepared','always-prepared','book'];
+const listWarning='class-list-unconfirmed';
 const warningCodes=['spell-card-unconfirmed','class-spellcasting-unconfirmed','book-requires-manual-review',
- 'above-own-class-circle','prepared-limit-exceeded'];
+ 'above-own-class-circle','prepared-limit-exceeded',listWarning];
 const exact=(value,fields)=>value&&typeof value==='object'&&!Array.isArray(value)&&
  Object.keys(value).length===fields.length&&fields.every(field=>Object.hasOwn(value,field));
 const decisionKey=(catalogId,sourceKey)=>JSON.stringify([catalogId,sourceKey]);
 const validNote=note=>typeof note==='string'&&note.length<=200&&!/[\u0000-\u001f\u007f]/u.test(note);
+
+export const usesSpellListAgreements=rows=>rows?.some(row=>row.agreement.scope.codes.includes(listWarning))===true;
 
 export function normalizeMulticlassSpellAgreements(rows,sources) {
  if(!Array.isArray(rows)||!rows.length||rows.length>3000)throw new Error('Invalid spell agreements');
@@ -35,7 +42,10 @@ export function normalizeMulticlassSpellAgreements(rows,sources) {
   if((above?!(scope.spellLevel>scope.circle&&scope.circle!==null):scope.circle!==null)||
     (exceeds?!(scope.prepared?.limit>=1&&scope.prepared.count>scope.prepared.limit):scope.prepared!==null)||
     scope.codes.includes('spell-card-unconfirmed')!==(scope.spellLevel===null)||
-    scope.codes.includes('book-requires-manual-review')&&scope.state!=='book')throw new Error('Invalid spell agreement conditions');
+    scope.codes.includes('book-requires-manual-review')&&scope.state!=='book'||
+    scope.codes.includes(listWarning)&&(scope.state!=='prepared'||!Number.isSafeInteger(scope.spellLevel)||scope.spellLevel<1)){
+   throw new Error('Invalid spell agreement conditions');
+  }
   seen.add(key);
   return {catalogId,sourceKey,agreement:{note:agreement.note,
    scope:{...scope,prepared:scope.prepared?{limit:scope.prepared.limit,count:scope.prepared.count}:null,
@@ -47,24 +57,32 @@ export function normalizeMulticlassSpellAgreements(rows,sources) {
 }
 
 export function validateMulticlassSpellSettings(input) {
- const withAgreement=Object.hasOwn(input??{},'agreement');
- const keys=withAgreement?[...fields,'agreement']:fields;
+ const withAgreement=Object.hasOwn(input??{},'agreement'),withSpecialty=Object.hasOwn(input??{},'specialtyId');
+ const withLegacyStep=Object.hasOwn(input??{},'legacySubclassEventKey');
+ const keys=[...fields,...(withAgreement?['agreement']:[]),...(withSpecialty?['specialtyId']:[]),
+  ...(withLegacyStep?['legacySubclassEventKey']:[])];
  if(!exact(input,keys)||input.version!==1||!id(input.characterId)||!id(input.mutationId)||
    !Number.isSafeInteger(input.expectedRevision)||input.expectedRevision<0||
    typeof input.catalogId!=='string'||!/^[a-z0-9][a-z0-9:._-]{2,119}$/u.test(input.catalogId)||!key(input.classKey)||
-   !(input.sourceKey===null||key(input.sourceKey))||!(states.includes(input.state)||input.state===null&&input.sourceKey!==null)) {
+   !(input.sourceKey===null||key(input.sourceKey))||!(states.includes(input.state)||input.state===null&&input.sourceKey!==null)||
+   withSpecialty&&(input.state!=='always-prepared'||input.sourceKey!==null||!isArtificerSpecialtyId(input.specialtyId))||
+   withLegacyStep&&(withSpecialty||input.state!=='always-prepared'||input.sourceKey!==null||!id(input.legacySubclassEventKey))) {
   throw new AppError(422,'Выбери класс, заклинание и его статус');
  }
  if(withAgreement&&input.agreement!==null&&
    (input.state===null||!exact(input.agreement,['note'])||!validNote(input.agreement.note))) {
   throw new AppError(422,'Запиши согласование мастера и пояснение до 200 символов');
  }
- return {...Object.fromEntries(fields.map(field=>[field,input[field]])),
+ return {...Object.fromEntries(fields.map(field=>[field,input[field]])),...(withSpecialty?{specialtyId:input.specialtyId}:{}),
+  ...(withLegacyStep?{legacySubclassEventKey:input.legacySubclassEventKey}:{}),
   ...(withAgreement?{agreement:input.agreement===null?null:{note:input.agreement.note.trim()}}:{})};
 }
 
 export function classSpellSourceKey(settings) {
- return settings.sourceKey??'source-'+settings.mutationId;
+ if(settings.sourceKey!==null)return settings.sourceKey;
+ if(settings.specialtyId)return reconciledSpecialtySourceKey(settings.specialtyId);
+ if(settings.legacySubclassEventKey)return reconciledLegacySubclassKey(settings.legacySubclassEventKey);
+ return 'source-'+settings.mutationId;
 }
 
 export function checkMulticlassSpellSettings(snapshot,graph,settings) {
@@ -84,8 +102,15 @@ export function checkMulticlassSpellSettings(snapshot,graph,settings) {
  if(!existing&&graph.spells.length>=3000)throw new AppError(409,'В истории уже 3000 источников заклинаний');
 }
 
+export function classPreparationListWarning(snapshot,graph,{catalogId,classKey,state},classId,spellLevel){
+ if(state!=='prepared'||!Number.isSafeInteger(spellLevel)||spellLevel<1||!classPreparesSpells(classId)||
+   isReviewedBaseClassSpell(classId,catalogId)||specialtySupportsSpell(graph,classKey,catalogId))return null;
+
+ return legacySubclassSupportsSpell(snapshot,graph,classKey,catalogId)?null:listWarning;
+}
+
 export function projectClassSpellSettings(snapshot,graph) {
- const sources=graph.spells;
+ const sources=multiclassSpellSources(snapshot,graph);
  const savedIds=new Set(sources.map(row=>row.catalogId));
  const checked=new Map(snapshot.spellbook.filter(row=>savedIds.has(row.catalogId)&&isReviewedCatalogEntry(row.entry))
   .map(row=>[row.catalogId,row.entry.spell.level]));
@@ -106,6 +131,8 @@ export function projectClassSpellSettings(snapshot,graph) {
   if(state==='book'&&own&&own.classId!=='wizard')codes.push('book-requires-manual-review');
   if(own&&spellLevel>own.circle)codes.push('above-own-class-circle');
   if(state==='prepared'&&spellLevel>0&&own?.totals.overLimit>0)codes.push('prepared-limit-exceeded');
+  const listWarning=classPreparationListWarning(snapshot,graph,{catalogId,classKey,state},own?.classId,spellLevel);
+  if(listWarning)codes.push(listWarning);
   const prepared=codes.includes('prepared-limit-exceeded')?{limit:own.totals.limit,count:own.totals.ordinaryPrepared}:null;
   const circle=codes.includes('above-own-class-circle')?own.circle:null;
   scopes.set(decisionKey(catalogId,sourceKey),{classKey,state,spellLevel:spellLevel??null,circle,prepared,codes});
