@@ -1,0 +1,92 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-elro-second-request",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Второе поручение Элро в Пейлбанке",
+        "en": "Elro’s Second Request at Palebank"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#JollyDwarf",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), Jolly Dwarf · Development and Character Advancement, открытые правила сверены 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя."
+      },
+      "text": "Когда герои приносят треснувший флакон, Элро выдаёт обещанные за расследование 100 зм. На следующее утро он сообщает, что вся семья Ирвена заболела. Из старых записей Элро узнал о противоядии, которое эйорианцы хранили в золотых флаконах. Он предлагает за 200 зм отправиться на Эйселкросс и поискать лекарство там, где Ургон нашёл заражённые флаконы. Если герои берутся за дело, у них есть день на подготовку. Элро ждёт у деревенской пристани. По сценарию перед отплытием герои достигают 2-го уровня.",
+      "links": [
+        "legacy:2014:mechanic:wildemount-frozen-sick-frigid-woe",
+        "legacy:2014:mechanic:wildemount-frozen-sick-remorhaz-voyage",
+        "legacy:2014:mechanic:wildemount-frozen-sick-conclusion"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "100 зм после отчёта о флаконе. За поиски лекарства обещаны 200 зм.",
+          "День на подготовку. По сценарию 2-й уровень наступает до отплытия."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-remorhaz-voyage",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Плавание «Реморхаза» до Сиринлии",
+        "en": "Voyage of the Remorhaz to Syrinlya"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#VoyageoftheRemorhaz",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), Traveling to Eiselcross · Voyage of the Remorhaz, открытые правила сверены 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя."
+      },
+      "text": "Элро договаривается со Стеклянными Клинками о месте на их паруснике «Реморхаз». Путь до Сиринлии на острове Форен занимает девять дней. Морские встречи и непогода остаются выбором ведущего. Для путешествия по Эйселкроссу пригодится одежда от сильного холода. По прибытии Морго Делвур может указать, где найти Орво Мустава, спутника Ургона по экспедициям, и Покупателя. Элро просит взять столько лекарства, сколько нужно самим героям, а остальное передать Покупателю для отправки в Пейлбанк.",
+      "links": [
+        "srd51:2014:monster:werebear",
+        "legacy:2014:mechanic:wildemount-frozen-sick-buyer-stone-chest",
+        "legacy:2014:mechanic:wildemount-frozen-sick-frigid-woe"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Девять дней морем. Встречи по пути необязательны.",
+          "Орво помогает найти след экспедиции. Покупатель принимает остаток лекарства."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-buyer-stone-chest",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Каменный сундук Покупателя в Сиринлии",
+        "en": "The Buyer’s Stone Chest in Syrinlya"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#TheBuyer",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), The Buyer · Stone Chest, открытые правила сверены 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытому тексту издателя."
+      },
+      "text": "В юрте Покупателя стоит каменный сундук. «Обнаружение магии» показывает ауру школы вызова. Покупатель может перенести предмет, положенный внутрь, в тайное место в Утодурне или Пейлбанке. Эти места известны властям соответствующих поселений. Для отправки противоядия Элро нужно договориться с Покупателем. Описанный способ переноса применяется к предметам.",
+      "links": [
+        "srd51:2014:spell:detect-magic",
+        "srd51:2014:monster:mage",
+        "legacy:2014:mechanic:wildemount-frozen-sick-conclusion"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Аура школы вызова.",
+          "Покупатель отправляет положенный в сундук предмет в Утодурн или Пейлбанк."
+        ]
+      }
+    }
+  ]
+}
