@@ -326,6 +326,31 @@ test('Artillerist manual and standard previews validate the shared specialty fac
  f.api.destroy();
 });
 
+test('Artificer specialty selection is part of the preview and write receipt',async()=>{
+ const subclassId='artificer-artillerist',selection={...multiclassRaise,subclassId};
+ const reply=multiclassReply(selection);
+ reply.plan.classId='artificer';
+ reply.plan.artificerSpecialty={minimumLevel:3,currentId:null,selectedId:subclassId,options:[subclassId],warnings:[]};
+ const f=fixture(async()=>Response.json(reply));
+ assert.deepEqual(await f.api.multiclassPlan(q.expectedRevision,selection),reply);
+ reply.selection={...selection,subclassId:'artificer-armorer'};
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,selection),/полный план/);
+ f.api.destroy();
+
+ const eventKey=q.mutationId,classKey=multiclassRaise.classKey;
+ const confirmation={eventKey,classKey,classLevel:3,characterLevel:8,
+  review:{hitPointMethod:'fixed',choice:'manual',maximumBefore:38,maximumAfter:42,agreedWithGm:false,abilityChanges:[],warnings:[],
+   specialtyChoice:{subclassId,newlyConfirmed:true,warnings:[]}}};
+ const result={...saved(),characterSheet:{level:8},multiclassProfile:{classes:[{key:classKey,classId:'artificer',level:3}]},
+  multiclassRaise:confirmation};
+ const g=fixture(async()=>Response.json(result));
+ const input=JSON.stringify({...q,version:1,classKey,subclassId});
+ assert.equal((await g.api.sendMulticlass(input,'raise')).multiclassRaise.review.specialtyChoice.subclassId,subclassId);
+ confirmation.review.specialtyChoice.subclassId='artificer-armorer';
+ await assert.rejects(g.api.sendMulticlass(input,'raise'),/Повтори ту же команду/);
+ g.api.destroy();
+});
+
 test('Wizard book receipt must confirm the complete requested selection',async()=>{
  const catalogId='srd51:2014:spell:shield',classKey='profile-wizard';
  const input=JSON.stringify({...q,version:1,classKey,bookSelections:[catalogId]});

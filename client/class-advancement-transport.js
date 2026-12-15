@@ -61,14 +61,23 @@ const SkazClassAdvancementTransport=(()=>{
    new Set(group.fromOptions.map(row=>row.catalogId)).size===group.fromOptions.length;
  }
 
- function usableSpecialtySpells(review,classId,level){
+ function usableArtificerPlan(value,classId,kind,requested){
+  if(value===undefined)return requested===undefined;
+  return classId==='artificer'&&kind==='raise'&&boundedInteger(value?.minimumLevel,1,20)&&
+   Array.isArray(value.options)&&value.options.length>0&&value.options.every(hasText)&&
+   new Set(value.options).size===value.options.length&&Array.isArray(value.warnings)&&
+   (value.currentId===null||value.options.includes(value.currentId))&&
+   value.selectedId===(requested??value.currentId)&&(value.selectedId===null||value.options.includes(value.selectedId));
+ }
+
+ function usableSpecialtySpells(review,classId,level,confirmed=false){
   if(review===undefined)return true;
   if(classId!=='artificer'||review?.subclassId!=='artificer-artillerist'||
     !Array.isArray(review.grants)||!Array.isArray(review.unavailable))return false;
   const rows=[...review.grants,...review.unavailable];
   const eligibility=row=>hasText(row?.catalogId)&&boundedInteger(row.threshold,3,level)&&boundedInteger(row.level,1,5);
   return boundedInteger(rows.length,1,10)&&new Set(rows.map(row=>row?.catalogId)).size===rows.length&&
-   review.grants.every(row=>eligibility(row)&&hasText(row.sourceKey))&&
+   review.grants.every(row=>eligibility(row)&&(hasText(row.sourceKey)||!confirmed&&row.sourceKey===undefined))&&
    review.unavailable.every(row=>eligibility(row)&&hasText(row.reason));
  }
 
@@ -108,8 +117,13 @@ const SkazClassAdvancementTransport=(()=>{
     !matchesClassLearningReceipt(review.classLearning,request.spellSelections,request.spellReplacement,row.classId,
       kind==='enter'&&receipt.characterLevel<=20&&request.bookSelections!==undefined)||
     !matchesBookReceipt(row,review.book,request.bookSelections)||
-    !usableSpecialtySpells(review.specialtySpells,row.classId,receipt.classLevel))return false;
-  if(kind==='raise')return receipt.classKey===request.classKey;
+    !usableSpecialtySpells(review.specialtySpells,row.classId,receipt.classLevel,true))return false;
+  if(kind==='raise'){
+   const specialty=review.specialtyChoice;
+   return receipt.classKey===request.classKey&&(request.subclassId===undefined?specialty===undefined:
+    row.classId==='artificer'&&specialty?.subclassId===request.subclassId&&
+    typeof specialty.newlyConfirmed==='boolean'&&Array.isArray(specialty.warnings));
+  }
   return receipt.classLevel===1&&objectRecord(review.entry)&&row.classId===request.classId;
  }
 
@@ -225,9 +239,10 @@ const SkazClassAdvancementTransport=(()=>{
     return value;
    },
    async multiclassPlan(expectedRevision, selection, abilityIncreases=null) {
-    const {kind,classKey,classId} = selection ?? {};
+    const {kind,classKey,classId,subclassId} = selection ?? {};
     if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0 ||
         !['raise','enter','manual'].includes(kind) ||
+        (subclassId!==undefined&&(kind!=='raise'||!hasText(subclassId))) ||
         (kind === 'raise' && (!hasText(classKey) || classId !== undefined)) ||
         (kind === 'enter' && (!hasText(classId) || classKey !== undefined)) ||
         (kind === 'manual' && (classKey !== undefined || classId !== undefined)) ||
@@ -240,7 +255,7 @@ const SkazClassAdvancementTransport=(()=>{
     const params = new URLSearchParams({version:'1', characterId:scope.characterId,
      expectedRevision:String(expectedRevision), kind,
      ...(kind === 'raise' ? {classKey} : kind === 'enter' ? {classId} : {}),
-     ...(serialized!==undefined?{abilityIncreases:serialized}:{})});
+     ...(serialized!==undefined?{abilityIncreases:serialized}:{}),...(subclassId!==undefined?{subclassId}:{})});
     const stillLatest = () => {
      if (order !== latestMulticlassRequest) {
       throw Object.assign(Error('Вариант повышения изменился.'), {superseded:true});
@@ -257,8 +272,11 @@ const SkazClassAdvancementTransport=(()=>{
     stillLatest();
     const {plan,selection:echo} = value;
     if (value.version !== 1 || value.characterId !== scope.characterId || value.revision !== expectedRevision ||
-        echo?.kind !== kind || echo.classKey !== classKey || echo.classId !== classId||
+        echo?.kind !== kind || echo.classKey !== classKey || echo.classId !== classId||echo.subclassId!==subclassId||
         JSON.stringify(value.abilityIncreases)!==serialized) {
+     throw Error(incompletePlanMessage);
+    }
+    if(!usableArtificerPlan(plan?.artificerSpecialty,plan?.classId,kind,subclassId)){
      throw Error(incompletePlanMessage);
     }
     if (plan?.mode === 'manual' && hasText(plan.reason)) {

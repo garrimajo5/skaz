@@ -13,6 +13,10 @@ export function hasMulticlassSpellAgreementSchema(db) {
  return !!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='multiclass_spell_agreements'").get();
 }
 
+export function hasMulticlassSpecialtySchema(db) {
+ return !!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='multiclass_subclass_steps'").get();
+}
+
 export function hasArcaneRecoverySchema(db) {
  return !!db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='multiclass_arcane_recoveries'").get();
 }
@@ -55,6 +59,12 @@ export function setupMulticlassProfiles(db) {
      FOREIGN KEY(character_id,class_key) REFERENCES multiclass_classes(character_id,class_key),
      CHECK(class_before>=0 AND class_after=class_before+1),
      CHECK(hero_before>=1 AND hero_after=hero_before+1)
+   ) STRICT;
+   CREATE TABLE IF NOT EXISTS multiclass_subclass_steps (
+     character_id TEXT NOT NULL, class_key TEXT NOT NULL, event_key TEXT NOT NULL,
+     PRIMARY KEY(character_id,class_key),
+     FOREIGN KEY(character_id,class_key) REFERENCES multiclass_subclasses(character_id,class_key) ON DELETE CASCADE,
+     FOREIGN KEY(character_id,event_key) REFERENCES multiclass_events(character_id,event_key)
    ) STRICT;
    CREATE TABLE IF NOT EXISTS multiclass_event_reviews (
      character_id TEXT NOT NULL, event_key TEXT NOT NULL,
@@ -110,7 +120,11 @@ export function hasMulticlassProfile(db,characterId) {
 
 export function readMulticlassGraph(db,characterId) {
  const all=sql=>db.prepare(sql).all(characterId).map(row=>({...row}));
- const subclasses=all('SELECT class_key AS classKey,subclass_id AS subclassId,origin FROM multiclass_subclasses WHERE character_id=? ORDER BY class_key');
+ const specialtySteps=hasMulticlassSpecialtySchema(db)?
+  new Map(all('SELECT class_key AS classKey,event_key AS eventKey FROM multiclass_subclass_steps WHERE character_id=?')
+   .map(row=>[row.classKey,row.eventKey])):new Map();
+ const subclasses=all('SELECT class_key AS classKey,subclass_id AS subclassId,origin FROM multiclass_subclasses WHERE character_id=? ORDER BY class_key')
+  .map(row=>specialtySteps.has(row.classKey)?{...row,eventKey:specialtySteps.get(row.classKey)}:row);
  const slotBindings=all('SELECT pool,circle,counter_id AS counterId FROM multiclass_slot_bindings WHERE character_id=? ORDER BY pool,circle');
  const [origin]=all('SELECT first_class_key AS classKey FROM multiclass_origin WHERE character_id=?');
  const spellAgreements=hasMulticlassSpellAgreementSchema(db)?
@@ -172,6 +186,7 @@ export function writeMulticlassGraph(db,characterId,graph) {
  for(const row of graph.events){
   events.run(characterId,row.key,row.classKey,row.classBefore,row.classAfter,row.heroBefore,row.heroAfter);
  }
+ for(const row of graph.subclasses??[])if(row.eventKey)writeSpecialtyStep(db,characterId,row);
  for(const row of graph.feats)feats.run(characterId,row.eventKey,JSON.stringify(row.origin));
  if(graph.eventReviews?.length) {
   const review=db.prepare('INSERT INTO multiclass_event_reviews VALUES (?,?,?)');
@@ -234,16 +249,23 @@ export function replaceMulticlassBaseline(db,characterId,graph) {
  writeMulticlassGraph(db,characterId,graph);
 }
 
+function writeSpecialtyStep(db,characterId,{classKey,eventKey}){
+ db.prepare('INSERT INTO multiclass_subclass_steps VALUES (?,?,?)').run(characterId,classKey,eventKey);
+}
+
 /** Persist a confirmed step in the same transaction as the character and receipt. */
-export function writeMulticlassRaise(db,characterId,event,review,feat,newClass=null) {
+export function writeMulticlassRaise(db,characterId,event,review,feat,newClass=null,newSubclass=null) {
  const result=newClass
   ? db.prepare('INSERT INTO multiclass_classes VALUES (?,?,?,?,?,?)')
     .run(characterId,newClass.key,newClass.classId,newClass.manualName,newClass.level,newClass.confirmed)
   : db.prepare('UPDATE multiclass_classes SET class_level=? WHERE character_id=? AND class_key=? AND class_level=? AND confirmed=1')
     .run(event.classAfter,characterId,event.classKey,event.classBefore);
  if(result.changes!==1)return false;
+ if(newSubclass)db.prepare('INSERT INTO multiclass_subclasses VALUES (?,?,?,?)')
+  .run(characterId,newSubclass.classKey,newSubclass.subclassId,newSubclass.origin);
  db.prepare('INSERT INTO multiclass_events VALUES (?,?,?,?,?,?,?)')
   .run(characterId,event.key,event.classKey,event.classBefore,event.classAfter,event.heroBefore,event.heroAfter);
+ if(newSubclass)writeSpecialtyStep(db,characterId,newSubclass);
  db.prepare('INSERT INTO multiclass_event_reviews VALUES (?,?,?)').run(characterId,event.key,JSON.stringify(review));
  if(feat)db.prepare('INSERT INTO multiclass_feats VALUES (?,?,?)').run(characterId,event.key,JSON.stringify(feat));
  return true;
