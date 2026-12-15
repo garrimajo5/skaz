@@ -2744,6 +2744,16 @@ test('existing third-caster spell sources share school advice with the protected
  assert.equal(withStaleAgreement.schemaVersion,24);
  const restoredStale=view.importActive(mutation(view,{destination:'new-campaign',file:withStaleAgreement}));
  assert.equal(restoredStale.multiclassProfile.spellAgreements[0].applies,false);
+ const renewed=view.saveMulticlassSpellSource(mutation(view,{
+  ...settings(shield,rogue,{sourceKey,state:'prepared',agreement}),characterId:restoredStale.context.characterId,
+ }));
+ const newScope=renewed.multiclassProfile.spellAgreements[0].scope;
+ assert.deepEqual(newScope.codes,[schoolWarning]);
+ assert.equal(newScope.archetypeClassId,'rogue');
+ assert.equal(renewed.multiclassProfile.spellAgreements[0].applies,true);
+ const schoolOnly=view.exportActive('with-multiclass');
+ assert.equal(schoolOnly.schemaVersion,25);
+ assert.throws(()=>parseMulticlassTransfer({...schoolOnly,schemaVersion:24}),/require draft v25/);
 });
 
 test('archetype list advice follows the same source through study, editing, casting and transfer',async t=>{
@@ -2781,6 +2791,13 @@ test('archetype list advice follows the same source through study, editing, cast
  const fighterSource=knightSaved.multiclassSpellSource.sourceKey;
  assert.deepEqual(codes(knightSaved,healing,fighterSource),[list]);
  assert.deepEqual((await quote(healing,fighterSource)).sourceWarnings,[list]);
+ for(const state of ['prepared','always-prepared']){
+  const edited=await write(settings(healing,fighter,{sourceKey:fighterSource,state}));
+  assert.deepEqual(codes(edited,healing,fighterSource),[list]);
+  const cast=await quote(healing,fighterSource);
+  assert.equal(cast.plan.mode,'slots');
+  assert.deepEqual(cast.sourceWarnings,[list]);
+ }
  assert.equal((await quote(healing,clericSource)).sourceWarnings,undefined);
 
  const level=raiseRequest(view,{classKey:rogue,subclassId:'rogue-arcane-trickster',choice:{kind:'manual'},spellSelections:{
@@ -2823,6 +2840,7 @@ test('archetype list advice follows the same source through study, editing, cast
  const agreed=await write(request);
  assert.equal(agreed.multiclassProfile.spellAgreements[0].applies,true);
  assert.deepEqual(agreed.multiclassProfile.spellAgreements[0].scope.codes,[list,school]);
+ assert.equal(agreed.multiclassProfile.spellAgreements[0].scope.archetypeClassId,'rogue');
  assert.equal((await quote(healing,rogueHealing.sourceKey)).sourceWarningAccepted,true);
  assert.equal((await write(request)).replayed,true);
  assert.equal(marker(db).version,39);
@@ -2839,6 +2857,7 @@ test('archetype list advice follows the same source through study, editing, cast
  const older=structuredClone(file);
  older.schemaVersion=24;
  older.spellAgreements[0].agreement.scope.codes=[school];
+ delete older.spellAgreements[0].agreement.scope.archetypeClassId;
  const olderRestored=view.importActive(mutation(view,{destination:'new-campaign',file:older}));
  assert.equal(olderRestored.multiclassProfile.spellAgreements[0].applies,false);
  assert.deepEqual(codes(olderRestored,healing,rogueHealing.sourceKey),[list,school]);
@@ -2865,6 +2884,7 @@ test('manually known archetype cantrips can transfer a class-list agreement with
  assert.deepEqual(scope.codes,['class-list-unconfirmed']);
  assert.equal(scope.spellLevel,0);
  assert.equal(scope.school,undefined);
+ assert.equal(scope.archetypeClassId,'fighter');
  assert.equal(file.classGraph.eventReviews,undefined);
  const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
  const preview=view.multiclassCastPlan({version:1,characterId:restored.context.characterId,

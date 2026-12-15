@@ -1,7 +1,7 @@
 import {isDeepStrictEqual} from 'node:util';
 import {AppError} from './state.mjs';
 import {isReviewedCatalogEntry} from './catalog.mjs';
-import {classPreparationFacts,classPreparesSpells,isThirdCastingSubclass} from './multiclass-spellcasting.mjs';
+import {classPreparationFacts,classPreparesSpells,isOrdinaryClassSpellState,isThirdCastingSubclass} from './multiclass-spellcasting.mjs';
 import {archetypeSchoolWarning,classLearningListWarning,classListWarning,isThirdCaster,thirdCasterOriginScope} from './multiclass-class-learning.mjs';
 import {confirmedClassRows} from './multiclass-preview.mjs';
 import {isArtificerSpecialtyId} from './multiclass-subclasses.mjs';
@@ -22,25 +22,28 @@ const decisionKey=(catalogId,sourceKey)=>JSON.stringify([catalogId,sourceKey]);
 const validNote=note=>typeof note==='string'&&note.length<=200&&!/[\u0000-\u001f\u007f]/u.test(note);
 
 export const usesSpellListAgreements=rows=>rows?.some(({agreement:{scope}})=>
- scope.state==='prepared'&&scope.codes.includes(classListWarning))===true;
-export const usesArchetypeListAgreements=rows=>rows?.some(({agreement:{scope}})=>
- scope.state==='known'&&scope.codes.includes(classListWarning))===true;
+ !Object.hasOwn(scope,'archetypeClassId')&&scope.codes.includes(classListWarning))===true;
+export const usesArchetypeSourceAgreements=rows=>rows?.some(({agreement:{scope}})=>
+ Object.hasOwn(scope,'archetypeClassId'))===true;
 export const usesArchetypeSchoolAgreements=rows=>rows?.some(row=>row.agreement.scope.codes.some(code=>schoolWarnings.includes(code)))===true;
 
 function validSchoolScope(scope,classId){
  const codes=scope.codes.filter(code=>schoolWarnings.includes(code));
  if(!codes.length)return !Object.hasOwn(scope,'school');
  const school=scope.school;
- return codes.length===1&&scope.state==='known'&&scope.spellLevel>0&&
+ return codes.length===1&&(scope.state==='known'||Object.hasOwn(scope,'archetypeClassId'))&&scope.spellLevel>0&&
   exact(school,['classId','spellSchool','origin'])&&school.classId===classId&&
   ['restricted','unconfirmed'].includes(school.origin)&&
   archetypeSchoolWarning(school.classId,school.spellSchool,school.origin)===codes[0];
 }
 
 function validClassListScope(scope,classId){
- if(!scope.codes.includes(classListWarning))return true;
- if(scope.state==='prepared')return scope.spellLevel>0;
- return scope.state==='known'&&isThirdCaster(classId)&&scope.spellLevel!==null;
+ const hasListWarning=scope.codes.includes(classListWarning);
+ if(Object.hasOwn(scope,'archetypeClassId')){
+  return scope.archetypeClassId===classId&&isThirdCaster(classId)&&isOrdinaryClassSpellState(scope.state)&&
+   scope.spellLevel!==null&&(hasListWarning||scope.state!=='known'&&scope.codes.some(code=>schoolWarnings.includes(code)));
+ }
+ return !hasListWarning||scope.state==='prepared'&&scope.spellLevel>0&&classPreparesSpells(classId);
 }
 
 export function normalizeMulticlassSpellAgreements(rows,{spells,classes}) {
@@ -52,7 +55,8 @@ export function normalizeMulticlassSpellAgreements(rows,{spells,classes}) {
   const key=decisionKey(catalogId,sourceKey),row=byKey.get(key);
   const scope=agreement?.scope;
   if(Object.keys(extra).length||!row||seen.has(key)||!exact(agreement,['note','scope'])||!validNote(agreement.note)||
-    !exact(scope,['classKey','state','spellLevel','circle','prepared','codes',...(Object.hasOwn(scope??{},'school')?['school']:[])])||
+    !exact(scope,['classKey','state','spellLevel','circle','prepared','codes',
+     ...['school','archetypeClassId'].filter(field=>Object.hasOwn(scope??{},field))])||
     scope.classKey!==row.classKey||!states.includes(scope.state)||
     ![scope.spellLevel,scope.circle].every(level=>level===null||Number.isSafeInteger(level)&&level>=0&&level<=9)||
     !(scope.prepared===null||exact(scope.prepared,['limit','count'])&&
@@ -138,17 +142,17 @@ export function classSpellSourceListReview(snapshot,graph,source,owner,card){
  const spellLevel=card.spell.level;
  const preparation=classPreparationListWarning(snapshot,graph,source,classId,spellLevel);
  if(preparation)return {codes:[preparation]};
- if(source.state!=='known'||level<3||!isThirdCastingSubclass(classId,subclassId))return null;
+ if(!isOrdinaryClassSpellState(source.state)||level<3||!isThirdCastingSubclass(classId,subclassId))return null;
 
  const list=classLearningListWarning(classId,source.catalogId);
  const codes=list?[list]:[];
- if(spellLevel===0)return codes.length?{codes}:null;
-
- const origin=thirdCasterOriginScope(graph,source.classKey,snapshot.characterSheet.level,source);
+ const origin=spellLevel>0?thirdCasterOriginScope(graph,source.classKey,snapshot.characterSheet.level,source):null;
  const spellSchool=card.spell.school;
- const school=archetypeSchoolWarning(classId,spellSchool,origin);
- if(!school)return codes.length?{codes}:null;
- return {codes:[...codes,school],school:{classId,spellSchool,origin}};
+ const school=origin&&archetypeSchoolWarning(classId,spellSchool,origin);
+ if(school)codes.push(school);
+ if(!codes.length)return null;
+ return {codes,...(school?{school:{classId,spellSchool,origin}}:{}),
+  ...(list||source.state!=='known'?{archetypeClassId:classId}:{})};
 }
 
 export function projectClassSpellSettings(snapshot,graph) {
@@ -178,7 +182,8 @@ export function projectClassSpellSettings(snapshot,graph) {
   const prepared=codes.includes('prepared-limit-exceeded')?{limit:own.totals.limit,count:own.totals.ordinaryPrepared}:null;
   const circle=codes.includes('above-own-class-circle')?own.circle:null;
   scopes.set(decisionKey(catalogId,sourceKey),{classKey,state,spellLevel:spellLevel??null,circle,prepared,codes,
-   ...(listReview?.school?{school:listReview.school}:{})});
+   ...(listReview?.school?{school:listReview.school}:{}),
+   ...(listReview?.archetypeClassId?{archetypeClassId:listReview.archetypeClassId}:{})});
   return codes.length?[{catalogId,sourceKey,codes}]:[];
  });
  const agreements=(graph.spellAgreements??[]).map(({catalogId,sourceKey,agreement})=>({

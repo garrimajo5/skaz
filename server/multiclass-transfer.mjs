@@ -11,7 +11,7 @@ import { validateSlotBindings } from './multiclass-profile-store.mjs';
 import { validateAdvancementSnapshot } from './class-advancement.mjs';
 import { firstReviewedEntry,isLegacyClassSplit,sheetForLegacyEvidence,validateLegacyEvidence } from './multiclass-legacy-evidence.mjs';
 import { readEntrySelections,recordEntryTraining } from './multiclass-entry.mjs';
-import { normalizeMulticlassSpellAgreements,usesArchetypeListAgreements,usesArchetypeSchoolAgreements,usesSpellListAgreements } from './multiclass-spell-settings.mjs';
+import { normalizeMulticlassSpellAgreements,usesArchetypeSchoolAgreements,usesArchetypeSourceAgreements,usesSpellListAgreements } from './multiclass-spell-settings.mjs';
 import { normalizeArcaneRecoveryHistory } from './multiclass-arcane-recovery.mjs';
 import { validateWizardLearningReview,wizardLearningWarnings,wizardLevelSourceKey } from './multiclass-wizard-learning.mjs';
 import { classLearnedSourceKey,usesThirdCasterCantripLearning,usesThirdCasterSpellLearning,validateClassLearningReview } from './multiclass-class-learning.mjs';
@@ -367,8 +367,8 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
  if([8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25].includes(file?.schemaVersion)) {
   const rawGraph=file.classGraph??{};
   const schoolAgreements=file.schemaVersion===24;
-  const archetypeListAgreements=file.schemaVersion===25;
-  const archetypeAgreements=schoolAgreements||archetypeListAgreements;
+  const archetypeSourceAgreements=file.schemaVersion===25;
+  const archetypeAgreements=schoolAgreements||archetypeSourceAgreements;
   const thirdCasterSpells=file.schemaVersion===23||archetypeAgreements&&usesThirdCasterSpellLearning(rawGraph);
   const thirdCasterCantrips=file.schemaVersion===22||thirdCasterSpells||archetypeAgreements&&usesThirdCasterCantripLearning(rawGraph);
   const fighterRogueChoices=file.schemaVersion===21||thirdCasterCantrips||archetypeAgreements&&usesReviewedFighterRogueChoices(rawGraph);
@@ -409,10 +409,10 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
   });
   const graph={...parsed.graph};
   if(hasAgreements)graph.spellAgreements=normalizeMulticlassSpellAgreements(file.spellAgreements,graph);
-  if(usesArchetypeListAgreements(graph.spellAgreements)!==archetypeListAgreements){
-   throw new Error('Archetype class-list agreements require draft v25');
+  if(usesArchetypeSourceAgreements(graph.spellAgreements)!==archetypeSourceAgreements){
+   throw new Error('Extended archetype source agreements require draft v25');
   }
-  if(!archetypeListAgreements&&usesArchetypeSchoolAgreements(graph.spellAgreements)!==schoolAgreements){
+  if(!archetypeSourceAgreements&&usesArchetypeSchoolAgreements(graph.spellAgreements)!==schoolAgreements){
    throw new Error('Archetype school agreements require draft v24');
   }
   if(!legacySubclassSteps&&!nativeSubclassSteps&&!naturalRecovery&&!archetypeAgreements&&
@@ -585,7 +585,7 @@ export function multiclassTransferPackage(game,graph) {
  const {spellAgreements,arcaneRecoveries,naturalRecoveries,...classGraph}=graph;
  const withLearning=graph.eventReviews?.some(({review})=>review.book);
  const withClassLearning=graph.eventReviews?.some(({review})=>reviewNeedsClassLearningFormat(review));
- const extendedVersion=usesArchetypeListAgreements(spellAgreements)?25:usesArchetypeSchoolAgreements(spellAgreements)?24:
+ const extendedVersion=usesArchetypeSourceAgreements(spellAgreements)?25:usesArchetypeSchoolAgreements(spellAgreements)?24:
   usesThirdCasterSpellLearning(graph)?23:usesThirdCasterCantripLearning(graph)?22:usesReviewedFighterRogueChoices(graph)?21:
   usesNativeNaturalRecovery(graph)||naturalRecoveries?.length?20:
   usesNativeUnderdark(graph)?19:usesNativeLandSteps(graph)?18:usesNativeSubclassSteps(graph)?17:usesLegacySubclassSteps(graph)?16:usesSpellListAgreements(spellAgreements)?15:usesExpandedSpecialtySpells(graph)?14:
