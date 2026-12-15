@@ -501,6 +501,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         persistAdvancement(db,change,request.mutationId,payload.characterId);
         if(graph) {
           const evidence=evidenceForLinkedLegacyRaise(current,change,payload,classKey);
+          validateMulticlassEventReview(evidence.review,evidence.feat);
           if(!writeMulticlassRaise(db,id,evidence.event,evidence.review,evidence.feat))throw new AppError(409,'Уровень класса изменился');
           if(evidence.subclass&&!graph.subclasses?.some(row=>row.classKey===classKey)) {
             db.prepare('INSERT INTO multiclass_subclasses VALUES (?,?,?,?)')
