@@ -1701,6 +1701,29 @@ test('removing a summon confirms the active ID and ignores an old confirmation a
  assert.equal(JSON.parse(h.memory.get(key('hero-a'))).summons.length,1);
 });
 
+test('a summon editor and its removal confirmation expire after a route round trip',async()=>{
+ const h=harness({environment:{render(){},routeVersion:1}});
+ const key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
+ const initial=JSON.stringify({round:0,selected:'a',summons:[{id:'a',name:'Искра',hp:3,maxHp:5}]});
+ h.memory.set(key,initial);
+ await h.click('play-summons');
+ assert.match(h.html(),/id="play-summon-dialog"[^>]*data-close-on-route-change/);
+ const form=h.get('play-summon-form');
+ form.elements={name:{value:'Огонёк'},hp:{value:'0'},maximum:{value:'6'}};
+ const oldSubmit=form.onsubmit;
+ h.get('play-summon-dialog').onclick({target:{closest:()=>({id:'play-remove-summon',dataset:{}})}});
+ assert.match(h.html(),/id="play-remove-summon-confirmation"[^>]*data-close-on-route-change/);
+ const oldRemove=h.get('play-confirm-remove-summon').onclick;
+ h.setPage('hero');
+ h.setRouteVersion(2);
+ h.setPage('play');
+ h.setRouteVersion(3);
+ oldSubmit({target:form,preventDefault(){}});
+ oldRemove();
+ assert.equal(h.cancelDialog(),false);
+ assert.equal(h.memory.get(key),initial);
+});
+
 test('button and native cancellation restore the same unsaved summon draft',async()=>{
  for(const useNativeCancel of [false,true]){
   const h=harness({environment:{render(){}}}),key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
