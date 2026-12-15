@@ -149,6 +149,12 @@ export function writeMulticlassGraph(db,characterId,graph) {
  for(const row of graph.spells)spells.run(characterId,row.catalogId,row.sourceKey,row.classKey,row.state);
 }
 
+export function replaceMulticlassBaseline(db,characterId,graph) {
+ db.prepare('DELETE FROM multiclass_origin WHERE character_id=?').run(characterId);
+ db.prepare('DELETE FROM multiclass_classes WHERE character_id=?').run(characterId);
+ writeMulticlassGraph(db,characterId,graph);
+}
+
 /** Persist a confirmed step in the same transaction as the character and receipt. */
 export function writeMulticlassRaise(db,characterId,event,review,feat,newClass=null) {
  const result=newClass

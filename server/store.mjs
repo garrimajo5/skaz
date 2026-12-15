@@ -10,7 +10,7 @@ import {spellLearningMode} from './spell-learning.mjs';
 import {boundSpellSlotCounterIds} from './class-progression.mjs';
 import {buildAdvancementChange,validateAdvancementCommand,validateAdvancementSnapshot,buildResourceBinding,validateResourceBindingCommand} from './class-advancement.mjs';
 import {checkAdvancementCompatibility,setupAdvancement,readAdvancement,persistAdvancement,markMulticlassStorage,writeAdvancementOrigin} from './class-advancement-store.mjs';
-import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassRaise,readMulticlassRaiseReceipt} from './multiclass-profile-store.mjs';
+import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,replaceMulticlassBaseline,writeMulticlassRaise,readMulticlassRaiseReceipt} from './multiclass-profile-store.mjs';
 import {projectMulticlassPreview,projectMulticlassProfile} from './multiclass-preview.mjs';
 import {validateMulticlassLegacyLink,buildLegacyMulticlassGraph,legacyMulticlassClassKey,confirmedSingleClassKey,evidenceForLinkedLegacyRaise} from './multiclass-legacy-link.mjs';
 import {validateMulticlassRaise,buildMulticlassRaise} from './multiclass-raise.mjs';
@@ -18,6 +18,7 @@ import {validateMulticlassEnter,buildMulticlassEnter} from './multiclass-enter.m
 import {firstReviewedEntry,sheetForLegacyEvidence} from './multiclass-legacy-evidence.mjs';
 import {projectMulticlassCast,verifyMulticlassCast} from './multiclass-casting.mjs';
 import {projectMulticlassRest,validateMulticlassRest,restCharacterSheet,multiclassRestReceipt} from './multiclass-rest.mjs';
+import {baselineGraph,isEditableMulticlassBaseline,validateMulticlassBaseline} from './multiclass-baseline.mjs';
 import {multiclassTransferApp,multiclassCatalogRoots,multiclassTransferPackage,parseMulticlassTransfer,validateMulticlassEventReview} from './multiclass-transfer.mjs';
 import {validateResourceCommand,applyResourceCommand} from './resource-operations.mjs';
 import {setupResourceHistory,recordResource,inverseResource,historyDetail,independentResourcesSince,resourceReceipt} from './resource-history.mjs';
@@ -480,6 +481,26 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         },'multiclass-legacy-link');
         return {...result,multiclassLink:{version:1,classKey:legacyMulticlassClassKey(payload.classId),classId:payload.classId}};
       },
+      confirmMulticlass: request => {
+        const payload=validateMulticlassBaseline(request);
+        const hash=createHash('sha256').update(JSON.stringify({operation:'multiclass-confirm',payload})).digest('hex');
+        const result=mutate(payload,hash,'Подтверждение состава классов',()=>{
+          const current=read(),id=current.context.characterId;
+          if(id!==payload.characterId)throw new AppError(409,'Выбран другой персонаж');
+          if(!current.characterSheet)throw new AppError(409,'Сначала сохрани лист персонажа');
+          if(current.advancement)throw new AppError(409,'Используй подтверждение уже записанной истории класса');
+          const graph=baselineGraph(payload);
+          if(hasMulticlassProfile(db,id)) {
+            if(!isEditableMulticlassBaseline(readMulticlassGraph(db,id))) {
+              throw new AppError(409,'У классов уже есть связанные решения. Открой сохранённую историю');
+            }
+            replaceMulticlassBaseline(db,id,graph);
+          }else writeMulticlassGraph(db,id,graph);
+          markMulticlassStorage(db);
+          return current.state;
+        },'multiclass-confirm');
+        return {...result,multiclassConfirmation:{mutationId:payload.mutationId,firstClassKey:payload.firstClassKey}};
+      },
       restMulticlass: request => {
         const payload=validateMulticlassRest(request);
         const hash=createHash('sha256').update(JSON.stringify({operation:'multiclass-rest',payload})).digest('hex');
@@ -583,7 +604,28 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     },
     saveCharacterSheet:request=>{
       const payload=validateSheetCommand(request),hash=createHash('sha256').update(JSON.stringify({operation:'character-sheet',expectedRevision:request.expectedRevision,payload})).digest('hex');
-      return mutate(request,hash,'Ручной класс и счётчики',()=>{const current=read();if(hasMulticlassProfile(db,current.context.characterId)&&(!payload.sheet||payload.sheet.level!==current.characterSheet?.level))throw new AppError(409,'Общий уровень связан с историей классов');if(payload.sheet&&current.characterSheet?.ruleAcknowledgements&&!Object.hasOwn(payload.sheet,'ruleAcknowledgements'))throw new AppError(409,'Обнови страницу: отсутствуют сохранённые согласования');if(payload.sheet&&current.characterSheet?.spellLearning!=null&&!Object.hasOwn(payload.sheet,'spellLearning'))throw new AppError(409,'Обнови страницу: отсутствует выбор модели заклинаний');if(current.advancement&&(!payload.sheet||payload.sheet.level!==current.characterSheet.level||payload.sheet.className!==current.characterSheet.className||current.advancement.version>=5&&payload.sheet.subclass!==current.characterSheet.subclass))throw new AppError(409,'Класс и уровень связаны с историей повышения');if([9,11,12,13,14,15,16,17].includes(current.advancement?.version)||current.multiclassProfile?.entryTraining.length)verifyStoredClass(current,{sheet:payload.sheet});saveCharacterSheet(db,payload,request.mutationId,current.context.characterId);return read().state;},'character-sheet');
+      return mutate(request,hash,'Ручной класс и счётчики',()=>{
+        const current=read(),id=current.context.characterId,sheet=payload.sheet;
+        if(hasMulticlassProfile(db,id)&&(!sheet||sheet.level!==current.characterSheet?.level&&
+          !isEditableMulticlassBaseline(readMulticlassGraph(db,id)))) {
+          throw new AppError(409,'Общий уровень связан с историей классов');
+        }
+        if(sheet&&current.characterSheet?.ruleAcknowledgements&&!Object.hasOwn(sheet,'ruleAcknowledgements')) {
+          throw new AppError(409,'Обнови страницу: отсутствуют сохранённые согласования');
+        }
+        if(sheet&&current.characterSheet?.spellLearning!=null&&!Object.hasOwn(sheet,'spellLearning')) {
+          throw new AppError(409,'Обнови страницу: отсутствует выбор модели заклинаний');
+        }
+        if(current.advancement&&(!sheet||sheet.level!==current.characterSheet.level||
+          sheet.className!==current.characterSheet.className||current.advancement.version>=5&&sheet.subclass!==current.characterSheet.subclass)) {
+          throw new AppError(409,'Класс и уровень связаны с историей повышения');
+        }
+        if([9,11,12,13,14,15,16,17].includes(current.advancement?.version)||current.multiclassProfile?.entryTraining.length) {
+          verifyStoredClass(current,{sheet});
+        }
+        saveCharacterSheet(db,payload,request.mutationId,id);
+        return read().state;
+      },'character-sheet');
     },
     saveCharacterStats: request => {
       const payload=validateStatsCommand(request);
