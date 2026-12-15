@@ -1310,8 +1310,22 @@ const SkazStorage = (() => {
     if(demo||(!canResource()&&status!=='ready')||!activeContext)return toast('Сначала сохрани черновик или загрузи актуальные данные');
     const key=snapshotKey(),characterId=activeContext.characterId,info=item.entry.item||item.entry.artifact,maximum=SkazItemCharges.maximum(item.entry);
     const counts=item.chargeCounts||Array(item.quantity).fill(null);
-    modal(`<button id="charges-back"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> К предмету</button><div class="overline">${esc(state.profile.name)} · ИНВЕНТАРЬ</div><h2 tabindex="-1" autofocus>Заряды: ${esc(item.entry.name.ru)}</h2><p>Максимум: ${maximum}. Восстановление: ${esc(info.charges.recharge)}</p><form id="charges-form" data-fit-dialog-viewport><div class="charges-fields"><label for="charges-unit">Экземпляр<select id="charges-unit">${counts.map((n,i)=>`<option value="${i}">№ ${i+1} · ${n===null?'остаток неизвестен':n+' / '+maximum}</option>`).join('')}</select></label><label for="charges-operation">Что произошло<select id="charges-operation"><option value="set" ${!can('character')?'disabled':''}>Указать текущий остаток</option><option value="spend" ${!can('character')?'selected':''}>Потратить заряды</option><option value="recover">Восстановить заряды</option><option value="unknown" ${!can('character')?'disabled':''}>Остаток неизвестен</option></select></label><label for="charges-amount">Количество<input id="charges-amount" type="number" aria-describedby="charges-preview charges-warning" min="0" max="${SkazItemCharges.technicalMaximum}" step="1" inputmode="numeric" required placeholder="Введи число"></label><p id="charges-preview" role="status" aria-live="polite"></p><p id="charges-warning" hidden></p><div id="charges-agreement-fields" hidden><label class="charge-agreement-check"><input type="checkbox" id="charges-agreed"> Согласовано с мастером (необязательно)</label><label id="charges-agreement-note-label" for="charges-agreement-note" hidden>Пояснение к согласованию<textarea id="charges-agreement-note" maxlength="500"></textarea></label></div><p class="small">Броски и восстановление подтверждаешь ты. Ноль зарядов не уничтожает предмет автоматически. Номера различают одинаковые предметы внутри этого списка.</p></div><div class="dialog-actions"><button type="submit" class="primary">Сохранить заряды</button></div></form>`,{focusReturn,revealFocusOnResize:true});
-    $('#charges-back').onclick=()=>{if(key===snapshotKey())returnToItem();else inventory();};
+    modal(`<button id="charges-back"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> К предмету</button><div class="overline">${esc(state.profile.name)} · ИНВЕНТАРЬ</div><h2 tabindex="-1" autofocus>Заряды: ${esc(item.entry.name.ru)}</h2><p>Максимум: ${maximum}. Восстановление: ${esc(info.charges.recharge)}</p><form id="charges-form" data-fit-dialog-viewport data-close-on-route-change><div class="charges-fields"><label for="charges-unit">Экземпляр<select id="charges-unit">${counts.map((n,i)=>`<option value="${i}">№ ${i+1} · ${n===null?'остаток неизвестен':n+' / '+maximum}</option>`).join('')}</select></label><label for="charges-operation">Что произошло<select id="charges-operation"><option value="set" ${!can('character')?'disabled':''}>Указать текущий остаток</option><option value="spend" ${!can('character')?'selected':''}>Потратить заряды</option><option value="recover">Восстановить заряды</option><option value="unknown" ${!can('character')?'disabled':''}>Остаток неизвестен</option></select></label><label for="charges-amount">Количество<input id="charges-amount" type="number" aria-describedby="charges-preview charges-warning" min="0" max="${SkazItemCharges.technicalMaximum}" step="1" inputmode="numeric" required placeholder="Введи число"></label><p id="charges-preview" role="status" aria-live="polite"></p><p id="charges-warning" hidden></p><div id="charges-agreement-fields" hidden><label class="charge-agreement-check"><input type="checkbox" id="charges-agreed"> Согласовано с мастером (необязательно)</label><label id="charges-agreement-note-label" for="charges-agreement-note" hidden>Пояснение к согласованию<textarea id="charges-agreement-note" maxlength="500"></textarea></label></div><p class="small">Броски и восстановление подтверждаешь ты. Ноль зарядов не уничтожает предмет автоматически. Номера различают одинаковые предметы внутри этого списка.</p></div><div class="dialog-actions"><button type="submit" class="primary">Сохранить заряды</button></div></form>`,{focusReturn,revealFocusOnResize:true});
+    const form=$('#charges-form'),dialog=document.getElementById('dialog');
+    const openedPage=typeof page==='undefined'?null:page;
+    const openedRoute=typeof routeVersion==='number'?routeVersion:null;
+    const openedContext=contextKey();
+    const sameRoute=()=>(typeof page==='undefined'||openedPage===page)&&
+      (openedRoute===null||openedRoute===routeVersion);
+    const showingForm=()=>sameRoute()&&dialog.open&&$('#charges-form')===form;
+    const restoreInventory=()=>{
+      // The Inventory page refreshes its own rows when the write is applied.
+      if(!fromQuickAccess&&openedPage!=='inventory'&&sameRoute()&&!dialog.open&&openedContext===contextKey())return inventory();
+    };
+    $('#charges-back').onclick=()=>{
+      if(!showingForm())return;
+      if(key===snapshotKey())returnToItem();else inventory();
+    };
     const amountInput=$('#charges-amount'),unitInput=$('#charges-unit'),operationInput=$('#charges-operation');
     const warningBox=$('#charges-warning'),agreementFields=$('#charges-agreement-fields'),agreement=$('#charges-agreed'),note=$('#charges-agreement-note'),noteLabel=$('#charges-agreement-note-label');
     let warningKey='';
@@ -1357,8 +1371,10 @@ const SkazStorage = (() => {
       preview();
     }
     unitInput.onchange=loadUnit;operationInput.onchange=loadUnit;amountInput.oninput=preview;agreement.onchange=preview;loadUnit();
-    $('#charges-form').onsubmit=async event=>{
-      event.preventDefault();if(key!==snapshotKey())return toast('Игра изменилась. Открой инвентарь заново.',undefined,{error:true,persistent:true});
+    form.onsubmit=async event=>{
+      event.preventDefault();
+      if(!showingForm())return;
+      if(key!==snapshotKey())return toast('Игра изменилась. Открой инвентарь заново.',undefined,{error:true,persistent:true});
       try{
         const {unit,operation:chargeAction,amount,next,warning}=value();
         const agreementNote=chargeAction==='set'&&warning?(agreement.checked?note.value.trim():null):undefined;
@@ -1368,11 +1384,11 @@ const SkazStorage = (() => {
         if(resourceQueue&&['spend','recover'].includes(chargeAction)){
           resourceDelta({kind:'charges',catalogId:item.catalogId,unit},chargeAction==='spend'?-amount:amount,key);
           closeModal();
-          if(!fromQuickAccess)await inventory();
+          await restoreInventory();
           return;
         }
         await campaignCommand('inventory-charges',{characterId,catalogId:item.catalogId,unit,chargeAction,amount,...(agreementNote===undefined?{}:{agreement:agreementNote})});
-        if(!fromQuickAccess)await inventory();
+        await restoreInventory();
       }catch(error){toast(error.message,undefined,{error:true,persistent:true});}
     };
   }
