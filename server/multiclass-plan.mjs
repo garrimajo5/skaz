@@ -52,9 +52,6 @@ export function previewMulticlassAdvancement({
  }
  const total=classes.reduce((sum,row)=>sum+row.level,0);
  if(!Number.isSafeInteger(characterLevel)||characterLevel!==total)return manual('character-level-unconfirmed');
- if(total>=20)return manual('character-at-maximum');
- if(!knownAbility(baseAbilityScores?.con))return manual('constitution-unconfirmed');
-
  const entering=selection?.kind==='enter';
  const existing=selection?.kind==='raise'?classes.find(row=>row.key===selection.classKey):null;
  if(!entering&&!existing)return manual('selected-class-unconfirmed');
@@ -64,6 +61,10 @@ export function previewMulticlassAdvancement({
   classIds:classes.map(row=>row.classId),targetClassId:classId,baseAbilityScores,
  }):null;
  if(entering&&!entry)return manual('unsupported-entry');
+
+ const unableToCalculate=total>=20?'character-at-maximum':
+  !knownAbility(baseAbilityScores?.con)?'constitution-unconfirmed':null;
+ if(unableToCalculate)return {...manual(unableToCalculate),...(entry?{entry}:{})};
 
  const classLevel={before:existing?.level??0,after:(existing?.level??0)+1};
  const nextClasses=entering?[...classes,{classId,level:1,confirmed:1}]:

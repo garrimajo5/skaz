@@ -24,6 +24,11 @@ const clientRoot = fileURLToPath(new URL('../client/', import.meta.url));
 const files = new Set(['browser-compat.js', 'profile-rules.js', 'conditions.js', 'coin-wallet.js', 'icons.js', 'class-advancement-transport.js','class-advancement.js','class-advancement-shell.js','campaign-people-model.js','campaign-people.js','campaign-people.css','art-cache.js', 'art.js', 'fonts.css',"fonts/inter-400-800-cyrillic.woff2","fonts/inter-400-800-latin.woff2","fonts/pt-serif-400-cyrillic.woff2","fonts/pt-serif-400-latin.woff2","fonts/pt-serif-700-cyrillic.woff2","fonts/pt-serif-700-latin.woff2",'health.js', 'item-charges.js', 'casting.js', 'spell-facts.js', 'personal-note.js', 'resource-queue.js', 'index.html', 'login.html', 'waiting.html', 'login.js', 'login.css', 'personal-art-session.js', 'private-exit.js', 'game-art-transfer.js', 'game-art-transfer-panel.js', 'game-art-transfer-shell.js', 'personal-art-command.js', 'personal-art-transport.js', 'personal-art-preview.js', 'personal-art-history.js', 'personal-art-editor.js', 'personal-art-cards.js', 'personal-art-view.js', 'account.js', 'members.js', 'character-sheet.js', 'style.css', 'quick.css', 'play-layout.css', 'app.js', 'play-presentation.js', 'play.js', 'ui.js', 'storage.js', 'catalog.js', 'catalog.css', 'local.css', 'map.js', 'quests.js', 'events.js', 'archive.js', 'catalog-import.js', 'spellbook.js']);
 const contentTypes = { '.woff2': 'font/woff2', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
 const MAX_BODY = 512 * 1024;
+const multiclassCommands=new Map([
+  ['/api/class-advancement/multiclass-link','linkMulticlass'],
+  ['/api/class-advancement/multiclass-raise','raiseMulticlass'],
+  ['/api/class-advancement/multiclass-enter','enterMulticlass'],
+]);
 const jsonHeaders = { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' };
 function json(response, status, value, extra = {}) {
   response.writeHead(status, { ...jsonHeaders, ...extra });
@@ -134,8 +139,8 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
             }
             return json(response,200,{...plan,version:1,selection:selection.selection});
           }
-          if(['/api/class-advancement/multiclass-link','/api/class-advancement/multiclass-raise'].includes(pathname)) {
-            const operation=pathname.endsWith('-link')?'linkMulticlass':'raiseMulticlass';
+          const operation=multiclassCommands.get(pathname);
+          if(operation) {
             if(!sessions||typeof view[operation]!=='function')return json(response,404,{error:'Запись мультиклассов недоступна'});
             if(request.method!=='POST')return json(response,405,{error:'Метод не поддерживается'},{Allow:'POST'});
             if(request.headers['x-skaz-client']!=='local-v1')throw new AppError(403,'Запрос должен исходить из приложения');

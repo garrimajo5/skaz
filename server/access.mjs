@@ -8,6 +8,8 @@ import { createMemberManagement } from './members.mjs';
 import { campaignMemoryApp } from './campaign-memory-transfer.mjs';
 import {multiclassTransferApp} from './multiclass-transfer.mjs';
 
+const multiclassMethods=['linkMulticlass','raiseMulticlass','enterMulticlass'];
+
 const missing = () => { throw new AppError(404, 'Данные недоступны'); };
 const disabled = () => { throw new AppError(403, 'Операция пока недоступна в режиме индивидуального доступа'); };
 const permissions = (role, write) => ({
@@ -189,7 +191,7 @@ export function createUserReader(db, access, userId, clientViewId, createView, g
     catch(error) { db.exec('ROLLBACK'); throw error; }
   }
   const result={};
-  for(const method of ['linkMulticlass','raiseMulticlass']) {
+  for(const method of multiclassMethods) {
     if(typeof view[method]==='function')result[method]=disabled;
   }
   result.permissions=()=>read(()=>permissions(access.membership(userId,active().campaignId),false));
@@ -278,7 +280,6 @@ export function createUserWriter(db, access, userId, clientViewId, createView, g
     } catch(error) {db.exec('ROLLBACK');throw error;}
   };
   const methods=['bindClassResources','advanceCharacter','undoResource','changeResource','update','createCampaign','selectContext','startSession','createCharacter','importActive','createProposal','decideProposal','savePlace','saveQuest','saveCampaignPerson','setSpell','saveCharacterStats','saveCharacterSheet','changeCharacterCounter','changeCharges','addInventory','removeInventory','undoInventory'];
-  const multiclassMethods=['linkMulticlass','raiseMulticlass'];
   methods.push(...multiclassMethods.filter(method=>Object.hasOwn(reader,method)));
   for (const method of methods) result[method]=request=>{
     const mutationView=createView(viewId,()=>{},event=>{

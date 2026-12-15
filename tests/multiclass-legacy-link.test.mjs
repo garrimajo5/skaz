@@ -599,3 +599,125 @@ test('linked advancement preserves an early subclass and rejects incompatible co
  assert.deepEqual(readMulticlassGraph(db,source.context.characterId),file.classGraph);
  assert.equal(db.prepare('SELECT 1 FROM changes WHERE mutation_id=?').get(command.mutationId),undefined);
 });
+
+const entryRequest=(view,fields={})=>mutation(view,{version:1,characterId:view.read().context.characterId,
+ classId:'bard',hitPoints:{kind:'fixed'},selections:[{kind:'skill',id:'arcana'},{kind:'instrument',id:'lute'}],
+ reviewedManually:true,...fields});
+
+test('first class levels preserve 2014 choices, warnings and earlier training on portable snapshots',t=>{
+ const {view,db,hero}=preparedMulticlass(t);
+ const initialStats=view.read().characterStats;
+ view.saveCharacterStats(mutation(view,{characterId:hero,
+  stats:{...initialStats,abilities:{...initialStats.abilities,cha:12}}}));
+ const before=view.read(),command=entryRequest(view);
+ const forecast=view.multiclassPlan({characterId:hero,expectedRevision:before.revision,selection:{kind:'enter',classId:'bard'}});
+ assert.deepEqual(forecast.plan.entry.choiceOptions.map(({kind,ids})=>[kind,ids.length]),[['skill',18],['instrument',10]]);
+ assert.deepEqual(before.multiclassProfile.entryTraining,[]);
+ assert.throws(()=>view.enterMulticlass({...command,selections:[{kind:'instrument',id:'lute'},{kind:'instrument',id:'drum'}]}),{status:422});
+ assert.throws(()=>view.enterMulticlass({...command,hitPoints:{kind:'roll',value:9}}),{status:422});
+ const gear=view.inventory().items;
+ const bard=view.enterMulticlass(command);
+ assert.equal(bard.characterSheet.level,10);
+ assert.deepEqual(bard.state,{...before.state,maxHp:45});
+ assert.deepEqual(bard.characterSheet,{...before.characterSheet,level:10});
+ assert.deepEqual(bard.characterStats,before.characterStats);
+ assert.deepEqual(view.inventory().items,gear);
+ const evidence=bard.multiclassEntry.review.entry;
+ assert.deepEqual(evidence.training,{
+  fixed:['light-armor'],selections:[{kind:'instrument',id:'lute'},{kind:'skill',id:'arcana'}],warnings:[],
+ });
+ assert.deepEqual(evidence.requirements,[{classId:'bard',code:'below-minimum'}]);
+ assert.equal(bard.multiclassEntry.review.agreedWithGm,false);
+ assert.equal(view.enterMulticlass({...command,selections:[...command.selections].reverse()}).replayed,true);
+ assert.throws(()=>view.enterMulticlass({...command,selections:[{kind:'skill',id:'history'}]}),{status:409});
+ assert.throws(()=>view.enterMulticlass(entryRequest(view)),{status:409});
+ assert.throws(()=>view.saveCharacterSheet(mutation(view,{characterId:hero,sheet:{...bard.characterSheet,level:1}})),{status:409});
+ assert.equal(marker(db).version,20);
+
+ const ranger=view.enterMulticlass(entryRequest(view,{classId:'ranger',agreedWithGm:true,
+  selections:[{kind:'skill',id:'arcana'}]}));
+ assert.equal(ranger.characterSheet.level,11);
+ assert.deepEqual(ranger.multiclassEntry.review.entry.training.fixed,
+  ['light-armor','medium-armor','shields','simple-weapons','martial-weapons']);
+ assert.deepEqual(ranger.multiclassEntry.review.entry.training.warnings,['choice-manual:skill']);
+ assert.equal(ranger.multiclassEntry.review.agreedWithGm,true);
+ const roguePlan=view.multiclassPlan({characterId:hero,expectedRevision:ranger.revision,selection:{kind:'enter',classId:'rogue'}}).plan;
+ assert.ok(roguePlan.entry.choiceOptions[0].ids.includes('sleight-of-hand'));
+ assert.ok(!roguePlan.entry.choiceOptions[0].ids.includes('survival'));
+ const rogue=view.enterMulticlass(entryRequest(view,{classId:'rogue',selections:[{kind:'skill',id:'sleight-of-hand'}]}));
+ assert.equal(rogue.characterSheet.level,12);
+ assert.deepEqual(rogue.multiclassEntry.review.entry.training.warnings,[]);
+ assert.deepEqual(rogue.multiclassEntry.review.entry.training.fixed,['light-armor','thieves-tools']);
+ assert.deepEqual(rogue.multiclassProfile.entryTraining.map(row=>row.heroLevel),[10,11,12]);
+ assert.equal(rogue.multiclassProfile.firstClassKey,null);
+ assert.deepEqual(rogue.multiclassProfile.classes.map(row=>row.classId).sort(),
+  ['artificer','bard','ranger','rogue','wizard']);
+ assert.throws(()=>view.exportActive(16),{status:409});
+
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,6);
+ const rejected=structuredClone(file);
+ rejected.classGraph.eventReviews[0].review.entry.training.fixed.push('heavy-armor');
+ assert.throws(()=>parseMulticlassTransfer(rejected),{status:422});
+ assert.throws(()=>parseMulticlassTransfer({...file,schemaVersion:5}),{status:422});
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.notEqual(restored.context.characterId,hero);
+ assert.deepEqual(restored.multiclassProfile.classes,rogue.multiclassProfile.classes);
+ assert.deepEqual(restored.multiclassProfile.entryTraining.map(row=>row.training),
+  rogue.multiclassProfile.entryTraining.map(row=>row.training));
+ assert.deepEqual(view.exportActive('with-multiclass').classGraph,file.classGraph);
+});
+
+test('manual HP and unresolved training stay available at the automatic level cap',t=>{
+ const {view}=preparedMulticlass(t,{nearMaximum:true});
+ const request=entryRequest(view,{classId:'rogue',hitPoints:{kind:'manual',maximum:60},selections:[]});
+ assert.throws(()=>view.enterMulticlass({...request,hitPoints:{kind:'fixed'}}),{status:409});
+ const saved=view.enterMulticlass(request);
+ assert.equal(saved.characterSheet.level,21);
+ assert.equal(saved.state.maxHp,60);
+ assert.deepEqual(saved.multiclassEntry.review.warnings,['character-at-maximum']);
+ assert.deepEqual(saved.multiclassEntry.review.entry.training.warnings,['choice-unrecorded:skill']);
+ assert.equal(saved.multiclassEntry.review.agreedWithGm,false);
+});
+
+test('the first-class HTTP command rolls back the class, sheet and transfer marker on late failure',async t=>{
+ const {store,view,db,hero,after}=preparedMulticlass(t);
+ const tokens=new Map([[player,randomUUID().replaceAll('-','').repeat(2)],[other,randomUUID().replaceAll('-','').repeat(2)]]);
+ const auth=token=>[...tokens].find(([,candidate])=>candidate===token)?.[0]??null;
+ const origin='https://multiclass-enter.invalid';
+ const app=createApp(store,{publicOrigin:origin,individualWrites:true,classAdvancement:true,
+  sessions:{authenticate:auth,check:auth,login(){},logout(){}}});
+ await new Promise((resolve,reject)=>{
+  app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+ });
+ after.push(async()=>{
+  app.closeAllConnections();
+  await new Promise(resolve=>app.close(resolve));
+ });
+ const call=(body,user=player)=>fetch('http://127.0.0.1:'+app.address().port+'/api/class-advancement/multiclass-enter',
+  {method:'POST',body:JSON.stringify(body),headers:{Origin:origin,'Content-Type':'application/json',
+   'X-Skaz-View':windowName,'X-Skaz-Identity':user,'X-Skaz-Client':'local-v1',
+   ...(tokens.has(user)?{Cookie:'__Host-skaz-session='+tokens.get(user)}:{})}});
+ const before=view.read(),command=entryRequest(view);
+ assert.equal((await call(command,'anonymous')).status,401);
+ assert.equal((await call(command,other)).status,409);
+ assert.equal((await call({...command,expectedRevision:before.revision-1})).status,409);
+ assert.equal(marker(db).version,18);
+ db.exec("CREATE TRIGGER stop_multiclass_enter BEFORE INSERT ON user_changes BEGIN SELECT RAISE(ABORT,'synthetic entry receipt failure'); END");
+ assert.equal((await call(command)).status,500);
+ assert.deepEqual(view.read(),before);
+ assert.deepEqual(readMulticlassGraph(db,hero).events,[]);
+ assert.equal(marker(db).version,18);
+ assert.equal(db.prepare('SELECT 1 FROM character_sheet_changes WHERE mutation_id=?').get(command.mutationId),undefined);
+ db.exec('DROP TRIGGER stop_multiclass_enter');
+ const response=await call(command);
+ assert.equal(response.status,200,await response.clone().text());
+ const result=await response.json();
+ assert.equal(result.multiclassEntry.eventKey,command.mutationId);
+ assert.equal(result.revision,before.revision+1);
+ assert.equal(marker(db).version,20);
+ const replay=await call(command);
+ assert.equal(replay.status,200);
+ assert.equal((await replay.json()).replayed,true);
+ assert.equal(view.read().revision,result.revision);
+});
