@@ -1,0 +1,67 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { previewMulticlassCastSlots } from '../scripts/rehearse-multiclass-cast-slots-2014.mjs';
+
+const confirmed = (classId, level, subclassId) => ({classId, level, confirmed: 1, subclassId});
+const both = [confirmed('wizard', 3), confirmed('warlock', 3)];
+const balances = {shared: [3, 1], pact: {circle: 2, count: 2}};
+const prepared = {classId: 'wizard', circle: 2, state: 'prepared'};
+const known = {classId: 'warlock', circle: 2, state: 'known'};
+const forecast = (spell, classes = both, remaining = balances) => previewMulticlassCastSlots({classes, spell, remaining});
+
+test('both directions offer independently named same-circle pools and the original spell level', () => {
+  const expected = [
+    {pool: 'shared', circle: 2, maximum: 2, remaining: 1, availability: 'available', rest: 'long-rest'},
+    {pool: 'pact', circle: 2, maximum: 2, remaining: 2, availability: 'available', rest: 'short-or-long-rest'},
+  ];
+  for (const spell of [prepared, known]) {
+    const frozen = Object.freeze({...spell});
+    assert.deepEqual(forecast(frozen), {mode: 'slots', notice: null, options: expected});
+    assert.deepEqual(balances, {shared: [3, 1], pact: {circle: 2, count: 2}});
+    assert.deepEqual(frozen, spell);
+  }
+  assert.deepEqual(forecast({...prepared, circle: 1}).options.map(({pool, circle}) => [pool, circle]), [
+    ['shared', 1], ['shared', 2], ['pact', 2],
+  ]);
+});
+
+test('zero, unknown, and a pact balance tied to the previous circle remain distinguishable', () => {
+  const depleted = forecast(prepared, both, {shared: [3, 0], pact: {circle: 1, count: 2}});
+  assert.deepEqual(depleted.options.map(({pool, remaining, availability}) => [pool, remaining, availability]), [
+    ['shared', 0, 'spent'], ['pact', null, 'unknown'],
+  ]);
+  const invalidCounts = forecast(known, both, {shared: [3, 9], pact: {circle: 2, count: -1}});
+  assert.deepEqual(invalidCounts.options.map(({availability}) => availability), ['unknown', 'unknown']);
+  const onlyPact = forecast(prepared, both, {shared: [0, 0], pact: {circle: 2, count: 1}});
+  assert.deepEqual(onlyPact.options.map(({availability}) => availability), ['spent', 'available']);
+});
+
+test('common slots allow upcasting without granting a higher own circle or using a smaller pact slot', () => {
+  const split = [confirmed('wizard', 5), confirmed('warlock', 2)];
+  const aboveOwnClass = forecast({...known, circle: 3}, split);
+  assert.equal(aboveOwnClass.notice, 'above-own-class-circle');
+  assert.deepEqual(aboveOwnClass.options.map(({pool, circle}) => [pool, circle]), [['shared', 3]]);
+  assert.deepEqual(forecast(prepared, split).options.map(({pool, circle}) => [pool, circle]), [['shared', 2], ['shared', 3]]);
+  assert.deepEqual(forecast({...prepared, circle: 1}, [confirmed('wizard', 1), confirmed('warlock', 5)])
+    .options.map(({pool, circle}) => [pool, circle]), [['shared', 1], ['pact', 3]]);
+});
+
+test('cantrips, book-only entries, missing origin and undefined slot math stay distinct', () => {
+  assert.deepEqual(forecast({...prepared, circle: 0}), {mode: 'cantrip', notice: null, options: []});
+  assert.equal(forecast({...prepared, state: 'book'}).notice, 'castable-class-source-unconfirmed');
+  assert.equal(forecast({...known, classId: 'wizard'}, [confirmed('warlock', 3)]).notice, 'castable-class-source-unconfirmed');
+  assert.equal(forecast({...prepared, classId: 'constructor'}).notice, 'castable-class-source-unconfirmed');
+  assert.equal(forecast({...known, circle: null}).notice, 'spell-circle-unconfirmed');
+  assert.equal(forecast({...known, circle: 6}).notice, 'no-matching-class-slot');
+  assert.equal(forecast(known, [...both, confirmed('fighter', 3)]).notice, 'class-pools-unconfirmed');
+});
+
+test('cantrips need only their own confirmed casting origin and reject ambiguous or non-string origins', () => {
+  const unknownFighter = confirmed('fighter', 3);
+  const cantrip = {...prepared, circle: 0};
+  assert.deepEqual(forecast(cantrip, [...both, unknownFighter]), {mode: 'cantrip', notice: null, options: []});
+  assert.equal(forecast({...cantrip, classId: 'fighter'}, [...both, unknownFighter]).notice, 'castable-class-source-unconfirmed');
+  assert.equal(forecast(cantrip, [...both, {...both[0], confirmed: 0}]).notice, 'castable-class-source-unconfirmed');
+  assert.equal(forecast({...cantrip, classId: ['wizard']}).notice, 'castable-class-source-unconfirmed');
+  assert.equal(forecast({...prepared, classId: ['wizard']}).notice, 'castable-class-source-unconfirmed');
+});
