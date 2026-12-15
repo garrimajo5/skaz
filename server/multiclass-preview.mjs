@@ -17,7 +17,8 @@ import { multiclassSpellSources } from './multiclass-spell-sources.mjs';
 import { planLegacySubclassStep,projectLegacySubclassReconciliation } from './multiclass-subclass-progression.mjs';
 import { boundChannelDivinity,previewAttackAction2014,previewChannelDivinityClasses,previewUnarmoredDefenseSource } from './multiclass-combat-rules.mjs';
 
-export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph,{hpMethod,hpRoll,abilityIncreases,lookupSpell,expandedArchetypeCatalog=false,expandedWizardBookCatalog=false}={}) {
+export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph,{hpMethod,hpRoll,abilityIncreases,lookupSpell,
+ expandedArchetypeCatalog=false,expandedWizardBookCatalog=false,expandedBaseClassCatalog=false}={}) {
  if(snapshot.context.characterId!==characterId||snapshot.revision!==expectedRevision){
   throw new AppError(409,'Герой или ревизия изменились');
  }
@@ -88,14 +89,22 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
   if(nativeSpells||nativeCantrip)plan.spellChoices={preparation:null,bookChoice:null,...plan.spellChoices,
    ...(nativeSpells?{nativeSubclassSpells:nativeSpells.review}:{}),...(nativeCantrip?{nativeLandCantrip:nativeCantrip.review}:{})};
  }
- if(plan.spellChoices?.bookChoice&&lookupSpell) {
-  plan.spellChoices.bookOptions=projectWizardBookOptions(snapshot,graph,plan,lookupSpell,expandedWizardBookCatalog);
- }
- if(plan.spellChoices?.learning&&lookupSpell){
-  plan.spellChoices.learning=projectClassLearningOptions(snapshot,graph,plan,lookupSpell,expandedArchetypeCatalog);
- }
- if(plan.spellChoices?.replacement&&lookupSpell){
-  plan.spellChoices.replacement=projectClassReplacementOptions(snapshot,graph,plan,lookupSpell,expandedArchetypeCatalog);
+ if(plan.spellChoices&&lookupSpell){
+  const checked=new Map();
+  const lookupOnce=id=>{
+   if(!checked.has(id))checked.set(id,lookupSpell(id));
+   return checked.get(id);
+  };
+  const catalog={expandedArchetypeCatalog,expandedBaseClassCatalog};
+  if(plan.spellChoices.bookChoice){
+   plan.spellChoices.bookOptions=projectWizardBookOptions(snapshot,graph,plan,lookupOnce,expandedWizardBookCatalog);
+  }
+  if(plan.spellChoices.learning){
+   plan.spellChoices.learning=projectClassLearningOptions(snapshot,graph,plan,lookupOnce,catalog);
+  }
+  if(plan.spellChoices.replacement){
+   plan.spellChoices.replacement=projectClassReplacementOptions(snapshot,graph,plan,lookupOnce,catalog);
+  }
  }
  if(plan.mode==='review'){
   const legacy=snapshot.advancement,legacyClassKey=legacyFeatureKey(classes,graph,legacy);

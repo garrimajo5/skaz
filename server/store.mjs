@@ -997,6 +997,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         abilityIncreases:request.abilityIncreases,
         lookupSpell:lookupSpellForAdvancement,expandedArchetypeCatalog:request.expandedArchetypeCatalog===true,
         expandedWizardBookCatalog:request.expandedWizardBookCatalog===true,
+        expandedBaseClassCatalog:request.expandedBaseClassCatalog===true,
       }),
       multiclassRestPlan: request => {
         const snapshot=read();

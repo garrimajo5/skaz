@@ -12,6 +12,7 @@ const SkazClassAdvancementTransport=(()=>{
   'rogue-arcane-trickster':'rogue','rogue-thief':'rogue','rogue-assassin':'rogue'};
  const landFields=['landCantripId','landTerrainId'];
  const learningKinds=['cantrips','known-spells','unrestricted-spells'];
+ const baseClassCatalogs=['bard','cleric','druid','ranger','sorcerer','warlock','wizard'];
  const validSchoolScope=scope=>['restricted','unrestricted','unconfirmed'].includes(scope);
  const isNativeSubclass=id=>typeof id==='string'&&Object.hasOwn(nativeSubclasses,id);
  function usableSpellPools(value) {
@@ -40,7 +41,8 @@ const SkazClassAdvancementTransport=(()=>{
  function usableClassSpellOptions(group,plan){
   const scope=plan.classId==='artificer'?'artificer-2014':'srd51';
   const reviewedArchetype=group?.scope==='wizard-2014'&&['fighter','rogue'].includes(plan.classId);
-  if(!usableChoice(group)||group.scope!==scope&&!reviewedArchetype||
+  const reviewedBaseClass=group?.scope==='class-2014'&&baseClassCatalogs.includes(plan.classId);
+  if(!usableChoice(group)||group.scope!==scope&&!reviewedArchetype&&!reviewedBaseClass||
     group.id!==plan.classId+':'+plan.classLevel.after+':'+group.kind||!boundedInteger(group.missing,0,1000))return false;
   const cantrip=['cantrips','replace-cantrip'].includes(group.kind),minimum=cantrip?0:1;
   if(group.requiredSpellId!==undefined&&(group.kind!=='cantrips'||!hasText(group.requiredSpellId)))return false;
@@ -274,7 +276,7 @@ const SkazClassAdvancementTransport=(()=>{
    }
   }
   async function call(path,body,{write=false,expandedSpellCatalogs=false}={}){
-   check();const response=await request('/api/class-advancement/'+path,{method:body?'POST':'GET',...(body?{body:typeof body==='string'?body:JSON.stringify(body)}:{}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([abort.signal,AbortSignal.timeout(30000)]),headers:{'X-Skaz-View':scope.viewId,'X-Skaz-Client':'local-v1',...(expandedSpellCatalogs?{'X-Skaz-Class-Spell-Catalog':'wizard-2014','X-Skaz-Wizard-Book-Catalog':'wizard-2014'}:{}),...(scope.identity?{'X-Skaz-Identity':scope.identity}:{}),...(body?{'Content-Type':'application/json'}:{})}});
+   check();const response=await request('/api/class-advancement/'+path,{method:body?'POST':'GET',...(body?{body:typeof body==='string'?body:JSON.stringify(body)}:{}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([abort.signal,AbortSignal.timeout(30000)]),headers:{'X-Skaz-View':scope.viewId,'X-Skaz-Client':'local-v1',...(expandedSpellCatalogs?{'X-Skaz-Class-Spell-Catalog':'wizard-2014','X-Skaz-Wizard-Book-Catalog':'wizard-2014','X-Skaz-Base-Class-Catalog':'class-2014'}:{}),...(scope.identity?{'X-Skaz-Identity':scope.identity}:{}),...(body?{'Content-Type':'application/json'}:{})}});
    check(write);
    const value=await response.json().catch(()=>null);
    check(write);
