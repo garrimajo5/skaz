@@ -61,11 +61,11 @@ export function projectMulticlassCast(snapshot,graph,{catalogId,sourceKey,ritual
   abilityScores:snapshot.characterStats?.abilities}):null;
  const selected=selectedSources.find(row=>row.sourceKey===sourceKey&&row.catalogId===catalogId);
  const chosen=classes.find(row=>row.key===selected?.classKey&&row.confirmed===1);
- const warning=chosen&&classSpellcastingFacts(chosen)?.ability&&isReviewedCatalogEntry(spellEntry)&&
-  classSpellSourceListReview(snapshot,graph,selected,chosen,spellEntry)?.code;
- const agreed=warning&&snapshot.multiclassProfile?.spellAgreements?.some(row=>
-  row.catalogId===catalogId&&row.sourceKey===sourceKey&&row.applies&&row.scope.codes.includes(warning));
- return {plan,source,...(warning?{sourceWarnings:[warning],sourceWarningAccepted:!!agreed}:{}),
+ const warnings=chosen&&classSpellcastingFacts(chosen)?.ability&&isReviewedCatalogEntry(spellEntry)&&
+  classSpellSourceListReview(snapshot,graph,selected,chosen,spellEntry)?.codes;
+ const agreed=warnings&&snapshot.multiclassProfile?.spellAgreements?.some(row=>
+  row.catalogId===catalogId&&row.sourceKey===sourceKey&&row.applies&&warnings.every(code=>row.scope.codes.includes(code)));
+ return {plan,source,...(warnings?{sourceWarnings:warnings,sourceWarningAccepted:!!agreed}:{}),
   ...(plan.mode==='ritual'&&!owned?{ritualEntry:spellEntry}:{})};
 }
 

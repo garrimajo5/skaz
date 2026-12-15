@@ -11,7 +11,7 @@ import { validateSlotBindings } from './multiclass-profile-store.mjs';
 import { validateAdvancementSnapshot } from './class-advancement.mjs';
 import { firstReviewedEntry,isLegacyClassSplit,sheetForLegacyEvidence,validateLegacyEvidence } from './multiclass-legacy-evidence.mjs';
 import { readEntrySelections,recordEntryTraining } from './multiclass-entry.mjs';
-import { normalizeMulticlassSpellAgreements,usesArchetypeSchoolAgreements,usesSpellListAgreements } from './multiclass-spell-settings.mjs';
+import { normalizeMulticlassSpellAgreements,usesArchetypeListAgreements,usesArchetypeSchoolAgreements,usesSpellListAgreements } from './multiclass-spell-settings.mjs';
 import { normalizeArcaneRecoveryHistory } from './multiclass-arcane-recovery.mjs';
 import { validateWizardLearningReview,wizardLearningWarnings,wizardLevelSourceKey } from './multiclass-wizard-learning.mjs';
 import { classLearnedSourceKey,usesThirdCasterCantripLearning,usesThirdCasterSpellLearning,validateClassLearningReview } from './multiclass-class-learning.mjs';
@@ -364,13 +364,15 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
  withArtificerStep=false,withExpandedSpecialtySpells=false,withLegacySubclassSteps=false,withNativeSubclassSteps=false,
  withNativeLandSteps=false,withUnderdark=false,withNaturalRecovery=false,withFighterRogueChoices=false,
  withThirdCasterCantrips=false,withThirdCasterSpells=false}={}) {
- if([8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24].includes(file?.schemaVersion)) {
+ if([8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25].includes(file?.schemaVersion)) {
   const rawGraph=file.classGraph??{};
   const schoolAgreements=file.schemaVersion===24;
-  const thirdCasterSpells=file.schemaVersion===23||schoolAgreements&&usesThirdCasterSpellLearning(rawGraph);
-  const thirdCasterCantrips=file.schemaVersion===22||thirdCasterSpells||schoolAgreements&&usesThirdCasterCantripLearning(rawGraph);
-  const fighterRogueChoices=file.schemaVersion===21||thirdCasterCantrips||schoolAgreements&&usesReviewedFighterRogueChoices(rawGraph);
-  const laterHistory=fighterRogueChoices||schoolAgreements;
+  const archetypeListAgreements=file.schemaVersion===25;
+  const archetypeAgreements=schoolAgreements||archetypeListAgreements;
+  const thirdCasterSpells=file.schemaVersion===23||archetypeAgreements&&usesThirdCasterSpellLearning(rawGraph);
+  const thirdCasterCantrips=file.schemaVersion===22||thirdCasterSpells||archetypeAgreements&&usesThirdCasterCantripLearning(rawGraph);
+  const fighterRogueChoices=file.schemaVersion===21||thirdCasterCantrips||archetypeAgreements&&usesReviewedFighterRogueChoices(rawGraph);
+  const laterHistory=fighterRogueChoices||archetypeAgreements;
   const naturalRecovery=file.schemaVersion===20||laterHistory&&
    (Object.hasOwn(file,'naturalRecoveries')||usesNativeNaturalRecovery(rawGraph));
   const underdark=file.schemaVersion===19||(naturalRecovery||laterHistory)&&usesNativeUnderdark(rawGraph);
@@ -378,8 +380,8 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
   const spellListAgreements=file.schemaVersion===15;
   const nativeSubclassSteps=file.schemaVersion===17||
    (nativeLandSteps||naturalRecovery||laterHistory)&&usesNativeSubclassSteps(rawGraph);
-  const legacySubclassSteps=file.schemaVersion===16||(nativeSubclassSteps||naturalRecovery||schoolAgreements)&&usesLegacySubclassSteps(rawGraph);
-  const canIncludeEarlierSpellHistory=spellListAgreements||legacySubclassSteps||nativeSubclassSteps||naturalRecovery||schoolAgreements;
+  const legacySubclassSteps=file.schemaVersion===16||(nativeSubclassSteps||naturalRecovery||archetypeAgreements)&&usesLegacySubclassSteps(rawGraph);
+  const canIncludeEarlierSpellHistory=spellListAgreements||legacySubclassSteps||nativeSubclassSteps||naturalRecovery||archetypeAgreements;
   const expandedSpecialtySpells=file.schemaVersion===14||canIncludeEarlierSpellHistory&&usesExpandedSpecialtySpells(rawGraph);
   const artificerStep=file.schemaVersion===13||(expandedSpecialtySpells||canIncludeEarlierSpellHistory)&&usesArtificerSpecialtyStep(rawGraph);
   const artificerSpecialty=file.schemaVersion===12||artificerStep||expandedSpecialtySpells||
@@ -407,10 +409,13 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
   });
   const graph={...parsed.graph};
   if(hasAgreements)graph.spellAgreements=normalizeMulticlassSpellAgreements(file.spellAgreements,graph);
-  if(usesArchetypeSchoolAgreements(graph.spellAgreements)!==schoolAgreements){
+  if(usesArchetypeListAgreements(graph.spellAgreements)!==archetypeListAgreements){
+   throw new Error('Archetype class-list agreements require draft v25');
+  }
+  if(!archetypeListAgreements&&usesArchetypeSchoolAgreements(graph.spellAgreements)!==schoolAgreements){
    throw new Error('Archetype school agreements require draft v24');
   }
-  if(!legacySubclassSteps&&!nativeSubclassSteps&&!naturalRecovery&&!schoolAgreements&&
+  if(!legacySubclassSteps&&!nativeSubclassSteps&&!naturalRecovery&&!archetypeAgreements&&
     usesSpellListAgreements(graph.spellAgreements)!==spellListAgreements){
    throw new Error('Prepared class-list agreements require draft v15');
   }
@@ -580,7 +585,7 @@ export function multiclassTransferPackage(game,graph) {
  const {spellAgreements,arcaneRecoveries,naturalRecoveries,...classGraph}=graph;
  const withLearning=graph.eventReviews?.some(({review})=>review.book);
  const withClassLearning=graph.eventReviews?.some(({review})=>reviewNeedsClassLearningFormat(review));
- const extendedVersion=usesArchetypeSchoolAgreements(spellAgreements)?24:
+ const extendedVersion=usesArchetypeListAgreements(spellAgreements)?25:usesArchetypeSchoolAgreements(spellAgreements)?24:
   usesThirdCasterSpellLearning(graph)?23:usesThirdCasterCantripLearning(graph)?22:usesReviewedFighterRogueChoices(graph)?21:
   usesNativeNaturalRecovery(graph)||naturalRecoveries?.length?20:
   usesNativeUnderdark(graph)?19:usesNativeLandSteps(graph)?18:usesNativeSubclassSteps(graph)?17:usesLegacySubclassSteps(graph)?16:usesSpellListAgreements(spellAgreements)?15:usesExpandedSpecialtySpells(graph)?14:

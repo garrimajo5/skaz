@@ -11,13 +11,16 @@ const thirdCasterSchools={
  fighter:['abjuration','evocation'],
  rogue:['enchantment','illusion'],
 };
-const isThirdCaster=classId=>Object.hasOwn(thirdCasterSchools,classId);
+export const isThirdCaster=classId=>Object.hasOwn(thirdCasterSchools,classId);
 const schoolNames=new Set(['abjuration','conjuration','divination','enchantment','evocation','illusion','necromancy','transmutation']);
 const mageHand='srd51:2014:spell:mage-hand';
 const thirdCasterCantripLevels=new Set([3,10]);
 const thirdCasterRestrictedLevels=new Set([3,4,7,10,11,13,16,19]);
 const thirdCasterUnrestrictedLevels=new Set([3,8,14,20]);
 const spellListClass=classId=>isThirdCaster(classId)?'wizard':classId;
+export const classListWarning='class-list-unconfirmed';
+export const classLearningListWarning=(classId,catalogId)=>
+ isReviewedBaseClassSpell(spellListClass(classId),catalogId)?null:classListWarning;
 const unrestrictedKind='unrestricted-spells';
 const learningKinds=new Set(['cantrips','known-spells',unrestrictedKind]);
 const replacementClasses=new Set(['bard','ranger','sorcerer','warlock']);
@@ -33,7 +36,7 @@ const validId=value=>typeof value==='string'&&/^[a-z0-9][a-z0-9:._-]{2,119}$/u.t
 const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const fields=(value,keys)=>record(value)&&Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
 const groupWarnings=new Set(['class-choice-unconfirmed','choice-count','required-cantrip-missing']);
-const cardWarnings=new Set(['already-known','spell-card-unconfirmed','different-spell-kind','class-list-unconfirmed',
+const cardWarnings=new Set(['already-known','spell-card-unconfirmed','different-spell-kind',classListWarning,
  'above-own-class-circle','outside-archetype-schools','archetype-school-origin-unconfirmed']);
 export const classLearnedSourceKey=eventKey=>'class-learned-v11-'+eventKey;
 
@@ -253,7 +256,8 @@ function studyCardWarnings(classId,to,kind,{catalogId,level,reviewed,school},sub
  if(!reviewed)return ['spell-card-unconfirmed'];
  const warnings=[];
  if((level===0)!==isCantripChoice(kind))warnings.push('different-spell-kind');
- if(!isReviewedBaseClassSpell(spellListClass(classId),catalogId))warnings.push('class-list-unconfirmed');
+ const listWarning=classLearningListWarning(classId,catalogId);
+ if(listWarning)warnings.push(listWarning);
  if(!isCantripChoice(kind)&&level>ownLearningCircle(classId,to,subclassId))warnings.push('above-own-class-circle');
  if(level>0&&!isCantripChoice(kind)&&kind!==unrestrictedKind){
   const warning=archetypeSchoolWarning(classId,school,schoolScope??'restricted');
@@ -374,7 +378,7 @@ export function validateClassLearningReview(review,event,newClass,sources,graph)
      sources.some(source=>source.catalogId===choice.catalogId&&source.sourceKey===choice.sourceKey&&
        source.classKey!==event.classKey))throw new Error('Invalid class spell origin');
    // Availability and ownership can change after the event. Spell kind and class circle come from the recorded step.
-   const isStableWarning=warning=>warning!=='already-known'&&warning!=='class-list-unconfirmed';
+   const isStableWarning=warning=>warning!=='already-known'&&warning!==classListWarning;
    const computed=studyCardWarnings(classId,event.classAfter,group.kind,choice,subclassId,group.schoolScope)
     .filter(isStableWarning);
    const historical=choice.warnings.filter(isStableWarning);
