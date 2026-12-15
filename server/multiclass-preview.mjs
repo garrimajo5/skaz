@@ -4,6 +4,7 @@ import { classProgression,spellChoiceOptions } from './class-progression.mjs';
 import { previewMulticlassAdvancement } from './multiclass-plan.mjs';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
 import { activeInvocationOrigins } from './class-invocations.mjs';
+import { projectPactRitualGrants } from './multiclass-pact-rituals.mjs';
 import { firstReviewedEntry } from './multiclass-legacy-evidence.mjs';
 import { previewAttackAction2014,previewSharedChannelDivinity,previewUnarmoredDefenseSource } from './multiclass-combat-rules.mjs';
 
@@ -140,6 +141,7 @@ export function projectMulticlassProfile(graph,snapshot) {
  const classes=confirmedClassRows(snapshot,graph),legacy=snapshot.advancement;
  const features=projectCombatFacts(classes,graph,snapshot.characterSheet?.level,legacy,
   {legacyClassKey:legacyFeatureKey(classes,graph,legacy)});
+ const ritualGrants=projectPactRitualGrants(snapshot,graph);
  return {classes:graph.classes,firstClassKey:graph.firstClassKey,entryTraining,
-  spellSources:graph.spells,slotBindings:graph.slotBindings??[],features};
+  spellSources:graph.spells,slotBindings:graph.slotBindings??[],features,...(ritualGrants.length?{ritualGrants}:{})};
 }

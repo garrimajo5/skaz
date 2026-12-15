@@ -3,6 +3,7 @@ import {previewClassSpellCastCosts} from './multiclass-cast-slots.mjs';
 import {previewClassSpellSourceStats} from './multiclass-spell-origin.mjs';
 import {confirmedClassRows} from './multiclass-preview.mjs';
 import {usableMulticlassSlotBindings} from './multiclass-slot-binding.mjs';
+import {isChainRitualKey,projectPactRitualGrants} from './multiclass-pact-rituals.mjs';
 
 export const validClassSpellSource=value=>typeof value==='string'&&value.length<=120&&Boolean(value.trim());
 
@@ -22,7 +23,10 @@ export function parseMulticlassCastQuery(params) {
 export function projectMulticlassCast(snapshot,graph,{catalogId,sourceKey,ritual=false}) {
  const classes=confirmedClassRows(snapshot,graph);
  const spellEntry=snapshot.spellbook.find(row=>row.catalogId===catalogId)?.entry;
- const sources=graph.spells.map(row=>({...row,key:row.sourceKey,confirmed:1}));
+ const selectedSources=ritual&&isChainRitualKey(catalogId,sourceKey)
+  ? projectPactRitualGrants(snapshot,graph).map(row=>({...row,state:'ritual-grant'}))
+  : graph.spells;
+ const sources=selectedSources.map(row=>({...row,key:row.sourceKey,confirmed:1}));
  const characterLevel=snapshot.characterSheet?.level??null;
  const selection={classes,sources,characterLevel,sourceKey,ritual};
  const plan=previewClassSpellCastCosts({...selection,spellEntry,counters:snapshot.characterSheet?.counters,

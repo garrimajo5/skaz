@@ -1,5 +1,6 @@
 import { isReviewedBaseClassSpell, isReviewedCatalogEntry } from './catalog.mjs';
 import { resolveClassSpellOrigin } from './multiclass-spell-origin.mjs';
+import { isChainRitualOrigin } from './multiclass-pact-rituals.mjs';
 import { classPreparesSpells, classSpellcastingFacts, independentPactPool, previewSpellcastingLevels } from './multiclass-spellcasting.mjs';
 
 function slot(pool, circle, maximum, rest, knownRemaining) {
@@ -114,11 +115,12 @@ export function previewClassSpellCastCosts({
   if (!resolved) return {mode: 'manual', notice: 'castable-class-source-unconfirmed', options: []};
   const {chosen, origin} = resolved;
   if (ritual) {
-    if (spellEntry.spell.ritual!==true||!isReviewedBaseClassSpell(chosen.classId,spellEntry.id)) {
+    if (spellEntry.spell.ritual!==true||!isChainRitualOrigin(origin,chosen.classId)&&!isReviewedBaseClassSpell(chosen.classId,spellEntry.id)) {
       return {mode:'manual',notice:'class-ritual-unconfirmed',options:[]};
     }
     const circle=spellEntry.spell.level;
-    const maximum=classSpellcastingFacts(chosen).slots.findLastIndex(count=>count>0)+1;
+    const spellcasting=classSpellcastingFacts(chosen);
+    const maximum=spellcasting.pact?.circle??spellcasting.slots.findLastIndex(count=>count>0)+1;
     return {mode:'ritual',notice:circle>maximum?'above-own-class-circle':null,options:[],sourceKey,classKey:chosen.key,
       ritual:{extraMinutes:10,cost:{kind:'ritual',level:circle}}};
   }

@@ -7,6 +7,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { createContext, runInContext } from 'node:vm';
 import { createApp } from '../server/app.mjs';
+import Casting from '../client/casting.js';
+import { FIND_FAMILIAR_ID } from '../server/class-pacts.mjs';
 import { openStore } from '../server/store.mjs';
 import { templateStats } from '../server/character-stats.mjs';
 import { previewClassLevel, spellChoiceOptions } from '../server/class-progression.mjs';
@@ -1218,11 +1220,89 @@ function legacyWarlock(t,pact,level){
  return fixture;
 }
 
+
+test('a linked Pact of the Chain grants only its own verified familiar ritual source',async t=>{
+ const {store,view,context,after}=legacyWarlock(t,'chain',3);
+ const characterId=context.characterId,catalogId=FIND_FAMILIAR_ID;
+ const grant=view.read().multiclassProfile.ritualGrants[0];
+ assert.deepEqual(grant,{catalogId,sourceKey:'legacy-pact-of-the-chain',classKey:'legacy-warlock',grant:'pact-of-the-chain'});
+ const wizard=view.read().multiclassProfile.classes.find(row=>row.classId==='wizard');
+ const source=(classKey,state)=>view.saveMulticlassSpellSource(mutation(view,{version:1,characterId,catalogId,classKey,
+  sourceKey:null,state})).multiclassSpellSource.sourceKey;
+ const wizardSource=source(wizard.key,'book'),unprovenWarlockSource=source(grant.classKey,'known');
+
+ const token=randomUUID().replaceAll('-','').repeat(2);
+ const authenticate=value=>value===token?player:null,publicOrigin='https://multiclass-chain.invalid';
+ const app=createApp(store,{publicOrigin,individualWrites:true,classAdvancement:true,
+  sessions:{authenticate,check:authenticate,login(){},logout(){}}});
+ await new Promise((resolve,reject)=>{
+  app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+ });
+ after.push(async()=>{
+  app.closeAllConnections();
+  await new Promise(resolve=>app.close(resolve));
+ });
+ const call=(path,body,authenticateRequest=true)=>fetch('http://127.0.0.1:'+app.address().port+'/api/resources/'+path,{
+  method:body?'POST':'GET',...(body?{body:JSON.stringify(body)}:{}),
+  headers:{Origin:publicOrigin,'Content-Type':'application/json','X-Skaz-View':windowName,'X-Skaz-Identity':player,
+   'X-Skaz-Client':'local-v1',...(authenticateRequest?{Cookie:'__Host-skaz-session='+token}:{})},
+ });
+ const before=view.read(),planPath=(sourceKey,ritual=true)=>'multiclass-cast?'+new URLSearchParams({
+  version:'1',characterId,expectedRevision:String(before.revision),catalogId,sourceKey,...(ritual?{mode:'ritual'}:{}),
+ });
+ assert.equal((await call(planPath(grant.sourceKey),undefined,false)).status,401);
+ const quotation=await call(planPath(grant.sourceKey));
+ assert.equal(quotation.status,200,await quotation.clone().text());
+ const {plan,source:proof}=await quotation.json();
+ assert.equal(plan.mode,'ritual');
+ assert.equal(proof.ability,'cha');
+ assert.equal(proof.grant,'pact-of-the-chain');
+ assert.deepEqual(plan.ritual,{extraMinutes:10,cost:{kind:'ritual',level:1}});
+ assert.equal((await (await call(planPath(unprovenWarlockSource))).json()).plan.mode,'manual');
+ assert.equal((await (await call(planPath(grant.sourceKey,false))).json()).plan.mode,'manual');
+ const wizardPlan=await (await call(planPath(wizardSource))).json();
+ assert.equal(wizardPlan.plan.mode,'ritual');
+ assert.equal(wizardPlan.source.ability,'int');
+ assert.equal(wizardPlan.source.grant,undefined);
+
+ const prepared=Casting.prepare(before,catalogId,plan.ritual.cost);
+ const command=mutation(view,{context:before.context,resource:{kind:'cast',operation:'cast',command:prepared,
+  classSource:grant.sourceKey},delta:1,before:prepared.before,maximum:prepared.maximum});
+ assert.equal((await call('change',{...command,resource:{...command.resource,classSource:unprovenWarlockSource}})).status,409);
+ const completed=await call('change',command);
+ assert.equal(completed.status,200,await completed.clone().text());
+ const saved=await completed.json();
+ assert.deepEqual(saved.resourceReceipt.castingOrigin,{source:proof,pool:null,circle:1,mode:'ritual'});
+ assert.deepEqual(saved.characterSheet.counters,before.characterSheet.counters);
+ assert.deepEqual(saved.state,before.state);
+ const replay=await (await call('change',command)).json();
+ assert.equal(replay.replayed,true);
+ assert.deepEqual(replay.resourceReceipt,saved.resourceReceipt);
+
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,7);
+ assert.ok(!file.classGraph.spells.some(row=>row.sourceKey===grant.sourceKey));
+ const transferred=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(transferred.multiclassProfile.ritualGrants,[grant]);
+ const conflict=structuredClone(file);
+ conflict.classGraph.spells.find(row=>row.sourceKey===wizardSource).sourceKey=grant.sourceKey;
+ const mixed=view.importActive(mutation(view,{destination:'new-campaign',file:conflict}));
+ assert.deepEqual(mixed.multiclassProfile.ritualGrants,[grant]);
+ const fromMixed=await call('multiclass-cast?'+new URLSearchParams({version:'1',
+  characterId:mixed.context.characterId,expectedRevision:String(mixed.revision),catalogId,
+  sourceKey:grant.sourceKey,mode:'ritual'}));
+ assert.equal(fromMixed.status,200,await fromMixed.clone().text());
+ assert.deepEqual((await fromMixed.json()).source,proof);
+ assert.ok(view.exportActive('with-multiclass').classGraph.spells.some(row=>
+  row.sourceKey===grant.sourceKey&&row.classKey===wizard.key));
+});
+
 test('a linked Warlock 4 ledger does not prove which invocation will be available at Warlock 5',t=>{
  const {view,context}=legacyWarlock(t,'blade',4);
  const before=view.read(),classKey='legacy-warlock';
  const forecast=view.multiclassPlan({characterId:context.characterId,expectedRevision:before.revision,
   selection:{kind:'raise',classKey}}).plan.features;
+ assert.equal(before.multiclassProfile.ritualGrants,undefined);
  assert.equal(forecast.before.attackAction.standard.extraAttackLimit,1);
  assert.equal(forecast.after.attackAction.standard.extraAttackLimit,null);
  assert.deepEqual(forecast.after.attackAction.standard.unknown,[{classId:'warlock',code:'pact-weapon-unverified'}]);
