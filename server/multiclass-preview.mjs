@@ -11,7 +11,7 @@ import { projectPactRitualGrants } from './multiclass-pact-rituals.mjs';
 import { projectArcanumGrants } from './multiclass-arcanum.mjs';
 import { firstReviewedEntry } from './multiclass-legacy-evidence.mjs';
 import { multiclassSpellSources } from './multiclass-prepared-origins.mjs';
-import { planLegacySubclassStep } from './multiclass-subclass-progression.mjs';
+import { planLegacySubclassStep,projectLegacySubclassReconciliation } from './multiclass-subclass-progression.mjs';
 import { boundChannelDivinity,previewAttackAction2014,previewChannelDivinityClasses,previewUnarmoredDefenseSource } from './multiclass-combat-rules.mjs';
 
 export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph,{hpMethod,hpRoll,abilityIncreases,lookupSpell}={}) {
@@ -186,10 +186,11 @@ export function projectMulticlassProfile(graph,snapshot,lookupSpell) {
  const arcanumGrants=projectArcanumGrants(snapshot,classes);
  const subclassNotices=earlySubclassNotices(classes);
  const specialtyPreparation=projectSpecialtyReconciliation(snapshot,graph,lookupSpell);
+ const legacySubclassPreparation=projectLegacySubclassReconciliation(snapshot,graph,lookupSpell);
  return {classes:graph.classes,firstClassKey:graph.firstClassKey,entryTraining,
   spellSources:multiclassSpellSources(snapshot,graph),slotBindings:graph.slotBindings??[],features,
   ...(graph.subclasses?.length?{subclassOrigins:graph.subclasses}:{}),
   ...(subclassNotices.length?{subclassNotices}:{}),
-  ...(specialtyPreparation?{specialtyPreparation}:{}),
+  ...(specialtyPreparation?{specialtyPreparation}:{}),...(legacySubclassPreparation?{legacySubclassPreparation}:{}),
   ...(ritualGrants.length?{ritualGrants}:{}),...(arcanumGrants.length?{arcanumGrants}:{})};
 }

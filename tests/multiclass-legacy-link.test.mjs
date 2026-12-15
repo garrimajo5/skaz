@@ -2526,6 +2526,75 @@ test('a later subclass step preserves a missing card warning and counts the rema
  assert.deepEqual(restored.multiclassProfile.spellSources,saved.multiclassProfile.spellSources);
 });
 
+test('a restored Circle spell requires a separate protected confirmation and keeps the original level receipt',async t=>{
+ const {store,view,db,after,classKey,wizardKey,characterId}=legacySubclassEntry(t,'druid',{terrain:'coast'});
+ const catalogId='srd51:2014:spell:water-breathing',related='srd51:2014:spell:water-walk';
+ db.prepare('DELETE FROM catalog_entries WHERE id=?').run(catalogId);
+ const levelCommand=raiseRequest(view,{classKey,choice:{kind:'manual'}});
+ const saved=view.raiseMulticlass(levelCommand),eventKey=levelCommand.mutationId;
+ const pending=snapshot=>snapshot.multiclassProfile.legacySubclassPreparation?.missing;
+ assert.deepEqual(pending(saved).map(row=>[row.catalogId,row.eventKey,row.available]),[[catalogId,eventKey,false],[related,eventKey,false]]);
+
+ const token=randomUUID().replaceAll('-','').repeat(2);
+ const publicOrigin='https://subclass-reconciliation.invalid';
+ const authenticate=value=>value===token?player:null;
+ const app=createApp(store,{publicOrigin,individualWrites:true,classAdvancement:true,
+  sessions:{authenticate,check:authenticate,login(){},logout(){}}});
+ await new Promise((resolve,reject)=>{
+  app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+ });
+ after.push(async()=>{
+  app.closeAllConnections();
+  await new Promise(resolve=>app.close(resolve));
+ });
+ const call=(body,cookie=true)=>fetch('http://127.0.0.1:'+app.address().port+'/api/class-advancement/multiclass-spell-source',{
+  method:'POST',body:JSON.stringify(body),headers:{Origin:publicOrigin,'Content-Type':'application/json',
+   'X-Skaz-View':windowName,'X-Skaz-Identity':player,'X-Skaz-Client':'local-v1',
+   ...(cookie?{Cookie:'__Host-skaz-session='+token}:{})},
+ });
+ const confirm=(extra={})=>mutation(view,{version:1,characterId,catalogId,classKey,sourceKey:null,
+  legacySubclassEventKey:eventKey,state:'always-prepared',...extra});
+ assert.equal((await call(confirm(),false)).status,401);
+ assert.equal((await call(confirm())).status,409);
+ assert.equal(view.read().revision,saved.revision);
+
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ assert.deepEqual(pending(view.read()).map(row=>row.available),[true,true]);
+ assert.equal((await call(confirm({classKey:wizardKey}))).status,409);
+ assert.equal((await call(confirm({legacySubclassEventKey:randomUUID()}))).status,409);
+ assert.equal((await call(confirm({specialtyId:'artificer-armorer'}))).status,422);
+ const wizard=view.saveMulticlassSpellSource(mutation(view,{version:1,characterId,catalogId,classKey:wizardKey,
+  sourceKey:null,state:'prepared'}));
+ const otherSource=wizard.multiclassSpellSource.sourceKey;
+ assert.equal(pending(wizard).length,2);
+ const command=confirm();
+ const response=await call(command);
+ assert.equal(response.status,200,await response.clone().text());
+ const reconciled=await response.json(),sourceKey=reconciled.multiclassSpellSource.sourceKey;
+ assert.equal(reconciled.multiclassSpellSource.legacySubclassEventKey,eventKey);
+ assert.deepEqual(pending(reconciled).map(row=>row.catalogId),[related]);
+ assert.equal(reconciled.multiclassProfile.spellPreparation.find(row=>row.classKey===classKey).alwaysPrepared,3);
+ assert.deepEqual(reconciled.multiclassProfile.spellSources.filter(row=>row.catalogId===catalogId).map(row=>row.sourceKey).sort(),
+  [otherSource,sourceKey].sort());
+ assert.equal(reconciled.spellbook.filter(row=>row.catalogId===catalogId).length,1);
+ const quote=view.multiclassCastPlan({version:1,characterId,expectedRevision:reconciled.revision,catalogId,sourceKey,ritual:true});
+ assert.equal(quote.plan.mode,'ritual');
+ assert.equal(quote.source.ability,'wis');
+ assert.equal((await (await call(command)).json()).replayed,true);
+ assert.equal((await call(confirm())).status,409);
+ assert.deepEqual(view.raiseMulticlass(levelCommand).multiclassRaise,saved.multiclassRaise);
+
+ const exported=view.exportActive('with-multiclass');
+ assert.equal(exported.schemaVersion,16);
+ const forged=structuredClone(exported);
+ forged.classGraph.spells.find(row=>row.sourceKey===sourceKey).sourceKey='class-legacy-subclass-v16-reconciled-'+randomUUID();
+ assert.throws(()=>parseMulticlassTransfer(forged),/recorded subclass spell source/);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file:exported}));
+ assert.deepEqual(restored.multiclassProfile.spellSources,reconciled.multiclassProfile.spellSources);
+ assert.deepEqual(pending(restored),pending(reconciled));
+ assert.deepEqual(view.exportActive('with-multiclass').classGraph,exported.classGraph);
+});
+
 test('a recorded Mystic Arcanum uses only its own counter and recovers after a long rest',async t=>{
  const {store,view,context,after}=configure(t,{legacy:false});
  const {characterId}=context;

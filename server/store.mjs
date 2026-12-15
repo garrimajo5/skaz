@@ -12,7 +12,7 @@ import {buildAdvancementChange,validateAdvancementCommand,validateAdvancementSna
 import {checkAdvancementCompatibility,setupAdvancement,readAdvancement,persistAdvancement,markMulticlassStorage,writeAdvancementOrigin} from './class-advancement-store.mjs';
 import {usesArtificerSpecialty,usesArtificerSpecialtyStep} from './multiclass-subclasses.mjs';
 import {confirmSpecialtySpell,planSpecialtyPreparation,specialtySourceIdentity,usesExpandedSpecialtySpells} from './class-artificer-specialty-spells.mjs';
-import {isLegacySubclassStepKey,planLegacySubclassStep,usesLegacySubclassSteps} from './multiclass-subclass-progression.mjs';
+import {confirmLegacySubclassSpell,isLegacySubclassStepKey,planLegacySubclassStep,usesLegacySubclassSteps} from './multiclass-subclass-progression.mjs';
 import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassSpellSource,writeMulticlassSpellAgreement,writeMulticlassSlotBinding,replaceMulticlassBaseline,writeMulticlassRaise,readMulticlassRaiseReceipt,writeArcaneRecovery,readArcaneRecoveryReceipt} from './multiclass-profile-store.mjs';
 import {projectMulticlassPreview,projectMulticlassProfile} from './multiclass-preview.mjs';
 import {validateMulticlassLegacyLink,buildLegacyMulticlassGraph,legacyMulticlassClassKey,confirmedSingleClassKey,evidenceForLinkedLegacyRaise} from './multiclass-legacy-link.mjs';
@@ -560,6 +560,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           const graph=readMulticlassGraph(db,id);
           checkMulticlassSpellSettings(current,graph,payload);
           if(payload.specialtyId)confirmSpecialtySpell(current,graph,payload,lookupSpellForAdvancement);
+          if(payload.legacySubclassEventKey)confirmLegacySubclassSpell(current,graph,payload,lookupSpellForAdvancement);
           if(usesArtificerSpecialty(graph)&&specialtySourceIdentity(sourceKey)&&
             payload.state!==null&&payload.state!=='always-prepared'){
             throw new AppError(409,'Сними источник специальности и добавь отдельную ручную отметку');
@@ -587,6 +588,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         const {mutationId,catalogId,classKey,state}=payload;
         return {...result,multiclassSpellSource:{version:1,mutationId,catalogId,sourceKey,classKey,state,
           ...(payload.specialtyId?{specialtyId:payload.specialtyId}:{}),
+          ...(payload.legacySubclassEventKey?{legacySubclassEventKey:payload.legacySubclassEventKey}:{}),
           ...(Object.hasOwn(payload,'agreement')?{agreement:payload.agreement}:{})}};
       },
       bindMulticlassSlot: request => {
