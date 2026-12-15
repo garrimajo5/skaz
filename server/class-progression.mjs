@@ -164,6 +164,24 @@ export function boundSpellSlotCounterIds(ledger) {
  return ledger.resources.filter(resource => slotIds.has(resource.resourceId)).map(resource => resource.counterId);
 }
 
+const extraAttackMaximums=new Map([
+ ['Extra Attack',2],
+ ['Extra Attack (2)',3],
+ ['Extra Attack (3)',4],
+]);
+
+/** Number of attacks per normal Attack action granted by the base class. */
+export function baseClassAttackActionMaximum(classId,level){
+ classProgression(classId,level);
+ let maximum=1;
+ for(const row of classes.get(classId).levels.slice(0,level)){
+  for(const name of row.featuresEn){
+   maximum=Math.max(maximum,extraAttackMaximums.get(name)??1);
+  }
+ }
+ return maximum;
+}
+
 export function classChannelDivinityMaximum(classId,level){
  if(classId==='cleric'&&level>=2)return level>=18?3:level>=6?2:1;
  return classId==='paladin'&&level>=3?1:0;
