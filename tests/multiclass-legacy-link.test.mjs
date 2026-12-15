@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
+import { createContext, runInContext } from 'node:vm';
 import { createApp } from '../server/app.mjs';
 import { openStore } from '../server/store.mjs';
 import { templateStats } from '../server/character-stats.mjs';
@@ -131,7 +132,7 @@ test('protected link copies the recorded steps once and guards legacy commands a
  assert.equal(view.multiclassPlan({characterId:context.characterId,expectedRevision:reply.revision,
   selection:{kind:'raise',classKey:'legacy-fighter'}}).plan.classLevel.after,7);
  const preview=previewClassLevel({classId:'fighter',fromLevel:6,toLevel:7,constitution:templateStats.abilities.con});
- assert.throws(()=>view.advanceCharacter(mutation(view,{characterId:context.characterId,classId:'fighter',fromLevel:6,
+ assert.throws(()=>store.advanceCharacter(mutation(store,{characterId:context.characterId,classId:'fighter',fromLevel:6,
   hpMethod:'fixed',hpRoll:null,choices:{},reviewedFeatures:preview.requiresFeatureReview})),{status:409});
  assert.throws(()=>view.exportActive(16),{status:409});
  assert.equal(view.read().revision,reply.revision);
@@ -478,4 +479,123 @@ test('a known unmet feat ability warns and preserves the confirmed choice',t=>{
  const restored=view.exportActive('with-multiclass');
  assert.deepEqual(restored.classGraph.feats,readMulticlassGraph(db,hero).feats);
  assert.ok(restored.game.catalog.entries.some(entry=>entry.id===catalogId));
+});
+
+test('the ordinary protected step keeps the bound single-class ledger and graph in lockstep',t=>{
+ const {view,db,request,context}=configure(t);
+ view.linkMulticlass(request);
+ const before=view.read(),preview=previewClassLevel({classId:'fighter',fromLevel:6,toLevel:7,
+  constitution:before.characterStats.abilities.con});
+ const advance=mutation(view,{characterId:context.characterId,classId:'fighter',fromLevel:6,hpMethod:'fixed',
+  hpRoll:null,choices:{},reviewedFeatures:preview.requiresFeatureReview});
+ db.exec("CREATE TRIGGER stop_dual_legacy_raise BEFORE INSERT ON user_changes BEGIN SELECT RAISE(ABORT,'synthetic dual receipt failure'); END");
+ assert.throws(()=>view.advanceCharacter(advance),/synthetic dual receipt failure/);
+ assert.equal(marker(db).version,18);
+ assert.deepEqual(view.read(),before);
+ assert.equal(readMulticlassGraph(db,context.characterId).events.length,1);
+ assert.equal(db.prepare('SELECT 1 FROM advancement_changes WHERE mutation_id=?').get(advance.mutationId),undefined);
+ db.exec('DROP TRIGGER stop_dual_legacy_raise');
+
+ const saved=view.advanceCharacter(advance);
+ assert.equal(saved.revision,before.revision+1);
+ assert.equal(saved.characterSheet.level,7);
+ assert.equal(saved.advancement.level,7);
+ const graph=readMulticlassGraph(db,context.characterId);
+ assert.equal(graph.classes[0].level,7);
+ assert.deepEqual(graph.events.find(row=>row.key===advance.mutationId),
+  {key:advance.mutationId,classKey:'legacy-fighter',classBefore:6,classAfter:7,heroBefore:6,heroAfter:7});
+ assert.equal(graph.eventReviews[0].eventKey,advance.mutationId);
+ assert.equal(graph.feats.length,1);
+ assert.equal(marker(db).version,19);
+ assert.equal(view.advanceCharacter(advance).replayed,true);
+ assert.equal(view.read().revision,saved.revision);
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,5);
+ assert.equal(file.game.advancement.level,7);
+ assert.deepEqual(file.classGraph.events,graph.events);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(restored.advancement,saved.advancement);
+ assert.deepEqual(readMulticlassGraph(db,restored.context.characterId),file.classGraph);
+ const step=previewClassLevel({classId:'fighter',fromLevel:7,toLevel:8,
+  constitution:restored.characterStats.abilities.con});
+ const next=view.advanceCharacter(mutation(view,{characterId:restored.context.characterId,classId:'fighter',fromLevel:7,
+  hpMethod:'fixed',hpRoll:null,choices:{'fighter:8:ability-score-improvement-or-feat':{increases:{str:1,dex:0,con:1,int:0,wis:0,cha:0}}},
+  reviewedFeatures:step.requiresFeatureReview}));
+ const portable=view.exportActive('with-multiclass');
+ assert.equal(next.advancement.level,8);
+ assert.equal(portable.game.advancement.level,8);
+ assert.equal(portable.classGraph.classes[0].level,8);
+ assert.equal(portable.classGraph.eventReviews.length,2);
+ assert.ok(portable.classGraph.eventReviews.some(({review})=>review.choice==='abilities'&&review.abilityChanges.length===2));
+});
+
+test('the existing advancement transport can confirm a linked legacy step with a real cookie session',async t=>{
+ const {store,view,db,request,after,context}=configure(t);
+ view.linkMulticlass(request);
+ const origin='https://multiclass-linked.invalid';
+ const sessions=store.authentication();
+ const loginName='legacy-link-fixture',fixturePassword='synthetic local test password';
+ await sessions.setPassword(player,loginName,fixturePassword);
+ const app=createApp(store,{publicOrigin:origin,individualWrites:true,classAdvancement:true,sessions});
+ await new Promise((resolve,reject)=>{
+  app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+ });
+ after.push(async()=>{
+  app.closeAllConnections();
+  await new Promise(resolve=>app.close(resolve));
+ });
+ const local='http://127.0.0.1:'+app.address().port;
+ const signIn=await fetch(local+'/api/auth/login',{method:'POST',
+  headers:{Origin:origin,'Content-Type':'application/json','X-Skaz-Client':'local-v1'},
+  body:JSON.stringify({login:loginName,password:fixturePassword})});
+ assert.equal(signIn.status,200);
+ await signIn.json();
+ const cookie=signIn.headers.get('set-cookie').split(';',1)[0];
+ const browser=createContext({AbortController,AbortSignal,URLSearchParams});
+ runInContext(readFileSync(new URL('../client/class-advancement-transport.js',import.meta.url),'utf8'),browser);
+ const transport=runInContext('SkazClassAdvancementTransport',browser).create({
+  scope:{identity:player,viewId:windowName,characterId:context.characterId},isCurrent:()=>true,
+  request:(path,opts)=>fetch(local+path,{...opts,headers:{...opts.headers,Origin:origin,Cookie:cookie}}),
+ });
+ after.push(()=>transport.destroy());
+ const classes=await transport.classes();
+ assert.equal(classes.classId,'fighter');
+ const old=await transport.plan('fighter');
+ assert.equal(old.fromLevel,6);
+ const body=JSON.stringify({mutationId:randomUUID(),expectedRevision:old.revision,characterId:context.characterId,
+  classId:'fighter',fromLevel:6,hpMethod:'fixed',hpRoll:null,choices:{},
+  reviewedFeatures:old.plan.requiresFeatureReview});
+ const changed=await transport.send(body,'advance');
+ assert.equal(changed.characterSheet.level,7);
+ assert.equal(changed.advancement.level,7);
+ assert.equal((await transport.send(body,'advance')).replayed,true);
+ assert.equal(readMulticlassGraph(db,context.characterId).classes[0].level,7);
+ assert.equal(marker(db).version,19);
+ const signOut=await fetch(local+'/api/auth/logout',{method:'POST',
+  headers:{Origin:origin,'Content-Type':'application/json','X-Skaz-Client':'local-v1','X-Skaz-Identity':player,Cookie:cookie},
+  body:'{}'});
+ assert.equal(signOut.status,200);
+ await signOut.json();
+ await assert.rejects(transport.send(body,'advance'),{status:401});
+ assert.equal(view.read().revision,changed.revision);
+});
+
+test('linked advancement preserves an early subclass and rejects incompatible confirmed evidence atomically',t=>{
+ const {view,db,context}=configure(t,{legacy:false,withSubclass:true});
+ view.bindClassResources(mutation(view,{characterId:context.characterId,
+  classId:'fighter',bindings:[],create:['class-fighter-second-wind']}));
+ view.linkMulticlass(mutation(view,{version:1,characterId:context.characterId,classId:'fighter',confirmed:true}));
+ const file=view.exportActive('with-multiclass');
+ file.schemaVersion=2;
+ file.classGraph.subclasses=[{classKey:'legacy-fighter',subclassId:'fighter-eldritch-knight',origin:'confirmed'}];
+ const source=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ const before=view.read(),plan=previewClassLevel({classId:'fighter',fromLevel:2,toLevel:3,
+  constitution:before.characterStats.abilities.con});
+ const command=mutation(view,{characterId:source.context.characterId,classId:'fighter',fromLevel:2,hpMethod:'fixed',
+  hpRoll:null,choices:{'fighter:3:subclass':{id:'fighter-champion'}},reviewedFeatures:plan.requiresFeatureReview});
+ assert.throws(()=>view.advanceCharacter(command),{status:409,message:/подкласс расходится/});
+ assert.deepEqual(view.read(),before);
+ assert.equal(marker(db).version,18);
+ assert.deepEqual(readMulticlassGraph(db,source.context.characterId),file.classGraph);
+ assert.equal(db.prepare('SELECT 1 FROM changes WHERE mutation_id=?').get(command.mutationId),undefined);
 });

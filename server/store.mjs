@@ -12,7 +12,7 @@ import {buildAdvancementChange,validateAdvancementCommand,validateAdvancementSna
 import {checkAdvancementCompatibility,setupAdvancement,readAdvancement,persistAdvancement,markMulticlassStorage} from './class-advancement-store.mjs';
 import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassRaise,readMulticlassRaiseReceipt} from './multiclass-profile-store.mjs';
 import {projectMulticlassPreview} from './multiclass-preview.mjs';
-import {validateMulticlassLegacyLink,buildLegacyMulticlassGraph,legacyMulticlassClassKey} from './multiclass-legacy-link.mjs';
+import {validateMulticlassLegacyLink,buildLegacyMulticlassGraph,legacyMulticlassClassKey,confirmedSingleClassKey,evidenceForLinkedLegacyRaise} from './multiclass-legacy-link.mjs';
 import {validateMulticlassRaise,buildMulticlassRaise} from './multiclass-raise.mjs';
 import {multiclassTransferApp,multiclassCatalogRoots,multiclassTransferPackage,parseMulticlassTransfer,validateMulticlassEventReview} from './multiclass-transfer.mjs';
 import {validateResourceCommand,applyResourceCommand} from './resource-operations.mjs';
@@ -492,9 +492,28 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const hash=createHash('sha256').update(JSON.stringify({operation:'class-advancement',payload})).digest('hex');
       return mutate(request,hash,'Повышение уровня персонажа',()=>{
         const current=read();
-        if(hasMulticlassProfile(db,current.context.characterId))throw new AppError(409,'Используй совместимую команду мультикласса');
-        const change=buildAdvancementChange(current,payload,id=>catalog.lookup(new URLSearchParams({id})).entry);
+        const id=current.context.characterId;
+        const linked=hasMulticlassProfile(db,id);
+        if(linked&&(!multiclassWrites||!userId))throw new AppError(409,'Используй совместимую команду мультикласса');
+        const graph=linked?readMulticlassGraph(db,id):null;
+        const classKey=graph?confirmedSingleClassKey(current,graph,payload.classId):null;
+        const change=buildAdvancementChange(current,payload,key=>catalog.lookup(new URLSearchParams({id:key})).entry);
+        const recordedSubclass=graph?.subclasses?.find(row=>row.classKey===classKey);
+        const selectedSubclass=change.advancement.subclass?.id;
+        if(recordedSubclass&&selectedSubclass&&recordedSubclass.subclassId!==selectedSubclass) {
+          throw new AppError(409,'Выбранный подкласс расходится с сохранённым. Сначала сверь подтверждённое происхождение.');
+        }
+        const evidence=graph?evidenceForLinkedLegacyRaise(current,change,payload,classKey):null;
+        if(evidence)validateMulticlassEventReview(evidence.review,evidence.feat);
         persistAdvancement(db,change,request.mutationId,payload.characterId);
+        if(evidence) {
+          if(!writeMulticlassRaise(db,id,evidence.event,evidence.review,evidence.feat))throw new AppError(409,'Уровень класса изменился');
+          if(evidence.subclass&&!recordedSubclass) {
+            db.prepare('INSERT INTO multiclass_subclasses VALUES (?,?,?,?)')
+              .run(id,classKey,evidence.subclass.subclassId,evidence.subclass.origin);
+          }
+          markMulticlassStorage(db,{withReviews:true});
+        }
         writeEntities(db,change.state,viewId);
         return change.state;
       },'class-advancement');
