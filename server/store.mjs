@@ -11,6 +11,7 @@ import {boundSpellSlotCounterIds} from './class-progression.mjs';
 import {buildAdvancementChange,validateAdvancementCommand,validateAdvancementSnapshot,buildResourceBinding,validateResourceBindingCommand} from './class-advancement.mjs';
 import {checkAdvancementCompatibility,setupAdvancement,readAdvancement,persistAdvancement,markMulticlassStorage,writeAdvancementOrigin} from './class-advancement-store.mjs';
 import {usesArtificerSpecialty} from './multiclass-subclasses.mjs';
+import {artilleristSourceKey,planArtilleristPreparation} from './class-artillerist-spells.mjs';
 import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassSpellSource,writeMulticlassSpellAgreement,writeMulticlassSlotBinding,replaceMulticlassBaseline,writeMulticlassRaise,readMulticlassRaiseReceipt,writeArcaneRecovery,readArcaneRecoveryReceipt} from './multiclass-profile-store.mjs';
 import {projectMulticlassPreview,projectMulticlassProfile} from './multiclass-preview.mjs';
 import {validateMulticlassLegacyLink,buildLegacyMulticlassGraph,legacyMulticlassClassKey,confirmedSingleClassKey,evidenceForLinkedLegacyRaise} from './multiclass-legacy-link.mjs';
@@ -187,6 +188,10 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       ...(featWrites?{advancementFeatsEnabled:true}:{}),
       ...(classAdvancement?{advancement,spellSlotCounterIds:boundSpellSlotCounterIds(advancement)}:{}),
       state: joinState({ campaign: context.campaign.data, character: context.character.data, session: context.session.data }) };
+  }
+  function lookupSpellForAdvancement(key){
+    try{return catalog.lookup(new URLSearchParams({id:key})).entry;}
+    catch(error){if(error.status!==404)throw error;return null;}
   }
   function saveLearningCards(id,mutationId,learning){
     addLevelLearningCards(db,id,learning.flatMap(step=>step.addCards),mutationId);
@@ -525,8 +530,11 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             throw new AppError(409,'У классов уже есть связанные решения. Открой сохранённую историю');
           }
           const graph=baselineGraph(payload,previous);
+          const specialty=planArtilleristPreparation(current,previous,graph,null,lookupSpellForAdvancement);
+          if(specialty)graph.spells.push(...specialty.addSources);
           if(previous)replaceMulticlassBaseline(db,id,graph);
           else writeMulticlassGraph(db,id,graph);
+          if(specialty)addLevelLearningCards(db,id,specialty.addCards,payload.mutationId);
           markMulticlassStorage(db,{withArtificerSpecialty:usesArtificerSpecialty(graph)});
           return current.state;
         },'multiclass-confirm');
@@ -544,6 +552,10 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           if(id!==payload.characterId)throw new AppError(409,'Выбран другой персонаж');
           const graph=readMulticlassGraph(db,id);
           checkMulticlassSpellSettings(current,graph,payload);
+          if(usesArtificerSpecialty(graph)&&sourceKey===artilleristSourceKey&&
+            payload.state!==null&&payload.state!=='always-prepared'){
+            throw new AppError(409,'Сними источник специальности и добавь отдельную ручную отметку');
+          }
           if(payload.state!==null&&!current.spellbook.some(row=>row.catalogId===payload.catalogId)) {
             const entry=catalog.lookup(new URLSearchParams({id:payload.catalogId})).entry;
             if(entry.kind!=='spell'||!isReviewedCatalogEntry(entry))throw new AppError(404,'Проверенное заклинание не найдено');
@@ -655,11 +667,20 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           const removed=change.classLearning?.removeSource;
           const previous=removed?graph.spells.filter(row=>row.catalogId!==removed.catalogId||row.sourceKey!==removed.sourceKey):graph.spells;
           const spells=[...previous,...learning.flatMap(step=>step.addSources)];
+          const nextGraph={...graph,classes,spells,events:[...graph.events,change.event]};
+          const candidate={...current,spellbook:[...current.spellbook,...learning.flatMap(step=>step.addCards)
+            .map(entry=>({catalogId:entry.id,entry}))]};
+          const specialty=planArtilleristPreparation(candidate,graph,nextGraph,change.event.heroAfter,lookupSpellForAdvancement);
+          if(specialty){
+            spells.push(...specialty.addSources);
+            change.review.specialtySpells=specialty.review;
+            learning.push(specialty);
+          }
           if(spells.length>3000)throw new AppError(409,'В истории уже 3000 источников заклинаний');
           validateMulticlassEventReview(change.review,change.feat,
-            {event:change.event,newClass:classes.find(row=>row.key===change.event.classKey),spells});
+            {...nextGraph,event:change.event,newClass:classes.find(row=>row.key===change.event.classKey)});
           verifyStoredClass(current,{sheet:change.characterSheet,stats:change.characterStats??current.characterStats,
-            graph:{...graph,classes,spells,events:[...graph.events,change.event]}});
+            graph:nextGraph});
           if(learning.length)saveLearningCards(id,payload.mutationId,learning);
           if(!writeMulticlassRaise(db,id,change.event,change.review,change.feat))throw new AppError(409,'Уровень класса изменился');
           saveCharacterSheet(db,{characterId:id,sheet:change.characterSheet},payload.mutationId,id);
@@ -877,10 +898,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     ...(multiclassRead&&userId?{
       multiclassPlan: request => projectMulticlassPreview(read(),request,id=>readMulticlassGraph(db,id),{
         abilityIncreases:request.abilityIncreases,
-        lookupSpell:key=>{
-          try{return catalog.lookup(new URLSearchParams({id:key})).entry;}
-          catch(error){if(error.status!==404)throw error;return null;}
-        },
+        lookupSpell:lookupSpellForAdvancement,
       }),
       multiclassRestPlan: request => {
         const snapshot=read();

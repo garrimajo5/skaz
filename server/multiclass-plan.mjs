@@ -37,11 +37,12 @@ function featAtStep(classId,classLevel,characterLevel,constitution){
  *  abilityIncreases?:Record<'str'|'dex'|'con'|'int'|'wis'|'cha',number>|null,
  *  hpMethod?:'fixed'|'roll', hpRoll?:number|null,
  *  spellSources?: {classKey:string|null,catalogId:string,spellLevel:number|null,state:string}[]|null,
+ *  nextSpellSources?: {classKey:string|null,catalogId:string,spellLevel:number|null,state:string}[]|null,
  * }} input
  */
 export function previewMulticlassAdvancement({
  classes,characterLevel,selection,baseAbilityScores={},abilityIncreases=null,
- hpMethod='fixed',hpRoll=null,spellSources=null,
+ hpMethod='fixed',hpRoll=null,spellSources=null,nextSpellSources=spellSources,
 }){
  if(selection?.kind==='manual')return manual('player-selected-manual');
  if(!Array.isArray(classes)||!classes.length||classes.length>13||[...classes].some(row=>!confirmedRow(row))){
@@ -87,7 +88,7 @@ export function previewMulticlassAdvancement({
  const hitPoints=previewAdvancementHitPoints({
   hitDie,characterLevel,constitution:abilities.con,previousConstitution:baseAbilityScores.con,hpMethod,hpRoll,
  });
- const preparation=previewPreparationChange(classes,nextClasses,spellSources,baseAbilityScores,abilities);
+ const preparation=previewPreparationChange(classes,nextClasses,spellSources,baseAbilityScores,abilities,nextSpellSources);
  const spellChoices=preparation||hasChoices?{preparation,...options}:null;
  return {
   mode:'review',classId,classKey:existing?.key??null,classLevel,

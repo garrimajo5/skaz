@@ -978,6 +978,195 @@ test('protected baseline keeps a verified Artificer specialty editable before cl
  } finally {reopened.close();}
 });
 
+test('Artillerist specialty grants use its own levels and a different Shield origin from Wizard',async t=>{
+ const {store,view,db,context,after}=configure(t,{legacy:false});
+ const {characterId}=context;
+ const raw='Волшебник 6 / Изобретатель 2';
+ const shared={id:'shared-first',name:'Общие',current:3,max:4};
+ const shield='srd51:2014:spell:shield',wave='srd51:2014:spell:thunderwave',ray='srd51:2014:spell:scorching-ray';
+ const artificer={classId:'artificer',level:2,subclassId:'artificer-artillerist'};
+ const classKey='profile-artificer',wizardKey='profile-wizard',sourceKey='class-specialty-v12-artillerist';
+ const counterKey=shared.id;
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:raw,level:8,counters:[shared]}}));
+ view.setSpell(mutation(view,{characterId,catalogId:shield,status:'known'}));
+ const initial=view.confirmMulticlass(mutation(view,{version:1,characterId,classes:[{classId:'wizard',level:6},artificer],firstClassId:'wizard'}));
+ assert.deepEqual(initial.multiclassProfile.spellSources,[]);
+ const wizard=view.saveMulticlassSpellSource(mutation(view,{version:1,characterId,catalogId:shield,
+  sourceKey:null,classKey:wizardKey,state:'prepared'}));
+ const wizardSource=wizard.multiclassSpellSource.sourceKey;
+ view.bindMulticlassSlot(mutation(view,{version:1,characterId,pool:'shared',circle:1,counterId:shared.id}));
+
+ const token=randomUUID().replaceAll('-','').repeat(2);
+ const authenticate=value=>value===token?player:null,publicOrigin='https://artillerist-grants.invalid';
+ const app=createApp(store,{publicOrigin,individualWrites:true,classAdvancement:true,
+  sessions:{authenticate,check:authenticate,login(){},logout(){}}});
+ await new Promise((resolve,reject)=>{
+  app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+ });
+ after.push(async()=>{
+  app.closeAllConnections();
+  await new Promise(resolve=>app.close(resolve));
+ });
+ const call=(path,body)=>fetch('http://127.0.0.1:'+app.address().port+'/api/'+path,{
+  method:body?'POST':'GET',...(body?{body:JSON.stringify(body)}:{}),
+  headers:{Origin:publicOrigin,'Content-Type':'application/json','X-Skaz-View':windowName,'X-Skaz-Identity':player,
+   'X-Skaz-Client':'local-v1',Cookie:'__Host-skaz-session='+token},
+ });
+ const readJSON=async response=>{
+  assert.equal(response.status,200,await response.clone().text());
+  return response.json();
+ };
+ const query=fields=>new URLSearchParams({version:'1',characterId,expectedRevision:String(view.read().revision),...fields});
+ const prepare=async()=>readJSON(await call('class-advancement/multiclass-plan?'+query({kind:'raise',classKey})));
+ const castQuote=async(origin,catalogId)=>readJSON(await call('resources/multiclass-cast?'+query({sourceKey:origin,catalogId})));
+ const raiseBody=()=>raiseRequest(view,{classKey,choice:{kind:'manual'}});
+ const raise=(body=raiseBody())=>call('class-advancement/multiclass-raise',body);
+ const before=view.read(),preview=(await prepare()).plan;
+ assert.equal(preview.spellcasting.after.classCircles.artificer,1);
+ assert.ok(preview.spellcasting.after.shared.slots[3]>0);
+ assert.equal(preview.spellChoices.preparation.before.artificer.alwaysPrepared,0);
+ assert.equal(preview.spellChoices.preparation.after.artificer.alwaysPrepared,2);
+ assert.equal(preview.spellChoices.preparation.after.artificer.ordinaryPrepared,0);
+ assert.equal(preview.spellChoices.preparation.after.wizard.ordinaryPrepared,1);
+ assert.deepEqual(preview.spellChoices.specialtySpells.grants.map(row=>row.catalogId),[shield,wave]);
+ assert.equal((await castQuote(sourceKey,shield)).plan.mode,'manual');
+ assert.deepEqual(view.read(),before);
+ const command=raiseBody();
+ sqliteFailure(db,true);
+ try {
+  assert.equal((await raise(command)).status,500);
+  assert.deepEqual(view.read(),before);
+ } finally {sqliteFailure(db,false);}
+ const saved=await readJSON(await raise(command));
+ assert.deepEqual(saved.multiclassRaise.review.specialtySpells,preview.spellChoices.specialtySpells);
+ assert.equal(saved.multiclassProfile.spellPreparation.find(row=>row.classKey===classKey).alwaysPrepared,2);
+ assert.deepEqual(saved.spellbook.find(row=>row.catalogId===shield),before.spellbook.find(row=>row.catalogId===shield));
+ assert.ok(saved.spellbook.some(row=>row.catalogId===wave));
+ assert.deepEqual(saved.multiclassProfile.spellSources.filter(row=>row.catalogId===shield),[
+  {catalogId:shield,sourceKey,classKey,state:'always-prepared'},
+  {catalogId:shield,sourceKey:wizardSource,classKey:wizardKey,state:'prepared'},
+ ]);
+ const replay=await readJSON(await raise(command));
+ assert.equal(replay.replayed,true);
+ assert.deepEqual(replay.multiclassRaise.review,saved.multiclassRaise.review);
+
+ const artCast=await castQuote(sourceKey,shield),wizCast=await castQuote(wizardSource,shield);
+ assert.equal(artCast.source.classKey,classKey);
+ assert.equal(wizCast.source.classKey,wizardKey);
+ assert.equal(artCast.source.ability,'int');
+ assert.equal((await castQuote(sourceKey,ray)).plan.mode,'manual');
+ const cost=artCast.plan.options.find(row=>row.counterId===counterKey).cost;
+ const cast=Casting.prepare(view.read(),shield,cost);
+ const applied=await readJSON(await call('resources/change',mutation(view,{context:saved.context,delta:1,before:cast.before,maximum:cast.maximum,
+  resource:{kind:'cast',operation:'cast',command:cast,classSource:sourceKey}})));
+ assert.equal(applied.resourceReceipt.castingOrigin.source.classKey,classKey);
+ assert.equal(applied.characterSheet.counters.find(row=>row.id===counterKey).current,2);
+
+ const exported=view.exportActive('with-multiclass');
+ assert.equal(exported.schemaVersion,12);
+ const forged=structuredClone(exported);
+ forged.classGraph.spells.push({catalogId:ray,sourceKey,classKey,state:'always-prepared'});
+ assert.throws(()=>parseMulticlassTransfer(forged),/Invalid Artillerist spell source/);
+ const forgedReview=structuredClone(exported);
+ forgedReview.classGraph.eventReviews.find(row=>row.eventKey===command.mutationId).review.specialtySpells.grants[0].threshold=2;
+ assert.throws(()=>parseMulticlassTransfer(forgedReview),/Invalid Artillerist spell eligibility/);
+ const missingReview=structuredClone(exported);
+ delete missingReview.classGraph.eventReviews.find(row=>row.eventKey===command.mutationId).review.specialtySpells;
+ assert.throws(()=>parseMulticlassTransfer(missingReview),/Missing recorded review for Artillerist spell/);
+ delete missingReview.classGraph.subclasses;
+ const downgraded={app:missingReview.app,game:missingReview.game,classGraph:missingReview.classGraph,
+  schemaVersion:missingReview.classSchemaVersion};
+ assert.throws(()=>parseMulticlassTransfer(downgraded),/Invalid Artillerist spell source/);
+ assert.deepEqual(parseMulticlassTransfer(exported).graph,exported.classGraph);
+
+ const unprepare=state=>mutation(view,{version:1,characterId,catalogId:wave,classKey,sourceKey,state});
+ assert.throws(()=>view.saveMulticlassSpellSource(unprepare('prepared')),{status:409});
+ view.saveMulticlassSpellSource(unprepare(null));
+ const following=await readJSON(await raise());
+ assert.equal(following.multiclassRaise.review.specialtySpells,undefined);
+ assert.ok(!following.multiclassProfile.spellSources.some(row=>row.catalogId===wave&&row.sourceKey===sourceKey));
+ const fifth=(await prepare()).plan;
+ assert.deepEqual(fifth.spellChoices.specialtySpells.grants.map(row=>row.catalogId),[ray,'srd51:2014:spell:shatter']);
+ const higher=await readJSON(await raise());
+ assert.deepEqual(higher.multiclassRaise.review.specialtySpells,fifth.spellChoices.specialtySpells);
+ assert.equal(higher.multiclassProfile.spellPreparation.find(row=>row.classKey===classKey).alwaysPrepared,3);
+ const final=view.exportActive('with-multiclass');
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file:final}));
+ assert.deepEqual(restored.multiclassProfile.spellSources,higher.multiclassProfile.spellSources);
+ assert.deepEqual(view.exportActive('with-multiclass').classGraph,final.classGraph);
+});
+
+test('manual Artillerist advancement beyond 20 does not silently grant specialty spells',t=>{
+ const {store,view,context}=configure(t,{legacy:false});
+ const {characterId}=context,classKey='profile-artificer';
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,level:20}}));
+ const baseline=view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'wizard',classes:[
+  {classId:'artificer',level:2,subclassId:'artificer-artillerist'},{classId:'wizard',level:18},
+ ]}));
+ const quote=view.multiclassPlan({characterId,expectedRevision:baseline.revision,selection:{kind:'raise',classKey}});
+ assert.equal(quote.plan.reason,'character-at-maximum');
+ assert.equal(quote.plan.spellChoices?.specialtySpells,undefined);
+ const result=view.raiseMulticlass(raiseRequest(view,{classKey,hitPoints:{kind:'manual',maximum:60},choice:{kind:'manual',agreedWithGm:true}}));
+ assert.equal(result.characterSheet.level,21);
+ assert.equal(result.state.maxHp,60);
+ assert.deepEqual(result.multiclassRaise.review.warnings,['character-at-maximum']);
+ assert.equal(result.multiclassRaise.review.specialtySpells,undefined);
+ assert.deepEqual(result.multiclassProfile.spellSources,[]);
+ assert.equal(view.exportActive('with-multiclass').schemaVersion,12);
+});
+
+test('confirming an experienced Artillerist installs only verified permanent spells and retains exceptions',t=>{
+ const {store,view,db,context}=configure(t,{legacy:false});
+ const {characterId}=context;
+ const skill='artificer-artillerist',classKey='profile-artificer',sourceKey='class-specialty-v12-artillerist';
+ const id=name=>'srd51:2014:spell:'+name;
+ const ray=id('scorching-ray'),shield=id('shield');
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,level:19}}));
+ view.setSpell(mutation(view,{characterId,catalogId:ray,status:'known'}));
+ const initial=JSON.parse(db.prepare('SELECT entry_json FROM character_spells WHERE character_id=? AND catalog_id=?')
+  .get(characterId,ray).entry_json);
+ db.prepare('UPDATE character_spells SET entry_json=? WHERE character_id=? AND catalog_id=?')
+  .run(JSON.stringify({...initial,text:initial.text+' Личная правка.'}),characterId,ray);
+ const command=(specialty,wizardLevel=2)=>mutation(view,{version:1,characterId,firstClassId:'wizard',classes:[
+  {classId:'artificer',level:17,...(specialty===undefined?{}:{subclassId:specialty})},
+  {classId:'wizard',level:wizardLevel},
+ ]});
+ const partial=view.confirmMulticlass(command(skill,null));
+ const partialPlan=view.multiclassPlan({characterId,expectedRevision:partial.revision,selection:{kind:'raise',classKey}});
+ assert.equal(partialPlan.plan.reason,'class-levels-unconfirmed');
+ assert.equal(partial.multiclassProfile.spellSources.length,9);
+ const saved=view.confirmMulticlass(command(undefined));
+ assert.deepEqual(saved.multiclassProfile.spellSources,partial.multiclassProfile.spellSources);
+ const table=JSON.parse(readFileSync(new URL('../catalog/legacy-2014-tasha-artificer-start-and-progression.json',import.meta.url),'utf8'))
+  .entries.find(row=>row.id.endsWith('-artillerist-spell-table'));
+ const required=table.links.filter(key=>key.includes(':spell:')).filter(key=>key!==ray).sort();
+ assert.deepEqual(saved.multiclassProfile.spellSources.map(row=>row.catalogId).sort(),required);
+ assert.equal(saved.multiclassProfile.spellPreparation.find(row=>row.classKey===classKey).alwaysPrepared,9);
+ assert.equal(saved.multiclassProfile.spellPreparation.find(row=>row.classKey===classKey).ordinaryPrepared,0);
+ assert.equal(saved.spellbook.find(row=>row.catalogId===ray).entry.text,initial.text+' Личная правка.');
+ assert.throws(()=>view.exportActive('with-multiclass'),{status:409});
+ db.prepare('UPDATE character_spells SET entry_json=? WHERE character_id=? AND catalog_id=?')
+  .run(JSON.stringify(initial),characterId,ray);
+ const exact=view.exportActive('with-multiclass');
+ assert.equal(exact.schemaVersion,12);
+ const missingCard=structuredClone(exact);
+ missingCard.game.spellbook=missingCard.game.spellbook.filter(row=>row.catalogId!==shield);
+ assert.throws(()=>parseMulticlassTransfer(missingCard),/Missing or changed Artillerist spell card/);
+ view.saveMulticlassSpellSource(mutation(view,{version:1,characterId,catalogId:shield,classKey,sourceKey,state:null}));
+ const reopenedBaseline=view.confirmMulticlass(command(undefined,null));
+ assert.ok(!reopenedBaseline.multiclassProfile.spellSources.some(row=>row.catalogId===shield));
+ const reconfirmed=view.confirmMulticlass(command(undefined));
+ assert.deepEqual(reconfirmed.multiclassProfile.spellSources,reopenedBaseline.multiclassProfile.spellSources);
+ assert.equal(reconfirmed.spellbook.find(row=>row.catalogId===shield).status,'known');
+ const cleared=view.confirmMulticlass(command(null));
+ assert.deepEqual(cleared.multiclassProfile.spellSources,[]);
+ assert.equal(cleared.spellbook.length,saved.spellbook.length);
+ assert.equal(view.exportActive('with-multiclass').schemaVersion,1);
+});
+
 test('Wizard 6 to 7 reconciles a bound fourth-circle counter without losing spent uses',t=>{
  const {view,db,hero}=preparedMulticlass(t);
  const savedCounter={id:'shared-fourth',name:'Обычные 4',current:1,max:2};

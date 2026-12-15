@@ -306,6 +306,26 @@ test('manual HP can present Wizard book choices even when no automatic spellcast
  rejected.api.destroy();
 });
 
+test('Artillerist manual and standard previews validate the shared specialty facts',async()=>{
+ const reply=multiclassReply(),scope=multiclassRaise;
+ const grant={catalogId:'srd51:2014:spell:shield',sourceKey:'class-specialty-v12-artillerist',level:1,threshold:3};
+ const specialtySpells={subclassId:'artificer-artillerist',grants:[grant],unavailable:[
+  {catalogId:'srd51:2014:spell:thunderwave',level:1,threshold:3,reason:'spell-card-unconfirmed'},
+ ]};
+ reply.plan.classId='artificer';
+ reply.plan.classLevel={before:2,after:3};
+ reply.plan.spellChoices={preparation:null,bookChoice:null,specialtySpells};
+ const f=fixture(async()=>Response.json(reply));
+ assert.deepEqual(await f.api.multiclassPlan(q.expectedRevision,scope),reply);
+ reply.plan.mode='manual';
+ reply.plan.reason='constitution-unconfirmed';
+ delete reply.plan.entry;
+ assert.deepEqual(await f.api.multiclassPlan(q.expectedRevision,scope),reply);
+ grant.threshold=5;
+ await assert.rejects(f.api.multiclassPlan(q.expectedRevision,scope),/полный план/);
+ f.api.destroy();
+});
+
 test('Wizard book receipt must confirm the complete requested selection',async()=>{
  const catalogId='srd51:2014:spell:shield',classKey='profile-wizard';
  const input=JSON.stringify({...q,version:1,classKey,bookSelections:[catalogId]});

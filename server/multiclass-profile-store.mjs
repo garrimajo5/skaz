@@ -227,6 +227,7 @@ export function writeMulticlassSlotBinding(db,characterId,{pool,circle,counterId
 }
 
 export function replaceMulticlassBaseline(db,characterId,graph) {
+ db.prepare('DELETE FROM multiclass_spell_sources WHERE character_id=?').run(characterId);
  db.prepare('DELETE FROM multiclass_subclasses WHERE character_id=?').run(characterId);
  db.prepare('DELETE FROM multiclass_origin WHERE character_id=?').run(characterId);
  db.prepare('DELETE FROM multiclass_classes WHERE character_id=?').run(characterId);

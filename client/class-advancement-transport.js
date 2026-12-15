@@ -61,6 +61,17 @@ const SkazClassAdvancementTransport=(()=>{
    new Set(group.fromOptions.map(row=>row.catalogId)).size===group.fromOptions.length;
  }
 
+ function usableSpecialtySpells(review,classId,level){
+  if(review===undefined)return true;
+  if(classId!=='artificer'||review?.subclassId!=='artificer-artillerist'||
+    !Array.isArray(review.grants)||!Array.isArray(review.unavailable))return false;
+  const rows=[...review.grants,...review.unavailable];
+  const eligibility=row=>hasText(row?.catalogId)&&boundedInteger(row.threshold,3,level)&&boundedInteger(row.level,1,5);
+  return boundedInteger(rows.length,1,10)&&new Set(rows.map(row=>row?.catalogId)).size===rows.length&&
+   review.grants.every(row=>eligibility(row)&&hasText(row.sourceKey))&&
+   review.unavailable.every(row=>eligibility(row)&&hasText(row.reason));
+ }
+
  function usableEntry(entry,classId) {
   return entry?.targetClassId===classId&&Array.isArray(entry.prerequisites)&&Array.isArray(entry.warnings)&&
    Array.isArray(entry.training?.fixed)&&Array.isArray(entry.training?.choices)&&Array.isArray(entry.training?.notices)&&
@@ -96,7 +107,8 @@ const SkazClassAdvancementTransport=(()=>{
   if(!row||!Number.isSafeInteger(row.level)||row.level<receipt.classLevel||
     !matchesClassLearningReceipt(review.classLearning,request.spellSelections,request.spellReplacement,row.classId,
       kind==='enter'&&receipt.characterLevel<=20&&request.bookSelections!==undefined)||
-    !matchesBookReceipt(row,review.book,request.bookSelections))return false;
+    !matchesBookReceipt(row,review.book,request.bookSelections)||
+    !usableSpecialtySpells(review.specialtySpells,row.classId,receipt.classLevel))return false;
   if(kind==='raise')return receipt.classKey===request.classKey;
   return receipt.classLevel===1&&objectRecord(review.entry)&&row.classId===request.classId;
  }
@@ -157,7 +169,8 @@ const SkazClassAdvancementTransport=(()=>{
           objectRecord(spellChoices.preparation.before)&&objectRecord(spellChoices.preparation.after))&&
         (spellChoices.bookChoice===null||usableChoice(spellChoices.bookChoice))&&
         usableBookOptions(spellChoices.bookOptions,spellChoices.bookChoice,plan)&&
-        usableLearningOptions(spellChoices.learning,plan)&&usableReplacementOptions(spellChoices.replacement,plan))){
+        usableLearningOptions(spellChoices.learning,plan)&&usableReplacementOptions(spellChoices.replacement,plan)&&
+        usableSpecialtySpells(spellChoices.specialtySpells,plan.classId,classLevel.after))){
    return false;
   }
   return kind==='raise'?entry===null:usableEntry(entry,plan.classId);
@@ -252,14 +265,15 @@ const SkazClassAdvancementTransport=(()=>{
      if(plan.entry!==undefined&&(kind!=='enter'||!usableEntry(plan.entry,classId)))throw Error(incompletePlanMessage);
      if(plan.spellChoices!==undefined){
       if(!objectRecord(plan.spellChoices))throw Error(incompletePlanMessage);
-      const {preparation,bookChoice,bookOptions,learning,replacement}=plan.spellChoices;
+      const {preparation,bookChoice,bookOptions,learning,replacement,specialtySpells}=plan.spellChoices;
       const matchesClass=kind==='raise'?plan.classKey===classKey&&hasText(plan.classId):
        kind==='enter'&&plan.classKey===null&&plan.classId===classId;
       if(!matchesClass||plan.reason!=='constitution-unconfirmed'||
         !progressionStep(plan.classLevel,kind==='enter'?0:1)||kind==='enter'&&plan.classLevel.before!==0||
         preparation!==null||!(bookChoice===null||usableChoice(bookChoice))||
         !usableBookOptions(bookOptions,bookChoice,plan)||!usableLearningOptions(learning,plan)||
-        !usableReplacementOptions(replacement,plan)||!(bookChoice||learning?.length||replacement)){
+        !usableReplacementOptions(replacement,plan)||!usableSpecialtySpells(specialtySpells,plan.classId,plan.classLevel.after)||
+        !(bookChoice||learning?.length||replacement||specialtySpells)){
         throw Error(incompletePlanMessage);
       }
      }
