@@ -25,7 +25,7 @@ import {contextIds,joinState,readEntities} from '../server/entities.mjs';
 import {privateDatabaseBackup} from './private-backup.mjs';
 import {previewMulticlassAdvancement} from './rehearse-multiclass-plan-2014.mjs';
 import {classSpellcastingFacts} from './rehearse-multiclass-spellcasting-2014.mjs';
-import {previewClassSpellCastCosts} from './rehearse-multiclass-cast-slots-2014.mjs';
+import {previewClassSpellCastCosts,previewMulticlassSlotRecovery} from './rehearse-multiclass-cast-slots-2014.mjs';
 
 // This rehearsal always generates its own source and restored copy.
 if(process.argv.length!==2)throw new Error('No database arguments are accepted');
@@ -43,9 +43,11 @@ const comparable=({exportedAt,...record})=>record;
 function classGraph(db,characterId) {
  const all=sql=>db.prepare(sql).all(characterId).map(row=>({...row}));
  const subclasses=all('SELECT class_key AS classKey,subclass_id AS subclassId,origin FROM rehearsal_subclasses WHERE character_id=? ORDER BY class_key');
+ const slotBindings=all('SELECT pool,circle,counter_id AS counterId FROM rehearsal_slot_bindings WHERE character_id=? ORDER BY pool,circle');
  const [origin]=all('SELECT first_class_key AS classKey FROM rehearsal_origin WHERE character_id=?');
  return {
   ...(subclasses.length?{subclasses}:{}),
+  ...(slotBindings.length?{slotBindings}:{}),
   classes:all(`SELECT class_key AS key, class_id AS classId, manual_name AS manualName,
    class_level AS level, confirmed FROM rehearsal_classes WHERE character_id=? ORDER BY class_key`),
   firstClassKey:origin?.classKey??null,
@@ -435,6 +437,15 @@ function checkKnownSpellSources(path,userId,clientViewId) {
    {catalogId:hold,sourceKey:'wizard-book',classKey:'origin-wizard',state:'book'},
    {catalogId:darkness,sourceKey:'warlock-known',classKey:'origin-warlock',state:'known'}];
   const graph={classes,firstClassKey:null,events:[],feats:[],spells};
+  const knownEntries=[
+   {id:'shared-restore',name:'Обычные 2',current:1,max:2},
+   {id:'pact-restore',name:'Договор 2',current:0,max:2},
+   {id:'manual-restore',name:'Ручной',current:3,max:2},
+  ];
+  const boundGraph={...graph,slotBindings:[
+   {pool:'shared',circle:2,counterId:'shared-restore'},
+   {pool:'pact',circle:2,counterId:'pact-restore'},
+  ]};
   const view={...original,draftGraph:graph};
   const lookup=id=>source.catalog.lookup(new URLSearchParams({id})).entry;
   const envelope=exportDraftView(view,nativeGame,'draft',lookup);
@@ -478,6 +489,28 @@ function checkKnownSpellSources(path,userId,clientViewId) {
    assert.deepEqual(plan.options.map(({pool,circle})=>[pool,circle]),[['shared',2],['pact',2]]);
   }
   assert.equal(forecast('wizard-book').mode,'manual');
+  const v4=exportDraftView({...view,draftGraph:boundGraph},{...nativeGame,
+   characterSheet:{...characterSheet,counters:knownEntries}},'draft',lookup);
+  assert.equal(v4.schemaVersion,4);
+  assert.throws(()=>parseDraftEnvelope({...v4,schemaVersion:3}),/Invalid class graph shape/);
+  const binding=(slotBindings)=>parseDraftEnvelope({...v4,classGraph:{...boundGraph,slotBindings}});
+  assert.throws(()=>binding([{...boundGraph.slotBindings[0],counterId:'missing-counter'}]),/Invalid slot binding/);
+  assert.throws(()=>binding([boundGraph.slotBindings[0],{...boundGraph.slotBindings[1],counterId:'shared-restore'}]),/Duplicate slot counter/);
+  assert.throws(()=>binding([boundGraph.slotBindings[0],{...boundGraph.slotBindings[0],counterId:'pact-restore'}]),/Duplicate slot binding/);
+  const bound=parseDraftEnvelope(JSON.parse(JSON.stringify(v4)));
+  const late={...bound.graph,slotBindings:[{...bound.graph.slotBindings[0],counterId:'missing-counter'}]};
+  const nextView='synthetic-rehearsal-bound-transfer',nextMutation=randomUUID();
+  const preBinding=importRowCounts(db);
+  assert.throws(()=>rehearseComposedImport(db,bound.game,late,nextView,nextMutation),/Invalid slot binding/);
+  assert.deepEqual(importRowCounts(db),preBinding);
+  assert.equal(activeSelection(db,nextView),undefined);
+  const boundIds=rehearseComposedImport(db,bound.game,bound.graph,nextView,nextMutation);
+  assert.deepEqual(classGraph(reopened,boundIds.characterId).slotBindings,bound.graph.slotBindings);
+  const restoredSheet=readCharacterSheet(reopened,boundIds.characterId);
+  assert.deepEqual(restoredSheet.counters,knownEntries);
+  const recovery=previewMulticlassSlotRecovery({classes,counters:restoredSheet.counters,
+   confirmedBindings:classGraph(reopened,boundIds.characterId).slotBindings,rest:'short-rest'});
+  assert.deepEqual(recovery.changes,[{pool:'pact',circle:2,counterId:'pact-restore',before:0,after:2}]);
   assert.deepEqual(scope.read().draftGraph,original.draftGraph);
   assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
  } finally {
@@ -492,6 +525,9 @@ function cabinetFields({state,characterStats,characterSheet,spellbook,inventory}
 }
 
 function writeClassGraph(db,characterId,graph) {
+ validateSlotBindings(graph.slotBindings??[],readCharacterSheet(db,characterId));
+ const slots=db.prepare('INSERT INTO rehearsal_slot_bindings VALUES (?,?,?,?)');
+ for(const {pool,circle,counterId} of graph.slotBindings??[])slots.run(characterId,pool,circle,counterId);
  const classes=db.prepare('INSERT INTO rehearsal_classes VALUES (?,?,?,?,?,?)');
  const events=db.prepare('INSERT INTO rehearsal_events VALUES (?,?,?,?,?,?,?)');
  const feats=db.prepare('INSERT INTO rehearsal_feats VALUES (?,?,?)');
@@ -562,6 +598,16 @@ function validateDraftGraph(graph) {
  return graph;
 }
 
+function validateSlotBindings(rows,sheet) {
+ const counters=new Set(sheet?.counters.map(counter=>counter.id)??[]);
+ for(const {pool,circle,counterId} of rows){
+  if(!['shared','pact'].includes(pool)||!isLevel(circle,1)||circle>(pool==='pact'?5:9)||!counters.has(counterId))
+   throw new Error('Invalid slot binding for imported character');
+ }
+ uniqueKeys(rows,row=>row.pool+':'+row.circle,'slot binding');
+ uniqueKeys(rows,row=>row.counterId,'slot counter');
+}
+
 function copyCatalogReferences(game, rootIds, lookup) {
  const entries=new Map(game.catalog.entries.map(entry=>[entry.id,entry]));
  const pending=new Set(rootIds);
@@ -593,6 +639,7 @@ const rowFields={
  spells:['catalogId','sourceKey','classKey','state'],
 };
 const subclassFields=['classKey','subclassId','origin'];
+const slotBindingFields=['pool','circle','counterId'];
 const compareKey=(left,right)=>left<right?-1:left>right?1:0;
 
 function normalizeDraftGraph(graph) {
@@ -612,6 +659,8 @@ function normalizeDraftGraph(graph) {
     : {catalogId:origin.catalogId,agreedWithGm:origin.agreedWithGm},
   })),
   spells:ordered('spells',(left,right)=>compareKey(left.catalogId,right.catalogId)||compareKey(left.sourceKey,right.sourceKey)),
+  ...(graph.slotBindings?.length?{slotBindings:graph.slotBindings.map(({pool,circle,counterId})=>({pool,circle,counterId}))
+   .sort((left,right)=>compareKey(left.pool,right.pool)||left.circle-right.circle)}:{}),
  };
 }
 
@@ -674,7 +723,8 @@ function exportDraftView(view,game,version,lookup) {
  ];
  const file={
   app:'skaz-multiclass-transfer-draft',
-  schemaVersion:view.draftGraph.spells.some(row=>row.state==='known')?3:view.draftGraph.subclasses?.length?2:1,
+  schemaVersion:view.draftGraph.slotBindings?.length?4:
+   view.draftGraph.spells.some(row=>row.state==='known')?3:view.draftGraph.subclasses?.length?2:1,
   game:copyCatalogReferences(game,roots,lookup),
   classGraph:view.draftGraph,
  };
@@ -685,10 +735,11 @@ function exportDraftView(view,game,version,lookup) {
 function parseDraftEnvelope(file) {
  if(!hasExactFields(file,['app','schemaVersion','game','classGraph'])
    ||file.app!=='skaz-multiclass-transfer-draft'
-   ||![1,2,3].includes(file.schemaVersion)||file.game?.schemaVersion!==16)throw new Error('Unsupported multiclass transfer draft');
+   ||![1,2,3,4].includes(file.schemaVersion)||file.game?.schemaVersion!==16)throw new Error('Unsupported multiclass transfer draft');
  const {classGraph}=file;
- const includesSubclasses=file.schemaVersion===2||file.schemaVersion===3&&Object.hasOwn(classGraph??{},'subclasses');
- const fieldsByKind=includesSubclasses?{...rowFields,subclasses:subclassFields}:rowFields;
+ const includesSubclasses=file.schemaVersion===2||file.schemaVersion>=3&&Object.hasOwn(classGraph??{},'subclasses');
+ const fieldsByKind={...rowFields,...(includesSubclasses?{subclasses:subclassFields}:{}),
+  ...(file.schemaVersion===4?{slotBindings:slotBindingFields}:{})};
  if(!hasExactFields(classGraph,['firstClassKey',...Object.keys(fieldsByKind)])
    ||!(classGraph.firstClassKey===null||typeof classGraph.firstClassKey==='string')
    ||Object.entries(fieldsByKind).some(([key,fields])=>
@@ -698,6 +749,8 @@ function parseDraftEnvelope(file) {
  const graph=validateDraftGraph(classGraph);
  if(file.schemaVersion<3&&graph.spells.some(row=>row.state==='known'))
   throw new Error('Known spell sources require draft v3');
+ if(file.schemaVersion===4&&!graph.slotBindings.length)throw new Error('No slot bindings in draft v4');
+ validateSlotBindings(graph.slotBindings??[],game.characterSheet);
  validateDraftCatalog(graph,game.entries);
  return {game,graph:normalizeDraftGraph(graph)};
 }
@@ -730,7 +783,7 @@ function importRowCounts(db) {
  const tables=[
   'campaigns','characters','sessions','browser_contexts','session_details',
   'character_sheets','character_stats','inventory','inventory_changes','changes','context_changes',
-  'rehearsal_classes','rehearsal_subclasses','rehearsal_origin','rehearsal_events','rehearsal_feats','rehearsal_spell_sources',
+  'rehearsal_classes','rehearsal_subclasses','rehearsal_origin','rehearsal_events','rehearsal_feats','rehearsal_spell_sources','rehearsal_slot_bindings',
  ];
  return Object.fromEntries(tables.map(table=>[table,db.prepare('SELECT count(*) n FROM '+table).get().n]));
 }
@@ -813,6 +866,12 @@ try{
      character_id TEXT NOT NULL, event_key TEXT NOT NULL, origin_json TEXT NOT NULL CHECK(json_valid(origin_json)),
      PRIMARY KEY(character_id,event_key),
      FOREIGN KEY(character_id,event_key) REFERENCES rehearsal_events(character_id,event_key)
+   ) STRICT;
+   CREATE TABLE rehearsal_slot_bindings (
+     character_id TEXT NOT NULL REFERENCES characters(id), pool TEXT NOT NULL CHECK(pool IN ('shared','pact')),
+     circle INTEGER NOT NULL CHECK(circle>=1 AND circle<=CASE WHEN pool='pact' THEN 5 ELSE 9 END),
+     counter_id TEXT NOT NULL,
+     PRIMARY KEY(character_id,pool,circle), UNIQUE(character_id,counter_id)
    ) STRICT;
    CREATE TABLE rehearsal_spell_sources (
      character_id TEXT NOT NULL, catalog_id TEXT NOT NULL, source_key TEXT NOT NULL,
@@ -1009,7 +1068,7 @@ try{
  assert.throws(()=>validateTransfer({...secondReopened,classGraph:portableGraph}),{status:422});
  const roundTrip=JSON.parse(JSON.stringify(protectedEnvelope));
  assert.throws(()=>validateTransfer(roundTrip),{status:422});
- assert.throws(()=>parseDraftEnvelope({...roundTrip,schemaVersion:4}),/Unsupported/);
+ assert.throws(()=>parseDraftEnvelope({...roundTrip,schemaVersion:5}),/Unsupported/);
  assert.throws(()=>parseDraftEnvelope({...roundTrip,game:{...roundTrip.game,schemaVersion:15}}),/Unsupported/);
  assert.throws(()=>parseDraftEnvelope({...roundTrip,externalCharacter:foe}),/Unsupported/);
  assert.throws(()=>parseDraftEnvelope({...roundTrip,classGraph:{...portableGraph,characterId:foe}}),/Invalid class graph shape/);
@@ -1187,6 +1246,7 @@ try{
  console.log('The review plan consumes one authorized revision; a concurrent class step and spell preparation do not produce a hybrid plan.');
  console.log('Confirmed Fighter and Rogue subclass origins update the shared pool, survive draft v2 transfer, and cannot use a class key from another hero.');
  console.log('Draft v3 preserves known Warlock, prepared Wizard and library-only sources for one spell alongside native v16.');
+ console.log('Draft v4 keeps explicit slot bindings and real counter values, with atomic rollback on a foreign counter.');
  console.log('A protected GET preview returns the exact actor, revision and class plan. Unsupported versions, invalid queries, foreign contexts, writes and revoked sessions leave the game unchanged.');
  console.log('The draft export with writes off refuses v16 when it would omit the graph; exact scope and revision are required, and older unstructured exports still work.');
  console.log('Graph normalization keeps the same digest after reordering, changes it on authored choices, and rejects duplicate level transitions.');
