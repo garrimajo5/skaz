@@ -17,6 +17,7 @@ import { createArtLibrary } from './art-library.mjs';
 import { createArtIndexRepresentations } from './art-index-http.mjs';
 import {personalArtHttp} from './personal-art-http.mjs';
 import {gameArtPackageMaxBytes} from './game-art-package.mjs';
+import {multiclassTransferApp,multiclassTransferMaxBytes} from './multiclass-transfer.mjs';
 import { campaignMemoryApp, campaignMemoryMaxBytes } from './campaign-memory-transfer.mjs';
 
 const clientRoot = fileURLToPath(new URL('../client/', import.meta.url));
@@ -154,6 +155,20 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
           return json(response,404,{error:'Неизвестный метод повышения'});
         }
         if(await personalArtHttp(request,response,personal,body))return;
+        if(['/api/export/game-multiclass','/api/import/game-multiclass'].includes(pathname)) {
+          if(!sessions||typeof view.multiclassPlan!=='function')return json(response,404,{error:'Перенос мультиклассов не включён'});
+          if(pathname==='/api/export/game-multiclass'&&request.method==='GET') {
+            return json(response,200,view.exportActive('with-multiclass'),
+              {'Content-Disposition':'attachment; filename="skaz-game-multiclass.json"'});
+          }
+          if(pathname==='/api/import/game-multiclass'&&request.method==='POST') {
+            if(request.headers['x-skaz-client']!=='local-v1')throw new AppError(403,'Запрос должен исходить из приложения');
+            const data=await body(request,multiclassTransferMaxBytes+4096);
+            if(data?.file?.app!==multiclassTransferApp)throw new AppError(422,'Нужен пакет игры с мультиклассовой историей');
+            return json(response,200,view.importActive(data));
+          }
+          return json(response,405,{error:'Метод не поддерживается'});
+        }
         if(['/api/export/game-with-art','/api/import/game-with-art'].includes(pathname)){
           if(!personalArt)return json(response,404,{error:'Перенос личных изображений не включён'});
           if(pathname==='/api/export/game-with-art'&&request.method==='GET')return json(response,200,view.exportActive('with-art'),{'Content-Disposition':'attachment; filename="skaz-game-with-art.json"'});
@@ -264,6 +279,9 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
           const data = await body(request);
           if (!data || typeof data !== 'object' || Array.isArray(data)) throw new AppError(400, 'Неверный запрос');
           if (pathname === '/api/import/active' && data.file?.app === campaignMemoryApp) throw new AppError(422,'Для картотеки нужен отдельный импорт');
+          if(pathname==='/api/import/active'&&data?.file?.app===multiclassTransferApp) {
+            return json(response,422,{error:'Мультиклассовый пакет требует защищённый маршрут переноса'});
+          }
           const result = pathname === '/api/campaign-people' ? view.saveCampaignPerson(data) : pathname === '/api/resources/undo' ? view.undoResource(data) : pathname === '/api/resources/change' ? view.changeResource(data) : pathname === '/api/catalog/import/preview' ? view.catalog.reviewedImport(data) : pathname === '/api/catalog/import' ? view.catalog.reviewedImport(data,true) : pathname === '/api/catalog/bundled' ? view.catalog.installBundled(data) : pathname === '/api/characters' ? view.createCharacter(data) : pathname === '/api/proposals' ? view.createProposal(data) : pathname === '/api/proposals/decide' ? view.decideProposal(data) : pathname === '/api/places' ? view.savePlace(data) : pathname === '/api/quests' ? view.saveQuest(data) : pathname === '/api/character-sheet/counter' ? view.changeCharacterCounter(data) : pathname === '/api/character-sheet' ? view.saveCharacterSheet(data) : pathname === '/api/character-stats' ? view.saveCharacterStats(data) : pathname === '/api/spellbook' ? view.setSpell(data) : pathname === '/api/import/active' ? view.importActive(data) : pathname === '/api/inventory/charges' ? view.changeCharges(data) : pathname === '/api/inventory/undo' ? view.undoInventory(data) : pathname === '/api/inventory/remove' ? view.removeInventory(data) : pathname === '/api/inventory' ? view.addInventory(data) : pathname === '/api/sessions' ? view.startSession(data) : pathname === '/api/campaigns' ? view.createCampaign(data) : pathname === '/api/context/select' ? view.selectContext(data) : view.update(data);
           return json(response, 200, { ...result, ...(authenticate && result?.state ? {permissions:view.permissions()} : {}) });
         }

@@ -9,10 +9,11 @@ import {alwaysPreparedOrigins} from './class-subclass-prepared.mjs';
 import {spellLearningMode} from './spell-learning.mjs';
 import {boundSpellSlotCounterIds} from './class-progression.mjs';
 import {buildAdvancementChange,validateAdvancementCommand,validateAdvancementSnapshot,buildResourceBinding,validateResourceBindingCommand} from './class-advancement.mjs';
-import {checkAdvancementCompatibility,setupAdvancement,readAdvancement,persistAdvancement,multiclassStorageVersion} from './class-advancement-store.mjs';
+import {checkAdvancementCompatibility,setupAdvancement,readAdvancement,persistAdvancement,markMulticlassStorage} from './class-advancement-store.mjs';
 import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph} from './multiclass-profile-store.mjs';
 import {projectMulticlassPreview} from './multiclass-preview.mjs';
 import {validateMulticlassLegacyLink,buildLegacyMulticlassGraph,legacyMulticlassClassKey} from './multiclass-legacy-link.mjs';
+import {multiclassTransferApp,multiclassCatalogRoots,multiclassTransferPackage,parseMulticlassTransfer} from './multiclass-transfer.mjs';
 import {validateResourceCommand,applyResourceCommand} from './resource-operations.mjs';
 import {setupResourceHistory,recordResource,inverseResource,historyDetail,independentResourcesSince,resourceReceipt} from './resource-history.mjs';
 import {setupCharacterSheets,readCharacterSheet,validateSheetCommand,saveCharacterSheet,validateCounterCommand,changeCharacterCounter} from './character-sheet.mjs';
@@ -167,6 +168,9 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   function exportActive(version = 2) {
     const withArt=version==='with-art';
     const withMemory=version==='campaign-memory';
+    const withMulticlass=version==='with-multiclass';
+    if(withMulticlass&&(!multiclassRead||!userId))throw new AppError(403,'Перенос мультиклассов не включён');
+    if(withMulticlass)version=16;
     if(withMemory&&!campaignPeople)throw new AppError(403,'Перенос картотеки не включён');
     if(withMemory)version=15;
     if(withArt&&!personalArt)throw new AppError(403,'Перенос личных изображений не включён');
@@ -174,9 +178,10 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     db.exec('BEGIN');
     try {
       const current = read();
-      if(hasMulticlassProfile(db,current.context.characterId)) {
-        throw new AppError(409,'Структурированные уровни требуют совместимый экспорт игры');
-      }
+      const structured=hasMulticlassProfile(db,current.context.characterId);
+      if(structured&&!withMulticlass)throw new AppError(409,'Структурированные уровни требуют совместимый экспорт игры');
+      if(withMulticlass&&!structured)throw new AppError(409,'У героя нет структурированной истории для переноса');
+      const classGraph=withMulticlass?readMulticlassGraph(db,current.context.characterId):null;
       if(!withMemory)assertCampaignPeopleExportable(db, current.context.campaignId);
       if(withArt&&current.state.conditions!==undefined)version=14;
       const inventory=readInventory(db,current.context.characterId);
@@ -213,7 +218,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       if (version === 2 && spellbook.length) throw new AppError(409, 'Список заклинаний требует экспорт v3 или SQLite backup');
       const entries = new Map();
       const snapshots=new Map([...inventory,...spellbook].map(item=>[item.catalogId,item.entry]));
-      const pending = [...snapshots.keys()];
+      const pending = [...snapshots.keys(), ...(classGraph?multiclassCatalogRoots(classGraph):[])];
       const lookup = db.prepare('SELECT entry_json FROM catalog_entries WHERE id=?');
       while (pending.length) {
         const id = pending.pop();
@@ -245,6 +250,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       let exported=result;
       if(withArt)exported=gameArtPackage(result,art,{lookup:id=>{const row=lookup.get(id);return row?JSON.parse(row.entry_json):null;}});
       if(withMemory)exported=campaignMemoryPackage(db,result,{places,quests});
+      if(withMulticlass)exported=multiclassTransferPackage(result,classGraph);
       db.exec('COMMIT');
       return exported;
     } catch (error) { db.exec('ROLLBACK'); throw error; }
@@ -444,8 +450,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           const graph=buildLegacyMulticlassGraph(current,payload.classId);
           if(!graph)throw new AppError(409,'Для подтверждения нужна записанная история класса');
           writeMulticlassGraph(db,id,graph);
-          db.prepare('UPDATE class_advancement_schema SET version=? WHERE id=1 AND version<?')
-            .run(multiclassStorageVersion,multiclassStorageVersion);
+          markMulticlassStorage(db);
           return current.state;
         },'multiclass-legacy-link');
         return {...result,multiclassLink:{version:1,classKey:legacyMulticlassClassKey(payload.classId),classId:payload.classId}};
@@ -565,21 +570,29 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       if (!request || typeof request !== 'object' || Array.isArray(request) || Object.keys(request).some(key => !['mutationId','expectedRevision','destination','file'].includes(key)) || request.destination !== 'new-campaign') throw new AppError(400, 'Импорт требует новую кампанию');
       const withArt=request.file?.app==='skaz-game-with-art';
       const withMemory=request.file?.app===campaignMemoryApp;
+      const withMulticlass=request.file?.app===multiclassTransferApp;
+      if(withMulticlass&&(!multiclassWrites||!userId))throw new AppError(403,'Импорт мультиклассов не включён');
       if(withMemory&&!campaignPeople)throw new AppError(403,'Перенос картотеки не включён');
       if(withArt&&!personalArt)throw new AppError(403,'Перенос личных изображений не включён');
-      const parsed=withArt?validateGameArtPackage(request.file):withMemory?validateCampaignMemoryPackage(request.file):null;
+      const parsed=withArt?validateGameArtPackage(request.file):withMemory?validateCampaignMemoryPackage(request.file):
+        withMulticlass?parseMulticlassTransfer(request.file):null;
+      const classGraph=withMulticlass?parsed.graph:null;
       const memory=parsed?.memory;
       const payload = parsed?.game??validateTransfer(request.file);
       if(payload.advancement&&!classAdvancement)throw new AppError(403,'Перенос повышения уровня ещё не включён');
-      const hash = createHash('sha256').update(JSON.stringify({ operation: 'import-active', expectedRevision: request.expectedRevision, payload,...(withArt?{personalArt:request.file.personalArt}:{}),...(withMemory?{memory}:{}) })).digest('hex');
+      const hash = createHash('sha256').update(JSON.stringify({ operation: 'import-active', expectedRevision: request.expectedRevision, payload,...(withArt?{personalArt:request.file.personalArt}:{}),...(withMemory?{memory}:{}),...(classGraph?{classGraph}:{}) })).digest('hex');
       return mutate(request, hash, withMemory?'Импорт игры с картотекой':'Импорт игры с инвентарём', () => {
-        if(!featWrites&&payload.advancement?.events.some(event=>event.feat))throw new AppError(403,'Перенос черт пока не включён');
-        const transferVersion = (withArt || withMemory ? request.file.game : request.file).schemaVersion;
+        if(!featWrites&&(payload.advancement?.events.some(event=>event.feat)||classGraph?.feats.length))throw new AppError(403,'Перенос черт пока не включён');
+        const transferVersion = (withArt || withMemory || withMulticlass ? request.file.game : request.file).schemaVersion;
         if (profileWriteFormat === 14 && transferVersion >= 15) throw profileUpgradePending();
         if (payload.state.coins)requireCoinWrite();
         const archives=memory ? prepareCampaignArchives(memory) : undefined;
         const ids=importTransfer(db, payload, request.mutationId, viewId, archives);
         if(memory)importCampaignMemory(db,memory,ids,archives);
+        if(classGraph) {
+          writeMulticlassGraph(db,ids.characterId,classGraph);
+          markMulticlassStorage(db);
+        }
         return read().state;
       }, 'import-active',undefined,withArt?context=>personalArt.importCharacter({characterId:context.characterId,mutationId:request.mutationId,expectedRevisions:Object.fromEntries(parsed.art.map(entry=>[entry.catalogId,0])),bundle:request.file.personalArt}):undefined);
     },

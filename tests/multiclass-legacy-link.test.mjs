@@ -9,7 +9,8 @@ import { createApp } from '../server/app.mjs';
 import { openStore } from '../server/store.mjs';
 import { templateStats } from '../server/character-stats.mjs';
 import { previewClassLevel } from '../server/class-progression.mjs';
-import { readMulticlassGraph } from '../server/multiclass-profile-store.mjs';
+import { readMulticlassGraph, writeMulticlassGraph } from '../server/multiclass-profile-store.mjs';
+import { parseMulticlassTransfer } from '../server/multiclass-transfer.mjs';
 
 const options={classAdvancement:true,featWrites:true,multiclassRead:true,multiclassWrites:true};
 const player='synthetic-link-owner', other='synthetic-link-other';
@@ -157,5 +158,134 @@ test('late receipt failure rolls back history, graph and storage marker; backup 
   selection:{kind:'raise',classKey:'legacy-fighter'}}).plan.classLevel.before,6);
  assert.equal(reader.read().characterStats.armorClass,0);
  assert.deepEqual(reader.read().characterSheet.counters,saved.characterSheet.counters);
+ assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
+});
+
+test('protected transfer preserves linked history even when native exports reject graph loss',t=>{
+ const {store,view,request,db,context}=configure(t);
+ view.linkMulticlass(request);
+ const before=view.read(),history=readMulticlassGraph(db,context.characterId);
+ const exported=view.exportActive('with-multiclass');
+ assert.equal(exported.schemaVersion,1);
+ assert.equal(exported.game.schemaVersion,16);
+ assert.deepEqual(exported.classGraph,history);
+ assert.deepEqual(exported.game.advancement,before.advancement);
+ assert.throws(()=>view.exportActive(16),{status:409});
+ assert.throws(()=>store.exportActive('with-multiclass'),{status:403});
+ const omitted=structuredClone(exported);
+ omitted.classGraph.events=[];
+ omitted.classGraph.feats=[];
+ assert.throws(()=>parseMulticlassTransfer(omitted),/preserve a recorded legacy step/);
+ const impostor=structuredClone(exported);
+ impostor.classGraph.feats[0].origin={name:'Другая черта',agreedWithGm:true};
+ assert.throws(()=>parseMulticlassTransfer(impostor),/preserve a recorded legacy step/);
+ const wrongLevel=structuredClone(exported);
+ wrongLevel.classGraph.classes[0].level=5;
+ assert.throws(()=>parseMulticlassTransfer(wrongLevel),/preserve the recorded legacy class/);
+
+ const result=view.importActive(mutation(view,{destination:'new-campaign',file:exported}));
+ assert.notEqual(result.context.characterId,context.characterId);
+ assert.deepEqual(result.advancement,before.advancement);
+ assert.deepEqual(view.exportActive('with-multiclass').classGraph,history);
+ assert.deepEqual(readMulticlassGraph(db,context.characterId),history);
+});
+
+test('with real protected HTTP a v4 package restores graphs and current counters atomically',async t=>{
+ const {store,view,db,context,after}=configure(t,{legacy:false});
+ const hold='srd51:2014:spell:hold-person';
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ const counters=[{id:'pact-synthetic',name:'Договор 2',current:0,max:2},
+  {id:'shared-synthetic',name:'Обычные 2',current:1,max:2},...sheet.counters];
+ view.saveCharacterSheet(mutation(view,{characterId:context.characterId,sheet:{...sheet,className:'Волшебник / Колдун',level:6,counters}}));
+ view.setSpell(mutation(view,{characterId:context.characterId,catalogId:hold,status:'known'}));
+ const graph={
+  classes:[{key:'wizard-class',classId:'wizard',manualName:null,level:3,confirmed:1},
+   {key:'warlock-class',classId:'warlock',manualName:null,level:3,confirmed:1}],
+  firstClassKey:null,events:[],feats:[],
+  spells:[{catalogId:hold,sourceKey:'known',classKey:'warlock-class',state:'known'},
+   {catalogId:hold,sourceKey:'prepared',classKey:'wizard-class',state:'prepared'}],
+  slotBindings:[{pool:'shared',circle:2,counterId:'shared-synthetic'},{pool:'pact',circle:2,counterId:'pact-synthetic'}],
+ };
+ db.exec('BEGIN IMMEDIATE');
+ try {
+  writeMulticlassGraph(db,context.characterId,graph);
+  db.prepare('UPDATE workspace SET revision=revision+1 WHERE id=1').run();
+  db.exec('COMMIT');
+ } catch(error) {
+  db.exec('ROLLBACK');
+  throw error;
+ }
+ const token=randomUUID().replaceAll('-','').repeat(2);
+ const auth=value=>value===token?player:null,origin='https://multiclass-transfer.invalid';
+ const sessions={authenticate:auth,check:auth,login(){},logout(){}};
+ const start=async individualWrites=>{
+  const app=createApp(store,{publicOrigin:origin,individualWrites,classAdvancement:true,sessions});
+  await new Promise((resolve,reject)=>{
+   app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+  });
+  after.push(async()=>{
+   app.closeAllConnections();
+   await new Promise(resolve=>app.close(resolve));
+  });
+  return (path,body,{authenticated=true,client='local-v1'}={})=>fetch(
+   'http://127.0.0.1:'+app.address().port+path,
+   {method:body?'POST':'GET',...(body?{body:JSON.stringify(body)}:{}),headers:{Origin:origin,'Content-Type':'application/json',
+    'X-Skaz-View':windowName,'X-Skaz-Identity':player,'X-Skaz-Client':client,
+    ...(authenticated?{Cookie:'__Host-skaz-session='+token}:{})}});
+ };
+ const write=await start(true),read=await start(false);
+ const exportPath='/api/export/game-multiclass',importPath='/api/import/game-multiclass';
+ const before=view.read();
+ assert.equal((await read(exportPath,undefined,{authenticated:false})).status,401);
+ const exported=await read(exportPath);
+ assert.equal(exported.status,200,await exported.clone().text());
+ assert.match(exported.headers.get('content-disposition'),/skaz-game-multiclass\.json/);
+ assert.equal(exported.headers.get('cache-control'),'no-store');
+ const file=await exported.json();
+ assert.equal(file.schemaVersion,4);
+ assert.deepEqual(file.game.source,{context,revision:before.revision});
+ assert.deepEqual(file.game.characterSheet.counters,counters);
+ assert.deepEqual(file.classGraph,readMulticlassGraph(db,context.characterId));
+ const request=mutation(view,{destination:'new-campaign',file});
+ assert.equal((await read(importPath,request)).status,403);
+ assert.equal((await write(importPath,request,{client:'other'})).status,403);
+ const foreign=structuredClone(request);
+ foreign.file.classGraph.slotBindings[0].counterId='foreign-counter';
+ assert.equal((await write(importPath,foreign)).status,422);
+ const unknown=structuredClone(request);
+ unknown.file.classGraph.spells[0].classKey='foreign-class';
+ assert.equal((await write(importPath,unknown)).status,422);
+ assert.equal((await write('/api/import/active',{...request,file:{...file.game,classGraph:file.classGraph}})).status,422);
+ assert.equal((await write('/api/import/active',request)).status,422);
+
+ const campaignCount=store.campaigns().length;
+ db.exec("CREATE TRIGGER stop_multiclass_restore BEFORE INSERT ON multiclass_slot_bindings BEGIN SELECT RAISE(ABORT,'synthetic restore failure'); END");
+ assert.equal((await write(importPath,request)).status,500);
+ assert.equal(store.campaigns().length,campaignCount);
+ assert.deepEqual(view.read(),before);
+ assert.equal(marker(db).version,1);
+ assert.equal(db.prepare('SELECT 1 FROM changes WHERE mutation_id=?').get(request.mutationId),undefined);
+ db.exec('DROP TRIGGER stop_multiclass_restore');
+
+ const result=await write(importPath,request);
+ assert.equal(result.status,200,await result.clone().text());
+ const saved=await result.json();
+ assert.notEqual(saved.context.characterId,context.characterId);
+ assert.equal(saved.revision,before.revision+1);
+ assert.equal(marker(db).version,18);
+ assert.deepEqual(saved.characterSheet.counters,counters);
+ assert.deepEqual(readMulticlassGraph(db,saved.context.characterId),file.classGraph);
+ assert.equal(store.campaigns().length,campaignCount+1);
+ const reordered=structuredClone(request);
+ reordered.file.classGraph.spells.reverse();
+ reordered.file.classGraph.slotBindings.reverse();
+ const replay=await write(importPath,reordered);
+ assert.equal(replay.status,200);
+ assert.equal((await replay.json()).replayed,true);
+ assert.equal(store.campaigns().length,campaignCount+1);
+ assert.equal(view.read().revision,saved.revision);
+ assert.deepEqual((await (await read(exportPath)).json()).classGraph,file.classGraph);
+ assert.equal(store.forUser(other,windowName).read().context.characterId,context.characterId);
+ assert.deepEqual(readMulticlassGraph(db,context.characterId),file.classGraph);
  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
 });

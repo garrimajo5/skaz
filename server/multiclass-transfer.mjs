@@ -1,0 +1,175 @@
+import {isDeepStrictEqual} from 'node:util';
+import { AppError } from './state.mjs';
+import { isReviewedCatalogEntry } from './catalog.mjs';
+import { validateTransfer } from './transfer.mjs';
+import { recognizedSheetClass, classProgression } from './class-progression.mjs';
+import { validateFeatOrigin } from './class-feats.mjs';
+import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
+import { validateSlotBindings } from './multiclass-profile-store.mjs';
+
+export const multiclassTransferApp='skaz-multiclass-transfer-draft';
+export const multiclassTransferMaxBytes=8*1024*1024;
+
+function hasExactFields(value,fields) {
+ return value&&typeof value==='object'&&!Array.isArray(value)
+   &&Object.keys(value).length===fields.length&&fields.every(key=>Object.hasOwn(value,key));
+}
+
+const isText=value=>typeof value==='string'&&value.trim().length>0&&value.length<=120;
+const isLevel=(value,minimum)=>Number.isSafeInteger(value)&&value>=minimum;
+
+function uniqueKeys(rows,keyFor,label) {
+ const keys=new Set(rows.map(keyFor));
+ if(keys.size!==rows.length)throw new Error('Duplicate '+label+' in class graph');
+ return keys;
+}
+
+export function validateDraftGraph(graph) {
+ const {classes,firstClassKey,events,feats,spells,subclasses=[]}=graph;
+ for(const row of classes){
+  const canonical=isText(row.classId)&&recognizedSheetClass(row.classId)?.slug===row.classId;
+  const titled=row.classId===null&&isText(row.manualName);
+  if(!isText(row.key)||!(canonical&&row.manualName===null||titled)
+    ||!(row.level===null||isLevel(row.level,1))||![0,1].includes(row.confirmed))throw new Error('Invalid class row');
+ }
+ const classKeys=uniqueKeys(classes,row=>row.key,'class key');
+ uniqueKeys(classes.filter(row=>row.confirmed===1&&row.classId!==null),row=>row.classId,'confirmed class');
+ for(const {classKey,subclassId,origin} of subclasses){
+  const row=classes.find(candidate=>candidate.key===classKey);
+  if(origin!=='confirmed'||!isText(subclassId)||row?.confirmed!==1||
+    !['fighter','rogue'].includes(row.classId)||
+    !classSpellcastingFacts({...row,subclassId,level:classProgression(row.classId,1).subclassLevel}))throw new Error('Invalid confirmed subclass origin');
+ }
+ uniqueKeys(subclasses,row=>row.classKey,'subclass origin class key');
+ if(firstClassKey!==null&&!classKeys.has(firstClassKey))throw new Error('Unknown first class key');
+ for(const row of events){
+  if(!isText(row.key)||!classKeys.has(row.classKey))throw new Error('Invalid class event key');
+  if(!isLevel(row.classBefore,0)||!isLevel(row.classAfter,1)||row.classAfter!==row.classBefore+1
+    ||!isLevel(row.heroBefore,1)||!isLevel(row.heroAfter,2)||row.heroAfter!==row.heroBefore+1)throw new Error('Invalid class event transition');
+ }
+ const eventKeys=uniqueKeys(events,row=>row.key,'event key');
+ uniqueKeys(events,row=>row.heroAfter,'hero level transition');
+ uniqueKeys(events,row=>JSON.stringify([row.classKey,row.classAfter]),'class level transition');
+ for(const row of feats){
+  if(!eventKeys.has(row.eventKey))throw new Error('Invalid feat event reference');
+  validateFeatOrigin(row.origin);
+ }
+ uniqueKeys(feats,row=>row.eventKey,'feat event');
+ for(const row of spells){
+  if(!isText(row.catalogId)||!isText(row.sourceKey)||!classKeys.has(row.classKey)
+    ||!['known','prepared','always-prepared','book'].includes(row.state))throw new Error('Invalid spell source');
+ }
+ uniqueKeys(spells,row=>JSON.stringify([row.catalogId,row.sourceKey]),'spell source');
+ return graph;
+}
+
+function validateDraftCatalog(graph, entries) {
+ const byId=new Map(entries.map(entry=>[entry.id,entry]));
+ for(const {origin:{catalogId}} of graph.feats){
+  if(catalogId===undefined)continue;
+  const entry=byId.get(catalogId);
+  if(entry?.mechanic?.category!=='feat'||!isReviewedCatalogEntry(entry))throw new Error('Missing or changed reviewed feat card');
+ }
+ for(const {catalogId} of graph.spells){
+  if(byId.get(catalogId)?.kind!=='spell')throw new Error('Missing or invalid spell source card');
+ }
+}
+
+function validateLegacyEvidence(graph,ledger) {
+ if(!ledger||!graph.classes.length)return;
+ const row=graph.classes.find(candidate=>candidate.classId===ledger.classId&&candidate.confirmed===1);
+ if(!row||row.level!==ledger.level)throw new Error('Class graph does not preserve the recorded legacy class');
+ const feats=new Map(graph.feats.map(event=>[event.eventKey,event.origin]));
+ for(const {level,feat} of ledger.events) {
+  const match=graph.events.find(event=>event.classKey===row.key&&event.classBefore===level-1&&
+   event.classAfter===level&&event.heroBefore===level-1&&event.heroAfter===level);
+  if(!match||!isDeepStrictEqual(feats.get(match.key)??null,feat??null)) {
+   throw new Error('Class graph does not preserve a recorded legacy step');
+  }
+ }
+}
+
+const rowFields={
+ classes:['key','classId','manualName','level','confirmed'],
+ events:['key','classKey','classBefore','classAfter','heroBefore','heroAfter'],
+ feats:['eventKey','origin'],
+ spells:['catalogId','sourceKey','classKey','state'],
+};
+const subclassFields=['classKey','subclassId','origin'];
+const slotBindingFields=['pool','circle','counterId'];
+export const compareKey=(left,right)=>left<right?-1:left>right?1:0;
+
+export function normalizeDraftGraph(graph) {
+ const ordered=(kind,compare)=>graph[kind]
+   .map(row=>Object.fromEntries(rowFields[kind].map(field=>[field,row[field]]))).sort(compare);
+ const byKey=(left,right)=>compareKey(left.key,right.key);
+ return {
+  classes:ordered('classes',byKey),
+  ...(graph.subclasses?.length?{subclasses:graph.subclasses.map(({classKey,subclassId,origin})=>({classKey,subclassId,origin}))
+   .sort((left,right)=>compareKey(left.classKey,right.classKey))}:{}),
+  firstClassKey:graph.firstClassKey,
+  events:ordered('events',byKey),
+  feats:ordered('feats',(left,right)=>compareKey(left.eventKey,right.eventKey)).map(({eventKey,origin})=>({
+   eventKey,
+   origin:origin.catalogId===undefined
+    ? {name:origin.name,agreedWithGm:origin.agreedWithGm}
+    : {catalogId:origin.catalogId,agreedWithGm:origin.agreedWithGm},
+  })),
+  spells:ordered('spells',(left,right)=>compareKey(left.catalogId,right.catalogId)||compareKey(left.sourceKey,right.sourceKey)),
+  ...(graph.slotBindings?.length?{slotBindings:graph.slotBindings.map(({pool,circle,counterId})=>({pool,circle,counterId}))
+   .sort((left,right)=>compareKey(left.pool,right.pool)||left.circle-right.circle)}:{}),
+ };
+}
+
+function verifyEnvelope(file) {
+ if(!hasExactFields(file,['app','schemaVersion','game','classGraph'])
+   ||file.app!==multiclassTransferApp
+   ||![1,2,3,4].includes(file.schemaVersion)||file.game?.schemaVersion!==16)throw new Error('Unsupported multiclass transfer draft');
+ const {classGraph}=file;
+ const includesSubclasses=file.schemaVersion===2||file.schemaVersion>=3&&Object.hasOwn(classGraph??{},'subclasses');
+ const fieldsByKind={...rowFields,...(includesSubclasses?{subclasses:subclassFields}:{}),
+  ...(file.schemaVersion===4?{slotBindings:slotBindingFields}:{})};
+ if(!hasExactFields(classGraph,['firstClassKey',...Object.keys(fieldsByKind)])
+   ||!(classGraph.firstClassKey===null||typeof classGraph.firstClassKey==='string')
+   ||Object.entries(fieldsByKind).some(([key,fields])=>
+      !Array.isArray(classGraph[key])||classGraph[key].some(row=>!hasExactFields(row,fields))))
+   throw new Error('Invalid class graph shape');
+ if(classGraph.classes.length>40||classGraph.events.length>200||classGraph.feats.length>200||
+   classGraph.spells.length>3000||(classGraph.subclasses?.length??0)>40||(classGraph.slotBindings?.length??0)>14) {
+  throw new Error('Too many records in class graph');
+ }
+ const game=validateTransfer(file.game);
+ const graph=validateDraftGraph(classGraph);
+ if(file.schemaVersion<3&&graph.spells.some(row=>row.state==='known'))
+  throw new Error('Known spell sources require draft v3');
+ if(file.schemaVersion===4&&!graph.slotBindings.length)throw new Error('No slot bindings in draft v4');
+ validateSlotBindings(graph.slotBindings??[],game.characterSheet);
+ if(!graph.classes.length&&graph.firstClassKey===null&&!graph.slotBindings?.length)
+  throw new Error('No structured class history to transfer');
+ validateDraftCatalog(graph,game.entries);
+ validateLegacyEvidence(graph,game.advancement);
+ return {game,graph:normalizeDraftGraph(graph)};
+}
+
+export function multiclassCatalogRoots(graph) {
+ return [...graph.feats.map(row=>row.origin.catalogId).filter(Boolean),...graph.spells.map(row=>row.catalogId)];
+}
+
+export function parseMulticlassTransfer(file) {
+ try { return verifyEnvelope(file); }
+ catch(error) {
+  if(error instanceof AppError)throw error;
+  throw new AppError(422,error.message);
+ }
+}
+
+export function multiclassTransferPackage(game,graph) {
+ const schemaVersion=graph.slotBindings?.length?4:
+  graph.spells.some(row=>row.state==='known')?3:graph.subclasses?.length?2:1;
+ const file={app:multiclassTransferApp,schemaVersion,game,classGraph:graph};
+ const normalized={...file,classGraph:parseMulticlassTransfer(file).graph};
+ if(Buffer.byteLength(JSON.stringify(normalized))>multiclassTransferMaxBytes) {
+  throw new AppError(409,'Пакет мультиклассов превышает размер совместимого импорта');
+ }
+ return normalized;
+}
