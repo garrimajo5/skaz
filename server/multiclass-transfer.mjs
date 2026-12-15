@@ -22,6 +22,8 @@ import {isNativeSubclassId,isNativeSubclassSourceKey,recordedNativeSubclassGrant
  validateNativeSubclassChoice,validateNativeSubclassSpells} from './multiclass-native-subclass.mjs';
 import {isNativeLandCantripKey,recordedNativeLandCantrip,requiresNativeLandCantrip,usesNativeLandSteps,usesNativeUnderdark,
  readNativeLandChoice,validateNativeLandCantrip,validateNativeLandChoice} from './multiclass-native-land.mjs';
+import {dedicatedNaturalRecoveryCounter,normalizeNaturalRecoveryHistory,usesNativeNaturalRecovery,
+ validateNativeNaturalRecovery} from './multiclass-natural-recovery.mjs';
 
 export const multiclassTransferApp='skaz-multiclass-transfer-draft';
 export const multiclassTransferMaxBytes=8*1024*1024;
@@ -101,11 +103,13 @@ export function validateMulticlassEventReview(review,feat,entryContext=null) {
  const withNativeSubclassChoice=Object.hasOwn(review??{},'nativeSubclassChoice');
  const withNativeSubclassSpells=Object.hasOwn(review??{},'nativeSubclassSpells');
  const withNativeLandChoice=Object.hasOwn(review??{},'nativeLandChoice'),withNativeLandCantrip=Object.hasOwn(review??{},'nativeLandCantrip');
+ const withNaturalRecovery=Object.hasOwn(review??{},'nativeNaturalRecovery');
  const fields=[...reviewFields,...(withEntry?['entry']:[]),...(withBook?['book']:[]),
   ...(withClassLearning?['classLearning']:[]),...(withPreparedSpecialtySpells?['specialtySpells']:[]),
   ...(withSpecialtyChoice?['specialtyChoice']:[]),...(withLegacySubclassSpells?['legacySubclassSpells']:[]),
   ...(withNativeSubclassChoice?['nativeSubclassChoice']:[]),...(withNativeSubclassSpells?['nativeSubclassSpells']:[]),
-  ...(withNativeLandChoice?['nativeLandChoice']:[]),...(withNativeLandCantrip?['nativeLandCantrip']:[])];
+  ...(withNativeLandChoice?['nativeLandChoice']:[]),...(withNativeLandCantrip?['nativeLandCantrip']:[]),
+  ...(withNaturalRecovery?['nativeNaturalRecovery']:[])];
  if(!hasExactFields(review,fields)||
   !['fixed','roll','manual'].includes(review.hitPointMethod)||
   !['manual','abilities','feat'].includes(review.choice)||typeof review.agreedWithGm!=='boolean'||
@@ -168,6 +172,7 @@ export function validateMulticlassEventReview(review,feat,entryContext=null) {
  if(withNativeSubclassSpells)validateNativeSubclassSpells(review.nativeSubclassSpells,nativeContext);
  if(!withNativeLandCantrip&&requiresNativeLandCantrip(nativeContext))throw new Error('Missing recorded Circle of the Land cantrip review');
  if(withNativeLandCantrip)validateNativeLandCantrip(review.nativeLandCantrip,nativeContext);
+ if(withNaturalRecovery)validateNativeNaturalRecovery(review.nativeNaturalRecovery,entryContext);
 }
 
 export const reviewNeedsClassLearningFormat=review=>!!(review?.classLearning||review?.entry&&review.book);
@@ -333,6 +338,7 @@ export function normalizeDraftGraph(graph) {
     ...(review.nativeSubclassSpells?{nativeSubclassSpells:normalizePreparedReview(review.nativeSubclassSpells)}:{}),
     ...(review.nativeLandChoice?{nativeLandChoice:readNativeLandChoice(review.nativeLandChoice)}:{}),
     ...(review.nativeLandCantrip?{nativeLandCantrip:normalizePreparedReview(review.nativeLandCantrip)}:{}),
+    ...(review.nativeNaturalRecovery?{nativeNaturalRecovery:{...review.nativeNaturalRecovery}}:{}),
     ...(review.classLearning?{classLearning:review.classLearning.map(({kind,choices,warnings,replaces})=>({kind,
      choices:choices.map(choice=>({...choice,warnings:[...choice.warnings].sort()}))
       .sort((a,b)=>compareKey(a.catalogId,b.catalogId)),warnings:[...warnings],...(replaces?{replaces:{...replaces}}:{})}))
@@ -343,14 +349,16 @@ export function normalizeDraftGraph(graph) {
 
 function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArtificerSpecialty=false,
  withArtificerStep=false,withExpandedSpecialtySpells=false,withLegacySubclassSteps=false,withNativeSubclassSteps=false,
- withNativeLandSteps=false,withUnderdark=false}={}) {
- if([8,9,10,11,12,13,14,15,16,17,18,19].includes(file?.schemaVersion)) {
+ withNativeLandSteps=false,withUnderdark=false,withNaturalRecovery=false}={}) {
+ if([8,9,10,11,12,13,14,15,16,17,18,19,20].includes(file?.schemaVersion)) {
   const rawGraph=file.classGraph??{};
-  const underdark=file.schemaVersion===19;
-  const nativeLandSteps=file.schemaVersion===18||underdark,spellListAgreements=file.schemaVersion===15;
-  const nativeSubclassSteps=file.schemaVersion===17||nativeLandSteps&&usesNativeSubclassSteps(rawGraph);
-  const legacySubclassSteps=file.schemaVersion===16||nativeSubclassSteps&&usesLegacySubclassSteps(rawGraph);
-  const canIncludeEarlierSpellHistory=spellListAgreements||legacySubclassSteps||nativeSubclassSteps;
+  const naturalRecovery=file.schemaVersion===20;
+  const underdark=file.schemaVersion===19||naturalRecovery&&usesNativeUnderdark(rawGraph);
+  const nativeLandSteps=file.schemaVersion===18||underdark||naturalRecovery&&usesNativeLandSteps(rawGraph);
+  const spellListAgreements=file.schemaVersion===15;
+  const nativeSubclassSteps=file.schemaVersion===17||(nativeLandSteps||naturalRecovery)&&usesNativeSubclassSteps(rawGraph);
+  const legacySubclassSteps=file.schemaVersion===16||(nativeSubclassSteps||naturalRecovery)&&usesLegacySubclassSteps(rawGraph);
+  const canIncludeEarlierSpellHistory=spellListAgreements||legacySubclassSteps||nativeSubclassSteps||naturalRecovery;
   const expandedSpecialtySpells=file.schemaVersion===14||canIncludeEarlierSpellHistory&&usesExpandedSpecialtySpells(rawGraph);
   const artificerStep=file.schemaVersion===13||(expandedSpecialtySpells||canIncludeEarlierSpellHistory)&&usesArtificerSpecialtyStep(rawGraph);
   const artificerSpecialty=file.schemaVersion===12||artificerStep||expandedSpecialtySpells||
@@ -360,8 +368,9 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
    Array.isArray(reviews)&&reviews.some(row=>reviewNeedsClassLearningFormat(row?.review));
   const hasAgreements=Object.hasOwn(file,'spellAgreements');
   const hasRecovery=file.schemaVersion===10||(classLearning||artificerSpecialty||canIncludeEarlierSpellHistory)&&Object.hasOwn(file,'arcaneRecoveries');
+  const hasNatural=naturalRecovery&&Object.hasOwn(file,'naturalRecoveries');
   const fields=['app','schemaVersion','classSchemaVersion','game','classGraph',
-   ...(hasAgreements?['spellAgreements']:[]),...(hasRecovery?['arcaneRecoveries']:[])];
+   ...(hasAgreements?['spellAgreements']:[]),...(hasRecovery?['arcaneRecoveries']:[]),...(hasNatural?['naturalRecoveries']:[])];
   if(!hasExactFields(file,fields)||file.schemaVersion===8&&!hasAgreements||
     legacySubclassSteps&&file.classSchemaVersion!==7||
     ![1,2,3,4,5,6,7].includes(file.classSchemaVersion))throw new Error('Unsupported multiclass spell transfer');
@@ -372,15 +381,19 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
    withLearning:learning,withClassLearning:classLearning,withArtificerSpecialty:artificerSpecialty,
    withArtificerStep:artificerStep,withExpandedSpecialtySpells:expandedSpecialtySpells,
    withLegacySubclassSteps:legacySubclassSteps,withNativeSubclassSteps:nativeSubclassSteps,withNativeLandSteps:nativeLandSteps,
-   withUnderdark:underdark,
+   withUnderdark:underdark,withNaturalRecovery:naturalRecovery,
   });
   const graph={...parsed.graph};
   if(hasAgreements)graph.spellAgreements=normalizeMulticlassSpellAgreements(file.spellAgreements,graph.spells);
-  if(!legacySubclassSteps&&!nativeSubclassSteps&&usesSpellListAgreements(graph.spellAgreements)!==spellListAgreements){
+  if(!legacySubclassSteps&&!nativeSubclassSteps&&!naturalRecovery&&
+    usesSpellListAgreements(graph.spellAgreements)!==spellListAgreements){
    throw new Error('Prepared class-list agreements require draft v15');
   }
   if(hasRecovery)graph.arcaneRecoveries=normalizeArcaneRecoveryHistory(file.arcaneRecoveries,graph,parsed.game.characterSheet,
    graph.legacyLedger??parsed.game.advancement);
+  if(hasNatural)graph.naturalRecoveries=normalizeNaturalRecoveryHistory(file.naturalRecoveries,graph,
+   graph.legacyLedger??parsed.game.advancement);
+  if(naturalRecovery&&!hasNatural&&!usesNativeNaturalRecovery(graph))throw new Error('No Natural Recovery in draft v20');
   return {...parsed,graph};
  }
  if(!hasExactFields(file,['app','schemaVersion','game','classGraph'])
@@ -414,6 +427,7 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
  if(usesNativeSubclassSteps(graph)!==withNativeSubclassSteps)throw new Error('Confirmed new subclass steps require draft v17');
  if(usesNativeLandSteps(graph)!==withNativeLandSteps)throw new Error('Confirmed Circle of the Land steps require draft v18');
  if(usesNativeUnderdark(graph)!==withUnderdark)throw new Error('Confirmed Underdark choice requires draft v19');
+ if(usesNativeNaturalRecovery(graph)&&!withNaturalRecovery)throw new Error('Confirmed Natural Recovery requires draft v20');
  const specialtySources=graph.spells.filter(row=>specialtySourceIdentity(row.sourceKey));
  if(specialtySources.some(row=>!withArtificerSpecialty||!isSpecialtySpellOrigin(row,graph))){
   throw new Error('Invalid specialty spell source');
@@ -492,6 +506,9 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
   }
  }
  validateSlotBindings(graph.slotBindings??[],game.characterSheet);
+ if(graph.slotBindings?.some(row=>dedicatedNaturalRecoveryCounter(graph,row.counterId))){
+  throw new Error('Natural Recovery counter cannot represent a spell slot');
+ }
  if(!graph.classes.length&&graph.firstClassKey===null&&!graph.slotBindings?.length)
   throw new Error('No structured class history to transfer');
  validateDraftCatalog(graph,game.entries,game.spellbook);
@@ -526,20 +543,24 @@ export function parseMulticlassTransfer(file) {
 export function multiclassTransferPackage(game,graph) {
  const schemaVersion=graph.legacyLedger?7:graph.eventReviews?.some(({review})=>review.entry)?6:graph.eventReviews?.length?5:graph.slotBindings?.length?4:
   graph.spells.some(row=>row.state==='known')?3:graph.subclasses?.length?2:1;
- const {spellAgreements,arcaneRecoveries,...classGraph}=graph;
+ const {spellAgreements,arcaneRecoveries,naturalRecoveries,...classGraph}=graph;
  const withLearning=graph.eventReviews?.some(({review})=>review.book);
  const withClassLearning=graph.eventReviews?.some(({review})=>reviewNeedsClassLearningFormat(review));
- const extendedVersion=usesNativeUnderdark(graph)?19:usesNativeLandSteps(graph)?18:usesNativeSubclassSteps(graph)?17:usesLegacySubclassSteps(graph)?16:usesSpellListAgreements(spellAgreements)?15:usesExpandedSpecialtySpells(graph)?14:
+ const extendedVersion=usesNativeNaturalRecovery(graph)||naturalRecoveries?.length?20:
+  usesNativeUnderdark(graph)?19:usesNativeLandSteps(graph)?18:usesNativeSubclassSteps(graph)?17:usesLegacySubclassSteps(graph)?16:usesSpellListAgreements(spellAgreements)?15:usesExpandedSpecialtySpells(graph)?14:
   usesArtificerSpecialtyStep(graph)?13:usesArtificerSpecialty(graph)?12:
   withClassLearning?11:arcaneRecoveries?.length?10:withLearning?9:spellAgreements?.length?8:null;
  const file=extendedVersion?
   {app:multiclassTransferApp,schemaVersion:extendedVersion,classSchemaVersion:schemaVersion,game,classGraph,
-   ...(spellAgreements?.length?{spellAgreements}:{}),...(arcaneRecoveries?.length?{arcaneRecoveries}:{})}:
+   ...(spellAgreements?.length?{spellAgreements}:{}),...(arcaneRecoveries?.length?{arcaneRecoveries}:{}),
+   ...(naturalRecoveries?.length?{naturalRecoveries}:{})}:
   {app:multiclassTransferApp,schemaVersion,game,classGraph};
- const {spellAgreements:normalizedAgreements,arcaneRecoveries:normalizedRecoveries,...normalizedGraph}=parseMulticlassTransfer(file).graph;
+ const {spellAgreements:normalizedAgreements,arcaneRecoveries:normalizedRecoveries,
+  naturalRecoveries:normalizedNatural,...normalizedGraph}=parseMulticlassTransfer(file).graph;
  const normalized={...file,classGraph:normalizedGraph,
   ...(normalizedAgreements?{spellAgreements:normalizedAgreements}:{}),
-  ...(normalizedRecoveries?{arcaneRecoveries:normalizedRecoveries}:{})};
+  ...(normalizedRecoveries?{arcaneRecoveries:normalizedRecoveries}:{}),
+  ...(normalizedNatural?{naturalRecoveries:normalizedNatural}:{})};
  if(Buffer.byteLength(JSON.stringify(normalized))>multiclassTransferMaxBytes) {
   throw new AppError(409,'Пакет мультиклассов превышает размер совместимого импорта');
  }

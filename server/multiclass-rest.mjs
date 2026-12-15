@@ -5,6 +5,7 @@ import {usableMulticlassSlotBindings} from './multiclass-slot-binding.mjs';
 import {projectArcanumGrants} from './multiclass-arcanum.mjs';
 import {boundChannelDivinity} from './multiclass-combat-rules.mjs';
 import {previewArcaneRecovery,readArcaneRecoverySelection,validRecoveryDay} from './multiclass-arcane-recovery.mjs';
+import {previewNaturalRecovery,readNaturalRecoverySelection} from './multiclass-natural-recovery.mjs';
 
 const rests=['short-rest','long-rest'];
 const id=value=>typeof value==='string'&&/^[a-zA-Z0-9-]{8,80}$/u.test(value);
@@ -34,16 +35,17 @@ export function parseMulticlassRestQuery(params) {
 }
 
 export function validateMulticlassRest(input) {
- const withRecovery=Object.hasOwn(input??{},'arcaneRecovery');
- const fields=[...scopeFields,'mutationId',...(withRecovery?['arcaneRecovery']:[])];
+ const withRecovery=Object.hasOwn(input??{},'arcaneRecovery'),withNature=Object.hasOwn(input??{},'naturalRecovery');
+ const fields=[...scopeFields,'mutationId',...(withRecovery?['arcaneRecovery']:[]),...(withNature?['naturalRecovery']:[])];
  if(!input||typeof input!=='object'||Array.isArray(input)||Object.keys(input).length!==fields.length||
    !fields.every(field=>Object.hasOwn(input,field))||!id(input.mutationId)) {
   throw new AppError(422,'Подтверди план отдыха и его идентификатор');
  }
  const scope=validateScope(input);
- if(withRecovery&&scope.rest!=='short-rest')throw new AppError(422,'Магическое восстановление требует короткого отдыха');
+ if((withRecovery||withNature)&&scope.rest!=='short-rest')throw new AppError(422,'Восстановление отдельных ячеек требует короткого отдыха');
  return {...scope,mutationId:input.mutationId,
-  ...(withRecovery?{arcaneRecovery:readArcaneRecoverySelection(input.arcaneRecovery)}:{})};
+  ...(withRecovery?{arcaneRecovery:readArcaneRecoverySelection(input.arcaneRecovery)}:{}),
+  ...(withNature?{naturalRecovery:readNaturalRecoverySelection(input.naturalRecovery)}:{})};
 }
 
 export function projectMulticlassRest(snapshot,graph,request) {
@@ -66,11 +68,13 @@ export function projectMulticlassRest(snapshot,graph,request) {
  const arcaneRecovery=day===undefined?null:coherent
   ? previewArcaneRecovery({classes,counters,confirmedBindings,records:graph.arcaneRecoveries,day,advancement:snapshot.advancement})
   : {mode:'manual',notice:'class-levels-unconfirmed',day,options:[],unresolved:[]};
+ const nature=snapshot.characterSheet?previewNaturalRecovery(snapshot,graph,classes,confirmedBindings,rest,coherent):null;
  const channel=coherent?boundChannelDivinity(snapshot,classes):null;
  const channelChange=channel?.remaining!=null&&channel.remaining<channel.maximum
   ? {counterId:channel.counterId,before:channel.remaining,after:channel.maximum}:null;
  return {version:1,characterId,revision:snapshot.revision,rest,plan,
-  ...(arcaneRecovery?{arcaneRecovery}:{}),...(channel?{channelDivinity:{...channel,change:channelChange}}:{})};
+  ...(arcaneRecovery?{arcaneRecovery}:{}),...(nature?{naturalRecovery:nature}:{}),
+  ...(channel?{channelDivinity:{...channel,change:channelChange}}:{})};
 }
 
 export function restCharacterSheet(sheet,changes) {
