@@ -552,9 +552,7 @@ test('manual HP preserves a confirmed feat choice when Constitution is missing',
  assert.equal(other.featChoice,undefined);
  assert.equal(other.featOptions,undefined);
  const choice={kind:'feat',feat:{catalogId:grappler}};
- for(const fields of [{choice},{classKey:'wizard-class',hitPoints:{kind:'manual',maximum:46},choice}]){
-  await assert.rejects(transport.sendMulticlass(JSON.stringify(raiseRequest(view,fields)),'raise'),{status:409});
- }
+ await assert.rejects(transport.sendMulticlass(JSON.stringify(raiseRequest(view,{choice})),'raise'),{status:409});
  assert.deepEqual(view.read(),before);
  const request=JSON.stringify(raiseRequest(view,{hitPoints:{kind:'manual',maximum:46},choice}));
  const saved=await transport.sendMulticlass(request,'raise');
@@ -566,8 +564,16 @@ test('manual HP preserves a confirmed feat choice when Constitution is missing',
  assert.equal(saved.multiclassRaise.review.agreedWithGm,false);
  assert.equal(saved.classFeats[0].catalogId,grappler);
  assert.equal((await transport.sendMulticlass(request,'raise')).replayed,true);
+ const manualException=JSON.stringify(raiseRequest(view,{classKey:'wizard-class',hitPoints:{kind:'manual',maximum:49},
+  choice:{kind:'feat',feat:{name:'Страж мостов'}},
+ }));
+ const exceptional=await transport.sendMulticlass(manualException,'raise');
+ assert.equal(exceptional.state.maxHp,49);
+ assert.equal(exceptional.state.hp,before.state.hp);
+ assert.deepEqual(exceptional.multiclassRaise.review.warnings,['constitution-unconfirmed','feat-outside-class-step']);
+ assert.deepEqual(exceptional.classFeats.map(row=>[row.classId,row.classLevel]),[['artificer',4],['wizard',7]]);
  const file=view.exportActive('with-multiclass');
- assert.deepEqual(view.importActive(mutation(view,{destination:'new-campaign',file})).classFeats,saved.classFeats);
+ assert.deepEqual(view.importActive(mutation(view,{destination:'new-campaign',file})).classFeats,exceptional.classFeats);
 });
 
 test('the ordinary protected step keeps the bound single-class ledger and graph in lockstep',t=>{
