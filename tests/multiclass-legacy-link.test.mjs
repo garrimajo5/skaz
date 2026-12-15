@@ -2312,7 +2312,7 @@ function nativeSubclassFixture(t,{preserveManualRecovery=false}={}){
  return {...fixture,characterId};
 }
 
-function installArchetypeCatalogExamples(store){
+function installExpandedWizardExamples(store){
  const examples=[
   ['eepc-2014-spell-summaries.json','eepc:2014:spell:absorb-elements'],
   ['eepc-2014-spell-summaries.json','eepc:2014:spell:shape-water'],
@@ -2347,6 +2347,109 @@ async function nativeSubclassTransport(t,{store,after,characterId}){
  t.after(()=>transport.destroy());
  return {call,transport};
 }
+
+test('multiclass Wizard book offers checked supplements within its own circle and preserves old reviews',async t=>{
+ const fixture=preparedMulticlass(t);
+ const {store,view,db,hero:characterId}=fixture;
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ const {call,transport}=await nativeSubclassTransport(t,{...fixture,characterId});
+ const spell='eepc:2014:spell:storm-sphere',fifth='srd51:2014:spell:cone-of-cold';
+ const classKey='wizard-class',sibling='artificer-class';
+ const selection={kind:'raise',classKey};
+ const quote=async ()=>(await transport.multiclassPlan(view.read().revision,selection)).plan;
+ const before=await quote();
+ assert.equal(before.spellChoices.bookChoice.maximumCircle,4);
+ assert.equal(before.spellcasting.after.shared.slots[4],1);
+ assert.ok(!before.spellChoices.bookOptions.options.some(row=>row.catalogId===spell||row.catalogId===fifth));
+ const path=new URL('../catalog/eepc-2014-spell-summaries.json',import.meta.url);
+ const {entries}=JSON.parse(readFileSync(path,'utf8'));
+ const card=entries.find(row=>row.id===spell);
+ store.catalog.importEntries({schemaVersion:1,entries:[card]},{apply:true,withBundledLinks:true});
+ const savedArtificer=view.saveMulticlassSpellSource(mutation(view,{version:1,characterId,catalogId:spell,classKey:sibling,
+  sourceKey:null,state:'prepared',
+ }));
+ const artificerSource=savedArtificer.multiclassSpellSource.sourceKey;
+ const offered=await quote();
+ assert.equal(offered.spellChoices.bookOptions.scope,'wizard-2014');
+ assert.deepEqual(offered.spellChoices.bookOptions.options.find(row=>row.catalogId===spell),{
+  catalogId:spell,level:4,name:card.name,alreadyInCabinet:true,
+ });
+ assert.ok(offered.spellChoices.bookOptions.options.every(row=>row.level>=1&&row.level<=4));
+ assert.ok(!offered.spellChoices.bookOptions.options.some(row=>row.catalogId===fifth));
+ const oldTransport=await call('/api/class-advancement/multiclass-plan?'+new URLSearchParams({
+  version:'1',characterId,expectedRevision:String(view.read().revision),kind:'raise',classKey,
+ }),{headers:{'X-Skaz-View':windowName,'X-Skaz-Identity':player,'X-Skaz-Client':'local-v1',
+  'X-Skaz-Class-Spell-Catalog':'wizard-2014',
+ }});
+ assert.equal(oldTransport.status,200,await oldTransport.clone().text());
+ const oldOptions=(await oldTransport.json()).plan.spellChoices.bookOptions;
+ assert.equal(oldOptions.scope,'srd51');
+ assert.ok(oldOptions.options.every(row=>row.catalogId.startsWith('srd51:')));
+
+ const savedCard=view.read().spellbook.find(row=>row.catalogId===spell).entry;
+ const update=db.prepare('UPDATE character_spells SET entry_json=? WHERE character_id=? AND catalog_id=?');
+ update.run(JSON.stringify({...savedCard,text:savedCard.text+' Личная правка.'}),characterId,spell);
+ try {
+  const personal=(await quote()).spellChoices.bookOptions;
+  assert.ok(!personal.options.some(row=>row.catalogId===spell));
+  assert.equal(personal.missing,offered.spellChoices.bookOptions.missing+1);
+ } finally {
+  update.run(JSON.stringify(savedCard),characterId,spell);
+ }
+
+ const request=raiseRequest(view,{classKey,choice:{kind:'manual'},bookSelections:[spell,fifth]});
+ const saved=await transport.sendMulticlass(JSON.stringify(request),'raise');
+ const sourceKey='level-book-'+request.mutationId,review=saved.multiclassRaise.review.book;
+ assert.equal(review.scope,'wizard-2014');
+ assert.equal(review.maximumCircle,4);
+ assert.deepEqual(review.choices.find(row=>row.catalogId===spell).warnings,[]);
+ assert.deepEqual(review.choices.find(row=>row.catalogId===fifth).warnings,['above-own-class-circle']);
+ assert.equal((await transport.sendMulticlass(JSON.stringify(request),'raise')).replayed,true);
+ assert.equal(marker(db).version,40);
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,26);
+ assert.throws(()=>parseMulticlassTransfer({...file,schemaVersion:9}),{status:422});
+ const old=structuredClone(file);
+ old.schemaVersion=9;
+ const oldBook=old.classGraph.eventReviews[0].review.book;
+ delete oldBook.scope;
+ assert.throws(()=>parseMulticlassTransfer(old),/warnings do not match/);
+ oldBook.choices.find(row=>row.catalogId===spell).warnings=['class-list-unconfirmed'];
+ assert.equal(parseMulticlassTransfer(old).graph.eventReviews[0].review.book.scope,undefined);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ const sources=restored.multiclassProfile.spellSources.filter(row=>row.catalogId===spell);
+ assert.ok(sources.some(row=>row.classKey===classKey&&row.sourceKey===sourceKey&&row.state==='book'));
+ assert.ok(sources.some(row=>row.classKey===sibling&&row.sourceKey===artificerSource&&row.state==='prepared'));
+ assert.deepEqual(view.exportActive('with-multiclass').classGraph.eventReviews,file.classGraph.eventReviews);
+});
+
+test('entering Wizard records an expanded starting book and its separate cantrips',async t=>{
+ const fixture=nativeSubclassFixture(t);
+ const {store,view,db,characterId}=fixture;
+ const {transport}=await nativeSubclassTransport(t,fixture);
+ installExpandedWizardExamples(store);
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'cleric',level:3,counters:[]}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'cleric',classes:[{classId:'cleric',level:3}]}));
+ const preview=(await transport.multiclassPlan(view.read().revision,{kind:'enter',classId:'wizard'})).plan;
+ const absorb='eepc:2014:spell:absorb-elements',id=name=>'srd51:2014:spell:'+name;
+ assert.equal(preview.spellChoices.bookChoice.count,6);
+ assert.equal(preview.spellChoices.bookChoice.maximumCircle,1);
+ assert.ok(preview.spellChoices.bookOptions.options.some(row=>row.catalogId===absorb));
+ assert.equal(preview.spellChoices.learning[0].count,3);
+ const request=entryRequest(view,{classId:'wizard',selections:[],
+  bookSelections:[absorb,...['mage-armor','shield','magic-missile','sleep','disguise-self'].map(id)],
+  spellSelections:{cantrips:['mage-hand','light','fire-bolt'].map(id)},
+ });
+ const saved=await transport.sendMulticlass(JSON.stringify(request),'enter');
+ assert.equal(saved.multiclassEntry.review.book.scope,'wizard-2014');
+ assert.deepEqual(saved.multiclassEntry.review.book.warnings,[]);
+ assert.equal(saved.multiclassEntry.review.classLearning[0].choices.length,3);
+ assert.equal(marker(db).version,40);
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,26);
+ assert.deepEqual(parseMulticlassTransfer(file).graph.eventReviews,file.classGraph.eventReviews);
+ assert.throws(()=>parseMulticlassTransfer({...file,schemaVersion:11}),{status:422});
+});
 
 test('reviewed Fighter and Rogue archetypes affect only their own spellcasting and the shared pool',async t=>{
  const fixture=nativeSubclassFixture(t);
@@ -2497,7 +2600,7 @@ test('confirmed third-caster cantrip choices follow own class levels and retain 
 test('reviewed archetypes choose own spell circles and preserve the unrestricted source through replacement',async t=>{
  const fixture=nativeSubclassFixture(t);
  const {view,db,characterId}=fixture;
- installArchetypeCatalogExamples(fixture.store);
+ installExpandedWizardExamples(fixture.store);
  const {call,transport}=await nativeSubclassTransport(t,fixture);
  const spell=name=>'srd51:2014:spell:'+name;
  const [charm,disguise,image,shield,mageArmor,magicMissile,alarm,fireball,sleep]=
@@ -2897,7 +3000,7 @@ test('manually known archetype cantrips can transfer a class-list agreement with
 test('school replacement preserves manual exceptions without inferring an unrestricted origin',async t=>{
  const fixture=nativeSubclassFixture(t);
  const {view,db,characterId}=fixture;
- installArchetypeCatalogExamples(fixture.store);
+ installExpandedWizardExamples(fixture.store);
  const {transport}=await nativeSubclassTransport(t,fixture);
  const spell=name=>'srd51:2014:spell:'+name;
  const [manual,wizardSpell,charm,free,disguise]=['mirror-image','shield','charm-person','feather-fall','disguise-self'].map(spell);

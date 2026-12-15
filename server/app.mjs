@@ -141,6 +141,7 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
             const selection=parseMulticlassPreviewQuery(url.searchParams);
             const plan=view.multiclassPlan({...selection,
               expandedArchetypeCatalog:request.headers['x-skaz-class-spell-catalog']==='wizard-2014',
+              expandedWizardBookCatalog:request.headers['x-skaz-wizard-book-catalog']==='wizard-2014',
             });
             if(plan?.characterId!==selection.characterId||plan.revision!==selection.expectedRevision){
               throw new AppError(409,'Герой или ревизия изменились');

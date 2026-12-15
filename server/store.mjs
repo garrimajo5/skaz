@@ -15,6 +15,7 @@ import {confirmSpecialtySpell,planSpecialtyPreparation,specialtySourceIdentity,u
 import {confirmLegacySubclassSpell,isLegacySubclassStepKey,planLegacySubclassStep,usesLegacySubclassSteps} from './multiclass-subclass-progression.mjs';
 import {isNativeSubclassSourceKey,planNativeSubclassSpells,usesNativeSubclassSteps,usesReviewedFighterRogueChoices} from './multiclass-native-subclass.mjs';
 import {usesThirdCasterCantripLearning,usesThirdCasterSpellLearning} from './multiclass-class-learning.mjs';
+import {expandedWizardBookScope,usesExpandedWizardBooks} from './multiclass-wizard-learning.mjs';
 import {isNativeLandCantripKey,planNativeLandCantrip,usesNativeLandSteps,usesNativeUnderdark} from './multiclass-native-land.mjs';
 import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassSpellSource,writeMulticlassSpellAgreement,writeMulticlassSlotBinding,replaceMulticlassBaseline,writeMulticlassRaise,readMulticlassRaiseReceipt,writeArcaneRecovery,readArcaneRecoveryReceipt,writeNaturalRecovery,readNaturalRecoveryReceipt} from './multiclass-profile-store.mjs';
 import {projectMulticlassPreview,projectMulticlassProfile} from './multiclass-preview.mjs';
@@ -706,6 +707,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           writeEntities(db,change.state,viewId);
           markMulticlassStorage(db,{withEntry:true,splitLegacy:!!current.advancement,
             withClassLearning:!!change.classLearning||!!change.learning,withNativeSubclassSteps:usesNativeSubclassSteps(nextGraph),
+            withExpandedWizardBook:review.book?.scope===expandedWizardBookScope,
             withNativeLandSteps:usesNativeLandSteps(nextGraph),withFighterRogueChoices:usesReviewedFighterRogueChoices(nextGraph)});
           return change.state;
         },'multiclass-enter');
@@ -761,6 +763,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           if(change.characterStats)saveCharacterStats(db,{characterId:id,stats:change.characterStats},payload.mutationId,id);
           writeEntities(db,change.state,viewId);
           markMulticlassStorage(db,{withReviews:true,withWizardLearning:!!change.learning,
+            withExpandedWizardBook:change.review.book?.scope===expandedWizardBookScope,
             withClassLearning:!!change.classLearning,withArtificerSpecialty:usesArtificerSpecialty(nextGraph),
             withArtificerStep:usesArtificerSpecialtyStep({eventReviews:[{review:change.review}]}),
             withExpandedSpecialtySpells:usesExpandedSpecialtySpells({...nextGraph,eventReviews:[{review:change.review}]}),
@@ -970,6 +973,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             withEntry:classGraph.eventReviews?.some(({review})=>review.entry),splitLegacy:!!classGraph.legacyLedger,
             withSpellAgreements:!!classGraph.spellAgreements?.length,
             withWizardLearning:classGraph.eventReviews?.some(({review})=>review.book),
+            withExpandedWizardBook:usesExpandedWizardBooks(classGraph),
             withArcaneRecovery:!!classGraph.arcaneRecoveries?.length,
             withClassLearning:classGraph.eventReviews?.some(({review})=>reviewNeedsClassLearningFormat(review)),
             withArtificerSpecialty:usesArtificerSpecialty(classGraph),withArtificerStep:usesArtificerSpecialtyStep(classGraph),
@@ -992,6 +996,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       multiclassPlan: request => projectMulticlassPreview(read(),request,id=>readMulticlassGraph(db,id),{
         abilityIncreases:request.abilityIncreases,
         lookupSpell:lookupSpellForAdvancement,expandedArchetypeCatalog:request.expandedArchetypeCatalog===true,
+        expandedWizardBookCatalog:request.expandedWizardBookCatalog===true,
       }),
       multiclassRestPlan: request => {
         const snapshot=read();
