@@ -11,6 +11,18 @@ export function firstReviewedEntry(graph) {
  return first;
 }
 
+export function legacyClassRow(ledger,graph) {
+ if(!ledger)return null;
+ return graph.classes.find(row=>row.confirmed===1&&row.classId===ledger.classId&&
+  (row.level===ledger.level||row.level>ledger.level&&firstReviewedEntry(graph)))??null;
+}
+
+export function retiredLegacySpellIds(graph,classKey,beforeHeroLevel=Infinity) {
+ const events=new Set(graph.events.filter(event=>event.classKey===classKey&&event.heroAfter<beforeHeroLevel).map(event=>event.key));
+ return new Set((graph.eventReviews??[]).filter(row=>events.has(row.eventKey))
+  .flatMap(row=>(row.review.classLearning??[]).flatMap(group=>group.replaces?[group.replaces.catalogId]:[])));
+}
+
 export function validateLegacyEvidence(graph,ledger,{prefix=false}={}) {
  if(!ledger)return;
  const row=graph.classes.find(candidate=>candidate.classId===ledger.classId&&candidate.confirmed===1);

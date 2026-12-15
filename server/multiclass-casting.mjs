@@ -7,9 +7,9 @@ import {confirmedClassRows} from './multiclass-preview.mjs';
 import {usableMulticlassSlotBindings} from './multiclass-slot-binding.mjs';
 import {bardMagicalSecretOrigin} from './class-bard-lore.mjs';
 import {previewArcanumCast,projectArcanumGrants} from './multiclass-arcanum.mjs';
-import {firstReviewedEntry} from './multiclass-legacy-evidence.mjs';
+import {legacyClassRow,retiredLegacySpellIds} from './multiclass-legacy-evidence.mjs';
 import {classPreparationListWarning} from './multiclass-spell-settings.mjs';
-import {multiclassSpellSources} from './multiclass-prepared-origins.mjs';
+import {multiclassSpellSources} from './multiclass-spell-sources.mjs';
 import {BOOK_RITUAL_GRANT,currentBookInvocation,isChainRitualKey,pactRitualEntry,projectPactRitualGrants} from './multiclass-pact-rituals.mjs';
 
 export const validClassSpellSource=value=>typeof value==='string'&&value.length<=120&&Boolean(value.trim());
@@ -47,9 +47,8 @@ export function projectMulticlassCast(snapshot,graph,{catalogId,sourceKey,ritual
  const spellEntry=owned??(grants.length?pactRitualEntry(snapshot,catalogId):null);
  const selectedSources=pactSource ? grants.map(row=>({...row,state:'ritual-grant'})) : multiclassSpellSources(snapshot,graph);
  const legacy=snapshot.advancement;
- const bard=legacy?.classId==='bard'?classes.find(row=>row.classId==='bard'&&row.confirmed===1&&
-  (row.level===legacy.level||row.level>=legacy.level&&firstReviewedEntry(graph))):null;
- const secret=bard?bardMagicalSecretOrigin(legacy,catalogId):null;
+ const bard=legacy?.classId==='bard'?legacyClassRow(legacy,graph):null;
+ const secret=bard&&!retiredLegacySpellIds(graph,bard.key).has(catalogId)?bardMagicalSecretOrigin(legacy,catalogId):null;
  const sources=selectedSources.map(row=>({...row,key:row.sourceKey,confirmed:1,
   ...(secret&&row.classKey===bard.key&&row.catalogId===catalogId&&row.state==='known'?secret:{})}));
  const characterLevel=snapshot.characterSheet?.level??null;
