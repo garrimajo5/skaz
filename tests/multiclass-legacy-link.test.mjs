@@ -2584,6 +2584,28 @@ test('a new Circle of the Land grants its cantrip at Druid 2 and its chosen terr
  assert.equal(view.exportActive('with-multiclass').schemaVersion,18);
 });
 
+test('manual advancement above hero level 20 preserves a terrain choice without automatic grants',async t=>{
+ const fixture=nativeSubclassFixture(t);
+ const {view,characterId}=fixture;
+ const {transport}=await nativeSubclassTransport(t,fixture);
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'wizard',level:17,counters:[]}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,classes:[{classId:'wizard',level:17}],firstClassId:'wizard'}));
+ const classKey=view.enterMulticlass(entryRequest(view,{classId:'druid',selections:[]})).multiclassEntry.classKey;
+ view.raiseMulticlass(raiseRequest(view,{classKey,choice:{kind:'manual'},subclassId:'druid-land'}));
+ view.raiseMulticlass(raiseRequest(view,{classKey:'profile-wizard',choice:{kind:'manual'}}));
+ const landTerrainId='desert';
+ const {plan}=await transport.multiclassPlan(view.read().revision,{kind:'raise',classKey,landTerrainId});
+ assert.equal(plan.mode,'manual');
+ assert.equal(plan.reason,'character-at-maximum');
+ assert.equal(plan.nativeSubclass.land.landTerrainId,landTerrainId);
+ assert.equal(plan.spellChoices,undefined);
+ const saved=await transport.sendMulticlass(JSON.stringify(raiseRequest(view,{classKey,landTerrainId,
+  hitPoints:{kind:'manual',maximum:125},choice:{kind:'manual'}})),'raise');
+ assert.equal(saved.multiclassRaise.characterLevel,21);
+ assert.deepEqual(saved.multiclassRaise.review.nativeLandChoice,{landTerrainId});
+ assert.equal(saved.multiclassRaise.review.nativeSubclassSpells,undefined);
+});
+
 test('late Circle of the Land confirmation credits both distinct choices once without requiring either',t=>{
  const {view,characterId}=nativeSubclassFixture(t);
  const classKey=view.enterMulticlass(entryRequest(view,{classId:'druid',selections:[]})).multiclassEntry.classKey;

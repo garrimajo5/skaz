@@ -48,6 +48,7 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  const specialty=selected&&planSpecialtyPreparation(snapshot,graph,nextGraph,heroAfter,lookupSpell);
  const event=next?{key:eventKey,classKey:next.key,classBefore:next.level-1,classAfter:next.level,heroAfter}:null;
  const land=readNativeLandChoice(selection);
+ const hasLandChoice=Object.keys(land).length>0;
  const landStep=projectNativeLandChoice(graph,event,event&&verifiedCircle(nextGraph,event)?native?.plan.selectedId:null,land);
  const legacyStep=selected&&planLegacySubclassStep(snapshot,nextGraph,event,lookupSpell);
  const nativeSpells=next&&planNativeSubclassSpells(snapshot,nextGraph,event,lookupSpell,landStep?.choice);
@@ -78,7 +79,7 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
   plan.spellChoices={preparation:null,bookChoice:null,...plan.spellChoices,legacySubclassSpells:legacyStep.review};
  }
  if(native&&(plan.mode==='review'||plan.reason==='constitution-unconfirmed'||
-   requested!==undefined&&plan.reason==='character-at-maximum')){
+   (requested!==undefined||hasLandChoice)&&plan.reason==='character-at-maximum')){
   plan.nativeSubclass={...native.plan,...(landStep?{land:landStep.plan}:{})};
   if(plan.mode==='manual')Object.assign(plan,{classId:next.classId,classKey:entering?null:next.key,
    classLevel:{before:next.level-1,after:next.level}});
