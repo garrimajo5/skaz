@@ -123,9 +123,16 @@ export function previewMulticlassSlotRecovery({classes, counters, confirmedBindi
     return {mode: 'manual', notice: 'rest-kind-unconfirmed', changes: [], unresolved: []};
   }
   const pools = previewSpellcastingLevels(classes);
-  if (!pools) return {mode: 'manual', notice: 'class-pools-unconfirmed', changes: [], unresolved: []};
+  let available = pools ? poolOptions(pools, 1) : [];
+  if (!pools) {
+    const warlocks = Array.isArray(classes) ? classes.filter(row => row?.classId === 'warlock') : [];
+    const origin = warlocks.length === 1 && warlocks[0].confirmed === 1 ? classSpellcastingFacts(warlocks[0]) : null;
+    if (!origin?.pact) return {mode: 'manual', notice: 'class-pools-unconfirmed', changes: [], unresolved: []};
+    const {circle,count} = origin.pact;
+    available = [slot('pact', circle, count, 'short-or-long-rest')];
+  }
 
-  const eligible = poolOptions(pools, 1).filter(option => rest === 'long-rest' || option.rest === 'short-or-long-rest');
+  const eligible = available.filter(option => rest === 'long-rest' || option.rest === 'short-or-long-rest');
   const bound = bindPoolOptions(eligible, counters, confirmedBindings);
   const changes = [], unresolved = [];
   for (const option of bound.options) {
@@ -133,5 +140,6 @@ export function previewMulticlassSlotRecovery({classes, counters, confirmedBindi
     if (remaining === null) unresolved.push({pool,circle});
     else if (remaining < maximum) changes.push({pool,circle,counterId,before:remaining,after:maximum});
   }
-  return {mode: 'review', notice: eligible.length ? bound.bindingNotice : null, changes, unresolved};
+  const notice = !pools && rest === 'long-rest' ? 'shared-pool-unconfirmed' : eligible.length ? bound.bindingNotice : null;
+  return {mode: 'review', notice, changes, unresolved};
 }

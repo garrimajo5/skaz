@@ -47,8 +47,13 @@ test('unknown ownership or unconfirmed recovery never grants automatic resources
     mode: 'review', notice: 'counter-bindings-unconfirmed', changes: [], unresolved: [{pool: 'pact', circle: 2}],
   });
   assert.equal(previewMulticlassSlotRecovery({...userData, rest: 'unknown'}).mode, 'manual');
-  assert.equal(previewMulticlassSlotRecovery({...userData, rest: 'long-rest',
-    classes: [...userData.classes,{classId: 'rogue',level: 3,confirmed: 1}]}).notice, 'class-pools-unconfirmed');
+  const otherUnknown = {...userData,classes:[...userData.classes,{classId:'rogue',level:3,confirmed:1}]};
+  assert.deepEqual(previewMulticlassSlotRecovery({...otherUnknown,rest:'short-rest'}),
+    {mode:'review',notice:null,changes:[pact],unresolved:[]});
+  assert.deepEqual(previewMulticlassSlotRecovery({...otherUnknown,rest:'long-rest'}),
+    {mode:'review',notice:'shared-pool-unconfirmed',changes:[pact],unresolved:[]});
+  const unknownWarlock = {...otherUnknown,classes:[...otherUnknown.classes,{classId:'warlock',level:null,confirmed:0}]};
+  assert.equal(previewMulticlassSlotRecovery({...unknownWarlock,rest:'short-rest'}).notice,'class-pools-unconfirmed');
   assert.deepEqual(previewMulticlassSlotRecovery({classes: [userData.classes[0]], rest: 'short-rest'}), {
     mode: 'review', notice: null, changes: [], unresolved: [],
   });
