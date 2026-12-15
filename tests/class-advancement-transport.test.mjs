@@ -330,6 +330,24 @@ test('Wizard book receipt must confirm the complete requested selection',async()
  }
 });
 
+test('Wizard starting book alone requires a visible missing cantrip choice',async()=>{
+ const catalogId='srd51:2014:spell:shield',classKey='new-wizard';
+ const input=JSON.stringify({...q,version:1,classId:'wizard',bookSelections:[catalogId]});
+ const reply={...saved(),characterSheet:{level:7},multiclassProfile:{classes:[{key:classKey,classId:'wizard',level:1}]},
+  multiclassEntry:{eventKey:q.mutationId,classKey,classLevel:1,characterLevel:7,
+   review:{hitPointMethod:'fixed',choice:'manual',maximumBefore:38,maximumAfter:42,agreedWithGm:false,abilityChanges:[],warnings:[],
+    entry:{training:{}},book:{maximumCircle:1,choices:[{catalogId,sourceKey:'level-book-1',warnings:[]}],warnings:['book-choice-count']},
+    classLearning:[{kind:'cantrips',choices:[],warnings:['choice-count']}]}}};
+ const f=fixture(async()=>Response.json(reply));
+ assert.deepEqual((await f.api.sendMulticlass(input,'enter')).multiclassEntry.review.classLearning,
+  [{kind:'cantrips',choices:[],warnings:['choice-count']}]);
+ reply.multiclassEntry.review.classLearning[0].warnings=[];
+ await assert.rejects(f.api.sendMulticlass(input,'enter'),/Повтори ту же команду/);
+ delete reply.multiclassEntry.review.classLearning;
+ await assert.rejects(f.api.sendMulticlass(input,'enter'),/Повтори ту же команду/);
+ f.api.destroy();
+});
+
 test('level learning receipt confirms the chosen group and card for a new class and later step',async()=>{
  const catalogId='srd51:2014:spell:light',classKey='profile-bard',kind='cantrips';
  for(const operation of ['enter','raise']){

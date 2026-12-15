@@ -381,12 +381,23 @@ test('protected learning uses each class table and preserves cards from another 
     const cantrips=plan.spellChoices.learning[0].options.slice(0,3).map(row=>row.catalogId);
     assert.equal(bookSelections.length,6);
     assert.equal(cantrips.length,3);
-    const command=change(owner,{version:1,characterId:newHero.context.characterId,classId:'wizard',
-      hitPoints:{kind:'fixed'},selections:[],reviewedManually:true,bookSelections,spellSelections:{cantrips}});
+    const initialRequest=characterId=>change(owner,{version:1,characterId,classId:'wizard',
+      hitPoints:{kind:'fixed'},selections:[],reviewedManually:true,bookSelections});
     const submit=payload=>fetch('http://127.0.0.1:'+app.address().port+'/api/class-advancement/multiclass-enter',{
       method:'POST',body:JSON.stringify(payload),headers:{'Content-Type':'application/json',Origin:publicOrigin,
         'X-Skaz-View':windowName,'X-Skaz-Identity':user,'X-Skaz-Client':'local-v1',Cookie:'__Host-skaz-session='+token},
     });
+    const partial=await submit(initialRequest(newHero.context.characterId));
+    assert.equal(partial.status,200,await partial.clone().text());
+    assert.deepEqual((await partial.json()).multiclassEntry.review.classLearning,
+      [{kind:'cantrips',choices:[],warnings:['choice-count']}]);
+    const partialExport=owner.exportActive('with-multiclass');
+    assert.equal(partialExport.schemaVersion,11);
+    const missingChoice=structuredClone(partialExport);
+    delete missingChoice.classGraph.eventReviews[0].review.classLearning;
+    assert.throws(()=>owner.importActive(change(owner,{destination:'new-campaign',file:missingChoice})),{status:422});
+    const fresh=owner.importActive(change(owner,{destination:'new-campaign',file:mageBook}));
+    const command={...initialRequest(fresh.context.characterId),spellSelections:{cantrips}};
     assert.equal((await submit({...command,bookSelections:[...bookSelections,cantrips[0]]})).status,422);
     const response=await submit(command);
     assert.equal(response.status,200,await response.clone().text());

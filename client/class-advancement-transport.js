@@ -93,18 +93,20 @@ const SkazClassAdvancementTransport=(()=>{
     !Array.isArray(review.abilityChanges)||!Array.isArray(review.warnings))return false;
   const row=classes.find(candidate=>candidate?.key===receipt.classKey);
   if(!row||!Number.isSafeInteger(row.level)||row.level<receipt.classLevel||
-    !matchesClassLearningReceipt(review.classLearning,request.spellSelections,request.spellReplacement,row.classId)||
+    !matchesClassLearningReceipt(review.classLearning,request.spellSelections,request.spellReplacement,row.classId,
+      kind==='enter'&&request.bookSelections!==undefined)||
     !matchesBookReceipt(row,review.book,request.bookSelections))return false;
   if(kind==='raise')return receipt.classKey===request.classKey;
   return receipt.classLevel===1&&objectRecord(review.entry)&&row.classId===request.classId;
  }
 
- function matchesClassLearningReceipt(groups,selections,replacement,classId){
-  if(selections===undefined&&replacement===undefined)return groups===undefined;
+ function matchesClassLearningReceipt(groups,selections,replacement,classId,initialBook){
+  if(selections===undefined&&replacement===undefined&&!initialBook)return groups===undefined;
   const replacementKind=classId==='artificer'?'replace-cantrip':'replace-known-spell';
   const requested={...(selections??{}),...(replacement?{[replacementKind]:[replacement.newCatalogId]}:{})};
   const kinds=Object.keys(requested);
-  return kinds.length>0&&Array.isArray(groups)&&
+  return Array.isArray(groups)&&
+   (!initialBook||groups.some(group=>group?.kind==='cantrips'))&&
    kinds.every(kind=>groups.some(group=>group?.kind===kind))&&
    new Set(groups.map(group=>group?.kind)).size===groups.length&&groups.every(group=>{
     if(!Array.isArray(group?.warnings)||!Array.isArray(group.choices))return false;

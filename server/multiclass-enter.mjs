@@ -46,7 +46,7 @@ export function buildMulticlassEnter(current,request,graph,lookup) {
  const event={key:request.mutationId,classKey,classBefore:0,classAfter:1,heroBefore,heroAfter:heroBefore+1};
  const learning=request.bookSelections?prepareWizardLearning({current,graph,row:{classId},event,
   selection:request.bookSelections,bookChoice:plan.spellChoices?.bookChoice,lookup}):null;
- const classLearning=request.spellSelections?prepareClassLearning({current,graph,classId,event,
+ const classLearning=request.spellSelections||learning?prepareClassLearning({current,graph,classId,event,
   selection:request.spellSelections,lookup}):null;
  const review={hitPointMethod:hitPoints.kind,choice:'manual',agreedWithGm:request.agreedWithGm,
   maximumBefore:current.state.maxHp,maximumAfter:state.maxHp,abilityChanges:[],
