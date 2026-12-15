@@ -12,7 +12,9 @@ export function parseMulticlassPreviewQuery(params) {
  const kind = params.get('kind');
  if (!selectionTargets.has(kind)) throw new AppError(422,'Выбери действие повышения');
  const target = selectionTargets.get(kind);
- const fields = ['version','characterId','expectedRevision','kind',...(target?[target]:[])];
+ const hasIncreases=params.has('abilityIncreases');
+ const fields = ['version','characterId','expectedRevision','kind',...(target?[target]:[]),
+  ...(kind==='raise'&&hasIncreases?['abilityIncreases']:[])];
  const keys = [...params.keys()];
  if (keys.length!==fields.length || fields.some(name=>!params.has(name))) {
   throw new AppError(422,'Нужны версия, герой, ревизия и один вариант повышения');
@@ -28,5 +30,17 @@ export function parseMulticlassPreviewQuery(params) {
  const value = target?params.get(target):null;
  if (kind==='raise' && (!value.trim() || value.length>120 || value!==value.trim()) ||
      kind==='enter' && !classIdPattern.test(value)) throw new AppError(422,'Нужен ключ выбранного класса');
- return {characterId,expectedRevision,selection:{kind,...(target?{[target]:value}:{})}};
+ let abilityIncreases;
+ if(hasIncreases){
+  const raw=params.get('abilityIncreases');
+  try{
+   if(raw.length>160)throw new Error('Invalid size');
+   abilityIncreases=JSON.parse(raw);
+   if(!abilityIncreases||typeof abilityIncreases!=='object'||Array.isArray(abilityIncreases)){
+    throw new Error('Invalid object');
+   }
+  }catch{throw new AppError(422,'Нужен выбор прибавок характеристик');}
+ }
+ return {characterId,expectedRevision,selection:{kind,...(target?{[target]:value}:{})},
+  ...(hasIncreases?{abilityIncreases}:{})};
 }

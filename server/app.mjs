@@ -143,7 +143,8 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
             if(plan?.characterId!==selection.characterId||plan.revision!==selection.expectedRevision){
               throw new AppError(409,'Герой или ревизия изменились');
             }
-            return json(response,200,{...plan,version:1,selection:selection.selection});
+            return json(response,200,{...plan,version:1,selection:selection.selection,
+              ...(selection.abilityIncreases?{abilityIncreases:selection.abilityIncreases}:{})});
           }
           if(pathname==='/api/class-advancement/multiclass-armor-class'){
             if(!sessions||typeof view.multiclassArmorPlan!=='function')return json(response,404,{error:'Расчёт КД мультикласса недоступен'});

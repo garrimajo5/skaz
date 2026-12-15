@@ -567,12 +567,29 @@ test('protected casts and rests use independent pools through the ordinary resou
       [{catalogId:'srd51:2014:spell:aid',sourceKey:'paladin-aid',codes:['above-own-class-circle']}]);
     assert.deepEqual(view.read(),start);
 
+    const increases={str:0,dex:0,con:0,int:0,wis:1,cha:1};
+    const selectedPath=planPath()+'&'+new URLSearchParams({abilityIncreases:JSON.stringify(increases)});
+    const selected=await request(selectedPath);
+    assert.equal(selected.status,200,await selected.clone().text());
+    const selectedPlan=await selected.json();
+    assert.deepEqual(selectedPlan.abilityIncreases,increases);
+    assert.deepEqual(selectedPlan.plan.spellChoices.preparation.after,{cleric:totals(7),paladin:totals(5,1,1,1),druid:totals(5)});
+    assert.equal((await request(planPath()+'&abilityIncreases=%5B%5D')).status,422);
+    const invalid=await (await request(planPath()+'&'+new URLSearchParams({
+      abilityIncreases:JSON.stringify({...increases,wis:2}),
+    }))).json();
+    assert.equal(invalid.plan.reason,'ability-improvement-unverified');
+    const early=await (await request(selectedPath.replace('classKey=class-cleric','classKey=class-druid'))).json();
+    assert.equal(early.plan.reason,'step-has-no-ability-improvement');
+    assert.deepEqual(view.read(),start);
+
     const change=command(view,{version:1,characterId:hero,classKey:'class-cleric',hitPoints:{kind:'fixed'},
-      choice:{kind:'abilities',increases:{str:0,dex:0,con:0,int:0,wis:1,cha:1}},reviewedManually:true});
+      choice:{kind:'abilities',increases},reviewedManually:true});
     const result=await request('class-advancement/multiclass-raise',change);
     assert.equal(result.status,200,await result.clone().text());
     const raised=await result.json();
-    assert.deepEqual(counts(raised),{cleric:totals(7),paladin:totals(5,1,1,1),druid:totals(5)});
+    assert.deepEqual(counts(raised),selectedPlan.plan.spellChoices.preparation.after);
+    assert.equal(raised.state.maxHp-imported.state.maxHp,selectedPlan.plan.hitPoints.maximumDelta);
     assert.equal((await request(planPath())).status,409);
     assert.deepEqual((await (await request(planPath(raised))).json()).plan.spellChoices.preparation.before,counts(raised));
     assert.deepEqual(raised.multiclassProfile.spellSources,imported.multiclassProfile.spellSources);

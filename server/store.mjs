@@ -856,6 +856,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     read, readWithInventory:()=>projectSnapshot(withInventory), update, exportActive,
     ...(multiclassRead&&userId?{
       multiclassPlan: request => projectMulticlassPreview(read(),request,id=>readMulticlassGraph(db,id),{
+        abilityIncreases:request.abilityIncreases,
         lookupSpell:key=>{
           try{return catalog.lookup(new URLSearchParams({id:key})).entry;}
           catch(error){if(error.status!==404)throw error;return null;}

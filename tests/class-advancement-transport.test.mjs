@@ -168,6 +168,22 @@ test('multiclass transport encodes exactly one versioned selection and preserves
  }
 });
 
+test('multiclass transport keeps the proposed ability increases tied to the correct preview',async()=>{
+ const abilityIncreases={str:0,dex:0,con:0,int:0,wis:1,cha:1};
+ let responseIncreases=abilityIncreases;
+ const transport=fixture(async path=>{
+  const params=new URL(path,'http://127.0.0.1').searchParams;
+  assert.deepEqual(JSON.parse(params.get('abilityIncreases')),abilityIncreases);
+  return Response.json({...multiclassReply(),abilityIncreases:responseIncreases});
+ });
+ const result=await transport.api.multiclassPlan(q.expectedRevision,multiclassRaise,abilityIncreases);
+ assert.deepEqual(result.abilityIncreases,abilityIncreases);
+ responseIncreases={...abilityIncreases,wis:0,cha:2};
+ await assert.rejects(transport.api.multiclassPlan(q.expectedRevision,multiclassRaise,abilityIncreases),/полный план/i);
+ await assert.rejects(transport.api.multiclassPlan(q.expectedRevision,multiclassEnter,abilityIncreases),/Выбери один вариант/);
+ transport.api.destroy();
+});
+
 test('wrong revision, hero, selection or review branch never acknowledges a preview',async()=>{
  for(const edit of [
   value=>value.version=2,

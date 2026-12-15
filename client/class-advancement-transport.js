@@ -143,20 +143,23 @@ const SkazClassAdvancementTransport=(()=>{
     }
     return value;
    },
-   async multiclassPlan(expectedRevision, selection) {
+   async multiclassPlan(expectedRevision, selection, abilityIncreases=null) {
     const {kind,classKey,classId} = selection ?? {};
     if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0 ||
         !['raise','enter','manual'].includes(kind) ||
         (kind === 'raise' && (!hasText(classKey) || classId !== undefined)) ||
         (kind === 'enter' && (!hasText(classId) || classKey !== undefined)) ||
-        (kind === 'manual' && (classKey !== undefined || classId !== undefined))) {
+        (kind === 'manual' && (classKey !== undefined || classId !== undefined)) ||
+        (abilityIncreases!==null&&(kind!=='raise'||!objectRecord(abilityIncreases)))) {
      throw Error('Выбери один вариант повышения для текущей версии героя.');
     }
 
     const order = ++latestMulticlassRequest;
+    const serialized=abilityIncreases===null?undefined:JSON.stringify(abilityIncreases);
     const params = new URLSearchParams({version:'1', characterId:scope.characterId,
      expectedRevision:String(expectedRevision), kind,
-     ...(kind === 'raise' ? {classKey} : kind === 'enter' ? {classId} : {})});
+     ...(kind === 'raise' ? {classKey} : kind === 'enter' ? {classId} : {}),
+     ...(serialized!==undefined?{abilityIncreases:serialized}:{})});
     const stillLatest = () => {
      if (order !== latestMulticlassRequest) {
       throw Object.assign(Error('Вариант повышения изменился.'), {superseded:true});
@@ -173,7 +176,8 @@ const SkazClassAdvancementTransport=(()=>{
     stillLatest();
     const {plan,selection:echo} = value;
     if (value.version !== 1 || value.characterId !== scope.characterId || value.revision !== expectedRevision ||
-        echo?.kind !== kind || echo.classKey !== classKey || echo.classId !== classId) {
+        echo?.kind !== kind || echo.classKey !== classKey || echo.classId !== classId||
+        JSON.stringify(value.abilityIncreases)!==serialized) {
      throw Error(incompletePlanMessage);
     }
     if (plan?.mode === 'manual' && hasText(plan.reason)) {
