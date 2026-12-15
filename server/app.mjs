@@ -29,6 +29,7 @@ const MAX_BODY = 512 * 1024;
 const multiclassCommands=new Map([
   ['/api/class-advancement/multiclass-link','linkMulticlass'],
   ['/api/class-advancement/multiclass-confirm','confirmMulticlass'],
+  ['/api/class-advancement/multiclass-slot-binding','bindMulticlassSlot'],
   ['/api/class-advancement/multiclass-raise','raiseMulticlass'],
   ['/api/class-advancement/multiclass-enter','enterMulticlass'],
 ]);

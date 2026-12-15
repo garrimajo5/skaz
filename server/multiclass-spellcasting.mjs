@@ -44,6 +44,11 @@ export function classSpellcastingFacts({classId,level,subclassId}) {
  return {contribution:Math.floor(level/3),slots:fullCasterSlots(Math.ceil(level/3)).slice(0,4),ability:'int'};
 }
 
+export function independentPactPool(classes) {
+ const warlocks=Array.isArray(classes)?classes.filter(row=>row?.classId==='warlock'):[];
+ return warlocks.length===1&&warlocks[0].confirmed===1?classSpellcastingFacts(warlocks[0])?.pact??null:null;
+}
+
 /**
  * Shared and pact pool maxima, with separate own spell circles. Null means
  * the composition or one of its relevant subclasses has unverified data.

@@ -149,6 +149,17 @@ export function writeMulticlassGraph(db,characterId,graph) {
  for(const row of graph.spells)spells.run(characterId,row.catalogId,row.sourceKey,row.classKey,row.state);
 }
 
+export function writeMulticlassSlotBinding(db,characterId,{pool,circle,counterId}) {
+ if(counterId===null) {
+  db.prepare('DELETE FROM multiclass_slot_bindings WHERE character_id=? AND pool=? AND circle=?')
+   .run(characterId,pool,circle);
+ }else{
+  db.prepare(`INSERT INTO multiclass_slot_bindings VALUES (?,?,?,?)
+   ON CONFLICT(character_id,pool,circle) DO UPDATE SET counter_id=excluded.counter_id`)
+   .run(characterId,pool,circle,counterId);
+ }
+}
+
 export function replaceMulticlassBaseline(db,characterId,graph) {
  db.prepare('DELETE FROM multiclass_origin WHERE character_id=?').run(characterId);
  db.prepare('DELETE FROM multiclass_classes WHERE character_id=?').run(characterId);

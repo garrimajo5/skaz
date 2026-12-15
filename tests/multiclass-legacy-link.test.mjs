@@ -900,6 +900,17 @@ test('a protected manual sheet confirms class levels, can correct an unrecorded 
  assert.equal(advanced.multiclassRaise.characterLevel,12);
 });
 
+test('a recorded class feature cannot become a slot counter by relabelling it',t=>{
+ const {view,context}=configure(t,{legacy:false,withSubclass:true});
+ view.bindClassResources(mutation(view,{characterId:context.characterId,
+  classId:'fighter',bindings:[],create:['class-fighter-second-wind']}));
+ view.linkMulticlass(mutation(view,{version:1,characterId:context.characterId,classId:'fighter',confirmed:true}));
+ const before=view.read(),counterId=before.advancement.resources[0].counterId;
+ assert.throws(()=>view.bindMulticlassSlot(mutation(view,{version:1,characterId:context.characterId,
+  pool:'shared',circle:1,counterId})),{status:409});
+ assert.deepEqual(view.read(),before);
+});
+
 function sqliteFailure(db,enabled) {
  db.exec(enabled?
   "CREATE TRIGGER stop_multiclass_baseline BEFORE INSERT ON user_changes BEGIN SELECT RAISE(ABORT,'synthetic composition failure'); END":

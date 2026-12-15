@@ -28,6 +28,13 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  return {characterId:snapshot.context.characterId,revision:snapshot.revision,plan,...(notices.length?{notices}:{})};
 }
 
+export function hasCoherentMulticlassLevel(snapshot,classes) {
+ const allLevelsKnown=classes.every(row=>Number.isSafeInteger(row.level));
+ const minimum=classes.reduce((sum,row)=>sum+(row.level??1),0);
+ const total=snapshot.characterSheet?.level;
+ return classes.length>0&&Number.isSafeInteger(total)&&total>=minimum&&(!allLevelsKnown||total===minimum);
+}
+
 export function confirmedClassRows(snapshot,graph) {
  const subclasses=new Map((graph.subclasses??[]).map(row=>[row.classKey,row.subclassId]));
  const legacy=snapshot.advancement;
