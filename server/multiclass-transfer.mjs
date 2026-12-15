@@ -19,7 +19,8 @@ import {validateLegacyLearnedReplacements} from './multiclass-spell-sources.mjs'
 import {isLegacySubclassStepKey,isReviewedLegacySubclassCard,recordedSubclassGrant,usesLegacySubclassSteps,
  validateLegacySubclassStep} from './multiclass-subclass-progression.mjs';
 import {isNativeSubclassId,isNativeSubclassSourceKey,recordedNativeSubclassGrant,requiresNativeSubclassSpells,usesNativeSubclassSteps,
- validateNativeSubclassChoice,validateNativeSubclassSpells} from './multiclass-native-subclass.mjs';
+ requiresNativeSubclassEvent,usesReviewedFighterRogueChoices,validateNativeSubclassChoice,
+ validateNativeSubclassSpells} from './multiclass-native-subclass.mjs';
 import {isNativeLandCantripKey,recordedNativeLandCantrip,requiresNativeLandCantrip,usesNativeLandSteps,usesNativeUnderdark,
  readNativeLandChoice,validateNativeLandCantrip,validateNativeLandChoice} from './multiclass-native-land.mjs';
 import {dedicatedNaturalRecoveryCounter,normalizeNaturalRecoveryHistory,usesNativeNaturalRecovery,
@@ -67,7 +68,7 @@ export function validateDraftGraph(graph) {
  const eventKeys=uniqueKeys(events,row=>row.key,'event key');
  for(const {classKey,subclassId,eventKey} of subclasses){
   const native=isNativeSubclassId(subclassId);
-  if(native&&eventKey===undefined||eventKey!==undefined&&(!isText(eventKey)||
+  if(requiresNativeSubclassEvent(subclassId)&&eventKey===undefined||eventKey!==undefined&&(!isText(eventKey)||
     !events.some(row=>row.key===eventKey&&row.classKey===classKey)||
     !native&&classes.find(row=>row.key===classKey)?.classId!=='artificer')){
    throw new Error(native?'Invalid confirmed subclass event':'Invalid Artificer specialty event');
@@ -349,14 +350,17 @@ export function normalizeDraftGraph(graph) {
 
 function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArtificerSpecialty=false,
  withArtificerStep=false,withExpandedSpecialtySpells=false,withLegacySubclassSteps=false,withNativeSubclassSteps=false,
- withNativeLandSteps=false,withUnderdark=false,withNaturalRecovery=false}={}) {
- if([8,9,10,11,12,13,14,15,16,17,18,19,20].includes(file?.schemaVersion)) {
+ withNativeLandSteps=false,withUnderdark=false,withNaturalRecovery=false,withFighterRogueChoices=false}={}) {
+ if([8,9,10,11,12,13,14,15,16,17,18,19,20,21].includes(file?.schemaVersion)) {
   const rawGraph=file.classGraph??{};
-  const naturalRecovery=file.schemaVersion===20;
-  const underdark=file.schemaVersion===19||naturalRecovery&&usesNativeUnderdark(rawGraph);
-  const nativeLandSteps=file.schemaVersion===18||underdark||naturalRecovery&&usesNativeLandSteps(rawGraph);
+  const fighterRogueChoices=file.schemaVersion===21;
+  const naturalRecovery=file.schemaVersion===20||fighterRogueChoices&&
+   (Object.hasOwn(file,'naturalRecoveries')||usesNativeNaturalRecovery(rawGraph));
+  const underdark=file.schemaVersion===19||(naturalRecovery||fighterRogueChoices)&&usesNativeUnderdark(rawGraph);
+  const nativeLandSteps=file.schemaVersion===18||underdark||(naturalRecovery||fighterRogueChoices)&&usesNativeLandSteps(rawGraph);
   const spellListAgreements=file.schemaVersion===15;
-  const nativeSubclassSteps=file.schemaVersion===17||(nativeLandSteps||naturalRecovery)&&usesNativeSubclassSteps(rawGraph);
+  const nativeSubclassSteps=file.schemaVersion===17||
+   (nativeLandSteps||naturalRecovery||fighterRogueChoices)&&usesNativeSubclassSteps(rawGraph);
   const legacySubclassSteps=file.schemaVersion===16||(nativeSubclassSteps||naturalRecovery)&&usesLegacySubclassSteps(rawGraph);
   const canIncludeEarlierSpellHistory=spellListAgreements||legacySubclassSteps||nativeSubclassSteps||naturalRecovery;
   const expandedSpecialtySpells=file.schemaVersion===14||canIncludeEarlierSpellHistory&&usesExpandedSpecialtySpells(rawGraph);
@@ -381,7 +385,7 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
    withLearning:learning,withClassLearning:classLearning,withArtificerSpecialty:artificerSpecialty,
    withArtificerStep:artificerStep,withExpandedSpecialtySpells:expandedSpecialtySpells,
    withLegacySubclassSteps:legacySubclassSteps,withNativeSubclassSteps:nativeSubclassSteps,withNativeLandSteps:nativeLandSteps,
-   withUnderdark:underdark,withNaturalRecovery:naturalRecovery,
+   withUnderdark:underdark,withNaturalRecovery:naturalRecovery,withFighterRogueChoices:fighterRogueChoices,
   });
   const graph={...parsed.graph};
   if(hasAgreements)graph.spellAgreements=normalizeMulticlassSpellAgreements(file.spellAgreements,graph.spells);
@@ -428,6 +432,9 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
  if(usesNativeLandSteps(graph)!==withNativeLandSteps)throw new Error('Confirmed Circle of the Land steps require draft v18');
  if(usesNativeUnderdark(graph)!==withUnderdark)throw new Error('Confirmed Underdark choice requires draft v19');
  if(usesNativeNaturalRecovery(graph)&&!withNaturalRecovery)throw new Error('Confirmed Natural Recovery requires draft v20');
+ if(usesReviewedFighterRogueChoices(graph)!==withFighterRogueChoices){
+  throw new Error('Reviewed Fighter and Rogue subclass choices require draft v21');
+ }
  const specialtySources=graph.spells.filter(row=>specialtySourceIdentity(row.sourceKey));
  if(specialtySources.some(row=>!withArtificerSpecialty||!isSpecialtySpellOrigin(row,graph))){
   throw new Error('Invalid specialty spell source');
@@ -546,7 +553,8 @@ export function multiclassTransferPackage(game,graph) {
  const {spellAgreements,arcaneRecoveries,naturalRecoveries,...classGraph}=graph;
  const withLearning=graph.eventReviews?.some(({review})=>review.book);
  const withClassLearning=graph.eventReviews?.some(({review})=>reviewNeedsClassLearningFormat(review));
- const extendedVersion=usesNativeNaturalRecovery(graph)||naturalRecoveries?.length?20:
+ const extendedVersion=usesReviewedFighterRogueChoices(graph)?21:
+  usesNativeNaturalRecovery(graph)||naturalRecoveries?.length?20:
   usesNativeUnderdark(graph)?19:usesNativeLandSteps(graph)?18:usesNativeSubclassSteps(graph)?17:usesLegacySubclassSteps(graph)?16:usesSpellListAgreements(spellAgreements)?15:usesExpandedSpecialtySpells(graph)?14:
   usesArtificerSpecialtyStep(graph)?13:usesArtificerSpecialty(graph)?12:
   withClassLearning?11:arcaneRecoveries?.length?10:withLearning?9:spellAgreements?.length?8:null;

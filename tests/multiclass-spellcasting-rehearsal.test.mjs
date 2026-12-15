@@ -174,6 +174,9 @@ test('confirmed third-casters use their own table and round down separately for 
  assert.deepEqual(mixed.shared,{effectiveCasterLevel:5,slots:[4,3,2,0,0,0,0,0,0]});
  assert.deepEqual(mixed.classCircles,{fighter:1,rogue:1,wizard:2});
  assert.deepEqual(mixed.pact,{circle:2,count:2});
+ const legacyEarly=[knight(2),row('wizard',1)];
+ assert.equal(previewSpellcastingLevels(legacyEarly),null);
+ assert.deepEqual(previewSpellcastingLevels([{...knight(2),reviewedSubclass:true},row('wizard',1)]).classCircles,{wizard:1});
 });
 
 test('counts Spellcasting only after acquisition and keeps a lone half-caster on its own table',()=>{

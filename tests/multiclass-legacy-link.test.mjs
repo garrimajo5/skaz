@@ -2336,6 +2336,95 @@ async function nativeSubclassTransport(t,{store,after,characterId}){
  return {call,transport};
 }
 
+test('reviewed Fighter and Rogue archetypes affect only their own spellcasting and the shared pool',async t=>{
+ const fixture=nativeSubclassFixture(t);
+ const {view,db,characterId}=fixture;
+ const {transport}=await nativeSubclassTransport(t,fixture);
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'wizard',level:3,counters:[]}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,classes:[{classId:'wizard',level:3}],firstClassId:'wizard'}));
+ const enter=(classId,selections=[])=>view.enterMulticlass(entryRequest(view,{classId,selections})).multiclassEntry.classKey;
+ const request=(classKey,fields={})=>raiseRequest(view,{classKey,choice:{kind:'manual'},...fields});
+ const raise=(classKey,fields)=>transport.sendMulticlass(JSON.stringify(request(classKey,fields)),'raise');
+ const quote=async (classKey,fields)=>(await transport.multiclassPlan(view.read().revision,{kind:'raise',classKey,...fields})).plan;
+ const fighter=enter('fighter');
+ const knight={subclassId:'fighter-eldritch-knight'};
+ const early=await quote(fighter,knight);
+ assert.deepEqual(early.nativeSubclass.warnings,['subclass-before-class-milestone']);
+ assert.deepEqual(early.spellcasting.after.classCircles,{wizard:2});
+ assert.deepEqual(early.spellcasting.after.shared.slots,[4,2,0,0,0,0,0,0,0]);
+ const started=await raise(fighter,knight);
+ assert.equal(started.multiclassRaise.classLevel,2);
+ assert.equal(started.multiclassRaise.review.nativeSubclassChoice.newlyConfirmed,true);
+ assert.equal(marker(db).version,35);
+ const fighterThird=await quote(fighter,{});
+ assert.deepEqual(fighterThird.nativeSubclass.warnings,['subclass-spell-choices-manual']);
+ assert.deepEqual(fighterThird.spellcasting.after.shared,{effectiveCasterLevel:4,slots:[4,3,0,0,0,0,0,0,0]});
+ assert.deepEqual(fighterThird.spellcasting.after.classCircles,{fighter:1,wizard:2});
+ await raise(fighter,{});
+
+ const rogue=enter('rogue',[{kind:'skill',id:'stealth'}]);
+ await raise(rogue,{});
+ const trickster={subclassId:'rogue-arcane-trickster'};
+ const rogueThird=await quote(rogue,trickster);
+ assert.deepEqual(rogueThird.spellcasting.before.classCircles,{fighter:1,wizard:2});
+ assert.deepEqual(rogueThird.spellcasting.after.shared,{effectiveCasterLevel:5,slots:[4,3,2,0,0,0,0,0,0]});
+ assert.deepEqual(rogueThird.spellcasting.after.classCircles,{fighter:1,rogue:1,wizard:2});
+ assert.deepEqual(rogueThird.nativeSubclass.warnings,['subclass-spell-choices-manual']);
+ const command=request(rogue,trickster);
+ const learned=await transport.sendMulticlass(JSON.stringify(command),'raise');
+ assert.deepEqual(learned.multiclassRaise.review.nativeSubclassChoice.warnings,rogueThird.nativeSubclass.warnings);
+ assert.equal(learned.multiclassRaise.review.nativeSubclassSpells,undefined);
+ const retry=await transport.sendMulticlass(JSON.stringify(command),'raise');
+ assert.equal(retry.replayed,true);
+ assert.deepEqual(retry.multiclassRaise,learned.multiclassRaise);
+ for(const classKey of [fighter,rogue]){
+  await raise(classKey,{});
+  await raise(classKey,{});
+ }
+ const warlock=enter('warlock');
+ await raise(warlock,{});
+ await raise(warlock,{});
+ const final=await quote('profile-wizard',{});
+ assert.deepEqual(final.characterLevel,{before:16,after:17});
+ assert.deepEqual(final.spellcasting.before.classCircles,{wizard:2,fighter:1,rogue:1});
+ assert.deepEqual(final.spellcasting.before.shared,{effectiveCasterLevel:5,slots:[4,3,2,0,0,0,0,0,0]});
+ assert.deepEqual(final.spellcasting.before.pact,{circle:2,count:2});
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,21);
+ for(const change of [
+  data=>data.schemaVersion=17,
+  data=>delete data.classGraph.subclasses.find(row=>row.classKey===rogue).eventKey,
+  data=>data.classGraph.eventReviews.find(row=>row.eventKey===command.mutationId).review.nativeSubclassChoice.warnings=[],
+ ]){
+  const modified=structuredClone(file);
+  change(modified);
+  assert.throws(()=>parseMulticlassTransfer(modified),{status:422});
+ }
+ const origins=view.read().multiclassProfile.subclassOrigins;
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(restored.multiclassProfile.subclassOrigins,origins);
+ const transferred=view.multiclassPlan({characterId:restored.context.characterId,expectedRevision:restored.revision,
+  selection:{kind:'raise',classKey:'profile-wizard'}}).plan;
+ assert.deepEqual(transferred.spellcasting.before,final.spellcasting.before);
+});
+
+test('a baseline martial archetype remains readable and can be acknowledged at a later step',t=>{
+ const {view,characterId}=nativeSubclassFixture(t);
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'wizard/rogue',level:5,counters:[]}}));
+ const subclassId='rogue-arcane-trickster',classKey='profile-rogue';
+ view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'wizard',
+  classes:[{classId:'wizard',level:2},{classId:'rogue',level:3,subclassId}]}));
+ const initial=view.exportActive('with-multiclass');
+ assert.equal(initial.schemaVersion,2);
+ assert.equal(initial.classGraph.subclasses[0].eventKey,undefined);
+ const saved=view.raiseMulticlass(raiseRequest(view,{classKey,subclassId,choice:{kind:'manual'}}));
+ assert.equal(saved.multiclassRaise.review.nativeSubclassChoice.newlyConfirmed,false);
+ const confirmed=view.exportActive('with-multiclass');
+ assert.equal(confirmed.schemaVersion,21);
+ assert.equal(confirmed.classGraph.subclasses[0].eventKey,undefined);
+ assert.ok(parseMulticlassTransfer(confirmed).graph.eventReviews.length);
+});
+
 test('Life Domain at first Cleric level confirms training and spells through the protected transport',async t=>{
  const fixture=nativeSubclassFixture(t);
  const {view,db,characterId}=fixture;

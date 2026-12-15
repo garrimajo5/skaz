@@ -13,6 +13,16 @@ const subclassRules = {
  rogue:{thirdCaster:'rogue-arcane-trickster',nonCasters:['rogue-thief','rogue-assassin']},
 };
 
+export function spellcastingSubclassOptions(classId){
+ if(!Object.hasOwn(subclassRules,classId))return [];
+ const {thirdCaster,nonCasters}=subclassRules[classId];
+ return [thirdCaster,...nonCasters];
+}
+
+export function isThirdCastingSubclass(classId,subclassId){
+ return Object.hasOwn(subclassRules,classId)&&subclassRules[classId].thirdCaster===subclassId;
+}
+
 function fullCasterSlots(level) {
  return classProgression('wizard',level).progression.spellSlots;
 }
@@ -21,7 +31,7 @@ function maximumCircle(slots) {
  return slots.findLastIndex(count=>count>0)+1;
 }
 
-export function classSpellcastingFacts({classId,level,subclassId}) {
+export function classSpellcastingFacts({classId,level,subclassId,reviewedSubclass=false}) {
  if(typeof classId!=='string'||!Number.isSafeInteger(level)||level<1||level>20)return null;
  if(Object.hasOwn(fullCasters,classId)){
   return {contribution:level,slots:classProgression(classId,level).progression.spellSlots,ability:fullCasters[classId]};
@@ -42,7 +52,8 @@ export function classSpellcastingFacts({classId,level,subclassId}) {
  if(nonCasters.has(classId))return {contribution:0};
  if(!Object.hasOwn(subclassRules,classId))return null;
  const subclassRule=subclassRules[classId];
- if(level<3)return subclassId==null?{contribution:0}:null;
+ if(level<3)return subclassId==null||reviewedSubclass&&spellcastingSubclassOptions(classId).includes(subclassId)
+  ?{contribution:0}:null;
  if(subclassRule.nonCasters.includes(subclassId))return {contribution:0};
  if(subclassId!==subclassRule.thirdCaster)return null;
  // PHB p. 75 and p. 98: own spellcasting tables advance at levels 3, 4, 7, 10, 13, 16, 19.
@@ -57,7 +68,7 @@ export function independentPactPool(classes) {
 /**
  * Shared and pact pool maxima, with separate own spell circles. Null means
  * the composition or one of its relevant subclasses has unverified data.
- * @param {readonly {classId:string,level:number|null,confirmed:number,subclassId?:string|null}[]} classes
+ * @param {readonly {classId:string,level:number|null,confirmed:number,subclassId?:string|null,reviewedSubclass?:boolean}[]} classes
  */
 export function previewSpellcastingLevels(classes) {
  if(!Array.isArray(classes)||classes.length===0||classes.length>13)return null;
