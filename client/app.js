@@ -697,8 +697,8 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null}={}){
  else if(returnToSummons)summonCatalogReturn={context:SkazStorage.contextKey(),resume:returnToSummons};
  if(page!==p){
   routeVersion++;
-  const dialog=$('#dialog');
-  if(dialog.open&&dialog.querySelector('[data-close-on-route-change]'))closeModal();
+  const dialog=document.getElementById('dialog');
+  if(dialog?.open&&dialog.querySelector('[data-close-on-route-change]'))closeModal();
  }
  page=p;
  campaignEntry=p==='campaign'&&campaignSection?{section:campaignSection,trigger:document.activeElement}:null;

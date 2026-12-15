@@ -3177,6 +3177,37 @@ test('a live section form permits only a read of the in-page inventory during it
   }
 });
 
+test('stale manual class and level confirmations cannot write or displace a newer dialog',async()=>{
+ const writes=[];
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(options.method)writes.push(url);
+  return response(payload(writes.length));
+ });
+ const event={preventDefault(){}};
+ await h.api.boot();
+ for(const kind of ['focusClass','focusLevel']){
+  h.setPage('hero');
+  h.setRouteVersion(0);
+  h.editSheet({[kind]:true});
+  sheetFields(h);
+  const oldSubmit=h.get('#sheet-form').onsubmit;
+  oldSubmit(event);
+  const oldConfirm=h.get('#sheet-confirm').onclick;
+  const oldBack=h.get('#sheet-back').onclick;
+  assert.match(h.dialog(),/id="sheet-confirm"/);
+
+  h.setPage('play');
+  h.setRouteVersion(1);
+  h.api.settings();
+  const newer=h.dialog();
+  oldSubmit(event);
+  oldBack();
+  await oldConfirm();
+  assert.equal(h.dialog(),newer);
+  assert.deepEqual(writes,[]);
+ }
+});
+
 test('campaign reads classify a mismatched response context as a conflict', async () => {
  const h=harness(memory(),memory(),url=>{
   if(url==='/api/workspace')return response(payload(5));
