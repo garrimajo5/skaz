@@ -9,7 +9,7 @@ const artificerAsiLevels=new Set([4,8,12,16,19]); // Tasha's, Artificer class ta
 const asiKind='ability-score-improvement-or-feat';
 const canonicalClass=id=>typeof id==='string'&&recognizedSheetClass(id)?.slug===id;
 const confirmedRow=row=>row?.confirmed===1&&typeof row.key==='string'&&Boolean(row.key.trim())&&
- canonicalClass(row.classId)&&Number.isSafeInteger(row.level)&&row.level>=1&&row.level<=20;
+ canonicalClass(row.classId)&&Number.isSafeInteger(row.level)&&row.level>=1;
 const knownAbility=value=>Number.isSafeInteger(value)&&value>=1&&value<=30;
 const manual=reason=>({mode:'manual',reason});
 
@@ -88,6 +88,7 @@ export function previewMulticlassAdvancement({
   characterLevel:{before:characterLevel,after:characterLevel+1},
   proficiency:{before:ProfileRules.proficiency(characterLevel),after:ProfileRules.proficiency(characterLevel+1)},
   entry,hitPoints,featChoice,
+  ...(abilityIncreases!==null?{updatedAbilities:abilities}:{}),
   spellcasting:pair?{
    before:{shared:pair.before.shared,classCircles:pair.before.classCircles,pact:pair.before.pact},
    after:{shared:pair.after.shared,classCircles:pair.after.classCircles,pact:pair.after.pact},

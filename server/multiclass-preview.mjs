@@ -4,7 +4,7 @@ import { classProgression } from './class-progression.mjs';
 import { previewMulticlassAdvancement } from './multiclass-plan.mjs';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
 
-export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph) {
+export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph,{hpMethod,hpRoll,abilityIncreases}={}) {
  if(snapshot.context.characterId!==characterId||snapshot.revision!==expectedRevision){
   throw new AppError(409,'Герой или ревизия изменились');
  }
@@ -26,7 +26,7 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
  }
  const plan=previewMulticlassAdvancement({
   classes:graph.classes.map(row=>({...row,subclassId:subclasses.get(row.key)??null})),characterLevel:snapshot.characterSheet?.level??null,
-  baseAbilityScores:snapshot.characterStats?.abilities,selection,spellSources,
+  baseAbilityScores:snapshot.characterStats?.abilities,selection,spellSources,hpMethod,hpRoll,abilityIncreases,
  });
  const notices=graph.classes.filter(row=>row.confirmed===1&&['fighter','rogue'].includes(row.classId)&&subclasses.has(row.key)&&
   Number.isSafeInteger(row.level)&&row.level<classProgression(row.classId,1).subclassLevel)

@@ -63,6 +63,42 @@ export function validateDraftGraph(graph) {
  return graph;
 }
 
+const reviewFields=['hitPointMethod','choice','agreedWithGm','maximumBefore','maximumAfter','abilityChanges','warnings'];
+const reviewWarnings=['character-at-maximum','constitution-unconfirmed','feat-outside-class-step','ability-choice-manual','feat-ability-prerequisite'];
+const abilities=['str','dex','con','int','wis','cha'];
+const hitMaximum=value=>Number.isSafeInteger(value)&&value>=1&&value<=999;
+
+export function validateMulticlassEventReview(review,feat) {
+ if(!hasExactFields(review,reviewFields)||
+  !['fixed','roll','manual'].includes(review.hitPointMethod)||
+  !['manual','abilities','feat'].includes(review.choice)||typeof review.agreedWithGm!=='boolean'||
+  !hitMaximum(review.maximumBefore)||!hitMaximum(review.maximumAfter)||
+  !Array.isArray(review.abilityChanges)||!Array.isArray(review.warnings)||
+  new Set(review.warnings).size!==review.warnings.length||review.warnings.some(warning=>!reviewWarnings.includes(warning))||
+  !!feat!==(review.choice==='feat')||
+  review.choice==='feat'&&review.agreedWithGm!==feat?.agreedWithGm||
+  review.choice==='abilities'&&review.agreedWithGm)throw new Error('Invalid event review');
+ const changes=review.abilityChanges;
+ if(review.choice==='abilities'){
+  if(!changes.length||changes.length>2||changes.some(change=>
+   !hasExactFields(change,['ability','before','after'])||!abilities.includes(change.ability)||
+   !isLevel(change.before,1)||!isLevel(change.after,2)||change.after>20||change.after<=change.before)||
+   new Set(changes.map(change=>change.ability)).size!==changes.length||
+   changes.reduce((sum,change)=>sum+change.after-change.before,0)!==2)throw new Error('Invalid recorded ability increases');
+ }else if(changes.length)throw new Error('Unexpected ability increase in event review');
+}
+
+function validateEventReviews(graph) {
+ const eventKeys=new Set(graph.events.map(row=>row.key));
+ const feats=new Map(graph.feats.map(({eventKey,origin})=>[eventKey,origin]));
+ const rows=graph.eventReviews??[];
+ uniqueKeys(rows,row=>row.eventKey,'reviewed event');
+ for(const {eventKey,review} of rows) {
+  if(!eventKeys.has(eventKey))throw new Error('Invalid event review key');
+  validateMulticlassEventReview(review,feats.get(eventKey));
+ }
+}
+
 function validateDraftCatalog(graph, entries) {
  const byId=new Map(entries.map(entry=>[entry.id,entry]));
  for(const {origin:{catalogId}} of graph.feats){
@@ -101,6 +137,7 @@ const rowFields={
 };
 const subclassFields=['classKey','subclassId','origin'];
 const slotBindingFields=['pool','circle','counterId'];
+const eventReviewFields=['eventKey','review'];
 export const compareKey=(left,right)=>left<right?-1:left>right?1:0;
 
 export function normalizeDraftGraph(graph) {
@@ -122,24 +159,32 @@ export function normalizeDraftGraph(graph) {
   spells:ordered('spells',(left,right)=>compareKey(left.catalogId,right.catalogId)||compareKey(left.sourceKey,right.sourceKey)),
   ...(graph.slotBindings?.length?{slotBindings:graph.slotBindings.map(({pool,circle,counterId})=>({pool,circle,counterId}))
    .sort((left,right)=>compareKey(left.pool,right.pool)||left.circle-right.circle)}:{}),
+  ...(graph.eventReviews?.length?{eventReviews:graph.eventReviews.map(({eventKey,review})=>({eventKey,
+   review:{...Object.fromEntries(reviewFields.map(field=>[field,review[field]])),
+    abilityChanges:review.abilityChanges.map(({ability,before,after})=>({ability,before,after}))
+     .sort((left,right)=>abilities.indexOf(left.ability)-abilities.indexOf(right.ability)),
+    warnings:[...review.warnings].sort()},
+  })).sort((left,right)=>compareKey(left.eventKey,right.eventKey))}:{}),
  };
 }
 
 function verifyEnvelope(file) {
  if(!hasExactFields(file,['app','schemaVersion','game','classGraph'])
    ||file.app!==multiclassTransferApp
-   ||![1,2,3,4].includes(file.schemaVersion)||file.game?.schemaVersion!==16)throw new Error('Unsupported multiclass transfer draft');
+   ||![1,2,3,4,5].includes(file.schemaVersion)||file.game?.schemaVersion!==16)throw new Error('Unsupported multiclass transfer draft');
  const {classGraph}=file;
  const includesSubclasses=file.schemaVersion===2||file.schemaVersion>=3&&Object.hasOwn(classGraph??{},'subclasses');
+ const includesBindings=file.schemaVersion===4||file.schemaVersion===5&&Object.hasOwn(classGraph??{},'slotBindings');
  const fieldsByKind={...rowFields,...(includesSubclasses?{subclasses:subclassFields}:{}),
-  ...(file.schemaVersion===4?{slotBindings:slotBindingFields}:{})};
+  ...(includesBindings?{slotBindings:slotBindingFields}:{}),
+  ...(file.schemaVersion===5?{eventReviews:eventReviewFields}:{})};
  if(!hasExactFields(classGraph,['firstClassKey',...Object.keys(fieldsByKind)])
    ||!(classGraph.firstClassKey===null||typeof classGraph.firstClassKey==='string')
    ||Object.entries(fieldsByKind).some(([key,fields])=>
       !Array.isArray(classGraph[key])||classGraph[key].some(row=>!hasExactFields(row,fields))))
    throw new Error('Invalid class graph shape');
  if(classGraph.classes.length>40||classGraph.events.length>200||classGraph.feats.length>200||
-   classGraph.spells.length>3000||(classGraph.subclasses?.length??0)>40||(classGraph.slotBindings?.length??0)>14) {
+   classGraph.spells.length>3000||(classGraph.subclasses?.length??0)>40||(classGraph.slotBindings?.length??0)>14||(classGraph.eventReviews?.length??0)>200) {
   throw new Error('Too many records in class graph');
  }
  const game=validateTransfer(file.game);
@@ -147,6 +192,8 @@ function verifyEnvelope(file) {
  if(file.schemaVersion<3&&graph.spells.some(row=>row.state==='known'))
   throw new Error('Known spell sources require draft v3');
  if(file.schemaVersion===4&&!graph.slotBindings.length)throw new Error('No slot bindings in draft v4');
+ if(file.schemaVersion===5&&!graph.eventReviews.length)throw new Error('No reviewed steps in draft v5');
+ validateEventReviews(graph);
  validateSlotBindings(graph.slotBindings??[],game.characterSheet);
  if(!graph.classes.length&&graph.firstClassKey===null&&!graph.slotBindings?.length)
   throw new Error('No structured class history to transfer');
@@ -168,7 +215,7 @@ export function parseMulticlassTransfer(file) {
 }
 
 export function multiclassTransferPackage(game,graph) {
- const schemaVersion=graph.slotBindings?.length?4:
+ const schemaVersion=graph.eventReviews?.length?5:graph.slotBindings?.length?4:
   graph.spells.some(row=>row.state==='known')?3:graph.subclasses?.length?2:1;
  const file={app:multiclassTransferApp,schemaVersion,game,classGraph:graph};
  const normalized={...file,classGraph:parseMulticlassTransfer(file).graph};

@@ -580,7 +580,7 @@ function importRowCounts(db) {
  const tables=[
   'campaigns','characters','sessions','browser_contexts','session_details',
   'character_sheets','character_stats','inventory','inventory_changes','changes','context_changes',
-  'multiclass_classes','multiclass_subclasses','multiclass_origin','multiclass_events','multiclass_feats','multiclass_spell_sources','multiclass_slot_bindings',
+  'multiclass_classes','multiclass_subclasses','multiclass_origin','multiclass_events','multiclass_feats','multiclass_spell_sources','multiclass_slot_bindings','multiclass_event_reviews',
  ];
  return Object.fromEntries(tables.map(table=>[table,db.prepare('SELECT count(*) n FROM '+table).get().n]));
 }
@@ -817,7 +817,7 @@ try{
  assert.throws(()=>validateTransfer({...secondReopened,classGraph:portableGraph}),{status:422});
  const roundTrip=JSON.parse(JSON.stringify(protectedEnvelope));
  assert.throws(()=>validateTransfer(roundTrip),{status:422});
- assert.throws(()=>parseDraftEnvelope({...roundTrip,schemaVersion:5}),/Unsupported/);
+ assert.throws(()=>parseDraftEnvelope({...roundTrip,schemaVersion:6}),/Unsupported/);
  assert.throws(()=>parseDraftEnvelope({...roundTrip,game:{...roundTrip.game,schemaVersion:15}}),/Unsupported/);
  assert.throws(()=>parseDraftEnvelope({...roundTrip,externalCharacter:foe}),/Unsupported/);
  assert.throws(()=>parseDraftEnvelope({...roundTrip,classGraph:{...portableGraph,characterId:foe}}),/Invalid class graph shape/);
@@ -983,7 +983,7 @@ try{
  assert.deepEqual(db.prepare('PRAGMA foreign_key_check').all(),[]);
  db.close();db=null;
  assert.equal(await hash(original),signature);
- console.log('Rehearsed seven draft tables on a restored synthetic game; old active view and history unchanged; graph-bearing v16 exports fail closed.');
+ console.log('Rehearsed eight draft tables on a restored synthetic game; old active view and history unchanged; graph-bearing v16 exports fail closed.');
  console.log('Confirmed separate ASI source and hero-level transition, atomic rollback after a forged source, two sources and old acquired feat preservation.');
  console.log('The game import allocated a new character. A separate experimental graph transfer preserved all local keys, and a cross-character link left the destination graph empty.');
  console.log('Composed import rolls back the new game, item quantities and both existing and new view selections when the last graph link fails.');

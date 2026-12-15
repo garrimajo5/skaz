@@ -80,6 +80,12 @@ const abilityPrerequisites = new Map([
   [featId('ritual-caster'), { abilities:['int','wis'], label:'Интеллект или Мудрость', minimum:13 }],
 ]);
 
+export function isFeatAbilityBelowPrerequisite(catalogId,abilities) {
+  const prerequisite=abilityPrerequisites.get(catalogId);
+  return !!prerequisite&&prerequisite.abilities.every(id=>
+    Number.isSafeInteger(abilities?.[id])&&abilities[id]<prerequisite.minimum);
+}
+
 export function advancementFeatOptions(current, lookup) {
   const loggedIds = new Set(advancementFeats(current.advancement).map(feat => feat.catalogId));
   return reviewedFeatReferences().filter(reference => hasCheckedEntry(reference, lookup))
@@ -88,7 +94,7 @@ export function advancementFeatOptions(current, lookup) {
       const requirement = entry.mechanic.effects[0]?.match(/^Требование: [^.]+\./u)?.[0];
       const warnings = [];
       const ability = abilityPrerequisites.get(entry.id);
-      if (ability && ability.abilities.every(id => current.characterStats.abilities[id] < ability.minimum)) {
+      if (isFeatAbilityBelowPrerequisite(entry.id,current.characterStats?.abilities)) {
         warnings.push('Для этой черты обычно нужна характеристика '+ability.label+' '+ability.minimum+'. Значение персонажа ниже.');
       }
       if (loggedIds.has(entry.id)) {
