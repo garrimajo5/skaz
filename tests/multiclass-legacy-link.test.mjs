@@ -7,6 +7,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { createContext, runInContext } from 'node:vm';
 import { createApp } from '../server/app.mjs';
+import { reviewedFeatReferences } from '../server/catalog.mjs';
 import Casting from '../client/casting.js';
 import { FIND_FAMILIAR_ID, pactCantripOptions } from '../server/class-pacts.mjs';
 import { initialRitualOptions } from '../server/class-rituals.mjs';
@@ -487,6 +488,49 @@ test('a known unmet feat ability warns and preserves the confirmed choice',t=>{
  const restored=view.exportActive('with-multiclass');
  assert.deepEqual(restored.classGraph.feats,readMulticlassGraph(db,hero).feats);
  assert.ok(restored.game.catalog.entries.some(entry=>entry.id===catalogId));
+});
+
+test('multiclass ASI offers checked feats and the existing profile reports the chosen feat',async t=>{
+ const fixture=preparedMulticlass(t);
+ const {store,view,hero}=fixture;
+ const {transport}=await nativeSubclassTransport(t,{...fixture,characterId:hero});
+ const grappler='legacy:2014:mechanic:feat-grappler';
+ const featPack={schemaVersion:1,entries:reviewedFeatReferences()};
+ const plan=async classKey=>(await transport.multiclassPlan(view.read().revision,{kind:'raise',classKey})).plan;
+ const cold=await plan('artificer-class');
+ assert.ok(cold.featChoice);
+ assert.deepEqual(structuredClone(cold.featOptions),[]);
+ store.catalog.importEntries(featPack,{apply:true,withBundledLinks:true});
+ const start=view.read();
+ const early=await plan('wizard-class');
+ assert.equal(early.featChoice,null);
+ assert.equal(early.featOptions,undefined);
+ const choice=await plan('artificer-class');
+ assert.equal(featPack.entries.length,105);
+ assert.deepEqual(Array.from(choice.featOptions,row=>row.id).sort(),featPack.entries.map(row=>row.id).sort());
+ const option=choice.featOptions.find(row=>row.id===grappler);
+ assert.ok(option?.name.ru);
+ assert.deepEqual(structuredClone(option.warnings),[
+  {code:'feat-ability-prerequisite',abilities:['str'],minimum:13},
+ ]);
+ assert.equal(view.read().revision,start.revision);
+ const request=JSON.stringify(raiseRequest(view,{choice:{kind:'feat',feat:{catalogId:grappler,agreedWithGm:true}}}));
+ const saved=await transport.sendMulticlass(request,'raise');
+ const projected={classId:'artificer',classLevel:4,catalogId:grappler,name:option.name.ru,agreedWithGm:true};
+ assert.deepEqual(saved.classFeats,[projected]);
+ assert.deepEqual(saved.multiclassRaise.review.warnings,['feat-ability-prerequisite']);
+ assert.deepEqual(view.read().classFeats,[projected]);
+ assert.equal((await transport.sendMulticlass(request,'raise')).replayed,true);
+ await transport.sendMulticlass(JSON.stringify(raiseRequest(view,{classKey:'wizard-class',choice:{kind:'manual'}})),'raise');
+ const next=await plan('wizard-class');
+ assert.ok(next.featChoice);
+ assert.deepEqual(structuredClone(next.featOptions.find(row=>row.id===grappler).warnings),[
+  {code:'feat-ability-prerequisite',abilities:['str'],minimum:13},{code:'feat-already-recorded'},
+ ]);
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.classGraph.feats.length,1);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(restored.classFeats,[projected]);
 });
 
 test('the ordinary protected step keeps the bound single-class ledger and graph in lockstep',t=>{

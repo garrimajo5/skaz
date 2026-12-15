@@ -2,6 +2,7 @@ import { AppError } from './state.mjs';
 import { isReviewedCatalogEntry, reviewedBaseClassSpellOptions } from './catalog.mjs';
 import { expandedWizardBookScope } from './multiclass-wizard-learning.mjs';
 import { spellChoiceOptions } from './class-progression.mjs';
+import { multiclassFeatOptions } from './class-feats.mjs';
 import { previewMulticlassAdvancement } from './multiclass-plan.mjs';
 import { classSpellcastingFacts, isThirdCastingSubclass } from './multiclass-spellcasting.mjs';
 import {chooseArtificerSpecialty,confirmedSubclassLevel,earlySubclassNotices,isArtificerSpecialtyId} from './multiclass-subclasses.mjs';
@@ -17,7 +18,7 @@ import { multiclassSpellSources } from './multiclass-spell-sources.mjs';
 import { planLegacySubclassStep,projectLegacySubclassReconciliation } from './multiclass-subclass-progression.mjs';
 import { boundChannelDivinity,previewAttackAction2014,previewChannelDivinityClasses,previewUnarmoredDefenseSource } from './multiclass-combat-rules.mjs';
 
-export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph,{hpMethod,hpRoll,abilityIncreases,lookupSpell,
+export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph,{hpMethod,hpRoll,abilityIncreases,lookupSpell,lookupFeat,
  expandedArchetypeCatalog=false,expandedWizardBookCatalog=false,expandedBaseClassCatalog=false}={}) {
  if(snapshot.context.characterId!==characterId||snapshot.revision!==expectedRevision){
   throw new AppError(409,'Герой или ревизия изменились');
@@ -120,6 +121,7 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
   }
  }
  if(plan.mode==='review'){
+  if(plan.featChoice&&lookupFeat)plan.featOptions=multiclassFeatOptions(snapshot,lookupFeat);
   const knowledgeBefore=projectArchetypeKnowledge(classes,spellSources);
   const knowledgeAfter=projectArchetypeKnowledge(nextClasses,nextSpellSources);
   if(knowledgeBefore.length||knowledgeAfter.length){

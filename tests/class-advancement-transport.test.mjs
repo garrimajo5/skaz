@@ -144,6 +144,21 @@ function multiclassReply(selection=multiclassRaise) {
  return {version:1,characterId:q.characterId,revision:q.expectedRevision,selection,plan};
 }
 
+test('multiclass transport validates the requirement supplied with reviewed feat choices',async()=>{
+ const payload=multiclassReply(),choiceId='wizard:4:ability-score-improvement-or-feat';
+ payload.plan.featChoice={id:choiceId,kind:'ability-score-improvement-or-feat',count:1,required:true};
+ const warning={code:'feat-ability-prerequisite',abilities:['int','wis'],minimum:13};
+ payload.plan.featOptions=[{id:'ritual-caster',name:{ru:'Ритуальный заклинатель'},warnings:[warning]}];
+ const {api}=fixture(async()=>Response.json(payload));
+ assert.deepEqual(await api.multiclassPlan(q.expectedRevision,multiclassRaise),payload);
+ for(const changed of [{...warning,minimum:'high'},{...warning,abilities:123},{...warning,abilities:[]},
+   {...warning,abilities:['other']},{...warning,abilities:['int','int']}]){
+  payload.plan.featOptions[0].warnings=[changed];
+  await assert.rejects(api.multiclassPlan(q.expectedRevision,multiclassRaise),/полный план/);
+ }
+ api.destroy();
+});
+
 test('multiclass transport encodes exactly one versioned selection and preserves technical context',async()=>{
  for(const selection of [multiclassRaise,multiclassEnter,{kind:'manual'}]){
   const calls=[],payload=multiclassReply(selection);
