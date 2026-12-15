@@ -13,6 +13,18 @@ export function createLoreSkills(selected,chosenExpertise){
  return {baseline:{skillIds:baseline,acquiredLevel:null,confirmedAt:3},bonus:{skillIds:bonus,acquiredLevel:3,sourcePage:13,choiceId:'bard:3:lore-skills'},expertise:[expertise(chosenExpertise,3,[...baseline,...bonus])],secrets:null};
 }
 export function loreSecretOptions({knownIds=[]}={}){return spellChoiceOptions('bard',6,'magical-secrets',{knownIds});}
+
+// The caller has already checked the ledger against the character and the catalog.
+export function bardMagicalSecretOrigin(ledger,catalogId){
+ if(ledger?.classId!=='bard')return null;
+ const lore=ledger.version===15?ledger.lore.secrets:null;
+ if(lore?.spellIds.includes(catalogId))return {
+  grant:'additional-magical-secrets',secret:{acquiredLevel:lore.acquiredLevel,countsAgainstKnown:false},
+ };
+ const spell=ledger.spells.find(row=>row.catalogId===catalogId&&[10,14,18].includes(row.acquiredLevel)&&
+  row.choiceId==='bard:'+row.acquiredLevel+':magical-secrets');
+ return spell?{grant:'magical-secrets',secret:{acquiredLevel:spell.acquiredLevel,countsAgainstKnown:true}}:null;
+}
 export function advanceLoreSkills(value,level,selected,{knownIds=[]}={}){
  const next=structuredClone(value);
  if(level===10)next.expertise.push(expertise(selected,10,[...next.baseline.skillIds,...next.bonus.skillIds],next.expertise.flatMap(o=>o.skillIds)));

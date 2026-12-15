@@ -115,7 +115,9 @@ export function previewClassSpellCastCosts({
   if (!resolved) return {mode: 'manual', notice: 'castable-class-source-unconfirmed', options: []};
   const {chosen, origin} = resolved;
   if (ritual) {
-    if (spellEntry.spell.ritual!==true||!isPactRitualOrigin(origin,chosen.classId)&&!isReviewedBaseClassSpell(chosen.classId,spellEntry.id)) {
+    const classRitual=isPactRitualOrigin(origin,chosen.classId)||chosen.classId==='bard'&&Boolean(origin.secret)||
+      isReviewedBaseClassSpell(chosen.classId,spellEntry.id);
+    if (spellEntry.spell.ritual!==true||!classRitual) {
       return {mode:'manual',notice:'class-ritual-unconfirmed',options:[]};
     }
     if(origin.requiresBook===true&&!bookInHand){

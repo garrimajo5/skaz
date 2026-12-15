@@ -22,7 +22,8 @@ const validOverride=(value,min,max)=>value==null||Number.isSafeInteger(value)&&v
  *  classes: readonly {key:string,classId:string,level:number|null,confirmed:number,subclassId?:string|null}[],
  *  characterLevel:number|null,
  *  sources:readonly {key:string,classKey:string|null,catalogId:string,state:string,confirmed:number,
- *   dcOverride?:number|null,attackOverride?:number|null,grant?:string,requiresBook?:boolean}[],
+ *   dcOverride?:number|null,attackOverride?:number|null,grant?:string,requiresBook?:boolean,
+ *   secret?:{acquiredLevel:number,countsAgainstKnown:boolean}}[],
  *  catalogId:string, sourceKey:string, ritual?:boolean, bookInvocation?:string,
  * }} input
  */
@@ -63,5 +64,6 @@ export function previewClassSpellSourceStats({abilityScores,...selection}){
  const score=abilityScores?.[ability]??null;
  const facts=ProfileRules.spellcastingFacts({level:characterLevel,ability,score,
   dcOverride:origin.dcOverride,attackOverride:origin.attackOverride});
- return {sourceKey,classKey:chosen.key,...facts,...(origin.grant?{grant:origin.grant}:{})};
+ return {sourceKey,classKey:chosen.key,...facts,...(origin.grant?{grant:origin.grant}:{}),
+  ...(origin.secret?{secret:origin.secret}:{})};
 }

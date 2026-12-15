@@ -15,6 +15,7 @@ import { templateStats } from '../server/character-stats.mjs';
 import { previewClassLevel, spellChoiceOptions } from '../server/class-progression.mjs';
 import { readMulticlassGraph, writeMulticlassGraph } from '../server/multiclass-profile-store.mjs';
 import { parseMulticlassTransfer, multiclassTransferPackage } from '../server/multiclass-transfer.mjs';
+import { loreCommand, prepareLore } from '../scripts/fixtures/lore-commands.mjs';
 
 const options={classAdvancement:true,featWrites:true,multiclassRead:true,multiclassWrites:true};
 const player='synthetic-link-owner', other='synthetic-link-other';
@@ -1453,6 +1454,86 @@ test('a linked Pact of the Tome casts its verified book rituals without learning
 test('replacing the Book of Ancient Secrets removes its former ritual origins',t=>{
  const {view}=legacyWarlock(t,'tome',4,{replaceBook:true});
  assert.equal(view.read().multiclassProfile.ritualGrants,undefined);
+});
+
+test('Magical Secrets give Bard rituals an independent Charisma source and distinguish the Lore choices',async t=>{
+ const {store,view,context,after}=configure(t,{legacy:false});
+ const {characterId}=context;
+ const additional=FIND_FAMILIAR_ID, ordinary='srd51:2014:spell:phantom-steed',unproven='srd51:2014:spell:augury';
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ prepareLore(view,5,{installCatalog:false});
+ const levelSix=loreCommand(view);
+ levelSix.choices['bard:6:lore-secrets']={spellIds:[additional,'srd51:2014:spell:water-breathing']};
+ view.advanceCharacter(levelSix);
+ while(view.read().characterSheet.level<9)view.advanceCharacter(loreCommand(view));
+ const levelTen=loreCommand(view);
+ levelTen.choices['bard:10:magical-secrets']=[ordinary,'srd51:2014:spell:alarm'];
+ const bardTen=view.advanceCharacter(levelTen);
+ view.saveCharacterStats(mutation(view,{characterId,stats:{...bardTen.characterStats,
+  abilities:{...bardTen.characterStats.abilities,int:14,cha:18}}}));
+ view.linkMulticlass(mutation(view,{version:1,characterId,classId:'bard',confirmed:true}));
+ const entered=view.enterMulticlass(entryRequest(view,{classId:'wizard',selections:[]}));
+ const wizard=entered.multiclassProfile.classes.find(row=>row.classId==='wizard').key;
+ const source=(catalogId,classKey='legacy-bard',state='known')=>view.saveMulticlassSpellSource(mutation(view,
+  {version:1,characterId,catalogId,classKey,sourceKey:null,state})).multiclassSpellSource.sourceKey;
+ const keys={additional:source(additional),ordinary:source(ordinary),unproven:source(unproven),wizard:source(additional,wizard,'book')};
+
+ const token=randomUUID().replaceAll('-','').repeat(2);
+ const authenticate=value=>value===token?player:null,publicOrigin='https://multiclass-bard-ritual.invalid';
+ const app=createApp(store,{publicOrigin,individualWrites:true,classAdvancement:true,
+  sessions:{authenticate,check:authenticate,login(){},logout(){}}});
+ await new Promise((resolve,reject)=>{
+  app.once('error',reject); app.listen(0,'127.0.0.1',resolve);
+ });
+ after.push(async()=>{
+  app.closeAllConnections();
+  await new Promise(resolve=>app.close(resolve));
+ });
+ const call=(path,body)=>fetch('http://127.0.0.1:'+app.address().port+'/api/resources/'+path,{
+  method:body?'POST':'GET',...(body?{body:JSON.stringify(body)}:{}),
+  headers:{Origin:publicOrigin,'Content-Type':'application/json','X-Skaz-View':windowName,'X-Skaz-Identity':player,
+   'X-Skaz-Client':'local-v1',Cookie:'__Host-skaz-session='+token},
+ });
+ const quote=async(catalogId,sourceKey,snapshot=view.read())=>{
+  const response=await call('multiclass-cast?'+new URLSearchParams({version:'1',
+   characterId:snapshot.context.characterId,expectedRevision:String(snapshot.revision),mode:'ritual',catalogId,sourceKey}));
+  assert.equal(response.status,200,await response.clone().text());
+  return response.json();
+ };
+ const before=view.read();
+ const early=await quote(additional,keys.additional),late=await quote(ordinary,keys.ordinary);
+ assert.equal(early.plan.mode,'ritual');
+ assert.equal(early.source.grant,'additional-magical-secrets');
+ assert.equal(early.source.ability,'cha');
+ assert.deepEqual(early.source.secret,{acquiredLevel:6,countsAgainstKnown:false});
+ assert.equal(late.plan.mode,'ritual');
+ assert.equal(late.source.grant,'magical-secrets');
+ assert.equal(late.source.ability,'cha');
+ assert.deepEqual(late.source.secret,{acquiredLevel:10,countsAgainstKnown:true});
+ const sameCard=await quote(additional,keys.wizard);
+ assert.equal(sameCard.plan.mode,'ritual');
+ assert.equal(sameCard.source.ability,'int');
+ assert.equal(sameCard.source.secret,undefined);
+ assert.equal((await quote(unproven,keys.unproven)).plan.notice,'class-ritual-unconfirmed');
+
+ const prepared=Casting.prepare(before,ordinary,late.plan.ritual.cost);
+ const command=mutation(view,{context:before.context,resource:{kind:'cast',operation:'cast',command:prepared,
+  classSource:keys.ordinary},delta:1,before:prepared.before,maximum:prepared.maximum});
+ const response=await call('change',command);
+ assert.equal(response.status,200,await response.clone().text());
+ const saved=await response.json();
+ assert.deepEqual(saved.resourceReceipt.castingOrigin.source,late.source);
+ assert.deepEqual(saved.characterSheet.counters,before.characterSheet.counters);
+ assert.deepEqual((await (await call('change',command)).json()).resourceReceipt,saved.resourceReceipt);
+
+ const file=view.exportActive('with-multiclass');
+ const transferred=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual((await quote(additional,keys.additional,transferred)).source,early.source);
+ assert.deepEqual((await quote(ordinary,keys.ordinary,transferred)).source,late.source);
+ view.saveMulticlassSpellSource(mutation(view,{version:1,characterId:transferred.context.characterId,
+  catalogId:additional,classKey:'legacy-bard',sourceKey:keys.additional,state:null}));
+ assert.equal((await quote(additional,keys.additional)).plan.mode,'manual');
+ assert.equal((await quote(additional,keys.wizard)).source.ability,'int');
 });
 
 test('a linked Warlock 4 ledger does not prove which invocation will be available at Warlock 5',t=>{
