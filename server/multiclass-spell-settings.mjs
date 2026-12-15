@@ -2,7 +2,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {AppError} from './state.mjs';
 import {isReviewedCatalogEntry} from './catalog.mjs';
 import {classPreparationFacts,classPreparesSpells,isOrdinaryClassSpellState,isThirdCastingSubclass} from './multiclass-spellcasting.mjs';
-import {archetypeSchoolWarning,classLearningListWarning,classListWarning,isThirdCaster,projectArchetypeKnowledge,thirdCasterOriginScope} from './multiclass-class-learning.mjs';
+import {archetypeSchoolWarning,classLearningListWarning,classListWarning,isThirdCaster,projectSpellKnowledge,thirdCasterOriginScope} from './multiclass-class-learning.mjs';
 import {confirmedClassRows} from './multiclass-preview.mjs';
 import {isArtificerSpecialtyId} from './multiclass-subclasses.mjs';
 import {reconciledSpecialtySourceKey,specialtySupportsSpell} from './class-artificer-specialty-spells.mjs';
@@ -162,7 +162,7 @@ export function projectClassSpellSettings(snapshot,graph) {
   .map(row=>[row.catalogId,row.entry]));
  const leveled=sources.map(row=>({...row,spellLevel:checked.get(row.catalogId)?.spell.level}));
  const classes=confirmedClassRows(snapshot,graph);
- const knowledge=projectArchetypeKnowledge(classes,leveled);
+ const knowledge=projectSpellKnowledge(classes,leveled,graph,snapshot);
  const facts=new Map(),preparation=[];
  for(const row of classes) {
   const prepared=classPreparationFacts(row,leveled,snapshot.characterStats?.abilities);
