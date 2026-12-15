@@ -3,6 +3,8 @@ import {projectMulticlassPreview} from './multiclass-preview.mjs';
 import {recognizedSheetClass} from './class-progression.mjs';
 import {readEntrySelections,recordEntryTraining} from './multiclass-entry.mjs';
 import {multiclassLevelHitPoints,validateMulticlassHitPoints} from './multiclass-raise.mjs';
+import {confirmedSingleClassKey} from './multiclass-legacy-link.mjs';
+import {firstReviewedEntry} from './multiclass-legacy-evidence.mjs';
 
 const fields=['version','mutationId','expectedRevision','characterId','classId',
  'hitPoints','selections','reviewedManually','agreedWithGm'];
@@ -26,7 +28,9 @@ export function validateMulticlassEnter(value) {
 }
 
 export function buildMulticlassEnter(current,request,graph) {
- if(current.advancement)throw new AppError(409,'Сначала выдели подтверждённую историю начального класса');
+ if(current.advancement&&!firstReviewedEntry(graph)) {
+  confirmedSingleClassKey(current,graph,current.advancement.classId);
+ }
  const {classId,hitPoints}=request;
  const {plan}=projectMulticlassPreview(current,{
   characterId:request.characterId,expectedRevision:request.expectedRevision,selection:{kind:'enter',classId},

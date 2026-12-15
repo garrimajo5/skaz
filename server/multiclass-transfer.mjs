@@ -6,6 +6,8 @@ import { recognizedSheetClass, classProgression } from './class-progression.mjs'
 import { validateFeatOrigin } from './class-feats.mjs';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
 import { validateSlotBindings } from './multiclass-profile-store.mjs';
+import { validateAdvancementSnapshot } from './class-advancement.mjs';
+import { firstReviewedEntry,sheetForLegacyEvidence,validateLegacyEvidence } from './multiclass-legacy-evidence.mjs';
 import { readEntrySelections,recordEntryTraining } from './multiclass-entry.mjs';
 
 export const multiclassTransferApp='skaz-multiclass-transfer-draft';
@@ -137,23 +139,7 @@ function validateDraftCatalog(graph, entries) {
  }
 }
 
-export function validateLegacyEvidence(graph,ledger) {
- if(!ledger)return;
- const row=graph.classes.find(candidate=>candidate.classId===ledger.classId&&candidate.confirmed===1);
- if(!row||row.level!==ledger.level)throw new Error('Class graph does not preserve the recorded legacy class');
- const transferredSubclass=graph.subclasses?.find(candidate=>candidate.classKey===row.key);
- if(ledger.subclass&&transferredSubclass&&transferredSubclass.subclassId!==ledger.subclass.id) {
-  throw new Error('Class graph conflicts with the confirmed legacy subclass');
- }
- const feats=new Map(graph.feats.map(event=>[event.eventKey,event.origin]));
- for(const {level,feat} of ledger.events) {
-  const match=graph.events.find(event=>event.classKey===row.key&&event.classBefore===level-1&&
-   event.classAfter===level&&event.heroBefore===level-1&&event.heroAfter===level);
-  if(!match||!isDeepStrictEqual(feats.get(match.key)??null,feat??null)) {
-   throw new Error('Class graph does not preserve a recorded legacy step');
-  }
- }
-}
+export { validateLegacyEvidence } from './multiclass-legacy-evidence.mjs';
 
 const rowFields={
  classes:['key','classId','manualName','level','confirmed'],
@@ -175,6 +161,7 @@ export function normalizeDraftGraph(graph) {
   ...(graph.subclasses?.length?{subclasses:graph.subclasses.map(({classKey,subclassId,origin})=>({classKey,subclassId,origin}))
    .sort((left,right)=>compareKey(left.classKey,right.classKey))}:{}),
   firstClassKey:graph.firstClassKey,
+  ...(graph.legacyLedger?{legacyLedger:structuredClone(graph.legacyLedger)}:{}),
   events:ordered('events',byKey),
   feats:ordered('feats',(left,right)=>compareKey(left.eventKey,right.eventKey)).map(({eventKey,origin})=>({
    eventKey,
@@ -199,14 +186,15 @@ export function normalizeDraftGraph(graph) {
 function verifyEnvelope(file) {
  if(!hasExactFields(file,['app','schemaVersion','game','classGraph'])
    ||file.app!==multiclassTransferApp
-   ||![1,2,3,4,5,6].includes(file.schemaVersion)||file.game?.schemaVersion!==16)throw new Error('Unsupported multiclass transfer draft');
+   ||![1,2,3,4,5,6,7].includes(file.schemaVersion)||file.game?.schemaVersion!==16)throw new Error('Unsupported multiclass transfer draft');
  const {classGraph}=file;
  const includesSubclasses=file.schemaVersion===2||file.schemaVersion>=3&&Object.hasOwn(classGraph??{},'subclasses');
  const includesBindings=file.schemaVersion===4||file.schemaVersion>=5&&Object.hasOwn(classGraph??{},'slotBindings');
  const fieldsByKind={...rowFields,...(includesSubclasses?{subclasses:subclassFields}:{}),
   ...(includesBindings?{slotBindings:slotBindingFields}:{}),
   ...(file.schemaVersion>=5?{eventReviews:eventReviewFields}:{})};
- if(!hasExactFields(classGraph,['firstClassKey',...Object.keys(fieldsByKind)])
+ const withLegacyLedger=file.schemaVersion===7;
+ if(!hasExactFields(classGraph,['firstClassKey',...Object.keys(fieldsByKind),...(withLegacyLedger?['legacyLedger']:[])])
    ||!(classGraph.firstClassKey===null||typeof classGraph.firstClassKey==='string')
    ||Object.entries(fieldsByKind).some(([key,fields])=>
       !Array.isArray(classGraph[key])||classGraph[key].some(row=>!hasExactFields(row,fields))))
@@ -221,14 +209,22 @@ function verifyEnvelope(file) {
   throw new Error('Known spell sources require draft v3');
  if(file.schemaVersion===4&&!graph.slotBindings.length)throw new Error('No slot bindings in draft v4');
  if(file.schemaVersion>=5&&!graph.eventReviews.length)throw new Error('No reviewed steps in draft');
- const withEntry=file.schemaVersion===6;
+ const withEntry=file.schemaVersion>=6;
  if(withEntry&&!graph.eventReviews.some(({review})=>Object.hasOwn(review??{},'entry')))throw new Error('No entry reviews in draft v6');
  validateEventReviews(graph,withEntry);
  validateSlotBindings(graph.slotBindings??[],game.characterSheet);
  if(!graph.classes.length&&graph.firstClassKey===null&&!graph.slotBindings?.length)
   throw new Error('No structured class history to transfer');
  validateDraftCatalog(graph,game.entries);
- validateLegacyEvidence(graph,game.advancement);
+ if(withLegacyLedger) {
+  if(game.advancement||!graph.legacyLedger||!firstReviewedEntry(graph))throw new Error('Ambiguous legacy class history');
+  const sheet=sheetForLegacyEvidence(graph.legacyLedger,game.characterSheet,graph);
+  const entries=new Map(game.entries.map(entry=>[entry.id,entry]));
+  graph.legacyLedger=validateAdvancementSnapshot(graph.legacyLedger,sheet,game.characterStats,game.spellbook,id=>entries.get(id));
+ }else{
+  if(game.advancement&&firstReviewedEntry(graph))throw new Error('Split legacy history requires its portable version');
+  validateLegacyEvidence(graph,game.advancement);
+ }
  return {game,graph:normalizeDraftGraph(graph)};
 }
 
@@ -245,7 +241,7 @@ export function parseMulticlassTransfer(file) {
 }
 
 export function multiclassTransferPackage(game,graph) {
- const schemaVersion=graph.eventReviews?.some(({review})=>review.entry)?6:graph.eventReviews?.length?5:graph.slotBindings?.length?4:
+ const schemaVersion=graph.legacyLedger?7:graph.eventReviews?.some(({review})=>review.entry)?6:graph.eventReviews?.length?5:graph.slotBindings?.length?4:
   graph.spells.some(row=>row.state==='known')?3:graph.subclasses?.length?2:1;
  const file={app:multiclassTransferApp,schemaVersion,game,classGraph:graph};
  const normalized={...file,classGraph:parseMulticlassTransfer(file).graph};
