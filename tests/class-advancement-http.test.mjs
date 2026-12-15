@@ -322,19 +322,23 @@ test('cookie API confirms subclass explicitly, persists it with spells and rejec
 test('explicit multiclass labels keep the manual sheet while every automatic path declines the calculation',async t=>{
  const f=await fixture(t);
  const sheet={...f.store.read().characterSheet,className:'Изобретатель 3 / Волшебник 6',level:9};
- f.store.saveCharacterSheet(f.command({sheet}));
- const before=f.store.read();
- const classes=await (await f.request(prefix+'classes')).json();
- assert.match(classes.automaticRestriction,/несколько классов/);
- assert.equal(classes.ready,true);
- const q=f.command({classId:'wizard',fromLevel:9,hpMethod:'fixed',hpRoll:null,choices:{},reviewedFeatures:[]});
- const bind=f.command({classId:'fighter',bindings:[],create:['class-fighter-second-wind']});
- for(const [path,body] of [['plan?classId=wizard',null],['preview',q],['apply',q],['bind',bind]]){
-  const response=await f.request(prefix+path,body);
-  assert.equal(response.status,409,path);
-  assert.match((await response.json()).error,/несколько классов/);
+ for(const className of [sheet.className,'Изобретатель (Артиллерист) 3 / Волшебник (Воплощение) 6',
+  'Изобретатель — 3 / Волшебник — 6','Изобретатель ур. 3 • Волшебник ур. 6']){
+  f.store.saveCharacterSheet(f.command({sheet:{...sheet,className}}));
+  const before=f.store.read();
+  const classes=await (await f.request(prefix+'classes')).json();
+  assert.match(classes.automaticRestriction,/несколько классов/,className);
+  assert.equal(classes.ready,true);
+  const q=f.command({classId:'wizard',fromLevel:9,hpMethod:'fixed',hpRoll:null,choices:{},reviewedFeatures:[]});
+  const bind=f.command({classId:'fighter',bindings:[],create:['class-fighter-second-wind']});
+  for(const [path,body] of [['plan?classId=wizard',null],['preview',q],['apply',q],['bind',bind]]){
+   const response=await f.request(prefix+path,body);
+   assert.equal(response.status,409,path);
+   assert.match((await response.json()).error,/несколько классов/);
+  }
+  assert.deepEqual(f.store.read(),before);
  }
- assert.deepEqual(f.store.read(),before);
+ const before=f.store.read();
  f.store.saveCharacterSheet(f.command({sheet:{...sheet,className:'Изобретатель 3 / Волшебник 7',level:10}}));
  const saved=f.store.read();
  assert.equal(saved.characterSheet.level,10);
