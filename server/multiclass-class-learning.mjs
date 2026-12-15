@@ -1,5 +1,5 @@
 import {classProgression,previewClassLevel,spellChoiceOptions} from './class-progression.mjs';
-import {isReviewedBaseClassSpell,isReviewedCatalogEntry,reviewedBaseClassCantripIds} from './catalog.mjs';
+import {isReviewedBaseClassSpell,isReviewedCatalogEntry,reviewedBaseClassCantripIds,reviewedBaseClassSpellOptions} from './catalog.mjs';
 import {classSpellcastingFacts,isThirdCastingSubclass} from './multiclass-spellcasting.mjs';
 import {AppError} from './state.mjs';
 import {readWizardBookSelections} from './multiclass-wizard-learning.mjs';
@@ -130,30 +130,45 @@ function classSpellIds(snapshot,graph,classId,classKey){
 }
 
 /** Verified list and character ownership are independent: another class may already own the card. */
-export function projectClassLearningOptions(snapshot,graph,plan,lookup){
+export function projectClassLearningOptions(snapshot,graph,plan,lookup,expandedArchetypeCatalog){
  const {classId,classKey,classLevel,spellChoices}=plan;
  const own=classSpellIds(snapshot,graph,classId,classKey);
  const saved=new Map(snapshot.spellbook.map(row=>[row.catalogId,row.entry]));
- return spellChoices.learning.map(rule=>projectOptions(classId,classLevel.after,rule,own,saved,lookup));
+ const checked=new Map();
+ const lookupOnce=id=>{
+  if(!checked.has(id))checked.set(id,lookup(id));
+  return checked.get(id);
+ };
+ return spellChoices.learning.map(rule=>projectOptions(classId,classLevel.after,rule,own,saved,lookupOnce,expandedArchetypeCatalog));
 }
 
-function projectOptions(classId,levelAfter,rule,own,saved,lookup){
+function projectOptions(classId,levelAfter,rule,own,saved,lookup,expandedArchetypeCatalog){
  const options=[];
  let missing=0;
- const list=classId==='artificer'
-  ? reviewedBaseClassCantripIds(classId).map(spellId=>({spellId,level:0}))
-  : spellChoiceOptions(spellListClass(classId),levelAfter,rule.kind===unrestrictedKind?'known-spells':rule.kind);
- for(const {spellId,level} of list){
-  if(level>rule.maximumCircle||own.has(spellId)&&spellId!==rule.requiredSpellId)continue;
+ const archetype=isThirdCaster(classId);
+ const cantrip=isCantripChoice(rule.kind);
+ const expanded=archetype&&expandedArchetypeCatalog;
+ const list=expanded
+  ? reviewedBaseClassSpellOptions(spellListClass(classId))
+  : classId==='artificer'
+   ? reviewedBaseClassCantripIds(classId).map(spellId=>({spellId,level:0}))
+   : spellChoiceOptions(spellListClass(classId),levelAfter,rule.kind===unrestrictedKind?'known-spells':rule.kind);
+ const restrictSchool=archetype&&rule.kind==='known-spells';
+ for(const {spellId,level,school} of list){
+  if((level===0)!==cantrip||level>rule.maximumCircle||own.has(spellId)&&spellId!==rule.requiredSpellId||
+    restrictSchool&&expanded&&archetypeSchoolWarning(classId,school,'restricted'))continue;
   const source=saved.get(spellId)??lookup(spellId);
-  if(source?.id!==spellId||source.kind!=='spell'||source.spell?.level!==level||!isReviewedCatalogEntry(source)){
+  if(source?.id!==spellId||source.kind!=='spell'||source.spell?.level!==level||
+    expanded&&source.spell.school!==school||!isReviewedCatalogEntry(source)){
    missing++;
    continue;
   }
+  if(restrictSchool&&!expanded&&archetypeSchoolWarning(classId,source.spell.school,'restricted'))continue;
   options.push({catalogId:spellId,level,name:{ru:source.name.ru,en:source.name.en},alreadyInCabinet:saved.has(spellId),
-   ...(isThirdCaster(classId)&&!isCantripChoice(rule.kind)?{school:source.spell.school}:{})});
+   ...(archetype&&!cantrip?{school:source.spell.school}:{})});
  }
- return {...rule,scope:classId==='artificer'?'artificer-2014':'srd51',options,missing};
+ const scope=expanded?'wizard-2014':classId==='artificer'?'artificer-2014':'srd51';
+ return {...rule,scope,options,missing};
 }
 
 function replacementSources(snapshot,graph,classId,classKey,saved,kind){
@@ -173,7 +188,7 @@ function replacementSources(snapshot,graph,classId,classKey,saved,kind){
  return [...byId.values()].filter(Boolean);
 }
 
-export function projectClassReplacementOptions(snapshot,graph,plan,lookup){
+export function projectClassReplacementOptions(snapshot,graph,plan,lookup,expandedArchetypeCatalog){
  const {classId,classKey,classLevel,spellChoices}=plan;
  const own=classSpellIds(snapshot,graph,classId,classKey);
  const saved=new Map(snapshot.spellbook.map(row=>[row.catalogId,row.entry]));
@@ -182,7 +197,7 @@ export function projectClassReplacementOptions(snapshot,graph,plan,lookup){
   return {catalogId,sourceKey,level:card.spell.level,name:{ru:card.name.ru,en:card.name.en},
    ...(isThirdCaster(classId)?{schoolScope:thirdCasterOriginScope(graph,classKey,snapshot.characterSheet.level,{catalogId,sourceKey})}:{})};
  });
- return {...projectOptions(classId,classLevel.after,spellChoices.replacement,own,saved,lookup),fromOptions};
+ return {...projectOptions(classId,classLevel.after,spellChoices.replacement,own,saved,lookup,expandedArchetypeCatalog),fromOptions};
 }
 
 function readClassSpellSelections(value){

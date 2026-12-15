@@ -16,7 +16,7 @@ import { multiclassSpellSources } from './multiclass-spell-sources.mjs';
 import { planLegacySubclassStep,projectLegacySubclassReconciliation } from './multiclass-subclass-progression.mjs';
 import { boundChannelDivinity,previewAttackAction2014,previewChannelDivinityClasses,previewUnarmoredDefenseSource } from './multiclass-combat-rules.mjs';
 
-export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph,{hpMethod,hpRoll,abilityIncreases,lookupSpell}={}) {
+export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph,{hpMethod,hpRoll,abilityIncreases,lookupSpell,expandedArchetypeCatalog=false}={}) {
  if(snapshot.context.characterId!==characterId||snapshot.revision!==expectedRevision){
   throw new AppError(409,'Герой или ревизия изменились');
  }
@@ -91,10 +91,10 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
   plan.spellChoices.bookOptions=projectWizardBookOptions(snapshot,graph,plan,lookupSpell);
  }
  if(plan.spellChoices?.learning&&lookupSpell){
-  plan.spellChoices.learning=projectClassLearningOptions(snapshot,graph,plan,lookupSpell);
+  plan.spellChoices.learning=projectClassLearningOptions(snapshot,graph,plan,lookupSpell,expandedArchetypeCatalog);
  }
  if(plan.spellChoices?.replacement&&lookupSpell){
-  plan.spellChoices.replacement=projectClassReplacementOptions(snapshot,graph,plan,lookupSpell);
+  plan.spellChoices.replacement=projectClassReplacementOptions(snapshot,graph,plan,lookupSpell,expandedArchetypeCatalog);
  }
  if(plan.mode==='review'){
   const legacy=snapshot.advancement,legacyClassKey=legacyFeatureKey(classes,graph,legacy);

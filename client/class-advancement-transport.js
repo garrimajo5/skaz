@@ -39,7 +39,8 @@ const SkazClassAdvancementTransport=(()=>{
 
  function usableClassSpellOptions(group,plan){
   const scope=plan.classId==='artificer'?'artificer-2014':'srd51';
-  if(!usableChoice(group)||group.scope!==scope||
+  const reviewedArchetype=group?.scope==='wizard-2014'&&['fighter','rogue'].includes(plan.classId);
+  if(!usableChoice(group)||group.scope!==scope&&!reviewedArchetype||
     group.id!==plan.classId+':'+plan.classLevel.after+':'+group.kind||!boundedInteger(group.missing,0,1000))return false;
   const cantrip=['cantrips','replace-cantrip'].includes(group.kind),minimum=cantrip?0:1;
   if(group.requiredSpellId!==undefined&&(group.kind!=='cantrips'||!hasText(group.requiredSpellId)))return false;
@@ -51,7 +52,8 @@ const SkazClassAdvancementTransport=(()=>{
    (cantrip||ownCircle===undefined||group.maximumCircle===ownCircle)&&
    Array.isArray(group.options)&&group.options.every(row=>hasText(row?.catalogId)&&hasText(row.name?.ru)&&
     hasText(row.name?.en)&&boundedInteger(row.level,minimum,group.maximumCircle)&&typeof row.alreadyInCabinet==='boolean'&&
-    (row.school===undefined||!cantrip&&hasText(row.school)))&&
+    (reviewedArchetype&&!cantrip?hasText(row.school):row.school===undefined||!cantrip&&hasText(row.school))&&
+    (!reviewedArchetype||group.kind!=='known-spells'||group.allowedSchools?.includes(row.school)))&&
    new Set(group.options.map(row=>row.catalogId)).size===group.options.length;
  }
 
@@ -271,8 +273,8 @@ const SkazClassAdvancementTransport=(()=>{
     throw Error('Герой, сеанс или права изменились. Открой повышение заново.');
    }
   }
-  async function call(path,body,{write=false}={}){
-   check();const response=await request('/api/class-advancement/'+path,{method:body?'POST':'GET',...(body?{body:typeof body==='string'?body:JSON.stringify(body)}:{}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([abort.signal,AbortSignal.timeout(30000)]),headers:{'X-Skaz-View':scope.viewId,'X-Skaz-Client':'local-v1',...(scope.identity?{'X-Skaz-Identity':scope.identity}:{}),...(body?{'Content-Type':'application/json'}:{})}});
+  async function call(path,body,{write=false,expandedArchetypeCatalog=false}={}){
+   check();const response=await request('/api/class-advancement/'+path,{method:body?'POST':'GET',...(body?{body:typeof body==='string'?body:JSON.stringify(body)}:{}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([abort.signal,AbortSignal.timeout(30000)]),headers:{'X-Skaz-View':scope.viewId,'X-Skaz-Client':'local-v1',...(expandedArchetypeCatalog?{'X-Skaz-Class-Spell-Catalog':'wizard-2014'}:{}),...(scope.identity?{'X-Skaz-Identity':scope.identity}:{}),...(body?{'Content-Type':'application/json'}:{})}});
    check(write);
    const value=await response.json().catch(()=>null);
    check(write);
@@ -342,7 +344,7 @@ const SkazClassAdvancementTransport=(()=>{
 
     let value;
     try {
-     value = await call('multiclass-plan?' + params);
+     value = await call('multiclass-plan?' + params,undefined,{expandedArchetypeCatalog:true});
     } catch (error) {
      stillLatest();
      throw error;
