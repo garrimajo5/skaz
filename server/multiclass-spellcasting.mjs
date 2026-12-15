@@ -117,6 +117,14 @@ function preparationByClass(classes,spellSources,classCircles,intelligence) {
    multiclassPreparationLimit(classId,level,intelligence))]));
 }
 
+export function wizardBookChoice(classLevel,characterLevel,constitution) {
+ const plan=previewClassLevel({classId:'wizard',fromLevel:classLevel.before,toLevel:classLevel.after,
+  characterLevel,constitution});
+ const choice=plan.choices.find(item=>item.kind==='spellbook-spells');
+ const ownSlots=classSpellcastingFacts({classId:'wizard',level:classLevel.after}).slots;
+ return choice?{...choice,maximumCircle:maximumCircle(ownSlots)}:null;
+}
+
 /**
  * M01/M02 rehearsal for a verified Wizard and Artificer. Spell levels come from
  * checked cards. Only the selected class advances. Source records stay intact.
@@ -151,14 +159,11 @@ export function previewArtificerWizardStep({classes,selectedKey,intelligence,nex
  if(!after)return null;
  const classLevel={before:selected.level,after:selected.level+1};
  const levelSum=classes.reduce((sum,row)=>sum+row.level,0);
- const wizardPlan=selected.classId==='wizard'?previewClassLevel({
-  classId:selected.classId,fromLevel:classLevel.before,toLevel:classLevel.after,constitution,
- }):null;
- const choice=wizardPlan?.choices.find(item=>item.kind==='spellbook-spells');
+ const bookChoice=selected.classId==='wizard'?wizardBookChoice(classLevel,levelSum,constitution):null;
  return {
   classId:selected.classId,classLevel,characterLevel:{before:levelSum,after:levelSum+1},
   before:{...before,preparation:preparationByClass(classes,spellSources,before.classCircles,intelligence)},
   after:{...after,preparation:preparationByClass(raised,spellSources,after.classCircles,nextIntelligence)},
-  bookChoice:choice?{...choice,maximumCircle:after.classCircles.wizard}:null,
+  bookChoice,
  };
 }

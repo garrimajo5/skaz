@@ -16,6 +16,14 @@ const SkazClassAdvancementTransport=(()=>{
    (value.pact===null||boundedInteger(value.pact?.circle,1,5)&&boundedInteger(value.pact.count,1,4))
   );
  }
+ function usableBookOptions(group,choice) {
+  if(group===undefined)return true;
+  return group?.scope==='srd51'&&boundedInteger(choice?.maximumCircle,1,9)&&
+   boundedInteger(group.missing,0,1000)&&Array.isArray(group.options)&&
+   group.options.every(row=>hasText(row?.catalogId)&&hasText(row.name?.ru)&&hasText(row.name?.en)&&
+    boundedInteger(row.level,1,choice.maximumCircle)&&typeof row.alreadyInCabinet==='boolean');
+ }
+
  function usableEntry(entry,classId) {
   return entry?.targetClassId===classId&&Array.isArray(entry.prerequisites)&&Array.isArray(entry.warnings)&&
    Array.isArray(entry.training?.fixed)&&Array.isArray(entry.training?.choices)&&Array.isArray(entry.training?.notices)&&
@@ -62,9 +70,11 @@ const SkazClassAdvancementTransport=(()=>{
       !['constitutionModifier','retroactive','maximumDelta'].every(field=>Number.isSafeInteger(hitPoints[field]))||
       !(featChoice===null||usableChoice(featChoice))||
       !objectRecord(spellcasting)||!usableSpellPools(spellcasting.before)||!usableSpellPools(spellcasting.after)||
-      !(spellChoices===null||objectRecord(spellChoices?.preparation)&&
-       objectRecord(spellChoices.preparation.before)&&objectRecord(spellChoices.preparation.after)&&
-       (spellChoices.bookChoice===null||usableChoice(spellChoices.bookChoice)))){
+      !(spellChoices===null||
+        (spellChoices?.preparation===null||objectRecord(spellChoices?.preparation)&&
+          objectRecord(spellChoices.preparation.before)&&objectRecord(spellChoices.preparation.after))&&
+        (spellChoices.bookChoice===null||usableChoice(spellChoices.bookChoice))&&
+        usableBookOptions(spellChoices.bookOptions,spellChoices.bookChoice))){
    return false;
   }
   return kind==='raise'?entry===null:usableEntry(entry,plan.classId);

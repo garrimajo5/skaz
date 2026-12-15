@@ -1,10 +1,10 @@
 import { AppError } from './state.mjs';
 import { isReviewedCatalogEntry } from './catalog.mjs';
-import { classProgression } from './class-progression.mjs';
+import { classProgression,spellChoiceOptions } from './class-progression.mjs';
 import { previewMulticlassAdvancement } from './multiclass-plan.mjs';
 import { classSpellcastingFacts } from './multiclass-spellcasting.mjs';
 
-export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph,{hpMethod,hpRoll,abilityIncreases}={}) {
+export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,selection},loadGraph,{hpMethod,hpRoll,abilityIncreases,lookupSpell}={}) {
  if(snapshot.context.characterId!==characterId||snapshot.revision!==expectedRevision){
   throw new AppError(409,'Герой или ревизия изменились');
  }
@@ -22,10 +22,33 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
   classes,characterLevel:snapshot.characterSheet?.level??null,
   baseAbilityScores:snapshot.characterStats?.abilities,selection,spellSources,hpMethod,hpRoll,abilityIncreases,
  });
+ if(plan.spellChoices?.bookChoice&&lookupSpell) {
+  plan.spellChoices.bookOptions=projectWizardBookOptions(snapshot,graph,plan,lookupSpell);
+ }
  const notices=classes.filter(row=>row.confirmed===1&&['fighter','rogue'].includes(row.classId)&&row.subclassId&&
   Number.isSafeInteger(row.level)&&row.level<classProgression(row.classId,1).subclassLevel)
   .map(row=>({classKey:row.key,code:'subclass-before-class-milestone'}));
  return {characterId:snapshot.context.characterId,revision:snapshot.revision,plan,...(notices.length?{notices}:{})};
+}
+
+function projectWizardBookOptions(snapshot,graph,plan,lookupSpell) {
+ const own=new Set(graph.spells.filter(row=>row.classKey===plan.classKey&&['book','known','prepared'].includes(row.state))
+  .map(row=>row.catalogId));
+ const legacy=snapshot.advancement;
+ if(legacy?.classId==='wizard')for(const row of legacy.spells)own.add(row.catalogId);
+ const saved=new Set(snapshot.spellbook.map(row=>row.catalogId));
+ const options=[];
+ let missing=0;
+ for(const {spellId,level} of spellChoiceOptions('wizard',plan.classLevel.after,'spellbook-spells')){
+  if(own.has(spellId))continue;
+  const entry=lookupSpell(spellId);
+  if(entry?.id!==spellId||entry.kind!=='spell'||entry.spell.level!==level||!isReviewedCatalogEntry(entry)) {
+   missing++;
+   continue;
+  }
+  options.push({catalogId:spellId,level,name:{ru:entry.name.ru,en:entry.name.en},alreadyInCabinet:saved.has(spellId)});
+ }
+ return {scope:'srd51',options,missing};
 }
 
 export function hasCoherentMulticlassLevel(snapshot,classes) {

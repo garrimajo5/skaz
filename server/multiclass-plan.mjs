@@ -3,7 +3,7 @@ import {
  applyAbilityScoreIncreases, classProgression, previewAdvancementHitPoints, previewClassLevel, recognizedSheetClass,
 } from './class-progression.mjs';
 import { previewMulticlassEntry } from './multiclass-entry.mjs';
-import { previewArtificerWizardStep, previewSpellcastingLevels } from './multiclass-spellcasting.mjs';
+import { previewArtificerWizardStep, previewSpellcastingLevels, wizardBookChoice } from './multiclass-spellcasting.mjs';
 
 const artificerAsiLevels=new Set([4,8,12,16,19]); // Tasha's, Artificer class table.
 const asiKind='ability-score-improvement-or-feat';
@@ -84,6 +84,7 @@ export function previewMulticlassAdvancement({
   previewArtificerWizardStep({
    classes,selectedKey:existing.key,intelligence:baseAbilityScores.int,nextIntelligence:abilities.int,constitution:abilities.con,spellSources,
   }):null;
+ const bookChoice=existing&&classId==='wizard'?(pair?.bookChoice??wizardBookChoice(classLevel,characterLevel,abilities.con)):null;
  return {
   mode:'review',classId,classKey:existing?.key??null,classLevel,
   characterLevel:{before:characterLevel,after:characterLevel+1},
@@ -94,6 +95,6 @@ export function previewMulticlassAdvancement({
    before:{shared:pair.before.shared,classCircles:pair.before.classCircles,pact:pair.before.pact},
    after:{shared:pair.after.shared,classCircles:pair.after.classCircles,pact:pair.after.pact},
   }:{before:previewSpellcastingLevels(classes),after:previewSpellcastingLevels(nextClasses)},
-  spellChoices:pair?{preparation:{before:pair.before.preparation,after:pair.after.preparation},bookChoice:pair.bookChoice}:null,
+  spellChoices:pair||bookChoice?{preparation:pair?{before:pair.before.preparation,after:pair.after.preparation}:null,bookChoice}:null,
  };
 }
