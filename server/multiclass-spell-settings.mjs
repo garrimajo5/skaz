@@ -23,6 +23,11 @@ const validNote=note=>typeof note==='string'&&note.length<=200&&!/[\u0000-\u001f
 
 export const usesSpellListAgreements=rows=>rows?.some(({agreement:{scope}})=>
  !Object.hasOwn(scope,'archetypeClassId')&&scope.codes.includes(classListWarning))===true;
+export function usesWarlockListAgreements(rows,classes){
+ const warlock=classes.find(row=>row.confirmed===1&&row.classId==='warlock');
+ return Boolean(warlock&&rows?.some(({agreement:{scope}})=>
+  scope.classKey===warlock.key&&scope.codes.includes(classListWarning)));
+}
 export const usesArchetypeSourceAgreements=rows=>rows?.some(({agreement:{scope}})=>
  Object.hasOwn(scope,'archetypeClassId'))===true;
 export const usesArchetypeSchoolAgreements=rows=>rows?.some(row=>row.agreement.scope.codes.some(code=>schoolWarnings.includes(code)))===true;
@@ -43,7 +48,9 @@ function validClassListScope(scope,classId){
   return scope.archetypeClassId===classId&&isThirdCaster(classId)&&isOrdinaryClassSpellState(scope.state)&&
    scope.spellLevel!==null&&(hasListWarning||scope.state!=='known'&&scope.codes.some(code=>schoolWarnings.includes(code)));
  }
- return !hasListWarning||scope.state==='prepared'&&scope.spellLevel>0&&classPreparesSpells(classId);
+ if(!hasListWarning)return true;
+ if(classId==='warlock')return scope.spellLevel!==null&&isOrdinaryClassSpellState(scope.state);
+ return scope.state==='prepared'&&scope.spellLevel>0&&classPreparesSpells(classId);
 }
 
 export function normalizeMulticlassSpellAgreements(rows,{spells,classes}) {
@@ -142,7 +149,12 @@ export function classSpellSourceListReview(snapshot,graph,source,owner,card){
  const spellLevel=card.spell.level;
  const preparation=classPreparationListWarning(snapshot,graph,source,classId,spellLevel);
  if(preparation)return {codes:[preparation]};
- if(!isOrdinaryClassSpellState(source.state)||level<3||!isThirdCastingSubclass(classId,subclassId))return null;
+ if(!isOrdinaryClassSpellState(source.state))return null;
+ if(classId==='warlock'){
+  const list=classLearningListWarning(classId,source.catalogId,{snapshot,graph,classKey:source.classKey});
+  return list?{codes:[list]}:null;
+ }
+ if(level<3||!isThirdCastingSubclass(classId,subclassId))return null;
 
  const list=classLearningListWarning(classId,source.catalogId);
  const codes=list?[list]:[];

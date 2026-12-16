@@ -2385,6 +2385,10 @@ test('a linked Fiend can learn or replace spells from its own approved expanded 
  const learned=advanced.multiclassRaise.review.classLearning.flatMap(group=>group.choices);
  assert.equal(learned.length,2);
  assert.ok(learned.every(row=>row.warnings.length===0));
+ const chosenFiend=learned.find(row=>row.catalogId===flame);
+ assert.ok(!advanced.multiclassProfile.spellWarnings?.some(row=>row.sourceKey===chosenFiend.sourceKey));
+ const castPlan=view.multiclassCastPlan({characterId,expectedRevision:advanced.revision,catalogId:flame,sourceKey:chosenFiend.sourceKey});
+ assert.equal(castPlan.sourceWarnings,undefined);
  assert.ok(advanced.multiclassProfile.spellSources.some(row=>row.catalogId===flame&&row.classKey===wizard));
  assert.equal(advanced.multiclassProfile.spellKnowledge[0].spells.count,2);
  assert.equal((await transport.sendMulticlass(command,'raise')).replayed,true);
@@ -2410,6 +2414,69 @@ test('a manual patron name does not unlock the Fiend options',t=>{
  const saved=view.raiseMulticlass(raiseRequest(view,{classKey:'profile-warlock',choice:{kind:'manual'},
   spellSelections:{'known-spells':[flame]}}));
  assert.deepEqual(saved.multiclassRaise.review.classLearning[0].choices[0].warnings,['class-list-unconfirmed']);
+});
+
+test('Warlock class-list advice stays with the spell source through casting, agreement and transfer',async t=>{
+ const fixture=configure(t,{legacy:false});
+ const {store,view,db,context}=fixture,characterId=context.characterId;
+ const {call}=await nativeSubclassTransport(t,{...fixture,characterId});
+ const classKey='profile-warlock',wizard='profile-wizard',catalogId='srd51:2014:spell:magic-missile';
+ const warning='class-list-unconfirmed',counter={id:'shared-one',name:'Общие 1',current:2,max:2};
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'warlock/wizard',level:3,counters:[counter]}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'warlock',classes:[
+  {classId:'warlock',level:2},{classId:'wizard',level:1}
+ ]}));
+ view.bindMulticlassSlot(mutation(view,{version:1,characterId,pool:'shared',circle:1,counterId:counter.id}));
+ const headers={'Content-Type':'application/json','X-Skaz-View':windowName,'X-Skaz-Identity':player,'X-Skaz-Client':'local-v1'};
+ const json=async response=>{
+  assert.equal(response.status,200,await response.clone().text());
+  return response.json();
+ };
+ const settings=(classKey,state,extra={})=>mutation(view,{version:1,characterId,catalogId,classKey,
+  sourceKey:null,state,...extra});
+ const write=async body=>json(await call('/api/class-advancement/multiclass-spell-source',{
+  method:'POST',headers,body:JSON.stringify(body),
+ }));
+ const quote=async sourceKey=>json(await call('/api/resources/multiclass-cast?'+new URLSearchParams({
+  version:'1',characterId,expectedRevision:String(view.read().revision),catalogId,sourceKey,
+ }),{headers}));
+ const prepared=await write(settings(wizard,'prepared')),wizardSource=prepared.multiclassSpellSource.sourceKey;
+ const known=await write(settings(classKey,'known')),sourceKey=known.multiclassSpellSource.sourceKey;
+ assert.deepEqual(known.multiclassProfile.spellWarnings.find(row=>row.sourceKey===sourceKey)?.codes,[warning]);
+ const unagreed=await quote(sourceKey);
+ assert.deepEqual(unagreed.sourceWarnings,[warning]);
+ assert.equal(unagreed.sourceWarningAccepted,false);
+ assert.equal((await quote(wizardSource)).sourceWarnings,undefined);
+ const snapshot=view.read(),cost=unagreed.plan.options.find(row=>row.counterId===counter.id).cost;
+ const cast=Casting.prepare(snapshot,catalogId,cost);
+ const applied=await json(await call('/api/resources/change',{method:'POST',headers,body:JSON.stringify(mutation(view,{
+  context:snapshot.context,resource:{kind:'cast',operation:'cast',command:cast,classSource:sourceKey},
+  delta:1,before:cast.before,maximum:cast.maximum,
+ }))}));
+ assert.equal(applied.characterSheet.counters.find(row=>row.id===counter.id).current,1);
+ assert.equal(applied.resourceReceipt.castingOrigin.source.classKey,classKey);
+
+ const request=settings(classKey,'known',{sourceKey,agreement:{note:'Решение мастера в вымышленной игре'}});
+ const before=view.read(),marker=db.prepare('SELECT version FROM class_advancement_schema WHERE id=1');
+ const originalVersion=marker.get().version;
+ sqliteFailure(db,true);
+ try{
+  const result=await call('/api/class-advancement/multiclass-spell-source',{method:'POST',headers,body:JSON.stringify(request)});
+  assert.equal(result.status,500);
+  assert.deepEqual(view.read(),before);
+  assert.equal(marker.get().version,originalVersion);
+ }finally{sqliteFailure(db,false);}
+ const saved=await write(request);
+ assert.equal((await write(request)).replayed,true);
+ assert.equal((await quote(sourceKey)).sourceWarningAccepted,true);
+ assert.equal(marker.get().version,41);
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.schemaVersion,27);
+ assert.throws(()=>parseMulticlassTransfer({...file,schemaVersion:26}),/Warlock class-list agreements require draft v27/);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(restored.multiclassProfile.spellAgreements,saved.multiclassProfile.spellAgreements);
+ assert.ok(restored.multiclassProfile.spellSources.some(row=>row.sourceKey===wizardSource&&row.classKey===wizard));
 });
 
 test('Magical Secrets give Bard rituals an independent Charisma source and distinguish the Lore choices',async t=>{
@@ -2689,6 +2756,19 @@ test('multiclass Wizard book offers checked supplements within its own circle an
  assert.ok(sources.some(row=>row.classKey===classKey&&row.sourceKey===sourceKey&&row.state==='book'));
  assert.ok(sources.some(row=>row.classKey===sibling&&row.sourceKey===artificerSource&&row.state==='prepared'));
  assert.deepEqual(view.exportActive('with-multiclass').classGraph.eventReviews,file.classGraph.eventReviews);
+ assert.throws(()=>parseMulticlassTransfer({...file,schemaVersion:27}),/Warlock class-list agreements require draft v27/);
+
+ const multiclass=view.enterMulticlass(entryRequest(view,{classId:'warlock',selections:[]}));
+ const warlock=multiclass.multiclassProfile.classes.find(row=>row.classId==='warlock').key;
+ const mixed=view.saveMulticlassSpellSource(mutation(view,{version:1,characterId:multiclass.context.characterId,
+  classKey:warlock,catalogId:spell,sourceKey:null,state:'known',agreement:{note:'Вымышленное исключение'}}));
+ const mixedFile=view.exportActive('with-multiclass');
+ assert.equal(mixedFile.schemaVersion,27);
+ assert.equal(marker(db).version,41);
+ const parsed=parseMulticlassTransfer(mixedFile);
+ assert.deepEqual(parsed.graph.eventReviews[0].review.book,review);
+ assert.deepEqual(parsed.graph.spellAgreements[0].agreement.scope.codes,['above-own-class-circle','class-list-unconfirmed']);
+ assert.equal(mixed.multiclassProfile.spellAgreements[0].applies,true);
 });
 
 test('entering Wizard records an expanded starting book and its separate cantrips',async t=>{

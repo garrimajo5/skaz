@@ -23,8 +23,11 @@ const thirdCasterRestrictedLevels=new Set([3,4,7,10,11,13,16,19]);
 const thirdCasterUnrestrictedLevels=new Set([3,8,14,20]);
 const spellListClass=classId=>isThirdCaster(classId)?'wizard':classId;
 export const classListWarning='class-list-unconfirmed';
-export const classLearningListWarning=(classId,catalogId)=>
- isReviewedBaseClassSpell(spellListClass(classId),catalogId)?null:classListWarning;
+export function classLearningListWarning(classId,catalogId,{snapshot,graph,classKey}={}){
+ if(isReviewedBaseClassSpell(spellListClass(classId),catalogId))return null;
+ return snapshot&&confirmedFiendList(snapshot,graph,{classId,classKey}).some(option=>option.spellId===catalogId)
+  ?null:classListWarning;
+}
 const unrestrictedKind='unrestricted-spells';
 const learningKinds=new Set(['cantrips','known-spells',unrestrictedKind]);
 const replacementClasses=new Set(['bard','ranger','sorcerer','warlock']);
@@ -301,12 +304,13 @@ function classSpellIds(snapshot,graph,classId,classKey){
  return ids;
 }
 
+let fiendList;
 function confirmedFiendList(snapshot,graph,{classId,classKey}){
  const legacy=snapshot.advancement;
  if(classId!=='warlock'||!classKey||legacy?.subclass?.id!=='warlock-fiend'||
    legacyClassRow(legacy,graph)?.key!==classKey)return [];
  // List membership is independent of the currently available Pact Magic circle.
- return fiendSpellOptions(20,'known-spells').filter(option=>option.expandedSource);
+ return fiendList??=fiendSpellOptions(20,'known-spells').filter(option=>option.expandedSource);
 }
 
 /** Verified list and character ownership are independent: another class may already own the card. */
@@ -430,12 +434,12 @@ export function archetypeSchoolWarning(classId,school,origin){
  return origin==='unconfirmed'?'archetype-school-origin-unconfirmed':'outside-archetype-schools';
 }
 
-function studyCardWarnings(classId,to,kind,{catalogId,level,reviewed,school},subclassId,schoolScope,fiendSpell=false){
+function studyCardWarnings(classId,to,kind,{catalogId,level,reviewed,school},subclassId,schoolScope,listContext){
  if(!reviewed)return ['spell-card-unconfirmed'];
  const warnings=[];
  if((level===0)!==isCantripChoice(kind))warnings.push('different-spell-kind');
- const listWarning=classLearningListWarning(classId,catalogId);
- if(listWarning&&!fiendSpell)warnings.push(listWarning);
+ const listWarning=classLearningListWarning(classId,catalogId,listContext);
+ if(listWarning)warnings.push(listWarning);
  if(!isCantripChoice(kind)&&level>ownLearningCircle(classId,to,subclassId))warnings.push('above-own-class-circle');
  if(level>0&&!isCantripChoice(kind)&&kind!==unrestrictedKind){
   const warning=archetypeSchoolWarning(classId,school,schoolScope??'restricted');
@@ -453,8 +457,7 @@ export function prepareClassLearning({current,graph,classId,event,selection={},r
  // The v22 cantrip-only command remains valid. The leveled spell groups are recorded when requested.
  const withSchoolLearning=Object.hasOwn(selection,'known-spells')||Object.hasOwn(selection,unrestrictedKind);
  const rules=rulesForEvent(classId,event,subclassId,withSchoolLearning);
- const fiendIds=new Set(confirmedFiendList(current,graph,{classId,classKey:event.classKey})
-  .map(({spellId})=>spellId));
+ const listContext={snapshot:current,graph,classKey:event.classKey};
  if(!thirdCaster&&Object.hasOwn(selection,unrestrictedKind)){
   throw new AppError(422,'Выбор без ограничения школы относится к этим архетипам');
  }
@@ -493,7 +496,7 @@ export function prepareClassLearning({current,graph,classId,event,selection={},r
    const school=reviewed?card.spell.school:null;
    const facts={catalogId,level,reviewed,...(thirdCaster&&!isCantripChoice(kind)?{school}:{})};
    const warnings=[...(own.has(catalogId)&&catalogId!==rule?.requiredSpellId?['already-known']:[]),
-    ...studyCardWarnings(classId,event.classAfter,kind,facts,subclassId,schoolScope,fiendIds.has(catalogId))];
+    ...studyCardWarnings(classId,event.classAfter,kind,facts,subclassId,schoolScope,listContext)];
    const sourceKey=existing?.sourceKey??classLearnedSourceKey(event.key);
    if(!existing){
     if(graph.spells.some(source=>source.catalogId===catalogId&&source.sourceKey===sourceKey)){
