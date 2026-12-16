@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { previewMulticlassEntry } from '../server/multiclass-entry.mjs';
+import { multiclassEntryRequirements, previewMulticlassEntry } from '../server/multiclass-entry.mjs';
 
 const preview = (classIds,targetClassId,baseAbilityScores)=>previewMulticlassEntry({classIds,targetClassId,baseAbilityScores});
 
@@ -119,4 +119,17 @@ test('results can be edited without changing rules or the confirmed input',()=>{
  assert.equal(fresh.prerequisites[0].alternatives[0][0].minimum,13);
  assert.deepEqual(fresh.training.fixed,['light-armor']);
  assert.equal(fresh.training.choices[0].scope,'any');
+});
+test('the chooser returns the same prerequisites as the selected entry plan',()=>{
+ const rows=[{classId:'wizard',level:3,confirmed:1},{classId:'artificer',level:2,confirmed:1}];
+ const scores={str:12,dex:13,int:13,wis:null,cha:12};
+ const candidates=['wizard','fighter','monk','paladin'];
+ const result=multiclassEntryRequirements(rows,5,scores,candidates);
+ assert.deepEqual(Object.keys(result),['fighter','monk','paladin']);
+ for(const [target,rows] of Object.entries(result)){
+  assert.deepEqual(rows,preview(['wizard','artificer'],target,scores).prerequisites);
+ }
+ assert.deepEqual(multiclassEntryRequirements(rows,6,scores,candidates),{});
+ assert.deepEqual(multiclassEntryRequirements([{...rows[0],confirmed:0},rows[1]],5,scores,candidates),{});
+ assert.equal(multiclassEntryRequirements(rows,5,undefined,candidates).monk[2].state,'unknown');
 });
