@@ -829,8 +829,11 @@ const SkazMulticlassAdvancement=(()=>{
    const showShared=pool=>pool.shared?.slots?.map((count,i)=>count?i+1+' круг — '+count:null).filter(Boolean).join(', ')||'—';
    const showPact=pool=>pool.pact?.count?pool.pact.count+' яч. '+pool.pact.circle+' круга':'—';
    for(const [label,format] of [['Общие ячейки',showShared],['Магия договора',showPact]]){
-    const before=format(pools.before),after=format(pools.after);
-    if(before!=='—'||after!=='—')el(parent,'p',label+': '+(before===after?after:before+' → '+after)+'.');
+    const before=pools.before?format(pools.before):null,after=pools.after?format(pools.after):null;
+    if((before&&before!=='—')||(after&&after!=='—')){
+     const change=before===after?after:(before??'неизвестно')+' → '+(after??'неизвестно');
+     el(parent,'p',label+': '+change+'.');
+    }
    }
   }
   function renderPreparation(parent,preparation){

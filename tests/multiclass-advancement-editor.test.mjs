@@ -832,3 +832,30 @@ test('the final step keeps the class circle, book, learning groups and chosen re
  assert.deepEqual(writes[0].spellSelections,{cantrips:['cantrip'],'known-spells':['known']});
  assert.deepEqual(writes[0].spellReplacement,{catalogId:'old',sourceKey:'own-source',newCatalogId:'replacement'});
 });
+test('unconfirmed multiclass spellcasting leaves optional advancement available through the final step',async()=>{
+ const q=editorFixture(),writes=[];
+ const forecast={...plan,spellcasting:{
+  before:{shared:{slots:[4,2,0,0,0,0,0,0,0]},classCircles:{wizard:2},pact:null},
+  after:null,
+ }};
+ q.mount(q.root,{info:entryShape,transport:{
+  async multiclassPlan(){return {plan:forecast};},
+  async sendMulticlass(body){writes.push(JSON.parse(body));return {};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const next=()=>q.button('Далее →').onclick();
+ const check=()=>{
+  const text=walk(q.root).map(node=>node.textContent).join('\n');
+  assert.match(text,/Общие ячейки: 1 круг — 4, 2 круг — 2 → неизвестно/);
+  assert.doesNotMatch(text,/Магия договора:|собственный круг/);
+ };
+ next();await tick();next();
+ check();next();
+ const reviewed=walk(q.root).find(node=>node.getAttribute('aria-label')==='Остальные классовые эффекты сверены вручную');
+ reviewed.checked=true;reviewed.emit('input');
+ await q.button('Проверить повышение').onclick();
+ check();
+ assert.equal(writes.length,0);
+ await q.button('Подтвердить повышение').onclick();
+ assert.equal(writes.length,1);
+ assert.equal(Object.hasOwn(writes[0],'subclassId'),false);
+});
