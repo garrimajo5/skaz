@@ -529,16 +529,7 @@ const SkazMulticlassAdvancement=(()=>{
    if(plan.proficiency&&plan.proficiency.before!==plan.proficiency.after){
     el(form,'p','Бонус мастерства: '+sign(plan.proficiency.before)+' → '+sign(plan.proficiency.after)+'.');
    }
-   const before=plan.features?.before,after=plan.features?.after;
-   const attacksBefore=before?.attackAction?.standard?.extraAttackLimit;
-   const attacksAfter=after?.attackAction?.standard?.extraAttackLimit;
-   if(Number.isInteger(attacksBefore)&&Number.isInteger(attacksAfter)&&attacksBefore!==attacksAfter){
-    el(form,'p','Атаки за действие «Атака»: '+attacksBefore+' → '+attacksAfter+'.');
-   }
-   const channelBefore=before?.channelDivinity?.maximum,channelAfter=after?.channelDivinity?.maximum;
-   if(Number.isInteger(channelBefore)&&Number.isInteger(channelAfter)&&channelBefore!==channelAfter){
-    el(form,'p','Божественный канал: '+channelBefore+' → '+channelAfter+'.');
-   }
+   renderCombatChanges(form,plan.features);
    if(plan.entry?.choiceOptions?.length){
     const group=section(form,'Владения на выбор');
     for(const option of plan.entry.choiceOptions){
@@ -852,6 +843,7 @@ const SkazMulticlassAdvancement=(()=>{
     el(body,'p','За новую ступень: '+sign(next.hitPoints.fromLevel)+'; за прежние уровни от Телосложения: '+sign(retroactive)+'.');
    }
    if(next.proficiency)el(body,'p','Бонус мастерства: '+sign(next.proficiency.before)+' → '+sign(next.proficiency.after)+'.');
+   renderCombatChanges(body,next.features);
    if(payload.choice?.increases){
     el(body,'h4','Характеристики');
     list(body,Object.entries(payload.choice.increases).filter(([,v])=>v).map(([id,increase])=>{
@@ -870,6 +862,17 @@ const SkazMulticlassAdvancement=(()=>{
    checkPrerequisites(next.entry);
    navigation(5,()=>{checked=null;report('');render('abilities');},()=>send(target.kind,payload),'Подтвердить повышение');
    return title;
+  }
+  function renderCombatChanges(parent,features){
+   if(!features)return;
+   const {before,after}=features;
+   const rows=[
+    ['Атаки за действие «Атака»',before?.attackAction?.standard?.extraAttackLimit,after?.attackAction?.standard?.extraAttackLimit],
+    ['Божественный канал',before?.channelDivinity?.maximum,after?.channelDivinity?.maximum],
+   ];
+   for(const [label,from,to] of rows){
+    if(Number.isInteger(from)&&Number.isInteger(to)&&from!==to)el(parent,'p',label+': '+from+' → '+to+'.');
+   }
   }
   function renderChosenSpells(parent,spellChoices,payload){
    if(!spellChoices)return;
