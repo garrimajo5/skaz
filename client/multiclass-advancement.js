@@ -96,6 +96,7 @@ const SkazMulticlassAdvancement=(()=>{
   filter(search.value);
   update();
  }
+ const maximumHitPoints=999;
  const sourceIdentity=({catalogId,sourceKey})=>JSON.stringify([catalogId,sourceKey]);
  const manualHitPoints=plan=>['constitution-unconfirmed','character-at-maximum'].includes(plan.reason);
  function mount(root,{info,transport,onStep,onManual,onSingle,onAccepted,isCurrent}){
@@ -110,6 +111,7 @@ const SkazMulticlassAdvancement=(()=>{
   const body=el(root,'div');
   const names=new Map(info.multiclass.classes.map(row=>[row.slug,row.name.ru]));
   const name=id=>names.get(id)||'Класс';
+  const minimumHitPoints=()=>Math.max(1,current.multiclass.hp);
   const alive=()=>!closed&&isCurrent();
   const report=text=>{status.textContent=text;};
   const heading=text=>{
@@ -307,10 +309,18 @@ const SkazMulticlassAdvancement=(()=>{
     ...(plan.mode==='review'?[['fixed','Фиксированная прибавка'],['roll','Результат броска']]:[]),
     ['manual','Итоговый максимум вручную']
    ],draft.hpKind,value=>{draft.hpKind=value;draft.hpValue=value==='manual'?String(current.multiclass.maxHp):'';render('changes');});
+   let hpInput;
    if(draft.hpKind!=='fixed'){
-    const input=field(hp,draft.hpKind==='roll'?'Результат броска':'Новый максимум','number',draft.hpValue,value=>{draft.hpValue=value;});
-    input.min='1';
-    input.max=draft.hpKind==='roll'?'12':'999';
+    const roll=draft.hpKind==='roll';
+    hpInput=field(hp,roll?'Результат броска':'Новый максимум','number',draft.hpValue,value=>{
+     draft.hpValue=value;
+     if(hpInput.getAttribute('aria-invalid')==='true'){
+      hpInput.removeAttribute('aria-invalid');
+      report('');
+     }
+    });
+    hpInput.min=String(roll?1:minimumHitPoints());
+    hpInput.max=String(roll?12:maximumHitPoints);
    }
    if(plan.hitPoints)el(hp,'p','Фиксированная прибавка: '+sign(plan.hitPoints.maximumDelta)+' к максимуму.');
    if(plan.proficiency&&plan.proficiency.before!==plan.proficiency.after){
@@ -352,7 +362,12 @@ const SkazMulticlassAdvancement=(()=>{
    }
    if(plan.entry?.warnings.length)field(form,'Согласовано с мастером (необязательно)','checkbox',draft.agreed,value=>{draft.agreed=value;});
    navigation(2,()=>render('class'),()=>{
-    try{readHitPoints();}catch(error){reportError(error.message);return;}
+    try{readHitPoints();}catch(error){
+     hpInput?.setAttribute('aria-invalid','true');
+     reportError(error.message);
+     hpInput?.focus();
+     return;
+    }
     report('');
     render('spells');
    });
@@ -459,8 +474,11 @@ const SkazMulticlassAdvancement=(()=>{
   }
   function readHitPoints(){
    const point=Number(draft.hpValue);
-   if(draft.hpKind!=='fixed'&&(!Number.isInteger(point)||point<1||point>(draft.hpKind==='roll'?12:999))){
+   if(draft.hpKind!=='fixed'&&(!Number.isInteger(point)||point<1||point>(draft.hpKind==='roll'?12:maximumHitPoints))){
     throw Error('Укажи корректное значение хитов.');
+   }
+   if(draft.hpKind==='manual'&&point<minimumHitPoints()){
+    throw Error('Максимум не может быть меньше текущих хитов ('+current.multiclass.hp+').');
    }
    return draft.hpKind==='fixed'?{kind:'fixed'}:draft.hpKind==='roll'?{kind:'roll',value:point}:{kind:'manual',maximum:point};
   }
@@ -512,6 +530,11 @@ const SkazMulticlassAdvancement=(()=>{
     if(!alive())return;
     if(reply.plan.mode!=='review'&&!(hp.kind==='manual'&&manualHitPoints(reply.plan))){
      report(hint(reply.plan.reason));return;
+    }
+    if(hp.kind!=='manual'&&current.multiclass.maxHp+reply.plan.hitPoints.maximumDelta>maximumHitPoints){
+     render('changes');
+     reportError('Расчётный максимум выше '+maximumHitPoints+'. Укажи итоговый максимум вручную.');
+     return;
     }
     const previousMode=draft.choiceKind;
     const missing=reconcileFeatDraft(reply.plan);

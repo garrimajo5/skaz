@@ -386,3 +386,63 @@ test('review renders the server totals without counting unknown preparation as z
  assert.equal(writes[0].choice.increases.con,1);
  assert.equal(writes[0].choice.increases.wis,1);
 });
+
+test('manual hit point maximum keeps current hits and focuses the invalid field before continuing',async()=>{
+ const q=editorFixture(),writes=[];
+ const info={...entryShape,multiclass:{...entryShape.multiclass,hp:42,maxHp:62}};
+ q.mount(q.root,{info,transport:{
+  async multiclassPlan(){return {plan};},
+  async sendMulticlass(body){writes.push(JSON.parse(body));return {};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const field=label=>walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+ q.button('Далее →').onclick();await tick();
+ const method=field('Способ');
+ method.value='manual';method.emit('change');
+ const maximum=field('Новый максимум');
+ assert.equal(maximum.min,'42');
+ maximum.value='41';maximum.emit('input');
+ q.button('Далее →').onclick();
+ assert.equal(maximum.getAttribute('aria-invalid'),'true');
+ assert.equal(q.root.ownerDocument.activeElement,maximum);
+ assert.match(q.root.children[0].textContent,/меньше текущих хитов \(42\)/);
+ assert.equal(writes.length,0);
+ maximum.value='42';maximum.emit('input');
+ assert.equal(maximum.getAttribute('aria-invalid'),null);
+ q.button('Далее →').onclick();q.button('Далее →').onclick();
+ const reviewed=field('Остальные классовые эффекты сверены вручную');
+ reviewed.checked=true;reviewed.emit('input');
+ await q.button('Проверить повышение').onclick();
+ const text=walk(q.root).map(node=>node.textContent).join('\n');
+ assert.match(text,/Максимум хитов: 62 → 42\. Текущие: 42/);
+ await q.button('Подтвердить повышение').onclick();
+ assert.deepEqual(writes.map(write=>write.hitPoints),[{kind:'manual',maximum:42}]);
+});
+
+test('projected maximum above the storage limit returns to hit points without losing choices',async()=>{
+ const q=editorFixture(),writes=[];
+ const info={...entryShape,multiclass:{...entryShape.multiclass,maxHp:999}};
+ const available={...plan,featChoice:{}};
+ q.mount(q.root,{info,transport:{
+  async multiclassPlan(){return {plan:available};},
+  async sendMulticlass(body){writes.push(JSON.parse(body));return {};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const field=label=>walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+ const next=()=>q.button('Далее →').onclick();
+ next();await tick();next();next();
+ const method=field('Что получить');method.value='abilities';method.emit('change');
+ const intelligence=field('Интеллект');intelligence.value='2';intelligence.emit('input');
+ const reviewed=field('Остальные классовые эффекты сверены вручную');
+ reviewed.checked=true;reviewed.emit('input');
+ await q.button('Проверить повышение').onclick();
+ assert.ok(field('Способ'));
+ assert.match(q.root.children[0].textContent,/Расчётный максимум выше 999/);
+ assert.equal(q.button('Подтвердить повышение'),undefined);
+ assert.equal(writes.length,0);
+ const hitMethod=field('Способ');hitMethod.value='manual';hitMethod.emit('change');
+ assert.equal(field('Новый максимум').value,'999');
+ next();next();
+ assert.equal(field('Интеллект').value,'2');
+ await q.button('Проверить повышение').onclick();
+ await q.button('Подтвердить повышение').onclick();
+ assert.deepEqual(writes.map(write=>write.hitPoints),[{kind:'manual',maximum:999}]);
+});

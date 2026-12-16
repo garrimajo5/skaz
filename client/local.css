@@ -378,6 +378,21 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 }
 #class-advancement-host .advancement-wizard-nav > span { text-align: center; color: var(--muted); }
 #class-advancement-host .advancement-manual-link { margin-block-start: 6px; }
+@media (min-width: 701px) and (max-width: 960px) {
+ #dialog[data-class-advancement="multiclass"] .advancement-steps {
+  grid-template-columns: minmax(0,0.84fr) minmax(0,1.08fr) minmax(0,1.08fr) minmax(0,1.45fr) minmax(0,0.7fr);
+  gap: 4px;
+ }
+ #dialog[data-class-advancement="multiclass"] .advancement-steps > li {
+  gap: 5px;
+  padding-inline: 5px;
+  font-size: 0.78rem;
+ }
+ #dialog[data-class-advancement="multiclass"] .advancement-steps > li::before {
+  flex-basis: 24px;
+  height: 24px;
+ }
+}
 @media (max-width: 700px) {
  #class-advancement-host .advancement-class-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
  #dialog[data-class-advancement="multiclass"] .advancement-steps {
