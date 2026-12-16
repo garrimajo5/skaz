@@ -107,7 +107,7 @@ const SkazClassAdvancementShell=(()=>{
     info,transport:{classes:()=>transport.classes(),multiclassPlan:(...args)=>transport.multiclassPlan(...args),
      sendMulticlass:(...args)=>sendReceipt(()=>transport.sendMulticlass(...args))},
     onStep:showStep,isCurrent:()=>!closed&&currentScope(),
-    onManual:()=>SkazCharacterSheet.edit({focusLevel:true}),
+    onManual:manualAvailable()?()=>SkazCharacterSheet.edit({focusLevel:true}):null,
     onSingle:()=>{
      editor?.destroy();
      editor=null;

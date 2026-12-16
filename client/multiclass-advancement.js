@@ -167,7 +167,7 @@ const SkazMulticlassAdvancement=(()=>{
     }
     const actions=controls();
     if(onSingle&&!current.automaticRestriction)action(actions,'К обычному повышению',onSingle);
-    action(actions,'Изменить уровни вручную',onManual);
+    if(onManual)action(actions,'Изменить уровни вручную',onManual);
     return title;
    }
    const picker=el(body,'select');
@@ -205,7 +205,7 @@ const SkazMulticlassAdvancement=(()=>{
     void loadPlan();
    },true);
    if(onSingle&&!data.canRaise&&!current.automaticRestriction)action(actions,'Повысить текущий класс',onSingle);
-   action(actions,'Изменить уровни вручную',onManual);
+   if(onManual)action(actions,'Изменить уровни вручную',onManual);
    return title;
   }
   function checkPrerequisites(entry){
@@ -252,7 +252,7 @@ const SkazMulticlassAdvancement=(()=>{
    if(plan.mode==='manual'&&!manualHitPoints(plan)){
     const row=controls();
     action(row,'К выбору класса',()=>render('class'));
-    action(row,'Изменить уровни вручную',onManual,true);
+    if(onManual)action(row,'Изменить уровни вручную',onManual,true);
     return title;
    }
    const form=el(body,'section');
@@ -456,27 +456,43 @@ const SkazMulticlassAdvancement=(()=>{
     }
    }
   }
-  function fail(error){
+  function fail(error,writeRejected=false){
    report(error.message);
-   if(error.status!==409||error.notApplied===false)return;
+   const uncertain=unconfirmed;
+   if(!writeRejected&&error.status!==409)return;
    checked=null;
    body.replaceChildren();
-   const title=heading('Герой изменился');
+   const title=heading(uncertain?'Сверь сохранённый уровень':error.status===409?'Герой изменился':'Сохранение отклонено');
+   if(uncertain)report(error.message+' Результат первой записи пока неизвестен.');
    action(controls(),'Обновить план',async()=>{
+    if(busy||!alive())return;
+    busy=true;
+    lock();
     report('Загружаю героя…');
+    let fresh;
     try{
-     current=await transport.classes();
-     if(!alive())return;
-     if(!current.multiclass)throw Error('Мультиклассовое повышение сейчас недоступно.');
-     if(target&&(target.kind==='enter'||current.multiclass.rows.some(row=>row.key===target.classKey)))await loadPlan();
-     else{checked=null;render('class');}
+     fresh=await transport.classes();
+     if(!fresh.multiclass)throw Error('Мультиклассовое повышение сейчас недоступно.');
     }catch(error){if(alive())report(error.message);}
+    finally{busy=false;if(alive())lock(false);}
+    if(!fresh?.multiclass||!alive())return;
+    const previous=current.multiclass.rows.find(row=>row.key===target?.classKey);
+    const sameStep=target?.kind==='enter'?!fresh.multiclass.rows.some(row=>row.classId===target.classId):
+     previous&&fresh.multiclass.rows.some(row=>row.key===previous.key&&row.level===previous.level);
+    current=fresh;
+    unconfirmed=false;
+    if(!uncertain&&sameStep){await loadPlan();return;}
+    target=null;
+    draft=null;
+    plan=null;
+    report('Уровни сверены. Выбери следующий шаг.');
+    render('class');
    },true);
-   action(controls(),'Изменить уровни вручную',onManual);
+   if(!uncertain&&onManual)action(controls(),'Изменить уровни вручную',onManual);
    title.focus();
   }
   async function send(kind,payload){
-   if(busy||!alive())return;
+   if(busy||!alive()||(unconfirmed&&!pending))return;
    pending??={kind,body:JSON.stringify({version:1,mutationId:crypto.randomUUID(),expectedRevision:current.multiclass.revision,
     characterId:current.multiclass.characterId,...payload})};
    busy=true;
@@ -494,7 +510,7 @@ const SkazMulticlassAdvancement=(()=>{
     }
    }catch(error){
     if(!alive())return;
-    if(error.notApplied===true){pending=null;unconfirmed=false;fail(error);}
+    if(error.notApplied===true){pending=null;fail(error,true);}
     else if(pending){
      unconfirmed=true;
      body.replaceChildren();

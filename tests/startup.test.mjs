@@ -82,6 +82,9 @@ test('only explicitly prepared individual startup passes, and revoked grants imm
  const withMulticlass=startupOptions({database,mode:'individual',origin:'https://example.test',classAdvancement:'1',multiclassAdvancement:'1'});
  assert.equal(withMulticlass.multiclassRead,true);
  assert.equal(withMulticlass.multiclassWrites,true);
+ const readMulticlass=startupOptions({database,mode:'individual',origin:'https://example.test',classAdvancement:'1',multiclassAdvancement:'read'});
+ assert.equal(readMulticlass.multiclassRead,true);
+ assert.equal(readMulticlass.multiclassWrites,false);
  assert.throws(()=>startupOptions({database,classAdvancement:'1',multiclassAdvancement:'1'}),/SKAZ_MULTICLASS_ADVANCEMENT/);
  assert.throws(()=>startupOptions({database,mode:'individual',origin:'https://example.test',multiclassAdvancement:'1'}),/SKAZ_MULTICLASS_ADVANCEMENT/);
  const inspection=new DatabaseSync(database,{readOnly:true});
