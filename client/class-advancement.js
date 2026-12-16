@@ -148,14 +148,19 @@ el('p','Подтверждается прежний покровитель Ис�
   const help=el('div',undefined,featPanel);
   const updateList=()=>{
    const active=feat.value,rank=SkazCatalogSearch.createSearchRank(search.value);
-   const matches=options.filter(option=>Number.isFinite(rank(option)));
+   const matches=options.map(option=>({option,score:rank(option)}))
+    .filter(({score})=>Number.isFinite(score))
+    .sort((left,right)=>left.score-right.score)
+    .map(({option})=>option);
    const retained=matches.some(option=>option.id===active)?undefined:options.find(option=>option.id===active);
    const status='Найдено: '+matches.length;
    if(searchStatus.textContent!==status)searchStatus.textContent=status;
    feat.replaceChildren();
    el('option',matches.length||retained?'Выбери черту…':'По этому запросу черт нет',feat).value='';
-   for(const option of retained?[retained,...matches]:matches)
-    el('option',option.name.ru+' / '+option.name.en,feat).value=option.id;
+   for(const option of retained?[retained,...matches]:matches){
+    const label=(option===retained?'Вне поиска · ':'')+option.name.ru+' / '+option.name.en;
+    el('option',label,feat).value=option.id;
+   }
    feat.value=active;
   };
   const updateDetails=()=>{
