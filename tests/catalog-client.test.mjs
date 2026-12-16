@@ -805,6 +805,26 @@ test('reference fetch failure keeps a return action and ordinary catalog cards r
  h.submit('');respond(h.requests[1],{entries:[{...entry,id:'test:item',kind:'item'}],total:1});respond(h.requests[2],coverage);await settle();h.detail();assert.match(h.dialog(),/catalog-add-inventory/);
 });
 
+test('a saved feat uses the verified reader with sheet-specific success and failure returns',async()=>{
+ const h=harness();let returned=0;
+ const options={feat:true,focusReturn:{}};
+ const feat={...entry,id:'test:feat',kind:'mechanic',links:[],mechanic:{category:'feat',effects:[]}};
+ const opening=h.openReference(feat.id,()=>returned++,()=>true,options);
+ assert.match(h.dialog(),/Правила черты/);
+ assert.match(h.dialog(),/К листу персонажа/);
+ assert.match(h.requests[0].url,/[?&]reviewed=1(?:&|$)/);
+ respond(h.requests[0],{entry:feat,related:[]});await opening;
+ assert.match(h.dialog(),/К листу персонажа/);
+ assert.doesNotMatch(h.dialog(),/catalog-add-(?:spell|inventory)/);
+ h.click('catalog-reference-back');assert.equal(returned,1);
+ const missing=h.openReference(feat.id,()=>returned++,()=>true,options);
+ h.focusId('catalog-reference-back');
+ h.requests[1].reject(new Error('offline'));await missing;
+ assert.match(h.dialog(),/Черта остаётся в листе/);
+ assert.ok(h.movement.some(([type,id])=>type==='focus-id'&&id==='catalog-reference-back'));
+ h.click('catalog-reference-back');assert.equal(returned,2);
+});
+
 test('return from a stale reference closes the reader without reopening its former context',()=>{
  const h=harness();
  let valid=true,returned=0;

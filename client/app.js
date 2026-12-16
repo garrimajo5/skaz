@@ -73,8 +73,14 @@ function heroView(){
   sheet?'Статистики шаблона: настрой их под свой класс':'Характеристики шаблона барда 5 уровня';
  const overview=SkazCharacterSheet.overview(stats,sheet,SkazStorage.classSaveBenefits?.(),statsNote);
  const feats=SkazStorage.classFeats?.()||[];
+ const featRows=feats.map(feat=>{
+  const name=esc(feat.name);
+  const meta=' · уровень класса '+Number(feat.classLevel)+(feat.agreedWithGm?' · согласовано с мастером':'');
+  if(!feat.catalogId)return '<li><strong>'+name+'</strong>'+meta+'</li>';
+  return '<li><button type="button" class="text-button" data-feat-reference="'+esc(feat.catalogId)+'" aria-label="Правила черты: '+name+'"><strong>'+name+'</strong><span>'+meta+'</span></button></li>';
+ }).join('');
  const lower=`<div class="hero-collection">
-  ${feats.length?`<section class="panel hero-feats"><h2>Черты</h2><ul>${feats.map(feat=>`<li><strong>${esc(feat.name)}</strong> · уровень класса ${Number(feat.classLevel)}${feat.agreedWithGm?' · согласовано с мастером':''}</li>`).join('')}</ul></section>`:''}
+  ${featRows?`<section class="panel hero-feats"><h2>Черты</h2><ul>${featRows}</ul></section>`:''}
   ${sheet?SkazCharacterSheet.view(sheet):''}
   <section class="panel hero-inventory">
    <div class="panel-title"><h2>Инвентарь и кошелёк</h2><button data-page="inventory">Открыть инвентарь <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></div>
@@ -1373,6 +1379,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
   else view.showExhausted=!view.showExhausted;
   syncQuickResourceView();
   scheduleWorkspaceNotice();
+  return;
+ }
+ if(b.dataset.featReference&&page==='hero'){
+  const context=SkazStorage.contextKey();
+  const valid=()=>page==='hero'&&b.isConnected&&context===SkazStorage.contextKey();
+  void SkazCatalog.openReference(b.dataset.featReference,closeModal,valid,{feat:true,focusReturn:b});
   return;
  }
  if(b.id==='workspace-hero-link'){

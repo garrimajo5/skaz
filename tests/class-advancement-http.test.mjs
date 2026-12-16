@@ -153,6 +153,30 @@ test('preview and apply reject a different edition of the same installed feat wi
  assert.equal(f.store.read().revision,result.revision);
 });
 
+test('verified catalog lookup keeps an installed feat readable and rejects altered same-ID text', async t=>{
+ const f=await fixture(t,{featWrites:true});
+ const candidate=reviewedFeatReferences().find(entry=>entry.id==='legacy:2014:mechanic:feat-grappler');
+ const id=new URLSearchParams({id:candidate.id});
+ const route='/api/catalog/entry?'+id;
+ const before=f.store.read();
+ assert.equal((await f.request(route+'&reviewed=1')).status,404);
+ f.store.catalog.installBundled({version:f.store.catalog.previewBundled().version});
+ f.store.catalog.importEntries({schemaVersion:1,entries:[candidate]},{apply:true,withBundledLinks:true});
+ const checked=await f.request(route+'&includeMaterials=1&reviewed=1');
+ assert.equal(checked.status,200);
+ assert.equal((await checked.json()).entry.text,candidate.text);
+ assert.equal((await f.request(route+'&reviewed=0')).status,400);
+ assert.equal((await f.request(route+'&reviewed=1&reviewed=1')).status,400);
+ assert.deepEqual(f.store.read(),before);
+
+ const unprotected=openStore(':memory:');
+ t.after(()=>unprotected.close());
+ const edited={...candidate,text:'Личное толкование',links:[]};
+ unprotected.catalog.importEntries({schemaVersion:1,entries:[edited]},{apply:true});
+ assert.equal(unprotected.catalog.lookup(id).entry.text,edited.text);
+ assert.throws(()=>unprotected.catalog.lookup(new URLSearchParams({id:candidate.id,reviewed:'1'})),{status:404});
+});
+
 test('invalid hit rolls identify the field without changing the saved character',async t=>{
  const f=await fixture(t);
  const {plan,hitDie}=await (await f.request(prefix+'plan?classId=fighter')).json();
