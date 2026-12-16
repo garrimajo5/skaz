@@ -520,6 +520,7 @@ const SkazMulticlassAdvancement=(()=>{
      render('abilities');
      return;
     }
+    plan={...plan,featOptions:reply.plan.featOptions};
     checked={...changes,plan:reply.plan};
     report('');
     render('review');

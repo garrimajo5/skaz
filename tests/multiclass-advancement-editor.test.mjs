@@ -290,3 +290,45 @@ for(const race of ['reopen','review'])test('an unavailable reviewed feat clears 
  assert.equal(field('Согласовано с мастером (необязательно)').checked,false);
  assert.equal(field('Черта'),undefined);
 });
+
+test('a manual review refreshes the unselected catalogue without changing the manual approval',async()=>{
+ const q=editorFixture(),writes=[];
+ const available={...plan,featChoice:{},featOptions:[
+  {id:'alert',name:{ru:'Бдительный',en:'Alert'},warnings:[]},
+  {id:'fighting-initiate',name:{ru:'Посвящённый в боевое искусство',en:'Fighting Initiate'},warnings:[]},
+ ]};
+ let reads=0;
+ q.mount(q.root,{info:entryShape,transport:{
+  multiclassPlan:async()=>({plan:++reads===1?available:{...available,featOptions:available.featOptions.slice(1)}}),
+  sendMulticlass:async body=>{writes.push(JSON.parse(body));return {};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const next=()=>q.button('Далее →').onclick();
+ const back=()=>q.button('Назад').onclick();
+ const field=label=>walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+ const input=(label,value,event)=>{
+  const control=field(label);
+  if(typeof value==='boolean')control.checked=value;
+  else control.value=value;
+  control.emit(event);
+ };
+ next();await tick();
+ next();next();
+ input('Что получить','feat','change');
+ input('Черта','alert','change');
+ input('Согласовано с мастером (необязательно)',true,'input');
+ input('Что получить','manual-feat','change');
+ input('Название черты','Хранитель моста','input');
+ input('Согласовано с мастером (необязательно)',true,'input');
+ input('Остальные классовые эффекты сверены вручную',true,'input');
+ await q.button('Проверить повышение').onclick();
+ back();
+ input('Что получить','feat','change');
+ assert.deepEqual(field('Черта').children.map(option=>option.value),['','fighting-initiate']);
+ assert.equal(field('Согласовано с мастером (необязательно)').checked,false);
+ input('Что получить','manual-feat','change');
+ assert.equal(field('Название черты').value,'Хранитель моста');
+ assert.equal(field('Согласовано с мастером (необязательно)').checked,true);
+ await q.button('Проверить повышение').onclick();
+ await q.button('Подтвердить повышение').onclick();
+ assert.deepEqual(writes.map(write=>write.choice.feat),[{name:'Хранитель моста',agreedWithGm:true}]);
+});
