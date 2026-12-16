@@ -968,3 +968,29 @@ test('review failure appears immediately before the button and edit clears it',a
  await q.button('Подтвердить повышение').onclick();
  assert.equal(writes.length,1);
 });
+for(const failure of [false,true]){
+ test('a late '+(failure?'conflict':'review')+' does not take focus outside the wizard body',async()=>{
+  const q=editorFixture();
+  let reads=0,deliver;
+  q.mount(q.root,{info:entryShape,transport:{
+   multiclassPlan:async()=>{
+    if(++reads===1)return {plan};
+    return new Promise((resolve,reject)=>{deliver=()=>failure
+     ?reject(Object.assign(Error('Лист обновился'),{status:409})):resolve({plan});});
+   },
+  },onStep(){},onAccepted(){},isCurrent:()=>true});
+  q.choose('raise:review-fighter');
+  q.button('Далее →').onclick();await tick();
+  q.button('Далее →').onclick();q.button('Далее →').onclick();
+  const checkbox=walk(q.root).find(node=>node.getAttribute('aria-label')==='Остальные классовые эффекты сверены вручную');
+  checkbox.checked=true;checkbox.emit('input');
+  const button=q.button('Проверить повышение');
+  button.focus();
+  const request=button.onclick();
+  const outside=q.root.ownerDocument.createElement('button');
+  outside.focus();
+  deliver();await request;
+  assert.equal(q.root.ownerDocument.activeElement,outside);
+  assert.ok(q.button(failure?'Обновить план':'Подтвердить повышение'));
+ });
+}

@@ -149,6 +149,7 @@ const SkazMulticlassAdvancement=(()=>{
   const minimumHitPoints=()=>Math.max(1,current.multiclass.hp);
   const maximumHitRoll=()=>plan.hitDie??12;
   const alive=()=>!closed&&isCurrent();
+  const ownsFocus=()=>document.activeElement===document.body||body.contains(document.activeElement);
   const report=text=>{status.textContent=text;};
   const heading=text=>{
    const node=el(body,'h3',text);
@@ -628,7 +629,7 @@ const SkazMulticlassAdvancement=(()=>{
      report('');
      problem.hidden=false;
      problem.textContent=message;
-     if(document.activeElement===document.body||body.contains(document.activeElement)){
+     if(ownsFocus()){
       problem.focus({preventScroll:true});
       problem.scrollIntoView?.({block:'center',inline:'nearest',behavior:'instant'});
      }
@@ -750,6 +751,7 @@ const SkazMulticlassAdvancement=(()=>{
    if(busy||!alive())return;
    let changes;
    try{changes=requestChanges();}catch(error){showProblem(error.message);return;}
+   const origin={node:document.activeElement};
    busy=true;
    lock();
    report('Проверяю итог…');
@@ -761,8 +763,9 @@ const SkazMulticlassAdvancement=(()=>{
      showProblem(hint(reply.plan.reason));return;
     }
     if(hp.kind!=='manual'&&current.multiclass.maxHp+reply.plan.hitPoints.maximumDelta>maximumHitPoints){
-     render('changes');
-     reportError('Расчётный максимум выше '+maximumHitPoints+'. Укажи итоговый максимум вручную.');
+     render('changes',origin);
+     const message='Расчётный максимум выше '+maximumHitPoints+'. Укажи итоговый максимум вручную.';
+     if(ownsFocus())reportError(message);else report(message);
      return;
     }
     const previousMode=draft.choiceKind;
@@ -777,15 +780,15 @@ const SkazMulticlassAdvancement=(()=>{
      checked=null;
      const featNotice=featChanged?(missing?missingFeatMessage:'Варианты на этой ступени изменились. Сверь выбор снова.'):'';
      report([featNotice,missingSpells?missingSpellMessage:''].filter(Boolean).join(' '));
-     render(missingSpells?'spells':'abilities');
+     render(missingSpells?'spells':'abilities',origin);
      return;
     }
     checked={...changes,plan:reply.plan};
     report('');
-    render('review');
+    render('review',origin);
    }catch(error){
     if(alive()){
-     if(error.status===409)fail(error);
+     if(error.status===409)fail(error,false,{preserveFocus:!ownsFocus()});
      else showProblem(error.message);
     }
    }finally{busy=false;if(alive())lock(false);}
