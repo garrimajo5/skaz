@@ -8,6 +8,7 @@ import {multiclassSpellSources} from './multiclass-spell-sources.mjs';
 import {bardMagicalSecretOrigin} from './class-bard-lore.mjs';
 import {currentBookInvocation} from './multiclass-pact-rituals.mjs';
 import {currentArcanumChoices} from './multiclass-arcanum.mjs';
+import {fiendSpellOptions} from './class-fiend.mjs';
 
 const supportedClasses=new Set(['artificer','bard','cleric','druid','fighter','ranger','rogue','sorcerer','warlock','wizard']);
 const thirdCasterSchools={
@@ -300,15 +301,23 @@ function classSpellIds(snapshot,graph,classId,classKey){
  return ids;
 }
 
+function confirmedFiendOptions(snapshot,graph,{classId,classKey,level}){
+ const legacy=snapshot.advancement;
+ if(classId!=='warlock'||!classKey||legacy?.subclass?.id!=='warlock-fiend'||
+   legacyClassRow(legacy,graph)?.key!==classKey)return [];
+ return fiendSpellOptions(level,'known-spells').filter(option=>option.expandedSource);
+}
+
 /** Verified list and character ownership are independent: another class may already own the card. */
 export function projectClassLearningOptions(snapshot,graph,plan,lookup,catalog){
  const {classId,classKey,classLevel,spellChoices}=plan;
  const own=classSpellIds(snapshot,graph,classId,classKey);
  const saved=new Map(snapshot.spellbook.map(row=>[row.catalogId,row.entry]));
- return spellChoices.learning.map(rule=>projectOptions(classId,classLevel.after,rule,own,saved,lookup,catalog));
+ const fiendOptions=confirmedFiendOptions(snapshot,graph,{classId,classKey,level:classLevel.after});
+ return spellChoices.learning.map(rule=>projectOptions(classId,classLevel.after,rule,own,saved,lookup,catalog,fiendOptions));
 }
 
-function projectOptions(classId,levelAfter,rule,own,saved,lookup,{expandedArchetypeCatalog,expandedBaseClassCatalog}={}){
+function projectOptions(classId,levelAfter,rule,own,saved,lookup,{expandedArchetypeCatalog,expandedBaseClassCatalog}={},fiendOptions=[]){
  const options=[];
  let missing=0;
  const archetype=isThirdCaster(classId);
@@ -320,12 +329,16 @@ function projectOptions(classId,levelAfter,rule,own,saved,lookup,{expandedArchet
    ? reviewedBaseClassCantripIds(classId).map(spellId=>({spellId,level:0}))
    : spellChoiceOptions(spellListClass(classId),levelAfter,rule.kind===unrestrictedKind?'known-spells':rule.kind);
  const restrictSchool=archetype&&rule.kind==='known-spells';
- for(const {spellId,level,school} of list){
+ const available=new Map(list.map(row=>[row.spellId,row]));
+ if(!cantrip)for(const option of fiendOptions){
+  if(!available.has(option.spellId))available.set(option.spellId,option);
+ }
+ for(const {spellId,level,school,expandedSource} of available.values()){
   if((level===0)!==cantrip||level>rule.maximumCircle||own.has(spellId)&&spellId!==rule.requiredSpellId||
     restrictSchool&&expanded&&archetypeSchoolWarning(classId,school,'restricted'))continue;
   const source=saved.get(spellId)??lookup(spellId);
   if(source?.id!==spellId||source.kind!=='spell'||source.spell?.level!==level||
-    expanded&&source.spell.school!==school||!isReviewedCatalogEntry(source)){
+    expanded&&!expandedSource&&source.spell.school!==school||!isReviewedCatalogEntry(source)){
    missing++;
    continue;
   }
@@ -363,7 +376,8 @@ export function projectClassReplacementOptions(snapshot,graph,plan,lookup,catalo
   return {catalogId,sourceKey,level:card.spell.level,name:{ru:card.name.ru,en:card.name.en},
    ...(isThirdCaster(classId)?{schoolScope:thirdCasterOriginScope(graph,classKey,snapshot.characterSheet.level,{catalogId,sourceKey})}:{})};
  });
- return {...projectOptions(classId,classLevel.after,spellChoices.replacement,own,saved,lookup,catalog),fromOptions};
+ const fiendOptions=confirmedFiendOptions(snapshot,graph,{classId,classKey,level:classLevel.after});
+ return {...projectOptions(classId,classLevel.after,spellChoices.replacement,own,saved,lookup,catalog,fiendOptions),fromOptions};
 }
 
 function readClassSpellSelections(value){
@@ -415,12 +429,12 @@ export function archetypeSchoolWarning(classId,school,origin){
  return origin==='unconfirmed'?'archetype-school-origin-unconfirmed':'outside-archetype-schools';
 }
 
-function studyCardWarnings(classId,to,kind,{catalogId,level,reviewed,school},subclassId,schoolScope){
+function studyCardWarnings(classId,to,kind,{catalogId,level,reviewed,school},subclassId,schoolScope,fiendSpell=false){
  if(!reviewed)return ['spell-card-unconfirmed'];
  const warnings=[];
  if((level===0)!==isCantripChoice(kind))warnings.push('different-spell-kind');
  const listWarning=classLearningListWarning(classId,catalogId);
- if(listWarning)warnings.push(listWarning);
+ if(listWarning&&!fiendSpell)warnings.push(listWarning);
  if(!isCantripChoice(kind)&&level>ownLearningCircle(classId,to,subclassId))warnings.push('above-own-class-circle');
  if(level>0&&!isCantripChoice(kind)&&kind!==unrestrictedKind){
   const warning=archetypeSchoolWarning(classId,school,schoolScope??'restricted');
@@ -438,6 +452,8 @@ export function prepareClassLearning({current,graph,classId,event,selection={},r
  // The v22 cantrip-only command remains valid. The leveled spell groups are recorded when requested.
  const withSchoolLearning=Object.hasOwn(selection,'known-spells')||Object.hasOwn(selection,unrestrictedKind);
  const rules=rulesForEvent(classId,event,subclassId,withSchoolLearning);
+ const fiendIds=new Set(confirmedFiendOptions(current,graph,{classId,classKey:event.classKey,level:event.classAfter})
+  .map(({spellId})=>spellId));
  if(!thirdCaster&&Object.hasOwn(selection,unrestrictedKind)){
   throw new AppError(422,'Выбор без ограничения школы относится к этим архетипам');
  }
@@ -476,7 +492,7 @@ export function prepareClassLearning({current,graph,classId,event,selection={},r
    const school=reviewed?card.spell.school:null;
    const facts={catalogId,level,reviewed,...(thirdCaster&&!isCantripChoice(kind)?{school}:{})};
    const warnings=[...(own.has(catalogId)&&catalogId!==rule?.requiredSpellId?['already-known']:[]),
-    ...studyCardWarnings(classId,event.classAfter,kind,facts,subclassId,schoolScope)];
+    ...studyCardWarnings(classId,event.classAfter,kind,facts,subclassId,schoolScope,fiendIds.has(catalogId))];
    const sourceKey=existing?.sourceKey??classLearnedSourceKey(event.key);
    if(!existing){
     if(graph.spells.some(source=>source.catalogId===catalogId&&source.sourceKey===sourceKey)){
