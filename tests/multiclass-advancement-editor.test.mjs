@@ -417,7 +417,9 @@ test('manual hit point maximum keeps current hits and focuses the invalid field 
  q.button('Далее →').onclick();
  assert.equal(maximum.getAttribute('aria-invalid'),'true');
  assert.equal(q.root.ownerDocument.activeElement,maximum);
- assert.match(q.root.children[0].textContent,/меньше текущих хитов \(42\)/);
+ const problem=walk(q.root).find(node=>node.id==='advancement-hit-points-problem');
+ assert.match(problem.textContent,/меньше текущих хитов \(42\)/);
+ assert.equal(problem.hidden,false);
  assert.equal(writes.length,0);
  maximum.value='42';maximum.emit('input');
  assert.equal(maximum.getAttribute('aria-invalid'),null);
@@ -576,7 +578,9 @@ test('the hit points step uses the quoted class die and forwards only a valid ro
   next();
   assert.equal(result.getAttribute('aria-invalid'),'true');
   assert.equal(q.root.ownerDocument.activeElement,result);
-  assert.match(q.root.children[0].textContent,/от 1 до 8/);
+  const problem=walk(q.root).find(node=>node.id==='advancement-hit-points-problem');
+  assert.match(problem.textContent,/от 1 до 8/);
+  assert.equal(result.getAttribute('aria-describedby'),problem.id);
  }
  assert.deepEqual(quotes,[undefined]);
  assert.equal(writes.length,0);
