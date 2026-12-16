@@ -248,6 +248,7 @@ el('p','Подтверждается прежний покровитель Ис�
   function setStep(next){
    if(step===next)return;
    step=next;
+   form.hidden=step==='review';
    onStep(step);
   }
   const status=el('p','Загружаю героя…',root);status.setAttribute('role','status');status.setAttribute('aria-live','polite');
@@ -331,7 +332,16 @@ el('p','Подтверждается прежний покровитель Ис�
     goToChoice.hidden=false;
    }
   }
-  function invalidate(){if(candidate&&!running&&!pending)status.textContent='Выбор изменён. Проверь итог ещё раз перед сохранением.';candidate=null;apply.hidden=true;clearActionError();clearSummary();setStep('changes');}
+  function invalidate(){
+   const canCheckAgain=step==='review'&&!running&&!pending;
+   if(candidate&&!running&&!pending)status.textContent='Выбор изменён. Проверь итог ещё раз перед сохранением.';
+   candidate=null;
+   apply.hidden=true;
+   clearActionError();
+   clearSummary();
+   setStep('changes');
+   if(canCheckAgain)check.hidden=false;
+  }
   edit.onclick=()=>{
    if(running||pending||closed||candidate===null)return;
    const origin=document.activeElement;
@@ -692,6 +702,7 @@ el('p','Подтверждается прежний покровитель Ис�
      candidate=command;
      apply.hidden=false;
      edit.hidden=false;
+     check.hidden=true;
      setStep('review');
      check.className='';
      status.textContent='Итог проверен. Подтверди повышение.';
