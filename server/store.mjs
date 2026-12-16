@@ -62,7 +62,7 @@ import path from 'node:path';
 import { createHash } from 'node:crypto';
 import { AppError, seed, validateState } from './state.mjs';
 import CoinWallet from '../client/coin-wallet.js';
-import { createCatalog, isKnownBundledUpgrade,isReviewedCatalogEntry } from './catalog.mjs';
+import { createCatalog, isKnownBundledUpgrade, isReviewedCatalogEntry, reviewedCatalogClosure } from './catalog.mjs';
 import { validateChargeCommand, changeCharges, setupInventory, validateInventoryQuantity, readInventory, addInventory, removeInventory, validateInventoryUndo, undoInventory, requiresChargeV15, hasChargeV15Data } from './inventory.mjs';
 import { setupSessions, validateSession, startSession, listSessions, readSession } from './sessions.mjs';
 import { migrateEntities, readEntities, writeEntities, joinState, contextIds, createGame, selectGame, listGames } from './entities.mjs';
@@ -299,8 +299,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       if (version === 2 && spellbook.length) throw new AppError(409, 'Список заклинаний требует экспорт v3 или SQLite backup');
       const entries = new Map();
       const snapshots=new Map([...inventory,...spellbook].map(item=>[item.catalogId,item.entry]));
-      const pending = [...snapshots.keys(), ...(classGraph?multiclassCatalogRoots(classGraph):[])];
       const lookup = db.prepare('SELECT entry_json FROM catalog_entries WHERE id=?');
+      const pending = [...snapshots.keys(), ...(classGraph?multiclassCatalogRoots(classGraph,current.advancement):[])];
       while (pending.length) {
         const id = pending.pop();
         if (entries.has(id)) continue;
@@ -312,6 +312,20 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         const entry=snapshot||installed;
         entries.set(id, entry);
         pending.push(...(entry.links || []));
+      }
+      const featRoots = new Set((current.classFeats ?? []).map(feat => feat.catalogId).filter(Boolean));
+      function lookupExportCard(id) {
+        if (entries.has(id)) return entries.get(id);
+        const row = lookup.get(id);
+        return row ? JSON.parse(row.entry_json) : null;
+      }
+      for (const id of featRoots) {
+        const bundle = reviewedCatalogClosure(id, lookupExportCard);
+        if (!bundle) {
+          if (entries.has(id)) throw new AppError(409, 'Связанная карточка приобретённой черты не прошла проверку: ' + id);
+          continue;
+        }
+        for (const [entryId, entry] of bundle) entries.set(entryId, entry);
       }
       const result = {
         app: 'skaz-active', schemaVersion: version, ruleset: '5e-2014', scope: 'active-game',

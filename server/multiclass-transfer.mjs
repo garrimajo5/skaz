@@ -1,7 +1,7 @@
 import {isDeepStrictEqual} from 'node:util';
 import { AppError } from './state.mjs';
 import { isReviewedCatalogEntry } from './catalog.mjs';
-import { validateTransfer } from './transfer.mjs';
+import { validateTransfer, validateTransferredFeatCards } from './transfer.mjs';
 import { recognizedSheetClass } from './class-progression.mjs';
 import { validateFeatOrigin } from './class-feats.mjs';
 import {confirmedSubclassLevel,usesArtificerSpecialty,usesArtificerSpecialtyStep,validateArtificerSpecialtyChoice} from './multiclass-subclasses.mjs';
@@ -9,7 +9,7 @@ import {isSpecialtySpellOrigin,specialtySourceIdentity,specialtySpellThreshold,u
  validateSpecialtySpellReview} from './class-artificer-specialty-spells.mjs';
 import { validateSlotBindings } from './multiclass-profile-store.mjs';
 import { validateAdvancementSnapshot } from './class-advancement.mjs';
-import { firstReviewedEntry,isLegacyClassSplit,sheetForLegacyEvidence,validateLegacyEvidence } from './multiclass-legacy-evidence.mjs';
+import { firstReviewedEntry,isLegacyClassSplit,mirroredLegacyFeatEvents,sheetForLegacyEvidence,validateLegacyEvidence } from './multiclass-legacy-evidence.mjs';
 import { readEntrySelections,recordEntryTraining } from './multiclass-entry.mjs';
 import { normalizeMulticlassSpellAgreements,usesArchetypeSchoolAgreements,usesArchetypeSourceAgreements,usesSpellListAgreements,usesWarlockListAgreements } from './multiclass-spell-settings.mjs';
 import { normalizeArcaneRecoveryHistory } from './multiclass-arcane-recovery.mjs';
@@ -254,8 +254,9 @@ function validateEventReviews(graph,withEntry,withLearning,withClassLearning) {
  }
 }
 
-function validateDraftCatalog(graph, entries, spellbook) {
+function validateDraftCatalog(graph, entries, spellbook, legacyLedger) {
  const byId=new Map(entries.map(entry=>[entry.id,entry]));
+ const optionalFeatEvents=mirroredLegacyFeatEvents(graph,legacyLedger);
  const owned=new Set(spellbook.map(row=>row.catalogId));
  for(const {review} of graph.eventReviews??[]){
   for(const {choices} of review.classLearning??[]){
@@ -268,9 +269,10 @@ function validateDraftCatalog(graph, entries, spellbook) {
    }
   }
  }
- for(const {origin:{catalogId}} of graph.feats){
+ for(const {eventKey,origin:{catalogId}} of graph.feats){
   if(catalogId===undefined)continue;
   const entry=byId.get(catalogId);
+  if(!entry&&optionalFeatEvents.has(eventKey))continue;
   if(entry?.mechanic?.category!=='feat'||!isReviewedCatalogEntry(entry))throw new Error('Missing or changed reviewed feat card');
  }
  for(const row of graph.spells){
@@ -563,7 +565,6 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
  }
  if(!graph.classes.length&&graph.firstClassKey===null&&!graph.slotBindings?.length)
   throw new Error('No structured class history to transfer');
- validateDraftCatalog(graph,game.entries,game.spellbook);
  const splits=graph.events.filter(isLegacyClassSplit);
  if(withLegacyLedger) {
   if(game.advancement||!graph.legacyLedger||splits.length!==1||firstReviewedEntry(graph)!==splits[0]) {
@@ -572,16 +573,20 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
   const sheet=sheetForLegacyEvidence(graph.legacyLedger,game.characterSheet,graph);
   const entries=new Map(game.entries.map(entry=>[entry.id,entry]));
   graph.legacyLedger=validateAdvancementSnapshot(graph.legacyLedger,sheet,game.characterStats,game.spellbook,id=>entries.get(id));
+  validateTransferredFeatCards(graph.legacyLedger,entries);
  }else{
   if(splits.length||game.advancement&&firstReviewedEntry(graph))throw new Error('Split legacy history requires its portable version');
   validateLegacyEvidence(graph,game.advancement);
  }
+ validateDraftCatalog(graph,game.entries,game.spellbook,graph.legacyLedger??game.advancement);
  validateLegacyLearnedReplacements(graph,game.entries);
  return {game,graph:normalizeDraftGraph(graph)};
 }
 
-export function multiclassCatalogRoots(graph) {
- return [...graph.feats.map(row=>row.origin.catalogId).filter(Boolean),...graph.spells.map(row=>row.catalogId)];
+export function multiclassCatalogRoots(graph,legacyLedger) {
+ const optionalFeatEvents=mirroredLegacyFeatEvents(graph,legacyLedger);
+ const requiredFeats=graph.feats.filter(row=>!optionalFeatEvents.has(row.eventKey));
+ return [...requiredFeats.map(row=>row.origin.catalogId).filter(Boolean),...graph.spells.map(row=>row.catalogId)];
 }
 
 export function parseMulticlassTransfer(file) {

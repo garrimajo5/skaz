@@ -32,7 +32,7 @@ const sheet={ruleset:'5e-2014',ancestry:'',className:'fighter',subclass:'',level
 const feat={name:'Страж мостов',agreedWithGm:true};
 const mutation=(view,fields)=>({mutationId:randomUUID(),expectedRevision:view.read().revision,...fields});
 
-function configure(t,{legacy=true,withSubclass=false}={}) {
+function configure(t,{legacy=true,withSubclass=false,legacyFeat=feat}={}) {
  const folder=mkdtempSync(join(tmpdir(),'skaz-multiclass-link-'));
  const filename=join(folder,'legacy.sqlite'), backupFile=join(folder,'restored.sqlite');
  const store=openStore(filename,options),db=new DatabaseSync(filename);
@@ -53,7 +53,11 @@ function configure(t,{legacy=true,withSubclass=false}={}) {
  if(legacy){
   const level=previewClassLevel({classId:'fighter',fromLevel:from,toLevel:from+1,constitution:templateStats.abilities.con});
   const kind=withSubclass?'subclass':'ability-score-improvement-or-feat';
-  const value=withSubclass?{id:'fighter-champion'}:{feat};
+  if(legacyFeat.catalogId){
+   const pack=JSON.parse(readFileSync(new URL('../catalog/legacy-2014-phb-feats-first.json',import.meta.url),'utf8'));
+   store.catalog.importEntries(pack,{apply:true,withBundledLinks:true});
+  }
+  const value=withSubclass?{id:'fighter-champion'}:{feat:legacyFeat};
   store.advanceCharacter(mutation(store,{characterId:context.characterId,classId:'fighter',fromLevel:from,
    hpMethod:'fixed',hpRoll:null,choices:{[level.choices.find(choice=>choice.kind===kind).id]:value},
    reviewedFeatures:level.requiresFeatureReview}));
@@ -830,6 +834,33 @@ test('the first-class HTTP command rolls back the class, sheet and transfer mark
  assert.equal(replay.status,200);
  assert.equal((await replay.json()).replayed,true);
  assert.equal(view.read().revision,result.revision);
+});
+
+test('a split legacy ledger keeps acquired feats when the linked rules are absent',t=>{
+ const catalogId='legacy:2014:mechanic:feat-grappler';
+ const {view,request,db}=configure(t,{legacyFeat:{catalogId,agreedWithGm:true}});
+ view.linkMulticlass(request);
+ view.enterMulticlass(entryRequest(view));
+ const full=view.exportActive('with-multiclass');
+ const root=full.game.catalog.entries.find(entry=>entry.id===catalogId);
+ assert.ok(root?.links.length);
+ const linkedId=root.links[0];
+ const linked=full.game.catalog.entries.find(entry=>entry.id===linkedId);
+ assert.ok(linked);
+ assert.deepEqual(parseMulticlassTransfer(full).graph.legacyLedger,view.read().advancement);
+
+ const altered=structuredClone(full);
+ altered.game.catalog.entries.find(entry=>entry.id===linkedId).text='Изменённая справка вымышленного героя.';
+ assert.throws(()=>parseMulticlassTransfer(altered),{status:422});
+
+ // Read the file as a game left with no reviewed bundle for its old feat.
+ db.prepare('DELETE FROM catalog_entries WHERE id=?').run(linkedId);
+ const partial=view.exportActive('with-multiclass');
+ assert.ok(!partial.game.catalog.entries.some(entry=>entry.id===catalogId));
+ assert.deepEqual(parseMulticlassTransfer(partial).graph.legacyLedger,view.read().advancement);
+ const copied=view.importActive(mutation(view,{destination:'new-campaign',file:partial}));
+ assert.deepEqual(copied.classFeats,[{classId:'fighter',classLevel:6,name:root.name.ru,catalogId,agreedWithGm:true}]);
+ assert.equal(copied.multiclassProfile.classes.find(row=>row.classId==='bard').level,1);
 });
 
 test('adding a class to a linked legacy sheet preserves the old ledger and accepts later structured raises',async t=>{

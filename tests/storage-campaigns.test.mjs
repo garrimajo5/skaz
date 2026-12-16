@@ -3391,3 +3391,125 @@ test('ordinary spell save closes its dialog while the nested reader can keep it 
   assert.ok(!Object.hasOwn(calls[0],'keepReader'));
  }
 });
+
+test('active import preview explains missing feat cards without counting duplicate or manual acquisitions',async()=>{
+ const {openStore}=await import('../server/store.mjs');
+ const {templateStats}=await import('../server/character-stats.mjs');
+ const {reviewedFeatReferences}=await import('../server/catalog.mjs');
+ const {advancementView}=await import('../server/class-advancement-view.mjs');
+ const source=openStore(':memory:',{classAdvancement:true,featWrites:true});
+ const grapplerId='legacy:2014:mechanic:feat-grappler',alertId='legacy:2014:mechanic:feat-alert';
+ const command=extra=>({mutationId:randomUUID(),expectedRevision:source.read().revision,characterId:source.read().context.characterId,...extra});
+ let file;
+ try{
+  source.saveCharacterStats(command({stats:templateStats}));
+  source.saveCharacterSheet(command({sheet:{ruleset:'5e-2014',ancestry:'',className:'fighter',subclass:'',level:5,counters:[]}}));
+  source.catalog.installBundled({version:source.catalog.previewBundled().version});
+  source.catalog.importEntries({schemaVersion:1,entries:reviewedFeatReferences().filter(entry=>[grapplerId,alertId].includes(entry.id))},{apply:true,withBundledLinks:true});
+  for(const [fromLevel,feat] of [[5,{catalogId:grapplerId}],[6,null],[7,{catalogId:grapplerId,agreedWithGm:true}],
+   [8,null],[9,null],[10,null],[11,{catalogId:alertId}],[12,null],[13,{name:'Страж перевала',agreedWithGm:true}]]){
+   const view=advancementView(source.read(),'fighter',id=>source.catalog.lookup(new URLSearchParams({id})).entry);
+   source.advanceCharacter(command({classId:'fighter',fromLevel,hpMethod:'fixed',hpRoll:null,
+    choices:feat?{[view.plan.choices.find(row=>row.kind==='ability-score-improvement-or-feat').id]:{feat}}:{},reviewedFeatures:view.plan.requiresFeatureReview}));
+  }
+  file=source.exportActive(16);
+ }finally{source.close();}
+ assert.equal(file.advancement.events.filter(row=>row.feat?.catalogId===grapplerId).length,2);
+ const calls=[];
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(url==='/api/workspace')return response(payload(3));
+  calls.push({url,body:JSON.parse(options.body)});
+  return response(payload(4,'new'));
+ });
+ h.advancementEnabled();
+ await h.api.boot();
+ const choose=async chosen=>{
+  h.api.settings();
+  await h.get('#import-state').onchange({target:{files:[{size:1900,text:async()=>JSON.stringify(chosen)}]}});
+ };
+ for(const version of [13,14,15,16]){
+  const missing={...file,schemaVersion:version,catalog:{schemaVersion:1,entries:file.catalog.entries.filter(row=>row.id===alertId)}};
+  await choose(missing);
+  assert.match(h.dialog(),/Черты без вложенных карточек: 1/);
+  assert.match(h.dialog(),/Записи о них сохранятся/);
+  assert.match(h.dialog(),/если проверенные карточки уже есть в справочнике/);
+  assert.equal(calls.length,0);
+ }
+ await choose(file);
+ assert.doesNotMatch(h.dialog(),/Черты без вложенных карточек/);
+ const legacy={...file,catalog:{schemaVersion:1,entries:[]}};
+ await choose(legacy);
+ assert.match(h.dialog(),/Черты без вложенных карточек: 2/);
+ assert.equal(calls.length,0);
+ await h.get('#confirm-active-import').onclick();
+ assert.equal(calls[0].url,'/api/import/active');
+ assert.deepEqual(calls[0].body.file,legacy);
+ assert.equal(calls.length,1);
+});
+
+
+test('multiclass data settings report a missing card from the legacy ledger',async()=>{
+ const context=payload(4).context;
+ const catalogId='legacy:2014:mechanic:feat-alert';
+ const fixture={app:'skaz-multiclass-transfer-draft',schemaVersion:7,
+  game:{app:'skaz-active',schemaVersion:16,ruleset:'5e-2014',scope:'active-game',source:{context,revision:4},
+   state:structuredClone(seed),characterStats:null,characterSheet:null,advancement:null,
+   inventory:[],spellbook:[],quests:[],places:[],proposals:[],catalog:{schemaVersion:1,entries:[]}},
+  classGraph:{classes:[{classId:'fighter'},{classId:'bard'}],
+   legacyLedger:{events:[{feat:{catalogId,agreedWithGm:true}}]}}};
+ const h=harness(memory(),memory(),url=>{
+  if(url==='/api/workspace')return response({...payload(4),multiclassProfile:{classes:fixture.classGraph.classes}});
+  assert.equal(url,'/api/export/game-multiclass');
+  return response(fixture);
+ });
+ h.advancementEnabled();
+ h.get('#confirm-active-import').parentElement={before(){}};
+ await h.api.boot();
+ h.api.settings();
+ await h.get('#export-active').onclick();
+ assert.deepEqual(h.downloads,['skaz-game-multiclass.json']);
+ assert.equal(h.messages.at(-1),'Черты в файле. Нет карточек: 1.');
+ assert.equal(h.messageOptions.at(-1).inDialog,true);
+
+ const input=h.get('#import-state');
+ await input.onchange({target:{files:[new Blob([JSON.stringify(fixture)])]}});
+ assert.match(h.dialog(),/Черты без вложенных карточек: 1/);
+});
+
+test('active download reports missing feat cards only after downloading and keeps unrelated dialogs silent',async()=>{
+ const context=payload(4).context;
+ const alertId='legacy:2014:mechanic:feat-alert';
+ const fixture={app:'skaz-active',schemaVersion:13,source:{context,revision:4},
+  characterSheet:null,characterStats:null,advancement:{events:[
+   {feat:{catalogId:alertId,agreedWithGm:true}},
+   {feat:{catalogId:alertId,agreedWithGm:false}},
+   {feat:{name:'Страж дороги',agreedWithGm:false}},
+  ]},catalog:{schemaVersion:1,entries:[]}};
+ const current=structuredClone(fixture);
+ const delayed=Promise.withResolvers();
+ let pendingResponse=null;
+ const h=harness(memory(),memory(),url=>url==='/api/workspace'?response(payload(4)):pendingResponse||response(current));
+ h.advancementEnabled();
+ await h.api.boot();
+ h.api.settings();
+ await h.get('#export-active').onclick();
+ assert.deepEqual(h.downloads,['skaz-active-v13.json']);
+ assert.equal(h.messages.at(-1),'Черты в файле. Нет карточек: 1.');
+ assert.equal(h.messageOptions.at(-1).inDialog,true);
+ assert.equal(h.messageOptions.at(-1).error,undefined);
+
+ current.catalog.entries.push({id:alertId,kind:'mechanic',mechanic:{category:'feat'}});
+ const notes=h.messages.length;
+ await h.get('#export-active').onclick();
+ assert.deepEqual(h.downloads,['skaz-active-v13.json','skaz-active-v13.json']);
+ assert.equal(h.messages.length,notes);
+
+ pendingResponse=delayed.promise;
+ const download=h.get('#export-active').onclick();
+ h.api.settings();
+ delayed.resolve(response(fixture));
+ await download;
+ assert.equal(h.downloads.length,3);
+ assert.equal(h.messages.at(-1),'Черты в файле. Нет карточек: 1.');
+ assert.equal(h.messageOptions.at(-1).inDialog,false);
+});

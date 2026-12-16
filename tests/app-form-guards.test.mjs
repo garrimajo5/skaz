@@ -441,6 +441,15 @@ test('an opt-in dialog notice keeps the shared toast and clears it on close',()=
  assert.equal(moves,4);
 });
 
+test('workspace controls never reposition a success notification inside a dialog',()=>{
+ const h=harness();
+ const notice=h.get('#toast'),dialog=h.get('#dialog');
+ notice.parentElement=dialog;
+ notice.matches=()=>true;
+ h.run("page='hero'");
+ assert.equal(h.run('workspaceNoticeVisible()'),false);
+ assert.equal(h.run('positionWorkspaceNotice(true)'),false);
+});
 test('Quick Access uses notice clearance only for an ordinary success in compact layouts',()=>{
  const h=harness({hash:'#play'});
  h.run("let short=false, ordinary=true; window.matchMedia=query=>({matches:short&&query==='(max-width: 999px), (max-height: 599px), (orientation: portrait)'}); $('#toast').matches=selector=>{if(selector.includes(':has('))throw Error('Legacy DOM'); return ordinary && $('#toast').dataset.kind==='success' && (!selector.includes('data-persistent') || $('#toast').dataset.persistent!=='true');}; $('#toast').dataset.kind='success';");
