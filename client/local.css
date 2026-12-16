@@ -457,6 +457,7 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 #class-advancement-host button[aria-disabled=true] { cursor:wait; }
 #class-advancement-host .advancement-spells{max-height:300px;overflow:auto}
 #class-advancement-host .advancement-spell-search-note{color:var(--muted)}
+#class-advancement-host .advancement-choice-warning{color:var(--accent)}
 .pending-data-explanation { line-height:1.35; }
 #class-advancement-host .dialog-actions,
 .sheet-review + .dialog-actions,
