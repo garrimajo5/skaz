@@ -2353,6 +2353,65 @@ test('recorded Warlock knowledge counts chosen Fiend spells and separates Mystic
  assert.deepEqual(view.importActive(mutation(view,{destination:'new-campaign',file})).multiclassProfile.spellKnowledge,after);
 });
 
+test('a linked Fiend can learn or replace spells from its own approved expanded list',async t=>{
+ const fixture=configure(t,{legacy:false});
+ const {store,view,context}=fixture,characterId=context.characterId,classKey='legacy-warlock';
+ const {transport}=await nativeSubclassTransport(t,{...fixture,characterId});
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ prepareFiend(view,2,{installCatalog:false});
+ const origin=view.read().advancement.spells.find(row=>row.expandedSource);
+ assert.ok(origin);
+ view.linkMulticlass(mutation(view,{version:1,characterId,classId:'warlock',confirmed:true}));
+ const entered=view.enterMulticlass(entryRequest(view,{classId:'wizard',selections:[]}));
+ const wizard=entered.multiclassProfile.classes.find(row=>row.classId==='wizard').key;
+ const flame='srd51:2014:spell:scorching-ray',blindness='srd51:2014:spell:blindness-deafness';
+ const fireball='srd51:2014:spell:fireball';
+ assert.ok(!entered.spellbook.some(card=>card.catalogId===flame));
+ const ready=view.saveMulticlassSpellSource(mutation(view,{version:1,characterId,catalogId:flame,
+  classKey:wizard,sourceKey:null,state:'book'}));
+ const selection={kind:'raise',classKey};
+ const forecasts=[view.multiclassPlan({characterId,expectedRevision:ready.revision,selection}).plan,
+  (await transport.multiclassPlan(ready.revision,selection)).plan];
+ for(const plan of forecasts){
+  assert.equal(plan.spellcasting.after.pact.circle,2);
+  assert.equal(plan.spellChoices.learning[0].options.find(option=>option.catalogId===flame)?.alreadyInCabinet,true);
+  assert.ok(plan.spellChoices.replacement.options.some(option=>option.catalogId===blindness));
+  assert.ok(!plan.spellChoices.replacement.options.some(option=>option.catalogId===fireball));
+ }
+ const chosen=forecasts[0].spellChoices.replacement.fromOptions.find(option=>option.catalogId===origin.catalogId);
+ const command=JSON.stringify(raiseRequest(view,{classKey,choice:{kind:'manual'},spellSelections:{'known-spells':[flame]},
+  spellReplacement:{catalogId:chosen.catalogId,sourceKey:chosen.sourceKey,newCatalogId:blindness}}));
+ const advanced=await transport.sendMulticlass(command,'raise');
+ const learned=advanced.multiclassRaise.review.classLearning.flatMap(group=>group.choices);
+ assert.equal(learned.length,2);
+ assert.ok(learned.every(row=>row.warnings.length===0));
+ assert.ok(advanced.multiclassProfile.spellSources.some(row=>row.catalogId===flame&&row.classKey===wizard));
+ assert.equal(advanced.multiclassProfile.spellKnowledge[0].spells.count,2);
+ assert.equal((await transport.sendMulticlass(command,'raise')).replayed,true);
+ const next=view.multiclassPlan({characterId,expectedRevision:advanced.revision,selection}).plan;
+ assert.ok(!next.spellChoices.learning[0].options.some(option=>option.catalogId===fireball));
+ const exception=view.raiseMulticlass(raiseRequest(view,{classKey,choice:{kind:'manual'},
+  spellSelections:{'known-spells':[fireball]}}));
+ assert.deepEqual(exception.multiclassRaise.review.classLearning.find(group=>group.kind==='known-spells').choices[0].warnings,
+  ['above-own-class-circle']);
+ assert.equal(exception.multiclassProfile.spellKnowledge[0].spells.count,3);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file:view.exportActive('with-multiclass')}));
+ assert.deepEqual(restored.multiclassProfile.spellKnowledge,exception.multiclassProfile.spellKnowledge);
+});
+
+test('a manual patron name does not unlock the Fiend options',t=>{
+ const {store,view,context}=configure(t,{legacy:false}),characterId=context.characterId;
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...sheet,className:'warlock',subclass:'Исчадие',level:2}}));
+ view.confirmMulticlass(mutation(view,{version:1,characterId,firstClassId:'warlock',classes:[{classId:'warlock',level:2}]}));
+ const {plan}=view.multiclassPlan({characterId,expectedRevision:view.read().revision,selection:{kind:'raise',classKey:'profile-warlock'}});
+ const flame='srd51:2014:spell:scorching-ray';
+ assert.ok(!plan.spellChoices.learning[0].options.some(option=>option.catalogId===flame));
+ const saved=view.raiseMulticlass(raiseRequest(view,{classKey:'profile-warlock',choice:{kind:'manual'},
+  spellSelections:{'known-spells':[flame]}}));
+ assert.deepEqual(saved.multiclassRaise.review.classLearning[0].choices[0].warnings,['class-list-unconfirmed']);
+});
+
 test('Magical Secrets give Bard rituals an independent Charisma source and distinguish the Lore choices',async t=>{
  const {store,view,context,after}=configure(t,{legacy:false});
  const {characterId}=context;
