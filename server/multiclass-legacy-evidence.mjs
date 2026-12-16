@@ -23,6 +23,24 @@ export function retiredLegacySpellIds(graph,classKey,beforeHeroLevel=Infinity) {
   .flatMap(row=>(row.review.classLearning??[]).flatMap(group=>group.replaces?[group.replaces.catalogId]:[])));
 }
 
+function recordedLegacyEvent(graph,classKey,level) {
+ return graph.events.find(event=>event.classKey===classKey&&event.classBefore===level-1&&
+  event.classAfter===level&&event.heroBefore===level-1&&event.heroAfter===level);
+}
+
+export function mirroredLegacyFeatEvents(graph,ledger) {
+ const result=new Set();
+ const row=ledger&&graph.classes.find(candidate=>candidate.classId===ledger.classId&&candidate.confirmed===1);
+ if(!row)return result;
+ const feats=new Map(graph.feats.map(event=>[event.eventKey,event.origin]));
+ for(const {level,feat} of ledger.events) {
+  if(!feat?.catalogId)continue;
+  const event=recordedLegacyEvent(graph,row.key,level);
+  if(event&&isDeepStrictEqual(feats.get(event.key),feat))result.add(event.key);
+ }
+ return result;
+}
+
 export function validateLegacyEvidence(graph,ledger,{prefix=false}={}) {
  if(!ledger)return;
  const row=graph.classes.find(candidate=>candidate.classId===ledger.classId&&candidate.confirmed===1);
@@ -33,8 +51,7 @@ export function validateLegacyEvidence(graph,ledger,{prefix=false}={}) {
  }
  const feats=new Map(graph.feats.map(event=>[event.eventKey,event.origin]));
  for(const {level,feat} of ledger.events) {
-  const match=graph.events.find(event=>event.classKey===row.key&&event.classBefore===level-1&&
-   event.classAfter===level&&event.heroBefore===level-1&&event.heroAfter===level);
+  const match=recordedLegacyEvent(graph,row.key,level);
   if(!match||!isDeepStrictEqual(feats.get(match.key)??null,feat??null)) {
    throw new Error('Class graph does not preserve a recorded legacy step');
   }

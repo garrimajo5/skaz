@@ -300,7 +300,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const entries = new Map();
       const snapshots=new Map([...inventory,...spellbook].map(item=>[item.catalogId,item.entry]));
       const lookup = db.prepare('SELECT entry_json FROM catalog_entries WHERE id=?');
-      const pending = [...snapshots.keys(), ...(classGraph?multiclassCatalogRoots(classGraph):[])];
+      const pending = [...snapshots.keys(), ...(classGraph?multiclassCatalogRoots(classGraph,current.advancement):[])];
       while (pending.length) {
         const id = pending.pop();
         if (entries.has(id)) continue;

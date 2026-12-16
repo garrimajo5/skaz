@@ -3448,6 +3448,34 @@ test('active import preview explains missing feat cards without counting duplica
 });
 
 
+test('multiclass data settings report a missing card from the legacy ledger',async()=>{
+ const context=payload(4).context;
+ const catalogId='legacy:2014:mechanic:feat-alert';
+ const fixture={app:'skaz-multiclass-transfer-draft',schemaVersion:7,
+  game:{app:'skaz-active',schemaVersion:16,ruleset:'5e-2014',scope:'active-game',source:{context,revision:4},
+   state:structuredClone(seed),characterStats:null,characterSheet:null,advancement:null,
+   inventory:[],spellbook:[],quests:[],places:[],proposals:[],catalog:{schemaVersion:1,entries:[]}},
+  classGraph:{classes:[{classId:'fighter'},{classId:'bard'}],
+   legacyLedger:{events:[{feat:{catalogId,agreedWithGm:true}}]}}};
+ const h=harness(memory(),memory(),url=>{
+  if(url==='/api/workspace')return response({...payload(4),multiclassProfile:{classes:fixture.classGraph.classes}});
+  assert.equal(url,'/api/export/game-multiclass');
+  return response(fixture);
+ });
+ h.advancementEnabled();
+ h.get('#confirm-active-import').parentElement={before(){}};
+ await h.api.boot();
+ h.api.settings();
+ await h.get('#export-active').onclick();
+ assert.deepEqual(h.downloads,['skaz-game-multiclass.json']);
+ assert.equal(h.messages.at(-1),'Черты в файле. Нет карточек: 1.');
+ assert.equal(h.messageOptions.at(-1).inDialog,true);
+
+ const input=h.get('#import-state');
+ await input.onchange({target:{files:[new Blob([JSON.stringify(fixture)])]}});
+ assert.match(h.dialog(),/Черты без вложенных карточек: 1/);
+});
+
 test('active download reports missing feat cards only after downloading and keeps unrelated dialogs silent',async()=>{
  const context=payload(4).context;
  const alertId='legacy:2014:mechanic:feat-alert';

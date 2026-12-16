@@ -18,6 +18,14 @@ const fail = message => { throw new AppError(422, message); };
 function exact(value, keys) {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== keys.length || keys.some(key => !Object.hasOwn(value, key))) fail('Неверные поля файла переноса');
 }
+export function validateTransferredFeatCards(ledger, byId) {
+  for (const {catalogId} of advancementFeats(ledger)) {
+    if (byId.has(catalogId) && !reviewedCatalogClosure(catalogId, id => byId.get(id))) {
+      fail('Проверенная карточка черты или её связанный материал изменены: ' + catalogId);
+    }
+  }
+}
+
 export function validateTransfer(file) {
   exact(file, ['app','schemaVersion','ruleset','scope','exportedAt','source','state','session','inventory','catalog', ...(file?.schemaVersion>=3 ? ['spellbook'] : []), ...(file?.schemaVersion>=4 ? ['quests'] : []), ...(file?.schemaVersion>=5 ? ['places'] : []), ...(file?.schemaVersion >= 6 ? ['proposals'] : []), ...(file?.schemaVersion >=8 ? ['characterStats'] : []), ...(file?.schemaVersion>=9 ? ['characterSheet']:[]),...(file?.schemaVersion>=13 ? ['advancement']:[])]);
   if (file.app !== 'skaz-active' || ![2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].includes(file.schemaVersion) || file.ruleset !== '5e-2014' || file.scope !== 'active-game') fail('Нужен экспорт активной игры СКАЗ v2–v16, D&D 2014');
@@ -104,11 +112,7 @@ export function validateTransfer(file) {
     });
   }
   const advancement=file.schemaVersion>=13?validateAdvancementSnapshot(file.advancement,characterSheet,characterStats,spellbook,id=>byId.get(id)):undefined;
-  for (const {catalogId} of advancementFeats(advancement)) {
-    if (byId.has(catalogId) && !reviewedCatalogClosure(catalogId, id => byId.get(id))) {
-      fail('Проверенная карточка черты или её связанный материал изменены: ' + catalogId);
-    }
-  }
+  validateTransferredFeatCards(advancement, byId);
   // Preserve the normalized v2 payload and its existing mutation hashes.
   return { state, session, inventory, ...(advancement!==undefined?{advancement}:{}), ...(characterSheet!==undefined?{characterSheet}:{}), ...(characterStats!==undefined?{characterStats}:{}), ...(proposals ? { proposals } : {}), ...(places ? { places } : {}), ...(quests ? { quests } : {}), ...(spellbook ? { spellbook } : {}), entries: entries.sort((a,b) => a.id.localeCompare(b.id, 'en')) };
 }
