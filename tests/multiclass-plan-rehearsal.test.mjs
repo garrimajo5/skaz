@@ -165,3 +165,20 @@ test('manual remains available with a complete snapshot and an unearned ASI neve
   mode:'manual',reason:'ability-improvement-unverified',
  });
 });
+
+test('multiclass preview publishes and enforces the hit die of each selected class',()=>{
+ const options=[
+  [raise('mage'),6],
+  [raise('artisan'),8],
+  [enter('paladin'),10],
+  [enter('barbarian'),12],
+ ];
+ for(const [selection,hitDie] of options){
+  const preview=plan(pair,9,selection);
+  assert.equal(preview.hitDie,hitDie);
+  const rolled=plan(pair,9,selection,{hpMethod:'roll',hpRoll:hitDie});
+  assert.equal(rolled.hitDie,hitDie);
+  assert.equal(rolled.hitPoints.base,hitDie);
+  assert.throws(()=>plan(pair,9,selection,{hpMethod:'roll',hpRoll:hitDie+1}),new RegExp('до '+hitDie));
+ }
+});

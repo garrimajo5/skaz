@@ -553,3 +553,40 @@ test('a delayed subclass plan restores only the field that lost focus to the loa
  assert.equal(field('Подкласс'),undefined);
  assert.equal(document.activeElement,away);
 });
+
+test('the hit points step uses the quoted class die and forwards only a valid roll',async()=>{
+ const q=editorFixture(),quotes=[],writes=[];
+ q.mount(q.root,{info:entryShape,transport:{
+  async multiclassPlan(revision,selection,increases,roll){
+   quotes.push(roll);
+   return {plan:{...plan,hitDie:8,...(roll?{hitPoints:{maximumDelta:10,fromLevel:10}}:{})}};
+  },
+  async sendMulticlass(body){writes.push(JSON.parse(body));return {};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const field=label=>walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+ const next=()=>q.button('Далее →').onclick();
+ next();await tick();
+ const method=field('Способ');
+ method.value='roll';method.emit('change');
+ const result=field('Результат броска');
+ assert.equal(result.min,'1');
+ assert.equal(result.max,'8');
+ for(const invalid of ['0','9','2.5']){
+  result.value=invalid;result.emit('input');
+  next();
+  assert.equal(result.getAttribute('aria-invalid'),'true');
+  assert.equal(q.root.ownerDocument.activeElement,result);
+  assert.match(q.root.children[0].textContent,/от 1 до 8/);
+ }
+ assert.deepEqual(quotes,[undefined]);
+ assert.equal(writes.length,0);
+ result.value='8';result.emit('input');
+ next();next();
+ const reviewed=field('Остальные классовые эффекты сверены вручную');
+ reviewed.checked=true;reviewed.emit('input');
+ await q.button('Проверить повышение').onclick();
+ assert.ok(walk(q.root).some(node=>node.textContent==='Результат броска к8: 8.'));
+ assert.deepEqual(quotes,[undefined,8]);
+ await q.button('Подтвердить повышение').onclick();
+ assert.deepEqual(writes.map(write=>write.hitPoints),[{kind:'roll',value:8}]);
+});
