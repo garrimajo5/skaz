@@ -7,7 +7,7 @@ import {invocationRequiredSpellIds} from './class-invocation-sources.mjs';
 import {unlimitedResourceViews} from './class-unlimited.mjs';
 import {alwaysPreparedOrigins} from './class-subclass-prepared.mjs';
 import {spellLearningMode} from './spell-learning.mjs';
-import {boundSpellSlotCounterIds} from './class-progression.mjs';
+import {boundSpellSlotCounterIds,recognizedSheetClass} from './class-progression.mjs';
 import {buildAdvancementChange,validateAdvancementCommand,validateAdvancementSnapshot,buildResourceBinding,validateResourceBindingCommand} from './class-advancement.mjs';
 import {checkAdvancementCompatibility,setupAdvancement,readAdvancement,persistAdvancement,markMulticlassStorage,writeAdvancementOrigin} from './class-advancement-store.mjs';
 import {usesArtificerSpecialty,usesArtificerSpecialtyStep} from './multiclass-subclasses.mjs';
@@ -188,7 +188,10 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       profileRuleWarnings:ProfileRules.warnings({stats:characterStats,sheet:characterSheet}),
       characterSheet, spellLearning, classSaveBenefits:classSaveBenefits(advancement),classCheckBenefits:classCheckBenefits(advancement),classSkills:advancement?.version===17?rogueSkillView(advancement.rogueSkills,{classId:advancement.classId,level:advancement.level,characterLevel:skillLevel,abilities:characterStats.abilities}):loreSkillView(advancement,characterStats,skillLevel),alwaysPreparedSpellIds:alwaysPreparedOrigins(advancement).map(o=>o.catalogId),unlimitedResources:unlimitedResourceViews(advancement),classGrantedSpellIds:[13,14,15].includes(advancement?.version)?[...new Set([...advancement.spells.map(o=>o.catalogId),...(advancement.version===14?invocationRequiredSpellIds(advancement):[]),...(advancement.version===15?advancement.lore.secrets?.spellIds||[]:[])])]:[11,12].includes(advancement?.version)?[advancement.subclass.bonusCantrip.catalogId]:[],
       ...(classFeats.length?{classFeats}:{}),
-      ...(multiclassProfile?{multiclassProfile:{...multiclassProfile,...(slotWarnings.length?{slotWarnings}:{}),
+      ...(multiclassProfile?{multiclassClassLabel:multiclassProfile.classes.every(row=>row.confirmed===1&&row.classId)&&
+        multiclassProfile.classes.reduce((sum,row)=>sum+row.level,0)===characterSheet?.level
+        ?multiclassProfile.classes.map(row=>recognizedSheetClass(row.classId).name+' '+row.level).join(' / '):null,
+        multiclassProfile:{...multiclassProfile,...(slotWarnings.length?{slotWarnings}:{}),
         ...(spellSettings.warnings.length?{spellWarnings:spellSettings.warnings}:{}),
         ...(spellSettings.preparation.length?{spellPreparation:spellSettings.preparation}:{}),
         ...(spellSettings.knowledge.length?{spellKnowledge:spellSettings.knowledge}:{}),
@@ -998,6 +1001,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     ...(multiclassRead&&userId?{
       multiclassPlan: request => projectMulticlassPreview(read(),request,id=>readMulticlassGraph(db,id),{
         abilityIncreases:request.abilityIncreases,
+        ...(request.hpRoll===undefined?{}:{hpMethod:'roll',hpRoll:request.hpRoll}),
         lookupSpell:lookupSpellForAdvancement,expandedArchetypeCatalog:request.expandedArchetypeCatalog===true,
         expandedWizardBookCatalog:request.expandedWizardBookCatalog===true,
         expandedBaseClassCatalog:request.expandedBaseClassCatalog===true,

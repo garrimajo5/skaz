@@ -2,7 +2,7 @@ import {accessReadiness} from './access-readiness.mjs';
 
 // Trusted process configuration only; no HTTP route can select a mode.
 // The individual preflight opens an EXISTING database read-only before openStore.
-export function startupOptions({database,port='4173',origin,mode='shared',classAdvancement='0',personalArt='0',profileEditors='1',profileWriteFormat='15',campaignPeople='0',featWrites='0'}){
+export function startupOptions({database,port='4173',origin,mode='shared',classAdvancement='0',personalArt='0',profileEditors='1',profileWriteFormat='15',campaignPeople='0',featWrites='0',multiclassAdvancement='0'}){
  if(!['0','1'].includes(profileEditors))throw new Error('SKAZ_PROFILE_EDITORS: 0 или 1');
  if (!['14', '15'].includes(profileWriteFormat)) throw new Error('SKAZ_PROFILE_WRITE_FORMAT: 14 или 15');
  if (profileWriteFormat === '14' && profileEditors !== '0') {
@@ -16,6 +16,10 @@ export function startupOptions({database,port='4173',origin,mode='shared',classA
  if(personalArt==='1'&&mode!=='individual')throw new Error('Личные изображения требуют индивидуального HTTPS-входа');
  if(!['0','1'].includes(featWrites)||featWrites==='1'&&classAdvancement!=='1')throw new Error('SKAZ_ADVANCEMENT_FEATS: 0 или 1; нужен SKAZ_CLASS_ADVANCEMENT=1');
  if(!['0','1'].includes(classAdvancement))throw new Error('SKAZ_CLASS_ADVANCEMENT: 0 или 1');
+ if(!['0','read','1'].includes(multiclassAdvancement)||multiclassAdvancement!=='0'&&
+  (classAdvancement!=='1'||mode!=='individual'||profileWriteFormat!=='15')){
+  throw new Error('SKAZ_MULTICLASS_ADVANCEMENT требует повышения, индивидуального входа и формата записи v15');
+ }
  if(!['shared','individual'].includes(mode))throw new Error('SKAZ_AUTH_MODE: shared или individual');
  const number=Number(port);
  if(!Number.isInteger(number)||number<1||number>65535)throw new Error('PORT должен быть от 1 до 65535');
@@ -29,5 +33,5 @@ export function startupOptions({database,port='4173',origin,mode='shared',classA
   try{report=accessReadiness(database);}catch{throw new Error('Индивидуальный вход требует существующую подготовленную базу; изменений нет');}
   if(!report.dataReady)throw new Error('Индивидуальный вход: назначения или данные входа не готовы; изменений нет');
  }
- return {database,...(featWrites==='1'?{featWrites:true}:{}),...(profileEditors==='0'?{profileEditors:false}:{}),...(profileWriteFormat==='14'?{profileWriteFormat:14}:{}),port:number,publicOrigin:origin,mode,...(personalArt==='1'?{personalArt:true}:{}),...(campaignPeople==='1'?{campaignPeople:true}:{}),...(classAdvancement==='1'?{classAdvancement:true}:{})};
+ return {database,...(multiclassAdvancement!=='0'?{multiclassRead:true,multiclassWrites:multiclassAdvancement==='1'}:{}),...(featWrites==='1'?{featWrites:true}:{}),...(profileEditors==='0'?{profileEditors:false}:{}),...(profileWriteFormat==='14'?{profileWriteFormat:14}:{}),port:number,publicOrigin:origin,mode,...(personalArt==='1'?{personalArt:true}:{}),...(campaignPeople==='1'?{campaignPeople:true}:{}),...(classAdvancement==='1'?{classAdvancement:true}:{})};
 }

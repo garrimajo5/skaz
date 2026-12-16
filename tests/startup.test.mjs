@@ -78,6 +78,15 @@ test('only explicitly prepared individual startup passes, and revoked grants imm
  await store.authentication().setPassword('startup-owner','owner','synthetic startup password');store.close();
  const before=readFileSync(database),config=startupOptions({database,mode:'individual',origin:'https://example.test',port:'4178',campaignPeople:'1'});
  assert.equal(config.campaignPeople,true);
+ assert.equal(config.multiclassWrites,undefined);
+ const withMulticlass=startupOptions({database,mode:'individual',origin:'https://example.test',classAdvancement:'1',multiclassAdvancement:'1'});
+ assert.equal(withMulticlass.multiclassRead,true);
+ assert.equal(withMulticlass.multiclassWrites,true);
+ const readMulticlass=startupOptions({database,mode:'individual',origin:'https://example.test',classAdvancement:'1',multiclassAdvancement:'read'});
+ assert.equal(readMulticlass.multiclassRead,true);
+ assert.equal(readMulticlass.multiclassWrites,false);
+ assert.throws(()=>startupOptions({database,classAdvancement:'1',multiclassAdvancement:'1'}),/SKAZ_MULTICLASS_ADVANCEMENT/);
+ assert.throws(()=>startupOptions({database,mode:'individual',origin:'https://example.test',multiclassAdvancement:'1'}),/SKAZ_MULTICLASS_ADVANCEMENT/);
  const inspection=new DatabaseSync(database,{readOnly:true});
  try { assert.equal(inspection.prepare("SELECT 1 FROM sqlite_master WHERE name='campaign_people'").get(),undefined); }
  finally { inspection.close(); }

@@ -131,6 +131,15 @@ test('the real protected reader serves only the bound profile and old ordinary e
   assert.deepEqual(plan.characterLevel,{before:6,after:7});
   assert.deepEqual(plan.classLevel,{before:3,after:4});
   assert.equal(plan.spellcasting.before.pact.count,2);
+  const rolled=await request(ownerId,{hpRoll:'5'});
+  assert.equal(rolled.status,200,await rolled.clone().text());
+  const rolledPlan=await rolled.json();
+  assert.equal(rolledPlan.hpRoll,5);
+  assert.equal(rolledPlan.plan.hitPoints.method,'roll');
+  assert.equal(rolledPlan.plan.hitPoints.base,5);
+  assert.equal((await request(ownerId,{hpRoll:'12'})).status,422);
+  assert.equal((await request(ownerId,{hpRoll:'0'})).status,422);
+  assert.equal(owner.read().revision,snapshot.revision);
   assert.equal((await request(otherId)).status,409);
   assert.equal((await request(ownerId,{characterId:other.characterId})).status,409);
   assert.equal((await request(ownerId,{expectedRevision:String(snapshot.revision-1)})).status,409);

@@ -24,7 +24,7 @@ import {multiclassTransferApp,multiclassTransferMaxBytes} from './multiclass-tra
 import { campaignMemoryApp, campaignMemoryMaxBytes } from './campaign-memory-transfer.mjs';
 
 const clientRoot = fileURLToPath(new URL('../client/', import.meta.url));
-const files = new Set(['browser-compat.js', 'profile-rules.js', 'conditions.js', 'coin-wallet.js', 'icons.js', 'class-advancement-transport.js','class-advancement.js','class-advancement-shell.js','campaign-people-model.js','campaign-people.js','campaign-people.css','art-cache.js', 'art.js', 'fonts.css',"fonts/inter-400-800-cyrillic.woff2","fonts/inter-400-800-latin.woff2","fonts/pt-serif-400-cyrillic.woff2","fonts/pt-serif-400-latin.woff2","fonts/pt-serif-700-cyrillic.woff2","fonts/pt-serif-700-latin.woff2",'health.js', 'item-charges.js', 'casting.js', 'spell-facts.js', 'personal-note.js', 'resource-queue.js', 'index.html', 'login.html', 'waiting.html', 'login.js', 'login.css', 'personal-art-session.js', 'private-exit.js', 'game-art-transfer.js', 'game-art-transfer-panel.js', 'game-art-transfer-shell.js', 'personal-art-command.js', 'personal-art-transport.js', 'personal-art-preview.js', 'personal-art-history.js', 'personal-art-editor.js', 'personal-art-cards.js', 'personal-art-view.js', 'account.js', 'members.js', 'character-sheet.js', 'style.css', 'quick.css', 'play-layout.css', 'app.js', 'play-presentation.js', 'play.js', 'ui.js', 'storage.js', 'catalog.js', 'catalog.css', 'local.css', 'map.js', 'quests.js', 'events.js', 'archive.js', 'catalog-import.js', 'spellbook.js']);
+const files = new Set(['browser-compat.js', 'profile-rules.js', 'conditions.js', 'coin-wallet.js', 'icons.js', 'class-advancement-transport.js','class-advancement.js','multiclass-advancement.js','class-advancement-shell.js','campaign-people-model.js','campaign-people.js','campaign-people.css','art-cache.js', 'art.js', 'fonts.css',"fonts/inter-400-800-cyrillic.woff2","fonts/inter-400-800-latin.woff2","fonts/pt-serif-400-cyrillic.woff2","fonts/pt-serif-400-latin.woff2","fonts/pt-serif-700-cyrillic.woff2","fonts/pt-serif-700-latin.woff2",'health.js', 'item-charges.js', 'casting.js', 'spell-facts.js', 'personal-note.js', 'resource-queue.js', 'index.html', 'login.html', 'waiting.html', 'login.js', 'login.css', 'personal-art-session.js', 'private-exit.js', 'game-art-transfer.js', 'game-art-transfer-panel.js', 'game-art-transfer-shell.js', 'personal-art-command.js', 'personal-art-transport.js', 'personal-art-preview.js', 'personal-art-history.js', 'personal-art-editor.js', 'personal-art-cards.js', 'personal-art-view.js', 'account.js', 'members.js', 'character-sheet.js', 'style.css', 'quick.css', 'play-layout.css', 'app.js', 'play-presentation.js', 'play.js', 'ui.js', 'storage.js', 'catalog.js', 'catalog.css', 'local.css', 'map.js', 'quests.js', 'events.js', 'archive.js', 'catalog-import.js', 'spellbook.js']);
 const contentTypes = { '.woff2': 'font/woff2', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
 const MAX_BODY = 512 * 1024;
 const multiclassCommands=new Map([
@@ -134,7 +134,18 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
         if(pathname.startsWith('/api/class-advancement')||pathname==='/api/export/active-v13'){
           if(!classAdvancement)return json(response,404,{error:'Повышение уровня не включено'});
           if(pathname==='/api/export/active-v13'&&request.method==='GET')return json(response,200,view.exportActive(13),{'Content-Disposition':'attachment; filename="skaz-active-v13.json"'});
-          if(pathname==='/api/class-advancement/classes'&&request.method==='GET')return json(response,200,advancementClasses(view.read()));
+          if(pathname==='/api/class-advancement/classes'&&request.method==='GET'){
+            const current=view.read(),base=advancementClasses(current);
+            if(!sessions||!individualWrites||typeof view.raiseMulticlass!=='function')return json(response,200,base);
+            const profile=current.multiclassProfile;
+            return json(response,200,{...base,multiclass:{
+              revision:current.revision,characterId:current.context.characterId,
+              rows:profile?.classes??[],firstClassKey:profile?.firstClassKey??null,
+              canRaise:!current.advancement||Boolean(profile?.entryTraining?.length),
+              classLabel:current.characterSheet?.className??'',hp:current.state.hp,maxHp:current.state.maxHp,
+              classes:[...base.classes,{slug:'artificer',name:{ru:'Изобретатель'}}],
+            }});
+          }
           if(pathname==='/api/class-advancement/multiclass-plan'){
             if(!sessions||typeof view.multiclassPlan!=='function')return json(response,404,{error:'Мультиклассовый план недоступен'});
             if(request.method!=='GET')return json(response,405,{error:'Метод не поддерживается'},{Allow:'GET'});
@@ -148,7 +159,8 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
               throw new AppError(409,'Герой или ревизия изменились');
             }
             return json(response,200,{...plan,version:1,selection:selection.selection,
-              ...(selection.abilityIncreases?{abilityIncreases:selection.abilityIncreases}:{})});
+              ...(selection.abilityIncreases?{abilityIncreases:selection.abilityIncreases}:{}),
+              ...(selection.hpRoll!==undefined?{hpRoll:selection.hpRoll}:{})});
           }
           if(pathname==='/api/class-advancement/multiclass-armor-class'){
             if(!sessions||typeof view.multiclassArmorPlan!=='function')return json(response,404,{error:'Расчёт КД мультикласса недоступен'});
@@ -160,7 +172,8 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
             if(!sessions||typeof view[operation]!=='function')return json(response,404,{error:'Запись мультиклассов недоступна'});
             if(request.method!=='POST')return json(response,405,{error:'Метод не поддерживается'},{Allow:'POST'});
             if(request.headers['x-skaz-client']!=='local-v1')throw new AppError(403,'Запрос должен исходить из приложения');
-            return json(response,200,view[operation](await body(request,4096)));
+            const result=view[operation](await body(request,4096));
+            return json(response,200,{...result,permissions:view.permissions()});
           }
           if(pathname==='/api/class-advancement/plan'&&request.method==='GET'){
             const params=new URL(request.url,`http://${host}`).searchParams;
@@ -209,7 +222,7 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
             if(request.headers['x-skaz-client']!=='local-v1')throw new AppError(403,'Запрос должен исходить из приложения');
             const data=await body(request,multiclassTransferMaxBytes+4096);
             if(data?.file?.app!==multiclassTransferApp)throw new AppError(422,'Нужен пакет игры с мультиклассовой историей');
-            return json(response,200,view.importActive(data));
+            return json(response,200,{...view.importActive(data),permissions:view.permissions()});
           }
           return json(response,405,{error:'Метод не поддерживается'});
         }
