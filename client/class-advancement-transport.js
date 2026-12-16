@@ -275,11 +275,12 @@ const SkazClassAdvancementTransport=(()=>{
  }
 
  function usableMulticlassReview(plan,kind) {
-  const {classLevel,characterLevel,proficiency,hitPoints,featChoice,entry,spellcasting,spellChoices}=plan;
+  const {classLevel,characterLevel,proficiency,hitDie,hitPoints,featChoice,entry,spellcasting,spellChoices}=plan;
   if (!progressionStep(classLevel,kind==='enter'?0:1)||!progressionStep(characterLevel,1)||
       classLevel.before>characterLevel.before||kind==='enter'&&classLevel.before!==0||
       !boundedInteger(proficiency?.before,2,6)||!boundedInteger(proficiency?.after,2,6)||
-      !['fixed','roll'].includes(hitPoints?.method)||!boundedInteger(hitPoints?.base,1,12)||
+      (hitDie!==undefined&&![6,8,10,12].includes(hitDie))||
+      !['fixed','roll'].includes(hitPoints?.method)||!boundedInteger(hitPoints?.base,1,hitDie??12)||
       !boundedInteger(hitPoints?.fromLevel,1,22)||
       !['constitutionModifier','retroactive','maximumDelta'].every(field=>Number.isSafeInteger(hitPoints[field]))||
       !(featChoice===null||usableChoice(featChoice))||!usableMulticlassFeatOptions(plan.featOptions,featChoice)||

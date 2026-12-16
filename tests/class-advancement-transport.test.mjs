@@ -257,6 +257,8 @@ test('wrong revision, hero, selection or review branch never acknowledges a prev
   value=>value.plan.characterLevel={before:2,after:3},
   value=>value.plan.proficiency=null,
   value=>value.plan.hitPoints={...value.plan.hitPoints,maximumDelta:null},
+  value=>value.plan.hitDie=7,
+  value=>{value.plan.hitDie=8;value.plan.hitPoints={...value.plan.hitPoints,method:'roll',base:9};},
   value=>value.plan.featChoice={id:'wrong'},
   value=>value.plan.spellcasting={before:null},
   value=>value.plan.spellcasting.after={shared:{slots:[2],effectiveCasterLevel:1},classCircles:{wizard:1},pact:null},

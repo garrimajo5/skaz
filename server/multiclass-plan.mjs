@@ -86,7 +86,7 @@ export function previewMulticlassAdvancement({
   mode:'review',classId,classKey:existing?.key??null,classLevel,
   characterLevel:{before:characterLevel,after:characterLevel+1},
   proficiency:{before:ProfileRules.proficiency(characterLevel),after:ProfileRules.proficiency(characterLevel+1)},
-  entry,hitPoints,featChoice,
+  entry,hitDie,hitPoints,featChoice,
   ...(abilityIncreases!==null?{updatedAbilities:abilities}:{}),
   spellcasting:{before:previewSpellcastingLevels(classes),after:previewSpellcastingLevels(nextClasses)},
   spellChoices,
