@@ -128,22 +128,34 @@ el('p','Подтверждается прежний покровитель Ис�
   }
   const increases=()=>({increases:Object.fromEntries(Object.entries(fields).map(([id,input])=>[id,input.value===''?null:Number(input.value)]))});
   if(!mode)return {read:increases};
+  const agreements={catalog:false,manual:false};
+  const resetAgreement=source=>{
+   agreements[source]=false;
+   if(mode.value===source)agreement.checked=false;
+  };
   featPanel=el('div',undefined,parent);
+  featPanel.setAttribute('data-advancement-feat-picker','');
   const searchLabel=el('label','Поиск черты на русском или английском',featPanel);
   searchLabel.className='advancement-field';
   const search=el('input',undefined,searchLabel);search.type='search';search.maxLength=120;
+  const searchStatus=el('p',undefined,featPanel);
+  searchStatus.className='small';
+  searchStatus.setAttribute('role','status');
   const selectLabel=el('label','Черта из справочника',featPanel);selectLabel.className='advancement-field';
   feat=el('select',undefined,selectLabel);feat.name=choice.id+':feat';
   const notices=el('div',undefined,featPanel);
   notices.setAttribute('role','status');
   const help=el('div',undefined,featPanel);
   const updateList=()=>{
-   const active=feat.value,query=search.value.trim().toLocaleLowerCase('ru').replaceAll('ё','е');
-   const filtered=options.filter(option=>option.id===active||
-    (option.name.ru+' '+option.name.en).toLocaleLowerCase('ru').replaceAll('ё','е').includes(query));
+   const active=feat.value,rank=SkazCatalogSearch.createSearchRank(search.value);
+   const matches=options.filter(option=>Number.isFinite(rank(option)));
+   const retained=matches.some(option=>option.id===active)?undefined:options.find(option=>option.id===active);
+   const status='Найдено: '+matches.length;
+   if(searchStatus.textContent!==status)searchStatus.textContent=status;
    feat.replaceChildren();
-   el('option',filtered.length?'Выбери черту…':'По этому запросу черт нет',feat).value='';
-   for(const option of filtered)el('option',option.name.ru+' / '+option.name.en,feat).value=option.id;
+   el('option',matches.length||retained?'Выбери черту…':'По этому запросу черт нет',feat).value='';
+   for(const option of retained?[retained,...matches]:matches)
+    el('option',option.name.ru+' / '+option.name.en,feat).value=option.id;
    feat.value=active;
   };
   const updateDetails=()=>{
@@ -156,12 +168,13 @@ el('p','Подтверждается прежний покровитель Ис�
     ? reference.text.slice(reference.requirement.length).trimStart() : reference.text;
    const paragraphs=description.split(/\n\s*\n/);
    const details=el('details',undefined,help);details.open=true;
-   el('summary','Описание и условия',details);
+   details.setAttribute('data-advancement-reading','');
+   el('summary',reference.name.ru,details).className='advancement-feat-heading';
    for(const paragraph of paragraphs)el('p',paragraph,details);
    el('p',reference.source.title+' · '+reference.source.version,details).className='small';
   };
   search.addEventListener('input',updateList);
-  feat.addEventListener('change',()=>{agreement.checked=false;updateDetails();});
+  feat.addEventListener('change',()=>{resetAgreement('catalog');updateList();updateDetails();});
   updateList();
   manualPanel=el('div',undefined,parent);
   const manualLabel=el('label','Название черты',manualPanel);manualLabel.className='advancement-field';
@@ -175,9 +188,11 @@ el('p','Подтверждается прежний покровитель Ис�
    if(featPanel)featPanel.hidden=mode.value!=='catalog';
    manualPanel.hidden=mode.value!=='manual';
    agreementPanel.hidden=mode.value==='ability';
+   agreement.checked=agreements[mode.value]===true;
   };
-  mode.addEventListener('change',()=>{agreement.checked=false;syncMode();});
-  manual.addEventListener('input',()=>{agreement.checked=false;});
+  mode.addEventListener('change',syncMode);
+  agreement.addEventListener('change',()=>{agreements[mode.value]=agreement.checked;});
+  manual.addEventListener('input',()=>resetAgreement('manual'));
   syncMode();
   function catalogueGuide(){
    return feat.querySelectorAll('option').length>1
@@ -204,8 +219,8 @@ el('p','Подтверждается прежний покровитель Ис�
     const availabilityChanged=Boolean(options.length)!==Boolean(next.length);
     options=next;
     if(changedSelection)feat.value='';
-    if(wasCatalog&&(changedSelection||!options.length))agreement.checked=false;
-    if(availabilityChanged)syncModes(mode.value);
+    if(changedSelection||!options.length)resetAgreement('catalog');
+    if(availabilityChanged){syncModes(mode.value);agreement.checked=agreements[mode.value]===true;}
     updateList();
     if(changedSelection)updateDetails();
     syncMode();
@@ -667,6 +682,7 @@ el('p','Подтверждается прежний покровитель Ис�
    if(data.plan.requiresFeatureReview.length){const fs=el('fieldset',undefined,form);fs.className='advancement-feature-review';el('legend','Новые умения: ручная проверка',fs);el('p','Проверь условия применения новых умений. Автоматические изменения перечислены в итоге повышения; остальные эффекты учитывай вручную.',fs);for(const feature of data.plan.requiresFeatureReview){
       const info=data.plan.featureDetails?.find(item=>item.key===feature);
       const {details,heading}=renderFeatureHelp(fs,info,feature);
+      details.setAttribute('data-advancement-reading','');
       const l=el('label',undefined,fs),box=el('input',undefined,l);box.type='checkbox';
       const name=info?.name||feature;
       el('span','Проверил: '+name,l);reviews.push({feature,name,box,details,heading});
