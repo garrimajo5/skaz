@@ -953,6 +953,100 @@ test('preview reconciliation rebuilds the choices when the server plan changes',
  assert.equal(previewed.hpRoll,null);
 });
 
+test('catalog-only reconciliation preserves fields and rechecks the exact verified feat',async()=>{
+ const listed={id:'legacy:2014:mechanic:feat-grappler',name:{ru:'Борец',en:'Grappler'},text:'Сила 13.',source:{title:'Книга игрока 2014',version:'стр. 167'},warnings:['Требование — Сила 13.']};
+ const other={...listed,id:'legacy:2014:mechanic:feat-alert',name:{ru:'Бдительный',en:'Alert'}};
+ const choice='fighter:5:ability-score-improvement-or-feat';
+ for(const [newOptions,expectedMode,expectedCatalog] of [
+  [[other,listed],'catalog',listed.id],
+  [[other,{...listed,warnings:['Черта уже получена.']}],'catalog',''],
+  [[other],'catalog',''],
+  [[], 'manual',''],
+ ]){
+  const e=environment(),commands=[];
+  let loads=0,sendCount=0;
+  await e.mount(e.root,{
+   load:async()=>({...data(),revision:2+loads,featOptions:loads++===0?[listed]:newOptions,
+    plan:{choices:[{id:choice,kind:'ability-score-improvement-or-feat',count:1,required:true}],requiresFeatureReview:[]}}),
+   preview:async command=>{
+    commands.push(command);
+    if(command.expectedRevision===2)throw Object.assign(Error('Карточка изменилась'),{status:409});
+    return {...summary(),feat:command.choices[choice].feat};
+   },
+   send:async()=>{sendCount++;return saved();}
+  });
+  const field=suffix=>walk(e.root).find(node=>node.name===choice+':'+suffix);
+  const mode=field('mode'),picker=field('feat'),manual=field('manual'),agreement=field('agreement');
+  const hpRoll=walk(e.root).find(node=>node.name==='hpRoll');
+  const search=walk(e.root).find(node=>node.type==='search');
+  mode.value='manual';mode.emit('change');
+  manual.value='Страж перевала';manual.emit('input');
+  mode.value='catalog';mode.emit('change');
+  picker.value=listed.id;picker.emit('change');
+  agreement.checked=true;agreement.emit('change');
+  search.value='бор';search.emit('input');
+  hpRoll.value='5';hpRoll.emit('input');
+  await e.button('Проверить повышение').onclick();
+  const reconcile=e.button('Обновить план');
+  assert.equal(reconcile.hidden,false);
+  await reconcile.onclick();
+  assert.ok(field('mode')===mode,'keeps the existing mode field');
+  assert.equal(mode.value,expectedMode);
+  assert.equal(search.value,'бор');
+  assert.equal(hpRoll.value,'5');
+  assert.equal(manual.value,'Страж перевала');
+  assert.equal(picker.value,expectedCatalog);
+  assert.equal(agreement.checked,Boolean(expectedCatalog));
+  assert.equal(e.button('Подтвердить повышение').hidden,true);
+  assert.equal(commands.length,1);
+  assert.equal(sendCount,0);
+  if(expectedCatalog){
+   await e.button('Проверить повышение').onclick();
+   assert.equal(commands[1].expectedRevision,3);
+   assert.equal(commands[1].choices[choice].feat.catalogId,listed.id);
+   assert.equal(commands[1].choices[choice].feat.agreedWithGm,true);
+  }else{
+   const error=walk(e.root).find(node=>node.role==='alert');
+   assert.match(error.textContent,/Выбери черту заново|введи название/i);
+   const hasResults=picker.querySelectorAll('option').length>1;
+   const guide=e.button(expectedMode==='catalog'?hasResults?'К выбору черты':'К поиску черты':'К названию черты');
+   guide.focus();
+   guide.onclick();
+   assert.equal(e.document.activeElement,expectedMode==='catalog'?hasResults?picker:search:manual);
+  }
+ }
+});
+
+test('manual draft survives the last catalogue option disappearing during reconciliation',async()=>{
+ const e=environment();
+ const choice='fighter:5:ability-score-improvement-or-feat';
+ const option={id:'legacy:2014:mechanic:feat-grappler',name:{ru:'Борец',en:'Grappler'},text:'Сила 13.',source:{title:'Книга игрока 2014',version:'2014'},warnings:[]};
+ let loads=0,previewed;
+ await e.mount(e.root,{
+  load:async()=>({...data(),revision:2+loads,featOptions:loads++===0?[option]:[],
+   plan:{choices:[{id:choice,kind:'ability-score-improvement-or-feat',count:1,required:true}],requiresFeatureReview:[]}}),
+  preview:async command=>{
+   if(command.expectedRevision===2)throw Object.assign(Error('Игра изменилась'),{status:409});
+   previewed=command;return {...summary(),feat:command.choices[choice].feat};
+  },
+  send:async()=>saved()
+ });
+ const field=suffix=>walk(e.root).find(node=>node.name===choice+':'+suffix);
+ const mode=field('mode'),manual=field('manual'),agreement=field('agreement');
+ mode.value='manual';mode.emit('change');
+ manual.value='Страж';manual.emit('input');
+ agreement.checked=true;agreement.emit('change');
+ await e.button('Проверить повышение').onclick();
+ await e.button('Обновить план').onclick();
+ assert.ok(field('manual')===manual,'keeps the existing manual field');
+ assert.equal(mode.value,'manual');
+ assert.equal(manual.value,'Страж');
+ assert.equal(agreement.checked,true);
+ await e.button('Проверить повышение').onclick();
+ assert.equal(previewed.choices[choice].feat.name,'Страж');
+ assert.equal(previewed.choices[choice].feat.agreedWithGm,true);
+});
+
 test('empty listed and manual feats guide to the exact field before requesting a preview', async () => {
  const e=environment(),previews=[];
  const option={id:'legacy:2014:mechanic:feat-grappler',name:{ru:'Борец',en:'Grappler'},text:'Сила 13.',source:{title:'Книга игрока 2014',version:'стр. 167'},warnings:['Обычное требование — Сила 13.']};
