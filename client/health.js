@@ -33,6 +33,20 @@ const SkazHealth=(()=>{
  }
  const castOverlap=(a,b)=>{if(a.kind!=='cast')return false;if(b.kind==='cast'||['health','hp'].includes(b.kind))return true;const c=a.operation==='restore'?a.receipt?.cost:a.command?.cost;return !!c&&(c.kind==='slot'&&b.kind==='slot'&&c.level===b.level||c.kind==='counter'&&b.kind==='counter'&&c.counterId===b.counterId);};
  const overlaps=(a,b)=>a.kind==='charges'&&b.kind==='charges'&&a.catalogId===b.catalogId&&a.unit===b.unit||castOverlap(a,b)||castOverlap(b,a)||['hp','health'].includes(a.kind)&&['hp','health'].includes(b.kind)||JSON.stringify(a)===JSON.stringify(b);
- return {project,overlaps,deathState};
+ const affectsHealthOrCasting=resource=>resource.kind==='health'||resource.kind==='cast';
+ function undoConflict(target,later){
+  const affectsTarget=affectsHealthOrCasting(target);
+  const conflict=later.find(resource=>(affectsTarget||affectsHealthOrCasting(resource))&&overlaps(resource,target));
+  if(!conflict)return null;
+  if(conflict.kind==='cast')return 'cast';
+  return conflict.kind==='health'||conflict.kind==='hp'?'health':'resource';
+ }
+ const undoConflictMessages={
+  cast:'Позже появилась другая запись о сотворении. Проверь историю и остаток ресурсов.',
+  health:'После этого действия менялось здоровье. Проверь его состояние.',
+  resource:'После этого действия менялся связанный ресурс. Проверь его остаток.',
+ };
+ const undoConflictMessage=reason=>undoConflictMessages[reason];
+ return {project,overlaps,deathState,undoConflict,undoConflictMessage};
 })();
 if(typeof module!=='undefined')module.exports=SkazHealth;

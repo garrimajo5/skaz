@@ -46,8 +46,12 @@ export function inverseResource(db,current,target){
  // through an absolute edit, even when it happens to have the same final value.
  if(db.prepare('SELECT 1 FROM changes c LEFT JOIN resource_changes r ON r.mutation_id=c.mutation_id WHERE c.revision>? AND r.mutation_id IS NULL LIMIT 1').get(row.revision))throw new AppError(409,'После действия были другие правки. Нужна ручная сверка');
  const balance=resourceBalance(db,current,value.resource),delta=value.before-value.after;
- const later=db.prepare('SELECT r.data_json FROM changes c JOIN resource_changes r ON r.mutation_id=c.mutation_id WHERE c.revision>?').all(row.revision).map(r=>JSON.parse(r.data_json));
- if(later.some(r=>r.context.characterId===current.context.characterId&&Health.overlaps(r.resource,value.resource)&&(['health','cast'].includes(r.resource.kind)||['health','cast'].includes(value.resource.kind))))throw new AppError(409,'После действия менялось здоровье. Нужна сверка');
+ const later=db.prepare('SELECT r.data_json FROM changes c JOIN resource_changes r ON c.mutation_id=r.mutation_id WHERE c.revision>? ORDER BY c.revision').all(row.revision)
+  .map(row=>JSON.parse(row.data_json))
+  .filter(change=>change.context.characterId===current.context.characterId)
+  .map(change=>change.resource);
+ const conflict=Health.undoConflict(value.resource,later);
+ if(conflict)throw new AppError(409,Health.undoConflictMessage(conflict));
  if(value.resource.kind==='cast'){
   try{Casting.restore(current,value.casting);}catch(error){throw new AppError(409,error.message);}
   if(value.casting.cost===null&&!value.casting.changesFocus)throw new AppError(409,'Заговор не изменил ресурсы');

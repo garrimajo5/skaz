@@ -88,3 +88,44 @@ for(const manual of [false,true])test((manual?'Manual':'Ordinary')+' casting and
  assert.throws(()=>s.forUser('caster-player','cast-reader').changeResource(r),{status:403});player.changeResource(r);assert.throws(()=>owner.changeResource(r),{status:404});assert.throws(()=>undo(owner,r.mutationId),{status:404});
  s.access.apply({action:'revoke-character',userId:'caster-player',campaignId:own.campaignId,characterId:own.characterId});assert.throws(()=>player.changeResource(r),{status:404});assert.throws(()=>undo(player,r.mutationId),{status:404});
 }finally{s.close();}});
+
+
+test('the queue and server explain the first overlapping operation without changing balances',()=>{
+ const context=vm.createContext({});
+ for(const name of ['health','casting','resource-queue'])vm.runInContext(readFileSync(new URL('../client/'+name+'.js',import.meta.url),'utf8'),context);
+ const Queue=vm.runInContext('SkazResourceQueue',context);
+ const firstCast={kind:'cast',catalogId:focus.id,cost:{kind:'slot',level:2}};
+ const laterCast={kind:'cast',catalogId:focus.id,cost:{kind:'slot',level:3}};
+ const damage={kind:'health',operation:'damage',temporaryBefore:0};
+ const spend={kind:'slot',level:2};
+ const unrelatedSpend={kind:'slot',level:1};
+ const setups=[
+  {later:[[laterCast,1]],reason:/появилась другая запись о сотворении/},
+  {later:[[damage,1]],reason:/менялось здоровье/},
+  {later:[[spend,-1]],reason:/менялся связанный ресурс/},
+  {later:[[unrelatedSpend,-1],[damage,1],[laterCast,1]],reason:/менялось здоровье/},
+  {later:[[laterCast,1],[damage,1]],reason:/появилась другая запись о сотворении/},
+ ];
+ for(const {reason,later} of setups){
+  const s=setup(),map=new Map(),storage={getItem:key=>map.get(key)||null,setItem:(key,value)=>map.set(key,value)};
+  try{
+   const queue=new Queue(storage,'cast-undo');
+   queue.resetBaseline(s.read());
+   const first=queue.enqueue(firstCast,1,randomUUID());
+   const commands=[first,...later.map(([resource,delta])=>queue.enqueue(resource,delta,randomUUID()))];
+   const beforeQueue=storage.getItem('cast-undo');
+   let localMessage;
+   assert.throws(()=>queue.enqueueUndo(first.mutationId,randomUUID()),error=>{
+    assert.match(error.message,reason);
+    localMessage=error.message;
+    return true;
+   });
+   assert.equal(storage.getItem('cast-undo'),beforeQueue);
+   assert.equal(queue.length,commands.length);
+   for(const command of commands)s.changeResource(JSON.parse(JSON.stringify(command)));
+   const beforeUndo=s.read();
+   assert.throws(()=>undo(s,first.mutationId),{status:409,message:localMessage});
+   assert.deepEqual(s.read(),beforeUndo);
+  }finally{s.close();}
+ }
+});
