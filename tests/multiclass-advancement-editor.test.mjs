@@ -787,3 +787,75 @@ test('renumbering an incomplete class row keeps the same field error visible',()
  assert.match(q.root.children[0].textContent,/в строке 2/);
  assert.equal(q.root.ownerDocument.activeElement,pickers[1]);
 });
+test('the final step keeps the class circle, book, learning groups and chosen replacement visible',async()=>{
+ const q=editorFixture(),writes=[];
+ const row=(catalogId,ru,level=1)=>({catalogId,level,name:{ru,en:ru}});
+ const book=row('book','Запись книги'),cantrip=row('cantrip','Заговор света',0);
+ const known=row('known','Новое известное'),old={...row('old','Старое известное'),sourceKey:'own-source'};
+ const replacement=row('replacement','Новое взамен');
+ const forecast={...plan,classId:'wizard',
+  spellcasting:{before:{classCircles:{wizard:3},shared:{slots:[4,3,3,2]}},after:{classCircles:{wizard:4},shared:{slots:[4,3,3,3,1]}}},
+  spellChoices:{
+   bookOptions:{options:[book]},bookChoice:{count:1},
+   learning:[{kind:'cantrips',count:1,options:[cantrip]},{kind:'known-spells',count:1,options:[known]}],
+   replacement:{fromOptions:[old],options:[replacement]},
+  },
+ };
+ q.mount(q.root,{info:entryShape,transport:{
+  async multiclassPlan(){return {plan:forecast};},
+  async sendMulticlass(body){writes.push(JSON.parse(body));return {};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const field=label=>walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+ const text=()=>walk(q.root).map(node=>node.textContent).join('\n');
+ const toggle=label=>{const control=field(label);control.checked=true;control.emit('input');};
+ const select=(label,value)=>{const control=field(label);control.value=value;control.emit('change');};
+ const next=()=>q.button('Далее →').onclick();
+ next();await tick();next();
+ assert.match(text(),/Волшебник · собственный круг: 4/);
+ assert.match(text(),/Общие ячейки:.*5 круг — 1/);
+ toggle('Запись книги / Запись книги · 1 круг');
+ toggle('Заговор света / Заговор света · заговор');
+ toggle('Новое известное / Новое известное · 1 круг');
+ select('Какое заменить',JSON.stringify(['old','own-source']));
+ select('Какое изучить','replacement');
+ next();
+ toggle('Остальные классовые эффекты сверены вручную');
+ await q.button('Проверить повышение').onclick();
+ assert.match(text(),/Записи в книгу\n\nЗапись книги/);
+ assert.match(text(),/Заговоры\n\nЗаговор света/);
+ assert.match(text(),/Известные заклинания\n\nНовое известное/);
+ assert.match(text(),/Замена известного заклинания\n«Старое известное» → «Новое взамен»/);
+ assert.equal(writes.length,0);
+ await q.button('Подтвердить повышение').onclick();
+ assert.equal(writes.length,1);
+ assert.deepEqual(writes[0].bookSelections,['book']);
+ assert.deepEqual(writes[0].spellSelections,{cantrips:['cantrip'],'known-spells':['known']});
+ assert.deepEqual(writes[0].spellReplacement,{catalogId:'old',sourceKey:'own-source',newCatalogId:'replacement'});
+});
+test('unconfirmed multiclass spellcasting leaves optional advancement available through the final step',async()=>{
+ const q=editorFixture(),writes=[];
+ const forecast={...plan,spellcasting:{
+  before:{shared:{slots:[4,2,0,0,0,0,0,0,0]},classCircles:{wizard:2},pact:null},
+  after:null,
+ }};
+ q.mount(q.root,{info:entryShape,transport:{
+  async multiclassPlan(){return {plan:forecast};},
+  async sendMulticlass(body){writes.push(JSON.parse(body));return {};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const next=()=>q.button('Далее →').onclick();
+ const check=()=>{
+  const text=walk(q.root).map(node=>node.textContent).join('\n');
+  assert.match(text,/Общие ячейки: 1 круг — 4, 2 круг — 2 → неизвестно/);
+  assert.doesNotMatch(text,/Магия договора:|собственный круг/);
+ };
+ next();await tick();next();
+ check();next();
+ const reviewed=walk(q.root).find(node=>node.getAttribute('aria-label')==='Остальные классовые эффекты сверены вручную');
+ reviewed.checked=true;reviewed.emit('input');
+ await q.button('Проверить повышение').onclick();
+ check();
+ assert.equal(writes.length,0);
+ await q.button('Подтвердить повышение').onclick();
+ assert.equal(writes.length,1);
+ assert.equal(Object.hasOwn(writes[0],'subclassId'),false);
+});
