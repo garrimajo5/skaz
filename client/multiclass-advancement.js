@@ -531,15 +531,21 @@ const SkazMulticlassAdvancement=(()=>{
     ...(plan.mode==='review'?[['fixed','Фиксированная прибавка'],['roll',rollLabel]]:[]),
     ['manual','Итоговый максимум вручную']
    ],draft.hpKind,value=>{draft.hpKind=value;draft.hpValue=value==='manual'?String(current.multiclass.maxHp):'';render('changes');});
-   let hpInput;
+   let hpInput,hpProblem;
    if(draft.hpKind!=='fixed'){
     const roll=draft.hpKind==='roll';
+    hpProblem=el(hp,'p');
+    hpProblem.id='advancement-hit-points-problem';
+    hpProblem.className='advancement-action-error';
+    hpProblem.hidden=true;
+    hpProblem.setAttribute('role','alert');
     hpInput=field(hp,roll?'Результат броска':'Новый максимум','number',draft.hpValue,value=>{
      draft.hpValue=value;
-     if(hpInput.getAttribute('aria-invalid')==='true'){
-      hpInput.removeAttribute('aria-invalid');
-      report('');
-     }
+     if(hpProblem.hidden)return;
+     hpInput.removeAttribute('aria-invalid');
+     hpInput.removeAttribute('aria-describedby');
+     hpProblem.hidden=true;
+     hpProblem.textContent='';
     });
     hpInput.min=String(roll?1:minimumHitPoints());
     hpInput.max=String(roll?maximumHitRoll():maximumHitPoints);
@@ -580,9 +586,13 @@ const SkazMulticlassAdvancement=(()=>{
      return;
     }
     try{readHitPoints();}catch(error){
-     hpInput?.setAttribute('aria-invalid','true');
-     reportError(error.message);
-     hpInput?.focus();
+     report('');
+     hpProblem.hidden=false;
+     hpProblem.textContent=error.message;
+     hpInput.setAttribute('aria-invalid','true');
+     hpInput.setAttribute('aria-describedby',hpProblem.id);
+     hpInput.focus({preventScroll:true});
+     hpInput.scrollIntoView?.({block:'center',inline:'nearest',behavior:'instant'});
      return;
     }
     report('');
