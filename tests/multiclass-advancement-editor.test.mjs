@@ -1114,3 +1114,37 @@ test('the ability point status follows edits and the same total gates preview',a
  assert.equal(quotes.length,2);
  assert.deepEqual({...quotes[1]},{str:0,dex:0,con:1,int:1,wis:0,cha:0});
 });
+
+test('unambiguous old class labels prefill only an editable draft',async()=>{
+ const names=[{slug:'artificer',name:{ru:'Изобретатель',en:'Artificer'}},
+  {slug:'wizard',name:{ru:'Волшебник',en:'Wizard'}}];
+ const profile=classLabel=>({...entryShape,level:9,multiclass:{...entryShape.multiclass,
+  rows:[],classes:names,classLabel}});
+ for(const label of ['Изобретатель / Волшебник','Изобретатель 3 / Artificer 6','Изобретатель 3 / Волшебник 5',
+  'Изобретатель 3 / Незнакомый класс 6','Изобретатель (артиллерист) 3 / Волшебник 6']){
+  const q=editorFixture();
+  q.mount(q.root,{info:profile(label),transport:{},onStep(){},onAccepted(){},isCurrent:()=>true});
+  const values=attr=>walk(q.root).filter(node=>node.getAttribute('aria-label')===attr).map(node=>node.value);
+  assert.deepEqual(values('Класс'),['','']);
+  assert.deepEqual(values('Уровень'),['','']);
+ }
+ const q=editorFixture(),writes=[];
+ const legacy=profile('ARTIFICER 3 / Волшебник 6');
+ q.mount(q.root,{info:legacy,transport:{
+  async sendMulticlass(body,kind){writes.push({body:JSON.parse(body),kind});return {};},
+  async classes(){return entryShape;},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const fields=attr=>walk(q.root).filter(node=>node.getAttribute('aria-label')===attr);
+ assert.deepEqual(fields('Класс').map(node=>node.value),['artificer','wizard']);
+ const levels=fields('Уровень');
+ assert.deepEqual(levels.map(node=>node.value),['3','6']);
+ assert.equal(fields('Первый класс, если известен')[0].value,'');
+ assert.equal(writes.length,0);
+ levels[0].value='4';levels[0].emit('input');
+ levels[1].value='5';levels[1].emit('input');
+ q.button('Подтвердить состав').onclick();await tick();
+ assert.equal(writes.length,1);
+ assert.equal(writes[0].kind,'confirm');
+ assert.deepEqual(writes[0].body.classes,[{classId:'artificer',level:4},{classId:'wizard',level:5}]);
+ assert.equal(writes[0].body.firstClassId,null);
+});

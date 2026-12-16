@@ -146,11 +146,29 @@ const SkazMulticlassAdvancement=(()=>{
  }
  const sourceIdentity=({catalogId,sourceKey})=>JSON.stringify([catalogId,sourceKey]);
  const manualHitPoints=plan=>['constitution-unconfirmed','character-at-maximum'].includes(plan.reason);
+ function suggestClassRows({level,multiclass}){
+  const parts=multiclass.classLabel?.split('/');
+  if(!Number.isSafeInteger(level)||level>20||!parts||parts.length<2||parts.length>multiclass.classes.length)return null;
+  const normalize=value=>value.normalize('NFC').trim().toLowerCase().replaceAll('ё','е');
+  const aliases=new Map(multiclass.classes.flatMap(({slug,name})=>
+   [slug,name.ru,name.en].filter(Boolean).map(label=>[normalize(label),slug])));
+  const suggested=[];
+  let total=0;
+  for(const part of parts){
+   const match=part.trim().match(/^(.+?)\s+([1-9]\d?)$/u);
+   const classId=match&&aliases.get(normalize(match[1]));
+   if(!classId||suggested.some(row=>row.classId===classId))return null;
+   suggested.push({classId,level:match[2]});
+   total+=Number(match[2]);
+  }
+  return total===level?suggested:null;
+ }
  function mount(root,{info,transport,onStep,onManual,onSingle,onAccepted,isCurrent}){
   let current=info,step='class',closed=false,busy=false,pending=null,unconfirmed=false;
   let target=null,plan=null,draft=null,checked=null,reviewedSelection=null;
-  let baseline=current.sheetClass?[{classId:current.sheetClass.slug,level:String(current.level)}]:
-   [{classId:'',level:''},{classId:'',level:''}];
+  const suggested=current.multiclass.rows.length?null:suggestClassRows(current);
+  const baseline=current.sheetClass?[{classId:current.sheetClass.slug,level:String(current.level)}]:
+   suggested??[{classId:'',level:''},{classId:'',level:''}];
   let firstClassId=null;
   const status=el(root,'p');
   status.className='advancement-wizard-status';
@@ -247,7 +265,9 @@ const SkazMulticlassAdvancement=(()=>{
      el(body,'p','Подтверди сохранённую историю класса '+name(current.classId)+' перед добавлением нового класса.');
      action(controls(),'Подтвердить текущий класс',()=>send('link',{classId:current.classId,confirmed:true}),true);
     }else{
-     el(body,'p','Укажи существующие классы и их текущие уровни. Уровень в листе: '+(current.level??'не указан')+'.');
+     const note=suggested?'Классы и уровни подставлены из листа. Проверь состав перед подтверждением.':
+      'Укажи существующие классы и их текущие уровни.';
+     el(body,'p',note+' Уровень в листе: '+(current.level??'не указан')+'.');
      const classes=[['','Выбери класс'],...names];
      const rowContainer=el(body,'div');
      const fields=[];
