@@ -137,7 +137,13 @@ const SkazMulticlassAdvancement=(()=>{
   search.disabled=!rows.length;
   filter();
  }
- const maximumHitPoints=999;
+ const maximumHitPoints=999,abilityImprovementPoints=2;
+ function describeAbilityIncreases(draft){
+  const increases=Object.fromEntries(Object.keys(abilities).map(id=>[id,Number(draft[id]??0)]));
+  const values=Object.values(increases);
+  const bounded=values.every(value=>Number.isInteger(value)&&value>=0&&value<=abilityImprovementPoints);
+  return {increases,bounded,total:values.reduce((sum,value)=>sum+value,0)};
+ }
  const sourceIdentity=({catalogId,sourceKey})=>JSON.stringify([catalogId,sourceKey]);
  const manualHitPoints=plan=>['constitution-unconfirmed','character-at-maximum'].includes(plan.reason);
  function mount(root,{info,transport,onStep,onManual,onSingle,onAccepted,isCurrent}){
@@ -668,11 +674,35 @@ const SkazMulticlassAdvancement=(()=>{
    modes.push(['manual-feat','Ввести название черты']);
    select(group,'Что получить',modes,draft.choiceKind,value=>{draft.choiceKind=value;render('abilities');});
    if(draft.choiceKind==='abilities'){
+    const points=el(group,'p');
+    points.id='advancement-ability-points';
+    points.setAttribute('role','status');
+    const updatePoints=()=>{
+     const {bounded,total}=describeAbilityIncreases(draft.abilities);
+     const message=bounded?'Распределено '+total+' из '+abilityImprovementPoints+'.':
+      'В каждом поле укажи целое число от 0 до '+abilityImprovementPoints+'.';
+     if(points.textContent!==message)points.textContent=message;
+    };
     for(const [id,label] of Object.entries(abilities)){
-     const input=field(group,label,'number',draft.abilities[id]??'0',value=>{draft.abilities[id]=value;});
+     const input=field(group,label,'number',draft.abilities[id]??'0',value=>{
+      draft.abilities[id]=value;
+      updatePoints();
+     });
      input.min='0';
-     input.max='2';
+     input.max=String(abilityImprovementPoints);
+     input.setAttribute('aria-describedby',points.id);
+     input.addEventListener('focus',()=>{
+      const scroller=root.closest('#dialog-content');
+      const actions=body.querySelector('[data-wizard-review-action]');
+      if(!scroller||!actions)return;
+      const frame=scroller.getBoundingClientRect();
+      const rect=input.getBoundingClientRect();
+      if(rect.top<frame.top||rect.bottom>Math.min(frame.bottom,actions.getBoundingClientRect().top)){
+       input.scrollIntoView?.({block:'center',inline:'nearest',behavior:'instant'});
+      }
+     });
     }
+    updatePoints();
    }else if(draft.choiceKind==='feat'){
     const feats=plan.featOptions??[];
     const search=field(group,'Поиск черты на русском или английском','search',draft.featQuery,value=>{
@@ -778,8 +808,8 @@ const SkazMulticlassAdvancement=(()=>{
    const hitPoints=readHitPoints();
    let choice={kind:'manual'};
    if(draft.choiceKind==='abilities'){
-    const increases=Object.fromEntries(Object.keys(abilities).map(id=>[id,Number(draft.abilities[id]??0)]));
-    if(Object.values(increases).some(v=>!Number.isInteger(v)||v<0||v>2)||Object.values(increases).reduce((a,b)=>a+b,0)!==2){
+    const {increases,bounded,total}=describeAbilityIncreases(draft.abilities);
+    if(!bounded||total!==abilityImprovementPoints){
      throw Error('Распредели два пункта характеристик или выбери ручной путь.');
     }
     choice={kind:'abilities',increases};
