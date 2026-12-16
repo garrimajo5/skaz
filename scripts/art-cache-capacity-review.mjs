@@ -50,7 +50,8 @@ const html = '<!doctype html><meta charset="utf-8"><title>Измерение м�
 async function cacheState(page) {
   const stats = await page.evaluate(() => SkazArt.cacheStats());
   const keys = await page.evaluate(name => navigator.locks.request(name, async () =>
-    (await (await caches.open(name)).keys()).map(key => new URL(key.url).pathname)), cacheName);
+    (await (await caches.open(name)).keys()).map(key => new URL(key.url).pathname)
+      .filter(path => path !== '/art/common/.cache-generation')), cacheName);
   return {...stats, keys};
 }
 

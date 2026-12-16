@@ -239,7 +239,7 @@ async function measure(browser,width,height,theme,repeat) {
 
     const cached = await page.evaluate(async () => {
       const cache = await caches.open('skaz-art-thumbnails-v1:local');
-      const keys = await cache.keys();
+      const keys = (await cache.keys()).filter(key => new URL(key.url).pathname !== '/art/common/.cache-generation');
       const bytes = await Promise.all(keys.map(async key => (await (await cache.match(key)).arrayBuffer()).byteLength));
       return {files:keys.length,bytes:bytes.reduce((a,b)=>a+b,0)};
     });

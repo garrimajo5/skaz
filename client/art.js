@@ -9,16 +9,16 @@ const SkazArt=(()=>{
  function requestArt(url,stillCurrent=()=>true){
   const version=connectionVersion;
   const send=()=>fetch(url,{cache:'no-store',signal:AbortSignal.timeout(10000)});
-  const reconnected=()=>!closed&&version!==connectionVersion&&stillCurrent();
+  const reconnected=async()=>!closed&&version!==connectionVersion&&await stillCurrent()&&!closed;
   // A failure from before a reconnect may arrive after the online handler.
-  return send().then(response=>{
-   if(response.status>=500&&reconnected()){
+  return send().then(async response=>{
+   if(response.status>=500&&await reconnected()){
     void response.body?.cancel().catch(()=>{});
     return send();
    }
    return response;
-  },error=>{
-   if(!reconnected())throw error;
+  },async error=>{
+   if(!await reconnected())throw error;
    return send();
   });
  }
@@ -59,7 +59,11 @@ const SkazArt=(()=>{
    const saved=await cache.get(url);
    if(saved)return {blob:saved};
    if(closed)return null;
-   const response=await requestArt(url,()=>generation===cacheGeneration);
+   const sharedGeneration=await cache.generation?.();
+   if(closed)return null;
+   const current=()=>generation===cacheGeneration;
+   const canRetry=async()=>current()&&(!sharedGeneration||await cache.isCurrent(sharedGeneration))&&current();
+   const response=await requestArt(url,canRetry);
    if(response.status===401||response.status===403){
     if(typeof SkazAccount!=='undefined'&&SkazAccount.userId)SkazAccount.lock();else lock();
     await response.body?.cancel();return null;
@@ -69,7 +73,7 @@ const SkazArt=(()=>{
    }
    const blob=await response.blob();
    if(!blob.size||blob.size>32768)return null;
-   const caching=!closed&&generation===cacheGeneration?cache.put(url,blob):null;
+   const caching=!closed&&current()?cache.put(url,blob,sharedGeneration):null;
    return {blob,caching};
   }catch{return null;}
  }
@@ -107,8 +111,26 @@ const SkazArt=(()=>{
   if(closed||!node.isConnected||renderVersion!==renderGeneration)return;
   if(useThumbnailCache&&!blob){failed.add(node);return;}
   const img=document.createElement('img');img.alt='';img.width=file.width;img.height=file.height;img.loading='eager';img.decoding='async';
-  img.addEventListener('load',()=>node.classList.add('skaz-art-loaded'),{once:true});
-  img.addEventListener('error',()=>{node.classList.remove('skaz-art-loaded');img.remove();const url=objectUrls.get(node);if(url){URL.revokeObjectURL(url);objectUrls.delete(node);}void cache?.remove(file.url);if(node.isConnected)failed.add(node);},{once:true});
+  const imageConnection=connectionVersion;
+  img.addEventListener('load',()=>{
+   if(!closed&&node.isConnected&&renderVersion===renderGeneration)node.classList.add('skaz-art-loaded');
+  },{once:true});
+  img.addEventListener('error',()=>{
+   if(closed||renderVersion!==renderGeneration)return;
+   node.classList.remove('skaz-art-loaded');
+   img.remove();
+   if(blob){
+    const url=objectUrls.get(node);
+    if(url){URL.revokeObjectURL(url);objectUrls.delete(node);}
+    void cache.remove(file.url,blob);
+   }
+   if(!node.isConnected)return;
+   // Direct images report errors separately from the index and thumbnail fetches.
+   if(!blob&&imageConnection!==connectionVersion){
+    seen.delete(node);
+    scan();
+   }else failed.add(node);
+  },{once:true});
   if(blob){const url=URL.createObjectURL(blob);objectUrls.set(node,url);img.src=url;}else img.src=file.url;
   node.append(img);
  }
