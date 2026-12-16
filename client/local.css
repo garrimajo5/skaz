@@ -338,6 +338,10 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 }
 .advancement-summary{margin-top:16px;padding:16px}
 .advancement-summary h3{margin:0 0 8px;scroll-margin-block:12px 4px}
+#class-advancement-host [data-advancement-plan] { scroll-margin-block: 12px; }
+@media (max-height: 600px), (max-width: 600px) {
+ #class-advancement-host .class-advancement > :is([data-advancement-plan],button) { margin-inline-end: calc(var(--touch) + 10px); }
+}
 #class-advancement-host :is(h3,button):focus-visible,
 #class-advancement-host .advancement-feature-review summary:focus-visible,
 #sheet-review-title:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
