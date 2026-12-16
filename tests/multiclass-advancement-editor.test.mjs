@@ -10,9 +10,7 @@ function editorFixture(){
   get parentElement(){return this.parent;}
   closest(){return null;}
   contains(n){return n===this||walk(this).includes(n);}
-  get options(){return walk(this).filter(o=>o.tagName==='option');}
-  get selectedOptions(){return this.options.filter(o=>o.value===this.value);}
-  querySelector(selector){return selector==='option:checked'?this.selectedOptions[0]??null:null;}
+
  }
  const document={body:new Node('body'),activeElement:null,createElement(tag){const n=new Node(tag);n.ownerDocument=this;return n;}};
  document.activeElement=document.body;
@@ -20,7 +18,13 @@ function editorFixture(){
  document.body.append(root);
  const ctx=createContext({document,crypto:{randomUUID}});
  runInContext(readFileSync(new URL('../client/multiclass-advancement.js',import.meta.url),'utf8')+'\nglobalThis.mount=SkazMulticlassAdvancement.mount;',ctx);
- return {root,mount:ctx.mount,button:name=>walk(root).find(n=>n.tagName==='button'&&n.textContent===name)};
+ const choose=value=>{
+  const radio=walk(root).find(n=>n.type==='radio'&&n.value===value);
+  assert.ok(radio);
+  radio.checked=true;
+  radio.emit('change');
+ };
+ return {root,mount:ctx.mount,choose,button:name=>walk(root).find(n=>n.tagName==='button'&&n.textContent===name)};
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 const entryShape={level:2,classId:null,automaticRestriction:null,multiclass:{revision:1,characterId:'review-hero-id',
@@ -30,10 +34,11 @@ const entryShape={level:2,classId:null,automaticRestriction:null,multiclass:{rev
 const plan={mode:'review',classId:'fighter',classLevel:{before:2,after:3},
  hitPoints:{maximumDelta:7},proficiency:{before:2,after:2}};
 async function goToReview(q){
- const picker=walk(q.root).find(node=>node.tagName==='select'&&node.getAttribute('aria-label')==='Выбрать класс для повышения');
- picker.value='raise:review-fighter';
- q.button('Продолжить').onclick();
+ q.choose('raise:review-fighter');
+ q.button('Далее →').onclick();
  await tick();
+ q.button('Далее →').onclick();
+ q.button('Далее →').onclick();
  const box=walk(q.root).find(node=>node.getAttribute('aria-label')==='Остальные классовые эффекты сверены вручную');
  assert.ok(box);
  box.checked=true;box.emit('input');
@@ -69,7 +74,7 @@ test('a rejected retry keeps the original multiclass write uncertain until a suc
  assert.equal(editor.writeUnconfirmed,true);
  await q.button('Обновить план').onclick();
  assert.equal(editor.writeUnconfirmed,false);
- assert.ok(walk(q.root).some(node=>node.tagName==='option'&&node.textContent==='Воин · 3 → 4'));
+ assert.ok(walk(q.root).some(node=>node.type==='radio'&&node.getAttribute('aria-label')==='Воин · Текущий класс · 3 → 4'));
  assert.equal(q.button('Подтвердить повышение'),undefined);
  assert.equal(bodies.length,2);
 });
@@ -109,12 +114,15 @@ test('each spell picker restores its search and selected entries after reviewing
  const fields=()=>walk(q.root).filter(node=>node.type==='search');
  const check=(node)=>{node.checked=true;node.emit('input');};
  const type=(node,value)=>{node.value=value;node.emit('input');};
- const go=async value=>{label('Выбрать класс для повышения').value=value;q.button('Продолжить').onclick();await tick();};
+ const next=()=>q.button('Далее →').onclick();
+ const back=()=>q.button('Назад').onclick();
+ const go=async value=>{q.choose(value);next();await tick();next();};
  await go('raise:review-fighter');
  check(label('Огонь / Fire · 1 круг'));
  check(label('Свет / Light · заговор'));
  type(fields()[0],'  FIRE ');
  type(fields()[1],'light');
+ next();
  check(label('Остальные классовые эффекты сверены вручную'));
  const assertDraft=()=>{
   assert.deepEqual(fields().map(node=>node.value),['  FIRE ','light']);
@@ -124,18 +132,54 @@ test('each spell picker restores its search and selected entries after reviewing
   assert.equal(label('Касание / Touch · заговор').parentElement.hidden,true);
  };
  await q.button('Проверить повышение').onclick();
- q.button('К изменениям').onclick();
+ back();
+ back();
  assertDraft();
  assert.equal(writes.length,0);
+ next();
  await q.button('Проверить повышение').onclick();
  await q.button('Подтвердить повышение').onclick();
  assert.equal(writes.length,1);
  assert.deepEqual(JSON.parse(writes[0]).bookSelections,['book-fire']);
  await q.button('Обновить план').onclick();
+ next();
  assertDraft();
- q.button('К выбору класса').onclick();
+ back();
+ back();
  await go('enter:wizard');
  assert.deepEqual(fields().map(node=>node.value),['','']);
  assert.equal(label('Огонь / Fire · 1 круг').checked,false);
  assert.equal(label('Касание / Touch · заговор').parentElement.hidden,false);
+});
+
+test('a new class follows the five steps and warnings do not spend a level before confirmation',async()=>{
+ const q=editorFixture(),visited=[],requests=[],writes=[];
+ const entryPlan={...plan,classId:'wizard',classLevel:{before:0,after:1},
+  entry:{prerequisites:[{classId:'wizard',alternatives:[[{ability:'int',minimum:13,score:10}]],state:'unmet'}],
+   warnings:['class-prerequisite'],training:{fixed:[]},choiceOptions:[]}};
+ q.mount(q.root,{info:entryShape,transport:{
+  async multiclassPlan(revision,selection){requests.push({revision,selection});return {plan:entryPlan};},
+  async sendMulticlass(body,kind){writes.push({body:JSON.parse(body),kind});return {};},
+ },onStep:step=>visited.push(step),onAccepted(){},isCurrent:()=>true});
+ assert.equal(q.button('Назад').disabled,true);
+ q.choose('enter:wizard');
+ q.button('Далее →').onclick();
+ await tick();
+ assert.deepEqual({...requests[0].selection},{kind:'enter',classId:'wizard'});
+ assert.ok(walk(q.root).some(node=>node.textContent.includes('ниже требования')));
+ q.button('Далее →').onclick();
+ q.button('Далее →').onclick();
+ let checkbox=walk(q.root).find(node=>node.getAttribute('aria-label')==='Остальные классовые эффекты сверены вручную');
+ await q.button('Проверить повышение').onclick();
+ assert.equal(visited.at(-1),'abilities');
+ checkbox.checked=true;
+ checkbox.emit('input');
+ await q.button('Проверить повышение').onclick();
+ assert.deepEqual(visited,['class','changes','spells','abilities','review']);
+ assert.deepEqual(writes,[]);
+ await q.button('Подтвердить повышение').onclick();
+ assert.equal(writes.length,1);
+ assert.equal(writes[0].kind,'enter');
+ assert.equal(writes[0].body.classId,'wizard');
+ assert.equal(writes[0].body.agreedWithGm,false);
 });

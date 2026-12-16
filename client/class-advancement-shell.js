@@ -12,7 +12,7 @@ const SkazClassAdvancementShell=(()=>{
  async function open(){
   const captured=scope();
   if(!captured)return toast('Повышение сейчас недоступно. Сначала сохрани изменения героя.');
-  modal('<h2 id="class-advancement-title">Повышение уровня · 2014</h2><div id="class-advancement-host" data-fit-dialog-viewport data-close-on-route-change></div>');
+  modal('<p id="class-advancement-overline" class="overline" hidden>Развитие персонажа · D&D 2014</p><h2 id="class-advancement-title">Повышение уровня · 2014</h2><div id="class-advancement-host" data-fit-dialog-viewport data-close-on-route-change></div>');
   const root=document.getElementById('class-advancement-host');
   const status=document.createElement('p');
   status.setAttribute('role','status');
@@ -25,18 +25,25 @@ const SkazClassAdvancementShell=(()=>{
   steps.setAttribute('aria-label','Этапы повышения');
   steps.setAttribute('role','list');
   steps.hidden=true;
-  const stepLabels=new Map([['class','Класс'],['changes','Изменения'],['review','Итог']]);
-  for(const label of stepLabels.values()){
-   const entry=document.createElement('li');
-   entry.textContent=label;
-   steps.append(entry);
+  const ordinarySteps=[['class','Класс'],['changes','Изменения'],['review','Итог']];
+  const multiclassSteps=[['class','Класс'],['changes','Хиты и умения'],['spells','Заклинания'],
+   ['abilities','Характеристики и черты'],['review','Итог']];
+  let stepItems;
+  function setSteps(labels){
+   stepItems=new Map(labels.map(([key,label])=>{
+    const entry=document.createElement('li');
+    entry.textContent=label;
+    return [key,entry];
+   }));
+   steps.replaceChildren(...stepItems.values());
   }
   function showStep(step){
-   for(const entry of steps.children){
-    if(entry.textContent===stepLabels.get(step))entry.setAttribute('aria-current','step');
+   for(const [key,entry] of stepItems){
+    if(key===step)entry.setAttribute('aria-current','step');
     else entry.removeAttribute('aria-current');
    }
   }
+  setSteps(ordinarySteps);
   root.append(status,pendingStatus,steps);
   function announceWaiting(button,label){
    SkazClassAdvancement.setButtonWaiting(button,label);
@@ -101,16 +108,37 @@ const SkazClassAdvancementShell=(()=>{
    if(editor?.pending||closed)return;
    editor?.destroy();
    const host=document.createElement('div');
-   root.replaceChildren(steps,host);
+   host.className='advancement-wizard';
+   const title=document.getElementById('class-advancement-title');
+   const overline=document.getElementById('class-advancement-overline');
+   const dialog=document.getElementById('dialog');
+   title.textContent='Следующая глава твоей истории';
+   overline.hidden=false;
+   dialog.setAttribute('data-class-advancement','multiclass');
+   setSteps(multiclassSteps);
+   const summary=document.createElement('div');
+   summary.className='advancement-wizard-summary';
+   const hero=document.createElement('span');
+   hero.textContent=state.profile.name;
+   const level=document.createElement('span');
+   summary.append(hero,level);
+   root.replaceChildren(summary,steps,host);
    steps.hidden=false;
    editor=SkazMulticlassAdvancement.mount(host,{
     info,transport:{classes:()=>transport.classes(),multiclassPlan:(...args)=>transport.multiclassPlan(...args),
      sendMulticlass:(...args)=>sendReceipt(()=>transport.sendMulticlass(...args))},
-    onStep:showStep,isCurrent:()=>!closed&&currentScope(),
+    onStep:(step,currentLevel)=>{
+     showStep(step);
+     level.textContent=Number.isInteger(currentLevel)?'Уровень '+currentLevel+' → '+(currentLevel+1):'';
+    },isCurrent:()=>!closed&&currentScope(),
     onManual:manualAvailable()?()=>SkazCharacterSheet.edit({focusLevel:true}):null,
     onSingle:()=>{
      editor?.destroy();
      editor=null;
+     title.textContent='Повышение уровня · 2014';
+     overline.hidden=true;
+     dialog.setAttribute('data-class-advancement','');
+     setSteps(ordinarySteps);
      root.replaceChildren(status,pendingStatus,steps);
      void loadClasses(true);
     },
