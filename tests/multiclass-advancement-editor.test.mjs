@@ -11,6 +11,7 @@ function editorFixture(){
   get parentElement(){return this.parent;}
   closest(){return null;}
   contains(n){return n===this||walk(this).includes(n);}
+  querySelectorAll(selector){return selector==='[aria-label]'?walk(this).filter(node=>node.getAttribute('aria-label')):super.querySelectorAll(selector);}
 
  }
  const document={body:new Node('body'),activeElement:null,createElement(tag){const n=new Node(tag);n.ownerDocument=this;return n;}};
@@ -488,4 +489,59 @@ test('both spell steps show verified grant names, their origin, and the separate
  await q.button('Подтвердить повышение').onclick();
  assert.equal(writes.length,1);
  assert.equal(Object.hasOwn(writes[0],'grantedSpellNames'),false);
+});
+test('a delayed subclass plan restores only the field that lost focus to the loading lock',async()=>{
+ const q=editorFixture(),queries=[];
+ const info={...entryShape,multiclass:{...entryShape.multiclass,
+  rows:[{key:'druid-row',classId:'druid',confirmed:1,level:3}],
+  classes:[{slug:'druid',name:{ru:'Друид'}}],
+ }};
+ const original={...plan,classId:'druid',classKey:'druid-row',classLevel:{before:3,after:4},
+  nativeSubclass:{options:['druid-land'],currentId:null,warnings:[]},
+ };
+ const chosen={...original,nativeSubclass:{...original.nativeSubclass,land:{
+  cantrips:[{id:'guidance',name:{ru:'Указание'}}],terrains:[],
+ }}};
+ const pending=[];
+ q.mount(q.root,{info,transport:{
+  async multiclassPlan(revision,selection){
+   queries.push(selection);
+   if(queries.length===1)return {plan:original};
+   return await new Promise((resolve,reject)=>pending.push({resolve,reject}));
+  },
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const field=name=>walk(q.root).find(node=>node.getAttribute('aria-label')===name);
+ const choose=(node,value)=>{node.focus();node.value=value;node.emit('change');};
+ const document=q.root.ownerDocument;
+ q.button('Далее →').onclick();await tick();
+ const originalSubclass=field('Подкласс');
+ choose(originalSubclass,'druid-land');
+ document.body.focus();
+ pending.shift().resolve({plan:chosen});await tick();
+ assert.notEqual(field('Подкласс'),originalSubclass);
+ assert.equal(document.activeElement,field('Подкласс'));
+
+ const away=document.createElement('button');document.body.append(away);
+ choose(field('Заговор Круга Земли'),'guidance');
+ away.focus();
+ pending.shift().resolve({plan:chosen});await tick();
+ assert.equal(document.activeElement,away);
+ assert.equal(field('Заговор Круга Земли').value,'guidance');
+
+ const cantrip=field('Заговор Круга Земли');
+ choose(cantrip,'');
+ document.body.focus();
+ pending.shift().reject(Error('Временный сбой'));
+ await tick();
+ assert.equal(document.activeElement,cantrip);
+ assert.equal(cantrip.disabled,false);
+ assert.match(q.root.children[0].textContent,/Временный сбой/);
+ assert.match(q.root.children[0].textContent,/Нажми «Далее»/);
+ q.button('Далее →').onclick();
+ assert.equal(field('Заговор Круга Земли').value,'');
+ assert.equal(pending.length,1);
+ pending.shift().resolve({plan:chosen});await tick();
+ assert.ok(field('Подкласс'));
+ q.button('Далее →').onclick();
+ assert.equal(field('Подкласс'),undefined);
 });
