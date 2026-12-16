@@ -410,12 +410,19 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
  #class-advancement-host .advancement-wizard h3 + p { line-height: 1.4; }
  #class-advancement-host .advancement-class-grid { grid-template-columns: minmax(0,1fr); margin-block-start: 10px; }
  #class-advancement-host .advancement-class-card { min-height: 58px; }
- #class-advancement-host .advancement-wizard-nav { grid-template-columns: minmax(44px,1fr) max-content minmax(0,2fr); gap: 6px; bottom: 12px; padding-block-start: 8px; }
+ #class-advancement-host .advancement-wizard-nav { grid-template-columns: max-content max-content minmax(0,1fr); gap: 6px; bottom: 12px; padding-block-start: 8px; }
  #class-advancement-host .advancement-wizard-nav > button { padding-inline: 8px; }
  #class-advancement-host .advancement-wizard-nav > span { font-size: 0.7rem; white-space: nowrap; }
+ #class-advancement-host .advancement-wizard-nav[data-wizard-review-action] {
+  grid-template-columns: max-content minmax(0,1fr);
+ }
+ #class-advancement-host .advancement-wizard-nav[data-wizard-review-action] > span {
+  grid-column: 1 / -1;
+  grid-row: 1;
+ }
 }
 @media (max-height: 630px) and (min-height: 350px) {
- #class-advancement-host .advancement-wizard-nav { position: sticky; bottom: 10px; z-index: 1; }
+ #dialog:not([data-dialog-viewport="form"]) #class-advancement-host .advancement-wizard-nav { position: sticky; bottom: 10px; z-index: 1; }
 }
 
 #class-advancement-host fieldset{min-width:0;border:1px solid var(--line);border-radius:10px;padding:16px}

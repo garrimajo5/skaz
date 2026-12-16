@@ -332,3 +332,57 @@ test('a manual review refreshes the unselected catalogue without changing the ma
  await q.button('Подтвердить повышение').onclick();
  assert.deepEqual(writes.map(write=>write.choice.feat),[{name:'Хранитель моста',agreedWithGm:true}]);
 });
+
+test('review renders the server totals without counting unknown preparation as zero',async()=>{
+ const q=editorFixture(),writes=[];
+ let requests=0;
+ const confirmed={...plan,featChoice:{},spellChoices:{preparation:{before:{wizard:{limit:7}},after:{
+  wizard:{limit:8,ordinaryPrepared:null,alwaysPrepared:null,overLimit:null},
+ }}}};
+ const reviewed={...confirmed,updatedAbilities:{con:16,wis:18},
+  hitPoints:{fromLevel:8,retroactive:9,maximumDelta:17},
+  spellChoices:{preparation:{before:{wizard:{limit:7},fighter:{limit:4}},after:{
+   wizard:{limit:8,ordinaryPrepared:null,alwaysPrepared:null,overLimit:null},
+   fighter:{limit:5,ordinaryPrepared:6,alwaysPrepared:1,overLimit:1},
+  }}},
+ };
+ q.mount(q.root,{info:entryShape,transport:{
+  async multiclassPlan(revision,selection,increases){
+   requests++;
+   return {plan:increases?reviewed:confirmed};
+  },
+  async sendMulticlass(body){writes.push(JSON.parse(body));return {};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const next=()=>q.button('Далее →').onclick();
+ const back=()=>q.button('Назад').onclick();
+ const input=(label,value,event)=>{
+  const field=walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+  if(typeof value==='boolean')field.checked=value;
+  else field.value=value;
+  field.emit(event);
+ };
+ const text=()=>walk(q.root).map(node=>node.textContent).join('\n');
+ next();await tick();
+ next();
+ assert.match(text(),/Волшебник · предел: 7 → 8\. Число подготовленных неизвестно/);
+ assert.doesNotMatch(text(),/Подготовлено: 0/);
+ next();
+ input('Что получить','abilities','change');
+ input('Телосложение','1','input');
+ input('Мудрость','1','input');
+ input('Остальные классовые эффекты сверены вручную',true,'input');
+ await q.button('Проверить повышение').onclick();
+ assert.match(text(),/Телосложение: 16 \(\+1\).*Мудрость: 18 \(\+1\)/s);
+ assert.match(text(),/За новую ступень: \+8; за прежние уровни от Телосложения: \+9/);
+ assert.match(text(),/Волшебник · предел: 7 → 8\. Число подготовленных неизвестно/);
+ assert.match(text(),/Воин · предел: 4 → 5\. Подготовлено: 6 · всегда подготовлено: 1 · сверх предела: 1/);
+ assert.equal(writes.length,0);
+ back();
+ assert.equal(walk(q.root).find(node=>node.getAttribute('aria-label')==='Мудрость').value,'1');
+ assert.equal(requests,2);
+ await q.button('Проверить повышение').onclick();
+ await q.button('Подтвердить повышение').onclick();
+ assert.equal(writes.length,1);
+ assert.equal(writes[0].choice.increases.con,1);
+ assert.equal(writes[0].choice.increases.wis,1);
+});

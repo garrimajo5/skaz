@@ -146,6 +146,7 @@ const SkazMulticlassAdvancement=(()=>{
    const row=el(body,'div');
    row.className='advancement-wizard-nav';
    row.setAttribute('data-dialog-sticky','bottom');
+   if(stepNumber>=4)row.setAttribute('data-wizard-review-action','');
    const previous=action(row,'Назад',back);
    previous.disabled=!back;
    el(row,'span','Шаг '+stepNumber+' из 5');
@@ -363,6 +364,7 @@ const SkazMulticlassAdvancement=(()=>{
    form.className='class-advancement';
    const spells=plan.spellChoices;
    renderSpellPools(form,plan.spellcasting);
+   renderPreparation(form,spells?.preparation);
    const hasChoices=spells?.bookOptions||spells?.learning?.length||spells?.replacement?.fromOptions?.length;
    if(!hasChoices)el(form,'p','На этой ступени нет выбора заклинаний.');
    const grants=spellGrants(spells);
@@ -536,10 +538,21 @@ const SkazMulticlassAdvancement=(()=>{
    el(body,'p','Общий уровень: '+current.level+' → '+(current.level+1)+'.');
    const max=payload.hitPoints.kind==='manual'?payload.hitPoints.maximum:current.multiclass.maxHp+next.hitPoints.maximumDelta;
    el(body,'p','Максимум хитов: '+current.multiclass.maxHp+' → '+max+'. Текущие: '+current.multiclass.hp+'.');
+   const retroactive=next.hitPoints?.retroactive;
+   if(payload.hitPoints.kind!=='manual'&&Number.isSafeInteger(retroactive)&&retroactive!==0){
+    el(body,'p','За новую ступень: '+sign(next.hitPoints.fromLevel)+'; за прежние уровни от Телосложения: '+sign(retroactive)+'.');
+   }
    if(next.proficiency)el(body,'p','Бонус мастерства: '+sign(next.proficiency.before)+' → '+sign(next.proficiency.after)+'.');
-   renderSpellPools(body,next.spellcasting);
-   if(payload.choice?.increases)list(body,Object.entries(payload.choice.increases).filter(([,v])=>v).map(([id,v])=>abilities[id]+' '+sign(v)));
+   if(payload.choice?.increases){
+    el(body,'h4','Характеристики');
+    list(body,Object.entries(payload.choice.increases).filter(([,v])=>v).map(([id,increase])=>{
+     const updated=next.updatedAbilities?.[id];
+     return Number.isSafeInteger(updated)?abilities[id]+': '+updated+' ('+sign(increase)+')':abilities[id]+' '+sign(increase);
+    }));
+   }
    if(payload.choice?.feat)el(body,'p','Черта: '+(payload.choice.feat.name??plan.featOptions?.find(row=>row.id===payload.choice.feat.catalogId)?.name.ru)+'.');
+   renderSpellPools(body,next.spellcasting);
+   renderPreparation(body,next.spellChoices?.preparation);
    const groups=[next.spellChoices?.bookOptions,...(next.spellChoices?.learning??[]),next.spellChoices?.replacement].filter(Boolean);
    const selected=[...(payload.bookSelections??[]),...Object.values(payload.spellSelections??{}).flat(),
     ...(payload.spellReplacement?[payload.spellReplacement.newCatalogId]:[])];
@@ -566,6 +579,22 @@ const SkazMulticlassAdvancement=(()=>{
     const before=format(pools.before),after=format(pools.after);
     if(before!=='—'||after!=='—')el(parent,'p',label+': '+(before===after?after:before+' → '+after)+'.');
    }
+  }
+  function renderPreparation(parent,preparation){
+   const rows=Object.entries(preparation?.after??{}).filter(([id,totals])=>names.has(id)&&totals&&Object.hasOwn(totals,'limit'));
+   if(!rows.length)return;
+   el(parent,'h4','Подготовка заклинаний по классам');
+   const limit=value=>Number.isSafeInteger(value)&&value>=1?String(value):'неизвестен';
+   list(parent,rows.map(([classId,totals])=>{
+    const current=preparation.before?.[classId];
+    const before=current?limit(current.limit):null,after=limit(totals.limit);
+    const maximum=before!==null&&before!==after?before+' → '+after:after;
+    const prepared=Number.isSafeInteger(totals.ordinaryPrepared)
+     ?'Подготовлено: '+totals.ordinaryPrepared:'Число подготовленных неизвестно';
+    const always=Number.isSafeInteger(totals.alwaysPrepared)&&totals.alwaysPrepared>0?' · всегда подготовлено: '+totals.alwaysPrepared:'';
+    const excess=Number.isSafeInteger(totals.overLimit)&&totals.overLimit>0?' · сверх предела: '+totals.overLimit:'';
+    return name(classId)+' · предел: '+maximum+'. '+prepared+always+excess+'.';
+   }));
   }
   function spellGrants(spells){
    const groups=['specialtySpells','legacySubclassSpells','nativeSubclassSpells','nativeLandCantrip'].map(key=>spells?.[key]);
