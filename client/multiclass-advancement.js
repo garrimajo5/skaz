@@ -575,6 +575,7 @@ const SkazMulticlassAdvancement=(()=>{
    const form=el(body,'section');
    form.className='class-advancement';
    const spells=plan.spellChoices;
+   renderOwnSpellCircle(form,plan);
    renderSpellPools(form,plan.spellcasting);
    renderPreparation(form,spells?.preparation);
    const hasChoices=spells?.bookOptions||spells?.learning?.length||spells?.replacement?.fromOptions?.length;
@@ -783,25 +784,45 @@ const SkazMulticlassAdvancement=(()=>{
     }));
    }
    if(payload.choice?.feat)el(body,'p','Черта: '+(payload.choice.feat.name??plan.featOptions?.find(row=>row.id===payload.choice.feat.catalogId)?.name.ru)+'.');
+   renderOwnSpellCircle(body,next);
    renderSpellPools(body,next.spellcasting);
    renderPreparation(body,next.spellChoices?.preparation);
-   const groups=[next.spellChoices?.bookOptions,...(next.spellChoices?.learning??[]),next.spellChoices?.replacement].filter(Boolean);
-   const selected=[...(payload.bookSelections??[]),...Object.values(payload.spellSelections??{}).flat(),
-    ...(payload.spellReplacement?[payload.spellReplacement.newCatalogId]:[])];
-   for(const id of selected){
-    const spell=groups.flatMap(group=>group.options??[]).find(option=>option.catalogId===id);
-    if(spell)el(body,'p','Изучение: '+spell.name.ru+'.');
-   }
-   if(payload.spellReplacement){
-    const prior=next.spellChoices?.replacement?.fromOptions?.find(row=>sourceIdentity(row)===sourceIdentity(payload.spellReplacement));
-    if(prior)el(body,'p','Замена: убрать «'+prior.name.ru+'» из источника выбранного класса.');
-   }
+   renderChosenSpells(body,next.spellChoices,payload);
    if(payload.subclassId)el(body,'p','Подкласс: '+(subclasses[payload.subclassId]||payload.subclassId)+'.');
    if(payload.selections?.length)el(body,'p','Выбранные владения: '+payload.selections.map(({id})=>proficiencies[id]||id).join(', ')+'.');
    renderSpellGrants(body,next.spellChoices);
    checkPrerequisites(next.entry);
    navigation(5,()=>{checked=null;report('');render('abilities');},()=>send(target.kind,payload),'Подтвердить повышение');
    return title;
+  }
+  function renderChosenSpells(parent,spellChoices,payload){
+   if(!spellChoices)return;
+   const show=(caption,options,selected=[])=>{
+    const names=selected.map(id=>options?.find(row=>row.catalogId===id)?.name.ru).filter(Boolean);
+    if(names.length){
+     el(parent,'h4',caption);
+     list(parent,names);
+    }
+   };
+   show('Записи в книгу',spellChoices.bookOptions?.options,payload.bookSelections);
+   for(const group of spellChoices.learning??[]){
+    show(choices[group.kind]||'Заклинания',group.options,payload.spellSelections?.[group.kind]);
+   }
+   const replacement=payload.spellReplacement;
+   if(replacement){
+    const prior=spellChoices.replacement?.fromOptions?.find(row=>sourceIdentity(row)===sourceIdentity(replacement));
+    const learned=spellChoices.replacement?.options?.find(row=>row.catalogId===replacement.newCatalogId);
+    if(prior&&learned){
+     el(parent,'h4','Замена известного заклинания');
+     el(parent,'p','«'+prior.name.ru+'» → «'+learned.name.ru+'»');
+    }
+   }
+  }
+  function renderOwnSpellCircle(parent,data){
+   const circle=data.spellcasting?.after?.classCircles?.[data.classId];
+   if(Number.isSafeInteger(circle)&&circle>0){
+    el(parent,'p',name(data.classId)+' · собственный круг: '+circle+'.');
+   }
   }
   function renderSpellPools(parent,pools){
    if(!pools)return;
