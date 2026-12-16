@@ -785,7 +785,7 @@ test('reference responses cannot replace a closed dialog, another form or anothe
 
 test('reference fetch failure keeps a return action and ordinary catalog cards regain add actions',async()=>{
  const h=harness();let returned=0;const pending=h.openReference('test:item',()=>returned++,()=>true);h.requests[0].reject(new Error('offline'));await pending;
- assert.match(h.dialog(),/Материал недоступен/);h.click('catalog-reference-back');assert.equal(returned,1);
+ assert.match(h.dialog(),/id="catalog-reference-loading" data-close-on-route-change/);assert.match(h.dialog(),/Материал недоступен/);h.click('catalog-reference-back');assert.equal(returned,1);
  h.submit('');respond(h.requests[1],{entries:[{...entry,id:'test:item',kind:'item'}],total:1});respond(h.requests[2],coverage);await settle();h.detail();assert.match(h.dialog(),/catalog-add-inventory/);
 });
 
@@ -887,7 +887,7 @@ test('a spell write and related navigation cannot replace the reader out of orde
 
 test('reader section navigation stays in the visible card and never fetches or applies changes',async()=>{
  const h=harness();h.submit('');respond(h.requests[0],{entries:[entry],total:1});respond(h.requests[1],coverage);await settle();h.detail();
- assert.match(h.dialog(),/Разделы карточки/);assert.match(h.dialog(),/catalog-reader-name[^>]*&lt;img/);assert.doesNotMatch(h.dialog(),/data-catalog-section="catalog-links-title"/);
+ assert.match(h.dialog(),/Разделы карточки/);assert.match(h.dialog(),/id="catalog-detail-title" data-close-on-route-change/);assert.match(h.dialog(),/catalog-reader-name[^>]*&lt;img/);assert.doesNotMatch(h.dialog(),/data-catalog-section="catalog-links-title"/);
  h.click('',{catalogSection:'catalog-source-title'});assert.equal(h.movement.length,2);assert.equal(h.requests.length,2);assert.equal(h.additions.length,0);
  h.click('',{catalogSection:'session-settings'});assert.equal(h.movement.length,2);
  h.otherModal();h.click('',{catalogSection:'catalog-body-title'});assert.equal(h.movement.length,2);
