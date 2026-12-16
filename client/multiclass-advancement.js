@@ -73,28 +73,50 @@ const SkazMulticlassAdvancement=(()=>{
   const marker=el(container,'p');
   const search=field(container,'Найти заклинание','search',searchState.query,value=>{
    searchState.query=value;
-   filter(value);
+   filter();
   });
   const table=el(container,'div');
   table.className='advancement-spells';
   const selected=new Set(current??[]);
   const rows=options.map(option=>{
-   const name=option.name.ru+' / '+option.name.en;
-   const box=field(table,name+' · '+(option.level?option.level+' круг':'заговор'),'checkbox',selected.has(option.catalogId),checked=>{
+   const name={ru:option.name.ru,en:option.name.en??''};
+   const title=name.ru+(name.en?' / '+name.en:'');
+   const box=field(table,title+' · '+(option.level?option.level+' круг':'заговор'),'checkbox',selected.has(option.catalogId),checked=>{
     if(checked)selected.add(option.catalogId);else selected.delete(option.catalogId);
-    change([...selected]);update();
+    change([...selected]);
+    filter();
+    if(label.hidden&&document.activeElement===box)search.focus();
    });
-   return {label:box.parentElement,name:name.toLowerCase(),box};
+   const label=box.parentElement;
+   return {name,label,box,note:null};
   });
-  const update=()=>{marker.textContent='Выбрано '+selected.size+' из '+count;
-   if(selected.size!==count)marker.textContent+=' · количество можно сверить вручную';};
-  const filter=value=>{for(const row of rows)row.label.hidden=!row.box.checked&&!row.name.includes(value.trim().toLowerCase());};
+  function filter(){
+   const rank=SkazCatalogSearch.createSearchRank(searchState.query);
+   let matches=0;
+   for(const row of rows){
+    const matched=Number.isFinite(rank(row));
+    if(matched)matches++;
+    row.label.hidden=!matched&&!row.box.checked;
+    if(!matched&&row.box.checked){
+     if(!row.note){
+      row.note=el(row.label,'small','Выбрано · вне поиска');
+      row.note.className='advancement-spell-search-note';
+     }
+    }else if(row.note){
+     row.note.remove();
+     row.note=null;
+    }
+   }
+   let message='Выбрано '+selected.size+' из '+count;
+   if(selected.size!==count)message+=' · количество можно сверить вручную';
+   if(searchState.query?.trim())message+=matches?' · найдено: '+matches:' · по этому запросу ничего не найдено';
+   if(marker.textContent!==message)marker.textContent=message;
+  }
   marker.setAttribute('role','status');
   if(missing)el(container,'p','Часть подтверждённых карточек отсутствует в справочнике: '+missing+'.');
   if(!rows.length)el(container,'p','Выбор можно записать вручную на листе после повышения.');
   search.disabled=!rows.length;
-  filter(search.value);
-  update();
+  filter();
  }
  const maximumHitPoints=999;
  const sourceIdentity=({catalogId,sourceKey})=>JSON.stringify([catalogId,sourceKey]);
