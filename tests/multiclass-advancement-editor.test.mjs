@@ -183,3 +183,36 @@ test('a new class follows the five steps and warnings do not spend a level befor
  assert.equal(writes[0].body.classId,'wizard');
  assert.equal(writes[0].body.agreedWithGm,false);
 });
+
+test('the chosen feat has a complete readable name and keeps its own approval',async()=>{
+ const q=editorFixture();
+ const long='Посвящённый в боевое искусство';
+ const choice={...plan,featChoice:{},featOptions:[
+  {id:'fighting-initiate',name:{ru:long},requirement:'Владение воинским оружием',warnings:[{}]},
+  {id:'alert',name:{ru:'Бдительный'},warnings:[]}
+ ]};
+ q.mount(q.root,{info:entryShape,transport:{multiclassPlan:async()=>({plan:choice})},onStep(){},isCurrent:()=>true});
+ q.button('Далее →').onclick();await tick();
+ q.button('Далее →').onclick();
+ q.button('Далее →').onclick();
+ const select=(label,value)=>{
+  const field=walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+  field.value=value;
+  field.emit('change');
+ };
+ const selected=()=>walk(q.root).find(node=>node.className==='advancement-selected-feat');
+ select('Что получить','feat');
+ select('Черта','fighting-initiate');
+ assert.equal(selected().textContent,long);
+ assert.ok(walk(q.root).some(node=>node.textContent==='Владение воинским оружием'));
+ const approval=walk(q.root).find(node=>node.getAttribute('aria-label')==='Согласовано с мастером (необязательно)');
+ approval.checked=true;
+ approval.emit('input');
+ q.button('Назад').onclick();
+ q.button('Далее →').onclick();
+ assert.equal(selected().textContent,long);
+ assert.equal(walk(q.root).find(node=>node.getAttribute('aria-label')==='Согласовано с мастером (необязательно)').checked,true);
+ select('Черта','alert');
+ assert.equal(selected().textContent,'Бдительный');
+ assert.equal(walk(q.root).find(node=>node.getAttribute('aria-label')==='Согласовано с мастером (необязательно)').checked,false);
+});
