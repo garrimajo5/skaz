@@ -2343,8 +2343,14 @@ test('recorded Warlock knowledge counts chosen Fiend spells and separates Mystic
  const saved=view.saveMulticlassSpellSource(mutation(view,{version:1,characterId,catalogId:arcanum,classKey,
   sourceKey:null,state:'known'}));
  assert.deepEqual(saved.multiclassProfile.spellKnowledge,expected);
+ const forecast=view.multiclassPlan({characterId,expectedRevision:saved.revision,selection:{kind:'raise',classKey}}).plan;
+ const after=[{...expected[0],unconfirmed:1}];
+ assert.deepEqual(forecast.spellChoices.knowledge,{before:expected,after});
+ const raised=view.raiseMulticlass(raiseRequest(view,{classKey,choice:{kind:'manual'}}));
+ assert.deepEqual(raised.multiclassProfile.spellKnowledge,after);
+ assert.equal(raised.multiclassProfile.arcanumGrants,undefined);
  const file=view.exportActive('with-multiclass');
- assert.deepEqual(view.importActive(mutation(view,{destination:'new-campaign',file})).multiclassProfile.spellKnowledge,expected);
+ assert.deepEqual(view.importActive(mutation(view,{destination:'new-campaign',file})).multiclassProfile.spellKnowledge,after);
 });
 
 test('Magical Secrets give Bard rituals an independent Charisma source and distinguish the Lore choices',async t=>{

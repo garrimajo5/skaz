@@ -4,16 +4,22 @@ import {previewClassSpellSourceStats} from './multiclass-spell-origin.mjs';
 const sourceKey='legacy-warlock-arcanum';
 const grant='mystic-arcanum';
 
+export function currentArcanumChoices(legacy,warlock){
+ // A later undocumented Warlock level may have changed the recorded spell.
+ if(legacy?.classId!=='warlock'||warlock?.classId!=='warlock'||warlock.confirmed!==1||
+   warlock.level!==legacy.level)return [];
+ return legacy.spells.filter(({acquiredLevel,choiceId})=>choiceId==='warlock:'+acquiredLevel+':mystic-arcanum');
+}
+
 export function projectArcanumGrants(snapshot,classes){
  const legacy=snapshot.advancement;
  if(legacy?.classId!=='warlock')return [];
- // A later undocumented Warlock level may have changed the recorded spell.
- const warlock=classes.find(row=>row.confirmed===1&&row.classId==='warlock'&&row.level===legacy.level);
- if(!warlock)return [];
+ const warlock=classes.find(row=>row.classId==='warlock');
+ const choices=currentArcanumChoices(legacy,warlock);
+ if(!choices.length)return [];
  const cards=new Map(snapshot.spellbook.map(row=>[row.catalogId,row.entry]));
  const counters=new Map(snapshot.characterSheet.counters.map(row=>[row.id,row]));
- return legacy.spells.flatMap(({catalogId,acquiredLevel,choiceId})=>{
-  if(choiceId!=='warlock:'+acquiredLevel+':mystic-arcanum')return [];
+ return choices.flatMap(({catalogId})=>{
   const card=cards.get(catalogId);
   if(!isReviewedCatalogEntry(card))return [];
   const circle=card.spell.level;
