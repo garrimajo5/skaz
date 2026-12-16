@@ -301,11 +301,12 @@ function classSpellIds(snapshot,graph,classId,classKey){
  return ids;
 }
 
-function confirmedFiendOptions(snapshot,graph,{classId,classKey,level}){
+function confirmedFiendList(snapshot,graph,{classId,classKey}){
  const legacy=snapshot.advancement;
  if(classId!=='warlock'||!classKey||legacy?.subclass?.id!=='warlock-fiend'||
    legacyClassRow(legacy,graph)?.key!==classKey)return [];
- return fiendSpellOptions(level,'known-spells').filter(option=>option.expandedSource);
+ // List membership is independent of the currently available Pact Magic circle.
+ return fiendSpellOptions(20,'known-spells').filter(option=>option.expandedSource);
 }
 
 /** Verified list and character ownership are independent: another class may already own the card. */
@@ -313,7 +314,7 @@ export function projectClassLearningOptions(snapshot,graph,plan,lookup,catalog){
  const {classId,classKey,classLevel,spellChoices}=plan;
  const own=classSpellIds(snapshot,graph,classId,classKey);
  const saved=new Map(snapshot.spellbook.map(row=>[row.catalogId,row.entry]));
- const fiendOptions=confirmedFiendOptions(snapshot,graph,{classId,classKey,level:classLevel.after});
+ const fiendOptions=confirmedFiendList(snapshot,graph,{classId,classKey});
  return spellChoices.learning.map(rule=>projectOptions(classId,classLevel.after,rule,own,saved,lookup,catalog,fiendOptions));
 }
 
@@ -376,7 +377,7 @@ export function projectClassReplacementOptions(snapshot,graph,plan,lookup,catalo
   return {catalogId,sourceKey,level:card.spell.level,name:{ru:card.name.ru,en:card.name.en},
    ...(isThirdCaster(classId)?{schoolScope:thirdCasterOriginScope(graph,classKey,snapshot.characterSheet.level,{catalogId,sourceKey})}:{})};
  });
- const fiendOptions=confirmedFiendOptions(snapshot,graph,{classId,classKey,level:classLevel.after});
+ const fiendOptions=confirmedFiendList(snapshot,graph,{classId,classKey});
  return {...projectOptions(classId,classLevel.after,spellChoices.replacement,own,saved,lookup,catalog,fiendOptions),fromOptions};
 }
 
@@ -452,7 +453,7 @@ export function prepareClassLearning({current,graph,classId,event,selection={},r
  // The v22 cantrip-only command remains valid. The leveled spell groups are recorded when requested.
  const withSchoolLearning=Object.hasOwn(selection,'known-spells')||Object.hasOwn(selection,unrestrictedKind);
  const rules=rulesForEvent(classId,event,subclassId,withSchoolLearning);
- const fiendIds=new Set(confirmedFiendOptions(current,graph,{classId,classKey:event.classKey,level:event.classAfter})
+ const fiendIds=new Set(confirmedFiendList(current,graph,{classId,classKey:event.classKey})
   .map(({spellId})=>spellId));
  if(!thirdCaster&&Object.hasOwn(selection,unrestrictedKind)){
   throw new AppError(422,'Выбор без ограничения школы относится к этим архетипам');

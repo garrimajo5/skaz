@@ -2388,8 +2388,15 @@ test('a linked Fiend can learn or replace spells from its own approved expanded 
  assert.ok(advanced.multiclassProfile.spellSources.some(row=>row.catalogId===flame&&row.classKey===wizard));
  assert.equal(advanced.multiclassProfile.spellKnowledge[0].spells.count,2);
  assert.equal((await transport.sendMulticlass(command,'raise')).replayed,true);
+ const next=view.multiclassPlan({characterId,expectedRevision:advanced.revision,selection}).plan;
+ assert.ok(!next.spellChoices.learning[0].options.some(option=>option.catalogId===fireball));
+ const exception=view.raiseMulticlass(raiseRequest(view,{classKey,choice:{kind:'manual'},
+  spellSelections:{'known-spells':[fireball]}}));
+ assert.deepEqual(exception.multiclassRaise.review.classLearning.find(group=>group.kind==='known-spells').choices[0].warnings,
+  ['above-own-class-circle']);
+ assert.equal(exception.multiclassProfile.spellKnowledge[0].spells.count,3);
  const restored=view.importActive(mutation(view,{destination:'new-campaign',file:view.exportActive('with-multiclass')}));
- assert.deepEqual(restored.multiclassProfile.spellKnowledge,advanced.multiclassProfile.spellKnowledge);
+ assert.deepEqual(restored.multiclassProfile.spellKnowledge,exception.multiclassProfile.spellKnowledge);
 });
 
 test('a manual patron name does not unlock the Fiend options',t=>{
