@@ -890,3 +890,81 @@ test('the player sees class learning count deviations and can confirm them',asyn
  assert.equal(writes.length,1);
  assert.deepEqual(writes[0].spellSelections,{'known-spells':['first','second']});
 });
+
+test('a verified composition can retry its class read twice without another save',async()=>{
+ const q=editorFixture(),writes=[];
+ const incoming={...entryShape,sheetClass:{slug:'fighter'},multiclass:{...entryShape.multiclass,rows:[]}};
+ const fresh={...entryShape,multiclass:{...entryShape.multiclass,revision:2}};
+ let reads=0,resolveRead;
+ const failedRead=()=>Object.assign(Error('Список классов временно недоступен.'),{status:503});
+ const editor=q.mount(q.root,{info:incoming,transport:{
+  classes:async()=>{
+   reads++;
+   if(reads===1)throw failedRead();
+   if(reads===2)return new Promise((_,reject)=>{resolveRead=()=>reject(failedRead());});
+   return fresh;
+  },
+  sendMulticlass:async(body,kind)=>{writes.push({body:JSON.parse(body),kind});return {};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const save=q.button('Подтвердить состав');
+ save.focus();
+ save.onclick();
+ await tick();
+ const retry=q.button('Перечитать классы');
+ assert.equal(q.root.ownerDocument.activeElement,retry);
+ assert.equal(q.button('Подтвердить состав'),undefined);
+ assert.equal(editor.writeUnconfirmed,false);
+ const pendingRead=retry.onclick();
+ assert.equal(retry.disabled,true);
+ await retry.onclick();
+ assert.equal(reads,2);
+ resolveRead();
+ await pendingRead;
+ assert.equal(q.button('Перечитать классы'),retry);
+ assert.equal(q.root.ownerDocument.activeElement,retry);
+ assert.equal(retry.disabled,false);
+ await retry.onclick();
+ assert.equal(reads,3);
+ assert.equal(writes.length,1);
+ assert.equal(writes[0].kind,'confirm');
+ assert.deepEqual(writes[0].body.classes,[{classId:'fighter',level:2}]);
+ assert.ok(walk(q.root).some(node=>node.type==='radio'&&node.value==='raise:review-fighter'));
+});
+
+test('review failure appears immediately before the button and edit clears it',async()=>{
+ const q=editorFixture(),writes=[];
+ let reads=0,failRead;
+ q.mount(q.root,{info:entryShape,transport:{
+  multiclassPlan:async()=>{
+   if(++reads===2)return new Promise((_,reject)=>{failRead=()=>reject(Object.assign(Error('Проверка итога временно недоступна.'),{status:503}));});
+   return {plan};
+  },
+  sendMulticlass:async(body)=>{writes.push(body);return {};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ q.choose('raise:review-fighter');
+ q.button('Далее →').onclick();await tick();
+ q.button('Далее →').onclick();q.button('Далее →').onclick();
+ const button=q.button('Проверить повышение');
+ button.focus();
+ await button.onclick();
+ const problem=walk(q.root).find(node=>node.className==='advancement-action-error');
+ const checkbox=walk(q.root).find(node=>node.getAttribute('aria-label')==='Остальные классовые эффекты сверены вручную');
+ assert.equal(problem.textContent,'Отметь, что остальные эффекты сверены вручную.');
+ assert.equal(q.root.ownerDocument.activeElement,problem);
+ assert.equal(problem.parent.children.at(-2),problem);
+ assert.equal(problem.parent.children.at(-1),button.parent);
+ checkbox.checked=true;checkbox.emit('input');
+ assert.equal(problem.hidden,true);
+ button.focus();
+ const pending=button.onclick();
+ const dialogClose=q.root.ownerDocument.createElement('button');
+ dialogClose.focus();failRead();
+ await pending;
+ assert.equal(problem.hidden,false);
+ assert.equal(problem.textContent,'Проверка итога временно недоступна.');
+ assert.equal(q.root.ownerDocument.activeElement,dialogClose);
+ assert.equal(writes.length,0);
+ await button.onclick();
+ await q.button('Подтвердить повышение').onclick();
+ assert.equal(writes.length,1);
+});

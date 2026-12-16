@@ -614,7 +614,26 @@ const SkazMulticlassAdvancement=(()=>{
    if(plan.featChoice)renderAbilityChoices(form);
    else el(form,'p','На этой ступени нет выбора характеристик или черты.');
    field(form,'Остальные классовые эффекты сверены вручную','checkbox',draft.reviewed,value=>{draft.reviewed=value;});
-   navigation(4,()=>render('spells'),verify,'Проверить повышение');
+   const problem=el(body,'p');
+   problem.className='advancement-action-error';
+   problem.tabIndex=-1;
+   problem.hidden=true;
+   problem.setAttribute('role','alert');
+   const clearProblem=()=>{problem.hidden=true;problem.textContent='';};
+   form.addEventListener('input',clearProblem);
+   form.addEventListener('change',clearProblem);
+   navigation(4,()=>render('spells'),()=>{
+    clearProblem();
+    return verify(message=>{
+     report('');
+     problem.hidden=false;
+     problem.textContent=message;
+     if(document.activeElement===document.body||body.contains(document.activeElement)){
+      problem.focus({preventScroll:true});
+      problem.scrollIntoView?.({block:'center',inline:'nearest',behavior:'instant'});
+     }
+    });
+   },'Проверить повышение');
    return title;
   }
   function renderAbilityChoices(parent){
@@ -727,10 +746,10 @@ const SkazMulticlassAdvancement=(()=>{
    if(!draft.replacementTo)throw Error('Выбери новое заклинание для замены.');
    return {catalogId:replaced.catalogId,sourceKey:replaced.sourceKey,newCatalogId:draft.replacementTo};
   }
-  async function verify(){
+  async function verify(showProblem){
    if(busy||!alive())return;
    let changes;
-   try{changes=requestChanges();}catch(error){reportError(error.message);return;}
+   try{changes=requestChanges();}catch(error){showProblem(error.message);return;}
    busy=true;
    lock();
    report('Проверяю итог…');
@@ -739,7 +758,7 @@ const SkazMulticlassAdvancement=(()=>{
     const reply=await transport.multiclassPlan(current.multiclass.revision,changes.selection,changes.increases,hp.kind==='roll'?hp.value:null);
     if(!alive())return;
     if(reply.plan.mode!=='review'&&!(hp.kind==='manual'&&manualHitPoints(reply.plan))){
-     report(hint(reply.plan.reason));return;
+     showProblem(hint(reply.plan.reason));return;
     }
     if(hp.kind!=='manual'&&current.multiclass.maxHp+reply.plan.hitPoints.maximumDelta>maximumHitPoints){
      render('changes');
@@ -764,8 +783,12 @@ const SkazMulticlassAdvancement=(()=>{
     checked={...changes,plan:reply.plan};
     report('');
     render('review');
-   }catch(error){if(alive())fail(error);}
-   finally{busy=false;if(alive())lock(false);}
+   }catch(error){
+    if(alive()){
+     if(error.status===409)fail(error);
+     else showProblem(error.message);
+    }
+   }finally{busy=false;if(alive())lock(false);}
   }
   function renderReview(){
    const title=heading('Итог повышения');
@@ -929,6 +952,39 @@ const SkazMulticlassAdvancement=(()=>{
    if(!uncertain&&onManual)action(controls(),'Изменить уровни вручную',onManual);
    if(!preserveFocus)title.focus();
   }
+  async function readSavedClasses(message){
+   const origin=body.contains(document.activeElement)?document.activeElement:null;
+   body.replaceChildren();
+   heading(message);
+   const retry=action(controls(),'Перечитать классы',()=>{
+    if(!busy&&alive())return read();
+   },true);
+   retry.hidden=true;
+   return read();
+   async function read(){
+    busy=true;
+    retry.disabled=true;
+    report('Загружаю список классов…');
+    try{
+     const fresh=await transport.classes();
+     if(!alive())return;
+     if(!fresh.multiclass)throw Error('Мультиклассовый план сейчас недоступен.');
+     current=fresh;
+     report(message);
+     render('class',{node:retry.hidden?origin:retry});
+    }catch(error){
+     if(!alive())return;
+     report(error.message);
+     retry.hidden=false;
+    }finally{
+     busy=false;
+     if(alive()&&!retry.hidden){
+      retry.disabled=false;
+      if(document.activeElement===document.body||document.activeElement===origin||body.contains(document.activeElement))retry.focus();
+     }
+    }
+   }
+  }
   async function send(kind,payload){
    if(busy||!alive()||(unconfirmed&&!pending))return;
    pending??={kind,body:JSON.stringify({version:1,mutationId:crypto.randomUUID(),expectedRevision:current.multiclass.revision,
@@ -936,29 +992,25 @@ const SkazMulticlassAdvancement=(()=>{
    busy=true;
    lock();
    report('Сохраняю…');
+   const composition=kind==='link'||kind==='confirm';
+   const savedMessage=composition?'Состав классов сохранён.':'Повышение сохранено.';
    try{
     const result=await transport.sendMulticlass(pending.body,pending.kind);
     unconfirmed=false;
     pending=null;
     if(!alive())return;
     onAccepted(result,kind);
-    if(kind==='link'||kind==='confirm'){
-     current=await transport.classes();
-     if(alive()){report('Классы сохранены.');render('class');}
-    }
+    if(composition)await readSavedClasses(savedMessage);
    }catch(error){
     if(!alive())return;
-    if(error.notApplied===true){pending=null;fail(error,true);}
-    else if(pending){
+    if(!pending)await readSavedClasses(savedMessage);
+    else if(error.notApplied===true){pending=null;fail(error,true);}
+    else{
      unconfirmed=true;
      body.replaceChildren();
      heading('Результат сохранения неизвестен');
      report(error.message);
      action(controls(),'Повторить сохранение',()=>send(kind,payload),true).focus();
-    }else{
-     report(error.message);
-     action(controls(),'Перечитать классы',async()=>{try{current=await transport.classes();if(alive())render('class');}
-      catch(error){if(alive())report(error.message);}},true);
     }
    }finally{busy=false;if(alive())lock(false);}
   }
