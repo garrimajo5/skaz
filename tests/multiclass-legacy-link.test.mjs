@@ -2766,7 +2766,7 @@ test('multiclass Wizard book offers checked supplements within its own circle an
  assert.equal(mixedFile.schemaVersion,27);
  assert.equal(marker(db).version,41);
  const parsed=parseMulticlassTransfer(mixedFile);
- assert.deepEqual(parsed.graph.eventReviews[0].review.book,review);
+ assert.deepEqual(parsed.graph.eventReviews.find(row=>row.eventKey===request.mutationId)?.review.book,review);
  assert.deepEqual(parsed.graph.spellAgreements[0].agreement.scope.codes,['above-own-class-circle','class-list-unconfirmed']);
  assert.equal(mixed.multiclassProfile.spellAgreements[0].applies,true);
 });
