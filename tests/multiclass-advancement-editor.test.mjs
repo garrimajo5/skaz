@@ -97,7 +97,7 @@ test('a definitive initial rejection retires the reviewed command',async()=>{
 
 test('each spell picker restores its search and selected entries after reviewing and refreshing the same class',async()=>{
  const q=editorFixture(),writes=[];
- const bookSpell={catalogId:'book-fire',level:1,name:{ru:'Огонь',en:'Fire'}};
+ const bookSpell={catalogId:'book-fire',level:1,name:{ru:'Огненные ладони',en:'Burning Hands'}};
  const knownSpell={catalogId:'known-light',level:0,name:{ru:'Свет',en:'Light'}};
  const bookOther={catalogId:'book-sleep',level:1,name:{ru:'Сон',en:'Sleep'}};
  const knownOther={catalogId:'known-touch',level:0,name:{ru:'Касание',en:'Touch'}};
@@ -120,16 +120,23 @@ test('each spell picker restores its search and selected entries after reviewing
  const back=()=>q.button('Назад').onclick();
  const go=async value=>{q.choose(value);next();await tick();next();};
  await go('raise:review-fighter');
- check(label('Огонь / Fire · 1 круг'));
+ check(label('Огненные ладони / Burning Hands · 1 круг'));
  check(label('Свет / Light · заговор'));
- type(fields()[0],'  FIRE ');
- type(fields()[1],'light');
+ type(fields()[0],'  HAND BURN ');
+ type(fields()[1],'Нет такого');
  next();
  check(label('Остальные классовые эффекты сверены вручную'));
  const assertDraft=()=>{
-  assert.deepEqual(fields().map(node=>node.value),['  FIRE ','light']);
-  assert.equal(label('Огонь / Fire · 1 круг').checked,true);
+  assert.deepEqual(fields().map(node=>node.value),['  HAND BURN ','Нет такого']);
+  assert.equal(label('Огненные ладони / Burning Hands · 1 круг').checked,true);
   assert.equal(label('Свет / Light · заговор').checked,true);
+  const burning=label('Огненные ладони / Burning Hands · 1 круг').parentElement;
+  assert.equal(burning.children.some(child=>child.className==='advancement-spell-search-note'),false);
+  assert.equal(label('Свет / Light · заговор').parentElement.hidden,false);
+  const note=label('Свет / Light · заговор').parentElement.children.at(-1);
+  assert.equal(note.textContent,'Выбрано · вне поиска');
+  assert.equal(note.hidden,false);
+  assert.ok(walk(q.root).some(node=>node.textContent.includes('по этому запросу ничего не найдено')));
   assert.equal(label('Сон / Sleep · 1 круг').parentElement.hidden,true);
   assert.equal(label('Касание / Touch · заговор').parentElement.hidden,true);
  };
@@ -146,11 +153,16 @@ test('each spell picker restores its search and selected entries after reviewing
  await q.button('Обновить план').onclick();
  next();
  assertDraft();
+ const retained=label('Свет / Light · заговор');
+ retained.focus();
+ retained.checked=false;retained.emit('input');
+ assert.equal(retained.parentElement.hidden,true);
+ assert.equal(q.root.ownerDocument.activeElement,fields()[1]);
  back();
  back();
  await go('enter:wizard');
  assert.deepEqual(fields().map(node=>node.value),['','']);
- assert.equal(label('Огонь / Fire · 1 круг').checked,false);
+ assert.equal(label('Огненные ладони / Burning Hands · 1 круг').checked,false);
  assert.equal(label('Касание / Touch · заговор').parentElement.hidden,false);
 });
 
