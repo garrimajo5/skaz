@@ -939,7 +939,9 @@ const SkazMulticlassAdvancement=(()=>{
    if(payload.selections?.length)el(body,'p','Выбранные владения: '+payload.selections.map(({id})=>proficiencies[id]||id).join(', ')+'.');
    renderSpellGrants(body,next.spellChoices);
    checkPrerequisites(next.entry);
-   navigation(5,()=>{checked=null;report('');render('abilities');},()=>send(target.kind,payload),'Подтвердить повышение');
+   const confirm=navigation(5,()=>{checked=null;report('');render('abilities');},
+    event=>send(target.kind,payload,event?.currentTarget),'Подтвердить повышение');
+   confirm.setAttribute('aria-label',confirm.textContent);
    return title;
   }
   function renderCombatChanges(parent,features){
@@ -1032,11 +1034,11 @@ const SkazMulticlassAdvancement=(()=>{
    }
   }
   const beforeLock=new WeakMap();
-  function lock(value=true){
+  function lock(value=true,waitingButton=null){
    for(const node of body.querySelectorAll('button,input,select')){
     if(value){
      if(!beforeLock.has(node))beforeLock.set(node,node.disabled);
-     node.disabled=true;
+     node.disabled=node!==waitingButton;
     }else if(beforeLock.has(node)){
      node.disabled=beforeLock.get(node);
      beforeLock.delete(node);
@@ -1111,17 +1113,29 @@ const SkazMulticlassAdvancement=(()=>{
     }
    }
   }
-  async function send(kind,payload){
+  async function send(kind,payload,waitingButton){
    if(busy||!alive()||(unconfirmed&&!pending))return;
    pending??={kind,body:JSON.stringify({version:1,mutationId:crypto.randomUUID(),expectedRevision:current.multiclass.revision,
     characterId:current.multiclass.characterId,...payload})};
    busy=true;
-   lock();
+   lock(true,waitingButton);
+   const statusClass=status.className;
+   if(waitingButton){
+    SkazClassAdvancement.setButtonWaiting(waitingButton,'Сохраняю…');
+    status.className+=' visually-hidden';
+   }
    report('Сохраняю…');
    const composition=kind==='link'||kind==='confirm';
    const savedMessage=composition?'Состав классов сохранён.':'Повышение сохранено.';
    try{
-    const result=await transport.sendMulticlass(pending.body,pending.kind);
+    let result;
+    try{result=await transport.sendMulticlass(pending.body,pending.kind);}
+    finally{
+     if(waitingButton){
+      SkazClassAdvancement.setButtonWaiting(waitingButton);
+      status.className=statusClass;
+     }
+    }
     unconfirmed=false;
     pending=null;
     if(!alive())return;
@@ -1130,13 +1144,16 @@ const SkazMulticlassAdvancement=(()=>{
    }catch(error){
     if(!alive())return;
     if(!pending)await readSavedClasses(savedMessage);
-    else if(error.notApplied===true){pending=null;fail(error,true);}
+    else if(error.notApplied===true){pending=null;fail(error,true,{preserveFocus:!ownsFocus()});}
     else{
      unconfirmed=true;
+     const focusRetry=ownsFocus();
      body.replaceChildren();
      heading('Результат сохранения неизвестен');
      report(error.message);
-     action(controls(),'Повторить сохранение',()=>send(kind,payload),true).focus();
+     const retry=action(controls(),'Повторить сохранение',event=>send(kind,payload,event?.currentTarget),true);
+     retry.setAttribute('aria-label',retry.textContent);
+     if(focusRetry)retry.focus();
     }
    }finally{busy=false;if(alive())lock(false);}
   }

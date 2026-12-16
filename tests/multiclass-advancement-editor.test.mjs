@@ -1148,3 +1148,34 @@ test('unambiguous old class labels prefill only an editable draft',async()=>{
  assert.deepEqual(writes[0].body.classes,[{classId:'artificer',level:4},{classId:'wizard',level:5}]);
  assert.equal(writes[0].body.firstClassId,null);
 });
+
+test('a waiting multiclass button keeps focus and guards the same command',async()=>{
+ const q=editorFixture(),writes=[];
+ let rejectWrite;
+ q.mount(q.root,{info:entryShape,transport:{
+  multiclassPlan:async()=>({plan}),
+  sendMulticlass:async body=>{
+   writes.push(body);
+   if(writes.length===1)return new Promise((_,reject)=>{rejectWrite=reject;});
+   return {};
+  },
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ await goToReview(q);
+ const confirm=q.button('Подтвердить повышение');
+ confirm.focus();
+ const result=confirm.onclick({currentTarget:confirm});
+ assert.equal(confirm.disabled,false);
+ assert.equal(confirm.getAttribute('aria-disabled'),'true');
+ assert.equal(confirm.getAttribute('data-advancement-waiting'),'Сохраняю…');
+ assert.equal(q.root.ownerDocument.activeElement,confirm);
+ await confirm.onclick({currentTarget:confirm});
+ assert.equal(writes.length,1);
+ rejectWrite(Error('Ответ потерян'));await result;
+ assert.equal(confirm.getAttribute('data-advancement-waiting'),null);
+ const retry=q.button('Повторить сохранение');
+ assert.equal(q.root.ownerDocument.activeElement,retry);
+ await retry.onclick({currentTarget:retry});
+ assert.equal(writes.length,2);
+ assert.equal(writes[0],writes[1]);
+ assert.equal(retry.getAttribute('data-advancement-waiting'),null);
+});
