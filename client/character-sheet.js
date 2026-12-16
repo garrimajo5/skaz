@@ -224,7 +224,7 @@ function validateCasting(value){
    if(!warnings.length&&JSON.stringify(sheet)===JSON.stringify(original))return toast('Ручной лист не изменился');
    const reviewTitle=sheet?'Проверить ручной лист':'Вернуть барда 5 уровня?';
    const levelChanged=Boolean(focusLevel&&sheet&&original&&sheet.level!==original.level);
-   const details=sheet?[sheet.ancestry,sheet.className,levelChanged?'':`${sheet.level} уровень`,sheet.subclass].filter(Boolean).join(' · '):'';
+   const details=sheet?[sheet.ancestry,SkazStorage.characterClassLabel?.()||sheet.className,levelChanged?'':`${sheet.level} уровень`,sheet.subclass].filter(Boolean).join(' · '):'';
    const levelSummary=levelChanged?`<p>Общий уровень: ${original.level} → ${sheet.level}</p>`:'';
    const sheetDetails=sheet?`<p>${esc(details)}</p>${levelSummary}
     <p>Заклинания: ${esc(({known:'Известные',prepared:'Подготавливаемые',spellbook:'Книга волшебника'})[sheet.spellLearning]||'Модель не задана')}</p>

@@ -323,14 +323,19 @@ const SkazClassAdvancementTransport=(()=>{
   return {
    async classes(){
     const value=await call('classes');
-    const {classes,classId,sheetClass,level,missingProfileParts,automaticRestriction}=value;
+    const {classes,classId,sheetClass,level,missingProfileParts,automaticRestriction,multiclass}=value;
     if(!Array.isArray(classes)||!classes.length||!classes.every(entry=>hasText(entry?.slug)&&hasText(entry.name?.ru))||
        (classId!==null&&!classes.some(entry=>entry.slug===classId))||
        (sheetClass!==null&&(!hasText(sheetClass?.slug)||!hasText(sheetClass.name)))||
        !Array.isArray(missingProfileParts)||!missingProfileParts.every(part=>part==='sheet'||part==='stats')||
        value.ready!==(missingProfileParts.length===0)||
        (missingProfileParts.includes('sheet')?level!==null:!Number.isSafeInteger(level)||level<1)||
-       (automaticRestriction!==null&&!hasText(automaticRestriction))){
+       (automaticRestriction!==null&&!hasText(automaticRestriction))||
+       (multiclass!==undefined&&(!Number.isSafeInteger(multiclass.revision)||multiclass.revision<0||
+        multiclass.characterId!==scope.characterId||!Array.isArray(multiclass.rows)||
+        !Array.isArray(multiclass.classes)||!multiclass.classes.every(row=>hasText(row?.slug)&&hasText(row.name?.ru))||
+        typeof multiclass.classLabel!=='string'||typeof multiclass.canRaise!=='boolean'||
+        !Number.isSafeInteger(multiclass.hp)||!Number.isSafeInteger(multiclass.maxHp)))){
      throw Error('Не удалось получить список классов. Повтори загрузку.');
     }
     return value;
@@ -347,7 +352,7 @@ const SkazClassAdvancementTransport=(()=>{
     }
     return value;
    },
-   async multiclassPlan(expectedRevision, selection, abilityIncreases=null) {
+   async multiclassPlan(expectedRevision, selection, abilityIncreases=null, hpRoll=null) {
     const {kind,classKey,classId,subclassId} = selection ?? {};
     const landChoice=Object.fromEntries(landFields.filter(field=>selection?.[field]!==undefined).map(field=>[field,selection[field]]));
     if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0 ||
@@ -358,7 +363,8 @@ const SkazClassAdvancementTransport=(()=>{
         (kind === 'raise' && (!hasText(classKey) || classId !== undefined)) ||
         (kind === 'enter' && (!hasText(classId) || classKey !== undefined)) ||
         (kind === 'manual' && (classKey !== undefined || classId !== undefined)) ||
-        (abilityIncreases!==null&&(kind!=='raise'||!objectRecord(abilityIncreases)))) {
+        (abilityIncreases!==null&&(kind!=='raise'||!objectRecord(abilityIncreases)))||
+        (hpRoll!==null&&(kind==='manual'||!boundedInteger(hpRoll,1,12)))) {
      throw Error('Выбери один вариант повышения для текущей версии героя.');
     }
 
@@ -367,7 +373,8 @@ const SkazClassAdvancementTransport=(()=>{
     const params = new URLSearchParams({version:'1', characterId:scope.characterId,
      expectedRevision:String(expectedRevision), kind,
      ...(kind === 'raise' ? {classKey} : kind === 'enter' ? {classId} : {}),
-     ...(serialized!==undefined?{abilityIncreases:serialized}:{}),...(subclassId!==undefined?{subclassId}:{}),...landChoice});
+     ...(serialized!==undefined?{abilityIncreases:serialized}:{}),...(subclassId!==undefined?{subclassId}:{}),
+     ...(hpRoll!==null?{hpRoll:String(hpRoll)}:{}),...landChoice});
     const stillLatest = () => {
      if (order !== latestMulticlassRequest) {
       throw Object.assign(Error('Вариант повышения изменился.'), {superseded:true});
@@ -385,7 +392,8 @@ const SkazClassAdvancementTransport=(()=>{
     const {plan,selection:echo} = value;
     if (value.version !== 1 || value.characterId !== scope.characterId || value.revision !== expectedRevision ||
         echo?.kind !== kind || echo.classKey !== classKey || echo.classId !== classId||echo.subclassId!==subclassId||
-        landFields.some(field=>echo[field]!==landChoice[field])||JSON.stringify(value.abilityIncreases)!==serialized) {
+        landFields.some(field=>echo[field]!==landChoice[field])||JSON.stringify(value.abilityIncreases)!==serialized||
+        (value.hpRoll??null)!==hpRoll) {
      throw Error(incompletePlanMessage);
     }
     const native=isNativeSubclass(subclassId)?subclassId:undefined;

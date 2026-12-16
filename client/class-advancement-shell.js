@@ -85,8 +85,47 @@ const SkazClassAdvancementShell=(()=>{
    return button;
   }
 
+  async function sendReceipt(write){
+   refreshOnClose=true;
+   writing=true;
+   try{
+    const result=await write();
+    if(detachedReceipt&&currentScope()&&SkazStorage.acceptAdvancement(result))refreshOnClose=false;
+    return result;
+   }finally{
+    writing=false;
+    if(closed){releaseSession?.();refreshClosedSheet();}
+   }
+  }
+  function showMulticlass(info){
+   if(editor?.pending||closed)return;
+   editor?.destroy();
+   const host=document.createElement('div');
+   root.replaceChildren(steps,host);
+   steps.hidden=false;
+   editor=SkazMulticlassAdvancement.mount(host,{
+    info,transport:{classes:()=>transport.classes(),multiclassPlan:(...args)=>transport.multiclassPlan(...args),
+     sendMulticlass:(...args)=>sendReceipt(()=>transport.sendMulticlass(...args))},
+    onStep:showStep,isCurrent:()=>!closed&&currentScope(),
+    onManual:()=>SkazCharacterSheet.edit({focusLevel:true}),
+    onSingle:()=>{
+     editor?.destroy();
+     editor=null;
+     root.replaceChildren(status,pendingStatus,steps);
+     void loadClasses(true);
+    },
+    onAccepted:(result,kind)=>{
+     if(!currentScope()||!SkazStorage.acceptAdvancement(result))throw Error('Не удалось обновить сохранённый лист.');
+     refreshOnClose=false;
+     if(kind==='raise'||kind==='enter'){
+      closeModal();
+      if(!document.getElementById('dialog')?.open)toast('Уровень '+result.characterSheet.level+' сохранён');
+     }
+    },
+   });
+  }
   let retryClasses;
-  async function loadClasses(){
+  async function loadClasses(singleOnly=false){
    if(closed||loading||!same(captured,scope()))return;
    const origin=document.activeElement;
    loading=true;
@@ -98,6 +137,10 @@ const SkazClassAdvancementShell=(()=>{
     if(closed||!same(captured,scope()))return;
     retryClasses?.remove();
     retryClasses=null;
+    if(!singleOnly&&info.multiclass&&(info.automaticRestriction||info.multiclass.rows.length)){
+     showMulticlass(info);
+     return;
+    }
     const manual=profileAction('Изменить уровни вручную',()=>SkazCharacterSheet.edit({focusLevel:true}));
     manual.hidden=!manualAvailable();
     if(info.automaticRestriction||!info.ready){
@@ -184,6 +227,7 @@ const SkazClassAdvancementShell=(()=>{
     const actions=document.createElement('div');
     actions.className='dialog-actions';
     actions.append(confirm,manual);
+    if(info.multiclass&&!singleOnly)actions.append(profileAction('Добавить класс',()=>showMulticlass(info)));
     root.append(actions);
     const picker=[...root.children];
     let planHost,planClass;
@@ -230,21 +274,7 @@ const SkazClassAdvancementShell=(()=>{
        preview:command=>transport.preview(command),
        onBack:!info.classId?showPicker:undefined,
        onManual:!info.classId&&manualAvailable()?manual.onclick:undefined,
-       send:async(body,kind)=>{
-        refreshOnClose=true;
-        writing=true;
-        try{
-         const result=await transport.send(body,kind);
-         if(detachedReceipt&&currentScope()&&SkazStorage.acceptAdvancement(result))refreshOnClose=false;
-         return result;
-        }finally{
-         writing=false;
-         if(closed){
-          releaseSession?.();
-          refreshClosedSheet();
-         }
-        }
-       },
+       send:(body,kind)=>sendReceipt(()=>transport.send(body,kind)),
        onSaved:result=>{
         if(!same(captured,scope()))return;
         if(!SkazStorage.acceptAdvancement(result))throw Error('Не удалось обновить сохранённый лист.');
@@ -283,6 +313,7 @@ const SkazClassAdvancementShell=(()=>{
     };
    }catch(error){
     if(closed||!same(captured,scope()))return;
+    if(!status.isConnected)root.prepend(status);
     status.textContent=error.message;
     if(!retryClasses){
      retryClasses=document.createElement('button');

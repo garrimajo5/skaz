@@ -1,0 +1,516 @@
+const SkazMulticlassAdvancement=(()=>{
+ const abilities={str:'Сила',dex:'Ловкость',con:'Телосложение',int:'Интеллект',wis:'Мудрость',cha:'Харизма'};
+ const subclasses={'artificer-alchemist':'Алхимик','artificer-armorer':'Бронник','artificer-artillerist':'Артиллерист',
+  'artificer-battle-smith':'Боевой кузнец','cleric-life':'Домен Жизни','paladin-devotion':'Клятва Преданности',
+  'druid-land':'Круг Земли','fighter-eldritch-knight':'Мистический рыцарь','rogue-arcane-trickster':'Мистический ловкач'};
+ const warnings={'class-levels-unconfirmed':'Сверь сохранённые уровни классов.',
+  'character-level-unconfirmed':'Сумма уровней классов должна совпадать с общим уровнем листа.',
+  'constitution-unconfirmed':'Телосложение не подтверждено. Укажи итоговый максимум хитов вручную.',
+  'character-at-maximum':'Персонаж достиг 20-го уровня. Дальнейшее развитие можно записать вручную.',
+  'ability-improvement-unverified':'Сверь прибавки характеристик для этой ступени.',
+  'subclass-spell-choices-manual':'Заклинания этого подкласса требуют ручной сверки.',
+  'subclass-not-yet-eligible':'Подкласс выбран раньше обычной ступени. Его автоматические эффекты появятся по прогрессии класса.',
+  'subclass-choices-unconfirmed':'Выбор подкласса остаётся для ручной сверки.'};
+ const proficiencies={
+  'animal-handling':'Уход за животными',athletics:'Атлетика',insight:'Проницательность',investigation:'Расследование',
+  nature:'Природа',perception:'Внимательность',stealth:'Скрытность',survival:'Выживание',acrobatics:'Акробатика',
+  deception:'Обман',intimidation:'Запугивание',performance:'Выступление',persuasion:'Убеждение',
+  'sleight-of-hand':'Ловкость рук',arcana:'Магия',history:'История',medicine:'Медицина',religion:'Религия',
+  bagpipes:'Волынка',drum:'Барабан',dulcimer:'Цимбалы',flute:'Флейта',horn:'Рог',lute:'Лютня',lyre:'Лира',
+  'pan-flute':'Свирель',shawm:'Шалмей',viol:'Виола',
+ };
+ const choices={cantrips:'Заговоры','known-spells':'Известные заклинания','unrestricted-spells':'Заклинания без ограничения школы'};
+ const training={'light-armor':'Лёгкие доспехи','medium-armor':'Средние доспехи','heavy-armor':'Тяжёлые доспехи',
+  shields:'Щиты','simple-weapons':'Простое оружие','martial-weapons':'Воинское оружие',shortswords:'Короткие мечи',
+  'thieves-tools':'Воровские инструменты','tinkers-tools':'Инструменты ремонтника'};
+ function el(parent,tag,text){
+  const node=document.createElement(tag);
+  if(text!==undefined)node.textContent=text;
+  parent.append(node);
+  return node;
+ }
+ function action(parent,label,run,primary=false){
+  const node=el(parent,'button',label);
+  node.type='button';
+  if(primary)node.className='primary';
+  node.onclick=run;
+  return node;
+ }
+ function field(parent,label,type,value,change){
+  const wrapper=el(parent,'label',label);
+  wrapper.className='advancement-field';
+  const node=el(wrapper,'input');
+  node.type=type;
+  node.setAttribute('aria-label',label);
+  if(type==='checkbox')node.checked=Boolean(value);
+  else node.value=value??'';
+  node.addEventListener('input',()=>change(type==='checkbox'?node.checked:node.value));
+  return node;
+ }
+ function select(parent,label,options,selected,change){
+  const wrapper=el(parent,'label',label);
+  wrapper.className='advancement-field';
+  const node=el(wrapper,'select');
+  node.setAttribute('aria-label',label);
+  for(const [id,title] of options)el(node,'option',title).value=id;
+  node.value=selected??'';
+  node.addEventListener('change',()=>change(node.value));
+  return node;
+ }
+ const list=(parent,items)=>{if(items.length){const node=el(parent,'ul');for(const item of items)el(node,'li',item);}};
+ const hint=(code)=>warnings[code]||'Уточни это классовое изменение вручную.';
+ const sign=n=>n>0?'+'+n:String(n);
+ function section(parent,title){
+  const group=el(parent,'fieldset');
+  el(group,'legend',title);
+  return group;
+ }
+ function spellPicker(parent,title,group,current,change){
+  const {options,count,missing}=group;
+  if(!Array.isArray(options))return;
+  const container=section(parent,title);
+  const marker=el(container,'p');
+  const search=field(container,'Найти заклинание','search','',value=>filter(value));
+  const table=el(container,'div');
+  table.className='advancement-spells';
+  const selected=new Set(current??[]);
+  const rows=options.map(option=>{
+   const name=option.name.ru+' / '+option.name.en;
+   const box=field(table,name+' · '+(option.level?option.level+' круг':'заговор'),'checkbox',selected.has(option.catalogId),checked=>{
+    if(checked)selected.add(option.catalogId);else selected.delete(option.catalogId);
+    change([...selected]);update();
+   });
+   return {label:box.parentElement,name:name.toLowerCase(),box};
+  });
+  const update=()=>{marker.textContent='Выбрано '+selected.size+' из '+count;
+   if(selected.size!==count)marker.textContent+=' · количество можно сверить вручную';};
+  const filter=value=>{for(const row of rows)row.label.hidden=!row.box.checked&&!row.name.includes(value.trim().toLowerCase());};
+  marker.setAttribute('role','status');
+  if(missing)el(container,'p','Часть подтверждённых карточек отсутствует в справочнике: '+missing+'.');
+  if(!rows.length)el(container,'p','Выбор можно записать вручную на листе после повышения.');
+  search.disabled=!rows.length;
+  update();
+ }
+ const sourceIdentity=({catalogId,sourceKey})=>JSON.stringify([catalogId,sourceKey]);
+ const manualHitPoints=plan=>['constitution-unconfirmed','character-at-maximum'].includes(plan.reason);
+ function mount(root,{info,transport,onStep,onManual,onSingle,onAccepted,isCurrent}){
+  let current=info,step='class',closed=false,busy=false,pending=null,unconfirmed=false;
+  let target=null,plan=null,draft=null,checked=null;
+  let baseline=current.sheetClass?[{classId:current.sheetClass.slug,level:String(current.level)}]:
+   [{classId:'',level:''},{classId:'',level:''}];
+  let firstClassId=null;
+  const status=el(root,'p');
+  status.setAttribute('role','status');
+  const body=el(root,'div');
+  const names=new Map(info.multiclass.classes.map(row=>[row.slug,row.name.ru]));
+  const name=id=>names.get(id)||'Класс';
+  const alive=()=>!closed&&isCurrent();
+  const report=text=>{status.textContent=text;};
+  const heading=text=>{
+   const node=el(body,'h3',text);
+   node.tabIndex=-1;
+   node.setAttribute('data-advancement-plan','');
+   return node;
+  };
+  function render(next){
+   const sameChanges=step==='changes'&&next==='changes';
+   const previous=sameChanges&&body.contains(document.activeElement)?document.activeElement.getAttribute('aria-label'):null;
+   const scroller=root.closest('#dialog-content');
+   const scrollTop=scroller?.scrollTop;
+   step=next;
+   onStep(step);
+   body.replaceChildren();
+   const title=next==='class'?renderClass():next==='changes'?renderChanges():renderReview();
+   if(!alive())return;
+   const control=previous&&Array.from(body.querySelectorAll('[aria-label]')).find(node=>node.getAttribute('aria-label')===previous);
+   if(control){
+    if(scroller)scroller.scrollTop=scrollTop;
+    control.focus({preventScroll:true});
+   }else title?.focus();
+  }
+  function controls(){
+   const row=el(body,'div');
+   row.className='dialog-actions advancement-actions';
+   return row;
+  }
+  function renderClass(){
+   const data=current.multiclass;
+   const title=heading(data.rows.length?'Класс для повышения':'Сверка классов персонажа');
+   if(!data.rows.length){
+    if(data.classLabel)el(body,'p','Сейчас в листе: '+data.classLabel);
+    if(current.classId){
+     el(body,'p','Подтверди сохранённую историю класса '+name(current.classId)+' перед добавлением нового класса.');
+     action(controls(),'Подтвердить текущий класс',()=>send('link',{classId:current.classId,confirmed:true}),true);
+    }else{
+     el(body,'p','Укажи существующие классы и их текущие уровни. Уровень в листе: '+(current.level??'не указан')+'.');
+     const classes=[['','Выбери класс'],...names];
+     baseline.forEach((row,index)=>{
+      const group=section(body,'Класс '+(index+1));
+      select(group,'Класс',classes,row.classId,value=>{row.classId=value;});
+      const level=field(group,'Уровень','number',row.level,value=>{row.level=value;});
+      level.min='1';
+      level.max='20';
+      if(baseline.length>1)action(group,'Убрать строку',()=>{baseline.splice(index,1);render('class');});
+     });
+     select(body,'Первый класс, если известен',[['','Не указан'],...names],firstClassId,value=>{firstClassId=value||null;});
+     const actions=controls();
+     action(actions,'Добавить строку',()=>{if(baseline.length<names.size){baseline.push({classId:'',level:''});render('class');}});
+     action(actions,'Подтвердить состав',()=>{
+      const rows=baseline.map(row=>({classId:row.classId,level:Number(row.level)}));
+      if(rows.some(row=>!row.classId||!Number.isInteger(row.level)||row.level<1||row.level>20)||
+       new Set(rows.map(row=>row.classId)).size!==rows.length||
+       firstClassId&&!rows.some(row=>row.classId===firstClassId)||rows.reduce((sum,row)=>sum+row.level,0)!==current.level){
+       report('Укажи разные классы. Сумма уровней должна совпадать с уровнем листа.');return;
+      }
+      void send('confirm',{classes:rows,firstClassId});
+     },true);
+    }
+    const actions=controls();
+    if(onSingle&&!current.automaticRestriction)action(actions,'К обычному повышению',onSingle);
+    action(actions,'Изменить уровни вручную',onManual);
+    return title;
+   }
+   const picker=el(body,'select');
+   picker.setAttribute('aria-label','Выбрать класс для повышения');
+   const own=el(picker,'optgroup');
+   own.label='Текущие классы';
+   const existing=new Map();
+   for(const row of data.rows){
+    if(!row.confirmed||!row.classId||!Number.isInteger(row.level))continue;
+    const label=name(row.classId)+' · '+row.level+' → '+(row.level+1);
+    const option=el(own,'option',label);
+    option.value='raise:'+row.key;
+    option.disabled=!data.canRaise;
+    existing.set(option.value,{kind:'raise',classKey:row.key});
+   }
+   if(!data.canRaise)el(body,'p','Для сохранённого одиночного класса можно продолжить обычное повышение или добавить новый класс.');
+   const incoming=el(picker,'optgroup');
+   incoming.label='Новый класс';
+   for(const [id,label] of names){
+    if(data.rows.some(row=>row.classId===id))continue;
+    const value='enter:'+id;
+    el(incoming,'option',label+' · 1-й уровень').value=value;
+    existing.set(value,{kind:'enter',classId:id});
+   }
+   if(target){
+    const key=target.kind+':'+(target.classKey??target.classId);
+    if(existing.has(key)&&!picker.querySelector('option:checked')?.disabled&&
+     [...picker.options].some(option=>option.value===key&&!option.disabled))picker.value=key;
+   }
+   const actions=controls();
+   action(actions,'Продолжить',()=>{
+    const choice=existing.get(picker.value);
+    if(!choice||picker.selectedOptions[0]?.disabled)return;
+    if(JSON.stringify(target)!==JSON.stringify(choice)){target=choice;draft=null;}
+    void loadPlan();
+   },true);
+   if(onSingle&&!data.canRaise&&!current.automaticRestriction)action(actions,'Повысить текущий класс',onSingle);
+   action(actions,'Изменить уровни вручную',onManual);
+   return title;
+  }
+  function checkPrerequisites(entry){
+   if(!entry)return;
+   el(body,'h4','Требования к классам');
+   for(const row of entry.prerequisites){
+    const alternatives=row.alternatives.map(group=>group.map(({ability,minimum,score})=>
+     abilities[ability]+' '+minimum+' (сейчас '+(score??'не указано')+')').join(' и ')).join(' или ');
+    el(body,'p',name(row.classId)+' · '+alternatives+
+     (row.state==='met'?' · выполнено':row.state==='unknown'?' · требует сверки':' · ниже требования'));
+   }
+   if(entry.warnings.length)el(body,'p','Можно продолжить по решению мастера. Отметка согласования необязательна.');
+   if(entry.training.fixed.length)el(body,'p','Владения при входе: '+entry.training.fixed.map(id=>training[id]||id).join(', ')+'.');
+  }
+  const planSelection=()=>({...target,...(draft.subclassId?{subclassId:draft.subclassId}:{}),
+   ...Object.fromEntries(['landCantripId','landTerrainId'].filter(key=>draft[key]).map(key=>[key,draft[key]]))});
+  async function loadPlan(){
+   if(busy||!alive())return;
+   draft??={hpKind:'fixed',hpValue:'',reviewed:false,choiceKind:'manual',abilities:{},spells:{},book:[],
+    training:{},subclassId:'',replacementFrom:'',replacementTo:'',agreed:false};
+   busy=true;
+   lock();
+   report('Загружаю план повышения…');
+   try{
+    const reply=await transport.multiclassPlan(current.multiclass.revision,planSelection());
+    if(!alive())return;
+    plan=reply.plan;
+    if(manualHitPoints(plan)&&draft.hpKind!=='manual'){
+     draft.hpKind='manual';
+     draft.hpValue=String(current.multiclass.maxHp);
+    }
+    report('');
+    render('changes');
+   }catch(error){if(alive())fail(error);}
+   finally{busy=false;if(alive())lock(false);}
+  }
+  function renderChanges(){
+   const selectedRow=current.multiclass.rows.find(row=>row.key===target.classKey);
+   const label=name(plan.classId??target.classId??selectedRow?.classId);
+   const classBefore=plan.classLevel?.before??(target.kind==='enter'?0:selectedRow?.level);
+   const title=heading(Number.isInteger(classBefore)?label+' · '+classBefore+' → '+(classBefore+1):'Изменения');
+   checkPrerequisites(plan.entry);
+   if(plan.mode==='manual')el(body,'p',hint(plan.reason));
+   if(plan.mode==='manual'&&!manualHitPoints(plan)){
+    const row=controls();
+    action(row,'К выбору класса',()=>render('class'));
+    action(row,'Изменить уровни вручную',onManual,true);
+    return title;
+   }
+   const form=el(body,'section');
+   form.className='class-advancement';
+   const hp=section(form,'Хиты за новую ступень');
+   select(hp,'Способ',[
+    ...(plan.mode==='review'?[['fixed','Фиксированная прибавка'],['roll','Результат броска']]:[]),
+    ['manual','Итоговый максимум вручную']
+   ],draft.hpKind,value=>{draft.hpKind=value;draft.hpValue=value==='manual'?String(current.multiclass.maxHp):'';render('changes');});
+   if(draft.hpKind!=='fixed'){
+    const input=field(hp,draft.hpKind==='roll'?'Результат броска':'Новый максимум','number',draft.hpValue,value=>{draft.hpValue=value;});
+    input.min='1';
+    input.max=draft.hpKind==='roll'?'12':'999';
+   }
+   if(plan.hitPoints)el(hp,'p','Фиксированная прибавка: '+sign(plan.hitPoints.maximumDelta)+' к максимуму.');
+   if(plan.entry?.choiceOptions?.length){
+    const group=section(form,'Владения на выбор');
+    for(const option of plan.entry.choiceOptions){
+     select(group,option.kind==='skill'?'Навык':'Музыкальный инструмент',[['','Выбрать вручную позже'],
+      ...option.ids.map(id=>[id,proficiencies[id]||id])],draft.training[option.kind],value=>{draft.training[option.kind]=value;});
+    }
+   }
+   const subclass=plan.artificerSpecialty??plan.nativeSubclass;
+   if(subclass?.options?.length){
+    const group=section(form,'Подкласс');
+    const chosen=select(group,'Подкласс',[['','Оставить текущий или выбрать позже'],...subclass.options.map(id=>[id,subclasses[id]||id])],
+     draft.subclassId||subclass.currentId,value=>{draft.subclassId=value;draft.landCantripId='';draft.landTerrainId='';void loadPlan();});
+    if(subclass.currentId)chosen.disabled=true;
+    list(group,subclass.warnings.map(hint));
+    if(subclass.land){
+     for(const [key,items,title] of [['landCantripId',subclass.land.cantrips,'Заговор Круга Земли'],
+      ['landTerrainId',subclass.land.terrains,'Местность']]){
+      if(!items.length)continue;
+      const choice=select(group,title,[['','Выбрать позже'],...items.map(item=>[item.id,item.name?.ru??item.name??item.id])],
+       draft[key]||subclass.land[key],value=>{draft[key]=value;void loadPlan();});
+      if(!draft[key]&&subclass.land[key])choice.disabled=true;
+     }
+    }
+   }
+   if(plan.featChoice)renderAbilityChoices(form);
+   const spells=plan.spellChoices;
+   if(spells?.bookOptions)spellPicker(form,'Записи в книгу',{...spells.bookOptions,count:spells.bookChoice.count},
+    draft.book,value=>{draft.book=value;});
+   for(const group of spells?.learning??[]){
+    if(group.requiredSpellId&&draft.spells[group.kind]===undefined)draft.spells[group.kind]=[group.requiredSpellId];
+    spellPicker(form,choices[group.kind]||'Заклинания',group,draft.spells[group.kind],value=>{draft.spells[group.kind]=value;});
+   }
+   if(spells?.replacement?.fromOptions?.length)renderReplacement(form,spells.replacement);
+   if(plan.entry?.warnings.length)field(form,'Согласовано с мастером (необязательно)','checkbox',draft.agreed,value=>{draft.agreed=value;});
+   field(form,'Остальные классовые эффекты сверены вручную','checkbox',draft.reviewed,value=>{draft.reviewed=value;});
+   const actions=controls();
+   action(actions,'К выбору класса',()=>render('class'));
+   action(actions,'Проверить повышение',verify,true);
+   return title;
+  }
+  function renderAbilityChoices(parent){
+   const group=section(parent,'Характеристики или черта');
+   const modes=[['manual','Учесть вручную']];
+   if(plan.mode==='review')modes.push(['abilities','Повысить характеристики']);
+   if(plan.featOptions?.length)modes.push(['feat','Выбрать черту']);
+   modes.push(['manual-feat','Ввести название черты']);
+   select(group,'Что получить',modes,draft.choiceKind,value=>{draft.choiceKind=value;render('changes');});
+   if(draft.choiceKind==='abilities'){
+    for(const [id,label] of Object.entries(abilities)){
+     const input=field(group,label,'number',draft.abilities[id]??'0',value=>{draft.abilities[id]=value;});
+     input.min='0';
+     input.max='2';
+    }
+   }else if(draft.choiceKind==='feat'){
+    const feats=plan.featOptions??[];
+    select(group,'Черта',[['','Выбери черту'],...feats.map(row=>[row.id,row.name.ru])],draft.featId,value=>{
+     draft.featId=value;draft.featAgreed=false;render('changes');
+    });
+    const warning=feats.find(row=>row.id===draft.featId);
+    if(warning?.requirement)el(group,'p',warning.requirement);
+    if(warning?.warnings.length)el(group,'p','Требования черты нужно сверить. Выбор доступен.');
+   }else if(draft.choiceKind==='manual-feat'){
+    field(group,'Название черты','text',draft.featName,value=>{draft.featName=value;}).maxLength=120;
+   }
+   if(['feat','manual-feat'].includes(draft.choiceKind)){
+    field(group,'Согласовано с мастером (необязательно)','checkbox',draft.featAgreed,value=>{draft.featAgreed=value;});
+   }
+  }
+  function renderReplacement(parent,options){
+   const group=section(parent,'Замена известного заклинания');
+   select(group,'Какое заменить',[['','Без замены'],...options.fromOptions.map(row=>[sourceIdentity(row),row.name.ru])],
+    draft.replacementFrom,value=>{draft.replacementFrom=value;draft.replacementTo='';render('changes');});
+   if(draft.replacementFrom==='')return;
+   select(group,'Какое изучить',[['','Выбери заклинание'],...options.options.map(row=>[row.catalogId,row.name.ru+' · '+row.level+' круг'])],
+    draft.replacementTo,value=>{draft.replacementTo=value;});
+  }
+  function requestChanges(){
+   if(!draft.reviewed)throw Error('Отметь, что остальные эффекты сверены вручную.');
+   const point=Number(draft.hpValue);
+   if(draft.hpKind!=='fixed'&&(!Number.isInteger(point)||point<1||point>(draft.hpKind==='roll'?12:999))){
+    throw Error('Укажи корректное значение хитов.');
+   }
+   const hitPoints=draft.hpKind==='fixed'?{kind:'fixed'}:draft.hpKind==='roll'?{kind:'roll',value:point}:{kind:'manual',maximum:point};
+   let choice={kind:'manual'};
+   if(draft.choiceKind==='abilities'){
+    const increases=Object.fromEntries(Object.keys(abilities).map(id=>[id,Number(draft.abilities[id]??0)]));
+    if(Object.values(increases).some(v=>!Number.isInteger(v)||v<0||v>2)||Object.values(increases).reduce((a,b)=>a+b,0)!==2){
+     throw Error('Распредели два пункта характеристик или выбери ручной путь.');
+    }
+    choice={kind:'abilities',increases};
+   }
+   if(draft.choiceKind==='feat'||draft.choiceKind==='manual-feat'){
+    const value=draft.choiceKind==='feat'?{catalogId:draft.featId}:{name:draft.featName?.trim()};
+    if(!Object.values(value)[0])throw Error('Выбери черту или укажи её название.');
+    choice={kind:'feat',feat:{...value,agreedWithGm:!!draft.featAgreed}};
+   }
+   const selected=planSelection();
+   const {kind,...targets}=selected;
+   const subclassId=selected.subclassId??plan.nativeSubclass?.learningSubclassId;
+   const payload={...targets,...(subclassId?{subclassId}:{}),hitPoints,reviewedManually:true,
+    ...(target.kind==='raise'?{choice}:{selections:Object.entries(draft.training).filter(([,id])=>id).map(([kind,id])=>({kind,id})),agreedWithGm:draft.agreed}),
+    ...(draft.book.length?{bookSelections:draft.book}:{}),
+    ...(Object.keys(draft.spells).length?{spellSelections:draft.spells}:{})};
+   const replaced=plan.spellChoices?.replacement?.fromOptions?.find(row=>sourceIdentity(row)===draft.replacementFrom);
+   if(draft.replacementFrom&&!replaced)throw Error('Источник замены изменился. Выбери его снова.');
+   if(replaced){
+    if(!draft.replacementTo)throw Error('Выбери новое заклинание для замены.');
+    payload.spellReplacement={catalogId:replaced.catalogId,sourceKey:replaced.sourceKey,newCatalogId:draft.replacementTo};
+   }
+   return {payload,selection:selected,increases:choice.increases??null};
+  }
+  async function verify(){
+   if(busy||!alive())return;
+   let changes;
+   try{changes=requestChanges();}catch(error){report(error.message);return;}
+   busy=true;
+   lock();
+   report('Проверяю итог…');
+   try{
+    const hp=changes.payload.hitPoints;
+    const reply=await transport.multiclassPlan(current.multiclass.revision,changes.selection,changes.increases,hp.kind==='roll'?hp.value:null);
+    if(!alive())return;
+    if(reply.plan.mode!=='review'&&!(hp.kind==='manual'&&manualHitPoints(reply.plan))){
+     report(hint(reply.plan.reason));return;
+    }
+    checked={...changes,plan:reply.plan};
+    report('Итог проверен.');
+    render('review');
+   }catch(error){if(alive())fail(error);}
+   finally{busy=false;if(alive())lock(false);}
+  }
+  function renderReview(){
+   const title=heading('Итог повышения');
+   const next=checked.plan,payload=checked.payload;
+   const selectedRow=current.multiclass.rows.find(row=>row.key===target.classKey);
+   const level=next.classLevel?.after??(target.kind==='enter'?1:(selectedRow?.level??0)+1);
+   if(level)el(body,'p',name(next.classId??target.classId??selectedRow?.classId)+' · '+(level-1)+' → '+level);
+   el(body,'p','Общий уровень: '+current.level+' → '+(current.level+1)+'.');
+   const max=payload.hitPoints.kind==='manual'?payload.hitPoints.maximum:current.multiclass.maxHp+next.hitPoints.maximumDelta;
+   el(body,'p','Максимум хитов: '+current.multiclass.maxHp+' → '+max+'. Текущие: '+current.multiclass.hp+'.');
+   if(next.proficiency)el(body,'p','Бонус мастерства: '+sign(next.proficiency.before)+' → '+sign(next.proficiency.after)+'.');
+   const pools=next.spellcasting;
+   if(pools){
+    const showShared=pool=>pool.shared?.slots?.map((count,i)=>count?i+1+' круг — '+count:null).filter(Boolean).join(', ')||'—';
+    const showPact=pool=>pool.pact?.count?pool.pact.count+' яч. '+pool.pact.circle+' круга':'—';
+    for(const [label,format] of [['Общие ячейки',showShared],['Магия договора',showPact]]){
+     const before=format(pools.before),after=format(pools.after);
+     if(before!=='—'||after!=='—')el(body,'p',label+': '+(before===after?after:before+' → '+after)+'.');
+    }
+   }
+   if(payload.choice?.increases)list(body,Object.entries(payload.choice.increases).filter(([,v])=>v).map(([id,v])=>abilities[id]+' '+sign(v)));
+   if(payload.choice?.feat)el(body,'p','Черта: '+(payload.choice.feat.name??plan.featOptions?.find(row=>row.id===payload.choice.feat.catalogId)?.name.ru)+'.');
+   const groups=[next.spellChoices?.bookOptions,...(next.spellChoices?.learning??[]),next.spellChoices?.replacement].filter(Boolean);
+   const selected=[...(payload.bookSelections??[]),...Object.values(payload.spellSelections??{}).flat(),
+    ...(payload.spellReplacement?[payload.spellReplacement.newCatalogId]:[])];
+   for(const id of selected){
+    const spell=groups.flatMap(group=>group.options??[]).find(option=>option.catalogId===id);
+    if(spell)el(body,'p','Изучение: '+spell.name.ru+'.');
+   }
+   if(payload.spellReplacement){
+    const prior=next.spellChoices?.replacement?.fromOptions?.find(row=>sourceIdentity(row)===sourceIdentity(payload.spellReplacement));
+    if(prior)el(body,'p','Замена: убрать «'+prior.name.ru+'» из источника выбранного класса.');
+   }
+   if(payload.subclassId)el(body,'p','Подкласс: '+(subclasses[payload.subclassId]||payload.subclassId)+'.');
+   if(payload.selections?.length)el(body,'p','Выбранные владения: '+payload.selections.map(({id})=>proficiencies[id]||id).join(', ')+'.');
+   for(const key of ['specialtySpells','legacySubclassSpells','nativeSubclassSpells','nativeLandCantrip']){
+    const grants=next.spellChoices?.[key];
+    for(const grant of grants?.grants??[])if(grant.name?.ru)el(body,'p','Классовый источник: '+grant.name.ru+'.');
+    if(grants?.unavailable.length)el(body,'p','Некоторые карточки класса требуют ручной сверки.');
+   }
+   checkPrerequisites(next.entry);
+   const actions=controls();
+   action(actions,'К изменениям',()=>{checked=null;report('Черновик открыт. После правок проверь итог снова.');render('changes');});
+   action(actions,'Подтвердить повышение',()=>send(target.kind,payload),true);
+   return title;
+  }
+  const beforeLock=new WeakMap();
+  function lock(value=true){
+   for(const node of body.querySelectorAll('button,input,select')){
+    if(value){
+     if(!beforeLock.has(node))beforeLock.set(node,node.disabled);
+     node.disabled=true;
+    }else if(beforeLock.has(node)){
+     node.disabled=beforeLock.get(node);
+     beforeLock.delete(node);
+    }
+   }
+  }
+  function fail(error){
+   report(error.message);
+   if(error.status!==409||error.notApplied===false)return;
+   checked=null;
+   body.replaceChildren();
+   const title=heading('Герой изменился');
+   action(controls(),'Обновить план',async()=>{
+    report('Загружаю героя…');
+    try{
+     current=await transport.classes();
+     if(!alive())return;
+     if(!current.multiclass)throw Error('Мультиклассовое повышение сейчас недоступно.');
+     if(target&&(target.kind==='enter'||current.multiclass.rows.some(row=>row.key===target.classKey)))await loadPlan();
+     else{checked=null;render('class');}
+    }catch(error){if(alive())report(error.message);}
+   },true);
+   action(controls(),'Изменить уровни вручную',onManual);
+   title.focus();
+  }
+  async function send(kind,payload){
+   if(busy||!alive())return;
+   pending??={kind,body:JSON.stringify({version:1,mutationId:crypto.randomUUID(),expectedRevision:current.multiclass.revision,
+    characterId:current.multiclass.characterId,...payload})};
+   busy=true;
+   lock();
+   report('Сохраняю…');
+   try{
+    const result=await transport.sendMulticlass(pending.body,pending.kind);
+    unconfirmed=false;
+    pending=null;
+    if(!alive())return;
+    onAccepted(result,kind);
+    if(kind==='link'||kind==='confirm'){
+     current=await transport.classes();
+     if(alive()){report('Классы сохранены.');render('class');}
+    }
+   }catch(error){
+    if(!alive())return;
+    if(error.notApplied===true){pending=null;unconfirmed=false;fail(error);}
+    else if(pending){
+     unconfirmed=true;
+     body.replaceChildren();
+     heading('Результат сохранения неизвестен');
+     report(error.message);
+     action(controls(),'Повторить сохранение',()=>send(kind,payload),true).focus();
+    }else{
+     report(error.message);
+     action(controls(),'Перечитать классы',async()=>{try{current=await transport.classes();if(alive())render('class');}
+      catch(error){if(alive())report(error.message);}},true);
+    }
+   }finally{busy=false;if(alive())lock(false);}
+  }
+  render('class');
+  return {get pending(){return Boolean(pending)||busy;},get writeUnconfirmed(){return unconfirmed||Boolean(pending);},
+   destroy(){closed=true;root.replaceChildren();}};
+ }
+ return {mount};
+})();

@@ -66,7 +66,12 @@ const SkazStorage = (() => {
   const individual=()=>typeof SkazAccount!=='undefined' && Boolean(SkazAccount.userId);
   let spellLearning=null,alwaysPreparedIds=new Set(),classGrantedIds=new Set(),unlimitedResources=[],classSkills=null,classSaveBenefits=null,classCheckBenefits=null,classFeats=[];
   let spellSlotCounterIds=new Set();
+  let multiclassClassLabel=null,multiclassHistory=false;
+  const multiclassTransferApp='skaz-multiclass-transfer-draft';
+  const isMulticlassTransfer=file=>file?.app===multiclassTransferApp;
   function adoptPermissions(payload){
+    multiclassClassLabel=typeof payload.multiclassClassLabel==='string'?payload.multiclassClassLabel:null;
+    multiclassHistory=Array.isArray(payload.multiclassProfile?.classes)&&payload.multiclassProfile.classes.length>0;
     classCheckBenefits=payload.classCheckBenefits?structuredClone(payload.classCheckBenefits):null;
     classSaveBenefits=payload.classSaveBenefits?structuredClone(payload.classSaveBenefits):null;
     classFeats=Array.isArray(payload.classFeats)?structuredClone(payload.classFeats):[];
@@ -470,8 +475,8 @@ const SkazStorage = (() => {
       if(operation === 'inventory-charges'){body.operation=body.chargeAction;delete body.chargeAction;}
       if (operation === 'place-create' || operation === 'place-update') body.operation = operation === 'place-create' ? 'create' : 'update';
       if (operation === 'quest-create' || operation === 'quest-update') body.operation = operation === 'quest-create' ? 'create' : 'update';
-      const url = operation === 'campaign-person' ? '/api/campaign-people' : operation === 'campaign-import' ? '/api/import/campaign-memory' : operation === 'resource-undo' ? '/api/resources/undo' : operation === 'character-sheet-counter' ? '/api/character-sheet/counter' : operation === 'character-sheet' ? '/api/character-sheet' : operation === 'character-stats' ? '/api/character-stats' : operation === 'character-create' ? '/api/characters' : operation === 'proposal-create' ? '/api/proposals' : operation === 'proposal-decide' ? '/api/proposals/decide' : operation?.startsWith('place-') ? '/api/places' : operation?.startsWith('quest-') ? '/api/quests' : operation === 'spell-set' ? '/api/spellbook' : operation === 'import-active' ? '/api/import/active' : operation === 'inventory-charges' ? '/api/inventory/charges' : operation === 'inventory-remove' ? '/api/inventory/remove' : operation === 'inventory-undo' ? '/api/inventory/undo' : operation === 'inventory-add' ? '/api/inventory' : operation === 'session' ? '/api/sessions' : operation === 'create' ? '/api/campaigns' : operation === 'select' ? '/api/context/select' : '/api/workspace';
-      const payload = await request(url, { method: operation ? 'POST' : 'PUT', headers: { 'Content-Type': 'application/json', 'X-Skaz-Client': 'local-v1' }, body: JSON.stringify(body) }, operation==='campaign-import'?60000:10000);
+      const url = operation === 'campaign-person' ? '/api/campaign-people' : operation === 'campaign-import' ? '/api/import/campaign-memory' : operation === 'resource-undo' ? '/api/resources/undo' : operation === 'character-sheet-counter' ? '/api/character-sheet/counter' : operation === 'character-sheet' ? '/api/character-sheet' : operation === 'character-stats' ? '/api/character-stats' : operation === 'character-create' ? '/api/characters' : operation === 'proposal-create' ? '/api/proposals' : operation === 'proposal-decide' ? '/api/proposals/decide' : operation?.startsWith('place-') ? '/api/places' : operation?.startsWith('quest-') ? '/api/quests' : operation === 'spell-set' ? '/api/spellbook' : operation === 'import-active' ? (isMulticlassTransfer(body.file)?'/api/import/game-multiclass':'/api/import/active') : operation === 'inventory-charges' ? '/api/inventory/charges' : operation === 'inventory-remove' ? '/api/inventory/remove' : operation === 'inventory-undo' ? '/api/inventory/undo' : operation === 'inventory-add' ? '/api/inventory' : operation === 'session' ? '/api/sessions' : operation === 'create' ? '/api/campaigns' : operation === 'select' ? '/api/context/select' : '/api/workspace';
+      const payload = await request(url, { method: operation ? 'POST' : 'PUT', headers: { 'Content-Type': 'application/json', 'X-Skaz-Client': 'local-v1' }, body: JSON.stringify(body) }, operation==='campaign-import'||isMulticlassTransfer(body.file)?60000:10000);
       apply(payload);
       if (typeof formDraftKey === 'string' && [draftPrefix('proposal-form'),draftPrefix('entity-form')].some(prefix=>formDraftKey.startsWith(prefix))) { try { localStorage.removeItem(formDraftKey); } catch {} }
       return payload;
@@ -716,6 +721,18 @@ const SkazStorage = (() => {
     const key = JSON.stringify(activeContext), version = revision;
     try {
       const fileVersion=activeTransferVersion();
+      if(multiclassHistory){
+        const packageFile=await request('/api/export/game-multiclass');
+        const game=packageFile.game;
+        if(!isMulticlassTransfer(packageFile)||!Array.isArray(packageFile.classGraph?.classes)||
+         !packageFile.classGraph.classes.length||game?.schemaVersion!==16)throw new Error('Сервер не подтвердил перенос мультикласса');
+        if(key!==JSON.stringify(activeContext)||version!==revision||JSON.stringify(game.source?.context)!==key||
+         game.source?.revision!==version)return toast('Игра изменилась. Обнови страницу перед экспортом.');
+        normalizedSheet(game.characterSheet);
+        normalizedStats(game.characterStats);
+        download(packageFile,'skaz-game-multiclass.json');
+        return;
+      }
       const file = await request('/api/export/active-v'+fileVersion);
       if (key !== JSON.stringify(activeContext) || version !== revision || JSON.stringify(file.source?.context) !== key || file.source?.revision !== version) return toast('Игра изменилась. Обнови страницу перед экспортом.');
       if(file.app!=='skaz-active'||file.schemaVersion!==fileVersion||!Object.hasOwn(file,'characterStats'))throw new Error('Сервер не подтвердил перенос листа v'+fileVersion);
@@ -725,7 +742,7 @@ const SkazStorage = (() => {
       download(file, 'skaz-active-v'+fileVersion+'.json');
     } catch (error) { toast(error.message || 'Не удалось скачать игру'); }
   }
-  function previewActive(file,returnTo) {
+  function previewActive(file,returnTo,packageFile=file) {
     let walletPreview='';
     if(file.state&&Object.hasOwn(file.state,'coins')){
       if(file.schemaVersion<16)throw new Error('Остатки монет требуют формат v16');
@@ -750,10 +767,15 @@ const SkazStorage = (() => {
     if(file.schemaVersion>=8){if(!Object.hasOwn(file,'characterStats'))throw new Error('В файле отсутствуют характеристики');normalizedStats(file.characterStats);}
     const key = JSON.stringify(activeContext), version = revision;
     modal(`<section class="active-import-preview" data-fit-dialog-viewport><div class="overline">ПЕРЕНОС D&D 2014 · НОВАЯ КАМПАНИЯ</div><h2 id="active-import-preview-title">${esc(file.state.profile.campaign)}</h2><p>Персонаж: ${esc(file.state.profile.name)}. Видов предметов: ${file.inventory.length}. Материалов каталога: ${file.catalog.entries.length}. Заклинаний: ${file.schemaVersion >= 3 ? file.spellbook.length : 'не включены в v2'}. Заданий: ${file.schemaVersion >= 4 ? file.quests.length : 'не включены в v' + file.schemaVersion}. Мест на карте: ${file.schemaVersion >= 5 ? file.places.length : 'не включены в этот формат'}. Предложений событий: ${file.schemaVersion >= 6 ? file.proposals.length : 'не включены в этот формат'}.</p>${walletPreview}<p>${file.schemaVersion>=8&&file.characterStats?'Ручные характеристики: '+[...['str','dex','con','int','wis','cha'].map((id,i)=>['СИЛ','ЛОВ','ТЕЛ','ИНТ','МДР','ХАР'][i]+' '+file.characterStats.abilities[id]),'КД '+file.characterStats.armorClass,'Инициатива '+file.characterStats.initiative,'Скорость '+file.characterStats.speed+' футов'].join(' · '):'Характеристики шаблона барда 5 уровня.'}</p>${file.schemaVersion >= 4 ? '<p>Задания и места появятся в новой кампании. Сведения об исходной сессии сохранятся, даже если её архив отсутствует в файле.</p>' : ''}${file.state.conditions!==undefined?'<p>Ручные состояния: '+esc(SkazConditions.names(file.state.conditions).join(', ')||'нет отметок')+'. Механические эффекты не применяются автоматически.</p>':''}${file.schemaVersion>=9&&file.characterSheet?`<p>Свой класс: ${esc(file.characterSheet.className)}, уровень ${file.characterSheet.level}. Счётчиков: ${file.characterSheet.counters.length}.</p>`:''}<p>Будет создана и открыта новая кампания. Существующие игры сохранятся. В файле только выбранный персонаж и текущая сессия: другие персонажи и архивы не переносятся. ${file.schemaVersion>=13?'Происхождение повышения сохранится; общий журнал изменений не переносится.':'История изменений не переносится.'} Сервер проверит данные и источники; конфликт отменит весь импорт.</p><div class="dialog-actions"><button id="confirm-active-import" class="primary">Создать новую кампанию из файла</button>${importPreviewBack}</div></section>`,{revealFocusOnResize:true});
+    if(isMulticlassTransfer(packageFile)){
+      const message=document.createElement('p');
+      message.textContent='В файле есть уровни классов и история мультиклассового повышения.';
+      $('#confirm-active-import').parentElement.before(message);
+    }
     $('#import-preview-back').onclick=returnTo;
     $('#confirm-active-import').onclick = async () => {
       if (key !== JSON.stringify(activeContext) || version !== revision) return toast('Игра изменилась. Выбери файл заново.');
-      try { await campaignCommand('import-active', { destination: 'new-campaign', file }); }
+      try { await campaignCommand('import-active', { destination: 'new-campaign', file:packageFile }); }
       catch (error) { toast(error.message); }
     };
   }
@@ -768,8 +790,9 @@ const SkazStorage = (() => {
     const action=operation==='select'?'select':operation==='create'?'newCampaign':['import-active','campaign-import'].includes(operation)?'import':['quest-create','quest-update','place-create','place-update','session','character-create'].includes(operation)?'shared':operation==='proposal-create'&&data.suggestion?.kind==='journal'?'shared':'character';
     requirePermission(action);
     const command = { mutationId: crypto.randomUUID(), expectedRevision: revision, ...data };
-    const limit=operation==='campaign-import'?8*1024*1024+4096:512*1024;
-    if(new Blob([JSON.stringify(command)]).size>limit)throw new Error(operation==='campaign-import'?'Пакет больше 8 МиБ. Для переноса используй резервную копию SQLite.':'Команда больше 512 КиБ. Для переноса используй резервную копию SQLite.');
+    const largePackage=operation==='campaign-import'||isMulticlassTransfer(data?.file);
+    const limit=largePackage?8*1024*1024+4096:512*1024;
+    if(new Blob([JSON.stringify(command)]).size>limit)throw new Error(largePackage?'Пакет больше 8 МиБ. Для переноса используй резервную копию SQLite.':'Команда больше 512 КиБ. Для переноса используй резервную копию SQLite.');
     pending = { ...command, operation, ...(formDraftKey ? { formDraftKey } : {}) };
     rememberDraft();
     if(closeDialog)closeModal();
@@ -2127,7 +2150,7 @@ const SkazStorage = (() => {
   }
   function settings(returnFocus=null) {
     const activeFormat=activeTransferVersion();
-    modal(`<section id="data-settings-view" data-fit-dialog-viewport><div class="overline">СКАЗ · ${privateServer?'ЗАКРЫТЫЙ СЕРВЕР':'ЛОКАЛЬНАЯ ВЕРСИЯ'} 0.2</div><h2 id="data-settings-title">Данные приключения</h2><label><input type="checkbox" id="show-examples" ${showExamples()?'checked':''}> Показывать примеры</label><p>Примеры явно отмечены. Их действия могут менять ресурсы выбранного персонажа.</p><fieldset><legend>Тема оформления</legend><div class="themes"><button data-theme-choice="polar" aria-pressed="${state.theme==='polar'}">Полярис</button><button data-theme-choice="coal" aria-pressed="${state.theme==='coal'}">Уголь</button><button data-theme-choice="atlas" aria-pressed="${state.theme==='atlas'}">Атлас</button></div></fieldset><p>${demo ? 'Этот HTML-файл работает в демонстрационном режиме. Для сохранения в базе открой локальное приложение.' : privateServer?(permissions?'Прогресс хранится на сервере. Доступ ограничен твоими назначениями. Общие записи меняет мастер или владелец.':'Прогресс хранится на сервере. Вход общий для приглашённых: выбранная игра и изменения общие для подключённых устройств. Тема выбирается отдельно в браузере.'):'Прогресс хранится в SQLite на этом компьютере. Тема выбирается отдельно для каждого браузера.'}</p><div class="settings-actions"><button id="export-state">Скачать прогресс без инвентаря (v1)</button>${!demo ? '<button id="export-active" class="primary">Скачать активную игру (v'+activeFormat+')</button>' : ''}<label class="file-label">Импортировать JSON v1–v${transferVersionLimit()}<input id="import-state" type="file" accept=".json,application/json"></label><button id="import-old">Перенести данные раннего прототипа</button>${!demo ? '<button id="change-history">История сохранений</button><button id="saved-drafts">Несохранённые черновики</button>' : ''}</div><p>${activeFormat>=16?'v16 сохраняет остатки монет по номиналам. ':''}${activeFormat>=15?'v15 сохраняет ручные отклонения и согласования. ':''}${activeFormat>=14?'v14 сохраняет ручные состояния и истощение. ':''}${activeFormat>=13?'v13 также сохраняет происхождение повышения уровня. ':''}v12 также переносит ожидающие проверки концентрации и спасброски от смерти. v11 переносит временные хиты. v10 переносит заклинательную характеристику и ручные СЛ/атаку. v9 также переносит свой класс, уровень и ручные счётчики. v8 переносит ручные характеристики. v7 переносит остатки зарядов, предложения событий, активного персонажа, текущую сессию, задания, места кампании, инвентарь и заклинания с источниками в новую кампанию. Другие персонажи, архивы сессий и история не входят. v2–v6 не содержат текущих зарядов. v2–v5 не содержат предложений событий. v2–v4 не содержат собственных мест кампании. v2/v3 не содержат сохранённых заданий; в v2 также нет списка заклинаний. v1 заменяет текущий прогресс без инвентаря, списка заклинаний и сохранённых заданий. Лимит импорта — 512 КиБ. Для полной копии нужна резервная копия SQLite.</p><p>Новый персонаж начинает с шаблона барда 5 уровня. В «Своём классе» можно вручную задать другой класс, уровень и счётчики. В магии доступны 8 демонстрационных заклинаний. События из текста вводятся и подтверждаются вручную. Распознавание речи не подключено.</p><button class="text-button" id="reset-workspace">Начать демо заново</button></section>`,{revealFocusOnResize:true});
+    modal(`<section id="data-settings-view" data-fit-dialog-viewport><div class="overline">СКАЗ · ${privateServer?'ЗАКРЫТЫЙ СЕРВЕР':'ЛОКАЛЬНАЯ ВЕРСИЯ'} 0.2</div><h2 id="data-settings-title">Данные приключения</h2><label><input type="checkbox" id="show-examples" ${showExamples()?'checked':''}> Показывать примеры</label><p>Примеры явно отмечены. Их действия могут менять ресурсы выбранного персонажа.</p><fieldset><legend>Тема оформления</legend><div class="themes"><button data-theme-choice="polar" aria-pressed="${state.theme==='polar'}">Полярис</button><button data-theme-choice="coal" aria-pressed="${state.theme==='coal'}">Уголь</button><button data-theme-choice="atlas" aria-pressed="${state.theme==='atlas'}">Атлас</button></div></fieldset><p>${demo ? 'Этот HTML-файл работает в демонстрационном режиме. Для сохранения в базе открой локальное приложение.' : privateServer?(permissions?'Прогресс хранится на сервере. Доступ ограничен твоими назначениями. Общие записи меняет мастер или владелец.':'Прогресс хранится на сервере. Вход общий для приглашённых: выбранная игра и изменения общие для подключённых устройств. Тема выбирается отдельно в браузере.'):'Прогресс хранится в SQLite на этом компьютере. Тема выбирается отдельно для каждого браузера.'}</p><div class="settings-actions"><button id="export-state">Скачать прогресс без инвентаря (v1)</button>${!demo ? '<button id="export-active" class="primary">Скачать активную игру '+(multiclassHistory?'с уровнями классов':'(v'+activeFormat+')')+'</button>' : ''}<label class="file-label">Импортировать JSON v1–v${transferVersionLimit()}<input id="import-state" type="file" accept=".json,application/json"></label><button id="import-old">Перенести данные раннего прототипа</button>${!demo ? '<button id="change-history">История сохранений</button><button id="saved-drafts">Несохранённые черновики</button>' : ''}</div><p>${activeFormat>=16?'v16 сохраняет остатки монет по номиналам. ':''}${activeFormat>=15?'v15 сохраняет ручные отклонения и согласования. ':''}${activeFormat>=14?'v14 сохраняет ручные состояния и истощение. ':''}${activeFormat>=13?'v13 также сохраняет происхождение повышения уровня. ':''}v12 также переносит ожидающие проверки концентрации и спасброски от смерти. v11 переносит временные хиты. v10 переносит заклинательную характеристику и ручные СЛ/атаку. v9 также переносит свой класс, уровень и ручные счётчики. v8 переносит ручные характеристики. v7 переносит остатки зарядов, предложения событий, активного персонажа, текущую сессию, задания, места кампании, инвентарь и заклинания с источниками в новую кампанию. Другие персонажи, архивы сессий и история не входят. v2–v6 не содержат текущих зарядов. v2–v5 не содержат предложений событий. v2–v4 не содержат собственных мест кампании. v2/v3 не содержат сохранённых заданий; в v2 также нет списка заклинаний. v1 заменяет текущий прогресс без инвентаря, списка заклинаний и сохранённых заданий. Обычная игра занимает до 512 КиБ, пакет игры с классами — до 8 МиБ. Для полной копии нужна резервная копия SQLite.</p><p>Новый персонаж начинает с шаблона барда 5 уровня. В «Своём классе» можно вручную задать другой класс, уровень и счётчики. В магии доступны 8 демонстрационных заклинаний. События из текста вводятся и подтверждаются вручную. Распознавание речи не подключено.</p><button class="text-button" id="reset-workspace">Начать демо заново</button></section>`,{revealFocusOnResize:true});
     const settingsView=$('#data-settings-view');
     if(typeof SkazGameArtTransferShell!=='undefined'&&personalTransferScope()){const host=document.createElement('section');settingsView.append(host);SkazGameArtTransferShell.mount(host);}
     $('#export-state').onclick = exportState;
@@ -2178,11 +2201,13 @@ const SkazStorage = (() => {
       const selection=++importSelection, game=snapshotKey();
       const stillReading=()=>dialog.open&&content.firstElementChild===openedSettings&&selection===importSelection;
       try {
-        if (file.size > 512 * 1024) throw new Error('Максимальный размер файла — 512 КБ');
+        if (file.size > 8 * 1024 * 1024) throw new Error('Максимальный размер пакета — 8 МиБ');
         const text=await file.text();
         if(!stillReading())return;
         if(game!==snapshotKey())return toast('Игра изменилась. Выбери файл заново.');
-        previewImport(JSON.parse(text),()=>settings('#import-state'));
+        const imported=JSON.parse(text);
+        if(file.size>512*1024&&!isMulticlassTransfer(imported))throw new Error('Обычная игра должна занимать не больше 512 КиБ');
+        previewImport(imported,()=>settings('#import-state'));
       } catch (error) {
         if(stillReading())toast(error.message || 'Не удалось прочитать файл');
       }
@@ -2206,6 +2231,12 @@ const SkazStorage = (() => {
   }
   const importPreviewBack='<button type="button" id="import-preview-back">К настройкам</button>';
   function previewImport(data,returnTo) {
+    if(isMulticlassTransfer(data)){
+      if(data.game?.app!=='skaz-active'||data.game.schemaVersion!==16||!Array.isArray(data.classGraph?.classes)||
+       !data.classGraph.classes.length)throw new Error('Неверный пакет активной игры с классами');
+      if(transferVersionLimit()<16)throw new Error('Импорт мультикласса требует формата хранения v15.');
+      return previewActive(data.game,returnTo,data);
+    }
     if (data?.app === 'skaz-active' && data.schemaVersion >= 15 && transferVersionLimit() === 14) {
       return toast('Импорт этой версии станет доступен после обновления формата профилей.');
     }
@@ -2267,5 +2298,5 @@ const SkazStorage = (() => {
   function contextKey(){return JSON.stringify(activeContext);}
   document.addEventListener('change',event=>{if(event.target.id!=='show-examples')return;try{localStorage.setItem('skaz-show-examples',String(event.target.checked));render();}catch{toast('Не удалось сохранить настройку браузера');}});
   window.addEventListener('online',()=>{if(resourceQueue?.length)void flushResources();});
-  return { historyAvailable, revealMenuFocus, resourceWriteInFlight:()=>resourceSending, campaignPeopleAvailable, campaignApi, classCheckBenefits:()=>classCheckBenefits?structuredClone(classCheckBenefits):null,classSaveBenefits:()=>classSaveBenefits?structuredClone(classSaveBenefits):null,classFeats:()=>structuredClone(classFeats),classSkills:()=>classSkills?structuredClone(classSkills):null,unlimitedResources:()=>structuredClone(unlimitedResources),isSpellSlotCounter:id=>spellSlotCounterIds.has(id),spellLearningMode:()=>spellLearning, editCharges, playResourceLists, refreshAfterAdvancement:()=>load({retainPages:advancementPages}), acceptAdvancement, editStats, advancementAvailable, advancementScope, personalTransferScope, reloadAfterArtTransfer, personalArtReadScope, personalArtScope, castSpell,pendingResourceIndices,inventoryData,spendInventoryOne,pendingCount,canResource,resourceConflictInContext,resourceReadPending,resourceDelta,resourceGeneration:()=>resourceGeneration,flushResources, showExamples, sheetDraft:(read,restore)=>entityFormDraft('sheet',{id:activeContext.characterId},activeContext.characterId,read,restore,SkazCharacterSheet.validDraft),sheet:()=>structuredClone(characterSheet),saveSheet,startSheetSave,changeCounter,stats:()=>structuredClone(characterStats||baseStats),manualStats:()=>characterStats!==null,membersData, changeMembers, readyToDisplay:()=>demo||loaded, can, profileEditorsAvailable, decorate, access:()=>permissions?{...permissions}:null, commit, paint, settings, sessionReviewData, newCharacter, inventory, updateInventoryResources, addInventory, removeInventory, spellbook, spellbookData, editSpell, setSpell, queuedSpellbook, questList, editQuest, proposalsData, newProposal, reviewProposal, questsData, setQuestStep, placesData, editPlace, snapshotKey, preference, setTheme, currentSession, sessionTitle, sessionDate: () => sessionInfo?.playedOn || '', contextKey: () => JSON.stringify(activeContext), editable: () => can('character'), boot: () => demo ? paint() : load() };
+  return { historyAvailable, revealMenuFocus, resourceWriteInFlight:()=>resourceSending, campaignPeopleAvailable, campaignApi, classCheckBenefits:()=>classCheckBenefits?structuredClone(classCheckBenefits):null,classSaveBenefits:()=>classSaveBenefits?structuredClone(classSaveBenefits):null,classFeats:()=>structuredClone(classFeats),classSkills:()=>classSkills?structuredClone(classSkills):null,unlimitedResources:()=>structuredClone(unlimitedResources),isSpellSlotCounter:id=>spellSlotCounterIds.has(id),spellLearningMode:()=>spellLearning, editCharges, playResourceLists, refreshAfterAdvancement:()=>load({retainPages:advancementPages}), acceptAdvancement, characterClassLabel:()=>multiclassClassLabel||characterSheet?.className||'', editStats, advancementAvailable, advancementScope, personalTransferScope, reloadAfterArtTransfer, personalArtReadScope, personalArtScope, castSpell,pendingResourceIndices,inventoryData,spendInventoryOne,pendingCount,canResource,resourceConflictInContext,resourceReadPending,resourceDelta,resourceGeneration:()=>resourceGeneration,flushResources, showExamples, sheetDraft:(read,restore)=>entityFormDraft('sheet',{id:activeContext.characterId},activeContext.characterId,read,restore,SkazCharacterSheet.validDraft),sheet:()=>structuredClone(characterSheet),saveSheet,startSheetSave,changeCounter,stats:()=>structuredClone(characterStats||baseStats),manualStats:()=>characterStats!==null,membersData, changeMembers, readyToDisplay:()=>demo||loaded, can, profileEditorsAvailable, decorate, access:()=>permissions?{...permissions}:null, commit, paint, settings, sessionReviewData, newCharacter, inventory, updateInventoryResources, addInventory, removeInventory, spellbook, spellbookData, editSpell, setSpell, queuedSpellbook, questList, editQuest, proposalsData, newProposal, reviewProposal, questsData, setQuestStep, placesData, editPlace, snapshotKey, preference, setTheme, currentSession, sessionTitle, sessionDate: () => sessionInfo?.playedOn || '', contextKey: () => JSON.stringify(activeContext), editable: () => can('character'), boot: () => demo ? paint() : load() };
 })();
