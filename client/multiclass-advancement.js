@@ -71,18 +71,23 @@ const SkazMulticlassAdvancement=(()=>{
   return group;
  }
  function describeSpellCount(selected,expected){
-  if(!Number.isSafeInteger(expected))return {text:'Выбрано '+selected,advisory:false};
+  if(!Number.isSafeInteger(expected))return {text:'Выбрано '+selected,warning:''};
   const delta=selected-expected;
   const usual='Выбрано '+selected+' · обычно '+expected;
-  if(delta===0)return {text:usual,advisory:false};
-  const message=delta>0?'Больше обычного на '+delta:'Меньше обычного на '+Math.abs(delta);
-  return {text:usual+'. '+message+'.',advisory:true};
+  const warning=delta>0?'Больше обычного на '+delta+'.':delta<0?'Меньше обычного на '+Math.abs(delta)+'.':'';
+  return {text:usual,warning};
  }
  function spellPicker(parent,title,group,current,change,searchState){
   const {options,count,missing}=group;
   if(!Array.isArray(options))return;
   const container=section(parent,title);
   const marker=el(container,'p');
+  marker.className='advancement-spell-picker-status';
+  const selectionNote=el(marker,'span');
+  const warningNote=el(marker,'span');
+  warningNote.className='advancement-choice-warning advancement-spell-count-warning';
+  warningNote.hidden=!Number.isSafeInteger(count);
+  const queryNote=el(marker,'span');
   const search=field(container,'Найти заклинание','search',searchState.query,value=>{
    searchState.query=value;
    filter();
@@ -120,10 +125,11 @@ const SkazMulticlassAdvancement=(()=>{
     }
    }
    const selection=describeSpellCount(selected.size,count);
-   let message=selection.text;
-   marker.className=selection.advisory?'advancement-choice-warning':'';
-   if(searchState.query?.trim())message+=matches?' · найдено: '+matches:' · по этому запросу ничего не найдено';
-   if(marker.textContent!==message)marker.textContent=message;
+   const query=searchState.query?.trim()?(matches?'Найдено: '+matches:'По этому запросу ничего не найдено.'):'';
+   queryNote.hidden=!query;
+   for(const [node,message] of [[selectionNote,selection.text],[warningNote,selection.warning],[queryNote,query]]){
+    if(node.textContent!==message)node.textContent=message;
+   }
   }
   marker.setAttribute('role','status');
   if(missing)el(container,'p','Часть подтверждённых карточек отсутствует в справочнике: '+missing+'.');
@@ -880,9 +886,9 @@ const SkazMulticlassAdvancement=(()=>{
     if(!Array.isArray(options))return;
     const names=selected.map(id=>options.find(row=>row.catalogId===id)?.name.ru).filter(Boolean);
     const selection=describeSpellCount(selected.length,expected);
-    if(!names.length&&!selection.advisory)return;
+    if(!names.length&&!selection.warning)return;
     el(parent,'h4',caption);
-    if(selection.advisory)el(parent,'p',selection.text).className='advancement-choice-warning';
+    if(selection.warning)el(parent,'p',selection.text+'. '+selection.warning).className='advancement-choice-warning';
     list(parent,names);
    };
    show('Записи в книгу',spellChoices.bookOptions?.options,spellChoices.bookChoice?.count,payload.bookSelections);

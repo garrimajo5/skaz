@@ -137,7 +137,7 @@ test('each spell picker restores its search and selected entries after reviewing
   const note=label('Свет / Light · заговор').parentElement.children.at(-1);
   assert.equal(note.textContent,'Выбрано · вне поиска');
   assert.equal(note.hidden,false);
-  assert.ok(walk(q.root).some(node=>node.textContent.includes('по этому запросу ничего не найдено')));
+  assert.ok(walk(q.root).some(node=>/по этому запросу ничего не найдено/i.test(node.textContent)));
   assert.equal(label('Сон / Sleep · 1 круг').parentElement.hidden,true);
   assert.equal(label('Касание / Touch · заговор').parentElement.hidden,true);
  };
@@ -659,7 +659,7 @@ test('a removed group cannot leak an empty spell selections object into the comm
  const field=label=>walk(q.root).find(node=>node.getAttribute('aria-label')===label);
  const next=()=>q.button('Далее →').onclick();
  next();await tick();next();
- assert.ok(walk(q.root).some(node=>node.getAttribute('role')==='status'&&node.textContent.startsWith('Выбрано 0')));
+ assert.ok(walk(q.root).some(node=>node.className==='advancement-spell-picker-status'&&node.children[0].textContent.startsWith('Выбрано 0')));
  const light=field('Свет / Light · заговор');
  light.checked=true;light.emit('input');
  light.checked=false;light.emit('input');
@@ -876,11 +876,14 @@ test('the player sees class learning count deviations and can confirm them',asyn
  };
  const visible=()=>walk(q.root).map(node=>node.textContent).join('\n');
  next();await tick();next();
- assert.match(visible(),/Меньше обычного на 1/);
+ const picker=walk(q.root).find(node=>node.className==='advancement-spell-picker-status');
+ const warning=picker.children[1];
+ assert.equal(warning.textContent,'Меньше обычного на 1.');
  toggle('Первое / Первое · 1 круг');
  assert.doesNotMatch(visible(),/Больше обычного|Меньше обычного/);
  toggle('Второе / Второе · 1 круг');
- assert.match(visible(),/Больше обычного на 1/);
+ assert.equal(picker.children[1],warning);
+ assert.equal(warning.textContent,'Больше обычного на 1.');
  next();
  toggle('Остальные классовые эффекты сверены вручную');
  await q.button('Проверить повышение').onclick();
