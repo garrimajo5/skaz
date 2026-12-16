@@ -6,6 +6,8 @@ import {readWizardBookSelections} from './multiclass-wizard-learning.mjs';
 import {legacyClassRow,retiredLegacySpellIds} from './multiclass-legacy-evidence.mjs';
 import {multiclassSpellSources} from './multiclass-spell-sources.mjs';
 import {bardMagicalSecretOrigin} from './class-bard-lore.mjs';
+import {currentBookInvocation} from './multiclass-pact-rituals.mjs';
+import {currentArcanumChoices} from './multiclass-arcanum.mjs';
 
 const supportedClasses=new Set(['artificer','bard','cleric','druid','fighter','ranger','rogue','sorcerer','warlock','wizard']);
 const thirdCasterSchools={
@@ -143,8 +145,14 @@ function ordinaryStudySources(graph,classKey){
  return known;
 }
 
-function projectFullCasterKnowledge({key:classKey,classId,level},spellSources,graph,legacy,spellbook){
- const bard=classId==='bard';
+function projectClassStudyKnowledge(row,spellSources,graph,legacy,spellbook){
+ const {key:classKey,classId,level}=row;
+ const bard=classId==='bard',warlock=classId==='warlock';
+ const fixedWarlockGrants=new Set(warlock?[
+  ...(legacy?.pact?.spells??[]),
+  ...currentArcanumChoices(legacy,row).map(entry=>entry.catalogId),
+  ...(currentBookInvocation(legacy,row)?.rituals??[]),
+ ]:[]);
  const learned=ordinaryStudySources(graph,classKey);
  const retired=legacy?retiredLegacySpellIds(graph,classKey):new Set();
  const recorded=new Set((legacy?.spells??[]).filter(row=>!retired.has(row.catalogId)&&
@@ -163,17 +171,20 @@ function projectFullCasterKnowledge({key:classKey,classId,level},spellSources,gr
  }
 
  // A manual record may be an extra spell from a subclass whose grants are unconfirmed.
- const possibleExtraGrant=bard
+ const possibleSubclassGrant=bard
   ?level>=6&&(!legacy?.subclass||legacy.subclass.id==='bard-lore'&&!legacy.lore?.secrets)
-  :legacy?.subclass?.id!=='sorcerer-draconic';
+  :classId==='sorcerer'&&legacy?.subclass?.id!=='sorcerer-draconic';
  let spells=0,cantrips=0,unconfirmed=0,pendingSpells=0,pendingCantrips=0;
  for(const [catalogId,circle] of cards){
   const secret=retired.has(catalogId)?null:bardMagicalSecretOrigin(legacy,catalogId)?.secret;
   if(secret?.countsAgainstKnown===false)continue;
   const ordinary=explicit.has(catalogId)||recorded.has(catalogId);
+  if(!ordinary&&circle!=null&&fixedWarlockGrants.has(catalogId))continue;
   const couldBeSecret=bard&&circle===0&&level>=10&&!ordinary;
+  // From second level a manual spell may describe an invocation. A cantrip may come from an unknown pact.
+  const possiblePactGrant=warlock&&(circle===0?level>=3&&!legacy?.pact:level>=2);
   const listProven=isReviewedBaseClassSpell(classId,catalogId);
-  if(circle==null||!secret&&!ordinary&&(!listProven||possibleExtraGrant||couldBeSecret)){
+  if(circle==null||!secret&&!ordinary&&(!listProven||possibleSubclassGrant||possiblePactGrant||couldBeSecret)){
    unconfirmed++;
    if(circle!==0||couldBeSecret)pendingSpells++;
    if(!secret&&(circle===0||circle==null))pendingCantrips++;
@@ -195,8 +206,8 @@ export function projectSpellKnowledge(classes,spellSources,graph,{advancement:le
   const {key:classKey,classId,level,confirmed}=row;
   if(confirmed!==1||!Number.isSafeInteger(level)||level<1||level>20)continue;
   const linkedLegacy=legacyKey===classKey;
-  if(classId==='bard'||classId==='sorcerer'){
-   knowledge.push(projectFullCasterKnowledge(row,spellSources,graph,linkedLegacy?legacy:null,spellbook));
+  if(classId==='bard'||classId==='sorcerer'||classId==='warlock'){
+   knowledge.push(projectClassStudyKnowledge(row,spellSources,graph,linkedLegacy?legacy:null,spellbook));
    continue;
   }
   if(classId!=='ranger')continue;
