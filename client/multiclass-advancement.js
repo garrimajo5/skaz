@@ -399,9 +399,12 @@ const SkazMulticlassAdvancement=(()=>{
     select(group,'Черта',[['','Выбери черту'],...feats.map(row=>[row.id,row.name.ru])],draft.featId,value=>{
      draft.featId=value;draft.featAgreed=false;render('abilities');
     });
-    const warning=feats.find(row=>row.id===draft.featId);
-    if(warning?.requirement)el(group,'p',warning.requirement);
-    if(warning?.warnings.length)el(group,'p','Требования черты нужно сверить. Выбор доступен.');
+    const selected=feats.find(row=>row.id===draft.featId);
+    if(selected){
+     el(group,'p',selected.name.ru).className='advancement-selected-feat';
+     if(selected.requirement)el(group,'p',selected.requirement);
+     if(selected.warnings.length)el(group,'p','Требования черты нужно сверить. Выбор доступен.');
+    }
    }else if(draft.choiceKind==='manual-feat'){
     field(group,'Название черты','text',draft.featName,value=>{draft.featName=value;}).maxLength=120;
    }
