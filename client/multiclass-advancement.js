@@ -174,6 +174,9 @@ const SkazMulticlassAdvancement=(()=>{
   status.className='advancement-wizard-status';
   status.setAttribute('role','status');
   const body=el(root,'div');
+  const waitingStatus=el(root,'p');
+  waitingStatus.className='visually-hidden';
+  waitingStatus.setAttribute('role','status');
   const names=new Map(info.multiclass.classes.map(row=>[row.slug,row.name.ru]));
   const name=id=>names.get(id)||'Класс';
   const minimumHitPoints=()=>Math.max(1,current.multiclass.hp);
@@ -1119,12 +1122,10 @@ const SkazMulticlassAdvancement=(()=>{
     characterId:current.multiclass.characterId,...payload})};
    busy=true;
    lock(true,waitingButton);
-   const statusClass=status.className;
    if(waitingButton){
     SkazClassAdvancement.setButtonWaiting(waitingButton,'Сохраняю…');
-    status.className+=' visually-hidden';
-   }
-   report('Сохраняю…');
+    waitingStatus.textContent='Сохраняю…';
+   }else report('Сохраняю…');
    const composition=kind==='link'||kind==='confirm';
    const savedMessage=composition?'Состав классов сохранён.':'Повышение сохранено.';
    try{
@@ -1133,7 +1134,7 @@ const SkazMulticlassAdvancement=(()=>{
     finally{
      if(waitingButton){
       SkazClassAdvancement.setButtonWaiting(waitingButton);
-      status.className=statusClass;
+      waitingStatus.textContent='';
      }
     }
     unconfirmed=false;
