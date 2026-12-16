@@ -31,7 +31,7 @@ import {applyNaturalRecovery,naturalRecoveryHistoryLimit,prepareNativeNaturalRec
 import {baselineGraph,isEditableMulticlassBaseline,validateMulticlassBaseline} from './multiclass-baseline.mjs';
 import {confirmSlotBinding,multiclassSlotWarnings,readSlotCounterReconciliation,reconcileSlotCounter,validateMulticlassSlotBinding} from './multiclass-slot-binding.mjs';
 import {classSpellSourceKey,checkMulticlassSpellSettings,prepareMulticlassSpellAgreement,projectClassSpellSettings,
- usesArchetypeSchoolAgreements,usesArchetypeSourceAgreements,usesSpellListAgreements,validateMulticlassSpellSettings} from './multiclass-spell-settings.mjs';
+ usesArchetypeSchoolAgreements,usesArchetypeSourceAgreements,usesSpellListAgreements,usesWarlockListAgreements,validateMulticlassSpellSettings} from './multiclass-spell-settings.mjs';
 import {multiclassTransferApp,multiclassCatalogRoots,multiclassTransferPackage,parseMulticlassTransfer,reviewNeedsClassLearningFormat,validateMulticlassEventReview} from './multiclass-transfer.mjs';
 import {validateResourceCommand,applyResourceCommand} from './resource-operations.mjs';
 import {setupResourceHistory,recordResource,inverseResource,historyDetail,independentResourcesSince,resourceReceipt} from './resource-history.mjs';
@@ -610,7 +610,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           markMulticlassStorage(db,{withSpellAgreements:!!agreement,withExpandedSpecialtySpells:!!payload.specialtyId,
             withSpellListAgreements:!!agreement&&usesSpellListAgreements([{agreement}]),
             withArchetypeSchoolAgreements:!!agreement&&usesArchetypeSchoolAgreements([{agreement}]),
-            withArchetypeSourceAgreements:!!agreement&&usesArchetypeSourceAgreements([{agreement}])});
+            withArchetypeSourceAgreements:!!agreement&&usesArchetypeSourceAgreements([{agreement}]),
+            withWarlockListAgreements:!!agreement&&usesWarlockListAgreements([{agreement}],graph.classes)});
           return current.state;
         },'multiclass-spell-source');
         const {mutationId,catalogId,classKey,state}=payload;
@@ -982,6 +983,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             withSpellListAgreements:usesSpellListAgreements(classGraph.spellAgreements),
             withArchetypeSchoolAgreements:usesArchetypeSchoolAgreements(classGraph.spellAgreements),
             withArchetypeSourceAgreements:usesArchetypeSourceAgreements(classGraph.spellAgreements),
+            withWarlockListAgreements:usesWarlockListAgreements(classGraph.spellAgreements,classGraph.classes),
             withLegacySubclassSteps:usesLegacySubclassSteps(classGraph),withNativeSubclassSteps:usesNativeSubclassSteps(classGraph),
             withNativeLandSteps:usesNativeLandSteps(classGraph),withUnderdark:usesNativeUnderdark(classGraph),
             withNaturalRecovery:usesNativeNaturalRecovery(classGraph)||!!classGraph.naturalRecoveries?.length,

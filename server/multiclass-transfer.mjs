@@ -11,7 +11,7 @@ import { validateSlotBindings } from './multiclass-profile-store.mjs';
 import { validateAdvancementSnapshot } from './class-advancement.mjs';
 import { firstReviewedEntry,isLegacyClassSplit,sheetForLegacyEvidence,validateLegacyEvidence } from './multiclass-legacy-evidence.mjs';
 import { readEntrySelections,recordEntryTraining } from './multiclass-entry.mjs';
-import { normalizeMulticlassSpellAgreements,usesArchetypeSchoolAgreements,usesArchetypeSourceAgreements,usesSpellListAgreements } from './multiclass-spell-settings.mjs';
+import { normalizeMulticlassSpellAgreements,usesArchetypeSchoolAgreements,usesArchetypeSourceAgreements,usesSpellListAgreements,usesWarlockListAgreements } from './multiclass-spell-settings.mjs';
 import { normalizeArcaneRecoveryHistory } from './multiclass-arcane-recovery.mjs';
 import { expandedWizardBookScope,isExpandedWizardBookCard,usesExpandedWizardBooks,validateWizardLearningReview,
  wizardLearningWarnings,wizardLevelSourceKey } from './multiclass-wizard-learning.mjs';
@@ -366,12 +366,13 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
  withArtificerStep=false,withExpandedSpecialtySpells=false,withLegacySubclassSteps=false,withNativeSubclassSteps=false,
  withNativeLandSteps=false,withUnderdark=false,withNaturalRecovery=false,withFighterRogueChoices=false,
  withThirdCasterCantrips=false,withThirdCasterSpells=false}={}) {
- if([8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26].includes(file?.schemaVersion)) {
+ if([8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27].includes(file?.schemaVersion)) {
   const rawGraph=file.classGraph??{};
   const schoolAgreements=file.schemaVersion===24;
   const archetypeSourceAgreements=file.schemaVersion===25;
   const expandedWizardBooks=file.schemaVersion===26;
-  const extendedHistory=schoolAgreements||archetypeSourceAgreements||expandedWizardBooks;
+  const warlockListAgreements=file.schemaVersion===27;
+  const extendedHistory=schoolAgreements||archetypeSourceAgreements||expandedWizardBooks||warlockListAgreements;
   const thirdCasterSpells=file.schemaVersion===23||extendedHistory&&usesThirdCasterSpellLearning(rawGraph);
   const thirdCasterCantrips=file.schemaVersion===22||thirdCasterSpells||extendedHistory&&usesThirdCasterCantripLearning(rawGraph);
   const fighterRogueChoices=file.schemaVersion===21||thirdCasterCantrips||extendedHistory&&usesReviewedFighterRogueChoices(rawGraph);
@@ -412,13 +413,16 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
   });
   const graph={...parsed.graph};
   if(hasAgreements)graph.spellAgreements=normalizeMulticlassSpellAgreements(file.spellAgreements,graph);
-  if(usesExpandedWizardBooks(graph)!==expandedWizardBooks){
+  if(usesWarlockListAgreements(graph.spellAgreements,graph.classes)!==warlockListAgreements){
+   throw new Error('Warlock class-list agreements require draft v27');
+  }
+  if(!warlockListAgreements&&usesExpandedWizardBooks(graph)!==expandedWizardBooks){
    throw new Error('Expanded Wizard book records require draft v26');
   }
-  if(!expandedWizardBooks&&usesArchetypeSourceAgreements(graph.spellAgreements)!==archetypeSourceAgreements){
+  if(!warlockListAgreements&&!expandedWizardBooks&&usesArchetypeSourceAgreements(graph.spellAgreements)!==archetypeSourceAgreements){
    throw new Error('Extended archetype source agreements require draft v25');
   }
-  if(!expandedWizardBooks&&!archetypeSourceAgreements&&usesArchetypeSchoolAgreements(graph.spellAgreements)!==schoolAgreements){
+  if(!warlockListAgreements&&!expandedWizardBooks&&!archetypeSourceAgreements&&usesArchetypeSchoolAgreements(graph.spellAgreements)!==schoolAgreements){
    throw new Error('Archetype school agreements require draft v24');
   }
   if(!legacySubclassSteps&&!nativeSubclassSteps&&!naturalRecovery&&!extendedHistory&&
@@ -594,7 +598,7 @@ export function multiclassTransferPackage(game,graph) {
  const {spellAgreements,arcaneRecoveries,naturalRecoveries,...classGraph}=graph;
  const withLearning=graph.eventReviews?.some(({review})=>review.book);
  const withClassLearning=graph.eventReviews?.some(({review})=>reviewNeedsClassLearningFormat(review));
- const extendedVersion=usesExpandedWizardBooks(graph)?26:usesArchetypeSourceAgreements(spellAgreements)?25:usesArchetypeSchoolAgreements(spellAgreements)?24:
+ const extendedVersion=usesWarlockListAgreements(spellAgreements,graph.classes)?27:usesExpandedWizardBooks(graph)?26:usesArchetypeSourceAgreements(spellAgreements)?25:usesArchetypeSchoolAgreements(spellAgreements)?24:
   usesThirdCasterSpellLearning(graph)?23:usesThirdCasterCantripLearning(graph)?22:usesReviewedFighterRogueChoices(graph)?21:
   usesNativeNaturalRecovery(graph)||naturalRecoveries?.length?20:
   usesNativeUnderdark(graph)?19:usesNativeLandSteps(graph)?18:usesNativeSubclassSteps(graph)?17:usesLegacySubclassSteps(graph)?16:usesSpellListAgreements(spellAgreements)?15:usesExpandedSpecialtySpells(graph)?14:
