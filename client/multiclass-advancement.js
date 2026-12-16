@@ -65,12 +65,15 @@ const SkazMulticlassAdvancement=(()=>{
   el(group,'legend',title);
   return group;
  }
- function spellPicker(parent,title,group,current,change){
+ function spellPicker(parent,title,group,current,change,searchState){
   const {options,count,missing}=group;
   if(!Array.isArray(options))return;
   const container=section(parent,title);
   const marker=el(container,'p');
-  const search=field(container,'Найти заклинание','search','',value=>filter(value));
+  const search=field(container,'Найти заклинание','search',searchState.query,value=>{
+   searchState.query=value;
+   filter(value);
+  });
   const table=el(container,'div');
   table.className='advancement-spells';
   const selected=new Set(current??[]);
@@ -89,6 +92,7 @@ const SkazMulticlassAdvancement=(()=>{
   if(missing)el(container,'p','Часть подтверждённых карточек отсутствует в справочнике: '+missing+'.');
   if(!rows.length)el(container,'p','Выбор можно записать вручную на листе после повышения.');
   search.disabled=!rows.length;
+  filter(search.value);
   update();
  }
  const sourceIdentity=({catalogId,sourceKey})=>JSON.stringify([catalogId,sourceKey]);
@@ -224,7 +228,7 @@ const SkazMulticlassAdvancement=(()=>{
    ...Object.fromEntries(['landCantripId','landTerrainId'].filter(key=>draft[key]).map(key=>[key,draft[key]]))});
   async function loadPlan(){
    if(busy||!alive())return;
-   draft??={hpKind:'fixed',hpValue:'',reviewed:false,choiceKind:'manual',abilities:{},spells:{},book:[],
+   draft??={hpKind:'fixed',hpValue:'',reviewed:false,choiceKind:'manual',abilities:{},spells:{},book:[],spellSearch:Object.create(null),
     training:{},subclassId:'',replacementFrom:'',replacementTo:'',agreed:false};
    busy=true;
    lock();
@@ -295,10 +299,11 @@ const SkazMulticlassAdvancement=(()=>{
    if(plan.featChoice)renderAbilityChoices(form);
    const spells=plan.spellChoices;
    if(spells?.bookOptions)spellPicker(form,'Записи в книгу',{...spells.bookOptions,count:spells.bookChoice.count},
-    draft.book,value=>{draft.book=value;});
+    draft.book,value=>{draft.book=value;},draft.spellSearch.book??={query:''});
    for(const group of spells?.learning??[]){
     if(group.requiredSpellId&&draft.spells[group.kind]===undefined)draft.spells[group.kind]=[group.requiredSpellId];
-    spellPicker(form,choices[group.kind]||'Заклинания',group,draft.spells[group.kind],value=>{draft.spells[group.kind]=value;});
+    spellPicker(form,choices[group.kind]||'Заклинания',group,draft.spells[group.kind],value=>{draft.spells[group.kind]=value;},
+     draft.spellSearch[group.kind]??={query:''});
    }
    if(spells?.replacement?.fromOptions?.length)renderReplacement(form,spells.replacement);
    if(plan.entry?.warnings.length)field(form,'Согласовано с мастером (необязательно)','checkbox',draft.agreed,value=>{draft.agreed=value;});

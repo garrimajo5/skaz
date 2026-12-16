@@ -87,3 +87,55 @@ test('a definitive initial rejection retires the reviewed command',async()=>{
  assert.equal(q.button('Подтвердить повышение'),undefined);
  assert.ok(q.button('Обновить план'));
 });
+
+test('each spell picker restores its search and selected entries after reviewing and refreshing the same class',async()=>{
+ const q=editorFixture(),writes=[];
+ const bookSpell={catalogId:'book-fire',level:1,name:{ru:'Огонь',en:'Fire'}};
+ const knownSpell={catalogId:'known-light',level:0,name:{ru:'Свет',en:'Light'}};
+ const bookOther={catalogId:'book-sleep',level:1,name:{ru:'Сон',en:'Sleep'}};
+ const knownOther={catalogId:'known-touch',level:0,name:{ru:'Касание',en:'Touch'}};
+ const planned={...plan,spellChoices:{
+  bookOptions:{options:[bookSpell,bookOther]},bookChoice:{count:1},
+  learning:[{kind:'cantrips',count:1,options:[knownSpell,knownOther]}],
+ }};
+ q.mount(q.root,{info:entryShape,transport:{
+  classes:async()=>entryShape,multiclassPlan:async()=>({plan:planned}),
+  sendMulticlass:async body=>{
+   writes.push(body);
+   throw Object.assign(Error('Лист обновился'),{status:409,notApplied:true});
+  },
+ },onStep(){},onManual(){},onAccepted(){assert.fail('No receipt');},isCurrent:()=>true});
+ const label=text=>walk(q.root).find(node=>node.getAttribute('aria-label')===text);
+ const fields=()=>walk(q.root).filter(node=>node.type==='search');
+ const check=(node)=>{node.checked=true;node.emit('input');};
+ const type=(node,value)=>{node.value=value;node.emit('input');};
+ const go=async value=>{label('Выбрать класс для повышения').value=value;q.button('Продолжить').onclick();await tick();};
+ await go('raise:review-fighter');
+ check(label('Огонь / Fire · 1 круг'));
+ check(label('Свет / Light · заговор'));
+ type(fields()[0],'  FIRE ');
+ type(fields()[1],'light');
+ check(label('Остальные классовые эффекты сверены вручную'));
+ const assertDraft=()=>{
+  assert.deepEqual(fields().map(node=>node.value),['  FIRE ','light']);
+  assert.equal(label('Огонь / Fire · 1 круг').checked,true);
+  assert.equal(label('Свет / Light · заговор').checked,true);
+  assert.equal(label('Сон / Sleep · 1 круг').parentElement.hidden,true);
+  assert.equal(label('Касание / Touch · заговор').parentElement.hidden,true);
+ };
+ await q.button('Проверить повышение').onclick();
+ q.button('К изменениям').onclick();
+ assertDraft();
+ assert.equal(writes.length,0);
+ await q.button('Проверить повышение').onclick();
+ await q.button('Подтвердить повышение').onclick();
+ assert.equal(writes.length,1);
+ assert.deepEqual(JSON.parse(writes[0]).bookSelections,['book-fire']);
+ await q.button('Обновить план').onclick();
+ assertDraft();
+ q.button('К выбору класса').onclick();
+ await go('enter:wizard');
+ assert.deepEqual(fields().map(node=>node.value),['','']);
+ assert.equal(label('Огонь / Fire · 1 круг').checked,false);
+ assert.equal(label('Касание / Touch · заговор').parentElement.hidden,false);
+});
