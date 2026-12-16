@@ -600,9 +600,12 @@ const SkazMulticlassAdvancement=(()=>{
     spellPicker(form,choices[group.kind]||'Заклинания',group,draft.spells[group.kind],value=>{draft.spells[group.kind]=value;},
      draft.spellSearch[group.kind]??={query:''});
    }
-   if(spells?.replacement?.fromOptions?.length)renderReplacement(form,spells.replacement);
+   const showReplacementProblem=spells?.replacement?.fromOptions?.length?renderReplacement(form,spells.replacement):null;
    navigation(3,()=>render('changes'),()=>{
-    try{readReplacement();}catch(error){reportError(error.message);return;}
+    try{readReplacement();}catch(error){
+     if(!showReplacementProblem?.(error))reportError(error.message);
+     return;
+    }
     report('');
     render('abilities');
    });
@@ -690,11 +693,49 @@ const SkazMulticlassAdvancement=(()=>{
   }
   function renderReplacement(parent,options){
    const group=section(parent,'Замена известного заклинания');
-   select(group,'Какое заменить',[['','Без замены'],...options.fromOptions.map(row=>[sourceIdentity(row),row.name.ru])],
-    draft.replacementFrom,value=>{draft.replacementFrom=value;draft.replacementTo='';render('spells');});
-   if(draft.replacementFrom==='')return;
-   select(group,'Какое изучить',[['','Выбери заклинание'],...options.options.map(row=>[row.catalogId,row.name.ru+' · '+row.level+' круг'])],
-    draft.replacementTo,value=>{draft.replacementTo=value;});
+   let destination=null,invalidField=null;
+   const source=select(group,'Какое заменить',[['','Без замены'],...options.fromOptions.map(row=>[sourceIdentity(row),row.name.ru])],
+    draft.replacementFrom,value=>{
+     clearProblem();
+     draft.replacementFrom=value;
+     draft.replacementTo='';
+     renderDestination();
+    });
+   const problem=el(group,'p');
+   problem.id='advancement-replacement-problem';
+   problem.className='advancement-action-error';
+   problem.hidden=true;
+   problem.setAttribute('role','alert');
+   const destinationGroup=el(group,'div');
+   renderDestination();
+   return error=>{
+    const field=error.replacementField==='destination'?destination:source;
+    if(!field)return false;
+    report('');
+    clearProblem();
+    invalidField=field;
+    field.setAttribute('aria-invalid','true');
+    field.setAttribute('aria-describedby',problem.id);
+    problem.hidden=false;
+    problem.textContent=error.message;
+    field.focus({preventScroll:true});
+    field.scrollIntoView?.({block:'center',inline:'nearest',behavior:'instant'});
+    return true;
+   };
+   function renderDestination(){
+    destinationGroup.replaceChildren();
+    destination=draft.replacementFrom
+     ?select(destinationGroup,'Какое изучить',[['','Выбери заклинание'],...options.options.map(row=>[row.catalogId,row.name.ru+' · '+row.level+' круг'])],
+      draft.replacementTo,value=>{draft.replacementTo=value;if(value)clearProblem();})
+     :null;
+   }
+   function clearProblem(){
+    invalidField?.removeAttribute('aria-invalid');
+    invalidField?.removeAttribute('aria-describedby');
+    invalidField=null;
+    problem.hidden=true;
+    problem.textContent='';
+   }
   }
   function reportError(message){
    report(message);
@@ -743,8 +784,8 @@ const SkazMulticlassAdvancement=(()=>{
   function readReplacement(){
    if(!draft.replacementFrom)return null;
    const replaced=plan.spellChoices?.replacement?.fromOptions?.find(row=>sourceIdentity(row)===draft.replacementFrom);
-   if(!replaced)throw Error('Источник замены изменился. Выбери его снова.');
-   if(!draft.replacementTo)throw Error('Выбери новое заклинание для замены.');
+   if(!replaced)throw Object.assign(Error('Источник замены изменился. Выбери его снова.'),{replacementField:'source'});
+   if(!draft.replacementTo)throw Object.assign(Error('Выбери новое заклинание для замены.'),{replacementField:'destination'});
    return {catalogId:replaced.catalogId,sourceKey:replaced.sourceKey,newCatalogId:draft.replacementTo};
   }
   async function verify(showProblem){

@@ -994,3 +994,54 @@ for(const failure of [false,true]){
   assert.ok(q.button(failure?'Обновить план':'Подтвердить повышение'));
  });
 }
+
+test('incomplete replacement focuses the new spell without replacing unrelated pickers',async()=>{
+ const q=editorFixture(),writes=[];
+ const known={catalogId:'known',level:1,name:{ru:'Новое изучение',en:'New study'}};
+ const old={catalogId:'old',sourceKey:'bard-source',level:1,name:{ru:'Прежнее',en:'Old'}};
+ const replacement={catalogId:'replacement',level:1,name:{ru:'Замена',en:'Replacement'}};
+ const forecast={...plan,spellChoices:{
+  learning:[{kind:'known-spells',count:1,options:[known]}],
+  replacement:{fromOptions:[old],options:[replacement]},
+ }};
+ q.mount(q.root,{info:entryShape,transport:{
+  async multiclassPlan(){return {plan:forecast};},
+  async sendMulticlass(body){writes.push(JSON.parse(body));return {};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const field=label=>walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+ const select=(control,value)=>{control.value=value;control.emit('change');};
+ const pick=control=>{control.checked=true;control.emit('input');};
+ const next=()=>q.button('Далее →').onclick();
+ next();await tick();next();
+ const search=field('Найти заклинание');
+ search.value='study new';search.emit('input');
+ const learned=field('Новое изучение / New study · 1 круг');
+ pick(learned);
+ const origin=field('Какое заменить');
+ select(origin,JSON.stringify(['old','bard-source']));
+ assert.equal(field('Какое заменить'),origin);
+ assert.equal(field('Найти заклинание'),search);
+ assert.equal(field('Новое изучение / New study · 1 круг'),learned);
+ const destination=field('Какое изучить');
+ next();
+ const alert=walk(q.root).find(node=>node.id==='advancement-replacement-problem');
+ assert.equal(q.root.ownerDocument.activeElement,destination);
+ assert.equal(destination.getAttribute('aria-invalid'),'true');
+ assert.equal(destination.getAttribute('aria-describedby'),alert.id);
+ assert.equal(alert.hidden,false);
+ assert.equal(alert.textContent,'Выбери новое заклинание для замены.');
+ assert.equal(writes.length,0);
+ select(destination,'replacement');
+ assert.equal(destination.getAttribute('aria-invalid'),null);
+ assert.equal(alert.hidden,true);
+ select(origin,'');
+ assert.equal(field('Какое изучить'),undefined);
+ assert.equal(learned.checked,true);
+ next();
+ pick(field('Остальные классовые эффекты сверены вручную'));
+ await q.button('Проверить повышение').onclick();
+ await q.button('Подтвердить повышение').onclick();
+ assert.equal(writes.length,1);
+ assert.deepEqual(writes[0].spellSelections,{'known-spells':['known']});
+ assert.equal(Object.hasOwn(writes[0],'spellReplacement'),false);
+});
