@@ -630,7 +630,7 @@ test('a refreshed plan removes vanished choices by group and preserves the unaff
  update(field('Остальные классовые эффекты сверены вручную'),true);
  await q.button('Проверить повышение').onclick();
  assert.equal(q.button('Подтвердить повышение'),undefined);
- assert.match(q.root.children[0].textContent,/Выбранное заклинание больше недоступно/);
+ assert.match(q.root.children[0].textContent,/Варианты заклинаний изменились/);
  assert.equal(searches()[0].value,'оставшаяся');
  assert.equal(field('Оставшаяся запись / Оставшаяся запись · 1 круг').checked,true);
  assert.equal(field('Общая запись / Общая запись · 1 круг').checked,true);
@@ -644,4 +644,35 @@ test('a refreshed plan removes vanished choices by group and preserves the unaff
  assert.deepEqual(writes[0].bookSelections,['kept']);
  assert.deepEqual(writes[0].spellSelections,{'known-spells':['shared']});
  assert.equal(Object.hasOwn(writes[0],'spellReplacement'),false);
+});
+test('a removed group cannot leak an empty spell selections object into the command',async()=>{
+ const q=editorFixture(),writes=[];
+ const entry={id:'light',catalogId:'light',level:0,name:{ru:'Свет',en:'Light'}};
+ const initial={...plan,spellChoices:{
+  learning:[{kind:'cantrips',options:[entry],requiredSpellId:'missing',count:1,missing:1}],
+ }};
+ let talks=0;
+ q.mount(q.root,{info:entryShape,transport:{
+  async multiclassPlan(){return {plan:++talks===1?initial:{...plan,spellChoices:null}};},
+  async sendMulticlass(body){writes.push(JSON.parse(body));return {};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const field=label=>walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+ const next=()=>q.button('Далее →').onclick();
+ next();await tick();next();
+ assert.ok(walk(q.root).some(node=>node.getAttribute('role')==='status'&&node.textContent.startsWith('Выбрано 0')));
+ const light=field('Свет / Light · заговор');
+ light.checked=true;light.emit('input');
+ light.checked=false;light.emit('input');
+ next();
+ const reviewed=field('Остальные классовые эффекты сверены вручную');
+ reviewed.checked=true;reviewed.emit('input');
+ await q.button('Проверить повышение').onclick();
+ assert.match(q.root.children[0].textContent,/Варианты заклинаний изменились/);
+ assert.equal(q.button('Подтвердить повышение'),undefined);
+ assert.equal(writes.length,0);
+ next();
+ await q.button('Проверить повышение').onclick();
+ await q.button('Подтвердить повышение').onclick();
+ assert.equal(writes.length,1);
+ assert.equal(Object.hasOwn(writes[0],'spellSelections'),false);
 });

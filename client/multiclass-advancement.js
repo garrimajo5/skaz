@@ -330,7 +330,7 @@ const SkazMulticlassAdvancement=(()=>{
    }
   }
   const missingFeatMessage='Выбранная черта больше недоступна. Выбери другую или введи название вручную.';
-  const missingSpellMessage='Выбранное заклинание больше недоступно. Сверь список ещё раз.';
+  const missingSpellMessage='Варианты заклинаний изменились. Сверь список ещё раз.';
   function reconcileSpellDraft(spellChoices){
    let changed=false;
    const retain=(selected,options)=>{
@@ -345,7 +345,10 @@ const SkazMulticlassAdvancement=(()=>{
     const group=spellChoices?.learning?.find(row=>row.kind===kind);
     const remaining=retain(selected,group?.options);
     if(group)draft.spells[kind]=remaining;
-    else delete draft.spells[kind];
+    else{
+     delete draft.spells[kind];
+     changed=true;
+    }
    }
    if(draft.replacementFrom){
     const replacement=spellChoices?.replacement;
@@ -473,7 +476,9 @@ const SkazMulticlassAdvancement=(()=>{
    if(spells?.bookOptions)spellPicker(form,'Записи в книгу',{...spells.bookOptions,count:spells.bookChoice.count},
     draft.book,value=>{draft.book=value;},draft.spellSearch.book??={query:''});
    for(const group of spells?.learning??[]){
-    if(group.requiredSpellId&&draft.spells[group.kind]===undefined)draft.spells[group.kind]=[group.requiredSpellId];
+    if(draft.spells[group.kind]===undefined&&group.options?.some(row=>row.catalogId===group.requiredSpellId)){
+     draft.spells[group.kind]=[group.requiredSpellId];
+    }
     spellPicker(form,choices[group.kind]||'Заклинания',group,draft.spells[group.kind],value=>{draft.spells[group.kind]=value;},
      draft.spellSearch[group.kind]??={query:''});
    }
