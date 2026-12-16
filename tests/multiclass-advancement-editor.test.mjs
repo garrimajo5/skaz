@@ -590,3 +590,89 @@ test('the hit points step uses the quoted class die and forwards only a valid ro
  await q.button('Подтвердить повышение').onclick();
  assert.deepEqual(writes.map(write=>write.hitPoints),[{kind:'roll',value:8}]);
 });
+test('a refreshed plan removes vanished choices by group and preserves the unaffected spell draft',async()=>{
+ const q=editorFixture(),writes=[];
+ const spell=(catalogId,ru,level=1)=>({catalogId,level,name:{ru,en:ru}});
+ const shared=spell('shared','Общая запись'),kept=spell('kept','Оставшаяся запись');
+ const active=spell('active','Известное заклинание'),replacement=spell('replacement','Замена');
+ const source={...active,sourceKey:'original-source'};
+ const otherSource={...active,sourceKey:'other-source'};
+ const initial={...plan,spellChoices:{
+  bookOptions:{options:[shared,kept]},bookChoice:{count:2},
+  learning:[{kind:'known-spells',count:1,options:[shared]}],
+  replacement:{fromOptions:[source,otherSource],options:[replacement]},
+ }};
+ const fresh={...initial,spellChoices:{
+  ...initial.spellChoices,bookOptions:{options:[kept]},
+  replacement:{...initial.spellChoices.replacement,fromOptions:[otherSource]},
+ }};
+ let reads=0;
+ q.mount(q.root,{info:entryShape,transport:{
+  async multiclassPlan(){return {plan:++reads===1?initial:fresh};},
+  async sendMulticlass(body){writes.push(JSON.parse(body));return {};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const field=label=>walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+ const update=(target,value,event='input')=>{
+  if(typeof value==='boolean')target.checked=value;else target.value=value;
+  target.emit(event);
+ };
+ const next=()=>q.button('Далее →').onclick();
+ next();await tick();next();
+ const sharedInputs=walk(q.root).filter(node=>node.getAttribute('aria-label')==='Общая запись / Общая запись · 1 круг');
+ assert.equal(sharedInputs.length,2);
+ for(const node of sharedInputs)update(node,true);
+ update(field('Оставшаяся запись / Оставшаяся запись · 1 круг'),true);
+ const searches=()=>walk(q.root).filter(node=>node.type==='search');
+ update(searches()[0],'оставшаяся');
+ update(field('Какое заменить'),JSON.stringify(['active','original-source']),'change');
+ update(field('Какое изучить'),'replacement','change');
+ next();
+ update(field('Остальные классовые эффекты сверены вручную'),true);
+ await q.button('Проверить повышение').onclick();
+ assert.equal(q.button('Подтвердить повышение'),undefined);
+ assert.match(q.root.children[0].textContent,/Варианты заклинаний изменились/);
+ assert.equal(searches()[0].value,'оставшаяся');
+ assert.equal(field('Оставшаяся запись / Оставшаяся запись · 1 круг').checked,true);
+ assert.equal(field('Общая запись / Общая запись · 1 круг').checked,true);
+ assert.equal(field('Какое заменить').value,'');
+ assert.equal(field('Какое изучить'),undefined);
+ assert.equal(writes.length,0);
+ next();
+ await q.button('Проверить повышение').onclick();
+ await q.button('Подтвердить повышение').onclick();
+ assert.equal(writes.length,1);
+ assert.deepEqual(writes[0].bookSelections,['kept']);
+ assert.deepEqual(writes[0].spellSelections,{'known-spells':['shared']});
+ assert.equal(Object.hasOwn(writes[0],'spellReplacement'),false);
+});
+test('a removed group cannot leak an empty spell selections object into the command',async()=>{
+ const q=editorFixture(),writes=[];
+ const entry={id:'light',catalogId:'light',level:0,name:{ru:'Свет',en:'Light'}};
+ const initial={...plan,spellChoices:{
+  learning:[{kind:'cantrips',options:[entry],requiredSpellId:'missing',count:1,missing:1}],
+ }};
+ let talks=0;
+ q.mount(q.root,{info:entryShape,transport:{
+  async multiclassPlan(){return {plan:++talks===1?initial:{...plan,spellChoices:null}};},
+  async sendMulticlass(body){writes.push(JSON.parse(body));return {};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const field=label=>walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+ const next=()=>q.button('Далее →').onclick();
+ next();await tick();next();
+ assert.ok(walk(q.root).some(node=>node.getAttribute('role')==='status'&&node.textContent.startsWith('Выбрано 0')));
+ const light=field('Свет / Light · заговор');
+ light.checked=true;light.emit('input');
+ light.checked=false;light.emit('input');
+ next();
+ const reviewed=field('Остальные классовые эффекты сверены вручную');
+ reviewed.checked=true;reviewed.emit('input');
+ await q.button('Проверить повышение').onclick();
+ assert.match(q.root.children[0].textContent,/Варианты заклинаний изменились/);
+ assert.equal(q.button('Подтвердить повышение'),undefined);
+ assert.equal(writes.length,0);
+ next();
+ await q.button('Проверить повышение').onclick();
+ await q.button('Подтвердить повышение').onclick();
+ assert.equal(writes.length,1);
+ assert.equal(Object.hasOwn(writes[0],'spellSelections'),false);
+});

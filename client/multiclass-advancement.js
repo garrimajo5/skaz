@@ -307,7 +307,8 @@ const SkazMulticlassAdvancement=(()=>{
      draft.hpKind='manual';
      draft.hpValue=String(current.multiclass.maxHp);
     }
-    report(reconcileFeatDraft(plan)?missingFeatMessage:'');
+    const missingFeat=reconcileFeatDraft(plan),missingSpells=reconcileSpellDraft(plan.spellChoices);
+    report([missingFeat?missingFeatMessage:'',missingSpells?missingSpellMessage:''].filter(Boolean).join(' '));
     render('changes',refreshFocus);
    }catch(error){
     if(alive()){
@@ -329,6 +330,39 @@ const SkazMulticlassAdvancement=(()=>{
    }
   }
   const missingFeatMessage='Выбранная черта больше недоступна. Выбери другую или введи название вручную.';
+  const missingSpellMessage='Варианты заклинаний изменились. Сверь список ещё раз.';
+  function reconcileSpellDraft(spellChoices){
+   let changed=false;
+   const retain=(selected,options)=>{
+    if(!selected.length)return selected;
+    const available=new Set(options?.map(row=>row.catalogId));
+    const remaining=selected.filter(id=>available.has(id));
+    if(remaining.length!==selected.length)changed=true;
+    return remaining;
+   };
+   draft.book=retain(draft.book,spellChoices?.bookOptions?.options);
+   for(const [kind,selected] of Object.entries(draft.spells)){
+    const group=spellChoices?.learning?.find(row=>row.kind===kind);
+    const remaining=retain(selected,group?.options);
+    if(group)draft.spells[kind]=remaining;
+    else{
+     delete draft.spells[kind];
+     changed=true;
+    }
+   }
+   if(draft.replacementFrom){
+    const replacement=spellChoices?.replacement;
+    if(!replacement?.fromOptions?.some(row=>sourceIdentity(row)===draft.replacementFrom)){
+     draft.replacementFrom='';
+     draft.replacementTo='';
+     changed=true;
+    }else if(draft.replacementTo&&!replacement.options?.some(row=>row.catalogId===draft.replacementTo)){
+     draft.replacementTo='';
+     changed=true;
+    }
+   }
+   return changed;
+  }
   function reconcileFeatDraft(nextPlan){
    const missing=Boolean(draft.featId&&!nextPlan.featOptions?.some(option=>option.id===draft.featId));
    if(missing){
@@ -442,7 +476,9 @@ const SkazMulticlassAdvancement=(()=>{
    if(spells?.bookOptions)spellPicker(form,'Записи в книгу',{...spells.bookOptions,count:spells.bookChoice.count},
     draft.book,value=>{draft.book=value;},draft.spellSearch.book??={query:''});
    for(const group of spells?.learning??[]){
-    if(group.requiredSpellId&&draft.spells[group.kind]===undefined)draft.spells[group.kind]=[group.requiredSpellId];
+    if(draft.spells[group.kind]===undefined&&group.options?.some(row=>row.catalogId===group.requiredSpellId)){
+     draft.spells[group.kind]=[group.requiredSpellId];
+    }
     spellPicker(form,choices[group.kind]||'Заклинания',group,draft.spells[group.kind],value=>{draft.spells[group.kind]=value;},
      draft.spellSearch[group.kind]??={query:''});
    }
@@ -595,14 +631,19 @@ const SkazMulticlassAdvancement=(()=>{
     }
     const previousMode=draft.choiceKind;
     const missing=reconcileFeatDraft(reply.plan);
-    if(draft.choiceKind!==previousMode||missing&&previousMode==='feat'){
-     plan=reply.plan;
+    const featChanged=draft.choiceKind!==previousMode||missing&&previousMode==='feat';
+    const spells=reply.plan.spellChoices;
+    const missingSpells=reconcileSpellDraft(spells);
+    // Keep the preparatory view based on current abilities, even after reviewing their proposed increases.
+    const spellChoices=spells&&{...spells,preparation:plan.spellChoices?.preparation??null};
+    plan={...plan,featOptions:reply.plan.featOptions,featChoice:reply.plan.featChoice,spellChoices};
+    if(featChanged||missingSpells){
      checked=null;
-     report(missing?missingFeatMessage:'Варианты на этой ступени изменились. Сверь выбор снова.');
-     render('abilities');
+     const featNotice=featChanged?(missing?missingFeatMessage:'Варианты на этой ступени изменились. Сверь выбор снова.'):'';
+     report([featNotice,missingSpells?missingSpellMessage:''].filter(Boolean).join(' '));
+     render(missingSpells?'spells':'abilities');
      return;
     }
-    plan={...plan,featOptions:reply.plan.featOptions};
     checked={...changes,plan:reply.plan};
     report('');
     render('review');
