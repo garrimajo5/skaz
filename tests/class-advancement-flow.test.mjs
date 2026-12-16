@@ -27,12 +27,17 @@ test('actual editor and cookie API complete invocation -> tome -> rituals, recov
  await e.button('Проверить повышение').onclick();
  assert.equal(e.button('Подтвердить повышение').hidden,false);
  assert.equal(steps.at(-1),'review');
+ const form=walk(e.root).find(node=>node.tagName==='form');
+ assert.equal(form.hidden,true);
+ assert.equal(e.button('Проверить повышение').hidden,true);
  const returnToEdits=e.button('К изменениям');
  assert.equal(returnToEdits.hidden,false);
  await returnToEdits.onclick();
  assert.equal(e.button('Подтвердить повышение').hidden,true);
  assert.equal(returnToEdits.hidden,true);
  assert.equal(steps.at(-1),'changes');
+ assert.equal(form.hidden,false);
+ assert.equal(e.button('Проверить повышение').hidden,false);
  assert.equal(walk(inv).filter(node=>node.type==='checkbox'&&node.checked).length,2);
  assert.equal(sends.length,0);
  await e.button('Проверить повышение').onclick();
