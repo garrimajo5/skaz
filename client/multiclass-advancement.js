@@ -251,20 +251,22 @@ const SkazMulticlassAdvancement=(()=>{
        remove.hidden=baseline.length===1;
       }
      }
-     function clearMissingFirst(classId){
-      if(classId!==firstClassId||baseline.some(row=>row.classId===firstClassId))return;
-      firstClassId=null;
-      first.value='';
-      first.removeAttribute('aria-invalid');
-      report('Первый класс снят. Можно указать другой, если он известен.');
+     function updateBaselineClass(previous){
+      const firstRemoved=previous===firstClassId&&!baseline.some(row=>row.classId===firstClassId);
+      if(firstRemoved){
+       firstClassId=null;
+       first.value='';
+       first.removeAttribute('aria-invalid');
+      }
+      clearResolvedProblem();
+      if(firstRemoved&&!shownProblem)report('Первый класс снят. Можно указать другой, если он известен.');
      }
      function addBaselineRow(row){
       const group=section(rowContainer,'Класс '+(fields.length+1));
       const classPicker=select(group,'Класс',classes,row.classId,value=>{
        const previous=row.classId;
        row.classId=value;
-       clearMissingFirst(previous);
-       clearResolvedProblem();
+       updateBaselineClass(previous);
       });
       const level=field(group,'Уровень','number',row.level,value=>{
        row.level=value;
@@ -278,9 +280,8 @@ const SkazMulticlassAdvancement=(()=>{
        baseline.splice(index,1);
        fields.splice(index,1);
        group.remove();
-       clearMissingFirst(row.classId);
        updateBaselineControls();
-       clearResolvedProblem();
+       updateBaselineClass(row.classId);
        (fields[index]??fields.at(-1)).classPicker.focus();
       });
       fields.push({group,classPicker,level,remove});
@@ -312,7 +313,12 @@ const SkazMulticlassAdvancement=(()=>{
      function clearResolvedProblem(){
       if(!shownProblem)return;
       const latest=baselineProblem();
-      if(!latest||latest.control!==shownProblem.control||latest.message!==shownProblem.message)clearBaselineProblem();
+      if(!latest||latest.control!==shownProblem.control){
+       clearBaselineProblem();
+       return;
+      }
+      if(status.textContent===shownProblem.message)report(latest.message);
+      shownProblem=latest;
      }
      action(actions,'Подтвердить состав',()=>{
       clearBaselineProblem();

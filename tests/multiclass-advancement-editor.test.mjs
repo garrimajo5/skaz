@@ -761,3 +761,29 @@ test('class intake moves focus to the edited row and clears only a removed start
  assert.deepEqual(writes[0].body.classes,[{classId:'artificer',level:3},{classId:'bard',level:6}]);
  assert.equal(writes[0].body.firstClassId,'bard');
 });
+test('renumbering an incomplete class row keeps the same field error visible',()=>{
+ const q=editorFixture();
+ const info={...entryShape,multiclass:{...entryShape.multiclass,rows:[],classes:[
+  ...entryShape.multiclass.classes,{slug:'bard',name:{ru:'Бард'}},
+ ]}};
+ q.mount(q.root,{info,transport:{sendMulticlass(){assert.fail('Incomplete composition must not send');}},
+  onStep(){},onAccepted(){},isCurrent:()=>true});
+ const fields=label=>walk(q.root).filter(node=>node.getAttribute('aria-label')===label);
+ const pickers=fields('Класс');
+ pickers[0].value='fighter';pickers[0].emit('change');
+ fields('Уровень')[0].value='1';fields('Уровень')[0].emit('input');
+ pickers[1].value='wizard';pickers[1].emit('change');
+ fields('Уровень')[1].value='1';fields('Уровень')[1].emit('input');
+ q.button('Добавить строку').onclick();
+ q.button('Подтвердить состав').onclick();
+ const missing=fields('Класс')[2];
+ assert.equal(missing.getAttribute('aria-invalid'),'true');
+ assert.match(q.root.children[0].textContent,/в строке 3/);
+ const first=fields('Первый класс, если известен')[0];
+ first.value='fighter';first.emit('change');
+ fields('Убрать класс 1')[0].onclick();
+ assert.equal(fields('Класс')[1],missing);
+ assert.equal(missing.getAttribute('aria-invalid'),'true');
+ assert.match(q.root.children[0].textContent,/в строке 2/);
+ assert.equal(q.root.ownerDocument.activeElement,pickers[1]);
+});
