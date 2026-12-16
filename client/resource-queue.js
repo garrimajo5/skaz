@@ -83,7 +83,8 @@ const SkazResourceQueue = (() => {
    if(!target||target.targetMutationId||this.data.commands.some(c=>c.targetMutationId===targetId))throw new Error('Операция уже отменена или отправлена');
    if(target.resource.kind==='note')throw new Error('Личная заметка не отменяется из истории ресурсов');
    const later=this.data.commands.slice(this.data.commands.indexOf(target)+1);
-   if(later.some(c=>SkazHealth.overlaps(c.resource,target.resource)&&(['health','cast'].includes(c.resource.kind)||['health','cast'].includes(target.resource.kind))))throw new Error('После действия менялось здоровье. Нужна сверка');
+   const conflict=SkazHealth.undoConflict(target.resource,later.map(command=>command.resource));
+   if(conflict)throw new Error(SkazHealth.undoConflictMessage(conflict));
    if(target.resource.kind==='cast'){const before=this.data.commands.slice(0,this.data.commands.indexOf(target)).reduce(projectOne,clone(this.data.baseline)),receipt=SkazCasting.project(before,target.resource.command).receipt;SkazCasting.restore(this.snapshot,receipt);if(receipt.cost===null&&!receipt.changesFocus)throw Error('Заговор не изменил ресурсы');return {resource:{kind:'cast',operation:'restore',receipt},delta:1};}
    if(target.resource.kind==='health'){
     const snapshot=this.snapshot,after=SkazHealth.project(target.before,target.maximum,target.resource.temporaryBefore,target.resource,target.delta,target.resource.concentrationBefore,target.resource.checksBefore,target.mutationId,target.resource.deathBefore);
