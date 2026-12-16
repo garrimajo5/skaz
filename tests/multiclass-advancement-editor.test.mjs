@@ -458,3 +458,34 @@ test('projected maximum above the storage limit returns to hit points without lo
  await q.button('Подтвердить повышение').onclick();
  assert.deepEqual(writes.map(write=>write.hitPoints),[{kind:'manual',maximum:999}]);
 });
+test('both spell steps show verified grant names, their origin, and the separate cantrip',async()=>{
+ const q=editorFixture(),writes=[];
+ const forecast={...plan,spellChoices:{
+  grantedSpellNames:{'spell-growth':'Рост растений','spell-guidance':'Указание'},
+  nativeSubclassSpells:{subclassId:'druid-land',grants:[{catalogId:'spell-growth'}],unavailable:[{catalogId:'unverified-spell'}]},
+  nativeLandCantrip:{subclassId:'druid-land',grants:[{catalogId:'spell-guidance'}],unavailable:[]},
+ }};
+ q.mount(q.root,{info:entryShape,transport:{
+  async multiclassPlan(){return {plan:forecast};},
+  async sendMulticlass(body){writes.push(JSON.parse(body));return {};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const next=()=>q.button('Далее →').onclick();
+ const checkGrants=()=>{
+  const text=walk(q.root).map(node=>node.textContent).join('\n');
+  assert.match(text,/Круг Земли · Всегда подготовлены\n\nРост растений/);
+  assert.match(text,/Круг Земли · Дополнительный заговор\n\nУказание/);
+  assert.match(text,/Требуют ручной сверки: 1/);
+  assert.doesNotMatch(text,/unverified-spell/);
+ };
+ next();await tick();next();
+ checkGrants();
+ next();
+ const reviewed=walk(q.root).find(node=>node.getAttribute('aria-label')==='Остальные классовые эффекты сверены вручную');
+ reviewed.checked=true;reviewed.emit('input');
+ await q.button('Проверить повышение').onclick();
+ checkGrants();
+ assert.equal(writes.length,0);
+ await q.button('Подтвердить повышение').onclick();
+ assert.equal(writes.length,1);
+ assert.equal(Object.hasOwn(writes[0],'grantedSpellNames'),false);
+});
