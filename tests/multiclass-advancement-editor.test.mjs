@@ -742,7 +742,11 @@ test('class intake moves focus to the edited row and clears only a removed start
  assert.equal(owner.activeElement,bard);
  assert.equal(bard.getAttribute('aria-invalid'),'true');
  assert.match(q.root.children[0].textContent,/Изобретатель уже указан/);
+ choose(original,'wizard');
+ assert.equal(bard.getAttribute('aria-invalid'),null);
+ assert.doesNotMatch(q.root.children[0].textContent,/Изобретатель уже указан/);
  choose(bard,'bard');
+ choose(original,'artificer');
  assert.equal(bard.getAttribute('aria-invalid'),null);
  choose(level,'0','input');
  q.button('Подтвердить состав').onclick();

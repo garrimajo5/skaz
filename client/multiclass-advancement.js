@@ -229,9 +229,10 @@ const SkazMulticlassAdvancement=(()=>{
      const classes=[['','Выбери класс'],...names];
      const rowContainer=el(body,'div');
      const fields=[];
+     let shownProblem=null;
      const first=select(body,'Первый класс, если известен',[['','Не указан'],...names],firstClassId,value=>{
       firstClassId=value||null;
-      first.removeAttribute('aria-invalid');
+      clearResolvedProblem();
      });
      const actions=controls();
      const add=action(actions,'Добавить строку',()=>{
@@ -240,6 +241,7 @@ const SkazMulticlassAdvancement=(()=>{
       baseline.push(row);
       addBaselineRow(row).focus();
       updateBaselineControls();
+      clearResolvedProblem();
      });
      function updateBaselineControls(){
       add.disabled=baseline.length>=names.size;
@@ -261,12 +263,12 @@ const SkazMulticlassAdvancement=(()=>{
       const classPicker=select(group,'Класс',classes,row.classId,value=>{
        const previous=row.classId;
        row.classId=value;
-       classPicker.removeAttribute('aria-invalid');
        clearMissingFirst(previous);
+       clearResolvedProblem();
       });
       const level=field(group,'Уровень','number',row.level,value=>{
        row.level=value;
-       level.removeAttribute('aria-invalid');
+       clearResolvedProblem();
       });
       level.min='1';
       level.max='20';
@@ -278,6 +280,7 @@ const SkazMulticlassAdvancement=(()=>{
        group.remove();
        clearMissingFirst(row.classId);
        updateBaselineControls();
+       clearResolvedProblem();
        (fields[index]??fields.at(-1)).classPicker.focus();
       });
       fields.push({group,classPicker,level,remove});
@@ -285,27 +288,43 @@ const SkazMulticlassAdvancement=(()=>{
      }
      baseline.forEach(addBaselineRow);
      updateBaselineControls();
-     const invalidBaseline=(control,message)=>{
-      control.setAttribute('aria-invalid','true');
-      reportError(message);
-      control.focus();
-     };
-     action(actions,'Подтвердить состав',()=>{
-      const rows=baseline.map(row=>({classId:row.classId,level:Number(row.level)}));
+     function baselineProblem(){
       const seen=new Set();
-      for(const [index,row] of rows.entries()){
-       const {classPicker,level}=fields[index];
-       if(!row.classId)return invalidBaseline(classPicker,'Выбери класс в строке '+(index+1)+'.');
-       if(seen.has(row.classId))return invalidBaseline(classPicker,name(row.classId)+' уже указан. Выбери другой класс или убери строку.');
-       if(!Number.isInteger(row.level)||row.level<1||row.level>20)return invalidBaseline(level,'Укажи целый уровень от 1 до 20.');
+      let total=0;
+      for(const [index,row] of baseline.entries()){
+       const {classPicker,level}=fields[index],classLevel=Number(row.level);
+       if(!row.classId)return {control:classPicker,message:'Выбери класс в строке '+(index+1)+'.'};
+       if(seen.has(row.classId))return {control:classPicker,message:name(row.classId)+' уже указан. Выбери другой класс или убери строку.'};
+       if(!Number.isInteger(classLevel)||classLevel<1||classLevel>20)return {control:level,message:'Укажи целый уровень от 1 до 20.'};
+       total+=classLevel;
        seen.add(row.classId);
       }
-      if(firstClassId&&!seen.has(firstClassId))return invalidBaseline(first,'Первый класс должен быть в списке. Выбери его заново или оставь пустым.');
-      if(rows.reduce((sum,row)=>sum+row.level,0)!==current.level){
-       reportError('Сумма уровней должна совпадать с уровнем листа ('+current.level+').');
+      if(firstClassId&&!seen.has(firstClassId))return {control:first,message:'Первый класс должен быть в списке. Выбери его заново или оставь пустым.'};
+      if(total!==current.level)return {control:null,message:'Сумма уровней должна совпадать с уровнем листа ('+current.level+').'};
+      return null;
+     }
+     function clearBaselineProblem(){
+      if(!shownProblem)return;
+      shownProblem.control?.removeAttribute('aria-invalid');
+      if(status.textContent===shownProblem.message)report('');
+      shownProblem=null;
+     }
+     function clearResolvedProblem(){
+      if(!shownProblem)return;
+      const latest=baselineProblem();
+      if(!latest||latest.control!==shownProblem.control||latest.message!==shownProblem.message)clearBaselineProblem();
+     }
+     action(actions,'Подтвердить состав',()=>{
+      clearBaselineProblem();
+      shownProblem=baselineProblem();
+      if(shownProblem){
+       shownProblem.control?.setAttribute('aria-invalid','true');
+       reportError(shownProblem.message);
+       shownProblem.control?.focus();
        return;
       }
-      void send('confirm',{classes:rows,firstClassId});
+      const classes=baseline.map(row=>({classId:row.classId,level:Number(row.level)}));
+      void send('confirm',{classes,firstClassId});
      },true);
     }
     const actions=controls();
