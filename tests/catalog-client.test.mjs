@@ -10,7 +10,7 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
   let snapshotKey='hero:0',userId='user-a',resourceAllowed=true,resourceConflict=false,catalogAllowed=true,characterAllowed=true;let readerHeight=0,readerPosition='sticky',toolbarHeight=0;
   const readerNav={getBoundingClientRect:()=>({height:readerHeight})},readerToolbar={getBoundingClientRect:()=>({height:toolbarHeight})};
   const handlers = {}, requests = [], tasks = [], additions = [];
-  const edits=[];
+  const edits=[],editRoutes=[];
   const busyAction={getAttribute(name){return this[name];},setAttribute(name,value){this[name]=value;},hasAttribute(name){return Object.hasOwn(this,name);},removeAttribute(name){delete this[name];}};
   let spellResult;
   const movement=[], marks=[];
@@ -43,12 +43,12 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
     fetch: (url,options) => new Promise((resolve, reject) => requests.push({ url, options, resolve, reject })),
     document: { addEventListener: (name, fn) => handlers[name] = fn, getElementById: id => focusTargets.get(id)||spellControls[id]||(id==='catalog-filter-panel'?filterPanel:id==='catalog-filter-toggle'?filterToggle:null)|| (id==='catalog-creature-coverage'?typeRegion:id==='catalog-publisher-results'?publisherRegion:id==='dialog'?{open:isOpen,addEventListener:(_,fn)=>closeHandlers.push(fn)}:id==='catalog-reference-loading'?(dialog.includes('catalog-reference-loading')?region:null):id==='catalog-detail-title'?(dialog.includes('catalog-detail-title')?region:null):id==='spell-inventory'?(dialog.includes('spell-inventory')?region:null):id==='bundled-catalog'?(dialog.includes('bundled-catalog')?region:null):region), querySelector: selector => selector==='#dialog .catalog-reader-nav'?readerNav:selector==='#dialog .catalog-reference-navigation'?(toolbarHeight?readerToolbar:null):selector.startsWith('[data-catalog-entry=')?{focus:()=>movement.push(['focus-card',selector])}:null, querySelectorAll:()=>[] },
     FormData: class { constructor(form) { this.form = form; } get(key) { return this.form[key] || ''; } },
-    toast:message=>messages.push(message),render:()=>{}, closeModal:()=>{isOpen=false;}, modal: html => {isOpen=true;dialog=html;}, SkazStorage: { canResource:()=>resourceAllowed,resourceConflictInContext:()=>resourceConflict, spellLearningMode:()=>spellLearning,access:()=>catalogAccess===null?null:{catalog:catalogAccess},can:action=>action==='character'?characterAllowed:action!=='catalog'||catalogAllowed,setSpell:async(...args)=>{marks.push(args);return spellResult?.(...args);}, ...(home?{contextKey:()=>snapshotKey.split(':')[0],snapshotKey:()=>snapshotKey,spellbookData:()=>new Promise((resolve,reject)=>requests.push({url:'/api/spellbook',resolve,reject,book:true}))}:{}),addInventory: entry => additions.push(entry), editSpell: (entry,status)=>{additions.push(entry);edits.push(status);} },
+    toast:message=>messages.push(message),render:()=>{}, closeModal:()=>{isOpen=false;}, modal: html => {isOpen=true;dialog=html;}, SkazStorage: { canResource:()=>resourceAllowed,resourceConflictInContext:()=>resourceConflict, spellLearningMode:()=>spellLearning,access:()=>catalogAccess===null?null:{catalog:catalogAccess},can:action=>action==='character'?characterAllowed:action!=='catalog'||catalogAllowed,setSpell:async(...args)=>{marks.push(args);return spellResult?.(...args);}, ...(home?{contextKey:()=>snapshotKey.split(':')[0],snapshotKey:()=>snapshotKey,spellbookData:()=>new Promise((resolve,reject)=>requests.push({url:'/api/spellbook',resolve,reject,book:true}))}:{}),addInventory: entry => additions.push(entry), editSpell: (entry,status,_,options)=>{additions.push(entry);edits.push(status);editRoutes.push(options);} },
   });
   vm.runInContext(factsSource,context);const facts=vm.runInContext('SkazSpellFacts',context),factsCalls=[],summary=facts.summary;facts.summary=(...args)=>{factsCalls.push(args);return summary(...args);};
   vm.runInContext(uiSource,context);vm.runInContext(source, context);
   const view = options => vm.runInContext('SkazCatalog', context).view(options);
-  return { separateRelated,busyAction,searchStatus,filterPanel,filterToggle,escapeFilter:()=>{context.document.activeElement=filterField;handlers.keydown({target:filterField,key:'Escape',preventDefault(){}});},filterRestored:()=>context.document.activeElement===filterToggle,edits,setCharacterAllowed:value=>characterAllowed=value,factsCalls,publisherRegion,setPage:value=>{context.page=value;},readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id};}, activeId:()=>context.document.activeElement?.id, focusNode:node=>{context.document.activeElement=node;}, focusCard:index=>{context.document.activeElement={dataset:{catalogEntry:String(index)}};}, marks,spellControls,setSpellResult:value=>{spellResult=value;},offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[],options)=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons},options),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,isDialogOpen:()=>isOpen,
+  return { separateRelated,busyAction,searchStatus,filterPanel,filterToggle,escapeFilter:()=>{context.document.activeElement=filterField;handlers.keydown({target:filterField,key:'Escape',preventDefault(){}});},filterRestored:()=>context.document.activeElement===filterToggle,edits,editRoutes,setCharacterAllowed:value=>characterAllowed=value,factsCalls,publisherRegion,setPage:value=>{context.page=value;},readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id};}, activeId:()=>context.document.activeElement?.id, focusNode:node=>{context.document.activeElement=node;}, focusCard:index=>{context.document.activeElement={dataset:{catalogEntry:String(index)}};}, marks,spellControls,setSpellResult:value=>{spellResult=value;},offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[],options)=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons},options),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,isDialogOpen:()=>isOpen,
     click: (id,dataset={}) => {
       const button={id,dataset,hasAttribute:()=>false,focus(){context.document.activeElement=this;}};
       return handlers.click({target:{closest:()=>button}});
@@ -540,6 +540,38 @@ test('retry returns to the same linked rule unless the link or focus has moved',
  }
 });
 
+
+
+
+test('nested spell editor restores the original reader on cancel and receipt',async()=>{
+ const h=harness('http:',true),child={...entry,id:'test:spell',kind:'spell',name:{ru:'Заклинание',en:'Spell'},links:[]};
+ const parent={...entry,id:'test:parent',links:[child.id]};
+ h.submit('parent');respond(h.requests[0],{entries:[parent],total:1});respond(h.requests[1],coverage);
+ await settle();h.detail();respond(h.requests.at(-1),{entry:parent,related:[child]});await settle();
+ h.click('',{catalogRelated:child.id});respond(h.requests.at(-1),{entry:child,related:[]});await settle();
+ const book=()=>h.requests.filter(request=>request.book);
+ book().at(-1).resolve({entries:[]});await settle();
+ const {'catalog-add-spell':edit,'catalog-book-status':status}=h.spellControls;
+ edit.onclick();
+ const cancel=h.editRoutes.at(-1).returnToCard.cancel;
+ assert.ok(cancel());
+ assert.match(h.dialog(),/catalog-detail-back/);
+ assert.equal(h.activeId(),'catalog-add-spell');
+ assert.equal(book().length,1);
+ edit.onclick();
+ const save=h.editRoutes.at(-1).returnToCard.saved;
+ h.setOwner('hero:1');h.updateResources();
+ assert.ok(save([{catalogId:child.id,status:'prepared'}]));
+ assert.match(status.textContent,/Подготовлено/);
+ assert.equal(h.activeId(),'catalog-book-status');
+ assert.match(h.dialog(),/catalog-detail-back/);
+ assert.equal(book().length,1);
+
+ edit.onclick();
+ const late=h.editRoutes.at(-1).returnToCard.saved;
+ h.setOwner('other:1','other-user');
+ assert.equal(late([]),false);
+});
 
 
 test('nested spell actions use the confirmed book and stay disabled if a required reread fails',async()=>{

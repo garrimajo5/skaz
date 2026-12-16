@@ -163,6 +163,7 @@ test('switching character tabs preserves requested page scroll without restoring
  let dialog=null;
  const context=vm.createContext({
   page:'hero',routeVersion:0,campaignEntry:null,
+  $:()=>({open:false}),
   history:{replaceState(){}},
   window:{scrollTo:({top})=>events.push(top)},
   document:{getElementById:()=>dialog},
