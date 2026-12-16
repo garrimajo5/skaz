@@ -251,7 +251,7 @@ test('feat search keeps the exact choice and its approval separate from a person
  assert.equal(approval().checked,false);
 });
 
-test('an unavailable reviewed feat clears its agreement when the plan is reopened',async()=>{
+for(const race of ['reopen','review'])test('an unavailable reviewed feat clears its agreement during '+race,async()=>{
  const q=editorFixture();
  const featPlan={...plan,featChoice:{},featOptions:[
   {id:'alert',name:{ru:'Бдительный',en:'Alert'},warnings:[]},
@@ -272,11 +272,20 @@ test('an unavailable reviewed feat clears its agreement when the plan is reopene
  const approval=field('Согласовано с мастером (необязательно)');
  approval.checked=true;
  approval.emit('input');
- back();back();back();
  featPlan.featOptions=[];
- next();await tick();
- assert.match(q.root.children[0].textContent,/больше недоступна/);
- next();next();
+ if(race==='reopen'){
+  back();back();back();
+  next();await tick();
+  assert.match(q.root.children[0].textContent,/больше недоступна/);
+  next();next();
+ }else{
+  const checked=field('Остальные классовые эффекты сверены вручную');
+  checked.checked=true;
+  checked.emit('input');
+  await q.button('Проверить повышение').onclick();
+  assert.match(q.root.children[0].textContent,/больше недоступна/);
+  assert.equal(q.button('Подтвердить повышение'),undefined);
+ }
  assert.equal(field('Что получить').value,'manual-feat');
  assert.equal(field('Согласовано с мастером (необязательно)').checked,false);
  assert.equal(field('Черта'),undefined);

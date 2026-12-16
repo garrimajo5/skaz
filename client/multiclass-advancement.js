@@ -269,17 +269,21 @@ const SkazMulticlassAdvancement=(()=>{
      draft.hpKind='manual';
      draft.hpValue=String(current.multiclass.maxHp);
     }
-    const missingFeat=draft.featId&&!plan.featOptions?.some(option=>option.id===draft.featId);
-    if(missingFeat){
-     draft.featId='';
-     draft.featAgreed=false;
-    }
-    if(!plan.featChoice)draft.choiceKind='manual';
-    else if(draft.choiceKind==='feat'&&!plan.featOptions?.length)draft.choiceKind='manual-feat';
-    report(missingFeat?'Выбранная черта больше недоступна. Выбери другую или введи название вручную.':'');
+    report(reconcileFeatDraft(plan)?missingFeatMessage:'');
     render('changes');
    }catch(error){if(alive())fail(error);}
    finally{busy=false;if(alive())lock(false);}
+  }
+  const missingFeatMessage='Выбранная черта больше недоступна. Выбери другую или введи название вручную.';
+  function reconcileFeatDraft(nextPlan){
+   const missing=Boolean(draft.featId&&!nextPlan.featOptions?.some(option=>option.id===draft.featId));
+   if(missing){
+    draft.featId='';
+    draft.featAgreed=false;
+   }
+   if(!nextPlan.featChoice)draft.choiceKind='manual';
+   else if(draft.choiceKind==='feat'&&!nextPlan.featOptions?.length)draft.choiceKind='manual-feat';
+   return missing;
   }
   function renderChanges(){
    const selectedRow=current.multiclass.rows.find(row=>row.key===target.classKey);
@@ -506,6 +510,15 @@ const SkazMulticlassAdvancement=(()=>{
     if(!alive())return;
     if(reply.plan.mode!=='review'&&!(hp.kind==='manual'&&manualHitPoints(reply.plan))){
      report(hint(reply.plan.reason));return;
+    }
+    const previousMode=draft.choiceKind;
+    const missing=reconcileFeatDraft(reply.plan);
+    if(draft.choiceKind!==previousMode||missing&&previousMode==='feat'){
+     plan=reply.plan;
+     checked=null;
+     report(missing?missingFeatMessage:'Варианты на этой ступени изменились. Сверь выбор снова.');
+     render('abilities');
+     return;
     }
     checked={...changes,plan:reply.plan};
     report('');
