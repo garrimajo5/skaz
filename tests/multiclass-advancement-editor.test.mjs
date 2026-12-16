@@ -1045,3 +1045,31 @@ test('incomplete replacement focuses the new spell without replacing unrelated p
  assert.deepEqual(writes[0].spellSelections,{'known-spells':['known']});
  assert.equal(Object.hasOwn(writes[0],'spellReplacement'),false);
 });
+test('supported combat effects carry the same server values into the final review',async()=>{
+ const q=editorFixture(),writes=[];
+ const features={
+  before:{attackAction:{standard:{extraAttackLimit:1}},channelDivinity:{maximum:1}},
+  after:{attackAction:{standard:{extraAttackLimit:2}},channelDivinity:{maximum:2}},
+ };
+ q.mount(q.root,{info:entryShape,transport:{
+  multiclassPlan:async()=>({plan:{...plan,features}}),
+  sendMulticlass:async body=>{writes.push(JSON.parse(body));return {};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const check=()=>{
+  for(const copy of ['Атаки за действие «Атака»: 1 → 2.','Божественный канал: 1 → 2.']){
+   assert.equal(walk(q.root).filter(node=>node.tagName==='p'&&node.textContent===copy).length,1);
+  }
+ };
+ const next=()=>q.button('Далее →').onclick();
+ next();await tick();
+ check();
+ next();next();
+ const reviewed=walk(q.root).find(node=>node.getAttribute('aria-label')==='Остальные классовые эффекты сверены вручную');
+ reviewed.checked=true;reviewed.emit('input');
+ await q.button('Проверить повышение').onclick();
+ check();
+ assert.equal(writes.length,0);
+ await q.button('Подтвердить повышение').onclick();
+ assert.equal(writes.length,1);
+ assert.equal(Object.hasOwn(writes[0],'features'),false);
+});
