@@ -1083,3 +1083,34 @@ test('supported combat effects carry the same server values into the final revie
  assert.equal(writes.length,1);
  assert.equal(Object.hasOwn(writes[0],'features'),false);
 });
+
+test('the ability point status follows edits and the same total gates preview',async()=>{
+ const q=editorFixture(),quotes=[];
+ q.mount(q.root,{info:entryShape,transport:{
+  async multiclassPlan(revision,choice,increases){quotes.push(increases);return {plan:{...plan,featChoice:{}}};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const get=label=>walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+ const next=()=>q.button('Далее →').onclick();
+ const edit=(label,value,event='input')=>{const control=get(label);control.value=value;control.emit(event);};
+ next();await tick();next();next();
+ edit('Что получить','abilities','change');
+ const points=walk(q.root).find(node=>node.id==='advancement-ability-points');
+ assert.equal(points.getAttribute('role'),'status');
+ assert.equal(get('Интеллект').getAttribute('aria-describedby'),points.id);
+ assert.equal(points.textContent,'Распределено 0 из 2.');
+ edit('Телосложение','2');edit('Интеллект','1');
+ assert.equal(points.textContent,'Распределено 3 из 2.');
+ edit('Телосложение','-1');
+ assert.match(points.textContent,/от 0 до 2/);
+ edit('Телосложение','2');
+ const checked=get('Остальные классовые эффекты сверены вручную');
+ checked.checked=true;checked.emit('input');
+ await q.button('Проверить повышение').onclick();
+ assert.equal(quotes.length,1);
+ assert.equal(q.button('Подтвердить повышение'),undefined);
+ edit('Телосложение','1');
+ assert.equal(points.textContent,'Распределено 2 из 2.');
+ await q.button('Проверить повышение').onclick();
+ assert.equal(quotes.length,2);
+ assert.deepEqual({...quotes[1]},{str:0,dex:0,con:1,int:1,wis:0,cha:0});
+});
