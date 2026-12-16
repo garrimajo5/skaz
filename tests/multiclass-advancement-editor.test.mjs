@@ -705,3 +705,85 @@ test('the class picker shows advisory requirements before a new class loads',asy
  assert.equal(reads[0].classId,'paladin');
  assert.ok(walk(q.root).some(node=>node.textContent.includes('Паладин · Сила 13')));
 });
+test('class intake moves focus to the edited row and clears only a removed starting class',async()=>{
+ const q=editorFixture(),writes=[];
+ const info={...entryShape,level:9,multiclass:{...entryShape.multiclass,rows:[],classes:[
+  {slug:'artificer',name:{ru:'Изобретатель'}},{slug:'wizard',name:{ru:'Волшебник'}},{slug:'bard',name:{ru:'Бард'}},
+ ]}};
+ q.mount(q.root,{info,transport:{
+  async sendMulticlass(body,kind){writes.push({body:JSON.parse(body),kind});return {};},
+  async classes(){return info;},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const fields=label=>walk(q.root).filter(node=>node.getAttribute('aria-label')===label);
+ const field=label=>fields(label)[0];
+ const choose=(control,value,event='change')=>{control.value=value;control.emit(event);};
+ const owner=q.root.ownerDocument;
+ choose(fields('Класс')[0],'artificer');
+ choose(fields('Уровень')[0],'3','input');
+ choose(fields('Класс')[1],'wizard');
+ choose(fields('Уровень')[1],'5','input');
+ const first=field('Первый класс, если известен');
+ choose(first,'wizard');
+ const original=fields('Класс')[0];
+ q.button('Добавить строку').onclick();
+ assert.equal(owner.activeElement,fields('Класс')[2]);
+ assert.equal(fields('Класс')[0],original);
+ assert.equal(first.value,'wizard');
+ choose(fields('Класс')[2],'bard');
+ choose(fields('Уровень')[2],'1','input');
+ field('Убрать класс 2').onclick();
+ const bard=fields('Класс')[1],level=fields('Уровень')[1];
+ assert.equal(bard.value,'bard');
+ assert.equal(owner.activeElement,bard);
+ assert.equal(first.value,'');
+ assert.equal(fields('Класс')[0],original);
+ choose(bard,'artificer');
+ q.button('Подтвердить состав').onclick();
+ assert.equal(owner.activeElement,bard);
+ assert.equal(bard.getAttribute('aria-invalid'),'true');
+ assert.match(q.root.children[0].textContent,/Изобретатель уже указан/);
+ choose(original,'wizard');
+ assert.equal(bard.getAttribute('aria-invalid'),null);
+ assert.doesNotMatch(q.root.children[0].textContent,/Изобретатель уже указан/);
+ choose(bard,'bard');
+ choose(original,'artificer');
+ assert.equal(bard.getAttribute('aria-invalid'),null);
+ choose(level,'0','input');
+ q.button('Подтвердить состав').onclick();
+ assert.equal(owner.activeElement,level);
+ assert.equal(level.getAttribute('aria-invalid'),'true');
+ assert.equal(writes.length,0);
+ choose(level,'6','input');
+ choose(first,'bard');
+ await q.button('Подтвердить состав').onclick();
+ assert.equal(writes.length,1);
+ assert.equal(writes[0].kind,'confirm');
+ assert.deepEqual(writes[0].body.classes,[{classId:'artificer',level:3},{classId:'bard',level:6}]);
+ assert.equal(writes[0].body.firstClassId,'bard');
+});
+test('renumbering an incomplete class row keeps the same field error visible',()=>{
+ const q=editorFixture();
+ const info={...entryShape,multiclass:{...entryShape.multiclass,rows:[],classes:[
+  ...entryShape.multiclass.classes,{slug:'bard',name:{ru:'Бард'}},
+ ]}};
+ q.mount(q.root,{info,transport:{sendMulticlass(){assert.fail('Incomplete composition must not send');}},
+  onStep(){},onAccepted(){},isCurrent:()=>true});
+ const fields=label=>walk(q.root).filter(node=>node.getAttribute('aria-label')===label);
+ const pickers=fields('Класс');
+ pickers[0].value='fighter';pickers[0].emit('change');
+ fields('Уровень')[0].value='1';fields('Уровень')[0].emit('input');
+ pickers[1].value='wizard';pickers[1].emit('change');
+ fields('Уровень')[1].value='1';fields('Уровень')[1].emit('input');
+ q.button('Добавить строку').onclick();
+ q.button('Подтвердить состав').onclick();
+ const missing=fields('Класс')[2];
+ assert.equal(missing.getAttribute('aria-invalid'),'true');
+ assert.match(q.root.children[0].textContent,/в строке 3/);
+ const first=fields('Первый класс, если известен')[0];
+ first.value='fighter';first.emit('change');
+ fields('Убрать класс 1')[0].onclick();
+ assert.equal(fields('Класс')[1],missing);
+ assert.equal(missing.getAttribute('aria-invalid'),'true');
+ assert.match(q.root.children[0].textContent,/в строке 2/);
+ assert.equal(q.root.ownerDocument.activeElement,pickers[1]);
+});
