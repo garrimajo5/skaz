@@ -291,8 +291,8 @@ const SkazMulticlassAdvancement=(()=>{
    const refreshing=step==='changes'&&plan;
    const selection=planSelection();
    const active=document.activeElement;
-   const refreshFocus=refreshing&&body.contains(active)&&active.getAttribute('aria-label')
-    ?{node:active,top:active.getBoundingClientRect?.().top}:null;
+   const fromField=refreshing&&body.contains(active)?active:null;
+   const refreshFocus=refreshing?{node:fromField,top:fromField?.getBoundingClientRect?.().top}:null;
    busy=true;
    lock();
    if(refreshing)status.className+=' visually-hidden';
@@ -310,7 +310,9 @@ const SkazMulticlassAdvancement=(()=>{
     render('changes',refreshFocus);
    }catch(error){
     if(alive()){
-     fail(error);
+     const active=document.activeElement;
+     const preserveFocus=Boolean(refreshing&&active!==document.body&&!body.contains(active));
+     fail(error,false,{preserveFocus});
      if(refreshing&&error.status!==409)report(error.message+' Нажми «Далее», чтобы перечитать план.');
     }
    }
@@ -319,7 +321,7 @@ const SkazMulticlassAdvancement=(()=>{
     if(alive()){
      status.className='advancement-wizard-status';
      lock(false);
-     if(refreshFocus&&body.contains(refreshFocus.node)&&document.activeElement===document.body){
+     if(refreshFocus?.node&&body.contains(refreshFocus.node)&&document.activeElement===document.body){
       refreshFocus.node.focus({preventScroll:true});
      }
     }
@@ -701,7 +703,7 @@ const SkazMulticlassAdvancement=(()=>{
     }
    }
   }
-  function fail(error,writeRejected=false){
+  function fail(error,writeRejected=false,{preserveFocus=false}={}){
    report(error.message);
    const uncertain=unconfirmed;
    if(!writeRejected&&error.status!==409)return;
@@ -734,7 +736,7 @@ const SkazMulticlassAdvancement=(()=>{
     render('class');
    },true);
    if(!uncertain&&onManual)action(controls(),'Изменить уровни вручную',onManual);
-   title.focus();
+   if(!preserveFocus)title.focus();
   }
   async function send(kind,payload){
    if(busy||!alive()||(unconfirmed&&!pending))return;
