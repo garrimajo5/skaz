@@ -30,42 +30,54 @@ test('manual clear permits future caching and unavailable storage degrades witho
  assert.equal(await factory({...env,locks:null}).stats(),null);
 });
 test('clearing in one tab blocks writes started in another tab before the clear',async()=>{
- const values=new Map();
- const generations={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)};
- const env={...environment(),generations},first=factory(env),second=factory(env),other=factory({...env,identity:'other-user'});
- const before=first.generation?.(),otherBefore=other.generation?.();
+ const env=environment(),first=factory(env),second=factory(env),other=factory({...env,identity:'other-user'});
+ const before=await first.generation(),otherBefore=await other.generation();
+ assert.ok(before);
+ assert.equal(await first.isCurrent(before),true);
  assert.equal(await second.clear(),true);
+ assert.equal(await first.isCurrent(before),false);
  assert.equal(await first.put(url(1),blob(10),before),false);
  assert.equal((await second.stats()).files,0);
  assert.equal(await other.put(url(1),blob(15),otherBefore),true);
- assert.equal(await first.put(url(2),blob(10),first.generation()),true);
+ assert.equal(await first.put(url(2),blob(10),await first.generation()),true);
  assert.equal((await second.stats()).files,1);
  assert.equal((await other.stats()).bytes,15);
 });
 
-test('a failed shared marker write leaves the previous cache in place and reports failure',async()=>{
- const env=environment();
- const generations={getItem:()=>null,setItem:()=>{throw Error('Storage disabled');}};
- const first=factory({...env,generations}),second=factory({...env,generations});
- await first.put(url(1),blob(10));
- assert.equal(await second.clear(),false);
- assert.equal((await first.stats()).files,1);
+test('locking deletes shared images and prevents an old completion even when localStorage refuses writes',async()=>{
+ const denied={getItem:()=>null,setItem:()=>{throw new DOMException('Storage full','QuotaExceededError');}};
+ const env={...environment(),generations:denied},openTab=factory(env),signingOut=factory(env);
+ const key=url(1),freshKey=url(2);
+ assert.equal(await openTab.put(key,blob(10)),true);
+ const pending=await openTab.generation();
+ assert.ok(pending);
+ assert.equal(await signingOut.clear({lock:true}),true);
+ assert.equal(await openTab.get(key),null);
+ assert.equal(await openTab.isCurrent(pending),false);
+ const fresh=factory(env),freshGeneration=await fresh.generation();
+ assert.ok(freshGeneration);
+ assert.notEqual(freshGeneration,pending);
+ assert.equal(await fresh.put(freshKey,blob(12),freshGeneration),true);
+ assert.equal(await openTab.put(key,blob(10),pending),false);
+ assert.equal((await fresh.stats()).files,1);
 });
 
-test('a cache hit with an unavailable shared marker may be read without rewriting the image',async()=>{
- const env=environment(),first=factory(env);
- await first.put(url(1),blob(10));
- await first.put(url(2),blob(10));
- await first.put(url(3),blob(10));
- const generations={getItem:()=>{throw Error('Storage disabled');}};
- const second=factory({...env,generations});
- assert.equal((await second.get(url(1))).size,10);
- // A read that wrote back the PNG would move it to the end of the LRU.
- await first.put(url(4),blob(10));
- assert.equal(await first.get(url(1)),null);
- assert.equal((await first.get(url(2))).size,10);
+test('if the generation cannot be created the request can display a PNG without caching it',async()=>{
+ const env=environment(),open=env.storage.open;
+ env.storage.open=async name=>{
+  const cache=await open(name),put=cache.put;
+  return {...cache,put:async(key,response)=>{
+   if(response.headers.has('X-Skaz-Generation'))throw new DOMException('Storage full','QuotaExceededError');
+   return put(key,response);
+  }};
+ };
+ const fromBrowser=factory(env);
+ const token=await fromBrowser.generation();
+ assert.equal(token,null);
+ assert.equal(await fromBrowser.put(url(1),blob(10),token),false);
+ assert.equal(await fromBrowser.clear({lock:true}),true);
+ assert.equal((await factory(env).stats()).files,0);
 });
-
 test('a late decode failure evicts only bytes that are still stored for that URL',async()=>{
  const env=environment(),first=factory(env),second=factory(env);
  const key=url(8);

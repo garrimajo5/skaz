@@ -5,20 +5,20 @@ const SkazArt=(()=>{
  const failed=new Set();
  let closed=false,cacheGeneration=0,renderGeneration=0;
  const objectUrls=new Map(),thumbnailLoads=new Map();
- const cache=(()=>{try{return typeof createSkazArtCache==='function'?createSkazArtCache({storage:globalThis.caches,locks:globalThis.navigator?.locks,identity:typeof SkazAccount!=='undefined'?SkazAccount.userId||'local':'local',origin:location.origin,generations:globalThis.localStorage}):null;}catch{return null;}})();
+ const cache=(()=>{try{return typeof createSkazArtCache==='function'?createSkazArtCache({storage:globalThis.caches,locks:globalThis.navigator?.locks,identity:typeof SkazAccount!=='undefined'?SkazAccount.userId||'local':'local',origin:location.origin}):null;}catch{return null;}})();
  function requestArt(url,stillCurrent=()=>true){
   const version=connectionVersion;
   const send=()=>fetch(url,{cache:'no-store',signal:AbortSignal.timeout(10000)});
-  const reconnected=()=>!closed&&version!==connectionVersion&&stillCurrent();
+  const reconnected=async()=>!closed&&version!==connectionVersion&&await stillCurrent()&&!closed;
   // A failure from before a reconnect may arrive after the online handler.
-  return send().then(response=>{
-   if(response.status>=500&&reconnected()){
+  return send().then(async response=>{
+   if(response.status>=500&&await reconnected()){
     void response.body?.cancel().catch(()=>{});
     return send();
    }
    return response;
-  },error=>{
-   if(!reconnected())throw error;
+  },async error=>{
+   if(!await reconnected())throw error;
    return send();
   });
  }
@@ -59,9 +59,11 @@ const SkazArt=(()=>{
    const saved=await cache.get(url);
    if(saved)return {blob:saved};
    if(closed)return null;
-   const sharedGeneration=cache.generation?.();
-   const stillCurrent=()=>generation===cacheGeneration&&sharedGeneration===cache.generation?.();
-   const response=await requestArt(url,stillCurrent);
+   const sharedGeneration=await cache.generation?.();
+   if(closed)return null;
+   const current=()=>generation===cacheGeneration;
+   const canRetry=async()=>current()&&(!sharedGeneration||await cache.isCurrent(sharedGeneration))&&current();
+   const response=await requestArt(url,canRetry);
    if(response.status===401||response.status===403){
     if(typeof SkazAccount!=='undefined'&&SkazAccount.userId)SkazAccount.lock();else lock();
     await response.body?.cancel();return null;
@@ -71,7 +73,7 @@ const SkazArt=(()=>{
    }
    const blob=await response.blob();
    if(!blob.size||blob.size>32768)return null;
-   const caching=!closed&&stillCurrent()?cache.put(url,blob,sharedGeneration):null;
+   const caching=!closed&&current()?cache.put(url,blob,sharedGeneration):null;
    return {blob,caching};
   }catch{return null;}
  }
