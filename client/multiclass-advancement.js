@@ -208,7 +208,8 @@ const SkazMulticlassAdvancement=(()=>{
    el(text,'strong',option.label);
    const subtitle=el(text,'small',option.description);
    if(requirement){
-    const detail=el(subtitle,'span',' · '+criteria+(requirement.state==='unknown'?' ?':requirement.state==='below-minimum'?' !':''));
+    const readableCriteria=criteria.replace(/ (?=\d)/g,'\u00a0');
+    const detail=el(subtitle,'span',' · '+readableCriteria+(requirement.state==='unknown'?' ?':requirement.state==='below-minimum'?' !':''));
     detail.setAttribute('data-class-requirement',requirement.state);
    }
    const marker=el(card,'span');
