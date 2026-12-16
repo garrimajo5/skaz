@@ -859,3 +859,34 @@ test('unconfirmed multiclass spellcasting leaves optional advancement available 
  assert.equal(writes.length,1);
  assert.equal(Object.hasOwn(writes[0],'subclassId'),false);
 });
+test('the player sees class learning count deviations and can confirm them',async()=>{
+ const q=editorFixture(),writes=[];
+ const row=(catalogId,ru)=>({catalogId,level:1,name:{ru,en:ru}});
+ const forecast={...plan,spellChoices:{learning:[
+  {kind:'known-spells',count:1,options:[row('first','Первое'),row('second','Второе')]},
+ ]}};
+ q.mount(q.root,{info:entryShape,transport:{
+  async multiclassPlan(){return {plan:forecast};},
+  async sendMulticlass(body){writes.push(JSON.parse(body));return {};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const next=()=>q.button('Далее →').onclick();
+ const toggle=label=>{
+  const control=walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+  control.checked=true;control.emit('input');
+ };
+ const visible=()=>walk(q.root).map(node=>node.textContent).join('\n');
+ next();await tick();next();
+ assert.match(visible(),/Меньше обычного на 1/);
+ toggle('Первое / Первое · 1 круг');
+ assert.doesNotMatch(visible(),/Больше обычного|Меньше обычного/);
+ toggle('Второе / Второе · 1 круг');
+ assert.match(visible(),/Больше обычного на 1/);
+ next();
+ toggle('Остальные классовые эффекты сверены вручную');
+ await q.button('Проверить повышение').onclick();
+ assert.match(visible(),/Известные заклинания\nВыбрано 2 · обычно 1\. Больше обычного на 1\./);
+ assert.equal(writes.length,0);
+ await q.button('Подтвердить повышение').onclick();
+ assert.equal(writes.length,1);
+ assert.deepEqual(writes[0].spellSelections,{'known-spells':['first','second']});
+});

@@ -70,6 +70,14 @@ const SkazMulticlassAdvancement=(()=>{
   el(group,'legend',title);
   return group;
  }
+ function describeSpellCount(selected,expected){
+  if(!Number.isSafeInteger(expected))return {text:'Выбрано '+selected,advisory:false};
+  const delta=selected-expected;
+  const usual='Выбрано '+selected+' · обычно '+expected;
+  if(delta===0)return {text:usual,advisory:false};
+  const message=delta>0?'Больше обычного на '+delta:'Меньше обычного на '+Math.abs(delta);
+  return {text:usual+'. '+message+'.',advisory:true};
+ }
  function spellPicker(parent,title,group,current,change,searchState){
   const {options,count,missing}=group;
   if(!Array.isArray(options))return;
@@ -111,8 +119,9 @@ const SkazMulticlassAdvancement=(()=>{
      row.note=null;
     }
    }
-   let message='Выбрано '+selected.size+' из '+count;
-   if(selected.size!==count)message+=' · количество можно сверить вручную';
+   const selection=describeSpellCount(selected.size,count);
+   let message=selection.text;
+   marker.className=selection.advisory?'advancement-choice-warning':'';
    if(searchState.query?.trim())message+=matches?' · найдено: '+matches:' · по этому запросу ничего не найдено';
    if(marker.textContent!==message)marker.textContent=message;
   }
@@ -797,16 +806,18 @@ const SkazMulticlassAdvancement=(()=>{
   }
   function renderChosenSpells(parent,spellChoices,payload){
    if(!spellChoices)return;
-   const show=(caption,options,selected=[])=>{
-    const names=selected.map(id=>options?.find(row=>row.catalogId===id)?.name.ru).filter(Boolean);
-    if(names.length){
-     el(parent,'h4',caption);
-     list(parent,names);
-    }
+   const show=(caption,options,expected,selected=[])=>{
+    if(!Array.isArray(options))return;
+    const names=selected.map(id=>options.find(row=>row.catalogId===id)?.name.ru).filter(Boolean);
+    const selection=describeSpellCount(selected.length,expected);
+    if(!names.length&&!selection.advisory)return;
+    el(parent,'h4',caption);
+    if(selection.advisory)el(parent,'p',selection.text).className='advancement-choice-warning';
+    list(parent,names);
    };
-   show('Записи в книгу',spellChoices.bookOptions?.options,payload.bookSelections);
+   show('Записи в книгу',spellChoices.bookOptions?.options,spellChoices.bookChoice?.count,payload.bookSelections);
    for(const group of spellChoices.learning??[]){
-    show(choices[group.kind]||'Заклинания',group.options,payload.spellSelections?.[group.kind]);
+    show(choices[group.kind]||'Заклинания',group.options,group.count,payload.spellSelections?.[group.kind]);
    }
    const replacement=payload.spellReplacement;
    if(replacement){
