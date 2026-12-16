@@ -4,6 +4,7 @@ import {randomUUID} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {createContext,runInContext} from 'node:vm';
 import {Element,walk} from './helpers/advancement-dom.mjs';
+import SkazCatalogSearch from '../client/catalog-search.js';
 function editorFixture(){
  class Node extends Element{
   getAttribute(k){return this[k]??null;}
@@ -16,7 +17,8 @@ function editorFixture(){
  document.activeElement=document.body;
  const root=document.createElement('main');
  document.body.append(root);
- const ctx=createContext({document,crypto:{randomUUID}});
+ const ctx=createContext({document,SkazCatalogSearch,crypto:{randomUUID}});
+ runInContext(readFileSync(new URL('../client/class-advancement.js',import.meta.url),'utf8'),ctx);
  runInContext(readFileSync(new URL('../client/multiclass-advancement.js',import.meta.url),'utf8')+'\nglobalThis.mount=SkazMulticlassAdvancement.mount;',ctx);
  const choose=value=>{
   const radio=walk(root).find(n=>n.type==='radio'&&n.value===value);
@@ -184,12 +186,12 @@ test('a new class follows the five steps and warnings do not spend a level befor
  assert.equal(writes[0].body.agreedWithGm,false);
 });
 
-test('the chosen feat has a complete readable name and keeps its own approval',async()=>{
+test('feat search keeps the exact choice and its approval separate from a personal feat',async()=>{
  const q=editorFixture();
  const long='Посвящённый в боевое искусство';
  const choice={...plan,featChoice:{},featOptions:[
-  {id:'fighting-initiate',name:{ru:long},requirement:'Владение воинским оружием',warnings:[{}]},
-  {id:'alert',name:{ru:'Бдительный'},warnings:[]}
+  {id:'fighting-initiate',name:{ru:long,en:'Fighting Initiate'},requirement:'Владение воинским оружием',warnings:[{}]},
+  {id:'alert',name:{ru:'Бдительный',en:'Alert'},warnings:[]}
  ]};
  q.mount(q.root,{info:entryShape,transport:{multiclassPlan:async()=>({plan:choice})},onStep(){},isCurrent:()=>true});
  q.button('Далее →').onclick();await tick();
@@ -201,18 +203,132 @@ test('the chosen feat has a complete readable name and keeps its own approval',a
   field.emit('change');
  };
  const selected=()=>walk(q.root).find(node=>node.className==='advancement-selected-feat');
+ const field=label=>walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+ const approval=()=>field('Согласовано с мастером (необязательно)');
+ const fill=(label,value)=>{
+  const input=field(label);
+  input.value=value;
+  input.emit('input');
+ };
+ const search=query=>fill('Поиск черты на русском или английском',query);
+ const options=()=>field('Черта').children.map(option=>option.textContent);
+ const agree=()=>{
+  approval().checked=true;
+  approval().emit('input');
+ };
  select('Что получить','feat');
+ search('  искусства боевого ');
+ assert.deepEqual(options(),['Выбери черту…',long+' / Fighting Initiate']);
+ search('initiate fighting');
+ assert.deepEqual(options(),['Выбери черту…',long+' / Fighting Initiate']);
  select('Черта','fighting-initiate');
  assert.equal(selected().textContent,long);
  assert.ok(walk(q.root).some(node=>node.textContent==='Владение воинским оружием'));
- const approval=walk(q.root).find(node=>node.getAttribute('aria-label')==='Согласовано с мастером (необязательно)');
- approval.checked=true;
- approval.emit('input');
+ agree();
+ search('совпадений нет');
+ assert.deepEqual(options(),['Выбери черту…','Вне поиска · '+long+' / Fighting Initiate']);
+ assert.equal(field('Черта').value,'fighting-initiate');
+ assert.equal(approval().checked,true);
  q.button('Назад').onclick();
  q.button('Далее →').onclick();
+ assert.equal(field('Поиск черты на русском или английском').value,'совпадений нет');
  assert.equal(selected().textContent,long);
- assert.equal(walk(q.root).find(node=>node.getAttribute('aria-label')==='Согласовано с мастером (необязательно)').checked,true);
+ assert.equal(approval().checked,true);
+
+ select('Что получить','manual-feat');
+ assert.equal(approval().checked,false);
+ fill('Название черты','Защитник ворот');
+ agree();
+ select('Что получить','feat');
+ assert.equal(approval().checked,true);
+ search('alert');
  select('Черта','alert');
  assert.equal(selected().textContent,'Бдительный');
- assert.equal(walk(q.root).find(node=>node.getAttribute('aria-label')==='Согласовано с мастером (необязательно)').checked,false);
+ assert.equal(approval().checked,false);
+ select('Что получить','manual-feat');
+ assert.equal(approval().checked,true);
+ fill('Название черты','Защитник башни');
+ assert.equal(approval().checked,false);
+});
+
+for(const race of ['reopen','review'])test('an unavailable reviewed feat clears its agreement during '+race,async()=>{
+ const q=editorFixture();
+ const featPlan={...plan,featChoice:{},featOptions:[
+  {id:'alert',name:{ru:'Бдительный',en:'Alert'},warnings:[]},
+ ]};
+ q.mount(q.root,{info:entryShape,transport:{multiclassPlan:async()=>({plan:featPlan})},onStep(){},isCurrent:()=>true});
+ const next=()=>q.button('Далее →').onclick();
+ const back=()=>q.button('Назад').onclick();
+ const field=label=>walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+ const select=(label,value)=>{
+  const control=field(label);
+  control.value=value;
+  control.emit('change');
+ };
+ next();await tick();
+ next();next();
+ select('Что получить','feat');
+ select('Черта','alert');
+ const approval=field('Согласовано с мастером (необязательно)');
+ approval.checked=true;
+ approval.emit('input');
+ featPlan.featOptions=[];
+ if(race==='reopen'){
+  back();back();back();
+  next();await tick();
+  assert.match(q.root.children[0].textContent,/больше недоступна/);
+  next();next();
+ }else{
+  const checked=field('Остальные классовые эффекты сверены вручную');
+  checked.checked=true;
+  checked.emit('input');
+  await q.button('Проверить повышение').onclick();
+  assert.match(q.root.children[0].textContent,/больше недоступна/);
+  assert.equal(q.button('Подтвердить повышение'),undefined);
+ }
+ assert.equal(field('Что получить').value,'manual-feat');
+ assert.equal(field('Согласовано с мастером (необязательно)').checked,false);
+ assert.equal(field('Черта'),undefined);
+});
+
+test('a manual review refreshes the unselected catalogue without changing the manual approval',async()=>{
+ const q=editorFixture(),writes=[];
+ const available={...plan,featChoice:{},featOptions:[
+  {id:'alert',name:{ru:'Бдительный',en:'Alert'},warnings:[]},
+  {id:'fighting-initiate',name:{ru:'Посвящённый в боевое искусство',en:'Fighting Initiate'},warnings:[]},
+ ]};
+ let reads=0;
+ q.mount(q.root,{info:entryShape,transport:{
+  multiclassPlan:async()=>({plan:++reads===1?available:{...available,featOptions:available.featOptions.slice(1)}}),
+  sendMulticlass:async body=>{writes.push(JSON.parse(body));return {};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const next=()=>q.button('Далее →').onclick();
+ const back=()=>q.button('Назад').onclick();
+ const field=label=>walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+ const input=(label,value,event)=>{
+  const control=field(label);
+  if(typeof value==='boolean')control.checked=value;
+  else control.value=value;
+  control.emit(event);
+ };
+ next();await tick();
+ next();next();
+ input('Что получить','feat','change');
+ input('Черта','alert','change');
+ input('Согласовано с мастером (необязательно)',true,'input');
+ input('Что получить','manual-feat','change');
+ input('Название черты','Хранитель моста','input');
+ input('Согласовано с мастером (необязательно)',true,'input');
+ input('Остальные классовые эффекты сверены вручную',true,'input');
+ await q.button('Проверить повышение').onclick();
+ back();
+ input('Что получить','feat','change');
+ assert.deepEqual(field('Черта').children.map(option=>option.value),['','fighting-initiate']);
+ assert.equal(field('Согласовано с мастером (необязательно)').checked,false);
+ input('Что получить','manual-feat','change');
+ assert.equal(field('Название черты').value,'Хранитель моста');
+ assert.equal(field('Согласовано с мастером (необязательно)').checked,true);
+ await q.button('Проверить повышение').onclick();
+ await q.button('Подтвердить повышение').onclick();
+ assert.deepEqual(writes.map(write=>write.choice.feat),[{name:'Хранитель моста',agreedWithGm:true}]);
 });

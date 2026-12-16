@@ -269,10 +269,21 @@ const SkazMulticlassAdvancement=(()=>{
      draft.hpKind='manual';
      draft.hpValue=String(current.multiclass.maxHp);
     }
-    report('');
+    report(reconcileFeatDraft(plan)?missingFeatMessage:'');
     render('changes');
    }catch(error){if(alive())fail(error);}
    finally{busy=false;if(alive())lock(false);}
+  }
+  const missingFeatMessage='Выбранная черта больше недоступна. Выбери другую или введи название вручную.';
+  function reconcileFeatDraft(nextPlan){
+   const missing=Boolean(draft.featId&&!nextPlan.featOptions?.some(option=>option.id===draft.featId));
+   if(missing){
+    draft.featId='';
+    draft.featAgreed=false;
+   }
+   if(!nextPlan.featChoice)draft.choiceKind='manual';
+   else if(draft.choiceKind==='feat'&&!nextPlan.featOptions?.length)draft.choiceKind='manual-feat';
+   return missing;
   }
   function renderChanges(){
    const selectedRow=current.multiclass.rows.find(row=>row.key===target.classKey);
@@ -396,9 +407,22 @@ const SkazMulticlassAdvancement=(()=>{
     }
    }else if(draft.choiceKind==='feat'){
     const feats=plan.featOptions??[];
-    select(group,'Черта',[['','Выбери черту'],...feats.map(row=>[row.id,row.name.ru])],draft.featId,value=>{
-     draft.featId=value;draft.featAgreed=false;render('abilities');
+    const search=field(group,'Поиск черты на русском или английском','search',draft.featQuery,value=>{
+     draft.featQuery=value;
+     updateList();
     });
+    search.maxLength=120;
+    search.addEventListener('focus',()=>search.scrollIntoView?.({block:'nearest'}));
+    const searchStatus=el(group,'p');
+    searchStatus.className='small';
+    searchStatus.setAttribute('role','status');
+    const picker=select(group,'Черта',[],draft.featId,value=>{
+     draft.featId=value;
+     draft.featAgreed=false;
+     render('abilities');
+    });
+    const updateList=()=>SkazClassAdvancement.refreshFeatOptions(picker,searchStatus,feats,search.value,draft.featId??'');
+    updateList();
     const selected=feats.find(row=>row.id===draft.featId);
     if(selected){
      el(group,'p',selected.name.ru).className='advancement-selected-feat';
@@ -406,11 +430,18 @@ const SkazMulticlassAdvancement=(()=>{
      if(selected.warnings.length)el(group,'p','Требования черты нужно сверить. Выбор доступен.');
     }
    }else if(draft.choiceKind==='manual-feat'){
-    field(group,'Название черты','text',draft.featName,value=>{draft.featName=value;}).maxLength=120;
+    field(group,'Название черты','text',draft.featName,value=>{
+     if((draft.featName??'').trim()!==value.trim()){
+      draft.manualFeatAgreed=false;
+      agreement.checked=false;
+     }
+     draft.featName=value;
+    }).maxLength=120;
    }
-   if(['feat','manual-feat'].includes(draft.choiceKind)){
-    field(group,'Согласовано с мастером (необязательно)','checkbox',draft.featAgreed,value=>{draft.featAgreed=value;});
-   }
+   const agreementKey=draft.choiceKind==='manual-feat'?'manualFeatAgreed':'featAgreed';
+   const agreement=['feat','manual-feat'].includes(draft.choiceKind)
+    ?field(group,'Согласовано с мастером (необязательно)','checkbox',draft[agreementKey],value=>{draft[agreementKey]=value;})
+    :null;
   }
   function renderReplacement(parent,options){
    const group=section(parent,'Замена известного заклинания');
@@ -445,7 +476,8 @@ const SkazMulticlassAdvancement=(()=>{
    if(draft.choiceKind==='feat'||draft.choiceKind==='manual-feat'){
     const value=draft.choiceKind==='feat'?{catalogId:draft.featId}:{name:draft.featName?.trim()};
     if(!Object.values(value)[0])throw Error('Выбери черту или укажи её название.');
-    choice={kind:'feat',feat:{...value,agreedWithGm:!!draft.featAgreed}};
+    const agreement=draft.choiceKind==='feat'?draft.featAgreed:draft.manualFeatAgreed;
+    choice={kind:'feat',feat:{...value,agreedWithGm:!!agreement}};
    }
    const selected=planSelection();
    const {kind,...targets}=selected;
@@ -479,6 +511,16 @@ const SkazMulticlassAdvancement=(()=>{
     if(reply.plan.mode!=='review'&&!(hp.kind==='manual'&&manualHitPoints(reply.plan))){
      report(hint(reply.plan.reason));return;
     }
+    const previousMode=draft.choiceKind;
+    const missing=reconcileFeatDraft(reply.plan);
+    if(draft.choiceKind!==previousMode||missing&&previousMode==='feat'){
+     plan=reply.plan;
+     checked=null;
+     report(missing?missingFeatMessage:'Варианты на этой ступени изменились. Сверь выбор снова.');
+     render('abilities');
+     return;
+    }
+    plan={...plan,featOptions:reply.plan.featOptions};
     checked={...changes,plan:reply.plan};
     report('');
     render('review');

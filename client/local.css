@@ -410,7 +410,7 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
  #class-advancement-host .advancement-wizard h3 + p { line-height: 1.4; }
  #class-advancement-host .advancement-class-grid { grid-template-columns: minmax(0,1fr); margin-block-start: 10px; }
  #class-advancement-host .advancement-class-card { min-height: 58px; }
- #class-advancement-host .advancement-wizard-nav { gap: 6px; bottom: 12px; padding-block-start: 8px; }
+ #class-advancement-host .advancement-wizard-nav { grid-template-columns: minmax(44px,1fr) max-content minmax(0,2fr); gap: 6px; bottom: 12px; padding-block-start: 8px; }
  #class-advancement-host .advancement-wizard-nav > button { padding-inline: 8px; }
  #class-advancement-host .advancement-wizard-nav > span { font-size: 0.7rem; white-space: nowrap; }
 }

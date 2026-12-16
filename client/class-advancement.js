@@ -102,6 +102,23 @@ el('p','Подтверждается прежний покровитель Ис�
   if(typeof requirement==='string'&&requirement)el('p',requirement,parent).className='notice';
   for(const warning of warnings)el('p',warning,parent).className='notice';
  }
+ function refreshFeatOptions(picker,status,options,query,selected=picker.value){
+  const rank=SkazCatalogSearch.createSearchRank(query);
+  const matches=options.map(option=>({option,score:rank({name:{ru:option.name.ru,en:option.name.en??''}})}))
+   .filter(({score})=>Number.isFinite(score))
+   .sort((left,right)=>left.score-right.score)
+   .map(({option})=>option);
+  const retained=matches.some(option=>option.id===selected)?undefined:options.find(option=>option.id===selected);
+  const message='Найдено: '+matches.length;
+  if(status.textContent!==message)status.textContent=message;
+  picker.replaceChildren();
+  el('option',matches.length||retained?'Выбери черту…':'По этому запросу черт нет',picker).value='';
+  for(const option of retained?[retained,...matches]:matches){
+   const name=option.name.ru+(option.name.en?' / '+option.name.en:'');
+   el('option',(option===retained?'Вне поиска · ':'')+name,picker).value=option.id;
+  }
+  picker.value=selected;
+ }
  function renderAbilityChoice(parent,choice,data){
   let options=data.featOptions;
   let mode=null,featPanel=null,manualPanel=null,agreement=null,feat=null,manual=null;
@@ -146,23 +163,7 @@ el('p','Подтверждается прежний покровитель Ис�
   const notices=el('div',undefined,featPanel);
   notices.setAttribute('role','status');
   const help=el('div',undefined,featPanel);
-  const updateList=()=>{
-   const active=feat.value,rank=SkazCatalogSearch.createSearchRank(search.value);
-   const matches=options.map(option=>({option,score:rank(option)}))
-    .filter(({score})=>Number.isFinite(score))
-    .sort((left,right)=>left.score-right.score)
-    .map(({option})=>option);
-   const retained=matches.some(option=>option.id===active)?undefined:options.find(option=>option.id===active);
-   const status='Найдено: '+matches.length;
-   if(searchStatus.textContent!==status)searchStatus.textContent=status;
-   feat.replaceChildren();
-   el('option',matches.length||retained?'Выбери черту…':'По этому запросу черт нет',feat).value='';
-   for(const option of retained?[retained,...matches]:matches){
-    const label=(option===retained?'Вне поиска · ':'')+option.name.ru+' / '+option.name.en;
-    el('option',label,feat).value=option.id;
-   }
-   feat.value=active;
-  };
+  const updateList=()=>refreshFeatOptions(feat,searchStatus,options,search.value);
   const updateDetails=()=>{
    notices.replaceChildren();
    help.replaceChildren();
@@ -931,5 +932,5 @@ el('p','Подтверждается прежний покровитель Ис�
   destroy(){closed=true;epoch++;pending=null;writeUnconfirmed=false;root.replaceChildren();}
  };
  }
- return {mount,classMismatchNotice,setButtonWaiting};
+ return {mount,classMismatchNotice,setButtonWaiting,refreshFeatOptions};
 })();
