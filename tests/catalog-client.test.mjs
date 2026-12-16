@@ -48,7 +48,23 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
   vm.runInContext(factsSource,context);const facts=vm.runInContext('SkazSpellFacts',context),factsCalls=[],summary=facts.summary;facts.summary=(...args)=>{factsCalls.push(args);return summary(...args);};
   vm.runInContext(uiSource,context);vm.runInContext(source, context);
   const view = options => vm.runInContext('SkazCatalog', context).view(options);
-  return { separateRelated,busyAction,searchStatus,filterPanel,filterToggle,escapeFilter:()=>{context.document.activeElement=filterField;handlers.keydown({target:filterField,key:'Escape',preventDefault(){}});},filterRestored:()=>context.document.activeElement===filterToggle,edits,editRoutes,setCharacterAllowed:value=>characterAllowed=value,factsCalls,publisherRegion,setPage:value=>{context.page=value;},readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id};}, activeId:()=>context.document.activeElement?.id, focusNode:node=>{context.document.activeElement=node;}, focusCard:index=>{context.document.activeElement={dataset:{catalogEntry:String(index)}};}, marks,spellControls,setSpellResult:value=>{spellResult=value;},offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[],options)=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons},options),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,isDialogOpen:()=>isOpen,
+
+  function inventoryPicker(query){
+    context.page='inventory';
+    const control=()=>({setAttribute(name,value){this[name]=value;},removeAttribute(name){delete this[name];}});
+    const previous=control(),next=control(),status={textContent:''};
+    const field={id:'inventory-picker-query',value:query,form:{},focus(){context.document.activeElement=this;}};
+    const results={...control(),innerHTML:'',contains:()=>false,querySelector:()=>null,querySelectorAll:()=>[],
+      replaceChildren(){this.innerHTML='';}};
+    const pageButtons={'[data-pick-page="-1"]':previous,'[data-pick-page="1"]':next};
+    const pages={hidden:false,querySelector:selector=>pageButtons[selector],contains:node=>node===previous||node===next};
+    const controls={'#inventory-picker-scroll':{scrollTop:0},input:field,'#inventory-picker-results':results,
+      '#inventory-picker-status':status,nav:pages};
+    focusTargets.set('inventory-picker',{querySelector:selector=>controls[selector],querySelectorAll:()=>[]});
+    handlers.click({target:{closest:()=>({id:'inventory-add-item',dataset:{},hasAttribute:()=>false})}});
+    return {field,results,status,pages,next,submit:()=>field.form.onsubmit({preventDefault(){}})};
+  }
+  return { inventoryPicker,separateRelated,busyAction,searchStatus,filterPanel,filterToggle,escapeFilter:()=>{context.document.activeElement=filterField;handlers.keydown({target:filterField,key:'Escape',preventDefault(){}});},filterRestored:()=>context.document.activeElement===filterToggle,edits,editRoutes,setCharacterAllowed:value=>characterAllowed=value,factsCalls,publisherRegion,setPage:value=>{context.page=value;},readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id};}, activeId:()=>context.document.activeElement?.id, focusNode:node=>{context.document.activeElement=node;}, focusCard:index=>{context.document.activeElement={dataset:{catalogEntry:String(index)}};}, marks,spellControls,setSpellResult:value=>{spellResult=value;},offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[],options)=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons},options),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,isDialogOpen:()=>isOpen,
     click: (id,dataset={}) => {
       const button={id,dataset,hasAttribute:()=>false,focus(){context.document.activeElement=this;}};
       return handlers.click({target:{closest:()=>button}});
@@ -920,6 +936,51 @@ test('creature inventory errors retry its own route and late replies cannot repl
 });
 
 test('missing undead source headings remain searchable without fabricated names or open actions',async()=>{const h=harness(),data={entries:[{id:'srd51:2014:monster:lich',nameEn:'Lich',nameRu:null,page:325,monsterType:'undead',status:'missing'},{id:'srd51:2014:monster:ghost',nameEn:'Ghost',nameRu:'Привидение',page:311,monsterType:'undead',status:'installed'}]};h.click('catalog-creature-inventory');respond(h.requests[0],data);await settle();assert.match(h.dialog(),/value="undead"/);h.inventorySubmit('','missing','undead');assert.match(h.dialog(),/подготовлено 1 из 2/);assert.match(h.dialog(),/Lich/);assert.match(h.dialog(),/Не подготовлено/);assert.doesNotMatch(h.dialog(),/data-inventory-read/);h.click('ignored',{inventoryRead:'srd51:2014:monster:lich'});assert.equal(h.requests.length,1);h.inventorySubmit('привидение','installed','undead');assert.match(h.dialog(),/Найдено: 1/);assert.match(h.dialog(),/data-inventory-read="srd51:2014:monster:ghost"/);assert.equal(h.additions.length,0);});
+
+test('a source list search supersedes its pending card and keeps the new focus',async()=>{
+ const h=harness();
+ const data={entries:[
+  {id:'test:shield',nameEn:'Shield',nameRu:'Щит',page:273,level:1,status:'installed'},
+  {id:'test:mage',nameEn:'Mage Armor',nameRu:'Доспехи мага',page:256,level:1,status:'installed'},
+ ]};
+ h.click('catalog-inventory');
+ assert.match(h.dialog(),/id="spell-inventory" data-close-on-route-change/);
+ h.requests[0].reject(new Error('Offline'));
+ await settle();
+ assert.match(h.dialog(),/id="spell-inventory" data-close-on-route-change/);
+ h.click('catalog-inventory');
+ respond(h.requests[1],data);
+ await settle();
+ assert.match(h.dialog(),/id="spell-inventory" data-close-on-route-change/);
+ h.inventorySubmit('Shield','all');
+ h.click('',{inventoryRead:'test:shield'});
+ assert.match(h.requests[2].url,/id=test%3Ashield/);
+ h.inventorySubmit('Mage Armor','all');
+ const current=h.dialog(),moves=h.movement.length;
+ respond(h.requests[2],{entry:{...entry,id:'test:shield',name:{ru:'Щит',en:'Shield'}},related:[]});
+ await settle();
+ assert.equal(h.dialog(),current);
+ assert.match(current,/<h3>Доспехи мага<\/h3>/);
+ assert.doesNotMatch(current,/<h3>Щит<\/h3>/);
+ assert.equal(h.movement.length,moves);
+ assert.deepEqual(h.additions,[]);
+});
+
+test('a malformed source list response displays its retry state and can recover',async()=>{
+ for(const button of ['catalog-inventory','catalog-creature-inventory']){
+  const h=harness();
+  h.click(button);
+  respond(h.requests[0],{entries:null});
+  await settle();
+  assert.match(h.dialog(),/Перечень недоступен/);
+  assert.match(h.dialog(),/data-close-on-route-change/);
+  assert.doesNotMatch(h.dialog(),/Загружаем перечень/);
+  h.click(button);
+  respond(h.requests[1],{entries:[]});
+  await settle();
+  assert.match(h.dialog(),/Нет|Совпадений нет/);
+ }
+});
 
 test('source list search and paging bring the result count into view without writing or fetching again',async()=>{const h=harness();h.click('catalog-creature-inventory');respond(h.requests[0],{entries:Array.from({length:21},(_,i)=>({id:'source:'+i,nameEn:'Ghost '+i,page:311,monsterType:'undead',status:'installed'}))});await settle();assert.equal(h.movement.length,0);h.inventorySubmit('Ghost','all','undead');assert.deepEqual(h.movement.map(x=>x[0]),['focus','scroll']);assert.equal(h.movement[1][1].block,'start');h.click('inventory-next');assert.match(h.dialog(),/21–21 из 21/);assert.deepEqual(h.movement.map(x=>x[0]),['focus','scroll','focus','scroll']);assert.equal(h.requests.length,1);assert.equal(h.additions.length,0);});
 
@@ -1811,4 +1872,30 @@ test('the Feats tab keeps the feat restriction for a bilingual search and remove
   const spellRequest = h.requests.findLast(request => request.url.includes('kind=spell'));
   assert.ok(spellRequest);
   assert.doesNotMatch(spellRequest.url, /mechanicCategory/);
+});
+
+test('item picker keeps the search and explains late success or failure after a revision change', async()=>{
+ for(const success of [true,false]){
+  const h=harness('http:',true);
+  const picker=h.inventoryPicker('Rope');
+  respond(h.requests[0],{entries:[],total:0});
+  await settle();
+  picker.results.innerHTML='<button>Earlier item</button>';
+  h.focusNode(picker.next);
+  picker.submit();
+  assert.equal(h.requests.length,2);
+  h.setOwner('hero:1');
+  if(success)respond(h.requests[1],{entries:[],total:0});
+  else h.requests[1].resolve({ok:false,status:503});
+  await settle();
+  assert.match(picker.status.textContent,/Закрой окно, обнови игру/);
+  assert.equal(picker.results.innerHTML,'');
+  assert.equal(picker.results['aria-busy'],'false');
+  assert.equal(picker.pages.hidden,true);
+  assert.equal(picker.field.value,'Rope');
+  assert.equal(h.activeId(),'inventory-picker-query');
+  h.focusNode(null);
+  picker.submit();
+  assert.equal(h.requests.length,2);
+ }
 });

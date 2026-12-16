@@ -13,7 +13,7 @@ const uiSource=await readFile(new URL('../client/ui.js',import.meta.url),'utf8')
 function harness({spellLearning=null,questRequest=null,dialog=null,openBestiary=null,environment={}}={}){const elements=new Map(dialog?[['dialog',dialog]]:[]),handlers={},requests=[],reads=[],spends=[],casts=[],chargeEdits=[],chargeReturnTargets=[],memory=new Map();let snapshot='a',owner='hero-a',html='',nativeCancel=null,modalReturn=null;const lists=['spells','items','scopes'].map(kind=>({dataset:{playList:kind},scrollTop:0,scrollLeft:0,scrollWidth:405,clientWidth:328,querySelector:()=>null}));const get=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',value:'',textContent:'',open:true,querySelector:selector=>id==='play-content'&&selector==='[data-play-list="scopes"]'?lists[2]:null,focus(){},scrollIntoView(){},setAttribute(name,value){this[name]=value;}});return elements.get(id);};
  const context=vm.createContext({requestAnimationFrame:callback=>queueMicrotask(callback),...environment,structuredClone,CSS:{escape:String},crypto:{randomUUID:()=> 'test-manual-cast'},page:'play',location:{protocol:'http:'},state:{profile:{name:'Hero'},journal:[],notes:[],hp:20,maxHp:38,slots:{1:0,2:2,3:1}},sessionStorage:{getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)},queueMicrotask,URLSearchParams,AbortSignal,revealConsumablesFocus(){},
  document:{body:{closest:()=>null},getElementById:get,querySelectorAll:selector=>selector==='[data-play-list]'?lists:[],addEventListener:(event,fn)=>handlers[event]=fn},modal:(value,{onCancel=null,focusReturn=null,revealFocusOnResize=false}={})=>{html=value;nativeCancel=onCancel;modalReturn=focusReturn;get('dialog').open=true;get('dialog').revealFocusOnResize=revealFocusOnResize;},closeModal:()=>get('dialog').open=false,toast(){},go:value=>context.page=value,
- SkazCatalog:{readSnapshot:(...args)=>reads.push(args),openBestiary},SkazStorage:{historyAvailable:()=>true,spellLearningMode:()=>spellLearning,snapshotKey:()=>snapshot,contextKey:()=>owner,stats:()=>({armorClass:14,initiative:2,speed:30,abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18}}),sheet:()=>null,editable:()=>true,canResource:()=>true,castSpell:(...args)=>casts.push(args),editCharges:(item,{focusReturn}={})=>{chargeEdits.push(item);chargeReturnTargets.push(focusReturn);},spellbookData:()=>new Promise((resolve,reject)=>requests.push({kind:'book',resolve,reject})),questsData:questRequest,inventoryData:()=>new Promise((resolve,reject)=>requests.push({kind:'items',resolve,reject})),spendInventoryOne:async(...args)=>spends.push(args)},fetch:url=>new Promise(resolve=>requests.push({kind:'search',url,resolve}))});vm.runInContext(castingSource,context);vm.runInContext(factsSource,context);const facts=vm.runInContext('SkazSpellFacts',context),factsCalls=[],summary=facts.summary;facts.summary=(...args)=>{factsCalls.push(args);return summary(...args);};vm.runInContext(artSource,context);vm.runInContext(itemChargesSource,context);vm.runInContext(profileRulesSource,context);vm.runInContext(sheetSource,context);vm.runInContext(presentationSource,context);if(!environment.SkazUI)vm.runInContext(uiSource,context);vm.runInContext(source,context);return{factsCalls,ui:vm.runInContext('SkazUI',context),document:context.document,setResourceLists:lists=>{context.SkazStorage.playResourceLists=()=>lists;},setSession:(active,title)=>{context.SkazStorage.currentSession=()=>active;context.SkazStorage.sessionTitle=()=>title;},setSlots:v=>context.state.slots=v,setHp:v=>context.state.hp=v,setSheet:v=>context.SkazStorage.sheet=()=>v,api:vm.runInContext('SkazPlay',context),get,requests,reads,spends,casts,chargeEdits,chargeReturnTargets,memory,lists,routeVersion:()=>context.routeVersion,scroll:(index,position)=>{const list=lists[index];list[list.dataset.playList==='scopes'?'scrollLeft':'scrollTop']=position;handlers.scroll({target:list});},html:()=>html,modalReturn:()=>modalReturn,cancelDialog:()=>nativeCancel?.(),concentration:value=>context.state.concentration=value,context:(s,o=s)=>{snapshot=s;owner=o;},page:()=>context.page,setPage:value=>{context.page=value;},selectCast:(id,value)=>handlers.change({target:{dataset:{playCastSelect:id},value}}),click:(id,dataset={},button={id,dataset,focus(){}})=>handlers.click({target:{closest:()=>button}})};
+ SkazCatalog:{readSnapshot:(...args)=>reads.push(args),openBestiary},SkazStorage:{historyAvailable:()=>true,spellLearningMode:()=>spellLearning,snapshotKey:()=>snapshot,contextKey:()=>owner,stats:()=>({armorClass:14,initiative:2,speed:30,abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18}}),sheet:()=>null,editable:()=>true,canResource:()=>true,castSpell:(...args)=>casts.push(args),editCharges:(item,{focusReturn}={})=>{chargeEdits.push(item);chargeReturnTargets.push(focusReturn);},spellbookData:()=>new Promise((resolve,reject)=>requests.push({kind:'book',resolve,reject})),questsData:questRequest,inventoryData:()=>new Promise((resolve,reject)=>requests.push({kind:'items',resolve,reject})),spendInventoryOne:async(...args)=>spends.push(args)},fetch:url=>new Promise(resolve=>requests.push({kind:'search',url,resolve}))});vm.runInContext(castingSource,context);vm.runInContext(factsSource,context);const facts=vm.runInContext('SkazSpellFacts',context),factsCalls=[],summary=facts.summary;facts.summary=(...args)=>{factsCalls.push(args);return summary(...args);};vm.runInContext(artSource,context);vm.runInContext(itemChargesSource,context);vm.runInContext(profileRulesSource,context);vm.runInContext(sheetSource,context);vm.runInContext(presentationSource,context);if(!environment.SkazUI)vm.runInContext(uiSource,context);vm.runInContext(source,context);return{factsCalls,ui:vm.runInContext('SkazUI',context),document:context.document,setResourceLists:lists=>{context.SkazStorage.playResourceLists=()=>lists;},setSession:(active,title)=>{context.SkazStorage.currentSession=()=>active;context.SkazStorage.sessionTitle=()=>title;},setSlots:v=>context.state.slots=v,setHp:v=>context.state.hp=v,setSheet:v=>context.SkazStorage.sheet=()=>v,api:vm.runInContext('SkazPlay',context),get,requests,reads,spends,casts,chargeEdits,chargeReturnTargets,memory,lists,routeVersion:()=>context.routeVersion,setRouteVersion:value=>{context.routeVersion=value;},scroll:(index,position)=>{const list=lists[index];list[list.dataset.playList==='scopes'?'scrollLeft':'scrollTop']=position;handlers.scroll({target:list});},html:()=>html,modalReturn:()=>modalReturn,cancelDialog:()=>nativeCancel?.(),concentration:value=>context.state.concentration=value,context:(s,o=s)=>{snapshot=s;owner=o;},page:()=>context.page,setPage:value=>{context.page=value;},selectCast:(id,value)=>handlers.change({target:{dataset:{playCastSelect:id},value}}),click:(id,dataset={},button={id,dataset,focus(){}})=>handlers.click({target:{closest:()=>button}})};
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 test('play art keeps spell circle, stable action IDs and item quantity independent of image loading',async()=>{
@@ -480,6 +480,24 @@ test('play cards read saved snapshots and stale controls cannot spend another he
 test('play mode is remembered only in tab storage and preparation remains reachable',async()=>{const h=harness();assert.equal(h.api.mode(),'prepare');h.api.remember('play');assert.equal(h.api.mode(),'play');await h.click('',{playMode:'prepare'});assert.equal(h.page(),'hero');h.api.remember('hero');assert.equal(h.api.mode(),'prepare');});
 test('play search does not show a late private result after context changed',async()=>{const h=harness();await loaded(h);h.api.findSpell(()=>{});h.get('play-search-query').value='Shield';const search=h.get('play-search-form').onsubmit({preventDefault(){}});h.context('other');h.requests.find(r=>r.kind==='search').resolve({ok:true,json:async()=>({entries:[{kind:'spell',name:{ru:'Secret',en:'Secret'}}]})});await search;assert.doesNotMatch(h.get('play-search-results').innerHTML,/Secret/);});
 
+test('a late spell search does not return after leaving and revisiting its page',async()=>{
+ const h=harness({environment:{routeVersion:1}});
+ h.setPage('spells');
+ h.api.findSpell(()=>assert.fail('stale choice opened'));
+ assert.match(h.html(),/id="play-search-panel"[^>]*data-close-on-route-change/);
+ h.get('play-search-query').value='Shield';
+ const pending=h.get('play-search-form').onsubmit({preventDefault(){}});
+ h.setPage('hero');
+ h.setRouteVersion(2);
+ h.setPage('spells');
+ h.setRouteVersion(3);
+ h.requests.find(request=>request.kind==='search').resolve({ok:true,json:async()=>({entries:[
+  {kind:'spell',name:{ru:'Щит',en:'Shield'}},
+ ]})});
+ await pending;
+ assert.doesNotMatch(h.get('play-search-results').innerHTML,/Щит/);
+});
+
 test('returning from a chosen spell restores the same results without reopening a stale search',async()=>{
  const h=harness();
  h.setPage('spells');
@@ -761,6 +779,27 @@ test('exhausted casting opens an explicit manual form with no required agreement
  assert.equal(cost.kind,'manual');assert.equal(cost.level,2);assert.equal(cost.agreed,false);
  assert.equal(cost.reason,'Внешний ресурс');assert.ok(Number.isSafeInteger(cost.at));
 });
+test('old casting confirmations cannot apply after a route round trip',async()=>{
+ for(const manual of [false,true]){
+  const h=harness({environment:{routeVersion:1}}),name='Focus';
+  const entry=spell(name,manual?4:1);
+  entry.entry.spell.concentration=true;
+  await loaded(h,[entry]);
+  h.concentration('Old focus');
+  const trigger={dataset:{playCast:name}};
+  await h.click('',trigger.dataset,trigger);
+  const id=manual?'play-manual-cast-form':'play-cast-form';
+  assert.match(h.html(),new RegExp('id="'+id+'"[^>]*data-close-on-route-change'));
+  const submit=h.get(id).onsubmit;
+  h.setPage('hero');
+  h.setRouteVersion(2);
+  h.setPage('play');
+  h.setRouteVersion(3);
+  submit({preventDefault(){}});
+  assert.deepEqual(h.casts,[]);
+ }
+});
+
 test('manual casting remains explicit and has no native select',async()=>{
  const h=harness();h.setSheet({level:5,counters:[{id:'manual-slot',name:'Мой ресурс',current:2,max:3}]});await loaded(h,[spell('Manual',2)]);await h.click('',{playCast:'Manual'});assert.equal(h.casts.length,0);
  assert.equal(h.get('dialog').revealFocusOnResize,true);assert.match(h.html(),/Мой ресурс/);assert.match(h.html(),/data-cast-circle="2"/);assert.doesNotMatch(h.html(),/<select/);h.get('play-cast-form').onsubmit({preventDefault(){}});assert.equal(JSON.stringify(h.casts[0][1]),JSON.stringify({kind:'counter',counterId:'manual-slot',level:2}));
@@ -1681,6 +1720,29 @@ test('removing a summon confirms the active ID and ignores an old confirmation a
  confirmOld();
  assert.equal(h.memory.get(key('hero-b')),other);
  assert.equal(JSON.parse(h.memory.get(key('hero-a'))).summons.length,1);
+});
+
+test('a summon editor and its removal confirmation expire after a route round trip',async()=>{
+ const h=harness({environment:{render(){},routeVersion:1}});
+ const key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
+ const initial=JSON.stringify({round:0,selected:'a',summons:[{id:'a',name:'Искра',hp:3,maxHp:5}]});
+ h.memory.set(key,initial);
+ await h.click('play-summons');
+ assert.match(h.html(),/id="play-summon-dialog"[^>]*data-close-on-route-change/);
+ const form=h.get('play-summon-form');
+ form.elements={name:{value:'Огонёк'},hp:{value:'0'},maximum:{value:'6'}};
+ const oldSubmit=form.onsubmit;
+ h.get('play-summon-dialog').onclick({target:{closest:()=>({id:'play-remove-summon',dataset:{}})}});
+ assert.match(h.html(),/id="play-remove-summon-confirmation"[^>]*data-close-on-route-change/);
+ const oldRemove=h.get('play-confirm-remove-summon').onclick;
+ h.setPage('hero');
+ h.setRouteVersion(2);
+ h.setPage('play');
+ h.setRouteVersion(3);
+ oldSubmit({target:form,preventDefault(){}});
+ oldRemove();
+ assert.equal(h.cancelDialog(),false);
+ assert.equal(h.memory.get(key),initial);
 });
 
 test('button and native cancellation restore the same unsaved summon draft',async()=>{
