@@ -12,7 +12,7 @@ function fixture({late=false,level=3,ready=true,missingProfileParts=[],failClass
  context.SkazClassAdvancement.classMismatchNotice=editor.classMismatchNotice;
  context.SkazClassAdvancement.setButtonWaiting=editor.setButtonWaiting;
  vm.runInContext(readFileSync(new URL('../client/class-advancement-shell.js',import.meta.url),'utf8'),context);
- return {document,get modalMarkup(){return modalMarkup;},notices,planReads,get destroyedEditors(){return destroyedEditors;},get manualFocus(){return manualFocus;},get classFocus(){return classFocus;},get statsFocus(){return statsFocus;},get classReads(){return classReads;},api:vm.runInContext('SkazClassAdvancementShell',context),root,dialog,get options(){return options;},get disposed(){return disposed;},get refreshed(){return refreshed;},get accepted(){return accepted;},change(){current={...current,characterId:'other'};},close(){dialog.open=false;watch();},sweep:()=>watch(),lock:()=>release(),finish:()=>finish({ready:true,level:3,classes:[]}),async choose(id='fighter'){root.children.find(n=>n.tagName==='label').children[0].value=id;await root.children.flatMap(n=>[n,...n.children]).find(n=>n.tagName==='button'&&n.textContent!=='Изменить уровни вручную').onclick();}};
+ return {document,get modalMarkup(){return modalMarkup;},get editorHost(){return root.children.find(node=>Object.hasOwn(node,'data-advancement-editor'));},get step(){return root.children.find(node=>node.className==='advancement-steps')?.children.find(node=>node['aria-current']==='step')?.textContent;},notices,planReads,get destroyedEditors(){return destroyedEditors;},get manualFocus(){return manualFocus;},get classFocus(){return classFocus;},get statsFocus(){return statsFocus;},get classReads(){return classReads;},api:vm.runInContext('SkazClassAdvancementShell',context),root,dialog,get options(){return options;},get disposed(){return disposed;},get refreshed(){return refreshed;},get accepted(){return accepted;},change(){current={...current,characterId:'other'};},close(){dialog.open=false;watch();},sweep:()=>watch(),lock:()=>release(),finish:()=>finish({ready:true,level:3,classes:[]}),async choose(id='fighter'){root.children.find(n=>n.tagName==='label').children[0].value=id;await root.children.flatMap(n=>[n,...n.children]).find(n=>n.tagName==='button'&&n.textContent!=='Изменить уровни вручную').onclick();}};
 }
 test('closing after an attempted mutation refreshes the hero without resending the command',async()=>{
  const f=fixture();await f.api.open();await f.choose();await f.options.send('{}','bind');f.close();assert.equal(f.disposed,1);assert.equal(f.refreshed,1);f.sweep();assert.equal(f.refreshed,1);
@@ -265,37 +265,43 @@ test('returning to the class picker keeps the plan for the same class and replac
  const f=fixture();await f.api.open();
  const select=f.root.children.find(node=>node.tagName==='label').children[0];
  await f.choose();
- const firstHost=f.root.children[0];
+ const firstHost=f.editorHost;
+ assert.equal(f.step,'Изменения');
+ f.options.onStep('review');
+ assert.equal(f.step,'Итог');
  f.options.onBack();
+ assert.equal(f.step,'Класс');
  assert.equal(f.document.activeElement,select);
  await f.choose();
- assert.equal(f.root.children[0],firstHost);
+ assert.equal(f.editorHost,firstHost);
  assert.deepEqual(f.planReads,['fighter']);
  f.options.onBack();await f.choose('wizard');
- assert.notEqual(f.root.children[0],firstHost);
+ assert.notEqual(f.editorHost,firstHost);
+ assert.equal(f.step,'Изменения');
  assert.deepEqual(f.planReads,['fighter','wizard']);
  assert.equal(f.destroyedEditors,1);
  f.close();assert.equal(f.destroyedEditors,2);
 });
 test('a change of hero prevents reopening a cached plan before the dialog observer runs',async()=>{
  const f=fixture();await f.api.open();await f.choose();
- const firstHost=f.root.children[0];
+ const firstHost=f.editorHost;
  f.options.onBack();
  f.change();
  await f.choose();
- assert.notEqual(f.root.children[0],firstHost);
+ assert.equal(f.editorHost,undefined);
+ assert.ok(firstHost);
  assert.deepEqual(f.planReads,['fighter']);
  f.sweep();
  assert.equal(f.destroyedEditors,1);
 });
 test('failed class switch keeps the earlier draft and an attached class has no return action',async()=>{
  const f=fixture({failPlanFor:'wizard'});await f.api.open();await f.choose();
- const firstHost=f.root.children[0];
+ const firstHost=f.editorHost;
  f.options.onBack();await f.choose('wizard');
  assert.match(f.root.children[0].textContent,/Plan unavailable/);
  assert.equal(f.destroyedEditors,0);
  await f.choose();
- assert.equal(f.root.children[0],firstHost);
+ assert.equal(f.editorHost,firstHost);
  assert.deepEqual(f.planReads,['fighter','wizard']);
  const linked=fixture({classId:'fighter'});await linked.api.open();await linked.choose();
  assert.equal(linked.options.onBack,undefined);

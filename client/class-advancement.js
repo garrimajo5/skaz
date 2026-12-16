@@ -242,9 +242,14 @@ el('p','Подтверждается прежний покровитель Ис�
    button.removeAttribute('data-advancement-waiting');
   }
  }
- async function mount(root,{load,preview,send,onBack,onManual,onSaved=()=>{},newId=()=>crypto.randomUUID()}){
+ async function mount(root,{load,preview,send,onBack,onManual,onSaved=()=>{},onStep=()=>{},newId=()=>crypto.randomUUID()}){
   let closed=false,pending=null,pendingKind='advance',candidate=null,running=false,epoch=0,updateDependentChoices=()=>{};
-  let writeUnconfirmed=false;
+  let writeUnconfirmed=false,step='changes';
+  function setStep(next){
+   if(step===next)return;
+   step=next;
+   onStep(step);
+  }
   const status=el('p','Загружаю героя…',root);status.setAttribute('role','status');status.setAttribute('aria-live','polite');
   const form=el('form',undefined,root);form.className='class-advancement';
   const summary=el('section',undefined,root);summary.className='advancement-summary panel';summary.hidden=true;
@@ -252,12 +257,12 @@ el('p','Подтверждается прежний покровитель Ис�
   const actions=el('div',undefined,root);actions.className='dialog-actions advancement-actions';
   const goToChoice=el('button','К непроверенному умению',actions);
   const previewWaiting='Проверяю итог…';
-  const check=el('button','Проверить повышение',actions),apply=el('button','Подтвердить повышение',actions),retry=el('button','Повторить сохранение',actions),reconcile=el('button','Обновить план',actions);
-  for(const button of [goToChoice,check,apply,retry,reconcile])button.type='button';
+  const check=el('button','Проверить повышение',actions),edit=el('button','К изменениям',actions),apply=el('button','Подтвердить повышение',actions),retry=el('button','Повторить сохранение',actions),reconcile=el('button','Обновить план',actions);
+  for(const button of [goToChoice,check,edit,apply,retry,reconcile])button.type='button';
   goToChoice.hidden=true;
-  for(const button of [check,apply,retry,reconcile])button.setAttribute('aria-label',button.textContent);
+  for(const button of [check,edit,apply,retry,reconcile])button.setAttribute('aria-label',button.textContent);
   check.className='primary';apply.className='primary';
-  apply.hidden=true;retry.hidden=true;reconcile.hidden=true;check.disabled=true;
+  edit.hidden=true;apply.hidden=true;retry.hidden=true;reconcile.hidden=true;check.disabled=true;
   const disabledBeforeLock=new Map();
   let waitingAction;
   function showWaiting(action,label){
@@ -276,6 +281,7 @@ el('p','Подтверждается прежний покровитель Ис�
     }
    }
    check.disabled=value&&action!==check;
+   edit.disabled=value;
    apply.disabled=value&&action!==apply;
    retry.disabled=running&&action!==retry;
    showWaiting(action,label);
@@ -303,7 +309,7 @@ el('p','Подтверждается прежний покровитель Ис�
     actionError.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
    }
   }
-  function clearSummary(){summary.hidden=true;summary.replaceChildren();check.className='primary';}
+  function clearSummary(){summary.hidden=true;summary.replaceChildren();edit.hidden=true;check.className='primary';}
   function clearActionError(){
    actionError.hidden=true;
    actionError.textContent='';
@@ -325,7 +331,14 @@ el('p','Подтверждается прежний покровитель Ис�
     goToChoice.hidden=false;
    }
   }
-  function invalidate(){if(candidate&&!running&&!pending)status.textContent='Выбор изменён. Проверь итог ещё раз перед сохранением.';candidate=null;apply.hidden=true;clearActionError();clearSummary();}
+  function invalidate(){if(candidate&&!running&&!pending)status.textContent='Выбор изменён. Проверь итог ещё раз перед сохранением.';candidate=null;apply.hidden=true;clearActionError();clearSummary();setStep('changes');}
+  edit.onclick=()=>{
+   if(running||pending||closed||candidate===null)return;
+   const origin=document.activeElement;
+   invalidate();
+   status.textContent='Черновик открыт. После правок проверь итог ещё раз.';
+   restoreFocus(origin,planTitle,{alignStart:true});
+  };
   form.addEventListener('input',event=>{if(event.target?.type!=='search')invalidate();});
   form.addEventListener('change',event=>{
    if(event.target?.type==='search')return;
@@ -678,6 +691,8 @@ el('p','Подтверждается прежний покровитель Ис�
      summary.hidden=false;
      candidate=command;
      apply.hidden=false;
+     edit.hidden=false;
+     setStep('review');
      check.className='';
      status.textContent='Итог проверен. Подтверди повышение.';
     }catch(error){
@@ -824,6 +839,7 @@ el('p','Подтверждается прежний покровитель Ис�
   }
   return {
   initialError,
+  get step(){return step;},
   get pending(){return !!pending||running;},
   get writeUnconfirmed(){return writeUnconfirmed;},
   destroy(){closed=true;epoch++;pending=null;writeUnconfirmed=false;root.replaceChildren();}
