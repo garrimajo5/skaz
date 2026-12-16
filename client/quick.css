@@ -722,6 +722,7 @@ input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{b
 
 /* Keep advancement content inside its dialog, including short landscapes. */
 #dialog[data-class-advancement] { width:min(760px,calc(100% - 24px)); max-width:760px; }
+#dialog[data-class-advancement="multiclass"] { width:min(980px,calc(100% - 24px)); max-width:980px; }
 #dialog[data-class-advancement]:not([data-dialog-viewport]) {
  margin:auto;
  max-height:calc(100vh - 24px);
