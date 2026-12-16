@@ -123,7 +123,7 @@ const SkazMulticlassAdvancement=(()=>{
  const manualHitPoints=plan=>['constitution-unconfirmed','character-at-maximum'].includes(plan.reason);
  function mount(root,{info,transport,onStep,onManual,onSingle,onAccepted,isCurrent}){
   let current=info,step='class',closed=false,busy=false,pending=null,unconfirmed=false;
-  let target=null,plan=null,draft=null,checked=null;
+  let target=null,plan=null,draft=null,checked=null,reviewedSelection=null;
   let baseline=current.sheetClass?[{classId:current.sheetClass.slug,level:String(current.level)}]:
    [{classId:'',level:''},{classId:'',level:''}];
   let firstClassId=null;
@@ -142,19 +142,24 @@ const SkazMulticlassAdvancement=(()=>{
    node.setAttribute('data-advancement-plan','');
    return node;
   };
-  function render(next){
+  function render(next,refreshFocus=null){
    const samePage=step===next;
-   const previous=samePage&&body.contains(document.activeElement)?document.activeElement.getAttribute('aria-label'):null;
+   const active=document.activeElement,activeHere=body.contains(active);
+   const restoring=refreshFocus&&(active===document.body||active===refreshFocus.node);
+   const previous=samePage?(restoring?refreshFocus.node:activeHere?active:null)?.getAttribute('aria-label'):null;
    const scroller=root.closest('#dialog-content');
    const scrollTop=scroller?.scrollTop;
    step=next;
    onStep(step,current.level);
    body.replaceChildren();
    const title={class:renderClass,changes:renderChanges,spells:renderSpells,abilities:renderAbilities,review:renderReview}[next]();
-   if(!alive())return;
-   const control=previous&&Array.from(body.querySelectorAll('[aria-label]')).find(node=>node.getAttribute('aria-label')===previous);
+   if(!alive()||refreshFocus&&!restoring&&!activeHere)return;
+   const control=previous&&Array.from(body.querySelectorAll('[aria-label]')).find(node=>!node.disabled&&node.getAttribute('aria-label')===previous);
    if(control){
-    if(scroller)scroller.scrollTop=scrollTop;
+    if(scroller){
+     scroller.scrollTop=scrollTop;
+     if(restoring&&Number.isFinite(refreshFocus.top))scroller.scrollTop+=control.getBoundingClientRect().top-refreshFocus.top;
+    }
     control.focus({preventScroll:true});
    }else{
     if(scroller)scroller.scrollTop=0;
@@ -283,21 +288,44 @@ const SkazMulticlassAdvancement=(()=>{
    if(busy||!alive())return;
    draft??={hpKind:'fixed',hpValue:'',reviewed:false,choiceKind:'manual',abilities:{},spells:{},book:[],spellSearch:Object.create(null),
     training:{},subclassId:'',replacementFrom:'',replacementTo:'',agreed:false};
+   const refreshing=step==='changes'&&plan;
+   const selection=planSelection();
+   const active=document.activeElement;
+   const fromField=refreshing&&body.contains(active)?active:null;
+   const refreshFocus=refreshing?{node:fromField,top:fromField?.getBoundingClientRect?.().top}:null;
    busy=true;
    lock();
+   if(refreshing)status.className+=' visually-hidden';
    report('Загружаю план повышения…');
    try{
-    const reply=await transport.multiclassPlan(current.multiclass.revision,planSelection());
+    const reply=await transport.multiclassPlan(current.multiclass.revision,selection);
     if(!alive())return;
     plan=reply.plan;
+    reviewedSelection=JSON.stringify(selection);
     if(manualHitPoints(plan)&&draft.hpKind!=='manual'){
      draft.hpKind='manual';
      draft.hpValue=String(current.multiclass.maxHp);
     }
     report(reconcileFeatDraft(plan)?missingFeatMessage:'');
-    render('changes');
-   }catch(error){if(alive())fail(error);}
-   finally{busy=false;if(alive())lock(false);}
+    render('changes',refreshFocus);
+   }catch(error){
+    if(alive()){
+     const active=document.activeElement;
+     const preserveFocus=Boolean(refreshing&&active!==document.body&&!body.contains(active));
+     fail(error,false,{preserveFocus});
+     if(refreshing&&error.status!==409)report(error.message+' Нажми «Далее», чтобы перечитать план.');
+    }
+   }
+   finally{
+    busy=false;
+    if(alive()){
+     status.className='advancement-wizard-status';
+     lock(false);
+     if(refreshFocus?.node&&body.contains(refreshFocus.node)&&document.activeElement===document.body){
+      refreshFocus.node.focus({preventScroll:true});
+     }
+    }
+   }
   }
   const missingFeatMessage='Выбранная черта больше недоступна. Выбери другую или введи название вручную.';
   function reconcileFeatDraft(nextPlan){
@@ -384,6 +412,10 @@ const SkazMulticlassAdvancement=(()=>{
    }
    if(plan.entry?.warnings.length)field(form,'Согласовано с мастером (необязательно)','checkbox',draft.agreed,value=>{draft.agreed=value;});
    navigation(2,()=>render('class'),()=>{
+    if(reviewedSelection!==JSON.stringify(planSelection())){
+     void loadPlan();
+     return;
+    }
     try{readHitPoints();}catch(error){
      hpInput?.setAttribute('aria-invalid','true');
      reportError(error.message);
@@ -671,7 +703,7 @@ const SkazMulticlassAdvancement=(()=>{
     }
    }
   }
-  function fail(error,writeRejected=false){
+  function fail(error,writeRejected=false,{preserveFocus=false}={}){
    report(error.message);
    const uncertain=unconfirmed;
    if(!writeRejected&&error.status!==409)return;
@@ -704,7 +736,7 @@ const SkazMulticlassAdvancement=(()=>{
     render('class');
    },true);
    if(!uncertain&&onManual)action(controls(),'Изменить уровни вручную',onManual);
-   title.focus();
+   if(!preserveFocus)title.focus();
   }
   async function send(kind,payload){
    if(busy||!alive()||(unconfirmed&&!pending))return;
