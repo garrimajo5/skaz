@@ -3118,6 +3118,62 @@ test('linked Draconic Resilience continues only on Sorcerer levels and respects 
  assert.equal(manual.state.hp,entered.state.hp);
 });
 
+test('Sorcerer knowledge counts confirmed Draconic study separately from Wizard sources',async t=>{
+ const fixture=configure(t,{legacy:false});
+ const {store,view,context}=fixture,characterId=context.characterId;
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ const {transport}=await nativeSubclassTransport(t,{...fixture,characterId});
+ prepareDraconic(view,2,{installCatalog:false});
+ const original=view.read().advancement.spells[0].catalogId;
+ const sorcerer='legacy-sorcerer',spell=name=>'srd51:2014:spell:'+name;
+ view.linkMulticlass(mutation(view,{version:1,characterId,classId:'sorcerer',confirmed:true}));
+ const entered=view.enterMulticlass(entryRequest(view,{classId:'wizard',selections:[]}));
+ const wizard=entered.multiclassProfile.classes.find(row=>row.classId==='wizard').key;
+ const counts=state=>state.multiclassProfile.spellKnowledge;
+ const expected=(count,limit,overLimit,cantrips,unconfirmed)=>[{classKey:sorcerer,spells:{count,limit,overLimit},
+  cantrips:{count:cantrips,limit:4,overLimit:0},unconfirmed}];
+ assert.deepEqual(counts(entered),expected(1,3,0,0,0));
+ const set=(catalogId,classKey=sorcerer,state='known')=>view.saveMulticlassSpellSource(mutation(view,{
+  version:1,characterId,catalogId,classKey,sourceKey:null,state,
+ }));
+ set(original);
+ set(original,wizard,'prepared');
+ set(spell('fire-bolt'));
+ set(spell('sleep'),sorcerer,'book');
+ for(const id of ['shield','magic-missile','mage-armor','burning-hands'].map(spell).filter(id=>id!==original).slice(0,3))set(id);
+ const four=set(spell('augury'));
+ assert.deepEqual(counts(four),expected(4,3,1,1,1));
+ const plan=(await transport.multiclassPlan(four.revision,{kind:'raise',classKey:sorcerer})).plan;
+ assert.equal(plan.spellcasting.before.classCircles.sorcerer,1);
+ assert.equal(plan.spellcasting.before.shared.slots[1],2);
+ assert.equal(plan.spellcasting.after.classCircles.sorcerer,2);
+ assert.deepEqual(structuredClone(plan.spellChoices.knowledge),{
+  before:expected(4,3,1,1,1),after:expected(4,4,null,1,1),
+ });
+ const command=JSON.stringify(raiseRequest(view,{classKey:sorcerer,choice:{kind:'manual'},
+  spellSelections:{'known-spells':[spell('mirror-image')]}}));
+ const advanced=await transport.sendMulticlass(command,'raise');
+ assert.deepEqual(counts(advanced),expected(5,4,1,1,1));
+ assert.equal((await transport.sendMulticlass(command,'raise')).replayed,true);
+ assert.deepEqual(counts(view.importActive(mutation(view,{destination:'new-campaign',file:view.exportActive('with-multiclass')}))),
+  expected(5,4,1,1,1));
+});
+
+test('Sorcerer subclass uncertainty does not erase explicit ordinary study',()=>{
+ const classKey='profile-sorcerer',classId='sorcerer',level=3,eventKey='recorded-sorcerer-step';
+ const classes=[{key:classKey,classId,level,confirmed:1}];
+ const choose=(catalogId,spellLevel,sourceKey)=>({catalogId:'srd51:2014:spell:'+catalogId,classKey,
+  sourceKey,state:'known',spellLevel});
+ const known=choose('mirror-image',2,'class-learned-v11-'+eventKey);
+ const sources=[known,choose('charm-person',1,'manual'),choose('light',0,'manual')];
+ const graph={classes,events:[{classKey,key:eventKey}],eventReviews:[{eventKey,review:{classLearning:[{
+  kind:'known-spells',choices:[{catalogId:known.catalogId,sourceKey:known.sourceKey,level:2,reviewed:true,warnings:[]}],
+ }]}}]};
+ assert.deepEqual(projectSpellKnowledge(classes,sources,graph,{advancement:null,spellbook:sources}),[
+  {classKey,spells:{count:1,limit:4,overLimit:0},cantrips:{count:0,limit:4,overLimit:0},unconfirmed:2},
+ ]);
+});
+
 test('Ranger knowledge retains a linked study receipt when a manual source hides its projection',async t=>{
  const fixture=configure(t,{legacy:false});
  const {store,view,context,db}=fixture,characterId=context.characterId;
