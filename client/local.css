@@ -360,7 +360,13 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 }
 #class-advancement-host [data-class-requirement='below-minimum'] { color: var(--red); }
 #class-advancement-host [data-class-requirement='unknown'] { color: var(--accent); }
-#class-advancement-host .advancement-entry-requirements { margin-block: 10px 0; }
+#class-advancement-host .advancement-entry-notices { display: grid; }
+#class-advancement-host .advancement-entry-notices > p {
+ grid-area: 1 / 1;
+ margin-block: 10px 0;
+}
+#class-advancement-host .advancement-entry-notice-measure { visibility: hidden; }
+#class-advancement-host .advancement-entry-requirements:empty { margin: 0; }
 #class-advancement-host .advancement-class-initial { color: var(--accent); font: 1.35rem 'PT Serif',serif; }
 #class-advancement-host .advancement-class-marker::before { content: '+'; }
 #class-advancement-host input:checked + .advancement-class-card {
@@ -380,6 +386,11 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
  background: var(--panel);
 }
 #class-advancement-host .advancement-wizard-nav > span { text-align: center; color: var(--muted); }
+#dialog:not([data-dialog-viewport="form"]) #class-advancement-host .advancement-wizard-nav[data-advancement-class-navigation] {
+ position: sticky;
+ bottom: 10px;
+ z-index: 1;
+}
 #class-advancement-host .advancement-manual-link { margin-block-start: 6px; }
 @media (min-width: 701px) and (max-width: 960px) {
  #dialog[data-class-advancement="multiclass"] .advancement-steps {
@@ -426,6 +437,8 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
  }
  #class-advancement-host .advancement-wizard h3 { font-size: 1.3rem; }
  #class-advancement-host .advancement-wizard h3 + p { line-height: 1.4; }
+ #class-advancement-host .advancement-class-selection { display: flex; flex-direction: column; }
+ #class-advancement-host .advancement-entry-notices { order: 1; }
  #class-advancement-host .advancement-class-grid { grid-template-columns: minmax(0,1fr); margin-block-start: 10px; }
  #class-advancement-host .advancement-class-card { min-height: 58px; }
  #class-advancement-host .advancement-wizard-nav { grid-template-columns: max-content max-content minmax(0,1fr); gap: 6px; bottom: 12px; padding-block-start: 8px; }
