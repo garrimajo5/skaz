@@ -1013,13 +1013,27 @@ const SkazCatalog = (() => {
       button.disabled=alwaysPrepared||(knownCaster?!!existing:existing===mark)||!allowed;
       button.onclick=async()=>{
         if(!detailVisible(detail.token)||detail.scope!==snapshot()||alwaysPrepared||!SkazStorage.can('character'))return;
-        button.disabled=true;
-        try{await SkazStorage.setSpell(entry,mark,detail.key);}
-        catch(error){if(detailVisible(detail.token)&&detail.scope===snapshot()){paintDetailBook(detail);status.textContent=error.message;}}
+        const keepReader=trail.length>0;
+        const readerOwner=owner();
+        if(keepReader){
+          status.textContent='Сохраняем отметку…';
+          if(document.activeElement===button){
+            status.tabIndex=-1;
+            status.focus();
+          }
+          for(const action of button.closest('.catalog-spell-actions').querySelectorAll('button'))action.disabled=true;
+          editor.setAttribute('aria-disabled','true');
+        }else button.disabled=true;
+        try{
+          const confirmedBook=await SkazStorage.setSpell(entry,mark,detail.key,{keepReader});
+          if(keepReader&&button.isConnected&&detailBook===detail&&owner()===readerOwner&&detailVisible(detailSerial)){
+            prepareDetailBook(entry,detailSerial,knownCaster,confirmedBook);
+          }
+        }catch(error){if(detailVisible(detail.token)&&detail.scope===snapshot()){paintDetailBook(detail);status.textContent=error.message;}}
       };
     }
   }
-  function prepareDetailBook(entry,token,knownCaster){
+  function prepareDetailBook(entry,token,knownCaster,confirmedBook){
     const scope=snapshot();
     const detail={entry,token,knownCaster,scope,key:SkazStorage.snapshotKey(),loaded:false,owned:null,retained:false};
     detailBook=detail;
@@ -1027,7 +1041,9 @@ const SkazCatalog = (() => {
       if(!detailVisible(token)||scope!==snapshot())return;
       detail.owned=owned;detail.loaded=true;paintDetailBook(detail);
     };
-    if(bookWaitsForResources()&&page==='library'&&status==='ready'&&cardBookState==='ready'&&resultOwner===owner()&&ownerKey===scope){
+    if(Array.isArray(confirmedBook)){
+      accept(confirmedBook.find(item=>item.catalogId===entry.id));
+    }else if(bookWaitsForResources()&&page==='library'&&status==='ready'&&cardBookState==='ready'&&resultOwner===owner()&&ownerKey===scope){
       detail.retained=true;
       accept(cardBook?.get(entry.id));
     }else{
@@ -1099,6 +1115,8 @@ const SkazCatalog = (() => {
     const region=document.getElementById('catalog-related');
     if(!region||region.getAttribute('aria-busy')==='true')return;
     const retry=region.querySelector('#catalog-related-retry');
+    if(returnToLink)region.dataset.returnToLink=returnToLink;
+    const linkToRestore=region.dataset.returnToLink;
     const originalFocus=document.activeElement;
     setRelatedBusy(region,true);
     if(retry)relatedFeedback('Повторяем загрузку связей…');
@@ -1118,11 +1136,11 @@ const SkazCatalog = (() => {
       renderedRelated.set(region,{entry,related});
       setRelatedBusy(region,false);
       relatedFeedback('');
-      if(returnToLink&&document.activeElement===originalFocus){
-        const link=[...region.querySelectorAll('[data-catalog-related]')].find(button=>button.dataset.catalogRelated===returnToLink);
-        link?.focus();
-      }else if(restoreRetry){
-        (region.querySelector('[data-catalog-related]')||document.getElementById('catalog-links-title'))?.focus();
+      delete region.dataset.returnToLink;
+      if((returnToLink&&document.activeElement===originalFocus)||restoreRetry){
+        const links=[...region.querySelectorAll('[data-catalog-related]')];
+        const restored=links.find(button=>button.dataset.catalogRelated===linkToRestore);
+        (restored||links[0]||document.getElementById('catalog-links-title'))?.focus();
       }
     }catch{
       if(!detailVisible(token))return;

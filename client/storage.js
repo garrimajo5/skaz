@@ -1514,8 +1514,8 @@ const SkazStorage = (() => {
     const info=item.entry?.item||item.entry?.artifact;if(info?.charges||!['potion','scroll'].includes(info?.type))throw new Error('Это не расходник');
     return campaignCommand('inventory-remove',{characterId:activeContext.characterId,catalogId:item.catalogId,quantity:1});
   }
-  function resourceSpellbook(snapshot){
-    return snapshot.spellbook.map(({alwaysPrepared,...entry})=>alwaysPreparedIds.has(entry.catalogId)?{...entry,alwaysPrepared:true}:entry);
+  function spellbookWithPreparation(entries){
+    return entries.map(({alwaysPrepared,...entry})=>alwaysPreparedIds.has(entry.catalogId)?{...entry,alwaysPrepared:true}:entry);
   }
   function resourceReadSnapshot(includeConflict=false){
     // Only the matching revision and game may retain their projected reads during a conflict.
@@ -1528,11 +1528,11 @@ const SkazStorage = (() => {
     if(!book&&!items||items&&knownInventoryDenial(contextKey()))return null;
     const snapshot=resourceReadSnapshot(true);
     if(!snapshot||(book&&!Array.isArray(snapshot.spellbook))||(items&&!Array.isArray(snapshot.inventory)))return null;
-    return {book:book?resourceSpellbook(snapshot):null,items:items?snapshot.inventory:null,status};
+    return {book:book?spellbookWithPreparation(snapshot.spellbook):null,items:items?snapshot.inventory:null,status};
   }
   function queuedSpellbook({includeConflict=false}={}){
     const snapshot=resourceReadSnapshot(includeConflict);
-    return Array.isArray(snapshot?.spellbook)?{revision,context:activeContext,spellLearning:snapshot.spellLearning??null,entries:resourceSpellbook(snapshot)}:null;
+    return Array.isArray(snapshot?.spellbook)?{revision,context:activeContext,spellLearning:snapshot.spellLearning??null,entries:spellbookWithPreparation(snapshot.spellbook)}:null;
   }
   async function spellbookData() {
     const projected=queuedSpellbook();
@@ -1546,9 +1546,12 @@ const SkazStorage = (() => {
     if(demo || status!=='ready' || !activeContext)return toast('Список доступен после подключения и сохранения черновика');
     closeModal();location.hash='spells';
   }
-  async function setSpell(entry,mark,key){
+  async function setSpell(entry,mark,key,{keepReader=false}={}){
     if(key!==snapshotKey()||!can('character')||entry.kind!=='spell'||!['known','prepared'].includes(mark))throw new Error('Игра или права изменились. Открой карточку заново.');
-    await campaignCommand('spell-set',{characterId:activeContext.characterId,catalogId:entry.id,status:mark});
+    const payload=await campaignCommand('spell-set',{characterId:activeContext.characterId,catalogId:entry.id,status:mark},undefined,{closeDialog:!keepReader});
+    if(keepReader&&payload.revision===revision&&sameWorkspaceContext(payload.context)&&Array.isArray(payload.spellbook)){
+      return spellbookWithPreparation(payload.spellbook);
+    }
   }
   function editSpell(entry, selected = null, afterSave = null, {returnToSearch = null} = {}) {
     if (demo || status !== 'ready' || !activeContext) return toast('Сначала сохрани черновик или загрузи актуальные данные');
