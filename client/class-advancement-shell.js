@@ -20,7 +20,24 @@ const SkazClassAdvancementShell=(()=>{
   const pendingStatus=document.createElement('span');
   pendingStatus.className='visually-hidden';
   pendingStatus.setAttribute('role','status');
-  root.append(status,pendingStatus);
+  const steps=document.createElement('ol');
+  steps.className='advancement-steps';
+  steps.setAttribute('aria-label','Этапы повышения');
+  steps.setAttribute('role','list');
+  steps.hidden=true;
+  const stepLabels=new Map([['class','Класс'],['changes','Изменения'],['review','Итог']]);
+  for(const label of stepLabels.values()){
+   const entry=document.createElement('li');
+   entry.textContent=label;
+   steps.append(entry);
+  }
+  function showStep(step){
+   for(const entry of steps.children){
+    if(entry.textContent===stepLabels.get(step))entry.setAttribute('aria-current','step');
+    else entry.removeAttribute('aria-current');
+   }
+  }
+  root.append(status,pendingStatus,steps);
   function announceWaiting(button,label){
    SkazClassAdvancement.setButtonWaiting(button,label);
    pendingStatus.textContent=label||'';
@@ -110,6 +127,8 @@ const SkazClassAdvancementShell=(()=>{
      }
      return;
     }
+    steps.hidden=info.level>=20;
+    showStep('class');
     if(info.level>=20){
      const title=document.getElementById('class-advancement-title');
      if(title)title.textContent='Умения класса · 2014';
@@ -171,6 +190,7 @@ const SkazClassAdvancementShell=(()=>{
     const showPicker=()=>{
      if(closed||loading||editor?.pending||!same(captured,scope()))return;
      root.replaceChildren(...picker);
+     showStep('class');
      status.textContent='Черновик сохранится при возврате к тому же классу. Открытие другого класса сбросит черновик.';
      select.focus?.();
     };
@@ -185,7 +205,8 @@ const SkazClassAdvancementShell=(()=>{
      const originalFocus=document.activeElement;
      const classId=select.value;
      if(editor&&classId===planClass){
-      root.replaceChildren(planHost);
+      root.replaceChildren(steps,planHost);
+      showStep(editor.step??'changes');
       if(wantsFocus(originalFocus))root.querySelector('[data-advancement-plan]')?.focus();
       return;
      }
@@ -198,8 +219,10 @@ const SkazClassAdvancementShell=(()=>{
       const first=await transport.plan(classId);
       if(closed||!same(captured,scope()))return;
       const nextHost=document.createElement('div');
+      nextHost.setAttribute('data-advancement-editor','');
       let initial=first;
       const nextEditor=await SkazClassAdvancement.mount(nextHost,{
+       onStep:step=>{if(planHost===nextHost&&!closed)showStep(step);},
        load:()=>{
         if(initial){const value=initial;initial=null;return Promise.resolve(value);}
         return transport.plan(classId);
@@ -242,7 +265,8 @@ const SkazClassAdvancementShell=(()=>{
       editor=nextEditor;
       planHost=nextHost;
       planClass=classId;
-      root.replaceChildren(planHost);
+      root.replaceChildren(steps,planHost);
+      showStep(editor.step??'changes');
       if(wantsFocus(originalFocus))root.querySelector('[data-advancement-plan]')?.focus();
      }catch(error){
       if(!closed&&same(captured,scope())){
