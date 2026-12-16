@@ -705,3 +705,55 @@ test('the class picker shows advisory requirements before a new class loads',asy
  assert.equal(reads[0].classId,'paladin');
  assert.ok(walk(q.root).some(node=>node.textContent.includes('Паладин · Сила 13')));
 });
+test('class intake moves focus to the edited row and clears only a removed starting class',async()=>{
+ const q=editorFixture(),writes=[];
+ const info={...entryShape,level:9,multiclass:{...entryShape.multiclass,rows:[],classes:[
+  {slug:'artificer',name:{ru:'Изобретатель'}},{slug:'wizard',name:{ru:'Волшебник'}},{slug:'bard',name:{ru:'Бард'}},
+ ]}};
+ q.mount(q.root,{info,transport:{
+  async sendMulticlass(body,kind){writes.push({body:JSON.parse(body),kind});return {};},
+  async classes(){return info;},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const fields=label=>walk(q.root).filter(node=>node.getAttribute('aria-label')===label);
+ const field=label=>fields(label)[0];
+ const choose=(control,value,event='change')=>{control.value=value;control.emit(event);};
+ const owner=q.root.ownerDocument;
+ choose(fields('Класс')[0],'artificer');
+ choose(fields('Уровень')[0],'3','input');
+ choose(fields('Класс')[1],'wizard');
+ choose(fields('Уровень')[1],'5','input');
+ const first=field('Первый класс, если известен');
+ choose(first,'wizard');
+ const original=fields('Класс')[0];
+ q.button('Добавить строку').onclick();
+ assert.equal(owner.activeElement,fields('Класс')[2]);
+ assert.equal(fields('Класс')[0],original);
+ assert.equal(first.value,'wizard');
+ choose(fields('Класс')[2],'bard');
+ choose(fields('Уровень')[2],'1','input');
+ field('Убрать класс 2').onclick();
+ const bard=fields('Класс')[1],level=fields('Уровень')[1];
+ assert.equal(bard.value,'bard');
+ assert.equal(owner.activeElement,bard);
+ assert.equal(first.value,'');
+ assert.equal(fields('Класс')[0],original);
+ choose(bard,'artificer');
+ q.button('Подтвердить состав').onclick();
+ assert.equal(owner.activeElement,bard);
+ assert.equal(bard.getAttribute('aria-invalid'),'true');
+ assert.match(q.root.children[0].textContent,/Изобретатель уже указан/);
+ choose(bard,'bard');
+ assert.equal(bard.getAttribute('aria-invalid'),null);
+ choose(level,'0','input');
+ q.button('Подтвердить состав').onclick();
+ assert.equal(owner.activeElement,level);
+ assert.equal(level.getAttribute('aria-invalid'),'true');
+ assert.equal(writes.length,0);
+ choose(level,'6','input');
+ choose(first,'bard');
+ await q.button('Подтвердить состав').onclick();
+ assert.equal(writes.length,1);
+ assert.equal(writes[0].kind,'confirm');
+ assert.deepEqual(writes[0].body.classes,[{classId:'artificer',level:3},{classId:'bard',level:6}]);
+ assert.equal(writes[0].body.firstClassId,'bard');
+});
