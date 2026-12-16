@@ -7,6 +7,7 @@ import {advancementClasses,advancementView} from './class-advancement-view.mjs';
 import {AdvancementSpellChoiceError,buildAdvancementChange} from './class-advancement.mjs';
 import {AdvancementHitRollError} from './class-progression.mjs';
 import {parseMulticlassPreviewQuery} from './multiclass-preview-request.mjs';
+import {multiclassEntryRequirements} from './multiclass-entry.mjs';
 import {parseMulticlassCastQuery} from './multiclass-casting.mjs';
 import {parseMulticlassArmorQuery} from './multiclass-armor-class.mjs';
 import {parseMulticlassRestQuery} from './multiclass-rest.mjs';
@@ -137,13 +138,15 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
           if(pathname==='/api/class-advancement/classes'&&request.method==='GET'){
             const current=view.read(),base=advancementClasses(current);
             if(!sessions||!individualWrites||typeof view.raiseMulticlass!=='function')return json(response,200,base);
-            const profile=current.multiclassProfile;
+            const profile=current.multiclassProfile,rows=profile?.classes??[];
+            const classes=[...base.classes,{slug:'artificer',name:{ru:'Изобретатель'}}];
+            const entryRequirements=multiclassEntryRequirements(rows,base.level,current.characterStats?.abilities,classes.map(row=>row.slug));
             return json(response,200,{...base,multiclass:{
               revision:current.revision,characterId:current.context.characterId,
-              rows:profile?.classes??[],firstClassKey:profile?.firstClassKey??null,
+              rows,firstClassKey:profile?.firstClassKey??null,
               canRaise:!current.advancement||Boolean(profile?.entryTraining?.length),
               classLabel:current.characterSheet?.className??'',hp:current.state.hp,maxHp:current.state.maxHp,
-              classes:[...base.classes,{slug:'artificer',name:{ru:'Изобретатель'}}],
+              classes,entryRequirements,
             }});
           }
           if(pathname==='/api/class-advancement/multiclass-plan'){

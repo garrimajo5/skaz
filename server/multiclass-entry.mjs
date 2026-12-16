@@ -131,3 +131,13 @@ export function previewMulticlassEntry({classIds,targetClassId,baseAbilityScores
   },
  };
 }
+
+export function multiclassEntryRequirements(classes,characterLevel,baseAbilityScores,classIds){
+ if(!classes.length||classes.some(row=>row.confirmed!==1||!Number.isSafeInteger(row.level)||row.level<1)||
+  classes.reduce((sum,row)=>sum+row.level,0)!==characterLevel)return {};
+ const current=classes.map(row=>row.classId);
+ return Object.fromEntries(classIds.flatMap(targetClassId=>{
+  const preview=previewMulticlassEntry({classIds:current,targetClassId,baseAbilityScores});
+  return preview?[[targetClassId,preview.prerequisites]]:[];
+ }));
+}

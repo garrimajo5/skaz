@@ -1,5 +1,9 @@
 const SkazMulticlassAdvancement=(()=>{
  const abilities={str:'Сила',dex:'Ловкость',con:'Телосложение',int:'Интеллект',wis:'Мудрость',cha:'Харизма'};
+ const shortAbilities={str:'СИЛ',dex:'ЛОВ',con:'ТЕЛ',int:'ИНТ',wis:'МДР',cha:'ХАР'};
+ const prerequisiteStates={met:'выполнено',unknown:'требует сверки','below-minimum':'ниже требования'};
+ const formatAlternatives=(alternatives,label,withScores=false)=>alternatives.map(group=>group.map(({ability,minimum,score})=>
+  label[ability]+' '+minimum+(withScores?' (сейчас '+(score??'не указано')+')':'')).join(' и ')).join(' или ');
  const subclasses={'artificer-alchemist':'Алхимик','artificer-armorer':'Бронник','artificer-artillerist':'Артиллерист',
   'artificer-battle-smith':'Боевой кузнец','cleric-life':'Домен Жизни','paladin-devotion':'Клятва Преданности',
   'druid-land':'Круг Земли','fighter-eldritch-knight':'Мистический рыцарь','rogue-arcane-trickster':'Мистический ловкач'};
@@ -190,7 +194,10 @@ const SkazMulticlassAdvancement=(()=>{
    radio.name='advancement-class';
    radio.value=option.value;
    radio.checked=checked;
-   radio.setAttribute('aria-label',option.label+' · '+option.description);
+   const requirement=option.requirements?.find(row=>row.classId===option.target.classId);
+   const criteria=requirement?formatAlternatives(requirement.alternatives,shortAbilities):'';
+   const aria=[option.label,option.description,...(requirement?[criteria,prerequisiteStates[requirement.state]]:[])];
+   radio.setAttribute('aria-label',aria.join(' · '));
    radio.addEventListener('change',()=>{if(radio.checked)selectOption(option);});
    const card=el(label,'span');
    card.className='advancement-class-card';
@@ -199,7 +206,11 @@ const SkazMulticlassAdvancement=(()=>{
    initial.setAttribute('aria-hidden','true');
    const text=el(card,'span');
    el(text,'strong',option.label);
-   el(text,'small',option.description);
+   const subtitle=el(text,'small',option.description);
+   if(requirement){
+    const detail=el(subtitle,'span',' · '+criteria+(requirement.state==='unknown'?' ?':requirement.state==='below-minimum'?' !':''));
+    detail.setAttribute('data-class-requirement',requirement.state);
+   }
    const marker=el(card,'span');
    marker.className='advancement-class-marker';
    marker.setAttribute('aria-hidden','true');
@@ -256,11 +267,23 @@ const SkazMulticlassAdvancement=(()=>{
    }
    for(const id of new Set([...newClassOrder,...names.keys()])){
     if(!names.has(id)||data.rows.some(row=>row.classId===id))continue;
-    options.push({value:'enter:'+id,label:name(id),description:'Новый класс · 0 → 1',target:{kind:'enter',classId:id}});
+    options.push({value:'enter:'+id,label:name(id),description:'Новый класс · 0 → 1',target:{kind:'enter',classId:id},
+     requirements:data.entryRequirements?.[id]});
    }
    const retained=target&&target.kind+':'+(target.classKey??target.classId);
    let selected=options.find(option=>option.value===retained)??options[0];
-   for(const option of options)classOption(grid,option,option===selected,choice=>{selected=choice;});
+   const notice=el(body,'p');
+   notice.className='advancement-entry-requirements';
+   notice.setAttribute('role','status');
+   const showRequirements=()=>{
+    const warnings=selected?.requirements?.filter(row=>row.state!=='met')??[];
+    notice.hidden=!warnings.length;
+    notice.textContent=warnings.length
+     ?warnings.map(row=>name(row.classId)+' · '+formatAlternatives(row.alternatives,abilities,true)+' · '+prerequisiteStates[row.state]).join('. ')+
+      '. Можно продолжить.': '';
+   };
+   for(const option of options)classOption(grid,option,option===selected,choice=>{selected=choice;showRequirements();});
+   showRequirements();
    const next=navigation(1,null,()=>{
     if(!selected)return;
     if(selected.legacy){onSingle();return;}
@@ -275,10 +298,8 @@ const SkazMulticlassAdvancement=(()=>{
    if(!entry)return;
    el(body,'h4','Требования к классам');
    for(const row of entry.prerequisites){
-    const alternatives=row.alternatives.map(group=>group.map(({ability,minimum,score})=>
-     abilities[ability]+' '+minimum+' (сейчас '+(score??'не указано')+')').join(' и ')).join(' или ');
-    el(body,'p',name(row.classId)+' · '+alternatives+
-     (row.state==='met'?' · выполнено':row.state==='unknown'?' · требует сверки':' · ниже требования'));
+    const alternatives=formatAlternatives(row.alternatives,abilities,true);
+    el(body,'p',name(row.classId)+' · '+alternatives+' · '+prerequisiteStates[row.state]);
    }
    if(entry.warnings.length)el(body,'p','Можно продолжить по решению мастера. Отметка согласования необязательна.');
    if(entry.training.fixed.length)el(body,'p','Владения при входе: '+entry.training.fixed.map(id=>training[id]||id).join(', ')+'.');

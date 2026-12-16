@@ -170,7 +170,7 @@ test('each spell picker restores its search and selected entries after reviewing
 test('a new class follows the five steps and warnings do not spend a level before confirmation',async()=>{
  const q=editorFixture(),visited=[],requests=[],writes=[];
  const entryPlan={...plan,classId:'wizard',classLevel:{before:0,after:1},
-  entry:{prerequisites:[{classId:'wizard',alternatives:[[{ability:'int',minimum:13,score:10}]],state:'unmet'}],
+  entry:{prerequisites:[{classId:'wizard',alternatives:[[{ability:'int',minimum:13,score:10}]],state:'below-minimum'}],
    warnings:['class-prerequisite'],training:{fixed:[]},choiceOptions:[]}};
  q.mount(q.root,{info:entryShape,transport:{
   async multiclassPlan(revision,selection){requests.push({revision,selection});return {plan:entryPlan};},
@@ -675,4 +675,33 @@ test('a removed group cannot leak an empty spell selections object into the comm
  await q.button('Подтвердить повышение').onclick();
  assert.equal(writes.length,1);
  assert.equal(Object.hasOwn(writes[0],'spellSelections'),false);
+});
+test('the class picker shows advisory requirements before a new class loads',async()=>{
+ const q=editorFixture(),reads=[];
+ const rows=[
+  {classId:'fighter',state:'met',alternatives:[[{ability:'str',minimum:13,score:14}]]},
+  {classId:'paladin',state:'below-minimum',alternatives:[[{ability:'str',minimum:13,score:14},{ability:'cha',minimum:13,score:10}]]},
+ ];
+ const info={...entryShape,multiclass:{...entryShape.multiclass,
+  classes:[...entryShape.multiclass.classes,{slug:'paladin',name:{ru:'Паладин'}}],
+  entryRequirements:{paladin:rows},
+ }};
+ q.mount(q.root,{info,transport:{
+  async multiclassPlan(revision,selection){
+   reads.push(selection);
+   return {plan:{...plan,entry:{prerequisites:rows,warnings:[{classId:'paladin',code:'below-minimum'}],training:{fixed:[]}}}};
+  },
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const notice=walk(q.root).find(node=>node.className==='advancement-entry-requirements');
+ assert.equal(notice.hidden,true);
+ const paladin=walk(q.root).find(node=>node.value==='enter:paladin');
+ assert.match(paladin.getAttribute('aria-label'),/СИЛ 13 и ХАР 13 · ниже требования/);
+ q.choose('enter:paladin');
+ assert.equal(notice.hidden,false);
+ assert.match(notice.textContent,/Харизма 13 \(сейчас 10\).*Можно продолжить/);
+ assert.equal(q.button('Далее →').disabled,false);
+ assert.equal(reads.length,0);
+ q.button('Далее →').onclick();await tick();
+ assert.equal(reads[0].classId,'paladin');
+ assert.ok(walk(q.root).some(node=>node.textContent.includes('Паладин · Сила 13')));
 });

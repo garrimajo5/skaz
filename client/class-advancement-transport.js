@@ -153,6 +153,18 @@ const SkazClassAdvancementTransport=(()=>{
    typeof value.newlyConfirmed==='boolean'&&Array.isArray(value.warnings)&&value.warnings.every(hasText);
  }
 
+ function usableEntryRequirements(requirements,classes){
+  if(requirements===undefined)return true;
+  if(!objectRecord(requirements))return false;
+  const ids=new Set(classes.map(row=>row.slug));
+  return Object.entries(requirements).every(([target,rows])=>ids.has(target)&&Array.isArray(rows)&&
+   rows.some(row=>row?.classId===target)&&rows.every(row=>ids.has(row?.classId)&&
+    ['met','unknown','below-minimum'].includes(row.state)&&
+    Array.isArray(row.alternatives)&&row.alternatives.length>0&&row.alternatives.every(group=>
+     Array.isArray(group)&&group.length>0&&group.every(item=>
+      ['str','dex','con','int','wis','cha'].includes(item?.ability)&&boundedInteger(item.minimum,1,30)&&
+      (item.score===null||boundedInteger(item.score,1,30))))));
+ }
  function usableEntry(entry,classId) {
   return entry?.targetClassId===classId&&Array.isArray(entry.prerequisites)&&Array.isArray(entry.warnings)&&
    Array.isArray(entry.training?.fixed)&&Array.isArray(entry.training?.choices)&&Array.isArray(entry.training?.notices)&&
@@ -336,7 +348,8 @@ const SkazClassAdvancementTransport=(()=>{
         multiclass.characterId!==scope.characterId||!Array.isArray(multiclass.rows)||
         !Array.isArray(multiclass.classes)||!multiclass.classes.every(row=>hasText(row?.slug)&&hasText(row.name?.ru))||
         typeof multiclass.classLabel!=='string'||typeof multiclass.canRaise!=='boolean'||
-        !Number.isSafeInteger(multiclass.hp)||!Number.isSafeInteger(multiclass.maxHp)))){
+        !Number.isSafeInteger(multiclass.hp)||!Number.isSafeInteger(multiclass.maxHp)||
+        !usableEntryRequirements(multiclass.entryRequirements,multiclass.classes)))){
      throw Error('Не удалось получить список классов. Повтори загрузку.');
     }
     return value;
