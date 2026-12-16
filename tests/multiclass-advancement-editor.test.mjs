@@ -693,11 +693,14 @@ test('the class picker shows advisory requirements before a new class loads',asy
   },
  },onStep(){},onAccepted(){},isCurrent:()=>true});
  const notice=walk(q.root).find(node=>node.className==='advancement-entry-requirements');
- assert.equal(notice.hidden,true);
+ assert.equal(notice.textContent,'');
+ assert.equal(notice.getAttribute('role'),'status');
+ const measure=notice.parent.children.find(node=>node.className==='advancement-entry-notice-measure');
+ assert.equal(measure.getAttribute('aria-hidden'),'true');
  const paladin=walk(q.root).find(node=>node.value==='enter:paladin');
  assert.match(paladin.getAttribute('aria-label'),/СИЛ 13 и ХАР 13 · ниже требования/);
  q.choose('enter:paladin');
- assert.equal(notice.hidden,false);
+ assert.equal(notice.parent.children.at(-1),notice);
  assert.match(notice.textContent,/Харизма 13 \(сейчас 10\).*Можно продолжить/);
  assert.equal(q.button('Далее →').disabled,false);
  assert.equal(reads.length,0);

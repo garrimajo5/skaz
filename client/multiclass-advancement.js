@@ -355,10 +355,6 @@ const SkazMulticlassAdvancement=(()=>{
     return title;
    }
    el(body,'p','Общий уровень и уровень класса — разные значения. Мультикласс не сбрасывает прежние уровни.');
-   const grid=el(body,'div');
-   grid.className='advancement-class-grid';
-   grid.setAttribute('role','radiogroup');
-   grid.setAttribute('aria-label','Выбрать класс для повышения');
    const options=[];
    for(const row of data.rows){
     if(!row.confirmed||!row.classId||!Number.isInteger(row.level))continue;
@@ -374,16 +370,32 @@ const SkazMulticlassAdvancement=(()=>{
    }
    const retained=target&&target.kind+':'+(target.classKey??target.classId);
    let selected=options.find(option=>option.value===retained)??options[0];
-   const notice=el(body,'p');
+   const messages=new Map(options.map(option=>{
+    const warnings=option.requirements?.filter(row=>row.state!=='met')??[];
+    const message=warnings.length
+     ?warnings.map(row=>name(row.classId)+' · '+formatAlternatives(row.alternatives,abilities,true)+' · '+prerequisiteStates[row.state]).join('. ')+
+      '. Можно продолжить.':'';
+    return [option.value,message];
+   }));
+   const selection=el(body,'div');
+   selection.className='advancement-class-selection';
+   const requirements=el(selection,'div');
+   requirements.className='advancement-entry-notices';
+   // The tallest wrapped notice sets the row height before the player changes class.
+   for(const message of new Set(messages.values())){
+    if(!message)continue;
+    const measure=el(requirements,'p',message);
+    measure.className='advancement-entry-notice-measure';
+    measure.setAttribute('aria-hidden','true');
+   }
+   const notice=el(requirements,'p');
    notice.className='advancement-entry-requirements';
    notice.setAttribute('role','status');
-   const showRequirements=()=>{
-    const warnings=selected?.requirements?.filter(row=>row.state!=='met')??[];
-    notice.hidden=!warnings.length;
-    notice.textContent=warnings.length
-     ?warnings.map(row=>name(row.classId)+' · '+formatAlternatives(row.alternatives,abilities,true)+' · '+prerequisiteStates[row.state]).join('. ')+
-      '. Можно продолжить.': '';
-   };
+   const showRequirements=()=>{notice.textContent=messages.get(selected?.value)??'';};
+   const grid=el(selection,'div');
+   grid.className='advancement-class-grid';
+   grid.setAttribute('role','radiogroup');
+   grid.setAttribute('aria-label','Выбрать класс для повышения');
    for(const option of options)classOption(grid,option,option===selected,choice=>{selected=choice;showRequirements();});
    showRequirements();
    const next=navigation(1,null,()=>{
@@ -393,6 +405,7 @@ const SkazMulticlassAdvancement=(()=>{
     void loadPlan();
    });
    next.disabled=!selected;
+   next.parentElement.setAttribute('data-advancement-class-navigation','');
    if(onManual)action(body,'Изменить уровни вручную',onManual).className='text-button advancement-manual-link';
    return title;
   }
