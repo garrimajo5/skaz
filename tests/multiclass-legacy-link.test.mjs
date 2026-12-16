@@ -20,6 +20,7 @@ import { prepareDraconic } from '../scripts/fixtures/draconic-commands.mjs';
 import { prepareFiend } from '../scripts/fixtures/fiend-commands.mjs';
 import { loreCommand, prepareLore } from '../scripts/fixtures/lore-commands.mjs';
 import { prepareDivine } from '../scripts/fixtures/divine-commands.mjs';
+import { subclassPreparedSource } from '../server/class-subclass-prepared.mjs';
 import { projectMulticlassPreview } from '../server/multiclass-preview.mjs';
 import { multiclassSpellSources } from '../server/multiclass-spell-sources.mjs';
 import { classLearningRules, projectArchetypeKnowledge, projectSpellKnowledge } from '../server/multiclass-class-learning.mjs';
@@ -4105,6 +4106,7 @@ test('an incomplete Life Domain spell catalog records the shown warning and keep
  const preview=view.multiclassPlan({characterId,expectedRevision:command.expectedRevision,
   selection:{kind:'enter',classId,subclassId}}).plan;
  assert.ok(preview.spellChoices.nativeSubclassSpells.unavailable.some(row=>row.catalogId===missing));
+ assert.deepEqual(preview.spellChoices.grantedSpellNames,{'srd51:2014:spell:bless':'Благословение'});
  const saved=view.enterMulticlass(command);
  assert.equal(saved.multiclassEntry.classLevel,1);
  assert.deepEqual(saved.multiclassEntry.review.nativeSubclassSpells,preview.spellChoices.nativeSubclassSpells);
@@ -4538,6 +4540,11 @@ test('late Circle of the Land confirmation credits both distinct choices once wi
  const forecast=view.multiclassPlan({characterId,expectedRevision:view.read().revision,selection:{kind:'raise',classKey,...selection}}).plan;
  assert.equal(forecast.spellChoices.nativeLandCantrip.grants.length,1);
  assert.equal(forecast.spellChoices.nativeSubclassSpells.grants.length,2);
+ assert.deepEqual(Object.keys(forecast.spellChoices.grantedSpellNames).sort(),[
+  ...forecast.spellChoices.nativeSubclassSpells.grants,
+  ...forecast.spellChoices.nativeLandCantrip.grants,
+ ].map(row=>row.catalogId).sort());
+ assert.equal(forecast.spellChoices.grantedSpellNames['srd51:2014:spell:guidance'],'Указание');
  const saved=raise(selection);
  assert.deepEqual(saved.multiclassRaise.review.nativeLandCantrip,forecast.spellChoices.nativeLandCantrip);
  assert.deepEqual(saved.multiclassRaise.review.nativeSubclassSpells,forecast.spellChoices.nativeSubclassSpells);
@@ -4766,6 +4773,8 @@ for(const scenario of [
   const sourceKey='class-legacy-subclass-v16-'+classId+'-5';
   const review={subclassId,grants:spellIds.map(catalogId=>({catalogId,threshold:5,level:circle,sourceKey})),unavailable:[]};
   assert.deepEqual(forecast.spellChoices.legacySubclassSpells,review);
+  const names=Object.fromEntries(spellIds.map(catalogId=>[catalogId,subclassPreparedSource(catalogId).name.ru]));
+  assert.deepEqual(forecast.spellChoices.grantedSpellNames,names);
   assert.equal(forecast.spellChoices.preparation.before[classId].alwaysPrepared,previous);
   assert.equal(forecast.spellChoices.preparation.after[classId].alwaysPrepared,previous+2);
 

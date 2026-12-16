@@ -92,6 +92,17 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
   if(nativeSpells||nativeCantrip)plan.spellChoices={preparation:null,bookChoice:null,...plan.spellChoices,
    ...(nativeSpells?{nativeSubclassSpells:nativeSpells.review}:{}),...(nativeCantrip?{nativeLandCantrip:nativeCantrip.review}:{})};
  }
+ if(plan.spellChoices){
+  const {specialtySpells,legacySubclassSpells,nativeSubclassSpells,nativeLandCantrip}=plan.spellChoices;
+  const visibleGrants=[specialtySpells,legacySubclassSpells,nativeSubclassSpells,nativeLandCantrip]
+   .flatMap(review=>review?.grants??[]);
+  if(visibleGrants.length){
+   // These cards already passed the corresponding subclass planner. The names are for the preview only.
+   const cards=new Map(snapshot.spellbook.map(({catalogId,entry})=>[catalogId,entry]));
+   for(const step of granted)for(const entry of step.addCards)cards.set(entry.id,entry);
+   plan.spellChoices.grantedSpellNames=Object.fromEntries(visibleGrants.map(({catalogId})=>[catalogId,cards.get(catalogId).name.ru]));
+  }
+ }
  if(plan.spellChoices&&lookupSpell){
   const checked=new Map();
   const lookupOnce=id=>{

@@ -404,8 +404,7 @@ const SkazMulticlassAdvancement=(()=>{
    renderPreparation(form,spells?.preparation);
    const hasChoices=spells?.bookOptions||spells?.learning?.length||spells?.replacement?.fromOptions?.length;
    if(!hasChoices)el(form,'p','На этой ступени нет выбора заклинаний.');
-   const grants=spellGrants(spells);
-   list(form,grants);
+   renderSpellGrants(form,spells);
    if(spells?.bookOptions)spellPicker(form,'Записи в книгу',{...spells.bookOptions,count:spells.bookChoice.count},
     draft.book,value=>{draft.book=value;},draft.spellSearch.book??={query:''});
    for(const group of spells?.learning??[]){
@@ -611,7 +610,7 @@ const SkazMulticlassAdvancement=(()=>{
    }
    if(payload.subclassId)el(body,'p','Подкласс: '+(subclasses[payload.subclassId]||payload.subclassId)+'.');
    if(payload.selections?.length)el(body,'p','Выбранные владения: '+payload.selections.map(({id})=>proficiencies[id]||id).join(', ')+'.');
-   list(body,spellGrants(next.spellChoices));
+   renderSpellGrants(body,next.spellChoices);
    checkPrerequisites(next.entry);
    navigation(5,()=>{checked=null;report('');render('abilities');},()=>send(target.kind,payload),'Подтвердить повышение');
    return title;
@@ -636,16 +635,29 @@ const SkazMulticlassAdvancement=(()=>{
     const maximum=before!==null&&before!==after?before+' → '+after:after;
     const prepared=Number.isSafeInteger(totals.ordinaryPrepared)
      ?'Подготовлено: '+totals.ordinaryPrepared:'Число подготовленных неизвестно';
-    const always=Number.isSafeInteger(totals.alwaysPrepared)&&totals.alwaysPrepared>0?' · всегда подготовлено: '+totals.alwaysPrepared:'';
+    const alwaysBefore=current?.alwaysPrepared,alwaysAfter=totals.alwaysPrepared;
+    const hasAlways=Number.isSafeInteger(alwaysAfter)&&(alwaysAfter>0||alwaysBefore>0);
+    const always=hasAlways?' · всегда подготовлено: '+
+     (Number.isSafeInteger(alwaysBefore)&&alwaysBefore!==alwaysAfter?alwaysBefore+' → '+alwaysAfter:alwaysAfter):'';
     const excess=Number.isSafeInteger(totals.overLimit)&&totals.overLimit>0?' · сверх предела: '+totals.overLimit:'';
     return name(classId)+' · предел: '+maximum+'. '+prepared+always+excess+'.';
    }));
   }
-  function spellGrants(spells){
-   const groups=['specialtySpells','legacySubclassSpells','nativeSubclassSpells','nativeLandCantrip'].map(key=>spells?.[key]);
-   const lines=groups.flatMap(group=>(group?.grants??[]).filter(row=>row.name?.ru).map(row=>'Классовый источник: '+row.name.ru+'.'));
-   if(groups.some(group=>group?.unavailable?.length))lines.push('Некоторые карточки класса требуют ручной сверки.');
-   return lines;
+  function renderSpellGrants(parent,spells){
+   const groups=['specialtySpells','legacySubclassSpells','nativeSubclassSpells','nativeLandCantrip']
+    .map(key=>({group:spells?.[key],kind:key==='nativeLandCantrip'?'Дополнительный заговор':'Всегда подготовлены'}))
+    .filter(({group})=>group?.grants?.length||group?.unavailable?.length);
+   if(!groups.length)return;
+   el(parent,'h4','Новые заклинания от подкласса');
+   for(const {group,kind} of groups){
+    const subclass=Object.hasOwn(subclasses,group.subclassId)?subclasses[group.subclassId]:'Подкласс';
+    el(parent,'p',subclass+' · '+kind);
+    const names=group.grants.map(row=>spells.grantedSpellNames?.[row.catalogId]??row.name?.ru)
+     .filter(name=>typeof name==='string'&&name.trim());
+    list(parent,names);
+    if(names.length<group.grants.length)el(parent,'p','Часть названий недоступна.');
+    if(group.unavailable.length)el(parent,'p','Требуют ручной сверки: '+group.unavailable.length+'.');
+   }
   }
   const beforeLock=new WeakMap();
   function lock(value=true){
