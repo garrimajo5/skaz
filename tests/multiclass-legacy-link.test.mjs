@@ -17,6 +17,7 @@ import { previewClassLevel, spellChoiceOptions } from '../server/class-progressi
 import { readMulticlassGraph, writeMulticlassGraph } from '../server/multiclass-profile-store.mjs';
 import { parseMulticlassTransfer, multiclassTransferPackage } from '../server/multiclass-transfer.mjs';
 import { prepareDraconic } from '../scripts/fixtures/draconic-commands.mjs';
+import { prepareFiend } from '../scripts/fixtures/fiend-commands.mjs';
 import { loreCommand, prepareLore } from '../scripts/fixtures/lore-commands.mjs';
 import { prepareDivine } from '../scripts/fixtures/divine-commands.mjs';
 import { projectMulticlassPreview } from '../server/multiclass-preview.mjs';
@@ -2285,6 +2286,65 @@ test('a linked Pact of the Tome casts its verified book rituals without learning
 test('replacing the Book of Ancient Secrets removes its former ritual origins',t=>{
  const {view}=legacyWarlock(t,'tome',4,{replaceBook:true});
  assert.equal(view.read().multiclassProfile.ritualGrants,undefined);
+});
+
+test('Warlock knowledge counts recorded study while Pact of the Tome grants stay separate',async t=>{
+ const fixture=legacyWarlock(t,'tome',3);
+ const {view,context}=fixture,characterId=context.characterId;
+ const {transport}=await nativeSubclassTransport(t,{...fixture,characterId});
+ const before=view.read(),classKey='legacy-warlock';
+ const wizard=before.multiclassProfile.classes.find(row=>row.classId==='wizard').key;
+ const grants=before.advancement.pact.spells;
+ assert.equal(grants.length,3);
+ const oldKnown=before.advancement.spells.find(row=>row.choiceId.endsWith(':known-spells')).catalogId;
+ const set=(catalogId,owner=classKey,state='known')=>view.saveMulticlassSpellSource(mutation(view,{
+  version:1,characterId,catalogId,classKey:owner,sourceKey:null,state,
+ }));
+ const totals=(count,limit,cantrips,cantripLimit,unconfirmed=0)=>[{classKey,spells:{count,limit,overLimit:0},
+  cantrips:{count:cantrips,limit:cantripLimit,overLimit:0},unconfirmed}];
+ for(const id of grants)set(id);
+ set(oldKnown);
+ set(grants[0],wizard);
+ const ritual=before.multiclassProfile.ritualGrants[0];
+ set(ritual.catalogId);
+ assert.deepEqual(view.read().multiclassProfile.spellKnowledge,totals(2,4,0,2));
+ const uncertain=set('srd51:2014:spell:mage-armor');
+ assert.deepEqual(uncertain.multiclassProfile.spellKnowledge,totals(2,4,0,2,1));
+ const plan=(await transport.multiclassPlan(uncertain.revision,{kind:'raise',classKey})).plan;
+ assert.deepEqual(structuredClone(plan.spellChoices.knowledge),{
+  before:totals(2,4,0,2,1),after:totals(2,5,0,3,2),
+ });
+ const cantrips=plan.spellChoices.learning.find(group=>group.kind==='cantrips').options;
+ const known=plan.spellChoices.learning.find(group=>group.kind==='known-spells').options;
+ const command=JSON.stringify(raiseRequest(view,{classKey,choice:{kind:'manual'},spellSelections:{
+  cantrips:[cantrips.find(option=>!option.alreadyInCabinet).catalogId],
+  'known-spells':[known.find(option=>!option.alreadyInCabinet).catalogId],
+ }}));
+ const raised=await transport.sendMulticlass(command,'raise');
+ assert.deepEqual(raised.multiclassProfile.spellKnowledge,totals(3,5,1,3,2));
+ assert.equal((await transport.sendMulticlass(command,'raise')).replayed,true);
+ assert.deepEqual(view.importActive(mutation(view,{destination:'new-campaign',file:view.exportActive('with-multiclass')}))
+  .multiclassProfile.spellKnowledge,totals(3,5,1,3,2));
+});
+
+test('recorded Warlock knowledge counts chosen Fiend spells and separates Mystic Arcanum',t=>{
+ const {store,view,context}=configure(t,{legacy:false});
+ const {characterId}=context,classKey='legacy-warlock';
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ prepareFiend(view,11,{installCatalog:false});
+ const legacy=view.read().advancement;
+ assert.ok(legacy.spells.some(row=>row.expandedSource&&row.choiceId.endsWith(':known-spells')));
+ const arcanum=legacy.spells.find(row=>row.choiceId.endsWith(':mystic-arcanum')).catalogId;
+ view.linkMulticlass(mutation(view,{version:1,characterId,classId:'warlock',confirmed:true}));
+ const entered=view.enterMulticlass(entryRequest(view,{classId:'wizard',selections:[]}));
+ const expected=[{classKey,spells:{count:9,limit:11,overLimit:0},cantrips:{count:2,limit:4,overLimit:0},unconfirmed:0}];
+ assert.deepEqual(entered.multiclassProfile.spellKnowledge,expected);
+ assert.equal(entered.multiclassProfile.arcanumGrants[0].catalogId,arcanum);
+ const saved=view.saveMulticlassSpellSource(mutation(view,{version:1,characterId,catalogId:arcanum,classKey,
+  sourceKey:null,state:'known'}));
+ assert.deepEqual(saved.multiclassProfile.spellKnowledge,expected);
+ const file=view.exportActive('with-multiclass');
+ assert.deepEqual(view.importActive(mutation(view,{destination:'new-campaign',file})).multiclassProfile.spellKnowledge,expected);
 });
 
 test('Magical Secrets give Bard rituals an independent Charisma source and distinguish the Lore choices',async t=>{
