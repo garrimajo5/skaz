@@ -1659,12 +1659,14 @@ function rememberDialogReadingFocus(content,scrolled=false){
 function isKeyboardMulticlassField(field){
  return field?.matches?.('#dialog[data-class-advancement="multiclass"] #class-advancement-host .advancement-field :is(input,select):focus-visible');
 }
-function revealWorkspaceDialogControl({resized=false}={}){
+function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const field=document.activeElement;
  const multiclassField=isKeyboardMulticlassField(field);
- const classCard=field?.matches?.('.advancement-class-choice input:focus-visible')?field.nextElementSibling:null;
+ const classSelector=advancementStep?'.advancement-class-choice input':'.advancement-class-choice input:focus-visible';
+ const classCard=field?.matches?.(classSelector)?field.nextElementSibling:null;
+ const stageHeading=advancementStep&&field?.matches?.('#class-advancement-host h3[data-advancement-plan]');
  const resizeFocus=resized&&field?.matches?.('#dialog[open][data-reveal-focus-on-resize] #dialog-content *');
- const fitted=classCard||multiclassField||resizeFocus||field?.matches?.('#dialog[open][data-dialog-viewport="form"] [data-fit-dialog-viewport] *');
+ const fitted=classCard||stageHeading||multiclassField||resizeFocus||field?.matches?.('#dialog[open][data-dialog-viewport="form"] [data-fit-dialog-viewport] *');
  if(!fitted&&!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form,[data-fit-dialog-viewport]) :is(input,textarea,select)'))return;
  const content=field.closest('#dialog-content');
  const previous=resizeFocus&&dialogReadingFocus?.field===field?dialogReadingFocus:null;
@@ -1686,7 +1688,7 @@ function revealWorkspaceDialogControl({resized=false}={}){
  const region=dialogControlRegion(content,field);
  const {top,bottom,pinned}=dialogControlViewport(content,region,field);
  const focused=field.getBoundingClientRect();
- const outlineTarget=classCard||(multiclassField||resizeFocus&&field.matches(':focus-visible')?field:null);
+ const outlineTarget=classCard||(stageHeading||multiclassField||resizeFocus&&field.matches(':focus-visible')?field:null);
  const outline=outlineTarget?getComputedStyle(outlineTarget):null;
  const outlineClearance=outline?Math.max(0,(parseFloat(outline.outlineWidth)||0)+(parseFloat(outline.outlineOffset)||0)):0;
  const clippedMulticlassField=multiclassField&&(focused.top-outlineClearance<top||focused.bottom+outlineClearance>bottom);
@@ -1717,8 +1719,9 @@ function revealWorkspaceDialogControl({resized=false}={}){
   ?targetBounds.top-clearance<top||targetBounds.bottom+readingMargin+clearance>bottom
   :targetBounds.bottom<=top||targetBounds.top>=bottom;
  if(bottom<=top||!clipped)return;
- if(classTitle&&targetBounds.height>bottom-top){
-  region.scrollTop+=Math.floor(targetBounds.top-top);
+ if(stageHeading||classTitle&&targetBounds.height>bottom-top){
+  const focusGap=stageHeading?Math.max(4,clearance):0;
+  region.scrollTop+=Math.floor(targetBounds.top-top-focusGap);
   return;
  }
  visibleTarget.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});

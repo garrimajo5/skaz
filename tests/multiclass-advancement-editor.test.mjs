@@ -10,6 +10,10 @@ function editorFixture(){
   getAttribute(k){return this[k]??null;}
   get parentElement(){return this.parent;}
   closest(){return null;}
+  querySelector(selector){
+   assert.equal(selector,'.advancement-class-choice input:checked:not(:disabled)');
+   return walk(this).find(node=>node.type==='radio'&&node.checked&&!node.disabled)??null;
+  }
   contains(n){return n===this||walk(this).includes(n);}
   querySelectorAll(selector){return selector==='[aria-label]'?walk(this).filter(node=>node.getAttribute('aria-label')):super.querySelectorAll(selector);}
 
@@ -50,6 +54,55 @@ async function goToReview(q){
  await prepareReview(q);
  await q.button('Проверить повышение').onclick();
 }
+test('Back from hits focuses the selected class without reopening or writing its plan',async()=>{
+ const q=editorFixture(),reads=[],returned=[];
+ const doc=q.root.ownerDocument;
+ const wizardPlan={...plan,classId:'wizard',classLevel:{before:0,after:1}};
+ q.mount(q.root,{info:entryShape,transport:{
+  async multiclassPlan(revision,selection){reads.push({revision,selection});return {plan:wizardPlan};},
+  sendMulticlass(){assert.fail('Returning to a class must not save');},
+ },onStep(){},onAccepted(){assert.fail('No advancement was accepted');},isCurrent:()=>true,
+ onStepFocus(){returned.push(doc.activeElement);}});
+ assert.equal(doc.activeElement.tagName,'h3');
+ assert.deepEqual(returned.map(node=>node.tagName),['h3']);
+ q.choose('enter:wizard');
+ q.button('Далее →').onclick();
+ await tick();
+ q.button('Назад').onclick();
+ const selected=walk(q.root).find(node=>node.type==='radio'&&node.value==='enter:wizard');
+ assert.ok(selected?.checked);
+ assert.equal(doc.activeElement,selected);
+ assert.deepEqual(returned.map(node=>node.tagName),['h3','h3','input']);
+ assert.equal(returned.at(-1),selected);
+ assert.deepEqual(reads.map(({revision,selection})=>[revision,selection.kind,selection.classId]),[[1,'enter','wizard']]);
+});
+test('the first plan or its conflict cannot steal focus from the dialog close button',async()=>{
+ for(const conflict of [false,true]){
+  const q=editorFixture(),doc=q.root.ownerDocument,steps=[];
+  let finish,fail;
+  q.mount(q.root,{info:entryShape,transport:{
+   multiclassPlan(){return new Promise((resolve,reject)=>{finish=resolve;fail=reject;});},
+   sendMulticlass(){assert.fail('Reading a plan must not save');},
+  },onStep:step=>steps.push(step),onAccepted(){assert.fail('There was no save');},isCurrent:()=>true});
+  const next=q.button('Далее →');
+  next.focus();
+  next.onclick();
+  const close=doc.createElement('button');
+  doc.body.append(close);
+  close.focus();
+  if(conflict)fail(Object.assign(Error('Данные героя изменились.'),{status:409}));
+  else finish({plan});
+  await tick();
+  assert.equal(doc.activeElement,close);
+  if(conflict){
+   assert.ok(q.button('Обновить план'));
+   assert.deepEqual(steps,['class']);
+  }else{
+   assert.equal(steps.at(-1),'changes');
+   assert.ok(q.button('Назад'));
+  }
+ }
+});
 test('a delayed review and temporary failure keep focus on the same review button',async()=>{
  const q=editorFixture(),reads=[],notices=[];
  let rejectReview,finishReview,dismissed=0;

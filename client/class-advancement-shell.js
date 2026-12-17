@@ -144,6 +144,7 @@ const SkazClassAdvancementShell=(()=>{
      root.replaceChildren(status,pendingStatus,steps);
      void loadClasses(true);
     },
+    onStepFocus:()=>revealWorkspaceDialogControl({advancementStep:true}),
     onWriteSettled:SkazPrivateExit.dismissSettled,
     onAccepted:(result,kind)=>{
      if(!currentScope()||!SkazStorage.acceptAdvancement(result))throw Error('Не удалось обновить сохранённый лист.');

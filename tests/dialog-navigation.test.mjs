@@ -498,7 +498,8 @@ test('keyboard focus reveals the whole class card above the sticky review footer
  };
  const field={
   nextElementSibling:card,
-  matches:selector=>keyboard&&(selector==='.advancement-class-choice input:focus-visible'||selector.includes('[data-reveal-focus-on-resize]')),
+  matches:selector=>selector==='.advancement-class-choice input'
+   ||keyboard&&(selector==='.advancement-class-choice input:focus-visible'||selector.includes('[data-reveal-focus-on-resize]')),
   closest:selector=>selector==='#dialog-content'?region:null,
   getBoundingClientRect:()=>({top:310-region.scrollTop,bottom:311-region.scrollTop,height:1}),
   scrollIntoView:()=>assert.fail('the hidden radio is not the visible target'),
@@ -544,8 +545,37 @@ test('keyboard focus reveals the whole class card above the sticky review footer
  region.scrollTop=0;
  vm.runInContext('revealWorkspaceDialogControl()',context);
  assert.equal(region.scrollTop,0,'a pointer selection does not force scrolling');
+
+ footerTop=340;
+ vm.runInContext('revealWorkspaceDialogControl({advancementStep:true})',context);
+ assert.equal(region.scrollTop,54,'returning by touch reveals the selected card');
+ assert.equal(cardScrolls,3);
+ assert.equal(context.document.activeElement,field);
 });
 
+test('a new wizard step only scrolls to its heading when it is initially clipped',()=>{
+ const start=source.indexOf('function dialogControlRegion(');
+ const end=source.indexOf('const workspaceNavButtons=',start);
+ let headingTop=255, footerTop=160;
+ const footer={dataset:{dialogSticky:'bottom'},contains:()=>false,getBoundingClientRect:()=>({top:footerTop})};
+ const region={scrollTop:0,querySelectorAll:()=>[footer],getBoundingClientRect:()=>({top:14,bottom:210})};
+ const heading={
+  matches:selector=>selector==='#class-advancement-host h3[data-advancement-plan]',
+  closest:selector=>selector==='#dialog-content'?region:null,
+  getBoundingClientRect:()=>({top:headingTop-region.scrollTop,bottom:headingTop-region.scrollTop+30,height:30}),
+ };
+ const context=vm.createContext({document:{activeElement:heading},window:{innerHeight:212},
+  getComputedStyle:node=>node===footer?{position:'sticky'}:{},
+ });
+ vm.runInContext('let dialogReadingFocus=null;'+source.slice(start,end),context);
+ vm.runInContext('revealWorkspaceDialogControl({advancementStep:true})',context);
+ assert.equal(region.scrollTop,237);
+ assert.equal(context.document.activeElement,heading);
+ region.scrollTop=0;
+ headingTop=65;
+ vm.runInContext('revealWorkspaceDialogControl({advancementStep:true})',context);
+ assert.equal(region.scrollTop,0);
+});
 test('Tab reveals a multiclass field and its label above the sticky wizard controls when they fit',()=>{
  const start=source.indexOf('function dialogControlRegion(');
  const end=source.indexOf('const workspaceNavButtons=',start);
