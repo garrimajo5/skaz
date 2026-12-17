@@ -731,7 +731,27 @@ const SkazStorage = (() => {
     const title=draft.entityKind==='sheet'?draft.values?.className:['stats','resource'].includes(draft.entityKind)?'Ручной ввод':draft.values?.title;
     return [names[draft.entityKind]||'Форма',typeof title==='string'&&title.trim()?title.trim():'Без названия',draft.campaignName,draft.characterName,draft.sessionName,Number.isSafeInteger(draft.revision)?'версия '+draft.revision:''].filter(value=>typeof value==='string'&&value.trim()).join(' · ');
   }
-  function exportState() { if(Object.keys(characterBiography).length)return toast('Текстовые блоки требуют экспорт активной игры v17'); if(state.coins)return toast('Остатки монет требуют активную игру v16'); if(state.conditions!==undefined)return toast('Состояния требуют активную игру v14'); if(state.deathSaves!==undefined)return toast('Спасброски от смерти требуют активную игру v12');if(state.concentrationChecks!==undefined)return toast('Проверки концентрации требуют активную игру v12');if(state.tempHp!==undefined)return toast('Временные хиты требуют активную игру v11');if(characterStats||characterSheet)return toast("Ручные характеристики требуют активную игру v9 или SQLite backup");download({ app: 'skaz', schemaVersion: 1, exportedAt: new Date().toISOString(), state: clean(state) }, 'skaz-backup.json'); }
+  async function exportState() {
+    if(Object.keys(characterBiography).length)return toast('Полная копия текстовых блоков требует экспорт игры v17');
+    if(state.coins)return toast('Остатки монет требуют активную игру v16');
+    if(state.conditions!==undefined)return toast('Состояния требуют активную игру v14');
+    if(state.deathSaves!==undefined)return toast('Спасброски от смерти требуют активную игру v12');
+    if(state.concentrationChecks!==undefined)return toast('Проверки концентрации требуют активную игру v12');
+    if(state.tempHp!==undefined)return toast('Временные хиты требуют активную игру v11');
+    if(characterStats||characterSheet)return toast('Ручные характеристики требуют активную игру v9 или SQLite backup');
+    const filename='skaz-backup.json';
+    const file=state=>({app:'skaz',schemaVersion:1,exportedAt:new Date().toISOString(),state:clean(state)});
+    if(demo)return download(file(state),filename);
+    try{
+      requirePermission('export');
+      const key=snapshotKey(),revisionAtStart=revision,contextAtStart=contextKey();
+      const snapshot=await request('/api/export');
+      requireWorkspaceSnapshot(snapshot);
+      if(snapshot.app!=='skaz'||key!==snapshotKey()||snapshot.revision!==revisionAtStart||
+         JSON.stringify(snapshot.context)!==contextAtStart)return toast('Игра изменилась. Обнови страницу перед экспортом.');
+      download(file(snapshot.state),filename);
+    }catch(error){toast(error.message||'Не удалось скачать игру');}
+  }
   function missingFeatCardCount(file,ledger=file.advancement) {
     const events=file.schemaVersion>=13?ledger?.events:null;
     if(!Array.isArray(events)||!Array.isArray(file.catalog?.entries))return 0;
@@ -759,6 +779,7 @@ const SkazStorage = (() => {
          !packageFile.classGraph.classes.length||![16,17].includes(game?.schemaVersion))throw new Error('Сервер не подтвердил перенос мультикласса');
         if(key!==JSON.stringify(activeContext)||version!==revision||JSON.stringify(game.source?.context)!==key||
          game.source?.revision!==version)return toast('Игра изменилась. Обнови страницу перед экспортом.');
+        if(fileVersion>=17&&(game.schemaVersion!==17||!Object.hasOwn(game,'characterBiography')))throw new Error('Сервер не подтвердил перенос текстовых блоков');
         normalizedSheet(game.characterSheet);
         normalizedStats(game.characterStats);
         download(packageFile,'skaz-game-multiclass.json');
@@ -768,6 +789,7 @@ const SkazStorage = (() => {
       const file = await request('/api/export/active-v'+fileVersion);
       if (key !== JSON.stringify(activeContext) || version !== revision || JSON.stringify(file.source?.context) !== key || file.source?.revision !== version) return toast('Игра изменилась. Обнови страницу перед экспортом.');
       if(file.app!=='skaz-active'||file.schemaVersion!==fileVersion||!Object.hasOwn(file,'characterStats'))throw new Error('Сервер не подтвердил перенос листа v'+fileVersion);
+      if(fileVersion>=17&&!Object.hasOwn(file,'characterBiography'))throw new Error('В экспорте отсутствуют текстовые блоки');
       if(fileVersion>=13&&!Object.hasOwn(file,'advancement'))throw new Error('В экспорте отсутствует история повышения');
       if(!Object.hasOwn(file,'characterSheet'))throw new Error('В экспорте отсутствует ручной лист');normalizedSheet(file.characterSheet);
       normalizedStats(file.characterStats);

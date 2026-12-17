@@ -166,6 +166,9 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     if (!campaignPeople) throw new AppError(403, 'Картотека кампании ещё не включена');
     return projectSnapshot(project);
   }
+  function requireCompatibleBiographyExport(current) {
+    if(Object.keys(current.characterBiography).length)throw new AppError(409,'Текстовые блоки сохранены. Полная копия требует экспорт игры v17.');
+  }
   function read() {
     authorize();
     const context = readEntities(db, viewId);
@@ -519,6 +522,10 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       revision, context, ...readCampaignPersonHistory(db, context.campaignId, personId, beforePosition),
     })),
     legacyExport: () => projectSnapshot(current => {
+      requireCompatibleBiographyExport(current);
+      if(current.state.conditions!==undefined)throw new AppError(409,'Состояния требуют экспорт v14');
+      if(current.state.deathSaves!==undefined||current.state.concentrationChecks!==undefined)throw new AppError(409,'Спасброски и проверки требуют экспорт v12');
+      if(current.state.tempHp!==undefined)throw new AppError(409,'Временные хиты требуют экспорт v11');
       assertCampaignPeopleExportable(db, current.context.campaignId);
       if(current.state.coins)throw new AppError(409,'Остатки монет требуют экспорт v16');
       if (current.characterStats || current.characterSheet) throw new AppError(409, 'Ручные характеристики требуют экспорт v9 или SQLite backup');
