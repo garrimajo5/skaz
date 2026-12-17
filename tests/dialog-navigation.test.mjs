@@ -206,6 +206,7 @@ test('private route confirmation preserves entries in both directions',()=>{
   },
   window:{scrollTo(){ }},
   revealCharacterTabsAtTop(){},
+  focusPrivateRouteHeading(){events.push('destination focus');return null;},
   document:{getElementById:()=>dialog},
   closeModal:()=>{events.push('close');dialog.open=false;},
   SkazPrivateExit:{cancelNavigation(){},confirmNavigation(container,resume,restoreHistory){
@@ -242,7 +243,7 @@ test('private route confirmation preserves entries in both directions',()=>{
  assert.equal(dialog.open,false);
  assert.equal(cursor,0);
  assert.deepEqual(entries,original);
- assert.deepEqual(events,['close','journal','render']);
+ assert.deepEqual(events,['close','journal','render','destination focus']);
 
 dialog.open=true;
  guarded=true;
