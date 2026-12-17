@@ -114,8 +114,8 @@ test('review validation stays beside the form and retires the temporary notice o
 });
 
 test('a conflict reload keeps its explanation and focus across both reads',async()=>{
- const q=editorFixture(),notices=[];
- let planReads=0,classReads=0,dismissed=0;
+ const q=editorFixture();
+ let planReads=0,classReads=0;
  let settleClasses,settlePlan;
  q.mount(q.root,{info:entryShape,transport:{
   async multiclassPlan(){
@@ -125,7 +125,7 @@ test('a conflict reload keeps its explanation and focus across both reads',async
   },
   classes(){classReads++;return new Promise((resolve,reject)=>{settleClasses={resolve,reject};});},
  },onStep(){},onAccepted(){assert.fail('Conflict reads must not save');},isCurrent:()=>true,
- onPlanError(message){notices.push(message);return ()=>{dismissed++;};}});
+ onPlanError(){assert.fail('Recovery errors must stay in the recovery section');}});
  await prepareReview(q);
  const verify=q.button('Проверить повышение');
  verify.focus();
@@ -141,6 +141,7 @@ test('a conflict reload keeps its explanation and focus across both reads',async
  assert.match(live.className,/visually-hidden/);
  assert.equal(live.textContent,status.textContent);
  assert.equal(refresh.parentElement.parentElement,title.parentElement);
+ assert.equal(refresh.getAttribute('aria-describedby'),status.id);
  assert.equal(q.root.ownerDocument.activeElement,title);
  refresh.focus();
  const first=refresh.onclick();
@@ -154,36 +155,50 @@ test('a conflict reload keeps its explanation and focus across both reads',async
  await first;
  assert.equal(refresh.getAttribute('aria-disabled'),null);
  assert.equal(q.root.ownerDocument.activeElement,refresh);
- assert.equal(status.textContent,'Исходный лист изменился.');
- assert.match(notices[0],/сбой чтения листа.*Обновить план/);
+ assert.equal(status.textContent,'Исходный лист изменился. Временный сбой чтения листа.');
+ assert.match(live.textContent,/^Временный сбой чтения листа/);
  const second=refresh.onclick();
- assert.equal(dismissed,1);
  settleClasses.resolve(entryShape);
  await tick();
  assert.equal(planReads,3);
  assert.equal(refresh.getAttribute('aria-disabled'),'true');
  assert.equal(q.root.ownerDocument.activeElement,refresh);
- assert.equal(status.textContent,'Исходный лист изменился.');
+ assert.match(status.textContent,/Исходный лист изменился\. .*сбой чтения листа/);
  settlePlan.reject(Object.assign(Error('Временный сбой чтения плана.'),{status:503}));
  await second;
- assert.match(notices[1],/сбой чтения плана.*Обновить план/);
+ assert.equal(status.textContent,'Исходный лист изменился. Временный сбой чтения плана.');
+ assert.match(live.textContent,/^Временный сбой чтения плана/);
  assert.equal(refresh.getAttribute('aria-disabled'),null);
  assert.equal(q.root.ownerDocument.activeElement,refresh);
  const third=refresh.onclick();
- assert.equal(dismissed,2);
  settleClasses.resolve(entryShape);
  await tick();
  settlePlan.reject(Object.assign(Error('Сверь данные героя.'),{status:422}));
  await third;
  assert.equal(status.textContent,'Сверь данные героя.');
- assert.equal(notices.length,2);
  const fourth=refresh.onclick();
+ const document=q.root.ownerDocument;
+ const close=document.createElement('button');
+ document.body.append(close);
+ close.focus();
  settleClasses.resolve(entryShape);
  await tick();
- settlePlan.resolve({plan});
+ settlePlan.reject(Object.assign(Error('Герой снова изменился.'),{status:409}));
  await fourth;
- assert.equal(classReads,4);
- assert.equal(planReads,5);
+ assert.equal(document.activeElement,close);
+ assert.equal(walk(q.root).find(node=>node.id===status.id).textContent,'Герой снова изменился.');
+ const refreshAfterConflict=q.button('Обновить план');
+ refreshAfterConflict.focus();
+ const fifth=refreshAfterConflict.onclick();
+ settleClasses.resolve(entryShape);
+ await tick();
+ close.focus();
+ settlePlan.resolve({plan});
+ await fifth;
+ assert.equal(classReads,5);
+ assert.equal(planReads,6);
+ assert.equal(document.activeElement,close);
+ assert.equal(walk(q.root).includes(status),false);
  assert.ok(q.button('Далее →'));
  assert.equal(q.button('Подтвердить повышение'),undefined);
 });

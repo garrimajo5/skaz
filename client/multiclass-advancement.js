@@ -203,6 +203,19 @@ const SkazMulticlassAdvancement=(()=>{
   function showPlanError(message,button,actionLabel){
    clearPlanError=onPlanError(message+' Нажми «'+actionLabel+'», чтобы повторить.',button);
   }
+  function reportRecoveryReadError(error,reason,button){
+   if(!retryableRead(error)){
+    report(error.message);
+    return;
+   }
+   status.textContent=error.message+' Нажми «Обновить план», чтобы повторить.';
+   recoveryNote.textContent=reason+' '+error.message;
+   if(document.activeElement===button){
+    const options={block:'nearest',inline:'nearest',behavior:'instant'};
+    recoveryNote.scrollIntoView?.(options);
+    button.scrollIntoView?.(options);
+   }
+  }
   function announceWaiting(button,label,message=label){
    SkazClassAdvancement.setButtonWaiting(button,label);
    waitingStatus.textContent=message??'';
@@ -474,7 +487,7 @@ const SkazMulticlassAdvancement=(()=>{
   }
   const planSelection=()=>({...target,...(draft.subclassId?{subclassId:draft.subclassId}:{}),
    ...Object.fromEntries(['landCantripId','landTerrainId'].filter(key=>draft[key]).map(key=>[key,draft[key]]))});
-  async function loadPlan(waitingButton,{recoveringConflict=false}={}){
+  async function loadPlan(waitingButton,{recoveryReason=null}={}){
    if(busy||!alive())return;
    draft??={hpKind:'fixed',hpValue:'',reviewed:false,choiceKind:'manual',abilities:{},spells:{},book:[],spellSearch:Object.create(null),
     training:{},subclassId:'',replacementFrom:'',replacementTo:'',agreed:false};
@@ -503,16 +516,18 @@ const SkazMulticlassAdvancement=(()=>{
     }
     const missingFeat=reconcileFeatDraft(plan),missingSpells=reconcileSpellDraft(plan.spellChoices);
     report([missingFeat?missingFeatMessage:'',missingSpells?missingSpellMessage:''].filter(Boolean).join(' '));
-    render('changes',refreshFocus);
+    render('changes',refreshFocus??(recoveryReason!==null?{node:waitingButton}:null));
    }catch(error){
     if(alive()){
      const active=document.activeElement;
-     const preserveFocus=Boolean(refreshing&&active!==document.body&&!body.contains(active));
-     if(waitingButton&&onPlanError&&error.status!==409&&(!recoveringConflict||retryableRead(error))){
-      showPlanError(error.message,waitingButton,recoveringConflict?'Обновить план':'Далее');
+     const preserveFocus=Boolean((refreshing||recoveryReason!==null)&&active!==document.body&&!body.contains(active));
+     if(recoveryReason!==null&&error.status!==409){
+      reportRecoveryReadError(error,recoveryReason,waitingButton);
+     }else if(waitingButton&&onPlanError&&error.status!==409){
+      showPlanError(error.message,waitingButton,'Далее');
      }else{
       fail(error,false,{preserveFocus});
-      if(refreshing&&!recoveringConflict&&error.status!==409)report(error.message+' Нажми «Далее», чтобы перечитать план.');
+      if(refreshing&&error.status!==409)report(error.message+' Нажми «Далее», чтобы перечитать план.');
      }
     }
    }
@@ -1104,7 +1119,8 @@ const SkazMulticlassAdvancement=(()=>{
    recoveryNote.id='multiclass-recovery-description';
    title.setAttribute('aria-describedby',recoveryNote.id);
    updateStatusVisibility();
-   report(error.message+(uncertain?' Результат первой записи пока неизвестен.':''));
+   const reason=error.message+(uncertain?' Результат первой записи пока неизвестен.':'');
+   report(reason);
    const refresh=action(controls(recovery),'Обновить план',async()=>{
     if(busy||!alive())return;
     dismissPlanError();
@@ -1117,8 +1133,7 @@ const SkazMulticlassAdvancement=(()=>{
      if(!fresh.multiclass)throw Error('Мультиклассовое повышение сейчас недоступно.');
     }catch(error){
      if(alive()){
-      if(onPlanError&&retryableRead(error))showPlanError(error.message,refresh,'Обновить план');
-      else report(error.message);
+      reportRecoveryReadError(error,reason,refresh);
      }
     }finally{
      busy=false;
@@ -1131,13 +1146,14 @@ const SkazMulticlassAdvancement=(()=>{
      previous&&fresh.multiclass.rows.some(row=>row.key===previous.key&&row.level===previous.level);
     current=fresh;
     unconfirmed=false;
-    if(!uncertain&&sameStep){await loadPlan(refresh,{recoveringConflict:true});return;}
+    if(!uncertain&&sameStep){await loadPlan(refresh,{recoveryReason:reason});return;}
     target=null;
     draft=null;
     plan=null;
     report('Уровни сверены. Выбери следующий шаг.');
-    render('class');
+    render('class',{node:refresh});
    },true);
+   refresh.setAttribute('aria-describedby',recoveryNote.id);
    if(!uncertain&&onManual)action(controls(recovery),'Изменить уровни вручную',onManual);
    if(!preserveFocus){
     recovery.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
