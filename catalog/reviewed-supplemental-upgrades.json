@@ -172,5 +172,17 @@
     "fromSha256": "d4ea7d30f4f09eee32c40bd747e4c3272477b52e31fd85558d61b832be507a04",
     "toSha256": "bae62bfb334b486996dcff2c5b9bb48889440253a9cf9dc46a527ada0ae16740",
     "reason": "Sage Advice v2.7 page 9: distinguish the feat use from a spell prepared for Wizard spell slots"
+  },
+  {
+    "id": "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+    "fromSha256": "ebcdac33267f6bca8b43aa25bf4fe38dfe7b8502b44add1739e922e642a2a5f1",
+    "toSha256": "1969d51d4bc3f5fe71d6117d170572868d5eab5dd9ed9a76ac8a9d586661b140",
+    "reason": "Preserve the reviewed 2014 infusion reference while clarifying class limits, attunement and ending conditions"
+  },
+  {
+    "id": "legacy:2014:mechanic:artificer-tasha-known-and-active-infusions",
+    "fromSha256": "a5a172ceded38b29245df2f035b424c450b29af522c42c40927c0d8850157913",
+    "toSha256": "1969d51d4bc3f5fe71d6117d170572868d5eab5dd9ed9a76ac8a9d586661b140",
+    "reason": "Preserve the reviewed 2014 infusion reference while clarifying class limits, attunement and ending conditions"
   }
 ]

@@ -15,7 +15,7 @@ const [index] = validateCatalog(pack);
 const basics = read('legacy-2014-tasha-artificer-basics.json');
 const batch = 'tasha-infusion-index-link';
 const [before] = validateCatalog(read('history/2026-12-12/' + batch + '-prior.json'));
-const after = validateCatalog(basics).find(entry => entry.id === before.id);
+const [after] = validateCatalog(read('history/2026-12-17/tasha-infusion-lifecycle-prior.json'));
 const targets = new Map(reviewedSupplementalReferences().map(entry => [entry.id, entry]));
 const tiers = [
   [2, 'returning-weapon', 'armor-of-magical-strength', 'replicate-magic-item-level-two', 'repeating-shot',
