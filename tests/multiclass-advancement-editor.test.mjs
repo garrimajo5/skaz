@@ -54,6 +54,15 @@ async function goToReview(q){
  await prepareReview(q);
  await q.button('Проверить повышение').onclick();
 }
+test('the first class step keeps focus already moved away during loading',()=>{
+ const q=editorFixture(),doc=q.root.ownerDocument;
+ const close=doc.createElement('button');
+ close.focus();
+ q.mount(q.root,{info:entryShape,transport:{},onStep(){},isCurrent:()=>true,
+  focusInitialStep:false,onStepFocus(){assert.fail('Do not reveal an unfocused heading');}});
+ assert.ok(q.button('Далее →'));
+ assert.equal(doc.activeElement,close);
+});
 test('Back from hits focuses the selected class without reopening or writing its plan',async()=>{
  const q=editorFixture(),reads=[],returned=[];
  const doc=q.root.ownerDocument;

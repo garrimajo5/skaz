@@ -105,7 +105,7 @@ const SkazClassAdvancementShell=(()=>{
     if(closed){releaseSession?.();refreshClosedSheet();}
    }
   }
-  function showMulticlass(info){
+  function showMulticlass(info,focusInitialStep=true){
    if(editor?.pending||closed)return;
    editor?.destroy();
    const host=document.createElement('div');
@@ -144,6 +144,7 @@ const SkazClassAdvancementShell=(()=>{
      root.replaceChildren(status,pendingStatus,steps);
      void loadClasses(true);
     },
+    focusInitialStep,
     onStepFocus:()=>revealWorkspaceDialogControl({advancementStep:true}),
     onWriteSettled:SkazPrivateExit.dismissSettled,
     onAccepted:(result,kind)=>{
@@ -170,7 +171,7 @@ const SkazClassAdvancementShell=(()=>{
     retryClasses?.remove();
     retryClasses=null;
     if(!singleOnly&&info.multiclass&&(info.automaticRestriction||info.multiclass.rows.length)){
-     showMulticlass(info);
+     showMulticlass(info,wantsFocus(origin));
      return;
     }
     const manual=profileAction('Изменить уровни вручную',()=>SkazCharacterSheet.edit({focusLevel:true}));
@@ -353,7 +354,7 @@ const SkazClassAdvancementShell=(()=>{
      retryClasses.type='button';
      retryClasses.textContent='Повторить загрузку классов';
      retryClasses.setAttribute('aria-label',retryClasses.textContent);
-     retryClasses.onclick=loadClasses;
+     retryClasses.onclick=()=>loadClasses(singleOnly);
      root.append(retryClasses);
     }
     if(wantsFocus(origin))retryClasses.focus?.();

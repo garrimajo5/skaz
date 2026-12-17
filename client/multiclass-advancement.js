@@ -164,7 +164,7 @@ const SkazMulticlassAdvancement=(()=>{
   }
   return total===level?suggested:null;
  }
- function mount(root,{info,transport,onStep,onManual,onSingle,onAccepted,onPlanError,onWriteSettled=()=>{},onStepFocus=()=>{},isCurrent}){
+ function mount(root,{info,transport,onStep,onManual,onSingle,onAccepted,onPlanError,onWriteSettled=()=>{},onStepFocus=()=>{},focusInitialStep=true,isCurrent}){
   const classListViewport=root.closest('#dialog-content');
   let current=info,step=null,closed=false,busy=false,pending=null,unconfirmed=false;
   let target=null,plan=null,draft=null,checked=null,reviewedSelection=null,clearPlanError=null,recoveryNote=null;
@@ -229,6 +229,7 @@ const SkazMulticlassAdvancement=(()=>{
    return node;
   };
   function render(next,refreshFocus=null){
+   const initialStep=step===null;
    const samePage=step===next;
    const returningToClass=step==='changes'&&next==='class'&&target;
    if(!samePage)dismissPlanError();
@@ -241,7 +242,7 @@ const SkazMulticlassAdvancement=(()=>{
    onStep(step,current.level);
    clearBody();
    const title={class:renderClass,changes:renderChanges,spells:renderSpells,abilities:renderAbilities,review:renderReview}[next]();
-   if(!alive()||refreshFocus&&!restoring&&!activeHere)return;
+   if(!alive()||initialStep&&!focusInitialStep||refreshFocus&&!restoring&&!activeHere)return;
    const selected=returningToClass&&body.querySelector('.advancement-class-choice input:checked:not(:disabled)');
    if(selected){
     selected.focus({preventScroll:true});
