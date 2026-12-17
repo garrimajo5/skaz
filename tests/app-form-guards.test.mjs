@@ -1166,6 +1166,28 @@ test('the character screen exposes all nine blocks and Magic is a separate route
  assert.equal(h.writes.length,0);
 });
 
+test('character section commands keep a focused heading clear of the pinned toolbar',()=>{
+ const h=harness();
+ h.run('SkazStorage.advancementScope=()=>({}); render()');
+ const hero=h.get('#main').innerHTML;
+ assert.match(hero,/class="hero-toolbar"[^>]*>[\s\S]*data-hero-section="backstory"[\s\S]*id="advance-class"[\s\S]*class="hero-biography"/);
+ const field=h.get('#hero-backstory-heading'),toolbar=h.get('#main .hero-toolbar');
+ const calls=[];
+ let top=52;
+ field.focus=options=>calls.push(['focus',options.preventScroll]);
+ field.scrollIntoView=options=>calls.push(['scroll',options.block]);
+ field.getBoundingClientRect=()=>({top});
+ toolbar.getBoundingClientRect=()=>({bottom:117});
+ h.run('window.scrollBy=options=>globalThis.recordHeroScroll(options.top)');
+ h.run('globalThis.heroScrolls=[]; globalThis.recordHeroScroll=value=>heroScrolls.push(value)');
+ h.click('hero-jump-backstory',{heroSection:'backstory'});
+ top=148;
+ h.click('hero-jump-backstory',{heroSection:'backstory'});
+ assert.deepEqual(calls,[['focus',true],['scroll','start'],['focus',true],['scroll','start']]);
+ assert.deepEqual(JSON.parse(h.run('JSON.stringify(heroScrolls)')),[-73]);
+ assert.equal(h.writes.length,0);
+});
+
 test('the offline demo still renders its title and spell controls directly',()=>{
  const h=harness({hash:'#spells',protocol:'file:'});
  const html=h.get('#main').innerHTML;

@@ -665,7 +665,10 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  const enteringCharacterTabs=shortCharacterLandscape?.matches&&(page==='hero'||page==='spells')&&!main.querySelector('.profile-sections');
  SkazSpellbook.captureFilters(main);
  SkazPlay.captureSpellScopeScroll(main);
- const sectionFocus=document.activeElement?.closest?.('.profile-sections button[id]');
+ const sectionNav=mountedPreparation?.page===page&&mountedPreparation.context===SkazStorage.contextKey()
+  ?main.querySelector('.hero-toolbar .profile-sections'):null;
+ const sectionFocus=sectionNav?.contains(document.activeElement)?document.activeElement:null;
+ const sectionScroll=sectionNav?.scrollLeft;
  const biographyField=page==='hero'&&document.activeElement?.matches?.('textarea[id^=hero-bio-input-]')?document.activeElement:null;
  const privateRouteFocus=document.body.dataset.page===page
   ?document.activeElement?.closest?.('#main [data-private-route-focus]'):null;
@@ -777,8 +780,12 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  $('#pending-count').textContent=Number.isInteger(pendingCount)&&pendingCount>0?String(pendingCount):'';
  $('#pending-count').hidden=!(Number.isInteger(pendingCount)&&pendingCount>0);
  SkazStorage.decorate?.();
- if(sectionFocus){
-  $$('.profile-sections a').find(link=>link.hash===sectionFocus.hash)?.focus({preventScroll:true});
+ if(sectionNav&&!sectionNav.isConnected){
+  const replacement=main.querySelector('.hero-toolbar .profile-sections');
+  if(replacement){
+   replacement.scrollLeft=sectionScroll;
+   if(sectionFocus&&document.activeElement===document.body)document.getElementById(sectionFocus.id)?.focus({preventScroll:true});
+  }
  }
  if(privateRouteFocus&&!privateRouteFocus.isConnected&&document.activeElement===document.body)focusPrivateRouteHeading();
  if(actionFocus&&!actionFocus.isConnected&&document.activeElement===document.body){
@@ -1115,6 +1122,13 @@ function revealWorkspaceDialogTrigger(target,workspaceAction){
  if(target.id==='advance-class')revealAboveWorkspaceDock(target);
  else revealPlayDialogTrigger(target);
 }
+function revealBelowHeroToolbar(target){
+ const toolbar=$('#main .hero-toolbar');
+ if(!toolbar)return;
+ const top=target.getBoundingClientRect().top;
+ const edge=toolbar.getBoundingClientRect().bottom+8;
+ if(top<edge)window.scrollBy({top:Math.floor(top-edge),behavior:'instant'});
+}
 function revealBelowFixedCrest(target){
  const brand=$('#sync-status');
  if(getComputedStyle(brand).position!=='fixed')return;
@@ -1138,7 +1152,7 @@ function revealDeferredCrest(){
 }
 function closeModal(){if(typeof SkazCampaign==='undefined'||SkazCampaign.allowClose())$('#dialog').close()}
 const campaignNoticeControls='.campaign-sections button, #campaign-people-actions button, #campaign-search :is(input, select, button)';
-const characterNoticeControls='.profile-sections a, .workspace-actions button';
+const characterNoticeControls='.profile-sections a, .hero-toolbar button, .workspace-actions button';
 const consumablesFocusSelector='#play-consumables-title, #play-prepare-inventory, [data-play-charges]';
 const workspaceNoticeControls={
  play:'.play-battle-controls button:not([hidden]), .play-combat-bar, .quick-tools[open] .quick-tools-panel, .play-actor-tools button:not([hidden]), .play-actions button, :is('+consumablesFocusSelector+'):focus',
@@ -1613,7 +1627,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
   if(target){
    target.focus({preventScroll:true});
    target.scrollIntoView({block:'start',behavior:'instant'});
-   revealBelowFixedCrest(target);
+   revealBelowHeroToolbar(target);
   }
   return;
  }
@@ -1903,6 +1917,9 @@ function restoreWorkspaceResizeFocus(){
  (matchingCurrent||matchingDestination||compactMap)?.focus({preventScroll:true});
 }
 document.addEventListener('focusin',rememberWorkspaceResizeFocus);
+$('#main')?.addEventListener('focusin',event=>{
+ if(page==='hero'&&event.target.matches?.('.hero-biography :is(button, textarea)'))revealBelowHeroToolbar(event.target);
+});
 document.addEventListener('focusout',clearWorkspaceResizeFocus);
 function syncPlayReadingOrder(){
  if(page!=='play')return;
