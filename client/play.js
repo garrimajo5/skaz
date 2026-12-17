@@ -1126,7 +1126,11 @@ const SkazPlay = (()=>{
   }
   if(b.dataset.playCharges){
    const item=items.find(x=>x.catalogId===b.dataset.playCharges);
-   if(item){go('inventory');SkazStorage.editCharges(item);}
+   if(item){
+    go('inventory');
+    SkazStorage.editCharges(item,{focusReturn:document.getElementById('inventory-page')});
+    void SkazStorage.inventory({preserveDialog:true,retain:true});
+   }
    return;
   }
   if(b.dataset.playSpend){const item=items.find(x=>x.catalogId===b.dataset.playSpend);if(!item)return;try{await SkazStorage.spendInventoryOne(item,key);toast('Списан 1 предмет');}catch(error){toast(error.message);}}
