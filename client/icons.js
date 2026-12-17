@@ -39,6 +39,7 @@ const SkazIcons=(()=>{
  shapes.refresh='<path d="M20 7a9 9 0 1 0 1 8M20 2v6h-6"/>';
  shapes.close='<path d="m6 6 12 12M18 6 6 18"/>';
  shapes.more='<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>';
+ shapes.edit='<path d="M4 20h4L20 8l-4-4L4 16v4zM14 6l4 4"/>';
  shapes.saved='<path d="m4 12 5 5L20 6"/>';
  shapes.pending='<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>';
  shapes.warning='<path d="m12 2 10 19H2zM12 8v5M12 17h.01"/>';

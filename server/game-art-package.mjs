@@ -7,7 +7,7 @@ const fail=message=>{throw new AppError(422,message);};
 export const gameArtPackageMaxBytes=64*1024*1024;
 export function validateGameArtPackage(value){
  const keys=['app','schemaVersion','ruleset','game','personalArt'];
- if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length!==keys.length||keys.some(k=>!Object.hasOwn(value,k))||value.app!=='skaz-game-with-art'||![1,2,3,4,5].includes(value.schemaVersion)||value.ruleset!=='5e-2014')fail('Нужен пакет игры с личными изображениями СКАЗ v1–v5.');
+ if(!value||typeof value!=='object'||Array.isArray(value)||Object.keys(value).length!==keys.length||keys.some(k=>!Object.hasOwn(value,k))||value.app!=='skaz-game-with-art'||![1,2,3,4,5,6].includes(value.schemaVersion)||value.ruleset!=='5e-2014')fail('Нужен пакет игры с личными изображениями СКАЗ v1–v6.');
  if(value.game?.schemaVersion!==value.schemaVersion+11)fail('Версия игры не соответствует версии пакета изображений.');
  if(Buffer.byteLength(JSON.stringify(value))>gameArtPackageMaxBytes)fail('Слишком большой пакет игры с изображениями.');
  const game=validateTransfer(value.game),art=validatePersonalArtTransfer(value.personalArt),ids=new Set(game.entries.map(e=>e.id));

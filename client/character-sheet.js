@@ -69,14 +69,14 @@ function validateCasting(value){
   return '<button id="play-checks" class="play-abilities" aria-label="Открыть проверки и навыки">'+Object.entries(abilities).map(([id,fact])=>'<span>'+abilityNames[id]+' <b>'+signed(fact.modifier)+'</b>'+saveMark(fact.proficient)+'</span>').join('')+'</button>';
  }
 
- function overview(stats,sheet,granted,note){
+ function overview(stats,sheet,granted,note,{showMagic=true}={}){
   const {proficiency,abilities}=abilityFacts(stats,sheet,granted);
-  const cast=spellStats(stats,sheet);
+  const cast=showMagic?spellStats(stats,sheet):null;
   const vitals=[
    ['КД',stats.armorClass],['Инициатива',signed(stats.initiative)],['Скорость',stats.speed+' <small>фт</small>'],
    ['Мастерство',proficiency===null?'—':signed(proficiency)]
   ];
-  return `<div class="hero-metrics">
+  return `<div class="hero-metrics"${cast?'' : ' data-no-magic'}>
    <section class="panel hero-vitals-panel" aria-label="Боевые показатели">
     <h2>Бой и подвижность</h2>
     <dl class="hero-vitals-list">${vitals.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>
@@ -138,7 +138,18 @@ function validateCasting(value){
   const awaitingConfirmation=pending.length?' data-resource-pending':'';
   return '<div class="resource-group"'+groupKey+exhausted+awaitingConfirmation+'><strong class="tracker-heading">'+copy+' <span class="tracker-balance"><span class="tracker-current" style="--tracker-digits:'+String(max).length+'">'+current+'</span> <small class="tracker-maximum">/ '+max+'</small></span></strong><small class="tracker-hint">Заливка — доступно<br>Нажми — потратить или вернуть</small><div class="resource-dots">'+(max||current||numeric?dots:'<span class="small">Максимум 0</span>')+restore+'</div></div>';
  }
- function controls(){const sheet=SkazStorage.sheet();if(!sheet)return '';const context=esc(SkazStorage.snapshotKey()),allowed=SkazStorage.canResource?.()??SkazStorage.editable();return (SkazStorage.unlimitedResources?.()||[]).map(r=>'<div class="resource-group" data-resource-key="unlimited:'+esc(r.resourceId)+'"><strong>'+esc(r.name)+' <span aria-label="Неограниченно">∞</span></strong><small>Число применений не ограничено. Эффекты учитываются вручную.</small></div>').join('')+sheet.counters.map(c=>tracker({key:c.id,name:c.name,label:'Ресурс '+c.name,current:c.current,max:c.max,shape:SkazStorage.isSpellSlotCounter?.(c.id)?'circle':'diamond',allowed,pending:SkazStorage.pendingResourceIndices?.({kind:'counter',counterId:c.id})||[],attributes:delta=>'data-sheet-context="'+context+'" data-counter-id="'+esc(c.id)+'" data-counter-delta="'+delta+'"'})).join('');}
+ function controls({slotsOnly=false}={}){
+  const sheet=SkazStorage.sheet();
+  if(!sheet)return '';
+  const context=esc(SkazStorage.snapshotKey()),allowed=SkazStorage.canResource?.()??SkazStorage.editable();
+  const counters=slotsOnly?sheet.counters.filter(c=>SkazStorage.isSpellSlotCounter?.(c.id)):sheet.counters;
+  const unlimited=slotsOnly?[]:SkazStorage.unlimitedResources?.()||[];
+  return unlimited.map(r=>'<div class="resource-group" data-resource-key="unlimited:'+esc(r.resourceId)+'"><strong>'+esc(r.name)+' <span aria-label="Неограниченно">∞</span></strong><small>Число применений не ограничено. Эффекты учитываются вручную.</small></div>').join('')
+   +counters.map(c=>tracker({key:c.id,name:c.name,label:'Ресурс '+c.name,current:c.current,max:c.max,
+    shape:SkazStorage.isSpellSlotCounter?.(c.id)?'circle':'diamond',allowed,
+    pending:SkazStorage.pendingResourceIndices?.({kind:'counter',counterId:c.id})||[],
+    attributes:delta=>'data-sheet-context="'+context+'" data-counter-id="'+esc(c.id)+'" data-counter-delta="'+delta+'"'})).join('');
+ }
  let gesture=null,suppressed=null,bound=false;
  function suppressTrackerClick(event){const b=event.target.closest('button');return Boolean(event.isTrusted&&event.detail!==0&&suppressed&&Date.now()<suppressed.until&&b&&(b===suppressed.button||b.dataset.tracker&&(b.dataset.resource||b.dataset.counterId)===suppressed.resource));}
  function bindTrackerGestures(){if(bound)return;bound=true;
@@ -147,32 +158,22 @@ function validateCasting(value){
   document.addEventListener('pointercancel',()=>{gesture=null;});
   document.addEventListener('pointerup',event=>{const g=gesture;gesture=null;if(!g||g.id!==event.pointerId||Date.now()-g.at<500||g.context!==SkazStorage.snapshotKey()||!g.button.isConnected||event.target.closest('button')!==g.button)return;event.preventDefault();suppressed={button:g.button,resource:g.button.dataset.resource||g.button.dataset.counterId,until:Date.now()+1000};const key=g.button.dataset.counterId?'counterDelta':'delta',before=g.button.dataset[key];g.button.dataset[key]='1';try{g.button.click();}finally{g.button.dataset[key]=before;}});
  }
- function view(sheet){
-  const unlimited=SkazStorage.unlimitedResources?.()??[];
-  const items=sheet.counters.map(counter=>`<div><dt>${esc(counter.name)}</dt><dd data-sheet-summary-balance="${esc(counter.id)}"></dd></div>`);
-  for(const resource of unlimited)items.push(`<div><dt>${esc(resource.name)}</dt><dd><span aria-label="Неограниченно">∞</span></dd></div>`);
-  return `<section class="panel own-sheet">
-   <div class="panel-title"><h2>Ресурсы и счётчики</h2><button type="button" id="edit-sheet-resources">Изменить</button></div>
-   <p class="small">Остатки меняются в быстром доступе.</p>
-   ${items.length?`<dl class="sheet-resource-list">${items.join('')}</dl>`:'<p>Счётчики пока не добавлены.</p>'}
-  </section>`;
- }
- function refreshBalances(root,sheet){
-  const list=root.querySelector('.sheet-resource-list');
-  if(!list||!sheet)return;
-  const counters=new Map(sheet.counters.map(counter=>[counter.id,counter]));
-  for(const value of list.querySelectorAll('[data-sheet-summary-balance]')){
-   const counter=counters.get(value.dataset.sheetSummaryBalance);
-   if(!counter)continue;
-   const balance=counter.current+' / '+counter.max;
-   if(value.textContent!==balance)value.textContent=balance;
-  }
- }
- function edit({focusLevel=false,focusClass=false}={}){
+ function edit({focusLevel=false,focusClass=false,section=null}={}){
   if(SkazStorage.profileEditorsAvailable?.()===false)return toast('Редакторы профиля временно отключены для восстановления.');
   if(!SkazStorage.editable()||location.protocol==='file:')return toast('Ручной класс доступен после подключения с правом изменения листа');
   const original=SkazStorage.sheet(),key=SkazStorage.snapshotKey();let busy=false;
-  const canRestoreDemo=Boolean(original)&&!focusLevel;
+  if(!original&&section==='counters')section=null;
+  const canRestoreDemo=Boolean(original)&&!focusLevel&&!section;
+  const editIdentity=!section||section==='class';
+  const editMagic=!section||section==='magic';
+  const editCounters=section!=='class';
+  const titles={class:'Класс персонажа',magic:'Настройки магии',counters:'Ручные счётчики'};
+  function counterEditable(counter){
+   if(!section)return true;
+   if(SkazStorage.isBoundClassCounter?.(counter.id))return false;
+   const slot=SkazStorage.isSpellSlotCounter?.(counter.id);
+   return section==='magic'?slot:section==='counters'&&!slot;
+  }
   const routeScope=focusLevel||focusClass?' data-close-on-route-change':'';
   const openedRoute=typeof routeVersion==='number'?routeVersion:null;
   const viewCurrent=(selector,element)=>!routeScope||((openedRoute===null||openedRoute===routeVersion)&&
@@ -184,16 +185,16 @@ function validateCasting(value){
    if(!current())return changed();
    const fieldsSelector='#sheet-form .entity-fields';
    const previousScroll=focusSelector?$(fieldsSelector)?.scrollTop:null;
-   modal(`<h2 id="sheet-editor-title">Свой класс и ресурсы</h2><p>${esc(state.profile.name)} · D&D 2014. Названия и значения задаются вручную.</p><p id="sheet-draft-status" class="small" role="status">Ввод формы сохраняется только в этом браузере.</p><form id="sheet-form" data-fit-dialog-viewport${routeScope}><div class="entity-fields"><label for="sheet-ancestry">Происхождение<input id="sheet-ancestry" maxlength="80" value="${esc(values.ancestry)}"></label><label for="sheet-class">Класс или сочетание классов<input id="sheet-class" maxlength="80" required value="${esc(values.className)}"></label><label for="sheet-subclass">Подкласс или уточнение<input id="sheet-subclass" maxlength="80" value="${esc(values.subclass)}"></label><label for="sheet-level">Общий уровень<input id="sheet-level" type="number" min="1" max="9007199254740991" step="1" required value="${esc(values.level)}"></label><fieldset><legend>Владение спасбросками</legend>${Object.entries(abilityNames).map(([id,name])=>`<label class="save-choice"><input type="checkbox" data-save-prof="${id}" ${values.saveProficiencies?.includes(id)?'checked':''}>${name}</label>`).join('')}</fieldset><h3>Заклинания</h3><label for="sheet-learning">Как выбираются заклинания<select id="sheet-learning" aria-label="Как выбираются заклинания">${[['','Не задано'],['known','Известные'],['prepared','Подготавливаемые'],['spellbook','Книга волшебника']].map(([id,label])=>`<option value="${id}" ${(values.spellLearning||'')===id?'selected':''}>${label}</option>`).join('')}</select></label><p>Выбор меняет список и подписи, не назначает лимиты и не переписывает старые отметки.</p><label for="sheet-casting">Заклинательная характеристика<select id="sheet-casting">${[['','Нет / не задана'],['int','Интеллект'],['wis','Мудрость'],['cha','Харизма']].map(([id,name])=>`<option value="${id}" ${(values.spellcasting?.ability||'')===id?'selected':''}>${name}</option>`).join('')}</select></label><p>Мастерство считается от общего уровня. Для разных заклинательных классов выбери характеристику нужного набора заклинаний. Пустая поправка возвращает расчёт по формуле.</p><label for="sheet-dc">Итоговая СЛ вручную<input id="sheet-dc" type="number" min="0" max="100" step="1" value="${esc(values.spellcasting?.dcOverride??'')}"></label><label for="sheet-attack">Итоговая атака заклинанием вручную<input id="sheet-attack" type="number" min="-20" max="40" step="1" value="${esc(values.spellcasting?.attackOverride??'')}"></label><h3>Счётчики</h3><p>Например, «Ячейки 9 круга» или «Второе дыхание». Максимумы и восстановление определяй по правилам своего класса.</p>${values.counters.map((c,i)=>`<fieldset class="sheet-counter"><legend>Счётчик ${i+1}</legend><label for="counter-name-${i}">Название<input id="counter-name-${i}" maxlength="80" required value="${esc(c.name)}"></label><div class="resource-fields"><label for="counter-current-${i}">Осталось<input id="counter-current-${i}" type="number" min="0" max="9999" step="1" required value="${esc(c.current)}"></label><label for="counter-max-${i}">Максимум<input id="counter-max-${i}" type="number" min="0" max="9999" step="1" required value="${esc(c.max)}"></label></div><button type="button" id="counter-remove-${i}">Убрать счётчик</button></fieldset>`).join('')}<button type="button" id="counter-add" ${values.counters.length>=20?'disabled':''}>Добавить счётчик</button><p>Хиты, золото, инвентарь и характеристики сохранятся. Проверь их в редакторах «Ресурсы» и «Характеристики».${canRestoreDemo?' При возврате к барду 5 уровня вернутся его прежние ячейки и вдохновение.':''}${focusLevel?'':' Демо-действия барда и его автоматический отдых отключаются.'} Черновик не отправляется на сервер до подтверждения.</p></div><div class="dialog-actions"><button type="submit" class="primary">Проверить лист</button>${canRestoreDemo?'<button type="button" id="sheet-template">Вернуть барда 5 уровня</button>':''}</div></form>`,{retainView:Boolean(focusSelector),revealFocusOnResize:true});
+   modal(`<h2 id="sheet-editor-title">${titles[section]||'Свой класс и ресурсы'}</h2><p>${esc(state.profile.name)} · D&D 2014. Названия и значения задаются вручную.</p><p id="sheet-draft-status" class="small" role="status">Ввод формы сохраняется только в этом браузере.</p><form id="sheet-form" data-fit-dialog-viewport${routeScope}><div class="entity-fields"><div ${editIdentity?'' : 'hidden'}><label for="sheet-ancestry">Происхождение<input id="sheet-ancestry" maxlength="80" value="${esc(values.ancestry)}"></label><label for="sheet-class">Класс или сочетание классов<input id="sheet-class" maxlength="80" required value="${esc(values.className)}"></label><label for="sheet-subclass">Подкласс или уточнение<input id="sheet-subclass" maxlength="80" value="${esc(values.subclass)}"></label><label for="sheet-level">Общий уровень<input id="sheet-level" type="number" min="1" max="9007199254740991" step="1" required value="${esc(values.level)}"></label><fieldset><legend>Владение спасбросками</legend>${Object.entries(abilityNames).map(([id,name])=>`<label class="save-choice"><input type="checkbox" data-save-prof="${id}" ${values.saveProficiencies?.includes(id)?'checked':''}>${name}</label>`).join('')}</fieldset></div><div ${editMagic?'' : 'hidden'}><h3>Заклинания</h3><label for="sheet-learning">Как выбираются заклинания<select id="sheet-learning" aria-label="Как выбираются заклинания">${[['','Не задано'],['known','Известные'],['prepared','Подготавливаемые'],['spellbook','Книга волшебника']].map(([id,label])=>`<option value="${id}" ${(values.spellLearning||'')===id?'selected':''}>${label}</option>`).join('')}</select></label><p>Выбор меняет список и подписи, не назначает лимиты и не переписывает старые отметки.</p><label for="sheet-casting">Заклинательная характеристика<select id="sheet-casting">${[['','Нет / не задана'],['int','Интеллект'],['wis','Мудрость'],['cha','Харизма']].map(([id,name])=>`<option value="${id}" ${(values.spellcasting?.ability||'')===id?'selected':''}>${name}</option>`).join('')}</select></label><p>Мастерство считается от общего уровня. Для разных заклинательных классов выбери характеристику нужного набора заклинаний. Пустая поправка возвращает расчёт по формуле.</p><label for="sheet-dc">Итоговая СЛ вручную<input id="sheet-dc" type="number" min="0" max="100" step="1" value="${esc(values.spellcasting?.dcOverride??'')}"></label><label for="sheet-attack">Итоговая атака заклинанием вручную<input id="sheet-attack" type="number" min="-20" max="40" step="1" value="${esc(values.spellcasting?.attackOverride??'')}"></label></div><div ${editCounters?'' : 'hidden'}><h3>Счётчики</h3><p>${section==='counters'?'Добавь собственный счётчик. Заряды, которые уже рассчитаны классом, показаны в Быстром доступе отдельно.':section==='magic'?'Максимум связанных ячеек определяется классом. Остаток меняется кнопками в Магии.':'Максимумы и восстановление определяй по правилам своего класса.'}</p>${values.counters.map((c,i)=>`<fieldset class="sheet-counter" ${counterEditable(c)?'' : 'hidden'}><legend>Счётчик ${i+1}</legend><label for="counter-name-${i}">Название<input id="counter-name-${i}" maxlength="80" required value="${esc(c.name)}"></label><div class="resource-fields"><label for="counter-current-${i}">Осталось<input id="counter-current-${i}" type="number" min="0" max="9999" step="1" required value="${esc(c.current)}"></label><label for="counter-max-${i}">Максимум<input id="counter-max-${i}" type="number" min="0" max="9999" step="1" required value="${esc(c.max)}"></label></div><button type="button" id="counter-remove-${i}">Убрать счётчик</button></fieldset>`).join('')}<button type="button" id="counter-add" ${values.counters.length>=20?'disabled':''}>Добавить счётчик</button><p>Хиты, золото, инвентарь и характеристики сохранятся. Проверь их в редакторах «Ресурсы» и «Характеристики».${canRestoreDemo?' При возврате к барду 5 уровня вернутся его прежние ячейки и вдохновение.':''}${focusLevel?'':' Демо-действия барда и его автоматический отдых отключаются.'} Черновик не отправляется на сервер до подтверждения.</p></div><div class="dialog-actions"><button type="submit" class="primary">Проверить лист</button>${canRestoreDemo?'<button type="button" id="sheet-template">Вернуть барда 5 уровня</button>':''}</div></form>`,{retainView:Boolean(focusSelector),revealFocusOnResize:true});
    const form=$('#sheet-form');
    const formCurrent=()=>viewCurrent('#sheet-form',form);
    const castingFields=()=>{for(const id of ['#sheet-dc','#sheet-attack'])$(id).disabled=!$('#sheet-casting').value;};$('#sheet-casting').onchange=()=>{if(formCurrent())castingFields();};castingFields();
    const readRaw=()=>({...('ruleAcknowledgements' in values?{ruleAcknowledgements:values.ruleAcknowledgements}:{}),ruleset:'5e-2014',spellLearning:$('#sheet-learning').value||null,ancestry:$('#sheet-ancestry').value,className:$('#sheet-class').value,subclass:$('#sheet-subclass').value,level:$('#sheet-level').value,saveProficiencies:Object.keys(abilityNames).filter(id=>$('[data-save-prof="'+id+'"]').checked),spellcasting:$('#sheet-casting').value?{ability:$('#sheet-casting').value,dcOverride:$('#sheet-dc').value,attackOverride:$('#sheet-attack').value}:null,counters:values.counters.map((c,i)=>({id:c.id,name:$('#counter-name-'+i).value,current:$('#counter-current-'+i).value,max:$('#counter-max-'+i).value}))});
-   let restored=null;const draft=SkazStorage.sheetDraft(readRaw,raw=>{restored=raw;});if(restore&&restored)return show(restored,{restore:false});if(persist)draft.save();
+   let restored=null;const draft=SkazStorage.sheetDraft(readRaw,raw=>{restored=raw;},section??undefined);if(restore&&restored)return show(restored,{restore:false});if(persist)draft.save();
    $('#counter-add').onclick=()=>{
     if(!formCurrent())return;
     if(!current())return changed();
-    if(values.counters.length>=20)return;
+    if(values.counters.length>=20||section==='magic')return;
     const next=readRaw();
     next.counters.push({id:crypto.randomUUID(),name:'',current:'0',max:'0'});
     show(next,{restore:false,persist:true,focusSelector:'#counter-name-'+(next.counters.length-1)});
@@ -202,6 +203,7 @@ function validateCasting(value){
     $('#counter-remove-'+i).onclick=()=>{
      if(!formCurrent())return;
      if(!current())return changed();
+     if(!counterEditable(c))return;
      const next=readRaw();
      next.counters.splice(i,1);
      const focusSelector=i<next.counters.length?'#counter-remove-'+i:'#counter-add';
@@ -306,5 +308,5 @@ function validateCasting(value){
   if(focusClass)document.getElementById('sheet-class')?.focus();
   else if(focusLevel)$('#sheet-level')?.focus();
  }
- return {validate,validDraft,edit,view,refreshBalances,controls,spellStats,spellTiles,abilityFacts,abilityRow,overview,checks,tracker,bindTrackerGestures,suppressTrackerClick};
+ return {validate,validDraft,edit,controls,spellStats,spellTiles,abilityFacts,abilityRow,overview,checks,tracker,bindTrackerGestures,suppressTrackerClick};
 })();

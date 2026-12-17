@@ -440,7 +440,7 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
  }
  if(!hasExactFields(file,['app','schemaVersion','game','classGraph'])
    ||file.app!==multiclassTransferApp
-   ||![1,2,3,4,5,6,7].includes(file.schemaVersion)||file.game?.schemaVersion!==16)throw new Error('Unsupported multiclass transfer draft');
+   ||![1,2,3,4,5,6,7].includes(file.schemaVersion)||![16,17].includes(file.game?.schemaVersion))throw new Error('Unsupported multiclass transfer draft');
  const {classGraph}=file;
  const includesSubclasses=file.schemaVersion===2||file.schemaVersion>=3&&Object.hasOwn(classGraph??{},'subclasses');
  const includesBindings=file.schemaVersion===4||file.schemaVersion>=5&&Object.hasOwn(classGraph??{},'slotBindings');

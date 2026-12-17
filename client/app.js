@@ -38,9 +38,9 @@ function restoreDemoResources(rest) {
   else state.inspiration=max;
  }
 }
-function resourceControls(level){
- if(SkazStorage.sheet?.())return level===undefined?'<section class="resource-controls" aria-label="Ручные ресурсы">'+SkazCharacterSheet.controls()+'</section>':'';
- const groups=demoResources.filter(r=>level===undefined||r.key==='slot'+level).map(r=>SkazCharacterSheet.tracker({
+function resourceControls(filter){
+ if(SkazStorage.sheet?.())return typeof filter==='number'?'':'<section class="resource-controls" aria-label="Ресурсы">'+SkazCharacterSheet.controls({slotsOnly:filter===true})+'</section>';
+ const groups=demoResources.filter(r=>filter===true?r.resource.kind==='slot':filter===undefined||r.key==='slot'+filter).map(r=>SkazCharacterSheet.tracker({
   key:r.key,name:r.title,label:r.label,current:r.resource.kind==='slot'?state.slots[r.resource.level]:state.inspiration,
   max:r.max,shape:r.shape,recoveryLabel:SkazPlayPresentation.resourceRecovery(r.recovery),
   allowed:SkazStorage.canResource?.()??SkazStorage.editable(),pending:SkazStorage.pendingResourceIndices?.(r.resource)||[],
@@ -48,49 +48,117 @@ function resourceControls(level){
  })).join('');
  return '<section class="resource-controls" aria-label="Быстрые ресурсы">'+groups+'</section>';
 }
-function profileSections(active){
- return `<nav class="profile-sections" aria-label="Разделы персонажа">
-   <a href="#hero"${active==='hero'?' aria-current="page"':''}>Лист</a>
-   <a href="#spells"${active==='spells'?' aria-current="page"':''}>Магия</a>
- </nav>`;
+const biographyDrafts=new Map();
+let biographyScope=null;
+function biographyForScope(){
+ const scope=JSON.stringify([SkazStorage.contextKey(),typeof SkazAccount==='undefined'?null:SkazAccount.userId]);
+ if(scope!==biographyScope){
+  biographyDrafts.clear();
+  biographyScope=scope;
+ }
+ return scope;
+}
+function heroSectionNavigation(){
+ const sections=[['stats','Характеристики'],...Object.entries(SkazCharacterBiography.fields)];
+ return '<nav class="profile-sections" aria-label="Блоки персонажа">'+sections.map(([id,label])=>
+  '<button type="button" id="hero-jump-'+id+'" data-hero-section="'+id+'">'+label+'</button>').join('')+'</nav>';
+}
+function biographyButton(id,action,icon,label,disabled=false){
+ return '<button type="button" data-biography-action="'+action+'" data-biography-field="'+id
+  +'" aria-label="'+esc(label)+'" title="'+esc(label)+'"'+(disabled?' disabled':'')
+  +'><span data-ui-icon="'+icon+'"></span></button>';
+}
+function biographySection(id,label){
+ biographyForScope();
+ const draft=biographyDrafts.get(id);
+ const value=SkazStorage.biography?.()?.[id]??'';
+ const allowed=location.protocol!=='file:'&&SkazStorage.can('character')&&SkazStorage.profileEditorsAvailable?.()!==false;
+ const pending=draft?.saving===true;
+ const buttons=draft?biographyButton(id,'save','saved','Сохранить: '+label,!allowed||pending)
+  +biographyButton(id,'cancel','close','Отменить изменения: '+label,pending)
+  :biographyButton(id,'edit','edit','Редактировать: '+label,!allowed);
+ const body=draft?'<textarea id="hero-bio-input-'+id+'" aria-labelledby="hero-'+id+'-heading" rows="4" maxlength="'
+  +SkazCharacterBiography.limit+'"'+(pending?' readonly':'')+'>'+esc(draft.value)+'</textarea>'
+  :'<p class="hero-biography-value'+(value?'':' small')+'">'+esc(value||'Пока не заполнено')+'</p>';
+ return '<section id="hero-block-'+id+'" class="panel hero-biography-block" aria-labelledby="hero-'+id+'-heading">'
+  +'<div class="panel-title hero-block-header"><h2 tabindex="-1" id="hero-'+id+'-heading">'+label+'</h2>'
+  +'<div class="hero-block-actions">'+buttons+'</div></div>'+body+'</section>';
+}
+function replaceBiographySection(id){
+ const current=document.getElementById('hero-block-'+id);
+ if(current)current.outerHTML=biographySection(id,SkazCharacterBiography.fields[id]);
+}
+function restoreBiographyButton(id,action){
+ document.querySelector('#hero-block-'+id+' [data-biography-action="'+action+'"]')?.focus({preventScroll:true});
+}
+async function biographyAction(button){
+ const {biographyField:id,biographyAction:action}=button.dataset;
+ if(page!=='hero'||!Object.hasOwn(SkazCharacterBiography.fields,id)||button.disabled)return;
+ const scope=biographyForScope(),draft=biographyDrafts.get(id);
+ if(action==='edit'){
+  biographyDrafts.set(id,{value:SkazStorage.biography?.()?.[id]??'',saving:false});
+  replaceBiographySection(id);
+  document.getElementById('hero-bio-input-'+id)?.focus();
+  return;
+ }
+ if(!draft||draft.saving)return;
+ if(action==='cancel'){
+  biographyDrafts.delete(id);
+  replaceBiographySection(id);
+  restoreBiographyButton(id,'edit');
+  return;
+ }
+ draft.saving=true;
+ try{
+  const label=SkazCharacterBiography.fields[id];
+  await SkazStorage.saveBiography(id,draft.value);
+  if(scope!==biographyForScope())return;
+  biographyDrafts.delete(id);
+  if(page==='hero'){
+   replaceBiographySection(id);
+   restoreBiographyButton(id,'edit');
+  }
+  toast(label+' · сохранено');
+ }catch(error){
+  if(scope!==biographyForScope())return;
+  draft.saving=false;
+  if(page==='hero'){
+   replaceBiographySection(id);
+   document.getElementById('hero-bio-input-'+id)?.focus({preventScroll:true});
+  }
+  toast(error.message,undefined,{error:true});
+ }
 }
 function hero(){return renderPreparation(heroView());}
 function heroView(){
  const sheet=SkazStorage.sheet?.(),stats=SkazStorage.stats();
  const canAdvance=Boolean(SkazStorage.advancementScope?.());
  const advanceLabel=(canAdvance||SkazStorage.advancementAvailable?.())?(sheet?.level>=20?'Умения класса':'Повысить уровень'):null;
- const lineage=sheet?[sheet.ancestry,sheet.subclass].filter(Boolean).join(' · '):'Полуэльф · Коллегия знаний';
- const actions=`${advanceLabel?'<button id="advance-class"'+(canAdvance?'':' disabled')+'>'+advanceLabel+'</button>':''}<button id="edit-sheet" class="secondary">Свой класс</button><button class="secondary" id="edit-profile">Изменить</button><button class="secondary" id="edit-stats">Характеристики</button><button class="secondary" id="edit-resources">Ресурсы</button>`;
- const recoveryNotice=SkazStorage.profileEditorsAvailable?.()===false?'<p class="notice" role="status">Режим восстановления: редакторы характеристик и класса временно отключены. Сохранённый профиль, игра и экспорт доступны.</p>':'';
+ const actions=advanceLabel?'<button id="advance-class"'+(canAdvance?'':' disabled')+'>'+advanceLabel+'</button>':'';
+ const recoveryNotice=SkazStorage.profileEditorsAvailable?.()===false?'<p class="notice" role="status">Режим восстановления: редактирование листа временно отключено. Сохранённый профиль, игра и экспорт доступны.</p>':'';
  const warnings=SkazProfileRules.render(SkazProfileRules.warnings({stats,sheet}),false,{stats,sheet});
- const tagline=state.profile.tagline;
- const identity=lineage||tagline?`<section class="panel hero-identity-card" aria-label="Профиль персонажа">
-  <h2>Образ и происхождение</h2>
-  ${lineage?`<strong>${esc(lineage)}</strong>`:''}
-  ${tagline?`<p>${esc(tagline)}</p>`:''}
- </section>`:'';
- const statsNote=SkazStorage.manualStats?.()?'Ручные характеристики · КД, инициатива и скорость заданы итоговыми значениями':
-  sheet?'Статистики шаблона: настрой их под свой класс':'Характеристики шаблона барда 5 уровня';
- const overview=SkazCharacterSheet.overview(stats,sheet,SkazStorage.classSaveBenefits?.(),statsNote);
+ const statsNote=SkazStorage.manualStats?.()?'КД, инициатива и скорость заданы итоговыми значениями':
+  sheet?'Характеристики шаблона можно изменить под свой класс':'Характеристики шаблона барда 5 уровня';
+ const overview=SkazCharacterSheet.overview(stats,sheet,SkazStorage.classSaveBenefits?.(),statsNote,{showMagic:false});
  const feats=SkazStorage.classFeats?.()||[];
+ const lineage=[sheet?.ancestry,sheet?.subclass,state.profile.tagline].filter(Boolean).map(esc).join(' · ');
  const featRows=feats.map(feat=>{
   const name=esc(feat.name);
   const meta=' · уровень класса '+Number(feat.classLevel)+(feat.agreedWithGm?' · согласовано с мастером':'');
   if(!feat.catalogId)return '<li><strong>'+name+'</strong>'+meta+'</li>';
   return '<li><button type="button" class="text-button" data-feat-reference="'+esc(feat.catalogId)+'" aria-label="Правила черты: '+name+'"><strong>'+name+'</strong><span>'+meta+'</span></button></li>';
  }).join('');
- const lower=`<div class="hero-collection">
-  ${featRows?`<section class="panel hero-feats"><h2>Черты</h2><ul>${featRows}</ul></section>`:''}
-  ${sheet?SkazCharacterSheet.view(sheet):''}
-  <section class="panel hero-inventory">
-   <div class="panel-title"><h2>Инвентарь и кошелёк</h2><button data-page="inventory">Открыть инвентарь <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></div>
-   <div class="hero-gold-row"><span>Кошелёк</span><strong><span data-ui-icon="coin" aria-hidden="true"></span><span id="hero-inventory-balance"></span></strong></div>
-   <p class="small">Расходники и предметы с зарядами — в начале списка.</p>
-  </section>
- </div>`;
- const examples=`<div class="two-col hero-demo-panels">${sheet?'':`<section class="panel demo-example"><div class="panel-title"><h2>Под рукой</h2><span class="tag">Демо действий</span></div><div class="action-row"><div><strong>Рапира</strong><small>Действие · 1к8 + 2 колющего</small></div><button data-roll="rapier" ${SkazStorage.manualStats?.()?'disabled title="Демо-бросок не учитывает ручные характеристики"':''}>+5 <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></div><div class="action-row"><div><strong>Злая насмешка</strong><small>Заговор · Мудрость Сл 15 · 2к4</small></div><button data-spell="mockery">Читать</button></div><div class="action-row"><div><strong>Инвентарь</strong><small>Сохранённые предметы</small></div><button id="open-inventory">Открыть</button></div></section>`}<section class="panel session-card demo-example"><div class="panel-title"><h2>Нить приключения</h2><span class="tag accent">Демо сюжета</span></div><div class="overline" style="margin-top:24px">СВЕТ НА МЫСЕ</div><p class="quote">«Если маяк погас, значит, кто-то хотел, чтобы корабль не дошёл».</p><p>Мира, хозяйка трактира · Тихая гавань</p><button class="text-button" data-page="quests">Открыть задание <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button><button class="text-button" data-page="journal">${location.protocol==='file:'?(pending().length?pending().length+' события ждут подтверждения':'Все события разобраны'):'События текущей сессии'} <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></section></div>`;
- const content=`${recoveryNotice}${warnings}${identity}${overview}${lower}${examples}`;
- return {actor:SkazPlay.actorView(sheet,stats),title:'Персонаж',actions,sectionNavigation:profileSections('hero'),content,canAdvance,advanceLabel};
+
+ const statsBlock=`<section class="panel hero-biography-block hero-stats-block" aria-labelledby="hero-stats-heading">
+  <div class="panel-title hero-block-header"><h2 id="hero-stats-heading" tabindex="-1">Характеристики</h2>
+   <div class="hero-block-actions"><button type="button" id="edit-stats" aria-label="Редактировать характеристики" title="Редактировать характеристики"><span data-ui-icon="edit"></span></button>
+    <button type="button" id="edit-hero-health">Хиты <span id="hero-hp-value"></span></button>
+    <button type="button" id="edit-sheet">Класс</button><button type="button" id="edit-profile">Данные героя</button></div>
+  </div>
+  ${lineage?`<p class="small">${lineage}</p>`:''}${overview}${featRows?`<section class="hero-feats"><h3>Черты</h3><ul>${featRows}</ul></section>`:''}
+ </section>`;
+ const content=`${recoveryNotice}${warnings}<div class="hero-biography">${statsBlock}${Object.entries(SkazCharacterBiography.fields).map(([id,label])=>biographySection(id,label)).join('')}</div>`;
+ return {actor:SkazPlay.actorView(sheet,stats),title:'Персонаж',actions,sectionNavigation:heroSectionNavigation(),content,canAdvance,advanceLabel};
 }
 function updateHeroResources(screen){
  if(!SkazStorage.canResource?.())return false;
@@ -131,14 +199,40 @@ function spellbookActions(state=spellAddState()){
  const disabled=state.reason?' aria-disabled="true" title="'+esc(state.reason)+'"':'';
  return '<button id="book-add-spell" class="primary" aria-label="'+esc(state.label)+'"'+disabled+'><span class="book-add-label" aria-hidden="true">'+spellAddLabel+'</span><span class="book-add-wait" aria-hidden="true">'+state.wait+'</span></button>';
 }
+function magicResourceContent(){
+ const tiles=SkazCharacterSheet.spellTiles(SkazStorage.stats(),SkazStorage.sheet?.());
+ return `${tiles?`<div class="spell-stats">${tiles}</div>`:''}${resourceControls(true)}`;
+}
+function magicResources(){
+ const content=magicResourceContent();
+ return `<section class="panel magic-resources" aria-labelledby="magic-slots-title">
+  <div class="panel-title"><h2 id="magic-slots-title">Ячейки заклинаний</h2>
+   <button type="button" id="edit-sheet-magic">Настроить</button></div>
+  <div id="magic-slot-balances">${content}</div></section>`;
+}
 function spellsPage(){
- if(location.protocol==='file:')return profileSections('spells')+demoSpellsPage();
- const content=SkazSpellbook.view()+`<details class="demo-section"><summary>Демонстрационные заклинания и ячейки барда 5 уровня</summary>${demoSpellsPage({showHeading:false})}</details>`;
- return renderPreparation({title:'Персонаж',actions:spellbookActions(),sectionNavigation:profileSections('spells'),content});
+ if(location.protocol==='file:')return magicResources()+demoSpellsPage();
+ const content=magicResources()+SkazSpellbook.view()+`<details class="demo-section"><summary>Демонстрационные заклинания и ячейки барда 5 уровня</summary>${demoSpellsPage({showHeading:false})}</details>`;
+ return renderPreparation({title:'Магия',actions:spellbookActions(),content});
 }
 function updateSpellbookResources(screen,settled){
  const actions=screen.querySelector('.workspace-actions');
  if(!actions||!screen.querySelector('.personal-book')||!SkazSpellbook.updateResources(settled))return false;
+ const slots=screen.querySelector('#magic-slot-balances');
+ if(slots){
+  const markup=magicResourceContent();
+  if(slots._resourceMarkup!==markup){
+   const active=document.activeElement;
+   const group=active?.closest?.('[data-resource-key]');
+   const index=group?Array.from(group.querySelectorAll('button')).indexOf(active):-1;
+   slots.innerHTML=markup;
+   slots._resourceMarkup=markup;
+   if(index>=0){
+    const matching=Array.from(slots.querySelectorAll('[data-resource-key]')).find(node=>node.dataset.resourceKey===group.dataset.resourceKey);
+    matching?.querySelectorAll('button')[index]?.focus({preventScroll:true});
+   }
+  }
+ }
  const add=actions.querySelector('#book-add-spell');
  const state=spellAddState();
  if(Boolean(add)!==Boolean(state)){
@@ -273,7 +367,7 @@ function inventoryPage(){
  const canAdd=SkazStorage.can('character'),showAdd=location.protocol!=='file:'&&(canAdd||SkazStorage.canResource?.());
  return renderPreparation({
   title:'Инвентарь',
-  actions:`${showAdd?`<button type="button" id="inventory-add-item" class="primary" ${canAdd?'':'disabled'}><span class="ui-inline-icon" data-ui-icon="add"></span> Добавить предмет</button>`:''}<button type="button" id="inventory-catalog" data-page="library">Открыть справочник</button>`,
+  actions:`<button type="button" id="inventory-wallet"><span data-ui-icon="coin"></span> Кошелёк</button>${showAdd?`<button type="button" id="inventory-add-item" class="primary" ${canAdd?'':'disabled'}><span class="ui-inline-icon" data-ui-icon="add"></span> Добавить предмет</button>`:''}<button type="button" id="inventory-catalog" data-page="library">Открыть справочник</button>`,
   content:'<section id="inventory-page" tabindex="-1" aria-label="Сохранённые предметы"><p role="status">Загружаем предметы…</p></section>',
  });
 }
@@ -551,7 +645,8 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  const enteringCharacterTabs=shortCharacterLandscape?.matches&&(page==='hero'||page==='spells')&&!main.querySelector('.profile-sections');
  SkazSpellbook.captureFilters(main);
  SkazPlay.captureSpellScopeScroll(main);
- const sectionFocus=document.activeElement?.closest?.('.profile-sections a');
+ const sectionFocus=document.activeElement?.closest?.('.profile-sections button[id]');
+ const biographyField=page==='hero'&&document.activeElement?.matches?.('textarea[id^=hero-bio-input-]')?document.activeElement:null;
  const privateRouteFocus=document.body.dataset.page===page
   ?document.activeElement?.closest?.('#main [data-private-route-focus]'):null;
  const actorActionSelector='#workspace-health, #workspace-wallet';
@@ -637,11 +732,14 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   }
  }
  if(page==='hero'){
-  SkazCharacterSheet.refreshBalances(main,SkazStorage.sheet?.());
-  const balance=main.querySelector('#hero-inventory-balance');
-  if(balance){
-   const amount=SkazPlayPresentation.walletAmount(mountedPreparation.actor);
-   if(balance.textContent!==amount)balance.textContent=amount;
+  const health=main.querySelector('#hero-hp-value'), value=state.hp+'/'+state.maxHp;
+  if(health&&health.textContent!==value)health.textContent=value;
+  if(biographyField&&!biographyField.isConnected&&mountedPreparation?.context===SkazStorage.contextKey()){
+   const field=document.getElementById(biographyField.id);
+   if(field&&!field.readOnly){
+    field.focus({preventScroll:true});
+    field.setSelectionRange(biographyField.selectionStart,biographyField.selectionEnd);
+   }
   }
  }
  syncPlayReadingOrder();
@@ -686,7 +784,7 @@ function syncWorkspaceNavigation(){
  $$('[data-page], [data-campaign-people-shortcut]').forEach(button=>{
   const nav=button.closest('nav');
   const compact=nav?.classList.contains('bottomnav');
-  const target=nav&&page==='spells'?'hero':compact&&nestedMap?'campaign':page;
+  const target=compact&&nestedMap?'campaign':page;
   const sidebarPeople=selectedPeople&&nav===peopleNav;
   const selected=button===peopleShortcut?selectedPeople:
    !button.hidden&&button.dataset.page===target&&!(sidebarPeople&&target==='campaign');
@@ -780,7 +878,7 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDest
  if(returnsToCharacterTop)revealCharacterTabsAtTop();
  if(focusDestination){
   const privateRoute=focusDestination==='private-route';
-  const target=privateRoute?focusPrivateRouteHeading():focusDestination==='preparation'
+  const target=privateRoute?focusPrivateRouteHeading():focusDestination==='inventory-wallet'?document.getElementById('inventory-wallet'):focusDestination==='preparation'
    ? $$('#main .workspace-actions button:not(:disabled)').find(button=>button.getClientRects().length)
    : $('#play-actions-title');
   if(!privateRoute)(target||$('#main')).focus({preventScroll:true});
@@ -1490,6 +1588,19 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
   scheduleWorkspaceNotice();
   return;
  }
+ if(b.dataset.heroSection&&page==='hero'){
+  const target=document.getElementById('hero-'+b.dataset.heroSection+'-heading');
+  if(target){
+   target.focus({preventScroll:true});
+   target.scrollIntoView({block:'start',behavior:'instant'});
+   revealBelowFixedCrest(target);
+  }
+  return;
+ }
+ if(b.dataset.biographyAction){
+  void biographyAction(b);
+  return;
+ }
  if(b.dataset.featReference&&page==='hero'){
   const context=SkazStorage.contextKey();
   const valid=()=>page==='hero'&&b.isConnected&&context===SkazStorage.contextKey();
@@ -1515,7 +1626,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  }
  if(b.dataset.themeChoice){state.theme=b.dataset.themeChoice;save();render();return}if(b.dataset.spell){openSpell(b.dataset.spell);return}if(b.dataset.accept){acceptEvent(b.dataset.accept);return}if(b.dataset.dismiss){change('Событие пропущено',()=>state.dismissed.push(b.dataset.dismiss));return}if(b.dataset.editEvent){const id=b.dataset.editEvent;if(id==='quest'){modal('<div class="overline">РЕДАКТИРОВАНИЕ ЗАЦЕПКИ</div><h2>Уточнить услышанное</h2><label for="event-text">Текст зацепки</label><textarea id="event-text">Картограф не вернулся с маяка</textarea><div class="dialog-actions"><button class="primary" id="save-event">Сохранить в журнал</button></div>');$('#save-event').onclick=()=>{const text=$('#event-text').value.trim();if(!text)return;if(!canChange())return;closeModal();change('Уточнённая зацепка сохранена',()=>{state.accepted.push(id);state.eventEdits.quest=text;log(text,events.find(e=>e.id==='quest').source,'Зацепка')})}}else{modal(`<h2>Уточнить ${id==='gold'?'награду':'урон'}</h2><label for="event-value">Количество</label><input id="event-value" type="number" min="0" max="9999" value="${id==='gold'?25:7}"><div class="dialog-actions"><button class="primary" id="save-event">Подтвердить</button></div>`);$('#save-event').onclick=()=>{let n=Number($('#event-value').value);if(!Number.isInteger(n)||n<0||n>9999){toast('Укажи целое число от 0 до 9999');return}if(!canChange())return;closeModal();acceptEvent(id,n)}}return}if(b.dataset.place){place=b.dataset.place;go('map');return}if(b.dataset.mapPlace){place=b.dataset.mapPlace;render();return}if(b.classList.contains('dialog-close')){closeModal();return}if(b.dataset.roll){const r=1+Math.floor(Math.random()*20);modal(`<div class="overline">БРОСОК АТАКИ · РАПИРА</div><h2>${r+5} <span style="font-size:16px;color:var(--muted)">= ${r} + 5</span></h2><p>Демо-бросок к20. ${r===20?'Натуральная 20!':r===1?'Натуральная 1.':'Сравни результат с КД цели.'} Урон и попадание подтверждает мастер.</p>`);return}
 if(b.dataset?.editConditions!==undefined){editConditions(b);return;}switch(b.id){case'quick-conditions':editConditions(b);break;case'hero-checks':SkazCharacterSheet.checks();break;case'play-note':case'quick-note':quickNote();break;case'quick-end-concentration':endConcentration(b.dataset.concentration,b.dataset.snapshot);break;case'edit-profile':editProfile();break;case'add-note':addNote();break;case'map-note':addNote(true);break;case'pause':paused=!paused;render();break;case'restore-events':change('Пропущенные события возвращены',()=>{state.dismissed=[]});break;case'inspire':if(SkazStorage.sheet?.()){toast('Счётчики своего класса изменяются вручную');break;}if(state.inspiration>0)change('Вдохновение передано союзнику',()=>{state.inspiration--;log('Бардовское вдохновение','Союзник получает к8; осталось '+state.inspiration+'/4','Способность')});break;case'rest':restDialog(b);break;case'export-journal':{const text=['СКАЗ · '+SkazStorage.sessionTitle(),SkazStorage.sessionDate(),state.profile.campaign,'',...state.journal.map(e=>`${e.time} · ${e.title}\n${e.text}`),'Личные заметки персонажа (между сессиями)',...state.notes.map(e=>`${e.time} · ${e.title}\n${e.text}`)].join('\n\n');const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='skaz-journal.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Журнал подготовлен для скачивания');break}case'about-library':case'about':SkazStorage.settings();break;}});
-document.addEventListener('input',e=>{if(e.target.id==='spell-search'){spellQuery=e.target.value;$('#spell-results').innerHTML=spellCards()}});
+document.addEventListener('input',e=>{if(e.target.id?.startsWith('hero-bio-input-')){biographyForScope();const draft=biographyDrafts.get(e.target.id.slice('hero-bio-input-'.length));if(draft)draft.value=e.target.value;}if(e.target.id==='spell-search'){spellQuery=e.target.value;$('#spell-results').innerHTML=spellCards()}});
 document.addEventListener('change',e=>{if(e.target.id==='spell-scope'){spellFilter=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.id==='spell-level'){spellLevel=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.dataset.check){const id=e.target.dataset.check,checked=e.target.checked;change('Обновлён этап задания',()=>{state.checks[id]=checked})}});
 $('#dialog').addEventListener('click',e=>{if(e.target===$('#dialog')){const r=$('#dialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}});
 window.visualViewport?.addEventListener('resize',syncDialogViewport);
@@ -1567,12 +1678,11 @@ const initialPage=location.hash.slice(1);
 go(initialPage || (SkazPlay.mode()==='play' ? 'play' : 'hero'));
 
 function editProfile(){
-  modal(`<div data-fit-dialog-viewport><div class="overline">ПЕРСОНАЖ И КАМПАНИЯ</div><h2 id="profile-editor-title">Твоя история</h2><label for="profile-name">Имя персонажа</label><input id="profile-name" maxlength="80" value="${esc(state.profile.name)}"><label for="profile-tagline">Короткое описание</label><input id="profile-tagline" maxlength="160" value="${esc(state.profile.tagline)}"><label for="profile-campaign">Название кампании</label><input id="profile-campaign" maxlength="120" value="${esc(state.profile.campaign)}"><label for="profile-max-hp">Максимум хитов</label><input id="profile-max-hp" type="number" min="1" max="999" value="${state.maxHp}"><div class="dialog-actions"><button class="primary" id="save-profile">Сохранить</button></div></div>`,{revealFocusOnResize:true});
+  modal(`<div data-fit-dialog-viewport><div class="overline">ПЕРСОНАЖ И КАМПАНИЯ</div><h2 id="profile-editor-title">Твоя история</h2><label for="profile-name">Имя персонажа</label><input id="profile-name" maxlength="80" value="${esc(state.profile.name)}"><label for="profile-tagline">Короткое описание</label><input id="profile-tagline" maxlength="160" value="${esc(state.profile.tagline)}"><label for="profile-campaign">Название кампании</label><input id="profile-campaign" maxlength="120" value="${esc(state.profile.campaign)}"><div class="dialog-actions"><button class="primary" id="save-profile">Сохранить</button></div></div>`,{revealFocusOnResize:true});
   $('#save-profile').onclick=()=>{
     const profile={name:$('#profile-name').value.trim(),tagline:$('#profile-tagline').value.trim(),campaign:$('#profile-campaign').value.trim()};
-    const maxHp=Number($('#profile-max-hp').value);
-    if(!profile.name||!profile.campaign||!Number.isInteger(maxHp)||maxHp<1||maxHp>999){toast('Укажи имя, кампанию и максимум хитов от 1 до 999');return}
-    if(!canChange())return;closeModal();change('Профиль персонажа сохранён',()=>{state.profile=profile;state.maxHp=maxHp;state.hp=Math.min(state.hp,maxHp)});
+    if(!profile.name||!profile.campaign){toast('Укажи имя персонажа и название кампании');return}
+    if(!canChange())return;closeModal();change('Профиль персонажа сохранён',()=>{state.profile=profile;});
   };
 }
 SkazStorage.boot();

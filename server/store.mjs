@@ -37,6 +37,7 @@ import {validateResourceCommand,applyResourceCommand} from './resource-operation
 import {setupResourceHistory,recordResource,inverseResource,historyDetail,independentResourcesSince,resourceReceipt} from './resource-history.mjs';
 import {setupCharacterSheets,readCharacterSheet,validateSheetCommand,saveCharacterSheet,validateCounterCommand,changeCharacterCounter} from './character-sheet.mjs';
 import {setupCharacterStats,readCharacterStats,validateStatsCommand,saveCharacterStats} from './character-stats.mjs';
+import {setupCharacterBiography,readCharacterBiography,validateBiographyCommand,writeBiographyField} from './character-biography.mjs';
 import { setupViews, ensureView } from './views.mjs';
 import { createAccess, createUserReader, createUserWriter } from './access.mjs';
 import { createAuthentication } from './authentication.mjs';
@@ -136,6 +137,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   setupInventory(db);
   setupSpellbook(db);
   setupCharacterStats(db);
+  setupCharacterBiography(db);
   setupCharacterSheets(db);
   if(classAdvancement)try{setupAdvancement(db,{multiclassRead});}catch(error){db.close();throw error;}
   if(multiclassRead)try{setupMulticlassProfiles(db);}catch(error){db.close();throw error;}
@@ -185,6 +187,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       session: { name: session.name, playedOn: session.playedOn }, sessionNumber: session.number,
       spellbook,
       characterStats,
+      characterBiography:readCharacterBiography(db,context.character.id),
       profileRuleWarnings:ProfileRules.warnings({stats:characterStats,sheet:characterSheet}),
       characterSheet, spellLearning, classSaveBenefits:classSaveBenefits(advancement),classCheckBenefits:classCheckBenefits(advancement),classSkills:advancement?.version===17?rogueSkillView(advancement.rogueSkills,{classId:advancement.classId,level:advancement.level,characterLevel:skillLevel,abilities:characterStats.abilities}):loreSkillView(advancement,characterStats,skillLevel),alwaysPreparedSpellIds:alwaysPreparedOrigins(advancement).map(o=>o.catalogId),unlimitedResources:unlimitedResourceViews(advancement),classGrantedSpellIds:[13,14,15].includes(advancement?.version)?[...new Set([...advancement.spells.map(o=>o.catalogId),...(advancement.version===14?invocationRequiredSpellIds(advancement):[]),...(advancement.version===15?advancement.lore.secrets?.spellIds||[]:[])])]:[11,12].includes(advancement?.version)?[advancement.subclass.bonusCantrip.catalogId]:[],
       ...(classFeats.length?{classFeats}:{}),
@@ -268,6 +271,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const advisory=ProfileRules.requiresV15({stats:current.characterStats,sheet:current.characterSheet}),chargeAdvisory=inventory.some(requiresChargeV15);
       if(withArt&&(advisory||chargeAdvisory))version=15;
       if((withArt||withMemory)&&current.state.coins)version=16;
+      if((withArt||withMemory||withMulticlass)&&Object.keys(current.characterBiography).length)version=17;
+      if(version<17&&Object.keys(current.characterBiography).length)throw new AppError(409,'Текстовые блоки персонажа требуют экспорт v17');
       if(current.state.coins&&version<16)throw new AppError(409,'Остатки монет требуют экспорт v16');
       if (version >= 15 && profileWriteFormat === 14) throw profileUpgradePending();
       if(advisory&&version<15)throw new AppError(409,'Ручные отклонения и согласования требуют экспорт v15');
@@ -285,7 +290,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const quests = readQuests(db, current.context.campaignId);
       const places = readPlaces(db, current.context.campaignId);
       const proposals = readProposals(db, current.context);
-      if (![2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].includes(version)) throw new AppError(422, 'Неверная версия экспорта');
+      if (![2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].includes(version)) throw new AppError(422, 'Неверная версия экспорта');
       if(version<12&&(current.state.concentrationChecks!==undefined||current.state.deathSaves!==undefined))throw new AppError(409,'Здоровье и проверки требуют экспорт v12');
       if(version<11&&current.state.tempHp!==undefined)throw new AppError(409,'Временные хиты требуют экспорт v11');
       if(version<10&&current.characterSheet&&['spellcasting','saveProficiencies','spellLearning'].some(key=>Object.hasOwn(current.characterSheet,key)))throw new AppError(409,'Настройки заклинаний требуют экспорт v10 или SQLite backup');
@@ -332,6 +337,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         exportedAt: new Date().toISOString(), source: { revision: current.revision, context: current.context },
         state: current.state, session: current.session,
         ...(version>=8?{characterStats:current.characterStats}:{}),
+        ...(version>=17?{characterBiography:current.characterBiography}:{}),
         ...(version>=9?{characterSheet:current.characterSheet}:{}),
         ...(version>=13?{advancement:splitLegacy?null:current.advancement??null}:{}),
         inventory: inventory.map(({catalogId,quantity,chargeCounts,chargeAgreements})=>({catalogId,quantity,
@@ -870,6 +876,17 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         return read().state;
       },'character-sheet');
     },
+    saveCharacterBiography: request => {
+      if(profileWriteFormat===14)throw profileUpgradePending();
+      const payload=validateBiographyCommand(request);
+      const hash=createHash('sha256').update(JSON.stringify({operation:'character-biography',expectedRevision:request.expectedRevision,payload})).digest('hex');
+      return mutate(request,hash,'Текстовый блок персонажа',()=>{
+        const current=read();
+        if(current.context.characterId!==payload.characterId)throw new AppError(409,'Выбран другой персонаж');
+        writeBiographyField(db,payload.characterId,payload.field,payload.value);
+        return current.state;
+      },'character-biography');
+    },
     saveCharacterStats: request => {
       const payload=validateStatsCommand(request);
       const hash=createHash('sha256').update(JSON.stringify({operation:'character-stats',expectedRevision:request.expectedRevision,payload})).digest('hex');
@@ -980,6 +997,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         if (payload.state.coins)requireCoinWrite();
         const archives=memory ? prepareCampaignArchives(memory) : undefined;
         const ids=importTransfer(db, payload, request.mutationId, viewId, archives);
+        for(const [field,value] of Object.entries(payload.characterBiography??{}))writeBiographyField(db,ids.characterId,field,value);
         if(memory)importCampaignMemory(db,memory,ids,archives);
         if(classGraph) {
           writeMulticlassGraph(db,ids.characterId,classGraph);

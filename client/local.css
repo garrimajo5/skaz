@@ -686,3 +686,16 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
   vertical-align: middle;
  }
 }
+
+.hero-biography { display:grid; gap:16px; }
+.hero-biography-block { min-width:0; }
+.hero-biography-block > .hero-block-header { justify-content:flex-start; gap:12px; flex-wrap:wrap; margin-bottom:12px; }
+.hero-block-header h2 { margin:0; scroll-margin-block:16px; }
+.hero-block-actions { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.hero-block-actions button[data-biography-action], .hero-block-actions #edit-stats { display:grid; place-items:center; min-width:44px; padding:8px; }
+.hero-biography-block textarea { display:block; width:100%; resize:vertical; min-height:100px; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:var(--radius-s); padding:10px; }
+.hero-biography-value { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; }
+.hero-stats-block .hero-metrics[data-no-magic] { grid-template-columns:minmax(0,1fr); }
+.profile-sections[aria-label="Блоки персонажа"] { flex-wrap:wrap; }
+.magic-resources .resource-controls { margin-top:12px; }
+#sheet-form [hidden] { display:none !important; }

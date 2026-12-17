@@ -235,7 +235,7 @@ const SkazPlayPresentation = (() => {
     const balance = `<strong class="play-wallet-balance"><span data-ui-icon="coin" aria-hidden="true"></span>${escape(amount)}</strong>${count?`<small class="play-wallet-types">${count} ${types}</small>`:''}`;
     if (!view.goldEditable) return `<div class="play-gold"><small>Кошелёк</small>${balance}</div>`;
     const label = view.wallet ? `${amount} в пересчёте, ${count} ${types}. ${view.coinEditing?'Изменить остатки':'Изменить золото'}` : `${amount}. Изменить`;
-    return `<button id="workspace-wallet" type="button" class="play-gold" aria-haspopup="dialog" aria-label="Кошелёк: ${escape(label)}"><small>Кошелёк <span class="ui-inline-icon" data-ui-icon="note" aria-hidden="true"></span></small>${balance}</button>`;
+    return `<button id="workspace-wallet" type="button" class="play-gold" aria-label="Кошелёк: ${escape(label)}"><small>Кошелёк <span class="ui-inline-icon" data-ui-icon="note" aria-hidden="true"></span></small>${balance}</button>`;
   }
 
   /** @param {string} [id] */
@@ -244,7 +244,7 @@ const SkazPlayPresentation = (() => {
   }
 
   function resources() {
-    return '<aside class="play-resources" aria-label="Ресурсы героя"><div class="play-rail-heading"><h2><button type="button" id="play-resource-toggle" aria-expanded="true" aria-controls="quick-resource-list" aria-labelledby="play-resource-label" aria-describedby="play-resource-caption"><span data-ui-icon="play" aria-hidden="true"></span><span class="play-resource-copy"><span id="play-resource-label" class="play-resource-title">Ресурсы персонажа</span><span id="play-resource-caption" class="play-resource-caption">Ячейки, умения и заряды</span></span><span class="play-resource-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></button></h2></div><div id="play-quick-slot"></div></aside>';
+    return '<aside class="play-resources" aria-label="Ресурсы героя"><div class="play-rail-heading"><h2><button type="button" id="play-resource-toggle" aria-expanded="true" aria-controls="quick-resource-list" aria-labelledby="play-resource-label" aria-describedby="play-resource-caption"><span data-ui-icon="play" aria-hidden="true"></span><span class="play-resource-copy"><span id="play-resource-label" class="play-resource-title">Ресурсы персонажа</span><span id="play-resource-caption" class="play-resource-caption">Ячейки, умения и заряды</span></span><span class="play-resource-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></button></h2></div><button type="button" id="edit-sheet-resources"><span data-ui-icon="add"></span> Ручные счётчики</button><div id="play-quick-slot"></div></aside>';
   }
 
   /** @param {WorkspaceActor} actor */
