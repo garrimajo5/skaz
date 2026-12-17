@@ -1925,7 +1925,12 @@ function restoreWorkspaceResizeFocus(){
 }
 document.addEventListener('focusin',rememberWorkspaceResizeFocus);
 $('#main')?.addEventListener('focusin',event=>{
- if(page==='hero'&&event.target.matches?.('.hero-biography :is(button, textarea)'))revealBelowHeroToolbar(event.target);
+ if(page!=='hero')return;
+ const target=event.target;
+ if(target.matches?.('[data-hero-section]')){
+  const rail=target.closest('.profile-sections');
+  if(rail)SkazUI.revealInlineControl(rail,target,{includeOutline:true});
+ }else if(target.matches?.('.hero-biography :is(button, textarea)'))revealBelowHeroToolbar(target);
 });
 document.addEventListener('focusout',clearWorkspaceResizeFocus);
 function syncPlayReadingOrder(){

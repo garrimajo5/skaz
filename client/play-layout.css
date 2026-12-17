@@ -614,7 +614,9 @@ body[data-theme="polar"] .play-effects {
 .hero-toolbar .profile-sections button {
  flex:none;
  min-block-size:var(--touch);
- white-space:nowrap;
+ max-inline-size:100%;
+ white-space:normal;
+ overflow-wrap:anywhere;
 }
 .hero-toolbar .workspace-actions { margin:0; padding:0; }
 .hero-toolbar .profile-sections button:focus-visible { outline-offset:-2px; }
