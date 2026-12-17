@@ -1124,7 +1124,11 @@ const SkazPlay = (()=>{
    const spellFactsLevel=readingSpell?actorLevel(SkazStorage.sheet?.()):undefined;
    if(item)SkazCatalog.readSnapshot(item.entry,closeModal,()=>active()&&captured===SkazStorage.snapshotKey(),'К игре',{focusReturn:b,spellFactsLevel});
   }
-  if(b.dataset.playCharges){const item=items.find(x=>x.catalogId===b.dataset.playCharges);if(item)SkazStorage.editCharges(item,{fromQuickAccess:true,focusReturn:b});return;}
+  if(b.dataset.playCharges){
+   const item=items.find(x=>x.catalogId===b.dataset.playCharges);
+   if(item){go('inventory');SkazStorage.editCharges(item);}
+   return;
+  }
   if(b.dataset.playSpend){const item=items.find(x=>x.catalogId===b.dataset.playSpend);if(!item)return;try{await SkazStorage.spendInventoryOne(item,key);toast('Списан 1 предмет');}catch(error){toast(error.message);}}
  });
  return {actorIdentity,actorView,view,manageSummons,returnToCasting,canSummonEntry,addCatalogSummon,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,focusSelector,captureFocus,restoreFocus,captureResourceScroll,restoreResourceScroll,captureSpellScopeScroll,restoreSpellScopeScroll,revealSpellScopeAfterResize,findSpell};

@@ -85,7 +85,7 @@ function biographySection(id,label){
  return '<section id="hero-block-'+id+'" class="panel hero-biography-block" aria-labelledby="hero-'+id+'-heading">'
   +'<div class="panel-title hero-block-header"><h2 tabindex="-1" id="hero-'+id+'-heading">'+label+'</h2>'
   +'<div class="hero-block-actions">'+buttons+'</div></div>'+body
-  +(overwrite?'<p class="small" role="status">Этот блок изменился, пока ты его редактировал. Можно отменить черновик или подтвердить замену новой версии.</p>':'')+'</section>';
+  +(overwrite?'<p class="small" role="status">Блок изменился. Проверь сохранённую версию перед заменой.</p><blockquote class="hero-biography-value">'+esc(value||'Поле очищено')+'</blockquote>':'')+'</section>';
 }
 function replaceBiographySection(id){
  const current=document.getElementById('hero-block-'+id);
