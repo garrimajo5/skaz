@@ -27,6 +27,9 @@ test('both cannon corrections retain stable links and apply and roll back togeth
   install(before);
   const readCard=id=>reader.lookup(new URLSearchParams({id})).entry;
   for(const entry of before)assert.deepEqual(readCard(entry.id),entry);
+  const modes=current.find(entry=>entry.id.endsWith('eldritch-cannon-modes'));
+  assert.match(modes.text,/Получатель сам выбирает/);
+  assert.match(modes.text,/Если трактовка минимума меняет результат/);
   const original=rows(),ids=before.map(entry=>entry.id).sort();
   assert.deepEqual(update('--preview').pending.sort(),ids);
   assert.deepEqual(rows(),original);

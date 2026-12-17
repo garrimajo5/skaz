@@ -194,7 +194,7 @@
   {
     "id": "legacy:2014:mechanic:artificer-tasha-eldritch-cannon-modes",
     "fromSha256": "a69837c9a2ca6a5522c1cb4abcd4947c1eeaa500d9b862f196bf76864e1f9f8c",
-    "toSha256": "c0dad71f73761e05700e0cd3eba0af268bf4678fc8bda59d1b318d58a28c290d",
+    "toSha256": "8a0ea173e8e9b3f4e8659e2ff82564441e9b86302e52aa683081c6d9e9d416eb",
     "reason": "2014 Artillerist: Force Ballista pushes a creature up to 5 feet; temporary hit points are chosen, not added"
   }
 ]
