@@ -2,9 +2,11 @@
 const SkazPrivateExit=(()=>{
  const entries=new Set();let prompt=null,replaying=false;
  const active=()=>[...entries].filter(e=>e.root.isConnected&&e.pending());
- function finish(leave){
-  const current=prompt;if(!current)return;prompt=null;
-  current.dialog.close();current.dialog.remove();
+ function finish(current,leave){
+  if(prompt!==current)return;
+  prompt=null;
+  if(current.dialog.open)current.dialog.close();
+  current.dialog.remove();
   const valid=current.entries.some(e=>entries.has(e)&&e.root.isConnected);
   if(current.focus?.isConnected)current.focus.focus();
   if(leave&&valid){replaying=true;try{current.resume();}finally{replaying=false;}}
@@ -14,14 +16,17 @@ const SkazPrivateExit=(()=>{
   const dialog=document.createElement('dialog');dialog.className='private-exit-dialog';
   dialog.setAttribute('role','alertdialog');dialog.setAttribute('aria-labelledby','private-exit-title');dialog.setAttribute('aria-describedby','private-exit-description');
   const title=document.createElement('h2');title.id='private-exit-title';title.textContent='Закрыть без подтверждения операции?';
-  const description=document.createElement('p');description.id='private-exit-description';description.textContent='Ответ на личную операцию ещё не подтверждён. Она могла сохраниться на сервере. Закрытие удалит данные точного повтора из памяти. Остаться и повторить безопаснее.';
+  const description=document.createElement('p');description.id='private-exit-description';description.tabIndex=0;description.textContent='Ответ на личную операцию ещё не подтверждён. Она могла сохраниться на сервере. Закрытие удалит данные точного повтора из памяти. Остаться и повторить безопаснее.';
   const actions=document.createElement('div');actions.className='dialog-actions';
   const stay=document.createElement('button'),leave=document.createElement('button');stay.type=leave.type='button';stay.className='primary';stay.textContent='Остаться';leave.textContent='Закрыть без повтора';
-  stay.onclick=()=>finish(false);leave.onclick=()=>finish(true);actions.append(stay,leave);dialog.append(title,description,actions);
-  prompt={dialog,entries:list,resume,focus:document.activeElement};document.body.append(dialog);
-  dialog.oncancel=event=>{event.preventDefault();finish(false);};dialog.onclose=()=>finish(false);dialog.showModal();stay.focus();
+  const current={dialog,entries:list,resume,focus:document.activeElement};
+  stay.onclick=()=>finish(current,false);leave.onclick=()=>finish(current,true);
+  dialog.oncancel=event=>{event.preventDefault();finish(current,false);};
+  dialog.onclose=()=>finish(current,false);
+  actions.append(stay,leave);dialog.append(title,description,actions);
+  prompt=current;document.body.append(dialog);dialog.showModal();stay.focus();
  }
- function register(root,pending){const item={root,pending};entries.add(item);return ()=>{entries.delete(item);if(prompt&&!prompt.entries.some(e=>entries.has(e)&&e.root.isConnected))finish(false);};}
+ function register(root,pending){const item={root,pending};entries.add(item);return ()=>{entries.delete(item);if(prompt&&!prompt.entries.some(e=>entries.has(e)&&e.root.isConnected))finish(prompt,false);};}
  if(typeof document!=='undefined'){
   document.addEventListener('click',event=>{
    if(replaying||prompt?.dialog.contains(event.target))return;

@@ -26,3 +26,19 @@ test('page unload protection remains until settled or released; detached roots d
 test('a detached navigation target or changed scope never replays',()=>{
  const f=fixture();f.api.register(f.root,()=>true);f.outside.click();f.outside.isConnected=false;f.leave.click();assert.equal(f.outside.clicks,0);
 });
+
+test('the close notification from a previous prompt cannot dismiss a reopened prompt',()=>{
+ const f=fixture();
+ f.api.register(f.root,()=>true);
+ f.outside.click();
+ const previous=f.prompt;
+ f.stay.click();
+ f.outside.click();
+ const reopened=f.prompt;
+ assert.notEqual(reopened,previous);
+ previous.onclose();
+ assert.equal(f.prompt,reopened);
+ assert.equal(f.document.activeElement,f.stay);
+ f.leave.click();
+ assert.equal(f.outside.clicks,1);
+});
