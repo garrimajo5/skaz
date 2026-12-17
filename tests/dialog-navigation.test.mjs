@@ -405,8 +405,13 @@ test('keyboard focus reveals the whole class card above the sticky review footer
  let footerTop=340, keyboard=true, cardScrolls=0;
  const footer={dataset:{dialogSticky:'bottom'},contains:()=>false,getBoundingClientRect:()=>({top:footerTop})};
  const region={scrollTop:0,querySelectorAll:()=>[footer],getBoundingClientRect:()=>({top:20,bottom:400})};
- let titleScrolls=0, titleHeight=34;
+ let titleScrolls=0, titleHeight=34, copyScrolls=0, copyHeight=52;
+ const text={
+  getBoundingClientRect:()=>({top:323-region.scrollTop,bottom:323+copyHeight-region.scrollTop,height:copyHeight}),
+  scrollIntoView:()=>{copyScrolls++;},
+ };
  const title={
+  parentElement:text,
   getBoundingClientRect:()=>({top:323-region.scrollTop,bottom:323+titleHeight-region.scrollTop,height:titleHeight}),
   scrollIntoView:()=>{titleScrolls++;},
  };
@@ -441,9 +446,17 @@ test('keyboard focus reveals the whole class card above the sticky review footer
  footerTop=95;
  region.scrollTop=0;
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
- assert.equal(region.scrollTop,262,'the title is visible if the card cannot fit');
- assert.equal(titleScrolls,1);
+ assert.equal(region.scrollTop,280,'the title and requirements are visible if the card cannot fit');
+ assert.equal(copyScrolls,1);
+ assert.equal(titleScrolls,0);
  assert.equal(context.document.activeElement,field);
+
+ copyHeight=92;
+ region.scrollTop=0;
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(region.scrollTop,262,'the title is visible if the requirements cannot fit');
+ assert.equal(copyScrolls,1);
+ assert.equal(titleScrolls,1);
 
  titleHeight=80;
  region.scrollTop=0;

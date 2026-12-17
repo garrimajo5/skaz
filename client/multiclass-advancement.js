@@ -165,6 +165,7 @@ const SkazMulticlassAdvancement=(()=>{
   return total===level?suggested:null;
  }
  function mount(root,{info,transport,onStep,onManual,onSingle,onAccepted,onPlanError,onWriteSettled=()=>{},isCurrent}){
+  const classListViewport=root.closest('#dialog-content');
   let current=info,step='class',closed=false,busy=false,pending=null,unconfirmed=false;
   let target=null,plan=null,draft=null,checked=null,reviewedSelection=null,clearPlanError=null,recoveryNote=null;
   const suggested=current.multiclass.rows.length?null:suggestClassRows(current);
@@ -192,6 +193,7 @@ const SkazMulticlassAdvancement=(()=>{
    if(recoveryNote)recoveryNote.textContent=text;
   };
   function clearBody(){
+   classListViewport?.removeAttribute('data-advancement-class-list');
    recoveryNote=null;
    updateStatusVisibility();
    body.replaceChildren();
@@ -289,7 +291,7 @@ const SkazMulticlassAdvancement=(()=>{
    const subtitle=el(text,'small',option.description.replace(' → ','\u00a0→\u00a0'));
    if(requirement){
     const readableCriteria=criteria.replace(/ (?=\d)/g,'\u00a0');
-    const detail=el(subtitle,'span',' · '+readableCriteria+(requirement.state==='unknown'?' ?':requirement.state==='below-minimum'?' !':''));
+    const detail=el(subtitle,'span',' · '+readableCriteria+(requirement.state==='unknown'?'\u00a0?':requirement.state==='below-minimum'?'\u00a0!':''));
     detail.setAttribute('data-class-requirement',requirement.state);
    }
    const marker=el(card,'span');
@@ -472,6 +474,7 @@ const SkazMulticlassAdvancement=(()=>{
    });
    next.disabled=!selected;
    next.parentElement.setAttribute('data-advancement-class-navigation','');
+   classListViewport?.setAttribute('data-advancement-class-list','');
    if(onManual)action(body,'Изменить уровни вручную',onManual).className='text-button advancement-manual-link';
    return title;
   }
@@ -1242,6 +1245,7 @@ const SkazMulticlassAdvancement=(()=>{
    destroy(){
     closed=true;
     dismissPlanError();
+    classListViewport?.removeAttribute('data-advancement-class-list');
     root.replaceChildren();
    }};
  }
