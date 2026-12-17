@@ -118,7 +118,7 @@ const SkazPlay = (()=>{
    target.scrollLeft=position.positions[index].left;
   });
  }
- function selectSummon(id,focusId='play-summons'){
+ function selectSummon(id,focusId='play-summons',focusDestination=null){
   const current=battleState();
   if(id!==null&&!current.summons.some(s=>s.id===id))return;
   const returning=id===null&&current.selected!==null;
@@ -129,8 +129,8 @@ const SkazPlay = (()=>{
   current.selected=id;
   saveBattle();
   closeModal();
-  if(active())render();else go('play');
-  const control=document.getElementById(focusId);
+  if(active())render();else go('play',null,{focusDestination});
+  const control=focusId?document.getElementById(focusId):null;
   if(control){
    control.focus({preventScroll:true});
    // The workspace observer updates scroll padding after the hero dock returns.
@@ -145,6 +145,9 @@ const SkazPlay = (()=>{
  }
  function canSummonEntry(entry){
   return SkazStorage.readyToDisplay?.()!==false&&validSummonEntry(entry)&&battleState().summons.length<12;
+ }
+ function returnToCasting(){
+  selectSummon(null,null,'play-actions');
  }
  function addSummon({name,hp,maxHp,entry}){
   const current=battleState();
@@ -1119,5 +1122,5 @@ const SkazPlay = (()=>{
   if(b.dataset.playCharges){const item=items.find(x=>x.catalogId===b.dataset.playCharges);if(item)SkazStorage.editCharges(item,{fromQuickAccess:true,focusReturn:b});return;}
   if(b.dataset.playSpend){const item=items.find(x=>x.catalogId===b.dataset.playSpend);if(!item)return;try{await SkazStorage.spendInventoryOne(item,key);toast('Списан 1 предмет');}catch(error){toast(error.message);}}
  });
- return {actorIdentity,actorView,view,manageSummons,canSummonEntry,addCatalogSummon,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,focusSelector,captureFocus,restoreFocus,captureResourceScroll,restoreResourceScroll,captureSpellScopeScroll,restoreSpellScopeScroll,revealSpellScopeAfterResize,findSpell};
+ return {actorIdentity,actorView,view,manageSummons,returnToCasting,canSummonEntry,addCatalogSummon,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,focusSelector,captureFocus,restoreFocus,captureResourceScroll,restoreResourceScroll,captureSpellScopeScroll,restoreSpellScopeScroll,revealSpellScopeAfterResize,findSpell};
 })();

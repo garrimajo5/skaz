@@ -1391,10 +1391,10 @@ document.addEventListener('click',e=>{
  e.preventDefault();
  const target=link.hash.slice(1);
  if(target===page)return;
- const fromBook=target==='play';
- const scrollTop=fromBook?0:window.scrollY;
+ const scrollTop=window.scrollY;
  history.pushState(null,'',link.hash);
- go(target,null,{scrollTop,focusDestination:fromBook?'play-actions':null});
+ if(target==='play'){SkazPlay.returnToCasting();return;}
+ go(target,null,{scrollTop});
 });
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b||b.disabled||SkazCharacterSheet.suppressTrackerClick(e))return;if(b.dataset.concentrationAnswer){answerConcentration(b.dataset.concentrationAnswer,b.dataset.checkId,b.dataset.snapshot);return}if(b.id==='workspace-health'){
   b.focus({preventScroll:true});
