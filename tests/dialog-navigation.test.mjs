@@ -560,7 +560,7 @@ test('a new wizard step only scrolls to its heading when it is initially clipped
  const footer={dataset:{dialogSticky:'bottom'},contains:()=>false,getBoundingClientRect:()=>({top:footerTop})};
  const region={scrollTop:0,querySelectorAll:()=>[footer],getBoundingClientRect:()=>({top:14,bottom:210})};
  const heading={
-  matches:selector=>selector==='#class-advancement-host h3[data-advancement-plan]',
+  matches:selector=>selector==='#dialog[data-class-advancement="multiclass"] #class-advancement-host h3[data-advancement-plan]',
   closest:selector=>selector==='#dialog-content'?region:null,
   getBoundingClientRect:()=>({top:headingTop-region.scrollTop,bottom:headingTop-region.scrollTop+30,height:30}),
  };

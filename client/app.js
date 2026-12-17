@@ -1761,11 +1761,15 @@ function dialogControlViewport(content,region,field){
 function isOpenAdvancementReading(field){
  return field?.matches?.('#class-advancement-host details[data-advancement-reading][open] > summary');
 }
+function isMulticlassStageHeading(field){
+ return field?.matches?.('#dialog[data-class-advancement="multiclass"] #class-advancement-host h3[data-advancement-plan]');
+}
 function preservesDialogReadingFocus(content,field){
- return content.parentElement?.getAttribute?.('data-reveal-focus-on-resize')==='when-visible'||isOpenAdvancementReading(field);
+ return content.parentElement?.getAttribute?.('data-reveal-focus-on-resize')==='when-visible'
+  ||isOpenAdvancementReading(field)||isMulticlassStageHeading(field);
 }
 function advancementReadingHeading(field){
- if(isOpenAdvancementReading(field))return field;
+ if(isOpenAdvancementReading(field)||isMulticlassStageHeading(field))return field;
  if(!field?.matches?.('select'))return null;
  return field.closest('[data-advancement-feat-picker]')?.querySelector('details[data-advancement-reading][open] > summary')??null;
 }
@@ -1791,13 +1795,14 @@ function rememberDialogReadingFocus(content,scrolled=false){
  const height=window.visualViewport?.height??window.innerHeight;
  // A scroll caused by layout in the new size must not overwrite the old visibility.
  if(scrolled&&dialogReadingFocus?.field===field&&(dialogReadingFocus.width!==width||dialogReadingFocus.height!==height))return;
- const {top,bottom}=dialogControlViewport(content,dialogControlRegion(content,field),field);
+ const region=dialogControlRegion(content,field);
+ const {top,bottom}=dialogControlViewport(content,region,field);
  const box=field.getBoundingClientRect();
  const navigationBounds=field.closest('.catalog-reader-nav')?.getBoundingClientRect();
  const horizontallyVisible=!navigationBounds||(box.left>=navigationBounds.left-1&&box.right<=navigationBounds.right+1);
  const advancementAnchor=advancementReadingAnchor(readingHeading,box,top,bottom);
  dialogReadingFocus=keepPosition||advancementAnchor
-  ?{field,width,height,visible:box.top>=top-1&&box.bottom<=bottom+1&&horizontallyVisible,advancementAnchor}
+  ?{field,width,height,visible:box.top>=top-1&&box.bottom<=bottom+1&&horizontallyVisible,advancementAnchor,scrollTop:region.scrollTop}
   :null;
 }
 function isKeyboardMulticlassField(field){
@@ -1808,22 +1813,24 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const multiclassField=isKeyboardMulticlassField(field);
  const classSelector=advancementStep?'.advancement-class-choice input':'.advancement-class-choice input:focus-visible';
  const classCard=field?.matches?.(classSelector)?field.nextElementSibling:null;
- const stageHeading=advancementStep&&field?.matches?.('#class-advancement-host h3[data-advancement-plan]');
+ const stageHeading=(advancementStep||resized)&&isMulticlassStageHeading(field);
  const resizeFocus=resized&&field?.matches?.('#dialog[open][data-reveal-focus-on-resize] #dialog-content *');
  const fitted=classCard||stageHeading||multiclassField||resizeFocus||field?.matches?.('#dialog[open][data-dialog-viewport="form"] [data-fit-dialog-viewport] *');
  if(!fitted&&!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form,[data-fit-dialog-viewport]) :is(input,textarea,select)'))return;
  const content=field.closest('#dialog-content');
- const previous=resizeFocus&&dialogReadingFocus?.field===field?dialogReadingFocus:null;
+ const previous=(resizeFocus||resized&&stageHeading)&&dialogReadingFocus?.field===field?dialogReadingFocus:null;
  const advancementAnchor=previous?.advancementAnchor;
  const activeAnchor=advancementAnchor&&advancementReadingHeading(field)===advancementAnchor.heading
   &&advancementAnchor.heading.parentElement.contains(advancementAnchor.node);
  if(previous&&!previous.visible&&(activeAnchor||preservesDialogReadingFocus(content,field))){
   const currentWidth=window.visualViewport?.width??window.innerWidth;
+  const region=dialogControlRegion(content,field);
   if(activeAnchor&&previous.width!==currentWidth){
-   const region=dialogControlRegion(content,field);
    const {top}=dialogControlViewport(content,region,field);
    const box=advancementAnchor.node.getBoundingClientRect();
    if(box.height>0)region.scrollTop+=Math.round(box.top+advancementAnchor.fraction*box.height-top);
+  }else if(stageHeading&&Number.isFinite(previous.scrollTop)){
+   region.scrollTop=previous.scrollTop;
   }
   return;
  }
