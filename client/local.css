@@ -324,7 +324,7 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 #class-advancement-host .advancement-wizard-status:empty { display: none; }
 #class-advancement-host .advancement-class-grid {
  display: grid;
- grid-template-columns: repeat(3,minmax(0,1fr));
+ grid-template-columns: repeat(auto-fit,minmax(min(100%,max(29%,18ch)),1fr));
  gap: 10px;
  margin-block: 16px 8px;
 }
@@ -358,6 +358,7 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 }
 #class-advancement-host .advancement-class-card strong,
 #class-advancement-host .advancement-class-card small { display: block; }
+#class-advancement-host .advancement-class-card strong { overflow-wrap: normal; }
 #class-advancement-host .advancement-class-card small {
  margin-top: 4px;
  color: var(--muted);
@@ -416,7 +417,7 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 }
 @media (max-width: 700px) {
  #class-advancement-host .advancement-class-selection { display: flex; flex-direction: column; }
- #class-advancement-host .advancement-class-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+ #class-advancement-host .advancement-class-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,max(34%,18ch)),1fr)); }
  #dialog[data-class-advancement="multiclass"] .advancement-steps {
   display: grid;
   grid-template-columns: repeat(5,minmax(0,1fr));
@@ -445,7 +446,7 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
  #class-advancement-host .advancement-wizard h3 { font-size: 1.3rem; }
  #class-advancement-host .advancement-wizard h3 + p { line-height: 1.4; }
  #class-advancement-host .advancement-class-grid { grid-template-columns: minmax(0,1fr); margin-block-start: 10px; }
- #class-advancement-host .advancement-class-card { min-height: 58px; }
+ #class-advancement-host .advancement-class-card { min-height: 58px; column-gap: 8px; padding-inline: 10px; }
  #class-advancement-host .advancement-wizard-nav {
   display: flex;
   flex-wrap: wrap;

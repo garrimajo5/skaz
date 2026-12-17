@@ -262,7 +262,7 @@ const SkazMulticlassAdvancement=(()=>{
    initial.setAttribute('aria-hidden','true');
    const text=el(card,'span');
    el(text,'strong',option.label);
-   const subtitle=el(text,'small',option.description);
+   const subtitle=el(text,'small',option.description.replace(' → ','\u00a0→\u00a0'));
    if(requirement){
     const readableCriteria=criteria.replace(/ (?=\d)/g,'\u00a0');
     const detail=el(subtitle,'span',' · '+readableCriteria+(requirement.state==='unknown'?' ?':requirement.state==='below-minimum'?' !':''));
