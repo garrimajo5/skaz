@@ -146,6 +146,7 @@ const SkazMulticlassAdvancement=(()=>{
  }
  const sourceIdentity=({catalogId,sourceKey})=>JSON.stringify([catalogId,sourceKey]);
  const manualHitPoints=plan=>['constitution-unconfirmed','character-at-maximum'].includes(plan.reason);
+ const retryableRead=error=>!error.status||error.status>=500||error.status===429;
  function suggestClassRows({level,multiclass}){
   const parts=multiclass.classLabel?.split('/');
   if(!Number.isSafeInteger(level)||level>20||!parts||parts.length<2||parts.length>multiclass.classes.length)return null;
@@ -184,6 +185,17 @@ const SkazMulticlassAdvancement=(()=>{
   const alive=()=>!closed&&isCurrent();
   const ownsFocus=()=>document.activeElement===document.body||body.contains(document.activeElement);
   const report=text=>{status.textContent=text;};
+  function dismissPlanError(){
+   clearPlanError?.();
+   clearPlanError=null;
+  }
+  function showPlanError(message,actionLabel){
+   clearPlanError=onPlanError(message+' Нажми «'+actionLabel+'», чтобы повторить.');
+  }
+  function announceWaiting(button,label,message=label){
+   SkazClassAdvancement.setButtonWaiting(button,label);
+   waitingStatus.textContent=message??'';
+  }
   const heading=text=>{
    const node=el(body,'h3',text);
    node.tabIndex=-1;
@@ -192,6 +204,7 @@ const SkazMulticlassAdvancement=(()=>{
   };
   function render(next,refreshFocus=null){
    const samePage=step===next;
+   if(!samePage)dismissPlanError();
    const active=document.activeElement,activeHere=body.contains(active);
    const restoring=refreshFocus&&(active===document.body||active===refreshFocus.node);
    const previous=samePage?(restoring?refreshFocus.node:activeHere?active:null)?.getAttribute('aria-label'):null;
@@ -450,7 +463,7 @@ const SkazMulticlassAdvancement=(()=>{
   }
   const planSelection=()=>({...target,...(draft.subclassId?{subclassId:draft.subclassId}:{}),
    ...Object.fromEntries(['landCantripId','landTerrainId'].filter(key=>draft[key]).map(key=>[key,draft[key]]))});
-  async function loadPlan(waitingButton){
+  async function loadPlan(waitingButton,retryLabel='Далее'){
    if(busy||!alive())return;
    draft??={hpKind:'fixed',hpValue:'',reviewed:false,choiceKind:'manual',abilities:{},spells:{},book:[],spellSearch:Object.create(null),
     training:{},subclassId:'',replacementFrom:'',replacementTo:'',agreed:false};
@@ -462,10 +475,8 @@ const SkazMulticlassAdvancement=(()=>{
    busy=true;
    lock(true,waitingButton);
    if(waitingButton){
-    clearPlanError?.();
-    clearPlanError=null;
-    SkazClassAdvancement.setButtonWaiting(waitingButton,'План…');
-    waitingStatus.textContent='Загружаю план повышения…';
+    dismissPlanError();
+    announceWaiting(waitingButton,'План…','Загружаю план повышения…');
    }else{
     if(refreshing)status.className+=' visually-hidden';
     report('Загружаю план повышения…');
@@ -487,7 +498,7 @@ const SkazMulticlassAdvancement=(()=>{
      const active=document.activeElement;
      const preserveFocus=Boolean(refreshing&&active!==document.body&&!body.contains(active));
      if(waitingButton&&onPlanError&&error.status!==409){
-      clearPlanError=onPlanError(error.message+' Нажми «Далее», чтобы повторить.');
+      showPlanError(error.message,retryLabel);
      }else{
       fail(error,false,{preserveFocus});
       if(refreshing&&error.status!==409)report(error.message+' Нажми «Далее», чтобы перечитать план.');
@@ -496,10 +507,7 @@ const SkazMulticlassAdvancement=(()=>{
    }
    finally{
     busy=false;
-    if(waitingButton){
-     SkazClassAdvancement.setButtonWaiting(waitingButton);
-     waitingStatus.textContent='';
-    }
+    if(waitingButton)announceWaiting(waitingButton);
     if(alive()){
      status.className='advancement-wizard-status';
      lock(false);
@@ -690,9 +698,9 @@ const SkazMulticlassAdvancement=(()=>{
    const clearProblem=()=>{problem.hidden=true;problem.textContent='';};
    form.addEventListener('input',clearProblem);
    form.addEventListener('change',clearProblem);
-   navigation(4,()=>render('spells'),()=>{
+   const reviewButton=navigation(4,()=>render('spells'),()=>{
     clearProblem();
-    return verify(message=>{
+    return verify(reviewButton,message=>{
      report('');
      problem.hidden=false;
      problem.textContent=message;
@@ -876,14 +884,15 @@ const SkazMulticlassAdvancement=(()=>{
    if(!draft.replacementTo)throw Object.assign(Error('Выбери новое заклинание для замены.'),{replacementField:'destination'});
    return {catalogId:replaced.catalogId,sourceKey:replaced.sourceKey,newCatalogId:draft.replacementTo};
   }
-  async function verify(showProblem){
+  async function verify(waitingButton,showProblem){
    if(busy||!alive())return;
+   dismissPlanError();
    let changes;
    try{changes=requestChanges();}catch(error){showProblem(error.message);return;}
    const origin={node:document.activeElement};
    busy=true;
-   lock();
-   report('Проверяю итог…');
+   lock(true,waitingButton);
+   announceWaiting(waitingButton,'Сверка…','Проверяю итог…');
    try{
     const hp=changes.payload.hitPoints;
     const reply=await transport.multiclassPlan(current.multiclass.revision,changes.selection,changes.increases,hp.kind==='roll'?hp.value:null);
@@ -918,9 +927,15 @@ const SkazMulticlassAdvancement=(()=>{
    }catch(error){
     if(alive()){
      if(error.status===409)fail(error,false,{preserveFocus:!ownsFocus()});
-     else showProblem(error.message);
+     else if(onPlanError&&retryableRead(error)){
+      showPlanError(error.message,'Проверить повышение');
+     }else showProblem(error.message);
     }
-   }finally{busy=false;if(alive())lock(false);}
+   }finally{
+    busy=false;
+    announceWaiting(waitingButton);
+    if(alive())lock(false);
+   }
   }
   function renderReview(){
    const title=heading('Итог повышения');
@@ -1071,24 +1086,33 @@ const SkazMulticlassAdvancement=(()=>{
    body.replaceChildren();
    const title=heading(uncertain?'Сверь сохранённый уровень':error.status===409?'Герой изменился':'Сохранение отклонено');
    if(uncertain)report(error.message+' Результат первой записи пока неизвестен.');
-   action(controls(),'Обновить план',async()=>{
+   const refresh=action(controls(),'Обновить план',async()=>{
     if(busy||!alive())return;
+    dismissPlanError();
     busy=true;
-    lock();
-    report('Загружаю героя…');
+    lock(true,refresh);
+    announceWaiting(refresh,'Обновляю…','Загружаю героя…');
     let fresh;
     try{
      fresh=await transport.classes();
      if(!fresh.multiclass)throw Error('Мультиклассовое повышение сейчас недоступно.');
-    }catch(error){if(alive())report(error.message);}
-    finally{busy=false;if(alive())lock(false);}
+    }catch(error){
+     if(alive()){
+      if(onPlanError&&retryableRead(error))showPlanError(error.message,'Обновить план');
+      else report(error.message);
+     }
+    }finally{
+     busy=false;
+     announceWaiting(refresh);
+     if(alive())lock(false);
+    }
     if(!fresh?.multiclass||!alive())return;
     const previous=current.multiclass.rows.find(row=>row.key===target?.classKey);
     const sameStep=target?.kind==='enter'?!fresh.multiclass.rows.some(row=>row.classId===target.classId):
      previous&&fresh.multiclass.rows.some(row=>row.key===previous.key&&row.level===previous.level);
     current=fresh;
     unconfirmed=false;
-    if(!uncertain&&sameStep){await loadPlan();return;}
+    if(!uncertain&&sameStep){await loadPlan(refresh,'Обновить план');return;}
     target=null;
     draft=null;
     plan=null;
@@ -1137,20 +1161,15 @@ const SkazMulticlassAdvancement=(()=>{
     characterId:current.multiclass.characterId,...payload})};
    busy=true;
    lock(true,waitingButton);
-   if(waitingButton){
-    SkazClassAdvancement.setButtonWaiting(waitingButton,'Сохраняю…');
-    waitingStatus.textContent='Сохраняю…';
-   }else report('Сохраняю…');
+   if(waitingButton)announceWaiting(waitingButton,'Сохраняю…');
+   else report('Сохраняю…');
    const composition=kind==='link'||kind==='confirm';
    const savedMessage=composition?'Состав классов сохранён.':'Повышение сохранено.';
    try{
     let result;
     try{result=await transport.sendMulticlass(pending.body,pending.kind);}
     finally{
-     if(waitingButton){
-      SkazClassAdvancement.setButtonWaiting(waitingButton);
-      waitingStatus.textContent='';
-     }
+     if(waitingButton)announceWaiting(waitingButton);
     }
     unconfirmed=false;
     pending=null;
@@ -1177,8 +1196,7 @@ const SkazMulticlassAdvancement=(()=>{
   return {get pending(){return Boolean(pending)||busy;},get writeUnconfirmed(){return unconfirmed||Boolean(pending);},
    destroy(){
     closed=true;
-    clearPlanError?.();
-    clearPlanError=null;
+    dismissPlanError();
     root.replaceChildren();
    }};
  }
