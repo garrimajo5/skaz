@@ -166,7 +166,7 @@ const SkazMulticlassAdvancement=(()=>{
  }
  function mount(root,{info,transport,onStep,onManual,onSingle,onAccepted,onPlanError,isCurrent}){
   let current=info,step='class',closed=false,busy=false,pending=null,unconfirmed=false;
-  let target=null,plan=null,draft=null,checked=null,reviewedSelection=null,clearPlanError=null;
+  let target=null,plan=null,draft=null,checked=null,reviewedSelection=null,clearPlanError=null,recoveryNote=null;
   const suggested=current.multiclass.rows.length?null:suggestClassRows(current);
   const baseline=current.sheetClass?[{classId:current.sheetClass.slug,level:String(current.level)}]:
    suggested??[{classId:'',level:''},{classId:'',level:''}];
@@ -184,7 +184,18 @@ const SkazMulticlassAdvancement=(()=>{
   const maximumHitRoll=()=>plan.hitDie??12;
   const alive=()=>!closed&&isCurrent();
   const ownsFocus=()=>document.activeElement===document.body||body.contains(document.activeElement);
-  const report=text=>{status.textContent=text;};
+  const updateStatusVisibility=()=>{
+   status.className=recoveryNote?'advancement-wizard-status visually-hidden':'advancement-wizard-status';
+  };
+  const report=text=>{
+   status.textContent=text;
+   if(recoveryNote)recoveryNote.textContent=text;
+  };
+  function clearBody(){
+   recoveryNote=null;
+   updateStatusVisibility();
+   body.replaceChildren();
+  }
   function dismissPlanError(){
    clearPlanError?.();
    clearPlanError=null;
@@ -196,8 +207,8 @@ const SkazMulticlassAdvancement=(()=>{
    SkazClassAdvancement.setButtonWaiting(button,label);
    waitingStatus.textContent=message??'';
   }
-  const heading=text=>{
-   const node=el(body,'h3',text);
+  const heading=(text,parent=body)=>{
+   const node=el(parent,'h3',text);
    node.tabIndex=-1;
    node.setAttribute('data-advancement-plan','');
    return node;
@@ -212,7 +223,7 @@ const SkazMulticlassAdvancement=(()=>{
    const scrollTop=scroller?.scrollTop;
    step=next;
    onStep(step,current.level);
-   body.replaceChildren();
+   clearBody();
    const title={class:renderClass,changes:renderChanges,spells:renderSpells,abilities:renderAbilities,review:renderReview}[next]();
    if(!alive()||refreshFocus&&!restoring&&!activeHere)return;
    const control=previous&&Array.from(body.querySelectorAll('[aria-label]')).find(node=>!node.disabled&&node.getAttribute('aria-label')===previous);
@@ -227,8 +238,8 @@ const SkazMulticlassAdvancement=(()=>{
     title?.focus({preventScroll:true});
    }
   }
-  function controls(){
-   const row=el(body,'div');
+  function controls(parent=body){
+   const row=el(parent,'div');
    row.className='dialog-actions advancement-actions';
    return row;
   }
@@ -509,7 +520,7 @@ const SkazMulticlassAdvancement=(()=>{
     busy=false;
     if(waitingButton)announceWaiting(waitingButton);
     if(alive()){
-     status.className='advancement-wizard-status';
+     updateStatusVisibility();
      lock(false);
      if(refreshFocus?.node&&body.contains(refreshFocus.node)&&document.activeElement===document.body){
       refreshFocus.node.focus({preventScroll:true});
@@ -1079,14 +1090,22 @@ const SkazMulticlassAdvancement=(()=>{
    }
   }
   function fail(error,writeRejected=false,{preserveFocus=false}={}){
-   report(error.message);
+   if(!writeRejected&&error.status!==409){
+    report(error.message);
+    return;
+   }
    const uncertain=unconfirmed;
-   if(!writeRejected&&error.status!==409)return;
    checked=null;
-   body.replaceChildren();
-   const title=heading(uncertain?'Сверь сохранённый уровень':error.status===409?'Герой изменился':'Сохранение отклонено');
-   if(uncertain)report(error.message+' Результат первой записи пока неизвестен.');
-   const refresh=action(controls(),'Обновить план',async()=>{
+   report('');
+   clearBody();
+   const recovery=el(body,'section');
+   const title=heading(uncertain?'Сверь сохранённый уровень':error.status===409?'Герой изменился':'Сохранение отклонено',recovery);
+   recoveryNote=el(recovery,'p');
+   recoveryNote.id='multiclass-recovery-description';
+   title.setAttribute('aria-describedby',recoveryNote.id);
+   updateStatusVisibility();
+   report(error.message+(uncertain?' Результат первой записи пока неизвестен.':''));
+   const refresh=action(controls(recovery),'Обновить план',async()=>{
     if(busy||!alive())return;
     dismissPlanError();
     busy=true;
@@ -1119,12 +1138,15 @@ const SkazMulticlassAdvancement=(()=>{
     report('Уровни сверены. Выбери следующий шаг.');
     render('class');
    },true);
-   if(!uncertain&&onManual)action(controls(),'Изменить уровни вручную',onManual);
-   if(!preserveFocus)title.focus();
+   if(!uncertain&&onManual)action(controls(recovery),'Изменить уровни вручную',onManual);
+   if(!preserveFocus){
+    recovery.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
+    title.focus({preventScroll:true});
+   }
   }
   async function readSavedClasses(message){
    const origin=body.contains(document.activeElement)?document.activeElement:null;
-   body.replaceChildren();
+   clearBody();
    heading(message);
    const retry=action(controls(),'Перечитать классы',()=>{
     if(!busy&&alive())return read();
@@ -1183,7 +1205,7 @@ const SkazMulticlassAdvancement=(()=>{
     else{
      unconfirmed=true;
      const focusRetry=ownsFocus();
-     body.replaceChildren();
+     clearBody();
      heading('Результат сохранения неизвестен');
      report(error.message);
      const retry=action(controls(),'Повторить сохранение',event=>send(kind,payload,event?.currentTarget),true);

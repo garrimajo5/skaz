@@ -129,10 +129,19 @@ test('a conflict reload keeps its explanation and focus across both reads',async
  await prepareReview(q);
  const verify=q.button('Проверить повышение');
  verify.focus();
+ const live=q.root.children[0];
  await verify.onclick();
  const refresh=q.button('Обновить план');
- const status=q.root.children[0];
+ const title=walk(q.root).find(node=>node.textContent==='Герой изменился');
+ const status=walk(q.root).find(node=>node.id===title.getAttribute('aria-describedby'));
  assert.equal(status.textContent,'Исходный лист изменился.');
+ assert.equal(status.parentElement,title.parentElement);
+ assert.equal(q.root.children[0],live);
+ assert.equal(live.getAttribute('role'),'status');
+ assert.match(live.className,/visually-hidden/);
+ assert.equal(live.textContent,status.textContent);
+ assert.equal(refresh.parentElement.parentElement,title.parentElement);
+ assert.equal(q.root.ownerDocument.activeElement,title);
  refresh.focus();
  const first=refresh.onclick();
  await refresh.onclick();
@@ -682,8 +691,11 @@ test('a delayed subclass plan restores only the field that lost focus to the loa
  assert.equal(document.activeElement,away);
  choose(field('Заговор Круга Земли'),'guidance');
  away.focus();
+ const live=q.root.children[0];
  pending.shift().reject(Object.assign(Error('Герой изменился'),{status:409}));
  await tick();
+ assert.equal(q.root.children[0],live);
+ assert.equal(live.textContent,'Герой изменился');
  assert.ok(q.button('Обновить план'));
  assert.equal(field('Подкласс'),undefined);
  assert.equal(document.activeElement,away);
@@ -693,7 +705,7 @@ test('a delayed subclass plan restores only the field that lost focus to the loa
  await tick();
  pending.shift().reject(Object.assign(Error('Сверь данные подкласса.'),{status:422}));
  await reread;
- assert.equal(q.root.children[0].textContent,'Сверь данные подкласса.');
+ assert.equal(walk(q.root).find(node=>node.id==='multiclass-recovery-description').textContent,'Сверь данные подкласса.');
  assert.equal(document.activeElement,refresh);
 });
 
