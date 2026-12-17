@@ -10,7 +10,7 @@ const SkazPrivateExit=(()=>{
   current.dialog.remove();
   const connected=current.entries.filter(e=>entries.has(e)&&e.root.isConnected);
   if(current.focus?.isConnected)current.focus.focus();
-  else if(!leave)connected.find(e=>e.focusFallback)?.focusFallback();
+  if(!leave&&document.activeElement!==current.focus)connected.find(e=>e.focusFallback)?.focusFallback();
   if(leave&&connected.length){replaying=true;try{current.resume();}finally{replaying=false;}}
  }
  function ask(list,resume){

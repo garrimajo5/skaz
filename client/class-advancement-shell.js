@@ -73,7 +73,7 @@ const SkazClassAdvancementShell=(()=>{
    }
   }};
   const releaseExit=SkazPrivateExit.register(root,()=>editor?.writeUnconfirmed===true,
-   ()=>root.querySelector('button[data-multiclass-recovery-action]:not([disabled])')?.focus());
+   ()=>root.querySelector('button[data-advancement-recovery-action]:not([hidden]):not([disabled])')?.focus());
   mounted.add(item);
   releaseSession=SkazPersonalArtSession.register(()=>{
    detachedReceipt=false;
@@ -306,6 +306,7 @@ const SkazClassAdvancementShell=(()=>{
        onBack:!info.classId?showPicker:undefined,
        onManual:!info.classId&&manualAvailable()?manual.onclick:undefined,
        send:(body,kind)=>sendReceipt(()=>transport.send(body,kind)),
+       onWriteSettled:SkazPrivateExit.dismissSettled,
        onSaved:result=>{
         if(!same(captured,scope()))return;
         if(!SkazStorage.acceptAdvancement(result))throw Error('Не удалось обновить сохранённый лист.');

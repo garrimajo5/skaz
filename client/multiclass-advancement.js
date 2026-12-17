@@ -1155,7 +1155,7 @@ const SkazMulticlassAdvancement=(()=>{
     render('class',{node:refresh});
    },true);
    refresh.setAttribute('aria-describedby',recoveryNote.id);
-   refresh.setAttribute('data-multiclass-recovery-action','');
+   refresh.setAttribute('data-advancement-recovery-action','');
    if(!uncertain&&onManual)action(controls(recovery),'Изменить уровни вручную',onManual);
    if(!preserveFocus){
     recovery.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});

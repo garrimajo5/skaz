@@ -50,8 +50,10 @@ test('pending apply and exact retry retain their focused action and uncertainty'
 });
 
 test('definite conflict requires explicit reconciliation, reloads revision and never auto-resubmits',async()=>{
- const e=environment();let loads=0,sends=0;const editor=await e.mount(e.root,{load:async()=>({...data(),revision:++loads}),preview:async()=>summary(),send:async()=>{sends++;throw Object.assign(Error('Conflict'),{notApplied:true});}});
+ const e=environment(),settled=[];let loads=0,sends=0;const editor=await e.mount(e.root,{load:async()=>({...data(),revision:++loads}),preview:async()=>summary(),onWriteSettled(){settled.push(editor.writeUnconfirmed);},send:async()=>{sends++;throw Object.assign(Error('Conflict'),{notApplied:true});}});
+ assert.deepEqual(settled,[]);
  await e.button('Проверить повышение').onclick();await e.button('Подтвердить повышение').onclick();assert.equal(editor.writeUnconfirmed,false);assert.equal(e.button('Повторить сохранение').hidden,true);assert.equal(e.button('Обновить план').hidden,false);assert.equal(loads,1);
+ assert.deepEqual(settled,[false]);
  await e.button('Обновить план').onclick();assert.equal(loads,2);assert.equal(sends,1);assert.equal(e.button('Подтвердить повышение').hidden,true);assert.equal(e.button('Проверить повышение').disabled,false);
 });
 
@@ -86,11 +88,12 @@ test('a pending reconciliation keeps its trigger and the conflict reason visible
 });
 
 test('a rejected retry does not settle whether the original command was applied',async()=>{
- const e=environment();let sends=0,loads=0;
+ const e=environment(),settled=[];let sends=0,loads=0;
  const editor=await e.mount(e.root,{
   load:async()=>{if(++loads===2)throw Error('No connection');return data();},
   preview:async()=>summary(),
-  send:async()=>{if(++sends===1)throw Error('response lost');throw Object.assign(Error('Access denied'),{notApplied:true});}
+  onWriteSettled(){settled.push(editor.writeUnconfirmed);},
+ send:async()=>{if(++sends===1)throw Error('response lost');throw Object.assign(Error('Access denied'),{notApplied:true});}
  });
  await e.button('Проверить повышение').onclick();
  await e.button('Подтвердить повышение').onclick();
@@ -104,6 +107,7 @@ test('a rejected retry does not settle whether the original command was applied'
  assert.match(alert.textContent,/Результат первой записи пока неизвестен/);
  await e.button('Обновить план').onclick();
  assert.equal(editor.writeUnconfirmed,false);
+ assert.deepEqual(settled,[false]);
  assert.equal(sends,2);
 });
 test('a partial preview cannot show placeholder numbers or authorize confirmation',async()=>{

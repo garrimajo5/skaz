@@ -70,3 +70,14 @@ test('staying restores recovery focus when the original button has been removed'
  assert.equal(f.document.activeElement,f.inside);
  assert.equal(f.outside.clicks,0);
 });
+
+test('staying restores recovery focus when the original button became hidden',()=>{
+ const f=fixture();
+ f.api.register(f.root,()=>true,()=>f.inside.focus());
+ f.outside.click();
+ f.outside.focus=()=>{};
+ f.stay.click();
+ assert.equal(f.outside.isConnected,true);
+ assert.equal(f.document.activeElement,f.inside);
+ assert.equal(f.outside.clicks,0);
+});
