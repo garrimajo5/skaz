@@ -807,6 +807,8 @@ const SkazMulticlassAdvancement=(()=>{
     const selected=feats.find(row=>row.id===draft.featId);
     if(selected){
      el(group,'p',selected.name.ru).className='advancement-selected-feat';
+     const chargeSummary=SkazClassAdvancement.featChargeSummary(selected.chargeRule);
+     if(chargeSummary)el(group,'p',chargeSummary).className='small';
      if(selected.requirement)el(group,'p',selected.requirement);
      if(selected.warnings.length)el(group,'p','Требования черты нужно сверить. Выбор доступен.');
     }
@@ -1000,7 +1002,12 @@ const SkazMulticlassAdvancement=(()=>{
      return Number.isSafeInteger(updated)?abilities[id]+': '+updated+' ('+sign(increase)+')':abilities[id]+' '+sign(increase);
     }));
    }
-   if(payload.choice?.feat)el(body,'p','Черта: '+(payload.choice.feat.name??plan.featOptions?.find(row=>row.id===payload.choice.feat.catalogId)?.name.ru)+'.');
+   if(payload.choice?.feat){
+    const reference=plan.featOptions?.find(row=>row.id===payload.choice.feat.catalogId);
+    el(body,'p','Черта: '+(payload.choice.feat.name??reference?.name.ru)+'.');
+    const chargeSummary=SkazClassAdvancement.featChargeSummary(reference?.chargeRule);
+    if(chargeSummary)el(body,'p',chargeSummary).className='small';
+   }
    renderOwnSpellCircle(body,next);
    renderSpellPools(body,next.spellcasting);
    renderPreparation(body,next.spellChoices?.preparation);

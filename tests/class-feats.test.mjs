@@ -10,6 +10,7 @@ import { openStore } from '../server/store.mjs';
 import { templateStats } from '../server/character-stats.mjs';
 import { previewClassLevel } from '../server/class-progression.mjs';
 import { advancementView } from '../server/class-advancement-view.mjs';
+import { multiclassFeatOptions } from '../server/class-feats.mjs';
 
 const grapplerId = 'legacy:2014:mechanic:feat-grappler';
 const readPack = name => JSON.parse(readFileSync(new URL('../catalog/' + name, import.meta.url), 'utf8'));
@@ -390,4 +391,26 @@ test('campaign and ancestry prerequisites are displayed from the checked referen
   const result = store.advanceCharacter(command);
   assert.deepEqual(result.classFeats.map(feat => [feat.catalogId, feat.agreedWithGm]), [[elemental, false], [elemental, false]]);
   assert.equal(store.advanceCharacter(command).replayed, true);
+});
+
+test('both advancement plans use the checked Lucky usage rule and ignore a changed copy of the same ID', t => {
+  const store = openStore(':memory:', {classAdvancement:true, featWrites:true});
+  t.after(() => store.close());
+  prepare(store);
+  install(store);
+  const snapshot=store.read();
+  const reader=lookup(store);
+  const luckyId='legacy:2014:mechanic:feat-lucky';
+  const expected={resourceId:'luck-points',maximum:3,recovery:'long-rest'};
+  const options=reader=>[
+    advancementView(snapshot,'fighter',reader).featOptions,
+    multiclassFeatOptions(snapshot,reader),
+  ];
+  for(const rows of options(reader)){
+    assert.deepEqual(rows.find(row=>row.id===luckyId).chargeRule,expected);
+    assert.equal(rows.find(row=>row.id===grapplerId).chargeRule,undefined);
+  }
+  const changed=key=>key===luckyId?{...reader(key),text:'Вымышленная версия той же карточки.'}:reader(key);
+  for(const rows of options(changed))assert.equal(rows.some(row=>row.id===luckyId),false);
+  assert.deepEqual(store.read(),snapshot);
 });

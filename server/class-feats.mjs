@@ -85,6 +85,9 @@ export function advancementFeats(ledger,graph) {
 
 const featId = name => 'legacy:2014:mechanic:feat-' + name;
 const elementalAdeptId = featId('elemental-adept');
+const featChargeRules = new Map([
+  [featId('lucky'), Object.freeze({ resourceId: 'luck-points', maximum: 3, recovery: 'long-rest' })],
+]);
 // Only warn where the sheet provides enough evidence. Other prerequisites stay in the card.
 const abilityPrerequisites = new Map([
   [featId('grappler'), { abilities:['str'], label:'Сила', minimum:13 }],
@@ -114,7 +117,10 @@ function projectFeatOptions(current, lookup) {
       if (loggedIds.has(entry.id)) {
         warnings.push({code:entry.id===elementalAdeptId?'feat-repeat-damage-type':'feat-already-recorded'});
       }
-      return { id: entry.id, name: entry.name, text: entry.text, source: entry.source, referenceVersion: referenceVersion(entry), warnings, ...(requirement ? { requirement } : {}) };
+      const chargeRule = featChargeRules.get(entry.id);
+      return { id: entry.id, name: entry.name, text: entry.text, source: entry.source,
+        referenceVersion: referenceVersion(entry), warnings, ...(requirement ? { requirement } : {}),
+        ...(chargeRule ? { chargeRule } : {}) };
   });
 }
 
@@ -134,6 +140,6 @@ export function advancementFeatOptions(current,lookup) {
 }
 
 export function multiclassFeatOptions(current,lookup) {
-  return projectFeatOptions(current,lookup).map(({id,name,requirement,warnings})=>
-    ({id,name,warnings,...(requirement?{requirement}:{})}));
+  return projectFeatOptions(current,lookup).map(({id,name,requirement,warnings,chargeRule})=>
+    ({id,name,warnings,...(requirement?{requirement}:{}),...(chargeRule?{chargeRule}:{})}));
 }

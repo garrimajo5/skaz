@@ -98,6 +98,10 @@ el('p','Подтверждается прежний покровитель Ис�
    }
   }
  }
+ function featChargeSummary(rule){
+  if(rule?.resourceId!=='luck-points'||!Number.isSafeInteger(rule.maximum)||rule.maximum<1||rule.recovery!=='long-rest')return '';
+  return 'Очки удачи · запас '+rule.maximum+'. Восстановление после длительного отдыха.';
+ }
  function renderFeatNotices(parent,{requirement,warnings=[]}){
   if(typeof requirement==='string'&&requirement)el('p',requirement,parent).className='notice';
   for(const warning of warnings)el('p',warning,parent).className='notice';
@@ -252,7 +256,8 @@ el('p','Подтверждается прежний покровитель Ис�
   if(requested.catalogId){
    const reference=data.featOptions?.find(option=>option.id===requested.catalogId);
    if(!reference||result.feat.catalogId!==requested.catalogId)return false;
-   return {name:reference.name.ru, requirement:reference.requirement, warnings:reference.warnings, agreement:requested.agreedWithGm};
+   return {name:reference.name.ru, requirement:reference.requirement, warnings:reference.warnings,
+    chargeRule:reference.chargeRule, agreement:requested.agreedWithGm};
   }
   return result.feat.name===requested.name?{name:requested.name,warnings:[],agreement:requested.agreedWithGm}:false;
  }
@@ -772,6 +777,8 @@ el('p','Подтверждается прежний покровитель Ис�
      }
      if(feat){
       el('p','Черта: '+feat.name+(feat.agreement?' · согласовано с мастером':'')+'. Эффекты учитываются вручную.',summary);
+      const chargeSummary=featChargeSummary(feat.chargeRule);
+      if(chargeSummary)el('p',chargeSummary,summary).className='small';
       renderFeatNotices(summary,feat);
      }
      renderChosenChanges(summary,data,command);
@@ -936,5 +943,5 @@ el('p','Подтверждается прежний покровитель Ис�
   destroy(){closed=true;epoch++;pending=null;writeUnconfirmed=false;root.replaceChildren();}
  };
  }
- return {mount,classMismatchNotice,setButtonWaiting,refreshFeatOptions};
+ return {mount,classMismatchNotice,setButtonWaiting,refreshFeatOptions,featChargeSummary};
 })();
