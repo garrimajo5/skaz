@@ -536,6 +536,14 @@ function restoreQuickResourceFocus(quick,position){
   if(ending&&target?.id==='workspace-health')revealBelowFixedCrest(target);
  }
 }
+function focusPrivateRouteHeading(){
+ const heading=$('#main h1')||$('#main');
+ if(!heading)return null;
+ heading.setAttribute('data-private-route-focus','');
+ heading.tabIndex=-1;
+ heading.focus({preventScroll:true});
+ return heading;
+}
 function render(change,{resourceSettled=false,resourceQueueChanged=false,removedItemId}={}){
  const main=$('#main'), quick=$('#quick-state'), home=$('#quick-state-home');
  const workspaceSummary=$('.workspace-summary');
@@ -544,6 +552,8 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  SkazSpellbook.captureFilters(main);
  SkazPlay.captureSpellScopeScroll(main);
  const sectionFocus=document.activeElement?.closest?.('.profile-sections a');
+ const privateRouteFocus=document.body.dataset.page===page
+  ?document.activeElement?.closest?.('#main [data-private-route-focus]'):null;
  const actorActionSelector='#workspace-health, #workspace-wallet';
  const actionFocus=mountedPreparation?.page===page&&mountedPreparation.context===SkazStorage.contextKey()
   ?document.activeElement?.closest?.('#main .workspace-actions button[id]')||
@@ -652,6 +662,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  if(sectionFocus){
   $$('.profile-sections a').find(link=>link.hash===sectionFocus.hash)?.focus({preventScroll:true});
  }
+ if(privateRouteFocus&&!privateRouteFocus.isConnected&&document.activeElement===document.body)focusPrivateRouteHeading();
  if(actionFocus&&!actionFocus.isConnected&&document.activeElement===document.body){
   const action=document.getElementById(actionFocus.dataset?.sectionFocusReturn||actionFocus.id);
   if((action?.closest('#main .workspace-actions')||action?.matches?.(actorActionSelector))&&!action.disabled)action.focus({preventScroll:true});
@@ -723,7 +734,7 @@ function restoreWorkspaceHistory(){
  // If the old position is unknown, keep the destination and append the open screen.
  displayedWorkspaceEntry=pushWorkspaceHistory('#'+page);
 }
-function followWorkspaceHash(){
+function followWorkspaceHash({focusDestination=null}={}){
  seenWorkspaceEntry=observeWorkspaceHistory();
  const destination=location.hash.slice(1);
  if(destination===page){
@@ -731,7 +742,7 @@ function followWorkspaceHash(){
   SkazPrivateExit.cancelNavigation();
   return;
  }
- go(destination,null,{restoreHistory:restoreWorkspaceHistory});
+ go(destination,null,{restoreHistory:restoreWorkspaceHistory,focusDestination});
 }
 function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDestination=null,restoreHistory=null}={}){
  if(!['hero','spells','journal','quests','map','library','inventory','play','campaign'].includes(p) ||
@@ -739,7 +750,9 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDest
  const dialog=page!==p?document.getElementById('dialog'):null;
  const closesDialog=dialog?.open&&dialog.querySelector('[data-close-on-route-change]');
  if(closesDialog){
-  const resume=restoreHistory?followWorkspaceHash:()=>go(p,campaignSection,{scrollTop,returnToSummons,focusDestination});
+  const resume=restoreHistory
+   ?()=>followWorkspaceHash({focusDestination:'private-route'})
+   :()=>go(p,campaignSection,{scrollTop,returnToSummons,focusDestination:focusDestination??'private-route'});
   if(SkazPrivateExit.confirmNavigation(dialog,resume,restoreHistory))return;
  }
  const entersCampaign=p==='campaign'&&page!=='campaign';
@@ -766,10 +779,11 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDest
  window.scrollTo({top:scrollTop,behavior:'instant'});
  if(returnsToCharacterTop)revealCharacterTabsAtTop();
  if(focusDestination){
-  const target=focusDestination==='preparation'
+  const privateRoute=focusDestination==='private-route';
+  const target=privateRoute?focusPrivateRouteHeading():focusDestination==='preparation'
    ? $$('#main .workspace-actions button:not(:disabled)').find(button=>button.getClientRects().length)
    : $('#play-actions-title');
-  (target||$('#main')).focus({preventScroll:true});
+  if(!privateRoute)(target||$('#main')).focus({preventScroll:true});
   if(target){
    revealAboveWorkspaceDock(target);
    revealBelowFixedCrest(target);
