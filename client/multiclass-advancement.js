@@ -1175,7 +1175,12 @@ const SkazMulticlassAdvancement=(()=>{
   }
   render('class');
   return {get pending(){return Boolean(pending)||busy;},get writeUnconfirmed(){return unconfirmed||Boolean(pending);},
-   destroy(){closed=true;root.replaceChildren();}};
+   destroy(){
+    closed=true;
+    clearPlanError?.();
+    clearPlanError=null;
+    root.replaceChildren();
+   }};
  }
  return {mount};
 })();

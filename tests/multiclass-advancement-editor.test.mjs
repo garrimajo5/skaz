@@ -765,6 +765,25 @@ test('closing during the class plan prevents a late error notice',async()=>{
  await tick();
 });
 
+test('switching to the ordinary wizard dismisses a previous multiclass plan error',async()=>{
+ const q=editorFixture();
+ let dismissed=0,ordinary=0;
+ const info={...entryShape,multiclass:{...entryShape.multiclass,canRaise:false}};
+ const editor=q.mount(q.root,{info,transport:{
+  async multiclassPlan(){throw Object.assign(Error('План временно недоступен.'),{status:503});},
+ },onStep(){},onAccepted(){assert.fail('Loading must not save');},isCurrent:()=>true,
+ onPlanError(){return ()=>{dismissed++;};},
+ onSingle(){ordinary++;editor.destroy();}});
+ q.choose('enter:wizard');
+ q.button('Далее →').onclick();
+ await tick();
+ assert.equal(dismissed,0);
+ q.choose('raise:review-fighter');
+ q.button('Далее →').onclick();
+ assert.equal(ordinary,1);
+ assert.equal(dismissed,1);
+});
+
 test('class intake moves focus to the edited row and clears only a removed starting class',async()=>{
  const q=editorFixture(),writes=[];
  const info={...entryShape,level:9,multiclass:{...entryShape.multiclass,rows:[],classes:[
