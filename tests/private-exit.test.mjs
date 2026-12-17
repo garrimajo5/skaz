@@ -81,3 +81,83 @@ test('staying restores recovery focus when the original button became hidden',()
  assert.equal(f.document.activeElement,f.inside);
  assert.equal(f.outside.clicks,0);
 });
+
+test('only the operation inside a closing route dialog can pause navigation',()=>{
+ const f=fixture();
+ f.main.append(f.root);
+ let pending=true;
+ const release=f.api.register(f.root,()=>pending);
+ const fail=()=>assert.fail('navigation replayed without approval');
+ assert.equal(f.api.confirmNavigation(f.outside,fail),false);
+ assert.equal(f.api.confirmNavigation(f.main,fail),true);
+ const original=f.prompt;
+ assert.equal(f.api.confirmNavigation(f.main,fail),true);
+ assert.equal(f.prompt,original);
+ f.stay.click();
+ assert.equal(f.prompt,undefined);
+ let replays=0;
+ assert.equal(f.api.confirmNavigation(f.main,()=>{
+  assert.equal(f.api.confirmNavigation(f.main,fail),false);
+  replays++;
+ }),true);
+ f.leave.click();
+ assert.equal(replays,1);
+ assert.equal(f.prompt,undefined);
+ assert.equal(f.api.confirmNavigation(f.main,fail),true);
+ pending=false;
+ f.api.dismissSettled();
+ assert.equal(f.prompt,undefined);
+ assert.equal(f.api.confirmNavigation(f.main,fail),false);
+ release();
+});
+
+test('a browser history change can join an already open exit prompt',()=>{
+ const f=fixture();
+ f.main.append(f.root);
+ let pending=true, restored=0, resumed=0;
+ f.api.register(f.root,()=>pending);
+ f.listeners.cancel(event(f.main));
+ const original=f.prompt;
+ const restore=()=>restored++;
+ const resume=()=>resumed++;
+ assert.equal(f.api.confirmNavigation(f.main,resume,restore),true);
+ assert.equal(f.prompt,original);
+ f.stay.click();
+ assert.equal(restored,1);
+ assert.equal(resumed,0);
+ assert.equal(f.main.closes,0);
+
+ f.listeners.cancel(event(f.main));
+ assert.equal(f.api.confirmNavigation(f.main,resume,restore),true);
+ f.leave.click();
+ assert.equal(restored,1);
+ assert.equal(resumed,1);
+ assert.equal(f.main.closes,0);
+
+ assert.equal(f.api.confirmNavigation(f.main,resume,restore),true);
+ pending=false;
+ f.api.dismissSettled();
+ assert.equal(f.prompt,undefined);
+ assert.equal(restored,2);
+ assert.equal(resumed,1);
+});
+
+test('returning in history drops only the route request',()=>{
+ const f=fixture();
+ f.main.append(f.root);
+ f.api.register(f.root,()=>true);
+ const unused=()=>assert.fail('a cancelled browser route must not run');
+ assert.equal(f.api.confirmNavigation(f.main,unused,unused),true);
+ f.api.cancelNavigation();
+ assert.equal(f.prompt,undefined);
+ assert.equal(f.main.closes,0);
+
+ f.listeners.cancel(event(f.main));
+ const prompt=f.prompt;
+ assert.equal(f.api.confirmNavigation(f.main,unused,unused),true);
+ f.api.cancelNavigation();
+ assert.equal(f.prompt,prompt);
+ f.leave.click();
+ assert.equal(f.main.closes,1);
+ assert.equal(f.prompt,undefined);
+});
