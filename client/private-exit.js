@@ -9,9 +9,14 @@ const SkazPrivateExit=(()=>{
   if(current.dialog.open)current.dialog.close();
   current.dialog.remove();
   const connected=current.entries.filter(e=>entries.has(e)&&e.root.isConnected);
+  const navigation=current.navigation;
+  const resume=navigation?.resume??current.resume;
   if(current.focus?.isConnected)current.focus.focus();
-  if(!leave&&document.activeElement!==current.focus)connected.find(e=>e.focusFallback)?.focusFallback();
-  if(leave&&connected.length){replaying=true;try{current.resume();}finally{replaying=false;}}
+  if(!leave){
+   if(document.activeElement!==current.focus)connected.find(e=>e.focusFallback)?.focusFallback();
+   navigation?.restoreHistory();
+  }
+  if(leave&&connected.length&&resume){replaying=true;try{resume();}finally{replaying=false;}}
  }
  function ask(list,resume){
   if(prompt)return;
@@ -27,6 +32,20 @@ const SkazPrivateExit=(()=>{
   dialog.onclose=()=>finish(current,false);
   actions.append(stay,leave);dialog.append(title,description,actions);
   prompt=current;document.body.append(dialog);dialog.showModal();stay.focus();
+ }
+ function confirmNavigation(container,resume,restoreHistory){
+  if(replaying)return false;
+  const list=active().filter(entry=>container.contains(entry.root));
+  if(!list.length)return false;
+  ask(list,restoreHistory?null:resume);
+  if(restoreHistory)prompt.navigation={resume,restoreHistory};
+  return true;
+ }
+ function cancelNavigation(){
+  const current=prompt;
+  if(!current?.navigation)return;
+  current.navigation=null;
+  if(!current.resume)finish(current,false);
  }
  function dismissSettled(){
   const current=prompt;
@@ -48,5 +67,5 @@ const SkazPrivateExit=(()=>{
   },true);
  }
  if(typeof window!=='undefined')window.addEventListener('beforeunload',event=>{if(active().length){event.preventDefault();event.returnValue='';}});
- return {register,dismissSettled};
+ return {register,dismissSettled,confirmNavigation,cancelNavigation};
 })();

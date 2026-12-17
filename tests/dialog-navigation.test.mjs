@@ -158,7 +158,7 @@ test('returning from Campaign restores a captured resource pane only in the same
 
 
 test('switching character tabs preserves requested page scroll without restoring a resource pane',()=>{
- const go=source.slice(source.indexOf('function go(p,'),source.indexOf('function campaignReturnTarget(){'));
+ const go=source.slice(source.indexOf('let displayedWorkspaceEntry='),source.indexOf('function campaignReturnTarget(){'));
  const events=[];
  let dialog=null;
  const context=vm.createContext({
@@ -168,6 +168,7 @@ test('switching character tabs preserves requested page scroll without restoring
   window:{scrollTo:({top})=>events.push(top)},
   document:{getElementById:()=>dialog},
   closeModal:()=>{dialog.open=false;},
+  SkazPrivateExit:{confirmNavigation:()=>false},
   SkazPlay:{remember(){}},
   render:()=>events.push('render'),
  });
@@ -185,6 +186,80 @@ test('switching character tabs preserves requested page scroll without restoring
  assert.equal(dialog.open,true);
 });
 
+
+test('private route confirmation preserves entries in both directions',()=>{
+ const go=source.slice(source.indexOf('let displayedWorkspaceEntry='),source.indexOf('function campaignReturnTarget(){'));
+ const events=[];
+ const entries=['#journal','#hero','#inventory'].map((hash,index)=>({hash,state:{skazWorkspaceEntry:{sequence:"sample",index},original:hash}}));
+ const dialog={open:true,querySelector:()=>({})};
+ const location={hash:'#hero'};
+ let cursor=1,choice,guarded=true;
+ const follow=()=>vm.runInContext('followWorkspaceHash()',context);
+ const context=vm.createContext({
+  page:'hero',routeVersion:0,campaignEntry:null,location,
+  history:{
+   get state(){return entries[cursor].state;},
+   get length(){return entries.length;},
+   replaceState:(state,_title,hash)=>{entries[cursor].state=structuredClone(state);if(hash)entries[cursor].hash=location.hash=hash;},
+   go(delta){cursor+=delta;location.hash=entries[cursor].hash;follow();},
+   pushState(state,_title,hash){entries.splice(++cursor,entries.length,{state:structuredClone(state),hash});location.hash=hash;},
+  },
+  window:{scrollTo(){ }},
+  revealCharacterTabsAtTop(){},
+  document:{getElementById:()=>dialog},
+  closeModal:()=>{events.push('close');dialog.open=false;},
+  SkazPrivateExit:{cancelNavigation(){},confirmNavigation(container,resume,restoreHistory){
+   assert.equal(container,dialog);
+   if(!guarded)return false;
+   choice={resume,restoreHistory};
+   return true;
+  }},
+  SkazPlay:{remember:p=>events.push(p)},
+  render:()=>events.push('render'),
+ });
+ vm.runInContext(go+"\ngo('hero');",context);
+ events.length=0;
+ const original=structuredClone(entries);
+ for(const pending of [0,2]){
+  cursor=pending;location.hash=entries[cursor].hash;
+  follow();
+  assert.equal(context.page,'hero');
+  assert.equal(context.routeVersion,0);
+  assert.equal(dialog.open,true);
+  assert.deepEqual(events,[]);
+  assert.deepEqual(entries,original);
+  choice.restoreHistory();
+  assert.equal(cursor,1);
+  assert.equal(location.hash,'#hero');
+  assert.deepEqual(entries,original);
+ }
+ cursor=0;location.hash='#journal';
+ follow();
+ guarded=false;
+ choice.resume();
+ assert.equal(context.page,'journal');
+ assert.equal(context.routeVersion,1);
+ assert.equal(dialog.open,false);
+ assert.equal(cursor,0);
+ assert.deepEqual(entries,original);
+ assert.deepEqual(events,['close','journal','render']);
+
+dialog.open=true;
+ guarded=true;
+ cursor=1;location.hash='#hero';
+ context.page='hero';
+ follow();
+ entries[0].state=null;
+ cursor=0;location.hash='#journal';
+ follow();
+ assert.equal(context.page,'hero');
+ assert.equal(dialog.open,true);
+ choice.restoreHistory();
+ assert.equal(location.hash,'#hero');
+ assert.deepEqual(entries.map(entry=>entry.hash),['#journal','#hero']);
+ assert.equal(entries[0].state.skazWorkspaceEntry.index,0);
+ assert.equal(entries[1].state.skazWorkspaceEntry.index,1);
+});
 
 test('a size change reveals clipped focus in an opted-in dialog without replacing or refocusing it',()=>{
  const start=source.indexOf('function dialogControlRegion(');

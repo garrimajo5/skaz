@@ -687,9 +687,61 @@ function syncWorkspaceNavigation(){
   }
  });
 }
-function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDestination=null}={}){
+let displayedWorkspaceEntry=null,seenWorkspaceEntry=null,seenWorkspaceHistoryLength=0;
+function observeWorkspaceHistory(){
+ const saved=history.state?.skazWorkspaceEntry;
+ const length=history.length;
+ let entry=saved;
+ if(typeof entry?.sequence!=='string'||!Number.isSafeInteger(entry.index)){
+  // Old entries can be unmarked. Only a growing history proves a native fragment was appended.
+  entry=seenWorkspaceEntry&&length===seenWorkspaceHistoryLength+1
+   ?{...seenWorkspaceEntry,index:seenWorkspaceEntry.index+1}
+   :{sequence:Math.random().toString(36).slice(2),index:0};
+  history.replaceState({...history.state,skazWorkspaceEntry:entry},'');
+ }
+ seenWorkspaceHistoryLength=length;
+ return entry;
+}
+function pushWorkspaceHistory(hash){
+ const current=observeWorkspaceHistory();
+ const next={...current,index:current.index+1};
+ history.pushState({...history.state,skazWorkspaceEntry:next},'',hash);
+ seenWorkspaceHistoryLength=history.length;
+ seenWorkspaceEntry=next;
+ return next;
+}
+function restoreWorkspaceHistory(){
+ if(location.hash==='#'+page)return;
+ const current=observeWorkspaceHistory();
+ if(displayedWorkspaceEntry?.sequence===current.sequence){
+  const offset=displayedWorkspaceEntry.index-current.index;
+  if(offset){
+   history.go(offset);
+   return;
+  }
+ }
+ // If the old position is unknown, keep the destination and append the open screen.
+ displayedWorkspaceEntry=pushWorkspaceHistory('#'+page);
+}
+function followWorkspaceHash(){
+ seenWorkspaceEntry=observeWorkspaceHistory();
+ const destination=location.hash.slice(1);
+ if(destination===page){
+  displayedWorkspaceEntry=seenWorkspaceEntry;
+  SkazPrivateExit.cancelNavigation();
+  return;
+ }
+ go(destination,null,{restoreHistory:restoreWorkspaceHistory});
+}
+function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDestination=null,restoreHistory=null}={}){
  if(!['hero','spells','journal','quests','map','library','inventory','play','campaign'].includes(p) ||
     p==='campaign'&&!SkazStorage.campaignPeopleAvailable?.())p='hero';
+ const dialog=page!==p?document.getElementById('dialog'):null;
+ const closesDialog=dialog?.open&&dialog.querySelector('[data-close-on-route-change]');
+ if(closesDialog){
+  const resume=restoreHistory?followWorkspaceHash:()=>go(p,campaignSection,{scrollTop,returnToSummons,focusDestination});
+  if(SkazPrivateExit.confirmNavigation(dialog,resume,restoreHistory))return;
+ }
  const entersCampaign=p==='campaign'&&page!=='campaign';
  const returnsToCharacterTop=scrollTop===0&&page===p&&(p==='hero'||p==='spells');
  const resourceScroll=entersCampaign?SkazPlay.captureResourceScroll():null;
@@ -703,13 +755,13 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDest
  else if(returnToSummons)summonCatalogReturn={context:SkazStorage.contextKey(),resume:returnToSummons};
  if(page!==p){
   routeVersion++;
-  const dialog=document.getElementById('dialog');
-  if(dialog?.open&&dialog.querySelector('[data-close-on-route-change]'))closeModal();
+  if(closesDialog)closeModal();
  }
  page=p;
  campaignEntry=p==='campaign'&&campaignSection?{section:campaignSection,trigger:document.activeElement}:null;
  if(p!=='campaign')SkazPlay.remember(p);
- history.replaceState(null,'','#'+p);
+ displayedWorkspaceEntry=seenWorkspaceEntry=observeWorkspaceHistory();
+ history.replaceState(history.state,'','#'+p);
  render();
  window.scrollTo({top:scrollTop,behavior:'instant'});
  if(returnsToCharacterTop)revealCharacterTabsAtTop();
@@ -1392,7 +1444,7 @@ document.addEventListener('click',e=>{
  const target=link.hash.slice(1);
  if(target===page)return;
  const scrollTop=window.scrollY;
- history.pushState(null,'',link.hash);
+ pushWorkspaceHistory(link.hash);
  if(target==='play'){SkazPlay.returnToCasting();return;}
  go(target,null,{scrollTop});
 });
@@ -1495,7 +1547,8 @@ document.addEventListener('toggle',event=>{
  if(page==='campaign'&&menu.id==='session-menu')SkazCampaign.scheduleNotice();
  else if(event.target.matches?.('#session-menu, .book-filters, #catalog-about-panel details, .quick-tools, #inventory-page .entry-description, .demo-map-details, #personal-quest-results details, #proposal-results details'))scheduleWorkspaceNotice();
 },true);
-window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
+window.addEventListener('popstate',followWorkspaceHash);
+window.addEventListener('hashchange',followWorkspaceHash);
 const initialPage=location.hash.slice(1);
 go(initialPage || (SkazPlay.mode()==='play' ? 'play' : 'hero'));
 
