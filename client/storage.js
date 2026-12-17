@@ -716,7 +716,27 @@ const SkazStorage = (() => {
     const title=draft.entityKind==='sheet'?draft.values?.className:['stats','resource'].includes(draft.entityKind)?'Ручной ввод':draft.values?.title;
     return [names[draft.entityKind]||'Форма',typeof title==='string'&&title.trim()?title.trim():'Без названия',draft.campaignName,draft.characterName,draft.sessionName,Number.isSafeInteger(draft.revision)?'версия '+draft.revision:''].filter(value=>typeof value==='string'&&value.trim()).join(' · ');
   }
-  async function exportState() { if(!demo){try{requirePermission('export');download(await request('/api/export'),'skaz-backup.json');}catch(error){toast(error.message||'Не удалось скачать игру');}return;} if(characterBiographyPresent)return toast('Полная копия текстовых блоков требует экспорт игры v17'); if(state.coins)return toast('Остатки монет требуют активную игру v16'); if(state.conditions!==undefined)return toast('Состояния требуют активную игру v14'); if(state.deathSaves!==undefined)return toast('Спасброски от смерти требуют активную игру v12');if(state.concentrationChecks!==undefined)return toast('Проверки концентрации требуют активную игру v12');if(state.tempHp!==undefined)return toast('Временные хиты требуют активную игру v11');if(characterStats||characterSheet)return toast("Ручные характеристики требуют активную игру v9 или SQLite backup");download({ app: 'skaz', schemaVersion: 1, exportedAt: new Date().toISOString(), state: clean(state) }, 'skaz-backup.json'); }
+  async function exportState() {
+    if(characterBiographyPresent)return toast('Полная копия текстовых блоков требует экспорт игры v17');
+    if(state.coins)return toast('Остатки монет требуют активную игру v16');
+    if(state.conditions!==undefined)return toast('Состояния требуют активную игру v14');
+    if(state.deathSaves!==undefined)return toast('Спасброски от смерти требуют активную игру v12');
+    if(state.concentrationChecks!==undefined)return toast('Проверки концентрации требуют активную игру v12');
+    if(state.tempHp!==undefined)return toast('Временные хиты требуют активную игру v11');
+    if(characterStats||characterSheet)return toast('Ручные характеристики требуют активную игру v9 или SQLite backup');
+    const filename='skaz-backup.json';
+    const file=state=>({app:'skaz',schemaVersion:1,exportedAt:new Date().toISOString(),state:clean(state)});
+    if(demo)return download(file(state),filename);
+    try{
+      requirePermission('export');
+      const key=snapshotKey(),revisionAtStart=revision,contextAtStart=contextKey();
+      const snapshot=await request('/api/export');
+      requireWorkspaceSnapshot(snapshot);
+      if(snapshot.app!=='skaz'||key!==snapshotKey()||snapshot.revision!==revisionAtStart||
+         JSON.stringify(snapshot.context)!==contextAtStart)return toast('Игра изменилась. Обнови страницу перед экспортом.');
+      download(file(snapshot.state),filename);
+    }catch(error){toast(error.message||'Не удалось скачать игру');}
+  }
   function missingFeatCardCount(file,ledger=file.advancement) {
     const events=file.schemaVersion>=13?ledger?.events:null;
     if(!Array.isArray(events)||!Array.isArray(file.catalog?.entries))return 0;
