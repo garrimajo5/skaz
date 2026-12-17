@@ -638,6 +638,7 @@ test('a delayed subclass plan restores only the field that lost focus to the loa
  }}};
  const pending=[];
  q.mount(q.root,{info,transport:{
+  async classes(){return info;},
   async multiclassPlan(revision,selection){
    queries.push(selection);
    if(queries.length===1)return {plan:original};
@@ -686,6 +687,14 @@ test('a delayed subclass plan restores only the field that lost focus to the loa
  assert.ok(q.button('Обновить план'));
  assert.equal(field('Подкласс'),undefined);
  assert.equal(document.activeElement,away);
+ const refresh=q.button('Обновить план');
+ refresh.focus();
+ const reread=refresh.onclick();
+ await tick();
+ pending.shift().reject(Object.assign(Error('Сверь данные подкласса.'),{status:422}));
+ await reread;
+ assert.equal(q.root.children[0].textContent,'Сверь данные подкласса.');
+ assert.equal(document.activeElement,refresh);
 });
 
 test('the hit points step uses the quoted class die and forwards only a valid roll',async()=>{

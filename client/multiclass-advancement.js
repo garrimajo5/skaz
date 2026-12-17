@@ -501,7 +501,7 @@ const SkazMulticlassAdvancement=(()=>{
       showPlanError(error.message,waitingButton,recoveringConflict?'Обновить план':'Далее');
      }else{
       fail(error,false,{preserveFocus});
-      if(refreshing&&error.status!==409)report(error.message+' Нажми «Далее», чтобы перечитать план.');
+      if(refreshing&&!recoveringConflict&&error.status!==409)report(error.message+' Нажми «Далее», чтобы перечитать план.');
      }
     }
    }

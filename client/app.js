@@ -802,6 +802,7 @@ function positionDialogNotice(){
  notice.style.setProperty('--dialog-notice-space',Math.max(0,Math.floor(useTop?above:below))+'px');
 }
 function resetDialogNoticePosition(notice){
+ if(!dialogNoticeAnchor)return;
  dialogNoticeAnchor=null;
  notice.style.removeProperty('--dialog-notice-space');
 }
