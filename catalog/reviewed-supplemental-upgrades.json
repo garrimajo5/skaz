@@ -184,5 +184,17 @@
     "fromSha256": "a5a172ceded38b29245df2f035b424c450b29af522c42c40927c0d8850157913",
     "toSha256": "1969d51d4bc3f5fe71d6117d170572868d5eab5dd9ed9a76ac8a9d586661b140",
     "reason": "Preserve the reviewed 2014 infusion reference while clarifying class limits, attunement and ending conditions"
+  },
+  {
+    "id": "legacy:2014:mechanic:artificer-tasha-eldritch-cannon-creation",
+    "fromSha256": "cc038ceb8548a0a6d605d9687e3e0c53ee221f20106b6527b562f21413ccf4cd",
+    "toSha256": "a550f98be3cf3d5a0dd09189e030e629039176d74d082209b6f1a88cdfb90deb",
+    "reason": "2014 Artillerist: one active cannon and a slot spent specifically to create the next cannon"
+  },
+  {
+    "id": "legacy:2014:mechanic:artificer-tasha-eldritch-cannon-modes",
+    "fromSha256": "a69837c9a2ca6a5522c1cb4abcd4947c1eeaa500d9b862f196bf76864e1f9f8c",
+    "toSha256": "c0dad71f73761e05700e0cd3eba0af268bf4678fc8bda59d1b318d58a28c290d",
+    "reason": "2014 Artillerist: Force Ballista pushes a creature up to 5 feet; temporary hit points are chosen, not added"
   }
 ]
