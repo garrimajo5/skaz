@@ -553,14 +553,14 @@ test('keyboard focus reveals the whole class card above the sticky review footer
  assert.equal(context.document.activeElement,field);
 });
 
-test('a new wizard step only scrolls to its heading when it is initially clipped',()=>{
+test('the multiclass step reveals its heading on resize and keeps deliberate scrolling',()=>{
  const start=source.indexOf('function dialogControlRegion(');
  const end=source.indexOf('const workspaceNavButtons=',start);
  let headingTop=255, footerTop=160;
  const footer={dataset:{dialogSticky:'bottom'},contains:()=>false,getBoundingClientRect:()=>({top:footerTop})};
- const region={scrollTop:0,querySelectorAll:()=>[footer],getBoundingClientRect:()=>({top:14,bottom:210})};
+ const region={scrollTop:0,contains:()=>true,querySelectorAll:()=>[footer],getBoundingClientRect:()=>({top:14,bottom:210})};
  const heading={
-  matches:selector=>selector==='#class-advancement-host h3[data-advancement-plan]',
+  matches:selector=>selector==='#dialog[data-class-advancement="multiclass"] #class-advancement-host h3[data-advancement-plan]',
   closest:selector=>selector==='#dialog-content'?region:null,
   getBoundingClientRect:()=>({top:headingTop-region.scrollTop,bottom:headingTop-region.scrollTop+30,height:30}),
  };
@@ -575,6 +575,19 @@ test('a new wizard step only scrolls to its heading when it is initially clipped
  headingTop=65;
  vm.runInContext('revealWorkspaceDialogControl({advancementStep:true})',context);
  assert.equal(region.scrollTop,0);
+ vm.runInContext('rememberDialogReadingFocus(region)',Object.assign(context,{region}));
+ context.window.innerHeight=140;
+ footerTop=80;
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(region.scrollTop,47,'the heading moves below the top edge when the sticky footer clips it');
+ vm.runInContext('rememberDialogReadingFocus(region)',context);
+ region.scrollTop=130;
+ vm.runInContext('rememberDialogReadingFocus(region,true)',context);
+ context.window.innerHeight=160;
+ region.scrollTop=0;
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(region.scrollTop,130,'deliberate reading position survives reflow');
+ assert.equal(context.document.activeElement,heading);
 });
 test('Tab reveals a multiclass field and its label above the sticky wizard controls when they fit',()=>{
  const start=source.indexOf('function dialogControlRegion(');
