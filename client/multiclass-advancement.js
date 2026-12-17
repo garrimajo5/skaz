@@ -189,8 +189,8 @@ const SkazMulticlassAdvancement=(()=>{
    clearPlanError?.();
    clearPlanError=null;
   }
-  function showPlanError(message,actionLabel){
-   clearPlanError=onPlanError(message+' Нажми «'+actionLabel+'», чтобы повторить.');
+  function showPlanError(message,button,actionLabel){
+   clearPlanError=onPlanError(message+' Нажми «'+actionLabel+'», чтобы повторить.',button);
   }
   function announceWaiting(button,label,message=label){
    SkazClassAdvancement.setButtonWaiting(button,label);
@@ -463,7 +463,7 @@ const SkazMulticlassAdvancement=(()=>{
   }
   const planSelection=()=>({...target,...(draft.subclassId?{subclassId:draft.subclassId}:{}),
    ...Object.fromEntries(['landCantripId','landTerrainId'].filter(key=>draft[key]).map(key=>[key,draft[key]]))});
-  async function loadPlan(waitingButton,retryLabel='Далее'){
+  async function loadPlan(waitingButton,{recoveringConflict=false}={}){
    if(busy||!alive())return;
    draft??={hpKind:'fixed',hpValue:'',reviewed:false,choiceKind:'manual',abilities:{},spells:{},book:[],spellSearch:Object.create(null),
     training:{},subclassId:'',replacementFrom:'',replacementTo:'',agreed:false};
@@ -497,8 +497,8 @@ const SkazMulticlassAdvancement=(()=>{
     if(alive()){
      const active=document.activeElement;
      const preserveFocus=Boolean(refreshing&&active!==document.body&&!body.contains(active));
-     if(waitingButton&&onPlanError&&error.status!==409){
-      showPlanError(error.message,retryLabel);
+     if(waitingButton&&onPlanError&&error.status!==409&&(!recoveringConflict||retryableRead(error))){
+      showPlanError(error.message,waitingButton,recoveringConflict?'Обновить план':'Далее');
      }else{
       fail(error,false,{preserveFocus});
       if(refreshing&&error.status!==409)report(error.message+' Нажми «Далее», чтобы перечитать план.');
@@ -928,7 +928,7 @@ const SkazMulticlassAdvancement=(()=>{
     if(alive()){
      if(error.status===409)fail(error,false,{preserveFocus:!ownsFocus()});
      else if(onPlanError&&retryableRead(error)){
-      showPlanError(error.message,'Проверить повышение');
+      showPlanError(error.message,waitingButton,'Проверить повышение');
      }else showProblem(error.message);
     }
    }finally{
@@ -1098,7 +1098,7 @@ const SkazMulticlassAdvancement=(()=>{
      if(!fresh.multiclass)throw Error('Мультиклассовое повышение сейчас недоступно.');
     }catch(error){
      if(alive()){
-      if(onPlanError&&retryableRead(error))showPlanError(error.message,'Обновить план');
+      if(onPlanError&&retryableRead(error))showPlanError(error.message,refresh,'Обновить план');
       else report(error.message);
      }
     }finally{
@@ -1112,7 +1112,7 @@ const SkazMulticlassAdvancement=(()=>{
      previous&&fresh.multiclass.rows.some(row=>row.key===previous.key&&row.level===previous.level);
     current=fresh;
     unconfirmed=false;
-    if(!uncertain&&sameStep){await loadPlan(refresh,'Обновить план');return;}
+    if(!uncertain&&sameStep){await loadPlan(refresh,{recoveringConflict:true});return;}
     target=null;
     draft=null;
     plan=null;

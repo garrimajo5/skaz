@@ -788,12 +788,31 @@ let workspaceDialogTrigger = null;
 let deferredCrestReveal = null;
 let modalCancel = null;
 let dialogReadingFocus = null;
+let dialogNoticeAnchor = null;
+function positionDialogNotice(){
+ if(!dialogNoticeAnchor?.isConnected)return;
+ const dialog=$('#dialog'),notice=$('#toast');
+ if(!dialog.open||notice.parentElement!==dialog||!notice.classList.contains('show'))return;
+ const frame=dialog.getBoundingClientRect(),action=dialogNoticeAnchor.getBoundingClientRect();
+ // The notice starts 12 px from the dialog edge and leaves 8 px around the action.
+ const above=action.top-frame.top-20;
+ const below=frame.bottom-action.bottom-20;
+ const useTop=above>=72||above>=below;
+ notice.dataset.position=useTop?'top':'dialog-bottom';
+ notice.style.setProperty('--dialog-notice-space',Math.max(0,Math.floor(useTop?above:below))+'px');
+}
+function resetDialogNoticePosition(notice){
+ dialogNoticeAnchor=null;
+ notice.style.removeProperty('--dialog-notice-space');
+}
 function syncDialogViewport(){
  const viewport=globalThis.visualViewport;
- if(!viewport)return;
- const dialog=$('#dialog');
- SkazUI.updateDialogViewport(dialog,viewport,globalThis.innerHeight);
- if(dialog?.getAttribute('data-dialog-viewport')==='form')revealWorkspaceDialogControl();
+ if(viewport){
+  const dialog=$('#dialog');
+  SkazUI.updateDialogViewport(dialog,viewport,globalThis.innerHeight);
+  if(dialog?.getAttribute('data-dialog-viewport')==='form')revealWorkspaceDialogControl();
+ }
+ positionDialogNotice();
 }
 function releaseDialogNotice(){
  const dialog=$('#dialog'),notification=$('#toast');
@@ -804,6 +823,7 @@ function releaseDialogNotice(){
  resetUndoTabFocus();
  toastFocusEntry=null;
  notification.classList.remove('show');
+ resetDialogNoticePosition(notification);
  resetWorkspaceNoticeLayout(notification);
  dialog.after(notification);
 }
@@ -1096,14 +1116,16 @@ function rememberToastFocus(event){
  }
 }
 $('#toast').addEventListener('focusin',rememberToastFocus);
-function toast(text,undo,{error=false,persistent=false,inDialog=false,dialogTop=false,resourceUndo=false}={}){
+function toast(text,undo,{error=false,persistent=false,inDialog=false,dialogTop=false,dialogAction=null,resourceUndo=false}={}){
  const notification=$('#toast'),dialog=$('#dialog');
  clearTimeout(toastTimer);
+ resetDialogNoticePosition(notification);
  returnToastFocus?.();
  resetUndoTabFocus();
  toastFocusEntry=null;
  if(inDialog&&dialog.open){
   if(notification.parentElement!==dialog)dialog.append(notification);
+  if(dialogTop&&dialogAction&&dialog.contains(dialogAction))dialogNoticeAnchor=dialogAction;
  }else if(notification.parentElement===dialog)dialog.after(notification);
  const version=++toastVersion;
  const trigger=document.activeElement,openedRoute=routeVersion,openedContext=SkazStorage.contextKey();
@@ -1134,6 +1156,7 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false,dialogTop=
   resetUndoTabFocus();
   toastFocusEntry=null;
   notification.classList.remove('show');
+  resetDialogNoticePosition(notification);
   resetWorkspaceNoticeLayout(notification);
   if(page==='campaign')SkazCampaign.scheduleNotice();
   return target;
@@ -1145,6 +1168,7 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false,dialogTop=
  const undoMarkup='<button id="undo" title="Отменить" aria-label="Отменить"><span class="toast-undo-label">Отменить</span><span class="toast-undo-icon" data-ui-icon="undo" aria-hidden="true"></span></button>';
  notification.innerHTML=`<span${persistent||dialogTop?' tabindex="0"':''}>${esc(text)}</span>${undo?undoMarkup:''}`;
  notification.classList.add('show');
+ positionDialogNotice();
  if(workspaceNoticeVisible())positionWorkspaceNotice();
  else resetWorkspaceNoticeLayout(notification);
  if(page==='campaign')SkazCampaign.scheduleNotice();
@@ -1418,7 +1442,7 @@ document.addEventListener('change',e=>{if(e.target.id==='spell-scope'){spellFilt
 $('#dialog').addEventListener('click',e=>{if(e.target===$('#dialog')){const r=$('#dialog').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeModal()}});
 window.visualViewport?.addEventListener('resize',syncDialogViewport);
 window.visualViewport?.addEventListener('scroll',syncDialogViewport);
-if(window.visualViewport)window.addEventListener('resize',syncDialogViewport);
+window.addEventListener('resize',syncDialogViewport);
 $('#dialog-content').addEventListener('focusin',event=>{
  rememberDialogReadingFocus(event.currentTarget);
  const field=event.target;
@@ -1426,7 +1450,10 @@ $('#dialog-content').addEventListener('focusin',event=>{
   if(document.activeElement===field)revealWorkspaceDialogControl();
  });
 });
-$('#dialog-content').addEventListener('scroll',event=>rememberDialogReadingFocus(event.currentTarget,true),{capture:true,passive:true});
+$('#dialog-content').addEventListener('scroll',event=>{
+ rememberDialogReadingFocus(event.currentTarget,true);
+ positionDialogNotice();
+},{capture:true,passive:true});
 $('#dialog').addEventListener('close', restoreWorkspaceDialogFocus);
 $('#dialog').addEventListener('close', event=>{
  if(!event.currentTarget.open){
