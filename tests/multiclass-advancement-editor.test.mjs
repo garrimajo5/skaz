@@ -9,6 +9,7 @@ function editorFixture(){
  class Node extends Element{
   getAttribute(k){return this[k]??null;}
   get parentElement(){return this.parent;}
+  prepend(node){this.children.unshift(node);node.parent=this;}
   closest(){return null;}
   contains(n){return n===this||walk(this).includes(n);}
   querySelectorAll(selector){return selector==='[aria-label]'?walk(this).filter(node=>node.getAttribute('aria-label')):super.querySelectorAll(selector);}
@@ -131,8 +132,12 @@ test('a conflict reload keeps its explanation and focus across both reads',async
  verify.focus();
  await verify.onclick();
  const refresh=q.button('Обновить план');
- const status=q.root.children[0];
+ const title=walk(q.root).find(node=>node.textContent==='Герой изменился');
+ const status=walk(q.root).find(node=>node.id===title.getAttribute('aria-describedby'));
  assert.equal(status.textContent,'Исходный лист изменился.');
+ assert.equal(status.parentElement,title.parentElement);
+ assert.equal(refresh.parentElement.parentElement,title.parentElement);
+ assert.equal(q.root.ownerDocument.activeElement,title);
  refresh.focus();
  const first=refresh.onclick();
  await refresh.onclick();
@@ -693,7 +698,7 @@ test('a delayed subclass plan restores only the field that lost focus to the loa
  await tick();
  pending.shift().reject(Object.assign(Error('Сверь данные подкласса.'),{status:422}));
  await reread;
- assert.equal(q.root.children[0].textContent,'Сверь данные подкласса.');
+ assert.equal(walk(q.root).find(node=>node.id==='multiclass-recovery-description').textContent,'Сверь данные подкласса.');
  assert.equal(document.activeElement,refresh);
 });
 
