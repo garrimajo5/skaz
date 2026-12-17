@@ -65,11 +65,12 @@ const SkazStorage = (() => {
   const permissionKeys=['character','shared','manageCampaign','catalog','newCampaign','select','import','history','export','members'];
   const individual=()=>typeof SkazAccount!=='undefined' && Boolean(SkazAccount.userId);
   let spellLearning=null,alwaysPreparedIds=new Set(),classGrantedIds=new Set(),unlimitedResources=[],classSkills=null,classSaveBenefits=null,classCheckBenefits=null,classFeats=[];
-  let spellSlotCounterIds=new Set();
+  let spellSlotCounterIds=new Set(),characterBiographyPresent=false;
   let multiclassClassLabel=null,multiclassHistory=false;
   const multiclassTransferApp='skaz-multiclass-transfer-draft';
   const isMulticlassTransfer=file=>file?.app===multiclassTransferApp;
   function adoptPermissions(payload){
+    if(payload.state)characterBiographyPresent=payload.characterBiographyPresent===true;
     multiclassClassLabel=typeof payload.multiclassClassLabel==='string'?payload.multiclassClassLabel:null;
     multiclassHistory=Array.isArray(payload.multiclassProfile?.classes)&&payload.multiclassProfile.classes.length>0;
     classCheckBenefits=payload.classCheckBenefits?structuredClone(payload.classCheckBenefits):null;
@@ -149,7 +150,7 @@ const SkazStorage = (() => {
   }
   function resourceDelta(resource,delta,key,targetMutationId){
     if(key!==snapshotKey()||!canResource())throw new Error('Игра или доступ изменились. Открой действие заново');
-    if(!resourceQueue.length)resourceQueue.resetBaseline({schemaVersion:1,revision,context:activeContext,state:clean(state),characterSheet,characterStats,spellLearning,unlimitedResources,classSkills,classSaveBenefits,classCheckBenefits,classFeats,spellSlotCounterIds:[...spellSlotCounterIds],alwaysPreparedSpellIds:[...alwaysPreparedIds],classGrantedSpellIds:[...classGrantedIds],session:sessionInfo,...(resourceQueue.data?.baseline?.revision===revision&&resourceContextMatches()&&resourceQueue.snapshot?.spellbook?{spellbook:resourceQueue.snapshot.spellbook}:{}),...(resourceQueue.data?.baseline?.revision===revision&&resourceContextMatches()&&resourceQueue.snapshot?.inventory?{inventory:resourceQueue.snapshot.inventory}:inventoryCache?.revision===revision&&JSON.stringify(inventoryCache.context)===JSON.stringify(activeContext)?{inventory:inventoryCache.entries}:{}),...(permissions?{permissions}:{})});
+    if(!resourceQueue.length)resourceQueue.resetBaseline({schemaVersion:1,revision,context:activeContext,state:clean(state),characterSheet,characterStats,characterBiographyPresent,spellLearning,unlimitedResources,classSkills,classSaveBenefits,classCheckBenefits,classFeats,spellSlotCounterIds:[...spellSlotCounterIds],alwaysPreparedSpellIds:[...alwaysPreparedIds],classGrantedSpellIds:[...classGrantedIds],session:sessionInfo,...(resourceQueue.data?.baseline?.revision===revision&&resourceContextMatches()&&resourceQueue.snapshot?.spellbook?{spellbook:resourceQueue.snapshot.spellbook}:{}),...(resourceQueue.data?.baseline?.revision===revision&&resourceContextMatches()&&resourceQueue.snapshot?.inventory?{inventory:resourceQueue.snapshot.inventory}:inventoryCache?.revision===revision&&JSON.stringify(inventoryCache.context)===JSON.stringify(activeContext)?{inventory:inventoryCache.entries}:{}),...(permissions?{permissions}:{})});
     const command=resourceQueue.enqueue(resource,delta,crypto.randomUUID(),targetMutationId);resourceGeneration++;status='resource-pending';projectResources();render('resources',{resourceQueueChanged:true});
     void flushResources();return command;
   }
@@ -715,7 +716,27 @@ const SkazStorage = (() => {
     const title=draft.entityKind==='sheet'?draft.values?.className:['stats','resource'].includes(draft.entityKind)?'Ручной ввод':draft.values?.title;
     return [names[draft.entityKind]||'Форма',typeof title==='string'&&title.trim()?title.trim():'Без названия',draft.campaignName,draft.characterName,draft.sessionName,Number.isSafeInteger(draft.revision)?'версия '+draft.revision:''].filter(value=>typeof value==='string'&&value.trim()).join(' · ');
   }
-  function exportState() { if(state.coins)return toast('Остатки монет требуют активную игру v16'); if(state.conditions!==undefined)return toast('Состояния требуют активную игру v14'); if(state.deathSaves!==undefined)return toast('Спасброски от смерти требуют активную игру v12');if(state.concentrationChecks!==undefined)return toast('Проверки концентрации требуют активную игру v12');if(state.tempHp!==undefined)return toast('Временные хиты требуют активную игру v11');if(characterStats||characterSheet)return toast("Ручные характеристики требуют активную игру v9 или SQLite backup");download({ app: 'skaz', schemaVersion: 1, exportedAt: new Date().toISOString(), state: clean(state) }, 'skaz-backup.json'); }
+  async function exportState() {
+    if(characterBiographyPresent)return toast('Полная копия текстовых блоков требует экспорт игры v17');
+    if(state.coins)return toast('Остатки монет требуют активную игру v16');
+    if(state.conditions!==undefined)return toast('Состояния требуют активную игру v14');
+    if(state.deathSaves!==undefined)return toast('Спасброски от смерти требуют активную игру v12');
+    if(state.concentrationChecks!==undefined)return toast('Проверки концентрации требуют активную игру v12');
+    if(state.tempHp!==undefined)return toast('Временные хиты требуют активную игру v11');
+    if(characterStats||characterSheet)return toast('Ручные характеристики требуют активную игру v9 или SQLite backup');
+    const filename='skaz-backup.json';
+    const file=state=>({app:'skaz',schemaVersion:1,exportedAt:new Date().toISOString(),state:clean(state)});
+    if(demo)return download(file(state),filename);
+    try{
+      requirePermission('export');
+      const key=snapshotKey(),revisionAtStart=revision,contextAtStart=contextKey();
+      const snapshot=await request('/api/export');
+      requireWorkspaceSnapshot(snapshot);
+      if(snapshot.app!=='skaz'||key!==snapshotKey()||snapshot.revision!==revisionAtStart||
+         JSON.stringify(snapshot.context)!==contextAtStart)return toast('Игра изменилась. Обнови страницу перед экспортом.');
+      download(file(snapshot.state),filename);
+    }catch(error){toast(error.message||'Не удалось скачать игру');}
+  }
   function missingFeatCardCount(file,ledger=file.advancement) {
     const events=file.schemaVersion>=13?ledger?.events:null;
     if(!Array.isArray(events)||!Array.isArray(file.catalog?.entries))return 0;
