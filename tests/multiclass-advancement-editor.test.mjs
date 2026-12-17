@@ -697,6 +697,10 @@ test('the class picker shows advisory requirements before a new class loads',asy
   },
  },onStep(){},onAccepted(){},isCurrent:()=>true});
  const notice=walk(q.root).find(node=>node.className==='advancement-entry-requirements');
+ const grid=notice.parent.parent.children[0];
+ assert.equal(grid.className,'advancement-class-grid');
+ assert.equal(grid.getAttribute('role'),'radiogroup');
+ assert.equal(notice.parent.parent.children[1],notice.parent);
  assert.equal(notice.textContent,'');
  assert.equal(notice.getAttribute('role'),'status');
  const measure=notice.parent.children.find(node=>node.className==='advancement-entry-notice-measure');
