@@ -4,7 +4,7 @@ import {mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {deflateSync} from 'node:zlib';
-import {createArtLibrary} from '../server/art-library.mjs';
+import {createArtLibrary,createArtLibraryAsync} from '../server/art-library.mjs';
 import {crc32,inspectPng,inventory} from '../scripts/art-registry.mjs';
 function chunk(type,data){const b=Buffer.alloc(data.length+12);b.writeUInt32BE(data.length);b.write(type,4);data.copy(b,8);b.writeUInt32BE(crc32(b.subarray(4,-4)),b.length-4);return b;}
 function png(color=60){const h=Buffer.alloc(13);h.writeUInt32BE(120);h.writeUInt32BE(60,4);h[8]=8;h[9]=6;const raw=Buffer.alloc(481*60,color);for(let y=0;y<60;y++)raw[y*481]=0;return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',h),chunk('IDAT',deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]);}
@@ -47,4 +47,22 @@ test('changed source cannot be served under an old URL; a reviewed replacement c
  const file={path:f.item.files.original.path,...inspectPng(bytes)};f.item.files={original:file,thumbnail:file};f.item.version++;
  const replacement=f.create();assert.notEqual(replacement.index().entries[0].files.card.url,url);assert.equal(replacement.read(url),null);
  rmSync(join(f.base,file.path));assert.equal(replacement.read(replacement.index().entries[0].files.card.url),null);
+});
+
+test('background validation retains the checked snapshot and rejects malformed or changed art',async t=>{
+ const f=fixture(t),expected=f.create(),pending=createArtLibraryAsync(f.manifest,f.options);
+ f.item.crop.x=0;
+ const actual=await pending;
+ assert.deepEqual(actual.index(),expected.index());
+ const url=actual.index().entries[0].files.card.url;
+ assert.equal(actual.read(url).etag,expected.read(url).etag);
+
+ const damaged=fixture(t);
+ writeFileSync(join(damaged.base,damaged.item.files.original.path),damaged.source.subarray(0,-12));
+ await assert.rejects(createArtLibraryAsync(damaged.manifest,damaged.options),/Invalid art library/);
+ await assert.rejects(createArtLibraryAsync({schemaVersion:0},f.options),/Invalid art manifest/);
+
+ const fresh=await createArtLibraryAsync(f.manifest,f.options);
+ writeFileSync(join(f.base,f.item.files.original.path),png(90));
+ assert.equal(fresh.read(url),null,'a source changed after validation still fails its delivery check');
 });
