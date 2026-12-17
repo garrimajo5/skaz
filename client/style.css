@@ -7,7 +7,37 @@
 .dialog-close{z-index:2;background:var(--panel);box-shadow:0 0 0 3px var(--panel)}
 @media(max-width:480px){#dialog-content{padding:48px 20px 24px}}
 
-.private-exit-dialog{padding:24px;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}.private-exit-dialog .dialog-actions{flex-wrap:wrap}.private-exit-dialog .dialog-actions button{min-width:140px}
+.private-exit-dialog {
+ padding: 24px;
+ width: min(480px, calc(100vw - 24px));
+ max-height: calc(100vh - 24px);
+ max-height: calc(100dvh - 24px);
+ overflow: hidden;
+}
+.private-exit-dialog[open] {
+ display: grid;
+ grid-template-rows: auto minmax(0, 1fr) auto;
+ gap: 12px;
+}
+.private-exit-dialog h2 {
+ margin: 0;
+ font-size: 1.25rem;
+ line-height: 1.2;
+}
+#private-exit-description {
+ margin: 0;
+ padding: 4px;
+ min-height: 0;
+ overflow: auto;
+ overflow-wrap: anywhere;
+ overscroll-behavior: contain;
+}
+#private-exit-description:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
+.private-exit-dialog .dialog-actions { margin: 0; flex-wrap: wrap; }
+@media (max-height: 440px) {
+ .private-exit-dialog { width: min(640px, calc(100vw - 24px)); padding: 12px; }
+ .private-exit-dialog[open] { gap: 8px; }
+}
 
 :root{--radius-s:8px;--radius-m:12px;--radius-l:16px}
 .ui-icon{width:24px;height:24px;flex:none;display:inline-block;vertical-align:middle;pointer-events:none}
