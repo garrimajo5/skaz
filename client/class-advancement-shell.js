@@ -72,7 +72,8 @@ const SkazClassAdvancementShell=(()=>{
     refreshClosedSheet();
    }
   }};
-  const releaseExit=SkazPrivateExit.register(root,()=>editor?.writeUnconfirmed===true);
+  const releaseExit=SkazPrivateExit.register(root,()=>editor?.writeUnconfirmed===true,
+   ()=>root.querySelector('button[data-multiclass-recovery-action]:not([disabled])')?.focus());
   mounted.add(item);
   releaseSession=SkazPersonalArtSession.register(()=>{
    detachedReceipt=false;
@@ -143,6 +144,7 @@ const SkazClassAdvancementShell=(()=>{
      root.replaceChildren(status,pendingStatus,steps);
      void loadClasses(true);
     },
+    onWriteSettled:SkazPrivateExit.dismissSettled,
     onAccepted:(result,kind)=>{
      if(!currentScope()||!SkazStorage.acceptAdvancement(result))throw Error('Не удалось обновить сохранённый лист.');
      refreshOnClose=false;

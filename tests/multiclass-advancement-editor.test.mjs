@@ -204,7 +204,7 @@ test('a conflict reload keeps its explanation and focus across both reads',async
 });
 
 test('a rejected retry keeps the original multiclass write uncertain until a successful class read',async()=>{
- const q=editorFixture(),bodies=[];
+ const q=editorFixture(),bodies=[],confirmed=[];
  let reads=0;
  const denial=()=>Object.assign(Error('Вход изменился'),{status:403,notApplied:true});
  const saved={...entryShape,level:3,multiclass:{...entryShape.multiclass,revision:2,
@@ -217,7 +217,7 @@ test('a rejected retry keeps the original multiclass write uncertain until a suc
    if(bodies.length===1)throw Error('Ответ потерян');
    throw denial();
   },
- },onStep(){},onManual(){},onAccepted(){assert.fail('No receipt');},isCurrent:()=>true});
+ },onStep(){},onManual(){},onAccepted(){assert.fail('No receipt');},onWriteSettled(){confirmed.push(editor.writeUnconfirmed);},isCurrent:()=>true});
  await goToReview(q);
  await q.button('Подтвердить повышение').onclick();
  assert.equal(editor.writeUnconfirmed,true);
@@ -233,20 +233,22 @@ test('a rejected retry keeps the original multiclass write uncertain until a suc
  assert.equal(editor.writeUnconfirmed,true);
  await q.button('Обновить план').onclick();
  assert.equal(editor.writeUnconfirmed,false);
+ assert.deepEqual(confirmed,[false]);
  assert.ok(walk(q.root).some(node=>node.type==='radio'&&node.getAttribute('aria-label')==='Воин · Текущий класс · 3 → 4'));
  assert.equal(q.button('Подтвердить повышение'),undefined);
  assert.equal(bodies.length,2);
 });
 
-test('a definitive initial rejection retires the reviewed command',async()=>{
- const q=editorFixture();
+test('a definitive initial rejection retires the reviewed command before showing recovery',async()=>{
+ const q=editorFixture(),confirmed=[];
  const editor=q.mount(q.root,{info:entryShape,transport:{
   classes:async()=>entryShape,multiclassPlan:async()=>({plan}),
   sendMulticlass:async()=>{throw Object.assign(Error('Вход изменился'),{status:403,notApplied:true});},
- },onStep(){},onAccepted(){assert.fail('No receipt');},isCurrent:()=>true});
+ },onStep(){},onAccepted(){assert.fail('No receipt');},onWriteSettled(){confirmed.push(editor.writeUnconfirmed);},isCurrent:()=>true});
  await goToReview(q);
  await q.button('Подтвердить повышение').onclick();
  assert.equal(editor.writeUnconfirmed,false);
+ assert.deepEqual(confirmed,[false]);
  assert.equal(q.button('Повторить сохранение'),undefined);
  assert.equal(q.button('Подтвердить повышение'),undefined);
  assert.ok(q.button('Обновить план'));

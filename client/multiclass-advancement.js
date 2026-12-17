@@ -164,7 +164,7 @@ const SkazMulticlassAdvancement=(()=>{
   }
   return total===level?suggested:null;
  }
- function mount(root,{info,transport,onStep,onManual,onSingle,onAccepted,onPlanError,isCurrent}){
+ function mount(root,{info,transport,onStep,onManual,onSingle,onAccepted,onPlanError,onWriteSettled=()=>{},isCurrent}){
   let current=info,step='class',closed=false,busy=false,pending=null,unconfirmed=false;
   let target=null,plan=null,draft=null,checked=null,reviewedSelection=null,clearPlanError=null,recoveryNote=null;
   const suggested=current.multiclass.rows.length?null:suggestClassRows(current);
@@ -1146,6 +1146,7 @@ const SkazMulticlassAdvancement=(()=>{
      previous&&fresh.multiclass.rows.some(row=>row.key===previous.key&&row.level===previous.level);
     current=fresh;
     unconfirmed=false;
+    onWriteSettled();
     if(!uncertain&&sameStep){await loadPlan(refresh,{recoveryReason:reason});return;}
     target=null;
     draft=null;
@@ -1154,6 +1155,7 @@ const SkazMulticlassAdvancement=(()=>{
     render('class',{node:refresh});
    },true);
    refresh.setAttribute('aria-describedby',recoveryNote.id);
+   refresh.setAttribute('data-multiclass-recovery-action','');
    if(!uncertain&&onManual)action(controls(recovery),'Изменить уровни вручную',onManual);
    if(!preserveFocus){
     recovery.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
@@ -1212,12 +1214,17 @@ const SkazMulticlassAdvancement=(()=>{
     unconfirmed=false;
     pending=null;
     if(!alive())return;
+    onWriteSettled();
     onAccepted(result,kind);
     if(composition)await readSavedClasses(savedMessage);
    }catch(error){
     if(!alive())return;
     if(!pending)await readSavedClasses(savedMessage);
-    else if(error.notApplied===true){pending=null;fail(error,true,{preserveFocus:!ownsFocus()});}
+    else if(error.notApplied===true){
+     pending=null;
+     if(!unconfirmed)onWriteSettled();
+     fail(error,true,{preserveFocus:!ownsFocus()});
+    }
     else{
      unconfirmed=true;
      const focusRetry=ownsFocus();

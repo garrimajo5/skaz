@@ -42,3 +42,31 @@ test('the close notification from a previous prompt cannot dismiss a reopened pr
  f.leave.click();
  assert.equal(f.outside.clicks,1);
 });
+
+test('settlement dismisses once all captured operations are known without replaying the action',()=>{
+ const f=fixture();
+ let firstPending=true, secondPending=true;
+ f.api.register(f.root,()=>firstPending);
+ f.api.register(f.main,()=>secondPending);
+ f.outside.click();
+ const prompt=f.prompt;
+ firstPending=false;
+ f.api.dismissSettled();
+ assert.equal(f.prompt,prompt);
+ secondPending=false;
+ f.api.dismissSettled();
+ assert.equal(f.prompt,undefined);
+ assert.equal(f.outside.clicks,0);
+ assert.equal(f.document.activeElement,f.outside);
+});
+
+test('staying restores recovery focus when the original button has been removed',()=>{
+ const f=fixture();
+ f.api.register(f.root,()=>true,()=>f.inside.focus());
+ f.outside.click();
+ f.outside.isConnected=false;
+ f.stay.click();
+ assert.equal(f.prompt,undefined);
+ assert.equal(f.document.activeElement,f.inside);
+ assert.equal(f.outside.clicks,0);
+});
