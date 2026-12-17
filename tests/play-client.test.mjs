@@ -805,7 +805,7 @@ test('manual casting remains explicit and has no native select',async()=>{
  assert.equal(h.get('dialog').revealFocusOnResize,true);assert.match(h.html(),/Мой ресурс/);assert.match(h.html(),/data-cast-circle="2"/);assert.doesNotMatch(h.html(),/<select/);h.get('play-cast-form').onsubmit({preventDefault(){}});assert.equal(JSON.stringify(h.casts[0][1]),JSON.stringify({kind:'counter',counterId:'manual-slot',level:2}));
 });
 
-test('unknown charges ask for an explicit value and cannot open another hero editor',async()=>{
+test('unknown charges open in Inventory and cannot open another hero editor',async()=>{
  const h=harness(),item={catalogId:'wand',quantity:2,chargeCounts:[0,null],entry:{id:'wand',name:{ru:'Палочка'},artifact:{charges:{max:7}}}};
  await loaded(h,[],[item]);
  const html=h.get('play-content').innerHTML;
@@ -814,9 +814,11 @@ test('unknown charges ask for an explicit value and cannot open another hero edi
  assert.match(html,/aria-label="Указать заряды: Палочка"/);
  const button={id:'',dataset:{playCharges:'wand'}};
  await h.click('',button.dataset,button);
- assert.equal(h.chargeEdits[0],item);assert.equal(h.chargeReturnTargets[0],button);
+ assert.equal(h.page(),'inventory');
+ assert.equal(h.chargeEdits[0],item);
+ assert.equal(h.chargeReturnTargets[0],h.get('inventory-page'));
  assert.equal(item.chargeCounts[1],null);
- h.context('other');await h.click('',{playCharges:'wand'});assert.equal(h.chargeEdits.length,1);
+ h.setPage('play');h.context('other');await h.click('',{playCharges:'wand'});assert.equal(h.chargeEdits.length,1);
 });
 test('compact slot picker sets the same circle for later casting and rejects stale or unavailable picks',async()=>{
  const h=harness();
