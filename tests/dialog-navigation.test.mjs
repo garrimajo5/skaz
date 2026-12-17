@@ -397,3 +397,42 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
  assert.equal(scrolls.length,beforeChangedSelection+2,'a collapsed description leaves normal focus reveal in control');
 });
+
+
+test('keyboard focus reveals the whole class card above the sticky review footer',()=>{
+ const start=source.indexOf('function dialogControlRegion(');
+ const end=source.indexOf('const workspaceNavButtons=',start);
+ let footerTop=340, keyboard=true, cardScrolls=0;
+ const footer={dataset:{dialogSticky:'bottom'},contains:()=>false,getBoundingClientRect:()=>({top:footerTop})};
+ const region={scrollTop:0,querySelectorAll:()=>[footer],getBoundingClientRect:()=>({top:20,bottom:400})};
+ const card={
+  getBoundingClientRect:()=>({top:310-region.scrollTop,bottom:390-region.scrollTop,height:80}),
+  scrollIntoView:()=>{cardScrolls++;},
+ };
+ const field={
+  nextElementSibling:card,
+  matches:selector=>keyboard&&(selector==='.advancement-class-choice input:focus-visible'||selector.includes('[data-reveal-focus-on-resize]')),
+  closest:selector=>selector==='#dialog-content'?region:null,
+  getBoundingClientRect:()=>({top:310-region.scrollTop,bottom:311-region.scrollTop,height:1}),
+  scrollIntoView:()=>assert.fail('the hidden radio is not the visible target'),
+ };
+ const context=vm.createContext({document:{activeElement:field},window:{innerHeight:500},
+  getComputedStyle:node=>node===footer?{position:'sticky'}:{outlineWidth:'2px',outlineOffset:'2px'},
+ });
+ vm.runInContext('let dialogReadingFocus=null;'+source.slice(start,end),context);
+ vm.runInContext('revealWorkspaceDialogControl()',context);
+ assert.equal(region.scrollTop,54);
+ assert.equal(cardScrolls,1);
+ assert.equal(context.document.activeElement,field);
+ vm.runInContext('revealWorkspaceDialogControl()',context);
+ assert.equal(cardScrolls,1,'the visible card keeps its scroll position');
+
+ footerTop=312;
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(region.scrollTop,82);
+ assert.equal(cardScrolls,2);
+ keyboard=false;
+ region.scrollTop=0;
+ vm.runInContext('revealWorkspaceDialogControl()',context);
+ assert.equal(region.scrollTop,0,'a pointer selection does not force scrolling');
+});
