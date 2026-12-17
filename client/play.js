@@ -1095,6 +1095,11 @@ const SkazPlay = (()=>{
   if(button.matches?.('.play-spell-scopes button:focus-visible')){
    SkazUI.revealInlineControl(button.closest('.play-spell-scopes'),button);
   }
+  if(button.matches?.('.play-actions :is(button, select, summary):focus-visible')){
+   requestAnimationFrame(()=>{
+    if(active()&&document.activeElement===button)revealAboveWorkspaceDock(button);
+   });
+  }
  });
  document.addEventListener('scroll',event=>{
   const list=event.target,kind=list.dataset?.playList;
