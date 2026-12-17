@@ -408,6 +408,10 @@ const SkazMulticlassAdvancement=(()=>{
    }));
    const selection=el(body,'div');
    selection.className='advancement-class-selection';
+   const grid=el(selection,'div');
+   grid.className='advancement-class-grid';
+   grid.setAttribute('role','radiogroup');
+   grid.setAttribute('aria-label','Выбрать класс для повышения');
    const requirements=el(selection,'div');
    requirements.className='advancement-entry-notices';
    // The tallest wrapped notice sets the row height before the player changes class.
@@ -421,10 +425,6 @@ const SkazMulticlassAdvancement=(()=>{
    notice.className='advancement-entry-requirements';
    notice.setAttribute('role','status');
    const showRequirements=()=>{notice.textContent=messages.get(selected?.value)??'';};
-   const grid=el(selection,'div');
-   grid.className='advancement-class-grid';
-   grid.setAttribute('role','radiogroup');
-   grid.setAttribute('aria-label','Выбрать класс для повышения');
    for(const option of options)classOption(grid,option,option===selected,choice=>{selected=choice;showRequirements();});
    showRequirements();
    const next=navigation(1,null,()=>{
