@@ -456,3 +456,39 @@ test('keyboard focus reveals the whole class card above the sticky review footer
  vm.runInContext('revealWorkspaceDialogControl()',context);
  assert.equal(region.scrollTop,0,'a pointer selection does not force scrolling');
 });
+
+test('Tab reveals a multiclass field and its label above the sticky wizard controls when they fit',()=>{
+ const start=source.indexOf('function dialogControlRegion(');
+ const end=source.indexOf('const workspaceNavButtons=',start);
+ let footerTop=340, labelScrolls=0, fieldScrolls=0;
+ const footer={dataset:{dialogSticky:'bottom'},contains:()=>false,getBoundingClientRect:()=>({top:footerTop})};
+ const region={scrollTop:0,querySelectorAll:()=>[footer],getBoundingClientRect:()=>({top:20,bottom:400})};
+ const label={
+  getBoundingClientRect:()=>({top:295-region.scrollTop,bottom:388-region.scrollTop,height:93}),
+  scrollIntoView:()=>{labelScrolls++;},
+ };
+ const field={
+  matches:selector=>selector.includes('.advancement-field')&&selector.endsWith(':focus-visible'),
+  closest:selector=>selector==='#dialog-content'?region:selector==='.advancement-field'?label:null,
+  getBoundingClientRect:()=>({top:335-region.scrollTop,bottom:385-region.scrollTop,height:50}),
+  scrollIntoView:()=>{fieldScrolls++;},
+ };
+ const context=vm.createContext({document:{activeElement:field},window:{innerHeight:450},
+  getComputedStyle:node=>node===footer?{position:'sticky'}:{outlineWidth:'2px',outlineOffset:'2px'},
+ });
+ vm.runInContext('let dialogReadingFocus=null;'+source.slice(start,end),context);
+ vm.runInContext('revealWorkspaceDialogControl()',context);
+ assert.equal(region.scrollTop,52);
+ assert.equal(labelScrolls,1);
+ assert.equal(fieldScrolls,0);
+ vm.runInContext('revealWorkspaceDialogControl()',context);
+ assert.equal(region.scrollTop,52,'an already visible field does not move');
+ assert.equal(labelScrolls,1);
+
+ footerTop=90;
+ region.scrollTop=0;
+ vm.runInContext('revealWorkspaceDialogControl()',context);
+ assert.equal(region.scrollTop,299,'the field remains visible when the whole label is too tall');
+ assert.equal(fieldScrolls,1);
+ assert.equal(context.document.activeElement,field);
+});

@@ -1416,7 +1416,7 @@ if(window.visualViewport)window.addEventListener('resize',syncDialogViewport);
 $('#dialog-content').addEventListener('focusin',event=>{
  rememberDialogReadingFocus(event.currentTarget);
  const field=event.target;
- if(field.matches('.advancement-class-choice input:focus-visible'))requestAnimationFrame(()=>{
+ if(field.matches('.advancement-class-choice input:focus-visible')||isKeyboardMulticlassField(field))requestAnimationFrame(()=>{
   if(document.activeElement===field)revealWorkspaceDialogControl();
  });
 });
@@ -1544,11 +1544,15 @@ function rememberDialogReadingFocus(content,scrolled=false){
   ?{field,width,height,visible:box.top>=top-1&&box.bottom<=bottom+1&&horizontallyVisible,advancementAnchor}
   :null;
 }
+function isKeyboardMulticlassField(field){
+ return field?.matches?.('#dialog[data-class-advancement="multiclass"] #class-advancement-host .advancement-field :is(input,select):focus-visible');
+}
 function revealWorkspaceDialogControl({resized=false}={}){
  const field=document.activeElement;
+ const multiclassField=isKeyboardMulticlassField(field);
  const classCard=field?.matches?.('.advancement-class-choice input:focus-visible')?field.nextElementSibling:null;
  const resizeFocus=resized&&field?.matches?.('#dialog[open][data-reveal-focus-on-resize] #dialog-content *');
- const fitted=classCard||resizeFocus||field?.matches?.('#dialog[open][data-dialog-viewport="form"] [data-fit-dialog-viewport] *');
+ const fitted=classCard||multiclassField||resizeFocus||field?.matches?.('#dialog[open][data-dialog-viewport="form"] [data-fit-dialog-viewport] *');
  if(!fitted&&!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form,[data-fit-dialog-viewport]) :is(input,textarea,select)'))return;
  const content=field.closest('#dialog-content');
  const previous=resizeFocus&&dialogReadingFocus?.field===field?dialogReadingFocus:null;
@@ -1570,10 +1574,12 @@ function revealWorkspaceDialogControl({resized=false}={}){
  const region=dialogControlRegion(content,field);
  const {top,bottom,pinned}=dialogControlViewport(content,region,field);
  const focused=field.getBoundingClientRect();
- const outlineTarget=classCard||(resizeFocus&&field.matches(':focus-visible')?field:null);
+ const outlineTarget=classCard||(multiclassField||resizeFocus&&field.matches(':focus-visible')?field:null);
  const outline=outlineTarget?getComputedStyle(outlineTarget):null;
  const outlineClearance=outline?Math.max(0,(parseFloat(outline.outlineWidth)||0)+(parseFloat(outline.outlineOffset)||0)):0;
- const label=classCard||(resizeFocus?field.closest('#sheet-form .sheet-counter label'):null);
+ const clippedMulticlassField=multiclassField&&(focused.top-outlineClearance<top||focused.bottom+outlineClearance>bottom);
+ const label=classCard||(clippedMulticlassField?field.closest('.advancement-field'):null)
+  ||(resizeFocus?field.closest('#sheet-form .sheet-counter label'):null);
  const labelBounds=label?.getBoundingClientRect();
  const showLabel=labelBounds&&labelBounds.height+2*outlineClearance<=bottom-top;
  // A card taller than the available area still needs a readable keyboard target.
