@@ -196,5 +196,17 @@
     "fromSha256": "a69837c9a2ca6a5522c1cb4abcd4947c1eeaa500d9b862f196bf76864e1f9f8c",
     "toSha256": "8a0ea173e8e9b3f4e8659e2ff82564441e9b86302e52aa683081c6d9e9d416eb",
     "reason": "2014 Artillerist: Force Ballista pushes a creature up to 5 feet; temporary hit points are chosen, not added"
+  },
+  {
+    "id": "legacy:2014:mechanic:artificer-tasha-magical-tinkering",
+    "fromSha256": "884a9c89b07a8292f35ada15dec063b301ca8793b2fc5e3abaddb022f89973a9",
+    "toSha256": "1e511f797b281dba7f2b09a60758829e7434e8526dbdd90145f27cc16b658593",
+    "reason": "Tasha 2014 Magical Tinkering: a creature taps the object to play its recorded message"
+  },
+  {
+    "id": "legacy:2014:mechanic:artificer-tasha-right-tool-for-the-job",
+    "fromSha256": "d2c7f1abed037aaef5ca84c4c62c1809ec3eb60b61372a390c667bb9c9e6aac4",
+    "toSha256": "0707096eaab177c0c349ce715bee1f4f83a551b1f80a6e8d710afb6ee1d2c42f",
+    "reason": "Tasha 2014 Right Tool for the Job: creating a kit does not grant tool proficiency"
   }
 ]

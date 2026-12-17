@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import { bundledCatalog } from '../server/bundled-catalog.mjs';
-import { isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
+import { createCatalog, isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
+import { updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
 import { openStore } from '../server/store.mjs';
 
 const read = file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
@@ -39,10 +41,10 @@ test('Starting Artificer gear and both tool features retain their choices and li
  assert.match(text('class'), /два простых оружия.*лёгкий арбалет с 20 болтами.*набор исследователя подземелий.*проклёпанный кожаный или чешуйчатый/);
  assert.match(text('class'), /от классового снаряжения, и от предметов предыстории.*5к4 × 10 зм/);
  assert.match(text('magical-tinkering'), /держа воровские или ремесленные инструменты.*действием.*крошечного немагического предмета/);
- assert.match(text('magical-tinkering'), /5 футов, затем ещё 5 футов.*6 секунд.*каждый раз, когда его касается существо.*10 футов.*звук без речи.*10 футов.*25 слов/is);
+ assert.match(text('magical-tinkering'), /5 футов, затем ещё 5 футов.*6 секунд.*при постукивании по предмету существом.*10 футов.*звук без речи.*10 футов.*25 слов/is);
  assert.match(text('magical-tinkering'), /одно свойство.*модификатору Интеллекта, минимум один.*сначала гаснет самое старое свойство/);
  assert.match(text('right-tool-for-the-job'), /держишь в руках воровские или ремесленные инструменты.*один час непрерывной.*коротким или продолжительным отдыхом.*свободном месте в пределах 5 футов/);
- assert.match(text('right-tool-for-the-job'), /сам по себе немагический.*исчезает, когда ты снова используешь/);
+ assert.match(text('right-tool-for-the-job'), /сам по себе немагический.*исчезает, когда ты снова используешь.*само по себе не даёт владения/);
 });
 
 test('Artillerist always-prepared spells resolve for all five thresholds and retain spell circles', () => {
@@ -83,4 +85,34 @@ test('all five reviewed Tasha Artificer references open by name and ID while pre
   assert.deepEqual(related.map(({ id }) => id).sort(), card.links);
  }
  assert.deepEqual(store.read(), before);
+});
+
+test('reviewed tool features apply and roll back without replacing a same-ID house rule',t=>{
+ const prior=read('history/2026-12-17/tasha-artificer-tool-features-prior.json');
+ const oldEntries=validateCatalog(prior);
+ const db=new DatabaseSync(':memory:');
+ t.after(()=>db.close());
+ const catalog=createCatalog(db);
+ const readEntry=id=>catalog.lookup(query({id})).entry;
+ const batch='tasha-artificer-tool-features';
+ const update=mode=>updateReviewedSpellClarifications(db,mode,batch);
+ const all=()=>db.prepare('SELECT * FROM catalog_entries ORDER BY id').all();
+ catalog.importEntries(prior,{apply:true,withBundledLinks:true});
+ const before=all();
+ assert.deepEqual(update('--preview').pending.sort(),oldEntries.map(entry=>entry.id).sort());
+ assert.deepEqual(all(),before);
+ assert.equal(update('--apply').changed,2);
+ assert.equal(update('--apply').changed,0);
+ for(const entry of oldEntries){
+  assert.deepEqual(readEntry(entry.id),cards.find(card=>card.id===entry.id));
+  assert.deepEqual(readEntry(entry.id).links,entry.links);
+ }
+ assert.equal(update('--rollback').changed,2);
+ assert.equal(update('--rollback').changed,0);
+ assert.deepEqual(all(),before);
+ const houseRule={...oldEntries[0],text:'Вымышленная договорённость. Сообщение воспроизводится по слову героя.'};
+ db.prepare('UPDATE catalog_entries SET entry_json=? WHERE id=?').run(JSON.stringify(houseRule),houseRule.id);
+ const custom=all();
+ assert.throws(()=>update('--apply'),/Unreviewed version/);
+ assert.deepEqual(all(),custom);
 });
