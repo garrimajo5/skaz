@@ -716,6 +716,74 @@ test('the class picker shows advisory requirements before a new class loads',asy
  assert.equal(reads[0].classId,'paladin');
  assert.ok(walk(q.root).some(node=>node.textContent.includes('Паладин · Сила 13')));
 });
+test('loading the selected class keeps Next focused and a retryable error uses the dialog notice',async()=>{
+ const q=editorFixture(),selections=[],notices=[],steps=[];
+ let rejectFirst,finishRetry,cleared=0;
+ const editor=q.mount(q.root,{info:entryShape,transport:{
+  multiclassPlan(_revision,selection){
+   selections.push(selection);
+   return new Promise((resolve,reject)=>{if(selections.length===1)rejectFirst=reject;else finishRetry=resolve;});
+  },
+ },onStep(step){steps.push(step);},onAccepted(){assert.fail('Loading must not save');},isCurrent:()=>true,
+ onPlanError(message){notices.push(message);return ()=>{cleared++;};}});
+ const next=q.button('Далее →'),status=q.root.children[0];
+ next.focus();
+ next.onclick();
+ assert.equal(next.disabled,false);
+ assert.equal(next.getAttribute('aria-disabled'),'true');
+ assert.equal(status.textContent,'');
+ assert.equal(q.root.ownerDocument.activeElement,next);
+ next.onclick();
+ assert.equal(selections.length,1);
+ rejectFirst(Object.assign(Error('План временно недоступен.'),{status:503}));
+ await tick();
+ assert.equal(q.button('Далее →'),next);
+ assert.equal(next.getAttribute('aria-disabled'),null);
+ assert.equal(q.root.ownerDocument.activeElement,next);
+ assert.equal(notices.length,1);
+ assert.match(notices[0],/План временно недоступен.*повторить/);
+ next.onclick();
+ assert.equal(cleared,1);
+ assert.deepEqual(selections[0],selections[1]);
+ finishRetry({plan});
+ await tick();
+ assert.equal(steps.at(-1),'changes');
+ assert.equal(notices.length,1);
+ editor.destroy();
+});
+
+test('closing during the class plan prevents a late error notice',async()=>{
+ const q=editorFixture();
+ let rejectRead;
+ const editor=q.mount(q.root,{info:entryShape,transport:{
+  multiclassPlan(){return new Promise((_resolve,reject)=>{rejectRead=reject;});},
+ },onStep(){},onAccepted(){assert.fail('Loading must not save');},isCurrent:()=>true,
+ onPlanError(){assert.fail('Closed form must not show a notice');}});
+ q.button('Далее →').onclick();
+ editor.destroy();
+ rejectRead(Object.assign(Error('План временно недоступен.'),{status:503}));
+ await tick();
+});
+
+test('switching to the ordinary wizard dismisses a previous multiclass plan error',async()=>{
+ const q=editorFixture();
+ let dismissed=0,ordinary=0;
+ const info={...entryShape,multiclass:{...entryShape.multiclass,canRaise:false}};
+ const editor=q.mount(q.root,{info,transport:{
+  async multiclassPlan(){throw Object.assign(Error('План временно недоступен.'),{status:503});},
+ },onStep(){},onAccepted(){assert.fail('Loading must not save');},isCurrent:()=>true,
+ onPlanError(){return ()=>{dismissed++;};},
+ onSingle(){ordinary++;editor.destroy();}});
+ q.choose('enter:wizard');
+ q.button('Далее →').onclick();
+ await tick();
+ assert.equal(dismissed,0);
+ q.choose('raise:review-fighter');
+ q.button('Далее →').onclick();
+ assert.equal(ordinary,1);
+ assert.equal(dismissed,1);
+});
+
 test('class intake moves focus to the edited row and clears only a removed starting class',async()=>{
  const q=editorFixture(),writes=[];
  const info={...entryShape,level:9,multiclass:{...entryShape.multiclass,rows:[],classes:[
