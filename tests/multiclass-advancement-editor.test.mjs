@@ -9,7 +9,6 @@ function editorFixture(){
  class Node extends Element{
   getAttribute(k){return this[k]??null;}
   get parentElement(){return this.parent;}
-  prepend(node){this.children.unshift(node);node.parent=this;}
   closest(){return null;}
   contains(n){return n===this||walk(this).includes(n);}
   querySelectorAll(selector){return selector==='[aria-label]'?walk(this).filter(node=>node.getAttribute('aria-label')):super.querySelectorAll(selector);}
@@ -130,12 +129,17 @@ test('a conflict reload keeps its explanation and focus across both reads',async
  await prepareReview(q);
  const verify=q.button('Проверить повышение');
  verify.focus();
+ const live=q.root.children[0];
  await verify.onclick();
  const refresh=q.button('Обновить план');
  const title=walk(q.root).find(node=>node.textContent==='Герой изменился');
  const status=walk(q.root).find(node=>node.id===title.getAttribute('aria-describedby'));
  assert.equal(status.textContent,'Исходный лист изменился.');
  assert.equal(status.parentElement,title.parentElement);
+ assert.equal(q.root.children[0],live);
+ assert.equal(live.getAttribute('role'),'status');
+ assert.match(live.className,/visually-hidden/);
+ assert.equal(live.textContent,status.textContent);
  assert.equal(refresh.parentElement.parentElement,title.parentElement);
  assert.equal(q.root.ownerDocument.activeElement,title);
  refresh.focus();
@@ -687,8 +691,11 @@ test('a delayed subclass plan restores only the field that lost focus to the loa
  assert.equal(document.activeElement,away);
  choose(field('Заговор Круга Земли'),'guidance');
  away.focus();
+ const live=q.root.children[0];
  pending.shift().reject(Object.assign(Error('Герой изменился'),{status:409}));
  await tick();
+ assert.equal(q.root.children[0],live);
+ assert.equal(live.textContent,'Герой изменился');
  assert.ok(q.button('Обновить план'));
  assert.equal(field('Подкласс'),undefined);
  assert.equal(document.activeElement,away);

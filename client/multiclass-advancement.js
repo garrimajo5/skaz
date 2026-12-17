@@ -166,7 +166,7 @@ const SkazMulticlassAdvancement=(()=>{
  }
  function mount(root,{info,transport,onStep,onManual,onSingle,onAccepted,onPlanError,isCurrent}){
   let current=info,step='class',closed=false,busy=false,pending=null,unconfirmed=false;
-  let target=null,plan=null,draft=null,checked=null,reviewedSelection=null,clearPlanError=null;
+  let target=null,plan=null,draft=null,checked=null,reviewedSelection=null,clearPlanError=null,recoveryNote=null;
   const suggested=current.multiclass.rows.length?null:suggestClassRows(current);
   const baseline=current.sheetClass?[{classId:current.sheetClass.slug,level:String(current.level)}]:
    suggested??[{classId:'',level:''},{classId:'',level:''}];
@@ -184,12 +184,16 @@ const SkazMulticlassAdvancement=(()=>{
   const maximumHitRoll=()=>plan.hitDie??12;
   const alive=()=>!closed&&isCurrent();
   const ownsFocus=()=>document.activeElement===document.body||body.contains(document.activeElement);
-  const report=text=>{status.textContent=text;};
+  const updateStatusVisibility=()=>{
+   status.className=recoveryNote?'advancement-wizard-status visually-hidden':'advancement-wizard-status';
+  };
+  const report=text=>{
+   status.textContent=text;
+   if(recoveryNote)recoveryNote.textContent=text;
+  };
   function clearBody(){
-   if(status.parentElement!==root){
-    status.remove();
-    root.prepend(status);
-   }
+   recoveryNote=null;
+   updateStatusVisibility();
    body.replaceChildren();
   }
   function dismissPlanError(){
@@ -516,7 +520,7 @@ const SkazMulticlassAdvancement=(()=>{
     busy=false;
     if(waitingButton)announceWaiting(waitingButton);
     if(alive()){
-     status.className='advancement-wizard-status';
+     updateStatusVisibility();
      lock(false);
      if(refreshFocus?.node&&body.contains(refreshFocus.node)&&document.activeElement===document.body){
       refreshFocus.node.focus({preventScroll:true});
@@ -1096,10 +1100,10 @@ const SkazMulticlassAdvancement=(()=>{
    clearBody();
    const recovery=el(body,'section');
    const title=heading(uncertain?'Сверь сохранённый уровень':error.status===409?'Герой изменился':'Сохранение отклонено',recovery);
-   status.id='multiclass-recovery-description';
-   status.remove();
-   recovery.append(status);
-   title.setAttribute('aria-describedby',status.id);
+   recoveryNote=el(recovery,'p');
+   recoveryNote.id='multiclass-recovery-description';
+   title.setAttribute('aria-describedby',recoveryNote.id);
+   updateStatusVisibility();
    report(error.message+(uncertain?' Результат первой записи пока неизвестен.':''));
    const refresh=action(controls(recovery),'Обновить план',async()=>{
     if(busy||!alive())return;
