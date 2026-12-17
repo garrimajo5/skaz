@@ -164,9 +164,9 @@ const SkazMulticlassAdvancement=(()=>{
   }
   return total===level?suggested:null;
  }
- function mount(root,{info,transport,onStep,onManual,onSingle,onAccepted,onPlanError,onWriteSettled=()=>{},isCurrent}){
+ function mount(root,{info,transport,onStep,onManual,onSingle,onAccepted,onPlanError,onWriteSettled=()=>{},onStepFocus=()=>{},isCurrent}){
   const classListViewport=root.closest('#dialog-content');
-  let current=info,step='class',closed=false,busy=false,pending=null,unconfirmed=false;
+  let current=info,step=null,closed=false,busy=false,pending=null,unconfirmed=false;
   let target=null,plan=null,draft=null,checked=null,reviewedSelection=null,clearPlanError=null,recoveryNote=null;
   const suggested=current.multiclass.rows.length?null:suggestClassRows(current);
   const baseline=current.sheetClass?[{classId:current.sheetClass.slug,level:String(current.level)}]:
@@ -230,6 +230,7 @@ const SkazMulticlassAdvancement=(()=>{
   };
   function render(next,refreshFocus=null){
    const samePage=step===next;
+   const returningToClass=step==='changes'&&next==='class'&&target;
    if(!samePage)dismissPlanError();
    const active=document.activeElement,activeHere=body.contains(active);
    const restoring=refreshFocus&&(active===document.body||active===refreshFocus.node);
@@ -241,6 +242,12 @@ const SkazMulticlassAdvancement=(()=>{
    clearBody();
    const title={class:renderClass,changes:renderChanges,spells:renderSpells,abilities:renderAbilities,review:renderReview}[next]();
    if(!alive()||refreshFocus&&!restoring&&!activeHere)return;
+   const selected=returningToClass&&body.querySelector('.advancement-class-choice input:checked:not(:disabled)');
+   if(selected){
+    selected.focus({preventScroll:true});
+    onStepFocus();
+    return;
+   }
    const control=previous&&Array.from(body.querySelectorAll('[aria-label]')).find(node=>!node.disabled&&node.getAttribute('aria-label')===previous);
    if(control){
     if(scroller){
@@ -251,6 +258,7 @@ const SkazMulticlassAdvancement=(()=>{
    }else{
     if(scroller)scroller.scrollTop=0;
     title?.focus({preventScroll:true});
+    if(!samePage&&title)onStepFocus();
    }
   }
   function controls(parent=body){
@@ -519,11 +527,10 @@ const SkazMulticlassAdvancement=(()=>{
     }
     const missingFeat=reconcileFeatDraft(plan),missingSpells=reconcileSpellDraft(plan.spellChoices);
     report([missingFeat?missingFeatMessage:'',missingSpells?missingSpellMessage:''].filter(Boolean).join(' '));
-    render('changes',refreshFocus??(recoveryReason!==null?{node:waitingButton}:null));
+    render('changes',refreshFocus??(waitingButton?{node:waitingButton}:null));
    }catch(error){
     if(alive()){
-     const active=document.activeElement;
-     const preserveFocus=Boolean((refreshing||recoveryReason!==null)&&active!==document.body&&!body.contains(active));
+     const preserveFocus=!ownsFocus();
      if(recoveryReason!==null&&error.status!==409){
       reportRecoveryReadError(error,recoveryReason,waitingButton);
      }else if(waitingButton&&onPlanError&&error.status!==409){
