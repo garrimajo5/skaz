@@ -1107,7 +1107,7 @@ const SkazPlay = (()=>{
   if(b.id==='play-show-consumables'){
    consumablesTarget()?.focus();return;
   }
-  if(['spells','inventory'].includes(b.dataset.playPrepare)){go(b.dataset.playPrepare);return;}
+  if(['spells','inventory'].includes(b.dataset.playPrepare)){go(b.dataset.playPrepare,null,{focusDestination:'preparation'});return;}
   if(b.dataset.playCastLevel){if(changeCastLevel(b.dataset.playCastLevel,Number(b.dataset.level),b))b.focus?.({preventScroll:true});return;}
   if(b.dataset.playCast){const item=book.find(x=>x.catalogId===b.dataset.playCast);if(item&&SkazStorage.canResource?.())openCast(item,b);return;}
   if(b.dataset.playRead){
