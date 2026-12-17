@@ -7,7 +7,7 @@ import {join} from 'node:path';
 import {randomUUID} from 'node:crypto';
 import {openStore} from '../server/store.mjs';
 
-test('rollback protects exports only for the character with text and preserves all biography rows',t=>{
+test('legacy export protects the active character without affecting other saved games',t=>{
  const dir=mkdtempSync(join(tmpdir(),'skaz-biography-rollback-')),file=join(dir,'game.sqlite');
  const store=openStore(file,{campaignPeople:true}),db=new DatabaseSync(file);
  t.after(()=>{db.close();store.close();rmSync(dir,{recursive:true,force:true});});
@@ -16,11 +16,9 @@ test('rollback protects exports only for the character with text and preserves a
  assert.equal(store.legacyExport().schemaVersion,1);
  const original=store.exportActive(16);
  assert.equal(original.schemaVersion,16);
- db.exec('CREATE TABLE character_biography (character_id TEXT NOT NULL REFERENCES characters(id) ON DELETE CASCADE, field TEXT NOT NULL, value TEXT NOT NULL, PRIMARY KEY(character_id,field))');
  db.prepare('INSERT INTO character_biography VALUES (?,?,?)').run(id,'goals','Построить мост');
- assert.equal(store.read().characterBiographyPresent,true);
- assert.equal(Object.hasOwn(store.read(),'characterBiography'),false);
- for(const action of [()=>store.legacyExport(),()=>store.exportActive(16),()=>store.exportActive('campaign-memory')]){
+ assert.deepEqual(store.read().characterBiography,{goals:'Построить мост'});
+ for(const action of [()=>store.legacyExport(),()=>store.exportActive(16)]){
   assert.throws(action,{status:409,message:/v17/});
  }
  store.update({mutationId:randomUUID(),expectedRevision:current.revision,label:'Хиты тестового героя',state:{...current.state,hp:20}});

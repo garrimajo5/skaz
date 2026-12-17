@@ -1964,7 +1964,7 @@ test('a later explicit denial removes the inventory already displayed after a tr
  assert.deepEqual(reads,[]);
 });
 function sheetFields(h){for(const [id,value]of Object.entries({ancestry:'Человек',class:'Воин',subclass:'',level:'1'}))h.get('#sheet-'+id).value=value;}
-test('own class editor focuses counter changes, preserves raw values, and saves once',async()=>{
+test('quick access editor focuses counter changes, preserves raw values, and saves once',async()=>{
  const calls=[], focus=[];
  const h=harness(memory(),memory(),async(url,options)=>{
   if(!options.method)return response(payload(0));
@@ -1972,7 +1972,7 @@ test('own class editor focuses counter changes, preserves raw values, and saves 
   return response({...payload(1),characterSheet:JSON.parse(options.body).sheet});
  });
  await h.api.boot();
- h.click('edit-sheet');
+ h.click('edit-sheet-resources');
  sheetFields(h);
  for(const id of ['#counter-name-0','#counter-name-1','#counter-add']){
   h.get(id).focus=()=>focus.push(id);
@@ -2168,8 +2168,8 @@ test('manual sheet delivery loss retains raw form and retries the identical comm
  const reload=harness(local,session,async(url,options)=>{if(options.method){calls.push(options.body);return response({...payload(1),characterSheet:JSON.parse(options.body).sheet});}return response(payload(0));});await reload.api.boot();await reload.click('sync-retry');assert.equal(calls.length,2);assert.equal(calls[0],calls[1]);assert.equal(JSON.parse(calls[0]).sheet.level,1);assert.equal(JSON.parse(calls[0]).formDraftKey,undefined);assert.equal(local.getItem(key),null);assert.equal(reload.api.sheet().level,1);
 });
 test('manual sheet draft keeps partial strings and stable row IDs through reload, add and remove',async()=>{
- const local=memory(),session=memory(),transport=async()=>response(payload(0)),h=harness(local,session,transport);await h.api.boot();h.click('edit-sheet');sheetFields(h);h.get('#sheet-level').value='';h.get('#counter-add').onclick();h.get('#counter-name-0').value='Ячейки 9 круга';h.get('#counter-current-0').value='';h.get('#counter-max-0').value='1';h.get('#sheet-form').oninput();const key=sheetDraftKeys(local)[0],saved=JSON.parse(local.getItem(key));assert.equal(saved.values.level,'');assert.equal(saved.values.counters[0].current,'');assert.match(h.get('#sheet-draft-status').textContent,/сохранён/);
- const reload=harness(local,session,transport);await reload.api.boot();reload.click('edit-sheet');assert.match(reload.dialog(),/value="Ячейки 9 круга"/);assert.match(reload.get('#sheet-draft-status').textContent,/Восстановлен/);assert.equal(JSON.parse(local.getItem(key)).values.counters[0].id,saved.values.counters[0].id);sheetFields(reload);reload.get('#counter-name-0').value='Ячейки 9 круга';reload.get('#counter-current-0').value='0';reload.get('#counter-max-0').value='1';reload.get('#counter-add').onclick();let record=JSON.parse(local.getItem(key));assert.equal(record.values.counters.length,2);assert.equal(record.values.counters[0].id,saved.values.counters[0].id);reload.get('#counter-remove-1').onclick();record=JSON.parse(local.getItem(key));assert.equal(record.values.counters.length,1);assert.equal(record.values.counters[0].name,'Ячейки 9 круга');
+ const local=memory(),session=memory(),transport=async()=>response(payload(0)),h=harness(local,session,transport);await h.api.boot();h.click('edit-sheet-resources');sheetFields(h);h.get('#sheet-level').value='';h.get('#counter-add').onclick();h.get('#counter-name-0').value='Ячейки 9 круга';h.get('#counter-current-0').value='';h.get('#counter-max-0').value='1';h.get('#sheet-form').oninput();const key=sheetDraftKeys(local)[0],saved=JSON.parse(local.getItem(key));assert.equal(saved.values.level,'');assert.equal(saved.values.counters[0].current,'');assert.match(h.get('#sheet-draft-status').textContent,/сохранён/);
+ const reload=harness(local,session,transport);await reload.api.boot();reload.click('edit-sheet-resources');assert.match(reload.dialog(),/value="Ячейки 9 круга"/);assert.match(reload.get('#sheet-draft-status').textContent,/Восстановлен/);assert.equal(JSON.parse(local.getItem(key)).values.counters[0].id,saved.values.counters[0].id);sheetFields(reload);reload.get('#counter-name-0').value='Ячейки 9 круга';reload.get('#counter-current-0').value='0';reload.get('#counter-max-0').value='1';reload.get('#counter-add').onclick();let record=JSON.parse(local.getItem(key));assert.equal(record.values.counters.length,2);assert.equal(record.values.counters[0].id,saved.values.counters[0].id);reload.get('#counter-remove-1').onclick();record=JSON.parse(local.getItem(key));assert.equal(record.values.counters.length,1);assert.equal(record.values.counters[0].name,'Ячейки 9 круга');
 });
 test('manual sheet form draft clears only after a complete acknowledgement and its metadata never reaches HTTP',async()=>{
  for(const valid of [true,false]){const local=memory(),session=memory(),calls=[],h=harness(local,session,async(url,options)=>{if(options.method){calls.push(JSON.parse(options.body));return response(valid?{...payload(1),characterSheet:JSON.parse(options.body).sheet}:payload(1));}return response(payload(0));});await h.api.boot();h.click('edit-sheet');sheetFields(h);h.get('#sheet-form').oninput();const key=sheetDraftKeys(local)[0];local.setItem('skaz-entity-form-v1:other-window',JSON.stringify({kind:'entity-form',entityKind:'sheet',values:{className:'Other'}}));h.get('#sheet-form').onsubmit({preventDefault(){}});await h.get('#sheet-confirm').onclick();assert.equal(calls[0].formDraftKey,undefined);assert.equal(calls[0].operation,undefined);assert.equal(Boolean(local.getItem(key)),!valid);assert.ok(local.getItem('skaz-entity-form-v1:other-window'));assert.equal(h.api.editable(),valid);}

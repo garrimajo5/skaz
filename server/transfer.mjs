@@ -10,6 +10,7 @@ import { validatePlace } from './places.mjs';
 import { randomUUID } from 'node:crypto';
 import { validateQuestCommand } from './quests.mjs';
 import { AppError, validateState } from './state.mjs';
+import { validateBiography } from './character-biography.mjs';
 import { validateCatalog, isKnownBundledUpgrade, reviewedCatalogClosure } from './catalog.mjs';
 import { validateSession } from './sessions.mjs';
 import { createGame } from './entities.mjs';
@@ -27,8 +28,8 @@ export function validateTransferredFeatCards(ledger, byId) {
 }
 
 export function validateTransfer(file) {
-  exact(file, ['app','schemaVersion','ruleset','scope','exportedAt','source','state','session','inventory','catalog', ...(file?.schemaVersion>=3 ? ['spellbook'] : []), ...(file?.schemaVersion>=4 ? ['quests'] : []), ...(file?.schemaVersion>=5 ? ['places'] : []), ...(file?.schemaVersion >= 6 ? ['proposals'] : []), ...(file?.schemaVersion >=8 ? ['characterStats'] : []), ...(file?.schemaVersion>=9 ? ['characterSheet']:[]),...(file?.schemaVersion>=13 ? ['advancement']:[])]);
-  if (file.app !== 'skaz-active' || ![2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].includes(file.schemaVersion) || file.ruleset !== '5e-2014' || file.scope !== 'active-game') fail('Нужен экспорт активной игры СКАЗ v2–v16, D&D 2014');
+  exact(file, ['app','schemaVersion','ruleset','scope','exportedAt','source','state','session','inventory','catalog', ...(file?.schemaVersion>=3 ? ['spellbook'] : []), ...(file?.schemaVersion>=4 ? ['quests'] : []), ...(file?.schemaVersion>=5 ? ['places'] : []), ...(file?.schemaVersion >= 6 ? ['proposals'] : []), ...(file?.schemaVersion >=8 ? ['characterStats'] : []), ...(file?.schemaVersion>=9 ? ['characterSheet']:[]),...(file?.schemaVersion>=13 ? ['advancement']:[]),...(file?.schemaVersion>=17 ? ['characterBiography']:[])]);
+  if (file.app !== 'skaz-active' || ![2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].includes(file.schemaVersion) || file.ruleset !== '5e-2014' || file.scope !== 'active-game') fail('Нужен экспорт активной игры СКАЗ v2–v17, D&D 2014');
   if (typeof file.exportedAt !== 'string' || file.exportedAt.length > 40 || !Number.isFinite(Date.parse(file.exportedAt))) fail('Неверная дата экспорта');
   exact(file.source, ['revision','context']); exact(file.source.context, ['campaignId','characterId','sessionId']);
   if (!Number.isSafeInteger(file.source.revision) || file.source.revision < 0 || Object.values(file.source.context).some(id => typeof id !== 'string' || !/^[a-zA-Z0-9-]{1,80}$/.test(id))) fail('Неверные сведения об исходной игре');
@@ -114,7 +115,7 @@ export function validateTransfer(file) {
   const advancement=file.schemaVersion>=13?validateAdvancementSnapshot(file.advancement,characterSheet,characterStats,spellbook,id=>byId.get(id)):undefined;
   validateTransferredFeatCards(advancement, byId);
   // Preserve the normalized v2 payload and its existing mutation hashes.
-  return { state, session, inventory, ...(advancement!==undefined?{advancement}:{}), ...(characterSheet!==undefined?{characterSheet}:{}), ...(characterStats!==undefined?{characterStats}:{}), ...(proposals ? { proposals } : {}), ...(places ? { places } : {}), ...(quests ? { quests } : {}), ...(spellbook ? { spellbook } : {}), entries: entries.sort((a,b) => a.id.localeCompare(b.id, 'en')) };
+  return { state, session, inventory, ...(file.schemaVersion>=17?{characterBiography:validateBiography(file.characterBiography)}:{}), ...(advancement!==undefined?{advancement}:{}), ...(characterSheet!==undefined?{characterSheet}:{}), ...(characterStats!==undefined?{characterStats}:{}), ...(proposals ? { proposals } : {}), ...(places ? { places } : {}), ...(quests ? { quests } : {}), ...(spellbook ? { spellbook } : {}), entries: entries.sort((a,b) => a.id.localeCompare(b.id, 'en')) };
 }
 // Caller owns one transaction for catalog, new game, inventory and mutation receipt.
 export function importTransfer(db, data, mutationId, viewId, previousSessions) {

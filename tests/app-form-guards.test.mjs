@@ -7,6 +7,7 @@ import {readFile} from 'node:fs/promises';
 const profileRulesSource=await readFile(new URL('../client/profile-rules.js',import.meta.url),'utf8');
 const conditionsSource=await readFile(new URL('../client/conditions.js',import.meta.url),'utf8');
 const sheetSource=await readFile(new URL('../client/character-sheet.js',import.meta.url),'utf8');
+const biographySource=await readFile(new URL('../client/character-biography.js',import.meta.url),'utf8');
 const playSource=await readFile(new URL('../client/play.js',import.meta.url),'utf8');
 const castingSource=await readFile(new URL('../client/casting.js',import.meta.url),'utf8');
 const spellbookSource=await readFile(new URL('../client/spellbook.js',import.meta.url),'utf8');
@@ -20,7 +21,7 @@ function harness({hash='#hero',rememberedMode=null,protocol='http:',matchMedia}=
  const context=vm.createContext({structuredClone,URL,Blob,location:{protocol,hash},history:{replaceState(){}},localStorage:{getItem:()=>null},sessionStorage:{getItem:key=>key==='skaz-play-mode-v1'?rememberedMode:null,setItem(){}},setTimeout:()=>0,clearTimeout(){},queueMicrotask(){},
   document:{body:{dataset:{}},querySelector:get,querySelectorAll:()=>[],getElementById:id=>id==='blocked-form-message'?(elements.get('#'+id)||null):get('#'+id),createElement:()=>({setAttribute(){},scrollIntoView(){}}),addEventListener:(key,fn)=>{if(key==="pointerdown")pointerHandlers.push(fn);else handlers[key]=fn;}},window:{addEventListener(){},scrollTo(){},matchMedia},requestAnimationFrame(){},
   SkazStorage:{can:action=>action==='character'&&editable,historyAvailable:()=>true,stats:()=>({abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18},armorClass:14,initiative:2,speed:30}),preference:()=> 'polar',paint(){},boot(){},setTheme(){},sessionTitle:()=>'',sessionDate:()=>'',contextKey:()=> 'same',snapshotKey:()=> 'same:'+revision,editable:()=>editable,commit:async(state,label)=>{writes.push({state:structuredClone(state),label});revision++;return {state};}},SkazEvents:{pendingCount:()=>0,view:()=>'<section>События на проверку</section>'},SkazQuests:{view:()=>'<section>Задания кампании</section>'}
- });vm.runInContext(profileRulesSource,context);vm.runInContext(conditionsSource,context);vm.runInContext(healthSource,context);vm.runInContext(personalNoteSource,context);vm.runInContext(sheetSource,context);vm.runInContext(presentationSource,context);vm.runInContext(castingSource,context);vm.runInContext(playSource,context);vm.runInContext(spellbookSource,context);vm.runInContext(uiSource,context);vm.runInContext(privateExitSource,context);vm.runInContext(source,context);
+ });vm.runInContext(profileRulesSource,context);vm.runInContext(conditionsSource,context);vm.runInContext(healthSource,context);vm.runInContext(personalNoteSource,context);vm.runInContext(biographySource,context);vm.runInContext(sheetSource,context);vm.runInContext(presentationSource,context);vm.runInContext(castingSource,context);vm.runInContext(playSource,context);vm.runInContext(spellbookSource,context);vm.runInContext(uiSource,context);vm.runInContext(privateExitSource,context);vm.runInContext(source,context);
  return {get,writes,keyDown:event=>handlers.keydown(event),pointerDown:target=>pointerHandlers.forEach(listener=>listener({target})),focusInsideBottomNav:button=>handlers['.bottomnav:focusin']({currentTarget:get('.bottomnav'),target:{closest:()=>button}}),block:()=>editable=false,run:code=>vm.runInContext(code,context),state:()=>JSON.parse(vm.runInContext('JSON.stringify(state)',context)),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset,focus(){},classList:{contains:()=>false}})}})};
 }
 
@@ -1060,21 +1061,21 @@ test('the Inventory reference command stays in the workspace above the asynchron
  assert.equal((html.match(/id="inventory-catalog"/g)||[]).length,1);
 });
 
-test('the Magic deep link renders the character workspace and saved spellbook',()=>{
+test('the Magic deep link renders its own workspace and saved spellbook',()=>{
  const h=harness({hash:'#spells'});
  h.run("state.profile.name='<Мирен>';SkazStorage.sessionTitle=()=> 'Ворота прилива';render();");
  const html=h.get('#main').innerHTML;
  assert.equal(h.run('document.body.dataset.workspaceShell'),'shared');
  assert.equal((html.match(/<h1>/g)||[]).length,1);
- assert.match(html,/<h1>Персонаж<\/h1>/);
- assert.match(html,/<a href="#spells" aria-current="page">Магия<\/a>/);
- assert.match(html,/<a href="#hero">Лист<\/a>/);
+ assert.match(html,/<h1>Магия<\/h1>/);
+ assert.match(html,/id="magic-slots-title"/);
+ assert.doesNotMatch(html,/class="profile-sections"/);
  assert.doesNotMatch(html,/Командная панель/);
  assert.match(html,/&lt;Мирен&gt;/);
  assert.match(html,/Ворота прилива/);
  assert.doesNotMatch(html,/id="play-quick-slot"/);
  assert.equal((html.match(/id="workspace-health"/g)||[]).length,1);
- assert.match(html,/<h1>Персонаж<\/h1>\s*<\/div>\s*<\/div>\s*<div class="play-actor-strip">/);
+ assert.match(html,/<h1>Магия<\/h1>\s*<\/div>\s*<\/div>\s*<div class="play-actor-strip">/);
  assert.match(html,/class="workspace-actions" role="group" aria-label="Действия раздела"><button id="book-add-spell"[^>]*aria-label="Добавить заклинание"[^>]*>/);
  assert.match(html,/<span class="book-add-label" aria-hidden="true">Добавить заклинание<\/span>/);
  assert.match(html,/<span class="book-add-wait" aria-hidden="true">Ждём сохранения<\/span>/);
@@ -1129,7 +1130,6 @@ test('page-wide commands share the toolbar under the actor and appear only once'
  const h=harness();
  h.run("globalThis.SkazMap={view:()=>'<section id=\"campaign-map\">Места кампании</section>'};");
  const pages=[
-  ['hero','Характеристики шаблона',['edit-profile']],
   ['journal','События на проверку',['add-note','export-journal','new-proposal']],
   ['quests','Задания кампании',['create-personal-quest']],
   ['map','Места кампании',['new-place']],
@@ -1151,20 +1151,18 @@ test('page-wide commands share the toolbar under the actor and appear only once'
  assert.equal(h.writes.length,0);
 });
 
-test('the character overview links to Magic without leaving the saved profile',()=>{
+test('the character screen exposes all nine blocks and Magic is a separate route',()=>{
  const h=harness();
- assert.match(h.get('#main').innerHTML,/<a href="#hero" aria-current="page">Лист<\/a>/);
- assert.match(h.get('#main').innerHTML,/<a href="#spells">Магия<\/a>/);
- for(const [route,label] of [['spells','Магия'],['hero','Лист']]){
-  h.run("go('"+route+"')");
-  const html=h.get('#main').innerHTML;
-  const band=html.indexOf('class="play-actor-strip"');
-  const navigation=html.indexOf('class="profile-sections"');
-  const actions=html.indexOf('class="workspace-actions"');
-  assert.ok(band>=0&&band<navigation&&navigation<actions,route);
-  assert.equal((html.match(/class="profile-sections"/g)||[]).length,1);
-  assert.ok(html.includes('<a href="#'+route+'" aria-current="page">'+label+'</a>'));
- }
+ const hero=h.get('#main').innerHTML;
+ const blocks=['stats','alignment','appearance','allies','goals','ideals','bonds','flaws','backstory'];
+ assert.deepEqual(Array.from(hero.matchAll(/data-hero-section="([^"]+)"/g),match=>match[1]),blocks);
+ for(const name of blocks)assert.match(hero,new RegExp('id="hero-'+name+'-heading"'));
+ assert.doesNotMatch(hero,/Ресурсы и счётчики|Инвентарь и кошелёк|href="#spells"/);
+ h.run("go('spells')");
+ const magic=h.get('#main').innerHTML;
+ assert.match(magic,/<h1>Магия<\/h1>/);
+ assert.match(magic,/id="magic-slots-title"/);
+ assert.doesNotMatch(magic,/class="profile-sections"/);
  assert.equal(h.writes.length,0);
 });
 
@@ -1173,7 +1171,7 @@ test('the offline demo still renders its title and spell controls directly',()=>
  const html=h.get('#main').innerHTML;
  assert.equal(h.run('document.body.dataset.workspaceShell'),'');
  assert.match(html,/<h1>Слова обретают силу<\/h1>/);
- assert.match(html,/<a href="#spells" aria-current="page">Магия<\/a>/);
+ assert.match(html,/id="magic-slots-title"/);
  assert.match(html,/id="spell-search"/);
  assert.doesNotMatch(html,/id="personal-spell-results"|id="play-quick-slot"/);
 });
@@ -1246,7 +1244,7 @@ test('a journal draft from another context stays open without writing to the act
 });
 
 test('manual sheet never applies fixed demo healing or presents its attack as a usable roll',async()=>{
- const h=harness();h.run('SkazStorage.manualStats=()=>true');h.run("openSpell('word')");h.get('#cast-level').value='1';h.get('#heal-target').value='self';const before=h.state();await h.get('#cast-spell').onclick();assert.deepEqual(h.state(),before);assert.equal(h.writes.length,0);assert.match(h.get('#dialog-content').innerHTML,/Демо-применение отключено/);assert.match(h.run('hero()'),/data-roll="rapier" disabled/);
+ const h=harness();h.run('SkazStorage.manualStats=()=>true');h.run("openSpell('word')");h.get('#cast-level').value='1';h.get('#heal-target').value='self';const before=h.state();await h.get('#cast-spell').onclick();assert.deepEqual(h.state(),before);assert.equal(h.writes.length,0);assert.match(h.get('#dialog-content').innerHTML,/Демо-применение отключено/);assert.doesNotMatch(h.run('hero()'),/data-roll="rapier"/);
 });
 
 test('forms keep entered values when the tab becomes stale before save',async()=>{

@@ -65,12 +65,12 @@ const SkazStorage = (() => {
   const permissionKeys=['character','shared','manageCampaign','catalog','newCampaign','select','import','history','export','members'];
   const individual=()=>typeof SkazAccount!=='undefined' && Boolean(SkazAccount.userId);
   let spellLearning=null,alwaysPreparedIds=new Set(),classGrantedIds=new Set(),unlimitedResources=[],classSkills=null,classSaveBenefits=null,classCheckBenefits=null,classFeats=[];
-  let spellSlotCounterIds=new Set(),characterBiographyPresent=false;
+  let spellSlotCounterIds=new Set(),boundClassCounterIds=new Set(),characterBiography={};
   let multiclassClassLabel=null,multiclassHistory=false;
   const multiclassTransferApp='skaz-multiclass-transfer-draft';
   const isMulticlassTransfer=file=>file?.app===multiclassTransferApp;
   function adoptPermissions(payload){
-    if(payload.state)characterBiographyPresent=payload.characterBiographyPresent===true;
+    if(payload.state)characterBiography=payload.characterBiography??{};
     multiclassClassLabel=typeof payload.multiclassClassLabel==='string'?payload.multiclassClassLabel:null;
     multiclassHistory=Array.isArray(payload.multiclassProfile?.classes)&&payload.multiclassProfile.classes.length>0;
     classCheckBenefits=payload.classCheckBenefits?structuredClone(payload.classCheckBenefits):null;
@@ -79,7 +79,10 @@ const SkazStorage = (() => {
     classSkills=payload.classSkills?structuredClone(payload.classSkills):null;
     unlimitedResources=Array.isArray(payload.unlimitedResources)?structuredClone(payload.unlimitedResources):[];
     classGrantedIds=new Set(payload.classGrantedSpellIds||[]);
-    spellSlotCounterIds=new Set(Array.isArray(payload.spellSlotCounterIds)?payload.spellSlotCounterIds:[]);
+    const boundSlots=Array.isArray(payload.multiclassProfile?.slotBindings)?payload.multiclassProfile.slotBindings:[];
+    const spellSlots=[...(payload.spellSlotCounterIds??[]),...boundSlots.map(item=>item.counterId)];
+    spellSlotCounterIds=new Set(spellSlots);
+    boundClassCounterIds=new Set([...spellSlots,...(payload.advancement?.resources??[]).map(item=>item.counterId)]);
     alwaysPreparedIds=new Set(payload.alwaysPreparedSpellIds||(payload.advancement?.subclassSpells||[]).map(o=>o.catalogId));
     spellLearning=["known","prepared","spellbook"].includes(payload.spellLearning)?payload.spellLearning:null;
     const p=payload.permissions;
@@ -91,13 +94,13 @@ const SkazStorage = (() => {
   function requirePermission(action){if(!can(action))throw new Error('Это действие недоступно с текущими правами. Обнови игру или обратись к мастеру.');}
   const profileEditorsAvailable=()=>document.body?.dataset?.profileEditors!=='disabled';
   const coinWalletEnabled=()=>document.body?.dataset?.coinWallet==='enabled';
-  const transferVersionLimit=()=>document.body?.dataset?.profileWriteFormat==='14'?14:16;
-  const activeTransferVersion=()=>state.coins?16:SkazProfileRules.requiresV15({stats:characterStats,sheet:characterSheet})?15:state.conditions!==undefined?14:document.body?.dataset?.classAdvancement==='enabled'?13:12;
+  const transferVersionLimit=()=>document.body?.dataset?.profileWriteFormat==='14'?14:17;
+  const activeTransferVersion=()=>Object.keys(characterBiography).length?17:state.coins?16:SkazProfileRules.requiresV15({stats:characterStats,sheet:characterSheet})?15:state.conditions!==undefined?14:document.body?.dataset?.classAdvancement==='enabled'?13:12;
   const coinNames=Object.freeze({cp:'Медные монеты',sp:'Серебряные монеты',ep:'Электрумовые монеты',gp:'Золотые монеты',pp:'Платиновые монеты'});
   function decorate(root=document){
     if(!root.querySelectorAll)return;
     if(!profileEditorsAvailable())for(const control of root.querySelectorAll('#edit-sheet,#edit-sheet-resources,#edit-stats')){control.disabled=true;control.setAttribute('aria-disabled','true');control.title='Редакторы профиля временно отключены для восстановления. Игра и экспорт доступны.';}
-    const selectors={shared:'[data-check],[data-accept],[data-dismiss],[data-edit-event],#restore-events,[data-personal-step],[data-personal-edit],[data-map-edit],#new-place,#new-place-empty,#create-personal-quest,#create-personal-quest-empty,#map-note,#profile-campaign',manageCampaign:'#new-session,#new-session-form button,#new-character',catalog:'#catalog-bundled,#catalog-help',newCampaign:'#new-campaign',select:'[data-select-character]',import:'#import-state,#import-old',history:'#change-history',character:'#edit-sheet,#edit-sheet-resources,#edit-stats,#edit-resources,#spellbook-status,#rest,#edit-profile,#inspire,#add-note,#new-proposal,#cast-spell,#catalog-add-inventory,#catalog-add-spell,[data-spell-edit],[data-inventory-remove],#inventory-undo'};
+    const selectors={shared:'[data-check],[data-accept],[data-dismiss],[data-edit-event],#restore-events,[data-personal-step],[data-personal-edit],[data-map-edit],#new-place,#new-place-empty,#create-personal-quest,#create-personal-quest-empty,#map-note,#profile-campaign',manageCampaign:'#new-session,#new-session-form button,#new-character',catalog:'#catalog-bundled,#catalog-help',newCampaign:'#new-campaign',select:'[data-select-character]',import:'#import-state,#import-old',history:'#change-history',character:'#edit-sheet,#edit-sheet-resources,#edit-stats,#edit-resources,#edit-hero-health,#edit-sheet-magic,#inventory-wallet,#spellbook-status,#rest,#edit-profile,#inspire,#add-note,#new-proposal,#cast-spell,#catalog-add-inventory,#catalog-add-spell,[data-spell-edit],[data-inventory-remove],#inventory-undo'};
     for(const control of root.querySelectorAll('[data-resource],[data-sheet-context],[data-inventory-charges],#inventory-charges,#damage,#heal,[data-health]')){
       const disabledByState=control.dataset?.resourceUnavailable==='true'||Boolean(control.dataset?.counterId&&control.disabled);
       control.disabled=disabledByState||(demo?!can('character'):!canResource());
@@ -150,7 +153,7 @@ const SkazStorage = (() => {
   }
   function resourceDelta(resource,delta,key,targetMutationId){
     if(key!==snapshotKey()||!canResource())throw new Error('Игра или доступ изменились. Открой действие заново');
-    if(!resourceQueue.length)resourceQueue.resetBaseline({schemaVersion:1,revision,context:activeContext,state:clean(state),characterSheet,characterStats,characterBiographyPresent,spellLearning,unlimitedResources,classSkills,classSaveBenefits,classCheckBenefits,classFeats,spellSlotCounterIds:[...spellSlotCounterIds],alwaysPreparedSpellIds:[...alwaysPreparedIds],classGrantedSpellIds:[...classGrantedIds],session:sessionInfo,...(resourceQueue.data?.baseline?.revision===revision&&resourceContextMatches()&&resourceQueue.snapshot?.spellbook?{spellbook:resourceQueue.snapshot.spellbook}:{}),...(resourceQueue.data?.baseline?.revision===revision&&resourceContextMatches()&&resourceQueue.snapshot?.inventory?{inventory:resourceQueue.snapshot.inventory}:inventoryCache?.revision===revision&&JSON.stringify(inventoryCache.context)===JSON.stringify(activeContext)?{inventory:inventoryCache.entries}:{}),...(permissions?{permissions}:{})});
+    if(!resourceQueue.length)resourceQueue.resetBaseline({schemaVersion:1,revision,context:activeContext,state:clean(state),characterSheet,characterStats,characterBiography,spellLearning,unlimitedResources,classSkills,classSaveBenefits,classCheckBenefits,classFeats,spellSlotCounterIds:[...spellSlotCounterIds],alwaysPreparedSpellIds:[...alwaysPreparedIds],classGrantedSpellIds:[...classGrantedIds],session:sessionInfo,...(resourceQueue.data?.baseline?.revision===revision&&resourceContextMatches()&&resourceQueue.snapshot?.spellbook?{spellbook:resourceQueue.snapshot.spellbook}:{}),...(resourceQueue.data?.baseline?.revision===revision&&resourceContextMatches()&&resourceQueue.snapshot?.inventory?{inventory:resourceQueue.snapshot.inventory}:inventoryCache?.revision===revision&&JSON.stringify(inventoryCache.context)===JSON.stringify(activeContext)?{inventory:inventoryCache.entries}:{}),...(permissions?{permissions}:{})});
     const command=resourceQueue.enqueue(resource,delta,crypto.randomUUID(),targetMutationId);resourceGeneration++;status='resource-pending';projectResources();render('resources',{resourceQueueChanged:true});
     void flushResources();return command;
   }
@@ -476,7 +479,7 @@ const SkazStorage = (() => {
       if(operation === 'inventory-charges'){body.operation=body.chargeAction;delete body.chargeAction;}
       if (operation === 'place-create' || operation === 'place-update') body.operation = operation === 'place-create' ? 'create' : 'update';
       if (operation === 'quest-create' || operation === 'quest-update') body.operation = operation === 'quest-create' ? 'create' : 'update';
-      const url = operation === 'campaign-person' ? '/api/campaign-people' : operation === 'campaign-import' ? '/api/import/campaign-memory' : operation === 'resource-undo' ? '/api/resources/undo' : operation === 'character-sheet-counter' ? '/api/character-sheet/counter' : operation === 'character-sheet' ? '/api/character-sheet' : operation === 'character-stats' ? '/api/character-stats' : operation === 'character-create' ? '/api/characters' : operation === 'proposal-create' ? '/api/proposals' : operation === 'proposal-decide' ? '/api/proposals/decide' : operation?.startsWith('place-') ? '/api/places' : operation?.startsWith('quest-') ? '/api/quests' : operation === 'spell-set' ? '/api/spellbook' : operation === 'import-active' ? (isMulticlassTransfer(body.file)?'/api/import/game-multiclass':'/api/import/active') : operation === 'inventory-charges' ? '/api/inventory/charges' : operation === 'inventory-remove' ? '/api/inventory/remove' : operation === 'inventory-undo' ? '/api/inventory/undo' : operation === 'inventory-add' ? '/api/inventory' : operation === 'session' ? '/api/sessions' : operation === 'create' ? '/api/campaigns' : operation === 'select' ? '/api/context/select' : '/api/workspace';
+      const url = operation === 'campaign-person' ? '/api/campaign-people' : operation === 'campaign-import' ? '/api/import/campaign-memory' : operation === 'resource-undo' ? '/api/resources/undo' : operation === 'character-sheet-counter' ? '/api/character-sheet/counter' : operation === 'character-sheet' ? '/api/character-sheet' : operation === 'character-biography' ? '/api/character-biography' : operation === 'character-stats' ? '/api/character-stats' : operation === 'character-create' ? '/api/characters' : operation === 'proposal-create' ? '/api/proposals' : operation === 'proposal-decide' ? '/api/proposals/decide' : operation?.startsWith('place-') ? '/api/places' : operation?.startsWith('quest-') ? '/api/quests' : operation === 'spell-set' ? '/api/spellbook' : operation === 'import-active' ? (isMulticlassTransfer(body.file)?'/api/import/game-multiclass':'/api/import/active') : operation === 'inventory-charges' ? '/api/inventory/charges' : operation === 'inventory-remove' ? '/api/inventory/remove' : operation === 'inventory-undo' ? '/api/inventory/undo' : operation === 'inventory-add' ? '/api/inventory' : operation === 'session' ? '/api/sessions' : operation === 'create' ? '/api/campaigns' : operation === 'select' ? '/api/context/select' : '/api/workspace';
       const payload = await request(url, { method: operation ? 'POST' : 'PUT', headers: { 'Content-Type': 'application/json', 'X-Skaz-Client': 'local-v1' }, body: JSON.stringify(body) }, operation==='campaign-import'||isMulticlassTransfer(body.file)?60000:10000);
       apply(payload);
       if (typeof formDraftKey === 'string' && [draftPrefix('proposal-form'),draftPrefix('entity-form')].some(prefix=>formDraftKey.startsWith(prefix))) { try { localStorage.removeItem(formDraftKey); } catch {} }
@@ -490,6 +493,18 @@ const SkazStorage = (() => {
       paint();
       throw error;
     }
+  }
+  async function saveBiography(field,value){
+    const text=SkazCharacterBiography.validate(field,value);
+    if(demo)throw new Error('Для сохранения листа нужен индивидуальный вход');
+    if(!profileEditorsAvailable()||!activeContext)throw new Error('Редактирование листа временно недоступно');
+    if(status!=='ready'||pending)throw new Error('Сначала заверши сохранение или восстанови соединение');
+    requirePermission('character');
+    if(text===(characterBiography[field]??''))return;
+    pending={operation:'character-biography',mutationId:crypto.randomUUID(),expectedRevision:revision,
+      characterId:activeContext.characterId,field,value:text};
+    rememberDraft();
+    return sendPending();
   }
   async function commit(next, label, formDraftKey, {walletOnly=false}={}) {
     if (demo) {
@@ -717,7 +732,7 @@ const SkazStorage = (() => {
     return [names[draft.entityKind]||'Форма',typeof title==='string'&&title.trim()?title.trim():'Без названия',draft.campaignName,draft.characterName,draft.sessionName,Number.isSafeInteger(draft.revision)?'версия '+draft.revision:''].filter(value=>typeof value==='string'&&value.trim()).join(' · ');
   }
   async function exportState() {
-    if(characterBiographyPresent)return toast('Полная копия текстовых блоков требует экспорт игры v17');
+    if(Object.keys(characterBiography).length)return toast('Полная копия текстовых блоков требует экспорт игры v17');
     if(state.coins)return toast('Остатки монет требуют активную игру v16');
     if(state.conditions!==undefined)return toast('Состояния требуют активную игру v14');
     if(state.deathSaves!==undefined)return toast('Спасброски от смерти требуют активную игру v12');
@@ -761,9 +776,10 @@ const SkazStorage = (() => {
         const packageFile=await request('/api/export/game-multiclass');
         const game=packageFile.game;
         if(!isMulticlassTransfer(packageFile)||!Array.isArray(packageFile.classGraph?.classes)||
-         !packageFile.classGraph.classes.length||game?.schemaVersion!==16)throw new Error('Сервер не подтвердил перенос мультикласса');
+         !packageFile.classGraph.classes.length||![16,17].includes(game?.schemaVersion))throw new Error('Сервер не подтвердил перенос мультикласса');
         if(key!==JSON.stringify(activeContext)||version!==revision||JSON.stringify(game.source?.context)!==key||
          game.source?.revision!==version)return toast('Игра изменилась. Обнови страницу перед экспортом.');
+        if(fileVersion>=17&&(game.schemaVersion!==17||!Object.hasOwn(game,'characterBiography')))throw new Error('Сервер не подтвердил перенос текстовых блоков');
         normalizedSheet(game.characterSheet);
         normalizedStats(game.characterStats);
         download(packageFile,'skaz-game-multiclass.json');
@@ -773,6 +789,7 @@ const SkazStorage = (() => {
       const file = await request('/api/export/active-v'+fileVersion);
       if (key !== JSON.stringify(activeContext) || version !== revision || JSON.stringify(file.source?.context) !== key || file.source?.revision !== version) return toast('Игра изменилась. Обнови страницу перед экспортом.');
       if(file.app!=='skaz-active'||file.schemaVersion!==fileVersion||!Object.hasOwn(file,'characterStats'))throw new Error('Сервер не подтвердил перенос листа v'+fileVersion);
+      if(fileVersion>=17&&!Object.hasOwn(file,'characterBiography'))throw new Error('В экспорте отсутствуют текстовые блоки');
       if(fileVersion>=13&&!Object.hasOwn(file,'advancement'))throw new Error('В экспорте отсутствует история повышения');
       if(!Object.hasOwn(file,'characterSheet'))throw new Error('В экспорте отсутствует ручной лист');normalizedSheet(file.characterSheet);
       normalizedStats(file.characterStats);
@@ -796,7 +813,7 @@ const SkazStorage = (() => {
     if(file.schemaVersion<12&&(file.state?.concentrationChecks!==undefined||file.state?.deathSaves!==undefined))throw new Error('Проверки концентрации требуют формат v12');
     if(file.schemaVersion<11&&file.state?.tempHp!==undefined)throw new Error('Временные хиты требуют формат v11');
     if (demo || status !== 'ready') return toast('Импорт доступен после подключения и сохранения черновика');
-    if (file.ruleset !== '5e-2014' || file.scope !== 'active-game' || typeof file.state?.profile?.name !== 'string' || typeof file.state?.profile?.campaign !== 'string' || !Array.isArray(file.inventory) || !Array.isArray(file.catalog?.entries)) throw new Error('Неверный файл игры v2–v16');
+    if (file.ruleset !== '5e-2014' || file.scope !== 'active-game' || typeof file.state?.profile?.name !== 'string' || typeof file.state?.profile?.campaign !== 'string' || !Array.isArray(file.inventory) || !Array.isArray(file.catalog?.entries)) throw new Error('Неверный файл игры v2–v17');
     if (file.schemaVersion >= 3 && !Array.isArray(file.spellbook)) throw new Error('В файле отсутствует список заклинаний');
     if (file.schemaVersion >= 4 && !Array.isArray(file.quests)) throw new Error('В файле отсутствует список заданий');
     if (file.schemaVersion >= 5 && !Array.isArray(file.places)) throw new Error('В файле отсутствует список мест');
@@ -1814,11 +1831,12 @@ const SkazStorage = (() => {
     };
     refresh();
   }
-  function editResources(walletOnly=false){
+  function editResources(scope=false){
+    const walletOnly=scope===true,healthOnly=scope==='health',slotsOnly=scope==='slots';
     if(demo||!can('character')||!activeContext)return toast('Ресурсы доступны после подключения с правом изменения персонажа');
     const key=snapshotKey(),before=clean(state);
     const allCoins=walletOnly&&document.body?.dataset?.coinWallet==='enabled';
-    const fields=[['hp','Текущие хиты',0,999],['maxHp','Максимум хитов',1,999],['gold','Золото, зм',0,1000000000],['inspiration','Бардовское вдохновение',0,4],['slot1','Ячейки 1 круга',0,4],['slot2','Ячейки 2 круга',0,3],['slot3','Ячейки 3 круга',0,2]].filter(([id])=>walletOnly?id==='gold':!characterSheet||['hp','maxHp','gold'].includes(id));
+    const fields=[['hp','Текущие хиты',0,999],['maxHp','Максимум хитов',1,999],['gold','Золото, зм',0,1000000000],['inspiration','Бардовское вдохновение',0,4],['slot1','Ячейки 1 круга',0,4],['slot2','Ячейки 2 круга',0,3],['slot3','Ячейки 3 круга',0,2]].filter(([id])=>walletOnly?id==='gold':healthOnly?['hp','maxHp'].includes(id):slotsOnly?id.startsWith('slot'):!characterSheet||['hp','maxHp','gold'].includes(id));
     if(allCoins)for(const kind of ['sp','cp','pp','ep'])fields.push([kind,coinNames[kind],0,SkazCoinWallet.maximum]);
     const original={hp:before.hp,maxHp:before.maxHp,gold:before.gold,inspiration:before.inspiration,slot1:before.slots[1],slot2:before.slots[2],slot3:before.slots[3]};
     if(allCoins)for(const kind of SkazCoinWallet.extraKinds)original[kind]=before.coins?.[kind]??0;
@@ -1826,9 +1844,9 @@ const SkazStorage = (() => {
     const walletTotal=values=>SkazPlayPresentation.coinGold(SkazCoinWallet.balance(values.gold,extraCoins(values)).totalCopper);
     const current=()=>key===snapshotKey()&&can('character');let busy=false;
     const changed=()=>toast(walletOnly?'Игра или права изменились. Открой кошелёк заново.':'Игра или права изменились. Открой ресурсы заново.');
-    const editorTitle=walletOnly?'Кошелёк':'Ресурсы персонажа';
+    const editorTitle=walletOnly?'Кошелёк':healthOnly?'Хиты персонажа':slotsOnly?'Ячейки заклинаний':'Ресурсы персонажа';
     const description=allCoins?'Укажи остатки по номиналам после расчёта за столом.':walletOnly?'Укажи новый остаток золота после расчёта за столом.':'Укажи новые остатки после расчёта за столом. Это полные значения, не прибавка или списание.';
-    const resourceHint=walletOnly?'':characterSheet?'Счётчики собственного класса доступны в редакторе «Свой класс».':'Ячейки и вдохновение ограничены шаблоном барда 5 уровня: 4/3/2 ячейки и 4 вдохновения.';
+    const resourceHint=walletOnly||healthOnly||slotsOnly?'':characterSheet?'Счётчики собственного класса доступны в редакторе «Свой класс».':'Ячейки и вдохновение ограничены шаблоном барда 5 уровня: 4/3/2 ячейки и 4 вдохновения.';
     const content=$('#dialog-content');
     function form(values=original,reason='',returnView=null){
       if(!current()){changed();return false;}
@@ -1843,7 +1861,7 @@ const SkazStorage = (() => {
         if(allCoins&&Object.hasOwn(raw,'ep')&&raw.ep!=='0')$('#resource-electrum').open=true;
       },raw=>validEditorDraft(raw,[...fields.map(([id])=>[id,16]),['reason',100]])||
         allCoins&&validEditorDraft(raw,[['gold',16],['reason',100]]),
-        allCoins?'wallet-denominations':walletOnly?'wallet':undefined,allCoins?'wallet':undefined);
+        allCoins?'wallet-denominations':walletOnly?'wallet':healthOnly?'health':slotsOnly?'spell-slots':undefined,allCoins?'wallet':undefined);
       const editor=$('#resource-form');
       const electrum=allCoins?$('#resource-electrum'):null;
       if(electrum&&returnView)electrum.open=returnView.electrumOpen;
@@ -1875,7 +1893,7 @@ const SkazStorage = (() => {
           if(allCoins)invalid.input.focus();
           return toast(invalid.title+': целое число от '+invalid.min+' до '+invalid.max);
         }
-        if(!walletOnly&&values.hp>values.maxHp)return toast('Текущие хиты не могут превышать максимум. Укажи оба значения явно.');
+        if(!walletOnly&&!slotsOnly&&values.hp>values.maxHp)return toast('Текущие хиты не могут превышать максимум. Укажи оба значения явно.');
         const reason=$('#resource-reason').value.trim();if(reason.length>100)return toast('Причина: не более 100 символов');
         const returnView=walletOnly?{scrollTop:content.scrollTop,electrumOpen:electrum?.open??false}:null;
         review(values,reason,draft.key,returnView);
@@ -1913,15 +1931,16 @@ const SkazStorage = (() => {
       $('#resource-back').onclick=back;
       $('#resource-confirm').onclick=async()=>{
         if(busy)return;if(!current())return changed();busy=true;
-        const next={...before,gold:values.gold};
+        const next={...before};
+        if(!healthOnly&&!slotsOnly)next.gold=values.gold;
         if(allCoins)next.coins=extraCoins(values);
-        if(!walletOnly){
+        if(!walletOnly&&!slotsOnly){
           next.hp=values.hp;
           next.maxHp=values.maxHp;
-          if(!characterSheet){
-            next.inspiration=values.inspiration;
-            next.slots={1:values.slot1,2:values.slot2,3:values.slot3};
-          }
+        }
+        if(!walletOnly&&!healthOnly&&!characterSheet){
+          if(!slotsOnly)next.inspiration=values.inspiration;
+          next.slots={1:values.slot1,2:values.slot2,3:values.slot3};
         }
         const label=allCoins?'Ручная корректировка кошелька':walletOnly?'Ручная корректировка золота':'Ручная корректировка ресурсов';
         closeModal();try{await commit(next,label+(reason?' · '+reason:''),formDraftKey,{walletOnly});toast(walletOnly?'Кошелёк сохранён':'Ресурсы сохранены');}catch(error){toast(error.message);}finally{busy=false;}
@@ -2288,7 +2307,7 @@ const SkazStorage = (() => {
   const importPreviewBack='<button type="button" id="import-preview-back">К настройкам</button>';
   function previewImport(data,returnTo) {
     if(isMulticlassTransfer(data)){
-      if(data.game?.app!=='skaz-active'||data.game.schemaVersion!==16||!Array.isArray(data.classGraph?.classes)||
+      if(data.game?.app!=='skaz-active'||![16,17].includes(data.game.schemaVersion)||!Array.isArray(data.classGraph?.classes)||
        !data.classGraph.classes.length)throw new Error('Неверный пакет активной игры с классами');
       if(transferVersionLimit()<16)throw new Error('Импорт мультикласса требует формата хранения v15.');
       return previewActive(data.game,returnTo,data);
@@ -2296,7 +2315,7 @@ const SkazStorage = (() => {
     if (data?.app === 'skaz-active' && data.schemaVersion >= 15 && transferVersionLimit() === 14) {
       return toast('Импорт этой версии станет доступен после обновления формата профилей.');
     }
-    if (data?.app === 'skaz-active' && [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16].includes(data.schemaVersion)) return previewActive(data,returnTo);
+    if (data?.app === 'skaz-active' && [2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].includes(data.schemaVersion)) return previewActive(data,returnTo);
     if(data?.state&&Object.hasOwn(data.state,'coins'))throw new Error('Остатки монет требуют активную игру v16');
     if (data?.app !== 'skaz' || data.schemaVersion !== 1 || !data.state?.profile || typeof data.state.profile.name !== 'string') throw new Error('Это не файл сохранения СКАЗ версии 1');
     const game=snapshotKey();
@@ -2316,10 +2335,14 @@ const SkazStorage = (() => {
     if (id === 'open-quests') questList();
     if (id === 'open-spellbook') spellbook();
     if (['open-inventory','nav-inventory','catalog-inventory-open'].includes(id)) {if(typeof go==='function' && location.protocol!=='file:'){closeModal();if(!event.target.closest('button')?.dataset?.page)go('inventory');}else inventory();}
-    if (id === 'edit-sheet'||id === 'edit-sheet-resources') SkazCharacterSheet.edit();
+    if (id === 'edit-sheet') SkazCharacterSheet.edit({section:'class'});
+    if (id === 'edit-sheet-resources') SkazCharacterSheet.edit({section:'counters'});
+    if (id === 'edit-sheet-magic') {if(characterSheet)SkazCharacterSheet.edit({section:'magic'});else editResources('slots');}
+    if (id === 'edit-hero-health') editResources('health');
     if (id === 'edit-stats') editStats();
     if (id === 'edit-resources') editResources();
-    if (id === 'workspace-wallet') {
+    if (id === 'workspace-wallet'&&typeof page!=='undefined'&&page!=='inventory'&&location.protocol!=='file:'){go('inventory',null,{focusDestination:'inventory-wallet'});return;}
+    if (id === 'workspace-wallet'||id==='inventory-wallet') {
       event.target.closest('button').focus({preventScroll:true});
       if(document.body?.dataset?.coinWallet==='enabled')openWallet();
       else editResources(true);
@@ -2354,5 +2377,5 @@ const SkazStorage = (() => {
   function contextKey(){return JSON.stringify(activeContext);}
   document.addEventListener('change',event=>{if(event.target.id!=='show-examples')return;try{localStorage.setItem('skaz-show-examples',String(event.target.checked));render();}catch{toast('Не удалось сохранить настройку браузера');}});
   window.addEventListener('online',()=>{if(resourceQueue?.length)void flushResources();});
-  return { historyAvailable, revealMenuFocus, resourceWriteInFlight:()=>resourceSending, campaignPeopleAvailable, campaignApi, classCheckBenefits:()=>classCheckBenefits?structuredClone(classCheckBenefits):null,classSaveBenefits:()=>classSaveBenefits?structuredClone(classSaveBenefits):null,classFeats:()=>structuredClone(classFeats),classSkills:()=>classSkills?structuredClone(classSkills):null,unlimitedResources:()=>structuredClone(unlimitedResources),isSpellSlotCounter:id=>spellSlotCounterIds.has(id),spellLearningMode:()=>spellLearning, editCharges, playResourceLists, refreshAfterAdvancement:()=>load({retainPages:advancementPages}), acceptAdvancement, characterClassLabel:()=>multiclassClassLabel||characterSheet?.className||'', editStats, advancementAvailable, advancementScope, personalTransferScope, reloadAfterArtTransfer, personalArtReadScope, personalArtScope, castSpell,pendingResourceIndices,inventoryData,spendInventoryOne,pendingCount,canResource,resourceConflictInContext,resourceReadPending,resourceDelta,resourceGeneration:()=>resourceGeneration,flushResources, showExamples, sheetDraft:(read,restore)=>entityFormDraft('sheet',{id:activeContext.characterId},activeContext.characterId,read,restore,SkazCharacterSheet.validDraft),sheet:()=>structuredClone(characterSheet),saveSheet,startSheetSave,changeCounter,stats:()=>structuredClone(characterStats||baseStats),manualStats:()=>characterStats!==null,membersData, changeMembers, readyToDisplay:()=>demo||loaded, can, profileEditorsAvailable, decorate, access:()=>permissions?{...permissions}:null, commit, paint, settings, sessionReviewData, newCharacter, inventory, updateInventoryResources, addInventory, removeInventory, spellbook, spellbookData, editSpell, setSpell, queuedSpellbook, questList, editQuest, proposalsData, newProposal, reviewProposal, questsData, setQuestStep, placesData, editPlace, snapshotKey, preference, setTheme, currentSession, sessionTitle, sessionDate: () => sessionInfo?.playedOn || '', contextKey: () => JSON.stringify(activeContext), editable: () => can('character'), boot: () => demo ? paint() : load() };
+  return { biography:()=>({...characterBiography}), saveBiography, historyAvailable, revealMenuFocus, resourceWriteInFlight:()=>resourceSending, campaignPeopleAvailable, campaignApi, classCheckBenefits:()=>classCheckBenefits?structuredClone(classCheckBenefits):null,classSaveBenefits:()=>classSaveBenefits?structuredClone(classSaveBenefits):null,classFeats:()=>structuredClone(classFeats),classSkills:()=>classSkills?structuredClone(classSkills):null,unlimitedResources:()=>structuredClone(unlimitedResources),isSpellSlotCounter:id=>spellSlotCounterIds.has(id)||/^(?:ячейки|ячейка)\s+[1-9](?:\s*[-‑]?(?:го|й))?\s+круга$/iu.test(characterSheet?.counters.find(c=>c.id===id)?.name.trim()??''),isBoundClassCounter:id=>boundClassCounterIds.has(id),spellLearningMode:()=>spellLearning, editCharges, playResourceLists, refreshAfterAdvancement:()=>load({retainPages:advancementPages}), acceptAdvancement, characterClassLabel:()=>multiclassClassLabel||characterSheet?.className||'', editStats, advancementAvailable, advancementScope, personalTransferScope, reloadAfterArtTransfer, personalArtReadScope, personalArtScope, castSpell,pendingResourceIndices,inventoryData,spendInventoryOne,pendingCount,canResource,resourceConflictInContext,resourceReadPending,resourceDelta,resourceGeneration:()=>resourceGeneration,flushResources, showExamples, sheetDraft:(read,restore,variant)=>entityFormDraft('sheet',{id:activeContext.characterId},activeContext.characterId,read,restore,SkazCharacterSheet.validDraft,variant),sheet:()=>structuredClone(characterSheet),saveSheet,startSheetSave,changeCounter,stats:()=>structuredClone(characterStats||baseStats),manualStats:()=>characterStats!==null,membersData, changeMembers, readyToDisplay:()=>demo||loaded, can, profileEditorsAvailable, decorate, access:()=>permissions?{...permissions}:null, commit, paint, settings, sessionReviewData, newCharacter, inventory, updateInventoryResources, addInventory, removeInventory, spellbook, spellbookData, editSpell, setSpell, queuedSpellbook, questList, editQuest, proposalsData, newProposal, reviewProposal, questsData, setQuestStep, placesData, editPlace, snapshotKey, preference, setTheme, currentSession, sessionTitle, sessionDate: () => sessionInfo?.playedOn || '', contextKey: () => JSON.stringify(activeContext), editable: () => can('character'), boot: () => demo ? paint() : load() };
 })();
