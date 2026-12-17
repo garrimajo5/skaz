@@ -23,7 +23,8 @@ test('the 2014 Tasha articles keep preparation, cannon creation and activation s
     assert.equal(card.ruleset, '5e-2014');
     assert.equal(card.source.url, 'https://5e14.dnd.su/class/137-artificer/#specialist.artillerist');
     assert.match(card.source.version, /Tasha’s Cauldron of Everything/);
-    assert.match(card.source.terms, /Полная цифровая глава издателя пока недоступна/);
+    if(card.id.includes('eldritch-cannon')) assert.match(card.source.terms, /по печатной Таше.*официальной эррате Эберрона/);
+    else assert.match(card.source.terms, /Полная цифровая глава издателя пока недоступна/);
     assert.equal(card.source.usage, 'original-summary');
     assert.ok(isReviewedCatalogEntry(card));
   }
@@ -38,7 +39,7 @@ test('the 2014 Tasha articles keep preparation, cannon creation and activation s
   assert.match(creation.text, /пушка с ногами может пройти или взобраться на расстояние до 15 футов/);
   assert.match(creation.text, /активация ячейку не расходует/i);
   assert.match(modes.text, /Выбери направление 15-футового конуса.*спасбросок Ловкости.*2к8 при провале и половина при успехе/);
-  assert.match(modes.text, /в пределах 120 футов.*2к8 урона силовым полем.*оттолкни его от пушки.*5 футов.*до 5/);
+  assert.match(modes.text, /в пределах 120 футов.*2к8 урона силовым полем.*оттолкни его от пушки на расстояние до 5 футов/);
   assert.match(modes.text, /пушка и выбранные существа в пределах 10 футов.*1к8.*минимум \+1/i);
 });
 
