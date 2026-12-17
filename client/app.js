@@ -687,7 +687,7 @@ function syncWorkspaceNavigation(){
   }
  });
 }
-function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null}={}){
+function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDestination=null}={}){
  if(!['hero','spells','journal','quests','map','library','inventory','play','campaign'].includes(p) ||
     p==='campaign'&&!SkazStorage.campaignPeopleAvailable?.())p='hero';
  const entersCampaign=p==='campaign'&&page!=='campaign';
@@ -713,6 +713,16 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null}={}){
  render();
  window.scrollTo({top:scrollTop,behavior:'instant'});
  if(returnsToCharacterTop)revealCharacterTabsAtTop();
+ if(focusDestination){
+  const target=focusDestination==='preparation'
+   ? $$('#main .workspace-actions button:not(:disabled)').find(button=>button.getClientRects().length)
+   : $('#play-actions-title');
+  (target||$('#main')).focus({preventScroll:true});
+  if(target){
+   revealAboveWorkspaceDock(target);
+   revealBelowFixedCrest(target);
+  }
+ }
  if(p==='campaign'&&!campaignSection)document.getElementById('campaign-title')?.focus({preventScroll:true});
 }
 function campaignReturnTarget(){
@@ -1376,14 +1386,15 @@ function addNote(map=false){
  };
 }
 document.addEventListener('click',e=>{
- const section=e.target.closest('.profile-sections a');
- if(!section||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ const link=e.target.closest('.profile-sections a, .book-cast-link[href="#play"]');
+ if(!link||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  e.preventDefault();
- const target=section.hash.slice(1);
+ const target=link.hash.slice(1);
  if(target===page)return;
- const scrollTop=window.scrollY;
- history.pushState(null,'',section.hash);
- go(target,null,{scrollTop});
+ const fromBook=target==='play';
+ const scrollTop=fromBook?0:window.scrollY;
+ history.pushState(null,'',link.hash);
+ go(target,null,{scrollTop,focusDestination:fromBook?'play-actions':null});
 });
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b||b.disabled||SkazCharacterSheet.suppressTrackerClick(e))return;if(b.dataset.concentrationAnswer){answerConcentration(b.dataset.concentrationAnswer,b.dataset.checkId,b.dataset.snapshot);return}if(b.id==='workspace-health'){
   b.focus({preventScroll:true});
