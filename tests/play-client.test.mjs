@@ -1547,6 +1547,26 @@ test('settling a hero resource keeps only the displayed summon for the current g
  assert.equal(h.api.updateResources(main,true),false);
 });
 
+test('returning from the spellbook selects the hero and keeps the round and summon state',()=>{
+ const h=harness(),key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
+ const battle={
+  round:2,selected:'owl',summons:[{id:'owl',name:'Сова',hp:1,maxHp:2}],
+  turns:[{id:null,remaining:{reaction:0},maximum:{reaction:1}},{id:'owl',remaining:{action:0},maximum:{action:1}}]
+ };
+ h.memory.set(key,JSON.stringify(battle));
+ assert.equal(h.api.summonActive(),true);
+ const before=JSON.parse(h.memory.get(key));
+ h.setPage('spells');
+ h.api.returnToCasting();
+ const after=JSON.parse(h.memory.get(key));
+ assert.equal(h.page(),'play');
+ assert.equal(h.api.summonActive(),false);
+ assert.equal(after.selected,null);
+ assert.equal(after.round,before.round);
+ assert.deepEqual(after.summons,before.summons);
+ assert.deepEqual(after.turns.map(turn=>[turn.id,turn.remaining.reaction,turn.remaining.action]),[[null,0,1],['owl',1,0]]);
+});
+
 test('a stale summon dialog cannot select or remove a summon in the new session',async()=>{
  const h=harness({environment:{render(){}}});
  const key=id=>'skaz-play-battle-v1:'+JSON.stringify(['local',id]);
