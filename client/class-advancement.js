@@ -302,7 +302,7 @@ el('p','Подтверждается прежний покровитель Ис�
    button.removeAttribute('data-advancement-waiting');
   }
  }
- async function mount(root,{load,preview,send,onBack,onManual,onSaved=()=>{},onStep=()=>{},newId=()=>crypto.randomUUID()}){
+ async function mount(root,{load,preview,send,onBack,onManual,onSaved=()=>{},onStep=()=>{},onWriteSettled=()=>{},newId=()=>crypto.randomUUID()}){
   let closed=false,pending=null,pendingKind='advance',candidate=null,running=false,epoch=0,updateDependentChoices=()=>{};
   let writeUnconfirmed=false,step='changes';
   function setStep(next){
@@ -321,6 +321,7 @@ el('p','Подтверждается прежний покровитель Ис�
   const check=el('button','Проверить повышение',actions),edit=el('button','К изменениям',actions),apply=el('button','Подтвердить повышение',actions),retry=el('button','Повторить сохранение',actions),reconcile=el('button','Обновить план',actions);
   for(const button of [goToChoice,check,edit,apply,retry,reconcile])button.type='button';
   goToChoice.hidden=true;
+  reconcile.setAttribute('data-advancement-recovery-action','');
   for(const button of [check,edit,apply,retry,reconcile])button.setAttribute('aria-label',button.textContent);
   check.className='primary';apply.className='primary';
   edit.hidden=true;apply.hidden=true;retry.hidden=true;reconcile.hidden=true;check.disabled=true;
@@ -833,6 +834,7 @@ el('p','Подтверждается прежний покровитель Ис�
     clearActionError();
     writeUnconfirmed=false;
     pending=null;
+    onWriteSettled();
     candidate=null;
     apply.hidden=true;
     retry.hidden=true;
@@ -865,6 +867,7 @@ el('p','Подтверждается прежний покровитель Ис�
    }catch(error){
     if(closed)return;
     writeUnconfirmed=previousUnconfirmed||error.notApplied!==true;
+    if(!writeUnconfirmed)onWriteSettled();
     retry.hidden=error.notApplied===true;
     reconcile.hidden=error.notApplied!==true;
     apply.hidden=true;
@@ -904,6 +907,7 @@ el('p','Подтверждается прежний покровитель Ис�
     if(!closed){
      pending=null;
      writeUnconfirmed=false;
+     onWriteSettled();
      reconcile.hidden=true;
      keepChoicesOnRefresh=null;
      restoreFocus(origin,retained?check:planTitle);
