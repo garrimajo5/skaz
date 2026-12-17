@@ -1572,12 +1572,15 @@ function revealWorkspaceDialogControl({resized=false}={}){
  const focused=field.getBoundingClientRect();
  const outlineTarget=classCard||(resizeFocus&&field.matches(':focus-visible')?field:null);
  const outline=outlineTarget?getComputedStyle(outlineTarget):null;
- const clearance=outline?Math.max(0,(parseFloat(outline.outlineWidth)||0)+(parseFloat(outline.outlineOffset)||0)):0;
+ const outlineClearance=outline?Math.max(0,(parseFloat(outline.outlineWidth)||0)+(parseFloat(outline.outlineOffset)||0)):0;
  const label=classCard||(resizeFocus?field.closest('#sheet-form .sheet-counter label'):null);
  const labelBounds=label?.getBoundingClientRect();
- const showLabel=labelBounds&&labelBounds.height+2*clearance<=bottom-top;
- const visibleTarget=showLabel?label:field;
- const targetBounds=showLabel?labelBounds:focused;
+ const showLabel=labelBounds&&labelBounds.height+2*outlineClearance<=bottom-top;
+ // A card taller than the available area still needs a readable keyboard target.
+ const classTitle=classCard&&!showLabel?classCard.querySelector('strong'):null;
+ const visibleTarget=showLabel?label:classTitle||field;
+ const targetBounds=showLabel?labelBounds:classTitle?.getBoundingClientRect()??focused;
+ const clearance=classTitle?0:outlineClearance;
  const description=resizeFocus&&isOpenAdvancementReading(field)
   ?field.nextElementSibling:null;
  let readingMargin=0;
@@ -1593,6 +1596,10 @@ function revealWorkspaceDialogControl({resized=false}={}){
   ?targetBounds.top-clearance<top||targetBounds.bottom+readingMargin+clearance>bottom
   :targetBounds.bottom<=top||targetBounds.top>=bottom;
  if(bottom<=top||!clipped)return;
+ if(classTitle&&targetBounds.height>bottom-top){
+  region.scrollTop+=Math.floor(targetBounds.top-top);
+  return;
+ }
  visibleTarget.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
  if((!clearance&&!pinned&&!readingMargin)||targetBounds.height+2*clearance>bottom-top)return;
  // Native scrolling can stop behind a sticky section bar or at the edge of the focus outline.

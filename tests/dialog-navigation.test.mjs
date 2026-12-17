@@ -405,7 +405,13 @@ test('keyboard focus reveals the whole class card above the sticky review footer
  let footerTop=340, keyboard=true, cardScrolls=0;
  const footer={dataset:{dialogSticky:'bottom'},contains:()=>false,getBoundingClientRect:()=>({top:footerTop})};
  const region={scrollTop:0,querySelectorAll:()=>[footer],getBoundingClientRect:()=>({top:20,bottom:400})};
+ let titleScrolls=0, titleHeight=34;
+ const title={
+  getBoundingClientRect:()=>({top:323-region.scrollTop,bottom:323+titleHeight-region.scrollTop,height:titleHeight}),
+  scrollIntoView:()=>{titleScrolls++;},
+ };
  const card={
+  querySelector:selector=>selector==='strong'?title:null,
   getBoundingClientRect:()=>({top:310-region.scrollTop,bottom:390-region.scrollTop,height:80}),
   scrollIntoView:()=>{cardScrolls++;},
  };
@@ -431,6 +437,20 @@ test('keyboard focus reveals the whole class card above the sticky review footer
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
  assert.equal(region.scrollTop,82);
  assert.equal(cardScrolls,2);
+
+ footerTop=95;
+ region.scrollTop=0;
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(region.scrollTop,262,'the title is visible if the card cannot fit');
+ assert.equal(titleScrolls,1);
+ assert.equal(context.document.activeElement,field);
+
+ titleHeight=80;
+ region.scrollTop=0;
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(region.scrollTop,303,'a title taller than the viewport is aligned by its first line');
+ assert.equal(context.document.activeElement,field);
+
  keyboard=false;
  region.scrollTop=0;
  vm.runInContext('revealWorkspaceDialogControl()',context);
