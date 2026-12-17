@@ -783,6 +783,24 @@ test('first class levels preserve 2014 choices, warnings and earlier training on
  assert.deepEqual(view.exportActive('with-multiclass').classGraph,file.classGraph);
 });
 
+test('the protected wizard keeps the first class before baseline and later classes in acquisition order',async t=>{
+ const fixture=preparedMulticlass(t);
+ const {view}=fixture;
+ const baseline=view.exportActive('with-multiclass');
+ baseline.classGraph.firstClassKey='wizard-class';
+ const imported=view.importActive(mutation(view,{destination:'new-campaign',file:baseline}));
+ const {transport}=await nativeSubclassTransport(t,{...fixture,characterId:imported.context.characterId});
+ const summarize=info=>Array.from(info.multiclass.rows,({classId,level})=>[classId,level]);
+ const initial=await transport.classes();
+ assert.deepEqual(summarize(initial),[['wizard',6],['artificer',3]]);
+ view.enterMulticlass(entryRequest(view,{mutationId:'ffffffff-ffff-4fff-8fff-ffffffffffff'}));
+ view.enterMulticlass(entryRequest(view,{classId:'fighter',selections:[],mutationId:'00000000-0000-4000-8000-000000000010'}));
+ const before=view.read(),history=view.exportActive('with-multiclass').classGraph;
+ assert.deepEqual(summarize(await transport.classes()),[['wizard',6],['artificer',3],['bard',1],['fighter',1]]);
+ assert.deepEqual(view.read(),before);
+ assert.deepEqual(view.exportActive('with-multiclass').classGraph,history);
+});
+
 test('manual HP and unresolved training stay available at the automatic level cap',t=>{
  const {view}=preparedMulticlass(t,{nearMaximum:true});
  const request=entryRequest(view,{classId:'rogue',hitPoints:{kind:'manual',maximum:60},selections:[]});

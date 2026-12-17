@@ -138,9 +138,13 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
           if(pathname==='/api/class-advancement/classes'&&request.method==='GET'){
             const current=view.read(),base=advancementClasses(current);
             if(!sessions||!individualWrites||typeof view.raiseMulticlass!=='function')return json(response,200,base);
-            const profile=current.multiclassProfile,rows=profile?.classes??[];
+            const profile=current.multiclassProfile,recordedClasses=profile?.classes??[];
+            // The wizard keeps its established classes ahead of later entries, independently of storage keys.
+            const classOrder=new Map((profile?.entryTraining??[]).map(({classKey,heroLevel})=>[classKey,heroLevel]));
+            if(profile?.firstClassKey)classOrder.set(profile.firstClassKey,-1);
+            const rows=[...recordedClasses].sort((left,right)=>(classOrder.get(left.key)??0)-(classOrder.get(right.key)??0));
             const classes=[...base.classes,{slug:'artificer',name:{ru:'Изобретатель'}}];
-            const entryRequirements=multiclassEntryRequirements(rows,base.level,current.characterStats?.abilities,classes.map(row=>row.slug));
+            const entryRequirements=multiclassEntryRequirements(recordedClasses,base.level,current.characterStats?.abilities,classes.map(row=>row.slug));
             return json(response,200,{...base,multiclass:{
               revision:current.revision,characterId:current.context.characterId,
               rows,firstClassKey:profile?.firstClassKey??null,
