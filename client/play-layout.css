@@ -1150,6 +1150,7 @@ body[data-theme="polar"] .play-effects {
   .play-heading h1 { grid-area: title; }
   .play-heading > :is(.play-battle-controls, .workspace-return-action) { grid-area: action; }
   .play-heading :is(.play-battle-controls button, .workspace-return-action) { padding-block: 3px; }
+  .play-heading :is(.play-battle-controls button, .workspace-return-action):focus-visible { outline-offset: 1px; }
 }
 @media (max-width: 440px) {
   .play-round-title .heading-action-label { display: none; }
