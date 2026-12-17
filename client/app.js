@@ -1627,10 +1627,13 @@ function revealWorkspaceDialogControl({resized=false}={}){
   ||(resizeFocus?field.closest('#sheet-form .sheet-counter label'):null);
  const labelBounds=label?.getBoundingClientRect();
  const showLabel=labelBounds&&labelBounds.height+2*outlineClearance<=bottom-top;
- // A card taller than the available area still needs a readable keyboard target.
+ // Above a sticky footer, prefer the full card, then its title and requirements, then the title alone.
  const classTitle=classCard&&!showLabel?classCard.querySelector('strong'):null;
- const visibleTarget=showLabel?label:classTitle||field;
- const targetBounds=showLabel?labelBounds:classTitle?.getBoundingClientRect()??focused;
+ const classText=classTitle?.parentElement;
+ const classTextBounds=classText?.getBoundingClientRect();
+ const showClassText=classTextBounds&&classTextBounds.height<=bottom-top;
+ const visibleTarget=showLabel?label:(showClassText?classText:classTitle)||field;
+ const targetBounds=visibleTarget===field?focused:visibleTarget.getBoundingClientRect();
  const clearance=classTitle?0:outlineClearance;
  const description=resizeFocus&&isOpenAdvancementReading(field)
   ?field.nextElementSibling:null;
