@@ -158,7 +158,8 @@ const areaEffectsBatch = 'sage-advice-area-effects';
 const eepcEffectsBatch = 'eepc-effect-boundaries';
 const supplementalFiles = {
   'feat-usage': ['legacy-2014-phb-feats-first.json', 'legacy-2014-phb-feats-remaining.json'],
-  "tasha-infusion-index-link": ["legacy-2014-tasha-artificer-basics.json"],
+  'tasha-infusion-lifecycle': ['legacy-2014-tasha-artificer-basics.json'],
+  'tasha-infusion-index-link': ['history/2026-12-17/tasha-infusion-lifecycle-prior.json'],
   "tasha-alchemist-boldness": ["legacy-2014-tasha-alchemist-foundation.json"],
   "tasha-armorer-class-link": ["legacy-2014-tasha-artificer-start-and-progression.json"],
   "tasha-battle-smith-class-link": ["history/2026-12-12/tasha-armorer-class-link-prior.json"],
@@ -178,7 +179,8 @@ const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
   'feat-usage': 'history/2026-12-13/feat-usage-prior.json',
   'suffocation-dying': 'history/2026-12-13/suffocation-dying-prior.json',
-  "tasha-infusion-index-link": "history/2026-12-12/tasha-infusion-index-link-prior.json",
+  'tasha-infusion-lifecycle': 'history/2026-12-17/tasha-infusion-lifecycle-prior.json',
+  'tasha-infusion-index-link': 'history/2026-12-12/tasha-infusion-index-link-prior.json',
   "tasha-alchemist-boldness": "history/2026-12-12/tasha-alchemist-boldness-prior.json",
   "tasha-armorer-class-link": "history/2026-12-12/tasha-armorer-class-link-prior.json",
   "tasha-battle-smith-class-link": "history/2026-12-12/tasha-battle-smith-class-link-prior.json",
@@ -297,7 +299,8 @@ const intermediateVersions = {
 const batches = {
   'feat-usage': ['legacy:2014:mechanic:feat-grappler', 'legacy:2014:mechanic:feat-magic-initiate'],
   'suffocation-dying': ['srd51:2014:mechanic:suffocating'],
-  "tasha-infusion-index-link": ["legacy:2014:mechanic:artificer-tasha-known-and-active-infusions"],
+  'tasha-infusion-lifecycle': ['legacy:2014:mechanic:artificer-tasha-known-and-active-infusions'],
+  'tasha-infusion-index-link': ['legacy:2014:mechanic:artificer-tasha-known-and-active-infusions'],
   "tasha-alchemist-boldness": ["legacy:2014:mechanic:artificer-tasha-alchemist-elixir-effects"],
   "tasha-armorer-class-link": ["legacy:2014:mechanic:artificer-tasha-class"],
   "tasha-battle-smith-class-link": ["legacy:2014:mechanic:artificer-tasha-class"],
