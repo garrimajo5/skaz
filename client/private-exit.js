@@ -1,15 +1,17 @@
 // Pending private operations stay in RAM; leaving requires an explicit in-app choice.
 const SkazPrivateExit=(()=>{
  const entries=new Set();let prompt=null,replaying=false;
- const active=()=>[...entries].filter(e=>e.root.isConnected&&e.pending());
+ const pending=e=>entries.has(e)&&e.root.isConnected&&e.pending();
+ const active=()=>[...entries].filter(pending);
  function finish(current,leave){
   if(prompt!==current)return;
   prompt=null;
   if(current.dialog.open)current.dialog.close();
   current.dialog.remove();
-  const valid=current.entries.some(e=>entries.has(e)&&e.root.isConnected);
+  const connected=current.entries.filter(e=>entries.has(e)&&e.root.isConnected);
   if(current.focus?.isConnected)current.focus.focus();
-  if(leave&&valid){replaying=true;try{current.resume();}finally{replaying=false;}}
+  else if(!leave)connected.find(e=>e.focusFallback)?.focusFallback();
+  if(leave&&connected.length){replaying=true;try{current.resume();}finally{replaying=false;}}
  }
  function ask(list,resume){
   if(prompt)return;
@@ -26,7 +28,11 @@ const SkazPrivateExit=(()=>{
   actions.append(stay,leave);dialog.append(title,description,actions);
   prompt=current;document.body.append(dialog);dialog.showModal();stay.focus();
  }
- function register(root,pending){const item={root,pending};entries.add(item);return ()=>{entries.delete(item);if(prompt&&!prompt.entries.some(e=>entries.has(e)&&e.root.isConnected))finish(prompt,false);};}
+ function dismissSettled(){
+  const current=prompt;
+  if(current&&!current.entries.some(pending))finish(current,false);
+ }
+ function register(root,pending,focusFallback){const item={root,pending,focusFallback};entries.add(item);return ()=>{entries.delete(item);if(prompt&&!prompt.entries.some(e=>entries.has(e)&&e.root.isConnected))finish(prompt,false);};}
  if(typeof document!=='undefined'){
   document.addEventListener('click',event=>{
    if(replaying||prompt?.dialog.contains(event.target))return;
@@ -42,5 +48,5 @@ const SkazPrivateExit=(()=>{
   },true);
  }
  if(typeof window!=='undefined')window.addEventListener('beforeunload',event=>{if(active().length){event.preventDefault();event.returnValue='';}});
- return {register};
+ return {register,dismissSettled};
 })();
