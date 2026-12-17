@@ -1386,14 +1386,15 @@ function addNote(map=false){
  };
 }
 document.addEventListener('click',e=>{
- const section=e.target.closest('.profile-sections a');
- if(!section||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+ const link=e.target.closest('.profile-sections a, .book-cast-link[href="#play"]');
+ if(!link||e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  e.preventDefault();
- const target=section.hash.slice(1);
+ const target=link.hash.slice(1);
  if(target===page)return;
- const scrollTop=window.scrollY;
- history.pushState(null,'',section.hash);
- go(target,null,{scrollTop});
+ const fromBook=target==='play';
+ const scrollTop=fromBook?0:window.scrollY;
+ history.pushState(null,'',link.hash);
+ go(target,null,{scrollTop,focusDestination:fromBook?'play-actions':null});
 });
 document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b||b.disabled||SkazCharacterSheet.suppressTrackerClick(e))return;if(b.dataset.concentrationAnswer){answerConcentration(b.dataset.concentrationAnswer,b.dataset.checkId,b.dataset.snapshot);return}if(b.id==='workspace-health'){
   b.focus({preventScroll:true});
@@ -1494,11 +1495,7 @@ document.addEventListener('toggle',event=>{
  if(page==='campaign'&&menu.id==='session-menu')SkazCampaign.scheduleNotice();
  else if(event.target.matches?.('#session-menu, .book-filters, #catalog-about-panel details, .quick-tools, #inventory-page .entry-description, .demo-map-details, #personal-quest-results details, #proposal-results details'))scheduleWorkspaceNotice();
 },true);
-window.addEventListener('hashchange',()=>{
- const next=location.hash.slice(1);
- const fromBook=page==='spells'&&next==='play'&&document.activeElement?.matches('.book-cast-link');
- go(next,null,{focusDestination:fromBook?'play-actions':null});
-});
+window.addEventListener('hashchange',()=>go(location.hash.slice(1)));
 const initialPage=location.hash.slice(1);
 go(initialPage || (SkazPlay.mode()==='play' ? 'play' : 'hero'));
 
