@@ -1,0 +1,290 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "scope": {
+    "classId": "artificer",
+    "subclassId": "artillerist",
+    "classLevel": 3,
+    "audience": "synthetic-specification"
+  },
+  "sources": {
+    "tashaCreation": {
+      "url": "https://yadollahdnd.ir/wp-content/uploads/2022/12/Tasha%E2%80%99s%20Cauldron%20of%20Everything.pdf#page=18",
+      "page": 17,
+      "edition": "tasha-2020-print"
+    },
+    "tashaModes": {
+      "url": "https://yadollahdnd.ir/wp-content/uploads/2022/12/Tasha%E2%80%99s%20Cauldron%20of%20Everything.pdf#page=19",
+      "page": 18,
+      "edition": "tasha-2020-print"
+    },
+    "tashaCasting": {
+      "url": "https://yadollahdnd.ir/wp-content/uploads/2022/12/Tasha%E2%80%99s%20Cauldron%20of%20Everything.pdf#page=12",
+      "page": 11,
+      "edition": "tasha-2020-print"
+    },
+    "eberronOriginal": {
+      "url": "https://online.anyflip.com/tqblu/xfac/files/basic-html/page60.html",
+      "page": 59,
+      "edition": "eberron-2019-print"
+    },
+    "eberronErrata": {
+      "url": "https://media.wizards.com/2020/dnd/downloads/ERftLW-Errata.pdf#page=1",
+      "page": 1,
+      "edition": "official-correction"
+    },
+    "basicMulticlass": {
+      "url": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/customization-options#ProficiencyBonus",
+      "edition": "basic-rules-2014"
+    },
+    "basicTemporaryHp": {
+      "url": "https://www.dndbeyond.com/sources/dnd/basic-rules-2014/combat#TemporaryHitPoints",
+      "edition": "basic-rules-2014"
+    }
+  },
+  "catalogue": {
+    "training": "legacy:2014:mechanic:artificer-tasha-artillerist-third-level",
+    "creation": "legacy:2014:mechanic:artificer-tasha-eldritch-cannon-creation",
+    "modes": "legacy:2014:mechanic:artificer-tasha-eldritch-cannon-modes",
+    "preparedSpells": [
+      "srd51:2014:spell:shield",
+      "srd51:2014:spell:thunderwave"
+    ]
+  },
+  "verified": {
+    "training": {
+      "source": "tashaCreation",
+      "tools": "woodcarvers-tools",
+      "replacement": "another-artisan-tool",
+      "preparedSource": "artificer",
+      "occupiesPreparation": false
+    },
+    "errata": {
+      "source": "eberronErrata",
+      "slotExpense": "for-the-creation",
+      "damageImmunities": [
+        "poison",
+        "psychic"
+      ],
+      "universalConditionImmunityStated": false
+    },
+    "creation": {
+      "sources": [
+        "tashaCreation",
+        "eberronErrata"
+      ],
+      "cost": "action",
+      "rangeFeet": 5,
+      "sizes": [
+        "tiny",
+        "small"
+      ],
+      "ordinaryMaxActive": 1,
+      "reset": "long-rest",
+      "paidRepeat": "explicit-slot-to-create"
+    },
+    "object": {
+      "source": "tashaCreation",
+      "kind": "magical-object",
+      "armorClass": 18,
+      "hpPerArtificerLevel": 5,
+      "abilityScoreWhenRequired": 10,
+      "repair": {
+        "spell": "mending",
+        "count": 2,
+        "sides": 6
+      },
+      "end": [
+        "zero-hp",
+        "one-hour",
+        "dismiss-action"
+      ],
+      "durationMinutes": 60
+    },
+    "activation": {
+      "source": "tashaCreation",
+      "cost": "bonus-action",
+      "ownerRangeFeet": 60,
+      "movementWithLegsFeet": 15,
+      "movementRequiresUnoccupiedSpace": true
+    },
+    "modes": {
+      "source": "tashaModes",
+      "flamethrower": {
+        "shape": "cone",
+        "rangeFeet": 15,
+        "save": "dexterity",
+        "damage": "fire",
+        "dice": {
+          "count": 2,
+          "sides": 8
+        },
+        "onSave": "half"
+      },
+      "forceBallista": {
+        "from": "cannon",
+        "rangeFeet": 120,
+        "targets": [
+          "creature",
+          "object"
+        ],
+        "attack": "ranged-spell",
+        "damage": "force",
+        "dice": {
+          "count": 2,
+          "sides": 8
+        },
+        "creaturePushFeet": 5
+      },
+      "protector": {
+        "rangeFeet": 10,
+        "targets": [
+          "cannon",
+          "selected-creatures"
+        ],
+        "pool": "temporary-hp",
+        "die": 8,
+        "modifier": "artificer-intelligence",
+        "stacks": false
+      }
+    }
+  },
+  "fixture": {
+    "artificerLevel": 3,
+    "wizardLevel": 6,
+    "intelligence": 16,
+    "totalLevel": 9,
+    "proficiency": 4,
+    "intelligenceModifier": 3,
+    "maxCannonHp": 15,
+    "spellSaveDc": 15,
+    "spellAttackBonus": 7
+  },
+  "cases": [
+    {
+      "id": "first-create",
+      "given": {
+        "afterLongRest": true,
+        "cannonPresent": false,
+        "availableSlots": 0
+      },
+      "expect": {
+        "cannonHp": 15,
+        "slotsSpent": 0,
+        "actionSpent": "action"
+      }
+    },
+    {
+      "id": "active-cannon",
+      "given": {
+        "cannonPresent": true,
+        "freeUseSpent": true,
+        "availableSlots": 1
+      },
+      "expect": {
+        "ordinaryWarning": "cannon-already-present",
+        "automaticReplacement": false,
+        "slotsSpentBeforePlayerChoice": 0
+      }
+    },
+    {
+      "id": "unrelated-slot",
+      "given": {
+        "cannonPresent": false,
+        "freeUseSpent": true,
+        "unrelatedSpellSlotPreviouslyUsed": true
+      },
+      "expect": {
+        "freeUseReset": false,
+        "requiresExplicitCreationSlot": true
+      }
+    },
+    {
+      "id": "paid-repeat",
+      "given": {
+        "cannonPresent": false,
+        "freeUseSpent": true,
+        "chosenSharedSlotCircle": 2,
+        "availableSlots": 1
+      },
+      "expect": {
+        "remainingChosenSlots": 0,
+        "otherSlotsChanged": false,
+        "spellCast": false
+      }
+    },
+    {
+      "id": "activation-and-movement",
+      "given": {
+        "ownerRangeFeet": 60,
+        "cannonHasLegs": true,
+        "destinationUnoccupied": true
+      },
+      "expect": {
+        "actOnOwnTurn": true,
+        "bonusActionsSpent": 1,
+        "maximumMovementFeet": 15,
+        "sharedSlotsSpent": 0
+      }
+    },
+    {
+      "id": "activation-outside-range",
+      "given": {
+        "ownerRangeFeet": 61
+      },
+      "expect": {
+        "ordinaryWarning": "out-of-range",
+        "automaticActivation": false
+      }
+    },
+    {
+      "id": "ballista-two-target-kinds",
+      "given": {
+        "from": "cannon",
+        "targetRangeFeet": 120,
+        "attackHit": true,
+        "dice": [
+          4,
+          5
+        ]
+      },
+      "expect": {
+        "damage": 9,
+        "damageType": "force",
+        "maxCreaturePushFeet": 5,
+        "objectPushed": false
+      }
+    },
+    {
+      "id": "protector-keeps-higher-pool",
+      "given": {
+        "roll": 5,
+        "selectedDistanceFeet": 10,
+        "existingTemporaryHp": 11
+      },
+      "expect": {
+        "proposedTemporaryHp": 8,
+        "canKeep": 11,
+        "canReplaceWith": 8,
+        "cannonGetsPool": true,
+        "ordinaryHealing": 0
+      }
+    },
+    {
+      "id": "repair-and-end",
+      "given": {
+        "cannonHp": 8,
+        "repairDice": [
+          2,
+          3
+        ],
+        "ageMinutes": 59
+      },
+      "expect": {
+        "hpAfterRepair": 13,
+        "elapsedTimeReset": false,
+        "endsAtMinutes": 60
+      }
+    }
+  ]
+}
