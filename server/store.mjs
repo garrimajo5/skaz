@@ -164,6 +164,13 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     if (!campaignPeople) throw new AppError(403, 'Картотека кампании ещё не включена');
     return projectSnapshot(project);
   }
+  function hasCharacterBiography(characterId) {
+    const table=db.prepare("SELECT 1 FROM sqlite_schema WHERE type='table' AND name='character_biography'").get();
+    return Boolean(table&&db.prepare('SELECT 1 FROM character_biography WHERE character_id=? LIMIT 1').get(characterId));
+  }
+  function requireCompatibleBiographyExport(current) {
+    if(current.characterBiographyPresent)throw new AppError(409,'Текстовые блоки сохранены. Полная копия требует экспорт игры v17.');
+  }
   function read() {
     authorize();
     const context = readEntities(db, viewId);
@@ -185,6 +192,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       session: { name: session.name, playedOn: session.playedOn }, sessionNumber: session.number,
       spellbook,
       characterStats,
+      ...(hasCharacterBiography(context.character.id)?{characterBiographyPresent:true}:{}),
       profileRuleWarnings:ProfileRules.warnings({stats:characterStats,sheet:characterSheet}),
       characterSheet, spellLearning, classSaveBenefits:classSaveBenefits(advancement),classCheckBenefits:classCheckBenefits(advancement),classSkills:advancement?.version===17?rogueSkillView(advancement.rogueSkills,{classId:advancement.classId,level:advancement.level,characterLevel:skillLevel,abilities:characterStats.abilities}):loreSkillView(advancement,characterStats,skillLevel),alwaysPreparedSpellIds:alwaysPreparedOrigins(advancement).map(o=>o.catalogId),unlimitedResources:unlimitedResourceViews(advancement),classGrantedSpellIds:[13,14,15].includes(advancement?.version)?[...new Set([...advancement.spells.map(o=>o.catalogId),...(advancement.version===14?invocationRequiredSpellIds(advancement):[]),...(advancement.version===15?advancement.lore.secrets?.spellIds||[]:[])])]:[11,12].includes(advancement?.version)?[advancement.subclass.bonusCantrip.catalogId]:[],
       ...(classFeats.length?{classFeats}:{}),
@@ -258,6 +266,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     db.exec('BEGIN');
     try {
       const current = read();
+      requireCompatibleBiographyExport(current);
       const structured=hasMulticlassProfile(db,current.context.characterId);
       if(structured&&!withMulticlass)throw new AppError(409,'Структурированные уровни требуют совместимый экспорт игры');
       if(withMulticlass&&!structured)throw new AppError(409,'У героя нет структурированной истории для переноса');
@@ -513,6 +522,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       revision, context, ...readCampaignPersonHistory(db, context.campaignId, personId, beforePosition),
     })),
     legacyExport: () => projectSnapshot(current => {
+      requireCompatibleBiographyExport(current);
       assertCampaignPeopleExportable(db, current.context.campaignId);
       if(current.state.coins)throw new AppError(409,'Остатки монет требуют экспорт v16');
       if (current.characterStats || current.characterSheet) throw new AppError(409, 'Ручные характеристики требуют экспорт v9 или SQLite backup');
