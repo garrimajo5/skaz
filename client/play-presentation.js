@@ -255,13 +255,14 @@ const SkazPlayPresentation = (() => {
   /** @param {PreparationScreen} view */
   function prepare(view) {
     const back = view.returnLabel ? `<button type="button" class="workspace-return-action" data-campaign-action="return-game" aria-label="${escape(view.returnLabel)}" title="${escape(view.returnLabel)}"><span class="heading-action-icon" data-ui-icon="arrow-left" aria-hidden="true"></span><span class="heading-action-label">${escape(view.returnLabel)}</span></button>` : '';
+    const actions = view.actions ? `<div class="workspace-actions" role="group" aria-label="Действия раздела">${view.actions}</div>` : '';
+    const controls = view.sectionNavigation ? `<div class="hero-toolbar">${view.sectionNavigation}${actions}</div>` : actions;
     return `<section class="play-screen workspace-prepare${view.sectionNavigation?' workspace-character':''}${view.mapOnly?' workspace-map':''}">
       ${heading(view.title, view.actor.session, back, view.titleId)}
       ${actorStrip(view.actor)}
       <div class="play-layout">
         <div class="workspace-content">
-          ${view.sectionNavigation ?? ''}
-          ${view.actions ? `<div class="workspace-actions" role="group" aria-label="Действия раздела">${view.actions}</div>` : ''}
+          ${controls}
           ${view.content}
         </div>
       </div>
