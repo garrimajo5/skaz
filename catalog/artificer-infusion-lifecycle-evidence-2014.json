@@ -61,7 +61,8 @@
       "defaultEndsOn": "adventure-end",
       "continuationMayBeAllowedWith": [
         "same-characters",
-        "same-gm"
+        "same-gm",
+        "consecutive-adventures"
       ]
     },
     "excludedPlaytest": {
@@ -230,7 +231,7 @@
           "A",
           "B"
         ],
-        "newContainerInfusion": "C",
+        "newInfusion": "C",
         "oldestHasContents": true
       },
       "expect": {

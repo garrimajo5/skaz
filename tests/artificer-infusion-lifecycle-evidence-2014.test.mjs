@@ -56,6 +56,7 @@ test('manual excess, unknown chronology and the Oracle campaign remain separate 
   const {expect: boundary} = cases.get('campaign-boundary');
   assert.equal(boundary.oracleDefaultEndsInfusions, true);
   assert.equal(boundary.ordinaryEndsInfusions, false);
+  assert.deepEqual(evidence.sourceVersions.oracle.continuationMayBeAllowedWith, ['same-characters', 'same-gm', 'consecutive-adventures']);
   assert.equal(evidence.acceptedForRuntime, false);
   assert.equal(evidence.implementationLimits.appliesToPersonalSheet, false);
 });
