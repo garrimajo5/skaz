@@ -36,7 +36,7 @@ const entryShape={level:2,classId:null,automaticRestriction:null,multiclass:{rev
  ]}};
 const plan={mode:'review',classId:'fighter',classLevel:{before:2,after:3},
  hitPoints:{maximumDelta:7},proficiency:{before:2,after:2}};
-async function goToReview(q){
+async function prepareReview(q){
  q.choose('raise:review-fighter');
  q.button('Далее →').onclick();
  await tick();
@@ -45,8 +45,140 @@ async function goToReview(q){
  const box=walk(q.root).find(node=>node.getAttribute('aria-label')==='Остальные классовые эффекты сверены вручную');
  assert.ok(box);
  box.checked=true;box.emit('input');
+}
+async function goToReview(q){
+ await prepareReview(q);
  await q.button('Проверить повышение').onclick();
 }
+test('a delayed review and temporary failure keep focus on the same review button',async()=>{
+ const q=editorFixture(),reads=[],notices=[];
+ let rejectReview,finishReview,dismissed=0;
+ q.mount(q.root,{info:entryShape,transport:{
+  multiclassPlan(...args){
+   reads.push(args);
+   if(reads.length===1)return Promise.resolve({plan});
+   return new Promise((resolve,reject)=>{if(reads.length===2)rejectReview=reject;else finishReview=resolve;});
+  },
+ },onStep(){},onAccepted(){assert.fail('A review must not save');},isCurrent:()=>true,
+ onPlanError(message){notices.push(message);return ()=>{dismissed++;};}});
+ await prepareReview(q);
+ const verify=q.button('Проверить повышение');
+ const status=q.root.children[0];
+ verify.focus();
+ const failed=verify.onclick();
+ assert.equal(verify.disabled,false);
+ assert.equal(verify.getAttribute('aria-disabled'),'true');
+ assert.equal(status.textContent,'');
+ assert.equal(q.root.ownerDocument.activeElement,verify);
+ await verify.onclick();
+ assert.equal(reads.length,2);
+ rejectReview(Object.assign(Error('Временный сбой.'),{status:503}));
+ await failed;
+ assert.equal(verify.getAttribute('aria-disabled'),null);
+ assert.equal(q.root.ownerDocument.activeElement,verify);
+ assert.match(notices[0],/Временный сбой.*Проверить повышение/);
+ const retry=verify.onclick();
+ assert.equal(dismissed,1);
+ assert.deepEqual(reads[1],reads[2]);
+ finishReview({plan});
+ await retry;
+ assert.ok(q.button('Подтвердить повышение'));
+ assert.equal(notices.length,1);
+});
+
+test('review validation stays beside the form and retires the temporary notice on Back',async()=>{
+ const q=editorFixture();
+ let reads=0,dismissed=0;
+ q.mount(q.root,{info:entryShape,transport:{
+  async multiclassPlan(){
+   if(++reads===1)return {plan};
+   throw Object.assign(Error(reads===2?'Сверь выбранный вариант.':'Временный сбой.'),{status:reads===2?422:503});
+  },
+ },onStep(){},onAccepted(){assert.fail('A review must not save');},isCurrent:()=>true,
+ onPlanError(){return ()=>{dismissed++;};}});
+ await prepareReview(q);
+ const verify=q.button('Проверить повышение');
+ verify.focus();
+ await verify.onclick();
+ const problem=walk(q.root).find(node=>node.className==='advancement-action-error');
+ assert.equal(problem.hidden,false);
+ assert.equal(problem.textContent,'Сверь выбранный вариант.');
+ assert.equal(q.root.ownerDocument.activeElement,problem);
+ verify.focus();
+ await verify.onclick();
+ assert.equal(problem.hidden,true);
+ assert.equal(q.root.ownerDocument.activeElement,verify);
+ q.button('Назад').onclick();
+ assert.equal(dismissed,1);
+ assert.ok(walk(q.root).some(node=>node.tagName==='h3'&&node.textContent==='Заклинания'));
+});
+
+test('a conflict reload keeps its explanation and focus across both reads',async()=>{
+ const q=editorFixture(),notices=[];
+ let planReads=0,classReads=0,dismissed=0;
+ let settleClasses,settlePlan;
+ q.mount(q.root,{info:entryShape,transport:{
+  async multiclassPlan(){
+   if(++planReads===2)throw Object.assign(Error('Исходный лист изменился.'),{status:409});
+   if(planReads>=3)return new Promise((resolve,reject)=>{settlePlan={resolve,reject};});
+   return {plan};
+  },
+  classes(){classReads++;return new Promise((resolve,reject)=>{settleClasses={resolve,reject};});},
+ },onStep(){},onAccepted(){assert.fail('Conflict reads must not save');},isCurrent:()=>true,
+ onPlanError(message){notices.push(message);return ()=>{dismissed++;};}});
+ await prepareReview(q);
+ const verify=q.button('Проверить повышение');
+ verify.focus();
+ await verify.onclick();
+ const refresh=q.button('Обновить план');
+ const status=q.root.children[0];
+ assert.equal(status.textContent,'Исходный лист изменился.');
+ refresh.focus();
+ const first=refresh.onclick();
+ await refresh.onclick();
+ assert.equal(classReads,1);
+ assert.equal(refresh.disabled,false);
+ assert.equal(refresh.getAttribute('aria-disabled'),'true');
+ assert.equal(q.root.ownerDocument.activeElement,refresh);
+ assert.equal(status.textContent,'Исходный лист изменился.');
+ settleClasses.reject(Object.assign(Error('Временный сбой чтения листа.'),{status:503}));
+ await first;
+ assert.equal(refresh.getAttribute('aria-disabled'),null);
+ assert.equal(q.root.ownerDocument.activeElement,refresh);
+ assert.equal(status.textContent,'Исходный лист изменился.');
+ assert.match(notices[0],/сбой чтения листа.*Обновить план/);
+ const second=refresh.onclick();
+ assert.equal(dismissed,1);
+ settleClasses.resolve(entryShape);
+ await tick();
+ assert.equal(planReads,3);
+ assert.equal(refresh.getAttribute('aria-disabled'),'true');
+ assert.equal(q.root.ownerDocument.activeElement,refresh);
+ assert.equal(status.textContent,'Исходный лист изменился.');
+ settlePlan.reject(Object.assign(Error('Временный сбой чтения плана.'),{status:503}));
+ await second;
+ assert.match(notices[1],/сбой чтения плана.*Обновить план/);
+ assert.equal(refresh.getAttribute('aria-disabled'),null);
+ assert.equal(q.root.ownerDocument.activeElement,refresh);
+ const third=refresh.onclick();
+ assert.equal(dismissed,2);
+ settleClasses.resolve(entryShape);
+ await tick();
+ settlePlan.reject(Object.assign(Error('Сверь данные героя.'),{status:422}));
+ await third;
+ assert.equal(status.textContent,'Сверь данные героя.');
+ assert.equal(notices.length,2);
+ const fourth=refresh.onclick();
+ settleClasses.resolve(entryShape);
+ await tick();
+ settlePlan.resolve({plan});
+ await fourth;
+ assert.equal(classReads,4);
+ assert.equal(planReads,5);
+ assert.ok(q.button('Далее →'));
+ assert.equal(q.button('Подтвердить повышение'),undefined);
+});
+
 test('a rejected retry keeps the original multiclass write uncertain until a successful class read',async()=>{
  const q=editorFixture(),bodies=[];
  let reads=0;
@@ -506,6 +638,7 @@ test('a delayed subclass plan restores only the field that lost focus to the loa
  }}};
  const pending=[];
  q.mount(q.root,{info,transport:{
+  async classes(){return info;},
   async multiclassPlan(revision,selection){
    queries.push(selection);
    if(queries.length===1)return {plan:original};
@@ -554,6 +687,14 @@ test('a delayed subclass plan restores only the field that lost focus to the loa
  assert.ok(q.button('Обновить план'));
  assert.equal(field('Подкласс'),undefined);
  assert.equal(document.activeElement,away);
+ const refresh=q.button('Обновить план');
+ refresh.focus();
+ const reread=refresh.onclick();
+ await tick();
+ pending.shift().reject(Object.assign(Error('Сверь данные подкласса.'),{status:422}));
+ await reread;
+ assert.equal(q.root.children[0].textContent,'Сверь данные подкласса.');
+ assert.equal(document.activeElement,refresh);
 });
 
 test('the hit points step uses the quoted class die and forwards only a valid roll',async()=>{

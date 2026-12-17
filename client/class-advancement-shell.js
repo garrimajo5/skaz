@@ -132,7 +132,7 @@ const SkazClassAdvancementShell=(()=>{
      level.textContent=Number.isInteger(currentLevel)?'Уровень '+currentLevel+' → '+(currentLevel+1):'';
     },isCurrent:()=>!closed&&currentScope(),
     onManual:manualAvailable()?()=>SkazCharacterSheet.edit({focusLevel:true}):null,
-    onPlanError:message=>toast(message,undefined,{error:true,inDialog:true,dialogTop:true}),
+    onPlanError:(message,dialogAction)=>toast(message,undefined,{error:true,inDialog:true,dialogTop:true,dialogAction}),
     onSingle:()=>{
      editor?.destroy();
      editor=null;
