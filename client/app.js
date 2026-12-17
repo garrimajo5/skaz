@@ -74,7 +74,9 @@ function biographySection(id,label){
  const value=SkazStorage.biography?.()?.[id]??'';
  const allowed=location.protocol!=='file:'&&SkazStorage.can('character')&&SkazStorage.profileEditorsAvailable?.()!==false;
  const pending=draft?.saving===true;
- const buttons=draft?biographyButton(id,'save','saved','Сохранить: '+label,!allowed||pending)
+ const changed=draft&&draft.base!==value;
+ const overwrite=changed&&draft.conflict===value;
+ const buttons=draft?biographyButton(id,overwrite?'overwrite':'save','saved',overwrite?'Сохранить поверх новой версии: '+label:'Сохранить: '+label,!allowed||pending)
   +biographyButton(id,'cancel','close','Отменить изменения: '+label,pending)
   :biographyButton(id,'edit','edit','Редактировать: '+label,!allowed);
  const body=draft?'<textarea id="hero-bio-input-'+id+'" aria-labelledby="hero-'+id+'-heading" rows="4" maxlength="'
@@ -82,7 +84,8 @@ function biographySection(id,label){
   :'<p class="hero-biography-value'+(value?'':' small')+'">'+esc(value||'Пока не заполнено')+'</p>';
  return '<section id="hero-block-'+id+'" class="panel hero-biography-block" aria-labelledby="hero-'+id+'-heading">'
   +'<div class="panel-title hero-block-header"><h2 tabindex="-1" id="hero-'+id+'-heading">'+label+'</h2>'
-  +'<div class="hero-block-actions">'+buttons+'</div></div>'+body+'</section>';
+  +'<div class="hero-block-actions">'+buttons+'</div></div>'+body
+  +(overwrite?'<p class="small" role="status">Этот блок изменился, пока ты его редактировал. Можно отменить черновик или подтвердить замену новой версии.</p>':'')+'</section>';
 }
 function replaceBiographySection(id){
  const current=document.getElementById('hero-block-'+id);
@@ -96,7 +99,8 @@ async function biographyAction(button){
  if(page!=='hero'||!Object.hasOwn(SkazCharacterBiography.fields,id)||button.disabled)return;
  const scope=biographyForScope(),draft=biographyDrafts.get(id);
  if(action==='edit'){
-  biographyDrafts.set(id,{value:SkazStorage.biography?.()?.[id]??'',saving:false});
+  const value=SkazStorage.biography?.()?.[id]??'';
+  biographyDrafts.set(id,{base:value,value,saving:false});
   replaceBiographySection(id);
   document.getElementById('hero-bio-input-'+id)?.focus();
   return;
@@ -106,6 +110,13 @@ async function biographyAction(button){
   biographyDrafts.delete(id);
   replaceBiographySection(id);
   restoreBiographyButton(id,'edit');
+  return;
+ }
+ const current=SkazStorage.biography?.()?.[id]??'';
+ if(current!==draft.base&&(action!=='overwrite'||draft.conflict!==current)){
+  draft.conflict=current;
+  replaceBiographySection(id);
+  restoreBiographyButton(id,'overwrite');
   return;
  }
  draft.saving=true;
@@ -233,6 +244,11 @@ function updateSpellbookResources(screen,settled){
    }
   }
  }
+ const settings=screen.querySelector('#edit-sheet-magic');
+ if(settings){
+  settings.disabled=SkazStorage.can?.('character')===false||SkazStorage.profileEditorsAvailable?.()===false;
+  if(!settings.disabled){settings.removeAttribute('aria-disabled');settings.removeAttribute('title');}
+ }
  const add=actions.querySelector('#book-add-spell');
  const state=spellAddState();
  if(Boolean(add)!==Boolean(state)){
@@ -326,6 +342,10 @@ function demoMapPage(){return heading('ПОБЕРЕЖЬЕ ТУМАНОВ','Ми�
 function placeDetails(){let p=places[place];return `<div class="overline">${p.type}</div><h2>${p.title}</h2><span class="tag accent">${p.status}</span><p class="map-note" style="margin-top:23px">${p.text}</p>${place==='lighthouse'?'<button class="text-button" data-page="quests">Связано: Свет на мысе <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button>':''}<div class="map-notes">${state.mapNotes.filter(n=>n.place===place).map(n=>`<div class="notice">${esc(n.text)}</div>`).join('')}</div><button class="secondary" id="map-note" style="width:100%;margin-top:20px"><span class="ui-inline-icon" data-ui-icon="add"></span> Заметка о месте</button>`}
 function updateInventoryPageResources(screen){
  if(!SkazStorage.updateInventoryResources(screen.querySelector('#inventory-page')))return false;
+ const wallet=screen.querySelector('#inventory-wallet');
+ if(wallet&&SkazStorage.can('character')){
+  wallet.disabled=false;wallet.removeAttribute('aria-disabled');wallet.removeAttribute('title');
+ }
  const add=screen.querySelector('#inventory-add-item');
  if(add){
   add.disabled=!SkazStorage.can('character');

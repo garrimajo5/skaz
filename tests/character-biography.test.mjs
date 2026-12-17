@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
 import {randomUUID} from 'node:crypto';
 import {openStore} from '../server/store.mjs';
 
@@ -52,5 +54,20 @@ test('a scoped biography uses the same write rights and transfers with multiclas
     assert.deepEqual(writer.read().characterBiography,{goals:'Восстановить мост'});
     assert.deepEqual(writer.read().multiclassProfile.classes.map(row=>row.level).sort(),[3,6]);
     assert.equal(viewer.read().context.characterId,characterId);
+  }finally{store.close();}
+});
+
+test('campaign memory v17 previews and restores textual character sections',()=>{
+  const store=openStore(':memory:',{campaignPeople:true});
+  try{
+    store.saveCharacterBiography(command(store,{field:'alignment',value:'Нейтральное'}));
+    const file=store.exportActive('campaign-memory');
+    assert.equal(file.game.schemaVersion,17);
+    const model=readFileSync(new URL('../client/campaign-people-model.js',import.meta.url),'utf8');
+    const preview=vm.runInNewContext(model+'\nSkazCampaignModel.transferPreview(file)',{file});
+    assert.equal(preview?.hero,file.game.state.profile.name);
+    assert.equal(preview?.people,0);
+    const result=store.importActive({mutationId:randomUUID(),expectedRevision:store.read().revision,destination:'new-campaign',file});
+    assert.deepEqual(result.characterBiography,{alignment:'Нейтральное'});
   }finally{store.close();}
 });
