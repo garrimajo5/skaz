@@ -443,6 +443,8 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 @media (max-width: 700px) {
  #class-advancement-host .advancement-class-selection { display: flex; flex-direction: column; }
  #class-advancement-host .advancement-class-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,max(34%,18ch)),1fr)); }
+}
+@media (max-width: 739px) {
  #dialog[data-class-advancement="multiclass"] .advancement-steps {
   display: grid;
   grid-template-columns: repeat(5,minmax(0,1fr));
@@ -461,6 +463,24 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
   height: 24px;
   margin-inline-end: 0;
   font-size: 0.75rem;
+ }
+}
+@media (min-width: 601px) and (max-width: 739px) and (min-height: 350px) {
+ #dialog[data-class-advancement="multiclass"] .advancement-steps {
+  grid-template-columns: minmax(0,.78fr) minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.52fr) minmax(0,.72fr);
+ }
+ #dialog[data-class-advancement="multiclass"] .advancement-steps > li {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 4px;
+  font-size: 0.78rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+ }
+ #dialog[data-class-advancement="multiclass"] .advancement-steps > li::before {
+  flex-basis: auto;
+  inline-size: max(24px,1.45em);
+  block-size: max(24px,1.45em);
  }
 }
 @media (max-width: 460px) {
