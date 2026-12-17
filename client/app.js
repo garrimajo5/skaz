@@ -1096,7 +1096,7 @@ function rememberToastFocus(event){
  }
 }
 $('#toast').addEventListener('focusin',rememberToastFocus);
-function toast(text,undo,{error=false,persistent=false,inDialog=false,resourceUndo=false}={}){
+function toast(text,undo,{error=false,persistent=false,inDialog=false,dialogTop=false,resourceUndo=false}={}){
  const notification=$('#toast'),dialog=$('#dialog');
  clearTimeout(toastTimer);
  returnToastFocus?.();
@@ -1141,9 +1141,9 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false,resourceUn
  let used=false;
  notification.dataset.kind=error?'error':'success';
  notification.dataset.persistent=String(persistent);
- notification.dataset.position=undo&&!error&&!persistent&&!inDialog?'top':'default';
+ notification.dataset.position=(inDialog&&dialogTop||undo&&!error&&!persistent&&!inDialog)?'top':'default';
  const undoMarkup='<button id="undo" title="Отменить" aria-label="Отменить"><span class="toast-undo-label">Отменить</span><span class="toast-undo-icon" data-ui-icon="undo" aria-hidden="true"></span></button>';
- notification.innerHTML=`<span${persistent?' tabindex="0"':''}>${esc(text)}</span>${undo?undoMarkup:''}`;
+ notification.innerHTML=`<span${persistent||dialogTop?' tabindex="0"':''}>${esc(text)}</span>${undo?undoMarkup:''}`;
  notification.classList.add('show');
  if(workspaceNoticeVisible())positionWorkspaceNotice();
  else resetWorkspaceNoticeLayout(notification);
@@ -1202,6 +1202,12 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false,resourceUn
   toastVersion++;
   hide();
  },undo?12000:5000);
+ if(dialogTop)return ()=>{
+  if(version!==toastVersion)return;
+  clearTimeout(toastTimer);
+  toastVersion++;
+  hide();
+ };
 }
 function canChange(allowed=SkazStorage.editable()){
  if(allowed)return true;

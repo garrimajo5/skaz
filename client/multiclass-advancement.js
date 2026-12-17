@@ -163,9 +163,9 @@ const SkazMulticlassAdvancement=(()=>{
   }
   return total===level?suggested:null;
  }
- function mount(root,{info,transport,onStep,onManual,onSingle,onAccepted,isCurrent}){
+ function mount(root,{info,transport,onStep,onManual,onSingle,onAccepted,onPlanError,isCurrent}){
   let current=info,step='class',closed=false,busy=false,pending=null,unconfirmed=false;
-  let target=null,plan=null,draft=null,checked=null,reviewedSelection=null;
+  let target=null,plan=null,draft=null,checked=null,reviewedSelection=null,clearPlanError=null;
   const suggested=current.multiclass.rows.length?null:suggestClassRows(current);
   const baseline=current.sheetClass?[{classId:current.sheetClass.slug,level:String(current.level)}]:
    suggested??[{classId:'',level:''},{classId:'',level:''}];
@@ -431,7 +431,7 @@ const SkazMulticlassAdvancement=(()=>{
     if(!selected)return;
     if(selected.legacy){onSingle();return;}
     if(selected.value!==retained){target=selected.target;draft=null;checked=null;}
-    void loadPlan();
+    void loadPlan(next);
    });
    next.disabled=!selected;
    next.parentElement.setAttribute('data-advancement-class-navigation','');
@@ -450,7 +450,7 @@ const SkazMulticlassAdvancement=(()=>{
   }
   const planSelection=()=>({...target,...(draft.subclassId?{subclassId:draft.subclassId}:{}),
    ...Object.fromEntries(['landCantripId','landTerrainId'].filter(key=>draft[key]).map(key=>[key,draft[key]]))});
-  async function loadPlan(){
+  async function loadPlan(waitingButton){
    if(busy||!alive())return;
    draft??={hpKind:'fixed',hpValue:'',reviewed:false,choiceKind:'manual',abilities:{},spells:{},book:[],spellSearch:Object.create(null),
     training:{},subclassId:'',replacementFrom:'',replacementTo:'',agreed:false};
@@ -460,9 +460,16 @@ const SkazMulticlassAdvancement=(()=>{
    const fromField=refreshing&&body.contains(active)?active:null;
    const refreshFocus=refreshing?{node:fromField,top:fromField?.getBoundingClientRect?.().top}:null;
    busy=true;
-   lock();
-   if(refreshing)status.className+=' visually-hidden';
-   report('Загружаю план повышения…');
+   lock(true,waitingButton);
+   if(waitingButton){
+    clearPlanError?.();
+    clearPlanError=null;
+    SkazClassAdvancement.setButtonWaiting(waitingButton,'План…');
+    waitingStatus.textContent='Загружаю план повышения…';
+   }else{
+    if(refreshing)status.className+=' visually-hidden';
+    report('Загружаю план повышения…');
+   }
    try{
     const reply=await transport.multiclassPlan(current.multiclass.revision,selection);
     if(!alive())return;
@@ -479,12 +486,20 @@ const SkazMulticlassAdvancement=(()=>{
     if(alive()){
      const active=document.activeElement;
      const preserveFocus=Boolean(refreshing&&active!==document.body&&!body.contains(active));
-     fail(error,false,{preserveFocus});
-     if(refreshing&&error.status!==409)report(error.message+' Нажми «Далее», чтобы перечитать план.');
+     if(waitingButton&&onPlanError&&error.status!==409){
+      clearPlanError=onPlanError(error.message+' Нажми «Далее», чтобы повторить.');
+     }else{
+      fail(error,false,{preserveFocus});
+      if(refreshing&&error.status!==409)report(error.message+' Нажми «Далее», чтобы перечитать план.');
+     }
     }
    }
    finally{
     busy=false;
+    if(waitingButton){
+     SkazClassAdvancement.setButtonWaiting(waitingButton);
+     waitingStatus.textContent='';
+    }
     if(alive()){
      status.className='advancement-wizard-status';
      lock(false);
