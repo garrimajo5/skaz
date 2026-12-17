@@ -1129,7 +1129,6 @@ const SkazPlay = (()=>{
    if(item){
     go('inventory');
     SkazStorage.editCharges(item,{focusReturn:document.getElementById('inventory-page')});
-    void SkazStorage.inventory({preserveDialog:true,retain:true});
    }
    return;
   }
