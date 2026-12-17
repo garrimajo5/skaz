@@ -335,6 +335,10 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 }
 #class-advancement-host .advancement-wizard h3 + p { color: var(--muted); }
 #class-advancement-host .advancement-wizard-status:empty { display: none; }
+#class-advancement-host #multiclass-recovery-description {
+ line-height: 1.4;
+ overflow-wrap: anywhere;
+}
 #class-advancement-host .advancement-class-grid {
  display: grid;
  grid-template-columns: repeat(auto-fit,minmax(min(100%,max(29%,18ch)),1fr));
