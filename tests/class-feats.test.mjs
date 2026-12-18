@@ -301,6 +301,57 @@ test('Telepathic tracks one slot-free use separately from a recorded spell and f
     /SKAZ_TELEPATHIC_COUNTER_WRITES/u);
 });
 
+test('Solamnia feat uses scale with total proficiency and recover only on a long rest',t=>{
+  const options={classAdvancement:true,featWrites:true,featCounterWrites:true,solamniaCounterWrites:true};
+  const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
+  t.after(()=>{store.close();receiver.close();});
+  prepare(store);
+  store.catalog.importEntries(readPack('legacy-2014-dragonlance-feats.json'),{apply:true,withBundledLinks:true});
+  const manual={id:'manual-command',name:'Командный клич',current:1,max:2};
+  store.saveCharacterSheet({...header(store),sheet:{...store.read().characterSheet,level:3,counters:[manual]}});
+  const before=store.read();
+  const choice=name=>({feat:{catalogId:'legacy:2014:mechanic:feat-'+name,agreedWithGm:true}});
+  const acquire=name=>{
+    const selected=choice(name);
+    const command=advancement(store,selected);
+    const result=store.advanceCharacter(command);
+    assert.equal(store.advanceCharacter(command).replayed,true);
+    return result.classFeats.find(feat=>feat.catalogId===selected.feat.catalogId).chargeCounterId;
+  };
+  const squire=acquire('squire-of-solamnia');
+  store.advanceCharacter(advancement(store));
+  const crown=acquire('knight-of-the-crown');
+  store.advanceCharacter(advancement(store));
+  const rose=acquire('knight-of-the-rose');
+  for(let level=9;level<=11;level++)store.advanceCharacter(advancement(store));
+  const sword=acquire('knight-of-the-sword');
+  const ids=[squire,crown,rose,sword];
+  const find=(view,id)=>view.read().characterSheet.counters.find(counter=>counter.id===id);
+  const balances=view=>ids.map(id=>[find(view,id).current,find(view,id).max]);
+  assert.equal(new Set(ids).size,4);
+  assert.equal(find(store,crown).name,manual.name+' · 2');
+  assert.deepEqual(store.read().proficiencyFeatCounterIds,ids);
+  assert.deepEqual(balances(store),[[4,4],[4,4],[4,4],[4,4]]);
+  const effectsBefore=store.read().state;
+  for(const counterId of ids)store.changeCharacterCounter({...header(store),counterId,delta:-1});
+  assert.deepEqual(store.read().state,effectsBefore);
+  store.advanceCharacter(advancement(store));
+  assert.deepEqual(balances(store),[[4,5],[4,5],[4,5],[4,5]]);
+  assert.throws(()=>store.shortRestProfile(header(store)),{status:409});
+  assert.deepEqual(balances(store),[[4,5],[4,5],[4,5],[4,5]]);
+  assert.deepEqual(store.read().state.slots,before.state.slots);
+  assert.deepEqual(store.read().spellbook,before.spellbook);
+  const file=store.exportActive(17);
+  const saved=receiver.importActive({mutationId:randomUUID(),expectedRevision:receiver.read().revision,destination:'new-campaign',file});
+  assert.deepEqual(balances(receiver),[[4,5],[4,5],[4,5],[4,5]]);
+  receiver.restProfile({...header(receiver),label:'Длительный отдых',state:{...saved.state,
+    hp:saved.state.maxHp,tempHp:0,concentration:null}});
+  assert.deepEqual(balances(receiver),[[5,5],[5,5],[5,5],[5,5]]);
+  assert.deepEqual(find(receiver,manual.id),manual);
+  assert.throws(()=>startupOptions({database:':memory:',classAdvancement:'1',featWrites:'1',solamniaCounterWrites:'1'}),
+    /SKAZ_SOLAMNIA_COUNTER_WRITES/u);
+});
+
 test('Planescape feat uses scale with total proficiency and recover only on a long rest',t=>{
   const options={classAdvancement:true,featWrites:true,featCounterWrites:true,planarFeatCounterWrites:true};
   const store=openStore(':memory:',options),receiver=openStore(':memory:',options);

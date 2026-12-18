@@ -119,6 +119,10 @@ el('p','Подтверждается прежний покровитель Ис�
   'stasis-strike':'Стазисный удар',
   'grasp-of-avarice':'Хватка Алчности',
   'soothe-pain':'Успокоить боль',
+  'solamnia-precise-strike':'Точный удар · при попадании',
+  'solamnia-commanding-rally':'Командный клич',
+  'solamnia-bolstering-rally':'Поддерживающий клич',
+  'solamnia-demoralizing-strike':'Деморализующий удар',
  };
  const featRecoveryLabels={
   'short-rest':'короткого отдыха',
