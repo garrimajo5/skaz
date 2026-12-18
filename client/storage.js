@@ -108,7 +108,7 @@ const SkazStorage = (() => {
   const profileEditorsAvailable=()=>document.body?.dataset?.profileEditors!=='disabled';
   const coinWalletEnabled=()=>document.body?.dataset?.coinWallet==='enabled';
   const transferVersionLimit=()=>document.body?.dataset?.profileWriteFormat==='14'?14:17;
-  const activeTransferVersion=()=>Object.keys(characterBiography).length||featCounterIds.length?17:state.coins?16:SkazProfileRules.requiresV15({stats:characterStats,sheet:characterSheet})?15:state.conditions!==undefined?14:document.body?.dataset?.classAdvancement==='enabled'?13:12;
+  const activeTransferVersion=()=>Object.keys(characterBiography).length||featCounterIds.length||characterSheet?.dragonbornBreath?17:state.coins?16:SkazProfileRules.requiresV15({stats:characterStats,sheet:characterSheet})?15:state.conditions!==undefined?14:document.body?.dataset?.classAdvancement==='enabled'?13:12;
   const coinNames=Object.freeze({cp:'Медные монеты',sp:'Серебряные монеты',ep:'Электрумовые монеты',gp:'Золотые монеты',pp:'Платиновые монеты'});
   function decorate(root=document){
     if(!root.querySelectorAll)return;
@@ -878,6 +878,7 @@ const SkazStorage = (() => {
       walletPreview='<p>Кошелёк: '+esc(present.map(kind=>coinNames[kind]+' '+counts[kind]).join(' · ')||'пусто')+'.</p>';
     }
     if(file.schemaVersion>=13&&((file.advancement&&document.body?.dataset?.classAdvancement!=='enabled')||!Object.hasOwn(file,'advancement')))throw new Error('Для этого файла нужен включённый режим повышения и история происхождения.');
+    if(file.schemaVersion<17&&file.characterSheet?.dragonbornBreath)throw new Error('Привязка оружия дыхания требует формат v17');
     if(file.schemaVersion<15&&SkazProfileRules.requiresV15({stats:file.characterStats,sheet:file.characterSheet}))throw new Error('Ручные отклонения требуют формат v15');
     if(file.schemaVersion<14&&file.state?.conditions!==undefined)throw new Error('Состояния требуют формат v14');
     if(file.state?.conditions!==undefined)SkazConditions.validate(file.state.conditions);

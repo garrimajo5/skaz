@@ -497,7 +497,12 @@ export function verifyFeatCounters(ledger,graph,sheet,status=422,{legacyOnly=fal
   const ownedIds=new Set([...(ledger?.resources??[]),...(graph?.slotBindings??[])].map(row=>row.counterId));
   const sheetIds=new Set(sheet?.counters.map(row=>row.id));
   const sourceIds=new Set();
-  const conflicting=()=>fail(status,'Счётчик черты должен принадлежать своему герою и одному источнику.');
+  const conflicting=()=>fail(status,'Счётчик способности должен принадлежать своему герою и одному источнику.');
+  const breathCounterId=sheet?.dragonbornBreath?.counterId;
+  if(breathCounterId){
+    if(ownedIds.has(breathCounterId))conflicting();
+    ownedIds.add(breathCounterId);
+  }
   for(const {eventId,feat} of linked){
     const origin=validateFeatOrigin(feat);
     const {catalogId}=origin;
