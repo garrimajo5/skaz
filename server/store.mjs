@@ -214,6 +214,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   function requireCompatibleBiographyExport(current) {
     if(current.characterSheet?.runeShaper||current.characterSheet?.highSorcery||current.characterSheet?.adeptSpells||current.characterSheet?.touchedSpells||current.characterSheet?.initiateSpells||current.characterSheet?.cartomancer)
       throw new AppError(409,'Выборы черт требуют экспорт игры v17.');
+    if(current.characterSheet?.dragonbornBreath)throw new AppError(409,'Привязка оружия дыхания требует экспорт v17.');
     if(Object.keys(current.characterBiography).length)throw new AppError(409,'Текстовые блоки сохранены. Полная копия требует экспорт игры v17.');
   }
   function read() {
@@ -377,7 +378,9 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       if((withArt||withMemory)&&current.state.coins)version=16;
       const featCounters=current.characterSheet?.runeShaper||current.characterSheet?.highSorcery||
         current.characterSheet?.adeptSpells||current.characterSheet?.touchedSpells||current.characterSheet?.initiateSpells||current.characterSheet?.cartomancer||current.classFeats?.some(hasFeatCounterBinding);
-      if((withArt||withMemory||withMulticlass)&&(Object.keys(current.characterBiography).length||featCounters))version=17;
+      const breathBinding=current.characterSheet?.dragonbornBreath;
+      if((withArt||withMemory||withMulticlass)&&(Object.keys(current.characterBiography).length||featCounters||breathBinding))version=17;
+      if(version<17&&breathBinding)throw new AppError(409,'Привязка оружия дыхания требует экспорт v17');
       if(version<17&&featCounters)throw new AppError(409,'Счётчики черт требуют экспорт v17');
       verifyFeatCounters(current.advancement,classGraph,current.characterSheet,409);
       if(version<17&&Object.keys(current.characterBiography).length)throw new AppError(409,'Текстовые блоки персонажа требуют экспорт v17');
@@ -1188,7 +1191,14 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         if(payload.sheet?.cartomancer&&!isDeepStrictEqual(payload.sheet.cartomancer,previousCartomancer)||
           previousCartomancer&&!payload.sheet)
           throw new AppError(409,'Изменяй карту в разделе Картоманта');
-        const edited=payload.sheet?{...payload.sheet,...(previousRunes?{runeShaper:previousRunes}:{}),
+        const previousBreath=current.characterSheet?.dragonbornBreath;
+        if(payload.sheet?.dragonbornBreath&&!isDeepStrictEqual(payload.sheet.dragonbornBreath,previousBreath)||
+           previousBreath&&!payload.sheet)
+          throw new AppError(409,'Изменение привязки оружия дыхания пока недоступно');
+        if(previousBreath&&!payload.sheet.counters.some(counter=>counter.id===previousBreath.counterId))
+          throw new AppError(409,'Сначала сними привязку оружия дыхания');
+        const edited=payload.sheet?{...payload.sheet,...(previousBreath?{dragonbornBreath:previousBreath}:{}),
+          ...(previousRunes?{runeShaper:previousRunes}:{}),
           ...(previousSorcery?{highSorcery:previousSorcery}:{}),...(previousAdeptSpells?{adeptSpells:previousAdeptSpells}:{}),
           ...(previousTouchedSpells?{touchedSpells:previousTouchedSpells}:{}),
           ...(previousInitiateSpells?{initiateSpells:previousInitiateSpells}:{}),
@@ -1336,6 +1346,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const hash = createHash('sha256').update(JSON.stringify({ operation: 'import-active', expectedRevision: request.expectedRevision, payload,...(withArt?{personalArt:request.file.personalArt}:{}),...(withMemory?{memory}:{}),...(classGraph?{classGraph}:{}) })).digest('hex');
       return mutate(request, hash, withMemory?'Импорт игры с картотекой':'Импорт игры с инвентарём', () => {
         if(!featWrites&&(payload.advancement?.events.some(event=>event.feat)||classGraph?.feats.length))throw new AppError(403,'Перенос черт пока не включён');
+        if(payload.characterSheet?.dragonbornBreath)throw new AppError(403,'Перенос привязки оружия дыхания пока недоступен');
         if(payload.characterSheet?.runeShaper&&!runeLoadoutWrites)throw new AppError(403,'Перенос рун временно недоступен');
         if(payload.characterSheet?.highSorcery&&!highSorceryWrites)throw new AppError(403,'Перенос Высшего волшебства временно недоступен');
         if(payload.characterSheet?.cartomancer&&!cartomancerWrites)

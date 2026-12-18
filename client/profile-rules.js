@@ -112,6 +112,13 @@ const SkazProfileRules = (() => {
     return [ ...(spell.level!==level?['level']:[]), ...(schools&&!schools.includes(spell.school)?['school']:[]) ];
   }
   const adeptSpellWarnings=(schools,spell)=>featSpellWarnings(2,schools,spell);
+  function validateDragonbornBreath(value, counters) {
+    if (!exact(value, ['source', 'counterId']) || value.source !== 'phb-2014-dragonborn' ||
+        typeof value.counterId !== 'string' || !counters.some(counter => counter.id === value.counterId)) {
+      throw Error('Оружие дыхания требует подтверждённого источника Книги игрока 2014 и существующего счётчика.');
+    }
+    return { source: value.source, counterId: value.counterId };
+  }
   function counterNeedsRecovery(counter) {
     return counter?.current!=null&&counter.max!=null&&counter.current<counter.max;
   }
@@ -119,6 +126,6 @@ const SkazProfileRules = (() => {
     return items.flatMap((item,index) => root.querySelector('[data-rule-agree="'+index+'"]')?.checked ?
       [acknowledge(item,root.querySelector('[data-rule-note="'+index+'"]')?.value ?? '')] : []);
   }
-  return {warnings,requiresV15,validateAcknowledgements,acknowledge,reconcile,proficiency,spellcastingFacts,adjustCounter,featSpellWarnings,adeptSpellWarnings,counterNeedsRecovery,render,readAcknowledgements,maxAcknowledgements};
+  return {warnings,requiresV15,validateAcknowledgements,acknowledge,reconcile,proficiency,spellcastingFacts,adjustCounter,featSpellWarnings,adeptSpellWarnings,counterNeedsRecovery,validateDragonbornBreath,render,readAcknowledgements,maxAcknowledgements};
 })();
 if (typeof module !== 'undefined') module.exports = SkazProfileRules;
