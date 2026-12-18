@@ -92,11 +92,12 @@ const elementalAdeptId = featId('elemental-adept');
 const luckyFeatId = featId('lucky');
 const fadeAwayFeatId = featId('fade-away');
 const woodElfMagicFeatId = featId('wood-elf-magic');
+const telepathicFeatId = featId('telepathic');
 const featChargeRules = new Map([
   [luckyFeatId, [
     {resourceId:'luck-points', maximum:3, recovery:['long-rest']},
   ]],
-  [featId('telepathic'), [
+  [telepathicFeatId, [
     {resourceId:'telepathic-detect-thoughts', spellId:'srd51:2014:spell:detect-thoughts', maximum:1, recovery:['long-rest']},
   ]],
   [woodElfMagicFeatId, [
@@ -120,6 +121,9 @@ const managedFeatCounters = new Map([
   }}],
   [fadeAwayFeatId, {writeFlag:'advancementFadeAwayCounterWritesEnabled',counters:{
     'fade-away-invisibility':{prefix:'feat-fade-away-',name:'Исчезновение'},
+  }}],
+  [telepathicFeatId, {writeFlag:'advancementTelepathicCounterWritesEnabled',counters:{
+    'telepathic-detect-thoughts':{prefix:'feat-telepathic-detect-thoughts-',name:'Обнаружение мыслей · без ячейки'},
   }}],
   [woodElfMagicFeatId, {writeFlag:'advancementWoodElfCountersWriteEnabled',counters:{
     'wood-elf-longstrider':{prefix:'feat-wood-elf-longstrider-',name:'Скороход · без ячейки'},

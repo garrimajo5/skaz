@@ -16,6 +16,7 @@ const grapplerId = 'legacy:2014:mechanic:feat-grappler';
 const luckyId = 'legacy:2014:mechanic:feat-lucky';
 const fadeAwayId = 'legacy:2014:mechanic:feat-fade-away';
 const woodElfMagicId = 'legacy:2014:mechanic:feat-wood-elf-magic';
+const telepathicId = 'legacy:2014:mechanic:feat-telepathic';
 const readPack = name => JSON.parse(readFileSync(new URL('../catalog/' + name, import.meta.url), 'utf8'));
 const featPack = readPack('legacy-2014-phb-feats-first.json');
 const install = store => store.catalog.importEntries(featPack, { apply: true, withBundledLinks: true });
@@ -244,6 +245,57 @@ test('Wood Elf Magic allocates both independent spell uses or neither on a full 
   assert.equal(recorded.classFeats[0].catalogId,woodElfMagicId);
   assert.equal(recorded.classFeats[0].chargeCounters,undefined);
   assert.deepEqual(recorded.characterSheet.counters,existing);
+});
+
+test('Telepathic tracks one slot-free use separately from a recorded spell and from short-rest counters',t=>{
+  const base={classAdvancement:true,featWrites:true,featCounterWrites:true,fadeAwayCounterWrites:true};
+  const enabled={...base,telepathicCounterWrites:true};
+  const store=openStore(':memory:',enabled);
+  const compatible=openStore(':memory:',base);
+  const receiver=openStore(':memory:',enabled);
+  t.after(()=>{store.close();compatible.close();receiver.close();});
+  const prepareCatalog=target=>{
+    target.catalog.installBundled({version:target.catalog.previewBundled().version});
+    target.catalog.importEntries(readPack('legacy-2014-tasha-feats.json'),{apply:true,withBundledLinks:true});
+    target.catalog.importEntries(readPack('legacy-2014-xgte-feats.json'),{apply:true,withBundledLinks:true});
+  };
+  prepare(store);
+  prepareCatalog(store);
+  const spell='srd51:2014:spell:detect-thoughts';
+  store.setSpell({...header(store),catalogId:spell,status:'prepared'});
+  const known=store.read().spellbook;
+  const shortCounter=store.advanceCharacter(advancement(store,{feat:{catalogId:fadeAwayId}})).classFeats[0].chargeCounterId;
+  store.advanceCharacter(advancement(store));
+  const choice=advancement(store,{feat:{catalogId:telepathicId}});
+  const saved=store.advanceCharacter(choice);
+  const [{chargeCounterId:counterId}]=saved.classFeats.filter(row=>row.catalogId===telepathicId);
+  assert.match(counterId,/^feat-telepathic-detect-thoughts-[a-f0-9]{32}$/u);
+  assert.deepEqual(saved.spellbook,known);
+  assert.equal(store.advanceCharacter(choice).replayed,true);
+  const spend=id=>store.changeCharacterCounter({...header(store),counterId:id,delta:-1});
+  spend(shortCounter);
+  spend(counterId);
+  const balance=(target,id)=>target.read().characterSheet.counters.find(row=>row.id===id).current;
+  const slots=store.read().state.slots;
+  assert.equal(balance(store,counterId),0);
+  store.shortRestProfile(header(store));
+  assert.equal(balance(store,shortCounter),1);
+  assert.equal(balance(store,counterId),0);
+  assert.deepEqual(store.read().state.slots,slots);
+  const file=store.exportActive(17);
+  const command=target=>({mutationId:randomUUID(),expectedRevision:target.read().revision,destination:'new-campaign',file});
+  assert.throws(()=>compatible.importActive(command(compatible)),{status:403});
+  const imported=receiver.importActive(command(receiver));
+  assert.equal(balance(receiver,counterId),0);
+  assert.deepEqual(imported.classFeats,saved.classFeats);
+  const rest={...header(receiver),label:'Длительный отдых',
+    state:{...imported.state,hp:imported.state.maxHp,tempHp:0,concentration:null}};
+  receiver.restProfile(rest);
+  assert.equal(balance(receiver,counterId),1);
+  assert.deepEqual(receiver.read().state.slots,slots);
+  assert.deepEqual(receiver.read().spellbook,imported.spellbook);
+  assert.throws(()=>startupOptions({database:':memory:',classAdvancement:'1',featWrites:'1',telepathicCounterWrites:'1'}),
+    /SKAZ_TELEPATHIC_COUNTER_WRITES/u);
 });
 
 test('compatibility mode reads and restores published balances while pausing new bindings', t => {
