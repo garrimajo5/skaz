@@ -21,7 +21,7 @@
 
 ## Текущие направления и следующие шаги
 
-**Последнее по [#252](https://github.com/garrimajo5/skaz/issues/252).** В 0d18ce0d [панель ресурсов](design/qa/resource-rail-arrival-252.md) сохраняет расположение кнопок и отметок при ответе инвентаря. «Ручные счётчики» доступны из меню панели. [Закреплённые команды «Персонажа»](design/qa/sticky-character-252.md) и [касания соседних ресурсов](design/qa/strixhaven-resource-press-2247-252.md#касания-ресурсов) проверены в двух браузерах. Следом физическая приёмка на Xiaomi Pad 6.
+**Последнее по [#252](https://github.com/garrimajo5/skaz/issues/252).** В 02bf57a2 [команды панели](design/qa/resource-toggle-row-252.md) сохраняют положение при переключении пустых ресурсов. [Поздняя сводка зарядов](design/qa/resource-rail-arrival-252.md) появляется после отметок. [Закреплённые команды «Персонажа»](design/qa/sticky-character-252.md) и [касания соседних ресурсов](design/qa/strixhaven-resource-press-2247-252.md#касания-ресурсов) подтверждены в двух браузерах. Следом физическая приёмка Xiaomi Pad 6.
 
 **Последнее по [#2247](https://github.com/garrimajo5/skaz/issues/2247).** В 22b731d5 выпущены [подписи восстановления у заклинаний черт](design/qa/feat-recovery-labels-2247.md). [Реестр 52 ресурсов](design/qa/feat-resource-matrix-2247.md) включает стабильные ID, максимумы и условия. Следующие критерии — приёмка владельцем и проверка Xiaomi Pad 6. Эффекты с учётом цели или партии предметов описаны в [сверке](https://github.com/garrimajo5/skaz/issues/2247#issuecomment-7847104220).
 
