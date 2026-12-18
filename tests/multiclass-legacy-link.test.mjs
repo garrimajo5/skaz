@@ -408,6 +408,33 @@ test('raising a recorded class uses the class step and retroactive Constitution,
  assert.throws(()=>view.raiseMulticlass(command),{status:409});
 });
 
+test('a reviewed feat, a same-name manual balance and biography survive the combined v17 transfer',t=>{
+ const {store,view}=preparedMulticlass(t);
+ const lucky='legacy:2014:mechanic:feat-lucky';
+ const manual={id:'manual-luck-points',name:'Очки удачи',current:2,max:3};
+ const text='Вымышленный герой описал дорогу через долину.';
+ const {characterSheet,context:{characterId}}=view.read();
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...characterSheet,counters:[...characterSheet.counters,manual]}}));
+ view.saveCharacterBiography(mutation(view,{characterId,field:'backstory',value:text}));
+ const pack=JSON.parse(readFileSync(new URL('../catalog/legacy-2014-phb-feats-first.json',import.meta.url),'utf8'));
+ store.catalog.importEntries(pack,{apply:true,withBundledLinks:true});
+ const command=raiseRequest(view,{choice:{kind:'feat',feat:{catalogId:lucky}}});
+ const saved=view.raiseMulticlass(command);
+ assert.equal(view.raiseMulticlass(command).replayed,true);
+ assert.deepEqual(view.read().characterSheet.counters,saved.characterSheet.counters);
+ assert.deepEqual(saved.characterSheet.counters.find(counter=>counter.id===manual.id),manual);
+ assert.deepEqual(saved.classFeats,[{classId:'artificer',classLevel:4,catalogId:lucky,name:'Везунчик',agreedWithGm:false}]);
+ const exported=view.exportActive('with-multiclass');
+ assert.equal(exported.game.schemaVersion,17);
+ assert.deepEqual(exported.classGraph.feats,[{eventKey:command.mutationId,origin:{catalogId:lucky,agreedWithGm:false}}]);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file:exported}));
+ assert.notEqual(restored.context.characterId,characterId);
+ assert.deepEqual(restored.characterBiography,{backstory:text});
+ assert.deepEqual(restored.classFeats,saved.classFeats);
+ assert.deepEqual(restored.characterSheet.counters,saved.characterSheet.counters);
+ assert.deepEqual(view.exportActive('with-multiclass').classGraph.feats,exported.classGraph.feats);
+});
+
 test('protected raise rejects unauthorized or stale commands and rolls back a late receipt failure',async t=>{
  const {store,view,db,hero,context,after}=preparedMulticlass(t);
  const tokens=new Map([[player,randomUUID().replaceAll('-','').repeat(2)],[other,randomUUID().replaceAll('-','').repeat(2)]]);

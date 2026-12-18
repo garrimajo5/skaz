@@ -100,7 +100,10 @@ el('p','Подтверждается прежний покровитель Ис�
  }
  const featChargeLabels={
   'luck-points':'Очки удачи',
-  'telepathic-detect-thoughts':'Обнаружение мыслей без ячейки',
+  'telepathic-detect-thoughts':'Обнаружение мыслей',
+  'wood-elf-longstrider':'Скороход',
+  'wood-elf-pass-without-trace':'Бесследное передвижение',
+  'fade-away-invisibility':'Невидимость от Исчезновения',
   'second-chance-reroll':'Переброс атаки',
   'chromatic-dragon-infusion':'Цветная инфузия',
   'chromatic-dragon-resistance':'Мгновенное сопротивление',
@@ -121,7 +124,8 @@ el('p','Подтверждается прежний покровитель Ис�
    const maximum=[count,basis].filter(Boolean).join(' ');
    if(!maximum)return [];
    const recovery=list.format(rule.recovery.map(event=>featRecoveryLabels[event]));
-   return [featChargeLabels[rule.resourceId]+' · запас '+maximum+'. Восстановление после '+recovery+'.'];
+   const name=featChargeLabels[rule.resourceId]+(rule.spellId?' без ячейки':'');
+   return [name+' · запас '+maximum+'. Восстановление после '+recovery+'.'];
   });
  }
  function renderFeatNotices(parent,{requirement,warnings=[]}){

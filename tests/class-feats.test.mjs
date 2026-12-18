@@ -406,7 +406,12 @@ test('both advancement plans use checked feat limits and separate the sources wi
   const id=name=>'legacy:2014:mechanic:feat-'+name;
   const expected={
     [id('lucky')]:[{resourceId:'luck-points',maximum:3,recovery:['long-rest']}],
-    [id('telepathic')]:[{resourceId:'telepathic-detect-thoughts',maximum:1,recovery:['long-rest']}],
+    [id('telepathic')]:[{resourceId:'telepathic-detect-thoughts',spellId:'srd51:2014:spell:detect-thoughts',maximum:1,recovery:['long-rest']}],
+    [id('wood-elf-magic')]:[
+      {resourceId:'wood-elf-longstrider',spellId:'srd51:2014:spell:longstrider',maximum:1,recovery:['long-rest']},
+      {resourceId:'wood-elf-pass-without-trace',spellId:'srd51:2014:spell:pass-without-trace',maximum:1,recovery:['long-rest']},
+    ],
+    [id('fade-away')]:[{resourceId:'fade-away-invisibility',maximum:1,recovery:['short-rest','long-rest']}],
     [id('second-chance')]:[{resourceId:'second-chance-reroll',maximum:1,recovery:['short-rest','long-rest','initiative']}],
     [id('gift-of-chromatic-dragon')]:[
       {resourceId:'chromatic-dragon-infusion',maximum:1,recovery:['long-rest']},

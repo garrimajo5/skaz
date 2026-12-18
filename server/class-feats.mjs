@@ -91,7 +91,14 @@ const featChargeRules = new Map([
     {resourceId:'luck-points', maximum:3, recovery:['long-rest']},
   ]],
   [featId('telepathic'), [
-    {resourceId:'telepathic-detect-thoughts', maximum:1, recovery:['long-rest']},
+    {resourceId:'telepathic-detect-thoughts', spellId:'srd51:2014:spell:detect-thoughts', maximum:1, recovery:['long-rest']},
+  ]],
+  [featId('wood-elf-magic'), [
+    {resourceId:'wood-elf-longstrider', spellId:'srd51:2014:spell:longstrider', maximum:1, recovery:['long-rest']},
+    {resourceId:'wood-elf-pass-without-trace', spellId:'srd51:2014:spell:pass-without-trace', maximum:1, recovery:['long-rest']},
+  ]],
+  [featId('fade-away'), [
+    {resourceId:'fade-away-invisibility', maximum:1, recovery:['short-rest','long-rest']},
   ]],
   [featId('second-chance'), [
     {resourceId:'second-chance-reroll', maximum:1, recovery:['short-rest','long-rest','initiative']},
@@ -130,8 +137,9 @@ function projectFeatOptions(current, lookup, characterLevelAfter) {
       if (loggedIds.has(entry.id)) {
         warnings.push({code:entry.id===elementalAdeptId?'feat-repeat-damage-type':'feat-already-recorded'});
       }
-      const chargeRules = featChargeRules.get(entry.id)?.map(({resourceId,maximum,recovery})=>({
+      const chargeRules = featChargeRules.get(entry.id)?.map(({resourceId,spellId,maximum,recovery})=>({
         resourceId,
+        ...(spellId?{spellId}:{}),
         maximum:maximum==='proficiency-bonus'?ProfileRules.proficiency(characterLevelAfter):maximum,
         ...(maximum==='proficiency-bonus'?{maximumBasis:maximum}:{}),
         recovery:[...recovery],

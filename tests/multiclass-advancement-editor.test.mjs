@@ -1497,6 +1497,10 @@ test('the multiclass picker presents the checked charge rule only for the chosen
    {resourceId:'chromatic-dragon-infusion',maximum:1,recovery:['long-rest']},
    {resourceId:'chromatic-dragon-resistance',maximum:4,maximumBasis:'proficiency-bonus',recovery:['long-rest']},
   ]},
+  {id:'wood-elf-magic',name:{ru:'Магия лесных эльфов'},warnings:[],chargeRules:[
+   {resourceId:'wood-elf-longstrider',spellId:'srd51:2014:spell:longstrider',maximum:1,recovery:['long-rest']},
+   {resourceId:'wood-elf-pass-without-trace',spellId:'srd51:2014:spell:pass-without-trace',maximum:1,recovery:['long-rest']},
+  ]},
   {id:'alert',name:{ru:'Бдительный',en:'Alert'},warnings:[]},
  ]};
  q.mount(q.root,{info:entryShape,transport:{multiclassPlan:async()=>({plan:choice})},onStep(){},isCurrent:()=>true});
@@ -1516,8 +1520,12 @@ test('the multiclass picker presents the checked charge rule only for the chosen
  assert.equal(summary(),false);
  assert.ok(resources().includes('Цветная инфузия · запас 1. Восстановление после длительного отдыха.'));
  assert.ok(resources().includes('Мгновенное сопротивление · запас 4 по бонусу мастерства. Восстановление после длительного отдыха.'));
- select('Черта','alert');
+ select('Черта','wood-elf-magic');
+ assert.ok(resources().includes('Скороход без ячейки · запас 1. Восстановление после длительного отдыха.'));
+ assert.ok(resources().includes('Бесследное передвижение без ячейки · запас 1. Восстановление после длительного отдыха.'));
  assert.ok(resources().every(text=>!text.includes('Цветная инфузия')));
+ select('Черта','alert');
+ assert.ok(resources().every(text=>!text.includes('Скороход')));
  assert.equal(summary(),false);
  select('Что получить','manual-feat');
  assert.equal(summary(),false);
