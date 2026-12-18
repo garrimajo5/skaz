@@ -33,10 +33,10 @@ const sheet={ruleset:'5e-2014',ancestry:'',className:'fighter',subclass:'',level
 const feat={name:'Страж мостов',agreedWithGm:true};
 const mutation=(view,fields)=>({mutationId:randomUUID(),expectedRevision:view.read().revision,...fields});
 
-function configure(t,{legacy=true,withSubclass=false,legacyFeat=feat,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false}={}) {
+function configure(t,{legacy=true,withSubclass=false,legacyFeat=feat,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false}={}) {
  const folder=mkdtempSync(join(tmpdir(),'skaz-multiclass-link-'));
  const filename=join(folder,'legacy.sqlite'), backupFile=join(folder,'restored.sqlite');
- const store=openStore(filename,{...options,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites}),db=new DatabaseSync(filename);
+ const store=openStore(filename,{...options,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites,secondChanceCounterWrites}),db=new DatabaseSync(filename);
  db.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL');
  const after=[];
  t.after(async()=>{
@@ -335,8 +335,8 @@ test('portable graph cannot discard an anchored class or replace a confirmed his
  assert.deepEqual(forecast.plan.spellcasting.before.shared.slots,Array(9).fill(0));
 });
 
-function preparedMulticlass(t,{nearMaximum=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false}={}) {
- const fixture=configure(t,{legacy:false,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites});
+function preparedMulticlass(t,{nearMaximum=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false}={}) {
+ const fixture=configure(t,{legacy:false,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites,secondChanceCounterWrites});
  const {view,context}=fixture;
  const wizard=nearMaximum?17:6,artificer=3,level=wizard+artificer;
  const stats={...templateStats,abilities:{...templateStats.abilities,str:12,con:15,int:17},armorClass:0};
@@ -493,6 +493,44 @@ test('linking an ordinary acquisition preserves one feat counter and its spent b
  const restored=view.importActive(mutation(view,{destination:'new-campaign',file:pack}));
  assert.deepEqual(restored.classFeats,linked.classFeats);
  assert.deepEqual(restored.characterSheet.counters,linked.characterSheet.counters);
+});
+
+test('native Second Chance checks the active session and writer and recovers after v17 transfer',t=>{
+ const {store,view,filename}=preparedMulticlass(t,{secondChanceCounterWrites:true});
+ const catalogId='legacy:2014:mechanic:feat-second-chance';
+ const pack=JSON.parse(readFileSync(new URL('../catalog/legacy-2014-xgte-feats.json',import.meta.url),'utf8'));
+ store.catalog.importEntries(pack,{apply:true,withBundledLinks:true});
+ const acquired=view.raiseMulticlass(raiseRequest(view,{choice:{kind:'feat',feat:{catalogId,agreedWithGm:true}}}));
+ const charge=acquired.classFeats[0].chargeCounterId;
+ const spend=()=>view.changeCharacterCounter(mutation(view,{characterId:view.read().context.characterId,counterId:charge,delta:-1}));
+ const remaining=target=>target.read().characterSheet.counters.find(row=>row.id===charge).current;
+ spend();
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.game.schemaVersion,17);
+ const imported=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ const {characterId,sessionId}=imported.context;
+ const ticket=mutation(view,{characterId,sessionId});
+ const readOnly=store.forUser(player,windowName);
+ assert.throws(()=>readOnly.confirmProfileInitiative(ticket),{status:403});
+ assert.throws(()=>view.confirmProfileInitiative({...ticket,sessionId:acquired.context.sessionId}),{status:409});
+ assert.throws(()=>view.confirmProfileInitiative({...ticket,characterId:acquired.context.characterId}),{status:409});
+ assert.equal(remaining(view),0);
+ const reader=openStore(filename,options);
+ try{
+  const compatible=reader.forUser(player,windowName,{write:true});
+  assert.equal(compatible.read().advancementSecondChanceCounterWritesEnabled,undefined);
+  assert.equal(compatible.read().featInitiativeRecoveryAvailable,true);
+  assert.deepEqual(compatible.confirmProfileInitiative(ticket).state,imported.state);
+  assert.equal(remaining(compatible),1);
+  assert.equal(view.confirmProfileInitiative(ticket).replayed,true);
+  spend();
+  const rest=kind=>mutation(view,{version:1,characterId,rest:kind});
+  view.restMulticlass(rest('short-rest'));
+  assert.equal(remaining(view),1);
+  spend();
+  view.restMulticlass(rest('long-rest'));
+  assert.equal(remaining(view),1);
+ }finally{reader.close();}
 });
 
 test('native Fade Away preserves an expended balance and both rest paths after transfer',t=>{

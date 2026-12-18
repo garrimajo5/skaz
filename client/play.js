@@ -319,6 +319,39 @@ const SkazPlay = (()=>{
    SkazPlayPresentation.refreshBattleControls(round,turn.remaining);
   };
  }
+ function setBattleRound(current,round){
+  const previous=current.round;
+  current.round=round;
+  for(const turn of current.turns||[])turn.remaining={...turn.maximum};
+  saveBattle();
+  SkazPlayPresentation.refreshBattleControls(round,selectedTurn(current).remaining);
+  if(Boolean(previous)!==Boolean(round)){
+   document.getElementById(round?'play-next-round':'play-battle-toggle')?.focus({preventScroll:true});
+  }
+ }
+
+ function confirmInitiative(current,button){
+  const route=typeof routeVersion==='number'?routeVersion:null,key=SkazStorage.snapshotKey();
+  modal('<section id="play-initiative-dialog" data-close-on-route-change><h2>Бросок инициативы</h2>'+
+   '<p>Если герой уже бросил инициативу для этого боя, отметь бросок. Это восстановит «Второй шанс».</p>'+
+   '<div class="dialog-actions"><button type="button" id="play-start-without-initiative">Начать без отметки</button>'+
+   '<button type="button" id="play-start-with-initiative" class="primary">Инициатива брошена</button></div></section>',
+   {focusReturn:button,revealFocusOnResize:true});
+  const dialog=document.getElementById('play-initiative-dialog');
+  const start=async confirmed=>{
+   if(!actionFormVisible('play-initiative-dialog',dialog,route)||battleState()!==current||current.round||
+      key!==SkazStorage.snapshotKey()||current.selected)return;
+   if(confirmed&&!canChange())return;
+   closeModal();
+   setBattleRound(current,1);
+   if(!confirmed)return;
+   try{await SkazStorage.confirmProfileInitiative();toast('Второй шанс восстановлен');}
+   catch(error){toast('Инициатива не сохранена. '+error.message);}
+  };
+  document.getElementById('play-start-without-initiative').onclick=()=>start(false);
+  document.getElementById('play-start-with-initiative').onclick=()=>start(true);
+ }
+
  function battleClick(button){
   if(button.dataset.playTurnCounter){
    editTurnCounter(button.dataset.playTurnCounter,button);
@@ -327,16 +360,11 @@ const SkazPlay = (()=>{
   if(['play-battle-toggle','play-next-round','play-battle-end'].includes(button.id)){
    const current=battleState();
    const previous=current.round;
-   if(button.id==='play-battle-toggle'&&!previous)current.round=1;
-   else if(button.id==='play-next-round'&&previous>0&&previous<9999)current.round++;
-   else if(button.id==='play-battle-end'&&previous>0)current.round=0;
-   else return true;
-   for(const turn of current.turns||[])turn.remaining={...turn.maximum};
-   saveBattle();
-   SkazPlayPresentation.refreshBattleControls(current.round,selectedTurn(current).remaining);
-   if(Boolean(previous)!==Boolean(current.round)){
-    document.getElementById(current.round?'play-next-round':'play-battle-toggle')?.focus({preventScroll:true});
-   }
+   if(button.id==='play-battle-toggle'&&!previous){
+    if(!current.selected&&SkazStorage.featInitiativeRecoveryAvailable?.()&&SkazStorage.editable())confirmInitiative(current,button);
+    else setBattleRound(current,1);
+   }else if(button.id==='play-next-round'&&previous>0&&previous<9999)setBattleRound(current,previous+1);
+   else if(button.id==='play-battle-end'&&previous>0)setBattleRound(current,0);
    return true;
   }
   if(button.id==='play-summons'){

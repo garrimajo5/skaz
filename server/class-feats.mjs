@@ -91,6 +91,7 @@ export function advancementFeats(ledger,graph) {
 const featId = name => 'legacy:2014:mechanic:feat-' + name;
 const elementalAdeptId = featId('elemental-adept');
 const luckyFeatId = featId('lucky');
+const secondChanceFeatId = featId('second-chance');
 const fadeAwayFeatId = featId('fade-away');
 const woodElfMagicFeatId = featId('wood-elf-magic');
 const telepathicFeatId = featId('telepathic');
@@ -111,7 +112,7 @@ const featChargeRules = new Map([
   [fadeAwayFeatId, [
     {resourceId:'fade-away-invisibility', maximum:1, recovery:['short-rest','long-rest']},
   ]],
-  [featId('second-chance'), [
+  [secondChanceFeatId, [
     {resourceId:'second-chance-reroll', maximum:1, recovery:['short-rest','long-rest','initiative']},
   ]],
   [chromaticDragonFeatId, [
@@ -120,6 +121,9 @@ const featChargeRules = new Map([
   ]],
 ]);
 const managedFeatCounters = new Map([
+  [secondChanceFeatId, {writeFlag:'advancementSecondChanceCounterWritesEnabled',counters:{
+    'second-chance-reroll':{prefix:'feat-second-chance-',name:'Второй шанс'},
+  }}],
   [chromaticDragonFeatId, {writeFlag:'advancementChromaticDragonCounterWritesEnabled',counters:{
     'chromatic-dragon-infusion':{prefix:'feat-chromatic-dragon-infusion-',name:'Цветная инфузия'},
     'chromatic-dragon-resistance':{prefix:'feat-chromatic-dragon-resistance-',name:'Мгновенное сопротивление'},
