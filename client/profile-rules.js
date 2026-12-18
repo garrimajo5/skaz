@@ -65,7 +65,7 @@ const SkazProfileRules = (() => {
     return result;
   }
   function requiresV15(profile) {
-    return Boolean(profile.sheet?.cartomancer||profile.sheet?.touchedSpells) || warnings(profile).length > 0 || ['stats','sheet'].some(key => profile[key] && Object.hasOwn(profile[key], 'ruleAcknowledgements'));
+    return Boolean(profile.sheet?.cartomancer||profile.sheet?.touchedSpells||profile.sheet?.initiateSpells) || warnings(profile).length > 0 || ['stats','sheet'].some(key => profile[key] && Object.hasOwn(profile[key], 'ruleAcknowledgements'));
   }
   function proficiency(level) {
     return Number.isSafeInteger(level) && level >= 1 && level <= 20 ? 2 + Math.floor((level - 1) / 4) : null;
@@ -109,7 +109,7 @@ const SkazProfileRules = (() => {
   }
   function featSpellWarnings(level,schools,spell) {
     if(!spell)return ['unavailable'];
-    return [ ...(spell.level!==level?['level']:[]), ...(!schools.includes(spell.school)?['school']:[]) ];
+    return [ ...(spell.level!==level?['level']:[]), ...(schools&&!schools.includes(spell.school)?['school']:[]) ];
   }
   const adeptSpellWarnings=(schools,spell)=>featSpellWarnings(2,schools,spell);
   function counterNeedsRecovery(counter) {

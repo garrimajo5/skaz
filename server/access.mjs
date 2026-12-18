@@ -197,7 +197,7 @@ export function createUserReader(db, access, userId, clientViewId, createView, g
   result.permissions=()=>read(()=>permissions(access.membership(userId,active().campaignId),false));
   for (const method of ['read','context','proposals','places','quests','spellbook','inventory']) result[method]=()=>read(()=>view[method]());
   result.inventory=()=>read(()=>({...view.inventory(),undo:null}));
-  for(const method of ['multiclassPlan','multiclassCastPlan','multiclassRestPlan','multiclassArmorPlan','cartomancerPreview']) {
+  for(const method of ['multiclassPlan','multiclassCastPlan','multiclassRestPlan','multiclassArmorPlan','cartomancerPreview','initiateSpellPreview']) {
     if(typeof view[method]==='function')result[method]=request=>read(()=>view[method](request));
   }
   result.members=Object.freeze({list:()=>read(()=>access.management.list(userId,active().campaignId)),change:disabled});
@@ -220,7 +220,7 @@ export function createUserReader(db, access, userId, clientViewId, createView, g
   for (const method of ['search','coverage','spellInventory','creatureInventory','lookup']) result.catalog[method]=(...args)=>read(()=>catalog[method](...args));
   for (const method of ['importEntries','reviewedImport','previewBundled','installBundled']) result.catalog[method]=disabled;
   // Never leak a raw store method by spreading it into a scoped capability.
-  for (const method of ['bindClassResources','advanceCharacter','undoResource','changeResource','update','restProfile','shortRestProfile','confirmProfileInitiative','createCampaign','selectContext','startSession','createCharacter','importActive','createProposal','decideProposal','savePlace','saveQuest','saveCampaignPerson','setSpell','saveCharacterStats','saveCharacterBiography','saveCharacterSheet','configureRuneShaper','configureHighSorcery','configureAdeptSpell','configureTouchedSpell','changeCartomancer','changeCharacterCounter','changeCharges','addInventory','removeInventory','undoInventory','history','backup','close','forView','forUser']) result[method]=disabled;
+  for (const method of ['bindClassResources','advanceCharacter','undoResource','changeResource','update','restProfile','shortRestProfile','confirmProfileInitiative','createCampaign','selectContext','startSession','createCharacter','importActive','createProposal','decideProposal','savePlace','saveQuest','saveCampaignPerson','setSpell','saveCharacterStats','saveCharacterBiography','saveCharacterSheet','configureRuneShaper','configureHighSorcery','configureAdeptSpell','configureTouchedSpell','configureInitiateSpell','changeCartomancer','changeCharacterCounter','changeCharges','addInventory','removeInventory','undoInventory','history','backup','close','forView','forUser']) result[method]=disabled;
   return Object.freeze({...result,catalog:Object.freeze(result.catalog)});
 }
 
@@ -279,14 +279,14 @@ export function createUserWriter(db, access, userId, clientViewId, createView, g
       db.exec('COMMIT');return inventory;
     } catch(error) {db.exec('ROLLBACK');throw error;}
   };
-  const methods=['bindClassResources','advanceCharacter','undoResource','changeResource','update','restProfile','shortRestProfile','confirmProfileInitiative','createCampaign','selectContext','startSession','createCharacter','importActive','createProposal','decideProposal','savePlace','saveQuest','saveCampaignPerson','setSpell','saveCharacterStats','saveCharacterBiography','saveCharacterSheet','configureRuneShaper','configureHighSorcery','configureAdeptSpell','configureTouchedSpell','changeCartomancer','changeCharacterCounter','changeCharges','addInventory','removeInventory','undoInventory'];
+  const methods=['bindClassResources','advanceCharacter','undoResource','changeResource','update','restProfile','shortRestProfile','confirmProfileInitiative','createCampaign','selectContext','startSession','createCharacter','importActive','createProposal','decideProposal','savePlace','saveQuest','saveCampaignPerson','setSpell','saveCharacterStats','saveCharacterBiography','saveCharacterSheet','configureRuneShaper','configureHighSorcery','configureAdeptSpell','configureTouchedSpell','configureInitiateSpell','changeCartomancer','changeCharacterCounter','changeCharges','addInventory','removeInventory','undoInventory'];
   methods.push(...multiclassMethods.filter(method=>Object.hasOwn(reader,method)));
   for (const method of methods) result[method]=request=>{
     const mutationView=createView(viewId,()=>{},event=>{
       // Revocation is checked inside BEGIN IMMEDIATE, not merely at dispatch.
       if (event.phase !== 'after') {
         const selected=current();
-        if((multiclassMethods.includes(method)||method==='saveCharacterBiography'||method==='configureRuneShaper'||method==='configureHighSorcery'||method==='configureAdeptSpell'||method==='configureTouchedSpell'||method==='changeCartomancer'||method==='restProfile'||method==='shortRestProfile'||method==='confirmProfileInitiative')&&selected.characterId!==request?.characterId) {
+        if((multiclassMethods.includes(method)||method==='saveCharacterBiography'||method==='configureRuneShaper'||method==='configureHighSorcery'||method==='configureAdeptSpell'||method==='configureTouchedSpell'||method==='configureInitiateSpell'||method==='changeCartomancer'||method==='restProfile'||method==='shortRestProfile'||method==='confirmProfileInitiative')&&selected.characterId!==request?.characterId) {
           throw new AppError(409,'Выбран другой персонаж');
         }
         if(method==='confirmProfileInitiative'&&selected.sessionId!==request?.sessionId) {

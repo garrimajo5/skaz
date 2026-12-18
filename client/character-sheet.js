@@ -144,7 +144,7 @@ function validateCasting(value){
   const context=esc(SkazStorage.snapshotKey()),allowed=SkazStorage.canResource?.()??SkazStorage.editable();
   const counters=slotsOnly?sheet.counters.filter(c=>SkazStorage.isSpellSlotCounter?.(c.id)):sheet.counters;
   const unlimited=slotsOnly?[]:SkazStorage.unlimitedResources?.()||[];
-  const spellNames=new Map((SkazStorage.touchedSpells?.()??[]).filter(row=>row.counterId&&row.choice?.name)
+  const spellNames=new Map([...(SkazStorage.touchedSpells?.()??[]),...(SkazStorage.initiateSpells?.()??[])].filter(row=>row.counterId&&row.choice?.name)
     .map(row=>[row.counterId,row.choice.name]));
   return unlimited.map(r=>'<div class="resource-group" data-resource-key="unlimited:'+esc(r.resourceId)+'"><strong>'+esc(r.name)+' <span aria-label="Неограниченно">∞</span></strong><small>Число применений не ограничено. Эффекты учитываются вручную.</small></div>').join('')
    +counters.map(c=>tracker({key:c.id,name:c.name,label:'Ресурс '+(spellNames.get(c.id)??c.name),spellName:spellNames.get(c.id),current:c.current,max:c.max,
