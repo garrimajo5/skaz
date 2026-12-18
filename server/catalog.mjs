@@ -304,6 +304,13 @@ export function reviewedCatalogClosure(root, lookup) {
 
 const rabbitHopClarificationId = 'legacy:2014:mechanic:witchlight-rabbit-hop-sage-advice';
 const creatureTypeClarificationId = 'legacy:2014:mechanic:creature-type-and-spell-targets';
+// These references are shown at read time after both published cards are verified.
+const combiningEffectsId = 'legacy:2014:mechanic:combining-magical-effects';
+const reviewedRuleLinks = new Map([
+  ['srd51:2014:spell:aid', combiningEffectsId],
+  ['srd51:2014:spell:heroes-feast', combiningEffectsId],
+  ['srd51:2014:spell:false-life', 'srd51:2014:mechanic:temporary-hit-points'],
+]);
 const reviewedBacklinks = new Map([
   ['legacy:2014:mechanic:motm-harengon', rabbitHopClarificationId],
   ['srd51:2014:spell:jump', rabbitHopClarificationId],
@@ -816,12 +823,14 @@ export function createCatalog(db, { visible, preferred } = {}) {
     return {...importRecords(bundle,{apply:true,upgrades}),version};
   }
   function reviewedRelated(entry) {
-    const referenceId=reviewedBacklinks.get(entry.id);
+    const ruleId=reviewedRuleLinks.get(entry.id);
+    const referenceId=ruleId??reviewedBacklinks.get(entry.id);
     if (!referenceId || entry.links.includes(referenceId) || !isReviewedCatalogEntry(entry)) return null;
     const row=db.prepare('SELECT entry_json FROM catalog_entries WHERE id=?').get(referenceId);
     if (!row) return null;
     const clarification=JSON.parse(row.entry_json);
-    return canRead(clarification) && isReviewedCatalogEntry(clarification) && clarification.links.includes(entry.id) ? clarification : null;
+    if (!canRead(clarification) || !isReviewedCatalogEntry(clarification)) return null;
+    return ruleId !== undefined || clarification.links.includes(entry.id) ? clarification : null;
   }
   function withRelatedHints(result) {
     const relatedHints=result.entries.filter(reviewedRelated).map(({id})=>id);

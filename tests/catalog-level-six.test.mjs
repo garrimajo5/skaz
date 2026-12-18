@@ -46,7 +46,7 @@ test('Heroes’ Feast displays the PHB 2014 limit first and can roll back withou
   const catalog = createCatalog(database);
   const id = 'srd51:2014:spell:heroes-feast';
   const [previous] = validateCatalog(read('history/2026-12-10/heroes-feast-phb-errata-prior.json'));
-  const current = validateCatalog(read('history/2026-12-18/hit-point-spell-links-prior.json')).find(card => card.id === id);
+  const current = validateCatalog(pack).find(card => card.id === id);
   const scope = new URLSearchParams({ id });
   const { bundle } = bundledCatalog();
   catalog.importEntries({ schemaVersion: 1, entries: bundle.entries.map(card => card.id === id ? previous : card) }, { apply: true });

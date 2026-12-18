@@ -5196,7 +5196,7 @@
     },
     {
       "id": "srd51:2014:spell:aid",
-      "contentSha256": "5791582065077653d7053fa8e7b6bc8ae7731a0f8fbd5d1927928f925e7dc082",
+      "contentSha256": "a403a0f222ce5a40ee86c8f82d44346a86ce7770a44ed63c77836a7c8744ad3d",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -8100,7 +8100,7 @@
     },
     {
       "id": "srd51:2014:spell:false-life",
-      "contentSha256": "3f01ac3fa2f87740d377425277900de29cd8bf170b599ffb0de8a9b1ec774e8c",
+      "contentSha256": "fdb66f52d2c7c352b749b8dc51db94ea200f10dd0621aea040258cd635babf9e",
       "status": "accepted",
       "version": 1,
       "crop": {
@@ -20112,7 +20112,7 @@
     },
     {
       "id": "srd51:2014:spell:heroes-feast",
-      "contentSha256": "8db43c0f489ec1b93e4a52422189942102fd3c6a0aeb7923a9af661818723db2",
+      "contentSha256": "f934c2b63ccded8a3f3e2b0dc2f5aa6b22471e7e1e59a7f2a0ddfa498a05cdef",
       "status": "accepted",
       "version": 1,
       "crop": {

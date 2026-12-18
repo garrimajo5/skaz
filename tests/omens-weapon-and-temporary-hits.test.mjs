@@ -14,8 +14,6 @@ const baseline = JSON.parse(readFileSync(new URL('../catalog/history/2026-11-28/
 const previous = new Map(validateCatalog(baseline).filter(card => ids.includes(card.id)).map(card => [card.id, card]));
 const { bundle } = bundledCatalog();
 const current = new Map(validateCatalog(bundle).filter(card => ids.includes(card.id)).map(card => [card.id, card]));
-// This historical release still applies and rolls back its original reviewed version.
-current.set(second, validateCatalog(JSON.parse(readFileSync(new URL('../catalog/history/2026-12-18/hit-point-spell-links-prior.json', import.meta.url), 'utf8'))).find(card => card.id === second));
 
 function fixture(t) {
   const database = new DatabaseSync(':memory:');

@@ -524,7 +524,7 @@
   {
     "id": "srd51:2014:spell:aid",
     "fromSha256": "65a39597d36141ab9a523503e5d8c9697f3d57b81e6750ae51a368e6fd945fd5",
-    "toSha256": "e6f54edd6cc7dc8e48116e44839534cbba398b8b06faba9bbc01ddb80c1ddd3d",
+    "toSha256": "30334ad860b629cd8f55c73633689f94a42f58b8cef68c5eb46ae2732ae8ba3c",
     "reason": "Разделяет лечение, прибавку к максимуму и временные хиты."
   },
   {
@@ -1316,7 +1316,7 @@
   {
     "id": "srd51:2014:spell:false-life",
     "fromSha256": "bbfceb325286efc08da1ffd13345ea57bd26a963f72d0e0824c48d72752e8c74",
-    "toSha256": "6a1f429aecbfd3331ef103737b120690686bcee67d2c33b8f9afb27ae96c663a",
+    "toSha256": "8bf6712e0cf019e04451ea559dd04aee7d50d099123f251febded9cb55ba4694",
     "reason": "Показывает действие временных хитов, выбор запаса и усиление."
   },
   {
@@ -1592,7 +1592,7 @@
   {
     "id": "srd51:2014:spell:heroes-feast",
     "fromSha256": "208198a15add61a75a3d3978e4ba50bcb0f886919bbfa21257d6a776dd4af9a5",
-    "toSha256": "71b2d3ce21ea58d2a8f1730f796aeafbce946748ab3601dcf3ea50d224c056a4",
+    "toSha256": "f934c2b63ccded8a3f3e2b0dc2f5aa6b22471e7e1e59a7f2a0ddfa498a05cdef",
     "reason": "WotC PHB 2014 errata: up to twelve participants total; retain the distinct SRD 5.1 wording"
   },
   {
@@ -1762,23 +1762,5 @@
     "fromSha256": "21fc4a86478216d304e06adfbbbfef460c381f241dfedb558c7421ebc7e22745",
     "toSha256": "fc1e432a3ee49a0e5abbeb68c0c16478cd3273e38e95f72363afd7cbd9186eb3",
     "reason": "Удушье снижает хиты до 0 и переводит существо в состояние умирания. До восстановления дыхания хиты нельзя восстановить, а существо нельзя стабилизировать (SRD 5.1, с. 86)."
-  },
-  {
-    "id": "srd51:2014:spell:aid",
-    "fromSha256": "30334ad860b629cd8f55c73633689f94a42f58b8cef68c5eb46ae2732ae8ba3c",
-    "toSha256": "e6f54edd6cc7dc8e48116e44839534cbba398b8b06faba9bbc01ddb80c1ddd3d",
-    "reason": "Связывает карточку с действующей справкой СКАЗ по правилам 2014."
-  },
-  {
-    "id": "srd51:2014:spell:false-life",
-    "fromSha256": "8bf6712e0cf019e04451ea559dd04aee7d50d099123f251febded9cb55ba4694",
-    "toSha256": "6a1f429aecbfd3331ef103737b120690686bcee67d2c33b8f9afb27ae96c663a",
-    "reason": "Связывает карточку с действующей справкой СКАЗ по правилам 2014."
-  },
-  {
-    "id": "srd51:2014:spell:heroes-feast",
-    "fromSha256": "f934c2b63ccded8a3f3e2b0dc2f5aa6b22471e7e1e59a7f2a0ddfa498a05cdef",
-    "toSha256": "71b2d3ce21ea58d2a8f1730f796aeafbce946748ab3601dcf3ea50d224c056a4",
-    "reason": "Связывает карточку с действующей справкой СКАЗ по правилам 2014."
   }
 ]

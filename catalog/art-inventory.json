@@ -11549,7 +11549,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "5791582065077653d7053fa8e7b6bc8ae7731a0f8fbd5d1927928f925e7dc082"
+    "contentSha256": "a403a0f222ce5a40ee86c8f82d44346a86ce7770a44ed63c77836a7c8744ad3d"
   },
   {
     "id": "srd51:2014:spell:alarm",
@@ -13525,7 +13525,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "3f01ac3fa2f87740d377425277900de29cd8bf170b599ffb0de8a9b1ec774e8c"
+    "contentSha256": "fdb66f52d2c7c352b749b8dc51db94ea200f10dd0621aea040258cd635babf9e"
   },
   {
     "id": "srd51:2014:spell:fear",
@@ -14475,7 +14475,7 @@
       "attribution": "This work includes material taken from the System Reference Document 5.1 (“SRD 5.1”) by Wizards of the Coast LLC and available at https://dnd.wizards.com/resources/systems-reference-document. The SRD 5.1 is licensed under the Creative Commons Attribution 4.0 International License available at https://creativecommons.org/licenses/by/4.0/legalcode.",
       "changes": "Русские названия и краткое изложение подготовлены для СКАЗ; структура данных преобразована из английского SRD. Это не официальный перевод. Полные правила см. в источнике."
     },
-    "contentSha256": "8db43c0f489ec1b93e4a52422189942102fd3c6a0aeb7923a9af661818723db2"
+    "contentSha256": "f934c2b63ccded8a3f3e2b0dc2f5aa6b22471e7e1e59a7f2a0ddfa498a05cdef"
   },
   {
     "id": "srd51:2014:spell:heroism",

@@ -3,79 +3,69 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { bundledCatalog } from '../server/bundled-catalog.mjs';
-import { createCatalog, isKnownBundledUpgrade, validateCatalog } from '../server/catalog.mjs';
-import { updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
+import { createCatalog, isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
 
 const spell = slug => 'srd51:2014:spell:' + slug;
 const combining = 'legacy:2014:mechanic:combining-magical-effects';
 const shield = 'srd51:2014:mechanic:temporary-hit-points';
-const rules = new Map([[spell('aid'), combining], [spell('false-life'), shield], [spell('heroes-feast'), combining]]);
-const readCatalog = file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
-const previous = new Map(validateCatalog(readCatalog('history/2026-12-18/hit-point-spell-links-prior.json'))
-  .map(card => [card.id, card]));
-const { bundle } = bundledCatalog();
-const current = new Map(validateCatalog(bundle).filter(card => rules.has(card.id)).map(card => [card.id, card]));
+const ruleLinks = new Map([[spell('aid'), combining], [spell('heroes-feast'), combining], [spell('false-life'), shield]]);
+const read = file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
+const [combiningRule] = validateCatalog(read('legacy-2014-combining-magical-effects.json'));
+const shieldRule = validateCatalog(read('srd51-damage-and-hits-rules.json')).find(entry => entry.id === shield);
 
 function fixture(t) {
   const database = new DatabaseSync(':memory:');
   t.after(() => database.close());
-  const catalog = createCatalog(database);
-  const entries = bundle.entries.map(card => previous.get(card.id) ?? card);
-  catalog.importEntries({ schemaVersion: 1, entries }, { apply: true });
+  const writer = createCatalog(database);
+  const catalog = createCatalog(database, { visible: isReviewedCatalogEntry });
+  writer.installBundled({ version: writer.previewBundled().version });
   return {
-    catalog,
+    writer, catalog,
+    lookup: (id, view = catalog) => view.lookup(new URLSearchParams({ id })),
+    search: (entry, view = catalog) => view.search(new URLSearchParams({ q: entry.name.en, kind: entry.kind })),
     rows: () => database.prepare('SELECT * FROM catalog_entries ORDER BY id').all(),
-    lookup: id => catalog.lookup(new URLSearchParams({ id, reviewed: '1' })),
-    write: card => database.prepare('UPDATE catalog_entries SET entry_json = ? WHERE id = ?')
-      .run(JSON.stringify(card), card.id),
-    update: mode => updateReviewedSpellClarifications(database, mode, 'hit-point-spell-links'),
+    replace: entry => database.prepare('UPDATE catalog_entries SET entry_json = ? WHERE id = ?')
+      .run(JSON.stringify(entry), entry.id),
   };
 }
 
-test('the spell cards add verified rule links without changing the texts, sources or statistics', () => {
-  const older = [...validateCatalog(readCatalog('history/2026-11-28/bundled-catalog.json')),
-    ...validateCatalog(readCatalog('history/2026-12-10/heroes-feast-phb-errata-prior.json'))];
-  for (const [id, rule] of rules) {
-    const before = previous.get(id);
-    const after = current.get(id);
-    assert.deepEqual(after, { ...before, links: [...before.links, rule].sort() });
-    assert.ok(isKnownBundledUpgrade(before, after));
-    assert.ok(older.some(card => card.id === id && isKnownBundledUpgrade(card, after)), id);
+test('published hit point spells expose the installed reference in search and detail without writing cards', t => {
+  const { writer, lookup, search, rows } = fixture(t);
+  const source = new Map(validateCatalog(bundledCatalog().bundle).filter(entry => ruleLinks.has(entry.id))
+    .map(entry => [entry.id, entry]));
+  for (const id of ruleLinks.keys()) {
+    const entry = source.get(id);
+    assert.deepEqual(lookup(id).entry, entry);
+    assert.ok(!search(entry).relatedHints?.includes(id));
   }
+  writer.importEntries({ schemaVersion: 1, entries: [combiningRule, shieldRule] }, { apply: true, withBundledLinks: true });
+  const published = rows();
+  for (const [id, reference] of ruleLinks) {
+    const entry = source.get(id);
+    const result = lookup(id);
+    assert.deepEqual(result.entry, entry);
+    assert.deepEqual(result.related.map(item => item.id), [...entry.links, reference]);
+    assert.ok(search(entry).relatedHints.includes(id));
+    assert.equal(lookup(reference).entry.kind, 'mechanic');
+  }
+  assert.deepEqual(rows(), published);
 });
 
-test('existing and newly installed catalogs expose the correct rules and exact rollback', t => {
-  const { catalog, rows, lookup, update } = fixture(t);
-  const original = rows();
-  assert.deepEqual(new Set(update('--preview').pending), new Set(rules.keys()));
-  assert.deepEqual(rows(), original);
-  assert.equal(update('--apply').changed, rules.size);
-  assert.equal(update('--apply').changed, 0);
+test('custom versions of either card never gain the reviewed reference', t => {
+  const { writer, lookup, search, replace } = fixture(t);
+  writer.importEntries({ schemaVersion: 1, entries: [combiningRule] }, { apply: true });
+  const id = spell('aid');
+  const canonical = lookup(id).entry;
+  const privateSpell = { ...canonical, text: 'Уточнение мастера для этой игры.' };
+  replace(privateSpell);
+  assert.deepEqual(lookup(id, writer).entry, privateSpell);
+  assert.ok(!lookup(id, writer).related.some(entry => entry.id === combining));
+  assert.ok(!search(privateSpell, writer).relatedHints?.includes(id));
 
-  for (const [id, rule] of rules) {
-    assert.deepEqual(lookup(id).related.map(card => card.id), current.get(id).links);
-    assert.equal(lookup(rule).entry.kind, 'mechanic');
+  replace(canonical);
+  replace({ ...combiningRule, text: 'Личное правило совмещения.' });
+  for (const view of [writer, undefined]) {
+    assert.ok(!lookup(id, view).related.some(entry => entry.id === combining));
+    assert.ok(!search(canonical, view).relatedHints?.includes(id));
   }
-  assert.equal(update('--rollback').changed, rules.size);
-  assert.equal(update('--rollback').changed, 0);
-  assert.deepEqual(rows(), original);
-
-  const preview = catalog.previewBundled();
-  catalog.installBundled({ version: preview.version });
-  for (const [id, rule] of rules) assert.ok(lookup(id).related.some(card => card.id === rule));
-});
-
-test('a personal spell or rule with the same ID leaves every existing row intact', t => {
-  const { lookup, rows, write, update } = fixture(t);
-  const id = spell('false-life');
-  write({ ...previous.get(id), text: 'Решение мастера о временных хитах.' });
-  const withOwnSpell = rows();
-  assert.throws(() => update('--apply'), /Unreviewed version.*false-life/);
-  assert.deepEqual(rows(), withOwnSpell);
-
-  write(previous.get(id));
-  write({ ...lookup(combining).entry, text: 'Наше правило совмещения.' });
-  const withOwnRule = rows();
-  assert.throws(() => update('--apply'), /Unreviewed linked catalog card.*combining-magical-effects/);
-  assert.deepEqual(rows(), withOwnRule);
 });
