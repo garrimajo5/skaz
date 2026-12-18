@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { reviewedFeatReferences } from './catalog.mjs';
+import {runeShaperId,verifyRuneShaper} from './rune-shaper.mjs';
 import { AppError } from './state.mjs';
 import ProfileRules from '../client/profile-rules.js';
 import { resizeManagedResource } from './class-progression.mjs';
@@ -174,7 +175,6 @@ const abilityFeatCounters = [
     {resourceId:'strixhaven-mascot-swap',name:'Обмен местами с талисманом · без ячейки',maximum:1},
   ]],
 ];
-const runeShaperId = featId('rune-shaper');
 const runeShaperCounters = [[runeShaperId,[
   {resourceId:'rune-shaper-comprehend-languages',name:'Понимание языков · Ваятель рун',
     maximum:1,spellId:'srd51:2014:spell:comprehend-languages'},
@@ -475,10 +475,15 @@ export function boundFeatOrigins(ledger,graph) {
   ];
 }
 
+export function runeShaperSource(ledger,graph) {
+  const legacy=ledger?.events.find(row=>row.feat?.catalogId===runeShaperId);
+  if(legacy)return legacy.mutationId;
+  return graph?.feats.find(row=>row.origin.catalogId===runeShaperId)?.eventKey??null;
+}
+
 export function verifyFeatCounters(ledger,graph,sheet,status=422,{legacyOnly=false}={}) {
   const linked=boundFeatOrigins(ledger,graph);
   const manualMaxima=new Set(legacyOnly?[]:sheet?.counters.filter(row=>row.maximumOverridden).map(row=>row.id));
-  if(!linked.length&&!manualMaxima.size)return;
   const ownedIds=new Set([...(ledger?.resources??[]),...(graph?.slotBindings??[])].map(row=>row.counterId));
   const sheetIds=new Set(sheet?.counters.map(row=>row.id));
   const sourceIds=new Set();
@@ -495,6 +500,7 @@ export function verifyFeatCounters(ledger,graph,sheet,status=422,{legacyOnly=fal
       if(rule.maximum===proficiencyBasis)manualMaxima.delete(counterId);
     }
   }
+  if(!legacyOnly)verifyRuneShaper(sheet,runeShaperSource(ledger,graph),ownedIds,status);
   if(manualMaxima.size)fail(status,'Ручной максимум должен принадлежать счётчику черты с расчётом по мастерству.');
 }
 

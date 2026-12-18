@@ -1,4 +1,5 @@
 import {AppError} from './state.mjs';
+import {validateRuneShaper} from './rune-shaper.mjs';
 import Rules from '../client/profile-rules.js';
 const exact=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k));
 const fail=message=>{throw new AppError(422,message);};
@@ -13,19 +14,22 @@ function validateCasting(value){
  return {ability:value.ability,dcOverride:value.dcOverride,attackOverride:value.attackOverride};
 }
 export function validateCharacterSheet(value){
- if(!exact(value,['ruleset','ancestry','className','subclass','level','counters',...(Object.hasOwn(value||{},'spellLearning')?['spellLearning']:[]),...(Object.hasOwn(value||{},'spellcasting')?['spellcasting']:[]),...(Object.hasOwn(value||{},'saveProficiencies')?['saveProficiencies']:[]),...(Object.hasOwn(value||{},'ruleAcknowledgements')?['ruleAcknowledgements']:[])])||value.ruleset!=='5e-2014')fail('Нужен ручной лист D&D 2014');
+ if(!exact(value,['ruleset','ancestry','className','subclass','level','counters',...(Object.hasOwn(value||{},'spellLearning')?['spellLearning']:[]),...(Object.hasOwn(value||{},'spellcasting')?['spellcasting']:[]),...(Object.hasOwn(value||{},'saveProficiencies')?['saveProficiencies']:[]),...(Object.hasOwn(value||{},'ruleAcknowledgements')?['ruleAcknowledgements']:[]),...(Object.hasOwn(value||{},'runeShaper')?['runeShaper']:[])])||value.ruleset!=='5e-2014')fail('Нужен ручной лист D&D 2014');
  if(!Number.isSafeInteger(value.level)||value.level<1)fail('Уровень: положительное безопасное целое число');
- if(!Array.isArray(value.counters)||value.counters.length>20)fail('Не более 20 счётчиков');
+ const counters=validateCounters(value.counters);
+ let ruleAcknowledgements;try{ruleAcknowledgements=Rules.validateAcknowledgements(Object.hasOwn(value,'ruleAcknowledgements')?value.ruleAcknowledgements:[], 'sheet');}catch{fail('Неверное согласование правил');}
+ const reviewed=Rules.reconcile({sheet:{...value,counters,ruleAcknowledgements}}).sheet;
+ return {...(Object.hasOwn(value,'runeShaper')?{runeShaper:validateRuneShaper(value.runeShaper,validateCounters)}:{}),...(Object.hasOwn(value,'ruleAcknowledgements')?{ruleAcknowledgements:reviewed.ruleAcknowledgements}:{}),ruleset:'5e-2014',ancestry:label(value.ancestry,true),className:label(value.className),subclass:label(value.subclass,true),level:value.level,counters,...(Object.hasOwn(value,'spellLearning')?{spellLearning:validateLearning(value.spellLearning)}:{}),...(Object.hasOwn(value,'spellcasting')?{spellcasting:validateCasting(value.spellcasting)}:{}),...(Object.hasOwn(value,'saveProficiencies')?{saveProficiencies:validateSaves(value.saveProficiencies)}:{})};
+}
+function validateCounters(value,{uniqueNames=true}={}){
+ if(!Array.isArray(value)||value.length>20)fail('Не более 20 счётчиков');
  const ids=new Set(),names=new Set();
- const counters=value.counters.map(counter=>{
+ return value.map(counter=>{
   if(!exact(counter,['id','name','current','max',...(counter?.maximumOverridden===true?['maximumOverridden']:[])])||typeof counter.id!=='string'||!/^[a-zA-Z0-9-]{8,80}$/.test(counter.id)||ids.has(counter.id))fail('Неверный или повторный ID счётчика');
-  const name=label(counter.name),key=name.toLocaleLowerCase('ru');if(names.has(key))fail('Названия счётчиков должны различаться');ids.add(counter.id);names.add(key);
+  const name=label(counter.name),key=name.toLocaleLowerCase('ru');if(uniqueNames&&names.has(key))fail('Названия счётчиков должны различаться');ids.add(counter.id);names.add(key);
   if(!Number.isSafeInteger(counter.max)||counter.max<0||counter.max>9999||!Number.isSafeInteger(counter.current)||counter.current<0||counter.current>9999)fail('Остаток и максимум счётчика: целые числа от 0 до 9999');
   return {id:counter.id,name,current:counter.current,max:counter.max,...(counter.maximumOverridden?{maximumOverridden:true}:{})};
  });
- let ruleAcknowledgements;try{ruleAcknowledgements=Rules.validateAcknowledgements(Object.hasOwn(value,'ruleAcknowledgements')?value.ruleAcknowledgements:[], 'sheet');}catch{fail('Неверное согласование правил');}
- const reviewed=Rules.reconcile({sheet:{...value,counters,ruleAcknowledgements}}).sheet;
- return {...(Object.hasOwn(value,'ruleAcknowledgements')?{ruleAcknowledgements:reviewed.ruleAcknowledgements}:{}),ruleset:'5e-2014',ancestry:label(value.ancestry,true),className:label(value.className),subclass:label(value.subclass,true),level:value.level,counters,...(Object.hasOwn(value,'spellLearning')?{spellLearning:validateLearning(value.spellLearning)}:{}),...(Object.hasOwn(value,'spellcasting')?{spellcasting:validateCasting(value.spellcasting)}:{}),...(Object.hasOwn(value,'saveProficiencies')?{saveProficiencies:validateSaves(value.saveProficiencies)}:{})};
 }
 export function setupCharacterSheets(db){db.exec(`CREATE TABLE IF NOT EXISTS character_sheets(character_id TEXT PRIMARY KEY REFERENCES characters(id),sheet_json TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS character_sheet_changes(mutation_id TEXT PRIMARY KEY REFERENCES changes(mutation_id) DEFERRABLE INITIALLY DEFERRED,character_id TEXT NOT NULL REFERENCES characters(id),before_json TEXT NOT NULL,after_json TEXT NOT NULL)`);}
