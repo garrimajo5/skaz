@@ -185,7 +185,7 @@ function projectFeatOptions(current, lookup, characterLevelAfter) {
       if (isFeatAbilityBelowPrerequisite(entry.id,current.characterStats?.abilities)) {
         warnings.push({code:'feat-ability-prerequisite',abilities:ability.abilities,minimum:ability.minimum});
       }
-      if(entry.id===luckyFeatId&&!loggedIds.has(entry.id)&&current.characterSheet?.counters?.length>=20) {
+      if(current.advancementFeatCounterWritesEnabled&&entry.id===luckyFeatId&&!loggedIds.has(entry.id)&&current.characterSheet?.counters?.length>=20) {
         warnings.push({code:'feat-counter-sheet-limit'});
       }
       if (loggedIds.has(entry.id)) {

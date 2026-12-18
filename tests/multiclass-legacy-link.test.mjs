@@ -25,7 +25,7 @@ import { projectMulticlassPreview } from '../server/multiclass-preview.mjs';
 import { multiclassSpellSources } from '../server/multiclass-spell-sources.mjs';
 import { classLearningRules, projectArchetypeKnowledge, projectSpellKnowledge } from '../server/multiclass-class-learning.mjs';
 
-const options={classAdvancement:true,featWrites:true,multiclassRead:true,multiclassWrites:true};
+const options={classAdvancement:true,featWrites:true,featCounterWrites:true,multiclassRead:true,multiclassWrites:true};
 const player='synthetic-link-owner', other='synthetic-link-other';
 const windowName='synthetic-link-window';
 const sheet={ruleset:'5e-2014',ancestry:'',className:'fighter',subclass:'',level:5,
@@ -484,7 +484,7 @@ test('a reviewed feat owns a separate balance through native v17 transfer and ba
  assert.deepEqual(rested.characterSheet.counters.find(counter=>counter.id===chargeCounterId),granted);
  assert.equal(view.restMulticlass(long).replayed,true);
  await store.backup(backupFile);
- const backup=openStore(backupFile,options);
+ const backup=openStore(backupFile,{...options,featCounterWrites:false});
  const restoredFromBackup=backup.forUser(player,windowName,{write:true}).read();
  assert.deepEqual(restoredFromBackup.characterSheet.counters,rested.characterSheet.counters);
  assert.deepEqual(restoredFromBackup.classFeats,rested.classFeats);

@@ -90,10 +90,11 @@ function checkProfileWriteCompatibility(db) {
   }
 }
 
-export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
+export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
   if(typeof coinWalletWrites!=='boolean')throw new AppError(422,'Неверный режим записи номиналов');
   if(typeof campaignPeople!=='boolean')throw new AppError(422,'Неверный режим картотеки кампании');
   if(typeof featWrites!=='boolean'||featWrites&&!classAdvancement)throw new AppError(422,'Выбор черт требует включённого повышения уровня');
+  if(typeof featCounterWrites!=='boolean'||featCounterWrites&&!featWrites)throw new AppError(422,'Запись счётчиков черт требует включённого выбора черт');
   if(typeof classAdvancement!=='boolean')throw new AppError(422,'Неверный режим повышения уровня');
   if(typeof multiclassRead!=='boolean'||multiclassRead&&(!classAdvancement||profileWriteFormat!==15)) {
     throw new AppError(422,'Мультиклассовое чтение требует повышения уровня и формата v15');
@@ -204,6 +205,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         ...(spellSettings.knowledge.length?{spellKnowledge:spellSettings.knowledge}:{}),
         ...(spellSettings.agreements.length?{spellAgreements:spellSettings.agreements}:{})}}:{}),
       ...(featWrites?{advancementFeatsEnabled:true}:{}),
+      ...(featCounterWrites?{advancementFeatCounterWritesEnabled:true}:{}),
       ...(classAdvancement?{advancement,spellSlotCounterIds:boundSpellSlotCounterIds(advancement)}:{}),
       state: joinState({ campaign: context.campaign.data, character: context.character.data, session: context.session.data }) };
   }
@@ -791,7 +793,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             change.review.nativeNaturalRecovery=natural.origin;
             change.characterSheet={...change.characterSheet,counters:[...change.characterSheet.counters,natural.counter]};
           }
-          const featCounter=allocateFeatCounter(change.feat,current.classFeats??[],change.characterSheet.counters,payload.mutationId);
+          const featCounter=featCounterWrites
+            ?allocateFeatCounter(change.feat,current.classFeats??[],change.characterSheet.counters,payload.mutationId):null;
           if(featCounter?.counter){
             change.feat=featCounter.feat;
             change.characterSheet={...change.characterSheet,counters:[...change.characterSheet.counters,featCounter.counter]};
@@ -1032,6 +1035,9 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const hash = createHash('sha256').update(JSON.stringify({ operation: 'import-active', expectedRevision: request.expectedRevision, payload,...(withArt?{personalArt:request.file.personalArt}:{}),...(withMemory?{memory}:{}),...(classGraph?{classGraph}:{}) })).digest('hex');
       return mutate(request, hash, withMemory?'Импорт игры с картотекой':'Импорт игры с инвентарём', () => {
         if(!featWrites&&(payload.advancement?.events.some(event=>event.feat)||classGraph?.feats.length))throw new AppError(403,'Перенос черт пока не включён');
+        if(!featCounterWrites&&(payload.advancement?.events.some(event=>event.feat?.chargeCounterId)||
+           classGraph?.legacyLedger?.events.some(event=>event.feat?.chargeCounterId)||
+           classGraph?.feats.some(row=>row.origin.chargeCounterId)))throw new AppError(403,'Импорт привязанных счётчиков черт временно недоступен');
         const transferVersion = (withArt || withMemory || withMulticlass ? request.file.game : request.file).schemaVersion;
         if (profileWriteFormat === 14 && transferVersion >= 15) throw profileUpgradePending();
         if (payload.state.coins)requireCoinWrite();

@@ -2,7 +2,7 @@ import { startupOptions } from '../server/startup.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -37,8 +37,8 @@ function advancement(store, selected) {
 }
 
 test('acquiring Lucky creates one addressable balance without adopting a manual namesake', t => {
-  const store = openStore(':memory:', { classAdvancement: true, featWrites: true });
-  const receiver = openStore(':memory:', { classAdvancement: true, featWrites: true });
+  const store = openStore(':memory:', { classAdvancement: true, featWrites: true, featCounterWrites: true });
+  const receiver = openStore(':memory:', { classAdvancement: true, featWrites: true, featCounterWrites: true });
   t.after(() => { store.close(); receiver.close(); });
   prepare(store);
   install(store);
@@ -116,8 +116,46 @@ test('acquiring Lucky creates one addressable balance without adopting a manual 
   assert.deepEqual(featCounterRecovery(legacy,'long-rest'),[]);
 });
 
+test('compatibility mode reads and restores published balances while pausing new bindings', t => {
+  const directory=mkdtempSync(join(tmpdir(),'skaz-lucky-compatible-'));
+  const file=join(directory,'character.sqlite');
+  const base={classAdvancement:true,featWrites:true};
+  const writer=openStore(file,{...base,featCounterWrites:true});
+  try{
+    prepare(writer);
+    install(writer);
+    writer.advanceCharacter(advancement(writer,{feat:{catalogId:luckyId}}));
+  }finally{writer.close();}
+  const reader=openStore(file,base);
+  const baseline=openStore(':memory:',base);
+  t.after(()=>{
+    reader.close();
+    baseline.close();
+    for(const suffix of ['','-wal','-shm','-journal'])rmSync(file+suffix,{force:true});
+    rmdirSync(directory);
+  });
+  const current=reader.read();
+  const [{chargeCounterId}]=current.classFeats;
+  assert.equal(current.advancementFeatCounterWritesEnabled,undefined);
+  const exported=reader.exportActive(17);
+  assert.equal(exported.characterSheet.counters.find(row=>row.id===chargeCounterId).current,3);
+  reader.changeCharacterCounter({...header(reader),counterId:chargeCounterId,delta:-1});
+  assert.equal(featCounterRecovery(reader.read(),'long-rest').length,1);
+  assert.throws(()=>baseline.importActive({mutationId:randomUUID(),expectedRevision:baseline.read().revision,
+    destination:'new-campaign',file:exported}),{status:403});
+  prepare(baseline);
+  install(baseline);
+  const saved=baseline.advanceCharacter(advancement(baseline,{feat:{catalogId:luckyId}}));
+  assert.equal(saved.classFeats[0].catalogId,luckyId);
+  assert.equal(saved.classFeats[0].chargeCounterId,undefined);
+  assert.deepEqual(saved.characterSheet.counters,[]);
+  assert.throws(()=>openStore(':memory:',{classAdvancement:true,featCounterWrites:true}),{status:422});
+  assert.throws(()=>startupOptions({database:':memory:',classAdvancement:'1',featCounterWrites:'1'}),/SKAZ_FEAT_COUNTER_WRITES/u);
+  assert.equal(startupOptions({database:':memory:',classAdvancement:'1',featWrites:'1',featCounterWrites:'1'}).featCounterWrites,true);
+});
+
 test('Lucky preserves a full sheet and records an advisory without creating an unbound balance', t => {
-  const store = openStore(':memory:', { classAdvancement: true, featWrites: true });
+  const store = openStore(':memory:', { classAdvancement: true, featWrites: true, featCounterWrites: true });
   t.after(() => store.close());
   prepare(store);
   install(store);

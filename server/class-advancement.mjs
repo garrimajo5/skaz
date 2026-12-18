@@ -306,7 +306,8 @@ function build(current,request,lookup){
  // Level advancement does not heal wounds, wake a dying hero, clear checks,
  // restore counters or alter temporary HP. A rest is a separate action.
  const nextState=validateState({...state,maxHp});
- const featCounter=allocateFeatCounter(feat,current.classFeats??advancementFeats(previous),counters,request.mutationId);
+ const featCounter=current.advancementFeatCounterWritesEnabled
+  ?allocateFeatCounter(feat,current.classFeats??advancementFeats(previous),counters,request.mutationId):null;
  if(featCounter?.counter){
   feat=featCounter.feat;
   counters.push(featCounter.counter);
