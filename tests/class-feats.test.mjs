@@ -301,6 +301,44 @@ test('Telepathic tracks one slot-free use separately from a recorded spell and f
     /SKAZ_TELEPATHIC_COUNTER_WRITES/u);
 });
 
+test('Rune Shaper projects known runes and tracks Comprehend Languages through rest and v17',t=>{
+  const options={classAdvancement:true,featWrites:true,featCounterWrites:true,runeShaperCounterWrites:true};
+  const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
+  t.after(()=>{store.close();receiver.close();});
+  prepare(store);
+  store.catalog.installBundled({version:store.catalog.previewBundled().version});
+  store.catalog.importEntries(readPack('legacy-2014-bigby-feats.json'),{apply:true,withBundledLinks:true});
+  const spellId='srd51:2014:spell:comprehend-languages';
+  const catalogId='legacy:2014:mechanic:feat-rune-shaper';
+  store.setSpell({...header(store),catalogId:spellId,status:'known'});
+  const before=store.read(),known=level=>multiclassFeatOptions(before,lookup(store),level).find(row=>row.id===catalogId);
+  assert.equal(advancementView(before,'fighter',lookup(store)).featOptions.find(row=>row.id===catalogId).runeKnowledgeMaximum,1);
+  assert.deepEqual([8,9,16,17,null,21].map(level=>known(level).runeKnowledgeMaximum),[1,2,2,3,null,null]);
+  assert.deepEqual(known(6).chargeRules,[{
+    resourceId:'rune-shaper-comprehend-languages',spellId,maximum:1,recovery:['long-rest'],
+  }]);
+  const command=advancement(store,{feat:{catalogId,agreedWithGm:true}});
+  const obtained=store.advanceCharacter(command);
+  const id=obtained.classFeats.find(row=>row.catalogId===catalogId).chargeCounterId;
+  const current=view=>view.read().characterSheet.counters.find(row=>row.id===id).current;
+  assert.match(id,/^feat-rune-shaper-comprehend-languages-[a-f0-9]{32}$/u);
+  assert.equal(store.advanceCharacter(command).replayed,true);
+  store.changeCharacterCounter({...header(store),counterId:id,delta:-1});
+  assert.throws(()=>store.shortRestProfile(header(store)),{status:409});
+  assert.equal(current(store),0);
+  assert.deepEqual(store.read().spellbook,before.spellbook);
+  const saved=receiver.importActive({mutationId:randomUUID(),expectedRevision:receiver.read().revision,
+    destination:'new-campaign',file:store.exportActive(17)});
+  assert.equal(current(receiver),0);
+  receiver.restProfile({...header(receiver),label:'Длительный отдых',
+    state:{...saved.state,hp:saved.state.maxHp,tempHp:0,concentration:null}});
+  assert.equal(current(receiver),1);
+  assert.deepEqual(receiver.read().spellbook,before.spellbook);
+  assert.deepEqual(receiver.read().state.slots,before.state.slots);
+  assert.throws(()=>startupOptions({database:':memory:',classAdvancement:'1',featWrites:'1',runeShaperCounterWrites:'1'}),
+    /SKAZ_RUNE_SHAPER_COUNTER_WRITES/u);
+});
+
 test('feat ability counters preserve different dice sources and their own rest rules',t=>{
   const options={classAdvancement:true,featWrites:true,featCounterWrites:true,abilityFeatCounterWrites:true};
   const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
@@ -565,9 +603,11 @@ test('Bigby feat counters retain individual spent uses through proficiency, rest
     if(slug==='keenness-of-the-stone-giant')assert.equal(find(store,origin.chargeCounterId).name,manual.name+' · 2');
     ids.push(origin.chargeCounterId);
   }
-  for(const slug of ['vigor-of-the-hill-giant','rune-shaper']){
-    assert.equal(initialOptions.get('legacy:2014:mechanic:feat-'+slug).chargeRules,undefined);
-  }
+  assert.equal(initialOptions.get('legacy:2014:mechanic:feat-vigor-of-the-hill-giant').chargeRules,undefined);
+  assert.deepEqual(initialOptions.get('legacy:2014:mechanic:feat-rune-shaper').chargeRules,[{
+    resourceId:'rune-shaper-comprehend-languages',spellId:'srd51:2014:spell:comprehend-languages',
+    maximum:1,recovery:['long-rest'],
+  }]);
   assert.equal(new Set(ids).size,cases.length);
   assert.deepEqual(store.read().proficiencyFeatCounterIds,ids);
   const effectState=store.read().state;
