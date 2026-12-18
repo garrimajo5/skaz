@@ -331,7 +331,7 @@ const SkazPlay = (()=>{
  }
 
  function confirmInitiative(current,button){
-  const route=typeof routeVersion==='number'?routeVersion:null,key=SkazStorage.snapshotKey();
+  const route=typeof routeVersion==='number'?routeVersion:null,context=SkazStorage.contextKey();
   modal('<section id="play-initiative-dialog" data-close-on-route-change><h2>Бросок инициативы</h2>'+
    '<p>Если герой уже бросил инициативу для этого боя, отметь бросок. Это восстановит «Второй шанс».</p>'+
    '<div class="dialog-actions"><button type="button" id="play-start-without-initiative">Начать без отметки</button>'+
@@ -340,7 +340,7 @@ const SkazPlay = (()=>{
   const dialog=document.getElementById('play-initiative-dialog');
   const start=async confirmed=>{
    if(!actionFormVisible('play-initiative-dialog',dialog,route)||battleState()!==current||current.round||
-      key!==SkazStorage.snapshotKey()||current.selected)return;
+      context!==SkazStorage.contextKey()||current.selected)return;
    if(confirmed&&!canChange())return;
    closeModal();
    setBattleRound(current,1);
