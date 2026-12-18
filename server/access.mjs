@@ -220,7 +220,7 @@ export function createUserReader(db, access, userId, clientViewId, createView, g
   for (const method of ['search','coverage','spellInventory','creatureInventory','lookup']) result.catalog[method]=(...args)=>read(()=>catalog[method](...args));
   for (const method of ['importEntries','reviewedImport','previewBundled','installBundled']) result.catalog[method]=disabled;
   // Never leak a raw store method by spreading it into a scoped capability.
-  for (const method of ['bindClassResources','advanceCharacter','undoResource','changeResource','update','createCampaign','selectContext','startSession','createCharacter','importActive','createProposal','decideProposal','savePlace','saveQuest','saveCampaignPerson','setSpell','saveCharacterStats','saveCharacterBiography','saveCharacterSheet','changeCharacterCounter','changeCharges','addInventory','removeInventory','undoInventory','history','backup','close','forView','forUser']) result[method]=disabled;
+  for (const method of ['bindClassResources','advanceCharacter','undoResource','changeResource','update','restProfile','createCampaign','selectContext','startSession','createCharacter','importActive','createProposal','decideProposal','savePlace','saveQuest','saveCampaignPerson','setSpell','saveCharacterStats','saveCharacterBiography','saveCharacterSheet','changeCharacterCounter','changeCharges','addInventory','removeInventory','undoInventory','history','backup','close','forView','forUser']) result[method]=disabled;
   return Object.freeze({...result,catalog:Object.freeze(result.catalog)});
 }
 
@@ -244,7 +244,7 @@ export function createUserWriter(db, access, userId, clientViewId, createView, g
     if (['savePlace','saveQuest','saveCampaignPerson','startSession','createCharacter'].includes(method)) requireGM(context);
     if (method==='selectContext') access.context(userId,request?.context);
     if ((['undoInventory','undoResource'].includes(method)||method==='changeResource'&&request?.targetMutationId) && !db.prepare('SELECT 1 FROM user_changes WHERE mutation_id=? AND user_id=?').get(request?.targetMutationId??'',userId)) missing();
-    if (method==='update') {
+    if (method==='update'||method==='restProfile') {
       const before=splitState(beforeState),after=splitState(request?.state);
       if (!isDeepStrictEqual(before.campaign,after.campaign) || !isDeepStrictEqual(before.session,after.session)) requireGM(context);
     }
@@ -279,14 +279,14 @@ export function createUserWriter(db, access, userId, clientViewId, createView, g
       db.exec('COMMIT');return inventory;
     } catch(error) {db.exec('ROLLBACK');throw error;}
   };
-  const methods=['bindClassResources','advanceCharacter','undoResource','changeResource','update','createCampaign','selectContext','startSession','createCharacter','importActive','createProposal','decideProposal','savePlace','saveQuest','saveCampaignPerson','setSpell','saveCharacterStats','saveCharacterBiography','saveCharacterSheet','changeCharacterCounter','changeCharges','addInventory','removeInventory','undoInventory'];
+  const methods=['bindClassResources','advanceCharacter','undoResource','changeResource','update','restProfile','createCampaign','selectContext','startSession','createCharacter','importActive','createProposal','decideProposal','savePlace','saveQuest','saveCampaignPerson','setSpell','saveCharacterStats','saveCharacterBiography','saveCharacterSheet','changeCharacterCounter','changeCharges','addInventory','removeInventory','undoInventory'];
   methods.push(...multiclassMethods.filter(method=>Object.hasOwn(reader,method)));
   for (const method of methods) result[method]=request=>{
     const mutationView=createView(viewId,()=>{},event=>{
       // Revocation is checked inside BEGIN IMMEDIATE, not merely at dispatch.
       if (event.phase !== 'after') {
         const selected=current();
-        if((multiclassMethods.includes(method)||method==='saveCharacterBiography')&&selected.characterId!==request?.characterId) {
+        if((multiclassMethods.includes(method)||method==='saveCharacterBiography'||method==='restProfile')&&selected.characterId!==request?.characterId) {
           throw new AppError(409,'Выбран другой персонаж');
         }
       }

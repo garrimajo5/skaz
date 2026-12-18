@@ -8,6 +8,7 @@ import {bundledCatalog} from './bundled-catalog.mjs';
 let sharedSpells;
 import {AppError} from './state.mjs';
 import {validateAdvancementLedger,validateAdvancementSnapshot} from './class-advancement.mjs';
+import {verifyFeatCounters} from './class-feats.mjs';
 import {saveCharacterSheet,readCharacterSheet} from './character-sheet.mjs';
 import {saveCharacterStats,readCharacterStats} from './character-stats.mjs';
 import {readSpellbook} from './spellbook.mjs';
@@ -38,14 +39,16 @@ export const multiclassArchetypeSchoolAgreementStorageVersion=38;
 export const multiclassArchetypeSourceAgreementStorageVersion=39;
 export const multiclassExpandedWizardBookStorageVersion=40;
 export const multiclassWarlockListAgreementStorageVersion=41;
+export const multiclassFeatCounterStorageVersion=42;
 export function markMulticlassStorage(db,{withReviews=false,withEntry=false,splitLegacy=false,
  withSpellAgreements=false,withWizardLearning=false,withArcaneRecovery=false,withClassLearning=false,
  withArtificerSpecialty=false,withArtificerStep=false,withExpandedSpecialtySpells=false,withSpellListAgreements=false,
  withLegacySubclassSteps=false,withNativeSubclassSteps=false,withNativeLandSteps=false,withUnderdark=false,withNaturalRecovery=false,
  withFighterRogueChoices=false,withThirdCasterCantrips=false,withThirdCasterSpells=false,
  withArchetypeSchoolAgreements=false,withArchetypeSourceAgreements=false,withExpandedWizardBook=false,
- withWarlockListAgreements=false}={}) {
- const version=withWarlockListAgreements?multiclassWarlockListAgreementStorageVersion:
+ withWarlockListAgreements=false,withFeatCounters=false}={}) {
+ const version=withFeatCounters?multiclassFeatCounterStorageVersion:
+  withWarlockListAgreements?multiclassWarlockListAgreementStorageVersion:
   withExpandedWizardBook?multiclassExpandedWizardBookStorageVersion:
   withArchetypeSourceAgreements?multiclassArchetypeSourceAgreementStorageVersion:
   withArchetypeSchoolAgreements?multiclassArchetypeSchoolAgreementStorageVersion:
@@ -77,7 +80,7 @@ export function checkAdvancementCompatibility(db,{enabled,multiclassRead=false})
  if(!present.length)return;
  if(present.length!==tables.length)throw new AppError(409,'Неполная схема повышения уровня; нужна совместимая резервная копия');
  const rows=db.prepare('SELECT id,version FROM class_advancement_schema').all();
- if(rows.length!==1||rows[0].id!==1||![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,multiclassStorageVersion,multiclassReviewStorageVersion,multiclassEntryStorageVersion,multiclassSplitStorageVersion,multiclassSpellAgreementStorageVersion,multiclassWizardLearningStorageVersion,multiclassArcaneRecoveryStorageVersion,multiclassClassLearningStorageVersion,multiclassSpecialtyStorageVersion,multiclassSpecialtyStepStorageVersion,multiclassSpecialtySpellsStorageVersion,multiclassSpellListAgreementStorageVersion,multiclassLegacySubclassStepStorageVersion,multiclassNativeSubclassStepStorageVersion,multiclassNativeLandStepStorageVersion,multiclassUnderdarkStorageVersion,multiclassNaturalRecoveryStorageVersion,multiclassFighterRogueChoicesStorageVersion,multiclassThirdCasterCantripsStorageVersion,multiclassThirdCasterSpellsStorageVersion,multiclassArchetypeSchoolAgreementStorageVersion,multiclassArchetypeSourceAgreementStorageVersion,multiclassExpandedWizardBookStorageVersion,multiclassWarlockListAgreementStorageVersion].includes(rows[0].version))throw new AppError(409,'Версия повышения уровня не поддерживается');
+ if(rows.length!==1||rows[0].id!==1||![1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,multiclassStorageVersion,multiclassReviewStorageVersion,multiclassEntryStorageVersion,multiclassSplitStorageVersion,multiclassSpellAgreementStorageVersion,multiclassWizardLearningStorageVersion,multiclassArcaneRecoveryStorageVersion,multiclassClassLearningStorageVersion,multiclassSpecialtyStorageVersion,multiclassSpecialtyStepStorageVersion,multiclassSpecialtySpellsStorageVersion,multiclassSpellListAgreementStorageVersion,multiclassLegacySubclassStepStorageVersion,multiclassNativeSubclassStepStorageVersion,multiclassNativeLandStepStorageVersion,multiclassUnderdarkStorageVersion,multiclassNaturalRecoveryStorageVersion,multiclassFighterRogueChoicesStorageVersion,multiclassThirdCasterCantripsStorageVersion,multiclassThirdCasterSpellsStorageVersion,multiclassArchetypeSchoolAgreementStorageVersion,multiclassArchetypeSourceAgreementStorageVersion,multiclassExpandedWizardBookStorageVersion,multiclassWarlockListAgreementStorageVersion,multiclassFeatCounterStorageVersion].includes(rows[0].version))throw new AppError(409,'Версия повышения уровня не поддерживается');
  if(rows[0].version>=multiclassStorageVersion&&(!multiclassRead||!hasMulticlassSchema(db)||
   rows[0].version>=multiclassReviewStorageVersion&&!hasMulticlassEventSchema(db)||
   rows[0].version>=multiclassSpellAgreementStorageVersion&&!hasMulticlassSpellAgreementSchema(db)||
@@ -92,6 +95,7 @@ export function checkAdvancementCompatibility(db,{enabled,multiclassRead=false})
    if(!ledger||rows[0].version<requiredCapability(ledger))throw new Error('mismatched capability');
    const sheet=readCharacterSheet(db,row.character_id);
    const split=rows[0].version>=multiclassSplitStorageVersion?readMulticlassGraph(db,row.character_id):null;
+   verifyFeatCounters(ledger,split,sheet);
    const evidenceSheet=sheetForLegacyEvidence(ledger,sheet,split);
    if([13,14,15,16,17].includes(ledger.version)||evidenceSheet!==sheet||split?.classes.length>1) {
     validateAdvancementSnapshot(ledger,evidenceSheet,readCharacterStats(db,row.character_id),readSpellbook(db,row.character_id));
@@ -107,6 +111,14 @@ export function checkAdvancementCompatibility(db,{enabled,multiclassRead=false})
    if(ledger.version===9)validateSignatureCounters(ledger.signatureCounters,ledger.wizardChoices[1],sheet?.counters||[]);
   }
   catch{throw new AppError(409,'История повышения повреждена или требует совместимой версии приложения; база не изменена');}
+ }
+ if(rows[0].version>=multiclassFeatCounterStorageVersion){
+  try{
+   const owners=db.prepare("SELECT DISTINCT character_id FROM multiclass_feats WHERE json_type(origin_json,'$.chargeCounterId') IS NOT NULL");
+   for(const {character_id:id} of owners.iterate()){
+    verifyFeatCounters(readAdvancement(db,id),readMulticlassGraph(db,id),readCharacterSheet(db,id));
+   }
+  }catch{throw new AppError(409,'Связь счётчика черты повреждена; нужна совместимая резервная копия');}
  }
  if(!enabled&&db.prepare('SELECT 1 FROM character_advancement LIMIT 1').get())throw new AppError(409,'База содержит повышение уровня: нужен совместимый режим или резервная копия до включения');
 }

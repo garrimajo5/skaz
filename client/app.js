@@ -941,8 +941,12 @@ function restDialog(trigger=null) {
  }
  if (SkazStorage.sheet?.()) {
   const restKey = SkazStorage.snapshotKey();
+  const confirmedProfileRest=SkazStorage.classFeats().some(feat=>feat.chargeCounterId);
+  const resources=confirmedProfileRest
+   ?'Привязанные заряды черт восстановятся по их правилам. Остальные счётчики и кости хитов проверь вручную.'
+   :'Счётчики класса и кости хитов проверь вручную.';
   modal(`<h2 id="rest-title">Длительный отдых</h2>
-  <p class="rest-details">Если по правилам отдыха можно восстановить хиты, восстанови их до максимума и сними временные. Счётчики класса и кости хитов проверь вручную. Концентрация будет завершена.</p>
+  <p class="rest-details">Если по правилам отдыха можно восстановить хиты, восстанови их до максимума и сними временные. Концентрация будет завершена. ${resources}</p>
   <button id="long-rest" class="primary">Восстановить хиты после отдыха</button>`,{focusReturn:trigger,revealFocusOnResize:true});
   $('#long-rest').onclick = () => {
    if (restKey !== SkazStorage.snapshotKey()) return toast('Игра изменилась. Открой отдых заново');
@@ -952,8 +956,9 @@ function restDialog(trigger=null) {
     state.hp = state.maxHp;
     state.tempHp = 0;
     state.concentration = null;
-    log('Длительный отдых', 'Хиты восстановлены, временные сняты. Счётчики класса проверяются вручную.');
-   });
+    if(state.concentrationChecks)state.concentrationChecks=[];
+    log('Длительный отдых', 'Хиты восстановлены, временные сняты.');
+   },{undoable:!confirmedProfileRest,confirmedProfileRest});
   };
   return;
  }
@@ -1503,7 +1508,7 @@ function canChange(allowed=SkazStorage.editable()){
  }else toast(message);
  return false;
 }
-async function change(label,fn,{undoable=true}={}){
+async function change(label,fn,{undoable=true,confirmedProfileRest=false}={}){
   if(!canChange()){render();return}
   const before=structuredClone(state);
   const contextBefore=SkazStorage.contextKey();
@@ -1513,9 +1518,9 @@ async function change(label,fn,{undoable=true}={}){
     if(state.deathSaves&&state.hp>0)state.deathSaves={successes:0,failures:0,status:'alive'};
     const next=structuredClone(state);
     state=before;
-    const result=await SkazStorage.commit(next,label);
+    const result=await SkazStorage.commit(next,label,undefined,{confirmedProfileRest});
     state={...(result?.state||next),theme:state.theme};
-    render();
+    if(!confirmedProfileRest||!result)render();
     const savedKey=SkazStorage.snapshotKey();
     const undo=undoable&&contextBefore===SkazStorage.contextKey()?()=>{if(contextBefore!==SkazStorage.contextKey())return toast('Эта отмена относится к другой игре');if(savedKey!==SkazStorage.snapshotKey())return toast('Игра изменилась. Эта отмена больше недоступна');return change('Отмена: '+label,()=>{state={...structuredClone(before),...(next.conditions!==undefined?{conditions:SkazConditions.validate(before.conditions)}:{}),theme:state.theme}},{undoable:false})}:undefined;
     toast(label,undo);

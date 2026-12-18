@@ -206,6 +206,13 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
           if(request.method!=='GET')return json(response,405,{error:'Метод не поддерживается'},{Allow:'GET'});
           return json(response,200,view.multiclassCastPlan(parseMulticlassCastQuery(url.searchParams)));
         }
+        if(pathname==='/api/resources/profile-long-rest') {
+          if(request.method!=='POST')return json(response,405,{error:'Метод не поддерживается'},{Allow:'POST'});
+          if(request.headers['x-skaz-client']!=='local-v1')throw new AppError(403,'Запрос должен исходить из приложения');
+          if(typeof view.restProfile!=='function')throw new AppError(403,'Нет прав на длительный отдых');
+          const result=view.restProfile(await body(request));
+          return json(response,200,{...result,...(authenticate?{permissions:view.permissions()}:{})});
+        }
         if(pathname==='/api/resources/multiclass-rest') {
           if(request.method==='GET') {
             if(!sessions||typeof view.multiclassRestPlan!=='function')return json(response,404,{error:'План отдыха недоступен'});

@@ -10,9 +10,10 @@ import { openStore } from '../server/store.mjs';
 import { templateStats } from '../server/character-stats.mjs';
 import { previewClassLevel } from '../server/class-progression.mjs';
 import { advancementView } from '../server/class-advancement-view.mjs';
-import { multiclassFeatOptions } from '../server/class-feats.mjs';
+import { featCounterRecovery, multiclassFeatOptions } from '../server/class-feats.mjs';
 
 const grapplerId = 'legacy:2014:mechanic:feat-grappler';
+const luckyId = 'legacy:2014:mechanic:feat-lucky';
 const readPack = name => JSON.parse(readFileSync(new URL('../catalog/' + name, import.meta.url), 'utf8'));
 const featPack = readPack('legacy-2014-phb-feats-first.json');
 const install = store => store.catalog.importEntries(featPack, { apply: true, withBundledLinks: true });
@@ -34,6 +35,104 @@ function advancement(store, selected) {
     choices: selected ? { [classId + ':' + toLevel + ':ability-score-improvement-or-feat']: selected } : {},
     reviewedFeatures: plan.requiresFeatureReview };
 }
+
+test('acquiring Lucky creates one addressable balance without adopting a manual namesake', t => {
+  const store = openStore(':memory:', { classAdvancement: true, featWrites: true });
+  const receiver = openStore(':memory:', { classAdvancement: true, featWrites: true });
+  t.after(() => { store.close(); receiver.close(); });
+  prepare(store);
+  install(store);
+  const manual = { id: 'manual-luck-points', name: 'Очки удачи', current: 2, max: 3 };
+  store.saveCharacterSheet({ ...header(store), sheet: { ...store.read().characterSheet, counters: [manual] } });
+
+  const choice = { feat: { catalogId: luckyId } };
+  const command = advancement(store, choice);
+  const saved = store.advanceCharacter(command);
+  const [{ chargeCounterId }] = saved.classFeats;
+  const automatic = { id: chargeCounterId, name: 'Очки удачи · 2', current: 3, max: 3 };
+  assert.match(chargeCounterId, /^feat-lucky-[a-f0-9]{32}$/u);
+  assert.deepEqual(saved.characterSheet.counters, [manual, automatic]);
+  assert.equal(store.advanceCharacter(command).replayed, true);
+  assert.deepEqual(store.read().characterSheet.counters, [manual, automatic]);
+  assert.throws(() => store.saveCharacterSheet({ ...header(store), sheet: {
+    ...saved.characterSheet, counters: [manual],
+  } }), { status: 409 });
+
+  const spend = () => {
+    const { context, revision } = store.read();
+    return { mutationId: randomUUID(), expectedRevision: revision, context,
+      resource: { kind: 'counter', counterId: chargeCounterId }, delta: -1, before: 3, maximum: 3 };
+  };
+  const use = spend();
+  store.changeResource(use);
+  assert.equal(store.changeResource(use).replayed, true);
+  assert.deepEqual(store.read().characterSheet.counters, [manual, { ...automatic, current: 2 }]);
+  const undo = { ...header(store), targetMutationId: use.mutationId };
+  store.undoResource(undo);
+  assert.deepEqual(store.read().characterSheet.counters, [manual, automatic]);
+  assert.equal(store.undoResource(undo).replayed, true);
+  assert.deepEqual(store.read().characterSheet.counters, [manual, automatic]);
+  store.changeResource(spend());
+  assert.deepEqual(featCounterRecovery(store.read(), 'short-rest'), []);
+  assert.deepEqual(featCounterRecovery(store.read(), 'long-rest'),
+    [{ counterId: chargeCounterId, before: 2, after: 3 }]);
+  const withBalance = (current, max) => ({
+    ...store.read(), characterSheet: {
+      ...saved.characterSheet, counters: [manual, { ...automatic, current, max }],
+    },
+  });
+  assert.deepEqual(featCounterRecovery(withBalance(2, null), 'long-rest'), []);
+  assert.deepEqual(featCounterRecovery(withBalance(4, 3), 'long-rest'), []);
+  assert.deepEqual(featCounterRecovery(withBalance(2, 5), 'long-rest'),
+    [{ counterId: chargeCounterId, before: 2, after: 5 }]);
+
+  store.advanceCharacter(advancement(store));
+  const repeated = store.advanceCharacter(advancement(store, choice));
+  assert.deepEqual(repeated.classFeats.map(row => row.chargeCounterId), [chargeCounterId, undefined]);
+  assert.deepEqual(repeated.characterSheet.counters, [manual, { ...automatic, current: 2 }]);
+  assert.throws(() => store.exportActive(16), { status: 409 });
+  const file = store.exportActive(17);
+  const imported = receiver.importActive({ mutationId: randomUUID(), expectedRevision: receiver.read().revision, destination: 'new-campaign', file });
+  assert.deepEqual(imported.classFeats, repeated.classFeats);
+  assert.deepEqual(imported.characterSheet.counters, repeated.characterSheet.counters);
+  const rest = { ...header(receiver), label: 'Длительный отдых',
+    state: { ...imported.state, hp: imported.state.maxHp, tempHp: 0, concentration: null } };
+  assert.throws(() => receiver.restProfile({ ...rest, characterId: 'different-hero' }), { status: 409 });
+  assert.throws(() => receiver.restProfile({ ...rest, state: { ...rest.state, maxHp: rest.state.maxHp + 1 } }), { status: 409 });
+  assert.deepEqual(receiver.read().characterSheet.counters, repeated.characterSheet.counters);
+  const rested = receiver.restProfile(rest);
+  assert.deepEqual(rested.characterSheet.counters, [manual, automatic]);
+  assert.equal(rested.state.hp, rest.state.maxHp);
+  assert.equal(receiver.restProfile(rest).replayed, true);
+  assert.equal(receiver.read().revision, rest.expectedRevision + 1);
+
+  // A v17 transfer can still carry an older acquisition and a manual balance.
+  const oldFile=structuredClone(file);
+  for(const event of oldFile.advancement.events)if(event.feat)delete event.feat.chargeCounterId;
+  oldFile.characterSheet.counters=[manual];
+  const legacy=receiver.importActive({ mutationId: randomUUID(), expectedRevision: receiver.read().revision,
+    destination: 'new-campaign', file:oldFile });
+  assert.deepEqual(legacy.characterSheet.counters,[manual]);
+  assert.deepEqual(featCounterRecovery(legacy,'long-rest'),[]);
+});
+
+test('Lucky preserves a full sheet and records an advisory without creating an unbound balance', t => {
+  const store = openStore(':memory:', { classAdvancement: true, featWrites: true });
+  t.after(() => store.close());
+  prepare(store);
+  install(store);
+  const counters = Array.from({ length: 20 }, (_, index) => ({
+    id: 'manual-row-' + index, name: 'Ручной запас ' + index, current: 1, max: 2,
+  }));
+  store.saveCharacterSheet({ ...header(store), sheet: { ...store.read().characterSheet, counters } });
+  const view = advancementView(store.read(), 'fighter', lookup(store));
+  assert.match(view.featOptions.find(row => row.id === luckyId).warnings.join(' '), /20 счётчиков/u);
+  const saved = store.advanceCharacter(advancement(store, { feat: { catalogId: luckyId } }));
+  assert.equal(saved.characterSheet.level, 6);
+  assert.equal(saved.classFeats[0].catalogId, luckyId);
+  assert.equal(saved.classFeats[0].chargeCounterId, undefined);
+  assert.deepEqual(saved.characterSheet.counters, counters);
+});
 
 test('Fighter level six selects a reviewed feat with an unmet prerequisite, persists once, and preserves it on later levels', t => {
   const store = openStore(':memory:', { classAdvancement: true, featWrites: true });

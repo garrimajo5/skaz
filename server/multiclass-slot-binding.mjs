@@ -25,7 +25,8 @@ export function validateMulticlassSlotBinding(input) {
 }
 
 export function conflictsWithRecordedCounter(legacy,{counterId,pool,circle},graph) {
- if(dedicatedNaturalRecoveryCounter(graph,counterId))return true;
+ if(dedicatedNaturalRecoveryCounter(graph,counterId)||graph.feats?.some(row=>row.origin.chargeCounterId===counterId)||
+  legacy?.events.some(row=>row.feat?.chargeCounterId===counterId))return true;
  if(!legacy)return false;
  const dedicated=[...(legacy.signatureCounters??[]),...(legacy.fiendResources??[]),legacy.subclass?.naturalRecovery];
  if(dedicated.some(row=>row?.counterId===counterId))return true;

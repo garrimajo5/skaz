@@ -805,6 +805,7 @@ el('p','Подтверждается прежний покровитель Ис�
       el('p','Черта: '+feat.name+(feat.agreement?' · согласовано с мастером':'')+'. Эффекты учитываются вручную.',summary);
       for(const charge of featChargeSummaries(feat.chargeRules))el('p',charge,summary).className='small';
       renderFeatNotices(summary,feat);
+      if(result.featCounterUnavailable==='counter-id-conflict')el('p','Отдельный счётчик создать не удалось. Очки удачи можно учитывать вручную.',summary).className='notice';
      }
      renderChosenChanges(summary,data,command);
      for(const spell of result.preparedSpells||[])el('p','Постоянная подготовка: '+spell.name.ru+'. Не входит в обычный предел подготовки; применение учитывается по правилам выбранного умения.',summary);

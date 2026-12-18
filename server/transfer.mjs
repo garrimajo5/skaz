@@ -113,6 +113,7 @@ export function validateTransfer(file) {
     });
   }
   const advancement=file.schemaVersion>=13?validateAdvancementSnapshot(file.advancement,characterSheet,characterStats,spellbook,id=>byId.get(id)):undefined;
+  if(file.schemaVersion<17&&advancementFeats(advancement).some(row=>row.chargeCounterId))fail('Счётчики черт требуют экспорт v17');
   validateTransferredFeatCards(advancement, byId);
   // Preserve the normalized v2 payload and its existing mutation hashes.
   return { state, session, inventory, ...(file.schemaVersion>=17?{characterBiography:validateBiography(file.characterBiography)}:{}), ...(advancement!==undefined?{advancement}:{}), ...(characterSheet!==undefined?{characterSheet}:{}), ...(characterStats!==undefined?{characterStats}:{}), ...(proposals ? { proposals } : {}), ...(places ? { places } : {}), ...(quests ? { quests } : {}), ...(spellbook ? { spellbook } : {}), entries: entries.sort((a,b) => a.id.localeCompare(b.id, 'en')) };

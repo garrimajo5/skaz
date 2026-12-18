@@ -1,4 +1,4 @@
-import {ASI_CHOICE,featOriginFromChoice,validateFeatOrigin} from './class-feats.mjs';
+import {ASI_CHOICE,advancementFeats,allocateFeatCounter,featOriginFromChoice,validateFeatOrigin,verifyFeatCounters} from './class-feats.mjs';
 import {createRogueExpertise,validateRogueExpertise} from './class-rogue-expertise.mjs';
 import {planPrimalChampion,validatePrimalChampionOrigin} from './class-primal-champion.mjs';
 import {createLoreSkills,advanceLoreSkills,validateLoreSkills} from './class-bard-lore.mjs';
@@ -306,6 +306,12 @@ function build(current,request,lookup){
  // Level advancement does not heal wounds, wake a dying hero, clear checks,
  // restore counters or alter temporary HP. A rest is a separate action.
  const nextState=validateState({...state,maxHp});
+ const featCounter=allocateFeatCounter(feat,current.classFeats??advancementFeats(previous),counters,request.mutationId);
+ if(featCounter?.counter){
+  feat=featCounter.feat;
+  counters.push(featCounter.counter);
+  newResources.push({id:featCounter.counter.id,name:featCounter.counter.name,max:featCounter.counter.max});
+ }
  const nextSheet=validateCharacterSheet({...sheet,subclass:ledger.version>=5?subclassDescription(ledger.subclass.id).name:sheet.subclass,level:plan.toLevel,counters});
  const nextStats=validateCharacterStats({...stats,abilities});
  const abilityChanges=[];
@@ -320,12 +326,13 @@ function build(current,request,lookup){
  }
  ledger.level=plan.toLevel;ledger.events.push({mutationId:request.mutationId,level:plan.toLevel,requestHash:hash(request),sourcePage:plan.sourcePage,featuresReviewed:[...request.reviewedFeatures],...(feat?{feat}:{})});
  return {state:nextState,characterSheet:nextSheet,characterStats:nextStats,advancement:validateAdvancementLedger(ledger),addSpells:additions,preparedSpells,
-  summary:{...(feat?{feat}:{}),primalChampion:primal?.origin??null,preparedSpells:preparedSpells?[...preparedSpells.additions,...preparedSpells.promotions].map(o=>({catalogId:o.catalogId,name:subclassPreparedSource(o.catalogId).name,previous:preparedSpells.promotions.some(p=>p.catalogId===o.catalogId)})):[],fromLevel:plan.fromLevel,toLevel:plan.toLevel,hitPoints:{...plan.hitPoints,beforeMaximum:state.maxHp,afterMaximum:nextState.maxHp,current:nextState.hp},abilityChanges,proficiency:plan.proficiency,newResources,featuresReviewed:[...request.reviewedFeatures],unmanagedResources:maxima.filter(r=>oldMaxima.has(r.id)&&!managed.has(r.id)).map(r=>r.id)}};
+  summary:{...(feat?{feat}:{}),...(featCounter?.unavailable?{featCounterUnavailable:featCounter.unavailable}:{}),primalChampion:primal?.origin??null,preparedSpells:preparedSpells?[...preparedSpells.additions,...preparedSpells.promotions].map(o=>({catalogId:o.catalogId,name:subclassPreparedSource(o.catalogId).name,previous:preparedSpells.promotions.some(p=>p.catalogId===o.catalogId)})):[],fromLevel:plan.fromLevel,toLevel:plan.toLevel,hitPoints:{...plan.hitPoints,beforeMaximum:state.maxHp,afterMaximum:nextState.maxHp,current:nextState.hp},abilityChanges,proficiency:plan.proficiency,newResources,featuresReviewed:[...request.reviewedFeatures],unmanagedResources:maxima.filter(r=>oldMaxima.has(r.id)&&!managed.has(r.id)).map(r=>r.id)}};
 }
 // Check transferred/current provenance against its actual hero, never just names.
 export function validateAdvancementSnapshot(ledger,sheet,stats,spellbook,lookup){
  const value=validateAdvancementLedger(ledger);if(!value)return null;
  const s=validateCharacterSheet(sheet),a=validateCharacterStats(stats);
+ verifyFeatCounters(value,null,s);
  if(value.version>=5&&s.subclass!==subclassDescription(value.subclass.id).name)fail(422,'Подкласс листа не соответствует подтверждённому происхождению');
  if(s.level!==value.level)fail(422,'Уровень не соответствует истории повышения');
  const maxima=new Map(classResourceMaximums(value.classId,value.level,a.abilities).map(r=>[r.id,r]));
