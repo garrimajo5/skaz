@@ -107,6 +107,9 @@ el('p','Подтверждается прежний покровитель Ис�
   'second-chance-reroll':'Переброс атаки',
   'chromatic-dragon-infusion':'Цветная инфузия',
   'chromatic-dragon-resistance':'Мгновенное сопротивление',
+  'gem-dragon-retaliation':'Телекинетическое возмездие',
+  'metallic-dragon-healing':'Лечение ран',
+  'metallic-dragon-wings':'Защитные крылья',
  };
  const featRecoveryLabels={
   'short-rest':'короткого отдыха',

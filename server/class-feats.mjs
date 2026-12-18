@@ -96,6 +96,8 @@ const fadeAwayFeatId = featId('fade-away');
 const woodElfMagicFeatId = featId('wood-elf-magic');
 const telepathicFeatId = featId('telepathic');
 const chromaticDragonFeatId = featId('gift-of-chromatic-dragon');
+const gemDragonFeatId = featId('gift-of-gem-dragon');
+const metallicDragonFeatId = featId('gift-of-metallic-dragon');
 const proficiencyBasis = 'proficiency-bonus';
 const featMaximum = (maximum,level) => maximum===proficiencyBasis ? ProfileRules.proficiency(level) : maximum;
 const featChargeRules = new Map([
@@ -119,8 +121,22 @@ const featChargeRules = new Map([
     {resourceId:'chromatic-dragon-infusion', maximum:1, recovery:['long-rest']},
     {resourceId:'chromatic-dragon-resistance', maximum:proficiencyBasis, recovery:['long-rest']},
   ]],
+  [gemDragonFeatId, [
+    {resourceId:'gem-dragon-retaliation', maximum:proficiencyBasis, recovery:['long-rest']},
+  ]],
+  [metallicDragonFeatId, [
+    {resourceId:'metallic-dragon-healing', spellId:'srd51:2014:spell:cure-wounds', maximum:1, recovery:['long-rest']},
+    {resourceId:'metallic-dragon-wings', maximum:proficiencyBasis, recovery:['long-rest']},
+  ]],
 ]);
 const managedFeatCounters = new Map([
+  [gemDragonFeatId, {writeFlag:'advancementDragonGiftCounterWritesEnabled',counters:{
+    'gem-dragon-retaliation':{prefix:'feat-gem-dragon-retaliation-',name:'Телекинетическое возмездие'},
+  }}],
+  [metallicDragonFeatId, {writeFlag:'advancementDragonGiftCounterWritesEnabled',counters:{
+    'metallic-dragon-healing':{prefix:'feat-metallic-dragon-healing-',name:'Лечение ран · без ячейки'},
+    'metallic-dragon-wings':{prefix:'feat-metallic-dragon-wings-',name:'Защитные крылья'},
+  }}],
   [secondChanceFeatId, {writeFlag:'advancementSecondChanceCounterWritesEnabled',counters:{
     'second-chance-reroll':{prefix:'feat-second-chance-',name:'Второй шанс'},
   }}],

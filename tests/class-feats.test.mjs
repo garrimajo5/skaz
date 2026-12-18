@@ -18,6 +18,8 @@ const fadeAwayId = 'legacy:2014:mechanic:feat-fade-away';
 const woodElfMagicId = 'legacy:2014:mechanic:feat-wood-elf-magic';
 const telepathicId = 'legacy:2014:mechanic:feat-telepathic';
 const chromaticDragonId = 'legacy:2014:mechanic:feat-gift-of-chromatic-dragon';
+const gemDragonId = 'legacy:2014:mechanic:feat-gift-of-gem-dragon';
+const metallicDragonId = 'legacy:2014:mechanic:feat-gift-of-metallic-dragon';
 const readPack = name => JSON.parse(readFileSync(new URL('../catalog/' + name, import.meta.url), 'utf8'));
 const featPack = readPack('legacy-2014-phb-feats-first.json');
 const install = store => store.catalog.importEntries(featPack, { apply: true, withBundledLinks: true });
@@ -297,6 +299,73 @@ test('Telepathic tracks one slot-free use separately from a recorded spell and f
   assert.deepEqual(receiver.read().spellbook,imported.spellbook);
   assert.throws(()=>startupOptions({database:':memory:',classAdvancement:'1',featWrites:'1',telepathicCounterWrites:'1'}),
     /SKAZ_TELEPATHIC_COUNTER_WRITES/u);
+});
+
+test('Gem and Metallic Dragon gains scale two reactions while retaining the independent healing use',t=>{
+  const options={classAdvancement:true,featWrites:true,featCounterWrites:true,
+    dragonGiftCounterWrites:true,fadeAwayCounterWrites:true};
+  const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
+  t.after(()=>{store.close();receiver.close();});
+  prepare(store);
+  store.catalog.installBundled({version:store.catalog.previewBundled().version});
+  for(const pack of ['legacy-2014-setting-feats.json','legacy-2014-xgte-feats.json']){
+    store.catalog.importEntries(readPack(pack),{apply:true,withBundledLinks:true});
+  }
+  const manual={id:'manual-gem-retaliation',name:'Телекинетическое возмездие',current:0,max:5};
+  const cure='srd51:2014:spell:cure-wounds';
+  store.saveCharacterSheet({...header(store),sheet:{...store.read().characterSheet,counters:[manual]}});
+  store.setSpell({...header(store),catalogId:cure,status:'prepared'});
+  const before=store.read();
+  const acquired=store.advanceCharacter(advancement(store,{feat:{catalogId:gemDragonId}}));
+  const gem=acquired.classFeats.find(row=>row.catalogId===gemDragonId).chargeCounterId;
+  assert.match(gem,/^feat-gem-dragon-retaliation-[a-f0-9]{32}$/u);
+  store.advanceCharacter(advancement(store));
+  const request=advancement(store,{feat:{catalogId:metallicDragonId}});
+  const granted=store.advanceCharacter(request);
+  const metallic=granted.classFeats.find(row=>row.catalogId===metallicDragonId).chargeCounters;
+  const heal=metallic['metallic-dragon-healing'],wings=metallic['metallic-dragon-wings'];
+  assert.equal(store.advanceCharacter(request).replayed,true);
+  assert.equal(new Set([gem,heal,wings]).size,3);
+  assert.deepEqual(granted.proficiencyFeatCounterIds,[gem,wings]);
+  const row=(target,id)=>target.read().characterSheet.counters.find(counter=>counter.id===id);
+  const balances=target=>[gem,heal,wings].map(id=>[row(target,id).current,row(target,id).max]);
+  assert.deepEqual(balances(store),[[3,3],[1,1],[3,3]]);
+  assert.equal(row(store,gem).name,manual.name+' · 2');
+  for(const counterId of [gem,heal,wings]){
+    store.changeCharacterCounter({...header(store),counterId,delta:-1});
+  }
+  assert.deepEqual(balances(store),[[2,3],[0,1],[2,3]]);
+  store.advanceCharacter(advancement(store));
+  assert.deepEqual(balances(store),[[3,4],[0,1],[3,4]]);
+  assert.deepEqual(store.read().state.slots,before.state.slots);
+  assert.deepEqual(store.read().spellbook,before.spellbook);
+  const file=store.exportActive(17);
+  const copy=source=>receiver.importActive({
+    mutationId:randomUUID(),expectedRevision:receiver.read().revision,destination:'new-campaign',file:source,
+  });
+  const duplicate=structuredClone(file);
+  duplicate.advancement.events.find(event=>event.feat?.catalogId===metallicDragonId).feat.chargeCounters['metallic-dragon-wings']=gem;
+  assert.throws(()=>copy(duplicate),{status:422});
+  const saved=copy(file);
+  assert.deepEqual(balances(receiver),[[3,4],[0,1],[3,4]]);
+  receiver.restProfile({...header(receiver),label:'Длительный отдых',
+    state:{...saved.state,hp:saved.state.maxHp,tempHp:0,concentration:null}});
+  assert.deepEqual(balances(receiver),[[4,4],[1,1],[4,4]]);
+  assert.deepEqual(row(receiver,manual.id),manual);
+  assert.deepEqual(receiver.read().spellbook,before.spellbook);
+
+  const full=openStore(':memory:',options);
+  t.after(()=>full.close());
+  prepare(full);
+  full.catalog.importEntries(readPack('legacy-2014-setting-feats.json'),{apply:true,withBundledLinks:true});
+  const existing=Array.from({length:19},(_,index)=>({id:'manual-limit-'+index,name:'Запас '+index,current:0,max:1}));
+  full.saveCharacterSheet({...header(full),sheet:{...full.read().characterSheet,counters:existing}});
+  const result=full.advanceCharacter(advancement(full,{feat:{catalogId:metallicDragonId}}));
+  assert.equal(result.classFeats[0].catalogId,metallicDragonId);
+  assert.equal(result.classFeats[0].chargeCounters,undefined);
+  assert.deepEqual(result.characterSheet.counters,existing);
+  assert.throws(()=>startupOptions({database:':memory:',classAdvancement:'1',featWrites:'1',dragonGiftCounterWrites:'1'}),
+    /SKAZ_DRAGON_GIFT_COUNTER_WRITES/u);
 });
 
 test('Chromatic Dragon keeps two pools, spent uses across proficiency changes and a transferred manual maximum',t=>{
@@ -865,6 +934,13 @@ test('both advancement plans use checked feat limits and separate the sources wi
     ],
     [id('fade-away')]:[{resourceId:'fade-away-invisibility',maximum:1,recovery:['short-rest','long-rest']}],
     [id('second-chance')]:[{resourceId:'second-chance-reroll',maximum:1,recovery:['short-rest','long-rest','initiative']}],
+    [id('gift-of-gem-dragon')]:[
+      {resourceId:'gem-dragon-retaliation',maximum:3,maximumBasis:'proficiency-bonus',recovery:['long-rest']},
+    ],
+    [id('gift-of-metallic-dragon')]:[
+      {resourceId:'metallic-dragon-healing',spellId:'srd51:2014:spell:cure-wounds',maximum:1,recovery:['long-rest']},
+      {resourceId:'metallic-dragon-wings',maximum:3,maximumBasis:'proficiency-bonus',recovery:['long-rest']},
+    ],
     [id('gift-of-chromatic-dragon')]:[
       {resourceId:'chromatic-dragon-infusion',maximum:1,recovery:['long-rest']},
       {resourceId:'chromatic-dragon-resistance',maximum:3,maximumBasis:'proficiency-bonus',recovery:['long-rest']},
