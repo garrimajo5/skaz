@@ -146,6 +146,10 @@ el('p','Подтверждается прежний покровитель Ис�
   'fey-touched-selected-spell':'Выбранное заклинание I круга без ячейки',
   'shadow-touched-invisibility':'Невидимость',
   'shadow-touched-selected-spell':'Выбранное заклинание I круга без ячейки',
+  'martial-adept-superiority-die':'Кость превосходства к6',
+  'metamagic-adept-points':'Единицы чародейства · только Метамагия',
+  'orcish-fury-hit':'Орочье буйство · при попадании',
+  'strixhaven-mascot-swap':'Обмен местами с талисманом без ячейки',
  };
  const featRecoveryLabels={
   'short-rest':'короткого отдыха',
