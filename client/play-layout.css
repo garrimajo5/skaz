@@ -1643,6 +1643,7 @@ body[data-page="play"] .play-layout { display: block; }
     text-decoration: underline;
     text-underline-offset: 2px;
   }
+  #quick-filter-exhausted[aria-pressed="true"] > span { color: inherit; }
   .play-screen #quick-state #rest .quick-rest-label { display: inline; }
   .play-screen #quick-state .quick-tools { justify-self: end; }
   .play-screen #quick-state .quick-tools-panel { inset-inline: auto 0; }
