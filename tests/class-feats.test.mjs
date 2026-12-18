@@ -658,6 +658,65 @@ test('Touched spells attach to existing free uses and preserve manual counters t
   assert.throws(()=>startupOptions({database:':memory:',touchedSpellWrites:'1'}),/SKAZ_TOUCHED_SPELL_WRITES/u);
 });
 
+test('Initiate class warnings and choices preserve the free-use counter and transfer closure',t=>{
+  const options={classAdvancement:true,featWrites:true,featCounterWrites:true,spellFeatCounterWrites:true,initiateSpellWrites:true};
+  const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
+  t.after(()=>{store.close();receiver.close();});
+  prepare(store);
+  store.catalog.installBundled({version:store.catalog.previewBundled().version});
+  for(const pack of ['legacy-2014-phb-feats-remaining.json','legacy-2014-tasha-feats.json'])
+    store.catalog.importEntries(readPack(pack),{apply:true,withBundledLinks:true});
+  const magic='legacy:2014:mechanic:feat-magic-initiate',artificer='legacy:2014:mechanic:feat-artificer-initiate';
+  const shield='srd51:2014:spell:shield',cure='srd51:2014:spell:cure-wounds',fireball='srd51:2014:spell:fireball';
+  const command=(featId,spellId,classId,agreedWithGm=false)=>({...header(store),featId,spellId,classId,agreedWithGm});
+  const row=(view,featId)=>view.initiateSpells.find(item=>item.featId===featId);
+  const preview=(featId,spellId,classId)=>store.initiateSpellPreview(new URLSearchParams({featId,spellId,classId})).warnings;
+  assert.throws(()=>store.configureInitiateSpell(command(magic,shield,'wizard')),{status:409});
+  store.advanceCharacter(advancement(store,{feat:{catalogId:magic}}));
+  store.advanceCharacter(advancement(store));
+  const advanced=store.advanceCharacter(advancement(store,{feat:{catalogId:artificer}}));
+  const {counterId}=row(advanced,magic);
+  assert.notEqual(counterId,row(advanced,artificer).counterId);
+  assert.deepEqual(preview(magic,shield,'wizard'),[]);
+  assert.deepEqual(preview(magic,shield,''),['unknown-class']);
+  assert.deepEqual(preview(magic,shield,'fighter'),['class','spell-list']);
+  assert.throws(()=>store.configureInitiateSpell(command(artificer,cure,'wizard')),{status:422});
+  assert.deepEqual(preview(artificer,cure,'artificer'),[]);
+  const request=command(magic,shield,'wizard');
+  const confirmed=store.configureInitiateSpell(request);
+  assert.equal(row(confirmed,magic).ability,'int');
+  assert.equal(store.configureInitiateSpell(request).replayed,true);
+  assert.throws(()=>store.configureInitiateSpell({...request,classId:'cleric'}),{status:409});
+  store.changeCharacterCounter({...header(store),counterId,delta:-1});
+  const edited=store.configureInitiateSpell(command(magic,shield,'cleric',true));
+  assert.equal(row(edited,magic).ability,'wis');
+  assert.deepEqual(row(edited,magic).choice.warnings,['spell-list']);
+  assert.equal(row(edited,magic).choice.agreedWithGm,true);
+  assert.equal(edited.characterSheet.counters.find(item=>item.id===counterId).current,0);
+  const outside=store.configureInitiateSpell(command(artificer,fireball,'artificer'));
+  assert.equal(row(outside,artificer).ability,'int');
+  assert.deepEqual(row(outside,artificer).choice.warnings,['level','spell-list']);
+  assert.deepEqual(outside.characterSheet.counters,edited.characterSheet.counters);
+  assert.deepEqual(outside.characterStats,advanced.characterStats);
+  assert.deepEqual(outside.spellbook,advanced.spellbook);
+  assert.deepEqual(outside.state.slots,advanced.state.slots);
+  assert.throws(()=>store.exportActive(16),{status:409});
+  const file=store.exportActive(17);
+  const receive=value=>receiver.importActive({mutationId:randomUUID(),expectedRevision:receiver.read().revision,
+    destination:'new-campaign',file:value});
+  assert.throws(()=>receive({...file,catalog:{...file.catalog,entries:file.catalog.entries.filter(entry=>entry.id!==shield)}}),{status:422});
+  const imported=receive(file);
+  assert.deepEqual(imported.characterSheet.initiateSpells,outside.characterSheet.initiateSpells);
+  const {initiateSpells,...manualSheet}=imported.characterSheet;
+  receiver.saveCharacterSheet({...header(receiver),sheet:manualSheet});
+  assert.deepEqual(receiver.read().characterSheet.initiateSpells,initiateSpells);
+  const cleared=store.configureInitiateSpell(command(magic,null,'cleric'));
+  assert.equal(row(cleared,magic).choice,undefined);
+  assert.equal(row(cleared,magic).initiate.classId,'cleric');
+  assert.equal(cleared.characterSheet.counters.find(item=>item.id===counterId).current,0);
+  assert.throws(()=>startupOptions({database:':memory:',initiateSpellWrites:'1'}),/SKAZ_INITIATE_SPELL_WRITES/u);
+});
+
 test('feat ability counters preserve different dice sources and their own rest rules',t=>{
   const options={classAdvancement:true,featWrites:true,featCounterWrites:true,abilityFeatCounterWrites:true};
   const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
