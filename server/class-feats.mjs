@@ -104,9 +104,25 @@ const metallicDragonFeatId = featId('gift-of-metallic-dragon');
 const agentOfOrderId = featId('agent-of-order');
 const balefulScionId = featId('baleful-scion');
 const righteousHeritorId = featId('righteous-heritor');
+const squireOfSolamniaId = featId('squire-of-solamnia');
+const knightOfTheCrownId = featId('knight-of-the-crown');
+const knightOfTheRoseId = featId('knight-of-the-rose');
+const knightOfTheSwordId = featId('knight-of-the-sword');
 const proficiencyBasis = 'proficiency-bonus';
 const featMaximum = (maximum,level) => maximum===proficiencyBasis ? ProfileRules.proficiency(level) : maximum;
 const featChargeRules = new Map([
+  [squireOfSolamniaId, [
+    {resourceId:'solamnia-precise-strike', maximum:proficiencyBasis, recovery:['long-rest']},
+  ]],
+  [knightOfTheCrownId, [
+    {resourceId:'solamnia-commanding-rally', maximum:proficiencyBasis, recovery:['long-rest']},
+  ]],
+  [knightOfTheRoseId, [
+    {resourceId:'solamnia-bolstering-rally', maximum:proficiencyBasis, recovery:['long-rest']},
+  ]],
+  [knightOfTheSwordId, [
+    {resourceId:'solamnia-demoralizing-strike', maximum:proficiencyBasis, recovery:['long-rest']},
+  ]],
   [agentOfOrderId, [
     {resourceId:'stasis-strike', maximum:proficiencyBasis, recovery:['long-rest']},
   ]],
@@ -157,6 +173,18 @@ const featChargeRules = new Map([
   ]],
 ]);
 const managedFeatCounters = new Map([
+  [squireOfSolamniaId, {writeFlag:'advancementSolamniaCounterWritesEnabled',counters:{
+    'solamnia-precise-strike':{prefix:'feat-solamnia-precise-strike-',name:'Точный удар · при попадании'},
+  }}],
+  [knightOfTheCrownId, {writeFlag:'advancementSolamniaCounterWritesEnabled',counters:{
+    'solamnia-commanding-rally':{prefix:'feat-solamnia-commanding-rally-',name:'Командный клич'},
+  }}],
+  [knightOfTheRoseId, {writeFlag:'advancementSolamniaCounterWritesEnabled',counters:{
+    'solamnia-bolstering-rally':{prefix:'feat-solamnia-bolstering-rally-',name:'Поддерживающий клич'},
+  }}],
+  [knightOfTheSwordId, {writeFlag:'advancementSolamniaCounterWritesEnabled',counters:{
+    'solamnia-demoralizing-strike':{prefix:'feat-solamnia-demoralizing-strike-',name:'Деморализующий удар'},
+  }}],
   [agentOfOrderId, {writeFlag:'advancementPlanarFeatCounterWritesEnabled',counters:{
     'stasis-strike':{prefix:'feat-stasis-strike-',name:'Стазисный удар'},
   }}],
