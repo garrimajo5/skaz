@@ -301,6 +301,57 @@ test('Telepathic tracks one slot-free use separately from a recorded spell and f
     /SKAZ_TELEPATHIC_COUNTER_WRITES/u);
 });
 
+test('feat ability counters preserve different dice sources and their own rest rules',t=>{
+  const options={classAdvancement:true,featWrites:true,featCounterWrites:true,abilityFeatCounterWrites:true};
+  const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
+  t.after(()=>{store.close();receiver.close();});
+  prepare(store);
+  for(const pack of ['legacy-2014-phb-feats-remaining.json','legacy-2014-tasha-feats.json',
+    'legacy-2014-xgte-feats.json','legacy-2014-setting-feats.json']){
+    store.catalog.importEntries(readPack(pack),{apply:true,withBundledLinks:true});
+  }
+  const manual={id:'manual-superiority',name:'Кость превосходства к6 · Воинский адепт',current:3,max:4};
+  store.saveCharacterSheet({...header(store),sheet:{...store.read().characterSheet,counters:[manual]}});
+  const before=store.read();
+  const cases=[
+    [6,'martial-adept','martial-adept-superiority-die',1,['short-rest','long-rest']],
+    [8,'metamagic-adept','metamagic-adept-points',2,['long-rest']],
+    [12,'orcish-fury','orcish-fury-hit',1,['short-rest','long-rest']],
+    [14,'strixhaven-mascot','strixhaven-mascot-swap',1,['long-rest']],
+  ];
+  const ids=[];
+  const find=(view,id)=>view.read().characterSheet.counters.find(counter=>counter.id===id);
+  for(const [level,slug,resourceId,maximum,recovery] of cases){
+    while(store.read().characterSheet.level<level-1)store.advanceCharacter(advancement(store));
+    const catalogId='legacy:2014:mechanic:feat-'+slug;
+    assert.deepEqual(multiclassFeatOptions(store.read(),lookup(store),level)
+      .find(row=>row.id===catalogId).chargeRules,[{resourceId,maximum,recovery}]);
+    const command=advancement(store,{feat:{catalogId,agreedWithGm:true}});
+    const result=store.advanceCharacter(command);
+    assert.equal(store.advanceCharacter(command).replayed,true);
+    ids.push(result.classFeats.find(row=>row.catalogId===catalogId).chargeCounterId);
+  }
+  assert.equal(new Set(ids).size,4);
+  assert.equal(find(store,ids[0]).name,manual.name+' · 2');
+  const balances=view=>ids.map(id=>[find(view,id).current,find(view,id).max]);
+  assert.deepEqual(balances(store),[[1,1],[2,2],[1,1],[1,1]]);
+  const state=store.read().state;
+  for(const counterId of ids)store.changeCharacterCounter({...header(store),counterId,delta:-1});
+  assert.deepEqual(store.read().state,state);
+  store.shortRestProfile(header(store));
+  assert.deepEqual(balances(store),[[1,1],[1,2],[1,1],[0,1]]);
+  const saved=receiver.importActive({mutationId:randomUUID(),expectedRevision:receiver.read().revision,
+    destination:'new-campaign',file:store.exportActive(17)});
+  assert.deepEqual(balances(receiver),[[1,1],[1,2],[1,1],[0,1]]);
+  receiver.restProfile({...header(receiver),label:'Длительный отдых',
+    state:{...saved.state,hp:saved.state.maxHp,tempHp:0,concentration:null}});
+  assert.deepEqual(balances(receiver),[[1,1],[2,2],[1,1],[1,1]]);
+  assert.deepEqual(find(receiver,manual.id),manual);
+  assert.deepEqual(receiver.read().spellbook,before.spellbook);
+  assert.throws(()=>startupOptions({database:':memory:',classAdvancement:'1',featWrites:'1',abilityFeatCounterWrites:'1'}),
+    /SKAZ_ABILITY_FEAT_COUNTER_WRITES/u);
+});
+
 test('spell feats track one use per source and only the dragonmark recovers on a short rest',t=>{
   const options={classAdvancement:true,featWrites:true,featCounterWrites:true,spellFeatCounterWrites:true};
   const store=openStore(':memory:',options),receiver=openStore(':memory:',options);

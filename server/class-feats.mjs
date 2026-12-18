@@ -158,13 +158,30 @@ const spellFeatCounters = [
     {resourceId:'shadow-touched-selected-spell',name:'Выбранное заклинание I круга · Затронутый тенью',maximum:1},
   ]],
 ];
-const spellCounterDefinitions = [
+const abilityFeatCounters = [
+  [featId('martial-adept'),[
+    {resourceId:'martial-adept-superiority-die',name:'Кость превосходства к6 · Воинский адепт',maximum:1,
+      recovery:['short-rest','long-rest']},
+  ]],
+  [featId('metamagic-adept'),[
+    {resourceId:'metamagic-adept-points',name:'Единицы чародейства · только Метамагия',maximum:2},
+  ]],
+  [featId('orcish-fury'),[
+    {resourceId:'orcish-fury-hit',name:'Орочье буйство · при попадании',maximum:1,
+      recovery:['short-rest','long-rest']},
+  ]],
+  [featId('strixhaven-mascot'),[
+    {resourceId:'strixhaven-mascot-swap',name:'Обмен местами с талисманом · без ячейки',maximum:1},
+  ]],
+];
+const featCounterDefinitions = [
   ['advancementDragonlanceMagicCounterWritesEnabled',dragonlanceMagicCounters],
   ['advancementSpellFeatCounterWritesEnabled',spellFeatCounters],
+  ['advancementAbilityFeatCounterWritesEnabled',abilityFeatCounters],
 ].flatMap(([writeFlag,feats])=>feats.map(([catalogId,counters])=>({catalogId,counters,writeFlag})));
 const featMaximum = (maximum,level) => maximum===proficiencyBasis ? ProfileRules.proficiency(level) : maximum;
 const featChargeRules = new Map([
-  ...spellCounterDefinitions.map(({catalogId,counters})=>[
+  ...featCounterDefinitions.map(({catalogId,counters})=>[
     catalogId,counters.map(({resourceId,maximum,spellId,recovery=['long-rest']})=>({resourceId,maximum,spellId,recovery})),
   ]),
   [outlandsEnvoyId,[
@@ -239,7 +256,7 @@ const featChargeRules = new Map([
   ]],
 ]);
 const managedFeatCounters = new Map([
-  ...spellCounterDefinitions.map(({catalogId,counters,writeFlag})=>[
+  ...featCounterDefinitions.map(({catalogId,counters,writeFlag})=>[
     catalogId,{writeFlag,counters:Object.fromEntries(counters.map(({resourceId,name})=>[resourceId,{prefix:'feat-'+resourceId+'-',name}]))},
   ]),
   [outlandsEnvoyId,{writeFlag:'advancementPlanarUtilityCounterWritesEnabled',counters:{
