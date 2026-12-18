@@ -18,10 +18,10 @@ export function validateCharacterSheet(value){
  if(!Array.isArray(value.counters)||value.counters.length>20)fail('Не более 20 счётчиков');
  const ids=new Set(),names=new Set();
  const counters=value.counters.map(counter=>{
-  if(!exact(counter,['id','name','current','max'])||typeof counter.id!=='string'||!/^[a-zA-Z0-9-]{8,80}$/.test(counter.id)||ids.has(counter.id))fail('Неверный или повторный ID счётчика');
+  if(!exact(counter,['id','name','current','max',...(counter?.maximumOverridden===true?['maximumOverridden']:[])])||typeof counter.id!=='string'||!/^[a-zA-Z0-9-]{8,80}$/.test(counter.id)||ids.has(counter.id))fail('Неверный или повторный ID счётчика');
   const name=label(counter.name),key=name.toLocaleLowerCase('ru');if(names.has(key))fail('Названия счётчиков должны различаться');ids.add(counter.id);names.add(key);
   if(!Number.isSafeInteger(counter.max)||counter.max<0||counter.max>9999||!Number.isSafeInteger(counter.current)||counter.current<0||counter.current>9999)fail('Остаток и максимум счётчика: целые числа от 0 до 9999');
-  return {id:counter.id,name,current:counter.current,max:counter.max};
+  return {id:counter.id,name,current:counter.current,max:counter.max,...(counter.maximumOverridden?{maximumOverridden:true}:{})};
  });
  let ruleAcknowledgements;try{ruleAcknowledgements=Rules.validateAcknowledgements(Object.hasOwn(value,'ruleAcknowledgements')?value.ruleAcknowledgements:[], 'sheet');}catch{fail('Неверное согласование правил');}
  const reviewed=Rules.reconcile({sheet:{...value,counters,ruleAcknowledgements}}).sheet;

@@ -810,7 +810,8 @@ const SkazMulticlassAdvancement=(()=>{
      for(const charge of SkazClassAdvancement.featChargeSummaries(selected.chargeRules))el(group,'p',charge).className='small';
      if(selected.requirement)el(group,'p',selected.requirement);
      if(selected.warnings.some(warning=>warning.code==='feat-counter-sheet-limit'))el(group,'p','Лимит листа — 20 счётчиков. Остатки можно учитывать вручную.');
-     if(selected.warnings.some(warning=>warning.code!=='feat-counter-sheet-limit'))el(group,'p','Требования черты нужно сверить. Выбор доступен.');
+     if(selected.warnings.some(warning=>warning.code==='feat-counter-unknown-maximum'))el(group,'p','Максимум не рассчитан. Запасы черты можно учитывать вручную.');
+     if(selected.warnings.some(warning=>!['feat-counter-sheet-limit','feat-counter-unknown-maximum'].includes(warning.code)))el(group,'p','Требования черты нужно сверить. Выбор доступен.');
     }
    }else if(draft.choiceKind==='manual-feat'){
     field(group,'Название черты','text',draft.featName,value=>{

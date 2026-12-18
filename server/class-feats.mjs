@@ -3,6 +3,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { reviewedFeatReferences } from './catalog.mjs';
 import { AppError } from './state.mjs';
 import ProfileRules from '../client/profile-rules.js';
+import { resizeManagedResource } from './class-progression.mjs';
 import { mirroredLegacyFeatEvents } from './multiclass-legacy-evidence.mjs';
 
 export const ASI_CHOICE = 'ability-score-improvement-or-feat';
@@ -93,6 +94,9 @@ const luckyFeatId = featId('lucky');
 const fadeAwayFeatId = featId('fade-away');
 const woodElfMagicFeatId = featId('wood-elf-magic');
 const telepathicFeatId = featId('telepathic');
+const chromaticDragonFeatId = featId('gift-of-chromatic-dragon');
+const proficiencyBasis = 'proficiency-bonus';
+const featMaximum = (maximum,level) => maximum===proficiencyBasis ? ProfileRules.proficiency(level) : maximum;
 const featChargeRules = new Map([
   [luckyFeatId, [
     {resourceId:'luck-points', maximum:3, recovery:['long-rest']},
@@ -110,12 +114,16 @@ const featChargeRules = new Map([
   [featId('second-chance'), [
     {resourceId:'second-chance-reroll', maximum:1, recovery:['short-rest','long-rest','initiative']},
   ]],
-  [featId('gift-of-chromatic-dragon'), [
+  [chromaticDragonFeatId, [
     {resourceId:'chromatic-dragon-infusion', maximum:1, recovery:['long-rest']},
-    {resourceId:'chromatic-dragon-resistance', maximum:'proficiency-bonus', recovery:['long-rest']},
+    {resourceId:'chromatic-dragon-resistance', maximum:proficiencyBasis, recovery:['long-rest']},
   ]],
 ]);
 const managedFeatCounters = new Map([
+  [chromaticDragonFeatId, {writeFlag:'advancementChromaticDragonCounterWritesEnabled',counters:{
+    'chromatic-dragon-infusion':{prefix:'feat-chromatic-dragon-infusion-',name:'Цветная инфузия'},
+    'chromatic-dragon-resistance':{prefix:'feat-chromatic-dragon-resistance-',name:'Мгновенное сопротивление'},
+  }}],
   [luckyFeatId, {counters:{
     'luck-points':{prefix:'feat-lucky-',name:'Очки удачи'},
   }}],
@@ -179,19 +187,22 @@ const counterCapacity=20;
 
 // Allocate all independently limited uses on the acquisition step. An older
 // record or a namesake does not establish any of their remaining balances.
-export function allocateFeatCounters(snapshot,feat,counters,eventId) {
+export function allocateFeatCounters(snapshot,feat,counters,eventId,characterLevelAfter) {
   const catalogId=feat?.catalogId;
   if(!featCounterWriteEnabled(snapshot,catalogId)||
      (snapshot.classFeats??advancementFeats(snapshot.advancement)).some(row=>row.catalogId===catalogId))return null;
   const definition=managedFeatCounters.get(catalogId);
-  const rules=featChargeRules.get(catalogId);
-  if(counters.length+rules.length>counterCapacity)return {unavailable:'sheet-counter-limit'};
+  const grants=featChargeRules.get(catalogId).map(({resourceId,maximum})=>({
+    resourceId,max:featMaximum(maximum,characterLevelAfter),
+  }));
+  if(grants.some(({max})=>max===null))return {unavailable:'unknown-maximum'};
+  if(counters.length+grants.length>counterCapacity)return {unavailable:'sheet-counter-limit'};
   const hash=eventHash(eventId);
   const names=new Set(counters.map(row=>row.name.toLocaleLowerCase('ru')));
   const ids=new Set(counters.map(row=>row.id));
   const bindings={};
   const additions=[];
-  for(const {resourceId,maximum} of rules){
+  for(const {resourceId,max} of grants){
     const {prefix,name:baseName}=definition.counters[resourceId];
     const id=prefix+hash;
     if(ids.has(id))return {unavailable:'counter-id-conflict'};
@@ -199,10 +210,39 @@ export function allocateFeatCounters(snapshot,feat,counters,eventId) {
     for(let index=2;names.has(name.toLocaleLowerCase('ru'));index++)name=baseName+' · '+index;
     names.add(name.toLocaleLowerCase('ru'));
     bindings[resourceId]=id;
-    additions.push({id,name,current:maximum,max:maximum});
+    additions.push({id,name,current:max,max});
   }
-  const provenance=rules.length===1?{chargeCounterId:additions[0].id}:{chargeCounters:bindings};
+  const provenance=grants.length===1?{chargeCounterId:additions[0].id}:{chargeCounters:bindings};
   return {feat:{...feat,...provenance},counters:additions};
+}
+
+export function proficiencyCounterIds(classFeats=[]) {
+  return new Set(classFeats.flatMap(feat=>resourceBindings(feat)
+    .filter(({rule})=>rule.maximum===proficiencyBasis).map(({counterId})=>counterId)));
+}
+
+export function resizeFeatCounters(counters,classFeats,levelBefore,levelAfter) {
+  const before=featMaximum(proficiencyBasis,levelBefore),after=featMaximum(proficiencyBasis,levelAfter);
+  if(before===after||before===null||after===null)return counters;
+  const ids=proficiencyCounterIds(classFeats);
+  if(!ids.size)return counters;
+  return counters.map(counter=>{
+    if(!ids.has(counter.id)||counter.maximumOverridden||counter.max!==before)return counter;
+    return counter.current>before?{...counter,max:after}:resizeManagedResource(counter,after);
+  });
+}
+
+export function recordFeatCounterMaximumOverrides(current,sheet) {
+  if(!sheet)return sheet;
+  const ids=proficiencyCounterIds(current.classFeats);
+  if(!ids.size)return sheet;
+  const previous=new Map(current.characterSheet.counters.map(counter=>[counter.id,counter]));
+  const counters=sheet.counters.map(counter=>{
+    const before=previous.get(counter.id);
+    if(!ids.has(counter.id)||!before||(!before.maximumOverridden&&before.max===counter.max))return counter;
+    return {...counter,maximumOverridden:true};
+  });
+  return {...sheet,counters};
 }
 
 export function hasFeatCounterRest(classFeats,rest) {
@@ -231,9 +271,10 @@ export function boundFeatOrigins(ledger,graph) {
   ];
 }
 
-export function verifyFeatCounters(ledger,graph,sheet,status=422) {
+export function verifyFeatCounters(ledger,graph,sheet,status=422,{legacyOnly=false}={}) {
   const linked=boundFeatOrigins(ledger,graph);
-  if(!linked.length)return;
+  const manualMaxima=new Set(legacyOnly?[]:sheet?.counters.filter(row=>row.maximumOverridden).map(row=>row.id));
+  if(!linked.length&&!manualMaxima.size)return;
   const ownedIds=new Set([...(ledger?.resources??[]),...(graph?.slotBindings??[])].map(row=>row.counterId));
   const sheetIds=new Set(sheet?.counters.map(row=>row.id));
   const sourceIds=new Set();
@@ -244,11 +285,13 @@ export function verifyFeatCounters(ledger,graph,sheet,status=422) {
     if(sourceIds.has(catalogId))conflicting();
     sourceIds.add(catalogId);
     const hash=eventHash(eventId);
-    for(const {counterId,prefix} of resourceBindings(origin)){
+    for(const {counterId,prefix,rule} of resourceBindings(origin)){
       if(counterId!==prefix+hash||ownedIds.has(counterId)||!sheetIds.has(counterId))conflicting();
       ownedIds.add(counterId);
+      if(rule.maximum===proficiencyBasis)manualMaxima.delete(counterId);
     }
   }
+  if(manualMaxima.size)fail(status,'Ручной максимум должен принадлежать счётчику черты с расчётом по мастерству.');
 }
 
 
@@ -287,10 +330,13 @@ function projectFeatOptions(current, lookup, characterLevelAfter) {
       const chargeRules = featChargeRules.get(entry.id)?.map(({resourceId,spellId,maximum,recovery})=>({
         resourceId,
         ...(spellId?{spellId}:{}),
-        maximum:maximum==='proficiency-bonus'?ProfileRules.proficiency(characterLevelAfter):maximum,
-        ...(maximum==='proficiency-bonus'?{maximumBasis:maximum}:{}),
+        maximum:featMaximum(maximum,characterLevelAfter),
+        ...(maximum===proficiencyBasis?{maximumBasis:maximum}:{}),
         recovery:[...recovery],
       }));
+      if(featCounterWriteEnabled(current,entry.id)&&!loggedIds.has(entry.id)&&chargeRules?.some(({maximum})=>maximum===null)) {
+        warnings.push({code:'feat-counter-unknown-maximum'});
+      }
       return { id: entry.id, name: entry.name, text: entry.text, source: entry.source,
         referenceVersion: referenceVersion(entry), warnings, ...(requirement ? { requirement } : {}),
         ...(chargeRules ? { chargeRules } : {}) };
@@ -303,6 +349,7 @@ function formatFeatWarning(id,{code,minimum}) {
     return 'Для этой черты обычно нужна характеристика '+label+' '+minimum+'. Значение персонажа ниже.';
   }
   if(code==='feat-counter-sheet-limit')return 'Лимит листа — 20 счётчиков. Остатки можно учитывать вручную.';
+  if(code==='feat-counter-unknown-maximum')return 'Максимум не рассчитан. Запасы черты можно учитывать вручную.';
   return code==='feat-repeat-damage-type'
     ? 'Эту черту можно взять повторно для другого типа урона. Сверь уже выбранные типы с листом.'
     : 'Эта черта уже записана. Обычно её берут один раз. Проверь, согласовано ли взять её повторно.';

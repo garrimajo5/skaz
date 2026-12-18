@@ -1,4 +1,4 @@
-import {advancementFeats,allocateFeatCounters,boundFeatOrigins,featCounterRecovery,featCounterWriteEnabled,hasFeatCounterBinding,hasFeatCounterRest,verifyFeatCounters} from './class-feats.mjs';
+import {advancementFeats,allocateFeatCounters,boundFeatOrigins,featCounterRecovery,featCounterWriteEnabled,hasFeatCounterBinding,hasFeatCounterRest,proficiencyCounterIds,recordFeatCounterMaximumOverrides,verifyFeatCounters} from './class-feats.mjs';
 import {classCheckBenefits} from './class-check-benefits.mjs';
 import {classSaveBenefits} from './class-save-benefits.mjs';
 import {rogueSkillView} from './class-rogue-expertise.mjs';
@@ -90,7 +90,7 @@ function checkProfileWriteCompatibility(db) {
   }
 }
 
-export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
+export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
   if(typeof coinWalletWrites!=='boolean')throw new AppError(422,'Неверный режим записи номиналов');
   if(typeof campaignPeople!=='boolean')throw new AppError(422,'Неверный режим картотеки кампании');
   if(typeof featWrites!=='boolean'||featWrites&&!classAdvancement)throw new AppError(422,'Выбор черт требует включённого повышения уровня');
@@ -98,6 +98,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   if(typeof fadeAwayCounterWrites!=='boolean'||fadeAwayCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись «Исчезновения» требует включённых счётчиков черт');
   if(typeof woodElfCounterWrites!=='boolean'||woodElfCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись «Магии лесных эльфов» требует включённых счётчиков черт');
   if(typeof telepathicCounterWrites!=='boolean'||telepathicCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись запаса «Телепата» требует включённых счётчиков черт');
+  if(typeof chromaticDragonCounterWrites!=='boolean'||chromaticDragonCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись «Дара цветного дракона» требует включённых счётчиков черт');
   if(typeof classAdvancement!=='boolean')throw new AppError(422,'Неверный режим повышения уровня');
   if(typeof multiclassRead!=='boolean'||multiclassRead&&(!classAdvancement||profileWriteFormat!==15)) {
     throw new AppError(422,'Мультиклассовое чтение требует повышения уровня и формата v15');
@@ -185,6 +186,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       readMulticlassGraph(db,context.character.id):null;
     verifyFeatCounters(advancement,classGraph,characterSheet,409);
     const classFeats=advancementFeats(advancement,classGraph);
+    const proficiencyFeatCounterIds=[...proficiencyCounterIds(classFeats)];
     const evidence={advancement,characterSheet,characterStats,spellbook};
     const multiclassProfile=classGraph&&projectMulticlassProfile(classGraph,evidence,lookupSpellForAdvancement);
     const slotWarnings=multiclassProfile?multiclassSlotWarnings(evidence,classGraph):[];
@@ -199,6 +201,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       profileRuleWarnings:ProfileRules.warnings({stats:characterStats,sheet:characterSheet}),
       characterSheet, spellLearning, classSaveBenefits:classSaveBenefits(advancement),classCheckBenefits:classCheckBenefits(advancement),classSkills:advancement?.version===17?rogueSkillView(advancement.rogueSkills,{classId:advancement.classId,level:advancement.level,characterLevel:skillLevel,abilities:characterStats.abilities}):loreSkillView(advancement,characterStats,skillLevel),alwaysPreparedSpellIds:alwaysPreparedOrigins(advancement).map(o=>o.catalogId),unlimitedResources:unlimitedResourceViews(advancement),classGrantedSpellIds:[13,14,15].includes(advancement?.version)?[...new Set([...advancement.spells.map(o=>o.catalogId),...(advancement.version===14?invocationRequiredSpellIds(advancement):[]),...(advancement.version===15?advancement.lore.secrets?.spellIds||[]:[])])]:[11,12].includes(advancement?.version)?[advancement.subclass.bonusCantrip.catalogId]:[],
       ...(classFeats.length?{classFeats}:{}),
+      ...(proficiencyFeatCounterIds.length?{proficiencyFeatCounterIds}:{}),
       ...(multiclassProfile?{multiclassClassLabel:multiclassProfile.classes.every(row=>row.confirmed===1&&row.classId)&&
         multiclassProfile.classes.reduce((sum,row)=>sum+row.level,0)===characterSheet?.level
         ?multiclassProfile.classes.map(row=>recognizedSheetClass(row.classId).name+' '+row.level).join(' / '):null,
@@ -212,6 +215,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       ...(fadeAwayCounterWrites?{advancementFadeAwayCounterWritesEnabled:true}:{}),
       ...(woodElfCounterWrites?{advancementWoodElfCountersWriteEnabled:true}:{}),
       ...(telepathicCounterWrites?{advancementTelepathicCounterWritesEnabled:true}:{}),
+      ...(chromaticDragonCounterWrites?{advancementChromaticDragonCounterWritesEnabled:true}:{}),
       ...(hasFeatCounterRest(classFeats,'short-rest')?{featShortRestAvailable:true}:{}),
       ...(classAdvancement?{advancement,spellSlotCounterIds:boundSpellSlotCounterIds(advancement)}:{}),
       state: joinState({ campaign: context.campaign.data, character: context.character.data, session: context.session.data }) };
@@ -819,7 +823,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             change.review.nativeNaturalRecovery=natural.origin;
             change.characterSheet={...change.characterSheet,counters:[...change.characterSheet.counters,natural.counter]};
           }
-          const featCounter=allocateFeatCounters(current,change.feat,change.characterSheet.counters,payload.mutationId);
+          const featCounter=allocateFeatCounters(current,change.feat,change.characterSheet.counters,payload.mutationId,change.event.heroAfter);
           if(featCounter?.counters){
             change.feat=featCounter.feat;
             change.characterSheet={...change.characterSheet,counters:[...change.characterSheet.counters,...featCounter.counters]};
@@ -918,7 +922,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     saveCharacterSheet:request=>{
       const payload=validateSheetCommand(request),hash=createHash('sha256').update(JSON.stringify({operation:'character-sheet',expectedRevision:request.expectedRevision,payload})).digest('hex');
       return mutate(request,hash,'Ручной класс и счётчики',()=>{
-        const current=read(),id=current.context.characterId,sheet=payload.sheet;
+        const current=read(),id=current.context.characterId;
+        const sheet=recordFeatCounterMaximumOverrides(current,payload.sheet);
         const graph=hasMulticlassProfile(db,id)?readMulticlassGraph(db,id):null;
         verifyFeatCounters(current.advancement,graph,sheet,409);
         if(graph&&(!sheet||sheet.level!==current.characterSheet?.level&&!isEditableMulticlassBaseline(graph))) {
@@ -941,7 +946,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         if([9,11,12,13,14,15,16,17].includes(current.advancement?.version)||current.multiclassProfile?.entryTraining.length) {
           verifyStoredClass(current,{sheet});
         }
-        saveCharacterSheet(db,payload,request.mutationId,id);
+        saveCharacterSheet(db,{...payload,sheet},request.mutationId,id);
         return read().state;
       },'character-sheet');
     },
@@ -1061,7 +1066,9 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const hash = createHash('sha256').update(JSON.stringify({ operation: 'import-active', expectedRevision: request.expectedRevision, payload,...(withArt?{personalArt:request.file.personalArt}:{}),...(withMemory?{memory}:{}),...(classGraph?{classGraph}:{}) })).digest('hex');
       return mutate(request, hash, withMemory?'Импорт игры с картотекой':'Импорт игры с инвентарём', () => {
         if(!featWrites&&(payload.advancement?.events.some(event=>event.feat)||classGraph?.feats.length))throw new AppError(403,'Перенос черт пока не включён');
-        const bindings=boundFeatOrigins(classGraph?.legacyLedger??payload.advancement,classGraph);
+        const ledger=classGraph?.legacyLedger??payload.advancement;
+        verifyFeatCounters(ledger,classGraph,payload.characterSheet);
+        const bindings=boundFeatOrigins(ledger,classGraph);
         if(bindings.length){
           const capability=read();
           if(bindings.some(({feat})=>!featCounterWriteEnabled(capability,feat.catalogId)))

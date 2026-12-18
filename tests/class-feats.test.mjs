@@ -10,13 +10,14 @@ import { openStore } from '../server/store.mjs';
 import { templateStats } from '../server/character-stats.mjs';
 import { previewClassLevel } from '../server/class-progression.mjs';
 import { advancementView } from '../server/class-advancement-view.mjs';
-import { featCounterRecovery, multiclassFeatOptions } from '../server/class-feats.mjs';
+import { allocateFeatCounters, featCounterRecovery, multiclassFeatOptions, resizeFeatCounters } from '../server/class-feats.mjs';
 
 const grapplerId = 'legacy:2014:mechanic:feat-grappler';
 const luckyId = 'legacy:2014:mechanic:feat-lucky';
 const fadeAwayId = 'legacy:2014:mechanic:feat-fade-away';
 const woodElfMagicId = 'legacy:2014:mechanic:feat-wood-elf-magic';
 const telepathicId = 'legacy:2014:mechanic:feat-telepathic';
+const chromaticDragonId = 'legacy:2014:mechanic:feat-gift-of-chromatic-dragon';
 const readPack = name => JSON.parse(readFileSync(new URL('../catalog/' + name, import.meta.url), 'utf8'));
 const featPack = readPack('legacy-2014-phb-feats-first.json');
 const install = store => store.catalog.importEntries(featPack, { apply: true, withBundledLinks: true });
@@ -296,6 +297,86 @@ test('Telepathic tracks one slot-free use separately from a recorded spell and f
   assert.deepEqual(receiver.read().spellbook,imported.spellbook);
   assert.throws(()=>startupOptions({database:':memory:',classAdvancement:'1',featWrites:'1',telepathicCounterWrites:'1'}),
     /SKAZ_TELEPATHIC_COUNTER_WRITES/u);
+});
+
+test('Chromatic Dragon keeps two pools, spent uses across proficiency changes and a transferred manual maximum',t=>{
+  const options={classAdvancement:true,featWrites:true,featCounterWrites:true,
+    fadeAwayCounterWrites:true,chromaticDragonCounterWrites:true};
+  const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
+  t.after(()=>{store.close();receiver.close();});
+  prepare(store);
+  for(const pack of ['legacy-2014-setting-feats.json','legacy-2014-xgte-feats.json']){
+    store.catalog.importEntries(readPack(pack),{apply:true,withBundledLinks:true});
+  }
+  const fixed={id:'manual-dragon-resistance',name:'Мгновенное сопротивление',current:0,max:5};
+  store.saveCharacterSheet({...header(store),sheet:{...store.read().characterSheet,counters:[fixed]}});
+  const request=advancement(store,{feat:{catalogId:chromaticDragonId}});
+  const acquired=store.advanceCharacter(request);
+  const {chargeCounters}=acquired.classFeats.find(row=>row.catalogId===chromaticDragonId);
+  const infusion=chargeCounters['chromatic-dragon-infusion'];
+  const resistance=chargeCounters['chromatic-dragon-resistance'];
+  const row=(target,id)=>target.read().characterSheet.counters.find(counter=>counter.id===id);
+  const uses=(target,id)=>[row(target,id).current,row(target,id).max];
+  const spend=(target,counterId)=>target.changeCharacterCounter({...header(target),counterId,delta:-1});
+  assert.deepEqual(uses(store,infusion),[1,1]);
+  assert.deepEqual(uses(store,resistance),[3,3]);
+  assert.deepEqual(acquired.proficiencyFeatCounterIds,[resistance]);
+  assert.equal(row(store,resistance).name,fixed.name+' · 2');
+  assert.equal(store.advanceCharacter(request).replayed,true);
+  spend(store,resistance);
+  spend(store,infusion);
+  store.advanceCharacter(advancement(store));
+  const rested=store.advanceCharacter(advancement(store,{feat:{catalogId:fadeAwayId,agreedWithGm:true}}));
+  const fade=rested.classFeats.find(row=>row.catalogId===fadeAwayId).chargeCounterId;
+  spend(store,fade);
+  store.shortRestProfile(header(store));
+  assert.deepEqual(uses(store,fade),[1,1]);
+  assert.deepEqual(uses(store,infusion),[0,1]);
+  assert.deepEqual(uses(store,resistance),[2,3]);
+  store.advanceCharacter(advancement(store));
+  assert.deepEqual(uses(store,resistance),[3,4]);
+  assert.deepEqual(uses(store,infusion),[0,1]);
+  const manualCap=target=>({...target.read().characterSheet,counters:target.read().characterSheet.counters
+    .map(counter=>counter.id===resistance?{...counter,max:5}:counter)});
+  store.saveCharacterSheet({...header(store),sheet:manualCap(store)});
+  const unmarked={...store.read().characterSheet,counters:store.read().characterSheet.counters
+    .map(({maximumOverridden,...counter})=>counter)};
+  store.saveCharacterSheet({...header(store),sheet:unmarked});
+  assert.equal(row(store,resistance).maximumOverridden,true);
+  const file=store.exportActive(17);
+  const receive=file=>receiver.importActive({
+    mutationId:randomUUID(),expectedRevision:receiver.read().revision,destination:'new-campaign',file,
+  });
+  const orphaned=structuredClone(file);
+  orphaned.characterSheet.counters.find(counter=>counter.id===fixed.id).maximumOverridden=true;
+  assert.throws(()=>receive(orphaned),{status:422});
+  const transferred=receive(file);
+  assert.deepEqual(transferred.characterSheet,store.read().characterSheet);
+  assert.deepEqual(uses(receiver,resistance),[3,5]);
+  receiver.restProfile({...header(receiver),label:'Длительный отдых',
+    state:{...transferred.state,hp:transferred.state.maxHp,tempHp:0,concentration:null}});
+  assert.deepEqual(uses(receiver,resistance),[5,5]);
+  assert.deepEqual(uses(receiver,infusion),[1,1]);
+  assert.deepEqual(row(receiver,fixed.id),fixed);
+  assert.equal(row(receiver,resistance).maximumOverridden,true);
+  assert.throws(()=>startupOptions({database:':memory:',classAdvancement:'1',featWrites:'1',chromaticDragonCounterWrites:'1'}),
+    /SKAZ_CHROMATIC_DRAGON_COUNTER_WRITES/u);
+});
+
+test('Chromatic Dragon skips both grants without a known maximum and retains explicit manual limits',()=>{
+  const snapshot={advancementFeatCounterWritesEnabled:true,advancementChromaticDragonCounterWritesEnabled:true};
+  const feat={catalogId:chromaticDragonId,agreedWithGm:false};
+  const event=randomUUID();
+  assert.deepEqual(allocateFeatCounters(snapshot,feat,[],event,21),{unavailable:'unknown-maximum'});
+  const grant=allocateFeatCounters(snapshot,feat,[],event,12);
+  const [infusion,resistance]=grant.counters;
+  const spent={...resistance,current:1};
+  const custom={...spent,maximumOverridden:true};
+  assert.deepEqual(resizeFeatCounters([infusion,spent],[grant.feat],12,13),[infusion,{...spent,max:5,current:2}]);
+  assert.deepEqual(resizeFeatCounters([infusion,custom],[grant.feat],12,13),[infusion,custom]);
+  const exceptional={...resistance,current:7};
+  assert.deepEqual(resizeFeatCounters([exceptional],[grant.feat],12,13),[{...exceptional,max:5}]);
+  assert.deepEqual(resizeFeatCounters([spent],[grant.feat],12,21),[spent]);
 });
 
 test('compatibility mode reads and restores published balances while pausing new bindings', t => {
