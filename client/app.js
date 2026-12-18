@@ -728,7 +728,10 @@ function editCartomancer(trigger,row){
     if(request===serial&&form.isConnected)warnings.textContent='Проверка временно недоступна.';
    }
   }
-  select.addEventListener('change',updateWarnings);
+  select.addEventListener('change',()=>{
+   form.elements.namedItem('agreedWithGm').checked=false;
+   void updateWarnings();
+  });
   $('#cartomancer-back').onclick=returnToSearch;
   bindFeatSpellSettings(form,async values=>{
    await SkazStorage.saveCartomancer({action:'prepare',restId:row.restId,classId:values.get('classId'),
