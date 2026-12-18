@@ -98,9 +98,31 @@ el('p','Подтверждается прежний покровитель Ис�
    }
   }
  }
- function featChargeSummary(rule){
-  if(rule?.resourceId!=='luck-points'||!Number.isSafeInteger(rule.maximum)||rule.maximum<1||rule.recovery!=='long-rest')return '';
-  return 'Очки удачи · запас '+rule.maximum+'. Восстановление после длительного отдыха.';
+ const featChargeLabels={
+  'luck-points':'Очки удачи',
+  'telepathic-detect-thoughts':'Обнаружение мыслей без ячейки',
+  'second-chance-reroll':'Переброс атаки',
+  'chromatic-dragon-infusion':'Цветная инфузия',
+  'chromatic-dragon-resistance':'Мгновенное сопротивление',
+ };
+ const featRecoveryLabels={
+  'short-rest':'короткого отдыха',
+  'long-rest':'длительного отдыха',
+  initiative:'броска инициативы в начале боя',
+ };
+ function featChargeSummaries(rules){
+  if(!Array.isArray(rules))return [];
+  const list=new Intl.ListFormat('ru',{type:'disjunction'});
+  return rules.flatMap(rule=>{
+   if(!Object.hasOwn(featChargeLabels,rule?.resourceId)||!Array.isArray(rule.recovery)||!rule.recovery.length||
+    !rule.recovery.every(event=>Object.hasOwn(featRecoveryLabels,event)))return [];
+   const count=Number.isSafeInteger(rule.maximum)&&rule.maximum>0?String(rule.maximum):'';
+   const basis=rule.maximumBasis==='proficiency-bonus'?'по бонусу мастерства':'';
+   const maximum=[count,basis].filter(Boolean).join(' ');
+   if(!maximum)return [];
+   const recovery=list.format(rule.recovery.map(event=>featRecoveryLabels[event]));
+   return [featChargeLabels[rule.resourceId]+' · запас '+maximum+'. Восстановление после '+recovery+'.'];
+  });
  }
  function renderFeatNotices(parent,{requirement,warnings=[]}){
   if(typeof requirement==='string'&&requirement)el('p',requirement,parent).className='notice';
@@ -257,7 +279,7 @@ el('p','Подтверждается прежний покровитель Ис�
    const reference=data.featOptions?.find(option=>option.id===requested.catalogId);
    if(!reference||result.feat.catalogId!==requested.catalogId)return false;
    return {name:reference.name.ru, requirement:reference.requirement, warnings:reference.warnings,
-    chargeRule:reference.chargeRule, agreement:requested.agreedWithGm};
+    chargeRules:reference.chargeRules, agreement:requested.agreedWithGm};
   }
   return result.feat.name===requested.name?{name:requested.name,warnings:[],agreement:requested.agreedWithGm}:false;
  }
@@ -777,8 +799,7 @@ el('p','Подтверждается прежний покровитель Ис�
      }
      if(feat){
       el('p','Черта: '+feat.name+(feat.agreement?' · согласовано с мастером':'')+'. Эффекты учитываются вручную.',summary);
-      const chargeSummary=featChargeSummary(feat.chargeRule);
-      if(chargeSummary)el('p',chargeSummary,summary).className='small';
+      for(const charge of featChargeSummaries(feat.chargeRules))el('p',charge,summary).className='small';
       renderFeatNotices(summary,feat);
      }
      renderChosenChanges(summary,data,command);
@@ -943,5 +964,5 @@ el('p','Подтверждается прежний покровитель Ис�
   destroy(){closed=true;epoch++;pending=null;writeUnconfirmed=false;root.replaceChildren();}
  };
  }
- return {mount,classMismatchNotice,setButtonWaiting,refreshFeatOptions,featChargeSummary};
+ return {mount,classMismatchNotice,setButtonWaiting,refreshFeatOptions,featChargeSummaries};
 })();

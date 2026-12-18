@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { reviewedFeatReferences } from './catalog.mjs';
 import { AppError } from './state.mjs';
+import ProfileRules from '../client/profile-rules.js';
 
 export const ASI_CHOICE = 'ability-score-improvement-or-feat';
 
@@ -86,7 +87,19 @@ export function advancementFeats(ledger,graph) {
 const featId = name => 'legacy:2014:mechanic:feat-' + name;
 const elementalAdeptId = featId('elemental-adept');
 const featChargeRules = new Map([
-  [featId('lucky'), Object.freeze({ resourceId: 'luck-points', maximum: 3, recovery: 'long-rest' })],
+  [featId('lucky'), [
+    {resourceId:'luck-points', maximum:3, recovery:['long-rest']},
+  ]],
+  [featId('telepathic'), [
+    {resourceId:'telepathic-detect-thoughts', maximum:1, recovery:['long-rest']},
+  ]],
+  [featId('second-chance'), [
+    {resourceId:'second-chance-reroll', maximum:1, recovery:['short-rest','long-rest','initiative']},
+  ]],
+  [featId('gift-of-chromatic-dragon'), [
+    {resourceId:'chromatic-dragon-infusion', maximum:1, recovery:['long-rest']},
+    {resourceId:'chromatic-dragon-resistance', maximum:'proficiency-bonus', recovery:['long-rest']},
+  ]],
 ]);
 // Only warn where the sheet provides enough evidence. Other prerequisites stay in the card.
 const abilityPrerequisites = new Map([
@@ -103,7 +116,7 @@ export function isFeatAbilityBelowPrerequisite(catalogId,abilities) {
     Number.isSafeInteger(abilities?.[id])&&abilities[id]<prerequisite.minimum);
 }
 
-function projectFeatOptions(current, lookup) {
+function projectFeatOptions(current, lookup, characterLevelAfter) {
   const loggedIds = new Set((current.classFeats??advancementFeats(current.advancement)).map(feat => feat.catalogId));
   return reviewedFeatReferences().filter(reference => hasCheckedEntry(reference, lookup))
     .sort((left,right) => left.name.ru.localeCompare(right.name.ru,'ru')).map(entry => {
@@ -117,10 +130,15 @@ function projectFeatOptions(current, lookup) {
       if (loggedIds.has(entry.id)) {
         warnings.push({code:entry.id===elementalAdeptId?'feat-repeat-damage-type':'feat-already-recorded'});
       }
-      const chargeRule = featChargeRules.get(entry.id);
+      const chargeRules = featChargeRules.get(entry.id)?.map(({resourceId,maximum,recovery})=>({
+        resourceId,
+        maximum:maximum==='proficiency-bonus'?ProfileRules.proficiency(characterLevelAfter):maximum,
+        ...(maximum==='proficiency-bonus'?{maximumBasis:maximum}:{}),
+        recovery:[...recovery],
+      }));
       return { id: entry.id, name: entry.name, text: entry.text, source: entry.source,
         referenceVersion: referenceVersion(entry), warnings, ...(requirement ? { requirement } : {}),
-        ...(chargeRule ? { chargeRule } : {}) };
+        ...(chargeRules ? { chargeRules } : {}) };
   });
 }
 
@@ -134,12 +152,12 @@ function formatFeatWarning(id,{code,minimum}) {
     : 'Эта черта уже записана. Обычно её берут один раз. Проверь, согласовано ли взять её повторно.';
 }
 
-export function advancementFeatOptions(current,lookup) {
-  return projectFeatOptions(current,lookup).map(({warnings,...entry})=>
+export function advancementFeatOptions(current,lookup,characterLevelAfter) {
+  return projectFeatOptions(current,lookup,characterLevelAfter).map(({warnings,...entry})=>
     ({...entry,warnings:warnings.map(warning=>formatFeatWarning(entry.id,warning))}));
 }
 
-export function multiclassFeatOptions(current,lookup) {
-  return projectFeatOptions(current,lookup).map(({id,name,requirement,warnings,chargeRule})=>
-    ({id,name,warnings,...(requirement?{requirement}:{}),...(chargeRule?{chargeRule}:{})}));
+export function multiclassFeatOptions(current,lookup,characterLevelAfter) {
+  return projectFeatOptions(current,lookup,characterLevelAfter).map(({id,name,requirement,warnings,chargeRules})=>
+    ({id,name,warnings,...(requirement?{requirement}:{}),...(chargeRules?{chargeRules}:{})}));
 }

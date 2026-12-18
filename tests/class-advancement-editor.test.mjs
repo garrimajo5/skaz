@@ -1301,8 +1301,8 @@ test('the ordinary review shows the reviewed charge rule without changing the fe
  const e=environment();
  const choice='fighter:5:ability-score-improvement-or-feat';
  const id='legacy:2014:mechanic:feat-lucky';
- const chargeRule={resourceId:'luck-points',maximum:3,recovery:'long-rest'};
- const option={id,name:{ru:'Везунчик',en:'Lucky'},text:'Правило черты.',source:{title:'Книга игрока',version:'2014'},warnings:[],chargeRule};
+ const chargeRules=[{resourceId:'luck-points',maximum:3,recovery:['long-rest']}];
+ const option={id,name:{ru:'Везунчик',en:'Lucky'},text:'Правило черты.',source:{title:'Книга игрока',version:'2014'},warnings:[],chargeRules};
  let requested;
  await e.mount(e.root,{
   load:async()=>({...data(),featOptions:[option],

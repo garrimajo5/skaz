@@ -1492,7 +1492,11 @@ test('the multiclass picker presents the checked charge rule only for the chosen
  const luckyId='legacy:2014:mechanic:feat-lucky';
  const choice={...plan,featChoice:{},featOptions:[
   {id:luckyId,name:{ru:'Везунчик',en:'Lucky'},warnings:[],
-   chargeRule:{resourceId:'luck-points',maximum:3,recovery:'long-rest'}},
+   chargeRules:[{resourceId:'luck-points',maximum:3,recovery:['long-rest']}]},
+  {id:'chromatic-dragon',name:{ru:'Дар цветного дракона'},warnings:[],chargeRules:[
+   {resourceId:'chromatic-dragon-infusion',maximum:1,recovery:['long-rest']},
+   {resourceId:'chromatic-dragon-resistance',maximum:4,maximumBasis:'proficiency-bonus',recovery:['long-rest']},
+  ]},
   {id:'alert',name:{ru:'Бдительный',en:'Alert'},warnings:[]},
  ]};
  q.mount(q.root,{info:entryShape,transport:{multiclassPlan:async()=>({plan:choice})},onStep(){},isCurrent:()=>true});
@@ -1507,7 +1511,13 @@ test('the multiclass picker presents the checked charge rule only for the chosen
  select('Что получить','feat');
  select('Черта',luckyId);
  assert.equal(summary(),true);
+ select('Черта','chromatic-dragon');
+ const resources=()=>walk(q.root).filter(node=>node.className==='small').map(node=>node.textContent);
+ assert.equal(summary(),false);
+ assert.ok(resources().includes('Цветная инфузия · запас 1. Восстановление после длительного отдыха.'));
+ assert.ok(resources().includes('Мгновенное сопротивление · запас 4 по бонусу мастерства. Восстановление после длительного отдыха.'));
  select('Черта','alert');
+ assert.ok(resources().every(text=>!text.includes('Цветная инфузия')));
  assert.equal(summary(),false);
  select('Что получить','manual-feat');
  assert.equal(summary(),false);

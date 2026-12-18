@@ -393,24 +393,40 @@ test('campaign and ancestry prerequisites are displayed from the checked referen
   assert.equal(store.advanceCharacter(command).replayed, true);
 });
 
-test('both advancement plans use the checked Lucky usage rule and ignore a changed copy of the same ID', t => {
+test('both advancement plans use checked feat limits and separate the sources within a feat', t => {
   const store = openStore(':memory:', {classAdvancement:true, featWrites:true});
   t.after(() => store.close());
   prepare(store);
   install(store);
   const snapshot=store.read();
   const reader=lookup(store);
-  const luckyId='legacy:2014:mechanic:feat-lucky';
-  const expected={resourceId:'luck-points',maximum:3,recovery:'long-rest'};
+  for(const file of ['legacy-2014-tasha-feats.json','legacy-2014-xgte-feats.json','legacy-2014-setting-feats.json']){
+    store.catalog.importEntries(readPack(file),{apply:true,withBundledLinks:true});
+  }
+  const id=name=>'legacy:2014:mechanic:feat-'+name;
+  const expected={
+    [id('lucky')]:[{resourceId:'luck-points',maximum:3,recovery:['long-rest']}],
+    [id('telepathic')]:[{resourceId:'telepathic-detect-thoughts',maximum:1,recovery:['long-rest']}],
+    [id('second-chance')]:[{resourceId:'second-chance-reroll',maximum:1,recovery:['short-rest','long-rest','initiative']}],
+    [id('gift-of-chromatic-dragon')]:[
+      {resourceId:'chromatic-dragon-infusion',maximum:1,recovery:['long-rest']},
+      {resourceId:'chromatic-dragon-resistance',maximum:3,maximumBasis:'proficiency-bonus',recovery:['long-rest']},
+    ],
+  };
   const options=reader=>[
     advancementView(snapshot,'fighter',reader).featOptions,
-    multiclassFeatOptions(snapshot,reader),
+    multiclassFeatOptions(snapshot,reader,6),
   ];
   for(const rows of options(reader)){
-    assert.deepEqual(rows.find(row=>row.id===luckyId).chargeRule,expected);
-    assert.equal(rows.find(row=>row.id===grapplerId).chargeRule,undefined);
+    for(const [id,rules] of Object.entries(expected))assert.deepEqual(rows.find(row=>row.id===id)?.chargeRules,rules);
+    assert.equal(rows.find(row=>row.id===grapplerId).chargeRules,undefined);
+    assert.equal(rows.find(row=>row.id===id('healer')).chargeRules,undefined);
   }
-  const changed=key=>key===luckyId?{...reader(key),text:'Вымышленная версия той же карточки.'}:reader(key);
-  for(const rows of options(changed))assert.equal(rows.some(row=>row.id===luckyId),false);
+  const chromatic=rows=>rows.find(row=>row.id===id('gift-of-chromatic-dragon')).chargeRules[1];
+  assert.equal(chromatic(multiclassFeatOptions(snapshot,reader,8)).maximum,3);
+  assert.equal(chromatic(multiclassFeatOptions(snapshot,reader,9)).maximum,4);
+  assert.equal(chromatic(multiclassFeatOptions(snapshot,reader,null)).maximum,null);
+  const changed=key=>Object.hasOwn(expected,key)?{...reader(key),text:'Вымышленная версия той же карточки.'}:reader(key);
+  for(const rows of options(changed))assert.ok(rows.every(row=>!Object.hasOwn(expected,row.id)));
   assert.deepEqual(store.read(),snapshot);
 });
