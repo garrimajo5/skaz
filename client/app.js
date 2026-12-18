@@ -102,7 +102,7 @@ async function biographyAction(button){
   const value=SkazStorage.biography?.()?.[id]??'';
   biographyDrafts.set(id,{base:value,value,saving:false});
   replaceBiographySection(id);
-  document.getElementById('hero-bio-input-'+id)?.focus();
+  document.getElementById('hero-bio-input-'+id)?.focus({preventScroll:true});
   return;
  }
  if(!draft||draft.saving)return;
@@ -1129,6 +1129,57 @@ function revealBelowHeroToolbar(target){
  const edge=toolbar.getBoundingClientRect().bottom+8;
  if(top<edge)window.scrollBy({top:Math.floor(top-edge),behavior:'instant'});
 }
+let heroEditorView=null;
+function heroEditorViewport(){
+ const field=document.activeElement;
+ if(page!=='hero'||!field?.matches('.hero-biography-block textarea')||$('#dialog')?.open)return null;
+ const toolbar=$('#main .hero-toolbar');
+ if(!toolbar)return null;
+ const viewport=window.visualViewport;
+ const bounds=workspaceVerticalBounds(viewport);
+ return {field,width:viewport?.width??window.innerWidth,height:viewport?.height??window.innerHeight,
+  top:Math.max(bounds.top,toolbar.getBoundingClientRect().bottom)+4,bottom:bounds.bottom-4};
+}
+function rememberHeroEditorView(){
+ const view=heroEditorViewport();
+ if(!view){heroEditorView=null;return;}
+ const last=heroEditorView;
+ // Native scroll anchoring can run before the resize handler.
+ if(last?.field===view.field&&(last.width!==view.width||last.height!==view.height))return;
+ const rect=view.field.getBoundingClientRect();
+ heroEditorView={...view,visible:rect.top<view.bottom&&rect.bottom>view.top};
+}
+function revealHeroEditor(view){
+ const {field,top,bottom}=view;
+ const space=Math.floor(bottom-top);
+ if(space<32)return;
+ field.style.setProperty('--hero-editor-space',space+'px');
+ const bounds=field.getBoundingClientRect();
+ const shift=bounds.top<top?Math.floor(bounds.top-top):Math.max(0,Math.ceil(bounds.bottom-bottom));
+ if(shift)window.scrollBy({top:shift,behavior:'instant'});
+}
+function restoreHeroEditorAfterResize(){
+ const before=heroEditorView;
+ if(!before)return;
+ requestAnimationFrame(()=>{
+  if(heroEditorView!==before)return;
+  const view=heroEditorViewport();
+  if(view?.field!==before.field||(view.width===before.width&&view.height===before.height))return;
+  heroEditorView=null;
+  if(before.visible)revealHeroEditor(view);
+  rememberHeroEditorView();
+ });
+}
+function revealHeroEditorOnInput(event){
+ const field=event.target;
+ if(page!=='hero'||!field.matches?.('.hero-biography-block textarea'))return;
+ requestAnimationFrame(()=>{
+  const view=heroEditorViewport();
+  if(view?.field!==field)return;
+  revealHeroEditor(view);
+  rememberHeroEditorView();
+ });
+}
 function revealBelowFixedCrest(target){
  const brand=$('#sync-status');
  if(getComputedStyle(brand).position!=='fixed')return;
@@ -1930,8 +1981,14 @@ $('#main')?.addEventListener('focusin',event=>{
  if(target.matches?.('[data-hero-section]')){
   const rail=target.closest('.profile-sections');
   if(rail)SkazUI.revealInlineControl(rail,target,{includeOutline:true});
- }else if(target.matches?.('.hero-biography :is(button, textarea)'))revealBelowHeroToolbar(target);
+ }else if(target.matches?.('.hero-biography-block textarea')){
+  const view=heroEditorViewport();
+  if(view)revealHeroEditor(view);
+  rememberHeroEditorView();
+ }else if(target.matches?.('.hero-biography button'))revealBelowHeroToolbar(target);
 });
+$('#main')?.addEventListener('input',revealHeroEditorOnInput);
+$('#main')?.addEventListener('keyup',revealHeroEditorOnInput);
 document.addEventListener('focusout',clearWorkspaceResizeFocus);
 function syncPlayReadingOrder(){
  if(page!=='play')return;
@@ -1965,10 +2022,12 @@ function revealWorkspaceAfterResize(){
  rememberDialogReadingFocus($('#dialog-content'));
  revealCharacterTabsAtTop();
  revealCatalogSearch();
+ restoreHeroEditorAfterResize();
 }
 window.addEventListener('resize',revealWorkspaceAfterResize);
 window.visualViewport?.addEventListener('resize',revealWorkspaceAfterResize);
 window.visualViewport?.addEventListener('scroll',revealCatalogSearch);
+window.addEventListener('scroll',rememberHeroEditorView,{passive:true});
 
 if(typeof ResizeObserver!=='undefined'){
  const bar = $('#quick-state');
