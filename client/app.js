@@ -735,11 +735,9 @@ function syncQuickResourceView(slot=$('#play-quick-slot')){
  list.dataset.showExhausted=String(showExhausted);
  const filter=$('#quick-filter-exhausted');
  filter.setAttribute('aria-pressed',String(showExhausted));
- const count=$('#quick-filter-exhausted-count'), label=$('#quick-filter-exhausted-label');
+ const count=$('#quick-filter-exhausted-count');
  const nextCount=String(list.querySelectorAll('[data-resource-exhausted]').length);
- const nextLabel=showExhausted?'Скрыть пустые':'Показать пустые';
  if(count.textContent!==nextCount)count.textContent=nextCount;
- if(label.textContent!==nextLabel)label.textContent=nextLabel;
 }
 const cartomancerWarningText={
  'feat-level':'Обычно черта доступна с 4-го общего уровня.',
@@ -844,7 +842,7 @@ function quickPanel(){
  const concentration=`<div class="quick-concentration-row ${question?'concentration-pending':''}">${state.concentration?`<span class="quick-concentration" title="Концентрация: ${esc(state.concentration)}"><span data-ui-icon="focus"></span> ${esc(state.concentration)}</span><button id="quick-end-concentration" data-concentration="${esc(state.concentration)}" data-snapshot="${esc(SkazStorage.snapshotKey())}" aria-label="Завершить концентрацию: ${esc(state.concentration)}" ${SkazStorage.editable()?'':'disabled'}>Снять</button>`:'<span class="quick-concentration">Без концентрации</span>'}${question}</div>`;
  return `${question?concentration:''}<div class="quick-resource-actions">
   <button type="button" id="quick-filter-exhausted" aria-label="Показывать исчерпанные ресурсы" aria-describedby="quick-filter-exhausted-count" aria-pressed="false" aria-controls="quick-resource-list">
-   <span id="quick-filter-exhausted-label">Показать пустые</span><span aria-hidden="true"> · </span><span id="quick-filter-exhausted-count">0</span>
+   <span>Показать пустые</span><span aria-hidden="true">·</span><span id="quick-filter-exhausted-count">0</span>
   </button>
   <button type="button" id="rest" aria-label="Отдых" title="Отдых"><span data-ui-icon="rest" aria-hidden="true"></span><span class="quick-rest-label">Отдых</span></button>
  </div>
