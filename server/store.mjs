@@ -1,4 +1,4 @@
-import {advancementFeats,allocateFeatCounter,featCounterRecovery,verifyFeatCounters} from './class-feats.mjs';
+import {advancementFeats,allocateFeatCounter,boundFeatOrigins,featCounterRecovery,featCounterWriteEnabled,hasFeatCounterRest,verifyFeatCounters} from './class-feats.mjs';
 import {classCheckBenefits} from './class-check-benefits.mjs';
 import {classSaveBenefits} from './class-save-benefits.mjs';
 import {rogueSkillView} from './class-rogue-expertise.mjs';
@@ -90,11 +90,12 @@ function checkProfileWriteCompatibility(db) {
   }
 }
 
-export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
+export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,fadeAwayCounterWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
   if(typeof coinWalletWrites!=='boolean')throw new AppError(422,'Неверный режим записи номиналов');
   if(typeof campaignPeople!=='boolean')throw new AppError(422,'Неверный режим картотеки кампании');
   if(typeof featWrites!=='boolean'||featWrites&&!classAdvancement)throw new AppError(422,'Выбор черт требует включённого повышения уровня');
   if(typeof featCounterWrites!=='boolean'||featCounterWrites&&!featWrites)throw new AppError(422,'Запись счётчиков черт требует включённого выбора черт');
+  if(typeof fadeAwayCounterWrites!=='boolean'||fadeAwayCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись «Исчезновения» требует включённых счётчиков черт');
   if(typeof classAdvancement!=='boolean')throw new AppError(422,'Неверный режим повышения уровня');
   if(typeof multiclassRead!=='boolean'||multiclassRead&&(!classAdvancement||profileWriteFormat!==15)) {
     throw new AppError(422,'Мультиклассовое чтение требует повышения уровня и формата v15');
@@ -206,6 +207,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         ...(spellSettings.agreements.length?{spellAgreements:spellSettings.agreements}:{})}}:{}),
       ...(featWrites?{advancementFeatsEnabled:true}:{}),
       ...(featCounterWrites?{advancementFeatCounterWritesEnabled:true}:{}),
+      ...(fadeAwayCounterWrites?{advancementFadeAwayCounterWritesEnabled:true}:{}),
+      ...(hasFeatCounterRest(classFeats,'short-rest')?{featShortRestAvailable:true}:{}),
       ...(classAdvancement?{advancement,spellSlotCounterIds:boundSpellSlotCounterIds(advancement)}:{}),
       state: joinState({ campaign: context.campaign.data, character: context.character.data, session: context.session.data }) };
   }
@@ -369,6 +372,13 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   function requireCoinWrite() {
     if(!coinWalletWrites||profileWriteFormat===14)throw new AppError(409,'Редактирование номиналов временно недоступно');
   }
+  function restoreProfileFeatCounters(current,rest,mutationId) {
+    const changes=featCounterRecovery(current,rest);
+    if(!changes.length)return;
+    const {characterId}=current.context;
+    const sheet=restCharacterSheet(current.characterSheet,changes);
+    saveCharacterSheet(db,{characterId,sheet},mutationId,characterId);
+  }
   function update(request,confirmedProfileRest=false) {
     const next = validateState(request.state);
     const { expectedRevision, label } = request;
@@ -392,11 +402,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
            next.tempHp!==0||next.concentration!==null){
           throw new AppError(409,'Проверь персонажа и хиты перед длительным отдыхом');
         }
-        const changes=featCounterRecovery(current,'long-rest');
-        if(changes.length){
-          const sheet=restCharacterSheet(current.characterSheet,changes);
-          saveCharacterSheet(db,{characterId:request.characterId,sheet},request.mutationId,request.characterId);
-        }
+        restoreProfileFeatCounters(current,'long-rest',request.mutationId);
       }
       writeEntities(db, next, viewId);
       return next;
@@ -407,6 +413,21 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     if(!request||Object.keys(request).length!==fields.length||!fields.every(field=>Object.hasOwn(request,field))||
        typeof request.characterId!=='string')throw new AppError(422,'Подтверди длительный отдых выбранного персонажа');
     return update(request,true);
+  }
+  function shortRestProfile(request) {
+    const fields=['mutationId','expectedRevision','characterId'];
+    if(!request||Object.keys(request).length!==fields.length||!fields.every(field=>Object.hasOwn(request,field))||
+       typeof request.characterId!=='string')throw new AppError(422,'Подтверди короткий отдых выбранного персонажа');
+    const operation='profile-short-rest';
+    const payload={operation,...Object.fromEntries(fields.map(field=>[field,request[field]]))};
+    const hash=createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+    return mutate(request,hash,'Короткий отдых',()=>{
+      const current=read();
+      if(current.context.characterId!==request.characterId||!current.featShortRestAvailable)
+        throw new AppError(409,'У выбранного персонажа нет привязанного запаса черты для короткого отдыха');
+      restoreProfileFeatCounters(current,'short-rest',request.mutationId);
+      return current.state;
+    },operation);
   }
   const withInventory=snapshot=>({...snapshot,inventory:readInventory(db,snapshot.context.characterId)});
   function mutate(request, hash, label, apply, operation, allowStale, afterAuthorization) {
@@ -481,6 +502,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   }
   return {
     restProfile,
+    shortRestProfile,
     catalog: {...catalog, search: params => catalog.search(params, new Set(readSpellbook(db, read().context.characterId).map(item => item.catalogId)))},
     changeResource: request => {
       const payload=validateResourceCommand(request),hash=createHash('sha256').update(JSON.stringify({operation:'resource',expectedRevision:request.expectedRevision,payload})).digest('hex');
@@ -793,8 +815,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             change.review.nativeNaturalRecovery=natural.origin;
             change.characterSheet={...change.characterSheet,counters:[...change.characterSheet.counters,natural.counter]};
           }
-          const featCounter=featCounterWrites
-            ?allocateFeatCounter(change.feat,current.classFeats??[],change.characterSheet.counters,payload.mutationId):null;
+          const featCounter=allocateFeatCounter(current,change.feat,change.characterSheet.counters,payload.mutationId);
           if(featCounter?.counter){
             change.feat=featCounter.feat;
             change.characterSheet={...change.characterSheet,counters:[...change.characterSheet.counters,featCounter.counter]};
@@ -1035,9 +1056,12 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const hash = createHash('sha256').update(JSON.stringify({ operation: 'import-active', expectedRevision: request.expectedRevision, payload,...(withArt?{personalArt:request.file.personalArt}:{}),...(withMemory?{memory}:{}),...(classGraph?{classGraph}:{}) })).digest('hex');
       return mutate(request, hash, withMemory?'Импорт игры с картотекой':'Импорт игры с инвентарём', () => {
         if(!featWrites&&(payload.advancement?.events.some(event=>event.feat)||classGraph?.feats.length))throw new AppError(403,'Перенос черт пока не включён');
-        if(!featCounterWrites&&(payload.advancement?.events.some(event=>event.feat?.chargeCounterId)||
-           classGraph?.legacyLedger?.events.some(event=>event.feat?.chargeCounterId)||
-           classGraph?.feats.some(row=>row.origin.chargeCounterId)))throw new AppError(403,'Импорт привязанных счётчиков черт временно недоступен');
+        const bindings=boundFeatOrigins(classGraph?.legacyLedger??payload.advancement,classGraph);
+        if(bindings.length){
+          const capability=read();
+          if(bindings.some(({feat})=>!featCounterWriteEnabled(capability,feat.catalogId)))
+            throw new AppError(403,'Импорт привязанных счётчиков черт временно недоступен');
+        }
         const transferVersion = (withArt || withMemory || withMulticlass ? request.file.game : request.file).schemaVersion;
         if (profileWriteFormat === 14 && transferVersion >= 15) throw profileUpgradePending();
         if (payload.state.coins)requireCoinWrite();

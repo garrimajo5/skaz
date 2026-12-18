@@ -1,4 +1,4 @@
-import {ASI_CHOICE,advancementFeats,allocateFeatCounter,featOriginFromChoice,validateFeatOrigin,verifyFeatCounters} from './class-feats.mjs';
+import {ASI_CHOICE,allocateFeatCounter,featOriginFromChoice,validateFeatOrigin,verifyFeatCounters} from './class-feats.mjs';
 import {createRogueExpertise,validateRogueExpertise} from './class-rogue-expertise.mjs';
 import {planPrimalChampion,validatePrimalChampionOrigin} from './class-primal-champion.mjs';
 import {createLoreSkills,advanceLoreSkills,validateLoreSkills} from './class-bard-lore.mjs';
@@ -306,8 +306,7 @@ function build(current,request,lookup){
  // Level advancement does not heal wounds, wake a dying hero, clear checks,
  // restore counters or alter temporary HP. A rest is a separate action.
  const nextState=validateState({...state,maxHp});
- const featCounter=current.advancementFeatCounterWritesEnabled
-  ?allocateFeatCounter(feat,current.classFeats??advancementFeats(previous),counters,request.mutationId):null;
+ const featCounter=allocateFeatCounter(current,feat,counters,request.mutationId);
  if(featCounter?.counter){
   feat=featCounter.feat;
   counters.push(featCounter.counter);

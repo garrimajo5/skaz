@@ -33,10 +33,10 @@ const sheet={ruleset:'5e-2014',ancestry:'',className:'fighter',subclass:'',level
 const feat={name:'Страж мостов',agreedWithGm:true};
 const mutation=(view,fields)=>({mutationId:randomUUID(),expectedRevision:view.read().revision,...fields});
 
-function configure(t,{legacy=true,withSubclass=false,legacyFeat=feat}={}) {
+function configure(t,{legacy=true,withSubclass=false,legacyFeat=feat,fadeAwayCounterWrites=false}={}) {
  const folder=mkdtempSync(join(tmpdir(),'skaz-multiclass-link-'));
  const filename=join(folder,'legacy.sqlite'), backupFile=join(folder,'restored.sqlite');
- const store=openStore(filename,options),db=new DatabaseSync(filename);
+ const store=openStore(filename,{...options,fadeAwayCounterWrites}),db=new DatabaseSync(filename);
  db.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL');
  const after=[];
  t.after(async()=>{
@@ -335,8 +335,8 @@ test('portable graph cannot discard an anchored class or replace a confirmed his
  assert.deepEqual(forecast.plan.spellcasting.before.shared.slots,Array(9).fill(0));
 });
 
-function preparedMulticlass(t,{nearMaximum=false}={}) {
- const fixture=configure(t,{legacy:false});
+function preparedMulticlass(t,{nearMaximum=false,fadeAwayCounterWrites=false}={}) {
+ const fixture=configure(t,{legacy:false,fadeAwayCounterWrites});
  const {view,context}=fixture;
  const wizard=nearMaximum?17:6,artificer=3,level=wizard+artificer;
  const stats={...templateStats,abilities:{...templateStats.abilities,str:12,con:15,int:17},armorClass:0};
@@ -423,6 +423,51 @@ test('linking an ordinary acquisition preserves one feat counter and its spent b
  const restored=view.importActive(mutation(view,{destination:'new-campaign',file:pack}));
  assert.deepEqual(restored.classFeats,linked.classFeats);
  assert.deepEqual(restored.characterSheet.counters,linked.characterSheet.counters);
+});
+
+test('native Fade Away preserves an expended balance and both rest paths after transfer',t=>{
+ const {store,view,filename}=preparedMulticlass(t,{fadeAwayCounterWrites:true});
+ const catalogId='legacy:2014:mechanic:feat-fade-away';
+ const featCards=JSON.parse(readFileSync(new URL('../catalog/legacy-2014-xgte-feats.json',import.meta.url),'utf8'));
+ store.catalog.importEntries(featCards,{apply:true,withBundledLinks:true});
+ const request=raiseRequest(view,{choice:{kind:'feat',feat:{catalogId,agreedWithGm:true}}});
+ const acquired=view.raiseMulticlass(request);
+ const [{chargeCounterId}]=acquired.classFeats;
+ assert.match(chargeCounterId,/^feat-fade-away-[a-f0-9]{32}$/u);
+ assert.equal(acquired.featShortRestAvailable,true);
+ assert.equal(view.raiseMulticlass(request).replayed,true);
+ const spend=()=>view.changeCharacterCounter(mutation(view,{
+  characterId:view.read().context.characterId,counterId:chargeCounterId,delta:-1,
+ }));
+ spend();
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.game.schemaVersion,17);
+ const imported=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ const {characterId}=imported.context;
+ assert.notEqual(characterId,acquired.context.characterId);
+ assert.deepEqual(imported.classFeats,acquired.classFeats);
+ const binding=snapshot=>snapshot.characterSheet.counters.find(row=>row.id===chargeCounterId);
+ assert.equal(binding(imported).current,0);
+ assert.deepEqual(binding(imported),binding(view.read()));
+ const wrong=store.forUser(player,windowName);
+ assert.throws(()=>wrong.shortRestProfile(mutation(wrong,{characterId})),{status:403});
+ const rest=kind=>mutation(view,{version:1,characterId,rest:kind});
+ const preview=view.multiclassRestPlan(rest('short-rest'));
+ assert.deepEqual(preview.featCharges,[{counterId:chargeCounterId,before:0,after:1}]);
+ assert.equal(binding(view.restMulticlass(rest('short-rest'))).current,1);
+ spend();
+ const fromPlay=mutation(view,{characterId});
+ assert.equal(binding(view.shortRestProfile(fromPlay)).current,1);
+ assert.equal(view.shortRestProfile(fromPlay).replayed,true);
+ spend();
+ const reader=openStore(filename,options);
+ try{
+  const compatible=reader.forUser(player,windowName,{write:true});
+  assert.equal(binding(compatible.read()).current,0);
+  assert.equal(compatible.read().advancementFadeAwayCounterWritesEnabled,undefined);
+  assert.equal(binding(compatible.restMulticlass(rest('long-rest'))).current,1);
+  assert.throws(()=>compatible.importActive(mutation(compatible,{destination:'new-campaign',file})),{status:403});
+ }finally{reader.close();}
 });
 
 test('a reviewed feat owns a separate balance through native v17 transfer and backup restore',async t=>{

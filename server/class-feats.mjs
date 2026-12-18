@@ -40,8 +40,7 @@ function hasCheckedEntry(reference, lookup) {
 export function validateFeatOrigin(origin) {
   if (typeof origin?.agreedWithGm !== 'boolean') fail(422, 'Неверная отметка согласования черты.');
   if (exact(origin, ['catalogId', 'agreedWithGm']) && findReference(origin.catalogId)) return origin;
-  if (exact(origin, ['catalogId', 'agreedWithGm', 'chargeCounterId']) && origin.catalogId===luckyFeatId &&
-      typeof origin.chargeCounterId==='string' && /^feat-lucky-[a-f0-9]{32}$/u.test(origin.chargeCounterId)) return origin;
+  if (exact(origin, ['catalogId', 'agreedWithGm', 'chargeCounterId']) && counterIdMatches(origin)) return origin;
   if (exact(origin, ['name', 'agreedWithGm']) && manualName(origin.name) === origin.name) return origin;
   fail(422, 'Неверный источник выбранной черты.');
 }
@@ -91,6 +90,7 @@ export function advancementFeats(ledger,graph) {
 const featId = name => 'legacy:2014:mechanic:feat-' + name;
 const elementalAdeptId = featId('elemental-adept');
 const luckyFeatId = featId('lucky');
+const fadeAwayFeatId = featId('fade-away');
 const featChargeRules = new Map([
   [luckyFeatId, [
     {resourceId:'luck-points', maximum:3, recovery:['long-rest']},
@@ -102,7 +102,7 @@ const featChargeRules = new Map([
     {resourceId:'wood-elf-longstrider', spellId:'srd51:2014:spell:longstrider', maximum:1, recovery:['long-rest']},
     {resourceId:'wood-elf-pass-without-trace', spellId:'srd51:2014:spell:pass-without-trace', maximum:1, recovery:['long-rest']},
   ]],
-  [featId('fade-away'), [
+  [fadeAwayFeatId, [
     {resourceId:'fade-away-invisibility', maximum:1, recovery:['short-rest','long-rest']},
   ]],
   [featId('second-chance'), [
@@ -113,51 +113,90 @@ const featChargeRules = new Map([
     {resourceId:'chromatic-dragon-resistance', maximum:'proficiency-bonus', recovery:['long-rest']},
   ]],
 ]);
-// Allocate only on the acquisition step. Neither an old feat nor a manual counter
-// with the same label is evidence that its remaining points are known.
-const luckyCounterId=eventId=>'feat-lucky-'+createHash('sha256').update(eventId).digest('hex').slice(0,32);
-export function allocateFeatCounter(feat,recorded,counters,eventId) {
-  if(feat?.catalogId!==luckyFeatId||recorded.some(row=>row.catalogId===luckyFeatId))return null;
+const managedFeatCounters = new Map([
+  [luckyFeatId, {prefix:'feat-lucky-', name:'Очки удачи'}],
+  [fadeAwayFeatId, {prefix:'feat-fade-away-', name:'Исчезновение'}],
+]);
+
+function counterIdMatches({catalogId,chargeCounterId}) {
+  const managed=managedFeatCounters.get(catalogId);
+  return managed!==undefined && typeof chargeCounterId==='string' && chargeCounterId.startsWith(managed.prefix) &&
+    /^[a-f0-9]{32}$/u.test(chargeCounterId.slice(managed.prefix.length));
+}
+
+const counterIdFor=(catalogId,eventId)=>managedFeatCounters.get(catalogId).prefix+
+  createHash('sha256').update(eventId).digest('hex').slice(0,32);
+
+export function featCounterWriteEnabled(snapshot,catalogId) {
+  return snapshot.advancementFeatCounterWritesEnabled===true && managedFeatCounters.has(catalogId) &&
+    (catalogId!==fadeAwayFeatId||snapshot.advancementFadeAwayCounterWritesEnabled===true);
+}
+
+// Only an acquisition can create a counter. An older record or a namesake does
+// not establish the remaining balance.
+export function allocateFeatCounter(snapshot,feat,counters,eventId) {
+  const catalogId=feat?.catalogId;
+  if(!featCounterWriteEnabled(snapshot,catalogId)||
+     (snapshot.classFeats??advancementFeats(snapshot.advancement)).some(row=>row.catalogId===catalogId))return null;
   if(counters.length>=20)return {unavailable:'sheet-counter-limit'};
-  const id=luckyCounterId(eventId);
+  const id=counterIdFor(catalogId,eventId);
   if(counters.some(row=>row.id===id))return {unavailable:'counter-id-conflict'};
   const names=new Set(counters.map(row=>row.name.toLocaleLowerCase('ru')));
-  const baseName='Очки удачи';
+  const baseName=managedFeatCounters.get(catalogId).name;
   let name=baseName;
   for(let index=2;names.has(name.toLocaleLowerCase('ru'));index++)name=baseName+' · '+index;
-  const {maximum}=featChargeRules.get(luckyFeatId)[0];
+  const {maximum}=featChargeRules.get(catalogId)[0];
   return {feat:{...feat,chargeCounterId:id},counter:{id,name,current:maximum,max:maximum}};
 }
 
+function recoversOnRest(feat,rest) {
+  return !!feat.chargeCounterId && managedFeatCounters.has(feat.catalogId) &&
+    featChargeRules.get(feat.catalogId)[0].recovery.includes(rest);
+}
+
+export function hasFeatCounterRest(classFeats,rest) {
+  return classFeats.some(feat=>recoversOnRest(feat,rest));
+}
+
 export function featCounterRecovery(snapshot,rest) {
-  const feat=snapshot.classFeats?.find(row=>row.catalogId===luckyFeatId&&row.chargeCounterId);
-  const rule=featChargeRules.get(luckyFeatId)[0];
-  if(!feat||!rule.recovery.includes(rest))return [];
-  const counter=snapshot.characterSheet?.counters.find(row=>row.id===feat.chargeCounterId);
-  // Use the recorded maximum, including a manual GM exception. Keep
-  // an unknown maximum or above-limit balance as the player recorded it.
-  if(counter?.current==null||counter.max==null||counter.current>=counter.max)return [];
-  return [{counterId:counter.id,before:counter.current,after:counter.max}];
+  const counters=new Map(snapshot.characterSheet?.counters.map(row=>[row.id,row]));
+  return (snapshot.classFeats??[]).flatMap(feat=>{
+    if(!recoversOnRest(feat,rest))return [];
+    const counter=counters.get(feat.chargeCounterId);
+    // Preserve the player's maximum, and skip unknown or above-limit balances.
+    if(counter?.current==null||counter.max==null||counter.current>=counter.max)return [];
+    return [{counterId:counter.id,before:counter.current,after:counter.max}];
+  });
+}
+
+export function boundFeatOrigins(ledger,graph) {
+  const nativeWithCounter=(graph?.feats??[]).filter(row=>row.origin.chargeCounterId);
+  const mirrored=nativeWithCounter.length&&ledger?mirroredLegacyFeatEvents(graph,ledger):new Set();
+  return [
+    ...(ledger?.events??[]).filter(row=>row.feat?.chargeCounterId)
+      .map(row=>({eventId:row.mutationId,feat:row.feat})),
+    ...nativeWithCounter.filter(row=>!mirrored.has(row.eventKey))
+      .map(row=>({eventId:row.eventKey,feat:row.origin})),
+  ];
 }
 
 export function verifyFeatCounters(ledger,graph,sheet,status=422) {
-  const nativeWithCounter=(graph?.feats??[]).filter(row=>row.origin.chargeCounterId);
-  if(!nativeWithCounter.length&&!ledger?.events.some(row=>row.feat?.chargeCounterId))return;
-  for(const {origin} of nativeWithCounter)validateFeatOrigin(origin);
-  const mirrored=nativeWithCounter.length&&ledger?mirroredLegacyFeatEvents(graph,ledger):new Set();
-  const linked=[
-    ...(ledger?.events??[]).filter(row=>row.feat?.chargeCounterId)
-      .map(row=>({eventId:row.mutationId,counterId:row.feat.chargeCounterId})),
-    ...nativeWithCounter.filter(row=>!mirrored.has(row.eventKey))
-      .map(row=>({eventId:row.eventKey,counterId:row.origin.chargeCounterId})),
-  ];
+  const linked=boundFeatOrigins(ledger,graph);
   if(!linked.length)return;
   const otherIds=new Set([...(ledger?.resources??[]),...(graph?.slotBindings??[])].map(row=>row.counterId));
-  if(linked.length!==1||linked.some(({counterId,eventId})=>
-     counterId!==luckyCounterId(eventId)||otherIds.has(counterId)||!sheet?.counters.some(row=>row.id===counterId))){
-    fail(status,'Счётчик черты должен принадлежать своему герою и одному источнику.');
+  const sheetIds=new Set(sheet?.counters.map(row=>row.id));
+  const sourceIds=new Set();
+  for(const {eventId,feat} of linked){
+    const {catalogId,chargeCounterId}=validateFeatOrigin(feat);
+    if(sourceIds.has(catalogId)||chargeCounterId!==counterIdFor(catalogId,eventId)||
+       otherIds.has(chargeCounterId)||!sheetIds.has(chargeCounterId)){
+      fail(status,'Счётчик черты должен принадлежать своему герою и одному источнику.');
+    }
+    sourceIds.add(catalogId);
+    otherIds.add(chargeCounterId);
   }
 }
+
 
 // Only warn where the sheet provides enough evidence. Other prerequisites stay in the card.
 const abilityPrerequisites = new Map([
@@ -185,7 +224,7 @@ function projectFeatOptions(current, lookup, characterLevelAfter) {
       if (isFeatAbilityBelowPrerequisite(entry.id,current.characterStats?.abilities)) {
         warnings.push({code:'feat-ability-prerequisite',abilities:ability.abilities,minimum:ability.minimum});
       }
-      if(current.advancementFeatCounterWritesEnabled&&entry.id===luckyFeatId&&!loggedIds.has(entry.id)&&current.characterSheet?.counters?.length>=20) {
+      if(featCounterWriteEnabled(current,entry.id)&&!loggedIds.has(entry.id)&&current.characterSheet?.counters?.length>=20) {
         warnings.push({code:'feat-counter-sheet-limit'});
       }
       if (loggedIds.has(entry.id)) {
@@ -209,7 +248,7 @@ function formatFeatWarning(id,{code,minimum}) {
     const {label}=abilityPrerequisites.get(id);
     return 'Для этой черты обычно нужна характеристика '+label+' '+minimum+'. Значение персонажа ниже.';
   }
-  if(code==='feat-counter-sheet-limit')return 'В листе уже 20 счётчиков. Очки удачи можно учитывать вручную.';
+  if(code==='feat-counter-sheet-limit')return 'В листе уже 20 счётчиков. Этот ресурс можно учитывать вручную.';
   return code==='feat-repeat-damage-type'
     ? 'Эту черту можно взять повторно для другого типа урона. Сверь уже выбранные типы с листом.'
     : 'Эта черта уже записана. Обычно её берут один раз. Проверь, согласовано ли взять её повторно.';
