@@ -118,6 +118,29 @@ async function checkCharacterToolbar(page,profile) {
   belowToolbar:input.getBoundingClientRect().top>=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom,
  }));
  assert.deepEqual(editorPosition,{focused:true,belowToolbar:true},'Editor focus must stay below the toolbar');
+ if(profile.width===390){
+  const originalSize=page.viewportSize();
+  await page.keyboard.press('Control+A');
+  await page.keyboard.insertText('Вымышленная заметка с курсором посередине.');
+  await page.keyboard.press('ArrowLeft');
+  const draft=await textarea.inputValue();
+  const caret=await textarea.evaluate(input=>input.selectionStart);
+  await page.setViewportSize({width:700,height:212});
+  await frame(page);
+  const position=await textarea.evaluate((input,caret)=>{
+   const {top,bottom}=input.getBoundingClientRect();
+   const header=document.querySelector('.hero-toolbar').getBoundingClientRect();
+   const dock=document.querySelector('.bottomnav').getBoundingClientRect();
+   return {visible:top>=header.bottom&&bottom<=dock.top,caret:input===document.activeElement&&input.selectionStart===caret};
+  },caret);
+  assert.deepEqual(position,{visible:true,caret:true});
+  assert.equal(await textarea.inputValue(),draft);
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await frame(page);
+  await page.setViewportSize(originalSize);
+  await frame(page);
+  assert.ok(await page.evaluate(()=>window.scrollY<2),'Resizing must keep a manually scrolled position at the top');
+ }
  await page.getByRole('button',{name:'Отменить изменения: Предыстория',exact:true}).press('Enter');
  assert.equal(await edit.evaluate(button=>button===document.activeElement),true);
  return {sections:9,visibleAtEnd:true,visibleOnTab:true,headingFocused:true,editorFocusRestored:true};
