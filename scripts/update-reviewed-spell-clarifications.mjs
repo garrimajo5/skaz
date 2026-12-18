@@ -156,7 +156,14 @@ const hitPointBatch = 'sage-advice-hit-point-boundaries';
 const areaEntryBatch = 'sage-advice-area-entry';
 const areaEffectsBatch = 'sage-advice-area-effects';
 const eepcEffectsBatch = 'eepc-effect-boundaries';
+const featSpellLinkBatches = ['setting-feat-spell-links', 'xgte-feat-spell-links', 'tasha-feat-spell-links', 'strixhaven-feat-links'];
+const featSpellLinkRelease = 'reviewed-feat-spell-links';
 const supplementalFiles = {
+  [featSpellLinkRelease]: ['legacy-2014-setting-feats.json', 'legacy-2014-tasha-feats.json', 'legacy-2014-xgte-feats.json'],
+  'setting-feat-spell-links': ['legacy-2014-setting-feats.json'],
+  'xgte-feat-spell-links': ['legacy-2014-xgte-feats.json'],
+  'tasha-feat-spell-links': ['legacy-2014-tasha-feats.json'],
+  'strixhaven-feat-links': ['legacy-2014-setting-feats.json'],
   'feat-usage': ['legacy-2014-phb-feats-first.json', 'legacy-2014-phb-feats-remaining.json'],
   'tasha-artillerist-cannon': ['legacy-2014-tasha-artillerist.json'],
   'tasha-artificer-tool-features': ['legacy-2014-tasha-artificer-start-and-progression.json'],
@@ -179,6 +186,11 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  [featSpellLinkRelease]: featSpellLinkBatches.map(name => 'history/2026-12-14/' + name + '-prior.json'),
+  'setting-feat-spell-links': 'history/2026-12-14/setting-feat-spell-links-prior.json',
+  'xgte-feat-spell-links': 'history/2026-12-14/xgte-feat-spell-links-prior.json',
+  'tasha-feat-spell-links': 'history/2026-12-14/tasha-feat-spell-links-prior.json',
+  'strixhaven-feat-links': 'history/2026-12-14/strixhaven-feat-links-prior.json',
   'feat-usage': 'history/2026-12-13/feat-usage-prior.json',
   'suffocation-dying': 'history/2026-12-13/suffocation-dying-prior.json',
   'tasha-artillerist-cannon': 'history/2026-12-17/tasha-artillerist-cannon-prior.json',
@@ -301,6 +313,23 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  'setting-feat-spell-links': [
+    'legacy:2014:mechanic:feat-gift-of-metallic-dragon',
+    'legacy:2014:mechanic:feat-svirfneblin-magic',
+    'legacy:2014:mechanic:feat-cartomancer',
+  ],
+  'xgte-feat-spell-links': [
+    'legacy:2014:mechanic:feat-drow-high-magic',
+    'legacy:2014:mechanic:feat-wood-elf-magic',
+    'legacy:2014:mechanic:feat-fey-teleportation',
+  ],
+  'tasha-feat-spell-links': [
+    'legacy:2014:mechanic:feat-fey-touched',
+    'legacy:2014:mechanic:feat-shadow-touched',
+    'legacy:2014:mechanic:feat-telekinetic',
+    'legacy:2014:mechanic:feat-telepathic',
+  ],
+  'strixhaven-feat-links': ['legacy:2014:mechanic:feat-strixhaven-initiate', 'legacy:2014:mechanic:feat-strixhaven-mascot'],
   'feat-usage': ['legacy:2014:mechanic:feat-grappler', 'legacy:2014:mechanic:feat-magic-initiate'],
   'suffocation-dying': ['srd51:2014:mechanic:suffocating'],
   'tasha-artillerist-cannon': ["legacy:2014:mechanic:artificer-tasha-eldritch-cannon-creation","legacy:2014:mechanic:artificer-tasha-eldritch-cannon-modes"],
@@ -672,6 +701,8 @@ const batches = {
   'sage-advice-spell-casting-from-original': sageAdviceSpellCastingIds,
 };
 
+batches[featSpellLinkRelease] = featSpellLinkBatches.flatMap(name => batches[name]);
+
 export function updateReviewedSpellClarifications(database, mode, batch = 'divination') {
   if (!['--preview', '--apply', '--rollback'].includes(mode)) throw new Error('Invalid update mode');
   if (!Object.hasOwn(batches, batch)) throw new Error('Unknown reviewed spell batch');
@@ -679,7 +710,7 @@ export function updateReviewedSpellClarifications(database, mode, batch = 'divin
 
   const { bundle, upgrades } = bundledCatalog();
   const readCatalog = file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
-  const prior = readCatalog(priorFiles[batch] ?? 'history/2026-11-28/bundled-catalog.json');
+  const prior = [priorFiles[batch] ?? 'history/2026-11-28/bundled-catalog.json'].flat().flatMap(file => readCatalog(file).entries);
   let currentEntries = bundle.entries;
   let knownUpgrades = upgrades;
   const files = supplementalFiles[batch];
@@ -696,7 +727,7 @@ export function updateReviewedSpellClarifications(database, mode, batch = 'divin
     if (upgradePath) knownUpgrades = [...knownUpgrades, ...readCatalog(upgradePath)];
   }
   const selected = entries => validateCatalog({ schemaVersion: 1, entries: entries.filter(entry => ids.includes(entry.id)) });
-  const previousCards = selected(prior.entries);
+  const previousCards = selected(prior);
   const targets = selected(currentEntries).map(next => {
     const previous = previousCards.find(entry => entry.id === next.id);
     if (!isKnownBundledUpgrade(previous, next, knownUpgrades)) throw new Error('Missing reviewed version pair for ' + next.id);
