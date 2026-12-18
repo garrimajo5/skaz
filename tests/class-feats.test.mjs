@@ -525,6 +525,60 @@ test('Dragonlance adepts use the total-level and recorded lunar prerequisites as
   assert.deepEqual(accepted.highSorcery.spells,[null,null]);
 });
 
+test('an adept spell selection keeps its existing spent counter and transfers the reviewed reference',t=>{
+  const options={classAdvancement:true,featWrites:true,featCounterWrites:true,dragonlanceMagicCounterWrites:true,adeptSpellWrites:true};
+  const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
+  t.after(()=>{store.close();receiver.close();});
+  prepare(store);
+  store.catalog.installBundled({version:store.catalog.previewBundled().version});
+  store.catalog.importEntries(readPack('legacy-2014-dragonlance-feats.json'),{apply:true,withBundledLinks:true});
+  const key=name=>'legacy:2014:mechanic:feat-adept-of-the-'+name+'-robes';
+  const choose=(view,featId,spellId,agreedWithGm=false)=>view.configureAdeptSpell({
+    ...header(view),featId,spellId,agreedWithGm,
+  });
+  const mirror='srd51:2014:spell:mirror-image',shield='srd51:2014:spell:shield';
+  const featId=key('red');
+  assert.throws(()=>choose(store,featId,mirror),{status:409});
+  const gained=store.advanceCharacter(advancement(store,{feat:{catalogId:featId}}));
+  const counterId=gained.adeptSpells[0].counterId;
+  assert.match(counterId,/^feat-red-robes-selected-spell-[a-f0-9]{32}$/u);
+  assert.throws(()=>choose(store,key('black'),mirror),{status:409});
+  assert.throws(()=>choose(store,featId,'srd51:2014:spell:missing-adept-spell'),{status:404});
+  const request={...header(store),featId,spellId:mirror,agreedWithGm:false};
+  const named=store.configureAdeptSpell(request);
+  assert.deepEqual(named.adeptSpells[0].choice.warnings,[]);
+  assert.equal(store.configureAdeptSpell(request).replayed,true);
+  assert.deepEqual(named.characterSheet.counters,gained.characterSheet.counters);
+  store.changeCharacterCounter({...header(store),counterId,delta:-1});
+  const outside=choose(store,featId,shield,true);
+  assert.deepEqual(outside.adeptSpells[0].choice.warnings,['level','school']);
+  assert.equal(outside.adeptSpells[0].choice.agreedWithGm,true);
+  assert.equal(outside.adeptSpells[0].counterId,counterId);
+  assert.equal(outside.characterSheet.counters.find(row=>row.id===counterId).current,0);
+  assert.throws(()=>store.exportActive(16),{status:409});
+  const file=store.exportActive(17);
+  assert.ok(file.catalog.entries.some(entry=>entry.id===shield));
+  const incomplete={...file,catalog:{...file.catalog,entries:file.catalog.entries.filter(entry=>entry.id!==shield)}};
+  assert.throws(()=>receiver.importActive({mutationId:randomUUID(),expectedRevision:receiver.read().revision,
+    destination:'new-campaign',file:incomplete}),{status:422});
+  const imported=receiver.importActive({mutationId:randomUUID(),expectedRevision:receiver.read().revision,
+    destination:'new-campaign',file});
+  assert.deepEqual(imported.adeptSpells[0].choice,outside.adeptSpells[0].choice);
+  assert.equal(imported.characterSheet.counters.find(row=>row.id===counterId).current,0);
+  const {adeptSpells,...sheet}=imported.characterSheet;
+  receiver.saveCharacterSheet({...header(receiver),sheet});
+  assert.deepEqual(receiver.read().characterSheet.adeptSpells,adeptSpells);
+  assert.throws(()=>receiver.saveCharacterSheet({...header(receiver),sheet:{...sheet,
+    adeptSpells:[{featId,spellId:mirror,agreedWithGm:false}]}}),{status:409});
+  const removed=choose(receiver,featId,null);
+  assert.equal(removed.adeptSpells[0].choice,undefined);
+  assert.equal(removed.characterSheet.adeptSpells,undefined);
+  assert.equal(removed.characterSheet.counters.find(row=>row.id===counterId).current,0);
+  assert.deepEqual(removed.spellbook,gained.spellbook);
+  assert.deepEqual(removed.state.slots,gained.state.slots);
+  assert.throws(()=>startupOptions({database:':memory:',adeptSpellWrites:'1'}),/SKAZ_ADEPT_SPELL_WRITES/u);
+});
+
 test('feat ability counters preserve different dice sources and their own rest rules',t=>{
   const options={classAdvancement:true,featWrites:true,featCounterWrites:true,abilityFeatCounterWrites:true};
   const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
