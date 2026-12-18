@@ -25,7 +25,7 @@ test('combat rule summaries retain action costs, contest rules and source proven
 test('combat rules install atomically with cyclic references, repeat unchanged and remain read-only for the game',()=>{
  const s=openStore(':memory:');try{const before=s.read();assert.throws(()=>s.catalog.importEntries(pack,{apply:true}),{status:422});assert.equal(s.catalog.coverage().total,0);
  const p=s.catalog.previewBundled();s.catalog.installBundled({version:p.version});assert.equal(s.catalog.importEntries({...pack,entries:[...pack.entries].reverse()},{apply:true}).unchanged,11);
- const rules=s.catalog.search(new URLSearchParams('kind=mechanic&mechanicCategory=combat'));assert.equal(rules.total,12);assert.ok(rules.entries.some(e=>e.name.en==='Death Saving Throws'));
+ const rules=s.catalog.search(new URLSearchParams('kind=mechanic&mechanicCategory=combat'));assert.equal(rules.total,14);assert.ok(rules.entries.some(e=>e.name.en==='Death Saving Throws'));
  assert.deepEqual(s.read(),before);assert.deepEqual(s.history(),[]);
  }finally{s.close();}
 });

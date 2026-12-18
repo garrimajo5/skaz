@@ -129,6 +129,12 @@ const suggestionId = 'srd51:2014:spell:suggestion';
 const calmEmotionsId = 'srd51:2014:spell:calm-emotions';
 const magicMissileShieldBatch = 'magic-missile-shield-link';
 const magicMissileId = 'srd51:2014:spell:magic-missile';
+const hitPointSpellLinksBatch = 'hit-point-spell-links';
+const previousHitPointSpellBatches = {
+  'healing-and-hit-point-limits': 'srd51:2014:spell:aid',
+  'omens-weapon-and-temporary-hits': 'srd51:2014:spell:false-life',
+  'heroes-feast-phb-errata': 'srd51:2014:spell:heroes-feast',
+};
 const installableReferenceIds = {
   'six-faces-censer': ['legacy:2014:monster:vampiric-mist'],
   [chainFamiliarBatch]: [
@@ -186,6 +192,7 @@ const supplementalFiles = {
 };
 const areaHistory = 'history/2026-12-08/';
 const priorFiles = {
+  [hitPointSpellLinksBatch]: 'history/2026-12-18/hit-point-spell-links-prior.json',
   [featSpellLinkRelease]: featSpellLinkBatches.map(name => 'history/2026-12-14/' + name + '-prior.json'),
   'setting-feat-spell-links': 'history/2026-12-14/setting-feat-spell-links-prior.json',
   'xgte-feat-spell-links': 'history/2026-12-14/xgte-feat-spell-links-prior.json',
@@ -238,6 +245,11 @@ const priorFiles = {
   [hitPointBatch]: areaHistory + 'spell-hit-point-boundaries-prior.json',
 };
 const intermediateVersions = {
+  ...Object.fromEntries(Object.entries(previousHitPointSpellBatches).map(([batch, id]) => [batch, [{
+      ids: [id],
+      snapshot: priorFiles[hitPointSpellLinksBatch],
+      upgrades: 'history/2026-12-18/hit-point-spell-links-historic-upgrades.json',
+    }]])),
   'phb-spell-boundaries': [{
     ids: ["srd51:2014:spell:sanctuary","srd51:2014:spell:levitate"], snapshot: priorFiles['phb-errata-targets-and-timing'],
     upgrades: 'history/2026-12-10/phb-errata-targets-and-timing-historic-upgrades.json',
@@ -313,6 +325,7 @@ const intermediateVersions = {
   }],
 };
 const batches = {
+  [hitPointSpellLinksBatch]: Object.values(previousHitPointSpellBatches),
   'setting-feat-spell-links': [
     'legacy:2014:mechanic:feat-gift-of-metallic-dragon',
     'legacy:2014:mechanic:feat-svirfneblin-magic',

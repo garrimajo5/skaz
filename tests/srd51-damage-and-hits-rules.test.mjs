@@ -52,7 +52,9 @@ test('damage and hit point references preserve existing combat cards and game st
  const stableId = 'srd51:2014:mechanic:death-saving-throws';
  const original = store.catalog.lookup(query({ id: stableId })).entry;
  const before = store.read();
- assert.equal(store.catalog.importEntries(pack, { apply: true }).added, 4);
+ const imported = store.catalog.importEntries(pack, { apply: true });
+ assert.equal(imported.added, 2);
+ assert.equal(imported.unchanged, 2);
  assert.equal(store.catalog.importEntries(pack, { apply: true }).unchanged, 4);
  for (const card of cards) {
   assert.ok(isReviewedCatalogEntry(card));
