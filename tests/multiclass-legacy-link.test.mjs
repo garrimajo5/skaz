@@ -33,10 +33,10 @@ const sheet={ruleset:'5e-2014',ancestry:'',className:'fighter',subclass:'',level
 const feat={name:'Страж мостов',agreedWithGm:true};
 const mutation=(view,fields)=>({mutationId:randomUUID(),expectedRevision:view.read().revision,...fields});
 
-function configure(t,{legacy=true,withSubclass=false,legacyFeat=feat,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false,dragonlanceMagicCounterWrites=false,spellFeatCounterWrites=false,abilityFeatCounterWrites=false,runeShaperCounterWrites=false,runeLoadoutWrites=false,highSorceryWrites=false,adeptSpellWrites=false}={}) {
+function configure(t,{cartomancerWrites=false,legacy=true,withSubclass=false,legacyFeat=feat,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false,dragonlanceMagicCounterWrites=false,spellFeatCounterWrites=false,abilityFeatCounterWrites=false,runeShaperCounterWrites=false,runeLoadoutWrites=false,highSorceryWrites=false,adeptSpellWrites=false}={}) {
  const folder=mkdtempSync(join(tmpdir(),'skaz-multiclass-link-'));
  const filename=join(folder,'legacy.sqlite'), backupFile=join(folder,'restored.sqlite');
- const store=openStore(filename,{...options,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites,secondChanceCounterWrites,dragonGiftCounterWrites,ancestryMagicCounterWrites,planarFeatCounterWrites,solamniaCounterWrites,bigbyCounterWrites,planarUtilityCounterWrites,dragonlanceMagicCounterWrites,spellFeatCounterWrites,abilityFeatCounterWrites,runeShaperCounterWrites,runeLoadoutWrites,highSorceryWrites,adeptSpellWrites}),db=new DatabaseSync(filename);
+ const store=openStore(filename,{...options,cartomancerWrites,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites,secondChanceCounterWrites,dragonGiftCounterWrites,ancestryMagicCounterWrites,planarFeatCounterWrites,solamniaCounterWrites,bigbyCounterWrites,planarUtilityCounterWrites,dragonlanceMagicCounterWrites,spellFeatCounterWrites,abilityFeatCounterWrites,runeShaperCounterWrites,runeLoadoutWrites,highSorceryWrites,adeptSpellWrites}),db=new DatabaseSync(filename);
  db.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL');
  const after=[];
  t.after(async()=>{
@@ -335,8 +335,8 @@ test('portable graph cannot discard an anchored class or replace a confirmed his
  assert.deepEqual(forecast.plan.spellcasting.before.shared.slots,Array(9).fill(0));
 });
 
-function preparedMulticlass(t,{nearMaximum=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false,dragonlanceMagicCounterWrites=false,spellFeatCounterWrites=false,abilityFeatCounterWrites=false,runeShaperCounterWrites=false,runeLoadoutWrites=false,highSorceryWrites=false,adeptSpellWrites=false}={}) {
- const fixture=configure(t,{legacy:false,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites,secondChanceCounterWrites,dragonGiftCounterWrites,ancestryMagicCounterWrites,planarFeatCounterWrites,solamniaCounterWrites,bigbyCounterWrites,planarUtilityCounterWrites,dragonlanceMagicCounterWrites,spellFeatCounterWrites,abilityFeatCounterWrites,runeShaperCounterWrites,runeLoadoutWrites,highSorceryWrites,adeptSpellWrites});
+function preparedMulticlass(t,{cartomancerWrites=false,nearMaximum=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false,dragonlanceMagicCounterWrites=false,spellFeatCounterWrites=false,abilityFeatCounterWrites=false,runeShaperCounterWrites=false,runeLoadoutWrites=false,highSorceryWrites=false,adeptSpellWrites=false}={}) {
+ const fixture=configure(t,{legacy:false,cartomancerWrites,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites,secondChanceCounterWrites,dragonGiftCounterWrites,ancestryMagicCounterWrites,planarFeatCounterWrites,solamniaCounterWrites,bigbyCounterWrites,planarUtilityCounterWrites,dragonlanceMagicCounterWrites,spellFeatCounterWrites,abilityFeatCounterWrites,runeShaperCounterWrites,runeLoadoutWrites,highSorceryWrites,adeptSpellWrites});
  const {view,context}=fixture;
  const wizard=nearMaximum?17:6,artificer=3,level=wizard+artificer;
  const stats={...templateStats,abilities:{...templateStats.abilities,str:12,con:15,int:17},armorClass:0};
@@ -489,6 +489,53 @@ test('native adept spell choice persists through compatible flag-off startup and
   assert.equal(restored.read().characterSheet.counters.find(row=>row.id===counterId).current,1);
   assert.equal(restored.read().adeptSpells[0].choice.spellId,chosen);
   assert.deepEqual(restored.read().spellbook,gained.spellbook);
+ }finally{reader.close();}
+});
+
+test('native Cartomancer distinguishes class and shared circles through both trusted long-rest paths',t=>{
+ const {store,view,filename}=preparedMulticlass(t,{cartomancerWrites:true});
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ const feats=JSON.parse(readFileSync(new URL('../catalog/legacy-2014-setting-feats.json',import.meta.url),'utf8'));
+ store.catalog.importEntries(feats,{apply:true,withBundledLinks:true});
+ const catalogId='legacy:2014:mechanic:feat-cartomancer';
+ view.raiseMulticlass(raiseRequest(view,{choice:{kind:'feat',feat:{catalogId,agreedWithGm:false}}}));
+ const {characterId}=view.read().context;
+ const rest=request=>mutation(view,{version:1,characterId,...request});
+ view.restMulticlass(rest({rest:'short-rest'}));
+ assert.equal(view.read().cartomancer.canPrepare,false);
+ const first=rest({rest:'long-rest'});
+ view.restMulticlass(first);
+ assert.equal(view.restMulticlass(first).replayed,true);
+ assert.equal(view.read().cartomancer.restId,first.mutationId);
+ const spellId='srd51:2014:spell:dimension-door';
+ const preview=view.cartomancerPreview(new URLSearchParams({classId:'wizard',spellId}));
+ assert.deepEqual(preview.warnings,['own-circle']);
+ const prepare=mutation(view,{characterId,action:'prepare',restId:first.mutationId,classId:'wizard',spellId,
+   agreedWithGm:true,replaceActive:false});
+ assert.throws(()=>store.forUser(player,windowName).changeCartomancer(prepare),{status:403});
+ assert.throws(()=>view.changeCartomancer({...prepare,characterId:randomUUID()}),{status:409});
+ assert.deepEqual(view.changeCartomancer(prepare).cartomancer.card.warnings,preview.warnings);
+ const state=view.read().state;
+ const after=mutation(view,{characterId,label:'Подтверждённый отдых',state:{...state,hp:state.maxHp,tempHp:0,concentration:null}});
+ view.restProfile(after);
+ assert.deepEqual(view.read().cartomancer.card.warnings,['own-circle']);
+ assert.equal(view.read().cartomancer.card.restId,first.mutationId);
+ assert.equal(view.read().cartomancer.restId,after.mutationId);
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.game.schemaVersion,17);
+ assert.ok(file.game.catalog.entries.some(row=>row.id===spellId));
+ view.importActive(mutation(view,{destination:'new-campaign',file}));
+ store.selectContext(mutation(store,{context:view.read().context}));
+ const reader=openStore(filename,options);
+ try{
+  assert.doesNotThrow(()=>createApp(reader,{classAdvancement:true}));
+  const reopened=reader.forUser(player,windowName,{write:true});
+  assert.equal(reopened.read().cartomancer.card.spellId,spellId);
+  assert.equal(reopened.read().cartomancer.writable,false);
+  assert.throws(()=>reopened.changeCartomancer(mutation(reopened,{characterId:reopened.read().context.characterId,
+    action:'use',restId:first.mutationId})),{status:403});
+  reopened.restMulticlass(mutation(reopened,{version:1,rest:'long-rest',characterId:reopened.read().context.characterId}));
+  assert.equal(reopened.read().cartomancer.restId,after.mutationId);
  }finally{reader.close();}
 });
 
