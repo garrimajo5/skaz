@@ -184,6 +184,58 @@ async function checkResourceTabOrder(page, wide) {
   }
 }
 
+async function checkCounterEditor(page, wide) {
+  const menu = page.locator('#quick-tools-toggle');
+  const edit = page.locator('#edit-sheet-resources');
+  const before = await workspace();
+  await edit.waitFor({state: 'hidden'});
+  if (wide) {
+    await menu.press('Enter');
+    await edit.press('Enter');
+  } else {
+    await menu.tap();
+    await edit.tap();
+  }
+  await page.locator('#sheet-form').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('dialog').waitFor({state: 'hidden'});
+  assert.equal(await edit.evaluate(node => node === document.activeElement), true);
+  await page.keyboard.press('Escape');
+  await edit.waitFor({state: 'hidden'});
+  assert.equal(await menu.evaluate(node => node === document.activeElement), true);
+  assert.equal((await workspace()).revision, before.revision);
+}
+
+async function checkChargeArrival(page, url) {
+  const seen = Promise.withResolvers();
+  const gate = Promise.withResolvers();
+  await page.route('**/api/inventory', async route => {
+    seen.resolve(true);
+    await gate.promise;
+    await route.continue();
+  }, {times: 1});
+  const rest = page.locator('#rest');
+  const firstSlot = page.locator('[data-resource-key=slot1]');
+  const summary = page.locator('#play-quick-item-charges');
+  const measure = () => Promise.all([rest.boundingBox(), firstSlot.boundingBox()]);
+  try {
+    await page.goto(url, {waitUntil: 'domcontentloaded'});
+    assert.equal(await Promise.race([seen.promise, delay(5500, false, {ref: false})]), true);
+    await firstSlot.waitFor();
+    await rest.focus();
+    assert.equal(await summary.isVisible(), false);
+    const before = await measure();
+    assert.ok(before.every(Boolean));
+    gate.resolve();
+    await summary.getByText('Не указаны', {exact: true}).waitFor();
+    assert.deepEqual(await measure(), before);
+    assert.ok((await summary.boundingBox()).y > before[1].y);
+    assert.equal(await rest.evaluate(node => node === document.activeElement), true);
+  } finally {
+    gate.resolve();
+  }
+}
+
 async function resizeWhileCollapsed(page) {
   const toggle = page.getByRole('button', {name: 'Ресурсы персонажа'});
   await toggle.press('Enter');
@@ -200,18 +252,22 @@ const browser = await chromium.launch({channel: 'msedge'});
 try {
   for (const profile of profiles) {
     const wide = profile.width >= 1000 && profile.height >= 600;
-    const fixture = createQuickAccessFixture();
+    const chargeArrival = profile.width === 1512;
+    const fixture = createQuickAccessFixture({chargedItem: chargeArrival});
     const page = await browser.newPage({viewport: {width: profile.width, height: profile.height}, hasTouch: !wide});
     page.setDefaultTimeout(7500);
     try {
       await start(fixture);
       await page.addInitScript(theme => localStorage.setItem('skaz-theme', theme), profile.theme);
-      await page.goto(origin + '/?qa=figma-288-resource-controls-252#play');
+      const url = origin + '/?qa=figma-288-resource-controls-252#play';
+      if (chargeArrival) await checkChargeArrival(page, url);
+      else await page.goto(url);
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.locator('.play-spell-action').first().waitFor();
       await checkActionLayout(page, wide);
       await useRest(page, wide);
       await checkResourceTabOrder(page, wide);
+      await checkCounterEditor(page, wide);
       assert.equal(await page.locator('#play-quick-slot>#quick-state').count(), 1);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       if (wide) {
@@ -229,7 +285,8 @@ try {
       } else {
         assert.equal(await page.getByRole('button', {name: 'Показывать исчерпанные ресурсы'}).count(), 0);
       }
-      results.push({...profile, wide, directRest: true, concentrationWhileCollapsed: wide, filterAndRestore: wide});
+      results.push({...profile, wide, directRest: true, counterEditor: true, chargeArrival,
+        concentrationWhileCollapsed: wide, filterAndRestore: wide});
       console.log(profile.width + '×' + profile.height + ' ' + profile.theme + ' passed');
     } finally {
       try {

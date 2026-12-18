@@ -9,7 +9,7 @@ const spellNames = [
   'misty-step', 'fireball', 'counterspell',
 ];
 
-export function createQuickAccessFixture({loseCastResponse = false,coinWalletWrites = false,campaignPeople = false} = {}) {
+export function createQuickAccessFixture({loseCastResponse = false,coinWalletWrites = false,campaignPeople = false, chargedItem = false} = {}) {
   const store = openStore(':memory:',{coinWalletWrites,campaignPeople});
   const initial = store.read();
   store.createCampaign({
@@ -32,6 +32,7 @@ export function createQuickAccessFixture({loseCastResponse = false,coinWalletWri
     store.setSpell(command({catalogId: 'srd51:2014:spell:' + name, status: 'prepared'}));
   }
   store.addInventory(command({catalogId: 'srd51:2014:item:potion-of-healing', quantity: 2}));
+  if (chargedItem) store.addInventory(command({catalogId: 'srd51:2014:item:wand-of-secrets', quantity: 1}));
 
   const server = createApp(store);
   if (loseCastResponse) {

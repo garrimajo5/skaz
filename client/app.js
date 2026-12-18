@@ -850,6 +850,7 @@ function quickPanel(){
  </div>
  <details class="quick-tools"><summary id="quick-tools-toggle" aria-label="Другие действия с ресурсами" title="Другие действия с ресурсами"><span data-ui-icon="more" aria-hidden="true"></span></summary>
   <div class="quick-tools-panel">${history}${question?'':concentration}${conditionChips()}
+   <button type="button" id="edit-sheet-resources" ${SkazStorage.editable()?'':'disabled'}><span data-ui-icon="add" aria-hidden="true"></span> Ручные счётчики</button>
    <div class="quick-extras">
     <button id="quick-conditions" aria-label="Изменить состояния персонажа" ${SkazStorage.editable()?'':'disabled'}>Состояния</button>
     <button id="quick-note" aria-label="Быстрая личная заметка"><span data-ui-icon="note"></span> Заметка</button>
@@ -987,6 +988,7 @@ function quickResourceTarget(quick,position){
  if(actionId){
   const action=document.getElementById(actionId);
   if(action&&quick.contains(action)&&!action.disabled)return action;
+  if(actionId==='edit-sheet-resources')return quick.querySelector('#quick-tools-toggle');
   if(actionId==='quick-end-concentration'){
    const fallback=position.endInTools?quick.querySelector('#quick-tools-toggle'):$('#workspace-health:not(:disabled)');
    return fallback||$('#main');
@@ -1004,11 +1006,12 @@ function restoreQuickResourceFocus(quick,position){
   const target=quickResourceTarget(quick,position);
   const condition=quickConditionFocus(target);
   const ending=position?.actionId==='quick-end-concentration';
-  const restoreMenu=condition||(ending&&target?.id==='quick-end-concentration');
-  const menu=restoreMenu&&target.closest('.quick-tools');
+  const editor=target?.id==='edit-sheet-resources';
+  const restoreMenu=condition||editor||(ending&&target?.id==='quick-end-concentration');
+  const menu=restoreMenu&&target?.closest('.quick-tools');
   if(menu)menu.open=true;
   target?.focus({preventScroll:true});
-  if(condition||ending)revealQuickControl(target);
+  if(condition||ending||position?.actionId==='edit-sheet-resources')revealQuickControl(target);
   if(ending&&target?.id==='workspace-health')revealBelowFixedCrest(target);
  }
 }
@@ -1053,7 +1056,8 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  const capturedResourceFocus=quickResourceFocus();
  const conditionFocus=capturedResourceFocus?.conditionId||capturedResourceFocus?.actionId==='quick-conditions';
  const concentrationEndFocus=capturedResourceFocus?.actionId==='quick-end-concentration';
- const resourceFocus=updateResources||conditionFocus||concentrationEndFocus?capturedResourceFocus:null;
+ const counterEditorFocus=capturedResourceFocus?.actionId==='edit-sheet-resources';
+ const resourceFocus=updateResources||conditionFocus||concentrationEndFocus||counterEditorFocus?capturedResourceFocus:null;
  const resourceViewport=quick.querySelector('.quick-resources')||quick;
  const resourceScroll=updateResources?{top:resourceViewport.scrollTop,left:resourceViewport.scrollLeft}:null;
  if(!retainQuickPanel&&quick.parentElement!==home) home.append(quick);
@@ -1468,7 +1472,7 @@ function restoreWorkspaceDialogFocus() {
  if (!previous || previous.route !== routeVersion || previous.context !== SkazStorage.contextKey()) return;
  const {trigger,workspaceAction}=previous;
  const focused = document.activeElement;
- const condition=quickConditionFocus(trigger);
+ const condition=quickConditionFocus(trigger)||(trigger.id==='edit-sheet-resources'?{actionId:trigger.id}:null);
  if(condition){
   if(trigger===focused)revealQuickControl(trigger);
   else restoreQuickResourceFocus($('#quick-state'),condition);

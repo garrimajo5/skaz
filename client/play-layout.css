@@ -962,7 +962,7 @@ body[data-theme="polar"] .play-effects {
     margin-block-end: 2px;
     color: var(--play-action-tone, var(--muted));
   }
-  #play-quick-item-charges:not(:empty) { display: grid; gap: 7px; order: -1; }
+  #play-quick-item-charges:not(:empty) { display: grid; gap: 7px; }
   .play-charge-heading { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; }
   .play-charge-heading > div { min-width: 0; }
   .play-charge-heading small { color: var(--muted); }
