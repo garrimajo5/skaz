@@ -1,6 +1,7 @@
 import {createHash} from 'node:crypto';
 import {AppError} from './state.mjs';
 import ProfileRules from '../client/profile-rules.js';
+import {uniqueFeatCounterName} from './selected-feat-counters.mjs';
 
 export const runeShaperId='legacy:2014:mechanic:feat-rune-shaper';
 const counterPrefix='rune-shaper-inscribed-';
@@ -68,7 +69,7 @@ export function configureRuneShaper(sheet,sourceEventId,{ability,known,inscribed
   // Reserve the names of all counters that stay visible before restoring inactive ones.
   const selected=new Set(inscribed.map(id=>runeCounterId(sourceEventId,id)));
   const counters=sheet.counters.filter(row=>!isRuneCounter(row)||selected.has(row.id));
-  const names=new Set(counters.map(row=>row.name.toLowerCase()));
+  const names=new Set(counters.map(row=>row.name.toLocaleLowerCase('ru')));
   const visible=new Set(counters.map(row=>row.id));
   for(const id of inscribed){
     const counterId=runeCounterId(sourceEventId,id),rune=runeById.get(id);
@@ -76,12 +77,7 @@ export function configureRuneShaper(sheet,sourceEventId,{ability,known,inscribed
     saved.delete(counterId);
     if(visible.has(counterId))continue;
     const label=previous?.name??rune.spellName+' · Руна '+rune.name;
-    let name=label;
-    for(let suffix=2;names.has(name.toLowerCase());suffix++){
-      const ending=' · '+suffix;
-      name=label.slice(0,80-ending.length).trimEnd()+ending;
-    }
-    names.add(name.toLowerCase());
+    const name=uniqueFeatCounterName(label,names);
     counters.push(previous?{...previous,name}:{id:counterId,name,current:1,max:1});
   }
   const inactive=[...saved.values()].sort((a,b)=>a.id.localeCompare(b.id,'en'));

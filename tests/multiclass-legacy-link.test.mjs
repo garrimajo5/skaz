@@ -33,10 +33,10 @@ const sheet={ruleset:'5e-2014',ancestry:'',className:'fighter',subclass:'',level
 const feat={name:'Страж мостов',agreedWithGm:true};
 const mutation=(view,fields)=>({mutationId:randomUUID(),expectedRevision:view.read().revision,...fields});
 
-function configure(t,{legacy=true,withSubclass=false,legacyFeat=feat,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false,dragonlanceMagicCounterWrites=false,spellFeatCounterWrites=false,abilityFeatCounterWrites=false,runeShaperCounterWrites=false,runeLoadoutWrites=false}={}) {
+function configure(t,{legacy=true,withSubclass=false,legacyFeat=feat,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false,dragonlanceMagicCounterWrites=false,spellFeatCounterWrites=false,abilityFeatCounterWrites=false,runeShaperCounterWrites=false,runeLoadoutWrites=false,highSorceryWrites=false}={}) {
  const folder=mkdtempSync(join(tmpdir(),'skaz-multiclass-link-'));
  const filename=join(folder,'legacy.sqlite'), backupFile=join(folder,'restored.sqlite');
- const store=openStore(filename,{...options,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites,secondChanceCounterWrites,dragonGiftCounterWrites,ancestryMagicCounterWrites,planarFeatCounterWrites,solamniaCounterWrites,bigbyCounterWrites,planarUtilityCounterWrites,dragonlanceMagicCounterWrites,spellFeatCounterWrites,abilityFeatCounterWrites,runeShaperCounterWrites,runeLoadoutWrites}),db=new DatabaseSync(filename);
+ const store=openStore(filename,{...options,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites,secondChanceCounterWrites,dragonGiftCounterWrites,ancestryMagicCounterWrites,planarFeatCounterWrites,solamniaCounterWrites,bigbyCounterWrites,planarUtilityCounterWrites,dragonlanceMagicCounterWrites,spellFeatCounterWrites,abilityFeatCounterWrites,runeShaperCounterWrites,runeLoadoutWrites,highSorceryWrites}),db=new DatabaseSync(filename);
  db.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL');
  const after=[];
  t.after(async()=>{
@@ -335,8 +335,8 @@ test('portable graph cannot discard an anchored class or replace a confirmed his
  assert.deepEqual(forecast.plan.spellcasting.before.shared.slots,Array(9).fill(0));
 });
 
-function preparedMulticlass(t,{nearMaximum=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false,dragonlanceMagicCounterWrites=false,spellFeatCounterWrites=false,abilityFeatCounterWrites=false,runeShaperCounterWrites=false,runeLoadoutWrites=false}={}) {
- const fixture=configure(t,{legacy:false,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites,secondChanceCounterWrites,dragonGiftCounterWrites,ancestryMagicCounterWrites,planarFeatCounterWrites,solamniaCounterWrites,bigbyCounterWrites,planarUtilityCounterWrites,dragonlanceMagicCounterWrites,spellFeatCounterWrites,abilityFeatCounterWrites,runeShaperCounterWrites,runeLoadoutWrites});
+function preparedMulticlass(t,{nearMaximum=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false,dragonlanceMagicCounterWrites=false,spellFeatCounterWrites=false,abilityFeatCounterWrites=false,runeShaperCounterWrites=false,runeLoadoutWrites=false,highSorceryWrites=false}={}) {
+ const fixture=configure(t,{legacy:false,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites,secondChanceCounterWrites,dragonGiftCounterWrites,ancestryMagicCounterWrites,planarFeatCounterWrites,solamniaCounterWrites,bigbyCounterWrites,planarUtilityCounterWrites,dragonlanceMagicCounterWrites,spellFeatCounterWrites,abilityFeatCounterWrites,runeShaperCounterWrites,runeLoadoutWrites,highSorceryWrites});
  const {view,context}=fixture;
  const wizard=nearMaximum?17:6,artificer=3,level=wizard+artificer;
  const stats={...templateStats,abilities:{...templateStats.abilities,str:12,con:15,int:17},armorClass:0};
@@ -415,6 +415,44 @@ test('native Rune Shaper clears inscriptions on long rest and keeps choices with
   assert.deepEqual(restored.read().runeShaper.known,['cloud','frost']);
   assert.equal(restored.read().runeShaper.ability,'int');
   assert.deepEqual(restored.read().runeShaper.inscribed,[]);
+ }finally{reader.close();}
+});
+
+test('native High Sorcery keeps its two spells during short rest and restores both configurations with writes off',t=>{
+ const {store,view,filename}=preparedMulticlass(t,{highSorceryWrites:true});
+ const pack=JSON.parse(readFileSync(new URL('../catalog/legacy-2014-dragonlance-feats.json',import.meta.url),'utf8'));
+ store.catalog.importEntries(pack,{apply:true,withBundledLinks:true});
+ const catalogId='legacy:2014:mechanic:feat-initiate-of-high-sorcery';
+ const raised=view.raiseMulticlass(raiseRequest(view,{choice:{kind:'feat',feat:{catalogId,agreedWithGm:true}}}));
+ assert.deepEqual(raised.highSorcery.counterIds,[]);
+ const spells=['srd51:2014:spell:comprehend-languages','srd51:2014:spell:shield'];
+ const choose=(target,chosen=spells)=>mutation(target,{characterId:target.read().context.characterId,
+   moon:'solinari',ability:'int',spells:chosen,agreedWithGm:false});
+ const selection=choose(view),configured=view.configureHighSorcery(selection);
+ assert.equal(view.configureHighSorcery(selection).replayed,true);
+ assert.throws(()=>store.forUser(player,windowName).configureHighSorcery(selection),{status:403});
+ const [first,second]=configured.highSorcery.counterIds;
+ const remaining=(target,id)=>target.read().characterSheet.counters.find(row=>row.id===id)?.current;
+ for(const counterId of [first,second])view.changeCharacterCounter(mutation(view,{characterId:configured.context.characterId,counterId,delta:-1}));
+ view.configureHighSorcery(choose(view,[spells[0],null]));
+ const transfer=view.exportActive('with-multiclass');
+ assert.equal(transfer.game.schemaVersion,17);
+ const imported=view.importActive(mutation(view,{destination:'new-campaign',file:transfer}));
+ const reader=openStore(filename,options);
+ try{
+  const restored=reader.forUser(player,windowName,{write:true});
+  const rest=kind=>mutation(restored,{version:1,characterId:imported.context.characterId,rest:kind});
+  assert.equal(restored.read().highSorcery.writable,false);
+  assert.throws(()=>restored.configureHighSorcery(choose(restored)),{status:403});
+  restored.restMulticlass(rest('short-rest'));
+  assert.equal(remaining(restored,first),0);
+  assert.equal(restored.read().characterSheet.highSorcery.inactive[0].current,0);
+  restored.restMulticlass(rest('long-rest'));
+  assert.equal(remaining(restored,first),1);
+  assert.equal(remaining(restored,second),undefined);
+  assert.equal(restored.read().characterSheet.highSorcery.inactive[0].current,1);
+  assert.deepEqual(restored.read().highSorcery.spells,[spells[0],null]);
+  assert.deepEqual(restored.read().spellbook,raised.spellbook);
  }finally{reader.close();}
 });
 

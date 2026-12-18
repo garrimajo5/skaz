@@ -4,8 +4,10 @@
 .section-retry:not([aria-disabled=true]) span:last-child,.section-retry[aria-disabled=true] span:first-child{visibility:hidden}
 .section-retry[aria-disabled=true]{cursor:wait}
 .section-load-error{margin:8px 0 0}
-.magic-runes { margin-block: 12px; }
-.magic-runes .rune-spell-reference { min-block-size: 44px; padding-inline: 4px; border-color: transparent; background: transparent; color: inherit; text-decoration: underline; }
+.magic-runes, .magic-high-sorcery { margin-block: 12px; }
+.high-sorcery-agreement { display: flex; align-items: center; gap: 8px; min-block-size: 44px; }
+.high-sorcery-agreement input { inline-size: 1.2em; block-size: 1.2em; }
+.magic-runes .rune-spell-reference, .magic-high-sorcery .feat-spell-reference { min-block-size: 44px; padding-inline: 4px; border-color: transparent; background: transparent; color: inherit; text-decoration: underline; }
 .rune-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 12px; }
 .rune-choice { min-inline-size: 0; margin: 0; border: 1px solid var(--line); border-radius: 8px; }
 .rune-choice label { display: flex; align-items: center; gap: 8px; min-block-size: 44px; }

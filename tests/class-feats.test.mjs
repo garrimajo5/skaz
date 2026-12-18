@@ -403,6 +403,80 @@ test('Rune Shaper keeps confirmed inscriptions and spent balances separate from 
   assert.deepEqual(receiver.read().state.slots,before.state.slots);
 });
 
+test('High Sorcery spends two chosen spells independently and retains manual balances through v17',t=>{
+  const options={classAdvancement:true,featWrites:true,featCounterWrites:true,highSorceryWrites:true};
+  const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
+  t.after(()=>{store.close();receiver.close();});
+  prepare(store);
+  store.catalog.installBundled({version:store.catalog.previewBundled().version});
+  store.catalog.importEntries(readPack('phb-2014-low-circle-summaries.json'),{apply:true,withBundledLinks:true});
+  store.catalog.importEntries(readPack('legacy-2014-dragonlance-feats.json'),{apply:true,withBundledLinks:true});
+  const spellId=slug=>'srd51:2014:spell:'+slug;
+  const shield=spellId('shield'),whispers='phb:2014:spell:dissonant-whispers',fog=spellId('fog-cloud');
+  store.setSpell({...header(store),catalogId:shield,status:'prepared'});
+  const initial={moon:'solinari',ability:'cha',spells:[shield,whispers],agreedWithGm:true};
+  const configure=(view,changes)=>view.configureHighSorcery({...header(view),...initial,...changes});
+  assert.throws(()=>configure(store),{status:409});
+  const catalogId='legacy:2014:mechanic:feat-initiate-of-high-sorcery';
+  const learned=store.advanceCharacter(advancement(store,{feat:{catalogId,agreedWithGm:true}}));
+  assert.deepEqual(learned.highSorcery.counterIds,[]);
+  assert.deepEqual(learned.highSorcery.spells,[null,null]);
+  assert.deepEqual(learned.highSorcery.moons.map(moon=>moon.spells.length),[4,4,4]);
+  for(const {spells} of learned.highSorcery.moons){
+    for(const spell of spells)assert.equal(lookup(store)(spell.id).spell.level,1);
+  }
+  assert.throws(()=>configure(store,{spells:[shield,shield]}),{status:422});
+  assert.throws(()=>configure(store,{spells:[shield,fog]}),{status:422});
+  assert.throws(()=>configure(store,{expectedRevision:0}),{status:409});
+  assert.throws(()=>configure(store,{characterId:'another-character'}),{status:409});
+  const configuration={...header(store),...initial,agreedWithGm:false};
+  const saved=store.configureHighSorcery(configuration);
+  assert.equal(store.configureHighSorcery(configuration).replayed,true);
+  assert.deepEqual(saved.highSorcery.outsideMoon,[whispers]);
+  assert.equal(saved.highSorcery.agreedWithGm,false);
+  const [first,second]=saved.highSorcery.counterIds;
+  const find=(view,id)=>view.read().characterSheet.counters.find(row=>row.id===id);
+  const remaining=view=>[find(view,first)?.current,find(view,second)?.current];
+  assert.match(first,/^feat-high-sorcery-first-[a-f0-9]{20}$/u);
+  assert.deepEqual(remaining(store),[1,1]);
+  const spend={mutationId:randomUUID(),expectedRevision:saved.revision,context:saved.context,
+    resource:{kind:'counter',counterId:first},before:1,maximum:1,delta:-1};
+  store.changeResource(spend);
+  assert.equal(store.changeResource(spend).replayed,true);
+  assert.deepEqual(remaining(store),[0,1]);
+  const named={...find(store,second),name:'Защита от добра и зла · Высшее волшебство',current:2,max:3};
+  const {characterSheet}=store.read();
+  store.saveCharacterSheet({...header(store),sheet:{...characterSheet,counters:
+    characterSheet.counters.map(row=>row.id===second?named:row)}});
+  configure(store,{spells:[null,null]});
+  assert.deepEqual(remaining(store),[undefined,undefined]);
+  assert.throws(()=>store.exportActive(16),{status:409});
+  const transferred=receiver.importActive({mutationId:randomUUID(),expectedRevision:receiver.read().revision,
+    destination:'new-campaign',file:store.exportActive(17)});
+  assert.deepEqual(transferred.highSorcery.spells,[null,null]);
+  const {highSorcery,...manualCopy}=transferred.characterSheet;
+  receiver.saveCharacterSheet({...header(receiver),sheet:manualCopy});
+  assert.deepEqual(receiver.read().characterSheet.highSorcery,highSorcery);
+  configure(receiver,{moon:'lunitari',spells:[spellId('disguise-self'),whispers]});
+  assert.deepEqual(remaining(receiver),[0,2]);
+  assert.match(find(receiver,first).name,/Маскировка/u);
+  assert.deepEqual(find(receiver,second),named);
+  assert.throws(()=>receiver.saveCharacterSheet({...header(receiver),sheet:{...receiver.read().characterSheet,
+    counters:receiver.read().characterSheet.counters.filter(row=>row.id!==first)}}),{status:409});
+  const raised=receiver.advanceCharacter(advancement(receiver));
+  assert.equal(raised.characterSheet.level,7);
+  assert.deepEqual(remaining(receiver),[0,2]);
+  assert.throws(()=>receiver.shortRestProfile(header(receiver)),{status:409});
+  receiver.restProfile({...header(receiver),label:'Длительный отдых',
+    state:{...raised.state,hp:raised.state.maxHp,tempHp:0,concentration:null}});
+  assert.deepEqual(remaining(receiver),[1,3]);
+  assert.deepEqual(receiver.read().highSorcery.outsideMoon,[whispers]);
+  assert.equal(receiver.read().highSorcery.agreedWithGm,true);
+  assert.deepEqual(receiver.read().spellbook,learned.spellbook);
+  assert.deepEqual(receiver.read().state.slots,learned.state.slots);
+  assert.throws(()=>startupOptions({database:':memory:',highSorceryWrites:'1'}),/SKAZ_HIGH_SORCERY_WRITES/u);
+});
+
 test('feat ability counters preserve different dice sources and their own rest rules',t=>{
   const options={classAdvancement:true,featWrites:true,featCounterWrites:true,abilityFeatCounterWrites:true};
   const store=openStore(':memory:',options),receiver=openStore(':memory:',options);

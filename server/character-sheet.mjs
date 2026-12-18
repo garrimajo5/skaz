@@ -1,4 +1,5 @@
 import {AppError} from './state.mjs';
+import {validateHighSorcery} from './high-sorcery.mjs';
 import {validateRuneShaper} from './rune-shaper.mjs';
 import Rules from '../client/profile-rules.js';
 const exact=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value)&&Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k));
@@ -14,12 +15,12 @@ function validateCasting(value){
  return {ability:value.ability,dcOverride:value.dcOverride,attackOverride:value.attackOverride};
 }
 export function validateCharacterSheet(value){
- if(!exact(value,['ruleset','ancestry','className','subclass','level','counters',...(Object.hasOwn(value||{},'spellLearning')?['spellLearning']:[]),...(Object.hasOwn(value||{},'spellcasting')?['spellcasting']:[]),...(Object.hasOwn(value||{},'saveProficiencies')?['saveProficiencies']:[]),...(Object.hasOwn(value||{},'ruleAcknowledgements')?['ruleAcknowledgements']:[]),...(Object.hasOwn(value||{},'runeShaper')?['runeShaper']:[])])||value.ruleset!=='5e-2014')fail('Нужен ручной лист D&D 2014');
+ if(!exact(value,['ruleset','ancestry','className','subclass','level','counters',...(Object.hasOwn(value||{},'spellLearning')?['spellLearning']:[]),...(Object.hasOwn(value||{},'spellcasting')?['spellcasting']:[]),...(Object.hasOwn(value||{},'saveProficiencies')?['saveProficiencies']:[]),...(Object.hasOwn(value||{},'ruleAcknowledgements')?['ruleAcknowledgements']:[]),...(Object.hasOwn(value||{},'runeShaper')?['runeShaper']:[]),...(Object.hasOwn(value||{},'highSorcery')?['highSorcery']:[])])||value.ruleset!=='5e-2014')fail('Нужен ручной лист D&D 2014');
  if(!Number.isSafeInteger(value.level)||value.level<1)fail('Уровень: положительное безопасное целое число');
  const counters=validateCounters(value.counters);
  let ruleAcknowledgements;try{ruleAcknowledgements=Rules.validateAcknowledgements(Object.hasOwn(value,'ruleAcknowledgements')?value.ruleAcknowledgements:[], 'sheet');}catch{fail('Неверное согласование правил');}
  const reviewed=Rules.reconcile({sheet:{...value,counters,ruleAcknowledgements}}).sheet;
- return {...(Object.hasOwn(value,'runeShaper')?{runeShaper:validateRuneShaper(value.runeShaper,validateCounters)}:{}),...(Object.hasOwn(value,'ruleAcknowledgements')?{ruleAcknowledgements:reviewed.ruleAcknowledgements}:{}),ruleset:'5e-2014',ancestry:label(value.ancestry,true),className:label(value.className),subclass:label(value.subclass,true),level:value.level,counters,...(Object.hasOwn(value,'spellLearning')?{spellLearning:validateLearning(value.spellLearning)}:{}),...(Object.hasOwn(value,'spellcasting')?{spellcasting:validateCasting(value.spellcasting)}:{}),...(Object.hasOwn(value,'saveProficiencies')?{saveProficiencies:validateSaves(value.saveProficiencies)}:{})};
+ return {...(Object.hasOwn(value,'highSorcery')?{highSorcery:validateHighSorcery(value.highSorcery,validateCounters)}:{}),...(Object.hasOwn(value,'runeShaper')?{runeShaper:validateRuneShaper(value.runeShaper,validateCounters)}:{}),...(Object.hasOwn(value,'ruleAcknowledgements')?{ruleAcknowledgements:reviewed.ruleAcknowledgements}:{}),ruleset:'5e-2014',ancestry:label(value.ancestry,true),className:label(value.className),subclass:label(value.subclass,true),level:value.level,counters,...(Object.hasOwn(value,'spellLearning')?{spellLearning:validateLearning(value.spellLearning)}:{}),...(Object.hasOwn(value,'spellcasting')?{spellcasting:validateCasting(value.spellcasting)}:{}),...(Object.hasOwn(value,'saveProficiencies')?{saveProficiencies:validateSaves(value.saveProficiencies)}:{})};
 }
 function validateCounters(value,{uniqueNames=true}={}){
  if(!Array.isArray(value)||value.length>20)fail('Не более 20 счётчиков');
