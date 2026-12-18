@@ -942,7 +942,7 @@ function restDialog(trigger=null) {
  }
  if (SkazStorage.sheet?.()) {
   const restKey = SkazStorage.snapshotKey();
-  const confirmedProfileRest=SkazStorage.classFeats().some(feat=>feat.chargeCounterId);
+  const confirmedProfileRest=SkazStorage.hasBoundFeatCounters();
   const resources=confirmedProfileRest
    ?'Привязанные заряды черт восстановятся по их правилам. Остальные счётчики и кости хитов проверь вручную.'
    :'Счётчики класса и кости хитов проверь вручную.';

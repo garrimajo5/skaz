@@ -1,4 +1,4 @@
-import {advancementFeats,allocateFeatCounter,boundFeatOrigins,featCounterRecovery,featCounterWriteEnabled,hasFeatCounterRest,verifyFeatCounters} from './class-feats.mjs';
+import {advancementFeats,allocateFeatCounters,boundFeatOrigins,featCounterRecovery,featCounterWriteEnabled,hasFeatCounterBinding,hasFeatCounterRest,verifyFeatCounters} from './class-feats.mjs';
 import {classCheckBenefits} from './class-check-benefits.mjs';
 import {classSaveBenefits} from './class-save-benefits.mjs';
 import {rogueSkillView} from './class-rogue-expertise.mjs';
@@ -90,12 +90,13 @@ function checkProfileWriteCompatibility(db) {
   }
 }
 
-export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,fadeAwayCounterWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
+export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
   if(typeof coinWalletWrites!=='boolean')throw new AppError(422,'Неверный режим записи номиналов');
   if(typeof campaignPeople!=='boolean')throw new AppError(422,'Неверный режим картотеки кампании');
   if(typeof featWrites!=='boolean'||featWrites&&!classAdvancement)throw new AppError(422,'Выбор черт требует включённого повышения уровня');
   if(typeof featCounterWrites!=='boolean'||featCounterWrites&&!featWrites)throw new AppError(422,'Запись счётчиков черт требует включённого выбора черт');
   if(typeof fadeAwayCounterWrites!=='boolean'||fadeAwayCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись «Исчезновения» требует включённых счётчиков черт');
+  if(typeof woodElfCounterWrites!=='boolean'||woodElfCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись «Магии лесных эльфов» требует включённых счётчиков черт');
   if(typeof classAdvancement!=='boolean')throw new AppError(422,'Неверный режим повышения уровня');
   if(typeof multiclassRead!=='boolean'||multiclassRead&&(!classAdvancement||profileWriteFormat!==15)) {
     throw new AppError(422,'Мультиклассовое чтение требует повышения уровня и формата v15');
@@ -208,6 +209,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       ...(featWrites?{advancementFeatsEnabled:true}:{}),
       ...(featCounterWrites?{advancementFeatCounterWritesEnabled:true}:{}),
       ...(fadeAwayCounterWrites?{advancementFadeAwayCounterWritesEnabled:true}:{}),
+      ...(woodElfCounterWrites?{advancementWoodElfCountersWriteEnabled:true}:{}),
       ...(hasFeatCounterRest(classFeats,'short-rest')?{featShortRestAvailable:true}:{}),
       ...(classAdvancement?{advancement,spellSlotCounterIds:boundSpellSlotCounterIds(advancement)}:{}),
       state: joinState({ campaign: context.campaign.data, character: context.character.data, session: context.session.data }) };
@@ -280,7 +282,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const advisory=ProfileRules.requiresV15({stats:current.characterStats,sheet:current.characterSheet}),chargeAdvisory=inventory.some(requiresChargeV15);
       if(withArt&&(advisory||chargeAdvisory))version=15;
       if((withArt||withMemory)&&current.state.coins)version=16;
-      const featCounters=current.classFeats?.some(row=>row.chargeCounterId);
+      const featCounters=current.classFeats?.some(hasFeatCounterBinding);
       if((withArt||withMemory||withMulticlass)&&(Object.keys(current.characterBiography).length||featCounters))version=17;
       if(version<17&&featCounters)throw new AppError(409,'Счётчики черт требуют экспорт v17');
       verifyFeatCounters(current.advancement,classGraph,current.characterSheet,409);
@@ -620,7 +622,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           const graph=buildLegacyMulticlassGraph(current,payload.classId);
           if(!graph)throw new AppError(409,'Для подтверждения нужна записанная история класса');
           writeMulticlassGraph(db,id,graph);
-          markMulticlassStorage(db);
+          markMulticlassStorage(db,{withMultipleFeatCounters:graph.feats.some(row=>row.origin.chargeCounters)});
           return current.state;
         },'multiclass-legacy-link');
         return {...result,multiclassLink:{version:1,mutationId:payload.mutationId,
@@ -815,10 +817,10 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             change.review.nativeNaturalRecovery=natural.origin;
             change.characterSheet={...change.characterSheet,counters:[...change.characterSheet.counters,natural.counter]};
           }
-          const featCounter=allocateFeatCounter(current,change.feat,change.characterSheet.counters,payload.mutationId);
-          if(featCounter?.counter){
+          const featCounter=allocateFeatCounters(current,change.feat,change.characterSheet.counters,payload.mutationId);
+          if(featCounter?.counters){
             change.feat=featCounter.feat;
-            change.characterSheet={...change.characterSheet,counters:[...change.characterSheet.counters,featCounter.counter]};
+            change.characterSheet={...change.characterSheet,counters:[...change.characterSheet.counters,...featCounter.counters]};
           }
           if(change.feat)nextGraph.feats=[...graph.feats,{eventKey:change.event.key,origin:change.feat}];
           verifyFeatCounters(current.advancement,nextGraph,change.characterSheet);
@@ -850,7 +852,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           saveCharacterSheet(db,{characterId:id,sheet:change.characterSheet},payload.mutationId,id);
           if(change.characterStats)saveCharacterStats(db,{characterId:id,stats:change.characterStats},payload.mutationId,id);
           writeEntities(db,change.state,viewId);
-          markMulticlassStorage(db,{withReviews:true,withWizardLearning:!!change.learning,withFeatCounters:!!change.feat?.chargeCounterId,
+          markMulticlassStorage(db,{withReviews:true,withWizardLearning:!!change.learning,withFeatCounters:hasFeatCounterBinding(change.feat),
+            withMultipleFeatCounters:!!change.feat?.chargeCounters,
             withExpandedWizardBook:change.review.book?.scope===expandedWizardBookScope,
             withClassLearning:!!change.classLearning,withArtificerSpecialty:usesArtificerSpecialty(nextGraph),
             withArtificerStep:usesArtificerSpecialtyStep({eventReviews:[{review:change.review}]}),
@@ -904,7 +907,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             db.prepare('INSERT INTO multiclass_subclasses VALUES (?,?,?,?)')
               .run(id,classKey,evidence.subclass.subclassId,evidence.subclass.origin);
           }
-          markMulticlassStorage(db,{withReviews:true});
+          markMulticlassStorage(db,{withReviews:true,withMultipleFeatCounters:!!evidence.feat?.chargeCounters});
         }
         writeEntities(db,change.state,viewId);
         return change.state;
@@ -1077,7 +1080,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
               .run(request.mutationId,ids.characterId,'null',JSON.stringify(classGraph.legacyLedger));
           }
           markMulticlassStorage(db,{withReviews:!!classGraph.eventReviews?.length,
-            withFeatCounters:classGraph.feats.some(row=>row.origin.chargeCounterId),
+            withFeatCounters:classGraph.feats.some(row=>hasFeatCounterBinding(row.origin)),
+            withMultipleFeatCounters:classGraph.feats.some(row=>row.origin.chargeCounters),
             withEntry:classGraph.eventReviews?.some(({review})=>review.entry),splitLegacy:!!classGraph.legacyLedger,
             withSpellAgreements:!!classGraph.spellAgreements?.length,
             withWizardLearning:classGraph.eventReviews?.some(({review})=>review.book),

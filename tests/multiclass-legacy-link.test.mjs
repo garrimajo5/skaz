@@ -33,10 +33,10 @@ const sheet={ruleset:'5e-2014',ancestry:'',className:'fighter',subclass:'',level
 const feat={name:'Страж мостов',agreedWithGm:true};
 const mutation=(view,fields)=>({mutationId:randomUUID(),expectedRevision:view.read().revision,...fields});
 
-function configure(t,{legacy=true,withSubclass=false,legacyFeat=feat,fadeAwayCounterWrites=false}={}) {
+function configure(t,{legacy=true,withSubclass=false,legacyFeat=feat,fadeAwayCounterWrites=false,woodElfCounterWrites=false}={}) {
  const folder=mkdtempSync(join(tmpdir(),'skaz-multiclass-link-'));
  const filename=join(folder,'legacy.sqlite'), backupFile=join(folder,'restored.sqlite');
- const store=openStore(filename,{...options,fadeAwayCounterWrites}),db=new DatabaseSync(filename);
+ const store=openStore(filename,{...options,fadeAwayCounterWrites,woodElfCounterWrites}),db=new DatabaseSync(filename);
  db.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL');
  const after=[];
  t.after(async()=>{
@@ -335,8 +335,8 @@ test('portable graph cannot discard an anchored class or replace a confirmed his
  assert.deepEqual(forecast.plan.spellcasting.before.shared.slots,Array(9).fill(0));
 });
 
-function preparedMulticlass(t,{nearMaximum=false,fadeAwayCounterWrites=false}={}) {
- const fixture=configure(t,{legacy:false,fadeAwayCounterWrites});
+function preparedMulticlass(t,{nearMaximum=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false}={}) {
+ const fixture=configure(t,{legacy:false,fadeAwayCounterWrites,woodElfCounterWrites});
  const {view,context}=fixture;
  const wizard=nearMaximum?17:6,artificer=3,level=wizard+artificer;
  const stats={...templateStats,abilities:{...templateStats.abilities,str:12,con:15,int:17},armorClass:0};
@@ -467,6 +467,46 @@ test('native Fade Away preserves an expended balance and both rest paths after t
   assert.equal(compatible.read().advancementFadeAwayCounterWritesEnabled,undefined);
   assert.equal(binding(compatible.restMulticlass(rest('long-rest'))).current,1);
   assert.throws(()=>compatible.importActive(mutation(compatible,{destination:'new-campaign',file})),{status:403});
+ }finally{reader.close();}
+});
+
+test('native Wood Elf Magic transfers both sources and never treats either as a class spell slot',t=>{
+ const {store,view,db,filename}=preparedMulticlass(t,{woodElfCounterWrites:true});
+ const catalogId='legacy:2014:mechanic:feat-wood-elf-magic';
+ const featCards=JSON.parse(readFileSync(new URL('../catalog/legacy-2014-xgte-feats.json',import.meta.url),'utf8'));
+ store.catalog.importEntries(featCards,{apply:true,withBundledLinks:true});
+ const request=raiseRequest(view,{choice:{kind:'feat',feat:{catalogId,agreedWithGm:true}}});
+ const acquired=view.raiseMulticlass(request);
+ const [feat]=acquired.classFeats;
+ const [first,second]=Object.values(feat.chargeCounters);
+ assert.equal(marker(db).version,43);
+ const characterId=acquired.context.characterId;
+ for(const counterId of [first,second]){
+  const bind=mutation(view,{version:1,characterId,pool:'shared',circle:1,counterId});
+  assert.throws(()=>view.bindMulticlassSlot(bind),{status:409});
+ }
+ view.changeCharacterCounter(mutation(view,{characterId,counterId:first,delta:-1}));
+ const before=view.read();
+ const file=view.exportActive('with-multiclass');
+ assert.deepEqual(file.classGraph.feats[0].origin.chargeCounters,feat.chargeCounters);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(restored.classFeats,before.classFeats);
+ assert.deepEqual(restored.characterSheet.counters,before.characterSheet.counters);
+ const reader=openStore(filename,options);
+ try{
+  const compat=reader.forUser(player,windowName,{write:true});
+  const rest=kind=>mutation(compat,{version:1,characterId:restored.context.characterId,rest:kind});
+  const current=counterId=>compat.read().characterSheet.counters.find(row=>row.id===counterId).current;
+  assert.deepEqual([current(first),current(second)],[0,1]);
+  const short=rest('short-rest');
+  assert.equal(compat.multiclassRestPlan(short).featCharges,undefined);
+  compat.restMulticlass(short);
+  assert.deepEqual([current(first),current(second)],[0,1]);
+  const long=rest('long-rest');
+  assert.deepEqual(compat.multiclassRestPlan(long).featCharges,[{counterId:first,before:0,after:1}]);
+  compat.restMulticlass(long);
+  assert.deepEqual([current(first),current(second)],[1,1]);
+  assert.throws(()=>compat.importActive(mutation(compat,{destination:'new-campaign',file})),{status:403});
  }finally{reader.close();}
 });
 
