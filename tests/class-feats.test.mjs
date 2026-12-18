@@ -603,9 +603,11 @@ test('Bigby feat counters retain individual spent uses through proficiency, rest
     if(slug==='keenness-of-the-stone-giant')assert.equal(find(store,origin.chargeCounterId).name,manual.name+' · 2');
     ids.push(origin.chargeCounterId);
   }
-  for(const slug of ['vigor-of-the-hill-giant','rune-shaper']){
-    assert.equal(initialOptions.get('legacy:2014:mechanic:feat-'+slug).chargeRules,undefined);
-  }
+  assert.equal(initialOptions.get('legacy:2014:mechanic:feat-vigor-of-the-hill-giant').chargeRules,undefined);
+  assert.deepEqual(initialOptions.get('legacy:2014:mechanic:feat-rune-shaper').chargeRules,[{
+    resourceId:'rune-shaper-comprehend-languages',spellId:'srd51:2014:spell:comprehend-languages',
+    maximum:1,recovery:['long-rest'],
+  }]);
   assert.equal(new Set(ids).size,cases.length);
   assert.deepEqual(store.read().proficiencyFeatCounterIds,ids);
   const effectState=store.read().state;
