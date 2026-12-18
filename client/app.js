@@ -659,6 +659,99 @@ function syncQuickResourceView(slot=$('#play-quick-slot')){
  if(count.textContent!==nextCount)count.textContent=nextCount;
  if(label.textContent!==nextLabel)label.textContent=nextLabel;
 }
+const cartomancerWarningText={
+ 'feat-level':'Обычно черта доступна с 4-го общего уровня.',
+ class:'Выбран класс вне подтверждённого листа.', spellcasting:'У персонажа нет умения «Использование заклинаний».',
+ 'unknown-spellcasting':'Умение «Использование заклинаний» пока не подтверждено.',
+ 'spell-list':'Заклинание вне проверенного списка выбранного класса.',
+ 'casting-time':'Обычно для карты выбирают заклинание со временем накладывания «1 действие».',
+ cantrip:'Обычно для карты выбирают заклинание I круга или выше.', slots:'В расчёте нет ячейки этого круга.',
+ 'unknown-slots':'Круги ячеек пока не подтверждены.',
+ 'own-circle':'Круг заклинания выше собственного круга выбранного класса. Проверь правило с мастером.',
+ unavailable:'Описание выбранного заклинания пока недоступно.',
+};
+const cartomancerWarnings=codes=>codes.map(code=>cartomancerWarningText[code]).join(' ');
+function cartomancerPanel(){
+ const row=SkazStorage.cartomancer?.();
+ if(!row||(row.writable===false&&!row.card))return '';
+ const {card}=row,writable=row.writable&&SkazStorage.can('character');
+ const status=card?.status==='ready'?'Готова · бонусное действие':card?.status==='used'?'Использована':
+  card?.status==='expired'?'Срок истёк':row.restId?'Можно подготовить карту':'Подготовка после длительного отдыха';
+ const control=(action,label,id)=>`<button type="button" ${id?'id="'+id+'"':''} data-cartomancer="${action}">${label}</button>`;
+ const actions=writable?[
+  ...(card?.status==='ready'?[control('use','Применить карту','cartomancer-action'),control('expire','Срок истёк')]:[]),
+  ...(row.canPrepare?[control('prepare',card?.status==='ready'?'Заменить заклинание':'Подготовить карту',
+    card?.status==='ready'?'cartomancer-prepare':'cartomancer-action')]:[]),
+  ...(card&&card.status!=='ready'?[control('undo',card.status==='used'?'Отменить применение':'Отменить истечение',
+    row.canPrepare?null:'cartomancer-action')]:[]),
+ ].join(''):'';
+ return `<section id="quick-cartomancer" class="quick-cartomancer" aria-labelledby="cartomancer-title">
+  <h3 id="cartomancer-title" tabindex="-1">Карта Картоманта</h3>
+  ${card?.name?`<button type="button" class="feat-spell-reference" id="cartomancer-spell" data-cartomancer="read">${esc(card.name)}</button>`:''}
+  <p class="small">${status}${card?.status==='ready'?' · срок 8 игровых часов':''}</p>
+  ${card?.warnings.length?`<p class="small">${esc(cartomancerWarnings(card.warnings))}${card.agreedWithGm?' Согласовано с мастером.':''}</p>`:''}
+  ${actions?`<div class="quick-cartomancer-actions">${actions}</div>`:''}</section>`;
+}
+function focusCartomancer(){
+ ($('#cartomancer-action')??$('#cartomancer-title'))?.focus({preventScroll:true});
+}
+function editCartomancer(trigger,row){
+ const key=SkazStorage.snapshotKey();
+ SkazPlay.findSpell((entry,returnToSearch)=>{
+  const initial=row.card?.classId??row.options.find(option=>option.owned)?.classId;
+  const options=owned=>row.options.filter(option=>option.owned===owned).map(({classId,name})=>
+   `<option value="${esc(classId)}" ${classId===initial?'selected':''}>${esc(name)}</option>`).join('');
+  const replaceActive=row.card?.status==='ready'&&row.card.restId!==row.restId;
+  modal(`<h2>${esc(entry.name.ru)}</h2><form id="cartomancer-form">
+    <p>${SkazUI.spellIdentityMarkup(entry)}</p>
+    <label for="cartomancer-class">Класс заклинания</label>
+    <select name="classId" id="cartomancer-class">
+     ${options(true)?`<optgroup label="Классы персонажа">${options(true)}</optgroup>`:''}
+     ${options(false)?`<optgroup label="Другие классы">${options(false)}</optgroup>`:''}</select>
+    <p id="cartomancer-warnings" role="status"></p>
+    <label class="high-sorcery-agreement"><input type="checkbox" name="agreedWithGm"
+     ${row.card?.spellId===entry.id&&row.card.agreedWithGm?'checked':''}> Согласовано с мастером</label>
+    ${replaceActive?'<p>Подготовка новой карты заменит прежнюю, которая ещё доступна.</p>':''}
+    <p>Применение карты отмечается отдельно. Бонусное действие и ячейку проверь по правилам стола.</p>
+    <p role="alert"></p><div class="dialog-actions"><button type="button" id="cartomancer-back">К поиску</button>
+    <button type="submit" class="primary">${replaceActive?'Заменить действующую карту':'Подготовить карту'}</button></div>
+   </form>`,{focusReturn:trigger,onCancel:returnToSearch,revealFocusOnResize:true});
+  const form=$('#cartomancer-form'),select=form.elements.namedItem('classId'),warnings=$('#cartomancer-warnings');
+  let serial=0;
+  async function updateWarnings(){
+   const request=++serial;
+   warnings.textContent='Проверяем список класса и ячейки…';
+   try{
+    const result=await SkazStorage.cartomancerPreview({classId:select.value,spellId:entry.id},key);
+    if(request===serial&&form.isConnected)warnings.textContent=cartomancerWarnings(result);
+   }catch{
+    if(request===serial&&form.isConnected)warnings.textContent='Проверка временно недоступна.';
+   }
+  }
+  select.addEventListener('change',updateWarnings);
+  $('#cartomancer-back').onclick=returnToSearch;
+  bindFeatSpellSettings(form,async values=>{
+   await SkazStorage.saveCartomancer({action:'prepare',restId:row.restId,classId:values.get('classId'),
+    spellId:entry.id,agreedWithGm:values.has('agreedWithGm'),replaceActive},key);
+   if(form.isConnected)closeModal();
+   if(page==='play')focusCartomancer();
+  });
+  void updateWarnings();
+ },trigger,{title:'Заклинание для карты Картоманта'});
+}
+async function updateCartomancer(trigger,row,action){
+ if(!canChange(row.writable&&SkazStorage.can('character'))||!row.card)return;
+ trigger.disabled=true;
+ try{
+  await SkazStorage.saveCartomancer({action,restId:row.card.restId},SkazStorage.snapshotKey());
+  const labels={use:'Применение карты отмечено',expire:'Срок карты отмечен как истёкший',undo:'Карта снова готова'};
+  if(page==='play')focusCartomancer();
+  toast(labels[action]);
+ }catch(error){
+  trigger.disabled=false;
+  toast(error.message);
+ }
+}
 function quickPanel(){
  const history=SkazPlay.actorView().historyAvailable
   ?SkazPlayPresentation.historyButton('play-health-history'):'';
@@ -678,7 +771,7 @@ function quickPanel(){
    </div>
   </div>
  </details>
- <div id="quick-resource-list" class="quick-resources" tabindex="0" role="region" aria-label="Ресурсы: нажми заполненную — потратить, пустую — вернуть">${resourceControls()}</div>
+ ${cartomancerPanel()}<div id="quick-resource-list" class="quick-resources" tabindex="0" role="region" aria-label="Ресурсы: нажми заполненную — потратить, пустую — вернуть">${resourceControls()}</div>
  <div id="play-quick-item-charges"></div>`;
 }
 $('.bottomnav')?.addEventListener('focusin',event=>{
@@ -1121,14 +1214,15 @@ function restDialog(trigger=null) {
  }
  if (SkazStorage.sheet?.()) {
   const restKey = SkazStorage.snapshotKey();
-  const confirmedProfileRest=SkazStorage.hasBoundFeatCounters();
+  const cartomancerRest=SkazStorage.cartomancer?.()?.writable===true;
+  const confirmedProfileRest=SkazStorage.hasBoundFeatCounters()||cartomancerRest;
   const resources=confirmedProfileRest
    ?'Привязанные заряды черт восстановятся по их правилам. Остальные счётчики и кости хитов проверь вручную.'
    :'Счётчики класса и кости хитов проверь вручную.';
   const inscriptions=SkazStorage.runeShaper?.()?.hasInscriptions?' Начертания рун закончатся.':'';
   const longDescription=state.hp===0
    ?'При 0 хитах для длительного отдыха сначала нужна помощь или стабилизация.'
-   :'Если по правилам отдыха можно восстановить хиты, восстанови их до максимума и сними временные. Концентрация будет завершена. '+resources+inscriptions;
+   :'Если по правилам отдыха можно восстановить хиты, восстанови их до максимума и сними временные. Концентрация будет завершена. '+resources+inscriptions+(cartomancerRest?' После отдыха можно подготовить карту Картоманта.':'');
   modal(`<h2 id="rest-title">${shortFeatRest?'Отдых':'Длительный отдых'}</h2>
   ${shortFeatRest?'<p class="rest-details">Короткий отдых восстанавливает положенные заряды черт.</p>':''}
   <p class="rest-details">${longDescription}</p>
@@ -1911,6 +2005,18 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
   return;
  }
  if(b.dataset.themeChoice){state.theme=b.dataset.themeChoice;save();render();return}if(b.dataset.spell){openSpell(b.dataset.spell);return}if(b.dataset.accept){acceptEvent(b.dataset.accept);return}if(b.dataset.dismiss){change('Событие пропущено',()=>state.dismissed.push(b.dataset.dismiss));return}if(b.dataset.editEvent){const id=b.dataset.editEvent;if(id==='quest'){modal('<div class="overline">РЕДАКТИРОВАНИЕ ЗАЦЕПКИ</div><h2>Уточнить услышанное</h2><label for="event-text">Текст зацепки</label><textarea id="event-text">Картограф не вернулся с маяка</textarea><div class="dialog-actions"><button class="primary" id="save-event">Сохранить в журнал</button></div>');$('#save-event').onclick=()=>{const text=$('#event-text').value.trim();if(!text)return;if(!canChange())return;closeModal();change('Уточнённая зацепка сохранена',()=>{state.accepted.push(id);state.eventEdits.quest=text;log(text,events.find(e=>e.id==='quest').source,'Зацепка')})}}else{modal(`<h2>Уточнить ${id==='gold'?'награду':'урон'}</h2><label for="event-value">Количество</label><input id="event-value" type="number" min="0" max="9999" value="${id==='gold'?25:7}"><div class="dialog-actions"><button class="primary" id="save-event">Подтвердить</button></div>`);$('#save-event').onclick=()=>{let n=Number($('#event-value').value);if(!Number.isInteger(n)||n<0||n>9999){toast('Укажи целое число от 0 до 9999');return}if(!canChange())return;closeModal();acceptEvent(id,n)}}return}if(b.dataset.place){place=b.dataset.place;go('map');return}if(b.dataset.mapPlace){place=b.dataset.mapPlace;render();return}if(b.classList.contains('dialog-close')){closeModal();return}if(b.dataset.roll){const r=1+Math.floor(Math.random()*20);modal(`<div class="overline">БРОСОК АТАКИ · РАПИРА</div><h2>${r+5} <span style="font-size:16px;color:var(--muted)">= ${r} + 5</span></h2><p>Демо-бросок к20. ${r===20?'Натуральная 20!':r===1?'Натуральная 1.':'Сравни результат с КД цели.'} Урон и попадание подтверждает мастер.</p>`);return}
+if(b.dataset.cartomancer&&page==='play'){
+ const row=SkazStorage.cartomancer?.(),action=b.dataset.cartomancer;
+ if(!row)return;
+ if(action==='read'&&row.card){
+  const context=SkazStorage.contextKey();
+  const valid=()=>page==='play'&&b.isConnected&&context===SkazStorage.contextKey();
+  void SkazCatalog.openReference(row.card.spellId,closeModal,valid,{spellReference:{backLabel:'К карте Картоманта',
+   error:'Не удалось открыть описание заклинания.'},focusReturn:b});
+ }else if(action==='prepare'&&row.writable&&row.canPrepare)editCartomancer(b,row);
+ else if(['use','expire','undo'].includes(action))void updateCartomancer(b,row,action);
+ return;
+}
 if(b.id==='edit-rune-shaper'){editRuneShaper(b);return;}
 if(b.id==='edit-high-sorcery'){editHighSorcery(b);return;}
 if(page==='spells'){

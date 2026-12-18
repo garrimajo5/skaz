@@ -1,3 +1,5 @@
+import {cartomancerAfterRest,cartomancerClasses,cartomancerFeatId,cartomancerSpellListClass,cartomancerSpellWarnings,cartomancerView,changeCartomancer,parseCartomancerPreview,validateCartomancerCommand} from './cartomancer.mjs';
+import Casting from '../client/casting.js';
 import {adeptSpellViews,configureAdeptSpell,validateAdeptSpellCommand} from './adept-spells.mjs';
 import {configureHighSorcery,highSorceryFeatId,highSorceryView,restoreInactiveHighSorcery,validateHighSorceryCommand} from './high-sorcery.mjs';
 import {configureRuneShaper,endRuneInscriptions,isRuneCounter,runeChoices,runeInscriptionsNeedRest,runeShaperId,validateRuneShaperCommand} from './rune-shaper.mjs';
@@ -21,7 +23,7 @@ import {usesThirdCasterCantripLearning,usesThirdCasterSpellLearning} from './mul
 import {expandedWizardBookScope,usesExpandedWizardBooks} from './multiclass-wizard-learning.mjs';
 import {isNativeLandCantripKey,planNativeLandCantrip,usesNativeLandSteps,usesNativeUnderdark} from './multiclass-native-land.mjs';
 import {setupMulticlassProfiles,readMulticlassGraph,hasMulticlassProfile,writeMulticlassGraph,writeMulticlassSpellSource,writeMulticlassSpellAgreement,writeMulticlassSlotBinding,replaceMulticlassBaseline,writeMulticlassRaise,readMulticlassRaiseReceipt,writeArcaneRecovery,readArcaneRecoveryReceipt,writeNaturalRecovery,readNaturalRecoveryReceipt} from './multiclass-profile-store.mjs';
-import {projectMulticlassPreview,projectMulticlassProfile} from './multiclass-preview.mjs';
+import {confirmedClassRows,projectMulticlassPreview,projectMulticlassProfile} from './multiclass-preview.mjs';
 import {validateMulticlassLegacyLink,buildLegacyMulticlassGraph,legacyMulticlassClassKey,confirmedSingleClassKey,evidenceForLinkedLegacyRaise} from './multiclass-legacy-link.mjs';
 import {validateMulticlassRaise,buildMulticlassRaise} from './multiclass-raise.mjs';
 import {validateMulticlassEnter,buildMulticlassEnter} from './multiclass-enter.mjs';
@@ -67,7 +69,7 @@ import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { AppError, seed, validateState } from './state.mjs';
 import CoinWallet from '../client/coin-wallet.js';
-import { createCatalog, isKnownBundledUpgrade, isReviewedCatalogEntry, reviewedCatalogClosure } from './catalog.mjs';
+import { createCatalog, isKnownBundledUpgrade, isReviewedBaseClassSpell, isReviewedCatalogEntry, reviewedCatalogClosure } from './catalog.mjs';
 import { validateChargeCommand, changeCharges, setupInventory, validateInventoryQuantity, readInventory, addInventory, removeInventory, validateInventoryUndo, undoInventory, requiresChargeV15, hasChargeV15Data } from './inventory.mjs';
 import { setupSessions, validateSession, startSession, listSessions, readSession } from './sessions.mjs';
 import { migrateEntities, readEntities, writeEntities, joinState, contextIds, createGame, selectGame, listGames } from './entities.mjs';
@@ -94,7 +96,7 @@ function checkProfileWriteCompatibility(db) {
   }
 }
 
-export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false,dragonlanceMagicCounterWrites=false,spellFeatCounterWrites=false,abilityFeatCounterWrites=false,runeShaperCounterWrites=false,runeLoadoutWrites=false,highSorceryWrites=false,adeptSpellWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
+export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false,dragonlanceMagicCounterWrites=false,spellFeatCounterWrites=false,abilityFeatCounterWrites=false,runeShaperCounterWrites=false,runeLoadoutWrites=false,highSorceryWrites=false,adeptSpellWrites=false,cartomancerWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
   if(typeof coinWalletWrites!=='boolean')throw new AppError(422,'Неверный режим записи номиналов');
   if(typeof campaignPeople!=='boolean')throw new AppError(422,'Неверный режим картотеки кампании');
   if(typeof featWrites!=='boolean'||featWrites&&!classAdvancement)throw new AppError(422,'Выбор черт требует включённого повышения уровня');
@@ -112,6 +114,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   if(typeof dragonlanceMagicCounterWrites!=='boolean'||dragonlanceMagicCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись запасов магических черт Dragonlance требует включённых счётчиков черт');
   if(typeof spellFeatCounterWrites!=='boolean'||spellFeatCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись запасов применений заклинательных черт требует включённых счётчиков черт');
   if(typeof abilityFeatCounterWrites!=='boolean'||abilityFeatCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись запасов умений черт требует включённых счётчиков черт');
+  if(typeof cartomancerWrites!=='boolean'||cartomancerWrites&&(!featWrites||profileWriteFormat!==15))
+    throw new AppError(422,'Запись карт Картоманта требует выбора черт и формата записи 15');
   if(typeof adeptSpellWrites!=='boolean'||adeptSpellWrites&&(!dragonlanceMagicCounterWrites||profileWriteFormat!==15))
     throw new AppError(422,'Выбор заклинаний Адепта требует формата записи 15 и счётчиков Dragonlance');
   if(typeof highSorceryWrites!=='boolean'||highSorceryWrites&&(!featCounterWrites||profileWriteFormat!==15))
@@ -192,7 +196,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     return projectSnapshot(project);
   }
   function requireCompatibleBiographyExport(current) {
-    if(current.characterSheet?.runeShaper||current.characterSheet?.highSorcery||current.characterSheet?.adeptSpells)
+    if(current.characterSheet?.runeShaper||current.characterSheet?.highSorcery||current.characterSheet?.adeptSpells||current.characterSheet?.cartomancer)
       throw new AppError(409,'Выборы черт требуют экспорт игры v17.');
     if(Object.keys(current.characterBiography).length)throw new AppError(409,'Текстовые блоки сохранены. Полная копия требует экспорт игры v17.');
   }
@@ -210,6 +214,9 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     verifyFeatCounters(advancement,storedClassGraph,characterSheet,409);
     const classGraph=userId?storedClassGraph:null;
     const classFeats=advancementFeats(advancement,classGraph);
+    const cartomancer=featSourceEvent(advancement,classGraph,cartomancerFeatId)?
+      cartomancerView(characterSheet,cartomancerClassEvidence({advancement,characterSheet},classGraph),
+        cartomancerWrites,cartomancerSpell,cartomancerSpellFacts):null;
     const adeptSpells=adeptSpellViews(classFeats,characterSheet,adeptSpellWrites,id=>{
       const entry=lookupSpellForAdvancement(id);
       return entry?.kind==='spell'&&isReviewedCatalogEntry(entry)?entry:null;
@@ -238,6 +245,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       ...(classFeats.length?{classFeats}:{}),
       ...(runeShaper?{runeShaper}:{}),
       ...(highSorcery?{highSorcery}:{}),
+      ...(cartomancer?{cartomancer}:{}),
       ...(adeptSpells.length?{adeptSpells}:{}),
       ...(proficiencyFeatCounterIds.length?{proficiencyFeatCounterIds}:{}),
       ...(multiclassProfile?{multiclassClassLabel:multiclassProfile.classes.every(row=>row.confirmed===1&&row.classId)&&
@@ -269,6 +277,17 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       ...(initiativeFeatCounterIds.length?{initiativeFeatCounterIds}:{}),
       ...(classAdvancement?{advancement,spellSlotCounterIds:boundSpellSlotCounterIds(advancement)}:{}),
       state: joinState({ campaign: context.campaign.data, character: context.character.data, session: context.session.data }) };
+  }
+  function cartomancerClassEvidence(snapshot,graph){
+    return cartomancerClasses(snapshot.advancement,graph?confirmedClassRows(snapshot,graph):[]);
+  }
+  function cartomancerSpell(id){
+    const entry=lookupSpellForAdvancement(id);
+    return entry?.kind==='spell'&&isReviewedCatalogEntry(entry)?entry:null;
+  }
+  function cartomancerSpellFacts(entry,classId){
+    return {circle:entry.spell.level,action:Casting.castingGroup(entry.spell)==='action',
+      inClass:isReviewedBaseClassSpell(classId,entry.id)};
   }
   function lookupSpellForAdvancement(key){
     try{return catalog.lookup(new URLSearchParams({id:key})).entry;}
@@ -339,7 +358,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       if(withArt&&(advisory||chargeAdvisory))version=15;
       if((withArt||withMemory)&&current.state.coins)version=16;
       const featCounters=current.characterSheet?.runeShaper||current.characterSheet?.highSorcery||
-        current.characterSheet?.adeptSpells||current.classFeats?.some(hasFeatCounterBinding);
+        current.characterSheet?.adeptSpells||current.characterSheet?.cartomancer||current.classFeats?.some(hasFeatCounterBinding);
       if((withArt||withMemory||withMulticlass)&&(Object.keys(current.characterBiography).length||featCounters))version=17;
       if(version<17&&featCounters)throw new AppError(409,'Счётчики черт требуют экспорт v17');
       verifyFeatCounters(current.advancement,classGraph,current.characterSheet,409);
@@ -409,6 +428,13 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           throw new AppError(409,'Проверенное заклинание Адепта отсутствует: '+spellId);
         for(const [entryId,entry] of bundle)entries.set(entryId,entry);
       }
+      const card=current.characterSheet?.cartomancer?.card;
+      if(card){
+        const bundle=reviewedCatalogClosure(card.spellId,lookupExportCard);
+        if(!bundle||bundle.get(card.spellId)?.kind!=='spell')
+          throw new AppError(409,'Проверенное заклинание карты Картоманта отсутствует: '+card.spellId);
+        for(const [entryId,entry] of bundle)entries.set(entryId,entry);
+      }
       const result = {
         app: 'skaz-active', schemaVersion: version, ruleset: '5e-2014', scope: 'active-game',
         exportedAt: new Date().toISOString(), source: { revision: current.revision, context: current.context },
@@ -437,12 +463,18 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   function requireCoinWrite() {
     if(!coinWalletWrites||profileWriteFormat===14)throw new AppError(409,'Редактирование номиналов временно недоступно');
   }
-  function restFeatChoices(sheet,rest) {
-    return restoreInactiveHighSorcery(endRuneInscriptions(sheet,rest),rest);
+  function restFeatChoices(current,rest,mutationId,graph=null) {
+    const sheet=restoreInactiveHighSorcery(endRuneInscriptions(current.characterSheet,rest),rest);
+    const origin=sheet&&cartomancerWrites&&rest==='long-rest'&&
+      featSourceEvent(current.advancement,graph,cartomancerFeatId);
+    return origin?cartomancerAfterRest(sheet,origin,mutationId):sheet;
   }
   function restoreProfileFeatCounters(current,rest,mutationId) {
     const changes=featCounterRecovery(current,rest);
-    const old=current.characterSheet, choices=restFeatChoices(old,rest);
+    const old=current.characterSheet;
+    const graph=cartomancerWrites&&rest==='long-rest'&&multiclassRead&&hasMulticlassProfile(db,current.context.characterId)?
+      readMulticlassGraph(db,current.context.characterId):null;
+    const choices=restFeatChoices(current,rest,mutationId,graph);
     if(!changes.length&&old===choices)return;
     const {characterId}=current.context;
     const sheet=restCharacterSheet(choices,changes);
@@ -839,7 +871,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             ?applyNaturalRecovery(naturalRecovery,payload.naturalRecovery,payload.mutationId,recovery?.slots):null;
           const used=nature?{counterId:nature.counterId,after:nature.remainingAfter}:null;
           const featureChanges=[channelDivinity?.change,naturalRecovery?.change,used].filter(Boolean);
-          const sheet=restCharacterSheet(restFeatChoices(current.characterSheet,payload.rest),[...plan.changes,...(recovery?.slots??[]),
+          const sheet=restCharacterSheet(restFeatChoices(current,payload.rest,payload.mutationId,graph),[...plan.changes,...(recovery?.slots??[]),
             ...(nature?.slots??[]),...featureChanges,...featCharges]);
           saveCharacterSheet(db,{characterId:id,sheet},payload.mutationId,id);
           if(recovery)writeArcaneRecovery(db,id,recovery);
@@ -1032,6 +1064,41 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         return current.state;
       },'high-sorcery');
     },
+    cartomancerPreview:params=>{
+      const {classId,spellId}=parseCartomancerPreview(params);
+      const current=read();
+      if(!current.cartomancer)throw new AppError(404,'Карта Картоманта недоступна');
+      const entry=cartomancerSpell(spellId);
+      if(!entry)throw new AppError(404,'Проверенное заклинание не найдено');
+      const id=current.context.characterId;
+      const graph=userId&&multiclassRead&&hasMulticlassProfile(db,id)?readMulticlassGraph(db,id):null;
+      const classes=cartomancerClassEvidence(current,graph);
+      return {context:current.context,revision:current.revision,warnings:cartomancerSpellWarnings(classes,
+        classId,cartomancerSpellFacts(entry,cartomancerSpellListClass(classes,classId)),current.characterSheet?.level)};
+    },
+    changeCartomancer:request=>{
+      const payload=validateCartomancerCommand(request);
+      const labels={prepare:'Подготовка карты Картоманта',use:'Использование карты Картоманта',
+        expire:'Истечение карты Картоманта',undo:'Исправление состояния карты Картоманта'};
+      const hash=createHash('sha256').update(JSON.stringify({operation:'cartomancer',payload})).digest('hex');
+      return mutate(payload,hash,labels[payload.action],()=>{
+        if(!cartomancerWrites)throw new AppError(403,'Запись карты Картоманта временно недоступна');
+        const current=read(),id=current.context.characterId;
+        if(id!==payload.characterId)throw new AppError(409,'Выбран другой персонаж');
+        const graph=hasMulticlassProfile(db,id)?readMulticlassGraph(db,id):null;
+        if(!current.characterSheet||!featSourceEvent(current.advancement,graph,cartomancerFeatId))
+          throw new AppError(409,'Нужна приобретённая черта Картоманта');
+        if(payload.action==='prepare'){
+          const bundle=reviewedCatalogClosure(payload.spellId,lookupSpellForAdvancement);
+          if(!bundle||bundle.get(payload.spellId)?.kind!=='spell')
+            throw new AppError(404,'Проверенное заклинание не найдено');
+        }
+        const sheet=changeCartomancer(current.characterSheet,payload);
+        verifyFeatCounters(current.advancement,graph,sheet,409);
+        saveCharacterSheet(db,{characterId:id,sheet},payload.mutationId,id);
+        return current.state;
+      },'cartomancer');
+    },
     configureAdeptSpell:request=>{
       const payload=validateAdeptSpellCommand(request);
       const hash=createHash('sha256').update(JSON.stringify({operation:'adept-spell',payload})).digest('hex');
@@ -1066,8 +1133,13 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         const previousAdeptSpells=current.characterSheet?.adeptSpells;
         if(payload.sheet?.adeptSpells&&!isDeepStrictEqual(payload.sheet.adeptSpells,previousAdeptSpells))
           throw new AppError(409,'Изменяй выбранные заклинания в разделе Адептов');
+        const previousCartomancer=current.characterSheet?.cartomancer;
+        if(payload.sheet?.cartomancer&&!isDeepStrictEqual(payload.sheet.cartomancer,previousCartomancer)||
+          previousCartomancer&&!payload.sheet)
+          throw new AppError(409,'Изменяй карту в разделе Картоманта');
         const edited=payload.sheet?{...payload.sheet,...(previousRunes?{runeShaper:previousRunes}:{}),
-          ...(previousSorcery?{highSorcery:previousSorcery}:{}),...(previousAdeptSpells?{adeptSpells:previousAdeptSpells}:{})}:null;
+          ...(previousSorcery?{highSorcery:previousSorcery}:{}),...(previousAdeptSpells?{adeptSpells:previousAdeptSpells}:{}),
+          ...(previousCartomancer?{cartomancer:previousCartomancer}:{})}:null;
         const sheet=recordFeatCounterMaximumOverrides(current,edited);
         const graph=hasMulticlassProfile(db,id)?readMulticlassGraph(db,id):null;
         verifyFeatCounters(current.advancement,graph,sheet,409);
@@ -1213,6 +1285,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         if(!featWrites&&(payload.advancement?.events.some(event=>event.feat)||classGraph?.feats.length))throw new AppError(403,'Перенос черт пока не включён');
         if(payload.characterSheet?.runeShaper&&!runeLoadoutWrites)throw new AppError(403,'Перенос рун временно недоступен');
         if(payload.characterSheet?.highSorcery&&!highSorceryWrites)throw new AppError(403,'Перенос Высшего волшебства временно недоступен');
+        if(payload.characterSheet?.cartomancer&&!cartomancerWrites)
+          throw new AppError(403,'Перенос карты Картоманта временно недоступен');
         if(payload.characterSheet?.adeptSpells&&!adeptSpellWrites)throw new AppError(403,'Перенос заклинаний Адепта временно недоступен');
         const ledger=classGraph?.legacyLedger??payload.advancement;
         verifyFeatCounters(ledger,classGraph,payload.characterSheet);

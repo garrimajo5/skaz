@@ -1307,6 +1307,27 @@ body[data-page="play"] .play-layout { display: block; }
   gap: 8px;
 }
 #quick-state .quick-resource-actions button { padding: 4px 8px; font-size: var(--ui-small); }
+#quick-state .quick-cartomancer {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 4px;
+  min-inline-size: 0;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  overflow-wrap: anywhere;
+}
+#quick-state .quick-cartomancer :is(h3, p) { margin: 0; }
+#quick-state .quick-cartomancer button {
+  min-block-size: var(--touch);
+  max-inline-size: 100%;
+  padding: 4px 8px;
+  font-size: var(--ui-small);
+  white-space: normal;
+}
+#quick-state .quick-cartomancer .feat-spell-reference { justify-self: start; }
+.quick-cartomancer-actions { display: flex; flex-wrap: wrap; gap: 4px; }
 #quick-state #rest { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 #quick-state #rest svg { width: 18px; height: 18px; }
 #quick-state :is(#quick-filter-exhausted, .quick-rest-label) { display: none; }

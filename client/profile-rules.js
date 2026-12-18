@@ -65,7 +65,7 @@ const SkazProfileRules = (() => {
     return result;
   }
   function requiresV15(profile) {
-    return warnings(profile).length > 0 || ['stats','sheet'].some(key => profile[key] && Object.hasOwn(profile[key], 'ruleAcknowledgements'));
+    return Boolean(profile.sheet?.cartomancer) || warnings(profile).length > 0 || ['stats','sheet'].some(key => profile[key] && Object.hasOwn(profile[key], 'ruleAcknowledgements'));
   }
   function proficiency(level) {
     return Number.isSafeInteger(level) && level >= 1 && level <= 20 ? 2 + Math.floor((level - 1) / 4) : null;
