@@ -355,6 +355,8 @@ const featSpellWarningText={
 };
 const selectedFeatSpellLevel=row=>row.fixedSpell||row.initiate?1:2;
 const selectedFeatSpellCircle=row=>selectedFeatSpellLevel(row)===1?'I круг':'II круг';
+const selectedFeatSpellClass=row=>row.initiate.classes.find(option=>option.id===row.initiate.classId)?.name??'Класс не указан';
+const selectedFeatSpellAbility=row=>row.ability==='con'?'Телосложение':featSpellAbilities[row.ability];
 const selectedFeatSpellWarnings=(row,codes)=>codes.map(code=>code==='level'?
  'Для этой черты обычно выбирают заклинание '+(selectedFeatSpellLevel(row)===1?'I круга.':'II круга.') :featSpellWarningText[code]);
 const selectedFeatSpellRows=()=>[...(SkazStorage.adeptSpells?.()??[]),...(SkazStorage.touchedSpells?.()??[]),...(SkazStorage.initiateSpells?.()??[])];
@@ -364,9 +366,9 @@ function selectedFeatSpellPanels() {
   const {choice,fixedSpell,initiate}=row;
   const canEdit=row.writable&&SkazStorage.can('character');
   const buttonId=selectedFeatSpellButtonId(row.featId),heading='title-'+buttonId;
-  const sources=initiate?(initiate.classes.find(option=>option.id===initiate.classId)?.name??'Класс не указан'):
+  const sources=initiate?selectedFeatSpellClass(row):
    row.schools.map(id=>SkazUI.spellSchools[id]).join(' / ');
-  const ability=row.ability?' · '+esc(featSpellAbilities[row.ability]):fixedSpell?' · характеристика не указана':'';
+  const ability=row.ability?' · '+esc(selectedFeatSpellAbility(row)):fixedSpell?' · характеристика не указана':'';
   const warnings=selectedFeatSpellWarnings(row,choice?.warnings??[]);
   const reference=(spell,name,counter)=>`<p><button class="feat-spell-reference" ${spell}="${esc(row.featId)}" type="button">${esc(name)}</button>${counter?' · запас в «Быстром доступе»':' · ручной учёт'}</p>`;
   return `<section class="panel magic-high-sorcery" aria-labelledby="${heading}">
@@ -395,7 +397,7 @@ function editSelectedFeatSpell(trigger,row) {
   modal(`<h2>${esc(entry.name.ru)}</h2><form id="${formId}">
    <p>${SkazUI.spellIdentityMarkup(entry)}</p>
    ${editableAbility?`<label>Характеристика<select name="ability">${featSpellAbilityOptions(row.ability)}</select></label>`:''}
-   ${initiate?(initiate.fixedClass?'<p>Изобретатель · Интеллект</p>':`<label>Класс заклинания
+   ${initiate?(initiate.fixedClass?`<p>${esc(selectedFeatSpellClass(row))} · ${esc(selectedFeatSpellAbility(row))}</p>`:`<label>Класс заклинания
     <select name="classId"><option value="">Не указан</option>
      <optgroup label="Обычный выбор">${classOptions(true)}</optgroup>
      <optgroup label="Другие классы">${classOptions(false)}</optgroup>
