@@ -10,9 +10,9 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 import {createArtLibrary} from '../server/art-library.mjs';
 
-const [playwrightPackage,out] = process.argv.slice(2);
-if (!playwrightPackage || !out || process.argv.length !== 4) {
-  throw new Error('Usage: node scripts/review-owner-acceptance-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR');
+const [playwrightPackage,out,chromiumPath] = process.argv.slice(2);
+if (!playwrightPackage || !out || process.argv.length > 5) {
+  throw new Error('Usage: node scripts/review-owner-acceptance-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [CHROMIUM_EXECUTABLE]');
 }
 const {chromium}=createRequire(resolve(playwrightPackage))('playwright');
 const repo=fileURLToPath(new URL('../',import.meta.url));
@@ -23,10 +23,10 @@ const exported=source.exportActive(15);
 source.close();
 const origin='http://127.0.0.1:4337';
 const profiles=[
- {width:1512,height:982,theme:'polar',capture:['play','hero','inventory','library','campaign']},
+ {width:1512,height:982,theme:'polar',capture:['play','hero','hero-sticky','inventory','library','campaign']},
  {width:1180,height:820,theme:'coal',capture:['play']},
  {width:820,height:1180,theme:'atlas',capture:['spells']},
- {width:390,height:844,theme:'polar',capture:['play','health']},
+ {width:390,height:844,theme:'polar',capture:['play','health','hero-sticky']},
 ];
 const routes=['hero','spells','inventory','library','campaign'];
 const viewportSizes=profiles.map(({width,height})=>({width,height}));
@@ -73,13 +73,67 @@ async function screen(page, profile, route) {
  return {route,...info};
 }
 
+async function checkCharacterToolbar(page,profile) {
+ const toolbar=page.locator('.hero-toolbar');
+ const sections=toolbar.locator('[data-hero-section]');
+ const level=toolbar.getByRole('button',{name:'Повысить уровень',exact:true});
+ assert.equal(await sections.count(),9);
+ await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+ await frame(page);
+ const atEnd=await level.evaluate(button=>{
+  const {top,left,width,height}=button.getBoundingClientRect();
+  const target=document.elementFromPoint(left+width/2,top+height/2);
+  return {scroll:window.scrollY,visible:button.contains(target)};
+ });
+ assert.ok(atEnd.scroll>0&&atEnd.visible,'Level action must stay available at the bottom of the character sheet');
+ await sections.first().focus();
+ for(const section of await sections.all()){
+  const position=await section.evaluate(button=>{
+   const buttonBounds=button.getBoundingClientRect();
+   const railBounds=button.closest('.profile-sections').getBoundingClientRect();
+   return {focused:button===document.activeElement,visible:buttonBounds.left>=railBounds.left-1&&buttonBounds.right<=railBounds.right+1};
+  });
+  assert.deepEqual(position,{focused:true,visible:true},'Each section is visible when focused');
+  await page.keyboard.press('Tab');
+ }
+ assert.equal(await level.evaluate(button=>button===document.activeElement),true);
+ await page.locator('#hero-jump-backstory').press('Enter');
+ const heading=page.getByRole('heading',{name:'Предыстория',exact:true});
+ const position=await heading.evaluate(element=>{
+  const heading=element.getBoundingClientRect();
+  const bottom=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom;
+  const dock=document.querySelector('.bottomnav').getBoundingClientRect();
+  return {focused:element===document.activeElement,
+   visible:heading.top>=bottom-1&&heading.bottom<=(dock.height?dock.top:innerHeight)+1};
+ });
+ assert.deepEqual(position,{focused:true,visible:true},'Section heading must receive focus below the toolbar');
+ if(profile.capture.includes('hero-sticky')){
+  await page.screenshot({path:join(out,profile.width+'-hero-sticky.png'),scale:'css'});
+ }
+ const edit=page.getByRole('button',{name:'Редактировать: Предыстория',exact:true});
+ await edit.press('Enter');
+ const textarea=page.getByRole('textbox',{name:'Предыстория',exact:true});
+ const editorPosition=await textarea.evaluate(input=>({
+  focused:input===document.activeElement,
+  belowToolbar:input.getBoundingClientRect().top>=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom,
+ }));
+ assert.deepEqual(editorPosition,{focused:true,belowToolbar:true},'Editor focus must stay below the toolbar');
+ await page.getByRole('button',{name:'Отменить изменения: Предыстория',exact:true}).press('Enter');
+ assert.equal(await edit.evaluate(button=>button===document.activeElement),true);
+ return {sections:9,visibleAtEnd:true,visibleOnTab:true,headingFocused:true,editorFocusRestored:true};
+}
+
 async function run(browser,profile) {
- const store=openStore(':memory:',{campaignPeople:true,coinWalletWrites:true});
+ const store=openStore(':memory:',{campaignPeople:true,coinWalletWrites:true,classAdvancement:true});
  const command=fields=>({mutationId:randomUUID(),expectedRevision:store.read().revision,...fields});
  store.importActive(command({destination:'new-campaign',file:exported}));
  store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ const {characterId}=store.read().context;
+ for(const field of ['allies','backstory']){
+  store.saveCharacterBiography(command({characterId,field,value:'Вымышленный странник нашёл мост и записал его историю.\n'.repeat(14)}));
+ }
  const before=store.read();
- const server=createApp(store,{artLibrary});
+ const server=createApp(store,{artLibrary,classAdvancement:true});
  let page;
  try{
   await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
@@ -92,10 +146,11 @@ async function run(browser,profile) {
   assert.equal(await page.locator('#play-round-label').textContent(),'1');
   await page.locator('.play-spell-action').first().waitFor();
   const views=[await screen(page,profile,'play')];
+  let characterToolbar;
   for(const route of routes){
-   if(route==='spells')await page.locator('.profile-sections a[href="#spells"]').click();
-   else await go(page,route);
+   await go(page,route);
    await page.waitForURL(new RegExp('#'+route+'$'));
+   if(route==='spells')await page.getByRole('region',{name:'Результаты книги заклинаний'}).waitFor();
    if(route==='inventory')await page.locator('#inventory-page').waitFor();
    if(route==='library')await page.locator('#catalog-search').waitFor();
    if(route==='campaign')await page.locator('.campaign-sections').waitFor();
@@ -104,6 +159,8 @@ async function run(browser,profile) {
    assert.deepEqual(view.health,views[0].health,'Health control moved on '+route);
    assert.equal(view.resources,null,'Resource panel belongs to Quick Access');
    views.push(view);
+   if(route==='hero')characterToolbar=await checkCharacterToolbar(page,profile);
+   else assert.equal(await page.locator('.hero-toolbar').count(),0);
   }
   const returnFromCampaign = page.locator('.play-heading [data-campaign-action=return-game]');
   assert.equal(await returnFromCampaign.getAttribute('aria-label'),'Назад');
@@ -128,9 +185,14 @@ async function run(browser,profile) {
   let resize;
   if(profile.width===1512){
    const wide=views[0];
-   assert.ok(Math.abs(wide.economy.x-1102)<=2 && Math.abs(wide.economy.y-223)<=2 && wide.economy.width===340);
-  }
-  if(profile.width===1512){
+   const economyInset=wide.strip.x+wide.strip.width-wide.economy.x-wide.economy.width;
+   const actionInset=wide.actions.x-wide.sidebar.width;
+   assert.equal(wide.economy.width,340);
+   assert.ok(Math.abs(economyInset-actionInset)<=1,JSON.stringify({economyInset,actionInset,wide}));
+   assert.ok(Math.abs(wide.economy.y-wide.strip.y-wide.strip.height-24)<=1,JSON.stringify({wide}));
+   if(!chromiumPath){
+    assert.ok(Math.abs(wide.economy.x-1102)<=2&&Math.abs(wide.economy.y-223)<=2,JSON.stringify({wide}));
+   }
    await page.evaluate(()=>{window.ownerReviewResources=document.querySelector('#quick-resource-list');});
    resize=[];
    for(const viewport of [viewportSizes[2],viewportSizes[1],viewportSizes[0]]){
@@ -146,7 +208,7 @@ async function run(browser,profile) {
   }
   assert.equal(store.read().revision,before.revision);
   assert.deepEqual(store.read().context,before.context);
-  return {width:profile.width,height:profile.height,theme:profile.theme,views,resize,round:1,contextUnchanged:true};
+  return {width:profile.width,height:profile.height,theme:profile.theme,views,characterToolbar,resize,round:1,contextUnchanged:true};
  } finally {
   await page?.close();
   if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok));}
@@ -155,9 +217,10 @@ async function run(browser,profile) {
 }
 
 mkdirSync(out,{recursive:true});
-const browser=await chromium.launch({channel:'msedge'});
+const browserOptions=chromiumPath?{executablePath:resolve(chromiumPath)}:{channel:'msedge'};
+const browser=await chromium.launch({...browserOptions,headless:true});
 try{
  const results=[];
  for(const profile of profiles)results.push(await run(browser,profile));
- writeFileSync(join(out,'edge.json'),JSON.stringify({browser:browser.version(),results},null,2)+'\n');
+ writeFileSync(join(out,chromiumPath?'chromium.json':'edge.json'),JSON.stringify({browser:browser.version(),results},null,2)+'\n');
 }finally{await browser.close();}
