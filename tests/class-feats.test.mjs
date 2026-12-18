@@ -760,6 +760,77 @@ test('Aberrant Dragonmark uses Constitution and restores its own chosen spell on
   assert.throws(()=>startupOptions({database:':memory:',dragonmarkSpellWrites:'1'}),/SKAZ_DRAGONMARK_SPELL_WRITES/u);
 });
 
+test('Strixhaven uses both lists of each college and preserves a spent first-circle use',t=>{
+  const flags={classAdvancement:true,featWrites:true,featCounterWrites:true,spellFeatCounterWrites:true,
+    strixhavenSpellWrites:true,dragonmarkSpellWrites:true};
+  const store=openStore(':memory:',flags),receiver=openStore(':memory:',flags);
+  t.after(()=>{store.close();receiver.close();});
+  prepare(store);
+  store.catalog.installBundled({version:store.catalog.previewBundled().version});
+  store.catalog.importEntries(readPack('legacy-2014-setting-feats.json'),{apply:true,withBundledLinks:true});
+  const feat='legacy:2014:mechanic:feat-strixhaven-initiate',mark='legacy:2014:mechanic:feat-aberrant-dragonmark';
+  const spell=slug=>'srd51:2014:spell:'+slug;
+  const request=(id,college,ability,agreedWithGm=false)=>({...header(store),featId:feat,spellId:id,college,ability,agreedWithGm});
+  const preview=(slug,college)=>store.initiateSpellPreview(new URLSearchParams({featId:feat,spellId:spell(slug),college})).warnings;
+  assert.throws(()=>store.configureInitiateSpell(request(spell('bless'),'lorehold','cha')),{status:409});
+  store.advanceCharacter(advancement(store,{feat:{catalogId:feat}}));
+  store.advanceCharacter(advancement(store));
+  const gained=store.advanceCharacter(advancement(store,{feat:{catalogId:mark}}));
+  const row=(result,id)=>result.initiateSpells.find(value=>value.featId===id);
+  const counterId=row(gained,feat).counterId,markCounter=row(gained,mark).counterId;
+  const cases=[
+    ['lorehold','bless','shield','goodberry'],['prismari','heroism','shield','goodberry'],
+    ['quandrix','goodberry','shield','bless'],['silverquill','heroism','bless','shield'],
+    ['witherbloom','goodberry','shield','bless'],
+  ];
+  for(const [college,first,second,outside] of cases){
+    assert.deepEqual(preview(first,college),[],college+' first list');
+    assert.deepEqual(preview(second,college),[],college+' second list');
+    assert.deepEqual(preview(outside,college),['college-list'],college+' outside');
+  }
+  assert.deepEqual(preview('bless',''),['unknown-college']);
+  assert.throws(()=>preview('bless','lost-college'),{status:422});
+  assert.throws(()=>store.configureInitiateSpell({...request(spell('bless'),'lorehold','wis'),classId:'cleric'}),{status:422});
+  assert.throws(()=>store.configureInitiateSpell(request(spell('bless'),'lorehold','con')),{status:422});
+  const choice=request(spell('bless'),'lorehold','cha');
+  const confirmed=store.configureInitiateSpell(choice);
+  assert.equal(row(confirmed,feat).ability,'cha');
+  assert.equal(row(confirmed,feat).initiate.collegeId,'lorehold');
+  assert.equal(store.configureInitiateSpell(choice).replayed,true);
+  assert.throws(()=>store.configureInitiateSpell({...choice,ability:'wis'}),{status:409});
+  const {characterSheet}=store.read();
+  store.saveCharacterSheet({...header(store),sheet:{...characterSheet,counters:characterSheet.counters.map(counter=>
+    counter.id===counterId?{...counter,name:'Ручное имя',max:3,current:1}:counter)}});
+  for(const id of [counterId,markCounter])store.changeCharacterCounter({...header(store),counterId:id,delta:-1});
+  const changed=store.configureInitiateSpell(request(spell('bless'),'prismari','int',true));
+  assert.deepEqual(row(changed,feat).choice.warnings,['college-list']);
+  assert.equal(row(changed,feat).choice.agreedWithGm,true);
+  assert.equal(row(changed,feat).ability,'int');
+  const balance=(result,id)=>result.characterSheet.counters.find(counter=>counter.id===id);
+  assert.deepEqual(balance(changed,counterId),{id:counterId,name:'Ручное имя',max:3,current:0});
+  assert.deepEqual(changed.spellbook,gained.spellbook);
+  assert.deepEqual(changed.characterStats,gained.characterStats);
+  assert.deepEqual(changed.state.slots,gained.state.slots);
+  const file=store.exportActive(17);
+  assert.throws(()=>store.exportActive(16),{status:409});
+  const importFile=value=>receiver.importActive({mutationId:randomUUID(),expectedRevision:receiver.read().revision,
+    destination:'new-campaign',file:value});
+  assert.throws(()=>importFile({...file,catalog:{...file.catalog,entries:file.catalog.entries.filter(entry=>entry.id!==spell('bless'))}}),{status:422});
+  const imported=importFile(file);
+  assert.deepEqual(row(imported,feat),row(changed,feat));
+  const short=store.shortRestProfile(header(store));
+  assert.equal(balance(short,counterId).current,0);
+  assert.equal(balance(short,markCounter).current,1);
+  const cleared=store.configureInitiateSpell(request(null,'prismari','int'));
+  assert.equal(row(cleared,feat).choice,undefined);
+  assert.equal(row(cleared,feat).initiate.collegeId,'prismari');
+  assert.equal(row(cleared,feat).ability,'int');
+  const current=store.read().state;
+  const long=store.restProfile({...header(store),label:'Длительный отдых',state:{...current,hp:current.maxHp,tempHp:0,concentration:null}});
+  assert.equal(balance(long,counterId).current,3);
+  assert.throws(()=>startupOptions({database:':memory:',strixhavenSpellWrites:'1'}),/SKAZ_STRIXHAVEN_SPELL_WRITES/u);
+});
+
 test('feat ability counters preserve different dice sources and their own rest rules',t=>{
   const options={classAdvancement:true,featWrites:true,featCounterWrites:true,abilityFeatCounterWrites:true};
   const store=openStore(':memory:',options),receiver=openStore(':memory:',options);

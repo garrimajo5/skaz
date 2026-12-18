@@ -540,8 +540,9 @@ const SkazStorage = (() => {
     return preview.warnings;
   }
   const cartomancerPreview=({classId,spellId},key)=>featSpellPreview('/api/character-sheet/cartomancer',{classId,spellId},key);
-  const initiateSpellPreview=({featId,classId,spellId},key)=>
-    featSpellPreview('/api/character-sheet/initiate-spell',{featId,classId:classId??'',spellId},key);
+  const initiateSpellPreview=({featId,classId,college,spellId},key)=>
+    featSpellPreview('/api/character-sheet/initiate-spell',{featId,spellId,
+      ...(college!==undefined?{college:college??''}:{classId:classId??''})},key);
   async function shortRestProfile(){
     requirePermission('character');
     if(demo||!activeContext||!featShortRestAvailable)throw new Error('Короткий отдых сейчас недоступен');
