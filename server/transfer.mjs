@@ -1,4 +1,5 @@
 import ProfileRules from '../client/profile-rules.js';
+import {initiateSpellReferences} from './feat-spell-choices.mjs';
 import {writeAdvancementOrigin} from './class-advancement-store.mjs';
 import {validateAdvancementSnapshot} from './class-advancement.mjs';
 import {advancementFeats,boundFeatOrigins} from './class-feats.mjs';
@@ -120,9 +121,11 @@ export function validateTransfer(file) {
     if(byId.get(spellId)?.kind!=='spell'||!reviewedCatalogClosure(spellId,id=>byId.get(id)))
       fail('Нет проверенной карточки заклинания Адепта: '+spellId);
   }
-  for(const {spellId} of [...(characterSheet?.touchedSpells??[]),...(characterSheet?.initiateSpells??[])]){
+  const featSpells=[...(characterSheet?.touchedSpells??[]).map(choice=>choice.spellId),
+    ...initiateSpellReferences(characterSheet?.initiateSpells)];
+  for(const spellId of new Set(featSpells)){
     if(spellId&&(byId.get(spellId)?.kind!=='spell'||!reviewedCatalogClosure(spellId,id=>byId.get(id))))
-      fail('Нет проверенной карточки выбранного заклинания черты: '+spellId);
+      fail('Нет проверенной карточки заклинания черты: '+spellId);
   }
   const card=characterSheet?.cartomancer?.card;
   if(card&&(byId.get(card.spellId)?.kind!=='spell'||!reviewedCatalogClosure(card.spellId,id=>byId.get(id))))

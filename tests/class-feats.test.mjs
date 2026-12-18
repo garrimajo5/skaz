@@ -831,6 +831,69 @@ test('Strixhaven uses both lists of each college and preserves a spent first-cir
   assert.throws(()=>startupOptions({database:':memory:',strixhavenSpellWrites:'1'}),/SKAZ_STRIXHAVEN_SPELL_WRITES/u);
 });
 
+test('Divinely Favored shares one chosen ability while preserving two independent uses',t=>{
+  const flags={classAdvancement:true,featWrites:true,featCounterWrites:true,dragonlanceMagicCounterWrites:true,divinelyFavoredSpellWrites:true};
+  const store=openStore(':memory:',flags),receiver=openStore(':memory:',flags);
+  t.after(()=>{store.close();receiver.close();});
+  prepare(store);
+  store.catalog.installBundled({version:store.catalog.previewBundled().version});
+  store.catalog.importEntries(readPack('legacy-2014-dragonlance-feats.json'),{apply:true,withBundledLinks:true});
+  const featId='legacy:2014:mechanic:feat-divinely-favored',spell=slug=>'srd51:2014:spell:'+slug;
+  const request=(spellId,alignment,ability,agreedWithGm=false)=>({...header(store),featId,spellId,alignment,ability,agreedWithGm});
+  const choose=(...details)=>store.configureInitiateSpell(request(...details));
+  const preview=(slug,alignment)=>store.initiateSpellPreview(new URLSearchParams({featId,spellId:spell(slug),alignment})).warnings;
+  assert.throws(()=>choose(spell('bless'),'good','int'),{status:409});
+  const gained=store.advanceCharacter(advancement(store,{feat:{catalogId:featId}}));
+  const [source]=gained.initiateSpells;
+  const fixed=source.fixedSpell.counterId,selected=source.counterId;
+  assert.equal(source.fixedSpell.id,spell('augury'));
+  assert.notEqual(fixed,selected);
+  for(const [alignment,allowed,other] of [['good','bless','goodberry'],['neutral','goodberry','hellish-rebuke'],
+    ['evil','hellish-rebuke','bless']]){
+    assert.deepEqual(preview(allowed,alignment),[]);
+    assert.deepEqual(preview(other,alignment),['alignment-list']);
+  }
+  assert.deepEqual(preview('bless',''),['unknown-alignment']);
+  assert.throws(()=>preview('bless','lawful-good'),{status:422});
+  const savedRequest=request(spell('bless'),'good','cha');
+  const saved=store.configureInitiateSpell(savedRequest);
+  assert.equal(saved.initiateSpells[0].ability,'cha');
+  assert.equal(store.configureInitiateSpell(savedRequest).replayed,true);
+  assert.throws(()=>store.configureInitiateSpell({...savedRequest,alignment:'evil'}),{status:409});
+  const balance=(result,id)=>result.characterSheet.counters.find(row=>row.id===id).current;
+  const spent=store.changeCharacterCounter({...header(store),counterId:selected,delta:-1});
+  assert.equal(balance(spent,selected),0);
+  assert.equal(balance(spent,fixed),1);
+  store.changeCharacterCounter({...header(store),counterId:fixed,delta:-1});
+  const changed=choose(spell('bless'),'neutral','wis',true);
+  assert.equal(changed.initiateSpells[0].ability,'wis');
+  assert.deepEqual(changed.initiateSpells[0].choice.warnings,['alignment-list']);
+  assert.equal(changed.initiateSpells[0].choice.agreedWithGm,true);
+  assert.equal(balance(changed,fixed),0);
+  assert.equal(balance(changed,selected),0);
+  assert.deepEqual(changed.spellbook,gained.spellbook);
+  assert.deepEqual(changed.state.slots,gained.state.slots);
+  const file=store.exportActive(17);
+  for(const id of [spell('bless'),spell('augury')])assert.ok(file.catalog.entries.some(row=>row.id===id));
+  const missingAugury={...file,catalog:{...file.catalog,entries:file.catalog.entries.filter(row=>row.id!==spell('augury'))}};
+  assert.throws(()=>receiver.importActive({mutationId:randomUUID(),expectedRevision:receiver.read().revision,destination:'new-campaign',file:missingAugury}),{status:422});
+  const imported=receiver.importActive({mutationId:randomUUID(),expectedRevision:receiver.read().revision,destination:'new-campaign',file});
+  assert.deepEqual(imported.initiateSpells,changed.initiateSpells);
+  assert.equal(balance(imported,selected),0);
+  assert.equal(balance(imported,fixed),0);
+  assert.throws(()=>receiver.shortRestProfile(header(receiver)),{status:409});
+  const current=receiver.read().state;
+  const long=receiver.restProfile({...header(receiver),label:'Длительный отдых',state:{...current,hp:current.maxHp,tempHp:0,concentration:null}});
+  assert.equal(balance(long,selected),1);
+  assert.equal(balance(long,fixed),1);
+  const cleared=choose(null,'neutral','wis');
+  assert.equal(cleared.initiateSpells[0].choice,undefined);
+  assert.equal(cleared.initiateSpells[0].fixedSpell.id,spell('augury'));
+  assert.equal(cleared.initiateSpells[0].ability,'wis');
+  assert.equal(balance(cleared,fixed),0);
+  assert.throws(()=>startupOptions({database:':memory:',divinelyFavoredSpellWrites:'1'}),/SKAZ_DIVINELY_FAVORED_SPELL_WRITES/u);
+});
+
 test('feat ability counters preserve different dice sources and their own rest rules',t=>{
   const options={classAdvancement:true,featWrites:true,featCounterWrites:true,abilityFeatCounterWrites:true};
   const store=openStore(':memory:',options),receiver=openStore(':memory:',options);

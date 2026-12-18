@@ -1,7 +1,7 @@
 import {cartomancerAfterRest,cartomancerClasses,cartomancerFeatId,cartomancerSpellListClass,cartomancerSpellWarnings,cartomancerView,changeCartomancer,parseCartomancerPreview,validateCartomancerCommand} from './cartomancer.mjs';
 import Casting from '../client/casting.js';
-import {adeptSpellViews,configureAdeptSpell,configureInitiateSpell,configureTouchedSpell,dragonmarkFeatId,initiateSpellViews,
-  initiateSpellWarnings,parseInitiateSpellPreview,strixhavenFeatId,touchedSpellViews,validateAdeptSpellCommand,
+import {adeptSpellViews,configureAdeptSpell,configureInitiateSpell,configureTouchedSpell,divinelyFavoredFeatId,dragonmarkFeatId,initiateSpellViews,
+  initiateSpellReferences,initiateSpellWarnings,parseInitiateSpellPreview,strixhavenFeatId,touchedSpellViews,validateAdeptSpellCommand,
   validateInitiateSpellCommand,validateTouchedSpellCommand} from './feat-spell-choices.mjs';
 import {configureHighSorcery,highSorceryFeatId,highSorceryView,restoreInactiveHighSorcery,validateHighSorceryCommand} from './high-sorcery.mjs';
 import {configureRuneShaper,endRuneInscriptions,isRuneCounter,runeChoices,runeInscriptionsNeedRest,runeShaperId,validateRuneShaperCommand} from './rune-shaper.mjs';
@@ -98,7 +98,7 @@ function checkProfileWriteCompatibility(db) {
   }
 }
 
-export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false,dragonlanceMagicCounterWrites=false,spellFeatCounterWrites=false,abilityFeatCounterWrites=false,runeShaperCounterWrites=false,runeLoadoutWrites=false,highSorceryWrites=false,adeptSpellWrites=false,cartomancerWrites=false,touchedSpellWrites=false,initiateSpellWrites=false,dragonmarkSpellWrites=false,strixhavenSpellWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
+export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false,dragonlanceMagicCounterWrites=false,spellFeatCounterWrites=false,abilityFeatCounterWrites=false,runeShaperCounterWrites=false,runeLoadoutWrites=false,highSorceryWrites=false,adeptSpellWrites=false,cartomancerWrites=false,touchedSpellWrites=false,initiateSpellWrites=false,dragonmarkSpellWrites=false,strixhavenSpellWrites=false,divinelyFavoredSpellWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
   if(typeof coinWalletWrites!=='boolean')throw new AppError(422,'Неверный режим записи номиналов');
   if(typeof campaignPeople!=='boolean')throw new AppError(422,'Неверный режим картотеки кампании');
   if(typeof featWrites!=='boolean'||featWrites&&!classAdvancement)throw new AppError(422,'Выбор черт требует включённого повышения уровня');
@@ -120,7 +120,11 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     throw new AppError(422,'Выбор заклинания метки требует запасы заклинательных черт и формат записи 15');
   if(typeof strixhavenSpellWrites!=='boolean'||strixhavenSpellWrites&&(!spellFeatCounterWrites||profileWriteFormat!==15))
     throw new AppError(422,'Выбор заклинания Стриксхейвена требует запасы заклинательных черт и формат записи 15');
-  const initiateWriteFlags=new Map([[dragonmarkFeatId,dragonmarkSpellWrites],[strixhavenFeatId,strixhavenSpellWrites]]);
+  if(typeof divinelyFavoredSpellWrites!=='boolean'||divinelyFavoredSpellWrites&&(!dragonlanceMagicCounterWrites||profileWriteFormat!==15))
+    throw new AppError(422,'Выбор заклинания Любимца богов требует запасы магии Саги о Копье и формат записи 15');
+  const initiateWriteFlags=new Map([
+    [dragonmarkFeatId,dragonmarkSpellWrites],[strixhavenFeatId,strixhavenSpellWrites],[divinelyFavoredFeatId,divinelyFavoredSpellWrites],
+  ]);
   const canWriteInitiateSpell=featId=>initiateWriteFlags.get(featId)??initiateSpellWrites;
   if(typeof initiateSpellWrites!=='boolean'||initiateSpellWrites&&(!spellFeatCounterWrites||profileWriteFormat!==15))
     throw new AppError(422,'Выбор заклинаний Посвящённого требует формата записи 15 и запасов заклинательных черт');
@@ -435,9 +439,10 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         }
         for (const [entryId, entry] of bundle) entries.set(entryId, entry);
       }
-      const spellChoices=[...(current.characterSheet?.adeptSpells??[]),...(current.characterSheet?.touchedSpells??[]),
-        ...(current.characterSheet?.initiateSpells??[])];
-      for(const {spellId} of spellChoices){
+      const featSpellIds=[...(current.characterSheet?.adeptSpells??[]).map(choice=>choice.spellId),
+        ...(current.characterSheet?.touchedSpells??[]).map(choice=>choice.spellId),
+        ...initiateSpellReferences(current.characterSheet?.initiateSpells)];
+      for(const spellId of new Set(featSpellIds)){
         if(!spellId)continue;
         const bundle=reviewedCatalogClosure(spellId,lookupExportCard);
         if(!bundle||bundle.get(spellId)?.kind!=='spell')
@@ -540,9 +545,10 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const graph=hasMulticlassProfile(db,id)?readMulticlassGraph(db,id):null;
       if(!current.characterSheet||!featSourceEvent(current.advancement,graph,payload.featId))
         throw new AppError(409,'Нужна подтверждённая черта '+kind);
-      if(payload.spellId){
-        const bundle=reviewedCatalogClosure(payload.spellId,lookupSpellForAdvancement);
-        if(!bundle||bundle.get(payload.spellId)?.kind!=='spell')
+      const spellIds=operation==='initiate-spell'?initiateSpellReferences([payload]):[payload.spellId].filter(Boolean);
+      for(const spellId of new Set(spellIds)){
+        const bundle=reviewedCatalogClosure(spellId,lookupSpellForAdvancement);
+        if(!bundle||bundle.get(spellId)?.kind!=='spell')
           throw new AppError(404,'Проверенное заклинание не найдено');
       }
       const sheet=configure(current.characterSheet,payload);

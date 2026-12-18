@@ -31,6 +31,12 @@ const strixhavenColleges=[
   {id:'witherbloom',name:'Визерблум',classIds:['druid','wizard']},
 ];
 export const dragonmarkFeatId=featId('aberrant-dragonmark');
+export const divinelyFavoredFeatId=featId('divinely-favored');
+const alignmentSources=[
+  {id:'good',name:'Доброе',classIds:['cleric']},
+  {id:'neutral',name:'Нейтральное',classIds:['druid']},
+  {id:'evil',name:'Злое',classIds:['warlock']},
+];
 const magicInitiateClasses=['bard','cleric','druid','sorcerer','warlock','wizard'];
 const initiate={
   field:'initiateSpells',level:1,kind:'черты',classChoice:true,
@@ -38,14 +44,17 @@ const initiate={
     [featId('magic-initiate'),{resourceId:'magic-initiate-selected-spell'}],
     [featId('artificer-initiate'),{resourceId:'artificer-initiate-selected-spell',fixedClass:'artificer'}],
     [dragonmarkFeatId,{resourceId:'aberrant-dragonmark-selected-spell',fixedClass:'sorcerer',fixedAbility:'con'}],
-    [strixhavenFeatId,{resourceId:'strixhaven-initiate-selected-spell',colleges:strixhavenColleges}],
+    [strixhavenFeatId,{resourceId:'strixhaven-initiate-selected-spell',source:{field:'college',options:strixhavenColleges}}],
+    [divinelyFavoredFeatId,{resourceId:'divinely-favored-selected-spell',source:{field:'alignment',options:alignmentSources},
+      fixedId:'srd51:2014:spell:augury',fixedResourceId:'divinely-favored-augury'}],
   ]),
 };
 const initiateClasses=[...classList().map(({slug,name})=>({id:slug,name:name.ru,usual:magicInitiateClasses.includes(slug)})),
   {id:'artificer',name:recognizedSheetClass('artificer').name,usual:false}];
 const spellId=value=>typeof value==='string'&&/^[a-z0-9][a-z0-9:._-]{2,119}$/.test(value);
 function choiceFields(group,featId){
-  const details=group.definitions.get(featId)?.colleges?['college','ability']:
+  const source=group.definitions.get(featId)?.source;
+  const details=source?[source.field,'ability']:
     group.classChoice?['classId']:group.ability?['ability']:[];
   return ['featId','spellId','agreedWithGm',...details];
 }
@@ -53,18 +62,19 @@ const hasKeys=(value,keys)=>value&&typeof value==='object'&&!Array.isArray(value
   Object.keys(value).length===keys.length&&keys.every(key=>Object.hasOwn(value,key));
 
 function validateChoice(input,group,command=false) {
-  const {featId,spellId:id,agreedWithGm,ability,classId,college}=input;
+  const {featId,spellId:id,agreedWithGm,ability,classId}=input;
   const definition=group.definitions.get(featId);
-  const colleges=definition?.colleges;
-  const hasAbility=group.ability||colleges;
-  const hasClass=group.classChoice&&!colleges;
-  const preservedSetting=hasAbility&&ability!==null||colleges&&college!==null||
+  const source=definition?.source;
+  const sourceId=source?input[source.field]:null;
+  const hasAbility=group.ability||Boolean(source);
+  const hasClass=group.classChoice&&!source;
+  const preservedSetting=hasAbility&&ability!==null||sourceId!==null||
     hasClass&&classId!==null&&!definition?.fixedClass;
   const allowEmpty=id===null&&(command||preservedSetting)&&(!(hasAbility||hasClass)||agreedWithGm===false);
   const wrongClass=hasClass&&(definition?.fixedClass?classId!==definition.fixedClass:
     classId!==null&&!initiateClasses.some(option=>option.id===classId));
-  const wrongCollege=colleges&&college!==null&&!colleges.some(option=>option.id===college);
-  if(!definition||!spellId(id)&&!allowEmpty||typeof agreedWithGm!=='boolean'||wrongClass||wrongCollege||
+  const wrongSource=sourceId!==null&&!source.options.some(option=>option.id===sourceId);
+  if(!definition||!spellId(id)&&!allowEmpty||typeof agreedWithGm!=='boolean'||wrongClass||wrongSource||
      hasAbility&&![null,'int','wis','cha'].includes(ability))
     throw new AppError(422,'Неверный выбор заклинания '+group.kind);
   return Object.fromEntries(choiceFields(group,featId).map(key=>[key,input[key]]));
@@ -90,18 +100,20 @@ function configure(sheet,payload,group) {
   const {[group.field]:previous,...rest}=sheet;
   const rows=(previous??[]).filter(row=>row.featId!==payload.featId);
   const definition=group.definitions.get(payload.featId);
-  if(payload.spellId||payload.ability||payload.college||payload.classId&&!definition.fixedClass)
+  if(payload.spellId||payload.ability||payload[definition.source?.field]||payload.classId&&!definition.fixedClass)
     rows.push(Object.fromEntries(choiceFields(group,payload.featId).map(key=>[key,payload[key]])));
   return rows.length?{...rest,[group.field]:rows}:rest;
 }
-export function initiateSpellWarnings({featId,classId,college},entry){
+export function initiateSpellWarnings(choice,entry){
+  const {featId,classId}=choice;
   const warnings=ProfileRules.featSpellWarnings(initiate.level,null,entry?.spell);
   if(!entry)return warnings;
   const definition=initiate.definitions.get(featId);
-  if(definition.colleges){
-    const selected=definition.colleges.find(option=>option.id===college);
-    if(!selected)return [...warnings,'unknown-college'];
-    if(!selected.classIds.some(id=>isReviewedBaseClassSpell(id,entry.id)))warnings.push('college-list');
+  const source=definition.source;
+  if(source){
+    const selected=source.options.find(option=>option.id===choice[source.field]);
+    if(!selected)return [...warnings,'unknown-'+source.field];
+    if(!selected.classIds.some(id=>isReviewedBaseClassSpell(id,entry.id)))warnings.push(source.field+'-list');
   }else{
     if(!classId)return [...warnings,'unknown-class'];
     if(!definition.fixedClass&&!magicInitiateClasses.includes(classId))warnings.push('class');
@@ -111,23 +123,23 @@ export function initiateSpellWarnings({featId,classId,college},entry){
 }
 export function parseInitiateSpellPreview(params) {
   const featId=params.get('featId');
-  const sourceField=initiate.definitions.get(featId)?.colleges?'college':'classId';
+  const sourceField=initiate.definitions.get(featId)?.source?.field??'classId';
   const fields=['featId','spellId',sourceField];
   if([...params.keys()].length!==fields.length||!fields.every(key=>params.getAll(key).length===1))
     throw new AppError(422,'Неверные параметры выбора заклинания');
   return validateChoice({featId,spellId:params.get('spellId'),agreedWithGm:false,
-    [sourceField]:params.get(sourceField)||null,...(sourceField==='college'?{ability:null}:{})},initiate);
+    [sourceField]:params.get(sourceField)||null,...(sourceField!=='classId'?{ability:null}:{})},initiate);
 }
 
 function views(classFeats,sheet,writable,lookup,group) {
   const saved=new Map((sheet?.[group.field]??[]).map(row=>[row.featId,row]));
   return classFeats.filter(feat=>group.definitions.has(feat.catalogId)).map(feat=>{
-    const {schools,resourceId,fixedId,fixedResourceId,fixedClass,fixedAbility,colleges}=group.definitions.get(feat.catalogId);
+    const {schools,resourceId,fixedId,fixedResourceId,fixedClass,fixedAbility,source}=group.definitions.get(feat.catalogId);
     const selected=saved.get(feat.catalogId),choice=selected?.spellId?selected:null;
     const entry=choice?lookup(choice.spellId):null;
     const fixed=fixedId?lookup(fixedId):null;
     const classId=fixedClass??selected?.classId??null;
-    const ability=group.ability||colleges?selected?.ability??null:
+    const ability=group.ability||source?selected?.ability??null:
       group.classChoice?(fixedAbility??classSpellcastingFacts({classId,level:1})?.ability??null):sheet?.highSorcery?.ability??null;
     const warnings=choice?(group.classChoice?initiateSpellWarnings(choice,entry):
       ProfileRules.featSpellWarnings(group.level,schools,entry?.spell)):[];
@@ -135,8 +147,10 @@ function views(classFeats,sheet,writable,lookup,group) {
       featId:feat.catalogId,name:feat.name,schools,resourceId,
       counterId:feat.chargeCounterId??feat.chargeCounters?.[resourceId]??null,
       ability,writable:typeof writable==='function'?writable(feat.catalogId):writable,
-      ...(group.classChoice?{initiate:colleges?{collegeId:selected?.college??null,colleges:colleges.map(({id,name,classIds})=>
-          ({id,name,classes:classIds.map(classId=>recognizedSheetClass(classId).name)}))}:
+      ...(group.classChoice?{initiate:source?{classId:null,classes:[],
+        [source.field+'Id']:selected?.[source.field]??null,
+        [source.field+'s']:source.options.map(({id,name,classIds})=>({id,name,
+          classes:classIds.map(classId=>recognizedSheetClass(classId).name)}))}:
         {classId,fixedClass:fixedClass??null,classes:initiateClasses}}:{}),
       ...(fixedId?{fixedSpell:{id:fixedId,name:fixed?.name.ru??null,counterId:feat.chargeCounters?.[fixedResourceId]??null}}:{}),
       ...(choice?{choice:{...choice,name:entry?.name.ru??null,
@@ -148,6 +162,14 @@ function views(classFeats,sheet,writable,lookup,group) {
 export const validateAdeptSpells=value=>validateRows(value,adept);
 export const validateTouchedSpells=value=>validateRows(value,touched);
 export const validateInitiateSpells=value=>validateRows(value,initiate);
+export function initiateSpellReferences(choices=[]){
+  return choices.flatMap(choice=>{
+    const definition=initiate.definitions.get(choice.featId);
+    const source=definition?.source;
+    const configured=choice.spellId||choice.ability||source&&choice[source.field];
+    return [choice.spellId,configured?definition?.fixedId:null].filter(Boolean);
+  });
+}
 export const validateAdeptSpellCommand=value=>validateCommand(value,adept);
 export const validateTouchedSpellCommand=value=>validateCommand(value,touched);
 export const validateInitiateSpellCommand=value=>validateCommand(value,initiate);
