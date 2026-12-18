@@ -15,6 +15,7 @@ const presentationSource=await readFile(new URL('../client/play-presentation.js'
 const uiSource=await readFile(new URL('../client/ui.js',import.meta.url),'utf8');
 const privateExitSource=await readFile(new URL('../client/private-exit.js',import.meta.url),'utf8');
 const source=await readFile(new URL('../client/app.js',import.meta.url),'utf8');
+const advancementSource=await readFile(new URL('../client/class-advancement.js',import.meta.url),'utf8');
 function harness({hash='#hero',rememberedMode=null,protocol='http:',matchMedia}={}){
  let editable=true,revision=0;const elements=new Map(),handlers={},writes=[],pointerHandlers=new Map();
  const get=id=>{if(!elements.has(id))elements.set(id,{value:'',innerHTML:'',children:[],querySelector:()=>null,contains:()=>false,dataset:{},classList:{add(){},remove(){},toggle(){}},focus(){},scrollIntoView(){},append(node){elements.set('#'+node.id,node);},setAttribute(){},removeAttribute(){},addEventListener(type,listener){handlers[id+':'+type]=listener;},showModal(){this.open=true;},close(){this.open=false;}});return elements.get(id);};
@@ -29,6 +30,26 @@ function harness({hash='#hero',rememberedMode=null,protocol='http:',matchMedia}=
  return {get,writes,keyDown:event=>handlers.keydown(event),pointerEvent,pointerDown:(target,properties={})=>pointerEvent('pointerdown',{target,...properties}),focusInsideBottomNav:button=>handlers['.bottomnav:focusin']({currentTarget:get('.bottomnav'),target:{closest:()=>button}}),block:()=>editable=false,run:code=>vm.runInContext(code,context),state:()=>JSON.parse(vm.runInContext('JSON.stringify(state)',context)),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset,focus(){},classList:{contains:()=>false}})}})};
 }
 
+
+test('spell feat references describe the recovery of their own bound counters',()=>{
+ const h=harness({hash:'#spells'});
+ h.run(advancementSource);
+ const result=h.run(`
+  SkazStorage.initiateSpells=()=>[{name:'Черта',featId:'sample-feat',writable:false,ability:'int',
+   initiate:{classId:'wizard',classes:[{id:'wizard',name:'Волшебник'}]},
+   fixedSpell:{name:'Гадание',counterId:'first',recovery:['long-rest']},
+   choice:{name:'Щит',warnings:[]},counterId:'second',recovery:['short-rest','long-rest']}];
+  const bound=selectedFeatSpellPanels();
+  const first=SkazStorage.initiateSpells;
+  SkazStorage.initiateSpells=()=>first().map(row=>({...row,counterId:null,recovery:[]}));
+  const manual=selectedFeatSpellPanels();
+  [bound,manual,SkazClassAdvancement.featRecoveryLabel(['unverified-event'])];
+ `);
+ assert.match(result[0],/Гадание<\/button> · Запас в «Быстром доступе» · восстановление после длительного отдыха/);
+ assert.match(result[0],/Щит<\/button> · Запас в «Быстром доступе» · восстановление после короткого отдыха или длительного отдыха/);
+ assert.match(result[1],/Щит<\/button> · Ручной учёт/);
+ assert.equal(result[2],'');
+});
 
 test('route changes close only the editor scoped to its original route',()=>{
  const h=harness();

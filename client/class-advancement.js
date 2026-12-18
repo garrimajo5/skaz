@@ -157,17 +157,19 @@ el('p','Подтверждается прежний покровитель Ис�
   'long-rest':'длительного отдыха',
   initiative:'броска инициативы в начале боя',
  };
+ function featRecoveryLabel(events){
+  if(!Array.isArray(events)||!events.length||!events.every(event=>Object.hasOwn(featRecoveryLabels,event)))return '';
+  return new Intl.ListFormat('ru',{type:'disjunction'}).format(events.map(event=>featRecoveryLabels[event]));
+ }
  function featChargeSummaries(rules){
   if(!Array.isArray(rules))return [];
-  const list=new Intl.ListFormat('ru',{type:'disjunction'});
   return rules.flatMap(rule=>{
-   if(!Object.hasOwn(featChargeLabels,rule?.resourceId)||!Array.isArray(rule.recovery)||!rule.recovery.length||
-    !rule.recovery.every(event=>Object.hasOwn(featRecoveryLabels,event)))return [];
+   const recovery=featRecoveryLabel(rule?.recovery);
+   if(!Object.hasOwn(featChargeLabels,rule?.resourceId)||!recovery)return [];
    const count=Number.isSafeInteger(rule.maximum)&&rule.maximum>0?String(rule.maximum):'';
    const basis=rule.maximumBasis==='proficiency-bonus'?'по бонусу мастерства':'';
    const maximum=[count,basis].filter(Boolean).join(' ');
    if(!maximum)return [];
-   const recovery=list.format(rule.recovery.map(event=>featRecoveryLabels[event]));
    const name=featChargeLabels[rule.resourceId]+(rule.spellId?' без ячейки':'');
    return [name+' · запас '+maximum+'. Восстановление после '+recovery+'.'];
   });
@@ -1020,5 +1022,5 @@ el('p','Подтверждается прежний покровитель Ис�
   destroy(){closed=true;epoch++;pending=null;writeUnconfirmed=false;root.replaceChildren();}
  };
  }
- return {mount,classMismatchNotice,setButtonWaiting,refreshFeatOptions,featChargeSummaries,runeKnowledgeSummary};
+ return {mount,classMismatchNotice,setButtonWaiting,refreshFeatOptions,featChargeSummaries,featRecoveryLabel,runeKnowledgeSummary};
 })();

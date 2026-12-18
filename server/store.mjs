@@ -5,7 +5,7 @@ import {adeptSpellViews,configureAdeptSpell,configureInitiateSpell,configureTouc
   validateInitiateSpellCommand,validateTouchedSpellCommand} from './feat-spell-choices.mjs';
 import {configureHighSorcery,highSorceryFeatId,highSorceryView,restoreInactiveHighSorcery,validateHighSorceryCommand} from './high-sorcery.mjs';
 import {configureRuneShaper,endRuneInscriptions,isRuneCounter,runeChoices,runeInscriptionsNeedRest,runeShaperId,validateRuneShaperCommand} from './rune-shaper.mjs';
-import {advancementFeats,allocateFeatCounters,boundFeatOrigins,featCounterRecovery,featRecoveryCounterIds,featCounterWriteEnabled,hasFeatCounterBinding,hasFeatCounterRest,proficiencyCounterIds,recordFeatCounterMaximumOverrides,runeKnowledgeMaximum,featSourceEvent,verifyFeatCounters} from './class-feats.mjs';
+import {advancementFeats,allocateFeatCounters,boundFeatOrigins,featCounterRecovery,featCounterRecoveryById,featRecoveryCounterIds,featCounterWriteEnabled,hasFeatCounterBinding,hasFeatCounterRest,proficiencyCounterIds,recordFeatCounterMaximumOverrides,runeKnowledgeMaximum,featSourceEvent,verifyFeatCounters} from './class-feats.mjs';
 import {classCheckBenefits} from './class-check-benefits.mjs';
 import {classSaveBenefits} from './class-save-benefits.mjs';
 import {rogueSkillView} from './class-rogue-expertise.mjs';
@@ -233,9 +233,10 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     const cartomancer=featSourceEvent(advancement,classGraph,cartomancerFeatId)?
       cartomancerView(characterSheet,cartomancerClassEvidence({advancement,characterSheet},classGraph),
         cartomancerWrites,lookupReviewedSpell,cartomancerSpellFacts):null;
-    const adeptSpells=adeptSpellViews(classFeats,characterSheet,adeptSpellWrites,lookupReviewedSpell);
-    const touchedSpells=touchedSpellViews(classFeats,characterSheet,touchedSpellWrites,lookupReviewedSpell);
-    const initiateSpells=initiateSpellViews(classFeats,characterSheet,canWriteInitiateSpell,lookupReviewedSpell);
+    const recoveryById=featCounterRecoveryById(classFeats);
+    const adeptSpells=adeptSpellViews(classFeats,characterSheet,adeptSpellWrites,lookupReviewedSpell,recoveryById);
+    const touchedSpells=touchedSpellViews(classFeats,characterSheet,touchedSpellWrites,lookupReviewedSpell,recoveryById);
+    const initiateSpells=initiateSpellViews(classFeats,characterSheet,canWriteInitiateSpell,lookupReviewedSpell,recoveryById);
     const highSorcery=featSourceEvent(advancement,classGraph,highSorceryFeatId)?
       highSorceryView(characterSheet,highSorceryWrites):null;
     const runeSource=featSourceEvent(advancement,classGraph,runeShaperId);

@@ -735,6 +735,7 @@ test('Aberrant Dragonmark uses Constitution and restores its own chosen spell on
   const command=(featId,spellId,classId,agreedWithGm=false)=>({...header(store),featId,spellId,classId,agreedWithGm});
   const balance=(result,counterId)=>result.characterSheet.counters.find(counter=>counter.id===counterId).current;
   assert.equal(row(advanced,mark).ability,'con');
+  assert.deepEqual(row(advanced,mark).recovery,['short-rest','long-rest']);
   assert.equal(row(advanced,magic).writable,false);
   assert.throws(()=>store.configureInitiateSpell(command(magic,shield,'wizard')),{status:403});
   assert.throws(()=>store.configureInitiateSpell(command(mark,shield,'wizard')),{status:422});
@@ -778,6 +779,7 @@ test('Strixhaven uses both lists of each college and preserves a spent first-cir
   const gained=store.advanceCharacter(advancement(store,{feat:{catalogId:mark}}));
   const row=(result,id)=>result.initiateSpells.find(value=>value.featId===id);
   const counterId=row(gained,feat).counterId,markCounter=row(gained,mark).counterId;
+  assert.deepEqual(row(gained,feat).recovery,['long-rest']);
   const cases=[
     ['lorehold','bless','shield','goodberry'],['prismari','heroism','shield','goodberry'],
     ['quandrix','goodberry','shield','bless'],['silverquill','heroism','bless','shield'],
@@ -847,6 +849,8 @@ test('Divinely Favored shares one chosen ability while preserving two independen
   const [source]=gained.initiateSpells;
   const fixed=source.fixedSpell.counterId,selected=source.counterId;
   assert.equal(source.fixedSpell.id,spell('augury'));
+  assert.deepEqual(source.recovery,['long-rest']);
+  assert.deepEqual(source.fixedSpell.recovery,['long-rest']);
   assert.notEqual(fixed,selected);
   for(const [alignment,allowed,other] of [['good','bless','goodberry'],['neutral','goodberry','hellish-rebuke'],
     ['evil','hellish-rebuke','bless']]){

@@ -131,13 +131,15 @@ export function parseInitiateSpellPreview(params) {
     [sourceField]:params.get(sourceField)||null,...(sourceField!=='classId'?{ability:null}:{})},initiate);
 }
 
-function views(classFeats,sheet,writable,lookup,group) {
+function views(classFeats,sheet,writable,lookup,group,recoveryById=new Map()) {
   const saved=new Map((sheet?.[group.field]??[]).map(row=>[row.featId,row]));
   return classFeats.filter(feat=>group.definitions.has(feat.catalogId)).map(feat=>{
     const {schools,resourceId,fixedId,fixedResourceId,fixedClass,fixedAbility,source}=group.definitions.get(feat.catalogId);
     const selected=saved.get(feat.catalogId),choice=selected?.spellId?selected:null;
     const entry=choice?lookup(choice.spellId):null;
     const fixed=fixedId?lookup(fixedId):null;
+    const counterId=feat.chargeCounterId??feat.chargeCounters?.[resourceId]??null;
+    const fixedCounterId=feat.chargeCounters?.[fixedResourceId]??null;
     const classId=fixedClass??selected?.classId??null;
     const ability=group.ability||source?selected?.ability??null:
       group.classChoice?(fixedAbility??classSpellcastingFacts({classId,level:1})?.ability??null):sheet?.highSorcery?.ability??null;
@@ -145,14 +147,15 @@ function views(classFeats,sheet,writable,lookup,group) {
       ProfileRules.featSpellWarnings(group.level,schools,entry?.spell)):[];
     return {
       featId:feat.catalogId,name:feat.name,schools,resourceId,
-      counterId:feat.chargeCounterId??feat.chargeCounters?.[resourceId]??null,
+      counterId,recovery:[...(recoveryById.get(counterId)??[])],
       ability,writable:typeof writable==='function'?writable(feat.catalogId):writable,
       ...(group.classChoice?{initiate:source?{classId:null,classes:[],
         [source.field+'Id']:selected?.[source.field]??null,
         [source.field+'s']:source.options.map(({id,name,classIds})=>({id,name,
           classes:classIds.map(classId=>recognizedSheetClass(classId).name)}))}:
         {classId,fixedClass:fixedClass??null,classes:initiateClasses}}:{}),
-      ...(fixedId?{fixedSpell:{id:fixedId,name:fixed?.name.ru??null,counterId:feat.chargeCounters?.[fixedResourceId]??null}}:{}),
+      ...(fixedId?{fixedSpell:{id:fixedId,name:fixed?.name.ru??null,counterId:fixedCounterId,
+        recovery:[...(recoveryById.get(fixedCounterId)??[])]}}:{}),
       ...(choice?{choice:{...choice,name:entry?.name.ru??null,
         warnings}}:{}),
     };
@@ -176,9 +179,9 @@ export const validateInitiateSpellCommand=value=>validateCommand(value,initiate)
 export const configureAdeptSpell=(sheet,payload)=>configure(sheet,payload,adept);
 export const configureTouchedSpell=(sheet,payload)=>configure(sheet,payload,touched);
 export const configureInitiateSpell=(sheet,payload)=>configure(sheet,payload,initiate);
-export const adeptSpellViews=(feats,sheet,writable,lookup)=>views(feats,sheet,writable,lookup,adept);
-export const touchedSpellViews=(feats,sheet,writable,lookup)=>views(feats,sheet,writable,lookup,touched);
-export const initiateSpellViews=(feats,sheet,writable,lookup)=>views(feats,sheet,writable,lookup,initiate);
+export const adeptSpellViews=(feats,sheet,writable,lookup,recovery)=>views(feats,sheet,writable,lookup,adept,recovery);
+export const touchedSpellViews=(feats,sheet,writable,lookup,recovery)=>views(feats,sheet,writable,lookup,touched,recovery);
+export const initiateSpellViews=(feats,sheet,writable,lookup,recovery)=>views(feats,sheet,writable,lookup,initiate,recovery);
 export function verifyFeatSpellOwners(sheet,ownsFeat,status) {
   verifyOwners(sheet,ownsFeat,status,adept);
   verifyOwners(sheet,ownsFeat,status,touched);
