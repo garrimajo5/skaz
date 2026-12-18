@@ -16,13 +16,17 @@ const uiSource=await readFile(new URL('../client/ui.js',import.meta.url),'utf8')
 const privateExitSource=await readFile(new URL('../client/private-exit.js',import.meta.url),'utf8');
 const source=await readFile(new URL('../client/app.js',import.meta.url),'utf8');
 function harness({hash='#hero',rememberedMode=null,protocol='http:',matchMedia}={}){
- let editable=true,revision=0;const elements=new Map(),handlers={},writes=[],pointerHandlers=[];
+ let editable=true,revision=0;const elements=new Map(),handlers={},writes=[],pointerHandlers=new Map();
  const get=id=>{if(!elements.has(id))elements.set(id,{value:'',innerHTML:'',children:[],querySelector:()=>null,contains:()=>false,dataset:{},classList:{add(){},remove(){},toggle(){}},focus(){},scrollIntoView(){},append(node){elements.set('#'+node.id,node);},setAttribute(){},removeAttribute(){},addEventListener(type,listener){handlers[id+':'+type]=listener;},showModal(){this.open=true;},close(){this.open=false;}});return elements.get(id);};
  const context=vm.createContext({structuredClone,URL,Blob,location:{protocol,hash},history:{replaceState(){}},localStorage:{getItem:()=>null},sessionStorage:{getItem:key=>key==='skaz-play-mode-v1'?rememberedMode:null,setItem(){}},setTimeout:()=>0,clearTimeout(){},queueMicrotask(){},
-  document:{body:{dataset:{}},querySelector:get,querySelectorAll:()=>[],getElementById:id=>id==='blocked-form-message'?(elements.get('#'+id)||null):get('#'+id),createElement:()=>({setAttribute(){},scrollIntoView(){}}),addEventListener:(key,fn)=>{if(key==="pointerdown")pointerHandlers.push(fn);else handlers[key]=fn;}},window:{addEventListener(){},scrollTo(){},matchMedia},requestAnimationFrame(){},
+  document:{body:{dataset:{}},querySelector:get,querySelectorAll:()=>[],getElementById:id=>id==='blocked-form-message'?(elements.get('#'+id)||null):get('#'+id),createElement:()=>({setAttribute(){},scrollIntoView(){}}),addEventListener:(key,fn)=>{
+   if(key.startsWith('pointer'))pointerHandlers.set(key,[...(pointerHandlers.get(key)??[]),fn]);
+   else handlers[key]=fn;
+  }},window:{addEventListener(){},scrollTo(){},matchMedia},requestAnimationFrame(){},
   SkazStorage:{classFeats:()=>[],hasBoundFeatCounters:()=>false,can:action=>action==='character'&&editable,historyAvailable:()=>true,stats:()=>({abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18},armorClass:14,initiative:2,speed:30}),preference:()=> 'polar',paint(){},boot(){},setTheme(){},sessionTitle:()=>'',sessionDate:()=>'',contextKey:()=> 'same',snapshotKey:()=> 'same:'+revision,editable:()=>editable,commit:async(state,label)=>{writes.push({state:structuredClone(state),label});revision++;return {state};}},SkazEvents:{pendingCount:()=>0,view:()=>'<section>События на проверку</section>'},SkazQuests:{view:()=>'<section>Задания кампании</section>'}
  });vm.runInContext(profileRulesSource,context);vm.runInContext(conditionsSource,context);vm.runInContext(healthSource,context);vm.runInContext(personalNoteSource,context);vm.runInContext(biographySource,context);vm.runInContext(sheetSource,context);vm.runInContext(presentationSource,context);vm.runInContext(castingSource,context);vm.runInContext(playSource,context);vm.runInContext(spellbookSource,context);vm.runInContext(uiSource,context);vm.runInContext(privateExitSource,context);vm.runInContext(source,context);
- return {get,writes,keyDown:event=>handlers.keydown(event),pointerDown:target=>pointerHandlers.forEach(listener=>listener({target})),focusInsideBottomNav:button=>handlers['.bottomnav:focusin']({currentTarget:get('.bottomnav'),target:{closest:()=>button}}),block:()=>editable=false,run:code=>vm.runInContext(code,context),state:()=>JSON.parse(vm.runInContext('JSON.stringify(state)',context)),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset,focus(){},classList:{contains:()=>false}})}})};
+ const pointerEvent=(type,event)=>(pointerHandlers.get(type)??[]).forEach(listener=>listener(event));
+ return {get,writes,keyDown:event=>handlers.keydown(event),pointerEvent,pointerDown:(target,properties={})=>pointerEvent('pointerdown',{target,...properties}),focusInsideBottomNav:button=>handlers['.bottomnav:focusin']({currentTarget:get('.bottomnav'),target:{closest:()=>button}}),block:()=>editable=false,run:code=>vm.runInContext(code,context),state:()=>JSON.parse(vm.runInContext('JSON.stringify(state)',context)),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset,focus(){},classList:{contains:()=>false}})}})};
 }
 
 
@@ -1911,6 +1915,44 @@ test('active resource undo is one Tab away only in its original game and route',
   ['resource',false,false],['undo',true,true],['resource',true,false],['undo',true,true],['resource',false,false],
   ['next',false,false],['resource',false,false],['undo',true,true],['resource',false,false],['resource',false,false],['resource',false,false],['resource',false,false],
  ],calls:1});
+});
+test('a focused exhausted resource stays in place through the neighboring press',()=>{
+ const h=harness({hash:'#play'});
+ const attr='data-resource-press-focus';
+ const held=new Set();
+ const focused={
+  contains:()=>false,
+  setAttribute:name=>held.add(name),
+  removeAttribute:name=>held.delete(name),
+ };
+ h.run(`let scheduled=new Map(),timerId=0;
+  setTimeout=(callback,delay)=>{scheduled.set(++timerId,{callback,delay});return timerId;};
+  clearTimeout=id=>scheduled.delete(id);`);
+ h.get('#quick-state').querySelector=()=>null;
+ h.run('globalThis.focusedGroup=null;document.activeElement={closest:()=>focusedGroup};');
+ // Put the stub in the VM without depending on DOM measurement.
+ h.run('globalThis.resourceTestTimers=()=>[...scheduled.values()].map(value=>value.delay);');
+ const focusedInContext=h.run('globalThis.focusedGroup={}');
+ Object.assign(focusedInContext,focused);
+ const target={closest:selector=>selector==='#quick-resource-list button'?{}:null};
+ const press={isPrimary:true,button:0,pointerId:7};
+ h.pointerDown(target,press);
+ assert.equal(held.has(attr),true);
+ h.pointerEvent('pointerup',{pointerId:8});
+ assert.equal(held.has(attr),true);
+ h.pointerEvent('pointerup',{pointerId:7});
+ assert.equal(h.run('resourceTestTimers().includes(400)'),true);
+ assert.equal(held.has(attr),true);
+ h.click('next-resource');
+ assert.equal(h.run('resourceTestTimers().includes(400)'),false);
+ assert.equal(h.run('resourceTestTimers().includes(0)'),true);
+ h.run('for(const {callback} of [...scheduled.values()])callback()');
+ assert.equal(held.has(attr),false);
+ h.pointerDown(target,press);
+ h.pointerEvent('pointercancel',{pointerId:7});
+ assert.equal(held.has(attr),false);
+ h.pointerDown(target,{...press,isPrimary:false});
+ assert.equal(held.has(attr),false);
 });
 test('the open session menu waits for Undo activation before closing',()=>{
  const h=harness();
