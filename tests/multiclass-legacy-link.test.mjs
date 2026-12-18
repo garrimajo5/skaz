@@ -33,10 +33,10 @@ const sheet={ruleset:'5e-2014',ancestry:'',className:'fighter',subclass:'',level
 const feat={name:'Страж мостов',agreedWithGm:true};
 const mutation=(view,fields)=>({mutationId:randomUUID(),expectedRevision:view.read().revision,...fields});
 
-function configure(t,{legacy=true,withSubclass=false,legacyFeat=feat,fadeAwayCounterWrites=false,woodElfCounterWrites=false}={}) {
+function configure(t,{legacy=true,withSubclass=false,legacyFeat=feat,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false}={}) {
  const folder=mkdtempSync(join(tmpdir(),'skaz-multiclass-link-'));
  const filename=join(folder,'legacy.sqlite'), backupFile=join(folder,'restored.sqlite');
- const store=openStore(filename,{...options,fadeAwayCounterWrites,woodElfCounterWrites}),db=new DatabaseSync(filename);
+ const store=openStore(filename,{...options,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites}),db=new DatabaseSync(filename);
  db.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL');
  const after=[];
  t.after(async()=>{
@@ -335,8 +335,8 @@ test('portable graph cannot discard an anchored class or replace a confirmed his
  assert.deepEqual(forecast.plan.spellcasting.before.shared.slots,Array(9).fill(0));
 });
 
-function preparedMulticlass(t,{nearMaximum=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false}={}) {
- const fixture=configure(t,{legacy:false,fadeAwayCounterWrites,woodElfCounterWrites});
+function preparedMulticlass(t,{nearMaximum=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false}={}) {
+ const fixture=configure(t,{legacy:false,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites});
  const {view,context}=fixture;
  const wizard=nearMaximum?17:6,artificer=3,level=wizard+artificer;
  const stats={...templateStats,abilities:{...templateStats.abilities,str:12,con:15,int:17},armorClass:0};
@@ -507,6 +507,36 @@ test('native Wood Elf Magic transfers both sources and never treats either as a 
   compat.restMulticlass(long);
   assert.deepEqual([current(first),current(second)],[1,1]);
   assert.throws(()=>compat.importActive(mutation(compat,{destination:'new-campaign',file})),{status:403});
+ }finally{reader.close();}
+});
+
+test('multiclass Telepathic imports a spent use and restores only that source after long rest',t=>{
+ const {store,view,filename}=preparedMulticlass(t,{telepathicCounterWrites:true});
+ const catalogId='legacy:2014:mechanic:feat-telepathic';
+ const pack=JSON.parse(readFileSync(new URL('../catalog/legacy-2014-tasha-feats.json',import.meta.url),'utf8'));
+ store.catalog.importEntries(pack,{apply:true,withBundledLinks:true});
+ const acquired=view.raiseMulticlass(raiseRequest(view,{choice:{kind:'feat',feat:{catalogId}}}));
+ const [{chargeCounterId:counterId}]=acquired.classFeats;
+ assert.match(counterId,/^feat-telepathic-detect-thoughts-[a-f0-9]{32}$/u);
+ assert.deepEqual(acquired.spellbook,[]);
+ const characterId=acquired.context.characterId;
+ assert.throws(()=>view.bindMulticlassSlot(mutation(view,{version:1,characterId,pool:'shared',circle:2,counterId})),{status:409});
+ view.changeCharacterCounter(mutation(view,{characterId,counterId,delta:-1}));
+ const file=view.exportActive('with-multiclass');
+ const imported=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(imported.classFeats,acquired.classFeats);
+ const reader=openStore(filename,options);
+ try{
+  const current=reader.forUser(player,windowName,{write:true});
+  const rest=kind=>mutation(current,{version:1,characterId:imported.context.characterId,rest:kind});
+  const balance=()=>current.read().characterSheet.counters.find(row=>row.id===counterId).current;
+  assert.equal(balance(),0);
+  current.restMulticlass(rest('short-rest'));
+  assert.equal(balance(),0);
+  const long=rest('long-rest');
+  assert.deepEqual(current.multiclassRestPlan(long).featCharges,[{counterId,before:0,after:1}]);
+  assert.equal(current.restMulticlass(long).multiclassRest.changes[0].counterId,counterId);
+  assert.equal(balance(),1);
  }finally{reader.close();}
 });
 

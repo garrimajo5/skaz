@@ -90,13 +90,14 @@ function checkProfileWriteCompatibility(db) {
   }
 }
 
-export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
+export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
   if(typeof coinWalletWrites!=='boolean')throw new AppError(422,'Неверный режим записи номиналов');
   if(typeof campaignPeople!=='boolean')throw new AppError(422,'Неверный режим картотеки кампании');
   if(typeof featWrites!=='boolean'||featWrites&&!classAdvancement)throw new AppError(422,'Выбор черт требует включённого повышения уровня');
   if(typeof featCounterWrites!=='boolean'||featCounterWrites&&!featWrites)throw new AppError(422,'Запись счётчиков черт требует включённого выбора черт');
   if(typeof fadeAwayCounterWrites!=='boolean'||fadeAwayCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись «Исчезновения» требует включённых счётчиков черт');
   if(typeof woodElfCounterWrites!=='boolean'||woodElfCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись «Магии лесных эльфов» требует включённых счётчиков черт');
+  if(typeof telepathicCounterWrites!=='boolean'||telepathicCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись запаса «Телепата» требует включённых счётчиков черт');
   if(typeof classAdvancement!=='boolean')throw new AppError(422,'Неверный режим повышения уровня');
   if(typeof multiclassRead!=='boolean'||multiclassRead&&(!classAdvancement||profileWriteFormat!==15)) {
     throw new AppError(422,'Мультиклассовое чтение требует повышения уровня и формата v15');
@@ -210,6 +211,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       ...(featCounterWrites?{advancementFeatCounterWritesEnabled:true}:{}),
       ...(fadeAwayCounterWrites?{advancementFadeAwayCounterWritesEnabled:true}:{}),
       ...(woodElfCounterWrites?{advancementWoodElfCountersWriteEnabled:true}:{}),
+      ...(telepathicCounterWrites?{advancementTelepathicCounterWritesEnabled:true}:{}),
       ...(hasFeatCounterRest(classFeats,'short-rest')?{featShortRestAvailable:true}:{}),
       ...(classAdvancement?{advancement,spellSlotCounterIds:boundSpellSlotCounterIds(advancement)}:{}),
       state: joinState({ campaign: context.campaign.data, character: context.character.data, session: context.session.data }) };
