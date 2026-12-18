@@ -107,6 +107,10 @@ async function filterAndRestore(page) {
   assert.ok(Math.max(...centers) - Math.min(...centers) <= 1);
   await filter.press('Enter');
   assert.equal(await filter.getAttribute('aria-pressed'), 'true');
+  assert.equal(await filter.evaluate(button => {
+    const color = getComputedStyle(button).color;
+    return [...button.children].every(label => getComputedStyle(label).color === color);
+  }), true);
   assert.deepEqual(await measure(), beforeToggle);
   assert.equal(await filter.evaluate(node => node === document.activeElement), true);
   await slot.waitFor();
