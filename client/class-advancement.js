@@ -123,6 +123,12 @@ el('p','Подтверждается прежний покровитель Ис�
   'solamnia-commanding-rally':'Командный клич',
   'solamnia-bolstering-rally':'Поддерживающий клич',
   'solamnia-demoralizing-strike':'Деморализующий удар',
+  'giant-strike':'Удар великанов · при попадании',
+  'giant-cloud-escape':'Облачный побег',
+  'giant-searing-ignition':'Пылающее воспламенение',
+  'giant-frigid-retaliation':'Холодное возмездие',
+  'giant-stone-throw':'Бросок камня',
+  'giant-maelstrom-aura':'Аура водоворота',
  };
  const featRecoveryLabels={
   'short-rest':'короткого отдыха',
