@@ -1,4 +1,4 @@
-import {advancementFeats,allocateFeatCounters,boundFeatOrigins,featCounterRecovery,featCounterWriteEnabled,hasFeatCounterBinding,hasFeatCounterRest,recordFeatCounterMaximumOverrides,verifyFeatCounters} from './class-feats.mjs';
+import {advancementFeats,allocateFeatCounters,boundFeatOrigins,featCounterRecovery,featCounterWriteEnabled,hasFeatCounterBinding,hasFeatCounterRest,proficiencyCounterIds,recordFeatCounterMaximumOverrides,verifyFeatCounters} from './class-feats.mjs';
 import {classCheckBenefits} from './class-check-benefits.mjs';
 import {classSaveBenefits} from './class-save-benefits.mjs';
 import {rogueSkillView} from './class-rogue-expertise.mjs';
@@ -186,6 +186,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       readMulticlassGraph(db,context.character.id):null;
     verifyFeatCounters(advancement,classGraph,characterSheet,409);
     const classFeats=advancementFeats(advancement,classGraph);
+    const proficiencyFeatCounterIds=[...proficiencyCounterIds(classFeats)];
     const evidence={advancement,characterSheet,characterStats,spellbook};
     const multiclassProfile=classGraph&&projectMulticlassProfile(classGraph,evidence,lookupSpellForAdvancement);
     const slotWarnings=multiclassProfile?multiclassSlotWarnings(evidence,classGraph):[];
@@ -200,6 +201,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       profileRuleWarnings:ProfileRules.warnings({stats:characterStats,sheet:characterSheet}),
       characterSheet, spellLearning, classSaveBenefits:classSaveBenefits(advancement),classCheckBenefits:classCheckBenefits(advancement),classSkills:advancement?.version===17?rogueSkillView(advancement.rogueSkills,{classId:advancement.classId,level:advancement.level,characterLevel:skillLevel,abilities:characterStats.abilities}):loreSkillView(advancement,characterStats,skillLevel),alwaysPreparedSpellIds:alwaysPreparedOrigins(advancement).map(o=>o.catalogId),unlimitedResources:unlimitedResourceViews(advancement),classGrantedSpellIds:[13,14,15].includes(advancement?.version)?[...new Set([...advancement.spells.map(o=>o.catalogId),...(advancement.version===14?invocationRequiredSpellIds(advancement):[]),...(advancement.version===15?advancement.lore.secrets?.spellIds||[]:[])])]:[11,12].includes(advancement?.version)?[advancement.subclass.bonusCantrip.catalogId]:[],
       ...(classFeats.length?{classFeats}:{}),
+      ...(proficiencyFeatCounterIds.length?{proficiencyFeatCounterIds}:{}),
       ...(multiclassProfile?{multiclassClassLabel:multiclassProfile.classes.every(row=>row.confirmed===1&&row.classId)&&
         multiclassProfile.classes.reduce((sum,row)=>sum+row.level,0)===characterSheet?.level
         ?multiclassProfile.classes.map(row=>recognizedSheetClass(row.classId).name+' '+row.level).join(' / '):null,

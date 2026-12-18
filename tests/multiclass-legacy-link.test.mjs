@@ -369,6 +369,7 @@ test('native Chromatic Dragon starts at total-level proficiency and updates the 
  const balance=id=>view.read().characterSheet.counters.find(row=>row.id===id);
  const spend=id=>view.changeCharacterCounter(mutation(view,{characterId:view.read().context.characterId,counterId:id,delta:-1}));
  assert.equal(acquired.characterSheet.level,10);
+ assert.deepEqual(acquired.proficiencyFeatCounterIds,[resistance]);
  assert.equal(balance(resistance).max,4);
  assert.equal(balance(infusion).max,1);
  spend(resistance);

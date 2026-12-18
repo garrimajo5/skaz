@@ -320,6 +320,7 @@ test('Chromatic Dragon keeps two pools, spent uses across proficiency changes an
   const spend=(target,counterId)=>target.changeCharacterCounter({...header(target),counterId,delta:-1});
   assert.deepEqual(uses(store,infusion),[1,1]);
   assert.deepEqual(uses(store,resistance),[3,3]);
+  assert.deepEqual(acquired.proficiencyFeatCounterIds,[resistance]);
   assert.equal(row(store,resistance).name,fixed.name+' · 2');
   assert.equal(store.advanceCharacter(request).replayed,true);
   spend(store,resistance);

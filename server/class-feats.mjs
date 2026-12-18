@@ -216,7 +216,7 @@ export function allocateFeatCounters(snapshot,feat,counters,eventId,characterLev
   return {feat:{...feat,...provenance},counters:additions};
 }
 
-function proficiencyCounterIds(classFeats=[]) {
+export function proficiencyCounterIds(classFeats=[]) {
   return new Set(classFeats.flatMap(feat=>resourceBindings(feat)
     .filter(({rule})=>rule.maximum===proficiencyBasis).map(({counterId})=>counterId)));
 }
