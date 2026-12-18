@@ -25,6 +25,11 @@ const moons=Object.freeze(moonRows.map(([id,name,spells])=>Object.freeze({id,nam
 })));
 const moonById=new Map(moons.map(moon=>[moon.id,moon]));
 const spellById=new Map(moons.flatMap(moon=>moon.spells.map(spell=>[spell.id,spell])));
+const adeptMoons=new Map([
+  ['legacy:2014:mechanic:feat-adept-of-the-black-robes','nuitari'],
+  ['legacy:2014:mechanic:feat-adept-of-the-red-robes','lunitari'],
+  ['legacy:2014:mechanic:feat-adept-of-the-white-robes','solinari'],
+]);
 const spellCounterName=spellId=>spellById.get(spellId).name+' · Высшее волшебство';
 const defaultNames=[...spellById.keys()].map(spellCounterName);
 const isDefaultName=name=>typeof name==='string'&&defaultNames.some(label=>name===label||
@@ -113,6 +118,30 @@ export function highSorceryView(sheet,writable) {
   return {writable,moon,ability,spells,agreedWithGm,outsideMoon,moons,
     counterIds:sheet?.counters.filter(isHighSorceryCounter).map(row=>row.id)??[],
     needsRest:sheet?.highSorcery?.inactive.some(ProfileRules.counterNeedsRecovery)??false};
+}
+
+export function highSorceryAdeptWarnings(catalogId,{characterLevelAfter,initiateRecorded,moon}) {
+  const requiredMoon=adeptMoons.get(catalogId);
+  if(!requiredMoon)return [];
+  const warnings=[];
+  if(Number.isSafeInteger(characterLevelAfter)&&characterLevelAfter<4)
+    warnings.push({code:'high-sorcery-adept-level',minimum:4,level:characterLevelAfter});
+  if(!initiateRecorded)warnings.push({code:'high-sorcery-adept-initiate'});
+  else if(!moonById.has(moon))warnings.push({code:'high-sorcery-adept-moon-unknown',requiredMoon});
+  else if(moon!==requiredMoon)warnings.push({code:'high-sorcery-adept-moon-mismatch',requiredMoon,moon});
+  return warnings;
+}
+
+export function describeHighSorceryAdeptWarning({code,minimum,level,requiredMoon,moon}) {
+  if(code==='high-sorcery-adept-level')
+    return 'Обычно эту черту берут с '+minimum+'-го общего уровня. После повышения общий уровень '+level+'.';
+  if(code==='high-sorcery-adept-initiate')
+    return 'Для этой черты обычно нужен «Посвящённый в Высшее волшебство». Сверь предысторию и лист.';
+  if(code==='high-sorcery-adept-moon-unknown')
+    return 'Луна Высшего волшебства пока неизвестна. Для этой черты обычно нужна '+moonById.get(requiredMoon).name+'.';
+  if(code==='high-sorcery-adept-moon-mismatch')
+    return 'Подтверждена луна '+moonById.get(moon).name+'. Для этой черты обычно нужна '+moonById.get(requiredMoon).name+'.';
+  return null;
 }
 
 export function restoreInactiveHighSorcery(sheet,rest) {

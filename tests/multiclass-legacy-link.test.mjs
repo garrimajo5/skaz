@@ -420,6 +420,7 @@ test('native Rune Shaper clears inscriptions on long rest and keeps choices with
 
 test('native High Sorcery keeps its two spells during short rest and restores both configurations with writes off',t=>{
  const {store,view,filename}=preparedMulticlass(t,{highSorceryWrites:true});
+ store.selectContext(mutation(store,{context:view.read().context}));
  const pack=JSON.parse(readFileSync(new URL('../catalog/legacy-2014-dragonlance-feats.json',import.meta.url),'utf8'));
  store.catalog.importEntries(pack,{apply:true,withBundledLinks:true});
  const catalogId='legacy:2014:mechanic:feat-initiate-of-high-sorcery';
@@ -429,6 +430,9 @@ test('native High Sorcery keeps its two spells during short rest and restores bo
  const choose=(target,chosen=spells)=>mutation(target,{characterId:target.read().context.characterId,
    moon:'solinari',ability:'int',spells:chosen,agreedWithGm:false});
  const selection=choose(view),configured=view.configureHighSorcery(selection);
+ assert.doesNotThrow(()=>createApp(store,{classAdvancement:true}));
+ assert.equal(store.read().multiclassProfile,undefined);
+ assert.equal(store.read().highSorcery,undefined);
  assert.equal(view.configureHighSorcery(selection).replayed,true);
  assert.throws(()=>store.forUser(player,windowName).configureHighSorcery(selection),{status:403});
  const [first,second]=configured.highSorcery.counterIds;

@@ -44,11 +44,13 @@ const SkazMulticlassAdvancement=(()=>{
   const knowledge=SkazClassAdvancement.runeKnowledgeSummary(reference.runeKnowledgeMaximum);
   if(knowledge)el(parent,'p',knowledge).className='small';
   if(reference.requirement)el(parent,'p',reference.requirement);
-  const codes=(reference.warnings??[]).map(({code})=>code);
-  for(const code of codes){
-   if(Object.hasOwn(featCounterWarning,code))el(parent,'p',featCounterWarning[code]).className='notice';
+  let needsReview=false;
+  for(const {code,message} of reference.warnings??[]){
+   const text=typeof message==='string'?message:Object.hasOwn(featCounterWarning,code)?featCounterWarning[code]:null;
+   if(text)el(parent,'p',text).className='notice';
+   else needsReview=true;
   }
-  if(codes.some(code=>!Object.hasOwn(featCounterWarning,code)))el(parent,'p','Требования черты нужно сверить. Выбор доступен.');
+  if(needsReview)el(parent,'p','Требования черты нужно сверить. Выбор доступен.');
  }
  function action(parent,label,run,primary=false){
   const node=el(parent,'button',label);

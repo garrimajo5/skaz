@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { reviewedFeatReferences } from './catalog.mjs';
-import {highSorceryFeatId,isHighSorceryCounter,verifyHighSorcery} from './high-sorcery.mjs';
+import {describeHighSorceryAdeptWarning,highSorceryAdeptWarnings,highSorceryFeatId,isHighSorceryCounter,verifyHighSorcery} from './high-sorcery.mjs';
 import {runeShaperId,verifyRuneShaper} from './rune-shaper.mjs';
 import { AppError } from './state.mjs';
 import ProfileRules from '../client/profile-rules.js';
@@ -537,7 +537,8 @@ function projectFeatOptions(current, lookup, characterLevelAfter) {
     .sort((left,right) => left.name.ru.localeCompare(right.name.ru,'ru')).map(entry => {
       // Only extract the authored condition for display. Adjacent benefits stay in the description.
       const requirement = entry.mechanic.effects[0]?.match(/^Требование: [^.]+\./u)?.[0];
-      const warnings = [];
+      const warnings=highSorceryAdeptWarnings(entry.id,{characterLevelAfter,
+        initiateRecorded:loggedIds.has(highSorceryFeatId),moon:current.characterSheet?.highSorcery?.moon});
       const ability = abilityPrerequisites.get(entry.id);
       if (isFeatAbilityBelowPrerequisite(entry.id,current.characterStats?.abilities)) {
         warnings.push({code:'feat-ability-prerequisite',abilities:ability.abilities,minimum:ability.minimum});
@@ -565,7 +566,10 @@ function projectFeatOptions(current, lookup, characterLevelAfter) {
   });
 }
 
-function formatFeatWarning(id,{code,minimum}) {
+function formatFeatWarning(id,warning) {
+  const adeptWarning=describeHighSorceryAdeptWarning(warning);
+  if(adeptWarning)return adeptWarning;
+  const {code,minimum}=warning;
   if(code==='feat-ability-prerequisite'){
     const {label}=abilityPrerequisites.get(id);
     return 'Для этой черты обычно нужна характеристика '+label+' '+minimum+'. Значение персонажа ниже.';
@@ -584,6 +588,9 @@ export function advancementFeatOptions(current,lookup,characterLevelAfter) {
 
 export function multiclassFeatOptions(current,lookup,characterLevelAfter) {
   return projectFeatOptions(current,lookup,characterLevelAfter).map(({id,name,requirement,warnings,chargeRules,runeKnowledgeMaximum})=>
-    ({id,name,warnings,...(requirement?{requirement}:{}),...(chargeRules?{chargeRules}:{}),
+    ({id,name,warnings:warnings.map(warning=>{
+        const message=describeHighSorceryAdeptWarning(warning);
+        return message?{...warning,message}:warning;
+      }),...(requirement?{requirement}:{}),...(chargeRules?{chargeRules}:{}),
       ...(runeKnowledgeMaximum!==undefined?{runeKnowledgeMaximum}:{})}));
 }
