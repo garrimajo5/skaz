@@ -448,9 +448,14 @@ export function recordFeatCounterMaximumOverrides(current,sheet) {
   return {...sheet,counters};
 }
 
+export function featCounterRecoveryById(classFeats) {
+  return new Map(classFeats.flatMap(feat=>resourceBindings(feat)
+    .map(({rule,counterId})=>[counterId,rule.recovery])));
+}
+
 export function featRecoveryCounterIds(classFeats,rest) {
-  return classFeats.flatMap(feat=>resourceBindings(feat)
-    .filter(({rule})=>rule.recovery.includes(rest)).map(({counterId})=>counterId));
+  return [...featCounterRecoveryById(classFeats)]
+    .filter(([,events])=>events.includes(rest)).map(([counterId])=>counterId);
 }
 
 export function hasFeatCounterRest(classFeats,rest) {

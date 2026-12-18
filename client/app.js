@@ -385,13 +385,17 @@ function selectedFeatSpellPanels() {
    row.schools.map(id=>SkazUI.spellSchools[id]).join(' / ');
   const ability=row.ability?' · '+esc(selectedFeatSpellAbility(row)):fixedSpell||grouped?' · характеристика не указана':'';
   const warnings=selectedFeatSpellWarnings(row,choice?.warnings??[]);
-  const reference=(spell,name,counter)=>`<p><button class="feat-spell-reference" ${spell}="${esc(row.featId)}" type="button">${esc(name)}</button>${counter?' · запас в «Быстром доступе»':' · ручной учёт'}</p>`;
+  const reference=(spell,name,tracker)=>{
+   const recovery=SkazClassAdvancement.featRecoveryLabel(tracker.recovery);
+   const note=tracker.counterId?'Запас в «Быстром доступе»'+(recovery?' · восстановление после '+recovery:''):'Ручной учёт';
+   return `<p><button class="feat-spell-reference" ${spell}="${esc(row.featId)}" type="button">${esc(name)}</button> · ${esc(note)}</p>`;
+  };
   return `<section class="panel magic-high-sorcery" aria-labelledby="${heading}">
    <div class="panel-title"><h2 id="${heading}">${esc(row.name)}</h2>
    ${canEdit?`<button type="button" id="${buttonId}" data-choose-adept-spell="${esc(row.featId)}">${choice?'Заменить заклинание':'Выбрать заклинание'}</button>`:''}</div>
-   ${fixedSpell?.name?reference('data-read-touched-fixed',fixedSpell.name,fixedSpell.counterId):''}
+   ${fixedSpell?.name?reference('data-read-touched-fixed',fixedSpell.name,fixedSpell):''}
    <p>${selectedFeatSpellCircle(row)} · ${esc(sources)}${ability}</p>
-   ${choice?.name?reference('data-read-adept-spell',choice.name,row.counterId):''}
+   ${choice?.name?reference('data-read-adept-spell',choice.name,row):''}
    ${warnings.length?`<p>${esc(warnings.join(' '))}${choice.agreedWithGm?' Согласовано с мастером.':''}</p>`:''}
    ${choice&&canEdit?`<button type="button" data-clear-adept-spell="${esc(row.featId)}">Убрать выбор</button>`:''}
   </section>`;
