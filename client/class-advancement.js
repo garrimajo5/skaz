@@ -116,6 +116,9 @@ el('p','Подтверждается прежний покровитель Ис�
   'svirfneblin-blur':'Размытый образ',
   'svirfneblin-disguise-self':'Маскировка',
   'fey-teleportation-misty-step':'Туманный шаг',
+  'stasis-strike':'Стазисный удар',
+  'grasp-of-avarice':'Хватка Алчности',
+  'soothe-pain':'Успокоить боль',
  };
  const featRecoveryLabels={
   'short-rest':'короткого отдыха',
