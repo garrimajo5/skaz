@@ -935,7 +935,8 @@ function returnFromCampaign(){
  else if(back.page!=='play')document.getElementById('main').focus({preventScroll:true});
 }
 function restDialog(trigger=null) {
- if (state.hp === 0) {
+ const shortFeatRest=SkazStorage.featShortRestAvailable?.()===true;
+ if (state.hp === 0 && !shortFeatRest) {
   toast('При 0 хитах сначала нужна помощь или стабилизация');
   return;
  }
@@ -945,10 +946,25 @@ function restDialog(trigger=null) {
   const resources=confirmedProfileRest
    ?'Привязанные заряды черт восстановятся по их правилам. Остальные счётчики и кости хитов проверь вручную.'
    :'Счётчики класса и кости хитов проверь вручную.';
-  modal(`<h2 id="rest-title">Длительный отдых</h2>
-  <p class="rest-details">Если по правилам отдыха можно восстановить хиты, восстанови их до максимума и сними временные. Концентрация будет завершена. ${resources}</p>
-  <button id="long-rest" class="primary">Восстановить хиты после отдыха</button>`,{focusReturn:trigger,revealFocusOnResize:true});
-  $('#long-rest').onclick = () => {
+  const longDescription=state.hp===0
+   ?'При 0 хитах для длительного отдыха сначала нужна помощь или стабилизация.'
+   :'Если по правилам отдыха можно восстановить хиты, восстанови их до максимума и сними временные. Концентрация будет завершена. '+resources;
+  modal(`<h2 id="rest-title">${shortFeatRest?'Отдых':'Длительный отдых'}</h2>
+  ${shortFeatRest?'<p class="rest-details">Короткий отдых восстанавливает положенные заряды черт.</p>':''}
+  <p class="rest-details">${longDescription}</p>
+  <div class="dialog-actions">
+   ${shortFeatRest?'<button id="short-rest">Завершить короткий отдых</button>':''}
+   ${state.hp>0?'<button id="long-rest" class="primary">Восстановить хиты после отдыха</button>':''}
+  </div>`,{focusReturn:trigger,revealFocusOnResize:true});
+  if(shortFeatRest)$('#short-rest').onclick=async()=>{
+   if(restKey!==SkazStorage.snapshotKey())return toast('Игра изменилась. Открой отдых заново');
+   if(!canChange())return;
+   closeModal();
+   try{await SkazStorage.shortRestProfile();toast('Короткий отдых завершён');}
+   catch(error){toast('Не сохранено: '+error.message);}
+  };
+  const longRest=$('#long-rest');
+  if(longRest)longRest.onclick = () => {
    if (restKey !== SkazStorage.snapshotKey()) return toast('Игра изменилась. Открой отдых заново');
    if (!canChange()) return;
    closeModal();

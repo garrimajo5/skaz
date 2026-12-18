@@ -14,6 +14,7 @@ import { featCounterRecovery, multiclassFeatOptions } from '../server/class-feat
 
 const grapplerId = 'legacy:2014:mechanic:feat-grappler';
 const luckyId = 'legacy:2014:mechanic:feat-lucky';
+const fadeAwayId = 'legacy:2014:mechanic:feat-fade-away';
 const readPack = name => JSON.parse(readFileSync(new URL('../catalog/' + name, import.meta.url), 'utf8'));
 const featPack = readPack('legacy-2014-phb-feats-first.json');
 const install = store => store.catalog.importEntries(featPack, { apply: true, withBundledLinks: true });
@@ -114,6 +115,71 @@ test('acquiring Lucky creates one addressable balance without adopting a manual 
     destination: 'new-campaign', file:oldFile });
   assert.deepEqual(legacy.characterSheet.counters,[manual]);
   assert.deepEqual(featCounterRecovery(legacy,'long-rest'),[]);
+});
+
+test('Fade Away and Lucky keep distinct balances through both rests and v17 transfer', t => {
+  const base={classAdvancement:true,featWrites:true,featCounterWrites:true};
+  const enabled={...base,fadeAwayCounterWrites:true};
+  const store=openStore(':memory:',enabled);
+  const receiver=openStore(':memory:',enabled);
+  const compatible=openStore(':memory:',base);
+  t.after(()=>{store.close();receiver.close();compatible.close();});
+  const importCopy=(target,file)=>target.importActive({
+    mutationId:randomUUID(),expectedRevision:target.read().revision,destination:'new-campaign',file,
+  });
+  const installFadeAway=target=>target.catalog.importEntries(readPack('legacy-2014-xgte-feats.json'),{apply:true,withBundledLinks:true});
+  prepare(store);
+  install(store);
+  installFadeAway(store);
+  const manual={id:'manual-fade-away',name:'Исчезновение',current:0,max:4};
+  store.saveCharacterSheet({...header(store),sheet:{...store.read().characterSheet,ancestry:'Гном',counters:[manual]}});
+  const lucky=store.advanceCharacter(advancement(store,{feat:{catalogId:luckyId}})).classFeats[0].chargeCounterId;
+  store.advanceCharacter(advancement(store));
+  const choice=advancement(store,{feat:{catalogId:fadeAwayId}});
+  const earned=store.advanceCharacter(choice);
+  const fade=earned.classFeats.find(feat=>feat.catalogId===fadeAwayId).chargeCounterId;
+  assert.match(fade,/^feat-fade-away-[a-f0-9]{32}$/u);
+  assert.equal(store.advanceCharacter(choice).replayed,true);
+  assert.equal(earned.featShortRestAvailable,true);
+
+  const spend=(target,counterId)=>target.changeCharacterCounter({...header(target),counterId,delta:-1});
+  const balance=target=>target.read().characterSheet.counters.map(({id,current,max})=>[id,current,max]);
+  spend(store,lucky);
+  spend(store,fade);
+  const initial=[[manual.id,0,4],[lucky,2,3],[fade,0,1]];
+  assert.deepEqual(balance(store),initial);
+  const file=store.exportActive(17);
+  const altered=structuredClone(file);
+  altered.advancement.events.find(event=>event.feat?.catalogId===fadeAwayId).feat.chargeCounterId=lucky;
+  assert.throws(()=>importCopy(receiver,altered),{status:422});
+  assert.throws(()=>importCopy(compatible,file),{status:403});
+  assert.deepEqual(importCopy(receiver,file).classFeats,earned.classFeats);
+  assert.deepEqual(balance(receiver),initial);
+
+  const command=header(receiver);
+  const before=receiver.read().state;
+  assert.throws(()=>receiver.shortRestProfile({...command,characterId:'wrong-hero-id'}),{status:409});
+  assert.throws(()=>receiver.shortRestProfile({...command,state:before}),{status:422});
+  const rested=receiver.shortRestProfile(command);
+  assert.deepEqual(rested.state,before);
+  assert.deepEqual(balance(receiver),[[manual.id,0,4],[lucky,2,3],[fade,1,1]]);
+  assert.equal(receiver.shortRestProfile(command).replayed,true);
+  spend(receiver,fade);
+  assert.equal(receiver.shortRestProfile(command).replayed,true);
+  assert.deepEqual(balance(receiver),initial);
+  const long={...header(receiver),label:'Длительный отдых',
+    state:{...before,hp:before.maxHp,tempHp:0,concentration:null}};
+  assert.deepEqual(receiver.restProfile(long).characterSheet.counters.map(row=>row.current),[0,3,1]);
+
+  prepare(compatible);
+  install(compatible);
+  installFadeAway(compatible);
+  const withoutWrites=compatible.advanceCharacter(advancement(compatible,{feat:{catalogId:fadeAwayId}}));
+  assert.equal(withoutWrites.classFeats[0].catalogId,fadeAwayId);
+  assert.equal(withoutWrites.classFeats[0].chargeCounterId,undefined);
+  assert.throws(()=>compatible.shortRestProfile(header(compatible)),{status:409});
+  assert.throws(()=>startupOptions({database:':memory:',classAdvancement:'1',featWrites:'1',
+    fadeAwayCounterWrites:'1'}),/SKAZ_FADE_AWAY_COUNTER_WRITES/u);
 });
 
 test('compatibility mode reads and restores published balances while pausing new bindings', t => {
