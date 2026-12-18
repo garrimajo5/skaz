@@ -717,6 +717,49 @@ test('Initiate class warnings and choices preserve the free-use counter and tran
   assert.throws(()=>startupOptions({database:':memory:',initiateSpellWrites:'1'}),/SKAZ_INITIATE_SPELL_WRITES/u);
 });
 
+test('Aberrant Dragonmark uses Constitution and restores its own chosen spell on a short rest',t=>{
+  const flags={classAdvancement:true,featWrites:true,featCounterWrites:true,spellFeatCounterWrites:true,dragonmarkSpellWrites:true};
+  const store=openStore(':memory:',flags),reader=openStore(':memory:',{...flags,dragonmarkSpellWrites:false,initiateSpellWrites:true});
+  t.after(()=>{store.close();reader.close();});
+  prepare(store);
+  store.catalog.installBundled({version:store.catalog.previewBundled().version});
+  for(const pack of ['legacy-2014-phb-feats-remaining.json','legacy-2014-setting-feats.json'])
+    store.catalog.importEntries(readPack(pack),{apply:true,withBundledLinks:true});
+  const mark='legacy:2014:mechanic:feat-aberrant-dragonmark',magic='legacy:2014:mechanic:feat-magic-initiate';
+  const shield='srd51:2014:spell:shield',bless='srd51:2014:spell:bless';
+  store.advanceCharacter(advancement(store,{feat:{catalogId:mark}}));
+  store.advanceCharacter(advancement(store));
+  const advanced=store.advanceCharacter(advancement(store,{feat:{catalogId:magic}}));
+  const row=(result,id)=>result.initiateSpells.find(choice=>choice.featId===id);
+  const markCounter=row(advanced,mark).counterId,magicCounter=row(advanced,magic).counterId;
+  const command=(featId,spellId,classId,agreedWithGm=false)=>({...header(store),featId,spellId,classId,agreedWithGm});
+  const balance=(result,counterId)=>result.characterSheet.counters.find(counter=>counter.id===counterId).current;
+  assert.equal(row(advanced,mark).ability,'con');
+  assert.equal(row(advanced,magic).writable,false);
+  assert.throws(()=>store.configureInitiateSpell(command(magic,shield,'wizard')),{status:403});
+  assert.throws(()=>store.configureInitiateSpell(command(mark,shield,'wizard')),{status:422});
+  const confirmed=store.configureInitiateSpell(command(mark,shield,'sorcerer'));
+  assert.deepEqual(row(confirmed,mark).choice.warnings,[]);
+  store.changeCharacterCounter({...header(store),counterId:markCounter,delta:-1});
+  store.changeCharacterCounter({...header(store),counterId:magicCounter,delta:-1});
+  const outside=store.configureInitiateSpell(command(mark,bless,'sorcerer',true));
+  assert.deepEqual(row(outside,mark).choice.warnings,['spell-list']);
+  assert.equal(row(outside,mark).choice.agreedWithGm,true);
+  assert.equal(balance(outside,markCounter),0);
+  const file=store.exportActive(17);
+  assert.ok(file.catalog.entries.some(entry=>entry.id===bless));
+  assert.throws(()=>reader.importActive({mutationId:randomUUID(),expectedRevision:reader.read().revision,
+    destination:'new-campaign',file}),{status:403});
+  const restored=store.shortRestProfile(header(store));
+  assert.equal(balance(restored,markCounter),1);
+  assert.equal(balance(restored,magicCounter),0);
+  assert.deepEqual(row(restored,mark).choice,row(outside,mark).choice);
+  assert.deepEqual(restored.characterStats,advanced.characterStats);
+  assert.deepEqual(restored.spellbook,advanced.spellbook);
+  assert.deepEqual(restored.state.slots,advanced.state.slots);
+  assert.throws(()=>startupOptions({database:':memory:',dragonmarkSpellWrites:'1'}),/SKAZ_DRAGONMARK_SPELL_WRITES/u);
+});
+
 test('feat ability counters preserve different dice sources and their own rest rules',t=>{
   const options={classAdvancement:true,featWrites:true,featCounterWrites:true,abilityFeatCounterWrites:true};
   const store=openStore(':memory:',options),receiver=openStore(':memory:',options);

@@ -22,12 +22,14 @@ const touched={
       fixedId:'srd51:2014:spell:invisibility',fixedResourceId:'shadow-touched-invisibility'}],
   ]),
 };
+export const dragonmarkFeatId=featId('aberrant-dragonmark');
 const magicInitiateClasses=['bard','cleric','druid','sorcerer','warlock','wizard'];
 const initiate={
-  field:'initiateSpells',level:1,kind:'Посвящённого',classChoice:true,
+  field:'initiateSpells',level:1,kind:'черты',classChoice:true,
   definitions:new Map([
     [featId('magic-initiate'),{resourceId:'magic-initiate-selected-spell'}],
     [featId('artificer-initiate'),{resourceId:'artificer-initiate-selected-spell',fixedClass:'artificer'}],
+    [dragonmarkFeatId,{resourceId:'aberrant-dragonmark-selected-spell',fixedClass:'sorcerer',fixedAbility:'con'}],
   ]),
 };
 const initiateClasses=[...classList().map(({slug,name})=>({id:slug,name:name.ru,usual:magicInitiateClasses.includes(slug)})),
@@ -80,12 +82,10 @@ function initiateWarnings(featId,classId,entry){
   const warnings=ProfileRules.featSpellWarnings(initiate.level,null,entry?.spell);
   if(!entry)return warnings;
   if(!classId)return [...warnings,'unknown-class'];
-  if(featId!==featIdArtificer&&!magicInitiateClasses.includes(classId))warnings.push('class');
+  if(!initiate.definitions.get(featId).fixedClass&&!magicInitiateClasses.includes(classId))warnings.push('class');
   if(!isReviewedBaseClassSpell(classId,entry.id))warnings.push('spell-list');
   return warnings;
 }
-const featIdArtificer=featId('artificer-initiate');
-
 export function parseInitiateSpellPreview(params) {
   const fields=['featId','spellId','classId'];
   if([...params.keys()].length!==fields.length||!fields.every(key=>params.getAll(key).length===1))
@@ -98,19 +98,19 @@ export const initiateSpellWarnings=(choice,entry)=>initiateWarnings(choice.featI
 function views(classFeats,sheet,writable,lookup,group) {
   const saved=new Map((sheet?.[group.field]??[]).map(row=>[row.featId,row]));
   return classFeats.filter(feat=>group.definitions.has(feat.catalogId)).map(feat=>{
-    const {schools,resourceId,fixedId,fixedResourceId,fixedClass}=group.definitions.get(feat.catalogId);
+    const {schools,resourceId,fixedId,fixedResourceId,fixedClass,fixedAbility}=group.definitions.get(feat.catalogId);
     const selected=saved.get(feat.catalogId),choice=selected?.spellId?selected:null;
     const entry=choice?lookup(choice.spellId):null;
     const fixed=fixedId?lookup(fixedId):null;
     const classId=fixedClass??selected?.classId??null;
-    const ability=group.classChoice?classSpellcastingFacts({classId,level:1})?.ability??null:
+    const ability=group.classChoice?(fixedAbility??classSpellcastingFacts({classId,level:1})?.ability??null):
       group.ability?selected?.ability??null:sheet?.highSorcery?.ability??null;
     const warnings=choice?(group.classChoice?initiateSpellWarnings(choice,entry):
       ProfileRules.featSpellWarnings(group.level,schools,entry?.spell)):[];
     return {
       featId:feat.catalogId,name:feat.name,schools,resourceId,
       counterId:feat.chargeCounterId??feat.chargeCounters?.[resourceId]??null,
-      ability,writable,
+      ability,writable:typeof writable==='function'?writable(feat.catalogId):writable,
       ...(group.classChoice?{initiate:{classId,fixedClass:fixedClass??null,classes:initiateClasses}}:{}),
       ...(fixedId?{fixedSpell:{id:fixedId,name:fixed?.name.ru??null,counterId:feat.chargeCounters?.[fixedResourceId]??null}}:{}),
       ...(choice?{choice:{...choice,name:entry?.name.ru??null,
