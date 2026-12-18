@@ -90,7 +90,7 @@ function checkProfileWriteCompatibility(db) {
   }
 }
 
-export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
+export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false,dragonlanceMagicCounterWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
   if(typeof coinWalletWrites!=='boolean')throw new AppError(422,'Неверный режим записи номиналов');
   if(typeof campaignPeople!=='boolean')throw new AppError(422,'Неверный режим картотеки кампании');
   if(typeof featWrites!=='boolean'||featWrites&&!classAdvancement)throw new AppError(422,'Выбор черт требует включённого повышения уровня');
@@ -105,6 +105,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   if(typeof solamniaCounterWrites!=='boolean'||solamniaCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись запасов черт Соламнии требует включённых счётчиков черт');
   if(typeof bigbyCounterWrites!=='boolean'||bigbyCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись запасов черт Bigby требует включённых счётчиков черт');
   if(typeof planarUtilityCounterWrites!=='boolean'||planarUtilityCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись запасов планарных применений требует включённых счётчиков черт');
+  if(typeof dragonlanceMagicCounterWrites!=='boolean'||dragonlanceMagicCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись запасов магических черт Dragonlance требует включённых счётчиков черт');
   if(typeof planarFeatCounterWrites!=='boolean'||planarFeatCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись запасов планарных черт требует включённых счётчиков черт');
   if(typeof classAdvancement!=='boolean')throw new AppError(422,'Неверный режим повышения уровня');
   if(typeof multiclassRead!=='boolean'||multiclassRead&&(!classAdvancement||profileWriteFormat!==15)) {
@@ -230,6 +231,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       ...(solamniaCounterWrites?{advancementSolamniaCounterWritesEnabled:true}:{}),
       ...(bigbyCounterWrites?{advancementBigbyCounterWritesEnabled:true}:{}),
       ...(planarUtilityCounterWrites?{advancementPlanarUtilityCounterWritesEnabled:true}:{}),
+      ...(dragonlanceMagicCounterWrites?{advancementDragonlanceMagicCounterWritesEnabled:true}:{}),
       ...(planarFeatCounterWrites?{advancementPlanarFeatCounterWritesEnabled:true}:{}),
       ...(hasFeatCounterRest(classFeats,'short-rest')?{featShortRestAvailable:true}:{}),
       ...(initiativeFeatCounterIds.length?{initiativeFeatCounterIds}:{}),
