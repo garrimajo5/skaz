@@ -1,4 +1,5 @@
 import {AppError} from './state.mjs';
+import {featCounterRecovery} from './class-feats.mjs';
 import {previewMulticlassSlotRecovery} from './multiclass-cast-slots.mjs';
 import {confirmedClassRows,hasCoherentMulticlassLevel} from './multiclass-preview.mjs';
 import {usableMulticlassSlotBindings} from './multiclass-slot-binding.mjs';
@@ -72,7 +73,9 @@ export function projectMulticlassRest(snapshot,graph,request) {
  const channel=coherent?boundChannelDivinity(snapshot,classes):null;
  const channelChange=channel?.remaining!=null&&channel.remaining<channel.maximum
   ? {counterId:channel.counterId,before:channel.remaining,after:channel.maximum}:null;
+ const featCharges=featCounterRecovery(snapshot,rest);
  return {version:1,characterId,revision:snapshot.revision,rest,plan,
+  ...(featCharges.length?{featCharges}:{}),
   ...(arcaneRecovery?{arcaneRecovery}:{}),...(nature?{naturalRecovery:nature}:{}),
   ...(channel?{channelDivinity:{...channel,change:channelChange}}:{})};
 }

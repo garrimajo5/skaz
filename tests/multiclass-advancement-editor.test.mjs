@@ -1486,3 +1486,47 @@ test('a waiting multiclass button keeps focus and guards the same command',async
  assert.equal(writes[0],writes[1]);
  assert.equal(retry.getAttribute('data-advancement-waiting'),null);
 });
+
+test('the multiclass picker presents the checked charge rule only for the chosen reviewed feat',async()=>{
+ const q=editorFixture();
+ const luckyId='legacy:2014:mechanic:feat-lucky';
+ const choice={...plan,featChoice:{},featOptions:[
+  {id:luckyId,name:{ru:'Везунчик',en:'Lucky'},warnings:[],
+   chargeRules:[{resourceId:'luck-points',maximum:3,recovery:['long-rest']}]},
+  {id:'chromatic-dragon',name:{ru:'Дар цветного дракона'},warnings:[],chargeRules:[
+   {resourceId:'chromatic-dragon-infusion',maximum:1,recovery:['long-rest']},
+   {resourceId:'chromatic-dragon-resistance',maximum:4,maximumBasis:'proficiency-bonus',recovery:['long-rest']},
+  ]},
+  {id:'wood-elf-magic',name:{ru:'Магия лесных эльфов'},warnings:[],chargeRules:[
+   {resourceId:'wood-elf-longstrider',spellId:'srd51:2014:spell:longstrider',maximum:1,recovery:['long-rest']},
+   {resourceId:'wood-elf-pass-without-trace',spellId:'srd51:2014:spell:pass-without-trace',maximum:1,recovery:['long-rest']},
+  ]},
+  {id:'alert',name:{ru:'Бдительный',en:'Alert'},warnings:[]},
+ ]};
+ q.mount(q.root,{info:entryShape,transport:{multiclassPlan:async()=>({plan:choice})},onStep(){},isCurrent:()=>true});
+ q.button('Далее →').onclick();await tick();
+ q.button('Далее →').onclick();
+ q.button('Далее →').onclick();
+ const select=(label,value)=>{
+  const item=walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+  item.value=value;item.emit('change');
+ };
+ const summary=()=>walk(q.root).some(node=>node.textContent==='Очки удачи · запас 3. Восстановление после длительного отдыха.');
+ select('Что получить','feat');
+ select('Черта',luckyId);
+ assert.equal(summary(),true);
+ select('Черта','chromatic-dragon');
+ const resources=()=>walk(q.root).filter(node=>node.className==='small').map(node=>node.textContent);
+ assert.equal(summary(),false);
+ assert.ok(resources().includes('Цветная инфузия · запас 1. Восстановление после длительного отдыха.'));
+ assert.ok(resources().includes('Мгновенное сопротивление · запас 4 по бонусу мастерства. Восстановление после длительного отдыха.'));
+ select('Черта','wood-elf-magic');
+ assert.ok(resources().includes('Скороход без ячейки · запас 1. Восстановление после длительного отдыха.'));
+ assert.ok(resources().includes('Бесследное передвижение без ячейки · запас 1. Восстановление после длительного отдыха.'));
+ assert.ok(resources().every(text=>!text.includes('Цветная инфузия')));
+ select('Черта','alert');
+ assert.ok(resources().every(text=>!text.includes('Скороход')));
+ assert.equal(summary(),false);
+ select('Что получить','manual-feat');
+ assert.equal(summary(),false);
+});

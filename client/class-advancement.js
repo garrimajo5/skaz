@@ -98,6 +98,36 @@ el('p','Подтверждается прежний покровитель Ис�
    }
   }
  }
+ const featChargeLabels={
+  'luck-points':'Очки удачи',
+  'telepathic-detect-thoughts':'Обнаружение мыслей',
+  'wood-elf-longstrider':'Скороход',
+  'wood-elf-pass-without-trace':'Бесследное передвижение',
+  'fade-away-invisibility':'Невидимость от Исчезновения',
+  'second-chance-reroll':'Переброс атаки',
+  'chromatic-dragon-infusion':'Цветная инфузия',
+  'chromatic-dragon-resistance':'Мгновенное сопротивление',
+ };
+ const featRecoveryLabels={
+  'short-rest':'короткого отдыха',
+  'long-rest':'длительного отдыха',
+  initiative:'броска инициативы в начале боя',
+ };
+ function featChargeSummaries(rules){
+  if(!Array.isArray(rules))return [];
+  const list=new Intl.ListFormat('ru',{type:'disjunction'});
+  return rules.flatMap(rule=>{
+   if(!Object.hasOwn(featChargeLabels,rule?.resourceId)||!Array.isArray(rule.recovery)||!rule.recovery.length||
+    !rule.recovery.every(event=>Object.hasOwn(featRecoveryLabels,event)))return [];
+   const count=Number.isSafeInteger(rule.maximum)&&rule.maximum>0?String(rule.maximum):'';
+   const basis=rule.maximumBasis==='proficiency-bonus'?'по бонусу мастерства':'';
+   const maximum=[count,basis].filter(Boolean).join(' ');
+   if(!maximum)return [];
+   const recovery=list.format(rule.recovery.map(event=>featRecoveryLabels[event]));
+   const name=featChargeLabels[rule.resourceId]+(rule.spellId?' без ячейки':'');
+   return [name+' · запас '+maximum+'. Восстановление после '+recovery+'.'];
+  });
+ }
  function renderFeatNotices(parent,{requirement,warnings=[]}){
   if(typeof requirement==='string'&&requirement)el('p',requirement,parent).className='notice';
   for(const warning of warnings)el('p',warning,parent).className='notice';
@@ -252,7 +282,8 @@ el('p','Подтверждается прежний покровитель Ис�
   if(requested.catalogId){
    const reference=data.featOptions?.find(option=>option.id===requested.catalogId);
    if(!reference||result.feat.catalogId!==requested.catalogId)return false;
-   return {name:reference.name.ru, requirement:reference.requirement, warnings:reference.warnings, agreement:requested.agreedWithGm};
+   return {name:reference.name.ru, requirement:reference.requirement, warnings:reference.warnings,
+    chargeRules:reference.chargeRules, agreement:requested.agreedWithGm};
   }
   return result.feat.name===requested.name?{name:requested.name,warnings:[],agreement:requested.agreedWithGm}:false;
  }
@@ -772,7 +803,9 @@ el('p','Подтверждается прежний покровитель Ис�
      }
      if(feat){
       el('p','Черта: '+feat.name+(feat.agreement?' · согласовано с мастером':'')+'. Эффекты учитываются вручную.',summary);
+      for(const charge of featChargeSummaries(feat.chargeRules))el('p',charge,summary).className='small';
       renderFeatNotices(summary,feat);
+      if(result.featCounterUnavailable==='counter-id-conflict')el('p','Отдельный счётчик создать не удалось. Очки удачи можно учитывать вручную.',summary).className='notice';
      }
      renderChosenChanges(summary,data,command);
      for(const spell of result.preparedSpells||[])el('p','Постоянная подготовка: '+spell.name.ru+'. Не входит в обычный предел подготовки; применение учитывается по правилам выбранного умения.',summary);
@@ -936,5 +969,5 @@ el('p','Подтверждается прежний покровитель Ис�
   destroy(){closed=true;epoch++;pending=null;writeUnconfirmed=false;root.replaceChildren();}
  };
  }
- return {mount,classMismatchNotice,setButtonWaiting,refreshFeatOptions};
+ return {mount,classMismatchNotice,setButtonWaiting,refreshFeatOptions,featChargeSummaries};
 })();

@@ -3,7 +3,7 @@ import { AppError } from './state.mjs';
 import { isReviewedCatalogEntry } from './catalog.mjs';
 import { validateTransfer, validateTransferredFeatCards } from './transfer.mjs';
 import { recognizedSheetClass } from './class-progression.mjs';
-import { validateFeatOrigin } from './class-feats.mjs';
+import { validateFeatOrigin, verifyFeatCounters } from './class-feats.mjs';
 import {confirmedSubclassLevel,usesArtificerSpecialty,usesArtificerSpecialtyStep,validateArtificerSpecialtyChoice} from './multiclass-subclasses.mjs';
 import {isSpecialtySpellOrigin,specialtySourceIdentity,specialtySpellThreshold,usesExpandedSpecialtySpells,
  validateSpecialtySpellReview} from './class-artificer-specialty-spells.mjs';
@@ -331,7 +331,8 @@ export function normalizeDraftGraph(graph) {
    eventKey,
    origin:origin.catalogId===undefined
     ? {name:origin.name,agreedWithGm:origin.agreedWithGm}
-    : {catalogId:origin.catalogId,agreedWithGm:origin.agreedWithGm},
+        : {catalogId:origin.catalogId,agreedWithGm:origin.agreedWithGm,
+       ...(origin.chargeCounterId?{chargeCounterId:origin.chargeCounterId}:{})},
   })),
   spells:ordered('spells',(left,right)=>compareKey(left.catalogId,right.catalogId)||compareKey(left.sourceKey,right.sourceKey)),
   ...(graph.slotBindings?.length?{slotBindings:graph.slotBindings.map(({pool,circle,counterId})=>({pool,circle,counterId}))
@@ -578,6 +579,9 @@ function verifyEnvelope(file,{withLearning=false,withClassLearning=false,withArt
   if(splits.length||game.advancement&&firstReviewedEntry(graph))throw new Error('Split legacy history requires its portable version');
   validateLegacyEvidence(graph,game.advancement);
  }
+ if(file.game.schemaVersion<17&&(graph.feats.some(row=>row.origin.chargeCounterId)||
+   graph.legacyLedger?.events.some(row=>row.feat?.chargeCounterId)))throw new Error('Счётчики черт требуют экспорт v17');
+ verifyFeatCounters(graph.legacyLedger??game.advancement,graph,game.characterSheet);
  validateDraftCatalog(graph,game.entries,game.spellbook,graph.legacyLedger??game.advancement);
  validateLegacyLearnedReplacements(graph,game.entries);
  return {game,graph:normalizeDraftGraph(graph)};

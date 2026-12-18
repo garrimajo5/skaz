@@ -82,7 +82,8 @@ const SkazStorage = (() => {
     const boundSlots=Array.isArray(payload.multiclassProfile?.slotBindings)?payload.multiclassProfile.slotBindings:[];
     const spellSlots=[...(payload.spellSlotCounterIds??[]),...boundSlots.map(item=>item.counterId)];
     spellSlotCounterIds=new Set(spellSlots);
-    boundClassCounterIds=new Set([...spellSlots,...(payload.advancement?.resources??[]).map(item=>item.counterId)]);
+    boundClassCounterIds=new Set([...spellSlots,...(payload.advancement?.resources??[]).map(item=>item.counterId),
+      ...classFeats.map(feat=>feat.chargeCounterId).filter(Boolean)]);
     alwaysPreparedIds=new Set(payload.alwaysPreparedSpellIds||(payload.advancement?.subclassSpells||[]).map(o=>o.catalogId));
     spellLearning=["known","prepared","spellbook"].includes(payload.spellLearning)?payload.spellLearning:null;
     const p=payload.permissions;
@@ -95,12 +96,12 @@ const SkazStorage = (() => {
   const profileEditorsAvailable=()=>document.body?.dataset?.profileEditors!=='disabled';
   const coinWalletEnabled=()=>document.body?.dataset?.coinWallet==='enabled';
   const transferVersionLimit=()=>document.body?.dataset?.profileWriteFormat==='14'?14:17;
-  const activeTransferVersion=()=>Object.keys(characterBiography).length?17:state.coins?16:SkazProfileRules.requiresV15({stats:characterStats,sheet:characterSheet})?15:state.conditions!==undefined?14:document.body?.dataset?.classAdvancement==='enabled'?13:12;
+  const activeTransferVersion=()=>Object.keys(characterBiography).length||classFeats.some(row=>row.chargeCounterId)?17:state.coins?16:SkazProfileRules.requiresV15({stats:characterStats,sheet:characterSheet})?15:state.conditions!==undefined?14:document.body?.dataset?.classAdvancement==='enabled'?13:12;
   const coinNames=Object.freeze({cp:'Медные монеты',sp:'Серебряные монеты',ep:'Электрумовые монеты',gp:'Золотые монеты',pp:'Платиновые монеты'});
   function decorate(root=document){
     if(!root.querySelectorAll)return;
     if(!profileEditorsAvailable())for(const control of root.querySelectorAll('#edit-sheet,#edit-sheet-resources,#edit-stats')){control.disabled=true;control.setAttribute('aria-disabled','true');control.title='Редакторы профиля временно отключены для восстановления. Игра и экспорт доступны.';}
-    const selectors={shared:'[data-check],[data-accept],[data-dismiss],[data-edit-event],#restore-events,[data-personal-step],[data-personal-edit],[data-map-edit],#new-place,#new-place-empty,#create-personal-quest,#create-personal-quest-empty,#map-note,#profile-campaign',manageCampaign:'#new-session,#new-session-form button,#new-character',catalog:'#catalog-bundled,#catalog-help',newCampaign:'#new-campaign',select:'[data-select-character]',import:'#import-state,#import-old',history:'#change-history',character:'#edit-sheet,#edit-sheet-resources,#edit-stats,#edit-resources,#edit-hero-health,#edit-sheet-magic,#inventory-wallet,#spellbook-status,#rest,#edit-profile,#inspire,#add-note,#new-proposal,#cast-spell,#catalog-add-inventory,#catalog-add-spell,[data-spell-edit],[data-inventory-remove],#inventory-undo'};
+    const selectors={shared:'[data-check],[data-accept],[data-dismiss],[data-edit-event],#restore-events,[data-personal-step],[data-personal-edit],[data-map-edit],#new-place,#new-place-empty,#create-personal-quest,#create-personal-quest-empty,#map-note,#profile-campaign',manageCampaign:'#new-session,#new-session-form button,#new-character',catalog:'#catalog-bundled,#catalog-help',newCampaign:'#new-campaign',select:'[data-select-character]',import:'#import-state,#import-old',history:'#change-history',character:'#edit-sheet,#edit-sheet-resources,#edit-stats,#edit-resources,#edit-hero-health,#edit-sheet-magic,#inventory-wallet,#spellbook-status,#edit-profile,#inspire,#add-note,#new-proposal,#cast-spell,#catalog-add-inventory,#catalog-add-spell,[data-spell-edit],[data-inventory-remove],#inventory-undo'};
     for(const control of root.querySelectorAll('[data-resource],[data-sheet-context],[data-inventory-charges],#inventory-charges,#damage,#heal,[data-health]')){
       const disabledByState=control.dataset?.resourceUnavailable==='true'||Boolean(control.dataset?.counterId&&control.disabled);
       control.disabled=disabledByState||(demo?!can('character'):!canResource());
@@ -109,6 +110,13 @@ const SkazStorage = (() => {
     for(const control of root.querySelectorAll('#quick-note,#play-note')){
       control.disabled=demo?!can('character'):!canResource();
       control.setAttribute('aria-disabled',String(control.disabled));
+    }
+    const rest=root.querySelector?.('#rest');
+    if(rest){
+      const unavailable=!can('character');
+      rest.disabled=unavailable;
+      rest.setAttribute('aria-disabled',String(unavailable));
+      rest.title=unavailable?'Отдых доступен после сохранения, если у тебя есть права на персонажа':'Отдых';
     }
     const catalogSave=root.querySelector?.('[data-catalog-save="edit"]');
     catalogSave?.setAttribute('aria-disabled',String(!can('character')));
@@ -479,9 +487,9 @@ const SkazStorage = (() => {
       if(operation === 'inventory-charges'){body.operation=body.chargeAction;delete body.chargeAction;}
       if (operation === 'place-create' || operation === 'place-update') body.operation = operation === 'place-create' ? 'create' : 'update';
       if (operation === 'quest-create' || operation === 'quest-update') body.operation = operation === 'quest-create' ? 'create' : 'update';
-      const url = operation === 'campaign-person' ? '/api/campaign-people' : operation === 'campaign-import' ? '/api/import/campaign-memory' : operation === 'resource-undo' ? '/api/resources/undo' : operation === 'character-sheet-counter' ? '/api/character-sheet/counter' : operation === 'character-sheet' ? '/api/character-sheet' : operation === 'character-biography' ? '/api/character-biography' : operation === 'character-stats' ? '/api/character-stats' : operation === 'character-create' ? '/api/characters' : operation === 'proposal-create' ? '/api/proposals' : operation === 'proposal-decide' ? '/api/proposals/decide' : operation?.startsWith('place-') ? '/api/places' : operation?.startsWith('quest-') ? '/api/quests' : operation === 'spell-set' ? '/api/spellbook' : operation === 'import-active' ? (isMulticlassTransfer(body.file)?'/api/import/game-multiclass':'/api/import/active') : operation === 'inventory-charges' ? '/api/inventory/charges' : operation === 'inventory-remove' ? '/api/inventory/remove' : operation === 'inventory-undo' ? '/api/inventory/undo' : operation === 'inventory-add' ? '/api/inventory' : operation === 'session' ? '/api/sessions' : operation === 'create' ? '/api/campaigns' : operation === 'select' ? '/api/context/select' : '/api/workspace';
+      const url = operation === 'profile-long-rest' ? '/api/resources/profile-long-rest' : operation === 'campaign-person' ? '/api/campaign-people' : operation === 'campaign-import' ? '/api/import/campaign-memory' : operation === 'resource-undo' ? '/api/resources/undo' : operation === 'character-sheet-counter' ? '/api/character-sheet/counter' : operation === 'character-sheet' ? '/api/character-sheet' : operation === 'character-biography' ? '/api/character-biography' : operation === 'character-stats' ? '/api/character-stats' : operation === 'character-create' ? '/api/characters' : operation === 'proposal-create' ? '/api/proposals' : operation === 'proposal-decide' ? '/api/proposals/decide' : operation?.startsWith('place-') ? '/api/places' : operation?.startsWith('quest-') ? '/api/quests' : operation === 'spell-set' ? '/api/spellbook' : operation === 'import-active' ? (isMulticlassTransfer(body.file)?'/api/import/game-multiclass':'/api/import/active') : operation === 'inventory-charges' ? '/api/inventory/charges' : operation === 'inventory-remove' ? '/api/inventory/remove' : operation === 'inventory-undo' ? '/api/inventory/undo' : operation === 'inventory-add' ? '/api/inventory' : operation === 'session' ? '/api/sessions' : operation === 'create' ? '/api/campaigns' : operation === 'select' ? '/api/context/select' : '/api/workspace';
       const payload = await request(url, { method: operation ? 'POST' : 'PUT', headers: { 'Content-Type': 'application/json', 'X-Skaz-Client': 'local-v1' }, body: JSON.stringify(body) }, operation==='campaign-import'||isMulticlassTransfer(body.file)?60000:10000);
-      apply(payload);
+      apply(payload,operation==='profile-long-rest'?{retainPages:['play']}:{});
       if (typeof formDraftKey === 'string' && [draftPrefix('proposal-form'),draftPrefix('entity-form')].some(prefix=>formDraftKey.startsWith(prefix))) { try { localStorage.removeItem(formDraftKey); } catch {} }
       return payload;
     } catch (error) {
@@ -506,14 +514,16 @@ const SkazStorage = (() => {
     rememberDraft();
     return sendPending();
   }
-  async function commit(next, label, formDraftKey, {walletOnly=false}={}) {
+  async function commit(next, label, formDraftKey, {walletOnly=false,confirmedProfileRest=false}={}) {
     if (demo) {
       localStorage.setItem('skaz-v1', JSON.stringify(next));
       return;
     }
     if (status !== 'ready') throw new Error('Сначала заверши сохранение или восстанови соединение');
     requirePermission('character');
-    pending = { mutationId: crypto.randomUUID(), expectedRevision: revision, label, state: clean(next), ...(formDraftKey?{formDraftKey}:{}), ...(walletOnly?{walletOnly}:{}) };
+    pending = { mutationId: crypto.randomUUID(), expectedRevision: revision, label, state: clean(next),
+      ...(confirmedProfileRest?{operation:'profile-long-rest',characterId:activeContext.characterId}:{}),
+      ...(formDraftKey?{formDraftKey}:{}), ...(walletOnly?{walletOnly}:{}) };
     rememberDraft();
     return sendPending();
   }

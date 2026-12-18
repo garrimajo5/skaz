@@ -1296,3 +1296,24 @@ test('the feat picker shares catalog ranking and retains the existing choice', a
  assert.equal(picker.value,'magic');
  assert.equal(e.button('Подтвердить повышение').hidden,false);
 });
+
+test('the ordinary review shows the reviewed charge rule without changing the feat command',async()=>{
+ const e=environment();
+ const choice='fighter:5:ability-score-improvement-or-feat';
+ const id='legacy:2014:mechanic:feat-lucky';
+ const chargeRules=[{resourceId:'luck-points',maximum:3,recovery:['long-rest']}];
+ const option={id,name:{ru:'Везунчик',en:'Lucky'},text:'Правило черты.',source:{title:'Книга игрока',version:'2014'},warnings:[],chargeRules};
+ let requested;
+ await e.mount(e.root,{
+  load:async()=>({...data(),featOptions:[option],
+   plan:{choices:[{id:choice,kind:'ability-score-improvement-or-feat',count:1,required:true}],requiresFeatureReview:[]}}),
+  preview:async command=>{requested=command.choices[choice].feat;return {...summary(),feat:requested};},
+  send:async()=>{throw Error('A review must not save the choice');},
+ });
+ const field=name=>walk(e.root).find(node=>node.name===choice+':'+name);
+ field('mode').value='catalog';field('mode').emit('change');
+ field('feat').value=id;field('feat').emit('change');
+ await e.button('Проверить повышение').onclick();
+ assert.ok(walk(e.root).some(node=>node.textContent==='Очки удачи · запас 3. Восстановление после длительного отдыха.'));
+ assert.deepEqual(JSON.parse(JSON.stringify(requested)),{catalogId:id,agreedWithGm:false});
+});

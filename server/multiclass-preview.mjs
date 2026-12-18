@@ -132,7 +132,7 @@ export function projectMulticlassPreview(snapshot,{characterId,expectedRevision,
    plan.nativeSubclass.warnings=plan.nativeSubclass.warnings.filter(code=>code!==manualSubclassSpellWarning);
   }
  }
- if(plan.featChoice&&lookupFeat)plan.featOptions=multiclassFeatOptions(snapshot,lookupFeat);
+ if(plan.featChoice&&lookupFeat)plan.featOptions=multiclassFeatOptions(snapshot,lookupFeat,plan.characterLevel?.after);
  if(plan.mode==='review'||plan.reason==='constitution-unconfirmed'&&plan.spellChoices){
   const knowledgeBefore=projectSpellKnowledge(classes,spellSources,graph,snapshot);
   const knowledgeAfter=projectSpellKnowledge(nextClasses,nextSpellSources,graph,snapshot);

@@ -25,7 +25,7 @@ import { projectMulticlassPreview } from '../server/multiclass-preview.mjs';
 import { multiclassSpellSources } from '../server/multiclass-spell-sources.mjs';
 import { classLearningRules, projectArchetypeKnowledge, projectSpellKnowledge } from '../server/multiclass-class-learning.mjs';
 
-const options={classAdvancement:true,featWrites:true,multiclassRead:true,multiclassWrites:true};
+const options={classAdvancement:true,featWrites:true,featCounterWrites:true,multiclassRead:true,multiclassWrites:true};
 const player='synthetic-link-owner', other='synthetic-link-other';
 const windowName='synthetic-link-window';
 const sheet={ruleset:'5e-2014',ancestry:'',className:'fighter',subclass:'',level:5,
@@ -406,6 +406,97 @@ test('raising a recorded class uses the class step and retroactive Constitution,
  assert.deepEqual(restored.characterStats,next.characterStats);
  assert.deepEqual(readMulticlassGraph(db,restored.context.characterId),file.classGraph);
  assert.throws(()=>view.raiseMulticlass(command),{status:409});
+});
+
+test('linking an ordinary acquisition preserves one feat counter and its spent balance',t=>{
+ const catalogId='legacy:2014:mechanic:feat-lucky';
+ const {view,request}=configure(t,{legacyFeat:{catalogId,agreedWithGm:false}});
+ const before=view.read();
+ const [{chargeCounterId}]=before.classFeats;
+ view.changeCharacterCounter(mutation(view,{characterId:before.context.characterId,counterId:chargeCounterId,delta:-1}));
+ const linked=view.linkMulticlass({...request,expectedRevision:view.read().revision});
+ assert.deepEqual(linked.classFeats,before.classFeats);
+ assert.equal(linked.characterSheet.counters.find(row=>row.id===chargeCounterId).current,2);
+ const pack=view.exportActive('with-multiclass');
+ assert.equal(pack.game.schemaVersion,17);
+ assert.equal(pack.classGraph.feats[0].origin.chargeCounterId,chargeCounterId);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file:pack}));
+ assert.deepEqual(restored.classFeats,linked.classFeats);
+ assert.deepEqual(restored.characterSheet.counters,linked.characterSheet.counters);
+});
+
+test('a reviewed feat owns a separate balance through native v17 transfer and backup restore',async t=>{
+ const {store,view,db,backupFile,filename,after}=preparedMulticlass(t);
+ const lucky='legacy:2014:mechanic:feat-lucky';
+ const manual={id:'manual-luck-points',name:'Очки удачи',current:2,max:3};
+ const text='Вымышленный герой описал дорогу через долину.';
+ const {characterSheet,context:{characterId}}=view.read();
+ view.saveCharacterSheet(mutation(view,{characterId,sheet:{...characterSheet,counters:[...characterSheet.counters,manual]}}));
+ view.saveCharacterBiography(mutation(view,{characterId,field:'backstory',value:text}));
+ const pack=JSON.parse(readFileSync(new URL('../catalog/legacy-2014-phb-feats-first.json',import.meta.url),'utf8'));
+ store.catalog.importEntries(pack,{apply:true,withBundledLinks:true});
+ const command=raiseRequest(view,{choice:{kind:'feat',feat:{catalogId:lucky}}});
+ const saved=view.raiseMulticlass(command);
+ assert.equal(view.raiseMulticlass(command).replayed,true);
+ assert.deepEqual(view.read().characterSheet.counters,saved.characterSheet.counters);
+ assert.deepEqual(saved.characterSheet.counters.find(counter=>counter.id===manual.id),manual);
+ const [{chargeCounterId}]=saved.classFeats;
+ assert.match(chargeCounterId,/^feat-lucky-[a-f0-9]{32}$/u);
+ assert.deepEqual(saved.classFeats,[{classId:'artificer',classLevel:4,catalogId:lucky,name:'Везунчик',agreedWithGm:false,chargeCounterId}]);
+ const granted={id:chargeCounterId,name:'Очки удачи · 2',current:3,max:3};
+ assert.deepEqual(saved.characterSheet.counters.find(counter=>counter.id===chargeCounterId),granted);
+ assert.equal(marker(db).version,42);
+ assert.throws(()=>openStore(filename,{...options,multiclassRead:false,multiclassWrites:false}),{status:409});
+ view.changeCharacterCounter(mutation(view,{characterId,counterId:chargeCounterId,delta:-1}));
+ const spent=view.read();
+ const exported=view.exportActive('with-multiclass');
+ assert.equal(exported.game.schemaVersion,17);
+ assert.deepEqual(exported.classGraph.feats,[{eventKey:command.mutationId,origin:{catalogId:lucky,agreedWithGm:false,chargeCounterId}}]);
+ const forged=structuredClone(exported);
+ const forgedId='feat-lucky-'+ '0'.repeat(32);
+ forged.classGraph.feats[0].origin.chargeCounterId=forgedId;
+ forged.game.characterSheet.counters.find(counter=>counter.id===chargeCounterId).id=forgedId;
+ assert.throws(()=>view.importActive(mutation(view,{destination:'new-campaign',file:forged})),{status:422});
+ assert.deepEqual(view.read(),spent);
+ const restored=view.importActive(mutation(view,{destination:'new-campaign',file:exported}));
+ assert.notEqual(restored.context.characterId,characterId);
+ assert.deepEqual(restored.characterBiography,{backstory:text});
+ assert.deepEqual(restored.classFeats,saved.classFeats);
+ assert.deepEqual(restored.characterSheet.counters,spent.characterSheet.counters);
+ assert.deepEqual(restored.characterSheet.counters.find(counter=>counter.id===chargeCounterId),{...granted,current:2});
+ assert.deepEqual(view.exportActive('with-multiclass').classGraph.feats,exported.classGraph.feats);
+ const reopened=openStore(filename,options);
+ after.push(()=>reopened.close());
+ const loaded=reopened.forUser(player,windowName,{write:true}).read();
+ assert.deepEqual(loaded.classFeats,restored.classFeats);
+ assert.deepEqual(loaded.characterSheet.counters,restored.characterSheet.counters);
+ const rest=kind=>mutation(view,{version:1,characterId:restored.context.characterId,rest:kind});
+ const short=rest('short-rest');
+ assert.equal(view.multiclassRestPlan(short).featCharges,undefined);
+ assert.deepEqual(view.restMulticlass(short).characterSheet.counters,restored.characterSheet.counters);
+ const long=rest('long-rest');
+ const restoredBalance={counterId:chargeCounterId,before:2,after:3};
+ assert.deepEqual(view.multiclassRestPlan(long).featCharges,[restoredBalance]);
+ assert.deepEqual(view.read().characterSheet.counters,restored.characterSheet.counters);
+ const rested=view.restMulticlass(long);
+ assert.deepEqual(rested.multiclassRest.changes,[restoredBalance]);
+ assert.deepEqual(rested.characterSheet.counters.find(counter=>counter.id===manual.id),manual);
+ assert.deepEqual(rested.characterSheet.counters.find(counter=>counter.id===chargeCounterId),granted);
+ assert.equal(view.restMulticlass(long).replayed,true);
+ await store.backup(backupFile);
+ const backup=openStore(backupFile,{...options,featCounterWrites:false});
+ const restoredFromBackup=backup.forUser(player,windowName,{write:true}).read();
+ assert.deepEqual(restoredFromBackup.characterSheet.counters,rested.characterSheet.counters);
+ assert.deepEqual(restoredFromBackup.classFeats,rested.classFeats);
+ backup.close();
+ const damaged=new DatabaseSync(backupFile);
+ try{
+  const invalid={...restoredFromBackup.characterSheet,
+    counters:restoredFromBackup.characterSheet.counters.filter(row=>row.id!==chargeCounterId)};
+  damaged.prepare('UPDATE character_sheets SET sheet_json=? WHERE character_id=?')
+    .run(JSON.stringify(invalid),restoredFromBackup.context.characterId);
+ }finally{damaged.close();}
+ assert.throws(()=>openStore(backupFile,options),{status:409});
 });
 
 test('protected raise rejects unauthorized or stale commands and rolls back a late receipt failure',async t=>{
