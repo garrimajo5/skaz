@@ -1226,27 +1226,29 @@ const SkazCatalog = (() => {
       if(relatedOpening===opening)relatedOpening=null;
     }
   }
-  async function openReference(id,onBack,valid,{feat=false,focusReturn=null}={}) {
+  async function openReference(id,onBack,valid,{feat=false,runeSpell=false,focusReturn=null}={}) {
     if(typeof onBack!=='function'||typeof valid!=='function'||!valid())return;
     const token=++detailSerial;trail=[];returnToInventory=null;
-    const label=feat?'К листу персонажа':undefined;
+    const label=feat?'К листу персонажа':runeSpell?'К рунам':undefined;
+    const reviewed=feat||runeSpell;
     referenceReturn={onBack,valid,label,focusReturn};
     const visible=()=>token===detailSerial&&valid()&&document.getElementById('dialog')?.open&&document.getElementById('catalog-reference-loading');
     const back='<button id="catalog-reference-back"><span class="ui-inline-icon" data-ui-icon="arrow-left"></span> '+(label||'К сохранённому предмету')+'</button>';
     const showStatus=(title,message)=>modal('<div id="catalog-reference-loading" data-close-on-route-change><h2>'+title+'</h2><p>'+message+'</p>'+back+'</div>',{focusReturn});
-    showStatus(feat?'Правила черты':'Справка о предмете','Открываем актуальный материал…');
+    showStatus(feat?'Правила черты':runeSpell?'Заклинание руны':'Справка о предмете','Открываем актуальный материал…');
     try{
-      const value=await getEntry(id,{reviewed:feat});
+      const value=await getEntry(id,{reviewed});
       if(!visible())return;
+      if(runeSpell&&value.entry.kind!=='spell')throw new Error('Нужна карточка заклинания');
       const backFocused=document.activeElement?.id==='catalog-reference-back';
       showDetails(value.entry,value.related);
-      if(feat)document.getElementById(backFocused?'catalog-reference-back':'catalog-detail-title')?.focus({preventScroll:true});
+      if(reviewed)document.getElementById(backFocused?'catalog-reference-back':'catalog-detail-title')?.focus({preventScroll:true});
     }
     catch{
       if(!visible())return;
       const backFocused=document.activeElement?.id==='catalog-reference-back';
-      showStatus('Материал недоступен',feat?'Черта остаётся в листе. Вернись к ней и попробуй открыть правила позже.':'Сохранённая карточка остаётся в инвентаре. Вернись к ней и попробуй открыть справку позже.');
-      if(feat&&backFocused)document.getElementById('catalog-reference-back')?.focus({preventScroll:true});
+      showStatus('Материал недоступен',feat?'Черта остаётся в листе. Вернись к ней и попробуй открыть правила позже.':runeSpell?'Не удалось открыть описание. Вернись к рунам и попробуй ещё раз.':'Сохранённая карточка остаётся в инвентаре. Вернись к ней и попробуй открыть справку позже.');
+      if(reviewed&&backFocused)document.getElementById('catalog-reference-back')?.focus({preventScroll:true});
     }
   }
   const bundleVisible = token => token===bundleSerial && document.getElementById('dialog')?.open && document.getElementById('bundled-catalog');

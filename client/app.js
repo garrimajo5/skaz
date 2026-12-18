@@ -227,11 +227,13 @@ function runeShaperPanel() {
  const selected=new Set(runes.known),inscribed=new Set(runes.inscribed);
  const known=runes.choices.filter(row=>selected.has(row.id));
  const count=runes.maximum===null?String(known.length):known.length+' / '+runes.maximum;
- return `<section class="panel" aria-labelledby="magic-runes-title"><div class="panel-title">
+ const aboveLimit=runes.maximum!==null&&known.length>runes.maximum;
+ return `<section class="panel magic-runes" aria-labelledby="magic-runes-title"><div class="panel-title">
   <h2 id="magic-runes-title">Ваятель рун</h2>
   ${runes.writable&&SkazStorage.can('character')?'<button type="button" id="edit-rune-shaper">Настроить руны</button>':''}</div>
-  <p>Известные руны · ${count}</p>
-  ${known.length?'<ul>'+known.map(rune=>`<li><strong>${esc(rune.name)}</strong> · ${esc(rune.spellName)}${inscribed.has(rune.id)?' · начертана':''}</li>`).join('')+'</ul>':'<p>Руны пока не выбраны.</p>'}
+  <p>Известные руны · ${count}${aboveLimit?' · <strong>сверх обычного предела</strong>':''}</p>
+  ${known.length?'<ul>'+known.map(rune=>`<li><strong>${esc(rune.name)}</strong> ·
+   <button type="button" class="rune-spell-reference" data-rune-spell="${esc(rune.id)}">${esc(rune.spellName)}</button>${inscribed.has(rune.id)?' · начертана':''}</li>`).join('')+'</ul>':'<p>Руны пока не выбраны.</p>'}
  </section>`;
 }
 function editRuneShaper(trigger) {
@@ -1798,6 +1800,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  }
  if(b.dataset.themeChoice){state.theme=b.dataset.themeChoice;save();render();return}if(b.dataset.spell){openSpell(b.dataset.spell);return}if(b.dataset.accept){acceptEvent(b.dataset.accept);return}if(b.dataset.dismiss){change('Событие пропущено',()=>state.dismissed.push(b.dataset.dismiss));return}if(b.dataset.editEvent){const id=b.dataset.editEvent;if(id==='quest'){modal('<div class="overline">РЕДАКТИРОВАНИЕ ЗАЦЕПКИ</div><h2>Уточнить услышанное</h2><label for="event-text">Текст зацепки</label><textarea id="event-text">Картограф не вернулся с маяка</textarea><div class="dialog-actions"><button class="primary" id="save-event">Сохранить в журнал</button></div>');$('#save-event').onclick=()=>{const text=$('#event-text').value.trim();if(!text)return;if(!canChange())return;closeModal();change('Уточнённая зацепка сохранена',()=>{state.accepted.push(id);state.eventEdits.quest=text;log(text,events.find(e=>e.id==='quest').source,'Зацепка')})}}else{modal(`<h2>Уточнить ${id==='gold'?'награду':'урон'}</h2><label for="event-value">Количество</label><input id="event-value" type="number" min="0" max="9999" value="${id==='gold'?25:7}"><div class="dialog-actions"><button class="primary" id="save-event">Подтвердить</button></div>`);$('#save-event').onclick=()=>{let n=Number($('#event-value').value);if(!Number.isInteger(n)||n<0||n>9999){toast('Укажи целое число от 0 до 9999');return}if(!canChange())return;closeModal();acceptEvent(id,n)}}return}if(b.dataset.place){place=b.dataset.place;go('map');return}if(b.dataset.mapPlace){place=b.dataset.mapPlace;render();return}if(b.classList.contains('dialog-close')){closeModal();return}if(b.dataset.roll){const r=1+Math.floor(Math.random()*20);modal(`<div class="overline">БРОСОК АТАКИ · РАПИРА</div><h2>${r+5} <span style="font-size:16px;color:var(--muted)">= ${r} + 5</span></h2><p>Демо-бросок к20. ${r===20?'Натуральная 20!':r===1?'Натуральная 1.':'Сравни результат с КД цели.'} Урон и попадание подтверждает мастер.</p>`);return}
 if(b.id==='edit-rune-shaper'){editRuneShaper(b);return;}
+if(b.dataset.runeSpell&&page==='spells'){
+ const runes=SkazStorage.runeShaper?.(),id=b.dataset.runeSpell;
+ const rune=runes?.known.includes(id)?runes.choices.find(row=>row.id===id):null;
+ if(!rune)return;
+ const context=SkazStorage.contextKey();
+ const valid=()=>page==='spells'&&b.isConnected&&context===SkazStorage.contextKey();
+ void SkazCatalog.openReference(rune.spellId,closeModal,valid,{runeSpell:true,focusReturn:b});
+ return;
+}
 if(b.dataset?.editConditions!==undefined){editConditions(b);return;}switch(b.id){case'quick-conditions':editConditions(b);break;case'hero-checks':SkazCharacterSheet.checks();break;case'play-note':case'quick-note':quickNote();break;case'quick-end-concentration':endConcentration(b.dataset.concentration,b.dataset.snapshot);break;case'edit-profile':editProfile();break;case'add-note':addNote();break;case'map-note':addNote(true);break;case'pause':paused=!paused;render();break;case'restore-events':change('Пропущенные события возвращены',()=>{state.dismissed=[]});break;case'inspire':if(SkazStorage.sheet?.()){toast('Счётчики своего класса изменяются вручную');break;}if(state.inspiration>0)change('Вдохновение передано союзнику',()=>{state.inspiration--;log('Бардовское вдохновение','Союзник получает к8; осталось '+state.inspiration+'/4','Способность')});break;case'rest':restDialog(b);break;case'export-journal':{const text=['СКАЗ · '+SkazStorage.sessionTitle(),SkazStorage.sessionDate(),state.profile.campaign,'',...state.journal.map(e=>`${e.time} · ${e.title}\n${e.text}`),'Личные заметки персонажа (между сессиями)',...state.notes.map(e=>`${e.time} · ${e.title}\n${e.text}`)].join('\n\n');const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='skaz-journal.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Журнал подготовлен для скачивания');break}case'about-library':case'about':SkazStorage.settings();break;}});
 document.addEventListener('input',e=>{if(e.target.id?.startsWith('hero-bio-input-')){biographyForScope();const draft=biographyDrafts.get(e.target.id.slice('hero-bio-input-'.length));if(draft)draft.value=e.target.value;}if(e.target.id==='spell-search'){spellQuery=e.target.value;$('#spell-results').innerHTML=spellCards()}});
 document.addEventListener('change',e=>{if(e.target.id==='spell-scope'){spellFilter=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.id==='spell-level'){spellLevel=e.target.value;$('#spell-results').innerHTML=spellCards()}if(e.target.dataset.check){const id=e.target.dataset.check,checked=e.target.checked;change('Обновлён этап задания',()=>{state.checks[id]=checked})}});
