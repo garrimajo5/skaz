@@ -1,4 +1,4 @@
-import {configureRuneShaper,endRuneInscriptions,isRuneCounter,runeChoices,validateRuneShaperCommand} from './rune-shaper.mjs';
+import {configureRuneShaper,endRuneInscriptions,isRuneCounter,runeChoices,runeInscriptionsNeedRest,validateRuneShaperCommand} from './rune-shaper.mjs';
 import {advancementFeats,allocateFeatCounters,boundFeatOrigins,featCounterRecovery,featRecoveryCounterIds,featCounterWriteEnabled,hasFeatCounterBinding,hasFeatCounterRest,proficiencyCounterIds,recordFeatCounterMaximumOverrides,runeKnowledgeMaximum,runeShaperSource,verifyFeatCounters} from './class-feats.mjs';
 import {classCheckBenefits} from './class-check-benefits.mjs';
 import {classSaveBenefits} from './class-save-benefits.mjs';
@@ -204,7 +204,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     const runeSource=runeShaperSource(advancement,classGraph);
     const {ability=null,known=[],inscribed=[]}=characterSheet?.runeShaper??{};
     const runeShaper=runeSource?{writable:runeLoadoutWrites,maximum:runeKnowledgeMaximum(characterSheet?.level),
-      ability,known,inscribed,hasInscriptions:Boolean(inscribed.length||characterSheet?.runeShaper?.spent.length),choices:runeChoices,counterIds:characterSheet?.counters.filter(isRuneCounter).map(row=>row.id)??[]}:null;
+      ability,known,inscribed,hasInscriptions:runeInscriptionsNeedRest(characterSheet?.runeShaper),choices:runeChoices,counterIds:characterSheet?.counters.filter(isRuneCounter).map(row=>row.id)??[]}:null;
     const proficiencyFeatCounterIds=[...proficiencyCounterIds(classFeats)];
     const initiativeFeatCounterIds=featRecoveryCounterIds(classFeats,'initiative');
     const evidence={advancement,characterSheet,characterStats,spellbook};

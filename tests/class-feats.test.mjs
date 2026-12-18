@@ -368,13 +368,16 @@ test('Rune Shaper keeps confirmed inscriptions and spent balances separate from 
   assert.equal(store.changeResource(spend).replayed,true);
   assert.equal(counter(store,'cloud').current,0);
   assert.equal(counter(store,'dragon').current,1);
+  store.saveCharacterSheet({...header(store),sheet:{...store.read().characterSheet,
+    counters:store.read().characterSheet.counters.map(row=>row.id===dragon.id
+      ?{...row,name:'Руна дракона · правило стола',current:2,max:3}:row)}});
   const raised=store.advanceCharacter(advancement(store));
   assert.equal(raised.characterSheet.level,7);
   assert.deepEqual(raised.runeShaper.inscribed,['cloud','dragon']);
   assert.equal(counter(store,'cloud').current,0);
-  configure(store,{known:['dragon'],inscribed:['dragon']});
+  configure(store,{known:[],inscribed:[]});
   assert.equal(counter(store,'cloud'),undefined);
-  assert.deepEqual(store.read().characterSheet.runeShaper.spent,['cloud']);
+  assert.deepEqual(store.read().characterSheet.runeShaper.inactive.map(({current,max})=>[current,max]),[[0,1],[2,3]]);
   assert.throws(()=>store.exportActive(16),{status:409});
   const file=store.exportActive(17);
   const loaded=receiver.importActive({mutationId:randomUUID(),expectedRevision:receiver.read().revision,
@@ -384,15 +387,18 @@ test('Rune Shaper keeps confirmed inscriptions and spent balances separate from 
   assert.deepEqual(receiver.read().characterSheet.runeShaper,runeShaper);
   configure(receiver);
   assert.equal(counter(receiver,'cloud').current,0);
-  assert.equal(counter(receiver,'dragon').id,dragon.id);
+  assert.deepEqual(counter(receiver,'dragon'),{...dragon,name:'Руна дракона · правило стола',current:2,max:3});
   assert.throws(()=>receiver.saveCharacterSheet({...header(receiver),sheet:{...receiver.read().characterSheet,
     counters:receiver.read().characterSheet.counters.filter(row=>row.id!==dragon.id)}}),{status:409});
   const rest={...receiver.read().state,hp:loaded.state.maxHp,tempHp:0,concentration:null};
   receiver.restProfile({...header(receiver),label:'Длительный отдых',state:rest});
   assert.equal(counter(receiver,'cloud'),undefined);
-  assert.deepEqual(receiver.read().characterSheet.runeShaper,{ability:'wis',known:['cloud','dragon'],inscribed:[],spent:[]});
+  assert.deepEqual(receiver.read().runeShaper.known,['cloud','dragon']);
+  assert.equal(receiver.read().runeShaper.ability,'wis');
+  assert.deepEqual(receiver.read().runeShaper.inscribed,[]);
   configure(receiver);
   assert.equal(counter(receiver,'cloud').current,1);
+  assert.deepEqual(counter(receiver,'dragon'),{...dragon,name:'Руна дракона · правило стола',current:3,max:3});
   assert.deepEqual(receiver.read().spellbook,before.spellbook);
   assert.deepEqual(receiver.read().state.slots,before.state.slots);
 });

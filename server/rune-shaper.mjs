@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import {AppError} from './state.mjs';
+import ProfileRules from '../client/profile-rules.js';
 
 export const runeShaperId='legacy:2014:mechanic:feat-rune-shaper';
 const counterPrefix='rune-shaper-inscribed-';
@@ -41,11 +42,11 @@ function readChoices(value) {
   return {ability:value.ability,known,inscribed};
 }
 
-export function validateRuneShaper(value) {
-  if(!hasKeys(value,['ability','known','inscribed','spent']))throw new AppError(422,'Неверные поля Ваятеля рун');
-  const choices=readChoices(value),spent=readRunes(value.spent);
-  if(spent.some(id=>choices.inscribed.includes(id)))throw new AppError(422,'Остаток начертанной руны хранится в счётчике');
-  return {...choices,spent};
+export function validateRuneShaper(value,validateCounters) {
+  if(!hasKeys(value,['ability','known','inscribed','inactive'])||
+    !Array.isArray(value.inactive)||value.inactive.length>runeChoices.length)
+    throw new AppError(422,'Неверные поля Ваятеля рун');
+  return {...readChoices(value),inactive:validateCounters(value.inactive,{uniqueNames:false})};
 }
 
 export function validateRuneShaperCommand(input) {
@@ -62,23 +63,29 @@ function runeCounterId(sourceEventId,runeId) {
 }
 
 export function configureRuneShaper(sheet,sourceEventId,{ability,known,inscribed}) {
-  const old=new Map(sheet.counters.filter(isRuneCounter).map(row=>[row.id,row]));
-  const spent=new Set(sheet.runeShaper?.spent);
-  for(const id of sheet.runeShaper?.inscribed??[]){
-    if(old.get(runeCounterId(sourceEventId,id)).current===0)spent.add(id);
-  }
-  const counters=sheet.counters.filter(row=>!isRuneCounter(row));
-  const names=new Set(sheet.counters.map(row=>row.name.toLowerCase()));
+  const active=sheet.counters.filter(isRuneCounter);
+  const saved=new Map([...(sheet.runeShaper?.inactive??[]),...active].map(row=>[row.id,row]));
+  // Reserve the names of all counters that stay visible before restoring inactive ones.
+  const selected=new Set(inscribed.map(id=>runeCounterId(sourceEventId,id)));
+  const counters=sheet.counters.filter(row=>!isRuneCounter(row)||selected.has(row.id));
+  const names=new Set(counters.map(row=>row.name.toLowerCase()));
+  const visible=new Set(counters.map(row=>row.id));
   for(const id of inscribed){
     const counterId=runeCounterId(sourceEventId,id),rune=runeById.get(id);
-    const label=rune.spellName+' · Руна '+rune.name;
+    const previous=saved.get(counterId);
+    saved.delete(counterId);
+    if(visible.has(counterId))continue;
+    const label=previous?.name??rune.spellName+' · Руна '+rune.name;
     let name=label;
-    for(let suffix=2;names.has(name.toLowerCase());suffix++)name=label+' · '+suffix;
+    for(let suffix=2;names.has(name.toLowerCase());suffix++){
+      const ending=' · '+suffix;
+      name=label.slice(0,80-ending.length).trimEnd()+ending;
+    }
     names.add(name.toLowerCase());
-    counters.push(old.get(counterId)??{id:counterId,name,current:spent.has(id)?0:1,max:1});
-    spent.delete(id);
+    counters.push(previous?{...previous,name}:{id:counterId,name,current:1,max:1});
   }
-  return {...sheet,counters,runeShaper:{ability,known,inscribed,spent:[...spent].sort()}};
+  const inactive=[...saved.values()].sort((a,b)=>a.id.localeCompare(b.id,'en'));
+  return {...sheet,counters,runeShaper:{ability,known,inscribed,inactive}};
 }
 
 export function verifyRuneShaper(sheet,sourceEventId,otherCounterIds,status) {
@@ -88,11 +95,21 @@ export function verifyRuneShaper(sheet,sourceEventId,otherCounterIds,status) {
   if(!sourceEventId||!choices||rows.length!==choices.inscribed.length)invalid();
   const expected=new Set(choices.inscribed.map(id=>runeCounterId(sourceEventId,id)));
   if(rows.some(row=>!expected.has(row.id)||otherCounterIds.has(row.id)))invalid();
+  const permitted=new Set(runeChoices.filter(row=>!choices.inscribed.includes(row.id))
+    .map(row=>runeCounterId(sourceEventId,row.id)));
+  if(choices.inactive.some(row=>!permitted.has(row.id)||otherCounterIds.has(row.id)||row.maximumOverridden))invalid();
+}
+
+export function runeInscriptionsNeedRest(choices) {
+  return Boolean(choices&&(choices.inscribed.length||choices.inactive.some(ProfileRules.counterNeedsRecovery)));
 }
 
 export function endRuneInscriptions(sheet,rest) {
   const choices=sheet?.runeShaper;
-  if(rest!=='long-rest'||!choices||(!choices.inscribed.length&&!choices.spent.length))return sheet;
+  if(rest!=='long-rest'||!runeInscriptionsNeedRest(choices))return sheet;
+  const inactive=[...choices.inactive,...sheet.counters.filter(isRuneCounter)]
+    .map(row=>ProfileRules.counterNeedsRecovery(row)?{...row,current:row.max}:row)
+    .sort((a,b)=>a.id.localeCompare(b.id,'en'));
   return {...sheet,counters:sheet.counters.filter(row=>!isRuneCounter(row)),
-    runeShaper:{...choices,inscribed:[],spent:[]}};
+    runeShaper:{...choices,inscribed:[],inactive}};
 }
