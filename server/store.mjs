@@ -1,4 +1,5 @@
-import {advancementFeats,allocateFeatCounters,boundFeatOrigins,featCounterRecovery,featRecoveryCounterIds,featCounterWriteEnabled,hasFeatCounterBinding,hasFeatCounterRest,proficiencyCounterIds,recordFeatCounterMaximumOverrides,verifyFeatCounters} from './class-feats.mjs';
+import {configureRuneShaper,endRuneInscriptions,isRuneCounter,runeChoices,validateRuneShaperCommand} from './rune-shaper.mjs';
+import {advancementFeats,allocateFeatCounters,boundFeatOrigins,featCounterRecovery,featRecoveryCounterIds,featCounterWriteEnabled,hasFeatCounterBinding,hasFeatCounterRest,proficiencyCounterIds,recordFeatCounterMaximumOverrides,runeKnowledgeMaximum,runeShaperSource,verifyFeatCounters} from './class-feats.mjs';
 import {classCheckBenefits} from './class-check-benefits.mjs';
 import {classSaveBenefits} from './class-save-benefits.mjs';
 import {rogueSkillView} from './class-rogue-expertise.mjs';
@@ -61,6 +62,7 @@ import { DatabaseSync, backup } from 'node:sqlite';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { AppError, seed, validateState } from './state.mjs';
 import CoinWallet from '../client/coin-wallet.js';
 import { createCatalog, isKnownBundledUpgrade, isReviewedCatalogEntry, reviewedCatalogClosure } from './catalog.mjs';
@@ -90,7 +92,7 @@ function checkProfileWriteCompatibility(db) {
   }
 }
 
-export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false,dragonlanceMagicCounterWrites=false,spellFeatCounterWrites=false,abilityFeatCounterWrites=false,runeShaperCounterWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
+export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false,dragonlanceMagicCounterWrites=false,spellFeatCounterWrites=false,abilityFeatCounterWrites=false,runeShaperCounterWrites=false,runeLoadoutWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
   if(typeof coinWalletWrites!=='boolean')throw new AppError(422,'Неверный режим записи номиналов');
   if(typeof campaignPeople!=='boolean')throw new AppError(422,'Неверный режим картотеки кампании');
   if(typeof featWrites!=='boolean'||featWrites&&!classAdvancement)throw new AppError(422,'Выбор черт требует включённого повышения уровня');
@@ -108,6 +110,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   if(typeof dragonlanceMagicCounterWrites!=='boolean'||dragonlanceMagicCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись запасов магических черт Dragonlance требует включённых счётчиков черт');
   if(typeof spellFeatCounterWrites!=='boolean'||spellFeatCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись запасов применений заклинательных черт требует включённых счётчиков черт');
   if(typeof abilityFeatCounterWrites!=='boolean'||abilityFeatCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись запасов умений черт требует включённых счётчиков черт');
+  if(typeof runeLoadoutWrites!=='boolean'||runeLoadoutWrites&&(!runeShaperCounterWrites||profileWriteFormat!==15))throw new AppError(422,'Запись рун требует счётчиков Ваятеля рун и формата записи 15');
   if(typeof runeShaperCounterWrites!=='boolean'||runeShaperCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись запасов применений Ваятеля рун требует включённых счётчиков черт');
   if(typeof planarFeatCounterWrites!=='boolean'||planarFeatCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись запасов планарных черт требует включённых счётчиков черт');
   if(typeof classAdvancement!=='boolean')throw new AppError(422,'Неверный режим повышения уровня');
@@ -183,6 +186,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     return projectSnapshot(project);
   }
   function requireCompatibleBiographyExport(current) {
+    if(current.characterSheet?.runeShaper)throw new AppError(409,'Руны требуют экспорт игры v17.');
     if(Object.keys(current.characterBiography).length)throw new AppError(409,'Текстовые блоки сохранены. Полная копия требует экспорт игры v17.');
   }
   function read() {
@@ -197,6 +201,10 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       readMulticlassGraph(db,context.character.id):null;
     verifyFeatCounters(advancement,classGraph,characterSheet,409);
     const classFeats=advancementFeats(advancement,classGraph);
+    const runeSource=runeShaperSource(advancement,classGraph);
+    const {ability=null,known=[],inscribed=[]}=characterSheet?.runeShaper??{};
+    const runeShaper=runeSource?{writable:runeLoadoutWrites,maximum:runeKnowledgeMaximum(characterSheet?.level),
+      ability,known,inscribed,hasInscriptions:Boolean(inscribed.length||characterSheet?.runeShaper?.spent.length),choices:runeChoices,counterIds:characterSheet?.counters.filter(isRuneCounter).map(row=>row.id)??[]}:null;
     const proficiencyFeatCounterIds=[...proficiencyCounterIds(classFeats)];
     const initiativeFeatCounterIds=featRecoveryCounterIds(classFeats,'initiative');
     const evidence={advancement,characterSheet,characterStats,spellbook};
@@ -213,6 +221,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       profileRuleWarnings:ProfileRules.warnings({stats:characterStats,sheet:characterSheet}),
       characterSheet, spellLearning, classSaveBenefits:classSaveBenefits(advancement),classCheckBenefits:classCheckBenefits(advancement),classSkills:advancement?.version===17?rogueSkillView(advancement.rogueSkills,{classId:advancement.classId,level:advancement.level,characterLevel:skillLevel,abilities:characterStats.abilities}):loreSkillView(advancement,characterStats,skillLevel),alwaysPreparedSpellIds:alwaysPreparedOrigins(advancement).map(o=>o.catalogId),unlimitedResources:unlimitedResourceViews(advancement),classGrantedSpellIds:[13,14,15].includes(advancement?.version)?[...new Set([...advancement.spells.map(o=>o.catalogId),...(advancement.version===14?invocationRequiredSpellIds(advancement):[]),...(advancement.version===15?advancement.lore.secrets?.spellIds||[]:[])])]:[11,12].includes(advancement?.version)?[advancement.subclass.bonusCantrip.catalogId]:[],
       ...(classFeats.length?{classFeats}:{}),
+      ...(runeShaper?{runeShaper}:{}),
       ...(proficiencyFeatCounterIds.length?{proficiencyFeatCounterIds}:{}),
       ...(multiclassProfile?{multiclassClassLabel:multiclassProfile.classes.every(row=>row.confirmed===1&&row.classId)&&
         multiclassProfile.classes.reduce((sum,row)=>sum+row.level,0)===characterSheet?.level
@@ -312,7 +321,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const advisory=ProfileRules.requiresV15({stats:current.characterStats,sheet:current.characterSheet}),chargeAdvisory=inventory.some(requiresChargeV15);
       if(withArt&&(advisory||chargeAdvisory))version=15;
       if((withArt||withMemory)&&current.state.coins)version=16;
-      const featCounters=current.classFeats?.some(hasFeatCounterBinding);
+      const featCounters=current.characterSheet?.runeShaper||current.classFeats?.some(hasFeatCounterBinding);
       if((withArt||withMemory||withMulticlass)&&(Object.keys(current.characterBiography).length||featCounters))version=17;
       if(version<17&&featCounters)throw new AppError(409,'Счётчики черт требуют экспорт v17');
       verifyFeatCounters(current.advancement,classGraph,current.characterSheet,409);
@@ -406,9 +415,10 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   }
   function restoreProfileFeatCounters(current,rest,mutationId) {
     const changes=featCounterRecovery(current,rest);
-    if(!changes.length)return;
+    const old=current.characterSheet,runes=endRuneInscriptions(old,rest);
+    if(!changes.length&&old===runes)return;
     const {characterId}=current.context;
-    const sheet=restCharacterSheet(current.characterSheet,changes);
+    const sheet=restCharacterSheet(runes,changes);
     saveCharacterSheet(db,{characterId,sheet},mutationId,characterId);
   }
   function update(request,confirmedProfileRest=false) {
@@ -802,7 +812,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
             ?applyNaturalRecovery(naturalRecovery,payload.naturalRecovery,payload.mutationId,recovery?.slots):null;
           const used=nature?{counterId:nature.counterId,after:nature.remainingAfter}:null;
           const featureChanges=[channelDivinity?.change,naturalRecovery?.change,used].filter(Boolean);
-          const sheet=restCharacterSheet(current.characterSheet,[...plan.changes,...(recovery?.slots??[]),
+          const sheet=restCharacterSheet(endRuneInscriptions(current.characterSheet,payload.rest),[...plan.changes,...(recovery?.slots??[]),
             ...(nature?.slots??[]),...featureChanges,...featCharges]);
           saveCharacterSheet(db,{characterId:id,sheet},payload.mutationId,id);
           if(recovery)writeArcaneRecovery(db,id,recovery);
@@ -963,11 +973,31 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         return change.state;
       },'class-advancement');
     },
+    configureRuneShaper:request=>{
+      const payload=validateRuneShaperCommand(request);
+      const hash=createHash('sha256').update(JSON.stringify({operation:'rune-shaper',payload})).digest('hex');
+      return mutate(payload,hash,'Выбор и начертание рун',()=>{
+        if(!runeLoadoutWrites)throw new AppError(403,'Запись рун временно недоступна');
+        const current=read(),id=current.context.characterId;
+        if(id!==payload.characterId)throw new AppError(409,'Выбран другой персонаж');
+        const graph=hasMulticlassProfile(db,id)?readMulticlassGraph(db,id):null;
+        const source=runeShaperSource(current.advancement,graph);
+        if(!current.characterSheet||!source)throw new AppError(409,'Нужна подтверждённая черта «Ваятель рун»');
+        const sheet=configureRuneShaper(current.characterSheet,source,payload);
+        verifyFeatCounters(current.advancement,graph,sheet,409);
+        saveCharacterSheet(db,{characterId:id,sheet},payload.mutationId,id);
+        return current.state;
+      },'rune-shaper');
+    },
     saveCharacterSheet:request=>{
       const payload=validateSheetCommand(request),hash=createHash('sha256').update(JSON.stringify({operation:'character-sheet',expectedRevision:request.expectedRevision,payload})).digest('hex');
       return mutate(request,hash,'Ручной класс и счётчики',()=>{
         const current=read(),id=current.context.characterId;
-        const sheet=recordFeatCounterMaximumOverrides(current,payload.sheet);
+        const previousRunes=current.characterSheet?.runeShaper;
+        if(payload.sheet?.runeShaper&&!isDeepStrictEqual(payload.sheet.runeShaper,previousRunes))
+          throw new AppError(409,'Изменяй руны в разделе «Ваятель рун»');
+        const edited=payload.sheet&&previousRunes?{...payload.sheet,runeShaper:previousRunes}:payload.sheet;
+        const sheet=recordFeatCounterMaximumOverrides(current,edited);
         const graph=hasMulticlassProfile(db,id)?readMulticlassGraph(db,id):null;
         verifyFeatCounters(current.advancement,graph,sheet,409);
         if(graph&&(!sheet||sheet.level!==current.characterSheet?.level&&!isEditableMulticlassBaseline(graph))) {
@@ -1110,6 +1140,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const hash = createHash('sha256').update(JSON.stringify({ operation: 'import-active', expectedRevision: request.expectedRevision, payload,...(withArt?{personalArt:request.file.personalArt}:{}),...(withMemory?{memory}:{}),...(classGraph?{classGraph}:{}) })).digest('hex');
       return mutate(request, hash, withMemory?'Импорт игры с картотекой':'Импорт игры с инвентарём', () => {
         if(!featWrites&&(payload.advancement?.events.some(event=>event.feat)||classGraph?.feats.length))throw new AppError(403,'Перенос черт пока не включён');
+        if(payload.characterSheet?.runeShaper&&!runeLoadoutWrites)throw new AppError(403,'Перенос рун временно недоступен');
         const ledger=classGraph?.legacyLedger??payload.advancement;
         verifyFeatCounters(ledger,classGraph,payload.characterSheet);
         const bindings=boundFeatOrigins(ledger,classGraph);

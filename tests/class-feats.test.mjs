@@ -339,6 +339,64 @@ test('Rune Shaper projects known runes and tracks Comprehend Languages through r
     /SKAZ_RUNE_SHAPER_COUNTER_WRITES/u);
 });
 
+test('Rune Shaper keeps confirmed inscriptions and spent balances separate from known spells',t=>{
+  const options={classAdvancement:true,featWrites:true,featCounterWrites:true,runeShaperCounterWrites:true,runeLoadoutWrites:true};
+  const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
+  t.after(()=>{store.close();receiver.close();});
+  prepare(store);
+  const selection={ability:'wis',known:['dragon','cloud'],inscribed:['dragon','cloud']};
+  assert.throws(()=>store.configureRuneShaper({...header(store),...selection}),{status:409});
+  store.catalog.installBundled({version:store.catalog.previewBundled().version});
+  store.catalog.importEntries(readPack('legacy-2014-bigby-feats.json'),{apply:true,withBundledLinks:true});
+  const catalogId='legacy:2014:mechanic:feat-rune-shaper';
+  store.advanceCharacter(advancement(store,{feat:{catalogId,agreedWithGm:true}}));
+  const before=store.read();
+  const configure=(v,changes)=>v.configureRuneShaper({...header(v),...selection,...changes});
+  const counter=(v,rune)=>v.read().characterSheet.counters.find(row=>row.id.startsWith('rune-shaper-inscribed-'+rune+'-'));
+  assert.throws(()=>configure(store,{inscribed:['frost']}),{status:422});
+  assert.throws(()=>configure(store,{known:['cloud','cloud']}),{status:422});
+  assert.throws(()=>store.configureRuneShaper({...header(store),characterId:'foreign-hero',...selection}),{status:409});
+  assert.throws(()=>store.configureRuneShaper({...header(store),expectedRevision:0,...selection}),{status:409});
+  const saved=configure(store);
+  assert.equal(saved.runeShaper.maximum,1);
+  assert.deepEqual(saved.runeShaper.known,['cloud','dragon']);
+  assert.deepEqual(saved.runeShaper.choices.find(row=>row.id==='dragon').spellId,'phb:2014:spell:chromatic-orb');
+  const cloud=counter(store,'cloud'),dragon=counter(store,'dragon');
+  const spend={mutationId:randomUUID(),expectedRevision:saved.revision,context:saved.context,
+    resource:{kind:'counter',counterId:cloud.id},before:1,maximum:1,delta:-1};
+  store.changeResource(spend);
+  assert.equal(store.changeResource(spend).replayed,true);
+  assert.equal(counter(store,'cloud').current,0);
+  assert.equal(counter(store,'dragon').current,1);
+  const raised=store.advanceCharacter(advancement(store));
+  assert.equal(raised.characterSheet.level,7);
+  assert.deepEqual(raised.runeShaper.inscribed,['cloud','dragon']);
+  assert.equal(counter(store,'cloud').current,0);
+  configure(store,{known:['dragon'],inscribed:['dragon']});
+  assert.equal(counter(store,'cloud'),undefined);
+  assert.deepEqual(store.read().characterSheet.runeShaper.spent,['cloud']);
+  assert.throws(()=>store.exportActive(16),{status:409});
+  const file=store.exportActive(17);
+  const loaded=receiver.importActive({mutationId:randomUUID(),expectedRevision:receiver.read().revision,
+    destination:'new-campaign',file});
+  const {runeShaper,...ordinarySheet}=loaded.characterSheet;
+  receiver.saveCharacterSheet({...header(receiver),sheet:ordinarySheet});
+  assert.deepEqual(receiver.read().characterSheet.runeShaper,runeShaper);
+  configure(receiver);
+  assert.equal(counter(receiver,'cloud').current,0);
+  assert.equal(counter(receiver,'dragon').id,dragon.id);
+  assert.throws(()=>receiver.saveCharacterSheet({...header(receiver),sheet:{...receiver.read().characterSheet,
+    counters:receiver.read().characterSheet.counters.filter(row=>row.id!==dragon.id)}}),{status:409});
+  const rest={...receiver.read().state,hp:loaded.state.maxHp,tempHp:0,concentration:null};
+  receiver.restProfile({...header(receiver),label:'Длительный отдых',state:rest});
+  assert.equal(counter(receiver,'cloud'),undefined);
+  assert.deepEqual(receiver.read().characterSheet.runeShaper,{ability:'wis',known:['cloud','dragon'],inscribed:[],spent:[]});
+  configure(receiver);
+  assert.equal(counter(receiver,'cloud').current,1);
+  assert.deepEqual(receiver.read().spellbook,before.spellbook);
+  assert.deepEqual(receiver.read().state.slots,before.state.slots);
+});
+
 test('feat ability counters preserve different dice sources and their own rest rules',t=>{
   const options={classAdvancement:true,featWrites:true,featCounterWrites:true,abilityFeatCounterWrites:true};
   const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
