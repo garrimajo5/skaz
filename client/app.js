@@ -221,6 +221,29 @@ function magicResources(){
    <button type="button" id="edit-sheet-magic">Настроить</button></div>
   <div id="magic-slot-balances">${content}</div></section>`;
 }
+function featSpellAbilityOptions(selected) {
+ const abilities={int:'Интеллект',wis:'Мудрость',cha:'Харизма'};
+ return '<option value="">Не указана</option>'+Object.entries(abilities).map(([id,name])=>
+  `<option value="${id}" ${selected===id?'selected':''}>${name}</option>`).join('');
+}
+function bindFeatSpellSettings(form,onSave) {
+ const error=form.querySelector('[role=alert]');
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const button=form.querySelector('button[type=submit]');
+  if(button.disabled)return;
+  const values=new FormData(form);
+  button.disabled=true;
+  error.textContent='';
+  try {
+   await onSave(values);
+   if(form.isConnected)closeModal();
+  } catch(failure) {
+   error.textContent=failure.message;
+   button.disabled=false;
+  }
+ });
+}
 function runeShaperPanel() {
  const runes=SkazStorage.runeShaper?.();
  if(!runes)return '';
@@ -239,7 +262,6 @@ function runeShaperPanel() {
 function editRuneShaper(trigger) {
  const runes=SkazStorage.runeShaper?.(),key=SkazStorage.snapshotKey();
  if(!runes?.writable||!SkazStorage.can('character'))return;
- const abilities={int:'Интеллект',wis:'Мудрость',cha:'Харизма'};
  const known=new Set(runes.known),inscribed=new Set(runes.inscribed);
  const rows=runes.choices.map(({id,name,spellName})=>`<fieldset class="rune-choice" data-rune-choice="${esc(id)}">
   <legend>${esc(name)} · ${esc(spellName)}</legend>
@@ -248,15 +270,13 @@ function editRuneShaper(trigger) {
     ${known.has(id)?'':'disabled'}> Начертана</label></fieldset>`).join('');
  modal(`<h2>Настроить руны</h2><form id="rune-shaper-form">
   <label for="rune-shaper-ability">Характеристика заклинаний рун</label>
-  <select id="rune-shaper-ability" name="ability"><option value="">Не указана</option>
-   ${Object.entries(abilities).map(([id,name])=>`<option value="${id}" ${runes.ability===id?'selected':''}>${name}</option>`).join('')}
-  </select>
+  <select id="rune-shaper-ability" name="ability">${featSpellAbilityOptions(runes.ability)}</select>
   <p>Отмечай «Начертана», когда руна нанесена на немагический предмет. Подтверждённый длительный отдых снимает начертания.</p>
   <p id="rune-shaper-count" role="status"></p><div class="rune-choices">${rows}</div>
   <p id="rune-shaper-error" role="alert"></p>
   <div class="dialog-actions"><button class="primary" type="submit">Сохранить руны</button></div>
  </form>`,{focusReturn:trigger});
- const form=$('#rune-shaper-form'),warning=$('#rune-shaper-count'),error=$('#rune-shaper-error');
+ const form=$('#rune-shaper-form'),warning=$('#rune-shaper-count');
  const choices=()=>new FormData(form);
  function updateWarning() {
   const count=choices().getAll('known').length;
@@ -270,27 +290,65 @@ function editRuneShaper(trigger) {
   if(mark.disabled)mark.checked=false;
   updateWarning();
  });
- form.addEventListener('submit',async event=>{
-  event.preventDefault();
-  const button=form.querySelector('button[type=submit]');
-  if(button.disabled)return;
-  const values=choices();
-  const selection={ability:values.get('ability')||null,known:values.getAll('known'),inscribed:values.getAll('inscribed')};
-  button.disabled=true;
-  error.textContent='';
-  try {
-   await SkazStorage.saveRuneShaper(selection,key);
-   if(form.isConnected)closeModal();
-  } catch(failure) {
-   error.textContent=failure.message;
-   button.disabled=false;
-  }
+ bindFeatSpellSettings(form,values=>SkazStorage.saveRuneShaper({
+  ability:values.get('ability')||null,known:values.getAll('known'),inscribed:values.getAll('inscribed'),
+ },key));
+ updateWarning();
+}
+function highSorceryPanel() {
+ const selection=SkazStorage.highSorcery?.();
+ if(!selection)return '';
+ const moon=selection.moons.find(row=>row.id===selection.moon);
+ const outside=new Set(selection.outsideMoon),options=selection.moons.flatMap(row=>row.spells);
+ const entries=selection.spells.map(id=>options.find(spell=>spell.id===id)).filter(Boolean);
+ return `<section class="panel magic-high-sorcery" aria-labelledby="magic-high-sorcery-title">
+  <div class="panel-title"><h2 id="magic-high-sorcery-title">Высшее волшебство</h2>
+  ${selection.writable&&SkazStorage.can('character')?'<button type="button" id="edit-high-sorcery">Настроить заклинания</button>':''}</div>
+  <p>${moon?esc(moon.name):'Луна не указана'} · применения после длительного отдыха</p>
+  ${entries.length?'<ul>'+entries.map(spell=>`<li>
+   <button type="button" class="feat-spell-reference" data-high-sorcery-spell="${esc(spell.id)}">${esc(spell.name)}</button>
+   ${outside.has(spell.id)?'<strong>Вне списка луны'+(selection.agreedWithGm?' · согласовано с мастером':'')+'</strong>':''}</li>`).join('')+'</ul>':'<p>Заклинания пока не выбраны.</p>'}
+ </section>`;
+}
+function editHighSorcery(trigger) {
+ const selection=SkazStorage.highSorcery?.(),key=SkazStorage.snapshotKey();
+ if(!selection?.writable||!SkazStorage.can('character'))return;
+ const fields=['first','second'];
+ const spellOptions=chosen=>'<option value="">Не выбрано</option>'+selection.moons.map(moon=>
+  `<optgroup label="${esc(moon.name)}">${moon.spells.map(spell=>`<option value="${esc(spell.id)}"
+  ${spell.id===chosen?'selected':''}>${esc(spell.name)}</option>`).join('')}</optgroup>`).join('');
+ modal(`<h2>Заклинания Высшего волшебства</h2><form id="high-sorcery-form">
+  <div class="entity-fields"><label>Луна<select name="moon"><option value="">Не указана</option>
+   ${selection.moons.map(moon=>`<option value="${esc(moon.id)}" ${selection.moon===moon.id?'selected':''}>${esc(moon.name)}</option>`).join('')}
+  </select></label>
+  <label>Характеристика<select name="ability">${featSpellAbilityOptions(selection.ability)}</select></label>
+  ${fields.map((name,index)=>`<label>${index===0?'Первое':'Второе'} заклинание<select name="${name}">${spellOptions(selection.spells[index])}</select></label>`).join('')}
+  <label class="high-sorcery-agreement"><input type="checkbox" name="agreedWithGm" ${selection.agreedWithGm?'checked':''}> Согласовано с мастером</label></div>
+  <p id="high-sorcery-warning" role="status"></p>
+  <p role="alert"></p><div class="dialog-actions"><button class="primary" type="submit">Сохранить выбор</button></div>
+ </form>`,{focusReturn:trigger});
+ const form=$('#high-sorcery-form'),warning=$('#high-sorcery-warning');
+ function updateWarning() {
+  const {moon,first,second}=form.elements;
+  const allowed=selection.moons.find(row=>row.id===moon.value)?.spells;
+  const outside=allowed&&[first.value,second.value].some(id=>id&&!allowed.some(spell=>spell.id===id));
+  warning.textContent=first.value&&first.value===second.value?'Выбери разные заклинания.':
+   outside?'В выборе есть заклинания вне списка этой луны.':
+   'Каждое выбранное заклинание даёт одно применение без ячейки до длительного отдыха.';
+ }
+ form.addEventListener('change',event=>{
+  if(['moon',...fields].includes(event.target.name))form.elements.agreedWithGm.checked=false;
+  updateWarning();
  });
+ bindFeatSpellSettings(form,values=>SkazStorage.saveHighSorcery({
+  moon:values.get('moon')||null,ability:values.get('ability')||null,
+  spells:fields.map(name=>values.get(name)||null),agreedWithGm:values.has('agreedWithGm'),
+ },key));
  updateWarning();
 }
 function spellsPage(){
  if(location.protocol==='file:')return magicResources()+demoSpellsPage();
- const content=magicResources()+runeShaperPanel()+SkazSpellbook.view()+`<details class="demo-section"><summary>Демонстрационные заклинания и ячейки барда 5 уровня</summary>${demoSpellsPage({showHeading:false})}</details>`;
+ const content=magicResources()+runeShaperPanel()+highSorceryPanel()+SkazSpellbook.view()+`<details class="demo-section"><summary>Демонстрационные заклинания и ячейки барда 5 уровня</summary>${demoSpellsPage({showHeading:false})}</details>`;
  return renderPreparation({title:'Магия',actions:spellbookActions(),content});
 }
 function updateSpellbookResources(screen,settled){
@@ -1800,13 +1858,24 @@ document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b
  }
  if(b.dataset.themeChoice){state.theme=b.dataset.themeChoice;save();render();return}if(b.dataset.spell){openSpell(b.dataset.spell);return}if(b.dataset.accept){acceptEvent(b.dataset.accept);return}if(b.dataset.dismiss){change('Событие пропущено',()=>state.dismissed.push(b.dataset.dismiss));return}if(b.dataset.editEvent){const id=b.dataset.editEvent;if(id==='quest'){modal('<div class="overline">РЕДАКТИРОВАНИЕ ЗАЦЕПКИ</div><h2>Уточнить услышанное</h2><label for="event-text">Текст зацепки</label><textarea id="event-text">Картограф не вернулся с маяка</textarea><div class="dialog-actions"><button class="primary" id="save-event">Сохранить в журнал</button></div>');$('#save-event').onclick=()=>{const text=$('#event-text').value.trim();if(!text)return;if(!canChange())return;closeModal();change('Уточнённая зацепка сохранена',()=>{state.accepted.push(id);state.eventEdits.quest=text;log(text,events.find(e=>e.id==='quest').source,'Зацепка')})}}else{modal(`<h2>Уточнить ${id==='gold'?'награду':'урон'}</h2><label for="event-value">Количество</label><input id="event-value" type="number" min="0" max="9999" value="${id==='gold'?25:7}"><div class="dialog-actions"><button class="primary" id="save-event">Подтвердить</button></div>`);$('#save-event').onclick=()=>{let n=Number($('#event-value').value);if(!Number.isInteger(n)||n<0||n>9999){toast('Укажи целое число от 0 до 9999');return}if(!canChange())return;closeModal();acceptEvent(id,n)}}return}if(b.dataset.place){place=b.dataset.place;go('map');return}if(b.dataset.mapPlace){place=b.dataset.mapPlace;render();return}if(b.classList.contains('dialog-close')){closeModal();return}if(b.dataset.roll){const r=1+Math.floor(Math.random()*20);modal(`<div class="overline">БРОСОК АТАКИ · РАПИРА</div><h2>${r+5} <span style="font-size:16px;color:var(--muted)">= ${r} + 5</span></h2><p>Демо-бросок к20. ${r===20?'Натуральная 20!':r===1?'Натуральная 1.':'Сравни результат с КД цели.'} Урон и попадание подтверждает мастер.</p>`);return}
 if(b.id==='edit-rune-shaper'){editRuneShaper(b);return;}
+if(b.id==='edit-high-sorcery'){editHighSorcery(b);return;}
+if(b.dataset.highSorcerySpell&&page==='spells'){
+ const id=b.dataset.highSorcerySpell;
+ if(!SkazStorage.highSorcery?.()?.spells.includes(id))return;
+ const context=SkazStorage.contextKey();
+ const valid=()=>page==='spells'&&b.isConnected&&context===SkazStorage.contextKey();
+ void SkazCatalog.openReference(id,closeModal,valid,{spellReference:{backLabel:'К Высшему волшебству',
+  error:'Не удалось открыть описание. Вернись к выбору заклинаний и попробуй ещё раз.'},focusReturn:b});
+ return;
+}
 if(b.dataset.runeSpell&&page==='spells'){
  const runes=SkazStorage.runeShaper?.(),id=b.dataset.runeSpell;
  const rune=runes?.known.includes(id)?runes.choices.find(row=>row.id===id):null;
  if(!rune)return;
  const context=SkazStorage.contextKey();
  const valid=()=>page==='spells'&&b.isConnected&&context===SkazStorage.contextKey();
- void SkazCatalog.openReference(rune.spellId,closeModal,valid,{runeSpell:true,focusReturn:b});
+ void SkazCatalog.openReference(rune.spellId,closeModal,valid,{spellReference:{backLabel:'К рунам',
+  error:'Не удалось открыть описание. Вернись к рунам и попробуй ещё раз.'},focusReturn:b});
  return;
 }
 if(b.dataset?.editConditions!==undefined){editConditions(b);return;}switch(b.id){case'quick-conditions':editConditions(b);break;case'hero-checks':SkazCharacterSheet.checks();break;case'play-note':case'quick-note':quickNote();break;case'quick-end-concentration':endConcentration(b.dataset.concentration,b.dataset.snapshot);break;case'edit-profile':editProfile();break;case'add-note':addNote();break;case'map-note':addNote(true);break;case'pause':paused=!paused;render();break;case'restore-events':change('Пропущенные события возвращены',()=>{state.dismissed=[]});break;case'inspire':if(SkazStorage.sheet?.()){toast('Счётчики своего класса изменяются вручную');break;}if(state.inspiration>0)change('Вдохновение передано союзнику',()=>{state.inspiration--;log('Бардовское вдохновение','Союзник получает к8; осталось '+state.inspiration+'/4','Способность')});break;case'rest':restDialog(b);break;case'export-journal':{const text=['СКАЗ · '+SkazStorage.sessionTitle(),SkazStorage.sessionDate(),state.profile.campaign,'',...state.journal.map(e=>`${e.time} · ${e.title}\n${e.text}`),'Личные заметки персонажа (между сессиями)',...state.notes.map(e=>`${e.time} · ${e.title}\n${e.text}`)].join('\n\n');const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='skaz-journal.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Журнал подготовлен для скачивания');break}case'about-library':case'about':SkazStorage.settings();break;}});

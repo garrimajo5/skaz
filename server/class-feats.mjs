@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { reviewedFeatReferences } from './catalog.mjs';
+import {highSorceryFeatId,isHighSorceryCounter,verifyHighSorcery} from './high-sorcery.mjs';
 import {runeShaperId,verifyRuneShaper} from './rune-shaper.mjs';
 import { AppError } from './state.mjs';
 import ProfileRules from '../client/profile-rules.js';
@@ -456,7 +457,9 @@ export function hasFeatCounterRest(classFeats,rest) {
 
 export function featCounterRecovery(snapshot,rest) {
   const counters=new Map(snapshot.characterSheet?.counters.map(row=>[row.id,row]));
-  return featRecoveryCounterIds(snapshot.classFeats??[],rest).flatMap(counterId=>{
+  const ids=featRecoveryCounterIds(snapshot.classFeats??[],rest);
+  if(rest==='long-rest')ids.push(...(snapshot.characterSheet?.counters.filter(isHighSorceryCounter).map(row=>row.id)??[]));
+  return ids.flatMap(counterId=>{
     const counter=counters.get(counterId);
     // Preserve the player's maximum, and skip unknown or above-limit balances.
     if(!ProfileRules.counterNeedsRecovery(counter))return [];
@@ -475,10 +478,10 @@ export function boundFeatOrigins(ledger,graph) {
   ];
 }
 
-export function runeShaperSource(ledger,graph) {
-  const legacy=ledger?.events.find(row=>row.feat?.catalogId===runeShaperId);
+export function featSourceEvent(ledger,graph,catalogId) {
+  const legacy=ledger?.events.find(row=>row.feat?.catalogId===catalogId);
   if(legacy)return legacy.mutationId;
-  return graph?.feats.find(row=>row.origin.catalogId===runeShaperId)?.eventKey??null;
+  return graph?.feats.find(row=>row.origin.catalogId===catalogId)?.eventKey??null;
 }
 
 export function verifyFeatCounters(ledger,graph,sheet,status=422,{legacyOnly=false}={}) {
@@ -500,7 +503,10 @@ export function verifyFeatCounters(ledger,graph,sheet,status=422,{legacyOnly=fal
       if(rule.maximum===proficiencyBasis)manualMaxima.delete(counterId);
     }
   }
-  if(!legacyOnly)verifyRuneShaper(sheet,runeShaperSource(ledger,graph),ownedIds,status);
+  if(!legacyOnly){
+    verifyRuneShaper(sheet,featSourceEvent(ledger,graph,runeShaperId),ownedIds,status);
+    verifyHighSorcery(sheet,featSourceEvent(ledger,graph,highSorceryFeatId),ownedIds,status);
+  }
   if(manualMaxima.size)fail(status,'Ручной максимум должен принадлежать счётчику черты с расчётом по мастерству.');
 }
 
