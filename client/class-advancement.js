@@ -150,6 +150,7 @@ el('p','Подтверждается прежний покровитель Ис�
   'metamagic-adept-points':'Единицы чародейства · только Метамагия',
   'orcish-fury-hit':'Орочье буйство · при попадании',
   'strixhaven-mascot-swap':'Обмен местами с талисманом без ячейки',
+  'rune-shaper-comprehend-languages':'Понимание языков',
  };
  const featRecoveryLabels={
   'short-rest':'короткого отдыха',
@@ -171,8 +172,15 @@ el('p','Подтверждается прежний покровитель Ис�
    return [name+' · запас '+maximum+'. Восстановление после '+recovery+'.'];
   });
  }
- function renderFeatNotices(parent,{requirement,warnings=[]}){
+ function runeKnowledgeSummary(maximum){
+  if(Number.isSafeInteger(maximum))return 'Известных рун по мастерству: '+maximum+'.';
+  if(maximum===null)return 'Укажи общий уровень, чтобы рассчитать число известных рун.';
+  return '';
+ }
+ function renderFeatNotices(parent,{requirement,warnings=[],runeKnowledgeMaximum}){
   if(typeof requirement==='string'&&requirement)el('p',requirement,parent).className='notice';
+  const knowledge=runeKnowledgeSummary(runeKnowledgeMaximum);
+  if(knowledge)el('p',knowledge,parent).className='small';
   for(const warning of warnings)el('p',warning,parent).className='notice';
  }
  function refreshFeatOptions(picker,status,options,query,selected=picker.value){
@@ -326,7 +334,7 @@ el('p','Подтверждается прежний покровитель Ис�
    const reference=data.featOptions?.find(option=>option.id===requested.catalogId);
    if(!reference||result.feat.catalogId!==requested.catalogId)return false;
    return {name:reference.name.ru, requirement:reference.requirement, warnings:reference.warnings,
-    chargeRules:reference.chargeRules, agreement:requested.agreedWithGm};
+    chargeRules:reference.chargeRules,runeKnowledgeMaximum:reference.runeKnowledgeMaximum,agreement:requested.agreedWithGm};
   }
   return result.feat.name===requested.name?{name:requested.name,warnings:[],agreement:requested.agreedWithGm}:false;
  }
@@ -1012,5 +1020,5 @@ el('p','Подтверждается прежний покровитель Ис�
   destroy(){closed=true;epoch++;pending=null;writeUnconfirmed=false;root.replaceChildren();}
  };
  }
- return {mount,classMismatchNotice,setButtonWaiting,refreshFeatOptions,featChargeSummaries};
+ return {mount,classMismatchNotice,setButtonWaiting,refreshFeatOptions,featChargeSummaries,runeKnowledgeSummary};
 })();

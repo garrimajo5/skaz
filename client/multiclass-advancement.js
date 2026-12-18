@@ -41,6 +41,8 @@ const SkazMulticlassAdvancement=(()=>{
  function showFeatRules(parent,reference){
   if(!reference)return;
   for(const line of SkazClassAdvancement.featChargeSummaries(reference.chargeRules))el(parent,'p',line).className='small';
+  const knowledge=SkazClassAdvancement.runeKnowledgeSummary(reference.runeKnowledgeMaximum);
+  if(knowledge)el(parent,'p',knowledge).className='small';
   if(reference.requirement)el(parent,'p',reference.requirement);
   const codes=(reference.warnings??[]).map(({code})=>code);
   for(const code of codes){

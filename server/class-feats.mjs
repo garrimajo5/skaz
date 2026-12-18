@@ -174,7 +174,13 @@ const abilityFeatCounters = [
     {resourceId:'strixhaven-mascot-swap',name:'Обмен местами с талисманом · без ячейки',maximum:1},
   ]],
 ];
+const runeShaperId = featId('rune-shaper');
+const runeShaperCounters = [[runeShaperId,[
+  {resourceId:'rune-shaper-comprehend-languages',name:'Понимание языков · Ваятель рун',
+    maximum:1,spellId:'srd51:2014:spell:comprehend-languages'},
+]]];
 const featCounterDefinitions = [
+  ['advancementRuneShaperCounterWritesEnabled',runeShaperCounters],
   ['advancementDragonlanceMagicCounterWritesEnabled',dragonlanceMagicCounters],
   ['advancementSpellFeatCounterWritesEnabled',spellFeatCounters],
   ['advancementAbilityFeatCounterWritesEnabled',abilityFeatCounters],
@@ -508,6 +514,11 @@ export function isFeatAbilityBelowPrerequisite(catalogId,abilities) {
     Number.isSafeInteger(abilities?.[id])&&abilities[id]<prerequisite.minimum);
 }
 
+export function runeKnowledgeMaximum(level) {
+  const proficiency=ProfileRules.proficiency(level);
+  return proficiency===null?null:Math.floor(proficiency/2);
+}
+
 function projectFeatOptions(current, lookup, characterLevelAfter) {
   const loggedIds = new Set((current.classFeats??advancementFeats(current.advancement)).map(feat => feat.catalogId));
   return reviewedFeatReferences().filter(reference => hasCheckedEntry(reference, lookup))
@@ -537,7 +548,8 @@ function projectFeatOptions(current, lookup, characterLevelAfter) {
       }
       return { id: entry.id, name: entry.name, text: entry.text, source: entry.source,
         referenceVersion: referenceVersion(entry), warnings, ...(requirement ? { requirement } : {}),
-        ...(chargeRules ? { chargeRules } : {}) };
+        ...(chargeRules ? { chargeRules } : {}),
+        ...(entry.id===runeShaperId?{runeKnowledgeMaximum:runeKnowledgeMaximum(characterLevelAfter)}:{}) };
   });
 }
 
@@ -559,6 +571,7 @@ export function advancementFeatOptions(current,lookup,characterLevelAfter) {
 }
 
 export function multiclassFeatOptions(current,lookup,characterLevelAfter) {
-  return projectFeatOptions(current,lookup,characterLevelAfter).map(({id,name,requirement,warnings,chargeRules})=>
-    ({id,name,warnings,...(requirement?{requirement}:{}),...(chargeRules?{chargeRules}:{})}));
+  return projectFeatOptions(current,lookup,characterLevelAfter).map(({id,name,requirement,warnings,chargeRules,runeKnowledgeMaximum})=>
+    ({id,name,warnings,...(requirement?{requirement}:{}),...(chargeRules?{chargeRules}:{}),
+      ...(runeKnowledgeMaximum!==undefined?{runeKnowledgeMaximum}:{})}));
 }
