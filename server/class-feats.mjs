@@ -101,9 +101,21 @@ const telepathicFeatId = featId('telepathic');
 const chromaticDragonFeatId = featId('gift-of-chromatic-dragon');
 const gemDragonFeatId = featId('gift-of-gem-dragon');
 const metallicDragonFeatId = featId('gift-of-metallic-dragon');
+const agentOfOrderId = featId('agent-of-order');
+const balefulScionId = featId('baleful-scion');
+const righteousHeritorId = featId('righteous-heritor');
 const proficiencyBasis = 'proficiency-bonus';
 const featMaximum = (maximum,level) => maximum===proficiencyBasis ? ProfileRules.proficiency(level) : maximum;
 const featChargeRules = new Map([
+  [agentOfOrderId, [
+    {resourceId:'stasis-strike', maximum:proficiencyBasis, recovery:['long-rest']},
+  ]],
+  [balefulScionId, [
+    {resourceId:'grasp-of-avarice', maximum:proficiencyBasis, recovery:['long-rest']},
+  ]],
+  [righteousHeritorId, [
+    {resourceId:'soothe-pain', maximum:proficiencyBasis, recovery:['long-rest']},
+  ]],
   [luckyFeatId, [
     {resourceId:'luck-points', maximum:3, recovery:['long-rest']},
   ]],
@@ -145,6 +157,15 @@ const featChargeRules = new Map([
   ]],
 ]);
 const managedFeatCounters = new Map([
+  [agentOfOrderId, {writeFlag:'advancementPlanarFeatCounterWritesEnabled',counters:{
+    'stasis-strike':{prefix:'feat-stasis-strike-',name:'Стазисный удар'},
+  }}],
+  [balefulScionId, {writeFlag:'advancementPlanarFeatCounterWritesEnabled',counters:{
+    'grasp-of-avarice':{prefix:'feat-grasp-of-avarice-',name:'Хватка Алчности'},
+  }}],
+  [righteousHeritorId, {writeFlag:'advancementPlanarFeatCounterWritesEnabled',counters:{
+    'soothe-pain':{prefix:'feat-soothe-pain-',name:'Успокоить боль'},
+  }}],
   [drowHighMagicFeatId, {writeFlag:'advancementAncestryMagicCounterWritesEnabled',counters:{
     'drow-levitate':{prefix:'feat-drow-levitate-',name:'Левитация · без ячейки'},
     'drow-dispel-magic':{prefix:'feat-drow-dispel-magic-',name:'Рассеивание магии · без ячейки'},

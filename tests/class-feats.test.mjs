@@ -301,6 +301,53 @@ test('Telepathic tracks one slot-free use separately from a recorded spell and f
     /SKAZ_TELEPATHIC_COUNTER_WRITES/u);
 });
 
+test('Planescape feat uses scale with total proficiency and recover only on a long rest',t=>{
+  const options={classAdvancement:true,featWrites:true,featCounterWrites:true,planarFeatCounterWrites:true};
+  const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
+  t.after(()=>{store.close();receiver.close();});
+  prepare(store);
+  store.catalog.importEntries(readPack('legacy-2014-planar-feats.json'),{apply:true,withBundledLinks:true});
+  const manual={id:'manual-stasis',name:'Стазисный удар',current:1,max:2};
+  store.saveCharacterSheet({...header(store),sheet:{...store.read().characterSheet,counters:[manual]}});
+  const before=store.read();
+  const choice=name=>({feat:{catalogId:'legacy:2014:mechanic:feat-'+name,agreedWithGm:true}});
+  const acquire=name=>{
+    const selected=choice(name);
+    const command=advancement(store,selected);
+    const result=store.advanceCharacter(command);
+    assert.equal(store.advanceCharacter(command).replayed,true);
+    return result.classFeats.find(feat=>feat.catalogId===selected.feat.catalogId).chargeCounterId;
+  };
+  const order=acquire('agent-of-order');
+  store.advanceCharacter(advancement(store));
+  const avarice=acquire('baleful-scion');
+  for(let level=9;level<=11;level++)store.advanceCharacter(advancement(store));
+  const pain=acquire('righteous-heritor');
+  const ids=[order,avarice,pain];
+  const find=(view,id)=>view.read().characterSheet.counters.find(counter=>counter.id===id);
+  const balances=view=>ids.map(id=>[find(view,id).current,find(view,id).max]);
+  assert.equal(new Set(ids).size,3);
+  assert.equal(find(store,order).name,manual.name+' · 2');
+  assert.deepEqual(store.read().proficiencyFeatCounterIds,ids);
+  assert.deepEqual(balances(store),[[4,4],[4,4],[4,4]]);
+  for(const counterId of ids)store.changeCharacterCounter({...header(store),counterId,delta:-1});
+  store.advanceCharacter(advancement(store));
+  assert.deepEqual(balances(store),[[4,5],[4,5],[4,5]]);
+  assert.throws(()=>store.shortRestProfile(header(store)),{status:409});
+  assert.deepEqual(balances(store),[[4,5],[4,5],[4,5]]);
+  assert.deepEqual(store.read().state.slots,before.state.slots);
+  assert.deepEqual(store.read().spellbook,before.spellbook);
+  const file=store.exportActive(17);
+  const saved=receiver.importActive({mutationId:randomUUID(),expectedRevision:receiver.read().revision,destination:'new-campaign',file});
+  assert.deepEqual(balances(receiver),[[4,5],[4,5],[4,5]]);
+  receiver.restProfile({...header(receiver),label:'Длительный отдых',state:{...saved.state,
+    hp:saved.state.maxHp,tempHp:0,concentration:null}});
+  assert.deepEqual(balances(receiver),[[5,5],[5,5],[5,5]]);
+  assert.deepEqual(find(receiver,manual.id),manual);
+  assert.throws(()=>startupOptions({database:':memory:',classAdvancement:'1',featWrites:'1',planarFeatCounterWrites:'1'}),
+    /SKAZ_PLANAR_FEAT_COUNTER_WRITES/u);
+});
+
 test('ancestry magic tracks fixed free uses independently across both rests and preserves the prepared book',t=>{
   const options={classAdvancement:true,featWrites:true,featCounterWrites:true,ancestryMagicCounterWrites:true};
   const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
