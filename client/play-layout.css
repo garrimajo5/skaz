@@ -2063,3 +2063,14 @@ body[data-page="play"] .play-layout { display: block; }
   white-space: normal;
   overflow-wrap: anywhere;
 }
+
+@media (forced-colors: active) {
+  #quick-state .quick-resources .tracker-mark {
+    forced-color-adjust: none;
+    border-color: ButtonText;
+  }
+  #quick-state .quick-resources .tracker-mark.available { background-color: ButtonText; }
+  #quick-state .quick-resources .resource-group:has(.tracker-mark) .tracker-balance {
+    display: inline;
+  }
+}
