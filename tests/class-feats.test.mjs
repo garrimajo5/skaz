@@ -301,6 +301,69 @@ test('Telepathic tracks one slot-free use separately from a recorded spell and f
     /SKAZ_TELEPATHIC_COUNTER_WRITES/u);
 });
 
+test('Bigby feat counters retain individual spent uses through proficiency, rest and transfer',t=>{
+  const options={classAdvancement:true,featWrites:true,featCounterWrites:true,bigbyCounterWrites:true};
+  const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
+  t.after(()=>{store.close();receiver.close();});
+  prepare(store);
+  store.catalog.importEntries(readPack('legacy-2014-bigby-feats.json'),{apply:true,withBundledLinks:true});
+  const manual={id:'manual-stone',name:'Бросок камня',current:1,max:2};
+  store.saveCharacterSheet({...header(store),sheet:{...store.read().characterSheet,level:3,counters:[manual]}});
+  const before=store.read();
+  const optionsById=()=>new Map(multiclassFeatOptions(store.read(),lookup(store),17).map(row=>[row.id,row]));
+  const initialOptions=optionsById();
+  const cases=[
+    [4,'strike-of-the-giants','giant-strike',2],
+    [6,'guile-of-the-cloud-giant','giant-cloud-escape',3],
+    [8,'ember-of-the-fire-giant','giant-searing-ignition',3],
+    [12,'fury-of-the-frost-giant','giant-frigid-retaliation',4],
+    [14,'keenness-of-the-stone-giant','giant-stone-throw',5],
+    [16,'soul-of-the-storm-giant','giant-maelstrom-aura',5],
+  ];
+  const ids=[];
+  const find=(view,id)=>view.read().characterSheet.counters.find(counter=>counter.id===id);
+  const balances=view=>ids.map(id=>[find(view,id).current,find(view,id).max]);
+  for(const [level,slug,resourceId,maximum] of cases){
+    const catalogId='legacy:2014:mechanic:feat-'+slug;
+    const option=initialOptions.get(catalogId);
+    assert.match(option.requirement,/^Требование:/u);
+    assert.deepEqual(option.chargeRules,[{resourceId,maximum:6,maximumBasis:'proficiency-bonus',recovery:['long-rest']}]);
+    while(store.read().characterSheet.level<level-1)store.advanceCharacter(advancement(store));
+    const command=advancement(store,{feat:{catalogId,agreedWithGm:true}});
+    const result=store.advanceCharacter(command);
+    const origin=result.classFeats.find(row=>row.catalogId===catalogId);
+    assert.equal(origin.agreedWithGm,true);
+    assert.ok(origin.chargeCounterId.startsWith('feat-'+resourceId+'-'));
+    assert.equal(store.advanceCharacter(command).replayed,true);
+    assert.deepEqual([find(store,origin.chargeCounterId).current,find(store,origin.chargeCounterId).max],[maximum,maximum]);
+    if(slug==='keenness-of-the-stone-giant')assert.equal(find(store,origin.chargeCounterId).name,manual.name+' · 2');
+    ids.push(origin.chargeCounterId);
+  }
+  for(const slug of ['vigor-of-the-hill-giant','rune-shaper']){
+    assert.equal(initialOptions.get('legacy:2014:mechanic:feat-'+slug).chargeRules,undefined);
+  }
+  assert.equal(new Set(ids).size,cases.length);
+  assert.deepEqual(store.read().proficiencyFeatCounterIds,ids);
+  const effectState=store.read().state;
+  for(const counterId of ids)store.changeCharacterCounter({...header(store),counterId,delta:-1});
+  assert.deepEqual(store.read().state,effectState);
+  store.advanceCharacter(advancement(store));
+  assert.deepEqual(balances(store),ids.map(()=>[5,6]));
+  assert.throws(()=>store.shortRestProfile(header(store)),{status:409});
+  assert.deepEqual(balances(store),ids.map(()=>[5,6]));
+  assert.deepEqual(store.read().state.slots,before.state.slots);
+  assert.deepEqual(store.read().spellbook,before.spellbook);
+  const file=store.exportActive(17);
+  const saved=receiver.importActive({mutationId:randomUUID(),expectedRevision:receiver.read().revision,destination:'new-campaign',file});
+  assert.deepEqual(balances(receiver),ids.map(()=>[5,6]));
+  receiver.restProfile({...header(receiver),label:'Длительный отдых',state:{...saved.state,
+    hp:saved.state.maxHp,tempHp:0,concentration:null}});
+  assert.deepEqual(balances(receiver),ids.map(()=>[6,6]));
+  assert.deepEqual(find(receiver,manual.id),manual);
+  assert.throws(()=>startupOptions({database:':memory:',classAdvancement:'1',featWrites:'1',bigbyCounterWrites:'1'}),
+    /SKAZ_BIGBY_COUNTER_WRITES/u);
+});
+
 test('Solamnia feat uses scale with total proficiency and recover only on a long rest',t=>{
   const options={classAdvancement:true,featWrites:true,featCounterWrites:true,solamniaCounterWrites:true};
   const store=openStore(':memory:',options),receiver=openStore(':memory:',options);

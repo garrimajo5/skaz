@@ -108,9 +108,20 @@ const squireOfSolamniaId = featId('squire-of-solamnia');
 const knightOfTheCrownId = featId('knight-of-the-crown');
 const knightOfTheRoseId = featId('knight-of-the-rose');
 const knightOfTheSwordId = featId('knight-of-the-sword');
+const bigbyFeatCounters = [
+  [featId('strike-of-the-giants'),'giant-strike','Удар великанов · при попадании'],
+  [featId('guile-of-the-cloud-giant'),'giant-cloud-escape','Облачный побег'],
+  [featId('ember-of-the-fire-giant'),'giant-searing-ignition','Пылающее воспламенение'],
+  [featId('fury-of-the-frost-giant'),'giant-frigid-retaliation','Холодное возмездие'],
+  [featId('keenness-of-the-stone-giant'),'giant-stone-throw','Бросок камня'],
+  [featId('soul-of-the-storm-giant'),'giant-maelstrom-aura','Аура водоворота'],
+];
 const proficiencyBasis = 'proficiency-bonus';
 const featMaximum = (maximum,level) => maximum===proficiencyBasis ? ProfileRules.proficiency(level) : maximum;
 const featChargeRules = new Map([
+  ...bigbyFeatCounters.map(([catalogId,resourceId])=>[
+    catalogId,[{resourceId,maximum:proficiencyBasis,recovery:['long-rest']}],
+  ]),
   [squireOfSolamniaId, [
     {resourceId:'solamnia-precise-strike', maximum:proficiencyBasis, recovery:['long-rest']},
   ]],
@@ -173,6 +184,11 @@ const featChargeRules = new Map([
   ]],
 ]);
 const managedFeatCounters = new Map([
+  ...bigbyFeatCounters.map(([catalogId,resourceId,name])=>[
+    catalogId,{writeFlag:'advancementBigbyCounterWritesEnabled',counters:{
+      [resourceId]:{prefix:'feat-'+resourceId+'-',name},
+    }},
+  ]),
   [squireOfSolamniaId, {writeFlag:'advancementSolamniaCounterWritesEnabled',counters:{
     'solamnia-precise-strike':{prefix:'feat-solamnia-precise-strike-',name:'Точный удар · при попадании'},
   }}],
