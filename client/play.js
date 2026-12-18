@@ -361,7 +361,7 @@ const SkazPlay = (()=>{
    const current=battleState();
    const previous=current.round;
    if(button.id==='play-battle-toggle'&&!previous){
-    if(!current.selected&&SkazStorage.featInitiativeRecoveryAvailable?.()&&SkazStorage.editable())confirmInitiative(current,button);
+    if(!current.selected&&SkazStorage.featInitiativeRecoveryAvailable?.())confirmInitiative(current,button);
     else setBattleRound(current,1);
    }else if(button.id==='play-next-round'&&previous>0&&previous<9999)setBattleRound(current,previous+1);
    else if(button.id==='play-battle-end'&&previous>0)setBattleRound(current,0);

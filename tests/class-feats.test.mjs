@@ -403,7 +403,7 @@ test('Second Chance restores on explicit initiative or rest and keeps other pool
   spend(store,use);
   spend(store,lucky);
   const before=store.read(),mark=initiative(store);
-  assert.equal(before.featInitiativeRecoveryAvailable,true);
+  assert.deepEqual(before.initiativeFeatCounterIds,[use]);
   assert.throws(()=>store.confirmProfileInitiative({...mark,sessionId:'wrong-session'}),{status:409});
   assert.throws(()=>store.confirmProfileInitiative({...mark,rolled:true}),{status:422});
   assert.deepEqual(store.read(),before);
@@ -420,7 +420,7 @@ test('Second Chance restores on explicit initiative or rest and keeps other pool
   spend(store,use);
   const file=store.exportActive(17);
   const saved=receiver.importActive({mutationId:randomUUID(),expectedRevision:receiver.read().revision,destination:'new-campaign',file});
-  assert.equal(saved.featInitiativeRecoveryAvailable,true);
+  assert.deepEqual(saved.initiativeFeatCounterIds,[use]);
   assert.equal(remaining(receiver,use),0);
   receiver.restProfile({...header(receiver),label:'Длительный отдых',state:{...saved.state,
     hp:saved.state.maxHp,tempHp:0,concentration:null}});

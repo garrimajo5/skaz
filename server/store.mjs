@@ -1,4 +1,4 @@
-import {advancementFeats,allocateFeatCounters,boundFeatOrigins,featCounterRecovery,featCounterWriteEnabled,hasFeatCounterBinding,hasFeatCounterRest,proficiencyCounterIds,recordFeatCounterMaximumOverrides,verifyFeatCounters} from './class-feats.mjs';
+import {advancementFeats,allocateFeatCounters,boundFeatOrigins,featCounterRecovery,featRecoveryCounterIds,featCounterWriteEnabled,hasFeatCounterBinding,hasFeatCounterRest,proficiencyCounterIds,recordFeatCounterMaximumOverrides,verifyFeatCounters} from './class-feats.mjs';
 import {classCheckBenefits} from './class-check-benefits.mjs';
 import {classSaveBenefits} from './class-save-benefits.mjs';
 import {rogueSkillView} from './class-rogue-expertise.mjs';
@@ -188,6 +188,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     verifyFeatCounters(advancement,classGraph,characterSheet,409);
     const classFeats=advancementFeats(advancement,classGraph);
     const proficiencyFeatCounterIds=[...proficiencyCounterIds(classFeats)];
+    const initiativeFeatCounterIds=featRecoveryCounterIds(classFeats,'initiative');
     const evidence={advancement,characterSheet,characterStats,spellbook};
     const multiclassProfile=classGraph&&projectMulticlassProfile(classGraph,evidence,lookupSpellForAdvancement);
     const slotWarnings=multiclassProfile?multiclassSlotWarnings(evidence,classGraph):[];
@@ -219,7 +220,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       ...(chromaticDragonCounterWrites?{advancementChromaticDragonCounterWritesEnabled:true}:{}),
       ...(secondChanceCounterWrites?{advancementSecondChanceCounterWritesEnabled:true}:{}),
       ...(hasFeatCounterRest(classFeats,'short-rest')?{featShortRestAvailable:true}:{}),
-      ...(featCounterRecovery({classFeats,characterSheet},'initiative').length?{featInitiativeRecoveryAvailable:true}:{}),
+      ...(initiativeFeatCounterIds.length?{initiativeFeatCounterIds}:{}),
       ...(classAdvancement?{advancement,spellSlotCounterIds:boundSpellSlotCounterIds(advancement)}:{}),
       state: joinState({ campaign: context.campaign.data, character: context.character.data, session: context.session.data }) };
   }
@@ -452,7 +453,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     return mutate(request,hash,'Бросок инициативы',()=>{
       const current=read();
       if(current.context.characterId!==request.characterId||current.context.sessionId!==request.sessionId||
-         !current.featInitiativeRecoveryAvailable) {
+         !featCounterRecovery(current,'initiative').length) {
         throw new AppError(409,'Проверь персонажа, сессию и запас черты перед отметкой инициативы');
       }
       restoreProfileFeatCounters(current,'initiative',request.mutationId);

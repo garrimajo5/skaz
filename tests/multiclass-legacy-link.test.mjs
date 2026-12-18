@@ -519,7 +519,7 @@ test('native Second Chance checks the active session and writer and recovers aft
  try{
   const compatible=reader.forUser(player,windowName,{write:true});
   assert.equal(compatible.read().advancementSecondChanceCounterWritesEnabled,undefined);
-  assert.equal(compatible.read().featInitiativeRecoveryAvailable,true);
+  assert.deepEqual(compatible.read().initiativeFeatCounterIds,[charge]);
   assert.deepEqual(compatible.confirmProfileInitiative(ticket).state,imported.state);
   assert.equal(remaining(compatible),1);
   assert.equal(view.confirmProfileInitiative(ticket).replayed,true);

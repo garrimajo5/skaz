@@ -249,19 +249,23 @@ export function recordFeatCounterMaximumOverrides(current,sheet) {
   return {...sheet,counters};
 }
 
+export function featRecoveryCounterIds(classFeats,rest) {
+  return classFeats.flatMap(feat=>resourceBindings(feat)
+    .filter(({rule})=>rule.recovery.includes(rest)).map(({counterId})=>counterId));
+}
+
 export function hasFeatCounterRest(classFeats,rest) {
-  return classFeats.some(feat=>resourceBindings(feat).some(({rule})=>rule.recovery.includes(rest)));
+  return featRecoveryCounterIds(classFeats,rest).length>0;
 }
 
 export function featCounterRecovery(snapshot,rest) {
   const counters=new Map(snapshot.characterSheet?.counters.map(row=>[row.id,row]));
-  return (snapshot.classFeats??[]).flatMap(feat=>resourceBindings(feat).flatMap(({rule,counterId})=>{
-    if(!rule.recovery.includes(rest))return [];
+  return featRecoveryCounterIds(snapshot.classFeats??[],rest).flatMap(counterId=>{
     const counter=counters.get(counterId);
     // Preserve the player's maximum, and skip unknown or above-limit balances.
-    if(counter?.current==null||counter.max==null||counter.current>=counter.max)return [];
-    return [{counterId:counter.id,before:counter.current,after:counter.max}];
-  }));
+    if(!ProfileRules.counterNeedsRecovery(counter))return [];
+    return [{counterId,before:counter.current,after:counter.max}];
+  });
 }
 
 export function boundFeatOrigins(ledger,graph) {
