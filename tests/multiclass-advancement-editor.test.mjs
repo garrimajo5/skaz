@@ -1493,7 +1493,7 @@ test('the multiclass picker presents the checked charge rule only for the chosen
  const choice={...plan,featChoice:{},featOptions:[
   {id:luckyId,name:{ru:'Везунчик',en:'Lucky'},warnings:[],
    chargeRules:[{resourceId:'luck-points',maximum:3,recovery:['long-rest']}]},
-  {id:'chromatic-dragon',name:{ru:'Дар цветного дракона'},warnings:[],chargeRules:[
+  {id:'chromatic-dragon',name:{ru:'Дар цветного дракона'},warnings:[{code:'feat-counter-sheet-limit'}],chargeRules:[
    {resourceId:'chromatic-dragon-infusion',maximum:1,recovery:['long-rest']},
    {resourceId:'chromatic-dragon-resistance',maximum:4,maximumBasis:'proficiency-bonus',recovery:['long-rest']},
   ]},
@@ -1529,4 +1529,13 @@ test('the multiclass picker presents the checked charge rule only for the chosen
  assert.equal(summary(),false);
  select('Что получить','manual-feat');
  assert.equal(summary(),false);
+ select('Что получить','feat');
+ select('Черта','chromatic-dragon');
+ const warning=()=>walk(q.root).some(node=>node.className==='notice'&&/20 счётчиков/u.test(node.textContent));
+ assert.equal(warning(),true);
+ const box=walk(q.root).find(node=>node.getAttribute('aria-label')==='Остальные классовые эффекты сверены вручную');
+ box.checked=true;box.emit('input');
+ await q.button('Проверить повышение').onclick();
+ assert.equal(warning(),true);
+ assert.ok(q.button('Подтвердить повышение'));
 });
