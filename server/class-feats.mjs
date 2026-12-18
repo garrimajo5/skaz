@@ -94,6 +94,9 @@ const luckyFeatId = featId('lucky');
 const secondChanceFeatId = featId('second-chance');
 const fadeAwayFeatId = featId('fade-away');
 const woodElfMagicFeatId = featId('wood-elf-magic');
+const drowHighMagicFeatId = featId('drow-high-magic');
+const svirfneblinMagicFeatId = featId('svirfneblin-magic');
+const feyTeleportationFeatId = featId('fey-teleportation');
 const telepathicFeatId = featId('telepathic');
 const chromaticDragonFeatId = featId('gift-of-chromatic-dragon');
 const gemDragonFeatId = featId('gift-of-gem-dragon');
@@ -128,8 +131,32 @@ const featChargeRules = new Map([
     {resourceId:'metallic-dragon-healing', spellId:'srd51:2014:spell:cure-wounds', maximum:1, recovery:['long-rest']},
     {resourceId:'metallic-dragon-wings', maximum:proficiencyBasis, recovery:['long-rest']},
   ]],
+  [drowHighMagicFeatId, [
+    {resourceId:'drow-levitate', spellId:'srd51:2014:spell:levitate', maximum:1, recovery:['long-rest']},
+    {resourceId:'drow-dispel-magic', spellId:'srd51:2014:spell:dispel-magic', maximum:1, recovery:['long-rest']},
+  ]],
+  [svirfneblinMagicFeatId, [
+    {resourceId:'svirfneblin-blindness-deafness', spellId:'srd51:2014:spell:blindness-deafness', maximum:1, recovery:['long-rest']},
+    {resourceId:'svirfneblin-blur', spellId:'srd51:2014:spell:blur', maximum:1, recovery:['long-rest']},
+    {resourceId:'svirfneblin-disguise-self', spellId:'srd51:2014:spell:disguise-self', maximum:1, recovery:['long-rest']},
+  ]],
+  [feyTeleportationFeatId, [
+    {resourceId:'fey-teleportation-misty-step', spellId:'srd51:2014:spell:misty-step', maximum:1, recovery:['short-rest','long-rest']},
+  ]],
 ]);
 const managedFeatCounters = new Map([
+  [drowHighMagicFeatId, {writeFlag:'advancementAncestryMagicCounterWritesEnabled',counters:{
+    'drow-levitate':{prefix:'feat-drow-levitate-',name:'Левитация · без ячейки'},
+    'drow-dispel-magic':{prefix:'feat-drow-dispel-magic-',name:'Рассеивание магии · без ячейки'},
+  }}],
+  [svirfneblinMagicFeatId, {writeFlag:'advancementAncestryMagicCounterWritesEnabled',counters:{
+    'svirfneblin-blindness-deafness':{prefix:'feat-svirfneblin-blindness-deafness-',name:'Слепота/Глухота · без ячейки'},
+    'svirfneblin-blur':{prefix:'feat-svirfneblin-blur-',name:'Размытый образ · без ячейки'},
+    'svirfneblin-disguise-self':{prefix:'feat-svirfneblin-disguise-self-',name:'Маскировка · без ячейки'},
+  }}],
+  [feyTeleportationFeatId, {writeFlag:'advancementAncestryMagicCounterWritesEnabled',counters:{
+    'fey-teleportation-misty-step':{prefix:'feat-fey-teleportation-misty-step-',name:'Туманный шаг · без ячейки'},
+  }}],
   [gemDragonFeatId, {writeFlag:'advancementDragonGiftCounterWritesEnabled',counters:{
     'gem-dragon-retaliation':{prefix:'feat-gem-dragon-retaliation-',name:'Телекинетическое возмездие'},
   }}],

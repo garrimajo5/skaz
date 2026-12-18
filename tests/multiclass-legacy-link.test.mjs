@@ -33,10 +33,10 @@ const sheet={ruleset:'5e-2014',ancestry:'',className:'fighter',subclass:'',level
 const feat={name:'Страж мостов',agreedWithGm:true};
 const mutation=(view,fields)=>({mutationId:randomUUID(),expectedRevision:view.read().revision,...fields});
 
-function configure(t,{legacy=true,withSubclass=false,legacyFeat=feat,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false}={}) {
+function configure(t,{legacy=true,withSubclass=false,legacyFeat=feat,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false}={}) {
  const folder=mkdtempSync(join(tmpdir(),'skaz-multiclass-link-'));
  const filename=join(folder,'legacy.sqlite'), backupFile=join(folder,'restored.sqlite');
- const store=openStore(filename,{...options,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites,secondChanceCounterWrites,dragonGiftCounterWrites}),db=new DatabaseSync(filename);
+ const store=openStore(filename,{...options,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites,secondChanceCounterWrites,dragonGiftCounterWrites,ancestryMagicCounterWrites}),db=new DatabaseSync(filename);
  db.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL');
  const after=[];
  t.after(async()=>{
@@ -335,8 +335,8 @@ test('portable graph cannot discard an anchored class or replace a confirmed his
  assert.deepEqual(forecast.plan.spellcasting.before.shared.slots,Array(9).fill(0));
 });
 
-function preparedMulticlass(t,{nearMaximum=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false}={}) {
- const fixture=configure(t,{legacy:false,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites,secondChanceCounterWrites,dragonGiftCounterWrites});
+function preparedMulticlass(t,{nearMaximum=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false}={}) {
+ const fixture=configure(t,{legacy:false,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites,secondChanceCounterWrites,dragonGiftCounterWrites,ancestryMagicCounterWrites});
  const {view,context}=fixture;
  const wizard=nearMaximum?17:6,artificer=3,level=wizard+artificer;
  const stats={...templateStats,abilities:{...templateStats.abilities,str:12,con:15,int:17},armorClass:0};
@@ -356,6 +356,41 @@ function preparedMulticlass(t,{nearMaximum=false,fadeAwayCounterWrites=false,woo
 
 const raiseRequest=(view,fields={})=>mutation(view,{version:1,characterId:view.read().context.characterId,
  classKey:'artificer-class',hitPoints:{kind:'fixed'},choice:{kind:'abilities',increases:{str:1,con:1}},reviewedManually:true,...fields});
+
+test('native ancestry magic transfers three independent uses and does not restore them on a short rest',t=>{
+ const {store,view,filename}=preparedMulticlass(t,{ancestryMagicCounterWrites:true});
+ const gnomeId='legacy:2014:mechanic:feat-svirfneblin-magic';
+ const feyId='legacy:2014:mechanic:feat-fey-teleportation';
+ for(const pack of ['legacy-2014-setting-feats.json','legacy-2014-xgte-feats.json']){
+  const data=JSON.parse(readFileSync(new URL('../catalog/'+pack,import.meta.url),'utf8'));
+  store.catalog.importEntries(data,{apply:true,withBundledLinks:true});
+ }
+ const gain=(catalogId,fields)=>view.raiseMulticlass(raiseRequest(view,{...fields,choice:{kind:'feat',feat:{catalogId,agreedWithGm:true}}}));
+ const gnome=gain(gnomeId).classFeats.find(row=>row.catalogId===gnomeId).chargeCounters;
+ const gained=gain(feyId,{classKey:'wizard-class'});
+ const fey=gained.classFeats.find(row=>row.catalogId===feyId).chargeCounterId;
+ const ids=[...Object.values(gnome),fey],characterId=gained.context.characterId;
+ const balances=target=>ids.map(id=>target.read().characterSheet.counters.find(counter=>counter.id===id).current);
+ assert.equal(ids.length,4);
+ for(const counterId of ids)view.changeCharacterCounter(mutation(view,{characterId,counterId,delta:-1}));
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.game.schemaVersion,17);
+ const missing=structuredClone(file);
+ delete missing.classGraph.feats.find(row=>row.origin.catalogId===gnomeId).origin.chargeCounters['svirfneblin-blur'];
+ assert.throws(()=>view.importActive(mutation(view,{destination:'new-campaign',file:missing})),{status:422});
+ const transferred=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(balances(view),[0,0,0,0]);
+ const reader=openStore(filename,options);
+ try{
+  const compatible=reader.forUser(player,windowName,{write:true});
+  assert.equal(compatible.read().advancementAncestryMagicCounterWritesEnabled,undefined);
+  const rest=kind=>mutation(compatible,{version:1,characterId:transferred.context.characterId,rest:kind});
+  compatible.restMulticlass(rest('short-rest'));
+  assert.deepEqual(balances(compatible),[0,0,0,1]);
+  compatible.restMulticlass(rest('long-rest'));
+  assert.deepEqual(balances(compatible),[1,1,1,1]);
+ }finally{reader.close();}
+});
 
 test('native Dragon Gifts preserve manual maxima, independent spent counters and both rest rules',t=>{
  const {store,view,filename}=preparedMulticlass(t,{dragonGiftCounterWrites:true});

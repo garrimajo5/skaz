@@ -301,6 +301,72 @@ test('Telepathic tracks one slot-free use separately from a recorded spell and f
     /SKAZ_TELEPATHIC_COUNTER_WRITES/u);
 });
 
+test('ancestry magic tracks fixed free uses independently across both rests and preserves the prepared book',t=>{
+  const options={classAdvancement:true,featWrites:true,featCounterWrites:true,ancestryMagicCounterWrites:true};
+  const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
+  t.after(()=>{store.close();receiver.close();});
+  prepare(store);
+  store.catalog.installBundled({version:store.catalog.previewBundled().version});
+  for(const pack of ['legacy-2014-setting-feats.json','legacy-2014-xgte-feats.json']){
+    store.catalog.importEntries(readPack(pack),{apply:true,withBundledLinks:true});
+  }
+  const manual={id:'manual-drow-levitate',name:'Левитация · без ячейки',current:0,max:2};
+  store.saveCharacterSheet({...header(store),sheet:{...store.read().characterSheet,ancestry:'Дроу',counters:[manual]}});
+  for(const spell of ['levitate','disguise-self','misty-step']){
+    store.setSpell({...header(store),catalogId:'srd51:2014:spell:'+spell,status:'prepared'});
+  }
+  const before=store.read();
+  const source=name=>'legacy:2014:mechanic:feat-'+name;
+  const acquire=name=>{
+    const catalogId=source(name);
+    const command=advancement(store,{feat:{catalogId,agreedWithGm:true}});
+    const result=store.advanceCharacter(command);
+    assert.equal(store.advanceCharacter(command).replayed,true);
+    return result.classFeats.find(row=>row.catalogId===catalogId);
+  };
+  const drow=acquire('drow-high-magic').chargeCounters;
+  store.advanceCharacter(advancement(store));
+  const gnome=acquire('svirfneblin-magic').chargeCounters;
+  for(let level=9;level<=11;level++)store.advanceCharacter(advancement(store));
+  const teleport=acquire('fey-teleportation').chargeCounterId;
+  assert.deepEqual(Object.keys(drow),['drow-levitate','drow-dispel-magic']);
+  assert.deepEqual(Object.keys(gnome),['svirfneblin-blindness-deafness','svirfneblin-blur','svirfneblin-disguise-self']);
+  assert.match(teleport,/^feat-fey-teleportation-misty-step-[a-f0-9]{32}$/u);
+  const ids=[...Object.values(drow),...Object.values(gnome),teleport];
+  const row=(target,id)=>target.read().characterSheet.counters.find(counter=>counter.id===id);
+  const balances=target=>ids.map(id=>row(target,id).current);
+  assert.equal(new Set(ids).size,6);
+  assert.deepEqual(new Set(store.read().characterSheet.counters
+    .filter(counter=>counter.id.startsWith('feat-')).map(counter=>counter.id)),new Set(ids));
+  assert.equal(row(store,drow['drow-levitate']).name,manual.name+' · 2');
+  for(const counterId of ids)store.changeCharacterCounter({...header(store),counterId,delta:-1});
+  store.shortRestProfile(header(store));
+  assert.deepEqual(balances(store),[0,0,0,0,0,1]);
+  assert.deepEqual(store.read().state.slots,before.state.slots);
+  assert.deepEqual(store.read().spellbook,before.spellbook);
+  const file=store.exportActive(17);
+  const saved=receiver.importActive({mutationId:randomUUID(),expectedRevision:receiver.read().revision,destination:'new-campaign',file});
+  assert.deepEqual(balances(receiver),[0,0,0,0,0,1]);
+  receiver.restProfile({...header(receiver),label:'Длительный отдых',state:{...saved.state,
+    hp:saved.state.maxHp,tempHp:0,concentration:null}});
+  assert.deepEqual(balances(receiver),[1,1,1,1,1,1]);
+  assert.deepEqual(row(receiver,manual.id),manual);
+  assert.deepEqual(receiver.read().spellbook,before.spellbook);
+
+  const full=openStore(':memory:',options);
+  t.after(()=>full.close());
+  prepare(full);
+  full.catalog.importEntries(readPack('legacy-2014-setting-feats.json'),{apply:true,withBundledLinks:true});
+  const existing=Array.from({length:18},(_,index)=>({id:'manual-limit-'+index,name:'Запас '+index,current:0,max:1}));
+  full.saveCharacterSheet({...header(full),sheet:{...full.read().characterSheet,counters:existing}});
+  const savedWithoutPools=full.advanceCharacter(advancement(full,{feat:{catalogId:source('svirfneblin-magic')}}));
+  assert.equal(savedWithoutPools.classFeats[0].catalogId,source('svirfneblin-magic'));
+  assert.equal(savedWithoutPools.classFeats[0].chargeCounters,undefined);
+  assert.deepEqual(savedWithoutPools.characterSheet.counters,existing);
+  assert.throws(()=>startupOptions({database:':memory:',classAdvancement:'1',featWrites:'1',ancestryMagicCounterWrites:'1'}),
+    /SKAZ_ANCESTRY_MAGIC_COUNTER_WRITES/u);
+});
+
 test('Gem and Metallic Dragon gains scale two reactions while retaining the independent healing use',t=>{
   const options={classAdvancement:true,featWrites:true,featCounterWrites:true,
     dragonGiftCounterWrites:true,fadeAwayCounterWrites:true};
@@ -934,6 +1000,18 @@ test('both advancement plans use checked feat limits and separate the sources wi
     ],
     [id('fade-away')]:[{resourceId:'fade-away-invisibility',maximum:1,recovery:['short-rest','long-rest']}],
     [id('second-chance')]:[{resourceId:'second-chance-reroll',maximum:1,recovery:['short-rest','long-rest','initiative']}],
+    [id('drow-high-magic')]:[
+      {resourceId:'drow-levitate',spellId:'srd51:2014:spell:levitate',maximum:1,recovery:['long-rest']},
+      {resourceId:'drow-dispel-magic',spellId:'srd51:2014:spell:dispel-magic',maximum:1,recovery:['long-rest']},
+    ],
+    [id('svirfneblin-magic')]:[
+      {resourceId:'svirfneblin-blindness-deafness',spellId:'srd51:2014:spell:blindness-deafness',maximum:1,recovery:['long-rest']},
+      {resourceId:'svirfneblin-blur',spellId:'srd51:2014:spell:blur',maximum:1,recovery:['long-rest']},
+      {resourceId:'svirfneblin-disguise-self',spellId:'srd51:2014:spell:disguise-self',maximum:1,recovery:['long-rest']},
+    ],
+    [id('fey-teleportation')]:[
+      {resourceId:'fey-teleportation-misty-step',spellId:'srd51:2014:spell:misty-step',maximum:1,recovery:['short-rest','long-rest']},
+    ],
     [id('gift-of-gem-dragon')]:[
       {resourceId:'gem-dragon-retaliation',maximum:3,maximumBasis:'proficiency-bonus',recovery:['long-rest']},
     ],

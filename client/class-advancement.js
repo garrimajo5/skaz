@@ -110,6 +110,12 @@ el('p','Подтверждается прежний покровитель Ис�
   'gem-dragon-retaliation':'Телекинетическое возмездие',
   'metallic-dragon-healing':'Лечение ран',
   'metallic-dragon-wings':'Защитные крылья',
+  'drow-levitate':'Левитация',
+  'drow-dispel-magic':'Рассеивание магии',
+  'svirfneblin-blindness-deafness':'Слепота/Глухота',
+  'svirfneblin-blur':'Размытый образ',
+  'svirfneblin-disguise-self':'Маскировка',
+  'fey-teleportation-misty-step':'Туманный шаг',
  };
  const featRecoveryLabels={
   'short-rest':'короткого отдыха',

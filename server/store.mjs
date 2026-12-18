@@ -90,7 +90,7 @@ function checkProfileWriteCompatibility(db) {
   }
 }
 
-export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
+export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
   if(typeof coinWalletWrites!=='boolean')throw new AppError(422,'Неверный режим записи номиналов');
   if(typeof campaignPeople!=='boolean')throw new AppError(422,'Неверный режим картотеки кампании');
   if(typeof featWrites!=='boolean'||featWrites&&!classAdvancement)throw new AppError(422,'Выбор черт требует включённого повышения уровня');
@@ -101,6 +101,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   if(typeof chromaticDragonCounterWrites!=='boolean'||chromaticDragonCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись «Дара цветного дракона» требует включённых счётчиков черт');
   if(typeof secondChanceCounterWrites!=='boolean'||secondChanceCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись «Второго шанса» требует включённых счётчиков черт');
   if(typeof dragonGiftCounterWrites!=='boolean'||dragonGiftCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись запасов самоцветного и металлического даров требует включённых счётчиков черт');
+  if(typeof ancestryMagicCounterWrites!=='boolean'||ancestryMagicCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись запасов расовых магических черт требует включённых счётчиков черт');
   if(typeof classAdvancement!=='boolean')throw new AppError(422,'Неверный режим повышения уровня');
   if(typeof multiclassRead!=='boolean'||multiclassRead&&(!classAdvancement||profileWriteFormat!==15)) {
     throw new AppError(422,'Мультиклассовое чтение требует повышения уровня и формата v15');
@@ -221,6 +222,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       ...(chromaticDragonCounterWrites?{advancementChromaticDragonCounterWritesEnabled:true}:{}),
       ...(secondChanceCounterWrites?{advancementSecondChanceCounterWritesEnabled:true}:{}),
       ...(dragonGiftCounterWrites?{advancementDragonGiftCounterWritesEnabled:true}:{}),
+      ...(ancestryMagicCounterWrites?{advancementAncestryMagicCounterWritesEnabled:true}:{}),
       ...(hasFeatCounterRest(classFeats,'short-rest')?{featShortRestAvailable:true}:{}),
       ...(initiativeFeatCounterIds.length?{initiativeFeatCounterIds}:{}),
       ...(classAdvancement?{advancement,spellSlotCounterIds:boundSpellSlotCounterIds(advancement)}:{}),
