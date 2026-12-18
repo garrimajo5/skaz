@@ -201,9 +201,11 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     const characterStats=readCharacterStats(db,context.character.id);
     const spellbook=readSpellbook(db,context.character.id);
     const advancement = classAdvancement ? readAdvancement(db, context.character.id) : null;
-    const classGraph=multiclassRead&&userId&&hasMulticlassProfile(db,context.character.id)?
+    const storedClassGraph=multiclassRead&&hasMulticlassProfile(db,context.character.id)?
       readMulticlassGraph(db,context.character.id):null;
-    verifyFeatCounters(advancement,classGraph,characterSheet,409);
+    // The root view also checks stored feat ownership, but only a user view projects the class graph.
+    verifyFeatCounters(advancement,storedClassGraph,characterSheet,409);
+    const classGraph=userId?storedClassGraph:null;
     const classFeats=advancementFeats(advancement,classGraph);
     const highSorcery=featSourceEvent(advancement,classGraph,highSorceryFeatId)?
       highSorceryView(characterSheet,highSorceryWrites):null;

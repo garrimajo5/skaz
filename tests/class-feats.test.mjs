@@ -10,7 +10,7 @@ import { openStore } from '../server/store.mjs';
 import { templateStats } from '../server/character-stats.mjs';
 import { previewClassLevel } from '../server/class-progression.mjs';
 import { advancementView } from '../server/class-advancement-view.mjs';
-import { allocateFeatCounters, featCounterRecovery, multiclassFeatOptions, resizeFeatCounters } from '../server/class-feats.mjs';
+import { advancementFeatOptions, allocateFeatCounters, featCounterRecovery, multiclassFeatOptions, resizeFeatCounters } from '../server/class-feats.mjs';
 
 const grapplerId = 'legacy:2014:mechanic:feat-grappler';
 const luckyId = 'legacy:2014:mechanic:feat-lucky';
@@ -475,6 +475,54 @@ test('High Sorcery spends two chosen spells independently and retains manual bal
   assert.deepEqual(receiver.read().spellbook,learned.spellbook);
   assert.deepEqual(receiver.read().state.slots,learned.state.slots);
   assert.throws(()=>startupOptions({database:':memory:',highSorceryWrites:'1'}),/SKAZ_HIGH_SORCERY_WRITES/u);
+});
+
+test('Dragonlance adepts use the total-level and recorded lunar prerequisites as warnings in both wizards',t=>{
+  const store=openStore(':memory:',{classAdvancement:true,featWrites:true,featCounterWrites:true,
+    dragonlanceMagicCounterWrites:true,highSorceryWrites:true});
+  t.after(()=>store.close());
+  prepare(store);
+  store.catalog.importEntries(readPack('legacy-2014-dragonlance-feats.json'),{apply:true,withBundledLinks:true});
+  const key=slug=>'legacy:2014:mechanic:feat-'+slug;
+  const candidates=['black','red','white'].map(colour=>key('adept-of-the-'+colour+'-robes'));
+  const required=['nuitari','lunitari','solinari'];
+  const preview=(id,level)=>multiclassFeatOptions(store.read(),lookup(store),level).find(row=>row.id===id).warnings;
+  const ordinary=(id,level)=>advancementFeatOptions(store.read(),lookup(store),level).find(row=>row.id===id).warnings;
+  for(const id of candidates){
+    const warnings=preview(id,3);
+    assert.deepEqual(warnings.map(row=>row.code),['high-sorcery-adept-level','high-sorcery-adept-initiate']);
+    assert.deepEqual(warnings.map(row=>row.message),ordinary(id,3));
+    assert.equal(warnings[0].level,3);
+    assert.match(warnings[0].message,/4-го общего уровня/u);
+    assert.deepEqual(preview(id,4).map(row=>row.code),['high-sorcery-adept-initiate']);
+    const unknown=preview(id,null).map(row=>row.code);
+    assert.deepEqual(unknown,id===candidates[1]?
+      ['high-sorcery-adept-initiate','feat-counter-unknown-maximum']:['high-sorcery-adept-initiate']);
+  }
+  const initiate=key('initiate-of-high-sorcery');
+  store.advanceCharacter(advancement(store,{feat:{catalogId:initiate}}));
+  assert.deepEqual(candidates.map(id=>preview(id,6)[0].requiredMoon),required);
+  for(const id of candidates)assert.deepEqual(preview(id,6).map(row=>row.code),['high-sorcery-adept-moon-unknown']);
+  for(const moon of required){
+    store.configureHighSorcery({...header(store),moon,ability:'cha',spells:[null,null],agreedWithGm:false});
+    for(const [index,id] of candidates.entries()){
+      const warnings=preview(id,6);
+      if(required[index]===moon)assert.deepEqual(warnings,[]);
+      else{
+        assert.deepEqual(warnings.map(row=>row.code),['high-sorcery-adept-moon-mismatch']);
+        assert.equal(warnings[0].moon,moon);
+        assert.equal(warnings[0].requiredMoon,required[index]);
+        assert.deepEqual(warnings.map(row=>row.message),ordinary(id,6));
+      }
+    }
+  }
+  store.advanceCharacter(advancement(store));
+  const accepted=store.advanceCharacter(advancement(store,{feat:{catalogId:candidates[1]}}));
+  const red=accepted.classFeats.find(row=>row.catalogId===candidates[1]);
+  assert.equal(red.agreedWithGm,false);
+  assert.match(red.chargeCounters['red-robes-selected-spell'],/^feat-red-robes-selected-spell-[a-f0-9]{32}$/u);
+  assert.equal(accepted.highSorcery.moon,'solinari');
+  assert.deepEqual(accepted.highSorcery.spells,[null,null]);
 });
 
 test('feat ability counters preserve different dice sources and their own rest rules',t=>{
