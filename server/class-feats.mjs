@@ -108,6 +108,8 @@ const squireOfSolamniaId = featId('squire-of-solamnia');
 const knightOfTheCrownId = featId('knight-of-the-crown');
 const knightOfTheRoseId = featId('knight-of-the-rose');
 const knightOfTheSwordId = featId('knight-of-the-sword');
+const outlandsEnvoyId = featId('outlands-envoy');
+const planarWandererId = featId('planar-wanderer');
 const bigbyFeatCounters = [
   [featId('strike-of-the-giants'),'giant-strike','Удар великанов · при попадании'],
   [featId('guile-of-the-cloud-giant'),'giant-cloud-escape','Облачный побег'],
@@ -119,6 +121,13 @@ const bigbyFeatCounters = [
 const proficiencyBasis = 'proficiency-bonus';
 const featMaximum = (maximum,level) => maximum===proficiencyBasis ? ProfileRules.proficiency(level) : maximum;
 const featChargeRules = new Map([
+  [outlandsEnvoyId,[
+    {resourceId:'outlands-envoy-misty-step',spellId:'srd51:2014:spell:misty-step',maximum:1,recovery:['long-rest']},
+    {resourceId:'outlands-envoy-tongues',spellId:'srd51:2014:spell:tongues',maximum:1,recovery:['long-rest']},
+  ]],
+  [planarWandererId,[
+    {resourceId:'planar-portal-sense',maximum:1,recovery:['long-rest']},
+  ]],
   ...bigbyFeatCounters.map(([catalogId,resourceId])=>[
     catalogId,[{resourceId,maximum:proficiencyBasis,recovery:['long-rest']}],
   ]),
@@ -184,6 +193,13 @@ const featChargeRules = new Map([
   ]],
 ]);
 const managedFeatCounters = new Map([
+  [outlandsEnvoyId,{writeFlag:'advancementPlanarUtilityCounterWritesEnabled',counters:{
+    'outlands-envoy-misty-step':{prefix:'feat-outlands-envoy-misty-step-',name:'Туманный шаг · Посол Внешних земель'},
+    'outlands-envoy-tongues':{prefix:'feat-outlands-envoy-tongues-',name:'Языки · Посол Внешних земель'},
+  }}],
+  [planarWandererId,{writeFlag:'advancementPlanarUtilityCounterWritesEnabled',counters:{
+    'planar-portal-sense':{prefix:'feat-planar-portal-sense-',name:'Чувство порталов · при обнаружении'},
+  }}],
   ...bigbyFeatCounters.map(([catalogId,resourceId,name])=>[
     catalogId,{writeFlag:'advancementBigbyCounterWritesEnabled',counters:{
       [resourceId]:{prefix:'feat-'+resourceId+'-',name},
