@@ -15,6 +15,7 @@ const origin = 'http://127.0.0.1:4337';
 const profiles = [
   {width: 1512, height: 982, theme: 'polar'},
   {width: 1180, height: 820, theme: 'coal'},
+  {width: 1184, height: 982, theme: 'polar'},
   {width: 1000, height: 600, theme: 'atlas'},
   {width: 820, height: 1180, theme: 'atlas'},
   {width: 700, height: 212, theme: 'coal'},
@@ -98,8 +99,16 @@ async function filterAndRestore(page) {
   await filter.focus();
   await slot.waitFor({state: 'hidden'});
   assert.equal(await filter.getAttribute('aria-pressed'), 'false');
+  const controls = [filter, page.locator('#rest'), page.locator('#quick-tools-toggle')];
+  const measure = () => Promise.all(controls.map(control => control.boundingBox()));
+  const beforeToggle = await measure();
+  assert.ok(beforeToggle.every(Boolean));
+  const centers = beforeToggle.map(bounds => bounds.y + bounds.height / 2);
+  assert.ok(Math.max(...centers) - Math.min(...centers) <= 1);
   await filter.press('Enter');
   assert.equal(await filter.getAttribute('aria-pressed'), 'true');
+  assert.deepEqual(await measure(), beforeToggle);
+  assert.equal(await filter.evaluate(node => node === document.activeElement), true);
   await slot.waitFor();
   await apply(page, () => slot.locator('button[data-delta="1"]').first().press('Enter'));
   assert.equal((await workspace()).state.slots[3], 1);
