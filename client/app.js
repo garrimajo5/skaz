@@ -351,15 +351,25 @@ const featSpellWarningText={
  'unknown-class':'Класс не указан. Нельзя проверить его список заклинаний.',
  'unknown-college':'Факультет не указан. Нельзя проверить его списки заклинаний.',
  'college-list':'Заклинания нет в проверенных списках выбранного факультета.',
+ 'unknown-alignment':'Мировоззрение не указано. Нельзя проверить доступный список заклинаний.',
+ 'alignment-list':'Заклинания нет в проверенном списке для выбранного мировоззрения.',
  class:'Этот класс обычно не выбирают для этой черты.',
  'spell-list':'Заклинания нет в проверенном списке выбранного класса.',
  unavailable:'Описание выбранного заклинания пока недоступно.',
 };
 const selectedFeatSpellLevel=row=>row.fixedSpell||row.initiate?1:2;
 const selectedFeatSpellCircle=row=>selectedFeatSpellLevel(row)===1?'I круг':'II круг';
-const selectedFeatSpellSource=row=>row.initiate.colleges?
- row.initiate.colleges.find(option=>option.id===row.initiate.collegeId)?.name??'Факультет не указан':
- row.initiate.classes.find(option=>option.id===row.initiate.classId)?.name??'Класс не указан';
+function groupedFeatSpellSource(initiate){
+ if(initiate?.colleges)return {field:'college',label:'Факультет',id:initiate.collegeId,options:initiate.colleges,
+  unknown:'Факультет не указан',loading:'Проверяем списки факультета…'};
+ if(initiate?.alignments)return {field:'alignment',label:'Мировоззрение для черты',id:initiate.alignmentId,options:initiate.alignments,
+  unknown:'Мировоззрение не указано',loading:'Проверяем список мировоззрения…'};
+ return null;
+}
+function selectedFeatSpellSource(initiate,grouped){
+ if(grouped)return grouped.options.find(option=>option.id===grouped.id)?.name??grouped.unknown;
+ return initiate.classes.find(option=>option.id===initiate.classId)?.name??'Класс не указан';
+}
 const selectedFeatSpellAbility=row=>row.ability==='con'?'Телосложение':featSpellAbilities[row.ability];
 const selectedFeatSpellWarnings=(row,codes)=>codes.map(code=>code==='level'?
  'Для этой черты обычно выбирают заклинание '+(selectedFeatSpellLevel(row)===1?'I круга.':'II круга.') :featSpellWarningText[code]);
@@ -370,9 +380,10 @@ function selectedFeatSpellPanels() {
   const {choice,fixedSpell,initiate}=row;
   const canEdit=row.writable&&SkazStorage.can('character');
   const buttonId=selectedFeatSpellButtonId(row.featId),heading='title-'+buttonId;
-  const sources=initiate?selectedFeatSpellSource(row):
+  const grouped=groupedFeatSpellSource(initiate);
+  const sources=initiate?selectedFeatSpellSource(initiate,grouped):
    row.schools.map(id=>SkazUI.spellSchools[id]).join(' / ');
-  const ability=row.ability?' · '+esc(selectedFeatSpellAbility(row)):fixedSpell||initiate?.colleges?' · характеристика не указана':'';
+  const ability=row.ability?' · '+esc(selectedFeatSpellAbility(row)):fixedSpell||grouped?' · характеристика не указана':'';
   const warnings=selectedFeatSpellWarnings(row,choice?.warnings??[]);
   const reference=(spell,name,counter)=>`<p><button class="feat-spell-reference" ${spell}="${esc(row.featId)}" type="button">${esc(name)}</button>${counter?' · запас в «Быстром доступе»':' · ручной учёт'}</p>`;
   return `<section class="panel magic-high-sorcery" aria-labelledby="${heading}">
@@ -393,8 +404,8 @@ function saveSelectedFeatSpell(row,choice,key){
 function editSelectedFeatSpell(trigger,row) {
  const key=SkazStorage.snapshotKey();
  const {initiate}=row;
- const colleges=initiate?.colleges,sourceField=colleges?'college':'classId';
- const editableAbility=Boolean(row.fixedSpell||colleges);
+ const grouped=groupedFeatSpellSource(initiate),sourceField=grouped?.field??'classId';
+ const editableAbility=Boolean(row.fixedSpell||grouped);
  const formId=initiate?'initiate-spell-form':editableAbility?'touched-spell-form':'adept-spell-form';
  const classOptions=usual=>initiate.classes.filter(option=>option.usual===usual).map(option=>
   `<option value="${esc(option.id)}" ${option.id===initiate.classId?'selected':''}>${esc(option.name)}</option>`).join('');
@@ -403,9 +414,9 @@ function editSelectedFeatSpell(trigger,row) {
   modal(`<h2>${esc(entry.name.ru)}</h2><form id="${formId}">
    <p>${SkazUI.spellIdentityMarkup(entry)}</p>
    ${editableAbility?`<label>Характеристика<select name="ability">${featSpellAbilityOptions(row.ability)}</select></label>`:''}
-   ${colleges?`<label>Факультет<select name="college"><option value="">Не указан</option>
-    ${colleges.map(option=>`<option value="${esc(option.id)}" ${option.id===initiate.collegeId?'selected':''}>${esc(option.name)}</option>`).join('')}
-    </select></label><p data-feat-spell-sources></p>`:initiate?(initiate.fixedClass?`<p>${esc(selectedFeatSpellSource(row))} · ${esc(selectedFeatSpellAbility(row))}</p>`:`<label>Класс заклинания
+   ${grouped?`<label>${grouped.label}<select name="${sourceField}"><option value="">${grouped.unknown}</option>
+    ${grouped.options.map(option=>`<option value="${esc(option.id)}" ${option.id===grouped.id?'selected':''}>${esc(option.name)}</option>`).join('')}
+    </select></label><p data-feat-spell-sources></p>`:initiate?(initiate.fixedClass?`<p>${esc(selectedFeatSpellSource(initiate,grouped))} · ${esc(selectedFeatSpellAbility(row))}</p>`:`<label>Класс заклинания
     <select name="classId"><option value="">Не указан</option>
      <optgroup label="Обычный выбор">${classOptions(true)}</optgroup>
      <optgroup label="Другие классы">${classOptions(false)}</optgroup>
@@ -425,10 +436,10 @@ function editSelectedFeatSpell(trigger,row) {
    let serial=0;
    async function updateWarnings(){
     const request=++serial;
-    notice.textContent=colleges?'Проверяем списки факультета…':'Проверяем список класса…';
+    notice.textContent=grouped?.loading??'Проверяем список класса…';
     const sourceId=initiate.fixedClass??(select.value||null);
     if(sources){
-     const names=colleges.find(option=>option.id===sourceId)?.classes;
+     const names=grouped.options.find(option=>option.id===sourceId)?.classes;
      sources.textContent=names?names.join(' / '):'';
     }
     try{
@@ -455,11 +466,12 @@ function editSelectedFeatSpell(trigger,row) {
  },trigger,{title:editableAbility||initiate?'Заклинание для черты':'Заклинание Адепта'});
 }
 async function clearSelectedFeatSpell(trigger,row) {
+ const grouped=groupedFeatSpellSource(row.initiate);
  trigger.disabled=true;
  try {
   await saveSelectedFeatSpell(row,{featId:row.featId,spellId:null,agreedWithGm:false,
-   ...(row.fixedSpell||row.initiate?.colleges?{ability:row.ability}:{}),
-   ...(row.initiate?.colleges?{college:row.initiate.collegeId}:row.initiate?{classId:row.initiate.classId}:{})},SkazStorage.snapshotKey());
+   ...(row.fixedSpell||grouped?{ability:row.ability}:{}),
+   ...(grouped?{[grouped.field]:grouped.id}:row.initiate?{classId:row.initiate.classId}:{})},SkazStorage.snapshotKey());
   document.getElementById(selectedFeatSpellButtonId(row.featId))?.focus({preventScroll:true});
  } catch(error) {
   trigger.disabled=false;
