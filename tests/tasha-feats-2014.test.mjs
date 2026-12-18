@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { createCatalog, isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
+import { updateReviewedSpellClarifications } from '../scripts/update-reviewed-spell-clarifications.mjs';
 
 const read = file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
 const packageData = read('legacy-2014-tasha-feats.json');
@@ -38,4 +39,54 @@ test('all fifteen Tasha feats are distinct, reviewed and searchable together wit
   assert.match(eldritch.text, /При выборе черты.*Интеллект, Мудрость или Харизма/);
   assert.match(eldritch.text, /только колдуну/);
   assert.match(cards.find(card => card.id.endsWith('-poisoner')).text, /СЛ 14[\s\S]*2к8/);
+});
+
+
+test('Tasha feat links open the four named 2014 spells and update together', t => {
+  const prior = read('history/2026-12-14/tasha-feat-spell-links-prior.json');
+  const current = validateCatalog(packageData);
+  const names = new Map([
+    ['Fey Touched', ['Misty Step', 2]],
+    ['Shadow Touched', ['Invisibility', 2]],
+    ['Telekinetic', ['Mage Hand', 0]],
+    ['Telepathic', ['Detect Thoughts', 2]],
+  ]);
+  const db = new DatabaseSync(':memory:');
+  t.after(() => db.close());
+  const writer = createCatalog(db);
+  const reader = createCatalog(db, { visible: isReviewedCatalogEntry });
+  writer.installBundled({ version: writer.previewBundled().version });
+  writer.importEntries(prior, { apply: true });
+  const ids = prior.entries.map(entry => entry.id);
+  const lookup = id => reader.lookup(new URLSearchParams({ id }));
+  const run = mode => updateReviewedSpellClarifications(db, mode, 'tasha-feat-spell-links');
+  const snapshot = () => ids.map(id => lookup(id).entry);
+  const before = snapshot();
+  assert.deepEqual(run('--preview').pending, ids);
+  assert.deepEqual(snapshot(), before);
+
+  const linkedId = 'srd51:2014:spell:detect-thoughts';
+  const original = lookup(linkedId).entry;
+  const replace = db.prepare('UPDATE catalog_entries SET entry_json=? WHERE id=?');
+  replace.run(JSON.stringify({ ...original, text: 'Вымышленная локальная карточка.' }), linkedId);
+  assert.throws(() => run('--apply'), /Unreviewed linked catalog card/);
+  assert.deepEqual(snapshot(), before);
+  replace.run(JSON.stringify(original), linkedId);
+
+  assert.equal(run('--apply').changed, 4);
+  assert.equal(run('--apply').changed, 0);
+  for (const [name, [spell, level]] of names) {
+    const feat = current.find(entry => entry.name.en === name);
+    const result = lookup(feat.id);
+    assert.deepEqual(result.entry.links, feat.links);
+    assert.equal(result.related.length, 1);
+    const chosen = lookup(result.related[0].id).entry;
+    assert.equal(chosen.name.en, spell);
+    assert.equal(chosen.ruleset, '5e-2014');
+    assert.equal(chosen.spell.level, level);
+  }
+  assert.deepEqual(snapshot().map(entry => ({ ...entry, links: [] })), before);
+  assert.equal(run('--rollback').changed, 4);
+  assert.equal(run('--rollback').changed, 0);
+  assert.deepEqual(snapshot(), before);
 });
