@@ -33,10 +33,10 @@ const sheet={ruleset:'5e-2014',ancestry:'',className:'fighter',subclass:'',level
 const feat={name:'Страж мостов',agreedWithGm:true};
 const mutation=(view,fields)=>({mutationId:randomUUID(),expectedRevision:view.read().revision,...fields});
 
-function configure(t,{legacy=true,withSubclass=false,legacyFeat=feat,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false}={}) {
+function configure(t,{legacy=true,withSubclass=false,legacyFeat=feat,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false}={}) {
  const folder=mkdtempSync(join(tmpdir(),'skaz-multiclass-link-'));
  const filename=join(folder,'legacy.sqlite'), backupFile=join(folder,'restored.sqlite');
- const store=openStore(filename,{...options,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites,secondChanceCounterWrites,dragonGiftCounterWrites,ancestryMagicCounterWrites,planarFeatCounterWrites,solamniaCounterWrites,bigbyCounterWrites}),db=new DatabaseSync(filename);
+ const store=openStore(filename,{...options,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites,secondChanceCounterWrites,dragonGiftCounterWrites,ancestryMagicCounterWrites,planarFeatCounterWrites,solamniaCounterWrites,bigbyCounterWrites,planarUtilityCounterWrites}),db=new DatabaseSync(filename);
  db.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL');
  const after=[];
  t.after(async()=>{
@@ -335,8 +335,8 @@ test('portable graph cannot discard an anchored class or replace a confirmed his
  assert.deepEqual(forecast.plan.spellcasting.before.shared.slots,Array(9).fill(0));
 });
 
-function preparedMulticlass(t,{nearMaximum=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false}={}) {
- const fixture=configure(t,{legacy:false,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites,secondChanceCounterWrites,dragonGiftCounterWrites,ancestryMagicCounterWrites,planarFeatCounterWrites,solamniaCounterWrites,bigbyCounterWrites});
+function preparedMulticlass(t,{nearMaximum=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false}={}) {
+ const fixture=configure(t,{legacy:false,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites,secondChanceCounterWrites,dragonGiftCounterWrites,ancestryMagicCounterWrites,planarFeatCounterWrites,solamniaCounterWrites,bigbyCounterWrites,planarUtilityCounterWrites});
  const {view,context}=fixture;
  const wizard=nearMaximum?17:6,artificer=3,level=wizard+artificer;
  const stats={...templateStats,abilities:{...templateStats.abilities,str:12,con:15,int:17},armorClass:0};
@@ -356,6 +356,41 @@ function preparedMulticlass(t,{nearMaximum=false,fadeAwayCounterWrites=false,woo
 
 const raiseRequest=(view,fields={})=>mutation(view,{version:1,characterId:view.read().context.characterId,
  classKey:'artificer-class',hitPoints:{kind:'fixed'},choice:{kind:'abilities',increases:{str:1,con:1}},reviewedManually:true,...fields});
+
+test('native Portal Sense and Outlands charges compose with other feats and compatible reads',t=>{
+ const {store,view,filename}=preparedMulticlass(t,{ancestryMagicCounterWrites:true,planarUtilityCounterWrites:true});
+ for(const pack of ['legacy-2014-planar-feats.json','legacy-2014-xgte-feats.json']){
+  const entries=JSON.parse(readFileSync(new URL('../catalog/'+pack,import.meta.url),'utf8'));
+  store.catalog.importEntries(entries,{apply:true,withBundledLinks:true});
+ }
+ const gain=(slug,classKey)=>{
+  const catalogId='legacy:2014:mechanic:feat-'+slug;
+  const result=view.raiseMulticlass(raiseRequest(view,{classKey,choice:{kind:'feat',feat:{catalogId,agreedWithGm:true}}}));
+  return result.classFeats.find(row=>row.catalogId===catalogId);
+ };
+ const envoy=gain('outlands-envoy','artificer-class');
+ const fey=gain('fey-teleportation','wizard-class');
+ const wanderer=gain('planar-wanderer','wizard-class');
+ const ids=[...Object.values(envoy.chargeCounters),fey.chargeCounterId,wanderer.chargeCounterId];
+ const balances=target=>ids.map(id=>target.read().characterSheet.counters.find(counter=>counter.id===id).current);
+ assert.deepEqual(balances(view),[1,1,1,1]);
+ const characterId=view.read().context.characterId;
+ for(const counterId of ids)view.changeCharacterCounter(mutation(view,{characterId,counterId,delta:-1}));
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.game.schemaVersion,17);
+ const transferred=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ assert.deepEqual(balances(view),[0,0,0,0]);
+ const reader=openStore(filename,options);
+ try{
+  const compatible=reader.forUser(player,windowName,{write:true});
+  assert.equal(compatible.read().advancementPlanarUtilityCounterWritesEnabled,undefined);
+  const rest=kind=>mutation(compatible,{version:1,characterId:transferred.context.characterId,rest:kind});
+  compatible.restMulticlass(rest('short-rest'));
+  assert.deepEqual(balances(compatible),[0,0,1,0]);
+  compatible.restMulticlass(rest('long-rest'));
+  assert.deepEqual(balances(compatible),[1,1,1,1]);
+ }finally{reader.close();}
+});
 
 test('native Bigby feat uses survive class entry, transfer and a compatible flag-off reader',t=>{
  const {store,view,filename}=preparedMulticlass(t,{bigbyCounterWrites:true});

@@ -129,6 +129,9 @@ el('p','Подтверждается прежний покровитель Ис�
   'giant-frigid-retaliation':'Холодное возмездие',
   'giant-stone-throw':'Бросок камня',
   'giant-maelstrom-aura':'Аура водоворота',
+  'outlands-envoy-misty-step':'Туманный шаг',
+  'outlands-envoy-tongues':'Языки',
+  'planar-portal-sense':'Чувство порталов · при обнаружении',
  };
  const featRecoveryLabels={
   'short-rest':'короткого отдыха',

@@ -301,6 +301,63 @@ test('Telepathic tracks one slot-free use separately from a recorded spell and f
     /SKAZ_TELEPATHIC_COUNTER_WRITES/u);
 });
 
+test('Outlands and Portal Sense keep their limits separate from the other Misty Step',t=>{
+  const options={classAdvancement:true,featWrites:true,featCounterWrites:true,
+    ancestryMagicCounterWrites:true,planarUtilityCounterWrites:true};
+  const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
+  t.after(()=>{store.close();receiver.close();});
+  prepare(store);
+  store.catalog.installBundled({version:store.catalog.previewBundled().version});
+  for(const name of ['legacy-2014-planar-feats.json','legacy-2014-xgte-feats.json']){
+    store.catalog.importEntries(readPack(name),{apply:true,withBundledLinks:true});
+  }
+  for(const spell of ['misty-step','tongues']){
+    store.setSpell({...header(store),catalogId:'srd51:2014:spell:'+spell,status:'known'});
+  }
+  const before=store.read();
+  const acquire=slug=>{
+    const catalogId='legacy:2014:mechanic:feat-'+slug;
+    const command=advancement(store,{feat:{catalogId,agreedWithGm:true}});
+    const saved=store.advanceCharacter(command);
+    assert.equal(store.advanceCharacter(command).replayed,true);
+    return saved.classFeats.find(row=>row.catalogId===catalogId);
+  };
+  const envoy=acquire('outlands-envoy').chargeCounters;
+  store.advanceCharacter(advancement(store));
+  const fey=acquire('fey-teleportation').chargeCounterId;
+  for(let level=9;level<=11;level++)store.advanceCharacter(advancement(store));
+  const sense=acquire('planar-wanderer').chargeCounterId;
+  assert.deepEqual(Object.keys(envoy),['outlands-envoy-misty-step','outlands-envoy-tongues']);
+  const [mist,tongues]=Object.values(envoy);
+  const ids=[mist,tongues,fey,sense];
+  const row=(view,id)=>view.read().characterSheet.counters.find(counter=>counter.id===id);
+  const balances=view=>ids.map(id=>row(view,id).current);
+  assert.equal(new Set(ids).size,4);
+  assert.match(row(store,mist).name,/Посол Внешних земель/u);
+  assert.match(row(store,sense).name,/при обнаружении/u);
+  store.changeCharacterCounter({...header(store),counterId:mist,delta:-1});
+  assert.deepEqual(balances(store),[0,1,1,1]);
+  for(const counterId of [tongues,fey,sense])store.changeCharacterCounter({...header(store),counterId,delta:-1});
+  store.shortRestProfile(header(store));
+  assert.deepEqual(balances(store),[0,0,1,0]);
+  assert.deepEqual(store.read().state.slots,before.state.slots);
+  assert.deepEqual(store.read().spellbook,before.spellbook);
+  const file=store.exportActive(17);
+  const copy=source=>receiver.importActive({mutationId:randomUUID(),expectedRevision:receiver.read().revision,destination:'new-campaign',file:source});
+  const invalid=structuredClone(file);
+  invalid.advancement.events.find(row=>row.feat?.catalogId.endsWith(':feat-outlands-envoy'))
+    .feat.chargeCounters['outlands-envoy-misty-step']=fey;
+  assert.throws(()=>copy(invalid),{status:422});
+  const saved=copy(file);
+  assert.deepEqual(balances(receiver),[0,0,1,0]);
+  receiver.restProfile({...header(receiver),label:'Длительный отдых',
+    state:{...saved.state,hp:saved.state.maxHp,tempHp:0,concentration:null}});
+  assert.deepEqual(balances(receiver),[1,1,1,1]);
+  assert.deepEqual(receiver.read().spellbook,before.spellbook);
+  assert.throws(()=>startupOptions({database:':memory:',classAdvancement:'1',featWrites:'1',planarUtilityCounterWrites:'1'}),
+    /SKAZ_PLANAR_UTILITY_COUNTER_WRITES/u);
+});
+
 test('Bigby feat counters retain individual spent uses through proficiency, rest and transfer',t=>{
   const options={classAdvancement:true,featWrites:true,featCounterWrites:true,bigbyCounterWrites:true};
   const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
