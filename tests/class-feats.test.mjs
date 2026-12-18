@@ -301,6 +301,65 @@ test('Telepathic tracks one slot-free use separately from a recorded spell and f
     /SKAZ_TELEPATHIC_COUNTER_WRITES/u);
 });
 
+test('spell feats track one use per source and only the dragonmark recovers on a short rest',t=>{
+  const options={classAdvancement:true,featWrites:true,featCounterWrites:true,spellFeatCounterWrites:true};
+  const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
+  t.after(()=>{store.close();receiver.close();});
+  prepare(store);
+  store.catalog.installBundled({version:store.catalog.previewBundled().version});
+  for(const pack of ['legacy-2014-phb-feats-remaining.json','legacy-2014-tasha-feats.json','legacy-2014-setting-feats.json']){
+    store.catalog.importEntries(readPack(pack),{apply:true,withBundledLinks:true});
+  }
+  store.saveCharacterSheet({...header(store),sheet:{...store.read().characterSheet,level:3}});
+  for(const spell of ['misty-step','invisibility'])store.setSpell({...header(store),catalogId:'srd51:2014:spell:'+spell,status:'known'});
+  const before=store.read();
+  const rows=[
+    [4,'magic-initiate',['magic-initiate-selected-spell']],
+    [6,'artificer-initiate',['artificer-initiate-selected-spell']],
+    [8,'strixhaven-initiate',['strixhaven-initiate-selected-spell']],
+    [12,'aberrant-dragonmark',['aberrant-dragonmark-selected-spell']],
+    [14,'fey-touched',['fey-touched-misty-step','fey-touched-selected-spell'],'srd51:2014:spell:misty-step'],
+    [16,'shadow-touched',['shadow-touched-invisibility','shadow-touched-selected-spell'],'srd51:2014:spell:invisibility'],
+  ];
+  const ids=[];
+  let mark;
+  for(const [level,slug,resourceIds,spellId] of rows){
+    const catalogId='legacy:2014:mechanic:feat-'+slug;
+    while(store.read().characterSheet.level<level-1)store.advanceCharacter(advancement(store));
+    const option=multiclassFeatOptions(store.read(),lookup(store),level).find(row=>row.id===catalogId);
+    const recovery=slug==='aberrant-dragonmark'?['short-rest','long-rest']:['long-rest'];
+    assert.deepEqual(option.chargeRules,resourceIds.map((resourceId,index)=>({
+      resourceId,...(index===0&&spellId?{spellId}:{}),maximum:1,recovery,
+    })));
+    const command=advancement(store,{feat:{catalogId,agreedWithGm:true}});
+    const result=store.advanceCharacter(command);
+    const feat=result.classFeats.find(row=>row.catalogId===catalogId);
+    assert.equal(store.advanceCharacter(command).replayed,true);
+    ids.push(...(feat.chargeCounterId?[feat.chargeCounterId]:Object.values(feat.chargeCounters)));
+    if(slug==='aberrant-dragonmark')mark=feat.chargeCounterId;
+  }
+  assert.equal(new Set(ids).size,8);
+  assert.equal(store.read().proficiencyFeatCounterIds,undefined);
+  const balance=view=>ids.map(id=>view.read().characterSheet.counters.find(counter=>counter.id===id).current);
+  assert.deepEqual(balance(store),ids.map(()=>1));
+  const state=store.read().state;
+  for(const counterId of ids)store.changeCharacterCounter({...header(store),counterId,delta:-1});
+  assert.deepEqual(store.read().state,state);
+  store.shortRestProfile(header(store));
+  const afterShort=ids.map(id=>Number(id===mark));
+  assert.deepEqual(balance(store),afterShort);
+  assert.deepEqual(store.read().spellbook,before.spellbook);
+  const saved=receiver.importActive({mutationId:randomUUID(),expectedRevision:receiver.read().revision,
+    destination:'new-campaign',file:store.exportActive(17)});
+  assert.deepEqual(balance(receiver),afterShort);
+  receiver.restProfile({...header(receiver),label:'Длительный отдых',
+    state:{...saved.state,hp:saved.state.maxHp,tempHp:0,concentration:null}});
+  assert.deepEqual(balance(receiver),ids.map(()=>1));
+  assert.deepEqual(receiver.read().spellbook,before.spellbook);
+  assert.throws(()=>startupOptions({database:':memory:',classAdvancement:'1',featWrites:'1',spellFeatCounterWrites:'1'}),
+    /SKAZ_SPELL_FEAT_COUNTER_WRITES/u);
+});
+
 test('Dragonlance magic keeps selected spells, Augury and Magical Balance in separate reserves',t=>{
   const options={classAdvancement:true,featWrites:true,featCounterWrites:true,dragonlanceMagicCounterWrites:true};
   const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
