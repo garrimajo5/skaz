@@ -579,6 +579,85 @@ test('an adept spell selection keeps its existing spent counter and transfers th
   assert.throws(()=>startupOptions({database:':memory:',adeptSpellWrites:'1'}),/SKAZ_ADEPT_SPELL_WRITES/u);
 });
 
+test('Touched spells attach to existing free uses and preserve manual counters through transfer',t=>{
+  const options={classAdvancement:true,featWrites:true,featCounterWrites:true,spellFeatCounterWrites:true,touchedSpellWrites:true};
+  const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
+  t.after(()=>{store.close();receiver.close();});
+  prepare(store);
+  store.catalog.installBundled({version:store.catalog.previewBundled().version});
+  store.catalog.importEntries(readPack('legacy-2014-tasha-feats.json'),{apply:true,withBundledLinks:true});
+  const fey='legacy:2014:mechanic:feat-fey-touched',shadow='legacy:2014:mechanic:feat-shadow-touched';
+  const bless='srd51:2014:spell:bless',disguise='srd51:2014:spell:disguise-self';
+  const prepareChoice=(view,featId,spellId,ability=null,agreedWithGm=false)=>({
+    ...header(view),featId,spellId,agreedWithGm,ability,
+  });
+  const choose=(view,...args)=>view.configureTouchedSpell(prepareChoice(view,...args));
+  assert.throws(()=>choose(store,fey,bless,'wis'),{status:409});
+  const abilityScores=store.read().characterStats.abilities;
+  store.advanceCharacter(advancement(store,{feat:{catalogId:fey}}));
+  store.advanceCharacter(advancement(store));
+  const advanced=store.advanceCharacter(advancement(store,{feat:{catalogId:shadow}}));
+  assert.deepEqual(advanced.characterStats.abilities,abilityScores);
+  const [feyRow,shadowRow]=advanced.touchedSpells;
+  assert.equal(feyRow.fixedSpell.id,'srd51:2014:spell:misty-step');
+  assert.equal(shadowRow.fixedSpell.id,'srd51:2014:spell:invisibility');
+  assert.equal(new Set([feyRow.counterId,shadowRow.counterId,feyRow.fixedSpell.counterId,shadowRow.fixedSpell.counterId]).size,4);
+  assert.throws(()=>choose(store,shadow,disguise,'con'),{status:422});
+  assert.throws(()=>choose(store,fey,'srd51:2014:spell:unknown-touched-choice','int'),{status:404});
+  const request=prepareChoice(store,fey,bless,'wis');
+  const confirmed=store.configureTouchedSpell(request);
+  assert.deepEqual(confirmed.touchedSpells[0].choice.warnings,[]);
+  assert.equal(confirmed.touchedSpells[0].ability,'wis');
+  assert.equal(store.configureTouchedSpell(request).replayed,true);
+  assert.equal(store.read().revision,confirmed.revision);
+  assert.throws(()=>store.configureTouchedSpell({...request,ability:'cha'}),{status:409});
+  const {characterSheet,spellbook,state:{slots}}=store.read();
+  store.saveCharacterSheet({...header(store),sheet:{...characterSheet,counters:characterSheet.counters.map(row=>
+    row.id===feyRow.counterId?{...row,name:'Личная отметка',max:3,current:2}:row)}});
+  store.changeCharacterCounter({...header(store),counterId:feyRow.counterId,delta:-1});
+  const edited=choose(store,fey,'srd51:2014:spell:shield','int',false);
+  assert.deepEqual(edited.touchedSpells[0].choice.warnings,['school']);
+  assert.equal(edited.touchedSpells[0].choice.agreedWithGm,false);
+  assert.deepEqual(edited.characterSheet.counters.find(row=>row.id===feyRow.counterId),
+    {id:feyRow.counterId,name:'Личная отметка',max:3,current:1});
+  assert.equal(edited.characterSheet.counters.find(row=>row.id===feyRow.fixedSpell.counterId).current,1);
+  const outside=choose(store,shadow,'srd51:2014:spell:mirror-image','cha',true);
+  assert.deepEqual(outside.touchedSpells[1].choice.warnings,['level']);
+  assert.equal(outside.touchedSpells[1].choice.agreedWithGm,true);
+  assert.deepEqual(outside.characterSheet.counters,edited.characterSheet.counters);
+  assert.deepEqual(outside.characterStats.abilities,abilityScores);
+  assert.deepEqual(outside.spellbook,spellbook);
+  assert.deepEqual(outside.state.slots,slots);
+  const cleared=choose(store,fey,null,'int');
+  assert.equal(cleared.touchedSpells[0].choice,undefined);
+  assert.equal(cleared.touchedSpells[0].ability,'int');
+  assert.equal(cleared.characterSheet.counters.find(row=>row.id===feyRow.counterId).current,1);
+  choose(store,fey,bless,'wis');
+  assert.throws(()=>store.exportActive(16),{status:409});
+  const file=store.exportActive(17);
+  const importFile=value=>receiver.importActive({mutationId:randomUUID(),expectedRevision:receiver.read().revision,
+    destination:'new-campaign',file:value});
+  const partial={...file,catalog:{...file.catalog,entries:file.catalog.entries.filter(row=>row.id!==bless)}};
+  assert.throws(()=>importFile(partial),{status:422});
+  const imported=importFile(file);
+  assert.deepEqual(imported.characterSheet.touchedSpells,store.read().characterSheet.touchedSpells);
+  assert.deepEqual(imported.touchedSpells,store.read().touchedSpells);
+  const {touchedSpells,...manualSheet}=imported.characterSheet;
+  receiver.saveCharacterSheet({...header(receiver),sheet:manualSheet});
+  assert.deepEqual(receiver.read().characterSheet.touchedSpells,touchedSpells);
+  assert.throws(()=>receiver.saveCharacterSheet({...header(receiver),sheet:{...manualSheet,touchedSpells:[
+    {featId:shadow,ability:'int',spellId:disguise,agreedWithGm:false},
+  ]}}),{status:409});
+  const current=receiver.read().state;
+  assert.throws(()=>receiver.shortRestProfile(header(receiver)),{status:409});
+  assert.equal(receiver.read().characterSheet.counters.find(row=>row.id===feyRow.counterId).current,1);
+  receiver.restProfile({...header(receiver),label:'Длительный отдых',state:{...current,hp:current.maxHp,tempHp:0,concentration:null}});
+  assert.deepEqual(receiver.read().characterSheet.counters.find(row=>row.id===feyRow.counterId),
+    {id:feyRow.counterId,name:'Личная отметка',max:3,current:3});
+  assert.deepEqual(receiver.read().characterSheet.touchedSpells,touchedSpells);
+  assert.throws(()=>startupOptions({database:':memory:',touchedSpellWrites:'1'}),/SKAZ_TOUCHED_SPELL_WRITES/u);
+});
+
 test('feat ability counters preserve different dice sources and their own rest rules',t=>{
   const options={classAdvancement:true,featWrites:true,featCounterWrites:true,abilityFeatCounterWrites:true};
   const store=openStore(':memory:',options),receiver=openStore(':memory:',options);

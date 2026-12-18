@@ -346,55 +346,70 @@ function editHighSorcery(trigger) {
  },key));
  updateWarning();
 }
-const adeptSpellWarningText={
- level:'Для этой черты обычно выбирают заклинание II круга.',
+const featSpellWarningText={
  school:'Школа заклинания вне обычного списка этой черты.',
  unavailable:'Описание выбранного заклинания пока недоступно.',
 };
-const adeptSchools=row=>row.schools.map(id=>SkazUI.spellSchools[id]).join(' / ');
-const adeptChoiceButtonId=featId=>'choose-'+featId.replace(/[^a-z0-9-]/g,'-');
-function adeptSpellPanels() {
- const rows=SkazStorage.adeptSpells?.()??[];
- if(!rows.length)return '';
- return rows.map(row=>{
-  const {choice}=row;
+const selectedFeatSpellLevel=row=>row.fixedSpell?1:2;
+const selectedFeatSpellCircle=row=>row.fixedSpell?'I круг':'II круг';
+const selectedFeatSpellWarnings=(row,codes)=>codes.map(code=>code==='level'?
+ 'Для этой черты обычно выбирают заклинание '+(row.fixedSpell?'I круга.':'II круга.') :featSpellWarningText[code]);
+const selectedFeatSpellRows=()=>[...(SkazStorage.adeptSpells?.()??[]),...(SkazStorage.touchedSpells?.()??[])];
+const selectedFeatSpellButtonId=featId=>'choose-'+featId.replace(/[^a-z0-9-]/g,'-');
+function selectedFeatSpellPanels() {
+ return selectedFeatSpellRows().map(row=>{
+  const {choice,fixedSpell}=row;
   const canEdit=row.writable&&SkazStorage.can('character');
-  const heading='title-'+adeptChoiceButtonId(row.featId);
-  const warnings=choice?.warnings.map(code=>adeptSpellWarningText[code])??[];
+  const buttonId=selectedFeatSpellButtonId(row.featId),heading='title-'+buttonId;
+  const sources=row.schools.map(id=>SkazUI.spellSchools[id]).join(' / ');
+  const ability=row.ability?' · '+esc(featSpellAbilities[row.ability]):fixedSpell?' · характеристика не указана':'';
+  const warnings=selectedFeatSpellWarnings(row,choice?.warnings??[]);
+  const reference=(spell,name,counter)=>`<p><button class="feat-spell-reference" ${spell}="${esc(row.featId)}" type="button">${esc(name)}</button>${counter?' · запас в «Быстром доступе»':' · ручной учёт'}</p>`;
   return `<section class="panel magic-high-sorcery" aria-labelledby="${heading}">
    <div class="panel-title"><h2 id="${heading}">${esc(row.name)}</h2>
-   ${canEdit?`<button type="button" id="${adeptChoiceButtonId(row.featId)}" data-choose-adept-spell="${esc(row.featId)}">${choice?'Заменить заклинание':'Выбрать заклинание'}</button>`:''}</div>
-   <p>II круг · ${esc(adeptSchools(row))}${row.ability?' · '+esc(featSpellAbilities[row.ability]):''}</p>
-   ${choice?.name?`<p><button class="feat-spell-reference" data-read-adept-spell="${esc(row.featId)}" type="button">${esc(choice.name)}</button>${row.counterId?' · запас в «Быстром доступе»':' · ручной учёт'}</p>`:''}
+   ${canEdit?`<button type="button" id="${buttonId}" data-choose-adept-spell="${esc(row.featId)}">${choice?'Заменить заклинание':'Выбрать заклинание'}</button>`:''}</div>
+   ${fixedSpell?.name?reference('data-read-touched-fixed',fixedSpell.name,fixedSpell.counterId):''}
+   <p>${selectedFeatSpellCircle(row)} · ${esc(sources)}${ability}</p>
+   ${choice?.name?reference('data-read-adept-spell',choice.name,row.counterId):''}
    ${warnings.length?`<p>${esc(warnings.join(' '))}${choice.agreedWithGm?' Согласовано с мастером.':''}</p>`:''}
    ${choice&&canEdit?`<button type="button" data-clear-adept-spell="${esc(row.featId)}">Убрать выбор</button>`:''}
   </section>`;
  }).join('');
 }
-function editAdeptSpell(trigger,row) {
- const key=SkazStorage.snapshotKey();
+function saveSelectedFeatSpell(row,choice,key){
+ return row.fixedSpell?SkazStorage.saveTouchedSpell(choice,key):SkazStorage.saveAdeptSpell(choice,key);
+}
+function editSelectedFeatSpell(trigger,row) {
+ const key=SkazStorage.snapshotKey(),editableAbility=Boolean(row.fixedSpell);
+ const formId=editableAbility?'touched-spell-form':'adept-spell-form';
  SkazPlay.findSpell((entry,returnToSearch)=>{
-  const warnings=SkazProfileRules.adeptSpellWarnings(row.schools,entry.spell);
-  modal(`<h2>${esc(entry.name.ru)}</h2><form id="adept-spell-form">
+  const warnings=selectedFeatSpellWarnings(row,SkazProfileRules.featSpellWarnings(selectedFeatSpellLevel(row),row.schools,entry.spell));
+  modal(`<h2>${esc(entry.name.ru)}</h2><form id="${formId}">
    <p>${SkazUI.spellIdentityMarkup(entry)}</p>
-   ${warnings.length?`<p>${esc(warnings.map(code=>adeptSpellWarningText[code]).join(' '))}</p>
+   ${editableAbility?`<label>Характеристика<select name="ability">${featSpellAbilityOptions(row.ability)}</select></label>`:''}
+   ${warnings.length?`<p>${esc(warnings.join(' '))}</p>
    <label class="high-sorcery-agreement"><input type="checkbox" name="agreedWithGm"
    ${row.choice?.spellId===entry.id&&row.choice.agreedWithGm?'checked':''}> Согласовано с мастером</label>`:''}
    <p role="alert"></p><div class="dialog-actions">
     <button type="button" id="adept-spell-back">К поиску</button>
     <button class="primary" type="submit">Подтвердить заклинание</button></div>
-  </form>`,{focusReturn:trigger,onCancel:returnToSearch});
+  </form>`,{focusReturn:trigger,onCancel:returnToSearch,revealFocusOnResize:true});
   $('#adept-spell-back').onclick=returnToSearch;
-  bindFeatSpellSettings($('#adept-spell-form'),values=>SkazStorage.saveAdeptSpell({
-   featId:row.featId,spellId:entry.id,agreedWithGm:values.has('agreedWithGm'),
-  },key));
- },trigger,{title:'Заклинание Адепта'});
+  const form=document.getElementById(formId);
+  bindFeatSpellSettings(form,async values=>{
+   await saveSelectedFeatSpell(row,{featId:row.featId,spellId:entry.id,agreedWithGm:values.has('agreedWithGm'),
+    ...(editableAbility?{ability:values.get('ability')||null}:{})},key);
+   if(form.isConnected)closeModal();
+   if(page==='spells')document.getElementById(selectedFeatSpellButtonId(row.featId))?.focus({preventScroll:true});
+  });
+ },trigger,{title:editableAbility?'Заклинание для черты':'Заклинание Адепта'});
 }
-async function clearAdeptSpell(trigger,row) {
+async function clearSelectedFeatSpell(trigger,row) {
  trigger.disabled=true;
  try {
-  await SkazStorage.saveAdeptSpell({featId:row.featId,spellId:null,agreedWithGm:false},SkazStorage.snapshotKey());
-  document.getElementById(adeptChoiceButtonId(row.featId))?.focus({preventScroll:true});
+  await saveSelectedFeatSpell(row,{featId:row.featId,spellId:null,agreedWithGm:false,
+   ...(row.fixedSpell?{ability:row.ability}:{})},SkazStorage.snapshotKey());
+  document.getElementById(selectedFeatSpellButtonId(row.featId))?.focus({preventScroll:true});
  } catch(error) {
   trigger.disabled=false;
   toast(error.message);
@@ -402,7 +417,7 @@ async function clearAdeptSpell(trigger,row) {
 }
 function spellsPage(){
  if(location.protocol==='file:')return magicResources()+demoSpellsPage();
- const content=magicResources()+runeShaperPanel()+highSorceryPanel()+adeptSpellPanels()+SkazSpellbook.view()+`<details class="demo-section"><summary>Демонстрационные заклинания и ячейки барда 5 уровня</summary>${demoSpellsPage({showHeading:false})}</details>`;
+ const content=magicResources()+runeShaperPanel()+highSorceryPanel()+selectedFeatSpellPanels()+SkazSpellbook.view()+`<details class="demo-section"><summary>Демонстрационные заклинания и ячейки барда 5 уровня</summary>${demoSpellsPage({showHeading:false})}</details>`;
  return renderPreparation({title:'Магия',actions:spellbookActions(),content});
 }
 function updateSpellbookResources(screen,settled){
@@ -858,6 +873,11 @@ function patchQuickTracker(current,draft){
   const balance=group.querySelector('.tracker-balance');
   const nextBalance=incoming.querySelector('.tracker-balance');
   if(balance&&nextBalance&&balance.innerHTML!==nextBalance.innerHTML)balance.innerHTML=nextBalance.innerHTML;
+  const spellName=group.querySelector('.tracker-spell'),nextSpellName=incoming.querySelector('.tracker-spell');
+  if(spellName&&nextSpellName){
+   if(spellName.textContent!==nextSpellName.textContent)spellName.textContent=nextSpellName.textContent;
+  }else if(spellName)spellName.remove();
+  else if(nextSpellName)group.querySelector('.tracker-heading')?.after(nextSpellName);
   const nextActions=actions(incoming);
   for(const [i,button] of actions(group).entries()){
    const next=nextActions[i];
@@ -2023,18 +2043,19 @@ if(b.dataset.cartomancer&&page==='play'){
 if(b.id==='edit-rune-shaper'){editRuneShaper(b);return;}
 if(b.id==='edit-high-sorcery'){editHighSorcery(b);return;}
 if(page==='spells'){
- const {chooseAdeptSpell,readAdeptSpell,clearAdeptSpell:removeAdeptSpell}=b.dataset;
- const adeptId=chooseAdeptSpell||readAdeptSpell||removeAdeptSpell;
- if(adeptId){
-  const row=SkazStorage.adeptSpells?.().find(item=>item.featId===adeptId);
+ const {chooseAdeptSpell,readAdeptSpell,readTouchedFixed,clearAdeptSpell:removeAdeptSpell}=b.dataset;
+ const featId=chooseAdeptSpell||readAdeptSpell||readTouchedFixed||removeAdeptSpell;
+ if(featId){
+  const row=selectedFeatSpellRows().find(item=>item.featId===featId);
   if(!row)return;
-  if(chooseAdeptSpell&&row.writable)editAdeptSpell(b,row);
-  if(removeAdeptSpell&&row.writable)void clearAdeptSpell(b,row);
-  if(readAdeptSpell&&row.choice){
+  if(chooseAdeptSpell&&row.writable)editSelectedFeatSpell(b,row);
+  if(removeAdeptSpell&&row.writable)void clearSelectedFeatSpell(b,row);
+  const spellId=readTouchedFixed?row.fixedSpell?.id:readAdeptSpell?row.choice?.spellId:null;
+  if(spellId){
    const context=SkazStorage.contextKey();
    const valid=()=>page==='spells'&&b.isConnected&&context===SkazStorage.contextKey();
-   void SkazCatalog.openReference(row.choice.spellId,closeModal,valid,{spellReference:{backLabel:'К Адепту',
-    error:'Не удалось открыть описание. Вернись к Адепту и попробуй ещё раз.'},focusReturn:b});
+   void SkazCatalog.openReference(spellId,closeModal,valid,{spellReference:{backLabel:row.fixedSpell?'К черте':'К Адепту',
+    error:'Не удалось открыть описание заклинания.'},focusReturn:b});
   }
   return;
  }

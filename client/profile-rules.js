@@ -65,7 +65,7 @@ const SkazProfileRules = (() => {
     return result;
   }
   function requiresV15(profile) {
-    return Boolean(profile.sheet?.cartomancer) || warnings(profile).length > 0 || ['stats','sheet'].some(key => profile[key] && Object.hasOwn(profile[key], 'ruleAcknowledgements'));
+    return Boolean(profile.sheet?.cartomancer||profile.sheet?.touchedSpells) || warnings(profile).length > 0 || ['stats','sheet'].some(key => profile[key] && Object.hasOwn(profile[key], 'ruleAcknowledgements'));
   }
   function proficiency(level) {
     return Number.isSafeInteger(level) && level >= 1 && level <= 20 ? 2 + Math.floor((level - 1) / 4) : null;
@@ -107,10 +107,11 @@ const SkazProfileRules = (() => {
     if (!editable && items.every(item => item.acknowledged)) return '<details class="rule-warnings"><summary>Согласованные отклонения: '+items.length+'</summary>'+rows+'</details>';
     return '<section class="panel rule-warnings" aria-label="Отклонения от правил"><h3>Личные значения</h3><p>Правила предупреждают об отличиях. Подтверждение мастера не требуется для сохранения.</p>'+rows+'</section>';
   }
-  function adeptSpellWarnings(schools,spell) {
+  function featSpellWarnings(level,schools,spell) {
     if(!spell)return ['unavailable'];
-    return [ ...(spell.level!==2?['level']:[]), ...(!schools.includes(spell.school)?['school']:[]) ];
+    return [ ...(spell.level!==level?['level']:[]), ...(!schools.includes(spell.school)?['school']:[]) ];
   }
+  const adeptSpellWarnings=(schools,spell)=>featSpellWarnings(2,schools,spell);
   function counterNeedsRecovery(counter) {
     return counter?.current!=null&&counter.max!=null&&counter.current<counter.max;
   }
@@ -118,6 +119,6 @@ const SkazProfileRules = (() => {
     return items.flatMap((item,index) => root.querySelector('[data-rule-agree="'+index+'"]')?.checked ?
       [acknowledge(item,root.querySelector('[data-rule-note="'+index+'"]')?.value ?? '')] : []);
   }
-  return {warnings,requiresV15,validateAcknowledgements,acknowledge,reconcile,proficiency,spellcastingFacts,adjustCounter,adeptSpellWarnings,counterNeedsRecovery,render,readAcknowledgements,maxAcknowledgements};
+  return {warnings,requiresV15,validateAcknowledgements,acknowledge,reconcile,proficiency,spellcastingFacts,adjustCounter,featSpellWarnings,adeptSpellWarnings,counterNeedsRecovery,render,readAcknowledgements,maxAcknowledgements};
 })();
 if (typeof module !== 'undefined') module.exports = SkazProfileRules;

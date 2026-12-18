@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { reviewedFeatReferences } from './catalog.mjs';
 import {cartomancerFeatId,verifyCartomancer} from './cartomancer.mjs';
-import {verifyAdeptSpellOwners} from './adept-spells.mjs';
+import {verifyFeatSpellOwners} from './feat-spell-choices.mjs';
 import {describeHighSorceryAdeptWarning,highSorceryAdeptWarnings,highSorceryFeatId,isHighSorceryCounter,verifyHighSorcery} from './high-sorcery.mjs';
 import {runeShaperId,verifyRuneShaper} from './rune-shaper.mjs';
 import { AppError } from './state.mjs';
@@ -509,7 +509,7 @@ export function verifyFeatCounters(ledger,graph,sheet,status=422,{legacyOnly=fal
     verifyRuneShaper(sheet,featSourceEvent(ledger,graph,runeShaperId),ownedIds,status);
     verifyHighSorcery(sheet,featSourceEvent(ledger,graph,highSorceryFeatId),ownedIds,status);
     verifyCartomancer(sheet,featSourceEvent(ledger,graph,cartomancerFeatId),status);
-    verifyAdeptSpellOwners(sheet,id=>Boolean(featSourceEvent(ledger,graph,id)),status);
+    verifyFeatSpellOwners(sheet,id=>Boolean(featSourceEvent(ledger,graph,id)),status);
   }
   if(manualMaxima.size)fail(status,'Ручной максимум должен принадлежать счётчику черты с расчётом по мастерству.');
 }
