@@ -34,6 +34,20 @@ const SkazMulticlassAdvancement=(()=>{
   parent.append(node);
   return node;
  }
+ const featCounterWarning={
+  'feat-counter-sheet-limit':'Лимит листа — 20 счётчиков. Остатки можно учитывать вручную.',
+  'feat-counter-unknown-maximum':'Максимум не рассчитан. Запасы черты можно учитывать вручную.',
+ };
+ function showFeatRules(parent,reference){
+  if(!reference)return;
+  for(const line of SkazClassAdvancement.featChargeSummaries(reference.chargeRules))el(parent,'p',line).className='small';
+  if(reference.requirement)el(parent,'p',reference.requirement);
+  const codes=(reference.warnings??[]).map(({code})=>code);
+  for(const code of codes){
+   if(Object.hasOwn(featCounterWarning,code))el(parent,'p',featCounterWarning[code]).className='notice';
+  }
+  if(codes.some(code=>!Object.hasOwn(featCounterWarning,code)))el(parent,'p','Требования черты нужно сверить. Выбор доступен.');
+ }
  function action(parent,label,run,primary=false){
   const node=el(parent,'button',label);
   node.type='button';
@@ -807,11 +821,7 @@ const SkazMulticlassAdvancement=(()=>{
     const selected=feats.find(row=>row.id===draft.featId);
     if(selected){
      el(group,'p',selected.name.ru).className='advancement-selected-feat';
-     for(const charge of SkazClassAdvancement.featChargeSummaries(selected.chargeRules))el(group,'p',charge).className='small';
-     if(selected.requirement)el(group,'p',selected.requirement);
-     if(selected.warnings.some(warning=>warning.code==='feat-counter-sheet-limit'))el(group,'p','Лимит листа — 20 счётчиков. Остатки можно учитывать вручную.');
-     if(selected.warnings.some(warning=>warning.code==='feat-counter-unknown-maximum'))el(group,'p','Максимум не рассчитан. Запасы черты можно учитывать вручную.');
-     if(selected.warnings.some(warning=>!['feat-counter-sheet-limit','feat-counter-unknown-maximum'].includes(warning.code)))el(group,'p','Требования черты нужно сверить. Выбор доступен.');
+     showFeatRules(group,selected);
     }
    }else if(draft.choiceKind==='manual-feat'){
     field(group,'Название черты','text',draft.featName,value=>{
@@ -1004,9 +1014,9 @@ const SkazMulticlassAdvancement=(()=>{
     }));
    }
    if(payload.choice?.feat){
-    const reference=plan.featOptions?.find(row=>row.id===payload.choice.feat.catalogId);
+    const reference=next.featOptions?.find(row=>row.id===payload.choice.feat.catalogId);
     el(body,'p','Черта: '+(payload.choice.feat.name??reference?.name.ru)+'.');
-    for(const charge of SkazClassAdvancement.featChargeSummaries(reference?.chargeRules))el(body,'p',charge).className='small';
+    showFeatRules(body,reference);
    }
    renderOwnSpellCircle(body,next);
    renderSpellPools(body,next.spellcasting);
