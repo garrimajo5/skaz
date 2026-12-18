@@ -15,6 +15,7 @@ import { featCounterRecovery, multiclassFeatOptions } from '../server/class-feat
 const grapplerId = 'legacy:2014:mechanic:feat-grappler';
 const luckyId = 'legacy:2014:mechanic:feat-lucky';
 const fadeAwayId = 'legacy:2014:mechanic:feat-fade-away';
+const woodElfMagicId = 'legacy:2014:mechanic:feat-wood-elf-magic';
 const readPack = name => JSON.parse(readFileSync(new URL('../catalog/' + name, import.meta.url), 'utf8'));
 const featPack = readPack('legacy-2014-phb-feats-first.json');
 const install = store => store.catalog.importEntries(featPack, { apply: true, withBundledLinks: true });
@@ -180,6 +181,69 @@ test('Fade Away and Lucky keep distinct balances through both rests and v17 tran
   assert.throws(()=>compatible.shortRestProfile(header(compatible)),{status:409});
   assert.throws(()=>startupOptions({database:':memory:',classAdvancement:'1',featWrites:'1',
     fadeAwayCounterWrites:'1'}),/SKAZ_FADE_AWAY_COUNTER_WRITES/u);
+});
+
+test('Wood Elf Magic allocates both independent spell uses or neither on a full sheet',t=>{
+  const base={classAdvancement:true,featWrites:true,featCounterWrites:true,fadeAwayCounterWrites:true};
+  const enabled={...base,woodElfCounterWrites:true};
+  const store=openStore(':memory:',enabled);
+  const receiver=openStore(':memory:',enabled);
+  const compatible=openStore(':memory:',base);
+  t.after(()=>{store.close();receiver.close();compatible.close();});
+  const installWood=target=>target.catalog.importEntries(readPack('legacy-2014-xgte-feats.json'),{apply:true,withBundledLinks:true});
+  const copy=(target,file)=>target.importActive({
+    mutationId:randomUUID(),expectedRevision:target.read().revision,destination:'new-campaign',file,
+  });
+  const manual={id:'manual-longstrider',name:'Скороход · без ячейки',current:0,max:4};
+  prepare(store);
+  installWood(store);
+  store.saveCharacterSheet({...header(store),sheet:{...store.read().characterSheet,ancestry:'Лесной эльф',counters:[manual]}});
+  const first=store.advanceCharacter(advancement(store,{feat:{catalogId:fadeAwayId,agreedWithGm:true}}));
+  const fade=first.classFeats[0].chargeCounterId;
+  store.advanceCharacter(advancement(store));
+  const request=advancement(store,{feat:{catalogId:woodElfMagicId}});
+  const earned=store.advanceCharacter(request);
+  const {chargeCounters}=earned.classFeats.find(row=>row.catalogId===woodElfMagicId);
+  const speed=chargeCounters['wood-elf-longstrider'],quiet=chargeCounters['wood-elf-pass-without-trace'];
+  assert.match(speed,/^feat-wood-elf-longstrider-[a-f0-9]{32}$/u);
+  assert.match(quiet,/^feat-wood-elf-pass-without-trace-[a-f0-9]{32}$/u);
+  assert.notEqual(speed,quiet);
+  assert.equal(store.advanceCharacter(request).replayed,true);
+  assert.equal(earned.characterSheet.counters.find(row=>row.id===speed).name,manual.name+' · 2');
+  const spend=(target,counterId)=>target.changeCharacterCounter({...header(target),counterId,delta:-1});
+  const values=target=>target.read().characterSheet.counters.map(row=>row.current);
+  spend(store,speed);
+  assert.deepEqual(values(store),[0,1,0,1]);
+  spend(store,fade);
+  store.shortRestProfile(header(store));
+  assert.deepEqual(values(store),[0,1,0,1]);
+  const file=store.exportActive(17);
+  assert.throws(()=>store.exportActive(16),{status:409});
+  const broken=structuredClone(file);
+  const wrong=broken.advancement.events.find(row=>row.feat?.catalogId===woodElfMagicId).feat.chargeCounters;
+  wrong['wood-elf-pass-without-trace']=speed;
+  assert.throws(()=>copy(receiver,broken),{status:422});
+  assert.throws(()=>copy(compatible,file),{status:403});
+  assert.deepEqual(copy(receiver,file).classFeats,earned.classFeats);
+  spend(receiver,quiet);
+  assert.deepEqual(values(receiver),[0,1,0,0]);
+  const before=receiver.read();
+  receiver.restProfile({...header(receiver),label:'Длительный отдых',
+    state:{...before.state,hp:before.state.maxHp,tempHp:0,concentration:null}});
+  assert.deepEqual(values(receiver),[0,1,1,1]);
+
+  const full=openStore(':memory:',enabled);
+  t.after(()=>full.close());
+  prepare(full);
+  installWood(full);
+  const existing=Array.from({length:19},(_,index)=>({id:'manual-limit-'+index,name:'Запас '+index,current:0,max:1}));
+  full.saveCharacterSheet({...header(full),sheet:{...full.read().characterSheet,counters:existing}});
+  const preview=advancementView(full.read(),'fighter',lookup(full));
+  assert.match(preview.featOptions.find(row=>row.id===woodElfMagicId).warnings.join(' '),/20 счётчиков/u);
+  const recorded=full.advanceCharacter(advancement(full,{feat:{catalogId:woodElfMagicId}}));
+  assert.equal(recorded.classFeats[0].catalogId,woodElfMagicId);
+  assert.equal(recorded.classFeats[0].chargeCounters,undefined);
+  assert.deepEqual(recorded.characterSheet.counters,existing);
 });
 
 test('compatibility mode reads and restores published balances while pausing new bindings', t => {

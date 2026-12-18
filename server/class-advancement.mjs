@@ -1,4 +1,4 @@
-import {ASI_CHOICE,allocateFeatCounter,featOriginFromChoice,validateFeatOrigin,verifyFeatCounters} from './class-feats.mjs';
+import {ASI_CHOICE,allocateFeatCounters,featOriginFromChoice,validateFeatOrigin,verifyFeatCounters} from './class-feats.mjs';
 import {createRogueExpertise,validateRogueExpertise} from './class-rogue-expertise.mjs';
 import {planPrimalChampion,validatePrimalChampionOrigin} from './class-primal-champion.mjs';
 import {createLoreSkills,advanceLoreSkills,validateLoreSkills} from './class-bard-lore.mjs';
@@ -306,11 +306,11 @@ function build(current,request,lookup){
  // Level advancement does not heal wounds, wake a dying hero, clear checks,
  // restore counters or alter temporary HP. A rest is a separate action.
  const nextState=validateState({...state,maxHp});
- const featCounter=allocateFeatCounter(current,feat,counters,request.mutationId);
- if(featCounter?.counter){
+ const featCounter=allocateFeatCounters(current,feat,counters,request.mutationId);
+ if(featCounter?.counters){
   feat=featCounter.feat;
-  counters.push(featCounter.counter);
-  newResources.push({id:featCounter.counter.id,name:featCounter.counter.name,max:featCounter.counter.max});
+  counters.push(...featCounter.counters);
+  newResources.push(...featCounter.counters.map(({id,name,max})=>({id,name,max})));
  }
  const nextSheet=validateCharacterSheet({...sheet,subclass:ledger.version>=5?subclassDescription(ledger.subclass.id).name:sheet.subclass,level:plan.toLevel,counters});
  const nextStats=validateCharacterStats({...stats,abilities});

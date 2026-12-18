@@ -40,7 +40,7 @@ function hasCheckedEntry(reference, lookup) {
 export function validateFeatOrigin(origin) {
   if (typeof origin?.agreedWithGm !== 'boolean') fail(422, 'Неверная отметка согласования черты.');
   if (exact(origin, ['catalogId', 'agreedWithGm']) && findReference(origin.catalogId)) return origin;
-  if (exact(origin, ['catalogId', 'agreedWithGm', 'chargeCounterId']) && counterIdMatches(origin)) return origin;
+  if (validCounterOrigin(origin)) return origin;
   if (exact(origin, ['name', 'agreedWithGm']) && manualName(origin.name) === origin.name) return origin;
   fail(422, 'Неверный источник выбранной черты.');
 }
@@ -69,7 +69,7 @@ export function featOriginFromChoice(choice, lookup) {
 function featView(classId, classLevel, feat) {
   const entry=findReference(feat.catalogId);
   return {classId,classLevel,name:entry?.name.ru??feat.name,catalogId:entry?.id??null,agreedWithGm:feat.agreedWithGm,
-    ...(feat.chargeCounterId?{chargeCounterId:feat.chargeCounterId}:{})};
+    ...featCounterBinding(feat)};
 }
 
 export function advancementFeats(ledger,graph) {
@@ -91,6 +91,7 @@ const featId = name => 'legacy:2014:mechanic:feat-' + name;
 const elementalAdeptId = featId('elemental-adept');
 const luckyFeatId = featId('lucky');
 const fadeAwayFeatId = featId('fade-away');
+const woodElfMagicFeatId = featId('wood-elf-magic');
 const featChargeRules = new Map([
   [luckyFeatId, [
     {resourceId:'luck-points', maximum:3, recovery:['long-rest']},
@@ -98,7 +99,7 @@ const featChargeRules = new Map([
   [featId('telepathic'), [
     {resourceId:'telepathic-detect-thoughts', spellId:'srd51:2014:spell:detect-thoughts', maximum:1, recovery:['long-rest']},
   ]],
-  [featId('wood-elf-magic'), [
+  [woodElfMagicFeatId, [
     {resourceId:'wood-elf-longstrider', spellId:'srd51:2014:spell:longstrider', maximum:1, recovery:['long-rest']},
     {resourceId:'wood-elf-pass-without-trace', spellId:'srd51:2014:spell:pass-without-trace', maximum:1, recovery:['long-rest']},
   ]],
@@ -114,66 +115,112 @@ const featChargeRules = new Map([
   ]],
 ]);
 const managedFeatCounters = new Map([
-  [luckyFeatId, {prefix:'feat-lucky-', name:'Очки удачи'}],
-  [fadeAwayFeatId, {prefix:'feat-fade-away-', name:'Исчезновение'}],
+  [luckyFeatId, {counters:{
+    'luck-points':{prefix:'feat-lucky-',name:'Очки удачи'},
+  }}],
+  [fadeAwayFeatId, {writeFlag:'advancementFadeAwayCounterWritesEnabled',counters:{
+    'fade-away-invisibility':{prefix:'feat-fade-away-',name:'Исчезновение'},
+  }}],
+  [woodElfMagicFeatId, {writeFlag:'advancementWoodElfCountersWriteEnabled',counters:{
+    'wood-elf-longstrider':{prefix:'feat-wood-elf-longstrider-',name:'Скороход · без ячейки'},
+    'wood-elf-pass-without-trace':{prefix:'feat-wood-elf-pass-without-trace-',name:'Бесследное передвижение · без ячейки'},
+  }}],
 ]);
 
-function counterIdMatches({catalogId,chargeCounterId}) {
-  const managed=managedFeatCounters.get(catalogId);
-  return managed!==undefined && typeof chargeCounterId==='string' && chargeCounterId.startsWith(managed.prefix) &&
-    /^[a-f0-9]{32}$/u.test(chargeCounterId.slice(managed.prefix.length));
+export function featCounterBinding(feat) {
+  if(feat?.chargeCounterId)return {chargeCounterId:feat.chargeCounterId};
+  if(feat?.chargeCounters)return {
+    chargeCounters:Object.fromEntries(resourceBindings(feat).map(({rule,counterId})=>[rule.resourceId,counterId])),
+  };
+  return {};
 }
 
-const counterIdFor=(catalogId,eventId)=>managedFeatCounters.get(catalogId).prefix+
-  createHash('sha256').update(eventId).digest('hex').slice(0,32);
+export const hasFeatCounterBinding=feat=>Boolean(feat?.chargeCounterId||feat?.chargeCounters);
+
+function resourceBindings(feat) {
+  if(!hasFeatCounterBinding(feat))return [];
+  const definition=managedFeatCounters.get(feat.catalogId);
+  if(!definition)return [];
+  return featChargeRules.get(feat.catalogId).map(rule=>({
+    rule,
+    ...definition.counters[rule.resourceId],
+    counterId:feat.chargeCounterId??feat.chargeCounters[rule.resourceId],
+  }));
+}
+
+export function featOwnsCounter(feat,counterId) {
+  return resourceBindings(feat).some(row=>row.counterId===counterId);
+}
+
+function validCounterOrigin(origin) {
+  const definition=managedFeatCounters.get(origin.catalogId);
+  if(!definition)return false;
+  const keys=Object.keys(definition.counters);
+  const expected=['catalogId','agreedWithGm',keys.length===1?'chargeCounterId':'chargeCounters'];
+  if(!exact(origin,expected)||keys.length>1&&!exact(origin.chargeCounters,keys))return false;
+  const bindings=resourceBindings(origin);
+  return bindings.length===keys.length&&bindings.every(({counterId,prefix})=>typeof counterId==='string'&&
+    counterId.startsWith(prefix)&&/^[a-f0-9]{32}$/u.test(counterId.slice(prefix.length)));
+}
+
+const eventHash=id=>createHash('sha256').update(id).digest('hex').slice(0,32);
 
 export function featCounterWriteEnabled(snapshot,catalogId) {
-  return snapshot.advancementFeatCounterWritesEnabled===true && managedFeatCounters.has(catalogId) &&
-    (catalogId!==fadeAwayFeatId||snapshot.advancementFadeAwayCounterWritesEnabled===true);
+  const definition=managedFeatCounters.get(catalogId);
+  return !!definition&&snapshot.advancementFeatCounterWritesEnabled===true&&
+    (!definition.writeFlag||snapshot[definition.writeFlag]===true);
 }
 
-// Only an acquisition can create a counter. An older record or a namesake does
-// not establish the remaining balance.
-export function allocateFeatCounter(snapshot,feat,counters,eventId) {
+const counterCapacity=20;
+
+// Allocate all independently limited uses on the acquisition step. An older
+// record or a namesake does not establish any of their remaining balances.
+export function allocateFeatCounters(snapshot,feat,counters,eventId) {
   const catalogId=feat?.catalogId;
   if(!featCounterWriteEnabled(snapshot,catalogId)||
      (snapshot.classFeats??advancementFeats(snapshot.advancement)).some(row=>row.catalogId===catalogId))return null;
-  if(counters.length>=20)return {unavailable:'sheet-counter-limit'};
-  const id=counterIdFor(catalogId,eventId);
-  if(counters.some(row=>row.id===id))return {unavailable:'counter-id-conflict'};
+  const definition=managedFeatCounters.get(catalogId);
+  const rules=featChargeRules.get(catalogId);
+  if(counters.length+rules.length>counterCapacity)return {unavailable:'sheet-counter-limit'};
+  const hash=eventHash(eventId);
   const names=new Set(counters.map(row=>row.name.toLocaleLowerCase('ru')));
-  const baseName=managedFeatCounters.get(catalogId).name;
-  let name=baseName;
-  for(let index=2;names.has(name.toLocaleLowerCase('ru'));index++)name=baseName+' · '+index;
-  const {maximum}=featChargeRules.get(catalogId)[0];
-  return {feat:{...feat,chargeCounterId:id},counter:{id,name,current:maximum,max:maximum}};
-}
-
-function recoversOnRest(feat,rest) {
-  return !!feat.chargeCounterId && managedFeatCounters.has(feat.catalogId) &&
-    featChargeRules.get(feat.catalogId)[0].recovery.includes(rest);
+  const ids=new Set(counters.map(row=>row.id));
+  const bindings={};
+  const additions=[];
+  for(const {resourceId,maximum} of rules){
+    const {prefix,name:baseName}=definition.counters[resourceId];
+    const id=prefix+hash;
+    if(ids.has(id))return {unavailable:'counter-id-conflict'};
+    let name=baseName;
+    for(let index=2;names.has(name.toLocaleLowerCase('ru'));index++)name=baseName+' · '+index;
+    names.add(name.toLocaleLowerCase('ru'));
+    bindings[resourceId]=id;
+    additions.push({id,name,current:maximum,max:maximum});
+  }
+  const provenance=rules.length===1?{chargeCounterId:additions[0].id}:{chargeCounters:bindings};
+  return {feat:{...feat,...provenance},counters:additions};
 }
 
 export function hasFeatCounterRest(classFeats,rest) {
-  return classFeats.some(feat=>recoversOnRest(feat,rest));
+  return classFeats.some(feat=>resourceBindings(feat).some(({rule})=>rule.recovery.includes(rest)));
 }
 
 export function featCounterRecovery(snapshot,rest) {
   const counters=new Map(snapshot.characterSheet?.counters.map(row=>[row.id,row]));
-  return (snapshot.classFeats??[]).flatMap(feat=>{
-    if(!recoversOnRest(feat,rest))return [];
-    const counter=counters.get(feat.chargeCounterId);
+  return (snapshot.classFeats??[]).flatMap(feat=>resourceBindings(feat).flatMap(({rule,counterId})=>{
+    if(!rule.recovery.includes(rest))return [];
+    const counter=counters.get(counterId);
     // Preserve the player's maximum, and skip unknown or above-limit balances.
     if(counter?.current==null||counter.max==null||counter.current>=counter.max)return [];
     return [{counterId:counter.id,before:counter.current,after:counter.max}];
-  });
+  }));
 }
 
 export function boundFeatOrigins(ledger,graph) {
-  const nativeWithCounter=(graph?.feats??[]).filter(row=>row.origin.chargeCounterId);
+  const nativeWithCounter=(graph?.feats??[]).filter(row=>hasFeatCounterBinding(row.origin));
   const mirrored=nativeWithCounter.length&&ledger?mirroredLegacyFeatEvents(graph,ledger):new Set();
   return [
-    ...(ledger?.events??[]).filter(row=>row.feat?.chargeCounterId)
+    ...(ledger?.events??[]).filter(row=>hasFeatCounterBinding(row.feat))
       .map(row=>({eventId:row.mutationId,feat:row.feat})),
     ...nativeWithCounter.filter(row=>!mirrored.has(row.eventKey))
       .map(row=>({eventId:row.eventKey,feat:row.origin})),
@@ -183,17 +230,20 @@ export function boundFeatOrigins(ledger,graph) {
 export function verifyFeatCounters(ledger,graph,sheet,status=422) {
   const linked=boundFeatOrigins(ledger,graph);
   if(!linked.length)return;
-  const otherIds=new Set([...(ledger?.resources??[]),...(graph?.slotBindings??[])].map(row=>row.counterId));
+  const ownedIds=new Set([...(ledger?.resources??[]),...(graph?.slotBindings??[])].map(row=>row.counterId));
   const sheetIds=new Set(sheet?.counters.map(row=>row.id));
   const sourceIds=new Set();
+  const conflicting=()=>fail(status,'Счётчик черты должен принадлежать своему герою и одному источнику.');
   for(const {eventId,feat} of linked){
-    const {catalogId,chargeCounterId}=validateFeatOrigin(feat);
-    if(sourceIds.has(catalogId)||chargeCounterId!==counterIdFor(catalogId,eventId)||
-       otherIds.has(chargeCounterId)||!sheetIds.has(chargeCounterId)){
-      fail(status,'Счётчик черты должен принадлежать своему герою и одному источнику.');
-    }
+    const origin=validateFeatOrigin(feat);
+    const {catalogId}=origin;
+    if(sourceIds.has(catalogId))conflicting();
     sourceIds.add(catalogId);
-    otherIds.add(chargeCounterId);
+    const hash=eventHash(eventId);
+    for(const {counterId,prefix} of resourceBindings(origin)){
+      if(counterId!==prefix+hash||ownedIds.has(counterId)||!sheetIds.has(counterId))conflicting();
+      ownedIds.add(counterId);
+    }
   }
 }
 
@@ -224,7 +274,7 @@ function projectFeatOptions(current, lookup, characterLevelAfter) {
       if (isFeatAbilityBelowPrerequisite(entry.id,current.characterStats?.abilities)) {
         warnings.push({code:'feat-ability-prerequisite',abilities:ability.abilities,minimum:ability.minimum});
       }
-      if(featCounterWriteEnabled(current,entry.id)&&!loggedIds.has(entry.id)&&current.characterSheet?.counters?.length>=20) {
+      if(featCounterWriteEnabled(current,entry.id)&&!loggedIds.has(entry.id)&&(current.characterSheet?.counters?.length??0)+featChargeRules.get(entry.id).length>counterCapacity) {
         warnings.push({code:'feat-counter-sheet-limit'});
       }
       if (loggedIds.has(entry.id)) {
@@ -248,7 +298,7 @@ function formatFeatWarning(id,{code,minimum}) {
     const {label}=abilityPrerequisites.get(id);
     return 'Для этой черты обычно нужна характеристика '+label+' '+minimum+'. Значение персонажа ниже.';
   }
-  if(code==='feat-counter-sheet-limit')return 'В листе уже 20 счётчиков. Этот ресурс можно учитывать вручную.';
+  if(code==='feat-counter-sheet-limit')return 'Лимит листа — 20 счётчиков. Остатки можно учитывать вручную.';
   return code==='feat-repeat-damage-type'
     ? 'Эту черту можно взять повторно для другого типа урона. Сверь уже выбранные типы с листом.'
     : 'Эта черта уже записана. Обычно её берут один раз. Проверь, согласовано ли взять её повторно.';

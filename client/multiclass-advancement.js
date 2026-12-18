@@ -809,7 +809,7 @@ const SkazMulticlassAdvancement=(()=>{
      el(group,'p',selected.name.ru).className='advancement-selected-feat';
      for(const charge of SkazClassAdvancement.featChargeSummaries(selected.chargeRules))el(group,'p',charge).className='small';
      if(selected.requirement)el(group,'p',selected.requirement);
-     if(selected.warnings.some(warning=>warning.code==='feat-counter-sheet-limit'))el(group,'p','В листе уже 20 счётчиков. Этот ресурс можно учитывать вручную.');
+     if(selected.warnings.some(warning=>warning.code==='feat-counter-sheet-limit'))el(group,'p','Лимит листа — 20 счётчиков. Остатки можно учитывать вручную.');
      if(selected.warnings.some(warning=>warning.code!=='feat-counter-sheet-limit'))el(group,'p','Требования черты нужно сверить. Выбор доступен.');
     }
    }else if(draft.choiceKind==='manual-feat'){
