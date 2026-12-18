@@ -17,9 +17,9 @@ function validateCasting(value){
   if(!Number.isSafeInteger(value.level)||value.level<1)throw new Error('Уровень: положительное безопасное целое число');
   if(!Array.isArray(value.counters)||value.counters.length>20)throw new Error('Не более 20 счётчиков');
   const ids=new Set(),names=new Set();const counters=value.counters.map(c=>{
-   if(!exact(c,['id','name','current','max'])||typeof c.id!=='string'||!/^[a-zA-Z0-9-]{8,80}$/.test(c.id)||ids.has(c.id))throw new Error('Неверный или повторный ID счётчика');
+   if(!exact(c,['id','name','current','max',...(c?.maximumOverridden===true?['maximumOverridden']:[])])||typeof c.id!=='string'||!/^[a-zA-Z0-9-]{8,80}$/.test(c.id)||ids.has(c.id))throw new Error('Неверный или повторный ID счётчика');
    const name=text(c.name),key=name.toLocaleLowerCase('ru');if(names.has(key))throw new Error('Названия счётчиков должны различаться');ids.add(c.id);names.add(key);
-   if(!Number.isSafeInteger(c.max)||c.max<0||c.max>9999||!Number.isSafeInteger(c.current)||c.current<0||c.current>9999)throw new Error('Остаток и максимум: целые числа от 0 до 9999');return {id:c.id,name,current:c.current,max:c.max};
+   if(!Number.isSafeInteger(c.max)||c.max<0||c.max>9999||!Number.isSafeInteger(c.current)||c.current<0||c.current>9999)throw new Error('Остаток и максимум: целые числа от 0 до 9999');return {id:c.id,name,current:c.current,max:c.max,...(c.maximumOverridden?{maximumOverridden:true}:{})};
   });const reviewed=SkazProfileRules.reconcile({sheet:{...value,counters}}).sheet;return {...(Object.hasOwn(value,'ruleAcknowledgements')?{ruleAcknowledgements:reviewed.ruleAcknowledgements}:{}),ruleset:'5e-2014',ancestry:text(value.ancestry,true),className:text(value.className),subclass:text(value.subclass,true),level:value.level,counters,...(Object.hasOwn(value,'spellLearning')?{spellLearning:validateLearning(value.spellLearning)}:{}),...(Object.hasOwn(value,'spellcasting')?{spellcasting:validateCasting(value.spellcasting)}:{}),...(Object.hasOwn(value,'saveProficiencies')?{saveProficiencies:validateSaves(value.saveProficiencies)}:{})};
  }
  function validDraft(value){

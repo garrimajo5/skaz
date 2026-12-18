@@ -1,4 +1,4 @@
-import {ASI_CHOICE,allocateFeatCounters,featOriginFromChoice,validateFeatOrigin,verifyFeatCounters} from './class-feats.mjs';
+import {ASI_CHOICE,allocateFeatCounters,featOriginFromChoice,resizeFeatCounters,validateFeatOrigin,verifyFeatCounters} from './class-feats.mjs';
 import {createRogueExpertise,validateRogueExpertise} from './class-rogue-expertise.mjs';
 import {planPrimalChampion,validatePrimalChampionOrigin} from './class-primal-champion.mjs';
 import {createLoreSkills,advanceLoreSkills,validateLoreSkills} from './class-bard-lore.mjs';
@@ -306,13 +306,13 @@ function build(current,request,lookup){
  // Level advancement does not heal wounds, wake a dying hero, clear checks,
  // restore counters or alter temporary HP. A rest is a separate action.
  const nextState=validateState({...state,maxHp});
- const featCounter=allocateFeatCounters(current,feat,counters,request.mutationId);
+ const featCounter=allocateFeatCounters(current,feat,counters,request.mutationId,plan.toLevel);
  if(featCounter?.counters){
   feat=featCounter.feat;
   counters.push(...featCounter.counters);
   newResources.push(...featCounter.counters.map(({id,name,max})=>({id,name,max})));
  }
- const nextSheet=validateCharacterSheet({...sheet,subclass:ledger.version>=5?subclassDescription(ledger.subclass.id).name:sheet.subclass,level:plan.toLevel,counters});
+ const nextSheet=validateCharacterSheet({...sheet,subclass:ledger.version>=5?subclassDescription(ledger.subclass.id).name:sheet.subclass,level:plan.toLevel,counters:resizeFeatCounters(counters,current.classFeats,plan.fromLevel,plan.toLevel)});
  const nextStats=validateCharacterStats({...stats,abilities});
  const abilityChanges=[];
  for(const [id,after] of Object.entries(nextStats.abilities)){
@@ -332,7 +332,9 @@ function build(current,request,lookup){
 export function validateAdvancementSnapshot(ledger,sheet,stats,spellbook,lookup){
  const value=validateAdvancementLedger(ledger);if(!value)return null;
  const s=validateCharacterSheet(sheet),a=validateCharacterStats(stats);
- verifyFeatCounters(value,null,s);
+  // The sheet can also contain native multiclass counters. The caller checks
+ // ownership and overrides against the complete class history.
+ verifyFeatCounters(value,null,s,422,{legacyOnly:true});
  if(value.version>=5&&s.subclass!==subclassDescription(value.subclass.id).name)fail(422,'Подкласс листа не соответствует подтверждённому происхождению');
  if(s.level!==value.level)fail(422,'Уровень не соответствует истории повышения');
  const maxima=new Map(classResourceMaximums(value.classId,value.level,a.abilities).map(r=>[r.id,r]));

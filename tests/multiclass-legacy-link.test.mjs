@@ -33,10 +33,10 @@ const sheet={ruleset:'5e-2014',ancestry:'',className:'fighter',subclass:'',level
 const feat={name:'Страж мостов',agreedWithGm:true};
 const mutation=(view,fields)=>({mutationId:randomUUID(),expectedRevision:view.read().revision,...fields});
 
-function configure(t,{legacy=true,withSubclass=false,legacyFeat=feat,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false}={}) {
+function configure(t,{legacy=true,withSubclass=false,legacyFeat=feat,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false}={}) {
  const folder=mkdtempSync(join(tmpdir(),'skaz-multiclass-link-'));
  const filename=join(folder,'legacy.sqlite'), backupFile=join(folder,'restored.sqlite');
- const store=openStore(filename,{...options,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites}),db=new DatabaseSync(filename);
+ const store=openStore(filename,{...options,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites}),db=new DatabaseSync(filename);
  db.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL');
  const after=[];
  t.after(async()=>{
@@ -335,8 +335,8 @@ test('portable graph cannot discard an anchored class or replace a confirmed his
  assert.deepEqual(forecast.plan.spellcasting.before.shared.slots,Array(9).fill(0));
 });
 
-function preparedMulticlass(t,{nearMaximum=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false}={}) {
- const fixture=configure(t,{legacy:false,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites});
+function preparedMulticlass(t,{nearMaximum=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false}={}) {
+ const fixture=configure(t,{legacy:false,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites});
  const {view,context}=fixture;
  const wizard=nearMaximum?17:6,artificer=3,level=wizard+artificer;
  const stats={...templateStats,abilities:{...templateStats.abilities,str:12,con:15,int:17},armorClass:0};
@@ -356,6 +356,75 @@ function preparedMulticlass(t,{nearMaximum=false,fadeAwayCounterWrites=false,woo
 
 const raiseRequest=(view,fields={})=>mutation(view,{version:1,characterId:view.read().context.characterId,
  classKey:'artificer-class',hitPoints:{kind:'fixed'},choice:{kind:'abilities',increases:{str:1,con:1}},reviewedManually:true,...fields});
+
+test('native Chromatic Dragon starts at total-level proficiency and updates the spent balance on entering another class',t=>{
+ const {store,view}=preparedMulticlass(t,{chromaticDragonCounterWrites:true});
+ const catalogId='legacy:2014:mechanic:feat-gift-of-chromatic-dragon';
+ const pack=JSON.parse(readFileSync(new URL('../catalog/legacy-2014-setting-feats.json',import.meta.url),'utf8'));
+ store.catalog.importEntries(pack,{apply:true,withBundledLinks:true});
+ const request=raiseRequest(view,{choice:{kind:'feat',feat:{catalogId}}});
+ const acquired=view.raiseMulticlass(request);
+ const {chargeCounters}=acquired.classFeats.find(row=>row.catalogId===catalogId);
+ const resistance=chargeCounters['chromatic-dragon-resistance'],infusion=chargeCounters['chromatic-dragon-infusion'];
+ const balance=id=>view.read().characterSheet.counters.find(row=>row.id===id);
+ const spend=id=>view.changeCharacterCounter(mutation(view,{characterId:view.read().context.characterId,counterId:id,delta:-1}));
+ assert.equal(acquired.characterSheet.level,10);
+ assert.equal(balance(resistance).max,4);
+ assert.equal(balance(infusion).max,1);
+ spend(resistance);
+ spend(infusion);
+ const nextWizard=()=>view.raiseMulticlass(raiseRequest(view,{classKey:'wizard-class',choice:{kind:'manual'}}));
+ nextWizard();
+ nextWizard();
+ assert.equal(view.read().characterSheet.level,12);
+ assert.equal(balance(resistance).current,3);
+ const beforeBoundary=view.exportActive('with-multiclass');
+ nextWizard();
+ assert.equal(view.read().characterSheet.level,13);
+ assert.equal(balance(resistance).max,5);
+ assert.equal(balance(resistance).current,4);
+ view.importActive(mutation(view,{destination:'new-campaign',file:beforeBoundary}));
+ const entry=entryRequest(view,{classId:'fighter',agreedWithGm:true,selections:[]});
+ const entered=view.enterMulticlass(entry);
+ assert.equal(entered.characterSheet.level,13);
+ assert.equal(balance(resistance).max,5);
+ assert.equal(balance(resistance).current,4);
+ assert.equal(balance(infusion).current,0);
+ assert.equal(view.enterMulticlass(entry).replayed,true);
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.game.schemaVersion,17);
+ assert.deepEqual(view.importActive(mutation(view,{destination:'new-campaign',file})).classFeats,entered.classFeats);
+ const identifier=()=>view.read().context.characterId;
+ view.restMulticlass(mutation(view,{version:1,characterId:identifier(),rest:'short-rest'}));
+ assert.equal(balance(resistance).current,4);
+ assert.equal(balance(infusion).current,0);
+ view.restMulticlass(mutation(view,{version:1,characterId:identifier(),rest:'long-rest'}));
+ assert.equal(balance(resistance).current,5);
+ assert.equal(balance(infusion).current,1);
+});
+
+test('a native Chromatic Dragon manual maximum coexists with an ordinary history after the first class split',t=>{
+ const {store,view,request}=configure(t,{chromaticDragonCounterWrites:true});
+ const catalogId='legacy:2014:mechanic:feat-gift-of-chromatic-dragon';
+ const pack=JSON.parse(readFileSync(new URL('../catalog/legacy-2014-setting-feats.json',import.meta.url),'utf8'));
+ store.catalog.importEntries(pack,{apply:true,withBundledLinks:true});
+ view.linkMulticlass(request);
+ const {multiclassEntry:{classKey}}=view.enterMulticlass(entryRequest(view,{classId:'wizard',agreedWithGm:true,selections:[]}));
+ const acquired=view.raiseMulticlass(raiseRequest(view,{classKey,choice:{kind:'feat',feat:{catalogId,agreedWithGm:true}}}));
+ const {chargeCounters}=acquired.classFeats.find(row=>row.catalogId===catalogId);
+ const resistance=chargeCounters['chromatic-dragon-resistance'];
+ const row=result=>result.characterSheet.counters.find(counter=>counter.id===resistance);
+ assert.equal(row(acquired).max,3);
+ const manual={...row(acquired),current:1,max:5};
+ view.saveCharacterSheet(mutation(view,{characterId:acquired.context.characterId,sheet:{...acquired.characterSheet,
+  counters:acquired.characterSheet.counters.map(counter=>counter.id===resistance?manual:counter)}}));
+ const transferred=view.importActive(mutation(view,{destination:'new-campaign',file:view.exportActive('with-multiclass')}));
+ assert.deepEqual(row(transferred),{...manual,maximumOverridden:true});
+ const advanced=view.raiseMulticlass(raiseRequest(view,{classKey,choice:{kind:'manual'}}));
+ assert.equal(advanced.characterSheet.level,9);
+ assert.deepEqual(row(advanced),row(transferred));
+ assert.deepEqual(advanced.classFeats,acquired.classFeats);
+});
 
 test('raising a recorded class uses the class step and retroactive Constitution, then transfers its evidence',t=>{
  const {view,db,hero,context,filename}=preparedMulticlass(t);

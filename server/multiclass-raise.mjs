@@ -1,5 +1,5 @@
 import { AppError, validateState } from './state.mjs';
-import { featOriginFromChoice, validateFeatOrigin, isFeatAbilityBelowPrerequisite } from './class-feats.mjs';
+import { featOriginFromChoice, validateFeatOrigin, isFeatAbilityBelowPrerequisite, resizeFeatCounters } from './class-feats.mjs';
 import { projectMulticlassPreview } from './multiclass-preview.mjs';
 import { normalizeAbilityIncreases } from './class-progression.mjs';
 import { firstReviewedEntry } from './multiclass-legacy-evidence.mjs';
@@ -131,7 +131,8 @@ export function buildMulticlassRaise(current,request,graph,lookup,previewLookup)
   ...(native?.choice?{nativeSubclassChoice:native.choice}:{}),
   ...(Object.keys(land).length?{nativeLandChoice:land}:{})};
  const origin=specialty?.origin??native?.origin;
- return {state,characterSheet:{...current.characterSheet,level:event.heroAfter},
+ return {state,characterSheet:{...current.characterSheet,level:event.heroAfter,
+  counters:resizeFeatCounters(current.characterSheet.counters,current.classFeats,event.heroBefore,event.heroAfter)},
   characterStats:abilities?{...current.characterStats,abilities}:null,event,review,feat,learning,classLearning,
   newSubclass:origin?{...origin,eventKey:event.key}:null};
 }

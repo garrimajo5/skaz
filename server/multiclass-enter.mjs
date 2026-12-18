@@ -1,4 +1,5 @@
 import {AppError} from './state.mjs';
+import {resizeFeatCounters} from './class-feats.mjs';
 import {projectMulticlassPreview} from './multiclass-preview.mjs';
 import {recognizedSheetClass} from './class-progression.mjs';
 import {readEntrySelections,recordEntryTraining} from './multiclass-entry.mjs';
@@ -60,7 +61,8 @@ export function buildMulticlassEnter(current,request,graph,lookup,previewLookup)
    requirements:[...plan.entry.warnings].sort((a,b)=>a.classId<b.classId?-1:1)},
   ...(classLearning?{classLearning:classLearning.review}:{}),...(learning?{book:learning.review}:{}),
   ...(native?.choice?{nativeSubclassChoice:native.choice}:{})};
- return {state,characterSheet:{...current.characterSheet,level:event.heroAfter},event,review,classLearning,learning,
+ return {state,characterSheet:{...current.characterSheet,level:event.heroAfter,
+  counters:resizeFeatCounters(current.characterSheet.counters,current.classFeats,event.heroBefore,event.heroAfter)},event,review,classLearning,learning,
   newClass:{key:classKey,classId,manualName:null,level:1,confirmed:1},
   newSubclass:native?.origin?{...native.origin,eventKey:event.key}:null};
 }
