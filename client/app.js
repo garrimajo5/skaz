@@ -2014,7 +2014,9 @@ document.addEventListener('click',e=>{
  if(target==='play'){SkazPlay.returnToCasting();return;}
  go(target,null,{scrollTop});
 });
-document.addEventListener('click',e=>{const b=e.target.closest('button,a');if(!b||b.disabled||SkazCharacterSheet.suppressTrackerClick(e))return;if(b.dataset.concentrationAnswer){answerConcentration(b.dataset.concentrationAnswer,b.dataset.checkId,b.dataset.snapshot);return}if(b.id==='workspace-health'){
+document.addEventListener('click',e=>{
+ if(quickResourcePress)deferQuickResourceRelease(0);
+ const b=e.target.closest('button,a');if(!b||b.disabled||SkazCharacterSheet.suppressTrackerClick(e))return;if(b.dataset.concentrationAnswer){answerConcentration(b.dataset.concentrationAnswer,b.dataset.checkId,b.dataset.snapshot);return}if(b.id==='workspace-health'){
   b.focus({preventScroll:true});
   if(page==='play'&&SkazPlay.summonActive())SkazPlay.manageSummons(b.id, 'health');
   else if(state.hp===0)deathDialog();
@@ -2515,10 +2517,36 @@ document.addEventListener('keydown',event=>{
   }else summary?.focus();
  }
 });
+let quickResourcePress=null,quickResourceReleaseTimer;
+function releaseQuickResourcePress(){
+ clearTimeout(quickResourceReleaseTimer);
+ quickResourcePress?.group.removeAttribute('data-resource-press-focus');
+ quickResourcePress=null;
+}
+function deferQuickResourceRelease(delay){
+ clearTimeout(quickResourceReleaseTimer);
+ quickResourceReleaseTimer=setTimeout(releaseQuickResourcePress,delay);
+}
 document.addEventListener('pointerdown',event=>{
+ if(event.isPrimary!==false){
+  releaseQuickResourcePress();
+  const target=event.target.closest?.('#quick-resource-list button');
+  const focused=document.activeElement?.closest?.('#quick-resource-list [data-resource-exhausted]');
+  // A touch click can follow focus changing on pointer release. Keep the old row in place until it lands.
+  if(event.button===0&&target&&focused&&!focused.contains(target)){
+   focused.setAttribute('data-resource-press-focus','');
+   quickResourcePress={group:focused,pointerId:event.pointerId};
+  }
+ }
  const menu=$('#session-menu');
  // Undo closes the menu on activation so its button cannot move during a press.
  if(menu?.open&&!event.target.closest?.('#session-menu, #toast #undo'))menu.open=false;
+});
+document.addEventListener('pointerup',event=>{
+ if(quickResourcePress?.pointerId===event.pointerId)deferQuickResourceRelease(400);
+});
+document.addEventListener('pointercancel',event=>{
+ if(quickResourcePress?.pointerId===event.pointerId)releaseQuickResourcePress();
 });
 
 SkazCharacterSheet.bindTrackerGestures();
