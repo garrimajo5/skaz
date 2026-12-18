@@ -135,10 +135,37 @@ const dragonlanceMagicCounters = [
     {resourceId:'white-robes-selected-spell',name:'Выбранное заклинание II круга · Белые одежды',maximum:1},
   ]],
 ];
+const spellFeatCounters = [
+  [featId('magic-initiate'),[
+    {resourceId:'magic-initiate-selected-spell',name:'Выбранное заклинание I круга · Посвящённый в магию',maximum:1},
+  ]],
+  [featId('artificer-initiate'),[
+    {resourceId:'artificer-initiate-selected-spell',name:'Выбранное заклинание I круга · Посвящённый в изобретательство',maximum:1},
+  ]],
+  [featId('strixhaven-initiate'),[
+    {resourceId:'strixhaven-initiate-selected-spell',name:'Выбранное заклинание I круга · Стриксхейвен',maximum:1},
+  ]],
+  [featId('aberrant-dragonmark'),[
+    {resourceId:'aberrant-dragonmark-selected-spell',name:'Выбранное заклинание I круга · Искажённая метка',maximum:1,
+      recovery:['short-rest','long-rest']},
+  ]],
+  [featId('fey-touched'),[
+    {resourceId:'fey-touched-misty-step',name:'Туманный шаг · Затронутый феями',maximum:1,spellId:'srd51:2014:spell:misty-step'},
+    {resourceId:'fey-touched-selected-spell',name:'Выбранное заклинание I круга · Затронутый феями',maximum:1},
+  ]],
+  [featId('shadow-touched'),[
+    {resourceId:'shadow-touched-invisibility',name:'Невидимость · Затронутый тенью',maximum:1,spellId:'srd51:2014:spell:invisibility'},
+    {resourceId:'shadow-touched-selected-spell',name:'Выбранное заклинание I круга · Затронутый тенью',maximum:1},
+  ]],
+];
+const spellCounterDefinitions = [
+  ['advancementDragonlanceMagicCounterWritesEnabled',dragonlanceMagicCounters],
+  ['advancementSpellFeatCounterWritesEnabled',spellFeatCounters],
+].flatMap(([writeFlag,feats])=>feats.map(([catalogId,counters])=>({catalogId,counters,writeFlag})));
 const featMaximum = (maximum,level) => maximum===proficiencyBasis ? ProfileRules.proficiency(level) : maximum;
 const featChargeRules = new Map([
-  ...dragonlanceMagicCounters.map(([catalogId,counters])=>[
-    catalogId,counters.map(({resourceId,maximum,spellId})=>({resourceId,maximum,spellId,recovery:['long-rest']})),
+  ...spellCounterDefinitions.map(({catalogId,counters})=>[
+    catalogId,counters.map(({resourceId,maximum,spellId,recovery=['long-rest']})=>({resourceId,maximum,spellId,recovery})),
   ]),
   [outlandsEnvoyId,[
     {resourceId:'outlands-envoy-misty-step',spellId:'srd51:2014:spell:misty-step',maximum:1,recovery:['long-rest']},
@@ -212,9 +239,8 @@ const featChargeRules = new Map([
   ]],
 ]);
 const managedFeatCounters = new Map([
-  ...dragonlanceMagicCounters.map(([catalogId,counters])=>[
-    catalogId,{writeFlag:'advancementDragonlanceMagicCounterWritesEnabled',
-      counters:Object.fromEntries(counters.map(({resourceId,name})=>[resourceId,{prefix:'feat-'+resourceId+'-',name}]))},
+  ...spellCounterDefinitions.map(({catalogId,counters,writeFlag})=>[
+    catalogId,{writeFlag,counters:Object.fromEntries(counters.map(({resourceId,name})=>[resourceId,{prefix:'feat-'+resourceId+'-',name}]))},
   ]),
   [outlandsEnvoyId,{writeFlag:'advancementPlanarUtilityCounterWritesEnabled',counters:{
     'outlands-envoy-misty-step':{prefix:'feat-outlands-envoy-misty-step-',name:'Туманный шаг · Посол Внешних земель'},

@@ -138,6 +138,14 @@ el('p','Подтверждается прежний покровитель Ис�
   'red-robes-selected-spell':'Выбранное заклинание II круга без ячейки',
   'red-robes-magical-balance':'Магический баланс',
   'white-robes-selected-spell':'Выбранное заклинание II круга без ячейки',
+  'magic-initiate-selected-spell':'Выбранное заклинание I круга без ячейки',
+  'artificer-initiate-selected-spell':'Выбранное заклинание I круга без ячейки',
+  'strixhaven-initiate-selected-spell':'Выбранное заклинание I круга без ячейки',
+  'aberrant-dragonmark-selected-spell':'Выбранное заклинание I круга через метку',
+  'fey-touched-misty-step':'Туманный шаг',
+  'fey-touched-selected-spell':'Выбранное заклинание I круга без ячейки',
+  'shadow-touched-invisibility':'Невидимость',
+  'shadow-touched-selected-spell':'Выбранное заклинание I круга без ячейки',
  };
  const featRecoveryLabels={
   'short-rest':'короткого отдыха',
