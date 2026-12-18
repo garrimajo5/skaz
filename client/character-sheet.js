@@ -117,7 +117,7 @@ function validateCasting(value){
    return '<section><h3>'+abilityNames[id]+' · проверка '+signed(fact.modifier)+'</h3>'+benefit+saveLine(fact)+'<p>'+skills[id]+'</p></section>';
   }).join(''));
  }
- function tracker({key,name,label,current,max,attributes,shape='diamond',allowed=true,pending=[],recoveryLabel=''}){
+ function tracker({key,name,label,current,max,attributes,shape='diamond',allowed=true,pending=[],recoveryLabel='',spellName=''}){
   const attr=delta=>attributes(delta)+' data-tracker="true"';
   const pendingMark='<i class="tracker-pending" data-ui-icon="pending" aria-hidden="true"></i>';
   const pendingLabel=waiting=>waiting?'. Ждёт подтверждения сервера':'';
@@ -136,7 +136,7 @@ function validateCasting(value){
   const groupKey=key?' data-resource-key="'+esc(key)+'"':'';
   const exhausted=current===0&&max>0?' data-resource-exhausted':'';
   const awaitingConfirmation=pending.length?' data-resource-pending':'';
-  return '<div class="resource-group"'+groupKey+exhausted+awaitingConfirmation+'><strong class="tracker-heading">'+copy+' <span class="tracker-balance"><span class="tracker-current" style="--tracker-digits:'+String(max).length+'">'+current+'</span> <small class="tracker-maximum">/ '+max+'</small></span></strong><small class="tracker-hint">Заливка — доступно<br>Нажми — потратить или вернуть</small><div class="resource-dots">'+(max||current||numeric?dots:'<span class="small">Максимум 0</span>')+restore+'</div></div>';
+  return '<div class="resource-group"'+groupKey+exhausted+awaitingConfirmation+'><strong class="tracker-heading">'+copy+' <span class="tracker-balance"><span class="tracker-current" style="--tracker-digits:'+String(max).length+'">'+current+'</span> <small class="tracker-maximum">/ '+max+'</small></span></strong>'+ (spellName?'<small class="tracker-spell">'+esc(spellName)+'</small>':'') +'<small class="tracker-hint">Заливка — доступно<br>Нажми — потратить или вернуть</small><div class="resource-dots">'+(max||current||numeric?dots:'<span class="small">Максимум 0</span>')+restore+'</div></div>';
  }
  function controls({slotsOnly=false}={}){
   const sheet=SkazStorage.sheet();
@@ -144,8 +144,10 @@ function validateCasting(value){
   const context=esc(SkazStorage.snapshotKey()),allowed=SkazStorage.canResource?.()??SkazStorage.editable();
   const counters=slotsOnly?sheet.counters.filter(c=>SkazStorage.isSpellSlotCounter?.(c.id)):sheet.counters;
   const unlimited=slotsOnly?[]:SkazStorage.unlimitedResources?.()||[];
+  const spellNames=new Map((SkazStorage.touchedSpells?.()??[]).filter(row=>row.counterId&&row.choice?.name)
+    .map(row=>[row.counterId,row.choice.name]));
   return unlimited.map(r=>'<div class="resource-group" data-resource-key="unlimited:'+esc(r.resourceId)+'"><strong>'+esc(r.name)+' <span aria-label="Неограниченно">∞</span></strong><small>Число применений не ограничено. Эффекты учитываются вручную.</small></div>').join('')
-   +counters.map(c=>tracker({key:c.id,name:c.name,label:'Ресурс '+c.name,current:c.current,max:c.max,
+   +counters.map(c=>tracker({key:c.id,name:c.name,label:'Ресурс '+(spellNames.get(c.id)??c.name),spellName:spellNames.get(c.id),current:c.current,max:c.max,
     shape:SkazStorage.isSpellSlotCounter?.(c.id)?'circle':'diamond',allowed,
     pending:SkazStorage.pendingResourceIndices?.({kind:'counter',counterId:c.id})||[],
     attributes:delta=>'data-sheet-context="'+context+'" data-counter-id="'+esc(c.id)+'" data-counter-delta="'+delta+'"'})).join('');

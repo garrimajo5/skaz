@@ -35,7 +35,7 @@ export function validateTransfer(file) {
   if (!Number.isSafeInteger(file.source.revision) || file.source.revision < 0 || Object.values(file.source.context).some(id => typeof id !== 'string' || !/^[a-zA-Z0-9-]{1,80}$/.test(id))) fail('Неверные сведения об исходной игре');
   if(file.schemaVersion<10&&file.characterSheet&&['spellcasting','saveProficiencies','spellLearning'].some(key=>Object.hasOwn(file.characterSheet,key)))fail('Настройки заклинаний требуют формат v10');
   const characterSheet=file.schemaVersion>=9?(file.characterSheet===null?null:validateCharacterSheet(file.characterSheet)):undefined;
-  if((characterSheet?.runeShaper||characterSheet?.highSorcery||characterSheet?.adeptSpells||characterSheet?.cartomancer)&&file.schemaVersion<17)fail('Выборы черт требуют формат v17');
+  if((characterSheet?.runeShaper||characterSheet?.highSorcery||characterSheet?.adeptSpells||characterSheet?.touchedSpells||characterSheet?.cartomancer)&&file.schemaVersion<17)fail('Выборы черт требуют формат v17');
   const characterStats=file.schemaVersion>=8?(file.characterStats===null?null:validateCharacterStats(file.characterStats)):undefined;
   if(file.schemaVersion<15&&ProfileRules.requiresV15({stats:characterStats,sheet:characterSheet}))fail('Ручные отклонения и согласования требуют формат v15');
   if(file.schemaVersion<14&&file.state?.conditions!==undefined)fail('Состояния требуют формат v14');
@@ -119,6 +119,10 @@ export function validateTransfer(file) {
   for(const {spellId} of characterSheet?.adeptSpells??[]){
     if(byId.get(spellId)?.kind!=='spell'||!reviewedCatalogClosure(spellId,id=>byId.get(id)))
       fail('Нет проверенной карточки заклинания Адепта: '+spellId);
+  }
+  for(const {spellId} of characterSheet?.touchedSpells??[]){
+    if(spellId&&(byId.get(spellId)?.kind!=='spell'||!reviewedCatalogClosure(spellId,id=>byId.get(id))))
+      fail('Нет проверенной карточки выбранного заклинания черты: '+spellId);
   }
   const card=characterSheet?.cartomancer?.card;
   if(card&&(byId.get(card.spellId)?.kind!=='spell'||!reviewedCatalogClosure(card.spellId,id=>byId.get(id))))

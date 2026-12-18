@@ -1361,6 +1361,13 @@ body[data-page="play"] .play-layout { display: block; }
   white-space: nowrap;
 }
 #quick-state .quick-resources .tracker-name { font-size: 11px; }
+#quick-state .quick-resources .tracker-spell {
+  display: block;
+  margin-block-start: 2px;
+  color: var(--muted);
+  font-size: var(--ui-small);
+  overflow-wrap: anywhere;
+}
 #quick-state .quick-resources .resource-group:has(.tracker-mark) .tracker-balance { display: none; }
 #quick-state .quick-resources :is(.tracker-recovery, .tracker-hint) { display: none; }
 #quick-state .quick-resources .resource-dots {
