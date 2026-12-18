@@ -132,6 +132,12 @@ el('p','Подтверждается прежний покровитель Ис�
   'outlands-envoy-misty-step':'Туманный шаг',
   'outlands-envoy-tongues':'Языки',
   'planar-portal-sense':'Чувство порталов · при обнаружении',
+  'divinely-favored-augury':'Гадание',
+  'divinely-favored-selected-spell':'Выбранное заклинание I круга без ячейки',
+  'black-robes-selected-spell':'Выбранное заклинание II круга без ячейки',
+  'red-robes-selected-spell':'Выбранное заклинание II круга без ячейки',
+  'red-robes-magical-balance':'Магический баланс',
+  'white-robes-selected-spell':'Выбранное заклинание II круга без ячейки',
  };
  const featRecoveryLabels={
   'short-rest':'короткого отдыха',

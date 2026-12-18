@@ -119,8 +119,27 @@ const bigbyFeatCounters = [
   [featId('soul-of-the-storm-giant'),'giant-maelstrom-aura','Аура водоворота'],
 ];
 const proficiencyBasis = 'proficiency-bonus';
+const dragonlanceMagicCounters = [
+  [featId('divinely-favored'),[
+    {resourceId:'divinely-favored-augury',name:'Гадание · Любимец богов',maximum:1,spellId:'srd51:2014:spell:augury'},
+    {resourceId:'divinely-favored-selected-spell',name:'Выбранное заклинание I круга · Любимец богов',maximum:1},
+  ]],
+  [featId('adept-of-the-black-robes'),[
+    {resourceId:'black-robes-selected-spell',name:'Выбранное заклинание II круга · Чёрные одежды',maximum:1},
+  ]],
+  [featId('adept-of-the-red-robes'),[
+    {resourceId:'red-robes-selected-spell',name:'Выбранное заклинание II круга · Красные одежды',maximum:1},
+    {resourceId:'red-robes-magical-balance',name:'Магический баланс',maximum:proficiencyBasis},
+  ]],
+  [featId('adept-of-the-white-robes'),[
+    {resourceId:'white-robes-selected-spell',name:'Выбранное заклинание II круга · Белые одежды',maximum:1},
+  ]],
+];
 const featMaximum = (maximum,level) => maximum===proficiencyBasis ? ProfileRules.proficiency(level) : maximum;
 const featChargeRules = new Map([
+  ...dragonlanceMagicCounters.map(([catalogId,counters])=>[
+    catalogId,counters.map(({resourceId,maximum,spellId})=>({resourceId,maximum,spellId,recovery:['long-rest']})),
+  ]),
   [outlandsEnvoyId,[
     {resourceId:'outlands-envoy-misty-step',spellId:'srd51:2014:spell:misty-step',maximum:1,recovery:['long-rest']},
     {resourceId:'outlands-envoy-tongues',spellId:'srd51:2014:spell:tongues',maximum:1,recovery:['long-rest']},
@@ -193,6 +212,10 @@ const featChargeRules = new Map([
   ]],
 ]);
 const managedFeatCounters = new Map([
+  ...dragonlanceMagicCounters.map(([catalogId,counters])=>[
+    catalogId,{writeFlag:'advancementDragonlanceMagicCounterWritesEnabled',
+      counters:Object.fromEntries(counters.map(({resourceId,name})=>[resourceId,{prefix:'feat-'+resourceId+'-',name}]))},
+  ]),
   [outlandsEnvoyId,{writeFlag:'advancementPlanarUtilityCounterWritesEnabled',counters:{
     'outlands-envoy-misty-step':{prefix:'feat-outlands-envoy-misty-step-',name:'Туманный шаг · Посол Внешних земель'},
     'outlands-envoy-tongues':{prefix:'feat-outlands-envoy-tongues-',name:'Языки · Посол Внешних земель'},

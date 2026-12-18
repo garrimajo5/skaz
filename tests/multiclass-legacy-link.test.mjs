@@ -33,10 +33,10 @@ const sheet={ruleset:'5e-2014',ancestry:'',className:'fighter',subclass:'',level
 const feat={name:'Страж мостов',agreedWithGm:true};
 const mutation=(view,fields)=>({mutationId:randomUUID(),expectedRevision:view.read().revision,...fields});
 
-function configure(t,{legacy=true,withSubclass=false,legacyFeat=feat,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false}={}) {
+function configure(t,{legacy=true,withSubclass=false,legacyFeat=feat,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false,dragonlanceMagicCounterWrites=false}={}) {
  const folder=mkdtempSync(join(tmpdir(),'skaz-multiclass-link-'));
  const filename=join(folder,'legacy.sqlite'), backupFile=join(folder,'restored.sqlite');
- const store=openStore(filename,{...options,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites,secondChanceCounterWrites,dragonGiftCounterWrites,ancestryMagicCounterWrites,planarFeatCounterWrites,solamniaCounterWrites,bigbyCounterWrites,planarUtilityCounterWrites}),db=new DatabaseSync(filename);
+ const store=openStore(filename,{...options,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites,secondChanceCounterWrites,dragonGiftCounterWrites,ancestryMagicCounterWrites,planarFeatCounterWrites,solamniaCounterWrites,bigbyCounterWrites,planarUtilityCounterWrites,dragonlanceMagicCounterWrites}),db=new DatabaseSync(filename);
  db.exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL');
  const after=[];
  t.after(async()=>{
@@ -335,8 +335,8 @@ test('portable graph cannot discard an anchored class or replace a confirmed his
  assert.deepEqual(forecast.plan.spellcasting.before.shared.slots,Array(9).fill(0));
 });
 
-function preparedMulticlass(t,{nearMaximum=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false}={}) {
- const fixture=configure(t,{legacy:false,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites,secondChanceCounterWrites,dragonGiftCounterWrites,ancestryMagicCounterWrites,planarFeatCounterWrites,solamniaCounterWrites,bigbyCounterWrites,planarUtilityCounterWrites});
+function preparedMulticlass(t,{nearMaximum=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false,dragonlanceMagicCounterWrites=false}={}) {
+ const fixture=configure(t,{legacy:false,fadeAwayCounterWrites,woodElfCounterWrites,telepathicCounterWrites,chromaticDragonCounterWrites,secondChanceCounterWrites,dragonGiftCounterWrites,ancestryMagicCounterWrites,planarFeatCounterWrites,solamniaCounterWrites,bigbyCounterWrites,planarUtilityCounterWrites,dragonlanceMagicCounterWrites});
  const {view,context}=fixture;
  const wizard=nearMaximum?17:6,artificer=3,level=wizard+artificer;
  const stats={...templateStats,abilities:{...templateStats.abilities,str:12,con:15,int:17},armorClass:0};
@@ -356,6 +356,47 @@ function preparedMulticlass(t,{nearMaximum=false,fadeAwayCounterWrites=false,woo
 
 const raiseRequest=(view,fields={})=>mutation(view,{version:1,characterId:view.read().context.characterId,
  classKey:'artificer-class',hitPoints:{kind:'fixed'},choice:{kind:'abilities',increases:{str:1,con:1}},reviewedManually:true,...fields});
+
+test('native Dragonlance magic scales Magical Balance without increasing the selected spell uses',t=>{
+ const {store,view,filename}=preparedMulticlass(t,{dragonlanceMagicCounterWrites:true});
+ const pack=JSON.parse(readFileSync(new URL('../catalog/legacy-2014-dragonlance-feats.json',import.meta.url),'utf8'));
+ store.catalog.importEntries(pack,{apply:true,withBundledLinks:true});
+ const gain=(slug,classKey)=>{
+  const catalogId='legacy:2014:mechanic:feat-'+slug;
+  const result=view.raiseMulticlass(raiseRequest(view,{classKey,choice:{kind:'feat',feat:{catalogId,agreedWithGm:true}}}));
+  return result.classFeats.find(row=>row.catalogId===catalogId);
+ };
+ const red=gain('adept-of-the-red-robes','artificer-class').chargeCounters;
+ const black=gain('adept-of-the-black-robes','wizard-class').chargeCounterId;
+ const white=gain('adept-of-the-white-robes','wizard-class').chargeCounterId;
+ const balance=red['red-robes-magical-balance'];
+ const ids=[red['red-robes-selected-spell'],balance,black,white];
+ const balances=target=>ids.map(id=>{
+  const row=target.read().characterSheet.counters.find(counter=>counter.id===id);
+  return [row.current,row.max];
+ });
+ assert.deepEqual(balances(view),[[1,1],[4,4],[1,1],[1,1]]);
+ const {context:{characterId},state,spellbook}=view.read();
+ for(const counterId of ids)view.changeCharacterCounter(mutation(view,{characterId,counterId,delta:-1}));
+ assert.deepEqual(view.read().state,state);
+ assert.deepEqual(view.read().spellbook,spellbook);
+ const entered=view.enterMulticlass(entryRequest(view,{classId:'fighter',agreedWithGm:true,selections:[]}));
+ assert.equal(entered.characterSheet.level,13);
+ assert.deepEqual(balances(view),[[0,1],[4,5],[0,1],[0,1]]);
+ const file=view.exportActive('with-multiclass');
+ assert.equal(file.game.schemaVersion,17);
+ const transferred=view.importActive(mutation(view,{destination:'new-campaign',file}));
+ const reader=openStore(filename,options);
+ try{
+  const compatible=reader.forUser(player,windowName,{write:true});
+  assert.equal(compatible.read().advancementDragonlanceMagicCounterWritesEnabled,undefined);
+  const rest=kind=>mutation(compatible,{version:1,characterId:transferred.context.characterId,rest:kind});
+  compatible.restMulticlass(rest('short-rest'));
+  assert.deepEqual(balances(compatible),[[0,1],[4,5],[0,1],[0,1]]);
+  compatible.restMulticlass(rest('long-rest'));
+  assert.deepEqual(balances(compatible),[[1,1],[5,5],[1,1],[1,1]]);
+ }finally{reader.close();}
+});
 
 test('native Portal Sense and Outlands charges compose with other feats and compatible reads',t=>{
  const {store,view,filename}=preparedMulticlass(t,{ancestryMagicCounterWrites:true,planarUtilityCounterWrites:true});

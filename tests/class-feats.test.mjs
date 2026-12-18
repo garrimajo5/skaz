@@ -301,6 +301,65 @@ test('Telepathic tracks one slot-free use separately from a recorded spell and f
     /SKAZ_TELEPATHIC_COUNTER_WRITES/u);
 });
 
+test('Dragonlance magic keeps selected spells, Augury and Magical Balance in separate reserves',t=>{
+  const options={classAdvancement:true,featWrites:true,featCounterWrites:true,dragonlanceMagicCounterWrites:true};
+  const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
+  t.after(()=>{store.close();receiver.close();});
+  prepare(store);
+  store.catalog.installBundled({version:store.catalog.previewBundled().version});
+  store.catalog.importEntries(readPack('legacy-2014-dragonlance-feats.json'),{apply:true,withBundledLinks:true});
+  store.saveCharacterSheet({...header(store),sheet:{...store.read().characterSheet,level:3}});
+  const auguryId='srd51:2014:spell:augury';
+  store.setSpell({...header(store),catalogId:auguryId,status:'known'});
+  const before=store.read();
+  const cases=[
+    [4,'divinely-favored',['divinely-favored-augury','divinely-favored-selected-spell']],
+    [6,'adept-of-the-black-robes',['black-robes-selected-spell']],
+    [8,'adept-of-the-red-robes',['red-robes-selected-spell','red-robes-magical-balance']],
+    [12,'adept-of-the-white-robes',['white-robes-selected-spell']],
+  ];
+  const ids=[];
+  const bookOf=view=>view.read().spellbook;
+  const find=(view,id)=>view.read().characterSheet.counters.find(counter=>counter.id===id);
+  let balanceId;
+  for(const [level,slug,resources] of cases){
+    const catalogId='legacy:2014:mechanic:feat-'+slug;
+    while(store.read().characterSheet.level<level-1)store.advanceCharacter(advancement(store));
+    const preview=multiclassFeatOptions(store.read(),lookup(store),level).find(row=>row.id===catalogId);
+    assert.deepEqual(preview.chargeRules.map(rule=>rule.resourceId),resources);
+    assert.deepEqual(preview.chargeRules.flatMap(rule=>rule.spellId?[rule.spellId]:[]),slug==='divinely-favored'?[auguryId]:[]);
+    const command=advancement(store,{feat:{catalogId,agreedWithGm:true}});
+    const saved=store.advanceCharacter(command);
+    const acquired=saved.classFeats.find(row=>row.catalogId===catalogId);
+    const byResource=acquired.chargeCounters??{[resources[0]]:acquired.chargeCounterId};
+    assert.equal(store.advanceCharacter(command).replayed,true);
+    assert.deepEqual(Object.keys(byResource),resources);
+    for(const id of Object.values(byResource))ids.push(id);
+    if(slug==='adept-of-the-red-robes')balanceId=byResource['red-robes-magical-balance'];
+  }
+  const values=view=>ids.map(id=>[find(view,id).current,find(view,id).max]);
+  const expected=(fixed,balance,maximum)=>ids.map(id=>id===balanceId?[balance,maximum]:[fixed,1]);
+  assert.equal(new Set(ids).size,6);
+  assert.deepEqual(store.read().proficiencyFeatCounterIds,[balanceId]);
+  assert.deepEqual(values(store),expected(1,4,4));
+  const state=store.read().state;
+  for(const counterId of ids)store.changeCharacterCounter({...header(store),counterId,delta:-1});
+  assert.deepEqual(store.read().state,state);
+  store.advanceCharacter(advancement(store));
+  assert.throws(()=>store.shortRestProfile(header(store)),{status:409});
+  assert.deepEqual(values(store),expected(0,4,5));
+  assert.deepEqual(bookOf(store),before.spellbook);
+  const saved=receiver.importActive({mutationId:randomUUID(),expectedRevision:receiver.read().revision,
+    destination:'new-campaign',file:store.exportActive(17)});
+  assert.deepEqual(values(receiver),expected(0,4,5));
+  receiver.restProfile({...header(receiver),label:'Длительный отдых',state:{...saved.state,
+    hp:saved.state.maxHp,tempHp:0,concentration:null}});
+  assert.deepEqual(values(receiver),expected(1,5,5));
+  assert.deepEqual(bookOf(receiver),before.spellbook);
+  assert.throws(()=>startupOptions({database:':memory:',classAdvancement:'1',featWrites:'1',dragonlanceMagicCounterWrites:'1'}),
+    /SKAZ_DRAGONLANCE_MAGIC_COUNTER_WRITES/u);
+});
+
 test('Outlands and Portal Sense keep their limits separate from the other Misty Step',t=>{
   const options={classAdvancement:true,featWrites:true,featCounterWrites:true,
     ancestryMagicCounterWrites:true,planarUtilityCounterWrites:true};
