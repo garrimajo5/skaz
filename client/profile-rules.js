@@ -107,6 +107,10 @@ const SkazProfileRules = (() => {
     if (!editable && items.every(item => item.acknowledged)) return '<details class="rule-warnings"><summary>Согласованные отклонения: '+items.length+'</summary>'+rows+'</details>';
     return '<section class="panel rule-warnings" aria-label="Отклонения от правил"><h3>Личные значения</h3><p>Правила предупреждают об отличиях. Подтверждение мастера не требуется для сохранения.</p>'+rows+'</section>';
   }
+  function adeptSpellWarnings(schools,spell) {
+    if(!spell)return ['unavailable'];
+    return [ ...(spell.level!==2?['level']:[]), ...(!schools.includes(spell.school)?['school']:[]) ];
+  }
   function counterNeedsRecovery(counter) {
     return counter?.current!=null&&counter.max!=null&&counter.current<counter.max;
   }
@@ -114,6 +118,6 @@ const SkazProfileRules = (() => {
     return items.flatMap((item,index) => root.querySelector('[data-rule-agree="'+index+'"]')?.checked ?
       [acknowledge(item,root.querySelector('[data-rule-note="'+index+'"]')?.value ?? '')] : []);
   }
-  return {warnings,requiresV15,validateAcknowledgements,acknowledge,reconcile,proficiency,spellcastingFacts,adjustCounter,counterNeedsRecovery,render,readAcknowledgements,maxAcknowledgements};
+  return {warnings,requiresV15,validateAcknowledgements,acknowledge,reconcile,proficiency,spellcastingFacts,adjustCounter,adeptSpellWarnings,counterNeedsRecovery,render,readAcknowledgements,maxAcknowledgements};
 })();
 if (typeof module !== 'undefined') module.exports = SkazProfileRules;
