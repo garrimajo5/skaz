@@ -2,7 +2,7 @@ import {accessReadiness} from './access-readiness.mjs';
 
 // Trusted process configuration only; no HTTP route can select a mode.
 // The individual preflight opens an EXISTING database read-only before openStore.
-export function startupOptions({database,port='4173',origin,mode='shared',classAdvancement='0',personalArt='0',profileEditors='1',profileWriteFormat='15',campaignPeople='0',featWrites='0',featCounterWrites='0',fadeAwayCounterWrites='0',woodElfCounterWrites='0',telepathicCounterWrites='0',chromaticDragonCounterWrites='0',multiclassAdvancement='0'}){
+export function startupOptions({database,port='4173',origin,mode='shared',classAdvancement='0',personalArt='0',profileEditors='1',profileWriteFormat='15',campaignPeople='0',featWrites='0',featCounterWrites='0',fadeAwayCounterWrites='0',woodElfCounterWrites='0',telepathicCounterWrites='0',chromaticDragonCounterWrites='0',secondChanceCounterWrites='0',multiclassAdvancement='0'}){
  if(!['0','1'].includes(profileEditors))throw new Error('SKAZ_PROFILE_EDITORS: 0 или 1');
  if (!['14', '15'].includes(profileWriteFormat)) throw new Error('SKAZ_PROFILE_WRITE_FORMAT: 14 или 15');
  if (profileWriteFormat === '14' && profileEditors !== '0') {
@@ -25,6 +25,8 @@ export function startupOptions({database,port='4173',origin,mode='shared',classA
   throw new Error('SKAZ_TELEPATHIC_COUNTER_WRITES: 0 или 1; нужен SKAZ_FEAT_COUNTER_WRITES=1');
  if(!['0','1'].includes(chromaticDragonCounterWrites)||chromaticDragonCounterWrites==='1'&&featCounterWrites!=='1')
   throw new Error('SKAZ_CHROMATIC_DRAGON_COUNTER_WRITES: 0 или 1; нужен SKAZ_FEAT_COUNTER_WRITES=1');
+ if(!['0','1'].includes(secondChanceCounterWrites)||secondChanceCounterWrites==='1'&&featCounterWrites!=='1')
+  throw new Error('SKAZ_SECOND_CHANCE_COUNTER_WRITES: 0 или 1; нужен SKAZ_FEAT_COUNTER_WRITES=1');
  if(!['0','1'].includes(classAdvancement))throw new Error('SKAZ_CLASS_ADVANCEMENT: 0 или 1');
  if(!['0','read','1'].includes(multiclassAdvancement)||multiclassAdvancement!=='0'&&
   (classAdvancement!=='1'||mode!=='individual'||profileWriteFormat!=='15')){
@@ -43,5 +45,5 @@ export function startupOptions({database,port='4173',origin,mode='shared',classA
   try{report=accessReadiness(database);}catch{throw new Error('Индивидуальный вход требует существующую подготовленную базу; изменений нет');}
   if(!report.dataReady)throw new Error('Индивидуальный вход: назначения или данные входа не готовы; изменений нет');
  }
- return {database,...(multiclassAdvancement!=='0'?{multiclassRead:true,multiclassWrites:multiclassAdvancement==='1'}:{}),...(featWrites==='1'?{featWrites:true}:{}),...(featCounterWrites==='1'?{featCounterWrites:true}:{}),...(fadeAwayCounterWrites==='1'?{fadeAwayCounterWrites:true}:{}),...(woodElfCounterWrites==='1'?{woodElfCounterWrites:true}:{}),...(telepathicCounterWrites==='1'?{telepathicCounterWrites:true}:{}),...(chromaticDragonCounterWrites==='1'?{chromaticDragonCounterWrites:true}:{}),...(profileEditors==='0'?{profileEditors:false}:{}),...(profileWriteFormat==='14'?{profileWriteFormat:14}:{}),port:number,publicOrigin:origin,mode,...(personalArt==='1'?{personalArt:true}:{}),...(campaignPeople==='1'?{campaignPeople:true}:{}),...(classAdvancement==='1'?{classAdvancement:true}:{})};
+ return {database,...(multiclassAdvancement!=='0'?{multiclassRead:true,multiclassWrites:multiclassAdvancement==='1'}:{}),...(featWrites==='1'?{featWrites:true}:{}),...(featCounterWrites==='1'?{featCounterWrites:true}:{}),...(fadeAwayCounterWrites==='1'?{fadeAwayCounterWrites:true}:{}),...(woodElfCounterWrites==='1'?{woodElfCounterWrites:true}:{}),...(telepathicCounterWrites==='1'?{telepathicCounterWrites:true}:{}),...(chromaticDragonCounterWrites==='1'?{chromaticDragonCounterWrites:true}:{}),...(secondChanceCounterWrites==='1'?{secondChanceCounterWrites:true}:{}),...(profileEditors==='0'?{profileEditors:false}:{}),...(profileWriteFormat==='14'?{profileWriteFormat:14}:{}),port:number,publicOrigin:origin,mode,...(personalArt==='1'?{personalArt:true}:{}),...(campaignPeople==='1'?{campaignPeople:true}:{}),...(classAdvancement==='1'?{classAdvancement:true}:{})};
 }

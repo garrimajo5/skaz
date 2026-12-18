@@ -1,4 +1,4 @@
-import {advancementFeats,allocateFeatCounters,boundFeatOrigins,featCounterRecovery,featCounterWriteEnabled,hasFeatCounterBinding,hasFeatCounterRest,proficiencyCounterIds,recordFeatCounterMaximumOverrides,verifyFeatCounters} from './class-feats.mjs';
+import {advancementFeats,allocateFeatCounters,boundFeatOrigins,featCounterRecovery,featRecoveryCounterIds,featCounterWriteEnabled,hasFeatCounterBinding,hasFeatCounterRest,proficiencyCounterIds,recordFeatCounterMaximumOverrides,verifyFeatCounters} from './class-feats.mjs';
 import {classCheckBenefits} from './class-check-benefits.mjs';
 import {classSaveBenefits} from './class-save-benefits.mjs';
 import {rogueSkillView} from './class-rogue-expertise.mjs';
@@ -90,7 +90,7 @@ function checkProfileWriteCompatibility(db) {
   }
 }
 
-export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
+export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
   if(typeof coinWalletWrites!=='boolean')throw new AppError(422,'Неверный режим записи номиналов');
   if(typeof campaignPeople!=='boolean')throw new AppError(422,'Неверный режим картотеки кампании');
   if(typeof featWrites!=='boolean'||featWrites&&!classAdvancement)throw new AppError(422,'Выбор черт требует включённого повышения уровня');
@@ -99,6 +99,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   if(typeof woodElfCounterWrites!=='boolean'||woodElfCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись «Магии лесных эльфов» требует включённых счётчиков черт');
   if(typeof telepathicCounterWrites!=='boolean'||telepathicCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись запаса «Телепата» требует включённых счётчиков черт');
   if(typeof chromaticDragonCounterWrites!=='boolean'||chromaticDragonCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись «Дара цветного дракона» требует включённых счётчиков черт');
+  if(typeof secondChanceCounterWrites!=='boolean'||secondChanceCounterWrites&&!featCounterWrites)throw new AppError(422,'Запись «Второго шанса» требует включённых счётчиков черт');
   if(typeof classAdvancement!=='boolean')throw new AppError(422,'Неверный режим повышения уровня');
   if(typeof multiclassRead!=='boolean'||multiclassRead&&(!classAdvancement||profileWriteFormat!==15)) {
     throw new AppError(422,'Мультиклассовое чтение требует повышения уровня и формата v15');
@@ -187,6 +188,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     verifyFeatCounters(advancement,classGraph,characterSheet,409);
     const classFeats=advancementFeats(advancement,classGraph);
     const proficiencyFeatCounterIds=[...proficiencyCounterIds(classFeats)];
+    const initiativeFeatCounterIds=featRecoveryCounterIds(classFeats,'initiative');
     const evidence={advancement,characterSheet,characterStats,spellbook};
     const multiclassProfile=classGraph&&projectMulticlassProfile(classGraph,evidence,lookupSpellForAdvancement);
     const slotWarnings=multiclassProfile?multiclassSlotWarnings(evidence,classGraph):[];
@@ -216,7 +218,9 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       ...(woodElfCounterWrites?{advancementWoodElfCountersWriteEnabled:true}:{}),
       ...(telepathicCounterWrites?{advancementTelepathicCounterWritesEnabled:true}:{}),
       ...(chromaticDragonCounterWrites?{advancementChromaticDragonCounterWritesEnabled:true}:{}),
+      ...(secondChanceCounterWrites?{advancementSecondChanceCounterWritesEnabled:true}:{}),
       ...(hasFeatCounterRest(classFeats,'short-rest')?{featShortRestAvailable:true}:{}),
+      ...(initiativeFeatCounterIds.length?{initiativeFeatCounterIds}:{}),
       ...(classAdvancement?{advancement,spellSlotCounterIds:boundSpellSlotCounterIds(advancement)}:{}),
       state: joinState({ campaign: context.campaign.data, character: context.character.data, session: context.session.data }) };
   }
@@ -437,6 +441,25 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       return current.state;
     },operation);
   }
+  function confirmProfileInitiative(request) {
+    const fields=['mutationId','expectedRevision','characterId','sessionId'];
+    if(!request||Object.keys(request).length!==fields.length||!fields.every(field=>Object.hasOwn(request,field))||
+       ![request.characterId,request.sessionId].every(value=>typeof value==='string')) {
+      throw new AppError(422,'Подтверди бросок инициативы выбранного персонажа и сессии');
+    }
+    const operation='profile-initiative';
+    const payload={operation,...Object.fromEntries(fields.map(field=>[field,request[field]]))};
+    const hash=createHash('sha256').update(JSON.stringify(payload)).digest('hex');
+    return mutate(request,hash,'Бросок инициативы',()=>{
+      const current=read();
+      if(current.context.characterId!==request.characterId||current.context.sessionId!==request.sessionId||
+         !featCounterRecovery(current,'initiative').length) {
+        throw new AppError(409,'Проверь персонажа, сессию и запас черты перед отметкой инициативы');
+      }
+      restoreProfileFeatCounters(current,'initiative',request.mutationId);
+      return current.state;
+    },operation);
+  }
   const withInventory=snapshot=>({...snapshot,inventory:readInventory(db,snapshot.context.characterId)});
   function mutate(request, hash, label, apply, operation, allowStale, afterAuthorization) {
     const { mutationId, expectedRevision } = request;
@@ -511,6 +534,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   return {
     restProfile,
     shortRestProfile,
+    confirmProfileInitiative,
     catalog: {...catalog, search: params => catalog.search(params, new Set(readSpellbook(db, read().context.characterId).map(item => item.catalogId)))},
     changeResource: request => {
       const payload=validateResourceCommand(request),hash=createHash('sha256').update(JSON.stringify({operation:'resource',expectedRevision:request.expectedRevision,payload})).digest('hex');

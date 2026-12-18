@@ -91,6 +91,7 @@ export function advancementFeats(ledger,graph) {
 const featId = name => 'legacy:2014:mechanic:feat-' + name;
 const elementalAdeptId = featId('elemental-adept');
 const luckyFeatId = featId('lucky');
+const secondChanceFeatId = featId('second-chance');
 const fadeAwayFeatId = featId('fade-away');
 const woodElfMagicFeatId = featId('wood-elf-magic');
 const telepathicFeatId = featId('telepathic');
@@ -111,7 +112,7 @@ const featChargeRules = new Map([
   [fadeAwayFeatId, [
     {resourceId:'fade-away-invisibility', maximum:1, recovery:['short-rest','long-rest']},
   ]],
-  [featId('second-chance'), [
+  [secondChanceFeatId, [
     {resourceId:'second-chance-reroll', maximum:1, recovery:['short-rest','long-rest','initiative']},
   ]],
   [chromaticDragonFeatId, [
@@ -120,6 +121,9 @@ const featChargeRules = new Map([
   ]],
 ]);
 const managedFeatCounters = new Map([
+  [secondChanceFeatId, {writeFlag:'advancementSecondChanceCounterWritesEnabled',counters:{
+    'second-chance-reroll':{prefix:'feat-second-chance-',name:'Второй шанс'},
+  }}],
   [chromaticDragonFeatId, {writeFlag:'advancementChromaticDragonCounterWritesEnabled',counters:{
     'chromatic-dragon-infusion':{prefix:'feat-chromatic-dragon-infusion-',name:'Цветная инфузия'},
     'chromatic-dragon-resistance':{prefix:'feat-chromatic-dragon-resistance-',name:'Мгновенное сопротивление'},
@@ -245,19 +249,23 @@ export function recordFeatCounterMaximumOverrides(current,sheet) {
   return {...sheet,counters};
 }
 
+export function featRecoveryCounterIds(classFeats,rest) {
+  return classFeats.flatMap(feat=>resourceBindings(feat)
+    .filter(({rule})=>rule.recovery.includes(rest)).map(({counterId})=>counterId));
+}
+
 export function hasFeatCounterRest(classFeats,rest) {
-  return classFeats.some(feat=>resourceBindings(feat).some(({rule})=>rule.recovery.includes(rest)));
+  return featRecoveryCounterIds(classFeats,rest).length>0;
 }
 
 export function featCounterRecovery(snapshot,rest) {
   const counters=new Map(snapshot.characterSheet?.counters.map(row=>[row.id,row]));
-  return (snapshot.classFeats??[]).flatMap(feat=>resourceBindings(feat).flatMap(({rule,counterId})=>{
-    if(!rule.recovery.includes(rest))return [];
+  return featRecoveryCounterIds(snapshot.classFeats??[],rest).flatMap(counterId=>{
     const counter=counters.get(counterId);
     // Preserve the player's maximum, and skip unknown or above-limit balances.
-    if(counter?.current==null||counter.max==null||counter.current>=counter.max)return [];
-    return [{counterId:counter.id,before:counter.current,after:counter.max}];
-  }));
+    if(!ProfileRules.counterNeedsRecovery(counter))return [];
+    return [{counterId,before:counter.current,after:counter.max}];
+  });
 }
 
 export function boundFeatOrigins(ledger,graph) {

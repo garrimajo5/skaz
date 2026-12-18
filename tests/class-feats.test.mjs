@@ -379,6 +379,58 @@ test('Chromatic Dragon skips both grants without a known maximum and retains exp
   assert.deepEqual(resizeFeatCounters([spent],[grant.feat],12,21),[spent]);
 });
 
+test('Second Chance restores on explicit initiative or rest and keeps other pools and game state',t=>{
+  const options={classAdvancement:true,featWrites:true,featCounterWrites:true,secondChanceCounterWrites:true};
+  const store=openStore(':memory:',options),receiver=openStore(':memory:',options);
+  t.after(()=>{store.close();receiver.close();});
+  prepare(store);
+  install(store);
+  store.catalog.importEntries(readPack('legacy-2014-xgte-feats.json'),{apply:true,withBundledLinks:true});
+  const manual={id:'manual-second-chance',name:'Второй шанс',current:0,max:2};
+  store.saveCharacterSheet({...header(store),sheet:{...store.read().characterSheet,ancestry:'Полурослик',counters:[manual]}});
+  const acquisition=advancement(store,{feat:{catalogId:'legacy:2014:mechanic:feat-second-chance'}});
+  const learned=store.advanceCharacter(acquisition);
+  const use=learned.classFeats[0].chargeCounterId;
+  assert.match(use,/^feat-second-chance-[a-f0-9]{32}$/u);
+  assert.equal(store.advanceCharacter(acquisition).replayed,true);
+  store.advanceCharacter(advancement(store));
+  store.advanceCharacter(advancement(store,{feat:{catalogId:luckyId}}));
+  const lucky=store.read().classFeats.find(row=>row.catalogId===luckyId).chargeCounterId;
+  const spend=(target,counterId)=>target.changeCharacterCounter({...header(target),counterId,delta:-1});
+  const remaining=(target,id)=>target.read().characterSheet.counters.find(row=>row.id===id).current;
+  const initiative=target=>({...header(target),sessionId:target.read().context.sessionId});
+  assert.throws(()=>store.confirmProfileInitiative(initiative(store)),{status:409});
+  spend(store,use);
+  spend(store,lucky);
+  const before=store.read(),mark=initiative(store);
+  assert.deepEqual(before.initiativeFeatCounterIds,[use]);
+  assert.throws(()=>store.confirmProfileInitiative({...mark,sessionId:'wrong-session'}),{status:409});
+  assert.throws(()=>store.confirmProfileInitiative({...mark,rolled:true}),{status:422});
+  assert.deepEqual(store.read(),before);
+  const restored=store.confirmProfileInitiative(mark);
+  assert.deepEqual(restored.state,before.state);
+  assert.equal(remaining(store,use),1);
+  assert.equal(remaining(store,lucky),2);
+  spend(store,use);
+  assert.equal(store.confirmProfileInitiative(mark).replayed,true);
+  assert.equal(remaining(store,use),0);
+  store.shortRestProfile(header(store));
+  assert.equal(remaining(store,use),1);
+  assert.equal(remaining(store,lucky),2);
+  spend(store,use);
+  const file=store.exportActive(17);
+  const saved=receiver.importActive({mutationId:randomUUID(),expectedRevision:receiver.read().revision,destination:'new-campaign',file});
+  assert.deepEqual(saved.initiativeFeatCounterIds,[use]);
+  assert.equal(remaining(receiver,use),0);
+  receiver.restProfile({...header(receiver),label:'Длительный отдых',state:{...saved.state,
+    hp:saved.state.maxHp,tempHp:0,concentration:null}});
+  assert.equal(remaining(receiver,use),1);
+  assert.equal(remaining(receiver,lucky),3);
+  assert.deepEqual(receiver.read().characterSheet.counters.find(row=>row.id===manual.id),manual);
+  assert.throws(()=>startupOptions({database:':memory:',classAdvancement:'1',featWrites:'1',secondChanceCounterWrites:'1'}),
+    /SKAZ_SECOND_CHANCE_COUNTER_WRITES/u);
+});
+
 test('compatibility mode reads and restores published balances while pausing new bindings', t => {
   const directory=mkdtempSync(join(tmpdir(),'skaz-lucky-compatible-'));
   const file=join(directory,'character.sqlite');
