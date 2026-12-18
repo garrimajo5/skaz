@@ -1,9 +1,5 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { mkdtempSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { validateCharacterSheet } from '../server/character-sheet.mjs';
 import { verifyFeatCounters } from '../server/class-feats.mjs';
@@ -28,37 +24,87 @@ test('an explicit source preserves the existing resource identity and rejects un
   assert.throws(() => verifyFeatCounters(null, { slotBindings: [{ counterId: counter.id }] }, bound), { status: 422 });
 });
 
-test('the compatible runtime retains existing evidence but cannot activate or import a new binding', t => {
-  const folder = mkdtempSync(join(tmpdir(), 'skaz-dragonborn-breath-'));
-  const filename = join(folder, 'game.sqlite');
-  const store = openStore(filename);
-  t.after(() => {
-    store.close();
-    rmSync(folder, { recursive: true, force: true });
-  });
-  store.saveCharacterSheet({ ...command(store), sheet: manual });
-  const before = store.read();
-  assert.throws(() => store.saveCharacterSheet({ ...command(store), sheet: bound }), { status: 409 });
-  assert.deepEqual(store.read(), before);
+test('an old sheet stays manual until the player binds its own counter and chooses both forms of rest', t => {
+  const store=openStore(':memory:');
+  t.after(()=>store.close());
+  const unrelated={id:'other-manual-charge',name:'Талисман',max:2,current:1};
+  store.saveCharacterSheet({...command(store),sheet:{...manual,counters:[counter,unrelated]}});
+  assert.equal(store.read().featShortRestAvailable,undefined);
+  const missing=store.read();
+  assert.throws(()=>store.shortRestProfile(command(store)),{status:409});
+  assert.deepEqual(store.read(),missing);
 
-  // Simulate a sheet saved by the newer runtime before falling back to this reader.
-  const database = new DatabaseSync(filename);
-  try {
-    database.prepare('UPDATE character_sheets SET sheet_json=? WHERE character_id=?')
-      .run(JSON.stringify(bound), before.context.characterId);
-  } finally { database.close(); }
+  const requested={...command(store),sheet:{...bound,counters:[counter,unrelated]}};
+  assert.throws(()=>store.saveCharacterSheet({...requested,characterId:'wrong-hero-id'}),{status:409});
+  assert.deepEqual(store.read(),missing);
+  store.saveCharacterSheet(requested);
+  assert.equal(store.saveCharacterSheet(requested).replayed,true);
+  assert.equal(store.read().featShortRestAvailable,true);
+  assert.deepEqual(store.read().characterSheet.counters,[counter,unrelated]);
 
-  assert.deepEqual(store.read().characterSheet, bound);
-  const renamed = { ...manual, counters: [{ ...counter, name: 'Медный выдох' }] };
-  store.saveCharacterSheet({ ...command(store), sheet: renamed });
-  assert.deepEqual(store.read().characterSheet, { ...renamed, dragonbornBreath });
-  assert.throws(() => store.saveCharacterSheet({ ...command(store), sheet: { ...renamed, counters: [] } }), { status: 409 });
-  const file = store.exportActive(17);
-  assert.deepEqual(validateTransfer(file).characterSheet, { ...renamed, dragonbornBreath });
-  assert.throws(() => store.exportActive(16), { status: 409 });
-  const older = { ...file, schemaVersion: 16 };
+  const short=command(store);
+  store.shortRestProfile(short);
+  assert.equal(store.shortRestProfile(short).replayed,true);
+  assert.deepEqual(store.read().characterSheet.counters,[{...counter,current:1},unrelated]);
+
+  const {context,revision}=store.read();
+  const spend={mutationId:randomUUID(),expectedRevision:revision,context,
+    resource:{kind:'counter',counterId:counter.id},delta:-1,before:1,maximum:1};
+  store.changeResource(spend);
+  assert.equal(store.changeResource(spend).replayed,true);
+  assert.deepEqual(store.read().characterSheet.counters,[counter,unrelated]);
+
+  const state=store.read().state;
+  const rest={...command(store),label:'Длительный отдых',state:{...state,hp:state.maxHp,tempHp:0,concentration:null}};
+  store.restProfile(rest);
+  assert.equal(store.restProfile(rest).replayed,true);
+  assert.deepEqual(store.read().characterSheet.counters,[{...counter,current:1},unrelated]);
+
+  const unbound={...store.read().characterSheet,dragonbornBreath:null};
+  store.saveCharacterSheet({...command(store),sheet:unbound});
+  assert.equal(store.read().characterSheet.dragonbornBreath,undefined);
+  assert.equal(store.read().featShortRestAvailable,undefined);
+  assert.deepEqual(store.read().characterSheet.counters,[{...counter,current:1},unrelated]);
+});
+
+test('ordinary editing and v17 transfer preserve the explicit binding and spent state', t => {
+  const store=openStore(':memory:'),receiver=openStore(':memory:');
+  t.after(()=>{store.close();receiver.close();});
+  store.saveCharacterSheet({...command(store),sheet:bound});
+  const renamed={...manual,counters:[{...counter,name:'Медный выдох'}]};
+  store.saveCharacterSheet({...command(store),sheet:renamed});
+  assert.deepEqual(store.read().characterSheet,{...renamed,dragonbornBreath});
+  assert.throws(()=>store.saveCharacterSheet({...command(store),sheet:{...renamed,counters:[]}}),{status:409});
+  const file=store.exportActive(17);
+  assert.deepEqual(validateTransfer(file).characterSheet,{...renamed,dragonbornBreath});
+  assert.throws(()=>store.exportActive(16),{status:409});
+  const older={...file,schemaVersion:16};
   delete older.characterBiography;
-  assert.throws(() => validateTransfer(older), { status: 422 });
-  const { mutationId, expectedRevision } = command(store);
-  assert.throws(() => store.importActive({ mutationId, expectedRevision, destination: 'new-campaign', file }), { status: 403 });
+  assert.throws(()=>validateTransfer(older),{status:422});
+  const {mutationId,expectedRevision}=command(receiver);
+  const request={mutationId,expectedRevision,destination:'new-campaign',file};
+  receiver.importActive(request);
+  assert.equal(receiver.importActive(request).replayed,true);
+  assert.deepEqual(receiver.read().characterSheet,{...renamed,dragonbornBreath});
+  assert.equal(receiver.read().featShortRestAvailable,true);
+});
+
+
+test('the multiclass rest preview and command restore the same confirmed breath resource', t => {
+  const store=openStore(':memory:',{classAdvancement:true,multiclassRead:true,multiclassWrites:true});
+  t.after(()=>store.close());
+  const {campaignId,characterId}=store.read().context;
+  store.access.apply({action:'bootstrap-owner',userId:'breath-test-owner',displayName:'Owner',campaignId,characterId});
+  const owner=store.forUser('breath-test-owner','breath-test-view',{write:true});
+  const other={id:'manual-second-breath',name:'Другое дыхание',current:0,max:2};
+  owner.saveCharacterSheet({...command(owner),sheet:{...bound,className:'Воин / Волшебник',counters:[counter,other]}});
+  owner.confirmMulticlass({...command(owner),version:1,classes:[{classId:'fighter',level:2},{classId:'wizard',level:2}],firstClassId:'fighter'});
+  const rest={...command(owner),version:1,rest:'short-rest'};
+  const wanted=[{counterId:counter.id,before:0,after:1}];
+  const preview=owner.multiclassRestPlan(rest);
+  assert.deepEqual(preview.featCharges,wanted);
+  assert.deepEqual(owner.read().characterSheet.counters,[counter,other]);
+  assert.deepEqual(owner.restMulticlass(rest).multiclassRest.changes,wanted);
+  assert.equal(owner.restMulticlass(rest).replayed,true);
+  assert.deepEqual(owner.read().characterSheet.counters,[{...counter,current:1},other]);
 });
