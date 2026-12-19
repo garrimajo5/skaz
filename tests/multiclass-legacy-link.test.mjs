@@ -9,6 +9,7 @@ import { createContext, runInContext } from 'node:vm';
 import { createApp } from '../server/app.mjs';
 import { reviewedFeatReferences } from '../server/catalog.mjs';
 import Casting from '../client/casting.js';
+import Rules from '../client/profile-rules.js';
 import { FIND_FAMILIAR_ID, pactCantripOptions } from '../server/class-pacts.mjs';
 import { initialRitualOptions } from '../server/class-rituals.mjs';
 import { openStore } from '../server/store.mjs';
@@ -6246,3 +6247,109 @@ function sqliteFailure(db,enabled) {
   "CREATE TRIGGER stop_multiclass_baseline BEFORE INSERT ON user_changes BEGIN SELECT RAISE(ABORT,'synthetic composition failure'); END":
   'DROP TRIGGER stop_multiclass_baseline');
 }
+
+test('multiclass transfer, queued spend and undo preserve only matching feat agreements',t=>{
+ const {store,view,request}=configure(t,{chromaticDragonCounterWrites:true});
+ const catalogId='legacy:2014:mechanic:feat-gift-of-chromatic-dragon';
+ const pack=JSON.parse(readFileSync(new URL('../catalog/legacy-2014-setting-feats.json',import.meta.url),'utf8'));
+ store.catalog.importEntries(pack,{apply:true,withBundledLinks:true});
+ view.linkMulticlass(request);
+ const {multiclassEntry:{classKey}}=view.enterMulticlass(entryRequest(view,{classId:'wizard',agreedWithGm:true,selections:[]}));
+ const acquired=view.raiseMulticlass(raiseRequest(view,{classKey,choice:{kind:'feat',feat:{catalogId,agreedWithGm:true}}}));
+ const ids=acquired.classFeats.find(row=>row.catalogId===catalogId).chargeCounters;
+ const fixed=ids['chromatic-dragon-infusion'],flex=ids['chromatic-dragon-resistance'];
+ const sheet=acquired.characterSheet;
+ sheet.counters=sheet.counters.map(c=>c.id===flex?{...c,current:6,max:5}:c.id===fixed?{...c,max:2}:c);
+ const agreements=Rules.warnings({sheet,featCounterMaxima:acquired.featCounterMaxima})
+   .map(item=>Rules.acknowledge(item,'Note '+item.key));
+ assert.equal(agreements.length,4);
+ sheet.ruleAcknowledgements=agreements;
+ view.saveCharacterSheet(mutation(view,{characterId:acquired.context.characterId,sheet}));
+ const file=view.exportActive('with-multiclass');
+ const receive=file=>mutation(view,{destination:'new-campaign',file});
+ const forged=structuredClone(file);
+ const manual=sheet.counters.find(c=>c.id==='manual-reserve');
+ const fake=Rules.warnings({sheet,featCounterMaxima:[{counterId:manual.id,maximum:1}]})
+   .find(item=>item.key==='feat-limit:'+manual.id);
+ forged.game.characterSheet.ruleAcknowledgements.push(Rules.acknowledge(fake));
+ const before=view.read();
+ assert.throws(()=>view.importActive(receive(forged)),{status:422});
+ assert.deepEqual(view.read(),before);
+ const transfer=receive(file);
+ const imported=view.importActive(transfer);
+ assert.equal(view.importActive(transfer).replayed,true);
+ assert.deepEqual(imported.characterSheet.ruleAcknowledgements,agreements);
+ const client=createContext({});
+ for(const module of ['health','resource-queue']){
+  runInContext(readFileSync(new URL('../client/'+module+'.js',import.meta.url),'utf8'),client);
+ }
+ const Queue=runInContext('SkazResourceQueue',client);
+ const data=new Map();
+ const storage={getItem:key=>data.get(key),setItem:(key,value)=>data.set(key,value)};
+ const queue=new Queue(storage,'multiclass-feat');
+ queue.resetBaseline(view.read());
+ const spend=queue.enqueue({kind:'counter',counterId:flex},-1,randomUUID());
+ const retained=agreements.filter(row=>row.key!=='counter:'+flex);
+ assert.deepEqual(structuredClone(queue.snapshot.characterSheet.ruleAcknowledgements),retained);
+ queue.enqueueUndo(spend.mutationId,randomUUID());
+ const resumed=new Queue(storage,'multiclass-feat');
+ assert.equal(resumed.length,2);
+ assert.deepEqual(structuredClone(resumed.snapshot.characterSheet.ruleAcknowledgements),retained);
+ for(const remaining of [1,0]){
+  const command=structuredClone(resumed.head);
+  const applied=view.changeResource(command);
+  const retry=view.changeResource(command);
+  assert.equal(retry.replayed,true);
+  resumed.acknowledge(command,retry);
+  assert.equal(resumed.length,remaining);
+  assert.deepEqual(applied.characterSheet.ruleAcknowledgements,retained);
+ }
+ const restored=view.read();
+ assert.deepEqual(structuredClone(resumed.snapshot.characterSheet),restored.characterSheet);
+ assert.equal(restored.characterSheet.counters.find(c=>c.id===flex).current,6);
+ assert.deepEqual(restored.characterSheet.ruleAcknowledgements,retained);
+ const advanced=view.raiseMulticlass(raiseRequest(view,{classKey,choice:{kind:'manual'}}));
+ assert.equal(advanced.characterSheet.level,9);
+ assert.deepEqual(advanced.characterSheet.ruleAcknowledgements,retained);
+ const warning=key=>advanced.profileRuleWarnings.find(item=>item.key===key);
+ assert.equal(warning('feat-limit:'+fixed).acknowledged,true);
+ assert.equal(warning('feat-limit:'+flex).acknowledged,false);
+ assert.equal(warning('feat-limit:'+flex).maximum,4);
+ assert.equal(warning('counter:'+flex).acknowledged,false);
+ assert.equal(warning('counter:'+manual.id).acknowledged,true);
+});
+
+test('unknown proficiency never turns a stored feat agreement into a zero limit',t=>{
+ const {store,view}=preparedMulticlass(t,{chromaticDragonCounterWrites:true});
+ const catalogId='legacy:2014:mechanic:feat-gift-of-chromatic-dragon';
+ const pack=JSON.parse(readFileSync(new URL('../catalog/legacy-2014-setting-feats.json',import.meta.url),'utf8'));
+ store.catalog.importEntries(pack,{apply:true,withBundledLinks:true});
+ const acquired=view.raiseMulticlass(raiseRequest(view,{choice:{kind:'feat',feat:{catalogId}}}));
+ const ids=acquired.classFeats.find(row=>row.catalogId===catalogId).chargeCounters;
+ const resistance=ids['chromatic-dragon-resistance'];
+ const characterId=acquired.context.characterId;
+ const raise=extra=>view.raiseMulticlass(raiseRequest(view,{classKey:'wizard-class',choice:{kind:'manual'},...extra}));
+ for(let i=0;i<10;i++)raise();
+ const baseline=view.read();
+ assert.equal(baseline.characterSheet.level,20);
+ const sheet=baseline.characterSheet;
+ sheet.counters=sheet.counters.map(c=>c.id===resistance?{...c,max:7,current:0}:c);
+ const item=Rules.warnings({sheet,featCounterMaxima:baseline.featCounterMaxima}).find(row=>row.key==='feat-limit:'+resistance);
+ assert.equal(item.maximum,6);
+ sheet.ruleAcknowledgements=[Rules.acknowledge(item,'Особый предел')];
+ view.saveCharacterSheet(mutation(view,{characterId,sheet}));
+ const advanced=raise({hitPoints:{kind:'manual',maximum:125}});
+ assert.equal(advanced.characterSheet.level,21);
+ const transfer=view.importActive(mutation(view,{destination:'new-campaign',file:view.exportActive('with-multiclass')}));
+ for(const snapshot of [advanced,transfer]){
+  assert.equal(snapshot.featCounterMaxima.find(row=>row.counterId===resistance).maximum,null);
+  assert.equal(snapshot.featCounterMaxima.find(row=>row.counterId===ids['chromatic-dragon-infusion']).maximum,1);
+  assert.equal(snapshot.profileRuleWarnings.some(row=>row.key===item.key),false);
+  assert.deepEqual(snapshot.characterSheet.ruleAcknowledgements,sheet.ruleAcknowledgements);
+  const row=snapshot.characterSheet.counters.find(c=>c.id===resistance);
+  assert.deepEqual([row.current,row.max,row.maximumOverridden],[0,7,true]);
+ }
+ const rested=view.restMulticlass(mutation(view,{version:1,characterId:transfer.context.characterId,rest:'long-rest'}));
+ assert.equal(rested.characterSheet.counters.find(c=>c.id===resistance).current,7);
+ assert.deepEqual(rested.characterSheet.ruleAcknowledgements,sheet.ruleAcknowledgements);
+});

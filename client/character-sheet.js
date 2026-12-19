@@ -177,15 +177,17 @@ function validateCasting(value){
    if(!linkedFeat(counter))return '';
    const {maximum,name}=featRule(counter)??{};
    const source=name?'Черта «'+esc(name)+'». ':'';
-   const known=Number.isSafeInteger(maximum);
+   if(!Number.isSafeInteger(maximum)){
+    return '<p class="small">'+source+'Обычный максимум неизвестен. Используется значение из листа.</p>';
+   }
    if(review){
-    if(!known||maximum===counter.max||SkazStorage.canAgreeFeatLimits?.())return '';
+    if(maximum===counter.max||SkazStorage.canAgreeFeatLimits?.())return '';
     return '<p class="small">'+source+'Обычный максимум '+maximum+'. Твой максимум '+counter.max+' сохранится.</p>';
    }
    const basis=proficiencyFeatCounter(counter)
     ?(counter.maximumOverridden?'Максимум задан вручную и сохраняется при повышении.':'Максимум рассчитан по мастерству. Изменённое значение сохранится при повышении.')
     :'';
-   return '<p class="small">'+source+(known?'Обычный максимум '+maximum+'. ':'')+basis+'</p>';
+   return '<p class="small">'+source+'Обычный максимум '+maximum+'. '+basis+'</p>';
   }
   function counterEditable(counter){
    if(!section||section==='counters'&&linkedFeat(counter))return true;
