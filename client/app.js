@@ -1629,7 +1629,7 @@ function syncHeroKeyboardSpace(){
 let heroFocusView=null;
 function heroFocusViewport(){
  const field=document.activeElement;
- if(page!=='hero'||!field?.matches?.('.hero-biography-block textarea, .hero-block-header h2[id]')||$('#dialog')?.open)return null;
+ if(page!=='hero'||!field?.matches?.('.hero-biography-block textarea,'+heroSectionTarget)||$('#dialog')?.open)return null;
  const toolbar=$('#main .hero-toolbar');
  if(!toolbar)return null;
  const viewport=window.visualViewport;
@@ -2557,7 +2557,10 @@ $('#main')?.addEventListener('focusin',event=>{
   const view=heroFocusViewport();
   if(view)revealHeroEditor(view);
   rememberHeroFocusView();
- }else if(target.matches?.('.hero-biography button'))revealBelowHeroToolbar(target);
+ }else if(target.matches?.('.hero-biography button')){
+  revealBelowHeroToolbar(target);
+  rememberHeroFocusView();
+ }
 });
 $('#main')?.addEventListener('input',revealHeroEditorOnInput);
 $('#main')?.addEventListener('keyup',revealHeroEditorOnInput);

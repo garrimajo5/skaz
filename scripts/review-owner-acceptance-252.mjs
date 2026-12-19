@@ -224,7 +224,24 @@ async function checkCharacterToolbar(page,profile) {
     await frame(page);
     await checkTarget(label);
    }
+   await page.keyboard.press('Tab');
+   const pencil=page.getByRole('button',{name:label==='Характеристики'?'Редактировать характеристики':'Редактировать: '+label,exact:true});
+   await rotateWithAction(pencil,rotated);
    if(label==='Внешность'){
+    await pencil.press('Enter');
+    const field=page.getByRole('textbox',{name:label,exact:true});
+    await field.fill('Пробный черновик');
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Shift+Tab');
+    await rotateWithAction(page.getByRole('button',{name:'Сохранить: '+label,exact:true}),rotated);
+    await page.keyboard.press('Tab');
+    await rotateWithAction(page.getByRole('button',{name:'Отменить изменения: '+label,exact:true}),rotated);
+    assert.equal(await field.inputValue(),'Пробный черновик');
+    await page.keyboard.press('Enter');
+    await field.waitFor({state:'hidden'});
+    await jump.press('Enter');
+    await frame(page);
+    await checkTarget(label);
     await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
     await frame(page);
     await page.setViewportSize(rotated);
@@ -235,6 +252,20 @@ async function checkCharacterToolbar(page,profile) {
     await page.setViewportSize({width:profile.width,height:profile.height});
     await frame(page);
    }
+  }
+ }
+ async function rotateWithAction(button,rotated){
+  for(const size of [rotated,{width:profile.width,height:profile.height}]){
+   await page.setViewportSize(size);
+   await frame(page);
+   const visible=await button.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    const bar=document.querySelector('.hero-toolbar').getBoundingClientRect();
+    const dock=document.querySelector('.bottomnav').getBoundingClientRect();
+    return document.activeElement===el&&r.top>=bar.bottom-1&&r.bottom<=(dock.height?dock.top:innerHeight)+1
+     &&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   });
+   assert.ok(visible,await button.getAttribute('aria-label')+' at '+size.width);
   }
  }
  async function checkTarget(label){
