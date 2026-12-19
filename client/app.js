@@ -1240,6 +1240,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
    current.focus({preventScroll:true});
    // A new warning can change the height above the selected section.
    restoreSectionTop(current,targetTop);
+   rememberHeroFocusView();
   }
  }
  if(privateRouteFocus&&!privateRouteFocus.isConnected&&document.activeElement===document.body)focusPrivateRouteHeading();
@@ -1606,14 +1607,14 @@ function revealWorkspaceDialogTrigger(target,workspaceAction){
  if(target.id==='advance-class')revealAboveWorkspaceDock(target);
  else revealPlayDialogTrigger(target);
 }
-function revealBelowHeroToolbar(target){
+function revealBelowHeroToolbar(target,checkDock=target.matches?.('button')){
  const toolbar=$('#main .hero-toolbar');
  if(!toolbar)return;
  const top=target.getBoundingClientRect().top;
  const toolbarBottom=toolbar.getBoundingClientRect().bottom;
  const edge=toolbarBottom+8;
  if(top<edge)window.scrollBy({top:Math.floor(top-edge),behavior:'instant'});
- else if(target.matches?.('button'))revealAboveWorkspaceDock(target,toolbarBottom);
+ else if(checkDock)revealAboveWorkspaceDock(target,toolbarBottom);
 }
 function syncHeroKeyboardSpace(){
  const viewport=window.visualViewport;
@@ -1625,10 +1626,10 @@ function syncHeroKeyboardSpace(){
   blocks.style.paddingBlockEnd=Math.ceil(window.innerHeight-viewport.height)+'px';
  }else blocks.style.removeProperty('padding-block-end');
 }
-let heroEditorView=null;
-function heroEditorViewport(){
+let heroFocusView=null;
+function heroFocusViewport(){
  const field=document.activeElement;
- if(page!=='hero'||!field?.matches('.hero-biography-block textarea')||$('#dialog')?.open)return null;
+ if(page!=='hero'||!field?.matches?.('.hero-biography-block textarea, .hero-block-header h2[id]')||$('#dialog')?.open)return null;
  const toolbar=$('#main .hero-toolbar');
  if(!toolbar)return null;
  const viewport=window.visualViewport;
@@ -1636,14 +1637,14 @@ function heroEditorViewport(){
  return {field,width:viewport?.width??window.innerWidth,height:viewport?.height??window.innerHeight,
   top:Math.max(bounds.top,toolbar.getBoundingClientRect().bottom)+4,bottom:bounds.bottom-4};
 }
-function rememberHeroEditorView(){
- const view=heroEditorViewport();
- if(!view){heroEditorView=null;return;}
- const last=heroEditorView;
+function rememberHeroFocusView(){
+ const view=heroFocusViewport();
+ if(!view){heroFocusView=null;return;}
+ const last=heroFocusView;
  // Native scroll anchoring can run before the resize handler.
  if(last?.field===view.field&&(last.width!==view.width||last.height!==view.height))return;
  const rect=view.field.getBoundingClientRect();
- heroEditorView={...view,visible:rect.top<view.bottom&&rect.bottom>view.top};
+ heroFocusView={...view,visible:rect.top<view.bottom&&rect.bottom>view.top};
 }
 function revealHeroEditor(view){
  const {field,top,bottom}=view;
@@ -1654,26 +1655,29 @@ function revealHeroEditor(view){
  const shift=bounds.top<top?Math.floor(bounds.top-top):Math.max(0,Math.ceil(bounds.bottom-bottom));
  if(shift)window.scrollBy({top:shift,behavior:'instant'});
 }
-function restoreHeroEditorAfterResize(){
- const before=heroEditorView;
+function restoreHeroFocusAfterResize(){
+ const before=heroFocusView;
  if(!before)return;
  requestAnimationFrame(()=>{
-  if(heroEditorView!==before)return;
-  const view=heroEditorViewport();
+  if(heroFocusView!==before)return;
+  const view=heroFocusViewport();
   if(view?.field!==before.field||(view.width===before.width&&view.height===before.height))return;
-  heroEditorView=null;
-  if(before.visible)revealHeroEditor(view);
-  rememberHeroEditorView();
+  heroFocusView=null;
+  if(before.visible){
+   if(view.field.matches('textarea'))revealHeroEditor(view);
+   else revealBelowHeroToolbar(view.field,true);
+  }
+  rememberHeroFocusView();
  });
 }
 function revealHeroEditorOnInput(event){
  const field=event.target;
  if(page!=='hero'||!field.matches?.('.hero-biography-block textarea'))return;
  requestAnimationFrame(()=>{
-  const view=heroEditorViewport();
+  const view=heroFocusViewport();
   if(view?.field!==field)return;
   revealHeroEditor(view);
-  rememberHeroEditorView();
+  rememberHeroFocusView();
  });
 }
 function revealBelowFixedCrest(target){
@@ -2184,6 +2188,7 @@ document.addEventListener('click',e=>{
    target.focus({preventScroll:true});
    target.scrollIntoView({block:'start',behavior:'instant'});
    revealBelowHeroToolbar(target);
+   rememberHeroFocusView();
   }
   return;
  }
@@ -2549,9 +2554,9 @@ $('#main')?.addEventListener('focusin',event=>{
   revealHeroSectionButton(target);
  }else if(target.matches?.('.hero-biography-block textarea')){
   syncHeroKeyboardSpace();
-  const view=heroEditorViewport();
+  const view=heroFocusViewport();
   if(view)revealHeroEditor(view);
-  rememberHeroEditorView();
+  rememberHeroFocusView();
  }else if(target.matches?.('.hero-biography button'))revealBelowHeroToolbar(target);
 });
 $('#main')?.addEventListener('input',revealHeroEditorOnInput);
@@ -2591,12 +2596,12 @@ function revealWorkspaceAfterResize(){
  revealCharacterTabsAtTop();
  revealCatalogSearch();
  syncHeroKeyboardSpace();
- restoreHeroEditorAfterResize();
+ restoreHeroFocusAfterResize();
 }
 window.addEventListener('resize',revealWorkspaceAfterResize);
 window.visualViewport?.addEventListener('resize',revealWorkspaceAfterResize);
 window.visualViewport?.addEventListener('scroll',revealCatalogSearch);
-window.addEventListener('scroll',rememberHeroEditorView,{passive:true});
+window.addEventListener('scroll',rememberHeroFocusView,{passive:true});
 
 if(typeof ResizeObserver!=='undefined'){
  const bar = $('#quick-state');
