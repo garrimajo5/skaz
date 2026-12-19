@@ -109,6 +109,19 @@ async function run(browser,profile){
   await go(page,'hero');
   await page.locator('.hero-toolbar').waitFor();
   await turn(page);
+  if(largeType){
+   const gaps=await page.locator('.bottomnav').evaluate(nav=>{
+    const labels=[...nav.querySelectorAll('button > span:not([data-ui-icon])')]
+     .filter(el=>el.getClientRects().length)
+     .map(el=>{
+      const range=document.createRange();
+      range.selectNodeContents(el);
+      return range.getBoundingClientRect();
+     });
+    return labels.slice(1).map((box,i)=>box.left-labels[i].right);
+   });
+   assert.ok(gaps.length>=2&&Math.min(...gaps)>=10,'Large navigation label gaps: '+gaps);
+  }
   if(largeType)await page.screenshot({path:join(output,profile.width+'-'+profile.theme+'-navigation.png'),scale:'css'});
   await go(page,'spells');
   await page.locator(selectors.tab+':visible').waitFor();
