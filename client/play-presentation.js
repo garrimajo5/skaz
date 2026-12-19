@@ -26,7 +26,7 @@
 /**
  * @typedef {'attack'|'action'|'bonus'|'reaction'} TurnKind
  * @typedef {Partial<Record<TurnKind,number>>} TurnCounts
- * @typedef {{round:number,turnCounts?:TurnCounts,summonCount:number,summon:{id:string,name:string,hp:number,maxHp:number,hasStatBlock?:boolean,armorClass?:number}|null}} PlayBattleView
+ * @typedef {{round:number,turnCounts?:TurnCounts,summonCount:number,summon:{id:string,name:string,number?:number,hp:number,maxHp:number,hasStatBlock?:boolean,armorClass?:number}|null}} PlayBattleView
  * @typedef {WorkspaceActor & {initiative:number, speed:number, checks:string, magicStats:string, content:string, battle?:PlayBattleView}} QuickAccessScreen
  */
 
@@ -208,6 +208,29 @@ const SkazPlayPresentation = (() => {
       </div>`;
   }
 
+  /**
+   * Measure the same hero strip at the current width even when the page
+   * opened on a summon. The probe never participates in focus or layout.
+   * @param {HTMLElement} screen
+   * @param {WorkspaceActor} hero
+   */
+  function reserveActorHeight(screen,hero) {
+    const strip=screen.querySelector('.play-actor-strip');
+    if(!strip)return;
+    const probe=document.createElement('div');
+    probe.className='play-actor-measure';
+    probe.setAttribute('aria-hidden','true');
+    probe.setAttribute('inert','');
+    probe.innerHTML=actorBand(hero);
+    probe.querySelectorAll('[id]').forEach(node=>node.removeAttribute('id'));
+    SkazIcons.mount(probe);
+    strip.append(probe);
+    try{
+      const height=probe.firstElementChild?.getBoundingClientRect().height;
+      if(height)screen.style.setProperty('--play-actor-floor',height+'px');
+    }finally{probe.remove();}
+  }
+
   const walletNumber = new Intl.NumberFormat('ru-RU', {maximumFractionDigits: 2});
   /** @param {number} amount */
   function walletNumberText(amount) {
@@ -323,7 +346,7 @@ const SkazPlayPresentation = (() => {
   function screen(view) {
     const initiative = `${view.initiative >= 0 ? '+' : ''}${view.initiative}`;
     const {round=0,turnCounts={},summonCount=0,summon=null}=view.battle||{};
-    const actor=summon?{...view,heroName:summon.name,className:'Призыв',subclass:'',level:null,hp:summon.hp,maxHp:summon.maxHp,
+    const actor=summon?{...view,heroName:summon.name,className:summon.number?'Призыв №'+summon.number:'Призыв',subclass:'',level:null,hp:summon.hp,maxHp:summon.maxHp,
       armorClass:summon.armorClass??null,tempHp:undefined,healthStatus:undefined,conditions:[],concentration:null,gold:undefined,isSummon:true}:view;
     const statBlock=summon?.hasStatBlock?'<button id="play-summon-stat-block" aria-haspopup="dialog">Статблок призыва</button>':'';
     const battleButtons=`<div class="play-battle-controls" role="group" aria-label="Бой">
@@ -331,12 +354,16 @@ const SkazPlayPresentation = (() => {
       <button type="button" id="play-battle-toggle" ${round?'hidden':''} aria-label="Начать бой" title="Начать бой"><span class="heading-action-icon" data-ui-icon="combat-attack" aria-hidden="true"></span><span class="heading-action-label">Начать бой</span></button>
       <button type="button" id="play-next-round" ${round?'':'hidden'} aria-label="${nextRoundLabel(round)}"><span class="play-round-copy"><span class="play-round-title"><span data-ui-icon="add" aria-hidden="true"></span><span class="heading-action-label">Раунд</span></span> <small id="play-round-label">${round}</small></span></button>
     </div>`;
+    const roster=summonCount?'Призывы · '+summonCount:'Призывы';
+    const selectedName=summon?(summon.number?'№'+summon.number+' · ':'')+summon.name:view.heroName;
+    const actorDescription=summonCount?' aria-describedby="play-current-actor"':'';
     const switcher=`<div class="play-actor-tools" role="group" aria-label="Участники">
-      ${summonCount?'<button id="play-actor-prev" aria-label="Предыдущий участник"><span class="play-actor-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></button>':''}
-      <button id="play-summons">${summonCount?'Призывы · '+summonCount:'Призывы'}</button>
-      ${summonCount?'<button id="play-actor-next" aria-label="Следующий участник"><span class="play-actor-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></button>':''}
+      ${summonCount?'<button id="play-actor-prev" aria-label="Предыдущий участник"'+actorDescription+'><span class="play-actor-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></button>':''}
+      <button id="play-summons" aria-haspopup="dialog"${summon?' aria-label="'+escape(roster+'. '+selectedName)+'"':''}>${summon?escape(selectedName):roster}</button>
+      ${summonCount?`<span id="play-current-actor" class="visually-hidden">Сейчас: ${escape(selectedName)}</span>`:''}
+      ${summonCount?'<button id="play-actor-next" aria-label="Следующий участник"'+actorDescription+'><span class="play-actor-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></button>':''}
     </div>`;
-    return `<section class="play-screen"${summon?` data-play-summon-id="${escape(summon.id)}"`: ''} aria-label="Игровой экран">
+    return `<section class="play-screen"${summonCount?' data-has-summons':''}${summon?` data-play-summon-id="${escape(summon.id)}"`: ''} aria-label="Игровой экран">
       ${heading('Быстрый доступ',view.session,battleButtons)}
       ${actorStrip(actor)}
       <div class="play-combat-bar"><section class="play-turn-card" aria-label="Экономика хода"><div class="play-turn-heading">
@@ -375,5 +402,5 @@ const SkazPlayPresentation = (() => {
       text:manual.level+' круг · без расхода ячейки.'+agreement+(manual.reason?' '+manual.reason:'')};
   }
 
-  return {castCost, commandCopy, coinGold, coinCount, walletAmount, resourceRecovery, healthStatusLabel, identityCopy, sessionCaption, prepare, refreshActor, resources, historyButton, screen, refreshBattleControls, turnLabels, note};
+  return {castCost, commandCopy, coinGold, coinCount, walletAmount, resourceRecovery, healthStatusLabel, identityCopy, sessionCaption, prepare, refreshActor, reserveActorHeight, resources, historyButton, screen, refreshBattleControls, turnLabels, note};
 })();

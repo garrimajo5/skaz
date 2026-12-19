@@ -2650,11 +2650,18 @@ function syncPlayReadingOrder(){
  const rail=screen?.querySelector(':scope > .play-combat-bar');
  if(!actions||!rail)return;
  const actionsFirst=getComputedStyle(screen).getPropertyValue('--play-actions-first').trim()==='1';
- if((actions.nextElementSibling===rail)===actionsFirst)return;
+ if(actionsFirst&&screen.hasAttribute('data-play-summon-id'))SkazPlayPresentation.reserveActorHeight(screen,SkazPlay.actorView());
  const focus=document.activeElement, remembered=workspaceResizeFocus;
- // Move the existing panel so keyboard and screen-reader order follow its visual placement.
- screen.insertBefore(rail,actionsFirst?actions.nextSibling:actions);
- if(rail.contains(focus)&&focus.getClientRects().length&&document.activeElement===document.body){
+ // Move existing controls so keyboard order follows the layout and actor changes
+ // can't move the arrows by the height of the hero's wallet and resource dock.
+ const switcher=screen.querySelector('.play-actor-tools');
+ if(switcher?.querySelector('#play-actor-next')){
+  const parent=actionsFirst?actions.querySelector('.play-actions'):screen;
+  const before=actionsFirst?parent?.firstElementChild:screen.querySelector(':scope > .play-actor-strip');
+  if(parent&&before&&switcher!==before&&switcher.nextElementSibling!==before)parent.insertBefore(switcher,before);
+ }
+ if((actions.nextElementSibling===rail)!==actionsFirst)screen.insertBefore(rail,actionsFirst?actions.nextSibling:actions);
+ if((rail.contains(focus)||switcher?.contains(focus))&&focus.getClientRects().length&&document.activeElement===document.body){
   focus.focus({preventScroll:true});
   // Moving the rail fires focusin again after the layout has already changed.
   if(remembered?.target===focus&&workspaceResizeFocus?.target===focus)workspaceResizeFocus.view=remembered.view;
