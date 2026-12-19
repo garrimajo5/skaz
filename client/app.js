@@ -2506,26 +2506,26 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
 }
 const workspaceNavButtons=':is(.sidebar nav, .bottomnav) button';
 let workspaceResizeFocus=null;
-function rememberCastVisibility(){
+function rememberPlayControlVisibility(){
  const focus=workspaceResizeFocus;
- if(!focus?.cast||focus.target!==document.activeElement||!focus.target.getClientRects().length)return;
+ if(!(focus?.cast||focus?.resource)||focus.target!==document.activeElement||!focus.target.getClientRects().length)return;
  // Ignore scroll anchoring during a resize. Keep the last intentional reading position.
  if(focus.view&&(focus.view.width!==window.innerWidth||focus.view.height!==window.innerHeight))return;
  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
  const box=focus.target.getBoundingClientRect();
  focus.view={width:window.innerWidth,height:window.innerHeight,visible:box.top<bottom&&box.bottom>top};
 }
-window.addEventListener('scroll',rememberCastVisibility,{passive:true});
+window.addEventListener('scroll',rememberPlayControlVisibility,{passive:true});
 function rememberWorkspaceResizeFocus(event){
  if(deferredCrestReveal&&event.target!==deferredCrestReveal.target)deferredCrestReveal=null;
- const resourceControl=event.target.closest?.('#play-resource-toggle, #quick-filter-exhausted');
+ const resourceControl=event.target.closest?.('#play-resource-toggle, #quick-filter-exhausted, #rest, #quick-tools-toggle, #quick-resource-list button, [data-play-turn-counter]');
  const castChoice=event.target.closest?.('[data-play-cast-select], [data-play-cast-level]');
  const target=resourceControl||castChoice||event.target.closest?.(workspaceNavButtons);
  workspaceResizeFocus=target?{
   target, resource:Boolean(resourceControl), cast:Boolean(castChoice), current:target.getAttribute('aria-current')==='page',
   route:routeVersion, context:SkazStorage.contextKey(),
  }:null;
- if(castChoice)rememberCastVisibility();
+ if(castChoice||resourceControl)rememberPlayControlVisibility();
 }
 function clearWorkspaceResizeFocus(event){
  // A breakpoint can blur a hidden button without providing another focus target.
@@ -2553,11 +2553,26 @@ function restoreWorkspaceResizeFocus(){
   if(focus.view?.visible!==false)revealPlayDialogTrigger(choice);
   if(workspaceResizeFocus?.target===choice){
    workspaceResizeFocus.view=null;
-   rememberCastVisibility();
+   rememberPlayControlVisibility();
   }
   return;
  }
- if(target.getClientRects().length)return;
+ if(target.getClientRects().length){
+  if(resource&&page==='play'&&document.activeElement===target){
+   if(focus.view?.visible){
+    const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
+    const rect=target.getBoundingClientRect();
+    const strip=target.closest('.quick-resources')?.getBoundingClientRect();
+    if(rect.top<top||rect.bottom>bottom||strip&&(rect.left<strip.left||rect.right>strip.right)){
+     target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+    }
+    revealBelowFixedCrest(target);
+   }
+   focus.view=null;
+   rememberPlayControlVisibility();
+  }
+  return;
+ }
  if(resource){
   const list=$('#quick-resource-list');
   if(page==='play'&&list?.getClientRects().length){
@@ -2605,11 +2620,13 @@ function syncPlayReadingOrder(){
  if(!actions||!rail)return;
  const actionsFirst=getComputedStyle(screen).getPropertyValue('--play-actions-first').trim()==='1';
  if((actions.nextElementSibling===rail)===actionsFirst)return;
- const focus=document.activeElement;
+ const focus=document.activeElement, remembered=workspaceResizeFocus;
  // Move the existing panel so keyboard and screen-reader order follow its visual placement.
  screen.insertBefore(rail,actionsFirst?actions.nextSibling:actions);
  if(rail.contains(focus)&&focus.getClientRects().length&&document.activeElement===document.body){
   focus.focus({preventScroll:true});
+  // Moving the rail fires focusin again after the layout has already changed.
+  if(remembered?.target===focus&&workspaceResizeFocus?.target===focus)workspaceResizeFocus.view=remembered.view;
  }
 }
 function revealWorkspaceAfterResize(){
