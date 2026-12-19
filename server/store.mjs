@@ -292,7 +292,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       ...(abilityFeatCounterWrites?{advancementAbilityFeatCounterWritesEnabled:true}:{}),
       ...(runeShaperCounterWrites?{advancementRuneShaperCounterWritesEnabled:true}:{}),
       ...(planarFeatCounterWrites?{advancementPlanarFeatCounterWritesEnabled:true}:{}),
-      ...(hasFeatCounterRest(classFeats,'short-rest')?{featShortRestAvailable:true}:{}),
+      ...((hasFeatCounterRest(classFeats,'short-rest')||ProfileRules.dragonbornBreathCounter(characterSheet))?{featShortRestAvailable:true}:{}),
       ...(initiativeFeatCounterIds.length?{initiativeFeatCounterIds}:{}),
       ...(classAdvancement?{advancement,spellSlotCounterIds:boundSpellSlotCounterIds(advancement)}:{}),
       state: joinState({ campaign: context.campaign.data, character: context.character.data, session: context.session.data }) };
@@ -571,7 +571,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     return mutate(request,hash,'Короткий отдых',()=>{
       const current=read();
       if(current.context.characterId!==request.characterId||!current.featShortRestAvailable)
-        throw new AppError(409,'У выбранного персонажа нет привязанного запаса черты для короткого отдыха');
+        throw new AppError(409,'У выбранного персонажа нет привязанного запаса для короткого отдыха');
       restoreProfileFeatCounters(current,'short-rest',request.mutationId);
       return current.state;
     },operation);
@@ -1192,12 +1192,10 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           previousCartomancer&&!payload.sheet)
           throw new AppError(409,'Изменяй карту в разделе Картоманта');
         const previousBreath=current.characterSheet?.dragonbornBreath;
-        if(payload.sheet?.dragonbornBreath&&!isDeepStrictEqual(payload.sheet.dragonbornBreath,previousBreath)||
-           previousBreath&&!payload.sheet)
-          throw new AppError(409,'Изменение привязки оружия дыхания пока недоступно');
-        if(previousBreath&&!payload.sheet.counters.some(counter=>counter.id===previousBreath.counterId))
+        const nextBreath=payload.clearDragonbornBreath?null:payload.sheet?.dragonbornBreath??previousBreath;
+        if(nextBreath&&!payload.sheet?.counters.some(counter=>counter.id===nextBreath.counterId))
           throw new AppError(409,'Сначала сними привязку оружия дыхания');
-        const edited=payload.sheet?{...payload.sheet,...(previousBreath?{dragonbornBreath:previousBreath}:{}),
+        const edited=payload.sheet?{...payload.sheet,...(nextBreath?{dragonbornBreath:nextBreath}:{}),
           ...(previousRunes?{runeShaper:previousRunes}:{}),
           ...(previousSorcery?{highSorcery:previousSorcery}:{}),...(previousAdeptSpells?{adeptSpells:previousAdeptSpells}:{}),
           ...(previousTouchedSpells?{touchedSpells:previousTouchedSpells}:{}),
@@ -1346,7 +1344,6 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const hash = createHash('sha256').update(JSON.stringify({ operation: 'import-active', expectedRevision: request.expectedRevision, payload,...(withArt?{personalArt:request.file.personalArt}:{}),...(withMemory?{memory}:{}),...(classGraph?{classGraph}:{}) })).digest('hex');
       return mutate(request, hash, withMemory?'Импорт игры с картотекой':'Импорт игры с инвентарём', () => {
         if(!featWrites&&(payload.advancement?.events.some(event=>event.feat)||classGraph?.feats.length))throw new AppError(403,'Перенос черт пока не включён');
-        if(payload.characterSheet?.dragonbornBreath)throw new AppError(403,'Перенос привязки оружия дыхания пока недоступен');
         if(payload.characterSheet?.runeShaper&&!runeLoadoutWrites)throw new AppError(403,'Перенос рун временно недоступен');
         if(payload.characterSheet?.highSorcery&&!highSorceryWrites)throw new AppError(403,'Перенос Высшего волшебства временно недоступен');
         if(payload.characterSheet?.cartomancer&&!cartomancerWrites)

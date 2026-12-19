@@ -112,8 +112,19 @@ const SkazProfileRules = (() => {
     return [ ...(spell.level!==level?['level']:[]), ...(schools&&!schools.includes(spell.school)?['school']:[]) ];
   }
   const adeptSpellWarnings=(schools,spell)=>featSpellWarnings(2,schools,spell);
+  const dragonbornBreathRule = Object.freeze({
+    source:'phb-2014-dragonborn',
+    featId:'legacy:2014:mechanic:feat-dragon-fear',
+    maximum:1,
+    recovery:Object.freeze(['short-rest','long-rest']),
+  });
+  function dragonbornBreathCounter(sheet) {
+    const binding=sheet?.dragonbornBreath;
+    return binding?.source===dragonbornBreathRule.source
+      ?sheet.counters.find(row=>row.id===binding.counterId)??null:null;
+  }
   function validateDragonbornBreath(value, counters) {
-    if (!exact(value, ['source', 'counterId']) || value.source !== 'phb-2014-dragonborn' ||
+    if (!exact(value, ['source', 'counterId']) || value.source !== dragonbornBreathRule.source ||
         typeof value.counterId !== 'string' || !counters.some(counter => counter.id === value.counterId)) {
       throw Error('Оружие дыхания требует подтверждённого источника Книги игрока 2014 и существующего счётчика.');
     }
@@ -126,6 +137,6 @@ const SkazProfileRules = (() => {
     return items.flatMap((item,index) => root.querySelector('[data-rule-agree="'+index+'"]')?.checked ?
       [acknowledge(item,root.querySelector('[data-rule-note="'+index+'"]')?.value ?? '')] : []);
   }
-  return {warnings,requiresV15,validateAcknowledgements,acknowledge,reconcile,proficiency,spellcastingFacts,adjustCounter,featSpellWarnings,adeptSpellWarnings,counterNeedsRecovery,validateDragonbornBreath,render,readAcknowledgements,maxAcknowledgements};
+  return {warnings,requiresV15,validateAcknowledgements,acknowledge,reconcile,proficiency,spellcastingFacts,adjustCounter,featSpellWarnings,adeptSpellWarnings,counterNeedsRecovery,validateDragonbornBreath,dragonbornBreathRule,dragonbornBreathCounter,render,readAcknowledgements,maxAcknowledgements};
 })();
 if (typeof module !== 'undefined') module.exports = SkazProfileRules;

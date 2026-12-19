@@ -17,7 +17,23 @@ const advancementSource=await readFile(new URL('../client/class-advancement.js',
 const memory = () => { const values = new Map(); return { get length() { return values.size; }, key: index => [...values.keys()][index], getItem: key => values.get(key) || null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key), values }; };
 function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, withQueue=false) {
   const handlers = {}, elements = new Map(), messages = [], messageOptions = [], archiveCalls = [], references = [], downloads = []; let dialog='', cancelDialog=null;
-  const get = id => { if (!elements.has(id)) elements.set(id, { value: '', dataset: {}, innerHTML: '', style: {}, classList:{toggle(){},remove(){}}, focus() {}, contains() { return false; }, setAttribute(name,value){this[name]=value;},getAttribute(name){return this[name]??null;},removeAttribute(name){delete this[name];} }); return elements.get(id); };
+  const get = id => { if (!elements.has(id)) elements.set(id, { value: '', dataset: {}, innerHTML: '', style: {}, classList:{toggle(){},remove(){}}, focus() {}, addEventListener(type,listener){this['on'+type]=listener;}, contains() { return false; }, setAttribute(name,value){this[name]=value;},getAttribute(name){return this[name]??null;},removeAttribute(name){delete this[name];} }); return elements.get(id); };
+  const breathSelector='#sheet-breath-counter';
+  const query=id=>{
+    if((id===breathSelector||id==='#counter-add-dragonborn-breath')&&!dialog.includes('id="'+id.slice(1)+'"'))return null;
+    return get(id);
+  };
+  function openDialog(html,{onCancel=null}={}){
+    dialog=html;
+    cancelDialog=onCancel;
+    get('dialog').open=true;
+    get('dialog-content').firstElementChild={};
+    const select=html.match(/<select id="sheet-breath-counter"[^>]*>([\s\S]*?)<\/select>/);
+    if(!select)return;
+    const options=[...select[1].matchAll(/<option value="([^"]*)"([^>]*)>([^<]*)<\/option>/g)]
+      .map(([,value,attributes,textContent])=>({value,textContent,selected:/\bselected\b/.test(attributes)}));
+    Object.assign(get(breathSelector),{options,value:(options.find(option=>option.selected)??options[0]).value});
+  }
   Object.assign(get('dialog'),{clientTop:0,clientHeight:800,getBoundingClientRect:()=>({top:0,bottom:800})});
   Object.assign(get('dialog-content'),{parentElement:get('dialog'),scrollTop:0,scrollLeft:0,querySelectorAll:()=>[],getBoundingClientRect:()=>({top:0,bottom:800})});
   get('resource-undo-button').getBoundingClientRect=()=>({top:150,bottom:194});
@@ -28,8 +44,8 @@ function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, wi
     crypto: { randomUUID }, AbortSignal, structuredClone, URL, Blob, setTimeout,
     revealWorkspaceDialogControl() {},
     state: { ...structuredClone(seed), theme: 'polar' }, initial: { ...structuredClone(seed), theme: 'polar' },
-    document: { querySelector:get, createElement:()=>({click(){downloads.push(this.download);}}), getElementById: id=>id==='inventory-view'&&!dialog.includes('id="inventory-view"')&&!get('inventory-page').innerHTML.includes('id="inventory-view"')?null:get(id), addEventListener: (key, handler) => handlers[key] = handler },
-    SkazArchive: { open: id => archiveCalls.push(id) }, SkazCatalog:{openReference:(...args)=>references.push(args)}, window: { innerHeight:800,addEventListener() {} }, $: get, $$: selector => selector === '[data-queued-undo]' ? [get('queued-undo-button')] : selector === '[data-resource-undo]' ? [get('resource-undo-button')] : selector === '[data-session-view]' ? [get('session-view-button')] : selector === '[data-select-character]' ? [get('character-choice')] : selector === '[data-inventory-read]' ? [get('inventory-read-button')] : selector === '[data-inventory-remove]' ? [get('inventory-remove-button')] : [], esc: String, render() {}, modal:(html, {onCancel=null}={})=>{dialog=html;cancelDialog=onCancel;get('dialog').open=true;get('dialog-content').firstElementChild={};}, closeModal() {dialog='';cancelDialog=null;get('dialog').open=false;}, toast: (value,undo,options) => {messages.push(value);messageOptions.push(options);},
+    document: { querySelector:query, createElement:()=>({click(){downloads.push(this.download);}}), getElementById: id=>id==='inventory-view'&&!dialog.includes('id="inventory-view"')&&!get('inventory-page').innerHTML.includes('id="inventory-view"')?null:get(id), addEventListener: (key, handler) => handlers[key] = handler },
+    SkazArchive: { open: id => archiveCalls.push(id) }, SkazCatalog:{openReference:(...args)=>references.push(args)}, window: { innerHeight:800,addEventListener() {} }, $: query, $$: selector => selector === '[data-queued-undo]' ? [get('queued-undo-button')] : selector === '[data-resource-undo]' ? [get('resource-undo-button')] : selector === '[data-session-view]' ? [get('session-view-button')] : selector === '[data-select-character]' ? [get('character-choice')] : selector === '[data-inventory-read]' ? [get('inventory-read-button')] : selector === '[data-inventory-remove]' ? [get('inventory-remove-button')] : [], esc: String, render() {}, modal:openDialog, closeModal() {dialog='';cancelDialog=null;get('dialog').open=false;}, toast: (value,undo,options) => {messages.push(value);messageOptions.push(options);},
   });
   vm.runInContext(itemChargesSource,context);
   if(withQueue)vm.runInContext(queueSource,context);

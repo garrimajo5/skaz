@@ -42,7 +42,18 @@ function validateCounters(value,{uniqueNames=true}={}){
 export function setupCharacterSheets(db){db.exec(`CREATE TABLE IF NOT EXISTS character_sheets(character_id TEXT PRIMARY KEY REFERENCES characters(id),sheet_json TEXT NOT NULL);
  CREATE TABLE IF NOT EXISTS character_sheet_changes(mutation_id TEXT PRIMARY KEY REFERENCES changes(mutation_id) DEFERRABLE INITIALLY DEFERRED,character_id TEXT NOT NULL REFERENCES characters(id),before_json TEXT NOT NULL,after_json TEXT NOT NULL)`);}
 export function readCharacterSheet(db,characterId){const row=db.prepare('SELECT sheet_json FROM character_sheets WHERE character_id=?').get(characterId);return row?validateCharacterSheet(JSON.parse(row.sheet_json)):null;}
-export function validateSheetCommand(input){if(!exact(input,['mutationId','expectedRevision','characterId','sheet'])||typeof input.characterId!=='string'||!/^[a-zA-Z0-9-]{8,80}$/.test(input.characterId))fail('Неверные поля команды ручного листа');return {characterId:input.characterId,sheet:input.sheet===null?null:validateCharacterSheet(input.sheet)};}
+export function validateSheetCommand(input){
+ if(!exact(input,['mutationId','expectedRevision','characterId','sheet'])||typeof input.characterId!=='string'||
+    !/^[a-zA-Z0-9-]{8,80}$/.test(input.characterId))fail('Неверные поля команды ручного листа');
+ const clearDragonbornBreath=input.sheet?.dragonbornBreath===null;
+ let sheet=input.sheet;
+ if(clearDragonbornBreath){
+  const {dragonbornBreath,...unbound}=sheet;
+  sheet=unbound;
+ }
+ return {characterId:input.characterId,sheet:sheet===null?null:validateCharacterSheet(sheet),
+  ...(clearDragonbornBreath?{clearDragonbornBreath:true}:{})};
+}
 export function writeCharacterSheet(db,characterId,sheet){if(sheet===null)db.prepare('DELETE FROM character_sheets WHERE character_id=?').run(characterId);else db.prepare('INSERT INTO character_sheets VALUES (?,?) ON CONFLICT(character_id) DO UPDATE SET sheet_json=excluded.sheet_json').run(characterId,JSON.stringify(validateCharacterSheet(sheet)));}
 export function saveCharacterSheet(db,payload,mutationId,activeId){if(payload.characterId!==activeId)throw new AppError(409,'Активный персонаж изменился');const before=readCharacterSheet(db,activeId);writeCharacterSheet(db,activeId,payload.sheet);db.prepare('INSERT INTO character_sheet_changes VALUES (?,?,?,?)').run(mutationId,activeId,JSON.stringify(before),JSON.stringify(payload.sheet));}
 export function validateCounterCommand(input){if(!exact(input,['mutationId','expectedRevision','characterId','counterId','delta'])||![input.characterId,input.counterId].every(id=>typeof id==='string'&&/^[a-zA-Z0-9-]{8,80}$/.test(id))||![1,-1].includes(input.delta))fail('Нужны ID героя, счётчика и изменение −1 или +1');return {characterId:input.characterId,counterId:input.counterId,delta:input.delta};}

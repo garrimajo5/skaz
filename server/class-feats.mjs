@@ -465,6 +465,8 @@ export function hasFeatCounterRest(classFeats,rest) {
 export function featCounterRecovery(snapshot,rest) {
   const counters=new Map(snapshot.characterSheet?.counters.map(row=>[row.id,row]));
   const ids=featRecoveryCounterIds(snapshot.classFeats??[],rest);
+  const breath=ProfileRules.dragonbornBreathCounter(snapshot.characterSheet);
+  if(breath&&ProfileRules.dragonbornBreathRule.recovery.includes(rest))ids.push(breath.id);
   if(rest==='long-rest')ids.push(...(snapshot.characterSheet?.counters.filter(isHighSorceryCounter).map(row=>row.id)??[]));
   return ids.flatMap(counterId=>{
     const counter=counters.get(counterId);

@@ -835,6 +835,17 @@ async function updateCartomancer(trigger,row,action){
   toast(error.message);
  }
 }
+function quickDragonbornBreath(){
+ const counter=SkazProfileRules.dragonbornBreathCounter(SkazStorage.sheet?.());
+ if(!counter)return '';
+ const fear=SkazStorage.classFeats?.().some(feat=>feat.catalogId===SkazProfileRules.dragonbornBreathRule.featId);
+ const available=SkazStorage.canResource?.()??false;
+ const action=(id,label)=>`<button id="${id}" type="button" data-snapshot="${esc(SkazStorage.snapshotKey())}" aria-describedby="quick-breath-balance" ${available?'':'disabled'}${counter.current?'':' aria-disabled="true"'}>${label}</button>`;
+ return `<section id="quick-dragonborn-breath" class="quick-breath" aria-label="Оружие дыхания">
+  <span id="quick-breath-balance" class="tracker-balance" aria-live="polite">Дыхание ${counter.current} / ${counter.max}</span>
+  ${action('quick-breath-weapon','Выдох')}${fear?action('quick-dragon-fear','Драконий страх'):''}
+ </section>`;
+}
 function quickPanel(){
  const history=SkazPlay.actorView().historyAvailable
   ?SkazPlayPresentation.historyButton('play-health-history'):'';
@@ -855,7 +866,7 @@ function quickPanel(){
    </div>
   </div>
  </details>
- ${cartomancerPanel()}<div id="quick-resource-list" class="quick-resources" tabindex="0" role="region" aria-label="Ресурсы: нажми заполненную — потратить, пустую — вернуть">${resourceControls()}</div>
+ ${cartomancerPanel()}${quickDragonbornBreath()}<div id="quick-resource-list" class="quick-resources" tabindex="0" role="region" aria-label="Ресурсы: нажми заполненную — потратить, пустую — вернуть">${resourceControls()}</div>
  <div id="play-quick-item-charges"></div>`;
 }
 $('.bottomnav')?.addEventListener('focusin',event=>{
@@ -888,6 +899,7 @@ function patchQuickParts(quick,drafts){
    key==='quick-resource-actions'||key==='quick-resource-list'&&patchQuickTracker(current,draft)||
    key==='quick-concentration-row'&&patchQuickConcentration(current,draft)||
    key==='quick-tools'&&patchQuickTools(current,draft)||
+   key==='quick-dragonborn-breath'&&patchQuickBreath(current,draft)||
    key==='quick-extras'&&patchQuickExtras(current,draft))?current:draft;
   if(updated!==position)quick.insertBefore(updated,position);
   if(current&&updated!==current)current.remove();
@@ -901,6 +913,15 @@ function patchQuickTools(current,draft){
  const panel=current.querySelector('.quick-tools-panel');
  const nextPanel=draft.querySelector('.quick-tools-panel');
  patchQuickParts(panel,nextPanel.children);
+ return true;
+}
+function patchQuickBreath(current,draft){
+ const buttons=[...current.querySelectorAll('button')],next=[...draft.querySelectorAll('button')];
+ if(buttons.length!==next.length||buttons.some((button,index)=>button.id!==next[index].id))return false;
+ const balance=current.querySelector('#quick-breath-balance');
+ const value=draft.querySelector('#quick-breath-balance').textContent;
+ if(balance.textContent!==value)balance.textContent=value;
+ buttons.forEach((button,index)=>SkazUI.patchButton(button,next[index]));
  return true;
 }
 function patchQuickExtras(current,draft){
@@ -1309,14 +1330,14 @@ function restDialog(trigger=null) {
   const cartomancerRest=SkazStorage.cartomancer?.()?.writable===true;
   const confirmedProfileRest=SkazStorage.hasBoundFeatCounters()||cartomancerRest;
   const resources=confirmedProfileRest
-   ?'Привязанные заряды черт восстановятся по их правилам. Остальные счётчики и кости хитов проверь вручную.'
+   ?'Привязанные ресурсы восстановятся по их правилам. Остальные счётчики и кости хитов проверь вручную.'
    :'Счётчики класса и кости хитов проверь вручную.';
   const inscriptions=SkazStorage.runeShaper?.()?.hasInscriptions?' Начертания рун закончатся.':'';
   const longDescription=state.hp===0
    ?'При 0 хитах для длительного отдыха сначала нужна помощь или стабилизация.'
    :'Если по правилам отдыха можно восстановить хиты, восстанови их до максимума и сними временные. Концентрация будет завершена. '+resources+inscriptions+(cartomancerRest?' После отдыха можно подготовить карту Картоманта.':'');
   modal(`<h2 id="rest-title">${shortFeatRest?'Отдых':'Длительный отдых'}</h2>
-  ${shortFeatRest?'<p class="rest-details">Короткий отдых восстанавливает положенные заряды черт.</p>':''}
+  ${shortFeatRest?'<p class="rest-details">Короткий отдых восстанавливает привязанные ресурсы по их правилам.</p>':''}
   <p class="rest-details">${longDescription}</p>
   <div class="dialog-actions">
    ${shortFeatRest?'<button id="short-rest">Завершить короткий отдых</button>':''}
