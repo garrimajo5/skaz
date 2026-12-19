@@ -5,9 +5,10 @@ import {writeFile} from 'node:fs/promises';
 import {setTimeout as delay} from 'node:timers/promises';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
-const [playwrightPackage, resultPath] = process.argv.slice(2);
-if (!playwrightPackage || !resultPath) {
-  throw new Error('Usage: node scripts/play-resource-panel-qa.mjs PLAYWRIGHT_PACKAGE REPORT_JSON');
+const [playwrightPackage, resultPath, mode, ...extra] = process.argv.slice(2);
+const largeType = mode === '--large-type';
+if (!playwrightPackage || !resultPath || (mode && !largeType) || extra.length) {
+  throw new Error('Usage: node scripts/play-resource-panel-qa.mjs PLAYWRIGHT_PACKAGE REPORT_JSON [--large-type]');
 }
 
 const {chromium} = createRequire(resolve(playwrightPackage))('playwright');
@@ -104,7 +105,18 @@ async function filterAndRestore(page) {
   const beforeToggle = await measure();
   assert.ok(beforeToggle.every(Boolean));
   const centers = beforeToggle.map(bounds => bounds.y + bounds.height / 2);
-  assert.ok(Math.max(...centers) - Math.min(...centers) <= 1);
+  if (!largeType) assert.ok(Math.max(...centers) - Math.min(...centers) <= 1);
+  assert.ok(await filter.evaluate(button => {
+    const label = button.firstElementChild;
+    const lines = label.getBoundingClientRect().height / parseFloat(getComputedStyle(label).lineHeight);
+    const box = button.getBoundingClientRect();
+    const count = button.lastElementChild.getBoundingClientRect();
+    return lines <= 2.1 && count.right <= box.right && count.left >= box.left &&
+      button.scrollWidth <= button.clientWidth + 1;
+  }), 'Filter should fit both words in two lines and keep the count inside');
+  const [filterBox, restBox, menuBox] = beforeToggle;
+  assert.ok(filterBox.x + filterBox.width <= restBox.x || filterBox.y + filterBox.height <= restBox.y);
+  assert.ok(Math.max(filterBox.x + filterBox.width, restBox.x + restBox.width) <= menuBox.x);
   await filter.press('Enter');
   assert.equal(await filter.getAttribute('aria-pressed'), 'true');
   assert.equal(await filter.evaluate(button => {
@@ -261,11 +273,12 @@ async function resizeWhileCollapsed(page) {
 }
 
 const results = [];
-const browser = await chromium.launch({channel: 'msedge'});
+const browser = await chromium.launch({channel: 'msedge', args: largeType ? ['--blink-settings=minimumFontSize=24'] : []});
 try {
   for (const profile of profiles) {
     const wide = profile.width >= 1000 && profile.height >= 600;
-    const chargeArrival = profile.width === 1512;
+    if (largeType && !wide) continue;
+    const chargeArrival = !largeType && profile.width === 1512;
     const fixture = createQuickAccessFixture({chargedItem: chargeArrival});
     const page = await browser.newPage({viewport: {width: profile.width, height: profile.height}, hasTouch: !wide});
     page.setDefaultTimeout(7500);
@@ -277,6 +290,12 @@ try {
       else await page.goto(url);
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.locator('.play-spell-action').first().waitFor();
+      if (largeType) {
+        await filterAndRestore(page);
+        results.push({...profile, wide, largeType, filterAndRestore: true});
+        console.log(profile.width + '×' + profile.height + ' ' + profile.theme + ' enlarged filter passed');
+        continue;
+      }
       await checkActionLayout(page, wide);
       await useRest(page, wide);
       await checkResourceTabOrder(page, wide);

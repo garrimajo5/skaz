@@ -1663,18 +1663,19 @@ body[data-page="play"] .play-layout { display: block; }
   .play-screen #play-quick-slot > #quick-state { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
   .play-screen #quick-state .quick-resources { grid-column: 1 / -1; }
   .play-screen #quick-state .quick-resource-actions {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-items: start;
+    justify-content: space-between;
   }
   .play-screen #quick-state #quick-filter-exhausted {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    max-inline-size: 100%;
+    gap: 3px;
+    padding-inline: 4px;
+    /* Reserve room for one word and the counter before wrapping Rest. */
+    flex: 1 1 min-content;
+    max-inline-size: max-content;
     white-space: normal;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
   #quick-filter-exhausted-count {
     min-inline-size: 2ch;
