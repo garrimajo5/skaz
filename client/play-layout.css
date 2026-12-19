@@ -658,6 +658,7 @@ body[data-theme="polar"] .play-effects {
   inline-size:var(--touch);
   padding:0;
  }
+ .hero-biography-block .hero-block-header h2 { line-height:1.15; }
  .hero-toolbar .heading-action-icon { display:inline-flex; }
  .hero-toolbar .heading-action-label { display:none; }
 }
