@@ -2574,6 +2574,7 @@ function restoreWorkspaceResizeFocus(){
   return;
  }
  if(resource){
+  if(focus.view?.visible===false){workspaceResizeFocus=null;return;}
   const list=$('#quick-resource-list');
   if(page==='play'&&list?.getClientRects().length){
    list.focus({preventScroll:true});

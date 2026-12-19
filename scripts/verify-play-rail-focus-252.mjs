@@ -58,6 +58,13 @@ try{
  assert.deepEqual(await away(),[true,true]);
  await page.setViewportSize({width:320,height:568});await frame(page);
  assert.deepEqual(await away(),[true,true]);
+ await page.setViewportSize({width:1000,height:600});await frame(page);
+ const filter=page.locator('#quick-filter-exhausted');
+ await filter.focus();await filter.evaluate(el=>el.scrollIntoView({block:'center'}));await frame(page);
+ await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));await frame(page);
+ assert.ok(await filter.evaluate(el=>el===document.activeElement&&el.getBoundingClientRect().bottom<0));
+ await page.setViewportSize({width:999,height:600});await frame(page);
+ assert.ok(await ready.evaluate(el=>document.activeElement!==el&&el.getBoundingClientRect().bottom<0));
 }finally{
  await browser.close();
  if(fixture.server.listening)await fixture.stop();
