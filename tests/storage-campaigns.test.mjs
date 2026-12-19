@@ -3621,7 +3621,10 @@ test('stats revision carries the note for the exact score and requires explicit 
  await review('31');
  h.get('[data-rule-agree="0"]').checked=true;
  h.get('[data-rule-note="0"]').value='На время похода';
+ const focused=[];
+ h.get('stats-dex').focus=()=>focused.push('dex');
  h.get('#stats-warning-back').onclick();
+ assert.deepEqual(focused,['dex']);
  await review('31');
  assert.match(h.dialog(),/data-rule-agree="0" checked/);
  assert.match(h.dialog(),/На время похода/);
