@@ -21,7 +21,7 @@
 
 ## Текущие направления и следующие шаги
 
-**Последнее по [#252](https://github.com/garrimajo5/skaz/issues/252).** В [d35dd71e](design/qa/magic-press-252.md) кнопки ячеек сохраняют фокус при достижении максимума. Проверены два расхода с потерей ответа и [панель персонажа](design/qa/sticky-character-252.md#фокус-на-панели-после-сужения-окна). [Маршрут владельца](design/qa/figma-owner-review-252.md). Далее Xiaomi Pad 6 с клавиатурой в обеих ориентациях и решение владельца.
+**Последнее по [#252](https://github.com/garrimajo5/skaz/issues/252).** В 52087b9c уточнены [подписи закреплённой панели](design/qa/sticky-character-252.md) и [отмена ячеек](design/qa/resource-undo-focus-252.md) при задержке ответа и конфликте двух окон. [Выбор класса](design/qa/wizard-class-card-focus-252.md) · [Маршрут владельца](design/qa/figma-owner-review-252.md). Далее Xiaomi Pad 6 с клавиатурой в обеих ориентациях и решение владельца.
 
 **Последнее по [#2247](https://github.com/garrimajo5/skaz/issues/2247).** В ef78a354 [остаток и максимум согласуются отдельно](design/qa/feat-resource-matrix-2247.md#согласования-остатка-и-максимума). При неизвестном пределе действует значение из листа. [Перенос и проверки](https://github.com/garrimajo5/skaz/issues/2247#issuecomment-7868299105) · [восстановление](design/qa/feat-recovery-labels-2247.md). Следом [проверка на Xiaomi Pad 6](qa/field-acceptance-plan.md#остаток-и-максимум-черты) и решение владельца.
 
