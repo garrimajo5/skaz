@@ -1206,7 +1206,7 @@ test('the player sees class learning count deviations and can confirm them',asyn
 });
 
 test('a verified composition can retry its class read twice without another save',async()=>{
- const q=editorFixture(),writes=[];
+ const q=editorFixture(),writes=[],revealed=[];
  const incoming={...entryShape,sheetClass:{slug:'fighter'},multiclass:{...entryShape.multiclass,rows:[]}};
  const fresh={...entryShape,multiclass:{...entryShape.multiclass,revision:2}};
  let reads=0,resolveRead;
@@ -1219,7 +1219,7 @@ test('a verified composition can retry its class read twice without another save
    return fresh;
   },
   sendMulticlass:async(body,kind)=>{writes.push({body:JSON.parse(body),kind});return {};},
- },onStep(){},onAccepted(){},isCurrent:()=>true});
+ },onStep(){},onStepFocus(){revealed.push(q.root.ownerDocument.activeElement.textContent);},onAccepted(){},isCurrent:()=>true});
  const save=q.button('Подтвердить состав');
  save.focus();
  save.onclick();
@@ -1238,6 +1238,7 @@ test('a verified composition can retry its class read twice without another save
  assert.equal(q.root.ownerDocument.activeElement,retry);
  assert.equal(retry.disabled,false);
  await retry.onclick();
+ assert.deepEqual(revealed,['Сверка классов персонажа','В каком классе получить уровень?']);
  assert.equal(reads,3);
  assert.equal(writes.length,1);
  assert.equal(writes[0].kind,'confirm');

@@ -600,8 +600,11 @@ test('the multiclass step reveals its heading on resize and keeps deliberate scr
   getComputedStyle:node=>node===footer?{position:'sticky'}:{},
  });
  vm.runInContext('let dialogReadingFocus=null;'+source.slice(start,end),context);
+ vm.runInContext('rememberDialogReadingFocus(region)',Object.assign(context,{region}));
  vm.runInContext('revealWorkspaceDialogControl({advancementStep:true})',context);
  assert.equal(region.scrollTop,237);
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(region.scrollTop,237,'an early resize must not restore the position from before the heading was revealed');
  assert.equal(context.document.activeElement,heading);
  region.scrollTop=0;
  headingTop=65;

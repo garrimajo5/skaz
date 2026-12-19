@@ -633,11 +633,13 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 #dialog[data-reveal-focus-on-resize] :is(#sheet-review-title,#sheet-confirm,#sheet-back,
  #sheet-form :is(input,select,button)),
 #sheet-form :is(.sheet-counter label,.sheet-counter button,#counter-add){scroll-margin-block:6px}
-/* Expanded reaction rules can scroll even on a wide display with large text. */
-#dialog[aria-labelledby="play-turn-title"]:not([data-dialog-viewport]) > #dialog-content {
+/* Keep scrolling rules and wizard controls clear of the fixed close button. */
+#dialog[aria-labelledby="play-turn-title"]:not([data-dialog-viewport]) > #dialog-content,
+#dialog[data-class-advancement="multiclass"]:not([data-dialog-viewport]) > #dialog-content {
  padding-inline-end: calc(var(--touch) + 22px);
 }
-#dialog[aria-labelledby="play-turn-title"]:not([data-dialog-viewport]) > .dialog-close {
+#dialog[aria-labelledby="play-turn-title"]:not([data-dialog-viewport]) > .dialog-close,
+#dialog[data-class-advancement="multiclass"]:not([data-dialog-viewport]) > .dialog-close {
  inline-size: var(--touch);
  block-size: var(--touch);
  padding: 0;
