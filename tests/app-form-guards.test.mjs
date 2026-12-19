@@ -1834,6 +1834,32 @@ test('rebuilding a workspace restores its action focus within the same game only
  assert.deepEqual(JSON.parse(outcome),[true]);
 });
 
+test('short sheet success message clears editing buttons even when the only gap is by the heading',()=>{
+ const h=harness({hash:'#hero'});
+ const shift=h.run(`
+  const notice=$('#toast');
+  notice.matches=()=>true;
+  notice.getBoundingClientRect=()=>({left:210,right:310,top:110,bottom:130,width:100});
+  window.innerWidth=320;
+  window.innerHeight=200;
+  $('.bottomnav').getBoundingClientRect=()=>({height:60,top:140});
+  $('#quick-state').getBoundingClientRect=()=>({height:0});
+  const original=document.querySelector;
+  document.querySelector=s=>s==='.concentration-question'?null:original(s);
+  globalThis.getComputedStyle=()=>({position:'static',visibility:'visible'});
+  const box=(left,right,top,bottom,title=false)=>({
+   getBoundingClientRect:()=>({left,right,top,bottom,width:right-left}),
+   matches:s=>title&&s==='.hero-biography h2'
+  });
+  document.querySelectorAll=s=>s.includes('.hero-biography')?[box(0,320,0,88),box(0,150,88,140,true),box(150,320,88,140)]:[];
+  let shift='';
+  notice.style={removeProperty(){shift='';},setProperty(name,value){shift=value;}};
+  positionWorkspaceNotice();
+  shift;
+ `);
+ assert.equal(shift,'translate(-164px, 0px)');
+});
+
 test('undo that cannot fit above the midpoint also avoids controls below it',()=>{
  const h=harness({hash:'#play'});
  const shift=h.run('(()=>{'+
