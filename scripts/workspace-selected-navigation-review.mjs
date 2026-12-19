@@ -83,8 +83,8 @@ try {
       ] : [
         {scope:'workspace', start:'#play', end:'#hero', current:nav+' button[data-page=hero]',
           previous:nav+' button[data-page=play]', inactive:'false'},
-        {scope:'profile', start:'#hero', end:'#spells', current:'.profile-sections a[href="#spells"]',
-          previous:'.profile-sections a[href="#hero"]', inactive:null},
+        {scope:'profile', start:'#hero', end:'#spells', current:nav+' button[data-page=spells]',
+          previous:nav+' button[data-page=hero]', inactive:'false'},
       ];
       for (const route of routes) {
         await page.goto(origin+'/'+route.start);
@@ -102,7 +102,7 @@ try {
         assert.equal(await previous.getAttribute('aria-current'),route.inactive);
         const peopleShortcut=page.locator(nav+' [data-campaign-people-shortcut]');
         const separatePeople=campaign&&await peopleShortcut.isVisible();
-        const parentRoute=campaign?'campaign':'hero';
+        const parentRoute=campaign?'campaign':route.end.slice(1);
         const parent=page.locator(nav+' button[data-page='+parentRoute+']');
         assert.equal(await parent.getAttribute('aria-current'),separatePeople?'false':'page');
         if(separatePeople)assert.equal(await peopleShortcut.getAttribute('aria-current'),'page');
