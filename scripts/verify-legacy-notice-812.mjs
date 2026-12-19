@@ -87,8 +87,8 @@ async function scenario(browser,profile,legacy){
    }
    const stable=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
    const observe=page=>page.evaluate(()=>{
-    const selectors=['#session-menu-trigger','#workspace-health','#workspace-wallet','#play-battle-toggle','#play-next-round','.profile-sections a[aria-current="page"]','.book-filters summary','#inventory-add-item'];
-    const targets=selectors.flatMap(selector=>[...document.querySelectorAll(selector)]);
+    const selectors=['#session-menu-trigger','#workspace-health','#workspace-wallet','#play-battle-toggle','#play-next-round',':is(.sidebar nav,.bottomnav) button[data-page="spells"][aria-current="page"]','.book-filters summary','#inventory-add-item'];
+    const targets=selectors.flatMap(selector=>[...document.querySelectorAll(selector)]).filter(el=>el.getClientRects().length);
     const hit=el=>{
      const {x,y,width,height}=el.getBoundingClientRect();
      const center=document.elementFromPoint(x+width/2,y+height/2);
@@ -97,7 +97,7 @@ async function scenario(browser,profile,legacy){
     const toast=document.getElementById('toast'),undo=document.getElementById('undo');
     const box=toast.getBoundingClientRect(),control=undo?.getBoundingClientRect();
     const spill=control?control.top<0||control.bottom>innerHeight||control.left<0||control.right>innerWidth:null;
-    return {hits:targets.map(el=>[el.id||el.className,hit(el)]),pointer:getComputedStyle(toast).pointerEvents,
+    return {hits:targets.map(el=>[el.id||el.dataset.page||el.className,hit(el)]),pointer:getComputedStyle(toast).pointerEvents,
      floating:Math.round(box.top),transform:getComputedStyle(toast).transform,
      toastWidth:Math.round(box.width),undoAccessible:Boolean(undo&&hit(undo)&&!spill),undoWidth:control?Math.round(control.width):null};
    });
@@ -120,6 +120,9 @@ async function scenario(browser,profile,legacy){
   const blocked=before.hits.filter(([id,hit])=>hit&&during.hits.some(([afterId,now])=>afterId===id&&!now)).map(([id])=>id);
   await page.screenshot({path:join(output,profile.route+'-'+profile.width+'x'+profile.height+'-'+(legacy?'limited':'normal')+'.png'),scale:'css'});
   if(mode==='verify'){
+   if(profile.route==='spells'){
+    for(const sample of [before,during])assert.ok(sample.hits.some(([id,hit])=>id==='spells'&&hit),'Magic must be reachable');
+   }
    assert.equal(during.pointer,'none');
    assert.equal(during.undoAccessible,true);
    if(profile.route!=='campaign')assert.ok(during.floating<profile.height/2);

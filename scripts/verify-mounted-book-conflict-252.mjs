@@ -32,7 +32,7 @@ const selectors={
  book:'.personal-book',filters:'.personal-book .book-filters',
  input:'#personal-spell-search input[name=q]',results:'#personal-spell-results',
  add:'#book-add-spell',card:'#personal-spell-results [data-personal-spell]',
- title:'.play-heading h1',tab:'.profile-sections a[href="#spells"]',
+ title:'.play-heading h1',tab:':is(.sidebar nav,.bottomnav) button[data-page="spells"][aria-current="page"]',
 };
 const ready=page=>page.locator('#sync-status[data-status=ready]').waitFor();
 const go=(page,dest)=>page.locator(':is(.sidebar nav,.bottomnav) button[data-page="'+dest+'"]:visible').click();
@@ -41,6 +41,7 @@ const turn=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()
 async function state(page,initial,focus){
  return page.evaluate(({selectors,initial,focus})=>{
   const nodes=Object.fromEntries(Object.entries(selectors).map(([name,selector])=>[name,document.querySelector(selector)]));
+  nodes.tab=[...document.querySelectorAll(selectors.tab)].find(el=>el.getClientRects().length)??null;
   nodes.art=nodes.card?.querySelector('img')??null;
   const {input,filters,add,card}=nodes;
   const targets={search:input,card,add};
@@ -77,7 +78,6 @@ async function run(browser,profile){
   await page.locator('button[data-resource=slot1][data-delta="-1"]').last().waitFor();
   await page.locator('[data-play-cast]').first().waitFor();
   await page.locator('[data-play-read=item]').first().waitFor();
-  const response=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/api/resources/change'));
   let started;
   const sent=new Promise(resolve=>{started=resolve;});
   const barrier=new Promise(resolve=>{finish=resolve;});
@@ -98,9 +98,20 @@ async function run(browser,profile){
   const slot=page.locator('button[data-resource=slot1][data-delta="-1"]').last();
   if(!largeType&&profile.width===390)await slot.tap();
   else await slot.press('Enter');
-  await sent;
+  let timer;
+  try{
+   const timeout=new Promise((_,reject)=>{
+    timer=setTimeout(()=>reject(new Error('Resource request did not reach the barrier')),7500);
+   });
+   await Promise.race([sent,timeout]);
+  }
+  finally{clearTimeout(timer);}
   await go(page,'hero');
-  await page.locator(selectors.tab).click();
+  await page.locator('.hero-toolbar').waitFor();
+  await turn(page);
+  if(largeType)await page.screenshot({path:join(output,profile.width+'-'+profile.theme+'-navigation.png'),scale:'css'});
+  await go(page,'spells');
+  await page.locator(selectors.tab+':visible').waitFor();
   await page.waitForURL(/#spells$/);
   const card=page.locator(selectors.card).first();
   await card.waitFor();
@@ -119,6 +130,7 @@ async function run(browser,profile){
   assert.equal(pending.addDisabled,'true');
   await page.screenshot({path:join(output,profile.width+'-'+profile.theme+'-pending.png'),scale:'css'});
   const artBefore=imageRequests.length;
+  const response=page.waitForResponse(r=>r.request().method()==='POST'&&r.url().endsWith('/api/resources/change'));
   finish();
   assert.equal((await response).status(),409);
   await page.locator('#sync-status[data-status=resource-conflict]').waitFor();
@@ -138,6 +150,7 @@ async function run(browser,profile){
   assert.equal(await page.locator('dialog[open]').count(),0);
   await page.screenshot({path:join(output,profile.width+'-'+profile.theme+'-conflict.png'),scale:'css'});
   const artRequestsAfter=imageRequests.length-artBefore;
+  assert.equal(artRequestsAfter,0,'Conflict should not reload visible art');
   const alwaysOpen=page.locator(selectors.card).first();
   await alwaysOpen.press('Enter');
   await page.locator('dialog[open] #catalog-detail-title').waitFor();

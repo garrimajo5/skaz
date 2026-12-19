@@ -627,6 +627,8 @@ body[data-theme="polar"] .play-effects {
 }
 @media (max-width:999px), (max-height:599px), (orientation:portrait) {
  .hero-toolbar {
+  /* The toolbar can cross the fixed bottom navigation before it sticks. */
+  z-index:9;
   display:flex;
   align-items:center;
   gap:8px;
