@@ -1424,6 +1424,28 @@ test('Bountiful Luck is available only for the hero reaction and ignores late ru
  assert.notEqual(body.textContent,'Текст правила');
 });
 
+test('delayed luck text keeps a visible turn field in place without undoing manual scrolling',async()=>{
+ for(const [top,failed] of [[110,false],[110,true],[450,false]]){
+  const h=harness({environment:{render(){}}});
+  h.memory.set('skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']),JSON.stringify({round:1,selected:null,summons:[]}));
+  const pending=Promise.withResolvers();
+  h.setFeats([{catalogId:'legacy:2014:mechanic:feat-bountiful-luck'}],()=>pending.promise);
+  const body={},details={open:true,querySelector:()=>body};
+  h.get('play-turn-form').querySelector=()=>details;
+  await h.click('play-turn-reaction',{playTurnCounter:'reaction'});
+  const loading=details.ontoggle();
+  const panel={scrollTop:15,getBoundingClientRect:()=>({top:50,bottom:250})};
+  h.document.activeElement={matches:()=>true,closest:()=>panel,value:'0',
+   getBoundingClientRect:()=>({top:top+(body.textContent.startsWith('Открываем')?0:210),bottom:top+44})};
+  if(failed)pending.reject(Error('offline'));
+  else pending.resolve('Правила');
+  await loading;
+  assert.equal(panel.scrollTop,top===110?225:15);
+  assert.equal(h.document.activeElement.value,'0');
+  assert.match(body.textContent,failed?/Не удалось/:/Правила/);
+ }
+});
+
 test('manual turn counters retain zero, reset on round and keep values separate by actor and context',async()=>{
  const h=harness({environment:{render(){}}});
  const key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);

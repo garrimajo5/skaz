@@ -296,6 +296,17 @@ const SkazPlay = (()=>{
  function bindLuckReference(form,valid){
   const details=form.querySelector('.play-reaction-rule');
   const body=details.querySelector('[role="status"]');
+  // The player can resume typing while the rule is still in flight.
+  function showResult(text){
+   const field=document.activeElement;
+   const panel=field?.matches?.('#play-turn-form input, #play-turn-form button')&&field.closest('#dialog-content');
+   const bounds=panel&&panel.getBoundingClientRect();
+   const before=panel&&field.getBoundingClientRect();
+   body.textContent=text;
+   if(panel&&before.bottom>bounds.top&&before.top<bounds.bottom){
+    panel.scrollTop+=field.getBoundingClientRect().top-before.top;
+   }
+  }
   let loading=false,loaded=false;
   details.ontoggle=async()=>{
    if(!details.open||loaded||loading||!valid())return;
@@ -304,10 +315,10 @@ const SkazPlay = (()=>{
    try{
     const text=await SkazCatalog.reviewedFeatText(bountifulLuckId);
     if(!valid())return;
-    body.textContent=text;
+    showResult(text);
     loaded=true;
    }catch{
-    if(valid())body.textContent='Не удалось загрузить правила. Сверни и открой описание ещё раз.';
+    if(valid())showResult('Не удалось загрузить правила. Сверни и открой описание ещё раз.');
    }finally{loading=false;}
   };
  }
