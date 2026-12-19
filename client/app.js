@@ -123,10 +123,24 @@ function restoreSectionTop(element,top){
  const shift=Math.round(element.getBoundingClientRect().top-top);
  if(shift)window.scrollBy({top:shift,behavior:'instant'});
 }
+// Ctrl+End can leave part of the bottom padding below the visible area.
+// With one extra line, a manual scroll to the start must not count as the end.
+function biographyEndGap(field){
+ const max=field.scrollHeight-field.clientHeight;
+ if(max<=0)return 0;
+ if(!field.scrollTop)return null;
+ const gap=max-field.scrollTop;
+ return gap<parseFloat(getComputedStyle(field).lineHeight)?gap:null;
+}
+function editingBiographyEnd(field){
+ const caret=field.selectionDirection==='backward'?field.selectionStart:field.selectionEnd;
+ return caret>=field.value.length-1;
+}
 function biographyCursor(field){
  if(!field)return null;
  const {selectionStart,selectionEnd,selectionDirection,scrollTop}=field;
- return {selectionStart,selectionEnd,selectionDirection,scrollTop};
+ const endGap=field.value&&editingBiographyEnd(field)?biographyEndGap(field):null;
+ return {selectionStart,selectionEnd,selectionDirection,scrollTop,endGap};
 }
 // Positions belong to the current in-memory draft, never to a field name alone.
 function rememberBiographyPosition(draft,id){
@@ -140,7 +154,8 @@ function restoreBiographyPosition(draft,id){
 }
 function applyBiographyCursor(field,cursor){
  field.setSelectionRange(cursor.selectionStart,cursor.selectionEnd,cursor.selectionDirection);
- field.scrollTop=cursor.scrollTop;
+ // The sheet may have been unmounted when the viewport changed.
+ field.scrollTop=cursor.endGap==null?cursor.scrollTop:field.scrollHeight-field.clientHeight-cursor.endGap;
 }
 function focusBiographyField(field,cursor){
  if(!field||field.readOnly)return;
@@ -1691,9 +1706,7 @@ function rememberHeroFocusView(){
  if(last?.field===view.field&&(last.width!==view.width||last.height!==view.height))return;
  const rect=view.field.getBoundingClientRect();
  const field=view.field;
- // The browser may leave bottom padding outside the scrollport at Ctrl+End.
- const nearEnd=field.matches('textarea')&&(field.scrollHeight<=field.clientHeight||
-  (field.scrollTop>0&&field.scrollHeight-field.clientHeight-field.scrollTop<parseFloat(getComputedStyle(field).lineHeight)));
+ const nearEnd=field.matches('textarea')&&biographyEndGap(field)!=null;
  const visible=rect.top<view.bottom&&rect.bottom>view.top;
  heroFocusView={...view,visible,nearEnd,jump:visible&&!view.toolbar?visibleHeroJump(field):null};
 }
@@ -1721,8 +1734,7 @@ function restoreHeroFocusAfterResize(){
     const {field}=view;
     revealHeroEditor(view);
     // Wrapping changes the last line's offset. Keep it visible only while editing there.
-    const caret=field.selectionDirection==='backward'?field.selectionStart:field.selectionEnd;
-    if(before.nearEnd&&caret>=field.value.length-1)field.scrollTop=field.scrollHeight;
+    if(before.nearEnd&&editingBiographyEnd(field))field.scrollTop=field.scrollHeight;
    }else if(view.toolbar){
     // Keep both rows together when they fit above the bottom navigation.
     const fits=view.toolbar.getBoundingClientRect().height<=view.bottom-view.top;

@@ -98,7 +98,23 @@ try{
  await resize(844,390);
  await frame();
  assert.equal((await position()).top,0,'respect reading earlier lines');
+ // Rotate while the sheet is unmounted. Check the position before focusing again.
+ await draft.press('Control+Home');
+ await draft.press('Control+End');
+ await frame();
+ const landscape=await position();
+ await page.evaluate(()=>{location.hash='spells'});
+ await page.locator('body[data-page=spells]').waitFor();
  await resize(390,844);
+ await page.evaluate(()=>{location.hash='hero'});
+ await draft.waitFor();
+ await frame();
+ const portrait=await position();
+ assert.equal(portrait.focused,false);
+ assert.equal(portrait.caret,story.length);
+ assert.ok(portrait.top>landscape.top,'narrower field must wrap the story');
+ assert.ok(Math.abs(portrait.gap-landscape.gap)<=1,JSON.stringify({landscape,portrait}));
+ assert.equal(await draft.inputValue(),story);
  await draft.fill('Путь\n'.repeat(4)+'Маяк');
  await draft.press('Control+End');
  await frame();

@@ -2015,6 +2015,22 @@ test('a lost biography reply only rebases on the actual submitted text',async()=
  }
 });
 
+test('draft follows the end only when the caret and the reader were there before reflow',()=>{
+ const h=harness();
+ const offsets=h.run(`
+  globalThis.getComputedStyle=()=>({lineHeight:'21px'});
+  function resize(scrollTop,selectionStart,selectionDirection){
+   const input={value:'В пути',selectionStart,selectionEnd:6,selectionDirection,
+    scrollHeight:300,clientHeight:100,scrollTop};
+   const next={scrollHeight:500,clientHeight:100,setSelectionRange(){}};
+   applyBiographyCursor(next,biographyCursor(input));
+   return next.scrollTop;
+  }
+  JSON.stringify([resize(188,6,'forward'),resize(0,6,'forward'),resize(188,1,'backward'),resize(100,6,'forward')])
+ `);
+ assert.deepEqual(JSON.parse(offsets),[388,0,188,100]);
+});
+
 test('biography replacement captures the scroll offset before detaching the editor',()=>{
  const h=harness();
  const restored=h.run(`
