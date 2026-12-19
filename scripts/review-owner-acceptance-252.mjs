@@ -427,13 +427,25 @@ async function checkCharacterToolbar(page,profile) {
  assert.equal(await edit.evaluate(button=>button===document.activeElement),true);
  if(profile.width===390){
   const originalSize=page.viewportSize();
-  await page.setViewportSize({width:320,height:212});
-  await frame(page);
-  await toolbar.getByRole('button',{name:'Союзники и организации',exact:true}).tap();
-  await frame(page);
-  await checkTarget('Союзники и организации');
-  await page.keyboard.press('Tab');
-  assert.equal(await page.evaluate(()=>document.activeElement.id),'hero-bio-edit-allies');
+  const sizes=largePhone?[[320,212],[320,300],[481,300],[600,212],[700,212],[390,844]]:[[320,212]];
+  for(const [width,height] of sizes){
+   await page.setViewportSize({width,height});
+   await frame(page);
+   await toolbar.getByRole('button',{name:'Союзники и организации',exact:true}).tap();
+   await frame(page);
+   await checkTarget('Союзники и организации');
+   await page.keyboard.press('Tab');
+   await frame(page);
+   const editAllies=page.locator('#hero-bio-edit-allies');
+   assert.ok(await editAllies.evaluate(button=>{
+    const box=button.getBoundingClientRect();
+    const bar=document.querySelector('.hero-toolbar').getBoundingClientRect();
+    const dock=document.querySelector('.bottomnav').getBoundingClientRect();
+    return document.activeElement===button&&box.top>=bar.bottom-1&&box.bottom<=dock.top+1
+     &&button.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height/2));
+   }),profile.theme+' pencil at '+width+'×'+height);
+   if(width===700||height===844)assert.ok(await level.locator('.heading-action-label').isVisible());
+  }
   await page.setViewportSize(originalSize);
   await frame(page);
  }
