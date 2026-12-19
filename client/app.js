@@ -1056,7 +1056,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  const biographyField=page==='hero'&&document.activeElement?.matches?.('textarea[id^=hero-bio-input-]')?document.activeElement:null;
  const privateRouteFocus=document.body.dataset.page===page
   ?document.activeElement?.closest?.('#main [data-private-route-focus]'):null;
- const actorActionSelector='#workspace-health, #workspace-wallet';
+ const actorActionSelector='#workspace-health, #workspace-wallet, #edit-stats';
  const actionFocus=mountedPreparation?.page===page&&mountedPreparation.context===SkazStorage.contextKey()
   ?document.activeElement?.closest?.('#main .workspace-actions button[id]')||
    document.activeElement?.closest?.('#main button[data-section-focus-return]')||
@@ -1175,7 +1175,10 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  if(privateRouteFocus&&!privateRouteFocus.isConnected&&document.activeElement===document.body)focusPrivateRouteHeading();
  if(actionFocus&&!actionFocus.isConnected&&document.activeElement===document.body){
   const action=document.getElementById(actionFocus.dataset?.sectionFocusReturn||actionFocus.id);
-  if((action?.closest('#main .workspace-actions')||action?.matches?.(actorActionSelector))&&!action.disabled)action.focus({preventScroll:true});
+  if((action?.closest('#main .workspace-actions')||action?.matches?.(actorActionSelector))&&!action.disabled){
+   action.focus({preventScroll:true});
+   if(action.id==='edit-stats')revealBelowHeroToolbar(action);
+  }
  }
  restoreQuickResourceFocus(quick,resourceFocus);
  if(page==='play') SkazPlay.restoreFocus();
@@ -1452,7 +1455,7 @@ function modal(html,{retainView=false,onCancel=null,focusReturn=null,revealFocus
   deferredCrestReveal=null;
   const active = document.activeElement;
   const action = focusReturn || active?.closest('#main .workspace-actions button[id]');
-  const trigger = action || active?.closest('#workspace-health, #workspace-wallet, #quick-note, #advance-class, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
+  const trigger = action || active?.closest('#edit-stats, #workspace-health, #workspace-wallet, #quick-note, #advance-class, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
   workspaceDialogTrigger = trigger ? {trigger, workspaceAction:Boolean(action), route:routeVersion, context:SkazStorage.contextKey()} : null;
  }
  releaseDialogNotice();
@@ -1521,6 +1524,10 @@ function restoreWorkspaceDialogFocus() {
  }
 }
 function revealWorkspaceDialogTrigger(target,workspaceAction){
+ if(target.id==='edit-stats'){
+  revealBelowHeroToolbar(target);
+  return;
+ }
  if(target.dataset?.playCharges){
   revealConsumablesFocus(target);
   return;
