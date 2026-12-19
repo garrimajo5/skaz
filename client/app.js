@@ -200,8 +200,11 @@ function hero(){return renderPreparation(heroView());}
 function heroView(){
  const sheet=SkazStorage.sheet?.(),stats=SkazStorage.stats();
  const canAdvance=Boolean(SkazStorage.advancementScope?.());
- const advanceLabel=(canAdvance||SkazStorage.advancementAvailable?.())?(sheet?.level>=20?'Умения класса':'Повысить уровень'):null;
- const actions=advanceLabel?'<button id="advance-class"'+(canAdvance?'':' disabled')+'>'+advanceLabel+'</button>':'';
+ const atCap=sheet?.level>=20;
+ const advanceLabel=(canAdvance||SkazStorage.advancementAvailable?.())?(atCap?'Развитие и умения':'Повысить уровень'):null;
+ const actions=advanceLabel?'<button id="advance-class"'+(canAdvance?'':' disabled')+' aria-label="'+advanceLabel+'" title="'+advanceLabel+'">'
+  +'<span class="heading-action-icon" data-ui-icon="'+(atCap?'library':'arrow-up')+'" aria-hidden="true"></span>'
+  +'<span class="heading-action-label">'+advanceLabel+'</span></button>':'';
  const recoveryNotice=SkazStorage.profileEditorsAvailable?.()===false?'<p class="notice" role="status">Режим восстановления: редактирование листа временно отключено. Сохранённый профиль, игра и экспорт доступны.</p>':'';
  const warnings=SkazProfileRules.render(SkazProfileRules.warnings({stats,sheet}),false,{stats,sheet});
  const statsNote=SkazStorage.manualStats?.()?'КД, инициатива и скорость заданы итоговыми значениями':
@@ -1604,8 +1607,10 @@ function revealBelowHeroToolbar(target){
  const toolbar=$('#main .hero-toolbar');
  if(!toolbar)return;
  const top=target.getBoundingClientRect().top;
- const edge=toolbar.getBoundingClientRect().bottom+8;
+ const toolbarBottom=toolbar.getBoundingClientRect().bottom;
+ const edge=toolbarBottom+8;
  if(top<edge)window.scrollBy({top:Math.floor(top-edge),behavior:'instant'});
+ else if(target.matches?.('button'))revealAboveWorkspaceDock(target,toolbarBottom);
 }
 let heroEditorView=null;
 function heroEditorViewport(){
@@ -1740,13 +1745,13 @@ function revealPlayDialogTrigger(target){
   target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
  }
 }
-function revealAboveWorkspaceDock(target){
+function revealAboveWorkspaceDock(target,stickyBottom=0){
  if(!target)return;
  const bounds=target.getBoundingClientRect();
  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
  const focusMargin=4;
  const shift=Math.ceil(bounds.bottom-bottom+focusMargin);
- if(shift>0&&bounds.height+2*focusMargin<=bottom-top)window.scrollBy({top:shift,behavior:'instant'});
+ if(shift>0&&bounds.height+2*focusMargin<=bottom-Math.max(top,stickyBottom))window.scrollBy({top:shift,behavior:'instant'});
 }
 function revealQuickControl(control){
  if(!control?.getClientRects().length)return;

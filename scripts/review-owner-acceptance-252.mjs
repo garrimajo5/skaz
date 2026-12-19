@@ -169,6 +169,9 @@ async function checkCharacterToolbar(page,profile) {
   if(profile.width<1000)await jump.tap();
   else await jump.press('Enter');
   await frame(page);
+  await checkTarget(label);
+ }
+ async function checkTarget(label){
   const position=await page.getByRole('heading',{name:label,exact:true}).evaluate(element=>{
    const heading=element.getBoundingClientRect();
    const bottom=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom;
@@ -198,16 +201,31 @@ async function checkCharacterToolbar(page,profile) {
   await page.keyboard.press('ArrowLeft');
   const draft=await textarea.inputValue();
   const caret=await textarea.evaluate(input=>input.selectionStart);
-  await page.setViewportSize({width:700,height:212});
+  for(const width of [700,320]){
+   await page.setViewportSize({width,height:212});
+   await frame(page);
+   const position=await textarea.evaluate((input,caret)=>{
+    const {top,bottom}=input.getBoundingClientRect();
+    const header=document.querySelector('.hero-toolbar').getBoundingClientRect();
+    const dock=document.querySelector('.bottomnav').getBoundingClientRect();
+    return {visible:top>=header.bottom&&bottom<=dock.top,caret:input===document.activeElement&&input.selectionStart===caret};
+   },caret);
+   assert.deepEqual(position,{visible:true,caret:true});
+   assert.equal(await textarea.inputValue(),draft);
+   await assertLevelVisible(level,'typing at '+width);
+  }
+  for(const action of ['cancel','save']){
+   await page.keyboard.press('Shift+Tab');
+   await frame(page);
+   const button=page.locator('#hero-bio-'+action+'-backstory');
+   assert.ok(await button.evaluate(el=>{
+    const box=el.getBoundingClientRect();
+    return el===document.activeElement&&box.top>=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom
+     &&box.bottom<=document.querySelector('.bottomnav').getBoundingClientRect().top;
+   }),action+' must fit between the pinned controls');
+  }
+  await textarea.focus();
   await frame(page);
-  const position=await textarea.evaluate((input,caret)=>{
-   const {top,bottom}=input.getBoundingClientRect();
-   const header=document.querySelector('.hero-toolbar').getBoundingClientRect();
-   const dock=document.querySelector('.bottomnav').getBoundingClientRect();
-   return {visible:top>=header.bottom&&bottom<=dock.top,caret:input===document.activeElement&&input.selectionStart===caret};
-  },caret);
-  assert.deepEqual(position,{visible:true,caret:true});
-  assert.equal(await textarea.inputValue(),draft);
   await page.evaluate(()=>window.scrollTo(0,0));
   await frame(page);
   await page.setViewportSize(originalSize);
@@ -216,6 +234,18 @@ async function checkCharacterToolbar(page,profile) {
  }
  await page.getByRole('button',{name:'Отменить изменения: Предыстория',exact:true}).press('Enter');
  assert.equal(await edit.evaluate(button=>button===document.activeElement),true);
+ if(profile.width===390){
+  const originalSize=page.viewportSize();
+  await page.setViewportSize({width:320,height:212});
+  await frame(page);
+  await toolbar.getByRole('button',{name:'Союзники и организации',exact:true}).tap();
+  await frame(page);
+  await checkTarget('Союзники и организации');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'hero-bio-edit-allies');
+  await page.setViewportSize(originalSize);
+  await frame(page);
+ }
  await checkStatsReview(page,profile);
  return {sections:expected.length,checkedHeadings:expected,statsFocusRestored:true,visibleAtEnd:true,visibleOnTab:true,headingFocused:true,editorFocusRestored:true};
 }
