@@ -73,6 +73,43 @@ try{
    console.log(width,height,theme,'3 → 2 → 1 → 2 → 3 OK');
   }finally{release?.();await page.close()}
  }
+ // A long press restores one. An immediate ordinary press must spend it again,
+ // even before the server confirms the restoration.
+ for(const [route,selector] of [['spells','#magic-slot-balances'],['play','#quick-resource-list']]){
+  const page=await browser.newPage({viewport:{width:1180,height:820},hasTouch:true});
+  page.setDefaultTimeout(5000);
+  let release;
+  try{
+   await page.goto(origin+'/#'+route);
+   const ready=()=>page.locator('#sync-status[data-state=ready]').waitFor();
+   await ready();
+   const slots=page.locator(selector+' button[data-resource=slot1]');
+   const second=slots.nth(1);
+   const tap=async button=>{
+    const response=page.waitForResponse(url);
+    await button.tap();
+    assert.equal((await response).status(),200);
+    await ready();
+   };
+   await tap(slots.nth(2));
+   await tap(second);
+   assert.equal((await read())[1],1);
+   const gate=new Promise(resolve=>{release=resolve});
+   await page.route(url,async request=>{await gate;await request.continue()},{times:1});
+   const started=page.waitForRequest(url);
+   await second.click({delay:600});
+   await started;
+   assert.equal(await second.getAttribute('data-delta'),'-1',route+' spend after hold');
+   await second.tap();
+   release();
+   await ready();
+   assert.equal((await read())[1],1);
+   await tap(second);
+   await tap(slots.nth(2));
+   assert.deepEqual(await read(),baseline);
+   console.log(route,'hold and spend OK');
+  }finally{release?.();await page.close()}
+ }
 }finally{
  await browser.close();
  if(fixture.server.listening)await fixture.stop();
