@@ -136,7 +136,7 @@ function validateCasting(value){
   const groupKey=key?' data-resource-key="'+esc(key)+'"':'';
   const exhausted=current===0&&max>0?' data-resource-exhausted':'';
   const awaitingConfirmation=pending.length?' data-resource-pending':'';
-  return '<div class="resource-group"'+groupKey+exhausted+awaitingConfirmation+'><strong class="tracker-heading">'+copy+' <span class="tracker-balance"><span class="tracker-current" style="--tracker-digits:'+String(max).length+'">'+current+'</span> <small class="tracker-maximum">/ '+max+'</small></span></strong>'+ (spellName?'<small class="tracker-spell">'+esc(spellName)+'</small>':'') +'<small class="tracker-hint">Заливка — доступно<br>Нажми — потратить или вернуть</small><div class="resource-dots">'+(max||current||numeric?dots:'<span class="small">Максимум 0</span>')+restore+'</div></div>';
+  return '<div class="resource-group"'+groupKey+exhausted+awaitingConfirmation+'><strong class="tracker-heading">'+copy+' <span class="tracker-balance"><span class="tracker-current" style="--tracker-digits:'+String(max).length+'">'+current+'</span> <small class="tracker-maximum">/ '+max+'</small></span></strong>'+ (spellName?'<small class="tracker-spell">'+esc(spellName)+'</small>':'') +'<small class="tracker-hint">Заливка — доступно<br>Нажми — потратить или вернуть</small><div class="resource-dots">'+(max||current||numeric?dots:'<small class="small tracker-empty" tabindex="-1" role="group" aria-label="'+esc(name)+', максимум 0">Максимум 0</small>')+restore+'</div></div>';
  }
  function controls({slotsOnly=false}={}){
   const sheet=SkazStorage.sheet();

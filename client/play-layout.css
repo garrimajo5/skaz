@@ -1415,6 +1415,14 @@ body[data-page="play"] .play-layout { display: block; }
 }
 #quick-state .quick-resources .resource-group:has(.tracker-mark) .tracker-balance { display: none; }
 #quick-state .quick-resources :is(.tracker-recovery, .tracker-hint) { display: none; }
+.resource-dots .tracker-empty {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--touch, 44px);
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+.tracker-empty:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 #quick-state .quick-resources .resource-dots {
   display: flex;
   flex-wrap: nowrap;
