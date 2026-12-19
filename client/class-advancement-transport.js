@@ -319,7 +319,18 @@ const SkazClassAdvancementTransport=(()=>{
    }
   }
   async function call(path,body,{write=false,expandedSpellCatalogs=false}={}){
-   check();const response=await request('/api/class-advancement/'+path,{method:body?'POST':'GET',...(body?{body:typeof body==='string'?body:JSON.stringify(body)}:{}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([abort.signal,AbortSignal.timeout(30000)]),headers:{'X-Skaz-View':scope.viewId,'X-Skaz-Client':'local-v1',...(expandedSpellCatalogs?{'X-Skaz-Class-Spell-Catalog':'wizard-2014','X-Skaz-Wizard-Book-Catalog':'wizard-2014','X-Skaz-Base-Class-Catalog':'class-2014'}:{}),...(scope.identity?{'X-Skaz-Identity':scope.identity}:{}),...(body?{'Content-Type':'application/json'}:{})}});
+   check();
+   const options={method:body?'POST':'GET',...(body?{body:typeof body==='string'?body:JSON.stringify(body)}:{}),credentials:'same-origin',cache:'no-store',redirect:'error',signal:AbortSignal.any([abort.signal,AbortSignal.timeout(30000)]),headers:{'X-Skaz-View':scope.viewId,'X-Skaz-Client':'local-v1',...(expandedSpellCatalogs?{'X-Skaz-Class-Spell-Catalog':'wizard-2014','X-Skaz-Wizard-Book-Catalog':'wizard-2014','X-Skaz-Base-Class-Catalog':'class-2014'}:{}),...(scope.identity?{'X-Skaz-Identity':scope.identity}:{}),...(body?{'Content-Type':'application/json'}:{})}};
+   let response;
+   try{
+    response=await request('/api/class-advancement/'+path,options);
+   }catch(error){
+    check(write);
+    if(error?.name!=='TypeError'&&error?.name!=='TimeoutError')throw error;
+    const message=error.name==='TimeoutError'?'Сервер не ответил вовремя.':'Не удалось связаться с сервером.';
+    // A lost response is not a rejection. Keep the pending command for an idempotent retry.
+    throw Error(message+(write?' Изменение могло сохраниться.':''),{cause:error});
+   }
    check(write);
    const value=await response.json().catch(()=>null);
    check(write);
