@@ -1682,7 +1682,11 @@ function rememberHeroFocusView(){
  // Native scroll anchoring can run before the resize handler.
  if(last?.field===view.field&&(last.width!==view.width||last.height!==view.height))return;
  const rect=view.field.getBoundingClientRect();
- heroFocusView={...view,visible:rect.top<view.bottom&&rect.bottom>view.top};
+ const field=view.field;
+ // The browser may leave bottom padding outside the scrollport at Ctrl+End.
+ const nearEnd=field.matches('textarea')&&(field.scrollHeight<=field.clientHeight||
+  (field.scrollTop>0&&field.scrollHeight-field.clientHeight-field.scrollTop<parseFloat(getComputedStyle(field).lineHeight)));
+ heroFocusView={...view,visible:rect.top<view.bottom&&rect.bottom>view.top,nearEnd};
 }
 function revealHeroEditor(view){
  const {field,top,bottom}=view;
@@ -1702,8 +1706,13 @@ function restoreHeroFocusAfterResize(){
   if(view?.field!==before.field||(view.width===before.width&&view.height===before.height))return;
   heroFocusView=null;
   if(before.visible){
-   if(view.field.matches('textarea'))revealHeroEditor(view);
-   else if(view.toolbar){
+   if(view.field.matches('textarea')){
+    const {field}=view;
+    revealHeroEditor(view);
+    // Wrapping changes the last line's offset. Keep it visible only while editing there.
+    const caret=field.selectionDirection==='backward'?field.selectionStart:field.selectionEnd;
+    if(before.nearEnd&&caret>=field.value.length-1)field.scrollTop=field.scrollHeight;
+   }else if(view.toolbar){
     // Keep both rows together when they fit above the bottom navigation.
     const fits=view.toolbar.getBoundingClientRect().height<=view.bottom-view.top;
     revealAboveWorkspaceDock(fits?view.toolbar:view.field);
@@ -2665,6 +2674,9 @@ $('#main')?.addEventListener('focusin',event=>{
   rememberHeroFocusView();
  }
 });
+$('#main')?.addEventListener('scroll',event=>{
+ if(event.target===heroFocusView?.field&&event.target.matches('textarea'))rememberHeroFocusView();
+},{capture:true,passive:true});
 $('#main')?.addEventListener('input',revealHeroEditorOnInput);
 $('#main')?.addEventListener('keyup',revealHeroEditorOnInput);
 document.addEventListener('focusout',clearWorkspaceResizeFocus);

@@ -77,6 +77,38 @@ try{
  await page.locator('#hero-bio-edit-goals').press('Enter');
  await draft.fill('Вернуться к маяку');
  const resize=async(width,height)=>{await page.setViewportSize({width,height});await frame();};
+ // Reflow can hide the caret inside a visible textarea.
+ await resize(390,844);
+ const story='По лесной тропе до самой высокой башни на острове шёл маленький отряд.\n'.repeat(10)+'Маяк';
+ await draft.fill(story);
+ await draft.press('Control+End');
+ await frame();
+ const position=()=>draft.evaluate(field=>({
+  focused:document.activeElement===field,caret:field.selectionEnd,top:field.scrollTop,
+  gap:field.scrollHeight-field.scrollTop-field.clientHeight,
+ }));
+ assert.ok((await position()).top>0);
+ await resize(844,390);
+ await resize(390,844);
+ await frame();
+ const end=await position();
+ assert.ok(end.focused&&end.caret===story.length&&end.gap<=1,JSON.stringify(end));
+ await draft.evaluate(el=>{el.scrollTop=0});
+ await frame();
+ await resize(844,390);
+ await frame();
+ assert.equal((await position()).top,0,'respect reading earlier lines');
+ await resize(390,844);
+ await draft.fill('Путь\n'.repeat(4)+'Маяк');
+ await draft.press('Control+End');
+ await frame();
+ assert.ok((await position()).top>0);
+ await draft.evaluate(el=>{el.scrollTop=0});
+ await frame();
+ await resize(380,840);
+ await frame();
+ assert.equal((await position()).top,0,'one extra line must not pull the reader back down');
+ await draft.fill('Вернуться к маяку');
  const sectionButtons=page.locator('.hero-toolbar button');
  assert.equal(await sectionButtons.count(),10);
  for(const action of await sectionButtons.all()){
