@@ -21,7 +21,7 @@
 
 ## Текущие направления и следующие шаги
 
-**Последнее по [#252](https://github.com/garrimajo5/skaz/issues/252).** В [5a2c67a7](design/qa/figma-288-resource-rail-252.md) при смене ширины остаются видны выбранные ресурсы и [круг заклинания](design/qa/figma-288-action-cards-252.md). Проверены перенос подписей, заряды, девять закреплённых переходов и возврат из мастера. [Сравнения и проверка](design/qa/figma-owner-review-252.md) · [Мастер и повтор](design/qa/sticky-character-252.md#исправление-выбора-перед-итогом-повышения). Далее Xiaomi Pad 6 с клавиатурой в обеих ориентациях и решение владельца.
+**Последнее по [#252](https://github.com/garrimajo5/skaz/issues/252).** В [0869d135](design/qa/figma-owner-review-252.md) на коротком экране закреплённая панель оставляет место заголовку и карандашу. Проверены три темы и возврат из мастера с черновиком. [Панель ресурсов](design/qa/figma-288-resource-rail-252.md) · [Переходы к разделам](design/qa/sticky-character-252.md). Далее Xiaomi Pad 6 с клавиатурой в обеих ориентациях и решение владельца.
 
 **Последнее по [#2247](https://github.com/garrimajo5/skaz/issues/2247).** В ef78a354 [остаток и максимум согласуются отдельно](design/qa/feat-resource-matrix-2247.md#согласования-остатка-и-максимума). При неизвестном пределе действует значение из листа. [Перенос и проверки](https://github.com/garrimajo5/skaz/issues/2247#issuecomment-7868299105) · [восстановление](design/qa/feat-recovery-labels-2247.md). Следом [проверка на Xiaomi Pad 6](qa/field-acceptance-plan.md#остаток-и-максимум-черты) и решение владельца.
 
