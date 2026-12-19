@@ -106,6 +106,7 @@ function replaceBiographySection(id){
 function restoreBiographyButton(id,action){
  document.querySelector('#hero-block-'+id+' [data-biography-action="'+action+'"]')?.focus({preventScroll:true});
 }
+const heroSectionTarget='.hero-block-header h2[id],.hero-block-actions button[id]';
 function visibleSectionTop(element){
  const rect=element?.getBoundingClientRect();
  return rect&&element.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2))?rect.top:null;
@@ -134,7 +135,7 @@ function finishBiographyEdit(id,returnToEditor,restoreButton){
  const ownButton=active?.dataset?.biographyField===id;
  const returnFocus=ownButton||editing||(restoreButton&&active===document.body);
  // Collapsing this editor must not move a different section chosen while saving.
- const anchor=active?.closest?.('.hero-block-header h2,.hero-biography-block textarea,button[data-biography-action]');
+ const anchor=active?.closest?.(heroSectionTarget+',.hero-biography-block textarea');
  const top=returnFocus?null:visibleSectionTop(anchor);
  replaceBiographySection(id);
  restoreSectionTop(anchor,top);
@@ -1108,13 +1109,13 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   ?main.querySelector('.hero-toolbar .profile-sections'):null;
  const sectionFocus=sectionNav?.contains(document.activeElement)?document.activeElement:null;
  const sectionScroll=sectionNav?.scrollLeft;
- const sectionTarget=sectionNav&&document.activeElement?.matches?.('.hero-block-header h2[id],button[data-biography-action][id]')?document.activeElement:null;
+ const sectionTarget=sectionNav&&document.activeElement?.matches?.(heroSectionTarget)?document.activeElement:null;
  const targetTop=visibleSectionTop(sectionTarget);
  const biographyField=page==='hero'&&document.activeElement?.matches?.('textarea[id^=hero-bio-input-]')?document.activeElement:null;
  const cursor=biographyCursor(biographyField);
  const privateRouteFocus=document.body.dataset.page===page
   ?document.activeElement?.closest?.('#main [data-private-route-focus]'):null;
- const actorActionSelector='#workspace-health, #workspace-wallet, #edit-stats';
+ const actorActionSelector='#workspace-health, #workspace-wallet';
  const actionFocus=mountedPreparation?.page===page&&mountedPreparation.context===SkazStorage.contextKey()
   ?document.activeElement?.closest?.('#main .workspace-actions button[id]')||
    document.activeElement?.closest?.('#main button[data-section-focus-return]')||
@@ -1240,7 +1241,6 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   const action=document.getElementById(actionFocus.dataset?.sectionFocusReturn||actionFocus.id);
   if((action?.closest('#main .workspace-actions')||action?.matches?.(actorActionSelector))&&!action.disabled){
    action.focus({preventScroll:true});
-   if(action.id==='edit-stats')revealBelowHeroToolbar(action);
   }
  }
  restoreQuickResourceFocus(quick,resourceFocus);
