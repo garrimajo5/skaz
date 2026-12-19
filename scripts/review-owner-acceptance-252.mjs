@@ -207,6 +207,25 @@ async function checkCharacterToolbar(page,profile) {
   else await jump.press('Enter');
   await frame(page);
   await checkTarget(label);
+  if(profile.width===820||profile.width===1180){
+   const rotated=profile.width===820?viewportSizes[1]:viewportSizes[2];
+   for(const size of [rotated,{width:profile.width,height:profile.height}]){
+    await page.setViewportSize(size);
+    await frame(page);
+    await checkTarget(label);
+   }
+   if(label==='Внешность'){
+    await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+    await frame(page);
+    await page.setViewportSize(rotated);
+    await frame(page);
+    const stillAway=await page.getByRole('heading',{name:label,exact:true}).evaluate(el=>
+     el===document.activeElement&&el.getBoundingClientRect().bottom<document.querySelector('.hero-toolbar').getBoundingClientRect().bottom);
+    assert.ok(stillAway,'Do not pull the reader back to a heading scrolled away before rotation');
+    await page.setViewportSize({width:profile.width,height:profile.height});
+    await frame(page);
+   }
+  }
  }
  async function checkTarget(label){
   const position=await page.getByRole('heading',{name:label,exact:true}).evaluate(element=>{
