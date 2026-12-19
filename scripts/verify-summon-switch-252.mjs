@@ -55,6 +55,20 @@ async function check([width,height,theme]){
   await ready(page);
   await click('#play-battle-toggle');
   await edits(1,2);
+  await page.evaluate(()=>document.fonts.ready);
+  const commandPosition=()=>page.evaluate(()=>{
+   const rect=selector=>document.querySelector(selector).getBoundingClientRect();
+   const controls=[...document.querySelectorAll('.play-actor-tools button')];
+   for(const control of controls){
+    const box=control.getBoundingClientRect();
+    if(box.width<44||box.height<44)throw Error('Small actor target: '+control.id);
+   }
+   return ['.play-spell-scopes','.play-spell-action'].map(selector=>{
+    const box=rect(selector);
+    return [box.x+scrollX,box.y+scrollY,box.width];
+   });
+  });
+  const baseline=await commandPosition();
   const first=await add(8);
   await edits(0,3);
   const second=await add(12);
@@ -67,6 +81,7 @@ async function check([width,height,theme]){
    await page.touchscreen.tap(x,y);await frame(page);
    assert.equal(await current(),id,'same touch position');
    assert.equal(await actions(),count,'independent turn');
+   if(id===null)assert.deepEqual(await commandPosition(),baseline,'two summons must not move hero actions');
    assert.ok(await next.evaluate(hit),'arrow stays focused');
    const box=await next.boundingBox();
    assert.ok(Math.abs(box.y-r.y)<=1&&Math.abs(box.x-r.x)<=1,'stable arrows');
@@ -135,6 +150,7 @@ async function check([width,height,theme]){
   await click('#play-remove-active-summon');
   await click('#play-confirm-remove-summon');
   assert.equal(await current(),null);
+  assert.deepEqual(await commandPosition(),baseline,'one summon must not move hero actions');
   await manager.tap();
   assert.equal(await list.count(),2,'hero and one survivor');
   assert.equal(await list.nth(1).getAttribute('data-play-select-summon'),second);
@@ -167,6 +183,11 @@ async function check([width,height,theme]){
    await page.reload();await ready(page);await manager.tap();
    assert.equal(await list.count(),13);assert.match(await list.last().innerText(),/Сова/);
    assert.notEqual(await current(),last);
+  }else{
+   await click('#play-remove-active-summon');
+   await click('#play-confirm-remove-summon');
+   assert.equal(await next.count(),0);
+   assert.deepEqual(await commandPosition(),baseline,'restored single control must not move hero actions');
   }
   assert.equal(store.read().revision,before.revision);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
