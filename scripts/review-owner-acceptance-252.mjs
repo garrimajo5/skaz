@@ -141,6 +141,31 @@ async function assertLevelVisible(level,section) {
  }),'Level action must stay available at '+section);
 }
 
+async function checkVisualKeyboard(page,field){
+ // Simulate a keyboard that shrinks the visual viewport only, not an Android device.
+ const before=await field.evaluate(el=>[el.value,el.selectionStart,innerHeight]);
+ try{
+  await page.evaluate(()=>{
+   Object.defineProperty(visualViewport,'height',{configurable:true,value:Math.floor(innerHeight*.55)});
+   visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await frame(page);
+  const position=await field.evaluate(el=>{
+   const box=el.getBoundingClientRect();
+   return {visible:box.top>=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom
+     &&box.bottom<=visualViewport.height,focused:document.activeElement===el,draft:[el.value,el.selectionStart,innerHeight]};
+  });
+  assert.deepEqual(position,{visible:true,focused:true,draft:before});
+ }finally{
+  await page.evaluate(()=>{
+   delete visualViewport.height;
+   visualViewport.dispatchEvent(new Event('resize'));
+  });
+  await frame(page);
+ }
+ assert.equal(await page.locator('.hero-biography').evaluate(el=>el.style.paddingBlockEnd),'');
+}
+
 async function checkCharacterToolbar(page,profile) {
  const toolbar=page.locator('.hero-toolbar');
  const sections=toolbar.locator('[data-hero-section]');
@@ -194,6 +219,7 @@ async function checkCharacterToolbar(page,profile) {
   belowToolbar:input.getBoundingClientRect().top>=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom,
  }));
  assert.deepEqual(editorPosition,{focused:true,belowToolbar:true},'Editor focus must stay below the toolbar');
+ if(profile.width<=1180)await checkVisualKeyboard(page,textarea);
  if(profile.width===390){
   const originalSize=page.viewportSize();
   await page.keyboard.press('Control+A');

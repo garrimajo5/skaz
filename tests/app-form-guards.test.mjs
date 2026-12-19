@@ -1805,6 +1805,28 @@ test('quick note cannot be sent if another game opens or resource writes are den
  }
 });
 
+test('only an open biography editor reserves the lost keyboard height, never zoom or another tab',()=>{
+ const h=harness();
+ const result=h.run(`
+  page='hero';
+  const blocks=$('#main .hero-biography');
+  let editing=true;
+  blocks.querySelector=s=>s==='textarea'&&editing;
+  blocks.style={removeProperty(name){if(name==='padding-block-end')delete this.paddingBlockEnd;}};
+  window.innerHeight=568;
+  window.visualViewport={scale:1,height:312};
+  const probe=()=>{syncHeroKeyboardSpace();return blocks.style.paddingBlockEnd??null;};
+  const values=[probe()];
+  window.visualViewport.scale=1.5;values.push(probe());
+  window.visualViewport.scale=1;values.push(probe());
+  editing=false;values.push(probe());
+  editing=true;page='library';values.push(probe());
+  page='hero';window.visualViewport.height=568;values.push(probe());
+  JSON.stringify(values);
+ `);
+ assert.deepEqual(JSON.parse(result),['256px',null,'256px',null,null,null]);
+});
+
 test('text entered during biography save stays editable and needs a separate save',async()=>{
  const h=harness();
  const result=await h.run(`(async()=>{

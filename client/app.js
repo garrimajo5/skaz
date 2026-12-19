@@ -101,7 +101,10 @@ function biographySection(id,label){
 }
 function replaceBiographySection(id){
  const current=document.getElementById('hero-block-'+id);
- if(current)current.outerHTML=biographySection(id,SkazCharacterBiography.fields[id]);
+ if(current){
+  current.outerHTML=biographySection(id,SkazCharacterBiography.fields[id]);
+  syncHeroKeyboardSpace();
+ }
 }
 function restoreBiographyButton(id,action){
  document.querySelector('#hero-block-'+id+' [data-biography-action="'+action+'"]')?.focus({preventScroll:true});
@@ -1612,6 +1615,16 @@ function revealBelowHeroToolbar(target){
  if(top<edge)window.scrollBy({top:Math.floor(top-edge),behavior:'instant'});
  else if(target.matches?.('button'))revealAboveWorkspaceDock(target,toolbarBottom);
 }
+function syncHeroKeyboardSpace(){
+ const viewport=window.visualViewport;
+ if(page!=='hero'||!viewport)return;
+ const blocks=$('#main .hero-biography');
+ if(!blocks)return;
+ // A visual-only keyboard leaves the document at its original scroll limit.
+ if(SkazUI.keyboardReducesViewport(viewport,window.innerHeight)&&blocks.querySelector('textarea')){
+  blocks.style.paddingBlockEnd=Math.ceil(window.innerHeight-viewport.height)+'px';
+ }else blocks.style.removeProperty('padding-block-end');
+}
 let heroEditorView=null;
 function heroEditorViewport(){
  const field=document.activeElement;
@@ -2531,6 +2544,7 @@ $('#main')?.addEventListener('focusin',event=>{
   const rail=target.closest('.profile-sections');
   if(rail)SkazUI.revealInlineControl(rail,target,{includeOutline:true});
  }else if(target.matches?.('.hero-biography-block textarea')){
+  syncHeroKeyboardSpace();
   const view=heroEditorViewport();
   if(view)revealHeroEditor(view);
   rememberHeroEditorView();
@@ -2571,6 +2585,7 @@ function revealWorkspaceAfterResize(){
  rememberDialogReadingFocus($('#dialog-content'));
  revealCharacterTabsAtTop();
  revealCatalogSearch();
+ syncHeroKeyboardSpace();
  restoreHeroEditorAfterResize();
 }
 window.addEventListener('resize',revealWorkspaceAfterResize);
