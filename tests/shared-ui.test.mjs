@@ -70,3 +70,18 @@ test('recovered campaign results receive focus only if the removed retry owned i
   assert.deepEqual(calls,previousFocus===retry?['results','decorate','focus']:['results','decorate']);
  }
 });
+
+test('inline focus clears fractional edges even when scrollLeft truncates pixels',()=>{
+ const reveal=vm.runInContext('SkazUI.revealInlineControl',context);
+ let x=40;
+ const rail={clientWidth:622,clientLeft:0,scrollWidth:1100,getBoundingClientRect:()=>({left:60}),
+  get scrollLeft(){return x;},set scrollLeft(value){x=Math.trunc(value);}};
+ const button=(left,right)=>({getClientRects:()=>[{}],getBoundingClientRect:()=>({left:left-x,right:right-x})});
+ const end=button(625,722.875);
+ reveal(rail,end);
+ assert.equal(x,41);
+ reveal(rail,end);
+ assert.equal(x,41);
+ reveal(rail,button(100.75,180));
+ assert.equal(x,40);
+});
