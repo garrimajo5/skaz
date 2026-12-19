@@ -284,6 +284,26 @@ async function checkCharacterToolbar(page,profile) {
   await page.screenshot({path:join(out,profile.width+'-hero-sticky.png'),scale:'css'});
  }
  const position=()=>page.evaluate(()=>[window.scrollY,document.querySelector('.profile-sections').scrollLeft]);
+ if(profile.width===1512){
+  await page.setViewportSize({width:1000,height:570});
+  await frame(page);
+  await sections.last().evaluate(button=>button.focus({preventScroll:true}));
+  await frame(page);
+  await assertSectionVisible(sections.last());
+  const offset=await page.evaluate(()=>window.scrollY);
+  assert.ok(offset>0);
+  await page.keyboard.press('Tab');
+  await frame(page);
+  assert.ok(await level.evaluate(button=>document.activeElement===button));
+  await assertLevelVisible(level,'Tab from backstory');
+  assert.equal(await page.evaluate(()=>window.scrollY),offset,'Tab must not scroll the sheet behind pinned controls');
+  await page.keyboard.press('Shift+Tab');
+  await frame(page);
+  await assertSectionVisible(sections.last());
+  assert.equal(await page.evaluate(()=>window.scrollY),offset,'Shift+Tab must not scroll the sheet');
+  await page.setViewportSize(viewportSizes[0]);
+  await frame(page);
+ }
  const beforeLevel=await position();
  if(profile.width<1000){
   // Tap the visible sticky action without letting the driver scroll its layout box into view.

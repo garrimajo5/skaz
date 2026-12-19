@@ -619,6 +619,8 @@ body[data-theme="polar"] .play-effects {
  overflow-wrap:anywhere;
 }
 .hero-toolbar .workspace-actions { margin:0; padding:0; }
+/* The focused control is already pinned beside the crest or below the heading. */
+.hero-toolbar button { scroll-margin-block-start:calc(-1 * var(--workspace-scroll-padding-start, 0px)); }
 .hero-toolbar .profile-sections button:focus-visible { outline-offset:-2px; }
 @media (min-width:1320px) and (min-height:600px) and (orientation:landscape) {
  body[data-workspace-shell="shared"] .hero-toolbar { inset-block-start:var(--workspace-heading-height, 78px); }
@@ -1966,7 +1968,8 @@ body[data-page="play"] .play-layout { display: block; }
   .sidebar > :not(.sync-status) { display: none; }
   :root {
     --workspace-brand-top: max(8px, env(safe-area-inset-top, 0px));
-    scroll-padding-block-start: calc(var(--workspace-brand-top) + var(--touch, 44px) + 8px);
+    --workspace-scroll-padding-start: calc(var(--workspace-brand-top) + var(--touch, 44px) + 8px);
+    scroll-padding-block-start: var(--workspace-scroll-padding-start);
   }
   body { --brand-inset: max(8px, env(safe-area-inset-left, 0px)); }
   .sync-status {
