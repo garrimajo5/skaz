@@ -208,6 +208,16 @@ async function checkCharacterToolbar(page,profile) {
   await frame(page);
   await checkTarget(label);
   if(profile.width===820||profile.width===1180){
+   if(label==='Внешность'){
+    // Isolate a late render with no geometry change. No scroll event renews the anchor.
+    const replaced=await page.evaluate(()=>{
+     const heading=document.activeElement,top=window.scrollY;
+     render();
+     return !heading.isConnected&&document.activeElement.id===heading.id&&top===window.scrollY;
+    });
+    assert.ok(replaced,'Refresh should restore the selected heading without scrolling');
+    await frame(page);
+   }
    const rotated=profile.width===820?viewportSizes[1]:viewportSizes[2];
    for(const size of [rotated,{width:profile.width,height:profile.height}]){
     await page.setViewportSize(size);
