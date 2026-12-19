@@ -98,7 +98,9 @@ function checkProfileWriteCompatibility(db) {
   }
 }
 
-export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false,dragonlanceMagicCounterWrites=false,spellFeatCounterWrites=false,abilityFeatCounterWrites=false,runeShaperCounterWrites=false,runeLoadoutWrites=false,highSorceryWrites=false,adeptSpellWrites=false,cartomancerWrites=false,touchedSpellWrites=false,initiateSpellWrites=false,dragonmarkSpellWrites=false,strixhavenSpellWrites=false,divinelyFavoredSpellWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
+export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featLimitWrites=false,featWrites=false,featCounterWrites=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false,dragonlanceMagicCounterWrites=false,spellFeatCounterWrites=false,abilityFeatCounterWrites=false,runeShaperCounterWrites=false,runeLoadoutWrites=false,highSorceryWrites=false,adeptSpellWrites=false,cartomancerWrites=false,touchedSpellWrites=false,initiateSpellWrites=false,dragonmarkSpellWrites=false,strixhavenSpellWrites=false,divinelyFavoredSpellWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
+  if(typeof featLimitWrites!=='boolean'||featLimitWrites&&(!featCounterWrites||profileWriteFormat!==15))
+    throw new AppError(422,'Согласования лимитов требуют счётчиков черт и профиль v15');
   if(typeof coinWalletWrites!=='boolean')throw new AppError(422,'Неверный режим записи номиналов');
   if(typeof campaignPeople!=='boolean')throw new AppError(422,'Неверный режим картотеки кампании');
   if(typeof featWrites!=='boolean'||featWrites&&!classAdvancement)throw new AppError(422,'Выбор черт требует включённого повышения уровня');
@@ -210,6 +212,24 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
   function projectCampaignPeople(project) {
     if (!campaignPeople) throw new AppError(403, 'Картотека кампании ещё не включена');
     return projectSnapshot(project);
+  }
+  // During rollout the rollback reader may carry existing notes through edits.
+  // Do not introduce a key the preceding release cannot read, even by import.
+  function checkLimitWrite(sheet, previous=null, classFeats=[]) {
+    const rows=ProfileRules.limitAgreements(sheet);
+    const saved=ProfileRules.limitAgreements(previous);
+    if(!rows.length&&!saved.length)return;
+    const additions=rows.filter(row=>!saved.some(old=>isDeepStrictEqual(row,old)));
+    if(!featLimitWrites){
+      const retained=ProfileRules.limitAgreements(ProfileRules.reconcile({
+        sheet:{...sheet,counters:sheet?.counters??[],ruleAcknowledgements:saved},
+      }).sheet);
+      if(additions.length||rows.length!==retained.length)throw profileUpgradePending();
+    }else if(previous&&additions.length){
+      const active=ProfileRules.warnings({sheet,featCounterMaxima:featCounterMaxima(classFeats,sheet.level)});
+      if(additions.some(row=>!active.some(item=>item.key===row.key&&item.acknowledged)))
+        throw new AppError(409,'Обычный максимум изменился. Проверь согласование ещё раз.');
+    }
   }
   function requireCompatibleBiographyExport(current) {
     if(current.characterSheet?.runeShaper||current.characterSheet?.highSorcery||current.characterSheet?.adeptSpells||current.characterSheet?.touchedSpells||current.characterSheet?.initiateSpells||current.characterSheet?.cartomancer)
@@ -713,6 +733,8 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       const hash = createHash('sha256').update(JSON.stringify({operation:'character-create',expectedRevision:request.expectedRevision,payload})).digest('hex');
       return mutate(request, hash, 'Создание персонажа', () => {
         if (profileWriteFormat === 14 && payload.template === 'manual-2014') throw profileUpgradePending();
+        if(ProfileRules.limitAgreements(payload.manual?.sheet).length)
+          throw new AppError(422,'Согласование лимита требует приобретённой черты');
         createCharacter(db, payload, read().context, viewId);
         return read().state;
       }, 'character-create');
@@ -1204,6 +1226,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
           ...(previousInitiateSpells?{initiateSpells:previousInitiateSpells}:{}),
           ...(previousCartomancer?{cartomancer:previousCartomancer}:{})}:null;
         const sheet=recordFeatCounterMaximumOverrides(current,edited);
+        checkLimitWrite(sheet,current.characterSheet,current.classFeats);
         const graph=hasMulticlassProfile(db,id)?readMulticlassGraph(db,id):null;
         verifyFeatCounters(current.advancement,graph,sheet,409);
         if(graph&&(!sheet||sheet.level!==current.characterSheet?.level&&!isEditableMulticlassBaseline(graph))) {
@@ -1357,6 +1380,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
         if(payload.characterSheet?.adeptSpells&&!adeptSpellWrites)throw new AppError(403,'Перенос заклинаний Адепта временно недоступен');
         const ledger=classGraph?.legacyLedger??payload.advancement;
         verifyFeatCounters(ledger,classGraph,payload.characterSheet);
+        checkLimitWrite(payload.characterSheet);
         const bindings=boundFeatOrigins(ledger,classGraph);
         if(bindings.length){
           const capability=read();

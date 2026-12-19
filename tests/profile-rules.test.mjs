@@ -76,3 +76,37 @@ test('warning rendering escapes names and agreement notes and never requires agr
  assert.throws(()=>Rules.validateAcknowledgements(p.sheet.ruleAcknowledgements,'stats'));
  assert.equal(Rules.requiresV15(p),true);
 });
+
+test('feat limits and balances have independent facts, including a zero manual maximum',()=>{
+ const sheet={level:8,counters:[{id:'synthetic-feat',current:2,max:0}]};
+ const featCounterMaxima=[{counterId:'synthetic-feat',maximum:3}];
+ const view={sheet,featCounterMaxima};
+ const [balance,limit]=Rules.warnings(view);
+ assert.equal(limit.key,'feat-limit:synthetic-feat');
+ assert.deepEqual([limit.actual,limit.minimum,limit.maximum,limit.blocking],[0,3,3,false]);
+ sheet.ruleAcknowledgements=[Rules.acknowledge(balance,'balance'),Rules.acknowledge(limit,'limit')];
+ assert.deepEqual(Rules.warnings(view).map(w=>w.note),['balance','limit']);
+ assert.equal(Rules.warnings({sheet}).length,1);
+ sheet.counters[0].current--;
+ assert.deepEqual(Rules.reconcile({sheet}).sheet.ruleAcknowledgements,[sheet.ruleAcknowledgements[1]]);
+ assert.equal(Rules.warnings(view)[1].acknowledged,true);
+ featCounterMaxima[0].maximum=4;
+ assert.equal(Rules.warnings(view)[1].acknowledged,false);
+ assert.deepEqual(Rules.reconcile(view).sheet.ruleAcknowledgements,[]);
+ sheet.counters[0].max=1;
+ assert.deepEqual(Rules.reconcile({sheet}).sheet.ruleAcknowledgements,[]);
+ assert.throws(()=>Rules.validateAcknowledgements([Rules.acknowledge(limit)],'stats'));
+ for(const change of [{minimum:1},{maximum:0,minimum:0},{actual:3},{actual:-1},{actual:10000}]){
+  const facts=JSON.stringify({...JSON.parse(limit.facts),...change});
+  assert.throws(()=>Rules.acknowledge({...limit,facts}));
+ }
+});
+
+test('all 20 counters can have two agreements alongside the level',()=>{
+ const counters=Array.from({length:20},(_,i)=>({id:'synthetic-'+i,current:7,max:5}));
+ const featCounterMaxima=counters.map(c=>({counterId:c.id,maximum:3}));
+ const view={sheet:{level:21,counters},featCounterMaxima};
+ const rows=Rules.warnings(view).map(item=>Rules.acknowledge(item));
+ assert.equal(rows.length,41);
+ assert.deepEqual(Rules.validateAcknowledgements(rows,'sheet'),rows);
+});

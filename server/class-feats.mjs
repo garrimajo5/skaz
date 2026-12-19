@@ -501,6 +501,11 @@ export function featSourceEvent(ledger,graph,catalogId) {
 
 export function verifyFeatCounters(ledger,graph,sheet,status=422,{legacyOnly=false}={}) {
   const linked=boundFeatOrigins(ledger,graph);
+  if(!legacyOnly && ProfileRules.limitAgreements(sheet).length){
+    const keys=new Set(linked.flatMap(({feat})=>resourceBindings(feat).map(({counterId})=>'feat-limit:'+counterId)));
+    if(ProfileRules.limitAgreements(sheet).some(row=>!keys.has(row.key)))
+      fail(status,'Согласование лимита требует счётчика приобретённой черты.');
+  }
   const manualMaxima=new Set(legacyOnly?[]:sheet?.counters.filter(row=>row.maximumOverridden).map(row=>row.id));
   const ownedIds=new Set([...(ledger?.resources??[]),...(graph?.slotBindings??[])].map(row=>row.counterId));
   const sheetIds=new Set(sheet?.counters.map(row=>row.id));
