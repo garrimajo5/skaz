@@ -218,7 +218,7 @@ async function checkCharacterToolbar(page,profile) {
  assert.ok(await page.evaluate(()=>window.scrollY>0),'The character sheet should scroll');
  await assertLevelVisible(level,'end of sheet');
  if(profile.width<1000)await checkRailSwipe(page,toolbar,level);
- async function assertSectionVisible(section){
+ async function assertSectionVisible(section,focused=true){
   const position=await section.evaluate(button=>{
    const buttonBounds=button.getBoundingClientRect();
    const railBounds=button.closest('.profile-sections').getBoundingClientRect();
@@ -226,7 +226,7 @@ async function checkCharacterToolbar(page,profile) {
    return {focused:button===document.activeElement,visible:button.contains(hit)
     &&buttonBounds.left>=railBounds.left-1&&buttonBounds.right<=railBounds.right+1};
   });
-  assert.deepEqual(position,{focused:true,visible:true},'Each section is visible when focused');
+  assert.deepEqual(position,{focused,visible:true},'Keep the visible shortcut for the selected section');
  }
  if(profile.width===1512){
   await sections.last().focus();
@@ -265,6 +265,19 @@ async function checkCharacterToolbar(page,profile) {
     await page.setViewportSize(size);
     await frame(page);
     await checkTarget(label);
+    await assertSectionVisible(jump,false);
+   }
+   if(label==='Предыстория'&&profile.width===1180){
+    const row=toolbar.locator('.profile-sections');
+    await row.evaluate(el=>{el.scrollLeft=0});
+    await frame(page);
+    await page.setViewportSize(rotated);
+    await frame(page);
+    assert.equal(await row.evaluate(el=>el.scrollLeft),0,'respect a swipe away from the active section');
+    await page.setViewportSize(viewportSizes[1]);
+    await frame(page);
+    await jump.press('Enter');
+    await frame(page);
    }
    await page.keyboard.press('Tab');
    const pencil=page.getByRole('button',{name:label==='Характеристики'?'Редактировать характеристики':'Редактировать: '+label,exact:true});

@@ -61,7 +61,7 @@ function biographyForScope(){
 function heroSectionNavigation(){
  const sections=[['stats','Характеристики'],...Object.entries(SkazCharacterBiography.fields)];
  return '<nav class="profile-sections" aria-label="Блоки персонажа">'+sections.map(([id,label])=>
-  '<button type="button" id="hero-jump-'+id+'" data-hero-section="'+id+'">'+label+'</button>').join('')+'</nav>';
+  '<button type="button" id="hero-jump-'+id+'" aria-controls="hero-block-'+id+'" data-hero-section="'+id+'">'+label+'</button>').join('')+'</nav>';
 }
 function biographyButton(id,action,icon,label,disabled=false){
  return '<button type="button" id="hero-bio-'+action+'-'+id+'" data-biography-action="'+action+'" data-biography-field="'+id
@@ -238,7 +238,7 @@ function heroView(){
   return '<li><button type="button" class="text-button" data-feat-reference="'+esc(feat.catalogId)+'" aria-label="Правила черты: '+name+'"><strong>'+name+'</strong><span>'+meta+'</span></button></li>';
  }).join('');
 
- const statsBlock=`<section class="panel hero-biography-block hero-stats-block" aria-labelledby="hero-stats-heading">
+ const statsBlock=`<section id="hero-block-stats" class="panel hero-biography-block hero-stats-block" aria-labelledby="hero-stats-heading">
   <div class="panel-title hero-block-header"><h2 id="hero-stats-heading" tabindex="-1">Характеристики</h2>
    <div class="hero-block-actions"><button type="button" id="edit-stats" aria-label="Редактировать характеристики" title="Редактировать характеристики"><span data-ui-icon="edit"></span></button>
     <button type="button" id="edit-hero-health">Хиты <span id="hero-hp-value"></span></button>
@@ -1675,6 +1675,14 @@ function heroFocusViewport(){
  return {field,toolbar:inToolbar?toolbar:null,width:viewport?.width??window.innerWidth,height:viewport?.height??window.innerHeight,
   top:(inToolbar?bounds.top:Math.max(bounds.top,toolbar.getBoundingClientRect().bottom))+4,bottom:bounds.bottom-4};
 }
+function visibleHeroJump(field){
+ const block=field.closest?.('.hero-biography-block');
+ if(!block?.id)return null;
+ const button=document.querySelector('.hero-toolbar [aria-controls="'+block.id+'"]');
+ if(!button)return null;
+ const item=button.getBoundingClientRect(),rail=button.parentElement.getBoundingClientRect();
+ return item.left>=rail.left-1&&item.right<=rail.right+1?button:null;
+}
 function rememberHeroFocusView(){
  const view=heroFocusViewport();
  if(!view){heroFocusView=null;return;}
@@ -1686,7 +1694,8 @@ function rememberHeroFocusView(){
  // The browser may leave bottom padding outside the scrollport at Ctrl+End.
  const nearEnd=field.matches('textarea')&&(field.scrollHeight<=field.clientHeight||
   (field.scrollTop>0&&field.scrollHeight-field.clientHeight-field.scrollTop<parseFloat(getComputedStyle(field).lineHeight)));
- heroFocusView={...view,visible:rect.top<view.bottom&&rect.bottom>view.top,nearEnd};
+ const visible=rect.top<view.bottom&&rect.bottom>view.top;
+ heroFocusView={...view,visible,nearEnd,jump:visible&&!view.toolbar?visibleHeroJump(field):null};
 }
 function revealHeroEditor(view){
  const {field,top,bottom}=view;
@@ -1706,6 +1715,8 @@ function restoreHeroFocusAfterResize(){
   if(view?.field!==before.field||(view.width===before.width&&view.height===before.height))return;
   heroFocusView=null;
   if(before.visible){
+   // Keep the section shortcut in reach unless the reader moved the row away.
+   if(before.jump?.isConnected)revealHeroSectionButton(before.jump);
    if(view.field.matches('textarea')){
     const {field}=view;
     revealHeroEditor(view);
@@ -2675,7 +2686,8 @@ $('#main')?.addEventListener('focusin',event=>{
  }
 });
 $('#main')?.addEventListener('scroll',event=>{
- if(event.target===heroFocusView?.field&&event.target.matches('textarea'))rememberHeroFocusView();
+ if(!heroFocusView)return;
+ if(event.target===heroFocusView.field||event.target.matches?.('.hero-toolbar .profile-sections'))rememberHeroFocusView();
 },{capture:true,passive:true});
 $('#main')?.addEventListener('input',revealHeroEditorOnInput);
 $('#main')?.addEventListener('keyup',revealHeroEditorOnInput);
