@@ -3630,3 +3630,32 @@ test('stats revision carries the note for the exact score and requires explicit 
  assert.doesNotMatch(h.dialog(),/На время похода|data-rule-agree="0" checked/);
  assert.deepEqual(calls,[]);
 });
+
+test('counter review distinguishes an unknown proficiency maximum from a stored zero',async()=>{
+ const id='synthetic-flexible-limit';
+ const counter={id,name:'Особый запас',max:6,current:5};
+ const calls=[];
+ const data={characterSheet:{...ownSheet(),level:21,counters:[counter]},
+  classFeats:[{name:'Дар цветного дракона',chargeCounterId:id}],
+  featCounterMaxima:[{counterId:id,maximum:null}],proficiencyFeatCounterIds:[id],featLimitWritesEnabled:true};
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(!options.method)return response({...payload(0),...data});
+  const body=JSON.parse(options.body);
+  calls.push(body);
+  return response({...payload(1),...data,characterSheet:body.sheet});
+ });
+ await h.api.boot();
+ h.click('edit-sheet-resources');
+ assert.match(h.dialog(),/Обычный максимум неизвестен/);
+ assert.doesNotMatch(h.dialog(),/рассчитан по мастерству|Обычный максимум 0/);
+ sheetFields(h);
+ h.get('#sheet-level').value='21';
+ h.get('#counter-name-0').value=counter.name;
+ h.get('#counter-current-0').value='0';
+ h.get('#counter-max-0').value='0';
+ h.get('#sheet-form').onsubmit({preventDefault(){}});
+ assert.match(h.dialog(),/Обычный максимум неизвестен/);
+ assert.doesNotMatch(h.dialog(),/Максимум · Особый запас/);
+ await h.get('#sheet-confirm').onclick();
+ assert.deepEqual(calls[0].sheet.counters,[{...counter,max:0,current:0}]);
+});
