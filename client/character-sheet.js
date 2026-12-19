@@ -316,7 +316,7 @@ function validateCasting(value){
     }
     if(!attempt){
      if(!current())return changed();
-     if(sheet&&(warnings.length||sheet.ruleAcknowledgements))sheet.ruleAcknowledgements=SkazProfileRules.readAcknowledgements(document,warnings);
+     if(sheet&&(warnings.length||sheet.ruleAcknowledgements))sheet.ruleAcknowledgements=[...SkazProfileRules.readAcknowledgements(document,warnings),...SkazProfileRules.limitAgreements(sheet)];
     }
     busy=true;
     if(keepReview){

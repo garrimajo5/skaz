@@ -1,11 +1,16 @@
 // Rule diagnostics do not authorize mutations or validate the transport envelope.
 const SkazProfileRules = (() => {
   const abilities = ['str','dex','con','int','wis','cha'];
-  const maxAcknowledgements = 32;
+  // 20 balances + 20 feat limits + the sheet level. Stats are stored separately.
+  const maxAcknowledgements = 41;
+  const limitPrefix = 'feat-limit:';
+  function limitAgreements(sheet) {
+    return (sheet?.ruleAcknowledgements ?? []).filter(row => row.key.startsWith(limitPrefix));
+  }
   const exact = (value, keys) => value && typeof value === 'object' && !Array.isArray(value) &&
     Object.keys(value).length === keys.length && keys.every(key => Object.hasOwn(value, key));
   const validKey = key => typeof key === 'string' &&
-    (/^ability:(str|dex|con|int|wis|cha)$/.test(key) || key === 'level' || /^counter:[a-zA-Z0-9-]{8,80}$/.test(key));
+    (/^ability:(str|dex|con|int|wis|cha)$/.test(key) || key === 'level' || /^(?:counter|feat-limit):[a-zA-Z0-9-]{8,80}$/.test(key));
   function validateAcknowledgements(value, scope) {
     if (!Array.isArray(value) || value.length > maxAcknowledgements) throw Error('Invalid rule acknowledgements');
     const seen = new Set();
@@ -20,6 +25,9 @@ const SkazProfileRules = (() => {
       if (!exact(facts, ['version','key','actual','minimum','maximum']) || facts.version !== 1 || facts.key !== row.key ||
           ![facts.actual,facts.minimum,facts.maximum].every(Number.isSafeInteger) || facts.minimum > facts.maximum ||
           JSON.stringify(facts) !== row.facts) throw Error('Invalid acknowledgement facts');
+      if (row.key.startsWith(limitPrefix) && (facts.minimum !== facts.maximum ||
+          facts.maximum < 1 || facts.maximum > 9999 || facts.actual < 0 || facts.actual > 9999 ||
+          facts.actual === facts.maximum)) throw Error('Invalid feat limit facts');
       seen.add(row.key);
       return {key:row.key, facts:row.facts, note:row.note};
     });
@@ -30,7 +38,7 @@ const SkazProfileRules = (() => {
     const record = acknowledgements.find(row => row.key === key && row.facts === facts);
     return {key,actual,minimum,maximum,facts,blocking:false,acknowledged:Boolean(record),note:record?.note ?? ''};
   }
-  function warnings({stats=null, sheet=null} = {}) {
+  function warnings({stats=null, sheet=null, featCounterMaxima=[]} = {}) {
     const result = [];
     const statAcknowledgements = validateAcknowledgements(stats && Object.hasOwn(stats,'ruleAcknowledgements') ? stats.ruleAcknowledgements : [], 'stats');
     const sheetAcknowledgements = validateAcknowledgements(sheet && Object.hasOwn(sheet,'ruleAcknowledgements') ? sheet.ruleAcknowledgements : [], 'sheet');
@@ -48,6 +56,9 @@ const SkazProfileRules = (() => {
       if (!validKey('counter:'+counter.id)) throw Error('Invalid counter identity');
       const item = warning('counter:'+counter.id, counter.current, 0, counter.max, sheetAcknowledgements);
       if (item) result.push(item);
+      const maximum = featCounterMaxima.find(row => row.counterId === counter.id)?.maximum;
+      const limit = warning(limitPrefix+counter.id, counter.max, maximum, maximum, sheetAcknowledgements);
+      if (limit) result.push(limit);
     }
     return result;
   }
@@ -59,8 +70,14 @@ const SkazProfileRules = (() => {
     const active = warnings(result);
     for (const section of ['stats','sheet']) {
       if (!result[section] || !Object.hasOwn(result[section], 'ruleAcknowledgements')) continue;
-      result[section].ruleAcknowledgements = result[section].ruleAcknowledgements.filter(row =>
-        active.some(item => item.key === row.key && item.facts === row.facts));
+      result[section].ruleAcknowledgements = result[section].ruleAcknowledgements.filter(row => {
+        // A sheet alone has no feat ledger. Carry the player's note, but only a
+        // fresh projection from the ledger can mark a warning as acknowledged.
+        if (row.key.startsWith(limitPrefix) && !Object.hasOwn(result,'featCounterMaxima')) {
+          return result.sheet.counters.some(c => limitPrefix+c.id === row.key && c.max === JSON.parse(row.facts).actual);
+        }
+        return active.some(item => item.key === row.key && item.facts === row.facts);
+      });
     }
     return result;
   }
@@ -137,6 +154,6 @@ const SkazProfileRules = (() => {
     return items.flatMap((item,index) => root.querySelector('[data-rule-agree="'+index+'"]')?.checked ?
       [acknowledge(item,root.querySelector('[data-rule-note="'+index+'"]')?.value ?? '')] : []);
   }
-  return {warnings,requiresV15,validateAcknowledgements,acknowledge,reconcile,proficiency,spellcastingFacts,adjustCounter,featSpellWarnings,adeptSpellWarnings,counterNeedsRecovery,validateDragonbornBreath,dragonbornBreathRule,dragonbornBreathCounter,render,readAcknowledgements,maxAcknowledgements};
+  return {warnings,limitAgreements,requiresV15,validateAcknowledgements,acknowledge,reconcile,proficiency,spellcastingFacts,adjustCounter,featSpellWarnings,adeptSpellWarnings,counterNeedsRecovery,validateDragonbornBreath,dragonbornBreathRule,dragonbornBreathCounter,render,readAcknowledgements,maxAcknowledgements};
 })();
 if (typeof module !== 'undefined') module.exports = SkazProfileRules;
