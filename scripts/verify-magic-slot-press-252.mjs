@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+import {createQuickAccessFixture} from './quick-access-fixture.mjs';
+
+const [pkg,mode,...extra]=process.argv.slice(2);
+if(!pkg||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-magic-slot-press-252.mjs PLAYWRIGHT_PACKAGE [--large-type]');
+const {chromium}=createRequire(resolve(pkg))('playwright');
+const origin='http://127.0.0.1:4337';
+const url=origin+'/api/resources/change';
+const fixture=createQuickAccessFixture();
+const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
+try{
+ await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
+ const read=async()=> (await (await fetch(origin+'/api/workspace')).json()).state.slots;
+ const baseline=await read();
+ assert.equal(baseline[1],3);
+ for(const [width,height,theme] of [[320,568,'polar'],[820,1180,'atlas'],[1180,820,'coal'],[1512,982,'polar']]){
+  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+  page.setDefaultTimeout(5000);
+  let release;
+  try{
+   const gate=new Promise(resolve=>{release=resolve});
+   const writes=[];
+   page.on('request',req=>{if(req.url()===url)writes.push(req.method())});
+   await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+   await page.goto(origin+'/#spells');
+   const ready=()=>page.locator('#sync-status[data-state=ready]').waitFor();
+   await ready();
+   const group=page.locator('#magic-slot-balances [data-resource-key="slot1"]');
+   const buttons=group.locator('.resource-dots button');
+   const first=buttons.nth(2),second=buttons.nth(1);
+   await group.evaluate(el=>el.scrollIntoView({block:'center'}));
+   const originals=await buttons.elementHandles();
+   const position=()=>second.evaluate(el=>{
+    const box=el.getBoundingClientRect();
+    return [box.left,box.top,scrollY];
+   });
+   const before=await position();
+   await page.route(url,async route=>{await gate;await route.continue()},{times:1});
+   const pending=page.waitForRequest(url);
+   await first.tap();
+   await pending;
+   assert.equal(await group.locator('.tracker-current').textContent(),'2');
+   assert.ok(await group.evaluate(el=>el.hasAttribute('data-resource-pending')));
+   const settled=async response=>{
+    assert.equal((await response).status(),200);
+    await ready();
+   };
+   // The first reply arrives while the player holds the next slot down.
+   const box=await second.boundingBox();
+   await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+   await page.mouse.down();
+   const reply=page.waitForResponse(url);
+   release();
+   await settled(reply);
+   assert.ok(await originals[1].evaluate(el=>el.isConnected&&el===document.activeElement));
+   assert.deepEqual(await position(),before);
+   const spend=page.waitForResponse(url);
+   await page.mouse.up();
+   await settled(spend);
+   assert.deepEqual(await read(),{...baseline,1:1});
+   for(const button of [second,first]){
+    const restore=page.waitForResponse(url);
+    await button.press('Enter');
+    await settled(restore);
+   }
+   assert.deepEqual(await read(),baseline);
+   assert.deepEqual(writes,['POST','POST','POST','POST']);
+   assert.deepEqual(await position(),before);
+   assert.ok(await group.evaluate(el=>!el.hasAttribute('data-resource-pending')));
+   for(const button of originals)assert.ok(await button.evaluate(el=>el.isConnected));
+   console.log(width,height,theme,'3 → 2 → 1 → 2 → 3 OK');
+  }finally{release?.();await page.close()}
+ }
+}finally{
+ await browser.close();
+ if(fixture.server.listening)await fixture.stop();
+}
