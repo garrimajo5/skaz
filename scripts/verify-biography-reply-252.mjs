@@ -33,6 +33,18 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   const save=page.locator('#hero-bio-save-goals');
   const jump=section=>page.locator('#hero-jump-'+section).press('Enter');
   const start=store.read();
+  // A long, inactive draft must survive both a delayed reply and leaving the sheet.
+  const story=page.locator('#hero-bio-input-backstory');
+  const snapshot=input=>[input.value,input.selectionStart,input.selectionEnd,input.selectionDirection,input.scrollTop];
+  await jump('backstory');
+  await page.locator('#hero-bio-edit-backstory').click();
+  const text='\n'+'Дорога к маяку.\n'.repeat(24);
+  await story.fill(text);
+  await story.press('Control+End');
+  await story.press('Shift+ArrowLeft');
+  await page.waitForFunction(()=>document.querySelector('#hero-bio-input-backstory').scrollTop>0);
+  const original=await story.evaluate(snapshot);
+  assert.deepEqual(original.slice(0,4),[text,text.length-1,text.length,'backward']);
   await jump('goals');
   await edit.click();
   await field.fill('Найти маяк');
@@ -44,6 +56,8 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   await page.keyboard.press('End');
   await page.keyboard.insertText(' на острове');
   assert.equal(await field.inputValue(),'Найти маяк на острове');
+  await field.press('Shift+ArrowLeft');
+  const goals=await field.evaluate(snapshot);
   await jump('stats');
   for(let n=0;n<4;n++){
    await page.keyboard.press('Tab');
@@ -67,6 +81,16 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   await page.keyboard.press('Escape');
   await page.locator('#dialog[open]').waitFor({state:'detached'});
   assert.deepEqual(await position(),before);
+  for(const route of ['spells','hero']){
+   await page.evaluate(route=>{location.hash=route},route);
+   await page.locator('body[data-page='+route+']').waitFor();
+  }
+  assert.deepEqual(await story.evaluate(snapshot),original);
+  assert.deepEqual(await field.evaluate(snapshot),goals);
+  await jump('backstory');
+  await page.locator('#hero-bio-cancel-backstory').click();
+  await page.locator('#hero-bio-edit-backstory').click();
+  assert.equal(await story.inputValue(),start.characterBiography?.backstory??'');
   await jump('goals');
   assert.equal(await field.inputValue(),'Найти маяк на острове');
   await save.press('Enter');

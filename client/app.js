@@ -90,8 +90,9 @@ function biographySection(id,label){
  const buttons=draft?biographyButton(id,overwrite?'overwrite':'save','saved',overwrite?'Сохранить поверх новой версии: '+label:'Сохранить: '+label,!allowed||pending)
   +biographyButton(id,'cancel','close','Отменить изменения: '+label,pending)
   :biographyButton(id,'edit','edit','Редактировать: '+label,!allowed);
+ // HTML drops the first LF after <textarea>. Supply our own so a blank first line survives.
  const body=draft?'<textarea id="hero-bio-input-'+id+'" aria-labelledby="hero-'+id+'-heading" rows="4" maxlength="'
-  +SkazCharacterBiography.limit+'">'+esc(draft.value)+'</textarea>'
+  +SkazCharacterBiography.limit+'">\n'+esc(draft.value)+'</textarea>'
   :'<p class="hero-biography-value'+(value?'':' small')+'">'+esc(value||'Пока не заполнено')+'</p>';
  return '<section id="hero-block-'+id+'" class="panel hero-biography-block" aria-labelledby="hero-'+id+'-heading">'
   +'<div class="panel-title hero-block-header"><h2 tabindex="-1" id="hero-'+id+'-heading">'+label+'</h2>'
@@ -102,7 +103,10 @@ function biographySection(id,label){
 function replaceBiographySection(id){
  const current=document.getElementById('hero-block-'+id);
  if(current){
+  const draft=biographyDrafts.get(id);
+  if(draft)rememberBiographyPosition(draft,id);
   current.outerHTML=biographySection(id,SkazCharacterBiography.fields[id]);
+  if(draft)restoreBiographyPosition(draft,id);
   syncHeroKeyboardSpace();
  }
 }
@@ -124,12 +128,24 @@ function biographyCursor(field){
  const {selectionStart,selectionEnd,selectionDirection,scrollTop}=field;
  return {selectionStart,selectionEnd,selectionDirection,scrollTop};
 }
+// Positions belong to the current in-memory draft, never to a field name alone.
+function rememberBiographyPosition(draft,id){
+ const field=document.getElementById('hero-bio-input-'+id);
+ if(field&&field.value===draft.value)draft.cursor=biographyCursor(field);
+}
+function restoreBiographyPosition(draft,id){
+ if(!draft.cursor)return;
+ const field=document.getElementById('hero-bio-input-'+id);
+ if(field&&field.value===draft.value)applyBiographyCursor(field,draft.cursor);
+}
+function applyBiographyCursor(field,cursor){
+ field.setSelectionRange(cursor.selectionStart,cursor.selectionEnd,cursor.selectionDirection);
+ field.scrollTop=cursor.scrollTop;
+}
 function focusBiographyField(field,cursor){
  if(!field||field.readOnly)return;
  field.focus({preventScroll:true});
- if(!cursor)return;
- field.setSelectionRange(cursor.selectionStart,cursor.selectionEnd,cursor.selectionDirection);
- field.scrollTop=cursor.scrollTop;
+ if(cursor)applyBiographyCursor(field,cursor);
 }
 function finishBiographyEdit(id,returnToEditor,restoreButton){
  const input=document.getElementById('hero-bio-input-'+id);
@@ -1134,7 +1150,10 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  const sectionTarget=sectionNav&&document.activeElement?.matches?.(heroSectionTarget)?document.activeElement:null;
  const targetTop=visibleSectionTop(sectionTarget);
  const biographyField=page==='hero'&&document.activeElement?.matches?.('textarea[id^=hero-bio-input-]')?document.activeElement:null;
- const cursor=biographyCursor(biographyField);
+ if(biographyDrafts.size){
+  biographyForScope();
+  if(mountedPreparation?.page==='hero')biographyDrafts.forEach(rememberBiographyPosition);
+ }
  const privateRouteFocus=document.body.dataset.page===page
   ?document.activeElement?.closest?.('#main [data-private-route-focus]'):null;
  const actorActionSelector='#workspace-health, #workspace-wallet';
@@ -1221,11 +1240,13 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   }
  }
  if(page==='hero'){
+  if(!retainedPreparation)biographyDrafts.forEach(restoreBiographyPosition);
   const health=main.querySelector('#hero-hp-value'), value=state.hp+'/'+state.maxHp;
   if(health&&health.textContent!==value)health.textContent=value;
   if(biographyField&&!biographyField.isConnected&&mountedPreparation?.context===SkazStorage.contextKey()){
    const field=document.getElementById(biographyField.id);
-   focusBiographyField(field,cursor);
+   const draft=biographyDrafts.get(biographyField.id.slice('hero-bio-input-'.length));
+   if(draft&&field?.value===draft.value)focusBiographyField(field,draft.cursor);
   }
  }
  syncPlayReadingOrder();
