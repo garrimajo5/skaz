@@ -8,6 +8,57 @@ if(!pkg||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scri
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const url=origin+'/api/resources/change';
+async function checkReplay(page,group,buttons,width,height){
+ const workspace=async()=> (await (await fetch(origin+'/api/workspace')).json());
+ const original=await workspace();
+ const commands=[];
+ const record=req=>{if(req.url()===url&&req.method()==='POST')commands.push(req.postDataJSON())};
+ page.on('request',record);
+ let release;
+ const gate=new Promise(resolve=>{release=resolve});
+ try{
+  // Only the response body is lost. The first write has actually reached the server.
+  await page.route(url,async route=>{
+   const response=await route.fetch();
+   await gate;
+   await route.fulfill({response,body:'{'});
+  },{times:1});
+  const sent=page.waitForRequest(url);
+  await buttons.nth(2).tap();
+  await sent;
+  await buttons.nth(1).tap();
+  assert.equal(await group.locator('.tracker-current').textContent(),'1');
+  release();
+  await page.locator('#sync-status[data-state=problem]').waitFor();
+  const intermediate=await workspace();
+  assert.equal(intermediate.revision,original.revision+1);
+  assert.equal(intermediate.state.slots[1],2);
+  await page.setViewportSize({width:height,height:width});
+  await page.reload();
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  const end=await workspace();
+  assert.equal(commands.length,3);
+  assert.ok(commands.every(command=>command.mutationId));
+  assert.deepEqual(commands[0],commands[1]);
+  assert.notEqual(commands[1].mutationId,commands[2].mutationId);
+  assert.deepEqual(end.context,original.context);
+  assert.equal(end.revision,original.revision+2);
+  assert.deepEqual(end.state.slots,{...original.state.slots,1:1});
+  assert.equal(await group.locator('.tracker-current').textContent(),'1');
+  assert.ok(await group.evaluate(el=>!el.hasAttribute('data-resource-pending')));
+ }finally{
+  release();
+  page.off('request',record);
+ }
+ for(const index of [1,2]){
+  const reply=page.waitForResponse(url);
+  await buttons.nth(index).tap();
+  assert.equal((await reply).status(),200);
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+ }
+ assert.deepEqual((await workspace()).state.slots,original.state.slots);
+}
+
 const fixture=createQuickAccessFixture();
 const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
 try{
@@ -70,7 +121,8 @@ try{
    assert.deepEqual(await position(),before);
    assert.ok(await group.evaluate(el=>!el.hasAttribute('data-resource-pending')));
    for(const button of originals)assert.ok(await button.evaluate(el=>el.isConnected));
-   console.log(width,height,theme,'3 → 2 → 1 → 2 → 3 OK');
+   await checkReplay(page,group,buttons,width,height);
+   console.log(width,height,theme,'spend, restore and replay OK');
   }finally{release?.();await page.close()}
  }
  // A long press restores one. An immediate ordinary press must spend it again,
