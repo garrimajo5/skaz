@@ -47,6 +47,30 @@ try{
   return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
  };
  await level.waitFor();
+ // A single trailing letter is easy to miss even when the target still receives focus.
+ const original=page.viewportSize();
+ const links=page.locator('.hero-toolbar [data-hero-section]');
+ assert.equal(await links.count(),9);
+ for(const [width,height] of [[320,212],[359,349],[360,299],[540,300],[599,390],[600,350]]){
+  await page.setViewportSize({width,height});
+  await frame();
+  const split=await links.evaluateAll(list=>list.flatMap(button=>{
+   const range=document.createRange();
+   range.selectNodeContents(button);
+   const lines=range.getClientRects().length;
+   const label=button.textContent.trim();
+   return lines>(label.includes(' ')?2:1)||button.scrollWidth>button.clientWidth+1?[label]:[];
+  }));
+  assert.deepEqual(split,[],`section labels at ${width}×${height}`);
+  await links.last().press('Enter');
+  await frame();
+  assert.ok(await level.evaluate(hit),'pinned level control');
+  assert.ok(await links.last().evaluate(hit),'pinned backstory');
+  assert.ok(await page.locator('#hero-backstory-heading').evaluate(hit),'backstory heading');
+ }
+ await page.setViewportSize(original);
+ await page.evaluate(()=>window.scrollTo(0,0));
+ await frame();
  // The taller identity strip on a narrow phone can push a focused control below the dock.
  const draft=page.locator('#hero-bio-input-goals');
  await page.locator('#hero-jump-goals').press('Enter');
