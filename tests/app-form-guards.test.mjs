@@ -1898,7 +1898,8 @@ test('a late biography response cannot close a new game editor for the same fiel
  })()`),'Второй');
 });
 
-test('a delayed sheet refresh anchors only the visible heading in the same game',()=>{
+for(const [targetId,selector] of [['hero-backstory-heading','.hero-block-header h2[id]'],['hero-bio-edit-backstory','button[data-biography-action][id]']]){
+test('a delayed sheet refresh anchors only the visible target in the same game: '+targetId,()=>{
  const h=harness({hash:'#hero'});
  const outcome=h.run(`
   render();
@@ -1906,9 +1907,9 @@ test('a delayed sheet refresh anchors only the visible heading in the same game'
   const query=main.querySelector.bind(main);
   main.querySelector=s=>s==='.hero-toolbar .profile-sections'?nav:query(s);
   let visible=true,later=false;
-  const old={id:'hero-backstory-heading',matches:s=>s==='.hero-block-header h2[id]',
+  const old={id:'${targetId}',matches:s=>s.split(',').includes('${selector}'),
    contains:n=>n===old,getBoundingClientRect:()=>({top:100,left:30,width:90,height:20})};
-  const next=$('#hero-backstory-heading');
+  const next=$('#${targetId}');
   document.getElementById=(original=>id=>id===old.id?next:original.call(document,id))(document.getElementById);
   main.contains=n=>n===next;
   document.elementFromPoint=()=>visible?old:null;
@@ -1925,6 +1926,7 @@ test('a delayed sheet refresh anchors only the visible heading in the same game'
  `);
  assert.deepEqual(JSON.parse(outcome),[true,21,true]);
 });
+}
 
 test('rebuilding a workspace restores its action focus within the same game only',()=>{
  const h=harness({hash:'#journal'});

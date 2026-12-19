@@ -64,7 +64,7 @@ function heroSectionNavigation(){
   '<button type="button" id="hero-jump-'+id+'" data-hero-section="'+id+'">'+label+'</button>').join('')+'</nav>';
 }
 function biographyButton(id,action,icon,label,disabled=false){
- return '<button type="button" data-biography-action="'+action+'" data-biography-field="'+id
+ return '<button type="button" id="hero-bio-'+action+'-'+id+'" data-biography-action="'+action+'" data-biography-field="'+id
   +'" aria-label="'+esc(label)+'" title="'+esc(label)+'"'+(disabled?' disabled':'')
   +'><span data-ui-icon="'+icon+'"></span></button>';
 }
@@ -134,7 +134,7 @@ function finishBiographyEdit(id,returnToEditor,restoreButton){
  const ownButton=active?.dataset?.biographyField===id;
  const returnFocus=ownButton||editing||(restoreButton&&active===document.body);
  // Collapsing this editor must not move a different section chosen while saving.
- const anchor=active?.closest?.('.hero-block-header h2,.hero-biography-block textarea');
+ const anchor=active?.closest?.('.hero-block-header h2,.hero-biography-block textarea,button[data-biography-action]');
  const top=returnFocus?null:visibleSectionTop(anchor);
  replaceBiographySection(id);
  restoreSectionTop(anchor,top);
@@ -1108,8 +1108,8 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   ?main.querySelector('.hero-toolbar .profile-sections'):null;
  const sectionFocus=sectionNav?.contains(document.activeElement)?document.activeElement:null;
  const sectionScroll=sectionNav?.scrollLeft;
- const heading=sectionNav&&document.activeElement?.matches?.('.hero-block-header h2[id]')?document.activeElement:null;
- const headingTop=visibleSectionTop(heading);
+ const sectionTarget=sectionNav&&document.activeElement?.matches?.('.hero-block-header h2[id],button[data-biography-action][id]')?document.activeElement:null;
+ const targetTop=visibleSectionTop(sectionTarget);
  const biographyField=page==='hero'&&document.activeElement?.matches?.('textarea[id^=hero-bio-input-]')?document.activeElement:null;
  const cursor=biographyCursor(biographyField);
  const privateRouteFocus=document.body.dataset.page===page
@@ -1227,12 +1227,12 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
    if(sectionFocus&&document.activeElement===document.body)document.getElementById(sectionFocus.id)?.focus({preventScroll:true});
   }
  }
- if(heading&&!heading.isConnected&&document.activeElement===document.body){
-  const current=document.getElementById(heading.id);
-  if(current&&main.contains(current)){
+ if(sectionTarget&&!sectionTarget.isConnected&&document.activeElement===document.body){
+  const current=document.getElementById(sectionTarget.id);
+  if(current&&!current.disabled&&main.contains(current)){
    current.focus({preventScroll:true});
    // A new warning can change the height above the selected section.
-   restoreSectionTop(current,headingTop);
+   restoreSectionTop(current,targetTop);
   }
  }
  if(privateRouteFocus&&!privateRouteFocus.isConnected&&document.activeElement===document.body)focusPrivateRouteHeading();
