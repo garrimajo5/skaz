@@ -24,8 +24,8 @@ source.close();
 const origin='http://127.0.0.1:4337';
 const profiles=[
  {width:1512,height:982,theme:'polar',capture:['play','hero','hero-sticky','inventory','library','campaign']},
- {width:1180,height:820,theme:'coal',capture:['play']},
- {width:820,height:1180,theme:'atlas',capture:['spells']},
+ {width:1180,height:820,theme:'coal',capture:['play','hero-sticky']},
+ {width:820,height:1180,theme:'atlas',capture:['spells','hero-sticky']},
  {width:390,height:844,theme:'polar',capture:['play','health','hero-sticky']},
 ];
 const routes=['hero','spells','inventory','library','campaign'];
@@ -211,6 +211,23 @@ async function checkCharacterToolbar(page,profile) {
  if(profile.capture.includes('hero-sticky')){
   await page.screenshot({path:join(out,profile.width+'-hero-sticky.png'),scale:'css'});
  }
+ const position=()=>page.evaluate(()=>[window.scrollY,document.querySelector('.profile-sections').scrollLeft]);
+ const beforeLevel=await position();
+ if(profile.width<1000){
+  // Tap the visible sticky action without letting the driver scroll its layout box into view.
+  const box=await level.boundingBox();
+  await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+ }else await level.press('Enter');
+ // This load fixture uses template stats. Wait for the server-backed setup actions, not the initial title.
+ const wizard=page.locator('#dialog[open] #class-advancement-host');
+ await wizard.getByRole('button',{name:'Заполнить класс и уровень',exact:true}).waitFor();
+ await wizard.getByRole('button',{name:'Заполнить характеристики',exact:true}).waitFor();
+ await page.keyboard.press('Escape');
+ await page.locator('#dialog[open]').waitFor({state:'hidden'});
+ await frame(page);
+ assert.equal(await level.evaluate(button=>button===document.activeElement),true,'Esc must return to level action');
+ await assertLevelVisible(level,'return from wizard');
+ assert.deepEqual(await position(),beforeLevel,'Opening and cancelling advancement must keep both scroll positions');
  const edit=page.getByRole('button',{name:'Редактировать: Предыстория',exact:true});
  await edit.press('Enter');
  const textarea=page.getByRole('textbox',{name:'Предыстория',exact:true});
@@ -273,7 +290,7 @@ async function checkCharacterToolbar(page,profile) {
   await frame(page);
  }
  await checkStatsReview(page,profile);
- return {sections:expected.length,checkedHeadings:expected,statsFocusRestored:true,visibleAtEnd:true,visibleOnTab:true,headingFocused:true,editorFocusRestored:true};
+ return {sections:expected.length,checkedHeadings:expected,levelReturnRestored:true,statsFocusRestored:true,visibleAtEnd:true,visibleOnTab:true,headingFocused:true,editorFocusRestored:true};
 }
 
 async function run(browser,profile) {
