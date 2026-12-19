@@ -1328,6 +1328,22 @@ body[data-page="play"] .play-layout { display: block; }
 }
 #quick-state .quick-cartomancer .feat-spell-reference { justify-self: start; }
 .quick-cartomancer-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+#quick-state .quick-breath {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-inline-size: 0;
+}
+#quick-state .quick-breath .tracker-balance { flex-basis: 100%; }
+#quick-state .quick-breath button {
+  min-block-size: var(--touch, 44px);
+  max-inline-size: 100%;
+  padding: 4px 8px;
+  font-size: var(--ui-small);
+  white-space: normal;
+}
 #quick-state #rest { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 #quick-state #rest svg { width: 18px; height: 18px; }
 #quick-state :is(#quick-filter-exhausted, .quick-rest-label) { display: none; }

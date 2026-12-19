@@ -841,7 +841,7 @@ function quickDragonbornBreath(){
  const fear=SkazStorage.classFeats?.().some(feat=>feat.catalogId===SkazProfileRules.dragonbornBreathRule.featId);
  const available=SkazStorage.canResource?.()??false;
  const action=(id,label)=>`<button id="${id}" type="button" data-snapshot="${esc(SkazStorage.snapshotKey())}" aria-describedby="quick-breath-balance" ${available?'':'disabled'}${counter.current?'':' aria-disabled="true"'}>${label}</button>`;
- return `<section id="quick-dragonborn-breath" class="quick-extras" aria-label="Оружие дыхания">
+ return `<section id="quick-dragonborn-breath" class="quick-breath" aria-label="Оружие дыхания">
   <span id="quick-breath-balance" class="tracker-balance" aria-live="polite">Дыхание ${counter.current} / ${counter.max}</span>
   ${action('quick-breath-weapon','Выдох')}${fear?action('quick-dragon-fear','Драконий страх'):''}
  </section>`;
