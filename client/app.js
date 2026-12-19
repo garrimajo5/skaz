@@ -1053,6 +1053,11 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   ?main.querySelector('.hero-toolbar .profile-sections'):null;
  const sectionFocus=sectionNav?.contains(document.activeElement)?document.activeElement:null;
  const sectionScroll=sectionNav?.scrollLeft;
+ const heading=sectionNav&&document.activeElement?.matches?.('.hero-block-header h2[id]')?document.activeElement:null;
+ const headingBox=heading?.getBoundingClientRect();
+ const anchor=headingBox&&heading.contains(document.elementFromPoint(
+  headingBox.left+headingBox.width/2,headingBox.top+headingBox.height/2
+ ));
  const biographyField=page==='hero'&&document.activeElement?.matches?.('textarea[id^=hero-bio-input-]')?document.activeElement:null;
  const privateRouteFocus=document.body.dataset.page===page
   ?document.activeElement?.closest?.('#main [data-private-route-focus]'):null;
@@ -1170,6 +1175,17 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   if(replacement){
    replacement.scrollLeft=sectionScroll;
    if(sectionFocus&&document.activeElement===document.body)document.getElementById(sectionFocus.id)?.focus({preventScroll:true});
+  }
+ }
+ if(heading&&!heading.isConnected&&document.activeElement===document.body){
+  const current=document.getElementById(heading.id);
+  if(current&&main.contains(current)){
+   current.focus({preventScroll:true});
+   // A new warning can change the height above the selected section.
+   if(anchor){
+    const shift=Math.round(current.getBoundingClientRect().top-headingBox.top);
+    if(shift)window.scrollBy({top:shift,behavior:'instant'});
+   }
   }
  }
  if(privateRouteFocus&&!privateRouteFocus.isConnected&&document.activeElement===document.body)focusPrivateRouteHeading();

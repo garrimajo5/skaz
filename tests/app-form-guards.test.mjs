@@ -1795,6 +1795,34 @@ test('quick note cannot be sent if another game opens or resource writes are den
  }
 });
 
+test('a delayed sheet refresh anchors only the visible heading in the same game',()=>{
+ const h=harness({hash:'#hero'});
+ const outcome=h.run(`
+  render();
+  const main=$('#main'),nav={contains:()=>false},effects=[];
+  const query=main.querySelector.bind(main);
+  main.querySelector=s=>s==='.hero-toolbar .profile-sections'?nav:query(s);
+  let visible=true,later=false;
+  const old={id:'hero-backstory-heading',matches:s=>s==='.hero-block-header h2[id]',
+   contains:n=>n===old,getBoundingClientRect:()=>({top:100,left:30,width:90,height:20})};
+  const next=$('#hero-backstory-heading');
+  document.getElementById=(original=>id=>id===old.id?next:original.call(document,id))(document.getElementById);
+  main.contains=n=>n===next;
+  document.elementFromPoint=()=>visible?old:null;
+  next.getBoundingClientRect=()=>({top:121});
+  next.focus=opts=>effects.push(opts.preventScroll);
+  window.scrollBy=opts=>effects.push(opts.top);
+  Object.defineProperty(main,'innerHTML',{set(){old.isConnected=false;document.activeElement=later?{}:document.body;}});
+  function refresh(){old.isConnected=true;document.activeElement=old;render();}
+  refresh();
+  visible=false;refresh();
+  visible=true;later=true;refresh();
+  later=false;SkazStorage.contextKey=()=> 'another';refresh();
+  JSON.stringify(effects);
+ `);
+ assert.deepEqual(JSON.parse(outcome),[true,21,true]);
+});
+
 test('rebuilding a workspace restores its action focus within the same game only',()=>{
  const h=harness({hash:'#journal'});
  const outcome=h.run(`
