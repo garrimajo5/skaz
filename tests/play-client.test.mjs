@@ -1671,6 +1671,27 @@ test('a bestiary summon keeps its complete rules snapshot in the battle context'
  assert.doesNotMatch(h.api.view(),/id="play-summon-stat-block"/);
 });
 
+test('full summon list explains the limit before entry and keeps all participants editable',async()=>{
+ for(const selected of [null,'12']){
+  const h=harness({environment:{render(){}}}),key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
+  const summons=Array.from({length:12},(_,i)=>({id:String(i+1),name:'Страж',hp:i+1,maxHp:12}));
+  h.memory.set(key,JSON.stringify({round:1,selected,summons}));
+  h.api.manageSummons();
+  assert.match(h.html(),/до 12 призывов/);
+  assert.equal(h.html().match(/data-play-select-summon=/g).length,13);
+  assert.doesNotMatch(h.html(),/play-summon-new|play-summon-bestiary|Добавить призыв/);
+  if(!selected){
+   assert.doesNotMatch(h.html(),/play-summon-form/);
+   continue;
+  }
+  assert.match(h.html(),/Убрать призыв<\/button>/);
+  h.get('play-summon-form').onsubmit({preventDefault(){},target:{elements:{name:{value:'Страж'},hp:{value:'0'},maximum:{value:'12'}}}});
+  const saved=JSON.parse(h.memory.get(key));
+  summons[11].hp=0;
+  assert.deepEqual(saved.summons,summons);
+ }
+});
+
 test('editing summon hits has one save action and an implicit submit keeps the selected summon at zero',async()=>{
  const h=harness({environment:{render(){}}}),key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
  const original={id:'a',name:'Искра',hp:14,maxHp:20};

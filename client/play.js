@@ -40,6 +40,7 @@ const SkazPlay = (()=>{
    monster.speed&&typeof monster.speed==='object'&&Object.values(monster.speed).every(Number.isFinite)&&
    ['str','dex','con','int','wis','cha'].every(key=>Number.isInteger(monster.abilities?.[key]));
  }
+ const summonLimit=12;
  function battleState(){
   const context=SkazStorage.contextKey();
   const user=typeof SkazAccount==='undefined'?'local':SkazAccount.userId;
@@ -50,7 +51,7 @@ const SkazPlay = (()=>{
   heroResourceScroll=null;
   try{
    const saved=JSON.parse(sessionStorage.getItem(key)||'null');
-   if(!saved||!Number.isInteger(saved.round)||saved.round<0||saved.round>9999||!Array.isArray(saved.summons)||saved.summons.length>12)return battle;
+   if(!saved||!Number.isInteger(saved.round)||saved.round<0||saved.round>9999||!Array.isArray(saved.summons)||saved.summons.length>summonLimit)return battle;
    const summons=saved.summons.filter(summon=>summon&&typeof summon.id==='string'&&typeof summon.name==='string'&&summon.name.trim()&&summon.name.length<=80&&
     Number.isInteger(summon.hp)&&summon.hp>=0&&summon.hp<=9999&&Number.isInteger(summon.maxHp)&&summon.maxHp>=1&&summon.maxHp<=9999);
    for(const summon of summons)if(!validSummonEntry(summon.entry))delete summon.entry;
@@ -152,14 +153,14 @@ const SkazPlay = (()=>{
   }
  }
  function canSummonEntry(entry){
-  return SkazStorage.readyToDisplay?.()!==false&&validSummonEntry(entry)&&battleState().summons.length<12;
+  return SkazStorage.readyToDisplay?.()!==false&&validSummonEntry(entry)&&battleState().summons.length<summonLimit;
  }
  function returnToCasting(){
   selectSummon(null,null,'play-actions');
  }
  function addSummon({name,hp,maxHp,entry}){
   const current=battleState();
-  if(current.summons.length>=12)return;
+  if(current.summons.length>=summonLimit)return;
   const id=crypto.randomUUID();
   current.summons.push({id,name,hp,maxHp,...(entry?{entry}:{})});
   selectSummon(id,entry?'play-summon-stat-block':'play-summons');
@@ -197,23 +198,25 @@ const SkazPlay = (()=>{
     (pressed?'<span aria-hidden="true">✓ </span>':'')+escape(title)+'</button>';
   }).join('');
   const heading=healthOnly?'Хиты призыва':mode==='create'?'Новый призыв':'Призывы';
+  const full=current.summons.length>=summonLimit;
+  const limitHint=full?'<p>В этой вкладке можно держать до '+summonLimit+' призывов. Чтобы добавить ещё один, выбери призыв и нажми «Убрать призыв».</p>':'';
   const actions=healthOnly?'<p>'+escape(summonDetails(current,selected))+'</p>':
-   '<div class="play-summon-list" role="group" aria-label="Активный участник">'+options+'</div>'+
-   (location.protocol==='file:'||current.summons.length>=12?'':'<button type="button" class="text-button" id="play-summon-bestiary">Выбрать в бестиарии</button>')+
-   (selected&&current.summons.length<12?'<button type="button" class="text-button" id="play-summon-new">Добавить вручную</button>':'');
+   limitHint+(mode==='create'?'':'<div class="play-summon-list" role="group" aria-label="Активный участник">'+options+'</div>')+
+   (location.protocol==='file:'||full?'':'<button type="button" class="text-button" id="play-summon-bestiary">Выбрать в бестиарии</button>')+
+   (selected&&!full?'<button type="button" class="text-button" id="play-summon-new">Добавить вручную</button>':'');
   const cancelCreation=()=>{
    if(!returnToDraft||!valid())return false;
    returnToDraft();
    return true;
   };
   modal('<section id="play-summon-dialog" data-fit-dialog-viewport data-close-on-route-change><h2>'+heading+'</h2>'+actions+
-   '<form id="play-summon-form">'+(healthOnly?'':'<label>Имя<input name="name" maxlength="80" required value="'+escape(selected?.name)+'"></label>')+
+   (full&&!selected?'':'<form id="play-summon-form">'+(healthOnly?'':'<label>Имя<input name="name" maxlength="80" required value="'+escape(selected?.name)+'"></label>')+
    '<label>Текущие хиты<input id="play-summon-hp" name="hp" type="text" inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" required value="'+(selected?.hp??'')+'"></label>'+
    '<label>Максимум хитов<input name="maximum" type="text" inputmode="numeric" pattern="0*[1-9][0-9]*" maxlength="4" title="От 1 до 9999" required value="'+(selected?.maxHp??'')+'"></label>'+
-   '<div class="dialog-actions"><button type="submit" class="primary" '+(!selected&&current.summons.length>=12?'disabled':'')+'>'+(selected?'Сохранить изменения':'Добавить призыв')+'</button>'+
+   '<div class="dialog-actions"><button type="submit" class="primary">'+(selected?'Сохранить изменения':'Добавить призыв')+'</button>'+
    (selected&&!healthOnly?'<button type="button" id="play-remove-summon" aria-haspopup="dialog">Убрать призыв</button>':'')+
    (returnToDraft?'<button type="button" id="play-summon-back">Назад к призыву</button>':'')+
-   '</div></form></section>',{onCancel:returnToDraft?cancelCreation:null,revealFocusOnResize:true});
+   '</div></form>')+'</section>',{onCancel:returnToDraft?cancelCreation:null,revealFocusOnResize:true});
   const dialog=document.getElementById('play-summon-dialog');
   const form=document.getElementById('play-summon-form');
   const sameSummon=()=>activeSummon()===activeMember&&captured===battleKey;
@@ -249,13 +252,16 @@ const SkazPlay = (()=>{
    }
    if(button.id==='play-summon-new'){
     manageSummons(triggerId,'create',keepDraft(button.id));
-    document.getElementById('play-summon-form').elements.name.focus({preventScroll:true});
+    const input=document.getElementById('play-summon-form').elements.name;
+    input.focus({preventScroll:true});
+    input.scrollIntoView?.({block:'nearest',behavior:'instant'});
     return;
    }
    if(button.id==='play-summon-back')cancelCreation();
    if(button.dataset.playSelectSummon!==undefined)selectSummon(button.dataset.playSelectSummon||null);
    if(button.id==='play-remove-summon'&&selected)confirmRemoveSummon(selected,keepDraft(button.id));
   };
+  if(full&&!selected)return;
   form.onsubmit=event=>{
    event.preventDefault();
    const fields=event.target.elements;
