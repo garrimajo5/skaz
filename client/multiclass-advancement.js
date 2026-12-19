@@ -156,11 +156,15 @@ const SkazMulticlassAdvancement=(()=>{
   filter();
  }
  const maximumHitPoints=999,abilityImprovementPoints=2;
+ const abilityRangeMessage='В каждом поле укажи целое число от 0 до '+abilityImprovementPoints+'.';
  function describeAbilityIncreases(draft){
   const increases=Object.fromEntries(Object.keys(abilities).map(id=>[id,Number(draft[id]??0)]));
   const values=Object.values(increases);
-  const bounded=values.every(value=>Number.isInteger(value)&&value>=0&&value<=abilityImprovementPoints);
-  return {increases,bounded,total:values.reduce((sum,value)=>sum+value,0)};
+  const invalid=Object.keys(increases).find(id=>{
+   const value=increases[id];
+   return !Number.isInteger(value)||value<0||value>abilityImprovementPoints;
+  });
+  return {increases,invalid,bounded:!invalid,total:values.reduce((sum,value)=>sum+value,0)};
  }
  const sourceIdentity=({catalogId,sourceKey})=>JSON.stringify([catalogId,sourceKey]);
  const manualHitPoints=plan=>['constitution-unconfirmed','character-at-maximum'].includes(plan.reason);
@@ -183,7 +187,7 @@ const SkazMulticlassAdvancement=(()=>{
   return total===level?suggested:null;
  }
  function mount(root,{info,transport,onStep,onManual,onSingle,onAccepted,onPlanError,onWriteSettled=()=>{},onStepFocus=()=>{},focusInitialStep=true,isCurrent}){
-  const classListViewport=root.closest('#dialog-content');
+  const wizardViewport=root.closest('#dialog-content');
   let current=info,step=null,closed=false,busy=false,pending=null,unconfirmed=false;
   let target=null,plan=null,draft=null,checked=null,reviewedSelection=null,clearPlanError=null,recoveryNote=null;
   const suggested=current.multiclass.rows.length?null:suggestClassRows(current);
@@ -211,7 +215,7 @@ const SkazMulticlassAdvancement=(()=>{
    if(recoveryNote)recoveryNote.textContent=text;
   };
   function clearBody(){
-   classListViewport?.removeAttribute('data-advancement-class-list');
+   wizardViewport?.removeAttribute('data-advancement-navigation');
    recoveryNote=null;
    updateStatusVisibility();
    body.replaceChildren();
@@ -287,6 +291,7 @@ const SkazMulticlassAdvancement=(()=>{
    return row;
   }
   function navigation(stepNumber,back,next,label='Далее →'){
+   wizardViewport?.setAttribute('data-advancement-navigation',String(stepNumber));
    const row=el(body,'div');
    row.className='advancement-wizard-nav';
    row.setAttribute('data-dialog-sticky','bottom');
@@ -502,7 +507,6 @@ const SkazMulticlassAdvancement=(()=>{
    });
    next.disabled=!selected;
    next.parentElement.setAttribute('data-advancement-class-navigation','');
-   classListViewport?.setAttribute('data-advancement-class-list','');
    if(onManual)action(body,'Изменить уровни вручную',onManual).className='text-button advancement-manual-link';
    return title;
   }
@@ -743,7 +747,8 @@ const SkazMulticlassAdvancement=(()=>{
    const title=heading('Характеристики и черты');
    const form=el(body,'section');
    form.className='class-advancement';
-   if(plan.featChoice)renderAbilityChoices(form);
+   const controls=new Map();
+   if(plan.featChoice)renderAbilityChoices(form,controls);
    else el(form,'p','На этой ступени нет выбора характеристик или черты.');
    const review=field(form,'Остальные классовые эффекты сверены вручную','checkbox',draft.reviewed,value=>{draft.reviewed=value;});
    const problem=el(body,'p');
@@ -752,9 +757,11 @@ const SkazMulticlassAdvancement=(()=>{
    problem.tabIndex=-1;
    problem.hidden=true;
    problem.setAttribute('role','alert');
+   controls.set('review',review);
+   let clearFieldProblem=null;
    const clearProblem=()=>{
-    review.removeAttribute('aria-invalid');
-    review.removeAttribute('aria-describedby');
+    clearFieldProblem?.();
+    clearFieldProblem=null;
     problem.hidden=true;
     problem.textContent='';
    };
@@ -762,24 +769,39 @@ const SkazMulticlassAdvancement=(()=>{
    form.addEventListener('change',clearProblem);
    const reviewButton=navigation(4,()=>render('spells'),()=>{
     clearProblem();
-    return verify(reviewButton,(message,missingReview=false)=>{
+    return verify(reviewButton,(message,key)=>{
      report('');
-     problem.hidden=false;
-     problem.textContent=message;
-     if(missingReview){
-      review.setAttribute('aria-invalid','true');
-      review.setAttribute('aria-describedby',problem.id);
+     const control=controls.get(key);
+     const inline=control&&control!==review;
+     const notice=inline?el(control.parentElement,'span'):problem;
+     if(inline){
+      notice.id='advancement-choice-problem';
+      notice.className='advancement-action-error';
+      notice.setAttribute('role','alert');
+     }
+     notice.hidden=false;
+     notice.textContent=message;
+     if(control){
+      const description=control.getAttribute('aria-describedby');
+      control.setAttribute('aria-invalid','true');
+      control.setAttribute('aria-describedby',[description,notice.id].filter(Boolean).join(' '));
+      clearFieldProblem=()=>{
+       if(inline)notice.remove();
+       control.removeAttribute('aria-invalid');
+       if(description)control.setAttribute('aria-describedby',description);
+       else control.removeAttribute('aria-describedby');
+      };
      }
      if(ownsFocus()){
-      (missingReview?review:problem).focus({preventScroll:true});
-      problem.scrollIntoView?.({block:'center',inline:'nearest',behavior:'instant'});
-      if(missingReview)review.parentElement.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
+      (control??notice).focus({preventScroll:true});
+      notice.scrollIntoView?.({block:'center',inline:'nearest',behavior:'instant'});
+      control?.parentElement.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
      }
     });
    },'Проверить повышение');
    return title;
   }
-  function renderAbilityChoices(parent){
+  function renderAbilityChoices(parent,controls){
    const group=section(parent,'Характеристики или черта');
    const modes=[['manual','Учесть вручную']];
    if(plan.mode==='review')modes.push(['abilities','Повысить характеристики']);
@@ -793,7 +815,7 @@ const SkazMulticlassAdvancement=(()=>{
     const updatePoints=()=>{
      const {bounded,total}=describeAbilityIncreases(draft.abilities);
      const message=bounded?'Распределено '+total+' из '+abilityImprovementPoints+'.':
-      'В каждом поле укажи целое число от 0 до '+abilityImprovementPoints+'.';
+      abilityRangeMessage;
      if(points.textContent!==message)points.textContent=message;
     };
     for(const [id,label] of Object.entries(abilities)){
@@ -801,6 +823,7 @@ const SkazMulticlassAdvancement=(()=>{
       draft.abilities[id]=value;
       updatePoints();
      });
+     controls.set(id,input);
      input.min='0';
      input.max=String(abilityImprovementPoints);
      input.setAttribute('aria-describedby',points.id);
@@ -832,6 +855,7 @@ const SkazMulticlassAdvancement=(()=>{
      draft.featAgreed=false;
      render('abilities');
     });
+    controls.set('feat',picker);
     const updateList=()=>SkazClassAdvancement.refreshFeatOptions(picker,searchStatus,feats,search.value,draft.featId??'');
     updateList();
     const selected=feats.find(row=>row.id===draft.featId);
@@ -840,13 +864,15 @@ const SkazMulticlassAdvancement=(()=>{
      showFeatRules(group,selected);
     }
    }else if(draft.choiceKind==='manual-feat'){
-    field(group,'Название черты','text',draft.featName,value=>{
+    const name=field(group,'Название черты','text',draft.featName,value=>{
      if((draft.featName??'').trim()!==value.trim()){
       draft.manualFeatAgreed=false;
       agreement.checked=false;
      }
      draft.featName=value;
-    }).maxLength=120;
+    });
+    name.maxLength=120;
+    controls.set('manual-feat',name);
    }
    const agreementKey=draft.choiceKind==='manual-feat'?'manualFeatAgreed':'featAgreed';
    const agreement=['feat','manual-feat'].includes(draft.choiceKind)
@@ -919,15 +945,18 @@ const SkazMulticlassAdvancement=(()=>{
    const hitPoints=readHitPoints();
    let choice={kind:'manual'};
    if(draft.choiceKind==='abilities'){
-    const {increases,bounded,total}=describeAbilityIncreases(draft.abilities);
-    if(!bounded||total!==abilityImprovementPoints){
-     throw Error('Распредели два пункта характеристик или выбери ручной путь.');
+    const {increases,invalid,total}=describeAbilityIncreases(draft.abilities);
+    if(invalid||total!==abilityImprovementPoints){
+     const ids=Object.keys(increases);
+     const choiceField=invalid??ids.find(id=>increases[id])??ids[0];
+     const message=invalid?abilityRangeMessage:'Распредели два пункта характеристик или выбери ручной путь.';
+     throw Object.assign(Error(message),{choiceField});
     }
     choice={kind:'abilities',increases};
    }
    if(draft.choiceKind==='feat'||draft.choiceKind==='manual-feat'){
     const value=draft.choiceKind==='feat'?{catalogId:draft.featId}:{name:draft.featName?.trim()};
-    if(!Object.values(value)[0])throw Error('Выбери черту или укажи её название.');
+    if(!Object.values(value)[0])throw Object.assign(Error('Выбери черту или укажи её название.'),{choiceField:draft.choiceKind});
     const agreement=draft.choiceKind==='feat'?draft.featAgreed:draft.manualFeatAgreed;
     choice={kind:'feat',feat:{...value,agreedWithGm:!!agreement}};
    }
@@ -952,9 +981,9 @@ const SkazMulticlassAdvancement=(()=>{
   async function verify(waitingButton,showProblem){
    if(busy||!alive())return;
    dismissPlanError();
-   if(!draft.reviewed)return showProblem('Отметь, что остальные эффекты сверены вручную.',true);
+   if(!draft.reviewed)return showProblem('Отметь, что остальные эффекты сверены вручную.','review');
    let changes;
-   try{changes=requestChanges();}catch(error){showProblem(error.message);return;}
+   try{changes=requestChanges();}catch(error){showProblem(error.message,error.choiceField);return;}
    const origin={node:document.activeElement};
    busy=true;
    lock(true,waitingButton);
@@ -1286,7 +1315,7 @@ const SkazMulticlassAdvancement=(()=>{
    destroy(){
     closed=true;
     dismissPlanError();
-    classListViewport?.removeAttribute('data-advancement-class-list');
+    wizardViewport?.removeAttribute('data-advancement-navigation');
     root.replaceChildren();
    }};
  }

@@ -1396,6 +1396,48 @@ test('supported combat effects carry the same server values into the final revie
  assert.equal(Object.hasOwn(writes[0],'features'),false);
 });
 
+test('the dialog inset follows wizard navigation and is released on close',async()=>{
+ const q=editorFixture(),viewport=q.root.ownerDocument.createElement('div');
+ q.root.closest=selector=>selector==='#dialog-content'?viewport:null;
+ const step=()=>viewport.getAttribute('data-advancement-navigation');
+ const editor=q.mount(q.root,{info:entryShape,transport:{multiclassPlan:async()=>({plan})},onStep(){},isCurrent:()=>true});
+ assert.equal(step(),'1');
+ await prepareReview(q);
+ assert.equal(step(),'4');
+ await q.button('Проверить повышение').onclick();
+ assert.equal(step(),'5');
+ q.button('Назад').onclick();
+ assert.equal(step(),'4');
+ editor.destroy();
+ assert.equal(step(),null);
+});
+
+test('missing feat returns to its own control without losing the checked review',async()=>{
+ const q=editorFixture(),get=label=>walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+ let reads=0;
+ q.mount(q.root,{info:entryShape,transport:{multiclassPlan:async()=>{
+  reads++;
+  return {plan:{...plan,featChoice:{},featOptions:[{id:'alert',name:{ru:'Бдительный',en:'Alert'}}]}};
+ }},onStep(){},isCurrent:()=>true});
+ await prepareReview(q);
+ for(const [mode,label] of [['feat','Черта'],['manual-feat','Название черты']]){
+  const choice=get('Что получить');
+  choice.value=mode;choice.emit('change');
+  const input=get(label);
+  await q.button('Проверить повышение').onclick();
+  assert.equal(q.root.ownerDocument.activeElement,input);
+  assert.equal(input.getAttribute('aria-invalid'),'true');
+  const error=walk(input.parent).find(n=>n.id===input.getAttribute('aria-describedby'));
+  assert.match(error.textContent,/Выбери черту/);
+  assert.ok(get('Остальные классовые эффекты сверены вручную').checked);
+  input.value=mode==='feat'?'alert':'Вымышленная черта';
+  input.emit(mode==='feat'?'change':'input');
+  assert.ok(!walk(q.root).includes(error));
+  assert.equal(get(label).getAttribute('aria-invalid'),null);
+ }
+ assert.equal(reads,1);
+});
+
 test('the ability point status follows edits and the same total gates preview',async()=>{
  const q=editorFixture(),quotes=[];
  q.mount(q.root,{info:entryShape,transport:{
@@ -1414,9 +1456,14 @@ test('the ability point status follows edits and the same total gates preview',a
  assert.equal(points.textContent,'Распределено 3 из 2.');
  edit('Телосложение','-1');
  assert.match(points.textContent,/от 0 до 2/);
- edit('Телосложение','2');
  const checked=get('Остальные классовые эффекты сверены вручную');
  checked.checked=true;checked.emit('input');
+ await q.button('Проверить повышение').onclick();
+ assert.equal(q.root.ownerDocument.activeElement,get('Телосложение'));
+ assert.equal(get('Телосложение').getAttribute('aria-describedby'),points.id+' advancement-choice-problem');
+ assert.equal(quotes.length,1);
+ edit('Телосложение','2');
+ assert.equal(get('Телосложение').getAttribute('aria-describedby'),points.id);
  await q.button('Проверить повышение').onclick();
  assert.equal(quotes.length,1);
  assert.equal(q.button('Подтвердить повышение'),undefined);
