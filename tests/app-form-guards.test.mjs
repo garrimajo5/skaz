@@ -2189,6 +2189,40 @@ test('workspace undo clears the side navigation without reserving it on compact 
  `);
  assert.deepEqual(JSON.parse(shifts),{wide:'translate(80px, 0px) matrix(1, 0, 0, 1, -53, 0)',compact:''});
 });
+test('Magic undo follows the same counter through a replaced numeric control and stays in scope',()=>{
+ const h=harness({hash:'#spells'});
+ const result=h.run(`
+  const undo=$('#undo'),slots=$('#magic-slot-balances');
+  const trigger={isConnected:true,dataset:{counterId:'slot-a'},closest:s=>s.startsWith('#magic-slot-balances')?trigger:null,
+   parentElement:{querySelectorAll:()=>[trigger]}};
+  slots.id='magic-slot-balances';
+  const empty={focus(){document.activeElement=this;}};
+  const group={dataset:{resourceKey:'slot-a'},querySelector:s=>s==='.tracker-empty'?empty:null};
+  const other={dataset:{counterId:'slot-b'}};
+  const restored={dataset:{counterId:'slot-a'},focus(){document.activeElement=this;}};
+  let available=false;
+  slots.querySelectorAll=s=>s==='[data-resource-key]'?[group]:available?[other,restored]:[other];
+  document.activeElement=trigger;
+  undo.focus=()=>{document.activeElement=undo;};
+  $('#toast').contains=el=>el===undo;
+  toast('Расход',()=>{available=true;document.activeElement=document.body;},{resourceUndo:true});
+  const tab=shiftKey=>{
+   let prevented=false;
+   undoTabFocus?.({shiftKey,preventDefault(){prevented=true;}});
+   return [prevented,document.activeElement===undo?'undo':document.activeElement===empty?'empty':'other'];
+  };
+  trigger.isConnected=false;
+  document.activeElement=empty;
+  routeVersion++;
+  const switched=tab(false);
+  routeVersion--;
+  const path=[switched,tab(false),tab(true),tab(false)];
+  undo.onclick();
+  JSON.stringify([path,document.activeElement===restored]);
+ `);
+ assert.deepEqual(JSON.parse(result),[[[false,'empty'],[true,'undo'],[true,'empty'],[true,'undo']],true]);
+});
+
 test('active resource undo is one Tab away only in its original game and route',()=>{
  const h=harness({hash:'#play'});
  const result=h.run(`

@@ -1087,7 +1087,14 @@ function quickResourceTarget(quick,position){
  const {field,id,index}=position;
  const buttons=[...quick.querySelectorAll('.resource-dots button')].filter(button=>button.dataset[field]===id);
  const replacement=buttons[index];
- return (replacement&&!replacement.disabled?replacement:buttons.find(button=>!button.disabled))||quick.querySelector('.quick-resources');
+ const enabled=replacement&&!replacement.disabled?replacement:buttons.find(button=>!button.disabled);
+ if(enabled)return enabled;
+ if(quick.id==='magic-slot-balances'&&!buttons.length){
+  // Spending a manual 1/0 removes both buttons until undo restores the extra use.
+  const group=[...quick.querySelectorAll('[data-resource-key]')].find(node=>node.dataset.resourceKey===id);
+  return group?.querySelector('.tracker-empty');
+ }
+ return quick.querySelector('.quick-resources');
 }
 function restoreQuickResourceFocus(quick,position){
  const active=document.activeElement;
@@ -1728,7 +1735,7 @@ const workspaceNoticeControls={
  hero:characterNoticeControls+', .hero-biography :is(button,textarea,h2), .rule-warnings summary',
  spells:characterNoticeControls+
   ', .play-hero-band :is(.play-hero-name strong, .play-armor-summary strong, .play-effects > div > span, .play-gold strong)'+
-  ', .book-toolbar :is(a, button, summary, input, select)'+
+  ', #magic-slot-balances :is(button, .tracker-empty), .book-toolbar :is(a, button, summary, input, select)'+
   ', #personal-spell-results :is(button:not(.entry-primary), .entry-name), #spell-catalog-setup button',
  // Keep the visible labels of full-card and full-row buttons clear.
  library:'.workspace-actions button, .catalog :is(input:not([type="hidden"]), select, button:not(.catalog-tile-open,.entry-primary), summary), .catalog-tile-open :is(.catalog-tile-heading,.catalog-tile-read), .catalog-row .entry-primary .entry-name',
@@ -1842,7 +1849,7 @@ function positionWorkspaceNotice(campaign=false){
  if(shift===undefined){
   message.classList.add('workspace-notice-compact');
   shift=offset();
-  if(shift===undefined&&page==='hero')shift=offset(0);
+  if(shift===undefined&&(page==='hero'||page==='spells'))shift=offset(0);
   // On very short screens, protect editing controls first.
   if(shift===undefined&&sheetHeadings.length){
    const interactive=controls.filter(rect=>!sheetHeadings.includes(rect));
@@ -1899,7 +1906,7 @@ function rememberToastFocus(event){
  }
 }
 $('#toast').addEventListener('focusin',rememberToastFocus);
-function toast(text,undo,{error=false,persistent=false,inDialog=false,dialogTop=false,dialogAction=null,resourceUndo=false,resourceProblem=false}={}){
+function toast(text,undo,{error=false,persistent=false,inDialog=false,dialogTop=false,dialogAction=null,resourceUndo=false,resourceProblem=false,queuedUndo=false}={}){
  const notification=$('#toast'),dialog=$('#dialog');
  clearTimeout(toastTimer);
  resetDialogNoticePosition(notification);
@@ -1912,13 +1919,17 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false,dialogTop=
  }else if(notification.parentElement===dialog)dialog.after(notification);
  const version=++toastVersion;
  const trigger=document.activeElement,openedRoute=routeVersion,openedContext=SkazStorage.contextKey();
- const resourceFocus=undo?quickResourceFocus():null;
+ const magicSlots=resourceUndo&&page==='spells';
+ const resourceFocus=!undo?null:magicSlots
+  ?trackerPosition(trigger?.closest?.('#magic-slot-balances .resource-dots button'))
+  :quickResourceFocus();
+ const resourceTarget=()=>quickResourceTarget($(magicSlots?'#magic-slot-balances':'#quick-state'),resourceFocus);
  const sameScope=()=>openedRoute===routeVersion&&openedContext===SkazStorage.contextKey();
  returnToastFocus=()=>{
   if(openedContext!==SkazStorage.contextKey()||!notification.contains(document.activeElement))return;
   const sameRoute=openedRoute===routeVersion;
   if(sameRoute&&trigger&&trigger!==document.body&&!notification.contains(trigger)){
-   const target=trigger.isConnected?trigger:quickResourceTarget($('#quick-state'),resourceFocus);
+   const target=trigger.isConnected?trigger:resourceTarget();
    target?.focus({preventScroll:true});
    if(target&&document.activeElement===target)return target;
   }
@@ -1950,7 +1961,8 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false,dialogTop=
  notification.dataset.resourceNotice=resourceUndo?'pending':resourceProblem?'problem':'';
  notification.dataset.position=(resourceProblem||inDialog&&dialogTop||undo&&!error&&!persistent&&!inDialog)?'top':'default';
  const undoMarkup='<button id="undo" title="Отменить" aria-label="Отменить"><span class="toast-undo-label">Отменить</span><span class="toast-undo-icon" data-ui-icon="undo" aria-hidden="true"></span></button>';
- notification.innerHTML=`<span${persistent||dialogTop?' tabindex="0"':''}>${esc(text)}</span>${undo?undoMarkup:''}`;
+ const body=queuedUndo?`<span class="undo-detail">${esc(text)}</span><span class="undo-short" aria-hidden="true">Отмена в очереди</span>`:esc(text);
+ notification.innerHTML=`<span${queuedUndo?' class="undo-status"':''}${persistent||dialogTop?' tabindex="0"':''}>${body}</span>${undo?undoMarkup:''}`;
  notification.classList.add('show');
  positionDialogNotice();
  if(workspaceNoticeVisible())positionWorkspaceNotice();
@@ -1969,12 +1981,12 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false,dialogTop=
    undoTabFocus=event=>{
     if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||dialog.open||
       version!==toastVersion||!sameScope())return;
-    const origin=trigger.isConnected&&!trigger.disabled?trigger:quickResourceTarget($('#quick-state'),resourceFocus);
+    const origin=trigger.isConnected&&!trigger.disabled?trigger:resourceTarget();
     if(!origin)return;
     const active=document.activeElement;
     if(active===origin&&!event.shiftKey){
      // An exhausted resource can become hidden as soon as focus leaves its group.
-     heldGroup=origin.closest?.('.resource-group');
+     heldGroup=magicSlots?null:origin.closest?.('.resource-group');
      heldGroup?.setAttribute('data-resource-undo-focus','');
      action.focus({preventScroll:true});
      enteredFromResource=document.activeElement===action;
@@ -1999,7 +2011,7 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false,dialogTop=
    // Undo can bring back a numeric control that disappeared when the action settled.
    if(resourceFocus&&target&&!trigger.isConnected&&sameScope()&&
     (document.activeElement===target||document.activeElement===document.body)){
-    const restored=quickResourceTarget($('#quick-state'),resourceFocus);
+    const restored=resourceTarget();
     if(restored!==document.activeElement)restored?.focus({preventScroll:true});
    }
    return result;
@@ -2054,7 +2066,7 @@ function resourceAction(resource,delta,label,undoable=true,targetMutationId){
   const after=health?health.hp:resource.kind==='hp'?Math.max(0,Math.min(command.maximum,command.before+delta)):command.before+delta,actual=after-command.before;
   const inverse=health?{kind:'health',operation:'restore',temporaryBefore:health.tempHp,hpAfter:command.before,tempAfter:resource.temporaryBefore,concentrationBefore:health.concentration,concentrationAfter:command.resource.concentrationBefore,checksAfter:command.resource.checksBefore||[],deathAfter:command.resource.deathBefore}:resource;
   const undo=undoable&&(actual||health&&(health.tempHp!==resource.temporaryBefore||health.concentration!==resource.concentrationBefore||JSON.stringify(health.concentrationChecks||[])!==JSON.stringify(command.resource.checksBefore||[])||JSON.stringify(health.deathSaves)!==JSON.stringify(command.resource.deathBefore)))?()=>{if(context!==SkazStorage.contextKey()||generation!==SkazStorage.resourceGeneration())return toast('После этого были другие действия. Открой историю для сверки');resourceAction(inverse,health?1:-actual,'Отмена: '+label,false,command.mutationId);}:undefined;
-  toast(label+' · записано в очередь',undo,{resourceUndo:true});return true;
+  toast(label+' · записано в очередь',undo,{resourceUndo:true,queuedUndo:Boolean(targetMutationId)});return true;
  }catch(error){toast(error.message,undefined,{error:true,persistent:true});return false;}
 }
 const healthRecent=new Map();

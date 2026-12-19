@@ -23,6 +23,12 @@ test('the Magic tracker shows only slots and preserves manual excess',()=>{
  assert.doesNotMatch(markup,/Ручное умение/);
 });
 
+test('a spent manual 1/0 slot exposes its escaped name without a dot or extra tab stop',()=>{
+ const html=controls(0,0);
+ assert.match(html,/<small class="small tracker-empty" tabindex="-1" role="group" aria-label="&lt;Лёд&gt;, максимум 0">Максимум 0<\/small>/);
+ assert.doesNotMatch(html,/<button|<span class="small">Максимум 0/);
+});
+
 test('small counters expose one command per dot without absolute positions or duplicate IDs',()=>{
  for(const max of [1,4,10])for(const current of [0,max]){
   const html=controls(current,max);assert.equal((html.match(/<button /g)||[]).length,max);
