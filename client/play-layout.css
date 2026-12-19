@@ -1818,6 +1818,49 @@ body[data-page="play"] .play-layout { display: block; }
 }
 
 .play-summon-list { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 10px; }
+/* Keep removal out of the stat block's target when cycling mixed summons. */
+.play-summon-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#play-remove-active-summon { grid-column: 2; }
+#dialog[aria-labelledby="play-remove-title"] > #dialog-content {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px;
+}
+#play-remove-summon-confirmation {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 0;
+}
+.play-remove-details {
+  margin-inline-end: 44px;
+  overflow: auto;
+  min-block-size: 76px;
+}
+#play-remove-title {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+#play-remove-member {
+  margin: 0;
+  line-height: 1.3;
+}
+#play-remove-summon-confirmation .dialog-actions {
+  flex-shrink: 0;
+  margin-block-start: 12px;
+  flex-wrap: wrap;
+}
+#play-remove-summon-confirmation .dialog-actions button { flex: 1 1 max-content; }
+@media (max-height: 340px) {
+  #dialog[aria-labelledby="play-remove-title"] > #dialog-content { padding: 8px 12px; }
+  #play-remove-summon-confirmation .dialog-actions { margin-inline-end: 44px; }
+}
+@media (max-height: 300px) and (max-width: 520px) {
+  /* A single scroll area when the two buttons stack beside the keyboard. */
+  #dialog[aria-labelledby="play-remove-title"] > #dialog-content { display: block; }
+}
 .play-summon-list button[aria-pressed="true"] {
   border-color: var(--accent);
   color: var(--accent);

@@ -1832,7 +1832,8 @@ test('removing a summon confirms the active ID and ignores an old confirmation a
  h.memory.set(key('hero-a'),original);
  assert.match(h.api.view(),/id="play-remove-active-summon"[^>]*>Убрать призыв/);
  await h.click('play-remove-active-summon');
- assert.match(h.html(),/Убрать призыв\?[\s\S]*«Искра»/);
+ assert.match(h.html(),/Убрать призыв из списка\?[\s\S]*id="play-remove-member">№1 · «Искра» · хиты 0\/3/);
+ assert.equal(h.html().match(/aria-describedby="play-remove-member"/g).length,2);
  assert.equal(h.get('dialog').revealFocusOnResize,true);
  h.get('play-cancel-remove-summon').onclick();
  assert.equal(h.memory.get(key('hero-a')),original);

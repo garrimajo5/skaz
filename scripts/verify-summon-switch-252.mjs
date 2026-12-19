@@ -145,8 +145,12 @@ async function check([width,height,theme]){
   }
   await click('#play-remove-active-summon');
   assert.match(await l('#play-remove-summon-confirmation').innerText(),/№1 · «Страж» · хиты 0\/12/);
+  assert.ok(await l('#play-cancel-remove-summon').evaluate(hit),'cancel visible on open');
+  await keyboard.press('Tab');await frame(page);
+  assert.ok(await l('#play-confirm-remove-summon').evaluate(hit),'confirmation visible on Tab');
   await keyboard.press('Escape');await frame(page);
   assert.equal(await current(),first);
+  assert.ok(await l('#play-remove-active-summon').evaluate(hit),'return to removal control');
   await click('#play-remove-active-summon');
   await click('#play-confirm-remove-summon');
   assert.equal(await current(),null);
