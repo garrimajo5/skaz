@@ -1089,6 +1089,7 @@ function quickResourceTarget(quick,position){
  const replacement=buttons[index];
  const enabled=replacement&&!replacement.disabled?replacement:buttons.find(button=>!button.disabled);
  if(enabled)return enabled;
+ if(quick.id==='magic-slot-balances'&&SkazStorage.resourceConflictInContext?.())return $('#session-menu-trigger');
  if(quick.id==='magic-slot-balances'&&!buttons.length){
   // Spending a manual 1/0 removes both buttons until undo restores the extra use.
   const group=[...quick.querySelectorAll('[data-resource-key]')].find(node=>node.dataset.resourceKey===id);

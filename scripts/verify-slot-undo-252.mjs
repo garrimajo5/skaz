@@ -99,6 +99,70 @@ async function check(profile,route,{empty=false,switchRoute=false}={}){
  }finally{release?.();await page.close()}
 }
 
+async function checkConflict(profile,route){
+ const [width,height,theme]=profile;
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+ page.setDefaultTimeout(5000);
+ const before=store.read();
+ const remote=route==='play'?'spells':'play';
+ try{
+  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+  await page.goto(origin+'/#'+route);
+  await ready(page);
+  const group=slot(page,route);
+  const button=group.locator('button').nth(2);
+  await button.focus();
+  await frame(page);
+  assert.ok(await button.evaluate(hit),'initial focus');
+  const changeByKey=async (p,key='Enter')=>{
+   const reply=p.waitForResponse(change);
+   await p.keyboard.press(key);
+   return (await reply).status();
+  };
+  assert.equal(await changeByKey(page),200);
+  await ready(page);
+  const undo=page.locator('#toast.show #undo');
+  await undo.waitFor();
+  await page.keyboard.press('Tab');
+  assert.ok(await undo.evaluate(hit),'first undo');
+  const other=await browser.newPage({viewport:{width,height},hasTouch:true});
+  try{
+    await other.goto(origin+'/#'+remote);
+    await ready(other);
+    const target=slot(other,remote).locator('button').nth(1);
+    await target.focus();assert.equal(await target.getAttribute('data-counter-delta'),'-1');
+    assert.equal(await changeByKey(other),200);
+    await ready(other);
+  }finally{await other.close()}
+  await page.bringToFront();
+  assert.ok(await undo.evaluate(hit),'undo after second write');
+  assert.equal(await changeByKey(page),409);
+  await page.locator('#sync-status[data-state=problem]').waitFor();
+  await frame(page);
+  assert.equal(await undo.count(),0);
+  const notice=page.locator('#toast.show');
+  assert.match(await notice.innerText(),/Сверить очередь/);
+  const readable=await notice.locator('span').evaluate(el=>el.scrollHeight<=el.clientHeight+1);
+  assert.ok(readable);
+  const menu=page.locator('#session-menu-trigger');
+  const a=await menu.boundingBox(),b=await notice.boundingBox();
+  assert.ok(a.x+a.width<=b.x||a.y+a.height<=b.y||a.y>=b.y+b.height,'notice clears menu');
+  assert.equal(store.read().characterSheet.counters[0].current,1);
+  if(route==='spells'){
+   assert.ok(await menu.evaluate(hit),'focus on reconciliation menu');
+   await page.keyboard.press('Enter');
+  }
+  else await page.locator('#sync-status').click();
+  await page.locator('#resource-review').click();
+  await page.locator('#resource-review-accept').click();
+  await ready(page);await frame(page);
+  assert.equal(store.read().revision,before.revision+2);
+  assert.equal(store.read().characterSheet.counters[0].current,1);
+  assert.equal(await group.locator('button').nth(1).getAttribute('data-counter-delta'),'1');
+  console.log(width,height,route,'stale undo reconciled OK');
+ }finally{await page.close()}
+}
+
 try{
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
  const profiles=[[320,568,'polar'],[820,1180,'atlas'],[1180,820,'coal'],[1512,982,'polar']];
@@ -106,6 +170,10 @@ try{
  for(const profile of profiles)for(const route of ['play','spells']){
   await check(profile,route);
   await check(profile,route,{switchRoute:true});
+ }
+ for(const profile of [...profiles,[540,300,'atlas'],[320,212,'coal']])for(const route of ['spells','play']){
+  setSlot(3,4);
+  await checkConflict(profile,route);
  }
  setSlot(1,0);
  for(const profile of [...profiles,[320,212,'coal']])await check(profile,'spells',{empty:true});

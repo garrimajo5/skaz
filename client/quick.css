@@ -222,6 +222,15 @@ body[data-page]:not([data-concentration-question="true"]) > #toast.show[data-pos
  transform: translateX(-50%);
  max-width: min(440px, 90vw);
 }
+/* A conflict points to the crest. Keep both the message and that menu usable. */
+@media (max-width: 459px) {
+ body[data-page]:not([data-concentration-question="true"]) > #toast.show[data-position="top"][data-resource-notice="problem"]:not([data-persistent="true"]) {
+  left: auto;
+  right: 8px;
+  max-width: calc(100vw - var(--brand-inset, 8px) - var(--touch) - 32px);
+  transform: none;
+ }
+}
 #toast[data-resource-notice="problem"] > span {
  max-block-size: none;
  line-height: 1.15;
