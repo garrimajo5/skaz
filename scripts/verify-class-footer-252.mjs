@@ -1,0 +1,109 @@
+import {createRequire} from 'node:module';
+import {mkdirSync} from 'node:fs';
+import {join,resolve} from 'node:path';
+import assert from 'node:assert/strict';
+import {createAdvancementFieldFixture} from './field-fixture.mjs';
+import {openStore} from '../server/store.mjs';
+import {createApp} from '../server/app.mjs';
+import {randomUUID} from 'node:crypto';
+
+const [pkg,out,mode,...extra]=process.argv.slice(2);
+if(!pkg||!out||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-class-footer-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type]');
+const {chromium}=createRequire(resolve(pkg))('playwright');
+const source=createAdvancementFieldFixture('multiclass');
+const file=source.exportActive(15);
+source.close();
+const store=openStore(':memory:',{campaignPeople:true,coinWalletWrites:true,multiclassRead:true,multiclassWrites:true,classAdvancement:true});
+const command=fields=>({mutationId:randomUUID(),expectedRevision:store.read().revision,...fields});
+store.importActive(command({destination:'new-campaign',file}));
+store.catalog.installBundled({version:store.catalog.previewBundled().version});
+store.saveCharacterBiography(command({characterId:store.read().context.characterId,field:'backstory',value:'Путь к вымышленному маяку.\n'.repeat(50)}));
+const userId='qa-level-owner';
+store.access.apply({action:'bootstrap-owner',userId,displayName:'Вымышленный тестер',campaignId:store.read().context.campaignId,characterId:store.read().context.characterId});
+// Disposable owner and confirmed rows, as in the storage tests. No login or browser writes.
+const view=store.forUser(userId,'qa-class-footer',{write:true});
+view.confirmMulticlass({
+ mutationId:randomUUID(),expectedRevision:view.read().revision,characterId:view.read().context.characterId,
+ version:1,classes:[{classId:'artificer',level:3},{classId:'wizard',level:6}],firstClassId:'artificer',
+});
+const revision=view.read().revision;
+const sessions={authenticate:()=>userId,check:()=>userId,login:()=>{throw Error('No login on synthetic fixture')},logout:()=>{}};
+const server=createApp(store,{classAdvancement:true,individualWrites:true,publicOrigin:'https://fixture.invalid',sessions});
+const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
+try{
+ mkdirSync(out,{recursive:true});
+ await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
+ const page=await browser.newPage({hasTouch:true});
+ page.setDefaultTimeout(6000);
+ await page.goto('http://127.0.0.1:4337/#hero');
+ const frame=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+ const level=page.locator('.hero-toolbar #advance-class');
+ const host=page.locator('#class-advancement-host');
+ const choices=host.getByRole('radio');
+ const nav=host.locator('[data-advancement-class-navigation]');
+ const manual=host.getByRole('button',{name:'Изменить уровни вручную'});
+ const hit=el=>{
+  const r=el.getBoundingClientRect();
+  return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+ };
+ await level.waitFor();
+ for(const [width,height,theme] of [[390,630,'polar'],[390,631,'polar'],[390,844,'polar'],[320,212,'polar'],[320,300,'coal'],[481,300,'atlas'],[600,212,'atlas'],[700,212,'coal'],[820,1180,'atlas'],[1180,820,'coal'],[1512,982,'polar']]){
+  const profile=width+'x'+height;
+  await page.setViewportSize({width,height});
+  if(await page.getAttribute('body','data-theme')!==theme){
+   await page.evaluate(theme=>localStorage.setItem('skaz-theme',theme),theme);
+   await page.reload();await level.waitFor();
+   assert.equal(await page.getAttribute('body','data-theme'),theme);
+  }
+  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+  await frame();
+  const before=await page.evaluate(()=>scrollY);
+  await level.tap();
+  await nav.waitFor();await frame();
+  assert.equal(await choices.count(),13,profile);
+  assert.ok(await nav.getByRole('button',{name:/Далее/}).evaluate(hit),profile+' next');
+  if(height>=350){
+   const gap=await nav.evaluate(row=>{
+    const viewport=row.closest('#dialog-content');
+    const area=viewport.getBoundingClientRect();
+    const manual=row.nextElementSibling.getBoundingClientRect();
+    return manual.top>area.bottom?area.bottom-row.getBoundingClientRect().bottom:0;
+   });
+   assert.ok(Math.abs(gap)<=1,profile+' gap '+gap);
+   if(width===390&&height===844)await page.screenshot({path:join(out,profile+'.png')});
+  }
+  await page.keyboard.press('Tab');await frame();
+  const seen=new Set();
+  for(let i=0;i<13;i++){
+   if(i){await page.keyboard.press('ArrowRight');await frame();}
+   const selected=host.locator('input[name="advancement-class"]:checked');
+   const result=await selected.evaluate((el,large)=>{
+    const card=el.nextElementSibling;
+    const target=large?card.querySelector('strong'):card;
+    const r=target.getBoundingClientRect(),top=card.closest('#dialog-content').getBoundingClientRect().top;
+    const bottom=document.querySelector('[data-advancement-class-navigation]').getBoundingClientRect().top;
+    return {id:el.value,visible:el===document.activeElement&&r.top>=top-1&&r.bottom<=bottom+1
+     &&target.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+   },Boolean(mode));
+   assert.ok(result.visible,profile+' '+result.id);
+   seen.add(result.id);
+   if(i===12&&width===320&&height===212)await page.screenshot({path:join(out,profile+'.png')});
+  }
+  assert.equal(seen.size,13,profile);
+  await page.keyboard.press('Tab');await frame();
+  assert.ok(await nav.getByRole('button',{name:/Далее/}).evaluate(el=>el===document.activeElement),profile+' next focus');
+  await page.keyboard.press('Tab');await frame();
+  assert.ok(await manual.evaluate(el=>el===document.activeElement),profile+' manual focus');
+  assert.ok(await manual.evaluate(hit),profile+' manual');
+  await page.keyboard.press('Escape');
+  await page.locator('dialog[open]').waitFor({state:'hidden'});await frame();
+  assert.ok(await level.evaluate(el=>document.activeElement===el),profile+' return');
+  assert.equal(await page.evaluate(()=>scrollY),before,profile+' position');
+  console.log(profile,theme,'OK');
+ }
+ assert.equal(view.read().revision,revision);
+}finally{
+ await browser.close();
+ if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok));}
+ store.close();
+}
