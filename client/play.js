@@ -209,7 +209,7 @@ const SkazPlay = (()=>{
    returnToDraft();
    return true;
   };
-  modal('<section id="play-summon-dialog" data-fit-dialog-viewport data-close-on-route-change><h2>'+heading+'</h2>'+actions+
+  modal('<section id="play-summon-dialog" data-fit-dialog-viewport data-close-on-route-change'+(returnToDraft?' data-cancel-on-close':'')+'><h2>'+heading+'</h2>'+actions+
    (full&&!selected?'':'<form id="play-summon-form">'+(healthOnly?'':'<label>Имя<input name="name" maxlength="80" required value="'+escape(selected?.name)+'"></label>')+
    '<label>Текущие хиты<input id="play-summon-hp" name="hp" type="text" inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" required value="'+(selected?.hp??'')+'"></label>'+
    '<label>Максимум хитов<input name="maximum" type="text" inputmode="numeric" pattern="0*[1-9][0-9]*" maxlength="4" title="От 1 до 9999" required value="'+(selected?.maxHp??'')+'"></label>'+
@@ -292,13 +292,17 @@ const SkazPlay = (()=>{
    }
    return true;
   };
-  modal('<section id="'+confirmationId+'" data-close-on-route-change><h2>Убрать призыв?</h2><p>'+escape(summonDetails(battleState(),summon))+'</p><p>Призыв исчезнет из списка участников.</p>'+
-   '<div class="dialog-actions"><button type="button" id="play-cancel-remove-summon">Отмена</button>'+
-   '<button type="button" id="play-confirm-remove-summon">Убрать призыв</button></div></section>',{onCancel:cancelRemoval,revealFocusOnResize:true});
+  modal('<section id="'+confirmationId+'" data-close-on-route-change data-fit-dialog-viewport data-cancel-on-close>'+
+   '<div class="play-remove-details" tabindex="0" role="group" aria-labelledby="play-remove-title">'+
+   '<h2 id="play-remove-title">Убрать призыв из списка?</h2>'+
+   '<p id="play-remove-member">'+escape(summonDetails(battleState(),summon))+'</p></div>'+
+   '<div class="dialog-actions"><button type="button" id="play-cancel-remove-summon" aria-describedby="play-remove-member">Отмена</button>'+
+   '<button type="button" id="play-confirm-remove-summon" aria-describedby="play-remove-member">Убрать призыв</button></div></section>',{onCancel:cancelRemoval,revealFocusOnResize:true});
   confirmation=document.getElementById(confirmationId);
   const cancel=document.getElementById('play-cancel-remove-summon');
   cancel.onclick=cancelRemoval;
   cancel.focus({preventScroll:true});
+  cancel.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
   document.getElementById('play-confirm-remove-summon').onclick=()=>{
    if(!valid())return;
    battle.summons=battle.summons.filter(s=>s!==summon);
