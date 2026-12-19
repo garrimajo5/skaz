@@ -1759,6 +1759,7 @@ const SkazStorage = (() => {
       if(!warnings.length)return forceReview?toast('Нет отклонений для согласования'):submit(reviewed);
       if(!forceReview&&warnings.every(item=>item.acknowledged))return submit(reviewed);
       modal('<h2>Проверить характеристики</h2><div class="stats-review" data-fit-dialog-viewport'+routeScope+'>'+SkazProfileRules.render(warnings,true,{stats:reviewed})+'<div class="dialog-actions"><button id="stats-warning-save" class="primary">Сохранить значения</button><button id="stats-warning-back">Исправить</button></div></div>',{revealFocusOnResize:true});
+      SkazProfileRules.bindAgreementNotes(document,warnings);
       const save=$('#stats-warning-save');
       const reviewCurrent=()=>viewCurrent('#stats-warning-save',save);
       $('#stats-warning-back').onclick=()=>{if(reviewCurrent())editStats({focusFirstAbility});};

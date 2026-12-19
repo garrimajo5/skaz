@@ -113,3 +113,34 @@ test('all 20 counters can have two agreements alongside the level',()=>{
  assert.equal(rows.length,41);
  assert.deepEqual(Rules.validateAcknowledgements(rows,'sheet'),rows);
 });
+
+test('agreement notes can only be entered with the matching checkbox and survive toggling',()=>{
+ const {stats,sheet}=profile();
+ const items=Rules.warnings({stats,sheet});
+ const html=Rules.render(items,true,{stats,sheet});
+ assert.equal(html.match(/maxlength="500" disabled/g).length,3);
+ assert.match(html,/Пояснение сохранится только с отметкой/);
+ const fields=new Map();
+ for(const [i] of items.entries()){
+  fields.set('[data-rule-agree="'+i+'"]',{checked:false});
+  fields.set('[data-rule-note="'+i+'"]',{value:''});
+ }
+ const root={querySelector:key=>fields.get(key)};
+ Rules.bindAgreementNotes(root,items);
+ const agree=fields.get('[data-rule-agree="2"]');
+ const note=fields.get('[data-rule-note="2"]');
+ assert.equal(note.disabled,true);
+ agree.checked=true;
+ agree.onchange();
+ assert.equal(note.disabled,false);
+ assert.equal(fields.get('[data-rule-note="0"]').disabled,true);
+ note.value='На эту сессию';
+ agree.checked=false;
+ agree.onchange();
+ assert.equal(note.disabled,true);
+ assert.deepEqual(Rules.readAcknowledgements(root,items),[]);
+ agree.checked=true;
+ agree.onchange();
+ assert.deepEqual(Rules.readAcknowledgements(root,items),[Rules.acknowledge(items[2],note.value)]);
+ assert.equal(note.value,'На эту сессию');
+});
