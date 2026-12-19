@@ -107,7 +107,7 @@ const SkazCampaign = (function(){
       revealSearchForKeyboard(search,viewport);
     }
     if(message?.parentElement===el('dialog'))return;
-    const ordinaryNotice=isTransientSuccessNotice(message)&&!document.querySelector('.concentration-question');
+    const ordinaryNotice=isTransientWorkspaceNotice(message)&&!document.querySelector('.concentration-question');
     const relevant=search&&ordinaryNotice;
     const menuSlot=el('session-menu-notice');
     const menuUndo=ordinaryNotice&&el('session-menu')?.open&&message.dataset.position==='top'&&
@@ -168,7 +168,7 @@ const SkazCampaign = (function(){
     const message=el('toast');
     const relocated=message&&message.parentElement!==document.body;
     if(!noticeFrame&&(viewportResized||noticeShift||relocated||
-      message?.classList.contains('campaign-notice-compact')||isTransientSuccessNotice(message))){
+      message?.classList.contains('campaign-notice-compact')||isTransientWorkspaceNotice(message))){
       noticeFrame=requestAnimationFrame(positionNotice);
     }
   }

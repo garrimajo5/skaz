@@ -175,7 +175,7 @@ body:is([data-page="quests"],[data-page="journal"],[data-page="hero"],[data-page
  #toast.workspace-notice-compact > span:not(:only-child) { max-block-size: 44px; }
 #toast button { flex-shrink: 0; }
 #toast :is(button, span):focus-visible { outline-color: currentColor; }
-#toast[data-kind="success"]:not([data-persistent="true"]) { pointer-events: none; }
+#toast:is([data-kind="success"],[data-resource-notice="problem"]):not([data-persistent="true"]) { pointer-events: none; }
 #toast[data-kind="success"] > button { pointer-events: auto; }
 #toast > span {
  min-width: 0;
@@ -214,13 +214,17 @@ body:is([data-page="quests"],[data-page="journal"],[data-page="hero"],[data-page
   max-width: min(340px, 50vw);
  }
 }
-body[data-page]:not([data-concentration-question="true"]) > #toast.show[data-position="top"][data-kind="success"]:not([data-persistent="true"]) {
+body[data-page]:not([data-concentration-question="true"]) > #toast.show[data-position="top"]:is([data-kind="success"],[data-resource-notice="problem"]):not([data-persistent="true"]) {
  top: max(8px, env(safe-area-inset-top, 0px));
  bottom: auto;
  left: 50%;
  right: auto;
  transform: translateX(-50%);
  max-width: min(440px, 90vw);
+}
+#toast[data-resource-notice="problem"] > span {
+ max-block-size: none;
+ line-height: 1.15;
 }
 .toast-undo-icon { display: none; }
 @media (max-width: 999px), (max-height: 599px), (orientation: portrait) {
