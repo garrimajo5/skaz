@@ -633,9 +633,12 @@ body[data-theme="polar"] .play-effects {
  .hero-toolbar .profile-sections { flex:1; margin:0; }
  .hero-toolbar .workspace-actions { flex:none; }
 }
-@media (max-width:480px) and (min-height:350px) and (orientation:portrait) {
+@media (max-width:480px) and (min-height:300px) {
  .hero-toolbar { display:block; }
  .hero-toolbar .profile-sections { margin-block-end:5px; }
+}
+@media (max-width:480px) and (min-height:300px) and (max-height:349px) {
+ .hero-toolbar { padding-block:3px; }
 }
 
 #personal-spell-retry[aria-disabled="true"] { cursor: wait; }
