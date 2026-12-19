@@ -385,8 +385,7 @@ body[data-theme="polar"] .play-effects {
     padding-block: 1px;
   }
   .play-layout .play-consumables .play-item-copy { flex-basis: min-content; }
-  .play-layout .play-consumables .play-item > .play-row strong { line-height: 16px; }
-  .play-layout .play-item-balance { line-height: 14px; }
+  .play-layout .play-consumables .play-item > .play-row strong { line-height: 1.15; }
   .play-balance-short { display: inline; }
   .play-balance-full {
     position: absolute;
