@@ -21,7 +21,7 @@
 
 ## Текущие направления и следующие шаги
 
-**Последнее по [#252](https://github.com/garrimajo5/skaz/issues/252).** В [fcdcfef3](https://github.com/garrimajo5/skaz/issues/252#issuecomment-7869920084) кнопки разделов и повышение уровня остаются доступны при прокрутке даже в окне 320×300 с увеличенными подписями. [Все девять переходов, черновик и конфликт](design/qa/sticky-character-252.md) · [Маршрут владельца](design/qa/figma-owner-review-252.md). Следом Xiaomi Pad 6 с экранной клавиатурой в обеих ориентациях и решение владельца.
+**Последнее по [#252](https://github.com/garrimajo5/skaz/issues/252).** В [f4fd301d](https://github.com/garrimajo5/skaz/issues/252#issuecomment-7870534458) закреплённые команды доступны на 320×212, последнее поле помещается над клавиатурой в браузерной проверке, а после сверки классов виден выбор класса. [Все девять переходов, черновик и конфликт](design/qa/sticky-character-252.md) · [Маршрут владельца](design/qa/figma-owner-review-252.md). Следом Xiaomi Pad 6 с экранной клавиатурой в обеих ориентациях и решение владельца.
 
 **Последнее по [#2247](https://github.com/garrimajo5/skaz/issues/2247).** В ef78a354 [остаток и максимум согласуются отдельно](design/qa/feat-resource-matrix-2247.md#согласования-остатка-и-максимума). При неизвестном пределе действует значение из листа. [Перенос и проверки](https://github.com/garrimajo5/skaz/issues/2247#issuecomment-7868299105) · [восстановление](design/qa/feat-recovery-labels-2247.md). Следом [проверка на Xiaomi Pad 6](qa/field-acceptance-plan.md#остаток-и-максимум-черты) и решение владельца.
 
