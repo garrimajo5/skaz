@@ -128,7 +128,7 @@ const SkazProfileRules = (() => {
         JSON.parse(prior.facts).maximum+' больше не действует.'+(prior.note?' '+escape(prior.note):'')+'</p>' : '';
       return '<div class="rule-warning" role="group" aria-label="'+escape(label)+'"><p><strong>'+escape(label)+': '+item.actual+'</strong>. '+standard+
         (editable?'':item.acknowledged?'Согласовано с мастером.':'Можно сохранить личное значение.')+'</p>'+history+
-        (editable?'<label><input type="checkbox" data-rule-agree="'+index+'" '+(item.acknowledged?'checked':'')+'> Согласовано с мастером (необязательно)</label><label>Пояснение (необязательно)<textarea data-rule-note="'+index+'" maxlength="500">'+escape(item.note)+'</textarea></label>':item.note?'<p class="small">'+escape(item.note)+'</p>':'')+'</div>';
+        (editable?'<label><input type="checkbox" data-rule-agree="'+index+'" '+(item.acknowledged?'checked':'')+'> Согласовано с мастером (необязательно)</label><label>Пояснение сохранится только с отметкой<textarea data-rule-note="'+index+'" maxlength="500"'+(item.acknowledged?'':' disabled')+'>'+escape(item.note)+'</textarea></label>':item.note?'<p class="small">'+escape(item.note)+'</p>':'')+'</div>';
     }).join('');
     if (!editable && items.every(item => item.acknowledged)) return '<details class="rule-warnings"><summary>Согласованные отклонения: '+items.length+'</summary>'+rows+'</details>';
     return '<section class="panel rule-warnings" aria-label="Отклонения от правил"><h3>Личные значения</h3><p>Правила предупреждают об отличиях. Подтверждение мастера не требуется для сохранения.</p>'+rows+'</section>';
@@ -159,10 +159,20 @@ const SkazProfileRules = (() => {
   function counterNeedsRecovery(counter) {
     return counter?.current!=null&&counter.max!=null&&counter.current<counter.max;
   }
+  function bindAgreementNotes(root, items) {
+    items.forEach((_,index) => {
+      const agree = root.querySelector('[data-rule-agree="'+index+'"]');
+      const note = root.querySelector('[data-rule-note="'+index+'"]');
+      if (!agree || !note) return;
+      // Keep the draft intact if the player toggles the checkbox before saving.
+      agree.onchange = () => { note.disabled = !agree.checked; };
+      agree.onchange();
+    });
+  }
   function readAcknowledgements(root, items) {
     return items.flatMap((item,index) => root.querySelector('[data-rule-agree="'+index+'"]')?.checked ?
       [acknowledge(item,root.querySelector('[data-rule-note="'+index+'"]')?.value ?? '')] : []);
   }
-  return {warnings,limitAgreements,requiresV15,validateAcknowledgements,acknowledge,reconcile,proficiency,spellcastingFacts,adjustCounter,featSpellWarnings,adeptSpellWarnings,counterNeedsRecovery,validateDragonbornBreath,dragonbornBreathRule,dragonbornBreathCounter,render,readAcknowledgements,maxAcknowledgements};
+  return {warnings,limitAgreements,requiresV15,validateAcknowledgements,acknowledge,reconcile,proficiency,spellcastingFacts,adjustCounter,featSpellWarnings,adeptSpellWarnings,counterNeedsRecovery,validateDragonbornBreath,dragonbornBreathRule,dragonbornBreathCounter,render,bindAgreementNotes,readAcknowledgements,maxAcknowledgements};
 })();
 if (typeof module !== 'undefined') module.exports = SkazProfileRules;

@@ -310,6 +310,7 @@ function validateCasting(value){
    modal(`<h2 id="sheet-review-title" tabindex="-1">${reviewTitle}</h2>
     <div class="sheet-review" data-fit-dialog-viewport${routeScope}>${sheetDetails}${SkazProfileRules.render(warnings,true,{sheet,featCounterMaxima})}</div>
     <div class="dialog-actions"><button id="sheet-confirm" class="primary"${keepReview?' aria-label="Подтвердить"':''}>Подтвердить</button><button id="sheet-back">Исправить</button></div>${waitingStatus}`,{revealFocusOnResize:true});
+   SkazProfileRules.bindAgreementNotes(document,warnings);
    const back=$('#sheet-back'),confirm=$('#sheet-confirm');
    const confirmationCurrent=()=>viewCurrent('#sheet-confirm',confirm);
    if(focusLevel)$('#sheet-review-title')?.focus();

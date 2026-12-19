@@ -3605,3 +3605,28 @@ test('sheet review keeps limit and excess decisions independent by ID across a c
  assert.equal(calls.length,1);
  assert.deepEqual(calls[0].sheet.ruleAcknowledgements.map(row=>[row.key,row.note]),[['feat-limit:'+linked.id,'Лимит по решению мастера']]);
 });
+
+test('stats revision carries the note for the exact score and requires explicit confirmation again',async()=>{
+ const calls=[];
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(options.method)calls.push(options.body);
+  return response(payload(0));
+ });
+ await h.api.boot();
+ h.click('edit-stats');
+ const review=async dex=>{
+  statsValues(h,{dex});
+  await h.get('#stats-form').onsubmit({preventDefault(){}});
+ };
+ await review('31');
+ h.get('[data-rule-agree="0"]').checked=true;
+ h.get('[data-rule-note="0"]').value='На время похода';
+ h.get('#stats-warning-back').onclick();
+ await review('31');
+ assert.match(h.dialog(),/data-rule-agree="0" checked/);
+ assert.match(h.dialog(),/На время похода/);
+ h.get('#stats-warning-back').onclick();
+ await review('32');
+ assert.doesNotMatch(h.dialog(),/На время похода|data-rule-agree="0" checked/);
+ assert.deepEqual(calls,[]);
+});
