@@ -431,17 +431,19 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
  background: var(--panel);
 }
 #class-advancement-host .advancement-wizard-nav > span { text-align: center; color: var(--muted); }
+/* Keep the inset inside the opaque row, including on tall screens with a long class list. */
+#dialog:not([data-dialog-viewport]) > #dialog-content[data-advancement-navigation="1"] {
+ padding-block-end: 0;
+}
 #dialog:not([data-dialog-viewport="form"]) #class-advancement-host .advancement-wizard-nav[data-advancement-class-navigation] {
  position: sticky;
- bottom: 10px;
+ bottom: 0;
+ padding-block-end: max(14px, env(safe-area-inset-bottom, 0px));
  z-index: 1;
 }
 @media (max-height: 349px) {
- #dialog:not([data-dialog-viewport]) > #dialog-content[data-advancement-navigation="1"] {
-  padding-block-end: env(safe-area-inset-bottom, 0px);
- }
  #dialog:not([data-dialog-viewport="form"]) #class-advancement-host .advancement-wizard-nav[data-advancement-class-navigation] {
-  bottom: 0;
+  padding-block-end: max(4px, env(safe-area-inset-bottom, 0px));
  }
 }
 #class-advancement-host .advancement-manual-link { margin-block-start: 6px; }
@@ -542,6 +544,32 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
   white-space: normal;
   overflow-wrap: anywhere;
  }
+}
+@media (max-height: 349px) and (max-width: 539px) {
+ /* On the first step Back is always disabled. Leave room for the focused class. */
+ #class-advancement-host .advancement-wizard-nav[data-advancement-class-navigation] {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto;
+  padding-block-start: 4px;
+  gap: 4px;
+  margin-inline-end: calc(18px - var(--touch));
+ }
+ #class-advancement-host [data-advancement-class-navigation] > button:first-child:disabled { display: none; }
+ #class-advancement-host [data-advancement-class-navigation] > button:last-child { padding-inline: 4px; }
+ #class-advancement-host [data-advancement-class-navigation] > span {
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+ }
+}
+@media (max-width: 389px) {
+ #class-advancement-host .advancement-class-initial { display: none; }
+ #class-advancement-host .advancement-class-card {
+  grid-template-columns: minmax(0,1fr) 18px;
+  padding: 6px;
+  gap: 4px;
+  line-height: 1.15;
+ }
+ #class-advancement-host .advancement-class-card strong { overflow-wrap: anywhere; }
 }
 @media (max-height: 630px) and (min-height: 350px) {
  /* Put the bottom inset inside the opaque bar so scrolled fields cannot peek through below it. */
