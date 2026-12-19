@@ -22,12 +22,13 @@ const hit=el=>{
 const ready=page=>page.locator('#sync-status[data-state=ready]').waitFor();
 
 const themeAudit=readFileSync(new URL('./browser-theme-audit.js',import.meta.url),'utf8');
-async function checkRemovalContrast(page,focusId){
+async function checkRemovalContrast(page,theme,focusId){
  const ids=['play-remove-title','play-remove-member','play-cancel-remove-summon','play-confirm-remove-summon'];
- const {labels,focus}=await page.evaluate(ids=>{
+ const {labels,focus,actualTheme}=await page.evaluate(ids=>{
   const audit=window.auditSkazTheme();
-  return {labels:audit.rows.filter(row=>ids.includes(row.id)),focus:audit.focus};
+  return {labels:audit.rows.filter(row=>ids.includes(row.id)),focus:audit.focus,actualTheme:audit.theme};
  },ids);
+ assert.equal(actualTheme,theme,'applied theme');
  assert.deepEqual(labels.map(row=>row.id).sort(),ids.sort());
  assert.equal(focus?.id,focusId);
  assert.ok(focus.visible);
@@ -178,12 +179,12 @@ async function check([width,height,theme]){
   // Use the keyboard here so the theme audit checks the visible focus ring.
   await page.addScriptTag({content:themeAudit});
   await l('#play-remove-active-summon').press('Enter');await frame(page);
-  await checkRemovalContrast(page,'play-cancel-remove-summon');
+  await checkRemovalContrast(page,theme,'play-cancel-remove-summon');
   assert.match(await l('#play-remove-summon-confirmation').innerText(),/№1 · «Страж» · хиты 0\/12/);
   assert.ok(await l('#play-cancel-remove-summon').evaluate(hit),'cancel visible on open');
   await keyboard.press('Tab');await frame(page);
   assert.ok(await l('#play-confirm-remove-summon').evaluate(hit),'confirmation visible on Tab');
-  await checkRemovalContrast(page,'play-confirm-remove-summon');
+  await checkRemovalContrast(page,theme,'play-confirm-remove-summon');
   await keyboard.press('Escape');await frame(page);
   assert.equal(await current(),first);
   assert.ok(await l('#play-remove-active-summon').evaluate(hit),'return to removal control');
