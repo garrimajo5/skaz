@@ -251,8 +251,9 @@ const SkazUI = (()=>{
   const left=container.getBoundingClientRect().left+container.clientLeft+clearance;
   const right=left+container.clientWidth-2*clearance;
   const target=control.getBoundingClientRect();
-  if(target.left<left)container.scrollLeft+=target.left-left;
-  else if(target.right>right)container.scrollLeft+=target.right-right;
+  // Some engines truncate fractional scroll offsets, clipping the focused edge.
+  if(target.left<left)container.scrollLeft+=Math.floor(target.left-left);
+  else if(target.right>right)container.scrollLeft+=Math.ceil(target.right-right);
  }
  return {entryRow,spellSchools,spellCircleLabel,spellControlName,spellIdentityMarkup,spellRange,ordinaryArmorFacts,ordinaryEquipmentFacts,patchButton,sectionLoadFailure,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateDialogViewport,dialogReturn,revealInlineControl};
 })();
