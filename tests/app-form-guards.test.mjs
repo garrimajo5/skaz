@@ -784,6 +784,47 @@ test('a responsive navigation focus handoff only restores a hidden control in it
  `);
  assert.deepEqual(JSON.parse(outcomes),[['campaign',true],['bottom-library',true]]);
 });
+test('a hidden circle picker hands focus only to the selected circle of the same active spell',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`(()=>{
+  const calls=[];
+  page='play';
+  window.innerWidth=390;
+  window.innerHeight=844;
+  getComputedStyle=()=>({position:'static'});
+  document.querySelector=selector=>selector==='#dialog'?{open:false}:null;
+  const button={getClientRects:()=>[{}],getBoundingClientRect:()=>({top:60,bottom:104}),
+   focus(options){calls.push(options);document.activeElement=this;}};
+  const group={querySelector:s=>s==='[data-play-cast-level][aria-pressed="true"]'?button:null};
+  const picker={
+   visible:true,isConnected:true,getAttribute:()=>null,
+   hasAttribute:key=>key==='data-play-cast-select',
+   closest:s=>s.includes('data-play-cast-select')?picker:s==='.play-casting-controls'?group:null,
+   getClientRects(){return this.visible?[{}]:[];},
+   getBoundingClientRect:()=>({top:180,bottom:224}),
+  };
+  function change(mode){
+   let game='original';
+   SkazStorage.contextKey=()=>game;
+   picker.visible=true;
+   document.activeElement=picker;
+   rememberWorkspaceResizeFocus({target:picker});
+   picker.visible=false;
+   document.activeElement=document.body;
+   if(mode==='changed')game='other';
+   if(mode==='route')routeVersion++;
+   if(mode==='disabled')button.disabled=true;
+   restoreWorkspaceResizeFocus();
+  }
+  change('normal');
+  change('changed');
+  change('route');
+  change('disabled');
+  return JSON.stringify(calls);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[{preventScroll:true}]);
+});
+
 test('hidden resource controls return focus to the visible list clear of the bottom dock',()=>{
  const h=harness({hash:'#play'});
  const result=h.run(`(()=>{
