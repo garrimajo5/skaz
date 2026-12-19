@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {resolve,join} from 'node:path';
+import {mkdirSync} from 'node:fs';
+import {createQuickAccessFixture} from './quick-access-fixture.mjs';
+
+const [pkg,dir,mode]=process.argv.slice(2);
+if(!pkg||!dir||mode&&mode!=='--large-type')throw new Error('Usage: node scripts/verify-cast-picker-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type]');
+const {chromium}=createRequire(resolve(pkg))('playwright');
+const origin='http://127.0.0.1:4337';
+const fixture=createQuickAccessFixture();
+const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+const state=async()=> (await (await fetch(origin+'/api/workspace')).json()).state;
+const spell='srd51:2014:spell:magic-missile';
+const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
+try{
+ await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
+ mkdirSync(dir,{recursive:true});
+ const page=await browser.newPage({hasTouch:true,viewport:{width:390,height:844}});
+ page.setDefaultTimeout(5000);
+ await page.goto(origin+'/#play');
+ await page.locator('#sync-status[data-state=ready]').waitFor();
+ const picker=page.locator('[data-play-cast-select="'+spell+'"]');
+ const chosen=page.locator('[data-play-cast-level="'+spell+'"][aria-pressed=true]');
+ const cast=page.locator('[data-play-cast="'+spell+'"]');
+ await picker.waitFor();
+ await picker.focus();
+ await picker.selectOption('3');
+ await frame(page);
+ for(const [width,height] of [[390,844],[320,212],[390,844],[820,1180],[700,212],[1180,820],[1000,600],[1180,820],[320,568],[1512,982],[320,212],[700,212],[390,300],[999,599],[412,915]]){
+  await page.setViewportSize({width,height});
+  await frame(page);
+  const narrow=await picker.isVisible();
+  const control=narrow?picker:chosen;
+  const check=await control.evaluate(el=>{
+   const box=el.getBoundingClientRect();
+   const css=getComputedStyle(el);
+   const label=el.selectedOptions?.[0]?.textContent??el.textContent;
+   const probe=document.createElement('span');
+   probe.style.cssText='position:absolute;visibility:hidden;white-space:nowrap';
+   for(const key of ['fontSize','fontFamily','fontWeight','fontStyle','fontVariantNumeric','letterSpacing'])probe.style[key]=css[key];
+   probe.textContent=label;
+   document.body.append(probe);
+   const needed=probe.getBoundingClientRect().width+parseFloat(css.paddingLeft)+parseFloat(css.paddingRight);
+   probe.remove();
+   return {label,space:el.clientWidth,needed,focused:document.activeElement===el,
+    hit:el.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height/2)),
+    within:document.documentElement.scrollWidth<=innerWidth};
+  });
+
+  assert.ok(check.space>=check.needed-0.5,JSON.stringify(check));
+  assert.ok(check.focused&&check.hit&&check.within,JSON.stringify(check));
+  assert.equal(check.label,narrow?'Кр.3':'3');
+  if(height===844||width===1000)await page.screenshot({path:join(dir,width+'.png')});
+ }
+ // Scrolling away from a focused choice is intentional. A resize must not undo it.
+ await page.setViewportSize({width:390,height:212});
+ await frame(page);
+ await page.evaluate(()=>scrollTo(0,0));
+ await frame(page);
+ assert.ok(await picker.evaluate(el=>el.getBoundingClientRect().top>=innerHeight));
+ for(const width of [320,700,390]){
+  await page.setViewportSize({width,height:212});
+  await frame(page);
+  assert.ok(await page.evaluate(()=>scrollY<=1),'Manual scroll was undone at '+width);
+ }
+ // An explicit blur must not be undone by another change of layout.
+ await picker.focus();
+ assert.equal(await picker.evaluate(el=>el===document.activeElement),true);
+ await picker.evaluate(el=>el.blur());
+ await page.setViewportSize({width:1180,height:820});
+ await frame(page);
+ assert.equal(await chosen.evaluate(el=>el===document.activeElement),false);
+ await cast.focus();
+ await page.setViewportSize({width:390,height:844});
+ await frame(page);
+ assert.equal(await cast.evaluate(el=>el===document.activeElement),true);
+ assert.equal(await picker.inputValue(),'3');
+ const before=await state();
+ const nextWrite=()=>page.waitForResponse(r=>r.url().endsWith('/api/resources/change')&&r.request().method()==='POST');
+ const spent=nextWrite();
+ await cast.tap();
+ assert.equal((await spent).status(),200);
+ await page.locator('#sync-status[data-state=ready]').waitFor();
+ const after=await state();
+ assert.deepEqual(after.slots,{...before.slots,3:before.slots[3]-1});
+ const restored=nextWrite();
+ await page.locator('#toast.show #undo').tap();
+ assert.equal((await restored).status(),200);
+ await page.locator('#sync-status[data-state=ready]').waitFor();
+ assert.deepEqual((await state()).slots,before.slots);
+ console.log(mode||'normal','15 viewports, scroll, focus, third circle and undo passed');
+}finally{
+ await browser.close();
+ if(fixture.server.listening)await fixture.stop();
+}

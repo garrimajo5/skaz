@@ -300,6 +300,8 @@ body[data-theme="polar"] .play-effects {
     display: block;
     appearance: none;
     width: var(--touch);
+    /* Keep the circle number clear of the arrow with larger minimum fonts. */
+    min-inline-size: calc(3.6ch + 18px);
     min-height: var(--touch);
     padding: 3px 13px 3px 3px;
     background: var(--raised);
@@ -1657,7 +1659,11 @@ body[data-page="play"] .play-layout { display: block; }
     padding-inline: 6px;
     text-align: center;
   }
-  .play-layout .play-spell-action .play-casting-controls > .play-action-command { width: clamp(124px, 16cqw, 150px); }
+  .play-layout .play-spell-action .play-casting-controls > .play-action-command {
+    width: clamp(124px, 16cqw, 150px);
+    min-inline-size: min-content;
+    overflow-wrap: break-word;
+  }
   .play-layout .play-action-command > .play-cost { color: var(--muted); font-weight: 400; }
 
   .play-screen #play-quick-slot > #quick-state { grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }

@@ -2506,14 +2506,26 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
 }
 const workspaceNavButtons=':is(.sidebar nav, .bottomnav) button';
 let workspaceResizeFocus=null;
+function rememberCastVisibility(){
+ const focus=workspaceResizeFocus;
+ if(!focus?.cast||focus.target!==document.activeElement||!focus.target.getClientRects().length)return;
+ // Ignore scroll anchoring during a resize. Keep the last intentional reading position.
+ if(focus.view&&(focus.view.width!==window.innerWidth||focus.view.height!==window.innerHeight))return;
+ const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
+ const box=focus.target.getBoundingClientRect();
+ focus.view={width:window.innerWidth,height:window.innerHeight,visible:box.top<bottom&&box.bottom>top};
+}
+window.addEventListener('scroll',rememberCastVisibility,{passive:true});
 function rememberWorkspaceResizeFocus(event){
  if(deferredCrestReveal&&event.target!==deferredCrestReveal.target)deferredCrestReveal=null;
  const resourceControl=event.target.closest?.('#play-resource-toggle, #quick-filter-exhausted');
- const target=resourceControl||event.target.closest?.(workspaceNavButtons);
+ const castChoice=event.target.closest?.('[data-play-cast-select], [data-play-cast-level]');
+ const target=resourceControl||castChoice||event.target.closest?.(workspaceNavButtons);
  workspaceResizeFocus=target?{
-  target, resource:Boolean(resourceControl), current:target.getAttribute('aria-current')==='page',
+  target, resource:Boolean(resourceControl), cast:Boolean(castChoice), current:target.getAttribute('aria-current')==='page',
   route:routeVersion, context:SkazStorage.contextKey(),
  }:null;
+ if(castChoice)rememberCastVisibility();
 }
 function clearWorkspaceResizeFocus(event){
  // A breakpoint can blur a hidden button without providing another focus target.
@@ -2525,8 +2537,27 @@ function restoreWorkspaceResizeFocus(){
  const focus=workspaceResizeFocus;
  if(!focus||focus.route!==routeVersion||focus.context!==SkazStorage.contextKey()||$('#dialog')?.open)return;
  const {target,current,resource}=focus;
- if(!target.isConnected||target.getClientRects().length||
-    (document.activeElement!==target&&document.activeElement!==document.body))return;
+ if(!target.isConnected||(document.activeElement!==target&&document.activeElement!==document.body))return;
+ if(focus.cast){
+  if(page!=='play')return;
+  let choice=target;
+  if(!target.getClientRects().length){
+   // Do not move keyboard focus to an offscreen replacement after the reader scrolled away.
+   if(focus.view?.visible===false){workspaceResizeFocus=null;return;}
+   const selector=target.hasAttribute('data-play-cast-select')
+    ?'[data-play-cast-level][aria-pressed="true"]':'[data-play-cast-select]';
+   choice=target.closest('.play-casting-controls')?.querySelector(selector);
+   if(!choice||choice.disabled||!choice.getClientRects().length)return;
+   choice.focus({preventScroll:true});
+  }
+  if(focus.view?.visible!==false)revealPlayDialogTrigger(choice);
+  if(workspaceResizeFocus?.target===choice){
+   workspaceResizeFocus.view=null;
+   rememberCastVisibility();
+  }
+  return;
+ }
+ if(target.getClientRects().length)return;
  if(resource){
   const list=$('#quick-resource-list');
   if(page==='play'&&list?.getClientRects().length){
