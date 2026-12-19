@@ -21,7 +21,7 @@
 
 ## Текущие направления и следующие шаги
 
-**Последнее по [#252](https://github.com/garrimajo5/skaz/issues/252).** В b264b0d2 [правила реакции](design/qa/reaction-rule-252/after.png) читаются без перекрытия кнопкой закрытия. [Закреплённые команды листа](design/qa/sticky-character-252.md), [касания ресурсов](design/qa/strixhaven-resource-press-2247-252.md#касания-ресурсов) и [возврат к повышению после изменения запасов](design/qa/feat-resource-matrix-2247.md#ручные-пределы-и-реакция) проверены. Следом физическая приёмка Xiaomi Pad 6.
+**Последнее по [#252](https://github.com/garrimajo5/skaz/issues/252).** В [21635bad](https://github.com/garrimajo5/skaz/issues/252#issuecomment-7868779210) фокус после сверки и сохранения возвращается к характеристике и карандашу под закреплённой панелью. [Снимки, повтор и конфликт](design/qa/sticky-character-252.md#возврат-к-характеристикам-и-защита-от-повторов) · [Проверка владельца](design/qa/figma-owner-review-252.md). Следом проверка на Xiaomi Pad 6 с экранной клавиатурой в обеих ориентациях и решение владельца.
 
 **Последнее по [#2247](https://github.com/garrimajo5/skaz/issues/2247).** В ef78a354 [остаток и максимум согласуются отдельно](design/qa/feat-resource-matrix-2247.md#согласования-остатка-и-максимума). При неизвестном пределе действует значение из листа. [Перенос и проверки](https://github.com/garrimajo5/skaz/issues/2247#issuecomment-7868299105) · [восстановление](design/qa/feat-recovery-labels-2247.md). Следом [проверка на Xiaomi Pad 6](qa/field-acceptance-plan.md#остаток-и-максимум-черты) и решение владельца.
 
