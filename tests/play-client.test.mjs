@@ -1411,6 +1411,7 @@ test('Bountiful Luck is available only for the hero reaction and ignores late ru
  await open('bonus');
  assert.doesNotMatch(h.html(),/Бездонная удача/);
  await open('reaction');
+ assert.match(h.html(),/<h2 id="play-turn-title">Реакции<\/h2>/);
  assert.match(h.html(),/Бездонная удача/);
  assert.equal(reads,0);
  const loading=details.ontoggle();
