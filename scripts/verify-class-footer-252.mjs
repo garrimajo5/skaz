@@ -47,6 +47,46 @@ try{
   return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
  };
  await level.waitFor();
+ // The taller identity strip on a narrow phone can push a focused control below the dock.
+ const draft=page.locator('#hero-bio-input-goals');
+ await page.locator('#hero-jump-goals').press('Enter');
+ await page.locator('#hero-bio-edit-goals').press('Enter');
+ await draft.fill('Вернуться к маяку');
+ const resize=async(width,height)=>{await page.setViewportSize({width,height});await frame();};
+ const sectionButtons=page.locator('.hero-toolbar button');
+ assert.equal(await sectionButtons.count(),10);
+ for(const action of await sectionButtons.all()){
+  const id=await action.getAttribute('id');
+  await resize(1512,982);
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await action.focus();
+  await frame();
+  assert.ok(await action.evaluate(hit),id+' wide');
+  await resize(320,568);
+  if(id==='advance-class')await page.screenshot({path:join(out,'toolbar-focus.png')});
+  assert.ok(await action.evaluate(hit),id+' portrait');
+  assert.equal(await page.evaluate(()=>document.activeElement.id),id);
+ }
+ await page.keyboard.press('Enter');
+ await nav.waitFor();
+ await page.keyboard.press('Escape');
+ await host.waitFor({state:'hidden'});
+ await frame();
+ assert.ok(await level.evaluate(hit));
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'advance-class');
+ assert.equal(await draft.inputValue(),'Вернуться к маяку');
+ assert.equal(view.read().revision,revision);
+ if(mode==='--large-type'){
+  await resize(600,350);
+  assert.ok(await level.evaluate(hit));
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await frame();
+  assert.equal(await level.evaluate(hit),false);
+  await resize(601,351);
+  assert.equal(await page.evaluate(()=>scrollY),0,'respect scrolling away from the toolbar');
+ }
+ await page.locator('#hero-bio-cancel-goals').press('Enter');
+ await resize(1512,982);
  for(const [width,height,theme] of [[390,630,'polar'],[390,631,'polar'],[390,844,'polar'],[320,212,'polar'],[320,300,'coal'],[481,300,'atlas'],[600,212,'atlas'],[700,212,'coal'],[820,1180,'atlas'],[1180,820,'coal'],[1512,982,'polar']]){
   const profile=width+'x'+height;
   await page.setViewportSize({width,height});

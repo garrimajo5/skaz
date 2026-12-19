@@ -374,6 +374,40 @@ test('a reduced keyboard viewport reveals catalog search without moving a visibl
  assert.deepEqual(JSON.parse(result),[{top:518,behavior:'instant'}]);
 });
 
+test('hero toolbar resize keeps both rows together, prioritizes focus and respects manual scrolling',()=>{
+ const h=harness();
+ const result=h.run(`
+  const frames=[], moves=[];
+  requestAnimationFrame=fn=>frames.push(fn);
+  window.scrollBy=({top})=>moves.push(top);
+  const bounds=(top,height)=>({top,height,bottom:top+height});
+  const button={matches:s=>s.includes('.hero-toolbar button'),getBoundingClientRect:()=>buttonBox};
+  const toolbar={contains:el=>el===button,getBoundingClientRect:()=>barBox};
+  document.querySelector=s=>s==='#main .hero-toolbar'?toolbar:null;
+  document.activeElement=button;
+  let barBox,buttonBox;
+  function resize(start,barHeight,buttonTop,blur=false){
+   heroFocusView=null;
+   window.innerHeight=600;
+   buttonBox=bounds(start,44);
+   barBox=bounds(start,barHeight);
+   rememberHeroFocusView();
+   window.innerHeight=300;
+   buttonBox=bounds(buttonTop,44);
+   barBox=bounds(275,barHeight);
+   restoreHeroFocusAfterResize();
+   if(blur)document.activeElement=null;
+   while(frames.length)frames.shift()();
+  }
+  resize(100,100,280);
+  resize(100,400,350);
+  resize(650,100,280);
+  resize(100,100,280,true);
+  JSON.stringify(moves)
+ `);
+ assert.deepEqual(JSON.parse(result),[79,98]);
+});
+
 test('short landscape reveals obscured character tabs only from the page top',()=>{
  const h=harness({matchMedia:()=>({matches:true,addEventListener(){}})});
  const result=h.run(`
@@ -398,6 +432,7 @@ test('short landscape reveals obscured character tabs only from the page top',()
   window.scrollY=0;elements['#dialog']={open:true};revealCharacterTabsAtTop();flush();
   elements['#dialog'].open=false;
   document.activeElement={matches:selector=>selector.includes('textarea')};revealCharacterTabsAtTop();flush();
+  document.activeElement={matches:selector=>selector==='.hero-toolbar button'};revealCharacterTabsAtTop();flush();
   document.activeElement=null;revealCharacterTabsAtTop();routeVersion++;flush();
   dockPosition='static';revealCharacterTabsAtTop();flush();
   JSON.stringify(scrolls)`);

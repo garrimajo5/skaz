@@ -1629,13 +1629,14 @@ function syncHeroKeyboardSpace(){
 let heroFocusView=null;
 function heroFocusViewport(){
  const field=document.activeElement;
- if(page!=='hero'||!field?.matches?.('.hero-biography-block textarea,'+heroSectionTarget)||$('#dialog')?.open)return null;
+ if(page!=='hero'||!field?.matches?.('.hero-toolbar button,.hero-biography-block textarea,'+heroSectionTarget)||$('#dialog')?.open)return null;
  const toolbar=$('#main .hero-toolbar');
  if(!toolbar)return null;
  const viewport=window.visualViewport;
  const bounds=workspaceVerticalBounds(viewport);
- return {field,width:viewport?.width??window.innerWidth,height:viewport?.height??window.innerHeight,
-  top:Math.max(bounds.top,toolbar.getBoundingClientRect().bottom)+4,bottom:bounds.bottom-4};
+ const inToolbar=toolbar.contains(field);
+ return {field,toolbar:inToolbar?toolbar:null,width:viewport?.width??window.innerWidth,height:viewport?.height??window.innerHeight,
+  top:(inToolbar?bounds.top:Math.max(bounds.top,toolbar.getBoundingClientRect().bottom))+4,bottom:bounds.bottom-4};
 }
 function rememberHeroFocusView(){
  const view=heroFocusViewport();
@@ -1665,6 +1666,11 @@ function restoreHeroFocusAfterResize(){
   heroFocusView=null;
   if(before.visible){
    if(view.field.matches('textarea'))revealHeroEditor(view);
+   else if(view.toolbar){
+    // Keep both rows together when they fit above the bottom navigation.
+    const fits=view.toolbar.getBoundingClientRect().height<=view.bottom-view.top;
+    revealAboveWorkspaceDock(fits?view.toolbar:view.field);
+   }
    else revealBelowHeroToolbar(view.field,true);
   }
   rememberHeroFocusView();
@@ -1795,6 +1801,8 @@ function revealCharacterTabsAtTop(){
  requestAnimationFrame(()=>{
   if(route!==routeVersion||!shortCharacterLandscape.matches||window.scrollY!==0||$('#dialog')?.open)return;
   if(document.activeElement?.matches?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])'))return;
+  // Toolbar focus has its own resize handler that respects scrolling away.
+  if(document.activeElement?.matches?.('.hero-toolbar button'))return;
   revealAboveWorkspaceDock($('#main .profile-sections'));
  });
 }
@@ -2598,8 +2606,9 @@ document.addEventListener('focusin',rememberWorkspaceResizeFocus);
 $('#main')?.addEventListener('focusin',event=>{
  if(page!=='hero')return;
  const target=event.target;
- if(target.matches?.('[data-hero-section]')){
+ if(target.matches?.('.hero-toolbar button')){
   revealHeroSectionButton(target);
+  rememberHeroFocusView();
  }else if(target.matches?.('.hero-biography-block textarea')){
   syncHeroKeyboardSpace();
   const view=heroFocusViewport();
