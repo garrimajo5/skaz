@@ -136,6 +136,15 @@ async function run(browser,profile){
   await page.locator('#sync-status[data-status=resource-conflict]').waitFor();
   await turn(page);
   const conflict=await state(page,false,profile.focus);
+  const notice=page.locator('#toast.show');
+  assert.match(await notice.innerText(),/Сверить очередь/);
+  assert.equal(await notice.locator('#undo').count(),0);
+  assert.ok(await notice.locator('span').evaluate(el=>{
+   const rect=el.getBoundingClientRect();
+   return el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1&&
+    rect.left>=0&&rect.right<=innerWidth&&rect.top>=0&&rect.bottom<=innerHeight;
+  }),'Review instruction must fit without scrolling');
+  assert.equal(await notice.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
   assert.ok(Object.values(conflict.identities).every(Boolean),JSON.stringify(conflict));
   assert.equal(conflict.focus,true);
   assert.equal(conflict.query,pending.query);

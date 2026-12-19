@@ -3662,3 +3662,29 @@ test('counter review distinguishes an unknown proficiency maximum from a stored 
  await h.get('#sheet-confirm').onclick();
  assert.deepEqual(calls[0].sheet.counters,[{...counter,max:0,current:0}]);
 });
+
+test('late resource conflict replaces only the visible resource notice outside play',async()=>{
+ for(const [status,active,expected] of [[409,true,/Сверить очередь/],[403,true,/доступ/i],[409,false,null],[503,true,null]]){
+  let finish;
+  const h=harness(memory(),memory(),async url=>{
+   if(url==='/api/workspace')return response(payload(0));
+   if(url==='/api/resources/change')return new Promise(resolve=>{finish=resolve;});
+   throw Error(url);
+  },undefined,undefined,true);
+  await h.api.boot();
+  h.api.resourceDelta({kind:'slot',level:1},-1,h.api.snapshotKey());
+  h.document.body={dataset:{page:'spells'}};
+  h.get('#toast').matches=selector=>active&&selector==='.show[data-resource-notice="pending"]';
+  const count=h.messages.length;
+  finish({ok:false,status,json:async()=>({error:'Ошибка записи'})});
+  await tick();
+  assert.equal(h.api.pendingCount(),1);
+  assert.equal(h.api.canResource(),status===503);
+  assert.equal(h.messages.length,count+Number(Boolean(expected)));
+  if(expected){
+   assert.match(h.messages.at(-1),expected);
+   assert.equal(h.messageOptions.at(-1).error,true);
+   assert.equal(h.messageOptions.at(-1).resourceProblem,true);
+  }
+ }
+});

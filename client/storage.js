@@ -205,8 +205,11 @@ const SkazStorage = (() => {
       // A retry can lose access without advancing the revision or sending a new command.
       if(status==='denied')resourceGeneration++;
       resourceFailure=(error.message||'Нет связи с сервером.')+(!error.status&&resourceQueue?.length?' Очередь сохранена в браузере. Можно повторить отправку.':'');
-      if(resourceConflictInContext()&&document.body?.dataset.page==='play'){
-        toast('В меню СКАЗ выбери «Сверить очередь».',undefined,{error:true});
+      const pendingNotice=$('#toast')?.matches?.('.show[data-resource-notice="pending"]');
+      if(resourceConflictInContext()&&(pendingNotice||document.body?.dataset.page==='play')){
+        toast('СКАЗ → Сверить очередь',undefined,{error:true,resourceProblem:true});
+      }else if(status==='denied'&&pendingNotice&&resourceContextMatches()){
+        toast('Нет доступа. Проверь вход.',undefined,{error:true,resourceProblem:true});
       }
     }finally{resourceSending=false;render('resources',{resourceSettled:true,resourceQueueChanged:true});}
   }
