@@ -562,16 +562,11 @@ function updateSpellbookResources(screen,settled){
    const stats=slots.querySelector('.spell-stats'),nextStats=draft.querySelector('.spell-stats');
    const sameStats=stats?stats.isEqualNode(nextStats):!nextStats;
    // A reply can arrive between pointerdown and pointerup on the next slot.
-   if(!sameStats||!patchResourceTrackers(slots,draft)){
-    const active=document.activeElement;
-    const group=active?.closest?.('[data-resource-key]');
-    const index=group?Array.from(group.querySelectorAll('button')).indexOf(active):-1;
-    slots.replaceChildren(draft);
-    if(index>=0){
-     const matching=Array.from(slots.querySelectorAll('[data-resource-key]')).find(node=>node.dataset.resourceKey===group.dataset.resourceKey);
-     matching?.querySelectorAll('button')[index]?.focus({preventScroll:true});
-    }
-   }
+   const active=document.activeElement;
+   const position=slots.contains(active)?trackerPosition(active.closest('.resource-dots button')):null;
+   if(!sameStats||!patchResourceTrackers(slots,draft))slots.replaceChildren(draft);
+   // A numeric restore disables itself at the maximum even without a rebuild.
+   if(position)restoreQuickResourceFocus(slots,position);
    slots._resourceMarkup=markup;
   }
  }
@@ -1061,6 +1056,10 @@ function quickResourceFocus(){
   }
   return action?{actionId:action.id}:null;
  }
+ return trackerPosition(button);
+}
+function trackerPosition(button){
+ if(!button)return null;
  const field=button.dataset.counterId?'counterId':'resource';
  const id=button.dataset[field];
  if(!id)return null;

@@ -1015,6 +1015,29 @@ test('magic and quick access only reuse controls for matching resource groups an
  assert.deepEqual(JSON.parse(result),{changedGroup:false,changedAction:false,updated:true,patched:[['slot1','1']]});
 });
 
+test('Magic moves focus off a full numeric restore onto the same counter only',()=>{
+ const h=harness();
+ const result=h.run(`(()=>{
+  const calls=[];
+  const button=id=>({dataset:{counterId:id},focus:options=>calls.push([id,options.preventScroll])});
+  const spend=button('manual-slot'),restore=button('manual-slot'),other=button('other');
+  restore.parentElement={querySelectorAll:()=>[spend,restore]};
+  restore.closest=()=>restore;
+  document.activeElement=restore;
+  const slots={contains:el=>el===restore,querySelector:()=>null,querySelectorAll:()=>[other,spend,restore]};
+  const actions={querySelector:()=>null};
+  const screen={querySelector:s=>s==='#magic-slot-balances'?slots:s==='#edit-sheet-magic'?null:actions};
+  document.createElement=()=>({content:{querySelector:()=>null}});
+  SkazSpellbook.updateResources=()=>true;
+  magicResourceContent=()=>'restored';
+  spellAddState=()=>null;
+  patchResourceTrackers=()=>{restore.disabled=true;return true};
+  updateSpellbookResources(screen,true);
+  return JSON.stringify(calls);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[['manual-slot',true]]);
+});
+
 test('a retained tracker losing access moves focus within its own resource panel',()=>{
  const h=harness();
  const calls=h.run(`(()=>{
