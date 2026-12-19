@@ -536,9 +536,14 @@ async function run(browser,profile) {
 
 mkdirSync(out,{recursive:true});
 const browserOptions=chromiumPath?{executablePath:resolve(chromiumPath)}:{channel:'msedge'};
+const largePhone=process.env.SKAZ_QA_LARGE_PHONE==='1';
+if(largePhone)browserOptions.args=['--blink-settings=minimumFontSize=24'];
 const browser=await chromium.launch({...browserOptions,headless:true});
 try{
  const results=[];
- for(const profile of profiles)results.push(await run(browser,profile));
+ const reviewProfiles=largePhone
+  ?['polar','coal','atlas'].map(theme=>({...profiles.find(profile=>profile.width===390),theme,capture:[]}))
+  :profiles;
+ for(const profile of reviewProfiles)results.push(await run(browser,profile));
  writeFileSync(join(out,chromiumPath?'chromium.json':'edge.json'),JSON.stringify({browser:browser.version(),results},null,2)+'\n');
 }finally{await browser.close();}
