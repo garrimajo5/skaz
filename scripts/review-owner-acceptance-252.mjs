@@ -75,16 +75,30 @@ async function screen(page, profile, route) {
 
 async function checkStatsReview(page,profile){
  await page.locator('#hero-jump-stats').press('Enter');
+ const tabTo=async selector=>{
+  const target=page.locator(selector);
+  for(let i=0;i<12;i++){
+   await page.keyboard.press('Tab');
+   if(await target.evaluate(el=>el===document.activeElement))return;
+  }
+  assert.fail('Keyboard cannot reach '+selector);
+ };
  const pencil=page.locator('#edit-stats');
- await pencil.press('Enter');
+ await page.keyboard.press('Tab');
+ assert.ok(await pencil.evaluate(el=>el===document.activeElement));
+ await page.keyboard.press('Enter');
  const score=page.locator('#stats-dex');
- await score.fill('31');
- await page.locator('#stats-form button[type=submit]').press('Enter');
+ await tabTo('#stats-dex');
+ await page.keyboard.press('Control+A');
+ await page.keyboard.type('31');
+ await tabTo('#stats-form button[type=submit]');
+ await page.keyboard.press('Enter');
  const agree=page.locator('[data-rule-agree]').first();
  const note=page.locator('[data-rule-note]').first();
  await agree.waitFor();
  assert.equal(await note.isDisabled(),true);
- await agree.press('Space');
+ await tabTo('[data-rule-agree="0"]');
+ await page.keyboard.press('Space');
  await page.keyboard.press('Tab');
  await frame(page);
  const checkNote=async()=>{
@@ -107,7 +121,8 @@ async function checkStatsReview(page,profile){
    assert.equal(await note.evaluate(el=>el.selectionStart),cursor);
   }
  }
- await page.locator('#stats-warning-back').press('Enter');
+ await tabTo('#stats-warning-back');
+ await page.keyboard.press('Enter');
  assert.equal(await score.evaluate(el=>document.activeElement===el&&el.value==='31'),true);
  await page.keyboard.press('Escape');
  await page.locator('#dialog').waitFor({state:'hidden'});
