@@ -21,7 +21,7 @@
 
 ## Текущие направления и следующие шаги
 
-**Последнее по [#252](https://github.com/garrimajo5/skaz/issues/252).** В [9ba5b9b5](design/qa/wizard-class-card-focus-252.md) проверены выбор класса с клавиатуры и возврат к закреплённой [панели персонажа](design/qa/figma-owner-review-252.md). Проверены три темы и увеличенный текст. [Панель ресурсов](design/qa/figma-288-resource-rail-252.md) · [Переходы к разделам](design/qa/sticky-character-252.md). Далее Xiaomi Pad 6 с клавиатурой в обеих ориентациях и решение владельца.
+**Последнее по [#252](https://github.com/garrimajo5/skaz/issues/252).** В [3067dce3](design/qa/sticky-character-252.md#фокус-на-панели-после-сужения-окна) панель сохраняет видимость активной кнопки при сужении окна. Проверены черновик, отложенный ответ и отмена расхода после перехода на лист. [Выбор класса](design/qa/wizard-class-card-focus-252.md) · [Маршрут владельца](design/qa/figma-owner-review-252.md). Далее Xiaomi Pad 6 с клавиатурой в обеих ориентациях и решение владельца.
 
 **Последнее по [#2247](https://github.com/garrimajo5/skaz/issues/2247).** В ef78a354 [остаток и максимум согласуются отдельно](design/qa/feat-resource-matrix-2247.md#согласования-остатка-и-максимума). При неизвестном пределе действует значение из листа. [Перенос и проверки](https://github.com/garrimajo5/skaz/issues/2247#issuecomment-7868299105) · [восстановление](design/qa/feat-recovery-labels-2247.md). Следом [проверка на Xiaomi Pad 6](qa/field-acceptance-plan.md#остаток-и-максимум-черты) и решение владельца.
 
