@@ -1998,6 +1998,8 @@ body[data-page="play"] .play-layout { display: block; }
   }
   .bottomnav button {
     display: grid;
+    /* Separate enlarged labels without widening the default mobile row. */
+    padding-inline: clamp(2px, 0.6ch - 2.6px, 8px);
     min-inline-size: max-content;
     grid-template-columns: max-content;
     grid-template-rows: minmax(24px, max-content) max-content;
