@@ -42,3 +42,9 @@ Edge 9/9 в трёх темах. Проверены размеры от 320×568
 node scripts/verify-cast-picker-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR
 node scripts/verify-cast-picker-252.mjs PLAYWRIGHT_PACKAGE LARGE_REPORT_DIR --large-type
 ~~~
+
+## Перенос названия предмета и ввод зарядов · 19.12.2026
+
+На 320×568 с минимальным размером шрифта 24 px название «Палочка секретов» переносилось с шагом 16 px. Теперь шаг зависит от размера текста. [До](figma-288-quick-access-252/charges-before.png) · [После](figma-288-quick-access-252/charges-after.png) · [Известный ноль](figma-288-quick-access-252/charges-zero.png).
+
+В Edge команда `node scripts/verify-play-charge-layout-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR` проверяет два режима текста. Вымышленный герой из «Быстрого доступа» открывает ввод в инвентаре. Проверены неизвестный остаток, запись нуля и затем двух зарядов. При переходе с 320×568 на 820×1180 поле сохраняет фокус и число. После перезагрузки остатки в карточке и панели 1512×982 совпадают. Проверка относится к карточке и вводу зарядов.
