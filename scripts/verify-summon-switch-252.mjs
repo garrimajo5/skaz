@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -19,6 +20,22 @@ const hit=el=>{
  return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
 };
 const ready=page=>page.locator('#sync-status[data-state=ready]').waitFor();
+
+const themeAudit=readFileSync(new URL('./browser-theme-audit.js',import.meta.url),'utf8');
+async function checkRemovalContrast(page,focusId){
+ const ids=['play-remove-title','play-remove-member','play-cancel-remove-summon','play-confirm-remove-summon'];
+ const {labels,focus}=await page.evaluate(ids=>{
+  const audit=window.auditSkazTheme();
+  return {labels:audit.rows.filter(row=>ids.includes(row.id)),focus:audit.focus};
+ },ids);
+ assert.deepEqual(labels.map(row=>row.id).sort(),ids.sort());
+ assert.equal(focus?.id,focusId);
+ assert.ok(focus.visible);
+ for(const result of [...labels,focus]){
+  assert.ok(result.pass===true&&Number.isFinite(result.ratio)&&!result.manual?.length,
+   'Unverified contrast: '+JSON.stringify(result));
+ }
+}
 
 const before=store.read();
 async function check([width,height,theme]){
@@ -158,11 +175,15 @@ async function check([width,height,theme]){
    assert.equal(await current(),first);
    assert.equal(await l('.play-hp-current').innerText(),'0');
   }
-  await click('#play-remove-active-summon');
+  // Use the keyboard here so the theme audit checks the visible focus ring.
+  await page.addScriptTag({content:themeAudit});
+  await l('#play-remove-active-summon').press('Enter');await frame(page);
+  await checkRemovalContrast(page,'play-cancel-remove-summon');
   assert.match(await l('#play-remove-summon-confirmation').innerText(),/№1 · «Страж» · хиты 0\/12/);
   assert.ok(await l('#play-cancel-remove-summon').evaluate(hit),'cancel visible on open');
   await keyboard.press('Tab');await frame(page);
   assert.ok(await l('#play-confirm-remove-summon').evaluate(hit),'confirmation visible on Tab');
+  await checkRemovalContrast(page,'play-confirm-remove-summon');
   await keyboard.press('Escape');await frame(page);
   assert.equal(await current(),first);
   assert.ok(await l('#play-remove-active-summon').evaluate(hit),'return to removal control');
