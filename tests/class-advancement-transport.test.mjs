@@ -6,6 +6,32 @@ test('transport validates mutation provenance before acknowledging any successfu
  for(const mutate of [v=>delete v.advancement,v=>v.advancement.events=[],v=>v.context.characterId='other',v=>v.affectedContext.characterId='other',v=>v.revision=2,v=>v.advancement.classId='wizard']){const v=saved();mutate(v);const f=fixture(async()=>Response.json(v));await assert.rejects(f.api.send(body,'advance'),/происхождение/);f.api.destroy();}
  const calls=[],f=fixture(async(path,o)=>{calls.push({path,o});return Response.json(saved());});await f.api.send(body,'advance');assert.equal(calls[0].o.body,body);assert.equal(calls[0].o.headers['X-Skaz-Identity'],'test-user');assert.equal(calls[0].o.headers['X-Skaz-View'],'test-window');assert.equal(calls[0].o.redirect,'error');f.api.destroy();
 });
+test('network errors explain the read failure without ruling out a committed write',async()=>{
+ for(const [failure,message] of [[new TypeError('Failed to fetch'),'Не удалось связаться с сервером.'],
+  [new DOMException('timed out','TimeoutError'),'Сервер не ответил вовремя.']]){
+  const f=fixture(async()=>{throw failure;});
+  for(const read of [()=>f.api.classes(),()=>f.api.preview(q)]){
+   await assert.rejects(read(),e=>e.message===message&&!e.status);
+  }
+  for(const write of [()=>f.api.send(body,'advance'),()=>f.api.sendMulticlass(JSON.stringify({...q,version:1}),'raise')]){
+   await assert.rejects(write(),e=>e.message===message+' Изменение могло сохраниться.'&&!e.notApplied&&!e.status);
+  }
+  f.api.destroy();
+ }
+});
+test('a stale scope or explicit cancellation takes priority over a network hint',async()=>{
+ for(const cancel of [f=>f.change(),f=>f.api.destroy()]){
+  let reject;
+  const f=fixture(()=>new Promise((_,no)=>{reject=no;}));
+  const read=f.api.classes();
+  cancel(f);reject(new TypeError('Failed to fetch'));
+  await assert.rejects(read,/Герой, сеанс или права изменились/);
+ }
+ const failure=Error('local precondition');
+ const f=fixture(async()=>{throw failure;});
+ await assert.rejects(f.api.classes(),e=>e===failure);
+ f.api.destroy();
+});
 test('uncertain server response retains retry semantics while definitive rejection can reconcile',async()=>{
  for(const status of [401,403,409,422,500,503]){const f=fixture(async()=>Response.json({error:'failed'},{status}));await assert.rejects(f.api.send(body,'advance'),e=>e.status===status&&e.notApplied===(status<500));f.api.destroy();}
  const f=fixture(async()=>new Response('{'));await assert.rejects(f.api.send(body,'advance'),e=>!e.notApplied);f.api.destroy();
