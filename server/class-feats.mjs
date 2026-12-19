@@ -419,6 +419,12 @@ export function allocateFeatCounters(snapshot,feat,counters,eventId,characterLev
   return {feat:{...feat,...provenance},counters:additions};
 }
 
+// Project the rule separately from the player's editable maximum.
+export function featCounterMaxima(classFeats,level) {
+  return classFeats.flatMap(feat=>resourceBindings(feat)
+    .map(({counterId,rule})=>({counterId,maximum:featMaximum(rule.maximum,level)})));
+}
+
 export function proficiencyCounterIds(classFeats=[]) {
   return new Set(classFeats.flatMap(feat=>resourceBindings(feat)
     .filter(({rule})=>rule.maximum===proficiencyBasis).map(({counterId})=>counterId)));

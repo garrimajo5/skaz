@@ -1104,6 +1104,11 @@ test('a native Chromatic Dragon manual maximum coexists with an ordinary history
  assert.equal(advanced.characterSheet.level,9);
  assert.deepEqual(row(advanced),row(transferred));
  assert.deepEqual(advanced.classFeats,acquired.classFeats);
+ const limits=snapshot=>new Map(snapshot.featCounterMaxima.map(({counterId,maximum})=>[counterId,maximum]));
+ assert.equal(limits(transferred).get(resistance),3);
+ assert.equal(limits(advanced).get(resistance),4);
+ assert.equal(limits(advanced).get(chargeCounters['chromatic-dragon-infusion']),1);
+ assert.equal(row(advanced).max,5);
 });
 
 test('raising a recorded class uses the class step and retroactive Constitution, then transfers its evidence',t=>{

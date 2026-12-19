@@ -42,6 +42,32 @@ function advancement(store, selected) {
     reviewedFeatures: plan.requiresFeatureReview };
 }
 
+test('fixed feat maximum is advisory through replay, advancement, transfer and rest',t=>{
+  const create=()=>openStore(':memory:',{classAdvancement:true,featWrites:true,featCounterWrites:true});
+  const store=create(),receiver=create();
+  t.after(()=>{store.close();receiver.close();});
+  prepare(store);
+  install(store);
+  const saved=store.advanceCharacter(advancement(store,{feat:{catalogId:luckyId}}));
+  const [{chargeCounterId:counterId}]=saved.classFeats;
+  const manual={id:'manual-luck-points',name:'Удача игрока',current:1,max:2};
+  const linked={...saved.characterSheet.counters.find(c=>c.id===counterId),name:'Мой запас',current:0,max:5};
+  const update={...header(store),sheet:{...saved.characterSheet,counters:[manual,linked]}};
+  store.saveCharacterSheet(update);
+  assert.equal(store.saveCharacterSheet(update).replayed,true);
+  store.advanceCharacter(advancement(store));
+  const file=store.exportActive(17);
+  const imported=receiver.importActive({mutationId:randomUUID(),expectedRevision:receiver.read().revision,destination:'new-campaign',file});
+  assert.deepEqual(imported.characterSheet.counters,[manual,linked]);
+  assert.deepEqual(featCounterRecovery(imported,'short-rest'),[]);
+  const rest={...header(receiver),label:'Длительный отдых',state:{...imported.state,hp:imported.state.maxHp,tempHp:0,concentration:null}};
+  const rested=receiver.restProfile(rest);
+  assert.deepEqual(rested.characterSheet.counters,[manual,{...linked,current:5}]);
+  for(const view of [saved,store.read(),imported,rested]){
+    assert.deepEqual(view.featCounterMaxima,[{counterId,maximum:3}]);
+  }
+});
+
 test('acquiring Lucky creates one addressable balance without adopting a manual namesake', t => {
   const store = openStore(':memory:', { classAdvancement: true, featWrites: true, featCounterWrites: true });
   const receiver = openStore(':memory:', { classAdvancement: true, featWrites: true, featCounterWrites: true });
@@ -1048,6 +1074,8 @@ test('Dragonlance magic keeps selected spells, Augury and Magical Balance in sep
   const expected=(fixed,balance,maximum)=>ids.map(id=>id===balanceId?[balance,maximum]:[fixed,1]);
   assert.equal(new Set(ids).size,6);
   assert.deepEqual(store.read().proficiencyFeatCounterIds,[balanceId]);
+  assert.deepEqual(store.read().featCounterMaxima.map(({counterId,maximum})=>[counterId,maximum]).sort(),
+    ids.map(id=>[id,id===balanceId?4:1]).sort());
   assert.deepEqual(values(store),expected(1,4,4));
   const state=store.read().state;
   for(const counterId of ids)store.changeCharacterCounter({...header(store),counterId,delta:-1});
