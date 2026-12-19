@@ -128,6 +128,33 @@ async function check([width,height,theme]){
   await list.nth(1).tap();await frame(page);
   assert.equal(await actions(),'5');
   assert.equal(await l('.play-hp-current').innerText(),'12');
+  if(width===320||height===240){
+   // One survivor remains. Fill the remaining places through the actual dialog.
+   for(let i=2;i<=12;i++){
+    await manager.tap();await click('#play-summon-new');await frame(page);
+    const field=form.locator('[name=name]');
+    assert.ok(await field.evaluate(hit),'visible name '+i);
+    await field.fill('Страж');await form.locator('[name=hp]').fill(String(i));await form.locator('[name=maximum]').fill('12');
+    await click('#play-summon-form button[type=submit]');
+   }
+   await manager.tap();await click('[data-play-select-summon=""]');await manager.tap();
+   assert.equal(await form.count(),0);
+   assert.match(await l('#play-summon-dialog').innerText(),/до 12 призывов/);
+   assert.equal(await list.count(),13);
+   const last=await list.last().getAttribute('data-play-select-summon');
+   await list.last().tap();await manager.tap();
+   await form.locator('[name=hp]').fill('0');
+   await click('#play-summon-form button[type=submit]');
+   assert.equal(await current(),last);assert.equal(await l('.play-hp-current').innerText(),'0');
+   await click('#play-remove-active-summon');await click('#play-confirm-remove-summon');
+   await manager.tap();assert.equal(await list.count(),12);
+   assert.equal(await l('#play-summon-bestiary').count(),1);
+   await form.locator('[name=name]').fill('Сова');await form.locator('[name=hp]').fill('1');await form.locator('[name=maximum]').fill('2');
+   await click('#play-summon-form button[type=submit]');
+   await page.reload();await ready(page);await manager.tap();
+   assert.equal(await list.count(),13);assert.match(await list.last().innerText(),/Сова/);
+   assert.notEqual(await current(),last);
+  }
   assert.equal(store.read().revision,before.revision);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
   console.log(width,height,theme,'OK');
