@@ -209,7 +209,7 @@ const SkazPlay = (()=>{
    returnToDraft();
    return true;
   };
-  modal('<section id="play-summon-dialog" data-fit-dialog-viewport data-close-on-route-change><h2>'+heading+'</h2>'+actions+
+  modal('<section id="play-summon-dialog" data-fit-dialog-viewport data-close-on-route-change'+(returnToDraft?' data-cancel-on-close':'')+'><h2>'+heading+'</h2>'+actions+
    (full&&!selected?'':'<form id="play-summon-form">'+(healthOnly?'':'<label>Имя<input name="name" maxlength="80" required value="'+escape(selected?.name)+'"></label>')+
    '<label>Текущие хиты<input id="play-summon-hp" name="hp" type="text" inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" required value="'+(selected?.hp??'')+'"></label>'+
    '<label>Максимум хитов<input name="maximum" type="text" inputmode="numeric" pattern="0*[1-9][0-9]*" maxlength="4" title="От 1 до 9999" required value="'+(selected?.maxHp??'')+'"></label>'+
@@ -292,7 +292,7 @@ const SkazPlay = (()=>{
    }
    return true;
   };
-  modal('<section id="'+confirmationId+'" data-close-on-route-change data-fit-dialog-viewport>'+
+  modal('<section id="'+confirmationId+'" data-close-on-route-change data-fit-dialog-viewport data-cancel-on-close>'+
    '<div class="play-remove-details" tabindex="0" role="group" aria-labelledby="play-remove-title">'+
    '<h2 id="play-remove-title">Убрать призыв из списка?</h2>'+
    '<p id="play-remove-member">'+escape(summonDetails(battleState(),summon))+'</p></div>'+

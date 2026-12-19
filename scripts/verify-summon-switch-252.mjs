@@ -143,6 +143,21 @@ async function check([width,height,theme]){
    assert.equal(await actions(),count);
    assert.ok(await next.evaluate(hit));
   }
+  if(width===700||width===820){
+   await manager.tap();
+   const name=form.locator('[name=name]'),hits=form.locator('[name=hp]');
+   await name.fill('Черновик');await hits.fill('7');
+   for(const trigger of ['#play-summon-new','#play-remove-summon']){
+    await click(trigger);await click('#dialog .dialog-close');
+    assert.equal(await name.inputValue(),'Черновик');
+    assert.equal(await hits.inputValue(),'7');
+    assert.ok(await l(trigger).evaluate(hit),'nested close restores draft focus');
+   }
+   await click('#dialog .dialog-close');
+   assert.equal(await l('#dialog[open]').count(),0);
+   assert.equal(await current(),first);
+   assert.equal(await l('.play-hp-current').innerText(),'0');
+  }
   await click('#play-remove-active-summon');
   assert.match(await l('#play-remove-summon-confirmation').innerText(),/№1 · «Страж» · хиты 0\/12/);
   assert.ok(await l('#play-cancel-remove-summon').evaluate(hit),'cancel visible on open');
