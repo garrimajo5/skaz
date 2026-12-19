@@ -995,6 +995,26 @@ test('resource focus keeps the same mark when spending changes its direction',()
  assert.deepEqual(JSON.parse(result),[['second',true],['first',true]]);
 });
 
+test('magic and quick access only reuse controls for matching resource groups and actions',()=>{
+ const h=harness();
+ const result=h.run(`(()=>{
+  const patched=[];
+  SkazUI.patchButton=(button,next)=>patched.push([button.dataset.resource,next.dataset.delta]);
+  function panel(key,resource,delta){
+   const button={dataset:{resource,delta}};
+   const group={dataset:{resourceKey:key},querySelectorAll:()=>[button],querySelector:()=>null,
+    hasAttribute:()=>false,toggleAttribute(){}};
+   return {querySelectorAll:()=>[group]};
+  }
+  const current=panel('slot1','slot1','-1');
+  const changedGroup=patchResourceTrackers(current,panel('slot2','slot1','1'));
+  const changedAction=patchResourceTrackers(current,panel('slot1','slot2','1'));
+  const updated=patchResourceTrackers(current,panel('slot1','slot1','1'));
+  return JSON.stringify({changedGroup,changedAction,updated,patched});
+ })()`);
+ assert.deepEqual(JSON.parse(result),{changedGroup:false,changedAction:false,updated:true,patched:[['slot1','1']]});
+});
+
 test('a retained tracker losing access moves focus within its own resource panel',()=>{
  const h=harness();
  const calls=h.run(`(()=>{

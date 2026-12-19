@@ -556,15 +556,23 @@ function updateSpellbookResources(screen,settled){
  if(slots){
   const markup=magicResourceContent();
   if(slots._resourceMarkup!==markup){
-   const active=document.activeElement;
-   const group=active?.closest?.('[data-resource-key]');
-   const index=group?Array.from(group.querySelectorAll('button')).indexOf(active):-1;
-   slots.innerHTML=markup;
-   slots._resourceMarkup=markup;
-   if(index>=0){
-    const matching=Array.from(slots.querySelectorAll('[data-resource-key]')).find(node=>node.dataset.resourceKey===group.dataset.resourceKey);
-    matching?.querySelectorAll('button')[index]?.focus({preventScroll:true});
+   const template=document.createElement('template');
+   template.innerHTML=markup;
+   const draft=template.content;
+   const stats=slots.querySelector('.spell-stats'),nextStats=draft.querySelector('.spell-stats');
+   const sameStats=stats?stats.isEqualNode(nextStats):!nextStats;
+   // A reply can arrive between pointerdown and pointerup on the next slot.
+   if(!sameStats||!patchResourceTrackers(slots,draft)){
+    const active=document.activeElement;
+    const group=active?.closest?.('[data-resource-key]');
+    const index=group?Array.from(group.querySelectorAll('button')).indexOf(active):-1;
+    slots.replaceChildren(draft);
+    if(index>=0){
+     const matching=Array.from(slots.querySelectorAll('[data-resource-key]')).find(node=>node.dataset.resourceKey===group.dataset.resourceKey);
+     matching?.querySelectorAll('button')[index]?.focus({preventScroll:true});
+    }
    }
+   slots._resourceMarkup=markup;
   }
  }
  const settings=screen.querySelector('#edit-sheet-magic');
@@ -958,7 +966,7 @@ function patchQuickParts(quick,drafts){
   const key=quickPartKey(draft),current=byKey.get(key);
   const expected=draft.outerHTML;
   const updated=current&&(key==='play-quick-item-charges'||quickPartMarkup.get(current)===expected||
-   key==='quick-resource-actions'||key==='quick-resource-list'&&patchQuickTracker(current,draft)||
+   key==='quick-resource-actions'||key==='quick-resource-list'&&patchResourceTrackers(current,draft)||
    key==='quick-concentration-row'&&patchQuickConcentration(current,draft)||
    key==='quick-tools'&&patchQuickTools(current,draft)||
    key==='quick-dragonborn-breath'&&patchQuickBreath(current,draft)||
@@ -1006,12 +1014,13 @@ function patchQuickConcentration(current,draft){
  answers.forEach((button,index)=>SkazUI.patchButton(button,nextAnswers[index]));
  return true;
 }
-function patchQuickTracker(current,draft){
+function patchResourceTrackers(current,draft){
  const groups=node=>[...node.querySelectorAll('.resource-group')];
  const actions=group=>[...group.querySelectorAll('.resource-dots button')];
  const oldGroups=groups(current),newGroups=groups(draft);
  const identity=button=>[button.dataset.resource||'',button.dataset.counterId||''].join(':');
  if(oldGroups.length!==newGroups.length||oldGroups.some((group,index)=>{
+  if(group.dataset.resourceKey!==newGroups[index].dataset.resourceKey)return true;
   const buttons=actions(group),next=actions(newGroups[index]);
   return buttons.length!==next.length||buttons.some((button,i)=>identity(button)!==identity(next[i]));
  }))return false;

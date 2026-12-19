@@ -158,7 +158,10 @@ function validateCasting(value){
   document.addEventListener('pointerdown',event=>{gesture=null;suppressed=null;const button=event.target.closest('button[data-tracker]');if(!button||button.disabled||event.button!==0||event.isPrimary===false)return;gesture={button,id:event.pointerId,x:event.clientX,y:event.clientY,at:Date.now(),context:SkazStorage.snapshotKey()};});
   document.addEventListener('pointermove',event=>{if(gesture&&event.pointerId===gesture.id&&Math.hypot(event.clientX-gesture.x,event.clientY-gesture.y)>10)gesture=null;});
   document.addEventListener('pointercancel',()=>{gesture=null;});
-  document.addEventListener('pointerup',event=>{const g=gesture;gesture=null;if(!g||g.id!==event.pointerId||Date.now()-g.at<500||g.context!==SkazStorage.snapshotKey()||!g.button.isConnected||event.target.closest('button')!==g.button)return;event.preventDefault();suppressed={button:g.button,resource:g.button.dataset.resource||g.button.dataset.counterId,until:Date.now()+1000};const key=g.button.dataset.counterId?'counterDelta':'delta',before=g.button.dataset[key];g.button.dataset[key]='1';try{g.button.click();}finally{g.button.dataset[key]=before;}});
+  document.addEventListener('pointerup',event=>{const g=gesture;gesture=null;if(!g||g.id!==event.pointerId||Date.now()-g.at<500||g.context!==SkazStorage.snapshotKey()||!g.button.isConnected||event.target.closest('button')!==g.button)return;event.preventDefault();suppressed={button:g.button,resource:g.button.dataset.resource||g.button.dataset.counterId,until:Date.now()+1000};const key=g.button.dataset.counterId?'counterDelta':'delta',before=g.button.dataset[key];g.button.dataset[key]='1';try{g.button.click();}finally{
+   // A synchronous resource update may have already set the next press to spend.
+   if(g.button.dataset[key]==='1')g.button.dataset[key]=before;
+  }});
  }
  function edit({focusLevel=false,focusClass=false,section=null,focusReturn=null}={}){
   if(SkazStorage.profileEditorsAvailable?.()===false)return toast('Редакторы профиля временно отключены для восстановления.');

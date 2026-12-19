@@ -89,6 +89,12 @@ test('hold recovery emits once on release, suppresses ghost click and cancels sc
  events.pointerdown(event());now=2100;key='hero-b';events.pointerup(event());assert.equal(clicks.length,1);
  events.pointerdown(event());now=2800;events.pointercancel(event());events.pointerup(event());assert.equal(clicks.length,1);
  button.dataset={tracker:'true',counterId:'manual-counter',counterDelta:'-1'};button.click=()=>clicks.push(button.dataset.counterDelta);events.pointerdown(event());now=3400;events.pointerup(event());assert.deepEqual(clicks,['1','1']);assert.equal(button.dataset.counterDelta,'-1');
+ for(const [field,id] of [['delta',{resource:'slot2'}],['counterDelta',{counterId:'manual-counter'}]]){
+  button.dataset={tracker:'true',...id,[field]:'1'};
+  button.click=()=>{button.dataset[field]='-1';};
+  events.pointerdown(event());now+=600;events.pointerup(event());
+  assert.equal(button.dataset[field],'-1');
+ }
 });
 
 test('unlimited class resource is a readable infinity without numeric spending controls',()=>{
