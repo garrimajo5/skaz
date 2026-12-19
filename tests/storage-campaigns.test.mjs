@@ -3563,3 +3563,45 @@ test('active download reports missing feat cards only after downloading and keep
  assert.equal(h.messages.at(-1),'Черты в файле. Нет карточек: 1.');
  assert.equal(h.messageOptions.at(-1).inDialog,false);
 });
+
+test('sheet review keeps limit and excess decisions independent by ID across a correction',async()=>{
+ const linked={id:'feat-lucky-12345678',name:'Моя удача',current:2,max:3};
+ const data={characterSheet:{...ownSheet(),counters:[linked]},featLimitWritesEnabled:true,
+  classFeats:[{catalogId:'legacy:2014:mechanic:feat-lucky',name:'Везунчик',chargeCounterId:linked.id}],
+  featCounterMaxima:[{counterId:linked.id,maximum:3}]};
+ const calls=[];
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(!options.method)return response({...payload(0),...data});
+  const body=JSON.parse(options.body);
+  calls.push(body);
+  return response({...payload(1),...data,characterSheet:body.sheet});
+ });
+ await h.api.boot();
+ h.click('edit-sheet-resources');
+ const review=current=>{
+  sheetFields(h);
+  h.get('#counter-name-0').value=linked.name;
+  h.get('#counter-current-0').value=String(current);
+  h.get('#counter-max-0').value='5';
+  h.get('#sheet-form').onsubmit({preventDefault(){}});
+ };
+ review(6);
+ assert.match(h.dialog(),/Остаток · Моя удача: 6/);
+ assert.match(h.dialog(),/Максимум · Моя удача: 5/);
+ assert.equal(h.dialog().split('Обычный максимум 3').length,2);
+ for(const i of [0,1]){
+  h.get('[data-rule-agree="'+i+'"]').checked=true;
+  h.get('[data-rule-note="'+i+'"]').value=i?'Лимит по решению мастера':'Остаток';
+ }
+ h.get('#sheet-back').onclick();
+ review(0);
+ assert.doesNotMatch(h.dialog(),/Остаток · Моя удача/);
+ assert.match(h.dialog(),/data-rule-agree="0" checked/);
+ assert.match(h.dialog(),/Лимит по решению мастера/);
+ assert.equal(calls.length,0);
+ h.get('[data-rule-agree="0"]').checked=true;
+ h.get('[data-rule-note="0"]').value='Лимит по решению мастера';
+ await h.get('#sheet-confirm').onclick();
+ assert.equal(calls.length,1);
+ assert.deepEqual(calls[0].sheet.ruleAcknowledgements.map(row=>[row.key,row.note]),[['feat-limit:'+linked.id,'Лимит по решению мастера']]);
+});
