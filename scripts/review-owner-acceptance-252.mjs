@@ -166,6 +166,47 @@ async function checkVisualKeyboard(page,field){
  assert.equal(await page.locator('.hero-biography').evaluate(el=>el.style.paddingBlockEnd),'');
 }
 
+// Locator.tap() scrolls the target into view. Exercise native panning before any focus or tap.
+async function checkRailSwipe(page,toolbar,level){
+ const rail=toolbar.locator('.profile-sections');
+ const start=await rail.evaluate(el=>({y:scrollY,top:el.getBoundingClientRect().top,max:el.scrollWidth-el.clientWidth}));
+ assert.ok(start.max>0,'Touch profile must exercise an overflowing rail');
+ const session=await page.context().newCDPSession(page);
+ try{
+  for(const end of [true,false]){
+   const target=end?start.max:0;
+   const offset=()=>rail.evaluate(el=>el.scrollLeft);
+   for(let attempt=0;attempt<10&&Math.abs(await offset()-target)>1;attempt++){
+    const box=await rail.boundingBox();
+    for(let step=0;step<=10;step++){
+     const x=box.x+box.width*(end ? .85-step*.07 : .15+step*.07);
+     await session.send('Input.dispatchTouchEvent',{type:step?'touchMove':'touchStart',
+      touchPoints:[{x,y:box.y+box.height/2,id:1}]});
+    }
+    await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await rail.evaluate(el=>new Promise(resolve=>{
+     let last=el.scrollLeft,frames=0;
+     const settle=()=>{
+      if(++frames>=60||frames>2&&last===el.scrollLeft)return resolve();
+      last=el.scrollLeft;
+      requestAnimationFrame(settle);
+     };
+     requestAnimationFrame(settle);
+    }));
+   }
+   assert.ok(Math.abs(await offset()-target)<=1,'Swipe must reach both ends of the rail');
+   assert.ok(await rail.evaluate((el,{start,end})=>{
+    const button=el.querySelectorAll('[data-hero-section]');
+    const edge=end?button[button.length-1]:button[0];
+    const r=edge.getBoundingClientRect(),bar=el.getBoundingClientRect();
+    return Math.abs(scrollY-start.y)<=1&&Math.abs(bar.top-start.top)<=1
+     &&r.left>=bar.left-1&&r.right<=bar.right+1&&edge.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   },{start,end}),'The sheet stays put and the edge button is reachable');
+   await assertLevelVisible(level,'swipe');
+  }
+ }finally{await session.detach();}
+}
+
 async function checkCharacterToolbar(page,profile) {
  const toolbar=page.locator('.hero-toolbar');
  const sections=toolbar.locator('[data-hero-section]');
@@ -176,6 +217,7 @@ async function checkCharacterToolbar(page,profile) {
  await frame(page);
  assert.ok(await page.evaluate(()=>window.scrollY>0),'The character sheet should scroll');
  await assertLevelVisible(level,'end of sheet');
+ if(profile.width<1000)await checkRailSwipe(page,toolbar,level);
  async function assertSectionVisible(section){
   const position=await section.evaluate(button=>{
    const buttonBounds=button.getBoundingClientRect();
