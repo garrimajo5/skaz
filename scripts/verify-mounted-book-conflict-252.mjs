@@ -182,6 +182,10 @@ async function run(browser,profile){
   await page.locator('dialog[open]').waitFor({state:'hidden'});
   assert.equal(await alwaysOpen.evaluate(el=>el===document.activeElement),true);
   await page.locator('#sync-status').click();
+  const menu=page.locator('.session-menu-panel');
+  await menu.waitFor();
+  assert.ok(await menu.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight+1),
+   'Session menu must remain inside the viewport with internal scrolling');
   await page.locator('#resource-review').click();
   await page.locator('#resource-review-accept').click();
   await ready(page);
