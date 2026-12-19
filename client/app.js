@@ -68,11 +68,22 @@ function biographyButton(id,action,icon,label,disabled=false){
   +'" aria-label="'+esc(label)+'" title="'+esc(label)+'"'+(disabled?' disabled':'')
   +'><span data-ui-icon="'+icon+'"></span></button>';
 }
+function reconcileBiographyDraft(id,draft,current){
+ // The response may have been lost. Compare only the first available server value.
+ if(!draft||draft.unconfirmed===undefined||!SkazStorage.can('character'))return;
+ const submitted=draft.unconfirmed;
+ delete draft.unconfirmed;
+ if(current!==submitted)return;
+ draft.base=current;
+ draft.unsent=SkazCharacterBiography.validate(id,draft.value)!==current;
+ delete draft.conflict;
+}
 function biographySection(id,label){
  biographyForScope();
  const draft=biographyDrafts.get(id);
  const value=SkazStorage.biography?.()?.[id]??'';
  const allowed=location.protocol!=='file:'&&SkazStorage.can('character')&&SkazStorage.profileEditorsAvailable?.()!==false;
+ reconcileBiographyDraft(id,draft,value);
  const pending=draft?.saving===true;
  const changed=draft&&draft.base!==value;
  const overwrite=changed&&draft.conflict===value;
@@ -80,11 +91,12 @@ function biographySection(id,label){
   +biographyButton(id,'cancel','close','Отменить изменения: '+label,pending)
   :biographyButton(id,'edit','edit','Редактировать: '+label,!allowed);
  const body=draft?'<textarea id="hero-bio-input-'+id+'" aria-labelledby="hero-'+id+'-heading" rows="4" maxlength="'
-  +SkazCharacterBiography.limit+'"'+(pending?' readonly':'')+'>'+esc(draft.value)+'</textarea>'
+  +SkazCharacterBiography.limit+'">'+esc(draft.value)+'</textarea>'
   :'<p class="hero-biography-value'+(value?'':' small')+'">'+esc(value||'Пока не заполнено')+'</p>';
  return '<section id="hero-block-'+id+'" class="panel hero-biography-block" aria-labelledby="hero-'+id+'-heading">'
   +'<div class="panel-title hero-block-header"><h2 tabindex="-1" id="hero-'+id+'-heading">'+label+'</h2>'
   +'<div class="hero-block-actions">'+buttons+'</div></div>'+body
+  +(draft?.unsent?'<p class="small" role="status">Есть новые правки. Сохрани их отдельно.</p>':'')
   +(overwrite?'<p class="small" role="status">Блок изменился. Проверь сохранённую версию перед заменой.</p><blockquote class="hero-biography-value">'+esc(value||'Поле очищено')+'</blockquote>':'')+'</section>';
 }
 function replaceBiographySection(id){
@@ -93,6 +105,43 @@ function replaceBiographySection(id){
 }
 function restoreBiographyButton(id,action){
  document.querySelector('#hero-block-'+id+' [data-biography-action="'+action+'"]')?.focus({preventScroll:true});
+}
+function visibleSectionTop(element){
+ const rect=element?.getBoundingClientRect();
+ return rect&&element.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2))?rect.top:null;
+}
+function restoreSectionTop(element,top){
+ if(top==null||element.isConnected===false)return;
+ const shift=Math.round(element.getBoundingClientRect().top-top);
+ if(shift)window.scrollBy({top:shift,behavior:'instant'});
+}
+function biographyCursor(field){
+ if(!field)return null;
+ const {selectionStart,selectionEnd,selectionDirection,scrollTop}=field;
+ return {selectionStart,selectionEnd,selectionDirection,scrollTop};
+}
+function focusBiographyField(field,cursor){
+ if(!field||field.readOnly)return;
+ field.focus({preventScroll:true});
+ if(!cursor)return;
+ field.setSelectionRange(cursor.selectionStart,cursor.selectionEnd,cursor.selectionDirection);
+ field.scrollTop=cursor.scrollTop;
+}
+function finishBiographyEdit(id,returnToEditor,restoreButton){
+ const input=document.getElementById('hero-bio-input-'+id);
+ const active=document.activeElement;
+ const editing=biographyCursor(input===active?input:null);
+ const ownButton=active?.dataset?.biographyField===id;
+ const returnFocus=ownButton||editing||(restoreButton&&active===document.body);
+ // Collapsing this editor must not move a different section chosen while saving.
+ const anchor=active?.closest?.('.hero-block-header h2,.hero-biography-block textarea');
+ const top=returnFocus?null:visibleSectionTop(anchor);
+ replaceBiographySection(id);
+ restoreSectionTop(anchor,top);
+ if(!returnFocus)return;
+ if(!returnToEditor)return restoreBiographyButton(id,'edit');
+ const field=document.getElementById('hero-bio-input-'+id);
+ focusBiographyField(field,editing);
 }
 async function biographyAction(button){
  const {biographyField:id,biographyAction:action}=button.dataset;
@@ -113,32 +162,38 @@ async function biographyAction(button){
   return;
  }
  const current=SkazStorage.biography?.()?.[id]??'';
+ reconcileBiographyDraft(id,draft,current);
  if(current!==draft.base&&(action!=='overwrite'||draft.conflict!==current)){
   draft.conflict=current;
   replaceBiographySection(id);
   restoreBiographyButton(id,'overwrite');
   return;
  }
+ const sent=draft.value;
+ const restoreButton=document.activeElement===button;
  draft.saving=true;
+ for(const control of button.parentElement.querySelectorAll('button'))control.setAttribute('aria-disabled','true');
  try{
-  const label=SkazCharacterBiography.fields[id];
-  await SkazStorage.saveBiography(id,draft.value);
-  if(scope!==biographyForScope())return;
-  biographyDrafts.delete(id);
-  if(page==='hero'){
-   replaceBiographySection(id);
-   restoreBiographyButton(id,'edit');
-  }
-  toast(label+' · сохранено');
+  await SkazStorage.saveBiography(id,sent);
  }catch(error){
-  if(scope!==biographyForScope())return;
+  if(scope!==biographyForScope()||biographyDrafts.get(id)!==draft)return;
   draft.saving=false;
-  if(page==='hero'){
-   replaceBiographySection(id);
-   document.getElementById('hero-bio-input-'+id)?.focus({preventScroll:true});
-  }
+  if(error.unconfirmedBiography)draft.unconfirmed=SkazCharacterBiography.validate(id,sent);
+  if(page==='hero')finishBiographyEdit(id,true,restoreButton);
   toast(error.message,undefined,{error:true});
+  return;
  }
+ if(scope!==biographyForScope()||biographyDrafts.get(id)!==draft)return;
+ const unsent=draft.value!==sent;
+ if(unsent){
+  draft.base=SkazCharacterBiography.validate(id,sent);
+  draft.saving=false;
+  draft.unsent=true;
+  delete draft.conflict;
+ }else biographyDrafts.delete(id);
+ if(page==='hero')finishBiographyEdit(id,unsent,restoreButton);
+ if(unsent&&page==='hero'&&document.activeElement?.id==='hero-bio-input-'+id)return;
+ toast(SkazCharacterBiography.fields[id]+(unsent?' · новые правки ещё не сохранены':' · сохранено'));
 }
 function hero(){return renderPreparation(heroView());}
 function heroView(){
@@ -1054,11 +1109,9 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  const sectionFocus=sectionNav?.contains(document.activeElement)?document.activeElement:null;
  const sectionScroll=sectionNav?.scrollLeft;
  const heading=sectionNav&&document.activeElement?.matches?.('.hero-block-header h2[id]')?document.activeElement:null;
- const headingBox=heading?.getBoundingClientRect();
- const anchor=headingBox&&heading.contains(document.elementFromPoint(
-  headingBox.left+headingBox.width/2,headingBox.top+headingBox.height/2
- ));
+ const headingTop=visibleSectionTop(heading);
  const biographyField=page==='hero'&&document.activeElement?.matches?.('textarea[id^=hero-bio-input-]')?document.activeElement:null;
+ const cursor=biographyCursor(biographyField);
  const privateRouteFocus=document.body.dataset.page===page
   ?document.activeElement?.closest?.('#main [data-private-route-focus]'):null;
  const actorActionSelector='#workspace-health, #workspace-wallet, #edit-stats';
@@ -1149,10 +1202,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   if(health&&health.textContent!==value)health.textContent=value;
   if(biographyField&&!biographyField.isConnected&&mountedPreparation?.context===SkazStorage.contextKey()){
    const field=document.getElementById(biographyField.id);
-   if(field&&!field.readOnly){
-    field.focus({preventScroll:true});
-    field.setSelectionRange(biographyField.selectionStart,biographyField.selectionEnd);
-   }
+   focusBiographyField(field,cursor);
   }
  }
  syncPlayReadingOrder();
@@ -1182,10 +1232,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   if(current&&main.contains(current)){
    current.focus({preventScroll:true});
    // A new warning can change the height above the selected section.
-   if(anchor){
-    const shift=Math.round(current.getBoundingClientRect().top-headingBox.top);
-    if(shift)window.scrollBy({top:shift,behavior:'instant'});
-   }
+   restoreSectionTop(current,headingTop);
   }
  }
  if(privateRouteFocus&&!privateRouteFocus.isConnected&&document.activeElement===document.body)focusPrivateRouteHeading();

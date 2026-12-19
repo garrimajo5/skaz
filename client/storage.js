@@ -581,8 +581,13 @@ const SkazStorage = (() => {
     if(text===(characterBiography[field]??''))return;
     pending={operation:'character-biography',mutationId:crypto.randomUUID(),expectedRevision:revision,
       characterId:activeContext.characterId,field,value:text};
+    const command=pending;
     rememberDraft();
-    return sendPending();
+    try{return await sendPending();}
+    catch(error){
+      if(pending===command&&status==='pending'&&!error.status)error.unconfirmedBiography=true;
+      throw error;
+    }
   }
   async function commit(next, label, formDraftKey, {walletOnly=false,confirmedProfileRest=false}={}) {
     if (demo) {
