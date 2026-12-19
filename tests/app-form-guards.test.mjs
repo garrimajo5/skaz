@@ -1795,7 +1795,111 @@ test('quick note cannot be sent if another game opens or resource writes are den
  }
 });
 
-test('a delayed sheet refresh anchors only the visible heading in the same game',()=>{
+test('text entered during biography save stays editable and needs a separate save',async()=>{
+ const h=harness();
+ const result=await h.run(`(async()=>{
+  let accept;
+  const calls=[];
+  const button={dataset:{biographyField:'goals',biographyAction:'save'},parentElement:{querySelectorAll:()=>[]}};
+  SkazStorage.biography=()=>({goals:calls.length?'Маяк':''});
+  SkazStorage.saveBiography=async(id,value)=>{
+   calls.push([id,value]);
+   if(calls.length===1)await new Promise(r=>accept=r);
+  };
+  biographyForScope();
+  const draft={base:'',value:' Маяк ',saving:false};
+  biographyDrafts.set('goals',draft);
+  const pending=biographyAction(button);
+  draft.value='Маяк на острове';
+  await biographyAction(button);
+  accept();
+  await pending;
+  const waiting={...biographyDrafts.get('goals')};
+  const form=biographySection('goals','Цели');
+  await biographyAction(button);
+  return JSON.stringify({waiting,form,calls,open:biographyDrafts.has('goals')});
+ })()`);
+ const {waiting,form,calls,open}=JSON.parse(result);
+ assert.deepEqual(waiting,{base:'Маяк',value:'Маяк на острове',saving:false,unsent:true});
+ assert.match(form,/Маяк на острове/);
+ assert.match(form,/Есть новые правки/);
+ assert.deepEqual(calls,[['goals',' Маяк '],['goals','Маяк на острове']]);
+ assert.equal(open,false);
+});
+
+test('a lost biography reply only rebases on the actual submitted text',async()=>{
+ for(const same of [true,false]){
+  const h=harness({hash:'#hero'});
+  const data=await h.run(`(async()=>{
+   let ready=true,current='',calls=0;
+   const button={dataset:{biographyField:'goals',biographyAction:'save'},parentElement:{querySelectorAll:()=>[]}};
+   SkazStorage.can=()=>ready;
+   SkazStorage.biography=()=>({goals:current});
+   biographyForScope();
+   const draft={base:'',value:' Маяк ',saving:false};
+   biographyDrafts.set('goals',draft);
+   SkazStorage.saveBiography=async()=>{
+    if(++calls!==1)return;
+    ready=false;
+    draft.value='Маяк на острове';
+    throw Object.assign(new Error('Нет связи'),{unconfirmedBiography:true});
+   };
+   await biographyAction(button);
+   const waiting=draft.unconfirmed;
+   current=${same}?'Маяк':'Лодка';
+   ready=true;
+   biographySection('goals','Цели');
+   await biographyAction(button);
+   return JSON.stringify({waiting,calls,form:biographySection('goals','Цели')});
+  })()`);
+  const {waiting,calls,form}=JSON.parse(data);
+  assert.equal(waiting,'Маяк');
+  assert.equal(calls,same?2:1);
+  if(same)assert.doesNotMatch(form,/textarea|overwrite/);
+  else{
+   assert.match(form,/overwrite/);
+   assert.match(form,/Лодка/);
+   assert.match(form,/Маяк на острове/);
+  }
+ }
+});
+
+test('biography replacement captures the scroll offset before detaching the editor',()=>{
+ const h=harness();
+ const restored=h.run(`
+  const input={selectionStart:320,selectionEnd:335,selectionDirection:'backward',scrollTop:310};
+  let field=input;
+  const block={set outerHTML(html){
+   input.scrollTop=0;
+   field={focus(){},setSelectionRange(...range){this.range=range;}};
+  }};
+  document.activeElement=input;
+  document.getElementById=id=>id==='hero-block-goals'?block:field;
+  finishBiographyEdit('goals',true,false);
+  JSON.stringify([field.range,field.scrollTop]);
+ `);
+ assert.deepEqual(JSON.parse(restored),[[320,335,'backward'],310]);
+});
+
+test('a late biography response cannot close a new game editor for the same field',async()=>{
+ const h=harness();
+ assert.equal(await h.run(`(async()=>{
+  let accept;
+  SkazStorage.saveBiography=()=>new Promise(r=>accept=r);
+  biographyForScope();
+  biographyDrafts.set('goals',{base:'',value:'Первый',saving:false});
+  const pending=biographyAction({dataset:{biographyField:'goals',biographyAction:'save'},parentElement:{querySelectorAll:()=>[]}});
+  SkazStorage.contextKey=()=> 'other';
+  biographyForScope();
+  biographyDrafts.set('goals',{base:'',value:'Второй',saving:false});
+  accept();
+  await pending;
+  return biographyDrafts.get('goals')?.value;
+ })()`),'Второй');
+});
+
+for(const [targetId,selector] of [['hero-backstory-heading','.hero-block-header h2[id]'],['hero-bio-edit-backstory','button[data-biography-action][id]']]){
+test('a delayed sheet refresh anchors only the visible target in the same game: '+targetId,()=>{
  const h=harness({hash:'#hero'});
  const outcome=h.run(`
   render();
@@ -1803,9 +1907,9 @@ test('a delayed sheet refresh anchors only the visible heading in the same game'
   const query=main.querySelector.bind(main);
   main.querySelector=s=>s==='.hero-toolbar .profile-sections'?nav:query(s);
   let visible=true,later=false;
-  const old={id:'hero-backstory-heading',matches:s=>s==='.hero-block-header h2[id]',
+  const old={id:'${targetId}',matches:s=>s.split(',').includes('${selector}'),
    contains:n=>n===old,getBoundingClientRect:()=>({top:100,left:30,width:90,height:20})};
-  const next=$('#hero-backstory-heading');
+  const next=$('#${targetId}');
   document.getElementById=(original=>id=>id===old.id?next:original.call(document,id))(document.getElementById);
   main.contains=n=>n===next;
   document.elementFromPoint=()=>visible?old:null;
@@ -1822,6 +1926,7 @@ test('a delayed sheet refresh anchors only the visible heading in the same game'
  `);
  assert.deepEqual(JSON.parse(outcome),[true,21,true]);
 });
+}
 
 test('rebuilding a workspace restores its action focus within the same game only',()=>{
  const h=harness({hash:'#journal'});
