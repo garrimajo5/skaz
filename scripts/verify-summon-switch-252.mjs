@@ -99,7 +99,20 @@ async function check([width,height,theme]){
   assert.equal(await current(),first);
   await click('#workspace-health');
   const hp=l('#play-summon-hp');
-  await hp.focus();await hp.selectText();await keyboard.type('0');
+  await hp.focus();await hp.selectText();
+  if(width===820||width===1180){
+   // Reduce the visible height for text entry, then change orientation mid-edit.
+   await keyboard.type('10');await keyboard.press('ArrowLeft');
+   const original=await hp.elementHandle();
+   try{
+    for(const size of [{width,height:Math.floor(height/2)},{width:height,height:Math.floor(width/2)},{width:height,height:width},{width,height}]){
+     await page.setViewportSize(size);await frame(page);
+     assert.ok(await hp.evaluate(hit),'focused HP field remains visible '+JSON.stringify(size));
+     assert.deepEqual(await hp.evaluate((el,node)=>[el===node,el.value,el.selectionStart,el.selectionEnd],original),[true,'10',1,1]);
+    }
+   }finally{await original.dispose()}
+   await keyboard.press('Backspace');
+  }else await keyboard.type('0');
   assert.equal(await hp.inputValue(),'0');
   await click('#play-summon-form button[type=submit]');
   assert.equal(await current(),first);
