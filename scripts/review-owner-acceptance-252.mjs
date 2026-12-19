@@ -176,8 +176,7 @@ async function checkCharacterToolbar(page,profile) {
  await frame(page);
  assert.ok(await page.evaluate(()=>window.scrollY>0),'The character sheet should scroll');
  await assertLevelVisible(level,'end of sheet');
- await sections.first().focus();
- for(const section of await sections.all()){
+ async function assertSectionVisible(section){
   const position=await section.evaluate(button=>{
    const buttonBounds=button.getBoundingClientRect();
    const railBounds=button.closest('.profile-sections').getBoundingClientRect();
@@ -186,6 +185,19 @@ async function checkCharacterToolbar(page,profile) {
     &&buttonBounds.left>=railBounds.left-1&&buttonBounds.right<=railBounds.right+1};
   });
   assert.deepEqual(position,{focused:true,visible:true},'Each section is visible when focused');
+ }
+ if(profile.width===1512){
+  await sections.last().focus();
+  for(const viewport of [viewportSizes[1],viewportSizes[2],viewportSizes[3],viewportSizes[0]]){
+   await page.setViewportSize(viewport);
+   await frame(page);
+   await assertLevelVisible(level,'resize '+viewport.width);
+   await assertSectionVisible(sections.last());
+  }
+ }
+ await sections.first().focus();
+ for(const section of await sections.all()){
+  await assertSectionVisible(section);
   await page.keyboard.press('Tab');
  }
  assert.equal(await level.evaluate(button=>button===document.activeElement),true);
@@ -228,6 +240,20 @@ async function checkCharacterToolbar(page,profile) {
  assert.equal(await level.evaluate(button=>button===document.activeElement),true,'Esc must return to level action');
  await assertLevelVisible(level,'return from wizard');
  assert.deepEqual(await position(),beforeLevel,'Opening and cancelling advancement must keep both scroll positions');
+ if(profile.width===1180||profile.width===820){
+  const portrait=profile.width===1180;
+  await level.press('Enter');
+  await wizard.getByRole('button',{name:'Заполнить характеристики',exact:true}).waitFor();
+  await page.setViewportSize(portrait?viewportSizes[2]:viewportSizes[1]);
+  await frame(page);
+  await page.keyboard.press('Escape');
+  await page.locator('#dialog[open]').waitFor({state:'hidden'});
+  await frame(page);
+  assert.ok(await level.evaluate(button=>button===document.activeElement),'Focus after rotation');
+  await assertLevelVisible(level,'return after rotation');
+  await page.setViewportSize(portrait?viewportSizes[1]:viewportSizes[2]);
+  await frame(page);
+ }
  const edit=page.getByRole('button',{name:'Редактировать: Предыстория',exact:true});
  await edit.press('Enter');
  const textarea=page.getByRole('textbox',{name:'Предыстория',exact:true});
