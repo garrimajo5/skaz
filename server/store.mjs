@@ -5,7 +5,7 @@ import {adeptSpellViews,configureAdeptSpell,configureInitiateSpell,configureTouc
   validateInitiateSpellCommand,validateTouchedSpellCommand} from './feat-spell-choices.mjs';
 import {configureHighSorcery,highSorceryFeatId,highSorceryView,restoreInactiveHighSorcery,validateHighSorceryCommand} from './high-sorcery.mjs';
 import {configureRuneShaper,endRuneInscriptions,isRuneCounter,runeChoices,runeInscriptionsNeedRest,runeShaperId,validateRuneShaperCommand} from './rune-shaper.mjs';
-import {advancementFeats,allocateFeatCounters,boundFeatOrigins,featCounterRecovery,featCounterRecoveryById,featRecoveryCounterIds,featCounterWriteEnabled,hasFeatCounterBinding,hasFeatCounterRest,proficiencyCounterIds,recordFeatCounterMaximumOverrides,runeKnowledgeMaximum,featSourceEvent,verifyFeatCounters} from './class-feats.mjs';
+import {advancementFeats,allocateFeatCounters,boundFeatOrigins,featCounterRecovery,featCounterRecoveryById,featRecoveryCounterIds,featCounterWriteEnabled,hasFeatCounterBinding,hasFeatCounterRest,featCounterMaxima,proficiencyCounterIds,recordFeatCounterMaximumOverrides,runeKnowledgeMaximum,featSourceEvent,verifyFeatCounters} from './class-feats.mjs';
 import {classCheckBenefits} from './class-check-benefits.mjs';
 import {classSaveBenefits} from './class-save-benefits.mjs';
 import {rogueSkillView} from './class-rogue-expertise.mjs';
@@ -244,6 +244,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     const {ability=null,known=[],inscribed=[]}=characterSheet?.runeShaper??{};
     const runeShaper=runeSource?{writable:runeLoadoutWrites,maximum:runeKnowledgeMaximum(characterSheet?.level),
       ability,known,inscribed,hasInscriptions:runeInscriptionsNeedRest(characterSheet?.runeShaper),choices:runeChoices,counterIds:characterSheet?.counters.filter(isRuneCounter).map(row=>row.id)??[]}:null;
+    const maxima=featCounterMaxima(classFeats,characterSheet?.level);
     const proficiencyFeatCounterIds=[...proficiencyCounterIds(classFeats)];
     const initiativeFeatCounterIds=featRecoveryCounterIds(classFeats,'initiative');
     const evidence={advancement,characterSheet,characterStats,spellbook};
@@ -266,6 +267,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       ...(adeptSpells.length?{adeptSpells}:{}),
       ...(touchedSpells.length?{touchedSpells}:{}),
       ...(initiateSpells.length?{initiateSpells}:{}),
+      ...(maxima.length?{featCounterMaxima:maxima}:{}),
       ...(proficiencyFeatCounterIds.length?{proficiencyFeatCounterIds}:{}),
       ...(multiclassProfile?{multiclassClassLabel:multiclassProfile.classes.every(row=>row.confirmed===1&&row.classId)&&
         multiclassProfile.classes.reduce((sum,row)=>sum+row.level,0)===characterSheet?.level

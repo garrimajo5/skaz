@@ -1980,6 +1980,40 @@ test('a later explicit denial removes the inventory already displayed after a tr
  assert.deepEqual(reads,[]);
 });
 function sheetFields(h){for(const [id,value]of Object.entries({ancestry:'Человек',class:'Воин',subclass:'',level:'1'}))h.get('#sheet-'+id).value=value;}
+test('manual editor allows a fixed feat exception without unlinking it or claiming its namesake',async()=>{
+ const manual={id:'manual-luck',name:'Удача',current:1,max:3};
+ const linked={id:'feat-lucky-12345678',name:'Моя удача',current:2,max:3};
+ const data={characterSheet:{...ownSheet(),counters:[manual,linked]},
+  classFeats:[{catalogId:'legacy:2014:mechanic:feat-lucky',name:'Везунчик',chargeCounterId:linked.id}],
+  featCounterMaxima:[{counterId:linked.id,maximum:3}]};
+ const calls=[];
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(!options.method)return response({...payload(0),...data});
+  const body=JSON.parse(options.body);
+  calls.push(body);
+  return response({...payload(1),...data,characterSheet:body.sheet});
+ });
+ await h.api.boot();
+ h.click('edit-sheet-resources');
+ assert.equal(h.api.featCounterRule(manual.id),undefined);
+ assert.match(h.dialog(),/Черта «Везунчик». Обычный максимум 3/);
+ assert.match(h.dialog(),/id="counter-remove-1" hidden/);
+ assert.doesNotMatch(h.dialog(),/id="counter-remove-0" hidden/);
+ sheetFields(h);
+ for(const [i,row] of [manual,linked].entries()){
+  for(const field of ['name','current','max'])h.get('#counter-'+field+'-'+i).value=String(row[field]);
+ }
+ h.get('#counter-current-1').value='0';
+ h.get('#counter-max-1').value='5';
+ h.get('#counter-remove-1').onclick();
+ h.get('#sheet-form').onsubmit({preventDefault(){}});
+ assert.match(h.dialog(),/Черта «Везунчик». Обычный максимум 3. Твой максимум 5 сохранится/);
+ assert.equal(calls.length,0);
+ await h.get('#sheet-confirm').onclick();
+ assert.equal(calls.length,1);
+ assert.deepEqual(calls[0].sheet.counters,[manual,{...linked,current:0,max:5}]);
+});
+
 test('quick access editor focuses counter changes, preserves raw values, and saves once',async()=>{
  const calls=[], focus=[];
  const h=harness(memory(),memory(),async(url,options)=>{
