@@ -1931,8 +1931,7 @@ body[data-page="play"] .play-layout { display: block; }
   inset-inline-start: 0;
   inset-block-start: calc(100% + 6px);
   inline-size: min(380px, calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
-  max-block-size: calc(100vh - var(--brand-height) - 28px);
-  max-block-size: calc(100dvh - var(--brand-height) - 28px - env(safe-area-inset-top, 0px));
+  max-block-size: calc(100vh - var(--brand-height) - 28px - env(safe-area-inset-top, 0px));
   overflow: auto;
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
@@ -1943,6 +1942,12 @@ body[data-page="play"] .play-layout { display: block; }
   border-radius: var(--radius-m);
   box-shadow: 0 12px 32px #0005;
   padding: 12px;
+}
+/* Keep the vh limit when a browser defers unit validation until var() resolves. */
+@supports (height: 100dvh) {
+  .session-menu-panel {
+    max-block-size: calc(100dvh - var(--brand-height) - 28px - env(safe-area-inset-top, 0px));
+  }
 }
 .session-menu-content > span { display: block; }
 .session-menu-content small { display: block; margin-block: 4px; color: var(--muted); }
