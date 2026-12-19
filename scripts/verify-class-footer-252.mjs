@@ -98,6 +98,16 @@ try{
  await resize(844,390);
  await frame();
  assert.equal((await position()).top,0,'respect reading earlier lines');
+ await resize(390,844);
+ await draft.fill('Путь\n'.repeat(4)+'Маяк');
+ await draft.press('Control+End');
+ await frame();
+ assert.ok((await position()).top>0);
+ await draft.evaluate(el=>{el.scrollTop=0});
+ await frame();
+ await resize(380,840);
+ await frame();
+ assert.equal((await position()).top,0,'one extra line must not pull the reader back down');
  await draft.fill('Вернуться к маяку');
  const sectionButtons=page.locator('.hero-toolbar button');
  assert.equal(await sectionButtons.count(),10);

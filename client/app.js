@@ -1684,7 +1684,8 @@ function rememberHeroFocusView(){
  const rect=view.field.getBoundingClientRect();
  const field=view.field;
  // The browser may leave bottom padding outside the scrollport at Ctrl+End.
- const nearEnd=field.matches('textarea')&&field.scrollHeight-field.clientHeight-field.scrollTop<=parseFloat(getComputedStyle(field).lineHeight);
+ const nearEnd=field.matches('textarea')&&(field.scrollHeight<=field.clientHeight||
+  (field.scrollTop>0&&field.scrollHeight-field.clientHeight-field.scrollTop<parseFloat(getComputedStyle(field).lineHeight)));
  heroFocusView={...view,visible:rect.top<view.bottom&&rect.bottom>view.top,nearEnd};
 }
 function revealHeroEditor(view){
