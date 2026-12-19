@@ -98,7 +98,7 @@ function checkProfileWriteCompatibility(db) {
   }
 }
 
-export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featLimitWrites=false,featWrites=false,featCounterWrites=false,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false,dragonlanceMagicCounterWrites=false,spellFeatCounterWrites=false,abilityFeatCounterWrites=false,runeShaperCounterWrites=false,runeLoadoutWrites=false,highSorceryWrites=false,adeptSpellWrites=false,cartomancerWrites=false,touchedSpellWrites=false,initiateSpellWrites=false,dragonmarkSpellWrites=false,strixhavenSpellWrites=false,divinelyFavoredSpellWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
+export function openStore(filename, {classAdvancement=false, profileWriteFormat=15, campaignPeople=false, coinWalletWrites=false,featWrites=false,featCounterWrites=false,featLimitWrites=featCounterWrites&&profileWriteFormat===15,fadeAwayCounterWrites=false,woodElfCounterWrites=false,telepathicCounterWrites=false,chromaticDragonCounterWrites=false,secondChanceCounterWrites=false,dragonGiftCounterWrites=false,ancestryMagicCounterWrites=false,planarFeatCounterWrites=false,solamniaCounterWrites=false,bigbyCounterWrites=false,planarUtilityCounterWrites=false,dragonlanceMagicCounterWrites=false,spellFeatCounterWrites=false,abilityFeatCounterWrites=false,runeShaperCounterWrites=false,runeLoadoutWrites=false,highSorceryWrites=false,adeptSpellWrites=false,cartomancerWrites=false,touchedSpellWrites=false,initiateSpellWrites=false,dragonmarkSpellWrites=false,strixhavenSpellWrites=false,divinelyFavoredSpellWrites=false,multiclassRead=false,multiclassWrites=false}={}) {
   if(typeof featLimitWrites!=='boolean'||featLimitWrites&&(!featCounterWrites||profileWriteFormat!==15))
     throw new AppError(422,'Согласования лимитов требуют счётчиков черт и профиль v15');
   if(typeof coinWalletWrites!=='boolean')throw new AppError(422,'Неверный режим записи номиналов');
@@ -278,7 +278,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       spellbook,
       characterStats,
       characterBiography:readCharacterBiography(db,context.character.id),
-      profileRuleWarnings:ProfileRules.warnings({stats:characterStats,sheet:characterSheet}),
+      profileRuleWarnings:ProfileRules.warnings({stats:characterStats,sheet:characterSheet,featCounterMaxima:maxima}),
       characterSheet, spellLearning, classSaveBenefits:classSaveBenefits(advancement),classCheckBenefits:classCheckBenefits(advancement),classSkills:advancement?.version===17?rogueSkillView(advancement.rogueSkills,{classId:advancement.classId,level:advancement.level,characterLevel:skillLevel,abilities:characterStats.abilities}):loreSkillView(advancement,characterStats,skillLevel),alwaysPreparedSpellIds:alwaysPreparedOrigins(advancement).map(o=>o.catalogId),unlimitedResources:unlimitedResourceViews(advancement),classGrantedSpellIds:[13,14,15].includes(advancement?.version)?[...new Set([...advancement.spells.map(o=>o.catalogId),...(advancement.version===14?invocationRequiredSpellIds(advancement):[]),...(advancement.version===15?advancement.lore.secrets?.spellIds||[]:[])])]:[11,12].includes(advancement?.version)?[advancement.subclass.bonusCantrip.catalogId]:[],
       ...(classFeats.length?{classFeats}:{}),
       ...(runeShaper?{runeShaper}:{}),
@@ -287,7 +287,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       ...(adeptSpells.length?{adeptSpells}:{}),
       ...(touchedSpells.length?{touchedSpells}:{}),
       ...(initiateSpells.length?{initiateSpells}:{}),
-      ...(maxima.length?{featCounterMaxima:maxima}:{}),
+      ...(maxima.length?{featCounterMaxima:maxima,...(featLimitWrites?{featLimitWritesEnabled:true}:{})}:{}),
       ...(proficiencyFeatCounterIds.length?{proficiencyFeatCounterIds}:{}),
       ...(multiclassProfile?{multiclassClassLabel:multiclassProfile.classes.every(row=>row.confirmed===1&&row.classId)&&
         multiclassProfile.classes.reduce((sum,row)=>sum+row.level,0)===characterSheet?.level

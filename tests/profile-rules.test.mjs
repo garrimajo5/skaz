@@ -92,6 +92,9 @@ test('feat limits and balances have independent facts, including a zero manual m
  assert.equal(Rules.warnings(view)[1].acknowledged,true);
  featCounterMaxima[0].maximum=4;
  assert.equal(Rules.warnings(view)[1].acknowledged,false);
+ const html=Rules.render(Rules.warnings(view),true,view);
+ assert.match(html,/Прежнее согласование при максимуме по правилам 3 больше не действует. limit/);
+ assert.doesNotMatch(html,/data-rule-agree="1" checked/);
  assert.deepEqual(Rules.reconcile(view).sheet.ruleAcknowledgements,[]);
  sheet.counters[0].max=1;
  assert.deepEqual(Rules.reconcile({sheet}).sheet.ruleAcknowledgements,[]);

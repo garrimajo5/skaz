@@ -2106,3 +2106,36 @@ test('feat limit rollout protects rollback, balance edits, replay, advancement a
   const rest={...header(receiver),label:'Длительный отдых',state:{...imported.state,hp:imported.state.maxHp,tempHp:0,concentration:null}};
   assert.deepEqual(receiver.restProfile(rest).characterSheet.ruleAcknowledgements,[limit]);
 });
+
+test('a new proficiency invalidates only the affected approval, not the manual limits or notes',t=>{
+  const store=openStore(':memory:',{classAdvancement:true,featWrites:true,featCounterWrites:true,chromaticDragonCounterWrites:true});
+  t.after(()=>store.close());
+  prepare(store);
+  install(store);
+  store.catalog.importEntries(readPack('legacy-2014-setting-feats.json'),{apply:true,withBundledLinks:true});
+  const acquired=store.advanceCharacter(advancement(store,{feat:{catalogId:chromaticDragonId}}));
+  assert.equal(acquired.featLimitWritesEnabled,true);
+  const ids=acquired.classFeats[0].chargeCounters;
+  const fixed=ids['chromatic-dragon-infusion'],flex=ids['chromatic-dragon-resistance'];
+  const sheet=acquired.characterSheet;
+  sheet.counters=sheet.counters.map(c=>({...c,max:5}));
+  sheet.ruleAcknowledgements=Rules.warnings({sheet,featCounterMaxima:acquired.featCounterMaxima})
+    .map(item=>Rules.acknowledge(item,item.key));
+  assert.equal(sheet.ruleAcknowledgements.length,2);
+  store.saveCharacterSheet({...header(store),sheet});
+  store.advanceCharacter(advancement(store));
+  store.advanceCharacter(advancement(store,{feat:{catalogId:luckyId}}));
+  const advanced=store.advanceCharacter(advancement(store));
+  assert.equal(advanced.characterSheet.level,9);
+  assert.deepEqual(advanced.characterSheet.ruleAcknowledgements,sheet.ruleAcknowledgements);
+  const find=id=>advanced.profileRuleWarnings.find(item=>item.key==='feat-limit:'+id);
+  assert.equal(find(fixed).acknowledged,true);
+  assert.equal(find(flex).maximum,4);
+  assert.equal(find(flex).actual,5);
+  assert.equal(find(flex).acknowledged,false);
+  const revised=advanced.characterSheet;
+  revised.ruleAcknowledgements=revised.ruleAcknowledgements.map(row=>row.key===find(flex).key?
+    Rules.acknowledge(find(flex),'После повышения'):row);
+  const result=store.saveCharacterSheet({...header(store),sheet:revised});
+  assert.equal(result.profileRuleWarnings.find(item=>item.key===find(flex).key).note,'После повышения');
+});

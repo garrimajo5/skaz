@@ -179,7 +179,7 @@ function validateCasting(value){
    const source=name?'Черта «'+esc(name)+'». ':'';
    const known=Number.isSafeInteger(maximum);
    if(review){
-    if(!known||maximum===counter.max)return '';
+    if(!known||maximum===counter.max||SkazStorage.canAgreeFeatLimits?.())return '';
     return '<p class="small">'+source+'Обычный максимум '+maximum+'. Твой максимум '+counter.max+' сохранится.</p>';
    }
    const basis=proficiencyFeatCounter(counter)
@@ -276,7 +276,20 @@ function validateCasting(value){
    }
   }
   function review(sheet,raw,draft){
-   const warnings=SkazProfileRules.warnings({sheet});
+   const featCounterMaxima=SkazStorage.canAgreeFeatLimits?.()?(sheet?.counters??[]).flatMap(counter=>{
+    const rule=featRule(counter);
+    if(!rule)return [];
+    const maximum=proficiencyFeatCounter(counter)?SkazProfileRules.proficiency(sheet.level):rule.maximum;
+    return [{counterId:counter.id,name:rule.name,maximum}];
+   }):[];
+   const warnings=SkazProfileRules.warnings({sheet,featCounterMaxima});
+   const readAgreements=()=>{
+    const chosen=SkazProfileRules.readAcknowledgements(document,warnings);
+    // A changed proficiency or a missing projection must not silently erase a prior note.
+    const retained=SkazProfileRules.limitAgreements(sheet).filter(row=>
+     !chosen.some(item=>item.key===row.key)&&!warnings.some(item=>item.key===row.key&&item.acknowledged));
+    return [...chosen,...retained];
+   };
    if(!current())return changed();
    if(!warnings.length&&JSON.stringify(sheet)===JSON.stringify(original))return toast('Ручной лист не изменился');
    const reviewTitle=sheet?'Проверить ручной лист':'Вернуть барда 5 уровня?';
@@ -295,13 +308,14 @@ function validateCasting(value){
    const keepReview=Boolean(focusLevel&&sheet);
    const waitingStatus=keepReview?'<p id="sheet-review-status" role="status" class="visually-hidden" tabindex="-1"></p><span id="sheet-review-announcement" role="status" class="visually-hidden"></span>':'';
    modal(`<h2 id="sheet-review-title" tabindex="-1">${reviewTitle}</h2>
-    <div class="sheet-review" data-fit-dialog-viewport${routeScope}>${sheetDetails}${SkazProfileRules.render(warnings,true,{sheet})}</div>
+    <div class="sheet-review" data-fit-dialog-viewport${routeScope}>${sheetDetails}${SkazProfileRules.render(warnings,true,{sheet,featCounterMaxima})}</div>
     <div class="dialog-actions"><button id="sheet-confirm" class="primary"${keepReview?' aria-label="Подтвердить"':''}>Подтвердить</button><button id="sheet-back">Исправить</button></div>${waitingStatus}`,{revealFocusOnResize:true});
    const back=$('#sheet-back'),confirm=$('#sheet-confirm');
    const confirmationCurrent=()=>viewCurrent('#sheet-confirm',confirm);
    if(focusLevel)$('#sheet-review-title')?.focus();
    back.onclick=()=>{
     if(busy||!confirmationCurrent())return;
+    if(sheet&&warnings.length)raw.ruleAcknowledgements=readAgreements();
     show(raw,{restore:false});
     if(focusLevel)$('#sheet-level')?.focus();
    };
@@ -316,7 +330,7 @@ function validateCasting(value){
     }
     if(!attempt){
      if(!current())return changed();
-     if(sheet&&(warnings.length||sheet.ruleAcknowledgements))sheet.ruleAcknowledgements=[...SkazProfileRules.readAcknowledgements(document,warnings),...SkazProfileRules.limitAgreements(sheet)];
+     if(sheet&&(warnings.length||sheet.ruleAcknowledgements))sheet.ruleAcknowledgements=readAgreements();
     }
     busy=true;
     if(keepReview){

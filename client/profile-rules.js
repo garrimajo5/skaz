@@ -115,10 +115,19 @@ const SkazProfileRules = (() => {
     if (!items.length) return '';
     const names = {str:'Сила',dex:'Ловкость',con:'Телосложение',int:'Интеллект',wis:'Мудрость',cha:'Харизма'};
     const rows = items.map((item,index) => {
+      const limit = item.key.startsWith(limitPrefix);
+      const prefix = limit ? limitPrefix : 'counter:';
+      const counter = profile.sheet?.counters?.find(c => prefix+c.id === item.key);
+      const source = limit && profile.featCounterMaxima?.find(row => row.counterId === counter?.id)?.name;
       const label = item.key === 'level' ? 'Уровень' : item.key.startsWith('ability:') ? names[item.key.slice(8)] :
-        profile.sheet?.counters?.find(c => 'counter:'+c.id === item.key)?.name ?? 'Ресурс';
-      return '<div class="rule-warning"><p><strong>'+escape(label)+': '+item.actual+'</strong>. Обычный диапазон: '+item.minimum+'–'+item.maximum+'. '+
-        (item.acknowledged?'Согласовано с мастером.':'Можно сохранить личное значение.')+'</p>'+
+        (limit ? 'Максимум' : 'Остаток')+' · '+(counter?.name ?? 'Ресурс');
+      const standard = limit ? (source ? 'Черта «'+escape(source)+'». ' : '')+'Обычный максимум '+item.maximum+'. ' :
+        'Обычный диапазон: '+item.minimum+'–'+item.maximum+'. ';
+      const prior = limit && !item.acknowledged && limitAgreements(profile.sheet).find(row => row.key === item.key);
+      const history = prior ? '<p class="small">Прежнее согласование при максимуме по правилам '+
+        JSON.parse(prior.facts).maximum+' больше не действует.'+(prior.note?' '+escape(prior.note):'')+'</p>' : '';
+      return '<div class="rule-warning" role="group" aria-label="'+escape(label)+'"><p><strong>'+escape(label)+': '+item.actual+'</strong>. '+standard+
+        (editable?'':item.acknowledged?'Согласовано с мастером.':'Можно сохранить личное значение.')+'</p>'+history+
         (editable?'<label><input type="checkbox" data-rule-agree="'+index+'" '+(item.acknowledged?'checked':'')+'> Согласовано с мастером (необязательно)</label><label>Пояснение (необязательно)<textarea data-rule-note="'+index+'" maxlength="500">'+escape(item.note)+'</textarea></label>':item.note?'<p class="small">'+escape(item.note)+'</p>':'')+'</div>';
     }).join('');
     if (!editable && items.every(item => item.acknowledged)) return '<details class="rule-warnings"><summary>Согласованные отклонения: '+items.length+'</summary>'+rows+'</details>';
