@@ -1728,7 +1728,7 @@ const SkazStorage = (() => {
       returnAfterSave:returnToCard?payload=>returnToCard.saved(confirmedSpellbook(payload)):null,
     });
   }
-  function editStats({focusFirstAbility=false,reviewAgreements=null}={}){
+  function editStats({focusFirstAbility=false,reviewAgreements=null,correction=null}={}){
     if(!profileEditorsAvailable())return toast('Редакторы профиля временно отключены для восстановления.');
     if(demo||!can('character')||!activeContext)return toast('Характеристики доступны после подключения с правом изменения листа');
     const key=snapshotKey(),original=characterStats,values=structuredClone(characterStats||baseStats);
@@ -1737,7 +1737,7 @@ const SkazStorage = (() => {
     const viewCurrent=(selector,element)=>!routeScope||((openedRoute===null||openedRoute===routeVersion)&&
       document.getElementById('dialog')?.open&&$(selector)===element);
     const fields=[['str','Сила',1,Number.MAX_SAFE_INTEGER],['dex','Ловкость',1,Number.MAX_SAFE_INTEGER],['con','Телосложение',1,Number.MAX_SAFE_INTEGER],['int','Интеллект',1,Number.MAX_SAFE_INTEGER],['wis','Мудрость',1,Number.MAX_SAFE_INTEGER],['cha','Харизма',1,Number.MAX_SAFE_INTEGER],['armorClass','Класс доспеха',0,100],['initiative','Инициатива',-20,40],['speed','Скорость, футы',0,1000]];
-    modal(`<h2>Характеристики листа</h2><p>${esc(state.profile.name)}. Введи итоговые значения после расчёта за столом.</p><p id="stats-draft-status" class="small" role="status">Ввод формы сохраняется только в этом браузере.</p><form id="stats-form" data-fit-dialog-viewport${routeScope}><div class="entity-fields"><div class="resource-fields">${fields.map(([id,title,min,max])=>`<label for="stats-${id}">${title}<input id="stats-${id}" type="number" min="${min}" max="${max}" step="1" required value="${values.abilities[id]??values[id]}"></label>`).join('')}</div><p>Модификаторы шести характеристик вычисляются как округление вниз (значение − 10) / 2. КД, инициатива и скорость заданы вручную и не пересчитываются от предметов или Ловкости. ${characterSheet?'Класс и уровень заданы в ручном листе':'Класс и уровень остаются шаблоном барда 5 уровня'}; применение демонстрационных атак и заклинаний отключается. Заклинания из каталога доступны с ручным расчётом. Ресурсы не меняются. Черновик не отправляется на сервер до сохранения.</p></div><div class="dialog-actions"><button type="submit" class="primary">Сохранить характеристики</button>${original?'<button type="button" id="stats-template">Вернуть значения шаблона</button>':''}${original?.ruleAcknowledgements?.length?'<button type="button" id="stats-agreements">Согласования с мастером</button>':''}</div></form>`,{revealFocusOnResize:true});
+    modal(`<h2 id="stats-editor-title">Характеристики листа</h2><p>${esc(state.profile.name)}. Введи итоговые значения после расчёта за столом.</p><p id="stats-draft-status" class="small" role="status">Ввод формы сохраняется только в этом браузере.</p><form id="stats-form" data-fit-dialog-viewport${routeScope}><div class="entity-fields"><div class="resource-fields">${fields.map(([id,title,min,max])=>`<label for="stats-${id}">${title}<input id="stats-${id}" type="number" min="${min}" max="${max}" step="1" required value="${values.abilities[id]??values[id]}"></label>`).join('')}</div><p>Модификаторы шести характеристик вычисляются как округление вниз (значение − 10) / 2. КД, инициатива и скорость заданы вручную и не пересчитываются от предметов или Ловкости. ${characterSheet?'Класс и уровень заданы в ручном листе':'Класс и уровень остаются шаблоном барда 5 уровня'}; применение демонстрационных атак и заклинаний отключается. Заклинания из каталога доступны с ручным расчётом. Ресурсы не меняются. Черновик не отправляется на сервер до сохранения.</p></div><div class="dialog-actions"><button type="submit" class="primary">Сохранить характеристики</button>${original?'<button type="button" id="stats-template">Вернуть значения шаблона</button>':''}${original?.ruleAcknowledgements?.length?'<button type="button" id="stats-agreements">Согласования с мастером</button>':''}</div></form>`,{revealFocusOnResize:true});
     const draft=entityFormDraft('stats',{id:activeContext.characterId},activeContext.characterId,()=>Object.fromEntries(fields.map(([id])=>[id,$('#stats-'+id).value])),raw=>{for(const [id]of fields)$('#stats-'+id).value=raw[id];},raw=>validEditorDraft(raw,fields.map(([id])=>[id,16])));
     async function submit(stats){
       if(key!==snapshotKey()||!can('character'))return toast('Игра или права изменились. Открой характеристики заново.');
@@ -1759,14 +1759,15 @@ const SkazStorage = (() => {
       const reviewed=SkazProfileRules.reconcile({stats}).stats,warnings=SkazProfileRules.warnings({stats:reviewed});
       if(!warnings.length)return forceReview?toast('Нет отклонений для согласования'):submit(reviewed);
       if(!forceReview&&!reviewAgreements&&warnings.every(item=>item.acknowledged))return submit(reviewed);
-      modal('<h2>Проверить характеристики</h2><div class="stats-review" data-fit-dialog-viewport'+routeScope+'>'+SkazProfileRules.render(warnings,true,{stats:reviewed})+'<div class="dialog-actions"><button id="stats-warning-save" class="primary">Сохранить значения</button><button id="stats-warning-back">Исправить</button></div></div>',{revealFocusOnResize:true});
+      modal('<h2 id="stats-review-title">Проверить характеристики</h2><div class="stats-review" data-fit-dialog-viewport'+routeScope+'>'+SkazProfileRules.render(warnings,true,{stats:reviewed})+'<div class="dialog-actions"><button id="stats-warning-save" class="primary">Сохранить значения</button><button id="stats-warning-back">Исправить</button></div></div>',{revealFocusOnResize:true});
       SkazProfileRules.bindAgreementNotes(document,warnings);
       const save=$('#stats-warning-save');
       const reviewCurrent=()=>viewCurrent('#stats-warning-save',save);
       $('#stats-warning-back').onclick=()=>{
         if(!reviewCurrent())return;
         if(key!==snapshotKey()||!can('character'))return toast('Игра или права изменились. Открой характеристики заново.');
-        editStats({focusFirstAbility,reviewAgreements:SkazProfileRules.readAcknowledgements(document,warnings)});
+        const correction=fields.find(([id])=>warnings.some(item=>item.key==='ability:'+id))?.[0];
+        editStats({focusFirstAbility,correction,reviewAgreements:SkazProfileRules.readAcknowledgements(document,warnings)});
       };
       save.onclick=()=>{
         if(!reviewCurrent())return;
@@ -1781,7 +1782,7 @@ const SkazStorage = (() => {
       const confirm=$('#stats-reset-confirm');
       confirm.onclick=()=>{if(viewCurrent('#stats-reset-confirm',confirm))return submit(null);};
     };
-    if(focusFirstAbility)document.getElementById('stats-str')?.focus();
+    if(correction||focusFirstAbility)document.getElementById('stats-'+(correction||'str'))?.focus();
   }
   function openWallet(){
     if(demo||!can('character')||!activeContext)return toast('Кошелёк доступен после подключения с правом изменения персонажа');

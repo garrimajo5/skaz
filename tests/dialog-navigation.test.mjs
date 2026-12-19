@@ -274,6 +274,7 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  const field={
   matches(selector){
    if(selector===':focus-visible')return true;
+   if(selector.includes('[data-rule-note]'))return fieldType==='agreement';
    if(selector==='select')return fieldType==='feat-picker';
    if(selector==='#class-advancement-host details[data-advancement-reading][open] > summary')return Boolean(featureDescription)&&fieldType!=='feat-picker';
    if(selector.includes('[data-dialog-viewport="form"]'))return fieldType==='keyboard-form';
@@ -302,6 +303,15 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  vm.runInContext('let dialogReadingFocus=null;\n'+source.slice(start,end),context);
  vm.runInContext('revealWorkspaceDialogControl()',context);
  assert.equal(scrolls.length,0,'viewport scrolling by itself preserves the player’s position');
+ fieldType='agreement';
+ position={top:348,bottom:420};
+ vm.runInContext('revealWorkspaceDialogControl()',context);
+ assert.equal(scrolls.length,1,'Tab reveals a partially clipped agreement note before any resize');
+ assert.equal(region.scrollTop,4);
+ fieldType='resize-enabled';
+ position={top:420,bottom:464};
+ scrolls.length=0;
+ region.scrollTop=0;
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
  assert.deepEqual(scrolls,[{block:'nearest',inline:'nearest',behavior:'instant'}]);
  assert.equal(region.scrollTop,4,'an engine aligning to the box edge gets the missing focus clearance');

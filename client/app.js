@@ -2181,7 +2181,7 @@ window.addEventListener('resize',syncDialogViewport);
 $('#dialog-content').addEventListener('focusin',event=>{
  rememberDialogReadingFocus(event.currentTarget);
  const field=event.target;
- if(field.matches('.advancement-class-choice input:focus-visible')||isKeyboardMulticlassField(field))requestAnimationFrame(()=>{
+ if(field.matches('.advancement-class-choice input:focus-visible')||isAgreementControl(field)||isKeyboardMulticlassField(field))requestAnimationFrame(()=>{
   if(document.activeElement===field)revealWorkspaceDialogControl();
  });
 });
@@ -2276,9 +2276,12 @@ function isOpenAdvancementReading(field){
 function isMulticlassStageHeading(field){
  return field?.matches?.('#dialog[data-class-advancement="multiclass"] #class-advancement-host h3[data-advancement-plan]');
 }
+function isAgreementControl(field){
+ return field?.matches?.('#dialog[open] #dialog-content :is([data-rule-note],[data-rule-agree])');
+}
 function preservesDialogReadingFocus(content,field){
  return content.parentElement?.getAttribute?.('data-reveal-focus-on-resize')==='when-visible'
-  ||isOpenAdvancementReading(field)||isMulticlassStageHeading(field);
+  ||isAgreementControl(field)||isOpenAdvancementReading(field)||isMulticlassStageHeading(field);
 }
 function advancementReadingHeading(field){
  if(isOpenAdvancementReading(field)||isMulticlassStageHeading(field))return field;
@@ -2327,7 +2330,8 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const classCard=field?.matches?.(classSelector)?field.nextElementSibling:null;
  const stageHeading=(advancementStep||resized)&&isMulticlassStageHeading(field);
  const resizeFocus=resized&&field?.matches?.('#dialog[open][data-reveal-focus-on-resize] #dialog-content *');
- const fitted=classCard||stageHeading||multiclassField||resizeFocus||field?.matches?.('#dialog[open][data-dialog-viewport="form"] [data-fit-dialog-viewport] *');
+ const agreementField=isAgreementControl(field);
+ const fitted=classCard||stageHeading||multiclassField||agreementField||resizeFocus||field?.matches?.('#dialog[open][data-dialog-viewport="form"] [data-fit-dialog-viewport] *');
  if(!fitted&&!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form,[data-fit-dialog-viewport]) :is(input,textarea,select)'))return;
  const content=field.closest('#dialog-content');
  const previous=(resizeFocus||resized&&stageHeading)&&dialogReadingFocus?.field===field?dialogReadingFocus:null;
@@ -2351,11 +2355,11 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const region=dialogControlRegion(content,field);
  const {top,bottom,pinned}=dialogControlViewport(content,region,field);
  const focused=field.getBoundingClientRect();
- const outlineTarget=classCard||(stageHeading||multiclassField||resizeFocus&&field.matches(':focus-visible')?field:null);
+ const outlineTarget=classCard||(stageHeading||multiclassField||agreementField||resizeFocus&&field.matches(':focus-visible')?field:null);
  const outline=outlineTarget?getComputedStyle(outlineTarget):null;
  const outlineClearance=outline?Math.max(0,(parseFloat(outline.outlineWidth)||0)+(parseFloat(outline.outlineOffset)||0)):0;
  const clippedMulticlassField=multiclassField&&(focused.top-outlineClearance<top||focused.bottom+outlineClearance>bottom);
- const label=classCard||(clippedMulticlassField?field.closest('.advancement-field'):null)
+ const label=classCard||(agreementField?field.closest('label'):null)||(clippedMulticlassField?field.closest('.advancement-field'):null)
   ||(resizeFocus?field.closest('#sheet-form .sheet-counter label'):null);
  const labelBounds=label?.getBoundingClientRect();
  const showLabel=labelBounds&&labelBounds.height+2*outlineClearance<=bottom-top;
