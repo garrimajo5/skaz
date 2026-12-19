@@ -1728,7 +1728,7 @@ const SkazStorage = (() => {
       returnAfterSave:returnToCard?payload=>returnToCard.saved(confirmedSpellbook(payload)):null,
     });
   }
-  function editStats({focusFirstAbility=false}={}){
+  function editStats({focusFirstAbility=false,reviewAgreements=null}={}){
     if(!profileEditorsAvailable())return toast('Редакторы профиля временно отключены для восстановления.');
     if(demo||!can('character')||!activeContext)return toast('Характеристики доступны после подключения с правом изменения листа');
     const key=snapshotKey(),original=characterStats,values=structuredClone(characterStats||baseStats);
@@ -1754,15 +1754,20 @@ const SkazStorage = (() => {
       event.preventDefault();if(!formCurrent())return;
       if(key!==snapshotKey()||!can('character'))return toast('Игра или права изменились. Открой характеристики заново.');draft.save();const stats={abilities:{}};
       for(const [id,title,min,max]of fields){const raw=$('#stats-'+id).value.trim(),value=Number(raw);if(!/^-?\d+$/.test(raw)||!Number.isSafeInteger(value)||value<min||value>max)return toast(title+': целое число от '+min+' до '+max);if(id in baseStats.abilities)stats.abilities[id]=value;else stats[id]=value;}
-      if(original?.ruleAcknowledgements)stats.ruleAcknowledgements=structuredClone(original.ruleAcknowledgements);
+      const agreements=reviewAgreements??original?.ruleAcknowledgements;
+      if(agreements)stats.ruleAcknowledgements=structuredClone(agreements);
       const reviewed=SkazProfileRules.reconcile({stats}).stats,warnings=SkazProfileRules.warnings({stats:reviewed});
       if(!warnings.length)return forceReview?toast('Нет отклонений для согласования'):submit(reviewed);
-      if(!forceReview&&warnings.every(item=>item.acknowledged))return submit(reviewed);
+      if(!forceReview&&!reviewAgreements&&warnings.every(item=>item.acknowledged))return submit(reviewed);
       modal('<h2>Проверить характеристики</h2><div class="stats-review" data-fit-dialog-viewport'+routeScope+'>'+SkazProfileRules.render(warnings,true,{stats:reviewed})+'<div class="dialog-actions"><button id="stats-warning-save" class="primary">Сохранить значения</button><button id="stats-warning-back">Исправить</button></div></div>',{revealFocusOnResize:true});
       SkazProfileRules.bindAgreementNotes(document,warnings);
       const save=$('#stats-warning-save');
       const reviewCurrent=()=>viewCurrent('#stats-warning-save',save);
-      $('#stats-warning-back').onclick=()=>{if(reviewCurrent())editStats({focusFirstAbility});};
+      $('#stats-warning-back').onclick=()=>{
+        if(!reviewCurrent())return;
+        if(key!==snapshotKey()||!can('character'))return toast('Игра или права изменились. Открой характеристики заново.');
+        editStats({focusFirstAbility,reviewAgreements:SkazProfileRules.readAcknowledgements(document,warnings)});
+      };
       save.onclick=()=>{
         if(!reviewCurrent())return;
         try{reviewed.ruleAcknowledgements=SkazProfileRules.readAcknowledgements(document,warnings);return submit(reviewed);}catch(error){toast(error.message);}
