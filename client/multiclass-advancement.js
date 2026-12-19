@@ -277,7 +277,8 @@ const SkazMulticlassAdvancement=(()=>{
    }else{
     if(scroller)scroller.scrollTop=0;
     title?.focus({preventScroll:true});
-    if(!samePage&&title)onStepFocus();
+    // Confirming the composition replaces the heading within the same class step.
+    if(title)onStepFocus();
    }
   }
   function controls(parent=body){

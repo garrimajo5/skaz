@@ -2471,6 +2471,8 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  if(stageHeading||classTitle&&targetBounds.height>bottom-top){
   const focusGap=stageHeading?Math.max(4,clearance):0;
   region.scrollTop+=Math.floor(targetBounds.top-top-focusGap);
+  // A viewport resize may precede the scroll event and restore the pre-focus position.
+  if(stageHeading&&advancementStep)rememberDialogReadingFocus(content);
   return;
  }
  visibleTarget.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
