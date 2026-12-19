@@ -641,6 +641,22 @@ body[data-theme="polar"] .play-effects {
  .hero-toolbar { padding-block:3px; }
 }
 
+@media (max-width:599px) and (max-height:299px) {
+ .hero-toolbar { padding-block:3px; }
+ .hero-toolbar .profile-sections button {
+  padding:3px 6px;
+  line-height:1.12;
+ }
+ .hero-toolbar #advance-class {
+  display:grid;
+  place-items:center;
+  inline-size:var(--touch);
+  padding:0;
+ }
+ .hero-toolbar .heading-action-icon { display:inline-flex; }
+ .hero-toolbar .heading-action-label { display:none; }
+}
+
 #personal-spell-retry[aria-disabled="true"] { cursor: wait; }
 
 #personal-spell-results:focus-visible {

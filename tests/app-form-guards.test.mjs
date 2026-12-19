@@ -1747,12 +1747,22 @@ test('a newly displayed concentration check only takes focus from covered health
  assert.deepEqual([...result],['question']);
 });
 
+test('compact character toolbar names the shared development and features action at level 20',()=>{
+ const h=harness();
+ h.run("SkazStorage.sheet=()=>({level:20,counters:[]});SkazStorage.advancementScope=()=>({characterId:'hero'});render();");
+ const actions=h.run("heroView().actions");
+ assert.match(actions,/aria-label="Развитие и умения" title="Развитие и умения"/);
+ assert.match(actions,/data-ui-icon="library" aria-hidden="true"/);
+ assert.match(actions,/>Развитие и умения<\/span>/);
+ assert.doesNotMatch(actions,/Повысить уровень|arrow-up/);
+});
+
 test('profile entered during a resource save shows the advance control disabled until a write scope is available',()=>{
  const h=harness();
  h.run("SkazStorage.advancementScope=()=>null;SkazStorage.advancementAvailable=()=>true;render();");
- assert.match(h.get('#main').innerHTML,/<button id="advance-class" disabled>Повысить уровень<\/button>/);
+ assert.match(h.get('#main').innerHTML,/<button id="advance-class" disabled aria-label="Повысить уровень"/);
  h.run("SkazStorage.advancementScope=()=>({characterId:'hero'});render();");
- assert.match(h.get('#main').innerHTML,/<button id="advance-class">Повысить уровень<\/button>/);
+ assert.match(h.get('#main').innerHTML,/<button id="advance-class" aria-label="Повысить уровень" title="Повысить уровень">.*?data-ui-icon="arrow-up".*?>Повысить уровень<\/span><\/button>/);
  h.run("SkazStorage.advancementScope=()=>null;SkazStorage.advancementAvailable=()=>false;render();");
  assert.doesNotMatch(h.get('#main').innerHTML,/id="advance-class"/);
 });
