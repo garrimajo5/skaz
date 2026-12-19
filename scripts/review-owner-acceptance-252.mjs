@@ -218,7 +218,10 @@ async function checkCharacterToolbar(page,profile) {
   const box=await level.boundingBox();
   await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
  }else await level.press('Enter');
- await page.locator('#dialog[open] #class-advancement-title').waitFor();
+ // This load fixture uses template stats. Wait for the server-backed setup actions, not the initial title.
+ const wizard=page.locator('#dialog[open] #class-advancement-host');
+ await wizard.getByRole('button',{name:'Заполнить класс и уровень',exact:true}).waitFor();
+ await wizard.getByRole('button',{name:'Заполнить характеристики',exact:true}).waitFor();
  await page.keyboard.press('Escape');
  await page.locator('#dialog[open]').waitFor({state:'hidden'});
  await frame(page);
