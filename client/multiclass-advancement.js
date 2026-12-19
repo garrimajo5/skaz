@@ -745,24 +745,35 @@ const SkazMulticlassAdvancement=(()=>{
    form.className='class-advancement';
    if(plan.featChoice)renderAbilityChoices(form);
    else el(form,'p','На этой ступени нет выбора характеристик или черты.');
-   field(form,'Остальные классовые эффекты сверены вручную','checkbox',draft.reviewed,value=>{draft.reviewed=value;});
+   const review=field(form,'Остальные классовые эффекты сверены вручную','checkbox',draft.reviewed,value=>{draft.reviewed=value;});
    const problem=el(body,'p');
+   problem.id='advancement-review-problem';
    problem.className='advancement-action-error';
    problem.tabIndex=-1;
    problem.hidden=true;
    problem.setAttribute('role','alert');
-   const clearProblem=()=>{problem.hidden=true;problem.textContent='';};
+   const clearProblem=()=>{
+    review.removeAttribute('aria-invalid');
+    review.removeAttribute('aria-describedby');
+    problem.hidden=true;
+    problem.textContent='';
+   };
    form.addEventListener('input',clearProblem);
    form.addEventListener('change',clearProblem);
    const reviewButton=navigation(4,()=>render('spells'),()=>{
     clearProblem();
-    return verify(reviewButton,message=>{
+    return verify(reviewButton,(message,missingReview=false)=>{
      report('');
      problem.hidden=false;
      problem.textContent=message;
+     if(missingReview){
+      review.setAttribute('aria-invalid','true');
+      review.setAttribute('aria-describedby',problem.id);
+     }
      if(ownsFocus()){
-      problem.focus({preventScroll:true});
+      (missingReview?review:problem).focus({preventScroll:true});
       problem.scrollIntoView?.({block:'center',inline:'nearest',behavior:'instant'});
+      if(missingReview)review.parentElement.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
      }
     });
    },'Проверить повышение');
@@ -905,7 +916,6 @@ const SkazMulticlassAdvancement=(()=>{
    return {kind:'manual',maximum:point};
   }
   function requestChanges(){
-   if(!draft.reviewed)throw Error('Отметь, что остальные эффекты сверены вручную.');
    const hitPoints=readHitPoints();
    let choice={kind:'manual'};
    if(draft.choiceKind==='abilities'){
@@ -942,6 +952,7 @@ const SkazMulticlassAdvancement=(()=>{
   async function verify(waitingButton,showProblem){
    if(busy||!alive())return;
    dismissPlanError();
+   if(!draft.reviewed)return showProblem('Отметь, что остальные эффекты сверены вручную.',true);
    let changes;
    try{changes=requestChanges();}catch(error){showProblem(error.message);return;}
    const origin={node:document.activeElement};
