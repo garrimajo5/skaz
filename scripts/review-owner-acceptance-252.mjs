@@ -73,6 +73,67 @@ async function screen(page, profile, route) {
  return {route,...info};
 }
 
+async function checkStatsReview(page,profile){
+ await page.locator('#hero-jump-stats').press('Enter');
+ const tabTo=async selector=>{
+  const target=page.locator(selector);
+  for(let i=0;i<12;i++){
+   await page.keyboard.press('Tab');
+   if(await target.evaluate(el=>el===document.activeElement))return;
+  }
+  assert.fail('Keyboard cannot reach '+selector);
+ };
+ const pencil=page.locator('#edit-stats');
+ await page.keyboard.press('Tab');
+ assert.ok(await pencil.evaluate(el=>el===document.activeElement));
+ await page.keyboard.press('Enter');
+ const score=page.locator('#stats-dex');
+ await tabTo('#stats-dex');
+ await page.keyboard.press('Control+A');
+ await page.keyboard.type('31');
+ await tabTo('#stats-form button[type=submit]');
+ await page.keyboard.press('Enter');
+ const agree=page.locator('[data-rule-agree]').first();
+ const note=page.locator('[data-rule-note]').first();
+ await agree.waitFor();
+ assert.equal(await note.isDisabled(),true);
+ await tabTo('[data-rule-agree="0"]');
+ await page.keyboard.press('Space');
+ await page.keyboard.press('Tab');
+ await frame(page);
+ const checkNote=async()=>{
+  const visible=await note.evaluate(field=>{
+   const r=field.getBoundingClientRect();
+   return document.activeElement===field&&[r.top+2,r.bottom-2].every(y=>document.elementFromPoint(r.left+10,y)===field);
+  });
+  assert.ok(visible,'The entire focused agreement note must be reachable');
+ };
+ await checkNote();
+ if(profile.width===390){
+  await page.keyboard.insertText('Проверка возврата');
+  await page.keyboard.press('ArrowLeft');
+  const cursor=await note.evaluate(el=>el.selectionStart);
+  const original=page.viewportSize();
+  for(const size of [{width:700,height:212},original]){
+   await page.setViewportSize(size);
+   await frame(page);
+   await checkNote();
+   assert.equal(await note.evaluate(el=>el.selectionStart),cursor);
+  }
+ }
+ await tabTo('#stats-warning-back');
+ await page.keyboard.press('Enter');
+ assert.equal(await score.evaluate(el=>document.activeElement===el&&el.value==='31'),true);
+ await page.keyboard.press('Escape');
+ await page.locator('#dialog').waitFor({state:'hidden'});
+ await frame(page);
+ assert.ok(await pencil.evaluate(el=>{
+  const r=el.getBoundingClientRect();
+  return document.activeElement===el&&r.top>=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom
+   &&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+ }),'Closing the editor should return to the pencil below the toolbar');
+}
+
 async function checkCharacterToolbar(page,profile) {
  const toolbar=page.locator('.hero-toolbar');
  const sections=toolbar.locator('[data-hero-section]');
@@ -143,7 +204,8 @@ async function checkCharacterToolbar(page,profile) {
  }
  await page.getByRole('button',{name:'Отменить изменения: Предыстория',exact:true}).press('Enter');
  assert.equal(await edit.evaluate(button=>button===document.activeElement),true);
- return {sections:9,visibleAtEnd:true,visibleOnTab:true,headingFocused:true,editorFocusRestored:true};
+ await checkStatsReview(page,profile);
+ return {sections:9,statsFocusRestored:true,visibleAtEnd:true,visibleOnTab:true,headingFocused:true,editorFocusRestored:true};
 }
 
 async function run(browser,profile) {
