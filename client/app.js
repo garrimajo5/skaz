@@ -2536,13 +2536,17 @@ function restoreWorkspaceResizeFocus(){
  const compactMap=destination==='map'&&visible.find(button=>button.dataset.page==='campaign');
  (matchingCurrent||matchingDestination||compactMap)?.focus({preventScroll:true});
 }
+function revealHeroSectionButton(target){
+ if(!target?.matches?.('[data-hero-section]'))return;
+ const rail=target.closest('.profile-sections');
+ if(rail)SkazUI.revealInlineControl(rail,target,{includeOutline:true});
+}
 document.addEventListener('focusin',rememberWorkspaceResizeFocus);
 $('#main')?.addEventListener('focusin',event=>{
  if(page!=='hero')return;
  const target=event.target;
  if(target.matches?.('[data-hero-section]')){
-  const rail=target.closest('.profile-sections');
-  if(rail)SkazUI.revealInlineControl(rail,target,{includeOutline:true});
+  revealHeroSectionButton(target);
  }else if(target.matches?.('.hero-biography-block textarea')){
   syncHeroKeyboardSpace();
   const view=heroEditorViewport();
@@ -2572,6 +2576,7 @@ function revealWorkspaceAfterResize(){
  syncPlayReadingOrder();
  if(page==='campaign')syncWorkspaceNavigation();
  restoreWorkspaceResizeFocus();
+ if(page==='hero'&&!$('#dialog')?.open)revealHeroSectionButton(document.activeElement);
  if((window.visualViewport?.scale??1)===1)SkazStorage.revealMenuFocus();
  if(page==='play')SkazPlay.revealSpellScopeAfterResize($('#main'));
  revealDeferredCrest();
