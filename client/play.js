@@ -71,6 +71,14 @@ const SkazPlay = (()=>{
   const current=battleState();
   return current.summons.find(s=>s.id===current.selected)||null;
  }
+ // Ordinals describe the current list only. Never save them in a name or use them as IDs.
+ function summonNumber(current,summon){
+  return current.summons.length>1?current.summons.indexOf(summon)+1:0;
+ }
+ function summonDetails(current,summon){
+  const number=summonNumber(current,summon);
+  return (number?'№'+number+' · ':'')+'«'+summon.name+'» · хиты '+summon.hp+'/'+summon.maxHp;
+ }
  function captureResourceScroll(){
   if(activeSummon()&&page==='play')return null;
   const panels=heroResourcePanels();
@@ -182,10 +190,14 @@ const SkazPlay = (()=>{
   const activeMember=activeSummon(),selected=mode==='create'?null:activeMember;
   const healthOnly=mode==='health';
   if(healthOnly&&!selected)return;
-  const options=[{id:'',name:state.profile.name},...current.summons].map(s=>
-   '<button type="button" data-play-select-summon="'+escape(s.id)+'" aria-pressed="'+((current.selected||'')===s.id)+'">'+escape(s.name)+'</button>').join('');
+  const options=[null,...current.summons].map(member=>{
+   const pressed=current.selected===(member?.id??null);
+   const title=member?summonDetails(current,member):'Герой · '+state.profile.name;
+   return '<button type="button" data-play-select-summon="'+escape(member?.id??'')+'" aria-pressed="'+pressed+'">'+
+    (pressed?'<span aria-hidden="true">✓ </span>':'')+escape(title)+'</button>';
+  }).join('');
   const heading=healthOnly?'Хиты призыва':mode==='create'?'Новый призыв':'Призывы';
-  const actions=healthOnly?'<p>'+escape(selected.name)+'</p>':
+  const actions=healthOnly?'<p>'+escape(summonDetails(current,selected))+'</p>':
    '<div class="play-summon-list" role="group" aria-label="Активный участник">'+options+'</div>'+
    (location.protocol==='file:'||current.summons.length>=12?'':'<button type="button" class="text-button" id="play-summon-bestiary">Выбрать в бестиарии</button>')+
    (selected&&current.summons.length<12?'<button type="button" class="text-button" id="play-summon-new">Добавить вручную</button>':'');
@@ -274,7 +286,7 @@ const SkazPlay = (()=>{
    }
    return true;
   };
-  modal('<section id="'+confirmationId+'" data-close-on-route-change><h2>Убрать призыв?</h2><p>«'+escape(summon.name)+'» исчезнет из списка участников.</p>'+
+  modal('<section id="'+confirmationId+'" data-close-on-route-change><h2>Убрать призыв?</h2><p>'+escape(summonDetails(battleState(),summon))+'</p><p>Призыв исчезнет из списка участников.</p>'+
    '<div class="dialog-actions"><button type="button" id="play-cancel-remove-summon">Отмена</button>'+
    '<button type="button" id="play-confirm-remove-summon">Убрать призыв</button></div></section>',{onCancel:cancelRemoval,revealFocusOnResize:true});
   confirmation=document.getElementById(confirmationId);
@@ -501,7 +513,7 @@ const SkazPlay = (()=>{
    magicStats:SkazCharacterSheet.spellTiles(stats,sheet),
    content:summon?'':content(actor.level),
    battle:{round:currentBattle.round,turnCounts:selectedTurn(currentBattle).remaining,summonCount:currentBattle.summons.length,summon:summon&&{
-    id:summon.id,name:summon.name,hp:summon.hp,maxHp:summon.maxHp,
+    id:summon.id,name:summon.name,number:summonNumber(currentBattle,summon),hp:summon.hp,maxHp:summon.maxHp,
     hasStatBlock:Boolean(summon.entry),armorClass:summon.entry?.monster.armorClass
    }},
   });

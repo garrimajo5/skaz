@@ -1768,6 +1768,41 @@ test('returning from the bestiary restores the summon draft without saving it or
  assert.equal(h.memory.get(key),initial);
 });
 
+test('identical summons keep separate labels, raw names and health when edited and removed',async()=>{
+ const h=harness({environment:{render(){}}});
+ const key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
+ const first={id:'a',name:'Страж',hp:12,maxHp:12},second={...first,id:'b'};
+ h.memory.set(key,JSON.stringify({round:2,selected:'b',summons:[first,second]}));
+ assert.match(h.api.view(),/id="play-current-actor"[^>]*>Сейчас: №2 · Страж</);
+ await h.click('play-summons');
+ assert.match(h.html(),/data-play-select-summon="a" aria-pressed="false">№1 · «Страж» · хиты 12\/12/);
+ assert.match(h.html(),/data-play-select-summon="b" aria-pressed="true">[^]*?№2 · «Страж» · хиты 12\/12/);
+ assert.match(h.html(),/name="name"[^>]*value="Страж"/);
+ const form=h.get('play-summon-form');
+ form.elements={name:{value:second.name},hp:{value:'0'},maximum:{value:'12'}};
+ form.onsubmit({target:form,preventDefault(){}});
+ assert.deepEqual(JSON.parse(h.memory.get(key)).summons,[first,{...second,hp:0}]);
+ await h.click('play-remove-active-summon');
+ assert.match(h.html(),/№2 · «Страж» · хиты 0\/12/);
+ h.get('play-confirm-remove-summon').onclick();
+ assert.deepEqual(JSON.parse(h.memory.get(key)).summons,[first]);
+ await h.click('play-actor-next');
+ assert.doesNotMatch(h.api.view(),/№[12] · Страж/);
+});
+
+test('the active summon is escaped in the switcher, arrow descriptions and roster',async()=>{
+ const h=harness({environment:{render(){}}});
+ const key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
+ const member={id:'a',name:'Страж <лес> "А"',hp:4,maxHp:5};
+ h.memory.set(key,JSON.stringify({round:1,selected:'a',summons:[member]}));
+ const screen=h.api.view();
+ assert.equal((screen.match(/aria-describedby="play-current-actor"/g)||[]).length,2);
+ assert.match(screen,/id="play-summons"[^>]*aria-label="Призывы · 1\. Страж &lt;лес&gt; &quot;А&quot;"/);
+ assert.doesNotMatch(screen,/<лес>/);
+ await h.click('play-summons');
+ assert.doesNotMatch(h.html(),/<лес>/);
+});
+
 test('removing a summon confirms the active ID and ignores an old confirmation after changing game',async()=>{
  const h=harness({environment:{render(){}}}),key=id=>'skaz-play-battle-v1:'+JSON.stringify(['local',id]);
  const first={id:'a',name:'Искра',hp:0,maxHp:3};

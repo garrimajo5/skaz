@@ -1,0 +1,145 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {mkdirSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {createFieldFixture} from './field-fixture.mjs';
+import {createApp} from '../server/app.mjs';
+
+const [pkg,out,mode,...extra]=process.argv.slice(2);
+if(!pkg||!out||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-summon-switch-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type]');
+mkdirSync(out,{recursive:true});
+const {chromium}=createRequire(resolve(pkg))('playwright');
+const origin='http://127.0.0.1:4337';
+const store=createFieldFixture();
+const server=createApp(store);
+const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
+const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+const hit=el=>{
+ const r=el.getBoundingClientRect();
+ return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+};
+const ready=page=>page.locator('#sync-status[data-state=ready]').waitFor();
+
+const before=store.read();
+async function check([width,height,theme]){
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+ const l=s=>page.locator(s);
+ const manager=l('#play-summons'),form=l('#play-summon-form'),actor=l('.play-screen');
+ const current=()=>actor.getAttribute('data-play-summon-id');
+ const actions=()=>l('#play-turn-action [data-turn-remaining]').innerText();
+ const keyboard=page.keyboard;
+ const click=async selector=>{await l(selector).tap();await frame(page)};
+ const next=l('#play-actor-next');
+ const edits=async (left,max)=>{
+  await click('#play-turn-action');
+  await l('#play-turn-form [name=remaining]').fill(String(left));
+  await l('#play-turn-form [name=maximum]').fill(String(max));
+  await click('#play-turn-form button[type=submit]');
+  assert.equal(await actions(),String(left));
+ };
+ const add=async hp=>{
+  await manager.tap();
+  if(hp===12)await click('#play-summon-new');
+  await form.locator('[name=name]').fill('Страж');
+  await form.locator('[name=hp]').fill(String(hp));
+  await form.locator('[name=maximum]').fill('12');
+  await click('#play-summon-form button[type=submit]');
+  await frame(page);
+  assert.ok(await manager.evaluate(hit),'switcher focus after creation');
+  return current();
+ };
+ page.setDefaultTimeout(5000);
+ try{
+  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+  await page.goto(origin+'/#play');
+  await ready(page);
+  await click('#play-battle-toggle');
+  await edits(1,2);
+  const first=await add(8);
+  await edits(0,3);
+  const second=await add(12);
+  assert.ok(first&&second&&first!==second);
+  await edits(4,5);
+  await next.scrollIntoViewIfNeeded();await frame(page);
+  const r=await next.boundingBox();
+  const x=r.x+r.width/2,y=r.y+r.height/2;
+  for(const [id,count] of [[null,'1'],[first,'0'],[second,'4']]){
+   await page.touchscreen.tap(x,y);await frame(page);
+   assert.equal(await current(),id,'same touch position');
+   assert.equal(await actions(),count,'independent turn');
+   assert.ok(await next.evaluate(hit),'arrow stays focused');
+   const box=await next.boundingBox();
+   assert.ok(Math.abs(box.y-r.y)<=1&&Math.abs(box.x-r.x)<=1,'stable arrows');
+  }
+  await page.screenshot({path:out+'/switch-final-'+width+'.png'});
+  if(width===820||width===1180){
+   await page.setViewportSize({width:height,height:width});
+   await frame(page);
+   assert.ok(await next.evaluate(hit),'focus after rotation');
+   const rotated=await next.boundingBox();
+   await keyboard.press('Enter');await frame(page);
+   assert.equal(await current(),null);
+   const hero=await next.boundingBox();
+   assert.ok(Math.abs(hero.y-rotated.y)<=1&&Math.abs(hero.x-rotated.x)<=1,'stable after rotation');
+   await l('#play-actor-prev').press('Enter');await frame(page);
+   assert.equal(await current(),second);
+   await page.setViewportSize({width,height});await frame(page);
+   assert.ok(await l('#play-actor-prev').evaluate(hit),'reverse focus after rotation');
+  }
+  assert.equal(await l('#workspace-health').count(),1);
+  assert.equal(await l('.play-actor-measure').count(),0);
+  await click('#play-summons');
+  const list=l('[data-play-select-summon]');
+  assert.equal(await list.count(),3);
+  assert.match(await list.nth(1).innerText(),/№1 · «Страж» · хиты 8\/12/);
+  assert.match(await list.nth(2).innerText(),/№2 · «Страж» · хиты 12\/12/);
+  assert.equal(await list.nth(2).getAttribute('aria-pressed'),'true');
+  await page.screenshot({path:out+'/list-final-'+width+'.png'});
+  await list.nth(1).tap();await frame(page);
+  assert.equal(await current(),first);
+  await click('#workspace-health');
+  const hp=l('#play-summon-hp');
+  await hp.focus();await hp.selectText();await keyboard.type('0');
+  assert.equal(await hp.inputValue(),'0');
+  await click('#play-summon-form button[type=submit]');
+  assert.equal(await current(),first);
+  assert.equal(await l('.play-hp-current').innerText(),'0');
+  await page.reload();await ready(page);await frame(page);
+  assert.equal(await current(),first);
+  assert.equal(await actions(),'0');
+  await click('#play-next-round');
+  assert.equal(await actions(),'3');
+  for(const [id,count] of [[second,'5'],[null,'2'],[first,'3']]){
+   await next.press('Enter');await frame(page);
+   assert.equal(await current(),id);
+   assert.equal(await actions(),count);
+   assert.ok(await next.evaluate(hit));
+  }
+  await click('#play-remove-active-summon');
+  assert.match(await l('#play-remove-summon-confirmation').innerText(),/№1 · «Страж» · хиты 0\/12/);
+  await keyboard.press('Escape');await frame(page);
+  assert.equal(await current(),first);
+  await click('#play-remove-active-summon');
+  await click('#play-confirm-remove-summon');
+  assert.equal(await current(),null);
+  await manager.tap();
+  assert.equal(await list.count(),2,'hero and one survivor');
+  assert.equal(await list.nth(1).getAttribute('data-play-select-summon'),second);
+  await list.nth(1).tap();await frame(page);
+  assert.equal(await actions(),'5');
+  assert.equal(await l('.play-hp-current').innerText(),'12');
+  assert.equal(store.read().revision,before.revision);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+  console.log(width,height,theme,'OK');
+ }catch(e){
+  console.log(width,height,e.message);await page.screenshot({path:out+'/fail-'+width+'.png'});throw e;
+ }finally{await page.close()}
+}
+try{
+ await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
+ for(const profile of [[320,568,'polar'],[390,844,'atlas'],[700,240,'coal'],[820,1180,'atlas'],[1180,820,'coal'],[1000,600,'polar'],[1512,982,'polar']])await check(profile);
+}finally{
+ await browser.close();
+ if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}
+ store.close();
+}
