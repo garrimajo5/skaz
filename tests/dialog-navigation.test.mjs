@@ -55,27 +55,26 @@ test('replacing an open dialog updates its accessible name and resets focus and 
  assert.equal(opened,1);assert.equal(content.scrollTop,0);assert.equal(focused,6);
 });
 
-test('a delayed sheet refresh restores the stats pencil below the sticky toolbar only while it owns focus',()=>{
+test('a delayed sheet refresh restores the workspace health control only while it owns focus',()=>{
  const capture=source.slice(source.indexOf('const actorActionSelector='),source.indexOf("if(page==='play') SkazPlay.captureFocus();",source.indexOf('const actorActionSelector=')));
  const restore=source.slice(source.indexOf('if(actionFocus&&!actionFocus.isConnected'),source.indexOf('restoreQuickResourceFocus(quick,resourceFocus)',source.indexOf('if(actionFocus&&!actionFocus.isConnected')));
  const calls=[];
- const pencil={id:'edit-stats',isConnected:false,closest:()=>null,matches:s=>s.includes('#edit-stats'),focus:options=>calls.push(options.preventScroll)};
+ const health={id:'workspace-health',isConnected:false,closest:()=>null,matches:s=>s.includes('#workspace-health'),focus:options=>calls.push(options.preventScroll)};
  const body={};
- const document={body,getElementById:id=>id===pencil.id?pencil:null};
+ const document={body,getElementById:id=>id===health.id?health:null};
  const mountedPreparation={page:'hero',context:'A'};
  const run=next=>{
-  document.activeElement={closest:s=>pencil.matches(s)?pencil:null};
+  document.activeElement={closest:s=>health.matches(s)?health:null};
   vm.runInNewContext(capture+'\ndocument.activeElement=next;\n'+restore,{
    document,next,page:'hero',mountedPreparation,SkazStorage:{contextKey:()=> 'A'},
-   revealBelowHeroToolbar:target=>calls.push(target.id),
   });
  };
  run(body);
- assert.deepEqual(calls,[true,'edit-stats']);
+ assert.deepEqual(calls,[true]);
  run({id:'hero-jump-ideals'});
  mountedPreparation.context='B';
  run(body);
- assert.equal(calls.length,2);
+ assert.equal(calls.length,1);
 });
 
 for(const id of ['edit-stats','workspace-health','workspace-wallet','play-summon-stat-block','play-turn-action','new-place']) test(id+' dialog restores focus only on the same screen and game', () => {

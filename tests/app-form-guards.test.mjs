@@ -1898,7 +1898,8 @@ test('a late biography response cannot close a new game editor for the same fiel
  })()`),'Второй');
 });
 
-for(const [targetId,selector] of [['hero-backstory-heading','.hero-block-header h2[id]'],['hero-bio-edit-backstory','button[data-biography-action][id]']]){
+for(const targetId of ['hero-backstory-heading','hero-bio-edit-backstory','edit-stats','edit-hero-health','edit-sheet','edit-profile']){
+ const selector=targetId.endsWith('-heading')?'.hero-block-header h2[id]':'.hero-block-actions button[id]';
 test('a delayed sheet refresh anchors only the visible target in the same game: '+targetId,()=>{
  const h=harness({hash:'#hero'});
  const outcome=h.run(`
