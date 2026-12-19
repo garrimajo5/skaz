@@ -13,7 +13,7 @@ const uiSource=await readFile(new URL('../client/ui.js',import.meta.url),'utf8')
 function harness({spellLearning=null,questRequest=null,dialog=null,openBestiary=null,environment={}}={}){const elements=new Map(dialog?[['dialog',dialog]]:[]),handlers={},requests=[],reads=[],spends=[],casts=[],chargeEdits=[],chargeReturnTargets=[],memory=new Map();let snapshot='a',owner='hero-a',html='',nativeCancel=null,modalReturn=null;const lists=['spells','items','scopes'].map(kind=>({dataset:{playList:kind},scrollTop:0,scrollLeft:0,scrollWidth:405,clientWidth:328,querySelector:()=>null}));const get=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',value:'',textContent:'',open:true,querySelector:selector=>id==='play-content'&&selector==='[data-play-list="scopes"]'?lists[2]:null,focus(){},scrollIntoView(){},setAttribute(name,value){this[name]=value;}});return elements.get(id);};
  const context=vm.createContext({requestAnimationFrame:callback=>queueMicrotask(callback),...environment,structuredClone,CSS:{escape:String},crypto:{randomUUID:()=> 'test-manual-cast'},page:'play',location:{protocol:'http:'},state:{profile:{name:'Hero'},journal:[],notes:[],hp:20,maxHp:38,slots:{1:0,2:2,3:1}},sessionStorage:{getItem:k=>memory.get(k),setItem:(k,v)=>memory.set(k,v)},queueMicrotask,URLSearchParams,AbortSignal,revealConsumablesFocus(){},
  document:{body:{closest:()=>null},getElementById:get,querySelectorAll:selector=>selector==='[data-play-list]'?lists:[],addEventListener:(event,fn)=>handlers[event]=fn},modal:(value,{onCancel=null,focusReturn=null,revealFocusOnResize=false}={})=>{html=value;nativeCancel=onCancel;modalReturn=focusReturn;get('dialog').open=true;get('dialog').revealFocusOnResize=revealFocusOnResize;},closeModal:()=>get('dialog').open=false,toast(){},go:value=>context.page=value,
- SkazCatalog:{readSnapshot:(...args)=>reads.push(args),openBestiary},SkazStorage:{historyAvailable:()=>true,spellLearningMode:()=>spellLearning,snapshotKey:()=>snapshot,contextKey:()=>owner,stats:()=>({armorClass:14,initiative:2,speed:30,abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18}}),sheet:()=>null,editable:()=>true,canResource:()=>true,castSpell:(...args)=>casts.push(args),editCharges:(item,{focusReturn}={})=>{chargeEdits.push(item);chargeReturnTargets.push(focusReturn);},spellbookData:()=>new Promise((resolve,reject)=>requests.push({kind:'book',resolve,reject})),questsData:questRequest,inventoryData:()=>new Promise((resolve,reject)=>requests.push({kind:'items',resolve,reject})),spendInventoryOne:async(...args)=>spends.push(args)},fetch:url=>new Promise(resolve=>requests.push({kind:'search',url,resolve}))});vm.runInContext(castingSource,context);vm.runInContext(factsSource,context);const facts=vm.runInContext('SkazSpellFacts',context),factsCalls=[],summary=facts.summary;facts.summary=(...args)=>{factsCalls.push(args);return summary(...args);};vm.runInContext(artSource,context);vm.runInContext(itemChargesSource,context);vm.runInContext(profileRulesSource,context);vm.runInContext(sheetSource,context);vm.runInContext(presentationSource,context);if(!environment.SkazUI)vm.runInContext(uiSource,context);vm.runInContext(source,context);return{factsCalls,ui:vm.runInContext('SkazUI',context),document:context.document,setResourceLists:lists=>{context.SkazStorage.playResourceLists=()=>lists;},setSession:(active,title)=>{context.SkazStorage.currentSession=()=>active;context.SkazStorage.sessionTitle=()=>title;},setSlots:v=>context.state.slots=v,setHp:v=>context.state.hp=v,setSheet:v=>context.SkazStorage.sheet=()=>v,api:vm.runInContext('SkazPlay',context),get,requests,reads,spends,casts,chargeEdits,chargeReturnTargets,memory,lists,routeVersion:()=>context.routeVersion,setRouteVersion:value=>{context.routeVersion=value;},scroll:(index,position)=>{const list=lists[index];list[list.dataset.playList==='scopes'?'scrollLeft':'scrollTop']=position;handlers.scroll({target:list});},html:()=>html,modalReturn:()=>modalReturn,cancelDialog:()=>nativeCancel?.(),concentration:value=>context.state.concentration=value,context:(s,o=s)=>{snapshot=s;owner=o;},page:()=>context.page,setPage:value=>{context.page=value;},selectCast:(id,value)=>handlers.change({target:{dataset:{playCastSelect:id},value}}),click:(id,dataset={},button={id,dataset,focus(){}})=>handlers.click({target:{closest:()=>button}})};
+ SkazCatalog:{readSnapshot:(...args)=>reads.push(args),openBestiary},SkazStorage:{historyAvailable:()=>true,spellLearningMode:()=>spellLearning,snapshotKey:()=>snapshot,contextKey:()=>owner,stats:()=>({armorClass:14,initiative:2,speed:30,abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18}}),sheet:()=>null,editable:()=>true,canResource:()=>true,castSpell:(...args)=>casts.push(args),editCharges:(item,{focusReturn}={})=>{chargeEdits.push(item);chargeReturnTargets.push(focusReturn);},spellbookData:()=>new Promise((resolve,reject)=>requests.push({kind:'book',resolve,reject})),questsData:questRequest,inventoryData:()=>new Promise((resolve,reject)=>requests.push({kind:'items',resolve,reject})),spendInventoryOne:async(...args)=>spends.push(args)},fetch:url=>new Promise(resolve=>requests.push({kind:'search',url,resolve}))});vm.runInContext(castingSource,context);vm.runInContext(factsSource,context);const facts=vm.runInContext('SkazSpellFacts',context),factsCalls=[],summary=facts.summary;facts.summary=(...args)=>{factsCalls.push(args);return summary(...args);};vm.runInContext(artSource,context);vm.runInContext(itemChargesSource,context);vm.runInContext(profileRulesSource,context);vm.runInContext(sheetSource,context);vm.runInContext(presentationSource,context);if(!environment.SkazUI)vm.runInContext(uiSource,context);vm.runInContext(source,context);return{setFeats:(feats,read)=>{context.SkazStorage.classFeats=()=>feats;context.SkazCatalog.reviewedFeatText=read;},factsCalls,ui:vm.runInContext('SkazUI',context),document:context.document,setResourceLists:lists=>{context.SkazStorage.playResourceLists=()=>lists;},setSession:(active,title)=>{context.SkazStorage.currentSession=()=>active;context.SkazStorage.sessionTitle=()=>title;},setSlots:v=>context.state.slots=v,setHp:v=>context.state.hp=v,setSheet:v=>context.SkazStorage.sheet=()=>v,api:vm.runInContext('SkazPlay',context),get,requests,reads,spends,casts,chargeEdits,chargeReturnTargets,memory,lists,routeVersion:()=>context.routeVersion,setRouteVersion:value=>{context.routeVersion=value;},scroll:(index,position)=>{const list=lists[index];list[list.dataset.playList==='scopes'?'scrollLeft':'scrollTop']=position;handlers.scroll({target:list});},html:()=>html,modalReturn:()=>modalReturn,cancelDialog:()=>nativeCancel?.(),concentration:value=>context.state.concentration=value,context:(s,o=s)=>{snapshot=s;owner=o;},page:()=>context.page,setPage:value=>{context.page=value;},selectCast:(id,value)=>handlers.change({target:{dataset:{playCastSelect:id},value}}),click:(id,dataset={},button={id,dataset,focus(){}})=>handlers.click({target:{closest:()=>button}})};
 }
 const tick=()=>new Promise(resolve=>setImmediate(resolve));
 test('play art keeps spell circle, stable action IDs and item quantity independent of image loading',async()=>{
@@ -1392,6 +1392,36 @@ test('a manual battle switches the controls in the heading without repainting Qu
  assert.equal(round.hidden,true);
  assert.match(h.api.view(),/id="play-next-round" hidden/);
  assert.equal(mode['data-in-battle'],'false');
+});
+
+test('Bountiful Luck is available only for the hero reaction and ignores late rules after a context change',async()=>{
+ const h=harness({environment:{render(){}}});
+ const key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
+ h.memory.set(key,JSON.stringify({round:1,selected:null,summons:[{id:'a',name:'Искра',hp:3,maxHp:5}]}));
+ const open=kind=>h.click('play-turn-'+kind,{playTurnCounter:kind});
+ const catalogId='legacy:2014:mechanic:feat-bountiful-luck';
+ const pending=Promise.withResolvers();
+ h.setFeats([{name:'Бездонная удача'}],()=>pending.promise);
+ await open('reaction');
+ assert.doesNotMatch(h.html(),/Бездонная удача/);
+ const body={},details={open:true,querySelector:()=>body};
+ h.get('play-turn-form').querySelector=()=>details;
+ let reads=0;
+ h.setFeats([{catalogId}],id=>{assert.equal(id,catalogId);reads++;return pending.promise;});
+ await open('bonus');
+ assert.doesNotMatch(h.html(),/Бездонная удача/);
+ await open('reaction');
+ assert.match(h.html(),/Бездонная удача/);
+ assert.equal(reads,0);
+ const loading=details.ontoggle();
+ await details.ontoggle();
+ assert.equal(reads,1);
+ await h.click('play-actor-next');
+ await open('reaction');
+ assert.doesNotMatch(h.html(),/Бездонная удача/);
+ pending.resolve('Текст правила');
+ await loading;
+ assert.notEqual(body.textContent,'Текст правила');
 });
 
 test('manual turn counters retain zero, reset on round and keep values separate by actor and context',async()=>{

@@ -1145,6 +1145,14 @@ const SkazCatalog = (() => {
     if(!response.ok)throw new Error('Материал недоступен');
     return acceptCatalogReferences(await response.json());
   }
+  async function reviewedFeatText(id) {
+    const {entry}=await getEntry(id,{reviewed:true});
+    if(entry.id!==id||entry.kind!=='mechanic'||entry.ruleset!=='5e-2014'||
+       entry.mechanic?.category!=='feat'||typeof entry.text!=='string'||!entry.text.trim()){
+      throw new Error('Нет проверенного описания черты');
+    }
+    return entry.text;
+  }
   const relatedListRetry='<button id="catalog-related-retry">Повторить загрузку связей</button>';
   function invalidateDetails(){
     ++detailSerial;
@@ -1516,5 +1524,5 @@ const SkazCatalog = (() => {
     referenceReturn={onBack,valid,label,returnOnEscape,focusReturn,spellFactsLevel};
     showDetails(entry);
   }
-  return { view, updateResources, reload: load, openReference,readSnapshot,offerSetup,openBestiary };
+  return { view, updateResources, reload: load, reviewedFeatText,openReference,readSnapshot,offerSetup,openBestiary };
 })();

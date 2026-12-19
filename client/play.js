@@ -292,22 +292,48 @@ const SkazPlay = (()=>{
   return current.turns?.find(turn=>turn.id===current.selected)||
    {id:current.selected,remaining:{...initialTurn},maximum:{...initialTurn}};
  }
+ const bountifulLuckId='legacy:2014:mechanic:feat-bountiful-luck';
+ function bindLuckReference(form,valid){
+  const details=form.querySelector('.play-reaction-rule');
+  const body=details.querySelector('[role="status"]');
+  let loading=false,loaded=false;
+  details.ontoggle=async()=>{
+   if(!details.open||loaded||loading||!valid())return;
+   loading=true;
+   body.textContent='Открываем правила…';
+   try{
+    const text=await SkazCatalog.reviewedFeatText(bountifulLuckId);
+    if(!valid())return;
+    body.textContent=text;
+    loaded=true;
+   }catch{
+    if(valid())body.textContent='Не удалось загрузить правила. Сверни и открой описание ещё раз.';
+   }finally{loading=false;}
+  };
+ }
  function editTurnCounter(kind,trigger){
   const current=battleState(),round=current.round,selected=current.selected;
   const openedRoute=typeof routeVersion==='number'?routeVersion:null;
   if(!round||!Object.hasOwn(initialTurn,kind))return;
   const labels=SkazPlayPresentation.turnLabels[kind];
   const turn=selectedTurn(current);
+  const showLuck=kind==='reaction'&&selected===null&&
+   SkazStorage.classFeats?.().some(feat=>feat.catalogId===bountifulLuckId);
+  const reference=showLuck?'<details class="play-reaction-rule"><summary>Бездонная удача · правила</summary>'+
+   '<p>Реакция возвращается в начале твоего следующего хода. Счётчик обновляется при смене раунда. При необходимости поправь остаток вручную.</p>'+
+   '<div class="catalog-text" role="status"></div></details>':'';
   trigger.focus({preventScroll:true});
-  modal('<form id="play-turn-form" data-fit-dialog-viewport data-close-on-route-change><h2>'+labels.editor+'</h2><p>Ручная отметка этого участника.</p>'+
+  modal('<form id="play-turn-form" data-fit-dialog-viewport data-close-on-route-change><h2>'+labels.editor+'</h2><p>Ручная отметка этого участника.</p>'+reference+
    '<label>Осталось<input name="remaining" type="number" min="0" max="9999" step="1" required value="'+turn.remaining[kind]+'"></label>'+
    '<label>На новый раунд<input name="maximum" type="number" min="0" max="9999" step="1" required value="'+turn.maximum[kind]+'"></label>'+
    '<div class="dialog-actions"><button type="submit" class="primary">Сохранить</button></div></form>',{revealFocusOnResize:true});
   const form=document.getElementById('play-turn-form');
+  const valid=()=>actionFormVisible('play-turn-form',form,openedRoute)&&battleState()===current&&
+   current.round===round&&current.selected===selected;
+  if(showLuck)bindLuckReference(form,valid);
   form.onsubmit=event=>{
    event.preventDefault();
-   const same=actionFormVisible('play-turn-form',form,openedRoute)&&battleState()===current&&
-    current.round===round&&current.selected===selected;
+   const same=valid();
    const {remaining,maximum}=event.target.elements;
    if(!same||remaining.value===''||maximum.value===''||!validTurnCount(Number(remaining.value))||!validTurnCount(Number(maximum.value)))return;
    turn.remaining[kind]=Number(remaining.value);

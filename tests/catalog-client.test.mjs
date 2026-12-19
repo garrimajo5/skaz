@@ -64,7 +64,7 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
     handlers.click({target:{closest:()=>({id:'inventory-add-item',dataset:{},hasAttribute:()=>false})}});
     return {field,results,status,pages,next,submit:()=>field.form.onsubmit({preventDefault(){}})};
   }
-  return { inventoryPicker,separateRelated,busyAction,searchStatus,filterPanel,filterToggle,escapeFilter:()=>{context.document.activeElement=filterField;handlers.keydown({target:filterField,key:'Escape',preventDefault(){}});},filterRestored:()=>context.document.activeElement===filterToggle,edits,editRoutes,setCharacterAllowed:value=>characterAllowed=value,factsCalls,publisherRegion,setPage:value=>{context.page=value;},readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id};}, activeId:()=>context.document.activeElement?.id, focusNode:node=>{context.document.activeElement=node;}, focusCard:index=>{context.document.activeElement={dataset:{catalogEntry:String(index)}};}, marks,spellControls,setSpellResult:value=>{spellResult=value;},offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[],options)=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons},options),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,isDialogOpen:()=>isOpen,
+  return { reviewedFeatText:id=>vm.runInContext('SkazCatalog',context).reviewedFeatText(id), inventoryPicker,separateRelated,busyAction,searchStatus,filterPanel,filterToggle,escapeFilter:()=>{context.document.activeElement=filterField;handlers.keydown({target:filterField,key:'Escape',preventDefault(){}});},filterRestored:()=>context.document.activeElement===filterToggle,edits,editRoutes,setCharacterAllowed:value=>characterAllowed=value,factsCalls,publisherRegion,setPage:value=>{context.page=value;},readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id};}, activeId:()=>context.document.activeElement?.id, focusNode:node=>{context.document.activeElement=node;}, focusCard:index=>{context.document.activeElement={dataset:{catalogEntry:String(index)}};}, marks,spellControls,setSpellResult:value=>{spellResult=value;},offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[],options)=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons},options),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,isDialogOpen:()=>isOpen,
     click: (id,dataset={}) => {
       const button={id,dataset,hasAttribute:()=>false,focus(){context.document.activeElement=this;}};
       return handlers.click({target:{closest:()=>button}});
@@ -803,6 +803,24 @@ test('reference fetch failure keeps a return action and ordinary catalog cards r
  const h=harness();let returned=0;const pending=h.openReference('test:item',()=>returned++,()=>true);h.requests[0].reject(new Error('offline'));await pending;
  assert.match(h.dialog(),/id="catalog-reference-loading" data-close-on-route-change/);assert.match(h.dialog(),/Материал недоступен/);h.click('catalog-reference-back');assert.equal(returned,1);
  h.submit('');respond(h.requests[1],{entries:[{...entry,id:'test:item',kind:'item'}],total:1});respond(h.requests[2],coverage);await settle();h.detail();assert.match(h.dialog(),/catalog-add-inventory/);
+});
+
+test('inline reaction help accepts only the requested reviewed 2014 feat and leaves the dialog alone',async()=>{
+ const h=harness();
+ const feat={id:'legacy:2014:mechanic:feat-bountiful-luck',kind:'mechanic',ruleset:'5e-2014',
+  mechanic:{category:'feat'},text:'Правила черты'};
+ const before=h.dialog();
+ for(const patch of [{id:'other'},{kind:'spell'},{ruleset:'5e-2024'},{mechanic:{category:'class'}},{text:'  '},{text:0},null]){
+  const read=h.reviewedFeatText(feat.id);
+  const request=h.requests.at(-1);
+  const params=new URL(request.url,'http://localhost').searchParams;
+  assert.equal(params.get('id'),feat.id);
+  assert.equal(params.get('reviewed'),'1');
+  respond(request,{entry:{...feat,...patch}});
+  if(patch)await assert.rejects(read,/Нет проверенного описания/);
+  else assert.equal(await read,feat.text);
+  assert.equal(h.dialog(),before);
+ }
 });
 
 test('a saved feat uses the verified reader with sheet-specific success and failure returns',async()=>{
