@@ -1626,7 +1626,7 @@ const workspaceNoticeControls={
  journal:'.workspace-actions button, .events-filter select, #proposal-results :is(button,summary)',
  inventory:'#inventory-page :is(input, select, button, summary), .workspace-actions button',
  map:'.workspace-actions button, #campaign-map :is(input, select, button), .demo-map-details :is(summary, button)',
- hero:characterNoticeControls,
+ hero:characterNoticeControls+', .hero-biography :is(button,textarea,h2), .rule-warnings summary',
  spells:characterNoticeControls+
   ', .play-hero-band :is(.play-hero-name strong, .play-armor-summary strong, .play-effects > div > span, .play-gold strong)'+
   ', .book-toolbar :is(a, button, summary, input, select)'+
@@ -1725,12 +1725,13 @@ function positionWorkspaceNotice(campaign=false){
  const headingControls=topUndo?'.play-heading h1, .play-heading button, ':'';
  const pageControls=campaign?campaignNoticeControls:workspaceNoticeControls[page];
  const chargeFocused=page==='play'&&document.activeElement?.dataset?.playCharges;
- const itemDetails=[];
+ const itemDetails=[],sheetHeadings=[];
  const controls=$$(headingControls+'.sidebar, #session-menu-trigger, #session-menu[open] .session-menu-panel, #workspace-health, #workspace-wallet, .play-hero-link, '+pageControls).flatMap(control=>{
   if(control.matches?.('details:not([open]) > :not(summary), details:not([open]) > :not(summary) *'))return [];
   const rect=control.getBoundingClientRect();
   const intersectsViewport=rect.width&&rect.bottom>top&&rect.top<bounds.bottom;
   if(!intersectsViewport||getComputedStyle(control).visibility!=='visible')return [];
+  if(page==='hero'&&control.matches?.('.hero-biography h2'))sheetHeadings.push(rect);
   if(chargeFocused&&control.matches?.('[data-play-read="item"]'))itemDetails.push(rect);
   return [rect];
  });
@@ -1740,6 +1741,12 @@ function positionWorkspaceNotice(campaign=false){
  if(shift===undefined){
   message.classList.add('workspace-notice-compact');
   shift=offset();
+  if(shift===undefined&&page==='hero')shift=offset(0);
+  // On very short screens, protect editing controls first.
+  if(shift===undefined&&sheetHeadings.length){
+   const interactive=controls.filter(rect=>!sheetHeadings.includes(rect));
+   shift=offset(4,interactive)??offset(0,interactive);
+  }
   if(shift===undefined&&page==='play'&&document.activeElement?.matches?.(consumablesFocusSelector))shift=offset(0);
   // In a short viewport keep the focused charge command clear before the read-only row.
   if(shift===undefined&&itemDetails.length)shift=offset(0,controls.filter(rect=>!itemDetails.includes(rect)));
