@@ -134,40 +134,52 @@ async function checkStatsReview(page,profile){
  }),'Closing the editor should return to the pencil below the toolbar');
 }
 
+async function assertLevelVisible(level,section) {
+ assert.ok(await level.evaluate(button=>{
+  const {top,left,width,height}=button.getBoundingClientRect();
+  return !button.disabled&&button.contains(document.elementFromPoint(left+width/2,top+height/2));
+ }),'Level action must stay available at '+section);
+}
+
 async function checkCharacterToolbar(page,profile) {
  const toolbar=page.locator('.hero-toolbar');
  const sections=toolbar.locator('[data-hero-section]');
  const level=toolbar.getByRole('button',{name:'Повысить уровень',exact:true});
- assert.equal(await sections.count(),9);
+ const expected=['Характеристики','Мировоззрение','Внешность','Союзники и организации','Цели','Идеалы','Привязанности','Слабости','Предыстория'];
+ assert.deepEqual(await sections.allTextContents(),expected);
  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
  await frame(page);
- const atEnd=await level.evaluate(button=>{
-  const {top,left,width,height}=button.getBoundingClientRect();
-  const target=document.elementFromPoint(left+width/2,top+height/2);
-  return {scroll:window.scrollY,visible:button.contains(target)};
- });
- assert.ok(atEnd.scroll>0&&atEnd.visible,'Level action must stay available at the bottom of the character sheet');
+ assert.ok(await page.evaluate(()=>window.scrollY>0),'The character sheet should scroll');
+ await assertLevelVisible(level,'end of sheet');
  await sections.first().focus();
  for(const section of await sections.all()){
   const position=await section.evaluate(button=>{
    const buttonBounds=button.getBoundingClientRect();
    const railBounds=button.closest('.profile-sections').getBoundingClientRect();
-   return {focused:button===document.activeElement,visible:buttonBounds.left>=railBounds.left-1&&buttonBounds.right<=railBounds.right+1};
+   const hit=document.elementFromPoint(buttonBounds.left+buttonBounds.width/2,buttonBounds.top+buttonBounds.height/2);
+   return {focused:button===document.activeElement,visible:button.contains(hit)
+    &&buttonBounds.left>=railBounds.left-1&&buttonBounds.right<=railBounds.right+1};
   });
   assert.deepEqual(position,{focused:true,visible:true},'Each section is visible when focused');
   await page.keyboard.press('Tab');
  }
  assert.equal(await level.evaluate(button=>button===document.activeElement),true);
- await page.locator('#hero-jump-backstory').press('Enter');
- const heading=page.getByRole('heading',{name:'Предыстория',exact:true});
- const position=await heading.evaluate(element=>{
-  const heading=element.getBoundingClientRect();
-  const bottom=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom;
-  const dock=document.querySelector('.bottomnav').getBoundingClientRect();
-  return {focused:element===document.activeElement,
-   visible:heading.top>=bottom-1&&heading.bottom<=(dock.height?dock.top:innerHeight)+1};
- });
- assert.deepEqual(position,{focused:true,visible:true},'Section heading must receive focus below the toolbar');
+ for(const label of expected){
+  const jump=toolbar.getByRole('button',{name:label,exact:true});
+  if(profile.width<1000)await jump.tap();
+  else await jump.press('Enter');
+  await frame(page);
+  const position=await page.getByRole('heading',{name:label,exact:true}).evaluate(element=>{
+   const heading=element.getBoundingClientRect();
+   const bottom=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom;
+   const dock=document.querySelector('.bottomnav').getBoundingClientRect();
+   return {focused:element===document.activeElement,
+    visible:heading.top>=bottom-1&&heading.bottom<=(dock.height?dock.top:innerHeight)+1,
+    exposed:element.contains(document.elementFromPoint(heading.left+heading.width/2,heading.top+heading.height/2))};
+  });
+  assert.deepEqual(position,{focused:true,visible:true,exposed:true},label+' must receive visible focus below the toolbar');
+  await assertLevelVisible(level,label);
+ }
  if(profile.capture.includes('hero-sticky')){
   await page.screenshot({path:join(out,profile.width+'-hero-sticky.png'),scale:'css'});
  }
@@ -205,7 +217,7 @@ async function checkCharacterToolbar(page,profile) {
  await page.getByRole('button',{name:'Отменить изменения: Предыстория',exact:true}).press('Enter');
  assert.equal(await edit.evaluate(button=>button===document.activeElement),true);
  await checkStatsReview(page,profile);
- return {sections:9,statsFocusRestored:true,visibleAtEnd:true,visibleOnTab:true,headingFocused:true,editorFocusRestored:true};
+ return {sections:expected.length,checkedHeadings:expected,statsFocusRestored:true,visibleAtEnd:true,visibleOnTab:true,headingFocused:true,editorFocusRestored:true};
 }
 
 async function run(browser,profile) {
