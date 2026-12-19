@@ -2032,6 +2032,31 @@ test('biography replacement captures the scroll offset before detaching the edit
  assert.deepEqual(JSON.parse(restored),[[320,335,'backward'],310]);
 });
 
+test('rebuilding the sheet restores only matching draft positions in this game',()=>{
+ const h=harness({hash:'#hero'});
+ const effects=h.run(`
+  render();
+  biographyForScope();
+  biographyDrafts.set('goals',{base:'',value:'Маяк'});
+  const seen=[],main=$('#main'),get=document.getElementById.bind(document);
+  let value='Маяк',field={value,selectionStart:1,selectionEnd:3,selectionDirection:'backward',scrollTop:87};
+  document.getElementById=id=>id==='hero-bio-input-goals'?field:get(id);
+  Object.defineProperty(main,'innerHTML',{set(){
+   field={value,focus(){seen.push('focus')},setSelectionRange(...args){seen.push(args)}};
+  }});
+  render();
+  seen.push(field.scrollTop);
+  value='Порт';
+  render();
+  SkazStorage.contextKey=()=> 'different';
+  value='Маяк';
+  render();
+  seen.push(biographyDrafts.size);
+  JSON.stringify(seen);
+ `);
+ assert.deepEqual(JSON.parse(effects),[[1,3,'backward'],87,0]);
+});
+
 test('a late biography response cannot close a new game editor for the same field',async()=>{
  const h=harness();
  assert.equal(await h.run(`(async()=>{
