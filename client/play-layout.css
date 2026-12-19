@@ -1652,6 +1652,9 @@ body[data-page="play"] .play-layout { display: block; }
   }
   .play-screen .play-actions > .play-actor-tools {
     grid-area: 1 / 2 / span 2;
+    /* Reserve both arrows even without container queries (Chromium 94). */
+    inline-size: calc(var(--actor-label-width, 164px) + 2 * (var(--touch, 44px) + 8px));
+    justify-content: end;
     align-self: center;
     min-block-size: 0;
     margin: 0;
@@ -1804,16 +1807,11 @@ body[data-page="play"] .play-layout { display: block; }
 @container action-panel (width < 520px) {
   .play-actor-tools { --actor-label-width: 140px; }
 }
-@container action-panel (width >= 470px) {
-  /* The heading gets the same space with or without the two arrows. */
-  .play-actor-tools {
-    inline-size: calc(var(--actor-label-width, 164px) + 2 * (var(--touch, 44px) + 8px));
-    justify-content: end;
-  }
-}
 @container action-panel (width < 470px) {
   .play-screen .play-actions > .play-actor-tools {
     grid-area: 1 / 1 / 2 / -1;
+    inline-size: auto;
+    justify-content: start;
     margin-block-end: 8px;
   }
   .play-screen .play-actions > h2 { grid-area: 2 / 1 / 3 / -1; }
