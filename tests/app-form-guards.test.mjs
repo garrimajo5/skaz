@@ -374,6 +374,24 @@ test('a reduced keyboard viewport reveals catalog search without moving a visibl
  assert.deepEqual(JSON.parse(result),[{top:518,behavior:'instant'}]);
 });
 
+test('sheet headings and actions fit fractional gaps between pinned controls',()=>{
+ const h=harness({hash:'#hero'});
+ const result=h.run(`
+  const moves=[];
+  const toolbarBox={getBoundingClientRect:()=>({bottom:72.75})};
+  const dockBox={getBoundingClientRect:()=>({height:82.8,top:129.203125})};
+  document.querySelector=s=>s==='#main .hero-toolbar'?toolbarBox:s==='.bottomnav'?dockBox:null;
+  window.innerHeight=212;
+  window.scrollBy=({top})=>moves.push(top);
+  for(const [top,height] of [[40,55.1875],[73.42,55.1875],[81.51,55.1875],[50,44]]){
+   revealBelowHeroToolbar({getBoundingClientRect:()=>({top,height,bottom:top+height})},true);
+  }
+  JSON.stringify(moves);
+ `);
+ // Only the wrapped title needs centring. The 44px controls retain their normal inset.
+ assert.deepEqual(JSON.parse(result),[-33,8,-31]);
+});
+
 test('hero toolbar resize keeps both rows together, prioritizes focus and respects manual scrolling',()=>{
  const h=harness();
  const result=h.run(`
@@ -1406,7 +1424,9 @@ test('character section commands keep a focused heading clear of the pinned tool
  let top=52;
  field.focus=options=>calls.push(['focus',options.preventScroll]);
  field.scrollIntoView=options=>calls.push(['scroll',options.block]);
- field.getBoundingClientRect=()=>({top});
+ h.run("window.innerHeight=820;getComputedStyle=()=>({position:'static'})");
+ h.get('.bottomnav').getBoundingClientRect=()=>({height:0});
+ field.getBoundingClientRect=()=>({top,height:32,bottom:top+32});
  toolbar.getBoundingClientRect=()=>({bottom:117});
  h.run('window.scrollBy=options=>globalThis.recordHeroScroll(options.top)');
  h.run('globalThis.heroScrolls=[]; globalThis.recordHeroScroll=value=>heroScrolls.push(value)');

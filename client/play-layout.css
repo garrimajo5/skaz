@@ -670,6 +670,20 @@ body[data-theme="polar"] .play-effects {
  .hero-toolbar .heading-action-label { display:none; }
 }
 
+/* Both navigation rows can have native horizontal scrollbars. Keep room
+   for the focused line and its outline without shrinking button targets. */
+@media (max-height: 260px) {
+ .hero-toolbar { padding-block:1px; }
+ .hero-toolbar .profile-sections { padding-block:1px; }
+ .hero-toolbar .profile-sections button { padding-block:1px; line-height:1.12; }
+ .hero-biography-block textarea { padding-block:2px; line-height:1.2; }
+ /* Older Chromium reserves 17px even when the row asks for a thin scrollbar. */
+ @supports not (scrollbar-width:thin) {
+  .hero-toolbar .profile-sections::-webkit-scrollbar { height:8px; }
+  .hero-toolbar .profile-sections::-webkit-scrollbar-thumb { background:var(--muted); border-radius:4px; }
+ }
+}
+
 /* Leave room for the full section name beside the crest and level control. */
 @media (max-width:359px) and (max-height:349px) {
  .hero-toolbar {
