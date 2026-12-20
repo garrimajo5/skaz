@@ -138,8 +138,56 @@ function biographyEndGap(field){
  const gap=max-field.scrollTop;
  return gap<parseFloat(getComputedStyle(field).lineHeight)?gap:null;
 }
+// Measure wrapping only on resize. The old width is needed to distinguish
+// editing a visible line from intentionally reading another part of the draft.
+function biographyLayout(field){
+ const style=getComputedStyle(field);
+ return {
+  width:field.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),
+  height:field.clientHeight,scroll:field.scrollTop,padding:parseFloat(style.paddingTop),
+  line:parseFloat(style.lineHeight),fontFamily:style.fontFamily,fontSize:style.fontSize,
+  fontWeight:style.fontWeight,letterSpacing:style.letterSpacing,
+ };
+}
+function biographyCaret(field){
+ return field.selectionDirection==='backward'?field.selectionStart:field.selectionEnd;
+}
+function restoreBiographyLine(field,previous){
+ if(!previous||!field.value||editingBiographyEnd(field))return;
+ const current=biographyLayout(field);
+ if(!previous.width||!current.width||!previous.line||!current.line)return;
+ const caret=biographyCaret(field);
+ const mirror=document.createElement('div');
+ Object.assign(mirror.style,{position:'fixed',visibility:'hidden',pointerEvents:'none',top:'0',left:'0',
+  height:'0',overflow:'hidden',whiteSpace:'pre-wrap',overflowWrap:'break-word'});
+ mirror.textContent=field.value;
+ const range=document.createRange();
+ range.setStart(mirror.firstChild,caret);
+ // At a soft wrap a collapsed range can resolve to the preceding line.
+ if(field.value[caret]!=='\n')range.setEnd(mirror.firstChild,caret+1);
+ else range.collapse(true);
+ function lineTop(layout){
+  const {fontFamily,fontSize,fontWeight,letterSpacing}=layout;
+  Object.assign(mirror.style,{width:layout.width+'px',fontFamily,fontSize,fontWeight,letterSpacing,
+   lineHeight:layout.line+'px'});
+  const rect=range.getBoundingClientRect();
+  if(!rect.height)return null;
+  return layout.padding+Math.floor((rect.top+rect.height/2)/layout.line)*layout.line;
+ }
+ document.body.append(mirror);
+ try{
+  const oldTop=lineTop(previous);
+  if(oldTop==null)return;
+  const center=oldTop+previous.line/2-previous.scroll;
+  if(center<0||center>previous.height)return;
+  const top=lineTop(current);
+  if(top==null)return;
+  if(top<current.scroll)field.scrollTop=Math.floor(top);
+  else if(top+current.line>current.scroll+current.height)field.scrollTop=Math.ceil(top+current.line-current.height);
+ }finally{mirror.remove();}
+}
 function editingBiographyEnd(field){
- const caret=field.selectionDirection==='backward'?field.selectionStart:field.selectionEnd;
+ const caret=biographyCaret(field);
  return caret>=field.value.length-1;
 }
 function biographyCursor(field){
@@ -1736,7 +1784,8 @@ function rememberHeroFocusView(){
  const field=view.field;
  const nearEnd=field.matches('textarea')&&biographyEndGap(field)!=null;
  const visible=rect.top<view.bottom&&rect.bottom>view.top;
- heroFocusView={...view,visible,nearEnd,jump:visible&&!view.toolbar?visibleHeroJump(field):null};
+ const layout=visible&&field.matches('textarea')?biographyLayout(field):null;
+ heroFocusView={...view,visible,nearEnd,layout,jump:visible&&!view.toolbar?visibleHeroJump(field):null};
 }
 function revealHeroEditor(view){
  const {field,top,bottom}=view;
@@ -1763,6 +1812,7 @@ function restoreHeroFocusAfterResize(){
     revealHeroEditor(view);
     // Wrapping changes the last line's offset. Keep it visible only while editing there.
     if(before.nearEnd&&editingBiographyEnd(field))field.scrollTop=field.scrollHeight;
+    else restoreBiographyLine(field,before.layout);
    }else if(view.toolbar){
     // Keep both rows together when they fit above the bottom navigation.
     const fits=view.toolbar.getBoundingClientRect().height<=view.bottom-view.top;

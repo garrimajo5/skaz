@@ -153,8 +153,41 @@ try{
  await page.locator('#hero-bio-edit-goals').press('Enter');
  await draft.fill('Вернуться к маяку');
  const resize=async(width,height)=>{await page.setViewportSize({width,height});await frame();};
- // Reflow can hide the caret inside a visible textarea.
  await resize(390,844);
+ // Follow a middle line through two resizes, unless the reader scrolled away.
+ const rows=Array.from({length:20},(_,i)=>'Ряд '+(i+1)).join('\n');
+ await draft.fill(rows);
+ await draft.press('Control+Home');
+ for(let i=0;i<9;i++)await draft.press('ArrowDown');
+ await frame();
+ const tenth=rows.indexOf('Ряд 10');
+ for(const [w,h] of [[700,212],[320,212]]){
+  await resize(w,h);
+  await frame();
+  assert.ok(await draft.evaluate((field,offset)=>{
+   const style=getComputedStyle(field),line=parseFloat(style.lineHeight);
+   const y=parseFloat(style.paddingTop)+9*line-field.scrollTop;
+   return document.activeElement===field&&field.selectionStart===offset&&y>=-1&&y+line<=field.clientHeight+1;
+  },tenth),'tenth line visible at '+w);
+ }
+ await draft.evaluate(el=>el.scrollTop=0);
+ await frame();
+ await resize(390,844);
+ assert.equal(await draft.evaluate(el=>el.scrollTop),0,'keep the reader at the start');
+ assert.equal(await draft.inputValue(),rows);
+ // A wrapped line can start at the same offset where the preceding line ends.
+ await draft.fill('Вьётся тропа сквозь деревья к затерянной в горах башне. '.repeat(22));
+ await draft.press('Control+Home');
+ for(let i=0;i<9;i++)await draft.press('ArrowDown');
+ await frame();
+ await resize(700,212);
+ await resize(320,212);
+ const scrollBefore=await draft.evaluate(field=>field.scrollTop);
+ await draft.press('ArrowRight');
+ await frame();
+ assert.ok(Math.abs(await draft.evaluate(field=>field.scrollTop)-scrollBefore)<4,'first key must not reveal a hidden line');
+ await resize(390,844);
+ // Reflow can hide the caret inside a visible textarea.
  const story='По лесной тропе до самой высокой башни на острове шёл маленький отряд.\n'.repeat(10)+'Маяк';
  await draft.fill(story);
  await draft.press('Control+End');
