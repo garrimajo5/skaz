@@ -2026,12 +2026,13 @@ function positionWorkspaceNotice(campaign=false){
  const headingControls=topUndo?'.play-heading h1, .play-heading button, ':'';
  const pageControls=campaign?campaignNoticeControls:workspaceNoticeControls[page];
  const chargeFocused=page==='play'&&document.activeElement?.dataset?.playCharges;
- const itemDetails=[],sheetHeadings=[];
+ const itemDetails=[],sheetHeadings=[],menuBounds=[];
  const controls=$$(headingControls+'.sidebar, #session-menu-trigger, #session-menu[open] .session-menu-panel, #workspace-health, #workspace-wallet, .play-hero-link, '+pageControls).flatMap(control=>{
   if(control.matches?.('details:not([open]) > :not(summary), details:not([open]) > :not(summary) *'))return [];
   const rect=control.getBoundingClientRect();
   const intersectsViewport=rect.width&&rect.bottom>top&&rect.top<bounds.bottom;
   if(!intersectsViewport||getComputedStyle(control).visibility!=='visible')return [];
+  if(control.matches?.('.sidebar, #session-menu-trigger, .session-menu-panel'))menuBounds.push(rect);
   if(page==='hero'&&control.matches?.('.hero-biography h2'))sheetHeadings.push(rect);
   if(chargeFocused&&control.matches?.('[data-play-read="item"]'))itemDetails.push(rect);
   return [rect];
@@ -2064,6 +2065,9 @@ function positionWorkspaceNotice(campaign=false){
     bottom=bounds.bottom;
     shift=offset();
    }
+   // On a full-height menu the only free space may be beside the logo.
+   // Prefer the active menu and Undo over controls on the page behind it.
+   if(shift===undefined&&topUndo&&$('#session-menu')?.open)shift=offset(0,menuBounds);
    if(shift===undefined)message.classList.remove('workspace-notice-action-only','workspace-notice-icon-only');
   }
  }
@@ -2996,6 +3000,13 @@ document.addEventListener('keydown',event=>{
   }else summary?.focus();
  }
 });
+function dismissOutsideSessionMenu({target}){
+ const menu=$('#session-menu');
+ // Keep Undo stationary through pointerdown and focus until its click is handled.
+ if(menu?.open&&!target.closest?.('#session-menu, #toast #undo'))menu.open=false;
+}
+document.addEventListener('focusin',dismissOutsideSessionMenu);
+document.addEventListener('pointerdown',dismissOutsideSessionMenu);
 let quickResourcePress=null,quickResourceReleaseTimer;
 function releaseQuickResourcePress(){
  clearTimeout(quickResourceReleaseTimer);
@@ -3017,9 +3028,6 @@ document.addEventListener('pointerdown',event=>{
    quickResourcePress={group:focused,pointerId:event.pointerId};
   }
  }
- const menu=$('#session-menu');
- // Undo closes the menu on activation so its button cannot move during a press.
- if(menu?.open&&!event.target.closest?.('#session-menu, #toast #undo'))menu.open=false;
 });
 document.addEventListener('pointerup',event=>{
  if(quickResourcePress?.pointerId===event.pointerId)deferQuickResourceRelease(400);
