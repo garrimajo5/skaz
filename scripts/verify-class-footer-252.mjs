@@ -22,7 +22,7 @@ store.catalog.importEntries({schemaVersion:1,entries:reviewedFeatReferences()},{
 store.saveCharacterBiography(command({characterId:store.read().context.characterId,field:'backstory',value:'Путь к вымышленному маяку.\n'.repeat(50)}));
 const userId='qa-level-owner';
 store.access.apply({action:'bootstrap-owner',userId,displayName:'Вымышленный тестер',campaignId:store.read().context.campaignId,characterId:store.read().context.characterId});
-// Disposable owner and confirmed rows, as in the storage tests. No login or browser writes.
+// Disposable owner and confirmed rows, as in the storage tests. No real account or persistent data.
 const view=store.forUser(userId,'qa-class-footer',{write:true});
 view.confirmMulticlass({
  mutationId:randomUUID(),expectedRevision:view.read().revision,characterId:view.read().context.characterId,
@@ -431,6 +431,66 @@ try{
   console.log(classId,'feat progression OK');
  }
  assert.equal(view.read().revision,revision);
+ // Only this final scenario writes to the disposable owner. Simulate the
+ // fixture's HTTPS origin for same-origin POSTs on the loopback test page.
+ const raises=[];
+ await page.route('http://127.0.0.1:4337/api/**',async route=>{
+  const request=route.request(),headers=request.headers();
+  if(request.method()!=='POST'||headers.origin!=='http://127.0.0.1:4337')return route.continue();
+  const response=await route.fetch({headers:{...headers,origin:'https://fixture.invalid'},maxRedirects:0});
+  if(request.url().endsWith('/class-advancement/multiclass-raise')){
+   raises.push({body:request.postData(),status:response.status()});
+   if(raises.length===1)return route.abort('failed');
+  }
+  await route.fulfill({response});
+ });
+ await page.reload();await level.waitFor();
+ const beforeWrite=view.read();
+ await resize(390,844);
+ await page.locator('#hero-jump-backstory').press('Enter');
+ await page.locator('#hero-bio-edit-backstory').press('Enter');
+ const storyField=page.locator('#hero-bio-input-backstory');
+ const storyDraft='Запись перед повышением. '.repeat(45).trim();
+ await storyField.fill(storyDraft);
+ await storyField.press('Control+End');
+ await level.press('Enter');await nav.waitFor();
+ for(const title of ['Хиты и умения','Заклинания','Характеристики и черты']){
+  await forward.press('Enter');await step(title);
+ }
+ await host.getByRole('checkbox',{name:/Остальные классовые/}).check();
+ await host.getByRole('button',{name:'Проверить повышение'}).click();
+ await host.getByRole('button',{name:'Подтвердить повышение'}).click();
+ const retry=host.getByRole('button',{name:'Повторить сохранение'});
+ await retry.waitFor();await frame();
+ assert.equal(raises.length,1);
+ assert.equal(raises[0].status,200);
+ assert.equal(view.read().revision,revision+1);
+ await resize(844,390);await frame();
+ assert.ok(await retry.evaluate(hit));
+ assert.ok(await retry.evaluate(el=>el===document.activeElement));
+ const retryBox=await retry.boundingBox();
+ await page.touchscreen.tap(retryBox.x+retryBox.width/2,retryBox.y+retryBox.height/2);
+ await host.waitFor({state:'hidden'});await frame();
+ assert.equal(raises.length,2);
+ assert.deepEqual(raises[1],raises[0]);
+ assert.ok(await level.evaluate(hit));
+ assert.ok(await level.evaluate(el=>el===document.activeElement));
+ assert.equal(await storyField.inputValue(),storyDraft);
+ const raised=view.read();
+ assert.equal(raised.revision,revision+1);
+ assert.equal(raised.characterSheet.level,10);
+ assert.deepEqual(raised.characterBiography,beforeWrite.characterBiography);
+ await page.locator('#hero-bio-save-backstory').tap();
+ await storyField.waitFor({state:'detached'});await frame();
+ const written=view.read();
+ assert.equal(written.revision,revision+2);
+ assert.deepEqual(written.characterSheet,raised.characterSheet);
+ assert.equal(written.characterBiography.backstory,storyDraft);
+ await page.reload();await level.waitFor();
+ await page.locator('#hero-jump-backstory').press('Enter');
+ await page.locator('#hero-bio-edit-backstory').press('Enter');
+ assert.equal(await storyField.inputValue(),storyDraft);
+ console.log('Lost level receipt, exact retry and separate draft save OK');
 }finally{
  await browser.close();
  if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok));}
