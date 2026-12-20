@@ -1537,7 +1537,8 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDest
   const focus=document.activeElement;
   const target=focus?.closest?.('[data-campaign-entry]') ? focus : null;
   if(page==='play')SkazPlay.captureFocus();
-  campaignReturn={page,context:SkazStorage.contextKey(),scroll:window.scrollY,resourceScroll,target,focusId:focus?.id};
+  campaignReturn={page,context:SkazStorage.contextKey(),scroll:window.scrollY,resourceScroll,target,focusId:focus?.id,
+   sheet:page==='hero'?captureSheetReturn():null};
  }else if(page==='campaign' && p!=='campaign') SkazCampaign.unmount();
  if(p!=='library')summonCatalogReturn=null;
  else if(returnToSummons)summonCatalogReturn={context:SkazStorage.contextKey(),resume:returnToSummons};
@@ -1566,6 +1567,62 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDest
  }
  if(p==='campaign'&&!campaignSection)document.getElementById('campaign-title')?.focus({preventScroll:true});
 }
+// The sheet is unmounted in Campaign. Keep an offset into the visible text,
+// never a second copy of the biography or a live Range into the old sheet.
+function capturePassage(block){
+ const text=block.querySelector('p.hero-biography-value');
+ if(!text?.firstChild)return null;
+ const rect=text.getBoundingClientRect();
+ const top=$('#main .hero-toolbar').getBoundingClientRect().bottom;
+ if(rect.top>=top)return null;
+ const x=rect.left+2,y=top+12;
+ if(y>=rect.bottom||y>=workspaceVerticalBounds(window.visualViewport).bottom)return null;
+ const caret=document.caretPositionFromPoint?.(x,y);
+ if(caret?.offsetNode===text.firstChild)return caret.offset;
+ const range=document.caretRangeFromPoint?.(x,y);
+ return range?.startContainer===text.firstChild?range.startOffset:null;
+}
+function passageOffset(block,offset){
+ const node=block.querySelector('p.hero-biography-value')?.firstChild;
+ if(!node||offset==null||offset>=node.length)return null;
+ const range=document.createRange();
+ range.setStart(node,offset);
+ range.setEnd(node,offset+1);
+ const rect=range.getBoundingClientRect();
+ return rect.height?rect.top-block.getBoundingClientRect().top:null;
+}
+function captureSheetReturn(){
+ const main=$('#main'),rail=main.querySelector('.hero-toolbar .profile-sections');
+ if(!rail)return null;
+ const anchor=window.scrollY>0?visibleBiographyAnchor(main,null):null;
+ const block=anchor&&document.getElementById(anchor.id);
+ return {scrollLeft:rail.scrollLeft,anchor,jumpId:block&&visibleHeroJump(block)?.id,
+  passage:block&&capturePassage(block),width:window.innerWidth,height:window.innerHeight};
+}
+function restoreSheetReturn(saved){
+ const rail=$('#main .hero-toolbar .profile-sections');
+ if(!rail||!saved)return;
+ rail.scrollLeft=saved.scrollLeft;
+ if(!saved.anchor)return;
+ const block=document.getElementById(saved.anchor.id);
+ if(!block)return;
+ if(saved.jumpId)revealHeroSectionButton(document.getElementById(saved.jumpId));
+ let top=saved.anchor.top;
+ if(saved.width!==window.innerWidth||saved.height!==window.innerHeight){
+  // A rotation can put the previous reading position below the navigation.
+  const start=$('#main .hero-toolbar').getBoundingClientRect().bottom;
+  const end=workspaceVerticalBounds(window.visualViewport).bottom;
+  const height=block.getBoundingClientRect().height;
+  const field=block.querySelector('textarea');
+  if(field&&height>end-start-8){
+   revealHeroEditor({field,top:start+4,bottom:end-4});
+   return;
+  }
+  const line=passageOffset(block,saved.passage);
+  top=line==null?Math.max(start+4,Math.min(top,end-height-4)):start+4-line;
+ }
+ restoreSectionTop(block,top);
+}
 function campaignReturnTarget(){
  const previous=campaignReturn?.context===SkazStorage.contextKey()?campaignReturn:null;
  return {page:previous?.page??(SkazPlay.mode()==='play'?'play':'hero'),previous};
@@ -1576,6 +1633,7 @@ function returnFromCampaign(){
  go(destination);
  if(!back)return;
  window.scrollTo({top:back.scroll,behavior:'instant'});
+ if(back.sheet)restoreSheetReturn(back.sheet);
  if(back.resourceScroll)SkazPlay.restoreResourceScroll(back.resourceScroll);
  let focus=back.target?.isConnected?back.target:back.focusId&&document.getElementById(back.focusId);
  if(back.target&&!focus?.getClientRects().length){

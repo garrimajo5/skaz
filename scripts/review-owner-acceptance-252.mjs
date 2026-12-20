@@ -207,6 +207,49 @@ async function checkRailSwipe(page,toolbar,level){
  }finally{await session.detach();}
 }
 
+async function checkSheetReturn(page,profile){
+ const jump=page.locator('#hero-jump-backstory');
+ const field=page.locator('#hero-bio-input-backstory');
+ const rail=page.locator('.hero-toolbar .profile-sections');
+ const back=page.locator('.play-heading [data-campaign-action=return-game]');
+ const size=page.viewportSize();
+ const read=()=>field.evaluate(el=>[el.value,el.selectionStart,el.selectionEnd,el.selectionDirection]);
+ const position=()=>rail.evaluate(row=>[scrollY,row.scrollLeft]);
+ await jump.press('Enter');
+ await page.locator('#hero-bio-edit-backstory').press('Enter');
+ await field.fill('Встреча на мосту.\n'.repeat(25));
+ await field.press('Control+End');
+ await field.press('Shift+ArrowLeft');
+ await jump.press('Enter');
+ await frame(page);
+ const draft=await read(),before=await position();
+ for(const rotate of [false,true]){
+  await go(page,'campaign');
+  await back.waitFor();
+  if(rotate){
+   await page.setViewportSize({width:size.height,height:size.width});
+   await frame(page);
+  }
+  await back.click();
+  await field.waitFor();
+  await frame(page);
+  assert.deepEqual(await read(),draft,'Keep the unfinished text and selection');
+  if(!rotate)assert.deepEqual(await position(),before,'Return to both scroll positions');
+  assert.ok(await jump.evaluate(button=>{
+   const b=button.getBoundingClientRect(),r=button.parentElement.getBoundingClientRect();
+   return b.left>=r.left-1&&b.right<=r.right+1&&button.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2));
+  }),'Keep the section shortcut visible');
+  assert.ok(await field.evaluate(el=>{
+   const box=el.getBoundingClientRect(),dock=document.querySelector('.bottomnav').getBoundingClientRect();
+   return box.top>=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom-1
+    &&box.bottom<=(dock.height?dock.top:innerHeight)+1;
+  }),'Return to the draft between both bars at '+profile.width);
+ }
+ await page.setViewportSize(size);
+ await frame(page);
+ await page.locator('#hero-bio-cancel-backstory').press('Enter');
+}
+
 async function checkCharacterToolbar(page,profile) {
  const toolbar=page.locator('.hero-toolbar');
  const sections=toolbar.locator('[data-hero-section]');
@@ -507,7 +550,10 @@ async function run(browser,profile) {
    assert.deepEqual(view.health,views[0].health,'Health control moved on '+route);
    assert.equal(view.resources,null,'Resource panel belongs to Quick Access');
    views.push(view);
-   if(route==='hero')characterToolbar=await checkCharacterToolbar(page,profile);
+   if(route==='hero'){
+    characterToolbar=await checkCharacterToolbar(page,profile);
+    await checkSheetReturn(page,profile);
+   }
    else assert.equal(await page.locator('.hero-toolbar').count(),0);
   }
   const returnFromCampaign = page.locator('.play-heading [data-campaign-action=return-game]');

@@ -1337,6 +1337,42 @@ test('the Magic deep link renders its own workspace and saved spellbook',()=>{
  assert.equal(h.writes.length,0);
 });
 
+test('campaign return restores the chosen strip position without re-selecting an off-screen shortcut',()=>{
+ const h=harness({hash:'#hero'});
+ const result=h.run(`(()=>{
+  const rail=$('#main .hero-toolbar .profile-sections');
+  const block=document.getElementById('hero-block-goals');
+  block.getBoundingClientRect=()=>({top:100});
+  const shifts=[];
+  window.scrollBy=({top})=>shifts.push(top);
+  restoreSheetReturn({scrollLeft:183,anchor:{id:'hero-block-goals',top:75},
+   width:window.innerWidth,height:window.innerHeight});
+  return JSON.stringify([rail.scrollLeft,shifts]);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[183,[25]]);
+});
+
+test('a passage bookmark uses the visible text node only and ignores a shortened passage',()=>{
+ const h=harness({hash:'#hero'});
+ const result=h.run(`(()=>{
+  const node={length:18};
+  const block={querySelector:()=>({firstChild:node,getBoundingClientRect:()=>({top:-110,bottom:500,left:20})})};
+  $('#main .hero-toolbar').getBoundingClientRect=()=>({bottom:80});
+  $('.bottomnav').getBoundingClientRect=()=>({top:480,height:60});
+  window.innerHeight=540;
+  getComputedStyle=()=>({position:'static'});
+  document.caretPositionFromPoint=()=>({offsetNode:{},offset:1});
+  const outside=capturePassage(block);
+  document.caretRangeFromPoint=()=>({startContainer:node,startOffset:13});
+  const oldEngine=capturePassage(block);
+  document.caretPositionFromPoint=()=>({offsetNode:node,offset:12});
+  const modern=capturePassage(block);
+  node.length=7;
+  return JSON.stringify([outside,oldEngine,modern,passageOffset(block,modern)]);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[null,13,12,null]);
+});
+
 test('the campaign return falls back to the current mode when its prior context changes',()=>{
  const h=harness({hash:'#play',rememberedMode:'play'});
  h.run("campaignReturn={page:'library',context:SkazStorage.contextKey(),scroll:0}");
