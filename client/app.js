@@ -2861,6 +2861,13 @@ function restoreWorkspaceResizeFocus(){
  if(!focus||focus.route!==routeVersion||focus.context!==SkazStorage.contextKey()||$('#dialog')?.open)return;
  const {target,current,resource}=focus;
  if(!target.isConnected||(document.activeElement!==target&&document.activeElement!==document.body))return;
+ // A compact Campaign button may temporarily stand in for Map or People.
+ // Check before the visible-target shortcut: both can now be in the same rail.
+ const shortcut=focus.shortcut;
+ if(shortcut?.isConnected&&!shortcut.disabled&&shortcut.getClientRects().length){
+  shortcut.focus({preventScroll:true});
+  return;
+ }
  if(focus.cast){
   if(page!=='play')return;
   let choice=target;
@@ -2906,11 +2913,20 @@ function restoreWorkspaceResizeFocus(){
   return;
  }
  const visible=$$(workspaceNavButtons).filter(button=>!button.disabled&&button.getClientRects().length);
- const matchingCurrent=current&&visible.find(button=>button.getAttribute('aria-current')==='page');
+ const matchingCurrent=!shortcut&&current&&visible.find(button=>button.getAttribute('aria-current')==='page');
  const destination=target.dataset.page??'campaign';
  const matchingDestination=visible.find(button=>button.dataset.page===destination);
  const compactMap=destination==='map'&&visible.find(button=>button.dataset.page==='campaign');
- (matchingCurrent||matchingDestination||compactMap)?.focus({preventScroll:true});
+ const replacement=matchingCurrent||matchingDestination||compactMap;
+ if(!replacement)return;
+ replacement.focus({preventScroll:true});
+ // focusin creates a fresh record. Carry the shortcut only through automatic
+ // handoffs. Manual focus changes and activation discard it as usual.
+ if(replacement.dataset.page==='campaign'&&workspaceResizeFocus?.target===replacement){
+  // Only the current group itself follows the active section on expansion.
+  const followSection=current&&target.dataset.page==='campaign';
+  workspaceResizeFocus.shortcut=shortcut??(followSection?null:target);
+ }
 }
 function revealHeroSectionButton(target){
  if(!target?.matches?.('[data-hero-section]'))return;

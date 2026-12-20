@@ -49,6 +49,47 @@ async function verifyFocus(page,theme){
   rows.push({name,wanted,actual,selection:await active(page)});
   assert.deepEqual([actual.nav,actual.target,actual.visible],wanted,JSON.stringify({name,actual}));
  };
+ // Move to a shortcut without activating it. The campaign group must not
+ // replace the pending keyboard destination after a round trip.
+ for(const route of ['people','map','spells']){
+  await button('.sidebar nav',route).focus();
+  const group=route==='spells'?route:'campaign';
+  await change(route+'-compact',sizes.phone,['bottom',group,true]);
+  await change(route+'-tablet',sizes.tablet,['side',route==='people'?'campaign':route,true]);
+  await change(route+'-wide',sizes.wide,['side',route,true]);
+  assert.deepEqual((await active(page)).current,['play']);
+  if(route==='people'&&theme==='polar')await page.locator('.sidebar nav').screenshot({path:join(output,'shortcut-return.png')});
+  await page.keyboard.press('Enter');
+  await settle(page);
+  assert.deepEqual((await active(page)).current,[route]);
+  if(route==='people')assert.equal((await active(page)).section,'people');
+  await button('.sidebar nav','play').press('Enter');
+  await settle(page);
+ }
+ await button('.sidebar nav','people').focus();
+ await change('people-compact-before-tab',sizes.phone,['bottom','campaign',true]);
+ await page.keyboard.press('Tab');
+ await change('tab-overrides-shortcut',sizes.wide,['side','library',true]);
+ await button('.sidebar nav','map').focus();
+ await change('map-compact-before-enter',sizes.phone,['bottom','campaign',true]);
+ await page.keyboard.press('Enter');
+ await settle(page);
+ await change('overview-overrides-shortcut',sizes.wide,['side','campaign',true]);
+ assert.equal((await active(page)).section,'overview');
+ // An active map and a pending people shortcut both collapse to Campaign.
+ // Current-page styling must not replace the pending keyboard destination.
+ for(const open of ['map','people','campaign','hero']){
+  for(const pending of ['campaign','people','map']){
+   await button('.sidebar nav',open).press('Enter');
+   await settle(page);
+   await button('.sidebar nav',pending).focus();
+   const name=open+'-focus-'+pending;
+   await change(name+'-compact',sizes.phone,['bottom','campaign',true]);
+   await change(name+'-tablet',sizes.tablet,['side',pending==='people'?'campaign':pending,true]);
+   await change(name+'-wide',sizes.wide,['side',pending,true]);
+   assert.deepEqual((await active(page)).current,[open]);
+  }
+ }
  await button('.sidebar nav','people').press('Enter');
  await page.locator('#campaign-query').waitFor();
  await page.locator('.campaign-sections [aria-current="page"][data-target="people"]').waitFor();

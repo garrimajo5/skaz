@@ -923,6 +923,47 @@ test('a responsive navigation focus handoff only restores a hidden control in it
  `);
  assert.deepEqual(JSON.parse(outcomes),[['campaign',true],['bottom-library',true]]);
 });
+test('campaign fallback remembers the pending shortcut only for the same uninterrupted navigation',()=>{
+ const h=harness();
+ const outcomes=h.run(`(()=>{
+  function roundTrip(change){
+   let game='one',open=false;
+   SkazStorage.contextKey=()=>game;
+   document.querySelector=selector=>selector==='#dialog'?{open}:null;
+   const button=(page,visible)=>({
+    dataset:{page},visible,isConnected:true,
+    closest(selector){return selector===workspaceNavButtons?this:null;},
+    getAttribute(){return 'false';},
+    getClientRects(){return this.visible?[{}]:[];},
+    focus({preventScroll}){
+     if(!preventScroll)throw Error('unexpected scroll');
+     document.activeElement=this;
+     rememberWorkspaceResizeFocus({target:this});
+    },
+   });
+   const map=button('map',true),group=button('campaign',false);
+   document.querySelectorAll=()=>[map,group];
+   map.focus({preventScroll:true});
+   map.visible=false;
+   group.visible=true;
+   document.activeElement=document.body;
+   restoreWorkspaceResizeFocus();
+   if(document.activeElement!==group)throw Error('no compact fallback');
+   map.visible=true;
+   if(change==='game')game='two';
+   if(change==='route')routeVersion++;
+   if(change==='dialog')open=true;
+   if(change==='detached')map.isConnected=false;
+   if(change==='disabled')map.disabled=true;
+   if(change==='activation')rememberWorkspaceResizeFocus({target:group});
+   if(change==='input')document.activeElement={dataset:{page:'input'}};
+   restoreWorkspaceResizeFocus();
+   return document.activeElement.dataset.page;
+  }
+  return JSON.stringify(['none','game','route','dialog','detached','disabled','activation','input'].map(roundTrip));
+ })()`);
+ assert.deepEqual(JSON.parse(outcomes),['map','campaign','campaign','campaign','campaign','campaign','campaign','input']);
+});
 test('a hidden circle picker hands focus only to the selected circle of the same active spell',()=>{
  const h=harness({hash:'#play'});
  const result=h.run(`(()=>{
