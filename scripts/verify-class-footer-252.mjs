@@ -356,6 +356,40 @@ try{
   assert.equal(await page.evaluate(()=>scrollY),before,profile+' position');
   console.log(profile,theme,'OK');
  }
+ // Rotate inside the wizard, then return to a still-unsaved sheet.
+ for(const theme of ['polar','atlas','coal'])for(const [width,height] of [[820,1180],[1180,820],[390,844],[844,390]]){
+  await resize(width,height);
+  await page.evaluate(theme=>localStorage.setItem('skaz-theme',theme),theme);
+  await page.reload();await level.waitFor();await frame();
+  assert.equal(await page.getAttribute('body','data-theme'),theme);
+  await page.locator('#hero-jump-backstory').press('Enter');await page.locator('#hero-bio-edit-backstory').press('Enter');
+  const box=page.locator('#hero-bio-input-backstory');
+  const value='Вымышленная история героя. '.repeat(55);
+  await box.fill(value);await box.press('Control+End');await frame();
+  await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));await frame();
+  assert.ok(await level.evaluate(hit));
+  const trigger=await level.boundingBox();
+  await page.touchscreen.tap(trigger.x+trigger.width/2,trigger.y+trigger.height/2);
+  await nav.waitFor();await frame();await page.keyboard.press('Tab');await frame();
+  await page.keyboard.press('ArrowLeft');await frame();
+  const selected=host.locator('input[name="advancement-class"]:checked');
+  const id=await selected.inputValue();
+  assert.equal(id,await choices.last().inputValue(),'wrap to the last class');
+  await resize(height,width);await frame();
+  const profile=theme+' '+width+'→'+height;
+  const card=await selected.evaluate(el=>{
+   const target=el.nextElementSibling.querySelector('strong'),r=target.getBoundingClientRect();
+   return [el===document.activeElement,target.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),el.value];
+  });
+  const next=await nav.getByRole('button',{name:/Далее/}).evaluate(hit);
+  assert.deepEqual(card,[true,true,id],profile+' selected class after rotation');
+  assert.ok(next,profile+' next after rotation');
+  await page.keyboard.press('Escape');await host.waitFor({state:'hidden'});await frame();
+  assert.equal(await box.inputValue(),value,profile+' unsaved story');
+  assert.ok(await level.evaluate(hit),profile+' return target');
+  assert.ok(await level.evaluate(el=>document.activeElement===el),profile+' return focus');
+  console.log(profile,'draft OK');
+ }
  assert.equal(view.read().revision,revision);
 }finally{
  await browser.close();
