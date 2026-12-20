@@ -134,13 +134,22 @@ function visibleBiographyAnchor(main,field){
  for(const block of main.querySelectorAll('.hero-biography-block[id]')){
   const rect=block.getBoundingClientRect();
   if(rect.bottom<=top||rect.top>=bottom)continue;
-  const anchor={id:block.id,top:rect.top};
+  const anchor={id:block.id,top:rect.top,height:rect.height};
   if(field&&block.contains(field))return anchor;
   if(!editor&&block.querySelector('textarea'))editor=anchor;
-  // Midway through a long passage the block itself may fill the viewport.
-  if(!first&&(rect.top>=top||rect.bottom>=bottom))first=anchor;
+  // A long passage may occupy most of the screen even when the next
+  // heading peeks out below it. Keep the passage, not that next heading.
+  const reading=rect.bottom>=(top+bottom)/2&&block.querySelector('p.hero-biography-value');
+  if(!first&&(rect.top>=top||rect.bottom>=bottom||reading))first=anchor;
  }
  return editor||first;
+}
+function restoreBiographyAnchor(block,anchor){
+ const height=block.getBoundingClientRect().height;
+ const edge=$('#main .hero-toolbar').getBoundingClientRect().bottom;
+ // The same passage can be shortened elsewhere. Do not return above its end.
+ const lost=height<anchor.height&&anchor.top+height<=edge+4;
+ restoreSectionTop(block,lost?edge+4:anchor.top);
 }
 function visibleSectionTop(element){
  const rect=element?.getBoundingClientRect();
@@ -1421,7 +1430,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  }
  if(readingAnchor){
   const block=document.getElementById(readingAnchor.id);
-  if(block)restoreSectionTop(block,readingAnchor.top);
+  if(block)restoreBiographyAnchor(block,readingAnchor);
  }
  if(sectionTarget&&!sectionTarget.isConnected&&document.activeElement===document.body){
   const comparisonId=sectionTarget.closest?.('details[data-comparison-field]')?.dataset.comparisonField;
@@ -1607,20 +1616,21 @@ function restoreSheetReturn(saved){
  const block=document.getElementById(saved.anchor.id);
  if(!block)return;
  if(saved.jumpId)revealHeroSectionButton(document.getElementById(saved.jumpId));
- let top=saved.anchor.top;
- if(saved.width!==window.innerWidth||saved.height!==window.innerHeight){
-  // A rotation can put the previous reading position below the navigation.
-  const start=$('#main .hero-toolbar').getBoundingClientRect().bottom;
-  const end=workspaceVerticalBounds(window.visualViewport).bottom;
-  const height=block.getBoundingClientRect().height;
-  const field=block.querySelector('textarea');
-  if(field&&height>end-start-8){
-   revealHeroEditor({field,top:start+4,bottom:end-4});
-   return;
-  }
-  const line=passageOffset(block,saved.passage);
-  top=line==null?Math.max(start+4,Math.min(top,end-height-4)):start+4-line;
+ if(saved.width===window.innerWidth&&saved.height===window.innerHeight){
+  restoreBiographyAnchor(block,saved.anchor);
+  return;
  }
+ // A rotation can put the previous reading position below the navigation.
+ const start=$('#main .hero-toolbar').getBoundingClientRect().bottom;
+ const end=workspaceVerticalBounds(window.visualViewport).bottom;
+ const height=block.getBoundingClientRect().height;
+ const field=block.querySelector('textarea');
+ if(field&&height>end-start-8){
+  revealHeroEditor({field,top:start+4,bottom:end-4});
+  return;
+ }
+ const line=passageOffset(block,saved.passage);
+ const top=line==null?Math.max(start+4,Math.min(saved.anchor.top,end-height-4)):start+4-line;
  restoreSectionTop(block,top);
 }
 function campaignReturnTarget(){

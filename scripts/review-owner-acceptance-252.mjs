@@ -207,6 +207,41 @@ async function checkRailSwipe(page,toolbar,level){
  }finally{await session.detach();}
 }
 
+async function checkPassageReturn(page){
+ const size=page.viewportSize();
+ const text=page.locator('#hero-block-allies p.hero-biography-value');
+ await page.locator('#hero-jump-allies').press('Enter');
+ const marker=await text.evaluate(el=>{
+  const offset=el.textContent.indexOf('\n',Math.floor(el.textContent.length/2))+1;
+  const range=document.createRange();
+  range.setStart(el.firstChild,offset);
+  range.setEnd(el.firstChild,offset+1);
+  const edge=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom;
+  window.scrollBy({top:range.getBoundingClientRect().top-edge-4,behavior:'instant'});
+  return offset;
+ });
+ await frame(page);
+ const visible=()=>text.evaluate((el,offset)=>{
+  const range=document.createRange();
+  range.setStart(el.firstChild,offset);
+  range.setEnd(el.firstChild,offset+1);
+  const rect=range.getBoundingClientRect();
+  return el.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2));
+ },marker);
+ assert.ok(marker>0&&await visible(),'Start with the marker visible midway through the passage');
+ await go(page,'campaign');
+ const back=page.locator('.play-heading [data-campaign-action=return-game]');
+ await back.waitFor();
+ await page.setViewportSize({width:size.height,height:size.width});
+ await frame(page);
+ await back.click();
+ await text.waitFor();
+ await frame(page);
+ assert.ok(await visible(),'Return to the same character after reflow');
+ await page.setViewportSize(size);
+ await frame(page);
+}
+
 async function checkSheetReturn(page,profile){
  const jump=page.locator('#hero-jump-backstory');
  const field=page.locator('#hero-bio-input-backstory');
@@ -521,7 +556,7 @@ async function run(browser,profile) {
  store.catalog.installBundled({version:store.catalog.previewBundled().version});
  const {characterId}=store.read().context;
  for(const field of ['allies','backstory']){
-  store.saveCharacterBiography(command({characterId,field,value:'Вымышленный странник нашёл мост и записал его историю.\n'.repeat(14)}));
+  store.saveCharacterBiography(command({characterId,field,value:'Вымышленный странник нашёл мост и записал его историю.\n'.repeat(field==='allies'?60:14)}));
  }
  const before=store.read();
  const server=createApp(store,{artLibrary,classAdvancement:true});
@@ -553,6 +588,7 @@ async function run(browser,profile) {
    if(route==='hero'){
     characterToolbar=await checkCharacterToolbar(page,profile);
     await checkSheetReturn(page,profile);
+    await checkPassageReturn(page);
    }
    else assert.equal(await page.locator('.hero-toolbar').count(),0);
   }

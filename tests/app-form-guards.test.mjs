@@ -1341,6 +1341,7 @@ test('campaign return restores the chosen strip position without re-selecting an
  const h=harness({hash:'#hero'});
  const result=h.run(`(()=>{
   const rail=$('#main .hero-toolbar .profile-sections');
+  $('#main .hero-toolbar').getBoundingClientRect=()=>({bottom:90});
   const block=document.getElementById('hero-block-goals');
   block.getBoundingClientRect=()=>({top:100});
   const shifts=[];
@@ -1350,6 +1351,19 @@ test('campaign return restores the chosen strip position without re-selecting an
   return JSON.stringify([rail.scrollLeft,shifts]);
  })()`);
  assert.deepEqual(JSON.parse(result),[183,[25]]);
+});
+
+test('a shortened section returns below the pinned toolbar when the saved offset no longer exists',()=>{
+ const shifts=harness().run(`(()=>{
+  $('#main .hero-toolbar').getBoundingClientRect=()=>({bottom:90});
+  const block={getBoundingClientRect:()=>({top:100,height:120})};
+  const calls=[];
+  window.scrollBy=({top})=>calls.push(top);
+  restoreBiographyAnchor(block,{top:-400,height:1200});
+  restoreBiographyAnchor(block,{top:40,height:1200});
+  return JSON.stringify(calls);
+ })()`);
+ assert.deepEqual(JSON.parse(shifts),[6,60]);
 });
 
 test('a passage bookmark uses the visible text node only and ignores a shortened passage',()=>{
@@ -2127,7 +2141,7 @@ test('reading anchors prefer a visible editor, then a heading or the passage fil
   window.innerHeight=600;
   $('.bottomnav').getBoundingClientRect=()=>({top:535,height:65});
   const block=(id,top,bottom,editor=false)=>({
-   id,getBoundingClientRect:()=>({top,bottom}),querySelector:()=>editor,contains:()=>false
+   id,getBoundingClientRect:()=>({top,bottom}),querySelector:selector=>selector==='textarea'?editor:id==='reading',contains:()=>false
   });
   const choose=(...blocks)=>visibleBiographyAnchor({
    querySelector:()=>block('toolbar',0,100),querySelectorAll:()=>blocks
@@ -2139,11 +2153,12 @@ test('reading anchors prefer a visible editor, then a heading or the passage fil
   return JSON.stringify([
    choose(text,block('hidden',550,800,true)),
    choose(partial,start),
+   choose(block('reading',-250,390),block('next',406,510)),
    choose(partial,start,editor),
    choose(block('above',0,100,true),block('below',535,700))
   ]);
  })()`);
- assert.deepEqual(JSON.parse(result),['long','start','editor',null]);
+ assert.deepEqual(JSON.parse(result),['long','start','reading','editor',null]);
 });
 
 test('a remote biography change offers comparison before any replacement is armed',()=>{
