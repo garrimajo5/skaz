@@ -93,7 +93,7 @@ function biographySection(id,label){
  const pending=draft?.saving===true;
  const changed=draft&&draft.base!==value;
  const overwrite=changed&&draft.conflict===value;
- const buttons=draft?biographyButton(id,'save','saved',overwrite?'Сравнить версии: '+label:'Сохранить: '+label,!allowed||pending)
+ const buttons=draft?biographyButton(id,'save',changed?'compare':'saved',(changed?'Сравнить версии: ':'Сохранить: ')+label,!allowed||pending)
   +biographyButton(id,'cancel','close','Отменить изменения: '+label,pending)
   :biographyButton(id,'edit','edit','Редактировать: '+label,!allowed);
  // HTML drops the first LF after <textarea>. Supply our own so a blank first line survives.
@@ -124,6 +124,23 @@ function restoreBiographyButton(id,action){
  document.querySelector('#hero-block-'+id+' [data-biography-action="'+action+'"]')?.focus({preventScroll:true});
 }
 const heroSectionTarget='.hero-block-header h2[id],.hero-block-actions button[id],.hero-comparison [id]';
+// Measure just before a refresh replaces the sheet. The player may have moved
+// while the request was in flight. The open menu can obscure the entire draft.
+function visibleBiographyAnchor(main,field){
+ const {top:edge,bottom}=workspaceVerticalBounds(window.visualViewport);
+ const top=Math.max(edge,main.querySelector('.hero-toolbar').getBoundingClientRect().bottom);
+ if(top>=bottom)return null;
+ let first=null,editor=null;
+ for(const block of main.querySelectorAll('.hero-biography-block[id]')){
+  const rect=block.getBoundingClientRect();
+  if(rect.bottom<=top||rect.top>=bottom)continue;
+  const anchor={id:block.id,top:rect.top};
+  if(field&&block.contains(field))return anchor;
+  if(!editor&&block.querySelector('textarea'))editor=anchor;
+  if(!first&&rect.top>=top)first=anchor;
+ }
+ return editor||first;
+}
 function visibleSectionTop(element){
  const rect=element?.getBoundingClientRect();
  return rect&&element.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2))?rect.top:null;
@@ -1269,6 +1286,8 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   }
  }
  const biographyField=page==='hero'&&document.activeElement?.matches?.('textarea[id^=hero-bio-input-]')?document.activeElement:null;
+ const readingAnchor=change==='refresh'&&sectionNav&&!sectionTarget&&page==='hero'
+  ?visibleBiographyAnchor(main,biographyField):null;
  if(biographyDrafts.size){
   biographyForScope();
   if(mountedPreparation?.page==='hero')biographyDrafts.forEach(rememberBiographyPosition);
@@ -1398,6 +1417,10 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
    replacement.scrollLeft=sectionScroll;
    if(sectionFocus&&document.activeElement===document.body)document.getElementById(sectionFocus.id)?.focus({preventScroll:true});
   }
+ }
+ if(readingAnchor){
+  const block=document.getElementById(readingAnchor.id);
+  if(block)restoreSectionTop(block,readingAnchor.top);
  }
  if(sectionTarget&&!sectionTarget.isConnected&&document.activeElement===document.body){
   const comparisonId=sectionTarget.closest?.('details[data-comparison-field]')?.dataset.comparisonField;

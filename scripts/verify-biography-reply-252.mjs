@@ -97,6 +97,48 @@ async function checkConcurrentDraft(page,store,accept){
  }finally{await other.close();}
 }
 
+// A refresh from the crest must not lose the visible draft below a growing block.
+async function checkReadingPosition(page,store){
+ const other=await page.context().newPage();
+ try{
+  const ready='#sync-status[data-state=ready]';
+  await other.goto(origin+'/#hero');
+  await other.locator(ready).waitFor();
+  const initial=store.read().revision;
+  const jump=()=>page.locator('#hero-jump-backstory').press('Enter');
+  await jump();
+  await page.locator('#hero-bio-edit-backstory').press('Enter');
+  const input=page.locator('#hero-bio-input-backstory');
+  await input.fill('Мост через реку');
+  await jump();
+  const position=()=>page.evaluate(()=>[
+   document.querySelector('#hero-block-backstory').getBoundingClientRect().top,
+   document.querySelector('.hero-toolbar .profile-sections').scrollLeft
+  ]);
+  const before=await position();
+  await page.locator('#session-menu-trigger').press('Enter');
+  for(const id of ['allies','backstory']){
+   await other.locator('#hero-bio-edit-'+id).press('Enter');
+   await other.locator('#hero-bio-input-'+id).fill(id==='allies'?'Новый союзник.\n'.repeat(60):'Другая версия');
+   await other.locator('#hero-bio-save-'+id).press('Enter');
+   await other.locator('#hero-bio-edit-'+id).waitFor();
+  }
+  await page.locator('#sync-check').press('Enter');
+  await page.locator('#sync-refresh').press('Enter');
+  await page.locator(ready).waitFor();
+  await page.keyboard.press('Escape');
+  const after=await position();
+  assert.ok(Math.abs(after[0]-before[0])<=1,JSON.stringify({before,after}));
+  assert.equal(after[1],before[1]);
+  assert.equal(await input.inputValue(),'Мост через реку');
+  const compare=page.getByRole('button',{name:'Сравнить версии: Предыстория'});
+  await compare.locator('[data-ui-icon="compare"] svg').waitFor();
+  await compare.press('Enter');
+  assert.equal(await page.locator('#hero-block-backstory blockquote').textContent(),'Другая версия');
+  assert.equal(store.read().revision,initial+2);
+ }finally{await other.close();}
+}
+
 async function check(browser,[width,height,theme,control,dialogTarget]){
  const store=createFieldFixture();
  const server=createApp(store);
@@ -186,6 +228,7 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   // Exercise both outcomes in the same browser profile, including the narrow phone.
   const accept=width===320||width===1180;
   await checkConcurrentDraft(page,store,accept);
+  await checkReadingPosition(page,store);
   assert.deepEqual(errors,[]);
   console.log(width,height,theme,control,accept?'overwrite':'cancel','OK');
  }finally{
