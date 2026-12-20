@@ -49,7 +49,7 @@ try{
  await level.waitFor();
  const original=page.viewportSize();
  // From Magic, opening the hero by name must leave keyboard focus on screen.
- for(const [width,height,clipped] of [[1180,820,false],[700,240,true]]){
+ for(const [width,height,clipped] of [[1180,820,false],[600,300,true],[600,320,Boolean(mode)],[700,240,true]]){
   await page.setViewportSize({width,height});
   await page.locator(':is(.bottomnav,.sidebar nav) [data-page="spells"]:visible').press('Enter');
   await page.locator('body[data-page=spells]').waitFor();
@@ -59,6 +59,13 @@ try{
   const destination=page.locator(clipped?'#hero-jump-stats':'#main .play-heading h1');
   assert.ok(await destination.evaluate(el=>el===document.activeElement));
   assert.ok(await destination.evaluate(hit));
+  const initial=page.locator('.play-hero-band .play-hero-initial');
+  assert.equal(await initial.isVisible(),height>=600);
+  if(height<600){
+   const crest=await page.locator('#session-menu-trigger').boundingBox();
+   const name=await page.locator('#workspace-hero-link').boundingBox();
+   assert.ok(name.x>=crest.x+crest.width,'hero name clears fixed crest');
+  }
   const offset=await page.evaluate(()=>scrollY);
   await page.keyboard.press('Tab');
   await frame();
