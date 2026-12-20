@@ -18,15 +18,21 @@ test('all shipped radius declarations use tokens or intentional circles and buil
  const html=await readFile(new URL('../client/index.html',import.meta.url),'utf8');assert.ok(html.indexOf('src="icons.js"')<html.indexOf('src="art.js"'));assert.doesNotMatch(html,/[♙✧▣≋⚑◇▤⌕↶☾✎]/);
 });
 
-test('both navigation rails give the campaign a distinct local icon without changing quest icons',async()=>{
+test('navigation uses the same distinct local symbols on both rails and keeps people separate from concentration',async()=>{
  const html=await readFile(new URL('../client/index.html',import.meta.url),'utf8');
- for(const [section,symbol] of [['campaign','campaign'],['quests','flag']]){
-  const pattern=new RegExp('<button[^>]+data-page="'+section+'"[^>]*>([\\s\\S]*?)</button>','g');
-  const buttons=[...html.matchAll(pattern)];
-  assert.equal(buttons.length,2);
-  assert.ok(buttons.every(([,content])=>content.includes('data-ui-icon="'+symbol+'"')));
- }
  const api=vm.runInNewContext(source+'\nSkazIcons');
- assert.match(api.markup('campaign'),/#skaz-icon-campaign/);
- assert.notEqual(api.markup('campaign'),api.markup('flag'));
+ const icons={play:'quick',hero:'helmet',spells:'magic',inventory:'bag',map:'map',quests:'flag',
+  journal:'journal',campaign:'campaign',library:'library',people:'people'};
+ const rails=[...html.matchAll(/<nav\b[^>]*>([\s\S]*?)<\/nav>/g)]
+  .map(([,content])=>content).filter(content=>content.includes('data-page="play"'));
+ assert.equal(rails.length,2);
+ for(const [route,icon] of Object.entries(icons)){
+  const attr=route==='people'?'data-campaign-people-shortcut':'data-page="'+route+'"';
+  const buttons=rails.flatMap(rail=>[...rail.matchAll(/<button\b[^>]*>[\s\S]*?<\/button>/g)]
+   .map(([button])=>button).filter(button=>button.includes(attr)));
+  assert.equal(buttons.length,route==='people'?1:2,route);
+  for(const button of buttons)assert.ok(button.includes('data-ui-icon="'+icon+'"'),route);
+  assert.ok(api.markup(icon).includes('#skaz-icon-'+icon+'"'),route);
+ }
+ assert.equal(new Set(Object.values(icons)).size,Object.keys(icons).length);
 });
