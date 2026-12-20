@@ -3,6 +3,7 @@ import {mkdirSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import assert from 'node:assert/strict';
 import {createAdvancementFieldFixture} from './field-fixture.mjs';
+import {reviewedFeatReferences} from '../server/catalog.mjs';
 import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 import {randomUUID} from 'node:crypto';
@@ -13,10 +14,11 @@ const {chromium}=createRequire(resolve(pkg))('playwright');
 const source=createAdvancementFieldFixture('multiclass');
 const file=source.exportActive(15);
 source.close();
-const store=openStore(':memory:',{campaignPeople:true,coinWalletWrites:true,multiclassRead:true,multiclassWrites:true,classAdvancement:true});
+const store=openStore(':memory:',{featWrites:true,campaignPeople:true,coinWalletWrites:true,multiclassRead:true,multiclassWrites:true,classAdvancement:true});
 const command=fields=>({mutationId:randomUUID(),expectedRevision:store.read().revision,...fields});
 store.importActive(command({destination:'new-campaign',file}));
 store.catalog.installBundled({version:store.catalog.previewBundled().version});
+store.catalog.importEntries({schemaVersion:1,entries:reviewedFeatReferences()},{apply:true,withBundledLinks:true});
 store.saveCharacterBiography(command({characterId:store.read().context.characterId,field:'backstory',value:'Путь к вымышленному маяку.\n'.repeat(50)}));
 const userId='qa-level-owner';
 store.access.apply({action:'bootstrap-owner',userId,displayName:'Вымышленный тестер',campaignId:store.read().context.campaignId,characterId:store.read().context.characterId});
@@ -395,6 +397,38 @@ try{
   assert.ok(await level.evaluate(hit),profile+' return target');
   assert.ok(await level.evaluate(el=>document.activeElement===el),profile+' return focus');
   console.log(profile,'draft OK');
+ }
+ // Same total level, different class progression. No commit to the sheet.
+ const step=title=>host.getByRole('heading',{name:title,exact:true}).waitFor();
+ const back=host.getByRole('button',{name:'Назад',exact:true});
+ const forward=host.getByRole('button',{name:/^Далее/});
+ for(const classId of ['artificer','wizard']){
+  await resize(820,1180);
+  await level.press('Enter');await nav.waitFor();
+  await page.keyboard.press('Tab');
+  if(classId==='wizard')await page.keyboard.press('ArrowRight');
+  assert.equal(await host.locator('input[name="advancement-class"]:checked').inputValue(),'raise:profile-'+classId);
+  for(const title of ['Хиты и умения','Заклинания','Характеристики и черты']){
+   await forward.press('Enter');await step(title);
+  }
+  const choice=host.getByLabel('Что получить');
+  if(classId==='artificer'){
+   await choice.selectOption('feat');
+   const picker=host.getByRole('combobox',{name:'Черта',exact:true});
+   const option=await picker.locator('option').evaluateAll(list=>list.find(item=>item.value&&!item.disabled)?.value);
+   assert.ok(option);
+   await picker.selectOption(option);
+   await resize(1180,820);
+   assert.equal(await picker.inputValue(),option);
+   await back.press('Enter');await step('Заклинания');
+   await forward.press('Enter');await step('Характеристики и черты');
+   assert.equal(await picker.inputValue(),option);
+  }else{
+   assert.equal(await choice.count(),0);
+   assert.ok(await host.getByText('На этой ступени нет выбора характеристик или черты.',{exact:true}).isVisible());
+  }
+  await page.keyboard.press('Escape');await host.waitFor({state:'hidden'});
+  console.log(classId,'feat progression OK');
  }
  assert.equal(view.read().revision,revision);
 }finally{
