@@ -765,6 +765,23 @@ test('revealing a compact navigation button scrolls only the hidden part',()=>{
  assert.deepEqual(JSON.parse(result),[123,123,104,104]);
 });
 
+test('sidebar reveals only clipped edges without moving the page or a hidden menu',()=>{
+ const h=harness();
+ const offsets=h.run(`
+  const nav={clientTop:1,clientHeight:300,scrollHeight:510,scrollTop:60,getBoundingClientRect:()=>({top:50})};
+  window.scrollBy=()=>{throw Error('sheet moved')};
+  function reveal(top,bottom,visible=true){
+   revealSidebarControl(nav,{getClientRects:()=>visible?[{}]:[],getBoundingClientRect:()=>({top,bottom})});
+   return nav.scrollTop;
+  }
+  const results=[reveal(341,367.3),reveal(51,101),reveal(30.6,84),reveal(0,0,false)];
+  nav.clientHeight=0;
+  results.push(reveal(0,0));
+  JSON.stringify(results);
+ `);
+ assert.deepEqual(JSON.parse(offsets),[77,77,56,56,56]);
+});
+
 test('workspace navigation selects the visible destination for people and the map',()=>{
  const h=harness();
  const observed=h.run(`
