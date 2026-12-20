@@ -2648,6 +2648,32 @@ test('revealing a resource only scrolls obscured active controls in quick access
   [120,49,'center','nearest'],[120,307,'center','nearest'],[490,70,'center','nearest'],
  ]);
 });
+test('a confirmed cast uses its original enabled spell action, never an unrelated dialog or stale route',()=>{
+ const result=harness({hash:'#play'}).run(`(()=>{
+  page='play';
+  const trigger={isConnected:true,disabled:false,dataset:{playCast:'ward'}};
+  const dialog={open:true,querySelector:selector=>selector==='#play-cast-form'?{}:null};
+  document.activeElement={};
+  const matches=()=>castUndoOrigin('ward',dialog)===trigger;
+  const path=[matches()];
+  workspaceDialogTrigger={trigger,context:SkazStorage.contextKey(),route:routeVersion};
+  path.push(matches(),Boolean(castUndoOrigin('light',dialog)),Boolean(castUndoOrigin('ward',{open:true,querySelector:()=>null})));
+  trigger.disabled=true;
+  path.push(matches());
+  trigger.disabled=false;
+  trigger.isConnected=false;
+  path.push(matches());
+  trigger.isConnected=true;
+  workspaceDialogTrigger.context='different';
+  path.push(matches());
+  workspaceDialogTrigger.context=SkazStorage.contextKey();
+  routeVersion++;
+  path.push(matches());
+  return JSON.stringify(path);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[false,true,false,false,false,false,false,false]);
+});
+
 test('cast undo shortcut belongs only to the matching direct cast on its original route',()=>{
  const result=harness({hash:'#play'}).run(`(()=>{
   const undo=$('#undo');
