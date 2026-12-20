@@ -261,7 +261,7 @@ const SkazMulticlassAdvancement=(()=>{
    const scroller=root.closest('#dialog-content');
    const scrollTop=scroller?.scrollTop;
    step=next;
-   onStep(step,current.level);
+   onStep(step,current.multiclass.requiresLevelReview===true?null:current.level);
    clearBody();
    const title={class:renderClass,changes:renderChanges,spells:renderSpells,abilities:renderAbilities,review:renderReview}[next]();
    if(!alive()||initialStep&&!focusInitialStep||refreshFocus&&!restoring&&!activeHere)return;
@@ -333,26 +333,31 @@ const SkazMulticlassAdvancement=(()=>{
   }
   function renderClass(){
    const data=current.multiclass;
-   const title=heading(data.rows.length?'В каком классе получить уровень?':'Сверка классов персонажа');
-   if(!data.rows.length){
+   const reconcile=data.requiresLevelReview===true;
+   const title=heading(reconcile?'Сверка уровней классов':data.rows.length?'В каком классе получить уровень?':'Сверка классов персонажа');
+   if(!data.rows.length||reconcile){
     if(data.classLabel)el(body,'p','Сейчас в листе: '+data.classLabel);
-    if(current.classId){
+    if(current.classId&&!reconcile){
      el(body,'p','Подтверди сохранённую историю класса '+name(current.classId)+' перед добавлением нового класса.');
      action(controls(),'Подтвердить текущий класс',()=>send('link',{classId:current.classId,confirmed:true}),true);
     }else{
-     const note=suggested?'Классы и уровни подставлены из листа. Проверь состав перед подтверждением.':
+     if(reconcile){
+      baseline.splice(0,baseline.length,...data.rows.map(row=>({classId:row.classId,level:String(row.level)})));
+      firstClassId=data.rows.find(row=>row.key===data.firstClassKey)?.classId??null;
+     }
+     const note=reconcile?'Сумма уровней классов отличается от уровня в листе. Исправь числа для расчётов. Хиты, ячейки и книга останутся без изменений.':suggested?'Классы и уровни подставлены из листа. Проверь состав перед подтверждением.':
       'Укажи существующие классы и их текущие уровни.';
      el(body,'p',note+' Уровень в листе: '+(current.level??'не указан')+'.');
      const classes=[['','Выбери класс'],...names];
      const rowContainer=el(body,'div');
      const fields=[];
      let shownProblem=null;
-     const first=select(body,'Первый класс, если известен',[['','Не указан'],...names],firstClassId,value=>{
+     const first=reconcile?null:select(body,'Первый класс, если известен',[['','Не указан'],...names],firstClassId,value=>{
       firstClassId=value||null;
       clearResolvedProblem();
      });
      const actions=controls();
-     const add=action(actions,'Добавить строку',()=>{
+     const add=reconcile?null:action(actions,'Добавить строку',()=>{
       if(baseline.length>=names.size)return;
       const row={classId:'',level:''};
       baseline.push(row);
@@ -361,6 +366,7 @@ const SkazMulticlassAdvancement=(()=>{
       clearResolvedProblem();
      });
      function updateBaselineControls(){
+      if(reconcile)return;
       add.disabled=baseline.length>=names.size;
       for(const [index,{group,remove}] of fields.entries()){
        group.children[0].textContent='Класс '+(index+1);
@@ -379,8 +385,9 @@ const SkazMulticlassAdvancement=(()=>{
       if(firstRemoved&&!shownProblem)report('Первый класс снят. Можно указать другой, если он известен.');
      }
      function addBaselineRow(row){
-      const group=section(rowContainer,'Класс '+(fields.length+1));
-      const classPicker=select(group,'Класс',classes,row.classId,value=>{
+      const label=reconcile?name(row.classId)+(firstClassId===row.classId?' · первый класс':''):'Класс '+(fields.length+1);
+      const group=section(rowContainer,label);
+      const classPicker=reconcile?null:select(group,'Класс',classes,row.classId,value=>{
        const previous=row.classId;
        row.classId=value;
        updateBaselineClass(previous);
@@ -391,7 +398,7 @@ const SkazMulticlassAdvancement=(()=>{
       });
       level.min='1';
       level.max='20';
-      const remove=action(group,'Убрать строку',()=>{
+      const remove=reconcile?null:action(group,'Убрать строку',()=>{
        if(baseline.length<=1)return;
        const index=baseline.indexOf(row);
        baseline.splice(index,1);
@@ -437,7 +444,7 @@ const SkazMulticlassAdvancement=(()=>{
       if(status.textContent===shownProblem.message)report(latest.message);
       shownProblem=latest;
      }
-     action(actions,'Подтвердить состав',()=>{
+     action(actions,reconcile?'Подтвердить уровни':'Подтвердить состав',()=>{
       clearBaselineProblem();
       shownProblem=baselineProblem();
       if(shownProblem){

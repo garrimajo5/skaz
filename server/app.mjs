@@ -148,6 +148,7 @@ export function createApp(store, { publicOrigin, authenticate, individualWrites 
             return json(response,200,{...base,multiclass:{
               revision:current.revision,characterId:current.context.characterId,
               rows,firstClassKey:profile?.firstClassKey??null,
+              ...(profile?.requiresLevelReview?{requiresLevelReview:true}:{}),
               canRaise:!current.advancement||Boolean(profile?.entryTraining?.length),
               classLabel:current.characterSheet?.className??'',hp:current.state.hp,maxHp:current.state.maxHp,
               classes,entryRequirements,

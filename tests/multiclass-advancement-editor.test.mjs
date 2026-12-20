@@ -1072,6 +1072,35 @@ test('class intake moves focus to the edited row and clears only a removed start
  assert.deepEqual(writes[0].body.classes,[{classId:'artificer',level:3},{classId:'bard',level:6}]);
  assert.equal(writes[0].body.firstClassId,'bard');
 });
+test('manual total correction retains first class, confirms only once and resumes at the corrected level',async()=>{
+ const q=editorFixture(),writes=[],levels=[];
+ const rows=[{key:'w',classId:'wizard',level:6,confirmed:1},{key:'f',classId:'fighter',level:3,confirmed:1}];
+ const info={...entryShape,level:10,multiclass:{...entryShape.multiclass,rows,firstClassKey:'f',
+  classLabel:'Воин 3 / Волшебник 7',requiresLevelReview:true}};
+ const fresh={...info,multiclass:{...info.multiclass,requiresLevelReview:false,revision:2,rows:[{...rows[0],level:7},rows[1]]}};
+ q.mount(q.root,{info,transport:{
+  sendMulticlass:async(body,kind)=>{writes.push({body:JSON.parse(body),kind});return {};},
+  classes:async()=>fresh,
+ },onStep:(_,level)=>levels.push(level),onAccepted(){},isCurrent:()=>true});
+ const fields=label=>walk(q.root).filter(n=>n.getAttribute('aria-label')===label);
+ assert.equal(levels.at(-1),null);
+ assert.equal(fields('Класс').length,0);
+ assert.equal(q.button('Добавить строку'),undefined);
+ assert.equal(q.button('Убрать строку'),undefined);
+ const save=q.button('Подтвердить уровни');
+ save.onclick();
+ assert.equal(writes.length,0);
+ const wizard=fields('Уровень')[0];
+ assert.equal(wizard.value,'6');
+ wizard.value='7';wizard.emit('input');
+ save.onclick();save.onclick();await tick();
+ assert.equal(writes.length,1);
+ assert.equal(writes[0].kind,'confirm');
+ assert.equal(writes[0].body.firstClassId,'fighter');
+ assert.deepEqual(writes[0].body.classes,[{classId:'wizard',level:7},{classId:'fighter',level:3}]);
+ assert.equal(levels.at(-1),10);
+ assert.ok(q.button('Далее →'));
+});
 test('renumbering an incomplete class row keeps the same field error visible',()=>{
  const q=editorFixture();
  const info={...entryShape,multiclass:{...entryShape.multiclass,rows:[],classes:[

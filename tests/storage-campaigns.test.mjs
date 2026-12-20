@@ -2066,6 +2066,43 @@ test('own class command survives response loss with exact IDs and stale/readonly
  let writes=0;const stale=harness(memory(),memory(),async(url,options)=>{if(options.method)writes++;return response(current);});await stale.api.boot();stale.click('edit-sheet');sheetFields(stale);stale.get('#sheet-form').onsubmit({preventDefault(){}});const confirm=stale.get('#sheet-confirm').onclick;current=payload(1,'other');await stale.api.boot();await confirm();assert.equal(writes,0);
  const denied=harness(memory(),memory(),async()=>response({...payload(0),permissions:permissionFixture('player',false)}));await denied.api.boot();denied.click('edit-sheet');assert.equal(denied.dialog(),'');
 });
+test('manual multiclass review uses the submitted label and keeps confirmed levels separate', async()=>{
+ const oldName='Изобретатель 3 / Волшебник 6';
+ const initial={...payload(0),characterSheet:{...ownSheet(),className:oldName,level:9},
+  multiclassClassLabel:oldName,multiclassProfile:{classes:[{classId:'artificer',level:3},{classId:'wizard',level:6}]}};
+ const writes=[];
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(!options.method)return response(initial);
+  const {sheet}=JSON.parse(options.body);
+  writes.push(sheet);
+  return response({...initial,revision:1,characterSheet:sheet,multiclassClassLabel:null});
+ });
+ await h.api.boot();
+ h.editSheet({focusLevel:true});
+ const preview=(label,level)=>{
+  sheetFields(h);
+  h.get('#sheet-class').value=label;
+  h.get('#sheet-level').value=level;
+  h.get('#counter-name-0').value='Второе дыхание';
+  h.get('#counter-current-0').value='0';
+  h.get('#counter-max-0').value='1';
+  h.get('#sheet-form').onsubmit({preventDefault(){}});
+ };
+ preview('Воин отряда','9');
+ assert.match(h.dialog(),/Воин отряда/);
+ assert.doesNotMatch(h.dialog(),/Волшебник 6/);
+ h.get('#sheet-back').onclick();
+ const next='Изобретатель 3 / Волшебник 7';
+ preview(next,'10');
+ assert.match(h.dialog(),/Человек · Изобретатель 3 \/ Волшебник 7<\/p>/);
+ assert.match(h.dialog(),/Общий уровень: 9 → 10/);
+ assert.match(h.dialog(),/Подтверждённые уровни классов/);
+ assert.match(h.dialog(),/ячейки/);
+ assert.equal(writes.length,0);
+ await h.get('#sheet-confirm').onclick();
+ assert.deepEqual(writes.map(sheet=>[sheet.className,sheet.level]),[[next,10]]);
+});
+
 test('manual advancement review shows both levels and retains the draft when correcting it', async () => {
  const initial={...payload(0),characterSheet:{...ownSheet(),ancestry:'',level:9}};
  const writes=[],focus=[],save=Promise.withResolvers();
