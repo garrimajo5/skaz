@@ -501,7 +501,8 @@ try{
  assert.deepEqual(raised.characterBiography,expected.characterBiography);
  const save=page.locator('#hero-bio-save-backstory');
  if(concurrent){
-  // Reproduce a manual scroll with just the centre below the pinned bar.
+  // With large type a manual scroll can put the centre just below the pinned bar.
+  // Normal type reaches the end of the page earlier.
   await save.evaluate(el=>{
    const box=el.getBoundingClientRect();
    const edge=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom;
@@ -510,6 +511,9 @@ try{
   await frame();
   assert.ok(await save.evaluate(hit));
   const box=await save.boundingBox();
+  const bar=await page.locator('.hero-toolbar').boundingBox();
+  const gap=box.y+box.height/2-bar.y-bar.height;
+  assert.ok(gap>=5&&(!mode||gap<=6),`save centre is ${gap}px below the pinned bar`);
   const tapSamePoint=()=>page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
   await tapSamePoint();
   const comparison=page.locator('#hero-compare-backstory');
