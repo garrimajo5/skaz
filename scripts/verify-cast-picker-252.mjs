@@ -134,6 +134,69 @@ try{
   assert.equal(await picker.inputValue(),'3');
  }
  console.log(mode||'normal','5 keyboard casts, rotations and undo passed');
+
+ // A confirmation posts the command before its dialog closes. The undo
+ // shortcut must still belong to the visible spell that opened the dialog.
+ const detect=page.locator('[data-play-cast="srd51:2014:spell:detect-magic"]');
+ const invisibility=page.locator('[data-play-cast="srd51:2014:spell:invisibility"]');
+ const submit=page.locator('#play-cast-form button[type=submit]');
+ const focusControl=async control=>{
+  await control.focus();
+  await control.evaluate(el=>el.scrollIntoView({block:'center'}));
+  await frame(page);
+ };
+ const writeFocused=async()=>{
+  const reply=nextWrite();
+  await page.keyboard.press('Enter');
+  assert.equal((await reply).status(),200);
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  await frame(page);
+ };
+ await focusControl(detect);
+ await writeFocused();
+ const active=await state();
+ assert.equal(active.concentration,'Обнаружение магии');
+ for(const [width,height] of [[320,568],[390,844],[820,1180],[1180,820],[1512,982]]){
+  await page.setViewportSize({width,height});
+  await frame(page);
+  await focusControl(invisibility);
+  await page.keyboard.press('Enter');
+  await submit.waitFor();
+  assert.ok((await page.locator('#dialog .cast-warning').innerText()).includes(active.concentration));
+  await page.keyboard.press('Escape');
+  await frame(page);
+  assert.ok(await invisibility.evaluate(hit),'Escape returns to the spell at '+width);
+  const cancelled=await state();
+  assert.equal(cancelled.concentration,active.concentration);
+  assert.deepEqual(cancelled.slots,active.slots);
+
+  await page.keyboard.press('Enter');
+  await submit.waitFor();
+  await focusControl(submit);
+  await writeFocused();
+  const applied=await state();
+  assert.equal(applied.concentration,'Невидимость');
+  assert.deepEqual(applied.slots,{...active.slots,2:active.slots[2]-1});
+  assert.ok(await invisibility.evaluate(hit),'Confirmed spell at '+width);
+  await page.keyboard.press('Tab');
+  await frame(page);
+  assert.ok(await undo.evaluate(hit),'Confirmed cast undo at '+width);
+  await page.setViewportSize({width:height,height:width});
+  await frame(page);await frame(page);
+  assert.ok(await undo.evaluate(hit),'Rotated concentration undo at '+height);
+  if(width===820||width===390){
+   await page.keyboard.press('Shift+Tab');
+   assert.ok(await invisibility.evaluate(hit),'Confirmed spell via Shift+Tab at '+height);
+   await page.keyboard.press('Tab');
+   assert.ok(await undo.evaluate(hit));
+  }
+  await writeFocused();
+  assert.ok(await invisibility.evaluate(hit),'Confirmed spell after undo at '+height);
+  const reverted=await state();
+  assert.equal(reverted.concentration,active.concentration);
+  assert.deepEqual(reverted.slots,active.slots);
+ }
+ console.log(mode||'normal','5 concentration cancellations, switches and undos passed');
 }finally{
  await browser.close();
  if(fixture.server.listening)await fixture.stop();
