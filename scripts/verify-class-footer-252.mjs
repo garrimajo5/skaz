@@ -29,7 +29,11 @@ view.confirmMulticlass({
 const revision=view.read().revision;
 const sessions={authenticate:()=>userId,check:()=>userId,login:()=>{throw Error('No login on synthetic fixture')},logout:()=>{}};
 const server=createApp(store,{classAdvancement:true,individualWrites:true,publicOrigin:'https://fixture.invalid',sessions});
-const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
+const nativeBars=process.env.SKAZ_QA_NATIVE_SCROLLBARS==='1';
+const browser=await chromium.launch({
+ channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[],
+ ignoreDefaultArgs:nativeBars?['--hide-scrollbars']:false,
+});
 try{
  mkdirSync(out,{recursive:true});
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
@@ -49,14 +53,19 @@ try{
  await level.waitFor();
  const original=page.viewportSize();
  // From Magic, opening the hero by name must leave keyboard focus on screen.
- for(const [width,height,clipped] of [[1180,820,false],[600,300,true],[600,320,Boolean(mode)],[700,240,true]]){
+ for(const [width,height] of [[1180,820],[600,300],[600,320],[600,330],[700,240]]){
   await page.setViewportSize({width,height});
   await page.locator(':is(.bottomnav,.sidebar nav) [data-page="spells"]:visible').press('Enter');
   await page.locator('body[data-page=spells]').waitFor();
   await page.locator('#workspace-hero-link').press('Enter');
   await page.locator('body[data-page=hero]').waitFor();
   await frame();
-  const destination=page.locator(clipped?'#hero-jump-stats':'#main .play-heading h1');
+  // At the boundary the scrollbar itself can push the heading above the viewport.
+  const heading=page.locator('#main .play-heading h1');
+  const clipped=await heading.evaluate(el=>el.getBoundingClientRect().top<0);
+  if(width===1180)assert.equal(clipped,false);
+  if(height<=300)assert.equal(clipped,true);
+  const destination=clipped?page.locator('#hero-jump-stats'):heading;
   assert.ok(await destination.evaluate(el=>el===document.activeElement));
   assert.ok(await destination.evaluate(hit));
   const initial=page.locator('.play-hero-band .play-hero-initial');
@@ -73,6 +82,31 @@ try{
   assert.ok(await next.evaluate(el=>el===document.activeElement));
   assert.ok(await next.evaluate(hit));
   assert.equal(await page.evaluate(()=>scrollY),offset,'Tab should not move the open sheet');
+ }
+ if(nativeBars){
+  const rail=page.locator('.hero-toolbar .profile-sections');
+  for(const [width,height] of [[390,844],[820,1180],[1180,820]]){
+   await page.setViewportSize({width,height});
+   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+   await rail.evaluate(el=>el.scrollLeft=0);
+   await frame();
+   const {left,right,y,top,bar}=await rail.evaluate(el=>{
+    const r=el.getBoundingClientRect(),bar=el.offsetHeight-el.clientHeight;
+    return {left:r.left,right:r.right,y:r.bottom-bar/2,top:scrollY,bar};
+   });
+   assert.ok(bar>0,'Native scrollbar required for mouse test');
+   for(const end of [true,false]){
+    await page.mouse.move(end?left+14:right-14,y);
+    await page.mouse.down();
+    await page.mouse.move(end?right-1:left+1,y,{steps:6});
+    await page.mouse.up();
+    await frame();
+    const edge=page.locator(end?'#hero-jump-backstory':'#hero-jump-stats');
+    assert.ok(await edge.evaluate(hit),'Scrollbar must expose the end shortcut');
+    assert.equal(await page.evaluate(()=>scrollY),top,'Dragging the scrollbar moved the sheet');
+    assert.ok(await level.evaluate(hit),'Level control remains reachable');
+   }
+  }
  }
  // Resizing from the top must keep the focused status control above the bottom dock.
  for(const id of ['workspace-hero-link','workspace-health','workspace-wallet']){
