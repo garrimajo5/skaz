@@ -11,6 +11,10 @@ import {randomUUID} from 'node:crypto';
 const [pkg,out,mode,...extra]=process.argv.slice(2);
 if(!pkg||!out||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-class-footer-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
+await run('reconcile');
+await run('advance');
+
+async function run(path){
 const source=createAdvancementFieldFixture('multiclass');
 const file=source.exportActive(15);
 source.close();
@@ -55,6 +59,98 @@ try{
   return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
  };
  await level.waitFor();
+ // Both paths write to different in-memory copies of the same fictional sheet.
+ async function loseFirstReply(endpoint){
+  const attempts=[];
+  await context.route('http://127.0.0.1:4337/api/**',async route=>{
+   const request=route.request(),headers=request.headers();
+   if(request.method()!=='POST'||headers.origin!=='http://127.0.0.1:4337')return route.continue();
+   const response=await route.fetch({headers:{...headers,origin:'https://fixture.invalid'},maxRedirects:0});
+   if(request.url().endsWith('/'+endpoint)){
+    attempts.push({body:request.postData(),status:response.status()});
+    if(attempts.length===1)return route.abort('failed');
+   }
+   await route.fulfill({response});
+  });
+  return attempts;
+ }
+ if(path==='reconcile'){
+  const attempts=await loseFirstReply('multiclass-confirm');
+  const start=view.read();
+  const dialog=page.locator('#dialog');
+  const rotate=async(width,height)=>{await page.setViewportSize({width,height});await frame();};
+  const visibleFocus=async target=>{
+   assert.ok(await target.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return document.activeElement===el&&r.top>=0&&r.bottom<=innerHeight;
+   }),'focus stays in the viewport');
+   assert.ok(await target.evaluate(hit),'focused control is not covered');
+  };
+  await rotate(320,568);
+  await page.locator('#hero-jump-backstory').press('Enter');
+  await page.locator('#hero-bio-edit-backstory').press('Enter');
+  const field=page.locator('#hero-bio-input-backstory');
+  const story='Встретить рассвет у маяка.';
+  await field.fill(story);await frame();
+  assert.ok(await level.evaluate(hit),'pinned level command above the last editor');
+  await level.press('Enter');await nav.waitFor();
+  await manual.press('Enter');
+  await dialog.locator('#sheet-level').fill('10');
+  const classes='Изобретатель 3 / Волшебник 7';
+  await dialog.locator('#sheet-class').fill(classes);
+  await dialog.getByRole('button',{name:'Проверить лист'}).click();
+  await dialog.locator('#sheet-confirm').waitFor();
+  assert.ok((await dialog.innerText()).includes(classes));
+  await dialog.locator('#sheet-confirm').click();
+  await dialog.waitFor({state:'hidden'});await frame();
+  assert.equal(await level.innerText(),'Сверить уровни');
+  await level.press('Enter');
+  const confirm=dialog.getByRole('button',{name:'Подтвердить уровни'});
+  await confirm.tap();await frame();
+  const sum=dialog.getByText(/Сумма уровней: 9 из 10/);
+  await visibleFocus(sum);
+  await rotate(568,320);
+  await visibleFocus(sum);
+  await page.keyboard.press('Tab');
+  const levels=dialog.locator('input[type=number]');
+  assert.ok(await levels.first().evaluate(n=>n===document.activeElement));
+  const wizard=levels.nth(1);
+  await wizard.fill('0');await confirm.tap();await frame();
+  await visibleFocus(wizard);
+  await rotate(320,568);
+  await visibleFocus(wizard);
+  const error=dialog.locator('#'+await wizard.getAttribute('aria-describedby'));
+  assert.match(await error.innerText(),/1 до 20/);
+  assert.ok(await error.evaluate(hit));
+  assert.equal(attempts.length,0);
+  assert.equal(view.read().revision,revision+1);
+  await wizard.fill('7');
+  assert.equal(await wizard.getAttribute('aria-describedby'),null);
+  await confirm.tap();
+  const retry=dialog.getByRole('button',{name:'Повторить сохранение'});
+  await retry.waitFor();await frame();
+  assert.equal(attempts.length,1);
+  assert.equal(attempts[0].status,200);
+  assert.equal(view.read().revision,revision+2);
+  await retry.tap();await nav.waitFor();
+  assert.equal(attempts.length,2);
+  assert.deepEqual(attempts[0],attempts[1]);
+  assert.match(await dialog.innerText(),/7\s*→\s*8/);
+  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+  assert.equal(await field.inputValue(),story);
+  const end=view.read();
+  assert.equal(end.revision,revision+2);
+  assert.equal(end.characterSheet.level,10);
+  assert.equal(end.multiclassClassLabel,classes);
+  assert.equal(end.multiclassProfile.firstClassKey,start.multiclassProfile.firstClassKey);
+  assert.deepEqual(end.state,start.state);
+  assert.deepEqual(end.characterSheet.counters,start.characterSheet.counters);
+  assert.deepEqual(end.spellbook,start.spellbook);
+  await page.reload();await level.waitFor();
+  assert.equal(await level.innerText(),'Повысить уровень');
+  console.log('Manual level reconciliation, rotation and exact retry OK');
+  return;
+ }
  const original=page.viewportSize();
  // From Magic, opening the hero by name must leave keyboard focus on screen.
  for(const [width,height] of [[1180,820],[600,300],[600,320],[600,330],[700,240]]){
@@ -473,19 +569,7 @@ try{
   console.log(classId,'feat progression OK');
  }
  assert.equal(view.read().revision,revision);
- // Only this final scenario writes to the disposable owner. Simulate the
- // fixture's HTTPS origin for same-origin POSTs on the loopback test page.
- const raises=[];
- await context.route('http://127.0.0.1:4337/api/**',async route=>{
-  const request=route.request(),headers=request.headers();
-  if(request.method()!=='POST'||headers.origin!=='http://127.0.0.1:4337')return route.continue();
-  const response=await route.fetch({headers:{...headers,origin:'https://fixture.invalid'},maxRedirects:0});
-  if(request.url().endsWith('/class-advancement/multiclass-raise')){
-   raises.push({body:request.postData(),status:response.status()});
-   if(raises.length===1)return route.abort('failed');
-  }
-  await route.fulfill({response});
- });
+ const raises=await loseFirstReply('class-advancement/multiclass-raise');
  await page.reload();await level.waitFor();
  const beforeWrite=view.read();
  await resize(390,844);
@@ -597,4 +681,5 @@ try{
  await browser.close();
  if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok));}
  store.close();
+}
 }
