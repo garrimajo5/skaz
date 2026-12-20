@@ -439,6 +439,29 @@ test('short landscape reveals obscured character tabs only from the page top',()
  assert.deepEqual(JSON.parse(result),[{top:63,behavior:'instant'}]);
 });
 
+test('resolving a biography conflict dismisses only its own error when writable',async()=>{
+ for(const newer of [false,true])for(const cancel of [false,true]){
+  const h=harness({hash:'#hero'});
+  const result=await h.run(`(async()=>{
+   const notice=$('#toast'),classes=new Set();
+   notice.classList={add:n=>classes.add(n),remove:n=>classes.delete(n),contains:n=>classes.has(n)};
+   biographyForScope();
+   biographyDrafts.set('goals',{base:'',value:'Маяк'});
+   SkazStorage.saveBiography=async()=>{throw Object.assign(new Error('Конфликт'),{status:409})};
+   await biographyAction({dataset:{biographyField:'goals',biographyAction:'save'},parentElement:{querySelectorAll:()=>[]}});
+   SkazStorage.can=()=>false;
+   biographySection('goals','Цели');
+   if(${cancel})await biographyAction({dataset:{biographyField:'goals',biographyAction:'cancel'}});
+   const pending=classes.has('show');
+   if(${newer})toast('Другая ошибка',undefined,{error:true});
+   SkazStorage.can=()=>true;
+   biographySection('goals','Цели');
+   return JSON.stringify([pending,classes.has('show')]);
+  })()`);
+  assert.deepEqual(JSON.parse(result),[true,newer]);
+ }
+});
+
 test('persistent toast content can be reached by keyboard without adding a stop to ordinary confirmations',()=>{
  const h=harness();
  h.run("toast('Обычное уведомление',()=>{})");

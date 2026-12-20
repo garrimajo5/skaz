@@ -49,6 +49,7 @@ async function checkConcurrentDraft(page,store,accept){
    await page.locator('#sync-current').click();
    await page.locator('#discard-draft').click();
    await page.locator('#sync-status[data-state=ready]').waitFor();
+   assert.equal(await page.locator('#toast.show').count(),0,'resolved conflict must not cover the comparison');
    assert.deepEqual(await position(),original);
    // The earlier confirmation must not be reused for the new text.
    assert.equal(await page.locator('#hero-bio-overwrite-goals').count(),0);
