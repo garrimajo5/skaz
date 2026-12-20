@@ -156,7 +156,7 @@ try{
  await writeFocused();
  const active=await state();
  assert.equal(active.concentration,'Обнаружение магии');
- for(const [width,height] of [[320,568],[390,844],[820,1180],[1180,820],[1512,982]]){
+ for(const [width,height] of [[320,568],[350,640],[380,640],[390,844],[412,915],[320,320],[320,212],[540,300],[1000,600],[820,1180],[1180,820],[1512,982]]){
   await page.setViewportSize({width,height});
   await frame(page);
   await focusControl(invisibility);
@@ -177,7 +177,34 @@ try{
   const applied=await state();
   assert.equal(applied.concentration,'Невидимость');
   assert.deepEqual(applied.slots,{...active.slots,2:active.slots[2]-1});
+  await frame(page);
+  const overlaps=await undo.evaluate(button=>{
+   const notice=button.closest('#toast').getBoundingClientRect();
+   return Array.from(document.querySelectorAll('.play-actions :is([data-play-cast],[data-play-cast-select],[data-play-cast-level]), #session-menu-trigger'))
+    .filter(control=>{
+     const box=control.getBoundingClientRect();
+     return box.width&&box.left<notice.right&&box.right>notice.left&&box.top<notice.bottom&&box.bottom>notice.top;
+    }).map(control=>control.className);
+  });
+  assert.deepEqual(overlaps,[],'Cast controls under Undo at '+width+'×'+height);
   assert.ok(await invisibility.evaluate(hit),'Confirmed spell at '+width);
+  if(width===320){
+   const y=await page.evaluate(()=>scrollY);
+   await page.keyboard.press('Shift+Tab');
+   await page.keyboard.press('Shift+Tab');
+   await frame(page);await frame(page);
+   const read=page.locator('[data-play-read="spell"][data-id="srd51:2014:spell:invisibility"]');
+   assert.ok(await read.evaluate(hit),'Focused description at '+height);
+   assert.ok(await read.evaluate(el=>{
+    const b=el.getBoundingClientRect(),t=document.getElementById('toast').getBoundingClientRect();
+    return t.bottom<=b.top||t.top>=b.bottom||t.right<=b.left||t.left>=b.right;
+   }),'Undo clears the whole focused description at '+height);
+   if(height===568)assert.equal(await page.evaluate(()=>scrollY),y);
+   await page.keyboard.press('Tab');
+   await page.keyboard.press('Tab');
+   await frame(page);
+   assert.ok(await invisibility.evaluate(hit),'Back to cast after reading at '+height);
+  }
   await page.keyboard.press('Tab');
   await frame(page);
   assert.ok(await undo.evaluate(hit),'Confirmed cast undo at '+width);
@@ -196,7 +223,7 @@ try{
   assert.equal(reverted.concentration,active.concentration);
   assert.deepEqual(reverted.slots,active.slots);
  }
- console.log(mode||'normal','5 concentration cancellations, switches and undos passed');
+ console.log(mode||'normal','12 concentration cancellations, clearances, switches and undos passed');
 }finally{
  await browser.close();
  if(fixture.server.listening)await fixture.stop();
