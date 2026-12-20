@@ -739,6 +739,12 @@ body[data-theme="polar"] .play-effects {
     padding: 12px clamp(12px, 1.2vw, 18px);
     background: var(--workspace-sidebar-bg, var(--bg));
   }
+  /* Keep the open menu above hovered navigation buttons. Its fixed position
+     in the sidebar already clears the main column's sticky title. */
+  .sidebar .sync-status { z-index: 1; }
+  .sidebar .workspace-brand {
+    scroll-margin-block-start: calc(-1 * var(--workspace-scroll-padding-start, 0px));
+  }
   .sidebar nav {
     min-block-size: 0;
     grid-auto-rows: max-content;

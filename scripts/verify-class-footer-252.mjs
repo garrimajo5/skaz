@@ -152,6 +152,32 @@ try{
   return;
  }
  const original=page.viewportSize();
+ // Keep the keyboard-opened menu above the hovered sidebar link. Neither
+ // opening it nor returning to the logo should scroll the character sheet.
+ const logo=page.locator('#session-menu-trigger');
+ for(const [width,height] of [[1180,820],[1512,982]]){
+  await page.setViewportSize({width,height});await frame();
+  await page.locator('#hero-jump-backstory').press('Enter');await frame();
+  const readingPosition=()=>page.evaluate(()=>[scrollY,document.querySelector('.profile-sections').scrollLeft]);
+  const before=await readingPosition();
+  assert.ok(before[0]>0);
+  await page.locator('.sidebar nav [data-page="spells"]').hover();
+  await logo.press('Enter');await frame();
+  assert.deepEqual(await readingPosition(),before,'opening logo menu moved the sheet');
+  const refresh=page.locator('#sync-check');
+  await page.keyboard.press('Tab');await frame();
+  assert.ok(await refresh.evaluate(n=>document.activeElement===n));
+  assert.ok(await refresh.evaluate(hit),'sidebar link overlaps refresh');
+  assert.ok(await refresh.evaluate(n=>{
+   const r=n.getBoundingClientRect();
+   return [.15,.5,.85].every(y=>n.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height*y)));
+  }),'hovered sidebar link covers part of refresh');
+  await page.keyboard.press('Escape');await frame();
+  assert.ok(await logo.evaluate(n=>document.activeElement===n));
+  assert.deepEqual(await readingPosition(),before,'closing logo menu moved the sheet');
+  assert.ok(await level.evaluate(hit));
+ }
+ await page.setViewportSize(original);await frame();
  // From Magic, opening the hero by name must leave keyboard focus on screen.
  for(const [width,height] of [[1180,820],[600,300],[600,320],[600,330],[700,240]]){
   await page.setViewportSize({width,height});
