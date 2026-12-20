@@ -320,7 +320,7 @@ function heroView(){
  const sheet=SkazStorage.sheet?.(),stats=SkazStorage.stats();
  const canAdvance=Boolean(SkazStorage.advancementScope?.());
  const atCap=sheet?.level>=20;
- const advanceLabel=(canAdvance||SkazStorage.advancementAvailable?.())?(atCap?'Развитие и умения':'Повысить уровень'):null;
+ const advanceLabel=(canAdvance||SkazStorage.advancementAvailable?.())?(SkazStorage.requiresLevelReview?.()?'Сверить уровни':atCap?'Развитие и умения':'Повысить уровень'):null;
  const actions=advanceLabel?'<button id="advance-class"'+(canAdvance?'':' disabled')+' aria-label="'+advanceLabel+'" title="'+advanceLabel+'">'
   +'<span class="heading-action-icon" data-ui-icon="'+(atCap?'library':'arrow-up')+'" aria-hidden="true"></span>'
   +'<span class="heading-action-label">'+advanceLabel+'</span></button>':'';

@@ -269,6 +269,10 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     const initiativeFeatCounterIds=featRecoveryCounterIds(classFeats,'initiative');
     const evidence={advancement,characterSheet,characterStats,spellbook};
     const multiclassProfile=classGraph&&projectMulticlassProfile(classGraph,evidence,lookupSpellForAdvancement);
+    const confirmedRows=multiclassProfile?.classes.every(row=>row.confirmed===1&&row.classId);
+    const levelsMatch=confirmedRows&&multiclassProfile.classes.reduce((sum,row)=>sum+row.level,0)===characterSheet?.level;
+    const requiresLevelReview=confirmedRows&&!levelsMatch&&characterSheet&&!advancement&&
+      classGraph.classes.length>1&&!classGraph.subclasses?.length&&isEditableMulticlassBaseline(classGraph);
     const slotWarnings=multiclassProfile?multiclassSlotWarnings(evidence,classGraph):[];
     const spellSettings=multiclassProfile?projectClassSpellSettings(evidence,classGraph):null;
     const skillLevel=multiclassProfile?.entryTraining.length?characterSheet?.level:advancement?.level;
@@ -289,10 +293,9 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
       ...(initiateSpells.length?{initiateSpells}:{}),
       ...(maxima.length?{featCounterMaxima:maxima,...(featLimitWrites?{featLimitWritesEnabled:true}:{})}:{}),
       ...(proficiencyFeatCounterIds.length?{proficiencyFeatCounterIds}:{}),
-      ...(multiclassProfile?{multiclassClassLabel:multiclassProfile.classes.every(row=>row.confirmed===1&&row.classId)&&
-        multiclassProfile.classes.reduce((sum,row)=>sum+row.level,0)===characterSheet?.level
+      ...(multiclassProfile?{multiclassClassLabel:levelsMatch
         ?multiclassProfile.classes.map(row=>recognizedSheetClass(row.classId).name+' '+row.level).join(' / '):null,
-        multiclassProfile:{...multiclassProfile,...(slotWarnings.length?{slotWarnings}:{}),
+        multiclassProfile:{...multiclassProfile,...(requiresLevelReview?{requiresLevelReview:true}:{}),...(slotWarnings.length?{slotWarnings}:{}),
         ...(spellSettings.warnings.length?{spellWarnings:spellSettings.warnings}:{}),
         ...(spellSettings.preparation.length?{spellPreparation:spellSettings.preparation}:{}),
         ...(spellSettings.knowledge.length?{spellKnowledge:spellSettings.knowledge}:{}),

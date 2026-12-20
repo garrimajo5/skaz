@@ -1989,6 +1989,7 @@ test('a protected manual sheet confirms class levels, can correct an unrecorded 
  assert.deepEqual(initial.characterSheet,before.characterSheet);
  assert.deepEqual(initial.state,before.state);
  assert.equal(initial.multiclassProfile.firstClassKey,null);
+ assert.equal(initial.multiclassProfile.requiresLevelReview,undefined);
  assert.equal(initial.multiclassProfile.classes.find(row=>row.classId===null).level,null);
  assert.equal(view.multiclassPlan({characterId,expectedRevision:initial.revision,
   selection:{kind:'raise',classKey:'profile-wizard'}}).plan.reason,'class-levels-unconfirmed');
@@ -1996,6 +1997,7 @@ test('a protected manual sheet confirms class levels, can correct an unrecorded 
  assert.equal((await call({...unconfirmed,classes:[wizard,artificer]})).status,409);
 
  const mismatch=await (await call(confirm([wizard,{...artificer,level:4}]))).json();
+ assert.equal(mismatch.multiclassProfile.requiresLevelReview,true);
  assert.equal(mismatch.multiclassProfile.classes.find(row=>row.classId==='artificer').level,4);
  assert.equal(view.multiclassPlan({characterId,expectedRevision:mismatch.revision,
   selection:{kind:'raise',classKey:'profile-wizard'}}).plan.reason,'character-level-unconfirmed');
@@ -2007,6 +2009,7 @@ test('a protected manual sheet confirms class levels, can correct an unrecorded 
  sqliteFailure(db,false);
  const resolved=await (await call(correction)).json();
  assert.equal(resolved.characterSheet.className,raw);
+ assert.equal(resolved.multiclassProfile.requiresLevelReview,undefined);
  assert.deepEqual(resolved.characterSheet.saveProficiencies,['int','wis']);
  assert.equal(resolved.multiclassProfile.firstClassKey,'profile-wizard');
  const plan=view.multiclassPlan({characterId,expectedRevision:resolved.revision,
