@@ -2209,7 +2209,7 @@ function rememberToastFocus(event){
  }
 }
 $('#toast').addEventListener('focusin',rememberToastFocus);
-function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,dialogAction=null,resourceUndo=false,resourceProblem=false,queuedUndo=false}={}){
+function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,dialogAction=null,castUndoId=null,resourceUndo=false,resourceProblem=false,queuedUndo=false}={}){
  const notification=$('#toast'),dialog=$('#dialog');
  dismissBiographyConflict=null;
  clearTimeout(toastTimer);
@@ -2275,7 +2275,8 @@ function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialo
  if(page==='campaign')SkazCampaign.scheduleNotice();
  if(undo){
   const action=$('#undo');
-  if(resourceUndo&&resourceFocus&&notification.dataset.position==='top'){
+  const directCast=page==='play'&&!dialog.open&&castUndoId&&trigger?.dataset?.playCast===castUndoId;
+  if((directCast||resourceUndo&&resourceFocus)&&notification.dataset.position==='top'){
    let enteredFromResource=false,heldGroup;
    const releaseGroup=()=>{
     heldGroup?.removeAttribute('data-resource-undo-focus');
@@ -2286,7 +2287,7 @@ function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialo
    undoTabFocus=event=>{
     if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||dialog.open||
       version!==toastVersion||!sameScope())return;
-    const origin=trigger.isConnected&&!trigger.disabled?trigger:resourceTarget();
+    const origin=trigger.isConnected&&!trigger.disabled?trigger:directCast?null:resourceTarget();
     if(!origin)return;
     const active=document.activeElement;
     if(active===origin&&!event.shiftKey){
@@ -2317,8 +2318,8 @@ function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialo
    action.disabled=true;
    const result=undo();
    // Undo can bring back a numeric control that disappeared when the action settled.
-   if(resourceFocus&&target&&sameScope()){
-    if(!trigger.isConnected){
+   if((directCast||resourceFocus)&&target&&sameScope()){
+    if(resourceFocus&&!trigger.isConnected){
      const active=document.activeElement;
      const restored=resourceTarget();
      if(active===target||active===document.body)restored?.focus({preventScroll:true});
