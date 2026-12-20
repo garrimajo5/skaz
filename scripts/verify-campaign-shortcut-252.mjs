@@ -36,8 +36,11 @@ async function verifyFocus(page,theme){
  }
  const focus=()=>page.evaluate(()=>{
   const el=document.activeElement;
+  const r=el.getBoundingClientRect(),nav=el.closest('nav')?.getBoundingClientRect();
+  const visible=Boolean(nav&&r.left>=nav.left-1&&r.right<=nav.right+1&&r.top>=nav.top-1&&r.bottom<=nav.bottom+1
+   &&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)));
   return {tag:el.tagName,id:el.id,target:el.hasAttribute('data-campaign-people-shortcut')?'people':el.dataset.page??null,
-    nav:el.closest('.bottomnav')?'bottom':el.closest('.sidebar nav')?'side':null,visible:el.getClientRects().length>0};
+    nav:el.closest('.bottomnav')?'bottom':el.closest('.sidebar nav')?'side':null,visible};
  });
  const change=async(name,size,wanted)=>{
   await page.setViewportSize(size);
@@ -55,7 +58,12 @@ async function verifyFocus(page,theme){
  await change('bottom-to-people',sizes.wide,['side','people',true]);
  await button('.sidebar nav','library').focus();
  await change('library-to-bottom',sizes.phone,['bottom','library',true]);
+ await change('library-to-short-sidebar',{width:1000,height:600},['side','library',true]);
+ await change('library-in-wider-sidebar',{width:1320,height:600},['side','library',true]);
+ assert.deepEqual((await active(page)).current,['campaign']);
  await change('library-to-sidebar',sizes.wide,['side','library',true]);
+ await change('library-after-shortening',{width:1512,height:600},['side','library',true]);
+ await change('library-restored',sizes.wide,['side','library',true]);
  const query=page.locator('#campaign-query');
  await query.fill('Вымышленный архив');
  await query.press('Home');
@@ -80,7 +88,8 @@ async function verifyFocus(page,theme){
 }
 
 mkdirSync(output,{recursive:true});
-const browser=await chromium.launch({channel:'msedge'});
+const browser=await chromium.launch({channel:'msedge',
+ args:process.env.SKAZ_QA_LARGE_PHONE==='1'?['--blink-settings=minimumFontSize=24']:[]});
 const reports=[];
 try{
  for(const theme of themes){

@@ -973,6 +973,18 @@ function quickPanel(){
  ${cartomancerPanel()}${quickDragonbornBreath()}<div id="quick-resource-list" class="quick-resources" tabindex="0" role="region" aria-label="Ресурсы: нажми заполненную — потратить, пустую — вернуть">${resourceControls()}</div>
  <div id="play-quick-item-charges"></div>`;
 }
+// A breakpoint can restore focus with preventScroll. Move only the menu, not the sheet.
+function revealSidebarControl(nav,button){
+ if(!button||!nav.clientHeight||nav.scrollHeight<=nav.clientHeight||!button.getClientRects().length)return;
+ const top=nav.getBoundingClientRect().top+nav.clientTop;
+ const bottom=top+nav.clientHeight;
+ const item=button.getBoundingClientRect();
+ if(item.top<top)nav.scrollTop+=Math.floor(item.top-top);
+ else if(item.bottom>bottom)nav.scrollTop+=Math.ceil(item.bottom-bottom);
+}
+$('.sidebar nav')?.addEventListener('focusin',event=>{
+ revealSidebarControl(event.currentTarget,event.target.closest('button'));
+});
 $('.bottomnav')?.addEventListener('focusin',event=>{
  SkazUI.revealInlineControl(event.currentTarget,event.target.closest('button'));
 });
@@ -1338,6 +1350,7 @@ function syncWorkspaceNavigation(){
   if(nav&&button.getAttribute('aria-current')!==current){
    button.setAttribute('aria-current',current);
    if(selected&&compact)SkazUI.revealInlineControl(nav,button);
+   else if(selected)revealSidebarControl(nav,button);
   }
  });
 }
@@ -2773,7 +2786,15 @@ if(typeof ResizeObserver!=='undefined'){
  let content = null;
  let navWidth = 0;
  let navScrollWidth = 0;
+ const sidebarNav=$('.sidebar nav');
+ let sidebarHeight=0,sidebarContent=0;
  const measure = () => {
+  if(sidebarNav&&(sidebarNav.clientHeight!==sidebarHeight||sidebarNav.scrollHeight!==sidebarContent)){
+   sidebarHeight=sidebarNav.clientHeight;
+   sidebarContent=sidebarNav.scrollHeight;
+   const focus=document.activeElement;
+   revealSidebarControl(sidebarNav,sidebarNav.contains(focus)?focus.closest('button'):sidebarNav.querySelector('[aria-current="page"]'));
+  }
   if(nav && (nav.clientWidth !== navWidth || nav.scrollWidth !== navScrollWidth)){
    navWidth = nav.clientWidth;
    navScrollWidth = nav.scrollWidth;
@@ -2790,7 +2811,7 @@ if(typeof ResizeObserver!=='undefined'){
   scheduleWorkspaceNotice();
  };
  const observer = new ResizeObserver(measure);
- for(const element of [bar, nav]) if(element) observer.observe(element,{box:'border-box'});
+ for(const element of [bar, nav, sidebarNav]) if(element) observer.observe(element,{box:'border-box'});
  const contentObserver = new ResizeObserver(scheduleWorkspaceNotice);
  const observeWorkspace = () => {
   const nextContent = main?.querySelector('.workspace-content') || null;
