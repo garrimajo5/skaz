@@ -109,6 +109,72 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
  }finally{release?.();await page.close()}
 }
 
+// Lose the reply after the server accepted the spend. Undo belongs to the
+// same character even if the player has returned to an open draft on the sheet.
+async function checkSheetUndo([width,height,theme],route){
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+ page.setDefaultTimeout(7500);
+ const before=store.read(),ids=[];
+ const draft='На рассвете к реке.';
+ let release;
+ const gate=new Promise(done=>{release=done});
+ try{
+  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+  const navigate=dest=>page.locator(':is(.sidebar nav,.bottomnav) button[data-page='+dest+']:visible').click();
+  await page.goto(origin+'/#hero');
+  await ready(page);
+  await page.locator('#hero-jump-backstory').press('Enter');
+  await page.locator('#hero-bio-edit-backstory').press('Enter');
+  const input=page.locator('#hero-bio-input-backstory');
+  await input.fill(draft);
+  await navigate(route);
+  page.on('request',request=>{
+   if(request.url()===change)ids.push(request.postDataJSON().mutationId);
+  });
+  await page.route(change,async request=>{
+   const reply=await request.fetch();
+   await reply.dispose();
+   await gate;
+   if(!page.isClosed())await request.abort('failed');
+  },{times:1});
+  const spend=slot(page,route).locator('button').nth(2);
+  await Promise.all([page.waitForRequest(change),spend.press('Enter')]);
+  const undo=page.locator('#toast.show #undo');
+  await undo.waitFor();
+  await navigate('hero');
+  await page.locator('#hero-jump-backstory').press('Enter');
+  await input.focus();
+  await input.press('Control+End');
+  await input.press('Shift+ArrowLeft');
+  await frame(page);
+  const position=()=>input.evaluate(el=>[el.value,el.selectionStart,el.selectionEnd,el.selectionDirection,
+   document.activeElement===el,scrollY,document.querySelector('.hero-toolbar .profile-sections').scrollLeft]);
+  const original=await position();
+  assert.deepEqual(original.slice(0,5),[draft,draft.length-1,draft.length,'backward',true]);
+  if(route==='play')await undo.tap();
+  else await undo.press('Enter');
+  release();
+  await page.locator('#sync-status[data-state=problem]').waitFor();
+  await frame(page);
+  assert.deepEqual(await position(),original);
+  assert.equal(store.read().revision,before.revision+1);
+  assert.equal(store.read().characterSheet.counters[0].current,2);
+  await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+  await ready(page);await frame(page);
+  assert.deepEqual(await position(),original);
+  assert.equal(ids.length,3);
+  assert.ok(ids[0]&&ids[2]&&ids[0]===ids[1]&&ids[0]!==ids[2]);
+  await page.locator('#hero-bio-cancel-backstory').press('Enter');
+  await page.reload();await ready(page);
+  const end=store.read();
+  assert.equal(end.revision,before.revision+2);
+  assert.deepEqual(end.characterSheet.counters,before.characterSheet.counters);
+  assert.deepEqual(end.context,before.context);
+  assert.deepEqual(end.characterBiography,before.characterBiography);
+  console.log(width,height,route,'lost reply and sheet undo OK');
+ }finally{release();await page.unrouteAll({behavior:'wait'});await page.close()}
+}
+
 async function checkConflict(profile,route){
  const [width,height,theme]=profile;
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
@@ -180,6 +246,7 @@ try{
  for(const profile of profiles)for(const route of ['play','spells']){
   await check(profile,route);
   await check(profile,route,{switchRoute:true});
+  await checkSheetUndo(profile,route);
  }
  for(const profile of [...profiles,[540,300,'atlas'],[320,212,'coal']])for(const route of ['spells','play']){
   setSlot(3,4);
