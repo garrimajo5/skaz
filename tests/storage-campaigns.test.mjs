@@ -16,7 +16,7 @@ const sheetSource=await readFile(new URL('../client/character-sheet.js',import.m
 const advancementSource=await readFile(new URL('../client/class-advancement.js',import.meta.url),'utf8');
 const memory = () => { const values = new Map(); return { get length() { return values.size; }, key: index => [...values.keys()][index], getItem: key => values.get(key) || null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key), values }; };
 function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, withQueue=false) {
-  const handlers = {}, elements = new Map(), messages = [], messageOptions = [], archiveCalls = [], references = [], downloads = []; let dialog='', cancelDialog=null;
+  const handlers = {}, elements = new Map(), messages = [], messageOptions = [], undoActions = [], archiveCalls = [], references = [], downloads = []; let dialog='', cancelDialog=null;
   const get = id => { if (!elements.has(id)) elements.set(id, { value: '', dataset: {}, innerHTML: '', style: {}, classList:{toggle(){},remove(){}}, focus() {}, addEventListener(type,listener){this['on'+type]=listener;}, contains() { return false; }, setAttribute(name,value){this[name]=value;},getAttribute(name){return this[name]??null;},removeAttribute(name){delete this[name];} }); return elements.get(id); };
   const breathSelector='#sheet-breath-counter';
   const query=id=>{
@@ -45,13 +45,13 @@ function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, wi
     revealWorkspaceDialogControl() {},
     state: { ...structuredClone(seed), theme: 'polar' }, initial: { ...structuredClone(seed), theme: 'polar' },
     document: { querySelector:query, createElement:()=>({click(){downloads.push(this.download);}}), getElementById: id=>id==='inventory-view'&&!dialog.includes('id="inventory-view"')&&!get('inventory-page').innerHTML.includes('id="inventory-view"')?null:get(id), addEventListener: (key, handler) => handlers[key] = handler },
-    SkazArchive: { open: id => archiveCalls.push(id) }, SkazCatalog:{openReference:(...args)=>references.push(args)}, window: { innerHeight:800,addEventListener() {} }, $: query, $$: selector => selector === '[data-queued-undo]' ? [get('queued-undo-button')] : selector === '[data-resource-undo]' ? [get('resource-undo-button')] : selector === '[data-session-view]' ? [get('session-view-button')] : selector === '[data-select-character]' ? [get('character-choice')] : selector === '[data-inventory-read]' ? [get('inventory-read-button')] : selector === '[data-inventory-remove]' ? [get('inventory-remove-button')] : [], esc: String, render() {}, modal:openDialog, closeModal() {dialog='';cancelDialog=null;get('dialog').open=false;}, toast: (value,undo,options) => {messages.push(value);messageOptions.push(options);},
+    SkazArchive: { open: id => archiveCalls.push(id) }, SkazCatalog:{openReference:(...args)=>references.push(args)}, window: { innerHeight:800,addEventListener() {} }, $: query, $$: selector => selector === '[data-queued-undo]' ? [get('queued-undo-button')] : selector === '[data-resource-undo]' ? [get('resource-undo-button')] : selector === '[data-session-view]' ? [get('session-view-button')] : selector === '[data-select-character]' ? [get('character-choice')] : selector === '[data-inventory-read]' ? [get('inventory-read-button')] : selector === '[data-inventory-remove]' ? [get('inventory-remove-button')] : [], esc: String, render() {}, modal:openDialog, closeModal() {dialog='';cancelDialog=null;get('dialog').open=false;}, toast: (value,undo,options) => {messages.push(value);messageOptions.push(options);undoActions.push(undo);},
   });
   vm.runInContext(itemChargesSource,context);
   if(withQueue)vm.runInContext(queueSource,context);
   vm.runInContext(profileRulesSource,context);vm.runInContext(conditionsSource,context);vm.runInContext(sheetSource,context);
   vm.runInContext(uiSource,context);vm.runInContext(advancementSource,context);vm.runInContext(source, context);
-  return { api: vm.runInContext('SkazStorage', context), document:context.document, setRender:callback=>{context.render=callback;}, get, messages, messageOptions, archiveCalls, references, downloads, dialog:()=>dialog, cancelDialog:()=>cancelDialog?.(), enablePlay:()=>{context.SkazPlay={};}, setPage:value=>{context.page=value;}, setRouteVersion:value=>{context.routeVersion=value;}, pageHtml:()=>get('inventory-page').innerHTML,
+  return { api: vm.runInContext('SkazStorage', context), document:context.document, setRender:callback=>{context.render=callback;}, get, messages, messageOptions, undoActions, archiveCalls, references, downloads, dialog:()=>dialog, cancelDialog:()=>cancelDialog?.(), enablePlay:()=>{context.SkazPlay={};}, setPage:value=>{context.page=value;}, setRouteVersion:value=>{context.routeVersion=value;}, pageHtml:()=>get('inventory-page').innerHTML,
     click: (id,dataset={},disabled=false) => handlers.click({ target: { closest: () => ({ id,dataset,disabled,focus(){} }) } }),
     installArt:(art,cards)=>{context.SkazArt=art;context.SkazPersonalArtCards=cards;},
     installPlayPresentation:()=>vm.runInContext(playPresentationSource,context),
@@ -2722,6 +2722,33 @@ test('play inventory uses one addressed unit, leaves effects manual and rejects 
  let current=payload(0);const calls=[];const h=harness(memory(),memory(),async(url,options)=>{if(url==='/api/workspace')return response(current);if(url==='/api/inventory'&&!options.method)return response({...current,entries:[]});calls.push(JSON.parse(options.body));current=payload(1);return response(current);});await h.api.boot();
  const item={catalogId:'test:potion',quantity:2,entry:{item:{type:'potion'}}},key=h.api.snapshotKey();await h.api.spendInventoryOne(item,key);assert.equal(calls.length,1);assert.equal(calls[0].catalogId,'test:potion');assert.equal(calls[0].quantity,1);assert.equal(calls[0].characterId,'first-hero');assert.equal(h.state().hp,seed.hp);
  await assert.rejects(h.api.spendInventoryOne(item,key));await assert.rejects(h.api.spendInventoryOne({...item,entry:{item:{type:'armor'}}},h.api.snapshotKey()));assert.equal(calls.length,1);
+});
+
+test('quick potion undo addresses only the confirmed spend and expires on the next revision',async()=>{
+ const writes=[];
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(url==='/api/workspace')return response(payload(0));
+  if(url==='/api/inventory')return response({...payload(writes.length),entries:[]});
+  writes.push({url,body:JSON.parse(options.body)});
+  return response(payload(writes.length));
+ });
+ await h.api.boot();
+ const potion={catalogId:'test:potion',quantity:2,entry:{item:{type:'potion'}}};
+ await h.api.spendInventoryOne(potion,h.api.snapshotKey());
+ const first=h.undoActions.at(-1);
+ assert.equal(h.messageOptions.at(-1).spentItemId,potion.catalogId);
+ await h.api.spendInventoryOne({...potion,quantity:1},h.api.snapshotKey());
+ const last=h.undoActions.at(-1);
+ await first();
+ assert.equal(writes.length,2);
+ assert.match(h.messages.at(-1),/Игра изменилась/);
+ await last();
+ assert.equal(writes[2].url,'/api/inventory/undo');
+ assert.equal(writes[2].body.targetMutationId,writes[1].body.mutationId);
+ assert.equal(writes[2].body.expectedRevision,2);
+ assert.equal(writes[2].body.characterId,'first-hero');
+ await last();
+ assert.equal(writes.length,3);
 });
 
 test('play inventory data rejects mismatched revision instead of showing another snapshot',async()=>{

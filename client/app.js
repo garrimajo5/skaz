@@ -2276,7 +2276,7 @@ function castUndoOrigin(id,dialog){
  }
  return source?.isConnected&&!source.disabled&&source.dataset?.playCast===id?source:null;
 }
-function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,dialogAction=null,castUndoId=null,resourceUndo=false,resourceProblem=false,queuedUndo=false}={}){
+function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,dialogAction=null,castUndoId=null,spentItemId=null,resourceUndo=false,resourceProblem=false,queuedUndo=false}={}){
  const notification=$('#toast'),dialog=$('#dialog');
  dismissBiographyConflict=null;
  clearTimeout(toastTimer);
@@ -2290,6 +2290,10 @@ function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialo
  }else if(notification.parentElement===dialog)dialog.after(notification);
  const version=++toastVersion;
  const castOrigin=undo&&castUndoOrigin(castUndoId,dialog);
+ const spentOrigin=undo&&spentItemId&&page==='play'&&!dialog.open&&
+  (document.activeElement?.dataset?.playSpend===spentItemId||
+   document.activeElement?.matches?.('#play-consumables-title, #play-prepare-inventory'));
+ const quickOrigin=castOrigin||spentOrigin;
  const trigger=castOrigin||document.activeElement,openedRoute=routeVersion,openedContext=SkazStorage.contextKey();
  const magicSlots=resourceUndo&&page==='spells';
  const resourceFocus=!undo?null:magicSlots
@@ -2343,7 +2347,7 @@ function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialo
  if(page==='campaign')SkazCampaign.scheduleNotice();
  if(undo){
   const action=$('#undo');
-  if((castOrigin||resourceUndo&&resourceFocus)&&notification.dataset.position==='top'){
+  if((quickOrigin||resourceUndo&&resourceFocus)&&notification.dataset.position==='top'){
    let enteredFromResource=false,heldGroup;
    const releaseGroup=()=>{
     heldGroup?.removeAttribute('data-resource-undo-focus');
@@ -2354,7 +2358,7 @@ function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialo
    undoTabFocus=event=>{
     if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||dialog.open||
       version!==toastVersion||!sameScope())return;
-    const origin=trigger.isConnected&&!trigger.disabled?trigger:castOrigin?null:resourceTarget();
+    const origin=trigger.isConnected&&!trigger.disabled?trigger:quickOrigin?null:resourceTarget();
     if(!origin)return;
     const active=document.activeElement;
     if(active===origin&&!event.shiftKey){
@@ -2385,7 +2389,7 @@ function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialo
    action.disabled=true;
    const result=undo();
    // Undo can bring back a numeric control that disappeared when the action settled.
-   if((castOrigin||resourceFocus)&&target&&sameScope()){
+   if((quickOrigin||resourceFocus)&&target&&sameScope()){
     if(resourceFocus&&!trigger.isConnected){
      const active=document.activeElement;
      const restored=resourceTarget();
