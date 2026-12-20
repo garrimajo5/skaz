@@ -2,6 +2,10 @@
 .sidebar nav [data-campaign-people-shortcut] { display: none; }
 .workspace-summary { display: none; }
 html:has(body[data-workspace-shell="shared"]) { scrollbar-gutter: stable; }
+/* Chromium 94 supports a stable gutter but discards the whole :has() rule. */
+@supports not selector(html:has(body)) {
+ html { scrollbar-gutter: stable; }
+}
 .sidebar nav button .nav-play-label {
   width: auto;
   height: auto;
