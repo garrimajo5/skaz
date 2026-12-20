@@ -2800,6 +2800,17 @@ function revealHeroSectionButton(target){
  if(rail)SkazUI.revealInlineControl(rail,target,{includeOutline:true});
 }
 document.addEventListener('focusin',rememberWorkspaceResizeFocus);
+// A tap also generates mousedown → focus → mouseup. Moving the button
+// during that sequence can send the click to the surrounding section.
+let pressedBiographyControl=null;
+$('#main')?.addEventListener('mousedown',event=>{
+ pressedBiographyControl=event.button===0
+  ?event.target.closest?.('.hero-biography button, .hero-comparison summary'):null;
+},true);
+function clearBiographyPress(){pressedBiographyControl=null;}
+document.addEventListener('mouseup',clearBiographyPress,true);
+document.addEventListener('keydown',clearBiographyPress,true);
+window.addEventListener('blur',clearBiographyPress);
 $('#main')?.addEventListener('focusin',event=>{
  if(page!=='hero')return;
  const target=event.target;
@@ -2819,11 +2830,8 @@ $('#main')?.addEventListener('focusin',event=>{
    if(shift)window.scrollBy({top:Math.floor(shift),behavior:'instant'});
   }
   rememberHeroFocusView();
- }else if(target.matches?.('.hero-comparison summary')){
-  revealBelowHeroToolbar(target,true);
-  rememberHeroFocusView();
- }else if(target.matches?.('.hero-biography button')){
-  revealBelowHeroToolbar(target);
+ }else if(target.matches?.('.hero-comparison summary, .hero-biography button')){
+  if(target!==pressedBiographyControl)revealBelowHeroToolbar(target,true);
   rememberHeroFocusView();
  }
 });
