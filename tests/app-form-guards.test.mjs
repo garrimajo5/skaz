@@ -2578,6 +2578,39 @@ test('Magic undo follows the same counter through a replaced numeric control and
  assert.deepEqual(JSON.parse(result),[[[false,'empty'],[true,'undo'],[true,'empty'],[true,'undo']],true]);
 });
 
+test('revealing a resource only scrolls obscured active controls in quick access or the Magic tracker',()=>{
+ const result=harness({hash:'#play'}).run(`(()=>{
+  const scrolls=[];
+  page='play';
+  workspaceVerticalBounds=()=>({top:80,bottom:500});
+  revealBelowFixedCrest=()=>{};
+  let rect={top:120,bottom:164,left:70,right:114};
+  const strip={getBoundingClientRect:()=>({left:50,right:350})};
+  const target={
+   getClientRects:()=>[rect],getBoundingClientRect:()=>rect,closest:()=>strip,
+   scrollIntoView:options=>scrolls.push([rect.top,rect.left,options.block,options.inline]),
+  };
+  document.activeElement=target;
+  revealWorkspaceResource(target);
+  for(const [top,left] of [[79,70],[457,70],[120,49],[120,307]]){
+   rect={top,bottom:top+44,left,right:left+44};
+   revealWorkspaceResource(target);
+  }
+  document.activeElement=document.body;
+  revealWorkspaceResource(target);
+  document.activeElement=target;
+  page='spells';
+  revealWorkspaceResource(target);
+  target.matches=selector=>selector===magicTrackerSelector;
+  rect={top:490,bottom:534,left:70,right:114};
+  revealWorkspaceResource(target);
+  return JSON.stringify(scrolls);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[
+  [79,70,'center','nearest'],[457,70,'center','nearest'],
+  [120,49,'center','nearest'],[120,307,'center','nearest'],[490,70,'center','nearest'],
+ ]);
+});
 test('active resource undo is one Tab away only in its original game and route',()=>{
  const h=harness({hash:'#play'});
  const result=h.run(`
