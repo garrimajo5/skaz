@@ -73,9 +73,15 @@ async function checkConcurrentDraft(page,store,accept){
    await page.keyboard.press('Tab');
    assert.ok(await summary.evaluate(el=>el===document.activeElement));
    await page.keyboard.press('Enter');
-   assert.equal(await replace.isVisible(),true);
-   await page.keyboard.press('Tab');
-   assert.ok(await page.locator('#hero-bio-overwrite-goals').evaluate(el=>el===document.activeElement));
+   for(const target of [summary,replace]){
+    if(target===replace)await page.keyboard.press('Tab');
+    const previous=await target.elementHandle();
+    assert.ok(await target.evaluate(el=>el===document.activeElement));
+    await page.evaluate(()=>render());
+    assert.equal(await previous.evaluate(el=>el.isConnected),false);
+    assert.equal(await replace.isVisible(),true);
+    assert.ok(await target.evaluate(el=>el===document.activeElement),'comparison focus survives a full render');
+   }
    assert.deepEqual(await position(),original);
    assert.equal(store.read().revision,start.revision+i+1);
    assert.equal(store.read().characterBiography.goals,value);

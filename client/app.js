@@ -106,7 +106,7 @@ function biographySection(id,label){
   +(draft?.unsent?'<p class="small" role="status">Есть новые правки. Сохрани их отдельно.</p>':'')
   +(overwrite?'<div class="hero-comparison"><p tabindex="-1" id="hero-compare-'+id+'">Сохранённая версия</p>'
    +'<blockquote class="hero-biography-value">'+esc(value||'Поле очищено')+'</blockquote>'
-   +'<details><summary>Заменить моим текстом</summary>'
+   +'<details data-comparison-field="'+id+'"><summary id="hero-replace-'+id+'">Заменить моим текстом</summary>'
    +'<button type="button" id="hero-bio-overwrite-'+id+'" data-biography-action="overwrite" data-biography-field="'+id+'"'
    +(!allowed||pending?' disabled':'')+'>Подтвердить замену</button></details></div>':'')+'</section>';
 }
@@ -1239,6 +1239,13 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  const sectionScroll=sectionNav?.scrollLeft;
  const sectionTarget=sectionNav&&document.activeElement?.matches?.(heroSectionTarget)?document.activeElement:null;
  const targetTop=visibleSectionTop(sectionTarget);
+ const openComparisons=new Map();
+ if(sectionNav&&biographyDrafts.size){
+  for(const details of main.querySelectorAll('details[data-comparison-field][open]')){
+   const id=details.dataset.comparisonField;
+   openComparisons.set(id,biographyDrafts.get(id));
+  }
+ }
  const biographyField=page==='hero'&&document.activeElement?.matches?.('textarea[id^=hero-bio-input-]')?document.activeElement:null;
  if(biographyDrafts.size){
   biographyForScope();
@@ -1330,7 +1337,16 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   }
  }
  if(page==='hero'){
-  if(!retainedPreparation)biographyDrafts.forEach(restoreBiographyPosition);
+  if(!retainedPreparation){
+   biographyDrafts.forEach(restoreBiographyPosition);
+   // A new server value hides the comparison. Never expand a different draft.
+   for(const [id,draft] of openComparisons){
+    if(draft&&biographyDrafts.get(id)===draft&&draft.conflict===(SkazStorage.biography?.()?.[id]??'')){
+     const details=document.getElementById('hero-replace-'+id)?.closest('details');
+     if(details)details.open=true;
+    }
+   }
+  }
   const health=main.querySelector('#hero-hp-value'), value=state.hp+'/'+state.maxHp;
   if(health&&health.textContent!==value)health.textContent=value;
   if(biographyField&&!biographyField.isConnected&&mountedPreparation?.context===SkazStorage.contextKey()){
@@ -1362,7 +1378,9 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   }
  }
  if(sectionTarget&&!sectionTarget.isConnected&&document.activeElement===document.body){
-  const current=document.getElementById(sectionTarget.id);
+  const comparisonId=sectionTarget.closest?.('details[data-comparison-field]')?.dataset.comparisonField;
+  const current=document.getElementById(sectionTarget.id)||
+   (comparisonId&&document.getElementById('hero-bio-save-'+comparisonId));
   if(current&&!current.disabled&&main.contains(current)){
    current.focus({preventScroll:true});
    // A new warning can change the height above the selected section.
@@ -2803,6 +2821,7 @@ $('#main')?.addEventListener('focusin',event=>{
   rememberHeroFocusView();
  }else if(target.matches?.('.hero-comparison summary')){
   revealBelowHeroToolbar(target,true);
+  rememberHeroFocusView();
  }else if(target.matches?.('.hero-biography button')){
   revealBelowHeroToolbar(target);
   rememberHeroFocusView();
