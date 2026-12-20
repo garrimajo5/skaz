@@ -477,7 +477,7 @@ const SkazMulticlassAdvancement=(()=>{
        control.setAttribute('aria-invalid','true');
        control.setAttribute('aria-describedby',fieldNotice.id);
        control.focus({preventScroll:true});
-       control.scrollIntoView?.({block:'center'});
+       control.parentElement.scrollIntoView?.({block:'center'});
        return;
       }
       const classes=baseline.map(row=>({classId:row.classId,level:Number(row.level)}));

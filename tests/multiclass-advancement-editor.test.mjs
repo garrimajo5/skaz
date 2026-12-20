@@ -1049,7 +1049,10 @@ test('class intake moves focus to the edited row and clears only a removed start
  assert.equal(first.value,'');
  assert.equal(fields('Класс')[0],original);
  choose(bard,'artificer');
+ let scrolledWithHint=false;
+ bard.parentElement.scrollIntoView=()=>{scrolledWithHint=bard.parentElement.children.at(-1).id===bard.getAttribute('aria-describedby');};
  q.button('Подтвердить состав').onclick();
+ assert.ok(scrolledWithHint);
  assert.equal(owner.activeElement,bard);
  assert.equal(bard.getAttribute('aria-invalid'),'true');
  assert.match(bard.parentElement.children.at(-1).textContent,/Изобретатель уже указан/);
