@@ -2902,7 +2902,11 @@ function restoreWorkspaceResizeFocus(){
    if(!choice||choice.disabled||!choice.getClientRects().length)return;
    choice.focus({preventScroll:true});
   }
-  if(focus.view?.visible!==false)revealPlayDialogTrigger(choice);
+  if(focus.view?.visible!==false){
+   revealPlayDialogTrigger(choice);
+   revealAboveWorkspaceDock(choice);
+   revealBelowFixedCrest(choice);
+  }
   if(workspaceResizeFocus?.target===choice){
    workspaceResizeFocus.view=null;
    rememberPlayControlVisibility();
@@ -3002,8 +3006,17 @@ $('#main')?.addEventListener('scroll',event=>{
 $('#main')?.addEventListener('input',revealHeroEditorOnInput);
 $('#main')?.addEventListener('keyup',revealHeroEditorOnInput);
 document.addEventListener('focusout',clearWorkspaceResizeFocus);
+// Chromium 94 ignores @container. Measure the stable parent so async spell
+// list updates inherit the same layout before keyboard focus is restored.
+function syncCastLayout(column){
+ if(!column)return;
+ const width=column.getBoundingClientRect().width;
+ column.classList.toggle('cast-compact',width<=410);
+ column.classList.toggle('cast-short',width<350);
+}
 function syncPlayReadingOrder(){
  if(page!=='play')return;
+ if(typeof CSS!=='undefined'&&!CSS.supports?.('container-type: inline-size'))syncCastLayout($('#play-content'));
  const screen=$('#main > .play-screen');
  const actions=screen?.querySelector(':scope > .play-layout');
  const rail=screen?.querySelector(':scope > .play-combat-bar');
