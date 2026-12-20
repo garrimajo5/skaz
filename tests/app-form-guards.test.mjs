@@ -2611,6 +2611,36 @@ test('revealing a resource only scrolls obscured active controls in quick access
   [120,49,'center','nearest'],[120,307,'center','nearest'],[490,70,'center','nearest'],
  ]);
 });
+test('cast undo shortcut belongs only to the matching direct cast on its original route',()=>{
+ const result=harness({hash:'#play'}).run(`(()=>{
+  const undo=$('#undo');
+  undo.focus=()=>{document.activeElement=undo;};
+  const source={isConnected:true,dataset:{playCast:'arrow'}};
+  const tab=()=>{
+   let prevented=false;
+   undoTabFocus?.({preventDefault(){prevented=true;}});
+   return prevented&&document.activeElement===undo;
+  };
+  document.activeElement=source;
+  const show=id=>toast('Spell',()=>{},{castUndoId:id});
+  show('light');
+  const path=[tab()];
+  $('#dialog').open=true;
+  show('arrow');
+  $('#dialog').open=false;
+  path.push(tab());
+  show('arrow');
+  source.disabled=true;
+  path.push(tab());
+  source.disabled=false;
+  routeVersion++;
+  path.push(tab());
+  show('arrow');
+  path.push(tab());
+  return JSON.stringify(path);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[false,false,false,false,true]);
+});
 test('active resource undo is one Tab away only in its original game and route',()=>{
  const h=harness({hash:'#play'});
  const result=h.run(`

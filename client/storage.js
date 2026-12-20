@@ -178,7 +178,7 @@ const SkazStorage = (() => {
     const before=resourceQueue.snapshot,prepared=SkazCasting.prepare(before,catalogId,cost),receipt=SkazCasting.project(before,prepared).receipt;
     const command=resourceDelta({kind:'cast',catalogId,cost},1,key),generation=resourceGeneration,context=JSON.stringify(activeContext);
     const label=cost?.kind==='manual'?prepared.spell.name+' · записано без расхода':prepared.spell.name+(cost?' · потрачена ячейка '+cost.level+' круга':' · без ячейки')+(prepared.spell.concentration?' · концентрация'+(prepared.focusBefore.concentration?' сменила «'+prepared.focusBefore.concentration+'»':' активна'):'');
-    toast(label+' · в очереди',cost||prepared.spell.concentration?()=>{try{if(context!==JSON.stringify(activeContext)||generation!==resourceGeneration)throw Error('После сотворения были действия. Открой историю');resourceDelta({kind:'cast',operation:'restore',receipt},1,snapshotKey(),command.mutationId);toast('Сотворение отменено · в очереди');}catch(error){toast(error.message);}}:undefined);
+    toast(label+' · в очереди',cost||prepared.spell.concentration?()=>{try{if(context!==JSON.stringify(activeContext)||generation!==resourceGeneration)throw Error('После сотворения были действия. Открой историю');resourceDelta({kind:'cast',operation:'restore',receipt},1,snapshotKey(),command.mutationId);toast('Сотворение отменено · в очереди');}catch(error){toast(error.message);}}:undefined,{castUndoId:catalogId});
     return command;
   }
   function resourceDelta(resource,delta,key,targetMutationId){

@@ -90,6 +90,42 @@ try{
  await page.locator('#sync-status[data-state=ready]').waitFor();
  assert.deepEqual((await state()).slots,before.slots);
  console.log(mode||'normal','15 viewports, scroll, focus, third circle and undo passed');
+ const undo=page.locator('#toast.show #undo');
+ const hit=el=>{
+  const r=el.getBoundingClientRect();
+  return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+ };
+ for(const [width,height] of [[390,844],[820,1180],[1180,820],[1512,982],[568,320]]){
+  await page.setViewportSize({width,height});
+  await frame(page);
+  await cast.focus();
+  await cast.evaluate(el=>el.scrollIntoView({block:'center'}));
+  const write=nextWrite();
+  await page.keyboard.press('Enter');
+  assert.equal((await write).status(),200);
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  assert.deepEqual((await state()).slots,after.slots);
+  await page.keyboard.press('Tab');
+  assert.ok(await undo.evaluate(hit),'Tab reaches undo at '+width);
+  await page.setViewportSize({width:height,height:width});
+  await frame(page);await frame(page);
+  assert.ok(await undo.evaluate(hit),'Undo stays accessible at '+height);
+  if(width===390||width===1180){
+   await page.keyboard.press('Shift+Tab');
+   assert.ok(await cast.evaluate(hit),'Back to cast at '+height);
+   await page.keyboard.press('Tab');
+   assert.ok(await undo.evaluate(hit));
+  }
+  const revert=nextWrite();
+  await page.keyboard.press('Enter');
+  assert.equal((await revert).status(),200);
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  await frame(page);
+  assert.deepEqual((await state()).slots,before.slots);
+  assert.ok(await cast.evaluate(hit),'Undo returns to cast at '+height);
+  assert.equal(await picker.inputValue(),'3');
+ }
+ console.log(mode||'normal','5 keyboard casts, rotations and undo passed');
 }finally{
  await browser.close();
  if(fixture.server.listening)await fixture.stop();
