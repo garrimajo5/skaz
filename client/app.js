@@ -2120,6 +2120,46 @@ function revealCharacterTabsAtTop(){
   }
  });
 }
+// Prefer the space beside a title, then the space beside its actual lines.
+// This path is only used after the compact Undo icon has failed to fit.
+function spellUndoOffset(offset,controls,details,pickers,top,bottom){
+ const commands=controls.filter(rect=>!details.has(rect));
+ let visibleLines=[];
+ if(details.size){
+  const names=Array.from(details.values(),control=>control.querySelector('.play-spell-copy strong')).filter(Boolean);
+  const labelled=commands.concat(names.map(name=>name.getBoundingClientRect()));
+  const beside=offset(4,labelled)??offset(0,labelled);
+  if(beside!==undefined)return beside;
+  if(document.createRange){
+   const range=document.createRange();
+   const lines=names.flatMap(name=>{
+    range.selectNodeContents(name);
+    return Array.from(range.getClientRects());
+   });
+   const readable=commands.concat(lines);
+   const clear=offset(4,readable)??offset(0,readable);
+   if(clear!==undefined)return clear;
+   visibleLines=lines.filter(rect=>rect.top>=top&&rect.bottom<=bottom);
+  }
+ }
+ // At very low heights a 44px icon may be taller than the gap between
+ // text and picker. Keep the centre clear and use the smallest inset.
+ const fit=obstacles=>{
+  const edge=offset(0,obstacles);
+  if(edge!==undefined||!pickers.size)return edge;
+  for(let inset=1;inset<=10;inset++){
+   const reduced=obstacles.map(rect=>pickers.has(rect)
+    ?{left:rect.left,right:rect.right,top:rect.top+inset,bottom:rect.bottom-inset}:rect);
+   const shift=offset(0,reduced);
+   if(shift!==undefined)return shift;
+  }
+ };
+ if(visibleLines.length){
+  const clear=fit(commands.concat(visibleLines));
+  if(clear!==undefined)return clear;
+ }
+ return fit(commands);
+}
 function positionWorkspaceNotice(campaign=false){
  const message=$('#toast');
  resetWorkspaceNoticeLayout(message);
@@ -2132,7 +2172,7 @@ function positionWorkspaceNotice(campaign=false){
  const headingControls=topUndo?'.play-heading h1, .play-heading button, ':'';
  const pageControls=campaign?campaignNoticeControls:workspaceNoticeControls[page];
  const chargeFocused=page==='play'&&document.activeElement?.dataset?.playCharges;
- const itemDetails=[],spellDetails=new Map(),sheetHeadings=[],menuBounds=[];
+ const itemDetails=[],spellDetails=new Map(),pickers=new Set(),sheetHeadings=[],menuBounds=[];
  const controls=$$(headingControls+'.sidebar, #session-menu-trigger, #session-menu[open] .session-menu-panel, #workspace-health, #workspace-wallet, .play-hero-link, '+pageControls).flatMap(control=>{
   if(control.matches?.('details:not([open]) > :not(summary), details:not([open]) > :not(summary) *'))return [];
   const rect=control.getBoundingClientRect();
@@ -2141,7 +2181,10 @@ function positionWorkspaceNotice(campaign=false){
   if(control.matches?.('.sidebar, #session-menu-trigger, .session-menu-panel'))menuBounds.push(rect);
   if(page==='hero'&&control.matches?.('.hero-biography h2'))sheetHeadings.push(rect);
   if(chargeFocused&&control.matches?.('[data-play-read="item"]'))itemDetails.push(rect);
-  if(page==='play'&&control!==document.activeElement&&control.matches?.('[data-play-read="spell"]'))spellDetails.set(rect,control);
+  if(page==='play'){
+   if(control!==document.activeElement&&control.matches?.('[data-play-read="spell"]'))spellDetails.set(rect,control);
+   if(control.matches?.('[data-play-cast-select]'))pickers.add(rect);
+  }
   return [rect];
  });
  const left=viewport?.offsetLeft??0,right=left+(viewport?.width??window.innerWidth);
@@ -2173,13 +2216,8 @@ function positionWorkspaceNotice(campaign=false){
     shift=offset();
     if(shift===undefined&&page==='play')shift=offset(0);
    }
-   // On a dense spell list keep the picker and spend controls clear, even
-   // if the icon must cover part of an unfocused description button.
-   if(shift===undefined&&spellDetails.size){
-    const commands=controls.filter(rect=>!spellDetails.has(rect));
-    const names=Array.from(spellDetails.values(),control=>control.querySelector('.play-spell-copy strong')?.getBoundingClientRect()).filter(Boolean);
-    const labelled=commands.concat(names);
-    shift=offset(4,labelled)??offset(0,labelled)??offset(0,commands);
+   if(shift===undefined&&(spellDetails.size||pickers.size)){
+    shift=spellUndoOffset(offset,controls,spellDetails,pickers,top,bottom);
    }
    if(shift===undefined&&page==='play'&&document.activeElement?.matches?.('[data-play-read="spell"]')){
     // In an extremely short viewport only clipped rows may have room left.
