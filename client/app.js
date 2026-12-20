@@ -1893,6 +1893,12 @@ function revealCharacterTabsAtTop(){
   if(document.activeElement?.matches?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])'))return;
   // Toolbar focus has its own resize handler that respects scrolling away.
   if(document.activeElement?.matches?.('.hero-toolbar button'))return;
+  // A resize can put the focused status control under the dock. Revealing the
+  // section row instead would scroll the same control above the viewport.
+  if(document.activeElement?.matches?.('#workspace-hero-link, #workspace-health, #workspace-wallet')){
+   revealAboveWorkspaceDock(document.activeElement);
+   return;
+  }
   revealAboveWorkspaceDock($('#main .profile-sections'));
   // Opening the sheet from the name link can scroll its focused heading out of view.
   const heading=document.activeElement;
