@@ -21,13 +21,13 @@ const hit=el=>{
 const ready=page=>page.locator('#sync-status[data-state=ready]').waitFor();
 const slot=(page,route)=>page.locator((route==='play'?'#quick-resource-list':'#magic-slot-balances')+' [data-resource-key="qa-slot-one"]');
 
-function setSlot(current,max){
+function setSlot(current,max,preceding=[]){
  const {context,revision}=store.read();
  store.saveCharacterSheet({mutationId:randomUUID(),expectedRevision:revision,characterId:context.characterId,
   sheet:{ruleset:'5e-2014',ancestry:'',className:'Тестовый волшебник',subclass:'',level:5,
-   counters:[{id:'qa-slot-one',name:'Ячейки 1 круга',current,max}]}});
+   counters:[...preceding,{id:'qa-slot-one',name:'Ячейки 1 круга',current,max}]}});
 }
-async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false}={}){
+async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false,rotation=null}={}){
  const [width,height,theme]=profile;
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(5000);
@@ -38,8 +38,11 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   await page.goto(origin+'/#'+route);
   await ready(page);
   const group=slot(page,route);
-  const button=group.locator('button').nth(empty?0:2);
+  const counter=before.characterSheet.counters.find(c=>c.id==='qa-slot-one');
+  const numeric=counter.current>counter.max;
+  const button=group.locator('button').nth(numeric?0:2);
   await button.focus();
+  if(numeric&&rotation)await button.evaluate(b=>b.scrollIntoView({block:'center',inline:'center'}));
   await frame(page);
   assert.ok(await button.evaluate(hit),'initial focus');
   const gate=new Promise(done=>{release=done});
@@ -59,6 +62,11 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
    await page.keyboard.press('Tab');
    assert.ok(await undo.evaluate(hit),'undo during pending write');
   }
+  if(rotation){
+   await page.setViewportSize({width:height,height:width});
+   await frame(page);await frame(page);
+   assert.ok(await undo.evaluate(hit),'floating undo is reachable after rotation');
+  }
   const focused=await page.locator(':focus').elementHandle();
   release();
   await ready(page);
@@ -67,7 +75,7 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   if(switchRoute){
    await page.keyboard.press('Tab');
    assert.ok(await slot(page,next).locator('button').nth(3).evaluate(hit),'old shortcut retired');
-  }else{
+  }else if(rotation!=='direct'){
    await page.keyboard.press('Shift+Tab');
    const source=empty?group.locator('.tracker-empty'):button;
    assert.ok(await source.evaluate(hit),'return to same slot');
@@ -105,7 +113,7 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   assert.equal(end.revision,before.revision+2);
   assert.deepEqual(end.context,before.context);
   assert.deepEqual(end.characterSheet.counters,before.characterSheet.counters);
-  console.log(width,height,theme,route,empty?'manual 1/0':switchRoute?'switch':menuOpen?'menu':'keyboard','OK');
+  console.log(width,height,theme,route,counter.current+'/'+counter.max,rotation??(empty?'manual 1/0':switchRoute?'switch':menuOpen?'menu':'keyboard'),'OK');
  }finally{release?.();await page.close()}
 }
 
@@ -247,6 +255,8 @@ try{
   await check(profile,route);
   await check(profile,route,{switchRoute:true});
   await checkSheetUndo(profile,route);
+  await check(profile,route,{rotation:'shift-tab'});
+  await check(profile,route,{rotation:'direct'});
  }
  for(const profile of [...profiles,[540,300,'atlas'],[320,212,'coal']])for(const route of ['spells','play']){
   setSlot(3,4);
@@ -255,6 +265,15 @@ try{
  for(const profile of [profiles[0],[320,212,'coal']]){
   setSlot(3,4);
   for(const route of ['play','spells'])await check(profile,route,{menuOpen:true});
+ }
+ // A manual excess switches from a numeric control to marks or an empty
+ // label after confirmation. Undo must find the rebuilt button by counter ID.
+ const preceding=Array.from({length:8},(_,i)=>({id:'qa-flame-'+i,name:'Огни '+(i+1),current:3,max:6}));
+ for(const max of [7,0]){
+  setSlot(max+1,max,preceding);
+  for(const profile of profiles)for(const rotation of ['direct','shift-tab']){
+   await check(profile,'play',{empty:max===0,rotation});
+  }
  }
  setSlot(1,0);
  for(const profile of [...profiles,[320,212,'coal']])await check(profile,'spells',{empty:true});

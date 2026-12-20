@@ -1245,10 +1245,11 @@ function quickResourceTarget(quick,position){
  const enabled=replacement&&!replacement.disabled?replacement:buttons.find(button=>!button.disabled);
  if(enabled)return enabled;
  if(quick.id==='magic-slot-balances'&&SkazStorage.resourceConflictInContext?.())return $('#session-menu-trigger');
- if(quick.id==='magic-slot-balances'&&!buttons.length){
+ if(!buttons.length){
   // Spending a manual 1/0 removes both buttons until undo restores the extra use.
   const group=[...quick.querySelectorAll('[data-resource-key]')].find(node=>node.dataset.resourceKey===id);
-  return group?.querySelector('.tracker-empty');
+  const empty=group?.querySelector('.tracker-empty');
+  if(empty||quick.id==='magic-slot-balances')return empty;
  }
  return quick.querySelector('.quick-resources');
 }
@@ -2062,6 +2063,16 @@ function revealAboveWorkspaceDock(target,stickyBottom=0){
  const shift=Math.ceil(bounds.bottom-bottom+focusMargin);
  if(shift>0&&bounds.height+2*focusMargin<=bottom-Math.max(top,stickyBottom))window.scrollBy({top:shift,behavior:'instant'});
 }
+function revealPlayResource(target){
+ if(page!=='play'||!target?.getClientRects?.().length||document.activeElement!==target)return;
+ const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
+ const rect=target.getBoundingClientRect();
+ const strip=target.closest('.quick-resources')?.getBoundingClientRect();
+ if(rect.top<top||rect.bottom>bottom||strip&&(rect.left<strip.left||rect.right>strip.right)){
+  target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+ }
+ revealBelowFixedCrest(target);
+}
 function revealQuickControl(control){
  if(!control?.getClientRects().length)return;
  control.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
@@ -2287,7 +2298,10 @@ function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialo
      // Continue normal tab order from the original resource after the floating action.
      enteredFromResource=false;
      origin.focus({preventScroll:true});
-     if(event.shiftKey&&document.activeElement===origin)event.preventDefault();
+     if(event.shiftKey&&document.activeElement===origin){
+      event.preventDefault();
+      revealPlayResource(origin);
+     }
     }
    };
   }
@@ -2295,15 +2309,19 @@ function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialo
    if(used||version!==toastVersion)return;
    used=true;
    clearTimeout(toastTimer);
-   const target=hide();
+   let target=hide();
    closeSessionMenuForAction();
    action.disabled=true;
    const result=undo();
    // Undo can bring back a numeric control that disappeared when the action settled.
-   if(resourceFocus&&target&&!trigger.isConnected&&sameScope()&&
-    (document.activeElement===target||document.activeElement===document.body)){
-    const restored=resourceTarget();
-    if(restored!==document.activeElement)restored?.focus({preventScroll:true});
+   if(resourceFocus&&target&&sameScope()){
+    if(!trigger.isConnected){
+     const active=document.activeElement;
+     const restored=resourceTarget();
+     if(active===target||active===document.body)restored?.focus({preventScroll:true});
+     target=restored;
+    }
+    revealPlayResource(target);
    }
    return result;
   };
@@ -2889,15 +2907,7 @@ function restoreWorkspaceResizeFocus(){
  }
  if(target.getClientRects().length){
   if(resource&&page==='play'&&document.activeElement===target){
-   if(focus.view?.visible){
-    const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
-    const rect=target.getBoundingClientRect();
-    const strip=target.closest('.quick-resources')?.getBoundingClientRect();
-    if(rect.top<top||rect.bottom>bottom||strip&&(rect.left<strip.left||rect.right>strip.right)){
-     target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
-    }
-    revealBelowFixedCrest(target);
-   }
+   if(focus.view?.visible)revealPlayResource(target);
    focus.view=null;
    rememberPlayControlVisibility();
   }
