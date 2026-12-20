@@ -137,7 +137,8 @@ function visibleBiographyAnchor(main,field){
   const anchor={id:block.id,top:rect.top};
   if(field&&block.contains(field))return anchor;
   if(!editor&&block.querySelector('textarea'))editor=anchor;
-  if(!first&&rect.top>=top)first=anchor;
+  // Midway through a long passage the block itself may fill the viewport.
+  if(!first&&(rect.top>=top||rect.bottom>=bottom))first=anchor;
  }
  return editor||first;
 }

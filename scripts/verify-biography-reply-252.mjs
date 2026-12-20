@@ -136,6 +136,26 @@ async function checkReadingPosition(page,store){
   await compare.press('Enter');
   assert.equal(await page.locator('#hero-block-backstory blockquote').textContent(),'Другая версия');
   assert.equal(store.read().revision,initial+2);
+  // Read midway through a section taller than the available space, with no
+  // visible heading or editor to anchor the player during another refresh.
+  const allies=page.locator('#hero-block-allies');
+  await page.locator('#hero-jump-allies').press('Enter');
+  await allies.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  const top=()=>allies.evaluate(el=>el.getBoundingClientRect().top);
+  const reading=await top();
+  assert.ok(reading<0);
+  await page.locator('#session-menu-trigger').press('Enter');
+  await other.locator('#hero-bio-edit-appearance').press('Enter');
+  await other.locator('#hero-bio-input-appearance').fill('Длинное описание.\n'.repeat(42));
+  await other.locator('#hero-bio-save-appearance').press('Enter');
+  await other.locator('#hero-bio-edit-appearance').waitFor();
+  await page.locator('#sync-check').press('Enter');
+  await page.locator('#sync-refresh').press('Enter');
+  await page.locator(ready).waitFor();
+  await page.keyboard.press('Escape');
+  assert.ok(Math.abs(await top()-reading)<=1,'The same paragraph stays visible');
+  assert.equal(await input.inputValue(),'Мост через реку');
+  assert.equal(store.read().revision,initial+3);
  }finally{await other.close();}
 }
 
