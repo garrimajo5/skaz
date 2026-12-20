@@ -433,6 +433,27 @@ test('short sheet entry moves only a clipped title focus into the command row',(
  assert.deepEqual(JSON.parse(result),[true,'nearest']);
 });
 
+test('short landscape prioritizes a focused status control over section shortcuts',()=>{
+ const h=harness({hash:'#hero',matchMedia:()=>({matches:true,addEventListener(){}})});
+ const result=h.run(`
+  const frames=[],moves=[];
+  requestAnimationFrame=fn=>frames.push(fn);
+  window.scrollY=0;
+  window.innerHeight=212;
+  window.scrollBy=({top})=>moves.push(top);
+  const bounds=top=>({top,bottom:top+44,height:44});
+  document.querySelector=s=>s==='.bottomnav'?{getBoundingClientRect:()=>bounds(148)}:
+   s==='#main .profile-sections'?{getBoundingClientRect:()=>bounds(350)}:null;
+  for(const [id,top] of [['workspace-hero-link',70],['workspace-health',130],['workspace-wallet',250]]){
+   document.activeElement={matches:s=>s.includes('#'+id),getBoundingClientRect:()=>bounds(top)};
+   revealCharacterTabsAtTop();
+   while(frames.length)frames.shift()();
+  }
+  JSON.stringify(moves);
+ `);
+ assert.deepEqual(JSON.parse(result),[30,150]);
+});
+
 test('short landscape reveals obscured character tabs only from the page top',()=>{
  const h=harness({matchMedia:()=>({matches:true,addEventListener(){}})});
  const result=h.run(`

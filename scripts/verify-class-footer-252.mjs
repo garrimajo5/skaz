@@ -74,6 +74,19 @@ try{
   assert.ok(await next.evaluate(hit));
   assert.equal(await page.evaluate(()=>scrollY),offset,'Tab should not move the open sheet');
  }
+ // Resizing from the top must keep the focused status control above the bottom dock.
+ for(const id of ['workspace-hero-link','workspace-health','workspace-wallet']){
+  await page.setViewportSize({width:1180,height:820});
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  const control=page.locator('#'+id);
+  await control.focus();
+  await frame();
+  assert.ok(await control.evaluate(hit),id+' before resize');
+  await page.setViewportSize({width:320,height:212});
+  await frame();await frame();
+  assert.ok(await control.evaluate(el=>el===document.activeElement),id+' focus after resize');
+  assert.ok(await control.evaluate(hit),id+' visible after resize');
+ }
  await page.setViewportSize(original);
  await page.goto('http://127.0.0.1:4337/#hero');
  await frame();
