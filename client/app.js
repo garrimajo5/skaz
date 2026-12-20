@@ -1894,6 +1894,14 @@ function revealCharacterTabsAtTop(){
   // Toolbar focus has its own resize handler that respects scrolling away.
   if(document.activeElement?.matches?.('.hero-toolbar button'))return;
   revealAboveWorkspaceDock($('#main .profile-sections'));
+  // Opening the sheet from the name link can scroll its focused heading out of view.
+  const heading=document.activeElement;
+  if(page==='hero'&&heading?.matches?.('#main .play-heading h1')&&heading.getBoundingClientRect().top<0){
+   const first=document.getElementById('hero-jump-stats');
+   first?.focus({preventScroll:true});
+   // Respect the same scroll padding as the next Tab in this row.
+   first?.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+  }
  });
 }
 function positionWorkspaceNotice(campaign=false){
