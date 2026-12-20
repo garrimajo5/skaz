@@ -224,6 +224,62 @@ try{
   assert.deepEqual(reverted.slots,active.slots);
  }
  console.log(mode||'normal','12 concentration cancellations, clearances, switches and undos passed');
+ // A small scroll can move a row into the only free area for Undo.
+ for(const [width,height] of [[320,212],[320,240],[320,568],[390,844],[700,212]]){
+  await page.setViewportSize({width,height});
+  await frame(page);
+  await focusControl(invisibility);
+  await page.keyboard.press('Enter');
+  await submit.waitFor();
+  await focusControl(submit);
+  await writeFocused();
+  await undo.waitFor();
+  const base=await page.evaluate(()=>scrollY);
+  const outcomes=await page.evaluate(async start=>{
+   const errors=[];
+   const frame=()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok)));
+   const measure=()=>{
+    const button=document.getElementById('undo');
+    const bar=document.querySelector('.bottomnav').getBoundingClientRect();
+    const bottom=bar.height?bar.top:innerHeight;
+    const notice=document.querySelector('#toast').getBoundingClientRect();
+    const overlaps=r=>r.left<notice.right&&r.right>notice.left&&r.bottom>notice.top&&r.top<notice.bottom;
+    const hit=el=>{
+     const r=el.getBoundingClientRect();
+     return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    };
+    if(!button||!hit(button))return 'Undo';
+    for(const el of document.querySelectorAll('.play-actions :is([data-play-cast],[data-play-cast-select],[data-play-cast-level],.play-spell-copy strong), #session-menu-trigger')){
+     const r=el.getBoundingClientRect();
+     if(!r.width||!overlaps(r))continue;
+     if(el.tagName==='STRONG'){
+      if(r.top<0||r.bottom>bottom)continue;
+      const range=document.createRange();
+      range.selectNodeContents(el);
+      if(Array.from(range.getClientRects()).some(overlaps))return 'title';
+     }else if(el.tagName==='SELECT'){
+      if(r.top+10<notice.bottom&&r.bottom-10>notice.top)return 'picker';
+     }else return 'command';
+    }
+   };
+   for(const dy of [-120,-100,-80,-70,-60,-50,-40,-30,-20,-10,0,4,6,8,10,12,14,16,18,20,30,40,50,80,110,140,180]){
+    window.scrollTo(0,start+dy);
+    await frame();
+    const reason=measure();
+    if(reason)errors.push([dy,reason]);
+   }
+   return errors;
+  },base);
+  assert.deepEqual(outcomes,[],width+'×'+height+' scrolling');
+  const reply=nextWrite();
+  await undo.tap();
+  assert.equal((await reply).status(),200);
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  const reverted=await state();
+  assert.equal(reverted.concentration,active.concentration);
+  assert.deepEqual(reverted.slots,active.slots);
+ }
+ console.log(mode||'normal','135 scroll positions and 5 touch undos passed');
 }finally{
  await browser.close();
  if(fixture.server.listening)await fixture.stop();

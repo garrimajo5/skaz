@@ -2520,6 +2520,34 @@ test('undo that cannot fit above the midpoint also avoids controls below it',()=
  assert.equal(shift,'translate(0px, 266px)');
 });
 
+test('spell undo fits beside text before allowing overlap and only borrows the minimum picker edge',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`(()=>{
+  const name={getBoundingClientRect:()=>({left:0,right:300})};
+  const line={left:0,right:196};
+  document.createRange=()=>({
+   selectNodeContents(target){if(target!==name)throw Error('wrong title');},
+   getClientRects:()=>[line],
+  });
+  const row={},details=new Map([[row,{querySelector:()=>name}]]);
+  const beside=spellUndoOffset((gap,rects)=>rects.includes(line)?[196+gap,0]:undefined,[row],details,new Set(),0,180);
+  const picker={left:40,right:110,top:39,bottom:83},command={left:114,right:286,top:0,bottom:100};
+  const fit=(gap,rects)=>rects.includes(command)&&rects[0].top>=44?[55,rects[0].bottom]:undefined;
+  const minimum=spellUndoOffset(fit,[picker,command],new Map(),new Set([picker]),0,180);
+  const blocked=spellUndoOffset(fit,[picker,command],new Map(),new Set(),0,180);
+  Object.assign(line,{left:56,right:222.7,top:2.9,bottom:31.9});
+  Object.assign(picker,{left:37.8,right:110.3,top:73.5,bottom:117.5});
+  Object.assign(command,{left:114.3,right:284,top:43.9,bottom:147.1});
+  const crest={left:8,right:52,top:8,bottom:52};
+  const place=(gap,rects)=>SkazUI.noticeClearance({left:125.5,right:177.5,top:8,bottom:52},
+   {left:0,right:303,top:0,bottom:147},rects,gap);
+  const [dx,dy]=spellUndoOffset(place,[row,crest,picker,command],details,new Set([picker]),0,147);
+  const right=177.5+dx,top=8+dy;
+  return JSON.stringify([beside,minimum,blocked,right<=command.left,top>=line.bottom,top+44<=picker.top+3]);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[[200,0],[55,78],null,true,true,true]);
+});
+
 test('tight cast undo can use the edge of an unfocused read button but preserves its name and active focus',()=>{
  const h=harness({hash:'#play'});
  const result=h.run(`(()=>{
