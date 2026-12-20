@@ -134,13 +134,22 @@ function visibleBiographyAnchor(main,field){
  for(const block of main.querySelectorAll('.hero-biography-block[id]')){
   const rect=block.getBoundingClientRect();
   if(rect.bottom<=top||rect.top>=bottom)continue;
-  const anchor={id:block.id,top:rect.top};
+  const anchor={id:block.id,top:rect.top,height:rect.height};
   if(field&&block.contains(field))return anchor;
   if(!editor&&block.querySelector('textarea'))editor=anchor;
-  // Midway through a long passage the block itself may fill the viewport.
-  if(!first&&(rect.top>=top||rect.bottom>=bottom))first=anchor;
+  // A long passage may occupy most of the screen even when the next
+  // heading peeks out below it. Keep the passage, not that next heading.
+  const reading=rect.bottom>=(top+bottom)/2&&block.querySelector('p.hero-biography-value');
+  if(!first&&(rect.top>=top||rect.bottom>=bottom||reading))first=anchor;
  }
  return editor||first;
+}
+function restoreBiographyAnchor(block,anchor){
+ const height=block.getBoundingClientRect().height;
+ const edge=$('#main .hero-toolbar').getBoundingClientRect().bottom;
+ // The same passage can be shortened elsewhere. Do not return above its end.
+ const lost=height<anchor.height&&anchor.top+height<=edge+4;
+ restoreSectionTop(block,lost?edge+4:anchor.top);
 }
 function visibleSectionTop(element){
  const rect=element?.getBoundingClientRect();
@@ -1421,7 +1430,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  }
  if(readingAnchor){
   const block=document.getElementById(readingAnchor.id);
-  if(block)restoreSectionTop(block,readingAnchor.top);
+  if(block)restoreBiographyAnchor(block,readingAnchor);
  }
  if(sectionTarget&&!sectionTarget.isConnected&&document.activeElement===document.body){
   const comparisonId=sectionTarget.closest?.('details[data-comparison-field]')?.dataset.comparisonField;
@@ -1537,7 +1546,8 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDest
   const focus=document.activeElement;
   const target=focus?.closest?.('[data-campaign-entry]') ? focus : null;
   if(page==='play')SkazPlay.captureFocus();
-  campaignReturn={page,context:SkazStorage.contextKey(),scroll:window.scrollY,resourceScroll,target,focusId:focus?.id};
+  campaignReturn={page,context:SkazStorage.contextKey(),scroll:window.scrollY,resourceScroll,target,focusId:focus?.id,
+   sheet:page==='hero'?captureSheetReturn():null};
  }else if(page==='campaign' && p!=='campaign') SkazCampaign.unmount();
  if(p!=='library')summonCatalogReturn=null;
  else if(returnToSummons)summonCatalogReturn={context:SkazStorage.contextKey(),resume:returnToSummons};
@@ -1566,6 +1576,63 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDest
  }
  if(p==='campaign'&&!campaignSection)document.getElementById('campaign-title')?.focus({preventScroll:true});
 }
+// The sheet is unmounted in Campaign. Keep an offset into the visible text,
+// never a second copy of the biography or a live Range into the old sheet.
+function capturePassage(block){
+ const text=block.querySelector('p.hero-biography-value');
+ if(!text?.firstChild)return null;
+ const rect=text.getBoundingClientRect();
+ const top=$('#main .hero-toolbar').getBoundingClientRect().bottom;
+ if(rect.top>=top)return null;
+ const x=rect.left+2,y=top+12;
+ if(y>=rect.bottom||y>=workspaceVerticalBounds(window.visualViewport).bottom)return null;
+ const caret=document.caretPositionFromPoint?.(x,y);
+ if(caret?.offsetNode===text.firstChild)return caret.offset;
+ const range=document.caretRangeFromPoint?.(x,y);
+ return range?.startContainer===text.firstChild?range.startOffset:null;
+}
+function passageOffset(block,offset){
+ const node=block.querySelector('p.hero-biography-value')?.firstChild;
+ if(!node||offset==null||offset>=node.length)return null;
+ const range=document.createRange();
+ range.setStart(node,offset);
+ range.setEnd(node,offset+1);
+ const rect=range.getBoundingClientRect();
+ return rect.height?rect.top-block.getBoundingClientRect().top:null;
+}
+function captureSheetReturn(){
+ const main=$('#main'),rail=main.querySelector('.hero-toolbar .profile-sections');
+ if(!rail)return null;
+ const anchor=window.scrollY>0?visibleBiographyAnchor(main,null):null;
+ const block=anchor&&document.getElementById(anchor.id);
+ return {scrollLeft:rail.scrollLeft,anchor,jumpId:block&&visibleHeroJump(block)?.id,
+  passage:block&&capturePassage(block),width:window.innerWidth,height:window.innerHeight};
+}
+function restoreSheetReturn(saved){
+ const rail=$('#main .hero-toolbar .profile-sections');
+ if(!rail||!saved)return;
+ rail.scrollLeft=saved.scrollLeft;
+ if(!saved.anchor)return;
+ const block=document.getElementById(saved.anchor.id);
+ if(!block)return;
+ if(saved.jumpId)revealHeroSectionButton(document.getElementById(saved.jumpId));
+ if(saved.width===window.innerWidth&&saved.height===window.innerHeight){
+  restoreBiographyAnchor(block,saved.anchor);
+  return;
+ }
+ // A rotation can put the previous reading position below the navigation.
+ const start=$('#main .hero-toolbar').getBoundingClientRect().bottom;
+ const end=workspaceVerticalBounds(window.visualViewport).bottom;
+ const height=block.getBoundingClientRect().height;
+ const field=block.querySelector('textarea');
+ if(field&&height>end-start-8){
+  revealHeroEditor({field,top:start+4,bottom:end-4});
+  return;
+ }
+ const line=passageOffset(block,saved.passage);
+ const top=line==null?Math.max(start+4,Math.min(saved.anchor.top,end-height-4)):start+4-line;
+ restoreSectionTop(block,top);
+}
 function campaignReturnTarget(){
  const previous=campaignReturn?.context===SkazStorage.contextKey()?campaignReturn:null;
  return {page:previous?.page??(SkazPlay.mode()==='play'?'play':'hero'),previous};
@@ -1576,6 +1643,7 @@ function returnFromCampaign(){
  go(destination);
  if(!back)return;
  window.scrollTo({top:back.scroll,behavior:'instant'});
+ if(back.sheet)restoreSheetReturn(back.sheet);
  if(back.resourceScroll)SkazPlay.restoreResourceScroll(back.resourceScroll);
  let focus=back.target?.isConnected?back.target:back.focusId&&document.getElementById(back.focusId);
  if(back.target&&!focus?.getClientRects().length){
