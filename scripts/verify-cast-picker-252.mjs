@@ -188,6 +188,23 @@ try{
   });
   assert.deepEqual(overlaps,[],'Cast controls under Undo at '+width+'×'+height);
   assert.ok(await invisibility.evaluate(hit),'Confirmed spell at '+width);
+  if(width===320){
+   const y=await page.evaluate(()=>scrollY);
+   await page.keyboard.press('Shift+Tab');
+   await page.keyboard.press('Shift+Tab');
+   await frame(page);await frame(page);
+   const read=page.locator('[data-play-read="spell"][data-id="srd51:2014:spell:invisibility"]');
+   assert.ok(await read.evaluate(hit),'Focused description at '+height);
+   assert.ok(await read.evaluate(el=>{
+    const b=el.getBoundingClientRect(),t=document.getElementById('toast').getBoundingClientRect();
+    return t.bottom<=b.top||t.top>=b.bottom||t.right<=b.left||t.left>=b.right;
+   }),'Undo clears the whole focused description at '+height);
+   if(height===568)assert.equal(await page.evaluate(()=>scrollY),y);
+   await page.keyboard.press('Tab');
+   await page.keyboard.press('Tab');
+   await frame(page);
+   assert.ok(await invisibility.evaluate(hit),'Back to cast after reading at '+height);
+  }
   await page.keyboard.press('Tab');
   await frame(page);
   assert.ok(await undo.evaluate(hit),'Confirmed cast undo at '+width);

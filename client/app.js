@@ -2181,6 +2181,12 @@ function positionWorkspaceNotice(campaign=false){
     const labelled=commands.concat(names);
     shift=offset(4,labelled)??offset(0,labelled)??offset(0,commands);
    }
+   if(shift===undefined&&page==='play'&&document.activeElement?.matches?.('[data-play-read="spell"]')){
+    // In an extremely short viewport only clipped rows may have room left.
+    // Prefer the focused description and all fully visible commands.
+    const focused=document.activeElement.getBoundingClientRect();
+    shift=offset(0,[focused,...menuBounds,...controls.filter(rect=>rect.top>=top&&rect.bottom<=bottom)]);
+   }
    // On a full-height menu the only free space may be beside the logo.
    // Prefer the active menu and Undo over controls on the page behind it.
    if(shift===undefined&&topUndo&&$('#session-menu')?.open)shift=offset(0,menuBounds);
@@ -2987,6 +2993,7 @@ document.addEventListener('mouseup',clearBiographyPress,true);
 document.addEventListener('keydown',clearBiographyPress,true);
 window.addEventListener('blur',clearBiographyPress);
 $('#main')?.addEventListener('focusin',event=>{
+ if(page==='play'&&event.target.matches?.('[data-play-read="spell"]:focus-visible'))scheduleWorkspaceNotice();
  // Older browsers scroll focused slots behind the bottom menu. Pointer presses
  // must keep the row in place until the click has landed.
  if(page==='spells'&&event.target.matches?.(magicTrackerSelector+':focus-visible')){
