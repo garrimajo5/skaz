@@ -2063,13 +2063,16 @@ function revealAboveWorkspaceDock(target,stickyBottom=0){
  const shift=Math.ceil(bounds.bottom-bottom+focusMargin);
  if(shift>0&&bounds.height+2*focusMargin<=bottom-Math.max(top,stickyBottom))window.scrollBy({top:shift,behavior:'instant'});
 }
-function revealPlayResource(target){
- if(page!=='play'||!target?.getClientRects?.().length||document.activeElement!==target)return;
+const magicTrackerSelector='#magic-slot-balances .resource-dots :is(button, .tracker-empty)';
+function revealWorkspaceResource(target){
+ if(page!=='play'&&!(page==='spells'&&target?.matches?.(magicTrackerSelector)))return;
+ if(!target?.getClientRects?.().length||document.activeElement!==target)return;
  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
  const rect=target.getBoundingClientRect();
  const strip=target.closest('.quick-resources')?.getBoundingClientRect();
  if(rect.top<top||rect.bottom>bottom||strip&&(rect.left<strip.left||rect.right>strip.right)){
   target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+  if(page==='spells')revealAboveWorkspaceDock(target);
  }
  revealBelowFixedCrest(target);
 }
@@ -2300,7 +2303,7 @@ function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialo
      origin.focus({preventScroll:true});
      if(event.shiftKey&&document.activeElement===origin){
       event.preventDefault();
-      revealPlayResource(origin);
+      revealWorkspaceResource(origin);
      }
     }
    };
@@ -2321,7 +2324,7 @@ function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialo
      if(active===target||active===document.body)restored?.focus({preventScroll:true});
      target=restored;
     }
-    revealPlayResource(target);
+    revealWorkspaceResource(target);
    }
    return result;
   };
@@ -2907,7 +2910,7 @@ function restoreWorkspaceResizeFocus(){
  }
  if(target.getClientRects().length){
   if(resource&&page==='play'&&document.activeElement===target){
-   if(focus.view?.visible)revealPlayResource(target);
+   if(focus.view?.visible)revealWorkspaceResource(target);
    focus.view=null;
    rememberPlayControlVisibility();
   }
@@ -2956,6 +2959,11 @@ document.addEventListener('mouseup',clearBiographyPress,true);
 document.addEventListener('keydown',clearBiographyPress,true);
 window.addEventListener('blur',clearBiographyPress);
 $('#main')?.addEventListener('focusin',event=>{
+ // Older browsers scroll focused slots behind the bottom menu. Pointer presses
+ // must keep the row in place until the click has landed.
+ if(page==='spells'&&event.target.matches?.(magicTrackerSelector+':focus-visible')){
+  revealWorkspaceResource(event.target);
+ }
  if(page!=='hero')return;
  const target=event.target;
  if(target.matches?.('.hero-toolbar button')){

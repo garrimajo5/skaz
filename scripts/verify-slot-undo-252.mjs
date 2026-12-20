@@ -46,10 +46,22 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   await frame(page);
   assert.ok(await button.evaluate(hit),'initial focus');
   const gate=new Promise(done=>{release=done});
-  await page.route(change,async request=>{await gate;await request.continue()},{times:1});
-  const sent=page.waitForRequest(change);
+  // Hold the response at the fixture so the test sees an accepted spend
+  // before rotation, independently of browser request interception.
+  const sent=new Promise(start=>{
+   function delay(req,res){
+    if(req.method!=='POST'||req.url!=='/api/resources/change')return;
+    server.off('request',delay);
+    const end=res.end;
+    res.end=function(...args){start();gate.then(()=>end.apply(res,args));return res};
+   }
+   server.prependListener('request',delay);
+  });
   await page.keyboard.press('Enter');
-  await sent;
+  await Promise.race([sent,new Promise((_,reject)=>{
+   setTimeout(()=>reject(Error('server did not receive spend')),5000).unref();
+  })]);
+  assert.equal(store.read().revision,before.revision+1);
   const undo=page.locator('#toast.show #undo');
   await undo.waitFor();
   const next=route==='play'?'spells':'play';
