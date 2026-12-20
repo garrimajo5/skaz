@@ -79,9 +79,12 @@ try{
   const start=view.read();
   const dialog=page.locator('#dialog');
   const rotate=async(width,height)=>{await page.setViewportSize({width,height});await frame();};
-  const visibleFocus=el=>{
-   const r=el.getBoundingClientRect();
-   return document.activeElement===el&&r.top>=0&&r.bottom<=innerHeight;
+  const visibleFocus=async target=>{
+   assert.ok(await target.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return document.activeElement===el&&r.top>=0&&r.bottom<=innerHeight;
+   }),'focus stays in the viewport');
+   assert.ok(await target.evaluate(hit),'focused control is not covered');
   };
   await rotate(320,568);
   await page.locator('#hero-jump-backstory').press('Enter');
@@ -105,17 +108,17 @@ try{
   const confirm=dialog.getByRole('button',{name:'Подтвердить уровни'});
   await confirm.tap();await frame();
   const sum=dialog.getByText(/Сумма уровней: 9 из 10/);
-  assert.ok(await sum.evaluate(visibleFocus));
+  await visibleFocus(sum);
   await rotate(568,320);
-  assert.ok(await sum.evaluate(visibleFocus));
+  await visibleFocus(sum);
   await page.keyboard.press('Tab');
   const levels=dialog.locator('input[type=number]');
   assert.ok(await levels.first().evaluate(n=>n===document.activeElement));
   const wizard=levels.nth(1);
   await wizard.fill('0');await confirm.tap();await frame();
-  assert.ok(await wizard.evaluate(visibleFocus));
+  await visibleFocus(wizard);
   await rotate(320,568);
-  assert.ok(await wizard.evaluate(visibleFocus));
+  await visibleFocus(wizard);
   const error=dialog.locator('#'+await wizard.getAttribute('aria-describedby'));
   assert.match(await error.innerText(),/1 до 20/);
   assert.ok(await error.evaluate(hit));
