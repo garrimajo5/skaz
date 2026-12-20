@@ -2084,6 +2084,32 @@ test('text entered during biography save stays editable and needs a separate sav
  assert.equal(open,false);
 });
 
+test('reading anchors prefer a visible editor, then a heading or the passage filling the gap',()=>{
+ const h=harness({hash:'#hero'});
+ const result=h.run(`(()=>{
+  getComputedStyle=()=>({position:'static'});
+  window.innerHeight=600;
+  $('.bottomnav').getBoundingClientRect=()=>({top:535,height:65});
+  const block=(id,top,bottom,editor=false)=>({
+   id,getBoundingClientRect:()=>({top,bottom}),querySelector:()=>editor,contains:()=>false
+  });
+  const choose=(...blocks)=>visibleBiographyAnchor({
+   querySelector:()=>block('toolbar',0,100),querySelectorAll:()=>blocks
+  },null)?.id;
+  const text=block('long',-400,550);
+  const start=block('start',180,330);
+  const partial=block('partial',-80,164);
+  const editor=block('editor',350,500,true);
+  return JSON.stringify([
+   choose(text,block('hidden',550,800,true)),
+   choose(partial,start),
+   choose(partial,start,editor),
+   choose(block('above',0,100,true),block('below',535,700))
+  ]);
+ })()`);
+ assert.deepEqual(JSON.parse(result),['long','start','editor',null]);
+});
+
 test('a remote biography change offers comparison before any replacement is armed',()=>{
  const h=harness({hash:'#hero'});
  const views=JSON.parse(h.run(`(()=>{
