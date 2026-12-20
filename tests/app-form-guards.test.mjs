@@ -2520,6 +2520,38 @@ test('undo that cannot fit above the midpoint also avoids controls below it',()=
  assert.equal(shift,'translate(0px, 266px)');
 });
 
+test('tight cast undo can use the edge of an unfocused read button but preserves its name and active focus',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`(()=>{
+  const notice=$('#toast');
+  notice.matches=()=>true;
+  notice.dataset.position='top';
+  notice.querySelector=id=>id==='#undo'?{}:null;
+  notice.getBoundingClientRect=()=>({left:124,right:176,top:8,bottom:52,width:52});
+  window.innerWidth=300;
+  window.innerHeight=200;
+  $('.bottomnav').getBoundingClientRect=()=>({height:0});
+  $('#quick-state').getBoundingClientRect=()=>({height:0});
+  const original=document.querySelector;
+  document.querySelector=s=>s==='.concentration-question'?null:original(s);
+  globalThis.getComputedStyle=()=>({position:'static',visibility:'visible',getPropertyValue:()=>''});
+  const box=(left,right,top,bottom)=>({
+   getBoundingClientRect:()=>({left,right,top,bottom,width:right-left}),
+  });
+  const read=box(0,300,0,100);
+  read.matches=s=>s==='[data-play-read="spell"]';
+  read.querySelector=()=>box(60,300,0,100);
+  document.querySelectorAll=()=>[read,box(0,300,100,200)];
+  let shift='';
+  notice.style={removeProperty(){shift='';},setProperty(name,value){shift=value;}};
+  const fits=positionWorkspaceNotice();
+  const first=shift;
+  document.activeElement=read;
+  return JSON.stringify([fits,first,positionWorkspaceNotice()]);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[true,'translate(-120px, 0px)',false]);
+});
+
 test('when only the logo row is free, Undo can share it with the open menu',()=>{
  const h=harness({hash:'#play'});
  const result=h.run(`

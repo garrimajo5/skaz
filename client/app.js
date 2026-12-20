@@ -1999,7 +1999,7 @@ const campaignNoticeControls='.campaign-sections button, #campaign-people-action
 const characterNoticeControls='.profile-sections a, .hero-toolbar button, .workspace-actions button';
 const consumablesFocusSelector='#play-consumables-title, #play-prepare-inventory, [data-play-charges]';
 const workspaceNoticeControls={
- play:'.play-battle-controls button:not([hidden]), .play-combat-bar, .quick-tools[open] .quick-tools-panel, .play-actor-tools button:not([hidden]), .play-actions button, :is('+consumablesFocusSelector+'):focus',
+ play:'.play-battle-controls button:not([hidden]), .play-combat-bar, .quick-tools[open] .quick-tools-panel, .play-actor-tools button:not([hidden]), .play-actions :is(button,select), :is('+consumablesFocusSelector+'):focus',
  quests:'.workspace-actions button, #personal-quest-search :is(input,select,button), #personal-quest-results :is(input,button,summary), .demo-map-details :is(input,button,summary)',
  journal:'.workspace-actions button, .events-filter select, #proposal-results :is(button,summary)',
  inventory:'#inventory-page :is(input, select, button, summary), .workspace-actions button',
@@ -2012,7 +2012,7 @@ const workspaceNoticeControls={
  // Keep the visible labels of full-card and full-row buttons clear.
  library:'.workspace-actions button, .catalog :is(input:not([type="hidden"]), select, button:not(.catalog-tile-open,.entry-primary), summary), .catalog-tile-open :is(.catalog-tile-heading,.catalog-tile-read), .catalog-row .entry-primary .entry-name',
 };
-const tightNoticePages=new Set(['map','quests','journal','library','spells']);
+const tightNoticePages=new Set(['map','quests','journal','library','spells','play']);
 let workspaceNoticeFrame=0;
 function isTransientWorkspaceNotice(message){
  return Boolean(message?.matches?.('.show:is([data-kind="success"],[data-resource-notice="problem"]):not([data-persistent="true"])'));
@@ -2132,7 +2132,7 @@ function positionWorkspaceNotice(campaign=false){
  const headingControls=topUndo?'.play-heading h1, .play-heading button, ':'';
  const pageControls=campaign?campaignNoticeControls:workspaceNoticeControls[page];
  const chargeFocused=page==='play'&&document.activeElement?.dataset?.playCharges;
- const itemDetails=[],sheetHeadings=[],menuBounds=[];
+ const itemDetails=[],spellDetails=new Map(),sheetHeadings=[],menuBounds=[];
  const controls=$$(headingControls+'.sidebar, #session-menu-trigger, #session-menu[open] .session-menu-panel, #workspace-health, #workspace-wallet, .play-hero-link, '+pageControls).flatMap(control=>{
   if(control.matches?.('details:not([open]) > :not(summary), details:not([open]) > :not(summary) *'))return [];
   const rect=control.getBoundingClientRect();
@@ -2141,6 +2141,7 @@ function positionWorkspaceNotice(campaign=false){
   if(control.matches?.('.sidebar, #session-menu-trigger, .session-menu-panel'))menuBounds.push(rect);
   if(page==='hero'&&control.matches?.('.hero-biography h2'))sheetHeadings.push(rect);
   if(chargeFocused&&control.matches?.('[data-play-read="item"]'))itemDetails.push(rect);
+  if(page==='play'&&control!==document.activeElement&&control.matches?.('[data-play-read="spell"]'))spellDetails.set(rect,control);
   return [rect];
  });
  const left=viewport?.offsetLeft??0,right=left+(viewport?.width??window.innerWidth);
@@ -2170,6 +2171,15 @@ function positionWorkspaceNotice(campaign=false){
    if(shift===undefined&&topUndo){
     bottom=bounds.bottom;
     shift=offset();
+    if(shift===undefined&&page==='play')shift=offset(0);
+   }
+   // On a dense spell list keep the picker and spend controls clear, even
+   // if the icon must cover part of an unfocused description button.
+   if(shift===undefined&&spellDetails.size){
+    const commands=controls.filter(rect=>!spellDetails.has(rect));
+    const names=Array.from(spellDetails.values(),control=>control.querySelector('.play-spell-copy strong')?.getBoundingClientRect()).filter(Boolean);
+    const labelled=commands.concat(names);
+    shift=offset(4,labelled)??offset(0,labelled)??offset(0,commands);
    }
    // On a full-height menu the only free space may be beside the logo.
    // Prefer the active menu and Undo over controls on the page behind it.
