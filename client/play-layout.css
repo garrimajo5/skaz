@@ -631,7 +631,7 @@ body[data-theme="polar"] .play-effects {
 .hero-toolbar .workspace-actions { margin:0; padding:0; }
 /* The focused control is already pinned beside the crest or below the heading. */
 .hero-toolbar button { scroll-margin-block-start:calc(-1 * var(--workspace-scroll-padding-start, 0px)); }
-.hero-toolbar .profile-sections button:focus-visible { outline-offset:-2px; }
+.hero-toolbar button:focus-visible { outline-offset:-2px; }
 @media (min-width:1320px) and (min-height:600px) and (orientation:landscape) {
  body[data-workspace-shell="shared"] .hero-toolbar { inset-block-start:var(--workspace-heading-height, 78px); }
 }

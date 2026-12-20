@@ -267,6 +267,16 @@ try{
   await resize(320,568);
   if(id==='advance-class')await page.screenshot({path:join(out,'toolbar-focus.png')});
   assert.ok(await action.evaluate(hit),id+' portrait');
+  await resize(320,212);
+  assert.ok(await action.evaluate(el=>{
+   const style=getComputedStyle(el),rect=el.getBoundingClientRect();
+   const width=parseFloat(style.outlineWidth),outside=Math.max(0,width+parseFloat(style.outlineOffset));
+   const rail=el.closest('.profile-sections')||el.closest('.hero-toolbar');
+   const left=rail.getBoundingClientRect().left+rail.clientLeft;
+   return el.matches(':focus-visible')&&width>=2&&rect.left-outside>=left-.5&&
+    rect.right+outside<=Math.min(left+rail.clientWidth,document.documentElement.clientWidth)+.5;
+  }),id+' focus ring must fit inside the pinned row');
+  await resize(320,568);
   assert.equal(await page.evaluate(()=>document.activeElement.id),id);
  }
  await page.keyboard.press('Enter');
