@@ -27,7 +27,7 @@ function setSlot(current,max){
   sheet:{ruleset:'5e-2014',ancestry:'',className:'Тестовый волшебник',subclass:'',level:5,
    counters:[{id:'qa-slot-one',name:'Ячейки 1 круга',current,max}]}});
 }
-async function check(profile,route,{empty=false,switchRoute=false}={}){
+async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false}={}){
  const [width,height,theme]=profile;
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(5000);
@@ -75,13 +75,23 @@ async function check(profile,route,{empty=false,switchRoute=false}={}){
    await page.keyboard.press('Tab');
    assert.ok(await undo.evaluate(hit));
   }
+  if(menuOpen){
+   await page.locator('#session-menu-trigger').press('Enter');
+   await frame(page);
+   assert.ok(await page.locator('#session-menu').evaluate(menu=>menu.open));
+   assert.ok(await undo.evaluate(n=>{
+    const r=n.getBoundingClientRect();
+    return n.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   }),'open menu covers Undo');
+  }
   const reply=page.waitForResponse(change);
-  if(switchRoute)await undo.tap();
+  if(switchRoute||menuOpen)await undo.tap();
   else await page.keyboard.press('Enter');
   assert.equal((await reply).status(),200);
   await ready(page);
   await frame(page);
-  if(!switchRoute)assert.ok(await button.evaluate(hit),'returned after undo');
+  if(menuOpen)assert.equal(await page.locator('#session-menu').evaluate(menu=>menu.open),false);
+  else if(!switchRoute)assert.ok(await button.evaluate(hit),'returned after undo');
   const notice=page.locator('#toast.show > span');
   assert.ok(await notice.evaluate(el=>el.innerText.includes('очеред')&&el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1),'readable undo status');
   if(empty&&height===212){
@@ -95,7 +105,7 @@ async function check(profile,route,{empty=false,switchRoute=false}={}){
   assert.equal(end.revision,before.revision+2);
   assert.deepEqual(end.context,before.context);
   assert.deepEqual(end.characterSheet.counters,before.characterSheet.counters);
-  console.log(width,height,theme,route,empty?'manual 1/0':switchRoute?'switch':'keyboard','OK');
+  console.log(width,height,theme,route,empty?'manual 1/0':switchRoute?'switch':menuOpen?'menu':'keyboard','OK');
  }finally{release?.();await page.close()}
 }
 
@@ -174,6 +184,10 @@ try{
  for(const profile of [...profiles,[540,300,'atlas'],[320,212,'coal']])for(const route of ['spells','play']){
   setSlot(3,4);
   await checkConflict(profile,route);
+ }
+ for(const profile of [profiles[0],[320,212,'coal']]){
+  setSlot(3,4);
+  for(const route of ['play','spells'])await check(profile,route,{menuOpen:true});
  }
  setSlot(1,0);
  for(const profile of [...profiles,[320,212,'coal']])await check(profile,'spells',{empty:true});

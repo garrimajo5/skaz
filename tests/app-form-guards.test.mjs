@@ -2344,6 +2344,40 @@ test('undo that cannot fit above the midpoint also avoids controls below it',()=
  assert.equal(shift,'translate(0px, 266px)');
 });
 
+test('when only the logo row is free, Undo can share it with the open menu',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`
+  const notice=$('#toast'),menu=$('#session-menu');
+  notice.matches=()=>true;
+  notice.dataset.position='top';
+  notice.querySelector=id=>id==='#undo'?{}:null;
+  notice.getBoundingClientRect=()=>({left:12,right:64,top:8,bottom:52,width:52});
+  window.innerWidth=320;
+  window.innerHeight=568;
+  $('.bottomnav').getBoundingClientRect=()=>({height:0});
+  $('#quick-state').getBoundingClientRect=()=>({height:0});
+  const original=document.querySelector;
+  document.querySelector=s=>s==='.concentration-question'?null:original(s);
+  globalThis.getComputedStyle=()=>({position:'static',visibility:'visible',getPropertyValue:()=>''});
+  const box=(left,right,top,bottom,selector)=>({
+   matches:s=>s.split(', ').includes(selector),
+   getBoundingClientRect:()=>({left,right,top,bottom,width:right-left}),
+  });
+  document.querySelectorAll=()=>[
+   box(8,52,8,52,'#session-menu-trigger'),
+   box(8,304,58,554,'.session-menu-panel'),
+   box(0,320,0,58,'#workspace-wallet')
+  ];
+  let shift='';
+  notice.style={removeProperty(){shift='';},setProperty(name,value){shift=value;}};
+  menu.open=true;
+  const fits=positionWorkspaceNotice();
+  const openShift=shift;
+  menu.open=false;
+  JSON.stringify({fits,openShift,closed:positionWorkspaceNotice()});
+ `);
+ assert.deepEqual(JSON.parse(result),{fits:true,openShift:'translate(40px, 0px)',closed:false});
+});
 test('workspace undo clears the side navigation without reserving it on compact screens',()=>{
  const h=harness({hash:'#play'});
  const shifts=h.run(`
@@ -2508,6 +2542,8 @@ test('the open session menu waits for Undo activation before closing',()=>{
  menu.open=true;
  h.run("toast('Изменение сохранено',()=>{})");
  h.pointerDown({closest:selector=>selector.includes('#toast #undo')?h.get('#undo'):null});
+ assert.equal(menu.open,true);
+ h.run("dismissOutsideSessionMenu({target:{closest:selector=>selector.includes('#toast #undo')}})");
  assert.equal(menu.open,true);
  h.get('#undo').onclick();
  assert.equal(menu.open,false);
