@@ -1144,6 +1144,26 @@ const SkazStorage = (() => {
     return resourceQueue?.length?inventoryFromResources(includeConflict):null;
   }
   let inventorySerial=0,mountedInventory=null;
+  const pendingChargeReturns=new WeakMap();
+  function inventoryItemControl(root,catalogId,control){
+    if(!root||root!==mountedInventory?.root)return null;
+    const index=mountedInventory.entries.findIndex(entry=>entry.catalogId===catalogId);
+    return index<0?null:root.querySelector('[data-inventory-'+control+'="'+index+'"]');
+  }
+  function returnToChargeControl(root,catalogId){
+    if(document.activeElement!==root||root!==document.getElementById('inventory-page'))return;
+    if(root!==mountedInventory?.root){
+      // The inventory request may finish after Escape. Never follow focus to another control.
+      pendingChargeReturns.set(root,catalogId);
+      root.addEventListener('blur',()=>pendingChargeReturns.delete(root),{once:true});
+      return;
+    }
+    const target=inventoryItemControl(root,catalogId,'charges');
+    if(!target||target.disabled)return;
+    target.focus();
+    revealAboveWorkspaceDock(target);
+    revealBelowFixedCrest(target);
+  }
   function updateInventoryResources(root){
     if(!root||root!==mountedInventory?.root||(!canResource()&&!queuedInventory({includeConflict:true})))return false;
     void inventory({preserveDialog:true,retain:true});
@@ -1407,6 +1427,11 @@ const SkazStorage = (() => {
         if(inPage&&refocus)$(refocus==='search'?'#inventory-query':`[data-inventory-group="${refocus}"]`)?.focus({preventScroll:true});
       }
       drawInventory();
+      if(root&&pendingChargeReturns.has(root)){
+        const id=pendingChargeReturns.get(root);
+        pendingChargeReturns.delete(root);
+        returnToChargeControl(root,id);
+      }
       if(previous&&activeFilter?.id==='inventory-undo'&&(!activeFilter.isConnected||activeFilter.disabled)&&
         (document.activeElement===document.body||document.activeElement===activeFilter)){
         const undo=root.querySelector('#inventory-undo:not(:disabled)');
@@ -1463,8 +1488,7 @@ const SkazStorage = (() => {
         closeModal();
         if(origin&&!origin.isConnected){
           const root=document.getElementById('inventory-page');
-          const index=root===mountedInventory?.root?mountedInventory.entries.findIndex(entry=>entry.catalogId===item.catalogId):-1;
-          (root?.querySelector('[data-inventory-read="'+index+'"]')||root)?.focus({preventScroll:true});
+          (inventoryItemControl(root,item.catalogId,'read')||root)?.focus({preventScroll:true});
         }
         return;
       }
@@ -1502,6 +1526,11 @@ const SkazStorage = (() => {
     const sameRoute=()=>(typeof page==='undefined'||openedPage===page)&&
       (openedRoute===null||openedRoute===routeVersion);
     const showingForm=()=>sameRoute()&&dialog.open&&$('#charges-form')===form;
+    if(focusReturn?.id==='inventory-page'){
+      dialog.addEventListener('close',()=>{
+        if(!dialog.open&&sameRoute()&&openedContext===contextKey())returnToChargeControl(focusReturn,item.catalogId);
+      },{once:true});
+    }
     const restoreInventory=()=>{
       // The Inventory page refreshes its own rows when the write is applied.
       if(!fromQuickAccess&&openedPage!=='inventory'&&sameRoute()&&!dialog.open&&openedContext===contextKey())return inventory();
