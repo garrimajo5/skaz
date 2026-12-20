@@ -440,7 +440,7 @@ test('short landscape reveals obscured character tabs only from the page top',()
 });
 
 test('resolving a biography conflict dismisses only its own error when writable',async()=>{
- for(const newer of [false,true]){
+ for(const newer of [false,true])for(const cancel of [false,true]){
   const h=harness({hash:'#hero'});
   const result=await h.run(`(async()=>{
    const notice=$('#toast'),classes=new Set();
@@ -451,6 +451,7 @@ test('resolving a biography conflict dismisses only its own error when writable'
    await biographyAction({dataset:{biographyField:'goals',biographyAction:'save'},parentElement:{querySelectorAll:()=>[]}});
    SkazStorage.can=()=>false;
    biographySection('goals','Цели');
+   if(${cancel})await biographyAction({dataset:{biographyField:'goals',biographyAction:'cancel'}});
    const pending=classes.has('show');
    if(${newer})toast('Другая ошибка',undefined,{error:true});
    SkazStorage.can=()=>true;

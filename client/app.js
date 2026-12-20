@@ -50,6 +50,8 @@ function resourceControls(filter){
 }
 const biographyDrafts=new Map();
 let biographyScope=null;
+// Cancelling the editor does not resolve a pending server conflict.
+let dismissBiographyConflict=null;
 function biographyForScope(){
  const scope=JSON.stringify([SkazStorage.contextKey(),typeof SkazAccount==='undefined'?null:SkazAccount.userId]);
  if(scope!==biographyScope){
@@ -83,9 +85,9 @@ function biographySection(id,label){
  const draft=biographyDrafts.get(id);
  const value=SkazStorage.biography?.()?.[id]??'';
  const allowed=location.protocol!=='file:'&&SkazStorage.can('character')&&SkazStorage.profileEditorsAvailable?.()!==false;
- if(allowed&&draft?.dismissConflict){
-  draft.dismissConflict();
-  delete draft.dismissConflict;
+ if(allowed&&dismissBiographyConflict){
+  dismissBiographyConflict();
+  dismissBiographyConflict=null;
  }
  reconcileBiographyDraft(id,draft,value);
  const pending=draft?.saving===true;
@@ -221,7 +223,7 @@ async function biographyAction(button){
   if(page==='hero')finishBiographyEdit(id,true,restoreButton);
   const conflict=error.status===409;
   const dismiss=toast(error.message,undefined,{error:true,dismissible:conflict});
-  if(conflict)draft.dismissConflict=dismiss;
+  if(conflict)dismissBiographyConflict=dismiss;
   return;
  }
  if(scope!==biographyForScope()||biographyDrafts.get(id)!==draft)return;
@@ -1968,6 +1970,7 @@ function rememberToastFocus(event){
 $('#toast').addEventListener('focusin',rememberToastFocus);
 function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,dialogAction=null,resourceUndo=false,resourceProblem=false,queuedUndo=false}={}){
  const notification=$('#toast'),dialog=$('#dialog');
+ dismissBiographyConflict=null;
  clearTimeout(toastTimer);
  resetDialogNoticePosition(notification);
  returnToastFocus?.();
@@ -2005,6 +2008,7 @@ function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialo
   return main;
  };
  const hide=()=>{
+  dismissBiographyConflict=null;
   const target=returnToastFocus();
   returnToastFocus=null;
   resetUndoTabFocus();
