@@ -2084,6 +2084,27 @@ test('text entered during biography save stays editable and needs a separate sav
  assert.equal(open,false);
 });
 
+test('a remote biography change offers comparison before any replacement is armed',()=>{
+ const h=harness({hash:'#hero'});
+ const views=JSON.parse(h.run(`(()=>{
+  let current='Исходная';
+  SkazStorage.can=()=>true;
+  SkazStorage.biography=()=>({goals:current});
+  biographyForScope();
+  biographyDrafts.set('goals',{base:current,value:'Черновик'});
+  const draw=()=>biographySection('goals','Цели');
+  const initial=draw();
+  current='';
+  const cleared=draw();
+  current='Исходная';
+  return JSON.stringify([initial,cleared,draw()]);
+ })()`));
+ assert.match(views[0],/Сохранить: Цели/);
+ assert.match(views[1],/Сравнить версии: Цели/);
+ assert.doesNotMatch(views[1],/hero-bio-overwrite|Сохранить: Цели/);
+ assert.equal(views[2],views[0]);
+});
+
 test('a lost biography reply only rebases on the actual submitted text',async()=>{
  for(const same of [true,false]){
   const h=harness({hash:'#hero'});

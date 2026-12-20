@@ -466,7 +466,7 @@ const SkazStorage = (() => {
     return true;
   }
   function confirmedTime(payload){return payload.updatedAt&&Number.isFinite(Date.parse(payload.updatedAt))?'Последнее подтверждение: '+new Date(payload.updatedAt).toLocaleString('ru-RU'):'';}
-  async function load({focusAnchor=null,retainPages=[]}={}) {
+  async function load({focusAnchor=null,retainPages=[],refresh=false}={}) {
     await claimTab();
     ++remoteCheckSerial;checkingRemote=false;if(resourceQueue)resourceGeneration++;
     status = 'loading'; message = ''; paint();
@@ -491,7 +491,7 @@ const SkazStorage = (() => {
       const restoreFocus=focusAnchor&&document.activeElement===focusAnchor;
       hydrateResources(payload);
       if(reuseScreen)render('resources',{resourceSettled:true});
-      else render();
+      else render(refresh?'refresh':undefined);
       if(restoreFocus&&document.activeElement===document.body){
         document.getElementById(focusAnchor.id)?.focus({preventScroll:true});
       }
@@ -2468,7 +2468,7 @@ const SkazStorage = (() => {
     if(id==='sync-check')await checkRemote();
     if(id==='sync-refresh'&&status==='stale'){
       if(document.getElementById('dialog')?.open)return toast('Открытая форма не сохранена. Скопируй нужный текст и закрой её перед обновлением игры.');
-      await load();
+      await load({refresh:true});
     }
     if (id === 'sync-draft' && pending) downloadDraft(pending);
     if (id === 'sync-current') reviewCurrentData();
