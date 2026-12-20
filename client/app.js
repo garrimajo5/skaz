@@ -3038,6 +3038,10 @@ $('#main')?.addEventListener('focusin',event=>{
  if(page==='play'&&event.target.matches?.('[data-play-read="spell"]:focus-visible'))scheduleWorkspaceNotice();
  // Older browsers scroll focused slots behind the bottom menu. Pointer presses
  // must keep the row in place until the click has landed.
+ if(event.target.matches?.(':is(#edit-sheet-magic, #inventory-undo):focus-visible')){
+  revealAboveWorkspaceDock(event.target);
+  revealBelowFixedCrest(event.target);
+ }
  if(page==='spells'&&event.target.matches?.(magicTrackerSelector+':focus-visible')){
   revealWorkspaceResource(event.target);
  }
