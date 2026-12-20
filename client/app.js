@@ -210,7 +210,29 @@ function rememberBiographyPosition(draft,id){
 function restoreBiographyPosition(draft,id){
  if(!draft.cursor)return;
  const field=document.getElementById('hero-bio-input-'+id);
- if(field&&field.value===draft.value)applyBiographyCursor(field,draft.cursor);
+ if(field&&field.value===draft.value){
+  applyBiographyCursor(field,draft.cursor);
+  rememberIdleBiography(field);
+ }
+}
+// Keep the last layout of a blurred editor while focus is on another section
+// or inside a dialog. A replacement field gets its own snapshot on remount.
+const idleBiography=new WeakMap();
+function rememberIdleBiography(field){
+ if(!field?.id?.startsWith('hero-bio-input-'))return;
+ const draft=biographyDrafts.get(field.id.slice('hero-bio-input-'.length));
+ if(!draft||field.value!==draft.value)return;
+ idleBiography.set(field,{draft,value:draft.value,width:field.clientWidth,height:field.clientHeight,
+  cursor:biographyCursor(field)});
+}
+function resizeIdleBiography(draft,id){
+ const field=document.getElementById('hero-bio-input-'+id);
+ const saved=idleBiography.get(field);
+ if(!saved||field===document.activeElement||saved.draft!==draft||
+    saved.value!==draft.value||field.value!==draft.value)return;
+ if(saved.width===field.clientWidth&&saved.height===field.clientHeight)return;
+ applyBiographyCursor(field,saved.cursor);
+ rememberIdleBiography(field);
 }
 function applyBiographyCursor(field,cursor){
  field.setSelectionRange(cursor.selectionStart,cursor.selectionEnd,cursor.selectionDirection);
@@ -2835,7 +2857,14 @@ $('#main')?.addEventListener('focusin',event=>{
   rememberHeroFocusView();
  }
 });
+$('#main')?.addEventListener('focusout',event=>rememberIdleBiography(event.target));
 $('#main')?.addEventListener('scroll',event=>{
+ const field=event.target;
+ const saved=idleBiography.get(field);
+ // Ignore scrollbar clamping before the resize event, but keep manual reading positions.
+ if(saved&&field!==document.activeElement&&saved.width===field.clientWidth&&saved.height===field.clientHeight){
+  rememberIdleBiography(field);
+ }
  if(!heroFocusView)return;
  if(event.target===heroFocusView.field||event.target.matches?.('.hero-toolbar .profile-sections'))rememberHeroFocusView();
 },{capture:true,passive:true});
@@ -2885,6 +2914,7 @@ function revealWorkspaceAfterResize(){
  revealCharacterTabsAtTop();
  revealCatalogSearch();
  syncHeroKeyboardSpace();
+ if(page==='hero')biographyDrafts.forEach(resizeIdleBiography);
  restoreHeroFocusAfterResize();
 }
 window.addEventListener('resize',revealWorkspaceAfterResize);

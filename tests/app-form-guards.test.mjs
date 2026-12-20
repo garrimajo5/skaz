@@ -2155,6 +2155,40 @@ test('biography replacement captures the scroll offset before detaching the edit
  assert.deepEqual(JSON.parse(restored),[[320,335,'backward'],310]);
 });
 
+test('resize restores a blurred line only once for the same unchanged editor',()=>{
+ const h=harness({hash:'#hero'});
+ const effects=h.run(`
+  render();
+  biographyForScope();
+  const seen=[];
+  let field;
+  const get=document.getElementById.bind(document);
+  document.getElementById=id=>id==='hero-bio-input-goals'?field:get(id);
+  function rotate(change){
+   const draft={value:'Маяк'};
+   biographyDrafts.set('goals',draft);
+   field={id:'hero-bio-input-goals',value:draft.value,selectionStart:1,selectionEnd:3,
+    selectionDirection:'backward',scrollTop:87,clientHeight:100,setSelectionRange(...args){seen.push(args)}};
+   rememberIdleBiography(field);
+   field.scrollTop=0;
+   field.clientHeight=140;
+   change(draft);
+   biographyDrafts.forEach(resizeIdleBiography);
+   biographyDrafts.forEach(resizeIdleBiography);
+   seen.push(field.scrollTop??null);
+  }
+  rotate(()=>{});
+  rotate(draft=>biographyDrafts.set('goals',{...draft}));
+  rotate(draft=>{draft.value=field.value='Порт'});
+  rotate(()=>{field.value='Иной текст'});
+  rotate(()=>{document.activeElement=field});
+  rotate(()=>{field={...field}});
+  rotate(()=>{SkazStorage.contextKey=()=> 'different';biographyForScope()});
+  JSON.stringify(seen);
+ `);
+ assert.deepEqual(JSON.parse(effects),[[1,3,'backward'],87,0,0,0,0,0,0]);
+});
+
 test('rebuilding the sheet restores only matching draft positions in this game',()=>{
  const h=harness({hash:'#hero'});
  const effects=h.run(`
