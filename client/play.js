@@ -470,7 +470,7 @@ const SkazPlay = (()=>{
   if(!returnFocus||document.getElementById('dialog')?.open)return;
   if(returnFocus.context===SkazStorage.contextKey()&&(returnFocus.afterModal||document.activeElement===document.body)){
    let target=document.querySelector?.('.play-screen '+returnFocus.selector);
-   if(!target&&returnFocus.selector==='#play-consumables-title')target=consumablesTarget();
+   if(!target&&['#play-consumables-title','#play-prepare-inventory'].includes(returnFocus.selector))target=consumablesTarget();
    if(!target&&(status==='loading'||status==='retrying'))return;
    if(!target)target=returnFocus.fallback?.();
    if(!target||target.disabled){
@@ -1219,7 +1219,7 @@ const SkazPlay = (()=>{
    }
    return;
   }
-  if(b.dataset.playSpend){const item=items.find(x=>x.catalogId===b.dataset.playSpend);if(!item)return;try{await SkazStorage.spendInventoryOne(item,key);toast('Списан 1 предмет');}catch(error){toast(error.message);}}
+  if(b.dataset.playSpend){const item=items.find(x=>x.catalogId===b.dataset.playSpend);if(!item)return;try{await SkazStorage.spendInventoryOne(item,key);}catch(error){toast(error.message);}}
  });
  return {actorIdentity,actorView,view,manageSummons,returnToCasting,canSummonEntry,addCatalogSummon,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,focusSelector,captureFocus,restoreFocus,captureResourceScroll,restoreResourceScroll,captureSpellScopeScroll,restoreSpellScopeScroll,revealSpellScopeAfterResize,findSpell};
 })();
