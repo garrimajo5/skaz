@@ -365,6 +365,23 @@ try{
   await page.evaluate(theme=>localStorage.setItem('skaz-theme',theme),theme);
   await page.reload();await level.waitFor();await frame();
   assert.equal(await page.getAttribute('body','data-theme'),theme);
+  // Keep an active line in one draft and the end in another. The modal
+  // takes focus, so the normal resize handler cannot see either editor.
+  await page.locator('#hero-jump-goals').press('Enter');
+  await page.locator('#hero-bio-edit-goals').press('Enter');
+  const middleField=page.locator('#hero-bio-input-goals');
+  const backward=width>height;
+  const readStart=theme==='coal';
+  await middleField.fill('Ворота маяка и тропа до моста. Ветер поднимает волны. '.repeat(68));
+  await middleField.press('Control+Home');
+  for(let i=0;i<20;i++)await middleField.press('ArrowDown');
+  await middleField.press(backward?'Shift+ArrowLeft':'Shift+ArrowRight');
+  await frame();
+  const selection=()=>middleField.evaluate(el=>[el.selectionStart,el.selectionEnd,el.selectionDirection]);
+  const range=await selection();
+  assert.equal(range[2],backward?'backward':'forward');
+  assert.ok(await middleField.evaluate(el=>el.scrollTop>0));
+  if(readStart)await middleField.evaluate(el=>el.scrollTop=0);
   await page.locator('#hero-jump-backstory').press('Enter');await page.locator('#hero-bio-edit-backstory').press('Enter');
   const box=page.locator('#hero-bio-input-backstory');
   const value='Вымышленная история героя. '.repeat(55);
@@ -397,6 +414,15 @@ try{
   assert.equal(await box.inputValue(),value,profile+' unsaved story');
   assert.ok(await level.evaluate(hit),profile+' return target');
   assert.ok(await level.evaluate(el=>document.activeElement===el),profile+' return focus');
+  assert.deepEqual(await selection(),range,profile+' selected text');
+  const top=await middleField.evaluate(el=>el.scrollTop);
+  if(readStart)assert.equal(top,0,profile+' keep manual scroll');
+  else{
+   await middleField.press(backward?'ArrowLeft':'ArrowRight');
+   await frame();
+   const delta=await middleField.evaluate(el=>el.scrollTop)-top;
+   assert.ok(Math.abs(delta)<4,profile+' first key shifted text by '+delta);
+  }
   console.log(profile,'draft OK');
  }
  // Same total level, different class progression. No commit to the sheet.
@@ -453,7 +479,17 @@ try{
  const storyField=page.locator('#hero-bio-input-backstory');
  const storyDraft='Запись перед повышением. '.repeat(45).trim();
  await storyField.fill(storyDraft);
- await storyField.press('Control+End');
+ const concurrent=process.env.SKAZ_QA_CONCURRENT_STORY==='1';
+ const storyPosition=()=>storyField.evaluate(el=>({
+  selection:[el.selectionStart,el.selectionEnd,el.selectionDirection],top:el.scrollTop,
+ }));
+ if(concurrent){
+  await storyField.press('Control+Home');
+  for(let i=0;i<13;i++)await storyField.press('ArrowDown');
+  await storyField.press('Shift+ArrowRight');
+ }else await storyField.press('Control+End');
+ await frame();
+ const storyBefore=await storyPosition();
  await level.press('Enter');await nav.waitFor();
  for(const title of ['Хиты и умения','Заклинания','Характеристики и черты']){
   await forward.press('Enter');await step(title);
@@ -467,7 +503,6 @@ try{
  assert.equal(raises[0].status,200);
  assert.equal(view.read().revision,revision+1);
  assert.deepEqual(view.read().characterBiography,beforeWrite.characterBiography);
- const concurrent=process.env.SKAZ_QA_CONCURRENT_STORY==='1';
  const remoteStory='Новый текст со второй вкладки';
  if(concurrent){
   const other=await context.newPage();
@@ -501,6 +536,10 @@ try{
  assert.deepEqual(raised.characterBiography,expected.characterBiography);
  const save=page.locator('#hero-bio-save-backstory');
  if(concurrent){
+  const storyAfter=await storyPosition();
+  assert.deepEqual(storyAfter.selection,storyBefore.selection);
+  await storyField.press('ArrowRight');await frame();
+  assert.ok(Math.abs((await storyPosition()).top-storyAfter.top)<4,'first key after replay');
   // With large type a manual scroll can put the centre just below the pinned bar.
   // Normal type reaches the end of the page earlier.
   await save.evaluate(el=>{

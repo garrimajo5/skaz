@@ -2155,6 +2155,38 @@ test('biography replacement captures the scroll offset before detaching the edit
  assert.deepEqual(JSON.parse(restored),[[320,335,'backward'],310]);
 });
 
+test('dialog positions follow only the same unchanged draft on the same sheet',()=>{
+ const h=harness({hash:'#hero'});
+ const effects=h.run(`
+  render();
+  biographyForScope();
+  const seen=[];
+  let field;
+  const get=document.getElementById.bind(document);
+  document.getElementById=id=>id==='hero-bio-input-goals'?field:get(id);
+  function rotate(change){
+   const draft={value:'Маяк'};
+   biographyDrafts.set('goals',draft);
+   field={value:draft.value,selectionStart:1,selectionEnd:3,selectionDirection:'backward',scrollTop:87};
+   dialogBiographyPositions=captureDialogBiography();
+   field={value:draft.value,setSelectionRange(...args){seen.push(args)}};
+   change(draft);
+   restoreDialogBiography();
+   restoreDialogBiography();
+   seen.push(field.scrollTop??null);
+  }
+  rotate(()=>{});
+  rotate(draft=>biographyDrafts.set('goals',{...draft}));
+  rotate(draft=>{draft.value=field.value='Порт'});
+  rotate(()=>{field.value='Иной текст'});
+  rotate(()=>{document.activeElement=field});
+  rotate(()=>{routeVersion++});
+  rotate(()=>{SkazStorage.contextKey=()=> 'different'});
+  JSON.stringify(seen);
+ `);
+ assert.deepEqual(JSON.parse(effects),[[1,3,'backward'],87,null,null,null,null,null,null]);
+});
+
 test('rebuilding the sheet restores only matching draft positions in this game',()=>{
  const h=harness({hash:'#hero'});
  const effects=h.run(`

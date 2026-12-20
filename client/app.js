@@ -1613,6 +1613,29 @@ function restDialog(trigger=null) {
 }
 
 let workspaceDialogTrigger = null;
+// A modal takes focus away from the sheet. Keep the pre-rotation wrapping
+// even if a server response rebuilds the sheet before the dialog closes.
+let dialogBiographyPositions=null;
+function captureDialogBiography(){
+ if(page!=='hero'||!biographyDrafts.size)return null;
+ const positions=new WeakMap();
+ biographyDrafts.forEach((draft,id)=>{
+  const field=document.getElementById('hero-bio-input-'+id);
+  if(field&&field.value===draft.value)positions.set(draft,{value:draft.value,cursor:biographyCursor(field)});
+ });
+ return {positions,route:routeVersion,context:SkazStorage.contextKey()};
+}
+function restoreDialogBiography(){
+ const saved=dialogBiographyPositions;
+ dialogBiographyPositions=null;
+ if(!saved||page!=='hero'||saved.route!==routeVersion||saved.context!==SkazStorage.contextKey())return;
+ biographyDrafts.forEach((draft,id)=>{
+  const previous=saved.positions.get(draft);
+  if(!previous||previous.value!==draft.value)return;
+  const field=document.getElementById('hero-bio-input-'+id);
+  if(field&&field.value===draft.value&&field!==document.activeElement)applyBiographyCursor(field,previous.cursor);
+ });
+}
 let deferredCrestReveal = null;
 let modalCancel = null;
 let dialogReadingFocus = null;
@@ -1668,6 +1691,7 @@ function modal(html,{retainView=false,onCancel=null,focusReturn=null,revealFocus
  modalCancel=onCancel;
  const dialog=$('#dialog'),content=$('#dialog-content');
  if (!dialog.open) {
+  dialogBiographyPositions=captureDialogBiography();
   deferredCrestReveal=null;
   const active = document.activeElement;
   const action = focusReturn || active?.closest('#main .workspace-actions button[id]');
@@ -1704,6 +1728,7 @@ function modal(html,{retainView=false,onCancel=null,focusReturn=null,revealFocus
 function restoreWorkspaceDialogFocus() {
  const dialog = $('#dialog');
  if (dialog.open) return;
+ restoreDialogBiography();
  const previous = workspaceDialogTrigger;
  workspaceDialogTrigger = null;
  // The server can refresh the panel while this dialog is open.
