@@ -83,6 +83,10 @@ function biographySection(id,label){
  const draft=biographyDrafts.get(id);
  const value=SkazStorage.biography?.()?.[id]??'';
  const allowed=location.protocol!=='file:'&&SkazStorage.can('character')&&SkazStorage.profileEditorsAvailable?.()!==false;
+ if(allowed&&draft?.dismissConflict){
+  draft.dismissConflict();
+  delete draft.dismissConflict;
+ }
  reconcileBiographyDraft(id,draft,value);
  const pending=draft?.saving===true;
  const changed=draft&&draft.base!==value;
@@ -215,7 +219,9 @@ async function biographyAction(button){
   draft.saving=false;
   if(error.unconfirmedBiography)draft.unconfirmed=SkazCharacterBiography.validate(id,sent);
   if(page==='hero')finishBiographyEdit(id,true,restoreButton);
-  toast(error.message,undefined,{error:true});
+  const conflict=error.status===409;
+  const dismiss=toast(error.message,undefined,{error:true,dismissible:conflict});
+  if(conflict)draft.dismissConflict=dismiss;
   return;
  }
  if(scope!==biographyForScope()||biographyDrafts.get(id)!==draft)return;
@@ -1960,7 +1966,7 @@ function rememberToastFocus(event){
  }
 }
 $('#toast').addEventListener('focusin',rememberToastFocus);
-function toast(text,undo,{error=false,persistent=false,inDialog=false,dialogTop=false,dialogAction=null,resourceUndo=false,resourceProblem=false,queuedUndo=false}={}){
+function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,dialogAction=null,resourceUndo=false,resourceProblem=false,queuedUndo=false}={}){
  const notification=$('#toast'),dialog=$('#dialog');
  clearTimeout(toastTimer);
  resetDialogNoticePosition(notification);
@@ -2076,7 +2082,7 @@ function toast(text,undo,{error=false,persistent=false,inDialog=false,dialogTop=
   toastVersion++;
   hide();
  },undo?12000:5000);
- if(dialogTop)return ()=>{
+ if(dialogTop||dismissible)return ()=>{
   if(version!==toastVersion)return;
   clearTimeout(toastTimer);
   toastVersion++;
