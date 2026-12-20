@@ -381,9 +381,15 @@ try{
    const target=el.nextElementSibling.querySelector('strong'),r=target.getBoundingClientRect();
    return [el===document.activeElement,target.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),el.value];
   });
-  const next=await nav.getByRole('button',{name:/Далее/}).evaluate(hit);
   assert.deepEqual(card,[true,true,id],profile+' selected class after rotation');
-  assert.ok(next,profile+' next after rotation');
+  const next=nav.getByRole('button',{name:/Далее/});
+  assert.ok(await next.isEnabled()&&await next.evaluate(hit),profile+' next after rotation');
+  const rect=await next.boundingBox();
+  await page.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2);
+  await host.getByRole('heading',{name:'Хиты и умения',exact:true}).waitFor();
+  await host.getByRole('button',{name:'Назад',exact:true}).press('Enter');
+  await nav.waitFor();await frame();
+  assert.equal(await selected.inputValue(),id,profile+' class after going back');
   await page.keyboard.press('Escape');await host.waitFor({state:'hidden'});await frame();
   assert.equal(await box.inputValue(),value,profile+' unsaved story');
   assert.ok(await level.evaluate(hit),profile+' return target');
