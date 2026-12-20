@@ -1072,6 +1072,19 @@ test('class intake moves focus to the edited row and clears only a removed start
  assert.deepEqual(writes[0].body.classes,[{classId:'artificer',level:3},{classId:'bard',level:6}]);
  assert.equal(writes[0].body.firstClassId,'bard');
 });
+test('unrepresentable manual totals explain the range before asking for levels',()=>{
+ for(const level of [1,41]){
+  const q=editorFixture();
+  const rows=[...entryShape.multiclass.rows,{key:'w',classId:'wizard',level:6,confirmed:1}];
+  const info={...entryShape,level,multiclass:{...entryShape.multiclass,rows,requiresLevelReview:true}};
+  let manual=0;
+  q.mount(q.root,{info,transport:{},onStep(){},onManual(){manual++;},isCurrent:()=>true});
+  assert.ok(walk(q.root).some(node=>node.textContent?.includes('от 2 до 40')));
+  assert.equal(q.button('Подтвердить уровни'),undefined);
+  q.button('Изменить уровни вручную').onclick();
+  assert.equal(manual,1);
+ }
+});
 test('manual total correction retains first class, confirms only once and resumes at the corrected level',async()=>{
  const q=editorFixture(),writes=[],levels=[];
  const rows=[{key:'w',classId:'wizard',level:6,confirmed:1},{key:'f',classId:'fighter',level:3,confirmed:1}];

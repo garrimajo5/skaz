@@ -337,7 +337,11 @@ const SkazMulticlassAdvancement=(()=>{
    const title=heading(reconcile?'Сверка уровней классов':data.rows.length?'В каком классе получить уровень?':'Сверка классов персонажа');
    if(!data.rows.length||reconcile){
     if(data.classLabel)el(body,'p','Сейчас в листе: '+data.classLabel);
-    if(current.classId&&!reconcile){
+    if(reconcile&&(current.level<data.rows.length||current.level>20*data.rows.length)){
+     el(body,'p','Общий уровень '+current.level+' нельзя распределить между текущими классами ('+
+      data.rows.map(row=>name(row.classId)).join(', ')+'). Для сверки нужен итог от '+data.rows.length+
+      ' до '+20*data.rows.length+'. Измени общий уровень вручную или оставь лист как есть.');
+    }else if(current.classId&&!reconcile){
      el(body,'p','Подтверди сохранённую историю класса '+name(current.classId)+' перед добавлением нового класса.');
      action(controls(),'Подтвердить текущий класс',()=>send('link',{classId:current.classId,confirmed:true}),true);
     }else{
