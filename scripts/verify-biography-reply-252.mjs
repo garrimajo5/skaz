@@ -16,16 +16,75 @@ const profiles=[
  [320,568,'coal','edit-profile','profile-name'],
 ];
 
+// A newer version can arrive even after the first explicit comparison.
+async function checkConcurrentDraft(page,store,accept){
+ const other=await page.context().newPage();
+ try{
+  const start=store.read();
+  const draft='\n'+'Таинственный остров.\n'.repeat(20)+'Маяк';
+  const input=tab=>tab.locator('#hero-bio-input-goals');
+  const send=async(tab,action,status)=>{
+   const [response]=await Promise.all([tab.waitForResponse(endpoint),
+    tab.locator('#hero-bio-'+action+'-goals').click()]);
+   assert.equal(response.status(),status);
+  };
+  const position=()=>input(page).evaluate(el=>[el.value,el.selectionStart,el.selectionEnd,el.selectionDirection,el.scrollTop]);
+  await other.goto(origin+'/#hero');
+  await other.locator('#sync-status[data-state=ready]').waitFor();
+  await page.locator('#hero-bio-edit-goals').click();
+  await input(page).fill(draft);
+  await input(page).press('Control+End');
+  await input(page).press('Shift+ArrowLeft');
+  await page.waitForFunction(()=>document.querySelector('#hero-bio-input-goals').scrollTop>0);
+  const original=await position();
+  assert.deepEqual(original.slice(0,4),[draft,draft.length-1,draft.length,'backward']);
+  const versions=['Новая цель','Третья версия'];
+  for(const [i,value] of versions.entries()){
+   await other.locator('#hero-bio-edit-goals').click();
+   await input(other).fill(value);
+   await send(other,'save',200);
+   await send(page,i?'overwrite':'save',409);
+   await page.locator('#sync-status[data-state=problem]').waitFor();
+   await page.locator('#session-menu-trigger').click();
+   await page.locator('#sync-current').click();
+   await page.locator('#discard-draft').click();
+   await page.locator('#sync-status[data-state=ready]').waitFor();
+   assert.deepEqual(await position(),original);
+   // The earlier confirmation must not be reused for the new text.
+   assert.equal(await page.locator('#hero-bio-overwrite-goals').count(),0);
+   await page.locator('#hero-bio-save-goals').click();
+   assert.equal(await page.locator('#hero-block-goals blockquote').textContent(),value);
+   const overwrite=page.locator('#hero-bio-overwrite-goals');
+   assert.ok(await overwrite.evaluate(button=>{
+    const box=button.getBoundingClientRect();
+    return document.activeElement===button&&button.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));
+   }),'The new comparison must focus a reachable overwrite button');
+   assert.deepEqual(await position(),original);
+   assert.equal(store.read().revision,start.revision+i+1);
+   assert.equal(store.read().characterBiography.goals,value);
+  }
+  if(accept)await send(page,'overwrite',200);
+  else await page.locator('#hero-bio-cancel-goals').click();
+  await page.locator('#hero-bio-edit-goals').waitFor();
+  await page.reload();
+  const expected=accept?draft.trim():versions.at(-1);
+  assert.equal(await page.locator('#hero-block-goals .hero-biography-value').textContent(),expected);
+  assert.equal(store.read().revision,start.revision+2+Number(accept));
+  assert.deepEqual(store.read().context,start.context);
+ }finally{await other.close();}
+}
+
 async function check(browser,[width,height,theme,control,dialogTarget]){
  const store=createFieldFixture();
  const server=createApp(store);
- let page,release;
+ let context,page,release;
  try{
   await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
-  page=await browser.newPage({viewport:{width,height}});
-  page.setDefaultTimeout(7500);
+  context=await browser.newContext({viewport:{width,height}});
+  context.setDefaultTimeout(7500);
+  page=await context.newPage();
   const errors=[];
-  page.on('pageerror',error=>errors.push(error.message));
+  context.on('weberror',error=>errors.push(error.error().message));
   await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),theme);
   await page.goto(origin+'/#hero');
   const field=page.locator('#hero-bio-input-goals');
@@ -101,11 +160,14 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   const end=store.read();
   assert.equal(end.revision,start.revision+2);
   assert.deepEqual(end.context,start.context);
+  // Exercise both outcomes in the same browser profile, including the narrow phone.
+  const accept=width===320||width===1180;
+  await checkConcurrentDraft(page,store,accept);
   assert.deepEqual(errors,[]);
-  console.log(width,height,theme,control,'OK');
+  console.log(width,height,theme,control,accept?'overwrite':'cancel','OK');
  }finally{
   release?.();
-  await page?.close();
+  await context?.close();
   if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok));}
   store.close();
  }
