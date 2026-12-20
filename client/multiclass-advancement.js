@@ -353,9 +353,13 @@ const SkazMulticlassAdvancement=(()=>{
       'Укажи существующие классы и их текущие уровни.';
      el(body,'p',note+' Уровень в листе: '+(current.level??'не указан')+'.');
      const classes=[['','Выбери класс'],...names];
+     const sumNotice=el(body,'p');
+     sumNotice.tabIndex=-1;
+     sumNotice.className='notice';
+     sumNotice.hidden=true;
      const rowContainer=el(body,'div');
      const fields=[];
-     let shownProblem=null;
+     let shownProblem=null,fieldNotice=null;
      const first=reconcile?null:select(body,'Первый класс, если известен',[['','Не указан'],...names],firstClassId,value=>{
       firstClassId=value||null;
       clearResolvedProblem();
@@ -429,13 +433,20 @@ const SkazMulticlassAdvancement=(()=>{
        seen.add(row.classId);
       }
       if(firstClassId&&!seen.has(firstClassId))return {control:first,message:'Первый класс должен быть в списке. Выбери его заново или оставь пустым.'};
-      if(total!==current.level)return {control:null,message:'Сумма уровней должна совпадать с уровнем листа ('+current.level+').'};
+      if(total!==current.level)return {control:sumNotice,message:'Сумма уровней: '+total+' из '+current.level+'. Проверь уровни классов.'};
       return null;
      }
      function clearBaselineProblem(){
       if(!shownProblem)return;
-      shownProblem.control?.removeAttribute('aria-invalid');
-      if(status.textContent===shownProblem.message)report('');
+      if(shownProblem.control===sumNotice){
+       sumNotice.hidden=true;
+       sumNotice.textContent='';
+      }else{
+       shownProblem.control.removeAttribute('aria-invalid');
+       shownProblem.control.removeAttribute('aria-describedby');
+       fieldNotice.remove();
+       fieldNotice=null;
+      }
       shownProblem=null;
      }
      function clearResolvedProblem(){
@@ -445,16 +456,28 @@ const SkazMulticlassAdvancement=(()=>{
        clearBaselineProblem();
        return;
       }
-      if(status.textContent===shownProblem.message)report(latest.message);
+      (fieldNotice??sumNotice).textContent=latest.message;
       shownProblem=latest;
      }
      action(actions,reconcile?'Подтвердить уровни':'Подтвердить состав',()=>{
       clearBaselineProblem();
       shownProblem=baselineProblem();
       if(shownProblem){
-       shownProblem.control?.setAttribute('aria-invalid','true');
-       reportError(shownProblem.message);
-       shownProblem.control?.focus();
+       if(shownProblem.control===sumNotice){
+        sumNotice.textContent=shownProblem.message;
+        sumNotice.hidden=false;
+        sumNotice.focus({preventScroll:true});
+        sumNotice.scrollIntoView?.({block:'start'});
+        return;
+       }
+       const {control,message}=shownProblem;
+       fieldNotice=el(control.parentElement,'span',message);
+       fieldNotice.id='advancement-baseline-error';
+       fieldNotice.className='small';
+       control.setAttribute('aria-invalid','true');
+       control.setAttribute('aria-describedby',fieldNotice.id);
+       control.focus({preventScroll:true});
+       control.parentElement.scrollIntoView?.({block:'center'});
        return;
       }
       const classes=baseline.map(row=>({classId:row.classId,level:Number(row.level)}));
