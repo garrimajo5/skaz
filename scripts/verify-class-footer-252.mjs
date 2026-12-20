@@ -40,7 +40,8 @@ const browser=await chromium.launch({
 try{
  mkdirSync(out,{recursive:true});
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
- const page=await browser.newPage({hasTouch:true});
+ const context=await browser.newContext({hasTouch:true});
+ const page=await context.newPage();
  page.setDefaultTimeout(6000);
  await page.goto('http://127.0.0.1:4337/#hero');
  const frame=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
@@ -434,7 +435,7 @@ try{
  // Only this final scenario writes to the disposable owner. Simulate the
  // fixture's HTTPS origin for same-origin POSTs on the loopback test page.
  const raises=[];
- await page.route('http://127.0.0.1:4337/api/**',async route=>{
+ await context.route('http://127.0.0.1:4337/api/**',async route=>{
   const request=route.request(),headers=request.headers();
   if(request.method()!=='POST'||headers.origin!=='http://127.0.0.1:4337')return route.continue();
   const response=await route.fetch({headers:{...headers,origin:'https://fixture.invalid'},maxRedirects:0});
@@ -465,6 +466,24 @@ try{
  assert.equal(raises.length,1);
  assert.equal(raises[0].status,200);
  assert.equal(view.read().revision,revision+1);
+ assert.deepEqual(view.read().characterBiography,beforeWrite.characterBiography);
+ const concurrent=process.env.SKAZ_QA_CONCURRENT_STORY==='1';
+ const remoteStory='Новый текст со второй вкладки';
+ if(concurrent){
+  const other=await context.newPage();
+  other.setDefaultTimeout(6000);
+  try{
+   await other.goto('http://127.0.0.1:4337/#hero');
+   await other.locator('#hero-bio-edit-backstory').click();
+   await other.locator('#hero-bio-input-backstory').fill(remoteStory);
+   await other.locator('#hero-bio-save-backstory').click();
+   await other.locator('#hero-bio-input-backstory').waitFor({state:'detached'});
+   assert.equal(view.read().characterBiography.backstory,remoteStory);
+  }finally{await other.close();}
+  await page.bringToFront();
+ }
+ const expected=view.read();
+ assert.equal(expected.revision,revision+(concurrent?2:1));
  await resize(844,390);await frame();
  assert.ok(await retry.evaluate(hit));
  assert.ok(await retry.evaluate(el=>el===document.activeElement));
@@ -477,20 +496,45 @@ try{
  assert.ok(await level.evaluate(el=>el===document.activeElement));
  assert.equal(await storyField.inputValue(),storyDraft);
  const raised=view.read();
- assert.equal(raised.revision,revision+1);
+ assert.equal(raised.revision,expected.revision);
  assert.equal(raised.characterSheet.level,10);
- assert.deepEqual(raised.characterBiography,beforeWrite.characterBiography);
- await page.locator('#hero-bio-save-backstory').tap();
+ assert.deepEqual(raised.characterBiography,expected.characterBiography);
+ const save=page.locator('#hero-bio-save-backstory');
+ if(concurrent){
+  // Reproduce a manual scroll with just the centre below the pinned bar.
+  await save.evaluate(el=>{
+   const box=el.getBoundingClientRect();
+   const edge=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom;
+   window.scrollBy({top:Math.floor(box.y+box.height/2-edge-5),behavior:'instant'});
+  });
+  await frame();
+  assert.ok(await save.evaluate(hit));
+  const box=await save.boundingBox();
+  const tapSamePoint=()=>page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+  await tapSamePoint();
+  const comparison=page.locator('#hero-compare-backstory');
+  await comparison.waitFor();await frame();
+  assert.ok(await comparison.evaluate(el=>el===document.activeElement));
+  assert.equal(await page.locator('#hero-block-backstory blockquote').innerText(),remoteStory);
+  const overwrite=page.locator('#hero-bio-overwrite-backstory');
+  assert.equal(await overwrite.isVisible(),false);
+  await tapSamePoint();await frame();await frame();
+  assert.equal(view.read().revision,raised.revision);
+  assert.equal(view.read().characterBiography.backstory,remoteStory);
+  assert.equal(await storyField.inputValue(),storyDraft);
+  if(!await overwrite.isVisible())await page.locator('#hero-block-backstory summary').tap();
+  await overwrite.tap();
+ }else await save.tap();
  await storyField.waitFor({state:'detached'});await frame();
  const written=view.read();
- assert.equal(written.revision,revision+2);
+ assert.equal(written.revision,raised.revision+1);
  assert.deepEqual(written.characterSheet,raised.characterSheet);
  assert.equal(written.characterBiography.backstory,storyDraft);
  await page.reload();await level.waitFor();
  await page.locator('#hero-jump-backstory').press('Enter');
  await page.locator('#hero-bio-edit-backstory').press('Enter');
  assert.equal(await storyField.inputValue(),storyDraft);
- console.log('Lost level receipt, exact retry and separate draft save OK');
+ console.log('Lost level receipt, exact retry and separate draft save OK',{concurrent});
 }finally{
  await browser.close();
  if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok));}
