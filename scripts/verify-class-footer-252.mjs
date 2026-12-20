@@ -356,6 +356,46 @@ try{
   assert.equal(await page.evaluate(()=>scrollY),before,profile+' position');
   console.log(profile,theme,'OK');
  }
+ // Rotate inside the wizard, then return to a still-unsaved sheet.
+ for(const theme of ['polar','atlas','coal'])for(const [width,height] of [[820,1180],[1180,820],[390,844],[844,390]]){
+  await resize(width,height);
+  await page.evaluate(theme=>localStorage.setItem('skaz-theme',theme),theme);
+  await page.reload();await level.waitFor();await frame();
+  assert.equal(await page.getAttribute('body','data-theme'),theme);
+  await page.locator('#hero-jump-backstory').press('Enter');await page.locator('#hero-bio-edit-backstory').press('Enter');
+  const box=page.locator('#hero-bio-input-backstory');
+  const value='Вымышленная история героя. '.repeat(55);
+  await box.fill(value);await box.press('Control+End');await frame();
+  await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));await frame();
+  assert.ok(await level.evaluate(hit));
+  const trigger=await level.boundingBox();
+  await page.touchscreen.tap(trigger.x+trigger.width/2,trigger.y+trigger.height/2);
+  await nav.waitFor();await frame();await page.keyboard.press('Tab');await frame();
+  await page.keyboard.press('ArrowLeft');await frame();
+  const selected=host.locator('input[name="advancement-class"]:checked');
+  const id=await selected.inputValue();
+  assert.equal(id,await choices.last().inputValue(),'wrap to the last class');
+  await resize(height,width);await frame();
+  const profile=theme+' '+width+'→'+height;
+  const card=await selected.evaluate(el=>{
+   const target=el.nextElementSibling.querySelector('strong'),r=target.getBoundingClientRect();
+   return [el===document.activeElement,target.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),el.value];
+  });
+  assert.deepEqual(card,[true,true,id],profile+' selected class after rotation');
+  const next=nav.getByRole('button',{name:/Далее/});
+  assert.ok(await next.isEnabled()&&await next.evaluate(hit),profile+' next after rotation');
+  const rect=await next.boundingBox();
+  await page.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2);
+  await host.getByRole('heading',{name:'Хиты и умения',exact:true}).waitFor();
+  await host.getByRole('button',{name:'Назад',exact:true}).press('Enter');
+  await nav.waitFor();await frame();
+  assert.equal(await selected.inputValue(),id,profile+' class after going back');
+  await page.keyboard.press('Escape');await host.waitFor({state:'hidden'});await frame();
+  assert.equal(await box.inputValue(),value,profile+' unsaved story');
+  assert.ok(await level.evaluate(hit),profile+' return target');
+  assert.ok(await level.evaluate(el=>document.activeElement===el),profile+' return focus');
+  console.log(profile,'draft OK');
+ }
  assert.equal(view.read().revision,revision);
 }finally{
  await browser.close();
