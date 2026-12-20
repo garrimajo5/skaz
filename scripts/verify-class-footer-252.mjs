@@ -183,8 +183,13 @@ try{
  for(const [width,height] of [[1180,820],[390,844]]){
   await page.setViewportSize({width,height});await frame();
   await page.locator('#hero-jump-backstory').press('Enter');await frame();
+  await page.locator('#hero-bio-edit-backstory').press('Enter');
+  const story=page.locator('#hero-bio-input-backstory');
+  const text='Встретить рассвет у маяка.';
+  await story.fill(text);
   await logo.press('Enter');
   await page.locator('#sync-history-chip').press('Tab');await frame();
+  assert.equal(await story.inputValue(),text);
   const next=page.locator(width===1180?'.sidebar nav [data-page="play"]':'#workspace-hero-link');
   assert.equal(await menu.evaluate(n=>n.open),false);
   assert.ok(await next.evaluate(n=>document.activeElement===n));
@@ -197,6 +202,9 @@ try{
   const skip=page.locator('#skip-to-content');
   assert.ok(await skip.evaluate(n=>document.activeElement===n));
   assert.ok(await skip.evaluate(hit));
+  assert.equal(await story.inputValue(),text);
+  await page.locator('#hero-bio-cancel-backstory').press('Enter');
+  await story.waitFor({state:'detached'});
  }
  await page.setViewportSize(original);await frame();
  // From Magic, opening the hero by name must leave keyboard focus on screen.
