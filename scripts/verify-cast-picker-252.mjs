@@ -12,7 +12,11 @@ const fixture=createQuickAccessFixture();
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const state=async()=> (await (await fetch(origin+'/api/workspace')).json()).state;
 const spell='srd51:2014:spell:magic-missile';
-const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
+const browser=await chromium.launch({
+ ...(process.env.SKAZ_QA_CHROMIUM?{executablePath:process.env.SKAZ_QA_CHROMIUM}:{channel:'msedge'}),
+ ignoreDefaultArgs:process.env.SKAZ_QA_NATIVE_SCROLLBARS==='1'?['--hide-scrollbars']:[],
+ args:mode?['--blink-settings=minimumFontSize=24']:[],
+});
 try{
  await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
  mkdirSync(dir,{recursive:true});
@@ -31,6 +35,10 @@ try{
   await page.setViewportSize({width,height});
   await frame(page);
   const narrow=await picker.isVisible();
+  assert.notEqual(narrow,await chosen.isVisible(),'Exactly one picker at '+width);
+  // A tablet can have a narrow action column alongside the resource panel.
+  const compact=await cast.evaluate(el=>el.closest('.play-spells').getBoundingClientRect().width<=410);
+  assert.equal(narrow,compact,'Wrong picker at '+width);
   const control=narrow?picker:chosen;
   const check=await control.evaluate(el=>{
    const box=el.getBoundingClientRect();
@@ -49,7 +57,7 @@ try{
   });
 
   assert.ok(check.space>=check.needed-0.5,JSON.stringify(check));
-  assert.ok(check.focused&&check.hit&&check.within,JSON.stringify(check));
+  assert.ok(check.focused&&check.hit&&check.within,JSON.stringify({width,height,...check}));
   assert.equal(check.label,narrow?'Кр.3':'3');
   if(height===844||width===1000)await page.screenshot({path:join(dir,width+'.png')});
  }

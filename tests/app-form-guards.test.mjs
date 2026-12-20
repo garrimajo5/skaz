@@ -973,7 +973,7 @@ test('a hidden circle picker hands focus only to the selected circle of the same
   window.innerHeight=844;
   getComputedStyle=()=>({position:'static'});
   document.querySelector=selector=>selector==='#dialog'?{open:false}:null;
-  const button={getClientRects:()=>[{}],getBoundingClientRect:()=>({top:60,bottom:104}),
+  const button={getClientRects:()=>[{}],getBoundingClientRect:()=>({top:60,bottom:104,height:44}),
    focus(options){calls.push(options);document.activeElement=this;}};
   const group={querySelector:s=>s==='[data-play-cast-level][aria-pressed="true"]'?button:null};
   const picker={
@@ -1003,6 +1003,43 @@ test('a hidden circle picker hands focus only to the selected circle of the same
   return JSON.stringify(calls);
  })()`);
  assert.deepEqual(JSON.parse(result),[{preventScroll:true}]);
+});
+
+test('legacy casting controls use the action column at both layout thresholds',()=>{
+ const result=harness({hash:'#play'}).run(`(()=>{
+  const active=new Set();
+  function resize(width){
+   syncCastLayout({getBoundingClientRect:()=>({width}),classList:{
+    toggle(name,on){if(on)active.add(name);else active.delete(name);}
+   }});
+   return Array.from(active);
+  }
+  return JSON.stringify([411,410,350,349.75,720].map(resize));
+ })()`);
+ assert.deepEqual(JSON.parse(result),[[],['cast-compact'],['cast-compact'],['cast-compact','cast-short'],[]]);
+});
+
+test('a visible cast choice clears the bottom menu even if native centering stops behind it',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`(()=>{
+  page='play';
+  const moves=[];
+  window.innerHeight=212;
+  window.scrollBy=options=>moves.push(options.top);
+  getComputedStyle=()=>({position:'static'});
+  document.querySelector=selector=>selector==='.bottomnav'
+   ?{getBoundingClientRect:()=>({top:127,height:85})}:null;
+  const choice={isConnected:true,closest:()=>null,getClientRects:()=>[{}],
+   getBoundingClientRect:()=>({top:114,bottom:158,height:44}),
+   scrollIntoView:options=>moves.push(options.block)};
+  document.activeElement=choice;
+  for(const visible of [true,false]){
+   workspaceResizeFocus={cast:true,target:choice,route:routeVersion,context:SkazStorage.contextKey(),view:{visible}};
+   restoreWorkspaceResizeFocus();
+  }
+  return JSON.stringify(moves);
+ })()`);
+ assert.deepEqual(JSON.parse(result),['center',35]);
 });
 
 test('hidden resource controls return focus to the visible list clear of the bottom dock',()=>{
