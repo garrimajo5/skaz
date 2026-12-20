@@ -53,13 +53,29 @@ async function checkConcurrentDraft(page,store,accept){
    assert.deepEqual(await position(),original);
    // The earlier confirmation must not be reused for the new text.
    assert.equal(await page.locator('#hero-bio-overwrite-goals').count(),0);
-   await page.locator('#hero-bio-save-goals').click();
+   const save=page.locator('#hero-bio-save-goals');
+   await save.scrollIntoViewIfNeeded();
+   const originalButton=await save.boundingBox();
+   await save.click();
    assert.equal(await page.locator('#hero-block-goals blockquote').textContent(),value);
-   const overwrite=page.locator('#hero-bio-overwrite-goals');
-   assert.ok(await overwrite.evaluate(button=>{
-    const box=button.getBoundingClientRect();
-    return document.activeElement===button&&button.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));
-   }),'The new comparison must focus a reachable overwrite button');
+   const comparison=page.locator('#hero-compare-goals');
+   assert.ok(await comparison.evaluate(el=>{
+    const box=el.getBoundingClientRect();
+    return document.activeElement===el&&el.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));
+   }),'Focus the comparison before offering a destructive action');
+   await page.keyboard.press('Enter');
+   assert.ok(await page.evaluate(({x,y,width,height})=>
+    !document.elementFromPoint(x+width/2,y+height/2)?.closest('[data-biography-action="overwrite"]'),originalButton),
+    'a second click at the save coordinates must not replace the remote version');
+   const summary=page.locator('#hero-block-goals summary');
+   const replace=page.locator('#hero-bio-overwrite-goals');
+   assert.equal(await replace.isVisible(),false);
+   await page.keyboard.press('Tab');
+   assert.ok(await summary.evaluate(el=>el===document.activeElement));
+   await page.keyboard.press('Enter');
+   assert.equal(await replace.isVisible(),true);
+   await page.keyboard.press('Tab');
+   assert.ok(await page.locator('#hero-bio-overwrite-goals').evaluate(el=>el===document.activeElement));
    assert.deepEqual(await position(),original);
    assert.equal(store.read().revision,start.revision+i+1);
    assert.equal(store.read().characterBiography.goals,value);

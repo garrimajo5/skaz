@@ -773,6 +773,13 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 .hero-block-actions button[data-biography-action], .hero-block-actions #edit-stats { display:grid; place-items:center; min-width:44px; padding:8px; }
 .hero-biography-block textarea { display:block; width:100%; resize:vertical; min-height:min(100px,var(--hero-editor-space,100px)); max-height:var(--hero-editor-space,none); background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:var(--radius-s); padding:10px; }
 .hero-biography-value { white-space:pre-wrap; overflow-wrap:anywhere; margin:0; }
+.hero-comparison { display:grid; gap:12px; margin-top:12px; }
+.hero-comparison p { margin:0; font-weight:600; }
+.hero-comparison p:focus { outline:2px solid var(--accent); outline-offset:2px; }
+.hero-comparison blockquote { padding:12px; border-inline-start:3px solid var(--accent); }
+.hero-comparison summary { padding-block:12px; min-height:44px; cursor:pointer; color:var(--accent); }
+.hero-comparison summary:focus-visible { outline:2px solid var(--accent); }
+.hero-comparison button { white-space:normal; }
 .hero-stats-block .hero-metrics[data-no-magic] { grid-template-columns:minmax(0,1fr); }
 .magic-resources .resource-controls { margin-top:12px; }
 #sheet-form [hidden] { display:none !important; }

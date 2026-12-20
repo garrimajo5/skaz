@@ -2114,7 +2114,8 @@ test('a lost biography reply only rebases on the actual submitted text',async()=
   assert.equal(calls,same?2:1);
   if(same)assert.doesNotMatch(form,/textarea|overwrite/);
   else{
-   assert.match(form,/overwrite/);
+   assert.match(form,/hero-bio-save-goals/);
+   assert.match(form,/hero-compare-goals[^]*<blockquote[^]*Лодка[^]*hero-bio-overwrite-goals/);
    assert.match(form,/Лодка/);
    assert.match(form,/Маяк на острове/);
   }
