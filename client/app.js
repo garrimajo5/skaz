@@ -93,7 +93,7 @@ function biographySection(id,label){
  const pending=draft?.saving===true;
  const changed=draft&&draft.base!==value;
  const overwrite=changed&&draft.conflict===value;
- const buttons=draft?biographyButton(id,overwrite?'overwrite':'save','saved',overwrite?'Сохранить поверх новой версии: '+label:'Сохранить: '+label,!allowed||pending)
+ const buttons=draft?biographyButton(id,'save','saved',overwrite?'Сравнить версии: '+label:'Сохранить: '+label,!allowed||pending)
   +biographyButton(id,'cancel','close','Отменить изменения: '+label,pending)
   :biographyButton(id,'edit','edit','Редактировать: '+label,!allowed);
  // HTML drops the first LF after <textarea>. Supply our own so a blank first line survives.
@@ -104,7 +104,11 @@ function biographySection(id,label){
   +'<div class="panel-title hero-block-header"><h2 tabindex="-1" id="hero-'+id+'-heading">'+label+'</h2>'
   +'<div class="hero-block-actions">'+buttons+'</div></div>'+body
   +(draft?.unsent?'<p class="small" role="status">Есть новые правки. Сохрани их отдельно.</p>':'')
-  +(overwrite?'<p class="small" role="status">Блок изменился. Проверь сохранённую версию перед заменой.</p><blockquote class="hero-biography-value">'+esc(value||'Поле очищено')+'</blockquote>':'')+'</section>';
+  +(overwrite?'<div class="hero-comparison"><p tabindex="-1" id="hero-compare-'+id+'">Сохранённая версия</p>'
+   +'<blockquote class="hero-biography-value">'+esc(value||'Поле очищено')+'</blockquote>'
+   +'<details data-comparison-field="'+id+'"><summary id="hero-replace-'+id+'">Заменить моим текстом</summary>'
+   +'<button type="button" id="hero-bio-overwrite-'+id+'" data-biography-action="overwrite" data-biography-field="'+id+'"'
+   +(!allowed||pending?' disabled':'')+'>Подтвердить замену</button></details></div>':'')+'</section>';
 }
 function replaceBiographySection(id){
  const current=document.getElementById('hero-block-'+id);
@@ -119,7 +123,7 @@ function replaceBiographySection(id){
 function restoreBiographyButton(id,action){
  document.querySelector('#hero-block-'+id+' [data-biography-action="'+action+'"]')?.focus({preventScroll:true});
 }
-const heroSectionTarget='.hero-block-header h2[id],.hero-block-actions button[id]';
+const heroSectionTarget='.hero-block-header h2[id],.hero-block-actions button[id],.hero-comparison [id]';
 function visibleSectionTop(element){
  const rect=element?.getBoundingClientRect();
  return rect&&element.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2))?rect.top:null;
@@ -258,7 +262,7 @@ async function biographyAction(button){
  if(current!==draft.base&&(action!=='overwrite'||draft.conflict!==current)){
   draft.conflict=current;
   replaceBiographySection(id);
-  restoreBiographyButton(id,'overwrite');
+  document.getElementById('hero-compare-'+id)?.focus({preventScroll:true});
   return;
  }
  const sent=draft.value;
@@ -1235,6 +1239,13 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  const sectionScroll=sectionNav?.scrollLeft;
  const sectionTarget=sectionNav&&document.activeElement?.matches?.(heroSectionTarget)?document.activeElement:null;
  const targetTop=visibleSectionTop(sectionTarget);
+ const openComparisons=new Map();
+ if(sectionNav&&biographyDrafts.size){
+  for(const details of main.querySelectorAll('details[data-comparison-field][open]')){
+   const id=details.dataset.comparisonField;
+   openComparisons.set(id,biographyDrafts.get(id));
+  }
+ }
  const biographyField=page==='hero'&&document.activeElement?.matches?.('textarea[id^=hero-bio-input-]')?document.activeElement:null;
  if(biographyDrafts.size){
   biographyForScope();
@@ -1326,7 +1337,16 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   }
  }
  if(page==='hero'){
-  if(!retainedPreparation)biographyDrafts.forEach(restoreBiographyPosition);
+  if(!retainedPreparation){
+   biographyDrafts.forEach(restoreBiographyPosition);
+   // A new server value hides the comparison. Never expand a different draft.
+   for(const [id,draft] of openComparisons){
+    if(draft&&biographyDrafts.get(id)===draft&&draft.conflict===(SkazStorage.biography?.()?.[id]??'')){
+     const details=document.getElementById('hero-replace-'+id)?.closest('details');
+     if(details)details.open=true;
+    }
+   }
+  }
   const health=main.querySelector('#hero-hp-value'), value=state.hp+'/'+state.maxHp;
   if(health&&health.textContent!==value)health.textContent=value;
   if(biographyField&&!biographyField.isConnected&&mountedPreparation?.context===SkazStorage.contextKey()){
@@ -1358,7 +1378,9 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   }
  }
  if(sectionTarget&&!sectionTarget.isConnected&&document.activeElement===document.body){
-  const current=document.getElementById(sectionTarget.id);
+  const comparisonId=sectionTarget.closest?.('details[data-comparison-field]')?.dataset.comparisonField;
+  const current=document.getElementById(sectionTarget.id)||
+   (comparisonId&&document.getElementById('hero-bio-save-'+comparisonId));
   if(current&&!current.disabled&&main.contains(current)){
    current.focus({preventScroll:true});
    // A new warning can change the height above the selected section.
@@ -2788,6 +2810,17 @@ $('#main')?.addEventListener('focusin',event=>{
   syncHeroKeyboardSpace();
   const view=heroFocusViewport();
   if(view)revealHeroEditor(view);
+  rememberHeroFocusView();
+ }else if(target.matches?.('.hero-comparison p')){
+  // Read the server version first. A repeated Enter must never confirm it.
+  const toolbar=$('#main .hero-toolbar');
+  if(toolbar){
+   const shift=target.getBoundingClientRect().top-toolbar.getBoundingClientRect().bottom-8;
+   if(shift)window.scrollBy({top:Math.floor(shift),behavior:'instant'});
+  }
+  rememberHeroFocusView();
+ }else if(target.matches?.('.hero-comparison summary')){
+  revealBelowHeroToolbar(target,true);
   rememberHeroFocusView();
  }else if(target.matches?.('.hero-biography button')){
   revealBelowHeroToolbar(target);
