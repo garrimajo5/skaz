@@ -210,17 +210,35 @@ try{
  await resize(844,390);
  await frame();
  assert.equal((await position()).top,0,'respect reading earlier lines');
+ async function returnToSheet(width,height){
+  await page.evaluate(()=>{location.hash='spells'});
+  await page.locator('body[data-page=spells]').waitFor();
+  await resize(width,height);
+  await page.evaluate(()=>{location.hash='hero'});
+  await draft.waitFor();
+  await frame();
+ }
+ // Returning to a wrapped middle line must work before the first keystroke.
+ await draft.press('Control+Home');
+ for(let i=0;i<9;i++)await draft.press('ArrowDown');
+ await frame();
+ const middle=await position();
+ await returnToSheet(320,620);
+ const restored=await position();
+ assert.equal(restored.focused,false);
+ assert.equal(restored.caret,middle.caret);
+ await draft.press('ArrowRight');
+ await frame();
+ assert.ok(Math.abs((await position()).top-restored.top)<4,'return must reveal the middle line');
+ await draft.evaluate(el=>{el.scrollTop=0});
+ await returnToSheet(844,390);
+ assert.equal((await position()).top,0,'return must respect manual scroll');
  // Rotate while the sheet is unmounted. Check the position before focusing again.
  await draft.press('Control+Home');
  await draft.press('Control+End');
  await frame();
  const landscape=await position();
- await page.evaluate(()=>{location.hash='spells'});
- await page.locator('body[data-page=spells]').waitFor();
- await resize(390,844);
- await page.evaluate(()=>{location.hash='hero'});
- await draft.waitFor();
- await frame();
+ await returnToSheet(390,844);
  const portrait=await position();
  assert.equal(portrait.focused,false);
  assert.equal(portrait.caret,story.length);
