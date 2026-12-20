@@ -1683,8 +1683,15 @@ function revealWorkspaceDialogTrigger(target,workspaceAction){
 function revealBelowHeroToolbar(target,checkDock=target.matches?.('button')){
  const toolbar=$('#main .hero-toolbar');
  if(!toolbar)return;
- const top=target.getBoundingClientRect().top;
+ const {top,height}=target.getBoundingClientRect();
  const toolbarBottom=toolbar.getBoundingClientRect().bottom;
+ // A wrapped heading can fill the entire gap between two native scrollbars.
+ const spare=workspaceVerticalBounds(window.visualViewport).bottom-toolbarBottom-height;
+ if(spare<12){
+  const shift=Math.round(top-toolbarBottom-Math.max(0,spare/2));
+  if(shift)window.scrollBy({top:shift,behavior:'instant'});
+  return;
+ }
  const edge=toolbarBottom+8;
  if(top<edge)window.scrollBy({top:Math.floor(top-edge),behavior:'instant'});
  else if(checkDock)revealAboveWorkspaceDock(target,toolbarBottom);

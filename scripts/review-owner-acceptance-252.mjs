@@ -412,7 +412,12 @@ async function checkCharacterToolbar(page,profile) {
     const {top,bottom}=input.getBoundingClientRect();
     const header=document.querySelector('.hero-toolbar').getBoundingClientRect();
     const dock=document.querySelector('.bottomnav').getBoundingClientRect();
-    return {visible:top>=header.bottom&&bottom<=dock.top,caret:input===document.activeElement&&input.selectionStart===caret};
+    const style=getComputedStyle(input);
+    const textSpace=input.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);
+    return {
+     visible:top>=header.bottom&&bottom<=dock.top&&textSpace>=Math.floor(parseFloat(style.lineHeight)),
+     caret:input===document.activeElement&&input.selectionStart===caret,
+    };
    },caret);
    assert.deepEqual(position,{visible:true,caret:true});
    assert.equal(await textarea.inputValue(),draft);
@@ -563,6 +568,7 @@ mkdirSync(out,{recursive:true});
 const browserOptions=chromiumPath?{executablePath:resolve(chromiumPath)}:{channel:'msedge'};
 const largePhone=process.env.SKAZ_QA_LARGE_PHONE==='1';
 if(largePhone)browserOptions.args=['--blink-settings=minimumFontSize=24'];
+if(process.env.SKAZ_QA_NATIVE_SCROLLBARS==='1')browserOptions.ignoreDefaultArgs=['--hide-scrollbars'];
 const browser=await chromium.launch({...browserOptions,headless:true});
 try{
  const results=[];
