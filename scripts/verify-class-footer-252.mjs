@@ -423,6 +423,18 @@ try{
    const delta=await middleField.evaluate(el=>el.scrollTop)-top;
    assert.ok(Math.abs(delta)<4,profile+' first key shifted text by '+delta);
   }
+  // Now leave focus on a section heading instead of inside a modal.
+  await page.locator('#hero-jump-backstory').press('Enter');await frame();
+  if(readStart)await middleField.evaluate(el=>el.scrollTop=0);
+  await resize(width,height);await frame();
+  await page.locator('#hero-jump-goals').press('Enter');await frame();
+  const returned=await middleField.evaluate(el=>el.scrollTop);
+  if(readStart)assert.equal(returned,0,profile+' section change must respect reading position');
+  else{
+   await middleField.press('Shift+ArrowRight');await frame();
+   const delta=await middleField.evaluate(el=>el.scrollTop)-returned;
+   assert.ok(Math.abs(delta)<4,profile+' section return shifted text by '+delta);
+  }
   console.log(profile,'draft OK');
  }
  // Same total level, different class progression. No commit to the sheet.

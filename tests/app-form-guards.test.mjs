@@ -2155,7 +2155,7 @@ test('biography replacement captures the scroll offset before detaching the edit
  assert.deepEqual(JSON.parse(restored),[[320,335,'backward'],310]);
 });
 
-test('dialog positions follow only the same unchanged draft on the same sheet',()=>{
+test('resize restores a blurred line only once for the same unchanged editor',()=>{
  const h=harness({hash:'#hero'});
  const effects=h.run(`
   render();
@@ -2167,12 +2167,14 @@ test('dialog positions follow only the same unchanged draft on the same sheet',(
   function rotate(change){
    const draft={value:'Маяк'};
    biographyDrafts.set('goals',draft);
-   field={value:draft.value,selectionStart:1,selectionEnd:3,selectionDirection:'backward',scrollTop:87};
-   dialogBiographyPositions=captureDialogBiography();
-   field={value:draft.value,setSelectionRange(...args){seen.push(args)}};
+   field={id:'hero-bio-input-goals',value:draft.value,selectionStart:1,selectionEnd:3,
+    selectionDirection:'backward',scrollTop:87,clientHeight:100,setSelectionRange(...args){seen.push(args)}};
+   rememberIdleBiography(field);
+   field.scrollTop=0;
+   field.clientHeight=140;
    change(draft);
-   restoreDialogBiography();
-   restoreDialogBiography();
+   biographyDrafts.forEach(resizeIdleBiography);
+   biographyDrafts.forEach(resizeIdleBiography);
    seen.push(field.scrollTop??null);
   }
   rotate(()=>{});
@@ -2180,11 +2182,11 @@ test('dialog positions follow only the same unchanged draft on the same sheet',(
   rotate(draft=>{draft.value=field.value='Порт'});
   rotate(()=>{field.value='Иной текст'});
   rotate(()=>{document.activeElement=field});
-  rotate(()=>{routeVersion++});
-  rotate(()=>{SkazStorage.contextKey=()=> 'different'});
+  rotate(()=>{field={...field}});
+  rotate(()=>{SkazStorage.contextKey=()=> 'different';biographyForScope()});
   JSON.stringify(seen);
  `);
- assert.deepEqual(JSON.parse(effects),[[1,3,'backward'],87,null,null,null,null,null,null]);
+ assert.deepEqual(JSON.parse(effects),[[1,3,'backward'],87,0,0,0,0,0,0]);
 });
 
 test('rebuilding the sheet restores only matching draft positions in this game',()=>{
