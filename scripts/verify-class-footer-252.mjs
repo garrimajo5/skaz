@@ -427,6 +427,9 @@ try{
   await page.locator('#hero-jump-backstory').press('Enter');await frame();
   if(readStart)await middleField.evaluate(el=>el.scrollTop=0);
   await resize(width,height);await frame();
+  const heading=page.locator('#hero-backstory-heading');
+  assert.ok(await heading.evaluate(el=>el===document.activeElement),profile+' heading focus');
+  assert.ok(await heading.evaluate(hit),profile+' heading visible');
   await page.locator('#hero-jump-goals').press('Enter');await frame();
   const returned=await middleField.evaluate(el=>el.scrollTop);
   if(readStart)assert.equal(returned,0,profile+' section change must respect reading position');
