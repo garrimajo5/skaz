@@ -138,7 +138,7 @@ function biographyEndGap(field){
  const gap=max-field.scrollTop;
  return gap<parseFloat(getComputedStyle(field).lineHeight)?gap:null;
 }
-// Measure wrapping only on resize. The old width is needed to distinguish
+// Measure wrapping only when the available space changes. The old width is needed to distinguish
 // editing a visible line from intentionally reading another part of the draft.
 function biographyLayout(field){
  const style=getComputedStyle(field);
@@ -155,7 +155,8 @@ function biographyCaret(field){
 function restoreBiographyLine(field,previous){
  if(!previous||!field.value||editingBiographyEnd(field))return;
  const current=biographyLayout(field);
- if(!previous.width||!current.width||!previous.line||!current.line)return;
+ if(!(previous.width>0&&current.width>0&&previous.line>0&&current.line>0))return;
+ if(Object.keys(current).every(key=>key==='scroll'||current[key]===previous[key]))return;
  const caret=biographyCaret(field);
  const mirror=document.createElement('div');
  Object.assign(mirror.style,{position:'fixed',visibility:'hidden',pointerEvents:'none',top:'0',left:'0',
@@ -194,7 +195,8 @@ function biographyCursor(field){
  if(!field)return null;
  const {selectionStart,selectionEnd,selectionDirection,scrollTop}=field;
  const endGap=field.value&&editingBiographyEnd(field)?biographyEndGap(field):null;
- return {selectionStart,selectionEnd,selectionDirection,scrollTop,endGap};
+ const layout=field.clientWidth&&field.value&&!editingBiographyEnd(field)?biographyLayout(field):null;
+ return {selectionStart,selectionEnd,selectionDirection,scrollTop,endGap,layout};
 }
 // Positions belong to the current in-memory draft, never to a field name alone.
 function rememberBiographyPosition(draft,id){
@@ -210,6 +212,7 @@ function applyBiographyCursor(field,cursor){
  field.setSelectionRange(cursor.selectionStart,cursor.selectionEnd,cursor.selectionDirection);
  // The sheet may have been unmounted when the viewport changed.
  field.scrollTop=cursor.endGap==null?cursor.scrollTop:field.scrollHeight-field.clientHeight-cursor.endGap;
+ restoreBiographyLine(field,cursor.layout);
 }
 function focusBiographyField(field,cursor){
  if(!field||field.readOnly)return;
