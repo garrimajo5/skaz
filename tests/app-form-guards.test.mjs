@@ -408,6 +408,31 @@ test('hero toolbar resize keeps both rows together, prioritizes focus and respec
  assert.deepEqual(JSON.parse(result),[79,98]);
 });
 
+test('short sheet entry moves only a clipped title focus into the command row',()=>{
+ const h=harness({hash:'#hero',matchMedia:()=>({matches:true,addEventListener(){}})});
+ const result=h.run(`
+  const frames=[],calls=[];
+  window.scrollY=0;
+  requestAnimationFrame=fn=>frames.push(fn);
+  document.querySelector=()=>null;
+  let top=10;
+  const heading={matches:s=>s==='#main .play-heading h1',getBoundingClientRect:()=>({top})};
+  document.getElementById=id=>id==='hero-jump-stats'?{
+   focus:options=>calls.push(options.preventScroll),
+   scrollIntoView:options=>calls.push(options.block),
+  }:null;
+  for(const choice of ['visible','elsewhere','clipped','other page']){
+   top=choice==='visible'?10:-15;
+   document.activeElement=choice==='elsewhere'?document.body:heading;
+   if(choice==='other page')page='spells';
+   revealCharacterTabsAtTop();
+   while(frames.length)frames.shift()();
+  }
+  JSON.stringify(calls);
+ `);
+ assert.deepEqual(JSON.parse(result),[true,'nearest']);
+});
+
 test('short landscape reveals obscured character tabs only from the page top',()=>{
  const h=harness({matchMedia:()=>({matches:true,addEventListener(){}})});
  const result=h.run(`

@@ -47,8 +47,30 @@ try{
   return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
  };
  await level.waitFor();
- // A single trailing letter is easy to miss even when the target still receives focus.
  const original=page.viewportSize();
+ // From Magic, opening the hero by name must leave keyboard focus on screen.
+ for(const [width,height,clipped] of [[1180,820,false],[700,240,true]]){
+  await page.setViewportSize({width,height});
+  await page.locator(':is(.bottomnav,.sidebar nav) [data-page="spells"]:visible').press('Enter');
+  await page.locator('body[data-page=spells]').waitFor();
+  await page.locator('#workspace-hero-link').press('Enter');
+  await page.locator('body[data-page=hero]').waitFor();
+  await frame();
+  const destination=page.locator(clipped?'#hero-jump-stats':'#main .play-heading h1');
+  assert.ok(await destination.evaluate(el=>el===document.activeElement));
+  assert.ok(await destination.evaluate(hit));
+  const offset=await page.evaluate(()=>scrollY);
+  await page.keyboard.press('Tab');
+  await frame();
+  const next=page.locator(clipped?'#hero-jump-alignment':'#workspace-hero-link');
+  assert.ok(await next.evaluate(el=>el===document.activeElement));
+  assert.ok(await next.evaluate(hit));
+  assert.equal(await page.evaluate(()=>scrollY),offset,'Tab should not move the open sheet');
+ }
+ await page.setViewportSize(original);
+ await page.goto('http://127.0.0.1:4337/#hero');
+ await frame();
+ // A single trailing letter is easy to miss even when the target still receives focus.
  const links=page.locator('.hero-toolbar [data-hero-section]');
  assert.equal(await links.count(),9);
  for(const [width,height] of [[320,212],[359,349],[360,299],[540,300],[599,390],[600,350]]){
