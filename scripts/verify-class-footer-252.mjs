@@ -31,7 +31,8 @@ const sessions={authenticate:()=>userId,check:()=>userId,login:()=>{throw Error(
 const server=createApp(store,{classAdvancement:true,individualWrites:true,publicOrigin:'https://fixture.invalid',sessions});
 const nativeBars=process.env.SKAZ_QA_NATIVE_SCROLLBARS==='1';
 const browser=await chromium.launch({
- channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[],
+ ...(process.env.SKAZ_QA_CHROMIUM?{executablePath:process.env.SKAZ_QA_CHROMIUM}:{channel:'msedge'}),
+ args:mode?['--blink-settings=minimumFontSize=24']:[],
  ignoreDefaultArgs:nativeBars?['--hide-scrollbars']:false,
 });
 try{
@@ -96,7 +97,9 @@ try{
    });
    assert.ok(bar>0,'Native scrollbar required for mouse test');
    for(const end of [true,false]){
-    await page.mouse.move(end?left+14:right-14,y);
+    // Start past the scrollbar arrow on engines that draw one.
+    const inset=bar+6;
+    await page.mouse.move(end?left+inset:right-inset,y);
     await page.mouse.down();
     await page.mouse.move(end?right-1:left+1,y,{steps:6});
     await page.mouse.up();
@@ -279,7 +282,10 @@ try{
   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
   await frame();
   const before=await page.evaluate(()=>scrollY);
-  await level.tap();
+  // Locator.tap() can scroll a pinned button before pointerdown on Chromium 94.
+  assert.ok(await level.evaluate(hit),profile+' visible before opening');
+  const trigger=await level.boundingBox();
+  await page.touchscreen.tap(trigger.x+trigger.width/2,trigger.y+trigger.height/2);
   await nav.waitFor();await frame();
   assert.equal(await choices.count(),13,profile);
   assert.ok(await nav.getByRole('button',{name:/Далее/}).evaluate(hit),profile+' next');

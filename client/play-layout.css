@@ -688,7 +688,7 @@ body[data-theme="polar"] .play-effects {
 @media (max-width:359px) and (max-height:349px) {
  .hero-toolbar {
   padding-inline:calc(var(--brand-inset, 8px) + var(--touch) + 6px) 4px;
-  gap:6px;
+  gap:4px;
  }
  .hero-toolbar .profile-sections { padding-inline:0; }
  .hero-toolbar .profile-sections button { padding-inline:2px; letter-spacing:-.025em; }
