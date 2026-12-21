@@ -8,7 +8,13 @@ import {createApp} from '../server/app.mjs';
 
 const [pkg,...flags]=process.argv.slice(2);
 const mode=flags.find(flag=>flag==='--large-type');
-if(!pkg||flags.filter(flag=>flag!=='--large-type').length>1||flags.some(flag=>!['--wizard','--entry','--bind','--conflict','--large-type'].includes(flag)))throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--wizard|--entry|--bind|--conflict] [--large-type]');
+const lost=flags.includes('--lost');
+const attempts=[];
+const scenarios=flags.filter(flag=>flag!=='--large-type'&&flag!=='--lost');
+if(!pkg||scenarios.length>1||scenarios.some(flag=>!['--wizard','--entry','--bind','--conflict'].includes(flag))
+ ||(lost&&!['--wizard','--entry'].includes(scenarios[0]))){
+ throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--wizard|--entry|--bind|--conflict] [--large-type] [--lost for --entry or --wizard]');
+}
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const source=createAdvancementFieldFixture('fighter');
@@ -43,6 +49,10 @@ try{
   const request=route.request(),headers=request.headers();
   if(request.method()!=='POST'||headers.origin!==origin)return route.continue();
   const response=await route.fetch({headers:{...headers,origin:'https://fixture.invalid'},maxRedirects:0});
+  if(lost&&request.url()===origin+'/api/class-advancement/'+(singleWizard?'apply':'multiclass-enter')){
+   attempts.push({body:request.postData(),status:response.status()});
+   if(attempts.length===1)return route.abort('failed');
+  }
   await route.fulfill({response});
  });
  await page.goto(origin+'/#hero');await ready(page);
@@ -54,6 +64,23 @@ try{
  else if(flags.includes('--entry'))await verifyEntry(page,host,before);
  else await verifyRoll(page,host,before,l);
 }finally{await browser.close();if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}store.close()}
+
+async function finishSpells(page,host,before){
+ if(lost){
+  const retry=host.getByRole('button',{name:'Повторить сохранение'});
+  await retry.waitFor();
+  const appliedRevision=view.read().revision;
+  assert.equal(appliedRevision,before.revision+(singleWizard?1:2));
+  assert.deepEqual(attempts.map(row=>row.status),[200]);
+  await retry.tap();
+  await page.locator('dialog[open]').waitFor({state:'hidden'});
+  assert.equal(view.read().revision,appliedRevision);
+  assert.deepEqual(attempts.map(row=>row.status),[200,200]);
+  assert.ok(attempts[0].body&&attempts[0].body===attempts[1].body);
+  console.log('Lost receipt: exact replay without a second write');
+ }else await page.locator('dialog[open]').waitFor({state:'hidden'});
+ await ready(page);
+}
 
 async function verifySearchPositions(page,groups,anchor){
  const positions=()=>Promise.all([...groups.map(([,input])=>input),anchor].filter(Boolean)
@@ -108,7 +135,7 @@ async function verifyWizard(page,host,before){
  assert.equal(await search.inputValue(),'Alarm');
  assert.ok(await hands.isChecked());
  await preview.tap();await confirm.tap();
- await page.locator('dialog[open]').waitFor({state:'hidden'});await ready(page);
+ await finishSpells(page,host,before);
  await page.reload();await ready(page);
  const after=view.read();
  assert.equal(after.revision,before.revision+1);
@@ -239,7 +266,7 @@ async function verifyEntry(page,host,before){
  assert.equal(view.read().revision,before.revision+1);
  assert.match(await host.innerText(),/Максимум хитов: 30 → 36/);
  await apply.tap();
- await page.locator('dialog[open]').waitFor({state:'hidden'});await ready(page);
+ await finishSpells(page,host,before);
  await page.reload();await ready(page);
  const after=view.read();
  assert.equal(after.revision,before.revision+2);
