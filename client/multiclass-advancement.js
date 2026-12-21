@@ -882,18 +882,27 @@ const SkazMulticlassAdvancement=(()=>{
     searchStatus.className='small';
     searchStatus.setAttribute('role','status');
     const picker=select(group,'Черта',[],draft.featId,value=>{
+     if(draft.featId===value)return;
      draft.featId=value;
      draft.featAgreed=false;
-     render('abilities');
+     agreement.checked=false;
+     updateList();
+     showSelection();
     });
     controls.set('feat',picker);
     const updateList=()=>SkazClassAdvancement.refreshFeatOptions(picker,searchStatus,feats,search.value,draft.featId??'');
     updateList();
-    const selected=feats.find(row=>row.id===draft.featId);
-    if(selected){
-     el(group,'p',selected.name.ru).className='advancement-selected-feat';
-     showFeatRules(group,selected);
+    const details=el(group,'div');
+    details.className='advancement-feat-details';
+    details.setAttribute('role','status');
+    function showSelection(){
+     details.replaceChildren();
+     const selected=feats.find(row=>row.id===draft.featId);
+     if(!selected)return;
+     el(details,'p',selected.name.ru).className='advancement-selected-feat';
+     showFeatRules(details,selected);
     }
+    showSelection();
    }else if(draft.choiceKind==='manual-feat'){
     const name=field(group,'Название черты','text',draft.featName,value=>{
      if((draft.featName??'').trim()!==value.trim()){

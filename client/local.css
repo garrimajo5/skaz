@@ -602,6 +602,13 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 #class-advancement-host .advancement-hit-choice > p { margin:4px 0 0; color:var(--muted); }
 #class-advancement-host .advancement-field input[type=number] { margin-inline-start:0; }
 #class-advancement-host button[aria-disabled=true] { cursor:wait; }
+#class-advancement-host .advancement-feat-details{
+ display:grid;align-content:start;gap:6px;overflow-wrap:anywhere;line-height:1.4;
+}
+#class-advancement-host .advancement-feat-details > p{margin:0;line-height:inherit}
+@media(min-height:850px){
+ #class-advancement-host .advancement-feat-details{min-block-size:calc(4.2em + 12px)}
+}
 #class-advancement-host .advancement-replacement-pair{
  display:grid;column-gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr));
 }
