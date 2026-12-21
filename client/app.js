@@ -1859,8 +1859,8 @@ function revealWorkspaceDialogTrigger(target,workspaceAction){
   revealBelowHeroToolbar(target);
   return;
  }
- if(target.dataset?.playCharges){
-  revealConsumablesFocus(target);
+ if(target.dataset?.playCharges||target.id==='play-summon-stat-block'){
+  revealPlayReadingFocus(target);
   return;
  }
  if(target.id==='rest'||target.dataset?.playRead||target.dataset?.playCast)revealAboveWorkspaceDock(target);
@@ -2081,6 +2081,7 @@ function revealAboveWorkspaceDock(target,stickyBottom=0){
 const inventoryChargeSelector='#inventory-page :is([data-inventory-charges],.inventory-search button)';
 const magicTrackerSelector='#magic-slot-balances .resource-dots :is(button, .tracker-empty)';
 function revealWorkspaceResource(target){
+ if(page==='play'&&target?.id==='play-summon-stat-block')return revealPlayReadingFocus(target);
  if(page==='inventory'&&target?.matches?.(inventoryChargeSelector)&&document.activeElement===target){
   const {top}=workspaceVerticalBounds(window.visualViewport);
   const gap=target.getBoundingClientRect().top-top-4;
@@ -2106,10 +2107,13 @@ function revealQuickControl(control){
  revealAboveWorkspaceDock(control);
 }
 function revealConsumablesFocus(target){
- if(target!==document.activeElement||!target?.matches?.(consumablesFocusSelector))return;
+ if(target?.matches?.(consumablesFocusSelector))revealPlayReadingFocus(target);
+}
+function revealPlayReadingFocus(target){
+ if(target!==document.activeElement)return;
  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
  const bounds=target.getBoundingClientRect();
- const margin=4;
+ const margin=target.id==='play-summon-stat-block'?6:4;
  const start=bounds.top-margin-top;
  const end=bounds.bottom+margin-bottom;
  if(bounds.height+margin*2<=bottom-top){
@@ -2964,7 +2968,7 @@ function rememberPlayControlVisibility(){
 window.addEventListener('scroll',rememberPlayControlVisibility,{passive:true});
 function rememberWorkspaceResizeFocus(event){
  if(deferredCrestReveal&&event.target!==deferredCrestReveal.target)deferredCrestReveal=null;
- const resourceControl=event.target.closest?.(inventoryChargeSelector)||event.target.closest?.('#play-resource-toggle, #quick-filter-exhausted, #rest, #quick-tools-toggle, #quick-resource-list button, [data-play-turn-counter]');
+ const resourceControl=event.target.closest?.(inventoryChargeSelector)||event.target.closest?.('#play-summon-stat-block, #play-resource-toggle, #quick-filter-exhausted, #rest, #quick-tools-toggle, #quick-resource-list button, [data-play-turn-counter]');
  const castChoice=event.target.closest?.('[data-play-cast-select], [data-play-cast-level]');
  const target=resourceControl||castChoice||event.target.closest?.(workspaceNavButtons);
  workspaceResizeFocus=target?{

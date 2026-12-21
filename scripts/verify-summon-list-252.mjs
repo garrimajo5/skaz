@@ -375,11 +375,30 @@ async function checkCampaignReturn(){
  const wolf=await id();
  assert.ok(wolf&&wolf!==first&&wolf!==second);
  assert.equal(await l('.play-hp-current').innerText(),'75');
- await tap(l('#play-summon-stat-block'));
+ const stat=l('#play-summon-stat-block');
+ const visibleStat=async()=>{
+  await frame(page);
+  assert.ok(await stat.evaluate(n=>{
+   const rect=n.getBoundingClientRect();
+   const dock=document.querySelector('.bottomnav').getBoundingClientRect();
+   return n===document.activeElement&&rect.top>=0&&rect.bottom<=(dock.height?dock.top:innerHeight)&&
+    n.contains(document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2));
+  }),JSON.stringify(page.viewportSize()));
+ };
+ await tap(stat);
  assert.match(await l('#dialog-content').innerText(),/Полярный волк/);
- await page.keyboard.press('Escape');await frame(page);
- assert.equal(await page.evaluate(()=>document.activeElement.id),'play-summon-stat-block');
+ await page.keyboard.press('Escape');
+ await visibleStat();
  await page.screenshot({path:join(dir,'wolf.png')});
+ await tap(stat);
+ await page.setViewportSize({width:820,height:580});await frame(page);
+ await tap(page.getByRole('button',{name:'К призыву',exact:true}).first());
+ await visibleStat();
+ for(const [width,height] of [[320,240],[700,212],[1180,360],[390,288],[820,1180]]){
+  await page.setViewportSize({width,height});
+  await visibleStat();
+ }
+ await page.setViewportSize({width:1180,height:820});await frame(page);
  await tap(l('button[data-page=campaign]:visible').first());
  await page.setViewportSize({width:820,height:1180});await frame(page);
  await tap(page.getByRole('button',{name:'Вернуться в игру'}).first());
