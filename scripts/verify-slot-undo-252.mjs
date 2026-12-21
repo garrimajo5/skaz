@@ -137,6 +137,14 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   }else if(switchRoute&&rotation)assert.ok(await slot(page,next).locator('button').nth(index).evaluate(hit),'destination slot after undo');
   if(menuOpen)assert.equal(await page.locator('#session-menu').evaluate(menu=>menu.open),false);
   else if(!switchRoute)assert.ok(await button.evaluate(hit),'returned after undo');
+  if(rotation&&route==='spells'&&!scrollAway&&!numeric&&!switchRoute){
+   const heading=page.locator('#magic-slots-title');
+   const rect=await heading.boundingBox(),crest=await page.locator('#session-menu-trigger').boundingBox();
+   const nav=await page.locator('.bottomnav').boundingBox(),key=await button.boundingBox();
+   if(nav&&crest&&key.y+key.height+Math.ceil(crest.y+crest.height+8-rect.y)<=nav.y-4){
+    assert.ok(rect.x>=crest.x+crest.width||rect.y>=crest.y+crest.height||rect.y+rect.height<=crest.y,'slot heading overlaps crest');
+   }
+  }
   const notice=page.locator('#toast.show > span');
   const undoDetail=await notice.locator('.undo-detail').textContent();
   assert.ok(undoDetail.includes((counter.current+(recover?1:-1))+' → '+counter.current),'undo describes the restored balance: '+undoDetail);
@@ -287,6 +295,7 @@ try{
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
  const profiles=[[320,568,'polar'],[820,1180,'atlas'],[1180,820,'coal'],[1512,982,'polar']];
  setSlot(3,4);
+ for(const profile of [[390,844,'atlas'],[430,932,'polar']])await check(profile,'spells',{rotation:'direct'});
  for(const route of ['spells','play'])await check([390,844,'atlas'],route,{recover:true,rotation:'direct'});
  for(const profile of profiles)for(const route of ['play','spells']){
   await check(profile,route);

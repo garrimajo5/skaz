@@ -2937,6 +2937,24 @@ test('Magic undo follows the same counter through a replaced numeric control and
  assert.deepEqual(JSON.parse(result),[[[false,'empty'],[true,'undo'],[true,'empty'],[true,'undo']],true]);
 });
 
+test('the Magic heading can clear the crest only if the focused slot stays above the dock',()=>{
+ const result=harness({hash:'#spells'}).run(`(()=>{
+  const calls=[],heading=$('#magic-slots-title'),brand=$('#sync-status');
+  $('#session-menu-trigger').getBoundingClientRect=()=>({left:8,right:52,top:8,bottom:52});
+  $('.bottomnav').getBoundingClientRect=()=>({top:250,height:70});
+  getComputedStyle=element=>({position:element===brand?'fixed':'static'});
+  window.innerHeight=320;
+  window.scrollBy=options=>calls.push(options.top);
+  heading.getBoundingClientRect=()=>({left:34,right:250,top:25.5,bottom:55.5,height:30});
+  for(const bottom of [212,211]){
+   revealBelowFixedCrest(heading,{getBoundingClientRect:()=>({bottom})});
+   calls.push('end');
+  }
+  return JSON.stringify(calls);
+ })()`);
+ assert.deepEqual(JSON.parse(result),['end',-35,'end']);
+});
+
 test('revealing a resource only scrolls obscured active controls in quick access or the Magic tracker',()=>{
  const result=harness({hash:'#play'}).run(`(()=>{
   const scrolls=[];
