@@ -62,6 +62,7 @@ async function checkSwitchConfirmation(theme){
  await tap(list.nth(1));
  await page.addScriptTag({content:themeAudit});
  const expected=['play-switch-title','play-switch-description','play-switch-back','play-switch-discard'];
+ let minText=Infinity,minFocus=Infinity;
  for(const key of ['play-switch-back','play-switch-discard']){
   await page.keyboard.press('Tab');await frame(page);
   const audit=await page.evaluate(ids=>{
@@ -69,6 +70,8 @@ async function checkSwitchConfirmation(theme){
    return {labels:rows.filter(r=>ids.includes(r.id)),focus,theme};
   },expected);
   assert.equal(audit.theme,theme);
+  minText=Math.min(minText,...audit.labels.map(row=>row.ratio));
+  minFocus=Math.min(minFocus,audit.focus.ratio);
   assert.equal(audit.focus.id,key);
   assert.ok(audit.focus.visible);
   assert.deepEqual(audit.labels.map(row=>row.id).sort(),[...expected].sort());
@@ -100,7 +103,7 @@ async function checkSwitchConfirmation(theme){
  assert.equal(await id(),second);
  assert.equal(await page.locator('.play-hp-current').innerText(),'0');
  await page.close();
- console.log(theme,'confirmation contrast, focus and unsaved summon OK');
+ console.log(theme,{minText,minFocus},'confirmation contrast, focus and unsaved summon OK');
 }
 
 async function checkList(){
