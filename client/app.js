@@ -3016,7 +3016,7 @@ function workspaceControlVisible(target,{fully=false}={}){
 }
 function rememberPlayControlVisibility(){
  const focus=workspaceResizeFocus;
- if(!(focus?.cast||focus?.resource||focus?.header)||focus.target!==document.activeElement||!focus.target.getClientRects().length)return;
+ if(!(focus?.cast||focus?.resource||focus?.reading)||focus.target!==document.activeElement||!focus.target.getClientRects().length)return;
  // Ignore scroll anchoring during a resize. Keep the last intentional reading position.
  if(focus.view&&(focus.view.width!==window.innerWidth||focus.view.height!==window.innerHeight))return;
  focus.view={width:window.innerWidth,height:window.innerHeight,visible:workspaceControlVisible(focus.target)};
@@ -3027,13 +3027,14 @@ function rememberWorkspaceResizeFocus(event){
  const resourceControl=event.target.closest?.(inventoryChargeSelector)||event.target.closest?.(magicTrackerSelector)||
   event.target.closest?.('#play-summon-stat-block, #play-resource-toggle, #quick-filter-exhausted, #rest, #quick-tools-toggle, #quick-resource-list :is(button, .tracker-empty), [data-play-turn-counter]');
  const castChoice=event.target.closest?.('[data-play-cast-select], [data-play-cast-level]');
- const header=event.target.closest?.(headerControlSelector);
- const target=resourceControl||castChoice||header||event.target.closest?.(workspaceNavButtons);
+ const reading=event.target.closest?.(headerControlSelector)||
+  event.target.closest?.('#catalog-retry, #catalog-book-heading, #catalog-search input[name=q]');
+ const target=resourceControl||castChoice||reading||event.target.closest?.(workspaceNavButtons);
  workspaceResizeFocus=target?{
-  target, header:Boolean(header), resource:Boolean(resourceControl), cast:Boolean(castChoice), current:target.getAttribute('aria-current')==='page',
+  target, reading:Boolean(reading), resource:Boolean(resourceControl), cast:Boolean(castChoice), current:target.getAttribute('aria-current')==='page',
   route:routeVersion, context:SkazStorage.contextKey(),
  }:null;
- if(castChoice||resourceControl||header)rememberPlayControlVisibility();
+ if(castChoice||resourceControl||reading)rememberPlayControlVisibility();
 }
 function clearWorkspaceResizeFocus(event){
  // A breakpoint can blur a hidden button without providing another focus target.
@@ -3077,9 +3078,9 @@ function restoreWorkspaceResizeFocus(){
   return;
  }
  if(target.getClientRects().length){
-  if((focus.header||resource&&(page==='play'||page==='inventory'||page==='spells'))&&document.activeElement===target){
+  if((focus.reading||resource&&(page==='play'||page==='inventory'||page==='spells'))&&document.activeElement===target){
    if(focus.view?.visible){
-    if(focus.header)revealReadingFocus(target);
+    if(focus.reading)revealReadingFocus(target);
     else revealWorkspaceResource(target);
    }
    focus.view=null;
@@ -3087,7 +3088,7 @@ function restoreWorkspaceResizeFocus(){
   }
   return;
  }
- if(focus.header)return;
+ if(focus.reading)return;
  if(resource){
   if(focus.view?.visible===false){workspaceResizeFocus=null;return;}
   const list=$('#quick-resource-list');
