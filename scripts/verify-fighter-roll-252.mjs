@@ -1,3 +1,4 @@
+import {reviewedFeatReferences} from '../server/catalog.mjs';
 import {openStore} from '../server/store.mjs';
 import {randomUUID} from 'node:crypto';
 import assert from 'node:assert/strict';
@@ -11,13 +12,14 @@ const mode=flags.find(flag=>flag==='--large-type');
 const lost=flags.includes('--lost');
 const attempts=[];
 const scenarios=flags.filter(flag=>flag!=='--large-type'&&flag!=='--lost');
-const spellCase=new Map([
+const advancementCase=new Map([
  ['--wizard',{endpoint:'apply',card:/Волшебник/,writes:1,book:2}],
  ['--entry',{endpoint:'multiclass-enter',card:/Воин/,writes:2,book:9}],
+ ['--feat',{endpoint:'multiclass-raise',card:/Следопыт/,writes:1,book:2}],
  ['--replace',{endpoint:'multiclass-raise',card:/Следопыт/,writes:1,book:4}],
 ]).get(scenarios[0]);
-if(!pkg||scenarios.length>1||(!spellCase&&(lost||scenarios.some(flag=>!['--bind','--conflict'].includes(flag))))){
- throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--replace|--wizard|--entry|--bind|--conflict] [--large-type] [--lost for --entry, --replace or --wizard]');
+if(!pkg||scenarios.length>1||(!advancementCase&&(lost||scenarios.some(flag=>!['--bind','--conflict'].includes(flag))))){
+ throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--feat|--replace|--wizard|--entry|--bind|--conflict] [--large-type] [--lost for --entry, --replace, --feat or --wizard]');
 }
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
@@ -31,11 +33,13 @@ const file=source.exportActive(15);source.close();
 const store=openStore(':memory:',{classAdvancement:true,coinWalletWrites:true,multiclassRead:true,multiclassWrites:true,featWrites:true});
 store.importActive({mutationId:randomUUID(),expectedRevision:store.read().revision,destination:'new-campaign',file});
 const replacing=flags.includes('--replace');
-if(spellCase)store.catalog.installBundled({version:store.catalog.previewBundled().version});
+if(advancementCase)store.catalog.installBundled({version:store.catalog.previewBundled().version});
 const userId='qa-level-owner';
 store.access.apply({action:'bootstrap-owner',userId,displayName:'Тест',campaignId:store.read().context.campaignId,characterId:store.read().context.characterId});
 const view=store.forUser(userId,'qa-class-footer',{write:true});
-const replacement=replacing?prepareReplacement():null;
+const feat=flags.includes('--feat');
+if(feat)store.catalog.importEntries({schemaVersion:1,entries:reviewedFeatReferences()},{apply:true,withBundledLinks:true});
+const replacement=replacing||feat?prepareRanger(feat?3:4):null;
 const sessions={authenticate:()=>userId,check:()=>userId,login:()=>{throw Error('no login')},logout:()=>{}};
 const server=createApp(store,{classAdvancement:true,individualWrites:true,publicOrigin:'https://fixture.invalid',sessions});
 const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
@@ -55,7 +59,7 @@ try{
   const request=route.request(),headers=request.headers();
   if(request.method()!=='POST'||headers.origin!==origin)return route.continue();
   const response=await route.fetch({headers:{...headers,origin:'https://fixture.invalid'},maxRedirects:0});
-  if(lost&&request.url()===origin+'/api/class-advancement/'+spellCase.endpoint){
+  if(lost&&request.url()===origin+'/api/class-advancement/'+advancementCase.endpoint){
    attempts.push({body:request.postData(),status:response.status()});
    if(attempts.length===1)return route.abort('failed');
   }
@@ -63,23 +67,24 @@ try{
  });
  await page.goto(origin+'/#hero');await ready(page);
  const host=l('#class-advancement-host');
- await l('#advance-class').tap();await host.waitFor();await host.getByRole('radio',{name:spellCase?.card??/Воин/}).waitFor();await frame(page);
+ await l('#advance-class').tap();await host.waitFor();await host.getByRole('radio',{name:advancementCase?.card??/Воин/}).waitFor();await frame(page);
  const before=view.read();
- assert.equal(before.characterSheet.level,replacing?10:4);
- if(replacing)await verifyReplacement(page,host,before,replacement);
+ assert.equal(before.characterSheet.level,replacing?10:feat?9:4);
+ if(feat)await verifyFeat(page,host,before);
+ else if(replacing)await verifyReplacement(page,host,before,replacement);
  else if(singleWizard)await verifyWizard(page,host,before);
  else if(flags.includes('--entry'))await verifyEntry(page,host,before);
  else await verifyRoll(page,host,before,l);
 }finally{await browser.close();if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}store.close()}
 
-async function finishSpells(page,host,before){
+async function finishAdvancement(page,host,before){
  if(lost){
   const retry=host.getByRole('button',{name:'Повторить сохранение'});
   await retry.waitFor();
   const applied=view.read();
-  assert.equal(applied.revision,before.revision+spellCase.writes);
+  assert.equal(applied.revision,before.revision+advancementCase.writes);
   assert.equal(applied.characterSheet.level,before.characterSheet.level+1);
-  assert.equal(applied.spellbook.length,spellCase.book);
+  assert.equal(applied.spellbook.length,advancementCase.book);
   assert.deepEqual(attempts.map(row=>row.status),[200]);
   await retry.tap();
   await page.locator('dialog[open]').waitFor({state:'hidden'});
@@ -91,11 +96,11 @@ async function finishSpells(page,host,before){
  await ready(page);
 }
 
-function prepareReplacement(){
+function prepareRanger(level){
  const characterId=view.read().context.characterId;
  const command=fields=>({mutationId:randomUUID(),expectedRevision:view.read().revision,characterId,...fields});
- view.saveCharacterSheet(command({sheet:{ruleset:'5e-2014',ancestry:'',className:'Волшебник / Следопыт',subclass:'',level:10,counters:[]}}));
- view.confirmMulticlass(command({version:1,firstClassId:'wizard',classes:[{classId:'wizard',level:6},{classId:'ranger',level:4}]}));
+ view.saveCharacterSheet(command({sheet:{ruleset:'5e-2014',ancestry:'',className:'Волшебник / Следопыт',subclass:'',level:6+level,counters:[]}}));
+ view.confirmMulticlass(command({version:1,firstClassId:'wizard',classes:[{classId:'wizard',level:6},{classId:'ranger',level}]}));
  const old='srd51:2014:spell:goodberry';
  function learn(classKey,state,catalogId=old){
   return view.saveMulticlassSpellSource(command({version:1,catalogId,classKey,state,sourceKey:null})).multiclassSpellSource.sourceKey;
@@ -105,6 +110,45 @@ function prepareReplacement(){
  const other='srd51:2014:spell:cure-wounds';
  const otherKey=learn('profile-ranger','known',other);
  return {old,keep,replace,other,otherKey};
+}
+
+async function verifyFeat(page,host,before){
+ const ranger=host.getByRole('radio',{name:/Следопыт · Текущий класс/});
+ await ranger.locator('..').tap();
+ const next=host.getByRole('button',{name:'Далее →'});
+ await next.tap();await host.getByText('Хиты за новую ступень').waitFor();
+ await next.tap();await host.getByText('Замена известного заклинания').waitFor();
+ await next.tap();
+ await host.getByRole('combobox',{name:'Что получить'}).selectOption('feat');
+ const query=host.getByRole('searchbox',{name:/Поиск черты/});
+ const picker=host.getByRole('combobox',{name:'Черта',exact:true});
+ const id='legacy:2014:mechanic:feat-grappler';
+ await query.fill('Grappler');
+ await page.keyboard.press('Tab');await frame(page);
+ assert.ok(await picker.evaluate(hit));
+ await page.keyboard.press('ArrowDown');await frame(page);
+ assert.equal(await picker.inputValue(),id);
+ await query.fill('Наблюдательный');
+ assert.match(await picker.locator('option:checked').innerText(),/Вне поиска · Борец/);
+ await host.getByRole('button',{name:'Назад',exact:true}).tap();
+ await next.tap();
+ assert.equal(await picker.inputValue(),id);
+ assert.equal(await query.inputValue(),'Наблюдательный');
+ await host.getByRole('checkbox',{name:/Остальные классовые/}).check();
+ await host.getByRole('button',{name:'Проверить повышение'}).tap();
+ const apply=host.getByRole('button',{name:'Подтвердить повышение'});
+ await apply.waitFor();
+ assert.match(await host.innerText(),/Черта: Борец[\s\S]*Сила 13/);
+ assert.equal(view.read().revision,before.revision);
+ await apply.tap();
+ await finishAdvancement(page,host,before);
+ await page.reload();await ready(page);
+ const after=view.read();
+ assert.equal(after.revision,before.revision+1);
+ assert.equal(after.characterSheet.level,10);
+ assert.deepEqual(after.classFeats,[{classId:'ranger',classLevel:4,catalogId:id,name:'Борец',agreedWithGm:false}]);
+ assert.deepEqual(after.multiclassProfile.spellSources,before.multiclassProfile.spellSources);
+ console.log(mode||'normal','ranger 3 → 4, feat retained outside search, warning without agreement');
 }
 
 async function verifyReplacement(page,host,before,{old,keep,replace,other,otherKey}){
@@ -210,7 +254,7 @@ async function verifyReplacement(page,host,before,{old,keep,replace,other,otherK
  assert.match(await host.innerText(),/«Чудо-ягоды» → «Тёмное зрение»/);
  assert.equal(view.read().revision,before.revision);
  await apply.tap();
- await finishSpells(page,host,before);
+ await finishAdvancement(page,host,before);
  await page.reload();await ready(page);
  const after=view.read();
  assert.equal(after.revision,before.revision+1);
@@ -279,7 +323,7 @@ async function verifyWizard(page,host,before){
  assert.equal(await search.inputValue(),'Alarm');
  assert.ok(await hands.isChecked());
  await preview.tap();await confirm.tap();
- await finishSpells(page,host,before);
+ await finishAdvancement(page,host,before);
  await page.reload();await ready(page);
  const after=view.read();
  assert.equal(after.revision,before.revision+1);
@@ -410,7 +454,7 @@ async function verifyEntry(page,host,before){
  assert.equal(view.read().revision,before.revision+1);
  assert.match(await host.innerText(),/Максимум хитов: 30 → 36/);
  await apply.tap();
- await finishSpells(page,host,before);
+ await finishAdvancement(page,host,before);
  await page.reload();await ready(page);
  const after=view.read();
  assert.equal(after.revision,before.revision+2);
