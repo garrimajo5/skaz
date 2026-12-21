@@ -58,23 +58,33 @@ test('replacing an open dialog updates its accessible name and resets focus and 
 test('a delayed sheet refresh restores the workspace health control only while it owns focus',()=>{
  const capture=source.slice(source.indexOf('const actorActionSelector='),source.indexOf("if(page==='play') SkazPlay.captureFocus();",source.indexOf('const actorActionSelector=')));
  const restore=source.slice(source.indexOf('if(actionFocus&&!actionFocus.isConnected'),source.indexOf('restoreQuickResourceFocus(quick,resourceFocus)',source.indexOf('if(actionFocus&&!actionFocus.isConnected')));
+ const header=source.match(/const headerControlSelector=.*;/)[0];
+ const reveal=source.slice(source.indexOf('if(keepHeaderVisible&&'),source.indexOf('if(enteringCharacterTabs)revealCharacterTabsAtTop()'));
+ const visibility=source.slice(source.indexOf('function workspaceControlVisible('),source.indexOf('function rememberPlayControlVisibility('));
  const calls=[];
- const health={id:'workspace-health',isConnected:false,closest:()=>null,matches:s=>s.includes('#workspace-health'),focus:options=>calls.push(options.preventScroll)};
+ const health={id:'workspace-health',isConnected:false,closest:()=>null,matches:s=>s.includes('#workspace-health')};
  const body={};
  const document={body,getElementById:id=>id===health.id?health:null};
  const mountedPreparation={page:'hero',context:'A'};
- const run=next=>{
+ const run=(next,before=90,after=126)=>{
+  let top=before;
+  health.focus=options=>{calls.push(options.preventScroll);document.activeElement=health;top=after};
+  health.getBoundingClientRect=()=>({top,bottom:top+50});
   document.activeElement={closest:s=>health.matches(s)?health:null};
-  vm.runInNewContext(capture+'\ndocument.activeElement=next;\n'+restore,{
+  vm.runInNewContext(header+'\n'+visibility+capture+'\ndocument.activeElement=next;\n'+restore+'\n'+reveal,{
+   window:{},workspaceVerticalBounds:()=>({top:0,bottom:144}),revealReadingFocus:target=>calls.push(target.id),
    document,next,page:'hero',mountedPreparation,SkazStorage:{contextKey:()=> 'A'},
   });
  };
  run(body);
- assert.deepEqual(calls,[true]);
+ assert.deepEqual(calls,[true,'workspace-health']);
+ run(body,143,143);
+ run(body,92,92);
+ run(body,160,160);
  run({id:'hero-jump-ideals'});
  mountedPreparation.context='B';
  run(body);
- assert.equal(calls.length,1);
+ assert.deepEqual(calls,[true,'workspace-health',true,true,true]);
 });
 
 for(const id of ['edit-stats','workspace-health','workspace-wallet','play-summon-stat-block','play-turn-action','new-place']) test(id+' dialog restores focus only on the same screen and game', () => {

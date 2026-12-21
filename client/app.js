@@ -1311,6 +1311,8 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
    document.activeElement?.closest?.('#main button[data-section-focus-return]')||
    document.activeElement?.closest?.(actorActionSelector)
   :null;
+ // A new balance can add a line to the status strip after the dialog closes.
+ const keepHeaderVisible=actionFocus?.matches?.(headerControlSelector)&&workspaceControlVisible(actionFocus,{fully:true});
  if(page==='play') SkazPlay.captureFocus();
  const updateResources=change==='resources'&&SkazStorage.readyToDisplay?.()!==false;
  const checkContext=page==='play'?quickResourceView?.context:mountedPreparation?.context;
@@ -1457,6 +1459,9 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  restoreConcentrationFocus(checkFocus,activeConcentrationHost);
  if(healthMayBeCovered)focusConcentrationCoveringHealth(activeConcentrationHost);
  if(page==='inventory'&&!retainedPreparation) void SkazStorage.inventory({preserveDialog:true});
+ if(keepHeaderVisible&&document.activeElement?.id===actionFocus.id&&!workspaceControlVisible(document.activeElement,{fully:true})){
+  revealReadingFocus(document.activeElement);
+ }
  if(enteringCharacterTabs)revealCharacterTabsAtTop();
  document.body.dataset.concentrationQuestion=String(Boolean($('.concentration-question')));
  scheduleWorkspaceNotice();
@@ -1862,7 +1867,7 @@ function revealWorkspaceDialogTrigger(target,workspaceAction){
   revealBelowHeroToolbar(target);
   return;
  }
- if(target.matches?.(actorControlSelector)||target.dataset?.playCharges||target.id==='play-summon-stat-block'||target.id==='book-add-spell'){
+ if(target.matches?.(headerControlSelector)||target.dataset?.playCharges||target.id==='play-summon-stat-block'){
   revealReadingFocus(target);
   return;
  }
@@ -2082,7 +2087,7 @@ function revealAboveWorkspaceDock(target,stickyBottom=0){
  if(shift>0&&bounds.height+2*focusMargin<=bottom-Math.max(top,stickyBottom))window.scrollBy({top:shift,behavior:'instant'});
 }
 const inventoryChargeSelector='#inventory-page :is([data-inventory-charges],.inventory-search button)';
-const actorControlSelector='#workspace-hero-link, #workspace-health, #workspace-wallet';
+const headerControlSelector='#workspace-hero-link, #workspace-health, #workspace-wallet, #inventory-wallet, #book-add-spell';
 const magicTrackerSelector='#magic-slot-balances .resource-dots :is(button, .tracker-empty)';
 function revealWorkspaceResource(target){
  if(page==='play'&&target?.id==='play-summon-stat-block')return revealReadingFocus(target);
@@ -2137,7 +2142,7 @@ function revealCharacterTabsAtTop(){
   if(document.activeElement?.matches?.('.hero-toolbar button'))return;
   // A resize can put the focused status control under the dock. Revealing the
   // section row instead would scroll the same control above the viewport.
-  if(document.activeElement?.matches?.(actorControlSelector)){
+  if(document.activeElement?.matches?.(headerControlSelector)){
    revealAboveWorkspaceDock(document.activeElement);
    return;
   }
@@ -2960,14 +2965,17 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
 }
 const workspaceNavButtons=':is(.sidebar nav, .bottomnav) button';
 let workspaceResizeFocus=null;
+function workspaceControlVisible(target,{fully=false}={}){
+ const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
+ const box=target.getBoundingClientRect();
+ return fully?box.top>=top&&box.bottom<=bottom:box.top<bottom&&box.bottom>top;
+}
 function rememberPlayControlVisibility(){
  const focus=workspaceResizeFocus;
- if(!(focus?.cast||focus?.resource||focus?.actor)||focus.target!==document.activeElement||!focus.target.getClientRects().length)return;
+ if(!(focus?.cast||focus?.resource||focus?.header)||focus.target!==document.activeElement||!focus.target.getClientRects().length)return;
  // Ignore scroll anchoring during a resize. Keep the last intentional reading position.
  if(focus.view&&(focus.view.width!==window.innerWidth||focus.view.height!==window.innerHeight))return;
- const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
- const box=focus.target.getBoundingClientRect();
- focus.view={width:window.innerWidth,height:window.innerHeight,visible:box.top<bottom&&box.bottom>top};
+ focus.view={width:window.innerWidth,height:window.innerHeight,visible:workspaceControlVisible(focus.target)};
 }
 window.addEventListener('scroll',rememberPlayControlVisibility,{passive:true});
 function rememberWorkspaceResizeFocus(event){
@@ -2975,13 +2983,13 @@ function rememberWorkspaceResizeFocus(event){
  const resourceControl=event.target.closest?.(inventoryChargeSelector)||event.target.closest?.(magicTrackerSelector)||
   event.target.closest?.('#play-summon-stat-block, #play-resource-toggle, #quick-filter-exhausted, #rest, #quick-tools-toggle, #quick-resource-list button, [data-play-turn-counter]');
  const castChoice=event.target.closest?.('[data-play-cast-select], [data-play-cast-level]');
- const actor=event.target.closest?.(actorControlSelector);
- const target=resourceControl||castChoice||actor||event.target.closest?.(workspaceNavButtons);
+ const header=event.target.closest?.(headerControlSelector);
+ const target=resourceControl||castChoice||header||event.target.closest?.(workspaceNavButtons);
  workspaceResizeFocus=target?{
-  target, actor:Boolean(actor), resource:Boolean(resourceControl), cast:Boolean(castChoice), current:target.getAttribute('aria-current')==='page',
+  target, header:Boolean(header), resource:Boolean(resourceControl), cast:Boolean(castChoice), current:target.getAttribute('aria-current')==='page',
   route:routeVersion, context:SkazStorage.contextKey(),
  }:null;
- if(castChoice||resourceControl||actor)rememberPlayControlVisibility();
+ if(castChoice||resourceControl||header)rememberPlayControlVisibility();
 }
 function clearWorkspaceResizeFocus(event){
  // A breakpoint can blur a hidden button without providing another focus target.
@@ -3025,9 +3033,9 @@ function restoreWorkspaceResizeFocus(){
   return;
  }
  if(target.getClientRects().length){
-  if((focus.actor||resource&&(page==='play'||page==='inventory'||page==='spells'))&&document.activeElement===target){
+  if((focus.header||resource&&(page==='play'||page==='inventory'||page==='spells'))&&document.activeElement===target){
    if(focus.view?.visible){
-    if(focus.actor)revealReadingFocus(target);
+    if(focus.header)revealReadingFocus(target);
     else revealWorkspaceResource(target);
    }
    focus.view=null;
@@ -3035,7 +3043,7 @@ function restoreWorkspaceResizeFocus(){
   }
   return;
  }
- if(focus.actor)return;
+ if(focus.header)return;
  if(resource){
   if(focus.view?.visible===false){workspaceResizeFocus=null;return;}
   const list=$('#quick-resource-list');

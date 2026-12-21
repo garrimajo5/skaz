@@ -298,6 +298,7 @@ test('spell picker returns above the dock only while Add still owns focus',()=>{
  const result=h.run(`(()=>{
   const calls=[],button=$('#book-add-spell');
   button.id='book-add-spell';
+  button.matches=selector=>selector.split(', ').includes('#'+button.id);
   getComputedStyle=()=>({position:'static'});
   $('.bottomnav').getBoundingClientRect=()=>({top:147,height:65});
   window.innerHeight=212;
@@ -501,7 +502,7 @@ test('short sheet entry moves only a clipped title focus into the command row',(
  assert.deepEqual(JSON.parse(result),[true,'nearest']);
 });
 
-test('shared actor strip follows focus on rotation outside the sheet without overriding manual scroll',()=>{
+test('shared header controls follow focus on rotation outside the sheet without overriding manual scroll',()=>{
  const h=harness();
  const result=h.run(`(()=>{
   page='map';
@@ -510,11 +511,11 @@ test('shared actor strip follows focus on rotation outside the sheet without ove
   getComputedStyle=()=>({position:'static'});
   workspaceVerticalBounds=()=>({top:0,bottom:144});
   window.scrollBy=options=>{moves.push(options.top);top-=options.top};
-  for(const id of ['workspace-hero-link','workspace-health','workspace-wallet']){
+  for(const id of ['workspace-hero-link','workspace-health','workspace-wallet','inventory-wallet','book-add-spell']){
    top=40;
    const target={id,isConnected:true,
     getAttribute:()=>null,getClientRects:()=>[{}],
-    closest:s=>s===actorControlSelector?target:null,
+    closest:s=>s.split(', ').includes('#'+id)?target:null,
     getBoundingClientRect:()=>({top,bottom:top+79,height:79})};
    document.activeElement=target;
    rememberWorkspaceResizeFocus({target});
@@ -527,7 +528,7 @@ test('shared actor strip follows focus on rotation outside the sheet without ove
   }
   return JSON.stringify(moves);
  })()`);
- assert.deepEqual(JSON.parse(result),[74,74,74]);
+ assert.deepEqual(JSON.parse(result),[74,74,74,74,74]);
 });
 
 test('short landscape prioritizes a focused status control over section shortcuts',()=>{
