@@ -1385,9 +1385,10 @@ test('incomplete replacement focuses the new spell without replacing unrelated p
  const known={catalogId:'known',level:1,name:{ru:'Новое изучение',en:'New study'}};
  const old={catalogId:'old',sourceKey:'bard-source',level:1,name:{ru:'Прежнее',en:'Old'}};
  const replacement={catalogId:'replacement',level:1,name:{ru:'Замена',en:'Replacement'}};
+ const cantrip={catalogId:'trick',level:0,name:{ru:'Свет',en:'Light'}};
  const forecast={...plan,spellChoices:{
   learning:[{kind:'known-spells',count:1,options:[known]}],
-  replacement:{fromOptions:[old],options:[replacement]},
+  replacement:{fromOptions:[old],options:[replacement,cantrip]},
  }};
  q.mount(q.root,{info:entryShape,transport:{
   async multiclassPlan(){return {plan:forecast};},
@@ -1414,12 +1415,18 @@ test('incomplete replacement focuses the new spell without replacing unrelated p
  assert.equal(destination.getAttribute('aria-invalid'),'true');
  assert.equal(destination.getAttribute('aria-describedby'),alert.id);
  assert.equal(alert.hidden,false);
- assert.equal(alert.textContent,'Выбери новое заклинание для замены.');
+ assert.equal(alert.textContent,'Выбери замену.');
  assert.equal(writes.length,0);
  select(destination,'replacement');
  assert.equal(destination.getAttribute('aria-invalid'),null);
  assert.equal(alert.hidden,true);
+ const feedback=walk(q.root).find(node=>node.className==='advancement-replacement-feedback');
+ assert.equal(feedback.children[0].textContent,'«Прежнее» → «Замена · 1 круг»');
+ select(destination,'trick');
+ assert.equal(feedback.children[0].textContent,'«Прежнее» → «Свет · заговор»');
  select(origin,'');
+ assert.equal(feedback.hidden,true);
+ assert.equal(feedback.children[0].textContent,'');
  assert.equal(field('Какое изучить'),undefined);
  assert.equal(learned.checked,true);
  next();

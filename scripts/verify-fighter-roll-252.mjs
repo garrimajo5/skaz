@@ -11,9 +11,13 @@ const mode=flags.find(flag=>flag==='--large-type');
 const lost=flags.includes('--lost');
 const attempts=[];
 const scenarios=flags.filter(flag=>flag!=='--large-type'&&flag!=='--lost');
-if(!pkg||scenarios.length>1||scenarios.some(flag=>!['--wizard','--entry','--bind','--conflict'].includes(flag))
- ||(lost&&!['--wizard','--entry'].includes(scenarios[0]))){
- throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--wizard|--entry|--bind|--conflict] [--large-type] [--lost for --entry or --wizard]');
+const spellCase=new Map([
+ ['--wizard',{endpoint:'apply',card:/Волшебник/,writes:1,book:2}],
+ ['--entry',{endpoint:'multiclass-enter',card:/Воин/,writes:2,book:9}],
+ ['--replace',{endpoint:'multiclass-raise',card:/Следопыт/,writes:1,book:3}],
+]).get(scenarios[0]);
+if(!pkg||scenarios.length>1||(!spellCase&&(lost||scenarios.some(flag=>!['--bind','--conflict'].includes(flag))))){
+ throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--replace|--wizard|--entry|--bind|--conflict] [--large-type] [--lost for --entry, --replace or --wizard]');
 }
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
@@ -26,10 +30,12 @@ if(singleWizard)source.saveCharacterSheet({
 const file=source.exportActive(15);source.close();
 const store=openStore(':memory:',{classAdvancement:true,coinWalletWrites:true,multiclassRead:true,multiclassWrites:true,featWrites:true});
 store.importActive({mutationId:randomUUID(),expectedRevision:store.read().revision,destination:'new-campaign',file});
-if(singleWizard||flags.includes('--entry'))store.catalog.installBundled({version:store.catalog.previewBundled().version});
+const replacing=flags.includes('--replace');
+if(spellCase)store.catalog.installBundled({version:store.catalog.previewBundled().version});
 const userId='qa-level-owner';
 store.access.apply({action:'bootstrap-owner',userId,displayName:'Тест',campaignId:store.read().context.campaignId,characterId:store.read().context.characterId});
 const view=store.forUser(userId,'qa-class-footer',{write:true});
+const replacement=replacing?prepareReplacement():null;
 const sessions={authenticate:()=>userId,check:()=>userId,login:()=>{throw Error('no login')},logout:()=>{}};
 const server=createApp(store,{classAdvancement:true,individualWrites:true,publicOrigin:'https://fixture.invalid',sessions});
 const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
@@ -49,7 +55,7 @@ try{
   const request=route.request(),headers=request.headers();
   if(request.method()!=='POST'||headers.origin!==origin)return route.continue();
   const response=await route.fetch({headers:{...headers,origin:'https://fixture.invalid'},maxRedirects:0});
-  if(lost&&request.url()===origin+'/api/class-advancement/'+(singleWizard?'apply':'multiclass-enter')){
+  if(lost&&request.url()===origin+'/api/class-advancement/'+spellCase.endpoint){
    attempts.push({body:request.postData(),status:response.status()});
    if(attempts.length===1)return route.abort('failed');
   }
@@ -57,10 +63,11 @@ try{
  });
  await page.goto(origin+'/#hero');await ready(page);
  const host=l('#class-advancement-host');
- await l('#advance-class').tap();await host.waitFor();await host.getByRole('radio',{name:singleWizard?/Волшебник/:/Воин/}).waitFor();await frame(page);
+ await l('#advance-class').tap();await host.waitFor();await host.getByRole('radio',{name:spellCase?.card??/Воин/}).waitFor();await frame(page);
  const before=view.read();
- assert.equal(before.characterSheet.level,4);
- if(singleWizard)await verifyWizard(page,host,before);
+ assert.equal(before.characterSheet.level,replacing?10:4);
+ if(replacing)await verifyReplacement(page,host,before,replacement);
+ else if(singleWizard)await verifyWizard(page,host,before);
  else if(flags.includes('--entry'))await verifyEntry(page,host,before);
  else await verifyRoll(page,host,before,l);
 }finally{await browser.close();if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}store.close()}
@@ -70,9 +77,9 @@ async function finishSpells(page,host,before){
   const retry=host.getByRole('button',{name:'Повторить сохранение'});
   await retry.waitFor();
   const applied=view.read();
-  assert.equal(applied.revision,before.revision+(singleWizard?1:2));
-  assert.equal(applied.characterSheet.level,5);
-  assert.equal(applied.spellbook.length,singleWizard?2:9);
+  assert.equal(applied.revision,before.revision+spellCase.writes);
+  assert.equal(applied.characterSheet.level,before.characterSheet.level+1);
+  assert.equal(applied.spellbook.length,spellCase.book);
   assert.deepEqual(attempts.map(row=>row.status),[200]);
   await retry.tap();
   await page.locator('dialog[open]').waitFor({state:'hidden'});
@@ -82,6 +89,84 @@ async function finishSpells(page,host,before){
   console.log('Lost receipt: exact replay without a second write');
  }else await page.locator('dialog[open]').waitFor({state:'hidden'});
  await ready(page);
+}
+
+function prepareReplacement(){
+ const characterId=view.read().context.characterId;
+ const command=fields=>({mutationId:randomUUID(),expectedRevision:view.read().revision,characterId,...fields});
+ view.saveCharacterSheet(command({sheet:{ruleset:'5e-2014',ancestry:'',className:'Волшебник / Следопыт',subclass:'',level:10,counters:[]}}));
+ view.confirmMulticlass(command({version:1,firstClassId:'wizard',classes:[{classId:'wizard',level:6},{classId:'ranger',level:4}]}));
+ const old='srd51:2014:spell:goodberry';
+ function learn(classKey,state){
+  return view.saveMulticlassSpellSource(command({version:1,catalogId:old,classKey,state,sourceKey:null})).multiclassSpellSource.sourceKey;
+ }
+ const keep=learn('profile-wizard','prepared');
+ const replace=learn('profile-ranger','known');
+ return {old,keep,replace};
+}
+
+async function verifyReplacement(page,host,before,{old,keep,replace}){
+ const ranger=host.getByRole('radio',{name:/Следопыт · Текущий класс/});
+ await ranger.waitFor();
+ await ranger.locator('..').tap();
+ const next=host.getByRole('button',{name:'Далее →'});
+ const back=host.getByRole('button',{name:'Назад',exact:true});
+ await next.tap();await host.getByText('Хиты за новую ступень').waitFor();
+ await next.tap();await frame(page);
+ const from=host.getByRole('combobox',{name:'Какое заменить'});
+ const to=host.getByRole('combobox',{name:'Какое изучить'});
+ const alarm=host.getByRole('checkbox',{name:/Alarm/});
+ const dark='srd51:2014:spell:darkvision';
+ await alarm.check();
+ await from.selectOption(JSON.stringify([old,replace]));
+ const error=host.locator('#advancement-replacement-problem');
+ for(const [width,height] of [[820,1180],[390,688],[320,460],[700,350],[700,212]]){
+  await page.setViewportSize({width,height});await frame(page);
+  await next.tap();await frame(page);
+  assert.ok(await to.evaluate(hit));
+  assert.equal(await to.getAttribute('aria-describedby'),await error.getAttribute('id'));
+  assert.ok(await error.evaluate(el=>{
+   const range=document.createRange();range.selectNodeContents(el);
+   const rect=range.getBoundingClientRect();
+   const frame=el.closest('#dialog-content').getBoundingClientRect();
+   const footer=el.closest('#class-advancement-host').querySelector('.advancement-wizard-nav').getBoundingClientRect();
+   return rect.top>=frame.top&&rect.bottom<=Math.min(frame.bottom,footer.top);
+  }),'error clipped at '+width+'×'+height);
+  const y=(await to.boundingBox()).y;
+  await to.selectOption(dark);await frame(page);
+  assert.ok(await error.isHidden());
+  assert.equal(await to.getAttribute('aria-invalid'),null);
+  assert.ok(Math.abs((await to.boundingBox()).y-y)<1,'field moved at '+width+'×'+height);
+  assert.ok(await alarm.isChecked());
+  await to.selectOption('');
+ }
+ await page.setViewportSize({width:820,height:1180});
+ await to.selectOption(dark);
+ await next.tap();await back.tap();
+ assert.equal(await from.inputValue(),JSON.stringify([old,replace]));
+ assert.equal(await to.inputValue(),dark);
+ assert.ok(await alarm.isChecked());
+ await next.tap();
+ await host.getByRole('checkbox',{name:/Остальные классовые/}).check();
+ await host.getByRole('button',{name:'Проверить повышение'}).tap();
+ const apply=host.getByRole('button',{name:'Подтвердить повышение'});
+ await apply.waitFor();
+ assert.match(await host.innerText(),/«Чудо-ягоды» → «Тёмное зрение»/);
+ assert.equal(view.read().revision,before.revision);
+ await apply.tap();
+ await finishSpells(page,host,before);
+ await page.reload();await ready(page);
+ const after=view.read();
+ assert.equal(after.revision,before.revision+1);
+ assert.equal(after.characterSheet.level,11);
+ assert.equal(after.state.hp,12);assert.equal(after.state.maxHp,38);
+ const sources=after.multiclassProfile.spellSources;
+ assert.ok(sources.some(row=>row.catalogId===old&&row.classKey==='profile-wizard'&&row.sourceKey===keep&&row.state==='prepared'));
+ assert.ok(!sources.some(row=>row.sourceKey===replace));
+ const learned=['srd51:2014:spell:alarm',dark];
+ assert.deepEqual(sources.filter(row=>row.classKey==='profile-ranger'&&row.state==='known').map(row=>row.catalogId).sort(),learned);
+ assert.deepEqual(after.spellbook.map(row=>row.catalogId).sort(),[...learned,old].sort());
+ console.log(mode||'normal','ranger 4 → 5, wizard source retained, 12/38');
 }
 
 async function verifySearchPositions(page,groups,anchor){
