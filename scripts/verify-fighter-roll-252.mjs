@@ -15,6 +15,7 @@ const source=createAdvancementFieldFixture('fighter');
 const file=source.exportActive(15);source.close();
 const store=openStore(':memory:',{classAdvancement:true,coinWalletWrites:true,multiclassRead:true,multiclassWrites:true,featWrites:true});
 store.importActive({mutationId:randomUUID(),expectedRevision:store.read().revision,destination:'new-campaign',file});
+if(flags.includes('--entry'))store.catalog.installBundled({version:store.catalog.previewBundled().version});
 const userId='qa-level-owner';
 store.access.apply({action:'bootstrap-owner',userId,displayName:'Тест',campaignId:store.read().context.campaignId,characterId:store.read().context.characterId});
 const view=store.forUser(userId,'qa-class-footer',{write:true});
@@ -98,7 +99,38 @@ async function verifyEntry(page,host,before){
  assert.match(await host.innerText(),/Интеллект 13 .*ниже требования/);
  assert.equal(view.read().characterSheet.level,4);
  assert.equal(view.read().revision,before.revision+1);
- console.log(mode||'normal','13 cards, correction, 5 sizes, fighter 4 + wizard 0 → 1, baseline only');
+ await page.setViewportSize({width:820,height:1180});
+ await next.tap();await frame(page);
+ const picked=[];
+ for(const [title,count] of [['Записи в книгу',6],['Заговоры',3]]){
+  const boxes=host.getByRole('group',{name:title,exact:true}).getByRole('checkbox');
+  assert.ok(await boxes.count()>=count);
+  for(let i=0;i<count;i++){
+   const box=boxes.nth(i);
+   const name=await box.getAttribute('aria-label');
+   picked.push(name.split(' / ')[0].split(' · ')[0]);
+   await box.check();
+  }
+ }
+ await next.tap();
+ await host.getByRole('checkbox',{name:/Остальные классовые/}).check();
+ await host.getByRole('button',{name:'Проверить повышение'}).tap();await frame(page);
+ const apply=host.getByRole('button',{name:'Подтвердить повышение'});
+ await apply.waitFor();
+ assert.equal(view.read().revision,before.revision+1);
+ assert.match(await host.innerText(),/Максимум хитов: 30 → 36/);
+ await apply.tap();
+ await page.locator('dialog[open]').waitFor({state:'hidden'});await ready(page);
+ await page.reload();await ready(page);
+ const after=view.read();
+ assert.equal(after.revision,before.revision+2);
+ assert.equal(after.characterSheet.level,5);
+ assert.equal(after.state.hp,12);assert.equal(after.state.maxHp,36);
+ assert.deepEqual(after.spellbook.map(row=>row.entry.name.ru).sort(),picked.sort());
+ await page.locator('#advance-class').tap();
+ await host.getByRole('radio',{name:/Воин · Текущий класс · 4 → 5/}).waitFor();
+ await host.getByRole('radio',{name:/Волшебник · Текущий класс · 1 → 2/}).waitFor();
+ console.log(mode||'normal','13 cards, correction, 5 sizes, fighter 4 + wizard 1, nine spells, 12/36');
 }
 
 async function verifyRoll(page,host,before,l){
