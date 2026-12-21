@@ -8,8 +8,8 @@ import {parseArgs} from 'node:util';
 
 // Fixed synthetic dataset in RAM only. No database or network options.
 // Load test coverage is not a legal class build or physical-device acceptance.
-export function createFieldFixture() {
- const store=openStore(':memory:');
+export function createFieldFixture({campaignPeople=false}={}) {
+ const store=openStore(':memory:',{campaignPeople});
  try {
   store.catalog.installBundled({version:store.catalog.previewBundled().version});
   const command=fields=>({mutationId:randomUUID(),expectedRevision:store.read().revision,...fields});
