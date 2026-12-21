@@ -129,8 +129,8 @@ button{min-width:var(--touch)}.dialog-close{min-width:var(--touch);min-height:va
 .entry-description{min-width:0}.entry-description>summary{display:flex;align-items:center;gap:12px;min-height:48px;padding:0 4px;cursor:pointer;list-style:none}.entry-description>summary::-webkit-details-marker{display:none}.entry-disclosure-icon{margin-left:auto;color:var(--muted)}details[open]>summary>.entry-disclosure-icon{transform:rotate(180deg)}.entry-description>summary:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:var(--radius-s)}
 .entry-name{flex:1;min-width:0}.entry-name strong,.entry-name small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.entry-name strong{font-size:14px;font-weight:600}.entry-name small{font-size:12px;color:var(--muted)}.entry-metadata{flex:1;min-width:0;font-size:12px;color:var(--muted)}.entry-badge{font-size:12px;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}.entry-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:2px 0}.entry-actions button{min-height:44px;margin:0;padding:8px 12px}.entry-expanded{padding:4px 4px 12px}.entry-expanded .session-text{margin-top:4px}.entry-row:has(details[open]){border-color:var(--accent)}
 .inventory-grid{grid-template-columns:1fr!important;gap:4px}.inventory-group{margin:12px 0 4px}.entry-row .catalog-card-summary{margin:0;gap:2px 8px}.entry-row .catalog-card-summary li{padding:0;border:0;font-size:12px}
-/* All numerical entry forms, including dynamically added counters, share the lower panel. */
-#dialog:has(input[type="number"]){margin:auto auto 0;width:min(760px,calc(100% - 24px));max-width:760px;max-height:calc(100dvh - 64px);border-radius:var(--radius-l) var(--radius-l) var(--radius-none) var(--radius-none)}
+/* Numeric entry uses the lower panel. Adding a hit die must not resize the wizard. */
+#dialog:has(input[type="number"]):not(:where([data-class-advancement])){margin:auto auto 0;width:min(760px,calc(100% - 24px));max-width:760px;max-height:calc(100dvh - 64px);border-radius:var(--radius-l) var(--radius-l) var(--radius-none) var(--radius-none)}
 #dialog:has(input[type="number"]) input[type="number"]{min-height:48px;font-size:18px;font-variant-numeric:tabular-nums}
 #dialog:has(input[type="number"]) .dialog-actions button{min-height:48px}
 #dialog:has(.hp-entry){width:min(480px,calc(100% - 24px))}
@@ -754,7 +754,7 @@ input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{b
 
 /* Keep advancement content inside its dialog, including short landscapes. */
 #dialog[data-class-advancement] { width:min(760px,calc(100% - 24px)); max-width:760px; }
-#dialog[data-class-advancement="multiclass"] { width:min(980px,calc(100% - 24px)); max-width:980px; }
+#dialog:is([data-class-advancement="multiclass"],[data-class-advancement="single"]) { width:min(980px,calc(100% - 24px)); max-width:980px; }
 #dialog[data-class-advancement]:not([data-dialog-viewport]) {
  margin:auto;
  max-height:calc(100vh - 24px);

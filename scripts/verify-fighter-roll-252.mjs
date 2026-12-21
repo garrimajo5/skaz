@@ -6,8 +6,9 @@ import {resolve} from 'node:path';
 import {createAdvancementFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
 
-const [pkg,mode,...extra]=process.argv.slice(2);
-if(!pkg||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--large-type]');
+const [pkg,...flags]=process.argv.slice(2);
+const mode=flags.find(flag=>flag==='--large-type');
+if(!pkg||flags.some(flag=>!['--entry','--large-type'].includes(flag)))throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--entry] [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const source=createAdvancementFieldFixture('fighter');
@@ -39,12 +40,73 @@ try{
  });
  await page.goto(origin+'/#hero');await ready(page);
  const host=l('#class-advancement-host');
- await l('#advance-class').tap();await host.waitFor();await host.locator('option[value=fighter]').first().waitFor({state:'attached'});await frame(page);
+ await l('#advance-class').tap();await host.waitFor();await host.getByRole('radio',{name:/Воин/}).waitFor();await frame(page);
  const before=view.read();
  assert.equal(before.characterSheet.level,4);
- console.log('stages',await host.locator('.advancement-steps li').allTextContents());
- await host.getByRole('button',{name:'Продолжить с этим классом'}).tap();
+ if(flags.includes('--entry'))await verifyEntry(page,host,before);
+ else await verifyRoll(page,host,before,l);
+}finally{await browser.close();if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}store.close()}
+
+async function verifyEntry(page,host,before){
+ const current=host.getByRole('radio',{name:/Воин · Текущий класс · 4 → 5/});
+ const wizard=host.getByRole('radio',{name:/Волшебник · Новый класс · 0 → 1/});
+ assert.equal(await host.getByRole('radio').count(),13);
+ assert.ok(await current.isChecked());
+ const next=host.getByRole('button',{name:'Далее →'});
+ const correction=host.getByRole('button',{name:'Исправить класс листа'});
+ await correction.tap();
+ assert.equal(await wizard.count(),0);
+ await host.getByRole('radio',{name:/Волшебник · Класс листа/}).locator('..').tap();
+ assert.match(await host.innerText(),/«Воин».*«Волшебник»/);
+ await host.getByRole('button',{name:'Вернуться к повышению'}).tap();
+ assert.ok(await current.isChecked());
+ for(const [width,height] of [[820,1180],[1180,820],[390,688],[700,320],[390,288]]){
+  await page.setViewportSize({width,height});await frame(page);
+  await current.focus();await page.keyboard.press('ArrowLeft');await frame(page);
+  assert.ok(await wizard.isChecked());
+  const geometry=await wizard.evaluate(el=>{
+   const card=el.nextElementSibling,r=card.getBoundingClientRect();
+   const button=document.querySelector('[data-advancement-class-navigation] button:last-child');
+   const b=button.getBoundingClientRect();
+   return [el===document.activeElement,card.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)),r.top,r.bottom,b.top,b.bottom,document.querySelector('#dialog-content').scrollWidth-document.querySelector('#dialog-content').clientWidth];
+  });
+  const [focused,visible,top,bottom,footer,end,overflow]=geometry;
+  assert.ok(focused&&visible&&top>=0&&bottom<=footer&&end<=height&&overflow<=1,
+   JSON.stringify({width,height,geometry}));
+  for(const name of ['Изменить уровни вручную','Исправить класс листа','Далее →']){
+   await page.keyboard.press('Tab');await frame(page);
+   assert.ok(await host.getByRole('button',{name}).evaluate(hit),width+' '+name);
+  }
+ }
+ await next.tap();
+ await host.getByText(/Новый класс — Волшебник/).waitFor();
+ await host.getByRole('button',{name:'К обычному повышению'}).tap();
+ await current.waitFor();
+ assert.equal(await host.getByRole('radio').count(),13);
+ assert.ok(await current.isChecked());
+ await wizard.locator('..').tap();
+ await next.tap();
+ await host.getByText(/Новый класс — Волшебник/).waitFor();
+ assert.equal(view.read().revision,before.revision);
+ await host.getByRole('button',{name:'Подтвердить состав'}).tap();
+ await wizard.waitFor();
+ assert.ok(await wizard.isChecked());
+ assert.equal(view.read().revision,before.revision+1);
+ await next.tap();
+ await host.getByText('Требования к классам').waitFor();
+ assert.match(await host.innerText(),/Интеллект 13 .*ниже требования/);
+ assert.equal(view.read().characterSheet.level,4);
+ assert.equal(view.read().revision,before.revision+1);
+ console.log(mode||'normal','13 cards, correction, 5 sizes, fighter 4 + wizard 0 → 1, baseline only');
+}
+
+async function verifyRoll(page,host,before,l){
+ await page.setViewportSize({width:1512,height:982});await frame(page);
+ const width=async()=>Math.round((await l('#dialog').boundingBox()).width);
+ assert.equal(await width(),980);
+ await host.getByRole('button',{name:'Далее →'}).tap();
  await host.locator('select:has(option[value="roll"])').waitFor();
+ await frame(page);assert.equal(await width(),980);
  const roll=host.locator('[name=hpRoll]'),preview=host.getByRole('button',{name:'Проверить повышение'});
  await host.locator('select:has(option[value="roll"])').selectOption('roll');
  await roll.fill('5');
@@ -83,4 +145,4 @@ try{
  assert.equal(after.characterSheet.level,5);
  assert.equal(after.state.hp,12);assert.equal(after.state.maxHp,38);
  console.log(mode||'normal','fighter 4 → 5, preview 37 → 38, one revision, HP 12/38');
-}finally{await browser.close();if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}store.close()}
+}

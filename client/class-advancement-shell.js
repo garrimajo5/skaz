@@ -83,16 +83,17 @@ const SkazClassAdvancementShell=(()=>{
   });
   const wantsFocus=origin=>document.activeElement===origin||document.activeElement===document.body;
   const manualAvailable=()=>SkazStorage.profileEditorsAvailable?.()!==false;
-  function profileAction(label,openEditor){
+  function pickerAction(label,openEditor,requiresProfile=false){
    const button=document.createElement('button');
    button.type='button';
    button.textContent=label;
    button.onclick=()=>{
-    if(!closed&&!loading&&same(captured,scope())&&manualAvailable())openEditor();
+    if(!closed&&!loading&&same(captured,scope())&&(!requiresProfile||manualAvailable()))openEditor();
    };
    return button;
   }
 
+  const profileAction=(label,openEditor)=>pickerAction(label,openEditor,true);
   async function sendReceipt(write){
    refreshOnClose=true;
    writing=true;
@@ -105,28 +106,32 @@ const SkazClassAdvancementShell=(()=>{
     if(closed){releaseSession?.();refreshClosedSheet();}
    }
   }
-  function showMulticlass(info,focusInitialStep=true){
-   if(editor?.pending||closed)return;
-   editor?.destroy();
-   const host=document.createElement('div');
-   host.className='advancement-wizard';
+  function wizardHeader(mode,labels){
    const title=document.getElementById('class-advancement-title');
    const overline=document.getElementById('class-advancement-overline');
    const dialog=document.getElementById('dialog');
    title.textContent='Следующая глава твоей истории';
    overline.hidden=false;
-   dialog.setAttribute('data-class-advancement','multiclass');
-   setSteps(multiclassSteps);
+   dialog.setAttribute('data-class-advancement',mode);
+   setSteps(labels);
    const summary=document.createElement('div');
    summary.className='advancement-wizard-summary';
    const hero=document.createElement('span');
    hero.textContent=state.profile.name;
    const level=document.createElement('span');
    summary.append(hero,level);
+   return {summary,level,title,overline,dialog};
+  }
+  function showMulticlass(info,focusInitialStep=true,preferredEntry=null){
+   if(editor?.pending||closed)return;
+   editor?.destroy();
+   const host=document.createElement('div');
+   host.className='advancement-wizard';
+   const {summary,level,title,overline,dialog}=wizardHeader('multiclass',multiclassSteps);
    root.replaceChildren(summary,steps,host);
    steps.hidden=false;
    editor=SkazMulticlassAdvancement.mount(host,{
-    info,transport:{classes:()=>transport.classes(),multiclassPlan:(...args)=>transport.multiclassPlan(...args),
+    info,preferredEntry,transport:{classes:()=>transport.classes(),multiclassPlan:(...args)=>transport.multiclassPlan(...args),
      sendMulticlass:(...args)=>sendReceipt(()=>transport.sendMulticlass(...args))},
     onStep:(step,currentLevel)=>{
      showStep(step);
@@ -134,7 +139,7 @@ const SkazClassAdvancementShell=(()=>{
     },isCurrent:()=>!closed&&currentScope(),
     onManual:manualAvailable()?()=>SkazCharacterSheet.edit({focusLevel:true}):null,
     onPlanError:(message,dialogAction)=>toast(message,undefined,{error:true,inDialog:true,dialogTop:true,dialogAction}),
-    onSingle:()=>{
+    onSingle:({restorePicker=false}={})=>{
      editor?.destroy();
      editor=null;
      title.textContent='Повышение уровня · 2014';
@@ -142,7 +147,7 @@ const SkazClassAdvancementShell=(()=>{
      dialog.setAttribute('data-class-advancement','');
      setSteps(ordinarySteps);
      root.replaceChildren(status,pendingStatus,steps);
-     void loadClasses(true);
+     void loadClasses(!restorePicker);
     },
     focusInitialStep,
     onStepFocus:()=>revealWorkspaceDialogControl({advancementStep:true}),
@@ -203,40 +208,63 @@ const SkazClassAdvancementShell=(()=>{
      }
      return;
     }
-    steps.hidden=info.level>=20;
-    showStep('class');
-    if(info.level>=20){
-     const title=document.getElementById('class-advancement-title');
-     if(title)title.textContent='Умения класса · 2014';
-    }
-    status.textContent='';
-    const label=document.createElement('label');
-    label.className='advancement-field';
-    label.textContent=info.level>=20?'Класс для просмотра':'Класс для повышения';
-    const select=document.createElement('select');
-    label.append(select);
-    root.append(label);
-    const empty=document.createElement('option');
-    empty.value='';
-    empty.textContent='Выбери свой класс';
-    select.append(empty);
-    for(const entry of info.classes){
-     const option=document.createElement('option');
-     option.value=entry.slug;
-     option.textContent=entry.name.ru;
-     select.append(option);
-    }
+    const capped=info.level>=20;
     const knownClass=info.sheetClass;
     const listed=info.classes.some(entry=>entry.slug===knownClass?.slug);
     const unsupported=!!knownClass&&!listed&&!info.classId;
-    const preferManual=unsupported&&info.level<20&&!manual.hidden;
-    select.value=info.classId||(listed?knownClass.slug:'');
-    select.disabled=!!info.classId;
-    const confirm=document.createElement('button');
-    confirm.type='button';
-    confirm.className='primary';
-    confirm.textContent=info.level>=20?'Показать умения':'Продолжить с этим классом';
-    confirm.setAttribute('aria-label',confirm.textContent);
+    const preferManual=unsupported&&!capped&&!manual.hidden;
+    const {summary,level,title}=wizardHeader('single',ordinarySteps);
+    if(capped)title.textContent='Умения класса · 2014';
+    level.textContent='Уровень '+info.level+(capped?'':' → '+(info.level+1));
+    steps.hidden=capped;
+    showStep('class');
+    status.textContent='';
+    const question=document.createElement('h3');
+    question.className='advancement-class-question';
+    const grid=document.createElement('div');
+    grid.className='advancement-class-grid';
+    grid.setAttribute('role','radiogroup');
+    root.replaceChildren(status,pendingStatus,summary,steps,question);
+    const suggested=info.classId||(listed?knownClass.slug:'');
+    const canAdd=!capped&&info.multiclass&&!singleOnly;
+    const offerEntry=canAdd&&suggested&&info.multiclass.classes.some(entry=>entry.slug===suggested);
+    const hint=document.createElement('p');
+    hint.className='muted';
+    root.append(hint,grid);
+    const choices=info.classes.filter(entry=>!info.classId||entry.slug===info.classId);
+    choices.sort((a,b)=>Number(b.slug===suggested)-Number(a.slug===suggested));
+    const ordinary=choices.map(entry=>({
+     value:entry.slug,label:entry.name.ru,
+     description:(entry.slug===suggested?'Текущий класс':capped?'Справка':'Класс листа')+' · '+info.level+(capped?'':' → '+(info.level+1))
+    }));
+    let radios=[],showChoice=()=>{},correcting=false;
+    const selection=()=>radios.find(radio=>radio.checked);
+    function focusChoice(){
+     const radio=selection()??radios[0];
+     if(!radio||radio.disabled)confirm.focus();
+     else{
+      radio.focus();
+      revealWorkspaceDialogControl({advancementStep:true});
+     }
+    }
+    function drawChoices(){
+     const withEntry=offerEntry&&!correcting;
+     const options=withEntry?[ordinary[0],...SkazMulticlassAdvancement.entryOptions(info.multiclass,[suggested])]:ordinary;
+     question.textContent=correcting?'Какой класс указан в листе?':capped?'Класс для просмотра':'В каком классе получить уровень?';
+     grid.setAttribute('aria-label',question.textContent);
+     hint.textContent=withEntry?'Новый класс начнётся с первого уровня. Сначала сверим текущий класс и его уровень.':
+      correcting?'Исправление относится ко всем текущим уровням. Второй класс не добавится.':
+      canAdd?'Для мультикласса выбери «Добавить класс».':'';
+     hint.hidden=!hint.textContent;
+     grid.replaceChildren();
+     radios=options.map(option=>{
+      const radio=SkazMulticlassAdvancement.classOption(grid,option,option.value===suggested,()=>showChoice());
+      radio.disabled=!!info.classId&&!withEntry;
+      return radio;
+     });
+     showChoice();
+    }
+    let confirm;
     if(knownClass&&!info.classId){
      const choiceNotice=document.createElement('p');
      choiceNotice.className='muted advancement-picker-status';
@@ -246,22 +274,42 @@ const SkazClassAdvancementShell=(()=>{
          : preferManual?'Повышение класса «'+knownClass.name+'» доступно вручную.'
          : 'Автоматическое повышение класса «'+knownClass.name+'» пока недоступно.')
       : '';
-     const showChoice=()=>{
-      const name=info.classes.find(entry=>entry.slug===select.value)?.name.ru;
-      const mismatch=SkazClassAdvancement.classMismatchNotice(knownClass,select.value,name);
-      choiceNotice.textContent=select.value?(mismatch||'Класс из листа.'):unavailable;
-      manual.className=preferManual&&!select.value?'primary':'';
-      confirm.className=preferManual&&!select.value?'':'primary';
+     showChoice=()=>{
+      const value=selection()?.value??'';
+      if(value.startsWith('enter:')){choiceNotice.textContent='Требования к классам появятся после сверки.';return;}
+      const name=info.classes.find(entry=>entry.slug===value)?.name.ru;
+      const mismatch=SkazClassAdvancement.classMismatchNotice(knownClass,value,name);
+      choiceNotice.textContent=value?(mismatch||'Класс из листа.'):unavailable;
+      manual.className=preferManual&&!value?'primary':'';
+      confirm.className=preferManual&&!value?'':'primary';
      };
-     showChoice();
-     select.addEventListener('change',showChoice);
      root.append(choiceNotice);
     }
     const actions=document.createElement('div');
     actions.className='dialog-actions';
-    actions.append(confirm,manual);
-    if(info.multiclass&&!singleOnly)actions.append(profileAction('Добавить класс',()=>showMulticlass(info)));
+    actions.append(manual);
+    if(offerEntry&&!info.classId){
+     const toggle=pickerAction('Исправить класс листа',()=>{
+      correcting=!correcting;
+      toggle.textContent=correcting?'Вернуться к повышению':'Исправить класс листа';
+      drawChoices();
+      focusChoice();
+     });
+     actions.append(toggle);
+    }else if(canAdd&&!offerEntry)actions.append(pickerAction('Добавить класс',()=>showMulticlass(info)));
     root.append(actions);
+    if(capped){
+     confirm=document.createElement('button');
+     confirm.type='button';
+     confirm.className='primary';
+     confirm.textContent='Показать умения';
+     actions.append(confirm);
+    }else{
+     confirm=SkazMulticlassAdvancement.navigationRow(root,1,ordinarySteps.length,null,null,'Далее →');
+     confirm.parentElement.setAttribute('data-advancement-class-navigation','');
+    }
+    confirm.setAttribute('aria-label',confirm.textContent);
+    drawChoices();
     const picker=[...root.children];
     let planHost,planClass;
     const showPicker=()=>{
@@ -269,29 +317,32 @@ const SkazClassAdvancementShell=(()=>{
      root.replaceChildren(...picker);
      showStep('class');
      status.textContent='Черновик сохранится при возврате к тому же классу. Открытие другого класса сбросит черновик.';
-     select.focus?.();
+     focusChoice();
     };
-    if(wantsFocus(origin))(preferManual?manual:select.disabled?confirm:select).focus?.();
+    if(wantsFocus(origin))preferManual?manual.focus():focusChoice();
     confirm.onclick=async()=>{
      if(loading||closed||!same(captured,scope()))return;
-     if(!select.value){
+     const classId=selection()?.value;
+     if(!classId){
       status.textContent='Выбери класс перед продолжением.';
-      select.focus?.();
+      focusChoice();
+      return;
+     }
+     if(classId.startsWith('enter:')){
+      showMulticlass(info,true,classId.slice('enter:'.length));
       return;
      }
      const originalFocus=document.activeElement;
-     const classId=select.value;
      if(editor&&classId===planClass){
-      root.replaceChildren(steps,planHost);
+      root.replaceChildren(summary,steps,planHost);
       showStep(editor.step??'changes');
       if(wantsFocus(originalFocus))root.querySelector('[data-advancement-plan]')?.focus();
       return;
      }
      loading=true;
      announceWaiting(confirm,'Загружаю план…');
-     const classWasLocked=select.disabled;
-     select.disabled=true;
-     manual.disabled=true;
+     const controls=[...radios,...actions.children].filter(button=>button!==confirm&&!button.disabled);
+     for(const control of controls)control.disabled=true;
      try{
       const first=await transport.plan(classId);
       if(closed||!same(captured,scope()))return;
@@ -329,7 +380,7 @@ const SkazClassAdvancementShell=(()=>{
       editor=nextEditor;
       planHost=nextHost;
       planClass=classId;
-      root.replaceChildren(steps,planHost);
+      root.replaceChildren(summary,steps,planHost);
       showStep(editor.step??'changes');
       if(wantsFocus(originalFocus))root.querySelector('[data-advancement-plan]')?.focus();
      }catch(error){
@@ -340,8 +391,7 @@ const SkazClassAdvancementShell=(()=>{
       loading=false;
       announceWaiting(confirm);
       if(!closed&&same(captured,scope())){
-       select.disabled=classWasLocked;
-       manual.disabled=false;
+       for(const control of controls)control.disabled=false;
       }
      }
     };
