@@ -1644,11 +1644,15 @@ test('switching with a changed summon requires explicit discard and ignores stal
  assert.equal(h.memory.get(key),initial);
  form.elements.hp.value='0';
  switchToHero();
+ const otherKey='skaz-play-battle-v1:'+JSON.stringify(['local','hero-b']);
+ const other=JSON.stringify({round:1,selected:'b',summons:[{id:'b',name:'Сова',hp:5,maxHp:7}]});
+ h.memory.set(otherKey,other);
  const discard=h.get('play-switch-discard').onclick;
  h.context('other-game','hero-b');
  assert.equal(h.cancelDialog(),false);
  discard();
  assert.equal(h.memory.get(key),initial);
+ assert.equal(h.memory.get(otherKey),other);
 });
 
 test('a stale summon dialog cannot select or remove a summon in the new session',async()=>{
