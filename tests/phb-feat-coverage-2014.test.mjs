@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { createCatalog, isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
-import { advancementFeatOptions } from '../server/class-feats.mjs';
+import { advancementFeatOptions, multiclassFeatOptions } from '../server/class-feats.mjs';
 
 const read = file => JSON.parse(readFileSync(new URL('../catalog/' + file, import.meta.url), 'utf8'));
 const first = read('legacy-2014-phb-feats-first.json');
@@ -52,6 +52,18 @@ test('all 42 Player Handbook 2014 observations map exactly once to reviewed in-a
   assert.match(warnings('inspiring-leader')[0], /Харизма 13/);
   assert.deepEqual(warnings('defensive-duelist'), []);
   assert.deepEqual(warnings('ritual-caster'), []);
+  for(const wis of [undefined,12,13]){
+    const snapshot={characterStats:{abilities:{...abilities,wis}},classFeats:[{catalogId:featId('grappler')},{catalogId:featId('elemental-adept')}]};
+    const ordinary=advancementFeatOptions(snapshot,lookup,4);
+    const multi=multiclassFeatOptions(snapshot,lookup,4);
+    assert.deepEqual(multi.map(row=>[row.id,row.warnings.map(warning=>warning.message)]),
+     ordinary.map(row=>[row.id,row.warnings]));
+    const ritual=multi.find(row=>row.id===featId('ritual-caster'));
+    assert.deepEqual(ritual.warnings,wis===12?[{
+     code:'feat-ability-prerequisite',abilities:['int','wis'],minimum:13,
+     message:'Требование: Интеллект или Мудрость 13 или выше. У героя 10 и 12. Выбор доступен.',
+    }]:[]);
+  }
   assert.match(lookup(featId('polearm-master')).text, /пикой/);
   assert.match(lookup(featId('magic-initiate')).text, /именно выбранный для черты класс есть у персонажа/);
   assert.match(lookup(featId('elemental-adept')).text, /получить снова/);
