@@ -1622,6 +1622,39 @@ test('returning from the spellbook selects the hero and keeps the round and summ
  assert.deepEqual(after.turns.map(turn=>[turn.id,turn.remaining.reaction,turn.remaining.action]),[[null,0,1],['owl',1,0]]);
 });
 
+test('switching with a changed summon requires explicit discard and ignores stale confirmations',async()=>{
+ const h=harness({environment:{render(){}}});
+ const key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
+ const initial=JSON.stringify({round:2,selected:'a',summons:[{id:'a',name:'Искра',hp:13,maxHp:20}]});
+ h.memory.set(key,initial);
+ await h.click('play-summons');
+ const form=h.get('play-summon-form');
+ const field=value=>({value,defaultValue:value});
+ form.elements={name:field('Искра'),hp:field('13'),maximum:field('20')};
+ const switchToHero=()=>h.get('play-summon-dialog').onclick({target:{closest:()=>({id:'play-summon-choice-0',dataset:{playSelectSummon:''}})}});
+ for(const [key,value] of [['hp','0'],['maximum',''],['name','Луна']]){
+  const input=form.elements[key];
+  input.value=value;
+  switchToHero();
+  assert.match(h.html(),/Сбросить правки/);
+  assert.equal(h.cancelDialog(),true);
+  assert.equal(input.value,value);
+  input.value=input.defaultValue;
+ }
+ assert.equal(h.memory.get(key),initial);
+ form.elements.hp.value='0';
+ switchToHero();
+ const otherKey='skaz-play-battle-v1:'+JSON.stringify(['local','hero-b']);
+ const other=JSON.stringify({round:1,selected:'b',summons:[{id:'b',name:'Сова',hp:5,maxHp:7}]});
+ h.memory.set(otherKey,other);
+ const discard=h.get('play-switch-discard').onclick;
+ h.context('other-game','hero-b');
+ assert.equal(h.cancelDialog(),false);
+ discard();
+ assert.equal(h.memory.get(key),initial);
+ assert.equal(h.memory.get(otherKey),other);
+});
+
 test('a stale summon dialog cannot select or remove a summon in the new session',async()=>{
  const h=harness({environment:{render(){}}});
  const key=id=>'skaz-play-battle-v1:'+JSON.stringify(['local',id]);

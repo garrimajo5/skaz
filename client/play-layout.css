@@ -1914,6 +1914,20 @@ body[data-page="play"] .play-layout { display: block; }
   /* A single scroll area when the two buttons stack beside the keyboard. */
   #dialog[aria-labelledby="play-remove-title"] > #dialog-content { display: block; }
 }
+#play-switch-confirmation {
+  margin-inline-end: 48px;
+  overflow-wrap: anywhere;
+}
+#play-switch-title { margin: 0; font-size: 24px; }
+#play-switch-confirmation .dialog-actions { flex-wrap: wrap; }
+#play-switch-confirmation .dialog-actions button {
+  flex: 1 1 max-content;
+  white-space: normal;
+}
+@media (max-width: 520px), (max-height: 340px) {
+  #dialog[aria-labelledby="play-switch-title"] > #dialog-content { padding: 12px; }
+  .play-summon-list { margin-inline-end: 48px; }
+}
 .play-summon-list button[aria-pressed="true"] {
   border-color: var(--accent);
   color: var(--accent);

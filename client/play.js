@@ -191,10 +191,10 @@ const SkazPlay = (()=>{
   const activeMember=activeSummon(),selected=mode==='create'?null:activeMember;
   const healthOnly=mode==='health';
   if(healthOnly&&!selected)return;
-  const options=[null,...current.summons].map(member=>{
+  const options=[null,...current.summons].map((member,index)=>{
    const pressed=current.selected===(member?.id??null);
    const title=member?summonDetails(current,member):'Герой · '+state.profile.name;
-   return '<button type="button" data-play-select-summon="'+escape(member?.id??'')+'" aria-pressed="'+pressed+'">'+
+   return '<button type="button" id="play-summon-choice-'+index+'" data-play-select-summon="'+escape(member?.id??'')+'" aria-pressed="'+pressed+'">'+
     (pressed?'<span aria-hidden="true">✓ </span>':'')+escape(title)+'</button>';
   }).join('');
   const heading=healthOnly?'Хиты призыва':mode==='create'?'Новый призыв':'Призывы';
@@ -220,9 +220,32 @@ const SkazPlay = (()=>{
   const dialog=document.getElementById('play-summon-dialog');
   const form=document.getElementById('play-summon-form');
   const sameSummon=()=>activeSummon()===activeMember&&captured===battleKey;
-  const valid=()=>active()&&sameSummon()&&(openedRoute===null||openedRoute===routeVersion)&&
-   document.getElementById('dialog').open&&document.getElementById('play-summon-dialog')===dialog;
-  const keepDraft=focusId=>{
+  const stillOpen=(id,node)=>active()&&sameSummon()&&(openedRoute===null||openedRoute===routeVersion)&&
+   document.getElementById('dialog').open&&document.getElementById(id)===node;
+  const valid=()=>stillOpen('play-summon-dialog',dialog);
+  function confirmSwitch(next,resume){
+   const target=current.summons.find(member=>member.id===next);
+   const label=target?summonDetails(current,target):'Герой · '+state.profile.name;
+   let confirmation;
+   const pending=()=>stillOpen('play-switch-confirmation',confirmation);
+   const cancel=()=>{
+    if(!pending())return false;
+    resume();
+    return true;
+   };
+   modal('<section id="play-switch-confirmation" data-close-on-route-change data-fit-dialog-viewport data-cancel-on-close>'+
+    '<h2 id="play-switch-title" tabindex="-1">Сбросить правки?</h2><p id="play-switch-description">Правки призыва пропадут. Перейти к участнику?<br>'+escape(label)+'</p>'+
+    '<div class="dialog-actions"><button type="button" aria-describedby="play-switch-description" id="play-switch-back">Вернуться к правке</button>'+
+    '<button type="button" aria-describedby="play-switch-description" id="play-switch-discard">Сбросить и перейти</button></div></section>',
+    {onCancel:cancel,revealFocusOnResize:true});
+   confirmation=document.getElementById('play-switch-confirmation');
+   const back=document.getElementById('play-switch-back');
+   back.onclick=cancel;
+   document.getElementById('play-switch-title').focus({preventScroll:true});
+   document.getElementById('dialog-content').scrollTop=0;
+   document.getElementById('play-switch-discard').onclick=()=>{if(pending())selectSummon(next);};
+  }
+  const keepDraft=(focusId,fieldName)=>{
    const draft=['name','hp','maximum'].map(field=>[field,form.elements[field].value]);
    const content=document.getElementById('dialog-content');
    const scrollTop=content.scrollTop;
@@ -231,7 +254,7 @@ const SkazPlay = (()=>{
     const fields=document.getElementById('play-summon-form').elements;
     for(const [field,value] of draft)fields[field].value=value;
     content.scrollTop=scrollTop;
-    const target=document.getElementById(focusId);
+    const target=fieldName?fields[fieldName]:document.getElementById(focusId);
     target.focus({preventScroll:true});
     target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
    };
@@ -258,9 +281,23 @@ const SkazPlay = (()=>{
     return;
    }
    if(button.id==='play-summon-back')cancelCreation();
-   if(button.dataset.playSelectSummon!==undefined)selectSummon(button.dataset.playSelectSummon||null);
+   if(button.dataset.playSelectSummon!==undefined){
+    const next=button.dataset.playSelectSummon||null;
+    const changed=form&&['name','hp','maximum'].map(key=>form.elements[key]).find(field=>field.value!==field.defaultValue);
+    if(!changed)return selectSummon(next);
+    if(next===current.selected){
+     changed.focus();
+     return;
+    }
+    return confirmSwitch(next,keepDraft(button.id,changed.name));
+   }
    if(button.id==='play-remove-summon'&&selected)confirmRemoveSummon(selected,keepDraft(button.id));
   };
+  if(mode==='manage'&&selected){
+   const choice=dialog.querySelector?.('[aria-pressed="true"]');
+   choice?.focus({preventScroll:true});
+   choice?.scrollIntoView({block:choice.offsetHeight>document.getElementById('dialog-content').clientHeight?'start':'nearest',inline:'nearest',behavior:'instant'});
+  }
   if(full&&!selected)return;
   form.onsubmit=event=>{
    event.preventDefault();
