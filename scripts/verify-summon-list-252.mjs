@@ -170,6 +170,43 @@ try{
   assert.deepEqual(await measure(),big);
  }
  console.log('HP aligned across seven sizes');
+ await tap(manager);
+ const fields=[form.locator('[name=name]'),hp,form.locator('[name=maximum]'),form.locator('[type=submit]')];
+ for(const [width,height] of [[320,240],[390,288],[700,212],[820,580],[1180,360]]){
+  await page.setViewportSize({width,height});await frame(page);
+  for(const [i,field] of fields.entries()){
+   if(i===0)await tap(field);
+   else await page.keyboard.press('Tab');
+   await frame(page);
+   assert.ok(await field.evaluate(el=>{
+    const r=el.getBoundingClientRect(),close=document.querySelector('.dialog-close');
+    const c=close.getBoundingClientRect();
+    const overlaps=r.right>c.left&&r.left<c.right&&r.top<c.bottom&&r.bottom>c.top;
+    const reachable=el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    return document.activeElement===el&&reachable&&!overlaps&&close.contains(document.elementFromPoint(c.left+c.width/2,c.top+c.height/2));
+   }),'editor focus and close button at '+width+' field '+i);
+  }
+ }
+ console.log('summon editor: Tab, tap and close target across five short viewports');
+ // Simulate the smaller visible area separately from resizing the layout.
+ await page.setViewportSize({width:390,height:844});await frame(page);
+ await hp.fill('1234');
+ await page.keyboard.press('ArrowLeft');
+ for(const [height,offsetTop] of [[288,0],[180,80],[250,42],[844,0]]){
+  await page.evaluate(([height,offsetTop])=>{
+   Object.defineProperties(window.visualViewport,{height:{value:height,configurable:true},offsetTop:{value:offsetTop,configurable:true}});
+   window.visualViewport.dispatchEvent(new Event('resize'));
+  },[height,offsetTop]);
+  await frame(page);
+  const position=await hp.evaluate(el=>{
+   const r=el.getBoundingClientRect(),c=document.querySelector('.dialog-close').getBoundingClientRect();
+   return [el===document.activeElement,el.value,el.selectionStart,el.selectionEnd,r.top,r.bottom,c.top,c.bottom,document.querySelector('#dialog').getAttribute('data-dialog-viewport')];
+  });
+  assert.deepEqual(position.slice(0,4),[true,'1234',3,3]);
+  assert.equal(position[8],height===844?null:'form');
+  assert.ok(position[4]>=offsetTop&&position[5]<=offsetTop+height,'visible HP input');
+  assert.ok(position[6]>=offsetTop&&position[7]<=offsetTop+height,'visible close button');
+ }
  }finally{
  await browser.close();
  if(fixture.server.listening)await fixture.stop();
