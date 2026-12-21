@@ -112,6 +112,32 @@ function prepareRanger(level){
  return {old,keep,replace,other,otherKey};
 }
 
+async function verifyReviewWarning(page,host,before){
+ const review=host.getByRole('checkbox',{name:/Остальные классовые/});
+ const approval=host.getByRole('checkbox',{name:/Согласовано с мастером/});
+ const verify=host.getByRole('button',{name:'Проверить повышение'});
+ const error=host.locator('#advancement-review-problem');
+ for(const [width,height] of [[390,688],[320,460],[320,350],[390,460],[461,350],[600,350],[700,350],[700,212],[820,1180]]){
+  await page.setViewportSize({width,height});await frame(page);
+  await verify.tap();await frame(page);
+  assert.ok(await review.evaluate(hit),'checkbox hidden at '+width+'×'+height);
+  assert.equal(await review.getAttribute('aria-describedby'),await error.getAttribute('id'));
+  assert.ok(await error.evaluate(el=>{
+   const range=document.createRange();range.selectNodeContents(el);
+   const rect=range.getBoundingClientRect();
+   const frame=el.closest('#dialog-content').getBoundingClientRect();
+   const footer=el.closest('#class-advancement-host').querySelector('.advancement-wizard-nav');
+   return rect.top>=frame.top&&rect.bottom<=Math.min(frame.bottom,footer.getBoundingClientRect().top)
+    &&footer.scrollWidth<=footer.clientWidth;
+  }),'review warning clipped at '+width+'×'+height);
+  await page.keyboard.press('Space');await frame(page);
+  assert.ok(await review.isChecked());assert.ok(await error.isHidden());
+  assert.equal(await approval.isChecked(),false);
+  assert.equal(view.read().revision,before.revision);
+  await review.uncheck();
+ }
+}
+
 async function verifyFeat(page,host,before){
  const ranger=host.getByRole('radio',{name:/Следопыт · Текущий класс/});
  await ranger.locator('..').tap();
@@ -138,6 +164,7 @@ async function verifyFeat(page,host,before){
  await next.tap();
  assert.equal(await picker.inputValue(),id);
  assert.equal(await query.inputValue(),'Наблюдательный');
+ await verifyReviewWarning(page,host,before);
  await host.getByRole('checkbox',{name:/Остальные классовые/}).check();
  await host.getByRole('button',{name:'Проверить повышение'}).tap();
  const apply=host.getByRole('button',{name:'Подтвердить повышение'});
