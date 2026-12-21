@@ -83,16 +83,17 @@ const SkazClassAdvancementShell=(()=>{
   });
   const wantsFocus=origin=>document.activeElement===origin||document.activeElement===document.body;
   const manualAvailable=()=>SkazStorage.profileEditorsAvailable?.()!==false;
-  function profileAction(label,openEditor){
+  function pickerAction(label,openEditor,requiresProfile=false){
    const button=document.createElement('button');
    button.type='button';
    button.textContent=label;
    button.onclick=()=>{
-    if(!closed&&!loading&&same(captured,scope())&&manualAvailable())openEditor();
+    if(!closed&&!loading&&same(captured,scope())&&(!requiresProfile||manualAvailable()))openEditor();
    };
    return button;
   }
 
+  const profileAction=(label,openEditor)=>pickerAction(label,openEditor,true);
   async function sendReceipt(write){
    refreshOnClose=true;
    writing=true;
@@ -288,14 +289,14 @@ const SkazClassAdvancementShell=(()=>{
     actions.className='dialog-actions';
     actions.append(manual);
     if(offerEntry&&!info.classId){
-     const toggle=profileAction('Исправить класс листа',()=>{
+     const toggle=pickerAction('Исправить класс листа',()=>{
       correcting=!correcting;
       toggle.textContent=correcting?'Вернуться к повышению':'Исправить класс листа';
       drawChoices();
       focusChoice();
      });
      actions.append(toggle);
-    }else if(canAdd&&!offerEntry)actions.append(profileAction('Добавить класс',()=>showMulticlass(info)));
+    }else if(canAdd&&!offerEntry)actions.append(pickerAction('Добавить класс',()=>showMulticlass(info)));
     root.append(actions);
     if(capped){
      confirm=document.createElement('button');
@@ -340,9 +341,8 @@ const SkazClassAdvancementShell=(()=>{
      }
      loading=true;
      announceWaiting(confirm,'Загружаю план…');
-     const locked=radios.map(radio=>radio.disabled);
-     for(const radio of radios)radio.disabled=true;
-     manual.disabled=true;
+     const controls=[...radios,...actions.children].filter(button=>button!==confirm&&!button.disabled);
+     for(const control of controls)control.disabled=true;
      try{
       const first=await transport.plan(classId);
       if(closed||!same(captured,scope()))return;
@@ -391,8 +391,7 @@ const SkazClassAdvancementShell=(()=>{
       loading=false;
       announceWaiting(confirm);
       if(!closed&&same(captured,scope())){
-       radios.forEach((radio,index)=>{radio.disabled=locked[index];});
-       manual.disabled=false;
+       for(const control of controls)control.disabled=false;
       }
      }
     };

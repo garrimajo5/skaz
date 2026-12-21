@@ -396,3 +396,23 @@ test('entry starts with baseline verification, never replaces the class or opens
   assert.equal(f.accepted,0);
  }
 });
+
+test('correction stays selected while its plan is loading even without the profile editor',async()=>{
+ const plan=Promise.withResolvers();
+ const f=fixture({manualEditors:false,onPlanRead:()=>plan.promise,sheetClass:{slug:'fighter',name:'Воин'},
+  multiclass:{rows:[],classes:[{slug:'fighter',name:{ru:'Воин'}},{slug:'wizard',name:{ru:'Волшебник'}}]}});
+ await f.api.open();
+ const toggle=f.root.children.flatMap(n=>n.children).find(n=>n.textContent==='Исправить класс листа');
+ toggle.onclick();
+ const pending=f.choose('wizard');
+ assert.ok(toggle.disabled);
+ toggle.onclick();
+ assert.deepEqual(f.planReads,['wizard']);
+ assert.equal(f.cards().find(radio=>radio.checked).value,'wizard');
+ assert.ok(f.cards().every(radio=>radio.disabled));
+ plan.reject(Error('Plan unavailable'));
+ await pending;
+ assert.equal(toggle.disabled,false);
+ assert.equal(f.cards().find(radio=>radio.checked).value,'wizard');
+ assert.ok(f.cards().every(radio=>!radio.disabled));
+});

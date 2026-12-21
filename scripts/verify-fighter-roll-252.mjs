@@ -101,9 +101,12 @@ async function verifyEntry(page,host,before){
 }
 
 async function verifyRoll(page,host,before,l){
- console.log('stages',await host.locator('.advancement-steps li').allTextContents());
+ await page.setViewportSize({width:1512,height:982});await frame(page);
+ const width=async()=>Math.round((await l('#dialog').boundingBox()).width);
+ assert.equal(await width(),980);
  await host.getByRole('button',{name:'Далее →'}).tap();
  await host.locator('select:has(option[value="roll"])').waitFor();
+ await frame(page);assert.equal(await width(),980);
  const roll=host.locator('[name=hpRoll]'),preview=host.getByRole('button',{name:'Проверить повышение'});
  await host.locator('select:has(option[value="roll"])').selectOption('roll');
  await roll.fill('5');
