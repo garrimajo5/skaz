@@ -805,6 +805,7 @@ const SkazMulticlassAdvancement=(()=>{
     return verify(reviewButton,(message,key)=>{
      report('');
      const control=controls.get(key);
+     if(key==='feat'&&control?.type==='search')message='Черт не найдено. Измени запрос или очисти поиск.';
      const inline=control&&control!==review;
      const notice=inline?el(control.parentElement,'span'):problem;
      if(inline){
@@ -891,8 +892,10 @@ const SkazMulticlassAdvancement=(()=>{
      updateList();
      showSelection();
     });
-    controls.set('feat',picker);
-    const updateList=()=>SkazClassAdvancement.refreshFeatOptions(picker,searchStatus,feats,search.value,draft.featId??'');
+    const updateList=()=>{
+     SkazClassAdvancement.refreshFeatOptions(picker,searchStatus,feats,search.value,draft.featId??'');
+     controls.set('feat',SkazClassAdvancement.featCorrectionTarget(picker,search));
+    };
     updateList();
     const details=el(group,'div');
     details.className='advancement-feat-details';

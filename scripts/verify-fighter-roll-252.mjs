@@ -149,7 +149,18 @@ async function verifyFeat(page,host,before){
  const query=host.getByRole('searchbox',{name:/Поиск черты/});
  const picker=host.getByRole('combobox',{name:'Черта',exact:true});
  const id='legacy:2014:mechanic:feat-grappler';
- await query.fill('Grappler');
+ const reviewed=host.getByRole('checkbox',{name:/Остальные классовые/});
+ await reviewed.check();
+ for(const [text,field] of [['xyzxyz',query],['Grappler',picker]]){
+  await query.fill(text);
+  await host.getByRole('button',{name:'Проверить повышение'}).tap();await frame(page);
+  assert.equal(await field.getAttribute('aria-invalid'),'true');
+  assert.ok(await field.evaluate(hit),'focus must return to the correct visible field');
+  assert.equal(view.read().revision,before.revision);
+ }
+ await reviewed.uncheck();
+ await query.focus();
+ assert.equal(await host.locator('[aria-invalid=true]').count(),0);
  await page.keyboard.press('Tab');await frame(page);
  assert.ok(await picker.evaluate(hit));
  const prior=await picker.elementHandle();

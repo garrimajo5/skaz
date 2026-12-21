@@ -213,6 +213,9 @@ el('p','Подтверждается прежний покровитель Ис�
   }
   picker.value=selected;
  }
+ function featCorrectionTarget(picker,search){
+  return picker.children.length>1?picker:search;
+ }
  function renderAbilityChoice(parent,choice,data){
   let options=data.featOptions;
   let mode=null,featPanel=null,manualPanel=null,agreement=null,feat=null,manual=null;
@@ -295,7 +298,7 @@ el('p','Подтверждается прежний покровитель Ис�
   manual.addEventListener('input',()=>resetAgreement('manual'));
   syncMode();
   function catalogueGuide(){
-   return feat.querySelectorAll('option').length>1
+   return featCorrectionTarget(feat,search)===feat
     ? {label:'К выбору черты',target:feat}
     : {label:'К поиску черты',target:search};
   }
@@ -1095,5 +1098,5 @@ el('p','Подтверждается прежний покровитель Ис�
   destroy(){closed=true;epoch++;pending=null;writeUnconfirmed=false;root.replaceChildren();}
  };
  }
- return {mount,separateFeatRequirement,createSpellResults,refreshNamedOptions,classMismatchNotice,setButtonWaiting,refreshFeatOptions,featChargeSummaries,featRecoveryLabel,runeKnowledgeSummary};
+ return {mount,featCorrectionTarget,separateFeatRequirement,createSpellResults,refreshNamedOptions,classMismatchNotice,setButtonWaiting,refreshFeatOptions,featChargeSummaries,featRecoveryLabel,runeKnowledgeSummary};
 })();

@@ -421,6 +421,25 @@ test('a new class follows the five steps and warnings do not spend a level befor
  assert.equal(writes[0].body.agreedWithGm,false);
 });
 
+test('feat correction points to the search only while the result list is empty',async()=>{
+ const q=editorFixture();
+ const choice={...plan,featChoice:{},featOptions:[{id:'alert',name:{ru:'Бдительный',en:'Alert'},warnings:[]}]};
+ q.mount(q.root,{info:entryShape,transport:{multiclassPlan:async()=>({plan:choice})},onStep(){},isCurrent:()=>true});
+ await prepareReview(q);
+ const field=label=>walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+ const mode=field('Что получить');
+ mode.value='feat';mode.emit('change');
+ const search=field('Поиск черты на русском или английском'),picker=field('Черта');
+ for(const [text,expected] of [['xyzxyz',search],['Alert',picker],['нет совпадений',search],['',picker]]){
+  search.value=text;search.emit('input');
+  await q.button('Проверить повышение').onclick();
+  assert.equal(q.root.ownerDocument.activeElement,expected);
+  assert.equal(expected.getAttribute('aria-invalid'),'true');
+  assert.equal(expected.getAttribute('aria-describedby'),'advancement-choice-problem');
+  assert.equal(picker.value,'');
+ }
+});
+
 test('feat search keeps the exact choice and its approval separate from a personal feat',async()=>{
  const q=editorFixture();
  const long='Посвящённый в боевое искусство';
