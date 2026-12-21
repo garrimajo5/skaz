@@ -130,12 +130,18 @@ async function verifySpellSearch(page,host,next){
  await first.check();
  await search.fill('вне списка');
  await second.fill('другой запрос');
- await next.tap();
- await host.getByRole('button',{name:'Назад',exact:true}).tap();
- assert.equal(await search.inputValue(),'вне списка');
- assert.equal(await second.inputValue(),'другой запрос');
- assert.equal(await first.getAttribute('aria-label'),name);
- assert.ok(await first.isChecked());
+ const back=host.getByRole('button',{name:'Назад',exact:true});
+ const checkDraft=async()=>{
+  assert.equal(await search.inputValue(),'вне списка');
+  assert.equal(await second.inputValue(),'другой запрос');
+  assert.equal(await first.getAttribute('aria-label'),name);
+  assert.ok(await first.isChecked());
+ };
+ await next.tap();await back.tap();await checkDraft();
+ await back.tap();await back.tap();
+ await host.getByRole('radio',{name:/Волшебник · Новый класс/}).waitFor();
+ await next.tap();await host.getByText('Требования к классам').waitFor();
+ await next.tap();await checkDraft();
  await page.setViewportSize({width:320,height:460});await frame(page);
  await search.focus();await frame(page);
  await page.keyboard.press('Tab');await frame(page);

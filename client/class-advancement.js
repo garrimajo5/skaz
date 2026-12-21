@@ -386,7 +386,7 @@ el('p','Подтверждается прежний покровитель Ис�
      row.note=null;
     }
    }
-   const query=search.value.trim()?'Найдено: '+matches:'Доступно: '+rows.length;
+   const query=search.value.trim()?'Найдено: '+matches:'В списке: '+rows.length;
    if(queryNote.textContent!==query)queryNote.textContent=query;
    if(returnFocus)search.focus();
   }
