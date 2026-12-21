@@ -67,7 +67,7 @@ try{
  await page.locator('#sync-status[data-state=problem]').waitFor();
  assert.equal(await balance(),1);
  assert.ok(await focused(edit));
- assert.match(await page.locator('#session-menu-trigger').getAttribute('title'),/Нет подтверждения · 1/);
+ assert.match(await page.locator('#session-menu-trigger').getAttribute('title'),/Ждём ответа · 1/);
  await page.setViewportSize({width:320,height:240});
  await frame(page);
  const trigger=page.locator('#session-menu-trigger');
