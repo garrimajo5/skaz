@@ -75,7 +75,7 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
     await frame(page);
     assert.ok(await target.evaluate(hit),'destination slot before rotation');
    }
-   assert.equal(await target.getAttribute('data-counter-delta'),'1');
+   assert.equal(await target.getAttribute('data-counter-delta'),numeric?'-1':'1');
   }else{
    await page.keyboard.press('Tab');
    assert.ok(await undo.evaluate(hit),'undo during pending write');
@@ -90,7 +90,10 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   release();
   await ready(page);
   await frame(page);
-  assert.ok(await focused.evaluate(hit),'reply kept focus');
+  if(switchRoute&&numeric){
+   const replacement=slot(page,next).locator(empty?'.tracker-empty':'button').first();
+   assert.ok(await replacement.evaluate(hit),'destination after numeric spend');
+  }else assert.ok(await focused.evaluate(hit),'reply kept focus');
   if(switchRoute&&!rotation){
    await page.keyboard.press('Tab');
    assert.ok(await slot(page,next).locator('button').nth(3).evaluate(hit),'old shortcut retired');
@@ -287,9 +290,17 @@ try{
   for(const route of ['play','spells'])await check(profile,route,{menuOpen:true});
  }
  // With multiple rows, Magic reflows across the rotated screen while the original spend is pending.
- setSlot(4,4,Array.from({length:6},(_,i)=>({id:'qa-extra-slot-'+i,name:'Ячейки '+(i+2)+' круга',current:2,max:3})));
+ const otherCircles=Array.from({length:6},(_,i)=>({id:'qa-extra-slot-'+i,name:'Ячейки '+(i+2)+' круга',current:2,max:3}));
+ setSlot(4,4,otherCircles);
  for(const profile of [[390,844,'atlas'],[320,740,'coal'],[430,932,'polar'],[568,320,'polar']]){
   for(const route of ['play','spells'])await check(profile,route,{switchRoute:true,rotation:'direct'});
+ }
+ // Switch before the reply. A 1/0 spend leaves only the maximum label focused on the new page.
+ for(const max of [0,7]){
+  setSlot(max+1,max,otherCircles);
+  for(const profile of [[390,844,'atlas'],[320,740,'coal'],[820,1180,'polar'],[568,320,'polar']]){
+   for(const route of ['spells','play'])await check(profile,route,{switchRoute:true,empty:max===0,rotation:'direct'});
+  }
  }
  // A manual excess switches from a numeric control to marks or an empty
  // label after confirmation. Undo must find the rebuilt button by counter ID.

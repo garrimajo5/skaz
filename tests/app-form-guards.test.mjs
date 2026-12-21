@@ -2836,6 +2836,26 @@ test('workspace undo clears the side navigation without reserving it on compact 
  `);
  assert.deepEqual(JSON.parse(shifts),{wide:'translate(80px, 0px) matrix(1, 0, 0, 1, -53, 0)',compact:''});
 });
+test('an empty marker returns to its own tracker after undo, without taking focus from another control',()=>{
+ const result=harness({hash:'#play'}).run(`(()=>{
+  const calls=[];
+  const button={focus:options=>calls.push(options.preventScroll)};
+  const group={dataset:{resourceKey:'slot-a'},querySelector:()=>button};
+  const empty={matches:s=>s==='.tracker-empty',closest:s=>s==='[data-resource-key]'?group:empty};
+  document.activeElement=empty;
+  const position=quickResourceFocus();
+  const other={dataset:{resourceKey:'slot-b'},querySelector:()=>{throw Error('wrong tracker');}};
+  const quick={querySelectorAll:()=>[other,group]};
+  document.activeElement={};
+  restoreQuickResourceFocus(quick,position);
+  document.activeElement=document.body;
+  restoreQuickResourceFocus({querySelectorAll:()=>[other]},position);
+  restoreQuickResourceFocus(quick,position);
+  return JSON.stringify([position,calls]);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[{empty:true,id:'slot-a'},[true]]);
+});
+
 test('Magic undo follows the same counter through a replaced numeric control and stays in scope',()=>{
  const h=harness({hash:'#spells'});
  const result=h.run(`

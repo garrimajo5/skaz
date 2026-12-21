@@ -706,7 +706,7 @@ function updateSpellbookResources(screen,settled){
    const sameStats=stats?stats.isEqualNode(nextStats):!nextStats;
    // A reply can arrive between pointerdown and pointerup on the next slot.
    const active=document.activeElement;
-   const position=slots.contains(active)?trackerPosition(active.closest('.resource-dots button')):null;
+   const position=slots.contains(active)?trackerPosition(active.closest('.resource-dots :is(button, .tracker-empty)')):null;
    if(!sameStats||!patchResourceTrackers(slots,draft))slots.replaceChildren(draft);
    // A numeric restore disables itself at the maximum even without a rebuild.
    if(position)restoreQuickResourceFocus(slots,position);
@@ -1202,7 +1202,7 @@ function quickConditionFocus(control){
 function quickResourceFocus(){
  const condition=quickConditionFocus(document.activeElement);
  if(condition)return page==='play'&&quickResourceView?.context===SkazStorage.contextKey()?condition:null;
- const button=document.activeElement?.closest?.('#quick-state .resource-dots button');
+ const button=document.activeElement?.closest?.('#quick-state .resource-dots :is(button, .tracker-empty)');
  if(!button){
   const action=document.activeElement?.closest?.('#quick-state :is(button[id], summary[id])');
   if(action?.id==='quick-end-concentration'){
@@ -1215,11 +1215,18 @@ function quickResourceFocus(){
 }
 function trackerPosition(button){
  if(!button)return null;
+ if(button.matches?.('.tracker-empty')){
+  const id=button.closest('[data-resource-key]')?.dataset.resourceKey;
+  return id?{empty:true,id}:null;
+ }
  const field=button.dataset.counterId?'counterId':'resource';
  const id=button.dataset[field];
  if(!id)return null;
  const index=[...button.parentElement.querySelectorAll('button')].indexOf(button);
  return {field,id,index};
+}
+function resourceGroupByKey(quick,id){
+  return [...quick.querySelectorAll('[data-resource-key]')].find(node=>node.dataset.resourceKey===id);
 }
 function quickResourceTarget(quick,position){
  if(!position||!quick||quick.hidden)return;
@@ -1239,6 +1246,10 @@ function quickResourceTarget(quick,position){
   }
   return;
  }
+ if(position.empty){
+  const group=resourceGroupByKey(quick,position.id);
+  return group?.querySelector('.resource-dots button:not(:disabled), .tracker-empty');
+ }
  const {field,id,index}=position;
  const buttons=[...quick.querySelectorAll('.resource-dots button')].filter(button=>button.dataset[field]===id);
  const replacement=buttons[index];
@@ -1247,7 +1258,7 @@ function quickResourceTarget(quick,position){
  if(quick.id==='magic-slot-balances'&&SkazStorage.resourceConflictInContext?.())return $('#session-menu-trigger');
  if(!buttons.length){
   // Spending a manual 1/0 removes both buttons until undo restores the extra use.
-  const group=[...quick.querySelectorAll('[data-resource-key]')].find(node=>node.dataset.resourceKey===id);
+  const group=resourceGroupByKey(quick,id);
   const empty=group?.querySelector('.tracker-empty');
   if(empty||quick.id==='magic-slot-balances')return empty;
  }
@@ -1324,6 +1335,8 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  const retainQuickPanel=updatePlayResources;
  let retainedPreparation=false;
  const capturedResourceFocus=quickResourceFocus();
+ const visibleTracker=updatePlayResources&&(capturedResourceFocus?.field||capturedResourceFocus?.empty)&&
+  visibleSectionTop(document.activeElement)!==null?document.activeElement:null;
  const conditionFocus=capturedResourceFocus?.conditionId||capturedResourceFocus?.actionId==='quick-conditions';
  const concentrationEndFocus=capturedResourceFocus?.actionId==='quick-end-concentration';
  const counterEditorFocus=capturedResourceFocus?.actionId==='edit-sheet-resources';
@@ -1454,6 +1467,9 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   }
  }
  restoreQuickResourceFocus(quick,resourceFocus);
+ if(visibleTracker&&!visibleTracker.isConnected&&document.activeElement?.closest?.('#quick-resource-list .resource-dots')){
+  revealWorkspaceResource(document.activeElement);
+ }
  if(page==='play') SkazPlay.restoreFocus();
  const activeConcentrationHost=quick.hidden?concentrationHost:quick;
  restoreConcentrationFocus(checkFocus,activeConcentrationHost);
@@ -2987,7 +3003,7 @@ window.addEventListener('scroll',rememberPlayControlVisibility,{passive:true});
 function rememberWorkspaceResizeFocus(event){
  if(deferredCrestReveal&&event.target!==deferredCrestReveal.target)deferredCrestReveal=null;
  const resourceControl=event.target.closest?.(inventoryChargeSelector)||event.target.closest?.(magicTrackerSelector)||
-  event.target.closest?.('#play-summon-stat-block, #play-resource-toggle, #quick-filter-exhausted, #rest, #quick-tools-toggle, #quick-resource-list button, [data-play-turn-counter]');
+  event.target.closest?.('#play-summon-stat-block, #play-resource-toggle, #quick-filter-exhausted, #rest, #quick-tools-toggle, #quick-resource-list :is(button, .tracker-empty), [data-play-turn-counter]');
  const castChoice=event.target.closest?.('[data-play-cast-select], [data-play-cast-level]');
  const header=event.target.closest?.(headerControlSelector);
  const target=resourceControl||castChoice||header||event.target.closest?.(workspaceNavButtons);
