@@ -2065,6 +2065,11 @@ function revealAboveWorkspaceDock(target,stickyBottom=0){
 }
 const magicTrackerSelector='#magic-slot-balances .resource-dots :is(button, .tracker-empty)';
 function revealWorkspaceResource(target){
+ if(page==='inventory'&&target?.matches?.('[data-inventory-charges]')&&document.activeElement===target){
+  revealAboveWorkspaceDock(target);
+  revealBelowFixedCrest(target);
+  return;
+ }
  if(page!=='play'&&!(page==='spells'&&target?.matches?.(magicTrackerSelector)))return;
  if(!target?.getClientRects?.().length||document.activeElement!==target)return;
  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
@@ -2276,7 +2281,7 @@ function castUndoOrigin(id,dialog){
  }
  return source?.isConnected&&!source.disabled&&source.dataset?.playCast===id?source:null;
 }
-function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,dialogAction=null,castUndoId=null,spentItemId=null,resourceUndo=false,resourceProblem=false,queuedUndo=false}={}){
+function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,dialogAction=null,castUndoId=null,spentItemId=null,chargeControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false}={}){
  const notification=$('#toast'),dialog=$('#dialog');
  dismissBiographyConflict=null;
  clearTimeout(toastTimer);
@@ -2293,7 +2298,7 @@ function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialo
  const spentOrigin=undo&&spentItemId&&page==='play'&&!dialog.open&&
   (document.activeElement?.dataset?.playSpend===spentItemId||
    document.activeElement?.matches?.('#play-consumables-title, #play-prepare-inventory'));
- const quickOrigin=castOrigin||spentOrigin;
+ const quickOrigin=castOrigin||spentOrigin||chargeControl;
  const trigger=castOrigin||document.activeElement,openedRoute=routeVersion,openedContext=SkazStorage.contextKey();
  const magicSlots=resourceUndo&&page==='spells';
  const resourceFocus=!undo?null:magicSlots
@@ -2305,7 +2310,7 @@ function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialo
   if(openedContext!==SkazStorage.contextKey()||!notification.contains(document.activeElement))return;
   const sameRoute=openedRoute===routeVersion;
   if(sameRoute&&trigger&&trigger!==document.body&&!notification.contains(trigger)){
-   const target=trigger.isConnected?trigger:resourceTarget();
+   const target=chargeControl?chargeControl():trigger.isConnected?trigger:resourceTarget();
    target?.focus({preventScroll:true});
    if(target&&document.activeElement===target)return target;
   }
@@ -2358,7 +2363,7 @@ function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialo
    undoTabFocus=event=>{
     if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||dialog.open||
       version!==toastVersion||!sameScope())return;
-    const origin=trigger.isConnected&&!trigger.disabled?trigger:quickOrigin?null:resourceTarget();
+    const origin=chargeControl?chargeControl():trigger.isConnected&&!trigger.disabled?trigger:quickOrigin?null:resourceTarget();
     if(!origin)return;
     const active=document.activeElement;
     if(active===origin&&!event.shiftKey){
@@ -2442,15 +2447,16 @@ async function change(label,fn,{undoable=true,confirmedProfileRest=false}={}){
   }catch(error){state=before;render();toast('Не сохранено: '+error.message)}
 }
 function log(title,text='',kind='Изменение'){text=state.profile.name+': '+text;((SkazStorage.can?.('shared')??true)?state.journal:state.notes).push({title,text,kind,at:Date.now(),time:new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})})}
-function resourceAction(resource,delta,label,undoable=true,targetMutationId){
+function resourceAction(resource,delta,label,undoable=true,targetMutationId,{chargeControl,oldAgreement}={}){
  const context=SkazStorage.contextKey();
  try{
   const command=SkazStorage.resourceDelta(resource,delta,SkazStorage.snapshotKey(),targetMutationId),generation=SkazStorage.resourceGeneration();
   const health=resource.kind==='health'?SkazHealth.project(command.before,command.maximum,command.resource.temporaryBefore,command.resource,delta,command.resource.concentrationBefore,command.resource.checksBefore,command.mutationId):null;
   const after=health?health.hp:resource.kind==='hp'?Math.max(0,Math.min(command.maximum,command.before+delta)):command.before+delta,actual=after-command.before;
-  const inverse=health?{kind:'health',operation:'restore',temporaryBefore:health.tempHp,hpAfter:command.before,tempAfter:resource.temporaryBefore,concentrationBefore:health.concentration,concentrationAfter:command.resource.concentrationBefore,checksAfter:command.resource.checksBefore||[],deathAfter:command.resource.deathBefore}:resource;
+  const inverse=health?{kind:'health',operation:'restore',temporaryBefore:health.tempHp,hpAfter:command.before,tempAfter:resource.temporaryBefore,concentrationBefore:health.concentration,concentrationAfter:command.resource.concentrationBefore,checksAfter:command.resource.checksBefore||[],deathAfter:command.resource.deathBefore}
+   :resource.kind==='charges'&&oldAgreement?{...resource,agreement:oldAgreement}:resource;
   const undo=undoable&&(actual||health&&(health.tempHp!==resource.temporaryBefore||health.concentration!==resource.concentrationBefore||JSON.stringify(health.concentrationChecks||[])!==JSON.stringify(command.resource.checksBefore||[])||JSON.stringify(health.deathSaves)!==JSON.stringify(command.resource.deathBefore)))?()=>{if(context!==SkazStorage.contextKey()||generation!==SkazStorage.resourceGeneration())return toast('После этого были другие действия. Открой историю для сверки');resourceAction(inverse,health?1:-actual,'Отмена: '+label,false,command.mutationId);}:undefined;
-  toast(label+' · записано в очередь',undo,{resourceUndo:true,queuedUndo:Boolean(targetMutationId)});return true;
+  toast(label+' · записано в очередь',undo,{resourceUndo:true,queuedUndo:Boolean(targetMutationId),chargeControl});return true;
  }catch(error){toast(error.message,undefined,{error:true,persistent:true});return false;}
 }
 const healthRecent=new Map();

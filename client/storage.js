@@ -1609,7 +1609,11 @@ const SkazStorage = (() => {
         const previous=SkazItemCharges.balance(item,unit).value;
         if(previous===next&&(agreementNote===undefined||agreementNote===(oldAgreement?.note??null)))throw Error('Остаток и согласование не изменились');
         if(resourceQueue&&['spend','recover'].includes(chargeAction)){
-          resourceDelta({kind:'charges',catalogId:item.catalogId,unit},chargeAction==='spend'?-amount:amount,key);
+          const resource={kind:'charges',catalogId:item.catalogId,unit};
+          const delta=chargeAction==='spend'?-amount:amount;
+          const label=item.entry.name.ru+' № '+(unit+1)+' · заряды '+previous+' → '+next;
+          const chargeControl=()=>inventoryItemControl(document.getElementById('inventory-page'),item.catalogId,'charges');
+          if(!resourceAction(resource,delta,label,true,undefined,{chargeControl,oldAgreement}))return;
           closeModal();
           await restoreInventory();
           return;

@@ -1812,6 +1812,33 @@ test('resource toast undo references its original mutation rather than an unrela
  await h.get('#undo').onclick();const commands=h.run('queuedCommands');assert.equal(commands.length,2);assert.equal(commands[1].targetMutationId,commands[0].mutationId);assert.equal(commands[1].delta,1);assert.doesNotMatch(h.get('#toast').innerHTML,/<button/);
 });
 
+test('charge undo restores the agreement only for the addressed unit and expires on a new operation',()=>{
+ const h=harness();
+ h.run(`
+  var sent=[],generation=0;
+  SkazStorage.resourceGeneration=()=>generation;
+  SkazStorage.resourceDelta=(resource,delta,key,targetMutationId)=>{
+   const command={resource,delta,targetMutationId,mutationId:'charge-'+generation,before:delta<0?4:3,maximum:3};
+   sent.push(command);generation++;return command;
+  };
+  var spend=()=>resourceAction({kind:'charges',catalogId:'wand',unit:1},-1,'Палочка',true,undefined,{
+   oldAgreement:{unit:1,actual:4,maximum:3,note:'Дар башни'}
+  });
+  spend();
+ `);
+ h.get('#undo').onclick();
+ const [first,undo]=h.run('sent');
+ assert.equal(first.resource.agreement,undefined);
+ assert.equal(undo.resource.unit,1);
+ assert.equal(undo.resource.agreement.note,'Дар башни');
+ assert.equal(undo.targetMutationId,first.mutationId);
+ assert.equal(undo.delta,1);
+ h.run('spend();generation++');
+ h.get('#undo').onclick();
+ assert.equal(h.run('sent.length'),3);
+ assert.match(h.get('#toast').innerHTML,/другие действия/);
+});
+
 test('resource commands stay in Quick Access while health stays in the actor band',()=>{
  const h=harness();
  for(const page of ['hero()','demoSpellsPage()']){
