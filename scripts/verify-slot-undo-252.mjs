@@ -40,9 +40,10 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   const group=slot(page,route);
   const counter=before.characterSheet.counters.find(c=>c.id==='qa-slot-one');
   const numeric=counter.current>counter.max;
-  const button=group.locator('button').nth(numeric?0:2);
+  const index=numeric?0:counter.current-1;
+  const button=group.locator('button').nth(index);
   await button.focus();
-  if(numeric&&rotation)await button.evaluate(b=>b.scrollIntoView({block:'center',inline:'center'}));
+  if(rotation&&(numeric||switchRoute))await button.evaluate(b=>b.scrollIntoView({block:'center',inline:'center'}));
   await frame(page);
   assert.ok(await button.evaluate(hit),'initial focus');
   const gate=new Promise(done=>{release=done});
@@ -67,8 +68,13 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   const next=route==='play'?'spells':'play';
   if(switchRoute){
    await page.locator('[data-page='+next+']:visible').first().tap();
-   const target=slot(page,next).locator('button').nth(2);
+   const target=slot(page,next).locator('button').nth(index);
    await target.focus();
+   if(rotation){
+    await target.evaluate(b=>b.scrollIntoView({block:'center',inline:'center'}));
+    await frame(page);
+    assert.ok(await target.evaluate(hit),'destination slot before rotation');
+   }
    assert.equal(await target.getAttribute('data-counter-delta'),'1');
   }else{
    await page.keyboard.press('Tab');
@@ -77,14 +83,15 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   if(rotation){
    await page.setViewportSize({width:height,height:width});
    await frame(page);await frame(page);
-   assert.ok(await undo.evaluate(hit),'floating undo is reachable after rotation');
+   if(switchRoute)assert.ok(await slot(page,next).locator('button').nth(index).evaluate(hit),'destination slot after rotation');
+   else assert.ok(await undo.evaluate(hit),'floating undo is reachable after rotation');
   }
   const focused=await page.locator(':focus').elementHandle();
   release();
   await ready(page);
   await frame(page);
   assert.ok(await focused.evaluate(hit),'reply kept focus');
-  if(switchRoute){
+  if(switchRoute&&!rotation){
    await page.keyboard.press('Tab');
    assert.ok(await slot(page,next).locator('button').nth(3).evaluate(hit),'old shortcut retired');
   }else if(rotation!=='direct'){
@@ -110,6 +117,7 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   assert.equal((await reply).status(),200);
   await ready(page);
   await frame(page);
+  if(switchRoute&&rotation)assert.ok(await slot(page,next).locator('button').nth(index).evaluate(hit),'destination slot after undo');
   if(menuOpen)assert.equal(await page.locator('#session-menu').evaluate(menu=>menu.open),false);
   else if(!switchRoute)assert.ok(await button.evaluate(hit),'returned after undo');
   const notice=page.locator('#toast.show > span');
@@ -277,6 +285,11 @@ try{
  for(const profile of [profiles[0],[320,212,'coal']]){
   setSlot(3,4);
   for(const route of ['play','spells'])await check(profile,route,{menuOpen:true});
+ }
+ // With multiple rows, Magic reflows across the rotated screen while the original spend is pending.
+ setSlot(4,4,Array.from({length:6},(_,i)=>({id:'qa-extra-slot-'+i,name:'Ячейки '+(i+2)+' круга',current:2,max:3})));
+ for(const profile of [[390,844,'atlas'],[320,740,'coal'],[430,932,'polar'],[568,320,'polar']]){
+  for(const route of ['play','spells'])await check(profile,route,{switchRoute:true,rotation:'direct'});
  }
  // A manual excess switches from a numeric control to marks or an empty
  // label after confirmation. Undo must find the rebuilt button by counter ID.
