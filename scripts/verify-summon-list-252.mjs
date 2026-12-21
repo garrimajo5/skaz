@@ -8,12 +8,20 @@ const [pkg,dir,mode='']=process.argv.slice(2);
 if(!pkg||!dir||mode&&mode!=='--large-type')throw new Error('Usage: node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
-const fixture=createQuickAccessFixture({});
+const fixture=createQuickAccessFixture({campaignPeople:true});
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
 try{
  await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
  mkdirSync(dir,{recursive:true});
+ await checkList();
+ await checkCampaignReturn();
+}finally{
+ await browser.close();
+ if(fixture.server.listening)await fixture.stop();
+}
+
+async function openGame(){
  const page=await browser.newPage({hasTouch:true,viewport:{width:820,height:1180}});
  page.setDefaultTimeout(5000);
  await page.goto(origin+'/#play');
@@ -35,6 +43,11 @@ try{
   await tap(form.locator('[type=submit]'));
   return id();
  };
+ return {page,l,manager,form,list,active,id,hp,tap,add};
+}
+
+async function checkList(){
+ const {page,l,manager,form,list,active,id,hp,tap,add}=await openGame();
  const ids=[null];
  for(let i=1;i<=12;i++)ids.push(await add(i,'Страж '+'дальнего северного перевала '.repeat(2)));
  const info=()=>page.evaluate(()=>{
@@ -207,7 +220,52 @@ try{
   assert.ok(position[4]>=offsetTop&&position[5]<=offsetTop+height,'visible HP input');
   assert.ok(position[6]>=offsetTop&&position[7]<=offsetTop+height,'visible close button');
  }
- }finally{
- await browser.close();
- if(fixture.server.listening)await fixture.stop();
+ await page.close();
+}
+
+async function checkCampaignReturn(){
+ const {page,l,manager,form,list,id,hp,tap,add}=await openGame();
+ await tap(l('#play-battle-toggle'));
+ await tap(l('#play-next-round'));
+ const first=await add(1,'Страж'),second=await add(2,'Страж');
+ await tap(l('#play-actor-prev'));
+ assert.equal(await id(),first);
+ await tap(manager);
+ await hp.fill('0');
+ await tap(l('#play-summon-bestiary'));
+ await page.setViewportSize({width:1180,height:820});await frame(page);
+ await tap(l('#catalog-return-to-summons'));
+ assert.equal(await hp.inputValue(),'0');
+ await tap(form.locator('[type=submit]'));
+ assert.equal(await id(),first);
+ assert.equal(await l('.play-hp-current').innerText(),'0');
+ await tap(manager);assert.equal(await list.count(),3);
+ await tap(l('#play-summon-bestiary'));
+ const search=l('#catalog-search input[name=q]');
+ await search.fill('Полярный волк');
+ await search.press('Enter');
+ await tap(l('.catalog-tile').filter({hasText:'Полярный волк'}).getByRole('button').first());
+ await tap(l('#catalog-add-summon'));
+ const wolf=await id();
+ assert.ok(wolf&&wolf!==first&&wolf!==second);
+ assert.equal(await l('.play-hp-current').innerText(),'75');
+ await tap(l('#play-summon-stat-block'));
+ assert.match(await l('#dialog-content').innerText(),/Полярный волк/);
+ await page.keyboard.press('Escape');await frame(page);
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'play-summon-stat-block');
+ await page.screenshot({path:join(dir,'wolf.png')});
+ await tap(l('button[data-page=campaign]:visible').first());
+ await page.setViewportSize({width:820,height:1180});await frame(page);
+ await tap(page.getByRole('button',{name:'Вернуться в игру'}).first());
+ assert.equal(await id(),wolf);
+ assert.equal(await l('#play-round-label').innerText(),'2');
+ await page.reload();await l('#sync-status[data-state=ready]').waitFor();
+ assert.equal(await id(),wolf);
+ assert.equal(await l('#play-round-label').innerText(),'2');
+ await tap(manager);
+ assert.equal(await list.count(),4);
+ await tap(list.nth(1));
+ assert.equal(await id(),first);
+ assert.equal(await l('.play-hp-current').innerText(),'0');
+ console.log('OK: 0 HP, wolf, campaign, round 2, two rotations, reload');
 }
