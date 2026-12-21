@@ -271,11 +271,8 @@ async function checkConflict(profile,route){
   const a=await menu.boundingBox(),b=await notice.boundingBox();
   assert.ok(a.x+a.width<=b.x||a.y+a.height<=b.y||a.y>=b.y+b.height,'notice clears menu');
   assert.equal(store.read().characterSheet.counters[0].current,1);
-  if(route==='spells'){
-   assert.ok(await menu.evaluate(hit),'focus on reconciliation menu');
-   await page.keyboard.press('Enter');
-  }
-  else await page.locator('#sync-status').click();
+  assert.ok(await menu.evaluate(hit),'focus on reconciliation menu');
+  await page.keyboard.press('Enter');
   await page.locator('#resource-review').click();
   await page.locator('#resource-review-accept').click();
   await ready(page);await frame(page);
