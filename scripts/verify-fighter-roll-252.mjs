@@ -144,25 +144,33 @@ async function verifyReplacement(page,host,before,{old,keep,replace,other,otherK
  const error=host.locator('#advancement-replacement-problem');
  for(const [width,height] of [[820,1180],[390,688],[320,460],[700,350],[700,212]]){
   await page.setViewportSize({width,height});await frame(page);
-  await next.tap();await frame(page);
-  assert.ok(await to.evaluate(hit));
-  assert.equal(await to.getAttribute('aria-describedby'),await error.getAttribute('id'));
-  assert.ok(await error.evaluate(el=>{
-   const range=document.createRange();range.selectNodeContents(el);
-   const rect=range.getBoundingClientRect();
-   const frame=el.closest('#dialog-content').getBoundingClientRect();
-   const footer=el.closest('#class-advancement-host').querySelector('.advancement-wizard-nav').getBoundingClientRect();
-   return rect.top>=frame.top&&rect.bottom<=Math.min(frame.bottom,footer.top);
-  }),'error clipped at '+width+'×'+height);
-  const y=(await to.boundingBox()).y;
-  await to.selectOption(dark);await frame(page);
-  assert.ok(await error.isHidden());
-  assert.equal(await to.getAttribute('aria-invalid'),null);
-  assert.ok(Math.abs((await to.boundingBox()).y-y)<1,'field moved at '+width+'×'+height);
-  assert.ok(await alarm.isChecked());
-  await to.selectOption('');
+  for(const [id,message] of [['','Выбери замену.'],['srd51:2014:spell:alarm','Уже выбрано выше.']]){
+   await to.selectOption(id);
+   await next.tap();await frame(page);
+   assert.equal(await error.innerText(),message);
+   assert.ok(await to.evaluate(hit));
+   assert.equal(await to.getAttribute('aria-describedby'),await error.getAttribute('id'));
+   assert.ok(await error.evaluate(el=>{
+    const range=document.createRange();range.selectNodeContents(el);
+    const rect=range.getBoundingClientRect();
+    const frame=el.closest('#dialog-content').getBoundingClientRect();
+    const footer=el.closest('#class-advancement-host').querySelector('.advancement-wizard-nav').getBoundingClientRect();
+    return rect.top>=frame.top&&rect.bottom<=Math.min(frame.bottom,footer.top);
+   }),'error clipped at '+width+'×'+height);
+   const y=(await to.boundingBox()).y;
+   await to.selectOption(dark);await frame(page);
+   assert.ok(await error.isHidden());
+   assert.equal(await to.getAttribute('aria-invalid'),null);
+   assert.ok(Math.abs((await to.boundingBox()).y-y)<1,'field moved at '+width+'×'+height);
+   assert.ok(await alarm.isChecked());
+  }
  }
  await page.setViewportSize({width:820,height:1180});
+ await to.selectOption('srd51:2014:spell:alarm');
+ await next.tap();await alarm.uncheck();
+ assert.ok(await error.isHidden());
+ assert.equal(await to.inputValue(),'srd51:2014:spell:alarm');
+ await alarm.check();
  await query.fill('тёмное зрение');
  await to.selectOption(dark);
  await query.fill('не найдено');await original.fill('cure');
