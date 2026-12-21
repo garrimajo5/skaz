@@ -1436,7 +1436,7 @@ test('incomplete replacement focuses the new spell without replacing unrelated p
  const cantrip={catalogId:'trick',level:0,name:{ru:'Свет',en:'Light'}};
  const forecast={...plan,spellChoices:{
   learning:[{kind:'known-spells',count:1,options:[known]}],
-  replacement:{fromOptions:[old],options:[replacement,cantrip]},
+  replacement:{fromOptions:[old],options:[replacement,cantrip,known]},
  }};
  q.mount(q.root,{info:entryShape,transport:{
   async multiclassPlan(){return {plan:forecast};},
@@ -1465,6 +1465,20 @@ test('incomplete replacement focuses the new spell without replacing unrelated p
  assert.equal(destination.getAttribute('aria-describedby'),alert.id);
  assert.equal(alert.hidden,false);
  assert.equal(alert.textContent,'Выбери замену.');
+ select(destination,'known');
+ assert.equal(alert.hidden,true);
+ next();
+ assert.equal(alert.textContent,'Уже выбрано выше.');
+ assert.equal(q.root.ownerDocument.activeElement,destination);
+ assert.equal(learned.checked,true);
+ learned.checked=false;learned.emit('input');
+ assert.equal(alert.hidden,true);
+ assert.equal(destination.getAttribute('aria-invalid'),null);
+ assert.equal(destination.value,'known');
+ assert.equal(search.value,'study new');
+ pick(learned);
+ next();
+ assert.equal(alert.hidden,false);
  assert.equal(writes.length,0);
  select(destination,'replacement');
  assert.equal(destination.getAttribute('aria-invalid'),null);

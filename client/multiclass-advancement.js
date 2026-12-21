@@ -755,18 +755,18 @@ const SkazMulticlassAdvancement=(()=>{
    const groups=el(form,'div');
    groups.className='advancement-spell-groups';
    if(spells?.bookOptions)spellPicker(groups,'Записи в книгу',{...spells.bookOptions,count:spells.bookChoice.count},
-    draft.book,value=>{draft.book=value;},draft.spellSearch.book??={query:''});
+    draft.book,value=>{draft.book=value;replacement?.refresh();},draft.spellSearch.book??={query:''});
    for(const group of spells?.learning??[]){
     if(draft.spells[group.kind]===undefined&&group.options?.some(row=>row.catalogId===group.requiredSpellId)){
      draft.spells[group.kind]=[group.requiredSpellId];
     }
-    spellPicker(groups,choices[group.kind]||'Заклинания',group,draft.spells[group.kind],value=>{draft.spells[group.kind]=value;},
+    spellPicker(groups,choices[group.kind]||'Заклинания',group,draft.spells[group.kind],value=>{draft.spells[group.kind]=value;replacement?.refresh();},
      draft.spellSearch[group.kind]??={query:''});
    }
-   const showReplacementProblem=spells?.replacement?.fromOptions?.length?renderReplacement(form,spells.replacement):null;
+   const replacement=spells?.replacement?.fromOptions?.length?renderReplacement(form,spells.replacement):null;
    const next=navigation(3,()=>render('changes'),()=>{
     try{readReplacement();}catch(error){
-     if(!showReplacementProblem?.(error,next.parentElement))reportError(error.message);
+     if(!replacement?.showProblem(error,next.parentElement))reportError(error.message);
      return;
     }
     report('');
@@ -935,7 +935,11 @@ const SkazMulticlassAdvancement=(()=>{
    problem.hidden=true;
    problem.setAttribute('role','alert');
    renderDestination();
-   return (error,actions)=>{
+   return {showProblem,refresh(){
+    if(invalidField&&draft.replacementTo&&!replacementConflict())clearProblem();
+    if(!invalidField)showSummary();
+   }};
+   function showProblem(error,actions){
     const field=error.replacementField==='destination'?destination:source;
     if(!field)return false;
     report('');
@@ -957,7 +961,7 @@ const SkazMulticlassAdvancement=(()=>{
      if(overlap>0&&room>0)wizardViewport.scrollTop+=Math.min(overlap,room);
     }
     return true;
-   };
+   }
    function renderDestination(){
     destinationGroup.replaceChildren();
     feedback.hidden=!draft.replacementFrom;
@@ -996,7 +1000,8 @@ const SkazMulticlassAdvancement=(()=>{
    function showSummary(){
     const prior=options.fromOptions.find(row=>sourceIdentity(row)===draft.replacementFrom);
     const learned=options.options.find(row=>row.catalogId===draft.replacementTo);
-    summary.textContent=prior&&learned?'«'+prior.name.ru+'» → «'+spellTitle(learned)+'»':'';
+    const conflict=replacementConflict();
+    summary.textContent=conflict||(prior&&learned?'«'+prior.name.ru+'» → «'+spellTitle(learned)+'»':'');
    }
    function clearProblem(){
     invalidField?.removeAttribute('aria-invalid');
@@ -1052,11 +1057,18 @@ const SkazMulticlassAdvancement=(()=>{
    if(replacement)payload.spellReplacement=replacement;
    return {payload,selection:selected,increases:choice.increases??null};
   }
+  function replacementConflict(){
+   const id=draft.replacementTo;
+   return id&&(draft.book.includes(id)||Object.values(draft.spells).some(ids=>ids.includes(id)))
+    ?'Уже выбрано выше.':'';
+  }
   function readReplacement(){
    if(!draft.replacementFrom)return null;
    const replaced=plan.spellChoices?.replacement?.fromOptions?.find(row=>sourceIdentity(row)===draft.replacementFrom);
    if(!replaced)throw Object.assign(Error('Источник замены изменился. Выбери его снова.'),{replacementField:'source'});
    if(!draft.replacementTo)throw Object.assign(Error('Выбери замену.'),{replacementField:'destination'});
+   const conflict=replacementConflict();
+   if(conflict)throw Object.assign(Error(conflict),{replacementField:'destination'});
    return {catalogId:replaced.catalogId,sourceKey:replaced.sourceKey,newCatalogId:draft.replacementTo};
   }
   async function verify(waitingButton,showProblem){
