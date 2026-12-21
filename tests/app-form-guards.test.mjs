@@ -1983,6 +1983,31 @@ test('resource toast undo references its original mutation rather than an unrela
  await h.get('#undo').onclick();const commands=h.run('queuedCommands');assert.equal(commands.length,2);assert.equal(commands[1].targetMutationId,commands[0].mutationId);assert.equal(commands[1].delta,1);assert.doesNotMatch(h.get('#toast').innerHTML,/<button/);
 });
 
+test('queued undo reports the actual balance direction without parsing the name',()=>{
+ const h=harness();
+ const actual=h.run(`(()=>{
+  let generation=0;
+  SkazStorage.resourceGeneration=()=>generation;
+  SkazStorage.resourceDelta=(resource,delta,key,targetMutationId)=>({
+   mutationId:'balance-'+(++generation),resource,delta,before:targetMutationId?0:1,maximum:1
+  });
+  const result=[];
+  for(const kind of ['slot','counter','inspiration','charges']){
+   resourceAction({kind},-1,'Руна 9 → 8');
+   const spent=$('#toast').innerHTML;
+   $('#undo').onclick();
+   result.push([spent,$('#toast').innerHTML]);
+  }
+  return JSON.stringify(result);
+ })()`);
+ for(const [index,[spent,undo]] of JSON.parse(actual).entries()){
+  const name=index===3?'Руна 9 → 8 · заряды ':'Руна 9 → 8: ';
+  assert.ok(spent.includes(name+'1 → 0'));
+  assert.ok(undo.includes('Отмена: '+name+'0 → 1'));
+  assert.doesNotMatch(undo,/<button/);
+ }
+});
+
 test('charge undo restores the agreement only for the addressed unit and expires on a new operation',()=>{
  const h=harness();
  h.run(`
