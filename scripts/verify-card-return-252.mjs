@@ -6,12 +6,49 @@ import {createFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [pkg,out,mode]=process.argv.slice(2);
-const large=mode==='--large',touch=mode==='--touch';
-if(!pkg||!out)throw Error('Usage: node scripts/verify-card-return-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large|--touch]');
+const tab=mode==='--tab';
+const large=mode==='--large'||tab,touch=mode==='--touch';
+if(!pkg||!out)throw Error('Usage: node scripts/verify-card-return-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large|--touch|--tab]');
 const {chromium}=createRequire(pkg)('playwright');
 const origin='http://127.0.0.1:4337';
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 mkdirSync(out,{recursive:true});
+async function checkLateBook(page){
+ let release,calls=0;
+ const gate=new Promise(resolve=>{release=resolve});
+ try{
+  // Exercise the standalone read when the optional projected book is absent.
+  await page.route(origin+'/api/workspace',async route=>{
+   const response=await route.fetch();
+   const payload=await response.json();
+   delete payload.spellbook;
+   await route.fulfill({response,json:payload});
+  });
+  await page.route(origin+'/api/spellbook',async route=>{
+   calls++;
+   if(calls===1)return route.fulfill({status:503,json:{error:'QA'}});
+   await gate;
+   return route.continue();
+  });
+  await page.goto(origin+'/#library');
+  await page.locator('#catalog-retry').waitFor();
+  await page.locator('[data-catalog-kind="spell"]').press('Enter');
+  const tile=page.locator('#catalog-results [data-catalog-entry]').nth(9);
+  await tile.focus();
+  await tile.evaluate(el=>el.scrollIntoView({block:'center'}));
+  await frame(page);
+  await page.mouse.wheel(0,-30000);
+  await page.waitForFunction(()=>scrollY===0);
+  await frame(page);
+  const stayed=()=>tile.evaluate(el=>document.activeElement===el&&scrollY===0&&el.getBoundingClientRect().top>innerHeight);
+  assert.ok(await stayed());
+  release();
+  await page.locator('#catalog-results [data-catalog-book]').first().waitFor();
+  await frame(page);
+  assert.ok(await stayed(),'late book must not scroll back to the focused tile');
+  assert.equal(calls,2);
+ }finally{release()}
+}
 async function check(browser,width,height,theme,view,kind,index){
  const store=createFieldFixture(),server=createApp(store),before=store.read();
  let page;
@@ -20,9 +57,22 @@ async function check(browser,width,height,theme,view,kind,index){
   page=await browser.newPage({viewport:{width,height},hasTouch:true});
   page.setDefaultTimeout(5000);
   await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+  if(view==='late'){
+   await checkLateBook(page);
+   assert.equal(store.read().revision,before.revision);
+   assert.deepEqual(store.read().context,before.context);
+   return;
+  }
   await page.goto(origin+'/#library');
   if(view==='list')await page.locator('[data-catalog-layout="list"]').press('Enter');
   await page.locator('[data-catalog-kind="'+kind+'"]').press('Enter');
+  if(tab){
+   await page.locator('#catalog-filter-toggle').press('Enter');
+   await page.locator('#catalog-filter-panel input[name=scope]').check();
+   await page.locator('#catalog-search input[name=q]').fill('урон');
+   await page.locator('#catalog-filter-apply').press('Enter');
+   await page.locator('#catalog-results mark').first().waitFor();
+  }
   const tile=page.locator('#catalog-results [data-catalog-entry]').nth(index);
   await tile.waitFor();
   await page.waitForFunction(()=>document.querySelector('#catalog-results').getAttribute('aria-busy')==='false');
@@ -30,13 +80,33 @@ async function check(browser,width,height,theme,view,kind,index){
   await tile.evaluate(el=>(el.querySelector('strong')||el).scrollIntoView({block:'center'}));
   await frame(page);
   const label=await tile.getAttribute('aria-label');
-  const read=()=>tile.evaluate(el=>{
+  const read=(target=tile)=>target.evaluate(el=>{
    const box=el.getBoundingClientRect(),dock=document.querySelector('.bottomnav')?.getBoundingClientRect();
    const bottom=dock?.height?Math.min(innerHeight,dock.top):innerHeight;
    const name=el.querySelector('strong')||el,r=name.getBoundingClientRect();
    return {active:document.activeElement===el,scroll:scrollY,y:Math.round(box.y),end:Math.round(box.bottom),bottom,
     title:Math.round(r.y),visible:r.top>=0&&r.bottom<=bottom&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
   });
+  if(tab){
+   const step=async(key,target)=>{
+    await page.keyboard.press(key);
+    await frame(page);
+    const state=await read(target);
+    console.log(JSON.stringify({width,height,view,key,...state}));
+    assert.ok(state.active&&state.visible,JSON.stringify({width,height,view,key,state}));
+   };
+   for(const [where,key] of [[1,'Tab'],[2,'Tab'],[1,'Shift+Tab'],[0,'Shift+Tab']]){
+    if(view==='cards'){
+     const book=page.locator('#catalog-results [data-catalog-book]').nth(key==='Tab'?where-1:where);
+     await step(key,book);
+    }
+    await step(key,page.locator('#catalog-results [data-catalog-entry]').nth(where));
+    if(where===1&&key==='Tab')await page.screenshot({path:join(out,width+'-'+view+'-'+key+'.png')});
+   }
+   assert.equal(store.read().revision,before.revision);
+   assert.deepEqual(store.read().context,before.context);
+   return;
+  }
   const a=await read();
   assert.ok((touch||a.active)&&a.visible,JSON.stringify({width,view,kind,a}));
   if(touch)await tile.locator('strong').first().tap();
@@ -87,9 +157,12 @@ let scrolledReaders=0;
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:large?['--hide-scrollbars']:undefined,
  args:large?['--blink-settings=minimumFontSize=24']:[]});
 try{
- for(const profile of [[820,1180,'atlas'],[1180,820,'coal'],[390,844,'polar'],[844,390,'polar']]){
-  for(const view of ['cards','list'])await check(browser,...profile,view,'spell',9);
-  for(const kind of ['item','monster'])await check(browser,...profile,'cards',kind,7);
+ const profiles=[[820,1180,'atlas'],[1180,820,'coal'],[390,844,'polar'],[844,390,'polar']];
+ if(tab)profiles.push([700,212,'atlas'],[320,568,'coal'],[1512,982,'polar']);
+ for(const profile of profiles){
+  for(const view of ['cards','list'])await check(browser,...profile,view,'spell',tab?0:9);
+  if(tab&&(profile[0]===390||profile[0]===820))await check(browser,...profile,'late');
+  if(!tab)for(const kind of ['item','monster'])await check(browser,...profile,'cards',kind,7);
  }
  if(touch)assert.ok(scrolledReaders>0,'expected a scrollable description');
 }finally{await browser.close()}
