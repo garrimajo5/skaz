@@ -1325,6 +1325,38 @@ test('ending concentration restores the originating menu or the shared health co
  assert.deepEqual(JSON.parse(result),{calls:['end','tools','health'],open:true});
 });
 
+test('Magic follows a visible slot across rotation, unless scrolled away or in another campaign',()=>{
+ const h=harness({hash:'#spells'});
+ const result=h.run(`(()=>{
+  page='spells';
+  let top=120;
+  const calls=[];
+  getComputedStyle=()=>({position:'static'});
+  workspaceVerticalBounds=()=>({top:0,bottom:320});
+  const target={isConnected:true,
+   closest:selector=>selector===magicTrackerSelector?target:null,
+   matches:selector=>selector===magicTrackerSelector,
+   getAttribute:()=>null,getClientRects:()=>[{}],
+   getBoundingClientRect:()=>({top,bottom:top+48,height:48}),
+   scrollIntoView:options=>{calls.push(top);top=120}};
+  document.activeElement=target;
+  rememberWorkspaceResizeFocus({target});
+  top=-287;
+  restoreWorkspaceResizeFocus();
+  top=-150;
+  rememberPlayControlVisibility();
+  top=470;
+  restoreWorkspaceResizeFocus();
+  top=140;
+  rememberPlayControlVisibility();
+  SkazStorage.contextKey=()=> 'elsewhere';
+  top=-300;
+  restoreWorkspaceResizeFocus();
+  return JSON.stringify(calls);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[-287]);
+});
+
 test('rotation follows a visible summon stat block trigger but respects scrolling away',()=>{
  const h=harness({hash:'#play'});
  const result=h.run(`(()=>{
