@@ -108,48 +108,24 @@ const SkazMulticlassAdvancement=(()=>{
   const search=field(container,'Найти заклинание','search',searchState.query,value=>{
    searchState.query=value;
    filter();
-   table.scrollTop=0;
   });
-  const results=el(container,'div');
-  results.className='advancement-spell-results';
-  results.hidden=!options.length;
-  const queryNote=el(results,'span');
-  queryNote.setAttribute('role','status');
-  const table=el(results,'div');
-  table.className='advancement-spells';
+  const results=SkazClassAdvancement.createSpellResults(container,search);
   const selected=new Set(current??[]);
   const rows=options.map(option=>{
    const name={ru:option.name.ru,en:option.name.en??''};
    const title=name.ru+(name.en?' / '+name.en:'');
-   const box=field(table,title+' · '+(option.level?option.level+' круг':'заговор'),'checkbox',selected.has(option.catalogId),checked=>{
+   const box=field(results.list,title+' · '+(option.level?option.level+' круг':'заговор'),'checkbox',selected.has(option.catalogId),checked=>{
     if(checked)selected.add(option.catalogId);else selected.delete(option.catalogId);
     change([...selected]);
     filter();
-    if(label.hidden&&document.activeElement===box)search.focus();
    });
    const label=box.parentElement;
    return {name,label,box,note:null};
   });
   function filter(){
-   const rank=SkazCatalogSearch.createSearchRank(searchState.query);
-   let matches=0;
-   for(const row of rows){
-    const matched=Number.isFinite(rank(row));
-    if(matched)matches++;
-    row.label.hidden=!matched&&!row.box.checked;
-    if(!matched&&row.box.checked){
-     if(!row.note){
-      row.note=el(row.label,'small','Выбрано · вне поиска');
-      row.note.className='advancement-spell-search-note';
-     }
-    }else if(row.note){
-     row.note.remove();
-     row.note=null;
-    }
-   }
+   results.filter(rows);
    const selection=describeSpellCount(selected.size,count);
-   const query=searchState.query?.trim()?'Найдено: '+matches:'Доступно: '+rows.length;
-   for(const [node,message] of [[selectionNote,selection.text],[warningNote,selection.warning],[queryNote,query]]){
+   for(const [node,message] of [[selectionNote,selection.text],[warningNote,selection.warning]]){
     if(node.textContent!==message)node.textContent=message;
    }
   }

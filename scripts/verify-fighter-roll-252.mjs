@@ -8,14 +8,19 @@ import {createApp} from '../server/app.mjs';
 
 const [pkg,...flags]=process.argv.slice(2);
 const mode=flags.find(flag=>flag==='--large-type');
-if(!pkg||flags.filter(flag=>flag!=='--large-type').length>1||flags.some(flag=>!['--entry','--bind','--conflict','--large-type'].includes(flag)))throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--entry|--bind|--conflict] [--large-type]');
+if(!pkg||flags.filter(flag=>flag!=='--large-type').length>1||flags.some(flag=>!['--wizard','--entry','--bind','--conflict','--large-type'].includes(flag)))throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--wizard|--entry|--bind|--conflict] [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const source=createAdvancementFieldFixture('fighter');
+const singleWizard=flags.includes('--wizard');
+if(singleWizard)source.saveCharacterSheet({
+ mutationId:randomUUID(),expectedRevision:source.read().revision,characterId:source.read().context.characterId,
+ sheet:{ruleset:'5e-2014',ancestry:'',className:'Волшебник',subclass:'',level:4,counters:[],spellLearning:'spellbook'},
+});
 const file=source.exportActive(15);source.close();
 const store=openStore(':memory:',{classAdvancement:true,coinWalletWrites:true,multiclassRead:true,multiclassWrites:true,featWrites:true});
 store.importActive({mutationId:randomUUID(),expectedRevision:store.read().revision,destination:'new-campaign',file});
-if(flags.includes('--entry'))store.catalog.installBundled({version:store.catalog.previewBundled().version});
+if(singleWizard||flags.includes('--entry'))store.catalog.installBundled({version:store.catalog.previewBundled().version});
 const userId='qa-level-owner';
 store.access.apply({action:'bootstrap-owner',userId,displayName:'Тест',campaignId:store.read().context.campaignId,characterId:store.read().context.characterId});
 const view=store.forUser(userId,'qa-class-footer',{write:true});
@@ -42,12 +47,76 @@ try{
  });
  await page.goto(origin+'/#hero');await ready(page);
  const host=l('#class-advancement-host');
- await l('#advance-class').tap();await host.waitFor();await host.getByRole('radio',{name:/Воин/}).waitFor();await frame(page);
+ await l('#advance-class').tap();await host.waitFor();await host.getByRole('radio',{name:singleWizard?/Волшебник/:/Воин/}).waitFor();await frame(page);
  const before=view.read();
  assert.equal(before.characterSheet.level,4);
- if(flags.includes('--entry'))await verifyEntry(page,host,before);
+ if(singleWizard)await verifyWizard(page,host,before);
+ else if(flags.includes('--entry'))await verifyEntry(page,host,before);
  else await verifyRoll(page,host,before,l);
 }finally{await browser.close();if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}store.close()}
+
+async function verifySearchPositions(page,groups,anchor){
+ const positions=()=>Promise.all([...groups.map(([,input])=>input),anchor].filter(Boolean)
+  .map(async node=>Math.round((await node.boundingBox()).y)));
+ for(const [width,height] of [[820,1180],[390,688],[320,460],[700,212]]){
+  await page.setViewportSize({width,height});
+  for(const [group,input] of groups){
+   const option=group.getByRole('checkbox').first();
+   const label=option.locator('..');
+   const original=await label.textContent();
+   const term=original.split(' / ')[0].split(' · ')[0];
+   await input.focus();
+   await input.evaluate(el=>el.scrollIntoView({block:'center'}));await frame(page);
+   const before=await positions();
+   for(const value of ['нет такого заклинания',term,'']){
+    await input.fill(value);await frame(page);
+    assert.deepEqual(await positions(),before);
+    assert.ok(await input.evaluate(el=>document.activeElement===el));
+    assert.ok(await group.evaluate(el=>el.scrollWidth<=el.clientWidth));
+    if(value===term)assert.equal(await label.textContent(),original);
+    if(value.startsWith('нет'))assert.equal(await group.getByRole('checkbox').count(),0);
+   }
+  }
+ }
+}
+
+async function verifyWizard(page,host,before){
+ await host.getByRole('button',{name:'Далее →'}).tap();
+ const book=host.getByRole('group',{name:/Записи в книге/});
+ const search=book.getByRole('searchbox');
+ await search.waitFor();
+ const preview=host.getByRole('button',{name:'Проверить повышение'});
+ await verifySearchPositions(page,[[book,search]],preview);
+ await page.setViewportSize({width:390,height:688});await frame(page);
+ await search.fill('hand burn');
+ const hands=book.getByRole('checkbox',{name:/Burning Hands/});
+ await hands.check();
+ await search.fill('нет совпадений');
+ await search.focus();await page.keyboard.press('Tab');await frame(page);
+ assert.ok(await hands.evaluate(hit));
+ await page.keyboard.press('Space');await frame(page);
+ assert.ok(await search.evaluate(el=>document.activeElement===el));
+ await search.fill('огненные ладони');await hands.check();
+ await search.fill('Alarm');
+ await book.getByRole('checkbox',{name:/Alarm/}).check();
+ assert.ok(await hands.isChecked());
+ await preview.tap();
+ const confirm=host.getByRole('button',{name:'Подтвердить повышение'});
+ await confirm.waitFor();
+ assert.equal(view.read().revision,before.revision);
+ await host.getByRole('button',{name:'К изменениям'}).tap();
+ assert.equal(await search.inputValue(),'Alarm');
+ assert.ok(await hands.isChecked());
+ await preview.tap();await confirm.tap();
+ await page.locator('dialog[open]').waitFor({state:'hidden'});await ready(page);
+ await page.reload();await ready(page);
+ const after=view.read();
+ assert.equal(after.revision,before.revision+1);
+ assert.equal(after.characterSheet.level,5);
+ assert.equal(after.state.hp,12);assert.equal(after.state.maxHp,36);
+ assert.deepEqual(after.spellbook.map(row=>row.entry.name.en).sort(),['Alarm','Burning Hands']);
+ console.log(mode||'normal','wizard 4 → 5, search, preview, two spells, 12/36');
+}
 
 async function verifySpellSearch(page,host,next){
  const book=host.getByRole('group',{name:'Записи в книгу',exact:true});
@@ -56,37 +125,23 @@ async function verifySpellSearch(page,host,next){
  const second=cantrips.getByRole('searchbox');
  const first=book.getByRole('checkbox').first();
  const name=await first.getAttribute('aria-label');
- const position=async node=>Math.round((await node.boundingBox()).y);
- for(const [width,height] of [[820,1180],[390,688],[320,460],[700,212]]){
-  await page.setViewportSize({width,height});
-  for(const [group,input] of [[book,search],[cantrips,second]]){
-   const option=group.getByRole('checkbox').first();
-   const original=await option.getAttribute('aria-label');
-   const term=original.split(' / ')[0].split(' · ')[0];
-   await input.focus();
-   await input.evaluate(el=>el.scrollIntoView({block:'center'}));await frame(page);
-   const y=await position(search),other=await position(second);
-   for(const value of ['нет такого заклинания',term,'']){
-    await input.fill(value);await frame(page);
-    assert.equal(await position(search),y);
-    assert.equal(await position(second),other);
-    assert.ok(await input.evaluate(el=>document.activeElement===el));
-    assert.ok(await group.evaluate(el=>el.scrollWidth<=el.clientWidth));
-    if(value===term)assert.equal(await option.getAttribute('aria-label'),original);
-    if(value.startsWith('нет'))assert.equal(await group.getByRole('checkbox').count(),0);
-   }
-  }
- }
+ await verifySearchPositions(page,[[book,search],[cantrips,second]]);
  await page.setViewportSize({width:820,height:1180});
  await first.check();
  await search.fill('вне списка');
  await second.fill('другой запрос');
- await next.tap();
- await host.getByRole('button',{name:'Назад',exact:true}).tap();
- assert.equal(await search.inputValue(),'вне списка');
- assert.equal(await second.inputValue(),'другой запрос');
- assert.equal(await first.getAttribute('aria-label'),name);
- assert.ok(await first.isChecked());
+ const back=host.getByRole('button',{name:'Назад',exact:true});
+ const checkDraft=async()=>{
+  assert.equal(await search.inputValue(),'вне списка');
+  assert.equal(await second.inputValue(),'другой запрос');
+  assert.equal(await first.getAttribute('aria-label'),name);
+  assert.ok(await first.isChecked());
+ };
+ await next.tap();await back.tap();await checkDraft();
+ await back.tap();await back.tap();
+ await host.getByRole('radio',{name:/Волшебник · Новый класс/}).waitFor();
+ await next.tap();await host.getByText('Требования к классам').waitFor();
+ await next.tap();await checkDraft();
  await page.setViewportSize({width:320,height:460});await frame(page);
  await search.focus();await frame(page);
  await page.keyboard.press('Tab');await frame(page);

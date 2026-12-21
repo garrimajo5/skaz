@@ -23,8 +23,21 @@ test('Fiend form gates expanded spells and keeps the exact command after lost co
  const data=await call('/api/class-advancement/plan?classId=warlock'),options=data.options['warlock:2:known-spells'];
  const expanded=options.find(o=>o.expandedSource),spell=walk(e.root).find(n=>n.type==='checkbox'&&n.value===expanded.spellId),confirm=walk(e.root).find(n=>n.name==='warlock:2:confirm-fiend');
  assert.ok(spell);assert.ok(confirm);assert.equal(spell.disabled,true);await e.button('Проверить повышение').onclick();assert.equal(spell.disabled,true,'A failed preview must not enable gated spells');confirm.checked=true;confirm.emit('change');assert.equal(spell.disabled,false);
- spell.checked=true;spell.emit('change');const group=spell.parent.parent.parent;assert.ok(walk(group).some(n=>n.textContent==='Выбрано 1 из 1'));
+ let group=spell.parent;
+ while(group&&group.tagName!=='fieldset')group=group.parent;
+ assert.ok(group);
+ const search=walk(group).find(n=>n.type==='search');
+ assert.ok(search);
+ spell.checked=true;spell.emit('change');
+ assert.ok(walk(group).some(n=>n.textContent==='Выбрано 1 из 1'));
+ search.value='нет такого заклинания';search.emit('input');
+ assert.equal(spell.parent.hidden,false);
+ assert.ok(walk(group).some(n=>n.textContent==='Выбрано · вне поиска'));
  confirm.checked=false;confirm.emit('change');assert.equal(spell.checked,false);assert.equal(spell.disabled,true);assert.ok(walk(group).some(n=>n.textContent==='Выбрано 0 из 1'));
+ assert.equal(spell.parent.hidden,true);
+ assert.ok(!walk(group).some(n=>n.textContent==='Выбрано · вне поиска'));
+ search.value='';search.emit('input');
+ assert.equal(spell.parent.hidden,false);
  confirm.checked=true;confirm.emit('change');spell.checked=true;spell.emit('change');
  for(const option of data.invocationOptions['warlock:2:invocations'].filter(o=>o.eligible).slice(0,2)){const box=walk(e.root).find(n=>n.type==='checkbox'&&n.value===option.id);box.checked=true;box.emit('change');}
  const review=walk(e.root).find(n=>n.tagName==='fieldset'&&n.children.some(c=>c.tagName==='legend'&&c.textContent.startsWith('Новые умения')));for(const box of review?walk(review).filter(n=>n.type==='checkbox'):[]){box.checked=true;box.emit('change');}
