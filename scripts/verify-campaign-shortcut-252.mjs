@@ -8,8 +8,8 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','focus'].includes(mode))){
- throw new Error('Usage: node scripts/verify-campaign-shortcut-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|focus]');
+if(!playwright||!output||(mode&&!['observe','focus','selected'].includes(mode))){
+ throw new Error('Usage: node scripts/verify-campaign-shortcut-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|focus|selected]');
 }
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture(), exported=source.exportActive(15);
@@ -27,6 +27,51 @@ const active=page=>page.evaluate(()=>{
 });
 const settle=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 const selector=section=>'.campaign-sections button[data-target="'+section+'"]';
+
+async function verifySelected(page,theme){
+ const rows=[];
+ for(const target of ['library','spells','inventory','hero','play','journal','quests','campaign','map']){
+  await page.setViewportSize(sizes.wide);
+  await settle(page);
+  await page.locator('.sidebar nav button[data-page="'+target+'"]').press('Enter');
+  await page.locator('.sidebar nav [aria-current=page][data-page="'+target+'"]').waitFor();
+  await page.locator('#main').evaluate(el=>el.focus({preventScroll:true}));
+  assert.ok(await page.locator('#main').evaluate(el=>el===document.activeElement));
+  for(const [width,height] of [[1512,982],[1180,820],[820,1180],[1000,600],[999,600],[1000,599],[844,390],[390,844],[320,568],[568,320],[700,212],[744,1133],[1133,744],[1512,982]]){
+   await page.setViewportSize({width,height});
+   await settle(page);
+   const item=await page.evaluate(()=>{
+    const nav=['.bottomnav','.sidebar nav'].map(s=>document.querySelector(s)).find(el=>el.clientWidth);
+    const buttons=[...nav.querySelectorAll('button[aria-current=page]')].filter(el=>el.getClientRects().length);
+    const button=buttons[0];
+    const rect=button.getBoundingClientRect();
+    const icon=button.querySelector('[data-ui-icon]').getBoundingClientRect();
+    const clip=nav.getBoundingClientRect();
+    const compact=nav.matches('.bottomnav');
+    const label=[...button.childNodes].find(el=>el.nodeType===3?el.textContent.trim():el.clientWidth&&!el.querySelector('[data-ui-icon]')&&!el.matches('[data-ui-icon]'));
+    const range=document.createRange();
+    range.selectNodeContents(label);
+    const bounds=range.getBoundingClientRect();
+    return {selected:button.dataset.page,count:buttons.length,compact,route:document.body.dataset.page,
+     cut:Math.max(0,clip.left+nav.clientLeft-rect.left,rect.right-clip.left-nav.clientLeft-nav.clientWidth,
+      clip.top+nav.clientTop-rect.top,rect.bottom-clip.top-nav.clientTop-nav.clientHeight),
+     label:label.textContent,overflow:Math.max(button.scrollWidth-button.clientWidth,button.scrollHeight-button.clientHeight),
+     outside:Math.max(0,rect.left-bounds.left,bounds.right-rect.right,rect.top-bounds.top,bounds.bottom-rect.bottom),
+     offset:compact?Math.abs(icon.left+icon.width/2-bounds.left-bounds.width/2):0,
+     hit:button.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2))};
+   });
+   const expected=item.compact&&target==='map'?'campaign':target;
+   const row={theme,width,height,target,expected,...item};
+   rows.push(row);
+   const ok=item.route===target&&item.selected===expected&&item.outside<=1&&item.count===1&&item.cut<=1&&item.overflow<=1&&item.offset<=1&&item.hit;
+   if(!ok||theme==='polar'&&width===320&&['library','play'].includes(target)){
+    await page.locator('.bottomnav:visible, .sidebar nav:visible').screenshot({path:join(output,target+'-'+width+'-'+height+'.png')});
+   }
+   assert.ok(ok,JSON.stringify(row));
+  }
+ }
+ return rows;
+}
 
 async function verifyFocus(page,theme){
  const rows=[];
@@ -147,8 +192,8 @@ try{
    await page.addInitScript(color=>localStorage.setItem('skaz-theme',color),theme);
    await page.goto(origin+'/#play');
    await page.locator('#sync-status[data-status=ready]').waitFor();
-   if(mode==='focus'){
-    const rows=await verifyFocus(page,theme);
+   if(mode==='focus'||mode==='selected'){
+    const rows=await (mode==='selected'?verifySelected:verifyFocus)(page,theme);
     assert.deepEqual(failures,[]);
     assert.equal(store.read().revision,base.revision);
     assert.deepEqual(store.read().context,base.context);
