@@ -56,21 +56,25 @@ async function verifySpellSearch(page,host,next){
  const second=cantrips.getByRole('searchbox');
  const first=book.getByRole('checkbox').first();
  const name=await first.getAttribute('aria-label');
- const query=name.split(' / ')[0].split(' · ')[0];
  const position=async node=>Math.round((await node.boundingBox()).y);
  for(const [width,height] of [[820,1180],[390,688],[320,460],[700,212]]){
   await page.setViewportSize({width,height});
-  await search.focus();
-  await search.evaluate(el=>el.scrollIntoView({block:'center'}));await frame(page);
-  const y=await position(search),other=await position(second);
-  for(const term of ['нет такого заклинания',query,'']){
-   await search.fill(term);await frame(page);
-   assert.equal(await position(search),y);
-   assert.equal(await position(second),other);
-   assert.ok(await search.evaluate(el=>document.activeElement===el));
-   assert.ok(await book.evaluate(el=>el.scrollWidth<=el.clientWidth));
-   if(term===query)assert.equal(await first.getAttribute('aria-label'),name);
-   if(term.startsWith('нет'))assert.equal(await book.getByRole('checkbox').count(),0);
+  for(const [group,input] of [[book,search],[cantrips,second]]){
+   const option=group.getByRole('checkbox').first();
+   const original=await option.getAttribute('aria-label');
+   const term=original.split(' / ')[0].split(' · ')[0];
+   await input.focus();
+   await input.evaluate(el=>el.scrollIntoView({block:'center'}));await frame(page);
+   const y=await position(search),other=await position(second);
+   for(const value of ['нет такого заклинания',term,'']){
+    await input.fill(value);await frame(page);
+    assert.equal(await position(search),y);
+    assert.equal(await position(second),other);
+    assert.ok(await input.evaluate(el=>document.activeElement===el));
+    assert.ok(await group.evaluate(el=>el.scrollWidth<=el.clientWidth));
+    if(value===term)assert.equal(await option.getAttribute('aria-label'),original);
+    if(value.startsWith('нет'))assert.equal(await group.getByRole('checkbox').count(),0);
+   }
   }
  }
  await page.setViewportSize({width:820,height:1180});

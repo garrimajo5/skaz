@@ -603,7 +603,7 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 #class-advancement-host .advancement-field input[type=number] { margin-inline-start:0; }
 #class-advancement-host button[aria-disabled=true] { cursor:wait; }
 #class-advancement-host .advancement-spell-results{
- display:flex;flex-direction:column;block-size:clamp(12rem,44dvh,300px);min-inline-size:0;
+ display:flex;flex-direction:column;block-size:clamp(12rem,44vh,300px);min-inline-size:0;
 }
 #class-advancement-host .advancement-spell-results > [role=status]{color:var(--muted);line-height:1.3}
 #class-advancement-host .advancement-spells{max-height:300px;overflow:auto}
