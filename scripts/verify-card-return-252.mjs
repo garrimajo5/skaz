@@ -7,12 +7,57 @@ import {createApp} from '../server/app.mjs';
 
 const [pkg,out,mode]=process.argv.slice(2);
 const tab=mode==='--tab',rank=mode==='--rank'||mode==='--rank-large';
-const large=mode==='--large'||tab||mode==='--rank-large',touch=mode==='--touch';
-if(!pkg||!out)throw Error('Usage: node scripts/verify-card-return-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large|--touch|--tab|--rank|--rank-large]');
+const factsOnly=mode==='--facts'||mode==='--facts-large';
+const large=mode==='--facts-large'||mode==='--large'||tab||mode==='--rank-large',touch=mode==='--touch';
+if(!pkg||!out)throw Error('Usage: node scripts/verify-card-return-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large|--touch|--tab|--rank|--rank-large|--facts|--facts-large]');
 const {chromium}=createRequire(pkg)('playwright');
 const origin='http://127.0.0.1:4337';
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 mkdirSync(out,{recursive:true});
+async function checkFacts(page,kind){
+ const facts=page.locator('#catalog-results .catalog-tile-facts').first();
+ await facts.waitFor();
+ for(const [width,height] of [[320,568],[360,800],[390,844],[568,320],[650,380],[651,380],[700,212],[820,1180],[844,390],[999,600],[1000,600],[1180,820],[1512,982]]){
+  await page.setViewportSize({width,height});
+  await frame(page);
+  await facts.evaluate(el=>window.scrollBy(0,el.getBoundingClientRect().top-64));
+  await frame(page);
+  const state=await page.evaluate(()=>{
+   const blocks=[...document.querySelectorAll('#catalog-results .catalog-tile-facts')];
+   // Stress one field with an unbroken custom value without saving anything.
+   const value=blocks[0].querySelector('.catalog-tile-fact>span');
+   const original=value.textContent;
+   let longFits;
+   try{
+    value.textContent='ДлинноеЗначение'.repeat(12);
+    longFits=value.scrollWidth<=value.clientWidth+1&&blocks[0].scrollWidth<=blocks[0].clientWidth+1;
+   }finally{value.textContent=original}
+   let pairs=0,broken=0,overflow=0,material=0;
+   for(const block of blocks){
+    const bounds=block.getBoundingClientRect();
+    for(const fact of block.children){
+     const r=fact.getBoundingClientRect();
+     if(r.left>bounds.left+1)pairs++;
+     if(r.right>bounds.right+1||fact.scrollWidth>fact.clientWidth+1)overflow++;
+     if(fact.matches('.catalog-tile-fact-material')&&r.width<bounds.width-1)material++;
+     const label=fact.querySelector('small').firstChild;
+     for(const match of label.data.matchAll(/[а-яё]+/giu)){
+      const range=document.createRange();
+      range.setStart(label,match.index);
+      range.setEnd(label,match.index+match[0].length);
+      if(range.getClientRects().length>1)broken++;
+     }
+    }
+   }
+   return {count:blocks.length,pairs,broken,overflow,material,longFits};
+  });
+  const result={kind,width,height,...state};
+  console.log(JSON.stringify(result));
+  if(width===320||width===820)await page.screenshot({path:join(out,width+'-'+kind+'.png')});
+  assert.ok(state.count>=(kind==='artifact'?1:20)&&state.longFits&&!state.broken&&!state.overflow&&!state.material,JSON.stringify(result));
+  if(!large&&kind==='spell')assert.ok(state.pairs>0,'keep two columns at regular text size');
+ }
+}
 async function checkRanks(page){
  const level=page.locator('#catalog-results .catalog-tile-level').first();
  await level.waitFor();
@@ -38,7 +83,7 @@ async function checkRanks(page){
   });
   console.log(JSON.stringify({width,height,...state}));
   if(width===700||width===320)await page.screenshot({path:join(out,width+'-rank.png')});
-  assert.ok(state.count&&state.hit&&!state.overflow&&!state.covered&&Math.abs(state.top-expected)<2,JSON.stringify(state));
+  assert.ok(state.count===20&&state.hit&&!state.overflow&&!state.covered&&Math.abs(state.top-expected)<2,JSON.stringify(state));
  }
 }
 async function checkLateBook(page){
@@ -104,8 +149,9 @@ async function check(browser,width,height,theme,view,kind,index){
   const tile=page.locator('#catalog-results [data-catalog-entry]').nth(index);
   await tile.waitFor();
   await page.waitForFunction(()=>document.querySelector('#catalog-results').getAttribute('aria-busy')==='false');
-  if(rank){
-   await checkRanks(page);
+  if(rank||factsOnly){
+   if(rank)await checkRanks(page);
+   else await checkFacts(page,kind);
    assert.equal(store.read().revision,before.revision);
    assert.deepEqual(store.read().context,before.context);
    return;
@@ -193,7 +239,9 @@ const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:large?['
 try{
  const profiles=[[820,1180,'atlas'],[1180,820,'coal'],[390,844,'polar'],[844,390,'polar']];
  if(tab)profiles.push([700,212,'atlas'],[320,568,'coal'],[1512,982,'polar']);
- if(rank)await check(browser,700,212,'atlas','cards','spell',0);
+ if(factsOnly){
+  for(const [kind,theme] of [['spell','atlas'],['monster','coal'],['item','polar'],['artifact','atlas']])await check(browser,320,568,theme,'cards',kind,0);
+ }else if(rank)await check(browser,700,212,'atlas','cards','spell',0);
  else for(const profile of profiles){
   for(const view of ['cards','list'])await check(browser,...profile,view,'spell',tab?0:9);
   if(tab&&(profile[0]===390||profile[0]===820))await check(browser,...profile,'late');
