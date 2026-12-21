@@ -133,6 +133,27 @@ async function verifyReplacement(page,host,before,{old,keep,replace,other,otherK
  await page.keyboard.press('Tab');await frame(page);
  assert.ok(await to.evaluate(hit));
  await page.keyboard.press('ArrowDown');
+ await query.evaluate(el=>{el.focus();el.setSelectionRange(2,5);});
+ for(const [width,height] of [[1512,982],[1180,820],[820,1180],[390,688],[320,460],[700,350],[700,212],[320,460],[820,1180]]){
+  await page.setViewportSize({width,height});await frame(page);
+  await page.waitForFunction(()=>{
+   const el=document.activeElement;
+   const box=el.closest('#dialog-content');
+   if(!box||el.type!=='search')return false;
+   const field=el.getBoundingClientRect(),frame=box.getBoundingClientRect();
+   const footer=box.querySelector('.advancement-wizard-nav').getBoundingClientRect();
+   return field.top>=frame.top&&field.bottom<=Math.min(frame.bottom,footer.top);
+  },null,{timeout:1500});
+  assert.ok(await query.evaluate(hit));
+  assert.deepEqual(await query.evaluate(el=>[el.value,el.selectionStart,el.selectionEnd]),['darkvision',2,5]);
+  assert.ok(await host.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  const left=await from.boundingBox(),right=await to.boundingBox();
+  if(width>=700){
+   assert.ok(right.x>=left.x+left.width);
+   assert.ok(Math.abs(right.y-left.y)<1);
+  }else assert.ok(right.y>=left.y+left.height);
+  assert.equal(await to.inputValue(),dark);
+ }
  await original.fill('лечение');
  assert.equal(await to.inputValue(),dark);
  await from.selectOption(JSON.stringify([other,otherKey]));
