@@ -669,3 +669,48 @@ test('Tab reveals a multiclass field and its label above the sticky wizard contr
  assert.equal(fieldScrolls,1);
  assert.equal(context.document.activeElement,field);
 });
+
+test('closing a catalog description reveals its name without disturbing a visible title or a newer focus',()=>{
+ const shifts=[];
+ let top=1030,offset=60;
+ const name={getBoundingClientRect:()=>({top:top+offset,bottom:top+offset+22})};
+ const tile={
+  isConnected:true,dataset:{catalogEntry:'0'},
+  closest:selector=>selector.split(', ').includes('#catalog-results [data-catalog-entry]')?tile:null,
+  querySelector:selector=>selector==='strong'?name:null,
+  getBoundingClientRect:()=>({top,bottom:top+520}),
+  focus(options){assert.equal(options.preventScroll,true);document.activeElement=tile;}
+ };
+ const body={},document={body,activeElement:tile,getElementById:()=>null};
+ const dialog={open:false,showModal(){this.open=true;},contains:()=>false,removeAttribute(){}};
+ const content={focus(){},querySelector:()=>null};
+ const context=vm.createContext({
+  document,window:{scrollBy({top:delta}){shifts.push(delta);top-=delta;}},
+  routeVersion:1,SkazStorage:{contextKey:()=>'A'},
+  workspaceVerticalBounds:()=>({top:10,bottom:300}),
+  workspaceControlVisible:(el,{fully})=>{assert.equal(fully,true);const r=el.getBoundingClientRect();return r.top>=10&&r.bottom<=300;},
+  getComputedStyle:()=>({position:'static'}),scheduleWorkspaceNotice(){},
+  $:id=>({'#dialog':dialog,'#dialog-content':content,'#toast':{}})[id],
+ });
+ vm.runInContext(conditionFocus+modal,context);
+ const close=focus=>{
+  document.activeElement=tile;
+  vm.runInContext('modal("Read")',context);
+  dialog.open=false;
+  document.activeElement=focus;
+  vm.runInContext('restoreWorkspaceDialogFocus()',context);
+ };
+ close(body);
+ assert.equal(document.activeElement,tile);
+ assert.equal(top,16);
+ close(tile);
+ assert.equal(shifts.length,1);
+ top=-900;
+ const search={};
+ close(search);
+ assert.equal(document.activeElement,search);
+ assert.equal(shifts.length,1);
+ offset=330;
+ close(tile);
+ assert.equal(name.getBoundingClientRect().top,16);
+});
