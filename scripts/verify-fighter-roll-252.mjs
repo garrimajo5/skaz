@@ -69,12 +69,14 @@ async function finishSpells(page,host,before){
  if(lost){
   const retry=host.getByRole('button',{name:'Повторить сохранение'});
   await retry.waitFor();
-  const appliedRevision=view.read().revision;
-  assert.equal(appliedRevision,before.revision+(singleWizard?1:2));
+  const applied=view.read();
+  assert.equal(applied.revision,before.revision+(singleWizard?1:2));
+  assert.equal(applied.characterSheet.level,5);
+  assert.equal(applied.spellbook.length,singleWizard?2:9);
   assert.deepEqual(attempts.map(row=>row.status),[200]);
   await retry.tap();
   await page.locator('dialog[open]').waitFor({state:'hidden'});
-  assert.equal(view.read().revision,appliedRevision);
+  assert.equal(view.read().revision,applied.revision);
   assert.deepEqual(attempts.map(row=>row.status),[200,200]);
   assert.ok(attempts[0].body&&attempts[0].body===attempts[1].body);
   console.log('Lost receipt: exact replay without a second write');
