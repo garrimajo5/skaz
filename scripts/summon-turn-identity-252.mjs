@@ -1,6 +1,21 @@
 import assert from 'node:assert/strict';
 import {join} from 'node:path';
 
+// Both editors put the field name in the first text node of its label.
+export async function assertLabelClearance(field){
+ const gap=await field.evaluate(input=>{
+  const label=input.labels[0],range=document.createRange();
+  range.selectNodeContents(label.firstChild);
+  const css=getComputedStyle(input);
+  const width=parseFloat(css.outlineWidth);
+  const outline=parseFloat(css.outlineOffset)+width;
+  return input===document.activeElement&&input.matches(':focus-visible')&&
+   width>0&&css.outlineStyle!=='none'&&css.outlineStyle!=='hidden'&&outline>0?
+   input.getBoundingClientRect().top-range.getBoundingClientRect().bottom-outline:null;
+ });
+ assert.ok(gap!==null&&gap>=2,'space between label and focus outline: '+gap);
+}
+
 // Uses a fresh browser context from verify-summon-list-252.mjs.
 export async function checkTurnIdentity({page,l,manager,list,id,tap,add},dir,frame){
  const kinds=['attack','action','bonus','reaction'];
@@ -52,6 +67,15 @@ export async function checkTurnIdentity({page,l,manager,list,id,tap,add},dir,fra
  await reload();assert.equal(await id(),second);await counts(secondMax);
  console.log('four counters after deletion, replacement, reload, next round OK');
  await editor('reaction','Призыв №1 · Страж');
+ const remaining=l('#play-turn-form [name=remaining]');
+ const maximum=l('#play-turn-form [name=maximum]');
+ for(const [width,height] of [[820,580],[320,240],[390,288],[700,212],[1180,360]]){
+  await page.setViewportSize({width,height});await frame(page);
+  await tap(remaining);
+  await assertLabelClearance(remaining);
+  await page.keyboard.press('Tab');await frame(page);
+  await assertLabelClearance(maximum);
+ }
  await page.keyboard.press('Escape');await frame(page);
  for(const [width,height] of [[320,568],[390,844],[700,320],[820,1180],[1180,820],[1512,982]]){
   await page.setViewportSize({width,height});await frame(page);
