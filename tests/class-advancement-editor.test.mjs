@@ -382,7 +382,8 @@ test('search leaves the checked preview valid until a selected spell changes',as
  assert.equal(apply.hidden,false);
  assert.equal(selected.parent.hidden,false);
  assert.equal(other.parent.hidden,true);
- assert.equal(empty.textContent,'По запросу ничего не найдено');
+ assert.equal(empty.textContent,'Найдено: 0');
+ assert.equal(selected.parent.children.at(-1).textContent,'Выбрано · вне поиска');
  assert.equal(writes,0);
  selected.focus();
  selected.checked=false;
@@ -393,7 +394,7 @@ test('search leaves the checked preview valid until a selected spell changes',as
  search.value='misty';
  search.emit('input');
  assert.equal(other.parent.hidden,false);
- assert.equal(empty.textContent,'');
+ assert.equal(empty.textContent,'Найдено: 1');
 });
 
 test('confirmed save conflict discards the stale preview and keeps choices for the same plan',async()=>{

@@ -357,6 +357,41 @@ el('p','Подтверждается прежний покровитель Ис�
    (classSaveBenefits==null||name(classSaveBenefits.origin?.name)&&items(classSaveBenefits.saveProficiencies,id=>Object.hasOwn(abilityNames,id))&&typeof classSaveBenefits.deathSaveProficiency==='boolean')&&
    (classCheckBenefits==null||name(classCheckBenefits.origin?.name)&&integers(classCheckBenefits.bonus));
  }
+ function createSpellResults(parent,search){
+  const results=el('div',undefined,parent);
+  results.className='advancement-spell-results';
+  const queryNote=el('div','',results);
+  queryNote.setAttribute('role','status');
+  const list=el('div',undefined,results);
+  list.className='advancement-spells';
+  search.addEventListener('input',()=>{list.scrollTop=0;});
+  function filter(rows){
+   results.hidden=!rows.length;
+   const focused=document.activeElement;
+   let returnFocus=false;
+   const rank=SkazCatalogSearch.createSearchRank(search.value);
+   let matches=0;
+   for(const row of rows){
+    const matched=Number.isFinite(rank(row));
+    if(matched)matches++;
+    row.label.hidden=!matched&&!row.box.checked;
+    if(row.label.hidden&&focused===row.box)returnFocus=true;
+    if(!matched&&row.box.checked){
+     if(!row.note){
+      row.note=el('small','Выбрано · вне поиска',row.label);
+      row.note.className='advancement-spell-search-note';
+     }
+    }else if(row.note){
+     row.note.remove();
+     row.note=null;
+    }
+   }
+   const query=search.value.trim()?'Найдено: '+matches:'Доступно: '+rows.length;
+   if(queryNote.textContent!==query)queryNote.textContent=query;
+   if(returnFocus)search.focus();
+  }
+  return {list,filter};
+ }
  function bindChoiceSearch(search,list,rows,empty){
   empty.setAttribute('role','status');
   function update(){
@@ -744,7 +779,7 @@ el('p','Подтверждается прежний покровитель Ис�
      const searchLabel=el('label','Найти заклинание',fs),search=el('input',undefined,searchLabel);search.type='search';searchLabel.className='advancement-field';
      spellSearch.set(choice.id,search);
      const count=el('p','Выбрано 0 из '+choice.count,fs);count.setAttribute('aria-live','polite');
-     const empty=el('div','',fs),list=el('div',undefined,fs);list.className='advancement-spells';const rows=[];
+     const {list,filter}=createSpellResults(fs,search),rows=[];
      for(const spell of data.options[choice.id]){
       const label=el('label',undefined,list),box=el('input',undefined,label);
       box.type='checkbox';
@@ -757,9 +792,13 @@ el('p','Подтверждается прежний покровитель Ис�
       const circle=spell.level===0?'заговор':spell.level+' круг';
       const source=spell.expandedSource?' · расширенный список Исчадия':'';
       el('span',spell.name.ru+' / '+spell.name.en+' · '+circle+source,label);
-      rows.push({element:label,box,searchText:(spell.name.ru+' '+spell.name.en).toLocaleLowerCase('ru')});
+      label.className='advancement-field';
+      rows.push({label,box,name:spell.name,note:null});
      }
-     const updateFilter=bindChoiceSearch(search,list,rows,empty);
+     const updateFilter=()=>filter(rows);
+     search.addEventListener('input',updateFilter);
+     list.addEventListener('change',updateFilter);
+     updateFilter();
      const updateCount=()=>count.textContent='Выбрано '+rows.filter(r=>r.box.checked).length+' из '+choice.count;
      list.addEventListener('change',updateCount);
      if(['lore-secrets','magical-secrets'].includes(choice.kind)){secretFields.push({rows,updateFilter,updateCount});el('p','Заклинание или заговор, выбранные выше обычным способом, нельзя одновременно выбрать Магической тайной.',fs);}
@@ -1045,5 +1084,5 @@ el('p','Подтверждается прежний покровитель Ис�
   destroy(){closed=true;epoch++;pending=null;writeUnconfirmed=false;root.replaceChildren();}
  };
  }
- return {mount,classMismatchNotice,setButtonWaiting,refreshFeatOptions,featChargeSummaries,featRecoveryLabel,runeKnowledgeSummary};
+ return {mount,createSpellResults,classMismatchNotice,setButtonWaiting,refreshFeatOptions,featChargeSummaries,featRecoveryLabel,runeKnowledgeSummary};
 })();
