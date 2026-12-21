@@ -95,7 +95,7 @@ dialog:has(#spell-inventory){max-width:760px}
 /* Reference cards prototype; existing reader and search remain authoritative. */
 .catalog-layout{display:flex;gap:8px;margin:16px 0}.catalog-layout button{min-height:44px}.catalog-layout button[aria-pressed="true"]{background:var(--accent);color:var(--ink)}.catalog-view-list{grid-template-columns:1fr}
 .catalog-tile{display:flex;flex-direction:column;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-m);overflow:hidden}
-.catalog-tile-open{display:flex;flex-direction:column;gap:16px;width:100%;flex:1;text-align:left;white-space:normal;padding:18px;background:transparent;border:0;color:var(--text);border-radius:var(--radius-m);overflow-wrap:anywhere}
+.catalog-tile-open{--tile-inset:18px;display:flex;flex-direction:column;gap:16px;width:100%;flex:1;text-align:left;white-space:normal;padding:var(--tile-inset);background:transparent;border:0;color:var(--text);border-radius:var(--radius-m);overflow-wrap:anywhere}
 .catalog-tile-spell-action{min-block-size:60px;padding:0 18px 16px}
 .catalog-tile-spell-action button{display:inline-flex;align-items:center;justify-content:center;gap:6px;inline-size:100%;min-block-size:44px;white-space:normal;text-align:center}
 .catalog-tile-open:hover{background:var(--raised)}.catalog-tile-open:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}
@@ -103,13 +103,19 @@ dialog:has(#spell-inventory){max-width:760px}
 .catalog-tile-heading .skaz-art{float:none;margin:0;width:112px;height:112px;flex:0 0 112px}.catalog-tile-heading .skaz-art img{width:100%;height:100%;object-fit:contain}
 .catalog-tile-facts{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%;border-top:1px solid var(--line);padding-top:14px}.catalog-tile-fact small{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}.catalog-tile-fact>span{font-size:15px;line-height:1.4}
 .catalog-tile-tags{display:flex;flex-wrap:wrap;gap:8px}.catalog-tile-tags:empty{display:none}.catalog-tile-tags>span{font-size:12px;border:1px solid var(--line);border-radius:var(--radius-s);padding:5px 8px}.catalog-tile-read{margin-top:auto;color:var(--accent);font-size:13px;padding-top:4px}
-@media(max-width:650px){.catalog-tile-heading .skaz-art{width:88px;height:88px;flex-basis:88px}.catalog-tile-heading strong{font-size:21px}.catalog-tile-open{padding:16px}}
+@media(max-width:650px){.catalog-tile-heading .skaz-art{width:88px;height:88px;flex-basis:88px}.catalog-tile-heading strong{font-size:21px}.catalog-tile-open{--tile-inset:16px}}
 
 .catalog-tile-effect{font-size:14px;line-height:1.5;color:var(--text)}
 .catalog .catalog-grid.catalog-view-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}.catalog .catalog-view-list{grid-template-columns:1fr}
 
 /* Spell identity and personal state stay distinct from reference facts. */
 .catalog-tile-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;width:100%}
+/* The fixed crest overlaps the first column while scrolling. Keep the title at full width. */
+@media (max-width: 999px), (max-height: 599px), (orientation: portrait) {
+  .catalog-tile-top {
+    padding-inline-start: max(0px, calc(var(--brand-inset) + var(--touch, 44px) + 4px - var(--play-gutter, 16px) - var(--tile-inset)));
+  }
+}
 .catalog-tile-level{font-size:14px;font-weight:700;color:var(--accent);border:1px solid var(--line);border-radius:var(--radius-s);padding:6px 10px}
 .catalog-tile-owned{font-size:13px;font-weight:600;color:var(--text);background:var(--raised);border-radius:var(--radius-s);padding:6px 10px}
 .catalog-tile-components,.catalog-book-note{font-size:13px;line-height:1.5;color:var(--muted)}

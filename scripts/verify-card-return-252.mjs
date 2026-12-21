@@ -6,13 +6,41 @@ import {createFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [pkg,out,mode]=process.argv.slice(2);
-const tab=mode==='--tab';
-const large=mode==='--large'||tab,touch=mode==='--touch';
-if(!pkg||!out)throw Error('Usage: node scripts/verify-card-return-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large|--touch|--tab]');
+const tab=mode==='--tab',rank=mode==='--rank'||mode==='--rank-large';
+const large=mode==='--large'||tab||mode==='--rank-large',touch=mode==='--touch';
+if(!pkg||!out)throw Error('Usage: node scripts/verify-card-return-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large|--touch|--tab|--rank|--rank-large]');
 const {chromium}=createRequire(pkg)('playwright');
 const origin='http://127.0.0.1:4337';
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 mkdirSync(out,{recursive:true});
+async function checkRanks(page){
+ const level=page.locator('#catalog-results .catalog-tile-level').first();
+ await level.waitFor();
+ for(const [width,height] of [[700,212],[320,568],[390,844],[568,320],[600,350],[601,350],[701,280],[820,1180],[844,390],[999,600],[1000,599],[1000,600],[1180,820],[1512,982]]){
+  await page.setViewportSize({width,height});
+  await frame(page);
+  const expected=await level.evaluate(el=>{
+   const header=document.querySelector('#main .play-heading');
+   const y=getComputedStyle(header).position==='sticky'?header.getBoundingClientRect().height+12:12;
+   window.scrollBy(0,el.getBoundingClientRect().top-y);
+   return y;
+  });
+  await frame(page);
+  const state=await level.evaluate(el=>{
+   const fixed=getComputedStyle(document.querySelector('#sync-status')).position==='fixed';
+   const crest=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+   const rect=el.getBoundingClientRect();
+   const badges=[...document.querySelectorAll('#catalog-results .catalog-tile-top')];
+   return {fixed,left:rect.left,top:rect.top,right:crest.right,count:badges.length,
+    overflow:badges.some(row=>row.scrollWidth>row.clientWidth+1),
+    covered:fixed&&badges.some(row=>row.firstElementChild.getBoundingClientRect().left<crest.right+1),
+    hit:el.contains(document.elementFromPoint(rect.left+2,rect.top+rect.height/2))};
+  });
+  console.log(JSON.stringify({width,height,...state}));
+  if(width===700||width===320)await page.screenshot({path:join(out,width+'-rank.png')});
+  assert.ok(state.count&&state.hit&&!state.overflow&&!state.covered&&Math.abs(state.top-expected)<2,JSON.stringify(state));
+ }
+}
 async function checkLateBook(page){
  let release,calls=0;
  const gate=new Promise(resolve=>{release=resolve});
@@ -76,6 +104,12 @@ async function check(browser,width,height,theme,view,kind,index){
   const tile=page.locator('#catalog-results [data-catalog-entry]').nth(index);
   await tile.waitFor();
   await page.waitForFunction(()=>document.querySelector('#catalog-results').getAttribute('aria-busy')==='false');
+  if(rank){
+   await checkRanks(page);
+   assert.equal(store.read().revision,before.revision);
+   assert.deepEqual(store.read().context,before.context);
+   return;
+  }
   if(!touch)await tile.focus();
   await tile.evaluate(el=>(el.querySelector('strong')||el).scrollIntoView({block:'center'}));
   await frame(page);
@@ -159,7 +193,8 @@ const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:large?['
 try{
  const profiles=[[820,1180,'atlas'],[1180,820,'coal'],[390,844,'polar'],[844,390,'polar']];
  if(tab)profiles.push([700,212,'atlas'],[320,568,'coal'],[1512,982,'polar']);
- for(const profile of profiles){
+ if(rank)await check(browser,700,212,'atlas','cards','spell',0);
+ else for(const profile of profiles){
   for(const view of ['cards','list'])await check(browser,...profile,view,'spell',tab?0:9);
   if(tab&&(profile[0]===390||profile[0]===820))await check(browser,...profile,'late');
   if(!tab)for(const kind of ['item','monster'])await check(browser,...profile,'cards',kind,7);
