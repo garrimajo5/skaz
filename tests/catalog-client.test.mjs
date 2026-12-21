@@ -1841,7 +1841,16 @@ test('retrying a failed home book leaves the recent catalog group on screen',asy
  assert.equal(h.region.innerHTML,markup);
  respond(h.requests[4],coverage);
  respond(h.requests[5],{entry:recent});
- h.requests[3].resolve({entries:[]});
+ h.click('catalog-retry');
+ assert.equal(h.requests.length,6);
+ h.requests[3].reject(new Error('Still unavailable'));
+ await settle();
+ assert.equal(h.region.innerHTML,markup);
+ h.click('catalog-retry');
+ assert.equal(h.requests.length,9);
+ respond(h.requests[7],coverage);
+ respond(h.requests[8],{entry:recent});
+ h.requests[6].resolve({entries:[]});
  await settle();
  assert.match(h.region.innerHTML,/Карточка остаётся/);
  assert.doesNotMatch(h.region.innerHTML,/Повторить загрузку книги/);

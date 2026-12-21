@@ -682,7 +682,8 @@ const SkazCatalog = (() => {
       const content=group.entries.length
         ? group.entries.map(entry=>row(entry,index++,entries)).join('')
         : '<p class="small">'+group.empty+'</p>'+(group.retry?'<button id="catalog-retry">Повторить загрузку книги</button>':'');
-      return '<section class="catalog-home-group"><h2>'+group.title+'</h2><div class="catalog-grid catalog-view-'+cardLayout+'">'+content+'</div></section>';
+      const heading=group.book?'<h2 id="catalog-book-heading" tabindex="-1">':'<h2>';
+      return '<section class="catalog-home-group">'+heading+group.title+'</h2><div class="catalog-grid catalog-view-'+cardLayout+'">'+content+'</div></section>';
     });
     return '<p class="catalog-count catalog-result-caption">'+retainedCaption('Мои материалы и последние открытия этого персонажа. Для полного списка выбери категорию.')+'</p>'+groups.join('');
   }
@@ -786,7 +787,7 @@ const SkazCatalog = (() => {
         cardBookState=book?'ready':'error';
         homeGroups=[
           {title:'Недавно открытые',entries:recent.filter(Boolean),empty:'Здесь появятся открытые карточки.'},
-          {title:spells.length>20?'Мои заклинания · первые 20':'Мои заклинания',
+          {book:true,title:spells.length>20?'Мои заклинания · первые 20':'Мои заклинания',
             entries:spells.map(item=>item.entry).sort((a,b)=>(a.spell?.level??99)-(b.spell?.level??99)||a.name.ru.localeCompare(b.name.ru,'ru')).slice(0,20),
             empty:book?'Книга пока пуста. Найди заклинание и добавь его из карточки.':
               queued?'Книга появится после подтверждения или сверки очереди.':'Книга заклинаний не загрузилась.',
@@ -852,7 +853,17 @@ const SkazCatalog = (() => {
       if(requestId!==serial||key!==snapshot()||page!=='library')return;
       const focused=document.activeElement,index=focused?.dataset?.catalogEntry;
       const id=index===undefined?null:displayedEntries?.[Number(index)]?.id;
+      const retry=focused?.id==='catalog-retry';
+      const visible=retry&&typeof workspaceControlVisible==='function'&&workspaceControlVisible(focused,{fully:true});
       refresh();
+      if(retry&&!focused.isConnected){
+        const target=document.getElementById('catalog-retry')||
+          document.getElementById('catalog-book-heading')||document.getElementById('catalog-results');
+        if(target){
+          if(visible)focusBookAction(target);
+          else target.focus({preventScroll:true});
+        }
+      }
       if(id&&!focused.isConnected){
         const nextIndex=result?.entries.findIndex(entry=>entry.id===id);
         if(nextIndex>=0)document.querySelector('[data-catalog-entry="'+nextIndex+'"]')?.focus({preventScroll:true});
@@ -872,6 +883,11 @@ const SkazCatalog = (() => {
   }
   function syncResultStatus(region=document.getElementById('catalog-results'),message=previousResultsMessage(region)) {
     region?.setAttribute('aria-busy',String(status==='loading'));
+    const retry=region?.querySelector('#catalog-retry');
+    if(retry){
+      if(status==='loading')retry.setAttribute('aria-disabled','true');
+      else retry.removeAttribute('aria-disabled');
+    }
     region?.setAttribute('data-catalog-previous',String(Boolean(message)));
     const caption=region?.querySelector('.catalog-retained-caption');
     if(caption&&message&&caption.textContent!==message)caption.textContent=message;
@@ -1496,6 +1512,11 @@ const SkazCatalog = (() => {
       return;
     }
     if (button.id === 'catalog-retry'||button.id==='catalog-publisher-retry') {
+      if(button.id==='catalog-retry'&&status==='loading')return;
+      if(button.id==='catalog-retry'&&homeMode&&status==='ready'){
+        void load({retainResults:true,recoverBook:true});
+        return;
+      }
       document.getElementById('catalog-results')?.focus({preventScroll:true});
       if(button.id==='catalog-publisher-retry')publisherResponse=null;
       load({retainResults:button.id==='catalog-publisher-retry'||homeMode});
