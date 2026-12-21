@@ -2006,7 +2006,7 @@ function revealHeroEditorOnInput(event){
   rememberHeroFocusView();
  });
 }
-function revealBelowFixedCrest(target){
+function revealBelowFixedCrest(target,keepVisible=null){
  const brand=$('#sync-status');
  if(getComputedStyle(brand).position!=='fixed')return;
  const crest=$('#session-menu-trigger').getBoundingClientRect();
@@ -2015,8 +2015,10 @@ function revealBelowFixedCrest(target){
  const clearTop=crest.bottom+8;
  const viewport=window.visualViewport;
  const {bottom}=workspaceVerticalBounds(viewport);
+ const shift=Math.floor(bounds.top-clearTop);
+ if(keepVisible&&keepVisible.getBoundingClientRect().bottom-shift>bottom-4)return;
  if(clearTop+bounds.height<=bottom){
-  window.scrollBy({top:Math.floor(bounds.top-clearTop),behavior:'instant'});
+  window.scrollBy({top:shift,behavior:'instant'});
  }else if(SkazUI.keyboardReducesViewport(viewport,window.innerHeight)){
   deferredCrestReveal={target,route:routeVersion,context:SkazStorage.contextKey()};
  }
@@ -2131,7 +2133,11 @@ function revealWorkspaceResource(target){
  const strip=target.closest('.quick-resources')?.getBoundingClientRect();
  if(rect.top<top||rect.bottom>bottom||strip&&(rect.left<strip.left||rect.right>strip.right)){
   target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
-  if(page==='spells')revealAboveWorkspaceDock(target);
+  if(page==='spells'){
+   revealAboveWorkspaceDock(target);
+   const heading=$('#magic-slots-title');
+   if(heading)revealBelowFixedCrest(heading,target);
+  }
  }
  revealBelowFixedCrest(target);
 }
