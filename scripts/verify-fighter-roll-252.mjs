@@ -8,7 +8,7 @@ import {createApp} from '../server/app.mjs';
 
 const [pkg,...flags]=process.argv.slice(2);
 const mode=flags.find(flag=>flag==='--large-type');
-if(!pkg||flags.some(flag=>!['--entry','--large-type'].includes(flag)))throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--entry] [--large-type]');
+if(!pkg||flags.includes('--entry')&&flags.includes('--bind')||flags.some(flag=>!['--entry','--bind','--large-type'].includes(flag)))throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--entry|--bind] [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const source=createAdvancementFieldFixture('fighter');
@@ -108,7 +108,12 @@ async function verifyRoll(page,host,before,l){
  await host.locator('select:has(option[value="roll"])').waitFor();
  await frame(page);assert.equal(await width(),980);
  const roll=host.locator('[name=hpRoll]'),preview=host.getByRole('button',{name:'Проверить повышение'});
- await host.locator('select:has(option[value="roll"])').selectOption('roll');
+ const method=host.locator('[name=hpMethod]');
+ const box=await method.boundingBox();
+ assert.ok(box.y>=0&&box.y+box.height<=982);
+ await method.selectOption('roll');await frame(page);
+ assert.equal((await method.boundingBox()).width,box.width);
+ assert.ok((await roll.boundingBox()).y<box.y+box.height);
  await roll.fill('5');
  for(const [width,height] of [[1180,820],[700,212],[390,288],[820,1180]]){
   await page.setViewportSize({width,height});await frame(page);
@@ -127,22 +132,35 @@ async function verifyRoll(page,host,before,l){
    await frame(page);
   }
  }
+ let revision=before.revision;
+ if(flags.includes('--bind')){
+  await host.locator('.advancement-resource').filter({hasText:'Второе дыхание'}).locator('select').selectOption('create');
+  await host.getByRole('button',{name:'Подключить выбранные ресурсы'}).tap();
+  await host.getByText(/Ресурсы подключены/).waitFor();await frame(page);
+  assert.ok(await host.locator('[data-advancement-plan]').evaluate(hit));
+  assert.equal(await roll.inputValue(),'5');
+  assert.equal(await method.inputValue(),'roll');
+  revision++;
+  assert.equal(view.read().revision,revision);
+  assert.equal(view.read().characterSheet.level,4);
+  assert.equal(view.read().state.maxHp,30);
+ }
  await host.getByText('Проверил: Дополнительная атака',{exact:true}).tap();
  await preview.tap();await host.getByText('К изменениям',{exact:true}).waitFor();assert.match(await host.innerText(),/30 → 37/);
- assert.equal(view.read().revision,before.revision);
+ assert.equal(view.read().revision,revision);
  const back=host.getByRole('button',{name:'К изменениям'}),confirm=host.getByRole('button',{name:'Подтвердить повышение'});
  await back.tap();await roll.fill('6');await frame(page);
  assert.equal(await confirm.isVisible(),false);
  assert.doesNotMatch(await host.innerText(),/30 → 37/);
  await preview.tap();await confirm.waitFor();
  assert.match(await host.innerText(),/30 → 38/);
- assert.equal(view.read().revision,before.revision);
+ assert.equal(view.read().revision,revision);
  await confirm.tap();await l('dialog[open]').waitFor({state:'hidden'});await ready(page);
  await page.reload();await ready(page);
  assert.match(await l('#workspace-health strong').innerText(),/12\s*\/\s*38/);
  const after=view.read();
- assert.equal(after.revision,before.revision+1);
+ assert.equal(after.revision,revision+1);
  assert.equal(after.characterSheet.level,5);
  assert.equal(after.state.hp,12);assert.equal(after.state.maxHp,38);
- console.log(mode||'normal','fighter 4 → 5, preview 37 → 38, one revision, HP 12/38');
+ console.log(mode||'normal','fighter 4 → 5, preview 37 → 38, HP 12/38',after.revision-before.revision,'writes');
 }

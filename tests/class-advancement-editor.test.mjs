@@ -316,7 +316,7 @@ test('binding removes manual advancement and the class picker even when the next
  const back=fixture.button('К выбору класса');
  assert.equal(manual.hidden,false);
  assert.equal(back.hidden,false);
- walk(fixture.root).find(node=>node.tagName==='select').value='create';
+ walk(fixture.root).find(node=>node.className==='advancement-resource').children[0].value='create';
  await fixture.button('Подключить выбранные ресурсы').onclick();
  assert.equal(manual.hidden,true);
  assert.equal(back.hidden,true);
@@ -451,7 +451,7 @@ test('editing invalidates a checked preview and unsupported required choices nev
 test('baseline resource binding retries identical payload and reloads the new revision before advancement',async()=>{
  const e=environment(),sends=[];let loads=0,drop;
  await e.mount(e.root,{load:async()=>({...data(),revision:++loads,manualAdvancementAvailable:loads===1,resourceSetup:loads===1?[{id:'fighter:second-wind',name:'Второе дыхание',max:1,canCreate:true,counters:[]}]:[]}),preview:async()=>summary(),send:async(body,kind)=>{sends.push({body,kind});if(sends.length===1)return new Promise((resolve,reject)=>drop=reject);return saved();}});
- const select=walk(e.root).find(n=>n.tagName==='select');select.value='manual';await e.button('Подключить выбранные ресурсы').onclick();assert.equal(sends.length,0);
+ const select=walk(e.root).find(n=>n.className==='advancement-resource').children[0];select.value='manual';await e.button('Подключить выбранные ресурсы').onclick();assert.equal(sends.length,0);
  const binding=e.button('Подключить выбранные ресурсы');
  select.value='create';
  binding.focus();
@@ -474,7 +474,7 @@ test('baseline resource binding retries identical payload and reloads the new re
 test('binding committed before a failed refresh offers reload, never a second mutation',async()=>{
  const e=environment();let loads=0,sends=0;
  await e.mount(e.root,{load:async()=>{loads++;if(loads===2)throw Error('offline');return {...data(),revision:1+loads,manualAdvancementAvailable:loads===1,resourceSetup:loads===1?[{id:'class-fighter-second-wind',name:'Второе дыхание',max:1,canCreate:true,counters:[]}]:[]};},preview:async()=>summary(),send:async()=>{sends++;return saved();}});
- walk(e.root).find(n=>n.tagName==='select').value='create';await e.button('Подключить выбранные ресурсы').onclick();assert.match(walk(e.root).find(node=>node.role==='alert').textContent,/Ресурсы сохранены/);assert.equal(e.button('Повторить сохранение').hidden,true);assert.equal(e.button('Обновить план').hidden,false);
+ walk(e.root).find(n=>n.className==='advancement-resource').children[0].value='create';await e.button('Подключить выбранные ресурсы').onclick();assert.match(walk(e.root).find(node=>node.role==='alert').textContent,/Ресурсы сохранены/);assert.equal(e.button('Повторить сохранение').hidden,true);assert.equal(e.button('Обновить план').hidden,false);
  await e.button('Обновить план').onclick();assert.equal(loads,3);assert.equal(sends,1);assert.equal(e.button('Проверить повышение').disabled,false);
 });
 
@@ -495,6 +495,8 @@ test('a confirmed binding keeps the draft only for the same fresh plan',async()=
   });
   const hpMethod=()=>walk(e.root).find(node=>node.name==='hpMethod');
   const hpRoll=()=>walk(e.root).find(node=>node.name==='hpRoll');
+  const order=walk(e.root);
+  assert.ok(order.indexOf(hpMethod())<order.indexOf(e.button('Подключить выбранные ресурсы')));
   hpMethod().value='roll';hpMethod().emit('change');hpRoll().value='6';
   const binding=e.button('Подключить выбранные ресурсы');
   binding.parent.children.find(node=>node.tagName==='label').children[0].value='create';

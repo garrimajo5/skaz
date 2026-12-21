@@ -539,9 +539,11 @@ el('p','Подтверждается прежний покровитель Ис�
    bindingFields=null;refreshFeatOptions=null;
    disabledBeforeLock.clear();updateDependentChoices=()=>{};form.replaceChildren();invalidate();
    check.hidden=false;
-   planTitle=el('h3',data.className+': '+data.fromLevel+(data.atMaximum?'':' → '+(data.fromLevel+1)),form);
+   const heading=el('div',undefined,form);
+   heading.className='advancement-plan-heading';
+   planTitle=el('h3',data.className+': '+data.fromLevel+(data.atMaximum?'':' → '+(data.fromLevel+1)),heading);
    planTitle.tabIndex=-1;planTitle.setAttribute('data-advancement-plan','');
-   back=data.manualAdvancementAvailable===true&&typeof onBack==='function'?el('button','К выбору класса',form):null;
+   back=data.manualAdvancementAvailable===true&&typeof onBack==='function'?el('button','К выбору класса',heading):null;
    if(back){
     back.type='button';
     back.onclick=()=>{if(!running&&!pending&&!closed)onBack();};
@@ -553,7 +555,34 @@ el('p','Подтверждается прежний покровитель Ис�
     manual.hidden=true;
     manual.onclick=onManual;
    }
-   if(!data.atMaximum)el('p','Повысятся максимальные хиты и выбранные данные. Текущие хиты не восстанавливаются. Ручные счётчики не присваиваются автоматически.',form);
+   let method,roll;
+   if(!data.atMaximum){
+    const hits=el('fieldset',undefined,form);
+    hits.className='advancement-hit-choice';
+    el('legend','Хиты за уровень',hits);
+    const fields=el('div',undefined,hits);
+    const hpLabel=el('label','Способ',fields);
+    hpLabel.className='advancement-field';
+    method=el('select',undefined,hpLabel);
+    method.name='hpMethod';
+    const fixedBase=data.plan.hitPoints?.base;
+    const fixedLabel=Number.isSafeInteger(fixedBase)?'Фиксировано ('+fixedBase+')':'Фиксированное значение';
+    const rollLabelText=Number.isSafeInteger(data.hitDie)?'Мой бросок (к'+data.hitDie+')':'Мой бросок кости';
+    for(const [value,label]of [['fixed',fixedLabel],['roll',rollLabelText]]){
+     const option=el('option',label,method);
+     option.value=value;
+    }
+    const rollLabel=el('label','Результат броска',fields);
+    rollLabel.className='advancement-field';
+    rollLabel.hidden=true;
+    roll=el('input',undefined,rollLabel);
+    roll.type='number';
+    roll.min='1';
+    roll.max=String(data.hitDie);
+    roll.name='hpRoll';
+    method.addEventListener('change',()=>rollLabel.hidden=method.value!=='roll');
+    el('p','Увеличится максимум хитов. Текущие хиты не восстановятся.',hits);
+   }
    if(data.selectedRangerChoices){const section=el('section',undefined,form);el('h3','Выборы следопыта',section);for(const terrain of data.selectedRangerChoices.terrains)el('p',(terrain.acquiredLevel===null?'Прежняя местность, подтверждена на6: ':'Местность с'+terrain.acquiredLevel+'уровня: ')+(data.rangerTerrains?.find(o=>o.id===terrain.id)?.name||terrain.id),section);for(const enemy of data.selectedRangerChoices.enemies)el('p',(enemy.acquiredLevel===null?'Прежний враг, подтверждён на6: ':'Враг с'+enemy.acquiredLevel+'уровня: ')+rangerEnemyText(data,enemy),section);}
    if(data.selectedSubclass?.selectedAncestor)el('p','Драконий предок: '+data.selectedSubclass.selectedAncestor.name+' · '+data.selectedSubclass.selectedAncestor.damageName+'. Новый уровень автоматически добавляет +1 к максимуму хитов; прочие эффекты ручные.',form);
    if(data.selectedSubclass?.selectedCantrip)el('p','Дополнительный заговор Круга Земли: '+data.selectedSubclass.selectedCantrip.name.ru,form);if(data.selectedSubclass?.selectedTerrain)el('p','Местность Круга Земли: '+data.selectedSubclass.selectedTerrain.name,form);
@@ -594,7 +623,7 @@ el('p','Подтверждается прежний покровитель Ис�
    }
    if(data.resourceSetup?.length){
     const fs=bindingFields=el('fieldset',undefined,form);el('legend','Подключить ресурсы класса',fs);
-    el('p','Выбери, какие ресурсы вести автоматически. Привязка сохраняет остаток ручного счётчика; новый счётчик создаётся полным. Это отдельное подтверждение до повышения.',fs);
+    el('p','Ручные счётчики не подключаются автоматически. Привязка сохранит остаток, новый счётчик создастся полным. Подключение сохраняется отдельно до повышения.',fs);
     const selections=[];
     for(const resource of data.resourceSetup){
      const label=el('label',resource.name+' (максимум '+resource.max+')',fs),select=el('select',undefined,label);label.className='advancement-resource';
@@ -605,12 +634,6 @@ el('p','Подтверждается прежний покровитель Ис�
     const bind=el('button','Подключить выбранные ресурсы',fs);bind.type='button';bind.setAttribute('aria-label',bind.textContent);
     bind.onclick=()=>{if(fs.hidden||running||pending||closed)return;const bindings=[],create=[];for(const {resource,select}of selections){if(select.value==='create')create.push(resource.id);else if(select.value!=='manual')bindings.push({resourceId:resource.id,counterId:select.value});}if(!bindings.length&&!create.length){status.textContent='Выбери хотя бы один ресурс для подключения.';return;}invalidate();pendingKind='bind';pending=JSON.stringify({mutationId:newId(),expectedRevision:data.revision,characterId:data.characterId,classId:data.classId,bindings,create});return save(bind);};
    }
-   const hpLabel=el('label','Хиты за уровень',form),method=el('select',undefined,hpLabel);hpLabel.className='advancement-field';method.name='hpMethod';
-   const fixedBase=data.plan.hitPoints?.base;
-   const fixedLabel=Number.isSafeInteger(fixedBase)?'Фиксировано ('+fixedBase+')':'Фиксированное значение';
-   const rollLabelText=Number.isSafeInteger(data.hitDie)?'Мой бросок (к'+data.hitDie+')':'Мой бросок кости';
-   for(const [value,label]of [['fixed',fixedLabel],['roll',rollLabelText]]){const o=el('option',label,method);o.value=value;}
-   const rollLabel=el('label','Результат броска',form),roll=el('input',undefined,rollLabel);roll.type='number';roll.min='1';roll.max=String(data.hitDie);roll.name='hpRoll';rollLabel.className='advancement-field';rollLabel.hidden=true;method.addEventListener('change',()=>rollLabel.hidden=method.value!=='roll');
    const controls=new Map(),spellSearch=new Map(),fiendRows=[],wizardFields=[],invocationFields=[],secretFields=[],rangerUpdates=[];let blocked=false,lorePicker=null,loreExpert=null,checkFeat;
    function updateLoreSkills(){const known=lorePicker?lorePicker.known():[...(data.loreHistory?.baseline.skillIds||[]),...(data.loreHistory?.bonus.skillIds||[])],old=(data.loreHistory?.expertise||[]).flatMap(o=>o.skillIds);if(loreExpert)for(const row of loreExpert.rows){row.disabled=!known.includes(row.value)||old.includes(row.value);row.skillLabel.hidden=row.disabled;if(row.disabled)row.checked=false;}loreExpert?.update();}
    function skillPicker(parent,title,name,count,options=data.loreSkills){const group=el('fieldset',undefined,parent);el('legend',title,group);const counter=el('p','',group);counter.setAttribute('aria-live','polite');const list=el('div',undefined,group);list.className='advancement-spells';const rows=[];const read=()=>rows.filter(r=>r.checked).map(r=>r.value),update=()=>counter.textContent='Выбрано '+read().length+(count?' из '+count:'');for(const option of options){const label=el('label',undefined,list),box=el('input',undefined,label);box.skillLabel=label;box.type='checkbox';box.name=name;box.value=option.id;el('span',option.name,label);rows.push(box);box.addEventListener('change',update);}update();return {rows,read,update,group};}
