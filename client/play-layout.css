@@ -2220,7 +2220,7 @@ body[data-page="play"] .play-layout { display: block; }
 }
 #inventory-page .inventory-search :is(input, select, button) { min-block-size: var(--touch); }
 #inventory-page .inventory-search .dialog-actions { min-inline-size: 0; flex-wrap: wrap; gap: 8px; margin: 0; }
-#inventory-page .inventory-search .dialog-actions button { min-inline-size: 0; max-inline-size: 100%; white-space: normal; }
+#inventory-page .inventory-search .dialog-actions button { flex: 1 1 max-content; min-inline-size: 0; max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
 #inventory-page .inventory-grid { gap: 10px; }
 #inventory-page .inventory-group { margin: 12px 0 0; font-size: var(--ui-heading-small, 22px); }
 .inventory-item {
