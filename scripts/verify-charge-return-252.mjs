@@ -73,46 +73,82 @@ try{
   await before.dispose();
   await goPlay();
  }
- // Keep an explicit filter even if it hides this wand.
- await page.locator('.bottomnav [data-page=inventory]').click();
- const search=page.locator('#inventory-query');
- await search.fill('зелье');await search.press('Enter');
- await edit.waitFor({state:'hidden'});await goPlay();
- await action.click();await amount.waitFor();await search.waitFor({state:'attached'});
- await page.keyboard.press('Escape');await frame(page);
- assert.ok(await focused(page.locator('#inventory-reset')));
- assert.equal(await search.inputValue(),'зелье');
- await page.locator('#inventory-reset').click();await edit.waitFor();await goPlay();
- // Read-only, synthetic second page. Never send the padded entries to the server.
- await page.route('**/api/inventory',async route=>{
-  const response=await route.fetch(),json=await response.json();
-  const potion=json.entries.find(item=>item.catalogId.endsWith(':potion-of-healing'));
-  for(let i=0;i<10;i++){
-   const item=JSON.parse(JSON.stringify(potion));
-   item.catalogId=item.entry.id='qa:potion:'+i;
-   item.entry.name.ru='Алая склянка '+i;
-   json.entries.push(item);
+ const getWand=async()=> (await (await fetch(origin+'/api/inventory')).json()).entries.find(x=>x.catalogId.endsWith(':wand-of-secrets'));
+ const operation=page.locator('#charges-operation');
+ const undo=page.locator('#toast.show #undo');
+ const send=async(op,n,agreement)=>{
+  await action.click();
+  await operation.selectOption(op);
+  await amount.fill(String(n));
+  if(agreement){
+   await page.locator('#charges-agreed').check();
+   await page.locator('#charges-agreement-note').fill(agreement);
   }
-  await route.fulfill({response,json});
- },{times:1});
- await action.click();await amount.waitFor();
- await page.locator('#inventory-next').waitFor({state:'visible'});
- assert.equal(await edit.count(),0);
- await page.keyboard.press('Escape');await check('second page');
- assert.ok(await page.locator('#inventory-prev').isEnabled());
- await goPlay();
- for(const [operation,value,next] of [['set',2,2],['spend',1,1]]){
-  await action.click();await page.locator('#charges-operation').selectOption(operation);
-  await amount.fill(String(value));
-  const ack=page.waitForResponse(origin+(operation==='set'?'/api/inventory/charges':'/api/resources/change'));
-  await submit.tap();assert.ok((await ack).ok());
+  const ack=page.waitForResponse(origin+(op==='set'?'/api/inventory/charges':'/api/resources/change'));
+  await submit.tap();const response=await ack;
+  assert.ok(response.ok(),String(response.status()));
   await page.locator('#sync-status[data-state=ready]').waitFor();
-  await check(operation);assert.equal(await balance(),next);
-  if(operation==='set')await goPlay();
+  await check(op);
+ };
+ for(const [initial,op,n,width,height] of [[2,'spend',2,844,390],[0,'recover',2,820,1180],[4,'spend',1,320,240]]){
+  const note=initial>3?'Дар башни':undefined;
+  if(await balance()!==initial){await send('set',initial,note);await goPlay()}
+  const before=await getWand();
+  if(note)assert.equal(before.chargeAgreements[0].note,note);
+  await send(op,n);
+  assert.equal(await balance(),op==='spend'?initial-n:initial+n);
+  await page.keyboard.press('Tab');
+  assert.ok(await focused(undo));
+  await page.setViewportSize({width,height});await frame(page);
+  await page.screenshot({path:join(dir,'undo-'+width+'.png')});
+  assert.ok(await undo.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))}));
+  const ack=page.waitForResponse(origin+'/api/resources/change');
+  if(note)await undo.tap();else await page.keyboard.press('Enter');
+  const response=await ack;assert.ok(response.ok(),String(response.status()));
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  await check('undo '+width);
+  await page.reload();await edit.waitFor();
+  const after=await getWand();
+  assert.deepEqual(after.chargeCounts,before.chargeCounts);
+  assert.deepEqual(after.chargeAgreements,before.chargeAgreements);
+  console.log(initial,op,width,'restored');
+  await page.setViewportSize({width:390,height:844});await goPlay();
  }
+ await send('set',2);
+ const more=page.locator('.inventory-item').filter({has:page.locator('[data-inventory-charges]')}).locator('[data-inventory-delta="1"]');
+ const added=page.waitForResponse(origin+'/api/inventory');
+ await more.click();await added;await page.locator('#sync-status[data-state=ready]').waitFor();await frame(page);
+ await goPlay();
+ const unit=page.locator('#charges-unit');
+ await action.click();await unit.selectOption('1');await amount.fill('3');
+ const ack=page.waitForResponse(origin+'/api/inventory/charges');
+ await submit.tap();assert.ok((await ack).ok());await page.locator('#sync-status[data-state=ready]').waitFor();
+ await goPlay();
+ const before=await getWand();assert.deepEqual(before.chargeCounts,[2,3]);
+ await action.click();await unit.selectOption('1');await operation.selectOption('spend');await amount.fill('2');
+ const writes=[];
+ let release;
+ const held=new Promise(r=>release=r);
+ await page.route('**/api/resources/change',async route=>{
+  writes.push(route.request().postDataJSON());
+  const response=await route.fetch();
+  if(writes.length===1)await held;
+  await route.fulfill({response});
+ });
+ await submit.tap();await undo.waitFor();await frame(page);
+ await page.keyboard.press('Tab');
+ assert.ok(await focused(undo),'queued Tab');
+ await page.keyboard.press('Enter');
+ await frame(page);
+ release();
+ await page.locator('#sync-status[data-state=ready]').waitFor();
+ assert.equal(writes.length,2);
+ assert.equal(writes[0].resource.unit,1);
+ assert.equal(writes[1].resource.unit,1);
+ assert.equal(writes[1].targetMutationId,writes[0].mutationId);
  await page.reload();await edit.waitFor();
- assert.equal(await balance(),1);
- console.log('5 rotations, 2 delayed responses, set → spend → reload',mode);
+ assert.deepEqual((await getWand()).chargeCounts,[2,3]);
+ console.log('two units + immediate undo preserved');
 }finally{
  await browser.close();
  if(fixture.server.listening)await fixture.stop();
