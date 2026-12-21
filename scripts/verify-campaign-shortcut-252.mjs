@@ -52,7 +52,8 @@ async function verifySelected(page,theme){
     const range=document.createRange();
     range.selectNodeContents(label);
     const bounds=range.getBoundingClientRect();
-    return {selected:button.dataset.page,count:buttons.length,compact,route:document.body.dataset.page,
+    return {inContent:document.activeElement===document.querySelector('#main'),
+     selected:button.dataset.page,count:buttons.length,compact,route:document.body.dataset.page,
      cut:Math.max(0,clip.left+nav.clientLeft-rect.left,rect.right-clip.left-nav.clientLeft-nav.clientWidth,
       clip.top+nav.clientTop-rect.top,rect.bottom-clip.top-nav.clientTop-nav.clientHeight),
      label:label.textContent,overflow:Math.max(button.scrollWidth-button.clientWidth,button.scrollHeight-button.clientHeight),
@@ -63,7 +64,7 @@ async function verifySelected(page,theme){
    const expected=item.compact&&target==='map'?'campaign':target;
    const row={theme,width,height,target,expected,...item};
    rows.push(row);
-   const ok=item.route===target&&item.selected===expected&&item.outside<=1&&item.count===1&&item.cut<=1&&item.overflow<=1&&item.offset<=1&&item.hit;
+   const ok=item.inContent&&item.route===target&&item.selected===expected&&item.outside<=1&&item.count===1&&item.cut<=1&&item.overflow<=1&&item.offset<=1&&item.hit;
    if(!ok||theme==='polar'&&width===320&&['library','play'].includes(target)){
     await page.locator('.bottomnav:visible, .sidebar nav:visible').screenshot({path:join(output,target+'-'+width+'-'+height+'.png')});
    }
