@@ -907,13 +907,15 @@ const SkazCatalog = (() => {
     if(html!==null&&resultMarkup.get(region)!==html){
       const focused=document.activeElement;
       const activeSpell=focused?.dataset?.catalogBookId;
+      const wasVisible=activeSpell&&typeof workspaceControlVisible==='function'&&workspaceControlVisible(focused,{fully:true});
       region.innerHTML=html;
       resultMarkup.set(region,html);
       if(activeSpell&&focused.isConnected===false){
         const actions=[...region.querySelectorAll('[data-catalog-book]')].filter(button=>button.dataset.catalogBookId===activeSpell);
         const replacement=actions.find(button=>button.dataset.catalogBook===focused.dataset.catalogBook)||actions[0]||region;
-        if(replacement===region)replacement.focus({preventScroll:true});
-        else focusBookAction(replacement);
+        // A delayed response must not undo the reader's own scroll.
+        if(wasVisible&&replacement!==region&&!workspaceControlVisible(replacement,{fully:true}))focusBookAction(replacement);
+        else replacement.focus({preventScroll:true});
       }
       if(typeof revealCatalogSearch==='function')revealCatalogSearch({results:true});
       if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();

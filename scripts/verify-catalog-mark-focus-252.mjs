@@ -47,7 +47,7 @@ async function check(path,theme){
   await l('[data-catalog-entry]').first().tap();
   await rotate(700,212);
   const before=store.read().revision;
-  if(path==='delayed'){
+  if(path==='delayed'||path==='scroll'){
    let release;
    const gate=new Promise(resolve=>{release=resolve});
    await page.route(origin+'/api/spellbook',async route=>{
@@ -56,7 +56,13 @@ async function check(path,theme){
    });
    try{
     await l('#catalog-known').tap();
-    await query.focus();
+    if(path==='delayed')await query.focus();
+    else{
+     await frame(page);
+     assert.ok(await b.evaluate(hit));
+     await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await frame(page);
+     assert.ok(await b.evaluate(n=>n===document.activeElement&&n.getBoundingClientRect().top>innerHeight));
+    }
    }finally{release()}
   }else if(path==='form'){
    await l('#catalog-add-spell').tap();
@@ -68,6 +74,10 @@ async function check(path,theme){
   if(path==='delayed'){
    assert.ok(await query.evaluate(n=>n===document.activeElement));
    assert.equal(await query.inputValue(),'Луч холода');
+  }else if(path==='scroll'){
+   await frame(page);
+   assert.ok(await b.evaluate(n=>n===document.activeElement));
+   assert.equal(await page.evaluate(()=>scrollY),0,'manual scroll while saving');
   }else await visible('add');
   for(const cancel of [true,false]){
    await rotate(820,1180);await b.tap();
@@ -92,6 +102,7 @@ async function check(path,theme){
  }
 }
 try{
+ await check('scroll','polar');
  await check('direct','polar');
  await check('form','coal');
  await check('delayed','atlas');
