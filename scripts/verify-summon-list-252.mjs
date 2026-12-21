@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {checkTurnIdentity} from './summon-turn-identity-252.mjs';
+import {assertLabelClearance,checkTurnIdentity} from './summon-turn-identity-252.mjs';
 import {createRequire} from 'node:module';
 import {resolve,join} from 'node:path';
 import {mkdirSync,readFileSync} from 'node:fs';
@@ -253,6 +253,7 @@ async function checkList(){
    if(i===0)await tap(field);
    else await page.keyboard.press('Tab');
    await frame(page);
+   if(i<3)await assertLabelClearance(field);
    assert.ok(await field.evaluate(el=>{
     const r=el.getBoundingClientRect(),close=document.querySelector('.dialog-close');
     const c=close.getBoundingClientRect();

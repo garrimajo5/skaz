@@ -1455,6 +1455,10 @@ body[data-page="play"] .play-layout { display: block; }
 }
 #quick-state .quick-cartomancer .feat-spell-reference { justify-self: start; }
 .quick-cartomancer-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+:is(#play-turn-form, #play-summon-form) label > input {
+  display: block;
+  margin-block-start: 6px;
+}
 #play-turn-form .play-reaction-rule summary {
   min-block-size: var(--touch, 44px);
   padding-block: 12px;
