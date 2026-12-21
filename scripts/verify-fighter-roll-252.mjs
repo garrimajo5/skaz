@@ -138,7 +138,10 @@ async function verifyFeat(page,host,before){
  await host.getByRole('button',{name:'Проверить повышение'}).tap();
  const apply=host.getByRole('button',{name:'Подтвердить повышение'});
  await apply.waitFor();
- assert.match(await host.innerText(),/Черта: Борец[\s\S]*Сила 13/);
+ assert.ok(before.characterStats.abilities.str<13);
+ const review=await host.innerText();
+ assert.match(review,/Черта: Борец[\s\S]*Сила 13/);
+ assert.ok(review.includes('Требования черты нужно сверить. Выбор доступен.'));
  assert.equal(view.read().revision,before.revision);
  await apply.tap();
  await finishAdvancement(page,host,before);
