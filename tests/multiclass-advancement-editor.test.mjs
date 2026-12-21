@@ -817,6 +817,100 @@ test('a delayed subclass plan restores only the field that lost focus to the loa
  assert.equal(document.activeElement,refresh);
 });
 
+for(const initial of ['fixed','manual','edited'])test('after a conflict HP defaults follow the fresh sheet, retaining explicit input: '+initial,async()=>{
+ const q=editorFixture(),writes=[];
+ let reads=0;
+ const info={...entryShape,multiclass:{...entryShape.multiclass,hp:12,maxHp:30}};
+ q.mount(q.root,{info,transport:{
+  async multiclassPlan(){
+   if(++reads===2)throw Object.assign(Error('Лист обновлён'),{status:409});
+   return {plan};
+  },
+  async classes(){return {...info,multiclass:{...info.multiclass,revision:2,maxHp:40}};},
+  async sendMulticlass(body){writes.push(JSON.parse(body));return {};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const field=label=>walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+ const next=()=>q.button('Далее →').onclick();
+ function chooseManual(){
+  const method=field('Способ');
+  method.value='manual';method.emit('change');
+ }
+ async function review(){
+  next();next();
+  const box=field('Остальные классовые эффекты сверены вручную');
+  box.checked=true;box.emit('input');
+  await q.button('Проверить повышение').onclick();
+ }
+ next();await tick();
+ if(initial!=='fixed'){
+  chooseManual();
+  const input=field('Новый максимум');
+  assert.equal(input.value,'30');
+  if(initial==='edited'){input.value='45';input.emit('input');}
+ }
+ await review();
+ await q.button('Обновить план').onclick();
+ if(initial==='fixed')chooseManual();
+ const expected=initial==='edited'?45:40;
+ assert.equal(field('Новый максимум').value,String(expected));
+ await review();
+ assert.deepEqual(writes,[]);
+ await q.button('Подтвердить повышение').onclick();
+ assert.deepEqual(writes.map(write=>write.hitPoints),[{kind:'manual',maximum:expected}]);
+});
+
+test('switching hit point methods keeps independent inputs and commits only the visible choice',async()=>{
+ const q=editorFixture(),writes=[],quotes=[];
+ q.mount(q.root,{info:entryShape,transport:{
+  async multiclassPlan(revision,selection,increases,roll){
+   quotes.push(roll);
+   return {plan:{...plan,hitDie:8}};
+  },
+  async sendMulticlass(body){writes.push(JSON.parse(body));return {};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const field=label=>walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+ const next=()=>q.button('Далее →').onclick();
+ next();await tick();
+ const method=field('Способ');
+ const help=()=>walk(q.root).find(node=>node.id==='advancement-hit-points-help');
+ const change=value=>{
+  method.value=value;method.emit('change');
+  assert.equal(method,field('Способ'));
+  assert.equal(walk(q.root).find(node=>node.id==='advancement-hit-points-problem').hidden,true);
+ };
+ const fill=(label,value)=>{
+  const input=field(label);
+  assert.equal(input.getAttribute('aria-describedby'),help().id);
+  input.value=value;input.emit('input');
+ };
+ assert.match(help().textContent,/Фиксированная прибавка: \+7/);
+ change('roll');
+ assert.match(help().textContent,/без модификаторов/);
+ fill('Результат броска','9');
+ next();
+ assert.equal(field('Результат броска').getAttribute('aria-invalid'),'true');
+ change('manual');
+ assert.equal(field('Новый максимум').value,'12');
+ assert.match(help().textContent,/12/);
+ assert.doesNotMatch(help().textContent,/\+7/);
+ fill('Новый максимум','24');
+ change('fixed');
+ assert.equal(field('Новый максимум'),undefined);
+ change('roll');
+ assert.equal(field('Результат броска').value,'9');
+ change('manual');
+ assert.equal(field('Новый максимум').value,'24');
+ next();next();
+ const reviewed=field('Остальные классовые эффекты сверены вручную');
+ reviewed.checked=true;reviewed.emit('input');
+ await q.button('Проверить повышение').onclick();
+ assert.deepEqual(quotes,[undefined,null]);
+ assert.deepEqual(writes,[]);
+ assert.ok(walk(q.root).some(node=>node.textContent.includes('Максимум хитов: 12 → 24. Текущие: 8.')));
+ await q.button('Подтвердить повышение').onclick();
+ assert.deepEqual(writes.map(write=>write.hitPoints),[{kind:'manual',maximum:24}]);
+});
+
 test('the hit points step uses the quoted class die and forwards only a valid roll',async()=>{
  const q=editorFixture(),quotes=[],writes=[];
  q.mount(q.root,{info:entryShape,transport:{
