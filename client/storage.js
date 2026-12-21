@@ -1374,8 +1374,9 @@ const SkazStorage = (() => {
           if(typeof SkazCatalog!=='undefined')void SkazCatalog.offerSetup?.('inventory-catalog-setup')?.then(layoutChanged);
         }
         if(root){
+          const chargePosition=catalogId=>matching.findIndex(({item})=>item.catalogId===catalogId);
           const showChargePage=catalogId=>{
-            const position=matching.findIndex(({item})=>item.catalogId===catalogId);
+            const position=chargePosition(catalogId);
             if(position<0)return false;
             const offset=Math.floor(position/pageSize)*pageSize;
             if(offset!==start){
@@ -1384,7 +1385,7 @@ const SkazStorage = (() => {
             }
             return true;
           };
-          mountedInventory={root,key,entries:data.entries,showDenial,showChargePage};
+          mountedInventory={root,key,entries:data.entries,showDenial,showChargePage,chargePosition};
           decorate(root);
         }
         const current=()=>{
@@ -1617,7 +1618,14 @@ const SkazStorage = (() => {
           const resource={kind:'charges',catalogId:item.catalogId,unit};
           const delta=chargeAction==='spend'?-amount:amount;
           const label=item.entry.name.ru+' № '+(unit+1)+' · заряды '+previous+' → '+next;
-          const chargeControl=()=>inventoryItemControl(document.getElementById('inventory-page'),item.catalogId,'charges');
+          const originalFilter=inventoryFilter;
+          const chargeControl=()=>{
+            const root=document.getElementById('inventory-page');
+            const control=inventoryItemControl(root,item.catalogId,'charges');
+            if(control||!root||root!==focusReturn||root!==mountedInventory?.root)return control;
+            if(inventoryFilter!==originalFilter||mountedInventory.chargePosition(item.catalogId)>=0)return null;
+            return root.querySelector('#inventory-reset');
+          };
           if(!resourceAction(resource,delta,label,true,undefined,{chargeControl,oldAgreement}))return;
           closeModal();
           await restoreInventory();

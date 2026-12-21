@@ -2065,8 +2065,11 @@ function revealAboveWorkspaceDock(target,stickyBottom=0){
 }
 const magicTrackerSelector='#magic-slot-balances .resource-dots :is(button, .tracker-empty)';
 function revealWorkspaceResource(target){
- if(page==='inventory'&&target?.matches?.('[data-inventory-charges]')&&document.activeElement===target){
-  revealAboveWorkspaceDock(target);
+ if(page==='inventory'&&target?.matches?.('[data-inventory-charges],#inventory-reset')&&document.activeElement===target){
+  const {top}=workspaceVerticalBounds(window.visualViewport);
+  const gap=target.getBoundingClientRect().top-top-4;
+  if(gap<0)window.scrollBy({top:Math.floor(gap),behavior:'instant'});
+  else revealAboveWorkspaceDock(target);
   revealBelowFixedCrest(target);
   return;
  }
