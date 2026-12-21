@@ -2037,7 +2037,7 @@ function workspaceVerticalBounds(viewport){
  const dock=bar&&getComputedStyle(bar).position==='fixed'?bar.getBoundingClientRect():null;
  return {top:Math.max(start,header?.bottom??start),bottom:Math.min(end,dock?.height?dock.top:end,nav?.height?nav.top:end)};
 }
-function revealCatalogSearch({layout=false}={}){
+function revealCatalogSearch({layout=false,results=false}={}){
  const field=document.activeElement, viewport=window.visualViewport;
  if(page!=='library'||(viewport?.scale??1)!==1)return;
  const search=field?.matches?.('#catalog-search input[name=q]');
@@ -2045,7 +2045,9 @@ function revealCatalogSearch({layout=false}={}){
  if(!search&&!back)return;
  // Only entry and resize should bring a summon draft back into view.
  // Asynchronous results must not undo manual scrolling.
- const fromSummon=layout&&currentSummonCatalogReturn();
+ const draft=currentSummonCatalogReturn();
+ if(results&&draft)return;
+ const fromSummon=layout&&draft;
  if(!fromSummon&&!(search&&SkazUI.keyboardReducesViewport(viewport,window.innerHeight)))return;
  const {top,bottom}=workspaceVerticalBounds(viewport);
  const bounds=field.getBoundingClientRect();
@@ -2054,7 +2056,8 @@ function revealCatalogSearch({layout=false}={}){
   window.scrollBy({top:Math.round((bounds.top+bounds.bottom-top-bottom)/2),behavior:'instant'});
  }
  if(fromSummon){
-  revealBelowFixedCrest(field.closest?.('label')||field);
+  const label=field.closest?.('label');
+  if(label)revealBelowFixedCrest(label);
   revealBelowFixedCrest(field);
  }
 }

@@ -358,7 +358,11 @@ test('bestiary layout follows the active summon draft, not delayed results, zoom
   document.activeElement={matches:s=>s==='#catalog-search input[name=q]',getBoundingClientRect:()=>({top:320,bottom:370})};
   revealCatalogSearch({layout:true});
   summonCatalogReturn={context:'same',resume:()=>{}};
+  revealCatalogSearch({results:true});
+  window.innerHeight=640;
+  revealCatalogSearch({results:true});
   revealCatalogSearch();
+  window.innerHeight=240;
   revealCatalogSearch({layout:true});
   window.visualViewport.scale=2;
   revealCatalogSearch({layout:true});
@@ -368,7 +372,7 @@ test('bestiary layout follows the active summon draft, not delayed results, zoom
   summonCatalogReturn.context='other';
   revealCatalogSearch({layout:true});
   JSON.stringify(calls)`);
- assert.deepEqual(JSON.parse(result),[260,-93]);
+ assert.deepEqual(JSON.parse(result),[260,260,-93]);
 });
 
 test('a reduced keyboard viewport reveals catalog search without moving a visible field',()=>{

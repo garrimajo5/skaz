@@ -298,8 +298,37 @@ async function checkBestiaryFocus(page){
     [r.left+5,r.right-5].every(x=>node.contains(document.elementFromPoint(x,r.top+r.height/2)));
   }),true,String(control)+' '+JSON.stringify(page.viewportSize()));
  };
- await search.fill('волк');
- await search.press('ArrowLeft');
+ // Simulate a visual keyboard and hold the response while reading below search.
+ await page.setViewportSize({width:390,height:568});await frame(page);
+ await page.evaluate(()=>{
+  Object.defineProperty(visualViewport,'height',{configurable:true,value:240});
+  visualViewport.dispatchEvent(new Event('resize'));
+ });
+ await frame(page);
+ const wolfQuery=url=>url.pathname==='/api/catalog'&&url.searchParams.get('q')==='волк';
+ let resume;
+ const gate=new Promise(resolve=>{resume=resolve});
+ await page.route(wolfQuery,async route=>{await gate;await route.continue()},{times:1});
+ const pending=page.waitForRequest(request=>wolfQuery(new URL(request.url())));
+ try{
+  await search.fill('волк');
+  await search.press('ArrowLeft');
+  await pending;
+  await page.evaluate(()=>window.scrollBy({top:190,behavior:'instant'}));await frame(page);
+  assert.ok(await search.evaluate(n=>n.getBoundingClientRect().top<0));
+  const position=await page.evaluate(()=>scrollY);
+  resume();
+  await page.locator('#catalog-results[aria-busy=false]').waitFor();await frame(page);
+  assert.equal(await page.evaluate(()=>scrollY),position);
+ }finally{
+  resume();
+  await page.evaluate(()=>{
+   delete visualViewport.height;
+   visualViewport.dispatchEvent(new Event('resize'));
+  });
+ }
+ await frame(page);
+ await check(search);
  for(const [width,height] of [[820,610],[1180,380],[700,212],[320,240],[390,288],[820,1180],[320,240]]){
   await page.setViewportSize({width,height});await frame(page);
   await check(search);
