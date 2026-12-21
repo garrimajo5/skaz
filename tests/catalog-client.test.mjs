@@ -1087,6 +1087,26 @@ test('setup hints offer no writes, reject stale hero responses and never infer e
 });
 
 
+test('direct spell write follows only the matching tile in the original game',async()=>{
+ for(const scenario of ['same','different spell','different game','user moved']){
+  const h=harness('http:',true,new Map(),'known');
+  h.submit('shield');
+  respond(h.requests[0],{entries:[{...entry,id:'shield',kind:'spell'}],total:1});
+  respond(h.requests[1],coverage);await settle();h.detail();
+  h.requests.find(r=>r.book).resolve({entries:[]});await settle();
+  const calls=[];
+  const action={dataset:{catalogBookId:scenario==='different spell'?'other':'shield'},focus:opts=>calls.push(opts.preventScroll)};
+  h.setSpellResult(()=>{
+   h.focusNode(scenario==='user moved'?{id:'query'}:{
+    dataset:{catalogEntry:'0'},closest:()=>({querySelector:()=>action})
+   });
+   if(scenario==='different game')h.setOwner('other:1');
+  });
+  await h.spellControls['catalog-known'].onclick();
+  assert.deepEqual(calls,scenario==='same'?[true]:[],scenario);
+ }
+});
+
 test('catalog known policy has one add action and treats legacy prepared as known',async()=>{
  for(const policy of ['known','prepared','spellbook'])for(const existing of [undefined,'known','prepared']){
   const h=harness('http:',true,new Map(),policy);h.submit('shield');

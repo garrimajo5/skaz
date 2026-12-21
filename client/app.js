@@ -1793,7 +1793,7 @@ function modal(html,{retainView=false,onCancel=null,focusReturn=null,revealFocus
  if (!dialog.open) {
   deferredCrestReveal=null;
   const active = document.activeElement;
-  const action = focusReturn || active?.closest('#main .workspace-actions button[id]');
+  const action = focusReturn || active?.closest('#main .workspace-actions button[id]') || active?.closest('#catalog-results [data-catalog-book]');
   const trigger = action || active?.closest('#edit-stats, #workspace-health, #workspace-wallet, #quick-note, #advance-class, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
   workspaceDialogTrigger = trigger ? {trigger, workspaceAction:Boolean(action), route:routeVersion, context:SkazStorage.contextKey()} : null;
  }
@@ -1867,7 +1867,7 @@ function revealWorkspaceDialogTrigger(target,workspaceAction){
   revealBelowHeroToolbar(target);
   return;
  }
- if(target.matches?.(headerControlSelector)||target.dataset?.playCharges||target.id==='play-summon-stat-block'){
+ if(target.matches?.(headerControlSelector)||target.dataset?.catalogBookId||target.dataset?.playCharges||target.id==='play-summon-stat-block'){
   revealReadingFocus(target);
   return;
  }
@@ -2232,6 +2232,11 @@ function positionWorkspaceNotice(campaign=false){
   shift=offset();
   if(shift===undefined&&(page==='hero'||page==='spells'))shift=offset(0);
   // On very short screens, protect editing controls first.
+  if(shift===undefined&&page==='library'&&document.activeElement?.dataset?.catalogBookId){
+   // A tall card can fill all remaining space. Keep the active book action readable.
+   const action=[document.activeElement.getBoundingClientRect(),...menuBounds];
+   shift=offset(6,action)??offset(0,action);
+  }
   if(shift===undefined&&sheetHeadings.length){
    const interactive=controls.filter(rect=>!sheetHeadings.includes(rect));
    shift=offset(4,interactive)??offset(0,interactive);
