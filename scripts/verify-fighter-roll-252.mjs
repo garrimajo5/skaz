@@ -15,11 +15,12 @@ const scenarios=flags.filter(flag=>flag!=='--large-type'&&flag!=='--lost');
 const advancementCase=new Map([
  ['--wizard',{endpoint:'apply',card:/Волшебник/,writes:1,book:2}],
  ['--entry',{endpoint:'multiclass-enter',card:/Воин/,writes:2,book:9}],
+ ['--artificer',{endpoint:'multiclass-raise',card:/Изобретатель/,writes:1,book:1}],
  ['--feat',{endpoint:'multiclass-raise',card:/Следопыт/,writes:1,book:2}],
  ['--replace',{endpoint:'multiclass-raise',card:/Следопыт/,writes:1,book:4}],
 ]).get(scenarios[0]);
 if(!pkg||scenarios.length>1||(!advancementCase&&(lost||scenarios.some(flag=>!['--bind','--conflict'].includes(flag))))){
- throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--feat|--replace|--wizard|--entry|--bind|--conflict] [--large-type] [--lost for --entry, --replace, --feat or --wizard]');
+ throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--artificer|--feat|--replace|--wizard|--entry|--bind|--conflict] [--large-type] [--lost for --artificer, --entry, --replace, --feat or --wizard]');
 }
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
@@ -38,7 +39,9 @@ const userId='qa-level-owner';
 store.access.apply({action:'bootstrap-owner',userId,displayName:'Тест',campaignId:store.read().context.campaignId,characterId:store.read().context.characterId});
 const view=store.forUser(userId,'qa-class-footer',{write:true});
 const feat=flags.includes('--feat');
-if(feat)store.catalog.importEntries({schemaVersion:1,entries:reviewedFeatReferences()},{apply:true,withBundledLinks:true});
+const artificer=flags.includes('--artificer');
+if(artificer)prepareArtificer();
+if(feat||artificer)store.catalog.importEntries({schemaVersion:1,entries:reviewedFeatReferences()},{apply:true,withBundledLinks:true});
 const replacement=replacing||feat?prepareRanger(feat?3:4):null;
 const sessions={authenticate:()=>userId,check:()=>userId,login:()=>{throw Error('no login')},logout:()=>{}};
 const server=createApp(store,{classAdvancement:true,individualWrites:true,publicOrigin:'https://fixture.invalid',sessions});
@@ -69,8 +72,9 @@ try{
  const host=l('#class-advancement-host');
  await l('#advance-class').tap();await host.waitFor();await host.getByRole('radio',{name:advancementCase?.card??/Воин/}).waitFor();await frame(page);
  const before=view.read();
- assert.equal(before.characterSheet.level,replacing?10:feat?9:4);
- if(feat)await verifyFeat(page,host,before);
+ assert.equal(before.characterSheet.level,replacing?10:(feat||artificer)?9:4);
+ if(artificer)await verifyArtificer(page,host,before);
+ else if(feat)await verifyFeat(page,host,before);
  else if(replacing)await verifyReplacement(page,host,before,replacement);
  else if(singleWizard)await verifyWizard(page,host,before);
  else if(flags.includes('--entry'))await verifyEntry(page,host,before);
@@ -94,6 +98,16 @@ async function finishAdvancement(page,host,before){
   console.log('Lost receipt: exact replay without a second write');
  }else await page.locator('dialog[open]').waitFor({state:'hidden'});
  await ready(page);
+}
+
+function prepareArtificer(){
+ const characterId=view.read().context.characterId;
+ const command=fields=>({mutationId:randomUUID(),expectedRevision:view.read().revision,characterId,...fields});
+ view.saveCharacterSheet(command({sheet:{ruleset:'5e-2014',ancestry:'',className:'Изобретатель / Волшебник',subclass:'',level:9,counters:[]}}));
+ view.confirmMulticlass(command({version:1,firstClassId:'artificer',classes:[{classId:'artificer',level:3},{classId:'wizard',level:6}]}));
+ for(const classKey of ['profile-artificer','profile-wizard']){
+  view.saveMulticlassSpellSource(command({version:1,catalogId:'srd51:2014:spell:detect-magic',classKey,state:'prepared',sourceKey:null}));
+ }
 }
 
 function prepareRanger(level){
@@ -136,6 +150,65 @@ async function verifyReviewWarning(page,host,before){
   assert.equal(view.read().revision,before.revision);
   await review.uncheck();
  }
+}
+
+async function verifyArtificer(page,host,before){
+ await host.getByRole('radio',{name:/Изобретатель · Текущий класс/}).locator('..').tap();
+ assert.equal(before.spellbook.length,1);
+ assert.equal(before.multiclassProfile.spellSources.length,2);
+ const next=host.getByRole('button',{name:'Далее →'});
+ const back=host.getByRole('button',{name:'Назад',exact:true});
+ const choice=host.getByRole('combobox',{name:'Что получить'});
+ const apply=host.getByRole('button',{name:'Подтвердить повышение'});
+ const preview=async()=>{
+  await host.getByRole('checkbox',{name:/Остальные классовые/}).check();
+  await host.getByRole('button',{name:'Проверить повышение'}).tap();
+  await apply.waitFor();
+  assert.equal(view.read().revision,before.revision);
+  return host.innerText();
+ };
+ await next.tap();await host.getByText('Хиты за новую ступень').waitFor();
+ await next.tap();await host.getByText('Подготовка заклинаний по классам').waitFor();
+ await next.tap();
+ await choice.selectOption('feat');
+ await host.getByRole('combobox',{name:'Черта',exact:true}).selectOption('legacy:2014:mechanic:feat-grappler');
+ const featPreview=await preview();
+ assert.match(featPreview,/Черта: Борец[\s\S]*Сила 13 или выше. У героя 8/);
+ await back.tap();
+ await choice.selectOption('abilities');
+ const intellect=host.getByRole('spinbutton',{name:'Интеллект'});
+ await intellect.fill('2');
+ for(const [width,height] of [[820,1180],[1180,820],[1180,440],[700,350],[390,460],[820,1180]]){
+  await page.setViewportSize({width,height});await frame(page);
+  assert.equal(await intellect.inputValue(),'2');
+  assert.ok(await intellect.evaluate(hit),'INT focus at '+width+'×'+height);
+ }
+ const intPreview=await preview();
+ assert.doesNotMatch(intPreview,/Борец|Сила 13/);
+ assert.ok(intPreview.includes('Изобретатель · предел: 2 → 4'));
+ assert.ok(intPreview.includes('Волшебник · предел: 7 → 8'));
+ await back.tap();
+ assert.equal(await intellect.inputValue(),'2');
+ await intellect.fill('0');
+ await host.getByRole('spinbutton',{name:'Телосложение'}).fill('2');
+ const conPreview=await preview();
+ assert.ok(conPreview.includes('Максимум хитов: 30 → 47. Текущие: 12.'));
+ assert.ok(conPreview.includes('Изобретатель · предел: 2 → 3'));
+ assert.ok(conPreview.includes('Волшебник · предел: 7.'));
+ assert.doesNotMatch(conPreview,/Борец|Интеллект: 14/);
+ await apply.tap();
+ await finishAdvancement(page,host,before);
+ await page.reload();await ready(page);
+ const after=view.read();
+ assert.equal(after.revision,before.revision+1);
+ assert.equal(after.characterSheet.level,10);
+ assert.deepEqual(after.multiclassProfile.classes.map(c=>[c.classId,c.level]),[['artificer',4],['wizard',6]]);
+ assert.deepEqual(after.characterStats.abilities,{...before.characterStats.abilities,con:16});
+ assert.deepEqual(after.classFeats,before.classFeats);
+ assert.deepEqual(after.spellbook,before.spellbook);
+ assert.deepEqual(after.multiclassProfile.spellSources,before.multiclassProfile.spellSources);
+ assert.equal(after.state.hp,12);assert.equal(after.state.maxHp,47);
+ console.log(mode||'normal','artificer 3 → 4, wizard 6 retained, feat → INT → CON, 12/47');
 }
 
 async function verifyFeat(page,host,before){
