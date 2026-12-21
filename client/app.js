@@ -1860,7 +1860,7 @@ function revealWorkspaceDialogTrigger(target,workspaceAction){
   return;
  }
  if(target.dataset?.playCharges||target.id==='play-summon-stat-block'){
-  revealPlayReadingFocus(target);
+  revealReadingFocus(target);
   return;
  }
  if(target.id==='rest'||target.dataset?.playRead||target.dataset?.playCast)revealAboveWorkspaceDock(target);
@@ -2079,9 +2079,10 @@ function revealAboveWorkspaceDock(target,stickyBottom=0){
  if(shift>0&&bounds.height+2*focusMargin<=bottom-Math.max(top,stickyBottom))window.scrollBy({top:shift,behavior:'instant'});
 }
 const inventoryChargeSelector='#inventory-page :is([data-inventory-charges],.inventory-search button)';
+const actorControlSelector='#workspace-hero-link, #workspace-health, #workspace-wallet';
 const magicTrackerSelector='#magic-slot-balances .resource-dots :is(button, .tracker-empty)';
 function revealWorkspaceResource(target){
- if(page==='play'&&target?.id==='play-summon-stat-block')return revealPlayReadingFocus(target);
+ if(page==='play'&&target?.id==='play-summon-stat-block')return revealReadingFocus(target);
  if(page==='inventory'&&target?.matches?.(inventoryChargeSelector)&&document.activeElement===target){
   const {top}=workspaceVerticalBounds(window.visualViewport);
   const gap=target.getBoundingClientRect().top-top-4;
@@ -2107,9 +2108,9 @@ function revealQuickControl(control){
  revealAboveWorkspaceDock(control);
 }
 function revealConsumablesFocus(target){
- if(target?.matches?.(consumablesFocusSelector))revealPlayReadingFocus(target);
+ if(target?.matches?.(consumablesFocusSelector))revealReadingFocus(target);
 }
-function revealPlayReadingFocus(target){
+function revealReadingFocus(target){
  if(target!==document.activeElement)return;
  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
  const bounds=target.getBoundingClientRect();
@@ -2133,7 +2134,7 @@ function revealCharacterTabsAtTop(){
   if(document.activeElement?.matches?.('.hero-toolbar button'))return;
   // A resize can put the focused status control under the dock. Revealing the
   // section row instead would scroll the same control above the viewport.
-  if(document.activeElement?.matches?.('#workspace-hero-link, #workspace-health, #workspace-wallet')){
+  if(document.activeElement?.matches?.(actorControlSelector)){
    revealAboveWorkspaceDock(document.activeElement);
    return;
   }
@@ -2958,7 +2959,7 @@ const workspaceNavButtons=':is(.sidebar nav, .bottomnav) button';
 let workspaceResizeFocus=null;
 function rememberPlayControlVisibility(){
  const focus=workspaceResizeFocus;
- if(!(focus?.cast||focus?.resource)||focus.target!==document.activeElement||!focus.target.getClientRects().length)return;
+ if(!(focus?.cast||focus?.resource||focus?.actor)||focus.target!==document.activeElement||!focus.target.getClientRects().length)return;
  // Ignore scroll anchoring during a resize. Keep the last intentional reading position.
  if(focus.view&&(focus.view.width!==window.innerWidth||focus.view.height!==window.innerHeight))return;
  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
@@ -2971,12 +2972,13 @@ function rememberWorkspaceResizeFocus(event){
  const resourceControl=event.target.closest?.(inventoryChargeSelector)||event.target.closest?.(magicTrackerSelector)||
   event.target.closest?.('#play-summon-stat-block, #play-resource-toggle, #quick-filter-exhausted, #rest, #quick-tools-toggle, #quick-resource-list button, [data-play-turn-counter]');
  const castChoice=event.target.closest?.('[data-play-cast-select], [data-play-cast-level]');
- const target=resourceControl||castChoice||event.target.closest?.(workspaceNavButtons);
+ const actor=event.target.closest?.(actorControlSelector);
+ const target=resourceControl||castChoice||actor||event.target.closest?.(workspaceNavButtons);
  workspaceResizeFocus=target?{
-  target, resource:Boolean(resourceControl), cast:Boolean(castChoice), current:target.getAttribute('aria-current')==='page',
+  target, actor:Boolean(actor), resource:Boolean(resourceControl), cast:Boolean(castChoice), current:target.getAttribute('aria-current')==='page',
   route:routeVersion, context:SkazStorage.contextKey(),
  }:null;
- if(castChoice||resourceControl)rememberPlayControlVisibility();
+ if(castChoice||resourceControl||actor)rememberPlayControlVisibility();
 }
 function clearWorkspaceResizeFocus(event){
  // A breakpoint can blur a hidden button without providing another focus target.
@@ -3020,13 +3022,17 @@ function restoreWorkspaceResizeFocus(){
   return;
  }
  if(target.getClientRects().length){
-  if(resource&&(page==='play'||page==='inventory'||page==='spells')&&document.activeElement===target){
-   if(focus.view?.visible)revealWorkspaceResource(target);
+  if((focus.actor||resource&&(page==='play'||page==='inventory'||page==='spells'))&&document.activeElement===target){
+   if(focus.view?.visible){
+    if(focus.actor)revealReadingFocus(target);
+    else revealWorkspaceResource(target);
+   }
    focus.view=null;
    rememberPlayControlVisibility();
   }
   return;
  }
+ if(focus.actor)return;
  if(resource){
   if(focus.view?.visible===false){workspaceResizeFocus=null;return;}
   const list=$('#quick-resource-list');

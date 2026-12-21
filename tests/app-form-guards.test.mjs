@@ -481,6 +481,35 @@ test('short sheet entry moves only a clipped title focus into the command row',(
  assert.deepEqual(JSON.parse(result),[true,'nearest']);
 });
 
+test('shared actor strip follows focus on rotation outside the sheet without overriding manual scroll',()=>{
+ const h=harness();
+ const result=h.run(`(()=>{
+  page='map';
+  let top=40;
+  const moves=[];
+  getComputedStyle=()=>({position:'static'});
+  workspaceVerticalBounds=()=>({top:0,bottom:144});
+  window.scrollBy=options=>{moves.push(options.top);top-=options.top};
+  for(const id of ['workspace-hero-link','workspace-health','workspace-wallet']){
+   top=40;
+   const target={id,isConnected:true,
+    getAttribute:()=>null,getClientRects:()=>[{}],
+    closest:s=>s===actorControlSelector?target:null,
+    getBoundingClientRect:()=>({top,bottom:top+79,height:79})};
+   document.activeElement=target;
+   rememberWorkspaceResizeFocus({target});
+   top=135;
+   restoreWorkspaceResizeFocus();
+   top=-200;
+   rememberPlayControlVisibility();
+   top=160;
+   restoreWorkspaceResizeFocus();
+  }
+  return JSON.stringify(moves);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[74,74,74]);
+});
+
 test('short landscape prioritizes a focused status control over section shortcuts',()=>{
  const h=harness({hash:'#hero',matchMedia:()=>({matches:true,addEventListener(){}})});
  const result=h.run(`
