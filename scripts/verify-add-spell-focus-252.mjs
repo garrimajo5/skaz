@@ -19,12 +19,27 @@ const hit=el=>{
 const ready=page=>page.locator('#sync-status[data-state=ready]').waitFor();
 try{
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
- const page=await browser.newPage({viewport:{width:820,height:1180},hasTouch:true});
+ const page=await browser.newPage({viewport:{width:1512,height:982},hasTouch:true});
  page.setDefaultTimeout(5000);
  const l=sel=>page.locator(sel);
  const go=dest=>l(':is(.sidebar nav,.bottomnav) button[data-page='+dest+']:visible').first().tap();
  await page.goto(origin+'/#play');await ready(page);
  await l('#play-battle-toggle').tap();await l('#play-next-round').tap();
+ const slot=l('#quick-resource-list [data-resource-key]').filter({hasText:'Ячейки 1 круга'});
+ const change=origin+'/api/resources/change';
+ await Promise.all([page.waitForResponse(change),slot.locator('button').first().tap()]);await ready(page);
+ assert.equal(store.read().state.slots[1],3);
+ await Promise.all([page.waitForResponse(change),l('#toast.show #undo').tap()]);await ready(page);
+ assert.equal(store.read().state.slots[1],4);
+ await go('map');await l('#workspace-health').tap();await l('#hp-value').fill('7');
+ await page.setViewportSize({width:700,height:212});await frame(page);
+ await Promise.all([page.waitForResponse(change),l('#hp-value').press('Enter')]);await ready(page);await frame(page);
+ assert.equal(store.read().state.hp,33);
+ assert.ok(await l('#workspace-health').evaluate(hit));
+ assert.ok(await l('#workspace-health').evaluate(n=>{
+  const r=n.getBoundingClientRect();
+  return r.top>=0&&r.bottom<=document.querySelector('.bottomnav').getBoundingClientRect().top+1;
+ }));
  await go('spells');
  const add=l('#book-add-spell'),search=l('#play-search-query');
  const silence=l('[data-personal-spell]').filter({hasText:'Тишина'});
@@ -55,8 +70,8 @@ try{
  await go('spells');await l('[data-personal-spell]').first().waitFor();
  await silence.waitFor();
  assert.equal(await silence.count(),1);
- assert.equal(store.read().state.hp,40);
- console.log(mode||'normal','cancel/save focus OK, round 2 ended, Тишина ×1, HP 40');
+ assert.equal(store.read().state.hp,33);assert.equal(store.read().state.slots[1],4);
+ console.log(mode||'normal','cancel/save focus OK, round 2 ended, Тишина ×1, HP 33 slots 4');
 }finally{
  await browser.close();
  if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}

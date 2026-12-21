@@ -1862,7 +1862,7 @@ function revealWorkspaceDialogTrigger(target,workspaceAction){
   revealBelowHeroToolbar(target);
   return;
  }
- if(target.dataset?.playCharges||target.id==='play-summon-stat-block'||target.id==='book-add-spell'){
+ if(target.matches?.(actorControlSelector)||target.dataset?.playCharges||target.id==='play-summon-stat-block'||target.id==='book-add-spell'){
   revealReadingFocus(target);
   return;
  }
