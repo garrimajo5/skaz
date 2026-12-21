@@ -8,7 +8,10 @@ const [pkg,dir,mode='']=process.argv.slice(2);
 if(!pkg||!dir||mode&&mode!=='--large-type')throw new Error('Usage: node scripts/verify-charge-return-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
-const fixture=createQuickAccessFixture({chargedItem:true});
+const extraItems=['adamantine-armor','amulet-of-health','animated-shield','armor-of-invulnerability',
+ 'arrow-catching-shield','bag-of-holding','belt-of-dwarvenkind','belt-of-fire-giant-strength',
+ 'belt-of-frost-giant-strength'].map(id=>'srd51:2014:item:'+id);
+const fixture=createQuickAccessFixture({chargedItem:true,extraItems});
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
 try{
@@ -83,8 +86,8 @@ try{
  assert.ok(await focused(page.locator('#inventory-reset')));
  assert.equal(await search.inputValue(),'зелье');
  await page.locator('#inventory-reset').click();await edit.waitFor();await goPlay();
- // Read-only, synthetic second page. Never send the padded entries to the server.
- await page.route('**/api/inventory',async route=>{
+ // Only pad GET responses. All commands still address the real fixture wand.
+ const padInventory=async route=>{
   const response=await route.fetch(),json=await response.json();
   const potion=json.entries.find(item=>item.catalogId.endsWith(':potion-of-healing'));
   for(let i=0;i<10;i++){
@@ -94,12 +97,14 @@ try{
    json.entries.push(item);
   }
   await route.fulfill({response,json});
- },{times:1});
+ };
+ await page.route('**/api/inventory',padInventory,{times:1});
  await action.click();await amount.waitFor();
  await page.locator('#inventory-next').waitFor({state:'visible'});
  assert.equal(await edit.count(),0);
  await page.keyboard.press('Escape');await check('second page');
  assert.ok(await page.locator('#inventory-prev').isEnabled());
+ await page.locator('#inventory-prev').click();
  await goPlay();
  const getWand=async()=> (await (await fetch(origin+'/api/inventory')).json()).entries.find(x=>x.catalogId.endsWith(':wand-of-secrets'));
  const operation=page.locator('#charges-operation');
@@ -137,6 +142,17 @@ try{
  assert.ok(await focused(reset));assert.equal(await search.inputValue(),'зелье');
  assert.equal(await balance(),2);assert.equal(await edit.count(),0);
  await reset.click();await edit.waitFor();await goPlay();
+ await send('spend',1);
+ await page.locator('#inventory-next').click();
+ await edit.waitFor({state:'hidden'});
+ await reset.focus();await page.keyboard.press('Tab');
+ assert.ok(await undo.isVisible());assert.ok(!await focused(undo),'pagination is not a filter');
+ const undoPage=page.waitForResponse(endpoint);
+ await undo.tap();assert.ok((await undoPage).ok());
+ await page.locator('#sync-status[data-state=ready]').waitFor();
+ assert.equal(await balance(),2);
+ await page.locator('#inventory-prev').click();
+ await goPlay();
  await send('spend',1);
  await page.reload();await edit.waitFor();
  assert.equal(await balance(),1);
