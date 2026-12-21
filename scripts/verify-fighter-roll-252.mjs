@@ -580,7 +580,20 @@ async function verifyEntry(page,host,before){
  assert.ok(await handle.evaluate(hit),'method lost focus');
  const maximum=host.getByRole('spinbutton',{name:'Новый максимум'});
  assert.equal(await maximum.inputValue(),'30');
+ const previousSize=page.viewportSize();
+ await page.setViewportSize(mode?{width:700,height:320}:{width:390,height:360});
+ await maximum.fill('1000');
+ await next.tap();await frame(page);
+ const error=host.locator('#advancement-hit-points-problem');
+ assert.match(await error.innerText(),/от 12 до 999/);
+ assert.ok(await maximum.evaluate(hit),'maximum lost focus');
+ assert.ok(await error.evaluate(el=>{
+  const r=el.getBoundingClientRect();
+  return [r.top+1,r.bottom-1].every(y=>el.contains(document.elementFromPoint(r.left+5,y)));
+ }),'maximum error clipped');
  await maximum.fill('40');
+ assert.ok(await error.isHidden());
+ await page.setViewportSize(previousSize);await frame(page);
  await method.selectOption('roll');
  assert.equal(await result.inputValue(),'6');
  await method.selectOption('manual');

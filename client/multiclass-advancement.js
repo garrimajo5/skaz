@@ -691,10 +691,10 @@ const SkazMulticlassAdvancement=(()=>{
     ['manual','Вручную']
    ],draft.hpKind,value=>{draft.hpKind=value;showHitPointMethod();});
    const valueField=el(fields,'div');
+   const hpProblem=el(hp,'div');
    const hpHelp=el(hp,'p');
    hpHelp.id='advancement-hit-points-help';
    hpHelp.setAttribute('role','status');
-   const hpProblem=el(hp,'p');
    hpProblem.id='advancement-hit-points-problem';
    hpProblem.className='advancement-action-error';
    hpProblem.setAttribute('role','alert');
@@ -766,7 +766,8 @@ const SkazMulticlassAdvancement=(()=>{
      hpInput.setAttribute('aria-invalid','true');
      hpInput.setAttribute('aria-describedby',hpProblem.id);
      hpInput.focus({preventScroll:true});
-     hpInput.scrollIntoView?.({block:'center',inline:'nearest',behavior:'instant'});
+     hpProblem.scrollIntoView?.({block:'center',inline:'nearest',behavior:'instant'});
+     hpInput.scrollIntoView?.({block:'nearest',inline:'nearest',behavior:'instant'});
      return;
     }
     report('');
@@ -1070,7 +1071,7 @@ const SkazMulticlassAdvancement=(()=>{
     if(!Number.isInteger(point)||point<1||point>maximum)throw Error('Введи целый результат броска от 1 до '+maximum+'.');
     return {kind:'roll',value:point};
    }
-   if(!Number.isInteger(point)||point<1||point>maximumHitPoints)throw Error('Укажи корректное значение хитов.');
+   if(!Number.isInteger(point)||point<1||point>maximumHitPoints)throw Error('Введи целое число от '+minimumHitPoints()+' до '+maximumHitPoints+'.');
    if(point<minimumHitPoints())throw Error('Максимум не может быть меньше текущих хитов ('+current.multiclass.hp+').');
    return {kind:'manual',maximum:point};
   }

@@ -710,6 +710,15 @@ test('manual hit point maximum keeps current hits and focuses the invalid field 
  assert.equal(q.root.ownerDocument.activeElement,maximum);
  const problem=walk(q.root).find(node=>node.id==='advancement-hit-points-problem');
  assert.match(problem.textContent,/меньше текущих хитов \(42\)/);
+ for(const raw of ['','0','42.5','1000']){
+  maximum.value=raw;maximum.emit('input');
+  assert.equal(problem.hidden,true);
+  assert.equal(maximum.getAttribute('aria-describedby'),'advancement-hit-points-help');
+  q.button('Далее →').onclick();
+  assert.equal(maximum.getAttribute('aria-describedby'),problem.id);
+  assert.equal(q.root.ownerDocument.activeElement,maximum);
+  assert.match(problem.textContent,/от 42 до 999/);
+ }
  assert.equal(problem.hidden,false);
  assert.equal(writes.length,0);
  maximum.value='42';maximum.emit('input');
