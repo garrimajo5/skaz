@@ -1093,7 +1093,8 @@ body[data-theme="polar"] .play-effects {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-    block-size: 2lh;
+    line-height: 1.5;
+    block-size: 3em;
   }
   .play-hero-band > .play-gold {
     flex: 0 1 auto;
