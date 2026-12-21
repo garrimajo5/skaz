@@ -43,7 +43,7 @@ const SkazMulticlassAdvancement=(()=>{
   for(const line of SkazClassAdvancement.featChargeSummaries(reference.chargeRules))el(parent,'p',line).className='small';
   const knowledge=SkazClassAdvancement.runeKnowledgeSummary(reference.runeKnowledgeMaximum);
   if(knowledge)el(parent,'p',knowledge).className='small';
-  if(reference.requirement)el(parent,'p',reference.requirement);
+  if(SkazClassAdvancement.separateFeatRequirement(reference.requirement,reference.warnings))el(parent,'p',reference.requirement);
   let needsReview=false;
   for(const {code,message} of reference.warnings??[]){
    const text=typeof message==='string'?message:Object.hasOwn(featCounterWarning,code)?featCounterWarning[code]:null;

@@ -179,8 +179,14 @@ el('p','Подтверждается прежний покровитель Ис�
   if(maximum===null)return 'Укажи общий уровень, чтобы рассчитать число известных рун.';
   return '';
  }
+ function separateFeatRequirement(requirement,warnings=[]){
+  return typeof requirement==='string'&&requirement&&!warnings.some(warning=>{
+   const text=typeof warning==='string'?warning:warning?.message;
+   return typeof text==='string'&&text.startsWith(requirement);
+  });
+ }
  function renderFeatNotices(parent,{requirement,warnings=[],runeKnowledgeMaximum}){
-  if(typeof requirement==='string'&&requirement)el('p',requirement,parent).className='notice';
+  if(separateFeatRequirement(requirement,warnings))el('p',requirement,parent).className='notice';
   const knowledge=runeKnowledgeSummary(runeKnowledgeMaximum);
   if(knowledge)el('p',knowledge,parent).className='small';
   for(const warning of warnings)el('p',warning,parent).className='notice';
@@ -1089,5 +1095,5 @@ el('p','Подтверждается прежний покровитель Ис�
   destroy(){closed=true;epoch++;pending=null;writeUnconfirmed=false;root.replaceChildren();}
  };
  }
- return {mount,createSpellResults,refreshNamedOptions,classMismatchNotice,setButtonWaiting,refreshFeatOptions,featChargeSummaries,featRecoveryLabel,runeKnowledgeSummary};
+ return {mount,separateFeatRequirement,createSpellResults,refreshNamedOptions,classMismatchNotice,setButtonWaiting,refreshFeatOptions,featChargeSummaries,featRecoveryLabel,runeKnowledgeSummary};
 })();

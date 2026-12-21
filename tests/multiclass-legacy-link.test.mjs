@@ -1516,9 +1516,9 @@ test('multiclass ASI offers checked feats and the existing profile reports the c
  assert.deepEqual(Array.from(choice.featOptions,row=>row.id).sort(),featPack.entries.map(row=>row.id).sort());
  const option=choice.featOptions.find(row=>row.id===grappler);
  assert.ok(option?.name.ru);
- assert.deepEqual(structuredClone(option.warnings),[
-  {code:'feat-ability-prerequisite',abilities:['str'],minimum:13},
- ]);
+ const lowStrength={code:'feat-ability-prerequisite',abilities:['str'],minimum:13,
+  message:'Требование: Сила 13 или выше. У героя '+start.characterStats.abilities.str+'. Выбор доступен.'};
+ assert.deepEqual(structuredClone(option.warnings),[lowStrength]);
  assert.equal(view.read().revision,start.revision);
  const request=JSON.stringify(raiseRequest(view,{choice:{kind:'feat',feat:{catalogId:grappler,agreedWithGm:true}}}));
  const saved=await transport.sendMulticlass(request,'raise');
@@ -1531,7 +1531,7 @@ test('multiclass ASI offers checked feats and the existing profile reports the c
  const next=await plan('wizard-class');
  assert.ok(next.featChoice);
  assert.deepEqual(structuredClone(next.featOptions.find(row=>row.id===grappler).warnings),[
-  {code:'feat-ability-prerequisite',abilities:['str'],minimum:13},{code:'feat-already-recorded'},
+  lowStrength,{code:'feat-already-recorded',message:'Эта черта уже записана. Обычно её берут один раз. Проверь, согласовано ли взять её повторно.'},
  ]);
  const file=view.exportActive('with-multiclass');
  assert.equal(file.classGraph.feats.length,1);

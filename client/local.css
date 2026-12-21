@@ -614,6 +614,7 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
  display:grid;align-content:start;gap:6px;overflow-wrap:anywhere;line-height:1.4;
 }
 #class-advancement-host .advancement-feat-details > p{margin:0;line-height:inherit}
+#class-advancement-host .advancement-feat-details > .notice{padding:5px 8px;color:var(--text)}
 @media(min-height:850px){
  #class-advancement-host .advancement-feat-details{min-block-size:calc(4.2em + 12px)}
 }

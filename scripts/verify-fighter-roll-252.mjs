@@ -172,7 +172,8 @@ async function verifyFeat(page,host,before){
  assert.ok(before.characterStats.abilities.str<13);
  const review=await host.innerText();
  assert.match(review,/Черта: Борец[\s\S]*Сила 13/);
- assert.ok(review.includes('Требования черты нужно сверить. Выбор доступен.'));
+ assert.equal(review.split('Сила 13').length,2);
+ assert.ok(review.includes('Требование: Сила 13 или выше. У героя '+before.characterStats.abilities.str+'. Выбор доступен.'));
  assert.equal(view.read().revision,before.revision);
  await apply.tap();
  await finishAdvancement(page,host,before);

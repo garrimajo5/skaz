@@ -593,13 +593,15 @@ function projectFeatOptions(current, lookup, characterLevelAfter) {
   });
 }
 
-function formatFeatWarning(id,warning) {
+function formatFeatWarning(id,warning,scores,requirement) {
   const adeptWarning=describeHighSorceryAdeptWarning(warning);
   if(adeptWarning)return adeptWarning;
   const {code,minimum}=warning;
   if(code==='feat-ability-prerequisite'){
     const {label}=abilityPrerequisites.get(id);
-    return 'Для этой черты обычно нужна характеристика '+label+' '+minimum+'. Значение персонажа ниже.';
+    const actual=warning.abilities.map(ability=>scores[ability]).join(' и ');
+    const condition=requirement||('Для черты требуется '+label+' '+minimum+'.');
+    return condition+' У героя '+actual+'. Выбор доступен.';
   }
   if(code==='feat-counter-sheet-limit')return 'Лимит листа — 20 счётчиков. Остатки можно учитывать вручную.';
   if(code==='feat-counter-unknown-maximum')return 'Максимум не рассчитан. Запасы черты можно учитывать вручную.';
@@ -610,14 +612,13 @@ function formatFeatWarning(id,warning) {
 
 export function advancementFeatOptions(current,lookup,characterLevelAfter) {
   return projectFeatOptions(current,lookup,characterLevelAfter).map(({warnings,...entry})=>
-    ({...entry,warnings:warnings.map(warning=>formatFeatWarning(entry.id,warning))}));
+    ({...entry,warnings:warnings.map(warning=>formatFeatWarning(entry.id,warning,current.characterStats?.abilities,entry.requirement))}));
 }
 
 export function multiclassFeatOptions(current,lookup,characterLevelAfter) {
   return projectFeatOptions(current,lookup,characterLevelAfter).map(({id,name,requirement,warnings,chargeRules,runeKnowledgeMaximum})=>
-    ({id,name,warnings:warnings.map(warning=>{
-        const message=describeHighSorceryAdeptWarning(warning);
-        return message?{...warning,message}:warning;
-      }),...(requirement?{requirement}:{}),...(chargeRules?{chargeRules}:{}),
+    ({id,name,warnings:warnings.map(warning=>({
+        ...warning,message:formatFeatWarning(id,warning,current.characterStats?.abilities,requirement),
+      })),...(requirement?{requirement}:{}),...(chargeRules?{chargeRules}:{}),
       ...(runeKnowledgeMaximum!==undefined?{runeKnowledgeMaximum}:{})}));
 }
