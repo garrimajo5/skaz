@@ -5,12 +5,15 @@ import {mkdirSync,writeFileSync,readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
 const [playwright,output,mode,...extra]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['--observe','--large-type','--search'].includes(mode))||extra.length){
- throw new Error('Usage: node scripts/verify-catalog-book-recovery-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--observe|--large-type|--search]');
+if(!playwright||!output||(mode&&!['--observe','--large-type','--search','--contrast','--contrast-large'].includes(mode))||extra.length){
+ throw new Error('Usage: node scripts/verify-catalog-book-recovery-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--observe|--large-type|--search|--contrast|--contrast-large]');
 }
 const repo=fileURLToPath(new URL('../',import.meta.url));
 const verify=mode!=='--observe';
-const largeType=mode==='--large-type';
+const contrastLarge=mode==='--contrast-large';
+const contrast=mode==='--contrast'||contrastLarge;
+const {ratio,composite}=createRequire(import.meta.url)('./theme-contrast.js');
+const largeType=mode==='--large-type'||contrastLarge;
 const searchRecovery=mode==='--search';
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const get=path=>import(pathToFileURL(join(repo,path)).href);
@@ -20,6 +23,78 @@ const {createArtLibrary}=await get('server/art-library.mjs');
 const artLibrary=createArtLibrary(JSON.parse(readFileSync(join(repo,'catalog/art-manifest.json'))),{base:repo});
 const origin='http://127.0.0.1:4337';
 const isResource=r=>r.request().method()==='POST'&&r.url().endsWith('/api/resources/change');
+
+// Sample only pixels where removing the glyphs changes the rendered image.
+// The CSS foreground (not anti-aliased edges) is compared with the exposed backdrop.
+async function textContrast(locator,label,prefix){
+ await locator.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
+ const color=await locator.evaluate(async el=>{
+  await document.fonts.ready;
+  for(let n=el;n;n=n.parentElement){
+   const style=getComputedStyle(n);
+   if(style.opacity!=='1'||style.filter!=='none'||style.mixBlendMode!=='normal'){
+    throw Error('Review text compositing manually: '+n.tagName);
+   }
+  }
+  const ctx=document.createElement('canvas').getContext('2d');
+  ctx.fillStyle=getComputedStyle(el).webkitTextFillColor;
+  ctx.fillRect(0,0,1,1);
+  return [...ctx.getImageData(0,0,1,1).data];
+ });
+ const shot={scale:'css',animations:'disabled'};
+ const shown=await locator.screenshot({...shot,path:join(output,prefix+'-'+label+'.png')});
+ const hidden=await locator.screenshot({...shot,style:'[data-catalog-book],.catalog-home-group p{-webkit-text-fill-color:transparent!important}'});
+ const samples=await locator.evaluate(async(el,pngs)=>{
+  const [ink,back]=await Promise.all(pngs.map(async data=>{
+   const image=await createImageBitmap(new Blob([Uint8Array.from(atob(data),c=>c.charCodeAt(0))],{type:'image/png'}));
+   const canvas=document.createElement('canvas');
+   canvas.width=image.width;canvas.height=image.height;
+   const ctx=canvas.getContext('2d');
+   ctx.drawImage(image,0,0);image.close();
+   return ctx.getImageData(0,0,canvas.width,canvas.height);
+  }));
+  if(ink.width!==back.width||ink.height!==back.height)throw Error('Label changed size');
+  const tones=new Set();
+  for(let i=0;i<ink.data.length;i+=4){
+   if([0,1,2].some(j=>ink.data[i+j]!==back.data[i+j]))tones.add(back.data.slice(i,i+3).join(','));
+  }
+  return [...tones].map(t=>t.split(',').map(Number));
+ },[shown,hidden].map(buffer=>buffer.toString('base64')));
+ assert.ok(samples.length,label+' visible pixels');
+ const foreground=[...color.slice(0,3),color[3]/255];
+ const min=Math.min(...samples.map(bg=>ratio(composite(foreground,bg),bg)));
+ assert.ok(min>=4.5,prefix+' '+label+' '+min);
+ return +min.toFixed(3);
+}
+
+async function addNewSpell(page,store,prefix,readings){
+ const query=page.locator('#catalog-search input[name=q]');
+ await page.locator('[data-catalog-kind="spell"]').press('Enter');
+ await query.fill('Луч холода');
+ await query.press('Enter');
+ const add=page.getByRole('button',{name:'В книгу заклинаний: Луч холода',exact:true});
+ await add.waitFor();
+ const id=await add.getAttribute('data-catalog-book-id');
+ const before=store.read();
+ readings.addContrast=await textContrast(add,'add',prefix);
+ await add.press('Enter');
+ await page.locator('#spellbook-save').press('Enter');
+ const edit=page.getByRole('button',{name:'Изменить отметку: Луч холода',exact:true});
+ await edit.waitFor();
+ await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+ assert.equal(await edit.getAttribute('data-catalog-book-id'),id);
+ assert.ok(await edit.evaluate(el=>{
+  const r=el.getBoundingClientRect();
+  return el===document.activeElement&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+ }),prefix+' focus after saving');
+ readings.savedContrast=await textContrast(edit,'saved',prefix);
+ assert.equal(store.read().revision,before.revision+1);
+ await edit.press('Enter');
+ assert.equal(await page.locator('#spellbook-status').inputValue(),'known');
+ await page.keyboard.press('Escape');
+ assert.equal(store.read().revision,before.revision+1);
+ assert.deepEqual(store.read().context,before.context);
+}
 
 async function state(page){
  return page.evaluate(()=>{
@@ -77,7 +152,7 @@ async function scenario(browser,{width,height,theme,reload,item=false}){
  const recoveries=[];
  try{
   await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
-  context=await browser.newContext({viewport:{width,height},hasTouch:!largeType&&width<1000,forcedColors:largeType?'active':'none'});
+  context=await browser.newContext({viewport:{width,height},hasTouch:!largeType&&width<1000,forcedColors:mode==='--large-type'?'active':'none'});
   const page=await context.newPage();
   page.setDefaultTimeout(7500);
   await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),theme);
@@ -100,9 +175,16 @@ async function scenario(browser,{width,height,theme,reload,item=false}){
   await tile.press('Enter');
   await page.locator('dialog[open] #catalog-detail-title').waitFor();
   await page.keyboard.press('Escape');
+  // A lazy thumbnail may still be missing when the reader closes on a short screen.
+  await tile.scrollIntoViewIfNeeded();
+  await page.locator('#catalog-results .catalog-tile').first().locator('.skaz-art-loaded img').waitFor();
   await page.evaluate(()=>{
    window.queueCard=document.querySelector('#catalog-results .catalog-tile');
    window.queueImage=window.queueCard.querySelector('img');
+   window.queueImageSource=window.queueImage.currentSrc;
+   window.queueImageReloaded=false;
+   window.queueImage.addEventListener('load',()=>{window.queueImageReloaded=true});
+   if(!window.queueImageSource||!window.queueImage.naturalWidth)throw Error('Missing initial thumbnail');
   });
   const first=new Promise(resolve=>{finishFirst=resolve;});
   const second=new Promise(resolve=>{finishSecond=resolve;});
@@ -132,8 +214,20 @@ async function scenario(browser,{width,height,theme,reload,item=false}){
   assert.equal(store.read().state.hp,37);
   assert.equal(store.read().revision,initial.revision+1);
   const lost=await state(page);
+  const book=page.locator('#catalog-results [data-catalog-book]').first();
+  const prefix=theme+'-'+width;
+  const readings={};
+  if(contrast){
+   assert.ok(lost.books>0);
+   readings.lockedContrast=await textContrast(book,'locked',prefix);
+   await book.press('Enter');
+   assert.equal(await page.locator('dialog[open]').count(),0);
+   assert.equal(store.read().revision,initial.revision+1);
+  }
   assert.equal(lost.sameCard,true);
   assert.equal(lost.sameImage,true);
+  assert.ok(await page.evaluate(()=>!window.queueImageReloaded&&window.queueImage.isConnected&&
+   window.queueImage.currentSrc===window.queueImageSource&&window.queueImage.naturalWidth>0),'Keep loaded art');
   assert.equal(lost.locked,true);
 
   const repeated=page.waitForRequest(r=>r.method()==='POST'&&r.url().endsWith('/api/resources/change'));
@@ -146,6 +240,10 @@ async function scenario(browser,{width,height,theme,reload,item=false}){
   await page.locator('#sync-status[data-status=resource-pending]').waitFor();
   await page.waitForFunction(()=>document.querySelector('#catalog-results')?.getAttribute('aria-busy')==='false');
   const retry=await state(page);
+  if(contrast){
+   const notice=page.locator('#catalog-results .catalog-home-group:last-child p').filter({hasText:'Книга появится'});
+   readings.noticeContrast=await textContrast(notice,'notice',prefix);
+  }
   await page.screenshot({path:join(output,String(width)+'-retry.png'),scale:'css'});
   let readTitle,focusAfter,searchState;
   if(searchRecovery){
@@ -182,6 +280,7 @@ async function scenario(browser,{width,height,theme,reload,item=false}){
    await page.waitForFunction(()=>document.querySelector('#catalog-results [data-catalog-book]')?.getAttribute('aria-disabled')!== 'true');
   }else await page.waitForFunction(()=>document.querySelector('#catalog-results')?.getAttribute('aria-busy')==='false');
   const complete=await state(page);
+  if(contrast)readings.readyContrast=await textContrast(book,'ready',prefix);
   if(searchRecovery)assert.deepEqual(await captureSearch(page),searchState);
   assert.equal(recoveries.length,2);
   assert.equal(recoveries[0],recoveries[1]);
@@ -195,7 +294,12 @@ async function scenario(browser,{width,height,theme,reload,item=false}){
    assert.equal(retry.locked,true);
    assert.equal(complete.locked,false);
   }
-  return {width,height,theme,reload,item,largeType,lost,retry,complete,readTitle,focusAfter,searchState,serverWrites:store.read().revision-initial.revision};
+  const serverWrites=store.read().revision-initial.revision;
+  if(contrast){
+   await addNewSpell(page,store,prefix,readings);
+   readings.spellWrites=store.read().revision-initial.revision-serverWrites;
+  }
+  return {width,height,theme,reload,item,largeType,...readings,lost,retry,complete,readTitle,focusAfter,searchState,serverWrites};
  }finally{
   finishFirst?.();finishSecond?.();
   await context?.close();
@@ -205,10 +309,12 @@ async function scenario(browser,{width,height,theme,reload,item=false}){
 }
 
 mkdirSync(output,{recursive:true});
-const browser=await chromium.launch({channel:'msedge',args:largeType?['--blink-settings=minimumFontSize=24']:[]});
+const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:contrastLarge?['--hide-scrollbars']:undefined,args:largeType?['--blink-settings=minimumFontSize=24']:[]});
 try{
  const results=[];
- const profiles=searchRecovery?[
+ const profiles=contrast?['polar','coal','atlas'].flatMap(theme=>
+  (contrastLarge?[[320,568],[568,320],[700,212]]:[[390,844],[820,1180],[1180,820],[1512,982]]).map(([width,height])=>({width,height,theme,reload:true}))
+ ):searchRecovery?[
   {width:1512,height:982,theme:'polar',reload:true},
   {width:820,height:1180,theme:'atlas',reload:true},
   {width:390,height:844,theme:'coal',reload:true},
