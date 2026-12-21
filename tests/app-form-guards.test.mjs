@@ -1325,6 +1325,33 @@ test('ending concentration restores the originating menu or the shared health co
  assert.deepEqual(JSON.parse(result),{calls:['end','tools','health'],open:true});
 });
 
+test('rotation follows a visible summon stat block trigger but respects scrolling away',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`(()=>{
+  page='play';
+  const calls=[];
+  window.innerHeight=212;
+  $('.bottomnav').getBoundingClientRect=()=>({top:144,height:68});
+  window.scrollBy=options=>calls.push(options.top);
+  getComputedStyle=()=>({position:'static'});
+  let top=40;
+  const target={id:'play-summon-stat-block',isConnected:true,
+   closest:selector=>selector.includes('#play-summon-stat-block')?target:null,
+   getAttribute:()=>null,getClientRects:()=>[{}],
+   getBoundingClientRect:()=>({top,bottom:top+44,height:44})};
+  document.activeElement=target;
+  rememberWorkspaceResizeFocus({target});
+  top=170;
+  restoreWorkspaceResizeFocus();
+  top=-100;
+  rememberPlayControlVisibility();
+  top=200;
+  restoreWorkspaceResizeFocus();
+  return JSON.stringify(calls);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[76]);
+});
+
 test('removing a consumable reveals only its replacement focus in the available workspace',()=>{
  const h=harness({hash:'#play'});
  const result=h.run(`(()=>{
