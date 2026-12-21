@@ -150,6 +150,11 @@ body[data-workspace-shell="shared"] .shell main {
   font: inherit;
   text-align: end;
 }
+.play-screen[data-play-summon-id] .play-actor-strip > .play-hero-band .play-hp-current + span {
+  display: inline-block;
+  white-space: pre;
+  min-inline-size: calc(var(--play-summon-digits) + 2ch);
+}
 .play-hp-summary progress { display: block; accent-color: var(--green); width: min(100%, 110px); height: 7px; }
 @media (forced-colors: none) {
   .play-hp-summary progress {
@@ -1237,8 +1242,14 @@ body[data-theme="polar"] .play-effects {
       minmax(0, var(--play-hero-effects-track, 1fr)) minmax(96px, max-content);
   }
   .play-hero-band .play-gold { justify-self: end; }
+  .play-screen[data-play-summon-id] .play-actor-strip > .play-hero-band {
+    --play-hero-hits-track: minmax(13.5%, max-content);
+  }
 }
 @media (min-width: 1320px) and (min-height: 900px) and (orientation: landscape) {
+  .play-screen[data-play-summon-id] .play-actor-strip > .play-hero-band {
+    --play-hero-hits-track: minmax(12.6%, max-content);
+  }
   .play-actor-tools {
     min-block-size: var(--play-workspace-lead);
     margin-block-start: calc(-1 * var(--play-content-start));
