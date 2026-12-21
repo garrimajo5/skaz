@@ -1887,20 +1887,20 @@ function restoreWorkspaceDialogFocus() {
   revealQuickControl(menu);
  }
 }
-function revealWorkspaceDialogTrigger(target,workspaceAction){
- if(target.dataset?.catalogEntry!==undefined){
-  const name=target.querySelector('strong')||target;
-  if(!workspaceControlVisible(name,{fully:true})){
-   // Show the start of the card, unless a tall illustration would hide its title.
-   const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
-   const card=target.getBoundingClientRect(),title=name.getBoundingClientRect();
-   const anchor=title.bottom-card.top<=bottom-top-12?card:title;
-   window.scrollBy({top:Math.floor(anchor.top-top-6),behavior:'instant'});
-  }
-  revealBelowFixedCrest(name);
-  scheduleWorkspaceNotice();
-  return;
+function revealCatalogTitle(target){
+ const name=target.querySelector('strong')||target;
+ if(!workspaceControlVisible(name,{fully:true})){
+  // Show the start of the card, unless a tall illustration would hide its title.
+  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
+  const card=target.getBoundingClientRect(),title=name.getBoundingClientRect();
+  const anchor=title.bottom-card.top<=bottom-top-12?card:title;
+  window.scrollBy({top:Math.floor(anchor.top-top-6),behavior:'instant'});
  }
+ revealBelowFixedCrest(name);
+ scheduleWorkspaceNotice();
+}
+function revealWorkspaceDialogTrigger(target,workspaceAction){
+ if(target.dataset?.catalogEntry!==undefined)return revealCatalogTitle(target);
  if(target.id==='edit-stats'){
   revealBelowHeroToolbar(target);
   return;
@@ -3315,6 +3315,14 @@ if(typeof ResizeObserver!=='undefined'){
 
 document.addEventListener('keydown',event=>{
  if(event.key==='Tab')undoTabFocus?.(event);
+ // Programmatic refocus after a late book response must preserve manual scroll.
+ if(event.key==='Tab'&&!event.defaultPrevented&&page==='library'&&!$('#dialog')?.open){
+  const route=routeVersion,previous=document.activeElement;
+  requestAnimationFrame(()=>{
+   const target=document.activeElement;
+   if(route===routeVersion&&target!==previous&&target?.matches?.('#catalog-results [data-catalog-entry]:focus-visible'))revealCatalogTitle(target);
+  });
+ }
  if(event.key==='Escape'&&!event.defaultPrevented&&!event.isComposing&&!$('#dialog')?.open){
   const quickMenu=event.target.closest?.('.quick-tools[open]');
   const menu=quickMenu||$('#session-menu');
