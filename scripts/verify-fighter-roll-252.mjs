@@ -125,6 +125,18 @@ async function verifySpellSearch(page,host,next){
  const second=cantrips.getByRole('searchbox');
  const first=book.getByRole('checkbox').first();
  const name=await first.getAttribute('aria-label');
+ for(const [width,height,paired] of [[1512,982,true],[1180,820,true],[820,1180,false],[390,688,false]]){
+  await page.setViewportSize({width,height});await frame(page);
+  const a=await book.boundingBox(),b=await cantrips.boundingBox();
+  if(paired){
+   assert.equal(a.y,b.y);assert.ok(a.x+a.width<=b.x);
+   if(width===1512&&!mode){
+    const button=await next.boundingBox();
+    assert.ok(button.y+button.height<=height);
+   }
+  }else assert.ok(a.y+a.height<=b.y);
+  assert.ok(await host.evaluate(el=>el.scrollWidth<=el.clientWidth));
+ }
  await verifySearchPositions(page,[[book,search],[cantrips,second]]);
  await page.setViewportSize({width:820,height:1180});
  await first.check();
