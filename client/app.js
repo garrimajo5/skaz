@@ -2065,7 +2065,7 @@ function revealAboveWorkspaceDock(target,stickyBottom=0){
 }
 const magicTrackerSelector='#magic-slot-balances .resource-dots :is(button, .tracker-empty)';
 function revealWorkspaceResource(target){
- if(page==='inventory'&&target?.matches?.('[data-inventory-charges]')&&document.activeElement===target){
+ if(page==='inventory'&&target?.matches?.('[data-inventory-charges],#inventory-reset')&&document.activeElement===target){
   revealAboveWorkspaceDock(target);
   revealBelowFixedCrest(target);
   return;

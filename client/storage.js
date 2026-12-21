@@ -1617,7 +1617,12 @@ const SkazStorage = (() => {
           const resource={kind:'charges',catalogId:item.catalogId,unit};
           const delta=chargeAction==='spend'?-amount:amount;
           const label=item.entry.name.ru+' № '+(unit+1)+' · заряды '+previous+' → '+next;
-          const chargeControl=()=>inventoryItemControl(document.getElementById('inventory-page'),item.catalogId,'charges');
+          const originalFilter=inventoryFilter;
+          const chargeControl=()=>{
+            const root=document.getElementById('inventory-page');
+            const control=inventoryItemControl(root,item.catalogId,'charges');
+            return control??(root&&root===focusReturn&&root===mountedInventory?.root&&inventoryFilter===originalFilter?root.querySelector('#inventory-reset'):null);
+          };
           if(!resourceAction(resource,delta,label,true,undefined,{chargeControl,oldAgreement}))return;
           closeModal();
           await restoreInventory();
