@@ -456,7 +456,10 @@ test('feat search keeps the exact choice and its approval separate from a person
  assert.deepEqual(options(),['Выбери черту…',long+' / Fighting Initiate']);
  search('initiate fighting');
  assert.deepEqual(options(),['Выбери черту…',long+' / Fighting Initiate']);
+ const stablePicker=field('Черта'),stableApproval=approval();
  select('Черта','fighting-initiate');
+ assert.equal(field('Черта'),stablePicker);
+ assert.equal(approval(),stableApproval);
  assert.equal(selected().textContent,long);
  assert.ok(walk(q.root).some(node=>node.textContent==='Владение воинским оружием'));
  agree();

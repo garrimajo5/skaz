@@ -126,8 +126,12 @@ async function verifyFeat(page,host,before){
  await query.fill('Grappler');
  await page.keyboard.press('Tab');await frame(page);
  assert.ok(await picker.evaluate(hit));
+ const prior=await picker.elementHandle();
+ const position=await picker.boundingBox();
  await page.keyboard.press('ArrowDown');await frame(page);
  assert.equal(await picker.inputValue(),id);
+ assert.ok(await prior.evaluate(hit),'selection replaced or hid the focused control');
+ assert.ok(Math.abs((await picker.boundingBox()).y-position.y)<1,'feat picker moved');
  await query.fill('Наблюдательный');
  assert.match(await picker.locator('option:checked').innerText(),/Вне поиска · Борец/);
  await host.getByRole('button',{name:'Назад',exact:true}).tap();
