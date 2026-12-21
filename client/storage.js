@@ -1158,7 +1158,8 @@ const SkazStorage = (() => {
       root.addEventListener('blur',()=>pendingChargeReturns.delete(root),{once:true});
       return;
     }
-    const target=inventoryItemControl(root,catalogId,'charges');
+    const visible=mountedInventory.showChargePage(catalogId);
+    const target=visible?inventoryItemControl(root,catalogId,'charges'):root.querySelector('#inventory-reset');
     if(!target||target.disabled)return;
     target.focus();
     revealAboveWorkspaceDock(target);
@@ -1367,7 +1368,20 @@ const SkazStorage = (() => {
         }).join('') || `<p role="status">${data.entries.length?'По этим условиям ничего не найдено. Сбрось фильтры или измени название.':'Пока пусто. Найди предмет в справочнике и добавь его в инвентарь.'}</p>`}</div>${matching.length>pageSize?pages('-bottom'):''}<p>Здесь только сохранённые предметы. Списание меняет только количество. Настройка, лечение и бонусы не применяются автоматически. Отменить можно последнюю операцию, пока не было других изменений игры.</p>`);
           if(typeof SkazCatalog!=='undefined')void SkazCatalog.offerSetup?.('inventory-catalog-setup')?.then(layoutChanged);
         }
-        if(root){mountedInventory={root,key,entries:data.entries,showDenial};decorate(root);}
+        if(root){
+          const showChargePage=catalogId=>{
+            const position=matching.findIndex(({item})=>item.catalogId===catalogId);
+            if(position<0)return false;
+            const offset=Math.floor(position/pageSize)*pageSize;
+            if(offset!==start){
+              inventoryFilter.offset=offset;
+              drawInventory();
+            }
+            return true;
+          };
+          mountedInventory={root,key,entries:data.entries,showDenial,showChargePage};
+          decorate(root);
+        }
         const current=()=>{
           if(!visible() || (inPage&&document.getElementById('dialog')?.open)){toast('Игра изменилась. Открой инвентарь заново.');return false;}
           return true;

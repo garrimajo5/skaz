@@ -73,6 +73,34 @@ try{
   await before.dispose();
   await goPlay();
  }
+ // Keep an explicit filter even if it hides this wand.
+ await page.locator('.bottomnav [data-page=inventory]').click();
+ const search=page.locator('#inventory-query');
+ await search.fill('зелье');await search.press('Enter');
+ await edit.waitFor({state:'hidden'});await goPlay();
+ await action.click();await amount.waitFor();await search.waitFor({state:'attached'});
+ await page.keyboard.press('Escape');await frame(page);
+ assert.ok(await focused(page.locator('#inventory-reset')));
+ assert.equal(await search.inputValue(),'зелье');
+ await page.locator('#inventory-reset').click();await edit.waitFor();await goPlay();
+ // Read-only, synthetic second page. Never send the padded entries to the server.
+ await page.route('**/api/inventory',async route=>{
+  const response=await route.fetch(),json=await response.json();
+  const potion=json.entries.find(item=>item.catalogId.endsWith(':potion-of-healing'));
+  for(let i=0;i<10;i++){
+   const item=JSON.parse(JSON.stringify(potion));
+   item.catalogId=item.entry.id='qa:potion:'+i;
+   item.entry.name.ru='Алая склянка '+i;
+   json.entries.push(item);
+  }
+  await route.fulfill({response,json});
+ },{times:1});
+ await action.click();await amount.waitFor();
+ await page.locator('#inventory-next').waitFor({state:'visible'});
+ assert.equal(await edit.count(),0);
+ await page.keyboard.press('Escape');await check('second page');
+ assert.ok(await page.locator('#inventory-prev').isEnabled());
+ await goPlay();
  for(const [operation,value,next] of [['set',2,2],['spend',1,1]]){
   await action.click();await page.locator('#charges-operation').selectOption(operation);
   await amount.fill(String(value));
