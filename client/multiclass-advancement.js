@@ -742,7 +742,7 @@ const SkazMulticlassAdvancement=(()=>{
   function renderSpells(){
    const title=heading('Заклинания');
    const form=el(body,'section');
-   form.className='class-advancement';
+   form.className='class-advancement advancement-spell-step';
    const spells=plan.spellChoices;
    renderOwnSpellCircle(form,plan);
    renderSpellPools(form,plan.spellcasting);
@@ -750,13 +750,15 @@ const SkazMulticlassAdvancement=(()=>{
    const hasChoices=spells?.bookOptions||spells?.learning?.length||spells?.replacement?.fromOptions?.length;
    if(!hasChoices)el(form,'p','На этой ступени нет выбора заклинаний.');
    renderSpellGrants(form,spells);
-   if(spells?.bookOptions)spellPicker(form,'Записи в книгу',{...spells.bookOptions,count:spells.bookChoice.count},
+   const groups=el(form,'div');
+   groups.className='advancement-spell-groups';
+   if(spells?.bookOptions)spellPicker(groups,'Записи в книгу',{...spells.bookOptions,count:spells.bookChoice.count},
     draft.book,value=>{draft.book=value;},draft.spellSearch.book??={query:''});
    for(const group of spells?.learning??[]){
     if(draft.spells[group.kind]===undefined&&group.options?.some(row=>row.catalogId===group.requiredSpellId)){
      draft.spells[group.kind]=[group.requiredSpellId];
     }
-    spellPicker(form,choices[group.kind]||'Заклинания',group,draft.spells[group.kind],value=>{draft.spells[group.kind]=value;},
+    spellPicker(groups,choices[group.kind]||'Заклинания',group,draft.spells[group.kind],value=>{draft.spells[group.kind]=value;},
      draft.spellSearch[group.kind]??={query:''});
    }
    const showReplacementProblem=spells?.replacement?.fromOptions?.length?renderReplacement(form,spells.replacement):null;
