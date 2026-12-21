@@ -1284,6 +1284,9 @@ test('Magic moves focus off a full numeric restore onto the same counter only',(
   const button=id=>({dataset:{counterId:id},focus:options=>calls.push([id,options.preventScroll])});
   const spend=button('manual-slot'),restore=button('manual-slot'),other=button('other');
   restore.parentElement={querySelectorAll:()=>[spend,restore]};
+  restore.getBoundingClientRect=()=>({left:0,top:900,width:44,height:44});
+  restore.contains=()=>false;
+  document.elementFromPoint=()=>null;
   restore.closest=()=>restore;
   document.activeElement=restore;
   const slots={contains:el=>el===restore,querySelector:()=>null,querySelectorAll:()=>[other,spend,restore]};

@@ -707,9 +707,10 @@ function updateSpellbookResources(screen,settled){
    // A reply can arrive between pointerdown and pointerup on the next slot.
    const active=document.activeElement;
    const position=slots.contains(active)?trackerPosition(active.closest('.resource-dots :is(button, .tracker-empty)')):null;
+   const preserveScroll=position&&visibleSectionTop(active)===null;
    if(!sameStats||!patchResourceTrackers(slots,draft))slots.replaceChildren(draft);
    // A numeric restore disables itself at the maximum even without a rebuild.
-   if(position)restoreQuickResourceFocus(slots,position);
+   if(position)restoreQuickResourceFocus(slots,position,preserveScroll);
    slots._resourceMarkup=markup;
   }
  }
@@ -1264,7 +1265,15 @@ function quickResourceTarget(quick,position){
  }
  return quick.querySelector('.quick-resources');
 }
-function restoreQuickResourceFocus(quick,position){
+// preventScroll does not suppress our own synchronous focusin handler.
+let preservingMagicScroll=null;
+function focusTracker(target,preserveScroll){
+ if(!target)return;
+ if(!preserveScroll)return target.focus({preventScroll:true});
+ preservingMagicScroll=target;
+ try{target.focus({preventScroll:true});}finally{preservingMagicScroll=null;}
+}
+function restoreQuickResourceFocus(quick,position,preserveScroll=false){
  const active=document.activeElement;
  if(active===document.body||active?.disabled&&quick?.contains(active)){
   const target=quickResourceTarget(quick,position);
@@ -1274,7 +1283,7 @@ function restoreQuickResourceFocus(quick,position){
   const restoreMenu=condition||editor||(ending&&target?.id==='quick-end-concentration');
   const menu=restoreMenu&&target?.closest('.quick-tools');
   if(menu)menu.open=true;
-  target?.focus({preventScroll:true});
+  focusTracker(target,preserveScroll);
   if(condition||ending||position?.actionId==='edit-sheet-resources')revealQuickControl(target);
   if(ending&&target?.id==='workspace-health')revealBelowFixedCrest(target);
  }
@@ -2375,7 +2384,7 @@ function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialo
   // The submit button can remain connected inside a closed dialog.
   const entry=toastFocusEntry;
   if(entry?.routeVersion===routeVersion&&entry.context===openedContext&&entry.target.isConnected){
-   entry.target.focus({preventScroll:true});
+   focusTracker(entry.target,entry.target.matches?.(magicTrackerSelector)&&visibleSectionTop(entry.target)===null);
    if(document.activeElement===entry.target)return entry.target;
   }
   if(sameRoute)return;
@@ -3118,7 +3127,7 @@ $('#main')?.addEventListener('focusin',event=>{
   revealAboveWorkspaceDock(event.target);
   revealBelowFixedCrest(event.target);
  }
- if(page==='spells'&&event.target.matches?.(magicTrackerSelector+':focus-visible')){
+ if(page==='spells'&&event.target!==preservingMagicScroll&&event.target.matches?.(magicTrackerSelector+':focus-visible')){
   revealWorkspaceResource(event.target);
  }
  if(page!=='hero')return;

@@ -27,7 +27,7 @@ function setSlot(current,max,preceding=[]){
   sheet:{ruleset:'5e-2014',ancestry:'',className:'Тестовый волшебник',subclass:'',level:5,
    counters:[...preceding,{id:'qa-slot-one',name:'Ячейки 1 круга',current,max}]}});
 }
-async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false,rotation=null}={}){
+async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false,rotation=null,scrollAway=false}={}){
  const [width,height,theme]=profile;
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(5000);
@@ -87,12 +87,22 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
    else assert.ok(await undo.evaluate(hit),'floating undo is reachable after rotation');
   }
   const focused=await page.locator(':focus').elementHandle();
+  if(scrollAway){
+   await page.keyboard.press('Shift');
+   await page.mouse.move(30,150);
+   await page.mouse.wheel(0,-5000);
+   await page.waitForFunction(()=>window.scrollY===0);
+   await frame(page);
+   assert.ok(await focused.evaluate(el=>el.matches(':focus-visible')&&el.getBoundingClientRect().top>innerHeight));
+  }
   release();
   await ready(page);
   await frame(page);
   if(switchRoute&&numeric){
    const replacement=slot(page,next).locator(empty?'.tracker-empty':'button').first();
-   assert.ok(await replacement.evaluate(hit),'destination after numeric spend');
+   if(scrollAway){
+    assert.ok(await replacement.evaluate(el=>document.activeElement===el&&scrollY===0),'reply interrupted reading');
+   }else assert.ok(await replacement.evaluate(hit),'destination after numeric spend');
   }else assert.ok(await focused.evaluate(hit),'reply kept focus');
   if(switchRoute&&!rotation){
    await page.keyboard.press('Tab');
@@ -120,7 +130,11 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   assert.equal((await reply).status(),200);
   await ready(page);
   await frame(page);
-  if(switchRoute&&rotation)assert.ok(await slot(page,next).locator('button').nth(index).evaluate(hit),'destination slot after undo');
+  if(scrollAway){
+   assert.ok(await slot(page,next).locator('button').first().evaluate(el=>document.activeElement===el&&scrollY===0),'undo interrupted reading');
+   await page.keyboard.press('Tab');await frame(page);
+   assert.ok(await slot(page,next).locator('button').last().evaluate(hit),'Tab reveals the next button');
+  }else if(switchRoute&&rotation)assert.ok(await slot(page,next).locator('button').nth(index).evaluate(hit),'destination slot after undo');
   if(menuOpen)assert.equal(await page.locator('#session-menu').evaluate(menu=>menu.open),false);
   else if(!switchRoute)assert.ok(await button.evaluate(hit),'returned after undo');
   const notice=page.locator('#toast.show > span');
@@ -298,6 +312,7 @@ try{
  // Switch before the reply. A 1/0 spend leaves only the maximum label focused on the new page.
  for(const max of [0,7]){
   setSlot(max+1,max,otherCircles);
+  await check([568,320,'polar'],'play',{switchRoute:true,empty:max===0,rotation:'direct',scrollAway:true});
   for(const profile of [[390,844,'atlas'],[320,740,'coal'],[820,1180,'polar'],[568,320,'polar']]){
    for(const route of ['spells','play'])await check(profile,route,{switchRoute:true,empty:max===0,rotation:'direct'});
   }
