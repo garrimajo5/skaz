@@ -85,7 +85,14 @@ async function check(route,theme){
   await visible(hp,route+' Tab to HP');
   await page.keyboard.press('Tab');await frame(page);
   await visible(page.locator('#workspace-wallet'),route+' Tab to wallet');
-  console.log(route,theme,'40 → 33 → 40, actor strip OK');
+  await page.keyboard.press('Shift+Tab');await frame(page);
+  await hp.press('Enter');await field.fill('9');await frame(page);
+  await page.locator('.dialog-close').tap();await frame(page);
+  await visible(hp,route+' cancel return');
+  assert.equal(await page.locator('dialog[open]').count(),0);
+  assert.equal(store.read().revision,after.revision);
+  assert.equal(store.read().state.hp,40);
+  console.log(route,theme,'40 → 33 → 40, actor strip and cancel OK');
  }finally{await page.close()}
 }
 try{
