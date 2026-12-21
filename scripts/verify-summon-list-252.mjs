@@ -105,6 +105,45 @@ try{
  await tap(list.nth(1));
  assert.equal(await id(),ids[1]);
  console.log('12 summons: cancel, discard, zero HP, reload, full roster OK');
+ // Keep HP in the same place when only the length of the name varies.
+ const rename=async value=>{
+  await tap(manager);
+  await form.locator('[name=name]').fill(value);
+  await tap(form.locator('[type=submit]'));
+ };
+ const longName='Щ'.repeat(80);
+ await rename('Луч');
+ await tap(l('#play-actor-next'));
+ await rename(longName);
+ const measure=()=>page.evaluate(()=>{
+  const name=document.querySelector('.play-hero-name strong');
+  const hp=document.querySelector('#workspace-health').getBoundingClientRect();
+  const band=document.querySelector('.play-hero-band').getBoundingClientRect();
+  const lineHeight=parseFloat(getComputedStyle(name).lineHeight);
+  return {
+   lines:Math.round(name.getBoundingClientRect().height/lineHeight),
+   band:Math.round(band.height),left:Math.round(hp.left),top:Math.round(hp.top),
+   overflow:document.documentElement.scrollWidth>document.documentElement.clientWidth
+  };
+ });
+ for(const [width,height] of [[320,568],[390,844],[700,320],[820,1180],[1180,820],[1512,982]]){
+  await page.setViewportSize({width,height});await frame(page);
+  await page.evaluate(()=>window.scrollTo(0,0));await frame(page);
+  const long=await measure();
+  assert(long.lines>0&&long.lines<=2);
+  assert.equal(long.overflow,false);
+  await page.screenshot({path:join(dir,'long-'+width+'.png')});
+  await tap(l('#play-actor-prev'));
+  assert.equal(await id(),ids[1]);
+  assert.deepEqual(await measure(),long,'stable HP at '+width);
+  await tap(l('#play-actor-next'));
+  assert.equal(await id(),ids[2]);
+  assert.deepEqual(await measure(),long);
+ }
+ await tap(manager);
+ assert.ok((await active.innerText()).includes(longName));
+ assert.equal(await form.locator('[name=name]').inputValue(),longName);
+ console.log('short and 80-character names: stable strip and HP across six sizes');
  }finally{
  await browser.close();
  if(fixture.server.listening)await fixture.stop();
