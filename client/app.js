@@ -1818,7 +1818,7 @@ function modal(html,{retainView=false,onCancel=null,focusReturn=null,revealFocus
  if (!dialog.open) {
   deferredCrestReveal=null;
   const active = document.activeElement;
-  const action = focusReturn || active?.closest('#main .workspace-actions button[id]') || active?.closest('#catalog-results [data-catalog-book]');
+  const action = focusReturn || active?.closest('#main .workspace-actions button[id]') || active?.closest('#catalog-results [data-catalog-book], #catalog-results [data-catalog-entry]');
   const trigger = action || active?.closest('#edit-stats, #workspace-health, #workspace-wallet, #quick-note, #advance-class, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
   workspaceDialogTrigger = trigger ? {trigger, workspaceAction:Boolean(action), route:routeVersion, context:SkazStorage.contextKey()} : null;
  }
@@ -1888,6 +1888,19 @@ function restoreWorkspaceDialogFocus() {
  }
 }
 function revealWorkspaceDialogTrigger(target,workspaceAction){
+ if(target.dataset?.catalogEntry!==undefined){
+  const name=target.querySelector('strong')||target;
+  if(!workspaceControlVisible(name,{fully:true})){
+   // Show the start of the card, unless a tall illustration would hide its title.
+   const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
+   const card=target.getBoundingClientRect(),title=name.getBoundingClientRect();
+   const anchor=title.bottom-card.top<=bottom-top-12?card:title;
+   window.scrollBy({top:Math.floor(anchor.top-top-6),behavior:'instant'});
+  }
+  revealBelowFixedCrest(name);
+  scheduleWorkspaceNotice();
+  return;
+ }
  if(target.id==='edit-stats'){
   revealBelowHeroToolbar(target);
   return;
