@@ -1303,6 +1303,25 @@ test('Magic moves focus off a full numeric restore onto the same counter only',(
  assert.deepEqual(JSON.parse(result),[['manual-slot',true]]);
 });
 
+test('a blocked tracker sends keyboard focus to reconciliation only in the conflicting context',()=>{
+ const h=harness();
+ const actual=h.run(`(()=>{
+  const menu=$('#session-menu-trigger'),panel={},slot={disabled:true,dataset:{counterId:'slot-a'}};
+  const position={field:'counterId',id:'slot-a',index:0};
+  const quick={id:'quick-state',querySelectorAll:()=>[slot],querySelector:()=>panel};
+  let conflict=true;
+  SkazStorage.resourceConflictInContext=()=>conflict;
+  const destination=()=>quickResourceTarget(quick,position);
+  const blocked=destination()===menu;
+  slot.disabled=false;
+  const available=destination()===slot;
+  slot.disabled=true;
+  conflict=false;
+  return JSON.stringify([blocked,available,destination()===panel]);
+ })()`);
+ assert.deepEqual(JSON.parse(actual),[true,true,true]);
+});
+
 test('a retained tracker losing access moves focus within its own resource panel',()=>{
  const h=harness();
  const calls=h.run(`(()=>{
