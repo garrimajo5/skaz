@@ -293,6 +293,26 @@ test('closing a workspace action reveals its button only when the fixed crest hi
  assert.deepEqual(JSON.parse(result),[-42,'focus',-42,'focus',-42]);
 });
 
+test('spell picker returns above the dock only while Add still owns focus',()=>{
+ const h=harness({hash:'#spells'});
+ const result=h.run(`(()=>{
+  const calls=[],button=$('#book-add-spell');
+  button.id='book-add-spell';
+  getComputedStyle=()=>({position:'static'});
+  $('.bottomnav').getBoundingClientRect=()=>({top:147,height:65});
+  window.innerHeight=212;
+  window.visualViewport={height:212,offsetTop:0,scale:1};
+  window.scrollBy=options=>calls.push(options.top);
+  button.getBoundingClientRect=()=>({left:110,right:270,top:169,bottom:213,height:44});
+  document.activeElement=button;
+  revealWorkspaceDialogTrigger(button,true);
+  document.activeElement=document.body;
+  revealWorkspaceDialogTrigger(button,true);
+  return JSON.stringify(calls);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[70]);
+});
+
 test('a deferred dialog return clears the crest after the keyboard leaves only for the same focus',()=>{
  const h=harness({hash:'#spells'});
  const result=h.run(`(()=>{
