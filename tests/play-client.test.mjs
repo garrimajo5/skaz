@@ -1447,6 +1447,24 @@ test('delayed luck text keeps a visible turn field in place without undoing manu
  }
 });
 
+test('turn editor describes the actual summon and a stale form cannot change its namesake',async()=>{
+ const h=harness({environment:{render(){}}});
+ const key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
+ const summons=['a','b'].map(id=>({id,name:'Страж <луны>',hp:1,maxHp:5}));
+ h.memory.set(key,JSON.stringify({round:2,selected:'b',summons}));
+ const open=()=>h.click('play-turn-action',{}, {id:'play-turn-action',dataset:{playTurnCounter:'action'},focus(){}});
+ await open();
+ assert.match(h.html(),/Призыв №2 · Страж &lt;луны&gt;/);
+ assert.equal(h.html().match(/aria-describedby="play-turn-actor"/g).length,2);
+ const submit=h.get('play-turn-form').onsubmit;
+ await h.click('play-actor-prev');
+ await open();
+ assert.match(h.html(),/Призыв №1 · Страж &lt;луны&gt;/);
+ const before=h.memory.get(key);
+ submit({preventDefault(){},target:{elements:{remaining:{value:'0'},maximum:{value:'5'}}}});
+ assert.equal(h.memory.get(key),before);
+});
+
 test('manual turn counters retain zero, reset on round and keep values separate by actor and context',async()=>{
  const h=harness({environment:{render(){}}});
  const key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);

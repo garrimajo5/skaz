@@ -296,6 +296,11 @@ const SkazPlayPresentation = (() => {
   }
 
 
+  /** @param {string} name @param {number} [ordinal] */
+  function actorName(name,ordinal){
+    return (ordinal?'№'+ordinal+' · ':'')+name;
+  }
+
   const turnLabels = {
     attack:{caption:'Атаки',editor:'Атаки действия «Атака»',icon:'combat-attack'},
     action:{caption:'Действия',editor:'Действия',icon:'combat-action'},
@@ -358,7 +363,7 @@ const SkazPlayPresentation = (() => {
       <button type="button" id="play-next-round" ${round?'':'hidden'} aria-label="${nextRoundLabel(round)}"><span class="play-round-copy"><span class="play-round-title"><span data-ui-icon="add" aria-hidden="true"></span><span class="heading-action-label">Раунд</span></span> <small id="play-round-label">${round}</small></span></button>
     </div>`;
     const roster=summonCount?'Призывы · '+summonCount:'Призывы';
-    const selectedName=summon?(summon.number?'№'+summon.number+' · ':'')+summon.name:view.heroName;
+    const selectedName=summon?actorName(summon.name,summon.number):view.heroName;
     const actorDescription=summonCount?' aria-describedby="play-current-actor"':'';
     const switcher=`<div class="play-actor-tools" role="group" aria-label="Участники">
       ${summonCount?'<button id="play-actor-prev" aria-label="Предыдущий участник"'+actorDescription+'><span class="play-actor-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></button>':''}
@@ -405,5 +410,5 @@ const SkazPlayPresentation = (() => {
       text:manual.level+' круг · без расхода ячейки.'+agreement+(manual.reason?' '+manual.reason:'')};
   }
 
-  return {castCost, commandCopy, coinGold, coinCount, walletAmount, resourceRecovery, healthStatusLabel, identityCopy, sessionCaption, prepare, refreshActor, reserveActorHeight, resources, historyButton, screen, refreshBattleControls, turnLabels, note};
+  return {castCost, commandCopy, coinGold, coinCount, walletAmount, resourceRecovery, healthStatusLabel, identityCopy, sessionCaption, prepare, refreshActor, reserveActorHeight, resources, historyButton, screen, refreshBattleControls, actorName, turnLabels, note};
 })();

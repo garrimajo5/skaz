@@ -387,15 +387,17 @@ const SkazPlay = (()=>{
   if(!round||!Object.hasOwn(initialTurn,kind))return;
   const labels=SkazPlayPresentation.turnLabels[kind];
   const turn=selectedTurn(current);
+  const member=activeSummon();
+  const actor=member?'Призыв '+SkazPlayPresentation.actorName(member.name,summonNumber(current,member)):'Герой · '+state.profile.name;
   const showLuck=kind==='reaction'&&selected===null&&
    SkazStorage.classFeats?.().some(feat=>feat.catalogId===bountifulLuckId);
   const reference=showLuck?'<details class="play-reaction-rule"><summary>Бездонная удача · правила</summary>'+
    '<p>Реакция возвращается в начале твоего следующего хода. Счётчик обновляется при смене раунда. При необходимости поправь остаток вручную.</p>'+
    '<div class="catalog-text" role="status"></div></details>':'';
   trigger.focus({preventScroll:true});
-  modal('<form id="play-turn-form" data-fit-dialog-viewport data-close-on-route-change><h2 id="play-turn-title">'+labels.editor+'</h2><p>Ручная отметка этого участника.</p>'+reference+
-   '<label>Осталось<input name="remaining" type="number" min="0" max="9999" step="1" required value="'+turn.remaining[kind]+'"></label>'+
-   '<label>На новый раунд<input name="maximum" type="number" min="0" max="9999" step="1" required value="'+turn.maximum[kind]+'"></label>'+
+  modal('<form id="play-turn-form" data-fit-dialog-viewport data-close-on-route-change><h2 id="play-turn-title">'+labels.editor+'</h2><p id="play-turn-actor">'+escape(actor)+' · ручной счётчик</p>'+reference+
+   '<label>Осталось<input name="remaining" aria-describedby="play-turn-actor" type="number" min="0" max="9999" step="1" required value="'+turn.remaining[kind]+'"></label>'+
+   '<label>На новый раунд<input name="maximum" aria-describedby="play-turn-actor" type="number" min="0" max="9999" step="1" required value="'+turn.maximum[kind]+'"></label>'+
    '<div class="dialog-actions"><button type="submit" class="primary">Сохранить</button></div></form>',{revealFocusOnResize:true});
   const form=document.getElementById('play-turn-form');
   const valid=()=>actionFormVisible('play-turn-form',form,openedRoute)&&battleState()===current&&

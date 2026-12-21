@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict';
+import {join} from 'node:path';
+
+// Uses a fresh browser context from verify-summon-list-252.mjs.
+export async function checkTurnIdentity({page,l,manager,list,id,tap,add},dir,frame){
+ const kinds=['attack','action','bonus','reaction'];
+ const counts=async expected=>{
+  for(const [index,kind] of kinds.entries()){
+   const button=l('#play-turn-'+kind);
+   assert.equal(await button.locator('[data-turn-remaining]').innerText(),String(expected[index]),kind);
+  }
+ };
+ const editor=async(kind,label)=>{
+  await tap(l('#play-turn-'+kind));
+  assert.equal(await l('#play-turn-actor').innerText(),label+' · ручной счётчик');
+  assert.equal(await l('#play-turn-form input[aria-describedby=play-turn-actor]').count(),2);
+ };
+ const set=async (remaining,maximum,label)=>{
+  for(const [index,kind] of kinds.entries()){
+   await editor(kind,label);
+   await l('#play-turn-form [name=remaining]').fill(String(remaining[index]));
+   await l('#play-turn-form [name=maximum]').fill(String(maximum[index]));
+   await tap(l('#play-turn-form button[type=submit]'));
+  }
+  await counts(remaining);
+ };
+ const reload=async()=>{await page.reload();await l('#sync-status[data-state=ready]').waitFor();await frame(page)};
+ const pick=async n=>{await tap(manager);await tap(list.nth(n))};
+ const base=[1,1,1,1],hero=[3,0,2,1],heroMax=[2,2,0,1];
+ const secondTurn=[0,5,0,2],secondMax=[4,0,3,9999];
+ await tap(l('#play-battle-toggle'));
+ await set(hero,heroMax,'Герой · Мирен Таль');
+ const first=await add(1,'Страж');
+ await set([4,3,2,1],[9,9,9,9],'Призыв Страж');
+ const second=await add(2,'Страж');
+ await editor('reaction','Призыв №2 · Страж');
+ await page.screenshot({path:join(dir,'second.png')});
+ await page.keyboard.press('Escape');await frame(page);
+ await set(secondTurn,secondMax,'Призыв №2 · Страж');
+ await reload();assert.equal(await id(),second);await counts(secondTurn);
+ await tap(l('#play-actor-prev'));assert.equal(await id(),first);
+ await tap(l('#play-remove-active-summon'));await tap(l('#play-confirm-remove-summon'));
+ await counts(hero);
+ await pick(1);assert.equal(await id(),second);await counts(secondTurn);
+ const third=await add(2,'Страж');
+ assert.ok(third&&third!==first&&third!==second);
+ await counts(base);
+ await reload();
+ await tap(l('#play-next-round'));await counts(base);
+ await pick(0);await counts(heroMax);
+ await pick(1);assert.equal(await id(),second);await counts(secondMax);
+ await reload();assert.equal(await id(),second);await counts(secondMax);
+ console.log('four counters after deletion, replacement, reload, next round OK');
+ await editor('reaction','Призыв №1 · Страж');
+ await page.keyboard.press('Escape');await frame(page);
+ for(const [width,height] of [[320,568],[390,844],[700,320],[820,1180],[1180,820],[1512,982]]){
+  await page.setViewportSize({width,height});await frame(page);
+  const reaction=l('#play-turn-reaction');
+  await reaction.scrollIntoViewIfNeeded();
+  const [client,scroll,over,bottom,hit]=await reaction.evaluate(el=>{
+   const r=el.getBoundingClientRect(),value=el.querySelector('strong').getBoundingClientRect();
+   return [el.clientWidth,el.scrollWidth,Math.round(value.right-r.right),Math.round(r.bottom),el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))];
+  });
+  assert.ok(client>=scroll&&over<=0&&bottom<=height&&hit,'reaction fits at '+width);
+  await page.screenshot({path:join(dir,'turn-'+width+'.png')});
+ }
+ await page.close();
+}

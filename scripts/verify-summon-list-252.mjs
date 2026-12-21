@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {checkTurnIdentity} from './summon-turn-identity-252.mjs';
 import {createRequire} from 'node:module';
 import {resolve,join} from 'node:path';
 import {mkdirSync,readFileSync} from 'node:fs';
@@ -17,6 +18,7 @@ try{
  mkdirSync(dir,{recursive:true});
  await checkList();
  await checkCampaignReturn();
+ await checkTurnIdentity(await openGame(),dir,frame);
  for(const theme of ['polar','coal','atlas'])await checkSwitchConfirmation(theme);
 }finally{
  await browser.close();
