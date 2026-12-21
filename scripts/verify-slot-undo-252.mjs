@@ -6,13 +6,15 @@ import {createFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [pkg,mode,...extra]=process.argv.slice(2);
-if(!pkg||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-slot-undo-252.mjs PLAYWRIGHT_PACKAGE [--large-type]');
+const lose=mode==='--nav-loss'||mode==='--nav-loss-large';
+const navOnly=lose||mode==='--nav'||mode==='--nav-large';
+if(!pkg||extra.length||mode&&!navOnly&&mode!=='--large-type')throw Error('Usage: node scripts/verify-slot-undo-252.mjs PLAYWRIGHT_PACKAGE [--large-type|--nav|--nav-large|--nav-loss|--nav-loss-large]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const change=origin+'/api/resources/change';
 const store=createFieldFixture();
 const server=createApp(store);
-const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
+const browser=await chromium.launch({channel:'msedge',args:mode==='--large-type'||mode?.endsWith('-large')?['--blink-settings=minimumFontSize=24']:[]});
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const hit=el=>{
  const r=el.getBoundingClientRect();
@@ -26,6 +28,62 @@ function setSlot(current,max,preceding=[]){
  store.saveCharacterSheet({mutationId:randomUUID(),expectedRevision:revision,characterId:context.characterId,
   sheet:{ruleset:'5e-2014',ancestry:'',className:'Тестовый волшебник',subclass:'',level:5,
    counters:[...preceding,{id:'qa-slot-one',name:'Ячейки 1 круга',current,max}]}});
+}
+async function checkPendingNav(page,route,release,undo,before,rotate,ids){
+ // Keep the current route until Enter, even if a navigation rail is replaced.
+ const nav=page.locator('.bottomnav:visible,.sidebar nav:visible');
+ const buttons=nav.locator('button:visible');
+ await buttons.nth((await buttons.count())-2).focus();
+ await page.keyboard.press('Tab');
+ await frame(page);
+ const library=nav.locator('[data-page="library"]');
+ const check=async stage=>{
+  assert.ok(await library.evaluate(hit),'library focus '+stage);
+  assert.equal(await nav.locator('[aria-current=page]').getAttribute('data-page'),route);
+  assert.equal(await page.locator('body').getAttribute('data-page'),route);
+ };
+ await check('before');
+ if(rotate){
+  const {width,height}=page.viewportSize();
+  await page.setViewportSize({width:height,height:width});
+  await frame(page);
+  await check('rotated');
+ }
+ const geometry=el=>{
+  const r=el.getBoundingClientRect();
+  return [r.left,r.top,r.width,r.height,el.closest('nav').scrollLeft,el.closest('nav').scrollTop,scrollY];
+ };
+ const initial=await library.evaluate(geometry);
+ release();
+ if(lose){
+  await page.locator('#sync-status[data-state=problem]').waitFor();
+  await frame(page);
+  await check('lost');
+  assert.deepEqual(await library.evaluate(geometry),initial,'lost reply shifted navigation');
+  assert.equal(store.read().characterSheet.counters[0].current,2);
+  await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+ }
+ await ready(page);
+ await frame(page);
+ await check('confirmed');
+ assert.deepEqual(await library.evaluate(geometry),initial,'reply shifted the focused tab or the open page');
+ await page.keyboard.press('Enter');
+ await page.locator('#catalog-search').waitFor();
+ await frame(page);
+ assert.equal(await page.locator('body').getAttribute('data-page'),'library');
+ await undo.tap();
+ await ready(page);
+ await frame(page);
+ assert.equal(ids.length,lose?3:2);
+ if(lose)assert.equal(ids[0],ids[1]);
+ assert.ok(ids[0]&&ids.at(-1)&&ids.at(-1)!==ids[0]);
+ await page.reload();
+ await ready(page);
+ const after=store.read();
+ assert.equal(after.revision,before.revision+2);
+ assert.deepEqual(after.context,before.context);
+ assert.deepEqual(after.characterSheet.counters,before.characterSheet.counters);
+ assert.equal(await page.locator('body').getAttribute('data-page'),'library');
 }
 async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false,rotation=null,scrollAway=false,recover=false}={}){
  const [width,height,theme]=profile;
@@ -46,6 +104,17 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   if(rotation&&(numeric||switchRoute))await button.evaluate(b=>b.scrollIntoView({block:'center',inline:'center'}));
   await frame(page);
   assert.ok(await button.evaluate(hit),'initial focus');
+  const ids=[];
+  // Drop the reply after fetch. Closing a reused socket before headers can
+  // cause a transparent browser retry without notifying the application.
+  if(lose)await page.route(change,async request=>{
+   const reply=await request.fetch();
+   await reply.dispose();
+   if(!page.isClosed())await request.abort('failed');
+  },{times:1});
+  if(navOnly)page.on('request',req=>{
+   if(req.url()===change)ids.push(req.postDataJSON().mutationId);
+  });
   const gate=new Promise(done=>{release=done});
   // Hold the response at the fixture so the test sees an accepted spend
   // before rotation, independently of browser request interception.
@@ -65,6 +134,11 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   assert.equal(store.read().revision,before.revision+1);
   const undo=page.locator('#toast.show #undo');
   await undo.waitFor();
+  if(navOnly){
+   await checkPendingNav(page,route,release,undo,before,rotation,ids);
+   console.log(width,height,theme,route,rotation||'stationary','OK');
+   return;
+  }
   const next=route==='play'?'spells':'play';
   if(switchRoute){
    await page.locator('[data-page='+next+']:visible').first().tap();
@@ -161,7 +235,7 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   assert.deepEqual(end.context,before.context);
   assert.deepEqual(end.characterSheet.counters,before.characterSheet.counters);
   console.log(width,height,theme,route,counter.current+'/'+counter.max,rotation??(empty?'manual 1/0':switchRoute?'switch':menuOpen?'menu':'keyboard'),'OK');
- }finally{release?.();await page.close()}
+ }finally{release?.();if(lose)await page.unrouteAll({behavior:'wait'});await page.close()}
 }
 
 // Lose the reply after the server accepted the spend. Undo belongs to the
@@ -291,10 +365,15 @@ async function checkConflict(profile,route){
  }finally{await page.close()}
 }
 
-try{
- await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
+async function suite(){
  const profiles=[[320,568,'polar'],[820,1180,'atlas'],[1180,820,'coal'],[1512,982,'polar']];
  setSlot(3,4);
+ if(navOnly){
+  for(const profile of [...profiles,[390,844,'atlas'],[844,390,'coal']]){
+   for(const route of ['spells','play'])for(const rotation of [null,'rotate'])await check(profile,route,{rotation});
+  }
+  return;
+ }
  for(const profile of [[390,844,'atlas'],[430,932,'polar']])await check(profile,'spells',{rotation:'direct'});
  for(const route of ['spells','play'])await check([390,844,'atlas'],route,{recover:true,rotation:'direct'});
  for(const profile of profiles)for(const route of ['play','spells']){
@@ -337,6 +416,11 @@ try{
  }
  setSlot(1,0);
  for(const profile of [...profiles,[320,212,'coal']])await check(profile,'spells',{empty:true});
+}
+
+try{
+ await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
+ await suite();
 }finally{
  await browser.close();
  if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}
