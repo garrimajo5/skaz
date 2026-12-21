@@ -8,7 +8,7 @@ import {createApp} from '../server/app.mjs';
 
 const [pkg,...flags]=process.argv.slice(2);
 const mode=flags.find(flag=>flag==='--large-type');
-if(!pkg||flags.includes('--entry')&&flags.includes('--bind')||flags.some(flag=>!['--entry','--bind','--large-type'].includes(flag)))throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--entry|--bind] [--large-type]');
+if(!pkg||flags.filter(flag=>flag!=='--large-type').length>1||flags.some(flag=>!['--entry','--bind','--conflict','--large-type'].includes(flag)))throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--entry|--bind|--conflict] [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const source=createAdvancementFieldFixture('fighter');
@@ -29,10 +29,11 @@ const hit=el=>{
 const ready=page=>page.locator('#sync-status[data-state=ready]').waitFor();
 try{
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
- const page=await browser.newPage({viewport:{width:820,height:1180},hasTouch:true});
+ const context=await browser.newContext({viewport:{width:820,height:1180},hasTouch:true});
+ const page=await context.newPage();
  page.setDefaultTimeout(5000);
  const l=sel=>page.locator(sel);
- await page.route(origin+'/api/**',async route=>{
+ await context.route(origin+'/api/**',async route=>{
   const request=route.request(),headers=request.headers();
   if(request.method()!=='POST'||headers.origin!==origin)return route.continue();
   const response=await route.fetch({headers:{...headers,origin:'https://fixture.invalid'},maxRedirects:0});
@@ -132,8 +133,38 @@ async function verifyRoll(page,host,before,l){
    await frame(page);
   }
  }
- let revision=before.revision;
+ const back=host.getByRole('button',{name:'К изменениям'}),confirm=host.getByRole('button',{name:'Подтвердить повышение'});
+ let revision=before.revision,hp=12;
+ async function verifyConflict(action,expectedRoll){
+  const other=await page.context().newPage();
+  other.setDefaultTimeout(5000);
+  try{
+   await other.goto(origin+'/#hero');await ready(other);
+   await other.locator('#workspace-health').tap();
+   await other.locator('#hp-value').fill('3');
+   await Promise.all([other.waitForResponse(origin+'/api/resources/change'),other.locator('#hp-value').press('Enter')]);
+   await ready(other);
+  }finally{await other.close();}
+  revision++;
+  hp-=3;
+  assert.equal(view.read().revision,revision);
+  assert.equal(view.read().state.hp,hp);
+  const path=action===preview?'preview':'apply';
+  const [response]=await Promise.all([page.waitForResponse(origin+'/api/class-advancement/'+path),action.tap()]);
+  assert.equal(response.status(),409);
+  const refresh=host.getByRole('button',{name:'Обновить план'});
+  await refresh.waitFor();await frame(page);
+  assert.ok(await refresh.evaluate(hit));
+  assert.equal(await confirm.isVisible(),false);
+  assert.doesNotMatch(await host.innerText(),/30 → (37|38)/);
+  assert.equal(view.read().revision,revision);
+  assert.equal(view.read().characterSheet.level,4);
+  await refresh.tap();await preview.waitFor();
+  assert.equal(await roll.inputValue(),expectedRoll);
+ }
+
  if(flags.includes('--bind')){
+  await page.setViewportSize({width:700,height:212});await frame(page);
   await host.locator('.advancement-resource').filter({hasText:'Второе дыхание'}).locator('select').selectOption('create');
   await host.getByRole('button',{name:'Подключить выбранные ресурсы'}).tap();
   await host.getByText(/Ресурсы подключены/).waitFor();await frame(page);
@@ -146,21 +177,37 @@ async function verifyRoll(page,host,before,l){
   assert.equal(view.read().state.maxHp,30);
  }
  await host.getByText('Проверил: Дополнительная атака',{exact:true}).tap();
+ if(flags.includes('--conflict')){
+  await host.getByRole('button',{name:'К выбору класса'}).tap();
+  const fighter=host.getByRole('radio',{name:/Воин · Текущий класс/});
+  await fighter.waitFor();
+  assert.ok(await fighter.isChecked());
+  await host.getByRole('button',{name:'Далее →'}).tap();
+  await roll.waitFor();
+  assert.equal(await roll.inputValue(),'5');
+  assert.equal(view.read().revision,before.revision);
+  await verifyConflict(preview,'5');
+ }
  await preview.tap();await host.getByText('К изменениям',{exact:true}).waitFor();assert.match(await host.innerText(),/30 → 37/);
  assert.equal(view.read().revision,revision);
- const back=host.getByRole('button',{name:'К изменениям'}),confirm=host.getByRole('button',{name:'Подтвердить повышение'});
  await back.tap();await roll.fill('6');await frame(page);
  assert.equal(await confirm.isVisible(),false);
  assert.doesNotMatch(await host.innerText(),/30 → 37/);
  await preview.tap();await confirm.waitFor();
  assert.match(await host.innerText(),/30 → 38/);
  assert.equal(view.read().revision,revision);
+ if(flags.includes('--conflict')){
+  await verifyConflict(confirm,'6');
+  await preview.tap();await confirm.waitFor();
+  assert.match(await host.innerText(),/30 → 38/);
+  assert.equal(view.read().revision,revision);
+ }
  await confirm.tap();await l('dialog[open]').waitFor({state:'hidden'});await ready(page);
  await page.reload();await ready(page);
- assert.match(await l('#workspace-health strong').innerText(),/12\s*\/\s*38/);
+ assert.equal((await l('#workspace-health strong').innerText()).replace(/\s/g,''),hp+'/38');
  const after=view.read();
  assert.equal(after.revision,revision+1);
  assert.equal(after.characterSheet.level,5);
- assert.equal(after.state.hp,12);assert.equal(after.state.maxHp,38);
- console.log(mode||'normal','fighter 4 → 5, preview 37 → 38, HP 12/38',after.revision-before.revision,'writes');
+ assert.equal(after.state.hp,hp);assert.equal(after.state.maxHp,38);
+ console.log(mode||'normal','fighter 4 → 5, preview 37 → 38, HP '+hp+'/38',after.revision-before.revision,'writes');
 }
