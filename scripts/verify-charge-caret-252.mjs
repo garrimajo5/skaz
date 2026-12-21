@@ -34,6 +34,9 @@ try{
   await note.evaluate((el,p)=>el.setSelectionRange(p,p),caret);
   let step=0;
   for(const [width,height] of [[820,610],[601,701],[700,700],[701,701],[820,701],[1180,380],[844,240],[390,420],[700,212],[320,240],[1180,820],[820,1180]]){
+   if(step===4)caret-=2;
+   const end=step===4?caret+2:caret;
+   if(end!==caret)await note.evaluate((el,[start,end])=>el.setSelectionRange(start,end),[caret,end]);
    await page.setViewportSize({width,height});
    await frame(page);
    const state=await note.evaluate(el=>{
@@ -42,10 +45,10 @@ try{
     return [document.activeElement===el,el.selectionStart,el.selectionEnd,visible];
    });
    if(height===610)await page.screenshot({path:join(dir,theme+'.png')});
-   assert.deepEqual(state,[true,caret,caret,true],JSON.stringify({theme,width,height,state}));
-   const insert='допустимый  '[step++];
+   assert.deepEqual(state,[true,caret,end,true],JSON.stringify({theme,width,height,state}));
+   const insert='маXXгический '[step++];
    await page.keyboard.insertText(insert);
-   value=value.slice(0,caret)+insert+value.slice(caret);
+   value=value.slice(0,caret)+insert+value.slice(end);
    caret+=insert.length;
    assert.equal(await note.inputValue(),value);
    assert.equal(await amount.inputValue(),'4');
