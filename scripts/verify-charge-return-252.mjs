@@ -133,6 +133,18 @@ try{
  await page.locator('#sync-status[data-state=ready]').waitFor();await frame(page);
  const reset=page.locator('#inventory-reset');
  assert.ok(await focused(reset));assert.equal(await balance(),1);
+ const checkFilterButton=async(control=reset)=>{
+  await frame(page);
+  assert.ok(await focused(control));
+  assert.ok(await control.evaluate(button=>{
+   const rect=button.getBoundingClientRect();
+   const toast=document.querySelector('#toast.show')?.getBoundingClientRect();
+   const covered=toast&&toast.left<rect.right&&toast.right>rect.left&&toast.top<rect.bottom&&toast.bottom>rect.top;
+   return !covered&&button.scrollWidth<=button.clientWidth+1&&[rect.top+2,rect.bottom-2].every(y=>
+    button.contains(document.elementFromPoint(rect.left+rect.width/2,y)));
+  }),'filter reset hidden');
+ };
+ await page.setViewportSize({width:320,height:240});await checkFilterButton();
  await page.keyboard.press('Tab');assert.ok(await focused(undo));
  await page.keyboard.press('Shift+Tab');assert.ok(await focused(reset));
  await page.keyboard.press('Tab');assert.ok(await focused(undo));
@@ -141,6 +153,18 @@ try{
  await page.locator('#sync-status[data-state=ready]').waitFor();await frame(page);
  assert.ok(await focused(reset));assert.equal(await search.inputValue(),'зелье');
  assert.equal(await balance(),2);assert.equal(await edit.count(),0);
+ await checkFilterButton();
+ await page.screenshot({path:join(dir,'reset-after-undo.png')});
+ await page.keyboard.press('Shift+Tab');
+ await checkFilterButton(page.locator('#inventory-search button[type=submit]'));
+ await page.keyboard.press('Tab');
+ await checkFilterButton();
+ // Scrolling away intentionally must not pull the reader back on the next resize.
+ await page.evaluate(()=>window.scrollTo(0,0));await frame(page);
+ assert.ok((await reset.boundingBox()).y>240);
+ await page.setViewportSize({width:390,height:320});await frame(page);
+ assert.equal(await page.evaluate(()=>window.scrollY),0);
+ await page.setViewportSize({width:390,height:844});await frame(page);
  await reset.click();await edit.waitFor();await goPlay();
  await send('spend',1);
  await page.locator('#inventory-next').click();

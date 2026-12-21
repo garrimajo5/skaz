@@ -246,6 +246,11 @@ body[data-page]:not([data-concentration-question="true"]) > #toast.show[data-pos
  #toast > .undo-status { max-inline-size: 124px; max-block-size: none; line-height: 1.1; }
  #toast .undo-detail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
  #toast .undo-short { display: block; }
+ body[data-page="inventory"] #toast.inventory-undo-compact[data-kind="success"]:not([data-persistent="true"]) {
+  max-width: calc(100vw - 70px);
+  padding: 0 3px;
+ }
+ body[data-page="inventory"] #toast.inventory-undo-compact > .undo-status { max-inline-size: none; }
 }
 #toast.workspace-notice-action-only { padding: 0 4px; }
 #toast.workspace-notice-icon-only #undo {

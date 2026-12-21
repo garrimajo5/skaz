@@ -2025,7 +2025,7 @@ function workspaceNoticeVisible(){
 }
 function resetWorkspaceNoticeLayout(message){
  message.style?.removeProperty('transform');
- message.classList.remove('workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only');
+ message.classList.remove('workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only','inventory-undo-compact');
 }
 function workspaceVerticalBounds(viewport){
  const start=viewport?.offsetTop??0;
@@ -2063,9 +2063,10 @@ function revealAboveWorkspaceDock(target,stickyBottom=0){
  const shift=Math.ceil(bounds.bottom-bottom+focusMargin);
  if(shift>0&&bounds.height+2*focusMargin<=bottom-Math.max(top,stickyBottom))window.scrollBy({top:shift,behavior:'instant'});
 }
+const inventoryChargeSelector='#inventory-page :is([data-inventory-charges],.inventory-search button)';
 const magicTrackerSelector='#magic-slot-balances .resource-dots :is(button, .tracker-empty)';
 function revealWorkspaceResource(target){
- if(page==='inventory'&&target?.matches?.('[data-inventory-charges],#inventory-reset')&&document.activeElement===target){
+ if(page==='inventory'&&target?.matches?.(inventoryChargeSelector)&&document.activeElement===target){
   const {top}=workspaceVerticalBounds(window.visualViewport);
   const gap=target.getBoundingClientRect().top-top-4;
   if(gap<0)window.scrollBy({top:Math.floor(gap),behavior:'instant'});
@@ -2238,6 +2239,11 @@ function positionWorkspaceNotice(campaign=false){
    if(shift===undefined&&topUndo&&$('#session-menu')?.open)shift=offset(0,menuBounds);
    if(shift===undefined)message.classList.remove('workspace-notice-action-only','workspace-notice-icon-only');
   }
+ }
+ if(shift===undefined&&page==='inventory'&&message.querySelector('.undo-status')&&document.activeElement?.matches?.(inventoryChargeSelector)){
+  // When the whole short viewport is occupied, keep the restored focus readable.
+  message.classList.add('inventory-undo-compact');
+  shift=offset(0,[document.activeElement.getBoundingClientRect(),...menuBounds]);
  }
  if(shift?.some(Boolean)){
   const base=getComputedStyle(message).transform;
@@ -2943,7 +2949,7 @@ function rememberPlayControlVisibility(){
 window.addEventListener('scroll',rememberPlayControlVisibility,{passive:true});
 function rememberWorkspaceResizeFocus(event){
  if(deferredCrestReveal&&event.target!==deferredCrestReveal.target)deferredCrestReveal=null;
- const resourceControl=event.target.closest?.('#play-resource-toggle, #quick-filter-exhausted, #rest, #quick-tools-toggle, #quick-resource-list button, [data-play-turn-counter]');
+ const resourceControl=event.target.closest?.(inventoryChargeSelector)||event.target.closest?.('#play-resource-toggle, #quick-filter-exhausted, #rest, #quick-tools-toggle, #quick-resource-list button, [data-play-turn-counter]');
  const castChoice=event.target.closest?.('[data-play-cast-select], [data-play-cast-level]');
  const target=resourceControl||castChoice||event.target.closest?.(workspaceNavButtons);
  workspaceResizeFocus=target?{
@@ -2994,7 +3000,7 @@ function restoreWorkspaceResizeFocus(){
   return;
  }
  if(target.getClientRects().length){
-  if(resource&&page==='play'&&document.activeElement===target){
+  if(resource&&(page==='play'||page==='inventory')&&document.activeElement===target){
    if(focus.view?.visible)revealWorkspaceResource(target);
    focus.view=null;
    rememberPlayControlVisibility();
@@ -3044,6 +3050,7 @@ document.addEventListener('mouseup',clearBiographyPress,true);
 document.addEventListener('keydown',clearBiographyPress,true);
 window.addEventListener('blur',clearBiographyPress);
 $('#main')?.addEventListener('focusin',event=>{
+ if(page==='inventory'&&event.target.matches?.(inventoryChargeSelector))scheduleWorkspaceNotice();
  if(page==='play'&&event.target.matches?.('[data-play-read="spell"]:focus-visible'))scheduleWorkspaceNotice();
  // Older browsers scroll focused slots behind the bottom menu. Pointer presses
  // must keep the row in place until the click has landed.
