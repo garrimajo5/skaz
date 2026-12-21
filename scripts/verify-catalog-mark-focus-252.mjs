@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+import {createFieldFixture} from './field-fixture.mjs';
+import {createApp} from '../server/app.mjs';
+
+const [pkg,mode,...extra]=process.argv.slice(2);
+if(!pkg||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-catalog-mark-focus-252.mjs PLAYWRIGHT_PACKAGE [--large-type]');
+const {chromium}=createRequire(resolve(pkg))('playwright');
+const origin='http://127.0.0.1:4337';
+const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
+const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+const hit=el=>{
+ const r=el.getBoundingClientRect();
+ return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+};
+const ready=page=>page.locator('#sync-status[data-state=ready]').waitFor();
+async function check(path,theme){
+ const store=createFieldFixture(),server=createApp(store);
+ let page;
+ try{
+  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
+  page=await browser.newPage({viewport:{width:820,height:1180},hasTouch:true});
+  page.setDefaultTimeout(5000);
+  const l=sel=>page.locator(sel);
+  await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+  await page.goto(origin+'/#library');await ready(page);
+  const query=l('#catalog-search input[name=q]');
+  await l('[data-catalog-kind=spell]').tap();
+  await query.fill('Луч холода');await query.press('Enter');
+  await l('#catalog-results').getByText('Луч холода',{exact:true}).first().waitFor();
+  const rotate=async(w,h)=>{await page.setViewportSize({width:w,height:h});await frame(page)};
+  const b=l('[data-catalog-book]').first();
+  const id=await b.getAttribute('data-catalog-book-id');
+  const visible=async label=>{
+   await frame(page);
+   assert.equal(await b.getAttribute('data-catalog-book-id'),id);
+   assert.ok(await b.evaluate(hit),label+' focus');
+   const box=await b.boundingBox(),notice=await l('#toast').boundingBox();
+   const dock=await l('.bottomnav').boundingBox();
+   assert.ok(box.y>=0&&box.y+box.height<=dock.y+1,label+' dock');
+   if(notice&&await l('#toast.show').count()){
+    assert.ok(notice.y+notice.height<=box.y+1||notice.y>=box.y+box.height-1||
+     notice.x+notice.width<=box.x+1||notice.x>=box.x+box.width-1,label+' notice');
+   }
+  };
+  await l('[data-catalog-entry]').first().tap();
+  await rotate(700,212);
+  const before=store.read().revision;
+  if(path==='delayed'||path==='scroll'){
+   let release;
+   const gate=new Promise(resolve=>{release=resolve});
+   await page.route(origin+'/api/spellbook',async route=>{
+    if(route.request().method()!=='GET')await gate;
+    await route.continue();
+   });
+   try{
+    await l('#catalog-known').tap();
+    if(path==='delayed')await query.focus();
+    else{
+     await frame(page);
+     assert.ok(await b.evaluate(hit));
+     await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await frame(page);
+     assert.ok(await b.evaluate(n=>n===document.activeElement&&n.getBoundingClientRect().top>innerHeight));
+    }
+   }finally{release()}
+  }else if(path==='form'){
+   await l('#catalog-add-spell').tap();
+   await l('#spellbook-save').tap();
+  }else await l('#catalog-known').tap();
+  await ready(page);
+  await page.getByRole('button',{name:'Изменить отметку: Луч холода'}).waitFor();
+  assert.equal(store.read().revision,before+1);
+  if(path==='delayed'){
+   assert.ok(await query.evaluate(n=>n===document.activeElement));
+   assert.equal(await query.inputValue(),'Луч холода');
+  }else if(path==='scroll'){
+   await frame(page);
+   assert.ok(await b.evaluate(n=>n===document.activeElement));
+   assert.equal(await page.evaluate(()=>scrollY),0,'manual scroll while saving');
+  }else await visible('add');
+  for(const cancel of [true,false]){
+   await rotate(820,1180);await b.tap();
+   await l('#spellbook-status').waitFor();await rotate(700,212);
+   assert.equal(await l('#spellbook-status').inputValue(),'known');
+   if(cancel)await page.keyboard.press('Escape');
+   else await l('#spellbook-save').tap();
+   await l('dialog[open]').waitFor({state:'hidden'});await ready(page);
+   await visible(cancel?'cancel':'edit');
+  }
+  await rotate(820,1180);await query.scrollIntoViewIfNeeded();
+  const rects=()=>page.locator('#catalog-search :is(input[name=q],button[type=submit],.catalog-disclosure-toggle):visible').evaluateAll(nodes=>nodes.map(el=>{const r=el.getBoundingClientRect();return [el.id,r.left+scrollX,r.top+scrollY,r.width]}));
+  const initial=await rects();assert.equal(initial.length,4);
+  for(const key of ['filter','about']){
+   const toggle=l('#catalog-'+key+'-toggle');await toggle.tap();await frame(page);assert.deepEqual(await rects(),initial);await toggle.tap();
+  }
+  console.log(mode||'normal',path,theme,'OK');
+ }finally{
+  await page?.close();
+  if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}
+  store.close();
+ }
+}
+try{
+ await check('scroll','polar');
+ await check('direct','polar');
+ await check('form','coal');
+ await check('delayed','atlas');
+}finally{await browser.close()}

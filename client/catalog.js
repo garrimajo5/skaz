@@ -614,8 +614,22 @@ const SkazCatalog = (() => {
       : '';
     return `<div class="catalog-tile-spell-action">${action}</div>`;
   }
+  function focusBookAction(button){
+    button.focus({preventScroll:true});
+    if(typeof revealReadingFocus==='function')revealReadingFocus(button);
+  }
+  // After native dialog close, follow the opener only if focus still belongs
+  // to the same spell. A revision can replace the tile immediately afterwards.
+  function followSpellOpener(entry,account){
+    const opener=document.activeElement;
+    if(opener?.dataset?.catalogEntry===undefined||owner()!==account)return;
+    const action=opener.closest?.('.catalog-tile')?.querySelector('[data-catalog-book]');
+    if(action?.dataset.catalogBookId===entry.id)focusBookAction(action);
+  }
   function editCatalogSpell(entry,owned){
+    const account=owner();
     SkazStorage.editSpell(entry,owned?.status??null,()=>{
+      followSpellOpener(entry,account);
       if(typeof page!=='undefined'&&page==='library'&&ownerKey!==snapshot())void load({retainResults:true});
     });
   }
@@ -893,12 +907,15 @@ const SkazCatalog = (() => {
     if(html!==null&&resultMarkup.get(region)!==html){
       const focused=document.activeElement;
       const activeSpell=focused?.dataset?.catalogBookId;
+      const wasVisible=activeSpell&&typeof workspaceControlVisible==='function'&&workspaceControlVisible(focused,{fully:true});
       region.innerHTML=html;
       resultMarkup.set(region,html);
       if(activeSpell&&focused.isConnected===false){
         const actions=[...region.querySelectorAll('[data-catalog-book]')].filter(button=>button.dataset.catalogBookId===activeSpell);
         const replacement=actions.find(button=>button.dataset.catalogBook===focused.dataset.catalogBook)||actions[0]||region;
-        replacement.focus({preventScroll:true});
+        // A delayed response must not undo the reader's own scroll.
+        if(wasVisible&&replacement!==region&&!workspaceControlVisible(replacement,{fully:true}))focusBookAction(replacement);
+        else replacement.focus({preventScroll:true});
       }
       if(typeof revealCatalogSearch==='function')revealCatalogSearch({results:true});
       if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
@@ -1069,7 +1086,10 @@ const SkazCatalog = (() => {
           editor.setAttribute('aria-disabled','true');
         }else button.disabled=true;
         try{
-          const confirmedBook=await SkazStorage.setSpell(entry,mark,detail.key,{keepReader});
+          const saving=SkazStorage.setSpell(entry,mark,detail.key,{keepReader});
+          // Direct writes close the reader synchronously, before the response.
+          if(!keepReader)followSpellOpener(entry,readerOwner);
+          const confirmedBook=await saving;
           if(keepReader&&button.isConnected&&detailBook===detail&&owner()===readerOwner&&detailVisible(detailSerial)){
             prepareDetailBook(entry,detailSerial,knownCaster,confirmedBook);
           }
