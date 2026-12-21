@@ -239,6 +239,8 @@ const SkazMulticlassAdvancement=(()=>{
   const name=id=>names.get(id)||'Класс';
   const minimumHitPoints=()=>Math.max(1,current.multiclass.hp);
   const maximumHitRoll=()=>plan.hitDie??12;
+  // Only an untouched manual field follows the sheet when a conflict reloads the same step.
+  const hitPointValue=()=>draft.hitValues[draft.hpKind]??String(current.multiclass.maxHp);
   const alive=()=>!closed&&isCurrent();
   const ownsFocus=()=>document.activeElement===document.body||body.contains(document.activeElement);
   const updateStatusVisibility=()=>{
@@ -562,7 +564,7 @@ const SkazMulticlassAdvancement=(()=>{
    ...Object.fromEntries(['landCantripId','landTerrainId'].filter(key=>draft[key]).map(key=>[key,draft[key]]))});
   async function loadPlan(waitingButton,{recoveryReason=null}={}){
    if(busy||!alive())return;
-   draft??={hpKind:'fixed',hitValues:{roll:'',manual:String(current.multiclass.maxHp)},reviewed:false,choiceKind:'manual',abilities:{},spells:{},book:[],spellSearch:Object.create(null),
+   draft??={hpKind:'fixed',hitValues:{roll:'',manual:null},reviewed:false,choiceKind:'manual',abilities:{},spells:{},book:[],spellSearch:Object.create(null),
     training:{},subclassId:'',replacementFrom:'',replacementTo:'',agreed:false};
    const refreshing=step==='changes'&&plan;
    const selection=planSelection();
@@ -707,7 +709,7 @@ const SkazMulticlassAdvancement=(()=>{
     const roll=kind==='roll';
     hpHelp.textContent=roll?'Введи число на кости без модификаторов.':
      'Введи итоговое значение. Сейчас максимум — '+current.multiclass.maxHp+'.';
-    hpInput=field(valueField,roll?'Результат броска':'Новый максимум','number',draft.hitValues[kind],value=>{
+    hpInput=field(valueField,roll?'Результат броска':'Новый максимум','number',hitPointValue(),value=>{
      draft.hitValues[kind]=value;
      if(hpProblem.hidden)return;
      hpInput.removeAttribute('aria-invalid');
@@ -1058,7 +1060,7 @@ const SkazMulticlassAdvancement=(()=>{
   }
   function readHitPoints(){
    if(draft.hpKind==='fixed')return {kind:'fixed'};
-   const point=Number(draft.hitValues[draft.hpKind]);
+   const point=Number(hitPointValue());
    if(draft.hpKind==='roll'){
     const maximum=maximumHitRoll();
     if(!Number.isInteger(point)||point<1||point>maximum)throw Error('Введи целый результат броска от 1 до '+maximum+'.');

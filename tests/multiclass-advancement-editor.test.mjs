@@ -817,6 +817,48 @@ test('a delayed subclass plan restores only the field that lost focus to the loa
  assert.equal(document.activeElement,refresh);
 });
 
+for(const initial of ['fixed','manual','edited'])test('after a conflict HP defaults follow the fresh sheet, retaining explicit input: '+initial,async()=>{
+ const q=editorFixture(),writes=[];
+ let reads=0;
+ const info={...entryShape,multiclass:{...entryShape.multiclass,hp:12,maxHp:30}};
+ q.mount(q.root,{info,transport:{
+  async multiclassPlan(){
+   if(++reads===2)throw Object.assign(Error('Лист обновлён'),{status:409});
+   return {plan};
+  },
+  async classes(){return {...info,multiclass:{...info.multiclass,revision:2,maxHp:40}};},
+  async sendMulticlass(body){writes.push(JSON.parse(body));return {};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const field=label=>walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+ const next=()=>q.button('Далее →').onclick();
+ function chooseManual(){
+  const method=field('Способ');
+  method.value='manual';method.emit('change');
+ }
+ async function review(){
+  next();next();
+  const box=field('Остальные классовые эффекты сверены вручную');
+  box.checked=true;box.emit('input');
+  await q.button('Проверить повышение').onclick();
+ }
+ next();await tick();
+ if(initial!=='fixed'){
+  chooseManual();
+  const input=field('Новый максимум');
+  assert.equal(input.value,'30');
+  if(initial==='edited'){input.value='45';input.emit('input');}
+ }
+ await review();
+ await q.button('Обновить план').onclick();
+ if(initial==='fixed')chooseManual();
+ const expected=initial==='edited'?45:40;
+ assert.equal(field('Новый максимум').value,String(expected));
+ await review();
+ assert.deepEqual(writes,[]);
+ await q.button('Подтвердить повышение').onclick();
+ assert.deepEqual(writes.map(write=>write.hitPoints),[{kind:'manual',maximum:expected}]);
+});
+
 test('switching hit point methods keeps independent inputs and commits only the visible choice',async()=>{
  const q=editorFixture(),writes=[],quotes=[];
  q.mount(q.root,{info:entryShape,transport:{
