@@ -8,8 +8,8 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','focus','selected'].includes(mode))){
- throw new Error('Usage: node scripts/verify-campaign-shortcut-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|focus|selected]');
+if(!playwright||!output||(mode&&!['observe','focus','selected','band'].includes(mode))){
+ throw new Error('Usage: node scripts/verify-campaign-shortcut-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|focus|selected|band]');
 }
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture(), exported=source.exportActive(15);
@@ -27,6 +27,22 @@ const active=page=>page.evaluate(()=>{
 });
 const settle=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
 const selector=section=>'.campaign-sections button[data-target="'+section+'"]';
+
+async function measureBand(page){
+ return page.evaluate(()=>{
+  const rect=selector=>{
+   const el=document.querySelector(selector);
+   if(!el?.getClientRects().length)return null;
+   const {x,y,width,height}=el.getBoundingClientRect();
+   return [x+scrollX,y+scrollY,width,height];
+  };
+  const buttons=[...document.querySelectorAll('.map-pagination button')].filter(el=>el.getClientRects().length);
+  const tops=buttons.map(el=>el.getBoundingClientRect().top);
+  return {buttons:buttons.length,aligned:new Set(tops).size<=1,clipped:Math.max(0,...buttons.map(el=>el.scrollWidth-el.clientWidth)),
+   strip:rect('.play-actor-strip'),actor:rect('.play-hero-name'),health:rect('#workspace-health'),
+   wallet:rect('#workspace-wallet'),overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
+ });
+}
 
 async function verifySelected(page,theme){
  const rows=[];
@@ -63,6 +79,22 @@ async function verifySelected(page,theme){
    });
    const expected=item.compact&&target==='map'?'campaign':target;
    const row={theme,width,height,target,expected,...item};
+   if(mode==='band'){
+    row.band=await measureBand(page);
+    assert.ok(row.band.overflow<=1&&row.band.clipped<=1,JSON.stringify(row));
+    if(['map','quests'].includes(target))assert.ok(row.band.buttons===2&&row.band.aligned,JSON.stringify(row));
+    for(const key of ['strip','actor','health','wallet']){
+     assert.ok(row.band[key],JSON.stringify(row));
+     for(const prior of rows){
+      if(prior.width!==width||prior.height!==height)continue;
+      assert.ok(row.band[key].every((v,i)=>Math.abs(v-prior.band[key][i])<=1),
+       JSON.stringify({key,prior,row}));
+     }
+    }
+    if(theme==='polar'&&width===320&&['map','quests'].includes(target)){
+     await page.locator('.map-pagination:visible').screenshot({path:join(output,target+'-pager.png')});
+    }
+   }
    rows.push(row);
    const ok=item.inContent&&item.route===target&&item.selected===expected&&item.outside<=1&&item.count===1&&item.cut<=1&&item.overflow<=1&&item.offset<=1&&item.hit;
    if(!ok||theme==='polar'&&width===320&&['library','play'].includes(target)){
@@ -176,6 +208,7 @@ async function verifyFocus(page,theme){
 
 mkdirSync(output,{recursive:true});
 const browser=await chromium.launch({channel:'msedge',
+ ignoreDefaultArgs:mode==='band'?['--hide-scrollbars']:undefined,
  args:process.env.SKAZ_QA_LARGE_PHONE==='1'?['--blink-settings=minimumFontSize=24']:[]});
 const reports=[];
 try{
@@ -193,8 +226,8 @@ try{
    await page.addInitScript(color=>localStorage.setItem('skaz-theme',color),theme);
    await page.goto(origin+'/#play');
    await page.locator('#sync-status[data-status=ready]').waitFor();
-   if(mode==='focus'||mode==='selected'){
-    const rows=await (mode==='selected'?verifySelected:verifyFocus)(page,theme);
+   if(['focus','selected','band'].includes(mode)){
+    const rows=await (mode==='focus'?verifyFocus:verifySelected)(page,theme);
     assert.deepEqual(failures,[]);
     assert.equal(store.read().revision,base.revision);
     assert.deepEqual(store.read().context,base.context);
