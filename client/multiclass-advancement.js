@@ -913,7 +913,9 @@ const SkazMulticlassAdvancement=(()=>{
   function renderReplacement(parent,options){
    const group=section(parent,'Замена известного заклинания');
    let destination=null,invalidField=null;
-   const source=spellSelect(group,{
+   const pair=el(group,'div');
+   pair.className='advancement-replacement-pair';
+   const source=spellSelect(el(pair,'div'),{
     label:'Какое заменить',searchLabel:'Поиск среди известных',queryKey:'replacementFrom',
     rows:options.fromOptions.map(row=>({...row,id:sourceIdentity(row)})),
     value:draft.replacementFrom,placeholder:'Без замены',change:value=>{
@@ -924,7 +926,7 @@ const SkazMulticlassAdvancement=(()=>{
      renderDestination();
     },
    });
-   const destinationGroup=el(group,'div');
+   const destinationGroup=el(pair,'div');
    const feedback=el(group,'div');
    feedback.className='advancement-replacement-feedback';
    const summary=el(feedback,'span');
