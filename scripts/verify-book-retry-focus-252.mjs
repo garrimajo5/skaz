@@ -54,7 +54,9 @@ async function check(browser,width,height,theme,leave=false){
   await retry.evaluate(el=>el.scrollIntoView({block:'center'}));
   const focused=async locator=>assert.ok(await locator.evaluate(el=>{
    const r=el.getBoundingClientRect();
-   return r.top>=0&&r.bottom<=innerHeight&&document.activeElement===el&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   const dock=document.querySelector('.bottomnav')?.getBoundingClientRect();
+   const bottom=dock?.height?Math.min(innerHeight,dock.top):innerHeight;
+   return r.top>=0&&r.bottom<=bottom&&document.activeElement===el&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
   }), 'focus must be visible on '+locator);
   await retry.focus();await capture('before');
   await page.keyboard.press('Enter');
