@@ -94,6 +94,7 @@ try{
  assert.ok(commands[0].mutationId);
  assert.equal(commands[2].targetMutationId,commands[0].mutationId);
  assert.deepEqual(commands.map(c=>c.delta),[-1,-1,1]);
+ assert.match(await page.locator('#toast.show .undo-detail').textContent(),/заряды 1 → 2/);
  await page.reload();
  await page.locator('#sync-status[data-state=ready]').waitFor();
  assert.equal(await balance(),2);

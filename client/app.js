@@ -2514,6 +2514,12 @@ async function change(label,fn,{undoable=true,confirmedProfileRest=false}={}){
   }catch(error){state=before;render();toast('Не сохранено: '+error.message)}
 }
 function log(title,text='',kind='Изменение'){text=state.profile.name+': '+text;((SkazStorage.can?.('shared')??true)?state.journal:state.notes).push({title,text,kind,at:Date.now(),time:new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})})}
+function resourceNotice(kind,label,before,after,undo){
+ const prefix=undo?'Отмена: ':'';
+ if(kind==='health')return prefix+label;
+ const separator=kind==='charges'?' · заряды ':': ';
+ return prefix+label+separator+before+' → '+after;
+}
 function resourceAction(resource,delta,label,undoable=true,targetMutationId,{chargeControl,oldAgreement}={}){
  const context=SkazStorage.contextKey();
  try{
@@ -2522,8 +2528,9 @@ function resourceAction(resource,delta,label,undoable=true,targetMutationId,{cha
   const after=health?health.hp:resource.kind==='hp'?Math.max(0,Math.min(command.maximum,command.before+delta)):command.before+delta,actual=after-command.before;
   const inverse=health?{kind:'health',operation:'restore',temporaryBefore:health.tempHp,hpAfter:command.before,tempAfter:resource.temporaryBefore,concentrationBefore:health.concentration,concentrationAfter:command.resource.concentrationBefore,checksAfter:command.resource.checksBefore||[],deathAfter:command.resource.deathBefore}
    :resource.kind==='charges'&&oldAgreement?{...resource,agreement:oldAgreement}:resource;
-  const undo=undoable&&(actual||health&&(health.tempHp!==resource.temporaryBefore||health.concentration!==resource.concentrationBefore||JSON.stringify(health.concentrationChecks||[])!==JSON.stringify(command.resource.checksBefore||[])||JSON.stringify(health.deathSaves)!==JSON.stringify(command.resource.deathBefore)))?()=>{if(context!==SkazStorage.contextKey()||generation!==SkazStorage.resourceGeneration())return toast('После этого были другие действия. Открой историю для сверки');resourceAction(inverse,health?1:-actual,'Отмена: '+label,false,command.mutationId);}:undefined;
-  toast(label+' · записано в очередь',undo,{resourceUndo:true,queuedUndo:Boolean(targetMutationId),chargeControl});return true;
+  const undo=undoable&&(actual||health&&(health.tempHp!==resource.temporaryBefore||health.concentration!==resource.concentrationBefore||JSON.stringify(health.concentrationChecks||[])!==JSON.stringify(command.resource.checksBefore||[])||JSON.stringify(health.deathSaves)!==JSON.stringify(command.resource.deathBefore)))?()=>{if(context!==SkazStorage.contextKey()||generation!==SkazStorage.resourceGeneration())return toast('После этого были другие действия. Открой историю для сверки');resourceAction(inverse,health?1:-actual,label,false,command.mutationId);}:undefined;
+  const notice=resourceNotice(resource.kind,label,command.before,after,Boolean(targetMutationId));
+  toast(notice+' · записано в очередь',undo,{resourceUndo:true,queuedUndo:Boolean(targetMutationId),chargeControl});return true;
  }catch(error){toast(error.message,undefined,{error:true,persistent:true});return false;}
 }
 const healthRecent=new Map();
@@ -2653,7 +2660,7 @@ document.addEventListener('click',e=>{
  const before=key==='inspiration'?state.inspiration:state.slots[level],max=key==='inspiration'?4:[4,3,2][level-1],next=before+delta;
  if(next<0||next>max)return;
  const title=key==='inspiration'?'Вдохновение барда · к8':level+' круг';
- if(SkazStorage.resourceDelta&&location.protocol!=='file:'){resourceAction(key==='inspiration'?{kind:'inspiration'}:{kind:'slot',level},delta,title+': '+before+' → '+next);return;}
+ if(SkazStorage.resourceDelta&&location.protocol!=='file:'){resourceAction(key==='inspiration'?{kind:'inspiration'}:{kind:'slot',level},delta,title);return;}
  change(title+': '+before+' → '+next,()=>{if(key==='inspiration')state.inspiration=next;else state.slots[level]=next;log(title,before+' → '+next,'Ресурс')});return;
  }
  if(b.id==='catalog-return-to-summons'){

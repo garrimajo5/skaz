@@ -1617,7 +1617,7 @@ const SkazStorage = (() => {
         if(resourceQueue&&['spend','recover'].includes(chargeAction)){
           const resource={kind:'charges',catalogId:item.catalogId,unit};
           const delta=chargeAction==='spend'?-amount:amount;
-          const label=item.entry.name.ru+' № '+(unit+1)+' · заряды '+previous+' → '+next;
+          const label=item.entry.name.ru+' № '+(unit+1);
           const originalFilter=inventoryFilter;
           const chargeControl=()=>{
             const root=document.getElementById('inventory-page');
@@ -2511,11 +2511,11 @@ const SkazStorage = (() => {
       if(counter.current===0)return toast('Оружие дыхания израсходовано. Остаток можно поправить вручную.');
       try{
         const name=id==='quick-dragon-fear'?'Драконий страх':'Оружие дыхания';
-        resourceAction({kind:'counter',counterId:counter.id},-1,name+' · '+counter.current+' → '+(counter.current-1));
+        resourceAction({kind:'counter',counterId:counter.id},-1,name);
       }catch(error){toast(error.message);}
       return;
     }
-    if(event.target.closest('button')?.dataset?.counterId){const button=event.target.closest('button');if(button.disabled)return;try{if(button.dataset.sheetContext!==snapshotKey())throw new Error('Игра или права изменились. Открой ресурс заново');if(resourceQueue&&!demo){const counter=characterSheet?.counters.find(c=>c.id===button.dataset.counterId),delta=Number(button.dataset.counterDelta);if(!counter||![-1,1].includes(delta)||counter.current+delta<0||counter.current+delta>counter.max)return;resourceAction({kind:'counter',counterId:counter.id},delta,counter.name+': '+counter.current+' → '+(counter.current+delta));}else await changeCounter(button.dataset.counterId,Number(button.dataset.counterDelta),button.dataset.sheetContext);}catch(error){toast(error.message);}}
+    if(event.target.closest('button')?.dataset?.counterId){const button=event.target.closest('button');if(button.disabled)return;try{if(button.dataset.sheetContext!==snapshotKey())throw new Error('Игра или права изменились. Открой ресурс заново');if(resourceQueue&&!demo){const counter=characterSheet?.counters.find(c=>c.id===button.dataset.counterId),delta=Number(button.dataset.counterDelta);if(!counter||![-1,1].includes(delta)||counter.current+delta<0||counter.current+delta>counter.max)return;resourceAction({kind:'counter',counterId:counter.id},delta,counter.name);}else await changeCounter(button.dataset.counterId,Number(button.dataset.counterDelta),button.dataset.sheetContext);}catch(error){toast(error.message);}}
     if (id === 'open-quests') questList();
     if (id === 'open-spellbook') spellbook();
     if (['open-inventory','nav-inventory','catalog-inventory-open'].includes(id)) {if(typeof go==='function' && location.protocol!=='file:'){closeModal();if(!event.target.closest('button')?.dataset?.page)go('inventory');}else inventory();}

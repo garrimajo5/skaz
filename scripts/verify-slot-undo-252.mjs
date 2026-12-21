@@ -27,7 +27,7 @@ function setSlot(current,max,preceding=[]){
   sheet:{ruleset:'5e-2014',ancestry:'',className:'Тестовый волшебник',subclass:'',level:5,
    counters:[...preceding,{id:'qa-slot-one',name:'Ячейки 1 круга',current,max}]}});
 }
-async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false,rotation=null,scrollAway=false}={}){
+async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false,rotation=null,scrollAway=false,recover=false}={}){
  const [width,height,theme]=profile;
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(5000);
@@ -40,7 +40,7 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   const group=slot(page,route);
   const counter=before.characterSheet.counters.find(c=>c.id==='qa-slot-one');
   const numeric=counter.current>counter.max;
-  const index=numeric?0:counter.current-1;
+  const index=numeric?0:recover?counter.current:counter.current-1;
   const button=group.locator('button').nth(index);
   await button.focus();
   if(rotation&&(numeric||switchRoute))await button.evaluate(b=>b.scrollIntoView({block:'center',inline:'center'}));
@@ -138,6 +138,8 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   if(menuOpen)assert.equal(await page.locator('#session-menu').evaluate(menu=>menu.open),false);
   else if(!switchRoute)assert.ok(await button.evaluate(hit),'returned after undo');
   const notice=page.locator('#toast.show > span');
+  const undoDetail=await notice.locator('.undo-detail').textContent();
+  assert.ok(undoDetail.includes((counter.current+(recover?1:-1))+' → '+counter.current),'undo describes the restored balance: '+undoDetail);
   assert.ok(await notice.evaluate(el=>el.innerText.includes('очеред')&&el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1),'readable undo status');
   if(empty&&height===212){
    assert.equal(await notice.locator('.undo-short').innerText(),'Отмена в очереди');
@@ -288,6 +290,7 @@ try{
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
  const profiles=[[320,568,'polar'],[820,1180,'atlas'],[1180,820,'coal'],[1512,982,'polar']];
  setSlot(3,4);
+ for(const route of ['spells','play'])await check([390,844,'atlas'],route,{recover:true,rotation:'direct'});
  for(const profile of profiles)for(const route of ['play','spells']){
   await check(profile,route);
   await check(profile,route,{switchRoute:true});
