@@ -1380,6 +1380,54 @@ for(const failure of [false,true]){
  });
 }
 
+test('replacement search retains each selected source, resets dependent choices and keeps filters out of the command',async()=>{
+ const q=editorFixture(),writes=[];
+ const spell=(catalogId,ru,en)=>({catalogId,level:1,name:{ru,en}});
+ const a={...spell('berries','Чудо-ягоды','Goodberry'),sourceKey:'ranger-berries'};
+ const b={...spell('heal','Лечение ран','Cure Wounds'),sourceKey:'ranger-heal'};
+ const fog=spell('fog','Туманное облако','Fog Cloud'),jump=spell('jump','Прыжок','Jump');
+ const forecast={...plan,spellChoices:{replacement:{fromOptions:[a,b],options:[fog,jump]}}};
+ q.mount(q.root,{info:entryShape,transport:{
+  async multiclassPlan(){return {plan:forecast};},
+  async sendMulticlass(body){writes.push(JSON.parse(body));return {};},
+ },onStep(){},onAccepted(){},isCurrent:()=>true});
+ const field=label=>walk(q.root).find(node=>node.getAttribute('aria-label')===label);
+ const update=(label,value)=>{
+  const node=field(label);
+  node.value=value;node.emit(node.type==='search'?'input':'change');
+ };
+ const from='Какое заменить',to='Какое изучить',old='Поиск среди известных',query='Поиск нового заклинания';
+ const identity=row=>JSON.stringify([row.catalogId,row.sourceKey]);
+ const next=()=>q.button('Далее →').onclick();
+ next();await tick();next();
+ assert.equal(field(query),undefined);
+ update(old,'BERRY');assert.deepEqual(field(from).children.map(row=>row.value),['',identity(a)]);
+ update(from,identity(a));update(query,'cloud fog');
+ assert.deepEqual(field(to).children.map(row=>row.value),['','fog']);
+ update(to,'fog');
+ update(query,'прыж');update(old,'лечение');
+ assert.equal(field(from).value,identity(a));
+ assert.equal(field(to).value,'fog');
+ assert.match(field(to).children[1].textContent,/Вне поиска.*Туманное облако/);
+ update(from,identity(b));
+ assert.equal(field(query).value,'');
+ assert.equal(field(to).value,'');
+ update(to,'jump');update(query,'несуществующее');
+ next();q.button('Назад').onclick();
+ assert.equal(field(old).value,'лечение');
+ assert.equal(field(query).value,'несуществующее');
+ assert.equal(field(to).value,'jump');
+ assert.equal(writes.length,0);
+ next();
+ const review=field('Остальные классовые эффекты сверены вручную');
+ review.checked=true;review.emit('input');
+ await q.button('Проверить повышение').onclick();
+ await q.button('Подтвердить повышение').onclick();
+ assert.equal(writes.length,1);
+ assert.deepEqual(writes[0].spellReplacement,{catalogId:'heal',sourceKey:'ranger-heal',newCatalogId:'jump'});
+ assert.doesNotMatch(JSON.stringify(writes[0]),/несуществующее|лечение|spellSearch/);
+});
+
 test('incomplete replacement focuses the new spell without replacing unrelated pickers',async()=>{
  const q=editorFixture(),writes=[];
  const known={catalogId:'known',level:1,name:{ru:'Новое изучение',en:'New study'}};
@@ -1405,6 +1453,7 @@ test('incomplete replacement focuses the new spell without replacing unrelated p
  pick(learned);
  const origin=field('Какое заменить');
  select(origin,JSON.stringify(['old','bard-source']));
+ assert.equal(field('Поиск среди известных'),undefined);
  assert.equal(field('Какое заменить'),origin);
  assert.equal(field('Найти заклинание'),search);
  assert.equal(field('Новое изучение / New study · 1 круг'),learned);
