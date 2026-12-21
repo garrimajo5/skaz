@@ -306,7 +306,7 @@ const SkazStorage = (() => {
     if(busy){if(badgeSavingSince===null){badgeSavingSince=Date.now();const started=badgeSavingSince;setTimeout(()=>{if(badgeSavingSince===started)paint();},1000);}return {text:Date.now()-badgeSavingSince>=1000?'Сохраняю…':'В очереди · '+number,kind:'saving',icon:'pending'};}
     badgeSavingSince=null;
     if(['conflict','resource-conflict','denied'].includes(status))return {text:status==='denied'?'Нет доступа':'Нужен выбор · '+(number==='0'?'1':number),kind:'conflict',icon:'warning'};
-    if(status==='resource-pending')return {text:'Нет подтверждения · '+number,kind:'pending',icon:'offline'};
+    if(status==='resource-pending')return {text:'Ждём ответа · '+number,kind:'pending',icon:'offline'};
     if(['error','pending'].includes(status))return {text:'Без сети · ждут '+number,kind:'pending',icon:'offline'};
     if(status==='ready'&&message===remoteCheckWarning)return {text:'Сбой проверки связи',kind:'pending',icon:'offline'};
     if(status==='stale')return {text:'Есть обновления',kind:'pending',icon:'refresh'};
