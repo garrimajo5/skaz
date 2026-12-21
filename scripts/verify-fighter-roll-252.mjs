@@ -102,10 +102,8 @@ async function verifyEntry(page,host,before){
  await page.setViewportSize({width:820,height:1180});
  await next.tap();await frame(page);
  const picked=[];
- const groups=host.locator('.advancement-spells');
- assert.equal(await groups.count(),2);
- for(const [index,count] of [6,3].entries()){
-  const boxes=groups.nth(index).getByRole('checkbox');
+ for(const [title,count] of [['Записи в книгу',6],['Заговоры',3]]){
+  const boxes=host.getByRole('group',{name:title,exact:true}).getByRole('checkbox');
   assert.ok(await boxes.count()>=count);
   for(let i=0;i<count;i++){
    const box=boxes.nth(i);
