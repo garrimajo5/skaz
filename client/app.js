@@ -2037,13 +2037,28 @@ function workspaceVerticalBounds(viewport){
  const dock=bar&&getComputedStyle(bar).position==='fixed'?bar.getBoundingClientRect():null;
  return {top:Math.max(start,header?.bottom??start),bottom:Math.min(end,dock?.height?dock.top:end,nav?.height?nav.top:end)};
 }
-function revealCatalogSearch(){
+function revealCatalogSearch({layout=false,results=false}={}){
  const field=document.activeElement, viewport=window.visualViewport;
- if(page!=='library'||!field?.matches?.('#catalog-search input[name=q]')||!SkazUI.keyboardReducesViewport(viewport,window.innerHeight))return;
+ if(page!=='library'||(viewport?.scale??1)!==1)return;
+ const search=field?.matches?.('#catalog-search input[name=q]');
+ const back=field?.id==='catalog-return-to-summons';
+ if(!search&&!back)return;
+ // Only entry and resize should bring a summon draft back into view.
+ // Asynchronous results must not undo manual scrolling.
+ const draft=currentSummonCatalogReturn();
+ if(results&&draft)return;
+ const fromSummon=layout&&draft;
+ if(!fromSummon&&!(search&&SkazUI.keyboardReducesViewport(viewport,window.innerHeight)))return;
  const {top,bottom}=workspaceVerticalBounds(viewport);
  const bounds=field.getBoundingClientRect();
- if(bottom>top&&(bounds.top<top||bounds.bottom>bottom)){
+ const margin=fromSummon?6:0;
+ if(bottom>top&&(bounds.top<top+margin||bounds.bottom>bottom-margin)){
   window.scrollBy({top:Math.round((bounds.top+bounds.bottom-top-bottom)/2),behavior:'instant'});
+ }
+ if(fromSummon){
+  const label=field.closest?.('label');
+  if(label)revealBelowFixedCrest(label);
+  revealBelowFixedCrest(field);
  }
 }
 function revealPlayDialogTrigger(target){
@@ -3050,6 +3065,7 @@ document.addEventListener('mouseup',clearBiographyPress,true);
 document.addEventListener('keydown',clearBiographyPress,true);
 window.addEventListener('blur',clearBiographyPress);
 $('#main')?.addEventListener('focusin',event=>{
+ if(page==='library'&&event.target.matches?.('#catalog-return-to-summons:focus-visible'))revealCatalogSearch({layout:true});
  if(page==='inventory'&&event.target.matches?.(inventoryChargeSelector))scheduleWorkspaceNotice();
  if(page==='play'&&event.target.matches?.('[data-play-read="spell"]:focus-visible'))scheduleWorkspaceNotice();
  // Older browsers scroll focused slots behind the bottom menu. Pointer presses
@@ -3148,7 +3164,7 @@ function revealWorkspaceAfterResize(){
  }
  rememberDialogReadingFocus($('#dialog-content'));
  revealCharacterTabsAtTop();
- revealCatalogSearch();
+ revealCatalogSearch({layout:true});
  syncHeroKeyboardSpace();
  if(page==='hero')biographyDrafts.forEach(resizeIdleBiography);
  restoreHeroFocusAfterResize();

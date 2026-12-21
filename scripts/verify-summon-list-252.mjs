@@ -286,6 +286,69 @@ async function checkList(){
  await page.close();
 }
 
+async function checkBestiaryFocus(page){
+ const search=page.locator('#catalog-search input[name=q]');
+ const back=page.locator('#catalog-return-to-summons');
+ const check=async control=>{
+  assert.equal(await control.evaluate(node=>{
+   const r=node.getBoundingClientRect();
+   const dock=document.querySelector('.bottomnav')?.getBoundingClientRect();
+   const end=dock?.height?dock.top:innerHeight;
+   return node===document.activeElement&&r.top>=0&&r.bottom<=end&&
+    [r.left+5,r.right-5].every(x=>node.contains(document.elementFromPoint(x,r.top+r.height/2)));
+  }),true,String(control)+' '+JSON.stringify(page.viewportSize()));
+ };
+ // Simulate a visual keyboard and hold the response while reading below search.
+ await page.setViewportSize({width:390,height:568});await frame(page);
+ await page.evaluate(()=>{
+  Object.defineProperty(visualViewport,'height',{configurable:true,value:240});
+  visualViewport.dispatchEvent(new Event('resize'));
+ });
+ await frame(page);
+ const wolfQuery=url=>url.pathname==='/api/catalog'&&url.searchParams.get('q')==='волк';
+ let resume;
+ const gate=new Promise(resolve=>{resume=resolve});
+ await page.route(wolfQuery,async route=>{await gate;await route.continue()},{times:1});
+ const pending=page.waitForRequest(request=>wolfQuery(new URL(request.url())));
+ try{
+  await search.fill('волк');
+  await search.press('ArrowLeft');
+  await pending;
+  await page.evaluate(()=>window.scrollBy({top:190,behavior:'instant'}));await frame(page);
+  assert.ok(await search.evaluate(n=>n.getBoundingClientRect().top<0));
+  const position=await page.evaluate(()=>scrollY);
+  resume();
+  await page.locator('#catalog-results[aria-busy=false]').waitFor();await frame(page);
+  assert.equal(await page.evaluate(()=>scrollY),position);
+ }finally{
+  resume();
+  await page.evaluate(()=>{
+   delete visualViewport.height;
+   visualViewport.dispatchEvent(new Event('resize'));
+  });
+ }
+ await frame(page);
+ await check(search);
+ for(const [width,height] of [[820,610],[1180,380],[700,212],[320,240],[390,288],[820,1180],[320,240]]){
+  await page.setViewportSize({width,height});await frame(page);
+  await check(search);
+  assert.deepEqual(await search.evaluate(n=>[n.value,n.selectionStart,n.selectionEnd]),['волк',3,3]);
+  if(width===700){
+   if(!mode)assert.ok(await back.evaluate(n=>{
+    const r=n.getBoundingClientRect();
+    return n.contains(document.elementFromPoint(r.left+5,r.top+r.height/2));
+   }));
+   await page.screenshot({path:join(dir,'bestiary-search.png')});
+  }
+ }
+ await page.keyboard.press('Shift+Tab');await frame(page);
+ await check(back);
+ for(const [width,height] of [[700,212],[390,288],[320,240],[1180,820]]){
+  await page.setViewportSize({width,height});await frame(page);
+  await check(back);
+ }
+}
+
 async function checkCampaignReturn(){
  const {page,l,manager,form,list,id,hp,tap,add}=await openGame();
  await tap(l('#play-battle-toggle'));
@@ -296,7 +359,7 @@ async function checkCampaignReturn(){
  await tap(manager);
  await hp.fill('0');
  await tap(l('#play-summon-bestiary'));
- await page.setViewportSize({width:1180,height:820});await frame(page);
+ await checkBestiaryFocus(page);
  await tap(l('#catalog-return-to-summons'));
  assert.equal(await hp.inputValue(),'0');
  await tap(form.locator('[type=submit]'));

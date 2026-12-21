@@ -345,6 +345,36 @@ test('a deferred dialog return clears the crest after the keyboard leaves only f
  assert.deepEqual(JSON.parse(result),[-42]);
 });
 
+test('bestiary layout follows the active summon draft, not delayed results, zoom or another campaign',()=>{
+ const h=harness();
+ const result=h.run(`
+  page='library';
+  const calls=[];
+  window.innerHeight=240;
+  window.visualViewport={offsetTop:0,height:240,scale:1};
+  window.scrollBy=options=>calls.push(options.top);
+  $('.bottomnav').getBoundingClientRect=()=>({top:170,height:70});
+  getComputedStyle=()=>({position:'static'});
+  document.activeElement={matches:s=>s==='#catalog-search input[name=q]',getBoundingClientRect:()=>({top:320,bottom:370})};
+  revealCatalogSearch({layout:true});
+  summonCatalogReturn={context:'same',resume:()=>{}};
+  revealCatalogSearch({results:true});
+  window.innerHeight=640;
+  revealCatalogSearch({results:true});
+  revealCatalogSearch();
+  window.innerHeight=240;
+  revealCatalogSearch({layout:true});
+  window.visualViewport.scale=2;
+  revealCatalogSearch({layout:true});
+  window.visualViewport.scale=1;
+  document.activeElement={id:'catalog-return-to-summons',getBoundingClientRect:()=>({top:-30,bottom:14})};
+  revealCatalogSearch({layout:true});
+  summonCatalogReturn.context='other';
+  revealCatalogSearch({layout:true});
+  JSON.stringify(calls)`);
+ assert.deepEqual(JSON.parse(result),[260,260,-93]);
+});
+
 test('a reduced keyboard viewport reveals catalog search without moving a visible field',()=>{
  const h=harness();
  const result=h.run(`

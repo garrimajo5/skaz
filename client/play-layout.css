@@ -2209,6 +2209,11 @@ body[data-page="play"] .play-layout { display: block; }
     box-shadow: 0 0 0 1px var(--line);
   }
   .workspace-brand-title { display: none; }
+  /* The return control can share the crest row when search has focus. */
+  #catalog-return-to-summons {
+    margin-inline-start: auto;
+    max-inline-size: calc(100% - var(--brand-inset) - var(--touch, 44px));
+  }
   .play-heading, .workspace-loading {
     padding-inline-start: calc(var(--brand-inset) + var(--touch, 44px) + 10px);
   }
