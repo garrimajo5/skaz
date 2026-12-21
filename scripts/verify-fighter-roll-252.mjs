@@ -586,11 +586,18 @@ async function verifyEntry(page,host,before){
  await next.tap();await frame(page);
  const error=host.locator('#advancement-hit-points-problem');
  assert.match(await error.innerText(),/от 12 до 999/);
- assert.ok(await maximum.evaluate(hit),'maximum lost focus');
- assert.ok(await error.evaluate(el=>{
-  const r=el.getBoundingClientRect();
-  return [r.top+1,r.bottom-1].every(y=>el.contains(document.elementFromPoint(r.left+5,y)));
- }),'maximum error clipped');
+ const checkMaximumError=async()=>{
+  assert.ok(await maximum.evaluate(hit),'maximum lost focus');
+  assert.ok(await error.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   return [r.top+1,r.bottom-1].every(y=>el.contains(document.elementFromPoint(r.left+5,y)));
+  }),'maximum error clipped');
+ };
+ await checkMaximumError();
+ await page.setViewportSize({width:320,height:460});await frame(page);
+ await next.focus();await next.press('Enter');await frame(page);
+ await checkMaximumError();
+ assert.ok(await maximum.evaluate(el=>el.getBoundingClientRect().width>=120),'narrow maximum field');
  await maximum.fill('40');
  assert.equal(await error.evaluate(el=>getComputedStyle(el).display),'none');
  await page.setViewportSize(previousSize);await frame(page);

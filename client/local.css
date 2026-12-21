@@ -586,6 +586,7 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 }
 #class-advancement-host .advancement-hit-choice .advancement-field { min-width:0; align-content:start; }
 #class-advancement-host .advancement-hit-choice select { width:100%; min-height:48px; }
+#class-advancement-host .advancement-hit-choice input[type=number] { width:min(100%,8rem); }
 #class-advancement-host .advancement-hit-choice > p { margin:4px 0 0; color:var(--muted); }
 #class-advancement-host .advancement-field input[type=number] { margin-inline-start:0; }
 #class-advancement-host button[aria-disabled=true] { cursor:wait; }
