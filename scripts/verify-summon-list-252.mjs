@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve,join} from 'node:path';
-import {mkdirSync} from 'node:fs';
+import {mkdirSync,readFileSync} from 'node:fs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const [pkg,dir,mode='']=process.argv.slice(2);
 if(!pkg||!dir||mode&&mode!=='--large-type')throw new Error('Usage: node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
+const themeAudit=readFileSync(new URL('./browser-theme-audit.js',import.meta.url),'utf8');
 const origin='http://127.0.0.1:4337';
 const fixture=createQuickAccessFixture({campaignPeople:true});
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
@@ -16,14 +17,16 @@ try{
  mkdirSync(dir,{recursive:true});
  await checkList();
  await checkCampaignReturn();
+ for(const theme of ['polar','coal','atlas'])await checkSwitchConfirmation(theme);
 }finally{
  await browser.close();
  if(fixture.server.listening)await fixture.stop();
 }
 
-async function openGame(){
+async function openGame(theme){
  const page=await browser.newPage({hasTouch:true,viewport:{width:820,height:1180}});
  page.setDefaultTimeout(5000);
+ if(theme)await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
  await page.goto(origin+'/#play');
  await page.locator('#sync-status[data-state=ready]').waitFor();
 
@@ -44,6 +47,60 @@ async function openGame(){
   return id();
  };
  return {page,l,manager,form,list,active,id,hp,tap,add};
+}
+
+async function checkSwitchConfirmation(theme){
+ const {page,manager,form,list,hp,tap,add,id}=await openGame(theme);
+ const first=await add(1,'Ворон');
+ await tap(manager);
+ await tap(list.first());
+ await tap(manager);
+ const name=form.locator('[name=name]'),max=form.locator('[name=maximum]');
+ await name.fill('Новый Страж');
+ await hp.fill('0');
+ await max.fill('12');
+ await tap(list.nth(1));
+ await page.addScriptTag({content:themeAudit});
+ const expected=['play-switch-title','play-switch-description','play-switch-back','play-switch-discard'];
+ for(const key of ['play-switch-back','play-switch-discard']){
+  await page.keyboard.press('Tab');await frame(page);
+  const audit=await page.evaluate(ids=>{
+   const {rows,focus,theme}=window.auditSkazTheme();
+   return {labels:rows.filter(r=>ids.includes(r.id)),focus,theme};
+  },expected);
+  assert.equal(audit.theme,theme);
+  assert.equal(audit.focus.id,key);
+  assert.ok(audit.focus.visible);
+  assert.deepEqual(audit.labels.map(row=>row.id).sort(),[...expected].sort());
+  for(const row of [...audit.labels,audit.focus]){
+   assert.ok(row.pass&&Number.isFinite(row.ratio)&&!row.manual?.length,theme+' '+row.id);
+  }
+ }
+ await page.keyboard.press('Escape');
+ assert.equal(await name.inputValue(),'Новый Страж');
+ assert.equal(await hp.inputValue(),'0');
+ assert.equal(await max.inputValue(),'12');
+ assert.ok(await name.evaluate(el=>document.activeElement===el));
+ await tap(form.locator('[type=submit]'));
+ const second=await id();
+ assert.ok(second&&first!==second);
+ await tap(manager);
+ assert.equal(await list.count(),3);
+ await max.fill('');
+ await tap(list.nth(1));
+ await tap(page.locator('.dialog-close'));
+ assert.equal(await max.inputValue(),'');
+ assert.ok(await max.evaluate(el=>document.activeElement===el));
+ await max.fill('12');
+ await tap(list.nth(1));
+ assert.equal(await id(),first);
+ await tap(manager);
+ assert.equal(await list.count(),3);
+ await tap(list.nth(2));
+ assert.equal(await id(),second);
+ assert.equal(await page.locator('.play-hp-current').innerText(),'0');
+ await page.close();
+ console.log(theme,'confirmation contrast, focus and unsaved summon OK');
 }
 
 async function checkList(){
