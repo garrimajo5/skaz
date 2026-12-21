@@ -44,7 +44,15 @@ async function check(browser,width,height,theme,view,kind,index){
   const title=page.locator('dialog[open] #catalog-detail-title');
   await title.waitFor();
   const text=await title.innerText();
-  if(touch)await page.locator('#dialog-content').evaluate(el=>el.scrollTop=el.scrollHeight);
+  let scrolled=0;
+  if(touch){
+   scrolled=await page.locator('#dialog-content').evaluate(el=>{
+    const start=el.scrollTop;
+    el.scrollTop=el.scrollHeight;
+    return el.scrollTop-start;
+   });
+   if(scrolled>0)scrolledReaders++;
+  }
   await page.setViewportSize({width:height,height:width});
   await frame(page);
   assert.equal(await title.innerText(),text);
@@ -53,7 +61,7 @@ async function check(browser,width,height,theme,view,kind,index){
   await title.waitFor({state:'hidden'});
   await frame(page);
   const b=await read();
-  console.log(JSON.stringify({width,height,theme,view,kind,index,label,text,a,b}));
+  console.log(JSON.stringify({width,height,theme,view,kind,index,label,text,scrolled,a,b}));
   await page.screenshot({path:join(out,width+'-'+kind+'-'+view+'.png')});
   assert.equal(label,'Открыть: '+text);
   assert.equal(await tile.getAttribute('aria-label'),label);
@@ -75,6 +83,7 @@ async function check(browser,width,height,theme,view,kind,index){
   store.close();
  }
 }
+let scrolledReaders=0;
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:large?['--hide-scrollbars']:undefined,
  args:large?['--blink-settings=minimumFontSize=24']:[]});
 try{
@@ -82,4 +91,5 @@ try{
   for(const view of ['cards','list'])await check(browser,...profile,view,'spell',9);
   for(const kind of ['item','monster'])await check(browser,...profile,'cards',kind,7);
  }
+ if(touch)assert.ok(scrolledReaders>0,'expected a scrollable description');
 }finally{await browser.close()}
