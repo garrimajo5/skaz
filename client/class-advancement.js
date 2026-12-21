@@ -179,6 +179,9 @@ el('p','Подтверждается прежний покровитель Ис�
   if(maximum===null)return 'Укажи общий уровень, чтобы рассчитать число известных рун.';
   return '';
  }
+ function featSummaryLabel(name,agreedWithGm){
+  return 'Черта: '+name+(agreedWithGm===true?' · согласовано с мастером':'')+'.';
+ }
  function separateFeatRequirement(requirement,warnings=[]){
   return typeof requirement==='string'&&requirement&&!warnings.some(warning=>{
    const text=typeof warning==='string'?warning:warning?.message;
@@ -931,7 +934,7 @@ el('p','Подтверждается прежний покровитель Ис�
       el('p',origin.name+': панель проверок покажет бонус +'+bonus+' к проверкам СИЛ, ЛОВ и ТЕЛ без владения. Он не складывается с владением; спасброски и ручная инициатива не меняются.',summary);
      }
      if(feat){
-      el('p','Черта: '+feat.name+(feat.agreement?' · согласовано с мастером':'')+'. Эффекты учитываются вручную.',summary);
+      el('p',featSummaryLabel(feat.name,feat.agreement)+' Эффекты учитываются вручную.',summary);
       for(const charge of featChargeSummaries(feat.chargeRules))el('p',charge,summary).className='small';
       renderFeatNotices(summary,feat);
       if(['counter-id-conflict','unknown-maximum'].includes(result.featCounterUnavailable))el('p','Счётчики черты создать не удалось. Остатки можно учитывать вручную.',summary).className='notice';
@@ -1098,5 +1101,5 @@ el('p','Подтверждается прежний покровитель Ис�
   destroy(){closed=true;epoch++;pending=null;writeUnconfirmed=false;root.replaceChildren();}
  };
  }
- return {mount,featCorrectionTarget,separateFeatRequirement,createSpellResults,refreshNamedOptions,classMismatchNotice,setButtonWaiting,refreshFeatOptions,featChargeSummaries,featRecoveryLabel,runeKnowledgeSummary};
+ return {mount,featSummaryLabel,featCorrectionTarget,separateFeatRequirement,createSpellResults,refreshNamedOptions,classMismatchNotice,setButtonWaiting,refreshFeatOptions,featChargeSummaries,featRecoveryLabel,runeKnowledgeSummary};
 })();
