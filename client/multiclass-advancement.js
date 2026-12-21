@@ -542,6 +542,7 @@ const SkazMulticlassAdvancement=(()=>{
    if(onManual)action(body,'Изменить уровни вручную',onManual).className='text-button advancement-manual-link';
    return title;
   }
+  const trainingLabel=kind=>kind==='skill'?'Навык':'Музыкальный инструмент';
   function checkPrerequisites(entry,{editable=false,agreed=false}={}){
    if(!entry)return;
    el(body,'h4','Требования к классам');
@@ -559,6 +560,9 @@ const SkazMulticlassAdvancement=(()=>{
     }
    }
    if(entry.training.fixed.length)el(body,'p','Владения при входе: '+entry.training.fixed.map(id=>training[id]||id).join(', ')+'.');
+   if(entry.training.notices?.includes('druid-metal-armor-and-shields')){
+    el(body,'p','Друиды обычно не носят металлические доспехи и не используют металлические щиты.');
+   }
   }
   const planSelection=()=>({...target,...(draft.subclassId?{subclassId:draft.subclassId}:{}),
    ...Object.fromEntries(['landCantripId','landTerrainId'].filter(key=>draft[key]).map(key=>[key,draft[key]]))});
@@ -729,7 +733,7 @@ const SkazMulticlassAdvancement=(()=>{
    if(plan.entry?.choiceOptions?.length){
     const group=section(form,'Владения на выбор');
     for(const option of plan.entry.choiceOptions){
-     select(group,option.kind==='skill'?'Навык':'Музыкальный инструмент',[['','Выбрать вручную позже'],
+     select(group,trainingLabel(option.kind),[['','Выбрать вручную позже'],
       ...option.ids.map(id=>[id,proficiencies[id]||id])],draft.training[option.kind],value=>{draft.training[option.kind]=value;});
     }
    }
@@ -1204,9 +1208,16 @@ const SkazMulticlassAdvancement=(()=>{
    renderPreparation(body,next.spellChoices?.preparation);
    renderChosenSpells(body,next.spellChoices,payload);
    if(payload.subclassId)el(body,'p','Подкласс: '+(subclasses[payload.subclassId]||payload.subclassId)+'.');
-   if(payload.selections?.length)el(body,'p','Выбранные владения: '+payload.selections.map(({id})=>proficiencies[id]||id).join(', ')+'.');
    renderSpellGrants(body,next.spellChoices);
    checkPrerequisites(next.entry,{agreed:payload.agreedWithGm===true});
+   if(next.entry?.choiceOptions?.length){
+    for(const {kind} of next.entry.choiceOptions){
+     const choice=payload.selections?.find(row=>row.kind===kind);
+     el(body,'p',trainingLabel(kind)+': '+(choice?(proficiencies[choice.id]||choice.id):'выбрать позже')+'.');
+    }
+   }else if(payload.selections?.length){
+    el(body,'p','Выбранные владения: '+payload.selections.map(({id})=>proficiencies[id]||id).join(', ')+'.');
+   }
    const confirm=navigation(5,()=>{checked=null;report('');render('abilities');},
     event=>send(target.kind,payload,event?.currentTarget),'Подтвердить повышение');
    confirm.setAttribute('aria-label',confirm.textContent);

@@ -389,6 +389,48 @@ test('each spell picker restores its search and selected entries after reviewing
  assert.equal(label('Касание / Touch · заговор').parentElement.hidden,false);
 });
 
+for(const classId of ['bard','druid'])test('entry review explains training without forcing choices: '+classId,async()=>{
+ const q=editorFixture(),writes=[];
+ const bard=classId==='bard';
+ const info={...entryShape,multiclass:{...entryShape.multiclass,classes:[...entryShape.multiclass.classes,
+  {slug:classId,name:{ru:bard?'Бард':'Друид'}}]}};
+ const target={...plan,classId,classLevel:{before:0,after:1},entry:{prerequisites:[],warnings:[],
+  training:{fixed:['light-armor'],notices:bard?[]:['druid-metal-armor-and-shields']},
+  choiceOptions:bard?[{kind:'skill',ids:['arcana']},{kind:'instrument',ids:['lute']}]:[]}};
+ q.mount(q.root,{info,transport:{multiclassPlan:async()=>({plan:target}),
+  async sendMulticlass(body){writes.push(JSON.parse(body));}},onStep(){},onAccepted(){},isCurrent:()=>true});
+ const has=text=>walk(q.root).some(node=>node.textContent.includes(text));
+ const field=name=>walk(q.root).find(node=>node.getAttribute('aria-label')===name);
+ const select=(name,id)=>{const input=field(name);input.value=id;input.emit('change');};
+ const review=async()=>{
+  q.button('Далее →').onclick();
+  q.button('Далее →').onclick();
+  const confirm=field('Остальные классовые эффекты сверены вручную');
+  confirm.checked=true;confirm.emit('input');
+  await q.button('Проверить повышение').onclick();
+ };
+ q.choose('enter:'+classId);
+ q.button('Далее →').onclick();await tick();
+ assert.equal(has('металлические щиты'),!bard);
+ if(bard)select('Навык','arcana');
+ await review();
+ assert.ok(has('Владения при входе: Лёгкие доспехи.'));
+ assert.equal(has('металлические щиты'),!bard);
+ if(bard){
+  assert.ok(has('Навык: Магия.'));
+  assert.ok(has('Музыкальный инструмент: выбрать позже.'));
+  for(let i=0;i<3;i++)q.button('Назад').onclick();
+  assert.equal(field('Навык').value,'arcana');
+  select('Музыкальный инструмент','lute');
+  await review();
+  assert.ok(has('Музыкальный инструмент: Лютня.'));
+  assert.equal(has('Музыкальный инструмент: выбрать позже.'),false);
+ }
+ assert.deepEqual(writes,[]);
+ await q.button('Подтвердить повышение').onclick();
+ assert.deepEqual(writes.map(row=>row.selections),[bard?[{kind:'skill',id:'arcana'},{kind:'instrument',id:'lute'}]:[]]);
+});
+
 for(const agreed of [false,true])test('a new class keeps its optional agreement through all five steps: '+agreed,async()=>{
  const q=editorFixture(),visited=[],requests=[],writes=[];
  const entryPlan={...plan,classId:'wizard',classLevel:{before:0,after:1},
