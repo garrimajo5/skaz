@@ -1312,7 +1312,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
    document.activeElement?.closest?.(actorActionSelector)
   :null;
  // A new balance can add a line to the status strip after the dialog closes.
- const keepHeaderVisible=actionFocus?.matches?.(headerControlSelector)&&workspaceControlVisible(actionFocus);
+ const keepHeaderVisible=actionFocus?.matches?.(headerControlSelector)&&workspaceControlVisible(actionFocus,{fully:true});
  if(page==='play') SkazPlay.captureFocus();
  const updateResources=change==='resources'&&SkazStorage.readyToDisplay?.()!==false;
  const checkContext=page==='play'?quickResourceView?.context:mountedPreparation?.context;
@@ -1459,7 +1459,9 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  restoreConcentrationFocus(checkFocus,activeConcentrationHost);
  if(healthMayBeCovered)focusConcentrationCoveringHealth(activeConcentrationHost);
  if(page==='inventory'&&!retainedPreparation) void SkazStorage.inventory({preserveDialog:true});
- if(keepHeaderVisible&&document.activeElement?.id===actionFocus.id)revealReadingFocus(document.activeElement);
+ if(keepHeaderVisible&&document.activeElement?.id===actionFocus.id&&!workspaceControlVisible(document.activeElement,{fully:true})){
+  revealReadingFocus(document.activeElement);
+ }
  if(enteringCharacterTabs)revealCharacterTabsAtTop();
  document.body.dataset.concentrationQuestion=String(Boolean($('.concentration-question')));
  scheduleWorkspaceNotice();
@@ -2963,10 +2965,10 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
 }
 const workspaceNavButtons=':is(.sidebar nav, .bottomnav) button';
 let workspaceResizeFocus=null;
-function workspaceControlVisible(target){
+function workspaceControlVisible(target,{fully=false}={}){
  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
  const box=target.getBoundingClientRect();
- return box.top<bottom&&box.bottom>top;
+ return fully?box.top>=top&&box.bottom<=bottom:box.top<bottom&&box.bottom>top;
 }
 function rememberPlayControlVisibility(){
  const focus=workspaceResizeFocus;
