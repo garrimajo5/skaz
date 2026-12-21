@@ -561,6 +561,7 @@ const SkazPlay = (()=>{
    content:summon?'':content(actor.level),
    battle:{round:currentBattle.round,turnCounts:selectedTurn(currentBattle).remaining,summonCount:currentBattle.summons.length,summon:summon&&{
     id:summon.id,name:summon.name,number:summonNumber(currentBattle,summon),hp:summon.hp,maxHp:summon.maxHp,
+    rosterPeak:Math.max(...currentBattle.summons.map(member=>Math.max(member.hp,member.maxHp))),
     hasStatBlock:Boolean(summon.entry),armorClass:summon.entry?.monster.armorClass
    }},
   });

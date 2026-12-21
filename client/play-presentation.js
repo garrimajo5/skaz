@@ -10,6 +10,7 @@
  * @property {string} session
  * @property {number} hp
  * @property {number} maxHp
+ * @property {number} [rosterPeak] Largest displayed HP value across current summons
  * @property {number | undefined} tempHp
  * @property {HealthStatus} [healthStatus]
  * @property {number|null} armorClass
@@ -26,7 +27,7 @@
 /**
  * @typedef {'attack'|'action'|'bonus'|'reaction'} TurnKind
  * @typedef {Partial<Record<TurnKind,number>>} TurnCounts
- * @typedef {{round:number,turnCounts?:TurnCounts,summonCount:number,summon:{id:string,name:string,number?:number,hp:number,maxHp:number,hasStatBlock?:boolean,armorClass?:number}|null}} PlayBattleView
+ * @typedef {{round:number,turnCounts?:TurnCounts,summonCount:number,summon:{id:string,name:string,number?:number,hp:number,maxHp:number,rosterPeak?:number,hasStatBlock?:boolean,armorClass?:number}|null}} PlayBattleView
  * @typedef {WorkspaceActor & {initiative:number, speed:number, checks:string, magicStats:string, content:string, battle?:PlayBattleView}} QuickAccessScreen
  */
 
@@ -189,6 +190,8 @@ const SkazPlayPresentation = (() => {
     const title = '<strong>'+escape(view.heroName)+'</strong>';
     const name = view.isSummon ? title : '<a id="workspace-hero-link" class="play-hero-link" href="#hero">'+title+'</a>';
     const status = healthStatusLabel(view.healthStatus);
+    const digits = String(view.rosterPeak ?? view.maxHp).length;
+    const reserve = view.isSummon ? ` style="--play-summon-digits:${digits}ch"` : '';
     const hits = `Хиты: ${view.hp} из ${view.maxHp}` +
       (view.tempHp ? `, временные хиты: ${view.tempHp}` : '') + (status ? `. ${status}` : '');
     const effects = view.conditions.map(condition => `<span class="play-condition-effect">${escape(condition)}</span>`);
@@ -199,7 +202,7 @@ const SkazPlayPresentation = (() => {
           <span class="play-hero-initial" aria-hidden="true">${escape(initial)}</span>
           <div><small class="play-active-hero-label" aria-hidden="true">Активный персонаж</small>${name}<small>${escape(character)}</small>${subclasses?`<small class="play-hero-subclass">${subclasses}</small>`:''}</div>
         </div>
-        <button id="workspace-health" type="button" class="play-hp-summary" aria-haspopup="dialog" aria-label="${escape(hits)}. Изменить хиты"><small>Хиты <span class="ui-inline-icon" data-ui-icon="note" aria-hidden="true"></span></small><strong><span class="play-hp-current" style="--play-hp-number-width:${String(view.maxHp).length}ch">${escape(view.hp)}</span><span> / ${escape(view.maxHp)}</span></strong><progress value="${escape(view.hp)}" max="${escape(view.maxHp)}" aria-hidden="true"></progress>${view.tempHp ? `<small>+${escape(view.tempHp)} временных</small>` : ''}</button>
+        <button id="workspace-health" type="button" class="play-hp-summary" aria-haspopup="dialog" aria-label="${escape(hits)}. Изменить хиты"><small>Хиты <span class="ui-inline-icon" data-ui-icon="note" aria-hidden="true"></span></small><strong><span class="play-hp-current" style="--play-hp-number-width:${digits}ch">${escape(view.hp)}</span><span${reserve}> / ${escape(view.maxHp)}</span></strong><progress value="${escape(view.hp)}" max="${escape(view.maxHp)}" aria-hidden="true"></progress>${view.tempHp ? `<small>+${escape(view.tempHp)} временных</small>` : ''}</button>
         <div class="play-armor-summary"><small>КД</small><strong>${escape(view.armorClass??'—')}</strong></div>
         <div class="play-effects"><small>Состояния и эффекты</small>
           <div>${effects.join('') || '<span>Без отмеченных эффектов</span>'}</div>
@@ -346,7 +349,7 @@ const SkazPlayPresentation = (() => {
   function screen(view) {
     const initiative = `${view.initiative >= 0 ? '+' : ''}${view.initiative}`;
     const {round=0,turnCounts={},summonCount=0,summon=null}=view.battle||{};
-    const actor=summon?{...view,heroName:summon.name,className:summon.number?'Призыв №'+summon.number:'Призыв',subclass:'',level:null,hp:summon.hp,maxHp:summon.maxHp,
+    const actor=summon?{...view,heroName:summon.name,className:summon.number?'Призыв №'+summon.number:'Призыв',subclass:'',level:null,hp:summon.hp,maxHp:summon.maxHp,rosterPeak:summon.rosterPeak,
       armorClass:summon.armorClass??null,tempHp:undefined,healthStatus:undefined,conditions:[],concentration:null,gold:undefined,isSummon:true}:view;
     const statBlock=summon?.hasStatBlock?'<button id="play-summon-stat-block" aria-haspopup="dialog">Статблок призыва</button>':'';
     const battleButtons=`<div class="play-battle-controls" role="group" aria-label="Бой">

@@ -144,6 +144,32 @@ try{
  assert.ok((await active.innerText()).includes(longName));
  assert.equal(await form.locator('[name=name]').inputValue(),longName);
  console.log('short and 80-character names: stable strip and HP across six sizes');
+ await hp.fill('9999');
+ await form.locator('[name=maximum]').fill('9999');
+ await tap(form.locator('[type=submit]'));
+ const checkHP=async value=>{
+  const button=l('#workspace-health');
+  assert.equal(await button.locator('strong').innerText(),value);
+  assert.ok(await button.evaluate(el=>{
+   const [now,max]=el.querySelectorAll('strong span');
+   const a=now.getBoundingClientRect(),b=max.getBoundingClientRect();
+   return el.scrollWidth<=el.clientWidth&&Math.min(a.bottom,b.bottom)>Math.max(a.top,b.top);
+  }),'both HP numbers fit on one line');
+ };
+ for(const [width,height] of [[320,568],[390,844],[700,320],[820,1180],[1180,820],[1320,720],[1512,982]]){
+  await page.setViewportSize({width,height});await frame(page);
+  await page.evaluate(()=>window.scrollTo(0,0));await frame(page);
+  await checkHP('9999 / 9999');
+  const big=await measure();
+  assert.equal(big.overflow,false);
+  await page.screenshot({path:join(dir,'hp-'+width+'.png')});
+  await tap(l('#play-actor-prev'));
+  await checkHP('1 / 12');
+  assert.deepEqual(await measure(),big,'different HP at '+width);
+  await tap(l('#play-actor-next'));
+  assert.deepEqual(await measure(),big);
+ }
+ console.log('HP aligned across seven sizes');
  }finally{
  await browser.close();
  if(fixture.server.listening)await fixture.stop();

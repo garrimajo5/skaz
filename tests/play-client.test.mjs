@@ -1622,6 +1622,20 @@ test('returning from the spellbook selects the hero and keeps the round and summ
  assert.deepEqual(after.turns.map(turn=>[turn.id,turn.remaining.reaction,turn.remaining.action]),[[null,0,1],['owl',1,0]]);
 });
 
+test('summon HP reserves the widest current or maximum value without changing the saved roster',()=>{
+ for(const [hp,maxHp,digits] of [[1,9,1],[0,123,3],[4321,10,4]]){
+  const h=harness(),key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
+  const initial=JSON.stringify({round:1,selected:'a',summons:[
+   {id:'a',name:'Луч',hp:0,maxHp:9},{id:'b',name:'Лёд',hp,maxHp}
+  ]});
+  h.memory.set(key,initial);
+  const html=h.api.view();
+  assert.ok(html.includes('--play-hp-number-width:'+digits+'ch">0</span>'));
+  assert.ok(html.includes('--play-summon-digits:'+digits+'ch"> / 9</span>'));
+  assert.equal(h.memory.get(key),initial);
+ }
+});
+
 test('switching with a changed summon requires explicit discard and ignores stale confirmations',async()=>{
  const h=harness({environment:{render(){}}});
  const key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
