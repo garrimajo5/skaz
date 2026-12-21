@@ -56,6 +56,18 @@ async function geometry(page) {
  return result;
 }
 
+async function selectedTab(page,route){
+ const active=page.locator(':is(.sidebar nav,.bottomnav) button[aria-current="page"]:visible');
+ assert.equal(await active.count(),1,route+' selected once');
+ assert.equal(await active.getAttribute('data-page'),route);
+ const icon=active.locator('[data-ui-icon] svg');
+ assert.ok(await icon.isVisible(),route+' icon');
+ assert.ok(await icon.evaluate(el=>{
+  const r=el.getBoundingClientRect();
+  return el.closest('button').contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+ }),route+' active icon reachable');
+}
+
 async function screen(page, profile, route) {
  await ready(page);
  await page.evaluate(()=>window.scrollTo(0,0));
@@ -63,6 +75,7 @@ async function screen(page, profile, route) {
  const info=await geometry(page);
  assert.ok(info.docWidth<=info.layoutWidth+1,JSON.stringify({profile,route,info}));
  assert.ok(info.strip && info.health && info.actor);
+ await selectedTab(page,route);
  const name=await page.locator('.play-hero-name strong').first().textContent();
  assert.equal(name,'Тестовый странник');
  const health=await page.locator('#workspace-health').getAttribute('aria-label');
@@ -572,6 +585,11 @@ async function run(browser,profile) {
   assert.equal(await page.locator('#play-round-label').textContent(),'1');
   await page.locator('.play-spell-action').first().waitFor();
   const views=[await screen(page,profile,'play')];
+  if(profile.width===1512&&!chromiumPath){
+   const wide=views[0];
+   // Figma 288:3: the final border pixel is 209, the first content pixel is 210.
+   assert.ok(Math.abs(wide.sidebar.width-210)<=1&&Math.abs(wide.actions.x-264)<=2,JSON.stringify({wide}));
+  }
   let characterToolbar;
   for(const route of routes){
    await go(page,route);
@@ -633,6 +651,13 @@ async function run(browser,profile) {
     assert.equal(await page.locator('#play-round-label').textContent(),'1');
     const info=await geometry(page);
     assert.ok(info.docWidth<=info.layoutWidth+1);
+    await selectedTab(page,'play');
+    if(viewport.width===profile.width){
+     for(const key of ['sidebar','strip','health','economy','actions']){
+      assert.equal(info[key].x,wide[key].x,key+' shifted after rotation');
+      assert.equal(info[key].width,wide[key].width,key+' resized after rotation');
+     }
+    }
     resize.push({viewport,same,visibleLayoutWidth:info.layoutWidth,documentWidth:info.docWidth});
    }
   }

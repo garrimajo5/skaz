@@ -1,0 +1,824 @@
+{
+  "browser": "159.0.4402.72",
+  "results": [
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "polar",
+      "views": [
+        {
+          "route": "play",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 375,
+            "height": 80.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 80.8,
+            "width": 375,
+            "height": 382
+          },
+          "actor": {
+            "x": 16,
+            "y": 93.8,
+            "width": 246.3,
+            "height": 154
+          },
+          "health": {
+            "x": 274.3,
+            "y": 131.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": {
+            "x": 16,
+            "y": 731.39,
+            "width": 343,
+            "height": 3300.28
+          },
+          "resources": {
+            "x": 16,
+            "y": 635.8,
+            "width": 343,
+            "height": 90.59
+          },
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 761.2,
+            "width": 375,
+            "height": 82.8
+          },
+          "docWidth": 375,
+          "layoutWidth": 375
+        },
+        {
+          "route": "hero",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 375,
+            "height": 80.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 80.8,
+            "width": 375,
+            "height": 382
+          },
+          "actor": {
+            "x": 16,
+            "y": 93.8,
+            "width": 246.3,
+            "height": 154
+          },
+          "health": {
+            "x": 274.3,
+            "y": 131.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 761.2,
+            "width": 375,
+            "height": 82.8
+          },
+          "docWidth": 375,
+          "layoutWidth": 375
+        },
+        {
+          "route": "spells",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 375,
+            "height": 80.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 80.8,
+            "width": 375,
+            "height": 382
+          },
+          "actor": {
+            "x": 16,
+            "y": 93.8,
+            "width": 246.3,
+            "height": 154
+          },
+          "health": {
+            "x": 274.3,
+            "y": 131.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 761.2,
+            "width": 375,
+            "height": 82.8
+          },
+          "docWidth": 375,
+          "layoutWidth": 375
+        },
+        {
+          "route": "inventory",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 375,
+            "height": 80.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 80.8,
+            "width": 375,
+            "height": 382
+          },
+          "actor": {
+            "x": 16,
+            "y": 93.8,
+            "width": 246.3,
+            "height": 154
+          },
+          "health": {
+            "x": 274.3,
+            "y": 131.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 761.2,
+            "width": 375,
+            "height": 82.8
+          },
+          "docWidth": 375,
+          "layoutWidth": 375
+        },
+        {
+          "route": "library",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 375,
+            "height": 80.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 80.8,
+            "width": 375,
+            "height": 382
+          },
+          "actor": {
+            "x": 16,
+            "y": 93.8,
+            "width": 246.3,
+            "height": 154
+          },
+          "health": {
+            "x": 274.3,
+            "y": 131.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 761.2,
+            "width": 375,
+            "height": 82.8
+          },
+          "docWidth": 375,
+          "layoutWidth": 375
+        },
+        {
+          "route": "campaign",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 375,
+            "height": 80.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 80.8,
+            "width": 375,
+            "height": 382
+          },
+          "actor": {
+            "x": 16,
+            "y": 93.8,
+            "width": 246.3,
+            "height": 154
+          },
+          "health": {
+            "x": 274.3,
+            "y": 131.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 761.2,
+            "width": 375,
+            "height": 82.8
+          },
+          "docWidth": 375,
+          "layoutWidth": 375
+        }
+      ],
+      "characterToolbar": {
+        "sections": 9,
+        "checkedHeadings": [
+          "Характеристики",
+          "Мировоззрение",
+          "Внешность",
+          "Союзники и организации",
+          "Цели",
+          "Идеалы",
+          "Привязанности",
+          "Слабости",
+          "Предыстория"
+        ],
+        "levelReturnRestored": true,
+        "statsFocusRestored": true,
+        "visibleAtEnd": true,
+        "visibleOnTab": true,
+        "headingFocused": true,
+        "editorFocusRestored": true
+      },
+      "round": 1,
+      "contextUnchanged": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "coal",
+      "views": [
+        {
+          "route": "play",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 375,
+            "height": 80.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 80.8,
+            "width": 375,
+            "height": 382
+          },
+          "actor": {
+            "x": 16,
+            "y": 93.8,
+            "width": 246.3,
+            "height": 154
+          },
+          "health": {
+            "x": 274.3,
+            "y": 131.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": {
+            "x": 16,
+            "y": 731.39,
+            "width": 343,
+            "height": 3300.28
+          },
+          "resources": {
+            "x": 16,
+            "y": 635.8,
+            "width": 343,
+            "height": 90.59
+          },
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 761.2,
+            "width": 375,
+            "height": 82.8
+          },
+          "docWidth": 375,
+          "layoutWidth": 375
+        },
+        {
+          "route": "hero",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 375,
+            "height": 80.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 80.8,
+            "width": 375,
+            "height": 382
+          },
+          "actor": {
+            "x": 16,
+            "y": 93.8,
+            "width": 246.3,
+            "height": 154
+          },
+          "health": {
+            "x": 274.3,
+            "y": 131.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 761.2,
+            "width": 375,
+            "height": 82.8
+          },
+          "docWidth": 375,
+          "layoutWidth": 375
+        },
+        {
+          "route": "spells",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 375,
+            "height": 80.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 80.8,
+            "width": 375,
+            "height": 382
+          },
+          "actor": {
+            "x": 16,
+            "y": 93.8,
+            "width": 246.3,
+            "height": 154
+          },
+          "health": {
+            "x": 274.3,
+            "y": 131.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 761.2,
+            "width": 375,
+            "height": 82.8
+          },
+          "docWidth": 375,
+          "layoutWidth": 375
+        },
+        {
+          "route": "inventory",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 375,
+            "height": 80.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 80.8,
+            "width": 375,
+            "height": 382
+          },
+          "actor": {
+            "x": 16,
+            "y": 93.8,
+            "width": 246.3,
+            "height": 154
+          },
+          "health": {
+            "x": 274.3,
+            "y": 131.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 761.2,
+            "width": 375,
+            "height": 82.8
+          },
+          "docWidth": 375,
+          "layoutWidth": 375
+        },
+        {
+          "route": "library",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 375,
+            "height": 80.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 80.8,
+            "width": 375,
+            "height": 382
+          },
+          "actor": {
+            "x": 16,
+            "y": 93.8,
+            "width": 246.3,
+            "height": 154
+          },
+          "health": {
+            "x": 274.3,
+            "y": 131.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 761.2,
+            "width": 375,
+            "height": 82.8
+          },
+          "docWidth": 375,
+          "layoutWidth": 375
+        },
+        {
+          "route": "campaign",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 375,
+            "height": 80.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 80.8,
+            "width": 375,
+            "height": 382
+          },
+          "actor": {
+            "x": 16,
+            "y": 93.8,
+            "width": 246.3,
+            "height": 154
+          },
+          "health": {
+            "x": 274.3,
+            "y": 131.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 761.2,
+            "width": 375,
+            "height": 82.8
+          },
+          "docWidth": 375,
+          "layoutWidth": 375
+        }
+      ],
+      "characterToolbar": {
+        "sections": 9,
+        "checkedHeadings": [
+          "Характеристики",
+          "Мировоззрение",
+          "Внешность",
+          "Союзники и организации",
+          "Цели",
+          "Идеалы",
+          "Привязанности",
+          "Слабости",
+          "Предыстория"
+        ],
+        "levelReturnRestored": true,
+        "statsFocusRestored": true,
+        "visibleAtEnd": true,
+        "visibleOnTab": true,
+        "headingFocused": true,
+        "editorFocusRestored": true
+      },
+      "round": 1,
+      "contextUnchanged": true
+    },
+    {
+      "width": 390,
+      "height": 844,
+      "theme": "atlas",
+      "views": [
+        {
+          "route": "play",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 375,
+            "height": 80.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 80.8,
+            "width": 375,
+            "height": 382
+          },
+          "actor": {
+            "x": 16,
+            "y": 93.8,
+            "width": 246.3,
+            "height": 154
+          },
+          "health": {
+            "x": 274.3,
+            "y": 131.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": {
+            "x": 16,
+            "y": 731.39,
+            "width": 343,
+            "height": 3300.28
+          },
+          "resources": {
+            "x": 16,
+            "y": 635.8,
+            "width": 343,
+            "height": 90.59
+          },
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 761.2,
+            "width": 375,
+            "height": 82.8
+          },
+          "docWidth": 375,
+          "layoutWidth": 375
+        },
+        {
+          "route": "hero",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 375,
+            "height": 80.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 80.8,
+            "width": 375,
+            "height": 382
+          },
+          "actor": {
+            "x": 16,
+            "y": 93.8,
+            "width": 246.3,
+            "height": 154
+          },
+          "health": {
+            "x": 274.3,
+            "y": 131.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 761.2,
+            "width": 375,
+            "height": 82.8
+          },
+          "docWidth": 375,
+          "layoutWidth": 375
+        },
+        {
+          "route": "spells",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 375,
+            "height": 80.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 80.8,
+            "width": 375,
+            "height": 382
+          },
+          "actor": {
+            "x": 16,
+            "y": 93.8,
+            "width": 246.3,
+            "height": 154
+          },
+          "health": {
+            "x": 274.3,
+            "y": 131.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 761.2,
+            "width": 375,
+            "height": 82.8
+          },
+          "docWidth": 375,
+          "layoutWidth": 375
+        },
+        {
+          "route": "inventory",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 375,
+            "height": 80.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 80.8,
+            "width": 375,
+            "height": 382
+          },
+          "actor": {
+            "x": 16,
+            "y": 93.8,
+            "width": 246.3,
+            "height": 154
+          },
+          "health": {
+            "x": 274.3,
+            "y": 131.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 761.2,
+            "width": 375,
+            "height": 82.8
+          },
+          "docWidth": 375,
+          "layoutWidth": 375
+        },
+        {
+          "route": "library",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 375,
+            "height": 80.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 80.8,
+            "width": 375,
+            "height": 382
+          },
+          "actor": {
+            "x": 16,
+            "y": 93.8,
+            "width": 246.3,
+            "height": 154
+          },
+          "health": {
+            "x": 274.3,
+            "y": 131.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 761.2,
+            "width": 375,
+            "height": 82.8
+          },
+          "docWidth": 375,
+          "layoutWidth": 375
+        },
+        {
+          "route": "campaign",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 375,
+            "height": 80.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 80.8,
+            "width": 375,
+            "height": 382
+          },
+          "actor": {
+            "x": 16,
+            "y": 93.8,
+            "width": 246.3,
+            "height": 154
+          },
+          "health": {
+            "x": 274.3,
+            "y": 131.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 761.2,
+            "width": 375,
+            "height": 82.8
+          },
+          "docWidth": 375,
+          "layoutWidth": 375
+        }
+      ],
+      "characterToolbar": {
+        "sections": 9,
+        "checkedHeadings": [
+          "Характеристики",
+          "Мировоззрение",
+          "Внешность",
+          "Союзники и организации",
+          "Цели",
+          "Идеалы",
+          "Привязанности",
+          "Слабости",
+          "Предыстория"
+        ],
+        "levelReturnRestored": true,
+        "statsFocusRestored": true,
+        "visibleAtEnd": true,
+        "visibleOnTab": true,
+        "headingFocused": true,
+        "editorFocusRestored": true
+      },
+      "round": 1,
+      "contextUnchanged": true
+    }
+  ]
+}
