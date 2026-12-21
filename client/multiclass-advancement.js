@@ -186,7 +186,58 @@ const SkazMulticlassAdvancement=(()=>{
   }
   return total===level?suggested:null;
  }
- function mount(root,{info,transport,onStep,onManual,onSingle,onAccepted,onPlanError,onWriteSettled=()=>{},onStepFocus=()=>{},focusInitialStep=true,isCurrent}){
+ function navigationRow(parent,stepNumber,total,back,next,label){
+  const row=el(parent,'div');
+  row.className='advancement-wizard-nav';
+  row.setAttribute('data-dialog-sticky','bottom');
+  if(stepNumber>=4)row.setAttribute('data-wizard-review-action','');
+  const previous=action(row,'Назад',back);
+  previous.disabled=!back;
+  el(row,'span','Шаг '+stepNumber+' из '+total);
+  return action(row,label,next,true);
+ }
+ function entryOptions(data,existing){
+  const names=new Map(data.classes.map(row=>[row.slug,row.name.ru]));
+  const options=[];
+  for(const id of new Set([...newClassOrder,...names.keys()])){
+   if(!names.has(id)||existing.includes(id))continue;
+   options.push({value:'enter:'+id,label:names.get(id),description:'Новый класс · 0 → 1',target:{kind:'enter',classId:id},
+    requirements:data.entryRequirements?.[id]});
+  }
+  return options;
+ }
+ function classOption(grid,option,checked,selectOption){
+  const label=el(grid,'label');
+  label.className='advancement-class-choice';
+  const radio=el(label,'input');
+  radio.type='radio';
+  radio.name='advancement-class';
+  radio.value=option.value;
+  radio.checked=checked;
+  const requirement=option.requirements?.find(row=>row.classId===option.target.classId);
+  const criteria=requirement?formatAlternatives(requirement.alternatives,shortAbilities):'';
+  const aria=[option.label,option.description,...(requirement?[criteria,prerequisiteStates[requirement.state]]:[])];
+  radio.setAttribute('aria-label',aria.join(' · '));
+  radio.addEventListener('change',()=>{if(radio.checked)selectOption(option);});
+  const card=el(label,'span');
+  card.className='advancement-class-card';
+  const initial=el(card,'span',option.label[0]);
+  initial.className='advancement-class-initial';
+  initial.setAttribute('aria-hidden','true');
+  const text=el(card,'span');
+  el(text,'strong',option.label);
+  const subtitle=el(text,'small',option.description.replace(' → ','\u00a0→\u00a0'));
+  if(requirement){
+   const readableCriteria=criteria.replace(/ (?=\d)/g,'\u00a0');
+   const detail=el(subtitle,'span',' · '+readableCriteria+(requirement.state==='unknown'?'\u00a0?':requirement.state==='below-minimum'?'\u00a0!':''));
+   detail.setAttribute('data-class-requirement',requirement.state);
+  }
+  const marker=el(card,'span');
+  marker.className='advancement-class-marker';
+  marker.setAttribute('aria-hidden','true');
+  return radio;
+ }
+ function mount(root,{info,preferredEntry=null,transport,onStep,onManual,onSingle,onAccepted,onPlanError,onWriteSettled=()=>{},onStepFocus=()=>{},focusInitialStep=true,isCurrent}){
   const wizardViewport=root.closest('#dialog-content');
   let current=info,step=null,closed=false,busy=false,pending=null,unconfirmed=false;
   let target=null,plan=null,draft=null,checked=null,reviewedSelection=null,clearPlanError=null,recoveryNote=null;
@@ -292,50 +343,14 @@ const SkazMulticlassAdvancement=(()=>{
   }
   function navigation(stepNumber,back,next,label='Далее →'){
    wizardViewport?.setAttribute('data-advancement-navigation',String(stepNumber));
-   const row=el(body,'div');
-   row.className='advancement-wizard-nav';
-   row.setAttribute('data-dialog-sticky','bottom');
-   if(stepNumber>=4)row.setAttribute('data-wizard-review-action','');
-   const previous=action(row,'Назад',back);
-   previous.disabled=!back;
-   el(row,'span','Шаг '+stepNumber+' из 5');
-   return action(row,label,next,true);
-  }
-  function classOption(grid,option,checked,selectOption){
-   const label=el(grid,'label');
-   label.className='advancement-class-choice';
-   const radio=el(label,'input');
-   radio.type='radio';
-   radio.name='advancement-class';
-   radio.value=option.value;
-   radio.checked=checked;
-   const requirement=option.requirements?.find(row=>row.classId===option.target.classId);
-   const criteria=requirement?formatAlternatives(requirement.alternatives,shortAbilities):'';
-   const aria=[option.label,option.description,...(requirement?[criteria,prerequisiteStates[requirement.state]]:[])];
-   radio.setAttribute('aria-label',aria.join(' · '));
-   radio.addEventListener('change',()=>{if(radio.checked)selectOption(option);});
-   const card=el(label,'span');
-   card.className='advancement-class-card';
-   const initial=el(card,'span',option.label[0]);
-   initial.className='advancement-class-initial';
-   initial.setAttribute('aria-hidden','true');
-   const text=el(card,'span');
-   el(text,'strong',option.label);
-   const subtitle=el(text,'small',option.description.replace(' → ','\u00a0→\u00a0'));
-   if(requirement){
-    const readableCriteria=criteria.replace(/ (?=\d)/g,'\u00a0');
-    const detail=el(subtitle,'span',' · '+readableCriteria+(requirement.state==='unknown'?'\u00a0?':requirement.state==='below-minimum'?'\u00a0!':''));
-    detail.setAttribute('data-class-requirement',requirement.state);
-   }
-   const marker=el(card,'span');
-   marker.className='advancement-class-marker';
-   marker.setAttribute('aria-hidden','true');
+   return navigationRow(body,stepNumber,5,back,next,label);
   }
   function renderClass(){
    const data=current.multiclass;
    const reconcile=data.requiresLevelReview===true;
    const title=heading(reconcile?'Сверка уровней классов':data.rows.length?'В каком классе получить уровень?':'Сверка классов персонажа');
    if(!data.rows.length||reconcile){
+    if(preferredEntry)el(body,'p','Новый класс — '+name(preferredEntry)+'. Сначала подтверди только текущие уровни. Требования появятся после сверки.');
     if(data.classLabel)el(body,'p','Сейчас в листе: '+data.classLabel);
     if(reconcile&&(current.level<data.rows.length||current.level>20*data.rows.length)){
      el(body,'p','Общий уровень '+current.level+' нельзя распределить между текущими классами ('+
@@ -485,7 +500,7 @@ const SkazMulticlassAdvancement=(()=>{
      },true);
     }
     const actions=controls();
-    if(onSingle&&!current.automaticRestriction)action(actions,'К обычному повышению',onSingle);
+    if(onSingle&&!current.automaticRestriction)action(actions,'К обычному повышению',()=>onSingle({restorePicker:!data.rows.length}));
     if(onManual)action(actions,'Изменить уровни вручную',onManual);
     return title;
    }
@@ -498,13 +513,11 @@ const SkazMulticlassAdvancement=(()=>{
     options.push({value:'raise:'+row.key,label:name(row.classId),description:'Текущий класс · '+row.level+' → '+(row.level+1),
      target:{kind:'raise',classKey:row.key},legacy});
    }
-   for(const id of new Set([...newClassOrder,...names.keys()])){
-    if(!names.has(id)||data.rows.some(row=>row.classId===id))continue;
-    options.push({value:'enter:'+id,label:name(id),description:'Новый класс · 0 → 1',target:{kind:'enter',classId:id},
-     requirements:data.entryRequirements?.[id]});
-   }
+   options.push(...entryOptions(data,data.rows.map(row=>row.classId)));
    const retained=target&&target.kind+':'+(target.classKey??target.classId);
-   let selected=options.find(option=>option.value===retained)??options[0];
+   let selected=options.find(option=>option.value===retained)??
+    options.find(option=>option.value==='enter:'+preferredEntry)??options[0];
+   preferredEntry=null;
    const messages=new Map(options.map(option=>{
     const warnings=option.requirements?.filter(row=>row.state!=='met')??[];
     const message=warnings.length
@@ -1353,5 +1366,5 @@ const SkazMulticlassAdvancement=(()=>{
     root.replaceChildren();
    }};
  }
- return {mount};
+ return {mount,classOption,entryOptions,navigationRow};
 })();

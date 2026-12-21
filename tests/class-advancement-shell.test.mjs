@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import vm from 'node:vm';import {readFileSync} from 'node:fs';
-class Element{constructor(tag){this.tagName=tag;this.children=[];this.isConnected=true;this.value='';}append(...items){for(const item of items)item.parent=this;this.children.push(...items);}replaceChildren(...items){this.children=[];this.append(...items);}addEventListener(type,listener){this['on'+type]=listener;}setAttribute(k,v){this[k]=v;}removeAttribute(k){delete this[k];}querySelector(){return null;}remove(){this.parent.children.splice(this.parent.children.indexOf(this),1);}focus(){if(this.ownerDocument)this.ownerDocument.activeElement=this;}}
+class Element{get parentElement(){return this.parent;}constructor(tag){this.tagName=tag;this.children=[];this.isConnected=true;this.value='';}append(...items){for(const item of items)item.parent=this;this.children.push(...items);}replaceChildren(...items){this.children=[];this.append(...items);}addEventListener(type,listener){this['on'+type]=listener;}setAttribute(k,v){this[k]=v;}removeAttribute(k){delete this[k];}querySelector(){return null;}remove(){this.parent.children.splice(this.parent.children.indexOf(this),1);}focus(){if(this.ownerDocument)this.ownerDocument.activeElement=this;}}
 function fixture({late=false,level=3,ready=true,missingProfileParts=[],failClasses=false,onClassRead,failPlanFor=null,onPlanRead,onPlanMount,onSend=async()=>({}),automaticRestriction=null,classId=null,sheetClass=null,manualEditors=true,multiclass=null}={}){
  let modalMarkup='';
  let current={identity:'user',viewId:'window',characterId:'hero',sessionId:'session'},watch,release,options,disposed=0,refreshed=0,accepted=0,finish,classReads=0,manualFocus,classFocus,statsFocus,destroyedEditors=0;
@@ -7,13 +7,24 @@ function fixture({late=false,level=3,ready=true,missingProfileParts=[],failClass
  const root=new Element('div'),dialog=new Element('dialog');dialog.open=true;
  const transport={classes:()=>{classReads++;if(failClasses&&classReads===1)return Promise.reject(Error('No connection'));if(onClassRead&&classReads===2)return onClassRead();return late?new Promise(r=>finish=r):Promise.resolve({ready,missingProfileParts,level,classId,sheetClass,automaticRestriction,multiclass,classes:[{slug:'fighter',name:{ru:'Воин'}},{slug:'wizard',name:{ru:'Волшебник'}}]});},plan:async id=>{planReads.push(id);if(id===failPlanFor)throw Error('Plan unavailable');return onPlanRead?onPlanRead():{};},preview:async()=>({}),send:onSend,destroy(){disposed++;}};
  const document={body:new Element('body'),activeElement:null,createElement(tag){const element=new Element(tag);element.ownerDocument=this;return element;},getElementById:id=>id==='dialog'?dialog:root,addEventListener(){}};document.activeElement=document.body;
- const context=vm.createContext({state:{profile:{name:'Вымышленный герой'}},SkazMulticlassAdvancement:{mount(host,config){options=config;return {destroy(){},pending:false};}},SkazCharacterSheet:{edit:options=>{manualFocus=options.focusLevel;classFocus=options.focusClass;}},SkazStorage:{advancementScope:()=>current,profileEditorsAvailable:()=>manualEditors,editStats:options=>{statsFocus=options.focusFirstAbility;},refreshAfterAdvancement:async()=>{refreshed++;},acceptAdvancement:()=>{accepted++;return true;}},SkazClassAdvancementTransport:{incompletePlanMessage:'Неполный план',create:()=>transport},SkazPrivateExit:{register:()=>()=>{}},SkazPersonalArtSession:{register:fn=>{release=fn;return ()=>{};}},SkazClassAdvancement:{mount:async(host,o)=>{options=o;return {initialError:onPlanMount?.(host),destroy(){destroyedEditors++;},pending:false};}},MutationObserver:class{constructor(fn){watch=fn;}observe(){}},document,modal(markup){modalMarkup=markup;},closeModal(){dialog.open=false;},toast(message){notices.push(message);}});
+ const context=vm.createContext({revealWorkspaceDialogControl(){},state:{profile:{name:'Вымышленный герой'}},SkazMulticlassAdvancement:{mount(host,config){options=config;return {destroy(){},pending:false};}},SkazCharacterSheet:{edit:options=>{manualFocus=options.focusLevel;classFocus=options.focusClass;}},SkazStorage:{advancementScope:()=>current,profileEditorsAvailable:()=>manualEditors,editStats:options=>{statsFocus=options.focusFirstAbility;},refreshAfterAdvancement:async()=>{refreshed++;},acceptAdvancement:()=>{accepted++;return true;}},SkazClassAdvancementTransport:{incompletePlanMessage:'Неполный план',create:()=>transport},SkazPrivateExit:{register:()=>()=>{}},SkazPersonalArtSession:{register:fn=>{release=fn;return ()=>{};}},SkazClassAdvancement:{mount:async(host,o)=>{options=o;return {initialError:onPlanMount?.(host),destroy(){destroyedEditors++;},pending:false};}},MutationObserver:class{constructor(fn){watch=fn;}observe(){}},document,modal(markup){modalMarkup=markup;},closeModal(){dialog.open=false;},toast(message){notices.push(message);}});
  const editorSource=readFileSync(new URL('../client/class-advancement.js',import.meta.url),'utf8');
  const editor=vm.runInNewContext(editorSource+'\nSkazClassAdvancement;');
  context.SkazClassAdvancement.classMismatchNotice=editor.classMismatchNotice;
  context.SkazClassAdvancement.setButtonWaiting=editor.setButtonWaiting;
  vm.runInContext(readFileSync(new URL('../client/class-advancement-shell.js',import.meta.url),'utf8'),context);
- return {document,get modalMarkup(){return modalMarkup;},get editorHost(){return root.children.find(node=>Object.hasOwn(node,'data-advancement-editor'));},get step(){return root.children.find(node=>node.className==='advancement-steps')?.children.find(node=>node['aria-current']==='step')?.textContent;},notices,planReads,get destroyedEditors(){return destroyedEditors;},get manualFocus(){return manualFocus;},get classFocus(){return classFocus;},get statsFocus(){return statsFocus;},get classReads(){return classReads;},api:vm.runInContext('SkazClassAdvancementShell',context),root,dialog,get options(){return options;},get disposed(){return disposed;},get refreshed(){return refreshed;},get accepted(){return accepted;},change(){current={...current,characterId:'other'};},close(){dialog.open=false;watch();},sweep:()=>watch(),lock:()=>release(),finish:()=>finish({ready:true,level:3,classes:[]}),async choose(id='fighter'){root.children.find(n=>n.tagName==='label').children[0].value=id;await root.children.flatMap(n=>[n,...n.children]).find(n=>n.tagName==='button'&&n.textContent!=='Изменить уровни вручную').onclick();}};
+ const cards=()=>root.children.find(node=>node.role==='radiogroup')?.children.map(label=>label.children[0])??[];
+ function pick(id){
+  const radio=cards().find(item=>item.value===id);
+  assert.ok(radio);
+  if(radio.disabled){assert.ok(radio.checked);return;}
+  for(const item of cards())item.checked=item===radio;
+  radio.onchange();
+ }
+ const multiSource=readFileSync(new URL('../client/multiclass-advancement.js',import.meta.url),'utf8');
+ const {classOption,entryOptions,navigationRow}=vm.runInNewContext(multiSource+'\nSkazMulticlassAdvancement;',{document});
+ Object.assign(context.SkazMulticlassAdvancement,{classOption,entryOptions,navigationRow});
+ return {cards,pick,document,get modalMarkup(){return modalMarkup;},get editorHost(){return root.children.find(node=>Object.hasOwn(node,'data-advancement-editor'));},get step(){return root.children.find(node=>node.className==='advancement-steps')?.children.find(node=>node['aria-current']==='step')?.textContent;},notices,planReads,get destroyedEditors(){return destroyedEditors;},get manualFocus(){return manualFocus;},get classFocus(){return classFocus;},get statsFocus(){return statsFocus;},get classReads(){return classReads;},api:vm.runInContext('SkazClassAdvancementShell',context),root,dialog,get options(){return options;},get disposed(){return disposed;},get refreshed(){return refreshed;},get accepted(){return accepted;},change(){current={...current,characterId:'other'};},close(){dialog.open=false;watch();},sweep:()=>watch(),lock:()=>release(),finish:()=>finish({ready:true,level:3,classes:[]}),async choose(id='fighter'){pick(id);await root.children.flatMap(n=>[n,...n.children]).find(n=>n.tagName==='button'&&['Далее →','Показать умения'].includes(n.textContent)).onclick();}};
 }
 test('closing after an attempted mutation refreshes the hero without resending the command',async()=>{
  const f=fixture();await f.api.open();await f.choose();await f.options.send('{}','bind');f.close();assert.equal(f.disposed,1);assert.equal(f.refreshed,1);f.sweep();assert.equal(f.refreshed,1);
@@ -78,7 +89,7 @@ test('class list failure can retry in the same dialog and focus the recovered co
  assert.equal(fixtureWithRetry.document.activeElement,retry);
  await retry.onclick();
  assert.equal(fixtureWithRetry.classReads,2);
- const select=fixtureWithRetry.root.children.find(node=>node.tagName==='label').children[0];
+ const select=fixtureWithRetry.cards()[0];
  assert.equal(fixtureWithRetry.document.activeElement,select);
  assert.equal(fixtureWithRetry.root.children.includes(retry),false);
 });
@@ -112,8 +123,8 @@ test('retrying the explicitly opened ordinary class picker keeps its original mo
  const retry=f.root.children.find(node=>node.textContent==='Повторить загрузку классов');
  await retry.onclick({type:'click'});
  assert.equal(f.classReads,3);
- assert.equal(f.dialog['data-class-advancement'],'');
- assert.ok(f.root.children.find(node=>node.tagName==='label'));
+ assert.equal(f.dialog['data-class-advancement'],'single');
+ assert.equal(f.cards().length,2);
 });
 test('a pending or failing reload keeps the same retry button and blocks duplicate requests',async()=>{
  let fail;
@@ -133,14 +144,14 @@ test('a pending or failing reload keeps the same retry button and blocks duplica
  assert.equal(f.document.activeElement,retry);
  await retry.onclick();
  assert.equal(f.classReads,3);
- assert.equal(f.document.activeElement.tagName,'select');
+ assert.equal(f.document.activeElement,f.cards()[0]);
 });
 
 test('plan loading keeps its button and previously visible status during retry',async()=>{
  let fail,finish;
  const f=fixture({onPlanRead:()=>new Promise((resolve,reject)=>{finish=resolve;fail=reject;})});
  await f.api.open();
- const confirm=f.root.children.flatMap(n=>[n,...n.children]).find(n=>n.textContent==='Продолжить с этим классом');
+ const confirm=f.root.children.flatMap(n=>[n,...n.children]).find(n=>n.textContent==='Далее →');
  const visible=f.root.children[0],announcer=f.root.children.find(n=>n.className==='visually-hidden');
  confirm.focus();
  const first=f.choose();
@@ -201,33 +212,36 @@ test('a late class retry failure leaves the new character focus alone',async()=>
 test('a sheet class is suggested while a class with attached history stays locked',async()=>{
  const sheetClass={slug:'fighter',name:'Воин'};
  const f=fixture({sheetClass});await f.api.open();
- const selection=f.root.children.find(node=>node.tagName==='label').children[0];
- const notice=f.root.children.find(node=>node.className?.startsWith('muted'));
+ const selection=f.cards()[0];
+ const notice=f.root.children.find(node=>node.className==='muted advancement-picker-status');
  assert.equal(selection.value,'fighter');
+ assert.ok(selection.checked);
  assert.equal(selection.disabled,false);
  assert.match(notice.textContent,/Класс из листа/);
- selection.value='wizard';selection.onchange();
+ f.pick('wizard');
  assert.match(notice.textContent,/«Воин».*«Волшебник»/);
  const linked=fixture({sheetClass,classId:'wizard'});await linked.api.open();
- const locked=linked.root.children.find(node=>node.tagName==='label').children[0];
+ const locked=linked.cards()[0];
  assert.equal(locked.value,'wizard');
+ assert.equal(linked.cards().length,1);
+ assert.equal(locked.checked,true);
  assert.equal(locked.disabled,true);
- assert.equal(linked.root.children.some(node=>node.className?.startsWith('muted')),false);
+ assert.equal(linked.root.children.some(node=>node.className==='muted advancement-picker-status'),false);
 });
 
 test('a recognized unsupported class prefers manual editing and warns if a different plan is selected',async()=>{
  const sheetClass={slug:'artificer',name:'Изобретатель'};
  const f=fixture({sheetClass});await f.api.open();
- const select=f.root.children.find(node=>node.tagName==='label').children[0];
- const notice=f.root.children.find(node=>node.className?.startsWith('muted'));
+ const select=f.cards()[0];
+ const notice=f.root.children.find(node=>node.className==='muted advancement-picker-status');
  const manual=f.root.children.flatMap(n=>[n,...n.children]).find(n=>n.textContent==='Изменить уровни вручную');
- assert.equal(select.value,'');
+ assert.equal(f.cards().some(radio=>radio.checked),false);
  assert.equal(f.document.activeElement,manual);
  assert.equal(manual.className,'primary');
  assert.match(notice.textContent,/«Изобретатель».*вручную/);
  manual.onclick();
  assert.equal(f.manualFocus,true);
- select.value='wizard';select.onchange();
+ f.pick('wizard');
  assert.equal(manual.className,'');
  assert.match(notice.textContent,/«Изобретатель».*«Волшебник»/);
  await f.choose('wizard');
@@ -236,14 +250,14 @@ test('a recognized unsupported class prefers manual editing and warns if a diffe
 test('an unavailable profile editor is hidden and the unsupported class remains explained',async()=>{
  const sheetClass={slug:'artificer',name:'Изобретатель'};
  const f=fixture({sheetClass,manualEditors:false});await f.api.open();
- const select=f.root.children.find(node=>node.tagName==='label').children[0];
- const notice=f.root.children.find(node=>node.className?.startsWith('muted'));
+ const select=f.cards()[0];
+ const notice=f.root.children.find(node=>node.className==='muted advancement-picker-status');
  const manual=f.root.children.flatMap(n=>[n,...n.children]).find(n=>n.textContent==='Изменить уровни вручную');
  assert.equal(manual.hidden,true);
  assert.equal(f.document.activeElement,select);
  assert.match(notice.textContent,/«Изобретатель».*недоступно/);
  const capped=fixture({sheetClass,level:20});await capped.api.open();
- assert.match(capped.root.children.find(node=>node.className?.startsWith('muted')).textContent,/Справка.*«Изобретатель».*недоступна/);
+ assert.match(capped.root.children.find(node=>node.className==='muted advancement-picker-status').textContent,/Справка.*«Изобретатель».*недоступна/);
  const limited=fixture({manualEditors:false,automaticRestriction:'В листе несколько классов.'});
  await limited.api.open();
  assert.match(limited.document.activeElement.textContent,/Редактор листа сейчас недоступен/);
@@ -251,7 +265,7 @@ test('an unavailable profile editor is hidden and the unsupported class remains 
 test('recognized multiclass sheet offers the existing manual editor directly',async()=>{
  const f=fixture({automaticRestriction:'В листе указано несколько классов.'});
  await f.api.open();
- assert.equal(f.root.children.some(node=>node.tagName==='label'),false);
+ assert.equal(f.cards().length>0,false);
  const manual=f.root.children.flatMap(n=>[n,...n.children]).find(node=>node.tagName==='button');
  assert.equal(manual.textContent,'Изменить уровни вручную');
  assert.equal(f.document.activeElement,manual);
@@ -296,7 +310,7 @@ test('the plan can open the same manual editor only for an unlinked, current she
 
 test('returning to the class picker keeps the plan for the same class and replaces it on a switch',async()=>{
  const f=fixture();await f.api.open();
- const select=f.root.children.find(node=>node.tagName==='label').children[0];
+ const select=f.cards()[0];
  await f.choose();
  const firstHost=f.editorHost;
  assert.equal(f.step,'Изменения');
@@ -357,4 +371,28 @@ test('the class advancement dialog opts into the shared route dismissal',async()
  f.close();
  assert.equal(f.root.children.length,0);
  assert.equal(f.disposed,1);
+});
+
+test('entry starts with baseline verification, never replaces the class or opens its single plan',async()=>{
+ const sheetClass={slug:'fighter',name:'Воин'};
+ const multiclass={rows:[],classes:[{slug:'wizard',name:{ru:'Волшебник'}},{slug:'fighter',name:{ru:'Воин'}}]};
+ for(const classId of [null,'fighter']){
+  const f=fixture({sheetClass,classId,multiclass});
+  await f.api.open();
+  assert.deepEqual(f.cards().map(radio=>radio.value),['fighter','enter:wizard']);
+  assert.match(f.cards()[1]['aria-label'],/Новый класс · 0 → 1/);
+  const toggle=f.root.children.flatMap(n=>n.children).find(n=>n.textContent==='Исправить класс листа');
+  if(classId)assert.equal(toggle,undefined);
+  else{
+   toggle.onclick();
+   assert.deepEqual(f.cards().map(radio=>radio.value),['fighter','wizard']);
+   f.pick('wizard');
+   toggle.onclick();
+   assert.ok(f.cards()[0].checked);
+  }
+  await f.choose('enter:wizard');
+  assert.equal(f.options.preferredEntry,'wizard');
+  assert.deepEqual(f.planReads,[]);
+  assert.equal(f.accepted,0);
+ }
 });
