@@ -134,7 +134,7 @@ button{min-width:var(--touch)}.dialog-close{min-width:var(--touch);min-height:va
 #dialog:has(input[type="number"]) input[type="number"]{min-height:48px;font-size:18px;font-variant-numeric:tabular-nums}
 #dialog:has(input[type="number"]) .dialog-actions button{min-height:48px}
 #dialog:has(.hp-entry){width:min(480px,calc(100% - 24px))}
-@media(max-width:700px){.entry-row,.catalog .entry-row{grid-template-columns:minmax(0,1fr)}.entry-description>summary{flex-wrap:wrap;gap:4px 12px}.entry-name{flex-basis:60%}.entry-metadata{flex-basis:100%;order:2}.entry-actions{padding-top:0}.entry-badge{margin-left:auto}.entry-disclosure-icon{margin-left:0}}
+@media(max-width:700px){.entry-row,.catalog .entry-row{grid-template-columns:minmax(0,1fr)}.entry-description>summary{flex-wrap:wrap;gap:4px 12px}.entry-name{flex-basis:60%}.entry-metadata,.entry-primary .entry-metadata{flex-basis:100%;order:2}.entry-actions{padding-top:0}.entry-badge{margin-left:auto}.entry-disclosure-icon{margin-left:0}}
 .entry-row>.entry-description{grid-column:auto}
 .skaz-art{position:relative;display:inline-flex;flex:none;align-items:center;justify-content:center;width:40px;height:40px;overflow:hidden;border-radius:var(--radius-s);background:var(--raised);color:var(--muted);vertical-align:middle}
 .skaz-art img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;opacity:0}
