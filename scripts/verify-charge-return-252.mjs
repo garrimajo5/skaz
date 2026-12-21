@@ -133,9 +133,10 @@ try{
  await page.locator('#sync-status[data-state=ready]').waitFor();await frame(page);
  const reset=page.locator('#inventory-reset');
  assert.ok(await focused(reset));assert.equal(await balance(),1);
- const checkReset=async()=>{
+ const checkFilterButton=async(control=reset)=>{
   await frame(page);
-  assert.ok(await reset.evaluate(button=>{
+  assert.ok(await focused(control));
+  assert.ok(await control.evaluate(button=>{
    const rect=button.getBoundingClientRect();
    const toast=document.querySelector('#toast.show')?.getBoundingClientRect();
    const covered=toast&&toast.left<rect.right&&toast.right>rect.left&&toast.top<rect.bottom&&toast.bottom>rect.top;
@@ -143,7 +144,7 @@ try{
     button.contains(document.elementFromPoint(rect.left+rect.width/2,y)));
   }),'filter reset hidden');
  };
- await page.setViewportSize({width:320,height:240});await checkReset();
+ await page.setViewportSize({width:320,height:240});await checkFilterButton();
  await page.keyboard.press('Tab');assert.ok(await focused(undo));
  await page.keyboard.press('Shift+Tab');assert.ok(await focused(reset));
  await page.keyboard.press('Tab');assert.ok(await focused(undo));
@@ -152,8 +153,12 @@ try{
  await page.locator('#sync-status[data-state=ready]').waitFor();await frame(page);
  assert.ok(await focused(reset));assert.equal(await search.inputValue(),'зелье');
  assert.equal(await balance(),2);assert.equal(await edit.count(),0);
- await checkReset();
+ await checkFilterButton();
  await page.screenshot({path:join(dir,'reset-after-undo.png')});
+ await page.keyboard.press('Shift+Tab');
+ await checkFilterButton(page.locator('#inventory-search button[type=submit]'));
+ await page.keyboard.press('Tab');
+ await checkFilterButton();
  // Scrolling away intentionally must not pull the reader back on the next resize.
  await page.evaluate(()=>window.scrollTo(0,0));await frame(page);
  assert.ok((await reset.boundingBox()).y>240);

@@ -2025,7 +2025,7 @@ function workspaceNoticeVisible(){
 }
 function resetWorkspaceNoticeLayout(message){
  message.style?.removeProperty('transform');
- message.classList.remove('workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only');
+ message.classList.remove('workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only','inventory-undo-compact');
 }
 function workspaceVerticalBounds(viewport){
  const start=viewport?.offsetTop??0;
@@ -2063,7 +2063,7 @@ function revealAboveWorkspaceDock(target,stickyBottom=0){
  const shift=Math.ceil(bounds.bottom-bottom+focusMargin);
  if(shift>0&&bounds.height+2*focusMargin<=bottom-Math.max(top,stickyBottom))window.scrollBy({top:shift,behavior:'instant'});
 }
-const inventoryChargeSelector='#inventory-page :is([data-inventory-charges],#inventory-reset)';
+const inventoryChargeSelector='#inventory-page :is([data-inventory-charges],.inventory-search button)';
 const magicTrackerSelector='#magic-slot-balances .resource-dots :is(button, .tracker-empty)';
 function revealWorkspaceResource(target){
  if(page==='inventory'&&target?.matches?.(inventoryChargeSelector)&&document.activeElement===target){
@@ -2242,6 +2242,7 @@ function positionWorkspaceNotice(campaign=false){
  }
  if(shift===undefined&&page==='inventory'&&message.querySelector('.undo-status')&&document.activeElement?.matches?.(inventoryChargeSelector)){
   // When the whole short viewport is occupied, keep the restored focus readable.
+  message.classList.add('inventory-undo-compact');
   shift=offset(0,[document.activeElement.getBoundingClientRect(),...menuBounds]);
  }
  if(shift?.some(Boolean)){
@@ -3049,6 +3050,7 @@ document.addEventListener('mouseup',clearBiographyPress,true);
 document.addEventListener('keydown',clearBiographyPress,true);
 window.addEventListener('blur',clearBiographyPress);
 $('#main')?.addEventListener('focusin',event=>{
+ if(page==='inventory'&&event.target.matches?.(inventoryChargeSelector))scheduleWorkspaceNotice();
  if(page==='play'&&event.target.matches?.('[data-play-read="spell"]:focus-visible'))scheduleWorkspaceNotice();
  // Older browsers scroll focused slots behind the bottom menu. Pointer presses
  // must keep the row in place until the click has landed.
