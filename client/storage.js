@@ -306,7 +306,8 @@ const SkazStorage = (() => {
     if(busy){if(badgeSavingSince===null){badgeSavingSince=Date.now();const started=badgeSavingSince;setTimeout(()=>{if(badgeSavingSince===started)paint();},1000);}return {text:Date.now()-badgeSavingSince>=1000?'Сохраняю…':'В очереди · '+number,kind:'saving',icon:'pending'};}
     badgeSavingSince=null;
     if(['conflict','resource-conflict','denied'].includes(status))return {text:status==='denied'?'Нет доступа':'Нужен выбор · '+(number==='0'?'1':number),kind:'conflict',icon:'warning'};
-    if(['error','pending','resource-pending'].includes(status))return {text:'Без сети · ждут '+number,kind:'pending',icon:'offline'};
+    if(status==='resource-pending')return {text:'Нет подтверждения · '+number,kind:'pending',icon:'offline'};
+    if(['error','pending'].includes(status))return {text:'Без сети · ждут '+number,kind:'pending',icon:'offline'};
     if(status==='ready'&&message===remoteCheckWarning)return {text:'Сбой проверки связи',kind:'pending',icon:'offline'};
     if(status==='stale')return {text:'Есть обновления',kind:'pending',icon:'refresh'};
     return {text:status==='demo'?'Демо':status==='loading'?'Подключение…':'Сохранено',kind:status==='ready'?'saved':'pending',icon:status==='ready'?'saved':'pending'};
@@ -356,7 +357,7 @@ const SkazStorage = (() => {
     };
     box.dataset.status = status;
     const queueLength=resourceQueue?.length||0;
-    labels['resource-pending']=resourceSending?`Отправляем · ${queueLength} · сверка после ответа`:`Ждёт отправки · ${queueLength} изменений`;
+    labels['resource-pending']=resourceSending?`Отправляем · ${queueLength} · сверка после ответа`:`В очереди · ${queueLength}`;
     labels['resource-conflict']='Очередь требует сверки';
     const chip=compactStatus();
     box.dataset.state = status==='loading'||chip.kind==='saving' ? 'busy' :
@@ -391,6 +392,10 @@ const SkazStorage = (() => {
       if(focusedId){
         const target = document.getElementById(focusedId) || document.querySelector('#session-menu > summary');
         target?.focus({preventScroll:true});
+        if(focusedId==='resource-send'&&status==='ready'&&previous&&
+           previous.rect.bottom>previous.top&&previous.rect.top<previous.bottom){
+          previous.panel.scrollTop=0;
+        }
         if(wasVisible)revealMenuFocus();
       }
     }

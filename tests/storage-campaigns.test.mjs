@@ -2349,7 +2349,7 @@ test('durable resource controls accept ten offline operations and reload without
  const fetch=async(url,options)=>{if(offline)throw new Error('offline');if(url==='/api/resources/change'){const c=JSON.parse(options.body);if(!ids.has(c.mutationId)){assert.equal(c.expectedRevision,rev);if(c.resource.kind==='hp'){assert.equal(c.before,serverState.hp);serverState.hp=Math.max(0,Math.min(serverState.maxHp,serverState.hp+c.delta));}else{assert.equal(c.before,serverState.slots[c.resource.level]);serverState.slots[c.resource.level]+=c.delta;}ids.add(c.mutationId);rev++;}}return response({...payload(rev),state:structuredClone(serverState)});};
  let h=harness(local,session,fetch,undefined,undefined,true);await h.api.boot();assert.equal(h.api.canResource(),true);offline=true;
  for(let i=0;i<10;i++)h.api.resourceDelta(i%2?{kind:'slot',level:1}:{kind:'hp'},i%2?(i%4===1?-1:1):-1,h.api.snapshotKey());
- await tick();assert.equal(h.api.pendingCount(),10);h.api.paint();assert.match(h.get('sync-status-caption').textContent,/Без сети · ждут 10/);assert.equal(h.state().hp,23);assert.equal(h.state().slots[1],2);assert.equal(h.api.editable(),false);assert.equal(h.api.canResource(),true);assert.equal(rev,0);
+ await tick();assert.equal(h.api.pendingCount(),10);h.api.paint();assert.match(h.get('sync-status-caption').textContent,/Нет подтверждения · 10/);assert.equal(h.state().hp,23);assert.equal(h.state().slots[1],2);assert.equal(h.api.editable(),false);assert.equal(h.api.canResource(),true);assert.equal(rev,0);
  h=harness(local,session,fetch,undefined,undefined,true);await h.api.boot();assert.equal(h.state().hp,23);assert.equal(h.api.canResource(),true);
  offline=false;await h.api.flushResources();assert.equal(h.api.pendingCount(),0);h.api.paint();assert.match(h.get('sync-status-caption').textContent,/Сохранено/);assert.equal(rev,10);assert.equal(ids.size,10);assert.equal(h.state().hp,23);assert.equal(h.api.editable(),true);h.api.paint();assert.match(h.get('session-menu-content').innerHTML,/Последнее подтверждение/);
 });
@@ -2759,7 +2759,7 @@ test('history chip shows durable offline operations without claiming server conf
  const local=memory(),session=memory();let offline=false;
  const h=harness(local,session,async()=>{if(offline)throw Error('offline');return response(payload(0));},undefined,undefined,true);
  await h.api.boot();offline=true;h.api.resourceDelta({kind:'hp'},-3,h.api.snapshotKey());await tick();h.api.paint();
- assert.match(h.get('sync-status-caption').textContent,/Без сети · ждут 1/);
+ assert.match(h.get('sync-status-caption').textContent,/Нет подтверждения · 1/);
  await h.click('sync-history-chip');assert.match(h.dialog(),/28 → 25/);assert.match(h.dialog(),/Ждёт подтверждения сервера/);assert.doesNotMatch(h.dialog(),/data-resource-undo/);
  assert.equal(h.api.pendingCount(),1);assert.equal(h.state().hp,25);
 });
