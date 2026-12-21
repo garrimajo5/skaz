@@ -1949,7 +1949,16 @@ body[data-page="play"] .play-layout { display: block; }
 }
 @media (max-width: 520px), (max-height: 340px) {
   #dialog[aria-labelledby="play-switch-title"] > #dialog-content { padding: 12px; }
-  .play-summon-list { margin-inline-end: 48px; }
+}
+/* The fixed close control must not cover an input after keyboard scrolling. */
+#dialog[aria-labelledby="play-summon-title"]:not([data-dialog-viewport]) > #dialog-content {
+  padding-inline-end: calc(var(--touch, 44px) + 16px);
+}
+#dialog[aria-labelledby="play-summon-title"]:not([data-dialog-viewport]) > .dialog-close {
+  inset-inline-end: 8px;
+  inline-size: var(--touch, 44px);
+  block-size: var(--touch, 44px);
+  padding: 0;
 }
 .play-summon-list button[aria-pressed="true"] {
   border-color: var(--accent);
