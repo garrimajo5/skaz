@@ -7,8 +7,10 @@ export async function assertLabelClearance(field){
   const label=input.labels[0],range=document.createRange();
   range.selectNodeContents(label.firstChild);
   const css=getComputedStyle(input);
-  const outline=parseFloat(css.outlineOffset)+parseFloat(css.outlineWidth);
-  return input===document.activeElement&&outline>0?
+  const width=parseFloat(css.outlineWidth);
+  const outline=parseFloat(css.outlineOffset)+width;
+  return input===document.activeElement&&input.matches(':focus-visible')&&
+   width>0&&css.outlineStyle!=='none'&&css.outlineStyle!=='hidden'&&outline>0?
    input.getBoundingClientRect().top-range.getBoundingClientRect().bottom-outline:null;
  });
  assert.ok(gap!==null&&gap>=2,'space between label and focus outline: '+gap);
