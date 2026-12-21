@@ -562,7 +562,7 @@ const SkazMulticlassAdvancement=(()=>{
    ...Object.fromEntries(['landCantripId','landTerrainId'].filter(key=>draft[key]).map(key=>[key,draft[key]]))});
   async function loadPlan(waitingButton,{recoveryReason=null}={}){
    if(busy||!alive())return;
-   draft??={hpKind:'fixed',hpValue:'',reviewed:false,choiceKind:'manual',abilities:{},spells:{},book:[],spellSearch:Object.create(null),
+   draft??={hpKind:'fixed',hitValues:{roll:'',manual:String(current.multiclass.maxHp)},reviewed:false,choiceKind:'manual',abilities:{},spells:{},book:[],spellSearch:Object.create(null),
     training:{},subclassId:'',replacementFrom:'',replacementTo:'',agreed:false};
    const refreshing=step==='changes'&&plan;
    const selection=planSelection();
@@ -585,7 +585,6 @@ const SkazMulticlassAdvancement=(()=>{
     reviewedSelection=JSON.stringify(selection);
     if(manualHitPoints(plan)&&draft.hpKind!=='manual'){
      draft.hpKind='manual';
-     draft.hpValue=String(current.multiclass.maxHp);
     }
     const missingFeat=reconcileFeatDraft(plan),missingSpells=reconcileSpellDraft(plan.spellChoices);
     report([missingFeat?missingFeatMessage:'',missingSpells?missingSpellMessage:''].filter(Boolean).join(' '));
@@ -678,31 +677,49 @@ const SkazMulticlassAdvancement=(()=>{
    const form=el(body,'section');
    form.className='class-advancement';
    const hp=section(form,'Хиты за новую ступень');
+   hp.className='advancement-hit-choice';
+   const fields=el(hp,'div');
    const rollLabel=plan.hitDie===undefined?'Результат броска':'Результат броска (к'+plan.hitDie+')';
-   select(hp,'Способ',[
+   select(fields,'Способ',[
     ...(plan.mode==='review'?[['fixed','Фиксированная прибавка'],['roll',rollLabel]]:[]),
-    ['manual','Итоговый максимум вручную']
-   ],draft.hpKind,value=>{draft.hpKind=value;draft.hpValue=value==='manual'?String(current.multiclass.maxHp):'';render('changes');});
-   let hpInput,hpProblem;
-   if(draft.hpKind!=='fixed'){
-    const roll=draft.hpKind==='roll';
-    hpProblem=el(hp,'p');
-    hpProblem.id='advancement-hit-points-problem';
-    hpProblem.className='advancement-action-error';
+    ['manual','Вручную']
+   ],draft.hpKind,value=>{draft.hpKind=value;showHitPointMethod();});
+   const valueField=el(fields,'div');
+   const hpHelp=el(hp,'p');
+   hpHelp.id='advancement-hit-points-help';
+   hpHelp.setAttribute('role','status');
+   const hpProblem=el(hp,'p');
+   hpProblem.id='advancement-hit-points-problem';
+   hpProblem.className='advancement-action-error';
+   hpProblem.setAttribute('role','alert');
+   let hpInput;
+   function showHitPointMethod(){
+    valueField.replaceChildren();
     hpProblem.hidden=true;
-    hpProblem.setAttribute('role','alert');
-    hpInput=field(hp,roll?'Результат броска':'Новый максимум','number',draft.hpValue,value=>{
-     draft.hpValue=value;
+    hpProblem.textContent='';
+    const kind=draft.hpKind;
+    valueField.hidden=kind==='fixed';
+    if(kind==='fixed'){
+     hpInput=null;
+     hpHelp.textContent=plan.hitPoints?'Фиксированная прибавка: '+sign(plan.hitPoints.maximumDelta)+' к максимуму.':'';
+     return;
+    }
+    const roll=kind==='roll';
+    hpHelp.textContent=roll?'Введи число на кости без модификаторов.':
+     'Введи итоговое значение. Сейчас максимум — '+current.multiclass.maxHp+'.';
+    hpInput=field(valueField,roll?'Результат броска':'Новый максимум','number',draft.hitValues[kind],value=>{
+     draft.hitValues[kind]=value;
      if(hpProblem.hidden)return;
      hpInput.removeAttribute('aria-invalid');
-     hpInput.removeAttribute('aria-describedby');
+     hpInput.setAttribute('aria-describedby',hpHelp.id);
      hpProblem.hidden=true;
      hpProblem.textContent='';
     });
+    hpInput.setAttribute('aria-describedby',hpHelp.id);
     hpInput.min=String(roll?1:minimumHitPoints());
     hpInput.max=String(roll?maximumHitRoll():maximumHitPoints);
    }
-   if(plan.hitPoints)el(hp,'p','Фиксированная прибавка: '+sign(plan.hitPoints.maximumDelta)+' к максимуму.');
+   showHitPointMethod();
    if(plan.proficiency&&plan.proficiency.before!==plan.proficiency.after){
     el(form,'p','Бонус мастерства: '+sign(plan.proficiency.before)+' → '+sign(plan.proficiency.after)+'.');
    }
@@ -1041,7 +1058,7 @@ const SkazMulticlassAdvancement=(()=>{
   }
   function readHitPoints(){
    if(draft.hpKind==='fixed')return {kind:'fixed'};
-   const point=Number(draft.hpValue);
+   const point=Number(draft.hitValues[draft.hpKind]);
    if(draft.hpKind==='roll'){
     const maximum=maximumHitRoll();
     if(!Number.isInteger(point)||point<1||point>maximum)throw Error('Введи целый результат броска от 1 до '+maximum+'.');
