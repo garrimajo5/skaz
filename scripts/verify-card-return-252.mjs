@@ -8,8 +8,9 @@ import {createApp} from '../server/app.mjs';
 const [pkg,out,mode]=process.argv.slice(2);
 const tab=mode==='--tab',rank=mode==='--rank'||mode==='--rank-large';
 const factsOnly=mode==='--facts'||mode==='--facts-large';
-const large=mode==='--facts-large'||mode==='--large'||tab||mode==='--rank-large',touch=mode==='--touch';
-if(!pkg||!out)throw Error('Usage: node scripts/verify-card-return-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large|--touch|--tab|--rank|--rank-large|--facts|--facts-large]');
+const rotate=mode==='--rotate'||mode==='--rotate-large';
+const large=mode==='--rotate-large'||mode==='--facts-large'||mode==='--large'||tab||mode==='--rank-large',touch=mode==='--touch';
+if(!pkg||!out)throw Error('Usage: node scripts/verify-card-return-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large|--touch|--tab|--rank|--rank-large|--facts|--facts-large|--rotate|--rotate-large]');
 const {chromium}=createRequire(pkg)('playwright');
 const origin='http://127.0.0.1:4337';
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
@@ -32,12 +33,13 @@ async function checkFacts(page,kind){
     value.textContent='ДлинноеЗначение'.repeat(12);
     longFits=value.scrollWidth<=value.clientWidth+1&&blocks[0].scrollWidth<=blocks[0].clientWidth+1;
    }finally{value.textContent=original}
-   let pairs=0,broken=0,overflow=0,material=0;
+   let pairedCards=0,broken=0,overflow=0,material=0;
    for(const block of blocks){
     const bounds=block.getBoundingClientRect();
+    let paired=false;
     for(const fact of block.children){
      const r=fact.getBoundingClientRect();
-     if(r.left>bounds.left+1)pairs++;
+     if(r.left>bounds.left+1)paired=true;
      if(r.right>bounds.right+1||fact.scrollWidth>fact.clientWidth+1)overflow++;
      if(fact.matches('.catalog-tile-fact-material')&&r.width<bounds.width-1)material++;
      const label=fact.querySelector('small').firstChild;
@@ -48,14 +50,15 @@ async function checkFacts(page,kind){
       if(range.getClientRects().length>1)broken++;
      }
     }
+    if(paired)pairedCards++;
    }
-   return {count:blocks.length,pairs,broken,overflow,material,longFits};
+   return {count:blocks.length,pairedCards,broken,overflow,material,longFits};
   });
   const result={kind,width,height,...state};
   console.log(JSON.stringify(result));
   if(width===320||width===820)await page.screenshot({path:join(out,width+'-'+kind+'.png')});
   assert.ok(state.count>=(kind==='artifact'?1:20)&&state.longFits&&!state.broken&&!state.overflow&&!state.material,JSON.stringify(result));
-  if(!large&&kind==='spell')assert.ok(state.pairs>0,'keep two columns at regular text size');
+  if(!large&&kind==='spell')assert.ok(state.pairedCards===state.count,'keep two columns at regular text size');
  }
 }
 async function checkRanks(page){
@@ -146,7 +149,9 @@ async function check(browser,width,height,theme,view,kind,index){
    await page.locator('#catalog-filter-apply').press('Enter');
    await page.locator('#catalog-results mark').first().waitFor();
   }
-  const tile=page.locator('#catalog-results [data-catalog-entry]').nth(index);
+  // Stay below the first viewport even with compact list rows at normal font size.
+  const selected=rotate&&!large?17:index;
+  const tile=page.locator('#catalog-results [data-catalog-entry]').nth(selected);
   await tile.waitFor();
   await page.waitForFunction(()=>document.querySelector('#catalog-results').getAttribute('aria-busy')==='false');
   if(rank||factsOnly){
@@ -182,6 +187,50 @@ async function check(browser,width,height,theme,view,kind,index){
     }
     await step(key,page.locator('#catalog-results [data-catalog-entry]').nth(where));
     if(where===1&&key==='Tab')await page.screenshot({path:join(out,width+'-'+view+'-'+key+'.png')});
+   }
+   assert.equal(store.read().revision,before.revision);
+   assert.deepEqual(store.read().context,before.context);
+   return;
+  }
+  if(rotate){
+   for(const target of [tile,...(view==='cards'&&kind==='spell'?[page.locator('#catalog-results [data-catalog-book]').nth(selected)]:[])]){
+    await target.focus();
+    await target.evaluate(el=>(el.querySelector('strong')||el).scrollIntoView({block:'center'}));
+    await frame(page);
+    const start=await read(target);
+    assert.ok(start.active&&start.visible,JSON.stringify(start));
+    await page.setViewportSize({width:height,height:width});
+    await frame(page);
+    const turned=await read(target);
+    const book=target!==tile;
+    if(book){
+     const context=await tile.evaluate(el=>{
+      const name=el.querySelector('strong').getBoundingClientRect();
+      const action=el.closest('.catalog-tile').querySelector('[data-catalog-book]').getBoundingClientRect();
+      const heading=document.querySelector('#main .play-heading');
+      const top=getComputedStyle(heading).position==='sticky'?heading.getBoundingClientRect().bottom:0;
+      const nav=document.querySelector('.bottomnav').getBoundingClientRect();
+      return {fits:action.bottom-name.top+12<=(nav.height?nav.top:innerHeight)-top,visible:name.top>=top};
+     });
+     if(context.fits)assert.ok(context.visible,'show which spell the focused book action belongs to');
+    }
+    console.log(JSON.stringify({width,height,view,kind,book,start,turned}));
+    if(width===820&&view==='cards'&&kind==='spell')await page.screenshot({path:join(out,book?'book.png':'title.png')});
+    assert.ok(turned.active&&turned.visible,JSON.stringify(turned));
+    // Wait for the wheel gesture to finish before changing orientation or focusing the next control.
+    await page.evaluate(()=>{
+     window.finishedCatalogScroll=false;
+     document.addEventListener('scrollend',()=>{window.finishedCatalogScroll=true},{once:true});
+    });
+    if(book)await page.mouse.wheel(0,-30000);
+    else await page.keyboard.press('Control+Home');
+    await page.waitForFunction(()=>window.finishedCatalogScroll&&scrollY===0);
+    await frame(page);
+    assert.ok(!(await read(target)).visible,'manual scroll should take the focused result off screen');
+    await page.setViewportSize({width,height});
+    await frame(page);
+    const away=await read(target);
+    assert.ok(away.active&&away.scroll===0&&!away.visible,JSON.stringify(away));
    }
    assert.equal(store.read().revision,before.revision);
    assert.deepEqual(store.read().context,before.context);

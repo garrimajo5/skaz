@@ -1397,6 +1397,61 @@ test('ending concentration restores the originating menu or the shared health co
  assert.deepEqual(JSON.parse(result),{calls:['end','tools','health'],open:true});
 });
 
+test('catalog rotation follows a visible title, not a tall result the reader has scrolled into',()=>{
+ const h=harness();
+ const result=h.run(`(()=>{
+  page='library';
+  let top=80;
+  const calls=[];
+  workspaceVerticalBounds=()=>({top:0,bottom:320});
+  const name={getBoundingClientRect:()=>({top,bottom:top+30})};
+  const target={dataset:{catalogEntry:'0'},isConnected:true,
+   matches:selector=>selector.includes('[data-catalog-entry]'),
+   closest:selector=>selector.includes('[data-catalog-entry]')?target:null,
+   getAttribute:()=>null,getClientRects:()=>[{}],
+   querySelector:selector=>selector==='strong'?name:null,
+   getBoundingClientRect:()=>({top:top-70,bottom:top+800})};
+  revealCatalogTitle=el=>{calls.push(el===target?top:null);top=90};
+  document.activeElement=target;
+  rememberWorkspaceResizeFocus({target});
+  window.visualViewport={scale:2};
+  top=-120;
+  restoreWorkspaceResizeFocus();
+  window.visualViewport.scale=1;
+  top=-255;
+  restoreWorkspaceResizeFocus();
+  top=-150;
+  rememberPlayControlVisibility();
+  top=470;
+  restoreWorkspaceResizeFocus();
+  top=70;
+  rememberPlayControlVisibility();
+  SkazStorage.contextKey=()=> 'elsewhere';
+  top=-300;
+  restoreWorkspaceResizeFocus();
+  return JSON.stringify(calls);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[-255]);
+});
+
+test('rotated book action includes the rank or title only if the button will still fit',()=>{
+ const h=harness();
+ const calls=h.run(`(()=>{
+  const shifts=[];
+  let bottom=820;
+  workspaceVerticalBounds=()=>({top:0,bottom});
+  window.scrollBy=options=>shifts.push(options.top);
+  revealBelowFixedCrest=()=>{};
+  revealReadingFocus=()=>shifts.push('button');
+  const name={getBoundingClientRect:()=>({top:-910})};
+  const card={getBoundingClientRect:()=>({top:-1000}),querySelector:()=>name};
+  const button={closest:()=>card,getBoundingClientRect:()=>({top:-260,bottom:-210})};
+  for(bottom of [820,740,310])revealCatalogBookAfterResize(button);
+  return JSON.stringify(shifts);
+ })()`);
+ assert.deepEqual(JSON.parse(calls),[-1006,'button',-916,'button','button']);
+});
+
 test('Magic follows a visible slot across rotation, unless scrolled away or in another campaign',()=>{
  const h=harness({hash:'#spells'});
  const result=h.run(`(()=>{

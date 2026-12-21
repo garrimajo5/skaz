@@ -1887,8 +1887,9 @@ function restoreWorkspaceDialogFocus() {
   revealQuickControl(menu);
  }
 }
+function catalogTitle(target){return target.querySelector('strong')||target;}
 function revealCatalogTitle(target){
- const name=target.querySelector('strong')||target;
+ const name=catalogTitle(target);
  if(!workspaceControlVisible(name,{fully:true})){
   // Show the start of the card, unless a tall illustration would hide its title.
   const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
@@ -1898,6 +1899,23 @@ function revealCatalogTitle(target){
  }
  revealBelowFixedCrest(name);
  scheduleWorkspaceNotice();
+}
+function revealCatalogBookAfterResize(button){
+ // When the button moved above the viewport, include its spell name if both fit.
+ const card=button.closest('.catalog-tile');
+ const name=card?.querySelector('[data-catalog-entry] strong');
+ const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
+ const action=button.getBoundingClientRect();
+ if(name&&action.top<top){
+  const title=name.getBoundingClientRect();
+  if(action.bottom-title.top+12<=bottom-top){
+   const start=card.getBoundingClientRect().top;
+   const anchor=action.bottom-start+12<=bottom-top?start:title.top;
+   window.scrollBy({top:Math.floor(anchor-top-6),behavior:'instant'});
+   revealBelowFixedCrest(name,button);
+  }
+ }
+ revealReadingFocus(button);
 }
 function revealWorkspaceDialogTrigger(target,workspaceAction){
  if(target.dataset?.catalogEntry!==undefined)return revealCatalogTitle(target);
@@ -3021,6 +3039,7 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  if(offset)region.scrollTop+=offset;
 }
 const workspaceNavButtons=':is(.sidebar nav, .bottomnav) button';
+const catalogResultSelector='#catalog-results [data-catalog-entry], #catalog-results [data-catalog-book]';
 let workspaceResizeFocus=null;
 function workspaceControlVisible(target,{fully=false}={}){
  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
@@ -3032,7 +3051,9 @@ function rememberPlayControlVisibility(){
  if(!(focus?.cast||focus?.resource||focus?.reading)||focus.target!==document.activeElement||!focus.target.getClientRects().length)return;
  // Ignore scroll anchoring during a resize. Keep the last intentional reading position.
  if(focus.view&&(focus.view.width!==window.innerWidth||focus.view.height!==window.innerHeight))return;
- focus.view={width:window.innerWidth,height:window.innerHeight,visible:workspaceControlVisible(focus.target)};
+ // A tall result can still be on screen after the reader has scrolled past its name.
+ const anchor=focus.target.dataset?.catalogEntry!==undefined?catalogTitle(focus.target):focus.target;
+ focus.view={width:window.innerWidth,height:window.innerHeight,visible:workspaceControlVisible(anchor)};
 }
 window.addEventListener('scroll',rememberPlayControlVisibility,{passive:true});
 function rememberWorkspaceResizeFocus(event){
@@ -3041,7 +3062,7 @@ function rememberWorkspaceResizeFocus(event){
   event.target.closest?.('#play-summon-stat-block, #play-resource-toggle, #quick-filter-exhausted, #rest, #quick-tools-toggle, #quick-resource-list :is(button, .tracker-empty), [data-play-turn-counter]');
  const castChoice=event.target.closest?.('[data-play-cast-select], [data-play-cast-level]');
  const reading=event.target.closest?.(headerControlSelector)||
-  event.target.closest?.('#catalog-retry, #catalog-book-heading, #catalog-search input[name=q]');
+  event.target.closest?.('#catalog-retry, #catalog-book-heading, #catalog-search input[name=q]')||event.target.closest?.(catalogResultSelector);
  const target=resourceControl||castChoice||reading||event.target.closest?.(workspaceNavButtons);
  workspaceResizeFocus=target?{
   target, reading:Boolean(reading), resource:Boolean(resourceControl), cast:Boolean(castChoice), current:target.getAttribute('aria-current')==='page',
@@ -3059,6 +3080,7 @@ function restoreWorkspaceResizeFocus(){
  const focus=workspaceResizeFocus;
  if(!focus||focus.route!==routeVersion||focus.context!==SkazStorage.contextKey()||$('#dialog')?.open)return;
  const {target,current,resource}=focus;
+ if((window.visualViewport?.scale??1)!==1&&target.matches?.(catalogResultSelector))return;
  if(!target.isConnected||(document.activeElement!==target&&document.activeElement!==document.body))return;
  // A compact Campaign button may temporarily stand in for Map or People.
  // Check before the visible-target shortcut: both can now be in the same rail.
@@ -3093,7 +3115,9 @@ function restoreWorkspaceResizeFocus(){
  if(target.getClientRects().length){
   if((focus.reading||resource&&(page==='play'||page==='inventory'||page==='spells'))&&document.activeElement===target){
    if(focus.view?.visible){
-    if(focus.reading)revealReadingFocus(target);
+    if(target.dataset?.catalogEntry!==undefined)revealCatalogTitle(target);
+    else if(target.dataset?.catalogBook!==undefined)revealCatalogBookAfterResize(target);
+    else if(focus.reading)revealReadingFocus(target);
     else revealWorkspaceResource(target);
    }
    focus.view=null;
