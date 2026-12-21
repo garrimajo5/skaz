@@ -65,8 +65,10 @@ const SkazMulticlassAdvancement=(()=>{
   const node=el(wrapper,'input');
   node.type=type;
   node.setAttribute('aria-label',label);
-  if(type==='checkbox')node.checked=Boolean(value);
-  else node.value=value??'';
+  if(type==='checkbox'){
+   node.checked=Boolean(value);
+   wrapper.setAttribute('data-advancement-check','');
+  }else node.value=value??'';
   node.addEventListener('input',()=>change(type==='checkbox'?node.checked:node.value));
   return node;
  }
@@ -777,7 +779,7 @@ const SkazMulticlassAdvancement=(()=>{
   function renderAbilities(){
    const title=heading('Характеристики и черты');
    const form=el(body,'section');
-   form.className='class-advancement';
+   form.className='class-advancement advancement-ability-step';
    const controls=new Map();
    if(plan.featChoice)renderAbilityChoices(form,controls);
    else el(form,'p','На этой ступени нет выбора характеристик или черты.');
