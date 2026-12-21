@@ -389,7 +389,7 @@ test('each spell picker restores its search and selected entries after reviewing
  assert.equal(label('Касание / Touch · заговор').parentElement.hidden,false);
 });
 
-test('a new class follows the five steps and warnings do not spend a level before confirmation',async()=>{
+for(const agreed of [false,true])test('a new class keeps its optional agreement through all five steps: '+agreed,async()=>{
  const q=editorFixture(),visited=[],requests=[],writes=[];
  const entryPlan={...plan,classId:'wizard',classLevel:{before:0,after:1},
   entry:{prerequisites:[{classId:'wizard',alternatives:[[{ability:'int',minimum:13,score:10}]],state:'below-minimum'}],
@@ -403,6 +403,9 @@ test('a new class follows the five steps and warnings do not spend a level befor
  q.button('Далее →').onclick();
  await tick();
  assert.deepEqual({...requests[0].selection},{kind:'enter',classId:'wizard'});
+ const consent=walk(q.root).find(node=>node.getAttribute('aria-label')==='Согласовано с мастером (необязательно)');
+ assert.equal(consent.checked,false);
+ if(agreed){consent.checked=true;consent.emit('input');}
  assert.ok(walk(q.root).some(node=>node.textContent.includes('ниже требования')));
  q.button('Далее →').onclick();
  q.button('Далее →').onclick();
@@ -413,12 +416,14 @@ test('a new class follows the five steps and warnings do not spend a level befor
  checkbox.emit('input');
  await q.button('Проверить повышение').onclick();
  assert.deepEqual(visited,['class','changes','spells','abilities','review']);
+ assert.ok(walk(q.root).some(node=>node.textContent.includes('ниже требования')));
+ assert.equal(walk(q.root).some(node=>node.textContent==='Вступление в класс согласовано с мастером.'),agreed);
  assert.deepEqual(writes,[]);
  await q.button('Подтвердить повышение').onclick();
  assert.equal(writes.length,1);
  assert.equal(writes[0].kind,'enter');
  assert.equal(writes[0].body.classId,'wizard');
- assert.equal(writes[0].body.agreedWithGm,false);
+ assert.equal(writes[0].body.agreedWithGm,agreed);
 });
 
 test('feat correction points to the search only while the result list is empty',async()=>{

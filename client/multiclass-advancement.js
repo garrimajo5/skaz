@@ -540,14 +540,22 @@ const SkazMulticlassAdvancement=(()=>{
    if(onManual)action(body,'Изменить уровни вручную',onManual).className='text-button advancement-manual-link';
    return title;
   }
-  function checkPrerequisites(entry){
+  function checkPrerequisites(entry,{editable=false,agreed=false}={}){
    if(!entry)return;
    el(body,'h4','Требования к классам');
    for(const row of entry.prerequisites){
     const alternatives=formatAlternatives(row.alternatives,abilities,true);
     el(body,'p',name(row.classId)+' · '+alternatives+' · '+prerequisiteStates[row.state]);
    }
-   if(entry.warnings.length)el(body,'p','Можно продолжить по решению мастера. Отметка согласования необязательна.');
+   if(entry.warnings.length){
+    if(editable){
+     const group=el(body,'div');
+     group.className='advancement-entry-agreement';
+     field(group,'Согласовано с мастером (необязательно)','checkbox',draft.agreed,value=>{draft.agreed=value;});
+    }else{
+     el(body,'p',agreed?'Вступление в класс согласовано с мастером.':'Можно продолжить по решению мастера. Отметка согласования необязательна.');
+    }
+   }
    if(entry.training.fixed.length)el(body,'p','Владения при входе: '+entry.training.fixed.map(id=>training[id]||id).join(', ')+'.');
   }
   const planSelection=()=>({...target,...(draft.subclassId?{subclassId:draft.subclassId}:{}),
@@ -658,9 +666,10 @@ const SkazMulticlassAdvancement=(()=>{
    const classBefore=plan.classLevel?.before??(target.kind==='enter'?0:selectedRow?.level);
    const title=heading('Хиты и умения');
    if(Number.isInteger(classBefore))el(body,'p',label+' · '+classBefore+' → '+(classBefore+1));
-   checkPrerequisites(plan.entry);
+   const manualOnly=plan.mode==='manual'&&!manualHitPoints(plan);
+   checkPrerequisites(plan.entry,{editable:!manualOnly});
    if(plan.mode==='manual')el(body,'p',hint(plan.reason));
-   if(plan.mode==='manual'&&!manualHitPoints(plan)){
+   if(manualOnly){
     const row=controls();
     action(row,'К выбору класса',()=>render('class'));
     if(onManual)action(row,'Изменить уровни вручную',onManual,true);
@@ -722,7 +731,6 @@ const SkazMulticlassAdvancement=(()=>{
      }
     }
    }
-   if(plan.entry?.warnings.length)field(form,'Согласовано с мастером (необязательно)','checkbox',draft.agreed,value=>{draft.agreed=value;});
    navigation(2,()=>render('class'),()=>{
     if(reviewedSelection!==JSON.stringify(planSelection())){
      void loadPlan();
@@ -1179,7 +1187,7 @@ const SkazMulticlassAdvancement=(()=>{
    if(payload.subclassId)el(body,'p','Подкласс: '+(subclasses[payload.subclassId]||payload.subclassId)+'.');
    if(payload.selections?.length)el(body,'p','Выбранные владения: '+payload.selections.map(({id})=>proficiencies[id]||id).join(', ')+'.');
    renderSpellGrants(body,next.spellChoices);
-   checkPrerequisites(next.entry);
+   checkPrerequisites(next.entry,{agreed:payload.agreedWithGm===true});
    const confirm=navigation(5,()=>{checked=null;report('');render('abilities');},
     event=>send(target.kind,payload,event?.currentTarget),'Подтвердить повышение');
    confirm.setAttribute('aria-label',confirm.textContent);
