@@ -631,6 +631,7 @@ const SkazMulticlassAdvancement=(()=>{
     if(!replacement?.fromOptions?.some(row=>sourceIdentity(row)===draft.replacementFrom)){
      draft.replacementFrom='';
      draft.replacementTo='';
+     delete draft.spellSearch.replacementTo;
      changed=true;
     }else if(draft.replacementTo&&!replacement.options?.some(row=>row.catalogId===draft.replacementTo)){
      draft.replacementTo='';
@@ -912,13 +913,17 @@ const SkazMulticlassAdvancement=(()=>{
   function renderReplacement(parent,options){
    const group=section(parent,'Замена известного заклинания');
    let destination=null,invalidField=null;
-   const source=select(group,'Какое заменить',[['','Без замены'],...options.fromOptions.map(row=>[sourceIdentity(row),row.name.ru])],
-    draft.replacementFrom,value=>{
+   const source=spellSelect(group,{
+    label:'Какое заменить',searchLabel:'Поиск среди известных',queryKey:'replacementFrom',
+    rows:options.fromOptions.map(row=>({...row,id:sourceIdentity(row)})),
+    value:draft.replacementFrom,placeholder:'Без замены',change:value=>{
      clearProblem();
      draft.replacementFrom=value;
      draft.replacementTo='';
+     delete draft.spellSearch.replacementTo;
      renderDestination();
-    });
+    },
+   });
    const destinationGroup=el(group,'div');
    const feedback=el(group,'div');
    feedback.className='advancement-replacement-feedback';
@@ -956,11 +961,34 @@ const SkazMulticlassAdvancement=(()=>{
    function renderDestination(){
     destinationGroup.replaceChildren();
     feedback.hidden=!draft.replacementFrom;
-    destination=draft.replacementFrom
-     ?select(destinationGroup,'Какое изучить',[['','Выбери…'],...options.options.map(row=>[row.catalogId,spellTitle(row)])],
-      draft.replacementTo,value=>{draft.replacementTo=value;clearProblem();showSummary();})
-     :null;
+    destination=draft.replacementFrom?spellSelect(destinationGroup,{
+     label:'Какое изучить',searchLabel:'Поиск нового заклинания',queryKey:'replacementTo',
+     rows:options.options.map(row=>({...row,id:row.catalogId})),
+     value:draft.replacementTo,placeholder:'Выбери…',
+     change:value=>{draft.replacementTo=value;clearProblem();showSummary();},
+    }):null;
     showSummary();
+   }
+   function spellSelect(parent,{label,searchLabel,queryKey,rows,value,placeholder,change}){
+    if(rows.length<=1)return select(parent,label,[['',placeholder],...rows.map(row=>[row.id,spellTitle(row)])],value,change);
+    const query=field(parent,searchLabel,'search',draft.spellSearch[queryKey]??'',text=>{
+     draft.spellSearch[queryKey]=text;
+     update();
+    });
+    query.maxLength=120;
+    const status=el(parent,'div');
+    status.className='small';
+    status.setAttribute('role','status');
+    const picker=select(parent,label,[],value,selected=>{
+     if(value===selected)return;
+     value=selected;
+     update();
+     change(selected);
+    });
+    const update=()=>SkazClassAdvancement.refreshNamedOptions(picker,status,rows,query.value,value,
+     {placeholder,title:spellTitle});
+    update();
+    return picker;
    }
    function spellTitle(row){
     return row.name.ru+' · '+spellLevel(row.level);

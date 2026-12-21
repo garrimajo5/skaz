@@ -14,7 +14,7 @@ const scenarios=flags.filter(flag=>flag!=='--large-type'&&flag!=='--lost');
 const spellCase=new Map([
  ['--wizard',{endpoint:'apply',card:/Волшебник/,writes:1,book:2}],
  ['--entry',{endpoint:'multiclass-enter',card:/Воин/,writes:2,book:9}],
- ['--replace',{endpoint:'multiclass-raise',card:/Следопыт/,writes:1,book:3}],
+ ['--replace',{endpoint:'multiclass-raise',card:/Следопыт/,writes:1,book:4}],
 ]).get(scenarios[0]);
 if(!pkg||scenarios.length>1||(!spellCase&&(lost||scenarios.some(flag=>!['--bind','--conflict'].includes(flag))))){
  throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--replace|--wizard|--entry|--bind|--conflict] [--large-type] [--lost for --entry, --replace or --wizard]');
@@ -97,15 +97,17 @@ function prepareReplacement(){
  view.saveCharacterSheet(command({sheet:{ruleset:'5e-2014',ancestry:'',className:'Волшебник / Следопыт',subclass:'',level:10,counters:[]}}));
  view.confirmMulticlass(command({version:1,firstClassId:'wizard',classes:[{classId:'wizard',level:6},{classId:'ranger',level:4}]}));
  const old='srd51:2014:spell:goodberry';
- function learn(classKey,state){
-  return view.saveMulticlassSpellSource(command({version:1,catalogId:old,classKey,state,sourceKey:null})).multiclassSpellSource.sourceKey;
+ function learn(classKey,state,catalogId=old){
+  return view.saveMulticlassSpellSource(command({version:1,catalogId,classKey,state,sourceKey:null})).multiclassSpellSource.sourceKey;
  }
  const keep=learn('profile-wizard','prepared');
  const replace=learn('profile-ranger','known');
- return {old,keep,replace};
+ const other='srd51:2014:spell:cure-wounds';
+ const otherKey=learn('profile-ranger','known',other);
+ return {old,keep,replace,other,otherKey};
 }
 
-async function verifyReplacement(page,host,before,{old,keep,replace}){
+async function verifyReplacement(page,host,before,{old,keep,replace,other,otherKey}){
  const ranger=host.getByRole('radio',{name:/Следопыт · Текущий класс/});
  await ranger.waitFor();
  await ranger.locator('..').tap();
@@ -118,6 +120,26 @@ async function verifyReplacement(page,host,before,{old,keep,replace}){
  const alarm=host.getByRole('checkbox',{name:/Alarm/});
  const dark='srd51:2014:spell:darkvision';
  await alarm.check();
+ const original=host.getByRole('searchbox',{name:'Поиск среди известных'});
+ const query=host.getByRole('searchbox',{name:'Поиск нового заклинания'});
+ await original.fill('goodberry');
+ await page.keyboard.press('Tab');await frame(page);
+ assert.ok(await from.evaluate(hit));
+ await page.keyboard.press('ArrowDown');
+ assert.equal(await from.inputValue(),JSON.stringify([old,replace]));
+ await page.keyboard.press('Tab');await frame(page);
+ assert.ok(await query.evaluate(hit));
+ await query.fill('darkvision');
+ await page.keyboard.press('Tab');await frame(page);
+ assert.ok(await to.evaluate(hit));
+ await page.keyboard.press('ArrowDown');
+ await original.fill('лечение');
+ assert.equal(await to.inputValue(),dark);
+ await from.selectOption(JSON.stringify([other,otherKey]));
+ assert.equal(await to.inputValue(),'');assert.equal(await query.inputValue(),'');
+ await from.selectOption('');
+ assert.equal(await query.count(),0);assert.ok(await alarm.isChecked());
+ await original.fill('ягоды');
  await from.selectOption(JSON.stringify([old,replace]));
  const error=host.locator('#advancement-replacement-problem');
  for(const [width,height] of [[820,1180],[390,688],[320,460],[700,350],[700,212]]){
@@ -141,8 +163,13 @@ async function verifyReplacement(page,host,before,{old,keep,replace}){
   await to.selectOption('');
  }
  await page.setViewportSize({width:820,height:1180});
+ await query.fill('тёмное зрение');
  await to.selectOption(dark);
+ await query.fill('не найдено');await original.fill('cure');
+ assert.match(await to.locator('option:checked').innerText(),/Вне поиска/);
  await next.tap();await back.tap();
+ assert.equal(await query.inputValue(),'не найдено');
+ assert.equal(await original.inputValue(),'cure');
  assert.equal(await from.inputValue(),JSON.stringify([old,replace]));
  assert.equal(await to.inputValue(),dark);
  assert.ok(await alarm.isChecked());
@@ -163,7 +190,8 @@ async function verifyReplacement(page,host,before,{old,keep,replace}){
  const sources=after.multiclassProfile.spellSources;
  assert.ok(sources.some(row=>row.catalogId===old&&row.classKey==='profile-wizard'&&row.sourceKey===keep&&row.state==='prepared'));
  assert.ok(!sources.some(row=>row.sourceKey===replace));
- const learned=['srd51:2014:spell:alarm',dark];
+ assert.ok(sources.some(row=>row.catalogId===other&&row.sourceKey===otherKey));
+ const learned=['srd51:2014:spell:alarm',other,dark];
  assert.deepEqual(sources.filter(row=>row.classKey==='profile-ranger'&&row.state==='known').map(row=>row.catalogId).sort(),learned);
  assert.deepEqual(after.spellbook.map(row=>row.catalogId).sort(),[...learned,old].sort());
  console.log(mode||'normal','ranger 4 → 5, wizard source retained, 12/38');
