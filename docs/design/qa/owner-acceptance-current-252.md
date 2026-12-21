@@ -45,6 +45,7 @@
 
 ~~~sh
 node scripts/review-owner-acceptance-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR
+SKAZ_QA_LARGE_PHONE=1 SKAZ_QA_NATIVE_SCROLLBARS=1 node scripts/review-owner-acceptance-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON LARGE_REPORT_DIR
 ~~~
 
 **Рефлексия QA.** Сверять геометрию общих панелей после перехода, а у кнопки возврата проверять одновременно название, фактическое направление, фокус и раунд. Это обнаружило неверную подпись даже при корректно сохранившемся контексте.

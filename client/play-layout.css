@@ -1644,15 +1644,19 @@ body[data-page="play"] .play-layout { display: block; }
   }
   .play-turn-card { row-gap: 10px; }
   .play-turn-heading {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) max-content;
+    display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
-    gap: 8px;
+    gap: 0 8px;
   }
   .play-turn-heading .play-rail-heading {
-    overflow-wrap: anywhere;
+    /* Move the mode to the next line before breaking a word in the heading. */
+    flex: 1 1 min-content;
+    min-inline-size: 0;
+    overflow-wrap: break-word;
   }
   .play-turn-mode {
+    margin-inline-start: auto;
     display: grid;
     text-align: end;
     color: var(--muted);
