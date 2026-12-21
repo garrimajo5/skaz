@@ -579,7 +579,7 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 #class-advancement-host select{min-width:0;max-width:100%}
 #class-advancement-host .advancement-resource select{width:100%}
 #class-advancement-host .advancement-field { display:grid; gap:6px; margin-block:8px; }
-#class-advancement-host .advancement-hit-choice > div {
+#class-advancement-host .advancement-hit-choice > div:not(.advancement-action-error) {
  display:grid;
  grid-template-columns:repeat(auto-fill,minmax(min(100%,max(40%,16rem)),1fr));
  gap:0 16px;

@@ -592,7 +592,7 @@ async function verifyEntry(page,host,before){
   return [r.top+1,r.bottom-1].every(y=>el.contains(document.elementFromPoint(r.left+5,y)));
  }),'maximum error clipped');
  await maximum.fill('40');
- assert.ok(await error.isHidden());
+ assert.equal(await error.evaluate(el=>getComputedStyle(el).display),'none');
  await page.setViewportSize(previousSize);await frame(page);
  await method.selectOption('roll');
  assert.equal(await result.inputValue(),'6');
