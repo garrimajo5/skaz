@@ -2800,7 +2800,7 @@ function isMulticlassStageHeading(field){
  return field?.matches?.('#dialog[data-class-advancement="multiclass"] #class-advancement-host h3[data-advancement-plan]');
 }
 function isAgreementControl(field){
- return field?.matches?.('#dialog[open] #dialog-content :is([data-rule-note],[data-rule-agree])');
+ return field?.matches?.('#dialog[open] #dialog-content :is([data-rule-note],[data-rule-agree],#charges-agreed,#charges-agreement-note)');
 }
 function preservesDialogReadingFocus(content,field){
  return content.parentElement?.getAttribute?.('data-reveal-focus-on-resize')==='when-visible'
