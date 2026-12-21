@@ -172,7 +172,9 @@ async function verifyArtificer(page,host,before){
  await next.tap();
  await choice.selectOption('feat');
  await host.getByRole('combobox',{name:'Черта',exact:true}).selectOption('legacy:2014:mechanic:feat-grappler');
+ await host.getByRole('checkbox',{name:/Согласовано с мастером/}).check();
  const featPreview=await preview();
+ assert.ok(featPreview.includes('Черта: Борец · согласовано с мастером.'));
  assert.match(featPreview,/Черта: Борец[\s\S]*Сила 13 или выше. У героя 8/);
  await back.tap();
  await choice.selectOption('abilities');
@@ -255,6 +257,7 @@ async function verifyFeat(page,host,before){
  await apply.waitFor();
  assert.ok(before.characterStats.abilities.str<13);
  const review=await host.innerText();
+ assert.ok(review.includes('Черта: Борец.'));
  assert.match(review,/Черта: Борец[\s\S]*Сила 13/);
  assert.equal(review.split('Сила 13').length,2);
  assert.ok(review.includes('Требование: Сила 13 или выше. У героя '+before.characterStats.abilities.str+'. Выбор доступен.'));

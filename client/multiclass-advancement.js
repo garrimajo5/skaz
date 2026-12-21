@@ -1169,7 +1169,7 @@ const SkazMulticlassAdvancement=(()=>{
    }
    if(payload.choice?.feat){
     const reference=next.featOptions?.find(row=>row.id===payload.choice.feat.catalogId);
-    el(body,'p','Черта: '+(payload.choice.feat.name??reference?.name.ru)+'.');
+    el(body,'p',SkazClassAdvancement.featSummaryLabel(payload.choice.feat.name??reference?.name.ru,payload.choice.feat.agreedWithGm));
     showFeatRules(body,reference);
    }
    renderOwnSpellCircle(body,next);
