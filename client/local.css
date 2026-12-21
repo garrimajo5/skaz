@@ -589,10 +589,10 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 #class-advancement-host .advancement-hit-choice > p { margin:4px 0 0; color:var(--muted); }
 #class-advancement-host .advancement-field input[type=number] { margin-inline-start:0; }
 #class-advancement-host button[aria-disabled=true] { cursor:wait; }
-#class-advancement-host .advancement-ability-step [data-advancement-check]{
+#class-advancement-host :is(.advancement-ability-step,.advancement-entry-agreement) [data-advancement-check]{
  grid-template-columns:30px minmax(0,1fr);align-items:center;overflow-wrap:anywhere;line-height:1.3;
 }
-#class-advancement-host .advancement-ability-step input[type=checkbox]{grid-area:1/1;margin:4px}
+#class-advancement-host :is(.advancement-ability-step,.advancement-entry-agreement) input[type=checkbox]{grid-area:1/1;margin:4px}
 @media(max-width:700px){
  #class-advancement-host .advancement-wizard-nav[data-wizard-review-action]{
   display:flex;flex-wrap:wrap;gap:6px;
