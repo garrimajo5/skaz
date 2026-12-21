@@ -58,23 +58,30 @@ test('replacing an open dialog updates its accessible name and resets focus and 
 test('a delayed sheet refresh restores the workspace health control only while it owns focus',()=>{
  const capture=source.slice(source.indexOf('const actorActionSelector='),source.indexOf("if(page==='play') SkazPlay.captureFocus();",source.indexOf('const actorActionSelector=')));
  const restore=source.slice(source.indexOf('if(actionFocus&&!actionFocus.isConnected'),source.indexOf('restoreQuickResourceFocus(quick,resourceFocus)',source.indexOf('if(actionFocus&&!actionFocus.isConnected')));
+ const header=source.match(/const headerControlSelector=.*;/)[0];
+ const reveal=source.match(/if\(keepHeaderVisible&&.*;/)[0];
  const calls=[];
- const health={id:'workspace-health',isConnected:false,closest:()=>null,matches:s=>s.includes('#workspace-health'),focus:options=>calls.push(options.preventScroll)};
+ const health={id:'workspace-health',isConnected:false,closest:()=>null,matches:s=>s.includes('#workspace-health'),focus:options=>{
+  calls.push(options.preventScroll);
+  document.activeElement=health;
+ }};
  const body={};
  const document={body,getElementById:id=>id===health.id?health:null};
  const mountedPreparation={page:'hero',context:'A'};
- const run=next=>{
+ const run=(next,visible=true)=>{
   document.activeElement={closest:s=>health.matches(s)?health:null};
-  vm.runInNewContext(capture+'\ndocument.activeElement=next;\n'+restore,{
+  vm.runInNewContext(header+'\n'+capture+'\ndocument.activeElement=next;\n'+restore+'\n'+reveal,{
+   workspaceControlVisible:()=>visible,revealReadingFocus:target=>calls.push(target.id),
    document,next,page:'hero',mountedPreparation,SkazStorage:{contextKey:()=> 'A'},
   });
  };
  run(body);
- assert.deepEqual(calls,[true]);
+ assert.deepEqual(calls,[true,'workspace-health']);
+ run(body,false);
  run({id:'hero-jump-ideals'});
  mountedPreparation.context='B';
  run(body);
- assert.equal(calls.length,1);
+ assert.deepEqual(calls,[true,'workspace-health',true]);
 });
 
 for(const id of ['edit-stats','workspace-health','workspace-wallet','play-summon-stat-block','play-turn-action','new-place']) test(id+' dialog restores focus only on the same screen and game', () => {
