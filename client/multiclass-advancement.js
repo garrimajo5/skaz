@@ -95,6 +95,7 @@ const SkazMulticlassAdvancement=(()=>{
   const warning=delta>0?'Больше обычного на '+delta+'.':delta<0?'Меньше обычного на '+Math.abs(delta)+'.':'';
   return {text:usual,warning};
  }
+ const spellLevel=level=>level?level+' круг':'заговор';
  function spellPicker(parent,title,group,current,change,searchState){
   const {options,count,missing}=group;
   if(!Array.isArray(options))return;
@@ -114,7 +115,7 @@ const SkazMulticlassAdvancement=(()=>{
   const rows=options.map(option=>{
    const name={ru:option.name.ru,en:option.name.en??''};
    const title=name.ru+(name.en?' / '+name.en:'');
-   const box=field(results.list,title+' · '+(option.level?option.level+' круг':'заговор'),'checkbox',selected.has(option.catalogId),checked=>{
+   const box=field(results.list,title+' · '+spellLevel(option.level),'checkbox',selected.has(option.catalogId),checked=>{
     if(checked)selected.add(option.catalogId);else selected.delete(option.catalogId);
     change([...selected]);
     filter();
@@ -762,9 +763,9 @@ const SkazMulticlassAdvancement=(()=>{
      draft.spellSearch[group.kind]??={query:''});
    }
    const showReplacementProblem=spells?.replacement?.fromOptions?.length?renderReplacement(form,spells.replacement):null;
-   navigation(3,()=>render('changes'),()=>{
+   const next=navigation(3,()=>render('changes'),()=>{
     try{readReplacement();}catch(error){
-     if(!showReplacementProblem?.(error))reportError(error.message);
+     if(!showReplacementProblem?.(error,next.parentElement))reportError(error.message);
      return;
     }
     report('');
@@ -918,14 +919,18 @@ const SkazMulticlassAdvancement=(()=>{
      draft.replacementTo='';
      renderDestination();
     });
-   const problem=el(group,'p');
+   const destinationGroup=el(group,'div');
+   const feedback=el(group,'div');
+   feedback.className='advancement-replacement-feedback';
+   const summary=el(feedback,'span');
+   summary.setAttribute('role','status');
+   const problem=el(feedback,'span');
    problem.id='advancement-replacement-problem';
    problem.className='advancement-action-error';
    problem.hidden=true;
    problem.setAttribute('role','alert');
-   const destinationGroup=el(group,'div');
    renderDestination();
-   return error=>{
+   return (error,actions)=>{
     const field=error.replacementField==='destination'?destination:source;
     if(!field)return false;
     report('');
@@ -933,18 +938,37 @@ const SkazMulticlassAdvancement=(()=>{
     invalidField=field;
     field.setAttribute('aria-invalid','true');
     field.setAttribute('aria-describedby',problem.id);
+    feedback.hidden=false;
+    summary.textContent='';
     problem.hidden=false;
     problem.textContent=error.message;
     field.focus({preventScroll:true});
     field.scrollIntoView?.({block:'center',inline:'nearest',behavior:'instant'});
+    if(wizardViewport){
+     const frame=wizardViewport.getBoundingClientRect();
+     const bottom=Math.min(frame.bottom,actions.getBoundingClientRect().top);
+     const overlap=Math.ceil(problem.getBoundingClientRect().bottom+6-bottom);
+     const room=Math.floor(field.getBoundingClientRect().top-frame.top-6);
+     if(overlap>0&&room>0)wizardViewport.scrollTop+=Math.min(overlap,room);
+    }
     return true;
    };
    function renderDestination(){
     destinationGroup.replaceChildren();
+    feedback.hidden=!draft.replacementFrom;
     destination=draft.replacementFrom
-     ?select(destinationGroup,'Какое изучить',[['','Выбери заклинание'],...options.options.map(row=>[row.catalogId,row.name.ru+' · '+row.level+' круг'])],
-      draft.replacementTo,value=>{draft.replacementTo=value;if(value)clearProblem();})
+     ?select(destinationGroup,'Какое изучить',[['','Выбери…'],...options.options.map(row=>[row.catalogId,spellTitle(row)])],
+      draft.replacementTo,value=>{draft.replacementTo=value;clearProblem();showSummary();})
      :null;
+    showSummary();
+   }
+   function spellTitle(row){
+    return row.name.ru+' · '+spellLevel(row.level);
+   }
+   function showSummary(){
+    const prior=options.fromOptions.find(row=>sourceIdentity(row)===draft.replacementFrom);
+    const learned=options.options.find(row=>row.catalogId===draft.replacementTo);
+    summary.textContent=prior&&learned?'«'+prior.name.ru+'» → «'+spellTitle(learned)+'»':'';
    }
    function clearProblem(){
     invalidField?.removeAttribute('aria-invalid');
@@ -1004,7 +1028,7 @@ const SkazMulticlassAdvancement=(()=>{
    if(!draft.replacementFrom)return null;
    const replaced=plan.spellChoices?.replacement?.fromOptions?.find(row=>sourceIdentity(row)===draft.replacementFrom);
    if(!replaced)throw Object.assign(Error('Источник замены изменился. Выбери его снова.'),{replacementField:'source'});
-   if(!draft.replacementTo)throw Object.assign(Error('Выбери новое заклинание для замены.'),{replacementField:'destination'});
+   if(!draft.replacementTo)throw Object.assign(Error('Выбери замену.'),{replacementField:'destination'});
    return {catalogId:replaced.catalogId,sourceKey:replaced.sourceKey,newCatalogId:draft.replacementTo};
   }
   async function verify(waitingButton,showProblem){
