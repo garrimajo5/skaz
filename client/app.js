@@ -1628,6 +1628,9 @@ function restoreSheetReturn(saved){
  const field=block.querySelector('textarea');
  if(field&&height>end-start-8){
   revealHeroEditor({field,top:start+4,bottom:end-4});
+  // The remounted editor now has its final height between the toolbar and the dock.
+  const id=field.id.slice('hero-bio-input-'.length);
+  resizeIdleBiography(biographyDrafts.get(id),id);
   return;
  }
  const line=passageOffset(block,saved.passage);
