@@ -602,8 +602,17 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 #class-advancement-host .advancement-hit-choice > p { margin:4px 0 0; color:var(--muted); }
 #class-advancement-host .advancement-field input[type=number] { margin-inline-start:0; }
 #class-advancement-host button[aria-disabled=true] { cursor:wait; }
+#class-advancement-host .advancement-spell-results{
+ display:flex;flex-direction:column;block-size:clamp(12rem,44dvh,300px);min-inline-size:0;
+}
+#class-advancement-host .advancement-spell-results > [role=status]{color:var(--muted);line-height:1.3}
 #class-advancement-host .advancement-spells{max-height:300px;overflow:auto}
-#class-advancement-host .advancement-spell-search-note{color:var(--muted)}
+#class-advancement-host .advancement-spell-results > .advancement-spells{scrollbar-gutter:stable}
+#class-advancement-host .advancement-spell-results .advancement-field{
+ grid-template-columns:30px minmax(0,1fr);align-items:start;overflow-wrap:anywhere;line-height:1.3;
+}
+#class-advancement-host .advancement-spell-results input[type=checkbox]{grid-area:1/1;margin:4px}
+#class-advancement-host .advancement-spell-search-note{grid-column:2;color:var(--muted)}
 #class-advancement-host .advancement-choice-warning{color:var(--accent)}
 #class-advancement-host .advancement-spell-picker-status{line-height:1.3}
 #class-advancement-host .advancement-spell-picker-status > span:not([hidden]){display:block}

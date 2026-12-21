@@ -105,12 +105,17 @@ const SkazMulticlassAdvancement=(()=>{
   const warningNote=el(marker,'span');
   warningNote.className='advancement-choice-warning advancement-spell-count-warning';
   warningNote.hidden=!Number.isSafeInteger(count);
-  const queryNote=el(marker,'span');
   const search=field(container,'Найти заклинание','search',searchState.query,value=>{
    searchState.query=value;
    filter();
+   table.scrollTop=0;
   });
-  const table=el(container,'div');
+  const results=el(container,'div');
+  results.className='advancement-spell-results';
+  results.hidden=!options.length;
+  const queryNote=el(results,'span');
+  queryNote.setAttribute('role','status');
+  const table=el(results,'div');
   table.className='advancement-spells';
   const selected=new Set(current??[]);
   const rows=options.map(option=>{
@@ -143,8 +148,7 @@ const SkazMulticlassAdvancement=(()=>{
     }
    }
    const selection=describeSpellCount(selected.size,count);
-   const query=searchState.query?.trim()?(matches?'Найдено: '+matches:'По этому запросу ничего не найдено.'):'';
-   queryNote.hidden=!query;
+   const query=searchState.query?.trim()?'Найдено: '+matches:'Доступно: '+rows.length;
    for(const [node,message] of [[selectionNote,selection.text],[warningNote,selection.warning],[queryNote,query]]){
     if(node.textContent!==message)node.textContent=message;
    }

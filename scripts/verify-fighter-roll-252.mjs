@@ -49,6 +49,52 @@ try{
  else await verifyRoll(page,host,before,l);
 }finally{await browser.close();if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}store.close()}
 
+async function verifySpellSearch(page,host,next){
+ const book=host.getByRole('group',{name:'Записи в книгу',exact:true});
+ const cantrips=host.getByRole('group',{name:'Заговоры',exact:true});
+ const search=book.getByRole('searchbox');
+ const second=cantrips.getByRole('searchbox');
+ const first=book.getByRole('checkbox').first();
+ const name=await first.getAttribute('aria-label');
+ const query=name.split(' / ')[0].split(' · ')[0];
+ const position=async node=>Math.round((await node.boundingBox()).y);
+ for(const [width,height] of [[820,1180],[390,688],[320,460],[700,212]]){
+  await page.setViewportSize({width,height});
+  await search.focus();
+  await search.evaluate(el=>el.scrollIntoView({block:'center'}));await frame(page);
+  const y=await position(search),other=await position(second);
+  for(const term of ['нет такого заклинания',query,'']){
+   await search.fill(term);await frame(page);
+   assert.equal(await position(search),y);
+   assert.equal(await position(second),other);
+   assert.ok(await search.evaluate(el=>document.activeElement===el));
+   assert.ok(await book.evaluate(el=>el.scrollWidth<=el.clientWidth));
+   if(term===query)assert.equal(await first.getAttribute('aria-label'),name);
+   if(term.startsWith('нет'))assert.equal(await book.getByRole('checkbox').count(),0);
+  }
+ }
+ await page.setViewportSize({width:820,height:1180});
+ await first.check();
+ await search.fill('вне списка');
+ await second.fill('другой запрос');
+ await next.tap();
+ await host.getByRole('button',{name:'Назад',exact:true}).tap();
+ assert.equal(await search.inputValue(),'вне списка');
+ assert.equal(await second.inputValue(),'другой запрос');
+ assert.equal(await first.getAttribute('aria-label'),name);
+ assert.ok(await first.isChecked());
+ await page.setViewportSize({width:320,height:460});await frame(page);
+ await search.focus();await frame(page);
+ await page.keyboard.press('Tab');await frame(page);
+ assert.ok(await first.evaluate(hit));
+ await page.keyboard.press('Space');await frame(page);
+ assert.ok(await search.evaluate(el=>document.activeElement===el));
+ assert.equal(await book.getByRole('checkbox').count(),0);
+ await search.fill('');await second.fill('');
+ assert.equal(await first.isChecked(),false);
+ await page.setViewportSize({width:820,height:1180});await frame(page);
+}
+
 async function verifyEntry(page,host,before){
  const current=host.getByRole('radio',{name:/Воин · Текущий класс · 4 → 5/});
  const wizard=host.getByRole('radio',{name:/Волшебник · Новый класс · 0 → 1/});
@@ -101,6 +147,8 @@ async function verifyEntry(page,host,before){
  assert.equal(view.read().revision,before.revision+1);
  await page.setViewportSize({width:820,height:1180});
  await next.tap();await frame(page);
+ await verifySpellSearch(page,host,next);
+ assert.equal(view.read().revision,before.revision+1);
  const picked=[];
  for(const [title,count] of [['Записи в книгу',6],['Заговоры',3]]){
   const boxes=host.getByRole('group',{name:title,exact:true}).getByRole('checkbox');

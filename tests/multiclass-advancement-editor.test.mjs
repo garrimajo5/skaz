@@ -357,7 +357,9 @@ test('each spell picker restores its search and selected entries after reviewing
   const note=label('Свет / Light · заговор').parentElement.children.at(-1);
   assert.equal(note.textContent,'Выбрано · вне поиска');
   assert.equal(note.hidden,false);
-  assert.ok(walk(q.root).some(node=>/по этому запросу ничего не найдено/i.test(node.textContent)));
+  const results=walk(q.root).filter(node=>node.className==='advancement-spell-results');
+  assert.deepEqual(results.map(group=>group.children[0].textContent),['Найдено: 1','Найдено: 0']);
+  assert.ok(results.every(group=>group.children[0].getAttribute('role')==='status'));
   assert.equal(label('Сон / Sleep · 1 круг').parentElement.hidden,true);
   assert.equal(label('Касание / Touch · заговор').parentElement.hidden,true);
  };
