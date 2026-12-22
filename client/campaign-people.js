@@ -1,5 +1,10 @@
 const SkazCampaign = (function(){
-  const sections = {overview:'Обзор',people:'Персонажи',journal:'Дневник',actions:'История действий'};
+  const sections = {
+    overview:{label:'Обзор',icon:'campaign'},
+    people:{label:'Персонажи',icon:'people'},
+    journal:{label:'Дневник',icon:'journal'},
+    actions:{label:'История действий',icon:'history'}
+  };
   const labels = {person:'Персонаж',quest:'Задание',place:'Место',session:'Сессия'};
   const changes = {
     create:'Карточка создана',edit:'Карточка исправлена','add-knowledge':'Сведение добавлено',
@@ -27,8 +32,10 @@ const SkazCampaign = (function(){
   let root=null, serial=0, version=null, editorState=null, result=null, failure='', loading=false;
   let listScroll=0, listTrigger=null, navigationFocus=null, subscriptions=null, editor=null;
   let history=null, historyWaiting=false;
-  const button=(text,action,id='',extra='')=>
-    `<button type="button" data-campaign-action="${action}" data-target="${esc(id)}" ${extra}>${esc(text)}</button>`;
+  const button=(text,action,id='',extra='',icon='')=>
+    `<button type="button" data-campaign-action="${action}" data-target="${esc(id)}" ${extra}>${icon?`<span aria-hidden="true" data-ui-icon="${icon}"></span>`:''}${esc(text)}</button>`;
+  /** @param {keyof typeof sections} id */
+  const sectionButton=id=>button(sections[id].label,'section',id,'',sections[id].icon);
   const editorButton=(text,action,id='',extra='')=>button(text,action,id,'data-campaign-editor '+extra);
   /** @param {HTMLElement} region @param {ReturnType<typeof editorAvailability>} state */
   function paintEditorAvailability(region,state){
@@ -314,7 +321,7 @@ const SkazCampaign = (function(){
         <div class="campaign-stack">
           <section class="panel campaign-panel"><h3>Где остановились</h3>
             <p>${esc(SkazStorage.sessionTitle())}</p>${narrative?`<p>${esc(narrative.title)}</p>`:note('В текущей сессии пока нет сюжетного итога.')}
-            ${button('Дневник','section','journal')}
+            ${sectionButton('journal')}
           </section>
           <section class="panel campaign-panel"><h3>Следующие цели</h3>
             ${goals.map(goal=>`<div class="campaign-record">${button(goal.title,'reference',goal.id,'data-link-kind="quest"')}
@@ -328,7 +335,7 @@ const SkazCampaign = (function(){
           </section>
           <section class="panel campaign-panel"><h3>Известные встречи</h3>
             ${known.map(person=>button(person.name,'person-open',person.id)).join('')||note('Встреч пока нет.')}
-            ${button('Персонажи','section','people')}
+            ${sectionButton('people')}
           </section>
         </div>
       </div>`;
@@ -490,7 +497,7 @@ const SkazCampaign = (function(){
   }
   function sectionMarkup(){
     return `<nav class="campaign-sections" aria-label="Разделы кампании">
-        ${Object.entries(sections).map(([id,label])=>button(label,'section',id)).join('')}
+        ${Object.keys(sections).map(id=>sectionButton(/** @type {keyof typeof sections} */ (id))).join('')}
       </nav><p id="campaign-save-status" role="status" class="small" hidden></p>
       <div id="campaign-notice"></div><div id="campaign-pending" class="campaign-controls"></div><div id="campaign-content" class="campaign-stack" tabindex="-1"></div>
       <details class="campaign-transfer" ${api().needsTransferFile()?'open':''}><summary>Перенос кампании</summary>

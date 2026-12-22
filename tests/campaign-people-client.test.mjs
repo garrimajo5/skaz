@@ -290,16 +290,22 @@ test('the campaign journal lists newest archived sessions without Array.prototyp
 });
 
 test('the campaign overview finds the latest narrative and archive on older browsers',()=>{
+ const sections=source.slice(source.indexOf('  const sections ='),source.indexOf('  const labels ='));
+ const controls=source.slice(source.indexOf('  const button='),source.indexOf('  const editorButton='));
  const render=source.slice(source.indexOf('  function overview('),source.indexOf('  function journalSection('));
  const sandbox=vm.createContext({SkazStorage:{sessionTitle:()=> 'Текущая сессия QA'},SkazCampaignModel:{currentGoals:()=>[]},
-  esc:value=>value,reference:(_kind,id)=>'<p>'+id+'</p>',note:value=>'<p>'+value+'</p>',button:label=>'<button>'+label+'</button>'});
+  esc:value=>value,reference:(_kind,id)=>'<p>'+id+'</p>',note:value=>'<p>'+value+'</p>'});
  const output=vm.runInContext(`
   delete Array.prototype.findLast;
+  ${sections}
+  ${controls}
   ${render}
   const state={journal:[{kind:'Зацепка',title:'Старая зацепка'},{kind:'Событие сессии',title:'Последнее событие'},{kind:'Заметка',title:'Другая запись'}]};
   const data={quests:[],people:[],sessions:[{id:'early',archived:true},{id:'later',archived:true},{id:'current',archived:false}]};
   ({html:overview(data),journal:state.journal.map(row=>row.title).join(','),sessions:data.sessions.map(row=>row.id).join(',')});
  `,sandbox);
+ assert.match(output.html,/data-target="people"[^>]*><span aria-hidden="true" data-ui-icon="people"><\/span>Персонажи<\/button>/);
+ assert.match(output.html,/data-target="journal"[^>]*><span aria-hidden="true" data-ui-icon="journal"><\/span>Дневник<\/button>/);
  assert.match(output.html,/<p>Последнее событие<\/p>/);
  assert.match(output.html,/<p>later<\/p>/);
  assert.doesNotMatch(output.html,/Старая зацепка|<p>(early|current)<\/p>/);
