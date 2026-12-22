@@ -46,7 +46,33 @@ async function checkReturn(page,width,font,requests,results,cards){
  const target=empty?results.locator('[data-book-empty]'):cards;
  const name=empty?results.getByRole('heading',{name:'Заклинания не найдены'}):cards.locator('strong');
  await name.waitFor();
+ const checkNotice=async phase=>{
+  await settle(page);
+  const covered=await page.evaluate(()=>{
+   const message=document.querySelector('#toast.show');
+   if(!message)return ['missing'];
+   const t=message.getBoundingClientRect();
+   if(message.classList.contains('book-saved-check')){
+    const trigger=document.querySelector('#session-menu-trigger'),c=trigger.getBoundingClientRect();
+    const contained=t.left>=c.left-1&&t.top>=c.top-1&&t.right<=c.right+1&&t.bottom<=c.bottom+1;
+    const pass=trigger.contains(document.elementFromPoint(t.left+t.width/2,t.top+t.height/2));
+    const announced=message.matches('[role=status][aria-live=polite]')&&message.textContent==='Список заклинаний сохранён';
+    const above=Number(getComputedStyle(message).zIndex)>Number(getComputedStyle(document.querySelector('#sync-status')).zIndex);
+    return contained&&pass&&announced&&above&&t.width>0&&t.height>0?[]:['check',contained,pass,announced,above];
+   }
+   const overlaps=box=>t.left<box.right&&t.right>box.left&&t.top<box.bottom&&t.bottom>box.top;
+   return [...document.querySelectorAll('.book-toolbar :is(input,select,button,a,summary), [data-book-empty], [data-book-empty] + p, [data-personal-spell] strong')]
+    .filter(el=>el.getClientRects().length&&overlaps(el.getBoundingClientRect()))
+    .map(el=>(el===document.activeElement?'*':'')+(el.name||el.id||el.tagName));
+  });
+  if(covered.length){
+   console.log(width,font,phase,covered);
+   await page.screenshot({path:join(out,[phase,width,font].join('-')+'.png')});
+  }
+  if(mode!=='observe')assert.deepEqual(covered,[]);
+ };
  const inspect=async phase=>{
+  await checkNotice(phase);
   await settle(page);
   const info=await name.evaluate(el=>{
    const r=el.getBoundingClientRect();
@@ -72,6 +98,7 @@ async function checkReturn(page,width,font,requests,results,cards){
  if(empty){
   await page.keyboard.press('Shift+Tab');
   await settle(page);
+  await checkNotice('link');
   assert.ok(await page.locator('.book-cast-link').evaluate(el=>document.activeElement===el));
   await page.keyboard.press('Shift+Tab');
   await settle(page);
@@ -80,6 +107,11 @@ async function checkReturn(page,width,font,requests,results,cards){
    const limit=document.querySelector('.bottomnav')?.getBoundingClientRect().top||innerHeight;
    return {id:el.id,visible:r.top>=-1&&r.bottom<=limit+1&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)),top:r.top,bottom:r.bottom,limit};
   });
+  await checkNotice('reset');
+  for(const field of ['find','concentration','ritual','level','scope','q']){
+   await page.keyboard.press('Shift+Tab');
+   await checkNotice(field);
+  }
   if(!back.visible||back.id!=='personal-spell-reset')console.log('back',width,font,back);
   if(!back.visible)await page.screenshot({path:join(out,['back',width,font].join('-')+'.png')});
   if(mode!=='observe')assert.ok(back.visible&&back.id==='personal-spell-reset');

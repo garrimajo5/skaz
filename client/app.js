@@ -2104,7 +2104,7 @@ function workspaceNoticeVisible(){
 }
 function resetWorkspaceNoticeLayout(message){
  message.style?.removeProperty('transform');
- message.classList.remove('workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only','inventory-undo-compact');
+ message.classList.remove('workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only','inventory-undo-compact','book-saved-check');
 }
 function workspaceVerticalBounds(viewport){
  const start=viewport?.offsetTop??0;
@@ -2332,6 +2332,10 @@ function positionWorkspaceNotice(campaign=false){
    if(control!==document.activeElement&&control.matches?.('[data-play-read="spell"]'))spellDetails.set(rect,control);
    if(control.matches?.('[data-play-cast-select]'))pickers.add(rect);
   }
+  // Older Chromium rounds the centering transform to a pixel when read as a matrix.
+  if(page==='spells'&&message.dataset.bookSaved==='true'){
+   return [{left:rect.left-1,right:rect.right+1,top:rect.top,bottom:rect.bottom}];
+  }
   return [rect];
  });
  const left=viewport?.offsetLeft??0,right=left+(viewport?.width??window.innerWidth);
@@ -2346,6 +2350,15 @@ function positionWorkspaceNotice(campaign=false){
    // A tall card can fill all remaining space. Keep the active book action readable.
    const action=[document.activeElement.getBoundingClientRect(),...menuBounds];
    shift=offset(6,action)??offset(0,action);
+  }
+  if(shift===undefined&&page==='spells'&&message.dataset.bookSaved==='true'&&!$('#session-menu')?.open){
+   // Keep the live message. On a crowded phone show its check inside the ready crest.
+   const crest=fixedCrestBounds();
+   if(crest&&$('#sync-status').dataset.state==='ready'){
+    message.classList.add('book-saved-check');
+    const box=message.getBoundingClientRect();
+    shift=[crest.right-box.right,crest.bottom-box.bottom];
+   }
   }
   if(shift===undefined&&page==='spells'&&document.activeElement?.matches?.('[data-book-empty]')){
    // With enlarged type the filters and result can fill the viewport.
@@ -2439,7 +2452,7 @@ function castUndoOrigin(id,dialog){
  }
  return source?.isConnected&&!source.disabled&&source.dataset?.playCast===id?source:null;
 }
-function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,workspaceTop=false,dialogAction=null,castUndoId=null,spentItemId=null,chargeControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false}={}){
+function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,workspaceTop=false,dialogAction=null,castUndoId=null,spentItemId=null,chargeControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false,bookSaved=false}={}){
  const notification=$('#toast'),dialog=$('#dialog');
  dismissBiographyConflict=null;
  clearTimeout(toastTimer);
@@ -2497,6 +2510,7 @@ function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialo
  };
  let used=false;
  notification.dataset.kind=error?'error':'success';
+ notification.dataset.bookSaved=String(bookSaved&&!error&&!undo&&!persistent&&!dismissible);
  notification.dataset.persistent=String(persistent);
  notification.dataset.resourceNotice=resourceUndo?'pending':resourceProblem?'problem':'';
  notification.dataset.position=(workspaceTop||resourceProblem||inDialog&&dialogTop||undo&&!error&&!persistent&&!inDialog)?'top':'default';

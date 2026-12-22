@@ -360,8 +360,11 @@ const SkazStorage = (() => {
     labels['resource-pending']=resourceSending?`Отправляем · ${queueLength} · сверка после ответа`:`В очереди · ${queueLength}`;
     labels['resource-conflict']='Очередь требует сверки';
     const chip=compactStatus();
+    const previousState=box.dataset.state;
     box.dataset.state = status==='loading'||chip.kind==='saving' ? 'busy' :
       chip.kind==='saved' ? 'ready' : ['offline','warning'].includes(chip.icon) ? 'problem' : 'neutral';
+    if(previousState!==box.dataset.state&&typeof scheduleWorkspaceNotice==='function'&&
+      document.getElementById('toast')?.dataset?.bookSaved==='true')scheduleWorkspaceNotice();
     const menuTrigger = document.getElementById('session-menu-trigger');
     if(menuTrigger) menuTrigger.title = 'Меню СКАЗ. ' + chip.text;
     const historyButton = document.getElementById('sync-history-chip');
@@ -963,7 +966,11 @@ const SkazStorage = (() => {
       toast('Списан 1 предмет',undo,{spentItemId:data.catalogId});
       return payload;
     }
-    toast(operation === 'resource-undo' ? 'Изменение ресурса отменено' : operation === 'character-create' ? 'Создан персонаж: ' + payload.state.profile.name : operation === 'select' ? 'Выбран персонаж: ' + payload.state.profile.name : operation === 'proposal-create' ? 'Предложение ждёт подтверждения' : operation === 'proposal-decide' ? 'Решение по событию сохранено' : operation.startsWith('place-') ? 'Место сохранено' : operation.startsWith('quest-') ? 'Задание сохранено' : operation === 'spell-set' ? spellSavedMessage : ['import-active','campaign-import'].includes(operation) ? 'Игра импортирована в новую кампанию' : operation === 'inventory-charges' ? 'Остаток зарядов сохранён' : operation === 'inventory-remove' ? 'Количество списано' : operation === 'inventory-undo' ? 'Операция инвентаря отменена' : operation === 'inventory-add' ? inventoryAddedMessage : operation === 'session' ? 'Активная сессия: ' + sessionTitle() : 'Активна кампания: ' + payload.state.profile.campaign);
+    if(operation==='spell-set'){
+      toast(spellSavedMessage,undefined,{bookSaved:true});
+      return payload;
+    }
+    toast(operation === 'resource-undo' ? 'Изменение ресурса отменено' : operation === 'character-create' ? 'Создан персонаж: ' + payload.state.profile.name : operation === 'select' ? 'Выбран персонаж: ' + payload.state.profile.name : operation === 'proposal-create' ? 'Предложение ждёт подтверждения' : operation === 'proposal-decide' ? 'Решение по событию сохранено' : operation.startsWith('place-') ? 'Место сохранено' : operation.startsWith('quest-') ? 'Задание сохранено' : ['import-active','campaign-import'].includes(operation) ? 'Игра импортирована в новую кампанию' : operation === 'inventory-charges' ? 'Остаток зарядов сохранён' : operation === 'inventory-remove' ? 'Количество списано' : operation === 'inventory-undo' ? 'Операция инвентаря отменена' : operation === 'inventory-add' ? inventoryAddedMessage : operation === 'session' ? 'Активная сессия: ' + sessionTitle() : 'Активна кампания: ' + payload.state.profile.campaign);
     return payload;
   }
   const campaignPeopleAvailable=()=>!demo&&document.body.dataset.campaignPeople==='enabled';
@@ -1708,7 +1715,7 @@ const SkazStorage = (() => {
       if(!visible())return;
       const returned=returnAfterSave?.(payload);
       if(!returned)closeModal();
-      if(retrying)toast(savedMessage);
+      if(retrying)toast(savedMessage,undefined,{bookSaved:operation==='spell-set'});
       if(!returned)await afterSave?.();
     };
   }

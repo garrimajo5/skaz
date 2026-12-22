@@ -262,6 +262,25 @@ body[data-page]:not([data-concentration-question="true"]) > #toast.show[data-pos
 }
 #toast.workspace-notice-icon-only .toast-undo-label { display: none; }
 #toast.workspace-notice-icon-only .toast-undo-icon { display: grid; place-items: center; }
+#toast.book-saved-check {
+ box-sizing: border-box;
+ z-index: 23;
+ width: 22px;
+ height: 22px;
+ padding: 0;
+ border-radius: 50%;
+ justify-content: center;
+ box-shadow: none;
+}
+#toast.book-saved-check::before {
+ content: "";
+ width: 6px;
+ height: 12px;
+ border: solid currentColor;
+ border-width: 0 2px 2px 0;
+ transform: translateY(-2px) rotate(45deg);
+}
+#toast.book-saved-check > span,
 #toast.workspace-notice-action-only > span {
  position: absolute;
  inline-size: 1px;
