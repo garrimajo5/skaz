@@ -387,7 +387,7 @@ const SkazPlayPresentation = (() => {
           <p class="play-section-caption" aria-hidden="true">Всё для твоего хода</p>
           <h2 id="play-actions-title" tabindex="-1">${summon?'Призванное существо':'Быстрые действия'}</h2>
           ${summon?'':'<p class="play-action-guide">Название открывает описание. Кнопка справа применяет действие.</p>'}
-          <div id="play-content" tabindex="-1" aria-live="polite">${summon?'<div class="dialog-actions play-summon-actions">'+statBlock+'<button type="button" id="play-remove-active-summon" aria-haspopup="dialog">Убрать призыв</button></div><p>Действия и ресурсы героя доступны после возврата к нему.</p>':view.content}</div>
+          <div id="play-content" tabindex="-1" aria-live="polite" aria-labelledby="play-actions-title" role="region">${summon?'<div class="dialog-actions play-summon-actions">'+statBlock+'<button type="button" id="play-remove-active-summon" aria-haspopup="dialog">Убрать призыв</button></div><p>Действия и ресурсы героя доступны после возврата к нему.</p>':view.content}</div>
           <details class="play-character-checks" ${summon?'hidden':''}>
             <summary>Характеристики и проверки</summary>
             <div class="play-stats"><span>Инициатива ${escape(initiative)}</span><span>Скорость ${escape(view.speed)} фт</span><div class="play-spell-stats">${view.magicStats}</div>${view.checks}</div>
