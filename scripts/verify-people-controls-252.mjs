@@ -121,7 +121,8 @@ async function inspectCardSwitch(page,profile){
   const received=page.waitForRequest(matches),reply=page.waitForResponse(matches);
   try{
    await more.press('Enter');
-   await received;
+   const url=new URL((await received).url());
+   assert.equal(url.searchParams.get('beforePosition'),older?'4':null);
    await page.locator('[data-campaign-action=people-back]').press('Enter');
    await items.last().press('Enter');
    await heading.filter({hasText:'Наблюдатель Дельта'}).waitFor();
@@ -133,7 +134,7 @@ async function inspectCardSwitch(page,profile){
   }finally{release();}
   const response=await reply;
   assert.equal(response.status(),200);
-  await response.finished();
+  assert.equal(await response.finished(),null);
   await settle(page);
   assert.equal(await entries.count(),1);
   assert.equal(await heading.textContent(),'Наблюдатель Дельта');
