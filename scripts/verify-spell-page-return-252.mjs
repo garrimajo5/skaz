@@ -204,6 +204,44 @@ async function checkSearch(page,width,font,cards,requests){
   if(mode!=='observe')assert.ok(info.visible&&info.focus);
  };
  await verify(input,'typing');
+ if(scenario==='supplies'){
+  await page.locator('.book-cast-link').press('Enter');
+  const shortcut=page.locator('#play-show-consumables');
+  await shortcut.waitFor();
+  const count=await page.locator('[data-play-spell-scope]').count();
+  for(let i=0;i<count+1;i++)await page.keyboard.press('Tab');
+  await verify(shortcut,'shortcut');
+  await page.keyboard.press('Enter');
+  const title=page.locator('#play-consumables-title');
+  await verify(title,'supplies');
+  await page.setViewportSize(turned);
+  await verify(title,'supplies-turned');
+  const firstRow=page.locator('[data-play-list="items"] .play-item').first();
+  await verify(firstRow,'supplies-preview',title);
+  if(width===430&&initial.height===750&&!font)await page.screenshot({path:join(out,'supplies-turned.png')});
+  await page.keyboard.press('Tab');
+  const list=page.locator('[data-play-list="items"]');
+  await verify(list,'supplies-list');
+  await page.keyboard.press('Tab');
+  const item=list.locator('[data-play-read="item"]').first();
+  await verify(item,'supplies-item');
+  await page.setViewportSize(initial);
+  await verify(item,'supplies-back');
+  await page.keyboard.press('Tab');
+  const spend=list.locator('[data-play-spend]').first();
+  await verify(spend,'supplies-spend');
+  await page.setViewportSize(turned);
+  await verify(spend,'supplies-spend-turned');
+  await page.evaluate(()=>window.scrollTo(0,0));
+  await settle(page);
+  const left=()=>spend.evaluate(el=>document.activeElement===el&&el.getBoundingClientRect().top>innerHeight);
+  assert.ok(await left(),'reader did not leave the spend button');
+  await page.setViewportSize(initial);
+  await settle(page);
+  assert.ok(await left(),'rotation returned to the spend button');
+  assert.deepEqual(requests,[]);
+  return;
+ }
  if(scenario==='toolbar'){
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Enter');
@@ -503,7 +541,7 @@ async function check(page,width,font){
   const results=page.locator('#personal-spell-results');
   const cards=results.locator('[data-personal-spell]');
   if(scenario==='reset')return await checkReset(page,width,font,cards,requests);
-  if(['search','toggle','toolbar'].includes(scenario))return await checkSearch(page,width,font,cards,requests);
+  if(['search','toggle','toolbar','supplies'].includes(scenario))return await checkSearch(page,width,font,cards,requests);
   if(scenario)return await checkReturn(page,width,font,requests,results,cards);
   await next.press('Enter');
   assert.equal(await cards.count(),1);
@@ -565,7 +603,7 @@ const standardSizes=[[1512,982,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[39
 const compactSizes=[[430,750,'polar'],[430,751,'coal'],[431,750,'atlas'],[412,680,'polar'],[412,681,'coal'],[360,740,'atlas']];
 const scrollSizes=compactSizes.filter(([width,height])=>width<=430&&height>680&&height<=750);
 const narrowOnly=['casting-scroll','casting-items','casting-items-scroll'].includes(scenario);
-const sizes=narrowOnly?scrollSizes:scenario==='casting-wrap'?compactSizes:standardSizes;
+const sizes=narrowOnly?scrollSizes:['casting-wrap','supplies'].includes(scenario)?compactSizes:standardSizes;
 for(const font of (narrowOnly?[24]:[0,24])){
  const browser=await chromium.launch({channel:'msedge',args:font?['--blink-settings=minimumFontSize=24']:[]});
  try{

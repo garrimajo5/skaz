@@ -2229,8 +2229,17 @@ function revealReadingFocus(target){
   scheduleWorkspaceNotice();
   return;
  }
- // With a long disclosure, leave room for the first lines below the summary.
  let preview=0;
+ if(target.id==='play-consumables-title'){
+  const list=target.nextElementSibling;
+  const first=list?.matches?.('[data-play-list="items"]')&&!list.scrollTop&&list.firstElementChild;
+  if(first){
+   const end=first.getBoundingClientRect().bottom;
+   const safeTop=Math.max(top,fixedCrestBounds()?.clearTop??top);
+   if(end-bounds.top+2*margin<=bottom-safeTop)preview=Math.max(0,end-bounds.bottom);
+  }
+ }
+ // With a long disclosure, leave room for the first lines below the summary.
  if(!fits&&group?.matches?.('details[open]')){
   const style=getComputedStyle(group);
   const lineHeight=parseFloat(style.lineHeight)||parseFloat(style.fontSize);
@@ -3256,6 +3265,7 @@ function rememberWorkspaceResizeFocus(event,castingEntry=false){
  const reading=(castingEntry&&event.target)||event.target.closest?.(headerControlSelector)||event.target.closest?.(inventoryReadSelector)||
   event.target.closest?.('#inventory-page :is(#inventory-query, #inventory-attunement, #inventory-search button, [data-inventory-group])')||
   event.target.closest?.('#play-actions-title, .play-spell-scopes button')||
+  event.target.closest?.(consumablesFocusSelector+', [data-play-list="items"]:focus, [data-play-read="item"], [data-play-spend]')||
   event.target.closest?.('#skip-to-summons, #play-summons, #main .workspace-actions button[id], .section-retry, #proposal-filter, #proposal-results :is(summary, [data-review-proposal])')||
   event.target.closest?.('#inventory-page .inventory-pages button, :is(#personal-quest-results, #personal-spell-results, #proposal-results) .map-pagination button')||
   event.target.closest?.(campaignReadingControls)||event.target.closest?.(questReadingControls)||event.target.closest?.(bookToolbarControls+', [data-book-empty]')||
