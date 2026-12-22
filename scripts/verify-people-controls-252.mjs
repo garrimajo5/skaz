@@ -242,24 +242,37 @@ async function inspectQuestReturn(page,profile){
  assert.equal(await query.inputValue(),'Найти ключ');
  await resize(page,width,height);
  await inspect(page,edit,'quest-save','turned',profile);
- // Let the player move to search and close the description while the response is in flight.
- await edit.press('Enter');
- await page.locator('#quest-title').fill('Найти ключ в башне');
- let release;
- const gate=new Promise(resolve=>{release=resolve;});
- const posted=page.waitForRequest(r=>r.method()==='POST'&&new URL(r.url()).pathname==='/api/quests');
- await page.route('**/api/quests',async route=>{
-  if(route.request().method()==='POST')await gate;
-  await route.continue();
- },{times:1});
- try{
-  await save.press('Enter');
-  await posted;
-  await summary.press('Enter');
+ async function delayedSave(title,interact){
+  await edit.press('Enter');
+  await page.locator('#quest-title').fill(title);
+  let release;
+  const gate=new Promise(resolve=>{release=resolve;});
+  const posted=page.waitForRequest(r=>r.method()==='POST'&&new URL(r.url()).pathname==='/api/quests');
+  await page.route('**/api/quests',async route=>{
+   if(route.request().method()==='POST')await gate;
+   await route.continue();
+  },{times:1});
+  try{
+   await save.press('Enter');
+   await posted;
+   await interact();
+  }finally{release();}
+  await card.getByRole('heading',{name:title}).waitFor();
+ }
+ await delayedSave('Найти ключ у стены',()=>summary.press('Enter'));
+ await inspect(page,summary,'quest-save','description',profile);
+ assert.equal(await summary.evaluate(el=>el.parentElement.open),false);
+ await delayedSave('Найти ключ в саду',()=>more.press('Enter'));
+ await inspect(page,more,'quest-save','steps',profile);
+ assert.equal(await more.evaluate(el=>el.parentElement.open),false);
+ await more.press('Enter');
+ const check=card.locator('[data-personal-step]').nth(12);
+ await delayedSave('Найти ключ в замке',()=>check.focus());
+ await inspect(page,check,'quest-save','checkbox',profile);
+ await delayedSave('Найти ключ в башне',async()=>{
   await query.fill('Ещё не отправлено');
   await query.evaluate(el=>el.setSelectionRange(2,7,'backward'));
- }finally{release();}
- await card.getByRole('heading',{name:'Найти ключ в башне'}).waitFor();
+ });
  await inspect(page,query,'quest-save','search',profile);
  assert.deepEqual(await query.evaluate(el=>[el.value,el.selectionStart,el.selectionEnd,el.selectionDirection]),['Ещё не отправлено',2,7,'backward']);
  assert.equal(await summary.evaluate(el=>el.parentElement.open),false);
@@ -1169,7 +1182,7 @@ async function run(browser,profile){
   else if(cards)await inspectCards(page,profile);
   else await inspectControls(page,profile);
   assert.deepEqual(errors,[]);
-  assert.equal(store.read().revision,initial.revision+(mode?.startsWith('save')?3:mode?.startsWith('links-save')?4:mode?.startsWith('links-return')?3:mode?.startsWith('links-retry')?1:0));
+  assert.equal(store.read().revision,initial.revision+(mode?.startsWith('save')?3:mode?.startsWith('links-save')?4:mode?.startsWith('links-return')?6:mode?.startsWith('links-retry')?1:0));
   assert.deepEqual(store.read().context,initial.context);
  }finally{
   await page?.close();

@@ -44,27 +44,42 @@ const SkazQuests = (() => {
     if (!region?.querySelectorAll) return null;
     const opened = new Map();
     const active = region.ownerDocument.activeElement;
+    let focus;
     for (const edit of region.querySelectorAll('[data-personal-edit]')) {
       const card = edit.closest('.personal-quest-card');
-      opened.set(edit.dataset.personalEdit, {
-        description:card.querySelector('.quest-description-full')?.open,
-        steps:card.querySelector('.personal-quest-steps details')?.open
-      });
+      const id = edit.dataset.personalEdit;
+      const description = card.querySelector('.quest-description-full');
+      const steps = card.querySelector('.personal-quest-steps details');
+      opened.set(id, {description:description?.open, steps:steps?.open});
+      if (card.contains(active)) {
+        const summary = active.matches('summary') && active.parentElement;
+        focus = {id, step:active.dataset.personalStep, description:summary === description, steps:summary === steps};
+      }
     }
-    return {opened, editId:region.contains(active) ? active.dataset.personalEdit : null};
+    return {opened, focus};
   }
   function restoreCards(region, previous) {
     if (!previous) return;
+    const {opened, focus} = previous;
     let target;
     for (const edit of region.querySelectorAll('[data-personal-edit]')) {
-      const id = edit.dataset.personalEdit, state = previous.opened.get(id);
+      const id = edit.dataset.personalEdit, state = opened.get(id);
       if (!state) continue;
       const card = edit.closest('.personal-quest-card');
-      if (state.description) card.querySelector('.quest-description-full')?.setAttribute('open','');
-      if (state.steps) card.querySelector('.personal-quest-steps details')?.setAttribute('open','');
-      if (id === previous.editId && !edit.disabled) target = edit;
+      const description = card.querySelector('.quest-description-full');
+      const steps = card.querySelector('.personal-quest-steps details');
+      if (state.description && description) description.open = true;
+      if (state.steps && steps) steps.open = true;
+      if (id !== focus?.id) continue;
+      if (focus.description) target = description?.querySelector('summary');
+      if (focus.steps) target = steps?.querySelector('summary');
+      if (focus.step) {
+        target = Array.from(card.querySelectorAll('[data-personal-step]')).find(el => el.dataset.personalStep === focus.step);
+        if (target && steps?.contains(target)) steps.open = true;
+      }
+      if (!target || target.disabled) target = edit.disabled ? null : edit;
     }
-    if (!previous.editId || document.activeElement !== document.body) return;
+    if (!focus || document.activeElement !== document.body) return;
     const control = target || region;
     control.focus({preventScroll:true});
     revealReadingFocus(control);
