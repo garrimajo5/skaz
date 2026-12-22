@@ -2872,6 +2872,12 @@ SkazStorage.boot();
 // Reserve the measured bars, including wrapping and safe-area padding.
 $('#quick-state').addEventListener('focusin', event => {
  const button = event.target;
+ if(button.closest?.('.quick-tools-panel')&&button.matches('button:focus-visible')){
+  requestAnimationFrame(()=>{
+   if(document.activeElement===button)revealQuickControl(button);
+  });
+  return;
+ }
  const panel = button.closest?.('.quick-resources')||event.currentTarget;
  if (!button.matches('button:focus-visible') || panel.scrollWidth <= panel.clientWidth || getComputedStyle(panel).overflowX !== 'auto') return;
  requestAnimationFrame(() => {
