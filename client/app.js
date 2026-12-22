@@ -3102,6 +3102,7 @@ function focusSummons(){
  target.focus({preventScroll:true});
  revealReadingFocus(target);
 }
+const campaignHistoryControls='#campaign-card-history-entries summary, #campaign-card-history-actions button';
 function rememberWorkspaceResizeFocus(event){
  if(deferredCrestReveal&&event.target!==deferredCrestReveal.target)deferredCrestReveal=null;
  const resourceControl=event.target.closest?.(inventoryAmountSelector)||event.target.closest?.(magicTrackerSelector)||
@@ -3111,6 +3112,7 @@ function rememberWorkspaceResizeFocus(event){
   event.target.closest?.('#inventory-page :is(#inventory-query, #inventory-attunement, #inventory-search button, [data-inventory-group])')||
   event.target.closest?.('#skip-to-summons, #play-summons, #main .workspace-actions button[id], .section-retry, #proposal-filter, #proposal-results :is(summary, [data-review-proposal])')||
   event.target.closest?.('#inventory-page .inventory-pages button, :is(#personal-quest-results, #personal-spell-results, #proposal-results) .map-pagination button')||
+  event.target.closest?.(campaignHistoryControls)||
   event.target.closest?.('.campaign-sections button, #campaign-section-heading, #campaign-people-actions button, #campaign-search :is(input, button), #campaign-people-results button, [data-campaign-action="people-back"], #campaign-content [data-campaign-editor]')||
   event.target.closest?.('#catalog-retry, #catalog-book-heading, #catalog-search input[name=q]')||event.target.closest?.(catalogResultSelector);
  const target=resourceControl||castChoice||reading||event.target.closest?.(workspaceNavButtons);
@@ -3223,7 +3225,8 @@ document.addEventListener('keydown',clearBiographyPress,true);
 window.addEventListener('blur',clearBiographyPress);
 $('#main')?.addEventListener('focusin',event=>{
  if(page==='library'&&event.target.matches?.('#catalog-return-to-summons:focus-visible'))revealCatalogSearch({layout:true});
- if(page==='campaign'&&(event.target.id==='campaign-section-heading'||event.target.matches?.('.campaign-sections button:focus-visible'))){
+ if(page==='campaign'&&(event.target.id==='campaign-section-heading'||
+   event.target.matches?.(':is(.campaign-sections button, '+campaignHistoryControls+'):focus-visible'))){
   revealReadingFocus(event.target);
  }
  if(page==='inventory'&&event.target.matches?.(inventoryAmountSelector))scheduleWorkspaceNotice();
