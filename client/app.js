@@ -3223,10 +3223,22 @@ function revealCastingEntry(target){
  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
  // Reserve room for the first row even if only the loading text is present.
  const row=target.querySelector('.play-spell-scopes')?.getBoundingClientRect();
- const end=row?.bottom??rect.top+64;
+ const end=row?Math.min(row.bottom,rect.top+bottom-top-8):rect.top+64;
  const shift=rect.top<top+4?Math.floor(rect.top-top-4):Math.max(0,Math.ceil(end-bottom+4));
  if(shift)window.scrollBy({top:shift,behavior:'instant'});
  rememberWorkspaceResizeFocus({target},true);
+ // The inventory response can append a consumables shortcut on another line.
+ if(workspaceResizeFocus?.target===target&&(!row||target.querySelector('[data-play-section="items"][role="status"]'))){
+  workspaceResizeFocus.pendingCastingY=window.scrollY;
+ }
+}
+function revealLoadedCastingFilters(target){
+ const focus=workspaceResizeFocus;
+ if(focus?.target!==target||focus.pendingCastingY===undefined||document.activeElement!==target)return;
+ if(focus.route!==routeVersion||focus.context!==SkazStorage.contextKey()||$('#dialog')?.open)return;
+ // A late response must not undo the reader's scroll, even if the top is still visible.
+ if(Math.abs(window.scrollY-focus.pendingCastingY)>1||!target.querySelector('.play-spell-scopes'))return;
+ revealCastingEntry(target);
 }
 function castingEntryTarget(){
  const heading=$('#play-actions-title');
