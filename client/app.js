@@ -2194,7 +2194,7 @@ function revealConsumablesFocus(target){
 function readingFocusGroup(target){
  if(target.matches?.('[data-book-empty]'))return target.closest('.panel');
  if(target.id==='campaign-section-heading')return target.closest('#campaign-people-toolbar');
- if(target.id==='campaign-query'||target.matches?.('#personal-quest-search :is(input,select), [data-personal-step]'))return target.closest('label');
+ if(target.id==='campaign-query'||target.matches?.(':is(#personal-quest-search, #personal-spell-search) :is(input,select), [data-personal-step]'))return target.closest('label');
  if(target.matches?.('#campaign-card-history-entries summary, #personal-quest-results summary'))return target.closest('details[open]');
  if(target.matches?.('#personal-quest-results h3[tabindex]'))return target.closest('.quest-card-heading');
  if(target.dataset?.campaignAction==='person-open')return target.closest('article');
@@ -3186,6 +3186,7 @@ function focusSummons(){
  target.focus({preventScroll:true});
  revealReadingFocus(target);
 }
+const bookSearchControls='#personal-spell-search :is(input,select,button)';
 const questReadingControls='#personal-quest-search :is(input,select,button), #personal-quest-results :is([data-personal-step],summary,[data-personal-edit],h3[tabindex])';
 const campaignReadingControls='#campaign-card-history-entries summary, #campaign-card-history-actions, #campaign-card-history-actions button, [data-campaign-action="reference"]';
 function rememberWorkspaceResizeFocus(event){
@@ -3197,9 +3198,9 @@ function rememberWorkspaceResizeFocus(event){
   event.target.closest?.('#inventory-page :is(#inventory-query, #inventory-attunement, #inventory-search button, [data-inventory-group])')||
   event.target.closest?.('#skip-to-summons, #play-summons, #main .workspace-actions button[id], .section-retry, #proposal-filter, #proposal-results :is(summary, [data-review-proposal])')||
   event.target.closest?.('#inventory-page .inventory-pages button, :is(#personal-quest-results, #personal-spell-results, #proposal-results) .map-pagination button')||
-  event.target.closest?.(campaignReadingControls)||event.target.closest?.(questReadingControls)||
+  event.target.closest?.(campaignReadingControls)||event.target.closest?.(questReadingControls)||event.target.closest?.(bookSearchControls+', [data-book-empty]')||
   event.target.closest?.('.campaign-sections button, #campaign-section-heading, #campaign-people-actions button, #campaign-search :is(input, button), #campaign-people-results button, [data-campaign-action="people-back"], #campaign-content [data-campaign-editor]')||
-  event.target.closest?.('#catalog-retry, #catalog-book-heading, #catalog-search input[name=q], [data-book-empty]')||event.target.closest?.(catalogResultSelector);
+  event.target.closest?.('#catalog-retry, #catalog-book-heading, #catalog-search input[name=q]')||event.target.closest?.(catalogResultSelector);
  const target=resourceControl||castChoice||reading||event.target.closest?.(workspaceNavButtons);
  workspaceResizeFocus=target?{
   target, reading:Boolean(reading), resource:Boolean(resourceControl), cast:Boolean(castChoice), current:target.getAttribute('aria-current')==='page',
@@ -3315,6 +3316,7 @@ $('#main')?.addEventListener('focusin',event=>{
   revealReadingFocus(event.target);
  }
  if(page==='quests'&&event.target.matches?.(':is('+questReadingControls+'):focus-visible'))revealReadingFocus(event.target);
+ if(page==='spells'&&event.target.matches?.(bookSearchControls+':focus-visible'))revealReadingFocus(event.target);
  if(page==='inventory'&&event.target.matches?.(inventoryAmountSelector))scheduleWorkspaceNotice();
  if(page==='play'&&event.target.matches?.('[data-play-read="spell"]:focus-visible'))scheduleWorkspaceNotice();
  // Older browsers scroll focused slots behind the bottom menu. Pointer presses
