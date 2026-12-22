@@ -237,9 +237,70 @@ async function check([width,height,theme]){
   console.log(width,height,e.message);await page.screenshot({path:out+'/fail-'+width+'.png'});throw e;
  }finally{await page.close()}
 }
+async function checkPendingSlot(width,height,theme,delayResponse){
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+ page.setDefaultTimeout(5000);
+ const initial=store.read(),errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ const url=origin+'/api/resources/change';
+ let requests=0;
+ const gate=Promise.withResolvers();
+ const pending=Promise.withResolvers();
+ try{
+  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+  await page.goto(origin+'/#play');
+  await ready(page);
+  await page.route(url,async route=>{
+   requests++;
+   try{
+    const response=delayResponse?await route.fetch():null;
+    pending.resolve();
+    await gate.promise;
+    if(response)await route.fulfill({response});
+    else await route.continue();
+   }catch(error){pending.reject(error);errors.push(error.message)}
+  });
+  const slot=page.locator('#quick-resource-list button[data-resource=slot1][data-delta="-1"]').first();
+  await slot.focus();
+  await page.keyboard.press('Enter');
+  const timer=setTimeout(()=>pending.reject(Error('slot request missing')),5000);
+  try{await pending.promise}finally{clearTimeout(timer)}
+  // Hold either the outgoing request or the acknowledgement of an already committed change.
+  assert.equal(store.read().revision,initial.revision+(delayResponse?1:0));
+  await page.locator('#workspace-wallet').focus();
+  await page.keyboard.press('Tab');await frame(page);
+  assert.ok(await page.locator('#skip-to-summons').evaluate(hit),'shortcut while saving');
+  await page.keyboard.press('Enter');await frame(page);
+  const summons=page.locator('#play-summons');
+  assert.ok(await summons.evaluate(hit),'summons while saving');
+  await page.keyboard.press('Enter');
+  const hp=page.locator('#play-summon-hp');
+  await hp.selectText();
+  await page.keyboard.press('1');
+  assert.equal(await hp.inputValue(),'1');
+  const reply=page.waitForResponse(url);
+  gate.resolve();
+  assert.ok((await reply).ok());
+  await ready(page);await frame(page);
+  assert.ok(await hp.evaluate(el=>document.activeElement===el),'focus after save');
+  await page.keyboard.type('2');
+  assert.equal(await hp.inputValue(),'12');
+  await page.keyboard.press('Escape');await frame(page);
+  assert.ok(await summons.evaluate(hit),'focus after cancel');
+  assert.equal(requests,1);
+  const saved=store.read();
+  assert.equal(saved.revision,initial.revision+1);
+  assert.deepEqual(saved.state.slots,{...initial.state.slots,1:initial.state.slots[1]-1});
+  assert.deepEqual(errors,[]);
+  console.log(width,height,delayResponse?'delayed response':'delayed request','OK');
+ }finally{gate.resolve();await page.close()}
+}
 try{
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
  for(const profile of [[320,568,'polar'],[390,844,'atlas'],[700,240,'coal'],[820,1180,'atlas'],[1180,820,'coal'],[1000,600,'polar'],[1512,982,'polar']])await check(profile);
+ await checkPendingSlot(390,844,'polar',false);
+ await checkPendingSlot(820,1180,'coal',true);
+ await checkPendingSlot(568,320,'atlas',true);
 }finally{
  await browser.close();
  if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}
