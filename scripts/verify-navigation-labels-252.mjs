@@ -94,7 +94,9 @@ try{
     page.setDefaultTimeout(5000);
     try{
      await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
-     console.log(theme,size,await verify(page));
+     const result=await verify(page);
+     assert.deepEqual(result,{selections:75,rotations:88});
+     console.log(theme,size,result);
      assert.equal(await revision(),before);
     }finally{await page.close();}
    }
