@@ -1452,6 +1452,35 @@ test('rotated book action includes the rank or title only if the button will sti
  assert.deepEqual(JSON.parse(calls),[-1006,'button',-916,'button','button']);
 });
 
+test('two resize events do not pull a pager back after scrolling to the top',()=>{
+ const h=harness();
+ const result=h.run(`(()=>{
+  page='inventory';
+  let top=531;
+  getComputedStyle=()=>({position:'static'});
+  window.innerWidth=844;window.innerHeight=390;
+  workspaceVerticalBounds=()=>({top:0,bottom:window.innerHeight-64});
+  const calls=[];
+  window.scrollBy=options=>calls.push(options.top);
+  const target={isConnected:true,closest:selector=>selector.includes('.inventory-pages')?target:null,
+   getAttribute:()=>null,getClientRects:()=>[{}],
+   getBoundingClientRect:()=>({top,bottom:top+44,height:44})};
+  document.activeElement=target;
+  rememberWorkspaceResizeFocus({target});
+  top=762;
+  window.innerWidth=390;window.innerHeight=844;
+  restoreWorkspaceResizeFocus();
+  restoreWorkspaceResizeFocus();
+  const afterRotation=calls.slice();
+  top=400;
+  rememberPlayControlVisibility();
+  window.innerWidth=844;window.innerHeight=390;
+  restoreWorkspaceResizeFocus();
+  return JSON.stringify({afterRotation,calls});
+ })()`);
+ assert.deepEqual(JSON.parse(result),{afterRotation:[],calls:[122]});
+});
+
 test('Magic follows a visible slot across rotation, unless scrolled away or in another campaign',()=>{
  const h=harness({hash:'#spells'});
  const result=h.run(`(()=>{

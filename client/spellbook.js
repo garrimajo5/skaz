@@ -269,9 +269,7 @@ const SkazSpellbook = (() => {
       refresh();
       const direction=document.getElementById(b.id);
       const opposite=document.getElementById(b.id==='personal-spell-next'?'personal-spell-prev':'personal-spell-next');
-      const target=direction&&!direction.disabled?direction:opposite;
-      if(target&&!target.disabled)target.focus();
-      else focusResults();
+      if(!SkazUI.focusPager(direction,opposite))focusResults();
       return;
     }
     if(b.dataset.personalSpell){
