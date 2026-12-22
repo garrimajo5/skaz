@@ -3306,7 +3306,7 @@ test('quest editor only returns to its original list dialog when its caller stil
   }
 });
 
-test('an edit refreshes the current quest list in place while creation still opens a fresh list', async () => {
+test('quest creation and editing both refresh the current quest list without replacing search controls', async () => {
   for (const edit of [true,false]) {
     const renders = [];
     const h = harness(memory(), memory(), async (url, options) => {
@@ -3319,7 +3319,7 @@ test('an edit refreshes the current quest list in place while creation still ope
     h.api.editQuest(edit ? { id:'quest-existing', title:'Маяк', description:'', status:'active', steps:[] } : null);
     h.get('#quest-title').value = 'Зажечь маяк';
     await h.get('#quest-form').onsubmit({ preventDefault() {} });
-    assert.deepEqual(renders, edit ? [['resources', true]] : [[undefined, undefined]]);
+    assert.deepEqual(renders, [['resources', true]]);
   }
 });
 

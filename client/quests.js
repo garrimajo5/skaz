@@ -45,7 +45,7 @@ const SkazQuests = (() => {
     if (!region?.querySelectorAll) return null;
     const opened = new Map();
     const active = region.ownerDocument.activeElement;
-    let focus;
+    let focus = active?.id === 'create-personal-quest-empty' ? {first:true} : null;
     for (const edit of region.querySelectorAll('[data-personal-edit]')) {
       const card = edit.closest('.personal-quest-card');
       const id = edit.dataset.personalEdit;
@@ -81,7 +81,8 @@ const SkazQuests = (() => {
       if (!target || target.disabled) target = edit.disabled ? null : edit;
     }
     if (!focus || !restoreFocus) return;
-    const control = target || region;
+    if (focus.first) target = document.getElementById('create-personal-quest');
+    const control = target && !target.disabled ? target : region;
     control.focus({preventScroll:true});
     revealReadingFocus(control);
   }

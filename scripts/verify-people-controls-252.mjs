@@ -9,6 +9,7 @@ import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
 const questCases=new Map([
+ ['first-quest',{run:inspectFirstQuest,writes:2,empty:true}],
  ['links-steps',{run:inspectQuestSteps,writes:0}],
  ['links-route',{run:inspectQuestRoute,writes:0}],
  ['links-reading',{run:inspectQuestReading,writes:0}],
@@ -165,6 +166,66 @@ async function inspectQuestReading(page,profile){
    assert.ok(Math.abs(end.y-Math.min(y,end.max))<=1,JSON.stringify({kind,via,y,end,...profile}));
   }
  }
+}
+async function inspectFirstQuest(page,profile){
+ const {width,height}=profile;
+ const first=page.locator('#create-personal-quest-empty');
+ const top=page.locator('#create-personal-quest');
+ const title=page.locator('#quest-title');
+ const save=page.locator('#quest-form button[type=submit]');
+ const query=page.locator('#personal-quest-search input');
+ const posts=[];
+ page.on('request',request=>{
+  if(request.method()==='POST'&&new URL(request.url()).pathname==='/api/quests')posts.push(request.postDataJSON());
+ });
+ await first.press('Enter');
+ await title.fill('Вернуть фонарь');
+ await resize(page,height,width);
+ await page.keyboard.press('Escape');
+ await page.locator('#quest-form').waitFor({state:'hidden'});
+ await inspect(page,first,'first','cancel',profile);
+ assert.equal(posts.length,0);
+ await first.press('Enter');
+ assert.equal(await title.inputValue(),'Вернуть фонарь');
+ await save.press('Enter');
+ const card=page.locator('.personal-quest-card');
+ await card.getByRole('heading',{name:'Вернуть фонарь'}).waitFor();
+ await inspect(page,top,'first','saved',profile);
+ assert.equal(await first.count(),0);
+ await resize(page,width,height);
+ await inspect(page,top,'first','turn',profile);
+ await query.fill('Фонарь');
+ await query.press('Enter');
+ await top.press('Enter');
+ await title.fill('Найти ключ');
+ let release;
+ const gate=new Promise(resolve=>{release=resolve;});
+ const refreshed=page.waitForResponse(r=>r.request().method()==='GET'&&new URL(r.url()).pathname==='/api/quests');
+ const received=page.waitForRequest(r=>r.method()==='POST'&&new URL(r.url()).pathname==='/api/quests');
+ await page.route('**/api/quests',async route=>{
+  await gate;
+  await route.continue();
+ },{times:1});
+ try{
+  await save.press('Enter');
+  await received;
+  await query.fill('Черновик поиска');
+  await query.evaluate(el=>el.setSelectionRange(2,7,'backward'));
+ }finally{release();}
+ assert.equal((await refreshed).status(),200);
+ await page.locator('#sync-status[data-status=ready]').waitFor();
+ await page.locator('#personal-quest-results[aria-busy=false]').waitFor();
+ await inspect(page,query,'first','pending',profile);
+ if(verify)assert.deepEqual(await query.evaluate(el=>[el.value,el.selectionStart,el.selectionEnd,el.selectionDirection]),['Черновик поиска',2,7,'backward']);
+ assert.equal(await card.count(),1);
+ assert.equal(await card.locator('h3').textContent(),'Вернуть фонарь');
+ assert.equal(posts.length,2);
+ assert.ok(posts.every(post=>post.operation==='create'&&post.questId));
+ assert.notEqual(posts[0].questId,posts[1].questId);
+ await query.fill('Найти ключ');
+ await query.press('Enter');
+ await card.getByRole('heading',{name:'Найти ключ'}).waitFor();
+ assert.equal(await card.count(),1);
 }
 async function inspectQuestField(page,control,phase,profile){
  await settle(page);
@@ -1260,7 +1321,7 @@ async function inspectLate(page,profile){
 async function run(browser,profile){
  const store=openStore(':memory:',{campaignPeople:true,coinWalletWrites:true});
  const command=fields=>({mutationId:randomUUID(),expectedRevision:store.read().revision,...fields});
- store.importActive(command({destination:'new-campaign',file:exported}));
+ if(!questCase?.empty)store.importActive(command({destination:'new-campaign',file:exported}));
  const {campaignId,sessionId}=store.read().context;
  const alphaId=randomUUID();
  for(const name of ['Архивариус Альфа','Картограф Бета','Лоцман Гамма','Наблюдатель Дельта']){
@@ -1293,9 +1354,9 @@ async function run(browser,profile){
   const errors=[];
   page.on('pageerror',error=>errors.push(error.message));
   await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),profile.theme);
-  await page.goto(origin+'/#campaign');
+  await page.goto(origin+(questCase?.empty?'/#quests':'/#campaign'));
   await page.locator('#sync-status[data-status=ready]').waitFor();
-  await page.locator('.campaign-sections [data-target="people"]').press('Enter');
+  if(!questCase?.empty)await page.locator('.campaign-sections [data-target="people"]').press('Enter');
   if(questCase)await questCase.run(page,profile);
   else if(mode?.startsWith('links-position'))await inspectReferencePosition(page,profile);
   else if(mode?.startsWith('links-read'))await inspectReferenceReading(page,profile);
