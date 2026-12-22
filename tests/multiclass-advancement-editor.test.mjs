@@ -958,6 +958,8 @@ test('switching hit point methods keeps independent inputs and commits only the 
  assert.deepEqual(quotes,[undefined,null]);
  assert.deepEqual(writes,[]);
  assert.ok(walk(q.root).some(node=>node.textContent.includes('Максимум хитов: 12 → 24. Текущие: 8.')));
+ assert.ok(walk(q.root).some(node=>node.textContent.includes('Максимум задан вручную.')));
+ assert.ok(!walk(q.root).some(node=>node.textContent.includes('За новую ступень:')));
  await q.button('Подтвердить повышение').onclick();
  assert.deepEqual(writes.map(write=>write.hitPoints),[{kind:'manual',maximum:24}]);
 });
