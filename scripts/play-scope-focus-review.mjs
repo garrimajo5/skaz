@@ -24,7 +24,8 @@ const waitPaint = page => page.evaluate(() => new Promise(resolve => requestAnim
 
 async function geometry(button) {
   return button.evaluate(el => {
-    const group = el.closest('.play-spell-scopes');
+    const strip = el.closest('[data-play-list="scopes"]');
+    const group = strip && strip.getClientRects().length ? strip : el.closest('.play-spell-scopes');
     const r = el.getBoundingClientRect();
     const g = group.getBoundingClientRect();
     const css = getComputedStyle(el);
