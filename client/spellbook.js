@@ -287,10 +287,11 @@ const SkazSpellbook = (() => {
       SkazStorage.editSpell(item.entry, item.status, () => {
         const results = document.getElementById('personal-spell-results');
         if(page!=='spells'||openedContext!==SkazStorage.contextKey()||!results)return;
-        const target=[...results.querySelectorAll?.('[data-personal-spell]')||[]]
-          .find(button=>button.dataset.personalSpell===item.catalogId);
-        if(target)target.focus({preventScroll:true});
-        else focusResults();
+        const cards=[...results.querySelectorAll?.('[data-personal-spell]')||[]];
+        const target=cards.find(button=>button.dataset.personalSpell===item.catalogId)||cards[0];
+        if(!target)return focusResults();
+        target.focus({preventScroll:true});
+        revealCatalogTitle(target);
       });
     }
   });

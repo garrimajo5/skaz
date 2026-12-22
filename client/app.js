@@ -3148,7 +3148,7 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  if(offset)region.scrollTop+=offset;
 }
 const workspaceNavButtons=':is(.sidebar nav, .bottomnav) button';
-const catalogResultSelector='#catalog-results [data-catalog-entry], #catalog-results [data-catalog-book]';
+const catalogResultSelector='#catalog-results [data-catalog-entry], #catalog-results [data-catalog-book], #personal-spell-results [data-personal-spell]';
 let workspaceResizeFocus=null;
 function workspaceControlVisible(target,{fully=false}={}){
  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
@@ -3250,7 +3250,7 @@ function restoreWorkspaceResizeFocus(){
     return;
    }
    if(focus.view?.visible){
-    if(target.dataset?.catalogEntry!==undefined)revealCatalogTitle(target);
+    if(target.dataset?.catalogEntry!==undefined||target.dataset?.personalSpell!==undefined)revealCatalogTitle(target);
     else if(target.dataset?.catalogBook!==undefined)revealCatalogBookAfterResize(target);
     else if(focus.reading)revealReadingFocus(target);
     else revealWorkspaceResource(target);
