@@ -1,0 +1,183 @@
+import {createRequire} from 'node:module';
+import {resolve,join} from 'node:path';
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {randomUUID} from 'node:crypto';
+import assert from 'node:assert/strict';
+import {createFieldFixture} from './field-fixture.mjs';
+import {openStore} from '../server/store.mjs';
+import {createApp} from '../server/app.mjs';
+
+const [playwright,output,mode]=process.argv.slice(2);
+if(!playwright||!output||(mode&&!['observe','card','card-observe','late'].includes(mode))){
+ throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late]');
+}
+const {chromium}=createRequire(resolve(playwright))('playwright');
+const source=createFieldFixture(), exported=source.exportActive(15);
+source.close();
+const verify=!mode?.endsWith('observe');
+const cards=mode?.startsWith('card');
+const profiles=[[1512,982,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[390,844,'polar'],[320,568,'coal'],[568,320,'atlas']];
+const origin='http://127.0.0.1:4337';
+const settle=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+const results=[];
+async function resize(page,width,height){
+ await page.evaluate(()=>{
+  window.peopleResize=new Promise(done=>window.addEventListener('resize',()=>done(true),{once:true}));
+ });
+ await page.setViewportSize({width,height});
+ await page.waitForFunction(()=>window.peopleResize);
+ await settle(page);
+}
+async function inspect(page,control,key,phase,profile){
+ await settle(page);
+ const info=await control.evaluate(el=>{
+  const r=el.getBoundingClientRect(),nav=document.querySelector('.bottomnav');
+  const limit=nav.getClientRects().length?nav.getBoundingClientRect().top:innerHeight;
+  const hit=el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+  return {active:document.activeElement===el,visible:hit&&r.top>=-1&&r.bottom<=limit+1,top:r.top,bottom:r.bottom,limit};
+ });
+ const row={...profile,key,phase,...info};
+ results.push(row);
+ if(profile.width===320&&profile.font===24||!info.visible)await page.screenshot({path:join(output,[key,phase,profile.width,profile.font].join('-')+'.png')});
+ if(verify)assert.ok(info.active&&info.visible,JSON.stringify(row));
+}
+async function inspectControls(page,profile){
+ const {width,height}=profile;
+ const input=page.locator('#campaign-query');
+ const items=page.locator('#campaign-people-results [data-campaign-action=person-open]');
+ await items.last().waitFor();
+ assert.equal(await items.count(),4);
+ await input.fill('Лоцман');
+ await input.evaluate(el=>el.setSelectionRange(1,4));
+ for(const [key,control] of [['create',page.locator('#campaign-people-actions button')],['query',input],
+  ['submit',page.locator('#campaign-search-submit')],['first',items.first()],['last',items.last()]]){
+  await control.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await control.focus();
+  await inspect(page,control,key,'before',profile);
+  await resize(page,height,width);
+  await inspect(page,control,key,'rotate',profile);
+  await resize(page,width,height);
+  await inspect(page,control,key,'return',profile);
+  assert.equal(await input.inputValue(),'Лоцман');
+  if(key==='query')assert.deepEqual(await input.evaluate(el=>[el.selectionStart,el.selectionEnd]),[1,4]);
+ }
+}
+
+async function inspectCards(page,profile){
+ const {width,height}=profile;
+ const input=page.locator('#campaign-query');
+ const items=page.locator('#campaign-people-results [data-campaign-action=person-open]');
+ await items.last().waitFor();
+ for(const index of [0,3]){
+  await input.fill('Лоцман');
+  await input.evaluate(el=>el.setSelectionRange(1,4));
+  const item=items.nth(index);
+  const id=await item.getAttribute('data-target');
+  await item.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await settle(page);
+  if(index)await item.tap();else await item.press('Enter');
+  const heading=page.locator('#campaign-section-heading');
+  await page.locator('#campaign-section-heading:focus').waitFor();
+  await inspect(page,heading,'heading'+index,'open',profile);
+  const back=page.locator('[data-campaign-action=people-back]');
+  await back.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await back.focus();await settle(page);
+  await resize(page,height,width);
+  await inspect(page,back,'back'+index,'rotate',profile);
+  if(index)await back.tap();else await back.press('Enter');
+  await page.locator('#campaign-people-results[aria-busy=false]').waitFor({state:'attached'});
+  await inspect(page,item,'item'+index,'returned',profile);
+  assert.equal(await item.getAttribute('data-target'),id);
+  assert.equal(await items.count(),4);
+  const draft=await input.evaluate(el=>[el.value,el.selectionStart,el.selectionEnd]);
+  results.at(-1).draft=draft;
+  if(verify)assert.deepEqual(draft,['Лоцман',1,4]);
+  await resize(page,width,height);
+  await inspect(page,item,'item'+index,'rotated-back',profile);
+ }
+}
+async function inspectLate(page,profile){
+ const input=page.locator('#campaign-query');
+ const items=page.locator('#campaign-people-results [data-campaign-action=person-open]');
+ await items.last().waitFor();
+ await input.fill('Лоцман');
+ await input.press('Enter');
+ await page.waitForFunction(()=>document.querySelectorAll('#campaign-people-results [data-campaign-action=person-open]').length===1);
+ const id=await items.getAttribute('data-target');
+ for(const via of ['back','section']){
+  await input.fill('  Карта  ');
+  await input.evaluate(el=>el.setSelectionRange(2,6,'backward'));
+  await items.press('Enter');
+  const back=page.locator('[data-campaign-action=people-back]');
+  await back.waitFor();
+  let release;
+  const gate=new Promise(resolve=>{release=resolve;});
+  const match=url=>url.pathname==='/api/campaign-people';
+  await page.route(match,async route=>{
+   const response=await route.fetch({maxRedirects:0});
+   await gate;
+   await route.fulfill({response});
+  },{times:1});
+  const request=page.waitForRequest(r=>match(new URL(r.url())));
+  const reply=page.waitForResponse(r=>match(new URL(r.url())));
+  try{
+   if(via==='back')await back.press('Enter');
+   else await page.locator('.campaign-sections [data-target=people] svg').tap();
+   assert.equal(new URL((await request).url()).searchParams.get('q'),'Лоцман');
+   assert.equal(await input.inputValue(),'  Карта  ');
+   assert.deepEqual(await input.evaluate(el=>[el.selectionStart,el.selectionEnd,el.selectionDirection]),[2,6,'backward']);
+   await input.fill('Новый запрос');
+   await input.evaluate(el=>el.setSelectionRange(1,5));
+   await input.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  }finally{release();}
+  assert.equal((await reply).status(),200);
+  await page.locator('#campaign-people-results[aria-busy=false]').waitFor({state:'attached'});
+  assert.equal(await items.count(),1);
+  assert.equal(await items.getAttribute('data-target'),id);
+  await inspect(page,input,via,'late',profile);
+  assert.equal(await input.inputValue(),'Новый запрос');
+  assert.deepEqual(await input.evaluate(el=>[el.selectionStart,el.selectionEnd]),[1,5]);
+ }
+}
+async function run(browser,profile){
+ const store=openStore(':memory:',{campaignPeople:true,coinWalletWrites:true});
+ const command=fields=>({mutationId:randomUUID(),expectedRevision:store.read().revision,...fields});
+ store.importActive(command({destination:'new-campaign',file:exported}));
+ const {campaignId,sessionId}=store.read().context;
+ for(const name of ['Архивариус Альфа','Картограф Бета','Лоцман Гамма','Наблюдатель Дельта']){
+  store.saveCampaignPerson(command({campaignId,personId:randomUUID(),operation:'create',data:{details:{name,description:'Вымышленная запись для сценария поиска.',relation:null},knowledge:{id:randomUUID(),kind:'known',text:'Отметка учебной кампании.',sessionId}}}));
+ }
+ const server=createApp(store), initial=store.read();
+ let page;
+ try{
+  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
+  page=await browser.newPage({viewport:{width:profile.width,height:profile.height},hasTouch:true,forcedColors:profile.theme==='atlas'?'active':'none'});
+  page.setDefaultTimeout(7500);
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),profile.theme);
+  await page.goto(origin+'/#campaign');
+  await page.locator('#sync-status[data-status=ready]').waitFor();
+  await page.locator('.campaign-sections [data-target="people"]').press('Enter');
+  if(mode==='late')await inspectLate(page,profile);
+  else if(cards)await inspectCards(page,profile);
+  else await inspectControls(page,profile);
+  assert.deepEqual(errors,[]);
+  assert.equal(store.read().revision,initial.revision);
+  assert.deepEqual(store.read().context,initial.context);
+ }finally{
+  await page?.close();
+  if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok));}
+  store.close();
+ }
+}
+mkdirSync(output,{recursive:true});
+try{
+ for(const font of [0,24]){
+  const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:font?['--blink-settings=minimumFontSize=24']:[]});
+  try{
+   for(const [width,height,theme] of profiles)await run(browser,{width,height,theme,font});
+  }finally{await browser.close();}
+ }
+ console.log(results.length,'checks',results.filter(x=>!x.visible||!x.active).length,'hidden or inactive');
+}finally{writeFileSync(join(output,'results.json'),JSON.stringify(results,null,2));}

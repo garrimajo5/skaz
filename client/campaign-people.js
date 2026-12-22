@@ -30,6 +30,8 @@ const SkazCampaign = (function(){
   /** @type {CampaignScreenState} */
   let view={section:'overview',query:'',selectedId:null,scope:null};
   let root=null, serial=0, version=null, editorState=null, result=null, failure='', loading=false;
+  /** @type {{value:string,start:number,end:number,direction:'forward'|'backward'|'none'}|null} */
+  let listDraft=null;
   let listScroll=0, listTrigger=null, navigationFocus=null, subscriptions=null, editor=null;
   let history=null, historyWaiting=false;
   const button=(text,action,id='',extra='',icon='')=>
@@ -492,7 +494,9 @@ const SkazCampaign = (function(){
       const opener=Array.from(root.querySelectorAll('[data-campaign-action="person-open"]'))
         .find(item=>item.dataset.target===listTrigger);
       window.scrollTo({top:listScroll,behavior:'instant'});
-      (opener||el('campaign-query'))?.focus({preventScroll:true});
+      const target=opener||el('campaign-query');
+      target?.focus({preventScroll:true});
+      if(target&&typeof revealReadingFocus==='function')revealReadingFocus(target);
     }else (el('campaign-section-heading')||el('campaign-title'))?.focus({preventScroll:true});
   }
   function sectionMarkup(){
@@ -520,7 +524,7 @@ const SkazCampaign = (function(){
     if(replaceScreen){
       moveNotice(el('toast'));
       ++serial; view={section:section||'overview',query:'',selectedId:null,scope}; version=null;editorState=null;
-      history=null;historyWaiting=false;listTrigger=null;listScroll=0;navigationFocus=null;result=null;failure='';
+      history=null;historyWaiting=false;listDraft=null;listTrigger=null;listScroll=0;navigationFocus=null;result=null;failure='';
       if(editor){editor=null;closeModal();}
       // Existing fragments are replaced only on entry or a context change.
       subscriptions?.abort();
@@ -566,6 +570,7 @@ const SkazCampaign = (function(){
     ++serial;
     subscriptions?.abort();
     root=null;
+    listDraft=null;
     navigationFocus=null;
     if(noticeFrame)cancelAnimationFrame(noticeFrame);
     noticeFrame=0;
@@ -584,8 +589,22 @@ const SkazCampaign = (function(){
   }
   function navigate(section,person=null,focusDestination='heading'){
     if(!Object.hasOwn(sections,section))return;
+    if(section!=='people'||view.section!=='people')listDraft=null;
+    else if(!view.selectedId&&person){
+      const input=el('campaign-query');
+      listDraft=input?{value:input.value,start:input.selectionStart,end:input.selectionEnd,direction:input.selectionDirection}:null;
+    }
     selectView(section,person);result=null;failure='';
     draw();
+    if(listDraft&&!person){
+      // Restore before the request. A late response must never replace new typing.
+      const input=el('campaign-query');
+      if(input){
+        input.value=listDraft.value;
+        input.setSelectionRange(listDraft.start,listDraft.end,listDraft.direction);
+      }
+      listDraft=null;
+    }
     navigationFocus=focusDestination?{origin:document.activeElement,destination:focusDestination}:null;
     void load();
   }
