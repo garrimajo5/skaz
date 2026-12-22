@@ -119,6 +119,29 @@ async function verify(browser,width,height,theme){
    await visible(filter,'empty');
    await list.getByText('Нет событий на проверку').waitFor();
   }
+  const remaining=12-decisions;
+  const opener=page.locator('#new-proposal');
+  await opener.press('Enter');
+  await page.locator('#proposal-source').fill('Над перевалом виден дым');
+  await page.locator('#proposal-title').fill('Дым на перевале');
+  await page.keyboard.press('Escape');
+  await visible(opener,'escape');
+  await opener.press('Enter');
+  assert.equal(await page.locator('#proposal-title').inputValue(),'Дым на перевале');
+  await page.locator('#proposal-form button[type=submit]').tap();
+  await page.waitForFunction(n=>document.getElementById('pending-count')?.textContent===String(n),remaining+1);
+  await settle(page);
+  await visible(opener,'saved');
+  await page.setViewportSize({width:height,height:width});
+  await visible(opener,'saved rotate');
+
+  const added=list.locator('article').filter({hasText:'Дым на перевале'});
+  await added.locator('[data-review-proposal]').press('Enter');
+  await page.locator('#proposal-review').waitFor();
+  await page.keyboard.press('Escape');
+  await visible(added.locator('[data-review-proposal]'),'created review');
+  assert.equal(store.read().revision,before.revision+decisions+1);
+  await page.setViewportSize({width,height});await settle(page);
   for(const [hash,route,id] of [['quests','quests','quests-retry'],['map','places','map-retry']]){
    await page.route('**/api/'+route,request=>request.fulfill({status:503,json:{error:'Временная ошибка'}}),{times:1});
    await page.goto(origin+'/#'+hash);
@@ -133,6 +156,30 @@ async function verify(browser,width,height,theme){
    assert.ok(await page.evaluate(()=>document.activeElement?.matches('.section-results')),'region '+hash);
    await page.setViewportSize({width,height});await settle(page);
   }
+  let rotations=0;
+  const required={
+   journal:['add-note','export-journal','new-proposal'],
+   quests:['create-personal-quest'],
+   inventory:['inventory-wallet','inventory-add-item','inventory-catalog'],
+   spells:['book-add-spell']
+  };
+  for(const [hash,expected] of Object.entries(required)){
+   await page.goto(origin+'/#'+hash);await settle(page);
+   const actions=page.locator('#main .workspace-actions button[id]:visible:enabled');
+   const keys=await actions.evaluateAll(els=>els.map(el=>el.id));
+   for(const id of expected)assert.ok(keys.includes(id),'missing action '+id);
+   for(const id of keys){
+    const button=page.locator('#'+id);
+    await button.evaluate(el=>{el.scrollIntoView({block:'center',behavior:'instant'});el.focus({preventScroll:true});});
+    await visible(button,'before '+id);
+    await page.setViewportSize({width:height,height:width});
+    await visible(button,'rotated '+id);
+    await page.setViewportSize({width,height});
+    await visible(button,'back '+id);
+    rotations+=2;
+   }
+  }
+  console.log('rotations',rotations);
   const after=store.read();
   assert.deepEqual(after.context,before.context);
   assert.equal(after.state.hp,before.state.hp);
