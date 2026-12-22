@@ -271,8 +271,8 @@ const SkazCampaign = (function(){
     return snapshotText(row);
   }
   function cardHistoryRecords(entries, refs){
-    return entries.map(entry=>`<details class="campaign-record"><summary>${esc(changes[entry.operation]||'Карточка изменена')}</summary>
-      <p>${esc(new Date(entry.createdAt).toLocaleString('ru-RU'))}</p>
+    return entries.map(entry=>`<details class="campaign-record"><summary>${esc(changes[entry.operation]||'Карточка изменена')}
+      <small class="campaign-change-meta"><span>№ ${esc(entry.position)}</span> <span>${esc(new Date(entry.createdAt).toLocaleString('ru-RU'))}</span></small></summary>
       <p>Было: ${esc(recordedDifference(entry,'before',refs))}</p><p>Стало: ${esc(recordedDifference(entry,'after',refs))}</p></details>`).join('');
   }
   function cardHistoryActions(){
@@ -665,10 +665,13 @@ const SkazCampaign = (function(){
       history=retainEntries?{...history,failure:error.message,retryBeforePosition:before}:{failure:error.message};
     }
     historyWaiting=false;
+    const showResult=actions&&document.activeElement===actions&&workspaceControlVisible(actions);
     drawCardHistory(added);
-    if(actions&&document.activeElement===actions){
+    if(showResult&&document.activeElement===actions){
       const summary=el('campaign-card-history-entries')?.querySelectorAll('summary')[previousCount];
-      (summary||actions.querySelector('button'))?.focus({preventScroll:true});
+      const target=summary||actions.querySelector('button');
+      target?.focus({preventScroll:true});
+      if(target&&!target.matches(':focus-visible'))revealReadingFocus(target);
     }
   }
   function click(event){

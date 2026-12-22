@@ -38,7 +38,8 @@ async function inspect(page,control,key,phase,profile){
  });
  const row={...profile,key,phase,...info};
  results.push(row);
- if(profile.font===24&&(profile.width===320||profile.width===568&&phase==='before')||!info.visible)await page.screenshot({path:join(output,[key,phase,profile.width,profile.font].join('-')+'.png')});
+ const historyList=key==='history'&&phase==='first'&&[390,820,1512].includes(profile.width);
+ if(historyList||profile.font===24&&(profile.width===320||profile.width===568&&phase==='before')||!info.visible)await page.screenshot({path:join(output,[key,phase,profile.width,profile.font].join('-')+'.png')});
  if(verify)assert.ok(info.active&&info.visible,JSON.stringify(row));
 }
 async function inspectControls(page,profile){
@@ -168,6 +169,16 @@ async function inspectHistory(page,profile){
  await next.press('Enter');
  await resize(page,profile.height,profile.width);
  await inspect(page,next,'history','last',profile);
+ const labels=await entries.locator('summary').evaluateAll(nodes=>nodes.map(el=>({
+  text:el.innerText,number:el.querySelector('.campaign-change-meta span')?.textContent,
+  fits:el.scrollWidth<=el.clientWidth+1
+ })));
+ for(const [index,label] of labels.entries()){
+  assert.equal(label.number,'№ '+(13-index));
+  assert.match(label.text,/\d\d\.\d\d\.\d{4}.*\d\d:\d\d:\d\d/s);
+  assert.doesNotMatch(label.text,/Сверка|Вымышленная/);
+  assert.ok(label.fits,label.text);
+ }
  const texts=await entries.evaluateAll(nodes=>nodes.map(el=>el.textContent));
  for(let i=0;i<12;i++)assert.ok(texts[i].trimEnd().endsWith('Стало: Архивариус Альфа · Сверка '+(12-i)),texts[i]);
  assert.ok(texts[12].includes('Вымышленная запись для сценария поиска.'));

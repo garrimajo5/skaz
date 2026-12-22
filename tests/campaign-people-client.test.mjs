@@ -238,6 +238,41 @@ test('campaign people keeps draft separate from applied search only on a card ro
  assert.equal(sandbox.listDraft,null);
 });
 
+test('collapsed history distinguishes simultaneous edits by position without showing the private description',()=>{
+ const render=source.slice(source.indexOf('  function cardHistoryRecords('),source.indexOf('  function cardHistoryActions('));
+ const ctx=vm.createContext({
+  changes:{edit:'Карточка исправлена'},esc:String,recordedDifference:()=> 'Закрытое описание',
+  entries:[13,12].map(position=>({position,operation:'edit',createdAt:'2026-12-22T14:00:00Z'}))
+ });
+ const markup=vm.runInContext(render+'\ncardHistoryRecords(entries,{})',ctx);
+ const summaries=[...markup.matchAll(/<summary>([\s\S]*?)<\/summary>/g)].map(match=>match[1]);
+ assert.equal(summaries.length,2);
+ for(const [index,label] of summaries.entries()){
+  assert.ok(label.includes('№ '+(13-index)));
+  assert.match(label,/Карточка исправлена/);
+  assert.match(label,/22\.12\.2026/);
+  assert.doesNotMatch(label,/Закрытое описание/);
+ }
+ assert.equal(markup.match(/Закрытое описание/g).length,4);
+});
+
+test('campaign history reveals the response to a tap only while its loading control is visible',async()=>{
+ const load=source.slice(source.indexOf('  async function loadHistory('),source.indexOf('  function click('));
+ for(const visible of [true,false]){
+  const actions={contains:el=>el===actions,focus(){}};
+  const calls=[];
+  const first={focus:()=>calls.push('focus'),matches:()=>false};
+  const ctx=vm.createContext({
+   serial:1,view:{selectedId:'ren'},current:()=>true,history:null,historyWaiting:false,
+   document:{activeElement:actions},el:id=>id.endsWith('actions')?actions:{querySelectorAll:()=>[first]},
+   api:()=>({scope:()=>({}),history:async()=>({changes:[{position:1}]})}),
+   drawCardHistory(){},workspaceControlVisible:()=>visible,revealReadingFocus:el=>calls.push(el)
+  });
+  await vm.runInContext(load+'\nloadHistory()',ctx);
+  assert.deepEqual(calls,visible?['focus',first]:[]);
+ }
+});
+
 test('campaign person history adds an older page without moving focus outside its actions',async()=>{
  const loadHistory=source.slice(source.indexOf('  async function loadHistory('),source.indexOf('  function click('));
  const read=Promise.withResolvers(), draws=[], focus=[];

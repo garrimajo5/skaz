@@ -118,6 +118,20 @@ body[data-page="campaign"]:not([data-concentration-question="true"])
 }
 
 #campaign-card-history-entries { display: contents; }
+.campaign-change-meta {
+  margin-inline-start: 4px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.campaign-change-meta > span:last-child {
+  display: inline-block;
+  max-inline-size: 100%;
+  vertical-align: top;
+}
+.campaign-change-meta > span:first-child {
+  margin-inline-end: 4px;
+  color: var(--accent);
+}
 #campaign-card-history-actions { display: grid; gap: inherit; }
 #campaign-card-history-actions:empty:not(:focus) { display: none; }
 
