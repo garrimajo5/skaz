@@ -9,6 +9,7 @@ import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
 const questCases=new Map([
+ ['first-recovery',{run:inspectFirstRecovery,writes:1,empty:true}],
  ['first-quest',{run:inspectFirstQuest,writes:2,empty:true}],
  ['links-steps',{run:inspectQuestSteps,writes:0}],
  ['links-route',{run:inspectQuestRoute,writes:0}],
@@ -166,6 +167,82 @@ async function inspectQuestReading(page,profile){
    assert.ok(Math.abs(end.y-Math.min(y,end.max))<=1,JSON.stringify({kind,via,y,end,...profile}));
   }
  }
+}
+async function loseFirstQuestResponse(page){
+ const replay={requests:[],saved:false};
+ await page.route('**/api/quests',async route=>{
+  const request=route.request();
+  if(request.method()!=='POST')return route.continue();
+  replay.requests.push(request.postDataJSON());
+  if(replay.requests.length>1)return route.continue();
+  const response=await route.fetch();
+  replay.saved=response.ok();
+  await response.dispose();
+  await route.abort('failed');
+ });
+ return replay;
+}
+async function inspectFirstRecovery(page,profile){
+ const {width,height}=profile;
+ const first=page.locator('#create-personal-quest-empty');
+ const top=page.locator('#create-personal-quest');
+ const region=page.locator('#personal-quest-results');
+ const filter=page.locator('#personal-quest-search select');
+ const search=page.locator('#personal-quest-search button');
+ await first.waitFor();
+ await filter.selectOption('completed');
+ await search.press('Enter');
+ await first.press('Enter');
+ await page.locator('#quest-title').fill('Отвести гонца');
+ await page.locator('#add-quest-step').press('Enter');
+ await page.locator('#quest-step-0').fill('Перейти мост');
+ await page.locator('#quest-done-0').check();
+ const replay=await loseFirstQuestResponse(page);
+ const {requests}=replay;
+ await page.locator('#quest-form button[type=submit]').press('Enter');
+ await page.locator('#sync-status[data-status=pending]').waitFor();
+ assert.equal(replay.saved,true);
+ assert.equal(requests.length,1);
+ await resize(page,height,width);
+ const menu=page.locator('#session-menu-trigger');
+ await menu.press('Enter');
+ const retry=page.locator('#sync-retry');
+ await retry.waitFor();
+ await retry.press('Enter');
+ await region.getByText('Задания не найдены').waitFor();
+ await inspect(page,menu,'first-replay','filtered',profile);
+ assert.equal(await first.count(),0);
+ assert.equal(await filter.inputValue(),'completed');
+ assert.equal(requests.length,2);
+ assert.deepEqual(requests[0],requests[1]);
+ assert.equal(requests[0].operation,'create');
+ await filter.selectOption('active');
+ await search.press('Enter');
+ const card=page.locator('.personal-quest-card');
+ const edit=card.locator('[data-personal-edit]');
+ await card.getByRole('heading',{name:'Отвести гонца'}).waitFor();
+ await inspect(page,search,'first-replay','found',profile);
+ assert.equal(await edit.getAttribute('data-personal-edit'),requests[0].questId);
+ const check=card.locator('[data-personal-step]');
+ assert.equal(await check.getAttribute('data-personal-step'),requests[0].quest.steps[0].id);
+ assert.equal(await check.isChecked(),true);
+ await edit.press('Enter');
+ await resize(page,width,height);
+ assert.equal(await page.locator('#quest-step-0').inputValue(),'Перейти мост');
+ await page.keyboard.press('Escape');
+ await page.locator('#quest-form').waitFor({state:'hidden'});
+ await inspect(page,edit,'first-replay','closed',profile);
+ await page.reload();
+ await card.getByRole('heading',{name:'Отвести гонца'}).waitFor();
+ assert.equal(await card.count(),1);
+ assert.equal(await edit.getAttribute('data-personal-edit'),requests[0].questId);
+ await top.press('Enter');
+ assert.equal(await page.locator('#quest-title').inputValue(),'');
+ assert.equal(await page.locator('.quest-step-editor').count(),0);
+ await page.keyboard.press('Escape');
+ await page.locator('#quest-form').waitFor({state:'hidden'});
+ await inspect(page,top,'first-replay','blank',profile);
+ assert.equal(requests.length,2);
 }
 async function inspectFirstQuest(page,profile){
  const {width,height}=profile;
@@ -469,19 +546,8 @@ async function inspectStepRetry(page,profile){
  const step=card.locator('[data-personal-step]').nth(12);
  const id=await step.getAttribute('data-personal-step');
  const original=await step.elementHandle();
- const requests=[];
- const path='**/api/quests';
- let saved=false;
- await page.route(path,async route=>{
-  const request=route.request();
-  if(request.method()!=='POST')return route.continue();
-  requests.push(request.postDataJSON());
-  if(requests.length>1)return route.continue();
-  const response=await route.fetch();
-  saved=response.ok();
-  await response.dispose();
-  await route.abort('failed');
- });
+ const replay=await loseFirstQuestResponse(page);
+ const {requests}=replay;
  const form=mode.startsWith('links-retry-form');
  if(form){
   await card.locator('[data-personal-edit]').press('Enter');
@@ -491,7 +557,7 @@ async function inspectStepRetry(page,profile){
   await page.locator('#quest-form button[type=submit]').press('Enter');
  }else await step.press('Space');
  await page.locator('#sync-status[data-status=pending]').waitFor();
- assert.equal(saved,true);
+ assert.equal(replay.saved,true);
  assert.equal(await step.isChecked(),false);
  await page.locator('#session-menu-trigger').press('Enter');
  const retry=page.locator('#sync-retry');
