@@ -1090,7 +1090,10 @@ const SkazMulticlassAdvancement=(()=>{
    }
    if(draft.choiceKind==='feat'||draft.choiceKind==='manual-feat'){
     const value=draft.choiceKind==='feat'?{catalogId:draft.featId}:{name:draft.featName?.trim()};
-    if(!Object.values(value)[0])throw Object.assign(Error('Выбери черту или укажи её название.'),{choiceField:draft.choiceKind});
+    if(!Object.values(value)[0]){
+     const message=draft.choiceKind==='feat'?'Выбери черту из списка.':'Введи название.';
+     throw Object.assign(Error(message),{choiceField:draft.choiceKind});
+    }
     const agreement=draft.choiceKind==='feat'?draft.featAgreed:draft.manualFeatAgreed;
     choice={kind:'feat',feat:{...value,agreedWithGm:!!agreement}};
    }

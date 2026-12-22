@@ -17,11 +17,12 @@ const advancementCase=new Map([
  ['--entry',{endpoint:'multiclass-enter',card:/Воин/,writes:2,book:9}],
  ['--split',{endpoint:'multiclass-raise',card:/Изобретатель/,writes:1,book:1}],
  ['--artificer',{endpoint:'multiclass-raise',card:/Изобретатель/,writes:1,book:1}],
+ ['--manual-feat',{endpoint:'multiclass-raise',card:/Следопыт/,writes:1,book:2}],
  ['--feat',{endpoint:'multiclass-raise',card:/Следопыт/,writes:1,book:2}],
  ['--replace',{endpoint:'multiclass-raise',card:/Следопыт/,writes:1,book:4}],
 ]).get(scenarios[0]);
 if(!pkg||scenarios.length>1||(!advancementCase&&(lost||scenarios.some(flag=>!['--bind','--conflict'].includes(flag))))){
- throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--split|--artificer|--feat|--replace|--wizard|--entry|--bind|--conflict] [--large-type] [--lost for --split, --artificer, --entry, --replace, --feat or --wizard]');
+ throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--split|--artificer|--manual-feat|--feat|--replace|--wizard|--entry|--bind|--conflict] [--large-type] [--lost for --split, --artificer, --entry, --replace, --manual-feat, --feat or --wizard]');
 }
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
@@ -39,7 +40,8 @@ if(advancementCase)store.catalog.installBundled({version:store.catalog.previewBu
 const userId='qa-level-owner';
 store.access.apply({action:'bootstrap-owner',userId,displayName:'Тест',campaignId:store.read().context.campaignId,characterId:store.read().context.characterId});
 const view=store.forUser(userId,'qa-class-footer',{write:true});
-const feat=flags.includes('--feat');
+const manualFeat=flags.includes('--manual-feat');
+const feat=manualFeat||flags.includes('--feat');
 const split=flags.includes('--split');
 const artificer=split||flags.includes('--artificer');
 if(artificer)prepareArtificer();
@@ -363,6 +365,62 @@ async function verifyArtificer(page,host,before){
  console.log(mode||'normal','artificer 3 → 4, wizard 6 retained, feat → INT → CON, 12/47');
 }
 
+async function verifyManualFeat(page,host,before){
+ const choice=host.getByRole('combobox',{name:'Что получить'});
+ const name=host.getByRole('textbox',{name:'Название черты'});
+ const agreed=host.getByRole('checkbox',{name:/Согласовано с мастером/});
+ const checked=host.getByRole('checkbox',{name:/Остальные классовые/});
+ const preview=host.getByRole('button',{name:'Проверить повышение'});
+ const apply=host.getByRole('button',{name:'Подтвердить повышение'});
+ const back=host.getByRole('button',{name:'Назад',exact:true});
+ const title='Страж перевала';
+ await choice.selectOption('manual-feat');
+ await name.fill('   ');
+ await checked.check();
+ await preview.tap();await frame(page);
+ assert.equal(await name.getAttribute('aria-invalid'),'true');
+ for(const [width,height] of [[820,1180],[390,460],[320,212],[700,350],[1180,820]]){
+  await page.setViewportSize({width,height});await frame(page);
+  assert.ok(await name.evaluate(hit));
+  const bounds=await name.evaluate(el=>{
+   const box=el.closest('#dialog-content');
+   const frame=box.getBoundingClientRect();
+   const footer=box.querySelector('.advancement-wizard-nav').getBoundingClientRect();
+   const label=el.parentElement.getBoundingClientRect();
+   return [label.top-frame.top,Math.min(frame.bottom,footer.top)-label.bottom];
+  });
+  assert.ok(bounds.every(px=>px>=-1),width+'×'+height+' '+bounds);
+ }
+ assert.equal(await host.locator('#advancement-choice-problem').innerText(),'Введи название.');
+ await name.fill('Страж леса');
+ assert.equal(await host.locator('#advancement-choice-problem').count(),0);
+ await agreed.check();
+ await back.tap();
+ await host.getByRole('button',{name:'Далее →'}).tap();
+ assert.equal(await name.inputValue(),'Страж леса');
+ assert.ok(await agreed.isChecked());
+ await name.fill(title);
+ assert.ok(!await agreed.isChecked());
+ await agreed.check();
+ await choice.selectOption('feat');
+ assert.ok(!await agreed.isChecked());
+ await choice.selectOption('manual-feat');
+ assert.equal(await name.inputValue(),title);
+ assert.ok(await agreed.isChecked());
+ await checked.check();
+ await preview.tap();await apply.waitFor();
+ assert.ok((await host.innerText()).includes('Черта: '+title+' · согласовано с мастером.'));
+ assert.equal(view.read().revision,before.revision);
+ await apply.tap();
+ await finishAdvancement(page,host,before);
+ await page.reload();await ready(page);
+ const after=view.read();
+ assert.equal(after.revision,before.revision+1);
+ assert.equal(after.characterSheet.level,10);
+ assert.deepEqual(after.classFeats,[{classId:'ranger',classLevel:4,name:title,catalogId:null,agreedWithGm:true}]);
+ assert.deepEqual(after.multiclassProfile.spellSources,before.multiclassProfile.spellSources);
+ console.log(mode||'normal','manual feat, agreement follows name, ranger 3 → 4');
+}
 async function verifyFeat(page,host,before){
  const ranger=host.getByRole('radio',{name:/Следопыт · Текущий класс/});
  await ranger.locator('..').tap();
@@ -370,6 +428,7 @@ async function verifyFeat(page,host,before){
  await next.tap();await host.getByText('Хиты за новую ступень').waitFor();
  await next.tap();await host.getByText('Замена известного заклинания').waitFor();
  await next.tap();
+ if(manualFeat)return verifyManualFeat(page,host,before);
  await host.getByRole('combobox',{name:'Что получить'}).selectOption('feat');
  const query=host.getByRole('searchbox',{name:/Поиск черты/});
  const picker=host.getByRole('combobox',{name:'Черта',exact:true});
@@ -381,6 +440,7 @@ async function verifyFeat(page,host,before){
   await host.getByRole('button',{name:'Проверить повышение'}).tap();await frame(page);
   assert.equal(await field.getAttribute('aria-invalid'),'true');
   assert.ok(await field.evaluate(hit),'focus must return to the correct visible field');
+  assert.match(await host.locator('#advancement-choice-problem').innerText(),field===query?/Измени запрос/:/Выбери черту из списка/);
   assert.equal(view.read().revision,before.revision);
  }
  await reviewed.uncheck();

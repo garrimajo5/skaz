@@ -1733,7 +1733,7 @@ test('missing feat returns to its own control without losing the checked review'
   assert.equal(q.root.ownerDocument.activeElement,input);
   assert.equal(input.getAttribute('aria-invalid'),'true');
   const error=walk(input.parent).find(n=>n.id===input.getAttribute('aria-describedby'));
-  assert.match(error.textContent,/Выбери черту/);
+  assert.equal(error.textContent,mode==='feat'?'Выбери черту из списка.':'Введи название.');
   assert.ok(get('Остальные классовые эффекты сверены вручную').checked);
   input.value=mode==='feat'?'alert':'Вымышленная черта';
   input.emit(mode==='feat'?'change':'input');

@@ -710,11 +710,11 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
  scroll-margin-block: 4px;
 }
 @media (max-height: 300px) {
- #class-advancement-host .advancement-ability-step .advancement-field:has(input[type=number][aria-invalid=true]) {
+ #class-advancement-host .advancement-ability-step .advancement-field:has(input[aria-invalid=true]) {
   gap:4px;
   line-height:1.1;
  }
- #class-advancement-host .advancement-ability-step input[type=number] + .advancement-action-error { line-height:1.1; }
+ #class-advancement-host .advancement-ability-step input + .advancement-action-error { line-height:1.1; }
 }
 #class-advancement-host .advancement-feature-review summary { scroll-margin-block: 6px; }
 @media (max-height: 600px), (max-width: 600px) {
