@@ -158,6 +158,8 @@ const SkazUI = (()=>{
   const button=[requested,alternate].find(el=>el&&!el.disabled);
   if(!button)return false;
   button.focus();
+  // Native focus scrolling can leave the entire button under the fixed bottom bar.
+  if(button.closest?.('#main')&&typeof revealReadingFocus==='function')revealReadingFocus(button);
   return true;
  }
  function refreshSectionResults(region,{failure,busy,render,decorate}){

@@ -5,6 +5,21 @@ import {readFile} from 'node:fs/promises';
 const source=await readFile(new URL('../client/ui.js',import.meta.url),'utf8');
 const context=vm.createContext({});vm.runInContext(source,context);
 const row=vm.runInContext('SkazUI.entryRow',context);
+test('paging reveals the focused workspace action including the reverse direction, but leaves dialog scrolling alone',()=>{
+ const seen=[];
+ const env=vm.createContext({revealReadingFocus:button=>seen.push('reveal '+button.id)});
+ vm.runInContext(source,env);
+ const pager=vm.runInContext('SkazUI.focusPager',env);
+ const control=(id,inMain=true)=>({id,focus:()=>seen.push('focus '+id),closest:selector=>selector==='#main'&&inMain});
+ const next=control('next'),prev=control('prev');
+ assert.equal(pager(next,prev),true);
+ next.disabled=true;
+ assert.equal(pager(next,prev),true);
+ prev.disabled=true;
+ assert.equal(pager(next,prev),false);
+ assert.equal(pager(control('dialog',false)),true);
+ assert.deepEqual(seen,['focus next','reveal next','focus prev','reveal prev','focus dialog']);
+});
 const storage=await readFile(new URL('../client/storage.js',import.meta.url),'utf8');
 const metadataSource=storage.slice(storage.indexOf('  function inventoryRowMetadata('),storage.indexOf('  async function inventory(',storage.indexOf('  function inventoryRowMetadata(')));
 test('collapsed inventory metadata distinguishes zero and unknown charges per unit and bounds long stacks',()=>{

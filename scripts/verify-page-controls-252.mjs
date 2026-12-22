@@ -8,7 +8,7 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&mode!=='observe'))throw Error('Usage: node scripts/verify-page-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe]');
+if(!playwright||!output||(mode&&!['observe','filters','filters-observe'].includes(mode)))throw Error('Usage: node scripts/verify-page-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|filters|filters-observe]');
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture();
 const {campaignId}=source.read().context;
@@ -34,6 +34,14 @@ const profiles=[
  [1512,982,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[390,844,'polar'],[320,568,'coal'],[568,320,'atlas']
 ];
 const settle=page=>page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+// Browser layout can change before the resize event reaches the application.
+async function resize(page,size){
+ await page.evaluate(()=>{
+  window.pageControlsResized=new Promise(done=>window.addEventListener('resize',()=>done(true),{once:true}));
+ });
+ await page.setViewportSize(size);
+ await page.waitForFunction(()=>window.pageControlsResized);
+}
 async function measure(page){
  return page.evaluate(()=>{
   const el=document.activeElement,r=el.getBoundingClientRect();
@@ -66,7 +74,7 @@ async function inspect(page,route,profile){
   const state=await measure(page);
   const original={width,height};
   if(index===last&&width!==1512){
-   await page.setViewportSize({width:height,height:width});
+   await resize(page,{width:height,height:width});
    [width,height]=[height,width];
    await settle(page);
    const rotated=await measure(page);
@@ -83,7 +91,7 @@ async function inspect(page,route,profile){
   await settle(page);
   const scrolled=await measure(page);
   if(scrolled.outside){
-   await page.setViewportSize({width:height,height:width});
+   await resize(page,{width:height,height:width});
    await settle(page);
    const top=await page.evaluate(()=>scrollY);
    rows.at(-1).readingTop=top;
@@ -93,8 +101,64 @@ async function inspect(page,route,profile){
  }
  return rows;
 }
+async function inspectFilters(page,profile){
+ const [width,height,theme]=profile;
+ await page.goto('http://127.0.0.1:4337/#inventory');
+ await page.locator('#sync-status[data-status=ready]').waitFor();
+ const query=page.locator('#inventory-query'),attunement=page.locator('#inventory-attunement');
+ const rows=[];
+ async function record(step,expected,q,filter){
+  await settle(page);
+  const state=await measure(page);
+  const row={...page.viewportSize(),theme,step,...state,q:await query.inputValue(),filter:await attunement.inputValue()};
+  rows.push(row);
+  const ok=state.focus===expected&&state.visible&&state.overflow<=1&&row.q===q&&row.filter===filter;
+  if(!ok||step==='draft'&&width===390)await page.screenshot({path:join(output,step+'-'+width+'.png')});
+  if(mode==='filters')assert.ok(ok,JSON.stringify(row));
+ }
+ await query.fill('Зелье');
+ await attunement.selectOption('none');
+ await page.locator('#inventory-next').press('Enter');
+ await page.locator('.inventory-pages').first().getByText('11–20 из 30',{exact:true}).waitFor();
+ await record('draft','inventory-next','Зелье','none');
+ await page.locator('#inventory-prev-bottom').tap();
+ await record('return','inventory-next-bottom','Зелье','none');
+ if(mode==='filters-observe'){
+  await query.fill('Зелье');
+  await attunement.selectOption('none');
+ }
+ await page.locator('#inventory-search button[type=submit]').tap();
+ await record('search','inventory-query','Зелье','none');
+ await page.locator('.inventory-grid [data-inventory-index]').first().waitFor();
+ assert.match(await page.locator('.inventory-grid').innerText(),/Зелье лечения/i);
+ await page.locator('#inventory-reset').tap();
+ await record('reset','inventory-query','','');
+ await page.locator('.inventory-pages').first().getByText('1–10 из 30',{exact:true}).waitFor();
+ await resize(page,{width:height,height:width});
+ await record('rotate','inventory-query','','');
+ await attunement.focus();
+ await settle(page);
+ await resize(page,{width,height});
+ await record('attunement','inventory-attunement','','');
+ const group=page.locator('[data-inventory-group="quick"]');
+ await group.press('Enter');
+ await group.and(page.locator('[aria-pressed=true]')).waitFor();
+ await settle(page);
+ const before=await measure(page);
+ await resize(page,{width:height,height:width});
+ const category=await measure(page);
+ const active=await group.evaluate(el=>el===document.activeElement);
+ rows.push({...page.viewportSize(),theme,step:'category',...category,active,before});
+ if(mode==='filters')assert.ok(before.visible&&active&&category.visible&&category.overflow<=1,JSON.stringify(rows.at(-1)));
+ await page.locator('#inventory-reset').press('Enter');
+ await page.locator('[data-inventory-group="all"][aria-pressed=true]').waitFor();
+ await record('clear-category','inventory-query','','');
+ return rows;
+}
+
+const filters=mode?.startsWith('filters');
 mkdirSync(output,{recursive:true});
-const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],
+const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:['--hide-scrollbars'],
  args:process.env.SKAZ_QA_LARGE_PHONE==='1'?['--blink-settings=minimumFontSize=24']:[]});
 const rows=[];
 try{
@@ -105,14 +169,14 @@ try{
   const base=store.read(),server=createApp(store);
   try{
    await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
-   for(const route of routes){
+   for(const route of filters?['inventory']:routes){
     const page=await browser.newPage({viewport:{width,height},hasTouch:true,forcedColors:theme==='atlas'?'active':'none'});
     try{
      page.setDefaultTimeout(7500);
      const failures=[];
      page.on('pageerror',error=>failures.push(error.message));
      await page.addInitScript(color=>localStorage.setItem('skaz-theme',color),theme);
-     rows.push(...await inspect(page,route,profile));
+     rows.push(...(filters?await inspectFilters(page,profile):await inspect(page,route,profile)));
      assert.deepEqual(failures,[]);
     }finally{await page.close();}
    }
@@ -123,9 +187,13 @@ try{
    store.close();
   }
  }
- assert.equal(rows.length,profiles.length*18);
- assert.equal(rows.filter(row=>row.rotated).length,25);
- if(mode!=='observe')assert.ok(rows.some(row=>row.readingTop===0&&row.target==='inventory'&&row.width===844&&!row.suffix));
+ if(filters){
+  assert.equal(rows.length,profiles.length*8);
+ }else{
+  assert.equal(rows.length,profiles.length*18);
+  assert.equal(rows.filter(row=>row.rotated).length,25);
+  if(mode!=='observe')assert.ok(rows.some(row=>row.readingTop===0&&row.target==='inventory'&&row.width===844&&!row.suffix));
+ }
  console.log(rows.length+' transitions');
 }finally{
  await browser.close();
