@@ -3102,7 +3102,7 @@ function focusSummons(){
  target.focus({preventScroll:true});
  revealReadingFocus(target);
 }
-const campaignHistoryControls='#campaign-card-history-entries summary, #campaign-card-history-actions button';
+const campaignHistoryControls='#campaign-card-history-entries summary, #campaign-card-history-actions, #campaign-card-history-actions button';
 function rememberWorkspaceResizeFocus(event){
  if(deferredCrestReveal&&event.target!==deferredCrestReveal.target)deferredCrestReveal=null;
  const resourceControl=event.target.closest?.(inventoryAmountSelector)||event.target.closest?.(magicTrackerSelector)||

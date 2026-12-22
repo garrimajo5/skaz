@@ -8,8 +8,8 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe'].includes(mode))){
- throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe]');
+if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe','history-wait','history-wait-observe'].includes(mode))){
+ throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe|history-wait|history-wait-observe]');
 }
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture(), exported=source.exportActive(15);
@@ -39,7 +39,7 @@ async function inspect(page,control,key,phase,profile){
  const row={...profile,key,phase,...info};
  results.push(row);
  const historyList=key==='history'&&phase==='first'&&[390,820,1512].includes(profile.width);
- if(historyList||profile.font===24&&(profile.width===320||profile.width===568&&phase==='before')||!info.visible)await page.screenshot({path:join(output,[key,phase,profile.width,profile.font].join('-')+'.png')});
+ if(historyList||profile.font===24&&(profile.width===320||profile.width===568&&(phase==='before'||key==='wait'))||!info.visible)await page.screenshot({path:join(output,[key,phase,profile.width,profile.font].join('-')+'.png')});
  if(verify)assert.ok(info.active&&info.visible,JSON.stringify(row));
 }
 async function inspectControls(page,profile){
@@ -95,6 +95,50 @@ async function inspectCards(page,profile){
   if(verify)assert.deepEqual(draft,['Лоцман',1,4]);
   await resize(page,width,height);
   await inspect(page,item,'item'+index,'rotated-back',profile);
+ }
+}
+async function inspectWaiting(page,profile){
+ const item=page.locator('#campaign-people-results [data-campaign-action=person-open]').first();
+ const more=page.locator('[data-campaign-action=person-history]');
+ const entries=page.locator('#campaign-card-history-entries details');
+ const loading=page.locator('#campaign-card-history-actions');
+ const route=url=>url.pathname.endsWith('/history')&&url.searchParams.has('beforePosition');
+ for(const leave of [false,true]){
+  await item.tap();
+  await more.tap();
+  await entries.nth(9).waitFor();
+  await more.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  let release;
+  const gate=new Promise(done=>{release=done;});
+  await page.route(route,async req=>{await gate;await req.continue();},{times:1});
+  try{
+   const request=page.waitForRequest(r=>route(new URL(r.url())));
+   await more.tap();
+   await request;
+   await loading.getByRole('status').waitFor();
+   assert.equal(await loading.evaluate(el=>document.activeElement===el),true);
+   if(leave)await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+   await settle(page);
+   await resize(page,profile.height,profile.width);
+   if(leave){
+    assert.equal(await page.evaluate(()=>scrollY),0);
+    assert.ok(await loading.evaluate(el=>el.getBoundingClientRect().top>=innerHeight));
+   }
+   else await inspect(page,loading,'wait','loading',profile);
+  }finally{release();}
+  await entries.nth(12).waitFor();
+  if(leave){
+   await settle(page);
+   assert.equal(await page.evaluate(()=>scrollY),0);
+   assert.equal(await entries.locator('summary:focus').count(),0);
+  }else{
+   const start=entries.nth(10).locator('summary');
+   await inspect(page,start,'wait','result',profile);
+   assert.equal(await start.locator('.campaign-change-meta span').first().textContent(),'№ 3');
+   await page.locator('[data-campaign-action=people-back]').tap();
+   await item.waitFor();
+   await resize(page,profile.width,profile.height);
+  }
  }
 }
 async function inspectHistoryTouch(page,profile){
@@ -349,7 +393,8 @@ async function run(browser,profile){
   await page.goto(origin+'/#campaign');
   await page.locator('#sync-status[data-status=ready]').waitFor();
   await page.locator('.campaign-sections [data-target="people"]').press('Enter');
-  if(mode?.startsWith('history-touch'))await inspectHistoryTouch(page,profile);
+  if(mode?.startsWith('history-wait'))await inspectWaiting(page,profile);
+  else if(mode?.startsWith('history-touch'))await inspectHistoryTouch(page,profile);
   else if(mode?.startsWith('history'))await inspectHistory(page,profile);
   else if(mode?.startsWith('save'))await inspectSave(page,profile);
   else if(mode?.startsWith('dialog'))await inspectDialogs(page,profile);
