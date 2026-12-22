@@ -157,11 +157,17 @@ async function verify(browser,width,height,theme){
    await page.setViewportSize({width,height});await settle(page);
   }
   let rotations=0;
-  for(const hash of ['journal','quests','inventory','spells']){
+  const required={
+   journal:['add-note','export-journal','new-proposal'],
+   quests:['create-personal-quest'],
+   inventory:['inventory-wallet','inventory-add-item','inventory-catalog'],
+   spells:['book-add-spell']
+  };
+  for(const [hash,expected] of Object.entries(required)){
    await page.goto(origin+'/#'+hash);await settle(page);
    const actions=page.locator('#main .workspace-actions button[id]:visible:enabled');
    const keys=await actions.evaluateAll(els=>els.map(el=>el.id));
-   assert.ok(keys.length,'missing actions on '+hash);
+   for(const id of expected)assert.ok(keys.includes(id),'missing action '+id);
    for(const id of keys){
     const button=page.locator('#'+id);
     await button.evaluate(el=>{el.scrollIntoView({block:'center',behavior:'instant'});el.focus({preventScroll:true});});
