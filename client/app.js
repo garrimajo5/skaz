@@ -2148,12 +2148,12 @@ function revealAboveWorkspaceDock(target,stickyBottom=0){
  if(shift>0&&bounds.height+2*focusMargin<=bottom-Math.max(top,stickyBottom))window.scrollBy({top:shift,behavior:'instant'});
 }
 const inventoryReadSelector='#inventory-page [data-inventory-read]';
-const inventoryChargeSelector='#inventory-page :is([data-inventory-charges],.inventory-search button)';
+const inventoryAmountSelector='#inventory-page :is([data-inventory-charges],[data-inventory-delta],.inventory-search button)';
 const headerControlSelector='#workspace-hero-link, #workspace-health, #workspace-wallet, #inventory-wallet, #book-add-spell';
 const magicTrackerSelector='#magic-slot-balances .resource-dots :is(button, .tracker-empty)';
 function revealWorkspaceResource(target){
  if(page==='play'&&target?.id==='play-summon-stat-block')return revealReadingFocus(target);
- if(page==='inventory'&&target?.matches?.(inventoryChargeSelector)&&document.activeElement===target){
+ if(page==='inventory'&&target?.matches?.(inventoryAmountSelector)&&document.activeElement===target){
   const {top}=workspaceVerticalBounds(window.visualViewport);
   const gap=target.getBoundingClientRect().top-top-4;
   if(gap<0)window.scrollBy({top:Math.floor(gap),behavior:'instant'});
@@ -2339,7 +2339,7 @@ function positionWorkspaceNotice(campaign=false){
    if(shift===undefined)message.classList.remove('workspace-notice-action-only','workspace-notice-icon-only');
   }
  }
- if(shift===undefined&&page==='inventory'&&message.querySelector('.undo-status')&&document.activeElement?.matches?.(inventoryChargeSelector)){
+ if(shift===undefined&&page==='inventory'&&message.querySelector('.undo-status')&&document.activeElement?.matches?.(inventoryAmountSelector)){
   // When the whole short viewport is occupied, keep the restored focus readable.
   message.classList.add('inventory-undo-compact');
   shift=offset(0,[document.activeElement.getBoundingClientRect(),...menuBounds]);
@@ -3090,7 +3090,7 @@ function focusSummons(){
 }
 function rememberWorkspaceResizeFocus(event){
  if(deferredCrestReveal&&event.target!==deferredCrestReveal.target)deferredCrestReveal=null;
- const resourceControl=event.target.closest?.(inventoryChargeSelector)||event.target.closest?.(magicTrackerSelector)||
+ const resourceControl=event.target.closest?.(inventoryAmountSelector)||event.target.closest?.(magicTrackerSelector)||
   event.target.closest?.('#play-summon-stat-block, #play-resource-toggle, #quick-filter-exhausted, #rest, #quick-tools-toggle, #quick-resource-list :is(button, .tracker-empty), [data-play-turn-counter]');
  const castChoice=event.target.closest?.('[data-play-cast-select], [data-play-cast-level]');
  const reading=event.target.closest?.(headerControlSelector)||event.target.closest?.(inventoryReadSelector)||
@@ -3208,7 +3208,7 @@ document.addEventListener('keydown',clearBiographyPress,true);
 window.addEventListener('blur',clearBiographyPress);
 $('#main')?.addEventListener('focusin',event=>{
  if(page==='library'&&event.target.matches?.('#catalog-return-to-summons:focus-visible'))revealCatalogSearch({layout:true});
- if(page==='inventory'&&event.target.matches?.(inventoryChargeSelector))scheduleWorkspaceNotice();
+ if(page==='inventory'&&event.target.matches?.(inventoryAmountSelector))scheduleWorkspaceNotice();
  if(page==='play'&&event.target.matches?.('[data-play-read="spell"]:focus-visible'))scheduleWorkspaceNotice();
  // Older browsers scroll focused slots behind the bottom menu. Pointer presses
  // must keep the row in place until the click has landed.
