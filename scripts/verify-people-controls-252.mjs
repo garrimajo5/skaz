@@ -8,8 +8,8 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe','history-wait','history-wait-observe','history-read','history-read-observe','history-switch','links','links-observe','references','references-observe'].includes(mode))){
- throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe|history-wait|history-wait-observe|history-read|history-read-observe|history-switch|links|links-observe|references|references-observe]');
+if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe','history-wait','history-wait-observe','history-read','history-read-observe','history-switch','links','links-observe','references','references-observe','links-read','links-read-observe'].includes(mode))){
+ throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe|history-wait|history-wait-observe|history-read|history-read-observe|history-switch|links|links-observe|references|references-observe|links-read|links-read-observe]');
 }
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture(), exported=source.exportActive(15);
@@ -95,6 +95,43 @@ async function inspectCards(page,profile){
   if(verify)assert.deepEqual(draft,['Лоцман',1,4]);
   await resize(page,width,height);
   await inspect(page,item,'item'+index,'rotated-back',profile);
+ }
+}
+async function inspectReferenceReading(page,profile){
+ const {width,height}=profile;
+ await page.locator('#campaign-people-results [data-campaign-action=person-open]').first().press('Enter');
+ for(const kind of ['quest','place']){
+  const link=page.locator('[data-campaign-action=reference][data-link-kind='+kind+']');
+  await link.press('Enter');
+  const content=page.locator('#dialog-content');
+  const back=page.locator('#campaign-reference-back');
+  await back.focus();
+  await settle(page);
+  await content.evaluate(el=>el.scrollTo({top:0,behavior:'instant'}));
+  await settle(page);
+  const hidden=await back.evaluate(el=>el.getBoundingClientRect().top>=el.closest('#dialog-content').getBoundingClientRect().bottom);
+  await resize(page,height,width);
+  if(hidden){
+   const y=await content.evaluate(el=>el.scrollTop);
+   results.push({...profile,key:kind,phase:'reading',y,active:await back.evaluate(el=>el===document.activeElement),visible:y===0});
+   if(y!==0||profile.width===320)await page.screenshot({path:join(output,[kind,'reading',width,profile.font].join('-')+'.png')});
+   if(verify){
+    assert.equal(y,0);
+    assert.equal(results.at(-1).active,true);
+   }
+  }
+  await back.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await settle(page);
+  await resize(page,width,height);
+  const visible=await back.evaluate(el=>{
+   const r=el.getBoundingClientRect(),c=el.closest('#dialog-content').getBoundingClientRect();
+   return r.top>=c.top-1&&r.bottom<=c.bottom+1&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+  });
+  const active=await back.evaluate(el=>el===document.activeElement);
+  results.push({...profile,key:kind,phase:'back',visible,active});
+  if(verify)assert.ok(active&&visible);
+  await back.press('Enter');
+  await page.locator('#dialog').waitFor({state:'hidden'});
  }
 }
 async function inspectReferences(page,profile,sessionId){
@@ -654,7 +691,8 @@ async function run(browser,profile){
   await page.goto(origin+'/#campaign');
   await page.locator('#sync-status[data-status=ready]').waitFor();
   await page.locator('.campaign-sections [data-target="people"]').press('Enter');
-  if(mode?.startsWith('references'))await inspectReferences(page,profile,sessionId);
+  if(mode?.startsWith('links-read'))await inspectReferenceReading(page,profile);
+  else if(mode?.startsWith('references'))await inspectReferences(page,profile,sessionId);
   else if(mode?.startsWith('links'))await inspectLinks(page,profile);
   else if(mode==='history-switch')await inspectCardSwitch(page,profile);
   else if(mode?.startsWith('history-read'))await inspectOpenHistory(page,profile);
@@ -682,6 +720,12 @@ try{
   try{
    for(const [width,height,theme] of profiles)await run(browser,{width,height,theme,font});
   }finally{await browser.close();}
+ }
+ if(mode==='links-read'){
+  for(const kind of ['quest','place']){
+   assert.equal(results.filter(r=>r.key===kind&&r.phase==='back').length,profiles.length*2);
+   assert.ok(results.some(r=>r.key===kind&&r.phase==='reading'&&r.width===320));
+  }
  }
  console.log(results.length,'checks',results.filter(x=>!x.visible||!x.active).length,'hidden or inactive');
 }finally{writeFileSync(join(output,'results.json'),JSON.stringify(results,null,2));}
