@@ -2972,9 +2972,22 @@ function advancementReadingAnchor(heading,bounds,top,bottom){
  }
  return null;
 }
+function isCampaignReference(content){
+ return content.parentElement?.getAttribute('aria-labelledby')==='campaign-reference-title';
+}
+function referenceReadingAnchor(content,top,bottom){
+ if(content.scrollTop<=0)return null;
+ const node=content.querySelector('#campaign-reference-title + .session-text');
+ const box=node?.getBoundingClientRect();
+ const center=(top+bottom)/2;
+ if(!box||box.top>=center||box.bottom<=center)return null;
+ return {node,fraction:(center-box.top)/box.height};
+}
 function rememberDialogReadingFocus(content,scrolled=false){
  const field=document.activeElement;
- if(field===content||!content.contains(field))return;
+ if(!content.contains(field))return;
+ const reference=isCampaignReference(content);
+ if(field===content&&!reference)return;
  const keepPosition=preservesDialogReadingFocus(content,field);
  const readingHeading=advancementReadingHeading(field);
  if(!keepPosition&&!readingHeading){
@@ -2992,7 +3005,7 @@ function rememberDialogReadingFocus(content,scrolled=false){
  const horizontallyVisible=!navigationBounds||(box.left>=navigationBounds.left-1&&box.right<=navigationBounds.right+1);
  const advancementAnchor=advancementReadingAnchor(readingHeading,box,top,bottom);
  dialogReadingFocus=keepPosition||advancementAnchor
-  ?{field,width,height,visible:box.top>=top-1&&box.bottom<=bottom+1&&horizontallyVisible,advancementAnchor,scrollTop:region.scrollTop}
+  ?{field,width,height,referenceAnchor:reference&&referenceReadingAnchor(content,top,bottom),visible:box.top>=top-1&&box.bottom<=bottom+1&&horizontallyVisible,advancementAnchor,scrollTop:region.scrollTop}
   :null;
 }
 function isKeyboardAdvancementField(field){
@@ -3005,12 +3018,25 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const classSelector=advancementStep?'.advancement-class-choice input':'.advancement-class-choice input:focus-visible';
  const classCard=field?.matches?.(classSelector)?field.nextElementSibling:null;
  const stageHeading=(advancementStep||resized)&&isMulticlassStageHeading(field);
- const resizeFocus=resized&&field?.matches?.('#dialog[open][data-reveal-focus-on-resize] #dialog-content *');
+ const resizeFocus=resized&&(field?.matches?.('#dialog[open][data-reveal-focus-on-resize] #dialog-content *')||
+  (field?.id==='dialog-content'&&isCampaignReference(field)));
  const agreementField=isAgreementControl(field);
  const fitted=classCard||stageHeading||advancementField||agreementField||resizeFocus||field?.matches?.('#dialog[open][data-dialog-viewport="form"] [data-fit-dialog-viewport] *');
  if(!fitted&&!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form,[data-fit-dialog-viewport]) :is(input,textarea,select)'))return;
  const content=field.closest('#dialog-content');
  const previous=(resizeFocus||resized&&stageHeading)&&dialogReadingFocus?.field===field?dialogReadingFocus:null;
+ // Follow the same part of a reflowed description unless an action is still visible.
+ const reference=previous?.referenceAnchor;
+ if(reference&&content.contains(reference.node)&&(field===content||!previous.visible)){
+  const currentWidth=window.visualViewport?.width??window.innerWidth;
+  if(previous.width!==currentWidth){
+   const {top,bottom}=dialogControlViewport(content,content,field);
+   const rect=reference.node.getBoundingClientRect();
+   content.scrollTop+=Math.round(rect.top+reference.fraction*rect.height-(top+bottom)/2);
+  }
+  return;
+ }
+ if(field===content)return;
  const advancementAnchor=previous?.advancementAnchor;
  const activeAnchor=advancementAnchor&&advancementReadingHeading(field)===advancementAnchor.heading
   &&advancementAnchor.heading.parentElement.contains(advancementAnchor.node);
