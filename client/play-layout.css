@@ -2400,7 +2400,7 @@ body[data-page="play"] .play-layout { display: block; }
 #skip-to-summons { display: none; }
 @media (max-width: 999px), (max-height: 599px), (orientation: portrait) {
   .play-resources { position: relative; }
-  #skip-to-summons {
+  .play-resources:not([data-resources-collapsed]) > #skip-to-summons {
     display: block;
     position: absolute;
     inset-block-start: 4px;
