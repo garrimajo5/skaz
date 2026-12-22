@@ -8,7 +8,7 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','filters','filters-observe'].includes(mode)))throw Error('Usage: node scripts/verify-page-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|filters|filters-observe]');
+if(!playwright||!output||(mode&&!['observe','filters','filters-observe','reader','reader-observe'].includes(mode)))throw Error('Usage: node scripts/verify-page-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|filters|filters-observe|reader|reader-observe]');
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture();
 const {campaignId}=source.read().context;
@@ -156,6 +156,60 @@ async function inspectFilters(page,profile){
  return rows;
 }
 
+async function inspectReader(page,[width,height,theme]){
+ await page.goto('http://127.0.0.1:4337/#inventory');
+ await page.locator('#sync-status[data-status=ready]').waitFor();
+ const query=page.locator('#inventory-query'),filter=page.locator('#inventory-attunement');
+ await query.fill('Зелье');
+ await filter.selectOption('none');
+ await page.locator('#inventory-next').press('Enter');
+ const range=page.locator('.inventory-pages').first().getByText('11–20 из 30',{exact:true});
+ await range.waitFor();
+ const rows=[];
+ for(const index of [0,4,9]){
+  const button=page.locator('#inventory-page [data-inventory-read]').nth(index);
+  const key=await button.getAttribute('data-inventory-read');
+  await button.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await settle(page);
+  if(index===4)await button.tap();
+  else await button.press('Enter');
+  const back=page.locator('#inventory-read-back');
+  await back.waitFor();
+  await back.focus();
+  await resize(page,{width:height,height:width});
+  await settle(page);
+  if(index===0)await page.keyboard.press('Escape');
+  else if(index===4)await back.tap();
+  else await page.keyboard.press('Enter');
+  await back.waitFor({state:'hidden'});
+  await settle(page);
+  const check=async step=>{
+   const state=await measure(page);
+   const active=await button.evaluate(el=>document.activeElement===el);
+   const row={theme,index,step,...page.viewportSize(),...state,active};
+   rows.push(row);
+   assert.equal(await button.getAttribute('data-inventory-read'),key);
+   assert.ok(await range.isVisible());
+   assert.equal(await query.inputValue(),'Зелье');
+   assert.equal(await filter.inputValue(),'none');
+   if(!active||!state.visible||width===390&&index===4)await page.screenshot({path:join(output,'reader-'+width+'-'+index+'-'+step+'.png')});
+   if(mode==='reader')assert.ok(active&&state.visible&&state.overflow<=1,JSON.stringify(row));
+  };
+  await check('close');
+  await resize(page,{width,height});await settle(page);
+  await check('rotate');
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  await settle(page);
+  if((await measure(page)).outside){
+   await resize(page,{width:height,height:width});await settle(page);
+   if(mode==='reader')assert.ok(await page.evaluate(()=>scrollY<=1),'manual scroll reset');
+   await resize(page,{width,height});await settle(page);
+  }
+ }
+ return rows;
+}
+
+const reader=mode?.startsWith('reader');
 const filters=mode?.startsWith('filters');
 mkdirSync(output,{recursive:true});
 const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:['--hide-scrollbars'],
@@ -169,14 +223,14 @@ try{
   const base=store.read(),server=createApp(store);
   try{
    await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
-   for(const route of filters?['inventory']:routes){
+   for(const route of filters||reader?['inventory']:routes){
     const page=await browser.newPage({viewport:{width,height},hasTouch:true,forcedColors:theme==='atlas'?'active':'none'});
     try{
      page.setDefaultTimeout(7500);
      const failures=[];
      page.on('pageerror',error=>failures.push(error.message));
      await page.addInitScript(color=>localStorage.setItem('skaz-theme',color),theme);
-     rows.push(...(filters?await inspectFilters(page,profile):await inspect(page,route,profile)));
+     rows.push(...(reader?await inspectReader(page,profile):filters?await inspectFilters(page,profile):await inspect(page,route,profile)));
      assert.deepEqual(failures,[]);
     }finally{await page.close();}
    }
@@ -187,7 +241,9 @@ try{
    store.close();
   }
  }
- if(filters){
+ if(reader){
+  assert.equal(rows.length,profiles.length*6);
+ }else if(filters){
   assert.equal(rows.length,profiles.length*8);
  }else{
   assert.equal(rows.length,profiles.length*18);
