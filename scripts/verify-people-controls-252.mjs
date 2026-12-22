@@ -8,8 +8,8 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe','history-wait','history-wait-observe','history-read','history-read-observe'].includes(mode))){
- throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe|history-wait|history-wait-observe|history-read|history-read-observe]');
+if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe','history-wait','history-wait-observe','history-read','history-read-observe','history-switch'].includes(mode))){
+ throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe|history-wait|history-wait-observe|history-read|history-read-observe|history-switch]');
 }
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture(), exported=source.exportActive(15);
@@ -95,6 +95,55 @@ async function inspectCards(page,profile){
   if(verify)assert.deepEqual(draft,['Лоцман',1,4]);
   await resize(page,width,height);
   await inspect(page,item,'item'+index,'rotated-back',profile);
+ }
+}
+async function inspectCardSwitch(page,profile){
+ const items=page.locator('#campaign-people-results [data-campaign-action=person-open]');
+ const more=page.locator('[data-campaign-action=person-history]');
+ const entries=page.locator('#campaign-card-history-entries details');
+ const heading=page.locator('#campaign-section-heading');
+ for(const older of [false,true]){
+  const firstId=await items.first().getAttribute('data-target');
+  await items.first().press('Enter');
+  await more.waitFor();
+  if(older){
+   await more.press('Enter');
+   await entries.nth(9).waitFor();
+  }
+  let release;
+  const gate=new Promise(done=>{release=done;});
+  const route=url=>url.pathname.endsWith('/history');
+  const matches=r=>route(new URL(r.url()))&&r.url().includes(firstId);
+  await page.route(route,async req=>{
+   await gate;
+   await req.continue();
+  },{times:1});
+  const received=page.waitForRequest(matches),reply=page.waitForResponse(matches);
+  try{
+   await more.press('Enter');
+   const url=new URL((await received).url());
+   assert.equal(url.searchParams.get('beforePosition'),older?'4':null);
+   await page.locator('[data-campaign-action=people-back]').press('Enter');
+   await items.last().press('Enter');
+   await heading.filter({hasText:'Наблюдатель Дельта'}).waitFor();
+   await more.press('Enter');
+   await entries.first().waitFor();
+   await entries.first().locator('summary').press('Enter');
+   await entries.first().locator('p').last().waitFor();
+   await settle(page);
+  }finally{release();}
+  const response=await reply;
+  assert.equal(response.status(),200);
+  assert.equal(await response.finished(),null);
+  await settle(page);
+  assert.equal(await entries.count(),1);
+  assert.equal(await heading.textContent(),'Наблюдатель Дельта');
+  assert.equal(await entries.first().evaluate(el=>el.open),true);
+  assert.match(await entries.first().innerText(),/Наблюдатель Дельта/);
+  assert.doesNotMatch(await page.locator('#campaign-content').innerText(),/Архивариус Альфа|Сверка/);
+  await inspect(page,entries.first().locator('summary'),'switch',older?'older':'initial',profile);
+  await page.locator('[data-campaign-action=people-back]').press('Enter');
+  await items.first().waitFor();
  }
 }
 async function inspectOpenHistory(page,profile){
@@ -473,7 +522,8 @@ async function run(browser,profile){
   await page.goto(origin+'/#campaign');
   await page.locator('#sync-status[data-status=ready]').waitFor();
   await page.locator('.campaign-sections [data-target="people"]').press('Enter');
-  if(mode?.startsWith('history-read'))await inspectOpenHistory(page,profile);
+  if(mode==='history-switch')await inspectCardSwitch(page,profile);
+  else if(mode?.startsWith('history-read'))await inspectOpenHistory(page,profile);
   else if(mode?.startsWith('history-wait'))await inspectWaiting(page,profile);
   else if(mode?.startsWith('history-touch'))await inspectHistoryTouch(page,profile);
   else if(mode?.startsWith('history'))await inspectHistory(page,profile);
