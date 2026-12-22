@@ -76,8 +76,8 @@ test('quick step uses stored quest and snapshot, does not show failed change as 
 });
 
 test('confirmed quest step keeps the live card only for an exact match',async()=>{
- for(const changed of [false,true]){
-  const h=harness({acceptStep:true});
+ for(const acceptStep of [true,false])for(const changed of [false,true]){
+  const h=harness({acceptStep});
   h.view();h.tasks.shift()();
   h.requests[0].resolve({quests:[quest(),quest(1)]});await settle();
   const before=h.region.innerHTML;
