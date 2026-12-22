@@ -212,7 +212,7 @@ async function checkSearch(page,width,font,cards,requests){
    calls++;
    if(calls===1)return route.fulfill({status:503,json:{error:'Временная ошибка'}});
    await gate;
-   if(scenario==='supplies-fail')return route.fulfill({status:503,json:{error:'Временная ошибка'}});
+   if(scenario.endsWith('-fail'))return route.fulfill({status:503,json:{error:'Временная ошибка'}});
    if(scenario==='supplies-empty'){
     const response=await route.fetch();
     const json=await response.json();
@@ -242,7 +242,7 @@ async function checkSearch(page,width,font,cards,requests){
     await response;
     const root=page.locator('#play-content:focus');
     await root.waitFor();
-    if(scenario==='supplies-scroll'){
+    if(scenario.startsWith('supplies-scroll')){
      assert.ok(await page.evaluate(()=>scrollY>0));
      await page.evaluate(()=>window.scrollTo(0,0));
      await settle(page);
@@ -254,7 +254,7 @@ async function checkSearch(page,width,font,cards,requests){
     const previous=await page.locator(':focus').elementHandle();
     release();
     const empty=page.locator('#play-prepare-inventory');
-    const result=scenario==='supplies-fail'?button:scenario==='supplies-empty'?empty:page.locator('[data-play-read="item"]').first();
+    const result=scenario.endsWith('-fail')?button:scenario==='supplies-empty'?empty:page.locator('[data-play-read="item"]').first();
     await result.waitFor();
     await settle(page);
     assert.equal(calls,2);
@@ -263,12 +263,12 @@ async function checkSearch(page,width,font,cards,requests){
      assert.ok(await previous.evaluate(el=>el.id!=='play-content'&&el===document.activeElement));
      return;
     }
-    if(scenario==='supplies-scroll'){
+    if(scenario.startsWith('supplies-scroll')){
      assert.equal(await root.count(),1);
      assert.equal(await page.evaluate(()=>scrollY),0);
      return;
     }
-    if(scenario==='supplies-fail'||scenario==='supplies-empty')return await verify(result,scenario);
+    if(scenario.endsWith('-fail')||scenario==='supplies-empty')return await verify(result,scenario);
     await verify(title,'recovered');
    }finally{release()}
   }
@@ -664,7 +664,7 @@ async function check(page,width,font){
 const standardSizes=[[1512,982,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[390,844,'polar'],[320,568,'coal'],[568,320,'atlas']];
 const compactSizes=[[430,750,'polar'],[430,751,'coal'],[431,750,'atlas'],[412,680,'polar'],[412,681,'coal'],[360,740,'atlas']];
 const scrollSizes=compactSizes.filter(([width,height])=>width<=430&&height>680&&height<=750);
-const extraRetries=['supplies-scroll','supplies-fail','supplies-empty'];
+const extraRetries=['supplies-scroll-fail','supplies-scroll','supplies-fail','supplies-empty'];
 const suppliesRetries=['supplies-retry','supplies-leave',...extraRetries];
 const narrowOnly=[...extraRetries,'casting-scroll','casting-items','casting-items-scroll'].includes(scenario);
 const sizes=narrowOnly?scrollSizes:['casting-wrap','supplies',...suppliesRetries].includes(scenario)?compactSizes:standardSizes;

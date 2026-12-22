@@ -1134,7 +1134,7 @@ const SkazPlay = (()=>{
     revealLoadedCastingFilters(document.activeElement);
    }
    if(status!=='loading'&&status!=='retrying'&&(bookState==='error'||inventoryState==='error')&&
-      focusAnchor&&document.activeElement===focusAnchor){
+      focusAnchor&&document.activeElement===focusAnchor&&(!retryItems||globalThis.scrollY===retryScroll)){
     document.getElementById('play-retry')?.focus({preventScroll:true});
    }
   }));
