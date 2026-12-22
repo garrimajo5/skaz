@@ -1766,13 +1766,17 @@ test('the ability point status follows edits and the same total gates preview',a
  await q.button('Проверить повышение').onclick();
  assert.equal(q.root.ownerDocument.activeElement,get('Телосложение'));
  assert.equal(get('Телосложение').getAttribute('aria-describedby'),points.id+' advancement-choice-problem');
+ const feedback=()=>walk(q.root).find(node=>node.id==='advancement-choice-problem');
+ assert.match(feedback().textContent,/от 0 до 2/);
  assert.equal(quotes.length,1);
  edit('Телосложение','2');
  assert.equal(get('Телосложение').getAttribute('aria-describedby'),points.id);
  await q.button('Проверить повышение').onclick();
  assert.equal(quotes.length,1);
  assert.equal(q.button('Подтвердить повышение'),undefined);
+ assert.match(feedback().textContent,/2 очка или «Учесть вручную»/);
  edit('Телосложение','1');
+ assert.equal(feedback(),undefined);
  assert.equal(points.textContent,'Распределено 2 из 2.');
  await q.button('Проверить повышение').onclick();
  assert.equal(quotes.length,2);

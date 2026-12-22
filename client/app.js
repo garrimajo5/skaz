@@ -3009,6 +3009,11 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const description=resizeFocus&&isOpenAdvancementReading(field)
   ?field.nextElementSibling:null;
  let readingMargin=0;
+ // When the label is too tall, keep the input and as much of its feedback as fits together.
+ if(advancementField&&!showLabel&&field.nextElementSibling?.id==='advancement-choice-problem'){
+  const feedback=field.nextElementSibling.getBoundingClientRect();
+  readingMargin=Math.max(0,Math.min(feedback.bottom-focused.bottom,bottom-top-focused.height-2*clearance));
+ }
  if(description){
   const box=description.getBoundingClientRect();
   const lineHeight=parseFloat(getComputedStyle(description).lineHeight)||0;
