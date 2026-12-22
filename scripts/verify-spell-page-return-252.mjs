@@ -180,7 +180,7 @@ async function checkReturn(page,width,font,requests,results,cards){
  assert.equal(await status.inputValue(),'known');
  assert.deepEqual(requests,['/api/spellbook']);
 }
-async function checkSearch(page,width,font,cards,requests){
+async function checkSearch(page,width,font,cards,requests,toggle){
  await cards.first().waitFor();
  const input=page.locator('#personal-spell-search input[name=q]');
  const initial=page.viewportSize();
@@ -203,6 +203,44 @@ async function checkSearch(page,width,font,cards,requests){
   if(mode!=='observe')assert.ok(info.visible&&info.focus);
  };
  await verify(input,'typing');
+ if(toggle){
+  await page.keyboard.press('Shift+Tab');
+  await verify(summary,'before-close');
+  await page.keyboard.press('Enter');
+  assert.equal(await input.isVisible(),false);
+  await page.setViewportSize(turned);
+  await verify(summary,'closed');
+  assert.ok(await summary.evaluate(el=>el.matches(':focus-visible')&&getComputedStyle(el).outlineStyle==='solid'));
+  if(width===390&&!font)await page.screenshot({path:join(out,'closed-390-0.png')});
+  await page.keyboard.press('Enter');
+  await verify(summary,'reopened');
+  await page.keyboard.press('Tab');
+  await verify(input,'restored-input');
+  await input.evaluate(el=>{
+   const label=el.closest('label').getBoundingClientRect();
+   const bar=document.querySelector('.bottomnav');
+   const limit=bar?.getClientRects().length?bar.getBoundingClientRect().top:innerHeight;
+   if(label.top < -1||label.bottom>limit+1)throw Error('Search label clipped');
+  });
+  assert.equal(await input.inputValue(),'Fl');
+  // Tab may select the full query. Move to its end before continuing.
+  await page.keyboard.press('End');
+  await page.keyboard.type('y');
+  assert.equal(await input.inputValue(),'Fly');
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Space');
+  await settle(page);
+  assert.equal(await input.isVisible(),false);
+  await cards.last().evaluate(el=>el.scrollIntoView({block:'center'}));
+  await settle(page);
+  const leftBehind=()=>summary.evaluate(el=>document.activeElement===el&&el.getBoundingClientRect().bottom<0);
+  assert.ok(await leftBehind(),'fixture needs a scrollable list');
+  await page.setViewportSize(initial);
+  await settle(page);
+  assert.ok(await leftBehind(),'rotation pulled the reader back to the filters');
+  assert.deepEqual(requests,[]);
+  return;
+ }
  await page.setViewportSize(turned);
  await verify(input,'rotated');
  assert.equal(await input.evaluate(el=>el.selectionStart),2);
@@ -322,7 +360,7 @@ async function check(page,width,font){
   const results=page.locator('#personal-spell-results');
   const cards=results.locator('[data-personal-spell]');
   if(scenario==='reset')return await checkReset(page,width,font,cards,requests);
-  if(scenario==='search')return await checkSearch(page,width,font,cards,requests);
+  if(scenario==='search'||scenario==='toggle')return await checkSearch(page,width,font,cards,requests,scenario==='toggle');
   if(scenario)return await checkReturn(page,width,font,requests,results,cards);
   await next.press('Enter');
   assert.equal(await cards.count(),1);

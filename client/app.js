@@ -2918,6 +2918,10 @@ $('#skip-to-content').addEventListener('click',()=>{
 });
 document.addEventListener('toggle',event=>{
  const menu=event.target;
+ if(page==='spells'&&menu.matches?.('.book-filters[open]')){
+  const summary=menu.querySelector('summary');
+  if(summary&&document.activeElement===summary)revealReadingFocus(summary);
+ }
  if(menu.matches?.('.quick-tools[open]')&&menu.querySelector('summary')===document.activeElement){
   revealQuickControl(menu.querySelector('.quick-tools-panel button:not([disabled])'));
  }
@@ -3203,7 +3207,7 @@ function focusSummons(){
  target.focus({preventScroll:true});
  revealReadingFocus(target);
 }
-const bookSearchControls='#personal-spell-search :is(input,select,button)';
+const bookSearchControls=':is(.personal-book .book-filters > summary, #personal-spell-search :is(input,select,button))';
 const questReadingControls='#personal-quest-search :is(input,select,button), #personal-quest-results :is([data-personal-step],summary,[data-personal-edit],h3[tabindex])';
 const campaignReadingControls='#campaign-card-history-entries summary, #campaign-card-history-actions, #campaign-card-history-actions button, [data-campaign-action="reference"]';
 function rememberWorkspaceResizeFocus(event){
