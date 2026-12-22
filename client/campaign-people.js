@@ -639,7 +639,7 @@ const SkazCampaign = (function(){
     const section=kind==='quest'?'К заданиям':'К местам';
     modal(`<section data-fit-dialog-viewport><h2 id="campaign-reference-title">${esc(row.title)}</h2>${row.description?`<p class="session-text">${esc(row.description)}</p>`:''}
       ${kind==='quest'?`<ul>${row.steps.map(step=>`<li>${esc(step.title)} · ${step.done?'выполнен':'открыт'}</li>`).join('')}</ul>`:''}
-      <div class="dialog-actions campaign-dialog-actions"><button id="campaign-reference-back">К кампании</button><button id="campaign-reference-page">${section}</button></div></section>`,{focusReturn:origin,revealFocusOnResize:true});
+      <div class="dialog-actions campaign-dialog-actions"><button id="campaign-reference-back">К кампании</button><button id="campaign-reference-page">${section}</button></div></section>`,{focusReturn:origin,revealFocusOnResize:'when-visible'});
     el('campaign-reference-back').onclick=opener;
     el('campaign-reference-page').onclick=()=>{closeModal();go(path);};
   }
