@@ -2188,7 +2188,7 @@ function revealConsumablesFocus(target){
 function readingFocusGroup(target){
  if(target.id==='campaign-section-heading')return target.closest('#campaign-people-toolbar');
  if(target.id==='campaign-query'||target.matches?.('#personal-quest-search :is(input,select), [data-personal-step]'))return target.closest('label');
- if(target.matches?.('#campaign-card-history-entries summary'))return target.closest('details[open]');
+ if(target.matches?.('#campaign-card-history-entries summary, #personal-quest-results summary'))return target.closest('details[open]');
  if(target.dataset?.campaignAction==='person-open')return target.closest('article');
  if(target.dataset?.campaignEditor!==undefined||target.dataset?.campaignAction==='people-back'||target.dataset?.campaignAction==='reference'){
   return target.closest('.campaign-controls');
@@ -2204,7 +2204,7 @@ function revealReadingFocus(target){
  const rect=group?.getBoundingClientRect();
  const fits=rect&&rect.height+margin*2<=bottom-top;
  const bounds=fits?rect:target.getBoundingClientRect();
- // With a long history entry, leave room for the first lines below the summary.
+ // With a long disclosure, leave room for the first lines below the summary.
  let preview=0;
  if(!fits&&group?.matches?.('details[open]')){
   const style=getComputedStyle(group);
@@ -2880,7 +2880,8 @@ document.addEventListener('toggle',event=>{
  if(menu.matches?.('.quick-tools[open]')&&menu.querySelector('summary')===document.activeElement){
   revealQuickControl(menu.querySelector('.quick-tools-panel button:not([disabled])'));
  }
- if(page==='campaign'&&menu.matches?.('#campaign-card-history-entries details[open]')){
+ if((page==='campaign'&&menu.matches?.('#campaign-card-history-entries details[open]'))||
+    (page==='quests'&&menu.matches?.('#personal-quest-results details[open]'))){
   const summary=menu.querySelector('summary');
   if(summary&&document.activeElement===summary&&workspaceControlVisible(summary))revealReadingFocus(summary);
  }
