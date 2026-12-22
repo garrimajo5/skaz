@@ -50,6 +50,7 @@ try{
     if(width===820&&key==='Enter'&&mode&&process.env.SKAZ_QA_SCREENSHOT)await page.screenshot({path:process.env.SKAZ_QA_SCREENSHOT});
     if(result.overlap||!result.hit||result.focus!=='play-note'||result.top<0||result.bottom>width)failures.push({width,key,...result});
    }
+   await checkNextDraft({page,width,height,trigger,draft,frame,ready});
   }finally{await page.close()}
  }
  if(failures.length)console.log(failures);
@@ -57,4 +58,47 @@ try{
 }finally{
  await browser.close();
  if(fixture.server.listening)await fixture.stop();
+}
+
+// The previous save must not close a new draft or move its caret.
+async function checkNextDraft({page,width,height,trigger,draft,frame,ready}){
+ await page.setViewportSize({width,height});
+ const gate=Promise.withResolvers(),saved=Promise.withResolvers();
+ let sent=0;
+ await page.route('**/api/resources/change',async route=>{
+  const command=route.request().postDataJSON();
+  if(command.resource.kind!=='note')return route.continue();
+  sent++;
+  const response=await route.fetch({maxRedirects:0});
+  saved.resolve(response.status());
+  await gate.promise;
+  await route.fulfill({response});
+ });
+ const first='Тропа '+width;
+ try{
+  await trigger.tap();
+  await draft.fill(first);
+  await page.locator('#quick-note-save').tap();
+  assert.equal(await Promise.race([saved.promise,page.waitForTimeout(4000).then(()=>-1)]),200);
+  await page.locator('[data-play-recent]').getByText(first,{exact:true}).waitFor();
+  await trigger.tap();
+  await draft.waitFor();
+  await page.keyboard.insertText('Второй путь');
+  await page.keyboard.press('Home');
+  await page.keyboard.press('ArrowRight');
+  await page.setViewportSize({width:height,height:width});
+  await frame();
+ }finally{gate.resolve()}
+ await ready();
+ await frame();
+ assert.deepEqual(await draft.evaluate(el=>[document.activeElement===el,el.selectionStart,el.selectionEnd]),[true,1,1]);
+ await page.keyboard.insertText('!');
+ assert.equal(await draft.inputValue(),'В!торой путь');
+ await page.keyboard.press('Escape');
+ await draft.waitFor({state:'hidden'});
+ await frame();
+ assert.ok(await trigger.evaluate(el=>el===document.activeElement));
+ await page.reload();await ready();
+ await page.locator('[data-play-recent]').getByText(first,{exact:true}).waitFor();
+ assert.equal(sent,1);
 }
