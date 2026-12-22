@@ -3099,7 +3099,7 @@ function rememberWorkspaceResizeFocus(event){
   event.target.closest?.('#inventory-page :is(#inventory-query, #inventory-attunement, #inventory-search button, [data-inventory-group])')||
   event.target.closest?.('#skip-to-summons, #play-summons, #main .workspace-actions button[id], .section-retry, #proposal-filter, #proposal-results :is(summary, [data-review-proposal])')||
   event.target.closest?.('#inventory-page .inventory-pages button, :is(#personal-quest-results, #personal-spell-results, #proposal-results) .map-pagination button')||
-  event.target.closest?.('#campaign-section-heading, #catalog-retry, #catalog-book-heading, #catalog-search input[name=q]')||event.target.closest?.(catalogResultSelector);
+  event.target.closest?.('.campaign-sections button, #campaign-section-heading, #catalog-retry, #catalog-book-heading, #catalog-search input[name=q]')||event.target.closest?.(catalogResultSelector);
  const target=resourceControl||castChoice||reading||event.target.closest?.(workspaceNavButtons);
  workspaceResizeFocus=target?{
   target, reading:Boolean(reading), resource:Boolean(resourceControl), cast:Boolean(castChoice), current:target.getAttribute('aria-current')==='page',
