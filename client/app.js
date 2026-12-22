@@ -2704,6 +2704,7 @@ document.addEventListener('click',e=>{
   currentSummonCatalogReturn()?.();
   return;
  }
+ if(b.id==='skip-to-summons'){focusSummons();return;}
  if(b.id==='play-resource-toggle'||b.id==='quick-filter-exhausted'){
   const view=getQuickResourceView();
   if(b.id==='play-resource-toggle')view.collapsed=!view.collapsed;
@@ -3061,13 +3062,19 @@ function rememberPlayControlVisibility(){
  focus.view={width:window.innerWidth,height:window.innerHeight,visible:workspaceControlVisible(anchor)};
 }
 window.addEventListener('scroll',rememberPlayControlVisibility,{passive:true});
+function focusSummons(){
+ const target=$('#play-summons');
+ if(!target||target.disabled||!target.getClientRects().length)return;
+ target.focus({preventScroll:true});
+ revealReadingFocus(target);
+}
 function rememberWorkspaceResizeFocus(event){
  if(deferredCrestReveal&&event.target!==deferredCrestReveal.target)deferredCrestReveal=null;
  const resourceControl=event.target.closest?.(inventoryChargeSelector)||event.target.closest?.(magicTrackerSelector)||
   event.target.closest?.('#play-summon-stat-block, #play-resource-toggle, #quick-filter-exhausted, #rest, #quick-tools-toggle, #quick-resource-list :is(button, .tracker-empty), [data-play-turn-counter]');
  const castChoice=event.target.closest?.('[data-play-cast-select], [data-play-cast-level]');
  const reading=event.target.closest?.(headerControlSelector)||
-  event.target.closest?.('#play-summons, #main .workspace-actions button[id], .section-retry, #proposal-filter, #proposal-results :is(summary, [data-review-proposal])')||
+  event.target.closest?.('#skip-to-summons, #play-summons, #main .workspace-actions button[id], .section-retry, #proposal-filter, #proposal-results :is(summary, [data-review-proposal])')||
   event.target.closest?.('#inventory-page .inventory-pages button, :is(#personal-quest-results, #personal-spell-results, #proposal-results) .map-pagination button')||
   event.target.closest?.('#catalog-retry, #catalog-book-heading, #catalog-search input[name=q]')||event.target.closest?.(catalogResultSelector);
  const target=resourceControl||castChoice||reading||event.target.closest?.(workspaceNavButtons);
@@ -3138,6 +3145,7 @@ function restoreWorkspaceResizeFocus(){
   }
   return;
  }
+ if(target.id==='skip-to-summons'&&focus.view?.visible){focusSummons();return;}
  if(focus.reading)return;
  if(resource){
   if(focus.view?.visible===false){workspaceResizeFocus=null;return;}

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
 import {join,resolve} from 'node:path';
@@ -72,7 +73,7 @@ async function checkTabPath(page,expectedCount){
  assert.equal(path.length,0);
 }
 
-async function checkCommands(browser,width,height,theme,large){
+async function checkCommands(browser,width,height,theme,large,longList=false){
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(7500);
  const settle=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
@@ -94,8 +95,50 @@ async function checkCommands(browser,width,height,theme,large){
   await page.goto(origin+'/#play');
   await page.locator('#sync-status[data-status=ready]').waitFor();
   await page.evaluate(()=>document.fonts.ready);
-  // Fixed fixture: narrow screens place the 16 resource stops before summons.
-  await checkTabPath(page,width<=820?20:4);
+  const skip=page.locator('#skip-to-summons'),summons=page.locator('#play-summons');
+  const compact=width<1000;
+  if(compact){
+   assert.equal(await skip.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+   const rects=()=>page.evaluate(()=>['rest','quick-resource-list','play-summons'].map(id=>{
+    const el=document.getElementById(id),box=el.getBoundingClientRect();
+    return [box.x+scrollX,box.y+scrollY,box.width,box.height];
+   }));
+   await settle();
+   await page.locator('#play-battle-toggle').focus();
+   const layout=await rects();
+   for(let i=0;i<4;i++)await page.keyboard.press('Tab');
+   await visible(skip);
+   assert.deepEqual(await rects(),layout);
+   const ratio=await skip.evaluate(el=>{
+    const lum=color=>color.match(/[\d.]+/g).slice(0,3).reduce((sum,n,i)=>{
+     const v=Number(n)/255;
+     return sum+[0.2126,0.7152,0.0722][i]*(v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);
+    },0);
+    const css=getComputedStyle(el),a=lum(css.color),b=lum(css.backgroundColor);
+    return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);
+   });
+
+   assert.ok(ratio>=4.5);
+   if(width===320&&large)await page.screenshot({path:join(out,'summons-shortcut.png')});
+   await page.keyboard.press('Enter');
+   await visible(summons);
+   assert.equal(await page.locator('dialog[open]').count(),0);
+   await page.keyboard.press('Enter');
+   await page.locator('#dialog[open]').waitFor();
+   await page.keyboard.press('Escape');
+   await visible(summons);
+   await page.locator('#workspace-wallet').focus();
+   await page.keyboard.press('Tab');await visible(skip);
+   await page.setViewportSize({width:height,height:width});
+   await visible(height>=1000?summons:skip);
+   await page.setViewportSize({width,height});await settle();
+  }else assert.equal(await skip.isVisible(),false);
+  // Fixed fixture: the narrow layout adds the shortcut plus 16 resource stops.
+  await checkTabPath(page,compact?(longList?68:21):4);
+  if(longList){
+   assert.equal(await page.locator('#quick-resource-list button:visible').count(),60);
+   return;
+  }
   for(const id of ['play-battle-toggle','play-next-round','play-battle-end','play-summons']){
    const control=page.locator('#'+id);
    await control.evaluate(el=>{el.scrollIntoView({block:'center',behavior:'instant'});el.focus({preventScroll:true});});
@@ -173,6 +216,18 @@ try{
  }
  assert.deepEqual(store.read().context,before.context);
  assert.equal(store.read().revision,before.revision);
+  const initial=store.read();
+  store.saveCharacterSheet({mutationId:randomUUID(),expectedRevision:initial.revision,characterId:initial.context.characterId,
+   sheet:{ruleset:'5e-2014',ancestry:'',className:'Тестовый воин',subclass:'',level:5,
+    counters:Array.from({length:10},(_,i)=>({id:'qa-counter-'+i,name:'Длинное название ресурса '+i,current:5,max:6}))}});
+  const saved=store.read();
+  const longBrowser=await chromium.launch(executablePath?{executablePath}:{channel:'msedge'});
+  try{
+   await checkCommands(longBrowser,390,844,'polar',false,true);
+   await checkCommands(longBrowser,820,1180,'coal',false,true);
+  }finally{await longBrowser.close();}
+  assert.deepEqual(store.read().context,saved.context);
+  assert.equal(store.read().revision,saved.revision);
 }finally{
  if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}
  store.close();

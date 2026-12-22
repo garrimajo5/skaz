@@ -2396,3 +2396,24 @@ body[data-page="play"] .play-layout { display: block; }
     display: inline;
   }
 }
+
+#skip-to-summons { display: none; }
+@media (max-width: 999px), (max-height: 599px), (orientation: portrait) {
+  .play-resources { position: relative; }
+  #skip-to-summons {
+    display: block;
+    position: absolute;
+    inset-block-start: 4px;
+    inset-inline-start: 50%;
+    transform: translateX(-50%);
+    z-index: 3;
+    inline-size: max-content;
+    max-inline-size: calc(100% - 8px);
+    background: var(--raised);
+    color: var(--text);
+  }
+  #skip-to-summons:not(:focus) {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+}
