@@ -1598,11 +1598,14 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDest
   const routeHeading=focusDestination==='private-route'||focusDestination==='heading';
   const target=routeHeading?focusPrivateRouteHeading():focusDestination==='inventory-wallet'?document.getElementById('inventory-wallet'):focusDestination==='preparation'
    ? $$('#main .workspace-actions button:not(:disabled)').find(button=>button.getClientRects().length)
-   : $('#play-actions-title');
+   : castingEntryTarget();
   if(!routeHeading)(target||$('#main')).focus({preventScroll:true});
   if(target){
-   revealAboveWorkspaceDock(target);
-   revealBelowFixedCrest(target);
+   if(target.id==='play-content')revealCastingEntry(target);
+   else{
+    revealAboveWorkspaceDock(target);
+    revealBelowFixedCrest(target);
+   }
   }
  }
  if(p==='campaign'&&!campaignSection)document.getElementById('campaign-title')?.focus({preventScroll:true});
@@ -3183,6 +3186,7 @@ let workspaceResizeFocus=null;
 function workspaceControlVisible(target,{fully=false}={}){
  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
  const box=target.getBoundingClientRect();
+ if(target.id==='play-content')return box.top>=top-1&&box.top<bottom;
  return fully?box.top>=top&&box.bottom<=bottom:box.top<bottom&&box.bottom>top;
 }
 function rememberPlayControlVisibility(){
@@ -3211,13 +3215,35 @@ function focusSummons(){
 
 const questReadingControls='#personal-quest-search :is(input,select,button), #personal-quest-results :is([data-personal-step],summary,[data-personal-edit],h3[tabindex])';
 const campaignReadingControls='#campaign-card-history-entries summary, #campaign-card-history-actions, #campaign-card-history-actions button, [data-campaign-action="reference"]';
-function rememberWorkspaceResizeFocus(event){
+function revealCastingEntry(target){
+ // The spell list can still be loading. Keep focus on the stable region.
+ if(target.id!=='play-content')return revealReadingFocus(target);
+ // The same region can hold focus during a retry. Only track a book handoff here.
+ const rect=target.getBoundingClientRect();
+ const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
+ // Reserve room for the first row even if only the loading text is present.
+ const row=target.querySelector('.play-spell-scopes')?.getBoundingClientRect();
+ const end=row?.bottom??rect.top+64;
+ const shift=rect.top<top+4?Math.floor(rect.top-top-4):Math.max(0,Math.ceil(end-bottom+4));
+ if(shift)window.scrollBy({top:shift,behavior:'instant'});
+ rememberWorkspaceResizeFocus({target},true);
+}
+function castingEntryTarget(){
+ const heading=$('#play-actions-title');
+ // In short portrait the heading is clipped to one pixel for screen readers.
+ if(heading&&heading.getBoundingClientRect().height<=1){
+  return $('#play-content')||heading;
+ }
+ return heading;
+}
+function rememberWorkspaceResizeFocus(event,castingEntry=false){
  if(deferredCrestReveal&&event.target!==deferredCrestReveal.target)deferredCrestReveal=null;
  const resourceControl=event.target.closest?.(inventoryAmountSelector)||event.target.closest?.(magicTrackerSelector)||
   event.target.closest?.('#play-summon-stat-block, #play-resource-toggle, #quick-filter-exhausted, #rest, #quick-tools-toggle, #quick-resource-list :is(button, .tracker-empty), [data-play-turn-counter]');
  const castChoice=event.target.closest?.('[data-play-cast-select], [data-play-cast-level]');
- const reading=event.target.closest?.(headerControlSelector)||event.target.closest?.(inventoryReadSelector)||
+ const reading=(castingEntry&&event.target)||event.target.closest?.(headerControlSelector)||event.target.closest?.(inventoryReadSelector)||
   event.target.closest?.('#inventory-page :is(#inventory-query, #inventory-attunement, #inventory-search button, [data-inventory-group])')||
+  event.target.closest?.('#play-actions-title, .play-spell-scopes button')||
   event.target.closest?.('#skip-to-summons, #play-summons, #main .workspace-actions button[id], .section-retry, #proposal-filter, #proposal-results :is(summary, [data-review-proposal])')||
   event.target.closest?.('#inventory-page .inventory-pages button, :is(#personal-quest-results, #personal-spell-results, #proposal-results) .map-pagination button')||
   event.target.closest?.(campaignReadingControls)||event.target.closest?.(questReadingControls)||event.target.closest?.(bookToolbarControls+', [data-book-empty]')||
@@ -3281,7 +3307,12 @@ function restoreWorkspaceResizeFocus(){
     return;
    }
    if(focus.view?.visible){
-    if(hasCardTitle(target))revealCatalogTitle(target);
+    if(target.id==='play-actions-title'||target.id==='play-content'){
+     const entry=castingEntryTarget();
+     if(entry&&entry!==target)entry.focus({preventScroll:true});
+     if(entry)revealCastingEntry(entry);
+    }
+    else if(hasCardTitle(target))revealCatalogTitle(target);
     else if(target.dataset?.catalogBook!==undefined)revealCatalogBookAfterResize(target);
     else if(focus.reading)revealReadingFocus(target);
     else revealWorkspaceResource(target);

@@ -189,7 +189,7 @@ async function checkSearch(page,width,font,cards,requests){
  if(!await input.isVisible())await summary.press('Enter');
  await summary.press('Tab');
  await page.keyboard.type('Fl');
- const verify=async (control,phase)=>{
+ const verify=async (control,phase,focused=control)=>{
   await settle(page);
   const info=await control.evaluate(el=>{
    const r=el.getBoundingClientRect();
@@ -198,6 +198,7 @@ async function checkSearch(page,width,font,cards,requests){
    const hit=el.contains(document.elementFromPoint(r.left+12,r.top+r.height/2));
    return {visible:hit&&r.top>=-1&&r.bottom<=limit+1,focus:document.activeElement===el,top:r.top,limit};
   });
+  if(focused!==control)info.focus=await focused.evaluate(el=>document.activeElement===el);
   if(!info.visible||!info.focus||width===390&&phase==='rotated')await page.screenshot({path:join(out,[phase,width,font].join('-')+'.png')});
   if(!info.visible||!info.focus)console.log(width,font,phase,info);
   if(mode!=='observe')assert.ok(info.visible&&info.focus);
@@ -226,7 +227,33 @@ async function checkSearch(page,width,font,cards,requests){
   for(let i=0;i<count+1;i++)await page.keyboard.press('Tab');
   await verify(cast,'cast-return');
   await page.keyboard.press('Enter');
-  await page.locator('#play-actions-title:focus').waitFor();
+  const entry=page.locator('#play-actions-title:focus, #play-content:focus');
+  await entry.waitFor();
+  const checkEntry=async phase=>{
+   await settle(page);
+   assert.equal(await entry.count(),1);
+   const target=await entry.getAttribute('id')==='play-content'?page.locator('.play-spell-scopes'):entry;
+   await target.waitFor();
+   await verify(target,phase,entry);
+  };
+  await checkEntry('heading');
+  if(width===320)await page.screenshot({path:join(out,'casting-entry-'+width+'-'+font+'.png')});
+  await page.setViewportSize(turned);
+  await checkEntry('heading-turned');
+  await page.keyboard.press('Tab');
+  const first=page.locator('[data-play-spell-scope]').first();
+  await verify(first,'first-control');
+  await page.setViewportSize(initial);
+  await verify(first,'first-restored');
+  if(width===320||width===390){
+   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+   await settle(page);
+   const reading=()=>first.evaluate(el=>document.activeElement===el&&el.getBoundingClientRect().bottom<0);
+   assert.ok(await reading(),'reader did not pass the filters');
+   await page.setViewportSize(turned);
+   await settle(page);
+   assert.ok(await reading(),'rotation pulled the reader back to the action filters');
+  }
   assert.deepEqual(requests,[]);
   return;
  }
@@ -337,6 +364,36 @@ async function checkReset(page,width,font,cards,requests){
  assert.equal(await cards.count(),12);
  assert.deepEqual(requests,[]);
 }
+async function checkCastingLoad(page,requests){
+ let release;
+ const pending=new Promise(resolve=>{release=resolve});
+ await page.route('**/api/workspace',async route=>{
+  const response=await route.fetch();
+  const json=await response.json();
+  delete json.spellbook;
+  await route.fulfill({response,json});
+ });
+ await page.goto(origin+'/#spells');
+ await page.locator('[data-personal-spell]').first().waitFor();
+ await page.route('**/api/spellbook',async route=>{
+  await pending;
+  await route.continue();
+ });
+ const reading=page.waitForRequest('**/api/spellbook',{timeout:5000});
+ await page.locator('.book-cast-link').press('Enter');
+ await reading;
+ try{
+  await page.locator('#play-actions-title:focus, #play-content:focus').waitFor();
+  await page.keyboard.press('Shift+Tab');
+  const previous=await page.locator(':focus').elementHandle();
+  assert.ok(await previous.evaluate(el=>!el.matches('#play-actions-title,#play-content,body')));
+  release();
+  await page.locator('.play-spell-scopes').waitFor();
+  await settle(page);
+  assert.ok(await previous.evaluate(el=>document.activeElement===el),'late book response moved focus');
+  assert.deepEqual(requests,[]);
+ }finally{release()}
+}
 async function checkRetry(page,width,font,requests){
  // Use the supported workspace response without an embedded spellbook.
  let calls=0,release;
@@ -381,6 +438,7 @@ async function check(page,width,font){
  try{
   await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
   page.on('request',req=>{if(req.method()==='POST')requests.push(new URL(req.url()).pathname)});
+  if(scenario==='casting-load')return await checkCastingLoad(page,requests);
   if(scenario==='retry')return await checkRetry(page,width,font,requests);
   await page.goto(origin+'/#spells');
   const next=page.locator('#personal-spell-next:enabled');
