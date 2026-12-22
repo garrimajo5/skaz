@@ -4,14 +4,14 @@ import vm from 'node:vm';
 import { readFile } from 'node:fs/promises';
 const ui = await readFile(new URL('../client/ui.js', import.meta.url), 'utf8');
 const source = await readFile(new URL('../client/quests.js', import.meta.url), 'utf8');
-function harness() {
+function harness({acceptStep=false}={}) {
   let shared = true; let key = 'first', editable = true, inFlight = false, conflict = false; const handlers = {}, tasks = [], requests = [], edits = [], toggles = [], messages = [];
   const region = { querySelector: () => null, innerHTML: '', setAttribute() {}, focus() {} };
   const context = vm.createContext({ queueMicrotask: fn => tasks.push(fn), toast: msg => messages.push(msg), document: { addEventListener: (name,fn) => handlers[name] = fn, getElementById(id) {
     if (!['quests-next','quests-prev'].includes(id)) return region;
     const match = region.innerHTML.match(new RegExp('id="'+id+'" ([^>]*)>'));
     return match ? { id, disabled: match[1].includes('disabled'), focus() { context.document.activeElement = this; } } : null;
-  }, querySelector: () => region }, SkazStorage: { access: () => ({shared}), can: () => shared&&editable, resourceConflictInContext: () => conflict, resourceWriteInFlight: () => inFlight, snapshotKey: () => key, contextKey: () => key.split(':')[0], editable: () => editable, questsData: () => new Promise((resolve,reject) => requests.push({ resolve,reject })), editQuest: p => edits.push(p), setQuestStep: (...args) => { toggles.push(args); editable = false; return Promise.reject(new Error('offline')); } } });
+  }, querySelector: () => region }, SkazStorage: { access: () => ({shared}), can: () => shared&&editable, resourceConflictInContext: () => conflict, resourceWriteInFlight: () => inFlight, snapshotKey: () => key, contextKey: () => key.split(':')[0], editable: () => editable, questsData: () => new Promise((resolve,reject) => requests.push({ resolve,reject })), editQuest: p => edits.push(p), setQuestStep: (...args) => { toggles.push(args); if(acceptStep)return Promise.resolve(); editable = false; return Promise.reject(new Error('offline')); } } });
   vm.runInContext(ui, context);
   vm.runInContext(source, context);
   return { active: () => context.document.activeElement, region, tasks, requests, edits, toggles, messages, view: () => vm.runInContext('SkazQuests.view()',context), setKey: value => key = value, setShared: value => shared = value, inFlight: value => inFlight = value, setConflict: value => conflict = value,
@@ -73,6 +73,41 @@ test('quick step uses stored quest and snapshot, does not show failed change as 
   await h.change(input);
   assert.equal(input.checked, false);
   assert.equal(h.toggles.length, 1);
+});
+
+test('confirmed quest step keeps the live card only for an exact match',async()=>{
+ for(const changed of [false,true]){
+  const h=harness({acceptStep:true});
+  h.view();h.tasks.shift()();
+  h.requests[0].resolve({quests:[quest(),quest(1)]});await settle();
+  const before=h.region.innerHTML;
+  const count={textContent:'0/1 этапов'};
+  const attrs=new Map();
+  const input={
+   dataset:{personalStep:'step-0',personalQuest:'quest-0'},checked:true,isConnected:true,
+   getAttribute:key=>attrs.get(key),setAttribute:(key,value)=>attrs.set(key,value),removeAttribute:key=>attrs.delete(key),
+   closest:()=>({querySelector:()=>count})
+  };
+  await h.change(input);
+  assert.equal(input.checked,false);
+  h.setKey('first:updated');
+  assert.equal(h.update(true),true);
+  const updated=quest();updated.steps[0].done=true;
+  const other=quest(1);
+  if(changed)other.title='Обновлено в игре';
+  h.requests[1].resolve({quests:[updated,other]});await settle();
+  if(changed){
+   assert.match(h.region.innerHTML,/Обновлено в игре/);
+   assert.match(h.region.innerHTML,/1\/1 этапов/);
+  }else{
+   assert.equal(h.region.innerHTML,before);
+   assert.equal(count.textContent,'1/1 этапов');
+   assert.equal(input.checked,true);
+   assert.equal(attrs.has('aria-disabled'),false);
+   h.search('Задание 0','all');
+   assert.match(h.region.innerHTML,/1\/1 этапов/);
+  }
+ }
 });
 
 test('quest screen offers retry and creation for an empty campaign', async () => {

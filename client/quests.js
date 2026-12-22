@@ -19,6 +19,9 @@ const SkazQuests = (() => {
   function stepRow(quest,step) {
     return `<label class="quest-check"><input type="checkbox" data-personal-step="${escape(step.id)}" data-personal-quest="${escape(quest.id)}" ${step.done ? 'checked' : ''} ${(SkazStorage.can?.('shared')??SkazStorage.editable()) ? '' : 'disabled'}><span>${escape(step.title)}</span></label>`;
   }
+  function stepCount(quest) {
+    return quest.steps.filter(step => step.done).length+'/'+quest.steps.length+' этапов';
+  }
   function description(text) {
     if(!text)return '';
     if(text.length<=300)return '<p class="session-text">'+escape(text)+'</p>';
@@ -34,7 +37,7 @@ const SkazQuests = (() => {
       const first=SkazStorage.access?.()?.shared===false?'':`<button type="button" class="primary section-first-action" id="create-personal-quest-empty" data-section-focus-return="create-personal-quest" ${writable?'':'disabled'}>Создать первое задание</button>`;
       return `<div class="panel"><h3>Первая нить приключения</h3><p>Добавь обещание, зацепку или личную цель. Здесь будут только твои записи.</p>${first}</div>`;
     }
-    return `<div class="personal-quest-grid">${slice.map(q => `<article class="panel personal-quest-card"><div class="quest-card-top"><span class="tag">${labels[q.status]}</span><span>${q.steps.filter(s => s.done).length}/${q.steps.length} этапов</span></div><h3>${escape(q.title)}</h3>${description(q.description)}<div class="personal-quest-steps">${q.steps.slice(0,3).map(step => stepRow(q,step)).join('')}${q.steps.length > 3 ? `<details><summary>Ещё ${q.steps.length-3} этапов</summary>${q.steps.slice(3).map(step => stepRow(q,step)).join('')}</details>` : ''}</div>${q.importedFrom ? '<p class="quest-origin">Перенесено из другой игры</p>' : ''}<button data-personal-edit="${escape(q.id)}">Изменить задание</button></article>`).join('')}</div><div class="map-pagination"><button id="quests-prev" ${offset === 0 ? 'disabled' : ''}>Назад</button><span>${offset+1}–${Math.min(offset+limit,matches.length)} из ${matches.length}</span><button id="quests-next" ${offset+limit >= matches.length ? 'disabled' : ''}>Дальше</button></div>`;
+    return `<div class="personal-quest-grid">${slice.map(q => `<article class="panel personal-quest-card"><div class="quest-card-top"><span class="tag">${labels[q.status]}</span><span data-quest-count>${stepCount(q)}</span></div><h3>${escape(q.title)}</h3>${description(q.description)}<div class="personal-quest-steps">${q.steps.slice(0,3).map(step => stepRow(q,step)).join('')}${q.steps.length > 3 ? `<details><summary>Ещё ${q.steps.length-3} этапов</summary>${q.steps.slice(3).map(step => stepRow(q,step)).join('')}</details>` : ''}</div>${q.importedFrom ? '<p class="quest-origin">Перенесено из другой игры</p>' : ''}<button data-personal-edit="${escape(q.id)}">Изменить задание</button></article>`).join('')}</div><div class="map-pagination"><button id="quests-prev" ${offset === 0 ? 'disabled' : ''}>Назад</button><span>${offset+1}–${Math.min(offset+limit,matches.length)} из ${matches.length}</span><button id="quests-next" ${offset+limit >= matches.length ? 'disabled' : ''}>Дальше</button></div>`;
   }
   function refresh() {
     if (key !== SkazStorage.snapshotKey()) return;
@@ -54,6 +57,22 @@ const SkazQuests = (() => {
     if (settled && !(status === 'ready' && SkazStorage.resourceConflictInContext?.())) void load(status === 'ready');
     return true;
   }
+  function applyConfirmedStep(quests) {
+    if (!focusStep) return false;
+    const {input,quest,step,done} = focusStep;
+    const count = input.closest('.personal-quest-card')?.querySelector('[data-quest-count]');
+    if (!count || !input.isConnected) return false;
+    // Keep the live card only if the server confirmed exactly this checkbox change.
+    const index = data.findIndex(item => item.id === quest);
+    if (index < 0 || !data[index].steps.some(row => row.id === step && row.done !== done)) return false;
+    const expected = data.slice();
+    expected[index] = {...data[index], steps:data[index].steps.map(row => row.id === step ? {...row,done} : row)};
+    if (JSON.stringify(expected) !== JSON.stringify(quests)) return false;
+    data = quests;
+    input.checked = done;
+    count.textContent = stepCount(data[index]);
+    return true;
+  }
   async function load(keepResults = false) {
     const requestId = ++serial, requestedKey = SkazStorage.snapshotKey();
     const isCurrent = () => requestId === serial && requestedKey === SkazStorage.snapshotKey() &&
@@ -62,7 +81,7 @@ const SkazQuests = (() => {
     try {
       const result = await SkazStorage.questsData();
       if (!isCurrent()) return;
-      if (keepResults && JSON.stringify(data) === JSON.stringify(result.quests)) {
+      if (keepResults && (applyConfirmedStep(result.quests) || JSON.stringify(data) === JSON.stringify(result.quests))) {
         focusStep?.input.removeAttribute('aria-disabled');
         focusStep = null;
         return;
@@ -113,7 +132,7 @@ const SkazQuests = (() => {
     const done = input.checked;
     input.checked = step.done;
     if (focusStep || input.getAttribute('aria-disabled') === 'true') return;
-    const request = { quest: quest.id, step: step.id, input, snapshot:key };
+    const request = { quest: quest.id, step: step.id, input, done, snapshot:key };
     focusStep = request;
     input.setAttribute('aria-disabled','true');
     try { await SkazStorage.setQuestStep(quest, step.id, done, key); }
