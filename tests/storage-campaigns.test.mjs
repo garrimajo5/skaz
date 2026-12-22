@@ -53,6 +53,7 @@ function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, wi
   vm.runInContext(uiSource,context);vm.runInContext(advancementSource,context);vm.runInContext(source, context);
   return { api: vm.runInContext('SkazStorage', context), document:context.document, setRender:callback=>{context.render=callback;}, get, messages, messageOptions, undoActions, archiveCalls, references, downloads, dialog:()=>dialog, cancelDialog:()=>cancelDialog?.(), enablePlay:()=>{context.SkazPlay={};}, setPage:value=>{context.page=value;}, setRouteVersion:value=>{context.routeVersion=value;}, pageHtml:()=>get('inventory-page').innerHTML,
     click: (id,dataset={},disabled=false) => handlers.click({ target: { closest: () => ({ id,dataset,disabled,focus(){} }) } }),
+    onNoticeLayout:callback=>{context.scheduleWorkspaceNotice=callback;},
     installArt:(art,cards)=>{context.SkazArt=art;context.SkazPersonalArtCards=cards;},
     installPlayPresentation:()=>vm.runInContext(playPresentationSource,context),
     editSheet:options=>vm.runInContext('SkazCharacterSheet',context).edit(options),
@@ -65,6 +66,24 @@ function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, wi
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const payload = (revision, campaignId = 'first') => ({ schemaVersion: 1, revision, state: seed, context: { campaignId, characterId: campaignId + '-hero', sessionId: campaignId + '-session' } });
 const response = data => ({ ok: true, json: async () => data });
+test('book confirmation follows changes of the crest without repositioning unrelated notices',async()=>{
+ const h=harness(memory(),memory(),()=>response(payload(0)));
+ await h.api.boot();
+ const states=[];
+ const crest=h.get('sync-status');
+ h.onNoticeLayout(()=>states.push(crest.dataset.state));
+ h.get('toast').dataset.bookSaved='true';
+ crest.dataset.state='busy';
+ h.api.paint();
+ assert.deepEqual(states,['ready']);
+ h.api.paint();
+ assert.deepEqual(states,['ready']);
+ h.get('toast').dataset.bookSaved='false';
+ crest.dataset.state='problem';
+ h.api.paint();
+ assert.deepEqual(states,['ready']);
+});
+
 test('save indicator is actionable only when the current game history can open', async () => {
  const workspace=Promise.withResolvers();
  let reads=0;
