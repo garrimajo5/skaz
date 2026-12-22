@@ -4,8 +4,9 @@ import {randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
-const large=process.argv[3]==='--large-type';
-if(!process.argv[2]||process.argv[3]&&!large)throw Error('Usage: node scripts/verify-bound-slot-marks-252.mjs PLAYWRIGHT_PACKAGE [--large-type]');
+const options=process.argv.slice(3);
+const large=options.includes('--large-type'),last=options.includes('--last-slot');
+if(!process.argv[2]||options.some(option=>!['--large-type','--last-slot'].includes(option)))throw Error('Usage: node scripts/verify-bound-slot-marks-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--last-slot]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const flags={classAdvancement:true,multiclassRead:true,multiclassWrites:true};
 const store=openStore(':memory:',flags);
@@ -16,8 +17,8 @@ const server=createApp(store,{...flags,individualWrites:true,publicOrigin,sessio
 const origin='http://127.0.0.1:4337';
 const command=fields=>({mutationId:randomUUID(),expectedRevision:store.read().revision,...fields});
 const counters=[
- {id:'shared-second',name:'Общие 2',current:2,max:3},
- {id:'pact-second',name:'Договор 2',current:2,max:2},
+ {id:'shared-second',name:'Общие 2',current:last?1:2,max:3},
+ {id:'pact-second',name:'Договор 2',current:last?1:2,max:2},
  {id:'other-feature',name:'Аркан',current:1,max:2}
 ];
 const classes=['wizard','warlock'].map(classId=>({classId,level:3}));
@@ -49,11 +50,24 @@ try{
     const check=async(tab,counts)=>{
      await page.goto(origin+'/#'+tab);await ready();
      const root=page.locator(tab==='play'?'#quick-resource-list':'.magic-resources');
-     await root.locator('.tracker-mark').first().waitFor();
+     await root.locator('.tracker-mark').first().waitFor({state:'attached'});
+     if(tab==='play'&&counts[0]===0){
+      const filter=page.locator('#quick-filter-exhausted');
+      const shared=root.locator('[data-counter-id="shared-second"]').first();
+      assert.ok(await root.locator('[data-counter-id="pact-second"]').first().isVisible());
+      const wideAfterRotation=height===1180&&width===820;
+      assert.equal(await filter.isVisible(),wideAfterRotation,'empty group filter after rotation');
+      if(wideAfterRotation){
+       assert.equal(await shared.isVisible(),false);
+       await filter.tap();
+       assert.equal(await filter.getAttribute('aria-pressed'),'true');
+      }
+     }
      const colors=[];
      for(const [i,c] of counters.entries()){
       const marks=root.locator('[data-counter-id="'+c.id+'"] .tracker-mark');
       if(i===2&&tab==='spells'){assert.equal(await marks.count(),0);continue}
+      await marks.first().waitFor();
       const states=await marks.evaluateAll(nodes=>nodes.map(el=>{
        const style=getComputedStyle(el);
        return {circle:style.borderRadius==='50%',filled:style.backgroundColor===style.borderTopColor,color:style.borderTopColor};
@@ -87,7 +101,7 @@ try{
     const after=view.read();
     assert.equal(after.revision,before.revision+4);
     assert.deepEqual(after.characterSheet.counters,before.characterSheet.counters);
-    console.log(width,height,theme,'OK');
+    console.log(width,height,theme,last?'last':'regular','OK');
    }finally{await page.close()}
   }
  }finally{await browser.close()}
