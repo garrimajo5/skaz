@@ -4,8 +4,9 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
 
-if(!process.argv[2])throw Error('Usage: node scripts/verify-journal-return-252.mjs PLAYWRIGHT_PACKAGE_JSON');
+if(!process.argv[2])throw Error('Usage: node scripts/verify-journal-return-252.mjs PLAYWRIGHT_PACKAGE_JSON [--note]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
+const directNote=process.argv[3]==='--note';
 const origin='http://127.0.0.1:4337';
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 const profiles=[[390,844,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[320,568,'coal'],[1512,982,'polar'],[568,320,'atlas']];
@@ -28,7 +29,7 @@ async function verify(browser,width,height,theme){
    const p=await control.evaluate(el=>{
     const rect=el.getBoundingClientRect();
     const nav=document.querySelector('.bottomnav');
-    const limit=nav?.getClientRects().length?nav.getBoundingClientRect().top:innerHeight;
+    const limit=!el.closest('dialog')&&nav?.getClientRects().length?nav.getBoundingClientRect().top:visualViewport.height;
     return {focused:el===document.activeElement,active:document.activeElement?.id||document.activeElement?.tagName,
      top:rect.top,bottom:rect.bottom,limit,hit:el.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2))};
    });
@@ -43,6 +44,12 @@ async function verify(browser,width,height,theme){
   const text='Смотритель нашёл следы у западных ворот';
   const heading='Следы у ворот';
   const rotate=async(w,h)=>{await page.setViewportSize({width:w,height:h});await settle(page)};
+  if(directNote){
+   await verifyNote(page,store,before,width,height,theme,rotate,visible);
+   assert.deepEqual(failures,[]);
+   console.log('note',width,height,theme,'OK');
+   return;
+  }
   await create.press('Enter');
   await source.fill(text);
   await page.locator('#proposal-speaker').fill('Смотритель');
@@ -108,6 +115,67 @@ async function verify(browser,width,height,theme){
  }finally{
   await page.close();
   server.closeAllConnections();server.close();store.close();
+ }
+}
+
+async function verifyNote(page,store,before,width,height,theme,rotate,visible){
+ const keyboard=async open=>{
+  await page.evaluate(value=>{
+   if(value)Object.defineProperty(visualViewport,'height',{configurable:true,value:180});
+   else delete visualViewport.height;
+   visualViewport.dispatchEvent(new Event('resize'));
+  },open);
+  await settle(page);
+ };
+ const note=page.locator('#add-note');
+ const field=page.locator('#note-body');
+ const save=page.locator('#save-note');
+ const reminder='Сверить список припасов перед дорогой';
+ for(const commit of [false,true]){
+  await rotate(width,height);
+  if(commit)await note.tap();
+  else await note.press('Enter');
+  await field.fill(reminder);
+  await page.keyboard.press('Control+Home');
+  await page.keyboard.press('ArrowRight');
+  await rotate(height,width);
+  await visible(field,'note-field');
+  assert.deepEqual(await field.evaluate(el=>[document.activeElement===el,el.selectionStart,el.value]),[true,1,reminder]);
+  await keyboard(true);
+  await visible(field,'keyboard-field');
+  await page.keyboard.press('Tab');
+  await visible(save,'keyboard-save');
+  await keyboard(false);
+  await rotate(width,height);
+  await visible(save,'save-note');
+  await rotate(height,width);
+  await visible(save,'rotated-save');
+  if(commit)await page.keyboard.press('Enter');
+  else await page.keyboard.press('Escape');
+  await field.waitFor({state:'hidden'});
+  await page.locator('#sync-status[data-state=ready]').waitFor({state:'attached'});
+  await visible(note,commit?'saved-note':'cancel-note');
+  const updated=store.read();
+  assert.equal(updated.revision,before.revision+Number(commit));
+  if(commit){
+   assert.equal(updated.state.notes.at(-1).text,reminder);
+   assert.deepEqual(updated.state.notes.slice(0,-1),before.state.notes);
+  }else assert.deepEqual(updated.state.notes,before.state.notes);
+  for(const name of ['hp','slots','journal'])assert.deepEqual(updated.state[name],before.state[name]);
+  if(commit){
+   const undo=page.locator('#toast.show #undo');
+   await undo.waitFor();
+   assert.equal(await page.locator('#toast').getAttribute('data-position'),'top');
+   if(theme==='atlas'){
+    await undo.focus();
+    await page.keyboard.press('Enter');
+   }else await undo.tap();
+   await page.waitForFunction(()=>document.querySelector('#toast.show')?.textContent.startsWith('Отмена:'));
+   await visible(note,'undo-note');
+   const restored=store.read();
+   assert.equal(restored.revision,before.revision+2);
+   for(const name of ['notes','hp','slots','journal'])assert.deepEqual(restored.state[name],before.state[name]);
+  }
  }
 }
 
@@ -190,7 +258,7 @@ for(const size of [24,0]){
  const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:['--hide-scrollbars'],args:size?['--blink-settings=minimumFontSize=24']:[]});
  try{
   for(const profile of profiles)await verify(browser,...profile);
-  for(const profile of profiles.slice(0,3))await retryPersonal(browser,...profile);
+  if(!directNote)for(const profile of profiles.slice(0,3))await retryPersonal(browser,...profile);
  }
  finally{await browser.close();}
 }
