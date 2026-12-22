@@ -10,6 +10,14 @@ const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const profiles=[[1512,982,'polar'],[1180,820,'atlas'],[820,1180,'coal'],[390,844,'polar'],[320,568,'coal'],[568,320,'atlas']];
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+// The viewport can change before the workspace handles the resize event.
+async function resize(page,size){
+ await page.evaluate(()=>{
+  window.campaignResized=new Promise(done=>window.addEventListener('resize',()=>done(true),{once:true}));
+ });
+ await page.setViewportSize(size);
+ await page.waitForFunction(()=>window.campaignResized);
+}
 const fixture=createQuickAccessFixture({campaignPeople:true});
 mkdirSync(out,{recursive:true});
 const rows=[];
@@ -49,15 +57,15 @@ try{
       await nav.locator('[data-target='+key+'][aria-current=page]').waitFor();
       await page.locator('#campaign-section-heading:focus').waitFor();
       await check(page,{width,height,theme,font,key,phase:'open'});
-      await page.setViewportSize({width:height,height:width});
+      await resize(page,{width:height,height:width});
       await check(page,{width,height,theme,font,key,phase:'rotate'});
-      await page.setViewportSize({width,height});await settle(page);
+      await resize(page,{width,height});await settle(page);
       if(key==='people'&&width===320&&font===24){
        await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await settle(page);
        assert.ok(await page.locator('#campaign-section-heading').evaluate(el=>el.getBoundingClientRect().top>document.querySelector('.bottomnav').getBoundingClientRect().top));
-       await page.setViewportSize({width:height,height:width});await settle(page);
+       await resize(page,{width:height,height:width});await settle(page);
        if(!mode)assert.ok(await page.evaluate(()=>scrollY<=1),'preserve manual scroll');
-       await page.setViewportSize({width,height});await settle(page);
+       await resize(page,{width,height});await settle(page);
       }
      }
     }finally{await page.close();}
