@@ -1,0 +1,97 @@
+import {openStore} from '../server/store.mjs';
+import {createApp} from '../server/app.mjs';
+import {randomUUID} from 'node:crypto';
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+import assert from 'node:assert/strict';
+const large=process.argv[3]==='--large-type';
+if(!process.argv[2]||process.argv[3]&&!large)throw Error('Usage: node scripts/verify-bound-slot-marks-252.mjs PLAYWRIGHT_PACKAGE [--large-type]');
+const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
+const flags={classAdvancement:true,multiclassRead:true,multiclassWrites:true};
+const store=openStore(':memory:',flags);
+const userId='qa-markers-owner';
+const publicOrigin='https://fixture.invalid';
+const sessions={authenticate:()=>userId,check:()=>userId,login(){throw Error('No login on fixture')},logout(){}};
+const server=createApp(store,{...flags,individualWrites:true,publicOrigin,sessions});
+const origin='http://127.0.0.1:4337';
+const command=fields=>({mutationId:randomUUID(),expectedRevision:store.read().revision,...fields});
+const counters=[
+ {id:'shared-second',name:'Общие 2',current:2,max:3},
+ {id:'pact-second',name:'Договор 2',current:2,max:2},
+ {id:'other-feature',name:'Аркан',current:1,max:2}
+];
+const classes=['wizard','warlock'].map(classId=>({classId,level:3}));
+const slotBindings=['shared','pact'].map(pool=>({pool,circle:2,counterId:pool+'-second'}));
+try{
+ store.catalog.installBundled({version:store.catalog.previewBundled().version});
+ const {characterId}=store.read().context;
+ store.saveCharacterSheet(command({characterId,sheet:{ruleset:'5e-2014',ancestry:'',className:'Волшебник 3 / Колдун 3',subclass:'',level:6,counters}}));
+ store.access.apply({action:'bootstrap-owner',userId,displayName:'Тестовый владелец',campaignId:store.read().context.campaignId,characterId});
+ const view=store.forUser(userId,'qa-markers',{write:true});
+ const update=fields=>({version:1,characterId,mutationId:randomUUID(),expectedRevision:view.read().revision,...fields});
+ view.confirmMulticlass(update({classes,firstClassId:'wizard'}));
+ for(const binding of slotBindings)view.bindMulticlassSlot(update(binding));
+ await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
+ const browser=await chromium.launch({channel:'msedge',args:large?['--blink-settings=minimumFontSize=24']:[]});
+ try{
+  for(const [width,height,theme] of [[820,1180,'coal'],[1180,820,'atlas'],[390,844,'polar']]){
+   const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+   page.setDefaultTimeout(6000);
+   try{
+    await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+    await page.route(origin+'/api/**',async route=>{
+     const request=route.request(),headers=request.headers();
+     if(request.method()!=='POST'||headers.origin!==origin)return route.continue();
+     const response=await route.fetch({headers:{...headers,origin:publicOrigin},maxRedirects:0});
+     await route.fulfill({response});
+    });
+    const ready=()=>page.locator('#sync-status[data-status=ready]').waitFor();
+    const check=async(tab,counts)=>{
+     await page.goto(origin+'/#'+tab);await ready();
+     const root=page.locator(tab==='play'?'#quick-resource-list':'.magic-resources');
+     await root.locator('.tracker-mark').first().waitFor();
+     const colors=[];
+     for(const [i,c] of counters.entries()){
+      const marks=root.locator('[data-counter-id="'+c.id+'"] .tracker-mark');
+      if(i===2&&tab==='spells'){assert.equal(await marks.count(),0);continue}
+      const states=await marks.evaluateAll(nodes=>nodes.map(el=>{
+       const style=getComputedStyle(el);
+       return {circle:style.borderRadius==='50%',filled:style.backgroundColor===style.borderTopColor,color:style.borderTopColor};
+      }));
+      assert.equal(states.length,c.max);
+      assert.equal(states.filter(s=>s.filled).length,counts[i],tab+' '+c.id+' visible fill');
+      assert.ok(states.every(s=>s.circle===(i<2)&&s.color!=='rgba(0, 0, 0, 0)'));
+      if(i<2)colors.push(states[0].color);
+     }
+     return colors;
+    };
+    const before=view.read(),full=counters.map(c=>c.current);
+    const colors=await check('play',full);
+    await page.emulateMedia({forcedColors:'active'});
+    await check('spells',full);
+    for(const [index,binding] of slotBindings.entries()){
+     const from=index?'play':'spells',to=index?'spells':'play';
+     await check(from,full);
+     const target=page.locator('[data-counter-id="'+binding.counterId+'"][data-counter-delta="-1"]').first();
+     await target.tap();await ready();
+     const spent=full.map((n,i)=>n-Number(i===index));
+     assert.deepEqual(view.read().characterSheet.counters.map(c=>c.current),spent);
+     await page.setViewportSize({width:height,height:width});
+     await check(to,spent);
+     await page.locator('#toast.show #undo').tap();await ready();
+     await page.setViewportSize({width,height});
+     await check(from,full);
+    }
+    await page.emulateMedia({forcedColors:'none'});
+    assert.deepEqual(await check('spells',full),colors);
+    const after=view.read();
+    assert.equal(after.revision,before.revision+4);
+    assert.deepEqual(after.characterSheet.counters,before.characterSheet.counters);
+    console.log(width,height,theme,'OK');
+   }finally{await page.close()}
+  }
+ }finally{await browser.close()}
+}finally{
+ if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}
+ store.close();
+}
