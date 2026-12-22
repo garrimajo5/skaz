@@ -251,6 +251,7 @@ async function inspectQuantity(page,[width,height,theme],store){
     }finally{clearTimeout(timeout);}
     assert.equal(amount(original.catalogId),expected);
     assert.equal(await control.getAttribute('aria-disabled'),'true');
+    assert.ok(await control.evaluate(el=>el===document.activeElement),'repeat Enter must reach the pending button');
     await page.keyboard.press('Enter');
     await resize(page,delta===1?{width:height,height:width}:{width,height});
     await settle(page);
