@@ -36,7 +36,9 @@ try{
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
  const browser=await chromium.launch({channel:'msedge',args:large?['--blink-settings=minimumFontSize=24']:[]});
  try{
-  for(const [width,height,theme] of [[820,1180,'coal'],[1180,820,'atlas'],[390,844,'polar']]){
+  const profiles=[[820,1180,'coal'],[1180,820,'atlas'],[390,844,'polar']];
+  if(lateMenu)profiles.push([320,568,'coal'],[568,320,'atlas'],[844,390,'polar']);
+  for(const [width,height,theme] of profiles){
    const page=await browser.newPage({viewport:{width,height},hasTouch:true});
    page.setDefaultTimeout(6000);
    try{
@@ -46,7 +48,7 @@ try{
      const request=route.request(),headers=request.headers();
      if(request.method()!=='POST'||headers.origin!==origin)return route.continue();
      const response=await route.fetch({headers:{...headers,origin:publicOrigin},maxRedirects:0});
-     if(pending){
+     if(pending&&request.url()===origin+'/api/resources/change'&&request.postDataJSON().resource?.counterId===pending.counterId){
       const gate=pending;
       pending=null;
       gate.saved.resolve(response.status());
@@ -95,8 +97,9 @@ try{
      const from=lateMenu||index?'play':'spells',to=from==='play'?'spells':'play';
      await check(from,full);
      const target=page.locator('[data-counter-id="'+binding.counterId+'"][data-counter-delta="-1"]').first();
+     const spent=full.map((n,i)=>n-Number(i===index));
      if(lateMenu){
-      const gate={saved:Promise.withResolvers(),release:Promise.withResolvers()};
+      const gate={counterId:binding.counterId,saved:Promise.withResolvers(),release:Promise.withResolvers()};
       pending=gate;
       const note=page.locator('.quick-tools[open] #quick-note');
       const draft=page.locator('#quick-note-body');
@@ -108,6 +111,8 @@ try{
         const r=el.getBoundingClientRect();
         return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
        }),'menu center unobstructed');
+       const rect=await note.boundingBox();
+       assert.ok(rect.y>=0&&rect.y+rect.height<=page.viewportSize().height,JSON.stringify({rect,width,height,index}));
       };
       let timer;
       try{
@@ -116,6 +121,9 @@ try{
         timer=setTimeout(()=>reject(Error('missing slot response')),4000);
        })]);
        assert.equal(status,200);
+       const saved=view.read();
+       assert.equal(saved.revision,before.revision+index*2+1);
+       assert.deepEqual(saved.characterSheet.counters.map(c=>c.current),spent);
        await page.locator('#quick-tools-toggle').tap();
        for(let step=0;step<8&&!await note.evaluate(el=>document.activeElement===el);step++)await page.keyboard.press('Tab');
        await checkNote();
@@ -145,7 +153,6 @@ try{
       await target.tap();await ready();
       await page.setViewportSize({width:height,height:width});
      }
-     const spent=full.map((n,i)=>n-Number(i===index));
      assert.deepEqual(view.read().characterSheet.counters.map(c=>c.current),spent);
      await check(to,spent);
      await page.locator('#toast.show #undo').tap();await ready();
