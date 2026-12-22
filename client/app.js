@@ -2084,7 +2084,7 @@ const workspaceNoticeControls={
  spells:characterNoticeControls+
   ', .play-hero-band :is(.play-hero-name strong, .play-armor-summary strong, .play-effects > div > span, .play-gold strong)'+
   ', #magic-slot-balances :is(button, .tracker-empty), .book-toolbar :is(a, button, summary, input, select)'+
-  ', #personal-spell-results :is(button:not(.entry-primary), .entry-name), #spell-catalog-setup button',
+  ', #personal-spell-results :is(button:not(.entry-primary), .entry-name), #spell-catalog-setup button, [data-book-empty], [data-book-empty] + p',
  // Keep the visible labels of full-card and full-row buttons clear.
  library:'.workspace-actions button, .catalog :is(input:not([type="hidden"]), select, button:not(.catalog-tile-open,.entry-primary), summary), .catalog-tile-open :is(.catalog-tile-heading,.catalog-tile-read), .catalog-row .entry-primary .entry-name',
 };
@@ -2192,6 +2192,7 @@ function revealConsumablesFocus(target){
  if(target?.matches?.(consumablesFocusSelector))revealReadingFocus(target);
 }
 function readingFocusGroup(target){
+ if(target.matches?.('[data-book-empty]'))return target.closest('.panel');
  if(target.id==='campaign-section-heading')return target.closest('#campaign-people-toolbar');
  if(target.id==='campaign-query'||target.matches?.('#personal-quest-search :is(input,select), [data-personal-step]'))return target.closest('label');
  if(target.matches?.('#campaign-card-history-entries summary, #personal-quest-results summary'))return target.closest('details[open]');
@@ -2342,6 +2343,12 @@ function positionWorkspaceNotice(campaign=false){
    // A tall card can fill all remaining space. Keep the active book action readable.
    const action=[document.activeElement.getBoundingClientRect(),...menuBounds];
    shift=offset(6,action)??offset(0,action);
+  }
+  if(shift===undefined&&page==='spells'&&document.activeElement?.matches?.('[data-book-empty]')){
+   // With enlarged type the filters and result can fill the viewport.
+   const result=document.activeElement.closest('.panel');
+   const priority=[...menuBounds,result.getBoundingClientRect(),...$$('#personal-spell-search button').map(b=>b.getBoundingClientRect())];
+   shift=offset(4,priority)??offset(0,priority);
   }
   if(shift===undefined&&sheetHeadings.length){
    const interactive=controls.filter(rect=>!sheetHeadings.includes(rect));
@@ -3192,7 +3199,7 @@ function rememberWorkspaceResizeFocus(event){
   event.target.closest?.('#inventory-page .inventory-pages button, :is(#personal-quest-results, #personal-spell-results, #proposal-results) .map-pagination button')||
   event.target.closest?.(campaignReadingControls)||event.target.closest?.(questReadingControls)||
   event.target.closest?.('.campaign-sections button, #campaign-section-heading, #campaign-people-actions button, #campaign-search :is(input, button), #campaign-people-results button, [data-campaign-action="people-back"], #campaign-content [data-campaign-editor]')||
-  event.target.closest?.('#catalog-retry, #catalog-book-heading, #catalog-search input[name=q]')||event.target.closest?.(catalogResultSelector);
+  event.target.closest?.('#catalog-retry, #catalog-book-heading, #catalog-search input[name=q], [data-book-empty]')||event.target.closest?.(catalogResultSelector);
  const target=resourceControl||castChoice||reading||event.target.closest?.(workspaceNavButtons);
  workspaceResizeFocus=target?{
   target, reading:Boolean(reading), resource:Boolean(resourceControl), cast:Boolean(castChoice), current:target.getAttribute('aria-current')==='page',
