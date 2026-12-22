@@ -915,7 +915,7 @@ const SkazCampaign = (function(){
         <div class="dialog-actions campaign-dialog-actions"><button id="campaign-editor-submit" class="primary" type="submit">Сохранить</button>
           <button id="campaign-reconcile" type="button" hidden>Сверить с сервером</button>
           <button id="campaign-editor-cancel" type="button">Отменить</button></div>
-      </form>`,{revealFocusOnResize:true});
+      </form>`,{revealFocusOnResize:true,focusReturn:origin});
     const form=el(spec.kind+'-form');
     const defaults={read:()=>SkazCampaignModel.fields(form),restore:values=>SkazCampaignModel.restore(form,values),valid:validValues};
     const adapter=spec.initialize?.(form)??defaults;
