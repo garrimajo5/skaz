@@ -1,6 +1,6 @@
 const SkazQuests = (() => {
   const labels = { active: 'В процессе', completed: 'Завершено', failed: 'Не выполнено' };
-  let contextKey = '', focusStep = null;
+  let contextKey = '', focusStep = null, retryStep = null;
   let key = '', serial = 0, status = 'idle', data = [], error = '', query = '', filter = 'all', offset = 0;
   const limit = 12;
   const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -8,6 +8,7 @@ const SkazQuests = (() => {
   const failed = () => status === 'error' || status === 'retrying';
   function view() {
     const current = SkazStorage.snapshotKey();
+    retryStep = null;
     if (key !== current) { const nextContext = SkazStorage.contextKey(); if (contextKey !== nextContext) { offset = 0; focusStep = null; } contextKey = nextContext; key = current; ++serial; status = 'idle'; data = []; }
     if (status === 'idle') { status = 'loading'; if (!SkazStorage.resourceWriteInFlight?.()) queueMicrotask(load); }
     return `<section aria-label="Задания кампании"><div class="map-toolbar"><div><h2>Задания кампании</h2><p>Зацепки, обещания и личные цели.</p></div></div><form id="personal-quest-search" class="map-search"><label>Найти задание<input name="q" type="search" maxlength="200" value="${escape(query)}" placeholder="Название, заметка или этап"></label><label>Статус<select name="status"><option value="all">Все задания</option>${Object.entries(labels).map(([value,label]) => `<option value="${value}" ${value === filter ? 'selected' : ''}>${label}</option>`).join('')}</select></label><button type="submit">Найти</button></form><div id="personal-quest-results" role="group" aria-label="Результаты заданий" tabindex="-1" class="section-results" aria-live="polite" aria-busy="${busy()}">${results()}</div><p class="quest-help">${(SkazStorage.can?.('shared')??true)?'Отмечай этапы прямо здесь. Статус задания и награды меняются отдельно.':'Общие задания и отметки этапов меняет мастер или владелец.'}</p></section>`;
@@ -43,6 +44,7 @@ const SkazQuests = (() => {
     if (key !== SkazStorage.snapshotKey()) return;
     const region = document.getElementById('personal-quest-results');
     if (!region) return;
+    retryStep = null;
     SkazUI.refreshSectionResults(region,{failure:failed()?error:null,busy:busy(),render:results,decorate:SkazStorage.decorate});
     if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
   }
@@ -58,8 +60,9 @@ const SkazQuests = (() => {
     return true;
   }
   function applyConfirmedStep(quests) {
-    if (!focusStep) return false;
-    const {input,quest,step,done} = focusStep;
+    const request = focusStep || retryStep;
+    if (!request) return false;
+    const {input,quest,step,done} = request;
     const count = input.closest('.personal-quest-card')?.querySelector('[data-quest-count]');
     if (!count || !input.isConnected) return false;
     // Keep the live card only if the server confirmed exactly this checkbox change.
@@ -82,14 +85,14 @@ const SkazQuests = (() => {
       const result = await SkazStorage.questsData();
       if (!isCurrent()) return;
       if (keepResults && (applyConfirmedStep(result.quests) || JSON.stringify(data) === JSON.stringify(result.quests))) {
-        focusStep?.input.removeAttribute('aria-disabled');
-        focusStep = null;
+        (focusStep || retryStep)?.input.removeAttribute('aria-disabled');
+        focusStep = retryStep = null;
         return;
       }
       data = result.quests; status = 'ready'; offset = Math.min(offset, Math.floor(Math.max(0,filtered().length-1)/limit)*limit);
     } catch (e) { if (!isCurrent()) return; status = 'error'; error = e.message || 'Проверь соединение'; }
     const focused = focusStep && document.activeElement === focusStep.input ? focusStep : null;
-    focusStep = null;
+    focusStep = retryStep = null;
     refresh();
     if (focused && document.activeElement === document.body) {
       const input = document.querySelector(`[data-personal-quest="${focused.quest}"][data-personal-step="${focused.step}"]`);
@@ -133,11 +136,17 @@ const SkazQuests = (() => {
     input.checked = step.done;
     if (focusStep || input.getAttribute('aria-disabled') === 'true') return;
     const request = { quest: quest.id, step: step.id, input, done, snapshot:key };
+    retryStep = null;
     focusStep = request;
     input.setAttribute('aria-disabled','true');
     try { await SkazStorage.setQuestStep(quest, step.id, done, key); }
     catch (e) {
-      if (focusStep === request) focusStep = null;
+      if (focusStep === request) {
+        // A lost response can be replayed from the sync menu. Keep the comparison
+        // separate from active writes so a failed request never locks the form.
+        retryStep = !e.status && input.isConnected ? request : null;
+        focusStep = null;
+      }
       if (SkazStorage.can?.('shared')) input.removeAttribute('aria-disabled');
       toast(e.message || 'Не удалось сохранить этап');
     }
