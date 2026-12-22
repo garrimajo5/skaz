@@ -1259,6 +1259,35 @@ test('inventory search filters saved snapshots without writes and retains origin
  assert.equal(calls.some(([,method])=>method==='POST'),false);
 });
 
+test('inventory pagination keeps unapplied filters until explicit search or reset',async()=>{
+ const entries=Array.from({length:21},(_,i)=>({catalogId:'item:'+i,quantity:1,entry:{name:{ru:'Кольцо '+i},item:{attunement:i===12}}}));
+ const h=harness(memory(),memory(),async url=>response(url==='/api/workspace'?payload(0):{...payload(0),entries}));
+ const input=h.get('#inventory-query'),select=h.get('#inventory-attunement');
+ let html='';
+ // Replacing the list also replaces the native controls with their markup defaults.
+ Object.defineProperty(h.get('inventory-page'),'innerHTML',{
+  get:()=>html,
+  set:value=>{
+   html=value;
+   input.value=value.match(/id="inventory-query"[^>]*value="([^"]*)"/)?.[1]??'';
+   select.value=value.match(/<option value="(required|none)" selected/)?.[1]??'';
+  }
+ });
+ await h.api.boot();h.setPage('inventory');await h.api.inventory();
+ input.value='Кольцо 1';select.value='required';
+ h.get('#inventory-next').onclick();
+ assert.match(html,/11–20 из 21/);
+ assert.equal(input.value,'Кольцо 1');assert.equal(select.value,'required');
+ h.get('#inventory-prev-bottom').onclick();
+ assert.match(html,/1–10 из 21/);
+ h.get('#inventory-search').onsubmit({preventDefault(){}});
+ assert.match(html,/1–1 из 1/);
+ assert.match(html,/Кольцо 12/);
+ h.get('#inventory-reset').onclick();
+ assert.equal(input.value,'');assert.equal(select.value,'');
+ assert.match(html,/1–10 из 21/);
+});
+
 test('inventory paging keeps the chosen row and ignores stale controls after opening a different dialog',async()=>{
  const entries=Array.from({length:21},(_,i)=>({catalogId:'item:'+i,quantity:1,entry:{name:{ru:'Кольцо '+i},item:{attunement:false}}}));
  const h=harness(memory(),memory(),async url=>response(url==='/api/workspace'?payload(0):{...payload(0),entries}));

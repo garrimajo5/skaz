@@ -1420,8 +1420,13 @@ const SkazStorage = (() => {
             if(!current())return;
             const offset=inventoryFilter.offset+(forward?pageSize:-pageSize);
             if(offset<0||offset>=matching.length)return;
+            // Page through the applied results without submitting the draft.
+            const query=$('#inventory-query').value;
+            const attunement=$('#inventory-attunement').value;
             inventoryFilter.offset=offset;
             drawInventory();
+            $('#inventory-query').value=query;
+            $('#inventory-attunement').value=attunement;
             SkazUI.focusPager($(forward?next:prev),$(forward?prev:next));
           }
           $(prev).onclick=()=>turnPage(false);
@@ -1453,7 +1458,11 @@ const SkazStorage = (() => {
           catch(error){toast(error.message);}
         };
         if(!inPage)$('#inventory-catalog').onclick=()=>{if(!current())return;closeModal();location.hash='library';};
-        if(inPage&&refocus)$(refocus==='search'?'#inventory-query':`[data-inventory-group="${refocus}"]`)?.focus({preventScroll:true});
+        if(inPage&&refocus){
+          const field=$(refocus==='search'?'#inventory-query':`[data-inventory-group="${refocus}"]`);
+          field?.focus({preventScroll:true});
+          if(field&&typeof revealReadingFocus==='function')revealReadingFocus(field);
+        }
       }
       drawInventory();
       if(root&&pendingChargeReturns.has(root)){

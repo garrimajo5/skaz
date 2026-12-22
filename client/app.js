@@ -3062,6 +3062,7 @@ function rememberWorkspaceResizeFocus(event){
   event.target.closest?.('#play-summon-stat-block, #play-resource-toggle, #quick-filter-exhausted, #rest, #quick-tools-toggle, #quick-resource-list :is(button, .tracker-empty), [data-play-turn-counter]');
  const castChoice=event.target.closest?.('[data-play-cast-select], [data-play-cast-level]');
  const reading=event.target.closest?.(headerControlSelector)||
+  event.target.closest?.('#inventory-page :is(#inventory-query, #inventory-attunement, #inventory-search button, [data-inventory-group])')||
   event.target.closest?.('#inventory-page .inventory-pages button, :is(#personal-quest-results, #personal-spell-results) .map-pagination button')||
   event.target.closest?.('#catalog-retry, #catalog-book-heading, #catalog-search input[name=q]')||event.target.closest?.(catalogResultSelector);
  const target=resourceControl||castChoice||reading||event.target.closest?.(workspaceNavButtons);
