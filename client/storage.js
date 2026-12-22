@@ -444,8 +444,8 @@ const SkazStorage = (() => {
     const refreshAfterWrite=(browseAfterForm||bookAfterWrite||catalogAfterWrite||pending?.walletOnly||
       (operation==='resource-undo'||playInventory)&&Array.isArray(payload.inventory))&&
       (!payload.replayed||pending?.walletOnly)&&payload.revision===revision+1;
-    const questStepWrite=destination==='quests'&&operation==='quest-update'&&!pending?.formDraftKey;
-    const refreshResources=sameContext&&(refreshAfterWrite||inventoryPageWrite||bookSpellWrite||questStepWrite||retainPages.includes(destination));
+    const questWrite=destination==='quests'&&operation==='quest-update';
+    const refreshResources=sameContext&&(refreshAfterWrite||inventoryPageWrite||bookSpellWrite||questWrite||retainPages.includes(destination));
     const nextSheet=normalizedSheet(payload.characterSheet);
     const nextStats=normalizedStats(payload.characterStats);
     adoptPermissions(payload);characterStats=nextStats;characterSheet=nextSheet;loaded=true;

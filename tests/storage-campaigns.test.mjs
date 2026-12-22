@@ -3306,6 +3306,23 @@ test('quest editor only returns to its original list dialog when its caller stil
   }
 });
 
+test('an edit refreshes the current quest list in place while creation still opens a fresh list', async () => {
+  for (const edit of [true,false]) {
+    const renders = [];
+    const h = harness(memory(), memory(), async (url, options) => {
+      if (url === '/api/quests' && options?.method === 'POST') return response(payload(1));
+      return response(payload(0));
+    });
+    await h.api.boot();
+    h.document.body = { dataset: { page: 'quests' } };
+    h.setRender((name, options) => renders.push([name, options?.resourceSettled]));
+    h.api.editQuest(edit ? { id:'quest-existing', title:'Маяк', description:'', status:'active', steps:[] } : null);
+    h.get('#quest-title').value = 'Зажечь маяк';
+    await h.get('#quest-form').onsubmit({ preventDefault() {} });
+    assert.deepEqual(renders, edit ? [['resources', true]] : [[undefined, undefined]]);
+  }
+});
+
 test('a confirmed quest write on Magic requests a retained render only with a matching spellbook snapshot', async () => {
   for (const freshSpellbook of [true, false]) {
     const gate = Promise.withResolvers();
