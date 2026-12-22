@@ -1819,7 +1819,7 @@ function modal(html,{retainView=false,onCancel=null,focusReturn=null,revealFocus
   deferredCrestReveal=null;
   const active = document.activeElement;
   const action = focusReturn || active?.closest('#main .workspace-actions button[id]') || active?.closest('#catalog-results [data-catalog-book], #catalog-results [data-catalog-entry]');
-  const trigger = action || active?.closest('#edit-stats, #workspace-health, #workspace-wallet, #quick-note, #play-note, [data-review-proposal], #advance-class, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
+  const trigger = action || active?.closest(inventoryReadSelector) || active?.closest('#edit-stats, #workspace-health, #workspace-wallet, #quick-note, #play-note, [data-review-proposal], #advance-class, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
   workspaceDialogTrigger = trigger ? {trigger, workspaceAction:Boolean(action), route:routeVersion, context:SkazStorage.contextKey()} : null;
  }
  releaseDialogNotice();
@@ -1920,7 +1920,7 @@ function revealCatalogBookAfterResize(button){
 }
 function revealWorkspaceDialogTrigger(target,workspaceAction){
  if(target.id==='quick-note')return revealQuickControl(target);
- if(target.id==='new-proposal'||target.id==='add-note'||target.dataset?.reviewProposal)return revealReadingFocus(target);
+ if(target.id==='new-proposal'||target.id==='add-note'||target.dataset?.reviewProposal||target.matches?.(inventoryReadSelector))return revealReadingFocus(target);
  if(target.dataset?.catalogEntry!==undefined)return revealCatalogTitle(target);
  if(target.id==='edit-stats'){
   revealBelowHeroToolbar(target);
@@ -2147,6 +2147,7 @@ function revealAboveWorkspaceDock(target,stickyBottom=0){
  const shift=Math.ceil(bounds.bottom-bottom+focusMargin);
  if(shift>0&&bounds.height+2*focusMargin<=bottom-Math.max(top,stickyBottom))window.scrollBy({top:shift,behavior:'instant'});
 }
+const inventoryReadSelector='#inventory-page [data-inventory-read]';
 const inventoryChargeSelector='#inventory-page :is([data-inventory-charges],.inventory-search button)';
 const headerControlSelector='#workspace-hero-link, #workspace-health, #workspace-wallet, #inventory-wallet, #book-add-spell';
 const magicTrackerSelector='#magic-slot-balances .resource-dots :is(button, .tracker-empty)';
@@ -3092,7 +3093,7 @@ function rememberWorkspaceResizeFocus(event){
  const resourceControl=event.target.closest?.(inventoryChargeSelector)||event.target.closest?.(magicTrackerSelector)||
   event.target.closest?.('#play-summon-stat-block, #play-resource-toggle, #quick-filter-exhausted, #rest, #quick-tools-toggle, #quick-resource-list :is(button, .tracker-empty), [data-play-turn-counter]');
  const castChoice=event.target.closest?.('[data-play-cast-select], [data-play-cast-level]');
- const reading=event.target.closest?.(headerControlSelector)||
+ const reading=event.target.closest?.(headerControlSelector)||event.target.closest?.(inventoryReadSelector)||
   event.target.closest?.('#inventory-page :is(#inventory-query, #inventory-attunement, #inventory-search button, [data-inventory-group])')||
   event.target.closest?.('#skip-to-summons, #play-summons, #main .workspace-actions button[id], .section-retry, #proposal-filter, #proposal-results :is(summary, [data-review-proposal])')||
   event.target.closest?.('#inventory-page .inventory-pages button, :is(#personal-quest-results, #personal-spell-results, #proposal-results) .map-pagination button')||
