@@ -50,7 +50,9 @@ try{
     if(width===820&&key==='Enter'&&mode&&process.env.SKAZ_QA_SCREENSHOT)await page.screenshot({path:process.env.SKAZ_QA_SCREENSHOT});
     if(result.overlap||!result.hit||result.focus!=='play-note'||result.top<0||result.bottom>width)failures.push({width,key,...result});
    }
-   await checkNextDraft({page,width,height,trigger,draft,frame,ready});
+   const scenario={page,width,height,trigger,draft,frame,ready};
+   await checkNextDraft(scenario,false);
+   await checkNextDraft(scenario,true);
   }finally{await page.close()}
  }
  if(failures.length)console.log(failures);
@@ -61,25 +63,32 @@ try{
 }
 
 // The previous save must not close a new draft or move its caret.
-async function checkNextDraft({page,width,height,trigger,draft,frame,ready}){
+async function checkNextDraft({page,width,height,trigger,draft,frame,ready},loseReply){
+ const workspace=async()=> (await fetch(origin+'/api/workspace')).json();
+ const before=await workspace();
  await page.setViewportSize({width,height});
  const gate=Promise.withResolvers(),saved=Promise.withResolvers();
- let sent=0;
- await page.route('**/api/resources/change',async route=>{
+ const sent=[];
+ const url=origin+'/api/resources/change';
+ await page.route(url,async route=>{
   const command=route.request().postDataJSON();
   if(command.resource.kind!=='note')return route.continue();
-  sent++;
+  sent.push(command);
   const response=await route.fetch({maxRedirects:0});
   saved.resolve(response.status());
   await gate.promise;
+  if(loseReply&&sent.length===1)return route.abort('failed');
   await route.fulfill({response});
  });
- const first='Тропа '+width;
+ const first=(loseReply?'Мост ':'Тропа ')+width;
  try{
   await trigger.tap();
   await draft.fill(first);
   await page.locator('#quick-note-save').tap();
   assert.equal(await Promise.race([saved.promise,page.waitForTimeout(4000).then(()=>-1)]),200);
+  const committed=await workspace();
+  assert.equal(committed.revision,before.revision+1);
+  assert.equal(committed.state.notes.at(-1).text,first);
   await page.locator('[data-play-recent]').getByText(first,{exact:true}).waitFor();
   await trigger.tap();
   await draft.waitFor();
@@ -89,16 +98,30 @@ async function checkNextDraft({page,width,height,trigger,draft,frame,ready}){
   await page.setViewportSize({width:height,height:width});
   await frame();
  }finally{gate.resolve()}
- await ready();
+ if(loseReply)await page.locator('#resource-send:not([aria-disabled])').waitFor({state:'attached'});
+ else await ready();
  await frame();
  assert.deepEqual(await draft.evaluate(el=>[document.activeElement===el,el.selectionStart,el.selectionEnd]),[true,1,1]);
  await page.keyboard.insertText('!');
  assert.equal(await draft.inputValue(),'В!торой путь');
- await page.keyboard.press('Escape');
+ await page.keyboard.press(loseReply?'Enter':'Escape');
  await draft.waitFor({state:'hidden'});
+ await ready();
  await frame();
  assert.ok(await trigger.evaluate(el=>el===document.activeElement));
  await page.reload();await ready();
- await page.locator('[data-play-recent]').getByText(first,{exact:true}).waitFor();
- assert.equal(sent,1);
+ const expected=loseReply?[first,'В!торой путь']:[first];
+ await page.locator('[data-play-recent]').getByText(expected.at(-1),{exact:true}).waitFor();
+ await page.unroute(url);
+ assert.equal(sent.length,loseReply?3:1);
+ if(loseReply){
+  assert.deepEqual(sent[1],sent[0]);
+  assert.notEqual(sent[2].mutationId,sent[0].mutationId);
+ }
+ const after=await workspace();
+ assert.equal(after.revision,before.revision+expected.length);
+ assert.deepEqual(after.state.notes.slice(0,before.state.notes.length),before.state.notes);
+ assert.deepEqual(after.state.notes.slice(before.state.notes.length).map(note=>note.text),expected);
+ assert.ok(Array.isArray(before.state.journal));
+ assert.deepEqual(after.state.journal,before.state.journal);
 }
