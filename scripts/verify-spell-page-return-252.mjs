@@ -417,6 +417,9 @@ async function checkCastingLoad(page,requests){
   if(inventory){
    await page.locator('.play-spell-scopes').waitFor();
    assert.equal(await page.locator('#play-show-consumables').count(),0);
+  }else{
+   await page.locator('[data-play-section="items"] [data-play-read="item"]').first().waitFor();
+   assert.equal(await page.locator('.play-spell-scopes').count(),0);
   }
   const scrolled=scenario.endsWith('-scroll');
   let scrollY;
@@ -433,7 +436,7 @@ async function checkCastingLoad(page,requests){
   const previous=await page.locator(':focus').elementHandle();
   if(leave)assert.ok(await previous.evaluate(el=>!el.matches('#play-actions-title,#play-content,body')));
   release();
-  await page.locator(inventory?'#play-show-consumables':'.play-spell-scopes').waitFor();
+  await page.locator('#play-show-consumables').waitFor();
   await settle(page);
   assert.ok(await previous.evaluate(el=>document.activeElement===el),'late book response moved focus');
   if(scenario==='casting-wrap'&&page.viewportSize().width===430)await page.screenshot({path:join(out,'wrap-'+page.viewportSize().height+'.png')});
