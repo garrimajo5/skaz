@@ -180,7 +180,7 @@ async function checkReturn(page,width,font,requests,results,cards){
  assert.equal(await status.inputValue(),'known');
  assert.deepEqual(requests,['/api/spellbook']);
 }
-async function checkSearch(page,width,font,cards,requests,toggle){
+async function checkSearch(page,width,font,cards,requests){
  await cards.first().waitFor();
  const input=page.locator('#personal-spell-search input[name=q]');
  const initial=page.viewportSize();
@@ -203,7 +203,34 @@ async function checkSearch(page,width,font,cards,requests,toggle){
   if(mode!=='observe')assert.ok(info.visible&&info.focus);
  };
  await verify(input,'typing');
- if(toggle){
+ if(scenario==='toolbar'){
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Enter');
+  await settle(page);
+  await page.keyboard.press('Tab');
+  const cast=page.locator('.book-cast-link');
+  await verify(cast,'cast');
+  await page.setViewportSize(turned);
+  await verify(cast,'cast-turned');
+  await page.keyboard.press('Shift+Tab');
+  await verify(summary,'summary');
+  const scopes=page.locator('[data-book-scope]');
+  const count=await scopes.count();
+  assert.ok(count>0);
+  for(let i=count-1;i>=0;i--){
+   await page.keyboard.press('Shift+Tab');
+   await verify(scopes.nth(i),'scope-'+i);
+  }
+  await page.setViewportSize(initial);
+  await verify(scopes.first(),'scope-restored');
+  for(let i=0;i<count+1;i++)await page.keyboard.press('Tab');
+  await verify(cast,'cast-return');
+  await page.keyboard.press('Enter');
+  await page.locator('#play-actions-title:focus').waitFor();
+  assert.deepEqual(requests,[]);
+  return;
+ }
+ if(scenario==='toggle'){
   await page.keyboard.press('Shift+Tab');
   await verify(summary,'before-close');
   await page.keyboard.press('Enter');
@@ -360,7 +387,7 @@ async function check(page,width,font){
   const results=page.locator('#personal-spell-results');
   const cards=results.locator('[data-personal-spell]');
   if(scenario==='reset')return await checkReset(page,width,font,cards,requests);
-  if(scenario==='search'||scenario==='toggle')return await checkSearch(page,width,font,cards,requests,scenario==='toggle');
+  if(['search','toggle','toolbar'].includes(scenario))return await checkSearch(page,width,font,cards,requests);
   if(scenario)return await checkReturn(page,width,font,requests,results,cards);
   await next.press('Enter');
   assert.equal(await cards.count(),1);

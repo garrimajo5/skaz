@@ -2077,6 +2077,7 @@ function closeModal(){if(typeof SkazCampaign==='undefined'||SkazCampaign.allowCl
 const campaignNoticeControls='.campaign-sections button, #campaign-people-actions button, #campaign-search :is(input, select, button)';
 const characterNoticeControls='.profile-sections a, .hero-toolbar button, .workspace-actions button';
 const consumablesFocusSelector='#play-consumables-title, #play-prepare-inventory, [data-play-charges]';
+const bookToolbarControls='.book-toolbar :is(a, button, summary, input, select)';
 const workspaceNoticeControls={
  play:'#play-note:focus, .play-battle-controls button:not([hidden]), .play-combat-bar, .quick-tools[open] .quick-tools-panel, .play-actor-tools button:not([hidden]), .play-actions :is(button,select), :is('+consumablesFocusSelector+'):focus',
  quests:'.workspace-actions button, #personal-quest-search :is(input,select,button), #personal-quest-results :is(input,button,summary), .demo-map-details :is(input,button,summary)',
@@ -2086,7 +2087,7 @@ const workspaceNoticeControls={
  hero:characterNoticeControls+', .hero-biography :is(button,textarea,h2), .rule-warnings summary',
  spells:characterNoticeControls+
   ', .play-hero-band :is(.play-hero-name strong, .play-armor-summary strong, .play-effects > div > span, .play-gold strong)'+
-  ', #magic-slot-balances :is(button, .tracker-empty), .book-toolbar :is(a, button, summary, input, select)'+
+  ', #magic-slot-balances :is(button, .tracker-empty), '+bookToolbarControls+
   ', #personal-spell-results :is(button:not(.entry-primary), .entry-name), #spell-catalog-setup button, [data-book-empty], [data-book-empty] + p',
  // Keep the visible labels of full-card and full-row buttons clear.
  library:'.workspace-actions button, .catalog :is(input:not([type="hidden"]), select, button:not(.catalog-tile-open,.entry-primary), summary), .catalog-tile-open :is(.catalog-tile-heading,.catalog-tile-read), .catalog-row .entry-primary .entry-name',
@@ -3207,7 +3208,7 @@ function focusSummons(){
  target.focus({preventScroll:true});
  revealReadingFocus(target);
 }
-const bookSearchControls=':is(.personal-book .book-filters > summary, #personal-spell-search :is(input,select,button))';
+
 const questReadingControls='#personal-quest-search :is(input,select,button), #personal-quest-results :is([data-personal-step],summary,[data-personal-edit],h3[tabindex])';
 const campaignReadingControls='#campaign-card-history-entries summary, #campaign-card-history-actions, #campaign-card-history-actions button, [data-campaign-action="reference"]';
 function rememberWorkspaceResizeFocus(event){
@@ -3219,7 +3220,7 @@ function rememberWorkspaceResizeFocus(event){
   event.target.closest?.('#inventory-page :is(#inventory-query, #inventory-attunement, #inventory-search button, [data-inventory-group])')||
   event.target.closest?.('#skip-to-summons, #play-summons, #main .workspace-actions button[id], .section-retry, #proposal-filter, #proposal-results :is(summary, [data-review-proposal])')||
   event.target.closest?.('#inventory-page .inventory-pages button, :is(#personal-quest-results, #personal-spell-results, #proposal-results) .map-pagination button')||
-  event.target.closest?.(campaignReadingControls)||event.target.closest?.(questReadingControls)||event.target.closest?.(bookSearchControls+', [data-book-empty]')||
+  event.target.closest?.(campaignReadingControls)||event.target.closest?.(questReadingControls)||event.target.closest?.(bookToolbarControls+', [data-book-empty]')||
   event.target.closest?.('.campaign-sections button, #campaign-section-heading, #campaign-people-actions button, #campaign-search :is(input, button), #campaign-people-results button, [data-campaign-action="people-back"], #campaign-content [data-campaign-editor]')||
   event.target.closest?.('#catalog-retry, #catalog-book-heading, #catalog-search input[name=q]')||event.target.closest?.(catalogResultSelector);
  const target=resourceControl||castChoice||reading||event.target.closest?.(workspaceNavButtons);
@@ -3337,7 +3338,7 @@ $('#main')?.addEventListener('focusin',event=>{
   revealReadingFocus(event.target);
  }
  if(page==='quests'&&event.target.matches?.(':is('+questReadingControls+'):focus-visible'))revealReadingFocus(event.target);
- if(page==='spells'&&event.target.matches?.(bookSearchControls+':focus-visible'))revealReadingFocus(event.target);
+ if(page==='spells'&&event.target.matches?.(bookToolbarControls+':focus-visible'))revealReadingFocus(event.target);
  if(page==='inventory'&&event.target.matches?.(inventoryAmountSelector))scheduleWorkspaceNotice();
  if(page==='play'&&event.target.matches?.('[data-play-read="spell"]:focus-visible'))scheduleWorkspaceNotice();
  // Older browsers scroll focused slots behind the bottom menu. Pointer presses
