@@ -166,12 +166,50 @@ async function checkReset(page,width,font,cards,requests){
  assert.equal(await cards.count(),12);
  assert.deepEqual(requests,[]);
 }
+async function checkRetry(page,width,font,requests){
+ // Use the supported workspace response without an embedded spellbook.
+ let calls=0,release;
+ const pending=new Promise(resolve=>{release=resolve});
+ await page.route('**/api/workspace',async route=>{
+  const response=await route.fetch();
+  const json=await response.json();
+  delete json.spellbook;
+  await route.fulfill({response,json});
+ });
+ await page.route('**/api/spellbook',async route=>{
+  if(++calls===1)return route.fulfill({status:503,json:{error:'Временная ошибка'}});
+  await pending;
+  await route.continue();
+ });
+ await page.goto(origin+'/#spells');
+ const retry=page.locator('#personal-spell-retry');
+ try{
+  await retry.press('Enter');
+  await page.keyboard.press('Enter');
+  await page.setViewportSize({width:page.viewportSize().height,height:width});
+  await settle(page);
+ }finally{release()}
+ const first=page.locator('#personal-spell-results [data-personal-spell]').first();
+ await first.waitFor();
+ await settle(page);
+ const visible=await first.evaluate(button=>{
+  const el=button.querySelector('strong'),r=el.getBoundingClientRect();
+  const nav=document.querySelector('.bottomnav');
+  const limit=nav?.getClientRects().length?nav.getBoundingClientRect().top:innerHeight;
+  return document.activeElement===button&&r.top>=0&&r.bottom<=limit&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+ });
+ if(!visible||width===390)await page.screenshot({path:join(out,width+'-'+font+'.png')});
+ assert.ok(visible);
+ assert.equal(calls,2);
+ assert.deepEqual(requests,[]);
+}
 async function check(page,width,font){
  const fixture=createQuickAccessFixture({wizardBook:true});
  const requests=[];
  try{
   await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
   page.on('request',req=>{if(req.method()==='POST')requests.push(new URL(req.url()).pathname)});
+  if(scenario==='retry')return await checkRetry(page,width,font,requests);
   await page.goto(origin+'/#spells');
   const next=page.locator('#personal-spell-next:enabled');
   const results=page.locator('#personal-spell-results');
