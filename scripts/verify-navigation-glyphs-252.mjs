@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+import {decodeSource} from './art-derivatives.mjs';
+import {createQuickAccessFixture} from './quick-access-fixture.mjs';
+
+if(!process.argv[2])throw Error('Usage: node scripts/verify-navigation-glyphs-252.mjs PLAYWRIGHT_PACKAGE_JSON');
+const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
+const fixture=createQuickAccessFixture({campaignPeople:true});
+const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+const themes=['polar','coal','atlas'];
+const targets=[['hero','helmet'],['spells','magic'],['inventory','bag'],['journal','journal'],
+ ['quests','flag'],['library','library'],['play','quick'],['map','map'],['campaign','campaign'],['people','people']];
+
+function luminance(rgb){
+ const [r,g,b]=rgb.split(',').map(channel=>{
+  const value=Number(channel)/255;
+  return value<=.04045?value/12.92:((value+.055)/1.055)**2.4;
+ });
+ return .2126*r+.7152*g+.0722*b;
+}
+
+function ink(bytes){
+ // Most pixels inside an isolated line icon are its actual painted background.
+ const {pixels,channels}=decodeSource(bytes);
+ const colors=new Map(),values=[];
+ for(let i=0;i<pixels.length;i+=channels){
+  const rgb=pixels.subarray(i,i+3).join(',');
+  colors.set(rgb,(colors.get(rgb)||0)+1);
+  values.push(rgb);
+ }
+ const bg=luminance([...colors].sort((a,b)=>b[1]-a[1])[0][0]);
+ const ratios=values.map(rgb=>{
+  const light=luminance(rgb);
+  return (Math.max(light,bg)+.05)/(Math.min(light,bg)+.05);
+ });
+ const mask=ratios.map(r=>Number(r>=3)).join('');
+ return {peak:Math.max(...ratios),area:mask.split('1').length-1,mask};
+}
+
+async function sample(browser,theme,forcedColors,width,height){
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true,forcedColors});
+ page.setDefaultTimeout(7500);
+ try{
+  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+  await page.goto('http://127.0.0.1:4337/#play');
+  await page.locator('nav [data-page=play][aria-current=page]:visible').waitFor();
+  assert.equal(await page.evaluate(()=>matchMedia('(forced-colors:active)').matches),forcedColors==='active');
+  const nav=page.locator('.sidebar nav:visible,.bottomnav:visible');
+  const metrics=[];
+  const shapes=[new Set(),new Set()];
+  for(const [route,id] of targets){
+   const button=nav.locator(route==='people'?'button[data-campaign-people-shortcut]':'button[data-page='+route+']');
+   if(route==='people'&&(width<1320||height<900)){
+    assert.equal(await button.isVisible(),false);
+    const section=page.locator('.campaign-sections button[data-target=people]');
+    await section.tap();
+    await settle(page);
+    assert.equal(await section.getAttribute('aria-current'),'page');
+    assert.equal(await nav.locator('[data-page=campaign]').getAttribute('aria-current'),'page');
+    continue;
+   }
+   if(route==='map'&&!await button.isVisible())continue;
+   const glyph=button.locator('[data-ui-icon='+id+'] svg');
+   for(const selected of [0,1]){
+    if(selected)await button.tap();
+    await page.mouse.move(1,1);
+    await settle(page);
+    const label=[theme,forcedColors,width,route,selected].join(' ');
+    assert.equal(await button.getAttribute('aria-current')==='page',Boolean(selected),label);
+    assert.ok(await button.isVisible(),label+' hidden');
+    await button.scrollIntoViewIfNeeded();
+    await settle(page);
+    const clip=await glyph.boundingBox();
+    assert.ok(clip&&clip.width>0&&clip.height>0,label+' '+JSON.stringify(clip));
+    assert.ok(await glyph.evaluate(el=>{
+     const r=el.getBoundingClientRect();
+     return el.closest('button').contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    }),label+' obstructed');
+    const {peak,area,mask}=ink(await page.screenshot({clip,scale:'css'}));
+    assert.ok(area>=20,label+' pixels='+area+' peak='+peak);
+    assert.ok(!shapes[selected].has(mask),label+' duplicate painted shape');
+    if(process.env.SKAZ_QA_SCREENSHOTS&&selected&&theme==='polar'&&width===1512&&['hero','spells','people'].includes(route)){
+     await nav.screenshot({path:resolve(process.env.SKAZ_QA_SCREENSHOTS,id+'-'+forcedColors+'.png')});
+    }
+    shapes[selected].add(mask);
+    metrics.push({peak,area});
+   }
+  }
+  assert.equal(await page.locator('.campaign-sections button[data-target=people]').getAttribute('aria-current'),'page');
+  return metrics;
+ }finally{await page.close();}
+}
+
+try{
+ await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+ const revision=async()=>(await (await fetch('http://127.0.0.1:4337/api/workspace')).json()).revision;
+ const before=await revision();
+ const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:['--hide-scrollbars']});
+ try{
+  for(const theme of themes)for(const mode of ['none','active']){
+   const rows=[];
+   for(const [w,h] of [[1512,982],[1320,900],[1180,820],[820,1180],[390,844]])rows.push(...await sample(browser,theme,mode,w,h));
+   assert.equal(rows.length,90);
+   console.log(theme,mode,rows.length,'min area',Math.min(...rows.map(r=>r.area)),'min peak',Math.min(...rows.map(r=>r.peak)).toFixed(2));
+  }
+  assert.equal(await revision(),before);
+ }finally{await browser.close();}
+}finally{await fixture.stop();}
