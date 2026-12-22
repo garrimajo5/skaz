@@ -6,6 +6,46 @@ import vm from 'node:vm';
 const source=readFileSync(new URL('../client/campaign-people.js',import.meta.url),'utf8');
 const renderer=source.slice(source.indexOf('  const renderedMarkup='),source.indexOf('  function draw(){'));
 
+test('campaign card refresh follows the last focused action, preserving manual scroll and later choices',async()=>{
+ const load=source.slice(source.indexOf('  async function load('),source.indexOf('  function sectionMarkup('));
+ const document={body:{},activeElement:null};
+ const outside={},shown=[];
+ const button=(target,linkKind='quest')=>({
+  dataset:{campaignAction:'reference',target,linkKind},isConnected:true,
+  focus(options){assert.equal(options.preventScroll,true);document.activeElement=this;}
+ });
+ const heading=button('heading'), right=button('same');
+ const content={
+  contains:item=>item!==outside,
+  querySelectorAll:()=>[button('other'),button('same','place'),right]
+ };
+ const ctx=vm.createContext({
+  rootActive:()=>true,api:()=>({scope:()=>({}),person:async()=>({person:{}})}),
+  view:{section:'people',selectedId:'ren',query:''},serial:0,current:ticket=>ticket===ctx.serial,
+  loading:false,failure:'',result:null,historyWaiting:false,navigationFocus:null,document,
+  el:id=>id==='campaign-content'?content:heading,references:async()=>({}),
+  workspaceControlVisible:item=>!item.hidden,revealReadingFocus:item=>shown.push(item),
+  draw(){
+   if(ctx.loading||document.activeElement===outside)return;
+   document.activeElement.isConnected=false;
+   document.activeElement=document.body;
+  }
+ });
+ vm.runInContext(load,ctx);
+ async function finish(item){
+  document.activeElement=button('initial');
+  const pending=vm.runInContext('load({holdResults:true})',ctx);
+  document.activeElement=item;
+  await pending;
+  return document.activeElement;
+ }
+ assert.equal(await finish(button('same')),right);
+ assert.equal(await finish(outside),outside);
+ assert.equal(await finish({...button('same'),hidden:true}),right);
+ assert.equal(await finish(button('gone')),heading);
+ assert.deepEqual(shown,[right,heading]);
+});
+
 test('campaign navigation restores focus only while its initiating focus still belongs to this request',async()=>{
  const load=source.slice(source.indexOf('  async function load('),source.indexOf('  function sectionMarkup('));
  const reads=[], moves=[];

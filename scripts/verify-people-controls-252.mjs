@@ -8,8 +8,8 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe'].includes(mode))){
- throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe]');
+if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe'].includes(mode))){
+ throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe]');
 }
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture(), exported=source.exportActive(15);
@@ -94,6 +94,50 @@ async function inspectCards(page,profile){
   if(verify)assert.deepEqual(draft,['Лоцман',1,4]);
   await resize(page,width,height);
   await inspect(page,item,'item'+index,'rotated-back',profile);
+ }
+}
+async function inspectSave(page,profile){
+ const item=page.locator('#campaign-people-results [data-campaign-action=person-open]').last();
+ await item.press('Enter');
+ const edit=page.locator('[data-campaign-action=edit]');
+ const nav=page.locator('.campaign-sections [data-target=journal]');
+ for(const phase of ['stay','moved','left']){
+  const move=phase==='moved';
+  await edit.press('Enter');
+  const description='Изменённая запись '+phase;
+  await page.locator('#campaign-details-form [name=description]').fill(description);
+  await resize(page,move?profile.width:profile.height,move?profile.height:profile.width);
+  let release;
+  const gate=new Promise(done=>{release=done;});
+  const match=url=>url.pathname==='/api/campaign-people';
+  await page.route(match,async route=>{
+   if(route.request().method()!=='GET')return route.continue();
+   await gate;
+   await route.continue();
+  });
+  const heading=page.locator('#campaign-section-heading');
+  const reply=page.waitForResponse(r=>r.request().method()==='GET'&&match(new URL(r.url())));
+  try{
+   const request=page.waitForRequest(r=>r.method()==='GET'&&match(new URL(r.url())));
+   await page.locator('#campaign-editor-submit').tap();
+   await page.locator('#dialog').waitFor({state:'hidden'});
+   await request;
+   if(move)await nav.focus();
+   if(phase==='left'){
+    await nav.press('Enter');
+    await page.locator('#campaign-section-heading:focus').filter({hasText:'Дневник'}).waitFor();
+   }
+  }finally{release();}
+  assert.equal((await reply).status(),200);
+  await page.unroute(match);
+  if(phase==='left'){
+   await inspect(page,heading,'save',phase,profile);
+   assert.equal(await heading.textContent(),'Дневник');
+   assert.equal(await nav.getAttribute('aria-current'),'page');
+  }else{
+   await page.locator('#campaign-content .session-text').filter({hasText:description}).first().waitFor();
+   await inspect(page,move?nav:edit,'save',phase,profile);
+  }
  }
 }
 async function inspectDialogs(page,profile){
@@ -202,12 +246,13 @@ async function run(browser,profile){
   await page.goto(origin+'/#campaign');
   await page.locator('#sync-status[data-status=ready]').waitFor();
   await page.locator('.campaign-sections [data-target="people"]').press('Enter');
-  if(mode?.startsWith('dialog'))await inspectDialogs(page,profile);
+  if(mode?.startsWith('save'))await inspectSave(page,profile);
+  else if(mode?.startsWith('dialog'))await inspectDialogs(page,profile);
   else if(mode==='late')await inspectLate(page,profile);
   else if(cards)await inspectCards(page,profile);
   else await inspectControls(page,profile);
   assert.deepEqual(errors,[]);
-  assert.equal(store.read().revision,initial.revision);
+  assert.equal(store.read().revision,initial.revision+(mode?.startsWith('save')?3:0));
   assert.deepEqual(store.read().context,initial.context);
  }finally{
   await page?.close();
