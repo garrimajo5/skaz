@@ -38,7 +38,7 @@ async function inspect(page,control,key,phase,profile){
  });
  const row={...profile,key,phase,...info};
  results.push(row);
- if(profile.width===320&&profile.font===24||!info.visible)await page.screenshot({path:join(output,[key,phase,profile.width,profile.font].join('-')+'.png')});
+ if(profile.font===24&&(profile.width===320||profile.width===568&&phase==='before')||!info.visible)await page.screenshot({path:join(output,[key,phase,profile.width,profile.font].join('-')+'.png')});
  if(verify)assert.ok(info.active&&info.visible,JSON.stringify(row));
 }
 async function inspectControls(page,profile){
@@ -122,7 +122,10 @@ async function inspectSave(page,profile){
    await page.locator('#campaign-editor-submit').tap();
    await page.locator('#dialog').waitFor({state:'hidden'});
    await request;
-   if(move)await nav.focus();
+   if(move){
+    await page.locator('.campaign-sections [data-target=people]').press('Tab');
+    await inspect(page,nav,'save','before',profile);
+   }
    if(phase==='left'){
     await nav.press('Enter');
     await page.locator('#campaign-section-heading:focus').filter({hasText:'Дневник'}).waitFor();
