@@ -484,7 +484,19 @@ const SkazCampaign = (function(){
     const focusUnchanged=requestedFocus&&navigationFocus===requestedFocus&&
       document.activeElement===requestedFocus.origin;
     if(navigationFocus===requestedFocus)navigationFocus=null;
+    // Capture the current action at response time. The user may already be elsewhere.
+    const active=selected&&holdResults&&el('campaign-content')?.contains(document.activeElement)
+      ?document.activeElement:null;
+    const visible=active&&workspaceControlVisible(active);
     loading=false;draw();
+    if(active&&!active.isConnected&&document.activeElement===document.body){
+      const replacement=Array.from(el('campaign-content').querySelectorAll('[data-campaign-action]'))
+        .find(item=>item.dataset.campaignAction===active.dataset.campaignAction&&
+          item.dataset.target===active.dataset.target&&item.dataset.linkKind===active.dataset.linkKind&&!item.disabled);
+      const target=replacement||el('campaign-section-heading');
+      target?.focus({preventScroll:true});
+      if(visible&&target)revealReadingFocus(target);
+    }
     if(failure&&focusAnchor&&document.activeElement===focusAnchor){
       el('campaign-notice')?.querySelector('[data-campaign-action="reload"]')?.focus({preventScroll:true});
     }
@@ -976,7 +988,6 @@ const SkazCampaign = (function(){
       setEditorMessage('Сохраняем карточку…','status');
       const saved=await api().save(meta.command,meta.scope,meta.draft?.key);
       if(!activeEditor(meta))return;
-      const focus=meta.origin;
       const own=meta.command;
       if(saved.affectedContext?.campaignId!==meta.scope.context.campaignId){
         throw new Error('Сервер подтвердил другую кампанию. Проверь историю.');
@@ -987,8 +998,6 @@ const SkazCampaign = (function(){
       // Refresh the card after applying the shared workspace revision.
       history=null;
       await load({holdResults:true});
-      if(focus.isConnected)focus.focus({preventScroll:true});
-      else el('campaign-section-heading')?.focus({preventScroll:true});
     }catch(error){
       if(editor!==meta||!meta.form.isConnected)return;
       if([401,403,404].includes(error.status)){
