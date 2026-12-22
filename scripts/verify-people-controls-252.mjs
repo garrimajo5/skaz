@@ -8,8 +8,8 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe','history-wait','history-wait-observe','history-read','history-read-observe','history-switch','links','links-observe','references','references-observe','links-read','links-read-observe'].includes(mode))){
- throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe|history-wait|history-wait-observe|history-read|history-read-observe|history-switch|links|links-observe|references|references-observe|links-read|links-read-observe]');
+if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe','history-wait','history-wait-observe','history-read','history-read-observe','history-switch','links','links-observe','references','references-observe','links-read','links-read-observe','links-position','links-position-observe'].includes(mode))){
+ throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe|history-wait|history-wait-observe|history-read|history-read-observe|history-switch|links|links-observe|references|references-observe|links-read|links-read-observe|links-position|links-position-observe]');
 }
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture(), exported=source.exportActive(15);
@@ -95,6 +95,46 @@ async function inspectCards(page,profile){
   if(verify)assert.deepEqual(draft,['Лоцман',1,4]);
   await resize(page,width,height);
   await inspect(page,item,'item'+index,'rotated-back',profile);
+ }
+}
+async function inspectReferencePosition(page,profile){
+ const {width,height}=profile;
+ await page.locator('#campaign-people-results [data-campaign-action=person-open]').first().press('Enter');
+ for(const kind of ['quest','place']){
+  const link=page.locator('[data-campaign-action=reference][data-link-kind='+kind+']');
+  for(const via of ['content','button']){
+   await link.press('Enter');
+   const content=page.locator('#dialog-content');
+   const back=page.locator('#campaign-reference-back');
+   if(via==='button')await back.focus();
+   else await content.focus();
+   const marker=async center=>content.evaluate((el,center)=>{
+    const text=el.querySelector('.session-text').firstChild;
+    const range=document.createRange(),i=Math.floor(text.length/2);
+    range.setStart(text,i);range.setEnd(text,i+1);
+    const c=el.getBoundingClientRect();
+    if(center)el.scrollTop+=range.getBoundingClientRect().top-c.top-el.clientHeight/2;
+    const r=range.getBoundingClientRect();
+    return {visible:r.top>=c.top&&r.bottom<=c.top+el.clientHeight,
+     hidden:el.querySelector('#campaign-reference-back').getBoundingClientRect().top>=c.top+el.clientHeight};
+   },center);
+   const start=await marker(true);
+   assert.ok(start.visible);
+   await settle(page);
+   await resize(page,height,width);
+   const control=via==='button'?back:content;
+   const active=await control.evaluate(el=>document.activeElement===el);
+   const {visible}=await marker(false);
+   if(via==='content'||start.hidden){
+    const row={...profile,key:kind,phase:via,visible,active};
+    results.push(row);
+    if(width===320&&kind==='quest')await page.screenshot({path:join(output,[kind,via,width,profile.font].join('-')+'.png')});
+    if(verify)assert.ok(active&&visible,JSON.stringify(row));
+   }
+   await page.keyboard.press('Escape');
+   await page.locator('#dialog').waitFor({state:'hidden'});
+   await resize(page,width,height);
+  }
  }
 }
 async function inspectReferenceReading(page,profile){
@@ -671,7 +711,7 @@ async function run(browser,profile){
   }
   if(mode?.startsWith('links')&&name==='Архивариус Альфа'){
    const questId=randomUUID(),placeId=randomUUID();
-   store.saveQuest(command({campaignId,questId,operation:'create',quest:{title:'Найти ключ',description:'Прочитать заметку. '.repeat(60),status:'active',steps:[]}}));
+   store.saveQuest(command({campaignId,questId,operation:'create',quest:{title:'Найти ключ',description:mode.startsWith('links-position')?'Прочитать заметку. '.repeat(30)+'Ключ спрятан в библиотеке. '+'Прочитать заметку. '.repeat(30):'Прочитать заметку. '.repeat(60),status:'active',steps:[]}}));
    store.savePlace(command({campaignId,placeId,operation:'create',place:{title:'Зал архива',description:'Следы экспедиции. '.repeat(60),x:10,y:15,visited:true}}));
    store.saveCampaignPerson(command({campaignId,personId,operation:'set-links',data:{links:[{kind:'quest',id:questId},{kind:'place',id:placeId}]}}));
   }
@@ -691,7 +731,8 @@ async function run(browser,profile){
   await page.goto(origin+'/#campaign');
   await page.locator('#sync-status[data-status=ready]').waitFor();
   await page.locator('.campaign-sections [data-target="people"]').press('Enter');
-  if(mode?.startsWith('links-read'))await inspectReferenceReading(page,profile);
+  if(mode?.startsWith('links-position'))await inspectReferencePosition(page,profile);
+  else if(mode?.startsWith('links-read'))await inspectReferenceReading(page,profile);
   else if(mode?.startsWith('references'))await inspectReferences(page,profile,sessionId);
   else if(mode?.startsWith('links'))await inspectLinks(page,profile);
   else if(mode==='history-switch')await inspectCardSwitch(page,profile);
@@ -720,6 +761,12 @@ try{
   try{
    for(const [width,height,theme] of profiles)await run(browser,{width,height,theme,font});
   }finally{await browser.close();}
+ }
+ if(mode==='links-position'){
+  for(const kind of ['quest','place']){
+   assert.equal(results.filter(r=>r.key===kind&&r.phase==='content').length,profiles.length*2);
+   assert.ok(results.some(r=>r.key===kind&&r.phase==='button'&&r.width===320));
+  }
  }
  if(mode==='links-read'){
   for(const kind of ['quest','place']){
