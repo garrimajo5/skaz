@@ -569,6 +569,21 @@ async function checkCastingLoad(page,requests){
    scrollY=await page.evaluate(()=>window.scrollY);
    assert.ok(Math.abs(start-scrollY)>=20,'test requires a manual scroll before the response');
   }
+  if(scenario==='casting-items-pan'){
+   const strip=page.locator('[data-play-list="scopes"]');
+   await strip.evaluate(el=>{el.scrollLeft=el.scrollWidth});
+   await settle(page);
+   const before=await strip.evaluate(el=>({left:el.scrollLeft,width:el.clientWidth}));
+   assert.ok(before.left>20);
+   release();
+   await page.locator('#play-show-consumables').waitFor();
+   await settle(page);
+   assert.deepEqual(await strip.evaluate(el=>({left:el.scrollLeft,width:el.clientWidth})),before);
+   assert.equal(await entry.count(),1);
+   assert.equal(calls,1);
+   assert.deepEqual(requests,[]);
+   return;
+  }
   if(scenario==='casting-items-focus'){
    const last=page.locator('[data-play-spell-scope]').last();
    for(let i=0;i<8&&!await last.evaluate(el=>document.activeElement===el);i++)await page.keyboard.press('Tab');
@@ -736,7 +751,7 @@ const delayed=['casting-scroll','casting-items','casting-items-scroll','casting-
 const narrowOnly=extraRetries.includes(scenario)||delayed;
 const allSizes=[...standardSizes,...compactSizes];
 // Include the phone layouts with a visible heading as well as the clipped-heading range.
-const sizes=scenario==='casting-items-focus'?allSizes.filter(([w,h])=>w<=430&&h<=680)
+const sizes=['casting-items-pan','casting-items-focus'].includes(scenario)?allSizes.filter(([w,h])=>w<=430&&h<=680)
  :scenario==='supplies-touch'?allSizes
  :delayed?allSizes.filter(([w,h])=>w===568||w<=431&&h>680)
  :narrowOnly?scrollSizes

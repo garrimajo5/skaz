@@ -710,7 +710,7 @@ const SkazPlay = (()=>{
   if(!spells.length)return '<section class="panel play-empty" data-play-section="book"><button id="play-prepare-spells" data-play-prepare="spells">'+(SkazStorage.spellLearningMode?.()==='known'?'Добавить известные заклинания':'Подготовить заклинания')+' <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></section>';
   const visible=spells.filter(x=>inSpellScope(x.entry.spell,spellScope));
   const groups=[['action','Действие'],['bonus','Бонусное действие'],['reaction','Реакция'],['long','Длительное сотворение'],['other','Прочее']];
-  return '<section class="panel play-spells" data-play-section="book"><h3 class="visually-hidden">'+(SkazStorage.spellLearningMode?.()==='known'?'Заклинания и заговоры':'Подготовленные и заговоры')+'</h3><div class="play-spell-scopes" role="group" aria-label="Заклинания по ситуации"><div data-play-list="scopes">'+spellScopes.map(([id,label])=>'<button data-play-spell-scope="'+id+'" aria-pressed="'+(spellScope===id)+'">'+label+(id==='all'?' '+spells.length:'')+'</button>').join('')+'</div>'+(showConsumablesLink?'<button id="play-show-consumables" aria-label="Расходники" title="Расходники"><span class="consumables-label">Расходники</span><span class="consumables-bag" data-ui-icon="bag"></span> <span class="ui-inline-icon" data-ui-icon="arrow-down"></span></button>':'')+'</div><div class="play-list" tabindex="0" role="region" aria-label="Заклинания персонажа" data-play-list="spells">'+(visible.length?groups.map(([id,label])=>{const rows=visible.filter(x=>castingGroup(x.entry.spell)===id);if(!rows.length)return '';return '<h3 class="play-action-heading" data-play-spell-group="'+id+'">'+label+'</h3>'+rows.map(item=>spellAction(item,id,label,level)).join('');}).join(''):'<p class="small">В этой группе нет заклинаний.</p>')+'</div></section>';
+  return '<section class="panel play-spells" data-play-section="book"><h3 class="visually-hidden">'+(SkazStorage.spellLearningMode?.()==='known'?'Заклинания и заговоры':'Подготовленные и заговоры')+'</h3><div class="play-spell-scopes" role="group" aria-label="Заклинания по ситуации"><div data-play-list="scopes">'+spellScopes.map(([id,label])=>'<button data-play-spell-scope="'+id+'" aria-pressed="'+(spellScope===id)+'">'+label+(id==='all'?' '+spells.length:'')+'</button>').join('')+'</div>'+(showConsumablesLink?'<button id="play-show-consumables" aria-label="Расходники" title="Расходники"><span class="consumables-label">Расходники</span><span class="consumables-potion" data-ui-icon="potion"></span> <span class="ui-inline-icon" data-ui-icon="arrow-down"></span></button>':'')+'</div><div class="play-list" tabindex="0" role="region" aria-label="Заклинания персонажа" data-play-list="spells">'+(visible.length?groups.map(([id,label])=>{const rows=visible.filter(x=>castingGroup(x.entry.spell)===id);if(!rows.length)return '';return '<h3 class="play-action-heading" data-play-spell-group="'+id+'">'+label+'</h3>'+rows.map(item=>spellAction(item,id,label,level)).join('');}).join(''):'<p class="small">В этой группе нет заклинаний.</p>')+'</div></section>';
  }
 
  function consumableRow(item){
@@ -1035,10 +1035,7 @@ const SkazPlay = (()=>{
   return {width,overflowing,changed:previous?.width!==width||previous.overflowing!==overflowing};
  }
 
- function revealSpellScope(list){
-  // A late inventory shortcut can shrink the strip while keyboard focus is inside it.
-  const focused=document.activeElement?.closest?.('button');
-  const control=focused&&list.contains?.(focused)?focused:list.querySelector('[data-play-spell-scope][aria-pressed="true"]');
+ function revealSpellScope(list,control=list.querySelector('[data-play-spell-scope][aria-pressed="true"]')){
   SkazUI.revealInlineControl(list,control,{includeOutline:true});
  }
  function rememberSpellScopeScroll(list){
@@ -1065,7 +1062,8 @@ const SkazPlay = (()=>{
   if(!list)return;
   const {changed,overflowing}=measureSpellScopeViewport(list);
   if(!changed||!overflowing)return;
-  revealSpellScope(list);
+  const focused=document.activeElement?.closest?.('button');
+  revealSpellScope(list,focused&&list.contains(focused)?focused:undefined);
  }
 
  function refresh(changed=null){
