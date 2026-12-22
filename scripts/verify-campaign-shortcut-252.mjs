@@ -38,7 +38,14 @@ async function measureBand(page){
   };
   const buttons=[...document.querySelectorAll('.map-pagination button')].filter(el=>el.getClientRects().length);
   const tops=buttons.map(el=>el.getBoundingClientRect().top);
-  return {buttons:buttons.length,aligned:new Set(tops).size<=1,clipped:Math.max(0,...buttons.map(el=>el.scrollWidth-el.clientWidth)),
+  const inventory=[...document.querySelectorAll('#inventory-page .inventory-pages')].filter(el=>el.getClientRects().length).map(el=>{
+   const range=document.createRange();
+   range.selectNodeContents(el.querySelector(':scope > span'));
+   const [prev,next]=[...el.querySelectorAll('button')].map(button=>button.getBoundingClientRect());
+   return {lines:range.getClientRects().length,above:range.getBoundingClientRect().bottom<=prev.top+1,
+    aligned:Math.abs(prev.top-next.top)<=1,overflow:el.scrollWidth-el.clientWidth};
+  });
+  return {inventory,buttons:buttons.length,aligned:new Set(tops).size<=1,clipped:Math.max(0,...buttons.map(el=>el.scrollWidth-el.clientWidth)),
    strip:rect('.play-actor-strip'),actor:rect('.play-hero-name'),health:rect('#workspace-health'),
    wallet:rect('#workspace-wallet'),overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
  });
@@ -51,6 +58,7 @@ async function verifySelected(page,theme){
   await settle(page);
   await page.locator('.sidebar nav button[data-page="'+target+'"]').press('Enter');
   await page.locator('.sidebar nav [aria-current=page][data-page="'+target+'"]').waitFor();
+  if(mode==='band'&&target==='inventory')await page.locator('#inventory-next-bottom').waitFor();
   await page.locator('#main').evaluate(el=>el.focus({preventScroll:true}));
   assert.ok(await page.locator('#main').evaluate(el=>el===document.activeElement));
   for(const [width,height] of [[1512,982],[1180,820],[820,1180],[1000,600],[999,600],[1000,599],[844,390],[390,844],[320,568],[568,320],[700,212],[744,1133],[1133,744],[1512,982]]){
@@ -83,6 +91,12 @@ async function verifySelected(page,theme){
     row.band=await measureBand(page);
     assert.ok(row.band.overflow<=1&&row.band.clipped<=1,JSON.stringify(row));
     if(['map','quests'].includes(target))assert.ok(row.band.buttons===2&&row.band.aligned,JSON.stringify(row));
+    if(target==='inventory'){
+     assert.equal(row.band.inventory.length,2,JSON.stringify(row));
+     for(const pager of row.band.inventory){
+      assert.ok(pager.aligned&&pager.overflow<=1&&pager.lines===1&&(width>480||pager.above),JSON.stringify(row));
+     }
+    }
     for(const key of ['strip','actor','health','wallet']){
      assert.ok(row.band[key],JSON.stringify(row));
      for(const prior of rows){
