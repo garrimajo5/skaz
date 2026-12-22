@@ -2846,7 +2846,7 @@ window.addEventListener('resize',syncDialogViewport);
 $('#dialog-content').addEventListener('focusin',event=>{
  rememberDialogReadingFocus(event.currentTarget);
  const field=event.target;
- if(field.matches('.advancement-class-choice input:focus-visible')||isAgreementControl(field)||isKeyboardAdvancementField(field))requestAnimationFrame(()=>{
+ if(field.matches('.advancement-class-choice input:focus-visible')||isAgreementControl(field)||isKeyboardAdvancementField(field)||questStepForDescription(field))requestAnimationFrame(()=>{
   if(document.activeElement===field)revealWorkspaceDialogControl();
  });
 });
@@ -2925,7 +2925,8 @@ $('#quick-state').addEventListener('focusin', event => {
 });
 function dialogControlRegion(content,field){
  const region=field.closest('.entity-fields,.proposal-fields,.charges-fields,.catalog-picker-results');
- return region&&getComputedStyle(region).overflowY==='auto'?region:content;
+ // An auto-overflow field group may expand to its entire height after a rotation.
+ return region&&region.scrollHeight>region.clientHeight&&getComputedStyle(region).overflowY==='auto'?region:content;
 }
 function dialogControlViewport(content,region,field){
  const bounds=region.getBoundingClientRect();
@@ -3016,6 +3017,9 @@ function isKeyboardAdvancementField(field){
  return field?.matches?.('#dialog[data-class-advancement="multiclass"] #class-advancement-host .advancement-field :is(input,select):focus-visible')
   ||field?.matches?.('#dialog[data-class-advancement="single"] #class-advancement-host .dialog-actions > button:focus-visible');
 }
+function questStepForDescription(field){
+ return field?.id?.startsWith('quest-step-')?field.closest('.quest-step-editor'):null;
+}
 function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const field=document.activeElement;
  const advancementField=isKeyboardAdvancementField(field);
@@ -3061,9 +3065,22 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const region=dialogControlRegion(content,field);
  const {top,bottom,pinned}=dialogControlViewport(content,region,field);
  const focused=field.getBoundingClientRect();
- const outlineTarget=classCard||(stageHeading||advancementField||agreementField||resizeFocus&&field.matches(':focus-visible')?field:null);
+ const questStep=questStepForDescription(field);
+ const outlineTarget=classCard||(questStep||stageHeading||advancementField||agreementField||resizeFocus&&field.matches(':focus-visible')?field:null);
  const outline=outlineTarget?getComputedStyle(outlineTarget):null;
  const outlineClearance=outline?Math.max(0,(parseFloat(outline.outlineWidth)||0)+(parseFloat(outline.outlineOffset)||0)):0;
+ // Keep the step number with its description when possible, then fall back to the label.
+ if(questStep&&bottom>top){
+  for(const anchor of [questStep.querySelector('legend'),field.labels?.[0],field]){
+   if(!anchor)continue;
+   const start=anchor.getBoundingClientRect().top-outlineClearance;
+   const end=focused.bottom+outlineClearance;
+   if(end-start>bottom-top)continue;
+   if(start<top)region.scrollTop+=Math.floor(start-top);
+   else if(end>bottom)region.scrollTop+=Math.ceil(end-bottom);
+   return;
+  }
+ }
  // Native focus scrolling may reveal the input while leaving its label above the viewport.
  const label=classCard||(agreementField?field.closest('label'):null)||(advancementField?field.closest('.advancement-field'):null)
   ||(resizeFocus?field.closest('#sheet-form .sheet-counter label'):null);

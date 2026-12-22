@@ -2216,7 +2216,15 @@ const SkazStorage = (() => {
     const drawSteps = () => {
       $('#quest-steps').innerHTML = steps.map((step,i) => `<fieldset class="quest-step-editor"><legend>Этап ${i+1}</legend><label for="quest-step-${i}">Описание этапа</label><input id="quest-step-${i}" maxlength="500" required value="${esc(step.title)}"><label class="quest-check"><input id="quest-done-${i}" type="checkbox" ${step.done ? 'checked' : ''}>Выполнен</label><button type="button" data-remove-step="${i}">Убрать этап ${i+1}</button></fieldset>`).join('');
       $('#add-quest-step').disabled = steps.length >= 50;
-      $$('[data-remove-step]').forEach(button => button.onclick = () => { steps = readSteps(); steps.splice(Number(button.dataset.removeStep),1); drawSteps(); draft.save(); });
+      $$('[data-remove-step]').forEach(button => button.onclick = () => {
+        const index = Number(button.dataset.removeStep);
+        steps = readSteps();
+        steps.splice(index, 1);
+        drawSteps();
+        draft.save();
+        const next = Math.min(index, steps.length - 1);
+        $(next < 0 ? '#add-quest-step' : '#quest-step-' + next).focus();
+      });
     };
     drawSteps();
     const draft=entityFormDraft('quest',selected,questId,

@@ -121,7 +121,7 @@ test('viewport changes reveal a hidden section field without touching a visible 
  const result=h.run(`const scrolled=[];
    window.innerHeight=240;
    const content={getBoundingClientRect:()=>({top:12,bottom:228})};
-   const fields={getBoundingClientRect:()=>({top:60,bottom:200})};
+   const fields={clientHeight:140,scrollHeight:350,getBoundingClientRect:()=>({top:60,bottom:200})};
    let controlBounds={top:260,bottom:310},isSection=true,fitted=false,overflowY='visible';
    getComputedStyle=()=>({overflowY});
    document.activeElement={
@@ -137,6 +137,19 @@ test('viewport changes reveal a hidden section field without touching a visible 
    fitted=true;overflowY='visible';controlBounds={top:204,bottom:252};revealWorkspaceDialogControl();
    JSON.stringify(scrolled)`);
  assert.deepEqual(JSON.parse(result),Array(3).fill({block:'nearest',inline:'nearest',behavior:'instant'}));
+});
+
+test('a form that expands after rotation scrolls its outer dialog instead of the full-height group',()=>{
+ const h=harness();
+ const result=h.run(`(()=>{
+  const content={},fields={clientHeight:300,scrollHeight:900};
+  const field={closest:()=>fields};
+  getComputedStyle=()=>({overflowY:'auto'});
+  const before=dialogControlRegion(content,field);
+  fields.clientHeight=900;
+  return before===fields&&dialogControlRegion(content,field)===content;
+ })()`);
+ assert.equal(result,true);
 });
 
 test('closing a play dialog reveals the focused command only when the dock covers it',()=>{
