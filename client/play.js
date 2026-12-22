@@ -505,6 +505,11 @@ const SkazPlay = (()=>{
  function consumablesTarget(){
   return document.getElementById('play-consumables-title')||document.getElementById('play-prepare-inventory');
  }
+ function focusConsumables(){
+  const target=consumablesTarget();
+  target?.focus({preventScroll:true});
+  revealConsumablesFocus(target);
+ }
  function restoreFocus(){
   if(!returnFocus||document.getElementById('dialog')?.open)return;
   if(returnFocus.context===SkazStorage.contextKey()&&(returnFocus.afterModal||document.activeElement===document.body)){
@@ -871,11 +876,7 @@ const SkazPlay = (()=>{
     replaceFocus=current.contains(focus);
     current.replaceWith(replacement);
    }
-   if(replaceFocus){
-    const target=consumablesTarget();
-    target?.focus({preventScroll:true});
-    revealConsumablesFocus(target);
-   }
+   if(replaceFocus)focusConsumables();
   }
   for(const [index,row] of sharedRows.entries()){
    const updated=nextRows[index];
@@ -1105,6 +1106,8 @@ const SkazPlay = (()=>{
   if(!keepReady)refresh(partial?requests[0][0]:null);
   if(focusAnchor&&document.activeElement===document.body)focusAnchor.focus({preventScroll:true});
 
+  const retryItems=retryButton&&focusAnchor&&partial&&bookState==='ready'&&inventoryState==='pending';
+  const retryScroll=retryItems?globalThis.scrollY:undefined;
   await Promise.all(requests.map(async ([kind,read])=>{
    let entries=null,invalidSnapshot=false;
    try{
@@ -1124,12 +1127,14 @@ const SkazPlay = (()=>{
    if(bookState!=='pending'&&inventoryState!=='pending'){
     status=bookState==='error'&&inventoryState==='error'?'error':'ready';
    }
+   const returnToItems=retryItems&&entries&&document.activeElement===focusAnchor&&globalThis.scrollY===retryScroll;
    refresh(hasReadyPeer&&!invalidSnapshot?kind:null);
+   if(returnToItems&&document.activeElement===focusAnchor&&!document.getElementById('dialog')?.open)focusConsumables();
    if(bookState==='ready'&&!retryButton&&!keepReady&&document.activeElement?.id==='play-content'){
     revealLoadedCastingFilters(document.activeElement);
    }
    if(status!=='loading'&&status!=='retrying'&&(bookState==='error'||inventoryState==='error')&&
-      focusAnchor&&document.activeElement===focusAnchor){
+      focusAnchor&&document.activeElement===focusAnchor&&(!retryItems||globalThis.scrollY===retryScroll)){
     document.getElementById('play-retry')?.focus({preventScroll:true});
    }
   }));

@@ -204,7 +204,23 @@ async function checkSearch(page,width,font,cards,requests){
   if(mode!=='observe')assert.ok(info.visible&&info.focus);
  };
  await verify(input,'typing');
- if(scenario==='supplies'){
+ if(scenario.startsWith('supplies')){
+  const retry=scenario!=='supplies';
+  let calls=0,release;
+  const gate=new Promise(resolve=>{release=resolve});
+  if(retry)await page.route('**/api/inventory',async route=>{
+   calls++;
+   if(calls===1)return route.fulfill({status:503,json:{error:'Временная ошибка'}});
+   await gate;
+   if(scenario.endsWith('-fail'))return route.fulfill({status:503,json:{error:'Временная ошибка'}});
+   if(scenario==='supplies-empty'){
+    const response=await route.fetch();
+    const json=await response.json();
+    json.entries=[];
+    return route.fulfill({response,json});
+   }
+   await route.continue();
+  });
   await page.locator('.book-cast-link').press('Enter');
   const shortcut=page.locator('#play-show-consumables');
   await shortcut.waitFor();
@@ -216,9 +232,50 @@ async function checkSearch(page,width,font,cards,requests){
   await verify(title,'supplies');
   await page.setViewportSize(turned);
   await verify(title,'supplies-turned');
+  if(retry){
+   await page.keyboard.press('Tab');
+   const button=page.locator('#play-retry');
+   await verify(button,'retry');
+   const response=page.waitForRequest('**/api/inventory',{timeout:5000});
+   await page.keyboard.press('Enter');
+   try{
+    await response;
+    const root=page.locator('#play-content:focus');
+    await root.waitFor();
+    if(scenario.startsWith('supplies-scroll')){
+     assert.ok(await page.evaluate(()=>scrollY>0));
+     await page.evaluate(()=>window.scrollTo(0,0));
+     await settle(page);
+    }
+    if(scenario==='supplies-leave'){
+     await page.keyboard.press('Tab');
+     await settle(page);
+    }
+    const previous=await page.locator(':focus').elementHandle();
+    if(scenario.endsWith('-fail'))assert.ok(await button.isDisabled());
+    release();
+    const empty=page.locator('#play-prepare-inventory');
+    const result=scenario.endsWith('-fail')?page.locator('#play-retry:enabled'):scenario==='supplies-empty'?empty:page.locator('[data-play-read="item"]').first();
+    await result.waitFor();
+    await settle(page);
+    assert.equal(calls,2);
+    assert.deepEqual(requests,[]);
+    if(scenario==='supplies-leave'){
+     assert.ok(await previous.evaluate(el=>el.id!=='play-content'&&el===document.activeElement));
+     return;
+    }
+    if(scenario.startsWith('supplies-scroll')){
+     assert.equal(await root.count(),1);
+     assert.equal(await page.evaluate(()=>scrollY),0);
+     return;
+    }
+    if(scenario.endsWith('-fail')||scenario==='supplies-empty')return await verify(result,scenario);
+    await verify(title,'recovered');
+   }finally{release()}
+  }
   const firstRow=page.locator('[data-play-list="items"] .play-item').first();
   await verify(firstRow,'supplies-preview',title);
-  if(width===430&&initial.height===750&&!font)await page.screenshot({path:join(out,'supplies-turned.png')});
+  if(!retry&&width===430&&initial.height===750&&!font)await page.screenshot({path:join(out,'supplies-turned.png')});
   await page.keyboard.press('Tab');
   const list=page.locator('[data-play-list="items"]');
   await verify(list,'supplies-list');
@@ -536,12 +593,18 @@ async function check(page,width,font){
   page.on('request',req=>{if(req.method()==='POST')requests.push(new URL(req.url()).pathname)});
   if(['casting-load','casting-wait','casting-retry','casting-wrap','casting-scroll','casting-items','casting-items-scroll'].includes(scenario))return await checkCastingLoad(page,requests);
   if(scenario==='retry')return await checkRetry(page,width,font,requests);
+  if(suppliesRetries.includes(scenario))await page.route('**/api/workspace',async route=>{
+   const response=await route.fetch();
+   const json=await response.json();
+   delete json.inventory;
+   await route.fulfill({response,json});
+  });
   await page.goto(origin+'/#spells');
   const next=page.locator('#personal-spell-next:enabled');
   const results=page.locator('#personal-spell-results');
   const cards=results.locator('[data-personal-spell]');
   if(scenario==='reset')return await checkReset(page,width,font,cards,requests);
-  if(['search','toggle','toolbar','supplies'].includes(scenario))return await checkSearch(page,width,font,cards,requests);
+  if(['search','toggle','toolbar','supplies',...suppliesRetries].includes(scenario))return await checkSearch(page,width,font,cards,requests);
   if(scenario)return await checkReturn(page,width,font,requests,results,cards);
   await next.press('Enter');
   assert.equal(await cards.count(),1);
@@ -602,8 +665,10 @@ async function check(page,width,font){
 const standardSizes=[[1512,982,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[390,844,'polar'],[320,568,'coal'],[568,320,'atlas']];
 const compactSizes=[[430,750,'polar'],[430,751,'coal'],[431,750,'atlas'],[412,680,'polar'],[412,681,'coal'],[360,740,'atlas']];
 const scrollSizes=compactSizes.filter(([width,height])=>width<=430&&height>680&&height<=750);
-const narrowOnly=['casting-scroll','casting-items','casting-items-scroll'].includes(scenario);
-const sizes=narrowOnly?scrollSizes:['casting-wrap','supplies'].includes(scenario)?compactSizes:standardSizes;
+const extraRetries=['supplies-scroll-fail','supplies-scroll','supplies-fail','supplies-empty'];
+const suppliesRetries=['supplies-retry','supplies-leave',...extraRetries];
+const narrowOnly=[...extraRetries,'casting-scroll','casting-items','casting-items-scroll'].includes(scenario);
+const sizes=narrowOnly?scrollSizes:['casting-wrap','supplies',...suppliesRetries].includes(scenario)?compactSizes:standardSizes;
 for(const font of (narrowOnly?[24]:[0,24])){
  const browser=await chromium.launch({channel:'msedge',args:font?['--blink-settings=minimumFontSize=24']:[]});
  try{
