@@ -8,8 +8,8 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe','history-wait','history-wait-observe','history-read','history-read-observe','history-switch','links','links-observe'].includes(mode))){
- throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe|history-wait|history-wait-observe|history-read|history-read-observe|history-switch|links|links-observe]');
+if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe','history-wait','history-wait-observe','history-read','history-read-observe','history-switch','links','links-observe','references','references-observe'].includes(mode))){
+ throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe|history-wait|history-wait-observe|history-read|history-read-observe|history-switch|links|links-observe|references|references-observe]');
 }
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture(), exported=source.exportActive(15);
@@ -96,6 +96,84 @@ async function inspectCards(page,profile){
   await resize(page,width,height);
   await inspect(page,item,'item'+index,'rotated-back',profile);
  }
+}
+async function inspectReferences(page,profile,sessionId){
+ const {width,height}=profile;
+ const list=page.locator('#campaign-people-results [data-campaign-action=person-open]');
+ const heading=page.locator('#campaign-section-heading');
+ const source=list.last();
+ await list.first().waitFor();
+ const id=await source.getAttribute('data-target');
+ await page.locator('#campaign-query').fill('Черновик');
+ await source.press('Enter');
+ await heading.filter({hasText:'Наблюдатель Дельта'}).waitFor();
+ const session=page.locator('.campaign-record [data-link-kind=session]');
+ for(const via of ['back','escape']){
+  await session.press('Enter');
+  await page.locator('#archive-title').waitFor();
+  const back=page.locator('#back-sessions');
+  assert.equal(await back.textContent(),'К персонажу');
+  await back.focus();
+  await resize(page,height,width);
+  if(via==='back')await back.press('Enter');
+  else await page.keyboard.press('Escape');
+  await page.locator('#dialog').waitFor({state:'hidden'});
+  await inspect(page,session,'session',via,profile);
+  await resize(page,width,height);
+  await inspect(page,session,'session',via+'-return',profile);
+ }
+ const match=url=>url.pathname==='/api/sessions/'+sessionId+'/review';
+ await page.route(match,req=>req.fulfill({status:503,json:{error:'Временная ошибка проверки'}}),{times:1});
+ await session.tap();
+ await page.locator('#archive-error-title').waitFor();
+ await resize(page,height,width);
+ await page.locator('#back-sessions').tap();
+ await inspect(page,session,'session','retry',profile);
+ await resize(page,width,height);
+ let release;
+ const gate=new Promise(done=>{release=done;});
+ await page.route(match,async req=>{await gate;await req.continue();},{times:1});
+ const received=page.waitForRequest(r=>match(new URL(r.url())));
+ try{
+  await session.press('Enter');
+  const delayed=await received;
+  assert.equal(delayed.method(),'GET');
+  await page.locator('#archive-loading').waitFor();
+  await resize(page,height,width);
+  await page.keyboard.press('Escape');
+  await page.locator('#dialog').waitFor({state:'hidden'});
+  await inspect(page,session,'session','pending',profile);
+  await session.press('Enter');
+  await page.locator('#archive-title').waitFor();
+  await page.locator('#archive-search').fill('Новая строка');
+ }finally{release();}
+ const response=await (await received).response();
+ assert.ok(response);
+ assert.equal(response.status(),200);
+ assert.equal(await response.finished(),null);
+ await settle(page);
+ const search=page.locator('#archive-search');
+ assert.equal(await search.inputValue(),'Новая строка');
+ assert.equal(await search.evaluate(el=>document.activeElement===el),true);
+ await search.press('Escape');
+ assert.equal(await search.inputValue(),'');
+ await search.press('Escape');
+ await page.locator('#dialog').waitFor({state:'hidden'});
+ await inspect(page,session,'session','reopen',profile);
+ await resize(page,width,height);
+ const other=page.locator('[data-link-kind=person]');
+ await other.press('Enter');
+ await heading.filter({hasText:'Архивариус Альфа'}).waitFor();
+ await inspect(page,heading,'other','open',profile);
+ await resize(page,height,width);
+ await inspect(page,heading,'other','rotated',profile);
+ await page.locator('[data-campaign-action=people-back]').press('Enter');
+ await list.first().waitFor();
+ assert.equal(await source.getAttribute('data-target'),id);
+ assert.equal(await page.locator('#campaign-query').inputValue(),'Черновик');
+ await inspect(page,source,'other','list',profile);
+ await resize(page,width,height);
+ await inspect(page,source,'other','list-return',profile);
 }
 async function inspectLink(page,link,kind,phase,profile){
  await inspect(page,link,kind,phase,profile);
@@ -547,9 +625,13 @@ async function run(browser,profile){
  const command=fields=>({mutationId:randomUUID(),expectedRevision:store.read().revision,...fields});
  store.importActive(command({destination:'new-campaign',file:exported}));
  const {campaignId,sessionId}=store.read().context;
+ const alphaId=randomUUID();
  for(const name of ['Архивариус Альфа','Картограф Бета','Лоцман Гамма','Наблюдатель Дельта']){
-  const personId=randomUUID();
+  const personId=name==='Архивариус Альфа'?alphaId:randomUUID();
   store.saveCampaignPerson(command({campaignId,personId,operation:'create',data:{details:{name,description:'Вымышленная запись для сценария поиска.',relation:null},knowledge:{id:randomUUID(),kind:'known',text:'Отметка учебной кампании.',sessionId}}}));
+  if(mode?.startsWith('references')&&name==='Наблюдатель Дельта'){
+   store.saveCampaignPerson(command({campaignId,personId,operation:'set-links',data:{links:[{kind:'person',id:alphaId}]}}));
+  }
   if(mode?.startsWith('links')&&name==='Архивариус Альфа'){
    const questId=randomUUID(),placeId=randomUUID();
    store.saveQuest(command({campaignId,questId,operation:'create',quest:{title:'Найти ключ',description:'Прочитать заметку. '.repeat(60),status:'active',steps:[]}}));
@@ -572,7 +654,8 @@ async function run(browser,profile){
   await page.goto(origin+'/#campaign');
   await page.locator('#sync-status[data-status=ready]').waitFor();
   await page.locator('.campaign-sections [data-target="people"]').press('Enter');
-  if(mode?.startsWith('links'))await inspectLinks(page,profile);
+  if(mode?.startsWith('references'))await inspectReferences(page,profile,sessionId);
+  else if(mode?.startsWith('links'))await inspectLinks(page,profile);
   else if(mode==='history-switch')await inspectCardSwitch(page,profile);
   else if(mode?.startsWith('history-read'))await inspectOpenHistory(page,profile);
   else if(mode?.startsWith('history-wait'))await inspectWaiting(page,profile);
