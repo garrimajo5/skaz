@@ -1570,7 +1570,7 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   inline-size: 14px;
   block-size: 14px;
 }
-#quick-state .quick-resources .tracker-mark.circle {
+:is(#quick-state .quick-resources, .magic-resources) .tracker-mark.circle {
   border-radius: 50%;
   color: var(--play-slot-tone, var(--accent));
 }
@@ -2387,11 +2387,11 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
 }
 
 @media (forced-colors: active) {
-  #quick-state .quick-resources .tracker-mark {
+  :is(#quick-state .quick-resources, .magic-resources) .tracker-mark {
     forced-color-adjust: none;
     border-color: ButtonText;
   }
-  #quick-state .quick-resources .tracker-mark.available { background-color: ButtonText; }
+  :is(#quick-state .quick-resources, .magic-resources) .tracker-mark.available { background-color: ButtonText; }
   #quick-state .quick-resources .resource-group:has(.tracker-mark) .tracker-balance {
     display: inline;
   }
