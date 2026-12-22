@@ -40,12 +40,43 @@ const SkazQuests = (() => {
     }
     return `<div class="personal-quest-grid">${slice.map(q => `<article class="panel personal-quest-card"><div class="quest-card-top"><span class="tag">${labels[q.status]}</span><span data-quest-count>${stepCount(q)}</span></div><h3>${escape(q.title)}</h3>${description(q.description)}<div class="personal-quest-steps">${q.steps.slice(0,3).map(step => stepRow(q,step)).join('')}${q.steps.length > 3 ? `<details><summary>Ещё ${q.steps.length-3} этапов</summary>${q.steps.slice(3).map(step => stepRow(q,step)).join('')}</details>` : ''}</div>${q.importedFrom ? '<p class="quest-origin">Перенесено из другой игры</p>' : ''}<button data-personal-edit="${escape(q.id)}">Изменить задание</button></article>`).join('')}</div><div class="map-pagination"><button id="quests-prev" ${offset === 0 ? 'disabled' : ''}>Назад</button><span>${offset+1}–${Math.min(offset+limit,matches.length)} из ${matches.length}</span><button id="quests-next" ${offset+limit >= matches.length ? 'disabled' : ''}>Дальше</button></div>`;
   }
-  function refresh() {
+  function captureCards(region) {
+    if (!region?.querySelectorAll) return null;
+    const opened = new Map();
+    const active = region.ownerDocument.activeElement;
+    for (const edit of region.querySelectorAll('[data-personal-edit]')) {
+      const card = edit.closest('.personal-quest-card');
+      opened.set(edit.dataset.personalEdit, {
+        description:card.querySelector('.quest-description-full')?.open,
+        steps:card.querySelector('.personal-quest-steps details')?.open
+      });
+    }
+    return {opened, editId:region.contains(active) ? active.dataset.personalEdit : null};
+  }
+  function restoreCards(region, previous) {
+    if (!previous) return;
+    let target;
+    for (const edit of region.querySelectorAll('[data-personal-edit]')) {
+      const id = edit.dataset.personalEdit, state = previous.opened.get(id);
+      if (!state) continue;
+      const card = edit.closest('.personal-quest-card');
+      if (state.description) card.querySelector('.quest-description-full')?.setAttribute('open','');
+      if (state.steps) card.querySelector('.personal-quest-steps details')?.setAttribute('open','');
+      if (id === previous.editId && !edit.disabled) target = edit;
+    }
+    if (!previous.editId || document.activeElement !== document.body) return;
+    const control = target || region;
+    control.focus({preventScroll:true});
+    revealReadingFocus(control);
+  }
+  function refresh({keepCards=false} = {}) {
     if (key !== SkazStorage.snapshotKey()) return;
     const region = document.getElementById('personal-quest-results');
     if (!region) return;
     retryStep = null;
+    const previous = keepCards ? captureCards(region) : null;
     SkazUI.refreshSectionResults(region,{failure:failed()?error:null,busy:busy(),render:results,decorate:SkazStorage.decorate});
+    restoreCards(region, previous);
     if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
   }
   function updateResources(screen, settled) {
@@ -93,7 +124,7 @@ const SkazQuests = (() => {
     } catch (e) { if (!isCurrent()) return; status = 'error'; error = e.message || 'Проверь соединение'; }
     const focused = focusStep && document.activeElement === focusStep.input ? focusStep : null;
     focusStep = retryStep = null;
-    refresh();
+    refresh({keepCards:keepResults && status === 'ready'});
     if (focused && document.activeElement === document.body) {
       const input = document.querySelector(`[data-personal-quest="${focused.quest}"][data-personal-step="${focused.step}"]`);
       const details = input?.closest('details');
