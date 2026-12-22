@@ -2188,15 +2188,19 @@ function revealReadingFocus(target){
  if(target!==document.activeElement)return;
  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
  const margin=target.id==='play-summon-stat-block'?6:4;
- // Keep the action beside the campaign heading visible when the toolbar fits.
- const bar=target.id==='campaign-section-heading'?target.closest('#campaign-people-toolbar')?.getBoundingClientRect():null;
- const bounds=bar&&bar.height+margin*2<=bottom-top?bar:target.getBoundingClientRect();
+ // Keep the focused control with its context when both fit on screen.
+ const group=target.id==='campaign-section-heading'?target.closest('#campaign-people-toolbar'):
+  target.id==='campaign-query'?target.closest('label'):
+  target.dataset?.campaignAction==='person-open'?target.closest('article'):null;
+ const rect=group?.getBoundingClientRect();
+ const bounds=rect&&rect.height+margin*2<=bottom-top?rect:target.getBoundingClientRect();
  const start=bounds.top-margin-top;
  const end=bounds.bottom+margin-bottom;
  if(bounds.height+margin*2<=bottom-top){
   const shift=start<0?Math.floor(start):Math.max(0,Math.ceil(end));
   if(shift)window.scrollBy({top:shift,behavior:'instant'});
  }
+ if(bounds===rect)revealBelowFixedCrest(group,target);
  revealBelowFixedCrest(target);
  scheduleWorkspaceNotice();
 }
@@ -3099,7 +3103,8 @@ function rememberWorkspaceResizeFocus(event){
   event.target.closest?.('#inventory-page :is(#inventory-query, #inventory-attunement, #inventory-search button, [data-inventory-group])')||
   event.target.closest?.('#skip-to-summons, #play-summons, #main .workspace-actions button[id], .section-retry, #proposal-filter, #proposal-results :is(summary, [data-review-proposal])')||
   event.target.closest?.('#inventory-page .inventory-pages button, :is(#personal-quest-results, #personal-spell-results, #proposal-results) .map-pagination button')||
-  event.target.closest?.('.campaign-sections button, #campaign-section-heading, #catalog-retry, #catalog-book-heading, #catalog-search input[name=q]')||event.target.closest?.(catalogResultSelector);
+  event.target.closest?.('.campaign-sections button, #campaign-section-heading, #campaign-people-actions button, #campaign-search :is(input, button), #campaign-people-results button, [data-campaign-action="people-back"]')||
+  event.target.closest?.('#catalog-retry, #catalog-book-heading, #catalog-search input[name=q]')||event.target.closest?.(catalogResultSelector);
  const target=resourceControl||castChoice||reading||event.target.closest?.(workspaceNavButtons);
  workspaceResizeFocus=target?{
   target, reading:Boolean(reading), resource:Boolean(resourceControl), cast:Boolean(castChoice), current:target.getAttribute('aria-current')==='page',

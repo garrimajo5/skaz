@@ -156,7 +156,7 @@ test('people search keeps the current list while dispatching a new query',()=>{
 test('campaign route version tracks actual section and person changes within the same workspace',()=>{
  const navigate=source.slice(source.indexOf('  function selectView('),source.indexOf('  function search('));
  const sandbox=vm.createContext({
-  sections:{overview:{},people:{}},view:{section:'overview',selectedId:null},routeVersion:0,
+  sections:{overview:{},people:{}},view:{section:'overview',selectedId:null},routeVersion:0,listDraft:null,el:()=>null,
   history:null,historyWaiting:false,result:null,failure:'',document:{activeElement:null},draw(){},load(){}
  });
  vm.runInContext(navigate,sandbox);
@@ -168,6 +168,34 @@ test('campaign route version tracks actual section and person changes within the
   vm.runInContext(call,sandbox);
   assert.equal(sandbox.routeVersion,version,call);
  }
+});
+
+test('campaign people keeps draft separate from applied search only on a card round trip',()=>{
+ const navigate=source.slice(source.indexOf('  function selectView('),source.indexOf('  function search('));
+ const view={section:'people',selectedId:null,query:'река'};
+ let field;
+ const draws=[];
+ const sandbox=vm.createContext({
+  sections:{people:{},journal:{}},view,listDraft:null,el:()=>field,
+  document:{activeElement:null},history:null,historyWaiting:false,result:null,failure:'',
+  draw(){field=view.section==='people'&&!view.selectedId?{
+   value:view.query,setSelectionRange(start,end,direction){this.selection=[start,end,direction];}
+  }:null;},
+  load(){draws.push([view.query,field?.value]);}
+ });
+ vm.runInContext(navigate,sandbox);
+ for(const back of ["navigate('people',null,'list')","navigate('people')"]){
+  field={value:' новый ',selectionStart:1,selectionEnd:6,selectionDirection:'backward'};
+  vm.runInContext("navigate('people','ren')",sandbox);
+  vm.runInContext(back,sandbox);
+  assert.deepEqual(draws.at(-1),['река',' новый ']);
+  assert.deepEqual(field.selection,[1,6,'backward']);
+  assert.equal(sandbox.listDraft,null);
+ }
+ field={value:'временный',selectionStart:0,selectionEnd:1,selectionDirection:'none'};
+ vm.runInContext("navigate('people','ren');navigate('journal');navigate('people')",sandbox);
+ assert.equal(field.value,'река');
+ assert.equal(sandbox.listDraft,null);
 });
 
 test('campaign person history adds an older page without moving focus outside its actions',async()=>{
