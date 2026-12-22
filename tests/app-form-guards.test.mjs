@@ -1511,6 +1511,37 @@ test('rotated book action includes the rank or title only if the button will sti
  assert.deepEqual(JSON.parse(calls),[-1006,'button',-916,'button','button']);
 });
 
+test('campaign history reveals a fitting comparison or two lines of a long one without moving a visible entry',()=>{
+ const h=harness();
+ const result=h.run(`(()=>{
+  workspaceVerticalBounds=()=>({top:0,bottom:300});
+  getComputedStyle=()=>({position:'static',lineHeight:'normal',fontSize:'20px'});
+  const calls=[];
+  window.scrollBy=options=>calls.push(options.top);
+  let top=240,height=130;
+  const entry={
+   matches:s=>s==='details[open]',
+   getBoundingClientRect:()=>({top,bottom:top+height,height})
+  };
+  const summary={
+   matches:s=>s==='#campaign-card-history-entries summary',
+   closest:s=>s==='details[open]'?entry:null,
+   getBoundingClientRect:()=>({top,bottom:top+44,height:44})
+  };
+  document.activeElement=summary;
+  revealReadingFocus(summary);
+  top=100;
+  revealReadingFocus(summary);
+  const fitting=calls.slice();
+  height=1000;top=240;
+  revealReadingFocus(summary);
+  document.activeElement=document.body;
+  revealReadingFocus(summary);
+  return JSON.stringify({fitting,calls});
+ })()`);
+ assert.deepEqual(JSON.parse(result),{fitting:[74],calls:[74,28]});
+});
+
 test('two resize events do not pull a pager back after scrolling to the top',()=>{
  const h=harness();
  const result=h.run(`(()=>{
