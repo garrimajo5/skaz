@@ -3223,7 +3223,9 @@ document.addEventListener('keydown',clearBiographyPress,true);
 window.addEventListener('blur',clearBiographyPress);
 $('#main')?.addEventListener('focusin',event=>{
  if(page==='library'&&event.target.matches?.('#catalog-return-to-summons:focus-visible'))revealCatalogSearch({layout:true});
- if(page==='campaign'&&event.target.id==='campaign-section-heading')revealReadingFocus(event.target);
+ if(page==='campaign'&&(event.target.id==='campaign-section-heading'||event.target.matches?.('.campaign-sections button:focus-visible'))){
+  revealReadingFocus(event.target);
+ }
  if(page==='inventory'&&event.target.matches?.(inventoryAmountSelector))scheduleWorkspaceNotice();
  if(page==='play'&&event.target.matches?.('[data-play-read="spell"]:focus-visible'))scheduleWorkspaceNotice();
  // Older browsers scroll focused slots behind the bottom menu. Pointer presses
