@@ -8,7 +8,7 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','filters','filters-observe','reader','reader-observe'].includes(mode)))throw Error('Usage: node scripts/verify-page-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|filters|filters-observe|reader|reader-observe]');
+if(!playwright||!output||(mode&&!['observe','filters','filters-observe','reader','reader-observe','quantity','quantity-observe'].includes(mode)))throw Error('Usage: node scripts/verify-page-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|filters|filters-observe|reader|reader-observe|quantity|quantity-observe]');
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture();
 const {campaignId}=source.read().context;
@@ -209,8 +209,77 @@ async function inspectReader(page,[width,height,theme]){
  return rows;
 }
 
-const reader=mode?.startsWith('reader');
-const filters=mode?.startsWith('filters');
+async function inspectQuantity(page,[width,height,theme],store){
+ await page.goto('http://127.0.0.1:4337/#inventory');
+ await page.locator('#sync-status[data-status=ready]').waitFor();
+ const query=page.locator('#inventory-query'),filter=page.locator('#inventory-attunement');
+ await query.fill('Зелье');await filter.selectOption('none');
+ await page.locator('#inventory-next').press('Enter');
+ const range=page.locator('.inventory-pages').first().getByText('11–20 из 30',{exact:true});
+ await range.waitFor();
+ const rows=[],initial=store.inventory().entries;
+ const amount=id=>store.inventory().entries.find(entry=>entry.catalogId===id)?.quantity??0;
+ const rowAt=index=>page.locator('#inventory-page [data-inventory-index]').nth(index);
+ for(const index of [0,4,9]){
+  const item=rowAt(index);
+  const original=store.inventory().entries[Number(await item.getAttribute('data-inventory-index'))];
+  for(const delta of [1,-1]){
+   const control=item.locator('[data-inventory-delta="'+delta+'"]');
+   const expected=amount(original.catalogId)+delta;
+   const version=store.read().revision;
+   await control.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   await settle(page);
+   let release,received;
+   const held=new Promise(resolve=>{release=resolve;});
+   const committed=new Promise(resolve=>{received=resolve;});
+   const endpoint='http://127.0.0.1:4337/api/inventory'+(delta===1?'':'/remove');
+   const requests=[];
+   await page.route(endpoint,async route=>{
+    if(route.request().method()==='GET')return route.continue();
+    requests.push(route.request().postDataJSON());
+    const response=await route.fetch({maxRedirects:0});
+    received(response.status());await held;
+    await route.fulfill({response});
+   });
+   try{
+    if(delta===1)await control.press('Enter');
+    else await control.tap();
+    let timeout;
+    try{
+     const code=await Promise.race([committed,new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('missing inventory response')),7500);})]);
+     assert.ok(code>=200&&code<300);
+    }finally{clearTimeout(timeout);}
+    assert.equal(amount(original.catalogId),expected);
+    assert.equal(await control.getAttribute('aria-disabled'),'true');
+    await page.keyboard.press('Enter');
+    await resize(page,delta===1?{width:height,height:width}:{width,height});
+    await settle(page);
+   }finally{release();}
+   await page.locator('#sync-status[data-status=ready]').waitFor();
+   await item.locator('.inventory-item-quantity').getByText(expected+' шт.',{exact:true}).waitFor();
+   await settle(page);
+   await page.unroute(endpoint);
+   assert.equal(store.read().revision,version+1);
+   assert.equal(requests.length,1);
+   assert.equal(requests[0].catalogId,original.catalogId);
+   assert.equal(await query.inputValue(),'Зелье');
+   assert.equal(await filter.inputValue(),'none');
+   assert.ok(await range.isVisible());
+   const row={...page.viewportSize(),theme,index,delta,...await measure(page),active:await control.evaluate(el=>document.activeElement===el)};
+   rows.push(row);
+   if(!row.visible||!row.active||width===390&&index===4&&delta===1)await page.screenshot({path:join(output,'quantity-'+width+'-'+index+'-'+delta+'.png')});
+   if(mode==='quantity')assert.ok(row.active&&row.visible&&row.overflow<=1,JSON.stringify(row));
+  }
+ }
+ assert.deepEqual(store.inventory().entries,initial);
+ return rows;
+}
+
+const scenario={
+ quantity:{inspect:inspectQuantity,count:6,writes:6},
+ filters:{inspect:inspectFilters,count:8,writes:0},
+ reader:{inspect:inspectReader,count:6,writes:0},
+}[mode?.split('-')[0]];
 mkdirSync(output,{recursive:true});
 const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:['--hide-scrollbars'],
  args:process.env.SKAZ_QA_LARGE_PHONE==='1'?['--blink-settings=minimumFontSize=24']:[]});
@@ -223,28 +292,27 @@ try{
   const base=store.read(),server=createApp(store);
   try{
    await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
-   for(const route of filters||reader?['inventory']:routes){
+   for(const route of scenario?['inventory']:routes){
     const page=await browser.newPage({viewport:{width,height},hasTouch:true,forcedColors:theme==='atlas'?'active':'none'});
     try{
      page.setDefaultTimeout(7500);
      const failures=[];
      page.on('pageerror',error=>failures.push(error.message));
      await page.addInitScript(color=>localStorage.setItem('skaz-theme',color),theme);
-     rows.push(...(reader?await inspectReader(page,profile):filters?await inspectFilters(page,profile):await inspect(page,route,profile)));
+     const result=scenario?await scenario.inspect(page,profile,store):await inspect(page,route,profile);
+     rows.push(...result);
      assert.deepEqual(failures,[]);
     }finally{await page.close();}
    }
-   assert.equal(store.read().revision,base.revision);
+   assert.equal(store.read().revision,base.revision+(scenario?.writes??0));
    assert.deepEqual(store.read().context,base.context);
   }finally{
    if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok));}
    store.close();
   }
  }
- if(reader){
-  assert.equal(rows.length,profiles.length*6);
- }else if(filters){
-  assert.equal(rows.length,profiles.length*8);
+ if(scenario){
+  assert.equal(rows.length,profiles.length*scenario.count);
  }else{
   assert.equal(rows.length,profiles.length*18);
   assert.equal(rows.filter(row=>row.rotated).length,25);
