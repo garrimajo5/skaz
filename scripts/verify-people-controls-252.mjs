@@ -9,6 +9,7 @@ import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
 const questCases=new Map([
+ ['quest-magic',{run:inspectQuestNavigation,writes:1,empty:true}],
  ['first-refresh',{run:inspectFirstRefresh,writes:1,empty:true}],
  ['quest-refresh',{run:inspectQuestRefresh,writes:2,empty:true}],
  ['first-recovery',{run:inspectFirstRecovery,writes:1,empty:true}],
@@ -51,7 +52,7 @@ async function inspect(page,control,key,phase,profile){
  await settle(page);
  const info=await control.evaluate(el=>{
   const r=el.getBoundingClientRect(),nav=document.querySelector('.bottomnav');
-  const limit=nav.getClientRects().length?nav.getBoundingClientRect().top:innerHeight;
+  const limit=nav.getClientRects().length&&!nav.contains(el)?nav.getBoundingClientRect().top:innerHeight;
   const hit=el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
   return {active:document.activeElement===el,visible:hit&&r.top>=-1&&r.bottom<=limit+1,top:r.top,bottom:r.bottom,limit};
  });
@@ -341,6 +342,45 @@ async function inspectFirstRefresh(page,profile){
  assert.equal(await first.count(),0);
  assert.equal(await card.count(),1);
  assert.deepEqual(calls,['POST','GET','GET']);
+}
+async function inspectQuestNavigation(page,profile){
+ const nav=page.locator('.sidebar nav:visible,.bottomnav:visible');
+ const magic=nav.locator('[data-page=spells]');
+ const quests=nav.locator('[data-page=quests]');
+ const title=page.locator('#quest-title');
+ const card=page.locator('.personal-quest-card');
+ await page.locator('#create-personal-quest-empty').press('Enter');
+ await title.fill('Вернуть гримуар');
+ let release;
+ const gate=new Promise(resolve=>{release=resolve;});
+ const api=r=>r.method()==='GET'&&new URL(r.url()).pathname==='/api/quests';
+ const received=page.waitForRequest(api);
+ const complete=page.waitForResponse(r=>api(r.request()));
+ let posts=0;
+ await page.route('**/api/quests',async route=>{
+  if(api(route.request()))await gate;
+  if(route.request().method()==='POST')posts++;
+  await route.continue();
+ });
+ try{
+  await page.locator('#quest-form button[type=submit]').press('Enter');
+  await received;
+  await magic.locator('[data-ui-icon=magic] svg').tap();
+  await nav.locator('[data-page=spells][aria-current=page]').waitFor();
+  await magic.focus();
+ }finally{release();}
+ const response=await complete;
+ assert.equal(response.status(),200);
+ assert.equal(await response.finished(),null);
+ await settle(page);
+ await inspect(page,magic,'quest-magic','late',profile);
+ assert.equal(await magic.getAttribute('aria-current'),'page');
+ await quests.press('Enter');
+ await card.getByRole('heading',{name:'Вернуть гримуар'}).waitFor();
+ assert.equal(await card.count(),1);
+ await card.locator('[data-personal-edit]').press('Enter');
+ assert.equal(await title.inputValue(),'Вернуть гримуар');
+ assert.equal(posts,1);
 }
 async function inspectFirstQuest(page,profile){
  const {width,height}=profile;
