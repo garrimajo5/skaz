@@ -298,6 +298,7 @@ async function checkPendingSlot(width,height,theme,scenario){
   assert.ok(await summons.evaluate(hit),'focus after cancel');
   assert.equal(requests.length,1);
   if(lost){
+   assert.equal(initial.state.slots[1],1,'retry must cover the last slot');
    const menu=page.locator('#session-menu-trigger');
    await menu.focus();
    await page.keyboard.press('Enter');
