@@ -8,8 +8,23 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe','history-wait','history-wait-observe','history-read','history-read-observe','history-switch','links','links-observe','references','references-observe','links-read','links-read-observe','links-position','links-position-observe','links-steps','links-steps-observe','links-route','links-route-observe','links-save','links-save-observe','links-reading','links-reading-observe','links-retry','links-retry-observe','links-editor','links-editor-observe','links-return','links-return-observe','links-retry-form','links-retry-form-observe','links-retry-read','links-retry-read-observe'].includes(mode))){
- throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe|history-wait|history-wait-observe|history-read|history-read-observe|history-switch|links|links-observe|references|references-observe|links-read|links-read-observe|links-position|links-position-observe|links-steps|links-steps-observe|links-route|links-route-observe|links-save|links-save-observe|links-reading|links-reading-observe|links-retry|links-retry-observe|links-editor|links-editor-observe|links-return|links-return-observe|links-retry-form|links-retry-form-observe|links-retry-read|links-retry-read-observe]');
+const questCases=new Map([
+ ['links-steps',{run:inspectQuestSteps,writes:0}],
+ ['links-route',{run:inspectQuestRoute,writes:0}],
+ ['links-reading',{run:inspectQuestReading,writes:0}],
+ ['links-save',{run:inspectStepSave,writes:4}],
+ ['links-editor',{run:inspectQuestEditor,writes:0}],
+ ['links-editor-invalid',{run:inspectQuestEditor,writes:1}],
+ ['links-return',{run:inspectQuestReturn,writes:6}],
+ ['links-retry',{run:inspectStepRetry,writes:1}],
+ ['links-retry-form',{run:inspectStepRetry,writes:1}],
+ ['links-retry-read',{run:inspectStepRetry,writes:2}]
+]);
+const questCase=questCases.get(mode?.replace(/-observe$/,''));
+const paired=['card','dialog','save','history','history-touch','history-wait','history-read','links','references','links-read','links-position',...questCases.keys()];
+const modes=['observe','late','history-switch',...paired.flatMap(key=>[key,key+'-observe'])];
+if(!playwright||!output||(mode&&!modes.includes(mode))){
+ throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR ['+modes.join('|')+']');
 }
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture(), exported=source.exportActive(15);
@@ -166,6 +181,38 @@ async function inspectQuestField(page,control,phase,profile){
  if(!info.visible||profile.width===320&&profile.font===24)await page.screenshot({path:join(output,['editor',phase,profile.width,profile.font].join('-')+'.png')});
  if(verify)assert.ok(info.active&&info.visible,JSON.stringify(row));
 }
+async function inspectQuestValidation(page,profile){
+ const {width,height}=profile;
+ const save=page.locator('#quest-form button[type=submit]');
+ const step=page.locator('#quest-step-12');
+ const last=page.locator('#quest-step-24');
+ const writes=[];
+ page.on('request',req=>{
+  if(req.method()==='POST'&&new URL(req.url()).pathname==='/api/quests')writes.push(req.postDataJSON());
+ });
+ await step.fill('');
+ await last.fill('Поднять мост');
+ await save.click();
+ await inspectQuestField(page,step,'required',profile);
+ assert.equal(await step.evaluate(el=>el.validity.valueMissing),true);
+ await step.fill('   ');
+ await save.click();
+ await inspectQuestField(page,step,'spaces',profile);
+ assert.equal(await step.evaluate(el=>el.validationMessage),'Введи название этапа');
+ await resize(page,height,width);
+ await inspectQuestField(page,step,'invalid-turn',profile);
+ assert.equal(writes.length,0);
+ assert.equal(await last.inputValue(),'Поднять мост');
+ await step.fill('  Сверить печать  ');
+ assert.equal(await step.evaluate(el=>el.validity.valid),true);
+ await save.press('Enter');
+ const card=page.locator('.personal-quest-card');
+ await card.getByText('Сверить печать',{exact:true}).waitFor();
+ await inspect(page,card.locator('[data-personal-edit]'),'editor','corrected',profile);
+ assert.equal(writes.length,1);
+ assert.equal(writes[0].quest.steps[12].title,'Сверить печать');
+ assert.equal(writes[0].quest.steps[24].title,'Поднять мост');
+}
 async function inspectQuestEditor(page,profile){
  const {width,height}=profile;
  await page.locator('#campaign-people-results [data-campaign-action=person-open]').first().press('Enter');
@@ -180,6 +227,7 @@ async function inspectQuestEditor(page,profile){
  await more.press('Enter');
  const edit=card.locator('[data-personal-edit]');
  await edit.press('Enter');
+ if(mode.startsWith('links-editor-invalid'))return inspectQuestValidation(page,profile);
  const field=page.locator('#quest-step-12');
  await field.fill('Найти тайный ход');
  await resize(page,height,width);
@@ -1223,7 +1271,7 @@ async function run(browser,profile){
   }
   if(mode?.startsWith('links')&&name==='Архивариус Альфа'){
    const questId=randomUUID(),placeId=randomUUID();
-   store.saveQuest(command({campaignId,questId,operation:'create',quest:{title:'Найти ключ',description:mode.startsWith('links-position')?'Прочитать заметку. '.repeat(30)+'Ключ спрятан в библиотеке. '+'Прочитать заметку. '.repeat(30):'Прочитать заметку. '.repeat(60),status:'active',steps:mode.startsWith('links-steps')||mode.startsWith('links-route')||mode.startsWith('links-save')||mode.startsWith('links-reading')||mode.startsWith('links-retry')||mode.startsWith('links-editor')||mode.startsWith('links-return')?Array.from({length:25},(_,i)=>({
+   store.saveQuest(command({campaignId,questId,operation:'create',quest:{title:'Найти ключ',description:mode.startsWith('links-position')?'Прочитать заметку. '.repeat(30)+'Ключ спрятан в библиотеке. '+'Прочитать заметку. '.repeat(30):'Прочитать заметку. '.repeat(60),status:'active',steps:questCase?Array.from({length:25},(_,i)=>({
     id:randomUUID(),title:i===12?'13. Ключ под фонтаном':(i+1)+'. Осмотреть старые ворота и записать найденные знаки в путевой журнал.',done:i<12
    })):[]}}));
    if(mode.startsWith('links-route')){
@@ -1248,13 +1296,7 @@ async function run(browser,profile){
   await page.goto(origin+'/#campaign');
   await page.locator('#sync-status[data-status=ready]').waitFor();
   await page.locator('.campaign-sections [data-target="people"]').press('Enter');
-  if(mode?.startsWith('links-reading'))await inspectQuestReading(page,profile);
-  else if(mode?.startsWith('links-editor'))await inspectQuestEditor(page,profile);
-  else if(mode?.startsWith('links-return'))await inspectQuestReturn(page,profile);
-  else if(mode?.startsWith('links-retry'))await inspectStepRetry(page,profile);
-  else if(mode?.startsWith('links-save'))await inspectStepSave(page,profile);
-  else if(mode?.startsWith('links-route'))await inspectQuestRoute(page,profile);
-  else if(mode?.startsWith('links-steps'))await inspectQuestSteps(page,profile);
+  if(questCase)await questCase.run(page,profile);
   else if(mode?.startsWith('links-position'))await inspectReferencePosition(page,profile);
   else if(mode?.startsWith('links-read'))await inspectReferenceReading(page,profile);
   else if(mode?.startsWith('references'))await inspectReferences(page,profile,sessionId);
@@ -1270,7 +1312,8 @@ async function run(browser,profile){
   else if(cards)await inspectCards(page,profile);
   else await inspectControls(page,profile);
   assert.deepEqual(errors,[]);
-  assert.equal(store.read().revision,initial.revision+(mode?.startsWith('save')?3:mode?.startsWith('links-save')?4:mode?.startsWith('links-return')?6:mode?.startsWith('links-retry-read')?2:mode?.startsWith('links-retry')?1:0));
+  const writes=questCase?.writes??(mode?.startsWith('save')?3:0);
+  assert.equal(store.read().revision,initial.revision+writes);
   assert.deepEqual(store.read().context,initial.context);
  }finally{
   await page?.close();
