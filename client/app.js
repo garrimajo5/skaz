@@ -2188,6 +2188,7 @@ function revealConsumablesFocus(target){
 function readingFocusGroup(target){
  if(target.id==='campaign-section-heading')return target.closest('#campaign-people-toolbar');
  if(target.id==='campaign-query')return target.closest('label');
+ if(target.matches?.('#campaign-card-history-entries summary'))return target.closest('details[open]');
  if(target.dataset?.campaignAction==='person-open')return target.closest('article');
  if(target.dataset?.campaignEditor!==undefined||target.dataset?.campaignAction==='people-back'){
   return target.closest('.campaign-controls');
@@ -2201,14 +2202,22 @@ function revealReadingFocus(target){
  // Keep the focused control with its context when both fit on screen.
  const group=readingFocusGroup(target);
  const rect=group?.getBoundingClientRect();
- const bounds=rect&&rect.height+margin*2<=bottom-top?rect:target.getBoundingClientRect();
+ const fits=rect&&rect.height+margin*2<=bottom-top;
+ const bounds=fits?rect:target.getBoundingClientRect();
+ // With a long history entry, leave room for the first lines below the summary.
+ let preview=0;
+ if(!fits&&group?.matches?.('details[open]')){
+  const style=getComputedStyle(group);
+  const lineHeight=parseFloat(style.lineHeight)||parseFloat(style.fontSize);
+  preview=Math.min(2*lineHeight,Math.max(0,bottom-top-bounds.height-2*margin));
+ }
  const start=bounds.top-margin-top;
- const end=bounds.bottom+margin-bottom;
+ const end=bounds.bottom+preview+margin-bottom;
  if(bounds.height+margin*2<=bottom-top){
   const shift=start<0?Math.floor(start):Math.max(0,Math.ceil(end));
   if(shift)window.scrollBy({top:shift,behavior:'instant'});
  }
- if(bounds===rect)revealBelowFixedCrest(group,target);
+ if(fits)revealBelowFixedCrest(group,target);
  revealBelowFixedCrest(target);
  scheduleWorkspaceNotice();
 }
@@ -2870,6 +2879,10 @@ document.addEventListener('toggle',event=>{
  const menu=event.target;
  if(menu.matches?.('.quick-tools[open]')&&menu.querySelector('summary')===document.activeElement){
   revealQuickControl(menu.querySelector('.quick-tools-panel button:not([disabled])'));
+ }
+ if(page==='campaign'&&menu.matches?.('#campaign-card-history-entries details[open]')){
+  const summary=menu.querySelector('summary');
+  if(summary&&document.activeElement===summary&&workspaceControlVisible(summary))revealReadingFocus(summary);
  }
  if(page==='campaign'&&menu.id==='session-menu')SkazCampaign.scheduleNotice();
  else if(event.target.matches?.('#session-menu, .book-filters, #catalog-about-panel details, .quick-tools, #inventory-page .entry-description, .demo-map-details, #personal-quest-results details, #proposal-results details'))scheduleWorkspaceNotice();

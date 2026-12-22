@@ -8,8 +8,8 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe','history-wait','history-wait-observe'].includes(mode))){
- throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe|history-wait|history-wait-observe]');
+if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe','history-wait','history-wait-observe','history-read','history-read-observe'].includes(mode))){
+ throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe|history-wait|history-wait-observe|history-read|history-read-observe]');
 }
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture(), exported=source.exportActive(15);
@@ -39,7 +39,7 @@ async function inspect(page,control,key,phase,profile){
  const row={...profile,key,phase,...info};
  results.push(row);
  const historyList=key==='history'&&phase==='first'&&[390,820,1512].includes(profile.width);
- if(historyList||profile.font===24&&(profile.width===320||profile.width===568&&(phase==='before'||key==='wait'))||!info.visible)await page.screenshot({path:join(output,[key,phase,profile.width,profile.font].join('-')+'.png')});
+ if(historyList||profile.font===24&&(profile.width===320||profile.width===568&&(phase==='before'||key==='wait'||key==='read'))||!info.visible)await page.screenshot({path:join(output,[key,phase,profile.width,profile.font].join('-')+'.png')});
  if(verify)assert.ok(info.active&&info.visible,JSON.stringify(row));
 }
 async function inspectControls(page,profile){
@@ -96,6 +96,63 @@ async function inspectCards(page,profile){
   await resize(page,width,height);
   await inspect(page,item,'item'+index,'rotated-back',profile);
  }
+}
+async function inspectOpenHistory(page,profile){
+ const item=page.locator('#campaign-people-results [data-campaign-action=person-open]').first();
+ await item.press('Enter');
+ const more=page.locator('[data-campaign-action=person-history]');
+ await more.press('Enter');
+ const row=page.locator('#campaign-card-history-entries details').first();
+ const summary=row.locator('summary');
+ await summary.waitFor();
+ for(const input of ['keyboard','touch']){
+  await summary.evaluate(el=>{
+   const nav=document.querySelector('.bottomnav');
+   const end=nav.getClientRects().length?nav.getBoundingClientRect().top:innerHeight;
+   window.scrollBy({top:el.getBoundingClientRect().bottom-end+12,behavior:'instant'});
+  });
+  await settle(page);
+  if(input==='keyboard')await summary.press('Enter');else await summary.tap();
+  await row.locator('p').last().waitFor();
+  await inspect(page,summary,'read',input,profile);
+  assert.ok(await summary.evaluate(el=>el.getBoundingClientRect().height>=44));
+  const state=await row.evaluate(el=>{
+   const nav=document.querySelector('.bottomnav');
+   const end=nav.getClientRects().length?nav.getBoundingClientRect().top:innerHeight;
+   const box=el.getBoundingClientRect(), tail=el.querySelector('p:last-child').getBoundingClientRect();
+   return {fits:box.height+8<=end,readable:tail.bottom<=end+1,top:box.top,end,last:tail.bottom};
+  });
+  Object.assign(results.at(-1),state);
+  if(verify&&state.fits)assert.ok(state.readable,JSON.stringify(state));
+  const top=await page.evaluate(()=>scrollY);
+  await summary.press('Enter');
+  await settle(page);
+  assert.equal(await row.evaluate(el=>el.open),false);
+  assert.equal(await page.evaluate(()=>scrollY),top);
+  await summary.press('Enter');
+  await row.locator('p').last().waitFor();
+  await settle(page);
+  assert.equal(await page.evaluate(()=>scrollY),top);
+  await summary.press('Enter');
+  await settle(page);
+ }
+ const long=page.locator('#campaign-card-history-entries details').nth(5);
+ const title=long.locator('summary');
+ await title.evaluate(el=>{
+  const nav=document.querySelector('.bottomnav');
+  const end=nav.getClientRects().length?nav.getBoundingClientRect().top:innerHeight;
+  window.scrollBy({top:el.getBoundingClientRect().bottom-end+12,behavior:'instant'});
+ });
+ await title.press('Enter');
+ await long.locator('p').first().waitFor();
+ await inspect(page,title,'read','long',profile);
+ const visible=await long.locator('p').first().evaluate(el=>{
+  const nav=document.querySelector('.bottomnav');
+  const end=nav.getClientRects().length?nav.getBoundingClientRect().top:innerHeight;
+  return end-el.getBoundingClientRect().top>=parseFloat(getComputedStyle(el).lineHeight);
+ });
+ results.at(-1).firstLine=visible;
+ if(verify)assert.ok(visible,JSON.stringify(profile));
 }
 async function inspectWaiting(page,profile){
  const item=page.locator('#campaign-people-results [data-campaign-action=person-open]').first();
@@ -378,7 +435,7 @@ async function run(browser,profile){
   const personId=randomUUID();
   store.saveCampaignPerson(command({campaignId,personId,operation:'create',data:{details:{name,description:'Вымышленная запись для сценария поиска.',relation:null},knowledge:{id:randomUUID(),kind:'known',text:'Отметка учебной кампании.',sessionId}}}));
   if(mode?.startsWith('history')&&name==='Архивариус Альфа'){
-   for(let i=1;i<=12;i++)store.saveCampaignPerson(command({campaignId,personId,operation:'edit',data:{name,description:'Сверка '+i,relation:null}}));
+   for(let i=1;i<=12;i++)store.saveCampaignPerson(command({campaignId,personId,operation:'edit',data:{name,description:mode.startsWith('history-read')&&i===6?'Описание встречи. '.repeat(60):'Сверка '+i,relation:null}}));
   }
  }
  const server=createApp(store), initial=store.read();
@@ -393,7 +450,8 @@ async function run(browser,profile){
   await page.goto(origin+'/#campaign');
   await page.locator('#sync-status[data-status=ready]').waitFor();
   await page.locator('.campaign-sections [data-target="people"]').press('Enter');
-  if(mode?.startsWith('history-wait'))await inspectWaiting(page,profile);
+  if(mode?.startsWith('history-read'))await inspectOpenHistory(page,profile);
+  else if(mode?.startsWith('history-wait'))await inspectWaiting(page,profile);
   else if(mode?.startsWith('history-touch'))await inspectHistoryTouch(page,profile);
   else if(mode?.startsWith('history'))await inspectHistory(page,profile);
   else if(mode?.startsWith('save'))await inspectSave(page,profile);

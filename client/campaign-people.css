@@ -182,6 +182,10 @@ details.campaign-record > summary:focus-visible,
 
 details.campaign-record { padding-block: 0; }
 details.campaign-record[open] { padding-block-end: 12px; }
+@media (max-height: 400px) {
+  #campaign-card-history-entries summary { padding-block: 6px; }
+  #campaign-card-history-entries details[open] { padding-block-end: 4px; }
+}
 details.campaign-record > summary {
   min-block-size: var(--touch);
   padding-block: 12px;
