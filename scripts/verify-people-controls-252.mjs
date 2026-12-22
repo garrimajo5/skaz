@@ -9,6 +9,7 @@ import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
 const questCases=new Map([
+ ['first-refresh',{run:inspectFirstRefresh,writes:1,empty:true}],
  ['quest-refresh',{run:inspectQuestRefresh,writes:2,empty:true}],
  ['first-recovery',{run:inspectFirstRecovery,writes:1,empty:true}],
  ['first-quest',{run:inspectFirstQuest,writes:2,empty:true}],
@@ -299,6 +300,47 @@ async function inspectQuestRefresh(page,profile){
  await edit.press('Enter');
  assert.equal(await title.inputValue(),'Путь на юг');
  assert.deepEqual(calls,['POST','GET']);
+}
+async function inspectFirstRefresh(page,profile){
+ const first=page.locator('#create-personal-quest-empty');
+ const top=page.locator('#create-personal-quest');
+ const title=page.locator('#quest-title');
+ const card=page.locator('.personal-quest-card');
+ const retry=page.locator('#quests-retry');
+ await first.press('Enter');
+ await title.fill('Найти лагерь');
+ const calls=[];
+ let release,reads=0;
+ const gate=new Promise(resolve=>{release=resolve;});
+ const received=page.waitForRequest(r=>r.method()==='GET'&&new URL(r.url()).pathname==='/api/quests');
+ await page.route('**/api/quests',async route=>{
+  const method=route.request().method();
+  calls.push(method);
+  if(method==='GET'&&++reads===1){
+   await gate;
+   return route.abort('failed');
+  }
+  await route.continue();
+ });
+ try{
+  await page.locator('#quest-form button[type=submit]').press('Enter');
+  await received;
+  await page.locator('#sync-status[data-status=ready]').waitFor();
+  await first.press('Enter');
+  await settle(page);
+  assert.equal(await title.isVisible(),false);
+  assert.equal(await first.getAttribute('aria-disabled'),'true');
+ }finally{release();}
+ await retry.waitFor();
+ await inspect(page,retry,'first-refresh','failed',profile);
+ await resize(page,profile.height,profile.width);
+ await inspect(page,retry,'first-refresh','turned',profile);
+ await retry.press('Enter');
+ await card.getByRole('heading',{name:'Найти лагерь'}).waitFor();
+ await inspect(page,top,'first-refresh','recovered',profile);
+ assert.equal(await first.count(),0);
+ assert.equal(await card.count(),1);
+ assert.deepEqual(calls,['POST','GET','GET']);
 }
 async function inspectFirstQuest(page,profile){
  const {width,height}=profile;
