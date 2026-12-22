@@ -6,7 +6,8 @@ import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
 const options=process.argv.slice(3);
 const large=options.includes('--large-type'),last=options.includes('--last-slot');
-if(!process.argv[2]||options.some(option=>!['--large-type','--last-slot'].includes(option)))throw Error('Usage: node scripts/verify-bound-slot-marks-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--last-slot]');
+const lateMenu=options.includes('--late-menu');
+if((lateMenu&&!last)||!process.argv[2]||options.some(option=>!['--large-type','--last-slot','--late-menu'].includes(option)))throw Error('Usage: node scripts/verify-bound-slot-marks-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--last-slot [--late-menu]]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const flags={classAdvancement:true,multiclassRead:true,multiclassWrites:true};
 const store=openStore(':memory:',flags);
@@ -35,15 +36,24 @@ try{
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
  const browser=await chromium.launch({channel:'msedge',args:large?['--blink-settings=minimumFontSize=24']:[]});
  try{
-  for(const [width,height,theme] of [[820,1180,'coal'],[1180,820,'atlas'],[390,844,'polar']]){
+  const profiles=[[820,1180,'coal'],[1180,820,'atlas'],[390,844,'polar']];
+  if(lateMenu)profiles.push([320,568,'coal'],[568,320,'atlas'],[844,390,'polar']);
+  for(const [width,height,theme] of profiles){
    const page=await browser.newPage({viewport:{width,height},hasTouch:true});
    page.setDefaultTimeout(6000);
    try{
     await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+    let pending;
     await page.route(origin+'/api/**',async route=>{
      const request=route.request(),headers=request.headers();
      if(request.method()!=='POST'||headers.origin!==origin)return route.continue();
      const response=await route.fetch({headers:{...headers,origin:publicOrigin},maxRedirects:0});
+     if(pending&&request.url()===origin+'/api/resources/change'&&request.postDataJSON().resource?.counterId===pending.counterId){
+      const gate=pending;
+      pending=null;
+      gate.saved.resolve(response.status());
+      await gate.release.promise;
+     }
      await route.fulfill({response});
     });
     const ready=()=>page.locator('#sync-status[data-status=ready]').waitFor();
@@ -84,13 +94,66 @@ try{
     await page.emulateMedia({forcedColors:'active'});
     await check('spells',full);
     for(const [index,binding] of slotBindings.entries()){
-     const from=index?'play':'spells',to=index?'spells':'play';
+     const from=lateMenu||index?'play':'spells',to=from==='play'?'spells':'play';
      await check(from,full);
      const target=page.locator('[data-counter-id="'+binding.counterId+'"][data-counter-delta="-1"]').first();
-     await target.tap();await ready();
      const spent=full.map((n,i)=>n-Number(i===index));
+     if(lateMenu){
+      const gate={counterId:binding.counterId,saved:Promise.withResolvers(),release:Promise.withResolvers()};
+      pending=gate;
+      const note=page.locator('.quick-tools[open] #quick-note');
+      const draft=page.locator('#quick-note-body');
+      const frame=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+      const checkNote=async()=>{
+       await frame();
+       assert.ok(await note.evaluate(el=>document.activeElement===el),'menu focus');
+       assert.ok(await note.evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+       }),'menu center unobstructed');
+       const rect=await note.boundingBox();
+       assert.ok(rect.y>=0&&rect.y+rect.height<=page.viewportSize().height,JSON.stringify({rect,width,height,index}));
+      };
+      let timer;
+      try{
+       await target.tap();
+       const status=await Promise.race([gate.saved.promise,new Promise((_,reject)=>{
+        timer=setTimeout(()=>reject(Error('missing slot response')),4000);
+       })]);
+       assert.equal(status,200);
+       const saved=view.read();
+       assert.equal(saved.revision,before.revision+index*2+1);
+       assert.deepEqual(saved.characterSheet.counters.map(c=>c.current),spent);
+       await page.locator('#quick-tools-toggle').tap();
+       for(let step=0;step<8&&!await note.evaluate(el=>document.activeElement===el);step++)await page.keyboard.press('Tab');
+       await checkNote();
+       if(index===1){
+        await page.keyboard.press('Enter');
+        await draft.waitFor();
+        await page.keyboard.insertText('Лс у реки');
+        await page.keyboard.press('Home');
+        await page.keyboard.press('ArrowRight');
+       }
+       await page.setViewportSize({width:height,height:width});
+       if(index===0)await checkNote();
+       else await frame();
+      }finally{clearTimeout(timer);gate.release.resolve()}
+      await ready();
+      if(index===1){
+       assert.ok(await draft.evaluate(el=>document.activeElement===el),'draft focus');
+       await page.keyboard.insertText('е');
+       assert.equal(await draft.inputValue(),'Лес у реки');
+       await page.keyboard.press('Escape');
+       await draft.waitFor({state:'hidden'});
+      }
+      await checkNote();
+      await page.keyboard.press('Escape');
+      assert.ok(await page.locator('#quick-tools-toggle').evaluate(el=>el===document.activeElement));
+     }else{
+      await target.tap();await ready();
+      await page.setViewportSize({width:height,height:width});
+     }
      assert.deepEqual(view.read().characterSheet.counters.map(c=>c.current),spent);
-     await page.setViewportSize({width:height,height:width});
      await check(to,spent);
      await page.locator('#toast.show #undo').tap();await ready();
      await page.setViewportSize({width,height});
