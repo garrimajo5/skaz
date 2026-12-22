@@ -139,6 +139,34 @@ async function checkCommands(browser,width,height,theme,large,longList=false){
    assert.equal(await page.locator('#quick-resource-list button:visible').count(),60);
    return;
   }
+  if(width===1512){
+   const toggle=page.locator('#play-resource-toggle');
+   for(const [w,h] of [[820,1180],[390,844],[568,320],[320,568]]){
+    await toggle.tap();
+    assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+    await page.setViewportSize({width:w,height:h});await settle();
+    assert.equal(await skip.isVisible(),false,'nothing to skip while collapsed');
+    await page.locator('#workspace-wallet').focus();
+    await page.keyboard.press('Tab');await visible(toggle);
+    await page.keyboard.press('Tab');await visible(summons);
+    await page.keyboard.press('Shift+Tab');await visible(toggle);
+    await page.keyboard.press('Enter');await visible(page.locator('#quick-resource-list'));
+    await page.locator('#workspace-wallet').focus();
+    await page.keyboard.press('Tab');await visible(skip);
+    await page.keyboard.press('Space');await visible(summons);
+    await page.setViewportSize({width,height});await settle();
+    assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+    await toggle.tap();
+    await page.setViewportSize({width:w,height:h});await settle();
+    await page.locator('#workspace-wallet').focus();
+    await page.keyboard.press('Tab');await visible(toggle);
+    const y=await page.evaluate(()=>scrollY);
+    await toggle.tap();await settle();
+    assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+    assert.equal(await page.evaluate(()=>scrollY),y,'tap should not scroll');
+    await page.setViewportSize({width,height});await settle();
+   }
+  }
   for(const id of ['play-battle-toggle','play-next-round','play-battle-end','play-summons']){
    const control=page.locator('#'+id);
    await control.evaluate(el=>{el.scrollIntoView({block:'center',behavior:'instant'});el.focus({preventScroll:true});});

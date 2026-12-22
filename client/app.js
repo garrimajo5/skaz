@@ -2710,6 +2710,7 @@ document.addEventListener('click',e=>{
   if(b.id==='play-resource-toggle')view.collapsed=!view.collapsed;
   else view.showExhausted=!view.showExhausted;
   syncQuickResourceView();
+  if(e.detail===0&&b.id==='play-resource-toggle'&&!view.collapsed&&!b.getClientRects().length)focusQuickResourceList();
   scheduleWorkspaceNotice();
   return;
  }
@@ -3062,6 +3063,13 @@ function rememberPlayControlVisibility(){
  focus.view={width:window.innerWidth,height:window.innerHeight,visible:workspaceControlVisible(anchor)};
 }
 window.addEventListener('scroll',rememberPlayControlVisibility,{passive:true});
+function focusQuickResourceList(){
+ const list=$('#quick-resource-list');
+ if(page==='play'&&list?.getClientRects().length){
+  list.focus({preventScroll:true});
+  revealQuickControl(list);
+ }
+}
 function focusSummons(){
  const target=$('#play-summons');
  if(!target||target.disabled||!target.getClientRects().length)return;
@@ -3149,11 +3157,7 @@ function restoreWorkspaceResizeFocus(){
  if(focus.reading)return;
  if(resource){
   if(focus.view?.visible===false){workspaceResizeFocus=null;return;}
-  const list=$('#quick-resource-list');
-  if(page==='play'&&list?.getClientRects().length){
-   list.focus({preventScroll:true});
-   revealQuickControl(list);
-  }
+  focusQuickResourceList();
   return;
  }
  const visible=$$(workspaceNavButtons).filter(button=>!button.disabled&&button.getClientRects().length);
