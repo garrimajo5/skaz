@@ -10,7 +10,9 @@ const conditionFocusStart=source.indexOf('function quickConditionFocus(');
 const conditionFocusEnd=source.indexOf('function quickResourceFocus(');
 assert.ok(conditionFocusStart>=0&&conditionFocusEnd>conditionFocusStart,'condition focus helper is present');
 const conditionFocus=source.slice(conditionFocusStart,conditionFocusEnd);
-const modal=source.slice(dialogStart,dialogEnd);
+const inventoryRead=source.match(/^const inventoryReadSelector=.*;$/m)?.[0];
+assert.ok(inventoryRead,'inventory dialog trigger selector is present');
+const modal=inventoryRead+'\n'+source.slice(dialogStart,dialogEnd);
 test('replacing an open dialog updates its accessible name and resets focus and scroll',()=>{
  let opened=0,focused=0;
  let title={id:'related-card-title'},picker=null,advancementHost=null;

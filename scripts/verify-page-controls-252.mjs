@@ -8,7 +8,7 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','filters','filters-observe','reader','reader-observe','quantity','quantity-observe','last','last-observe','single','single-observe'].includes(mode)))throw Error('Usage: node scripts/verify-page-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|filters|filters-observe|reader|reader-observe|quantity|quantity-observe|last|last-observe|single|single-observe]');
+if(!playwright||!output||(mode&&!['observe','filters','filters-observe','reader','reader-observe','quantity','quantity-observe','last','last-observe','single','single-observe','empty','collapse'].includes(mode)))throw Error('Usage: node scripts/verify-page-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|filters|filters-observe|reader|reader-observe|quantity|quantity-observe|last|last-observe|single|single-observe|empty|collapse]');
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture();
 const {campaignId}=source.read().context;
@@ -369,7 +369,59 @@ async function inspectSingle(page,[width,height,theme],store){
  return rows;
 }
 
+async function inspectBoundary(page,[width,height,theme],store){
+ const count=store.inventory().entries.length;
+ assert.ok(count===1||count===21);
+ await page.goto('http://127.0.0.1:4337/#inventory');
+ await page.locator('#sync-status[data-status=ready]').waitFor();
+ const items=page.locator('#inventory-page [data-inventory-index]');
+ if(count===21){
+  await page.locator('#inventory-next').press('Enter');
+  await page.locator('#inventory-next').press('Enter');
+ }
+ assert.equal(await items.count(),1);
+ const before=store.inventory().entries,version=store.read().revision;
+ const id=before[Number(await items.first().getAttribute('data-inventory-index'))].catalogId;
+ const minus=items.first().locator('[data-inventory-delta="-1"]');
+ await minus.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await settle(page);
+ await minus.focus();
+ // The second keydown, without keyup, exercises native key repeat after redraw.
+ await page.keyboard.down('Enter');
+ try{
+  await page.waitForFunction(count=>document.querySelectorAll('#inventory-page [data-inventory-index]').length===(count===1?0:10),count);
+  await page.locator('#sync-status[data-status=ready]').waitFor();await settle(page);
+  const target=count===1?page.locator('#inventory-query'):items.first().locator('button[data-inventory-read]');
+  assert.ok(await target.evaluate(el=>document.activeElement===el));
+  const row=await measure(page);
+  assert.ok(row.visible,JSON.stringify(row));
+  await target.evaluate(el=>el.addEventListener('keydown',event=>{window.inventoryRepeated=event.repeat&&event.key==='Enter';},{once:true}));
+  await page.keyboard.down('Enter');
+  assert.ok(await page.evaluate(()=>window.inventoryRepeated));
+  await settle(page);
+ }finally{await page.keyboard.up('Enter');}
+ if(count===21){
+  await page.locator('#dialog-content').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('#dialog-content').waitFor({state:'hidden'});
+ }
+ assert.equal(store.read().revision,version+1);
+ assert.deepEqual(store.inventory().entries,before.filter(entry=>entry.catalogId!==id));
+ await page.locator('#inventory-undo').click();
+ await page.locator('#sync-status[data-status=ready]').waitFor();
+ await page.waitForFunction(()=>document.querySelector('#inventory-page [data-inventory-index]')&& !document.querySelector('#inventory-undo'));
+ const byId=(a,b)=>a.catalogId.localeCompare(b.catalogId);
+ assert.deepEqual(store.inventory().entries.sort(byId),before.sort(byId));
+ assert.equal(store.read().revision,version+2);
+ await settle(page);
+ const final=await measure(page);
+ if(width===320&&count===1)await page.screenshot({path:join(output,'undo-search.png')});
+ assert.ok(final.visible&&final.focus==='inventory-query',JSON.stringify(final));
+ return [{width,height,theme,count,...final}];
+}
+
 const scenario={
+ empty:{inspect:inspectBoundary,count:1,writes:2,items:1},
+ collapse:{inspect:inspectBoundary,count:1,writes:2,items:21},
  single:{inspect:inspectSingle,count:2,writes:2},
  last:{inspect:inspectLast,count:6,writes:6},
  quantity:{inspect:inspectQuantity,count:6,writes:6},
@@ -385,6 +437,12 @@ try{
   const [width,height,theme]=profile;
   const store=openStore(':memory:');
   store.importActive({mutationId:randomUUID(),expectedRevision:store.read().revision,destination:'new-campaign',file:exported});
+  if(scenario?.items){
+   const {characterId}=store.read().context;
+   for(const {catalogId,quantity} of store.inventory().entries.slice(scenario.items)){
+    store.removeInventory({catalogId,quantity,characterId,expectedRevision:store.read().revision,mutationId:randomUUID()});
+   }
+  }
   const base=store.read(),server=createApp(store);
   try{
    await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});

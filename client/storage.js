@@ -1473,7 +1473,9 @@ const SkazStorage = (() => {
       if(previous&&activeFilter?.id==='inventory-undo'&&(!activeFilter.isConnected||activeFilter.disabled)&&
         (document.activeElement===document.body||document.activeElement===activeFilter)){
         const undo=root.querySelector('#inventory-undo:not(:disabled)');
-        (undo||root.querySelector('#inventory-query'))?.focus();
+        const target=undo||root.querySelector('#inventory-query');
+        target?.focus();
+        if(target&&typeof revealReadingFocus==='function')revealReadingFocus(target);
       }
       if(focusedWriteAction?.disabled&&(document.activeElement===focusedWriteAction||document.activeElement===document.body)){
         const read=focusedWriteAction.closest('[data-inventory-index]')?.querySelector('[data-inventory-read]');
