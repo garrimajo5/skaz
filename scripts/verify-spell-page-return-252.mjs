@@ -45,6 +45,14 @@ async function check(page,width,font){
   const turned=await inspect();
   if(!turned.visible||!turned.focused)console.log('turned',width,font,turned);
   if(mode!=='observe')assert.ok(turned.visible&&turned.focused);
+  // A reader can leave part of the button visible while scrolling past its title.
+  await cards.first().evaluate(el=>window.scrollBy(0,el.querySelector('strong').getBoundingClientRect().bottom+12));
+  await settle(page);
+  const passed=()=>cards.first().evaluate(el=>el.querySelector('strong').getBoundingClientRect().bottom<0&&el.getBoundingClientRect().bottom>0);
+  assert.ok(await passed());
+  await page.setViewportSize({...page.viewportSize(),height:width-20});
+  await settle(page);
+  assert.ok(await passed(),'resize returned to a title the reader left');
   await page.locator('[data-book-scope=known]').press('Enter');
   const changed=results.locator('[data-personal-spell="'+id+'"]');
   if(!await changed.count()&&await next.count())await next.press('Enter');

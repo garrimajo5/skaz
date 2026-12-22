@@ -1888,6 +1888,7 @@ function restoreWorkspaceDialogFocus() {
   revealQuickControl(menu);
  }
 }
+function hasCardTitle(target){return target.dataset?.catalogEntry!==undefined||target.dataset?.personalSpell!==undefined;}
 function catalogTitle(target){return target.querySelector('strong')||target;}
 function revealCatalogTitle(target){
  const name=catalogTitle(target);
@@ -3161,7 +3162,7 @@ function rememberPlayControlVisibility(){
  // Ignore scroll anchoring during a resize. Keep the last intentional reading position.
  if(focus.view&&(focus.view.width!==window.innerWidth||focus.view.height!==window.innerHeight))return;
  // A tall result can still be on screen after the reader has scrolled past its name.
- const anchor=focus.target.dataset?.catalogEntry!==undefined?catalogTitle(focus.target):focus.target;
+ const anchor=hasCardTitle(focus.target)?catalogTitle(focus.target):focus.target;
  focus.view={width:window.innerWidth,height:window.innerHeight,visible:workspaceControlVisible(anchor)};
 }
 window.addEventListener('scroll',rememberPlayControlVisibility,{passive:true});
@@ -3250,7 +3251,7 @@ function restoreWorkspaceResizeFocus(){
     return;
    }
    if(focus.view?.visible){
-    if(target.dataset?.catalogEntry!==undefined||target.dataset?.personalSpell!==undefined)revealCatalogTitle(target);
+    if(hasCardTitle(target))revealCatalogTitle(target);
     else if(target.dataset?.catalogBook!==undefined)revealCatalogBookAfterResize(target);
     else if(focus.reading)revealReadingFocus(target);
     else revealWorkspaceResource(target);
