@@ -1601,7 +1601,7 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDest
    : castingEntryTarget();
   if(!routeHeading)(target||$('#main')).focus({preventScroll:true});
   if(target){
-   if(target.id==='play-content')revealCastingEntry(target);
+   if(target.id==='play-content'||target.id==='play-actions-title')revealCastingEntry(target);
    else{
     revealAboveWorkspaceDock(target);
     revealBelowFixedCrest(target);
@@ -3226,18 +3226,19 @@ const questReadingControls='#personal-quest-search :is(input,select,button), #pe
 const campaignReadingControls='#campaign-card-history-entries summary, #campaign-card-history-actions, #campaign-card-history-actions button, [data-campaign-action="reference"]';
 function revealCastingEntry(target){
  // The spell list can still be loading. Keep focus on the stable region.
- if(target.id!=='play-content')return revealReadingFocus(target);
+ if(target.id==='play-actions-title')revealReadingFocus(target);
  // The same region can hold focus during a retry. Only track a book handoff here.
  const rect=target.getBoundingClientRect();
  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
  // Reserve room for the first row even if only the loading text is present.
- const row=target.querySelector('.play-spell-scopes')?.getBoundingClientRect();
+ const content=$('#play-content');
+ const row=content?.querySelector('.play-spell-scopes')?.getBoundingClientRect();
  const end=row?Math.min(row.bottom,rect.top+bottom-top-8):rect.top+64;
  const shift=rect.top<top+4?Math.floor(rect.top-top-4):Math.max(0,Math.ceil(end-bottom+4));
  if(shift)window.scrollBy({top:shift,behavior:'instant'});
  rememberWorkspaceResizeFocus({target},true);
  // The inventory response can append a consumables shortcut on another line.
- if(workspaceResizeFocus?.target===target&&(!row||target.querySelector('[data-play-section="items"][role="status"]'))){
+ if(workspaceResizeFocus?.target===target&&(!row||content.querySelector('[data-play-section="items"][role="status"]'))){
   workspaceResizeFocus.pendingCastingY=window.scrollY;
  }
 }
@@ -3246,7 +3247,7 @@ function revealLoadedCastingFilters(target){
  if(focus?.target!==target||focus.pendingCastingY===undefined||document.activeElement!==target)return;
  if(focus.route!==routeVersion||focus.context!==SkazStorage.contextKey()||$('#dialog')?.open)return;
  // A late response must not undo the reader's scroll, even if the top is still visible.
- if(Math.abs(window.scrollY-focus.pendingCastingY)>1||!target.querySelector('.play-spell-scopes'))return;
+ if(Math.abs(window.scrollY-focus.pendingCastingY)>1||!$('#play-content .play-spell-scopes'))return;
  revealCastingEntry(target);
 }
 function castingEntryTarget(){

@@ -1,6 +1,7 @@
 // Local, decorative UI symbols. Imported text can never select arbitrary SVG markup.
 const SkazIcons=(()=>{
  const shapes={
+ "potion": '<path d="M9 3h6v3H9zM10 6v3a6.5 6.5 0 1 0 4 0V6M6 15q3-2 6 0t6 0"/>',
  "quick": '<path d="M16 2 6 13h6l-2 9 11-13h-7zM3 6h5M2 18h4"/>',
  "helmet": '<path d="M4 10a8 8 0 0 1 16 0v8l-6 4v-8l6-4M4 10l6 4v8l-6-4zM4 9l8 2 8-2M12 2v5"/>',
  "people": '<circle cx="9" cy="8" r="4"/><path d="M2 21v-1a7 5 0 0 1 14 0v1M16 4.5a4 4 0 0 1 0 7M18 15.5q4 1 4 5"/>',

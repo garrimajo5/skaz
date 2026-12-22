@@ -186,8 +186,14 @@ async function checkSearch(page,width,font,cards,requests){
  const initial=page.viewportSize();
  const turned={width:initial.height,height:initial.width};
  const summary=page.locator('.personal-book .book-filters summary');
- if(!await input.isVisible())await summary.press('Enter');
- await summary.press('Tab');
+ const touch=scenario==='supplies-touch';
+ if(touch){
+  if(!await input.isVisible())await summary.tap();
+  await input.tap();
+ }else{
+  if(!await input.isVisible())await summary.press('Enter');
+  await summary.press('Tab');
+ }
  await page.keyboard.type('Fl');
  const verify=async (control,phase,focused=control)=>{
   await settle(page);
@@ -205,7 +211,7 @@ async function checkSearch(page,width,font,cards,requests){
  };
  await verify(input,'typing');
  if(scenario.startsWith('supplies')){
-  const retry=scenario!=='supplies';
+  const retry=suppliesRetries.includes(scenario);
   let calls=0,release;
   const gate=new Promise(resolve=>{release=resolve});
   if(retry)await page.route('**/api/inventory',async route=>{
@@ -221,13 +227,24 @@ async function checkSearch(page,width,font,cards,requests){
    }
    await route.continue();
   });
-  await page.locator('.book-cast-link').press('Enter');
+  const cast=page.locator('.book-cast-link');
+  if(touch)await cast.tap();
+  else await cast.press('Enter');
   const shortcut=page.locator('#play-show-consumables');
   await shortcut.waitFor();
-  const count=await page.locator('[data-play-spell-scope]').count();
-  for(let i=0;i<count+1;i++)await page.keyboard.press('Tab');
-  await verify(shortcut,'shortcut');
-  await page.keyboard.press('Enter');
+  if(touch){
+   if(width===320||width===568||width===412&&initial.height===680){
+    await settle(page);
+    await page.screenshot({path:join(out,'touch-'+width+'-'+font+'.png')});
+   }
+   await tapVisible(shortcut);
+  }
+  else{
+   const count=await page.locator('[data-play-spell-scope]').count();
+   for(let i=0;i<count+1;i++)await page.keyboard.press('Tab');
+   await verify(shortcut,'shortcut');
+   await page.keyboard.press('Enter');
+  }
   const title=page.locator('#play-consumables-title');
   await verify(title,'supplies');
   await page.setViewportSize(turned);
@@ -275,6 +292,18 @@ async function checkSearch(page,width,font,cards,requests){
   }
   const firstRow=page.locator('[data-play-list="items"] .play-item').first();
   await verify(firstRow,'supplies-preview',title);
+  if(touch){
+   const item=firstRow.locator('[data-play-read="item"]');
+   const dialog=page.locator('#dialog[open]');
+   await tapVisible(item);
+   await dialog.waitFor({timeout:3500});
+   await page.setViewportSize(initial);
+   await tapVisible(dialog.locator('.dialog-close'));
+   await dialog.waitFor({state:'hidden'});
+   await verify(item,'touch-return');
+   assert.deepEqual(requests,[]);
+   return;
+  }
   if(!retry&&width===430&&initial.height===750&&!font)await page.screenshot({path:join(out,'supplies-turned.png')});
   await page.keyboard.press('Tab');
   const list=page.locator('[data-play-list="items"]');
@@ -459,8 +488,20 @@ async function checkReset(page,width,font,cards,requests){
  assert.equal(await cards.count(),12);
  assert.deepEqual(requests,[]);
 }
+async function tapVisible(control){
+ const page=control.page();
+ await settle(page);
+ const center=await control.evaluate(el=>{
+  const r=el.getBoundingClientRect();
+  const x=r.left+r.width/2,y=r.top+r.height/2;
+  return {x,y,hit:el.contains(document.elementFromPoint(x,y))};
+ });
+ assert.ok(center.hit,`covered tap target ${control} at ${JSON.stringify(center)} in ${JSON.stringify(page.viewportSize())}`);
+ await page.touchscreen.tap(center.x,center.y);
+}
 async function checkCastingLoad(page,requests){
- const inventory=scenario==='casting-items'||scenario==='casting-items-scroll';
+ const touch=scenario==='casting-items-touch';
+ const inventory=scenario.startsWith('casting-items');
  const endpoint=inventory?'**/api/inventory':'**/api/spellbook';
  let release;
  const pending=new Promise(resolve=>{release=resolve});
@@ -482,7 +523,9 @@ async function checkCastingLoad(page,requests){
   await route.continue();
  });
  const reading=page.waitForRequest(endpoint,{timeout:5000});
- await page.locator('.book-cast-link').press('Enter');
+ const cast=page.locator('.book-cast-link');
+ if(touch)await cast.tap();
+ else await cast.press('Enter');
  await reading;
  try{
   const entry=page.locator('#play-actions-title:focus, #play-content:focus');
@@ -521,10 +564,42 @@ async function checkCastingLoad(page,requests){
   if(scrolled){
    await settle(page);
    const start=await page.evaluate(()=>window.scrollY);
-   await page.evaluate(()=>window.scrollBy(0,-24));
+   await page.evaluate(()=>window.scrollBy(0,window.scrollY>=24?-24:24));
    await settle(page);
    scrollY=await page.evaluate(()=>window.scrollY);
-   assert.ok(start-scrollY>=20,'test requires room to scroll towards the hero');
+   assert.ok(Math.abs(start-scrollY)>=20,'test requires a manual scroll before the response');
+  }
+  if(scenario==='casting-items-pan'){
+   const strip=page.locator('[data-play-list="scopes"]');
+   await strip.evaluate(el=>{el.scrollLeft=el.scrollWidth});
+   await settle(page);
+   const before=await strip.evaluate(el=>({left:el.scrollLeft,width:el.clientWidth}));
+   assert.ok(before.left>20);
+   release();
+   await page.locator('#play-show-consumables').waitFor();
+   await settle(page);
+   assert.deepEqual(await strip.evaluate(el=>({left:el.scrollLeft,width:el.clientWidth})),before);
+   assert.equal(await entry.count(),1);
+   assert.equal(calls,1);
+   assert.deepEqual(requests,[]);
+   return;
+  }
+  if(scenario==='casting-items-focus'){
+   const last=page.locator('[data-play-spell-scope]').last();
+   for(let i=0;i<8&&!await last.evaluate(el=>document.activeElement===el);i++)await page.keyboard.press('Tab');
+   await settle(page);
+   assert.ok(await last.evaluate(el=>document.activeElement===el));
+   release();
+   await page.locator('#play-show-consumables').waitFor();
+   await settle(page);
+   const edges=await last.evaluate(el=>{
+    const row=el.parentElement.getBoundingClientRect(),r=el.getBoundingClientRect();
+    return {focus:document.activeElement===el,left:r.left-row.left,right:row.right-r.right};
+   });
+   assert.ok(edges.focus&&edges.left>=-1&&edges.right>=-1,JSON.stringify(edges));
+   assert.equal(calls,1);
+   assert.deepEqual(requests,[]);
+   return;
   }
   const leave=scenario==='casting-load';
   if(leave)await page.keyboard.press('Shift+Tab');
@@ -537,12 +612,17 @@ async function checkCastingLoad(page,requests){
   if(scenario==='casting-wrap'&&page.viewportSize().width===430)await page.screenshot({path:join(out,'wrap-'+page.viewportSize().height+'.png')});
   if(scrolled)assert.equal(await page.evaluate(()=>window.scrollY),scrollY,'book response undid a manual scroll');
   else if(!leave)assert.ok(await entry.evaluate(el=>{
-   const target=el.id==='play-content'?el.querySelector('.play-spell-scopes'):el;
+   const target=document.querySelector('#play-content .play-spell-scopes');
    const r=target.getBoundingClientRect();
+   const heading=el.getBoundingClientRect();
    const bar=document.querySelector('.bottomnav');
    const limit=bar?.getClientRects().length?bar.getBoundingClientRect().top:innerHeight;
-   return r.height>1&&r.top>=-1&&r.bottom<=limit+1;
+   return heading.top>=-1&&r.height>1&&r.top>=-1&&r.bottom<=limit+1;
   }));
+  if(touch){
+   await tapVisible(page.locator('#play-show-consumables'));
+   await page.locator('#play-consumables-title:focus').waitFor({timeout:3000});
+  }
   assert.equal(calls,1);
   assert.deepEqual(requests,[]);
  }finally{release()}
@@ -591,7 +671,7 @@ async function check(page,width,font){
  try{
   await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
   page.on('request',req=>{if(req.method()==='POST')requests.push(new URL(req.url()).pathname)});
-  if(['casting-load','casting-wait','casting-retry','casting-wrap','casting-scroll','casting-items','casting-items-scroll'].includes(scenario))return await checkCastingLoad(page,requests);
+  if(scenario?.startsWith('casting-'))return await checkCastingLoad(page,requests);
   if(scenario==='retry')return await checkRetry(page,width,font,requests);
   if(suppliesRetries.includes(scenario))await page.route('**/api/workspace',async route=>{
    const response=await route.fetch();
@@ -604,7 +684,7 @@ async function check(page,width,font){
   const results=page.locator('#personal-spell-results');
   const cards=results.locator('[data-personal-spell]');
   if(scenario==='reset')return await checkReset(page,width,font,cards,requests);
-  if(['search','toggle','toolbar','supplies',...suppliesRetries].includes(scenario))return await checkSearch(page,width,font,cards,requests);
+  if(['search','toggle','toolbar','supplies','supplies-touch',...suppliesRetries].includes(scenario))return await checkSearch(page,width,font,cards,requests);
   if(scenario)return await checkReturn(page,width,font,requests,results,cards);
   await next.press('Enter');
   assert.equal(await cards.count(),1);
@@ -667,8 +747,15 @@ const compactSizes=[[430,750,'polar'],[430,751,'coal'],[431,750,'atlas'],[412,68
 const scrollSizes=compactSizes.filter(([width,height])=>width<=430&&height>680&&height<=750);
 const extraRetries=['supplies-scroll-fail','supplies-scroll','supplies-fail','supplies-empty'];
 const suppliesRetries=['supplies-retry','supplies-leave',...extraRetries];
-const narrowOnly=[...extraRetries,'casting-scroll','casting-items','casting-items-scroll'].includes(scenario);
-const sizes=narrowOnly?scrollSizes:['casting-wrap','supplies',...suppliesRetries].includes(scenario)?compactSizes:standardSizes;
+const delayed=['casting-scroll','casting-items','casting-items-scroll','casting-items-touch'].includes(scenario);
+const narrowOnly=extraRetries.includes(scenario)||delayed;
+const allSizes=[...standardSizes,...compactSizes];
+// Include the phone layouts with a visible heading as well as the clipped-heading range.
+const sizes=['casting-items-pan','casting-items-focus'].includes(scenario)?allSizes.filter(([w,h])=>w<=430&&h<=680)
+ :scenario==='supplies-touch'?allSizes
+ :delayed?allSizes.filter(([w,h])=>w===568||w<=431&&h>680)
+ :narrowOnly?scrollSizes
+ :['casting-wrap','supplies',...suppliesRetries].includes(scenario)?compactSizes:standardSizes;
 for(const font of (narrowOnly?[24]:[0,24])){
  const browser=await chromium.launch({channel:'msedge',args:font?['--blink-settings=minimumFontSize=24']:[]});
  try{

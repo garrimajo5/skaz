@@ -710,7 +710,7 @@ const SkazPlay = (()=>{
   if(!spells.length)return '<section class="panel play-empty" data-play-section="book"><button id="play-prepare-spells" data-play-prepare="spells">'+(SkazStorage.spellLearningMode?.()==='known'?'Добавить известные заклинания':'Подготовить заклинания')+' <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></section>';
   const visible=spells.filter(x=>inSpellScope(x.entry.spell,spellScope));
   const groups=[['action','Действие'],['bonus','Бонусное действие'],['reaction','Реакция'],['long','Длительное сотворение'],['other','Прочее']];
-  return '<section class="panel play-spells" data-play-section="book"><h3 class="visually-hidden">'+(SkazStorage.spellLearningMode?.()==='known'?'Заклинания и заговоры':'Подготовленные и заговоры')+'</h3><div class="play-spell-scopes" data-play-list="scopes" role="group" aria-label="Заклинания по ситуации">'+spellScopes.map(([id,label])=>'<button data-play-spell-scope="'+id+'" aria-pressed="'+(spellScope===id)+'">'+label+(id==='all'?' '+spells.length:'')+'</button>').join('')+(showConsumablesLink?'<button id="play-show-consumables">Расходники <span class="ui-inline-icon" data-ui-icon="arrow-down"></span></button>':'')+'</div><div class="play-list" tabindex="0" role="region" aria-label="Заклинания персонажа" data-play-list="spells">'+(visible.length?groups.map(([id,label])=>{const rows=visible.filter(x=>castingGroup(x.entry.spell)===id);if(!rows.length)return '';return '<h3 class="play-action-heading" data-play-spell-group="'+id+'">'+label+'</h3>'+rows.map(item=>spellAction(item,id,label,level)).join('');}).join(''):'<p class="small">В этой группе нет заклинаний.</p>')+'</div></section>';
+  return '<section class="panel play-spells" data-play-section="book"><h3 class="visually-hidden">'+(SkazStorage.spellLearningMode?.()==='known'?'Заклинания и заговоры':'Подготовленные и заговоры')+'</h3><div class="play-spell-scopes" role="group" aria-label="Заклинания по ситуации"><div data-play-list="scopes">'+spellScopes.map(([id,label])=>'<button data-play-spell-scope="'+id+'" aria-pressed="'+(spellScope===id)+'">'+label+(id==='all'?' '+spells.length:'')+'</button>').join('')+'</div>'+(showConsumablesLink?'<button id="play-show-consumables" aria-label="Расходники" title="Расходники"><span class="consumables-label">Расходники</span><span class="consumables-potion" data-ui-icon="potion"></span> <span class="ui-inline-icon" data-ui-icon="arrow-down"></span></button>':'')+'</div><div class="play-list" tabindex="0" role="region" aria-label="Заклинания персонажа" data-play-list="spells">'+(visible.length?groups.map(([id,label])=>{const rows=visible.filter(x=>castingGroup(x.entry.spell)===id);if(!rows.length)return '';return '<h3 class="play-action-heading" data-play-spell-group="'+id+'">'+label+'</h3>'+rows.map(item=>spellAction(item,id,label,level)).join('');}).join(''):'<p class="small">В этой группе нет заклинаний.</p>')+'</div></section>';
  }
 
  function consumableRow(item){
@@ -980,7 +980,7 @@ const SkazPlay = (()=>{
   if(!kept||!nextHealthy||!previous||!recent||!draftSide)return false;
 
   if(changed==='items'){
-   const scopes=kept.querySelector('[data-play-list="scopes"]');
+   const scopes=kept.querySelector('.play-spell-scopes');
    const link=scopes?.querySelector('#play-show-consumables');
    const nextLink=nextHealthy.querySelector('#play-show-consumables');
    if(link&&!nextLink)link.remove();
@@ -1130,7 +1130,7 @@ const SkazPlay = (()=>{
    const returnToItems=retryItems&&entries&&document.activeElement===focusAnchor&&globalThis.scrollY===retryScroll;
    refresh(hasReadyPeer&&!invalidSnapshot?kind:null);
    if(returnToItems&&document.activeElement===focusAnchor&&!document.getElementById('dialog')?.open)focusConsumables();
-   if(bookState==='ready'&&!retryButton&&!keepReady&&document.activeElement?.id==='play-content'){
+   if(bookState==='ready'&&!retryButton&&!keepReady&&['play-content','play-actions-title'].includes(document.activeElement?.id)){
     revealLoadedCastingFilters(document.activeElement);
    }
    if(status!=='loading'&&status!=='retrying'&&(bookState==='error'||inventoryState==='error')&&
@@ -1227,8 +1227,8 @@ const SkazPlay = (()=>{
  }
  document.addEventListener('focusin',event=>{
   const button=event.target;
-  if(button.matches?.('.play-spell-scopes button:focus-visible')){
-   SkazUI.revealInlineControl(button.closest('.play-spell-scopes'),button);
+  if(button.matches?.('[data-play-spell-scope]:focus-visible')){
+   SkazUI.revealInlineControl(button.closest(spellScopesSelector),button);
   }
   if(button.matches?.('.play-actions :is(button, select, summary):focus-visible')){
    requestAnimationFrame(()=>{
