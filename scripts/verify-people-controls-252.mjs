@@ -98,6 +98,7 @@ async function inspectCards(page,profile){
 }
 async function inspectSave(page,profile){
  const item=page.locator('#campaign-people-results [data-campaign-action=person-open]').last();
+ const personId=await item.getAttribute('data-target');
  await item.press('Enter');
  const edit=page.locator('[data-campaign-action=edit]');
  const nav=page.locator('.campaign-sections [data-target=journal]');
@@ -137,6 +138,14 @@ async function inspectSave(page,profile){
    await inspect(page,heading,'save',phase,profile);
    assert.equal(await heading.textContent(),'Дневник');
    assert.equal(await nav.getAttribute('aria-current'),'page');
+   await page.reload();
+   await page.locator('#sync-status[data-status=ready]').waitFor();
+   await page.locator('.campaign-sections [data-target=people] svg').tap();
+   const same=page.locator('#campaign-people-results [data-campaign-action=person-open][data-target="'+personId+'"]');
+   await same.press('Enter');
+   await page.locator('#campaign-content .session-text').filter({hasText:description}).first().waitFor();
+   assert.equal(await page.locator('#campaign-content .session-text').first().textContent(),description);
+   await inspect(page,heading,'save','reload',profile);
   }else{
    await page.locator('#campaign-content .session-text').filter({hasText:description}).first().waitFor();
    await inspect(page,move?nav:edit,'save',phase,profile);
