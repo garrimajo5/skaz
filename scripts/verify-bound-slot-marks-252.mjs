@@ -5,9 +5,10 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
 const options=process.argv.slice(3);
-const large=options.includes('--large-type'),last=options.includes('--last-slot');
-const lateMenu=options.includes('--late-menu');
-if((lateMenu&&!last)||!process.argv[2]||options.some(option=>!['--large-type','--last-slot','--late-menu'].includes(option)))throw Error('Usage: node scripts/verify-bound-slot-marks-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--last-slot [--late-menu]]');
+const replay=options.includes('--note-replay');
+const large=options.includes('--large-type'),last=replay||options.includes('--last-slot');
+const lateMenu=replay||options.includes('--late-menu');
+if((lateMenu&&!last)||!process.argv[2]||options.some(option=>!['--large-type','--last-slot','--late-menu','--note-replay'].includes(option)))throw Error('Usage: node scripts/verify-bound-slot-marks-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--last-slot [--late-menu] | --note-replay]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const flags={classAdvancement:true,multiclassRead:true,multiclassWrites:true};
 const store=openStore(':memory:',flags);
@@ -44,15 +45,19 @@ try{
    try{
     await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
     let pending;
+    const requests=[];
     await page.route(origin+'/api/**',async route=>{
      const request=route.request(),headers=request.headers();
      if(request.method()!=='POST'||headers.origin!==origin)return route.continue();
+     const change=request.url()===origin+'/api/resources/change'?request.postDataJSON():null;
+     if(replay&&change)requests.push(change);
      const response=await route.fetch({headers:{...headers,origin:publicOrigin},maxRedirects:0});
-     if(pending&&request.url()===origin+'/api/resources/change'&&request.postDataJSON().resource?.counterId===pending.counterId){
+     if(pending&&change?.resource?.counterId===pending.counterId){
       const gate=pending;
       pending=null;
       gate.saved.resolve(response.status());
       await gate.release.promise;
+      if(replay)return route.abort('failed');
      }
      await route.fulfill({response});
     });
@@ -94,14 +99,17 @@ try{
     await page.emulateMedia({forcedColors:'active'});
     await check('spells',full);
     for(const [index,binding] of slotBindings.entries()){
+     if(replay&&index===0)continue;
      const from=lateMenu||index?'play':'spells',to=from==='play'?'spells':'play';
      await check(from,full);
      const target=page.locator('[data-counter-id="'+binding.counterId+'"][data-counter-delta="-1"]').first();
+     const revision=view.read().revision;
      const spent=full.map((n,i)=>n-Number(i===index));
      if(lateMenu){
       const gate={counterId:binding.counterId,saved:Promise.withResolvers(),release:Promise.withResolvers()};
       pending=gate;
       const note=page.locator('.quick-tools[open] #quick-note');
+      const suffix=replay?' '+width:'';
       const draft=page.locator('#quick-note-body');
       const frame=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
       const checkNote=async()=>{
@@ -122,7 +130,7 @@ try{
        })]);
        assert.equal(status,200);
        const saved=view.read();
-       assert.equal(saved.revision,before.revision+index*2+1);
+       assert.equal(saved.revision,revision+1);
        assert.deepEqual(saved.characterSheet.counters.map(c=>c.current),spent);
        await page.locator('#quick-tools-toggle').tap();
        for(let step=0;step<8&&!await note.evaluate(el=>document.activeElement===el);step++)await page.keyboard.press('Tab');
@@ -130,7 +138,7 @@ try{
        if(index===1){
         await page.keyboard.press('Enter');
         await draft.waitFor();
-        await page.keyboard.insertText('Лс у реки');
+        await page.keyboard.insertText('Лс у реки'+suffix);
         await page.keyboard.press('Home');
         await page.keyboard.press('ArrowRight');
        }
@@ -138,33 +146,50 @@ try{
        if(index===0)await checkNote();
        else await frame();
       }finally{clearTimeout(timer);gate.release.resolve()}
-      await ready();
+      if(replay)await page.locator('#resource-send:not([aria-disabled])').waitFor({state:'attached'});
+      else await ready();
       if(index===1){
        assert.ok(await draft.evaluate(el=>document.activeElement===el),'draft focus');
        await page.keyboard.insertText('е');
-       assert.equal(await draft.inputValue(),'Лес у реки');
-       await page.keyboard.press('Escape');
+       assert.equal(await draft.inputValue(),'Лес у реки'+suffix);
+       await page.keyboard.press(replay?'Enter':'Escape');
        await draft.waitFor({state:'hidden'});
       }
-      await checkNote();
-      await page.keyboard.press('Escape');
-      assert.ok(await page.locator('#quick-tools-toggle').evaluate(el=>el===document.activeElement));
+      if(replay){
+       await ready();
+       assert.equal(requests.length,3);
+       assert.deepEqual(requests[1],requests[0]);
+       assert.equal(requests[2].resource.kind,'note');
+       assert.equal(requests[2].expectedRevision,revision+1);
+       await page.reload();await ready();
+       const saved=view.read();
+       assert.equal(saved.revision,revision+2);
+       assert.deepEqual(saved.state.notes.slice(0,-1),before.state.notes);
+       assert.equal(saved.state.notes.at(-1).text,'Лес у реки'+suffix);
+       await page.locator('[data-play-recent]').getByText('Лес у реки'+suffix,{exact:true}).waitFor();
+      }else{
+       await checkNote();
+       await page.keyboard.press('Escape');
+       assert.ok(await page.locator('#quick-tools-toggle').evaluate(el=>el===document.activeElement));
+      }
      }else{
       await target.tap();await ready();
       await page.setViewportSize({width:height,height:width});
      }
      assert.deepEqual(view.read().characterSheet.counters.map(c=>c.current),spent);
      await check(to,spent);
-     await page.locator('#toast.show #undo').tap();await ready();
+     // A saved note is a newer command, so restore this fixture's slot manually.
+     const restore=replay?'.magic-resources [data-counter-id="pact-second"][data-counter-delta="1"]':'#toast.show #undo';
+     await page.locator(restore).first().tap();await ready();
      await page.setViewportSize({width,height});
      await check(from,full);
     }
     await page.emulateMedia({forcedColors:'none'});
     assert.deepEqual(await check('spells',full),colors);
     const after=view.read();
-    assert.equal(after.revision,before.revision+4);
+    assert.equal(after.revision,before.revision+(replay?3:4));
     assert.deepEqual(after.characterSheet.counters,before.characterSheet.counters);
-    console.log(width,height,theme,last?'last':'regular','OK');
+    console.log(width,height,theme,replay?'replay':last?'last':'regular','OK');
    }finally{await page.close()}
   }
  }finally{await browser.close()}
