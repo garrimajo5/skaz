@@ -8,8 +8,8 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe','history-wait','history-wait-observe','history-read','history-read-observe','history-switch'].includes(mode))){
- throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe|history-wait|history-wait-observe|history-read|history-read-observe|history-switch]');
+if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe','history-wait','history-wait-observe','history-read','history-read-observe','history-switch','links','links-observe'].includes(mode))){
+ throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe|history-wait|history-wait-observe|history-read|history-read-observe|history-switch|links|links-observe]');
 }
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture(), exported=source.exportActive(15);
@@ -96,6 +96,50 @@ async function inspectCards(page,profile){
   await resize(page,width,height);
   await inspect(page,item,'item'+index,'rotated-back',profile);
  }
+}
+async function inspectLink(page,link,kind,phase,profile){
+ await inspect(page,link,kind,phase,profile);
+ const clear=await link.evaluate(el=>{
+  const label=el.previousElementSibling.getBoundingClientRect();
+  const crest=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+  return label.top>=-1&&(label.left>=crest.right||label.top>=crest.bottom||label.bottom<=crest.top);
+ });
+ if(verify)assert.ok(clear,JSON.stringify({kind,phase,...profile}));
+}
+async function inspectLinks(page,profile){
+ const {width,height}=profile;
+ await page.locator('#campaign-people-results [data-campaign-action=person-open]').first().press('Enter');
+ for(const kind of ['quest','place']){
+  const link=page.locator('[data-campaign-action=reference][data-link-kind='+kind+']');
+  await link.waitFor();
+  for(const via of ['back','escape','touch']){
+   await link.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   if(via==='touch')await link.tap();
+   else await link.press('Enter');
+   const title=page.locator('#campaign-reference-title');
+   await title.waitFor();
+   assert.equal(await title.textContent(),await link.textContent());
+   const back=page.locator('#campaign-reference-back');
+   await back.focus();
+   await resize(page,height,width);
+   if(via==='escape')await page.keyboard.press('Escape');
+   else if(via==='touch')await back.tap();
+   else await back.press('Enter');
+   await title.waitFor({state:'hidden'});
+   await inspectLink(page,link,kind,via,profile);
+   await resize(page,width,height);
+   await inspectLink(page,link,kind,via+'-return',profile);
+  }
+ }
+ // Returning to the top by hand should override focus tracking.
+ await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+ await settle(page);
+ const place=page.locator('[data-campaign-action=reference][data-link-kind=place]');
+ assert.equal(await place.evaluate(el=>document.activeElement===el),true);
+ const outside=await place.evaluate(el=>el.getBoundingClientRect().top>=innerHeight);
+ await resize(page,height,width);
+ if(outside)assert.equal(await page.evaluate(()=>scrollY),0);
+ else await inspect(page,place,'place','still-visible',profile);
 }
 async function inspectCardSwitch(page,profile){
  const items=page.locator('#campaign-people-results [data-campaign-action=person-open]');
@@ -506,6 +550,12 @@ async function run(browser,profile){
  for(const name of ['Архивариус Альфа','Картограф Бета','Лоцман Гамма','Наблюдатель Дельта']){
   const personId=randomUUID();
   store.saveCampaignPerson(command({campaignId,personId,operation:'create',data:{details:{name,description:'Вымышленная запись для сценария поиска.',relation:null},knowledge:{id:randomUUID(),kind:'known',text:'Отметка учебной кампании.',sessionId}}}));
+  if(mode?.startsWith('links')&&name==='Архивариус Альфа'){
+   const questId=randomUUID(),placeId=randomUUID();
+   store.saveQuest(command({campaignId,questId,operation:'create',quest:{title:'Найти ключ',description:'Прочитать заметку. '.repeat(60),status:'active',steps:[]}}));
+   store.savePlace(command({campaignId,placeId,operation:'create',place:{title:'Зал архива',description:'Следы экспедиции. '.repeat(60),x:10,y:15,visited:true}}));
+   store.saveCampaignPerson(command({campaignId,personId,operation:'set-links',data:{links:[{kind:'quest',id:questId},{kind:'place',id:placeId}]}}));
+  }
   if(mode?.startsWith('history')&&name==='Архивариус Альфа'){
    for(let i=1;i<=12;i++)store.saveCampaignPerson(command({campaignId,personId,operation:'edit',data:{name,description:mode.startsWith('history-read')&&i===6?'Описание встречи. '.repeat(60):'Сверка '+i,relation:null}}));
   }
@@ -522,7 +572,8 @@ async function run(browser,profile){
   await page.goto(origin+'/#campaign');
   await page.locator('#sync-status[data-status=ready]').waitFor();
   await page.locator('.campaign-sections [data-target="people"]').press('Enter');
-  if(mode==='history-switch')await inspectCardSwitch(page,profile);
+  if(mode?.startsWith('links'))await inspectLinks(page,profile);
+  else if(mode==='history-switch')await inspectCardSwitch(page,profile);
   else if(mode?.startsWith('history-read'))await inspectOpenHistory(page,profile);
   else if(mode?.startsWith('history-wait'))await inspectWaiting(page,profile);
   else if(mode?.startsWith('history-touch'))await inspectHistoryTouch(page,profile);
