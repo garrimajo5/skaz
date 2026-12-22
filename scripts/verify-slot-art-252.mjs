@@ -18,14 +18,17 @@ async function check(page,route,touch){
  await ready();
  const first=page.locator(cards).first();
  await first.scrollIntoViewIfNeeded();
- await page.waitForFunction(selector=>Array.from(document.querySelectorAll(selector)).some(el=>el.querySelector('img')?.naturalWidth),cards);
+ await page.waitForFunction(selector=>Array.from(document.querySelectorAll(selector)).some(el=>{
+  const img=el.querySelector('img');
+  return img?.complete&&img.naturalWidth>0;
+ }),cards);
  await slot.evaluate(el=>el.scrollIntoView({block:'center',inline:'center'}));
  await slot.focus();
  await settle(page);
  if(!magic)assert.ok(await page.locator('[data-play-read=item]').count()>=2);
  const count=await page.evaluate(({cards,magic})=>{
   const rows=Array.from(document.querySelectorAll(cards));
-  const images=rows.flatMap(row=>Array.from(row.querySelectorAll('img'))).filter(img=>img.naturalWidth);
+  const images=rows.flatMap(row=>Array.from(row.querySelectorAll('img'))).filter(img=>img.complete&&img.naturalWidth>0);
   const controls=magic?['#personal-spell-search input[name=q]','#book-add-spell']:['[data-play-read=item]'];
   const nodes=[document.activeElement,...controls.map(s=>document.querySelector(s)),...rows,...images];
   const geometry=()=>[scrollX,scrollY,...nodes.flatMap(node=>{
@@ -44,7 +47,7 @@ async function check(page,route,touch){
   for(const image of images)image.addEventListener('load',()=>failures.add('reload'));
   const checkFrame=()=>{
    if(nodes.some(node=>!node.isConnected))failures.add('detached');
-   if(images.some((img,i)=>!img.naturalWidth||img.currentSrc!==sources[i]))failures.add('image');
+   if(images.some((img,i)=>!img.complete||!img.naturalWidth||img.currentSrc!==sources[i]))failures.add('image');
    if(document.activeElement!==nodes[0])failures.add('focus');
    if(JSON.stringify(geometry())!==before)failures.add('geometry');
    requestAnimationFrame(checkFrame);
