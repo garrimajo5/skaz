@@ -67,7 +67,21 @@ async function verify(browser,width,height,theme){
   const last=await ids();
   assert.equal(last.length,2);
   await decide(0,'cancel');
-  await decide(0,'skip');
+  const retry=page.locator('#proposals-retry');
+  await page.route('**/api/proposals',route=>route.fulfill({status:503,json:{error:'Временная ошибка'}}),{times:1});
+  await decide(0,'skip',async()=>{
+   await retry.waitFor();
+   await visible(retry,'failed read');
+   await page.setViewportSize({width:height,height:width});
+   await visible(retry,'rotate on error');
+   await retry.press('Enter');
+   await buttons.first().waitFor();
+   assert.ok(await list.evaluate(el=>document.activeElement===el),'retry focus');
+   await page.keyboard.press('Tab');
+   await visible(list.locator('summary').first(),'retry details');
+   await page.setViewportSize({width,height});await visible(list.locator('summary').first(),'details rotate');
+   await page.keyboard.press('Tab');
+  });
   assert.deepEqual(await ids(),last.slice(1));
   await visible(buttons.first(),'skip');
   await decide(0,'accept');
@@ -104,6 +118,20 @@ async function verify(browser,width,height,theme){
    while(decisions<12)await decide(0,'skip');
    await visible(filter,'empty');
    await list.getByText('Нет событий на проверку').waitFor();
+  }
+  for(const [hash,route,id] of [['quests','quests','quests-retry'],['map','places','map-retry']]){
+   await page.route('**/api/'+route,request=>request.fulfill({status:503,json:{error:'Временная ошибка'}}),{times:1});
+   await page.goto(origin+'/#'+hash);
+   const button=page.locator('#'+id);
+   await button.waitFor();
+   await button.focus();
+   await visible(button,'initial '+hash);
+   await page.setViewportSize({width:height,height:width});
+   await visible(button,'rotated '+hash);
+   await button.press('Enter');
+   await button.waitFor({state:'detached'});
+   assert.ok(await page.evaluate(()=>document.activeElement?.matches('.section-results')),'region '+hash);
+   await page.setViewportSize({width,height});await settle(page);
   }
   const after=store.read();
   assert.deepEqual(after.context,before.context);
