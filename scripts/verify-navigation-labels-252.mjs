@@ -1,3 +1,4 @@
+import {measure} from './measure-navigation-252.mjs';
 import assert from 'node:assert/strict';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {createRequire} from 'node:module';
@@ -10,32 +11,6 @@ const profiles=[[1512,982],[1180,820],[820,1180],[1000,568],[744,1133],[390,844]
 const common=['play','hero','spells','inventory','journal','quests','campaign','library'];
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 const rail='.sidebar nav:visible,.bottomnav:visible';
-
-function measure(buttons){
- return buttons.map(el=>{
-  const nav=el.closest('nav'),area=nav.getBoundingClientRect();
-  const b=el.getBoundingClientRect(),svg=el.querySelector('svg'),icon=svg.getBoundingClientRect();
-  const text=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),range=document.createRange(),lines=[];
-  while(text.nextNode()){
-   range.selectNodeContents(text.currentNode);
-   for(const r of range.getClientRects())if(r.width&&r.height)lines.push(r);
-  }
-  const group=[icon,...lines],top=Math.min(...group.map(r=>r.top)),bottom=Math.max(...group.map(r=>r.bottom));
-  const style=getComputedStyle(el);
-  const clearance=style.outlineStyle==='none'?0:parseFloat(style.outlineWidth)+parseFloat(style.outlineOffset);
-  return {
-   key:el.dataset.page??'people',icon:svg.querySelector('use')?.getAttribute('href'),
-   named:lines.length>0,selected:el.getAttribute('aria-current')==='page',
-   focused:el===document.activeElement&&el.matches(':focus-visible')&&style.outlineStyle!=='none',
-   visible:Math.min(b.left-area.left,area.right-b.right,b.top-area.top,area.bottom-b.bottom)>=clearance-1
-    &&el.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)),
-   centered:Math.abs((top+bottom-b.top-b.bottom)/2)<=2.5,
-   inside:group.every(r=>r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1),
-   // Compare within the scrollable content, allowing the rail itself to scroll.
-   rect:[b.width,b.height,b.left+nav.scrollLeft,b.top+nav.scrollTop,icon.x+nav.scrollLeft,icon.y+nav.scrollTop],
-  };
- });
-}
 
 async function verify(page){
  const buttons=page.locator(rail).locator('button:visible');
