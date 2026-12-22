@@ -1879,8 +1879,7 @@ function restoreWorkspaceDialogFocus() {
  }
  if(replacement&&!replacement.disabled){
   replacement.focus({preventScroll:true});
-  if(trigger.id==='quick-note')revealQuickControl(replacement);
-  else revealWorkspaceDialogTrigger(replacement,workspaceAction);
+  revealWorkspaceDialogTrigger(replacement,workspaceAction);
  }else if(trigger.id==='quick-note'){
   const menu=$('#quick-tools-toggle');
   menu?.focus({preventScroll:true});
@@ -1918,6 +1917,7 @@ function revealCatalogBookAfterResize(button){
  revealReadingFocus(button);
 }
 function revealWorkspaceDialogTrigger(target,workspaceAction){
+ if(target.id==='quick-note')return revealQuickControl(target);
  if(target.dataset?.catalogEntry!==undefined)return revealCatalogTitle(target);
  if(target.id==='edit-stats'){
   revealBelowHeroToolbar(target);
