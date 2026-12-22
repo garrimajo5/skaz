@@ -36,6 +36,42 @@ async function measure(page,battle){
  return result.counters;
 }
 
+async function checkTabPath(page,expectedCount){
+ const start=page.locator('#play-battle-toggle');
+ await start.focus();
+ // Compare the actual controls, since adjacent slots have identical names.
+ const path=[];
+ const positions=await page.evaluateHandle(()=>new Map());
+ for(const [key,last] of [['Tab','play-summons'],['Shift+Tab','play-battle-toggle']]){
+  let count=0;
+  for(;;){
+   assert.ok(++count<=expectedCount,'Unexpected focus loop before '+last);
+   await page.keyboard.press(key);
+   const item=await positions.evaluate(async seen=>{
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const el=document.activeElement,box=el.getBoundingClientRect();
+    const nav=document.querySelector('.bottomnav'),rail=el.closest('#quick-resource-list')?.getBoundingClientRect();
+    const bottom=nav?.getClientRects().length?nav.getBoundingClientRect().top:innerHeight;
+    if(!seen.has(el))seen.set(el,seen.size);
+    return {
+     id:el.id,position:seen.get(el),
+     label:(el.getAttribute('aria-label')||el.innerText||el.title||'').trim(),
+     hit:el.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)),
+     visible:box.top>=-1&&box.bottom<=bottom+1&&box.left>=Math.max(0,rail?.left??0)-1&&
+      box.right<=Math.min(innerWidth,rail?.right??innerWidth)+1
+    };
+   });
+   assert.ok(item.label&&item.hit&&item.visible,key+' '+JSON.stringify(item));
+   if(item.id===last)break;
+   if(key==='Tab')path.push(item.position);
+   else assert.equal(item.position,path.pop(),'Reverse path differs at '+item.label);
+  }
+  assert.equal(count,expectedCount,'Missing stop on '+key);
+ }
+ await positions.dispose();
+ assert.equal(path.length,0);
+}
+
 async function checkCommands(browser,width,height,theme,large){
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(7500);
@@ -58,6 +94,8 @@ async function checkCommands(browser,width,height,theme,large){
   await page.goto(origin+'/#play');
   await page.locator('#sync-status[data-status=ready]').waitFor();
   await page.evaluate(()=>document.fonts.ready);
+  // Fixed fixture: narrow screens place the 16 resource stops before summons.
+  await checkTabPath(page,width<=820?20:4);
   for(const id of ['play-battle-toggle','play-next-round','play-battle-end','play-summons']){
    const control=page.locator('#'+id);
    await control.evaluate(el=>{el.scrollIntoView({block:'center',behavior:'instant'});el.focus({preventScroll:true});});
