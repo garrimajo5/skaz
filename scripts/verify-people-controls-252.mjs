@@ -8,8 +8,8 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe','history-wait','history-wait-observe','history-read','history-read-observe','history-switch','links','links-observe','references','references-observe','links-read','links-read-observe','links-position','links-position-observe','links-steps','links-steps-observe','links-route','links-route-observe','links-save','links-save-observe','links-reading','links-reading-observe','links-retry','links-retry-observe','links-editor','links-editor-observe','links-return','links-return-observe'].includes(mode))){
- throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe|history-wait|history-wait-observe|history-read|history-read-observe|history-switch|links|links-observe|references|references-observe|links-read|links-read-observe|links-position|links-position-observe|links-steps|links-steps-observe|links-route|links-route-observe|links-save|links-save-observe|links-reading|links-reading-observe|links-retry|links-retry-observe|links-editor|links-editor-observe|links-return|links-return-observe]');
+if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe','history-wait','history-wait-observe','history-read','history-read-observe','history-switch','links','links-observe','references','references-observe','links-read','links-read-observe','links-position','links-position-observe','links-steps','links-steps-observe','links-route','links-route-observe','links-save','links-save-observe','links-reading','links-reading-observe','links-retry','links-retry-observe','links-editor','links-editor-observe','links-return','links-return-observe','links-retry-form','links-retry-form-observe'].includes(mode))){
+ throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe|history-wait|history-wait-observe|history-read|history-read-observe|history-switch|links|links-observe|references|references-observe|links-read|links-read-observe|links-position|links-position-observe|links-steps|links-steps-observe|links-route|links-route-observe|links-save|links-save-observe|links-reading|links-reading-observe|links-retry|links-retry-observe|links-editor|links-editor-observe|links-return|links-return-observe|links-retry-form|links-retry-form-observe]');
 }
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture(), exported=source.exportActive(15);
@@ -316,7 +316,14 @@ async function inspectStepRetry(page,profile){
   await response.dispose();
   await route.abort('failed');
  });
- await step.press('Space');
+ const form=mode.startsWith('links-retry-form');
+ if(form){
+  await card.locator('[data-personal-edit]').press('Enter');
+  await page.locator('#quest-step-12').fill('Ключ под фонтаном у башни');
+  await page.locator('#quest-done-12').check();
+  await page.locator('[data-remove-step="24"]').press('Enter');
+  await page.locator('#quest-form button[type=submit]').press('Enter');
+ }else await step.press('Space');
  await page.locator('#sync-status[data-status=pending]').waitFor();
  assert.equal(saved,true);
  assert.equal(await step.isChecked(),false);
@@ -328,6 +335,30 @@ async function inspectStepRetry(page,profile){
  await page.waitForFunction(id=>Array.from(document.querySelectorAll('[data-personal-step]')).some(el=>el.dataset.personalStep===id&&el.checked),id);
  assert.equal(requests.length,2);
  assert.deepEqual(requests[0],requests[1]);
+ if(form){
+  const confirmed=card.getByText('Ключ под фонтаном у башни',{exact:true});
+  await confirmed.waitFor({state:'attached'});
+  assert.equal(await card.locator('[data-quest-count]').textContent(),'13/24 этапов');
+  assert.equal(await query.inputValue(),'Ключ под фонтаном');
+  assert.equal(await more.evaluate(el=>el.parentElement.open),true);
+  assert.equal(await step.getAttribute('data-personal-step'),id);
+  assert.equal(await step.isChecked(),true);
+  await inspect(page,page.locator('#session-menu-trigger'),'form-retry','retried',profile);
+  await page.reload();
+  await page.locator('#sync-status[data-status=ready]').waitFor();
+  await page.locator('#personal-quest-results[aria-busy=false]').waitFor();
+  await query.fill('Ключ под фонтаном');
+  await query.press('Enter');
+  await confirmed.waitFor({state:'attached'});
+  await card.locator('[data-personal-edit]').press('Enter');
+  assert.equal(await page.locator('#quest-step-12').inputValue(),'Ключ под фонтаном у башни');
+  assert.equal(await page.locator('#quest-done-12').isChecked(),true);
+  assert.equal(await page.locator('.quest-step-editor').count(),24);
+  assert.equal(requests.length,2);
+  await page.keyboard.press('Escape');
+  await inspect(page,card.locator('[data-personal-edit]'),'form-retry','reopened',profile);
+  return;
+ }
  assert.equal(await card.locator('[data-quest-count]').textContent(),'13/25 этапов');
  assert.equal(await query.inputValue(),'Ключ под фонтаном');
  const row={...profile,key:'retry',phase:'replayed',visible:await step.isVisible(),active:await more.evaluate(el=>el.parentElement.open)};
