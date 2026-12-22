@@ -106,7 +106,7 @@ async function inspectQuestRoute(page,profile){
  await page.locator('#personal-quest-results[aria-busy=false]').waitFor();
  assert.equal(new URL(page.url()).hash,'#quests');
  const query=page.locator('#personal-quest-search input');
- const title=page.locator('#main h1');
+ const title=page.locator('#main h1:visible');
  assert.equal((await title.innerText()).trim(),'Задания');
  await inspect(page,title,'quest-route','entered',profile);
  assert.ok(await page.locator('#quests-next').isEnabled());
@@ -151,6 +151,15 @@ async function inspectQuestRoute(page,profile){
  assert.equal(await page.locator('#personal-quest-search select').inputValue(),'active');
  assert.equal(await card.count(),1);
  assert.equal(await card.locator('h3').textContent(),'Найти ключ');
+ await campaign.tap();
+ await page.locator('.campaign-sections [data-target=people]').tap();
+ await page.locator('#campaign-people-results [data-campaign-action=person-open]').first().tap();
+ await page.locator('[data-campaign-action=reference][data-link-kind=place]').tap();
+ await page.locator('#campaign-reference-page').tap();
+ await page.locator('#map-results[aria-busy=false]').waitFor();
+ assert.equal(new URL(page.url()).hash,'#map');
+ assert.equal((await title.innerText()).trim(),'Карта');
+ await inspect(page,title,'place-route','touch',profile);
 }
 async function inspectQuestSteps(page,profile){
  const {width,height}=profile;
