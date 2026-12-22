@@ -40,7 +40,8 @@ async function checkReturn(page,width,font,requests,results,cards){
    const toast=document.querySelector('#toast').getBoundingClientRect();
    const overlap=el.hasAttribute('data-book-empty')&&[r,el.nextElementSibling.getBoundingClientRect()].some(box=>
     toast.width&&toast.height&&toast.left<box.right&&toast.right>box.left&&toast.top<box.bottom&&toast.bottom>box.top);
-   return {visible:hit&&!overlap&&r.top>=-1&&r.bottom<=limit+1,overlap,top:r.top,limit};
+   const bottom=el.hasAttribute('data-book-empty')?el.nextElementSibling.getBoundingClientRect().bottom:r.bottom;
+   return {visible:hit&&!overlap&&r.top>=-1&&bottom<=limit+1,overlap,top:r.top,bottom,limit};
   });
   const focus=await target.evaluate(el=>document.activeElement===el);
   if(!info.visible||!focus||width===320||width===390)await page.screenshot({path:join(out,[phase,width,font].join('-')+'.png')});
@@ -72,6 +73,55 @@ async function checkReturn(page,width,font,requests,results,cards){
  assert.equal(await status.inputValue(),'known');
  assert.deepEqual(requests,['/api/spellbook']);
 }
+async function checkSearch(page,width,font,cards,requests){
+ await cards.first().waitFor();
+ const input=page.locator('#personal-spell-search input[name=q]');
+ const initial=page.viewportSize();
+ const turned={width:initial.height,height:initial.width};
+ const summary=page.locator('.personal-book .book-filters summary');
+ if(!await input.isVisible())await summary.press('Enter');
+ await summary.press('Tab');
+ await page.keyboard.type('Fl');
+ const verify=async (control,phase)=>{
+  await settle(page);
+  const info=await control.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   const bar=document.querySelector('.bottomnav');
+   const limit=bar?.getClientRects().length?bar.getBoundingClientRect().top:innerHeight;
+   const hit=el.contains(document.elementFromPoint(r.left+12,r.top+r.height/2));
+   return {visible:hit&&r.top>=-1&&r.bottom<=limit+1,focus:document.activeElement===el,top:r.top,limit};
+  });
+  if(!info.visible||!info.focus||width===390&&phase==='rotated')await page.screenshot({path:join(out,[phase,width,font].join('-')+'.png')});
+  if(!info.visible||!info.focus)console.log(width,font,phase,info);
+  if(mode!=='observe')assert.ok(info.visible&&info.focus);
+ };
+ await verify(input,'typing');
+ await page.setViewportSize(turned);
+ await verify(input,'rotated');
+ assert.equal(await input.evaluate(el=>el.selectionStart),2);
+ await page.keyboard.type('y');
+ assert.equal(await input.inputValue(),'Fly');
+ await page.keyboard.press('Tab');
+ const scope=page.locator('#personal-spell-search select[name=scope]');
+ await verify(scope,'scope');
+ await page.setViewportSize(initial);
+ await verify(scope,'restored');
+ await page.keyboard.press('Shift+Tab');
+ await verify(input,'back');
+ const fields=page.locator('#personal-spell-search :is(select,button)');
+ assert.equal(await fields.count(),6);
+ for(let i=0;i<6;i++){
+  await page.keyboard.press('Tab');
+  await verify(fields.nth(i),'tab-'+i);
+ }
+ await page.setViewportSize(turned);
+ await verify(fields.last(),'reset');
+ await page.keyboard.press('Shift+Tab');
+ await verify(fields.nth(4),'find');
+ await page.keyboard.press('Enter');
+ assert.equal(await cards.count(),1);
+ assert.deepEqual(requests,[]);
+}
 async function check(page,width,font){
  const fixture=createQuickAccessFixture({wizardBook:true});
  const requests=[];
@@ -82,6 +132,7 @@ async function check(page,width,font){
   const next=page.locator('#personal-spell-next:enabled');
   const results=page.locator('#personal-spell-results');
   const cards=results.locator('[data-personal-spell]');
+  if(scenario==='search')return await checkSearch(page,width,font,cards,requests);
   if(scenario)return await checkReturn(page,width,font,requests,results,cards);
   await next.press('Enter');
   assert.equal(await cards.count(),1);
@@ -117,6 +168,18 @@ async function check(page,width,font){
   await page.setViewportSize({...page.viewportSize(),height:width-20});
   await settle(page);
   assert.ok(await passed(),'resize returned to a title the reader left');
+  // Leave the focused result behind, then rotate back to the original orientation.
+  await cards.last().evaluate(el=>el.scrollIntoView({block:'center'}));
+  await settle(page);
+  const leftBehind=()=>cards.first().evaluate(el=>document.activeElement===el&&el.querySelector('strong').getBoundingClientRect().bottom<0);
+  assert.ok(await leftBehind());
+  await page.setViewportSize({width,height:page.viewportSize().width});
+  await settle(page);
+  if(!await leftBehind()){
+   console.log('returned',width,font,await inspect());
+   await page.screenshot({path:join(out,'return-'+width+'-'+font+'.png')});
+  }
+  if(mode!=='observe')assert.ok(await leftBehind(),'rotation pulled the reader back to the first result');
   await page.locator('[data-book-scope=known]').press('Enter');
   const changed=results.locator('[data-personal-spell="'+id+'"]');
   if(!await changed.count()&&await next.count())await next.press('Enter');
