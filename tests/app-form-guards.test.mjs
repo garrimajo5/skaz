@@ -162,6 +162,32 @@ test('closing a play dialog reveals the focused command only when the dock cover
  assert.deepEqual(JSON.parse(result),[{block:'center',inline:'nearest',behavior:'instant'}]);
 });
 
+test('journal close reveals a refocused replacement once and respects context and deliberate focus changes',()=>{
+ const h=harness({hash:'#journal'});
+ const result=h.run(`(()=>{
+  const calls=[],button=$('#new-proposal'),dialog=$('#dialog');
+  button.id='new-proposal';
+  getComputedStyle=()=>({position:'static'});
+  button.getBoundingClientRect=()=>({left:110,right:210,top:240,bottom:284,height:44});
+  $('.bottomnav').getBoundingClientRect=()=>({top:256,height:64});
+  window.innerHeight=320;
+  window.scrollBy=options=>calls.push(options.top);
+  const close=(focus,route=routeVersion,context=SkazStorage.contextKey())=>{
+   document.activeElement=focus;
+   dialog.open=false;
+   workspaceDialogTrigger={trigger:{id:button.id,isConnected:false},workspaceAction:true,route,context};
+   restoreWorkspaceDialogFocus();
+  };
+  close(button);
+  restoreWorkspaceDialogFocus();
+  close(button,routeVersion+1);
+  close(button,routeVersion,'other-game');
+  close({id:'proposal-filter'});
+  return JSON.stringify(calls);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[32]);
+});
+
 test('rest returns to its own button and moves only enough to clear the crest or navigation',()=>{
  const h=harness({hash:'#play'});
  const result=h.run(`(()=>{
