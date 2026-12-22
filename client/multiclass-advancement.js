@@ -139,7 +139,7 @@ const SkazMulticlassAdvancement=(()=>{
   filter();
  }
  const maximumHitPoints=999,abilityImprovementPoints=2;
- const abilityRangeMessage='В каждом поле укажи целое число от 0 до '+abilityImprovementPoints+'.';
+ const abilityRangeMessage='Целое число от 0 до '+abilityImprovementPoints+'.';
  function describeAbilityIncreases(draft){
   const increases=Object.fromEntries(Object.keys(abilities).map(id=>[id,Number(draft[id]??0)]));
   const values=Object.values(increases);
@@ -1083,7 +1083,7 @@ const SkazMulticlassAdvancement=(()=>{
     if(invalid||total!==abilityImprovementPoints){
      const ids=Object.keys(increases);
      const choiceField=invalid??ids.find(id=>increases[id])??ids[0];
-     const message=invalid?abilityRangeMessage:'Распредели два пункта характеристик или выбери ручной путь.';
+     const message=invalid?abilityRangeMessage:abilityImprovementPoints+' очка или «Учесть вручную».';
      throw Object.assign(Error(message),{choiceField});
     }
     choice={kind:'abilities',increases};

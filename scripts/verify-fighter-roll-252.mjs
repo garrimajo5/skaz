@@ -240,6 +240,40 @@ async function verifySplit(page,host,before){
  await choice.selectOption('abilities');
  assert.equal(await con.inputValue(),'0');
  assert.equal(await intel.inputValue(),'0');
+ const checkReview=host.getByRole('checkbox',{name:/Остальные классовые/});
+ const preview=host.getByRole('button',{name:'Проверить повышение'});
+ const notice=host.locator('#advancement-choice-problem');
+ await intel.fill('1');
+ await checkReview.check();
+ await preview.tap();
+ await notice.waitFor();
+ for(const [width,height] of [[320,212],[820,1180],[1180,820],[390,460],[320,460],[700,350],[700,212],[320,300],[320,250],[320,212]]){
+  await page.setViewportSize({width,height});await frame(page);
+  const position=await intel.evaluate(field=>{
+   const box=field.closest('#dialog-content'), frame=box.getBoundingClientRect();
+   const foot=box.querySelector('.advancement-wizard-nav').getBoundingClientRect();
+   const text=box.querySelector('#advancement-choice-problem').getBoundingClientRect();
+   const input=field.getBoundingClientRect();
+   const bottom=Math.min(foot.top,frame.bottom);
+   return {field:input.top-frame.top,message:bottom-text.bottom,focused:field===document.activeElement,
+    label:field.parentElement.getBoundingClientRect().top-frame.top};
+  });
+  assert.ok(position.focused&&position.field>=0&&position.message>=0&&position.label>=-1&&await intel.evaluate(hit),'feedback '+width+'×'+height+' '+JSON.stringify(position));
+  assert.match(await notice.innerText(),/2 очка или «Учесть вручную»/);
+ }
+ await intel.fill('3');
+ await preview.tap();await frame(page);
+ assert.match(await notice.innerText(),/от 0 до 2/);
+ assert.ok(await intel.evaluate(el=>document.activeElement===el&&el.getBoundingClientRect().top>=0&&el.nextElementSibling.getBoundingClientRect().bottom<=innerHeight));
+ await intel.fill('1');
+ assert.equal(await notice.count(),0);
+ await choice.selectOption('manual');
+ assert.equal(await intel.count(),0);
+ await choice.selectOption('abilities');
+ assert.equal(await intel.inputValue(),'1');
+ await page.setViewportSize({width:820,height:1180});
+ await frame(page);
+ await checkReview.uncheck();
  await con.fill('1');await intel.fill('1');
  await verifyDraft();
  await host.getByRole('checkbox',{name:/Остальные классовые/}).check();

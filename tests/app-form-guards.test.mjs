@@ -107,9 +107,13 @@ test('advancement shows a clipped label with its visible field when the pair fit
   revealWorkspaceDialogControl();
   fieldTop=170;
   revealWorkspaceDialogControl();
-  return JSON.stringify(calls);
+  content.scrollTop=0;
+  fieldTop=88;
+  document.activeElement.nextElementSibling={id:'advancement-choice-problem',getBoundingClientRect:()=>({bottom:250})};
+  revealWorkspaceDialogControl();
+  return JSON.stringify([calls,content.scrollTop]);
  })()`);
- assert.deepEqual(JSON.parse(result),['label','field']);
+ assert.deepEqual(JSON.parse(result),[['label','field','field'],54]);
 });
 
 test('viewport changes reveal a hidden section field without touching a visible field or another form',()=>{
