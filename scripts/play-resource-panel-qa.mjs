@@ -173,6 +173,33 @@ async function collapseWithConcentration(page) {
   await list.waitFor();
 }
 
+async function checkResourceMarks(page) {
+  const circle = page.locator('#quick-resource-list .tracker-mark.circle').first();
+  const diamond = page.locator('#quick-resource-list .tracker-mark.diamond').first();
+  const circleStyle = await circle.evaluate(node => {
+    const style = getComputedStyle(node);
+    return {shape:style.borderRadius, color:style.color};
+  });
+  assert.equal(circleStyle.shape, '50%');
+  assert.notEqual(circleStyle.color, await diamond.evaluate(node => getComputedStyle(node).color));
+  const angle = await diamond.evaluate(node => {
+    const matrix = new DOMMatrixReadOnly(getComputedStyle(node).transform);
+    return Math.round(Math.atan2(matrix.b, matrix.a) * 180 / Math.PI);
+  });
+  assert.equal(angle, 45);
+  for (const mark of [circle, diamond]) {
+    const box = await mark.evaluate(node => {
+      const button = node.closest('button').getBoundingClientRect();
+      const shape = node.getBoundingClientRect();
+      return {width:button.width, height:button.height,
+        x:shape.left + shape.width / 2 - button.left - button.width / 2,
+        y:shape.top + shape.height / 2 - button.top - button.height / 2};
+    });
+    assert.ok(box.width >= 44 && box.height >= 44, JSON.stringify(box));
+    assert.ok(Math.abs(box.x) <= 1 && Math.abs(box.y) <= 1, JSON.stringify(box));
+  }
+}
+
 async function checkActionLayout(page, wide) {
   const guide = page.locator('.play-action-guide');
   assert.equal(await guide.isVisible(), wide);
@@ -187,15 +214,6 @@ async function checkActionLayout(page, wide) {
   assert.ok(readBounds.x + readBounds.width <= commandBounds.x);
   assert.ok(commandBounds.height >= 44);
   assert.equal(await row.evaluate(node => getComputedStyle(node).borderInlineStartWidth), '2px');
-  const circle = page.locator('#quick-resource-list .tracker-mark.circle').first();
-  const diamond = page.locator('#quick-resource-list .tracker-mark.diamond').first();
-  const circleStyle = await circle.evaluate(node => {
-    const style = getComputedStyle(node);
-    return {shape:style.borderRadius, color:style.color};
-  });
-  assert.equal(circleStyle.shape, '50%');
-  assert.notEqual(circleStyle.color, await diamond.evaluate(node => getComputedStyle(node).color));
-  assert.equal(await diamond.evaluate(node => getComputedStyle(node).rotate), '45deg');
 }
 
 async function checkResourceTabOrder(page, wide) {
@@ -277,7 +295,6 @@ const browser = await chromium.launch({channel: 'msedge', args: largeType ? ['--
 try {
   for (const profile of profiles) {
     const wide = profile.width >= 1000 && profile.height >= 600;
-    if (largeType && !wide) continue;
     const chargeArrival = !largeType && profile.width === 1512;
     const fixture = createQuickAccessFixture({chargedItem: chargeArrival});
     const page = await browser.newPage({viewport: {width: profile.width, height: profile.height}, hasTouch: !wide});
@@ -290,10 +307,11 @@ try {
       else await page.goto(url);
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.locator('.play-spell-action').first().waitFor();
+      await checkResourceMarks(page);
       if (largeType) {
-        await filterAndRestore(page);
-        results.push({...profile, wide, largeType, filterAndRestore: true});
-        console.log(profile.width + '×' + profile.height + ' ' + profile.theme + ' enlarged filter passed');
+        if (wide) await filterAndRestore(page);
+        results.push({...profile, wide, largeType, resourceMarks: true, filterAndRestore: wide});
+        console.log(profile.width + '×' + profile.height + ' ' + profile.theme + ' enlarged markers passed');
         continue;
       }
       await checkActionLayout(page, wide);
