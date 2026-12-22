@@ -1819,7 +1819,7 @@ function modal(html,{retainView=false,onCancel=null,focusReturn=null,revealFocus
   deferredCrestReveal=null;
   const active = document.activeElement;
   const action = focusReturn || active?.closest('#main .workspace-actions button[id]') || active?.closest('#catalog-results [data-catalog-book], #catalog-results [data-catalog-entry]');
-  const trigger = action || active?.closest('#edit-stats, #workspace-health, #workspace-wallet, #quick-note, #advance-class, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
+  const trigger = action || active?.closest('#edit-stats, #workspace-health, #workspace-wallet, #quick-note, #play-note, #advance-class, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
   workspaceDialogTrigger = trigger ? {trigger, workspaceAction:Boolean(action), route:routeVersion, context:SkazStorage.contextKey()} : null;
  }
  releaseDialogNotice();
@@ -1923,7 +1923,7 @@ function revealWorkspaceDialogTrigger(target,workspaceAction){
   revealBelowHeroToolbar(target);
   return;
  }
- if(target.matches?.(headerControlSelector)||target.dataset?.catalogBookId||target.dataset?.playCharges||target.id==='play-summon-stat-block'){
+ if(target.matches?.(headerControlSelector)||target.dataset?.catalogBookId||target.dataset?.playCharges||target.id==='play-note'||target.id==='play-summon-stat-block'){
   revealReadingFocus(target);
   return;
  }
@@ -2065,7 +2065,7 @@ const campaignNoticeControls='.campaign-sections button, #campaign-people-action
 const characterNoticeControls='.profile-sections a, .hero-toolbar button, .workspace-actions button';
 const consumablesFocusSelector='#play-consumables-title, #play-prepare-inventory, [data-play-charges]';
 const workspaceNoticeControls={
- play:'.play-battle-controls button:not([hidden]), .play-combat-bar, .quick-tools[open] .quick-tools-panel, .play-actor-tools button:not([hidden]), .play-actions :is(button,select), :is('+consumablesFocusSelector+'):focus',
+ play:'#play-note:focus, .play-battle-controls button:not([hidden]), .play-combat-bar, .quick-tools[open] .quick-tools-panel, .play-actor-tools button:not([hidden]), .play-actions :is(button,select), :is('+consumablesFocusSelector+'):focus',
  quests:'.workspace-actions button, #personal-quest-search :is(input,select,button), #personal-quest-results :is(input,button,summary), .demo-map-details :is(input,button,summary)',
  journal:'.workspace-actions button, .events-filter select, #proposal-results :is(button,summary)',
  inventory:'#inventory-page :is(input, select, button, summary), .workspace-actions button',
@@ -2385,7 +2385,7 @@ function castUndoOrigin(id,dialog){
  }
  return source?.isConnected&&!source.disabled&&source.dataset?.playCast===id?source:null;
 }
-function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,dialogAction=null,castUndoId=null,spentItemId=null,chargeControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false}={}){
+function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,workspaceTop=false,dialogAction=null,castUndoId=null,spentItemId=null,chargeControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false}={}){
  const notification=$('#toast'),dialog=$('#dialog');
  dismissBiographyConflict=null;
  clearTimeout(toastTimer);
@@ -2445,7 +2445,7 @@ function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialo
  notification.dataset.kind=error?'error':'success';
  notification.dataset.persistent=String(persistent);
  notification.dataset.resourceNotice=resourceUndo?'pending':resourceProblem?'problem':'';
- notification.dataset.position=(resourceProblem||inDialog&&dialogTop||undo&&!error&&!persistent&&!inDialog)?'top':'default';
+ notification.dataset.position=(workspaceTop||resourceProblem||inDialog&&dialogTop||undo&&!error&&!persistent&&!inDialog)?'top':'default';
  const undoMarkup='<button id="undo" title="Отменить" aria-label="Отменить"><span class="toast-undo-label">Отменить</span><span class="toast-undo-icon" data-ui-icon="undo" aria-hidden="true"></span></button>';
  const body=queuedUndo?`<span class="undo-detail">${esc(text)}</span><span class="undo-short" aria-hidden="true">Отмена в очереди</span>`:esc(text);
  notification.innerHTML=`<span${queuedUndo?' class="undo-status"':''}${persistent||dialogTop?' tabindex="0"':''}>${body}</span>${undo?undoMarkup:''}`;
@@ -2641,7 +2641,7 @@ function quickNote(){
    if(queued)SkazStorage.resourceDelta({kind:'note',text:note.text,at:note.at,time:note.time},1,SkazStorage.snapshotKey());
    submitted=true;
    closeModal();
-   if(queued)return toast('Личная заметка в очереди');
+   if(queued)return toast('Личная заметка в очереди',undefined,{workspaceTop:true});
    return change('Личная заметка сохранена',()=>state.notes.push(note));
   }catch(error){
    toast(error.message,undefined,{error:true,persistent:true});
