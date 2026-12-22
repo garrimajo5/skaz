@@ -15,12 +15,13 @@ const scenarios=flags.filter(flag=>flag!=='--large-type'&&flag!=='--lost');
 const advancementCase=new Map([
  ['--wizard',{endpoint:'apply',card:/Волшебник/,writes:1,book:2}],
  ['--entry',{endpoint:'multiclass-enter',card:/Воин/,writes:2,book:9}],
+ ['--split',{endpoint:'multiclass-raise',card:/Изобретатель/,writes:1,book:1}],
  ['--artificer',{endpoint:'multiclass-raise',card:/Изобретатель/,writes:1,book:1}],
  ['--feat',{endpoint:'multiclass-raise',card:/Следопыт/,writes:1,book:2}],
  ['--replace',{endpoint:'multiclass-raise',card:/Следопыт/,writes:1,book:4}],
 ]).get(scenarios[0]);
 if(!pkg||scenarios.length>1||(!advancementCase&&(lost||scenarios.some(flag=>!['--bind','--conflict'].includes(flag))))){
- throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--artificer|--feat|--replace|--wizard|--entry|--bind|--conflict] [--large-type] [--lost for --artificer, --entry, --replace, --feat or --wizard]');
+ throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--split|--artificer|--feat|--replace|--wizard|--entry|--bind|--conflict] [--large-type] [--lost for --split, --artificer, --entry, --replace, --feat or --wizard]');
 }
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
@@ -39,7 +40,8 @@ const userId='qa-level-owner';
 store.access.apply({action:'bootstrap-owner',userId,displayName:'Тест',campaignId:store.read().context.campaignId,characterId:store.read().context.characterId});
 const view=store.forUser(userId,'qa-class-footer',{write:true});
 const feat=flags.includes('--feat');
-const artificer=flags.includes('--artificer');
+const split=flags.includes('--split');
+const artificer=split||flags.includes('--artificer');
 if(artificer)prepareArtificer();
 if(feat||artificer)store.catalog.importEntries({schemaVersion:1,entries:reviewedFeatReferences()},{apply:true,withBundledLinks:true});
 const replacement=replacing||feat?prepareRanger(feat?3:4):null;
@@ -73,7 +75,8 @@ try{
  await l('#advance-class').tap();await host.waitFor();await host.getByRole('radio',{name:advancementCase?.card??/Воин/}).waitFor();await frame(page);
  const before=view.read();
  assert.equal(before.characterSheet.level,replacing?10:(feat||artificer)?9:4);
- if(artificer)await verifyArtificer(page,host,before);
+ if(split)await verifySplit(page,host,before);
+ else if(artificer)await verifyArtificer(page,host,before);
  else if(feat)await verifyFeat(page,host,before);
  else if(replacing)await verifyReplacement(page,host,before,replacement);
  else if(singleWizard)await verifyWizard(page,host,before);
@@ -150,6 +153,119 @@ async function verifyReviewWarning(page,host,before){
   assert.equal(view.read().revision,before.revision);
   await review.uncheck();
  }
+}
+
+async function verifySplit(page,host,before){
+ const next=host.getByRole('button',{name:'Далее →'});
+ const back=host.getByRole('button',{name:'Назад',exact:true});
+ const choice=host.getByRole('combobox',{name:'Что получить'});
+ const intel=host.getByRole('spinbutton',{name:'Интеллект'});
+ const con=host.getByRole('spinbutton',{name:'Телосложение'});
+ const card=name=>host.getByRole('radio',{name});
+ const art=card(/Изобретатель · Текущий класс/);
+ const wizard=card(/Волшебник · Текущий класс/);
+ const forward=async()=>{
+  await next.tap();
+  await host.getByText('Хиты за новую ступень').waitFor();
+  await next.tap();
+  await host.getByText('Подготовка заклинаний по классам').waitFor();
+  await next.tap();
+ };
+ const toClasses=async()=>{
+  await back.tap();await back.tap();await back.tap();
+  await art.waitFor();await frame(page);
+ };
+ const visible=async(control,id)=>{
+  await frame(page);
+  const position=await control.evaluate(el=>{
+   const box=el.closest('#dialog-content');
+   const frame=box.getBoundingClientRect();
+   const footer=box.querySelector('.advancement-wizard-nav').getBoundingClientRect();
+   const field=el.getBoundingClientRect();
+   const label=document.createRange();
+   label.selectNodeContents(el.parentElement.firstChild);
+   const name=label.getBoundingClientRect();
+   return {active:document.activeElement?.getAttribute('aria-label')||document.activeElement?.tagName,id:el.getAttribute('aria-label'),focused:document.activeElement===el,
+    label:Math.round(name.top-frame.top),field:Math.round(field.top-frame.top),
+    end:Math.round(Math.min(frame.bottom,footer.top)-field.bottom),
+    room:Math.round(Math.min(frame.bottom,footer.top)-frame.top-(field.bottom-name.top))};
+  });
+  assert.ok(position.focused&&position.field>=-1&&position.end>=-1&&
+   (position.room<0||position.label>=-1)&&await control.evaluate(hit),id+' '+JSON.stringify(position));
+ };
+ await art.locator('..').tap();
+ await forward();
+ await page.setViewportSize({width:320,height:212});await frame(page);
+ await choice.focus();
+ await page.keyboard.press('ArrowDown');
+ await intel.waitFor();
+ await visible(choice,'choice');
+ for(const name of ['Сила','Ловкость','Телосложение','Интеллект','Мудрость','Харизма']){
+  await page.keyboard.press('Tab');
+  await visible(host.getByRole('spinbutton',{name}),'tab');
+ }
+ for(const name of ['Мудрость','Интеллект','Телосложение','Ловкость','Сила']){
+  await page.keyboard.press('Shift+Tab');
+  await visible(host.getByRole('spinbutton',{name}),'reverse');
+ }
+ await intel.fill('1');
+ await con.fill('1');
+ const verifyDraft=async()=>{
+  assert.equal(await choice.inputValue(),'abilities');
+  assert.equal(await intel.inputValue(),'1');
+  assert.equal(await con.inputValue(),'1');
+  assert.equal(await host.locator('#advancement-ability-points').innerText(),'Распределено 2 из 2.');
+  assert.equal(view.read().revision,before.revision);
+ };
+ for(const [width,height] of [[1180,820],[700,350],[700,212],[390,288],[390,460],[320,460],[820,1180]]){
+  await page.setViewportSize({width,height});await frame(page);
+  await verifyDraft();
+  await visible(con,width+'x'+height);
+ }
+ await toClasses();
+ assert.ok(await art.isChecked());
+ assert.ok(await art.evaluate(el=>document.activeElement===el));
+ await forward();await verifyDraft();
+ await toClasses();
+ await wizard.locator('..').tap();
+ await forward();
+ assert.match(await host.innerText(),/На этой ступени нет выбора характеристик или черты/);
+ assert.equal(await choice.count(),0);
+ assert.equal(view.read().revision,before.revision);
+ await toClasses();
+ assert.ok(await wizard.isChecked());
+ await art.locator('..').tap();
+ await forward();
+ assert.equal(await choice.inputValue(),'manual');
+ await choice.selectOption('abilities');
+ assert.equal(await con.inputValue(),'0');
+ assert.equal(await intel.inputValue(),'0');
+ await con.fill('1');await intel.fill('1');
+ await verifyDraft();
+ await host.getByRole('checkbox',{name:/Остальные классовые/}).check();
+ await host.getByRole('button',{name:'Проверить повышение'}).tap();
+ const apply=host.getByRole('button',{name:'Подтвердить повышение'});
+ await apply.waitFor();
+ const review=await host.innerText();
+ for(const fact of ['Изобретатель · 3 → 4','Телосложение: 15 (+1)','Интеллект: 13 (+1)',
+  'Максимум хитов: 30 → 37. Текущие: 12.','Изобретатель · предел: 2 → 3','Волшебник · предел: 7.']){
+  assert.ok(review.includes(fact),fact);
+ }
+ assert.equal(view.read().revision,before.revision);
+ await apply.tap();
+ await finishAdvancement(page,host,before);
+ await page.reload();await ready(page);
+ const after=view.read();
+ assert.equal(after.revision,before.revision+1);
+ assert.equal(after.characterSheet.level,10);
+ assert.deepEqual(after.multiclassProfile.classes.map(c=>[c.classId,c.level]),[['artificer',4],['wizard',6]]);
+ const stats=before.characterStats.abilities;
+ assert.deepEqual(after.characterStats.abilities,{...stats,int:stats.int+1,con:stats.con+1});
+ assert.deepEqual(after.classFeats,before.classFeats);
+ assert.deepEqual(after.spellbook,before.spellbook);
+ assert.deepEqual(after.multiclassProfile.spellSources,before.multiclassProfile.spellSources);
+ assert.equal(after.state.hp,12);assert.equal(after.state.maxHp,37);
+ console.log(mode||'normal','split INT and CON, return, class switch and save OK');
 }
 
 async function verifyArtificer(page,host,before){
