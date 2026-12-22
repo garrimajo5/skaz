@@ -8,8 +8,8 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','card','card-observe','late'].includes(mode))){
- throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late]');
+if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe'].includes(mode))){
+ throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe]');
 }
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture(), exported=source.exportActive(15);
@@ -96,6 +96,49 @@ async function inspectCards(page,profile){
   await inspect(page,item,'item'+index,'rotated-back',profile);
  }
 }
+async function inspectDialogs(page,profile){
+ const {width,height}=profile;
+ const items=page.locator('#campaign-people-results [data-campaign-action=person-open]');
+ await items.last().waitFor();
+ const last=items.last();
+ await last.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+ await last.focus();await settle(page);
+ await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+ await settle(page);
+ if(await last.evaluate(el=>el.getBoundingClientRect().top>innerHeight)){
+  await resize(page,height,width);
+  assert.equal(await page.evaluate(()=>scrollY),0);
+  await resize(page,width,height);
+ }
+ for(const action of ['create','edit','add-knowledge','add-encounter']){
+  if(action==='edit'){
+   await last.press('Enter');
+   await page.locator('#campaign-section-heading:focus').waitFor();
+  }
+  const origin=page.locator('[data-campaign-action="'+action+'"][data-campaign-editor]').first();
+  await origin.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await settle(page);
+  if(action==='create'||action==='add-knowledge')await origin.press('Enter');else await origin.tap();
+  await page.locator('#campaign-editor-title').waitFor();
+  await resize(page,height,width);
+  if(action==='edit'){
+   const field=page.locator('#campaign-details-form [name=description]');
+   await field.fill('Неотправленная правка');
+   await field.evaluate(el=>el.setSelectionRange(2,7));
+   page.once('dialog',dialog=>dialog.dismiss());
+   await page.keyboard.press('Escape');
+   assert.equal(await field.inputValue(),'Неотправленная правка');
+   assert.deepEqual(await field.evaluate(el=>[document.activeElement===el,el.selectionStart,el.selectionEnd]),[true,2,7]);
+   page.once('dialog',dialog=>dialog.accept());
+  }
+  if(action==='create'||action==='add-knowledge')await page.keyboard.press('Escape');
+  else await page.locator('#campaign-editor-cancel').tap();
+  await page.locator('#dialog').waitFor({state:'hidden'});
+  await inspect(page,origin,action,'closed',profile);
+  await resize(page,width,height);
+  await inspect(page,origin,action,'back',profile);
+ }
+}
 async function inspectLate(page,profile){
  const input=page.locator('#campaign-query');
  const items=page.locator('#campaign-people-results [data-campaign-action=person-open]');
@@ -159,7 +202,8 @@ async function run(browser,profile){
   await page.goto(origin+'/#campaign');
   await page.locator('#sync-status[data-status=ready]').waitFor();
   await page.locator('.campaign-sections [data-target="people"]').press('Enter');
-  if(mode==='late')await inspectLate(page,profile);
+  if(mode?.startsWith('dialog'))await inspectDialogs(page,profile);
+  else if(mode==='late')await inspectLate(page,profile);
   else if(cards)await inspectCards(page,profile);
   else await inspectControls(page,profile);
   assert.deepEqual(errors,[]);
