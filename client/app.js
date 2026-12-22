@@ -2993,8 +2993,8 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const outlineTarget=classCard||(stageHeading||advancementField||agreementField||resizeFocus&&field.matches(':focus-visible')?field:null);
  const outline=outlineTarget?getComputedStyle(outlineTarget):null;
  const outlineClearance=outline?Math.max(0,(parseFloat(outline.outlineWidth)||0)+(parseFloat(outline.outlineOffset)||0)):0;
- const clippedAdvancementField=advancementField&&(focused.top-outlineClearance<top||focused.bottom+outlineClearance>bottom);
- const label=classCard||(agreementField?field.closest('label'):null)||(clippedAdvancementField?field.closest('.advancement-field'):null)
+ // Native focus scrolling may reveal the input while leaving its label above the viewport.
+ const label=classCard||(agreementField?field.closest('label'):null)||(advancementField?field.closest('.advancement-field'):null)
   ||(resizeFocus?field.closest('#sheet-form .sheet-counter label'):null);
  const labelBounds=label?.getBoundingClientRect();
  const showLabel=labelBounds&&labelBounds.height+2*outlineClearance<=bottom-top;

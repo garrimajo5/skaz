@@ -83,6 +83,35 @@ test('focusing a bottom navigation button reveals it in both scroll directions',
  assert.equal(nav.scrollLeft,65);
 });
 
+test('advancement shows a clipped label with its visible field when the pair fits',()=>{
+ const h=harness();
+ const result=h.run(`(()=>{
+  window.innerHeight=212;
+  const calls=[];
+  getComputedStyle=()=>({outlineWidth:'2px',outlineOffset:'2px'});
+  const content={scrollTop:0,getBoundingClientRect:()=>({top:12,bottom:200})};
+  let top=1,fieldTop=77;
+  const label={
+   getBoundingClientRect:()=>({top,bottom:fieldTop+60,height:fieldTop+60-top}),
+   scrollIntoView:()=>{calls.push('label');top=20;fieldTop=96;}
+  };
+  document.activeElement={
+   matches:selector=>selector.includes('.advancement-field'),
+   closest:selector=>selector==='#dialog-content'?content:selector==='.advancement-field'?label:null,
+   getBoundingClientRect:()=>({top:fieldTop,bottom:fieldTop+60,height:60}),
+   scrollIntoView:()=>calls.push('field')
+  };
+  revealWorkspaceDialogControl();
+  revealWorkspaceDialogControl();
+  top=-150;
+  revealWorkspaceDialogControl();
+  fieldTop=170;
+  revealWorkspaceDialogControl();
+  return JSON.stringify(calls);
+ })()`);
+ assert.deepEqual(JSON.parse(result),['label','field']);
+});
+
 test('viewport changes reveal a hidden section field without touching a visible field or another form',()=>{
  const h=harness();
  const result=h.run(`const scrolled=[];
