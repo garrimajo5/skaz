@@ -1,3 +1,4 @@
+import {measure} from './measure-navigation-252.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve,join} from 'node:path';
@@ -122,6 +123,49 @@ async function checkSearch(page,width,font,cards,requests){
  assert.equal(await cards.count(),1);
  assert.deepEqual(requests,[]);
 }
+async function checkReset(page,width,font,cards,requests){
+ await cards.first().waitFor();
+ const input=page.locator('#personal-spell-search input[name=q]');
+ if(!await input.isVisible())await page.locator('.personal-book .book-filters summary').press('Enter');
+ await input.fill('Fly');
+ await page.locator('#personal-spell-search select[name=level]').selectOption('9');
+ await page.locator('#personal-spell-search button[type=submit]').press('Enter');
+ await page.locator('[data-book-empty]').waitFor();
+ const reset=page.locator('#personal-spell-reset');
+ await reset.press('Enter');
+ await settle(page);
+ assert.equal(await input.inputValue(),'');
+ assert.equal(await page.locator('#personal-spell-search select[name=level]').inputValue(),'');
+ assert.equal(await cards.count(),12);
+ assert.ok(await reset.evaluate(el=>document.activeElement===el));
+ const nav=page.locator('.bottomnav:visible,.sidebar nav:visible');
+ const verify=async key=>{
+  await settle(page);
+  const el=nav.locator('[data-page='+key+'][aria-current=page]');
+  await el.waitFor();
+  const [info]=await el.evaluateAll(measure);
+  const readable=info.visible&&info.named&&info.centered&&info.inside;
+  if(width===320&&font===24)await page.screenshot({path:join(out,'selected-'+key+'.png')});
+  if(!readable){
+   console.log(width,font,key,info);
+   await page.screenshot({path:join(out,[key,width,font].join('-')+'.png')});
+  }
+  if(mode!=='observe')assert.ok(readable);
+ };
+ await verify('spells');
+ await nav.locator('[data-page=library]').tap();
+ await verify('library');
+ const initial=page.viewportSize();
+ await page.setViewportSize({width:initial.height,height:initial.width});
+ await verify('library');
+ await nav.locator('[data-page=spells]').tap();
+ await verify('spells');
+ await page.setViewportSize(initial);
+ await verify('spells');
+ await cards.first().waitFor();
+ assert.equal(await cards.count(),12);
+ assert.deepEqual(requests,[]);
+}
 async function check(page,width,font){
  const fixture=createQuickAccessFixture({wizardBook:true});
  const requests=[];
@@ -132,6 +176,7 @@ async function check(page,width,font){
   const next=page.locator('#personal-spell-next:enabled');
   const results=page.locator('#personal-spell-results');
   const cards=results.locator('[data-personal-spell]');
+  if(scenario==='reset')return await checkReset(page,width,font,cards,requests);
   if(scenario==='search')return await checkSearch(page,width,font,cards,requests);
   if(scenario)return await checkReturn(page,width,font,requests,results,cards);
   await next.press('Enter');
