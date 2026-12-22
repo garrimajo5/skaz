@@ -25,8 +25,59 @@ async function checkCrest(button,phase,width,font){
  }
  if(mode!=='observe')assert.ok(state.title&&state.art);
 }
+async function saveAfterLostResponse(page){
+ const writes=[];
+ let committed;
+ await page.route('**/api/spellbook',async route=>{
+  if(route.request().method()!=='POST')return route.continue();
+  writes.push(route.request().postData());
+  const response=await route.fetch();
+  const revision=(await response.json()).revision;
+  if(writes.length===1){
+   // The server already applied the command. Lose only the response.
+   committed=revision;
+   return route.abort('failed');
+  }
+  assert.equal(revision,committed);
+  await route.fulfill({response});
+ });
+ const save=page.locator('#spellbook-save');
+ await save.press('Enter');
+ await page.locator('#spellbook-save[data-catalog-save=retry]').waitFor();
+ await settle(page);
+ assert.equal(await page.locator('#toast.show[data-book-saved=true]').count(),0);
+ assert.ok(await save.evaluate(el=>{
+  const r=el.getBoundingClientRect();
+  const feedback=document.getElementById('spellbook-save-feedback'),msg=feedback.getBoundingClientRect();
+  return document.activeElement===el&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))&&
+   feedback.innerText.trim().length>0&&msg.height>0&&msg.top>=0&&msg.bottom<=innerHeight;
+ }));
+ await save.press('Enter');
+ await page.locator('#dialog').waitFor({state:'hidden'});
+ assert.ok(Number.isInteger(committed));
+ assert.equal(writes.length,2);
+ assert.ok(writes[0]&&writes[0]===writes[1]);
+}
+async function checkSaveMenu(page,width,font){
+ const trigger=page.locator('#session-menu-trigger');
+ const check=page.locator('#toast.show.book-saved-check');
+ if(width===320&&font===24)assert.equal(await check.count(),1);
+ if(await check.count()){
+  const box=await check.boundingBox();
+  await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+ }else await trigger.tap();
+ const menu=page.locator('#session-menu[open] .session-menu-panel');
+ await menu.waitFor();
+ await settle(page);
+ assert.equal(await check.count(),0);
+ await page.keyboard.press('Escape');
+ await menu.waitFor({state:'hidden'});
+ await settle(page);
+ assert.ok(await trigger.evaluate(el=>document.activeElement===el));
+}
 async function checkReturn(page,width,font,requests,results,cards){
- const empty=scenario==='empty';
+ const replay=scenario==='replay';
+ const empty=scenario==='empty'||replay;
  const input=page.locator('#personal-spell-search input[name=q]');
  const filters=page.locator('.personal-book .book-filters');
  await cards.first().waitFor();
@@ -40,7 +91,8 @@ async function checkReturn(page,width,font,requests,results,cards){
  const status=page.locator('#spellbook-status');
  assert.equal(await status.inputValue(),'prepared');
  await status.selectOption('known');
- await page.locator('#spellbook-save').press('Enter');
+ if(replay)await saveAfterLostResponse(page);
+ else await page.locator('#spellbook-save').press('Enter');
  await page.locator('#dialog').waitFor({state:'hidden'});
  await page.locator('#sync-status[data-status=ready]').waitFor();
  const target=empty?results.locator('[data-book-empty]'):cards;
@@ -92,6 +144,12 @@ async function checkReturn(page,width,font,requests,results,cards){
   if(mode!=='observe')assert.ok(info.visible&&focus);
  };
  await inspect('saved');
+ if(replay){
+  await checkSaveMenu(page,width,font);
+  assert.equal(await input.inputValue(),'Fly');
+  assert.deepEqual(requests,['/api/spellbook','/api/spellbook']);
+  return;
+ }
  await page.setViewportSize({width:page.viewportSize().height,height:width});
  await inspect('turned');
  assert.equal(await input.inputValue(),'Fly');
