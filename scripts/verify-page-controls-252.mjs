@@ -15,9 +15,16 @@ const {campaignId}=source.read().context;
 for(let i=11;i<=25;i++)source.saveQuest({campaignId,questId:randomUUID(),operation:'create',
  quest:{title:'Задание '+i,description:'Проверка страниц',status:'active',steps:[]},
  mutationId:randomUUID(),expectedRevision:source.read().revision});
+for(let i=1;i<=23;i++){
+ const seed=source.read();
+ source.createProposal({...seed.context,mutationId:randomUUID(),expectedRevision:seed.revision,proposalId:randomUUID(),
+  source:{kind:'manual-text',speaker:'Проводник',text:'Вымышленный дым над перевалом',offsetMs:60000},
+  suggestion:{kind:'journal',title:'Учебный костёр '+i,text:'Вымышленная запись для проверки'}});
+}
 const exported=source.exportActive(15);
 source.close();
 const routes=[
+ ['journal','proposals',10,23],
  ['quests','quests',12,25],
  ['inventory','inventory',10,30],
  ['inventory','inventory',10,30,'-bottom'],
@@ -183,8 +190,8 @@ try{
  if(filters){
   assert.equal(rows.length,profiles.length*8);
  }else{
-  assert.equal(rows.length,profiles.length*14);
-  assert.equal(rows.filter(row=>row.rotated).length,20);
+  assert.equal(rows.length,profiles.length*18);
+  assert.equal(rows.filter(row=>row.rotated).length,25);
   if(mode!=='observe')assert.ok(rows.some(row=>row.readingTop===0&&row.target==='inventory'&&row.width===844&&!row.suffix));
  }
  console.log(rows.length+' transitions');

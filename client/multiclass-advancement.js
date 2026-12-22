@@ -139,7 +139,7 @@ const SkazMulticlassAdvancement=(()=>{
   filter();
  }
  const maximumHitPoints=999,abilityImprovementPoints=2;
- const abilityRangeMessage='В каждом поле укажи целое число от 0 до '+abilityImprovementPoints+'.';
+ const abilityRangeMessage='Целое число от 0 до '+abilityImprovementPoints+'.';
  function describeAbilityIncreases(draft){
   const increases=Object.fromEntries(Object.keys(abilities).map(id=>[id,Number(draft[id]??0)]));
   const values=Object.values(increases);
@@ -1083,14 +1083,17 @@ const SkazMulticlassAdvancement=(()=>{
     if(invalid||total!==abilityImprovementPoints){
      const ids=Object.keys(increases);
      const choiceField=invalid??ids.find(id=>increases[id])??ids[0];
-     const message=invalid?abilityRangeMessage:'Распредели два пункта характеристик или выбери ручной путь.';
+     const message=invalid?abilityRangeMessage:abilityImprovementPoints+' очка или «Учесть вручную».';
      throw Object.assign(Error(message),{choiceField});
     }
     choice={kind:'abilities',increases};
    }
    if(draft.choiceKind==='feat'||draft.choiceKind==='manual-feat'){
     const value=draft.choiceKind==='feat'?{catalogId:draft.featId}:{name:draft.featName?.trim()};
-    if(!Object.values(value)[0])throw Object.assign(Error('Выбери черту или укажи её название.'),{choiceField:draft.choiceKind});
+    if(!Object.values(value)[0]){
+     const message=draft.choiceKind==='feat'?'Выбери черту из списка.':'Введи название.';
+     throw Object.assign(Error(message),{choiceField:draft.choiceKind});
+    }
     const agreement=draft.choiceKind==='feat'?draft.featAgreed:draft.manualFeatAgreed;
     choice={kind:'feat',feat:{...value,agreedWithGm:!!agreement}};
    }
@@ -1182,7 +1185,9 @@ const SkazMulticlassAdvancement=(()=>{
    el(body,'p','Общий уровень: '+current.level+' → '+(current.level+1)+'.');
    const max=payload.hitPoints.kind==='manual'?payload.hitPoints.maximum:current.multiclass.maxHp+next.hitPoints.maximumDelta;
    el(body,'p','Максимум хитов: '+current.multiclass.maxHp+' → '+max+'. Текущие: '+current.multiclass.hp+'.');
-   if(payload.hitPoints.kind==='roll'){
+   if(payload.hitPoints.kind==='manual'){
+    el(body,'p','Максимум задан вручную. Прибавки за уровень и Телосложение отдельно не начисляются.');
+   }else if(payload.hitPoints.kind==='roll'){
     const die=next.hitDie===undefined?'':' к'+next.hitDie;
     el(body,'p','Результат броска'+die+': '+payload.hitPoints.value+'.');
    }

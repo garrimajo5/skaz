@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
 import {join,resolve} from 'node:path';
@@ -34,6 +35,166 @@ async function measure(page,battle){
  assert.equal(result.counters.length,4);
  assert.ok(result.overflow<=1);
  return result.counters;
+}
+
+async function checkTabPath(page,expectedCount){
+ const start=page.locator('#play-battle-toggle');
+ await start.focus();
+ // Compare the actual controls, since adjacent slots have identical names.
+ const path=[];
+ const positions=await page.evaluateHandle(()=>new Map());
+ for(const [key,last] of [['Tab','play-summons'],['Shift+Tab','play-battle-toggle']]){
+  let count=0;
+  for(;;){
+   assert.ok(++count<=expectedCount,'Unexpected focus loop before '+last);
+   await page.keyboard.press(key);
+   const item=await positions.evaluate(async seen=>{
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const el=document.activeElement,box=el.getBoundingClientRect();
+    const nav=document.querySelector('.bottomnav'),rail=el.closest('#quick-resource-list')?.getBoundingClientRect();
+    const bottom=nav?.getClientRects().length?nav.getBoundingClientRect().top:innerHeight;
+    if(!seen.has(el))seen.set(el,seen.size);
+    return {
+     id:el.id,position:seen.get(el),
+     label:(el.getAttribute('aria-label')||el.innerText||el.title||'').trim(),
+     hit:el.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)),
+     visible:box.top>=-1&&box.bottom<=bottom+1&&box.left>=Math.max(0,rail?.left??0)-1&&
+      box.right<=Math.min(innerWidth,rail?.right??innerWidth)+1
+    };
+   });
+   assert.ok(item.label&&item.hit&&item.visible,key+' '+JSON.stringify(item));
+   if(item.id===last)break;
+   if(key==='Tab')path.push(item.position);
+   else assert.equal(item.position,path.pop(),'Reverse path differs at '+item.label);
+  }
+  assert.equal(count,expectedCount,'Missing stop on '+key);
+ }
+ await positions.dispose();
+ assert.equal(path.length,0);
+}
+
+async function checkCommands(browser,width,height,theme,large,longList=false){
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+ page.setDefaultTimeout(7500);
+ const settle=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ async function visible(control){
+  await settle();
+  const geometry=await control.evaluate(el=>{
+   const box=el.getBoundingClientRect(),dock=document.querySelector('.bottomnav');
+   const limit=dock?.getClientRects().length?dock.getBoundingClientRect().top:innerHeight;
+   return {id:el.id,focus:document.activeElement===el,top:box.top,bottom:box.bottom,limit,
+    hit:el.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))};
+  });
+  assert.ok(geometry.hit&&geometry.focus&&geometry.top>=-1&&geometry.bottom<=geometry.limit+1,
+   JSON.stringify({width,height,large,...geometry}));
+ }
+ try{
+  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+  await page.goto(origin+'/#play');
+  await page.locator('#sync-status[data-status=ready]').waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  const skip=page.locator('#skip-to-summons'),summons=page.locator('#play-summons');
+  const compact=width<1000;
+  if(compact){
+   assert.equal(await skip.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
+   const rects=()=>page.evaluate(()=>['rest','quick-resource-list','play-summons'].map(id=>{
+    const el=document.getElementById(id),box=el.getBoundingClientRect();
+    return [box.x+scrollX,box.y+scrollY,box.width,box.height];
+   }));
+   await settle();
+   await page.locator('#play-battle-toggle').focus();
+   const layout=await rects();
+   for(let i=0;i<4;i++)await page.keyboard.press('Tab');
+   await visible(skip);
+   assert.deepEqual(await rects(),layout);
+   const ratio=await skip.evaluate(el=>{
+    const lum=color=>color.match(/[\d.]+/g).slice(0,3).reduce((sum,n,i)=>{
+     const v=Number(n)/255;
+     return sum+[0.2126,0.7152,0.0722][i]*(v<=0.04045?v/12.92:((v+0.055)/1.055)**2.4);
+    },0);
+    const css=getComputedStyle(el),a=lum(css.color),b=lum(css.backgroundColor);
+    return (Math.max(a,b)+0.05)/(Math.min(a,b)+0.05);
+   });
+
+   assert.ok(ratio>=4.5);
+   if(width===320&&large)await page.screenshot({path:join(out,'summons-shortcut.png')});
+   await page.keyboard.press('Enter');
+   await visible(summons);
+   assert.equal(await page.locator('dialog[open]').count(),0);
+   await page.keyboard.press('Enter');
+   await page.locator('#dialog[open]').waitFor();
+   await page.keyboard.press('Escape');
+   await visible(summons);
+   await page.locator('#workspace-wallet').focus();
+   await page.keyboard.press('Tab');await visible(skip);
+   await page.setViewportSize({width:height,height:width});
+   await visible(height>=1000?summons:skip);
+   await page.setViewportSize({width,height});await settle();
+  }else assert.equal(await skip.isVisible(),false);
+  // Fixed fixture: the narrow layout adds the shortcut plus 16 resource stops.
+  await checkTabPath(page,compact?(longList?68:21):4);
+  if(longList){
+   assert.equal(await page.locator('#quick-resource-list button:visible').count(),60);
+   return;
+  }
+  if(width===1512){
+   const toggle=page.locator('#play-resource-toggle');
+   for(const [w,h] of [[820,1180],[390,844],[568,320],[320,568]]){
+    await toggle.tap();
+    assert.equal(await toggle.getAttribute('aria-expanded'),'false');
+    await page.setViewportSize({width:w,height:h});await settle();
+    assert.equal(await skip.isVisible(),false,'nothing to skip while collapsed');
+    await page.locator('#workspace-wallet').focus();
+    await page.keyboard.press('Tab');await visible(toggle);
+    await page.keyboard.press('Tab');await visible(summons);
+    await page.keyboard.press('Shift+Tab');await visible(toggle);
+    await page.keyboard.press('Enter');await visible(page.locator('#quick-resource-list'));
+    await page.locator('#workspace-wallet').focus();
+    await page.keyboard.press('Tab');await visible(skip);
+    await page.keyboard.press('Space');await visible(summons);
+    await page.setViewportSize({width,height});await settle();
+    assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+    await toggle.tap();
+    await page.setViewportSize({width:w,height:h});await settle();
+    await page.locator('#workspace-wallet').focus();
+    await page.keyboard.press('Tab');await visible(toggle);
+    const y=await page.evaluate(()=>scrollY);
+    await toggle.tap();await settle();
+    assert.equal(await toggle.getAttribute('aria-expanded'),'true');
+    assert.equal(await page.evaluate(()=>scrollY),y,'tap should not scroll');
+    await page.setViewportSize({width,height});await settle();
+   }
+  }
+  for(const id of ['play-battle-toggle','play-next-round','play-battle-end','play-summons']){
+   const control=page.locator('#'+id);
+   await control.evaluate(el=>{el.scrollIntoView({block:'center',behavior:'instant'});el.focus({preventScroll:true});});
+   await visible(control);
+   await page.setViewportSize({width:height,height:width});
+   await visible(control);
+   if(id==='play-summons'){
+    if(width===320&&large)await page.screenshot({path:join(out,'summons-rotation.png')});
+    await page.keyboard.press('Enter');
+    await page.locator('#dialog[open]').waitFor();
+    await page.keyboard.press('Escape');
+    await visible(control);
+   }
+   await page.setViewportSize({width,height});
+   await visible(control);
+   if(id!=='play-summons')await page.keyboard.press('Enter');
+   if(id==='play-next-round')assert.equal(await page.locator('#play-round-label').textContent(),'2');
+   if(id==='play-battle-end')await page.locator('#play-battle-toggle').waitFor();
+  }
+  if(width===320){
+   await page.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));await settle();
+   assert.ok(await page.evaluate(()=>document.querySelector('#play-summons').getBoundingClientRect().bottom<0),'manual scroll must hide trigger');
+   await page.setViewportSize({width:height,height:width});await settle();
+   assert.ok(await page.evaluate(()=>document.querySelector('#play-summons').getBoundingClientRect().bottom<0),'rotation undid manual scroll');
+  }
+  assert.deepEqual(errors,[]);
+  console.log('commands',width,height,theme,large?'large':'normal','OK');
+ }finally{await page.close();}
 }
 
 async function check(browser,width,height,theme,large){
@@ -72,6 +233,9 @@ try{
    ignoreDefaultArgs:['--hide-scrollbars'],
    args:large?['--blink-settings=minimumFontSize=24']:[]});
   try{
+   for(const profile of [[390,844,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[320,568,'coal'],[1512,982,'polar'],[568,320,'atlas']]){
+    await checkCommands(browser,...profile,large);
+   }
    for(const profile of [[1000,600,'polar'],[1024,768,'atlas'],[1133,744,'coal'],[1180,820,'coal'],
     [1280,720,'polar'],[1366,768,'atlas'],[1512,982,'polar']]){
     await check(browser,...profile,large);
@@ -80,6 +244,18 @@ try{
  }
  assert.deepEqual(store.read().context,before.context);
  assert.equal(store.read().revision,before.revision);
+  const initial=store.read();
+  store.saveCharacterSheet({mutationId:randomUUID(),expectedRevision:initial.revision,characterId:initial.context.characterId,
+   sheet:{ruleset:'5e-2014',ancestry:'',className:'Тестовый воин',subclass:'',level:5,
+    counters:Array.from({length:10},(_,i)=>({id:'qa-counter-'+i,name:'Длинное название ресурса '+i,current:5,max:6}))}});
+  const saved=store.read();
+  const longBrowser=await chromium.launch(executablePath?{executablePath}:{channel:'msedge'});
+  try{
+   await checkCommands(longBrowser,390,844,'polar',false,true);
+   await checkCommands(longBrowser,820,1180,'coal',false,true);
+  }finally{await longBrowser.close();}
+  assert.deepEqual(store.read().context,saved.context);
+  assert.equal(store.read().revision,saved.revision);
 }finally{
  if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}
  store.close();

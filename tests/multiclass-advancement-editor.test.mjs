@@ -958,6 +958,8 @@ test('switching hit point methods keeps independent inputs and commits only the 
  assert.deepEqual(quotes,[undefined,null]);
  assert.deepEqual(writes,[]);
  assert.ok(walk(q.root).some(node=>node.textContent.includes('Максимум хитов: 12 → 24. Текущие: 8.')));
+ assert.ok(walk(q.root).some(node=>node.textContent.includes('Максимум задан вручную.')));
+ assert.ok(!walk(q.root).some(node=>node.textContent.includes('За новую ступень:')));
  await q.button('Подтвердить повышение').onclick();
  assert.deepEqual(writes.map(write=>write.hitPoints),[{kind:'manual',maximum:24}]);
 });
@@ -1733,7 +1735,7 @@ test('missing feat returns to its own control without losing the checked review'
   assert.equal(q.root.ownerDocument.activeElement,input);
   assert.equal(input.getAttribute('aria-invalid'),'true');
   const error=walk(input.parent).find(n=>n.id===input.getAttribute('aria-describedby'));
-  assert.match(error.textContent,/Выбери черту/);
+  assert.equal(error.textContent,mode==='feat'?'Выбери черту из списка.':'Введи название.');
   assert.ok(get('Остальные классовые эффекты сверены вручную').checked);
   input.value=mode==='feat'?'alert':'Вымышленная черта';
   input.emit(mode==='feat'?'change':'input');
@@ -1766,13 +1768,17 @@ test('the ability point status follows edits and the same total gates preview',a
  await q.button('Проверить повышение').onclick();
  assert.equal(q.root.ownerDocument.activeElement,get('Телосложение'));
  assert.equal(get('Телосложение').getAttribute('aria-describedby'),points.id+' advancement-choice-problem');
+ const feedback=()=>walk(q.root).find(node=>node.id==='advancement-choice-problem');
+ assert.match(feedback().textContent,/от 0 до 2/);
  assert.equal(quotes.length,1);
  edit('Телосложение','2');
  assert.equal(get('Телосложение').getAttribute('aria-describedby'),points.id);
  await q.button('Проверить повышение').onclick();
  assert.equal(quotes.length,1);
  assert.equal(q.button('Подтвердить повышение'),undefined);
+ assert.match(feedback().textContent,/2 очка или «Учесть вручную»/);
  edit('Телосложение','1');
+ assert.equal(feedback(),undefined);
  assert.equal(points.textContent,'Распределено 2 из 2.');
  await q.button('Проверить повышение').onclick();
  assert.equal(quotes.length,2);

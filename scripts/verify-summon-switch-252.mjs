@@ -237,9 +237,156 @@ async function check([width,height,theme]){
   console.log(width,height,e.message);await page.screenshot({path:out+'/fail-'+width+'.png'});throw e;
  }finally{await page.close()}
 }
+async function prepareSummon(page){
+ const form=page.locator('#play-summon-form');
+ await page.locator('#play-summons').tap();
+ await form.locator('[name=name]').fill('Страж маяка');
+ await form.locator('[name=hp]').fill('8');
+ await form.locator('[name=maximum]').fill('12');
+ await form.locator('[type=submit]').tap();await frame(page);
+ const actor=page.locator('.play-screen');
+ const id=await actor.getAttribute('data-play-summon-id');
+ assert.ok(id);
+ await page.locator('#play-actor-next').tap();await frame(page);
+ assert.equal(await actor.getAttribute('data-play-summon-id'),null);
+ return id;
+}
+
+async function editSummonAcrossRotation(page,id,deliver){
+ const {width,height}=page.viewportSize();
+ await page.locator('#play-actor-next').tap();await frame(page);
+ assert.equal(await page.locator('.play-screen').getAttribute('data-play-summon-id'),id);
+ await page.locator('#workspace-health').tap();
+ const hp=page.locator('#play-summon-hp');
+ await hp.selectText();await page.keyboard.type('10');await page.keyboard.press('ArrowLeft');
+ await page.setViewportSize({width:height,height:width});await frame(page);
+ await deliver();
+ assert.ok(await hp.evaluate(hit),'visible HP after rotation and lost reply');
+ assert.deepEqual(await hp.evaluate(el=>[el.value,el.selectionStart,el.selectionEnd]),['10',1,1]);
+ await page.keyboard.press('Backspace');
+ assert.equal(await hp.inputValue(),'0');
+ await page.keyboard.press('Enter');await frame(page);
+ await page.setViewportSize({width,height});await frame(page);
+ await checkSingleSummon(page,id);
+}
+
+async function checkSingleSummon(page,id){
+ assert.equal(await page.locator('.play-screen').getAttribute('data-play-summon-id'),id);
+ assert.equal(await page.locator('.play-hp-current').innerText(),'0');
+ await page.locator('#play-summons').tap();
+ const members=await page.locator('[data-play-select-summon]').evaluateAll(buttons=>
+  buttons.map(el=>[el.dataset.playSelectSummon,el.getAttribute('aria-pressed')]));
+ assert.deepEqual(members,[['','false'],[id,'true']],'hero and original summon only');
+ await page.keyboard.press('Escape');await frame(page);
+}
+
+async function openDraftAcrossSave(page,deliver){
+  await page.locator('#workspace-wallet').focus();
+  await page.keyboard.press('Tab');await frame(page);
+  assert.ok(await page.locator('#skip-to-summons').evaluate(hit),'shortcut while saving');
+  await page.keyboard.press('Enter');await frame(page);
+  const summons=page.locator('#play-summons');
+  assert.ok(await summons.evaluate(hit),'summons while saving');
+  await page.keyboard.press('Enter');
+  const hp=page.locator('#play-summon-hp');
+  await hp.selectText();
+  await page.keyboard.press('1');
+  assert.equal(await hp.inputValue(),'1');
+  await deliver();
+  assert.ok(await hp.evaluate(el=>document.activeElement===el),'focus after save');
+  await page.keyboard.type('2');
+  assert.equal(await hp.inputValue(),'12');
+  await page.keyboard.press('Escape');await frame(page);
+  assert.ok(await summons.evaluate(hit),'focus after cancel');
+}
+
+async function checkPendingSlot(width,height,theme,scenario){
+ const rotate=scenario==='lost during edit';
+ const delayResponse=scenario!=='delayed request',lost=rotate||scenario==='lost response';
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+ page.setDefaultTimeout(5000);
+ const initial=store.read(),errors=[];
+ page.on('pageerror',error=>errors.push(error.message));
+ const url=origin+'/api/resources/change';
+ const requests=[];
+ const gate=Promise.withResolvers();
+ const pending=Promise.withResolvers();
+ try{
+  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+  await page.goto(origin+'/#play');
+  await ready(page);
+  await page.route(url,async route=>{
+   requests.push(route.request().postDataJSON());
+   if(requests.length>1)return route.continue();
+   try{
+    const response=delayResponse?await route.fetch():null;
+    pending.resolve();
+    await gate.promise;
+    if(lost)await route.abort('failed');
+    else if(response)await route.fulfill({response});
+    else await route.continue();
+   }catch(error){pending.reject(error);errors.push(error.message)}
+  });
+  const id=rotate?await prepareSummon(page):null;
+  const circle=rotate?2:1;
+  const slot=page.locator('#quick-resource-list button[data-resource=slot'+circle+'][data-delta="-1"]').first();
+  await slot.focus();
+  await page.keyboard.press('Enter');
+  const timer=setTimeout(()=>pending.reject(Error('slot request missing')),5000);
+  try{await pending.promise}finally{clearTimeout(timer)}
+  // Hold either the outgoing request or the acknowledgement of an already committed change.
+  assert.equal(store.read().revision,initial.revision+(delayResponse?1:0));
+  async function deliver(){
+   const reply=lost?page.waitForEvent('requestfailed',request=>request.url()===url):page.waitForResponse(url);
+   gate.resolve();
+   if(lost){
+    await reply;
+    await page.locator('#resource-send:not([aria-disabled])').waitFor({state:'attached'});
+   }else{
+    assert.ok((await reply).ok());
+    await ready(page);
+   }
+   await frame(page);
+  }
+  if(id)await editSummonAcrossRotation(page,id,deliver);
+  else await openDraftAcrossSave(page,deliver);
+  assert.equal(requests.length,1);
+  if(lost){
+   if(!rotate)assert.equal(initial.state.slots[1],1,'retry must cover the last slot');
+   const menu=page.locator('#session-menu-trigger');
+   await menu.focus();
+   await page.keyboard.press('Enter');
+   await page.keyboard.press('Tab');await frame(page);
+   if(rotate){await page.setViewportSize({width:height,height:width});await frame(page)}
+   assert.ok(await page.locator('#resource-send').evaluate(hit),'send queue with keyboard');
+   const retry=page.waitForResponse(url);
+   await page.keyboard.press('Enter');
+   assert.ok((await retry).ok());
+   await ready(page);await frame(page);
+   assert.ok(await menu.evaluate(hit),'return to menu after retry');
+   assert.equal(requests.length,2);
+   assert.deepEqual(requests[1],requests[0],'retry the same mutation');
+  }
+  if(id){
+   await page.reload();await ready(page);await frame(page);
+   await checkSingleSummon(page,id);
+  }
+  const saved=store.read();
+  assert.equal(saved.revision,initial.revision+1);
+  assert.deepEqual(saved.state.slots,{...initial.state.slots,[circle]:initial.state.slots[circle]-1});
+  assert.deepEqual(errors,[]);
+  console.log(width,height,scenario,'OK');
+ }finally{gate.resolve();await page.close()}
+}
 try{
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
  for(const profile of [[320,568,'polar'],[390,844,'atlas'],[700,240,'coal'],[820,1180,'atlas'],[1180,820,'coal'],[1000,600,'polar'],[1512,982,'polar']])await check(profile);
+ await checkPendingSlot(390,844,'polar','delayed request');
+ await checkPendingSlot(820,1180,'coal','delayed response');
+ await checkPendingSlot(568,320,'atlas','delayed response');
+ await checkPendingSlot(320,568,'polar','lost response');
+ await checkPendingSlot(820,1180,'coal','lost during edit');
+ await checkPendingSlot(1180,820,'atlas','lost during edit');
 }finally{
  await browser.close();
  if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}

@@ -1819,7 +1819,7 @@ function modal(html,{retainView=false,onCancel=null,focusReturn=null,revealFocus
   deferredCrestReveal=null;
   const active = document.activeElement;
   const action = focusReturn || active?.closest('#main .workspace-actions button[id]') || active?.closest('#catalog-results [data-catalog-book], #catalog-results [data-catalog-entry]');
-  const trigger = action || active?.closest('#edit-stats, #workspace-health, #workspace-wallet, #quick-note, #advance-class, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
+  const trigger = action || active?.closest('#edit-stats, #workspace-health, #workspace-wallet, #quick-note, #play-note, [data-review-proposal], #advance-class, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
   workspaceDialogTrigger = trigger ? {trigger, workspaceAction:Boolean(action), route:routeVersion, context:SkazStorage.contextKey()} : null;
  }
  releaseDialogNotice();
@@ -1871,6 +1871,8 @@ function restoreWorkspaceDialogFocus() {
   if(trigger===document.activeElement)revealWorkspaceDialogTrigger(trigger,workspaceAction);
   return;
  }
+ // A save can replace and refocus the action before the dialog's close event.
+ if(workspaceAction&&trigger.id&&focused?.id===trigger.id)return revealWorkspaceDialogTrigger(focused,true);
  if (focused !== document.body && !dialog.contains(focused)) return;
  let replacement=document.getElementById(trigger.id);
  if(!replacement&&workspaceAction&&trigger.dataset){
@@ -1879,8 +1881,7 @@ function restoreWorkspaceDialogFocus() {
  }
  if(replacement&&!replacement.disabled){
   replacement.focus({preventScroll:true});
-  if(trigger.id==='quick-note')revealQuickControl(replacement);
-  else revealWorkspaceDialogTrigger(replacement,workspaceAction);
+  revealWorkspaceDialogTrigger(replacement,workspaceAction);
  }else if(trigger.id==='quick-note'){
   const menu=$('#quick-tools-toggle');
   menu?.focus({preventScroll:true});
@@ -1918,12 +1919,14 @@ function revealCatalogBookAfterResize(button){
  revealReadingFocus(button);
 }
 function revealWorkspaceDialogTrigger(target,workspaceAction){
+ if(target.id==='quick-note')return revealQuickControl(target);
+ if(target.id==='new-proposal'||target.id==='add-note'||target.dataset?.reviewProposal)return revealReadingFocus(target);
  if(target.dataset?.catalogEntry!==undefined)return revealCatalogTitle(target);
  if(target.id==='edit-stats'){
   revealBelowHeroToolbar(target);
   return;
  }
- if(target.matches?.(headerControlSelector)||target.dataset?.catalogBookId||target.dataset?.playCharges||target.id==='play-summon-stat-block'){
+ if(target.matches?.(headerControlSelector)||target.dataset?.catalogBookId||target.dataset?.playCharges||target.id==='play-note'||target.id==='play-summon-stat-block'){
   revealReadingFocus(target);
   return;
  }
@@ -2065,7 +2068,7 @@ const campaignNoticeControls='.campaign-sections button, #campaign-people-action
 const characterNoticeControls='.profile-sections a, .hero-toolbar button, .workspace-actions button';
 const consumablesFocusSelector='#play-consumables-title, #play-prepare-inventory, [data-play-charges]';
 const workspaceNoticeControls={
- play:'.play-battle-controls button:not([hidden]), .play-combat-bar, .quick-tools[open] .quick-tools-panel, .play-actor-tools button:not([hidden]), .play-actions :is(button,select), :is('+consumablesFocusSelector+'):focus',
+ play:'#play-note:focus, .play-battle-controls button:not([hidden]), .play-combat-bar, .quick-tools[open] .quick-tools-panel, .play-actor-tools button:not([hidden]), .play-actions :is(button,select), :is('+consumablesFocusSelector+'):focus',
  quests:'.workspace-actions button, #personal-quest-search :is(input,select,button), #personal-quest-results :is(input,button,summary), .demo-map-details :is(input,button,summary)',
  journal:'.workspace-actions button, .events-filter select, #proposal-results :is(button,summary)',
  inventory:'#inventory-page :is(input, select, button, summary), .workspace-actions button',
@@ -2385,7 +2388,7 @@ function castUndoOrigin(id,dialog){
  }
  return source?.isConnected&&!source.disabled&&source.dataset?.playCast===id?source:null;
 }
-function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,dialogAction=null,castUndoId=null,spentItemId=null,chargeControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false}={}){
+function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,workspaceTop=false,dialogAction=null,castUndoId=null,spentItemId=null,chargeControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false}={}){
  const notification=$('#toast'),dialog=$('#dialog');
  dismissBiographyConflict=null;
  clearTimeout(toastTimer);
@@ -2445,7 +2448,7 @@ function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialo
  notification.dataset.kind=error?'error':'success';
  notification.dataset.persistent=String(persistent);
  notification.dataset.resourceNotice=resourceUndo?'pending':resourceProblem?'problem':'';
- notification.dataset.position=(resourceProblem||inDialog&&dialogTop||undo&&!error&&!persistent&&!inDialog)?'top':'default';
+ notification.dataset.position=(workspaceTop||resourceProblem||inDialog&&dialogTop||undo&&!error&&!persistent&&!inDialog)?'top':'default';
  const undoMarkup='<button id="undo" title="Отменить" aria-label="Отменить"><span class="toast-undo-label">Отменить</span><span class="toast-undo-icon" data-ui-icon="undo" aria-hidden="true"></span></button>';
  const body=queuedUndo?`<span class="undo-detail">${esc(text)}</span><span class="undo-short" aria-hidden="true">Отмена в очереди</span>`:esc(text);
  notification.innerHTML=`<span${queuedUndo?' class="undo-status"':''}${persistent||dialogTop?' tabindex="0"':''}>${body}</span>${undo?undoMarkup:''}`;
@@ -2641,7 +2644,7 @@ function quickNote(){
    if(queued)SkazStorage.resourceDelta({kind:'note',text:note.text,at:note.at,time:note.time},1,SkazStorage.snapshotKey());
    submitted=true;
    closeModal();
-   if(queued)return toast('Личная заметка в очереди');
+   if(queued)return toast('Личная заметка в очереди',undefined,{workspaceTop:true});
    return change('Личная заметка сохранена',()=>state.notes.push(note));
   }catch(error){
    toast(error.message,undefined,{error:true,persistent:true});
@@ -2652,11 +2655,13 @@ function quickNote(){
 function addNote(map=false){
  const key=SkazStorage.snapshotKey();
  modal(`
+  <section data-fit-dialog-viewport>
   <div class="overline">${map?esc(places[place].title):'ЛИЧНЫЙ ЖУРНАЛ'}</div>
   <h2>${map?'Заметка о месте':'Запомнить важное'}</h2>
   <label for="note-body">Текст заметки</label>
   <textarea id="note-body" maxlength="2000" placeholder="Что важно не забыть…"></textarea>
-  <div class="dialog-actions"><button class="primary" id="save-note">Сохранить</button></div>`);
+  <div class="dialog-actions"><button class="primary" id="save-note">Сохранить</button></div>
+  </section>`,{revealFocusOnResize:true});
  $('#save-note').onclick=()=>{
   const text=$('#note-body').value.trim();
   if(!text)return toast('Напиши текст заметки');
@@ -2704,11 +2709,13 @@ document.addEventListener('click',e=>{
   currentSummonCatalogReturn()?.();
   return;
  }
+ if(b.id==='skip-to-summons'){focusSummons();return;}
  if(b.id==='play-resource-toggle'||b.id==='quick-filter-exhausted'){
   const view=getQuickResourceView();
   if(b.id==='play-resource-toggle')view.collapsed=!view.collapsed;
   else view.showExhausted=!view.showExhausted;
   syncQuickResourceView();
+  if(e.detail===0&&b.id==='play-resource-toggle'&&!view.collapsed&&!b.getClientRects().length)focusQuickResourceList();
   scheduleWorkspaceNotice();
   return;
  }
@@ -2870,6 +2877,12 @@ SkazStorage.boot();
 // Reserve the measured bars, including wrapping and safe-area padding.
 $('#quick-state').addEventListener('focusin', event => {
  const button = event.target;
+ if(button.closest?.('.quick-tools-panel')&&button.matches('button:focus-visible')){
+  requestAnimationFrame(()=>{
+   if(document.activeElement===button)revealQuickControl(button);
+  });
+  return;
+ }
  const panel = button.closest?.('.quick-resources')||event.currentTarget;
  if (!button.matches('button:focus-visible') || panel.scrollWidth <= panel.clientWidth || getComputedStyle(panel).overflowX !== 'auto') return;
  requestAnimationFrame(() => {
@@ -2993,8 +3006,8 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const outlineTarget=classCard||(stageHeading||advancementField||agreementField||resizeFocus&&field.matches(':focus-visible')?field:null);
  const outline=outlineTarget?getComputedStyle(outlineTarget):null;
  const outlineClearance=outline?Math.max(0,(parseFloat(outline.outlineWidth)||0)+(parseFloat(outline.outlineOffset)||0)):0;
- const clippedAdvancementField=advancementField&&(focused.top-outlineClearance<top||focused.bottom+outlineClearance>bottom);
- const label=classCard||(agreementField?field.closest('label'):null)||(clippedAdvancementField?field.closest('.advancement-field'):null)
+ // Native focus scrolling may reveal the input while leaving its label above the viewport.
+ const label=classCard||(agreementField?field.closest('label'):null)||(advancementField?field.closest('.advancement-field'):null)
   ||(resizeFocus?field.closest('#sheet-form .sheet-counter label'):null);
  const labelBounds=label?.getBoundingClientRect();
  const showLabel=labelBounds&&labelBounds.height+2*outlineClearance<=bottom-top;
@@ -3009,6 +3022,11 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const description=resizeFocus&&isOpenAdvancementReading(field)
   ?field.nextElementSibling:null;
  let readingMargin=0;
+ // When the label is too tall, keep the input and as much of its feedback as fits together.
+ if(advancementField&&!showLabel&&field.nextElementSibling?.id==='advancement-choice-problem'){
+  const feedback=field.nextElementSibling.getBoundingClientRect();
+  readingMargin=Math.max(0,Math.min(feedback.bottom-focused.bottom,bottom-top-focused.height-2*clearance));
+ }
  if(description){
   const box=description.getBoundingClientRect();
   const lineHeight=parseFloat(getComputedStyle(description).lineHeight)||0;
@@ -3056,6 +3074,19 @@ function rememberPlayControlVisibility(){
  focus.view={width:window.innerWidth,height:window.innerHeight,visible:workspaceControlVisible(anchor)};
 }
 window.addEventListener('scroll',rememberPlayControlVisibility,{passive:true});
+function focusQuickResourceList(){
+ const list=$('#quick-resource-list');
+ if(page==='play'&&list?.getClientRects().length){
+  list.focus({preventScroll:true});
+  revealQuickControl(list);
+ }
+}
+function focusSummons(){
+ const target=$('#play-summons');
+ if(!target||target.disabled||!target.getClientRects().length)return;
+ target.focus({preventScroll:true});
+ revealReadingFocus(target);
+}
 function rememberWorkspaceResizeFocus(event){
  if(deferredCrestReveal&&event.target!==deferredCrestReveal.target)deferredCrestReveal=null;
  const resourceControl=event.target.closest?.(inventoryChargeSelector)||event.target.closest?.(magicTrackerSelector)||
@@ -3063,7 +3094,8 @@ function rememberWorkspaceResizeFocus(event){
  const castChoice=event.target.closest?.('[data-play-cast-select], [data-play-cast-level]');
  const reading=event.target.closest?.(headerControlSelector)||
   event.target.closest?.('#inventory-page :is(#inventory-query, #inventory-attunement, #inventory-search button, [data-inventory-group])')||
-  event.target.closest?.('#inventory-page .inventory-pages button, :is(#personal-quest-results, #personal-spell-results) .map-pagination button')||
+  event.target.closest?.('#skip-to-summons, #play-summons, #main .workspace-actions button[id], .section-retry, #proposal-filter, #proposal-results :is(summary, [data-review-proposal])')||
+  event.target.closest?.('#inventory-page .inventory-pages button, :is(#personal-quest-results, #personal-spell-results, #proposal-results) .map-pagination button')||
   event.target.closest?.('#catalog-retry, #catalog-book-heading, #catalog-search input[name=q]')||event.target.closest?.(catalogResultSelector);
  const target=resourceControl||castChoice||reading||event.target.closest?.(workspaceNavButtons);
  workspaceResizeFocus=target?{
@@ -3133,14 +3165,11 @@ function restoreWorkspaceResizeFocus(){
   }
   return;
  }
+ if(target.id==='skip-to-summons'&&focus.view?.visible){focusSummons();return;}
  if(focus.reading)return;
  if(resource){
   if(focus.view?.visible===false){workspaceResizeFocus=null;return;}
-  const list=$('#quick-resource-list');
-  if(page==='play'&&list?.getClientRects().length){
-   list.focus({preventScroll:true});
-   revealQuickControl(list);
-  }
+  focusQuickResourceList();
   return;
  }
  const visible=$$(workspaceNavButtons).filter(button=>!button.disabled&&button.getClientRects().length);

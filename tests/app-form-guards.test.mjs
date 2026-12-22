@@ -83,6 +83,39 @@ test('focusing a bottom navigation button reveals it in both scroll directions',
  assert.equal(nav.scrollLeft,65);
 });
 
+test('advancement shows a clipped label with its visible field when the pair fits',()=>{
+ const h=harness();
+ const result=h.run(`(()=>{
+  window.innerHeight=212;
+  const calls=[];
+  getComputedStyle=()=>({outlineWidth:'2px',outlineOffset:'2px'});
+  const content={scrollTop:0,getBoundingClientRect:()=>({top:12,bottom:200})};
+  let top=1,fieldTop=77;
+  const label={
+   getBoundingClientRect:()=>({top,bottom:fieldTop+60,height:fieldTop+60-top}),
+   scrollIntoView:()=>{calls.push('label');top=20;fieldTop=96;}
+  };
+  document.activeElement={
+   matches:selector=>selector.includes('.advancement-field'),
+   closest:selector=>selector==='#dialog-content'?content:selector==='.advancement-field'?label:null,
+   getBoundingClientRect:()=>({top:fieldTop,bottom:fieldTop+60,height:60}),
+   scrollIntoView:()=>calls.push('field')
+  };
+  revealWorkspaceDialogControl();
+  revealWorkspaceDialogControl();
+  top=-150;
+  revealWorkspaceDialogControl();
+  fieldTop=170;
+  revealWorkspaceDialogControl();
+  content.scrollTop=0;
+  fieldTop=88;
+  document.activeElement.nextElementSibling={id:'advancement-choice-problem',getBoundingClientRect:()=>({bottom:250})};
+  revealWorkspaceDialogControl();
+  return JSON.stringify([calls,content.scrollTop]);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[['label','field','field'],54]);
+});
+
 test('viewport changes reveal a hidden section field without touching a visible field or another form',()=>{
  const h=harness();
  const result=h.run(`const scrolled=[];
@@ -127,6 +160,32 @@ test('closing a play dialog reveals the focused command only when the dock cover
   revealPlayDialogTrigger(command);
   JSON.stringify(calls)`);
  assert.deepEqual(JSON.parse(result),[{block:'center',inline:'nearest',behavior:'instant'}]);
+});
+
+test('journal close reveals a refocused replacement once and respects context and deliberate focus changes',()=>{
+ const h=harness({hash:'#journal'});
+ const result=h.run(`(()=>{
+  const calls=[],button=$('#new-proposal'),dialog=$('#dialog');
+  button.id='new-proposal';
+  getComputedStyle=()=>({position:'static'});
+  button.getBoundingClientRect=()=>({left:110,right:210,top:240,bottom:284,height:44});
+  $('.bottomnav').getBoundingClientRect=()=>({top:256,height:64});
+  window.innerHeight=320;
+  window.scrollBy=options=>calls.push(options.top);
+  const close=(focus,route=routeVersion,context=SkazStorage.contextKey())=>{
+   document.activeElement=focus;
+   dialog.open=false;
+   workspaceDialogTrigger={trigger:{id:button.id,isConnected:false},workspaceAction:true,route,context};
+   restoreWorkspaceDialogFocus();
+  };
+  close(button);
+  restoreWorkspaceDialogFocus();
+  close(button,routeVersion+1);
+  close(button,routeVersion,'other-game');
+  close({id:'proposal-filter'});
+  return JSON.stringify(calls);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[32]);
 });
 
 test('rest returns to its own button and moves only enough to clear the crest or navigation',()=>{
