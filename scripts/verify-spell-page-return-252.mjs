@@ -375,7 +375,11 @@ async function checkCastingLoad(page,requests){
  });
  await page.goto(origin+'/#spells');
  await page.locator('[data-personal-spell]').first().waitFor();
+ let calls=0;
+ const retry=scenario==='casting-retry';
  await page.route('**/api/spellbook',async route=>{
+  calls++;
+  if(retry&&calls===1)return route.fulfill({status:503,json:{error:'Временная ошибка'}});
   await pending;
   await route.continue();
  });
@@ -383,14 +387,46 @@ async function checkCastingLoad(page,requests){
  await page.locator('.book-cast-link').press('Enter');
  await reading;
  try{
-  await page.locator('#play-actions-title:focus, #play-content:focus').waitFor();
-  await page.keyboard.press('Shift+Tab');
+  const entry=page.locator('#play-actions-title:focus, #play-content:focus');
+  await entry.waitFor();
+  if(retry){
+   await page.locator('#play-retry:enabled').waitFor();
+   // Consumables may still be available before the failed book.
+   for(let i=0;i<8&&!await page.locator('#play-retry:focus').count();i++){
+    await page.keyboard.press('Tab');
+    await settle(page);
+   }
+   const button=page.locator('#play-retry:focus');
+   assert.equal(await button.count(),1);
+   assert.ok(await button.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    const bar=document.querySelector('.bottomnav');
+    const limit=bar?.getClientRects().length?bar.getBoundingClientRect().top:innerHeight;
+    return r.top>=0&&r.bottom<=limit+1&&el.contains(document.elementFromPoint(r.left+10,r.top+r.height/2));
+   }));
+   release();
+   await page.keyboard.press('Enter');
+   await page.locator('.play-spell-scopes').waitFor();
+   assert.equal(calls,2);
+   assert.deepEqual(requests,[]);
+   return;
+  }
+  const leave=scenario==='casting-load';
+  if(leave)await page.keyboard.press('Shift+Tab');
   const previous=await page.locator(':focus').elementHandle();
-  assert.ok(await previous.evaluate(el=>!el.matches('#play-actions-title,#play-content,body')));
+  if(leave)assert.ok(await previous.evaluate(el=>!el.matches('#play-actions-title,#play-content,body')));
   release();
   await page.locator('.play-spell-scopes').waitFor();
   await settle(page);
   assert.ok(await previous.evaluate(el=>document.activeElement===el),'late book response moved focus');
+  if(!leave)assert.ok(await entry.evaluate(el=>{
+   const target=el.id==='play-content'?el.querySelector('.play-spell-scopes'):el;
+   const r=target.getBoundingClientRect();
+   const bar=document.querySelector('.bottomnav');
+   const limit=bar?.getClientRects().length?bar.getBoundingClientRect().top:innerHeight;
+   return r.height>1&&r.top>=-1&&r.bottom<=limit+1;
+  }));
+  assert.equal(calls,1);
   assert.deepEqual(requests,[]);
  }finally{release()}
 }
@@ -438,7 +474,7 @@ async function check(page,width,font){
  try{
   await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
   page.on('request',req=>{if(req.method()==='POST')requests.push(new URL(req.url()).pathname)});
-  if(scenario==='casting-load')return await checkCastingLoad(page,requests);
+  if(['casting-load','casting-wait','casting-retry'].includes(scenario))return await checkCastingLoad(page,requests);
   if(scenario==='retry')return await checkRetry(page,width,font,requests);
   await page.goto(origin+'/#spells');
   const next=page.locator('#personal-spell-next:enabled');
