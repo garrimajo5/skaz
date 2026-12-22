@@ -8,8 +8,8 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe'].includes(mode))){
- throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe]');
+if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe'].includes(mode))){
+ throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe]');
 }
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture(), exported=source.exportActive(15);
@@ -95,6 +95,82 @@ async function inspectCards(page,profile){
   await resize(page,width,height);
   await inspect(page,item,'item'+index,'rotated-back',profile);
  }
+}
+async function inspectHistoryTouch(page,profile){
+ const item=page.locator('#campaign-people-results [data-campaign-action=person-open]').first();
+ await item.tap();
+ const more=page.locator('[data-campaign-action=person-history]');
+ const entries=page.locator('#campaign-card-history-entries details');
+ const first=entries.first().locator('summary');
+ await more.tap();
+ await entries.nth(9).waitFor();
+ await inspect(page,first,'touch','first',profile);
+ await first.tap();
+ await more.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+ const route=url=>url.pathname.endsWith('/history')&&url.searchParams.has('beforePosition');
+ let release;
+ const gate=new Promise(done=>{release=done;});
+ await page.route(route,async req=>{await gate;await req.continue();},{times:1});
+ try{
+  const request=page.waitForRequest(r=>route(new URL(r.url())));
+  await more.tap();
+  await request;
+  await first.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await first.focus();
+  await resize(page,profile.height,profile.width);
+  await inspect(page,first,'touch','waiting',profile);
+ }finally{release();}
+ await entries.nth(12).waitFor();
+ assert.equal(await entries.first().evaluate(el=>el.open),true);
+ await inspect(page,first,'touch','loaded',profile);
+}
+async function inspectHistory(page,profile){
+ const item=page.locator('#campaign-people-results [data-campaign-action=person-open]').first();
+ await item.press('Enter');
+ const more=page.locator('[data-campaign-action=person-history]');
+ const entries=page.locator('#campaign-card-history-entries details');
+ const first=entries.first().locator('summary');
+ await more.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+ await more.press('Enter');
+ await entries.nth(9).waitFor();
+ await inspect(page,first,'history','first',profile);
+ await first.press('Enter');
+ assert.equal(await entries.first().evaluate(el=>el.open),true);
+ await resize(page,profile.height,profile.width);
+ await inspect(page,first,'history','rotate',profile);
+ await more.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+ await more.focus();await settle(page);
+ await resize(page,profile.width,profile.height);
+ await inspect(page,more,'history','older',profile);
+ const route=url=>url.pathname.endsWith('/history')&&url.searchParams.has('beforePosition');
+ const requests=[];
+ page.on('request',req=>{
+  const url=new URL(req.url());
+  if(route(url))requests.push(url.searchParams.get('beforePosition'));
+ });
+ await page.route(route,req=>req.fulfill({status:503,json:{error:'Временная ошибка проверки'}}),{times:1});
+ await more.press('Enter');
+ await page.locator('#campaign-card-history-actions [role=alert]').waitFor();
+ assert.equal(await entries.count(),10);
+ assert.equal(await entries.first().evaluate(el=>el.open),true);
+ assert.equal(await more.textContent(),'Повторить');
+ await inspect(page,more,'history','retry',profile);
+ await more.press('Enter');
+ await entries.nth(12).waitFor();
+ assert.equal(requests.length,2);
+ assert.ok(requests[0]);
+ assert.equal(requests[0],requests[1]);
+ assert.equal(await entries.count(),13);
+ assert.equal(await more.count(),0);
+ assert.equal(await entries.first().evaluate(el=>el.open),true);
+ const next=entries.nth(10).locator('summary');
+ await inspect(page,next,'history','appended',profile);
+ await next.press('Enter');
+ await resize(page,profile.height,profile.width);
+ await inspect(page,next,'history','last',profile);
+ const texts=await entries.evaluateAll(nodes=>nodes.map(el=>el.textContent));
+ for(let i=0;i<12;i++)assert.ok(texts[i].trimEnd().endsWith('Стало: Архивариус Альфа · Сверка '+(12-i)),texts[i]);
+ assert.ok(texts[12].includes('Вымышленная запись для сценария поиска.'));
 }
 async function inspectSave(page,profile){
  const item=page.locator('#campaign-people-results [data-campaign-action=person-open]').last();
@@ -244,7 +320,11 @@ async function run(browser,profile){
  store.importActive(command({destination:'new-campaign',file:exported}));
  const {campaignId,sessionId}=store.read().context;
  for(const name of ['Архивариус Альфа','Картограф Бета','Лоцман Гамма','Наблюдатель Дельта']){
-  store.saveCampaignPerson(command({campaignId,personId:randomUUID(),operation:'create',data:{details:{name,description:'Вымышленная запись для сценария поиска.',relation:null},knowledge:{id:randomUUID(),kind:'known',text:'Отметка учебной кампании.',sessionId}}}));
+  const personId=randomUUID();
+  store.saveCampaignPerson(command({campaignId,personId,operation:'create',data:{details:{name,description:'Вымышленная запись для сценария поиска.',relation:null},knowledge:{id:randomUUID(),kind:'known',text:'Отметка учебной кампании.',sessionId}}}));
+  if(mode?.startsWith('history')&&name==='Архивариус Альфа'){
+   for(let i=1;i<=12;i++)store.saveCampaignPerson(command({campaignId,personId,operation:'edit',data:{name,description:'Сверка '+i,relation:null}}));
+  }
  }
  const server=createApp(store), initial=store.read();
  let page;
@@ -258,7 +338,9 @@ async function run(browser,profile){
   await page.goto(origin+'/#campaign');
   await page.locator('#sync-status[data-status=ready]').waitFor();
   await page.locator('.campaign-sections [data-target="people"]').press('Enter');
-  if(mode?.startsWith('save'))await inspectSave(page,profile);
+  if(mode?.startsWith('history-touch'))await inspectHistoryTouch(page,profile);
+  else if(mode?.startsWith('history'))await inspectHistory(page,profile);
+  else if(mode?.startsWith('save'))await inspectSave(page,profile);
   else if(mode?.startsWith('dialog'))await inspectDialogs(page,profile);
   else if(mode==='late')await inspectLate(page,profile);
   else if(cards)await inspectCards(page,profile);
