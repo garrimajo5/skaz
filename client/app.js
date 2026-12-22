@@ -1595,11 +1595,11 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDest
  window.scrollTo({top:scrollTop,behavior:'instant'});
  if(returnsToCharacterTop)revealCharacterTabsAtTop();
  if(focusDestination){
-  const privateRoute=focusDestination==='private-route';
-  const target=privateRoute?focusPrivateRouteHeading():focusDestination==='inventory-wallet'?document.getElementById('inventory-wallet'):focusDestination==='preparation'
+  const routeHeading=focusDestination==='private-route'||focusDestination==='heading';
+  const target=routeHeading?focusPrivateRouteHeading():focusDestination==='inventory-wallet'?document.getElementById('inventory-wallet'):focusDestination==='preparation'
    ? $$('#main .workspace-actions button:not(:disabled)').find(button=>button.getClientRects().length)
    : $('#play-actions-title');
-  if(!privateRoute)(target||$('#main')).focus({preventScroll:true});
+  if(!routeHeading)(target||$('#main')).focus({preventScroll:true});
   if(target){
    revealAboveWorkspaceDock(target);
    revealBelowFixedCrest(target);
@@ -2187,7 +2187,7 @@ function revealConsumablesFocus(target){
 }
 function readingFocusGroup(target){
  if(target.id==='campaign-section-heading')return target.closest('#campaign-people-toolbar');
- if(target.id==='campaign-query')return target.closest('label');
+ if(target.id==='campaign-query'||target.matches?.('#personal-quest-search :is(input,select), [data-personal-step]'))return target.closest('label');
  if(target.matches?.('#campaign-card-history-entries summary'))return target.closest('details[open]');
  if(target.dataset?.campaignAction==='person-open')return target.closest('article');
  if(target.dataset?.campaignEditor!==undefined||target.dataset?.campaignAction==='people-back'||target.dataset?.campaignAction==='reference'){
@@ -3144,6 +3144,7 @@ function focusSummons(){
  target.focus({preventScroll:true});
  revealReadingFocus(target);
 }
+const questReadingControls='#personal-quest-search :is(input,select,button), #personal-quest-results :is([data-personal-step],summary,[data-personal-edit])';
 const campaignReadingControls='#campaign-card-history-entries summary, #campaign-card-history-actions, #campaign-card-history-actions button, [data-campaign-action="reference"]';
 function rememberWorkspaceResizeFocus(event){
  if(deferredCrestReveal&&event.target!==deferredCrestReveal.target)deferredCrestReveal=null;
@@ -3154,7 +3155,7 @@ function rememberWorkspaceResizeFocus(event){
   event.target.closest?.('#inventory-page :is(#inventory-query, #inventory-attunement, #inventory-search button, [data-inventory-group])')||
   event.target.closest?.('#skip-to-summons, #play-summons, #main .workspace-actions button[id], .section-retry, #proposal-filter, #proposal-results :is(summary, [data-review-proposal])')||
   event.target.closest?.('#inventory-page .inventory-pages button, :is(#personal-quest-results, #personal-spell-results, #proposal-results) .map-pagination button')||
-  event.target.closest?.(campaignReadingControls)||
+  event.target.closest?.(campaignReadingControls)||event.target.closest?.(questReadingControls)||
   event.target.closest?.('.campaign-sections button, #campaign-section-heading, #campaign-people-actions button, #campaign-search :is(input, button), #campaign-people-results button, [data-campaign-action="people-back"], #campaign-content [data-campaign-editor]')||
   event.target.closest?.('#catalog-retry, #catalog-book-heading, #catalog-search input[name=q]')||event.target.closest?.(catalogResultSelector);
  const target=resourceControl||castChoice||reading||event.target.closest?.(workspaceNavButtons);
@@ -3271,6 +3272,7 @@ $('#main')?.addEventListener('focusin',event=>{
    event.target.matches?.(':is(.campaign-sections button, '+campaignReadingControls+'):focus-visible'))){
   revealReadingFocus(event.target);
  }
+ if(page==='quests'&&event.target.matches?.(':is('+questReadingControls+'):focus-visible'))revealReadingFocus(event.target);
  if(page==='inventory'&&event.target.matches?.(inventoryAmountSelector))scheduleWorkspaceNotice();
  if(page==='play'&&event.target.matches?.('[data-play-read="spell"]:focus-visible'))scheduleWorkspaceNotice();
  // Older browsers scroll focused slots behind the bottom menu. Pointer presses

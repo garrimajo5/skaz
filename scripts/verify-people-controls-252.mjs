@@ -8,8 +8,8 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe','history-wait','history-wait-observe','history-read','history-read-observe','history-switch','links','links-observe','references','references-observe','links-read','links-read-observe','links-position','links-position-observe','links-steps','links-steps-observe'].includes(mode))){
- throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe|history-wait|history-wait-observe|history-read|history-read-observe|history-switch|links|links-observe|references|references-observe|links-read|links-read-observe|links-position|links-position-observe|links-steps|links-steps-observe]');
+if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe','history-wait','history-wait-observe','history-read','history-read-observe','history-switch','links','links-observe','references','references-observe','links-read','links-read-observe','links-position','links-position-observe','links-steps','links-steps-observe','links-route','links-route-observe'].includes(mode))){
+ throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe|history-wait|history-wait-observe|history-read|history-read-observe|history-switch|links|links-observe|references|references-observe|links-read|links-read-observe|links-position|links-position-observe|links-steps|links-steps-observe|links-route|links-route-observe]');
 }
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture(), exported=source.exportActive(15);
@@ -96,6 +96,61 @@ async function inspectCards(page,profile){
   await resize(page,width,height);
   await inspect(page,item,'item'+index,'rotated-back',profile);
  }
+}
+async function inspectQuestRoute(page,profile){
+ const {width,height}=profile;
+ await page.locator('#campaign-people-results [data-campaign-action=person-open]').first().press('Enter');
+ const link=page.locator('[data-campaign-action=reference][data-link-kind=quest]');
+ await link.press('Enter');
+ await page.locator('#campaign-reference-page').press('Enter');
+ await page.locator('#personal-quest-results[aria-busy=false]').waitFor();
+ assert.equal(new URL(page.url()).hash,'#quests');
+ const query=page.locator('#personal-quest-search input');
+ const title=page.locator('#main h1');
+ assert.equal((await title.innerText()).trim(),'Задания');
+ await inspect(page,title,'quest-route','entered',profile);
+ assert.ok(await page.locator('#quests-next').isEnabled());
+ await page.locator('#quests-next').press('Enter');
+ assert.ok(await page.locator('#quests-prev').isEnabled());
+ await page.locator('#personal-quest-search select').selectOption('active');
+ await query.fill('Ключ под фонтаном');
+ await query.press('Enter');
+ const card=page.locator('.personal-quest-card');
+ assert.equal(await card.count(),1);
+ assert.equal(await card.locator('h3').textContent(),'Найти ключ');
+ const step=card.locator('[data-personal-step]').nth(12);
+ await card.locator('.personal-quest-steps summary').press('Enter');
+ await step.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+ await step.focus();
+ assert.equal(await step.isChecked(),false);
+ await inspect(page,step,'quest-route','step',profile);
+ await resize(page,height,width);
+ await inspect(page,step,'quest-route','rotated',profile);
+ await resize(page,width,height);
+ await inspect(page,step,'quest-route','returned',profile);
+ assert.equal(await query.inputValue(),'Ключ под фонтаном');
+ for(const [name,field] of [['query',query],['status',page.locator('#personal-quest-search select')],['search',page.locator('#personal-quest-search button')],['toggle',card.locator('.personal-quest-steps summary')],['edit',card.locator('[data-personal-edit]')]]){
+  await field.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await field.focus();
+  await resize(page,height,width);
+  await inspect(page,field,name,'rotate',profile);
+  await resize(page,width,height);
+  await inspect(page,field,name,'return',profile);
+ }
+ assert.equal(await query.inputValue(),'Ключ под фонтаном');
+ assert.equal(await step.isChecked(),false);
+ const campaign=page.locator('[data-page=campaign]:visible').first();
+ await campaign.tap();
+ await page.locator('.campaign-sections [data-target=people]').tap();
+ await page.locator('#campaign-people-results [data-campaign-action=person-open]').first().tap();
+ await link.tap();
+ await page.locator('#campaign-reference-page').tap();
+ await page.locator('#personal-quest-results[aria-busy=false]').waitFor();
+ await inspect(page,title,'quest-route','touch',profile);
+ assert.equal(await query.inputValue(),'Ключ под фонтаном');
+ assert.equal(await page.locator('#personal-quest-search select').inputValue(),'active');
+ assert.equal(await card.count(),1);
+ assert.equal(await card.locator('h3').textContent(),'Найти ключ');
 }
 async function inspectQuestSteps(page,profile){
  const {width,height}=profile;
@@ -751,9 +806,12 @@ async function run(browser,profile){
   }
   if(mode?.startsWith('links')&&name==='Архивариус Альфа'){
    const questId=randomUUID(),placeId=randomUUID();
-   store.saveQuest(command({campaignId,questId,operation:'create',quest:{title:'Найти ключ',description:mode.startsWith('links-position')?'Прочитать заметку. '.repeat(30)+'Ключ спрятан в библиотеке. '+'Прочитать заметку. '.repeat(30):'Прочитать заметку. '.repeat(60),status:'active',steps:mode.startsWith('links-steps')?Array.from({length:25},(_,i)=>({
+   store.saveQuest(command({campaignId,questId,operation:'create',quest:{title:'Найти ключ',description:mode.startsWith('links-position')?'Прочитать заметку. '.repeat(30)+'Ключ спрятан в библиотеке. '+'Прочитать заметку. '.repeat(30):'Прочитать заметку. '.repeat(60),status:'active',steps:mode.startsWith('links-steps')||mode.startsWith('links-route')?Array.from({length:25},(_,i)=>({
     id:randomUUID(),title:i===12?'13. Ключ под фонтаном':(i+1)+'. Осмотреть старые ворота и записать найденные знаки в путевой журнал.',done:i<12
    })):[]}}));
+   if(mode.startsWith('links-route')){
+    for(let i=1;i<=5;i++)store.saveQuest(command({campaignId,questId:randomUUID(),operation:'create',quest:{title:'Поручение '+i,description:'Проверка страниц',status:'active',steps:[]}}));
+   }
    store.savePlace(command({campaignId,placeId,operation:'create',place:{title:'Зал архива',description:'Следы экспедиции. '.repeat(60),x:10,y:15,visited:true}}));
    store.saveCampaignPerson(command({campaignId,personId,operation:'set-links',data:{links:[{kind:'quest',id:questId},{kind:'place',id:placeId}]}}));
   }
@@ -773,7 +831,8 @@ async function run(browser,profile){
   await page.goto(origin+'/#campaign');
   await page.locator('#sync-status[data-status=ready]').waitFor();
   await page.locator('.campaign-sections [data-target="people"]').press('Enter');
-  if(mode?.startsWith('links-steps'))await inspectQuestSteps(page,profile);
+  if(mode?.startsWith('links-route'))await inspectQuestRoute(page,profile);
+  else if(mode?.startsWith('links-steps'))await inspectQuestSteps(page,profile);
   else if(mode?.startsWith('links-position'))await inspectReferencePosition(page,profile);
   else if(mode?.startsWith('links-read'))await inspectReferenceReading(page,profile);
   else if(mode?.startsWith('references'))await inspectReferences(page,profile,sessionId);
