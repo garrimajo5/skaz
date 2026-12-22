@@ -365,25 +365,28 @@ async function checkReset(page,width,font,cards,requests){
  assert.deepEqual(requests,[]);
 }
 async function checkCastingLoad(page,requests){
+ const inventory=scenario==='casting-items'||scenario==='casting-items-scroll';
+ const endpoint=inventory?'**/api/inventory':'**/api/spellbook';
  let release;
  const pending=new Promise(resolve=>{release=resolve});
  await page.route('**/api/workspace',async route=>{
   const response=await route.fetch();
   const json=await response.json();
-  delete json.spellbook;
+  if(inventory)delete json.inventory;
+  else delete json.spellbook;
   await route.fulfill({response,json});
  });
  await page.goto(origin+'/#spells');
  await page.locator('[data-personal-spell]').first().waitFor();
  let calls=0;
  const retry=scenario==='casting-retry';
- await page.route('**/api/spellbook',async route=>{
+ await page.route(endpoint,async route=>{
   calls++;
   if(retry&&calls===1)return route.fulfill({status:503,json:{error:'Временная ошибка'}});
   await pending;
   await route.continue();
  });
- const reading=page.waitForRequest('**/api/spellbook',{timeout:5000});
+ const reading=page.waitForRequest(endpoint,{timeout:5000});
  await page.locator('.book-cast-link').press('Enter');
  await reading;
  try{
@@ -411,15 +414,34 @@ async function checkCastingLoad(page,requests){
    assert.deepEqual(requests,[]);
    return;
   }
+  if(inventory){
+   await page.locator('.play-spell-scopes').waitFor();
+   assert.equal(await page.locator('#play-show-consumables').count(),0);
+  }else{
+   await page.locator('[data-play-section="items"] [data-play-read="item"]').first().waitFor();
+   assert.equal(await page.locator('.play-spell-scopes').count(),0);
+  }
+  const scrolled=scenario.endsWith('-scroll');
+  let scrollY;
+  if(scrolled){
+   await settle(page);
+   const start=await page.evaluate(()=>window.scrollY);
+   await page.evaluate(()=>window.scrollBy(0,-24));
+   await settle(page);
+   scrollY=await page.evaluate(()=>window.scrollY);
+   assert.ok(start-scrollY>=20,'test requires room to scroll towards the hero');
+  }
   const leave=scenario==='casting-load';
   if(leave)await page.keyboard.press('Shift+Tab');
   const previous=await page.locator(':focus').elementHandle();
   if(leave)assert.ok(await previous.evaluate(el=>!el.matches('#play-actions-title,#play-content,body')));
   release();
-  await page.locator('.play-spell-scopes').waitFor();
+  await page.locator('#play-show-consumables').waitFor();
   await settle(page);
   assert.ok(await previous.evaluate(el=>document.activeElement===el),'late book response moved focus');
-  if(!leave)assert.ok(await entry.evaluate(el=>{
+  if(scenario==='casting-wrap'&&page.viewportSize().width===430)await page.screenshot({path:join(out,'wrap-'+page.viewportSize().height+'.png')});
+  if(scrolled)assert.equal(await page.evaluate(()=>window.scrollY),scrollY,'book response undid a manual scroll');
+  else if(!leave)assert.ok(await entry.evaluate(el=>{
    const target=el.id==='play-content'?el.querySelector('.play-spell-scopes'):el;
    const r=target.getBoundingClientRect();
    const bar=document.querySelector('.bottomnav');
@@ -474,7 +496,7 @@ async function check(page,width,font){
  try{
   await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
   page.on('request',req=>{if(req.method()==='POST')requests.push(new URL(req.url()).pathname)});
-  if(['casting-load','casting-wait','casting-retry'].includes(scenario))return await checkCastingLoad(page,requests);
+  if(['casting-load','casting-wait','casting-retry','casting-wrap','casting-scroll','casting-items','casting-items-scroll'].includes(scenario))return await checkCastingLoad(page,requests);
   if(scenario==='retry')return await checkRetry(page,width,font,requests);
   await page.goto(origin+'/#spells');
   const next=page.locator('#personal-spell-next:enabled');
@@ -539,10 +561,15 @@ async function check(page,width,font){
   assert.equal(requests.length,1);
  }finally{await page.close();await fixture.stop()}
 }
-for(const font of [0,24]){
+const standardSizes=[[1512,982,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[390,844,'polar'],[320,568,'coal'],[568,320,'atlas']];
+const compactSizes=[[430,750,'polar'],[430,751,'coal'],[431,750,'atlas'],[412,680,'polar'],[412,681,'coal'],[360,740,'atlas']];
+const scrollSizes=compactSizes.filter(([width,height])=>width<=430&&height>680&&height<=750);
+const narrowOnly=['casting-scroll','casting-items','casting-items-scroll'].includes(scenario);
+const sizes=narrowOnly?scrollSizes:scenario==='casting-wrap'?compactSizes:standardSizes;
+for(const font of (narrowOnly?[24]:[0,24])){
  const browser=await chromium.launch({channel:'msedge',args:font?['--blink-settings=minimumFontSize=24']:[]});
  try{
-  for(const [width,height,theme] of [[1512,982,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[390,844,'polar'],[320,568,'coal'],[568,320,'atlas']]){
+  for(const [width,height,theme] of sizes){
    const page=await browser.newPage({viewport:{width,height},hasTouch:true});
    page.setDefaultTimeout(6000);
    await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);

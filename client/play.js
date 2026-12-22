@@ -1125,6 +1125,9 @@ const SkazPlay = (()=>{
     status=bookState==='error'&&inventoryState==='error'?'error':'ready';
    }
    refresh(hasReadyPeer&&!invalidSnapshot?kind:null);
+   if(bookState==='ready'&&!retryButton&&!keepReady&&document.activeElement?.id==='play-content'){
+    revealLoadedCastingFilters(document.activeElement);
+   }
    if(status!=='loading'&&status!=='retrying'&&(bookState==='error'||inventoryState==='error')&&
       focusAnchor&&document.activeElement===focusAnchor){
     document.getElementById('play-retry')?.focus({preventScroll:true});
