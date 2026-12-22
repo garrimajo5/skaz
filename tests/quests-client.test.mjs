@@ -135,6 +135,24 @@ test('quest screen offers retry and creation for an empty campaign', async () =>
 });
 
 
+test('a filtered last page falls back one page without showing unrelated quests', async () => {
+  const h = harness();
+  const quests = Array.from({length:49}, (_,i) => quest(i));
+  h.view(); h.tasks.shift()(); h.requests[0].resolve({quests}); await settle();
+  h.search('проводника','active');
+  h.click('quests-next'); h.click('quests-next');
+  assert.match(h.region.innerHTML,/25–25 из 25/);
+  h.setKey('first:1'); h.update(true);
+  const revised = quests.map((q,i) => i===48 ? {...q,status:'completed'} : q);
+  h.requests[1].resolve({quests:revised}); await settle();
+  assert.match(h.region.innerHTML,/13–24 из 24/);
+  assert.match(h.region.innerHTML,/data-personal-edit="quest-46"/);
+  assert.doesNotMatch(h.region.innerHTML,/data-personal-edit="quest-(47|48)"/);
+  h.search('проводника 48','completed');
+  assert.match(h.region.innerHTML,/data-personal-edit="quest-48"/);
+  assert.equal(h.toggles.length,0);
+});
+
 test('quest pagination follows the available direction and ignores a stale campaign click', async () => {
   const h = harness();
   h.view(); h.tasks.shift()();
