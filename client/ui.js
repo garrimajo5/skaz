@@ -152,6 +152,14 @@ const SkazUI = (()=>{
   const id=escape(retryId);
   return `<div class="panel"><h3>${escape(title)}</h3><button type="button" class="section-retry" id="${id}" aria-describedby="${id}-message" ${busy?'aria-disabled="true"':''}><span>Повторить</span><span>Повторяем…</span></button><p class="section-load-error" id="${id}-message" data-section-load-error>${escape(error)}</p></div>`;
  }
+ // The old buttons disappear on redraw. Stay in the same row, reversing
+ // direction only when the requested page is at the end of the list.
+ function focusPager(requested,alternate){
+  const button=[requested,alternate].find(el=>el&&!el.disabled);
+  if(!button)return false;
+  button.focus();
+  return true;
+ }
  function refreshSectionResults(region,{failure,busy,render,decorate}){
   const retry=region.querySelector('.section-retry');
   if(retry&&failure!==null){
@@ -255,5 +263,5 @@ const SkazUI = (()=>{
   if(target.left<left)container.scrollLeft+=Math.floor(target.left-left);
   else if(target.right>right)container.scrollLeft+=Math.ceil(target.right-right);
  }
- return {entryRow,spellSchools,spellCircleLabel,spellControlName,spellIdentityMarkup,spellRange,ordinaryArmorFacts,ordinaryEquipmentFacts,patchButton,sectionLoadFailure,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateDialogViewport,dialogReturn,revealInlineControl};
+ return {entryRow,spellSchools,spellCircleLabel,spellControlName,spellIdentityMarkup,spellRange,ordinaryArmorFacts,ordinaryEquipmentFacts,patchButton,sectionLoadFailure,focusPager,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateDialogViewport,dialogReturn,revealInlineControl};
 })();

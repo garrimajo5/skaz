@@ -7,10 +7,14 @@ const source = await readFile(new URL('../client/quests.js', import.meta.url), '
 function harness() {
   let shared = true; let key = 'first', editable = true, inFlight = false, conflict = false; const handlers = {}, tasks = [], requests = [], edits = [], toggles = [], messages = [];
   const region = { querySelector: () => null, innerHTML: '', setAttribute() {}, focus() {} };
-  const context = vm.createContext({ queueMicrotask: fn => tasks.push(fn), toast: msg => messages.push(msg), document: { addEventListener: (name,fn) => handlers[name] = fn, getElementById: () => region, querySelector: () => region }, SkazStorage: { access: () => ({shared}), can: () => shared&&editable, resourceConflictInContext: () => conflict, resourceWriteInFlight: () => inFlight, snapshotKey: () => key, contextKey: () => key.split(':')[0], editable: () => editable, questsData: () => new Promise((resolve,reject) => requests.push({ resolve,reject })), editQuest: p => edits.push(p), setQuestStep: (...args) => { toggles.push(args); editable = false; return Promise.reject(new Error('offline')); } } });
+  const context = vm.createContext({ queueMicrotask: fn => tasks.push(fn), toast: msg => messages.push(msg), document: { addEventListener: (name,fn) => handlers[name] = fn, getElementById(id) {
+    if (!['quests-next','quests-prev'].includes(id)) return region;
+    const match = region.innerHTML.match(new RegExp('id="'+id+'" ([^>]*)>'));
+    return match ? { id, disabled: match[1].includes('disabled'), focus() { context.document.activeElement = this; } } : null;
+  }, querySelector: () => region }, SkazStorage: { access: () => ({shared}), can: () => shared&&editable, resourceConflictInContext: () => conflict, resourceWriteInFlight: () => inFlight, snapshotKey: () => key, contextKey: () => key.split(':')[0], editable: () => editable, questsData: () => new Promise((resolve,reject) => requests.push({ resolve,reject })), editQuest: p => edits.push(p), setQuestStep: (...args) => { toggles.push(args); editable = false; return Promise.reject(new Error('offline')); } } });
   vm.runInContext(ui, context);
   vm.runInContext(source, context);
-  return { region, tasks, requests, edits, toggles, messages, view: () => vm.runInContext('SkazQuests.view()',context), setKey: value => key = value, setShared: value => shared = value, inFlight: value => inFlight = value, setConflict: value => conflict = value,
+  return { active: () => context.document.activeElement, region, tasks, requests, edits, toggles, messages, view: () => vm.runInContext('SkazQuests.view()',context), setKey: value => key = value, setShared: value => shared = value, inFlight: value => inFlight = value, setConflict: value => conflict = value,
     update: settled => vm.runInContext('SkazQuests.updateResources({querySelector:()=>true,querySelectorAll:()=>[]},'+settled+')',context),
     click: (id, dataset = {}) => handlers.click({ target: { closest: () => ({ id, dataset }) } }),
     search: (q, status = 'all') => handlers.submit({ target: { id: 'personal-quest-search', elements: { q: { value: q }, status: { value: status } } }, preventDefault() {} }),
@@ -77,6 +81,29 @@ test('quest screen offers retry and creation for an empty campaign', async () =>
   assert.match(h.region.innerHTML, /Первая нить приключения/); h.click('create-personal-quest'); assert.equal(h.edits.length, 1);
 });
 
+
+test('quest pagination follows the available direction and ignores a stale campaign click', async () => {
+  const h = harness();
+  h.view(); h.tasks.shift()();
+  h.requests[0].resolve({ quests: Array.from({length:25}, (_,i) => quest(i)) });
+  await settle();
+  for (const [pressed,focused,range] of [
+    ['next','next','13–24'], ['next','prev','25–25'],
+    ['prev','prev','13–24'], ['prev','next','1–12']
+  ]) {
+    const previous = h.active();
+    h.click('quests-'+pressed);
+    assert.ok(h.region.innerHTML.includes(range+' из 25'));
+    assert.notEqual(h.active(),previous);
+    assert.equal(h.active().id,'quests-'+focused);
+    assert.equal(h.active().disabled,false);
+  }
+  const last = h.active();
+  h.setKey('another:1');
+  h.click('quests-next');
+  assert.equal(h.active(),last);
+  assert.match(h.region.innerHTML,/1–12 из 25/);
+});
 
 test('quest page remains selected after a revision update within the same campaign', async () => {
   const h = harness(); h.view(); h.tasks.shift()(); const quests = Array.from({length:15},(_,i) => quest(i));

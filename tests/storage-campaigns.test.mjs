@@ -1259,6 +1259,28 @@ test('inventory search filters saved snapshots without writes and retains origin
  assert.equal(calls.some(([,method])=>method==='POST'),false);
 });
 
+test('inventory paging keeps the chosen row and ignores stale controls after opening a different dialog',async()=>{
+ const entries=Array.from({length:21},(_,i)=>({catalogId:'item:'+i,quantity:1,entry:{name:{ru:'Кольцо '+i},item:{attunement:false}}}));
+ const h=harness(memory(),memory(),async url=>response(url==='/api/workspace'?payload(0):{...payload(0),entries}));
+ const focused=[];
+ for(const suffix of ['','-bottom'])for(const side of ['prev','next']){
+  const id='#inventory-'+side+suffix;
+  const control=h.get(id);
+  control.focus=()=>focused.push(id);
+  Object.defineProperty(control,'disabled',{get:()=>h.dialog().includes('id="'+id.slice(1)+'" disabled')});
+ }
+ await h.api.boot();
+ await h.api.inventory();
+ h.get('#inventory-next-bottom').onclick();
+ h.get('#inventory-next-bottom').onclick();
+ h.get('#inventory-prev').onclick();
+ h.get('#inventory-prev').onclick();
+ const stale=h.get('#inventory-next').onclick;
+ h.api.addInventory(inventoryEntry);
+ stale();
+ assert.deepEqual(focused,['#inventory-next-bottom','#inventory-prev-bottom','#inventory-prev','#inventory-next']);
+});
+
 test('inventory filters reset for a new hero, clamp shortened pages, and stale handlers cannot reopen another dialog',async()=>{
  let current=payload(0),count=21;
  const make=i=>({catalogId:'item:'+i,quantity:1,entry:{name:{ru:'Кольцо '+i,en:'Ring '+i},source:{title:'Source',version:'1'},item:{attunement:false}}});

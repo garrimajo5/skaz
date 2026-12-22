@@ -3062,6 +3062,7 @@ function rememberWorkspaceResizeFocus(event){
   event.target.closest?.('#play-summon-stat-block, #play-resource-toggle, #quick-filter-exhausted, #rest, #quick-tools-toggle, #quick-resource-list :is(button, .tracker-empty), [data-play-turn-counter]');
  const castChoice=event.target.closest?.('[data-play-cast-select], [data-play-cast-level]');
  const reading=event.target.closest?.(headerControlSelector)||
+  event.target.closest?.('#inventory-page .inventory-pages button, :is(#personal-quest-results, #personal-spell-results) .map-pagination button')||
   event.target.closest?.('#catalog-retry, #catalog-book-heading, #catalog-search input[name=q]')||event.target.closest?.(catalogResultSelector);
  const target=resourceControl||castChoice||reading||event.target.closest?.(workspaceNavButtons);
  workspaceResizeFocus=target?{
@@ -3114,6 +3115,12 @@ function restoreWorkspaceResizeFocus(){
  }
  if(target.getClientRects().length){
   if((focus.reading||resource&&(page==='play'||page==='inventory'||page==='spells'))&&document.activeElement===target){
+   // window and visualViewport can report the same rotation. A previously
+   // offscreen control peeking into the new view is not a request to scroll.
+   if(focus.reading&&focus.view?.visible===false){
+    focus.view={width:window.innerWidth,height:window.innerHeight,visible:false};
+    return;
+   }
    if(focus.view?.visible){
     if(target.dataset?.catalogEntry!==undefined)revealCatalogTitle(target);
     else if(target.dataset?.catalogBook!==undefined)revealCatalogBookAfterResize(target);

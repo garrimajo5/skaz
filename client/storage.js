@@ -1415,8 +1415,17 @@ const SkazStorage = (() => {
           };
         }
         for(const suffix of ['',...(matching.length>pageSize?['-bottom']:[])]){
-          $('#inventory-prev'+suffix).onclick=()=>{if(!current()||inventoryFilter.offset===0)return;inventoryFilter.offset=Math.max(0,inventoryFilter.offset-pageSize);drawInventory();};
-          $('#inventory-next'+suffix).onclick=()=>{if(!current()||inventoryFilter.offset+pageSize>=matching.length)return;inventoryFilter.offset+=pageSize;drawInventory();};
+          const prev='#inventory-prev'+suffix,next='#inventory-next'+suffix;
+          function turnPage(forward){
+            if(!current())return;
+            const offset=inventoryFilter.offset+(forward?pageSize:-pageSize);
+            if(offset<0||offset>=matching.length)return;
+            inventoryFilter.offset=offset;
+            drawInventory();
+            SkazUI.focusPager($(forward?next:prev),$(forward?prev:next));
+          }
+          $(prev).onclick=()=>turnPage(false);
+          $(next).onclick=()=>turnPage(true);
         }
         $$('[data-inventory-charges]').forEach(button=>button.onclick=()=>{if(current())editCharges(data.entries[Number(button.dataset.inventoryCharges)]);});
         $$('[data-inventory-read]').forEach(button=>button.onclick=()=>{

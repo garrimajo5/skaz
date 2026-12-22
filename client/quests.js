@@ -95,8 +95,14 @@ const SkazQuests = (() => {
       return;
     }
     if (key !== SkazStorage.snapshotKey()) return;
-    if (target.id === 'quests-prev') { offset = Math.max(0,offset-limit); refresh(); }
-    if (target.id === 'quests-next') { if (offset+limit < filtered().length) offset += limit; refresh(); }
+    if (target.id === 'quests-prev' || target.id === 'quests-next') {
+      const next = target.id === 'quests-next';
+      if (target.disabled || status !== 'ready' || (next ? offset+limit >= filtered().length : offset === 0)) return;
+      offset += next ? limit : -limit;
+      refresh();
+      SkazUI.focusPager(document.getElementById(target.id), document.getElementById(next ? 'quests-prev' : 'quests-next'));
+      return;
+    }
     if (target.dataset.personalEdit) { const item = data.find(q => q.id === target.dataset.personalEdit); if (item) SkazStorage.editQuest(item); }
   });
   document.addEventListener('change', async event => {
