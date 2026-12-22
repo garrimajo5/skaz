@@ -2,6 +2,23 @@ const SkazQuests = (() => {
   const labels = { active: 'В процессе', completed: 'Завершено', failed: 'Не выполнено' };
   let contextKey = '', focusStep = null, retryStep = null;
   let retryCards = null;
+  // A write can advance the game revision before its quest list arrives.
+  let listKey = null;
+  const currentList = () => status === 'ready' && listKey === key && key === SkazStorage.snapshotKey();
+  function markStaleCards() {
+    const region = document.getElementById('personal-quest-results');
+    if (!region?.querySelectorAll) return;
+    const stale = !currentList();
+    for (const control of region.querySelectorAll('[data-personal-edit], [data-personal-step], #create-personal-quest-empty')) {
+      if (stale && !control.hasAttribute('aria-disabled')) {
+        control.dataset.awaitingQuest = '';
+        control.setAttribute('aria-disabled','true');
+      } else if (!stale && control.dataset.awaitingQuest !== undefined) {
+        delete control.dataset.awaitingQuest;
+        control.removeAttribute('aria-disabled');
+      }
+    }
+  }
   let key = '', serial = 0, status = 'idle', data = [], error = '', query = '', filter = 'all', offset = 0;
   const limit = 12;
   const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -108,6 +125,7 @@ const SkazQuests = (() => {
       const restoreFocus = retry ? returning && document.activeElement === region : document.activeElement === document.body;
       restoreCards(region, previous, restoreFocus);
     }
+    markStaleCards();
     if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
   }
   function updateResources(screen, settled) {
@@ -118,6 +136,7 @@ const SkazQuests = (() => {
       control.disabled = !editable;
       if (editable) { control.removeAttribute('aria-disabled'); control.removeAttribute('title'); }
     }
+    markStaleCards();
     if (settled && !(status === 'ready' && SkazStorage.resourceConflictInContext?.())) void load(status === 'ready');
     return true;
   }
@@ -146,7 +165,9 @@ const SkazQuests = (() => {
     try {
       const result = await SkazStorage.questsData();
       if (!isCurrent()) return;
+      listKey = requestedKey;
       if (keepResults && (applyConfirmedStep(result.quests) || JSON.stringify(data) === JSON.stringify(result.quests))) {
+        markStaleCards();
         (focusStep || retryStep)?.input.removeAttribute('aria-disabled');
         focusStep = retryStep = null;
         return;
@@ -172,7 +193,7 @@ const SkazQuests = (() => {
     const target = event.target.closest('button'); if (!target) return;
     if (target.id === 'create-personal-quest') return SkazStorage.editQuest();
     if (target.id === 'create-personal-quest-empty') {
-      if (key===SkazStorage.snapshotKey()&&status==='ready'&&!data.length&&(SkazStorage.can?.('shared')??true)) SkazStorage.editQuest();
+      if (currentList()&&!data.length&&(SkazStorage.can?.('shared')??true)) SkazStorage.editQuest();
       return;
     }
     if (target.id === 'quests-retry') {
@@ -188,7 +209,7 @@ const SkazQuests = (() => {
       SkazUI.focusPager(document.getElementById(target.id), document.getElementById(next ? 'quests-prev' : 'quests-next'));
       return;
     }
-    if (target.dataset.personalEdit) { const item = data.find(q => q.id === target.dataset.personalEdit); if (item) SkazStorage.editQuest(item); }
+    if (target.dataset.personalEdit && currentList()) { const item = data.find(q => q.id === target.dataset.personalEdit); if (item) SkazStorage.editQuest(item); }
   });
   document.addEventListener('change', async event => {
     const input = event.target;
@@ -197,7 +218,7 @@ const SkazQuests = (() => {
     if (!step) return;
     const done = input.checked;
     input.checked = step.done;
-    if (focusStep || input.getAttribute('aria-disabled') === 'true') return;
+    if (!currentList() || focusStep || input.getAttribute('aria-disabled') === 'true') return;
     const request = { quest: quest.id, step: step.id, input, done, snapshot:key };
     retryStep = null;
     focusStep = request;

@@ -52,6 +52,24 @@ test('quest screen ignores old campaign reads and stale edit clicks', async () =
   h.setKey('third'); h.click('', { personalEdit: 'quest-1' }); assert.equal(h.edits.length, 0);
 });
 
+test('an earlier refresh cannot unlock edits or step writes against an obsolete quest', async () => {
+  const h = harness();
+  h.view(); h.tasks.shift()(); h.requests[0].resolve({quests:[quest()]}); await settle();
+  h.setKey('first:1'); h.update(true);
+  h.setKey('first:2'); h.update(true);
+  h.requests[1].resolve({quests:[quest()]}); await settle();
+  h.search('проводника');
+  h.click('', {personalEdit:'quest-0'});
+  const input = {dataset:{personalStep:'step-0',personalQuest:'quest-0'}, checked:true};
+  await h.change(input);
+  assert.equal(input.checked,false);
+  assert.equal(h.edits.length,0);
+  assert.equal(h.toggles.length,0);
+  h.requests[2].resolve({quests:[{...quest(),title:'Новое имя'}]}); await settle();
+  h.click('', {personalEdit:'quest-0'});
+  assert.equal(h.edits[0].title,'Новое имя');
+});
+
 test('quick step uses stored quest and snapshot, does not show failed change as saved', async () => {
   const h = harness(); h.view(); h.tasks.shift()(); h.requests[0].resolve({ quests: [quest()] }); await settle();
   const before = h.region.innerHTML;
