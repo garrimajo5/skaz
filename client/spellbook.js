@@ -199,8 +199,15 @@ const SkazSpellbook = (() => {
     }
     refresh(data);
   }
-  function focusResults() {
+  function focusResults(catalogId) {
     const region=document.getElementById('personal-spell-results');
+    const cards=[...region?.querySelectorAll?.('[data-personal-spell]')||[]];
+    const target=cards.find(button=>button.dataset.personalSpell===catalogId)||cards[0];
+    if(target){
+      target.focus({preventScroll:true});
+      revealCatalogTitle(target);
+      return;
+    }
     const heading=region?.querySelector?.('[data-book-empty]');
     (heading||region)?.focus({preventScroll:true});
     if(heading)revealReadingFocus(heading);
@@ -290,11 +297,7 @@ const SkazSpellbook = (() => {
       SkazStorage.editSpell(item.entry, item.status, () => {
         const results = document.getElementById('personal-spell-results');
         if(page!=='spells'||openedContext!==SkazStorage.contextKey()||!results)return;
-        const cards=[...results.querySelectorAll?.('[data-personal-spell]')||[]];
-        const target=cards.find(button=>button.dataset.personalSpell===item.catalogId)||cards[0];
-        if(!target)return focusResults();
-        target.focus({preventScroll:true});
-        revealCatalogTitle(target);
+        focusResults(item.catalogId);
       });
     }
   });
