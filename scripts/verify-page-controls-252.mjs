@@ -113,7 +113,7 @@ async function inspectFilters(page,profile){
   const row={...page.viewportSize(),theme,step,...state,q:await query.inputValue(),filter:await attunement.inputValue()};
   rows.push(row);
   const ok=state.focus===expected&&state.visible&&state.overflow<=1&&row.q===q&&row.filter===filter;
-  if(!ok)await page.screenshot({path:join(output,step+'-'+width+'.png')});
+  if(!ok||step==='draft'&&width===390)await page.screenshot({path:join(output,step+'-'+width+'.png')});
   if(mode==='filters')assert.ok(ok,JSON.stringify(row));
  }
  await query.fill('Зелье');
@@ -158,7 +158,7 @@ async function inspectFilters(page,profile){
 
 const filters=mode?.startsWith('filters');
 mkdirSync(output,{recursive:true});
-const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],
+const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:['--hide-scrollbars'],
  args:process.env.SKAZ_QA_LARGE_PHONE==='1'?['--blink-settings=minimumFontSize=24']:[]});
 const rows=[];
 try{
