@@ -36,6 +36,58 @@ async function measure(page,battle){
  return result.counters;
 }
 
+async function checkCommands(browser,width,height,theme,large){
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+ page.setDefaultTimeout(7500);
+ const settle=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ const errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ async function visible(control){
+  await settle();
+  const geometry=await control.evaluate(el=>{
+   const box=el.getBoundingClientRect(),dock=document.querySelector('.bottomnav');
+   const limit=dock?.getClientRects().length?dock.getBoundingClientRect().top:innerHeight;
+   return {id:el.id,focus:document.activeElement===el,top:box.top,bottom:box.bottom,limit,
+    hit:el.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))};
+  });
+  assert.ok(geometry.hit&&geometry.focus&&geometry.top>=-1&&geometry.bottom<=geometry.limit+1,
+   JSON.stringify({width,height,large,...geometry}));
+ }
+ try{
+  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+  await page.goto(origin+'/#play');
+  await page.locator('#sync-status[data-status=ready]').waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  for(const id of ['play-battle-toggle','play-next-round','play-battle-end','play-summons']){
+   const control=page.locator('#'+id);
+   await control.evaluate(el=>{el.scrollIntoView({block:'center',behavior:'instant'});el.focus({preventScroll:true});});
+   await visible(control);
+   await page.setViewportSize({width:height,height:width});
+   await visible(control);
+   if(id==='play-summons'){
+    if(width===320&&large)await page.screenshot({path:join(out,'summons-rotation.png')});
+    await page.keyboard.press('Enter');
+    await page.locator('#dialog[open]').waitFor();
+    await page.keyboard.press('Escape');
+    await visible(control);
+   }
+   await page.setViewportSize({width,height});
+   await visible(control);
+   if(id!=='play-summons')await page.keyboard.press('Enter');
+   if(id==='play-next-round')assert.equal(await page.locator('#play-round-label').textContent(),'2');
+   if(id==='play-battle-end')await page.locator('#play-battle-toggle').waitFor();
+  }
+  if(width===320){
+   await page.evaluate(()=>scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));await settle();
+   assert.ok(await page.evaluate(()=>document.querySelector('#play-summons').getBoundingClientRect().bottom<0),'manual scroll must hide trigger');
+   await page.setViewportSize({width:height,height:width});await settle();
+   assert.ok(await page.evaluate(()=>document.querySelector('#play-summons').getBoundingClientRect().bottom<0),'rotation undid manual scroll');
+  }
+  assert.deepEqual(errors,[]);
+  console.log('commands',width,height,theme,large?'large':'normal','OK');
+ }finally{await page.close();}
+}
+
 async function check(browser,width,height,theme,large){
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  try{
@@ -72,6 +124,9 @@ try{
    ignoreDefaultArgs:['--hide-scrollbars'],
    args:large?['--blink-settings=minimumFontSize=24']:[]});
   try{
+   for(const profile of [[390,844,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[320,568,'coal'],[1512,982,'polar'],[568,320,'atlas']]){
+    await checkCommands(browser,...profile,large);
+   }
    for(const profile of [[1000,600,'polar'],[1024,768,'atlas'],[1133,744,'coal'],[1180,820,'coal'],
     [1280,720,'polar'],[1366,768,'atlas'],[1512,982,'polar']]){
     await check(browser,...profile,large);
