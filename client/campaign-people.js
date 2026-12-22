@@ -641,7 +641,7 @@ const SkazCampaign = (function(){
       ${kind==='quest'?`<ul>${row.steps.map(step=>`<li>${esc(step.title)} · ${step.done?'выполнен':'открыт'}</li>`).join('')}</ul>`:''}
       <div class="dialog-actions campaign-dialog-actions"><button id="campaign-reference-back">К кампании</button><button id="campaign-reference-page">${section}</button></div></section>`,{focusReturn:origin,revealFocusOnResize:'when-visible'});
     el('campaign-reference-back').onclick=opener;
-    el('campaign-reference-page').onclick=()=>{closeModal();go(path);};
+    el('campaign-reference-page').onclick=()=>{closeModal();go(path,null,{focusDestination:'heading'});};
   }
   async function loadHistory(before){
     if(historyWaiting)return;
