@@ -66,8 +66,14 @@ const SkazEvents = (() => {
       return;
     }
     if(key!==SkazStorage.snapshotKey())return;
-    if(button.id==='proposals-prev'){offset=Math.max(0,offset-limit);refresh();}
-    if(button.id==='proposals-next'){if(offset+limit<data.filter(p=>p.status===filter).length)offset+=limit;refresh();}
+    if(button.id==='proposals-prev'||button.id==='proposals-next'){
+      const next=button.id==='proposals-next';
+      if(button.disabled||status!=='ready'||(next?offset+limit>=data.filter(p=>p.status===filter).length:offset===0))return;
+      offset+=next?limit:-limit;
+      refresh();
+      SkazUI.focusPager(document.getElementById(button.id),document.getElementById(next?'proposals-prev':'proposals-next'));
+      return;
+    }
     if(button.dataset.reviewProposal){const item=data.find(p=>p.id===button.dataset.reviewProposal);if(item)SkazStorage.reviewProposal(item);}
   });
   return { view, pendingCount, updateResources };
