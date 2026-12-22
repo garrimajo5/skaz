@@ -2983,7 +2983,7 @@ function referenceReadingAnchor(content,top,bottom){
  const step=document.elementFromPoint(bounds.left+content.clientWidth/2,center)?.closest('li');
  const node=step&&content.contains(step)?step:content.querySelector('#campaign-reference-title + .session-text');
  const box=node?.getBoundingClientRect();
- if(!box||box.top>=center||box.bottom<=center)return null;
+ if(!box||box.top>center||box.bottom<=center)return null;
  return {node,fraction:(center-box.top)/box.height};
 }
 function rememberDialogReadingFocus(content,scrolled=false){

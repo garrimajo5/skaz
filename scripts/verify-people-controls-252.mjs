@@ -108,7 +108,7 @@ async function inspectQuestSteps(page,profile){
   const step=content.locator('li').nth(12);
   await step.waitFor();
   assert.equal(await content.locator('li').count(),25);
-  assert.match(await step.innerText(),/13. Ключ под фонтаном · открыт/);
+  assert.match(await step.innerText(),/^13\. Ключ под фонтаном · открыт$/);
   const control=via==='button'?back:content;
   await control.focus();
   await step.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
@@ -118,6 +118,12 @@ async function inspectQuestSteps(page,profile){
    return r.top>=c.top-1&&r.bottom<=c.top+el.closest('#dialog-content').clientHeight+1&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
   });
   assert.equal(await visible(),true);
+  // Probe the exact top boundary independently of fractional scroll rounding.
+  assert.ok(await step.evaluate(el=>{
+   const y=el.getBoundingClientRect().top;
+   const anchor=referenceReadingAnchor(el.closest('#dialog-content'),y-20,y+20);
+   return anchor?.node===el&&anchor.fraction===0;
+  }));
   assert.ok(await back.evaluate(el=>el.getBoundingClientRect().top>=el.closest('#dialog-content').getBoundingClientRect().bottom));
   for(const [w,h,phase] of [[height,width,'rotate'],[width,height,'return']]){
    await resize(page,w,h);
