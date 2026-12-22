@@ -66,7 +66,21 @@ body[data-page="campaign"]:not([data-concentration-question="true"])
   overflow-wrap: anywhere;
 }
 
+.campaign-screen button[data-campaign-action="section"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  overflow-wrap: normal;
+}
+
+.campaign-screen button[data-campaign-action="section"] [data-ui-icon] {
+  flex: none;
+  display: grid;
+}
+
 .campaign-sections {
+  align-items: stretch;
   padding-block: 4px;
   border-bottom: 1px solid var(--line);
 }
@@ -296,13 +310,9 @@ details.campaign-record > summary {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .campaign-sections {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .campaign-sections button {
+    flex: 1 0 calc(50% - 4px);
+    min-width: min-content;
     padding-inline: clamp(4px, 1.3vw, 12px);
-    overflow-wrap: anywhere;
   }
 }
