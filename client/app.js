@@ -2042,13 +2042,17 @@ function revealHeroEditorOnInput(event){
   rememberHeroFocusView();
  });
 }
-function revealBelowFixedCrest(target,keepVisible=null){
- const brand=$('#sync-status');
- if(getComputedStyle(brand).position!=='fixed')return;
+function fixedCrestBounds(){
+ if(getComputedStyle($('#sync-status')).position!=='fixed')return null;
  const crest=$('#session-menu-trigger').getBoundingClientRect();
+ return {left:crest.left,right:crest.right,top:crest.top,bottom:crest.bottom,clearTop:crest.bottom+8};
+}
+function revealBelowFixedCrest(target,keepVisible=null){
+ const crest=fixedCrestBounds();
+ if(!crest)return;
  const bounds=target.getBoundingClientRect();
  if(bounds.left>=crest.right||bounds.right<=crest.left||bounds.bottom<=crest.top||bounds.top>=crest.bottom)return;
- const clearTop=crest.bottom+8;
+ const {clearTop}=crest;
  const viewport=window.visualViewport;
  const {bottom}=workspaceVerticalBounds(viewport);
  const shift=Math.floor(bounds.top-clearTop);
@@ -2206,6 +2210,16 @@ function revealReadingFocus(target){
  const rect=group?.getBoundingClientRect();
  const fits=rect&&rect.height+margin*2<=bottom-top;
  const bounds=fits?rect:target.getBoundingClientRect();
+ if(!fits&&group?.matches?.('.quest-card-heading')){
+  // Reserve two lines for the start of a title taller than the viewport.
+  const style=getComputedStyle(target);
+  const lines=2*(parseFloat(style.lineHeight)||parseFloat(style.fontSize)*1.5);
+  const start=Math.max(top+margin,fixedCrestBounds()?.clearTop??0);
+  const anchor=bounds.top-rect.top+lines<=bottom-start-margin?rect:bounds;
+  window.scrollBy({top:Math.floor(anchor.top-start),behavior:'instant'});
+  scheduleWorkspaceNotice();
+  return;
+ }
  // With a long disclosure, leave room for the first lines below the summary.
  let preview=0;
  if(!fits&&group?.matches?.('details[open]')){
