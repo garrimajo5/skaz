@@ -237,13 +237,14 @@ async function check([width,height,theme]){
   console.log(width,height,e.message);await page.screenshot({path:out+'/fail-'+width+'.png'});throw e;
  }finally{await page.close()}
 }
-async function checkPendingSlot(width,height,theme,delayResponse){
+async function checkPendingSlot(width,height,theme,scenario){
+ const delayResponse=scenario!=='delayed request',lost=scenario==='lost response';
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(5000);
  const initial=store.read(),errors=[];
  page.on('pageerror',error=>errors.push(error.message));
  const url=origin+'/api/resources/change';
- let requests=0;
+ const requests=[];
  const gate=Promise.withResolvers();
  const pending=Promise.withResolvers();
  try{
@@ -251,12 +252,14 @@ async function checkPendingSlot(width,height,theme,delayResponse){
   await page.goto(origin+'/#play');
   await ready(page);
   await page.route(url,async route=>{
-   requests++;
+   requests.push(route.request().postDataJSON());
+   if(requests.length>1)return route.continue();
    try{
     const response=delayResponse?await route.fetch():null;
     pending.resolve();
     await gate.promise;
-    if(response)await route.fulfill({response});
+    if(lost)await route.abort('failed');
+    else if(response)await route.fulfill({response});
     else await route.continue();
    }catch(error){pending.reject(error);errors.push(error.message)}
   });
@@ -278,29 +281,50 @@ async function checkPendingSlot(width,height,theme,delayResponse){
   await hp.selectText();
   await page.keyboard.press('1');
   assert.equal(await hp.inputValue(),'1');
-  const reply=page.waitForResponse(url);
+  const reply=lost?page.waitForEvent('requestfailed',request=>request.url()===url):page.waitForResponse(url);
   gate.resolve();
-  assert.ok((await reply).ok());
-  await ready(page);await frame(page);
+  if(lost){
+   await reply;
+   await page.locator('#resource-send:not([aria-disabled])').waitFor({state:'attached'});
+  }else{
+   assert.ok((await reply).ok());
+   await ready(page);
+  }
+  await frame(page);
   assert.ok(await hp.evaluate(el=>document.activeElement===el),'focus after save');
   await page.keyboard.type('2');
   assert.equal(await hp.inputValue(),'12');
   await page.keyboard.press('Escape');await frame(page);
   assert.ok(await summons.evaluate(hit),'focus after cancel');
-  assert.equal(requests,1);
+  assert.equal(requests.length,1);
+  if(lost){
+   const menu=page.locator('#session-menu-trigger');
+   await menu.focus();
+   await page.keyboard.press('Enter');
+   await page.keyboard.press('Tab');await frame(page);
+   assert.ok(await page.locator('#resource-send').evaluate(hit),'send queue with keyboard');
+   const retry=page.waitForResponse(url);
+   await page.keyboard.press('Enter');
+   assert.ok((await retry).ok());
+   await ready(page);await frame(page);
+   assert.ok(await menu.evaluate(hit),'return to menu after retry');
+   assert.equal(requests.length,2);
+   assert.deepEqual(requests[1],requests[0],'retry the same mutation');
+  }
   const saved=store.read();
   assert.equal(saved.revision,initial.revision+1);
   assert.deepEqual(saved.state.slots,{...initial.state.slots,1:initial.state.slots[1]-1});
   assert.deepEqual(errors,[]);
-  console.log(width,height,delayResponse?'delayed response':'delayed request','OK');
+  console.log(width,height,scenario,'OK');
  }finally{gate.resolve();await page.close()}
 }
 try{
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
  for(const profile of [[320,568,'polar'],[390,844,'atlas'],[700,240,'coal'],[820,1180,'atlas'],[1180,820,'coal'],[1000,600,'polar'],[1512,982,'polar']])await check(profile);
- await checkPendingSlot(390,844,'polar',false);
- await checkPendingSlot(820,1180,'coal',true);
- await checkPendingSlot(568,320,'atlas',true);
+ await checkPendingSlot(390,844,'polar','delayed request');
+ await checkPendingSlot(820,1180,'coal','delayed response');
+ await checkPendingSlot(568,320,'atlas','delayed response');
+ await checkPendingSlot(320,568,'polar','lost response');
 }finally{
  await browser.close();
  if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}
