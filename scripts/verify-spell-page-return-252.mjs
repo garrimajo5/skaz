@@ -10,6 +10,21 @@ const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const settle=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 mkdirSync(out,{recursive:true});
+async function checkCrest(button,phase,width,font){
+ const state=await button.evaluate(el=>{
+  const crest=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+  const free=node=>{
+   const r=node.getBoundingClientRect();
+   return r.width>0&&r.height>0&&(r.left>=crest.right||r.right<=crest.left||r.top>=crest.bottom||r.bottom<=crest.top);
+  };
+  return {title:free(el.querySelector('strong')),art:free(el.querySelector('[data-skaz-art]'))};
+ });
+ if(!state.title||!state.art){
+  console.log('covered',phase,width,font,state);
+  await button.page().screenshot({path:join(out,[phase,width,font].join('-')+'.png')});
+ }
+ if(mode!=='observe')assert.ok(state.title&&state.art);
+}
 async function checkReturn(page,width,font,requests,results,cards){
  const empty=scenario==='empty';
  const input=page.locator('#personal-spell-search input[name=q]');
@@ -44,6 +59,7 @@ async function checkReturn(page,width,font,requests,results,cards){
    const bottom=el.hasAttribute('data-book-empty')?el.nextElementSibling.getBoundingClientRect().bottom:r.bottom;
    return {visible:hit&&!overlap&&r.top>=-1&&bottom<=limit+1,overlap,top:r.top,bottom,limit};
   });
+  if(!empty)await checkCrest(target,phase,width,font);
   const focus=await target.evaluate(el=>document.activeElement===el);
   if(!info.visible||!focus||width===320||width===390)await page.screenshot({path:join(out,[phase,width,font].join('-')+'.png')});
   if(!info.visible||!focus)console.log(width,font,phase,focus,info);
@@ -199,6 +215,7 @@ async function checkRetry(page,width,font,requests){
   return document.activeElement===button&&r.top>=0&&r.bottom<=limit&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
  });
  if(!visible||width===390)await page.screenshot({path:join(out,width+'-'+font+'.png')});
+ await checkCrest(first,'retry',width,font);
  assert.ok(visible);
  assert.equal(calls,2);
  assert.deepEqual(requests,[]);
@@ -235,12 +252,14 @@ async function check(page,width,font){
    return {active:active.id||active.tagName,focused:active===el,visible:r.top>=-1&&r.bottom<=innerHeight+1&&name.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)),top:r.top};
   });
   const status=await inspect();
+  await checkCrest(cards.first(),'saved',width,font);
   console.log(width,font,JSON.stringify(status));
   if(!status.visible||width===320||width===568)await page.screenshot({path:join(out,width+'-'+font+'.png')});
   if(mode!=='observe')assert.ok(status.visible&&status.focused);
   await page.setViewportSize({width:page.viewportSize().height,height:width});
   await settle(page);
   const turned=await inspect();
+  await checkCrest(cards.first(),'turned',width,font);
   if(!turned.visible||!turned.focused)console.log('turned',width,font,turned);
   if(mode!=='observe')assert.ok(turned.visible&&turned.focused);
   // A reader can leave part of the button visible while scrolling past its title.

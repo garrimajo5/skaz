@@ -1900,6 +1900,9 @@ function revealCatalogTitle(target){
   window.scrollBy({top:Math.floor(anchor.top-top-6),behavior:'instant'});
  }
  revealBelowFixedCrest(name);
+ // The book thumbnail sits left of the title. Keep the title visible on short screens.
+ const art=target.querySelector('.book-spell-main [data-skaz-art]');
+ if(art)revealBelowFixedCrest(art,name);
  scheduleWorkspaceNotice();
 }
 function revealCatalogBookAfterResize(button){
