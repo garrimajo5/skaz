@@ -765,7 +765,8 @@ body[data-theme="polar"] .play-effects {
     height: 100dvh;
     min-height: 0;
     overflow: visible;
-    padding: 12px clamp(12px, 1.2vw, 18px);
+    --rail-gutter: clamp(12px, 1.2vw, 18px);
+    padding: 12px var(--rail-gutter);
     background: var(--workspace-sidebar-bg, var(--bg));
   }
   /* Keep the open menu above hovered navigation buttons. Its fixed position
@@ -778,13 +779,16 @@ body[data-theme="polar"] .play-effects {
     min-block-size: 0;
     grid-auto-rows: max-content;
     overflow: auto;
+    /* Use the gutter for the scrollbar and the four-digit journal count. */
+    margin-inline-end: calc(2px - var(--rail-gutter));
   }
   .sidebar nav button {
     justify-content: flex-start;
     text-align: left;
     flex-direction: row;
     min-height: var(--touch);
-    gap: 8px;
+    --rail-gap: 8px;
+    gap: var(--rail-gap);
     padding: 7px;
     font-size: 13px;
     overflow-wrap: anywhere;
@@ -797,7 +801,7 @@ body[data-theme="polar"] .play-effects {
     flex: none;
     line-height: 1.15;
     padding: 1px 3px;
-    margin-inline-start: -4px;
+    margin-inline-start: calc(4px - var(--rail-gap));
     white-space: nowrap;
   }
   .sidebar nav button .nav-play-label { flex: 1; justify-items: start; text-align: left; }
@@ -869,7 +873,8 @@ body[data-theme="polar"] .play-effects {
     text-transform: uppercase;
   }
   .sidebar nav button {
-    column-gap: 15px;
+    --rail-gap: 15px;
+    column-gap: var(--rail-gap);
     padding-inline: 12px;
     font-size: 13px;
     font-weight: 500;

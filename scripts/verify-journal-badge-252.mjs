@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 if(!process.argv[2])throw Error('Usage: node scripts/verify-journal-badge-252.mjs PLAYWRIGHT_PACKAGE_JSON');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const origin='http://127.0.0.1:4337';
-const profiles=[[1512,982],[1366,800],[1280,920],[1180,820],[1150,820],[1024,768],[820,1180],[320,568]];
+const profiles=[[1512,982],[1000,600],[1366,600],[1366,800],[1280,920],[1180,820],[1150,820],[1024,768],[820,1180],[320,568]];
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 const store=createFieldFixture({campaignPeople:true});
 const server=createApp(store);
@@ -68,11 +68,11 @@ async function sample(browser,theme,width,height,count){
 try{
  await new Promise((ok,fail)=>server.once('error',fail).listen(4337,'127.0.0.1',ok));
  let total=0;
- for(const count of [1,12,100]){
+ for(const count of [1,12,100,1000]){
   while(total<count)addEvent(++total);
   const revision=store.read().revision;
   for(const size of [0,24]){
-   const browser=await chromium.launch({channel:'msedge',args:size?['--blink-settings=minimumFontSize=24']:[]});
+   const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:size?['--blink-settings=minimumFontSize=24']:[]});
    try{
     for(const theme of ['polar','coal','atlas']){
      for(const [width,height] of profiles)await sample(browser,theme,width,height,count);
