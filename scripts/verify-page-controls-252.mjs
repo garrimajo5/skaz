@@ -8,7 +8,7 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','filters','filters-observe','reader','reader-observe','quantity','quantity-observe'].includes(mode)))throw Error('Usage: node scripts/verify-page-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|filters|filters-observe|reader|reader-observe|quantity|quantity-observe]');
+if(!playwright||!output||(mode&&!['observe','filters','filters-observe','reader','reader-observe','quantity','quantity-observe','last','last-observe','single','single-observe'].includes(mode)))throw Error('Usage: node scripts/verify-page-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|filters|filters-observe|reader|reader-observe|quantity|quantity-observe|last|last-observe|single|single-observe]');
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture();
 const {campaignId}=source.read().context;
@@ -276,7 +276,102 @@ async function inspectQuantity(page,[width,height,theme],store){
  return rows;
 }
 
+async function inspectLast(page,[width,height,theme],store){
+ await page.goto('http://127.0.0.1:4337/#inventory');
+ await page.locator('#sync-status[data-status=ready]').waitFor();
+ const query=page.locator('#inventory-query'),filter=page.locator('#inventory-attunement');
+ await filter.selectOption('none');
+ await page.locator('#inventory-next').press('Enter');
+ const range=text=>page.locator('.inventory-pages').first().getByText(text,{exact:true});
+ const items=page.locator('#inventory-page [data-inventory-index]');
+ const rows=[];
+ for(const index of [0,4,9]){
+  await range('11–20 из 30').waitFor();
+  await query.fill('Зелье');
+  const before=store.inventory().entries,version=store.read().revision;
+  const id=before[Number(await items.nth(index).getAttribute('data-inventory-index'))].catalogId;
+  assert.equal(before.find(entry=>entry.catalogId===id).quantity,1);
+  const minus=items.nth(index).locator('[data-inventory-delta="-1"]');
+  await minus.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await settle(page);
+  await minus.press('Enter');
+  await range('11–20 из 29').waitFor();
+  await page.locator('#sync-status[data-status=ready]').waitFor();
+  await settle(page);
+  assert.equal(store.read().revision,version+1);
+  assert.deepEqual(store.inventory().entries,before.filter(entry=>entry.catalogId!==id));
+  const read=items.nth(index).locator('button[data-inventory-read]');
+  for(const rotated of [false,true]){
+   if(rotated){await resize(page,{width:height,height:width});await settle(page);}
+   const row={...page.viewportSize(),theme,index,rotated,...await measure(page),
+    active:await read.evaluate(el=>el===document.activeElement),
+    delta:await page.evaluate(()=>document.activeElement.dataset.inventoryDelta)};
+   rows.push(row);
+   if(width===390&&index===9&&!rotated)await page.screenshot({path:join(output,'last.png')});
+   if(mode==='last')assert.ok(row.active&&row.visible&&row.overflow<=1,JSON.stringify(row));
+  }
+  if(mode==='last'){
+   await page.keyboard.press('Enter');
+   await page.locator('#dialog-content').waitFor();
+   await page.keyboard.press('Escape');
+   await page.locator('#dialog-content').waitFor({state:'hidden'});
+   assert.equal(store.read().revision,version+1);
+  }
+  await resize(page,{width,height});await settle(page);
+  await page.locator('#inventory-undo').click();
+  await range('11–20 из 30').waitFor();
+  await page.locator('#sync-status[data-status=ready]').waitFor();
+  assert.equal(await query.inputValue(),'Зелье');
+  assert.equal(await filter.inputValue(),'none');
+  assert.equal(store.read().revision,version+2);
+  const byId=(a,b)=>a.catalogId.localeCompare(b.catalogId);
+  assert.deepEqual(store.inventory().entries.sort(byId),before.sort(byId));
+ }
+ return rows;
+}
+
+async function inspectSingle(page,[width,height,theme],store){
+ await page.goto('http://127.0.0.1:4337/#inventory');
+ await page.locator('#sync-status[data-status=ready]').waitFor();
+ const query=page.locator('#inventory-query');
+ const items=page.locator('#inventory-page [data-inventory-index]');
+ const before=store.inventory().entries,version=store.read().revision;
+ const id='srd51:2014:item:potion-of-healing';
+ const name=before.find(entry=>entry.catalogId===id).entry.name.ru;
+ await query.fill(name);
+ await query.press('Enter');
+ assert.equal(await items.count(),1);
+ await items.locator('[data-inventory-delta="-1"]').press('Enter');
+ await items.waitFor({state:'detached'});
+ await page.locator('#sync-status[data-status=ready]').waitFor();
+ await settle(page);
+ assert.deepEqual(store.inventory().entries,before.filter(entry=>entry.catalogId!==id));
+ const rows=[];
+ for(const rotated of [false,true]){
+  if(rotated){await resize(page,{width:height,height:width});await settle(page);}
+  const row={...page.viewportSize(),theme,rotated,...await measure(page)};
+  rows.push(row);
+  if(mode==='single')assert.ok(row.focus==='inventory-query'&&row.visible&&row.overflow<=1,JSON.stringify(row));
+ }
+ if(mode==='single'){
+  await page.keyboard.press('Enter');
+  await settle(page);
+  assert.equal(await items.count(),0);
+  assert.equal(store.read().revision,version+1);
+ }
+ await page.locator('#inventory-undo').click();
+ await items.waitFor();
+ assert.equal(await items.count(),1);
+ assert.equal(await query.inputValue(),name);
+ assert.equal(store.read().revision,version+2);
+ const byId=(a,b)=>a.catalogId.localeCompare(b.catalogId);
+ assert.deepEqual(store.inventory().entries.sort(byId),before.sort(byId));
+ return rows;
+}
+
 const scenario={
+ single:{inspect:inspectSingle,count:2,writes:2},
+ last:{inspect:inspectLast,count:6,writes:6},
  quantity:{inspect:inspectQuantity,count:6,writes:6},
  filters:{inspect:inspectFilters,count:8,writes:0},
  reader:{inspect:inspectReader,count:6,writes:0},
