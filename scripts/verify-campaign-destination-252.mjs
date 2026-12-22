@@ -5,7 +5,9 @@ import {resolve,join} from 'node:path';
 import {mkdirSync,writeFileSync} from 'node:fs';
 
 const [pkg,out,mode]=process.argv.slice(2);
-if(!pkg||!out||(mode&&mode!=='observe'))throw Error('Usage: node scripts/verify-campaign-destination-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe]');
+if(!pkg||!out||(mode&&!['observe','focus','focus-observe'].includes(mode)))throw Error('Usage: node scripts/verify-campaign-destination-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|focus|focus-observe]');
+const focusOnly=mode?.startsWith('focus');
+const verify=!mode?.endsWith('observe');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const profiles=[[1512,982,'polar'],[1180,820,'atlas'],[820,1180,'coal'],[390,844,'polar'],[320,568,'coal'],[568,320,'atlas']];
@@ -23,16 +25,16 @@ mkdirSync(out,{recursive:true});
 const rows=[];
 async function check(page,context){
  await settle(page);
- const row=await page.evaluate(()=>{
-  const el=document.querySelector('#campaign-section-heading'),b=el.getBoundingClientRect();
+ const row=await page.evaluate(selector=>{
+  const el=document.querySelector(selector),b=el.getBoundingClientRect();
   const nav=document.querySelector('.bottomnav'),bottom=nav.getClientRects().length?nav.getBoundingClientRect().top:innerHeight;
   const bar=el.closest('#campaign-people-toolbar')?.getBoundingClientRect();
   const toolbarVisible=!bar||bar.height+8>bottom||bar.top>=-1&&bar.bottom<=bottom+1;
   return {toolbarVisible,active:document.activeElement===el,visible:b.top>=-1&&b.bottom<=bottom+1&&el.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)),top:b.top,end:b.bottom,bottom};
- });
+ },focusOnly?'.campaign-sections [data-target="'+context.key+'"]':'#campaign-section-heading');
  rows.push({...context,...row});
- if(context.width===320&&context.key==='people'&&context.font===24)await page.screenshot({path:join(out,'people-'+context.phase+'.png')});
- if(!mode)assert.ok(row.active&&row.visible&&row.toolbarVisible,JSON.stringify(rows.at(-1)));
+ if(context.width===320&&context.key==='people'&&context.font===(focusOnly?0:24))await page.screenshot({path:join(out,'people-'+context.phase+'.png')});
+ if(verify)assert.ok(row.active&&row.visible&&row.toolbarVisible,JSON.stringify(rows.at(-1)));
 }
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
@@ -52,19 +54,26 @@ try{
      for(const key of ['people','journal','actions','overview']){
       const button=nav.locator('[data-target='+key+']');
       await button.scrollIntoViewIfNeeded();
-      if(key==='journal'||key==='overview')await button.press('Enter');
-      else await button.locator('svg').tap();
-      await nav.locator('[data-target='+key+'][aria-current=page]').waitFor();
-      await page.locator('#campaign-section-heading:focus').waitFor();
+      if(focusOnly){
+       await button.focus();
+       await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');
+       assert.ok(await button.evaluate(el=>el.matches(':focus-visible')));
+      }else{
+       if(key==='journal'||key==='overview')await button.press('Enter');
+       else await button.locator('svg').tap();
+       await nav.locator('[data-target='+key+'][aria-current=page]').waitFor();
+       await page.locator('#campaign-section-heading:focus').waitFor();
+      }
       await check(page,{width,height,theme,font,key,phase:'open'});
       await resize(page,{width:height,height:width});
       await check(page,{width,height,theme,font,key,phase:'rotate'});
       await resize(page,{width,height});await settle(page);
-      if(key==='people'&&width===320&&font===24){
+      if(focusOnly)assert.equal(await nav.locator('[aria-current=page]').getAttribute('data-target'),'overview');
+      if(!focusOnly&&key==='people'&&width===320&&font===24){
        await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await settle(page);
        assert.ok(await page.locator('#campaign-section-heading').evaluate(el=>el.getBoundingClientRect().top>document.querySelector('.bottomnav').getBoundingClientRect().top));
        await resize(page,{width:height,height:width});await settle(page);
-       if(!mode)assert.ok(await page.evaluate(()=>scrollY<=1),'preserve manual scroll');
+       if(verify)assert.ok(await page.evaluate(()=>scrollY<=1),'preserve manual scroll');
        await resize(page,{width,height});await settle(page);
       }
      }
