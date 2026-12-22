@@ -9,6 +9,7 @@ import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
 const questCases=new Map([
+ ['quest-refresh',{run:inspectQuestRefresh,writes:2,empty:true}],
  ['first-recovery',{run:inspectFirstRecovery,writes:1,empty:true}],
  ['first-quest',{run:inspectFirstQuest,writes:2,empty:true}],
  ['links-steps',{run:inspectQuestSteps,writes:0}],
@@ -243,6 +244,61 @@ async function inspectFirstRecovery(page,profile){
  await page.locator('#quest-form').waitFor({state:'hidden'});
  await inspect(page,top,'first-replay','blank',profile);
  assert.equal(requests.length,2);
+}
+async function inspectQuestRefresh(page,profile){
+ const first=page.locator('#create-personal-quest-empty');
+ const title=page.locator('#quest-title');
+ const save=page.locator('#quest-form button[type=submit]');
+ await first.press('Enter');
+ await title.fill('Путь на север');
+ await page.locator('#add-quest-step').press('Enter');
+ await page.locator('#quest-step-0').fill('Найти перевал');
+ await save.press('Enter');
+ const card=page.locator('.personal-quest-card');
+ const edit=card.locator('[data-personal-edit]');
+ await edit.press('Enter');
+ await title.fill('Путь на юг');
+ const calls=[];
+ let release;
+ const gate=new Promise(resolve=>{release=resolve;});
+ const received=page.waitForRequest(r=>r.method()==='GET'&&new URL(r.url()).pathname==='/api/quests');
+ await page.route('**/api/quests',async route=>{
+  const method=route.request().method();
+  calls.push(method);
+  if(method==='GET')await gate;
+  await route.continue();
+ });
+ try{
+  await save.press('Enter');
+  await received;
+  await page.locator('#sync-status[data-status=ready]').waitFor();
+  await edit.press('Enter');
+  await settle(page);
+  const stale=await title.isVisible();
+  const row={...profile,key:'refresh',phase:'waiting',visible:!stale,active:!stale,value:stale?await title.inputValue():null};
+  results.push(row);
+  if(verify)assert.equal(stale,false,JSON.stringify(row));
+  if(stale)await page.keyboard.press('Escape');
+  if(verify){
+   const query=page.locator('#personal-quest-search input');
+   await query.fill('юг');
+   await query.press('Enter');
+   assert.equal(await card.count(),0);
+   await query.fill('Путь');
+   await query.press('Enter');
+   await edit.press('Enter');
+   assert.equal(await title.isVisible(),false);
+   const step=card.locator('[data-personal-step]');
+   assert.equal(await edit.getAttribute('aria-disabled'),'true');
+   await step.press('Space');
+   assert.equal(await step.isChecked(),false);
+  }
+ }finally{release();}
+ await card.getByRole('heading',{name:'Путь на юг'}).waitFor();
+ assert.equal(await edit.getAttribute('aria-disabled'),null);
+ await edit.press('Enter');
+ assert.equal(await title.inputValue(),'Путь на юг');
+ assert.deepEqual(calls,['POST','GET']);
 }
 async function inspectFirstQuest(page,profile){
  const {width,height}=profile;
