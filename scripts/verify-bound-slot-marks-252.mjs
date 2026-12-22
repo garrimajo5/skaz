@@ -157,6 +157,17 @@ try{
       }
       if(replay){
        await ready();
+       await checkNote();
+       const visible=await note.evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        const panel=el.closest('.quick-tools-panel').getBoundingClientRect();
+        const toast=document.querySelector('#toast.show')?.getBoundingClientRect();
+        return {
+         clipped:r.top<panel.top||r.bottom>panel.bottom,
+         covered:Boolean(toast&&toast.bottom>r.top&&toast.top<r.bottom&&toast.left<r.right&&toast.right>r.left)
+        };
+       });
+       assert.deepEqual(visible,{clipped:false,covered:false},'note return '+width);
        assert.equal(requests.length,3);
        assert.deepEqual(requests[1],requests[0]);
        assert.equal(requests[2].resource.kind,'note');
