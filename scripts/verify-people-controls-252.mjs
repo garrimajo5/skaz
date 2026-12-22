@@ -9,6 +9,8 @@ import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
 const questCases=new Map([
+ ['quest-page-retry',{run:inspectQuestFilterPage,writes:1,empty:true,paged:true}],
+ ['quest-page',{run:inspectQuestFilterPage,writes:1,empty:true,paged:true}],
  ['quest-magic',{run:inspectQuestNavigation,writes:1,empty:true}],
  ['first-refresh',{run:inspectFirstRefresh,writes:1,empty:true}],
  ['quest-refresh',{run:inspectQuestRefresh,writes:2,empty:true}],
@@ -342,6 +344,59 @@ async function inspectFirstRefresh(page,profile){
  assert.equal(await first.count(),0);
  assert.equal(await card.count(),1);
  assert.deepEqual(calls,['POST','GET','GET']);
+}
+async function inspectQuestFilterPage(page,profile){
+ const retryRead=mode.startsWith('quest-page-retry');
+ const region=page.locator('#personal-quest-results');
+ const cards=region.locator('.personal-quest-card');
+ const query=page.locator('#personal-quest-search input');
+ await region.locator('#quests-next:enabled').waitFor();
+ await query.fill('Фонарь');
+ await query.press('Enter');
+ await region.locator('#quests-next').press('Enter');
+ await inspect(page,region.locator('#quests-prev'),'filter-page','next',profile);
+ assert.equal(await cards.count(),1);
+ const edit=cards.locator('[data-personal-edit]');
+ const id=await edit.getAttribute('data-personal-edit');
+ const calls=[];
+ let fail=retryRead;
+ await page.route('**/api/quests',async route=>{
+  calls.push(route.request().method());
+  if(fail&&route.request().method()==='GET'){
+   fail=false;
+   return route.abort('failed');
+  }
+  await route.continue();
+ });
+ await edit.press('Enter');
+ await page.locator('#quest-title').fill('Вернуть ключ');
+ await page.locator('#quest-form button[type=submit]').press('Enter');
+ if(retryRead){
+  const retry=region.locator('#quests-retry');
+  await retry.waitFor();
+  await inspect(page,retry,'filter-page','retry',profile);
+  await retry.press('Enter');
+ }
+ await region.getByText('1–12 из 12',{exact:true}).waitFor();
+ const heading=region.locator('h3').first();
+ await inspect(page,heading,'filter-page','saved',profile);
+ const statusVisible=()=>cards.first().locator('.tag').evaluate(el=>{
+  const r=el.getBoundingClientRect();
+  return r.top>=-1&&el.contains(document.elementFromPoint(r.left+8,r.top+r.height/2));
+ });
+ if(verify)assert.ok(await statusVisible(),JSON.stringify(profile));
+ if(!retryRead&&[568,320].includes(profile.width))await page.screenshot({path:join(output,['filter-page',profile.width,profile.font].join('-')+'.png')});
+ await resize(page,profile.height,profile.width);
+ await inspect(page,heading,'filter-page','turned',profile);
+ if(verify)assert.ok(await statusVisible(),JSON.stringify(profile));
+ await page.keyboard.press('Tab');
+ await inspect(page,edit.first(),'filter-page','tab',profile);
+ assert.equal(await query.inputValue(),'Фонарь');
+ await query.fill('Вернуть ключ');
+ await query.press('Enter');
+ assert.equal(await cards.count(),1);
+ assert.equal(await edit.getAttribute('data-personal-edit'),id);
+ assert.deepEqual(calls,retryRead?['POST','GET','GET']:['POST','GET']);
 }
 async function inspectQuestNavigation(page,profile){
  const nav=page.locator('.sidebar nav:visible,.bottomnav:visible');
@@ -1527,6 +1582,9 @@ async function run(browser,profile){
  const command=fields=>({mutationId:randomUUID(),expectedRevision:store.read().revision,...fields});
  if(!questCase?.empty)store.importActive(command({destination:'new-campaign',file:exported}));
  const {campaignId,sessionId}=store.read().context;
+ if(questCase?.paged){
+  for(let i=1;i<=13;i++)store.saveQuest(command({campaignId,questId:randomUUID(),operation:'create',quest:{title:'Фонарь '+i,description:'Пройти через городские ворота',status:'active',steps:[]}}));
+ }
  const alphaId=randomUUID();
  for(const name of ['Архивариус Альфа','Картограф Бета','Лоцман Гамма','Наблюдатель Дельта']){
   const personId=name==='Архивариус Альфа'?alphaId:randomUUID();

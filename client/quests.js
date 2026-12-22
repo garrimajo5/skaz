@@ -56,7 +56,7 @@ const SkazQuests = (() => {
       const first=SkazStorage.access?.()?.shared===false?'':`<button type="button" class="primary section-first-action" id="create-personal-quest-empty" data-section-focus-return="create-personal-quest" ${writable?'':'disabled'}>Создать первое задание</button>`;
       return `<div class="panel"><h3>Первая нить приключения</h3><p>Добавь обещание, зацепку или личную цель. Здесь будут только твои записи.</p>${first}</div>`;
     }
-    return `<div class="personal-quest-grid">${slice.map(q => `<article class="panel personal-quest-card"><div class="quest-card-top"><span class="tag">${labels[q.status]}</span><span data-quest-count>${stepCount(q)}</span></div><h3>${escape(q.title)}</h3>${description(q.description)}<div class="personal-quest-steps">${q.steps.slice(0,3).map(step => stepRow(q,step)).join('')}${q.steps.length > 3 ? `<details><summary>Ещё ${q.steps.length-3} этапов</summary>${q.steps.slice(3).map(step => stepRow(q,step)).join('')}</details>` : ''}</div>${q.importedFrom ? '<p class="quest-origin">Перенесено из другой игры</p>' : ''}<button data-personal-edit="${escape(q.id)}">Изменить задание</button></article>`).join('')}</div><div class="map-pagination"><button id="quests-prev" ${offset === 0 ? 'disabled' : ''}>Назад</button><span>${offset+1}–${Math.min(offset+limit,matches.length)} из ${matches.length}</span><button id="quests-next" ${offset+limit >= matches.length ? 'disabled' : ''}>Дальше</button></div>`;
+    return `<div class="personal-quest-grid">${slice.map(q => `<article class="panel personal-quest-card"><div class="quest-card-heading"><div class="quest-card-top"><span class="tag">${labels[q.status]}</span><span data-quest-count>${stepCount(q)}</span></div><h3>${escape(q.title)}</h3></div>${description(q.description)}<div class="personal-quest-steps">${q.steps.slice(0,3).map(step => stepRow(q,step)).join('')}${q.steps.length > 3 ? `<details><summary>Ещё ${q.steps.length-3} этапов</summary>${q.steps.slice(3).map(step => stepRow(q,step)).join('')}</details>` : ''}</div>${q.importedFrom ? '<p class="quest-origin">Перенесено из другой игры</p>' : ''}<button data-personal-edit="${escape(q.id)}">Изменить задание</button></article>`).join('')}</div><div class="map-pagination"><button id="quests-prev" ${offset === 0 ? 'disabled' : ''}>Назад</button><span>${offset+1}–${Math.min(offset+limit,matches.length)} из ${matches.length}</span><button id="quests-next" ${offset+limit >= matches.length ? 'disabled' : ''}>Дальше</button></div>`;
   }
   function captureCards(region) {
     if (!region?.querySelectorAll) return null;
@@ -99,7 +99,13 @@ const SkazQuests = (() => {
     }
     if (!focus || !restoreFocus) return;
     if (focus.first) target = document.getElementById('create-personal-quest');
-    const control = target && !target.disabled ? target : region;
+    // A filtered-out card can leave a whole previous page above the viewport.
+    // Focus a readable destination without adding a Tab stop to every card.
+    if (!target || target.disabled) {
+      target = region.querySelector('.personal-quest-card h3');
+      if (target) target.tabIndex = -1;
+    }
+    const control = target || region;
     control.focus({preventScroll:true});
     revealReadingFocus(control);
   }

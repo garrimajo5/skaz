@@ -2190,6 +2190,7 @@ function readingFocusGroup(target){
  if(target.id==='campaign-section-heading')return target.closest('#campaign-people-toolbar');
  if(target.id==='campaign-query'||target.matches?.('#personal-quest-search :is(input,select), [data-personal-step]'))return target.closest('label');
  if(target.matches?.('#campaign-card-history-entries summary, #personal-quest-results summary'))return target.closest('details[open]');
+ if(target.matches?.('#personal-quest-results h3[tabindex]'))return target.closest('.quest-card-heading');
  if(target.dataset?.campaignAction==='person-open')return target.closest('article');
  if(target.dataset?.campaignEditor!==undefined||target.dataset?.campaignAction==='people-back'||target.dataset?.campaignAction==='reference'){
   return target.closest('.campaign-controls');
@@ -3163,7 +3164,7 @@ function focusSummons(){
  target.focus({preventScroll:true});
  revealReadingFocus(target);
 }
-const questReadingControls='#personal-quest-search :is(input,select,button), #personal-quest-results :is([data-personal-step],summary,[data-personal-edit])';
+const questReadingControls='#personal-quest-search :is(input,select,button), #personal-quest-results :is([data-personal-step],summary,[data-personal-edit],h3[tabindex])';
 const campaignReadingControls='#campaign-card-history-entries summary, #campaign-card-history-actions, #campaign-card-history-actions button, [data-campaign-action="reference"]';
 function rememberWorkspaceResizeFocus(event){
  if(deferredCrestReveal&&event.target!==deferredCrestReveal.target)deferredCrestReveal=null;
