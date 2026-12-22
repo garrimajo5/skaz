@@ -133,7 +133,7 @@ const SkazSpellbook = (() => {
     if(status==='error'||status==='retrying')return `<div class="panel"><h2>Книга пока недоступна</h2><p id="personal-spell-load-error">${escape(error)}</p><button type="button" id="personal-spell-retry" aria-disabled="${loading()}">${retryLabel()}</button></div>`;
     const matches=filtered();
     offset=Math.min(offset,Math.floor(Math.max(0,matches.length-1)/limit)*limit);
-    if(!matches.length)return `<div class="panel"><h2>${data.length?'Заклинания не найдены':'Твоя книга пока пуста'}</h2><p>${data.length?'Измени название или выбранные фильтры.':'Открой справочник, выбери заклинание и добавь его в свой список.'}</p></div>`;
+    if(!matches.length)return `<div class="panel"><h2 data-book-empty tabindex="-1">${data.length?'Заклинания не найдены':'Твоя книга пока пуста'}</h2><p>${data.length?'Измени название или выбранные фильтры.':'Открой справочник, выбери заклинание и добавь его в свой список.'}</p></div>`;
     return `<p class="catalog-count">Найдено: ${matches.length}</p>
       ${spellGroups(matches.slice(offset,offset+limit))}
       <div class="map-pagination"><button id="personal-spell-prev" ${offset===0?'disabled':''}>Назад</button>
@@ -200,7 +200,10 @@ const SkazSpellbook = (() => {
     refresh(data);
   }
   function focusResults() {
-    document.getElementById('personal-spell-results')?.focus({preventScroll:true});
+    const region=document.getElementById('personal-spell-results');
+    const heading=region?.querySelector?.('[data-book-empty]');
+    (heading||region)?.focus({preventScroll:true});
+    if(heading)revealReadingFocus(heading);
   }
   function acceptBook(value){
     const wasKnown=knownCaster();
