@@ -2977,9 +2977,12 @@ function isCampaignReference(content){
 }
 function referenceReadingAnchor(content,top,bottom){
  if(content.scrollTop<=0)return null;
- const node=content.querySelector('#campaign-reference-title + .session-text');
- const box=node?.getBoundingClientRect();
  const center=(top+bottom)/2;
+ const bounds=content.getBoundingClientRect();
+ // Hit-test one step rather than measuring every row on each scroll.
+ const step=document.elementFromPoint(bounds.left+content.clientWidth/2,center)?.closest('li');
+ const node=step&&content.contains(step)?step:content.querySelector('#campaign-reference-title + .session-text');
+ const box=node?.getBoundingClientRect();
  if(!box||box.top>=center||box.bottom<=center)return null;
  return {node,fraction:(center-box.top)/box.height};
 }
@@ -3025,7 +3028,7 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  if(!fitted&&!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form,[data-fit-dialog-viewport]) :is(input,textarea,select)'))return;
  const content=field.closest('#dialog-content');
  const previous=(resizeFocus||resized&&stageHeading)&&dialogReadingFocus?.field===field?dialogReadingFocus:null;
- // Follow the same part of a reflowed description unless an action is still visible.
+ // Preserve the reading position in a description or step unless an action is visible.
  const reference=previous?.referenceAnchor;
  if(reference&&content.contains(reference.node)&&(field===content||!previous.visible)){
   const currentWidth=window.visualViewport?.width??window.innerWidth;

@@ -8,8 +8,8 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe','history-wait','history-wait-observe','history-read','history-read-observe','history-switch','links','links-observe','references','references-observe','links-read','links-read-observe','links-position','links-position-observe'].includes(mode))){
- throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe|history-wait|history-wait-observe|history-read|history-read-observe|history-switch|links|links-observe|references|references-observe|links-read|links-read-observe|links-position|links-position-observe]');
+if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe','history-wait','history-wait-observe','history-read','history-read-observe','history-switch','links','links-observe','references','references-observe','links-read','links-read-observe','links-position','links-position-observe','links-steps','links-steps-observe'].includes(mode))){
+ throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe|history-wait|history-wait-observe|history-read|history-read-observe|history-switch|links|links-observe|references|references-observe|links-read|links-read-observe|links-position|links-position-observe|links-steps|links-steps-observe]');
 }
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture(), exported=source.exportActive(15);
@@ -95,6 +95,40 @@ async function inspectCards(page,profile){
   if(verify)assert.deepEqual(draft,['Лоцман',1,4]);
   await resize(page,width,height);
   await inspect(page,item,'item'+index,'rotated-back',profile);
+ }
+}
+async function inspectQuestSteps(page,profile){
+ const {width,height}=profile;
+ await page.locator('#campaign-people-results [data-campaign-action=person-open]').first().press('Enter');
+ const link=page.locator('[data-campaign-action=reference][data-link-kind=quest]');
+ for(const via of ['content','button']){
+  await link.press('Enter');
+  const content=page.locator('#dialog-content');
+  const back=page.locator('#campaign-reference-back');
+  const step=content.locator('li').nth(12);
+  await step.waitFor();
+  assert.equal(await content.locator('li').count(),25);
+  assert.match(await step.innerText(),/13. Ключ под фонтаном · открыт/);
+  const control=via==='button'?back:content;
+  await control.focus();
+  await step.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  await settle(page);
+  const visible=()=>step.evaluate(el=>{
+   const r=el.getBoundingClientRect(),c=el.closest('#dialog-content').getBoundingClientRect();
+   return r.top>=c.top-1&&r.bottom<=c.top+el.closest('#dialog-content').clientHeight+1&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+  });
+  assert.equal(await visible(),true);
+  assert.ok(await back.evaluate(el=>el.getBoundingClientRect().top>=el.closest('#dialog-content').getBoundingClientRect().bottom));
+  for(const [w,h,phase] of [[height,width,'rotate'],[width,height,'return']]){
+   await resize(page,w,h);
+   const row={...profile,key:via,phase,visible:await visible(),active:await control.evaluate(el=>document.activeElement===el)};
+   results.push(row);
+   if(width===320&&via==='content'&&phase==='rotate')await page.screenshot({path:join(output,'steps-'+profile.font+'.png')});
+   if(verify)assert.ok(row.active&&row.visible,JSON.stringify(row));
+  }
+  await page.keyboard.press('Escape');
+  await page.locator('#dialog').waitFor({state:'hidden'});
+  await inspect(page,link,'step',via,profile);
  }
 }
 async function inspectReferencePosition(page,profile){
@@ -711,7 +745,9 @@ async function run(browser,profile){
   }
   if(mode?.startsWith('links')&&name==='Архивариус Альфа'){
    const questId=randomUUID(),placeId=randomUUID();
-   store.saveQuest(command({campaignId,questId,operation:'create',quest:{title:'Найти ключ',description:mode.startsWith('links-position')?'Прочитать заметку. '.repeat(30)+'Ключ спрятан в библиотеке. '+'Прочитать заметку. '.repeat(30):'Прочитать заметку. '.repeat(60),status:'active',steps:[]}}));
+   store.saveQuest(command({campaignId,questId,operation:'create',quest:{title:'Найти ключ',description:mode.startsWith('links-position')?'Прочитать заметку. '.repeat(30)+'Ключ спрятан в библиотеке. '+'Прочитать заметку. '.repeat(30):'Прочитать заметку. '.repeat(60),status:'active',steps:mode.startsWith('links-steps')?Array.from({length:25},(_,i)=>({
+    id:randomUUID(),title:i===12?'13. Ключ под фонтаном':(i+1)+'. Осмотреть старые ворота и записать найденные знаки в путевой журнал.',done:i<12
+   })):[]}}));
    store.savePlace(command({campaignId,placeId,operation:'create',place:{title:'Зал архива',description:'Следы экспедиции. '.repeat(60),x:10,y:15,visited:true}}));
    store.saveCampaignPerson(command({campaignId,personId,operation:'set-links',data:{links:[{kind:'quest',id:questId},{kind:'place',id:placeId}]}}));
   }
@@ -731,7 +767,8 @@ async function run(browser,profile){
   await page.goto(origin+'/#campaign');
   await page.locator('#sync-status[data-status=ready]').waitFor();
   await page.locator('.campaign-sections [data-target="people"]').press('Enter');
-  if(mode?.startsWith('links-position'))await inspectReferencePosition(page,profile);
+  if(mode?.startsWith('links-steps'))await inspectQuestSteps(page,profile);
+  else if(mode?.startsWith('links-position'))await inspectReferencePosition(page,profile);
   else if(mode?.startsWith('links-read'))await inspectReferenceReading(page,profile);
   else if(mode?.startsWith('references'))await inspectReferences(page,profile,sessionId);
   else if(mode?.startsWith('links'))await inspectLinks(page,profile);
