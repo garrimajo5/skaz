@@ -5,11 +5,17 @@ import {readFile} from 'node:fs/promises';
 const ui=await readFile(new URL('../client/ui.js',import.meta.url),'utf8');
 const source=await readFile(new URL('../client/events.js',import.meta.url),'utf8');
 function harness(){
+ const focused=[];
+ function getElementById(id){
+  if(id!=='proposals-next'&&id!=='proposals-prev')return region;
+  if(!region.innerHTML.includes('id="'+id+'"'))return null;
+  return {disabled:region.innerHTML.includes('id="'+id+'" disabled'),focus:()=>focused.push(id)};
+ }
  let key='first',inFlight=false,conflict=false;const handlers={},tasks=[],requests=[],reviews=[];const region={querySelector:()=>null,innerHTML:'',setAttribute(){}};
- const context=vm.createContext({queueMicrotask:fn=>tasks.push(fn),document:{addEventListener:(name,fn)=>handlers[name]=fn,getElementById:()=>region},SkazStorage:{resourceConflictInContext:()=>conflict,resourceWriteInFlight:()=>inFlight,snapshotKey:()=>key,contextKey:()=>key.split(':')[0],proposalsData:()=>new Promise((resolve,reject)=>requests.push({resolve,reject})),newProposal:()=>reviews.push('new'),reviewProposal:item=>reviews.push(item)}});
+ const context=vm.createContext({queueMicrotask:fn=>tasks.push(fn),document:{addEventListener:(name,fn)=>handlers[name]=fn,getElementById},SkazStorage:{resourceConflictInContext:()=>conflict,resourceWriteInFlight:()=>inFlight,snapshotKey:()=>key,contextKey:()=>key.split(':')[0],proposalsData:()=>new Promise((resolve,reject)=>requests.push({resolve,reject})),newProposal:()=>reviews.push('new'),reviewProposal:item=>reviews.push(item)}});
  vm.runInContext(ui,context);
  vm.runInContext(source,context);
- return{region,tasks,requests,reviews,setKey:value=>key=value,view:()=>vm.runInContext('SkazEvents.view()',context),inFlight:value=>inFlight=value,setConflict:value=>conflict=value,update:settled=>vm.runInContext('SkazEvents.updateResources({querySelector:()=>true,querySelectorAll:()=>[]},'+settled+')',context),count:()=>vm.runInContext('SkazEvents.pendingCount()',context),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset})}}),filter:value=>handlers.change({target:{id:'proposal-filter',value}})};
+ return{region,tasks,requests,reviews,focused,setKey:value=>key=value,view:()=>vm.runInContext('SkazEvents.view()',context),inFlight:value=>inFlight=value,setConflict:value=>conflict=value,update:settled=>vm.runInContext('SkazEvents.updateResources({querySelector:()=>true,querySelectorAll:()=>[]},'+settled+')',context),count:()=>vm.runInContext('SkazEvents.pendingCount()',context),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset})}}),filter:value=>handlers.change({target:{id:'proposal-filter',value}})};
 }
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 const item=(status='pending')=>({id:'proposal-'+status,status,source:{text:'<script>source</script>',speaker:'Master',offsetMs:60000},suggestion:{kind:'journal',title:'<img src=x>',text:'Original'},appliedEntry:status==='accepted'?{title:'Corrected',text:'Corrected text'}:null});
@@ -41,6 +47,22 @@ test('events offer retry and do not imply microphone or AI processing',async()=>
  h.click('proposals-retry');h.click('proposals-retry');assert.equal(h.requests.length,2);h.requests[1].resolve({proposals:[]});await settle();assert.match(h.region.innerHTML,/Нет событий на проверку/);h.click('new-proposal');assert.deepEqual(h.reviews,['new']);
 });
 
+
+test('event pagination retains direction and falls back at boundaries without a new request',async()=>{
+ const h=harness();
+ h.view();h.tasks.shift()();
+ h.requests[0].resolve({proposals:Array.from({length:23},(_,i)=>({...item(),id:'row-'+i}))});
+ await settle();
+ h.click('proposals-prev');
+ assert.deepEqual(h.focused,[]);
+ for(const direction of ['next','next','next','prev','prev','prev'])h.click('proposals-'+direction);
+ assert.deepEqual(h.focused,['proposals-next','proposals-prev','proposals-prev','proposals-next']);
+ assert.match(h.region.innerHTML,/1–10 из 23/);
+ assert.equal(h.requests.length,1);
+ h.setKey('second');
+ h.click('proposals-next');
+ assert.equal(h.focused.length,4);
+});
 
 test('decision refresh retains list position, clamps emptied last page and resets another session',async()=>{
  const h=harness(),items=Array.from({length:12},(_,i)=>({...item(),id:'proposal-'+i,suggestion:{kind:'journal',title:'Event '+i,text:'Text'}}));
