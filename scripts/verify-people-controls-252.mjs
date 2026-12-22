@@ -8,8 +8,8 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe','history-wait','history-wait-observe','history-read','history-read-observe','history-switch','links','links-observe','references','references-observe','links-read','links-read-observe','links-position','links-position-observe','links-steps','links-steps-observe','links-route','links-route-observe','links-save','links-save-observe','links-reading','links-reading-observe','links-retry','links-retry-observe','links-editor','links-editor-observe','links-return','links-return-observe','links-retry-form','links-retry-form-observe'].includes(mode))){
- throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe|history-wait|history-wait-observe|history-read|history-read-observe|history-switch|links|links-observe|references|references-observe|links-read|links-read-observe|links-position|links-position-observe|links-steps|links-steps-observe|links-route|links-route-observe|links-save|links-save-observe|links-reading|links-reading-observe|links-retry|links-retry-observe|links-editor|links-editor-observe|links-return|links-return-observe|links-retry-form|links-retry-form-observe]');
+if(!playwright||!output||(mode&&!['observe','card','card-observe','late','dialog','dialog-observe','save','save-observe','history','history-observe','history-touch','history-touch-observe','history-wait','history-wait-observe','history-read','history-read-observe','history-switch','links','links-observe','references','references-observe','links-read','links-read-observe','links-position','links-position-observe','links-steps','links-steps-observe','links-route','links-route-observe','links-save','links-save-observe','links-reading','links-reading-observe','links-retry','links-retry-observe','links-editor','links-editor-observe','links-return','links-return-observe','links-retry-form','links-retry-form-observe','links-retry-read','links-retry-read-observe'].includes(mode))){
+ throw new Error('Usage: node scripts/verify-people-controls-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe|card|card-observe|late|dialog|dialog-observe|save|save-observe|history|history-observe|history-touch|history-touch-observe|history-wait|history-wait-observe|history-read|history-read-observe|history-switch|links|links-observe|references|references-observe|links-read|links-read-observe|links-position|links-position-observe|links-steps|links-steps-observe|links-route|links-route-observe|links-save|links-save-observe|links-reading|links-reading-observe|links-retry|links-retry-observe|links-editor|links-editor-observe|links-return|links-return-observe|links-retry-form|links-retry-form-observe|links-retry-read|links-retry-read-observe]');
 }
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture(), exported=source.exportActive(15);
@@ -289,6 +289,62 @@ async function inspectQuestReturn(page,profile){
  await query.press('Enter');
  assert.equal(await card.locator('[data-personal-step]').count(),24);
 }
+async function inspectListRetry(page,profile){
+ const card=page.locator('.personal-quest-card');
+ const edit=card.locator('[data-personal-edit]');
+ await edit.press('Enter');
+ await page.locator('#quest-title').fill('Найти ключ во дворе');
+ const calls=[];
+ let reads=0;
+ await page.route('**/api/quests',async route=>{
+  const method=route.request().method();
+  calls.push(method);
+  if(method==='GET'&&++reads<=2)return route.abort('failed');
+  await route.continue();
+ });
+ await page.locator('#quest-form button[type=submit]').press('Enter');
+ const retry=page.locator('#quests-retry');
+ await retry.waitFor();
+ await page.locator('#sync-status[data-status=ready]').waitFor();
+ await inspect(page,retry,'read-retry','failed',profile);
+ await resize(page,profile.height,profile.width);
+ await inspect(page,retry,'read-retry','turned',profile);
+ const second=page.waitForEvent('requestfailed',{predicate:r=>new URL(r.url()).pathname==='/api/quests'});
+ await retry.press('Enter');
+ await second;
+ await page.locator('#personal-quest-results[aria-busy=false]').waitFor();
+ await inspect(page,retry,'read-retry','again',profile);
+ await retry.press('Enter');
+ await card.getByRole('heading',{name:'Найти ключ во дворе'}).waitFor();
+ await inspect(page,edit,'read-retry','recovered',profile);
+ if(verify)assert.equal(await card.locator('.personal-quest-steps details').evaluate(el=>el.open),true);
+ assert.equal(await page.locator('#personal-quest-search input').inputValue(),'Ключ под фонтаном');
+ assert.deepEqual(calls,['POST','GET','GET','GET']);
+ // A delayed retry must not take focus back from a new search.
+ await edit.press('Enter');
+ await page.locator('#quest-title').fill('Найти ключ на мосту');
+ reads=0;
+ await page.locator('#quest-form button[type=submit]').press('Enter');
+ await retry.waitFor();
+ let release;
+ const gate=new Promise(resolve=>{release=resolve;});
+ const received=page.waitForRequest(r=>r.method()==='GET'&&new URL(r.url()).pathname==='/api/quests');
+ await page.route('**/api/quests',async route=>{
+  calls.push(route.request().method());
+  await gate;
+  await route.continue();
+ },{times:1});
+ const query=page.locator('#personal-quest-search input');
+ try{
+  await retry.press('Enter');
+  await received;
+  await query.fill('новый запрос');
+ }finally{release();}
+ await card.getByRole('heading',{name:'Найти ключ на мосту'}).waitFor();
+ await inspect(page,query,'read-retry','search',profile);
+ assert.equal(await query.inputValue(),'новый запрос');
+ assert.deepEqual(calls.slice(4),['POST','GET','GET']);
+}
 async function inspectStepRetry(page,profile){
  await page.locator('#campaign-people-results [data-campaign-action=person-open]').first().press('Enter');
  await page.locator('[data-campaign-action=reference][data-link-kind=quest]').press('Enter');
@@ -300,6 +356,7 @@ async function inspectStepRetry(page,profile){
  const card=page.locator('.personal-quest-card');
  const more=card.locator('.personal-quest-steps summary');
  await more.press('Enter');
+ if(mode.startsWith('links-retry-read'))return inspectListRetry(page,profile);
  const step=card.locator('[data-personal-step]').nth(12);
  const id=await step.getAttribute('data-personal-step');
  const original=await step.elementHandle();
@@ -1213,7 +1270,7 @@ async function run(browser,profile){
   else if(cards)await inspectCards(page,profile);
   else await inspectControls(page,profile);
   assert.deepEqual(errors,[]);
-  assert.equal(store.read().revision,initial.revision+(mode?.startsWith('save')?3:mode?.startsWith('links-save')?4:mode?.startsWith('links-return')?6:mode?.startsWith('links-retry')?1:0));
+  assert.equal(store.read().revision,initial.revision+(mode?.startsWith('save')?3:mode?.startsWith('links-save')?4:mode?.startsWith('links-return')?6:mode?.startsWith('links-retry-read')?2:mode?.startsWith('links-retry')?1:0));
   assert.deepEqual(store.read().context,initial.context);
  }finally{
   await page?.close();

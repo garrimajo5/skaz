@@ -1,6 +1,7 @@
 const SkazQuests = (() => {
   const labels = { active: 'В процессе', completed: 'Завершено', failed: 'Не выполнено' };
   let contextKey = '', focusStep = null, retryStep = null;
+  let retryCards = null;
   let key = '', serial = 0, status = 'idle', data = [], error = '', query = '', filter = 'all', offset = 0;
   const limit = 12;
   const escape = value => String(value).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -8,7 +9,7 @@ const SkazQuests = (() => {
   const failed = () => status === 'error' || status === 'retrying';
   function view() {
     const current = SkazStorage.snapshotKey();
-    retryStep = null;
+    retryStep = retryCards = null;
     if (key !== current) { const nextContext = SkazStorage.contextKey(); if (contextKey !== nextContext) { offset = 0; focusStep = null; } contextKey = nextContext; key = current; ++serial; status = 'idle'; data = []; }
     if (status === 'idle') { status = 'loading'; if (!SkazStorage.resourceWriteInFlight?.()) queueMicrotask(load); }
     return `<section aria-label="Задания кампании"><div class="map-toolbar"><div><h2>Задания кампании</h2><p>Зацепки, обещания и личные цели.</p></div></div><form id="personal-quest-search" class="map-search"><label>Найти задание<input name="q" type="search" maxlength="200" value="${escape(query)}" placeholder="Название, заметка или этап"></label><label>Статус<select name="status"><option value="all">Все задания</option>${Object.entries(labels).map(([value,label]) => `<option value="${value}" ${value === filter ? 'selected' : ''}>${label}</option>`).join('')}</select></label><button type="submit">Найти</button></form><div id="personal-quest-results" role="group" aria-label="Результаты заданий" tabindex="-1" class="section-results" aria-live="polite" aria-busy="${busy()}">${results()}</div><p class="quest-help">${(SkazStorage.can?.('shared')??true)?'Отмечай этапы прямо здесь. Статус задания и награды меняются отдельно.':'Общие задания и отметки этапов меняет мастер или владелец.'}</p></section>`;
@@ -58,7 +59,7 @@ const SkazQuests = (() => {
     }
     return {opened, focus};
   }
-  function restoreCards(region, previous) {
+  function restoreCards(region, previous, restoreFocus) {
     if (!previous) return;
     const {opened, focus} = previous;
     let target;
@@ -79,7 +80,7 @@ const SkazQuests = (() => {
       }
       if (!target || target.disabled) target = edit.disabled ? null : edit;
     }
-    if (!focus || document.activeElement !== document.body) return;
+    if (!focus || !restoreFocus) return;
     const control = target || region;
     control.focus({preventScroll:true});
     revealReadingFocus(control);
@@ -89,9 +90,23 @@ const SkazQuests = (() => {
     const region = document.getElementById('personal-quest-results');
     if (!region) return;
     retryStep = null;
-    const previous = keepCards ? captureCards(region) : null;
+    const retry = region.querySelector('.section-retry');
+    const returning = retry && document.activeElement === retry;
+    const previous = retry ? retryCards : keepCards ? captureCards(region) : null;
     SkazUI.refreshSectionResults(region,{failure:failed()?error:null,busy:busy(),render:results,decorate:SkazStorage.decorate});
-    restoreCards(region, previous);
+    if (failed()) {
+      // Retain only IDs and disclosure flags while the results are unavailable.
+      retryCards = previous;
+      if (!retry && previous?.focus && document.activeElement === document.body) {
+        const button = region.querySelector('.section-retry');
+        button?.focus({preventScroll:true});
+        if (button) revealReadingFocus(button);
+      }
+    } else {
+      retryCards = null;
+      const restoreFocus = retry ? returning && document.activeElement === region : document.activeElement === document.body;
+      restoreCards(region, previous, restoreFocus);
+    }
     if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
   }
   function updateResources(screen, settled) {
@@ -139,7 +154,7 @@ const SkazQuests = (() => {
     } catch (e) { if (!isCurrent()) return; status = 'error'; error = e.message || 'Проверь соединение'; }
     const focused = focusStep && document.activeElement === focusStep.input ? focusStep : null;
     focusStep = retryStep = null;
-    refresh({keepCards:keepResults && status === 'ready'});
+    refresh({keepCards:keepResults});
     if (focused && document.activeElement === document.body) {
       const input = document.querySelector(`[data-personal-quest="${focused.quest}"][data-personal-step="${focused.step}"]`);
       const details = input?.closest('details');
@@ -149,6 +164,7 @@ const SkazQuests = (() => {
   }
   document.addEventListener('submit', event => {
     if (event.target.id !== 'personal-quest-search') return;
+    retryCards = null;
     event.preventDefault(); query = event.target.elements.q.value.trim(); filter = event.target.elements.status.value; offset = 0; refresh();
   });
   document.addEventListener('click', event => {
