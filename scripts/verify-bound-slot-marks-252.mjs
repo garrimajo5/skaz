@@ -55,7 +55,9 @@ try{
       const filter=page.locator('#quick-filter-exhausted');
       const shared=root.locator('[data-counter-id="shared-second"]').first();
       assert.ok(await root.locator('[data-counter-id="pact-second"]').first().isVisible());
-      if(await filter.isVisible()){
+      const wideAfterRotation=height===1180&&width===820;
+      assert.equal(await filter.isVisible(),wideAfterRotation,'empty group filter after rotation');
+      if(wideAfterRotation){
        assert.equal(await shared.isVisible(),false);
        await filter.tap();
        assert.equal(await filter.getAttribute('aria-pressed'),'true');
