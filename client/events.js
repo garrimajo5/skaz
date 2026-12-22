@@ -6,10 +6,32 @@ const SkazEvents = (() => {
   function pendingCount() { return key === SkazStorage.snapshotKey() && status === 'ready' ? data.filter(p => p.status === 'pending').length : null; }
   const busy = () => status === 'loading' || status === 'retrying';
   const failed = () => status === 'error' || status === 'retrying';
+  function pendingFocus() {
+    const button=document.activeElement?.closest?.('#proposal-results [data-review-proposal]');
+    if(!button||filter!=='pending'||context!==SkazStorage.contextKey()||!workspaceControlVisible(button))return null;
+    const id=button.dataset.reviewProposal;
+    const index=data.filter(item=>item.status===filter).findIndex(item=>item.id===id);
+    return index<0?null:{id,index};
+  }
+  function returnToPending(region,focus) {
+    if(!region||region!==document.activeElement||!region.isConnected||filter!=='pending')return;
+    const buttons=[...region.querySelectorAll('[data-review-proposal]')];
+    const current=buttons.find(button=>button.dataset.reviewProposal===focus.id);
+    const nearest=buttons[Math.max(0,Math.min(focus.index-offset,buttons.length-1))];
+    const target=failed()?document.getElementById('proposals-retry'):
+      [current,nearest,...buttons].find(button=>button&&!button.disabled)??document.getElementById('proposal-filter');
+    if(!target)return;
+    target.focus({preventScroll:true});
+    revealReadingFocus(target);
+  }
   function view() {
     const current = SkazStorage.snapshotKey();
+    const focus=key!==current?pendingFocus():null;
     if (key !== current) { const nextContext = SkazStorage.contextKey(); if (context !== nextContext) { context = nextContext; offset = 0; filter = 'pending'; } key = current; ++serial; status = 'idle'; data = []; }
-    if (status === 'idle') { status = 'loading'; if (!SkazStorage.resourceWriteInFlight?.()) queueMicrotask(load); }
+    if (status === 'idle') {
+      status = 'loading';
+      if (!SkazStorage.resourceWriteInFlight?.()) queueMicrotask(()=>load(false,focus));
+    }
     return `<section class="session-events" aria-label="Предложения событий"><div class="map-toolbar"><div><h2>События на проверку</h2><p>Из ручного фрагмента разговора — в подтверждённую запись.</p></div></div><p class="notice">Пока это ручной ввод и проверка. Запись звука и автоматическое распознавание ещё не подключены.</p><label class="events-filter">Показать<select id="proposal-filter">${Object.entries(labels).map(([value,label])=>`<option value="${value}" ${filter===value?'selected':''}>${label}</option>`).join('')}</select></label><div id="proposal-results" role="group" aria-label="Результаты проверки событий" tabindex="-1" class="section-results" aria-live="polite" aria-busy="${busy()}">${results()}</div></section>`;
   }
   function results() {
@@ -45,7 +67,9 @@ const SkazEvents = (() => {
     if (settled && !(status === 'ready' && SkazStorage.resourceConflictInContext?.())) void load(status === 'ready');
     return true;
   }
-  async function load(keepResults = false) {
+  async function load(keepResults = false,focus = null) {
+    const region=focus&&document.activeElement===document.body?document.getElementById('proposal-results'):null;
+    region?.focus({preventScroll:true});
     const n=++serial, requestedKey=SkazStorage.snapshotKey();
     if (!keepResults) { status=failed()?'retrying':'loading';refresh(); }
     try {
@@ -56,6 +80,7 @@ const SkazEvents = (() => {
     }
     catch(e){if(n!==serial||requestedKey!==SkazStorage.snapshotKey())return;error=e.message||'Проверь соединение';status='error';}
     refresh();
+    returnToPending(region,focus);
   }
   document.addEventListener('change',event=>{if(event.target.id==='proposal-filter'){filter=event.target.value;offset=0;refresh();}});
   document.addEventListener('click',event=>{

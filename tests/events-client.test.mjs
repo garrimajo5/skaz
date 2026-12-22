@@ -15,7 +15,7 @@ function harness(){
  const context=vm.createContext({queueMicrotask:fn=>tasks.push(fn),document:{addEventListener:(name,fn)=>handlers[name]=fn,getElementById},SkazStorage:{resourceConflictInContext:()=>conflict,resourceWriteInFlight:()=>inFlight,snapshotKey:()=>key,contextKey:()=>key.split(':')[0],proposalsData:()=>new Promise((resolve,reject)=>requests.push({resolve,reject})),newProposal:()=>reviews.push('new'),reviewProposal:item=>reviews.push(item)}});
  vm.runInContext(ui,context);
  vm.runInContext(source,context);
- return{region,tasks,requests,reviews,focused,setKey:value=>key=value,view:()=>vm.runInContext('SkazEvents.view()',context),inFlight:value=>inFlight=value,setConflict:value=>conflict=value,update:settled=>vm.runInContext('SkazEvents.updateResources({querySelector:()=>true,querySelectorAll:()=>[]},'+settled+')',context),count:()=>vm.runInContext('SkazEvents.pendingCount()',context),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset})}}),filter:value=>handlers.change({target:{id:'proposal-filter',value}})};
+ return{context,region,tasks,requests,reviews,focused,setKey:value=>key=value,view:()=>vm.runInContext('SkazEvents.view()',context),inFlight:value=>inFlight=value,setConflict:value=>conflict=value,update:settled=>vm.runInContext('SkazEvents.updateResources({querySelector:()=>true,querySelectorAll:()=>[]},'+settled+')',context),count:()=>vm.runInContext('SkazEvents.pendingCount()',context),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset})}}),filter:value=>handlers.change({target:{id:'proposal-filter',value}})};
 }
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 const item=(status='pending')=>({id:'proposal-'+status,status,source:{text:'<script>source</script>',speaker:'Master',offsetMs:60000},suggestion:{kind:'journal',title:'<img src=x>',text:'Original'},appliedEntry:status==='accepted'?{title:'Corrected',text:'Corrected text'}:null});
@@ -98,4 +98,29 @@ test('event list waits for the resource reply and keeps stable cards until new d
  h.requests[2].reject(Error('Read permission lost'));await settle();
  assert.equal(h.count(),null);assert.match(html,/Read permission lost/);assert.doesNotMatch(html,/Original/);
  h.setKey('second:1');assert.equal(h.update(true),false);
+});
+test('journal decisions keep the nearest pending event unless focus or campaign changed',async()=>{
+ for(const scenario of ['next','last','unchanged','empty','moved','campaign']){
+  const h=harness(),doc=h.context.document;
+  const control=id=>({dataset:{reviewProposal:id},focus(){doc.activeElement=this;},closest(){return this;}});
+  const filter=control('filter'),buttons=['a','b','c'].map(control);
+  const get=doc.getElementById;
+  doc.getElementById=id=>id==='proposal-filter'?filter:get(id);
+  doc.body={};
+  h.context.workspaceControlVisible=()=>true;
+  h.context.revealReadingFocus=el=>h.focused.push(el.dataset.reviewProposal);
+  const rows=list=>({proposals:list.map(b=>({...item(),id:b.dataset.reviewProposal}))});
+  h.view();h.tasks.shift()();h.requests.shift().resolve(rows(buttons));await settle();
+  const active=buttons[scenario==='last'?2:1];
+  doc.activeElement=active;
+  const remaining=scenario==='empty'?[]:buttons.filter(b=>scenario==='unchanged'||b!==active);
+  Object.assign(h.region,{isConnected:true,focus(){doc.activeElement=this;},querySelectorAll:()=>remaining});
+  h.setKey(scenario==='campaign'?'second:1':'first:1');
+  h.view();doc.activeElement=doc.body;h.tasks.shift()();
+  if(scenario==='moved')doc.activeElement=filter;
+  h.requests.shift().resolve(rows(remaining));await settle();
+  const expected={next:'c',last:'b',unchanged:'b',empty:'filter'}[scenario];
+  assert.deepEqual(h.focused,expected?[expected]:[],scenario);
+  assert.equal(doc.activeElement,scenario==='campaign'?doc.body:scenario==='moved'||scenario==='empty'?filter:remaining[1]);
+ }
 });
