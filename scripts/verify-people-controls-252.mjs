@@ -284,6 +284,28 @@ async function inspectHistory(page,profile){
  for(let i=0;i<12;i++)assert.ok(texts[i].trimEnd().endsWith('Стало: Архивариус Альфа · Сверка '+(12-i)),texts[i]);
  assert.ok(texts[12].includes('Вымышленная запись для сценария поиска.'));
 }
+async function verifySavedHistory(page,profile){
+ const changes=page.locator('#campaign-card-history-entries details');
+ await page.locator('[data-campaign-action=person-history]').tap();
+ await changes.nth(3).waitFor();
+ assert.equal(await changes.count(),4);
+ const descriptions=['Вымышленная запись для сценария поиска.',...['stay','moved','left'].map(phase=>'Изменённая запись '+phase)];
+ for(let i=0;i<3;i++){
+  const entry=changes.nth(i);
+  const title=entry.locator('summary');
+  assert.equal(await title.locator('.campaign-change-meta span').first().textContent(),'№ '+(4-i));
+  await title.press('Enter');
+  const lines=entry.locator('p');
+  await lines.last().waitFor();
+  await inspect(page,title,'saved-history','edit'+(3-i),profile);
+  assert.deepEqual(await lines.allTextContents(),[
+   'Было: Наблюдатель Дельта · '+descriptions[2-i],
+   'Стало: Наблюдатель Дельта · '+descriptions[3-i]
+  ]);
+ }
+ assert.equal(await changes.nth(3).locator('.campaign-change-meta span').first().textContent(),'№ 1');
+ assert.match(await changes.nth(3).locator('summary').innerText(),/^Карточка создана/);
+}
 async function inspectSave(page,profile){
  const item=page.locator('#campaign-people-results [data-campaign-action=person-open]').last();
  const personId=await item.getAttribute('data-target');
@@ -334,6 +356,7 @@ async function inspectSave(page,profile){
    await page.locator('#campaign-content .session-text').filter({hasText:description}).first().waitFor();
    assert.equal(await page.locator('#campaign-content .session-text').first().textContent(),description);
    await inspect(page,heading,'save','reload',profile);
+   await verifySavedHistory(page,profile);
   }else{
    await page.locator('#campaign-content .session-text').filter({hasText:description}).first().waitFor();
    await inspect(page,move?nav:edit,'save',phase,profile);
