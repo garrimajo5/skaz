@@ -90,6 +90,17 @@ async function verify(browser,width,height,theme){
   });
   assert.ok(await filter.evaluate(el=>document.activeElement===el),'late reply stole focus');
   if(width===390){
+   let finish;
+   const wait=new Promise(resolve=>{finish=resolve;});
+   await page.route('**/api/proposals',async route=>{await wait;await route.continue();},{times:1});
+   await decide(0,'skip',async()=>{
+    try{
+     await page.locator('#proposal-results[aria-busy=true]').waitFor();
+     assert.ok(await page.evaluate(()=>scrollY>1));
+     await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}));await settle(page);
+    }finally{finish();}
+   });
+   assert.ok(await page.evaluate(()=>scrollY<=1),'late reply reset scroll');
    while(decisions<12)await decide(0,'skip');
    await visible(filter,'empty');
    await list.getByText('Нет событий на проверку').waitFor();

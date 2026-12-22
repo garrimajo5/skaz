@@ -13,7 +13,7 @@ const SkazEvents = (() => {
     const index=data.filter(item=>item.status===filter).findIndex(item=>item.id===id);
     return index<0?null:{id,index};
   }
-  function returnToPending(region,focus) {
+  function returnToPending(region,focus,scrolled) {
     if(!region||region!==document.activeElement||!region.isConnected||filter!=='pending')return;
     const buttons=[...region.querySelectorAll('[data-review-proposal]')];
     const current=buttons.find(button=>button.dataset.reviewProposal===focus.id);
@@ -22,7 +22,7 @@ const SkazEvents = (() => {
       [current,nearest,...buttons].find(button=>button&&!button.disabled)??document.getElementById('proposal-filter');
     if(!target)return;
     target.focus({preventScroll:true});
-    revealReadingFocus(target);
+    if(!scrolled)revealReadingFocus(target);
   }
   function view() {
     const current = SkazStorage.snapshotKey();
@@ -72,6 +72,7 @@ const SkazEvents = (() => {
     region?.focus({preventScroll:true});
     const n=++serial, requestedKey=SkazStorage.snapshotKey();
     if (!keepResults) { status=failed()?'retrying':'loading';refresh(); }
+    const loadingTop=region&&globalThis.scrollY;
     try {
       const result=await SkazStorage.proposalsData();
       if(n!==serial||requestedKey!==SkazStorage.snapshotKey())return;
@@ -79,8 +80,9 @@ const SkazEvents = (() => {
       data=result.proposals;status='ready';
     }
     catch(e){if(n!==serial||requestedKey!==SkazStorage.snapshotKey())return;error=e.message||'Проверь соединение';status='error';}
+    const scrolled=region&&globalThis.scrollY!==loadingTop;
     refresh();
-    returnToPending(region,focus);
+    returnToPending(region,focus,scrolled);
   }
   document.addEventListener('change',event=>{if(event.target.id==='proposal-filter'){filter=event.target.value;offset=0;refresh();}});
   document.addEventListener('click',event=>{
