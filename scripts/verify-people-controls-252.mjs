@@ -9,6 +9,7 @@ import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
 const questCases=new Map([
+ ['quest-page-long',{run:inspectQuestFilterPage,writes:1,empty:true,paged:true,longTitle:true}],
  ['quest-page-retry',{run:inspectQuestFilterPage,writes:1,empty:true,paged:true}],
  ['quest-page',{run:inspectQuestFilterPage,writes:1,empty:true,paged:true}],
  ['quest-magic',{run:inspectQuestNavigation,writes:1,empty:true}],
@@ -345,6 +346,24 @@ async function inspectFirstRefresh(page,profile){
  assert.equal(await card.count(),1);
  assert.deepEqual(calls,['POST','GET','GET']);
 }
+async function inspectQuestHeading(page,heading,phase,profile){
+ if(!questCase.longTitle)return inspect(page,heading,'filter-page',phase,profile);
+ await settle(page);
+ const info=await heading.evaluate(el=>{
+  const range=document.createRange();
+  range.setStart(el.firstChild,0);
+  range.setEnd(el.firstChild,6);
+  const r=range.getBoundingClientRect();
+  const nav=document.querySelector('.bottomnav');
+  const limit=nav.getClientRects().length?nav.getBoundingClientRect().top:innerHeight;
+  const hit=el.contains(document.elementFromPoint(r.left+2,r.top+r.height/2));
+  return {active:document.activeElement===el,visible:hit&&r.top>=-1&&r.bottom<=limit+1,top:r.top,bottom:r.bottom,limit};
+ });
+ const row={...profile,key:'long-title',phase,...info};
+ results.push(row);
+ if(!info.visible||profile.width===320)await page.screenshot({path:join(output,['long',phase,profile.width,profile.font].join('-')+'.png')});
+ if(verify)assert.ok(info.active&&info.visible,JSON.stringify(row));
+}
 async function inspectQuestFilterPage(page,profile){
  const retryRead=mode.startsWith('quest-page-retry');
  const region=page.locator('#personal-quest-results');
@@ -379,7 +398,7 @@ async function inspectQuestFilterPage(page,profile){
  }
  await region.getByText('1–12 из 12',{exact:true}).waitFor();
  const heading=region.locator('h3').first();
- await inspect(page,heading,'filter-page','saved',profile);
+ await inspectQuestHeading(page,heading,'saved',profile);
  const statusVisible=()=>cards.first().locator('.tag').evaluate(el=>{
   const r=el.getBoundingClientRect();
   return r.top>=-1&&el.contains(document.elementFromPoint(r.left+8,r.top+r.height/2));
@@ -387,7 +406,7 @@ async function inspectQuestFilterPage(page,profile){
  if(verify)assert.ok(await statusVisible(),JSON.stringify(profile));
  if(!retryRead&&[568,320].includes(profile.width))await page.screenshot({path:join(output,['filter-page',profile.width,profile.font].join('-')+'.png')});
  await resize(page,profile.height,profile.width);
- await inspect(page,heading,'filter-page','turned',profile);
+ await inspectQuestHeading(page,heading,'turned',profile);
  if(verify)assert.ok(await statusVisible(),JSON.stringify(profile));
  await page.keyboard.press('Tab');
  await inspect(page,edit.first(),'filter-page','tab',profile);
@@ -1583,7 +1602,7 @@ async function run(browser,profile){
  if(!questCase?.empty)store.importActive(command({destination:'new-campaign',file:exported}));
  const {campaignId,sessionId}=store.read().context;
  if(questCase?.paged){
-  for(let i=1;i<=13;i++)store.saveQuest(command({campaignId,questId:randomUUID(),operation:'create',quest:{title:'Фонарь '+i,description:'Пройти через городские ворота',status:'active',steps:[]}}));
+  for(let i=1;i<=13;i++)store.saveQuest(command({campaignId,questId:randomUUID(),operation:'create',quest:{title:questCase.longTitle?('Фонарь '+i+' в башне у старой заставы. '+'Найти следы каравана у переправы и передать письмо капитану стражи. '.repeat(3)).slice(0,200):'Фонарь '+i,description:'Пройти через городские ворота',status:'active',steps:[]}}));
  }
  const alphaId=randomUUID();
  for(const name of ['Архивариус Альфа','Картограф Бета','Лоцман Гамма','Наблюдатель Дельта']){
