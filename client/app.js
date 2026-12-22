@@ -1920,7 +1920,7 @@ function revealCatalogBookAfterResize(button){
 }
 function revealWorkspaceDialogTrigger(target,workspaceAction){
  if(target.id==='quick-note')return revealQuickControl(target);
- if(target.id==='new-proposal'||target.dataset?.reviewProposal)return revealReadingFocus(target);
+ if(target.id==='new-proposal'||target.id==='add-note'||target.dataset?.reviewProposal)return revealReadingFocus(target);
  if(target.dataset?.catalogEntry!==undefined)return revealCatalogTitle(target);
  if(target.id==='edit-stats'){
   revealBelowHeroToolbar(target);
@@ -2655,11 +2655,13 @@ function quickNote(){
 function addNote(map=false){
  const key=SkazStorage.snapshotKey();
  modal(`
+  <section data-fit-dialog-viewport>
   <div class="overline">${map?esc(places[place].title):'ЛИЧНЫЙ ЖУРНАЛ'}</div>
   <h2>${map?'Заметка о месте':'Запомнить важное'}</h2>
   <label for="note-body">Текст заметки</label>
   <textarea id="note-body" maxlength="2000" placeholder="Что важно не забыть…"></textarea>
-  <div class="dialog-actions"><button class="primary" id="save-note">Сохранить</button></div>`);
+  <div class="dialog-actions"><button class="primary" id="save-note">Сохранить</button></div>
+  </section>`,{revealFocusOnResize:true});
  $('#save-note').onclick=()=>{
   const text=$('#note-body').value.trim();
   if(!text)return toast('Напиши текст заметки');
