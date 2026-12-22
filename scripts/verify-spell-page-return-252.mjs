@@ -252,9 +252,10 @@ async function checkSearch(page,width,font,cards,requests){
      await settle(page);
     }
     const previous=await page.locator(':focus').elementHandle();
+    if(scenario.endsWith('-fail'))assert.ok(await button.isDisabled());
     release();
     const empty=page.locator('#play-prepare-inventory');
-    const result=scenario.endsWith('-fail')?button:scenario==='supplies-empty'?empty:page.locator('[data-play-read="item"]').first();
+    const result=scenario.endsWith('-fail')?page.locator('#play-retry:enabled'):scenario==='supplies-empty'?empty:page.locator('[data-play-read="item"]').first();
     await result.waitFor();
     await settle(page);
     assert.equal(calls,2);
