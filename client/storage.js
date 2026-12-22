@@ -1494,8 +1494,11 @@ const SkazStorage = (() => {
         const row=root.querySelector('[data-inventory-index="'+index+'"]');
         const rows=root.querySelectorAll('[data-inventory-index]');
         const nearby=rows[Math.min(oldPosition,rows.length-1)];
-        const next=nearby?.querySelector('[data-inventory-delta="'+oldControl.dataset.inventoryDelta+'"]');
-        (row?.querySelector('[data-inventory-delta="'+oldControl.dataset.inventoryDelta+'"]')||next||$('#inventory-add-item'))?.focus({preventScroll:true});
+        // A repeated Enter must never spend a different item when a row disappears.
+        const same=row?.querySelector('[data-inventory-delta="'+oldControl.dataset.inventoryDelta+'"]');
+        const target=same||nearby?.querySelector('button[data-inventory-read]')||root.querySelector('#inventory-query');
+        target?.focus({preventScroll:true});
+        if(!same&&target&&typeof revealReadingFocus==='function')revealReadingFocus(target);
       }
       if(!inPage&&returnToRead?.catalogId&&returnToRead.context===snapshotKey()){
         const index=data.entries.findIndex(item=>item.catalogId===returnToRead.catalogId);
