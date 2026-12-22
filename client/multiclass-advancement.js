@@ -1185,7 +1185,9 @@ const SkazMulticlassAdvancement=(()=>{
    el(body,'p','Общий уровень: '+current.level+' → '+(current.level+1)+'.');
    const max=payload.hitPoints.kind==='manual'?payload.hitPoints.maximum:current.multiclass.maxHp+next.hitPoints.maximumDelta;
    el(body,'p','Максимум хитов: '+current.multiclass.maxHp+' → '+max+'. Текущие: '+current.multiclass.hp+'.');
-   if(payload.hitPoints.kind==='roll'){
+   if(payload.hitPoints.kind==='manual'){
+    el(body,'p','Максимум задан вручную. Прибавки за уровень и Телосложение отдельно не начисляются.');
+   }else if(payload.hitPoints.kind==='roll'){
     const die=next.hitDie===undefined?'':' к'+next.hitDie;
     el(body,'p','Результат броска'+die+': '+payload.hitPoints.value+'.');
    }

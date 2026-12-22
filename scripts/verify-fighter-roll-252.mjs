@@ -16,13 +16,14 @@ const advancementCase=new Map([
  ['--wizard',{endpoint:'apply',card:/Волшебник/,writes:1,book:2}],
  ['--entry',{endpoint:'multiclass-enter',card:/Воин/,writes:2,book:9}],
  ['--split',{endpoint:'multiclass-raise',card:/Изобретатель/,writes:1,book:1}],
+ ['--manual-maximum',{endpoint:'multiclass-raise',card:/Изобретатель/,writes:1,book:1}],
  ['--artificer',{endpoint:'multiclass-raise',card:/Изобретатель/,writes:1,book:1}],
  ['--manual-feat',{endpoint:'multiclass-raise',card:/Следопыт/,writes:1,book:2}],
  ['--feat',{endpoint:'multiclass-raise',card:/Следопыт/,writes:1,book:2}],
  ['--replace',{endpoint:'multiclass-raise',card:/Следопыт/,writes:1,book:4}],
 ]).get(scenarios[0]);
 if(!pkg||scenarios.length>1||(!advancementCase&&(lost||scenarios.some(flag=>!['--bind','--conflict'].includes(flag))))){
- throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--split|--artificer|--manual-feat|--feat|--replace|--wizard|--entry|--bind|--conflict] [--large-type] [--lost for --split, --artificer, --entry, --replace, --manual-feat, --feat or --wizard]');
+ throw Error('Usage: node scripts/verify-fighter-roll-252.mjs PLAYWRIGHT_PACKAGE [--split|--manual-maximum|--artificer|--manual-feat|--feat|--replace|--wizard|--entry|--bind|--conflict] [--large-type] [--lost for --split, --manual-maximum, --artificer, --entry, --replace, --manual-feat, --feat or --wizard]');
 }
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
@@ -43,7 +44,8 @@ const view=store.forUser(userId,'qa-class-footer',{write:true});
 const manualFeat=flags.includes('--manual-feat');
 const feat=manualFeat||flags.includes('--feat');
 const split=flags.includes('--split');
-const artificer=split||flags.includes('--artificer');
+const manualMaximum=flags.includes('--manual-maximum');
+const artificer=split||manualMaximum||flags.includes('--artificer');
 if(artificer)prepareArtificer();
 if(feat||artificer)store.catalog.importEntries({schemaVersion:1,entries:reviewedFeatReferences()},{apply:true,withBundledLinks:true});
 const replacement=replacing||feat?prepareRanger(feat?3:4):null;
@@ -350,6 +352,40 @@ async function verifyArtificer(page,host,before){
  assert.ok(conPreview.includes('Изобретатель · предел: 2 → 3'));
  assert.ok(conPreview.includes('Волшебник · предел: 7.'));
  assert.doesNotMatch(conPreview,/Борец|Интеллект: 14/);
+ if(manualMaximum){
+  const method=host.getByRole('combobox',{name:'Способ'});
+  const maximum=host.getByRole('spinbutton',{name:'Новый максимум'});
+  const roll=host.getByRole('spinbutton',{name:'Результат броска'});
+  const editHp=async()=>{
+   await back.tap();await back.tap();await back.tap();
+   await method.waitFor();
+  };
+  const reviewHp=async()=>{
+   await next.tap();await host.getByText('Подготовка заклинаний по классам').waitFor();
+   await next.tap();
+   assert.equal(await choice.inputValue(),'abilities');
+   assert.equal(await host.getByRole('spinbutton',{name:'Телосложение'}).inputValue(),'2');
+   return preview();
+  };
+  await editHp();
+  assert.equal(await method.inputValue(),'fixed');
+  await method.selectOption('manual');
+  await maximum.fill('44');
+  await method.selectOption('roll');
+  await roll.fill('6');
+  const rolled=await reviewHp();
+  assert.ok(rolled.includes('Максимум хитов: 30 → 48. Текущие: 12.'));
+  assert.ok(rolled.includes('За новую ступень: +9; за прежние уровни от Телосложения: +9.'));
+  assert.doesNotMatch(rolled,/Максимум задан вручную/);
+  await editHp();
+  assert.equal(await roll.inputValue(),'6');
+  await method.selectOption('manual');
+  assert.equal(await maximum.inputValue(),'44');
+  const manual=await reviewHp();
+  assert.ok(manual.includes('Максимум хитов: 30 → 44. Текущие: 12.'));
+  assert.ok(manual.includes('Максимум задан вручную. Прибавки за уровень и Телосложение отдельно не начисляются.'));
+  assert.doesNotMatch(manual,/За новую ступень|Результат броска/);
+ }
  await apply.tap();
  await finishAdvancement(page,host,before);
  await page.reload();await ready(page);
@@ -361,8 +397,8 @@ async function verifyArtificer(page,host,before){
  assert.deepEqual(after.classFeats,before.classFeats);
  assert.deepEqual(after.spellbook,before.spellbook);
  assert.deepEqual(after.multiclassProfile.spellSources,before.multiclassProfile.spellSources);
- assert.equal(after.state.hp,12);assert.equal(after.state.maxHp,47);
- console.log(mode||'normal','artificer 3 → 4, wizard 6 retained, feat → INT → CON, 12/47');
+ assert.equal(after.state.hp,12);assert.equal(after.state.maxHp,manualMaximum?44:47);
+ console.log(mode||'normal','artificer 3 → 4, wizard 6 retained, feat → INT → CON, 12/'+after.state.maxHp);
 }
 
 async function verifyManualFeat(page,host,before){
