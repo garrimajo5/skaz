@@ -675,10 +675,11 @@ async function checkWandUndo(page,{requests,counts,revision,before,mutationId,wi
  assert.match(await row.innerText(),/экземпляр № 2/);
  assert.match(await undo.getAttribute('aria-label'),/^Отменить · .*экземпляр № 2/);
  const path='/api/resources/undo';
+ const lost=scenario==='prepare-wands-undo-twice'?2:1;
  const writes=[];
  await page.route(origin+path,async route=>{
   writes.push(route.request().postDataJSON());
-  if(writes.length>1)return route.continue();
+  if(writes.length>lost)return route.continue();
   const saved=await route.fetch();
   assert.ok(saved.ok());
   await route.abort('failed');
@@ -702,19 +703,37 @@ async function checkWandUndo(page,{requests,counts,revision,before,mutationId,wi
   assert.ok(visible.focus&&visible.hit&&Math.min(visible.top,visible.bottom,visible.left,visible.right)>=-1,
    JSON.stringify({phase,width,height,font,visible}));
  }
+ if(lost===2){
+  await Promise.all([
+   page.waitForEvent('requestfailed',{predicate:r=>r.url()===origin+path}),
+   page.keyboard.press('Enter')
+  ]);
+  await page.locator('#sync-status[data-status=pending]').waitFor();
+  await settle(page);
+  assert.equal(writes.length,2);
+  assert.equal(await revision(),before+2);
+  assert.deepEqual(await counts(),[0,2]);
+  assert.equal((await undo.innerText()).replace(/\s+/g,' '),'Повторить отмену · Палочка секретов № 2');
+  assert.ok(await undo.isEnabled());
+  assert.ok(await undo.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   return document.activeElement===el&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+  }),'second retry visible');
+ }
  const [response]=await Promise.all([page.waitForResponse(origin+path),page.keyboard.press('Enter')]);
  assert.ok(response.ok());
  await page.locator('#sync-status[data-state=ready]').waitFor();
  await undo.waitFor({state:'detached'});
- assert.deepEqual(writes,[writes[0],writes[0]]);
- assert.deepEqual(requests.slice(5),[path,path]);
+ assert.deepEqual(writes,Array(lost+1).fill(writes[0]));
+ assert.deepEqual(requests.slice(5),Array(lost+1).fill(path));
  await page.reload();
  await page.locator('#sync-status[data-state=ready]').waitFor();
  assert.deepEqual(await counts(),[0,2]);
  assert.equal(await revision(),before+2);
 }
 
-const wandRetries=['prepare-wands-reload','prepare-wands-manual','prepare-wands-undo'];
+const wandUndoRetries=['prepare-wands-undo','prepare-wands-undo-twice'];
+const wandRetries=['prepare-wands-reload','prepare-wands-manual',...wandUndoRetries];
 async function checkWandRetry(page,{requests,width,height,font,button,unit,amount,play,counts}){
  const manual=scenario==='prepare-wands-manual';
  const path=manual?'/api/inventory/charges':'/api/resources/change';
@@ -784,7 +803,7 @@ async function checkWandRetry(page,{requests,width,height,font,button,unit,amoun
  await button.tap();
  assert.match(await unit.locator('option').first().innerText(),/0\s*\//);
  assert.match(await unit.locator('option').last().innerText(),/№ 2 · 1 \/ 3/);
- if(scenario==='prepare-wands-undo')await checkWandUndo(page,{requests,counts,revision,before,mutationId:writes[0].mutationId,width,height,font});
+ if(wandUndoRetries.includes(scenario))await checkWandUndo(page,{requests,counts,revision,before,mutationId:writes[0].mutationId,width,height,font});
 }
 
 async function checkWandPair(page,requests,width,height,font){
