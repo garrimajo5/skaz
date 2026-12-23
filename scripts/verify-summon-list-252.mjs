@@ -204,8 +204,10 @@ async function checkLongRosterReturn(index){
  const source=l('#play-summon-bestiary'),manual=l('#play-summon-new'),back=l('#catalog-return-to-summons');
  const measure=el=>{
   const r=el.getBoundingClientRect(),clip=document.querySelector('#dialog-content').getBoundingClientRect();
-  const top=Math.max(clip.top,r.top),bottom=Math.min(clip.bottom,r.bottom);
-  return {focused:el===document.activeElement,top:r.top-clip.top,bottom:clip.bottom-r.bottom,
+  const start=Math.max(clip.top,visualViewport.offsetTop);
+  const end=Math.min(clip.bottom,visualViewport.offsetTop+visualViewport.height);
+  const top=Math.max(start,r.top),bottom=Math.min(end,r.bottom);
+  return {focused:el===document.activeElement,top:r.top-start,bottom:end-r.bottom,
    reachable:bottom>top&&el.contains(document.elementFromPoint(r.x+r.width/2,(top+bottom)/2))};
  };
  if(index!==ids.length){
