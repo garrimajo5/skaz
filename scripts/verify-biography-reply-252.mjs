@@ -119,7 +119,10 @@ async function checkReadingPosition(page,store){
   await page.locator('#session-menu-trigger').press('Enter');
   for(const id of ['allies','backstory']){
    await other.locator('#hero-bio-edit-'+id).press('Enter');
-   await other.locator('#hero-bio-input-'+id).fill(id==='allies'?'Новый союзник.\n'.repeat(60):'Другая версия');
+   const allies=page.viewportSize().width===320
+    ?Array.from({length:46},(_,n)=>'Метка '+(n+1)+' · Проводник из приморского города нашёл следы.'+' Мы пошли дальше.'.repeat(n%3)).join(' ')
+    :'Новый союзник.\n'.repeat(60);
+   await other.locator('#hero-bio-input-'+id).fill(id==='allies'?allies:'Другая версия');
    await other.locator('#hero-bio-save-'+id).press('Enter');
    await other.locator('#hero-bio-edit-'+id).waitFor();
   }
@@ -157,6 +160,54 @@ async function checkReadingPosition(page,store){
   assert.equal(await input.inputValue(),'Мост через реку');
   assert.equal(store.read().revision,initial+3);
  }finally{await other.close();}
+}
+
+async function checkReadingRotation(page,store){
+ const original=page.viewportSize();
+ const revision=store.read().revision;
+ const frame=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+ const first=()=>page.evaluate(()=>{
+  const text=document.querySelector('#hero-block-allies p.hero-biography-value');
+  const top=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom;
+  const range=document.caretRangeFromPoint(text.getBoundingClientRect().left+2,top+12);
+  return range?.startContainer===text.firstChild?range.startOffset:null;
+ });
+ await page.setViewportSize({width:390,height:844});await frame();
+ await page.locator('#hero-block-allies').evaluate(el=>el.scrollIntoView({block:'center'}));
+ await frame();
+ let start=await first();
+ assert.ok(start>0);
+ for(let i=0;i<4;i++){
+  if(i===3){
+   // The second portrait line fits on the first landscape line.
+   await page.locator('#hero-block-allies p.hero-biography-value').evaluate(text=>{
+    const top=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom;
+    scrollBy(0,text.getBoundingClientRect().top-top+parseFloat(getComputedStyle(text).lineHeight)-2);
+   });
+   await frame();
+   start=await first();
+   assert.ok(start>0);
+  }
+  if(i===1){
+   await page.mouse.move(160,450);
+   const y=await page.evaluate(()=>scrollY);
+   await page.mouse.wheel(0,512);
+   await page.waitForFunction(y=>scrollY>=y+511,y);
+   const moved=await first();
+   assert.ok(moved>start);
+   start=moved;
+  }
+  for(const [width,height] of [[844,390],[390,844]]){
+   await page.locator('#session-menu-trigger').tap();
+   await page.locator('#sync-history-chip').tap();
+   await page.locator('#history-view').waitFor();
+   await page.setViewportSize({width,height});await frame();
+   await page.keyboard.press('Escape');await frame();
+  }
+  assert.equal(await first(),start,'reading position after a round trip');
+ }
+ assert.equal(store.read().revision,revision);
+ await page.setViewportSize(original);
 }
 
 async function checkMagicReturn(page,story,snapshot,store){
@@ -358,6 +409,7 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   const accept=width===320||width===1180;
   await checkConcurrentDraft(page,store,accept);
   await checkReadingPosition(page,store);
+  if(width===320)await checkReadingRotation(page,store);
   assert.deepEqual(errors,[]);
   console.log(width,height,theme,control,accept?'overwrite':'cancel','OK');
  }finally{

@@ -1852,10 +1852,18 @@ test('a passage bookmark uses the visible text node only and ignores a shortened
   const oldEngine=capturePassage(block);
   document.caretPositionFromPoint=()=>({offsetNode:node,offset:12});
   const modern=capturePassage(block);
+  restoredPassages.set(node,{width:320,top:-190,offset:15});
+  let rect={top:-110,bottom:500,left:20,width:320};
+  block.querySelector=()=>({firstChild:node,getBoundingClientRect:()=>rect});
+  const restored=capturePassage(block);
+  rect.top-=40;
+  const scrolled=capturePassage(block);
+  rect={...rect,top:-110,width:390};
+  const resized=capturePassage(block);
   node.length=7;
-  return JSON.stringify([outside,oldEngine,modern,passageOffset(block,modern)]);
+  return JSON.stringify([outside,oldEngine,modern,restored,scrolled,resized,passageOffset(block,modern)]);
  })()`);
- assert.deepEqual(JSON.parse(result),[null,13,12,null]);
+ assert.deepEqual(JSON.parse(result),[null,13,12,15,12,12,null]);
 });
 
 test('the campaign return falls back to the current mode when its prior context changes',()=>{
