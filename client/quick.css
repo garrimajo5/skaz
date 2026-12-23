@@ -880,9 +880,10 @@ body[data-page="play"] #dialog::backdrop{backdrop-filter:none}
  .quick-state .resource-dots{flex-wrap:nowrap}
 }
 
-#dialog .list-row:has(> [data-resource-undo]) { flex-wrap: wrap; }
+#dialog .list-row[data-history-entry] { flex-wrap: wrap; }
 #dialog [data-history-entry]:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 #dialog .list-row > [data-resource-undo] { flex: none; white-space: nowrap; }
+#dialog .list-row > [data-charge-retry] { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
 
 /* Readable secondary labels without shrinking critical state text. */
 .play-screen .tag,.play-screen small,.quick-state small,.quick-state .resource-name{font-size:12px}

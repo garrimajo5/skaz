@@ -271,8 +271,8 @@ test('history retries only a recoverable undo with the exact original command',a
     assert.equal(button.disabled,failure!==503);
     assert.equal(h.messageOptions.at(-1).inDialog,failure!==503);
     if(failure===503){
-      assert.equal(button.textContent,'Повторить');
-      assert.equal(button['aria-label'],'Повторить сохранение · Посох огня · экземпляр № 2');
+      assert.equal(button.textContent,'Повторить отмену · Посох огня №\u00a02');
+      assert.equal(button['aria-label'],button.textContent);
       assert.equal(h.document.activeElement,button);
       assert.equal(h.get('#history-refresh').disabled,true);
     }else{
