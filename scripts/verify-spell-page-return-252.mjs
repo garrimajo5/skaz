@@ -720,6 +720,68 @@ async function checkWandPair(page,requests,width,height,font){
  await button.waitFor();
  assert.match(await button.getAttribute('aria-label'),/^Заряды/);
  assert.deepEqual(requests,['/api/inventory','/api/inventory/charges','/api/inventory/charges']);
+ const keyboard=scenario==='prepare-wands-keys';
+ if(!keyboard&&scenario!=='prepare-wands-cycle')return;
+ const operation=page.locator('#charges-operation');
+ for(const [action,expected] of [['spend',1],['recover',2],['unknown',null]]){
+  const unknown=expected===null;
+  if(keyboard){
+   await button.press('Enter');
+   await unit.waitFor();
+   await settle(page);
+   await page.keyboard.press('Tab');
+   if(await page.locator('#charges-back:focus').count())await page.keyboard.press('Tab');
+   assert.ok(await unit.evaluate(el=>document.activeElement===el),'unit focus');
+   await page.keyboard.press('End');
+   assert.equal(await unit.inputValue(),'1');
+   await page.keyboard.press('Tab');
+   assert.ok(await operation.evaluate(el=>document.activeElement===el),'operation focus');
+   await page.keyboard.press('Home');
+   for(let i=0;i<['set','spend','recover','unknown'].indexOf(action);i++)await page.keyboard.press('ArrowDown');
+   assert.equal(await operation.inputValue(),action);
+   await page.keyboard.press('Tab');
+   if(!unknown){
+    assert.ok(await amount.evaluate(el=>document.activeElement===el),'amount focus');
+    await page.keyboard.press('Control+a');
+    await page.keyboard.press('1');
+    await page.keyboard.press('Tab');
+   }
+   assert.ok(await page.locator('#charges-form [type=submit]:focus').count(),'save focus');
+  }else{
+   await button.tap();
+   await unit.selectOption('1');
+   await operation.selectOption(action);
+   if(!unknown)await amount.fill('1');
+  }
+  assert.equal(await amount.isDisabled(),unknown);
+  const preview=await page.locator('#charges-preview').innerText();
+  assert.ok(preview.includes('№ 2 · '+(unknown?'остаток неизвестен':expected+' / 3')),preview);
+  const path=unknown?'/api/inventory/charges':'/api/resources/change';
+  const ack=page.waitForResponse(origin+path);
+  if(keyboard)await page.keyboard.press('Enter');
+  else await page.locator('#charges-form [type=submit]').tap();
+  const response=await ack;
+  assert.ok(response.ok());
+  const body=response.request().postDataJSON();
+  assert.equal(unknown?body.unit:body.resource.unit,1);
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  assert.deepEqual(await counts(),[0,expected]);
+  await page.reload();
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  await play.tap();
+  await button.waitFor();
+  assert.deepEqual(await counts(),[0,expected]);
+  assert.match(await button.getAttribute('aria-label'),unknown?/^Указать заряды/:/^Заряды/);
+ }
+ assert.deepEqual(requests.slice(3),['/api/resources/change','/api/resources/change','/api/inventory/charges']);
+ await button.tap();
+ await unit.selectOption('1');
+ await operation.selectOption('spend');
+ await amount.fill('1');
+ assert.match(await page.locator('#charges-preview').innerText(),/Сначала укажи текущий остаток/);
+ await page.locator('.dialog-close').tap();
+ assert.equal(requests.length,6);
+ assert.deepEqual(await counts(),[0,null]);
 }
 async function checkPrepareItems(page,width,font,requests){
  const touch=scenario!=='prepare-keys';
@@ -771,7 +833,7 @@ async function checkPrepareItems(page,width,font,requests){
   assert.fail(JSON.stringify(position));
  }
  const lost=scenario==='prepare-lost';
- const wands=scenario==='prepare-wands';
+ const wands=['prepare-wands','prepare-wands-cycle','prepare-wands-keys'].includes(scenario);
  if(!lost&&!wands&&scenario!=='prepare-add')return;
  await tapVisible(add);
  const query=page.locator('#inventory-picker-query');
