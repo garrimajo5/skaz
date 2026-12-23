@@ -99,6 +99,57 @@ async function checkReload(page,other,store,send){
  }finally{await page.unroute(endpoint,interrupt);}
 }
 
+// A failed refresh must keep a separate unsent field in this tab intact.
+async function checkSiblingDraft(page,store){
+ const other=await page.context().newPage();
+ try{
+  const ready=tab=>tab.locator('#sync-status[data-state=ready]').waitFor();
+  const status=value=>page.locator('#sync-status[data-status="'+value+'"]').waitFor();
+  await other.goto(origin+'/#hero');
+  await ready(other);
+  const draft='Первая строка.\n'+'Рассказ.\n'.repeat(48);
+  const field=page.locator('#hero-bio-input-backstory');
+  await page.locator('#hero-bio-edit-backstory').click();
+  await field.fill(draft);
+  await field.press('Control+End');
+  await field.press('Shift+ArrowLeft');
+  await page.waitForFunction(()=>document.querySelector('#hero-bio-input-backstory').scrollTop>0);
+  const snapshot=()=>field.evaluate(e=>[e.value,e.selectionStart,e.selectionEnd,e.selectionDirection,e.scrollTop]);
+  const start=await snapshot();
+  assert.deepEqual(start.slice(0,4),[draft,draft.length-1,draft.length,'backward']);
+  const writeGoals=async(tab,value)=>{
+   await tab.locator('#hero-bio-edit-goals').click();
+   await tab.locator('#hero-bio-input-goals').fill(value);
+   await tab.locator('#hero-bio-save-goals').click();
+  };
+  const revision=store.read().revision;
+  await page.route(endpoint,route=>route.abort('failed'),{times:1});
+  await writeGoals(page,'Отправиться в путь');
+  await status('pending');
+  await writeGoals(other,'Новый путь');
+  await ready(other);
+  await page.locator('#session-menu-trigger').click();
+  await page.locator('#sync-retry').click();
+  await status('conflict');
+  for(const fail of [true,false]){
+   if(fail)await page.route(origin+'/api/workspace',route=>route.abort('failed'),{times:1});
+   const current=page.locator('#sync-current');
+   if(!await current.isVisible())await page.locator('#session-menu-trigger').click();
+   await current.click();
+   await page.locator('#discard-draft').click();
+   await status(fail?'error':'ready');
+   assert.deepEqual(await snapshot(),start);
+   assert.equal(store.read().revision,revision+1);
+  }
+  await page.locator('#hero-bio-save-backstory').click();
+  await ready(page);
+  assert.equal(store.read().revision,revision+2);
+  assert.equal(store.read().characterBiography.backstory,draft.trim());
+  assert.equal(store.read().characterBiography.goals,'Новый путь');
+  console.log(page.viewportSize().width,'sibling draft OK');
+ }finally{await other.close();}
+}
+
 // A newer version can arrive even after the first explicit comparison.
 async function checkConcurrentDraft(page,store,accept){
  const other=await page.context().newPage();
@@ -545,6 +596,7 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   if(reload){
    await page.locator('#sync-status[data-state=ready]').waitFor();
    await checkConcurrentDraft(page,store,false);
+   await checkSiblingDraft(page,store);
    assert.deepEqual(errors,[]);
    return;
   }
