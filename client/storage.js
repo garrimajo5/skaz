@@ -1339,13 +1339,13 @@ const SkazStorage = (() => {
     const equipment=SkazUI.ordinaryEquipmentFacts(info);
     if(equipment)return esc(equipment.category+' · '+equipment.primary);
     const parts=[info?.attunement===true?'Требует настройки':info?.attunement===false?'Без настройки':'Требование настройки не указано'];
-    if(info?.charges)parts.push('Заряды: '+Array.from({length:Math.min(item.quantity,3)},(_,i)=>(item.chargeCounts?.[i]==null?'укажи остаток':item.chargeCounts[i]+'/'+info.charges.max)).join(' · ')+(item.quantity>3?' · ещё '+(item.quantity-3):''));
+    if(info?.charges)parts.push('Заряды: '+SkazItemCharges.formatSummary(SkazItemCharges.summary(item)).inventory);
     return esc(parts.join(' · '));
   }
   function inventoryChargeAction(item){
     const info=item.entry.item||item.entry.artifact;
     if(!info?.charges)return '';
-    return Array.from({length:item.quantity},(_,i)=>item.chargeCounts?.[i]).some(n=>n==null)?'Указать заряды':'Заряды';
+    return SkazItemCharges.formatSummary(SkazItemCharges.summary(item)).action;
   }
   function inventoryCanRetainRows(before,after){
     return before.length===after.length&&after.every((item,index)=>
@@ -1491,7 +1491,7 @@ const SkazStorage = (() => {
           const title=position===0||inventoryGroup(shown[position-1].item)!==group
             ?`<h3 class="inventory-group">${group==='quick'?'Под рукой · расходники и заряды':inPage?'Снаряжение и прочее':'Остальные предметы'}</h3>`:'';
           if(inPage)return title+inventoryPageRow(item,index,name,chargeAction);
-          return title+SkazUI.entryRow({entry:item.entry,name:item.entry.name,badge:`× ${item.quantity}`,metadata:inventoryRowMetadata(item),description:item.entry.text,extra:`${charges?`<p class="small">Заряды: ${Array.from({length:Math.min(item.quantity,3)},(_,i)=>`№ ${i+1}: ${item.chargeCounts?.[i]==null?'укажи остаток':item.chargeCounts[i]+'/'+charges.max}`).join(' · ')}${item.quantity>3?' · ещё '+(item.quantity-3):''}.</p>`:''}`,actions:`${chargeAction?`<button data-inventory-charges="${index}" aria-label="${chargeAction}: ${name}">${chargeAction}</button>`:''}<button data-inventory-read="${index}" aria-label="Читать: ${name}">Читать</button><button data-inventory-remove="${index}" aria-label="Списать: ${name}">Списать</button>`});
+          return title+SkazUI.entryRow({entry:item.entry,name:item.entry.name,badge:`× ${item.quantity}`,metadata:inventoryRowMetadata(item),description:item.entry.text,extra:`${charges?`<p class="small">Заряды: ${esc(SkazItemCharges.formatSummary(SkazItemCharges.summary(item)).inventory)}.</p>`:''}`,actions:`${chargeAction?`<button data-inventory-charges="${index}" aria-label="${chargeAction}: ${name}">${chargeAction}</button>`:''}<button data-inventory-read="${index}" aria-label="Читать: ${name}">Читать</button><button data-inventory-remove="${index}" aria-label="Списать: ${name}">Списать</button>`});
         }).join('') || `<p role="status">${data.entries.length?'По этим условиям ничего не найдено. Сбрось фильтры или измени название.':'Пока пусто. Найди предмет в справочнике и добавь его в инвентарь.'}</p>`}</div>${matching.length>pageSize?pages('-bottom'):''}<p>Здесь только сохранённые предметы. Списание меняет только количество. Настройка, лечение и бонусы не применяются автоматически. Отменить можно последнюю операцию, пока не было других изменений игры.</p>`);
           if(typeof SkazCatalog!=='undefined')void SkazCatalog.offerSetup?.('inventory-catalog-setup')?.then(layoutChanged);
         }

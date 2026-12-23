@@ -13,6 +13,23 @@ const SkazItemCharges = (() => {
   if(!validMaximum(limit)||!Number.isSafeInteger(unit)||unit<0||unit>=item?.quantity)return null;
   return {value:item.chargeCounts?.[unit]??null,maximum:limit};
  }
+ function summary(item){
+  const values=Array.from({length:item.quantity},(_,index)=>item.chargeCounts?.[index]??null);
+  return {maximum:maximum(item.entry),unknown:values.includes(null),remaining:Math.max(0,values.length-3),
+   units:values.slice(0,3).map((value,index)=>({number:index+1,value}))};
+ }
+ function formatSummary({maximum,unknown,remaining,units}){
+  const multiple=units.length>1;
+  function line(missing,compact=false,full=false){
+   const parts=units.map(({number,value})=>{
+    const prefix=multiple?'№'+number+' ':'';
+    return prefix+(value===null?missing:value+(full&&!multiple?' из ':'/')+maximum);
+   });
+   return parts.join(' · ')+(remaining?(compact?' +':' · ещё ')+remaining:'');
+  }
+  return {action:unknown?'Указать заряды':'Заряды',inventory:line('укажи остаток'),
+   full:line('не указаны',false,true),compact:line('?',true)};
+ }
  function project(current,operation,amount,{restore=false}={}){
   if(!current||!validMaximum(current.maximum)||current.value!==null&&!validCount(current.value))return {error:'balance'};
   if(!validAmount(operation,amount))return {error:'amount'};
@@ -47,6 +64,6 @@ const SkazItemCharges = (() => {
   agreements.sort((a,b)=>a.unit-b.unit);
   return {counts,agreements};
  }
- return {technicalMaximum,validCount,maximum,validMaximum,validAmount,balance,project,validNote,validAgreement,agreementFor,adjust};
+ return {technicalMaximum,validCount,maximum,validMaximum,validAmount,balance,summary,formatSummary,project,validNote,validAgreement,agreementFor,adjust};
 })();
 if(typeof module!=='undefined')module.exports=SkazItemCharges;

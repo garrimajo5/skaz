@@ -219,6 +219,8 @@ try{
  await submit.tap();assert.ok((await ack).ok());await page.locator('#sync-status[data-state=ready]').waitFor();
  await goPlay();
  const before=await getWand();assert.deepEqual(before.chargeCounts,[2,3]);
+ const balances=action.locator('..').locator('.play-item-balance');
+ for(const size of ['full','short'])assert.ok((await balances.locator('.play-balance-'+size).textContent()).includes('№1 2/3 · №2 3/3'));
  await action.click();await unit.selectOption('1');await operation.selectOption('spend');await amount.fill('2');
  const writes=[];
  let release;
@@ -258,6 +260,7 @@ try{
  await frame(page);await frame(page);
  await page.screenshot({path:join(dir,'after-timer.png')});
  await check('expired second unit');
+ assert.ok((await edit.evaluate(el=>el.closest('.inventory-item').textContent)).includes('№1 2/3 · №2 1/3'));
  assert.deepEqual((await getWand()).chargeCounts,[2,1]);
  assert.equal(writes.length,3);
  assert.equal(writes[2].resource.unit,1);

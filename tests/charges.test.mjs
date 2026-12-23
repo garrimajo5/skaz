@@ -181,3 +181,13 @@ test('charge HTTP writes use existing local guards and v7 is downloadable',async
  const script=await fetch(base+'/item-charges.js');assert.equal(script.status,200);assert.match(await script.text(),/SkazItemCharges/);
  const exported=await fetch(base+'/api/export/active-v7');assert.equal(exported.status,200);assert.match(exported.headers.get('content-disposition'),/v7/);assert.deepEqual((await exported.json()).inventory[0].chargeCounts,[5,null]);
 });
+
+test('charge summary numbers units and includes missing balances outside the preview',()=>{
+ const item={entry:{artifact:{charges:{max:3}}},quantity:4,chargeCounts:[2,1,0]};
+ const summary=chargeRules.summary(item);
+ assert.deepEqual(summary,{maximum:3,unknown:true,remaining:1,units:[{number:1,value:2},{number:2,value:1},{number:3,value:0}]});
+ assert.deepEqual(chargeRules.formatSummary(summary),{action:'Указать заряды',
+  inventory:'№1 2/3 · №2 1/3 · №3 0/3 · ещё 1',full:'№1 2/3 · №2 1/3 · №3 0/3 · ещё 1',compact:'№1 2/3 · №2 1/3 · №3 0/3 +1'});
+ item.quantity=1;
+ assert.deepEqual(chargeRules.formatSummary(chargeRules.summary(item)),{action:'Заряды',inventory:'2/3',full:'2 из 3',compact:'2/3'});
+});
