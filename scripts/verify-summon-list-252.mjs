@@ -342,6 +342,11 @@ async function checkList(){
   await page.evaluate(()=>window.scrollTo(0,0));await frame(page);
   const long=await measure();
   assert(long.lines>0&&long.lines<=2);
+  if(width<=820){
+   const lines=await l('.play-hero-name strong').evaluate(el=>
+    el.getBoundingClientRect().height/parseFloat(getComputedStyle(el).lineHeight));
+   assert.ok(Math.abs(lines-2)<0.01,'two complete lines at '+width+': '+lines);
+  }
   assert.equal(long.overflow,false);
   await page.screenshot({path:join(dir,'long-'+width+'.png')});
   await tap(l('#play-actor-prev'));
