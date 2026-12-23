@@ -2671,12 +2671,16 @@ test('reading anchors prefer a visible editor, then a heading or the passage fil
   getComputedStyle=()=>({position:'static'});
   window.innerHeight=600;
   $('.bottomnav').getBoundingClientRect=()=>({top:535,height:65});
-  const block=(id,top,bottom,editor=false)=>({
-   id,getBoundingClientRect:()=>({top,bottom}),querySelector:selector=>selector==='textarea'?editor:id==='reading',contains:()=>false
-  });
+  const block=(id,top,bottom,editor=false)=>{
+   const input=editor&&{getBoundingClientRect:()=>({top,bottom})};
+   return {id,getBoundingClientRect:()=>({top,bottom}),querySelector:selector=>selector==='textarea'?input:id==='reading'};
+  };
+  const last=block('last',500,750,true);
+  const preferred=last.querySelector('textarea');
+  preferred.getBoundingClientRect=()=>({top:535,bottom:690});
   const choose=(...blocks)=>visibleBiographyAnchor({
    querySelector:()=>block('toolbar',0,100),querySelectorAll:()=>blocks
-  },null)?.id;
+  },preferred)?.id;
   const text=block('long',-400,550);
   const start=block('start',180,330);
   const partial=block('partial',-80,164);
@@ -2686,10 +2690,12 @@ test('reading anchors prefer a visible editor, then a heading or the passage fil
    choose(partial,start),
    choose(block('reading',-250,390),block('next',406,510)),
    choose(partial,start,editor),
+   choose(editor,last),
+   choose(last),
    choose(block('above',0,100,true),block('below',535,700))
   ]);
  })()`);
- assert.deepEqual(JSON.parse(result),['long','start','reading','editor',null]);
+ assert.deepEqual(JSON.parse(result),['long','start','reading','editor','editor',null,null]);
 });
 
 test('a remote biography change offers comparison before any replacement is armed',()=>{

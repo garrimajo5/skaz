@@ -136,8 +136,15 @@ function visibleBiographyAnchor(main,field){
   const rect=block.getBoundingClientRect();
   if(rect.bottom<=top||rect.top>=bottom)continue;
   const anchor={id:block.id,top:rect.top,height:rect.height};
-  if(field&&block.contains(field))return anchor;
-  if(!editor&&block.querySelector('textarea'))editor=anchor;
+  const input=block.querySelector('textarea');
+  if(input){
+   const bounds=input.getBoundingClientRect();
+   // A heading alone can peek out above the dock after a manual scroll.
+   if(bounds.bottom<=top||bounds.top>=bottom)continue;
+   if(input===field)return anchor;
+   editor??=anchor;
+   continue;
+  }
   // A long passage may occupy most of the screen even when the next
   // heading peeks out below it. Keep the passage, not that next heading.
   const reading=rect.bottom>=(top+bottom)/2&&block.querySelector('p.hero-biography-value');
