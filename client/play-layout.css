@@ -875,6 +875,9 @@ body[data-theme="polar"] .play-effects {
     text-transform: uppercase;
   }
   .sidebar nav button {
+    /* Match the session card while leaving the scrollbar in the outer gutter.
+       Keep the full label and journal count when text is enlarged. */
+    max-inline-size: max(20ch, calc(var(--workspace-nav-width) - 2 * var(--rail-gutter) - 1px));
     --rail-gap: 15px;
     column-gap: var(--rail-gap);
     padding-inline: 12px;

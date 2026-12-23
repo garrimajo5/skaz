@@ -23,12 +23,12 @@ const exported=source.exportActive(15);
 source.close();
 const origin='http://127.0.0.1:4337';
 const profiles=[
- {width:1512,height:982,theme:'polar',capture:['play','hero','hero-sticky','inventory','library','campaign']},
+ {width:1512,height:982,theme:'polar',capture:['play','hero','hero-sticky','inventory','spells','quests','journal','people','library','campaign']},
  {width:1180,height:820,theme:'coal',capture:['play','hero-sticky']},
  {width:820,height:1180,theme:'atlas',capture:['spells','hero-sticky']},
  {width:390,height:844,theme:'polar',capture:['play','health','hero-sticky']},
 ];
-const routes=['hero','spells','inventory','library','campaign'];
+const routes=['hero','spells','inventory','quests','journal','people','library','campaign'];
 const viewportSizes=profiles.map(({width,height})=>({width,height}));
 
 const ready=page=>page.locator('#sync-status[data-status=ready]').waitFor();
@@ -48,18 +48,24 @@ async function geometry(page) {
   };
   return {sidebar:rect('.sidebar'),heading:rect('.play-heading'),strip:rect('.play-actor-strip'),
     actor:rect('.play-hero-name'),health:rect('#workspace-health'),actions:rect('.play-actions'),
+    armor:rect('.play-armor-summary'),effects:rect('.play-effects'),wallet:rect('#workspace-wallet'),
     resources:rect('.play-resources'),economy:rect('.play-turn-card'),
     dock:rect('.bottomnav'),docWidth:document.documentElement.scrollWidth,
     layoutWidth:document.documentElement.clientWidth};
  });
- for(const key of ['sidebar','heading','strip','actor','health','actions','resources','economy','dock'])result[key]=round(result[key]);
+ for(const key of ['sidebar','heading','strip','actor','health','armor','effects','wallet','actions','resources','economy','dock'])result[key]=round(result[key]);
  return result;
 }
 
 async function selectedTab(page,route){
  const active=page.locator(':is(.sidebar nav,.bottomnav) button[aria-current="page"]:visible');
  assert.equal(await active.count(),1,route+' selected once');
- assert.equal(await active.getAttribute('data-page'),route);
+ if(route==='people'){
+  assert.equal(await page.locator('.campaign-sections button[data-target=people]').getAttribute('aria-current'),'page');
+  if(await page.locator('.sidebar nav [data-campaign-people-shortcut]').isVisible())
+   assert.ok(await active.evaluate(el=>el.hasAttribute('data-campaign-people-shortcut')));
+  else assert.equal(await active.getAttribute('data-page'),'campaign');
+ }else assert.equal(await active.getAttribute('data-page'),route);
  const icon=active.locator('[data-ui-icon] svg');
  assert.ok(await icon.isVisible(),route+' icon');
  assert.ok(await icon.evaluate(el=>{
@@ -74,8 +80,14 @@ async function screen(page, profile, route) {
  await frame(page);
  const info=await geometry(page);
  assert.ok(info.docWidth<=info.layoutWidth+1,JSON.stringify({profile,route,info}));
- assert.ok(info.strip && info.health && info.actor);
+ assert.ok(info.strip && info.health && info.actor && info.armor && info.effects && info.wallet,JSON.stringify({route,info}));
  await selectedTab(page,route);
+ if(profile.width===1512){
+  const button=await page.locator('.sidebar nav button[aria-current=page]').boundingBox();
+  const card=await page.locator('.workspace-session-card').boundingBox();
+  assert.ok(button&&card&&Math.abs(button.x-card.x)<=1&&Math.abs(button.width-card.width)<=1,
+   JSON.stringify({route,button,card}));
+ }
  const name=await page.locator('.play-hero-name strong').first().textContent();
  assert.equal(name,'Тестовый странник');
  const health=await page.locator('#workspace-health').getAttribute('aria-label');
@@ -587,20 +599,44 @@ async function run(browser,profile) {
   const views=[await screen(page,profile,'play')];
   if(profile.width===1512&&!chromiumPath){
    const wide=views[0];
-   // Figma 288:3: the final border pixel is 209, the first content pixel is 210.
-   assert.ok(Math.abs(wide.sidebar.width-210)<=1&&Math.abs(wide.actions.x-264)<=2,JSON.stringify({wide}));
+   // Figma 288:3 starts content at 210. Native scrollbars reduce the space
+   // available for the proportional sidebar and gutter, not the fixed rail.
+   const basis=process.env.SKAZ_QA_NATIVE_SCROLLBARS==='1'?wide.layoutWidth:1512;
+   assert.ok(basis>=1492&&basis<=1512,JSON.stringify({wide}));
+   const scale=basis/1512;
+   assert.ok(Math.abs(wide.sidebar.width-210*scale)<=1&&Math.abs(wide.actions.x-264*scale)<=2,JSON.stringify({wide}));
   }
   let characterToolbar;
   for(const route of routes){
-   await go(page,route);
-   await page.waitForURL(new RegExp('#'+route+'$'));
+   if(route==='people'){
+    const shortcut=page.locator('.sidebar nav [data-campaign-people-shortcut]');
+    if(await shortcut.isVisible())await shortcut.click();
+    else{
+     await go(page,'campaign');
+     await page.locator('.campaign-sections button[data-target=people]').click();
+    }
+    const heading=page.locator('#campaign-section-heading:focus');
+    await heading.waitFor();
+    await frame(page);
+    const visible=await page.locator('#campaign-people-toolbar').evaluate(el=>{
+     const r=el.getBoundingClientRect();
+     const nav=document.querySelector('.bottomnav');
+     const bottom=nav?.getClientRects().length?nav.getBoundingClientRect().top:innerHeight;
+     return r.top>=0&&r.bottom<=bottom+1;
+    });
+    assert.ok(visible,'People heading and add button above navigation');
+   }else{
+    await go(page,route);
+    await page.waitForURL(new RegExp('#'+route+'$'));
+   }
    if(route==='spells')await page.getByRole('region',{name:'Результаты книги заклинаний'}).waitFor();
    if(route==='inventory')await page.locator('#inventory-page').waitFor();
    if(route==='library')await page.locator('#catalog-search').waitFor();
    if(route==='campaign')await page.locator('.campaign-sections').waitFor();
    const view=await screen(page,profile,route);
-   assert.deepEqual(view.strip,views[0].strip,'Shared actor band moved on '+route);
-   assert.deepEqual(view.health,views[0].health,'Health control moved on '+route);
+   for(const key of ['strip','actor','health','armor','effects','wallet']){
+    assert.deepEqual(view[key],views[0][key],key+' moved on '+route);
+   }
    assert.equal(view.resources,null,'Resource panel belongs to Quick Access');
    views.push(view);
    if(route==='hero'){
@@ -653,7 +689,7 @@ async function run(browser,profile) {
     assert.ok(info.docWidth<=info.layoutWidth+1);
     await selectedTab(page,'play');
     if(viewport.width===profile.width){
-     for(const key of ['sidebar','strip','health','economy','actions']){
+     for(const key of ['sidebar','strip','actor','health','armor','effects','wallet','economy','actions']){
       assert.equal(info[key].x,wide[key].x,key+' shifted after rotation');
       assert.equal(info[key].width,wide[key].width,key+' resized after rotation');
      }
