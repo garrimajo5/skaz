@@ -1288,6 +1288,10 @@ function restoreQuickResourceFocus(quick,position,preserveScroll=false){
   if(ending&&target?.id==='workspace-health')revealBelowFixedCrest(target);
  }
 }
+function preparationFocusTarget(destination){
+ if(destination==='inventory')return $('#inventory-add-item:enabled')||$('#inventory-catalog');
+ return $$('#main .workspace-actions button:not(:disabled)').find(button=>button.getClientRects().length);
+}
 function focusPrivateRouteHeading(){
  const heading=$('#main h1')||$('#main');
  if(!heading)return null;
@@ -1597,7 +1601,7 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDest
  if(focusDestination){
   const routeHeading=focusDestination==='private-route'||focusDestination==='heading';
   const target=routeHeading?focusPrivateRouteHeading():focusDestination==='inventory-wallet'?document.getElementById('inventory-wallet'):focusDestination==='preparation'
-   ? $$('#main .workspace-actions button:not(:disabled)').find(button=>button.getClientRects().length)
+   ? preparationFocusTarget(p)
    : castingEntryTarget();
   if(!routeHeading)(target||$('#main')).focus({preventScroll:true});
   if(target){
@@ -2163,7 +2167,7 @@ function revealAboveWorkspaceDock(target,stickyBottom=0){
 }
 const inventoryReadSelector='#inventory-page [data-inventory-read]';
 const inventoryAmountSelector='#inventory-page :is([data-inventory-charges],[data-inventory-delta],.inventory-search button)';
-const headerControlSelector='#workspace-hero-link, #workspace-health, #workspace-wallet, #inventory-wallet, #book-add-spell';
+const headerControlSelector='#workspace-hero-link, #workspace-health, #workspace-wallet, #inventory-wallet, #inventory-add-item, #inventory-catalog, #book-add-spell';
 const magicTrackerSelector='#magic-slot-balances .resource-dots :is(button, .tracker-empty)';
 function revealWorkspaceResource(target){
  if(page==='play'&&target?.id==='play-summon-stat-block')return revealReadingFocus(target);

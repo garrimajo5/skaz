@@ -1720,6 +1720,17 @@ test('profile and inventory render the same escaped hero and single health butto
  }
 });
 
+test('preparing consumables targets Add or the reference when adding is unavailable',()=>{
+ const h=harness();
+ h.run(`
+  const prepareControls={'#inventory-add-item:enabled':{id:'add'},'#inventory-catalog':{id:'catalog'}};
+  document.querySelector=selector=>prepareControls[selector]??null;
+ `);
+ assert.equal(h.run("preparationFocusTarget('inventory').id"),'add');
+ h.run("delete prepareControls['#inventory-add-item:enabled']");
+ assert.equal(h.run("preparationFocusTarget('inventory').id"),'catalog');
+});
+
 test('the Inventory reference command stays in the workspace above the asynchronous list',()=>{
  const h=harness();
  const html=h.run('inventoryPage()');
