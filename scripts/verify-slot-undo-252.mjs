@@ -7,9 +7,10 @@ import {createApp} from '../server/app.mjs';
 
 const [pkg,mode,...extra]=process.argv.slice(2);
 const historyMode=['--history','--history-large'].includes(mode);
-const lose=mode==='--nav-loss'||mode==='--nav-loss-large';
-const navOnly=lose||mode==='--nav'||mode==='--nav-large';
-if(!pkg||extra.length||mode&&!navOnly&&!historyMode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-slot-undo-252.mjs PLAYWRIGHT_PACKAGE [--history|--history-large|--large-type|--nav|--nav-large|--nav-loss|--nav-loss-large]');
+const switchLoss=['--switch-loss','--switch-loss-large'].includes(mode);
+const navOnly=['--nav','--nav-large','--nav-loss','--nav-loss-large'].includes(mode);
+const lose=switchLoss||mode==='--nav-loss'||mode==='--nav-loss-large';
+if(!pkg||extra.length||mode&&!switchLoss&&!navOnly&&!historyMode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-slot-undo-252.mjs PLAYWRIGHT_PACKAGE [--history|--history-large|--large-type|--nav|--nav-large|--nav-loss|--nav-loss-large]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const change=origin+'/api/resources/change';
@@ -94,6 +95,18 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
  let release;
  try{
   await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+  // Register before navigation so older Chromium also intercepts the first POST.
+  const ids=[];
+  // Drop the reply after fetch. Closing a reused socket before headers can
+  // cause a transparent browser retry without notifying the application.
+  if(lose)await page.context().route(change,async request=>{
+   const reply=await request.fetch();
+   await reply.dispose();
+   if(!page.isClosed())await request.abort('failed');
+  },{times:1});
+  if(navOnly||switchLoss)page.context().on('request',req=>{
+   if(req.url()===change)ids.push(req.postDataJSON().mutationId);
+  });
   await page.goto(origin+'/#'+route);
   await ready(page);
   const group=slot(page,route);
@@ -105,17 +118,6 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   if(rotation&&(numeric||switchRoute))await button.evaluate(b=>b.scrollIntoView({block:'center',inline:'center'}));
   await frame(page);
   assert.ok(await button.evaluate(hit),'initial focus');
-  const ids=[];
-  // Drop the reply after fetch. Closing a reused socket before headers can
-  // cause a transparent browser retry without notifying the application.
-  if(lose)await page.route(change,async request=>{
-   const reply=await request.fetch();
-   await reply.dispose();
-   if(!page.isClosed())await request.abort('failed');
-  },{times:1});
-  if(navOnly)page.on('request',req=>{
-   if(req.url()===change)ids.push(req.postDataJSON().mutationId);
-  });
   const gate=new Promise(done=>{release=done});
   // Hold the response at the fixture so the test sees an accepted spend
   // before rotation, independently of browser request interception.
@@ -170,9 +172,22 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
    await frame(page);
    assert.ok(await focused.evaluate(el=>el.matches(':focus-visible')&&el.getBoundingClientRect().top>innerHeight));
   }
+  if(switchLoss)assert.equal(ids.length,1,'expected one intercepted spend before releasing its response');
   release();
+  if(switchLoss){
+   await page.locator('#sync-status[data-state=problem]').waitFor();
+   await frame(page);
+   assert.equal(await page.locator('body').getAttribute('data-page'),next);
+   assert.ok(await focused.evaluate(hit),'destination lost focus with the response');
+   assert.equal(store.read().revision,before.revision+1);
+   await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+  }
   await ready(page);
   await frame(page);
+  if(switchLoss){
+   assert.deepEqual(ids,[ids[0],ids[0]]);
+   assert.equal(store.read().revision,before.revision+1);
+  }
   if(switchRoute&&numeric){
    const replacement=slot(page,next).locator(empty?'.tracker-empty':'button').first();
    if(scrollAway){
@@ -231,12 +246,22 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
    const plus=await group.locator('button').last().boundingBox();
    assert.ok(plus.x+plus.width<=box.x||plus.y+plus.height<=box.y||box.y+box.height<=plus.y);
   }
+  if(switchLoss){
+   assert.equal(ids.length,3);
+   assert.ok(ids[0]&&ids[2]&&ids[2]!==ids[0]);
+   await page.reload();
+   await ready(page);
+   assert.equal(await page.locator('body').getAttribute('data-page'),next);
+   const restored=slot(page,next);
+   await restored.waitFor();
+   assert.equal(await restored.locator('button[data-counter-delta="-1"]').count(),counter.current);
+  }
   const end=store.read();
   assert.equal(end.revision,before.revision+2);
   assert.deepEqual(end.context,before.context);
   assert.deepEqual(end.characterSheet.counters,before.characterSheet.counters);
   console.log(width,height,theme,route,counter.current+'/'+counter.max,rotation??(empty?'manual 1/0':switchRoute?'switch':menuOpen?'menu':'keyboard'),'OK');
- }finally{release?.();if(lose)await page.unrouteAll({behavior:'wait'});await page.close()}
+ }finally{release?.();if(lose)await page.context().unrouteAll({behavior:'wait'});await page.close()}
 }
 
 // Lose the reply after the server accepted the spend. Undo belongs to the
@@ -455,6 +480,12 @@ async function suite(){
  }
  const profiles=[[320,568,'polar'],[820,1180,'atlas'],[1180,820,'coal'],[1512,982,'polar']];
  setSlot(3,4);
+ if(switchLoss){
+  for(const profile of [...profiles,[390,844,'atlas'],[568,320,'coal']]){
+   for(const route of ['spells','play'])await check(profile,route,{switchRoute:true,rotation:'direct'});
+  }
+  return;
+ }
  if(navOnly){
   for(const profile of [...profiles,[390,844,'atlas'],[844,390,'coal']]){
    for(const route of ['spells','play'])for(const rotation of [null,'rotate'])await check(profile,route,{rotation});
