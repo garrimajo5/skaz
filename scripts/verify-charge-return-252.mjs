@@ -13,7 +13,10 @@ const extraItems=['adamantine-armor','amulet-of-health','animated-shield','armor
  'belt-of-frost-giant-strength'].map(id=>'srd51:2014:item:'+id);
 const fixture=createQuickAccessFixture({chargedItem:true,extraItems});
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
-const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
+const browser=await chromium.launch({
+ ...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),
+ ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]
+});
 try{
  await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
  mkdirSync(dir,{recursive:true});
@@ -240,6 +243,83 @@ try{
  await page.reload();await edit.waitFor();
  assert.deepEqual((await getWand()).chargeCounts,[2,3]);
  console.log('two units + immediate undo preserved');
+
+ // A single row can represent two wands. Expiry must not spend from the other unit.
+ await page.setViewportSize({width:320,height:700});
+ await edit.click();await unit.selectOption('1');await operation.selectOption('spend');await amount.fill('2');
+ const saved=page.waitForResponse(origin+'/api/resources/change');
+ await submit.tap();assert.ok((await saved).ok());await page.locator('#sync-status[data-state=ready]').waitFor();
+ await check('spend second unit');
+ await page.keyboard.press('Tab');await frame(page);
+ assert.ok(await focused(undo));
+ await page.setViewportSize({width:700,height:240});await frame(page);await frame(page);
+ assert.ok(await focused(undo));
+ await undo.waitFor({state:'hidden',timeout:16000});
+ await frame(page);await frame(page);
+ await page.screenshot({path:join(dir,'after-timer.png')});
+ await check('expired second unit');
+ assert.deepEqual((await getWand()).chargeCounts,[2,1]);
+ assert.equal(writes.length,3);
+ assert.equal(writes[2].resource.unit,1);
+ await page.keyboard.press('Enter');await unit.waitFor();
+ await unit.focus();await frame(page);
+ await page.screenshot({path:join(dir,'reopen.png')});
+ assert.equal(await unit.inputValue(),'1','reopen the second wand after expiry');
+ assert.equal(await amount.inputValue(),'1');
+ await unit.selectOption('0');await amount.fill('3');
+ await page.keyboard.press('Escape');await check('cancel unsaved change of unit');
+ await page.keyboard.press('Enter');await unit.waitFor();
+ assert.equal(await unit.inputValue(),'1','cancelled draft must not change the selection');
+ assert.equal(await amount.inputValue(),'1');
+ await page.keyboard.press('Escape');
+ await page.reload();await edit.waitFor();
+ assert.deepEqual((await getWand()).chargeCounts,[2,1]);
+ await edit.click();await unit.waitFor();
+ assert.equal(await unit.inputValue(),'0','a new page has no previous selection');
+ await unit.selectOption('1');await operation.selectOption('recover');await amount.fill('1');
+ const recovered=page.waitForResponse(origin+'/api/resources/change');
+ await submit.tap();assert.ok((await recovered).ok());await page.locator('#sync-status[data-state=ready]').waitFor();
+ await check('recover second unit');
+ await page.keyboard.press('Enter');await unit.waitFor();
+ assert.equal(await unit.inputValue(),'1');
+ assert.equal(await amount.inputValue(),'2');
+ await page.keyboard.press('Escape');
+ const increment=page.waitForResponse(origin+'/api/inventory');
+ await more.click();assert.ok((await increment).ok());await page.locator('#sync-status[data-state=ready]').waitFor();
+ await edit.click();await unit.waitFor();
+ assert.equal(await unit.inputValue(),'0','quantity change clears saved position');
+ assert.deepEqual((await getWand()).chargeCounts,[2,2,null]);
+ for(const [index,op,value,expected] of [
+  ['2','set','0',[2,2,0]],['2','unknown','',[2,2,null]],['0','set','3',[3,2,null]]
+ ]){
+  await unit.selectOption(index);await operation.selectOption(op);
+  if(op==='set')await amount.fill(value);
+  const updated=page.waitForResponse(origin+'/api/inventory/charges');
+  await submit.tap();assert.ok((await updated).ok());await page.locator('#sync-status[data-state=ready]').waitFor();
+  await edit.click();await unit.waitFor();
+  assert.equal(await unit.inputValue(),index,'reopen after '+op);
+  assert.equal(await amount.inputValue(),value,'balance after '+op);
+  assert.deepEqual((await getWand()).chargeCounts,expected);
+ }
+ console.log('second unit expiry, cancellation, reset, zero and unknown OK');
+ await page.keyboard.press('Escape');await check('manual balance');
+ // A tap on the visible part must not be displaced by keyboard-only scrolling.
+ const point=await edit.evaluate(el=>{
+  const nav=document.querySelector('.bottomnav').getBoundingClientRect();
+  const r=el.getBoundingClientRect();
+  scrollBy({top:Math.floor(r.bottom-nav.top-10),behavior:'instant'});
+  const rect=el.getBoundingClientRect();
+  const x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+  if(rect.bottom<=nav.top||!el.contains(document.elementFromPoint(x,y)))throw Error('partially visible edit button required');
+  return {x,y};
+ });
+ await frame(page);
+ await page.touchscreen.tap(point.x,point.y);
+ await unit.waitFor();
+ assert.equal(await unit.inputValue(),'0');
+ await page.keyboard.press('Escape');await check('touch cancel');
+ assert.deepEqual((await getWand()).chargeCounts,[3,2,null]);
+ console.log('partial button touch and Escape OK');
 }finally{
  await browser.close();
  if(fixture.server.listening)await fixture.stop();

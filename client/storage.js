@@ -1269,6 +1269,8 @@ const SkazStorage = (() => {
   }
   let inventorySerial=0,mountedInventory=null;
   const pendingChargeReturns=new WeakMap();
+  // Unit numbers are positions within one stack, not persistent item IDs.
+  const chargeSelections=new WeakMap();
   function inventoryItemControl(root,catalogId,control){
     if(!root||root!==mountedInventory?.root)return null;
     const index=mountedInventory.entries.findIndex(entry=>entry.catalogId===catalogId);
@@ -1356,6 +1358,7 @@ const SkazStorage = (() => {
     if(amount.textContent!==quantity)amount.textContent=quantity;
     const charges=row.querySelector('[data-inventory-charges]');
     if(charges){
+      if(chargeSelections.get(charges)?.quantity!==item.quantity)chargeSelections.delete(charges);
       const label=inventoryChargeAction(item);
       if(charges.textContent!==label){charges.textContent=label;charges.setAttribute('aria-label',label+': '+item.entry.name.ru);}
     }
@@ -1551,7 +1554,7 @@ const SkazStorage = (() => {
           $(prev).onclick=()=>turnPage(false);
           $(next).onclick=()=>turnPage(true);
         }
-        $$('[data-inventory-charges]').forEach(button=>button.onclick=()=>{if(current())editCharges(data.entries[Number(button.dataset.inventoryCharges)]);});
+        $$('[data-inventory-charges]').forEach(button=>button.onclick=()=>{if(current())editCharges(data.entries[Number(button.dataset.inventoryCharges)],{focusReturn:button});});
         $$('[data-inventory-read]').forEach(button=>button.onclick=()=>{
           if(!current())return;
           const item=data.entries[Number(button.dataset.inventoryRead)];
@@ -1702,6 +1705,16 @@ const SkazStorage = (() => {
       if(key===snapshotKey())returnToItem();else inventory();
     };
     const amountInput=$('#charges-amount'),unitInput=$('#charges-unit'),operationInput=$('#charges-operation');
+    const rowControl=()=>inventoryItemControl(document.getElementById('inventory-page'),item.catalogId,'charges');
+    const rememberUnit=unit=>{
+      if(counts.length<2||!sameRoute()||openedContext!==contextKey())return;
+      const control=rowControl();
+      if(control)chargeSelections.set(control,{context:openedContext,quantity:item.quantity,unit});
+    };
+    const selected=chargeSelections.get(rowControl());
+    if(selected&&selected.context===openedContext&&selected.quantity===item.quantity&&selected.unit<counts.length){
+      unitInput.value=String(selected.unit);
+    }
     const warningBox=$('#charges-warning'),agreementFields=$('#charges-agreement-fields'),agreement=$('#charges-agreed'),note=$('#charges-agreement-note'),noteLabel=$('#charges-agreement-note-label');
     let warningKey='';
     function value(){
@@ -1769,11 +1782,13 @@ const SkazStorage = (() => {
             return root.querySelector('#inventory-reset');
           };
           if(!resourceAction(resource,delta,label,true,undefined,{chargeControl,oldAgreement}))return;
+          rememberUnit(unit);
           closeModal();
           await restoreInventory();
           return;
         }
         await campaignCommand('inventory-charges',{characterId,catalogId:item.catalogId,unit,chargeAction,amount,...(agreementNote===undefined?{}:{agreement:agreementNote})});
+        rememberUnit(unit);
         await restoreInventory();
       }catch(error){toast(error.message,undefined,{error:true,persistent:true});}
     };
