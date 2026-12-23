@@ -3067,6 +3067,7 @@ $('#skip-to-content').addEventListener('click',()=>{
 });
 document.addEventListener('toggle',event=>{
  const menu=event.target;
+ if(menu.id==='session-menu')syncSessionMenuViewport();
  if(page==='spells'&&menu.matches?.('.book-filters[open]')){
   const summary=menu.querySelector('summary');
   if(summary&&document.activeElement===summary)revealReadingFocus(summary);
@@ -3611,12 +3612,16 @@ function syncPlayReadingOrder(){
   if(remembered?.target===focus&&workspaceResizeFocus?.target===focus)workspaceResizeFocus.view=remembered.view;
  }
 }
+function syncSessionMenuViewport(){
+ SkazUI.updateSessionMenuViewport($('#session-menu'),window.visualViewport,window.innerHeight);
+ if((window.visualViewport?.scale??1)===1)SkazStorage.revealMenuFocus();
+}
 function revealWorkspaceAfterResize(){
  syncPlayReadingOrder();
  if(page==='campaign')syncWorkspaceNavigation();
  restoreWorkspaceResizeFocus();
  if(page==='hero'&&!$('#dialog')?.open)revealHeroSectionButton(document.activeElement);
- if((window.visualViewport?.scale??1)===1)SkazStorage.revealMenuFocus();
+ syncSessionMenuViewport();
  if(page==='play')SkazPlay.revealSpellScopeAfterResize($('#main'));
  revealDeferredCrest();
  if(page==='play'&&!$('#dialog')?.open){
@@ -3640,6 +3645,7 @@ function revealWorkspaceAfterResize(){
 window.addEventListener('resize',revealWorkspaceAfterResize);
 window.visualViewport?.addEventListener('resize',revealWorkspaceAfterResize);
 window.visualViewport?.addEventListener('scroll',revealCatalogSearch);
+window.visualViewport?.addEventListener('scroll',syncSessionMenuViewport);
 window.addEventListener('scroll',rememberHeroFocusView,{passive:true});
 
 if(typeof ResizeObserver!=='undefined'){
