@@ -4,8 +4,9 @@ import {resolve} from 'node:path';
 import {createFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
 
-const [playwright,executable,...extra]=process.argv.slice(2);
-if(!playwright||extra.length)throw Error('Usage: node scripts/verify-biography-reply-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON [CHROMIUM_EXECUTABLE]');
+const reload=process.argv[2]==='--reload';
+const [playwright,executable,...extra]=process.argv.slice(reload?3:2);
+if(!playwright||extra.length)throw Error('Usage: node scripts/verify-biography-reply-252.mjs [--reload] ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON [CHROMIUM_EXECUTABLE]');
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const origin='http://127.0.0.1:4337';
 const endpoint=origin+'/api/character-biography';
@@ -15,6 +16,67 @@ const profiles=[
  [820,1180,'atlas','edit-hero-health','resource-hp'],
  [320,568,'coal','edit-profile','profile-name'],
 ];
+
+// Reload between a failed overwrite and its retry. Cover delivery lost in
+// either direction, including a newer server edit and an interrupted read.
+async function checkReload(page,other,store,send){
+ const width=page.viewportSize().width;
+ const delivered=width===820||width===1512;
+ const concurrent=width===320||width===820;
+ const revision=store.read().revision;
+ const attempts=[];
+ let receipt;
+ const interrupt=async route=>{
+  attempts.push(route.request().postData());
+  if(attempts.length>1)return route.continue();
+  if(delivered)receipt=(await route.fetch()).status();
+  await route.abort('failed');
+ };
+ const status=value=>page.locator('#sync-status[data-status="'+value+'"]').waitFor();
+ const menu=()=>page.locator('#session-menu-trigger').click();
+ await page.route(endpoint,interrupt);
+ try{
+  await Promise.all([page.waitForEvent('requestfailed',r=>r.url()===endpoint),
+   page.locator('#hero-bio-overwrite-goals').click()]);
+  await status('pending');
+  assert.equal(receipt,delivered?200:undefined);
+  await page.reload();await status('pending');
+  assert.equal(attempts.length,1);
+  assert.equal(store.read().revision,revision+Number(delivered));
+  assert.equal(await page.locator('#sync-status-caption').textContent(),'Нет подтверждения · 1');
+  const later='Найти порт после шторма';
+  if(concurrent){
+   await other.reload();await other.locator('#sync-status[data-state=ready]').waitFor();
+   await other.locator('#hero-bio-edit-goals').click();
+   await other.locator('#hero-bio-input-goals').fill(later);
+   await send(other,'save',200);
+  }
+  await menu();
+  assert.match(await page.locator('#session-menu-state').innerText(),/«Цели»/);
+  const [retry]=await Promise.all([page.waitForResponse(endpoint),page.locator('#sync-retry').click()]);
+  const conflict=concurrent&&!delivered;
+  assert.equal(retry.status(),conflict?409:200);
+  await status(conflict?'conflict':'ready');
+  assert.ok(JSON.parse(attempts[0]).mutationId);
+  assert.deepEqual(attempts,[attempts[0],attempts[0]]);
+  await page.keyboard.press('Escape');
+  if(conflict){
+   for(const fail of [true,false]){
+    await menu();await page.locator('#sync-current').click();
+    if(fail)await page.route(origin+'/api/workspace',route=>route.abort('failed'),{times:1});
+    await page.locator('#discard-draft').click();
+    await status(fail?'error':'ready');
+    await page.reload();await status(fail?'pending':'ready');
+    assert.equal(await page.locator('#sync-draft').count(),Number(fail));
+   }
+  }
+  assert.equal(store.read().revision,revision+Number(concurrent)+Number(!conflict));
+  const expected=concurrent?later:JSON.parse(attempts[0]).value;
+  assert.equal(store.read().characterBiography.goals,expected);
+  assert.equal(await page.locator('#hero-block-goals .hero-biography-value').textContent(),expected);
+  console.log(width,'reload',{delivered,concurrent,conflict},'OK');
+ }finally{await page.unroute(endpoint,interrupt);}
+}
 
 // A newer version can arrive even after the first explicit comparison.
 async function checkConcurrentDraft(page,store,accept){
@@ -106,11 +168,12 @@ async function checkConcurrentDraft(page,store,accept){
    assert.deepEqual(await position(),original);
    assert.equal(store.read().revision,start.revision+i+1);
    assert.equal(store.read().characterBiography.goals,value);
-   if(rotate&&!i){
+   if(rotate&&!i&&!reload){
     await checkReadingRotation(page,store,'#hero-block-goals blockquote');
     assert.deepEqual((await position()).slice(0,4),original.slice(0,4));
    }
   }
+  if(reload)return await checkReload(page,other,store,send);
   if(accept&&rotate){
    // The server commits the replacement but the browser loses its receipt.
    const attempts=[];
@@ -458,6 +521,12 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   context.on('weberror',error=>errors.push(error.error().message));
   await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),theme);
   await page.goto(origin+'/#hero');
+  if(reload){
+   await page.locator('#sync-status[data-state=ready]').waitFor();
+   await checkConcurrentDraft(page,store,false);
+   assert.deepEqual(errors,[]);
+   return;
+  }
   const field=page.locator('#hero-bio-input-goals');
   const edit=page.locator('#hero-bio-edit-goals');
   const save=page.locator('#hero-bio-save-goals');

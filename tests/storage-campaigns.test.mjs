@@ -40,7 +40,7 @@ function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, wi
   get('inventory-page').querySelectorAll=selector=>selector==='[data-inventory-group]'
     ?['all','quick','other'].map(group=>Object.assign(get(`[data-inventory-group="${group}"]`),{dataset:{inventoryGroup:group}}))
     :[];
-  const context = vm.createContext({ SkazIcons:{markup:kind=>kind}, location: { protocol: 'http:' }, localStorage, sessionStorage, fetch, navigator, SkazAccount,
+  const context = vm.createContext({ SkazCharacterBiography:createRequire(import.meta.url)('../client/character-biography.js'), SkazIcons:{markup:kind=>kind}, location: { protocol: 'http:' }, localStorage, sessionStorage, fetch, navigator, SkazAccount,
     crypto: { randomUUID }, AbortSignal, structuredClone, URL, Blob, setTimeout,
     revealWorkspaceDialogControl() {},
     state: { ...structuredClone(seed), theme: 'polar' }, initial: { ...structuredClone(seed), theme: 'polar' },
@@ -66,6 +66,88 @@ function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, wi
 const tick = () => new Promise(resolve => setImmediate(resolve));
 const payload = (revision, campaignId = 'first') => ({ schemaVersion: 1, revision, state: seed, context: { campaignId, characterId: campaignId + '-hero', sessionId: campaignId + '-session' } });
 const response = data => ({ ok: true, json: async () => data });
+test('a loaded game distinguishes a pending receipt from a failed connection without exposing draft text',async()=>{
+ const local=memory(),session=memory(),id=randomUUID(),key='skaz-pending-v1:'+id;
+ session.setItem('skaz-tab-id',id);
+ const draft={operation:'character-biography',characterId:'first-hero',field:'goals',
+  mutationId:randomUUID(),value:'Тайный текст',expectedRevision:0};
+ for(const change of [{},{field:'<secret>'},{field:'constructor'},{characterId:'other'}]){
+  local.setItem(key,JSON.stringify({...draft,...change}));
+  let attempts=0;
+  const h=harness(local,session,async(url,options)=>{
+   if(options.method&&++attempts===1)return {ok:false,status:503,json:async()=>({})};
+   if(options.method)throw new Error('offline');
+   return response(payload(1));
+  });
+  await h.api.boot();h.api.paint();
+  assert.equal(h.get('sync-status-caption').textContent,'Нет подтверждения · 1');
+  const menu=h.get('session-menu-content').innerHTML;
+  assert.equal(menu.includes('«Цели»'),Object.keys(change).length===0);
+  assert.doesNotMatch(menu,/Тайный текст|secret|constructor/);
+  assert.equal(h.api.editable(),false);
+  await h.click('sync-retry');h.api.paint();
+  assert.equal(h.get('sync-status-caption').textContent,'Нет подтверждения · 1');
+  await h.click('sync-retry');h.api.paint();
+  assert.match(h.get('sync-status-caption').textContent,/Без сети/);
+ }
+});
+
+test('a malformed cached primitive cannot break the status update on HTTP error',async()=>{
+ const local=memory(),session=memory(),id=randomUUID(),key='skaz-pending-v1:'+id;
+ session.setItem('skaz-tab-id',id);
+ local.setItem(key,JSON.stringify('draft'));
+ const h=harness(local,session,async(url,options)=>options.method?
+  {ok:false,status:503,json:async()=>({})}:response(payload(1)));
+ await h.api.boot();
+ await h.click('sync-retry');
+ assert.equal(h.get('sync-status').dataset.status,'pending');
+ assert.equal(local.getItem(key),JSON.stringify('draft'));
+});
+
+test('loading current data keeps the original pending command until a valid response arrives',async()=>{
+ for(const failure of ['offline','denied','schema','stats','revision','missing','context','session','array']){
+  const local=memory(),session=memory(),id=randomUUID(),key='skaz-pending-v1:'+id;
+  session.setItem('skaz-tab-id',id);
+  const original=JSON.stringify({operation:'character-biography',characterId:'first-hero',field:'backstory',
+   value:'У маяка',mutationId:randomUUID(),expectedRevision:0});
+  local.setItem(key,original);
+  const delayed=Promise.withResolvers();
+  let reads=0;
+  const h=harness(local,session,async(url,options)=>{
+   assert.equal(options.method,undefined);
+   reads++;
+   if(reads!==2)return response(payload(reads));
+   await delayed.promise;
+   if(failure==='offline')throw new Error('offline');
+   if(failure==='denied')return {ok:false,status:403,json:async()=>({})};
+   if(failure==='stats')return response({...payload(2),characterStats:{}});
+   if(failure==='revision')return response({...payload(2),revision:-1});
+   if(failure==='missing')return response({...payload(2),revision:undefined});
+   if(failure==='context')return response({...payload(2),context:null});
+   if(failure==='session')return response({...payload(2),context:{...payload(2).context,sessionId:''}});
+   if(failure==='array')return response({...payload(2),state:[]});
+   return response({schemaVersion:7});
+  });
+  await h.api.boot();
+  await h.click('sync-current');
+  const confirm=h.get('#discard-draft').onclick;
+  const loading=Promise.all([confirm(),confirm()]);
+  await tick();
+  assert.equal(reads,2);
+  assert.equal(local.getItem(key),original,failure);
+  delayed.resolve();
+  await loading;
+  assert.equal(local.getItem(key),original,failure);
+  assert.equal(h.api.editable(),false);
+  assert.equal(h.api.pendingCount(),1);
+  await h.click('sync-current');
+  await h.get('#discard-draft').onclick();
+  assert.equal(reads,3);
+  assert.equal(local.getItem(key),null);
+  assert.equal(h.api.pendingCount(),0);
+ }
+});
+
 test('book confirmation follows changes of the crest without repositioning unrelated notices',async()=>{
  const h=harness(memory(),memory(),()=>response(payload(0)));
  await h.api.boot();

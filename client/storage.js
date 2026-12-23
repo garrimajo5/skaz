@@ -149,6 +149,9 @@ const SkazStorage = (() => {
   const historyAvailable = () => !demo && loaded && status !== 'loading' && status !== 'denied' &&
     (permissions ? permissions.history : !individual());
   let pending = null;
+  // A successful workspace read confirms connectivity, not a queued write.
+  // Keep this distinction out of the persisted command and its retry body.
+  const restoredCommands=new WeakSet();
   let inventoryCache=null,inventoryReadSerial=0;
   const inventoryReadAccess=new Map();
   let resourceQueue=null,resourceFailure='',resourceSending=false,resourceGeneration=0;
@@ -307,6 +310,7 @@ const SkazStorage = (() => {
     badgeSavingSince=null;
     if(['conflict','resource-conflict','denied'].includes(status))return {text:status==='denied'?'Нет доступа':'Нужен выбор · '+(number==='0'?'1':number),kind:'conflict',icon:'warning'};
     if(status==='resource-pending')return {text:'Ждём ответа · '+number,kind:'pending',icon:'offline'};
+    if(status==='pending'&&restoredCommands.has(pending))return {text:'Нет подтверждения · '+number,kind:'pending',icon:'warning'};
     if(['error','pending'].includes(status))return {text:'Без сети · ждут '+number,kind:'pending',icon:'offline'};
     if(status==='ready'&&message===remoteCheckWarning)return {text:'Сбой проверки связи',kind:'pending',icon:'offline'};
     if(status==='stale')return {text:'Есть обновления',kind:'pending',icon:'refresh'};
@@ -355,6 +359,10 @@ const SkazStorage = (() => {
       conflict: 'Другая вкладка уже изменила данные',
       stale: 'В другом окне есть изменения', denied: 'Сервер отклонил изменение по правам доступа',
     };
+    if(status==='pending'&&pending?.operation==='character-biography'&&pending.characterId===activeContext?.characterId&&
+       typeof pending.field==='string'&&Object.hasOwn(SkazCharacterBiography.fields,pending.field)){
+      labels.pending='«'+SkazCharacterBiography.fields[pending.field]+'» · сохранение не подтверждено';
+    }
     box.dataset.status = status;
     const queueLength=resourceQueue?.length||0;
     labels['resource-pending']=resourceSending?`Отправляем · ${queueLength} · сверка после ответа`:`В очереди · ${queueLength}`;
@@ -474,14 +482,17 @@ const SkazStorage = (() => {
     return true;
   }
   function confirmedTime(payload){return payload.updatedAt&&Number.isFinite(Date.parse(payload.updatedAt))?'Последнее подтверждение: '+new Date(payload.updatedAt).toLocaleString('ru-RU'):'';}
-  async function load({focusAnchor=null,retainPages=[],refresh=false}={}) {
+  async function load({focusAnchor=null,retainPages=[],refresh=false,discard=null}={}) {
     await claimTab();
+    if(discard&&(pending!==discard||status==='loading'||status==='saving'))return;
     ++remoteCheckSerial;checkingRemote=false;if(resourceQueue)resourceGeneration++;
     status = 'loading'; message = ''; paint();
     try {
       const destination=document.body?.dataset?.page;
       const includeInventory=retainPages.includes(destination)&&['play','inventory'].includes(destination);
       const payload = await request(includeInventory?'/api/workspace?include=inventory':'/api/workspace');
+      if(discard&&pending!==discard)return;
+      if(discard)requireWorkspaceSnapshot(payload);
       if (payload.schemaVersion !== 1 || !payload.state) throw new Error('Неподдерживаемая версия сервера');
       const reuseScreen=loaded&&retainPages.includes(document.body?.dataset?.page)&&sameWorkspaceContext(payload.context);
       adoptPermissions(payload);
@@ -494,8 +505,14 @@ const SkazStorage = (() => {
       adoptContext(payload.context);
       state = { ...payload.state, theme: state.theme };
       message=confirmedTime(payload);
-      try { pending = JSON.parse(localStorage.getItem(pendingKey) || 'null'); } catch { pending = null; }
+      // Keep the durable command until the replacement workspace renders.
+      if(discard)pending=null;
+      else try { pending = JSON.parse(localStorage.getItem(pendingKey) || 'null'); } catch { pending = null; }
       status = pending ? pending.permissionDenied ? 'denied' : pending.personConflict ? 'conflict' : 'pending' : 'ready';
+      if(status==='pending'&&typeof pending==='object'){
+        restoredCommands.add(pending);
+        if(pending.operation==='character-biography')message='Игра загружена. Повторное сохранение не применит изменение дважды.';
+      }
       const restoreFocus=focusAnchor&&document.activeElement===focusAnchor;
       hydrateResources(payload);
       if(reuseScreen)render('resources',{resourceSettled:true});
@@ -503,8 +520,17 @@ const SkazStorage = (() => {
       if(restoreFocus&&document.activeElement===document.body){
         document.getElementById(focusAnchor.id)?.focus({preventScroll:true});
       }
+      if(discard&&!pending)rememberDraft();
       if(resourceQueue?.length&&!pending)void flushResources();
-    } catch(error) { if(![401,403,404].includes(error.status)&&recoverResources())return;status = [401,403,404].includes(error.status)?'denied':'error'; message = location.protocol==='https:'?'Не удалось подключиться. Проверь соединение и повтори попытку.':'Запусти приложение командой node scripts/dev.mjs и повтори подключение.'; paint(); }
+    } catch(error) {
+      if(discard&&!pending)pending=discard;
+      const denied=[401,403,404].includes(error.status);
+      if(!denied&&recoverResources())return;
+      status=denied?'denied':'error';
+      message=discard&&!denied?'Игра не загружена. Черновик остался в очереди. Повтори «Загрузить актуальное».':
+        location.protocol==='https:'?'Не удалось подключиться. Проверь соединение и повтори попытку.':'Запусти приложение командой node scripts/dev.mjs и повтори подключение.';
+      paint();
+    }
   }
   const profileRecoveryOperations=new Set(['profile-short-rest','profile-long-rest','profile-initiative']);
   async function sendPending() {
@@ -514,6 +540,7 @@ const SkazStorage = (() => {
     }
     if(pending?.personConflict)throw new Error('Сначала сверь черновик с актуальной карточкой кампании.');
     if(pending?.permissionDenied)throw new Error('Сервер отклонил этот черновик по правам. Скачай его и загрузи актуальную игру.');
+    restoredCommands.delete(pending);
     status = 'saving'; message = ''; paint();
     try {
       const { operation, formDraftKey, permissionDenied, personConflict, campaignFileHash, walletOnly, ...body } = pending;
@@ -530,6 +557,7 @@ const SkazStorage = (() => {
       if([403,404].includes(error.status)&&pending){pending.permissionDenied=true;rememberDraft();}
       if(error.status===409&&pending?.operation==='campaign-person'){pending.personConflict=true;rememberDraft();}
       status = [403,404].includes(error.status) ? 'denied' : error.status === 409 ? 'conflict' : 'pending';
+      if(status==='pending'&&error.status&&pending&&typeof pending==='object')restoredCommands.add(pending);
       message = !draftStored ? 'Черновик только в памяти вкладки. Скачай его перед закрытием.' : error.status ? error.message : 'Черновик сохранён в браузере. Повторный запрос не применит изменение дважды.';
       if (!error.status) error.message = 'Нет связи с сервером. Черновик можно отправить повторно.';
       paint();
@@ -864,15 +892,13 @@ const SkazStorage = (() => {
     }
   }
   function reviewCurrentData(command=pending){
-    if(!command||pending!==command)return false;
-    modal('<h2>Загрузить актуальное?</h2><p class="pending-data-explanation">Загрузка уберёт черновик из очереди.</p><div class="dialog-actions pending-data-actions"><button id="keep-draft">Скачать черновик</button><button id="discard-draft">Загрузить актуальное</button></div>');
+    if(!command||pending!==command||status==='loading'||status==='saving')return false;
+    modal('<h2>Загрузить актуальное?</h2><p class="pending-data-explanation">Черновик исчезнет из очереди после успешной загрузки. Чтобы оставить копию, скачай его.</p><div class="dialog-actions pending-data-actions"><button id="keep-draft">Скачать черновик</button><button id="discard-draft">Загрузить актуальное</button></div>');
     $('#keep-draft').onclick=()=>{if(pending===command)downloadDraft(command);};
     $('#discard-draft').onclick=async()=>{
       if(pending!==command)return;
-      pending=null;
-      rememberDraft();
       closeModal();
-      await load();
+      await load({discard:command});
     };
     return true;
   }
