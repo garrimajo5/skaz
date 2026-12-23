@@ -210,6 +210,32 @@ async function checkReadingRotation(page,store){
  await page.setViewportSize(original);
 }
 
+async function checkCampaignEditor(page,story,snapshot){
+ const start=page.viewportSize();
+ const frame=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+ const before=await story.evaluate(snapshot);
+ for(const size of [{width:start.height,height:start.width},start]){
+  await story.focus();
+  const shortcut=page.locator('.sidebar nav [data-campaign-people-shortcut]');
+  if(await shortcut.isVisible())await shortcut.tap();
+  else{
+   await page.locator('nav:visible [data-page=campaign]:visible').tap();
+   await page.locator('.campaign-sections [data-target=people]').tap();
+  }
+  await page.locator('.campaign-sections [data-target=people][aria-current=page]').waitFor();
+  await page.setViewportSize(size);await frame();
+  await page.locator('[data-campaign-action=return-game]').tap();await frame();
+  assert.ok(await story.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   const top=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom;
+   const nav=document.querySelector('.bottomnav').getBoundingClientRect();
+   return r.top>=top-1&&r.bottom<=(nav.height?nav.top:innerHeight)+1&&
+    document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===el;
+  }),JSON.stringify({start,size,editor:'backstory'}));
+  assert.deepEqual((await story.evaluate(snapshot)).slice(0,4),before.slice(0,4));
+ }
+}
+
 async function checkMagicReturn(page,story,snapshot,store){
  const move=async route=>{
   await page.locator('nav:visible [data-page='+route+']:visible').first().tap();
@@ -314,7 +340,7 @@ async function checkHistoryReturn(page,story,snapshot,width,height){
 }
 
 async function check(browser,[width,height,theme,control,dialogTarget]){
- const store=createFieldFixture();
+ const store=createFieldFixture({campaignPeople:true});
  const server=createApp(store);
  let context,page,release;
  try{
@@ -347,6 +373,9 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   await page.waitForFunction(()=>document.querySelector('#hero-bio-input-backstory').scrollTop>0);
   const original=await story.evaluate(snapshot);
   assert.deepEqual(original.slice(0,4),[text,text.length-1,text.length,'backward']);
+  await checkCampaignEditor(page,story,snapshot);
+  assert.equal(await field.inputValue(),'Найти маяк');
+  assert.equal(store.read().revision,start.revision);
   await checkHistoryReturn(page,story,snapshot,width,height);
   await checkMagicReturn(page,story,snapshot,store);
   const afterMagic=store.read().revision;

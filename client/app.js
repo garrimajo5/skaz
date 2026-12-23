@@ -136,8 +136,15 @@ function visibleBiographyAnchor(main,field){
   const rect=block.getBoundingClientRect();
   if(rect.bottom<=top||rect.top>=bottom)continue;
   const anchor={id:block.id,top:rect.top,height:rect.height};
-  if(field&&block.contains(field))return anchor;
-  if(!editor&&block.querySelector('textarea'))editor=anchor;
+  const input=block.querySelector('textarea');
+  if(input){
+   const bounds=input.getBoundingClientRect();
+   // A heading alone can peek out above the dock after a manual scroll.
+   if(bounds.bottom<=top||bounds.top>=bottom)continue;
+   if(input===field)return anchor;
+   editor??=anchor;
+   continue;
+  }
   // A long passage may occupy most of the screen even when the next
   // heading peeks out below it. Keep the passage, not that next heading.
   const reading=rect.bottom>=(top+bottom)/2&&block.querySelector('p.hero-biography-value');
@@ -1647,17 +1654,17 @@ function passageOffset(block,offset){
 }
 function rememberMagicDraft(){
  if(!biographyDrafts.size)return null;
- const sheet=captureSheetReturn(lastSheetEditor());
+ const sheet=captureSheetReturn();
  const field=sheet?.anchor&&document.getElementById(sheet.anchor.id)?.querySelector('textarea');
  if(!field)return null;
  const id=field.id.slice('hero-bio-input-'.length),draft=biographyDrafts.get(id);
  return draft?{sheet,id,draft,context:SkazStorage.contextKey()}:null;
 }
 
-function captureSheetReturn(preferredField=null){
+function captureSheetReturn(){
  const main=$('#main'),rail=main.querySelector('.hero-toolbar .profile-sections');
  if(!rail)return null;
- const anchor=window.scrollY>0?visibleBiographyAnchor(main,preferredField):null;
+ const anchor=window.scrollY>0?visibleBiographyAnchor(main,lastSheetEditor()):null;
  const block=anchor&&document.getElementById(anchor.id);
  return {scrollLeft:rail.scrollLeft,anchor,jumpId:block&&visibleHeroJump(block)?.id,
   passage:block&&capturePassage(block),width:window.innerWidth,height:window.innerHeight};
@@ -1669,6 +1676,10 @@ function restoreSheetReturn(saved){
  if(!saved.anchor)return;
  const block=document.getElementById(saved.anchor.id);
  if(!block)return;
+ // A subsequent trip through History should follow the same visible draft
+ // even when focus has returned to the navigation rather than the field.
+ const field=block.querySelector('textarea');
+ if(field)rememberSheetEditor(field);
  if(saved.jumpId)revealHeroSectionButton(document.getElementById(saved.jumpId));
  if(saved.width===window.innerWidth&&saved.height===window.innerHeight){
   restoreBiographyAnchor(block,saved.anchor);
@@ -1683,7 +1694,6 @@ function restoreSheetReturn(saved){
  const start=Math.max(bounds.top,inset+toolbar.getBoundingClientRect().height);
  const end=bounds.bottom;
  const height=block.getBoundingClientRect().height;
- const field=block.querySelector('textarea');
  if(field&&height>end-start-8){
   revealHeroEditor({field,top:start+4,bottom:end-4});
   // The remounted editor now has its final height between the toolbar and the dock.
@@ -1803,6 +1813,9 @@ function restDialog(trigger=null) {
 
 let workspaceDialogTrigger = null;
 let historySheetReturn=null,lastBiographyEditor=null;
+function rememberSheetEditor(field){
+ lastBiographyEditor=field?{route:routeVersion,id:field.id}:null;
+}
 function lastSheetEditor(){
  return lastBiographyEditor?.route===routeVersion?document.getElementById(lastBiographyEditor.id):null;
 }
@@ -1810,7 +1823,7 @@ function rememberHistorySheet(dialog,content){
  if(!content.querySelector('#history-view')||page!=='hero'){
   historySheetReturn=null;
  }else if(!dialog.open){
-  const sheet=captureSheetReturn(lastSheetEditor());
+  const sheet=captureSheetReturn();
   historySheetReturn=sheet?.anchor?{sheet,route:routeVersion,context:SkazStorage.contextKey()}:null;
  }
 }
@@ -3454,8 +3467,7 @@ document.addEventListener('mouseup',clearBiographyPress,true);
 document.addEventListener('keydown',clearBiographyPress,true);
 window.addEventListener('blur',clearBiographyPress);
 $('#main')?.addEventListener('focusin',event=>{
- lastBiographyEditor=page==='hero'&&event.target.matches?.('.hero-biography-block textarea')
-  ?{route:routeVersion,id:event.target.id}:null;
+ rememberSheetEditor(page==='hero'&&event.target.matches?.('.hero-biography-block textarea')?event.target:null);
  if(page==='library'&&event.target.matches?.('#catalog-return-to-summons:focus-visible'))revealCatalogSearch({layout:true});
  if(page==='campaign'&&(event.target.id==='campaign-section-heading'||
    event.target.matches?.(':is(.campaign-sections button, '+campaignReadingControls+'):focus-visible'))){
