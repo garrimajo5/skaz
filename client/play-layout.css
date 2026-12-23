@@ -875,6 +875,9 @@ body[data-theme="polar"] .play-effects {
     text-transform: uppercase;
   }
   .sidebar nav button {
+    /* Match the session card while leaving the scrollbar in the outer gutter.
+       Keep the full label and journal count when text is enlarged. */
+    max-inline-size: max(20ch, calc(var(--workspace-nav-width) - 2 * var(--rail-gutter) - 1px));
     --rail-gap: 15px;
     column-gap: var(--rail-gap);
     padding-inline: 12px;
@@ -882,6 +885,7 @@ body[data-theme="polar"] .play-effects {
     font-weight: 500;
     color: var(--workspace-nav-idle-text, var(--muted));
   }
+  .sidebar nav button[data-page="play"] { padding-inline-end: 6px; }
   .sidebar nav button:is(:hover, :focus-visible):not(.active) { color: var(--text); }
   .sidebar nav button.active { color: var(--workspace-nav-active-text, var(--text)); }
   .sidebar nav button.active .nav-play-label { color: inherit; }
