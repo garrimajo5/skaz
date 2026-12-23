@@ -185,6 +185,17 @@ async function checkRosterRemoval({page,l,manager,list,active,hp,tap,add,id},ids
  console.log('full roster: cancellation, ordinal change, HP and reaction by ID OK');
 }
 
+async function resizeVisibleArea(page,height,offsetTop,event='resize'){
+ await page.evaluate(([height,offsetTop,event])=>{
+  for(const [key,value] of Object.entries({height,offsetTop})){
+   if(value==null)delete visualViewport[key];
+   else Object.defineProperty(visualViewport,key,{value,configurable:true});
+  }
+  visualViewport.dispatchEvent(new Event(event));
+ },[height,offsetTop,event]);
+ await frame(page);
+}
+
 async function checkLongRosterReturn(index){
  const game=await openGame();
  const {page,l,manager,list,active,hp,tap,add,id}=game;
@@ -240,15 +251,27 @@ async function checkLongRosterReturn(index){
    for(let i=0;i<3;i++)await name.press('Shift+ArrowLeft');
    await tap(list.nth(11));await l('#play-switch-title').waitFor();
    await page.setViewportSize({width,height});await frame(page);
+   // The keyboard may already be open when the draft returns.
+   await resizeVisibleArea(page,165,40);
    if(method==='escape')await page.keyboard.press('Escape');
    else await tap(l(method==='back'?'#play-switch-back':'.dialog-close'));
    await frame(page);
-   const rect=await name.evaluate(measure);
-   assert.ok(rect.focused&&rect.reachable&&rect.top>=0&&rect.bottom>=0,'name after cancel at '+width);
+   for(const offset of [40,0]){
+    if(!offset)await resizeVisibleArea(page,165,offset,'scroll');
+    const rect=await name.evaluate(measure);
+    assert.ok(rect.focused&&rect.reachable&&rect.top>=0&&rect.bottom>=0,'name after cancel at '+width);
+    assert.ok(await name.evaluate(el=>{
+     const clip=document.querySelector('#dialog-content').getBoundingClientRect();
+     const bounds=el.labels[0].getBoundingClientRect();
+     return bounds.top>=Math.max(clip.top,visualViewport.offsetTop)&&
+      bounds.bottom<=Math.min(clip.bottom,visualViewport.offsetTop+visualViewport.height);
+    }),'name and summon number above keyboard at '+width);
+   }
    assert.deepEqual(await name.evaluate(el=>[el.selectionStart,el.selectionEnd,el.selectionDirection]),[6,9,'backward']);
    await page.keyboard.type('X');
    assert.equal(await name.inputValue(),'Страж X');
    assert.equal(await id(),ids[1]);assert.equal(await hp.inputValue(),'10');
+   await resizeVisibleArea(page,null,null);
   }
   await name.fill(original);
   const before=await list.allTextContents();
@@ -429,11 +452,7 @@ async function checkList(){
  await hp.fill('1234');
  await page.keyboard.press('ArrowLeft');
  for(const [height,offsetTop] of [[288,0],[180,80],[250,42],[844,0]]){
-  await page.evaluate(([height,offsetTop])=>{
-   Object.defineProperties(window.visualViewport,{height:{value:height,configurable:true},offsetTop:{value:offsetTop,configurable:true}});
-   window.visualViewport.dispatchEvent(new Event('resize'));
-  },[height,offsetTop]);
-  await frame(page);
+  await resizeVisibleArea(page,height,offsetTop);
   const position=await hp.evaluate(el=>{
    const r=el.getBoundingClientRect(),c=document.querySelector('.dialog-close').getBoundingClientRect();
    return [el===document.activeElement,el.value,el.selectionStart,el.selectionEnd,r.top,r.bottom,c.top,c.bottom,document.querySelector('#dialog').getAttribute('data-dialog-viewport')];
