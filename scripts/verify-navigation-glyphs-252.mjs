@@ -50,24 +50,21 @@ async function sample(browser,theme,forcedColors,width,height){
   const metrics=[];
   const shapes=[new Set(),new Set()];
   for(const [route,id] of targets){
-   const button=nav.locator(route==='people'?'button[data-campaign-people-shortcut]':'button[data-page='+route+']');
-   if(route==='people'&&(width<1320||height<900)){
-    assert.equal(await button.isVisible(),false);
-    const section=page.locator('.campaign-sections button[data-target=people]');
-    await section.tap();
-    await settle(page);
-    assert.equal(await section.getAttribute('aria-current'),'page');
-    assert.equal(await nav.locator('[data-page=campaign]').getAttribute('aria-current'),'page');
-    continue;
-   }
+   const shortcut=nav.locator('button[data-campaign-people-shortcut]');
+   const nested=route==='people'&&(width<1320||height<900);
+   if(nested)assert.equal(await shortcut.isVisible(),false);
+   const button=route!=='people'?nav.locator('button[data-page='+route+']'):
+    nested?page.locator('.campaign-sections button[data-target=people]'):shortcut;
+   if(route==='people')assert.equal((await button.innerText()).trim(),'Персонажи');
    if(route==='map'&&!await button.isVisible())continue;
    const glyph=button.locator('[data-ui-icon='+id+'] svg');
    for(const selected of [0,1]){
-    if(selected)await button.tap();
+    if(selected)await (nested?glyph:button).tap();
     await page.mouse.move(1,1);
     await settle(page);
     const label=[theme,forcedColors,width,route,selected].join(' ');
     assert.equal(await button.getAttribute('aria-current')==='page',Boolean(selected),label);
+    if(nested)assert.equal(await nav.locator('[data-page=campaign]').getAttribute('aria-current'),'page');
     assert.ok(await button.isVisible(),label+' hidden');
     await button.scrollIntoViewIfNeeded();
     await settle(page);
@@ -101,7 +98,7 @@ try{
   for(const theme of themes)for(const mode of ['none','active']){
    const rows=[];
    for(const [w,h] of [[1512,982],[1320,900],[1180,820],[820,1180],[390,844]])rows.push(...await sample(browser,theme,mode,w,h));
-   assert.equal(rows.length,90);
+   assert.equal(rows.length,96);
    console.log(theme,mode,rows.length,'min area',Math.min(...rows.map(r=>r.area)),'min peak',Math.min(...rows.map(r=>r.peak)).toFixed(2));
   }
   assert.equal(await revision(),before);
