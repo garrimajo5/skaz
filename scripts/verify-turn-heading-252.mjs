@@ -26,7 +26,11 @@ async function measure(page,battle){
   const labels=[...mode.children].filter(el=>getComputedStyle(el).visibility==='visible').map(el=>el.textContent);
   const counters=[...card.querySelectorAll('.play-turn-counts button')].map(button=>{
    const {x,y,width,height}=button.getBoundingClientRect();
-   return [x,y,width,height];
+   const caption=document.createRange();
+   caption.selectNodeContents(button.querySelector('.play-turn-caption'));
+   const label=caption.getBoundingClientRect();
+   const inset=Math.min(label.left-x,x+width-label.right);
+   return [x,y,width,height,inset];
   });
   return {words,labels,counters,overflow:card.scrollWidth-card.clientWidth};
  });
@@ -34,6 +38,9 @@ async function measure(page,battle){
  assert.deepEqual(result.labels,[battle?'В бою':'Вне боя']);
  assert.equal(result.counters.length,4);
  assert.ok(result.overflow<=1);
+ for(const [x,y,width,height,inset] of result.counters){
+  assert.ok(inset>=3.9,JSON.stringify({x,y,width,height,inset,battle}));
+ }
  return result.counters;
 }
 
@@ -88,7 +95,7 @@ async function checkCommands(browser,width,height,theme,large,longList=false){
     hit:el.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))};
   });
   assert.ok(geometry.hit&&geometry.focus&&geometry.top>=-1&&geometry.bottom<=geometry.limit+1,
-   JSON.stringify({width,height,large,...geometry}));
+   JSON.stringify({viewport:page.viewportSize(),large,...geometry}));
  }
  try{
   await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
