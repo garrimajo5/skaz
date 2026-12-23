@@ -43,7 +43,7 @@ async function checkReload(page,other,store,send){
   await page.reload();await status('pending');
   assert.equal(attempts.length,1);
   assert.equal(store.read().revision,revision+Number(delivered));
-  assert.equal(await page.locator('#sync-status-caption').textContent(),'Нет подтверждения · 1');
+  assert.equal(await page.locator('#sync-status-caption').textContent(),'Нет ответа · 1');
   const later='Найти порт после шторма';
   if(concurrent){
    await other.reload();await other.locator('#sync-status[data-state=ready]').waitFor();
@@ -64,8 +64,29 @@ async function checkReload(page,other,store,send){
    for(const fail of [true,false]){
     await menu();await page.locator('#sync-current').click();
     if(fail)await page.route(origin+'/api/workspace',route=>route.abort('failed'),{times:1});
-    await page.locator('#discard-draft').click();
+    const keep=page.locator('#keep-draft');
+    await keep.focus();
+    const [download]=await Promise.all([page.waitForEvent('download'),keep.press('Enter')]);
+    try{
+     assert.equal(download.suggestedFilename(),'skaz-pending-command.json');
+     const copy=JSON.parse(await (await import('node:fs/promises')).readFile(await download.path(),'utf8'));
+     assert.equal(copy.app,'skaz-command');
+     assert.equal(copy.command.value,JSON.parse(attempts[0]).value);
+     assert.equal(copy.command.mutationId,JSON.parse(attempts[0]).mutationId);
+    }finally{await download.delete();}
+    await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'discard-draft');
+    await page.keyboard.press('Enter');
     await status(fail?'error':'ready');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'session-menu-trigger');
+    if(fail){
+     const notice=page.locator('#toast.show[data-position=top]');
+     await notice.waitFor();
+     assert.match(await notice.innerText(),/Черновик в меню СКАЗ/);
+     await page.keyboard.press('Enter');
+     await notice.waitFor({state:'hidden'});
+     await page.locator('#sync-draft').waitFor();
+    }
     await page.reload();await status(fail?'pending':'ready');
     assert.equal(await page.locator('#sync-draft').count(),Number(fail));
    }

@@ -310,7 +310,8 @@ const SkazStorage = (() => {
     badgeSavingSince=null;
     if(['conflict','resource-conflict','denied'].includes(status))return {text:status==='denied'?'Нет доступа':'Нужен выбор · '+(number==='0'?'1':number),kind:'conflict',icon:'warning'};
     if(status==='resource-pending')return {text:'Ждём ответа · '+number,kind:'pending',icon:'offline'};
-    if(status==='pending'&&restoredCommands.has(pending))return {text:'Нет подтверждения · '+number,kind:'pending',icon:'warning'};
+    if(status==='error'&&pending)return {text:'Сбой чтения · '+number,kind:'pending',icon:'warning'};
+    if(status==='pending'&&restoredCommands.has(pending))return {text:'Нет ответа · '+number,kind:'pending',icon:'warning'};
     if(['error','pending'].includes(status))return {text:'Без сети · ждут '+number,kind:'pending',icon:'offline'};
     if(status==='ready'&&message===remoteCheckWarning)return {text:'Сбой проверки связи',kind:'pending',icon:'offline'};
     if(status==='stale')return {text:'Есть обновления',kind:'pending',icon:'refresh'};
@@ -359,6 +360,7 @@ const SkazStorage = (() => {
       conflict: 'Другая вкладка уже изменила данные',
       stale: 'В другом окне есть изменения', denied: 'Сервер отклонил изменение по правам доступа',
     };
+    if(status==='error'&&pending)labels.error='Не удалось загрузить игру';
     if(status==='pending'&&pending?.operation==='character-biography'&&pending.characterId===activeContext?.characterId&&
        typeof pending.field==='string'&&Object.hasOwn(SkazCharacterBiography.fields,pending.field)){
       labels.pending='«'+SkazCharacterBiography.fields[pending.field]+'» · сохранение не подтверждено';
@@ -527,7 +529,7 @@ const SkazStorage = (() => {
       const denied=[401,403,404].includes(error.status);
       if(!denied&&recoverResources())return;
       status=denied?'denied':'error';
-      message=discard&&!denied?'Игра не загружена. Черновик остался в очереди. Повтори «Загрузить актуальное».':
+      message=discard?(denied?'Черновик можно скачать. Проверь доступ к игре.':'Черновик остался в очереди. Повтори «Загрузить актуальное».'):
         location.protocol==='https:'?'Не удалось подключиться. Проверь соединение и повтори попытку.':'Запусти приложение командой node scripts/dev.mjs и повтори подключение.';
       paint();
     }
@@ -891,6 +893,13 @@ const SkazStorage = (() => {
       };
     }
   }
+  let dismissReadFailure;
+  document.addEventListener('toggle',event=>{
+    if(event.target.id==='session-menu'&&event.target.open){
+      dismissReadFailure?.();
+      dismissReadFailure=null;
+    }
+  },true);
   function reviewCurrentData(command=pending){
     if(!command||pending!==command||status==='loading'||status==='saving')return false;
     modal('<h2>Загрузить актуальное?</h2><p class="pending-data-explanation">Черновик исчезнет из очереди после успешной загрузки. Чтобы оставить копию, скачай его.</p><div class="dialog-actions pending-data-actions"><button id="keep-draft">Скачать черновик</button><button id="discard-draft">Загрузить актуальное</button></div>');
@@ -898,7 +907,15 @@ const SkazStorage = (() => {
     $('#discard-draft').onclick=async()=>{
       if(pending!==command)return;
       closeModal();
+      const route=typeof routeVersion==='number'?routeVersion:null;
       await load({discard:command});
+      // Don't cover a different task if the player moved on while waiting.
+      if(pending!==command||!['error','denied'].includes(status)||
+         (route!==null&&route!==routeVersion)||document.getElementById('dialog')?.open||
+         document.getElementById('session-menu')?.open)return;
+      const explanation=status==='denied'?'Нет доступа к игре.':'Не удалось загрузить игру.';
+      dismissReadFailure=toast(explanation+' Черновик в меню СКАЗ.',undefined,
+        {error:true,workspaceTop:true,dismissible:true});
     };
     return true;
   }
