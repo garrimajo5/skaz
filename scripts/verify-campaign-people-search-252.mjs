@@ -16,7 +16,9 @@ const source=createFieldFixture(), exported=source.exportActive(15);
 source.close();
 const profiles=mode==='rows'?
  [[320,568,'coal'],[390,844,'atlas'],[1180,820,'polar']].flatMap(([width,height,theme])=>
-  [200,403,503].flatMap(status=>[1,2].map(index=>({width,height,theme,status,index})))):mode==='return'?
+  [200,403,503].flatMap(status=>[1,2].map(index=>({width,height,theme,status,index}))))
+  .concat([1,2].map(index=>({width:320,height:240,theme:'polar',status:503,index})))
+  .concat([200,403].map(status=>({width:390,height:570,theme:'atlas',status,index:1,scroll:true}))):mode==='return'?
  [[320,568,'coal'],[390,844,'atlas'],[820,1180,'polar'],[1180,820,'coal'],[1512,982,'atlas']]
   .flatMap(([width,height,theme])=>[
    {failures:0},{failures:1,missing:true},{failures:2},{failures:2,typing:true},
@@ -194,8 +196,18 @@ async function run(browser,profile){
    const focused=page.locator(rows).nth(profile.index);
    await focused.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
    await focused.focus();
+   if(profile.height===240)await focused.evaluate(el=>{
+    el.scrollIntoView({block:'end',behavior:'instant'});
+    window.scrollBy(0,document.querySelector('.bottomnav').getBoundingClientRect().height+8);
+   });
    await settle(page);
    const id=await focused.getAttribute('data-target');
+   if(profile.scroll){
+    await page.evaluate(()=>window.scrollTo({top:125,behavior:'instant'}));
+    await settle(page);
+    assert.ok((await focused.boundingBox()).y>=profile.height);
+   }
+   const previousBox=await focused.boundingBox();
    release();
    assert.equal((await result).status(),profile.status);
    await page.locator('#campaign-people-results[aria-busy=false]').waitFor({state:'attached'});
@@ -208,7 +220,41 @@ async function run(browser,profile){
     const center=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
     return [el.dataset.target||el.id,el.contains(center)];
    });
-   assert.deepEqual(active,[retained?id:'campaign-query',true],JSON.stringify(profile));
+   if(profile.scroll){
+    assert.equal(await page.evaluate(()=>window.scrollY),125);
+    assert.equal(active[0],'campaign-content');
+   }else assert.deepEqual(active,[retained?id:'campaign-query',true],JSON.stringify(profile));
+   const notice=page.locator('#campaign-notice[data-retained]');
+   assert.equal(await notice.count(),profile.status===503?1:0);
+   if(profile.status===503){
+    assert.deepEqual(await focused.boundingBox(),previousBox);
+    for(const button of await notice.locator('button').elementHandles()){
+     assert.ok(await button.evaluate(el=>{
+      const box=el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height/2));
+     }),JSON.stringify(profile));
+    }
+    if(profile.index===1){
+     await notice.locator('[data-campaign-action="dismiss-search-error"]').click();
+     await settle(page);
+     assert.deepEqual(await focused.boundingBox(),previousBox);
+    }else{
+     const retry=notice.getByRole('button',{name:'Повторить поиск'});
+     const failedAgain=page.waitForResponse(item=>pendingRequest(item.request(),query));
+     await retry.click();
+     assert.equal((await failedAgain).status(),503);
+     await page.locator('#campaign-people-results[aria-busy=false]').waitFor({state:'attached'});
+     await settle(page);
+     assert.equal(await retry.evaluate(el=>el===document.activeElement),true);
+     await page.unrouteAll();
+     await retry.press('Enter');
+     await page.locator('#campaign-people-results[aria-busy=false]').waitFor({state:'attached'});
+     await settle(page);
+     assert.equal(await items.count(),1);
+    }
+    assert.equal(await notice.count(),0);
+    assert.equal(await page.evaluate(()=>document.activeElement.dataset.target),id);
+   }
    assert.equal(await input.inputValue(),query);
    assert.equal(store.read().revision,initial.revision);
    assert.deepEqual(errors,[]);
