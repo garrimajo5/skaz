@@ -158,6 +158,31 @@ try{
     await page.screenshot({path:join(dir,'input.png'),clip:{x:0,y:0,width:1180,height:360}});
     await resize(820,1180);
     await selection(true);
+    if(scenario!=='--catalog-search'){
+     await resize(320,568);
+     await keyboard(215);
+     await frame(page);
+     await selection(true);
+     const compact=await search.evaluate(el=>{
+      const field=el.getBoundingClientRect();
+      const form=el.form.getBoundingClientRect();
+      const notice=document.querySelector('#toast').getBoundingClientRect();
+      const undo=document.querySelector('#undo');
+      const button=undo.getBoundingClientRect();
+      const obstacles=['#session-menu-trigger','#campaign-search label > span','#campaign-people-actions button'];
+      return {
+       fullWidth:field.width>=form.width-2,
+       canUndo:button.top>=0&&button.bottom<=visualViewport.height&&undo.contains(document.elementFromPoint(button.left+button.width/2,button.top+button.height/2)),
+       overlaps:obstacles.filter(selector=>{
+        const r=document.querySelector(selector)?.getBoundingClientRect();
+        return r?.width&&notice.left<r.right&&notice.right>r.left&&notice.top<r.bottom&&notice.bottom>r.top;
+       }),
+      };
+     });
+     await page.screenshot({path:join(dir,'narrow.png'),clip:{x:0,y:0,width:320,height:215}});
+     assert.deepEqual(compact,{fullWidth:true,canUndo:true,overlaps:[]});
+     await keyboard(360);
+    }
     await resize(390,844);
    }else{
     await people.focus();

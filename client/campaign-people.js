@@ -123,6 +123,13 @@ const SkazCampaign = (function(){
       menuSlot&&message.querySelector('#undo');
     if(menuUndo&&message.parentElement===menuSlot)return;
     if(message)resetWorkspaceNoticeLayout(message);
+    // The full-width phone query leaves no side slot. Keep Undo clear of the crest.
+    if(relevant&&!menuUndo&&message.dataset.position==='top'&&isNarrowKeyboardViewport(viewport)){
+      moveNotice(message);
+      noticeShift=0;
+      message.style.removeProperty('--campaign-notice-shift');
+      if(positionWorkspaceNotice(true))return;
+    }
     const viewportHeight=viewport?.height??window.innerHeight;
     const viewportWidth=viewport?.width??window.innerWidth;
     const viewportTop=viewport?.offsetTop??0;
@@ -364,7 +371,7 @@ const SkazCampaign = (function(){
       </div>
       <div class="campaign-search-tools">
         <form id="campaign-search" class="campaign-search">
-          <label for="campaign-query">Имя или сведения
+          <label for="campaign-query"><span>Имя или сведения</span>
             <input id="campaign-query" name="q" type="search" maxlength="200" value="${esc(view.query)}"></label>
           <button type="submit" class="campaign-search-submit" id="campaign-search-submit"><span>Найти</span><span class="campaign-search-progress">Ищем…</span></button>
         </form>
