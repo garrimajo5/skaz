@@ -717,13 +717,14 @@ const SkazStorage = (() => {
     if(focus.id){
       document.getElementById(focus.id)?.focus({preventScroll:true});
     }else{
-      const row=find(focus.entry);
-      const inverse=!row&&focus.inverse?find(focus.inverse):null;
+      // A replay can save both rows. Show the result of the user's undo first.
+      const inverse=focus.inverse?find(focus.inverse):null;
       if(inverse){
         inverse.focus({preventScroll:true});
         if(position.revealFocus)inverse.scrollIntoView({block:'start',inline:'nearest'});
         return;
       }
+      const row=find(focus.entry);
       const action=focus.action&&row?.querySelector('button:not([disabled])');
       (action||row||firstVisible||content).focus({preventScroll:true});
     }

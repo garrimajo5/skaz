@@ -6,8 +6,9 @@ import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const [pkg,dir,...flags]=process.argv.slice(2);
 const mode=flags.includes('--large-type')?'--large-type':'';
-const repeated=flags.includes('--repeat');
-if(!pkg||!dir||flags.some(flag=>!['--large-type','--repeat'].includes(flag)))throw new Error('Usage: node scripts/verify-charge-retry-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type] [--repeat]');
+const historyUndo=flags.includes('--history-undo');
+const repeated=historyUndo||flags.includes('--repeat');
+if(!pkg||!dir||flags.some(flag=>!['--large-type','--repeat','--history-undo'].includes(flag)))throw new Error('Usage: node scripts/verify-charge-retry-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type] [--repeat | --history-undo]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const fixture=createQuickAccessFixture({chargedItem:true});
@@ -91,7 +92,7 @@ try{
  assert.match(await state.textContent(),/В очереди · 1/);
  await page.screenshot({path:join(dir,'before.png')});
  // A lost response must not make one expenditure look like two in history.
- const checkHistory=async pending=>{
+ const checkHistory=async (pending,restore=false)=>{
   const id=commands[0].mutationId;
   const entry=kind=>page.locator('[data-history-entry="'+kind+':'+id+'"]');
   const current=entry(pending?'queued':'saved');
@@ -112,6 +113,39 @@ try{
    await previous.waitForElementState('hidden');
    await previous.dispose();
    await verify();
+   if(restore){
+    const cancel=page.locator('[data-queued-undo="'+id+'"]');
+    await page.keyboard.press('Tab');
+    assert.ok(await focused(cancel),'Tab to pending charge');
+    await frame(page);
+    await page.screenshot({path:join(dir,'history-before.png')});
+    await page.keyboard.press('Enter');
+    await page.locator('#sync-status[data-state=ready]').waitFor();
+    assert.equal(commands.length,4);
+    const inverse=commands.at(-1);
+    assert.notEqual(inverse.mutationId,id);
+    const saved=page.locator('[data-history-entry="saved:'+inverse.mutationId+'"]');
+    await saved.waitFor();
+    assert.equal(await saved.count(),1);
+    assert.match(await saved.innerText(),/0 → 1/);
+    assert.equal(await entry('saved').count(),1);
+    assert.equal(await balance(),1);
+    assert.equal(await saved.locator('button').count(),0);
+    assert.equal(await entry('saved').locator('button').count(),0);
+    assert.equal(await current.count(),0);
+    await frame(page);
+    await page.screenshot({path:join(dir,'history-after.png')});
+    assert.ok(await focused(saved),'focus on confirmed reversal');
+    assert.ok(await saved.evaluate(row=>{
+     const title=row.querySelector('strong').getBoundingClientRect();
+     const panel=row.closest('dialog').getBoundingClientRect();
+     return title.top>=panel.top-1&&title.bottom<=Math.min(panel.bottom,visualViewport.height)+1;
+    }),'reversal heading outside dialog');
+    await page.keyboard.press('ArrowDown');
+    assert.ok(await focused(entry('saved')));
+    await page.keyboard.press('ArrowUp');
+    assert.ok(await focused(saved));
+   }
    await page.setViewportSize(size);
    await frame(page);
   }
@@ -147,32 +181,48 @@ try{
   assert.ok(Math.abs(await top()-before)<=1,'moved after retry');
   assert.equal(await balance(),remaining);
   await page.screenshot({path:join(dir,'second-failure.png')});
-  await page.keyboard.press('Enter');
+  if(historyUndo)await checkHistory(true,true);
+  else await page.keyboard.press('Enter');
  }else await page.locator('#resource-send').tap();
  await page.locator('#sync-status[data-state=ready]').waitFor();
  await frame(page);
- assert.equal(await balance(),remaining);
- assert.ok(await focused(trigger));
- assert.ok(await state.evaluate(el=>{
-  const r=el.getBoundingClientRect();
-  return el.contains(document.elementFromPoint(r.left+8,r.top+12));
- }),'confirmation hidden');
- await page.screenshot({path:join(dir,'after.png')});
- if(repeated)await checkHistory(false);
- const restoring=page.waitForResponse(endpoint);
- await undo.tap();
- assert.ok((await restoring).ok());
- await page.locator('#sync-status[data-state=ready]').waitFor();
+ if(!historyUndo){
+  assert.equal(await balance(),remaining);
+  assert.ok(await focused(trigger));
+  assert.ok(await state.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   return el.contains(document.elementFromPoint(r.left+8,r.top+12));
+  }),'confirmation hidden');
+  await page.screenshot({path:join(dir,'after.png')});
+  if(repeated)await checkHistory(false);
+  const restoring=page.waitForResponse(endpoint);
+  await undo.tap();
+  assert.ok((await restoring).ok());
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+ }
  assert.deepEqual(receipts,repeated?[200,200,200,200]:[200,200,200]);
  for(const retry of commands.slice(1,-1))assert.deepEqual(retry,commands[0]);
  assert.ok(commands[0].mutationId);
  assert.equal(commands.at(-1).targetMutationId,commands[0].mutationId);
  assert.deepEqual(commands.map(c=>c.delta),repeated?[-1,-1,-1,1]:[-1,-1,1]);
- assert.match(await page.locator('#toast.show .undo-detail').textContent(),repeated?/заряды 0 → 1/:/заряды 1 → 2/);
+ if(!historyUndo)assert.match(await page.locator('#toast.show .undo-detail').textContent(),repeated?/заряды 0 → 1/:/заряды 1 → 2/);
  await page.reload();
  await page.locator('#sync-status[data-state=ready]').waitFor();
  assert.equal(await balance(),remaining+1);
- console.log('Charge retry and undo passed',mode||'normal');
+ if(historyUndo){
+  await trigger.press('Enter');
+  await page.locator('#sync-history-chip').press('Enter');
+  await page.locator('#history-view').waitFor();
+  assert.equal(await page.locator('[data-history-entry^="queued:"]').count(),0);
+  for(const [command,delta] of [[commands[0],'1 → 0'],[commands.at(-1),'0 → 1']]){
+   const row=page.locator('[data-history-entry="saved:'+command.mutationId+'"]');
+   assert.equal(await row.count(),1);
+   assert.ok((await row.innerText()).includes(delta));
+   assert.equal(await row.locator('button').count(),0);
+  }
+  await page.keyboard.press('Escape');
+ }
+ console.log('Charge retry and undo passed',...flags);
 }finally{
  await browser.close();
  if(fixture.server.listening)await fixture.stop();
