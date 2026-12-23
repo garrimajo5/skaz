@@ -3535,7 +3535,7 @@ $('#main')?.addEventListener('focusin',event=>{
  }
  if(page==='library'&&event.target.matches?.('#catalog-return-to-summons:focus-visible'))revealCatalogSearch({layout:true});
  if(page==='campaign'&&(event.target.id==='campaign-section-heading'||
-   event.target.matches?.(':is(.campaign-sections button, '+campaignReadingControls+'):focus-visible'))){
+   event.target.matches?.(':is(.campaign-sections button, #campaign-search-submit, '+campaignReadingControls+'):focus-visible'))){
   revealReadingFocus(event.target);
  }
  if(page==='quests'&&event.target.matches?.(':is('+questReadingControls+'):focus-visible'))revealReadingFocus(event.target);

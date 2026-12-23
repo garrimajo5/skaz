@@ -189,6 +189,28 @@ try{
      });
      await page.screenshot({path:join(dir,'narrow.png'),clip:{x:0,y:0,width:320,height:215}});
      assert.deepEqual(compact,{fullWidth:true,canUndo:true,overlaps:[]});
+     for(const width of [320,390]){
+      await resize(width,568);
+      const hops=scenario==='--quest-search'?2:1;
+      for(const key of ['Tab','Shift+Tab']){
+       for(let hop=1;hop<=hops;hop++){
+        await page.keyboard.press(key);
+        await frame(page);
+        const expected=hop<hops?'SELECT':key==='Tab'?'BUTTON':'INPUT';
+        const control=await search.evaluate(input=>{
+         const el=document.activeElement, r=el.getBoundingClientRect();
+         return [el.tagName,el.form===input.form,r.top>=0&&r.bottom<=visualViewport.height,
+          el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))];
+        });
+        assert.deepEqual(control,[expected,true,true,true],scenario+' '+width+' '+key+' '+hop);
+       }
+      }
+      // Keyboard re-entry may select the whole input. Restore the test selection explicitly.
+      assert.equal(await search.inputValue(),'Вымышленный архив');
+      await search.press('End');
+      await search.press('Control+Shift+ArrowLeft');
+      await selection(true);
+     }
      await keyboard(360);
     }
     await resize(390,844);
