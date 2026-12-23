@@ -10,10 +10,15 @@ const scenarios=flags.filter(flag=>flag!=='--large-type');
 const [scenario]=scenarios;
 const historyUndo=scenario==='--history-undo';
 const readNext=scenario==='--read-next';
-const searchRoute=scenario==='--people-search'?'people':scenario==='--catalog-search'?'library':null;
+const searchRoutes={
+ '--people-search':{field:'#campaign-query',destination:'[data-campaign-people-shortcut]'},
+ '--catalog-search':{field:'#catalog-search input[name=q]',destination:'[data-page=library]'},
+ '--quest-search':{field:'#personal-quest-search input[name=q]',destination:'[data-page=quests]'},
+};
+const searchRoute=searchRoutes[scenario];
 const leave=scenario==='--leave'||Boolean(searchRoute);
 const repeated=Boolean(scenario);
-if(!pkg||!dir||scenarios.length>1||scenarios.some(flag=>!['--repeat','--history-undo','--read-next','--leave','--people-search','--catalog-search'].includes(flag)))throw new Error('Usage: node scripts/verify-charge-retry-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type] [--repeat | --history-undo | --read-next | --leave | --people-search | --catalog-search]');
+if(!pkg||!dir||scenarios.length>1||scenarios.some(flag=>!['--repeat','--history-undo','--read-next','--leave',...Object.keys(searchRoutes)].includes(flag)))throw new Error('Usage: node scripts/verify-charge-retry-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type] [--repeat | --history-undo | --read-next | --leave | --people-search | --catalog-search | --quest-search]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const fixture=createQuickAccessFixture({chargedItem:true,campaignPeople:leave});
@@ -112,7 +117,7 @@ try{
    await frame(page);
   };
   const campaign=page.locator('.bottomnav [data-page=campaign]');
-  const search=page.locator(searchRoute==='library'?'#catalog-search input[name=q]':'#campaign-query');
+  const search=page.locator(searchRoute?.field??'#campaign-query');
   const keyboard=async height=>{
    await page.evaluate(height=>{
     if(height)Object.defineProperty(visualViewport,'height',{configurable:true,value:height});
@@ -140,7 +145,7 @@ try{
    await page.keyboard.press('Escape');
    await page.locator('#dialog').waitFor({state:'hidden'});
    await resize(1512,982);
-   const destination=searchRoute==='library'?page.locator('.sidebar nav [data-page=library]'):people;
+   const destination=searchRoute?page.locator('.sidebar nav '+searchRoute.destination):people;
    await destination.press('Enter');
    await search.waitFor();
    if(searchRoute){
@@ -166,7 +171,7 @@ try{
   await frame(page);
   if(searchRoute){
    await selection(true);
-   if(mode&&searchRoute==='library'){
+   if(mode&&scenario==='--catalog-search'){
     await page.evaluate(()=>window.scrollBy(0,800));
     await frame(page);
     const y=await page.evaluate(()=>window.scrollY);
@@ -178,8 +183,7 @@ try{
     await selection(false);
    }
    await keyboard(null);
-   assert.equal(await page.locator(searchRoute==='library'?'#main .catalog':'#campaign-screen')
-    .evaluate(el=>el.style.paddingBlockEnd),'');
+   assert.equal(await search.evaluate(el=>el.closest('section').style.paddingBlockEnd),'');
   }else{
    assert.ok(await focused(campaign));
    await resize(1512,982);

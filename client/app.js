@@ -3529,7 +3529,7 @@ document.addEventListener('keydown',clearBiographyPress,true);
 window.addEventListener('blur',clearBiographyPress);
 $('#main')?.addEventListener('focusin',event=>{
  rememberSheetEditor(page==='hero'&&event.target.matches?.('.hero-biography-block textarea')?event.target:null);
- if(event.target.matches?.('#campaign-query, #catalog-search input[name=q]')&&SkazUI.keyboardReducesViewport(window.visualViewport,window.innerHeight)){
+ if(event.target.matches?.(workspaceSearchFields)&&SkazUI.keyboardReducesViewport(window.visualViewport,window.innerHeight)){
   syncSearchKeyboardSpace();
   revealReadingFocus(event.target);
  }
@@ -3625,14 +3625,16 @@ function syncSessionMenuViewport(){
  SkazUI.updateSessionMenuViewport($('#session-menu'),window.visualViewport,window.innerHeight);
  if((window.visualViewport?.scale??1)===1)SkazStorage.revealMenuFocus();
 }
+const workspaceSearchFields='#campaign-query, #catalog-search input[name=q], #personal-quest-search input[name=q]';
 function syncSearchKeyboardSpace(){
  const viewport=window.visualViewport;
- const screen=page==='campaign'?$('#campaign-screen'):page==='library'?$('#main .catalog'):null;
+ // Campaign keeps the same section when navigating from People to Overview.
+ const screen=page==='campaign'?$('#campaign-screen'):$(workspaceSearchFields)?.closest?.('section');
  if(!screen)return;
  // On a short list the visual keyboard leaves the document at its old scroll limit.
  if(!SkazUI.keyboardReducesViewport(viewport,window.innerHeight)){
   screen.style.removeProperty('padding-block-end');
- }else if(document.activeElement?.matches?.('#campaign-query, #catalog-search input[name=q]')){
+ }else if(document.activeElement?.matches?.(workspaceSearchFields)){
   screen.style.paddingBlockEnd=Math.ceil(window.innerHeight-viewport.height)+'px';
  }
 }
