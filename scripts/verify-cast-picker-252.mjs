@@ -280,6 +280,60 @@ try{
   assert.deepEqual(reverted.slots,active.slots);
  }
  console.log(mode||'normal','135 scroll positions and 5 touch undos passed');
+
+ // Changing the active participant must not transfer the hero's concentration.
+ await page.setViewportSize({width:390,height:844});
+ const actor=page.locator('.play-screen');
+ const next=page.locator('#play-actor-next');
+ const effect=page.locator('.play-concentration-effect');
+ const form=page.locator('#play-summon-form');
+ await page.locator('#play-summons').tap();
+ await form.locator('[name=name]').fill('Сова');
+ await form.locator('[name=hp]').fill('8');
+ await form.locator('[name=maximum]').fill('12');
+ await form.locator('[type=submit]').tap();await frame(page);
+ const owl=await actor.getAttribute('data-play-summon-id');
+ assert.ok(owl);
+ await next.tap();await frame(page);
+ for(const [width,height] of [[320,568],[568,320],[820,1180],[1180,820],[1512,982]]){
+  await page.setViewportSize({width,height});await frame(page);
+  assert.equal(await actor.getAttribute('data-play-summon-id'),null);
+  assert.ok((await effect.innerText()).includes(active.concentration));
+  await focusControl(invisibility);
+  await page.keyboard.press('Enter');await submit.waitFor();
+  await focusControl(submit);await writeFocused();
+  assert.ok((await effect.innerText()).includes('Невидимость'));
+  await next.tap();await frame(page);
+  assert.equal(await actor.getAttribute('data-play-summon-id'),owl);
+  assert.equal(await effect.count(),0);
+  await page.setViewportSize({width:height,height:width});await frame(page);
+  assert.ok(await next.evaluate(hit),'actor arrow after rotation '+width);
+  assert.deepEqual(await undo.evaluate(el=>{
+    const toast=el.closest('#toast').getBoundingClientRect();
+    return [...document.querySelectorAll('.play-screen button')].filter(e=>{
+      const r=e.getBoundingClientRect();
+      return r.width&&r.left<toast.right&&r.right>toast.left&&r.bottom>toast.top&&r.top<toast.bottom;
+    }).map(e=>e.id);
+  }),[],'undo overlaps summon controls after rotation from '+width);
+  const applied=await state();
+  assert.equal(applied.concentration,'Невидимость');
+  assert.deepEqual(applied.slots,{...active.slots,2:active.slots[2]-1});
+  const revert=nextWrite();
+  await undo.tap();
+  assert.equal((await revert).status(),200);
+  await page.locator('#sync-status[data-state=ready]').waitFor();await frame(page);
+  assert.ok(await next.evaluate(hit),'undo on summon returns to its arrow '+width);
+  assert.equal(await actor.getAttribute('data-play-summon-id'),owl);
+  assert.equal(await effect.count(),0);
+  assert.equal(await page.locator('.play-hp-current').innerText(),'8');
+  await next.tap();await frame(page);
+  assert.equal(await actor.getAttribute('data-play-summon-id'),null);
+  assert.ok((await effect.innerText()).includes(active.concentration));
+  const reverted=await state();
+  assert.equal(reverted.concentration,active.concentration);
+  assert.deepEqual(reverted.slots,active.slots);
+  console.log(width,height,'concentration undo on summon OK');
+ }
 }finally{
  await browser.close();
  if(fixture.server.listening)await fixture.stop();
