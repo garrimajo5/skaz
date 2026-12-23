@@ -138,8 +138,56 @@ async function checkSwitchConfirmation(theme){
  console.log(theme,{minText,minFocus},'confirmation contrast, focus and unsaved summon OK');
 }
 
+async function checkRosterRemoval({page,l,manager,list,active,hp,tap,add,id},ids){
+ // The second actor just reached zero. Fill the roster and distinguish the
+ // third actor by both its ID and a non-default reaction count.
+ await tap(list.nth(3));
+ await tap(l('#play-battle-toggle'));
+ await tap(l('#play-turn-reaction'));
+ await l('#play-turn-form [name=remaining]').fill('0');
+ await tap(l('#play-turn-form button[type=submit]'));
+ const last=await add(12,'Страж');
+ await tap(manager);await tap(list.nth(2));await tap(manager);
+ assert.equal(await list.count(),13);
+ assert.equal(await l('#play-summon-new').count(),0);
+ await hp.fill('10');await hp.press('ArrowLeft');
+ const remove=l('#play-remove-summon'),cancel=l('#play-cancel-remove-summon');
+ const focused=button=>button.evaluate(el=>{
+  const r=el.getBoundingClientRect();
+  return el===document.activeElement&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+ });
+ for(const [width,height] of [[320,568],[568,320],[700,240],[820,1180],[1180,820]]){
+  await remove.press('Enter');await cancel.waitFor();
+  await page.setViewportSize({width,height});await frame(page);
+  assert.ok(await focused(cancel),'cancel at '+width);
+  assert.match(await l('#play-remove-member').textContent(),/№2 · .*хиты 0\/12/);
+  await page.keyboard.press('Escape');await frame(page);
+  assert.ok(await focused(remove),'return at '+width);
+  assert.equal(await id(),ids[1]);assert.equal(await list.count(),13);
+  assert.deepEqual(await hp.evaluate(el=>[el.value,el.selectionStart,el.selectionEnd]),['10',1,1]);
+ }
+ await remove.press('Enter');await tap(l('#play-confirm-remove-summon'));
+ await tap(manager);
+ const survivors=await list.evaluateAll(rows=>rows.slice(1).map(row=>row.dataset.playSelectSummon));
+ assert.deepEqual(survivors,[ids[0],...ids.slice(2),last]);
+ await tap(list.nth(2));assert.equal(await id(),ids[2]);
+ await tap(manager);assert.equal(await hp.inputValue(),'3');
+ await hp.fill('0');await hp.press('Enter');await frame(page);
+ await page.reload();await l('#sync-status[data-state=ready]').waitFor();
+ assert.equal(await id(),ids[2]);
+ assert.equal(await l('#play-turn-reaction [data-turn-remaining]').innerText(),'0');
+ await tap(manager);
+ assert.equal(await list.count(),12);
+ assert.equal(await hp.inputValue(),'0');
+ assert.match(await active.textContent(),/№2 · .*хиты 0\/12/);
+ assert.equal(await l('#play-summon-form label').nth(1).textContent(),'Текущие хиты · №2');
+ assert.equal(await l('#play-summon-new').count(),1);
+ console.log('full roster: cancellation, ordinal change, HP and reaction by ID OK');
+}
+
 async function checkLongRosterReturn(index){
- const {page,l,manager,list,active,hp,tap,add,id}=await openGame();
+ const game=await openGame();
+ const {page,l,manager,list,active,hp,tap,add,id}=game;
  const ids=[];
  for(let i=1;i<=11;i++)ids.push(await add(i,'Страж '+'дальнего северного перевала '.repeat(2)));
  const source=l('#play-summon-bestiary'),manual=l('#play-summon-new'),back=l('#catalog-return-to-summons');
@@ -191,6 +239,7 @@ async function checkLongRosterReturn(index){
   before[index]=before[index].replace('хиты 2/12','хиты 0/12');
   assert.match(before[index],/хиты 0\/12/);
   assert.deepEqual(await list.allTextContents(),before);
+  await checkRosterRemoval(game,ids);
  }
  await page.close();
 }
