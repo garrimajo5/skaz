@@ -748,6 +748,7 @@ const wandUndoRetries=['prepare-wands-undo','prepare-wands-undo-twice'];
 const wandRetries=['prepare-wands-queued-undo','prepare-wands-reload','prepare-wands-manual',...wandUndoRetries];
 async function checkWandRetry(page,{requests,width,height,font,button,unit,amount,play,counts}){
  const queuedUndo=scenario==='prepare-wands-queued-undo';
+ const replay=queuedUndo?Promise.withResolvers():null;
  const manual=scenario==='prepare-wands-manual';
  const path=manual?'/api/inventory/charges':'/api/resources/change';
  const writes=[];
@@ -755,6 +756,7 @@ async function checkWandRetry(page,{requests,width,height,font,button,unit,amoun
  const before=await revision();
  await page.route(origin+path,async route=>{
   writes.push(route.request().postDataJSON());
+  if(queuedUndo&&writes.length===2)await replay.promise;
   if(writes.length>1&&!(queuedUndo&&writes.length===3))return route.continue();
   const saved=await route.fetch();
   assert.ok(saved.ok());
@@ -788,7 +790,13 @@ async function checkWandRetry(page,{requests,width,height,font,button,unit,amoun
   await settle(page);
   assert.ok(await undo.evaluate(el=>document.activeElement===el),'queued undo focus');
   const failure=page.waitForEvent('requestfailed',{predicate:req=>req.url()===origin+path});
-  await page.keyboard.press('Enter');
+  const retry=page.waitForRequest(origin+path);
+  try{
+   await page.keyboard.press('Enter');
+   await retry;
+   assert.ok(await page.locator('#history-scope').isDisabled());
+   assert.ok(await page.locator('#history-refresh').isDisabled());
+  }finally{replay.resolve();}
   await failure;
   await page.locator('#sync-status[data-status=resource-pending][data-state=problem]').waitFor();
   assert.equal(writes.length,3);
@@ -799,6 +807,8 @@ async function checkWandRetry(page,{requests,width,height,font,button,unit,amoun
   assert.equal(writes[2].delta,1);
   const inverse=page.locator('[data-history-entry="queued:'+writes[2].mutationId+'"]');
   await inverse.waitFor();
+  assert.ok(await page.locator('#history-scope').isEnabled());
+  assert.ok(await page.locator('#history-refresh').isEnabled());
   await settle(page);
   assert.equal(await page.locator('[data-history-entry^="queued:"]').count(),1);
   assert.match(await inverse.innerText(),/Отмена · Палочка секретов · экземпляр № 2: 1 → 2/);

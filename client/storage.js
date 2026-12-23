@@ -776,9 +776,15 @@ const SkazStorage = (() => {
         resourceGeneration++;status='resource-pending';projectResources();render('resources',{resourceQueueChanged:true});
         // A replay can confirm the original command before its inverse loses the reply.
         // Read the remaining queue only after the send attempt settles.
-        const context=contextKey(),serial=historyRequestSerial;
-        await flushResources();
-        if(context===contextKey()&&serial===historyRequestSerial)await refreshHistory(scope,focus);
+        const context=contextKey(),serial=++historyRequestSerial;
+        const enabled=historyControls.filter(control=>!control.disabled);
+        for(const control of enabled)control.disabled=true;
+        try{
+          await flushResources();
+          if(context===contextKey()&&serial===historyRequestSerial)await refreshHistory(scope,focus);
+        }finally{
+          for(const control of enabled)control.disabled=false;
+        }
       }catch(error){toast(error.message);}
     });
     const scopeButton=$('#history-scope'), refreshButton=$('#history-refresh');
