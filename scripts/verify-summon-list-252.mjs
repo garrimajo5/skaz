@@ -17,7 +17,8 @@ try{
  await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
  mkdirSync(dir,{recursive:true});
  await checkList();
- await checkLongRosterReturn();
+ await checkLongRosterReturn(11);
+ await checkLongRosterReturn(2);
  await checkCampaignReturn();
  await checkTurnIdentity(await openGame(),dir,frame);
  for(const theme of ['polar','coal','atlas'])await checkSwitchConfirmation(theme);
@@ -137,7 +138,7 @@ async function checkSwitchConfirmation(theme){
  console.log(theme,{minText,minFocus},'confirmation contrast, focus and unsaved summon OK');
 }
 
-async function checkLongRosterReturn(){
+async function checkLongRosterReturn(index){
  const {page,l,manager,list,active,hp,tap,add,id}=await openGame();
  const ids=[];
  for(let i=1;i<=11;i++)ids.push(await add(i,'Страж '+'дальнего северного перевала '.repeat(2)));
@@ -148,6 +149,10 @@ async function checkLongRosterReturn(){
   return {focused:el===document.activeElement,top:r.top-clip.top,bottom:clip.bottom-r.bottom,
    reachable:bottom>top&&el.contains(document.elementFromPoint(r.x+r.width/2,(top+bottom)/2))};
  };
+ if(index!==ids.length){
+  await tap(manager);await tap(list.nth(index));
+ }
+ const labels=l('#play-summon-form label');
  await tap(manager);await hp.fill('10');await hp.press('ArrowLeft');
  for(const [w,h] of [[820,1180],[1180,820],[390,844],[320,568],[568,320],[844,390],[700,240],[1512,982]]){
   await page.setViewportSize({width:h,height:w});await frame(page);
@@ -155,22 +160,37 @@ async function checkLongRosterReturn(){
   await page.setViewportSize({width:w,height:h});await frame(page);
   await back.press('Enter');await frame(page);await frame(page);
   const actor=await active.evaluate(measure);
-  assert.ok(actor.reachable,'selected participant at '+w);
+  assert.deepEqual(await labels.allTextContents(),['Имя','Текущие хиты','Максимум хитов'].map(label=>label+' · №'+index));
+  if(!actor.reachable){
+   assert.equal(index,2,'last selected participant should remain visible');
+   const name=await labels.first().evaluate(measure);
+   assert.ok(name.top>=0&&name.reachable,'numbered editor at '+w);
+  }
   for(const control of [source,manual]){
    const rect=await control.evaluate(measure);
    assert.ok(rect.reachable&&rect.top>=0&&rect.bottom>=0,JSON.stringify({w,rect}));
    assert.equal(rect.focused,control===source);
   }
-  await page.screenshot({path:join(dir,'return-'+w+'.png')});
-  assert.equal(await id(),ids.at(-1));
+  await page.screenshot({path:join(dir,'return-'+index+'-'+w+'.png')});
+  assert.equal(await id(),ids[index-1]);
   assert.equal(await list.count(),12);
   assert.deepEqual(await hp.evaluate(el=>[el.value,el.selectionStart,el.selectionEnd]),['10',1,1]);
   await page.keyboard.press('Tab');await frame(page);
   assert.ok((await manual.evaluate(measure)).focused);
   await page.keyboard.press('Enter');await frame(page);
+  assert.deepEqual(await labels.allTextContents(),['Имя','Текущие хиты','Максимум хитов']);
   await page.keyboard.press('Escape');await frame(page);
   const returned=await manual.evaluate(measure);
   assert.ok(returned.focused&&returned.reachable);
+ }
+ if(index===2){
+  const before=await list.allTextContents();
+  await hp.fill('0');await hp.press('Enter');await frame(page);
+  assert.equal(await id(),ids[1]);
+  await tap(manager);
+  before[index]=before[index].replace('хиты 2/12','хиты 0/12');
+  assert.match(before[index],/хиты 0\/12/);
+  assert.deepEqual(await list.allTextContents(),before);
  }
  await page.close();
 }

@@ -195,6 +195,12 @@ const SkazPlay = (()=>{
   // After rotation the old scroll offset can hide the other creation option.
   // Show as much of the selected participant as fits above both buttons.
   const selected=content.querySelector('[data-play-select-summon][aria-pressed="true"]')?.getBoundingClientRect();
+  // When the selection is far above the commands, reveal the numbered
+  // editor below them rather than unrelated participants.
+  if(selected&&sources.bottom-selected.bottom+2*gap>=viewport.height){
+   content.scrollTop+=Math.floor(sources.top-viewport.top-gap);
+   return;
+  }
   const top=Math.max(selected?.top??sources.top,sources.bottom+2*gap-viewport.height);
   const shift=top<viewport.top+gap?Math.floor(top-viewport.top-gap):Math.max(0,Math.ceil(sources.bottom+gap-viewport.bottom));
   if(shift)content.scrollTop+=shift;
@@ -211,6 +217,8 @@ const SkazPlay = (()=>{
    return '<button type="button" id="play-summon-choice-'+index+'" data-play-select-summon="'+escape(member?.id??'')+'" aria-pressed="'+pressed+'">'+
     (pressed?'<span aria-hidden="true">✓ </span>':'')+escape(title)+'</button>';
   }).join('');
+  const number=selected?summonNumber(current,selected):0;
+  const suffix=number?' · №'+number:'';
   const heading=healthOnly?'Хиты призыва':mode==='create'?'Новый призыв':'Призывы';
   const full=current.summons.length>=summonLimit;
   const limitHint=full?'<p>В этой вкладке можно держать до '+summonLimit+' призывов. Чтобы добавить ещё один, выбери призыв и нажми «Убрать призыв».</p>':'';
@@ -226,9 +234,9 @@ const SkazPlay = (()=>{
    return true;
   };
   modal('<section id="play-summon-dialog" data-fit-dialog-viewport data-close-on-route-change'+(returnToDraft?' data-cancel-on-close':'')+'><h2 id="play-summon-title">'+heading+'</h2>'+actions+
-   (full&&!selected?'':'<form id="play-summon-form">'+(healthOnly?'':'<label>Имя<input name="name" maxlength="80" required value="'+escape(selected?.name)+'"></label>')+
-   '<label>Текущие хиты<input id="play-summon-hp" name="hp" type="text" inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" required value="'+(selected?.hp??'')+'"></label>'+
-   '<label>Максимум хитов<input name="maximum" type="text" inputmode="numeric" pattern="0*[1-9][0-9]*" maxlength="4" title="От 1 до 9999" required value="'+(selected?.maxHp??'')+'"></label>'+
+   (full&&!selected?'':'<form id="play-summon-form">'+(healthOnly?'':'<label>Имя'+suffix+'<input name="name" maxlength="80" required value="'+escape(selected?.name)+'"></label>')+
+   '<label>Текущие хиты'+suffix+'<input id="play-summon-hp" name="hp" type="text" inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" required value="'+(selected?.hp??'')+'"></label>'+
+   '<label>Максимум хитов'+suffix+'<input name="maximum" type="text" inputmode="numeric" pattern="0*[1-9][0-9]*" maxlength="4" title="От 1 до 9999" required value="'+(selected?.maxHp??'')+'"></label>'+
    '<div class="dialog-actions"><button type="submit" class="primary">'+(selected?'Сохранить изменения':'Добавить призыв')+'</button>'+
    (selected&&!healthOnly?'<button type="button" id="play-remove-summon" aria-haspopup="dialog">Убрать призыв</button>':'')+
    (returnToDraft?'<button type="button" id="play-summon-back">Назад к призыву</button>':'')+
