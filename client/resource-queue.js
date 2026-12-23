@@ -80,7 +80,9 @@ const SkazResourceQueue = (() => {
   }
   undoInfo(targetId){
    const target=this.data?.commands.find(c=>c.mutationId===targetId);
-   if(!target||target.targetMutationId||this.data.commands.some(c=>c.targetMutationId===targetId))throw new Error('Операция уже отменена или отправлена');
+   if(!target)throw new Error('Записи больше нет в очереди. Обнови историю.');
+   if(target.targetMutationId)throw new Error('Повторная отмена недоступна');
+   if(this.data.commands.some(c=>c.targetMutationId===targetId))throw new Error('Отмена уже в очереди');
    if(target.resource.kind==='note')throw new Error('Личная заметка не отменяется из истории ресурсов');
    const later=this.data.commands.slice(this.data.commands.indexOf(target)+1);
    const conflict=SkazHealth.undoConflict(target.resource,later.map(command=>command.resource));
