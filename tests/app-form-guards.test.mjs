@@ -2661,6 +2661,28 @@ test('quick note cannot be sent if another game opens or resource writes are den
  }
 });
 
+test('comparison switches at the available text height without treating zoom as a keyboard',()=>{
+ const result=harness({hash:'#hero'}).run(`(()=>{
+  const blocks=$('#main .hero-biography');
+  const toolbar=$('#main .hero-toolbar');
+  let compact=false;
+  blocks.querySelector=selector=>selector==='.hero-comparison p'?{}:null;
+  blocks.style={removeProperty(){}};
+  blocks.classList.toggle=(name,value)=>{if(name==='compact-comparisons')compact=value};
+  toolbar.getBoundingClientRect=()=>({height:80});
+  getComputedStyle=el=>el===toolbar?{top:'12px'}:{lineHeight:'24px'};
+  window.innerHeight=640;
+  workspaceVerticalBounds=()=>({top:0,bottom:window.visualViewport.height});
+  const probe=(height,scale=1)=>{
+   window.visualViewport={height,scale};
+   syncHeroKeyboardSpace();
+   return compact;
+  };
+  return [probe(208),probe(207),probe(640),probe(150,2)].join(',');
+ })()`);
+ assert.equal(result,'false,true,false,false');
+});
+
 test('only an open biography editor reserves the lost keyboard height, never zoom or another tab',()=>{
  const h=harness();
  const result=h.run(`
@@ -2804,7 +2826,7 @@ test('a lost biography reply only rebases on the actual submitted text',async()=
   if(same)assert.doesNotMatch(form,/textarea|overwrite/);
   else{
    assert.match(form,/hero-bio-save-goals/);
-   assert.match(form,/hero-compare-goals[^]*<blockquote[^]*Лодка[^]*hero-bio-overwrite-goals/);
+   assert.match(form,/aria-label="Сохранённая версия" id="hero-compare-goals"[^]*В игре[^]*<blockquote[^]*Лодка[^]*hero-bio-overwrite-goals/);
    assert.match(form,/Лодка/);
    assert.match(form,/Маяк на острове/);
   }

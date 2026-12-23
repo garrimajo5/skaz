@@ -56,6 +56,12 @@ async function checkConcurrentDraft(page,store,accept){
    assert.equal(await page.locator('#hero-bio-overwrite-goals').count(),0);
    const save=page.locator('#hero-bio-save-goals');
    await save.scrollIntoViewIfNeeded();
+   const cramped=rotate&&i===1;
+   if(cramped){
+    const limit=await page.locator('.hero-toolbar').evaluate(bar=>
+     bar.getBoundingClientRect().bottom+2*parseFloat(getComputedStyle(bar).lineHeight)+8);
+    await setKeyboardHeight(page,limit);
+   }
    const originalButton=await save.boundingBox();
    await save.click();
    assert.equal(await page.locator('#hero-block-goals blockquote').textContent(),value);
@@ -64,6 +70,16 @@ async function checkConcurrentDraft(page,store,accept){
     const box=el.getBoundingClientRect();
     return document.activeElement===el&&el.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));
    }),'Focus the comparison before offering a destructive action');
+   if(cramped){
+    assert.ok(await comparison.locator('.hero-compare-short').isVisible());
+    assert.ok(await page.locator('#hero-block-goals blockquote').evaluate(el=>{
+     const range=document.createRange();
+     range.selectNodeContents(el);
+     const rect=range.getClientRects()[0];
+     return rect.top>=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom&&
+      rect.bottom<=visualViewport.height;
+    }),'the saved value must be visible before replacement is offered');
+   }
    await page.keyboard.press('Enter');
    assert.ok(await page.evaluate(({x,y,width,height})=>
     !document.elementFromPoint(x+width/2,y+height/2)?.closest('[data-biography-action="overwrite"]'),originalButton),
@@ -82,6 +98,10 @@ async function checkConcurrentDraft(page,store,accept){
     assert.equal(await previous.evaluate(el=>el.isConnected),false);
     assert.equal(await replace.isVisible(),true);
     assert.ok(await target.evaluate(el=>el===document.activeElement),'comparison focus survives a full render');
+   }
+   if(cramped){
+    await setKeyboardHeight(page,null);
+    assert.ok(await comparison.locator('.hero-compare-short').isHidden());
    }
    assert.deepEqual(await position(),original);
    assert.equal(store.read().revision,start.revision+i+1);
@@ -218,14 +238,16 @@ async function checkReadingRotation(page,store,selector='#hero-block-allies p.he
 
 // Model only visualViewport shrinking. The document and its media queries
 // keep their dimensions, as when a soft keyboard overlays the layout.
-async function checkKeyboardReturn(page,story,snapshot){
- const before=await story.evaluate(snapshot);
- const keyboard=height=>page.evaluate(async height=>{
+async function setKeyboardHeight(page,height){
+ return page.evaluate(async height=>{
   if(height)Object.defineProperty(visualViewport,'height',{configurable:true,value:height});
   else delete visualViewport.height;
   visualViewport.dispatchEvent(new Event('resize'));
   await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
  },height);
+}
+async function checkKeyboardReturn(page,story,snapshot){
+ const before=await story.evaluate(snapshot);
  const visible=async restored=>{
   const bounds=await story.evaluate(el=>{
    const box=el.getBoundingClientRect(),dock=document.querySelector('.bottomnav').getBoundingClientRect();
@@ -249,12 +271,12 @@ async function checkKeyboardReturn(page,story,snapshot){
   await page.locator('#session-menu-trigger').tap();
   await page.locator('#sync-history-chip').tap();
   await page.locator('#history-view').waitFor();
-  await keyboard(height);
+  await setKeyboardHeight(page,height);
   await page.keyboard.press('Escape');
   await page.locator('dialog[open]').waitFor({state:'hidden'});
   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
   await visible(false);
-  await keyboard(null);
+  await setKeyboardHeight(page,null);
   await visible(prior);
   if(height!==170)assert.deepEqual(await story.evaluate(snapshot),before);
   if(height===170){

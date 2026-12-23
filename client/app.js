@@ -105,7 +105,8 @@ function biographySection(id,label){
   +'<div class="panel-title hero-block-header"><h2 tabindex="-1" id="hero-'+id+'-heading">'+label+'</h2>'
   +'<div class="hero-block-actions">'+buttons+'</div></div>'+body
   +(draft?.unsent?'<p class="small" role="status">Есть новые правки. Сохрани их отдельно.</p>':'')
-  +(overwrite?'<div class="hero-comparison"><p tabindex="-1" id="hero-compare-'+id+'">Сохранённая версия</p>'
+  +(overwrite?'<div class="hero-comparison"><p tabindex="-1" role="heading" aria-level="3" aria-label="Сохранённая версия" id="hero-compare-'+id+'">'
+   +'<span>Сохранённая версия</span><span class="hero-compare-short">В игре</span></p>'
    +'<blockquote class="hero-biography-value">'+esc(value||'Поле очищено')+'</blockquote>'
    +'<details data-comparison-field="'+id+'"><summary id="hero-replace-'+id+'">Заменить моим текстом</summary>'
    +'<button type="button" id="hero-bio-overwrite-'+id+'" data-biography-action="overwrite" data-biography-field="'+id+'"'
@@ -1433,6 +1434,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  if(page==='hero'){
   if(!retainedPreparation){
    biographyDrafts.forEach(restoreBiographyPosition);
+   if(main.querySelector('.hero-comparison'))syncHeroKeyboardSpace();
    // A new server value hides the comparison. Never expand a different draft.
    for(const [id,draft] of openComparisons){
     if(draft&&biographyDrafts.get(id)===draft&&draft.conflict===(SkazStorage.biography?.()?.[id]??'')){
@@ -2063,6 +2065,15 @@ function syncHeroKeyboardSpace(){
  if(page!=='hero'||!viewport)return;
  const blocks=$('#main .hero-biography');
  if(!blocks)return;
+ const comparison=blocks.querySelector('.hero-comparison p');
+ if(comparison&&viewport.scale===1){
+  const toolbar=$('#main .hero-toolbar');
+  const bounds=workspaceVerticalBounds(viewport);
+  const start=Math.max(bounds.top,(parseFloat(getComputedStyle(toolbar).top)||0)+toolbar.getBoundingClientRect().height);
+  // Two heading lines, one quotation line, focus gap, row gap and quote padding.
+  const needed=3*parseFloat(getComputedStyle(comparison).lineHeight)+44;
+  blocks.classList.toggle('compact-comparisons',bounds.bottom-start<needed);
+ }
  // A visual-only keyboard leaves the document at its original scroll limit.
  if(SkazUI.keyboardReducesViewport(viewport,window.innerHeight)&&blocks.querySelector('textarea')){
   blocks.style.paddingBlockEnd=Math.ceil(window.innerHeight-viewport.height)+'px';
