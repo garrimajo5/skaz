@@ -142,8 +142,9 @@ function visibleBiographyAnchor(main,field){
    // A heading alone can peek out above the dock after a manual scroll.
    if(bounds.bottom<=top||bounds.top>=bottom){
     // A long comparison can fill the viewport with its editor above the toolbar.
-    const quote=block.querySelector('blockquote.hero-biography-value')?.getBoundingClientRect();
-    if(quote&&quote.top<=top&&quote.bottom>top+12)first??={...anchor,comparison:true};
+    const quote=block.querySelector('blockquote.hero-biography-value');
+    const box=quote?.getBoundingClientRect();
+    if(box&&box.top<=top&&box.bottom>top+12)first??={...anchor,comparison:quote.textContent};
     continue;
    }
    if(input===field)return anchor;
@@ -1674,6 +1675,10 @@ function captureSheetReturn(){
  return {scrollLeft:rail.scrollLeft,anchor,jumpId:block&&visibleHeroJump(block)?.id,
   passage:block&&capturePassage(block),width:window.innerWidth,height:window.innerHeight};
 }
+function sameSheetComparison(block,anchor){
+ return anchor.comparison===undefined||
+  block.querySelector('blockquote.hero-biography-value')?.textContent===anchor.comparison;
+}
 function restoreSheetReturn(saved){
  const rail=$('#main .hero-toolbar .profile-sections');
  if(!rail||!saved)return;
@@ -1683,11 +1688,11 @@ function restoreSheetReturn(saved){
  if(!block)return;
  // A subsequent trip through History should follow the same visible draft
  // even when focus has returned to the navigation rather than the field.
- const comparing=saved.anchor.comparison&&block.querySelector('blockquote.hero-biography-value');
- const field=comparing?null:block.querySelector('textarea');
+ const unchanged=sameSheetComparison(block,saved.anchor);
+ const field=unchanged&&saved.anchor.comparison!==undefined?null:block.querySelector('textarea');
  if(field)rememberSheetEditor(field);
  if(saved.jumpId)revealHeroSectionButton(document.getElementById(saved.jumpId));
- if(saved.width===window.innerWidth&&saved.height===window.innerHeight){
+ if(unchanged&&saved.width===window.innerWidth&&saved.height===window.innerHeight){
   restoreBiographyAnchor(block,saved.anchor);
   return;
  }
@@ -1707,7 +1712,8 @@ function restoreSheetReturn(saved){
   resizeIdleBiography(biographyDrafts.get(id),id);
   return;
  }
- const line=passageOffset(block,saved.passage);
+ // An overwrite may finish while History is open. Never reuse its old quote offset.
+ const line=unchanged?passageOffset(block,saved.passage):null;
  const top=line==null?Math.max(start+4,Math.min(saved.anchor.top,end-height-4)):start+4-line;
  restoreSectionTop(block,top);
  if(line!=null){

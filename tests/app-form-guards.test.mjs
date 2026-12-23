@@ -1837,6 +1837,19 @@ test('a shortened section returns below the pinned toolbar when the saved offset
  assert.deepEqual(JSON.parse(shifts),[6,60]);
 });
 
+test('a comparison bookmark expires after overwrite or replacement with another long version',()=>{
+ const h=harness({hash:'#hero'});
+ const result=h.run(`(()=>{
+  const anchor={comparison:'Первая версия'.repeat(100)};
+  const match=(tag,textContent)=>sameSheetComparison({
+   querySelector:s=>s===tag+'.hero-biography-value'?{textContent}:null
+  },anchor);
+  return JSON.stringify([match('blockquote',anchor.comparison),match('p',anchor.comparison),
+   match('blockquote','Ещё более длинная версия'.repeat(100))]);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[true,false,false]);
+});
+
 test('a passage bookmark uses the visible text node only and ignores a shortened passage',()=>{
  const h=harness({hash:'#hero'});
  const result=h.run(`(()=>{
