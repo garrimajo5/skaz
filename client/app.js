@@ -2534,6 +2534,16 @@ function positionWorkspaceNotice(campaign=false){
   if(shift===undefined&&page==='play'&&document.activeElement?.matches?.(consumablesFocusSelector))shift=offset(0);
   // In a short viewport keep the focused charge command clear before the read-only row.
   if(shift===undefined&&itemDetails.length)shift=offset(0,controls.filter(rect=>!itemDetails.includes(rect)));
+  // A passive confirmation can cover a read-only label before it covers the restored button.
+  if(shift===undefined&&page==='inventory'&&message.dataset.kind==='success'&&!message.querySelector('button')&&document.activeElement?.matches?.(inventoryAmountSelector)){
+   const active=[document.activeElement.getBoundingClientRect(),...menuBounds];
+   const row=document.activeElement.closest('.inventory-item');
+   const facts=row?.querySelector('.inventory-item-facts');
+   shift=offset(0);
+   if(shift===undefined&&row)shift=offset(4,[row.getBoundingClientRect(),...menuBounds]);
+   if(shift===undefined&&facts)shift=offset(4,[facts.getBoundingClientRect(),...active]);
+   shift=shift??offset(6,active)??offset(0,active);
+  }
   if(shift===undefined)message.classList.remove('workspace-notice-compact');
  }
  if(shift===undefined&&message.querySelector('#undo')){
