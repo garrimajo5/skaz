@@ -159,6 +159,32 @@ async function checkReadingPosition(page,store){
  }finally{await other.close();}
 }
 
+async function checkMagicReturn(page,story,snapshot){
+ const move=async route=>{
+  await page.locator('nav:visible [data-page='+route+']:visible').first().tap();
+  await page.locator('body[data-page='+route+']').waitFor();
+  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+ };
+ const before=await story.evaluate(snapshot);
+ await story.focus();
+ await move('spells');
+ await move('spells');
+ await move('hero');
+ assert.deepEqual(await story.evaluate(snapshot),before);
+ assert.ok(await story.evaluate(el=>{
+  const r=el.getBoundingClientRect();
+  const jump=document.querySelector('#hero-jump-backstory').getBoundingClientRect();
+  const rail=document.querySelector('.hero-toolbar .profile-sections').getBoundingClientRect();
+  return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===el&&
+   jump.left>=rail.left-1&&jump.right<=rail.right+1;
+ }),'visible draft and jump after magic');
+ await move('hero');
+ assert.equal(await page.evaluate(()=>scrollY),0);
+ await move('spells');
+ await move('hero');
+ assert.equal(await page.evaluate(()=>scrollY),0);
+}
+
 async function checkHistoryReturn(page,story,snapshot,width,height){
  const crest=page.locator('#session-menu-trigger');
  const settle=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
@@ -207,7 +233,7 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
  let context,page,release;
  try{
   await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
-  context=await browser.newContext({viewport:{width,height}});
+  context=await browser.newContext({viewport:{width,height},hasTouch:true});
   context.setDefaultTimeout(7500);
   page=await context.newPage();
   const errors=[];
@@ -236,6 +262,7 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   const original=await story.evaluate(snapshot);
   assert.deepEqual(original.slice(0,4),[text,text.length-1,text.length,'backward']);
   await checkHistoryReturn(page,story,snapshot,width,height);
+  await checkMagicReturn(page,story,snapshot);
   await jump('goals');
   assert.equal(await field.inputValue(),'Найти маяк');
   // Delay only the first submission. The application still handles a real response.
