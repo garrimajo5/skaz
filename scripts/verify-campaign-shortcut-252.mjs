@@ -238,6 +238,29 @@ async function verifyFocus(page,theme){
   assert.deepEqual([actual.visible,actual.target],[true,expected],JSON.stringify(actual));
   rows.push({name:'return-magic-'+size.width,actual,selection:await active(page)});
  }
+ // The player can enter Campaign directly from either rail, without a People shortcut.
+ for(const [from,to] of [[320,320],[320,568],[1180,320],[744,744]]){
+  const viewport=w=>({width:w,height:w===568?320:w===1180?820:w===744?1133:568});
+  const nav=from===1180?'.sidebar nav':'.bottomnav';
+  await page.setViewportSize(viewport(from));await settle(page);
+  await button(nav,'hero').tap();
+  await button(nav,'campaign').tap();
+  await page.locator('.campaign-sections [data-target="people"]').tap();
+  await page.locator('#campaign-query').waitFor();
+  await page.setViewportSize(viewport(to));await settle(page);
+  await page.locator('[data-campaign-action=return-game]').tap();await settle(page);
+  const selected=button('.bottomnav','hero');
+  assert.equal(await selected.getAttribute('aria-current'),'page');
+  const expected=await selected.evaluate(el=>{
+   const bar=el.closest('nav'),bounds=bar.getBoundingClientRect();
+   const r=el.getBoundingClientRect(),campaign=bar.querySelector('[data-page=campaign]').getBoundingClientRect();
+   if(r.left<bounds.left-1||r.right>bounds.right+1)return 'clipped';
+   return campaign.right-r.left>bar.clientWidth?'hero':'campaign';
+  });
+  const actual=await focus();
+  assert.deepEqual([actual.visible,actual.target],[true,expected],JSON.stringify({from,to,actual}));
+  rows.push({name:'return-sheet-'+from+'-'+to,actual,selection:await active(page)});
+ }
  return rows;
 }
 
