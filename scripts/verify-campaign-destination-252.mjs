@@ -86,6 +86,8 @@ try{
       }
       if(focusOnly)assert.equal(await nav.locator('[aria-current=page]').getAttribute('data-target'),'overview');
       if(!focusOnly&&key==='people'&&width===320&&font===24){
+       await page.locator('#campaign-section-heading').evaluate(el=>el.focus({preventScroll:true}));
+       assert.ok(await page.locator('#campaign-section-heading:focus').count());
        await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await settle(page);
        assert.ok(await page.locator('#campaign-section-heading').evaluate(el=>el.getBoundingClientRect().top>document.querySelector('.bottomnav').getBoundingClientRect().top));
        await resize(page,{width:height,height:width});await settle(page);
