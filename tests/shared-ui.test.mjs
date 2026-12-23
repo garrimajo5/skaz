@@ -1,3 +1,4 @@
+import SkazItemCharges from '../client/item-charges.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
@@ -23,10 +24,10 @@ test('paging reveals the focused workspace action including the reverse directio
 const storage=await readFile(new URL('../client/storage.js',import.meta.url),'utf8');
 const metadataSource=storage.slice(storage.indexOf('  function inventoryRowMetadata('),storage.indexOf('  async function inventory(',storage.indexOf('  function inventoryRowMetadata(')));
 test('collapsed inventory metadata distinguishes zero and unknown charges per unit and bounds long stacks',()=>{
- const c=vm.createContext({esc:String});vm.runInContext(source+'\n'+metadataSource,c);const metadata=vm.runInContext('inventoryRowMetadata',c);
+ const c=vm.createContext({esc:String,SkazItemCharges});vm.runInContext(source+'\n'+metadataSource,c);const metadata=vm.runInContext('inventoryRowMetadata',c);
  const text=metadata({quantity:4,chargeCounts:[0,null,7,2],entry:{item:{attunement:true,charges:{max:7}}}});
- assert.equal(text,'Требует настройки · Заряды: 0/7 · укажи остаток · 7/7 · ещё 1');
- const html=row({name:{ru:'Палочка'},metadata:text});assert.match(html.match(/<summary>([\s\S]*?)<\/summary>/)[1],/0\/7 · укажи остаток · 7\/7/);
+ assert.equal(text,'Требует настройки · Заряды: №1 0/7 · №2 укажи остаток · №3 7/7 · ещё 1');
+ const html=row({name:{ru:'Палочка'},metadata:text});assert.match(html.match(/<summary>([\s\S]*?)<\/summary>/)[1],/№1 0\/7 · №2 укажи остаток · №3 7\/7/);
  assert.equal(metadata({quantity:1,entry:{}}),'Требование настройки не указано');
 });
 test('imported names, descriptions and badge cannot introduce active markup into shared rows',()=>{

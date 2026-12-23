@@ -763,19 +763,13 @@ const SkazPlay = (()=>{
  }
 
  function consumableRow(item){
-  const {entry,catalogId,quantity,chargeCounts}=item;
+  const {entry,catalogId,quantity}=item;
   const charges=(entry.item||entry.artifact)?.charges;
   const balance='×'+quantity;
-  const shown=charges?Array.from({length:Math.min(quantity,3)},(_,index)=>chargeCounts?.[index]):[];
-  const more=quantity-shown.length;
-  const single=charges&&quantity===1?SkazItemCharges.balance(item,0):null;
-  const fullCounts=single?.value!=null?single.value+' из '+single.maximum:shown.map(value=>value??'не указаны').join(' / ');
-  const compactCounts=single?.value!=null?single.value+'/'+single.maximum:shown.map(value=>value??'?').join(' / ');
-  const full=charges?balance+' · заряды '+fullCounts+(more?' · ещё '+more:''):balance;
-  const compact=charges?balance+' · '+compactCounts+(more?' +'+more:''):'';
-  const details=charges?`<span class="play-balance-full">${full}</span><span class="play-balance-short" aria-hidden="true">${compact}</span>`:balance;
+  const counts=charges&&SkazItemCharges.formatSummary(SkazItemCharges.summary(item));
+  const details=counts?`<span class="play-balance-full">${balance} · заряды ${escape(counts.full)}</span><span class="play-balance-short" aria-hidden="true">${balance} · ${escape(counts.compact)}</span>`:balance;
   const name=escape(entry.name.ru),id=escape(catalogId);
-  const chargeAction=charges&&Array.from({length:quantity},(_,index)=>chargeCounts?.[index]).some(value=>value==null)?'Указать заряды':'Заряды';
+  const chargeAction=counts?.action;
   const reviewHint=queueReviewHint();
   const action=charges
    ?`<button class="play-action-command" data-play-charges="${id}" aria-label="${chargeAction}: ${name}${reviewHint}"${reviewHint?' disabled':''}>${SkazPlayPresentation.commandCopy(chargeAction)}</button>`

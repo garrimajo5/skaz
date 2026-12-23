@@ -809,8 +809,8 @@ test('unknown charges open in Inventory and cannot open another hero editor',asy
  const h=harness(),item={catalogId:'wand',quantity:2,chargeCounts:[0,null],entry:{id:'wand',name:{ru:'Палочка'},artifact:{charges:{max:7}}}};
  await loaded(h,[],[item]);
  const html=h.get('play-content').innerHTML;
- assert.match(html,/class="play-balance-full">×2 · заряды 0 \/ не указаны/);
- assert.match(html,/class="play-balance-short" aria-hidden="true">×2 · 0 \/ \?/);
+ assert.match(html,/class="play-balance-full">×2 · заряды №1 0\/7 · №2 не указаны/);
+ assert.match(html,/class="play-balance-short" aria-hidden="true">×2 · №1 0\/7 · №2 \?/);
  assert.match(html,/aria-label="Указать заряды: Палочка"/);
  const button={id:'',dataset:{playCharges:'wand'}};
  await h.click('',button.dataset,button);
