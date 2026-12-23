@@ -2880,7 +2880,7 @@ document.addEventListener('click',e=>{
   const returning=nav&&page==='spells'&&destination==='hero'&&magicDraftReturn?.route===routeVersion?magicDraftReturn:null;
   const leaving=nav&&page==='hero'&&destination==='spells'?rememberMagicDraft():null;
   go(destination,section);
-  magicDraftReturn=leaving&&page==='spells'?{...leaving,route:routeVersion}:null;
+  if(leaving&&page==='spells')magicDraftReturn={...leaving,route:routeVersion};
   if(returning&&page==='hero'&&returning.context===SkazStorage.contextKey()&&
      biographyDrafts.get(returning.id)===returning.draft)restoreSheetReturn(returning.sheet);
   if(document.activeElement===b)rememberWorkspaceResizeFocus({target:b});

@@ -168,6 +168,7 @@ async function checkMagicReturn(page,story,snapshot){
  const before=await story.evaluate(snapshot);
  await story.focus();
  await move('spells');
+ await move('spells');
  await move('hero');
  assert.deepEqual(await story.evaluate(snapshot),before);
  assert.ok(await story.evaluate(el=>{
