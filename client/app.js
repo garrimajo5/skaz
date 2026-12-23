@@ -1618,6 +1618,7 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDest
 }
 // The sheet is unmounted in Campaign. Keep an offset into the visible text,
 // never a second copy of the biography or a live Range into the old sheet.
+const restoredPassages=new WeakMap();
 function capturePassage(block){
  const text=block.querySelector('p.hero-biography-value');
  if(!text?.firstChild)return null;
@@ -1626,6 +1627,10 @@ function capturePassage(block){
  if(rect.top>=top)return null;
  const x=rect.left+2,y=top+12;
  if(y>=rect.bottom||y>=workspaceVerticalBounds(window.visualViewport).bottom)return null;
+ // A wider line can start several words before the original bookmark.
+ // Reuse it only while the same text is still at the restored position.
+ const prior=restoredPassages.get(text.firstChild);
+ if(prior&&prior.width===rect.width&&Math.abs(prior.top-(rect.top-top))<1)return prior.offset;
  const caret=document.caretPositionFromPoint?.(x,y);
  if(caret?.offsetNode===text.firstChild)return caret.offset;
  const range=document.caretRangeFromPoint?.(x,y);
@@ -1689,6 +1694,11 @@ function restoreSheetReturn(saved){
  const line=passageOffset(block,saved.passage);
  const top=line==null?Math.max(start+4,Math.min(saved.anchor.top,end-height-4)):start+4-line;
  restoreSectionTop(block,top);
+ if(line!=null){
+  const text=block.querySelector('p.hero-biography-value');
+  const rect=text.getBoundingClientRect();
+  restoredPassages.set(text.firstChild,{offset:saved.passage,width:rect.width,top:rect.top-start});
+ }
 }
 function campaignReturnTarget(){
  const previous=campaignReturn?.context===SkazStorage.contextKey()?campaignReturn:null;
