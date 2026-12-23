@@ -2347,7 +2347,21 @@ function revealReadingFocus(target){
  if(target!==document.activeElement)return;
  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
  const margin=target.id==='play-summon-stat-block'?6:4;
- // Keep the focused control with its context when both fit on screen.
+ // Keep the summon selector above HP when both fit below the fixed crest.
+ if(target.id==='workspace-health'){
+  const screen=target.closest('.play-screen[data-play-summon-id]');
+  const tools=screen?.querySelector(':scope > .play-actor-tools');
+  if(tools&&tools.getClientRects().length){
+   const first=tools.getBoundingClientRect().top;
+   const last=target.getBoundingClientRect().bottom;
+   const start=Math.max(top+margin,fixedCrestBounds()?.clearTop??0);
+   if(first<start&&last-first<=bottom-margin-start){
+    window.scrollBy({top:Math.floor(first-start),behavior:'instant'});
+    scheduleWorkspaceNotice();
+    return;
+   }
+  }
+ }
  const group=readingFocusGroup(target);
  const rect=group?.getBoundingClientRect();
  const fits=rect&&rect.height+margin*2<=bottom-top;
