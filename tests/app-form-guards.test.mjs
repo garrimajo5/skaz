@@ -1802,9 +1802,9 @@ test('sheet return notices visual-only keyboard changes but ignores zoom and bro
   };
   const out=[changed(640),changed(592),changed(300,2),changed(300)];
   saved.keyboardHeight=sheetKeyboardHeight();
-  return [...out,changed(300),changed(320),changed(640)].join(',');
+  return [...out,changed(300),changed(320,2),changed(320),changed(640)].join(',');
  })()`);
- assert.equal(result,'false,false,false,true,false,true,true');
+ assert.equal(result,'false,false,false,true,false,false,true,true');
 });
 
 test('campaign return adjusts a remounted draft after the toolbar reduces its height',()=>{

@@ -1667,14 +1667,6 @@ function rememberMagicDraft(){
  return draft?{sheet,id,draft,context:SkazStorage.contextKey()}:null;
 }
 
-function sheetKeyboardHeight(){
- const view=window.visualViewport;
- return SkazUI.keyboardReducesViewport(view,window.innerHeight)?view.height:null;
-}
-function sheetViewportChanged(saved){
- return saved.width!==window.innerWidth||saved.height!==window.innerHeight||
-  (saved.keyboardHeight??null)!==sheetKeyboardHeight();
-}
 function captureSheetReturn(){
  const main=$('#main'),rail=main.querySelector('.hero-toolbar .profile-sections');
  if(!rail)return null;
@@ -1842,6 +1834,14 @@ function rememberSheetEditor(field){
 }
 function lastSheetEditor(){
  return lastBiographyEditor?.route===routeVersion?document.getElementById(lastBiographyEditor.id):null;
+}
+function sheetKeyboardHeight(){
+ const view=window.visualViewport;
+ return view&&SkazUI.keyboardReducesViewport(view,window.innerHeight)?view.height:null;
+}
+function sheetViewportChanged(saved){
+ if(saved.width!==window.innerWidth||saved.height!==window.innerHeight)return true;
+ return window.visualViewport?.scale===1&&(saved.keyboardHeight??null)!==sheetKeyboardHeight();
 }
 function rememberHistorySheet(dialog,content){
  if(!content.querySelector('#history-view')||page!=='hero'){
@@ -2103,19 +2103,25 @@ function rememberHeroFocusView(){
 }
 // A blurred editor no longer receives the focused resize callback when
 // the keyboard closes. Release only limits imposed by that keyboard.
-const keyboardSizedEditors=new WeakSet();
+const keyboardSizedEditors=new WeakMap();
 function releaseHeroKeyboardSpace(draft,id){
  const field=document.getElementById('hero-bio-input-'+id);
  if(!keyboardSizedEditors.has(field)||field===document.activeElement)return;
+ const prior=keyboardSizedEditors.get(field);
  keyboardSizedEditors.delete(field);
- field.style.removeProperty('--hero-editor-space');
+ if(prior.limit&&prior.width===window.innerWidth&&prior.height===window.innerHeight){
+  field.style.setProperty('--hero-editor-space',prior.limit);
+ }else field.style.removeProperty('--hero-editor-space');
 }
 function revealHeroEditor(view){
  const {field,top,bottom}=view;
  const space=Math.floor(bottom-top);
  if(space<32)return;
- if(sheetKeyboardHeight()!=null)keyboardSizedEditors.add(field);
- else keyboardSizedEditors.delete(field);
+ if(sheetKeyboardHeight()!=null){
+  if(!keyboardSizedEditors.has(field))keyboardSizedEditors.set(field,{
+   limit:field.style.getPropertyValue('--hero-editor-space'),width:window.innerWidth,height:window.innerHeight
+  });
+ }else keyboardSizedEditors.delete(field);
  field.style.setProperty('--hero-editor-space',space+'px');
  const bounds=field.getBoundingClientRect();
  const shift=bounds.top<top?Math.floor(bounds.top-top):Math.max(0,Math.ceil(bounds.bottom-bottom));
