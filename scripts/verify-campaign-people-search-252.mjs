@@ -8,13 +8,15 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','return','rows'].includes(mode))){
- throw new Error('Usage: node scripts/verify-campaign-people-search-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe | return | rows]');
+if(!playwright||!output||(mode&&!['observe','return','rows','menu'].includes(mode))){
+ throw new Error('Usage: node scripts/verify-campaign-people-search-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe | return | rows | menu]');
 }
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture(), exported=source.exportActive(15);
 source.close();
-const profiles=mode==='rows'?
+const profiles=mode==='menu'?
+ [[320,568,'coal'],[568,320,'polar'],[390,844,'atlas'],[820,1180,'coal'],[1180,820,'polar'],[1512,982,'atlas']]
+  .flatMap(([width,height,theme])=>[false,true].map(retry=>({width,height,theme,status:503,retry}))):mode==='rows'?
  [[320,568,'coal'],[390,844,'atlas'],[1180,820,'polar']].flatMap(([width,height,theme])=>
   [200,403,503].flatMap(status=>[1,2].map(index=>({width,height,theme,status,index}))))
   .concat([1,2].map(index=>({width:320,height:240,theme:'polar',status:503,index})))
@@ -117,6 +119,59 @@ async function verifyReturn(page,profile,input,rename){
  }
 }
 
+async function verifyMenu(page,profile){
+ const menu=page.locator('#session-menu');
+ const tab=async()=>{
+  await page.keyboard.press('Tab');
+  await settle(page);
+  const state=await page.evaluate(()=>{
+   const el=document.activeElement,box=el.getBoundingClientRect();
+   const checks=[box.top+2,box.top+box.height/2,box.bottom-2];
+   const covered=checks.find(y=>!el.contains(document.elementFromPoint(box.left+box.width/2,y)));
+   return {id:el.id||el.dataset.campaignAction,hit:covered===undefined,covered};
+  });
+  assert.ok(state.hit,JSON.stringify({profile,state}));
+  return state.id;
+ };
+ await page.locator('#session-menu-trigger').press('Enter');
+ await settle(page);
+ assert.equal(await menu.evaluate(el=>el.open),true);
+ await tab();
+ if(profile.retry){
+  await page.setViewportSize({width:profile.height,height:profile.width});
+  await settle(page);
+ }
+ await page.keyboard.press('Escape');
+ await settle(page);
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'session-menu-trigger');
+ assert.equal(await menu.evaluate(el=>el.open),false);
+ await page.keyboard.press('Enter');
+ await settle(page);
+ const visited=new Set(),goal=profile.retry?'reload':'dismiss-search-error';
+ for(let i=0;i<48&&!visited.has(goal);i++){
+  const id=await tab();
+  visited.add(id);
+  if(id==='workspace-hero-link'&&!profile.retry)await page.screenshot({path:join(output,'hero-'+profile.width+'.png')});
+ }
+ for(const id of ['workspace-hero-link','workspace-health','workspace-wallet','reload',goal]){
+  assert.ok(visited.has(id),JSON.stringify({profile,id}));
+ }
+ assert.equal(await menu.evaluate(el=>el.open),false);
+ if(profile.retry){
+  await page.setViewportSize({width:profile.width,height:profile.height});
+  await settle(page);
+  assert.ok(await page.evaluate(()=>{
+   const el=document.activeElement,box=el.getBoundingClientRect();
+   return el.dataset.campaignAction==='reload'&&el.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height/2));
+  }),JSON.stringify(profile));
+ }
+ await page.keyboard.press('Enter');
+ await page.locator('#campaign-people-results[aria-busy=false]').waitFor({state:'attached'});
+ await settle(page);
+ assert.equal(await page.locator('#campaign-notice button').count(),0);
+ assert.equal(await page.locator(rows).count(),profile.retry?1:4);
+ assert.equal(await page.evaluate(()=>document.activeElement.id),profile.retry?'campaign-query':'campaign-content');
+}
 async function run(browser,profile){
  const store=openStore(':memory:',{campaignPeople:true,coinWalletWrites:true});
  const command=fields=>({mutationId:randomUUID(),expectedRevision:store.read().revision,...fields});
@@ -190,6 +245,16 @@ async function run(browser,profile){
    assert.equal(await page.getByRole('button',{name:'Ищем…',exact:true}).isVisible(),true);
    assert.equal(during.focus,'campaign-query');
    assert.equal(during.busy,'true');
+  }
+  if(mode==='menu'){
+   release();
+   assert.equal((await result).status(),503);
+   await page.locator('#campaign-notice[data-retained]').waitFor();
+   await page.unrouteAll();
+   await verifyMenu(page,profile);
+   assert.equal(store.read().revision,initial.revision);
+   assert.deepEqual(errors,[]);
+   return {profile,passed:true};
   }
   if(mode==='rows'){
    // Tab can reach a previous result while a new query is still loading.
