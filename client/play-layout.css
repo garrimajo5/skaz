@@ -1117,8 +1117,15 @@ body[data-theme="polar"] .play-effects {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
-    line-height: 1.5;
+    /* Older engines need matching units when the browser enlarges text. */
+    line-height: 1.5em;
     block-size: 3em;
+  }
+  @supports (block-size: 2lh) {
+    .play-screen[data-play-summon-id] .play-actor-strip > .play-hero-band .play-hero-name strong {
+      line-height: 1.5;
+      block-size: 2lh;
+    }
   }
   .play-hero-band > .play-gold {
     flex: 0 1 auto;
