@@ -3286,7 +3286,10 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const classText=classTitle?.parentElement;
  const classTextBounds=classText?.getBoundingClientRect();
  const showClassText=classTextBounds&&classTextBounds.height<=bottom-top;
- const visibleTarget=showLabel?label:(showClassText?classText:classTitle)||field;
+ // An oversized history row can expose its last action while clipping the selected change.
+ const historyTitle=resizeFocus&&field.matches('[data-history-entry]')&&focused.height+2*outlineClearance>bottom-top
+  ?field.querySelector('strong'):null;
+ const visibleTarget=showLabel?label:(showClassText?classText:classTitle)||historyTitle||field;
  const targetBounds=visibleTarget===field?focused:visibleTarget.getBoundingClientRect();
  const clearance=classTitle?0:outlineClearance;
  const description=resizeFocus&&isOpenAdvancementReading(field)
