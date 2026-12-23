@@ -200,10 +200,12 @@ const SkazPlay = (()=>{
   const heading=healthOnly?'Хиты призыва':mode==='create'?'Новый призыв':'Призывы';
   const full=current.summons.length>=summonLimit;
   const limitHint=full?'<p>В этой вкладке можно держать до '+summonLimit+' призывов. Чтобы добавить ещё один, выбери призыв и нажми «Убрать призыв».</p>':'';
+  const sources=full||healthOnly?'':(
+   (location.protocol==='file:'?'':'<button type="button" class="secondary" id="play-summon-bestiary">Выбрать в бестиарии</button>')+
+   (selected?'<button type="button" class="secondary" id="play-summon-new">Добавить вручную</button>':''));
   const actions=healthOnly?'<p>'+escape(summonDetails(current,selected))+'</p>':
    limitHint+(mode==='create'?'':'<div class="play-summon-list" role="group" aria-label="Активный участник">'+options+'</div>')+
-   (location.protocol==='file:'||full?'':'<button type="button" class="text-button" id="play-summon-bestiary">Выбрать в бестиарии</button>')+
-   (selected&&!full?'<button type="button" class="text-button" id="play-summon-new">Добавить вручную</button>':'');
+   (sources?'<div class="play-summon-list" role="group" aria-label="Добавить призыв">'+sources+'</div>':'');
   const cancelCreation=()=>{
    if(!returnToDraft||!valid())return false;
    returnToDraft();

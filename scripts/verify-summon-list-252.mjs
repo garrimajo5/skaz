@@ -55,6 +55,20 @@ async function checkSwitchConfirmation(theme){
  const {page,manager,form,list,hp,tap,add,id}=await openGame(theme);
  const first=await add(1,'Ворон');
  await tap(manager);
+ const bestiary=page.locator('#play-summon-bestiary'),manual=page.locator('#play-summon-new');
+ for(const [width,height] of [[320,568],[844,390],[820,1180]]){
+  await page.setViewportSize({width,height});await frame(page);
+  const a=await bestiary.boundingBox(),b=await manual.boundingBox();
+  assert.ok(a&&b&&a.height>=44&&b.height>=44,'both sources have touch targets');
+  assert.ok(b.x-a.x-a.width>=6||b.y-a.y-a.height>=6,'separate summon sources at '+width);
+  for(const control of [bestiary,manual]){
+   assert.ok(await control.evaluate(el=>el.scrollWidth<=el.clientWidth&&el.scrollHeight<=el.clientHeight));
+  }
+ }
+ await manual.press('Enter');await frame(page);
+ await page.locator('#play-summon-back').press('Enter');await frame(page);
+ assert.ok(await manual.evaluate(el=>document.activeElement===el),'manual creation returns to its trigger');
+ assert.equal(await id(),first);
  await tap(list.first());
  await tap(manager);
  const name=form.locator('[name=name]'),max=form.locator('[name=maximum]');
