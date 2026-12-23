@@ -745,8 +745,9 @@ async function checkWandUndo(page,{requests,counts,revision,before,mutationId,wi
 }
 
 const wandUndoRetries=['prepare-wands-undo','prepare-wands-undo-twice'];
-const wandRetries=['prepare-wands-reload','prepare-wands-manual',...wandUndoRetries];
+const wandRetries=['prepare-wands-queued-undo','prepare-wands-reload','prepare-wands-manual',...wandUndoRetries];
 async function checkWandRetry(page,{requests,width,height,font,button,unit,amount,play,counts}){
+ const queuedUndo=scenario==='prepare-wands-queued-undo';
  const manual=scenario==='prepare-wands-manual';
  const path=manual?'/api/inventory/charges':'/api/resources/change';
  const writes=[];
@@ -754,7 +755,7 @@ async function checkWandRetry(page,{requests,width,height,font,button,unit,amoun
  const before=await revision();
  await page.route(origin+path,async route=>{
   writes.push(route.request().postDataJSON());
-  if(writes.length>1)return route.continue();
+  if(writes.length>1&&!(queuedUndo&&writes.length===3))return route.continue();
   const saved=await route.fetch();
   assert.ok(saved.ok());
   await route.abort('failed');
@@ -775,6 +776,47 @@ async function checkWandRetry(page,{requests,width,height,font,button,unit,amoun
  }else{
   assert.equal(writes[0].resource.unit,1);
   assert.equal(writes[0].delta,-1);
+ }
+ if(queuedUndo){
+  // The server already spent the charge. The browser only knows the local queue.
+  await page.locator('#session-menu-trigger').tap();
+  await page.locator('#sync-history-chip').tap();
+  const undo=page.locator('[data-queued-undo="'+writes[0].mutationId+'"]');
+  assert.equal((await undo.innerText()).replace(/\s+/g,' '),'Отменить · Палочка секретов № 2');
+  await undo.focus();
+  await page.setViewportSize({width,height});
+  await settle(page);
+  assert.ok(await undo.evaluate(el=>document.activeElement===el),'queued undo focus');
+  const failure=page.waitForEvent('requestfailed',{predicate:req=>req.url()===origin+path});
+  await page.keyboard.press('Enter');
+  await failure;
+  await page.locator('#sync-status[data-status=resource-pending][data-state=problem]').waitFor();
+  assert.equal(writes.length,3);
+  assert.deepEqual(writes[1],writes[0]);
+  assert.equal(writes[2].targetMutationId,writes[0].mutationId);
+  assert.notEqual(writes[2].mutationId,writes[0].mutationId);
+  assert.equal(writes[2].resource.unit,1);
+  assert.equal(writes[2].delta,1);
+  const inverse=page.locator('[data-history-entry="queued:'+writes[2].mutationId+'"]');
+  await inverse.waitFor();
+  await settle(page);
+  assert.equal(await page.locator('[data-history-entry^="queued:"]').count(),1);
+  assert.match(await inverse.innerText(),/Отмена · Палочка секретов · экземпляр № 2: 1 → 2/);
+  assert.equal(await page.locator('[data-queued-undo]').count(),0);
+  assert.ok(await inverse.evaluate(el=>{
+   const title=el.querySelector('strong').getBoundingClientRect();
+   const panel=el.closest('dialog').getBoundingClientRect();
+   return document.activeElement===el&&title.top>=panel.top-1&&title.bottom<=panel.bottom+1;
+  }),'inverse focus and heading');
+  assert.deepEqual(await counts(),[0,2]);
+  assert.equal(await revision(),before+2);
+  await page.reload();
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  assert.deepEqual(writes,[writes[0],writes[0],writes[2],writes[2]]);
+  assert.deepEqual(requests.slice(3),Array(4).fill(path));
+  assert.deepEqual(await counts(),[0,2]);
+  assert.equal(await revision(),before+2);
+  return;
  }
  await page.setViewportSize({width,height});
  if(manual){
