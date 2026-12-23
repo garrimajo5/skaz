@@ -161,7 +161,13 @@ async function checkHealthReturn(){
  for(const [width,height] of [[320,568],[568,320],[390,844],[844,390],[700,240],[820,1180]]){
   await page.setViewportSize({width:height,height:width});await frame(page);
   await page.evaluate(()=>window.scrollTo(0,0));await frame(page);
+  // Each size must prove a real non-zero to zero write, even if a save is skipped.
+  if(await l('.play-hp-current').innerText()==='0'){
+   await tap(status);await hp.fill('2');await hp.press('Enter');await frame(page);
+  }
+  assert.equal(await l('.play-hp-current').innerText(),'2');
   if(width===390)await status.press('Enter');else await tap(status);
+  assert.equal(await hp.inputValue(),'2');
   await hp.fill('10');await hp.press('ArrowLeft');
   await page.setViewportSize({width,height});await frame(page);
   await resizeVisibleArea(page,165,40);
