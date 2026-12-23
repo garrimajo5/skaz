@@ -229,10 +229,13 @@ async function verifyFocus(page,theme){
   assert.equal(await selected.getAttribute('aria-current'),'page');
   assert.ok(await selected.evaluate(el=>{
    const r=el.getBoundingClientRect();
-   return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   const bar=el.closest('nav').getBoundingClientRect();
+   return r.left>=bar.left-1&&r.right<=bar.right+1&&r.top>=bar.top-1&&r.bottom<=bar.bottom+1
+    &&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
   }),theme+' '+size.width+' selected Magic visible on return');
   const actual=await focus();
-  assert.ok(actual.visible&&['campaign','spells'].includes(actual.target),JSON.stringify(actual));
+  const expected=process.env.SKAZ_QA_LARGE_PHONE==='1'?'spells':'campaign';
+  assert.deepEqual([actual.visible,actual.target],[true,expected],JSON.stringify(actual));
   rows.push({name:'return-magic-'+size.width,actual,selection:await active(page)});
  }
  return rows;
