@@ -1389,9 +1389,14 @@ test('inventory pagination keeps unapplied filters until explicit search or rese
  assert.equal(input.value,'Кольцо 1');assert.equal(select.value,'required');
  h.get('#inventory-prev-bottom').onclick();
  assert.match(html,/1–10 из 21/);
+ const results={innerHTML:'',style:{removeProperty(){}}},before=html;
+ input.getBoundingClientRect=()=>({top:40});
+ h.get('inventory-page').querySelector=selector=>selector==='#inventory-results'?results:input;
  h.get('#inventory-search').onsubmit({preventDefault(){}});
- assert.match(html,/1–1 из 1/);
- assert.match(html,/Кольцо 12/);
+ assert.equal(html,before,'search keeps the form mounted');
+ assert.match(results.innerHTML,/1–1 из 1/);
+ assert.match(results.innerHTML,/Кольцо 12/);
+ assert.doesNotMatch(results.innerHTML,/id="inventory-search"/);
  h.get('#inventory-reset').onclick();
  assert.equal(input.value,'');assert.equal(select.value,'');
  assert.match(html,/1–10 из 21/);

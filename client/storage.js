@@ -1464,7 +1464,7 @@ const SkazStorage = (() => {
       const owner=JSON.stringify([activeContext.campaignId,activeContext.characterId]);
       if(inventoryFilter.owner!==owner)inventoryFilter={owner,q:'',attunement:'',group:'all',offset:0};
       const pageSize=10;
-      function drawInventory(refocus) {
+      function drawInventory(refocus,{keepSearch=false}={}) {
         if(!visible())return;
         const query=inventoryFilter.q.trim().toLocaleLowerCase('ru');
         const matching=data.entries.map((item,index)=>({item,index})).filter(({item})=>{
@@ -1484,7 +1484,7 @@ const SkazStorage = (() => {
           for(const row of root.querySelectorAll('[data-inventory-index]'))updateInventoryRow(row,data.entries[Number(row.dataset.inventoryIndex)]);
           layoutChanged();
         }else{
-          paintInventory(`${inPage?'':`<div class="overline">${esc(state.profile.name)} · ${esc(state.profile.campaign)}</div>`}<h2 id="inventory-view" tabindex="-1" ${inPage?'':'autofocus'}>${inPage?'Предметы':'Инвентарь'}</h2><div class="inventory-count-bar"><p>${inPage?'':state.gold+' зм · '}Видов предметов: ${data.entries.length}</p><div class="inventory-tools">${inPage?'':'<button id="inventory-catalog" class="primary">Найти предмет в справочнике</button>'}${data.undo?inventoryUndoMarkup(data.undo,inPage):''}</div></div><div id="inventory-catalog-setup"></div>${inPage?inventoryCategories(data.entries):''}<form id="inventory-search" class="inventory-search" ${showSearch?'':'hidden'}><label for="inventory-query">Название RU / EN<input id="inventory-query" type="search" maxlength="200" value="${esc(inventoryFilter.q)}" placeholder="Например, кольцо или ring"></label><label for="inventory-attunement">Требование настройки<select id="inventory-attunement"><option value="">Все предметы</option><option value="required" ${inventoryFilter.attunement==='required'?'selected':''}>Требует настройки</option><option value="none" ${inventoryFilter.attunement==='none'?'selected':''}>Без настройки</option></select></label><div class="dialog-actions"><button type="submit">Найти в инвентаре</button><button type="button" id="inventory-reset">Сбросить</button></div></form><p class="small" ${showSearch?'':'hidden'}>Фильтр показывает требование предмета, а не выполненную настройку персонажа.</p>${pages('')}<div class="inventory-grid">${shown.map(({item,index},position)=>{
+          const results=`${pages('')}<div class="inventory-grid">${shown.map(({item,index},position)=>{
           const name=esc(item.entry.name.ru),charges=(item.entry.item||item.entry.artifact)?.charges;
           const chargeAction=inventoryChargeAction(item);
           const group=inventoryGroup(item);
@@ -1492,8 +1492,26 @@ const SkazStorage = (() => {
             ?`<h3 class="inventory-group">${group==='quick'?'Под рукой · расходники и заряды':inPage?'Снаряжение и прочее':'Остальные предметы'}</h3>`:'';
           if(inPage)return title+inventoryPageRow(item,index,name,chargeAction);
           return title+SkazUI.entryRow({entry:item.entry,name:item.entry.name,badge:`× ${item.quantity}`,metadata:inventoryRowMetadata(item),description:item.entry.text,extra:`${charges?`<p class="small">Заряды: ${esc(SkazItemCharges.formatSummary(SkazItemCharges.summary(item)).inventory)}.</p>`:''}`,actions:`${chargeAction?`<button data-inventory-charges="${index}" aria-label="${chargeAction}: ${name}">${chargeAction}</button>`:''}<button data-inventory-read="${index}" aria-label="Читать: ${name}">Читать</button><button data-inventory-remove="${index}" aria-label="Списать: ${name}">Списать</button>`});
-        }).join('') || `<p role="status">${data.entries.length?'По этим условиям ничего не найдено. Сбрось фильтры или измени название.':'Пока пусто. Найди предмет в справочнике и добавь его в инвентарь.'}</p>`}</div>${matching.length>pageSize?pages('-bottom'):''}<p>Здесь только сохранённые предметы. Списание меняет только количество. Настройка, лечение и бонусы не применяются автоматически. Отменить можно последнюю операцию, пока не было других изменений игры.</p>`);
-          if(typeof SkazCatalog!=='undefined')void SkazCatalog.offerSetup?.('inventory-catalog-setup')?.then(layoutChanged);
+        }).join('') || `<p role="status">${data.entries.length?'По этим условиям ничего не найдено. Сбрось фильтры или измени название.':'Пока пусто. Найди предмет в справочнике и добавь его в инвентарь.'}</p>`}</div>${matching.length>pageSize?pages('-bottom'):''}<p>Здесь только сохранённые предметы. Списание меняет только количество. Настройка, лечение и бонусы не применяются автоматически. Отменить можно последнюю операцию, пока не было других изменений игры.</p>`;
+          // Keep the native search field, selection and IME when applying a query on this page.
+          const list=keepSearch&&root?.querySelector('#inventory-results');
+          if(list){
+            const queryField=root.querySelector('#inventory-query');
+            const anchor=queryField.getBoundingClientRect().top;
+            list.style.removeProperty('min-height');
+            list.innerHTML=results;
+            // Short results can clamp the document scroll position while typing.
+            const shift=queryField.getBoundingClientRect().top-anchor;
+            if(shift>0&&anchor>=0&&anchor<window.innerHeight){
+              const targetTop=list.getBoundingClientRect().top-shift;
+              list.style.minHeight='min(100vh, '+Math.ceil(window.innerHeight-targetTop)+'px)';
+              window.scrollBy({top:shift,behavior:'instant'});
+            }
+            layoutChanged();
+          }else{
+            paintInventory(`${inPage?'':`<div class="overline">${esc(state.profile.name)} · ${esc(state.profile.campaign)}</div>`}<h2 id="inventory-view" tabindex="-1" ${inPage?'':'autofocus'}>${inPage?'Предметы':'Инвентарь'}</h2><div class="inventory-count-bar"><p>${inPage?'':state.gold+' зм · '}Видов предметов: ${data.entries.length}</p><div class="inventory-tools">${inPage?'':'<button id="inventory-catalog" class="primary">Найти предмет в справочнике</button>'}${data.undo?inventoryUndoMarkup(data.undo,inPage):''}</div></div><div id="inventory-catalog-setup"></div>${inPage?inventoryCategories(data.entries):''}<form id="inventory-search" class="inventory-search" ${showSearch?'':'hidden'}><label for="inventory-query">Название RU / EN<input id="inventory-query" type="search" maxlength="200" value="${esc(inventoryFilter.q)}" placeholder="Например, кольцо или ring"></label><label for="inventory-attunement">Требование настройки<select id="inventory-attunement"><option value="">Все предметы</option><option value="required" ${inventoryFilter.attunement==='required'?'selected':''}>Требует настройки</option><option value="none" ${inventoryFilter.attunement==='none'?'selected':''}>Без настройки</option></select></label><div class="dialog-actions"><button type="submit">Найти в инвентаре</button><button type="button" id="inventory-reset">Сбросить</button></div></form><p class="small" ${showSearch?'':'hidden'}>Фильтр показывает требование предмета, а не выполненную настройку персонажа.</p>${inPage?`<div id="inventory-results">${results}</div>`:results}`);
+            if(typeof SkazCatalog!=='undefined')void SkazCatalog.offerSetup?.('inventory-catalog-setup')?.then(layoutChanged);
+          }
         }
         if(root){
           const chargePosition=catalogId=>matching.findIndex(({item})=>item.catalogId===catalogId);
@@ -1519,7 +1537,7 @@ const SkazStorage = (() => {
           const attunement=$('#inventory-attunement').value;
           if(!['','required','none'].includes(attunement))return;
           inventoryFilter={...inventoryFilter,q:$('#inventory-query').value.slice(0,200),attunement,offset:0};
-          drawInventory('search');
+          drawInventory('search',{keepSearch:inPage});
         };
         $('#inventory-reset').onclick=()=>{
           if(!current())return;
