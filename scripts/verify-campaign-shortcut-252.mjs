@@ -217,6 +217,27 @@ async function verifyFocus(page,theme){
  assert.equal((await focus()).target,'library');
  await change('open-library-and-resize',{width:320,height:568},['bottom','library',true]);
  assert.match(page.url(),/#library$/);
+ for(const size of [sizes.phone,{width:320,height:568}]){
+  await page.setViewportSize(sizes.wide);await settle(page);
+  await button('.sidebar nav','spells').press('Enter');
+  await button('.sidebar nav','people').press('Enter');
+  await page.locator('#campaign-query').waitFor();
+  await page.setViewportSize(size);await settle(page);
+  await page.locator('[data-campaign-action=return-game]').press('Enter');
+  await settle(page);
+  const selected=button('.bottomnav','spells');
+  assert.equal(await selected.getAttribute('aria-current'),'page');
+  assert.ok(await selected.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   const bar=el.closest('nav').getBoundingClientRect();
+   return r.left>=bar.left-1&&r.right<=bar.right+1&&r.top>=bar.top-1&&r.bottom<=bar.bottom+1
+    &&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+  }),theme+' '+size.width+' selected Magic visible on return');
+  const actual=await focus();
+  const expected=process.env.SKAZ_QA_LARGE_PHONE==='1'?'spells':'campaign';
+  assert.deepEqual([actual.visible,actual.target],[true,expected],JSON.stringify(actual));
+  rows.push({name:'return-magic-'+size.width,actual,selection:await active(page)});
+ }
  return rows;
 }
 
