@@ -494,15 +494,16 @@ const SkazCampaign = (function(){
       document.activeElement===requestedFocus.origin;
     if(navigationFocus===requestedFocus)navigationFocus=null;
     // Capture the current action at response time. The user may already be elsewhere.
-    const active=selected&&holdResults&&el('campaign-content')?.contains(document.activeElement)
-      ?document.activeElement:null;
+    const listRefresh=panel==='people'&&!selected;
+    const region=selected?el('campaign-content'):listRefresh?el('campaign-people-results'):null;
+    const active=holdResults&&region?.contains(document.activeElement)?document.activeElement:null;
     const visible=active&&workspaceControlVisible(active);
     loading=false;draw();
     if(active&&!active.isConnected&&document.activeElement===document.body){
-      const replacement=Array.from(el('campaign-content').querySelectorAll('[data-campaign-action]'))
+      const replacement=Array.from(region.querySelectorAll('[data-campaign-action]'))
         .find(item=>item.dataset.campaignAction===active.dataset.campaignAction&&
           item.dataset.target===active.dataset.target&&item.dataset.linkKind===active.dataset.linkKind&&!item.disabled);
-      const target=replacement||el('campaign-section-heading');
+      const target=replacement||el(listRefresh&&visible?'campaign-query':'campaign-section-heading');
       target?.focus({preventScroll:true});
       if(visible&&target)revealReadingFocus(target);
     }

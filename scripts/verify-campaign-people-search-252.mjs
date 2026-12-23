@@ -8,13 +8,15 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&!['observe','return'].includes(mode))){
- throw new Error('Usage: node scripts/verify-campaign-people-search-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe | return]');
+if(!playwright||!output||(mode&&!['observe','return','rows'].includes(mode))){
+ throw new Error('Usage: node scripts/verify-campaign-people-search-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe | return | rows]');
 }
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture(), exported=source.exportActive(15);
 source.close();
-const profiles=mode==='return'?
+const profiles=mode==='rows'?
+ [[320,568,'coal'],[390,844,'atlas'],[1180,820,'polar']].flatMap(([width,height,theme])=>
+  [200,403,503].flatMap(status=>[1,2].map(index=>({width,height,theme,status,index})))):mode==='return'?
  [[320,568,'coal'],[390,844,'atlas'],[820,1180,'polar'],[1180,820,'coal'],[1512,982,'atlas']]
   .flatMap(([width,height,theme])=>[
    {failures:0},{failures:1,missing:true},{failures:2},{failures:2,typing:true},
@@ -177,7 +179,7 @@ async function run(browser,profile){
   await settle(page);
   const during=await snapshot(page);
   if(profile.theme==='polar')await page.screenshot({path:join(output,'wide-pending.png'),scale:'css'});
-  if(!['observe','return'].includes(mode)){
+  if(mode!=='observe'){
    assert.deepEqual(during.names,before.names);
    assert.equal(during.identity,true);
    assert.equal(during.footerTop,before.footerTop);
@@ -186,6 +188,31 @@ async function run(browser,profile){
    assert.equal(await page.getByRole('button',{name:'Ищем…',exact:true}).isVisible(),true);
    assert.equal(during.focus,'campaign-query');
    assert.equal(during.busy,'true');
+  }
+  if(mode==='rows'){
+   // Tab can reach a previous result while a new query is still loading.
+   const focused=page.locator(rows).nth(profile.index);
+   await focused.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   await focused.focus();
+   await settle(page);
+   const id=await focused.getAttribute('data-target');
+   release();
+   assert.equal((await result).status(),profile.status);
+   await page.locator('#campaign-people-results[aria-busy=false]').waitFor({state:'attached'});
+   await settle(page);
+   const retained=profile.status===503||(profile.status===200&&profile.index===2);
+   const items=page.locator(rows);
+   assert.equal(await items.count(),profile.status===503?4:profile.status===200?1:0);
+   const active=await page.evaluate(()=>{
+    const el=document.activeElement,box=el.getBoundingClientRect();
+    const center=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
+    return [el.dataset.target||el.id,el.contains(center)];
+   });
+   assert.deepEqual(active,[retained?id:'campaign-query',true],JSON.stringify(profile));
+   assert.equal(await input.inputValue(),query);
+   assert.equal(store.read().revision,initial.revision);
+   assert.deepEqual(errors,[]);
+   return {profile,passed:true};
   }
   if(profile.leave)await page.locator('.campaign-sections [data-target="actions"]').press('Enter');
   if(profile.supersede){
@@ -203,14 +230,14 @@ async function run(browser,profile){
   }else{
    await page.locator('#campaign-people-results[aria-busy=false]').waitFor({state:'attached'});
    const after=await snapshot(page);
-   if(!['observe','return'].includes(mode))assert.equal(await page.getByRole('button',{name:'Найти',exact:true}).isVisible(),true);
+   if(mode!=='observe')assert.equal(await page.getByRole('button',{name:'Найти',exact:true}).isVisible(),true);
    assert.equal(await input.inputValue(),profile.supersede?'Картограф':query);
    assert.equal(after.focus,'campaign-query');
    if(profile.reset)assert.equal(after.names.length,originalCount);
    else if(profile.supersede)assert.deepEqual(after.names,['Открыть карточку Картограф Бета']);
    else if(profile.status===200)assert.deepEqual(after.names,['Открыть карточку Лоцман Гамма']);
    else if(profile.status===403)assert.equal(after.names.length,0);
-   else if(!['observe','return'].includes(mode))assert.deepEqual(after.names,before.names);
+   else if(mode!=='observe')assert.deepEqual(after.names,before.names);
   }
   assert.equal(store.read().revision,initial.revision);
   assert.deepEqual(store.read().context,initial.context);

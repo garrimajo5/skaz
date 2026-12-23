@@ -44,6 +44,17 @@ test('campaign card refresh follows the last focused action, preserving manual s
  assert.equal(await finish({...button('same'),hidden:true}),right);
  assert.equal(await finish(button('gone')),heading);
  assert.deepEqual(shown,[right,heading]);
+
+ // The same delayed refresh can replace a result button in the list.
+ ctx.view.selectedId=null;
+ const query=button('query');
+ ctx.el=id=>({'campaign-people-results':content,'campaign-query':query,'campaign-section-heading':heading})[id];
+ shown.length=0;
+ assert.equal(await finish(button('same')),right);
+ assert.equal(await finish(button('gone')),query);
+ assert.equal(await finish({...button('gone'),hidden:true}),heading);
+ assert.equal(await finish(outside),outside);
+ assert.deepEqual(shown,[right,query]);
 });
 
 test('campaign navigation restores focus only while its initiating focus still belongs to this request',async()=>{
