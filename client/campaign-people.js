@@ -460,10 +460,12 @@ const SkazCampaign = (function(){
     if(!scope||!rootActive())return;
     const request=++serial;
     const panel=view.section, selected=view.selectedId, query=view.query;
-    if(retry)navigationFocus=null;
+    const focusAnchor=retry&&document.activeElement===retry?el('campaign-content'):null;
+    // The retry button disappears while loading. Only its own pending return may follow it.
+    if(retry)navigationFocus=focusAnchor&&navigationFocus?.origin===retry&&navigationFocus.destination==='list'
+      ?{origin:focusAnchor,destination:'list'}:null;
     const requestedFocus=navigationFocus;
     const last=holdResults?result:null;
-    const focusAnchor=retry&&document.activeElement===retry?el('campaign-content'):null;
     loading=true;failure='';result=last;historyWaiting=false;draw();
     if(focusAnchor&&document.activeElement===document.body)focusAnchor.focus({preventScroll:true});
     try{
@@ -504,8 +506,15 @@ const SkazCampaign = (function(){
       target?.focus({preventScroll:true});
       if(visible&&target)revealReadingFocus(target);
     }
-    if(failure&&focusAnchor&&document.activeElement===focusAnchor){
-      el('campaign-notice')?.querySelector('[data-campaign-action="reload"]')?.focus({preventScroll:true});
+    if(failure&&(focusAnchor&&document.activeElement===focusAnchor||
+      focusUnchanged&&requestedFocus.destination==='list')){
+      const button=el('campaign-notice')?.querySelector('[data-campaign-action="reload"]');
+      if(button){
+        if(focusUnchanged)navigationFocus={origin:button,destination:'list'};
+        button.focus({preventScroll:true});
+        revealReadingFocus(button);
+      }
+      return;
     }
     if(!focusUnchanged||
       (document.activeElement!==requestedFocus.origin&&document.activeElement!==document.body))return;

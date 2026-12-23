@@ -2332,6 +2332,7 @@ function revealConsumablesFocus(target){
 function readingFocusGroup(target){
  if(target.matches?.('[data-book-empty]'))return target.closest('.panel');
  if(target.id==='campaign-section-heading')return target.closest('#campaign-people-toolbar');
+ if(target.dataset?.campaignAction==='reload')return target.closest('#campaign-notice');
  if(target.id==='campaign-query'||target.matches?.(':is(#personal-quest-search, #personal-spell-search) :is(input,select), [data-personal-step]'))return target.closest('label');
  if(target.matches?.('#campaign-card-history-entries summary, #personal-quest-results summary'))return target.closest('details[open]');
  if(target.matches?.('#personal-quest-results h3[tabindex]'))return target.closest('.quest-card-heading');
@@ -3365,7 +3366,7 @@ function focusSummons(){
 }
 
 const questReadingControls='#personal-quest-search :is(input,select,button), #personal-quest-results :is([data-personal-step],summary,[data-personal-edit],h3[tabindex])';
-const campaignReadingControls='#campaign-card-history-entries summary, #campaign-card-history-actions, #campaign-card-history-actions button, [data-campaign-action="reference"]';
+const campaignReadingControls='#campaign-notice [data-campaign-action="reload"], #campaign-card-history-entries summary, #campaign-card-history-actions, #campaign-card-history-actions button, [data-campaign-action="reference"]';
 function revealCastingEntry(target){
  // The spell list can still be loading. Keep focus on the stable region.
  if(target.id==='play-actions-title')revealReadingFocus(target);
@@ -3535,7 +3536,7 @@ $('#main')?.addEventListener('focusin',event=>{
  }
  if(page==='library'&&event.target.matches?.('#catalog-return-to-summons:focus-visible'))revealCatalogSearch({layout:true});
  if(page==='campaign'&&(event.target.id==='campaign-section-heading'||
-   event.target.matches?.(':is(.campaign-sections button, #campaign-search-submit, '+campaignReadingControls+'):focus-visible'))){
+   event.target.matches?.(':is(.campaign-sections button, #campaign-query, #campaign-search-submit, '+campaignReadingControls+'):focus-visible'))){
   revealReadingFocus(event.target);
  }
  if(page==='quests'&&event.target.matches?.(':is('+questReadingControls+'):focus-visible'))revealReadingFocus(event.target);

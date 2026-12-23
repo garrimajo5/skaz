@@ -104,6 +104,56 @@ test('campaign navigation restores focus only while its initiating focus still b
  assert.deepEqual(moves,['heading',120,'opener']);
 });
 
+test('retry follows the person by ID, falls back to the query and respects new input',async()=>{
+ const load=source.slice(source.indexOf('  async function load('),source.indexOf('  function sectionMarkup('));
+ for(const scenario of ['moved','missing','typing','unrelated']){
+  const document={body:{},activeElement:null};
+  const control=id=>({dataset:{target:id},focus(){document.activeElement=this;}});
+  const input=control('input'),person=control('person'),other=control('other'),content=control('content');
+  const notice={querySelector:()=>ctx.retry};
+  const positions=[],revealed=[];
+  let read;
+  const ctx=vm.createContext({
+   document,rootActive:()=>true,root:{querySelectorAll:()=>scenario==='missing'?[other]:[person,other]},
+   api:()=>({scope:()=>({})}),view:{section:'people',selectedId:null,query:'test'},
+   serial:0,current:ticket=>ticket===ctx.serial,loading:false,failure:'',result:null,historyWaiting:false,
+   navigationFocus:scenario==='unrelated'?null:{origin:document.body,destination:'list'},
+   listTrigger:'person',listScroll:86,window:{scrollTo:options=>positions.push(options.top)},
+   el:id=>({'campaign-notice':notice,'campaign-content':content,'campaign-query':input})[id],
+   revealReadingFocus:target=>revealed.push(target),
+   draw(){
+    if(ctx.retry&&document.activeElement===ctx.retry)document.activeElement=document.body;
+    ctx.retry=ctx.failure?control('retry'):null;
+   },
+   references:()=>{read=Promise.withResolvers();return read.promise;},
+  });
+  vm.runInContext(load,ctx);
+  document.activeElement=document.body;
+  const retry=()=>vm.runInContext('load({holdResults:true,retry})',ctx);
+  for(let i=0;i<2;i++){
+   const pending=i?retry():vm.runInContext('load()',ctx);
+   read.reject({status:503,message:'Try again'});
+   await pending;
+   if(!i&&scenario==='unrelated'){
+    assert.equal(document.activeElement,document.body);
+    ctx.retry.focus();
+   }
+   assert.equal(document.activeElement,ctx.retry);
+   assert.deepEqual(positions,[]);
+  }
+  const pending=retry();
+  if(scenario==='typing')input.focus();
+  read.resolve({people:[]});
+  await pending;
+  const expected={moved:person,missing:input,typing:input,unrelated:content}[scenario];
+  assert.equal(document.activeElement,expected);
+  const resumed=scenario==='moved'||scenario==='missing';
+  assert.deepEqual(positions,resumed?[86]:[]);
+  if(resumed)assert.equal(revealed.at(-1),expected);
+  assert.equal(ctx.navigationFocus,null);
+ }
+});
+
 test('campaign editor restores a lost action focus without overriding another control',()=>{
  const sourceStart=source.indexOf('  function restoreEditorActionFocus(');
  const sourceEnd=source.indexOf('  async function submitEditor(',sourceStart);
