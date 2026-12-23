@@ -818,7 +818,55 @@ async function checkWandRetry(page,{requests,width,height,font,button,unit,amoun
  if(wandUndoRetries.includes(scenario))await checkWandUndo(page,{requests,counts,revision,before,mutationId:writes[0].mutationId,width,height,font});
 }
 
+async function checkEqualCharges(page,{button,unit,amount,counts,width,height,requests}){
+ const ids=[];
+ const inventoryCharge=page.locator('#inventory-page [data-inventory-charges]');
+ for(const index of [0,1]){
+  if(index===0)await button.tap();
+  else await page.keyboard.press('Enter');
+  await unit.selectOption(String(index));
+  await page.locator('#charges-operation').selectOption('spend');
+  await amount.fill('1');
+  const [response]=await Promise.all([
+   page.waitForResponse(origin+'/api/resources/change'),
+   page.locator('#charges-form [type=submit]').tap()
+  ]);
+  assert.ok(response.ok());
+  const {mutationId,resource}=response.request().postDataJSON();
+  assert.equal(resource.unit,index);
+  ids.push(mutationId);
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  assert.deepEqual(await counts(),[1,index?1:2]);
+  await inventoryCharge.waitFor();
+  await settle(page);
+  assert.ok(await inventoryCharge.evaluate(el=>document.activeElement===el),'inventory charge focus');
+ }
+ assert.notEqual(ids[0],ids[1]);
+ await page.locator('#session-menu-trigger').tap();
+ await page.locator('#sync-history-chip').tap();
+ const buttons=ids.map(id=>page.locator('[data-history-entry="saved:'+id+'"] [data-resource-undo]'));
+ for(const [index,undo] of buttons.entries()){
+  assert.equal((await undo.innerText()).replace(/\s+/g,' '),'Отменить · Палочка секретов № '+(index+1));
+ }
+ await buttons[1].focus();
+ await page.keyboard.press('Tab');
+ await page.setViewportSize({width,height});
+ await settle(page);
+ assert.ok(await buttons[0].evaluate(el=>document.activeElement===el),'older change focused');
+ const [undo]=await Promise.all([
+  page.waitForResponse(origin+'/api/resources/undo'),page.keyboard.press('Enter')
+ ]);
+ assert.ok(undo.ok());
+ assert.equal(undo.request().postDataJSON().targetMutationId,ids[0]);
+ await page.locator('#sync-status[data-state=ready]').waitFor();
+ await page.reload();
+ await page.locator('#sync-status[data-state=ready]').waitFor();
+ assert.deepEqual(await counts(),[2,1]);
+ assert.deepEqual(requests.slice(3),['/api/resources/change','/api/resources/change','/api/resources/undo']);
+}
+
 async function checkWandPair(page,requests,width,height,font){
+ const equal=scenario==='prepare-wands-history',first=equal?2:0;
  const id='srd51:2014:item:wand-of-secrets';
  const counts=async()=>{
   const {entries}=await (await page.request.get(origin+'/api/inventory')).json();
@@ -840,7 +888,7 @@ async function checkWandPair(page,requests,width,height,font){
   await unit.waitFor();
   assert.equal(await unit.locator('option').count(),2);
   if(index){
-   assert.match(await unit.locator('option').first().innerText(),/0\s*\//);
+   assert.ok((await unit.locator('option').first().innerText()).includes('№ 1 · '+first+' / 3'));
    assert.match(await unit.locator('option').last().innerText(),/№ 2 · \? \/ 3/);
    assert.match(await page.locator('#charges-help').innerText(),/остаток неизвестен/);
    await unit.selectOption('1');
@@ -855,7 +903,7 @@ async function checkWandPair(page,requests,width,height,font){
    assert.deepEqual(fits,[]);
   }
   await page.locator('#charges-operation').selectOption('set');
-  const value=index?'2':'0';
+  const value=index?'2':String(first);
   await amount.fill(value);
   await page.setViewportSize(index?{width:height,height:width}:{width,height});
   await settle(page);
@@ -866,15 +914,16 @@ async function checkWandPair(page,requests,width,height,font){
   await page.locator('#dialog').waitFor({state:'hidden'});
   // The dialog closes before the response clears the saved draft.
   await page.locator('#sync-status[data-state=ready]').waitFor();
-  assert.deepEqual(await counts(),[0,index?2:null]);
+  assert.deepEqual(await counts(),[first,index?2:null]);
   await page.reload();
   await page.locator('#sync-status[data-state=ready]').waitFor();
-  assert.deepEqual(await counts(),[0,index?2:null]);
+  assert.deepEqual(await counts(),[first,index?2:null]);
  }
  await play.tap();
  await button.waitFor();
  assert.match(await button.getAttribute('aria-label'),/^Заряды/);
  assert.deepEqual(requests,['/api/inventory','/api/inventory/charges','/api/inventory/charges']);
+ if(equal)return checkEqualCharges(page,{button,unit,amount,counts,width,height,requests});
  if(wandRetries.includes(scenario)){
   return checkWandRetry(page,{requests,width,height,font,button,unit,amount,play,counts});
  }
@@ -991,7 +1040,7 @@ async function checkPrepareItems(page,width,font,requests){
   assert.fail(JSON.stringify(position));
  }
  const lost=scenario==='prepare-lost';
- const wands=['prepare-wands','prepare-wands-cycle','prepare-wands-keys',...wandRetries].includes(scenario);
+ const wands=['prepare-wands','prepare-wands-history','prepare-wands-cycle','prepare-wands-keys',...wandRetries].includes(scenario);
  if(!lost&&!wands&&scenario!=='prepare-add')return;
  await tapVisible(add);
  const query=page.locator('#inventory-picker-query');
