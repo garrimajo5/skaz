@@ -178,6 +178,7 @@ test('campaign return keeps the shortcut when visible and falls back to the visi
  const option=(name,shown)=>({
   isConnected:true,
   getClientRects:()=>shown()?[{}]:[],
+  closest:()=>null,
   focus:()=>focused.push(name),
  });
  const shortcut=option('shortcut',()=>wide);
@@ -209,6 +210,17 @@ test('campaign return keeps the shortcut when visible and falls back to the visi
  vm.runInContext('returnFromCampaign();',context);
  assert.deepEqual(pages,['play','play','spells']);
  assert.deepEqual(focused,['shortcut','compact','selected']);
+ // Return via the same compact button or a hidden sidebar Campaign button.
+ const side=option('side',()=>wide);
+ side.hasAttribute=()=>false;
+ for(const target of [compact,side]){
+  for(const width of [319,320]){
+   rail.clientWidth=width;
+   context.campaignReturn={page:'hero',context:'hero-a',scroll:0,target};
+   vm.runInContext('returnFromCampaign();',context);
+  }
+ }
+ assert.deepEqual(focused.slice(3),['selected','compact','selected','compact']);
 });
 
 test('returning from Campaign restores a captured resource pane only in the same game',()=>{
