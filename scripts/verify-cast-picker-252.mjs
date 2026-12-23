@@ -334,6 +334,51 @@ try{
   assert.deepEqual(reverted.slots,active.slots);
   console.log(width,height,'concentration undo on summon OK');
  }
+
+ // Let Undo expire naturally while it holds keyboard focus in landscape.
+ await page.setViewportSize({width:320,height:700});
+ for(const command of [invisibility,detect]){
+  await focusControl(command);
+  await page.keyboard.press('Enter');await submit.waitFor();
+  await focusControl(submit);await writeFocused();
+ }
+ const confirmed=await state();
+ assert.equal(confirmed.concentration,active.concentration);
+ assert.deepEqual(confirmed.slots,{...active.slots,1:active.slots[1]-1,2:active.slots[2]-1});
+ await page.keyboard.press('Tab');await frame(page);
+ assert.ok(await undo.evaluate(hit),'Undo focused before expiry');
+ await page.setViewportSize({width:700,height:240});await frame(page);await frame(page);
+ assert.ok(await undo.evaluate(hit),'Undo visible before expiry');
+ await undo.waitFor({state:'hidden',timeout:16000});
+ await frame(page);await frame(page);
+ assert.ok(await detect.evaluate(el=>{
+  const r=el.getBoundingClientRect();
+  return el===document.activeElement&&[r.top+2,r.bottom-2].every(y=>
+   el.contains(document.elementFromPoint(r.left+r.width/2,y)));
+ }),'expiry returns focus to a fully visible cast command');
+ const expired=await state();
+ assert.deepEqual(expired.slots,confirmed.slots);
+ assert.equal(expired.concentration,confirmed.concentration);
+ await page.screenshot({path:join(dir,'cast-expiry.png')});
+ console.log(mode||'normal','Undo expiry after rotation OK');
+
+ // A player who has moved on must not be pulled back to the original spell.
+ await focusControl(invisibility);
+ await page.keyboard.press('Enter');await submit.waitFor();
+ await focusControl(submit);await writeFocused();
+ await page.keyboard.press('Tab');await frame(page);
+ assert.ok(await undo.evaluate(hit),'Undo focused before switching actors');
+ await next.tap();await frame(page);await frame(page);
+ assert.equal(await actor.getAttribute('data-play-summon-id'),owl);
+ assert.ok(await next.evaluate(hit),'switcher focused before expiry');
+ await undo.waitFor({state:'visible'});
+ const position=await page.evaluate(()=>[scrollX,scrollY]);
+ await undo.waitFor({state:'hidden',timeout:16000});
+ await frame(page);
+ assert.deepEqual(await page.evaluate(()=>[scrollX,scrollY]),position,'expiry preserves scroll on summon');
+ assert.ok(await next.evaluate(hit),'expiry must not steal focus from the summon');
+ assert.equal(await actor.getAttribute('data-play-summon-id'),owl);
+ console.log(mode||'normal','Undo expiry after actor change OK');
 }finally{
  await browser.close();
  if(fixture.server.listening)await fixture.stop();

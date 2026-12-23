@@ -2741,7 +2741,9 @@ function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialo
  if(!persistent)toastTimer=setTimeout(()=>{
   if(version!==toastVersion)return;
   toastVersion++;
-  hide();
+  const target=hide();
+  // Undo can expire after rotation while its original button is off screen.
+  if(target&&sameScope()&&(quickOrigin||resourceFocus))revealWorkspaceResource(target);
  },undo?12000:5000);
  if(dialogTop||dismissible)return ()=>{
   if(version!==toastVersion)return;
