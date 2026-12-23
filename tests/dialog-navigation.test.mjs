@@ -689,6 +689,36 @@ test('the multiclass step reveals its heading on resize and keeps deliberate scr
  assert.equal(region.scrollTop,130,'deliberate reading position survives reflow');
  assert.equal(context.document.activeElement,heading);
 });
+test('summon editor reveals its numbered label only when it fits above the keyboard',()=>{
+ const start=source.indexOf('function dialogControlRegion(');
+ const end=source.indexOf('const workspaceNavButtons=',start);
+ const viewport={offsetTop:40,height:165};
+ const region={getBoundingClientRect:()=>({top:45,bottom:200})};
+ const calls=[];
+ let top=16;
+ const label={
+  getBoundingClientRect:()=>({top,bottom:top+101,height:101}),
+  scrollIntoView:()=>calls.push('label'),
+ };
+ const field={
+  matches:selector=>selector.includes('[data-dialog-viewport="form"]'),
+  closest:selector=>selector==='#dialog-content'?region:selector==='#play-summon-form label'?label:null,
+  getBoundingClientRect:()=>({top:top+39,bottom:top+101,height:62}),
+  scrollIntoView:()=>calls.push('input'),
+ };
+ const context=vm.createContext({document:{activeElement:field},window:{visualViewport:viewport}});
+ vm.runInContext('let dialogReadingFocus=null;'+source.slice(start,end),context);
+ const reveal=()=>vm.runInContext('revealWorkspaceDialogControl()',context);
+ reveal();
+ assert.deepEqual(calls,['label'],'the input alone is visible, but its label is clipped');
+ top=52;
+ reveal();
+ assert.deepEqual(calls,['label'],'no scrolling when both are visible');
+ viewport.height=90;
+ reveal();
+ assert.deepEqual(calls,['label','input'],'a narrow keyboard gap must still show the input');
+});
+
 test('Tab reveals a multiclass field and its label above the sticky wizard controls when they fit',()=>{
  const start=source.indexOf('function dialogControlRegion(');
  const end=source.indexOf('const workspaceNavButtons=',start);

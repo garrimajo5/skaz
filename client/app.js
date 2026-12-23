@@ -3039,7 +3039,7 @@ window.addEventListener('resize',syncDialogViewport);
 $('#dialog-content').addEventListener('focusin',event=>{
  rememberDialogReadingFocus(event.currentTarget);
  const field=event.target;
- if(field.matches('.advancement-class-choice input:focus-visible')||isAgreementControl(field)||isKeyboardAdvancementField(field)||questStepForDescription(field))requestAnimationFrame(()=>{
+ if(field.matches('.advancement-class-choice input:focus-visible')||field.matches('#play-summon-form label > input')||isAgreementControl(field)||isKeyboardAdvancementField(field)||questStepForDescription(field))requestAnimationFrame(()=>{
   if(document.activeElement===field)revealWorkspaceDialogControl();
  });
 });
@@ -3282,6 +3282,7 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  }
  // Native focus scrolling may reveal the input while leaving its label above the viewport.
  const label=classCard||(agreementField?field.closest('label'):null)||(advancementField?field.closest('.advancement-field'):null)
+  ||field.closest('#play-summon-form label')
   ||(resizeFocus?field.closest('#sheet-form .sheet-counter label'):null);
  const labelBounds=label?.getBoundingClientRect();
  const showLabel=labelBounds&&labelBounds.height+2*outlineClearance<=bottom-top;
