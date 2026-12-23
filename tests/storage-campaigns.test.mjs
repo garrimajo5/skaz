@@ -45,7 +45,7 @@ function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, wi
     revealWorkspaceDialogControl() {},
     state: { ...structuredClone(seed), theme: 'polar' }, initial: { ...structuredClone(seed), theme: 'polar' },
     document: { querySelector:query, createElement:()=>({click(){downloads.push(this.download);}}), getElementById: id=>id==='inventory-view'&&!dialog.includes('id="inventory-view"')&&!get('inventory-page').innerHTML.includes('id="inventory-view"')?null:get(id), addEventListener: (key, handler) => handlers[key] = handler },
-    SkazArchive: { open: id => archiveCalls.push(id) }, SkazCatalog:{openReference:(...args)=>references.push(args)}, window: { innerHeight:800,addEventListener() {} }, $: query, $$: selector => selector === '[data-queued-undo]' ? [get('queued-undo-button')] : selector === '[data-resource-undo]' ? [get('resource-undo-button')] : selector === '[data-session-view]' ? [get('session-view-button')] : selector === '[data-select-character]' ? [get('character-choice')] : selector === '[data-inventory-read]' ? [get('inventory-read-button')] : selector === '[data-inventory-remove]' ? [get('inventory-remove-button')] : [], esc: String, render() {}, modal:openDialog, closeModal() {dialog='';cancelDialog=null;get('dialog').open=false;}, toast: (value,undo,options) => {messages.push(value);messageOptions.push(options);undoActions.push(undo);},
+    SkazArchive: { open: id => archiveCalls.push(id) }, SkazCatalog:{openReference:(...args)=>references.push(args)}, window: { innerHeight:800,addEventListener() {} }, $: query, $$: selector => selector === '[data-queued-undo]' ? [get('queued-undo-button')] : selector === '[data-resource-undo]' ? [get('resource-undo-button')] : selector === '[data-session-view]' ? [get('session-view-button')] : selector === '[data-select-character]' ? [get('character-choice')] : selector === '[data-inventory-read]' ? [get('inventory-read-button')] : selector === '[data-inventory-remove]' ? [get('inventory-remove-button')] : [], esc: value=>String(value).replaceAll('<','&lt;').replaceAll('>','&gt;'), render() {}, modal:openDialog, closeModal() {dialog='';cancelDialog=null;get('dialog').open=false;}, toast: (value,undo,options) => {messages.push(value);messageOptions.push(options);undoActions.push(undo);},
   });
   vm.runInContext(itemChargesSource,context);
   if(withQueue)vm.runInContext(queueSource,context);
@@ -183,6 +183,7 @@ test('history identifies equal charge changes by item instance and undoes the ch
     makeRow('second-target',{kind:'charges',name:'Заряды: Посох огня',unit:1}),
     makeRow('first-target',{kind:'charges',name:'Заряды: Посох огня',unit:0}),
     makeRow('historical-target',{kind:'charges',name:'Старые заряды'}),
+    makeRow('custom-target',{kind:'charges',name:'<Посох>',unit:2}),
   ];
   const h=harness(memory(),memory(),async (url,options)=>{
     if(url==='/api/history?scope=session')return response({changes:rows});
@@ -194,9 +195,10 @@ test('history identifies equal charge changes by item instance and undoes the ch
   assert.match(h.dialog(),/Заряды: Посох огня · экземпляр № 2: 7 → 4/);
   assert.match(h.dialog(),/Заряды: Посох огня · экземпляр № 1: 7 → 4/);
   assert.match(h.dialog(),/Старые заряды: 7 → 4/);
-  assert.match(h.dialog(),/<button data-resource-undo="0" aria-label="Отменить · Заряды: Посох огня · экземпляр № 2">/);
-  assert.match(h.dialog(),/<button data-resource-undo="1" aria-label="Отменить · Заряды: Посох огня · экземпляр № 1">/);
+  assert.match(h.dialog(),/<button data-resource-undo="0" data-charge-undo>Отменить · Посох огня №\u00a02</);
+  assert.match(h.dialog(),/<button data-resource-undo="1" data-charge-undo>Отменить · Посох огня №\u00a01</);
   assert.match(h.dialog(),/<button data-resource-undo="2">Отменить/);
+  assert.match(h.dialog(),/data-charge-undo>Отменить · &lt;Посох&gt; №\u00a03</);
   h.get('resource-undo-button').dataset.resourceUndo='1';
   await h.get('resource-undo-button').onclick();
   assert.equal(requests.length,1);

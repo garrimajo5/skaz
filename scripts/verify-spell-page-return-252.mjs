@@ -673,7 +673,19 @@ async function checkWandUndo(page,{requests,counts,revision,before,mutationId,wi
  const undo=row.locator('[data-resource-undo]');
  await undo.waitFor();
  assert.match(await row.innerText(),/экземпляр № 2/);
- assert.match(await undo.getAttribute('aria-label'),/^Отменить · .*экземпляр № 2/);
+ await undo.focus();
+ for(const size of [{width,height},{width:height,height:width}]){
+  await page.setViewportSize(size);
+  await settle(page);
+  if(width===320&&font)await page.screenshot({path:join(out,'after-'+size.width+'.png')});
+  assert.equal((await undo.innerText()).replace(/\s+/g,' '),'Отменить · Палочка секретов № 2');
+  assert.ok(await undo.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   return document.activeElement===el&&el.scrollWidth<=el.clientWidth+1&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+  }),JSON.stringify({size,font}));
+ }
+ await page.setViewportSize({width,height});
+ await settle(page);
  const path='/api/resources/undo';
  const lost=scenario==='prepare-wands-undo-twice'?2:1;
  const writes=[];
