@@ -323,6 +323,25 @@ try{
  await page.keyboard.press('Escape');await check('touch cancel');
  assert.deepEqual((await getWand()).chargeCounts,[3,2,null]);
  console.log('partial button touch and Escape OK');
+ // Hit testing alone misses the passive message because it has pointer-events:none.
+ await page.setViewportSize({width:320,height:700});await frame(page);
+ await edit.click();await unit.selectOption('1');await operation.selectOption('set');await amount.fill('1');
+ const manual=page.waitForResponse(origin+'/api/inventory/charges');
+ await submit.tap();assert.ok((await manual).ok());
+ await page.locator('#toast.show[data-kind=success]').waitFor();
+ await check('manual feedback');await frame(page);
+ const boxes=await edit.evaluate(el=>{
+  const box=node=>{const {top,bottom,left,right}=node.getBoundingClientRect();return {top,bottom,left,right}};
+  return {button:box(el),facts:box(el.closest('.inventory-item').querySelector('.inventory-item-facts')),
+    toast:box(document.querySelector('#toast.show')),dock:box(document.querySelector('.bottomnav'))};
+ });
+ const {button:b,toast:t,dock:d}=boxes;
+ for(const rect of [b,boxes.facts]){
+  assert.ok(t.bottom<=rect.top||rect.bottom<=t.top||t.right<=rect.left||rect.right<=t.left,JSON.stringify(boxes));
+ }
+ assert.ok(t.top>=0&&t.bottom<=d.top&&t.left>=0&&t.right<=320,JSON.stringify(boxes));
+ await page.screenshot({path:join(dir,'manual-feedback.png')});
+ console.log('visible charge focus under passive feedback OK');
 }finally{
  await browser.close();
  if(fixture.server.listening)await fixture.stop();
