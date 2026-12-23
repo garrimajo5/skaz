@@ -745,9 +745,10 @@ async function checkWandUndo(page,{requests,counts,revision,before,mutationId,wi
 }
 
 const wandUndoRetries=['prepare-wands-undo','prepare-wands-undo-twice'];
-const wandRetries=['prepare-wands-queued-undo','prepare-wands-reload','prepare-wands-manual',...wandUndoRetries];
+const wandRetries=['prepare-wands-leave','prepare-wands-queued-undo','prepare-wands-reload','prepare-wands-manual',...wandUndoRetries];
 async function checkWandRetry(page,{requests,width,height,font,button,unit,amount,play,counts}){
- const queuedUndo=scenario==='prepare-wands-queued-undo';
+ const leave=scenario==='prepare-wands-leave';
+ const queuedUndo=leave||scenario==='prepare-wands-queued-undo';
  const replay=queuedUndo?Promise.withResolvers():null;
  const manual=scenario==='prepare-wands-manual';
  const path=manual?'/api/inventory/charges':'/api/resources/change';
@@ -796,6 +797,12 @@ async function checkWandRetry(page,{requests,width,height,font,button,unit,amoun
    await retry;
    assert.ok(await page.locator('#history-scope').isDisabled());
    assert.ok(await page.locator('#history-refresh').isDisabled());
+   if(leave){
+    await page.keyboard.press('Escape');
+    await page.locator('#dialog').waitFor({state:'hidden'});
+    await page.locator('nav:visible [data-page="hero"]:visible').first().tap();
+    await page.locator('body[data-page="hero"]').waitFor();
+   }
   }finally{replay.resolve();}
   await failure;
   await page.locator('#sync-status[data-status=resource-pending][data-state=problem]').waitFor();
@@ -805,19 +812,25 @@ async function checkWandRetry(page,{requests,width,height,font,button,unit,amoun
   assert.notEqual(writes[2].mutationId,writes[0].mutationId);
   assert.equal(writes[2].resource.unit,1);
   assert.equal(writes[2].delta,1);
-  const inverse=page.locator('[data-history-entry="queued:'+writes[2].mutationId+'"]');
-  await inverse.waitFor();
-  assert.ok(await page.locator('#history-scope').isEnabled());
-  assert.ok(await page.locator('#history-refresh').isEnabled());
-  await settle(page);
-  assert.equal(await page.locator('[data-history-entry^="queued:"]').count(),1);
-  assert.match(await inverse.innerText(),/Отмена · Палочка секретов · экземпляр № 2: 1 → 2/);
-  assert.equal(await page.locator('[data-queued-undo]').count(),0);
-  assert.ok(await inverse.evaluate(el=>{
-   const title=el.querySelector('strong').getBoundingClientRect();
-   const panel=el.closest('dialog').getBoundingClientRect();
-   return document.activeElement===el&&title.top>=panel.top-1&&title.bottom<=panel.bottom+1;
-  }),'inverse focus and heading');
+  if(leave){
+   await settle(page);
+   assert.equal(await page.locator('dialog[open]').count(),0);
+   assert.equal(await page.locator('body').getAttribute('data-page'),'hero');
+  }else{
+   const inverse=page.locator('[data-history-entry="queued:'+writes[2].mutationId+'"]');
+   await inverse.waitFor();
+   assert.ok(await page.locator('#history-scope').isEnabled());
+   assert.ok(await page.locator('#history-refresh').isEnabled());
+   await settle(page);
+   assert.equal(await page.locator('[data-history-entry^="queued:"]').count(),1);
+   assert.match(await inverse.innerText(),/Отмена · Палочка секретов · экземпляр № 2: 1 → 2/);
+   assert.equal(await page.locator('[data-queued-undo]').count(),0);
+   assert.ok(await inverse.evaluate(el=>{
+    const title=el.querySelector('strong').getBoundingClientRect();
+    const panel=el.closest('dialog').getBoundingClientRect();
+    return document.activeElement===el&&title.top>=panel.top-1&&title.bottom<=panel.bottom+1;
+   }),'inverse focus and heading');
+  }
   assert.deepEqual(await counts(),[0,2]);
   assert.equal(await revision(),before+2);
   await page.reload();
