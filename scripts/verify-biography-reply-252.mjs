@@ -38,7 +38,8 @@ async function checkConcurrentDraft(page,store,accept){
   await page.waitForFunction(()=>document.querySelector('#hero-bio-input-goals').scrollTop>0);
   const original=await position();
   assert.deepEqual(original.slice(0,4),[draft,draft.length-1,draft.length,'backward']);
-  const versions=['Новая цель','Третья версия'];
+  const rotate=page.viewportSize().width===320;
+  const versions=[rotate?'Новая цель. '.repeat(240).trim():'Новая цель','Третья версия'];
   for(const [i,value] of versions.entries()){
    await other.locator('#hero-bio-edit-goals').click();
    await input(other).fill(value);
@@ -85,6 +86,10 @@ async function checkConcurrentDraft(page,store,accept){
    assert.deepEqual(await position(),original);
    assert.equal(store.read().revision,start.revision+i+1);
    assert.equal(store.read().characterBiography.goals,value);
+   if(rotate&&!i){
+    await checkReadingRotation(page,store,'#hero-block-goals blockquote');
+    assert.deepEqual((await position()).slice(0,4),original.slice(0,4));
+   }
   }
   if(accept)await send(page,'overwrite',200);
   else await page.locator('#hero-bio-cancel-goals').click();
@@ -162,27 +167,28 @@ async function checkReadingPosition(page,store){
  }finally{await other.close();}
 }
 
-async function checkReadingRotation(page,store){
+async function checkReadingRotation(page,store,selector='#hero-block-allies p.hero-biography-value'){
  const original=page.viewportSize();
  const revision=store.read().revision;
  const frame=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
- const first=()=>page.evaluate(()=>{
-  const text=document.querySelector('#hero-block-allies p.hero-biography-value');
+ const first=()=>page.evaluate(selector=>{
+  const text=document.querySelector(selector);
   const top=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom;
   const range=document.caretRangeFromPoint(text.getBoundingClientRect().left+2,top+12);
   return range?.startContainer===text.firstChild?range.startOffset:null;
- });
+ },selector);
  await page.setViewportSize({width:390,height:844});await frame();
- await page.locator('#hero-block-allies').evaluate(el=>el.scrollIntoView({block:'center'}));
+ await page.locator(selector).evaluate(el=>el.scrollIntoView({block:'center'}));
  await frame();
  let start=await first();
  assert.ok(start>0);
  for(let i=0;i<4;i++){
   if(i===3){
    // The second portrait line fits on the first landscape line.
-   await page.locator('#hero-block-allies p.hero-biography-value').evaluate(text=>{
+   await page.locator(selector).evaluate(text=>{
     const top=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom;
-    scrollBy(0,text.getBoundingClientRect().top-top+parseFloat(getComputedStyle(text).lineHeight)-2);
+    const style=getComputedStyle(text);
+    scrollBy(0,text.getBoundingClientRect().top-top+parseFloat(style.paddingTop)+parseFloat(style.lineHeight)-2);
    });
    await frame();
    start=await first();

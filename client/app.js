@@ -140,14 +140,20 @@ function visibleBiographyAnchor(main,field){
   if(input){
    const bounds=input.getBoundingClientRect();
    // A heading alone can peek out above the dock after a manual scroll.
-   if(bounds.bottom<=top||bounds.top>=bottom)continue;
+   if(bounds.bottom<=top||bounds.top>=bottom){
+    // A long comparison can fill the viewport with its editor above the toolbar.
+    const quote=block.querySelector('blockquote.hero-biography-value');
+    const box=quote?.getBoundingClientRect();
+    if(box&&box.top<=top&&box.bottom>top+12)first??={...anchor,comparison:quote.textContent};
+    continue;
+   }
    if(input===field)return anchor;
    editor??=anchor;
    continue;
   }
   // A long passage may occupy most of the screen even when the next
   // heading peeks out below it. Keep the passage, not that next heading.
-  const reading=rect.bottom>=(top+bottom)/2&&block.querySelector('p.hero-biography-value');
+  const reading=rect.bottom>=(top+bottom)/2&&block.querySelector('.hero-biography-value');
   if(!first&&(rect.top>=top||rect.bottom>=bottom||reading))first=anchor;
  }
  return editor||first;
@@ -1627,7 +1633,7 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDest
 // never a second copy of the biography or a live Range into the old sheet.
 const restoredPassages=new WeakMap();
 function capturePassage(block){
- const text=block.querySelector('p.hero-biography-value');
+ const text=block.querySelector('.hero-biography-value');
  if(!text?.firstChild)return null;
  const rect=text.getBoundingClientRect();
  const top=$('#main .hero-toolbar').getBoundingClientRect().bottom;
@@ -1644,7 +1650,7 @@ function capturePassage(block){
  return range?.startContainer===text.firstChild?range.startOffset:null;
 }
 function passageOffset(block,offset){
- const node=block.querySelector('p.hero-biography-value')?.firstChild;
+ const node=block.querySelector('.hero-biography-value')?.firstChild;
  if(!node||offset==null||offset>=node.length)return null;
  const range=document.createRange();
  range.setStart(node,offset);
@@ -1669,6 +1675,10 @@ function captureSheetReturn(){
  return {scrollLeft:rail.scrollLeft,anchor,jumpId:block&&visibleHeroJump(block)?.id,
   passage:block&&capturePassage(block),width:window.innerWidth,height:window.innerHeight};
 }
+function sameSheetComparison(block,anchor){
+ return anchor.comparison===undefined||
+  block.querySelector('blockquote.hero-biography-value')?.textContent===anchor.comparison;
+}
 function restoreSheetReturn(saved){
  const rail=$('#main .hero-toolbar .profile-sections');
  if(!rail||!saved)return;
@@ -1678,10 +1688,11 @@ function restoreSheetReturn(saved){
  if(!block)return;
  // A subsequent trip through History should follow the same visible draft
  // even when focus has returned to the navigation rather than the field.
- const field=block.querySelector('textarea');
+ const unchanged=sameSheetComparison(block,saved.anchor);
+ const field=unchanged&&saved.anchor.comparison!==undefined?null:block.querySelector('textarea');
  if(field)rememberSheetEditor(field);
  if(saved.jumpId)revealHeroSectionButton(document.getElementById(saved.jumpId));
- if(saved.width===window.innerWidth&&saved.height===window.innerHeight){
+ if(unchanged&&saved.width===window.innerWidth&&saved.height===window.innerHeight){
   restoreBiographyAnchor(block,saved.anchor);
   return;
  }
@@ -1701,11 +1712,12 @@ function restoreSheetReturn(saved){
   resizeIdleBiography(biographyDrafts.get(id),id);
   return;
  }
- const line=passageOffset(block,saved.passage);
+ // An overwrite may finish while History is open. Never reuse its old quote offset.
+ const line=unchanged?passageOffset(block,saved.passage):null;
  const top=line==null?Math.max(start+4,Math.min(saved.anchor.top,end-height-4)):start+4-line;
  restoreSectionTop(block,top);
  if(line!=null){
-  const text=block.querySelector('p.hero-biography-value');
+  const text=block.querySelector('.hero-biography-value');
   const rect=text.getBoundingClientRect();
   restoredPassages.set(text.firstChild,{offset:saved.passage,width:rect.width,top:rect.top-start});
  }

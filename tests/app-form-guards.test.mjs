@@ -1837,6 +1837,19 @@ test('a shortened section returns below the pinned toolbar when the saved offset
  assert.deepEqual(JSON.parse(shifts),[6,60]);
 });
 
+test('a comparison bookmark expires after overwrite or replacement with another long version',()=>{
+ const h=harness({hash:'#hero'});
+ const result=h.run(`(()=>{
+  const anchor={comparison:'Первая версия'.repeat(100)};
+  const match=(tag,textContent)=>sameSheetComparison({
+   querySelector:s=>s===tag+'.hero-biography-value'?{textContent}:null
+  },anchor);
+  return JSON.stringify([match('blockquote',anchor.comparison),match('p',anchor.comparison),
+   match('blockquote','Ещё более длинная версия'.repeat(100))]);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[true,false,false]);
+});
+
 test('a passage bookmark uses the visible text node only and ignores a shortened passage',()=>{
  const h=harness({hash:'#hero'});
  const result=h.run(`(()=>{
@@ -2673,7 +2686,7 @@ test('reading anchors prefer a visible editor, then a heading or the passage fil
   $('.bottomnav').getBoundingClientRect=()=>({top:535,height:65});
   const block=(id,top,bottom,editor=false)=>{
    const input=editor&&{getBoundingClientRect:()=>({top,bottom})};
-   return {id,getBoundingClientRect:()=>({top,bottom}),querySelector:selector=>selector==='textarea'?input:id==='reading'};
+   return {id,getBoundingClientRect:()=>({top,bottom}),querySelector:selector=>selector==='textarea'?input:id==='reading'&&selector==='.hero-biography-value'?{}:null};
   };
   const last=block('last',500,750,true);
   const preferred=last.querySelector('textarea');
@@ -2685,7 +2698,11 @@ test('reading anchors prefer a visible editor, then a heading or the passage fil
   const start=block('start',180,330);
   const partial=block('partial',-80,164);
   const editor=block('editor',350,500,true);
+  const comparison=block('comparison',-650,800,true);
+  comparison.querySelector=selector=>selector==='textarea'?{getBoundingClientRect:()=>({top:-540,bottom:-200})}
+   :selector==='blockquote.hero-biography-value'?{getBoundingClientRect:()=>({top:-160,bottom:730})}:null;
   return JSON.stringify([
+   choose(comparison),choose(comparison,editor),
    choose(text,block('hidden',550,800,true)),
    choose(partial,start),
    choose(block('reading',-250,390),block('next',406,510)),
@@ -2695,7 +2712,7 @@ test('reading anchors prefer a visible editor, then a heading or the passage fil
    choose(block('above',0,100,true),block('below',535,700))
   ]);
  })()`);
- assert.deepEqual(JSON.parse(result),['long','start','reading','editor','editor',null,null]);
+ assert.deepEqual(JSON.parse(result),['comparison','editor','long','start','reading','editor','editor',null,null]);
 });
 
 test('a remote biography change offers comparison before any replacement is armed',()=>{
