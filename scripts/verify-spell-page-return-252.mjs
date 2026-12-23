@@ -665,6 +665,78 @@ async function checkRetry(page,width,font,requests){
  assert.equal(calls,2);
  assert.deepEqual(requests,[]);
 }
+const wandRetries=['prepare-wands-reload','prepare-wands-manual'];
+async function checkWandRetry(page,{requests,width,height,button,unit,amount,play,counts}){
+ const manual=scenario==='prepare-wands-manual';
+ const path=manual?'/api/inventory/charges':'/api/resources/change';
+ const writes=[];
+ const revision=async()=>(await (await page.request.get(origin+'/api/workspace')).json()).revision;
+ const before=await revision();
+ await page.route(origin+path,async route=>{
+  writes.push(route.request().postDataJSON());
+  if(writes.length>1)return route.continue();
+  const saved=await route.fetch();
+  assert.ok(saved.ok());
+  await route.abort('failed');
+ });
+ await button.tap();
+ await unit.selectOption('1');
+ await page.locator('#charges-operation').selectOption(manual?'set':'spend');
+ await amount.fill('1');
+ await page.locator('#charges-form [type=submit]').tap();
+ await page.locator(manual?'#sync-status[data-status=pending]':'#sync-status[data-status=resource-pending][data-state=problem]').waitFor();
+ assert.deepEqual(await counts(),[0,1]);
+ assert.equal(await revision(),before+1);
+ assert.ok(writes[0].mutationId);
+ if(manual){
+  assert.equal(writes[0].unit,1);
+  assert.equal(writes[0].operation,'set');
+  assert.equal(writes[0].amount,1);
+ }else{
+  assert.equal(writes[0].resource.unit,1);
+  assert.equal(writes[0].delta,-1);
+ }
+ await page.setViewportSize({width,height});
+ if(manual){
+  await page.reload();
+  await page.locator('#sync-status[data-status=pending]').waitFor();
+  assert.equal(writes.length,1);
+ }
+ const menu=page.locator('#session-menu-trigger');
+ const focused=el=>{
+  const r=el.getBoundingClientRect();
+  return document.activeElement===el&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+ };
+ if(manual){
+  await menu.press('Enter');
+  await page.keyboard.press('Tab');
+  await settle(page);
+  await page.setViewportSize({width:height,height:width});
+  await settle(page);
+  assert.ok(await page.locator('#sync-retry').evaluate(focused),'retry visible from keyboard');
+ }
+ const [response]=await Promise.all([
+  page.waitForResponse(origin+path),
+  manual?page.keyboard.press('Enter'):page.reload()
+ ]);
+ assert.ok(response.ok());
+ await page.locator('#sync-status[data-state=ready]').waitFor();
+ assert.deepEqual(writes,[writes[0],writes[0]]);
+ assert.deepEqual(requests.slice(3),[path,path]);
+ assert.deepEqual(await counts(),[0,1]);
+ assert.equal(await revision(),before+1);
+ if(manual){
+  await settle(page);
+  assert.ok(await menu.evaluate(focused),'focus returns to menu');
+  await page.reload();
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+ }
+ await play.tap();
+ await button.tap();
+ assert.match(await unit.locator('option').first().innerText(),/0\s*\//);
+ assert.match(await unit.locator('option').last().innerText(),/№ 2 · 1 \/ 3/);
+}
+
 async function checkWandPair(page,requests,width,height,font){
  const id='srd51:2014:item:wand-of-secrets';
  const counts=async()=>{
@@ -720,6 +792,9 @@ async function checkWandPair(page,requests,width,height,font){
  await button.waitFor();
  assert.match(await button.getAttribute('aria-label'),/^Заряды/);
  assert.deepEqual(requests,['/api/inventory','/api/inventory/charges','/api/inventory/charges']);
+ if(wandRetries.includes(scenario)){
+  return checkWandRetry(page,{requests,width,height,button,unit,amount,play,counts});
+ }
  const keyboard=scenario==='prepare-wands-keys';
  if(!keyboard&&scenario!=='prepare-wands-cycle')return;
  const operation=page.locator('#charges-operation');
@@ -833,7 +908,7 @@ async function checkPrepareItems(page,width,font,requests){
   assert.fail(JSON.stringify(position));
  }
  const lost=scenario==='prepare-lost';
- const wands=['prepare-wands','prepare-wands-cycle','prepare-wands-keys'].includes(scenario);
+ const wands=['prepare-wands','prepare-wands-cycle','prepare-wands-keys',...wandRetries].includes(scenario);
  if(!lost&&!wands&&scenario!=='prepare-add')return;
  await tapVisible(add);
  const query=page.locator('#inventory-picker-query');
