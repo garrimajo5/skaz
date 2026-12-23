@@ -6,15 +6,16 @@ import {createFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [pkg,mode,...extra]=process.argv.slice(2);
+const historyMode=['--history','--history-large'].includes(mode);
 const lose=mode==='--nav-loss'||mode==='--nav-loss-large';
 const navOnly=lose||mode==='--nav'||mode==='--nav-large';
-if(!pkg||extra.length||mode&&!navOnly&&mode!=='--large-type')throw Error('Usage: node scripts/verify-slot-undo-252.mjs PLAYWRIGHT_PACKAGE [--large-type|--nav|--nav-large|--nav-loss|--nav-loss-large]');
+if(!pkg||extra.length||mode&&!navOnly&&!historyMode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-slot-undo-252.mjs PLAYWRIGHT_PACKAGE [--history|--history-large|--large-type|--nav|--nav-large|--nav-loss|--nav-loss-large]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const change=origin+'/api/resources/change';
 const store=createFieldFixture();
 const server=createApp(store);
-const browser=await chromium.launch({channel:'msedge',args:mode==='--large-type'||mode?.endsWith('-large')?['--blink-settings=minimumFontSize=24']:[]});
+const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:mode==='--large-type'||mode?.endsWith('-large')?['--blink-settings=minimumFontSize=24']:[]});
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const hit=el=>{
  const r=el.getBoundingClientRect();
@@ -365,7 +366,77 @@ async function checkConflict(profile,route){
  }finally{await page.close()}
 }
 
+async function checkSavedUndo([width,height,theme],retry){
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+ page.setDefaultTimeout(5000);
+ try{
+  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+  const before=store.read();
+  await page.goto(origin+'/#play');
+  await ready(page);
+  await page.locator('#play-battle-toggle').tap();
+  const mark=page.locator('#quick-resource-list button[data-resource=slot1][data-delta="-1"]').last();
+  const [spend]=await Promise.all([page.waitForResponse(change),mark.tap()]);
+  await ready(page);
+  assert.equal(store.read().state.slots[1],3);
+  await page.locator('nav:visible [data-page=spells]:visible').tap();
+  await page.waitForURL(/#spells$/);
+  await page.setViewportSize({width:height,height:width});
+  const trigger=page.locator('#session-menu-trigger');
+  await trigger.press('Enter');
+  await page.locator('#sync-history-chip').press('Enter');
+  const saved=id=>page.locator('[data-history-entry="saved:'+id+'"]');
+  const id=spend.request().postDataJSON().mutationId;
+  const original=saved(id);
+  const undo=original.locator('[data-resource-undo]');
+  await undo.waitFor();
+  await page.setViewportSize({width:568,height:320});
+  await frame(page);
+  const endpoint=origin+'/api/resources/undo';
+  if(retry)await page.route(endpoint,async route=>{
+   const response=await route.fetch();
+   await route.fulfill({response,body:'{'});
+  },{times:1});
+  const send=async()=>{
+   const [reply]=await Promise.all([page.waitForResponse(endpoint),undo.press('Enter')]);
+   assert.ok(reply.ok());
+   return reply.request().postDataJSON();
+  };
+  const request=await send();
+  assert.equal(request.targetMutationId,id);
+  if(retry){
+   await page.locator('[aria-label="Повторить сохранение отмены"]').waitFor();
+   assert.deepEqual(await send(),request);
+  }
+  await ready(page);
+  const result=saved(request.mutationId);
+  await result.waitFor();
+  await frame(page);
+  if(process.env.SKAZ_QA_SCREENSHOTS)await page.screenshot({path:resolve(process.env.SKAZ_QA_SCREENSHOTS,'slot-'+width+'-'+retry+'.png')});
+  assert.ok(await result.evaluate(row=>{
+   const title=row.querySelector('strong').getBoundingClientRect();
+   const panel=row.closest('dialog').getBoundingClientRect();
+   return document.activeElement===row&&title.top>=panel.top-1&&title.bottom<=panel.bottom+1;
+  }),'focus on confirmed slot restoration');
+  assert.match(await result.innerText(),/3 → 4/);
+  assert.equal(await original.locator('button').count(),0);
+  assert.equal(store.read().state.slots[1],4);
+  assert.equal(store.read().revision,before.revision+2);
+  await page.keyboard.press('Escape');
+  await page.locator('#dialog').waitFor({state:'hidden'});
+  assert.equal(new URL(page.url()).hash,'#spells');
+  await page.locator('nav:visible [data-page=play]:visible').tap();
+  await frame(page);
+  assert.equal(await page.locator('#play-round-label').textContent(),'1');
+  console.log('saved undo',theme,width,retry);
+ }finally{await page.close();}
+}
 async function suite(){
+ if(historyMode){
+  for(const profile of [[820,1180,'polar'],[1180,820,'atlas'],[390,844,'coal']])
+   for(const retry of [false,true])await checkSavedUndo(profile,retry);
+  return;
+ }
  const profiles=[[320,568,'polar'],[820,1180,'atlas'],[1180,820,'coal'],[1512,982,'polar']];
  setSlot(3,4);
  if(navOnly){
