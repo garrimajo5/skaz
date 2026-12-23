@@ -334,3 +334,62 @@ details.campaign-record > summary {
     padding-inline: clamp(4px, 1.3vw, 12px);
   }
 }
+
+/* A failed refresh must not move the previous results under a player's finger. */
+#campaign-notice[data-retained] {
+  position: fixed;
+  z-index: 20;
+  top: 8px;
+  inset-inline: max(8px, var(--workspace-nav-width, 0px)) 8px;
+  margin-inline: auto;
+  width: fit-content;
+  max-width: min(560px, calc(100vw - 80px));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--red);
+  border-radius: var(--radius-s);
+  padding: 6px 8px;
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 6px 20px #0004;
+}
+#campaign-notice[data-retained] [role=alert] {
+  min-width: 0;
+  max-height: 20vh;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+#campaign-notice[data-retained] button {
+  flex: none;
+  min-width: 44px;
+  padding-inline: 8px;
+}
+@media (max-width: 540px) {
+  #campaign-notice[data-retained] {
+    inset-inline: 60px 8px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  #campaign-notice[data-retained] [role=alert] { flex-basis: 100%; }
+}
+#campaign-notice[data-retained][data-small] {
+  flex-wrap: nowrap;
+  gap: 4px;
+  padding: 3px;
+}
+#campaign-notice[data-retained][data-small] [role=alert] {
+  flex: 1 1 auto;
+  max-height: none;
+  line-height: 1.1;
+}
+#campaign-notice[data-retained][data-small] [role=alert] span:first-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#campaign-notice[data-retained]:not([data-small]) [aria-hidden=true],
+#campaign-notice[data-retained][data-small] button span:first-child { display: none; }
+#campaign-notice[data-retained][data-small] button { padding: 0; font-size: 24px; }

@@ -32,6 +32,8 @@ const SkazCampaign = (function(){
   let root=null, serial=0, version=null, editorState=null, result=null, failure='', loading=false;
   /** @type {{value:string,start:number,end:number,direction:'forward'|'backward'|'none'}|null} */
   let listDraft=null;
+  /** @type {HTMLButtonElement|HTMLInputElement|null} */
+  let searchNoticeOrigin=null;
   let listScroll=0, listTrigger=null, navigationFocus=null, subscriptions=null, editor=null;
   let history=null, historyWaiting=false;
   const button=(text,action,id='',extra='',icon='')=>
@@ -108,6 +110,28 @@ const SkazCampaign = (function(){
     moveNotice(message,slot);
     message.classList.add('workspace-notice-action-only');
   }
+  function positionSearchError(viewport){
+    const notice=el('campaign-notice');
+    if(!notice?.hasAttribute('data-retained'))return;
+    notice.style.removeProperty('transform');
+    const active=document.activeElement;
+    const obstacles=[el('session-menu-trigger'),el('toast'),notice.contains(active)?null:active]
+      .filter(node=>node&&node!==document.body&&node!==el('campaign-content')&&node.getClientRects().length)
+      .map(node=>node.getBoundingClientRect());
+    const top=viewport?.offsetTop??0,left=viewport?.offsetLeft??0;
+    const nav=document.querySelector('.bottomnav')?.getBoundingClientRect();
+    const end=top+(viewport?.height??window.innerHeight);
+    const bounds={top,left,right:left+(viewport?.width??window.innerWidth),
+      bottom:Math.min(end,nav?.height?nav.top:end)};
+    const place=()=>SkazUI.noticeClearance(notice.getBoundingClientRect(),bounds,obstacles,4);
+    notice.removeAttribute('data-small');
+    let offset=place();
+    if(!offset){
+      notice.setAttribute('data-small','');
+      offset=place();
+    }
+    if(offset)notice.style.transform=`translate(${offset[0]}px,${offset[1]}px)`;
+  }
   function positionNotice(){
     noticeFrame=0;
     const message=el('toast'), search=el('campaign-search'), viewport=window.visualViewport;
@@ -115,6 +139,7 @@ const SkazCampaign = (function(){
       viewportResized=false;
       revealSearchForKeyboard(search,viewport);
     }
+    positionSearchError(viewport);
     if(message?.parentElement===el('dialog'))return;
     const ordinaryNotice=isTransientWorkspaceNotice(message)&&!document.querySelector('.concentration-question');
     const relevant=search&&ordinaryNotice;
@@ -183,7 +208,7 @@ const SkazCampaign = (function(){
   function scheduleNotice(){
     const message=el('toast');
     const relocated=message&&message.parentElement!==document.body;
-    if(!noticeFrame&&(viewportResized||noticeShift||relocated||
+    if(!noticeFrame&&(viewportResized||noticeShift||relocated||el('campaign-notice')?.hasAttribute('data-retained')||
       message?.classList.contains('campaign-notice-compact')||isTransientWorkspaceNotice(message))){
       noticeFrame=requestAnimationFrame(positionNotice);
     }
@@ -416,7 +441,17 @@ const SkazCampaign = (function(){
     const region=el('campaign-content'), alert=el('campaign-notice');
     if(!region||!alert)return;
     paintRecovery();
-    alert.innerHTML=failure?`<div role="alert">${esc(failure)}</div>${button('Повторить','reload')}`:'';
+    const retained=Boolean(failure&&view.section==='people'&&!view.selectedId&&result);
+    alert.toggleAttribute('data-retained',retained);
+    if(!retained){
+      alert.style.removeProperty('transform');
+      searchNoticeOrigin=null;
+    }
+    const dismiss=retained?button('×','dismiss-search-error','','aria-label="Закрыть сообщение о поиске"'):'';
+    const reason=retained?'Поиск не обновлён. Показаны прежние результаты.':failure;
+    const retry=retained?`<button type="button" data-campaign-action="reload" aria-label="Повторить поиск"><span>Повторить</span><span aria-hidden="true">↻</span></button>`:button('Повторить','reload');
+    const short=retained?'<span aria-hidden="true">Сбой поиска</span>':'';
+    paintMarkup(alert,failure?`<div role="alert"><span>${esc(reason)}</span>${short}</div>${retry}${dismiss}`:'');
     for(const nav of root.querySelectorAll('[data-campaign-action="section"]')){
       if(nav.closest('.campaign-sections'))nav.setAttribute('aria-current',nav.dataset.target===view.section?'page':'false');
     }
@@ -461,6 +496,8 @@ const SkazCampaign = (function(){
     const request=++serial;
     const panel=view.section, selected=view.selectedId, query=view.query;
     const focusAnchor=retry&&document.activeElement===retry?el('campaign-content'):null;
+    const retrySearch=focusAnchor&&el('campaign-notice')?.hasAttribute('data-retained');
+    const retryRow=retrySearch&&searchNoticeOrigin?.dataset.target;
     // The retry button disappears while loading. Only its own pending return may follow it.
     if(retry)navigationFocus=focusAnchor&&navigationFocus?.origin===retry&&navigationFocus.destination==='list'
       ?{origin:focusAnchor,destination:'list'}:null;
@@ -503,7 +540,9 @@ const SkazCampaign = (function(){
       const replacement=Array.from(region.querySelectorAll('[data-campaign-action]'))
         .find(item=>item.dataset.campaignAction===active.dataset.campaignAction&&
           item.dataset.target===active.dataset.target&&item.dataset.linkKind===active.dataset.linkKind&&!item.disabled);
-      const target=replacement||el(listRefresh&&visible?'campaign-query':'campaign-section-heading');
+      // The heading and row keyboard handlers reveal their targets even with preventScroll.
+      const target=listRefresh&&!visible?el('campaign-content'):
+        replacement||el(listRefresh?'campaign-query':'campaign-section-heading');
       target?.focus({preventScroll:true});
       if(visible&&target)revealReadingFocus(target);
     }
@@ -515,6 +554,14 @@ const SkazCampaign = (function(){
         button.focus({preventScroll:true});
         revealReadingFocus(button);
       }
+      return;
+    }
+    if(retrySearch&&document.activeElement===focusAnchor){
+      const row=retryRow&&Array.from(region.querySelectorAll('[data-campaign-action="person-open"]'))
+        .find(item=>item.dataset.target===retryRow);
+      const target=row||el('campaign-query');
+      target?.focus({preventScroll:true});
+      if(target)revealReadingFocus(target);
       return;
     }
     if(!focusUnchanged||
@@ -569,6 +616,13 @@ const SkazCampaign = (function(){
       const options={signal:subscriptions.signal};
       main.querySelector('[data-campaign-action="return-game"]').addEventListener('click',click,options);
       root.addEventListener('click',click,options);
+      root.addEventListener('focusin',event=>{
+        const notice=el('campaign-notice');
+        if(!notice?.hasAttribute('data-retained'))return;
+        if(!notice.contains(event.target)){scheduleNotice();return;}
+        if(notice.contains(event.relatedTarget))return;
+        searchNoticeOrigin=el('campaign-content')?.contains(event.relatedTarget)?event.relatedTarget:null;
+      },options);
       root.addEventListener('submit',search,options);
       root.addEventListener('change',changeFile,options);
       window.addEventListener('scroll',scheduleNotice,{...options,passive:true,capture:true});
@@ -599,6 +653,7 @@ const SkazCampaign = (function(){
     ++serial;
     subscriptions?.abort();
     root=null;
+    searchNoticeOrigin=null;
     listDraft=null;
     navigationFocus=null;
     if(noticeFrame)cancelAnimationFrame(noticeFrame);
@@ -699,6 +754,15 @@ const SkazCampaign = (function(){
       case 'section': return navigate(id);
       case 'return-game': return returnFromCampaign();
       case 'reload': return load({holdResults:true,retry:target});
+      case 'dismiss-search-error':{
+        const origin=searchNoticeOrigin;
+        searchNoticeOrigin=null;
+        failure='';
+        draw();
+        const visible=origin?.isConnected&&!origin.disabled&&workspaceControlVisible(origin,{fully:true});
+        (visible?origin:el('campaign-content'))?.focus({preventScroll:true});
+        return;
+      }
       case 'recover-person': return recoverPerson(target);
       case 'people-back': return navigate('people',null,'list');
       case 'person-open':

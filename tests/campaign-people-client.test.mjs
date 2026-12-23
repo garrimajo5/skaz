@@ -47,12 +47,13 @@ test('campaign card refresh follows the last focused action, preserving manual s
 
  // The same delayed refresh can replace a result button in the list.
  ctx.view.selectedId=null;
- const query=button('query');
- ctx.el=id=>({'campaign-people-results':content,'campaign-query':query,'campaign-section-heading':heading})[id];
+ const query=button('query'),anchor=button('anchor');
+ ctx.el=id=>({'campaign-content':anchor,'campaign-people-results':content,'campaign-query':query,'campaign-section-heading':heading})[id];
  shown.length=0;
  assert.equal(await finish(button('same')),right);
  assert.equal(await finish(button('gone')),query);
- assert.equal(await finish({...button('gone'),hidden:true}),heading);
+ assert.equal(await finish({...button('gone'),hidden:true}),anchor);
+ assert.equal(await finish({...button('same'),hidden:true}),anchor);
  assert.equal(await finish(outside),outside);
  assert.deepEqual(shown,[right,query]);
 });
@@ -121,7 +122,7 @@ test('retry follows the person by ID, falls back to the query and respects new i
   const document={body:{},activeElement:null};
   const control=id=>({dataset:{target:id},focus(){document.activeElement=this;}});
   const input=control('input'),person=control('person'),other=control('other'),content=control('content');
-  const notice={querySelector:()=>ctx.retry};
+  const notice={querySelector:()=>ctx.retry,hasAttribute:()=>false};
   const positions=[],revealed=[];
   let read;
   const ctx=vm.createContext({
@@ -574,7 +575,7 @@ test('campaign redraw releases an inline notice only when replacing its content 
  const notices=[];
  let inline=false;
  const region={contains:node=>inline&&node===message};
- const alert={innerHTML:''};
+ const alert={innerHTML:'',toggleAttribute(){},style:{removeProperty(){}}};
  const sandbox=vm.createContext({
   rootActive:()=>true,root:{querySelectorAll:()=>[]},
   view:{section:'overview',selectedId:null},failure:'',result:null,loading:true,
