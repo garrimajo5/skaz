@@ -2827,6 +2827,31 @@ test('play inventory data rejects mismatched revision instead of showing another
  const h=harness(memory(),memory(),async url=>response(url==='/api/workspace'?payload(0):{...payload(1),entries:[]}));await h.api.boot();await assert.rejects(h.api.inventoryData(),/Игра изменилась/);
 });
 
+test('queued charge undo labels use the matching inventory item without changing replay',async()=>{
+ const entries=['Посох','Палочка'].map((ru,i)=>({catalogId:'test:wand'+i,quantity:2,chargeCounts:[0,2],
+  entry:{id:'test:wand'+i,name:{ru,en:'Wand'},item:{charges:{max:3,recharge:'Dawn'}}}}));
+ let offline=false;
+ const writes=[];
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(offline){
+   if(options?.method==='POST')writes.push(JSON.parse(options.body));
+   throw Error('offline');
+  }
+  return response(url==='/api/inventory'?{revision:0,context:payload(0).context,entries}:payload(0));
+ },undefined,undefined,true);
+ await h.api.boot();
+ await h.api.inventory();
+ offline=true;
+ for(const item of entries){
+  h.api.resourceDelta({kind:'charges',catalogId:item.catalogId,unit:1},-1,h.api.snapshotKey());
+  await tick();
+ }
+ await h.click('sync-history-chip');
+ for(const item of entries)assert.ok(h.dialog().includes('data-charge-undo>Отменить · '+item.entry.name.ru+' №\u00a02<'));
+ assert.equal(h.api.pendingCount(),2);
+ assert.deepEqual(writes[0].resource,{kind:'charges',catalogId:'test:wand0',unit:1});
+});
+
 test('history chip shows durable offline operations without claiming server confirmation',async()=>{
  const local=memory(),session=memory();let offline=false;
  const h=harness(local,session,async()=>{if(offline)throw Error('offline');return response(payload(0));},undefined,undefined,true);

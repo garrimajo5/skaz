@@ -720,7 +720,13 @@ const SkazStorage = (() => {
       }
       return '<p>'+esc(title(change.resource))+': '+esc(change.before??'неизвестно')+' → '+esc(change.after??'неизвестно')+'</p>';
     };
+    const items=queued.some(c=>c.resource.kind==='charges')?queuedInventory()?.entries:null;
     const localRows=queued.map(command=>{
+      // Enrich only the history view. Replay must keep the original resource payload.
+      if(command.resource.kind==='charges'){
+        const name=items?.find(item=>item.catalogId===command.resource.catalogId)?.entry?.name?.ru;
+        if(name)command.resource.name=name;
+      }
       let reason='';try{resourceQueue.undoInfo(command.mutationId);}catch(error){reason=error.message;}
       if(!reason&&status==='resource-conflict')reason='Сначала сверь очередь с сервером; отмена при конфликте недоступна';
       if(!reason&&resourceSending)reason='Дождись завершения отправки очереди';
