@@ -402,10 +402,22 @@ const SkazStorage = (() => {
       const focusedId = focused && menuContent.contains(focused) ? focused.id : '';
       const previous=focusedId?menuControlViewport(focused):null;
       const wasVisible=previous&&previous.rect.top>=previous.top-1&&previous.rect.bottom<=previous.bottom+1;
+      // During a retry the error details disappear. Reserve their previous
+      // space until the response replaces this caption, including on touch.
+      const captionHeight=resourceSending&&menuContent.closest?.('#session-menu[open]')
+        ?menuContent.querySelector('#session-menu-state')?.getBoundingClientRect().height:0;
       menuContent.innerHTML = menuMarkup;
+      if(captionHeight)menuContent.querySelector('#session-menu-state').style.minBlockSize=captionHeight+'px';
       if(focusedId){
         const target = document.getElementById(focusedId) || document.querySelector('#session-menu > summary');
         target?.focus({preventScroll:true});
+        // A shorter sending caption must not move the focused retry button.
+        if(wasVisible&&focusedId==='resource-send'&&target?.id===focusedId){
+          const next=menuControlViewport(target);
+          if(next?.panel===previous.panel){
+            next.panel.scrollTop+=Math.round(next.rect.top-previous.rect.top);
+          }
+        }
         if(focusedId==='resource-send'&&status==='ready'&&previous&&
            previous.rect.bottom>previous.top&&previous.rect.top<previous.bottom){
           previous.panel.scrollTop=0;

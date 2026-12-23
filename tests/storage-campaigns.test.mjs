@@ -2514,6 +2514,51 @@ test('durable resource controls accept ten offline operations and reload without
  offline=false;await h.api.flushResources();assert.equal(h.api.pendingCount(),0);h.api.paint();assert.match(h.get('sync-status-caption').textContent,/Сохранено/);assert.equal(rev,10);assert.equal(ids.size,10);assert.equal(h.state().hp,23);assert.equal(h.api.editable(),true);h.api.paint();assert.match(h.get('session-menu-content').innerHTML,/Последнее подтверждение/);
 });
 
+test('a visible queue retry keeps its position across shorter sending and longer refusal captions',async()=>{
+ const delayed=Promise.withResolvers();
+ let attempts=0;
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(options.method!=='POST')return response(payload(0));
+  if(++attempts===1)throw Error('offline');
+  return delayed.promise;
+ },undefined,undefined,true);
+ await h.api.boot();
+ h.api.resourceDelta({kind:'hp'},-1,h.api.snapshotKey());
+ await tick();
+ h.api.paint();
+ const content=h.get('session-menu-content'),button=h.get('resource-send');
+ const panel={scrollTop:90,clientHeight:150,clientTop:0,getBoundingClientRect:()=>({top:58})};
+ let caption={style:{}},natural=120;
+ const height=()=>Math.max(natural,parseFloat(caption.style.minBlockSize)||0);
+ content.contains=el=>el===button;
+ content.closest=()=>panel;
+ content.querySelector=()=>caption;
+ Object.defineProperty(content,'innerHTML',{set(markup){
+  natural=markup.includes('aria-disabled')?60:145;
+  caption={style:{},getBoundingClientRect:()=>({height:height()})};
+ }});
+ caption.getBoundingClientRect=()=>({height:height()});
+ h.document.activeElement=button;
+ Object.assign(button,{id:'resource-send',closest:()=>panel,matches:()=>false,getBoundingClientRect(){
+  const top=58+height()-panel.scrollTop;
+  return {top,bottom:top+44};
+ }});
+ const top=()=>button.getBoundingClientRect().top;
+ const before=top();
+ const retry=h.click('resource-send');
+ assert.equal(caption.style.minBlockSize,'120px');
+ assert.equal(top(),before);
+ await h.click('resource-send');
+ assert.equal(attempts,2);
+ delayed.resolve({ok:false,status:503,json:async()=>({error:'Попробуй позже'})});
+ await retry;
+ h.api.paint();
+ assert.equal(caption.style.minBlockSize,undefined);
+ assert.equal(top(),before);
+ assert.equal(panel.scrollTop,115);
+ assert.equal(h.api.pendingCount(),1);
+});
+
 test('resource review explains the pending response and becomes available on conflict',async()=>{
  const pendingResponse=Promise.withResolvers();
  let workspaceReads=0;
