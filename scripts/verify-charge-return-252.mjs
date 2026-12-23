@@ -192,9 +192,19 @@ try{
   }finally{
    release();await request;await page.unroute(endpoint,handler);
   }
+  const resetFilter=page.locator('#inventory-reset');
+  if(width!==320){
+   await search.press('Tab');await page.keyboard.press('Tab');await page.keyboard.press('Tab');
+   assert.ok(await focused(resetFilter));
+   await page.keyboard.press('Tab');assert.ok(await focused(undo));
+   await page.keyboard.press('Shift+Tab');assert.ok(await focused(resetFilter));
+   await page.keyboard.press('Tab');assert.ok(await focused(undo));
+  }
   const restored=page.waitForResponse(endpoint);
-  await undo.click();assert.ok((await restored).ok());
+  if(width===320)await undo.tap();else await page.keyboard.press('Enter');
+  assert.ok((await restored).ok());
   await page.locator('#sync-status[data-state=ready]').waitFor();await frame(page);
+  if(width!==320)assert.ok(await focused(resetFilter));
   assert.equal(await balance(),2);assert.equal(await search.inputValue(),'зелье');
   await page.locator('#inventory-reset').click();await edit.waitFor();
   assert.equal(await search.inputValue(),'');

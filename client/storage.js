@@ -1791,12 +1791,14 @@ const SkazStorage = (() => {
           const resource={kind:'charges',catalogId:item.catalogId,unit};
           const delta=chargeAction==='spend'?-amount:amount;
           const label=item.entry.name.ru+' № '+(unit+1);
-          const originalFilter=inventoryFilter;
+          const origin=focusReturn?.id==='inventory-page'?focusReturn:focusReturn?.closest?.('#inventory-page');
           const chargeControl=()=>{
             const root=document.getElementById('inventory-page');
             const control=inventoryItemControl(root,item.catalogId,'charges');
-            if(control||!root||root!==focusReturn||root!==mountedInventory?.root)return control;
-            if(inventoryFilter!==originalFilter||mountedInventory.chargePosition(item.catalogId)>=0)return null;
+            if(control||!root||root!==origin||root!==mountedInventory?.root)return control;
+            // Reset is the keyboard route to Undo only when this filter hides an existing item.
+            if(mountedInventory.chargePosition(item.catalogId)>=0||
+              !mountedInventory.entries.some(entry=>entry.catalogId===item.catalogId))return null;
             return root.querySelector('#inventory-reset');
           };
           if(!resourceAction(resource,delta,label,true,undefined,{chargeControl,oldAgreement}))return;
