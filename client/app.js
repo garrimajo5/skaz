@@ -2215,7 +2215,7 @@ const workspaceNoticeControls={
  play:'#play-note:focus, .play-battle-controls button:not([hidden]), .play-combat-bar, .quick-tools[open] .quick-tools-panel, .play-actor-tools button:not([hidden]), .play-actions :is(button,select), :is('+consumablesFocusSelector+'):focus',
  quests:'.workspace-actions button, #personal-quest-search :is(input,select,button), #personal-quest-results :is(input,button,summary), .demo-map-details :is(input,button,summary)',
  journal:'.workspace-actions button, .events-filter select, #proposal-results :is(button,summary)',
- inventory:'#inventory-page :is(input, select, button, summary), .workspace-actions button',
+ inventory:'#inventory-page :is(input, select, button, summary, .inventory-group, .inventory-grid [role="status"], .inventory-search + p, #inventory-results > p), .workspace-actions button',
  map:'.workspace-actions button, #campaign-map :is(input, select, button), .demo-map-details :is(summary, button)',
  hero:characterNoticeControls+', .hero-biography :is(button,textarea,h2), .rule-warnings summary',
  spells:characterNoticeControls+
@@ -2335,7 +2335,7 @@ function readingFocusGroup(target){
  if(target.matches?.('[data-book-empty]'))return target.closest('.panel');
  if(target.id==='campaign-section-heading')return target.closest('#campaign-people-toolbar');
  if(target.dataset?.campaignAction==='reload')return target.closest('#campaign-notice');
- if(target.id==='campaign-query'||target.matches?.(':is(#personal-quest-search, #personal-spell-search) :is(input,select), [data-personal-step]'))return target.closest('label');
+ if(target.id==='campaign-query'||target.matches?.(':is(#personal-quest-search, #personal-spell-search, #inventory-page .inventory-search) :is(input,select), [data-personal-step]'))return target.closest('label');
  if(target.matches?.('#campaign-card-history-entries summary, #personal-quest-results summary'))return target.closest('details[open]');
  if(target.matches?.('#personal-quest-results h3[tabindex]'))return target.closest('.quest-card-heading');
  if(target.dataset?.campaignAction==='person-open')return target.closest('article');
@@ -2500,8 +2500,12 @@ function positionWorkspaceNotice(campaign=false){
   return [rect];
  });
  const left=viewport?.offsetLeft??0,right=left+(viewport?.width??window.innerWidth);
- const offset=(gap,obstacles=controls)=>SkazUI.noticeClearance(message.getBoundingClientRect(),{left,right,top,bottom},obstacles,gap);
+ const emptyInventory=topUndo&&page==='inventory'&&$('#inventory-results .inventory-grid [role="status"]');
+ const preferred=emptyInventory?[...controls,...$$('#inventory-page .inventory-search label').map(label=>label.getBoundingClientRect())]:controls;
+ const offset=(gap,obstacles=preferred,limit=bottom)=>SkazUI.noticeClearance(message.getBoundingClientRect(),{left,right,top,bottom:limit},obstacles,gap);
  let shift=offset();
+ // On empty results, try the space below the list before reducing Undo to its button.
+ if(shift===undefined&&emptyInventory)shift=offset(undefined,preferred,bounds.bottom);
  if(shift===undefined){
   message.classList.add('workspace-notice-compact');
   shift=offset();
@@ -2558,6 +2562,7 @@ function positionWorkspaceNotice(campaign=false){
     shift=offset();
     if(shift===undefined&&(page==='play'||campaign))shift=offset(0);
    }
+   if(shift===undefined&&emptyInventory)shift=offset(0,controls);
    if(shift===undefined&&(spellDetails.size||pickers.size)){
     shift=spellUndoOffset(offset,controls,spellDetails,pickers,top,bottom);
    }
