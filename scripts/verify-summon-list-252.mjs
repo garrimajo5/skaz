@@ -146,7 +146,7 @@ async function checkRosterRemoval({page,l,manager,list,active,hp,tap,add,id},ids
  await tap(l('#play-turn-reaction'));
  await l('#play-turn-form [name=remaining]').fill('0');
  await tap(l('#play-turn-form button[type=submit]'));
- await add(12,'Страж');
+ const last=await add(12,'Страж');
  await tap(manager);await tap(list.nth(2));await tap(manager);
  assert.equal(await list.count(),13);
  assert.equal(await l('#play-summon-new').count(),0);
@@ -168,7 +168,8 @@ async function checkRosterRemoval({page,l,manager,list,active,hp,tap,add,id},ids
  }
  await remove.press('Enter');await tap(l('#play-confirm-remove-summon'));
  await tap(manager);
- assert.equal(await list.count(),12);
+ const survivors=await list.evaluateAll(rows=>rows.slice(1).map(row=>row.dataset.playSelectSummon));
+ assert.deepEqual(survivors,[ids[0],...ids.slice(2),last]);
  await tap(list.nth(2));assert.equal(await id(),ids[2]);
  await tap(manager);assert.equal(await hp.inputValue(),'3');
  await hp.fill('0');await hp.press('Enter');await frame(page);
