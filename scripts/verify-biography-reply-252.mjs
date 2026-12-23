@@ -111,9 +111,38 @@ async function checkConcurrentDraft(page,store,accept){
     assert.deepEqual((await position()).slice(0,4),original.slice(0,4));
    }
   }
-  if(accept)await send(page,'overwrite',200);
-  else await page.locator('#hero-bio-cancel-goals').click();
-  await page.locator('#hero-bio-edit-goals').waitFor();
+  if(accept&&rotate){
+   // The server commits the replacement but the browser loses its receipt.
+   const attempts=[];
+   let committed;
+   const loseReceipt=async route=>{
+    attempts.push(route.request().postDataJSON().mutationId);
+    if(attempts.length>1)return route.continue();
+    const response=await route.fetch();
+    committed=response.status();
+    await route.abort('failed');
+   };
+   await page.route(endpoint,loseReceipt);
+   try{
+    await Promise.all([
+     page.waitForEvent('requestfailed',request=>request.url()===endpoint),
+     page.locator('#hero-bio-overwrite-goals').click()
+    ]);
+    assert.equal(committed,200);
+    await page.locator('#session-menu-trigger').click();
+    await page.locator('#sync-retry').click();
+    await page.locator('#sync-status[data-state=ready]').waitFor();
+    await page.keyboard.press('Escape');
+    assert.ok(attempts[0]);
+    assert.deepEqual(attempts,[attempts[0],attempts[0]]);
+    assert.equal(store.read().revision,start.revision+3);
+    assert.equal(await page.locator('#hero-bio-overwrite-goals').count(),0);
+   }finally{await page.unroute(endpoint,loseReceipt);}
+  }else{
+   if(accept)await send(page,'overwrite',200);
+   else await page.locator('#hero-bio-cancel-goals').click();
+   await page.locator('#hero-bio-edit-goals').waitFor();
+  }
   await page.reload();
   const expected=accept?draft.trim():versions.at(-1);
   assert.equal(await page.locator('#hero-block-goals .hero-biography-value').textContent(),expected);
