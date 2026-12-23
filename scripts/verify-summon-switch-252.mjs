@@ -1,3 +1,4 @@
+import {randomUUID} from 'node:crypto';
 import assert from 'node:assert/strict';
 import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 import {readFileSync} from 'node:fs';
@@ -332,9 +333,48 @@ async function editSummonAcrossRotation(page,id,deliver,keyboard){
  await checkSingleSummon(page,id);
 }
 
-async function checkSingleSummon(page,id){
+async function checkSpentSlot(page,pending){
+ const group=page.locator('#quick-resource-list [data-resource-key=slot3]');
+ assert.deepEqual(await group.evaluate(el=>[
+  el.querySelector('.tracker-current').textContent,
+  el.hasAttribute('data-resource-exhausted'),
+  el.hasAttribute('data-resource-pending'),
+  el.querySelectorAll('button[data-delta="-1"]').length
+ ]),['0',true,pending,0],'last slot and confirmation on hero');
+}
+
+async function cancelBeforeReply(page,id,deliver,method,lost){
+ const next=page.locator('#play-actor-next');
+ const actor=page.locator('.play-screen');
+ const health=page.locator('#workspace-health');
+ await next.tap();await frame(page);
+ assert.equal(await actor.getAttribute('data-play-summon-id'),id);
+ await health.tap();
+ const hp=page.locator('#play-summon-hp');
+ assert.equal(await hp.inputValue(),'8');
+ await hp.selectText();await page.keyboard.type('0');
+ await resizeVisibleArea(page,165,40);
+ assert.ok(await hp.evaluate(hit),'editing HP before cancel');
+ assert.equal(await hp.inputValue(),'0');
+ if(method==='escape')await page.keyboard.press('Escape');
+ else await page.locator('.dialog-close').tap();
+ await frame(page);await resizeVisibleArea(page,null,null);
+ assert.ok(await health.evaluate(hit),'cancel returns to summon HP');
+ assert.equal(await page.locator('.play-hp-current').innerText(),'8');
+ await next.press('Enter');await frame(page);
+ for(const phase of ['pending','settled']){
+  if(phase==='settled')await deliver();
+  assert.equal(await actor.getAttribute('data-play-summon-id'),null,phase);
+  assert.ok(await next.evaluate(hit),'hero navigation focus '+phase);
+  assert.equal(await page.locator('.play-hp-current').innerText(),'40');
+  assert.equal(await hp.isVisible(),false);
+  await checkSpentSlot(page,phase==='pending'||lost);
+ }
+}
+
+async function checkSingleSummon(page,id,expected='0'){
  assert.equal(await page.locator('.play-screen').getAttribute('data-play-summon-id'),id);
- assert.equal(await page.locator('.play-hp-current').innerText(),'0');
+ assert.equal(await page.locator('.play-hp-current').innerText(),expected);
  await page.locator('#play-summons').tap();
  const members=await page.locator('[data-play-select-summon]').evaluateAll(buttons=>
   buttons.map(el=>[el.dataset.playSelectSummon,el.getAttribute('aria-pressed')]));
@@ -362,7 +402,7 @@ async function openDraftAcrossSave(page,deliver){
   assert.ok(await summons.evaluate(hit),'focus after cancel');
 }
 
-async function checkPendingSlot(width,height,theme,scenario){
+async function checkPendingSlot(width,height,theme,scenario,cancel){
  const keyboard=scenario==='lost above keyboard';
  const rotate=keyboard||scenario==='lost during edit';
  const delayResponse=scenario!=='delayed request',lost=rotate||scenario==='lost response';
@@ -390,9 +430,9 @@ async function checkPendingSlot(width,height,theme,scenario){
     else await route.continue();
    }catch(error){pending.reject(error);errors.push(error.message)}
   });
-  const id=rotate?await prepareSummon(page):null;
-  // Keep the existing final-slot and tablet cases independent of the two phone spends.
-  const circle=keyboard?3:rotate?2:1;
+  const id=rotate||cancel?await prepareSummon(page):null;
+  const circle=(keyboard||cancel)?3:rotate?2:1;
+  if(cancel)assert.equal(initial.state.slots[circle],1);
   const slot=page.locator('#quick-resource-list button[data-resource=slot'+circle+'][data-delta="-1"]').first();
   await slot.focus();
   await page.keyboard.press('Enter');
@@ -412,11 +452,12 @@ async function checkPendingSlot(width,height,theme,scenario){
    }
    await frame(page);
   }
-  if(id)await editSummonAcrossRotation(page,id,deliver,keyboard);
+  if(cancel)await cancelBeforeReply(page,id,deliver,cancel,lost);
+  else if(id)await editSummonAcrossRotation(page,id,deliver,keyboard);
   else await openDraftAcrossSave(page,deliver);
   assert.equal(requests.length,1);
   if(lost){
-   if(!rotate)assert.equal(initial.state.slots[1],1,'retry must cover the last slot');
+   if(!rotate&&!cancel)assert.equal(initial.state.slots[1],1,'retry must cover the last slot');
    const menu=page.locator('#session-menu-trigger');
    await menu.focus();
    await page.keyboard.press('Enter');
@@ -432,14 +473,20 @@ async function checkPendingSlot(width,height,theme,scenario){
    assert.deepEqual(requests[1],requests[0],'retry the same mutation');
   }
   if(id){
+   if(cancel)await checkSpentSlot(page,false);
    await page.reload();await ready(page);await frame(page);
-   await checkSingleSummon(page,id);
+   if(cancel){
+    assert.equal(await page.locator('.play-screen').getAttribute('data-play-summon-id'),null);
+    await checkSpentSlot(page,false);
+    await page.locator('#play-actor-next').tap();await frame(page);
+   }
+   await checkSingleSummon(page,id,cancel?'8':'0');
   }
   const saved=store.read();
   assert.equal(saved.revision,initial.revision+1);
   assert.deepEqual(saved.state.slots,{...initial.state.slots,[circle]:initial.state.slots[circle]-1});
   assert.deepEqual(errors,[]);
-  console.log(width,height,scenario,'OK');
+  console.log(width,height,scenario,cancel??'','OK');
  }finally{gate.resolve();await page.close()}
 }
 try{
@@ -457,6 +504,17 @@ try{
   await checkPendingSlot(1180,820,'atlas','lost during edit');
   await checkPendingSlot(320,568,'polar','lost above keyboard');
   await checkPendingSlot(568,320,'coal','lost above keyboard');
+  for(const [width,height,theme,scenario,method] of [
+   [320,568,'polar','delayed response','escape'],
+   [568,320,'coal','delayed response','close'],
+   [820,1180,'atlas','lost response','close'],
+   [1180,820,'polar','lost response','escape']
+  ]){
+   // Spend the last slot each time, independently of previous network cases.
+   const {revision,state}=store.read();
+   store.update({mutationId:randomUUID(),expectedRevision:revision,label:'QA',state:{...state,slots:{...state.slots,3:1}}});
+   await checkPendingSlot(width,height,theme,scenario,method);
+  }
  }
 }finally{
  await browser.close();
