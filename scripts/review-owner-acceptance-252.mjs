@@ -62,10 +62,12 @@ async function checkSessionMenu(page,profile,route){
    const el=document.activeElement,r=el.getBoundingClientRect();
    const panel=document.querySelector('.session-menu-panel'),b=panel.getBoundingClientRect();
    const style=getComputedStyle(el),pad=parseFloat(style.outlineWidth)+parseFloat(style.outlineOffset);
-   return [el.id,r.top-pad>=b.top-1,r.bottom+pad<=Math.min(b.bottom,visualViewport.height)+1,
+   const ring=el.matches(':focus-visible')&&parseFloat(style.outlineWidth)>0&&
+    !['none','hidden'].includes(style.outlineStyle)&&style.outlineColor!=='rgba(0, 0, 0, 0)';
+   return [el.id,ring,r.top-pad>=b.top-1,r.bottom+pad<=Math.min(b.bottom,visualViewport.height)+1,
     el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)),r.height>=44,panel.scrollWidth<=panel.clientWidth+1];
   });
-  assert.deepEqual(observed,[id,true,true,true,true,true],route+' '+id+' '+JSON.stringify(observed));
+  assert.deepEqual(observed,[id,true,true,true,true,true,true],route+' '+id+' '+JSON.stringify(observed));
  }
  await keyboard(null);
  if(profile.capture.includes(route)&&['play','spells'].includes(route))
