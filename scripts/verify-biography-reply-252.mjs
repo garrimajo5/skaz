@@ -216,6 +216,43 @@ async function checkReadingRotation(page,store,selector='#hero-block-allies p.he
  await page.setViewportSize(original);
 }
 
+// Model only visualViewport shrinking. The document and its media queries
+// keep their dimensions, as when a soft keyboard overlays the layout.
+async function checkKeyboardReturn(page,story,snapshot){
+ const before=await story.evaluate(snapshot);
+ const initial=await story.evaluate(el=>el.getBoundingClientRect().height);
+ const keyboard=height=>page.evaluate(async height=>{
+  if(height)Object.defineProperty(visualViewport,'height',{configurable:true,value:height});
+  else delete visualViewport.height;
+  visualViewport.dispatchEvent(new Event('resize'));
+  await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+ },height);
+ const visible=async restored=>{
+  const bounds=await story.evaluate(el=>{
+   const box=el.getBoundingClientRect(),dock=document.querySelector('.bottomnav').getBoundingClientRect();
+   const top=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom;
+   const bottom=Math.min(visualViewport.height,dock.height?dock.top:innerHeight);
+   return {top,bottom,start:box.top,end:box.bottom,height:box.height};
+  });
+  assert.ok(bounds.start>=bounds.top-1&&bounds.end<=bounds.bottom+1,JSON.stringify(bounds));
+  if(restored)assert.ok(Math.abs(bounds.height-initial)<1,JSON.stringify(bounds));
+  assert.deepEqual((await story.evaluate(snapshot)).slice(0,4),before.slice(0,4));
+ };
+ for(const height of [295,215]){
+  await story.focus();
+  await page.locator('#session-menu-trigger').tap();
+  await page.locator('#sync-history-chip').tap();
+  await page.locator('#history-view').waitFor();
+  await keyboard(height);
+  await page.keyboard.press('Escape');
+  await page.locator('dialog[open]').waitFor({state:'hidden'});
+  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+  await visible(false);
+  await keyboard(null);
+  await visible(true);
+ }
+}
+
 async function checkCampaignEditor(page,story,snapshot){
  const start=page.viewportSize();
  const frame=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
@@ -379,6 +416,7 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   await page.waitForFunction(()=>document.querySelector('#hero-bio-input-backstory').scrollTop>0);
   const original=await story.evaluate(snapshot);
   assert.deepEqual(original.slice(0,4),[text,text.length-1,text.length,'backward']);
+  await checkKeyboardReturn(page,story,snapshot);
   await checkCampaignEditor(page,story,snapshot);
   assert.equal(await field.inputValue(),'Найти маяк');
   assert.equal(store.read().revision,start.revision);

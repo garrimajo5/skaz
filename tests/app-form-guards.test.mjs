@@ -1792,6 +1792,21 @@ test('campaign return restores the chosen strip position without re-selecting an
  assert.deepEqual(JSON.parse(result),[183,[25]]);
 });
 
+test('sheet return notices visual-only keyboard changes but ignores zoom and browser chrome',()=>{
+ const result=harness({hash:'#hero'}).run(`(()=>{
+  window.innerHeight=640;
+  const saved={width:window.innerWidth,height:640};
+  const changed=(height,scale=1)=>{
+   window.visualViewport={height,scale};
+   return sheetViewportChanged(saved);
+  };
+  const out=[changed(640),changed(592),changed(300,2),changed(300)];
+  saved.keyboardHeight=sheetKeyboardHeight();
+  return [...out,changed(300),changed(320),changed(640)].join(',');
+ })()`);
+ assert.equal(result,'false,false,false,true,false,true,true');
+});
+
 test('campaign return adjusts a remounted draft after the toolbar reduces its height',()=>{
  const result=harness({hash:'#hero'}).run(`(()=>{
   const block=document.getElementById('hero-block-goals');
