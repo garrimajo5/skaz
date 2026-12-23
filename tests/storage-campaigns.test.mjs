@@ -80,13 +80,13 @@ test('a loaded game distinguishes a pending receipt from a failed connection wit
    return response(payload(1));
   });
   await h.api.boot();h.api.paint();
-  assert.equal(h.get('sync-status-caption').textContent,'Нет подтверждения · 1');
+  assert.equal(h.get('sync-status-caption').textContent,'Нет ответа · 1');
   const menu=h.get('session-menu-content').innerHTML;
   assert.equal(menu.includes('«Цели»'),Object.keys(change).length===0);
   assert.doesNotMatch(menu,/Тайный текст|secret|constructor/);
   assert.equal(h.api.editable(),false);
   await h.click('sync-retry');h.api.paint();
-  assert.equal(h.get('sync-status-caption').textContent,'Нет подтверждения · 1');
+  assert.equal(h.get('sync-status-caption').textContent,'Нет ответа · 1');
   await h.click('sync-retry');h.api.paint();
   assert.match(h.get('sync-status-caption').textContent,/Без сети/);
  }
@@ -137,6 +137,12 @@ test('loading current data keeps the original pending command until a valid resp
   assert.equal(local.getItem(key),original,failure);
   delayed.resolve();
   await loading;
+  assert.match(h.messages.at(-1),failure==='denied'?/Нет доступа/:/Не удалось загрузить/);
+  assert.match(h.messages.at(-1),/Черновик в меню СКАЗ/);
+  assert.doesNotMatch(h.messages.at(-1),/У маяка/);
+  assert.deepEqual({...h.messageOptions.at(-1)},{error:true,workspaceTop:true,dismissible:true});
+  if(failure==='denied')assert.match(h.get('session-menu-content').innerHTML,/Нет доступа к игре/);
+  else assert.equal(h.get('sync-status-caption').textContent,'Сбой чтения · 1');
   assert.equal(local.getItem(key),original,failure);
   assert.equal(h.api.editable(),false);
   assert.equal(h.api.pendingCount(),1);
