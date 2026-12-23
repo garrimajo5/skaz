@@ -557,7 +557,7 @@ const SkazStorage = (() => {
       if([403,404].includes(error.status)&&pending){pending.permissionDenied=true;rememberDraft();}
       if(error.status===409&&pending?.operation==='campaign-person'){pending.personConflict=true;rememberDraft();}
       status = [403,404].includes(error.status) ? 'denied' : error.status === 409 ? 'conflict' : 'pending';
-      if(status==='pending'&&error.status&&pending)restoredCommands.add(pending);
+      if(status==='pending'&&error.status&&pending&&typeof pending==='object')restoredCommands.add(pending);
       message = !draftStored ? 'Черновик только в памяти вкладки. Скачай его перед закрытием.' : error.status ? error.message : 'Черновик сохранён в браузере. Повторный запрос не применит изменение дважды.';
       if (!error.status) error.message = 'Нет связи с сервером. Черновик можно отправить повторно.';
       paint();

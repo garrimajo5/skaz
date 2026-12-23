@@ -92,6 +92,18 @@ test('a loaded game distinguishes a pending receipt from a failed connection wit
  }
 });
 
+test('a malformed cached primitive cannot break the status update on HTTP error',async()=>{
+ const local=memory(),session=memory(),id=randomUUID(),key='skaz-pending-v1:'+id;
+ session.setItem('skaz-tab-id',id);
+ local.setItem(key,JSON.stringify('draft'));
+ const h=harness(local,session,async(url,options)=>options.method?
+  {ok:false,status:503,json:async()=>({})}:response(payload(1)));
+ await h.api.boot();
+ await h.click('sync-retry');
+ assert.equal(h.get('sync-status').dataset.status,'pending');
+ assert.equal(local.getItem(key),JSON.stringify('draft'));
+});
+
 test('loading current data keeps the original pending command until a valid response arrives',async()=>{
  for(const failure of ['offline','denied','schema','stats','revision','missing','context','session','array']){
   const local=memory(),session=memory(),id=randomUUID(),key='skaz-pending-v1:'+id;
