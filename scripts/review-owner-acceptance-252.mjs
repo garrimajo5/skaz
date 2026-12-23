@@ -87,6 +87,14 @@ async function screen(page, profile, route) {
   const card=await page.locator('.workspace-session-card').boundingBox();
   assert.ok(button&&card&&Math.abs(button.x-card.x)<=1&&Math.abs(button.width-card.width)<=1,
    JSON.stringify({route,button,card}));
+  const quick=await page.locator('.sidebar nav .nav-play-label').evaluate(el=>{
+   const range=document.createRange();
+   range.selectNodeContents(el);
+   const rects=[...range.getClientRects()];
+   const bounds=el.closest('button').getBoundingClientRect();
+   return {lines:rects.length,inside:rects.every(r=>r.left>=bounds.left&&r.right<=bounds.right)};
+  });
+  assert.deepEqual(quick,{lines:1,inside:true},route+' quick access label');
  }
  const name=await page.locator('.play-hero-name strong').first().textContent();
  assert.equal(name,'Тестовый странник');

@@ -885,6 +885,7 @@ body[data-theme="polar"] .play-effects {
     font-weight: 500;
     color: var(--workspace-nav-idle-text, var(--muted));
   }
+  .sidebar nav button[data-page="play"] { padding-inline-end: 6px; }
   .sidebar nav button:is(:hover, :focus-visible):not(.active) { color: var(--text); }
   .sidebar nav button.active { color: var(--workspace-nav-active-text, var(--text)); }
   .sidebar nav button.active .nav-play-label { color: inherit; }
