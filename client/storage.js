@@ -873,11 +873,13 @@ const SkazStorage = (() => {
         const focus=document.activeElement===button?historyFocusPoint(button):null;
         historyControls.forEach(control=>control.disabled=true);
         try{
+          const inverseId=retrying?retryCommand.mutationId:crypto.randomUUID();
+          if(focus)focus.inverse='saved:'+inverseId;
           if(retrying){
             await sendPending();
             toast('Отмена сохранена');
           }else{
-            await campaignCommand(operation,{characterId:activeContext.characterId,targetMutationId:item.mutationId},undefined,{closeDialog:false});
+            await campaignCommand(operation,{characterId:activeContext.characterId,targetMutationId:item.mutationId},undefined,{closeDialog:false,mutationId:inverseId});
           }
           await refreshHistory(scope,focus);
         }catch(error){
@@ -1050,11 +1052,11 @@ const SkazStorage = (() => {
   }
   const spellSavedMessage='Список заклинаний сохранён';
   const inventoryAddedMessage='Предмет добавлен в инвентарь';
-  async function campaignCommand(operation, data, formDraftKey, {closeDialog=true,quickSpend=false}={}) {
+  async function campaignCommand(operation, data, formDraftKey, {closeDialog=true,quickSpend=false,mutationId}={}) {
     if (demo || status !== 'ready') throw new Error('Сначала сохрани черновик или загрузи актуальные данные');
     const action=operation==='select'?'select':operation==='create'?'newCampaign':['import-active','campaign-import'].includes(operation)?'import':['quest-create','quest-update','place-create','place-update','session','character-create'].includes(operation)?'shared':operation==='proposal-create'&&data.suggestion?.kind==='journal'?'shared':'character';
     requirePermission(action);
-    const command = { mutationId: crypto.randomUUID(), expectedRevision: revision, ...data };
+    const command = { mutationId: mutationId??crypto.randomUUID(), expectedRevision: revision, ...data };
     const largePackage=operation==='campaign-import'||isMulticlassTransfer(data?.file);
     const limit=largePackage?8*1024*1024+4096:512*1024;
     if(new Blob([JSON.stringify(command)]).size>limit)throw new Error(largePackage?'Пакет больше 8 МиБ. Для переноса используй резервную копию SQLite.':'Команда больше 512 КиБ. Для переноса используй резервную копию SQLite.');
