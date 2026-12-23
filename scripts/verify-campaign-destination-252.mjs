@@ -30,8 +30,8 @@ async function check(page,context){
   const nav=document.querySelector('.bottomnav'),bottom=nav.getClientRects().length?nav.getBoundingClientRect().top:innerHeight;
   const bar=el.closest('#campaign-people-toolbar')?.getBoundingClientRect();
   const toolbarVisible=!bar||bar.height+8>bottom||bar.top>=-1&&bar.bottom<=bottom+1;
-  return {toolbarVisible,active:document.activeElement===el,visible:b.top>=-1&&b.bottom<=bottom+1&&el.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)),top:b.top,end:b.bottom,bottom};
- },focusOnly?'.campaign-sections [data-target="'+context.key+'"]':'#campaign-section-heading');
+  return {toolbarVisible,active:document.activeElement===el,visible:b.left>=-1&&b.right<=document.documentElement.clientWidth+1&&b.top>=-1&&b.bottom<=bottom+1&&el.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)),top:b.top,end:b.bottom,bottom};
+ },context.add?'#campaign-people-actions button':focusOnly?'.campaign-sections [data-target="'+context.key+'"]':'#campaign-section-heading');
  rows.push({...context,...row});
  if(context.width===320&&context.key==='people'&&context.font===(focusOnly?0:24))await page.screenshot({path:join(out,'people-'+context.phase+'.png')});
  if(verify)assert.ok(row.active&&row.visible&&row.toolbarVisible,JSON.stringify(rows.at(-1)));
@@ -68,6 +68,22 @@ try{
       await resize(page,{width:height,height:width});
       await check(page,{width,height,theme,font,key,phase:'rotate'});
       await resize(page,{width,height});await settle(page);
+      if(!focusOnly&&key==='people'){
+       const checkAdd=phase=>check(page,{width,height,theme,font,key,phase,add:true});
+       await page.keyboard.press('Tab');
+       await checkAdd('tab');
+       await resize(page,{width:height,height:width});
+       await checkAdd('rotate-add');
+       await page.keyboard.press('Enter');
+       const title=page.locator('#dialog[open] #campaign-editor-title');
+       await title.waitFor();
+       assert.equal(await title.textContent(),'Добавить персонажа');
+       await page.keyboard.press('Escape');
+       await page.locator('#dialog').waitFor({state:'hidden'});
+       await checkAdd('dismiss');
+       await resize(page,{width,height});
+       await checkAdd('return');
+      }
       if(focusOnly)assert.equal(await nav.locator('[aria-current=page]').getAttribute('data-target'),'overview');
       if(!focusOnly&&key==='people'&&width===320&&font===24){
        await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await settle(page);
