@@ -38,6 +38,47 @@ const round=(box)=>box && {
  x:+box.x.toFixed(2),y:+box.y.toFixed(2),width:+box.width.toFixed(2),height:+box.height.toFixed(2),
 };
 
+async function checkSessionMenu(page,profile,route){
+ const menu=page.locator('#session-menu'),trigger=page.locator('#session-menu-trigger');
+ const box=async()=>round(await trigger.boundingBox());
+ const initial=await box();
+ const activeRoute=page.url();
+ const height=profile.width===390?215:300;
+ const keyboard=value=>page.evaluate(async value=>{
+  if(value)Object.defineProperty(visualViewport,'height',{configurable:true,value});
+  else delete visualViewport.height;
+  visualViewport.dispatchEvent(new Event('resize'));
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ },value);
+ await keyboard(height);
+ await trigger.press('Enter');
+ await frame(page);
+ const buttons=await menu.locator('button:visible:enabled').evaluateAll(nodes=>nodes.map(el=>el.id));
+ assert.deepEqual(buttons,['sync-check','session-settings','campaign-settings','data-settings','sync-history-chip'],route);
+ for(const id of buttons){
+  await page.keyboard.press('Tab');
+  await frame(page);
+  const observed=await page.evaluate(()=>{
+   const el=document.activeElement,r=el.getBoundingClientRect();
+   const panel=document.querySelector('.session-menu-panel'),b=panel.getBoundingClientRect();
+   const style=getComputedStyle(el),pad=parseFloat(style.outlineWidth)+parseFloat(style.outlineOffset);
+   return [el.id,r.top-pad>=b.top-1,r.bottom+pad<=Math.min(b.bottom,visualViewport.height)+1,
+    el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)),r.height>=44,panel.scrollWidth<=panel.clientWidth+1];
+  });
+  assert.deepEqual(observed,[id,true,true,true,true,true],route+' '+id+' '+JSON.stringify(observed));
+ }
+ await keyboard(null);
+ if(profile.capture.includes(route)&&['play','spells'].includes(route))
+  await page.screenshot({path:join(out,profile.width+'-'+route+'-menu.png'),scale:'css'});
+ await page.keyboard.press('Escape');
+ await frame(page);
+ assert.equal(page.url(),activeRoute);
+ assert.ok(await trigger.evaluate(el=>document.activeElement===el));
+ assert.ok(await menu.evaluate(el=>!el.open&&!el.querySelector('.session-menu-panel').style.getPropertyValue('--menu-visible-bottom')));
+ assert.deepEqual(await box(),initial);
+ return {initial,count:buttons.length};
+}
+
 async function geometry(page) {
  const result=await page.evaluate(()=>{
   const rect=selector=>{
@@ -103,7 +144,7 @@ async function screen(page, profile, route) {
  if(profile.capture.includes(route)){
   await page.screenshot({path:join(out,profile.width+'-'+route+'.png'),scale:'css'});
  }
- return {route,...info};
+ return {route,...info,menu:await checkSessionMenu(page,profile,route)};
 }
 
 async function checkStatsReview(page,profile){
@@ -645,6 +686,7 @@ async function run(browser,profile) {
    for(const key of ['strip','actor','health','armor','effects','wallet']){
     assert.deepEqual(view[key],views[0][key],key+' moved on '+route);
    }
+   assert.deepEqual(view.menu,views[0].menu,'Session menu moved on '+route);
    assert.equal(view.resources,null,'Resource panel belongs to Quick Access');
    views.push(view);
    if(route==='hero'){

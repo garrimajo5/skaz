@@ -90,7 +90,38 @@ try{
  const state=page.locator('#session-menu-state');
  assert.match(await state.textContent(),/В очереди · 1/);
  await page.screenshot({path:join(dir,'before.png')});
+ // A lost response must not make one expenditure look like two in history.
+ const checkHistory=async pending=>{
+  const id=commands[0].mutationId;
+  const entry=kind=>page.locator('[data-history-entry="'+kind+':'+id+'"]');
+  const current=entry(pending?'queued':'saved');
+  const verify=async()=>{
+   await current.waitFor();
+   assert.equal(await current.count(),1);
+   assert.equal(await entry(pending?'saved':'queued').count(),0);
+   assert.match(await current.innerText(),/Палочка секретов/);
+   assert.match(await current.innerText(),/1 → 0/);
+  };
+  await page.locator('#sync-history-chip').press('Enter');
+  await verify();
+  if(pending){
+   const size=page.viewportSize();
+   await page.setViewportSize({width:size.height,height:size.width});
+   const previous=await page.locator('#history-view').elementHandle();
+   await page.locator('#history-refresh').press('Enter');
+   await previous.waitForElementState('hidden');
+   await previous.dispose();
+   await verify();
+   await page.setViewportSize(size);
+   await frame(page);
+  }
+  await page.keyboard.press('Escape');
+  await page.locator('#dialog').waitFor({state:'hidden'});
+  assert.ok(await focused(trigger));
+ };
  if(repeated){
+  await checkHistory(true);
+  await trigger.press('Enter');
   const button=page.locator('#resource-send');
   const top=async()=>{
    await frame(page);
@@ -127,6 +158,7 @@ try{
   return el.contains(document.elementFromPoint(r.left+8,r.top+12));
  }),'confirmation hidden');
  await page.screenshot({path:join(dir,'after.png')});
+ if(repeated)await checkHistory(false);
  const restoring=page.waitForResponse(endpoint);
  await undo.tap();
  assert.ok((await restoring).ok());
