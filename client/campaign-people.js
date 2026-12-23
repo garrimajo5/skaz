@@ -619,7 +619,8 @@ const SkazCampaign = (function(){
       const options={signal:subscriptions.signal};
       main.querySelector('[data-campaign-action="return-game"]').addEventListener('click',click,options);
       root.addEventListener('click',click,options);
-      root.addEventListener('focusin',event=>{
+      // Tab also passes through the session menu and hero strip outside campaign-screen.
+      document.addEventListener('focusin',event=>{
         const notice=el('campaign-notice');
         if(!notice?.hasAttribute('data-retained'))return;
         if(!notice.contains(event.target)){scheduleNotice();return;}

@@ -3535,6 +3535,10 @@ $('#main')?.addEventListener('focusin',event=>{
   revealReadingFocus(event.target);
  }
  if(page==='library'&&event.target.matches?.('#catalog-return-to-summons:focus-visible'))revealCatalogSearch({layout:true});
+ // Tab can leave the fixed menu with the actor controls under the sticky page title.
+ if(event.target.matches?.('.play-hero-band :is(a,button):focus-visible')){
+  revealReadingFocus(event.target);
+ }
  if(page==='campaign'&&(event.target.id==='campaign-section-heading'||
    event.target.matches?.(':is(.campaign-sections button, #campaign-query, #campaign-search-submit, '+campaignReadingControls+'):focus-visible'))){
   revealReadingFocus(event.target);
