@@ -1679,6 +1679,27 @@ test('summon HP reserves the widest current or maximum value without changing th
  }
 });
 
+test('cancelling a summon switch restores the edited field selection including zero and backwards ranges',async()=>{
+ const h=harness({environment:{render(){}}});
+ const key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
+ const initial=JSON.stringify({round:2,selected:'a',summons:[{id:'a',name:'Искра',hp:13,maxHp:20}]});
+ h.memory.set(key,initial);
+ await h.click('play-summons');
+ const form=h.get('play-summon-form');
+ const field=value=>({value,defaultValue:value});
+ for(const [name,value,start,end,direction] of [['hp','10',1,1,'forward'],['maximum','',0,0,'none'],['name','Луна',0,3,'backward']]){
+  form.elements={name:field('Искра'),hp:field('13'),maximum:field('20')};
+  Object.assign(form.elements[name],{value,selectionStart:start,selectionEnd:end,selectionDirection:direction});
+  h.get('play-summon-dialog').onclick({target:{closest:()=>({id:'play-summon-choice-0',dataset:{playSelectSummon:''}})}});
+  let selection;
+  form.elements[name]={setSelectionRange(...range){selection=range}};
+  assert.equal(h.cancelDialog(),true);
+  assert.equal(form.elements[name].value,value);
+  assert.deepEqual(selection,[start,end,direction]);
+  assert.equal(h.memory.get(key),initial);
+ }
+});
+
 test('switching with a changed summon requires explicit discard and ignores stale confirmations',async()=>{
  const h=harness({environment:{render(){}}});
  const key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
