@@ -112,7 +112,9 @@ try{
   };
   const campaign=page.locator('.bottomnav [data-page=campaign]');
   try{
-   await Promise.all([page.waitForRequest(endpoint),cancel.press('Enter')]);
+   const inverse=page.waitForRequest(request=>request.url()===endpoint&&
+    request.postDataJSON().targetMutationId===commands[0].mutationId);
+   await Promise.all([inverse,cancel.press('Enter')]);
    await page.keyboard.press('Escape');
    await page.locator('#dialog').waitFor({state:'hidden'});
    await resize(1512,982);
@@ -148,9 +150,10 @@ try{
   assert.deepEqual(commands[0],commands[1]);
   assert.deepEqual(commands[2],commands[3]);
   assert.equal(await balance(),1);
-  console.log('Navigation during undo',mode,receipts);
+  assert.deepEqual(receipts,[200,200,200,200]);
   assert.equal(await people.getAttribute('aria-current'),'page');
   assert.equal(await page.locator('.campaign-sections [aria-current=page]').getAttribute('data-target'),'people');
+  console.log('Navigation during undo passed',mode);
  }
 
  async function readDuringUndo(){
