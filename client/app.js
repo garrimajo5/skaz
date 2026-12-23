@@ -1638,10 +1638,10 @@ function passageOffset(block,offset){
  const rect=range.getBoundingClientRect();
  return rect.height?rect.top-block.getBoundingClientRect().top:null;
 }
-function captureSheetReturn(){
+function captureSheetReturn(preferredField=null){
  const main=$('#main'),rail=main.querySelector('.hero-toolbar .profile-sections');
  if(!rail)return null;
- const anchor=window.scrollY>0?visibleBiographyAnchor(main,null):null;
+ const anchor=window.scrollY>0?visibleBiographyAnchor(main,preferredField):null;
  const block=anchor&&document.getElementById(anchor.id);
  return {scrollLeft:rail.scrollLeft,anchor,jumpId:block&&visibleHeroJump(block)?.id,
   passage:block&&capturePassage(block),width:window.innerWidth,height:window.innerHeight};
@@ -1776,12 +1776,13 @@ function restDialog(trigger=null) {
 }
 
 let workspaceDialogTrigger = null;
-let historySheetReturn=null;
+let historySheetReturn=null,historyEditor=null;
 function rememberHistorySheet(dialog,content){
  if(!content.querySelector('#history-view')||page!=='hero'){
   historySheetReturn=null;
  }else if(!dialog.open){
-  const sheet=captureSheetReturn();
+  const editor=historyEditor?.route===routeVersion?document.getElementById(historyEditor.id):null;
+  const sheet=captureSheetReturn(editor);
   historySheetReturn=sheet?.anchor?{sheet,route:routeVersion,context:SkazStorage.contextKey()}:null;
  }
 }
@@ -1790,7 +1791,10 @@ function restoreHistorySheet(){
  historySheetReturn=null;
  if(!previous||page!=='hero'||previous.route!==routeVersion||previous.context!==SkazStorage.contextKey())return;
  const {sheet}=previous;
- if(sheet.width!==window.innerWidth||sheet.height!==window.innerHeight)restoreSheetReturn(sheet);
+ // A round trip through landscape can clamp the shortcut rail even at the original size.
+ const rail=$('#main .hero-toolbar .profile-sections');
+ if(sheet.width!==window.innerWidth||sheet.height!==window.innerHeight||
+    (rail&&Math.abs(sheet.scrollLeft-rail.scrollLeft)>1))restoreSheetReturn(sheet);
 }
 let deferredCrestReveal = null;
 let modalCancel = null;
@@ -3416,6 +3420,8 @@ document.addEventListener('mouseup',clearBiographyPress,true);
 document.addEventListener('keydown',clearBiographyPress,true);
 window.addEventListener('blur',clearBiographyPress);
 $('#main')?.addEventListener('focusin',event=>{
+ historyEditor=page==='hero'&&event.target.matches?.('.hero-biography-block textarea')
+  ?{route:routeVersion,id:event.target.id}:null;
  if(page==='library'&&event.target.matches?.('#catalog-return-to-summons:focus-visible'))revealCatalogSearch({layout:true});
  if(page==='campaign'&&(event.target.id==='campaign-section-heading'||
    event.target.matches?.(':is(.campaign-sections button, '+campaignReadingControls+'):focus-visible'))){

@@ -173,13 +173,17 @@ async function checkHistoryReturn(page,story,snapshot,width,height){
    fieldVisible:document.elementFromPoint(field.left+field.width/2,field.top+field.height/2)?.id==='hero-bio-input-backstory'};
  });
  const initial=await story.evaluate(snapshot);
- const sizes=[{width,height},{width:height,height:width},{width,height}];
+ const sizes=[{width,height},{width:height,height:width},{width,height},{width,height,roundTrip:true}];
  for(const size of sizes){
   const before=await position();
   await crest.press('Enter');
   await page.locator('#sync-history-chip').press('Enter');
   await page.locator('#history-view').waitFor();
-  await page.setViewportSize(size);
+  if(size.roundTrip){
+   await page.setViewportSize({width:height,height:width});
+   await settle();
+  }
+  await page.setViewportSize({width:size.width,height:size.height});
   await settle();
   const old=await page.locator('#history-view').elementHandle();
   await page.locator('#history-refresh').press('Enter');
@@ -216,6 +220,10 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   const jump=section=>page.locator('#hero-jump-'+section).press('Enter');
   const start=store.read();
   // A long, inactive draft must survive both a delayed reply and leaving the sheet.
+  // Both drafts can be visible. Return to the one the player was editing.
+  await jump('goals');
+  await edit.click();
+  await field.fill('Найти маяк');
   const story=page.locator('#hero-bio-input-backstory');
   const snapshot=input=>[input.value,input.selectionStart,input.selectionEnd,input.selectionDirection,input.scrollTop];
   await jump('backstory');
@@ -229,8 +237,7 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   assert.deepEqual(original.slice(0,4),[text,text.length-1,text.length,'backward']);
   await checkHistoryReturn(page,story,snapshot,width,height);
   await jump('goals');
-  await edit.click();
-  await field.fill('Найти маяк');
+  assert.equal(await field.inputValue(),'Найти маяк');
   // Delay only the first submission. The application still handles a real response.
   const gate=new Promise(open=>{release=open});
   await page.route(endpoint,async route=>{await gate;await route.continue()},{times:1});

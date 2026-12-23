@@ -15,12 +15,13 @@ assert.ok(inventoryRead,'inventory dialog trigger selector is present');
 const modal=inventoryRead+'\n'+source.slice(dialogStart,dialogEnd);
 
 test('history restores only the original sheet after a resize and only once',()=>{
- for(const mode of ['rotate','same','route','context','replace']){
+ for(const mode of ['rotate','same','route','context','replace','round-trip']){
   let captures=0,restores=0,key='hero-1';
-  const sheet={anchor:{id:'hero-block-goals'},width:820,height:1180};
+  const sheet={anchor:{id:'hero-block-goals'},width:820,height:1180,scrollLeft:456};
   const context=vm.createContext({
    page:'hero',routeVersion:1,SkazStorage:{contextKey:()=>key},
    window:{innerWidth:820,innerHeight:1180},
+   $:()=>({scrollLeft:mode==='round-trip'?243:456}),
    captureSheetReturn(){captures++;return sheet;},
    restoreSheetReturn(saved){assert.equal(saved,sheet);restores++;},
    dialog:{open:false},content:{querySelector:selector=>selector==='#history-view'},
@@ -34,10 +35,11 @@ test('history restores only the original sheet after a resize and only once',()=
   if(mode==='context')key='hero-2';
   if(mode==='replace')context.content.querySelector=()=>null;
   remember();
+  if(mode==='round-trip')Object.assign(context.window,{innerWidth:820,innerHeight:1180});
   context.dialog.open=false;
   vm.runInContext('restoreHistorySheet();restoreHistorySheet()',context);
   assert.equal(captures,1,mode);
-  assert.equal(restores,mode==='rotate'?1:0,mode);
+  assert.equal(restores,['rotate','round-trip'].includes(mode)?1:0,mode);
  }
 });
 test('replacing an open dialog updates its accessible name and resets focus and scroll',()=>{
