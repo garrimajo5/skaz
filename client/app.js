@@ -1776,6 +1776,22 @@ function restDialog(trigger=null) {
 }
 
 let workspaceDialogTrigger = null;
+let historySheetReturn=null;
+function rememberHistorySheet(dialog,content){
+ if(!content.querySelector('#history-view')||page!=='hero'){
+  historySheetReturn=null;
+ }else if(!dialog.open){
+  const sheet=captureSheetReturn();
+  historySheetReturn=sheet?.anchor?{sheet,route:routeVersion,context:SkazStorage.contextKey()}:null;
+ }
+}
+function restoreHistorySheet(){
+ const previous=historySheetReturn;
+ historySheetReturn=null;
+ if(!previous||page!=='hero'||previous.route!==routeVersion||previous.context!==SkazStorage.contextKey())return;
+ const {sheet}=previous;
+ if(sheet.width!==window.innerWidth||sheet.height!==window.innerHeight)restoreSheetReturn(sheet);
+}
 let deferredCrestReveal = null;
 let modalCancel = null;
 let dialogReadingFocus = null;
@@ -1840,6 +1856,7 @@ function modal(html,{retainView=false,onCancel=null,focusReturn=null,revealFocus
  releaseDialogNotice();
  if(typeof html==='string')content.innerHTML=html;
  else content.replaceChildren(html);
+ rememberHistorySheet(dialog,content);
  const picker=content.querySelector('.catalog-picker');
  const advancement=Boolean(content.querySelector('#class-advancement-host'));
  if(advancement)dialog.setAttribute('data-class-advancement','');
@@ -2930,6 +2947,7 @@ $('#dialog').addEventListener('close', event=>{
   event.currentTarget.removeAttribute('data-reveal-focus-on-resize');
   syncDialogViewport();
   releaseDialogNotice();
+  restoreHistorySheet();
  }
 });
 $('#dialog').addEventListener('cancel',event=>{

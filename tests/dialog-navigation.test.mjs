@@ -13,6 +13,33 @@ const conditionFocus=source.slice(conditionFocusStart,conditionFocusEnd);
 const inventoryRead=source.match(/^const inventoryReadSelector=.*;$/m)?.[0];
 assert.ok(inventoryRead,'inventory dialog trigger selector is present');
 const modal=inventoryRead+'\n'+source.slice(dialogStart,dialogEnd);
+
+test('history restores only the original sheet after a resize and only once',()=>{
+ for(const mode of ['rotate','same','route','context','replace']){
+  let captures=0,restores=0,key='hero-1';
+  const sheet={anchor:{id:'hero-block-goals'},width:820,height:1180};
+  const context=vm.createContext({
+   page:'hero',routeVersion:1,SkazStorage:{contextKey:()=>key},
+   window:{innerWidth:820,innerHeight:1180},
+   captureSheetReturn(){captures++;return sheet;},
+   restoreSheetReturn(saved){assert.equal(saved,sheet);restores++;},
+   dialog:{open:false},content:{querySelector:selector=>selector==='#history-view'},
+  });
+  vm.runInContext(modal,context);
+  const remember=()=>vm.runInContext('rememberHistorySheet(dialog,content)',context);
+  remember();
+  context.dialog.open=true;
+  if(mode!=='same')Object.assign(context.window,{innerWidth:1180,innerHeight:820});
+  if(mode==='route')context.routeVersion++;
+  if(mode==='context')key='hero-2';
+  if(mode==='replace')context.content.querySelector=()=>null;
+  remember();
+  context.dialog.open=false;
+  vm.runInContext('restoreHistorySheet();restoreHistorySheet()',context);
+  assert.equal(captures,1,mode);
+  assert.equal(restores,mode==='rotate'?1:0,mode);
+ }
+});
 test('replacing an open dialog updates its accessible name and resets focus and scroll',()=>{
  let opened=0,focused=0;
  let title={id:'related-card-title'},picker=null,advancementHost=null;
@@ -23,7 +50,7 @@ test('replacing an open dialog updates its accessible name and resets focus and 
   setAttribute(name,value){names.set(name,value);},removeAttribute(name){names.delete(name);}
  };
  const content={
-  innerHTML:'Old card',scrollTop:750,scrollLeft:50,querySelector:selector=>selector==='.catalog-picker'?picker:selector==='#class-advancement-host'?advancementHost:title,
+  innerHTML:'Old card',scrollTop:750,scrollLeft:50,querySelector:selector=>selector==='.catalog-picker'?picker:selector==='#class-advancement-host'?advancementHost:selector==='h1,h2'?title:null,
   focus(options){focused++;assert.deepEqual({...options},{preventScroll:true});}
  };
  const context=vm.createContext({document:{getElementById:id=>id==='session-menu'?menu:null},SkazStorage:{decorate(){}},$:id=>id==='#dialog'?dialog:content});vm.runInContext(modal,context);
