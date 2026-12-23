@@ -672,7 +672,7 @@ async function checkWandUndo(page,{requests,counts,revision,before,mutationId,wi
  const row=page.locator('[data-history-entry="saved:'+mutationId+'"]');
  const undo=row.locator('[data-resource-undo]');
  await undo.waitFor();
- assert.match(await row.innerText(),/экземпляр № 2/);
+ assert.match(await row.innerText(),/экземпляр №\u00a02/);
  await undo.focus();
  for(const size of [{width,height},{width:height,height:width}]){
   await page.setViewportSize(size);
@@ -746,6 +746,52 @@ async function checkWandUndo(page,{requests,counts,revision,before,mutationId,wi
 
 const wandUndoRetries=['prepare-wands-undo','prepare-wands-undo-twice'];
 const wandRetries=['prepare-wands-leave','prepare-wands-queued-undo','prepare-wands-reload','prepare-wands-manual',...wandUndoRetries];
+async function checkRestoredHistory(page,{writes,width,height,font}){
+ assert.equal(await page.locator('body').getAttribute('data-page'),'hero');
+  await page.locator('#session-menu-trigger').press('Enter');
+ await page.locator('#sync-history-chip').press('Enter');
+ await page.locator('#history-view').waitFor();
+ await settle(page);
+ const [inverse,original]=[2,0].map(i=>page.locator('[data-history-entry="saved:'+writes[i].mutationId+'"]'));
+ assert.equal(await page.locator('[data-history-entry^="queued:"]').count(),0);
+ for(const [row,delta] of [[inverse,'1 → 2'],[original,'2 → 1']]){
+  assert.equal(await row.count(),1);
+  assert.ok((await row.innerText()).includes('экземпляр №\u00a02: '+delta));
+  assert.equal(await row.locator('button').count(),0);
+ }
+ const focused=async row=>{
+  await settle(page);
+  assert.ok(await row.evaluate(el=>{
+   const title=el.querySelector('strong').getBoundingClientRect();
+   const panel=el.closest('dialog').getBoundingClientRect();
+   return document.activeElement===el&&title.top>=panel.top-1&&title.bottom<=panel.bottom+1;
+  }),JSON.stringify({width,height,font}));
+ };
+ for(const key of ['Tab','Tab','Tab'])await page.keyboard.press(key);
+ await focused(inverse);
+ if(width===320&&font)await page.screenshot({path:join(out,'latest.png')});
+ await page.keyboard.press('ArrowDown');
+ await focused(original);
+ await page.keyboard.press('ArrowUp');
+ await focused(inverse);
+ await page.keyboard.press('Tab');
+ assert.ok(await page.locator('[data-resource-undo]:focus').count(),'next available undo');
+ await page.keyboard.press('Shift+Tab');
+ await focused(inverse);
+ await page.keyboard.press('Shift+Tab');
+ await page.keyboard.press('Shift+Tab');
+ const scope=page.locator('#history-scope');
+ assert.ok(await scope.evaluate(el=>document.activeElement===el),'scope focus');
+ await page.keyboard.press('Enter');
+ await page.getByRole('button',{name:'Только текущая сессия'}).waitFor();
+ assert.ok(await scope.evaluate(el=>document.activeElement===el),'scope restored');
+ await page.keyboard.press('Tab');
+ await page.keyboard.press('Tab');
+ await focused(inverse);
+ await page.keyboard.press('Escape');
+ await page.locator('#dialog').waitFor({state:'hidden'});
+}
+
 async function checkWandRetry(page,{requests,width,height,font,button,unit,amount,play,counts}){
  const leave=scenario==='prepare-wands-leave';
  const queuedUndo=leave||scenario==='prepare-wands-queued-undo';
@@ -823,7 +869,7 @@ async function checkWandRetry(page,{requests,width,height,font,button,unit,amoun
    assert.ok(await page.locator('#history-refresh').isEnabled());
    await settle(page);
    assert.equal(await page.locator('[data-history-entry^="queued:"]').count(),1);
-   assert.match(await inverse.innerText(),/Отмена · Палочка секретов · экземпляр № 2: 1 → 2/);
+   assert.match(await inverse.innerText(),/Отмена · Палочка секретов · экземпляр №\u00a02: 1 → 2/);
    assert.equal(await page.locator('[data-queued-undo]').count(),0);
    assert.ok(await inverse.evaluate(el=>{
     const title=el.querySelector('strong').getBoundingClientRect();
@@ -836,6 +882,7 @@ async function checkWandRetry(page,{requests,width,height,font,button,unit,amoun
   await page.reload();
   await page.locator('#sync-status[data-state=ready]').waitFor();
   assert.deepEqual(writes,[writes[0],writes[0],writes[2],writes[2]]);
+  if(leave)await checkRestoredHistory(page,{writes,width,height,font});
   assert.deepEqual(requests.slice(3),Array(4).fill(path));
   assert.deepEqual(await counts(),[0,2]);
   assert.equal(await revision(),before+2);

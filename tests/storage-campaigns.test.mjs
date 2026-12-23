@@ -27,7 +27,7 @@ function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, wi
     dialog=html;
     cancelDialog=onCancel;
     get('dialog').open=true;
-    get('dialog-content').firstElementChild={};
+    get('dialog-content').firstElementChild={querySelectorAll:()=>[]};
     const select=html.match(/<select id="sheet-breath-counter"[^>]*>([\s\S]*?)<\/select>/);
     if(!select)return;
     const options=[...select[1].matchAll(/<option value="([^"]*)"([^>]*)>([^<]*)<\/option>/g)]
@@ -192,8 +192,8 @@ test('history identifies equal charge changes by item instance and undoes the ch
   });
   await h.api.boot();
   await h.click('sync-history-chip');
-  assert.match(h.dialog(),/Заряды: Посох огня · экземпляр № 2: 7 → 4/);
-  assert.match(h.dialog(),/Заряды: Посох огня · экземпляр № 1: 7 → 4/);
+  assert.match(h.dialog(),/Заряды: Посох огня · экземпляр №\u00a02: 7 → 4/);
+  assert.match(h.dialog(),/Заряды: Посох огня · экземпляр №\u00a01: 7 → 4/);
   assert.match(h.dialog(),/Старые заряды: 7 → 4/);
   assert.match(h.dialog(),/<button data-resource-undo="0" data-charge-undo>Отменить · Посох огня №\u00a02</);
   assert.match(h.dialog(),/<button data-resource-undo="1" data-charge-undo>Отменить · Посох огня №\u00a01</);
