@@ -166,6 +166,29 @@ try{
    await page.keyboard.insertText('ье');
    assert.equal(await search.inputValue(),'зелье');
    await page.screenshot({path:join(dir,'query-'+width+'.png')});
+   if(width===320){
+    await search.fill('ледник');await search.press('Enter');
+    for(const [w,h] of [[390,844],[320,700],[844,390]]){
+     await page.setViewportSize({width:w,height:h});await frame(page);
+     await search.evaluate(el=>window.scrollBy(0,el.getBoundingClientRect().top-64));
+     await search.press('Enter');await frame(page);
+     assert.ok(await focused(search));
+     const blocked=await undo.evaluate(button=>{
+      const toast=button.closest('#toast').getBoundingClientRect(),b=button.getBoundingClientRect();
+      if(!button.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)))return 'undo';
+      const label=document.querySelector('label[for="inventory-query"]').getBoundingClientRect();
+      const crest=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+      if(label.left<crest.right&&label.top<crest.bottom)return 'crest';
+      return ['#inventory-query','#inventory-reset','.inventory-grid [role="status"]','.inventory-search + p','#inventory-results > p'].find(selector=>{
+       const r=document.querySelector(selector).getBoundingClientRect();
+       return r.top<toast.bottom&&toast.top<r.bottom&&r.left<toast.right&&toast.left<r.right;
+      });
+     });
+     assert.equal(blocked,undefined,'covered by Undo at '+w+': '+blocked);
+     await page.screenshot({path:join(dir,'empty-'+w+'.png')});
+    }
+    await search.fill('зелье');await search.press('Enter');await frame(page);
+   }
   }finally{
    release();await request;await page.unroute(endpoint,handler);
   }
