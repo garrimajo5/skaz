@@ -127,6 +127,58 @@ try{
   await check(op);
  };
  await send('set',2);
+ // The user can filter inventory while a resource receipt is still on the way.
+ const pendingFilter=async(width,height)=>{
+  await page.setViewportSize({width,height});await frame(page);
+  let release,request;
+  const held=new Promise(resolve=>release=resolve);
+  const endpoint=origin+'/api/resources/change';
+  const handler=route=>{
+   request=held.then(()=>route.continue());
+   return request;
+  };
+  await page.route(endpoint,handler);
+  try{
+   await edit.click();await operation.selectOption('spend');await amount.fill('1');
+   const sent=page.waitForRequest(endpoint);
+   await submit.tap();await sent;
+   const field=await search.elementHandle();
+   await search.fill('зел');
+   await search.evaluate(el=>el.scrollIntoView({block:'center'}));await frame(page);
+   const top=await search.evaluate(el=>el.getBoundingClientRect().top);
+   await search.press('Enter');await frame(page);
+   assert.ok(await field.evaluate(el=>el.isConnected&&el===document.activeElement),'native field replaced');
+   assert.equal(await search.evaluate(el=>el.selectionStart),3);
+   const delta=(await search.evaluate(el=>el.getBoundingClientRect().top))-top;
+   assert.ok(Math.abs(delta)<=1,'search moved '+delta);
+   await page.keyboard.insertText('ь');
+   assert.equal(await search.inputValue(),'зель');
+   await search.press('Shift+ArrowLeft');
+   const selection=()=>search.evaluate(el=>[el.selectionStart,el.selectionEnd,el.selectionDirection]);
+   const selected=await selection();
+   assert.deepEqual(selected.slice(0,2),[3,4]);
+   await search.press('Enter');await frame(page);
+   assert.deepEqual(await selection(),selected);
+   await edit.waitFor({state:'hidden'});
+   release();await page.locator('#sync-status[data-state=ready]').waitFor();await frame(page);
+   assert.deepEqual(await selection(),selected);
+   assert.ok(await focused(search));assert.equal(await balance(),1);
+   await page.keyboard.insertText('ье');
+   assert.equal(await search.inputValue(),'зелье');
+   await page.screenshot({path:join(dir,'query-'+width+'.png')});
+  }finally{
+   release();await request;await page.unroute(endpoint,handler);
+  }
+  const restored=page.waitForResponse(endpoint);
+  await undo.click();assert.ok((await restored).ok());
+  await page.locator('#sync-status[data-state=ready]').waitFor();await frame(page);
+  assert.equal(await balance(),2);assert.equal(await search.inputValue(),'зелье');
+  await page.locator('#inventory-reset').click();await edit.waitFor();
+  assert.equal(await search.inputValue(),'');
+  console.log('pending charge + query, selection and undo OK',width,height);
+ };
+ for(const [w,h] of [[320,700],[820,1180],[1180,820]])await pendingFilter(w,h);
+ await page.setViewportSize({width:390,height:844});await frame(page);
  await search.fill('зелье');await search.press('Enter');
  await edit.waitFor({state:'hidden'});await goPlay();
  await action.click();await operation.selectOption('spend');await amount.fill('1');
