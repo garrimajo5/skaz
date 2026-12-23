@@ -73,7 +73,9 @@ test('a loaded game distinguishes a pending receipt from a failed connection wit
   mutationId:randomUUID(),value:'Тайный текст',expectedRevision:0};
  for(const change of [{},{field:'<secret>'},{field:'constructor'},{characterId:'other'}]){
   local.setItem(key,JSON.stringify({...draft,...change}));
+  let attempts=0;
   const h=harness(local,session,async(url,options)=>{
+   if(options.method&&++attempts===1)return {ok:false,status:503,json:async()=>({})};
    if(options.method)throw new Error('offline');
    return response(payload(1));
   });
@@ -84,12 +86,14 @@ test('a loaded game distinguishes a pending receipt from a failed connection wit
   assert.doesNotMatch(menu,/Тайный текст|secret|constructor/);
   assert.equal(h.api.editable(),false);
   await h.click('sync-retry');h.api.paint();
+  assert.equal(h.get('sync-status-caption').textContent,'Нет подтверждения · 1');
+  await h.click('sync-retry');h.api.paint();
   assert.match(h.get('sync-status-caption').textContent,/Без сети/);
  }
 });
 
 test('loading current data keeps the original pending command until a valid response arrives',async()=>{
- for(const failure of ['offline','denied','schema','stats']){
+ for(const failure of ['offline','denied','schema','stats','revision','missing','context','session','array']){
   const local=memory(),session=memory(),id=randomUUID(),key='skaz-pending-v1:'+id;
   session.setItem('skaz-tab-id',id);
   const original=JSON.stringify({operation:'character-biography',characterId:'first-hero',field:'backstory',
@@ -105,6 +109,11 @@ test('loading current data keeps the original pending command until a valid resp
    if(failure==='offline')throw new Error('offline');
    if(failure==='denied')return {ok:false,status:403,json:async()=>({})};
    if(failure==='stats')return response({...payload(2),characterStats:{}});
+   if(failure==='revision')return response({...payload(2),revision:-1});
+   if(failure==='missing')return response({...payload(2),revision:undefined});
+   if(failure==='context')return response({...payload(2),context:null});
+   if(failure==='session')return response({...payload(2),context:{...payload(2).context,sessionId:''}});
+   if(failure==='array')return response({...payload(2),state:[]});
    return response({schemaVersion:7});
   });
   await h.api.boot();

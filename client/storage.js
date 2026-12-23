@@ -492,6 +492,7 @@ const SkazStorage = (() => {
       const includeInventory=retainPages.includes(destination)&&['play','inventory'].includes(destination);
       const payload = await request(includeInventory?'/api/workspace?include=inventory':'/api/workspace');
       if(discard&&pending!==discard)return;
+      if(discard)requireWorkspaceSnapshot(payload);
       if (payload.schemaVersion !== 1 || !payload.state) throw new Error('Неподдерживаемая версия сервера');
       const reuseScreen=loaded&&retainPages.includes(document.body?.dataset?.page)&&sameWorkspaceContext(payload.context);
       adoptPermissions(payload);
@@ -556,6 +557,7 @@ const SkazStorage = (() => {
       if([403,404].includes(error.status)&&pending){pending.permissionDenied=true;rememberDraft();}
       if(error.status===409&&pending?.operation==='campaign-person'){pending.personConflict=true;rememberDraft();}
       status = [403,404].includes(error.status) ? 'denied' : error.status === 409 ? 'conflict' : 'pending';
+      if(status==='pending'&&error.status&&pending)restoredCommands.add(pending);
       message = !draftStored ? 'Черновик только в памяти вкладки. Скачай его перед закрытием.' : error.status ? error.message : 'Черновик сохранён в браузере. Повторный запрос не применит изменение дважды.';
       if (!error.status) error.message = 'Нет связи с сервером. Черновик можно отправить повторно.';
       paint();
