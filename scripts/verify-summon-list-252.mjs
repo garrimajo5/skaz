@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 import {assertLabelClearance,checkTurnIdentity} from './summon-turn-identity-252.mjs';
 import {createRequire} from 'node:module';
 import {resolve,join} from 'node:path';
@@ -11,7 +12,7 @@ const {chromium}=createRequire(resolve(pkg))('playwright');
 const themeAudit=readFileSync(new URL('./browser-theme-audit.js',import.meta.url),'utf8');
 const origin='http://127.0.0.1:4337';
 const fixture=createQuickAccessFixture({campaignPeople:true});
-const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
 try{
  await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
@@ -236,17 +237,6 @@ async function checkRosterRemoval({page,l,manager,list,active,hp,tap,add,id},ids
  assert.equal(await l('#play-summon-form label').nth(1).textContent(),'Текущие хиты · №2');
  assert.equal(await l('#play-summon-new').count(),1);
  console.log('full roster: cancellation, ordinal change, HP and reaction by ID OK');
-}
-
-async function resizeVisibleArea(page,height,offsetTop,event='resize'){
- await page.evaluate(([height,offsetTop,event])=>{
-  for(const [key,value] of Object.entries({height,offsetTop})){
-   if(value==null)delete visualViewport[key];
-   else Object.defineProperty(visualViewport,key,{value,configurable:true});
-  }
-  visualViewport.dispatchEvent(new Event(event));
- },[height,offsetTop,event]);
- await frame(page);
 }
 
 async function checkLongRosterReturn(index){
