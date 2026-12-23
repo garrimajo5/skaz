@@ -239,8 +239,15 @@ async function run(browser,profile){
      await settle(page);
      assert.deepEqual(await focused.boundingBox(),previousBox);
     }else{
+     const retry=notice.getByRole('button',{name:'Повторить поиск'});
+     const failedAgain=page.waitForResponse(item=>pendingRequest(item.request(),query));
+     await retry.click();
+     assert.equal((await failedAgain).status(),503);
+     await page.locator('#campaign-people-results[aria-busy=false]').waitFor({state:'attached'});
+     await settle(page);
+     assert.equal(await retry.evaluate(el=>el===document.activeElement),true);
      await page.unrouteAll();
-     await notice.getByRole('button',{name:'Повторить поиск'}).click();
+     await retry.press('Enter');
      await page.locator('#campaign-people-results[aria-busy=false]').waitFor({state:'attached'});
      await settle(page);
      assert.equal(await items.count(),1);

@@ -497,7 +497,8 @@ const SkazCampaign = (function(){
     const panel=view.section, selected=view.selectedId, query=view.query;
     const focusAnchor=retry&&document.activeElement===retry?el('campaign-content'):null;
     const retrySearch=focusAnchor&&el('campaign-notice')?.hasAttribute('data-retained');
-    const retryRow=retrySearch&&searchNoticeOrigin?.dataset.target;
+    const retryOrigin=retrySearch?searchNoticeOrigin:null;
+    const retryRow=retryOrigin?.dataset.target;
     // The retry button disappears while loading. Only its own pending return may follow it.
     if(retry)navigationFocus=focusAnchor&&navigationFocus?.origin===retry&&navigationFocus.destination==='list'
       ?{origin:focusAnchor,destination:'list'}:null;
@@ -552,6 +553,8 @@ const SkazCampaign = (function(){
       if(button){
         if(focusUnchanged)navigationFocus={origin:button,destination:'list'};
         button.focus({preventScroll:true});
+        // focusin came from the loading container. Keep the original row across repeated failures.
+        if(retryOrigin&&button.closest('[data-retained]'))searchNoticeOrigin=retryOrigin;
         revealReadingFocus(button);
       }
       return;
