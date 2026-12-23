@@ -17,6 +17,7 @@ try{
  await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
  mkdirSync(dir,{recursive:true});
  await checkList();
+ await checkLongRosterReturn();
  await checkCampaignReturn();
  await checkTurnIdentity(await openGame(),dir,frame);
  for(const theme of ['polar','coal','atlas'])await checkSwitchConfirmation(theme);
@@ -134,6 +135,44 @@ async function checkSwitchConfirmation(theme){
  assert.equal(await page.locator('.play-hp-current').innerText(),'0');
  await page.close();
  console.log(theme,{minText,minFocus},'confirmation contrast, focus and unsaved summon OK');
+}
+
+async function checkLongRosterReturn(){
+ const {page,l,manager,list,active,hp,tap,add,id}=await openGame();
+ const ids=[];
+ for(let i=1;i<=11;i++)ids.push(await add(i,'Страж '+'дальнего северного перевала '.repeat(2)));
+ const source=l('#play-summon-bestiary'),manual=l('#play-summon-new'),back=l('#catalog-return-to-summons');
+ const measure=el=>{
+  const r=el.getBoundingClientRect(),clip=document.querySelector('#dialog-content').getBoundingClientRect();
+  const top=Math.max(clip.top,r.top),bottom=Math.min(clip.bottom,r.bottom);
+  return {focused:el===document.activeElement,top:r.top-clip.top,bottom:clip.bottom-r.bottom,
+   reachable:bottom>top&&el.contains(document.elementFromPoint(r.x+r.width/2,(top+bottom)/2))};
+ };
+ await tap(manager);await hp.fill('10');await hp.press('ArrowLeft');
+ for(const [w,h] of [[820,1180],[1180,820],[390,844],[320,568],[568,320],[844,390],[700,240],[1512,982]]){
+  await page.setViewportSize({width:h,height:w});await frame(page);
+  await source.press('Enter');await back.waitFor();
+  await page.setViewportSize({width:w,height:h});await frame(page);
+  await back.press('Enter');await frame(page);await frame(page);
+  const actor=await active.evaluate(measure);
+  assert.ok(actor.reachable,'selected participant at '+w);
+  for(const control of [source,manual]){
+   const rect=await control.evaluate(measure);
+   assert.ok(rect.reachable&&rect.top>=0&&rect.bottom>=0,JSON.stringify({w,rect}));
+   assert.equal(rect.focused,control===source);
+  }
+  await page.screenshot({path:join(dir,'return-'+w+'.png')});
+  assert.equal(await id(),ids.at(-1));
+  assert.equal(await list.count(),12);
+  assert.deepEqual(await hp.evaluate(el=>[el.value,el.selectionStart,el.selectionEnd]),['10',1,1]);
+  await page.keyboard.press('Tab');await frame(page);
+  assert.ok((await manual.evaluate(measure)).focused);
+  await page.keyboard.press('Enter');await frame(page);
+  await page.keyboard.press('Escape');await frame(page);
+  const returned=await manual.evaluate(measure);
+  assert.ok(returned.focused&&returned.reachable);
+ }
+ await page.close();
 }
 
 async function checkList(){

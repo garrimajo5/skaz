@@ -185,6 +185,20 @@ const SkazPlay = (()=>{
   const members=[null,...current.summons.map(s=>s.id)];
   selectSummon(members[(members.indexOf(current.selected)+direction+members.length)%members.length],focusId);
  }
+ function revealSummonSources(content,target){
+  const group=target.closest?.('.play-summon-list');
+  if(!group)return;
+  const viewport=content.getBoundingClientRect();
+  const sources=group.getBoundingClientRect();
+  const gap=6;
+  if(sources.height+2*gap>viewport.height)return;
+  // After rotation the old scroll offset can hide the other creation option.
+  // Show as much of the selected participant as fits above both buttons.
+  const selected=content.querySelector('[data-play-select-summon][aria-pressed="true"]')?.getBoundingClientRect();
+  const top=Math.max(selected?.top??sources.top,sources.bottom+2*gap-viewport.height);
+  const shift=top<viewport.top+gap?Math.floor(top-viewport.top-gap):Math.max(0,Math.ceil(sources.bottom+gap-viewport.bottom));
+  if(shift)content.scrollTop+=shift;
+ }
  function manageSummons(triggerId='play-summons',mode='manage',returnToDraft=null){
   const current=battleState(),captured=battleKey;
   const openedRoute=typeof routeVersion==='number'?routeVersion:null;
@@ -266,6 +280,7 @@ const SkazPlay = (()=>{
     const target=fieldName?fields[fieldName]:document.getElementById(focusId);
     target.focus({preventScroll:true});
     target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    if(focusId==='play-summon-bestiary'||focusId==='play-summon-new')revealSummonSources(content,target);
    };
   };
   dialog.onclick=event=>{
