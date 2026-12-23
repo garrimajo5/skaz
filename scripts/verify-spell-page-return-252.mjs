@@ -665,6 +665,62 @@ async function checkRetry(page,width,font,requests){
  assert.equal(calls,2);
  assert.deepEqual(requests,[]);
 }
+async function checkWandPair(page,requests,width,height,font){
+ const id='srd51:2014:item:wand-of-secrets';
+ const counts=async()=>{
+  const {entries}=await (await page.request.get(origin+'/api/inventory')).json();
+  assert.equal(entries.length,1);
+  assert.equal(entries[0].catalogId,id);
+  assert.equal(entries[0].quantity,2);
+  return entries[0].chargeCounts??[null,null];
+ };
+ const play=page.locator('nav:visible [data-page="play"]:visible').first();
+ const button=page.locator('[data-play-list="items"] [data-play-charges]');
+ const unit=page.locator('#charges-unit'),amount=page.locator('#charges-amount');
+ await page.locator('#inventory-page [data-inventory-charges]').first().waitFor();
+ assert.deepEqual(await counts(),[null,null]);
+ for(const index of [0,1]){
+  await play.tap();
+  await button.waitFor();
+  assert.match(await button.getAttribute('aria-label'),/^Указать заряды/);
+  await button.tap();
+  await unit.waitFor();
+  assert.equal(await unit.locator('option').count(),2);
+  if(index){
+   assert.match(await unit.locator('option').first().innerText(),/0\s*\//);
+   assert.match(await unit.locator('option').last().innerText(),/№ 2 · \? \/ 3/);
+   assert.match(await page.locator('#charges-help').innerText(),/остаток неизвестен/);
+   await unit.selectOption('1');
+  }
+  for(const field of [unit,page.locator('#charges-operation')]){
+   const fits=await field.evaluate(select=>{
+    const css=getComputedStyle(select),ctx=document.createElement('canvas').getContext('2d');
+    ctx.font=css.fontWeight+' '+css.fontSize+' '+css.fontFamily;
+    const available=select.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight)-20;
+    return Array.from(select.options,o=>o.text).filter(text=>ctx.measureText(text).width>available);
+   });
+   assert.deepEqual(fits,[]);
+  }
+  await page.locator('#charges-operation').selectOption('set');
+  const value=index?'2':'0';
+  await amount.fill(value);
+  await page.setViewportSize(index?{width:height,height:width}:{width,height});
+  await settle(page);
+  assert.equal(await unit.inputValue(),String(index));
+  assert.equal(await amount.inputValue(),value);
+  if(width===320&&font)await page.screenshot({path:join(out,'wand-'+index+'.png')});
+  await page.locator('#charges-form [type=submit]').tap();
+  await page.locator('#dialog').waitFor({state:'hidden'});
+  assert.deepEqual(await counts(),[0,index?2:null]);
+  await page.reload();
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  assert.deepEqual(await counts(),[0,index?2:null]);
+ }
+ await play.tap();
+ await button.waitFor();
+ assert.match(await button.getAttribute('aria-label'),/^Заряды/);
+ assert.deepEqual(requests,['/api/inventory','/api/inventory/charges','/api/inventory/charges']);
+}
 async function checkPrepareItems(page,width,font,requests){
  const touch=scenario!=='prepare-keys';
  await page.locator('[data-personal-spell]').first().waitFor();
@@ -715,12 +771,14 @@ async function checkPrepareItems(page,width,font,requests){
   assert.fail(JSON.stringify(position));
  }
  const lost=scenario==='prepare-lost';
- if(!lost&&scenario!=='prepare-add')return;
+ const wands=scenario==='prepare-wands';
+ if(!lost&&!wands&&scenario!=='prepare-add')return;
  await tapVisible(add);
  const query=page.locator('#inventory-picker-query');
- await query.fill('Potion of Healing');
- const potion=page.locator('#inventory-picker-results article').filter({hasText:'Potion of Healing'}).first();
- await potion.locator('[data-pick-add]').tap();
+ const name=wands?'Wand of Secrets':'Potion of Healing';
+ await query.fill(name);
+ const choice=page.locator('#inventory-picker-results article').filter({hasText:name}).first();
+ await choice.locator('[data-pick-add]').tap();
  const quantity=page.locator('#inventory-quantity');
  await quantity.fill('2');
  const writes=[];
@@ -742,6 +800,7 @@ async function checkPrepareItems(page,width,font,requests){
   await tapVisible(save);
  }
  await page.locator('#dialog').waitFor({state:'hidden'});
+ if(wands)return await checkWandPair(page,requests,width,height,font);
  await page.locator('#inventory-page').getByText('Зелье лечения',{exact:true}).first().waitFor();
  await page.locator('nav:visible [data-page="play"]:visible').first().tap();
  const list=page.locator('[data-play-list="items"] .play-item');
