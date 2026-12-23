@@ -686,6 +686,30 @@ const SkazStorage = (() => {
     }
     if(position.revealFocus)revealWorkspaceDialogControl({resized:true});
   }
+  function bindHistoryReading(view){
+    // One entry point for reading, even if the latest change has no action.
+    const rows=[...view.querySelectorAll('[data-history-entry]')];
+    if(!rows.length)return;
+    const first=rows[0];
+    if(!first.querySelector('button')){
+      first.tabIndex=0;
+      first.onfocus=()=>{
+        if(first.matches(':focus-visible')&&first.getBoundingClientRect().top<view.parentElement.getBoundingClientRect().top)
+          first.scrollIntoView({block:'start',inline:'nearest'});
+      };
+    }
+    view.onkeydown=event=>{
+      if(event.defaultPrevented||event.altKey||event.ctrlKey||event.metaKey||event.shiftKey)return;
+      const step=event.key==='ArrowDown'?1:event.key==='ArrowUp'?-1:0;
+      if(!step)return;
+      const index=rows.indexOf(event.target.closest('[data-history-entry]'));
+      const next=rows[index+step];
+      if(index<0||!next)return;
+      event.preventDefault();
+      next.focus({preventScroll:true});
+      next.scrollIntoView({block:'start',inline:'nearest'});
+    };
+  }
   let historyRequestSerial=0;
   async function showResourceHistory(scope='session', previousView=null){
     const pageAtOpen=document.body?.dataset?.page;
@@ -705,7 +729,7 @@ const SkazStorage = (() => {
     else unavailable=true;
     if(requestSerial!==historyRequestSerial||!stillShowingHistory()||previousView&&status==='saving')return;
     if(key!==snapshotKey())throw new Error('Игра изменилась. Открой историю заново');
-    const chargeInstance=r=>Number.isSafeInteger(r.unit)&&r.unit>=0?' · экземпляр № '+(r.unit+1):'';
+    const chargeInstance=r=>Number.isSafeInteger(r.unit)&&r.unit>=0?' · экземпляр №\u00a0'+(r.unit+1):'';
     const title=r=>{
       if(r.kind==='charges')return (r.name||'Заряды')+chargeInstance(r);
       if(r.kind==='coin')return (Object.hasOwn(coinNames,r.coin)?coinNames[r.coin]:'Монеты');
@@ -749,7 +773,7 @@ const SkazStorage = (() => {
       <button type="button" id="history-scope">${scope==='session'?'Показать все сессии':'Только текущая сессия'}</button>
       <button type="button" id="history-refresh">Обновить историю</button>
     </div>`;
-    const markup=`<section id="history-view" data-fit-dialog-viewport><h2 id="history-title">История изменений</h2>${controls}${localRows}${unavailable?'<p>Серверная история сейчас недоступна. Операции со статусом ожидания ещё не подтверждены сервером.</p>':''}<p>${scope==='session'?'Последние 50 сохранений текущей сессии. Старые записи без привязки доступны во всех сессиях.':'Последние 50 доступных сохранений всех сессий.'} Отмена здоровья восстанавливает связанные хиты и концентрацию, если после него здоровье не менялось. Отмена других ресурсов добавляет обратное изменение к текущему остатку; она не перематывает последующие действия. После ручных правок или при выходе за границы нужна сверка.</p>${changes.map((item,i)=>`<div class="list-row" data-history-entry="saved:${esc(item.mutationId)}" tabindex="-1"><div><strong>${esc(item.label)}</strong><small>${esc(new Date(item.createdAt).toLocaleString('ru-RU'))} · Сохранено</small>${(item.changes||[]).map(formatChange).join('')}${!item.canUndo?`<small>${esc(item.undoReason||'Отмена недоступна')}</small>`:''}</div>${item.canUndo?undoButton('data-resource-undo',i,item.changes?.length===1?item.changes[0].resource:null):''}</div>`).join('')||(unavailable?'':'<p>Подтверждённых сохранений нет.</p>')}</section>`;
+    const markup=`<section id="history-view" data-fit-dialog-viewport><h2 id="history-title">История изменений</h2>${controls}${queued.length+changes.length>1?'<small>↑ и ↓ — по записям · Tab — к действиям</small>':''}${localRows}${unavailable?'<p>Серверная история сейчас недоступна. Операции со статусом ожидания ещё не подтверждены сервером.</p>':''}<p>${scope==='session'?'Последние 50 сохранений текущей сессии. Старые записи без привязки доступны во всех сессиях.':'Последние 50 доступных сохранений всех сессий.'} Отмена здоровья восстанавливает связанные хиты и концентрацию, если после него здоровье не менялось. Отмена других ресурсов добавляет обратное изменение к текущему остатку; она не перематывает последующие действия. После ручных правок или при выходе за границы нужна сверка.</p>${changes.map((item,i)=>`<div class="list-row" data-history-entry="saved:${esc(item.mutationId)}" tabindex="-1"><div><strong>${esc(item.label)}</strong><small>${esc(new Date(item.createdAt).toLocaleString('ru-RU'))} · Сохранено</small>${(item.changes||[]).map(formatChange).join('')}${!item.canUndo?`<small>${esc(item.undoReason||'Отмена недоступна')}</small>`:''}</div>${item.canUndo?undoButton('data-resource-undo',i,item.changes?.length===1?item.changes[0].resource:null):''}</div>`).join('')||(unavailable?'':'<p>Подтверждённых сохранений нет.</p>')}</section>`;
     if(previousView){
       const active=document.activeElement;
       const lostFocus=!active||active===document.body||active===content||active===dialog;
@@ -766,6 +790,7 @@ const SkazStorage = (() => {
       restoreHistoryView(content,position);
     }else modal(markup,{revealFocusOnResize:true});
     const historyView=content.firstElementChild;
+    bindHistoryReading(historyView);
     const refreshHistory=(nextScope=scope,focus=null)=>showResourceHistory(nextScope,{element:historyView,scope,focus});
     $$('[data-queued-undo]').forEach(button=>button.onclick=async()=>{
       try{
