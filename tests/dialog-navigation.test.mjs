@@ -153,6 +153,12 @@ test('campaign return keeps the shortcut when visible and falls back to the visi
  });
  const shortcut=option('shortcut',()=>wide);
  const compact=option('compact',()=>!wide);
+ const active=option('selected',()=>true);
+ active.getBoundingClientRect=()=>({left:0,right:60});
+ const rail={clientWidth:320,querySelector:selector=>selector==='[aria-current="page"]'?active:null};
+ shortcut.hasAttribute=attr=>attr==='data-campaign-people-shortcut';
+ compact.closest=selector=>selector==='.bottomnav'?rail:null;
+ compact.getBoundingClientRect=()=>({left:240,right:320});
  const context=vm.createContext({
   go:page=>pages.push(page),
   SkazStorage:{contextKey:()=> 'hero-a'},
@@ -168,6 +174,12 @@ test('campaign return keeps the shortcut when visible and falls back to the visi
  vm.runInContext('returnFromCampaign();',context);
  assert.deepEqual(pages,['play','play']);
  assert.deepEqual(focused,['shortcut','compact']);
+ // Both destinations fit exactly at 320. One pixel less would hide the selected tab.
+ rail.clientWidth=319;
+ context.campaignReturn={page:'spells',context:'hero-a',scroll:0,target:shortcut};
+ vm.runInContext('returnFromCampaign();',context);
+ assert.deepEqual(pages,['play','play','spells']);
+ assert.deepEqual(focused,['shortcut','compact','selected']);
 });
 
 test('returning from Campaign restores a captured resource pane only in the same game',()=>{
