@@ -144,7 +144,9 @@ const SkazPlay = (()=>{
    control.focus({preventScroll:true});
    // The workspace observer updates scroll padding after the hero dock returns.
    requestAnimationFrame(()=>{
-    if(document.activeElement===control)control.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    if(document.activeElement!==control)return;
+    if(control.id==='workspace-health')revealReadingFocus(control);
+    else control.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
    });
   }
   if(returning&&heroResourceScroll){

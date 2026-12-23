@@ -17,6 +17,7 @@ try{
  await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
  mkdirSync(dir,{recursive:true});
  await checkList();
+ await checkHealthReturn();
  await checkLongRosterReturn(11);
  await checkLongRosterReturn(2);
  await checkCampaignReturn();
@@ -136,6 +137,58 @@ async function checkSwitchConfirmation(theme){
  assert.equal(await page.locator('.play-hp-current').innerText(),'0');
  await page.close();
  console.log(theme,{minText,minFocus},'confirmation contrast, focus and unsaved summon OK');
+}
+
+async function checkHealthReturn(){
+ const {page,l,manager,list,hp,tap,add,id}=await openGame();
+ const ids=[];
+ for(let n=1;n<=3;n++)ids.push(await add(n,'Страж '+'дальнего северного перевала '.repeat(2)));
+ await tap(manager);await tap(list.nth(2));
+ const status=l('#workspace-health');
+ const geometry=()=>page.evaluate(()=>{
+  const rect=selector=>document.querySelector(selector).getBoundingClientRect();
+  const hit=selector=>{
+   const el=document.querySelector(selector),r=el.getBoundingClientRect();
+   return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+  };
+  return {
+   focus:document.activeElement.id,
+   top:rect('#play-actor-prev').top,crest:rect('#session-menu-trigger').bottom,
+   previous:hit('#play-actor-prev'),next:hit('#play-actor-next'),
+   hp:hit('#workspace-health'),bottom:rect('#workspace-health').bottom,dock:rect('.bottomnav').top
+  };
+ });
+ for(const [width,height] of [[320,568],[568,320],[390,844],[844,390],[700,240],[820,1180]]){
+  await page.setViewportSize({width:height,height:width});await frame(page);
+  await page.evaluate(()=>window.scrollTo(0,0));await frame(page);
+  // Each size must prove a real non-zero to zero write, even if a save is skipped.
+  if(await l('.play-hp-current').innerText()==='0'){
+   await tap(status);await hp.fill('2');await hp.press('Enter');await frame(page);
+  }
+  assert.equal(await l('.play-hp-current').innerText(),'2');
+  if(width===390)await status.press('Enter');else await tap(status);
+  assert.equal(await hp.inputValue(),'2');
+  await hp.fill('10');await hp.press('ArrowLeft');
+  await page.setViewportSize({width,height});await frame(page);
+  await resizeVisibleArea(page,165,40);
+  await page.keyboard.press('Backspace');assert.equal(await hp.inputValue(),'0');
+  await page.keyboard.press('Enter');await frame(page);
+  await resizeVisibleArea(page,null,null);await frame(page);
+  assert.equal(await id(),ids[1]);
+  assert.equal(await l('.play-hp-current').innerText(),'0');
+  const current=await geometry();
+  assert.equal(current.focus,'workspace-health');
+  assert.ok(current.hp&&current.bottom<=current.dock,JSON.stringify({width,current}));
+  // At 700×240 there may only be space for the focused row.
+  if(height>240)assert.ok(current.top>=current.crest&&current.previous&&current.next,JSON.stringify({width,current}));
+  await page.keyboard.press('Shift+Tab');await frame(page);
+  const back=await geometry();
+  assert.equal(back.focus,'play-actor-next');
+  assert.ok(back.top>=back.crest&&back.previous&&back.next,JSON.stringify({width,back}));
+ }
+ await tap(manager);assert.equal(await list.count(),4);
+ console.log('summon HP after rotation: zero, focus and both arrows OK');
+ await page.close();
 }
 
 async function checkRosterRemoval({page,l,manager,list,active,hp,tap,add,id},ids){
