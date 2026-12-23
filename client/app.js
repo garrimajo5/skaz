@@ -2206,7 +2206,7 @@ function revealDeferredCrest(){
  if(pending.target===document.activeElement&&pending.target.isConnected)revealBelowFixedCrest(pending.target);
 }
 function closeModal(){if(typeof SkazCampaign==='undefined'||SkazCampaign.allowClose())$('#dialog').close()}
-const campaignNoticeControls='.campaign-sections button, #campaign-people-actions button, #campaign-search :is(input, select, button)';
+const campaignNoticeControls='.campaign-sections button, #campaign-people-actions button, #campaign-search :is(input, select, button, label > span)';
 const characterNoticeControls='.profile-sections a, .hero-toolbar button, .workspace-actions button';
 const consumablesFocusSelector='#play-consumables-title, #play-prepare-inventory, [data-play-charges]';
 const bookToolbarControls='.book-toolbar :is(a, button, summary, input, select)';
@@ -2529,7 +2529,7 @@ function positionWorkspaceNotice(campaign=false){
    if(shift===undefined&&topUndo){
     bottom=bounds.bottom;
     shift=offset();
-    if(shift===undefined&&page==='play')shift=offset(0);
+    if(shift===undefined&&(page==='play'||campaign))shift=offset(0);
    }
    if(shift===undefined&&(spellDetails.size||pickers.size)){
     shift=spellUndoOffset(offset,controls,spellDetails,pickers,top,bottom);
