@@ -1624,13 +1624,13 @@ function capturePassage(block){
  if(!text?.firstChild)return null;
  const rect=text.getBoundingClientRect();
  const top=$('#main .hero-toolbar').getBoundingClientRect().bottom;
- if(rect.top>=top)return null;
  const x=rect.left+2,y=top+12;
  if(y>=rect.bottom||y>=workspaceVerticalBounds(window.visualViewport).bottom)return null;
  // A wider line can start several words before the original bookmark.
  // Reuse it only while the same text is still at the restored position.
  const prior=restoredPassages.get(text.firstChild);
  if(prior&&prior.width===rect.width&&Math.abs(prior.top-(rect.top-top))<1)return prior.offset;
+ if(rect.top>=top)return null;
  const caret=document.caretPositionFromPoint?.(x,y);
  if(caret?.offsetNode===text.firstChild)return caret.offset;
  const range=document.caretRangeFromPoint?.(x,y);

@@ -177,7 +177,17 @@ async function checkReadingRotation(page,store){
  await frame();
  let start=await first();
  assert.ok(start>0);
- for(let i=0;i<3;i++){
+ for(let i=0;i<4;i++){
+  if(i===3){
+   // The second portrait line fits on the first landscape line.
+   await page.locator('#hero-block-allies p.hero-biography-value').evaluate(text=>{
+    const top=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom;
+    scrollBy(0,text.getBoundingClientRect().top-top+parseFloat(getComputedStyle(text).lineHeight)-2);
+   });
+   await frame();
+   start=await first();
+   assert.ok(start>0);
+  }
   if(i===1){
    await page.mouse.move(160,450);
    const y=await page.evaluate(()=>scrollY);
