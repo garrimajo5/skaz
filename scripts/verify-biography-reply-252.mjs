@@ -159,6 +159,48 @@ async function checkReadingPosition(page,store){
  }finally{await other.close();}
 }
 
+async function checkHistoryReturn(page,story,snapshot,width,height){
+ const crest=page.locator('#session-menu-trigger');
+ const settle=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+ const position=()=>page.evaluate(()=>{
+  const field=document.querySelector('#hero-bio-input-backstory').getBoundingClientRect();
+  const bar=document.querySelector('.hero-toolbar');
+  const rail=bar.querySelector('.profile-sections');
+  const bounds=rail.getBoundingClientRect();
+  const button=document.querySelector('#hero-jump-backstory').getBoundingClientRect();
+  return {top:field.top,bottom:field.bottom,edge:bar.getBoundingClientRect().bottom,left:rail.scrollLeft,
+   buttonVisible:button.left>=bounds.left-1&&button.right<=bounds.right+1,
+   fieldVisible:document.elementFromPoint(field.left+field.width/2,field.top+field.height/2)?.id==='hero-bio-input-backstory'};
+ });
+ const initial=await story.evaluate(snapshot);
+ const sizes=[{width,height},{width:height,height:width},{width,height},{width,height,roundTrip:true}];
+ for(const size of sizes){
+  const before=await position();
+  await crest.press('Enter');
+  await page.locator('#sync-history-chip').press('Enter');
+  await page.locator('#history-view').waitFor();
+  if(size.roundTrip){
+   await page.setViewportSize({width:height,height:width});
+   await settle();
+  }
+  await page.setViewportSize({width:size.width,height:size.height});
+  await settle();
+  const old=await page.locator('#history-view').elementHandle();
+  await page.locator('#history-refresh').press('Enter');
+  await old.waitForElementState('hidden');
+  await old.dispose();
+  await page.keyboard.press('Escape');
+  await page.locator('#dialog').waitFor({state:'hidden'});
+  await settle();
+  const after=await position();
+  assert.ok(await crest.evaluate(el=>document.activeElement===el),'menu focus');
+  assert.deepEqual((await story.evaluate(snapshot)).slice(0,4),initial.slice(0,4));
+  assert.ok(after.fieldVisible&&after.top>=after.edge-1&&after.bottom<=size.height+1,JSON.stringify({size,after}));
+  if(before.buttonVisible)assert.ok(after.buttonVisible,JSON.stringify({size,before,after}));
+  if(size===sizes[0])assert.deepEqual(after,before);
+ }
+}
+
 async function check(browser,[width,height,theme,control,dialogTarget]){
  const store=createFieldFixture();
  const server=createApp(store);
@@ -178,6 +220,10 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   const jump=section=>page.locator('#hero-jump-'+section).press('Enter');
   const start=store.read();
   // A long, inactive draft must survive both a delayed reply and leaving the sheet.
+  // Both drafts can be visible. Return to the one the player was editing.
+  await jump('goals');
+  await edit.click();
+  await field.fill('Найти маяк');
   const story=page.locator('#hero-bio-input-backstory');
   const snapshot=input=>[input.value,input.selectionStart,input.selectionEnd,input.selectionDirection,input.scrollTop];
   await jump('backstory');
@@ -189,9 +235,9 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   await page.waitForFunction(()=>document.querySelector('#hero-bio-input-backstory').scrollTop>0);
   const original=await story.evaluate(snapshot);
   assert.deepEqual(original.slice(0,4),[text,text.length-1,text.length,'backward']);
+  await checkHistoryReturn(page,story,snapshot,width,height);
   await jump('goals');
-  await edit.click();
-  await field.fill('Найти маяк');
+  assert.equal(await field.inputValue(),'Найти маяк');
   // Delay only the first submission. The application still handles a real response.
   const gate=new Promise(open=>{release=open});
   await page.route(endpoint,async route=>{await gate;await route.continue()},{times:1});
