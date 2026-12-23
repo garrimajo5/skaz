@@ -20,6 +20,9 @@ try{
  await checkCampaignReturn();
  await checkTurnIdentity(await openGame(),dir,frame);
  for(const theme of ['polar','coal','atlas'])await checkSwitchConfirmation(theme);
+ for(const [theme,width,height] of [['polar',320,568],['coal',568,320],['atlas',1180,820]]){
+  for(const scenario of ['error','retry','late'])await checkBestiaryRetry(theme,width,height,scenario);
+ }
 }finally{
  await browser.close();
  if(fixture.server.listening)await fixture.stop();
@@ -309,6 +312,60 @@ async function checkList(){
   assert.ok(position[6]>=offsetTop&&position[7]<=offsetTop+height,'visible close button');
  }
  await page.close();
+}
+
+async function checkBestiaryRetry(theme,width,height,scenario){
+ const {page,l,manager,list,hp,tap,add,id}=await openGame(theme);
+ let release;
+ try{
+  const first=await add(1,'Ворон');
+  await tap(manager);
+  await hp.fill('10');await hp.press('ArrowLeft');
+  const source=l('#play-summon-bestiary');
+  await tap(source);
+  const search=l('#catalog-search input[name=q]');
+  const wolf=url=>url.pathname==='/api/catalog'&&url.searchParams.get('q')==='волк';
+  const delayed=scenario==='late';
+  const gate=new Promise(resolve=>{release=resolve});
+  const sent=page.waitForRequest(request=>wolf(new URL(request.url())));
+  await page.route(wolf,async route=>{
+   if(!delayed)return route.fulfill({status:503,json:{error:'QA offline'}});
+   await gate;
+   await route.continue();
+  },{times:1});
+  await search.fill('волк');await sent;
+  const again=l('#catalog-retry');
+  if(!delayed)await again.waitFor();
+  await page.setViewportSize({width,height});await frame(page);
+  if(scenario==='retry'){
+   const response=page.waitForResponse(r=>wolf(new URL(r.url()))&&r.ok());
+   await again.press('Enter');await response;
+   await l('#catalog-results[aria-busy=false]').waitFor();
+   assert.equal(await search.inputValue(),'волк');
+   assert.equal(await again.count(),0);
+  }
+  await l('#catalog-return-to-summons').press('Enter');await frame(page);
+  assert.ok(await source.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   return el===document.activeElement&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+  }),'return to bestiary trigger');
+  assert.equal(await id(),first);
+  assert.equal(await list.count(),2);
+  assert.deepEqual(await hp.evaluate(el=>[el.value,el.selectionStart,el.selectionEnd]),['10',1,1]);
+  if(delayed){
+   await hp.focus();await hp.press('Home');await hp.press('ArrowRight');
+   const original=await hp.elementHandle();
+   try{
+    const response=page.waitForResponse(r=>wolf(new URL(r.url()))&&r.ok());
+    release();await (await response).finished();await frame(page);
+    assert.deepEqual(await hp.evaluate((el,node)=>[document.activeElement===el,el===node,el.selectionStart],original),[true,true,1]);
+    await page.keyboard.type('2');
+    assert.equal(await hp.inputValue(),'120');
+    assert.equal(await id(),first);
+   }finally{await original.dispose()}
+  }
+  console.log(width,height,theme,scenario,'draft and selection OK');
+ }finally{release?.();await page.unrouteAll({behavior:'wait'});await page.close()}
 }
 
 async function checkBestiaryFocus(page){
