@@ -8,13 +8,19 @@ import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [playwright,output,mode]=process.argv.slice(2);
-if(!playwright||!output||(mode&&mode!=='observe')){
- throw new Error('Usage: node scripts/verify-campaign-people-search-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe]');
+if(!playwright||!output||(mode&&!['observe','return','rows'].includes(mode))){
+ throw new Error('Usage: node scripts/verify-campaign-people-search-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe | return | rows]');
 }
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const source=createFieldFixture(), exported=source.exportActive(15);
 source.close();
-const profiles=[
+const profiles=mode==='rows'?
+ [[320,568,'coal'],[390,844,'atlas'],[1180,820,'polar']].flatMap(([width,height,theme])=>
+  [200,403,503].flatMap(status=>[1,2].map(index=>({width,height,theme,status,index})))):mode==='return'?
+ [[320,568,'coal'],[390,844,'atlas'],[820,1180,'polar'],[1180,820,'coal'],[1512,982,'atlas']]
+  .flatMap(([width,height,theme])=>[
+   {failures:0},{failures:1,missing:true},{failures:2},{failures:2,typing:true},
+  ].map(options=>({width,height,theme,...options}))):[
  {width:1512,height:982,theme:'polar',status:200},
  {width:820,height:1180,theme:'coal',status:503},
  {width:390,height:844,theme:'atlas',status:403},
@@ -39,12 +45,83 @@ const pendingRequest=(request,query)=>{
  return url.pathname==='/api/campaign-people'&&url.searchParams.get('q')===query;
 };
 
+async function verifyReturn(page,profile,input,rename){
+ const query='Лоцман';
+ await input.fill(query);
+ await input.press('Enter');
+ await page.locator('#campaign-people-results[aria-busy=false]').waitFor({state:'attached'});
+ const list=page.locator(rows);
+ assert.equal(await list.count(),3);
+ const ids=await list.evaluateAll(items=>items.map(item=>item.dataset.target));
+ await input.focus();
+ await input.evaluate(el=>el.setSelectionRange(1,4,'backward'));
+ await list.nth(1).press('Enter');
+ await page.locator('#campaign-section-heading:focus').waitFor();
+ const removed=profile.missing?1:0;
+ rename(ids[removed]);
+ await page.setViewportSize({width:profile.height,height:profile.width});
+ await settle(page);
+ const match=url=>url.pathname==='/api/campaign-people'&&url.searchParams.get('q')===query;
+ const attempts=profile.failures;
+ if(attempts)await page.route(match,route=>route.fulfill({status:503,json:{error:'Вымышленная ошибка возврата'}}),{times:attempts});
+ await page.locator('[data-campaign-action=people-back]').press('Enter');
+ const retry=page.locator('#campaign-notice [data-campaign-action=reload]');
+ const check=async(control,phase)=>{
+  await settle(page);
+  const metrics=await control.evaluate(el=>{
+   const rect=el.getBoundingClientRect();
+   const center=document.elementFromPoint(rect.left+rect.width/2,rect.top+rect.height/2);
+   return {focused:document.activeElement===el,visible:rect.top>=0&&rect.bottom<=innerHeight,hit:el.contains(center)};
+  });
+  if(!metrics.hit||!metrics.visible)await page.screenshot({path:join(output,'overlap.png')});
+  assert.deepEqual(metrics,{focused:true,visible:true,hit:true},JSON.stringify({profile,phase,metrics}));
+ };
+ for(let i=0;i<attempts;i++){
+  await retry.waitFor();
+  await settle(page);
+  if(profile.width===320&&!profile.missing&&i===0)await page.screenshot({path:join(output,'retry.png')});
+  await check(retry,'failure '+i);
+  assert.ok(await page.locator('#campaign-notice [role=alert]').evaluate(el=>{
+   const rect=el.getBoundingClientRect();
+   return rect.top>=0&&el.contains(document.elementFromPoint(rect.left+4,rect.top+4));
+  }),'The first line of the retry message must be unobstructed');
+  if(attempts===2){
+   await page.setViewportSize({width:profile.width,height:profile.height});
+   await check(retry,'portrait retry');
+   await page.setViewportSize({width:profile.height,height:profile.width});
+   await check(retry,'landscape retry');
+  }
+  if(profile.typing&&i===attempts-1){
+   const delayed=Promise.withResolvers();
+   await page.route(match,async route=>{await delayed.promise;await route.continue();},{times:1});
+   try{
+    const received=page.waitForRequest(request=>match(new URL(request.url())));
+    await retry.press('Enter');
+    await received;
+    await input.fill('Новый запрос');
+    await check(input,'typing');
+    if(profile.width===390)await page.screenshot({path:join(output,'typing.png')});
+   }finally{delayed.resolve();}
+  }else await retry.press('Enter');
+ }
+ await page.locator('#campaign-people-results[aria-busy=false]').waitFor({state:'attached'});
+ const expected=profile.missing||profile.typing?input:list.first();
+ for(const orientation of ['rotated','original']){
+  if(orientation==='original')await page.setViewportSize({width:profile.width,height:profile.height});
+  await check(expected,orientation);
+  assert.deepEqual(await list.evaluateAll(items=>items.map(item=>item.dataset.target)),ids.filter((_,index)=>index!==removed));
+  if(profile.typing)assert.equal(await input.inputValue(),'Новый запрос');
+  else assert.deepEqual(await input.evaluate(el=>[el.value,el.selectionStart,el.selectionEnd,el.selectionDirection]),[query,1,4,'backward']);
+ }
+}
+
 async function run(browser,profile){
  const store=openStore(':memory:',{campaignPeople:true,coinWalletWrites:true});
  const command=fields=>({mutationId:randomUUID(),expectedRevision:store.read().revision,...fields});
  store.importActive(command({destination:'new-campaign',file:exported}));
  const {campaignId,sessionId}=store.read().context;
- for(const name of ['Архивариус Альфа','Картограф Бета','Лоцман Гамма','Наблюдатель Дельта']){
+ const names=mode==='return'?['Лоцман Альфа','Лоцман Бета','Лоцман Гамма','Смотритель']:['Архивариус Альфа','Картограф Бета','Лоцман Гамма','Наблюдатель Дельта'];
+ for(const name of names){
   store.saveCampaignPerson(command({campaignId,personId:randomUUID(),operation:'create',data:{details:{name,description:'Вымышленная запись для сценария поиска.',relation:null},knowledge:{id:randomUUID(),kind:'known',text:'Отметка учебной кампании.',sessionId}}}));
  }
  const server=createApp(store), initial=store.read();
@@ -63,6 +140,16 @@ async function run(browser,profile){
   await page.locator(rows).last().waitFor();
   const originalCount=await page.locator(rows).count();
   assert.equal(originalCount,4);
+  if(mode==='return'){
+   // A concurrent edit before the new list request changes membership, not insertion order.
+   await verifyReturn(page,profile,input,personId=>store.saveCampaignPerson(command({
+    campaignId,personId,operation:'edit',data:{name:'Картограф',description:'Изменённая запись',relation:null},
+   })));
+   assert.equal(store.read().revision,initial.revision+1);
+   assert.deepEqual(store.read().context,initial.context);
+   assert.deepEqual(errors,[]);
+   return {profile,passed:true};
+  }
   const query=profile.reset?'':'Лоцман';
   if(profile.reset){
    await input.fill('Нет такой вымышленной карточки');
@@ -102,6 +189,31 @@ async function run(browser,profile){
    assert.equal(during.focus,'campaign-query');
    assert.equal(during.busy,'true');
   }
+  if(mode==='rows'){
+   // Tab can reach a previous result while a new query is still loading.
+   const focused=page.locator(rows).nth(profile.index);
+   await focused.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+   await focused.focus();
+   await settle(page);
+   const id=await focused.getAttribute('data-target');
+   release();
+   assert.equal((await result).status(),profile.status);
+   await page.locator('#campaign-people-results[aria-busy=false]').waitFor({state:'attached'});
+   await settle(page);
+   const retained=profile.status===503||(profile.status===200&&profile.index===2);
+   const items=page.locator(rows);
+   assert.equal(await items.count(),profile.status===503?4:profile.status===200?1:0);
+   const active=await page.evaluate(()=>{
+    const el=document.activeElement,box=el.getBoundingClientRect();
+    const center=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
+    return [el.dataset.target||el.id,el.contains(center)];
+   });
+   assert.deepEqual(active,[retained?id:'campaign-query',true],JSON.stringify(profile));
+   assert.equal(await input.inputValue(),query);
+   assert.equal(store.read().revision,initial.revision);
+   assert.deepEqual(errors,[]);
+   return {profile,passed:true};
+  }
   if(profile.leave)await page.locator('.campaign-sections [data-target="actions"]').press('Enter');
   if(profile.supersede){
    await input.fill('Картограф');
@@ -139,12 +251,13 @@ async function run(browser,profile){
  }
 }
 mkdirSync(output,{recursive:true});
-const browser=await chromium.launch({channel:'msedge'});
+const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
+const browser=await chromium.launch({...engine,args:process.env.SKAZ_QA_LARGE_TYPE==='1'?['--blink-settings=minimumFontSize=24']:[]});
 try{
  const results=[];
  for(const profile of profiles){
   const report=await run(browser,profile);
   results.push(report);console.log(JSON.stringify(report));
  }
- writeFileSync(join(output,'edge.json'),JSON.stringify({browser:browser.version(),results},null,2)+String.fromCharCode(10));
+ writeFileSync(join(output,process.env.SKAZ_QA_ENGINE?'chromium.json':'edge.json'),JSON.stringify({browser:browser.version(),results},null,2)+String.fromCharCode(10));
 }finally{await browser.close();}

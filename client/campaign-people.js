@@ -460,10 +460,12 @@ const SkazCampaign = (function(){
     if(!scope||!rootActive())return;
     const request=++serial;
     const panel=view.section, selected=view.selectedId, query=view.query;
-    if(retry)navigationFocus=null;
+    const focusAnchor=retry&&document.activeElement===retry?el('campaign-content'):null;
+    // The retry button disappears while loading. Only its own pending return may follow it.
+    if(retry)navigationFocus=focusAnchor&&navigationFocus?.origin===retry&&navigationFocus.destination==='list'
+      ?{origin:focusAnchor,destination:'list'}:null;
     const requestedFocus=navigationFocus;
     const last=holdResults?result:null;
-    const focusAnchor=retry&&document.activeElement===retry?el('campaign-content'):null;
     loading=true;failure='';result=last;historyWaiting=false;draw();
     if(focusAnchor&&document.activeElement===document.body)focusAnchor.focus({preventScroll:true});
     try{
@@ -492,20 +494,28 @@ const SkazCampaign = (function(){
       document.activeElement===requestedFocus.origin;
     if(navigationFocus===requestedFocus)navigationFocus=null;
     // Capture the current action at response time. The user may already be elsewhere.
-    const active=selected&&holdResults&&el('campaign-content')?.contains(document.activeElement)
-      ?document.activeElement:null;
+    const listRefresh=panel==='people'&&!selected;
+    const region=selected?el('campaign-content'):listRefresh?el('campaign-people-results'):null;
+    const active=holdResults&&region?.contains(document.activeElement)?document.activeElement:null;
     const visible=active&&workspaceControlVisible(active);
     loading=false;draw();
     if(active&&!active.isConnected&&document.activeElement===document.body){
-      const replacement=Array.from(el('campaign-content').querySelectorAll('[data-campaign-action]'))
+      const replacement=Array.from(region.querySelectorAll('[data-campaign-action]'))
         .find(item=>item.dataset.campaignAction===active.dataset.campaignAction&&
           item.dataset.target===active.dataset.target&&item.dataset.linkKind===active.dataset.linkKind&&!item.disabled);
-      const target=replacement||el('campaign-section-heading');
+      const target=replacement||el(listRefresh&&visible?'campaign-query':'campaign-section-heading');
       target?.focus({preventScroll:true});
       if(visible&&target)revealReadingFocus(target);
     }
-    if(failure&&focusAnchor&&document.activeElement===focusAnchor){
-      el('campaign-notice')?.querySelector('[data-campaign-action="reload"]')?.focus({preventScroll:true});
+    if(failure&&(focusAnchor&&document.activeElement===focusAnchor||
+      focusUnchanged&&requestedFocus.destination==='list')){
+      const button=el('campaign-notice')?.querySelector('[data-campaign-action="reload"]');
+      if(button){
+        if(focusUnchanged)navigationFocus={origin:button,destination:'list'};
+        button.focus({preventScroll:true});
+        revealReadingFocus(button);
+      }
+      return;
     }
     if(!focusUnchanged||
       (document.activeElement!==requestedFocus.origin&&document.activeElement!==document.body))return;
