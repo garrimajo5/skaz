@@ -91,6 +91,17 @@ async function checkSwitchConfirmation(theme){
  assert.ok(second&&first!==second);
  await tap(manager);
  assert.equal(await list.count(),3);
+ // Cancelling rebuilds the form. The next keystroke must land between 1 and 0.
+ await hp.fill('10');await hp.press('ArrowLeft');
+ await tap(list.nth(1));
+ await page.setViewportSize({width:1180,height:820});await frame(page);
+ await tap(page.locator('#play-switch-back'));
+ assert.deepEqual(await hp.evaluate(el=>[document.activeElement===el,el.value,el.selectionStart,el.selectionEnd]),[true,'10',1,1]);
+ await page.keyboard.type('2');
+ assert.equal(await hp.inputValue(),'120');
+ assert.equal(await id(),second);
+ await hp.fill('0');
+ await page.setViewportSize({width:820,height:1180});await frame(page);
  await max.fill('');
  await tap(list.nth(1));
  await tap(page.locator('.dialog-close'));

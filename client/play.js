@@ -246,13 +246,20 @@ const SkazPlay = (()=>{
    document.getElementById('play-switch-discard').onclick=()=>{if(pending())selectSummon(next);};
   }
   const keepDraft=(focusId,fieldName)=>{
-   const draft=['name','hp','maximum'].map(field=>[field,form.elements[field].value]);
+   const draft=['name','hp','maximum'].map(field=>{
+    const {value,selectionStart,selectionEnd,selectionDirection}=form.elements[field];
+    return {field,value,selectionStart,selectionEnd,selectionDirection};
+   });
    const content=document.getElementById('dialog-content');
    const scrollTop=content.scrollTop;
    return ()=>{
     manageSummons(triggerId,mode,returnToDraft);
     const fields=document.getElementById('play-summon-form').elements;
-    for(const [field,value] of draft)fields[field].value=value;
+    for(const {field,value,selectionStart,selectionEnd,selectionDirection} of draft){
+     const input=fields[field];
+     input.value=value;
+     if(selectionStart!=null)input.setSelectionRange(selectionStart,selectionEnd,selectionDirection);
+    }
     content.scrollTop=scrollTop;
     const target=fieldName?fields[fieldName]:document.getElementById(focusId);
     target.focus({preventScroll:true});
