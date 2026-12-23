@@ -232,6 +232,25 @@ async function checkLongRosterReturn(index){
   assert.ok(returned.focused&&returned.reachable);
  }
  if(index===2){
+  const name=l('#play-summon-form [name=name]');
+  const original=await name.inputValue();
+  for(const [width,height,method] of [[320,568,'escape'],[568,320,'back'],[820,1180,'close'],[1180,820,'escape'],[390,844,'back'],[700,240,'escape']]){
+   await page.setViewportSize({width:height,height:width});await frame(page);
+   await name.fill('Страж гор');await name.press('End');
+   for(let i=0;i<3;i++)await name.press('Shift+ArrowLeft');
+   await tap(list.nth(11));await l('#play-switch-title').waitFor();
+   await page.setViewportSize({width,height});await frame(page);
+   if(method==='escape')await page.keyboard.press('Escape');
+   else await tap(l(method==='back'?'#play-switch-back':'.dialog-close'));
+   await frame(page);
+   const rect=await name.evaluate(measure);
+   assert.ok(rect.focused&&rect.reachable&&rect.top>=0&&rect.bottom>=0,'name after cancel at '+width);
+   assert.deepEqual(await name.evaluate(el=>[el.selectionStart,el.selectionEnd,el.selectionDirection]),[6,9,'backward']);
+   await page.keyboard.type('X');
+   assert.equal(await name.inputValue(),'Страж X');
+   assert.equal(await id(),ids[1]);assert.equal(await hp.inputValue(),'10');
+  }
+  await name.fill(original);
   const before=await list.allTextContents();
   await hp.fill('0');await hp.press('Enter');await frame(page);
   assert.equal(await id(),ids[1]);
