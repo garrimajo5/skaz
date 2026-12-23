@@ -49,13 +49,14 @@ function resourceControls(filter){
  return '<section class="resource-controls" aria-label="Быстрые ресурсы">'+groups+'</section>';
 }
 const biographyDrafts=new Map();
-let biographyScope=null;
+let biographyScope=null,magicDraftReturn=null;
 // Cancelling the editor does not resolve a pending server conflict.
 let dismissBiographyConflict=null;
 function biographyForScope(){
  const scope=JSON.stringify([SkazStorage.contextKey(),typeof SkazAccount==='undefined'?null:SkazAccount.userId]);
  if(scope!==biographyScope){
   biographyDrafts.clear();
+  magicDraftReturn=null;
   biographyScope=scope;
  }
  return scope;
@@ -1588,6 +1589,7 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDest
  else if(returnToSummons)summonCatalogReturn={context:SkazStorage.contextKey(),resume:returnToSummons};
  if(page!==p){
   routeVersion++;
+  magicDraftReturn=null;
   if(closesDialog)closeModal();
  }
  page=p;
@@ -1638,6 +1640,15 @@ function passageOffset(block,offset){
  const rect=range.getBoundingClientRect();
  return rect.height?rect.top-block.getBoundingClientRect().top:null;
 }
+function rememberMagicDraft(){
+ if(!biographyDrafts.size)return null;
+ const sheet=captureSheetReturn(lastSheetEditor());
+ const field=sheet?.anchor&&document.getElementById(sheet.anchor.id)?.querySelector('textarea');
+ if(!field)return null;
+ const id=field.id.slice('hero-bio-input-'.length),draft=biographyDrafts.get(id);
+ return draft?{sheet,id,draft,context:SkazStorage.contextKey()}:null;
+}
+
 function captureSheetReturn(preferredField=null){
  const main=$('#main'),rail=main.querySelector('.hero-toolbar .profile-sections');
  if(!rail)return null;
@@ -1776,13 +1787,15 @@ function restDialog(trigger=null) {
 }
 
 let workspaceDialogTrigger = null;
-let historySheetReturn=null,historyEditor=null;
+let historySheetReturn=null,lastBiographyEditor=null;
+function lastSheetEditor(){
+ return lastBiographyEditor?.route===routeVersion?document.getElementById(lastBiographyEditor.id):null;
+}
 function rememberHistorySheet(dialog,content){
  if(!content.querySelector('#history-view')||page!=='hero'){
   historySheetReturn=null;
  }else if(!dialog.open){
-  const editor=historyEditor?.route===routeVersion?document.getElementById(historyEditor.id):null;
-  const sheet=captureSheetReturn(editor);
+  const sheet=captureSheetReturn(lastSheetEditor());
   historySheetReturn=sheet?.anchor?{sheet,route:routeVersion,context:SkazStorage.contextKey()}:null;
  }
 }
@@ -2863,7 +2876,13 @@ document.addEventListener('click',e=>{
   destination='campaign';section='people';
  }else if(destination==='campaign'&&b.dataset.campaignEntry!==undefined)section='overview';
  if(destination){
+  const nav=b.closest('nav');
+  const returning=nav&&page==='spells'&&destination==='hero'&&magicDraftReturn?.route===routeVersion?magicDraftReturn:null;
+  const leaving=nav&&page==='hero'&&destination==='spells'?rememberMagicDraft():null;
   go(destination,section);
+  magicDraftReturn=leaving&&page==='spells'?{...leaving,route:routeVersion}:null;
+  if(returning&&page==='hero'&&returning.context===SkazStorage.contextKey()&&
+     biographyDrafts.get(returning.id)===returning.draft)restoreSheetReturn(returning.sheet);
   if(document.activeElement===b)rememberWorkspaceResizeFocus({target:b});
   return;
  }
@@ -3420,7 +3439,7 @@ document.addEventListener('mouseup',clearBiographyPress,true);
 document.addEventListener('keydown',clearBiographyPress,true);
 window.addEventListener('blur',clearBiographyPress);
 $('#main')?.addEventListener('focusin',event=>{
- historyEditor=page==='hero'&&event.target.matches?.('.hero-biography-block textarea')
+ lastBiographyEditor=page==='hero'&&event.target.matches?.('.hero-biography-block textarea')
   ?{route:routeVersion,id:event.target.id}:null;
  if(page==='library'&&event.target.matches?.('#catalog-return-to-summons:focus-visible'))revealCatalogSearch({layout:true});
  if(page==='campaign'&&(event.target.id==='campaign-section-heading'||
