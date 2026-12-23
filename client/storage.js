@@ -675,6 +675,12 @@ const SkazStorage = (() => {
       document.getElementById(focus.id)?.focus({preventScroll:true});
     }else{
       const row=find(focus.entry);
+      const inverse=!row&&focus.inverse?find(focus.inverse):null;
+      if(inverse){
+        inverse.focus({preventScroll:true});
+        if(position.revealFocus)inverse.scrollIntoView({block:'start',inline:'nearest'});
+        return;
+      }
       const action=focus.action&&row?.querySelector('button:not([disabled])');
       (action||row||firstVisible||content).focus({preventScroll:true});
     }
@@ -754,6 +760,7 @@ const SkazStorage = (() => {
       const previousControl=lostFocus
         ?focus?.id?document.getElementById(focus.id):(focus?.action&&previousRow?.querySelector('button'))||previousRow
         :active;
+      if(focus?.entry&&focus.entry===previousView.focus?.entry&&previousView.focus.inverse)focus.inverse=previousView.focus.inverse;
       const position=historyViewPosition(content,focus,scope===previousView.scope,historyControlVisible(content,previousControl));
       modal(markup,{retainView:true,revealFocusOnResize:true});
       restoreHistoryView(content,position);
@@ -764,8 +771,20 @@ const SkazStorage = (() => {
       try{
         if(key!==snapshotKey()||!canResource()||resourceSending)throw new Error('Игра или очередь изменилась. Обнови историю');
         const focus=document.activeElement===button?historyFocusPoint(button):null;
-        resourceQueue.enqueueUndo(button.dataset.queuedUndo,crypto.randomUUID());resourceGeneration++;status='resource-pending';projectResources();render('resources',{resourceQueueChanged:true});
-        void flushResources();await refreshHistory(scope,focus);
+        const inverse=resourceQueue.enqueueUndo(button.dataset.queuedUndo,crypto.randomUUID());
+        if(focus)focus.inverse='queued:'+inverse.mutationId;
+        resourceGeneration++;status='resource-pending';projectResources();render('resources',{resourceQueueChanged:true});
+        // A replay can confirm the original command before its inverse loses the reply.
+        // Read the remaining queue only after the send attempt settles.
+        const context=contextKey(),serial=++historyRequestSerial;
+        const enabled=historyControls.filter(control=>!control.disabled);
+        for(const control of enabled)control.disabled=true;
+        try{
+          await flushResources();
+          if(context===contextKey()&&serial===historyRequestSerial)await refreshHistory(scope,focus);
+        }finally{
+          for(const control of enabled)control.disabled=false;
+        }
       }catch(error){toast(error.message);}
     });
     const scopeButton=$('#history-scope'), refreshButton=$('#history-refresh');
