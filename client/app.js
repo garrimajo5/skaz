@@ -1689,6 +1689,14 @@ function returnFromCampaign(){
  let focus=back.target?.isConnected?back.target:back.focusId&&document.getElementById(back.focusId);
  if(back.target&&!focus?.getClientRects().length){
   focus=$$('[data-page="campaign"][data-campaign-entry]').find(button=>button.getClientRects().length);
+  // After rotation the People shortcut may be gone. Avoid scrolling the
+  // selected tab out of sight just to focus its fallback in the bottom bar.
+  const rail=focus?.closest('.bottomnav');
+  const current=rail?.querySelector('[aria-current="page"]');
+  if(current&&back.target.hasAttribute('data-campaign-people-shortcut')){
+   const a=focus.getBoundingClientRect(),b=current.getBoundingClientRect();
+   if(Math.max(a.right,b.right)-Math.min(a.left,b.left)>rail.clientWidth)focus=current;
+  }
  }
  if(focus)focus.focus({preventScroll:true});
  else if(back.page!=='play')document.getElementById('main').focus({preventScroll:true});
