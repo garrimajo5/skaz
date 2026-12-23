@@ -169,12 +169,20 @@ try{
       const notice=document.querySelector('#toast').getBoundingClientRect();
       const undo=document.querySelector('#undo');
       const button=undo.getBoundingClientRect();
-      const obstacles=['#session-menu-trigger','#campaign-search label > span','#campaign-people-actions button'];
+      const obstacles=['#session-menu-trigger','#campaign-search label > span','#campaign-people-actions button','#personal-quest-search label:first-child'];
       return {
        fullWidth:field.width>=form.width-2,
        canUndo:button.top>=0&&button.bottom<=visualViewport.height&&undo.contains(document.elementFromPoint(button.left+button.width/2,button.top+button.height/2)),
        overlaps:obstacles.filter(selector=>{
-        const r=document.querySelector(selector)?.getBoundingClientRect();
+        const node=document.querySelector(selector);
+        if(!node)return false;
+        let r=node.getBoundingClientRect();
+        if(node.matches('label')){
+         // The quest label also wraps its input. Measure only its caption.
+         const range=document.createRange();
+         range.selectNodeContents(node.firstChild);
+         r=range.getBoundingClientRect();
+        }
         return r?.width&&notice.left<r.right&&notice.right>r.left&&notice.top<r.bottom&&notice.bottom>r.top;
        }),
       };
