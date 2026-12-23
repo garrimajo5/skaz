@@ -141,7 +141,8 @@ test('loading current data keeps the original pending command until a valid resp
   assert.match(h.messages.at(-1),/Черновик в меню СКАЗ/);
   assert.doesNotMatch(h.messages.at(-1),/У маяка/);
   assert.deepEqual({...h.messageOptions.at(-1)},{error:true,workspaceTop:true,dismissible:true});
-  if(failure!=='denied')assert.equal(h.get('sync-status-caption').textContent,'Сбой чтения · 1');
+  if(failure==='denied')assert.match(h.get('session-menu-content').innerHTML,/Нет доступа к игре/);
+  else assert.equal(h.get('sync-status-caption').textContent,'Сбой чтения · 1');
   assert.equal(local.getItem(key),original,failure);
   assert.equal(h.api.editable(),false);
   assert.equal(h.api.pendingCount(),1);

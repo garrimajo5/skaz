@@ -360,6 +360,7 @@ const SkazStorage = (() => {
       conflict: 'Другая вкладка уже изменила данные',
       stale: 'В другом окне есть изменения', denied: 'Сервер отклонил изменение по правам доступа',
     };
+    if(status==='denied'&&pending&&!pending.permissionDenied)labels.denied='Нет доступа к игре';
     if(status==='error'&&pending)labels.error='Не удалось загрузить игру';
     if(status==='pending'&&pending?.operation==='character-biography'&&pending.characterId===activeContext?.characterId&&
        typeof pending.field==='string'&&Object.hasOwn(SkazCharacterBiography.fields,pending.field)){
