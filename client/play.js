@@ -146,7 +146,21 @@ const SkazPlay = (()=>{
    requestAnimationFrame(()=>{
     if(document.activeElement!==control)return;
     if(control.id==='workspace-health')revealReadingFocus(control);
-    else control.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+    else{
+     control.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+     // After closing the picker, reveal the round controls too if they fit.
+     // Arrow taps must keep their screen coordinates across actor switches.
+     if(control.id==='play-summons'){
+      const tools=control.closest('.play-screen > .play-actor-tools');
+      const battle=tools?.parentElement.querySelector('.play-battle-controls');
+      if(!battle)return;
+      const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
+      const shift=Math.floor(battle.getBoundingClientRect().top-top-4);
+      if(shift<0&&tools.getBoundingClientRect().bottom-shift<=bottom-4){
+       window.scrollBy({top:shift,behavior:'instant'});
+      }
+     }
+    }
    });
   }
   if(returning&&heroResourceScroll){
