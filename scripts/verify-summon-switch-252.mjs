@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
@@ -18,7 +19,7 @@ const browser=await chromium.launch({
  ...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),
  args:mode==='--large-type'||mode==='--rotation-large'?['--blink-settings=minimumFontSize=24']:[]
 });
-const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+
 const hit=el=>{
  const r=el.getBoundingClientRect();
  return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
@@ -304,7 +305,7 @@ async function prepareSummon(page){
  return id;
 }
 
-async function editSummonAcrossRotation(page,id,deliver){
+async function editSummonAcrossRotation(page,id,deliver,keyboard){
  const {width,height}=page.viewportSize();
  await page.locator('#play-actor-next').tap();await frame(page);
  assert.equal(await page.locator('.play-screen').getAttribute('data-play-summon-id'),id);
@@ -312,13 +313,22 @@ async function editSummonAcrossRotation(page,id,deliver){
  const hp=page.locator('#play-summon-hp');
  await hp.selectText();await page.keyboard.type('10');await page.keyboard.press('ArrowLeft');
  await page.setViewportSize({width:height,height:width});await frame(page);
+ if(keyboard)await resizeVisibleArea(page,165,40);
  await deliver();
  assert.ok(await hp.evaluate(hit),'visible HP after rotation and lost reply');
+ if(keyboard)assert.ok(await hp.evaluate(el=>{
+  const bounds=el.labels[0].getBoundingClientRect();
+  const clip=document.querySelector('#dialog-content').getBoundingClientRect();
+  return bounds.top>=Math.max(clip.top,visualViewport.offsetTop)&&
+   bounds.bottom<=Math.min(clip.bottom,visualViewport.offsetTop+visualViewport.height);
+ }),'HP and label fit above the keyboard after a lost reply');
  assert.deepEqual(await hp.evaluate(el=>[el.value,el.selectionStart,el.selectionEnd]),['10',1,1]);
  await page.keyboard.press('Backspace');
  assert.equal(await hp.inputValue(),'0');
  await page.keyboard.press('Enter');await frame(page);
+ if(keyboard)await resizeVisibleArea(page,null,null);
  await page.setViewportSize({width,height});await frame(page);
+ assert.ok(await page.locator('#workspace-health').evaluate(hit),'focus on the saved summon HP');
  await checkSingleSummon(page,id);
 }
 
@@ -353,7 +363,8 @@ async function openDraftAcrossSave(page,deliver){
 }
 
 async function checkPendingSlot(width,height,theme,scenario){
- const rotate=scenario==='lost during edit';
+ const keyboard=scenario==='lost above keyboard';
+ const rotate=keyboard||scenario==='lost during edit';
  const delayResponse=scenario!=='delayed request',lost=rotate||scenario==='lost response';
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(5000);
@@ -380,7 +391,8 @@ async function checkPendingSlot(width,height,theme,scenario){
    }catch(error){pending.reject(error);errors.push(error.message)}
   });
   const id=rotate?await prepareSummon(page):null;
-  const circle=rotate?2:1;
+  // Keep the existing final-slot and tablet cases independent of the two phone spends.
+  const circle=keyboard?3:rotate?2:1;
   const slot=page.locator('#quick-resource-list button[data-resource=slot'+circle+'][data-delta="-1"]').first();
   await slot.focus();
   await page.keyboard.press('Enter');
@@ -400,7 +412,7 @@ async function checkPendingSlot(width,height,theme,scenario){
    }
    await frame(page);
   }
-  if(id)await editSummonAcrossRotation(page,id,deliver);
+  if(id)await editSummonAcrossRotation(page,id,deliver,keyboard);
   else await openDraftAcrossSave(page,deliver);
   assert.equal(requests.length,1);
   if(lost){
@@ -443,6 +455,8 @@ try{
   await checkPendingSlot(320,568,'polar','lost response');
   await checkPendingSlot(820,1180,'coal','lost during edit');
   await checkPendingSlot(1180,820,'atlas','lost during edit');
+  await checkPendingSlot(320,568,'polar','lost above keyboard');
+  await checkPendingSlot(568,320,'coal','lost above keyboard');
  }
 }finally{
  await browser.close();
