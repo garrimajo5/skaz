@@ -6,13 +6,16 @@ import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const [pkg,dir,...flags]=process.argv.slice(2);
 const mode=flags.includes('--large-type')?'--large-type':'';
-const historyUndo=flags.includes('--history-undo');
-const readNext=flags.includes('--read-next');
-const repeated=historyUndo||readNext||flags.includes('--repeat');
-if(!pkg||!dir||flags.some(flag=>!['--large-type','--repeat','--history-undo','--read-next'].includes(flag)))throw new Error('Usage: node scripts/verify-charge-retry-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type] [--repeat | --history-undo | --read-next]');
+const scenarios=flags.filter(flag=>flag!=='--large-type');
+const [scenario]=scenarios;
+const historyUndo=scenario==='--history-undo';
+const readNext=scenario==='--read-next';
+const leave=scenario==='--leave';
+const repeated=Boolean(scenario);
+if(!pkg||!dir||scenarios.length>1||scenarios.some(flag=>!['--repeat','--history-undo','--read-next','--leave'].includes(flag)))throw new Error('Usage: node scripts/verify-charge-retry-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type] [--repeat | --history-undo | --read-next | --leave]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
-const fixture=createQuickAccessFixture({chargedItem:true});
+const fixture=createQuickAccessFixture({chargedItem:true,campaignPeople:leave});
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
 const browser=await chromium.launch({...engine,ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
@@ -60,16 +63,19 @@ try{
  const commands=[],receipts=[];
  const remaining=repeated?0:1;
  const resume=Promise.withResolvers();
+ // In the navigation case the second lost reply belongs to the undo itself.
+ const lostReplies=leave?[1,3]:repeated?[1,2]:[1];
+ const pausedRequest=readNext||leave?3:2;
  const endpoint=origin+'/api/resources/change';
  await page.route('**/api/resources/change',async route=>{
   const body=route.request().postDataJSON();
   commands.push(body);
   const response=await route.fetch();
   receipts.push(response.status());
-  if(repeated&&commands.length===(readNext?3:2)){
+  if(repeated&&commands.length===pausedRequest){
    await resume.promise;
   }
-  if(commands.length<=(repeated?2:1))return route.fulfill({response,body:'{'});
+  if(lostReplies.includes(commands.length))return route.fulfill({response,body:'{'});
   await route.fulfill({response});
  });
  await action.click();await operation.selectOption('spend');await amount.fill('1');
@@ -92,8 +98,60 @@ try{
  const state=page.locator('#session-menu-state');
  assert.match(await state.textContent(),/В очереди · 1/);
  await page.screenshot({path:join(dir,'before.png')});
- if(readNext)await readDuringUndo();
+ if(leave)await leaveDuringUndo();
+ else if(readNext)await readDuringUndo();
  else await retryCharge();
+
+ async function leaveDuringUndo(){
+  await page.locator('#sync-history-chip').press('Enter');
+  const cancel=page.locator('[data-queued-undo="'+commands[0].mutationId+'"]');
+  const people=page.locator('.sidebar nav [data-campaign-people-shortcut]');
+  const resize=async(width,height)=>{
+   await page.setViewportSize({width,height});
+   await frame(page);
+  };
+  const campaign=page.locator('.bottomnav [data-page=campaign]');
+  try{
+   await Promise.all([page.waitForRequest(endpoint),cancel.press('Enter')]);
+   await page.keyboard.press('Escape');
+   await page.locator('#dialog').waitFor({state:'hidden'});
+   await resize(1512,982);
+   await people.press('Enter');
+   await page.locator('#campaign-query').waitFor();
+   await people.focus();
+   await resize(1180,820);
+   assert.ok(await focused(page.locator('.sidebar nav [data-page=campaign]')));
+   await resize(820,1180);
+   assert.ok(await focused(campaign));
+  }finally{resume.resolve();}
+  await page.locator('#sync-status[data-state=problem]').waitFor();
+  await frame(page);
+  assert.ok(await focused(campaign));
+  await resize(1512,982);
+  assert.ok(await focused(people));
+  assert.equal(await balance(),1);
+  assert.equal(commands[2].targetMutationId,commands[0].mutationId);
+  await trigger.press('Enter');
+  await page.locator('#sync-history-chip').press('Enter');
+  const queued=page.locator('[data-history-entry="queued:'+commands[2].mutationId+'"]');
+  await queued.waitFor();
+  assert.match(await queued.innerText(),/Отмена · .*0 → 1/);
+  assert.match(await queued.innerText(),/Ждёт подтверждения сервера/);
+  assert.match(await queued.innerText(),/Повторная отмена недоступна/);
+  assert.equal(await queued.locator('button').count(),0);
+  await page.screenshot({path:join(dir,'history.png')});
+  await page.keyboard.press('Escape');
+  await trigger.press('Enter');
+  await page.locator('#resource-send').press('Enter');
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  assert.deepEqual(commands.map(c=>c.delta),[-1,-1,1,1]);
+  assert.deepEqual(commands[0],commands[1]);
+  assert.deepEqual(commands[2],commands[3]);
+  assert.equal(await balance(),1);
+  console.log('Navigation during undo',mode,receipts);
+  assert.equal(await people.getAttribute('aria-current'),'page');
+  assert.equal(await page.locator('.campaign-sections [aria-current=page]').getAttribute('data-target'),'people');
+ }
 
  async function readDuringUndo(){
   await page.keyboard.press('Escape');

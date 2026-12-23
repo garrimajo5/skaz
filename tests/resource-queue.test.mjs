@@ -2,6 +2,26 @@ import test from 'node:test';import assert from 'node:assert/strict';import vm f
 const source=readFileSync(new URL('../client/resource-queue.js',import.meta.url),'utf8');const ctx=vm.createContext({});vm.runInContext(readFileSync(new URL('../client/item-charges.js',import.meta.url),'utf8')+'\n'+readFileSync(new URL('../client/health.js',import.meta.url),'utf8')+'\n'+readFileSync(new URL('../client/personal-note.js',import.meta.url),'utf8')+'\n'+source,ctx);const Queue=vm.runInContext('SkazResourceQueue',ctx);
 const memory=()=>{const data=new Map();return {data,getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)};};
 const plain=x=>JSON.parse(JSON.stringify(x));
+test('pending undo explains both rows without claiming a server confirmation',()=>{
+ const s=openStore(':memory:'),storage=memory();
+ try{
+  const q=new Queue(storage,'undo-reason');
+  q.resetBaseline(s.read());
+  const original=q.enqueue({kind:'hp'},-1,randomUUID());
+  const inverse=q.enqueueUndo(original.mutationId,randomUUID());
+  const restored=new Queue(storage,'undo-reason');
+  const before=plain(restored.data);
+  assert.throws(()=>restored.enqueueUndo(original.mutationId,randomUUID()),/Отмена уже в очереди/);
+  assert.throws(()=>restored.enqueueUndo(inverse.mutationId,randomUUID()),/Повторная отмена недоступна/);
+  assert.deepEqual(plain(restored.data),before);
+  const head=plain(restored.head);
+  restored.acknowledge(head,s.changeResource(head));
+  assert.throws(()=>restored.undoInfo(original.mutationId),/Записи больше нет в очереди/);
+  assert.throws(()=>restored.undoInfo(inverse.mutationId),/Повторная отмена недоступна/);
+  assert.equal(restored.length,1);
+  assert.equal(restored.head.mutationId,inverse.mutationId);
+ }finally{s.close();}
+});
 test('independent concurrent resources advance the queue using durable receipts without changing command IDs',()=>{
  const s=openStore(':memory:'),q=new Queue(memory(),'concurrent');try{
   q.resetBaseline(s.read());const first=q.enqueue({kind:'hp'},-2,randomUUID()),second=q.enqueue({kind:'hp'},-1,randomUUID());
