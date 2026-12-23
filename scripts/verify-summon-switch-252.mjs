@@ -7,13 +7,17 @@ import {createFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [pkg,out,mode,...extra]=process.argv.slice(2);
-if(!pkg||!out||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-summon-switch-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type]');
+const rotationMode=mode==='--rotation'||mode==='--rotation-large';
+if(!pkg||!out||extra.length||mode&&!rotationMode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-summon-switch-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type|--rotation|--rotation-large]');
 mkdirSync(out,{recursive:true});
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const store=createFieldFixture();
 const server=createApp(store);
-const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
+const browser=await chromium.launch({
+ ...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),
+ args:mode==='--large-type'||mode==='--rotation-large'?['--blink-settings=minimumFontSize=24']:[]
+});
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const hit=el=>{
  const r=el.getBoundingClientRect();
@@ -74,6 +78,54 @@ async function check([width,height,theme]){
   await click('#play-battle-toggle');
   await edits(1,2);
   await page.evaluate(()=>document.fonts.ready);
+  if(rotationMode){
+   const toggle=l('#play-resource-toggle'),prev=l('#play-actor-prev');
+   const resize=async size=>{await page.setViewportSize(size);await frame(page);await frame(page)};
+   const wide={width:1512,height:982},compact={width,height};
+   const visible=async control=>{
+    await frame(page);
+    assert.ok(await control.evaluate(el=>{
+     const controls=el.closest('.play-actor-tools').querySelectorAll('button');
+     return el===document.activeElement&&controls.length===3&&[...controls].every(button=>{
+      const r=button.getBoundingClientRect();
+      return [3,r.height/2,r.height-3].every(y=>
+       button.contains(document.elementFromPoint(r.x+r.width/2,r.y+y)));
+     });
+    }),width+' '+await control.getAttribute('id')+' should remain visible');
+   };
+   const summon=await add(8);
+   assert.deepEqual(await l('.play-actor-chevron').evaluateAll(nodes=>
+    nodes.map(node=>new DOMMatrix(getComputedStyle(node).transform).b)),[1,-1],'previous and next point left and right');
+   await edits(0,3);
+   await next.press('Enter');await visible(next);
+   for(const collapsed of [false,true]){
+    await resize(wide);
+    if(collapsed){
+     await toggle.tap();
+     await resize(compact);await resize(wide);
+    }
+    await manager.focus();await keyboard.press('Tab');await visible(next);
+    await resize(compact);
+    if(collapsed&&width===844)await page.screenshot({path:out+'/actor-compact.png'});
+    await visible(next);
+    await keyboard.press('Shift+Tab');await keyboard.press('Shift+Tab');await visible(prev);
+    await resize(wide);await visible(prev);
+    await keyboard.press('Tab');await keyboard.press('Tab');
+    await keyboard.press('Enter');await visible(next);
+    assert.equal(await current(),summon);
+    assert.equal(await actions(),'0');
+    await resize(compact);await visible(next);
+    if(!collapsed&&width===1000)await page.screenshot({path:out+'/actor-heading.png'});
+    await keyboard.press('Enter');await visible(next);
+    assert.equal(await current(),null);
+    assert.equal(await actions(),'1');
+    assert.equal(await toggle.getAttribute('aria-expanded'),String(!collapsed));
+    await resize(wide);await visible(next);
+   }
+   assert.equal(store.read().revision,before.revision);
+   console.log(width,height,theme,'rotation OK');
+   return;
+  }
   const commandPosition=()=>page.evaluate(()=>{
    const rect=selector=>document.querySelector(selector).getBoundingClientRect();
    const controls=[...document.querySelectorAll('.play-actor-tools button')];
@@ -380,13 +432,18 @@ async function checkPendingSlot(width,height,theme,scenario){
 }
 try{
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
- for(const profile of [[320,568,'polar'],[390,844,'atlas'],[700,240,'coal'],[820,1180,'atlas'],[1180,820,'coal'],[1000,600,'polar'],[1512,982,'polar']])await check(profile);
- await checkPendingSlot(390,844,'polar','delayed request');
- await checkPendingSlot(820,1180,'coal','delayed response');
- await checkPendingSlot(568,320,'atlas','delayed response');
- await checkPendingSlot(320,568,'polar','lost response');
- await checkPendingSlot(820,1180,'coal','lost during edit');
- await checkPendingSlot(1180,820,'atlas','lost during edit');
+ const profiles=[[320,568,'polar'],[390,844,'atlas'],[700,240,'coal'],[820,1180,'atlas'],[1180,820,'coal'],[1000,600,'polar']];
+ if(rotationMode)profiles.push([568,320,'coal'],[844,390,'polar']);
+ else profiles.push([1512,982,'polar']);
+ for(const profile of profiles)await check(profile);
+ if(!rotationMode){
+  await checkPendingSlot(390,844,'polar','delayed request');
+  await checkPendingSlot(820,1180,'coal','delayed response');
+  await checkPendingSlot(568,320,'atlas','delayed response');
+  await checkPendingSlot(320,568,'polar','lost response');
+  await checkPendingSlot(820,1180,'coal','lost during edit');
+  await checkPendingSlot(1180,820,'atlas','lost during edit');
+ }
 }finally{
  await browser.close();
  if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}

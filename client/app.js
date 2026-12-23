@@ -2330,6 +2330,7 @@ function revealConsumablesFocus(target){
  if(target?.matches?.(consumablesFocusSelector))revealReadingFocus(target);
 }
 function readingFocusGroup(target){
+ if(target.matches?.('.play-actor-tools button'))return target.closest('.play-actor-tools');
  if(target.matches?.('[data-book-empty]'))return target.closest('.panel');
  if(target.id==='campaign-section-heading')return target.closest('#campaign-people-toolbar');
  if(target.dataset?.campaignAction==='reload')return target.closest('#campaign-notice');
@@ -3410,7 +3411,7 @@ function rememberWorkspaceResizeFocus(event,castingEntry=false){
   event.target.closest?.('#inventory-page :is(#inventory-query, #inventory-attunement, #inventory-search button, [data-inventory-group])')||
   event.target.closest?.('#play-actions-title, .play-spell-scopes button')||
   event.target.closest?.(consumablesFocusSelector+', [data-play-list="items"]:focus, [data-play-read="item"], [data-play-spend]')||
-  event.target.closest?.('#skip-to-summons, #play-summons, #main .workspace-actions button[id], .section-retry, #proposal-filter, #proposal-results :is(summary, [data-review-proposal])')||
+  event.target.closest?.('#skip-to-summons, .play-actor-tools button, #main .workspace-actions button[id], .section-retry, #proposal-filter, #proposal-results :is(summary, [data-review-proposal])')||
   event.target.closest?.('#inventory-page .inventory-pages button, :is(#personal-quest-results, #personal-spell-results, #proposal-results) .map-pagination button')||
   event.target.closest?.(campaignReadingControls)||event.target.closest?.(questReadingControls)||event.target.closest?.(bookToolbarControls+', [data-book-empty]')||
   event.target.closest?.('.campaign-sections button, #campaign-section-heading, #campaign-people-actions button, #campaign-search :is(input, button), #campaign-people-results button, [data-campaign-action="people-back"], #campaign-content [data-campaign-editor]')||
@@ -3536,7 +3537,7 @@ $('#main')?.addEventListener('focusin',event=>{
  }
  if(page==='library'&&event.target.matches?.('#catalog-return-to-summons:focus-visible'))revealCatalogSearch({layout:true});
  // Tab can leave the fixed menu with the actor controls under the sticky page title.
- if(event.target.matches?.('.play-hero-band :is(a,button):focus-visible')){
+ if(event.target.matches?.('.play-hero-band :is(a,button):focus-visible, .play-actor-tools button:focus-visible')){
   revealReadingFocus(event.target);
  }
  if(page==='campaign'&&(event.target.id==='campaign-section-heading'||

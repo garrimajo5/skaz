@@ -1268,8 +1268,8 @@ body[data-theme="polar"] .play-effects {
 /* A 24px arrow fits the same touch target as the single text button. */
 .play-actor-tools :is(#play-actor-prev, #play-actor-next) { padding-block: 8px; }
 .play-actor-chevron { display: grid; place-items: center; }
-#play-actor-prev .play-actor-chevron { rotate: 90deg; }
-#play-actor-next .play-actor-chevron { rotate: -90deg; }
+#play-actor-prev .play-actor-chevron { transform: rotate(90deg); }
+#play-actor-next .play-actor-chevron { transform: rotate(-90deg); }
 
 @media (min-width: 1320px) and (min-height: 720px) and (orientation: landscape) {
   .play-hero-band {
@@ -1926,6 +1926,18 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
     min-block-size: max(var(--play-actor-floor, 0px), var(--play-band-minimum, 0px));
   }
   .play-screen[data-has-summons] .play-actions > .play-actor-tools { align-self:start; }
+}
+/* Chromium 94 ignores container queries. Keep the title clear of both
+   arrows when the side panels leave little space for the action column. */
+@supports not (container-type: inline-size) {
+  @media (min-width:1000px) and (max-width:1199px) and (min-height:600px) and (orientation:landscape) {
+    .play-screen .play-actions > .play-actor-tools {
+      grid-area: 1 / 1 / 2 / -1;
+      justify-content: start;
+      margin-block-end: 8px;
+    }
+    .play-screen .play-actions > h2 { grid-area: 2 / 1 / 3 / -1; }
+  }
 }
 /* Reserve a separate row only when the title and controls cannot share the column.
    Use the same tracks before the first summon and after the last one. */
