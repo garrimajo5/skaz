@@ -1670,8 +1670,13 @@ function restoreSheetReturn(saved){
   return;
  }
  // A rotation can put the previous reading position below the navigation.
- const start=$('#main .hero-toolbar').getBoundingClientRect().bottom;
- const end=workspaceVerticalBounds(window.visualViewport).bottom;
+ // The toolbar still follows the header on a remounted sheet. It will stick
+ // to the top once we scroll to the draft, even if it starts below the fold.
+ const bounds=workspaceVerticalBounds(window.visualViewport);
+ const toolbar=$('#main .hero-toolbar');
+ const inset=parseFloat(getComputedStyle(toolbar).top)||0;
+ const start=Math.max(bounds.top,inset+toolbar.getBoundingClientRect().height);
+ const end=bounds.bottom;
  const height=block.getBoundingClientRect().height;
  const field=block.querySelector('textarea');
  if(field&&height>end-start-8){
