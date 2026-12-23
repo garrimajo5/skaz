@@ -159,7 +159,7 @@ async function checkReadingPosition(page,store){
  }finally{await other.close();}
 }
 
-async function checkMagicReturn(page,story,snapshot){
+async function checkMagicReturn(page,story,snapshot,store){
  const move=async route=>{
   await page.locator('nav:visible [data-page='+route+']:visible').first().tap();
   await page.locator('body[data-page='+route+']').waitFor();
@@ -171,15 +171,47 @@ async function checkMagicReturn(page,story,snapshot){
  await move('spells');
  await move('hero');
  assert.deepEqual(await story.evaluate(snapshot),before);
- assert.ok(await story.evaluate(el=>{
+ const visible=()=>story.evaluate(el=>{
   const r=el.getBoundingClientRect();
   const jump=document.querySelector('#hero-jump-backstory').getBoundingClientRect();
   const rail=document.querySelector('.hero-toolbar .profile-sections').getBoundingClientRect();
   return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===el&&
    jump.left>=rail.left-1&&jump.right<=rail.right+1;
- }),'visible draft and jump after magic');
+ });
+ assert.ok(await visible(),'visible draft and jump after magic');
+ const revision=store.read().revision;
+ for(const save of [false,true]){
+  await story.focus();
+  await move('spells');
+  await page.locator('#book-add-spell').tap();
+  const query=page.locator('#play-search-query');
+  await query.fill('Тишина');
+  const {width,height}=page.viewportSize();
+  await page.setViewportSize({width:height,height:width});
+  if(save){
+   await query.press('Enter');
+   await page.locator('[data-play-search-result]').filter({hasText:'Тишина'}).first().tap();
+   await page.locator('#spellbook-status').selectOption('known');
+   await page.locator('#spellbook-save').tap();
+   await page.locator('#sync-status[data-state=ready]').waitFor();
+  }else await page.keyboard.press('Escape');
+  await page.locator('dialog[open]').waitFor({state:'hidden'});
+  await move('hero');
+  assert.equal(store.read().revision,revision+Number(save));
+  assert.ok(await visible(),'visible draft and jump after rotating in spell search');
+  // The number of visible lines may change after rotation.
+  assert.deepEqual((await story.evaluate(snapshot)).slice(0,4),before.slice(0,4));
+ }
  await move('hero');
- assert.equal(await page.evaluate(()=>scrollY),0);
+ assert.equal(await page.evaluate(()=>scrollY),0,'reselecting the sheet returns to the top');
+ await story.focus();
+ await story.evaluate(el=>el.scrollIntoView({block:'center'}));
+ assert.ok(await visible(),'restore a visible draft before leaving Magic');
+ await move('spells');
+ await move('library');
+ await move('spells');
+ await move('hero');
+ assert.equal(await page.evaluate(()=>scrollY),0,'leaving Magic clears the return');
  await move('spells');
  await move('hero');
  assert.equal(await page.evaluate(()=>scrollY),0);
@@ -262,7 +294,8 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   const original=await story.evaluate(snapshot);
   assert.deepEqual(original.slice(0,4),[text,text.length-1,text.length,'backward']);
   await checkHistoryReturn(page,story,snapshot,width,height);
-  await checkMagicReturn(page,story,snapshot);
+  await checkMagicReturn(page,story,snapshot,store);
+  const afterMagic=store.read().revision;
   await jump('goals');
   assert.equal(await field.inputValue(),'Найти маяк');
   // Delay only the first submission. The application still handles a real response.
@@ -287,11 +320,11 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   const before=await position();
   assert.equal(before.id,control);
   assert.ok(before.visible);
-  assert.equal(store.read().revision,start.revision);
+  assert.equal(store.read().revision,afterMagic);
   release();
   await page.locator('#hero-block-goals [role=status]').waitFor({state:'attached'});
   assert.deepEqual(await position(),before);
-  assert.equal(store.read().revision,start.revision+1);
+  assert.equal(store.read().revision,afterMagic+1);
   assert.equal(store.read().characterBiography.goals,'Найти маяк');
   await page.keyboard.press('Enter');
   await page.locator('#dialog[open] #'+dialogTarget).waitFor();
@@ -316,7 +349,7 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   await edit.waitFor();
   assert.equal(await page.locator('#hero-block-goals .hero-biography-value').textContent(),'Найти маяк на острове');
   const end=store.read();
-  assert.equal(end.revision,start.revision+2);
+  assert.equal(end.revision,afterMagic+2);
   assert.deepEqual(end.context,start.context);
   // Exercise both outcomes in the same browser profile, including the narrow phone.
   const accept=width===320||width===1180;

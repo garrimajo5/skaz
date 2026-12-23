@@ -1798,8 +1798,9 @@ test('campaign return adjusts a remounted draft after the toolbar reduces its he
   const field=document.getElementById('hero-bio-input-goals');
   block.querySelector=()=>field;
   block.getBoundingClientRect=()=>({height:300});
-  $('#main .hero-toolbar').getBoundingClientRect=()=>({bottom:80});
-  workspaceVerticalBounds=()=>({bottom:188});
+  // Before scrolling, the header puts the sticky toolbar below the viewport.
+  $('#main .hero-toolbar').getBoundingClientRect=()=>({top:200,bottom:280,height:80});
+  workspaceVerticalBounds=()=>({top:0,bottom:188});
   getComputedStyle=()=>({lineHeight:'20px'});
   Object.assign(field,{id:'hero-bio-input-goals',value:'Река',selectionStart:4,selectionEnd:4,
    scrollHeight:480,clientHeight:160,scrollTop:320,
