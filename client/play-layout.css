@@ -2188,9 +2188,12 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
 .session-menu-panel {
   position: absolute;
   inset-inline-start: 0;
-  inset-block-start: calc(100% + 6px);
+  --menu-start: max(calc(100% + 6px), var(--menu-visible-top, 0px));
+  inset-block-start: var(--menu-start);
   inline-size: min(380px, calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
-  max-block-size: calc(100vh - var(--brand-height) - 28px - env(safe-area-inset-top, 0px));
+  --menu-limit: calc(100vh - var(--brand-height) - 28px - env(safe-area-inset-top, 0px));
+  --menu-keyboard-limit: calc(var(--menu-visible-bottom) - var(--menu-start) - 6px);
+  max-block-size: min(var(--menu-limit), var(--menu-keyboard-limit, var(--menu-limit)));
   overflow: auto;
   overflow-wrap: anywhere;
   overscroll-behavior: contain;
@@ -2205,7 +2208,7 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
 /* Keep the vh limit when a browser defers unit validation until var() resolves. */
 @supports (height: 100dvh) {
   .session-menu-panel {
-    max-block-size: calc(100dvh - var(--brand-height) - 28px - env(safe-area-inset-top, 0px));
+    --menu-limit: calc(100dvh - var(--brand-height) - 28px - env(safe-area-inset-top, 0px));
   }
 }
 .session-menu-content > span { display: block; }

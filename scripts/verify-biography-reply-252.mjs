@@ -17,6 +17,70 @@ const profiles=[
  [320,568,'coal','edit-profile','profile-name'],
 ];
 
+async function downloadPending(page,control,command){
+ const [download]=await Promise.all([page.waitForEvent('download'),control.press('Enter')]);
+ try{
+  assert.equal(download.suggestedFilename(),'skaz-pending-command.json');
+  const copy=JSON.parse(await (await import('node:fs/promises')).readFile(await download.path(),'utf8'));
+  assert.equal(copy.app,'skaz-command');
+  assert.equal(copy.command.value,command.value);
+  assert.equal(copy.command.mutationId,command.mutationId);
+ }finally{await download.delete();}
+}
+
+// A soft keyboard can cover the bottom of an otherwise full-height menu.
+// Tab through the real controls, without Playwright scrolling them into view.
+async function checkRecoveryMenu(page,command){
+ const original=page.viewportSize();
+ const trigger=page.locator('#session-menu-trigger');
+ const panel=page.locator('.session-menu-panel');
+ const check=async expected=>{
+  const result=await page.evaluate(async()=>{
+   await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+   const el=document.activeElement,box=el.getBoundingClientRect();
+   const panel=document.querySelector('.session-menu-panel');
+   const bounds=panel.getBoundingClientRect(),view=window.visualViewport;
+   const style=getComputedStyle(el);
+   const outline=(parseFloat(style.outlineWidth)||0)+(parseFloat(style.outlineOffset)||0);
+   const top=Math.max(view.offsetTop,bounds.top+panel.clientTop);
+   const bottom=Math.min(view.offsetTop+view.height,bounds.top+panel.clientTop+panel.clientHeight);
+   return {
+    id:el.id,visible:box.top-outline>=top-1&&box.bottom+outline<=bottom+1,
+    reachable:[.05,.5,.95].every(y=>el.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height*y))),
+    fits:panel.scrollWidth<=panel.clientWidth+1&&box.height>=44,
+   };
+  });
+  assert.deepEqual(result,{id:expected,visible:true,reachable:true,fits:true});
+ };
+ const actions=['sync-retry','sync-draft','sync-current','session-settings','campaign-settings','data-settings','sync-history-chip'];
+ await setKeyboardHeight(page,215);
+ for(const id of actions){
+  await page.keyboard.press('Tab');
+  await check(id);
+ }
+ await page.evaluate(()=>{
+  Object.defineProperty(visualViewport,'offsetTop',{configurable:true,value:84.2});
+  visualViewport.dispatchEvent(new Event('scroll'));
+ });
+ await check('sync-history-chip');
+ await page.evaluate(()=>{
+  delete visualViewport.offsetTop;
+  visualViewport.dispatchEvent(new Event('scroll'));
+ });
+ await setKeyboardHeight(page,null);
+ await check('sync-history-chip');
+ assert.equal(await panel.evaluate(el=>el.style.getPropertyValue('--menu-visible-bottom')),'');
+ await trigger.focus();
+ await page.keyboard.press('Tab');
+ await page.keyboard.press('Tab');
+ await check('sync-draft');
+ await page.setViewportSize({width:original.height,height:original.width});
+ await check('sync-draft');
+ await downloadPending(page,page.locator('#sync-draft'),command);
+ await page.setViewportSize(original);
+ await check('sync-draft');
+}
+
 // Reload between a failed overwrite and its retry. Cover delivery lost in
 // either direction, including a newer server edit and an interrupted read.
 async function checkReload(page,other,store,send){
@@ -66,14 +130,7 @@ async function checkReload(page,other,store,send){
     if(fail)await page.route(origin+'/api/workspace',route=>route.abort('failed'),{times:1});
     const keep=page.locator('#keep-draft');
     await keep.focus();
-    const [download]=await Promise.all([page.waitForEvent('download'),keep.press('Enter')]);
-    try{
-     assert.equal(download.suggestedFilename(),'skaz-pending-command.json');
-     const copy=JSON.parse(await (await import('node:fs/promises')).readFile(await download.path(),'utf8'));
-     assert.equal(copy.app,'skaz-command');
-     assert.equal(copy.command.value,JSON.parse(attempts[0]).value);
-     assert.equal(copy.command.mutationId,JSON.parse(attempts[0]).mutationId);
-    }finally{await download.delete();}
+    await downloadPending(page,keep,JSON.parse(attempts[0]));
     await page.keyboard.press('Tab');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'discard-draft');
     await page.keyboard.press('Enter');
@@ -86,6 +143,7 @@ async function checkReload(page,other,store,send){
      await page.keyboard.press('Enter');
      await notice.waitFor({state:'hidden'});
      await page.locator('#sync-draft').waitFor();
+     await checkRecoveryMenu(page,JSON.parse(attempts[0]));
     }
     await page.reload();await status(fail?'pending':'ready');
     assert.equal(await page.locator('#sync-draft').count(),Number(fail));

@@ -209,6 +209,19 @@ const SkazUI = (()=>{
  function keyboardReducesViewport(viewport,layoutHeight){
   return viewport?.scale===1&&layoutHeight-viewport.height>48;
  }
+ function updateSessionMenuViewport(menu,viewport,layoutHeight){
+  const panel=menu?.querySelector('.session-menu-panel');
+  if(!panel)return;
+  if(!menu.open||!keyboardReducesViewport(viewport,layoutHeight)||!panel.offsetParent){
+   panel.style.removeProperty('--menu-visible-top');
+   panel.style.removeProperty('--menu-visible-bottom');
+   return;
+  }
+  // The keyboard may pan the visual viewport without resizing the layout.
+  const top=(viewport.offsetTop??0)-panel.offsetParent.getBoundingClientRect().top;
+  panel.style.setProperty('--menu-visible-top',Math.ceil(top)+'px');
+  panel.style.setProperty('--menu-visible-bottom',Math.floor(top+viewport.height)+'px');
+ }
  function updateDialogViewport(dialog,viewport,layoutHeight){
   if(!dialog||!viewport)return;
   const picker=dialog.open&&dialog.querySelector('.catalog-picker');
@@ -265,5 +278,5 @@ const SkazUI = (()=>{
   if(target.left<left)container.scrollLeft+=Math.floor(target.left-left);
   else if(target.right>right)container.scrollLeft+=Math.ceil(target.right-right);
  }
- return {entryRow,spellSchools,spellCircleLabel,spellControlName,spellIdentityMarkup,spellRange,ordinaryArmorFacts,ordinaryEquipmentFacts,patchButton,sectionLoadFailure,focusPager,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateDialogViewport,dialogReturn,revealInlineControl};
+ return {entryRow,spellSchools,spellCircleLabel,spellControlName,spellIdentityMarkup,spellRange,ordinaryArmorFacts,ordinaryEquipmentFacts,patchButton,sectionLoadFailure,focusPager,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateSessionMenuViewport,updateDialogViewport,dialogReturn,revealInlineControl};
 })();

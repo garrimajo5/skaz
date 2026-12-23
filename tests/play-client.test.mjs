@@ -1279,6 +1279,31 @@ test('editing the spell picker query clears displayed results and invalidates a 
  assert.equal(searches().length,3);
 });
 
+test('session menu fits the panned keyboard viewport relative to its containing block',()=>{
+ const {ui}=harness();
+ const properties=new Map();
+ const panel={
+  offsetParent:{getBoundingClientRect:()=>({top:8})},
+  style:{setProperty:(name,value)=>properties.set(name,value),removeProperty:name=>properties.delete(name)},
+ };
+ const menu={open:true,querySelector:selector=>selector==='.session-menu-panel'?panel:null};
+ const view={height:215.6,offsetTop:84.2,scale:1};
+ const sync=()=>ui.updateSessionMenuViewport(menu,view,568);
+ sync();
+ assert.equal(properties.get('--menu-visible-top'),'77px');
+ assert.equal(properties.get('--menu-visible-bottom'),'291px');
+ view.offsetTop=0;sync();
+ assert.equal(properties.get('--menu-visible-top'),'-8px');
+ assert.equal(properties.get('--menu-visible-bottom'),'207px');
+ for(const change of [{scale:2},{height:568},{height:520}]){
+  sync();assert.equal(properties.size,2);
+  ui.updateSessionMenuViewport(menu,{...view,...change},568);
+  assert.equal(properties.size,0);
+ }
+ sync();menu.open=false;sync();assert.equal(properties.size,0);
+ menu.open=true;sync();panel.offsetParent=null;sync();assert.equal(properties.size,0);
+});
+
 test('the visible area tracks an opted-in form and clears after closing',()=>{
  const h=harness();
  const attributes=new Map(), properties=new Map();
