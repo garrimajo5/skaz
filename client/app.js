@@ -3549,7 +3549,7 @@ $('#main')?.addEventListener('focusin',event=>{
  if(page==='play'&&event.target.matches?.('[data-play-read="spell"]:focus-visible'))scheduleWorkspaceNotice();
  // Older browsers scroll focused slots behind the bottom menu. Pointer presses
  // must keep the row in place until the click has landed.
- if(event.target.matches?.(':is(#edit-sheet-magic, #inventory-undo):focus-visible')){
+ if(event.target.matches?.(':is(#edit-sheet-magic, #inventory-undo, .play-combat-bar :is(button, #quick-resource-list)):focus-visible')){
   revealAboveWorkspaceDock(event.target);
   revealBelowFixedCrest(event.target);
  }

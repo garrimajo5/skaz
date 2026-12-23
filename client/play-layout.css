@@ -1713,6 +1713,9 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   .play-turn-mode[data-in-battle="true"] > [data-turn-mode-label="active"] { visibility: visible; }
   .play-turn-card .play-turn-counts {
     --play-turn-icon-size: 14px;
+    /* Borrow up to half of the card padding when the rail is narrower than 300px. */
+    margin-inline: clamp(-8px, calc((var(--play-rail-width) - 300px) / 2), 0px);
+    max-inline-size: none;
     gap: clamp(3px, calc(1.6vw - 15px), 7px);
   }
   .play-turn-card .play-turn-counts button {
@@ -1743,6 +1746,7 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
     /* Keep room for four digits within the existing row. */
     min-inline-size: calc(4ch + var(--play-turn-icon-size) + 1px);
   }
+  .play-turn-card .play-turn-caption { padding-inline: 3px; }
   .play-turn-card .play-turn-value strong { min-inline-size: 0; font-size: inherit; font-weight: inherit; }
   .play-rail-heading { display: block; margin: 0; color: var(--text); font-size: var(--ui-body); }
   .play-turn-card .play-rail-heading {
