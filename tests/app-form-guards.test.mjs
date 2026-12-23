@@ -31,6 +31,25 @@ function harness({hash='#hero',rememberedMode=null,protocol='http:',matchMedia}=
 }
 
 
+test('search releases its scroll space when the keyboard closes after focus has moved',()=>{
+  const h=harness();
+  const style={removeProperty(key){assert.equal(key,'padding-block-end');delete this.paddingBlockEnd;}};
+  h.get(h.run('workspaceSearchFields')).closest=()=>({style});
+  h.run(`
+   window.innerHeight=820;
+   window.visualViewport={scale:1,height:359.5};
+   document.activeElement={matches:()=>false};
+   syncSearchKeyboardSpace();
+  `);
+  assert.equal(style.paddingBlockEnd,undefined);
+  h.run('document.activeElement.matches=()=>true;syncSearchKeyboardSpace()');
+  assert.equal(style.paddingBlockEnd,'461px');
+  h.run('window.visualViewport.scale=2;syncSearchKeyboardSpace()');
+  assert.equal(style.paddingBlockEnd,undefined);
+  h.run('window.visualViewport.scale=1;syncSearchKeyboardSpace();document.activeElement=null;window.visualViewport.height=820;syncSearchKeyboardSpace()');
+  assert.equal(style.paddingBlockEnd,undefined);
+});
+
 test('spell feat references describe the recovery of their own bound counters',()=>{
  const h=harness({hash:'#spells'});
  h.run(advancementSource);

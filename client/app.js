@@ -2259,6 +2259,8 @@ function revealCatalogSearch({layout=false,results=false}={}){
  // Asynchronous results must not undo manual scrolling.
  const draft=currentSummonCatalogReturn();
  if(results&&draft)return;
+ // Reading results with the keyboard open must not pull the query back on screen.
+ if(search&&!draft&&workspaceResizeFocus?.target===field&&workspaceResizeFocus.view?.visible===false)return;
  const fromSummon=layout&&draft;
  if(!fromSummon&&!(search&&SkazUI.keyboardReducesViewport(viewport,window.innerHeight)))return;
  const {top,bottom}=workspaceVerticalBounds(viewport);
@@ -3527,6 +3529,10 @@ document.addEventListener('keydown',clearBiographyPress,true);
 window.addEventListener('blur',clearBiographyPress);
 $('#main')?.addEventListener('focusin',event=>{
  rememberSheetEditor(page==='hero'&&event.target.matches?.('.hero-biography-block textarea')?event.target:null);
+ if(event.target.matches?.(workspaceSearchFields)&&SkazUI.keyboardReducesViewport(window.visualViewport,window.innerHeight)){
+  syncSearchKeyboardSpace();
+  revealReadingFocus(event.target);
+ }
  if(page==='library'&&event.target.matches?.('#catalog-return-to-summons:focus-visible'))revealCatalogSearch({layout:true});
  if(page==='campaign'&&(event.target.id==='campaign-section-heading'||
    event.target.matches?.(':is(.campaign-sections button, '+campaignReadingControls+'):focus-visible'))){
@@ -3619,7 +3625,21 @@ function syncSessionMenuViewport(){
  SkazUI.updateSessionMenuViewport($('#session-menu'),window.visualViewport,window.innerHeight);
  if((window.visualViewport?.scale??1)===1)SkazStorage.revealMenuFocus();
 }
+const workspaceSearchFields='#campaign-query, #catalog-search input[name=q], #personal-quest-search input[name=q]';
+function syncSearchKeyboardSpace(){
+ const viewport=window.visualViewport;
+ // Campaign keeps the same section when navigating from People to Overview.
+ const screen=page==='campaign'?$('#campaign-screen'):$(workspaceSearchFields)?.closest?.('section');
+ if(!screen)return;
+ // On a short list the visual keyboard leaves the document at its old scroll limit.
+ if(!SkazUI.keyboardReducesViewport(viewport,window.innerHeight)){
+  screen.style.removeProperty('padding-block-end');
+ }else if(document.activeElement?.matches?.(workspaceSearchFields)){
+  screen.style.paddingBlockEnd=Math.ceil(window.innerHeight-viewport.height)+'px';
+ }
+}
 function revealWorkspaceAfterResize(){
+ syncSearchKeyboardSpace();
  syncPlayReadingOrder();
  if(page==='campaign')syncWorkspaceNavigation();
  restoreWorkspaceResizeFocus();

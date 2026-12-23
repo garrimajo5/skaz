@@ -10,9 +10,15 @@ const scenarios=flags.filter(flag=>flag!=='--large-type');
 const [scenario]=scenarios;
 const historyUndo=scenario==='--history-undo';
 const readNext=scenario==='--read-next';
-const leave=scenario==='--leave';
+const searchRoutes={
+ '--people-search':{field:'#campaign-query',destination:'[data-campaign-people-shortcut]'},
+ '--catalog-search':{field:'#catalog-search input[name=q]',destination:'[data-page=library]'},
+ '--quest-search':{field:'#personal-quest-search input[name=q]',destination:'[data-page=quests]'},
+};
+const searchRoute=searchRoutes[scenario];
+const leave=scenario==='--leave'||Boolean(searchRoute);
 const repeated=Boolean(scenario);
-if(!pkg||!dir||scenarios.length>1||scenarios.some(flag=>!['--repeat','--history-undo','--read-next','--leave'].includes(flag)))throw new Error('Usage: node scripts/verify-charge-retry-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type] [--repeat | --history-undo | --read-next | --leave]');
+if(!pkg||!dir||scenarios.length>1||scenarios.some(flag=>!['--repeat','--history-undo','--read-next','--leave',...Object.keys(searchRoutes)].includes(flag)))throw new Error('Usage: node scripts/verify-charge-retry-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type] [--repeat | --history-undo | --read-next | --leave | --people-search | --catalog-search | --quest-search]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const fixture=createQuickAccessFixture({chargedItem:true,campaignPeople:leave});
@@ -85,7 +91,7 @@ try{
  assert.ok(await focused(edit));
  assert.match(await page.locator('#session-menu-trigger').getAttribute('title'),/Ждём ответа · 1/);
  if(!repeated)await page.setViewportSize({width:320,height:240});
- else if(mode){
+ else if(mode&&!searchRoute){
   await page.setViewportSize({width:320,height:568});
   await page.evaluate(()=>{
    Object.defineProperty(visualViewport,'height',{configurable:true,value:215});
@@ -111,6 +117,27 @@ try{
    await frame(page);
   };
   const campaign=page.locator('.bottomnav [data-page=campaign]');
+  const search=page.locator(searchRoute?.field??'#campaign-query');
+  const keyboard=async height=>{
+   await page.evaluate(height=>{
+    if(height)Object.defineProperty(visualViewport,'height',{configurable:true,value:height});
+    else delete visualViewport.height;
+    visualViewport.dispatchEvent(new Event('resize'));
+   },height);
+   await frame(page);
+  };
+  const selection=async visible=>{
+   assert.deepEqual(await search.evaluate(el=>[el.value,el.selectionStart,el.selectionEnd,el.selectionDirection]),
+    ['Вымышленный архив',12,17,'backward']);
+   if(!visible)return;
+   assert.ok(await focused(search));
+   const metrics=await search.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    const hit=y=>el.contains(document.elementFromPoint(r.left+r.width/2,y));
+    return {top:r.top,bottom:r.bottom,height:visualViewport.height,hit:hit(r.top+2)&&hit(r.bottom-2)};
+   });
+   assert.ok(metrics.top>=0&&metrics.bottom<=metrics.height&&metrics.hit,JSON.stringify(metrics));
+  };
   try{
    const inverse=page.waitForRequest(request=>request.url()===endpoint&&
     request.postDataJSON().targetMutationId===commands[0].mutationId);
@@ -118,19 +145,50 @@ try{
    await page.keyboard.press('Escape');
    await page.locator('#dialog').waitFor({state:'hidden'});
    await resize(1512,982);
-   await people.press('Enter');
-   await page.locator('#campaign-query').waitFor();
-   await people.focus();
-   await resize(1180,820);
-   assert.ok(await focused(page.locator('.sidebar nav [data-page=campaign]')));
-   await resize(820,1180);
-   assert.ok(await focused(campaign));
+   const destination=searchRoute?page.locator('.sidebar nav '+searchRoute.destination):people;
+   await destination.press('Enter');
+   await search.waitFor();
+   if(searchRoute){
+    await resize(1180,820);
+    await search.fill('Вымышленный архив');
+    await search.press('End');
+    await search.press('Control+Shift+ArrowLeft');
+    await keyboard(360);
+    await selection(true);
+    await page.screenshot({path:join(dir,'input.png'),clip:{x:0,y:0,width:1180,height:360}});
+    await resize(820,1180);
+    await selection(true);
+    await resize(390,844);
+   }else{
+    await people.focus();
+    await resize(1180,820);
+    assert.ok(await focused(page.locator('.sidebar nav [data-page=campaign]')));
+    await resize(820,1180);
+    assert.ok(await focused(campaign));
+   }
   }finally{resume.resolve();}
   await page.locator('#sync-status[data-state=problem]').waitFor();
   await frame(page);
-  assert.ok(await focused(campaign));
-  await resize(1512,982);
-  assert.ok(await focused(people));
+  if(searchRoute){
+   await selection(true);
+   if(mode&&scenario==='--catalog-search'){
+    await page.evaluate(()=>window.scrollBy(0,800));
+    await frame(page);
+    const y=await page.evaluate(()=>window.scrollY);
+    assert.ok(await search.evaluate(el=>el.getBoundingClientRect().bottom<0));
+    await keyboard(330);
+    await page.evaluate(()=>visualViewport.dispatchEvent(new Event('scroll')));
+    await frame(page);
+    assert.equal(await page.evaluate(()=>window.scrollY),y);
+    await selection(false);
+   }
+   await keyboard(null);
+   assert.equal(await search.evaluate(el=>el.closest('section').style.paddingBlockEnd),'');
+  }else{
+   assert.ok(await focused(campaign));
+   await resize(1512,982);
+   assert.ok(await focused(people));
+  }
   assert.equal(await balance(),1);
   assert.equal(commands[2].targetMutationId,commands[0].mutationId);
   await trigger.press('Enter');
@@ -151,8 +209,17 @@ try{
   assert.deepEqual(commands[2],commands[3]);
   assert.equal(await balance(),1);
   assert.deepEqual(receipts,[200,200,200,200]);
-  assert.equal(await people.getAttribute('aria-current'),'page');
-  assert.equal(await page.locator('.campaign-sections [aria-current=page]').getAttribute('data-target'),'people');
+  if(searchRoute){
+   await page.keyboard.press('Escape');
+   await resize(568,320);
+   await selection(false);
+   await search.focus();
+   await page.keyboard.type('X');
+   assert.equal(await search.inputValue(),'Вымышленный X');
+  }else{
+   assert.equal(await people.getAttribute('aria-current'),'page');
+   assert.equal(await page.locator('.campaign-sections [aria-current=page]').getAttribute('data-target'),'people');
+  }
   console.log('Navigation during undo passed',mode);
  }
 
