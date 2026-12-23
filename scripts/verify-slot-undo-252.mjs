@@ -366,7 +366,10 @@ async function checkConflict(profile,route){
  }finally{await page.close()}
 }
 
-async function checkSavedUndo([width,height,theme],retry){
+async function checkSavedUndo([width,height,theme],retry,destination){
+ const inventory=destination==='inventory';
+ const potion='srd51:2014:item:potion-of-healing';
+ const quantity=()=>store.inventory().entries.find(entry=>entry.catalogId===potion)?.quantity??0;
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(5000);
  try{
@@ -375,12 +378,18 @@ async function checkSavedUndo([width,height,theme],retry){
   await page.goto(origin+'/#play');
   await ready(page);
   await page.locator('#play-battle-toggle').tap();
-  const mark=page.locator('#quick-resource-list button[data-resource=slot1][data-delta="-1"]').last();
-  const [spend]=await Promise.all([page.waitForResponse(change),mark.tap()]);
+  const mark=inventory?page.locator('[data-play-spend="'+potion+'"]')
+   :page.locator('#quick-resource-list button[data-resource=slot1][data-delta="-1"]').last();
+  assert.equal(quantity(),1);
+  const spendUrl=inventory?origin+'/api/inventory/remove':change;
+  const [spend]=await Promise.all([page.waitForResponse(spendUrl),mark.tap()]);
+  assert.ok(spend.ok());
   await ready(page);
-  assert.equal(store.read().state.slots[1],3);
-  await page.locator('nav:visible [data-page=spells]:visible').tap();
-  await page.waitForURL(/#spells$/);
+  assert.equal(store.read().state.slots[1],inventory?4:3);
+  assert.equal(quantity(),inventory?0:1);
+  await page.locator('nav:visible [data-page='+destination+']:visible').tap();
+  await page.waitForURL(url=>url.hash==='#'+destination);
+  if(inventory)assert.ok(!store.inventory().entries.some(entry=>entry.catalogId===potion));
   await page.setViewportSize({width:height,height:width});
   const trigger=page.locator('#session-menu-trigger');
   await trigger.press('Enter');
@@ -392,7 +401,7 @@ async function checkSavedUndo([width,height,theme],retry){
   await undo.waitFor();
   await page.setViewportSize({width:568,height:320});
   await frame(page);
-  const endpoint=origin+'/api/resources/undo';
+  const endpoint=origin+(inventory?'/api/inventory/undo':'/api/resources/undo');
   if(retry)await page.route(endpoint,async route=>{
    const response=await route.fetch();
    await route.fulfill({response,body:'{'});
@@ -412,29 +421,36 @@ async function checkSavedUndo([width,height,theme],retry){
   const result=saved(request.mutationId);
   await result.waitFor();
   await frame(page);
-  if(process.env.SKAZ_QA_SCREENSHOTS)await page.screenshot({path:resolve(process.env.SKAZ_QA_SCREENSHOTS,'slot-'+width+'-'+retry+'.png')});
+  if(process.env.SKAZ_QA_SCREENSHOTS)await page.screenshot({path:resolve(process.env.SKAZ_QA_SCREENSHOTS,destination+'-'+width+'-'+retry+'.png')});
   assert.ok(await result.evaluate(row=>{
    const title=row.querySelector('strong').getBoundingClientRect();
    const panel=row.closest('dialog').getBoundingClientRect();
    return document.activeElement===row&&title.top>=panel.top-1&&title.bottom<=panel.bottom+1;
-  }),'focus on confirmed slot restoration');
-  assert.match(await result.innerText(),/3 → 4/);
+  }),'focus on confirmed restoration');
+  assert.match(await result.innerText(),inventory?/Зелье лечения: 0 → 1/:/3 → 4/);
+  assert.equal(quantity(),1);
   assert.equal(await original.locator('button').count(),0);
   assert.equal(store.read().state.slots[1],4);
   assert.equal(store.read().revision,before.revision+2);
   await page.keyboard.press('Escape');
   await page.locator('#dialog').waitFor({state:'hidden'});
-  assert.equal(new URL(page.url()).hash,'#spells');
+  assert.equal(new URL(page.url()).hash,'#'+destination);
   await page.locator('nav:visible [data-page=play]:visible').tap();
   await frame(page);
   assert.equal(await page.locator('#play-round-label').textContent(),'1');
-  console.log('saved undo',theme,width,retry);
+  if(inventory){
+   await page.reload();
+   await ready(page);
+   assert.equal(await page.locator('[data-play-spend="'+potion+'"]:visible').count(),1);
+   assert.equal(quantity(),1);
+  }
+  console.log('saved undo',destination,theme,width,retry);
  }finally{await page.close();}
 }
 async function suite(){
  if(historyMode){
   for(const profile of [[820,1180,'polar'],[1180,820,'atlas'],[390,844,'coal']])
-   for(const retry of [false,true])await checkSavedUndo(profile,retry);
+   for(const destination of ['inventory','spells'])for(const retry of [false,true])await checkSavedUndo(profile,retry,destination);
   return;
  }
  const profiles=[[320,568,'polar'],[820,1180,'atlas'],[1180,820,'coal'],[1512,982,'polar']];
