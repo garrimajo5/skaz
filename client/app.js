@@ -3259,6 +3259,7 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
   }
   return;
  }
+ if(resizeFocus&&field.closest('#play-summon-dialog'))SkazPlay.revealSummonSources(content,field);
  const navigation=resizeFocus?field.closest('.catalog-reader-nav'):null;
  if(navigation)SkazUI.revealInlineControl(navigation,field,{includeOutline:true});
  const region=dialogControlRegion(content,field);
