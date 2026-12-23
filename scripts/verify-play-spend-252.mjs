@@ -67,6 +67,31 @@ try{
  assert.equal(await quantity(),1);
  assert.equal((await state()).hp,hp);
  console.log('6 rotations, last potion restored, reload, HP unchanged',mode,Boolean(mode));
+
+ // Once the last potion is gone the focus destination depends on what remains.
+ await page.setViewportSize({width:320,height:700});
+ await spend.focus();await spend.evaluate(b=>b.scrollIntoView({block:'center'}));await frame(page);
+ await save('remove',press);
+ assert.equal(await quantity(),0);
+ const destination=mode?'play-consumables-title':'play-prepare-inventory';
+ assert.equal(await focused(),destination);
+ await page.keyboard.press('Tab');
+ assert.equal(await focused(),'undo');
+ await page.setViewportSize({width:700,height:240});await frame(page);await frame(page);
+ assert.ok(await shown(undo),'visible Undo after rotation');
+ await undo.waitFor({state:'hidden',timeout:16000});
+ await frame(page);await frame(page);
+ assert.equal(await focused(),destination);
+ const target=page.locator('#'+destination);
+ assert.ok(await shown(target),'visible destination after expiry');
+ assert.ok(await target.evaluate(el=>{
+  const r=el.getBoundingClientRect();
+  return [r.top+2,r.bottom-2].every(y=>el.contains(document.elementFromPoint(r.left+r.width/2,y)));
+ }),'both edges of the destination are visible');
+ assert.equal(await quantity(),0);
+ assert.equal((await state()).hp,hp);
+ await page.screenshot({path:join(dir,'last-potion-expiry.png')});
+ console.log('Last potion expiry OK',destination);
 }finally{
  await browser.close();
  if(fixture.server.listening)await fixture.stop();
