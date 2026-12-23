@@ -2026,6 +2026,7 @@ function revealCatalogBookAfterResize(button){
  revealReadingFocus(button);
 }
 function revealWorkspaceDialogTrigger(target,workspaceAction){
+ if(target.matches?.(inventoryAmountSelector))return revealWorkspaceResource(target);
  if(target.id==='quick-note')return revealQuickControl(target);
  if(target.dataset?.campaignEditor!==undefined||target.dataset?.campaignAction==='reference')return revealReadingFocus(target);
  if(target.id==='create-personal-quest-empty'||target.id==='create-personal-quest'||target.dataset?.personalEdit)return revealReadingFocus(target);
@@ -3564,7 +3565,10 @@ $('#main')?.addEventListener('focusin',event=>{
  }
  if(page==='quests'&&event.target.matches?.(':is('+questReadingControls+'):focus-visible'))revealReadingFocus(event.target);
  if(page==='spells'&&event.target.matches?.(bookToolbarControls+':focus-visible'))revealReadingFocus(event.target);
- if(page==='inventory'&&event.target.matches?.(inventoryAmountSelector))scheduleWorkspaceNotice();
+ if(page==='inventory'&&event.target.matches?.(inventoryAmountSelector)){
+  if(event.target.matches(':focus-visible'))revealWorkspaceResource(event.target);
+  scheduleWorkspaceNotice();
+ }
  if(page==='play'&&event.target.matches?.('[data-play-read="spell"]:focus-visible'))scheduleWorkspaceNotice();
  // Older browsers scroll focused slots behind the bottom menu. Pointer presses
  // must keep the row in place until the click has landed.
