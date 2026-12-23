@@ -204,8 +204,10 @@ async function checkLongRosterReturn(index){
  const source=l('#play-summon-bestiary'),manual=l('#play-summon-new'),back=l('#catalog-return-to-summons');
  const measure=el=>{
   const r=el.getBoundingClientRect(),clip=document.querySelector('#dialog-content').getBoundingClientRect();
-  const top=Math.max(clip.top,r.top),bottom=Math.min(clip.bottom,r.bottom);
-  return {focused:el===document.activeElement,top:r.top-clip.top,bottom:clip.bottom-r.bottom,
+  const start=Math.max(clip.top,visualViewport.offsetTop);
+  const end=Math.min(clip.bottom,visualViewport.offsetTop+visualViewport.height);
+  const top=Math.max(start,r.top),bottom=Math.min(end,r.bottom);
+  return {focused:el===document.activeElement,top:r.top-start,bottom:end-r.bottom,
    reachable:bottom>top&&el.contains(document.elementFromPoint(r.x+r.width/2,(top+bottom)/2))};
  };
  if(index!==ids.length){
@@ -217,7 +219,11 @@ async function checkLongRosterReturn(index){
   await page.setViewportSize({width:h,height:w});await frame(page);
   await source.press('Enter');await back.waitFor();
   await page.setViewportSize({width:w,height:h});await frame(page);
+  await resizeVisibleArea(page,165,40);
   await back.press('Enter');await frame(page);await frame(page);
+  const initial=await source.evaluate(measure);
+  assert.ok(initial.focused&&initial.reachable&&initial.top>=0&&initial.bottom>=0,'bestiary above keyboard at '+w);
+  await resizeVisibleArea(page,null,null);
   const actor=await active.evaluate(measure);
   assert.deepEqual(await labels.allTextContents(),['Имя','Текущие хиты','Максимум хитов'].map(label=>label+' · №'+index));
   if(!actor.reachable){
@@ -238,9 +244,16 @@ async function checkLongRosterReturn(index){
   assert.ok((await manual.evaluate(measure)).focused);
   await page.keyboard.press('Enter');await frame(page);
   assert.deepEqual(await labels.allTextContents(),['Имя','Текущие хиты','Максимум хитов']);
+  await resizeVisibleArea(page,165,40);
   await page.keyboard.press('Escape');await frame(page);
-  const returned=await manual.evaluate(measure);
-  assert.ok(returned.focused&&returned.reachable);
+  const current=await manual.evaluate(measure);
+  assert.ok(current.focused&&current.reachable&&current.top>=0&&current.bottom>=0,'manual above keyboard at '+w);
+  await resizeVisibleArea(page,null,null);
+  for(const control of [source,manual]){
+   const rect=await control.evaluate(measure);
+   assert.ok(rect.reachable&&rect.top>=0&&rect.bottom>=0,'both commands after closing keyboard at '+w);
+   assert.equal(rect.focused,control===manual);
+  }
  }
  if(index===2){
   const name=l('#play-summon-form [name=name]');

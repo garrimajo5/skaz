@@ -186,6 +186,7 @@ const SkazPlay = (()=>{
   selectSummon(members[(members.indexOf(current.selected)+direction+members.length)%members.length],focusId);
  }
  function revealSummonSources(content,target){
+  if(target.id!=='play-summon-bestiary'&&target.id!=='play-summon-new')return;
   const group=target.closest?.('.play-summon-list');
   if(!group)return;
   const viewport=content.getBoundingClientRect();
@@ -288,7 +289,7 @@ const SkazPlay = (()=>{
     const target=fieldName?fields[fieldName]:document.getElementById(focusId);
     target.focus({preventScroll:true});
     target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
-    if(focusId==='play-summon-bestiary'||focusId==='play-summon-new')revealSummonSources(content,target);
+    revealSummonSources(content,target);
    };
   };
   dialog.onclick=event=>{
@@ -1301,5 +1302,5 @@ const SkazPlay = (()=>{
   }
   if(b.dataset.playSpend){const item=items.find(x=>x.catalogId===b.dataset.playSpend);if(!item)return;try{await SkazStorage.spendInventoryOne(item,key);}catch(error){toast(error.message);}}
  });
- return {actorIdentity,actorView,view,manageSummons,returnToCasting,canSummonEntry,addCatalogSummon,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,focusSelector,captureFocus,restoreFocus,captureResourceScroll,restoreResourceScroll,captureSpellScopeScroll,restoreSpellScopeScroll,revealSpellScopeAfterResize,findSpell};
+ return {actorIdentity,actorView,view,manageSummons,revealSummonSources,returnToCasting,canSummonEntry,addCatalogSummon,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,focusSelector,captureFocus,restoreFocus,captureResourceScroll,restoreResourceScroll,captureSpellScopeScroll,restoreSpellScopeScroll,revealSpellScopeAfterResize,findSpell};
 })();
