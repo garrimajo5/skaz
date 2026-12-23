@@ -2114,6 +2114,9 @@ function releaseHeroKeyboardSpace(draft,id){
  }else field.style.removeProperty('--hero-editor-space');
 }
 function revealHeroEditor(view){
+ // Leave pinch zoom to the browser. The stored keyboard limit must survive
+ // even if focus leaves the editor before the player zooms out.
+ if((window.visualViewport?.scale??1)!==1)return;
  const {field,top,bottom}=view;
  const space=Math.floor(bottom-top);
  if(space<32)return;
