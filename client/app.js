@@ -1673,7 +1673,9 @@ function restoreSheetReturn(saved){
  // The toolbar still follows the header on a remounted sheet. It will stick
  // to the top once we scroll to the draft, even if it starts below the fold.
  const bounds=workspaceVerticalBounds(window.visualViewport);
- const start=Math.max(bounds.top,$('#main .hero-toolbar').getBoundingClientRect().height);
+ const toolbar=$('#main .hero-toolbar');
+ const inset=parseFloat(getComputedStyle(toolbar).top)||0;
+ const start=Math.max(bounds.top,inset+toolbar.getBoundingClientRect().height);
  const end=bounds.bottom;
  const height=block.getBoundingClientRect().height;
  const field=block.querySelector('textarea');

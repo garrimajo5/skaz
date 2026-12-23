@@ -1800,14 +1800,16 @@ test('campaign return adjusts a remounted draft after the toolbar reduces its he
   block.getBoundingClientRect=()=>({height:300});
   // Before scrolling, the header puts the sticky toolbar below the viewport.
   $('#main .hero-toolbar').getBoundingClientRect=()=>({top:200,bottom:280,height:80});
-  workspaceVerticalBounds=()=>({top:0,bottom:188});
-  getComputedStyle=()=>({lineHeight:'20px'});
+  let inset=0;
+  workspaceVerticalBounds=()=>({top:inset,bottom:188+inset});
+  getComputedStyle=()=>({lineHeight:'20px',top:inset+'px'});
   Object.assign(field,{id:'hero-bio-input-goals',value:'Река',selectionStart:4,selectionEnd:4,
    scrollHeight:480,clientHeight:160,scrollTop:320,
    setSelectionRange(){},style:{setProperty(key,value){field.clientHeight=parseInt(value)}},
-   getBoundingClientRect:()=>({top:84,bottom:184})});
+   getBoundingClientRect:()=>({top:84+inset,bottom:184+inset})});
   const offsets=[];
-  for(const [scroll,replace] of [[320,false],[0,false],[320,true]]){
+  for(const [scroll,replace,header] of [[320,false,0],[0,false,0],[320,true,0],[320,false,78]]){
+   inset=header;
    const draft={value:field.value};
    biographyDrafts.set('goals',draft);
    field.clientHeight=160;
@@ -1819,7 +1821,7 @@ test('campaign return adjusts a remounted draft after the toolbar reduces its he
   }
   return JSON.stringify(offsets);
  })()`);
- assert.deepEqual(JSON.parse(result),[380,0,320]);
+ assert.deepEqual(JSON.parse(result),[380,0,320,380]);
 });
 
 test('a shortened section returns below the pinned toolbar when the saved offset no longer exists',()=>{

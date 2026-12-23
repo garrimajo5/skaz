@@ -175,7 +175,10 @@ async function checkMagicReturn(page,story,snapshot,store){
   const r=el.getBoundingClientRect();
   const jump=document.querySelector('#hero-jump-backstory').getBoundingClientRect();
   const rail=document.querySelector('.hero-toolbar .profile-sections').getBoundingClientRect();
-  return document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===el&&
+  const top=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom;
+  const dock=document.querySelector('.bottomnav').getBoundingClientRect();
+  return r.top>=top-1&&r.bottom<=(dock.height?dock.top:innerHeight)+1&&
+   document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===el&&
    jump.left>=rail.left-1&&jump.right<=rail.right+1;
  });
  assert.ok(await visible(),'visible draft and jump after magic');
