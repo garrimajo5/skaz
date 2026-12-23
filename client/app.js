@@ -1673,7 +1673,8 @@ function captureSheetReturn(){
  const anchor=window.scrollY>0?visibleBiographyAnchor(main,lastSheetEditor()):null;
  const block=anchor&&document.getElementById(anchor.id);
  return {scrollLeft:rail.scrollLeft,anchor,jumpId:block&&visibleHeroJump(block)?.id,
-  passage:block&&capturePassage(block),width:window.innerWidth,height:window.innerHeight};
+  passage:block&&capturePassage(block),width:window.innerWidth,height:window.innerHeight,
+  keyboardHeight:sheetKeyboardHeight()};
 }
 function sameSheetComparison(block,anchor){
  return anchor.comparison===undefined||
@@ -1692,7 +1693,10 @@ function restoreSheetReturn(saved){
  const field=unchanged&&saved.anchor.comparison!==undefined?null:block.querySelector('textarea');
  if(field)rememberSheetEditor(field);
  if(saved.jumpId)revealHeroSectionButton(document.getElementById(saved.jumpId));
- if(unchanged&&saved.width===window.innerWidth&&saved.height===window.innerHeight){
+ // Search can open the keyboard while the sheet is unmounted. Its resize
+ // event never reached this editor, even though the layout size is unchanged.
+ if(sheetKeyboardHeight()!=null)syncHeroKeyboardSpace();
+ if(unchanged&&!sheetViewportChanged(saved)){
   restoreBiographyAnchor(block,saved.anchor);
   return;
  }
@@ -1831,6 +1835,14 @@ function rememberSheetEditor(field){
 function lastSheetEditor(){
  return lastBiographyEditor?.route===routeVersion?document.getElementById(lastBiographyEditor.id):null;
 }
+function sheetKeyboardHeight(){
+ const view=window.visualViewport;
+ return view&&SkazUI.keyboardReducesViewport(view,window.innerHeight)?view.height:null;
+}
+function sheetViewportChanged(saved){
+ if(saved.width!==window.innerWidth||saved.height!==window.innerHeight)return true;
+ return window.visualViewport?.scale===1&&(saved.keyboardHeight??null)!==sheetKeyboardHeight();
+}
 function rememberHistorySheet(dialog,content){
  if(!content.querySelector('#history-view')||page!=='hero'){
   historySheetReturn=null;
@@ -1846,7 +1858,7 @@ function restoreHistorySheet(){
  const {sheet}=previous;
  // A round trip through landscape can clamp the shortcut rail even at the original size.
  const rail=$('#main .hero-toolbar .profile-sections');
- if(sheet.width!==window.innerWidth||sheet.height!==window.innerHeight||
+ if(sheetViewportChanged(sheet)||
     (rail&&Math.abs(sheet.scrollLeft-rail.scrollLeft)>1))restoreSheetReturn(sheet);
 }
 let deferredCrestReveal = null;
@@ -2089,10 +2101,30 @@ function rememberHeroFocusView(){
  const layout=visible&&field.matches('textarea')?biographyLayout(field):null;
  heroFocusView={...view,visible,nearEnd,layout,jump:visible&&!view.toolbar?visibleHeroJump(field):null};
 }
+// A blurred editor no longer receives the focused resize callback when
+// the keyboard closes. Release only limits imposed by that keyboard.
+const keyboardSizedEditors=new WeakMap();
+function releaseHeroKeyboardSpace(draft,id){
+ const field=document.getElementById('hero-bio-input-'+id);
+ if(!keyboardSizedEditors.has(field)||field===document.activeElement)return;
+ const prior=keyboardSizedEditors.get(field);
+ keyboardSizedEditors.delete(field);
+ if(prior.limit&&prior.width===window.innerWidth&&prior.height===window.innerHeight){
+  field.style.setProperty('--hero-editor-space',prior.limit);
+ }else field.style.removeProperty('--hero-editor-space');
+}
 function revealHeroEditor(view){
+ // Leave pinch zoom to the browser. The stored keyboard limit must survive
+ // even if focus leaves the editor before the player zooms out.
+ if((window.visualViewport?.scale??1)!==1)return;
  const {field,top,bottom}=view;
  const space=Math.floor(bottom-top);
  if(space<32)return;
+ if(sheetKeyboardHeight()!=null){
+  if(!keyboardSizedEditors.has(field))keyboardSizedEditors.set(field,{
+   limit:field.style.getPropertyValue('--hero-editor-space'),width:window.innerWidth,height:window.innerHeight
+  });
+ }else keyboardSizedEditors.delete(field);
  field.style.setProperty('--hero-editor-space',space+'px');
  const bounds=field.getBoundingClientRect();
  const shift=bounds.top<top?Math.floor(bounds.top-top):Math.max(0,Math.ceil(bounds.bottom-bottom));
@@ -3586,6 +3618,10 @@ function revealWorkspaceAfterResize(){
  rememberDialogReadingFocus($('#dialog-content'));
  revealCharacterTabsAtTop();
  revealCatalogSearch({layout:true});
+ // Grow idle fields before shrinking the scrollable space below them.
+ if(page==='hero'&&window.visualViewport?.scale===1&&sheetKeyboardHeight()==null){
+  biographyDrafts.forEach(releaseHeroKeyboardSpace);
+ }
  syncHeroKeyboardSpace();
  if(page==='hero')biographyDrafts.forEach(resizeIdleBiography);
  restoreHeroFocusAfterResize();

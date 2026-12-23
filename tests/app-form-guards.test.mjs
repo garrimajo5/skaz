@@ -1792,6 +1792,43 @@ test('campaign return restores the chosen strip position without re-selecting an
  assert.deepEqual(JSON.parse(result),[183,[25]]);
 });
 
+test('sheet return notices visual-only keyboard changes but ignores zoom and browser chrome',()=>{
+ const result=harness({hash:'#hero'}).run(`(()=>{
+  window.innerHeight=640;
+  const saved={width:window.innerWidth,height:640};
+  const changed=(height,scale=1)=>{
+   window.visualViewport={height,scale};
+   return sheetViewportChanged(saved);
+  };
+  const out=[changed(640),changed(592),changed(300,2),changed(300)];
+  saved.keyboardHeight=sheetKeyboardHeight();
+  return [...out,changed(300),changed(320,2),changed(320),changed(640)].join(',');
+ })()`);
+ assert.equal(result,'false,false,false,true,false,false,true,true');
+});
+
+test('zooming an active editor keeps its pre-keyboard size until dismissal after blur',()=>{
+ const result=harness({hash:'#hero'}).run(`(()=>{
+  const field=document.getElementById('hero-bio-input-goals');
+  let limit='105px';
+  field.style={setProperty:(_,value)=>{limit=value},getPropertyValue:()=>limit,removeProperty:()=>{limit=''}};
+  field.getBoundingClientRect=()=>({top:4,bottom:40});
+  window.innerHeight=230;
+  window.visualViewport={scale:1,height:160};
+  document.activeElement=field;
+  revealHeroEditor({field,top:4,bottom:88});
+  const first=limit;
+  window.visualViewport={scale:2,height:100};
+  revealHeroEditor({field,top:4,bottom:56});
+  const zoomed=limit;
+  document.activeElement=null;
+  window.visualViewport={scale:1,height:230};
+  releaseHeroKeyboardSpace(null,'goals');
+  return [first,zoomed,limit].join(',');
+ })()`);
+ assert.equal(result,'84px,84px,105px');
+});
+
 test('campaign return adjusts a remounted draft after the toolbar reduces its height',()=>{
  const result=harness({hash:'#hero'}).run(`(()=>{
   const block=document.getElementById('hero-block-goals');

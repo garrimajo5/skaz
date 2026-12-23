@@ -216,6 +216,55 @@ async function checkReadingRotation(page,store,selector='#hero-block-allies p.he
  await page.setViewportSize(original);
 }
 
+// Model only visualViewport shrinking. The document and its media queries
+// keep their dimensions, as when a soft keyboard overlays the layout.
+async function checkKeyboardReturn(page,story,snapshot){
+ const before=await story.evaluate(snapshot);
+ const keyboard=height=>page.evaluate(async height=>{
+  if(height)Object.defineProperty(visualViewport,'height',{configurable:true,value:height});
+  else delete visualViewport.height;
+  visualViewport.dispatchEvent(new Event('resize'));
+  await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+ },height);
+ const visible=async restored=>{
+  const bounds=await story.evaluate(el=>{
+   const box=el.getBoundingClientRect(),dock=document.querySelector('.bottomnav').getBoundingClientRect();
+   const top=document.querySelector('.hero-toolbar').getBoundingClientRect().bottom;
+   const bottom=Math.min(visualViewport.height,dock.height?dock.top:innerHeight);
+   return {top,bottom,start:box.top,end:box.bottom,height:box.height};
+  });
+  assert.ok(bounds.start>=bounds.top-1&&bounds.end<=bounds.bottom+1,JSON.stringify(bounds));
+  if(restored)assert.ok(Math.abs(bounds.height-restored)<1,JSON.stringify({bounds,restored}));
+  assert.deepEqual((await story.evaluate(snapshot)).slice(0,4),before.slice(0,4));
+ };
+ const original=page.viewportSize();
+ const turns=original.width===320?[295,215,170]:[295,215];
+ for(const height of turns){
+  await story.focus();
+  if(height===170){
+   await page.setViewportSize({width:700,height:230});
+   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+  }
+  const prior=await story.evaluate(el=>el.getBoundingClientRect().height);
+  await page.locator('#session-menu-trigger').tap();
+  await page.locator('#sync-history-chip').tap();
+  await page.locator('#history-view').waitFor();
+  await keyboard(height);
+  await page.keyboard.press('Escape');
+  await page.locator('dialog[open]').waitFor({state:'hidden'});
+  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+  await visible(false);
+  await keyboard(null);
+  await visible(prior);
+  if(height!==170)assert.deepEqual(await story.evaluate(snapshot),before);
+  if(height===170){
+   await story.focus();
+   await page.setViewportSize(original);
+   await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+  }
+ }
+}
+
 async function checkCampaignEditor(page,story,snapshot){
  const start=page.viewportSize();
  const frame=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
@@ -426,6 +475,11 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   }
   assert.deepEqual(await story.evaluate(snapshot),original);
   assert.deepEqual(await field.evaluate(snapshot),goals);
+  await jump('backstory');
+  // A focused rotation can align the caret with the last line. Exercise it
+  // only after the independent, pixel-exact idle scroll assertions above.
+  await story.focus();
+  await checkKeyboardReturn(page,story,snapshot);
   await jump('backstory');
   await page.locator('#hero-bio-cancel-backstory').click();
   await page.locator('#hero-bio-edit-backstory').click();
