@@ -21,7 +21,7 @@ try{
  await checkTurnIdentity(await openGame(),dir,frame);
  for(const theme of ['polar','coal','atlas'])await checkSwitchConfirmation(theme);
  for(const [theme,width,height] of [['polar',320,568],['coal',568,320],['atlas',1180,820]]){
-  for(const scenario of ['error','retry','late'])await checkBestiaryRetry(theme,width,height,scenario);
+  for(const scenario of ['error','retry','late','switch'])await checkBestiaryRetry(theme,width,height,scenario);
  }
 }finally{
  await browser.close();
@@ -325,7 +325,7 @@ async function checkBestiaryRetry(theme,width,height,scenario){
   await tap(source);
   const search=l('#catalog-search input[name=q]');
   const wolf=url=>url.pathname==='/api/catalog'&&url.searchParams.get('q')==='волк';
-  const delayed=scenario==='late';
+  const delayed=scenario==='late'||scenario==='switch';
   const gate=new Promise(resolve=>{release=resolve});
   const sent=page.waitForRequest(request=>wolf(new URL(request.url())));
   await page.route(wolf,async route=>{
@@ -337,6 +337,42 @@ async function checkBestiaryRetry(theme,width,height,scenario){
   const again=l('#catalog-retry');
   if(!delayed)await again.waitFor();
   await page.setViewportSize({width,height});await frame(page);
+  if(scenario==='switch'){
+   const campaigns=async()=>{
+    await tap(l('#session-menu-trigger'));await tap(l('#campaign-settings'));
+    await l('#campaigns-list-title').waitFor();
+   };
+   const play=async()=>{
+    await l('#dialog').waitFor({state:'hidden'});await frame(page);
+    await tap(l(':is(.sidebar nav,.bottomnav) [data-page="play"]:visible'));
+    await manager.waitFor();
+   };
+   await campaigns();await tap(l('#new-campaign'));
+   await l('#new-campaign-name').fill('Лунный берег '+width);
+   const name='Риан '+width;
+   await l('#new-hero-name').fill(name);await l('#new-hero-name').press('Enter');
+   await l('#dialog').waitFor({state:'hidden'});
+   await page.waitForFunction(value=>document.body.innerText.includes(value),name);
+   const response=page.waitForResponse(r=>wolf(new URL(r.url()))&&r.ok());
+   release();await (await response).finished();await frame(page);
+   assert.equal(await l('#catalog-return-to-summons').count(),0);
+   assert.equal(await l('#play-summon-dialog').count(),0);
+   await play();
+   assert.equal(await id(),null);
+   await tap(manager);
+   assert.equal(await list.count(),1);
+   assert.equal(await hp.inputValue(),'');
+   await page.keyboard.press('Escape');await frame(page);
+   await campaigns();
+   await tap(l('[data-select-character]').filter({hasText:'Мирен Таль'}));
+   await play();
+   assert.equal(await id(),first);
+   await tap(manager);
+   assert.equal(await list.count(),2);
+   assert.equal(await hp.inputValue(),'1','restore saved HP, not the abandoned draft');
+   console.log(width,height,theme,'campaign switch during search OK');
+   return;
+  }
   if(scenario==='retry'){
    const response=page.waitForResponse(r=>wolf(new URL(r.url()))&&r.ok());
    await again.press('Enter');await response;
