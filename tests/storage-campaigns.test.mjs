@@ -2850,6 +2850,10 @@ test('queued charge undo labels use the matching inventory item without changing
  for(const item of entries)assert.ok(h.dialog().includes('data-charge-undo>Отменить · '+item.entry.name.ru+' №\u00a02<'));
  assert.equal(h.api.pendingCount(),2);
  assert.deepEqual(writes[0].resource,{kind:'charges',catalogId:'test:wand0',unit:1});
+ const attempts=writes.length;
+ await h.api.flushResources();
+ assert.equal(writes.length,attempts+1);
+ assert.deepEqual(writes.at(-1),writes[0]);
 });
 
 test('history chip shows durable offline operations without claiming server confirmation',async()=>{
