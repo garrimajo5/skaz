@@ -789,9 +789,14 @@ const SkazStorage = (() => {
           retryCommand=temporary&&status==='pending'&&pending?.operation===operation&&
             pending.targetMutationId===item.mutationId&&key===snapshotKey()?pending:null;
           if(retryCommand){
-            const name=chargeUndoName(item.changes?.length===1?item.changes[0].resource:null);
-            button.textContent='Повторить';
-            button.setAttribute('aria-label',name?'Повторить сохранение · '+name:'Повторить сохранение отмены');
+            const resource=item.changes?.length===1?item.changes[0].resource:null;
+            const name=chargeUndoName(resource);
+            if(name){
+              const itemName=(resource.name||'Заряды').replace(/^Заряды: /,'');
+              button.textContent='Повторить отмену · '+itemName+' №\u00a0'+(resource.unit+1);
+              button.dataset.chargeRetry='true';
+            }else button.textContent='Повторить';
+            button.setAttribute('aria-label',name?button.textContent:'Повторить сохранение отмены');
           }
           const visibleHistory=dialog.open&&content.firstElementChild===historyView&&document.body?.dataset?.page===pageAtOpen;
           toast(error.message,undefined,{error:true,persistent:true,inDialog:visibleHistory&&!retryCommand});
