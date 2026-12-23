@@ -70,6 +70,18 @@ async function check([width,height,theme]){
   await click('#play-summon-form button[type=submit]');
   await frame(page);
   assert.ok(await manager.evaluate(hit),'switcher focus after creation');
+  assert.ok(await manager.evaluate(el=>{
+   const tools=el.closest('.play-actor-tools');
+   if(!tools.parentElement.matches('.play-screen'))return true;
+   const buttons=[...document.querySelectorAll('.play-battle-controls button:not([hidden])')];
+   const top=Math.min(...buttons.map(button=>button.getBoundingClientRect().top));
+   const bottom=document.querySelector('.bottomnav')?.getBoundingClientRect().top||innerHeight;
+   if(tools.getBoundingClientRect().bottom-top+8>bottom)return true;
+   return buttons.length===2&&buttons.every(button=>{
+    const r=button.getBoundingClientRect();
+    return [r.top+2,r.bottom-2].every(y=>button.contains(document.elementFromPoint(r.left+r.width/2,y)));
+   });
+  }),'battle controls visible above summon selector at '+width+'×'+height);
   return current();
  };
  page.setDefaultTimeout(5000);
