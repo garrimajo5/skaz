@@ -9,7 +9,7 @@ const spellNames = [
   'misty-step', 'fireball', 'counterspell',
 ];
 
-export function createQuickAccessFixture({wizardBook = false, loseCastResponse = false,coinWalletWrites = false,campaignPeople = false, chargedItem = false, extraItems = []} = {}) {
+export function createQuickAccessFixture({wizardBook = false, loseCastResponse = false,coinWalletWrites = false,campaignPeople = false, chargedItem = false, healingPotions = true, extraItems = []} = {}) {
   const store = openStore(':memory:',{coinWalletWrites,campaignPeople});
   const initial = store.read();
   store.createCampaign({
@@ -34,7 +34,7 @@ export function createQuickAccessFixture({wizardBook = false, loseCastResponse =
   for (const name of wizardBook ? [...spellNames,'light','fly'] : spellNames) {
     store.setSpell(command({catalogId: 'srd51:2014:spell:' + name, status: 'prepared'}));
   }
-  store.addInventory(command({catalogId: 'srd51:2014:item:potion-of-healing', quantity: 2}));
+  if (healingPotions) store.addInventory(command({catalogId: 'srd51:2014:item:potion-of-healing', quantity: 2}));
   if (chargedItem) store.addInventory(command({catalogId: 'srd51:2014:item:wand-of-secrets', quantity: 1}));
 
   for(const catalogId of extraItems)store.addInventory(command({catalogId,quantity:1}));

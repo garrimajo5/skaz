@@ -665,14 +665,117 @@ async function checkRetry(page,width,font,requests){
  assert.equal(calls,2);
  assert.deepEqual(requests,[]);
 }
+async function checkPrepareItems(page,width,font,requests){
+ const touch=scenario!=='prepare-keys';
+ await page.locator('[data-personal-spell]').first().waitFor();
+ const cast=page.locator('.book-cast-link');
+ if(touch)await cast.tap();else await cast.press('Enter');
+ const shortcut=page.locator('#play-show-consumables');
+ await shortcut.waitFor();
+ if(touch)await tapVisible(shortcut);else await shortcut.press('Enter');
+ const prepare=page.locator('#play-prepare-inventory:focus');
+ await prepare.waitFor();
+ if(touch)await tapVisible(prepare);else await page.keyboard.press('Enter');
+ await page.locator('#inventory-page').waitFor();
+ await settle(page);
+ const active=await page.evaluate(()=>document.activeElement.id);
+ if(width===320||active!=='inventory-add-item')await page.screenshot({path:join(out,'prepare-'+width+'-'+font+'.png')});
+ if(scenario==='prepare-read'){
+  assert.equal(await page.locator('#inventory-add-item:enabled').count(),0);
+  assert.equal(active,'inventory-catalog');
+  await tapVisible(page.locator('#inventory-catalog'));
+  await page.locator('body[data-page="library"]').waitFor();
+  assert.deepEqual(requests,[]);
+  return;
+ }
+ assert.equal(active,'inventory-add-item');
+ const add=page.locator('#inventory-add-item');
+ if(touch)await tapVisible(add);else await page.keyboard.press('Enter');
+ const picker=page.locator('#inventory-picker');
+ await picker.waitFor();
+ await page.locator('#inventory-picker-results [data-pick-entry]').first().waitFor();
+ const {height}=page.viewportSize();
+ await page.setViewportSize({width:height,height:width});
+ await settle(page);
+ if(touch)await tapVisible(page.locator('#dialog .dialog-close'));
+ else await page.keyboard.press('Escape');
+ await picker.waitFor({state:'hidden'});
+ await settle(page);
+ assert.ok(await add.evaluate(el=>document.activeElement===el));
+ assert.deepEqual(requests,[]);
+ const position=await add.evaluate(el=>{
+  const r=el.getBoundingClientRect();
+  const bar=document.querySelector('.bottomnav');
+  const limit=bar?.getClientRects().length?bar.getBoundingClientRect().top:innerHeight;
+  return {top:r.top,bottom:r.bottom,limit,hit:el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};
+ });
+ if(width===320&&scenario==='prepare-keys')await page.screenshot({path:join(out,'return-'+width+'-'+font+'.png')});
+ if(!position.hit||position.top<0||position.bottom>position.limit+1){
+  await page.screenshot({path:join(out,'return-'+width+'-'+font+'.png')});
+  assert.fail(JSON.stringify(position));
+ }
+ const lost=scenario==='prepare-lost';
+ if(!lost&&scenario!=='prepare-add')return;
+ await tapVisible(add);
+ const query=page.locator('#inventory-picker-query');
+ await query.fill('Potion of Healing');
+ const potion=page.locator('#inventory-picker-results article').filter({hasText:'Potion of Healing'}).first();
+ await potion.locator('[data-pick-add]').tap();
+ const quantity=page.locator('#inventory-quantity');
+ await quantity.fill('2');
+ const writes=[];
+ if(lost)await page.route('**/api/inventory',async route=>{
+  if(route.request().method()!=='POST')return route.continue();
+  writes.push(route.request().postDataJSON());
+  if(writes.length>1)return route.continue();
+  const response=await route.fetch();
+  assert.ok(response.ok());
+  await route.abort('failed');
+ });
+ const save=page.locator('#inventory-add-save');
+ await save.tap();
+ if(lost){
+  await page.locator('#inventory-add-save[data-catalog-save="retry"]').waitFor();
+  assert.ok(await quantity.isDisabled());
+  await page.setViewportSize({width,height});
+  await settle(page);
+  await tapVisible(save);
+ }
+ await page.locator('#dialog').waitFor({state:'hidden'});
+ await page.locator('#inventory-page').getByText('Зелье лечения',{exact:true}).first().waitFor();
+ await page.locator('nav:visible [data-page="play"]:visible').first().tap();
+ const list=page.locator('[data-play-list="items"] .play-item');
+ await list.first().waitFor();
+ assert.equal(await list.count(),1);
+ assert.match(await list.innerText(),/Зелье лечения/);
+ assert.match(await list.innerText(),/×\s*2/);
+ await page.reload();
+ await list.first().waitFor();
+ assert.equal(await list.count(),1);
+ assert.match(await list.innerText(),/Зелье лечения/);
+ assert.match(await list.innerText(),/×\s*2/);
+ assert.deepEqual(requests,lost?['/api/inventory','/api/inventory']:['/api/inventory']);
+ if(lost){
+  assert.equal(writes.length,2);
+  assert.deepEqual(writes[1],writes[0]);
+ }
+}
 async function check(page,width,font){
- const fixture=createQuickAccessFixture({wizardBook:true});
+ const preparing=scenario?.startsWith('prepare-');
+ const fixture=createQuickAccessFixture({wizardBook:true,healingPotions:!preparing});
  const requests=[];
  try{
   await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
   page.on('request',req=>{if(req.method()==='POST')requests.push(new URL(req.url()).pathname)});
   if(scenario?.startsWith('casting-'))return await checkCastingLoad(page,requests);
   if(scenario==='retry')return await checkRetry(page,width,font,requests);
+  if(scenario==='prepare-read')await page.route('**/api/workspace',async route=>{
+   const response=await route.fetch();
+   const json=await response.json();
+   json.permissions={mode:'individual',role:'player',character:false,shared:false,manageCampaign:false,
+    catalog:false,newCampaign:false,select:false,import:false,history:false,export:false,members:false};
+   await route.fulfill({response,json});
+  });
   if(suppliesRetries.includes(scenario))await page.route('**/api/workspace',async route=>{
    const response=await route.fetch();
    const json=await response.json();
@@ -680,6 +783,7 @@ async function check(page,width,font){
    await route.fulfill({response,json});
   });
   await page.goto(origin+'/#spells');
+  if(preparing)return await checkPrepareItems(page,width,font,requests);
   const next=page.locator('#personal-spell-next:enabled');
   const results=page.locator('#personal-spell-results');
   const cards=results.locator('[data-personal-spell]');
