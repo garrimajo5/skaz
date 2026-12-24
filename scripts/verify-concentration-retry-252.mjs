@@ -11,7 +11,7 @@ const change=origin+'/api/resources/change';
 const read=async()=> (await fetch(origin+'/api/workspace')).json();
 const frame=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 async function check(browser,width,height,theme,mode){
- const fixture=createQuickAccessFixture({extraSpells:mode==='cantrip'?['resistance']:[]});
+ const fixture=createQuickAccessFixture({extraSpells:mode==='cantrip'||mode==='adjacent'?['resistance']:[]});
  let p;
  try{
   await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
@@ -30,6 +30,28 @@ async function check(browser,width,height,theme,mode){
    assert.equal(reply.status(),200);
    await ready();
   };
+  if(mode==='adjacent'){
+   await write(cast('resistance'));
+   const current=await read();
+   const row=p.locator('[data-play-read="spell"][data-id="srd51:2014:spell:acid-splash"]');
+   const point=await row.evaluate(el=>{
+    const art=el.firstElementChild.getBoundingClientRect();
+    const menu=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+    const x=art.left+art.width/2,y=art.top+art.height/2;
+    return {x,y,clear:art.left>=menu.right,hit:el.contains(document.elementFromPoint(x,y))};
+   });
+   assert.ok(point.clear&&point.hit,'adjacent art covered at '+width+'×'+height);
+   if(process.env.SKAZ_QA_SCREENSHOTS&&theme==='polar'){
+    await p.screenshot({path:resolve(process.env.SKAZ_QA_SCREENSHOTS,'adjacent-'+width+'.png')});
+   }
+   await p.touchscreen.tap(point.x,point.y);
+   await p.locator('#dialog[open]').waitFor();
+   assert.match(await p.locator('#dialog').innerText(),/Брызги кислоты/);
+   await p.keyboard.press('Escape');await frame(p);
+   assert.ok(await row.evaluate(el=>el===document.activeElement));
+   assert.equal((await read()).revision,current.revision);
+   return;
+  }
   if(mode==='cantrip'||mode==='manual'){
    const manual=mode==='manual';
    let control=cast('resistance');
@@ -228,6 +250,10 @@ async function check(browser,width,height,theme,mode){
 }
 const browser=await chromium.launch({channel:'msedge',args:option?['--blink-settings=minimumFontSize=24']:[]});
 try{
+ if(option)for(const [w,h] of [[568,320],[740,320],[844,390]]){
+  for(const theme of ['polar','coal','atlas'])await check(browser,w,h,theme,'adjacent');
+  console.log(w,h,'adjacent spell touch OK');
+ }
  for(const [w,h,theme] of [[320,568,'polar'],[844,390,'coal'],[820,1180,'atlas'],[1512,982,'polar']]){
   for(const mode of ['cantrip','manual'])await check(browser,w,h,theme,mode);
   console.log(w,h,theme,'cantrip and manual OK');

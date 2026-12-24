@@ -2331,6 +2331,10 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
     --play-crest-edge: calc(var(--brand-inset) + var(--touch, 44px) + 4px);
     --play-crest-offset: max(0px, var(--play-crest-edge) - var(--play-gutter));
   }
+  /* Keep the same left edge as the filters when the crest floats over landscape rows. */
+  @media (min-width: 540px) and (orientation: landscape) {
+    body[data-page="play"] .play-actions .play-list { padding-inline-start: var(--play-crest-offset); }
+  }
   #quick-state .quick-resource-actions { margin-inline-start: var(--play-crest-offset); }
   #quick-state .quick-tools-panel { inset-inline-start: calc(0px - var(--play-crest-offset)); }
   body[data-page="play"] .play-actor-tools { padding-inline-start: var(--play-crest-edge); }
