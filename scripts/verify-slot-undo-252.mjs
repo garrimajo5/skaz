@@ -618,7 +618,8 @@ async function checkSpellMarkers(page,width){
   await page.screenshot({path:resolve(process.env.SKAZ_QA_SCREENSHOTS,'active-'+width+'.png')});
  }
 }
-async function checkChargeTap(page,list,width,height){
+async function checkChargeTap(page,list,width,height,scenario='saved'){
+ const scrollAway=scenario==='scroll';
  const group=list.locator('[data-resource-key="qa-reserve"]');
  const dot=group.locator('button').last();
  await dot.evaluate(b=>b.scrollIntoView({block:'center',inline:'end'}));
@@ -634,15 +635,41 @@ async function checkChargeTap(page,list,width,height){
  const before=store.read(),start=await position();
  assert.ok(start.hit&&start.visible,'last charge and label visible '+JSON.stringify(start));
  // Tap the measured center. Locator auto-scrolling could hide a moving target.
+ let release;
+ const gate=new Promise(done=>{release=done;});
+ await page.route(change,async route=>{
+  const response=await route.fetch();
+  await gate;
+  await route.fulfill({response});
+ },{times:1});
  const saved=page.waitForResponse(r=>r.url()===change&&r.status()===200);
- await page.touchscreen.tap(start.x,start.y);
+ let rotated;
+ try{
+  await page.touchscreen.tap(start.x,start.y);
+  await list.locator('[data-resource-key="qa-reserve"][data-resource-pending]').waitFor();
+  await frame(page);
+  const pending=await position();
+  assert.ok(pending.hit&&pending.visible&&start.scroll===pending.scroll&&Math.abs(start.x-pending.x)<1&&Math.abs(start.y-pending.y)<1);
+  if(scenario==='saved'){
+   release();
+   await saved;await ready(page);await frame(page);
+   assert.deepEqual(await position(),pending,'confirmation moved the charge');
+  }
+  if(scrollAway){
+   await list.evaluate(l=>l.scrollLeft=0);
+   await frame(page);
+  }
+  await page.setViewportSize({width:height,height:width});
+  await frame(page);
+  rotated=await position();
+  if(process.env.SKAZ_QA_SCREENSHOTS)await page.screenshot({path:resolve(process.env.SKAZ_QA_SCREENSHOTS,scenario+'-'+width+'.png')});
+  if(scrollAway)assert.equal(rotated.scroll,0);
+  else assert.ok(rotated.hit&&rotated.visible,'rotation '+width+' '+JSON.stringify(rotated));
+ }finally{release();}
  await saved;await ready(page);await frame(page);
  const end=await position();
  assert.equal(store.read().characterSheet.counters[0].current,9);
- assert.ok(end.hit&&end.visible&&start.scroll===end.scroll&&Math.abs(start.x-end.x)<1&&Math.abs(start.y-end.y)<1,
-  'charge moved '+JSON.stringify({start,end}));
- await page.setViewportSize({width:height,height:width});
- await frame(page);
+ assert.deepEqual(end,rotated,'response moved the rotated charge');
  await page.locator('#toast.show #undo').tap();
  await ready(page);await frame(page);
  await page.setViewportSize({width,height});
@@ -662,6 +689,8 @@ async function checkResourceLabels([width,height,theme]){
   const list=page.locator('#quick-resource-list');
   const wide=width>=1000&&width>height;
   if(!wide)await checkChargeTap(page,list,width,height);
+  if(!wide)await checkChargeTap(page,list,width,height,'pending');
+  if(width===320)await checkChargeTap(page,list,width,height,'scroll');
   const groups=list.locator('.resource-group');
   assert.equal(await groups.count(),3);
   if(wide){
