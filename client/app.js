@@ -3213,6 +3213,19 @@ $('#quick-state').addEventListener('focusin', event => {
   const bounds = button.getBoundingClientRect();
   const start = panel.getBoundingClientRect().left + panel.clientLeft;
   const end = start + panel.clientWidth;
+  // Keep the sticky label beside its focused charge. For a wide group
+  // reveal only the nearest slice containing the button and the heading.
+  const group = button.closest('.resource-group');
+  const label = group?.querySelector('.tracker-heading');
+  if (label && getComputedStyle(label).position === 'sticky') {
+   const area = group.getBoundingClientRect();
+   const near = area.left - start, far = area.right - end;
+   // If one rectangle contains the other, only the button can need scrolling.
+   const shift = near * far <= 0 ? 0 : Math.abs(near) < Math.abs(far) ? near : far;
+   const offset = Math.max(bounds.right - end, Math.min(bounds.left - start, shift));
+   if (offset) panel.scrollLeft += Math.round(offset);
+   return;
+  }
   if (bounds.left < start) panel.scrollLeft += bounds.left - start - 4;
   else if (bounds.right > end) panel.scrollLeft += bounds.right - end + 4;
  });

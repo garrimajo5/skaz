@@ -1559,6 +1559,19 @@ body[data-page="play"] .play-layout { display: block; }
   white-space: nowrap;
 }
 #quick-state .quick-resources .tracker-name { font-size: 11px; }
+@media (max-width: 999px), (max-height: 599px), (orientation: portrait) {
+  #quick-state .quick-resources { container-type: inline-size; }
+  #quick-state .quick-resources .tracker-heading {
+    position: sticky;
+    inset-inline-start: 0;
+    inline-size: fit-content;
+    /* Keep the label inside the visible rail, even when the dots scroll. */
+    max-inline-size: 50vw;
+    max-inline-size: calc(100cqi - 8px);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
 #quick-state .quick-resources .tracker-spell {
   display: block;
   margin-block-start: 2px;
