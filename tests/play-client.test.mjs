@@ -997,6 +997,23 @@ test('Quick Access and preparation share the actor band, while only Quick Access
  assert.doesNotMatch(map,/play-resources|play-quick-slot/);
 });
 
+test('hero band distinguishes the inventory shortcut from direct wallet editing',()=>{
+ const presentation=vm.runInNewContext(presentationSource+'\nSkazPlayPresentation',{});
+ const actor={...harness().api.actorView(),gold:7,goldEditable:true};
+ const render=options=>presentation.prepare({actor:{...actor,...options},title:'Hero',content:''});
+ const shortcut=render({walletOpensInventory:true});
+ assert.match(shortcut,/id="workspace-health"[^>]+><small>Хиты <span [^>]+data-ui-icon="edit"/);
+ assert.match(shortcut,/aria-label="Кошелёк: 7 зм\. Перейти к кошельку в инвентаре"[^>]*><small>Кошелёк <span [^>]+data-ui-icon="arrow-right"/);
+ for(const coinEditing of [false,true]){
+  const direct=render({walletOpensInventory:false,coinEditing});
+  assert.ok(direct.includes(coinEditing?'7 зм. Изменить остатки':'7 зм. Изменить золото'));
+  assert.match(direct,/Кошелёк <span [^>]+data-ui-icon="edit"/);
+ }
+ const locked=render({walletOpensInventory:true,goldEditable:false});
+ assert.doesNotMatch(locked,/id="workspace-wallet"|Кошелёк <span/);
+ assert.match(locked,/Кошелёк<\/small>/);
+});
+
 test('hero band groups each saved subclass on a distinct line and escapes its name',()=>{
  const h=harness();
  const sheet={className:'Волшебник',level:3,subclass:'Артиллерист / Школа <Прорицания>'};

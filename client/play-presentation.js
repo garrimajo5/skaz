@@ -20,6 +20,7 @@
  * @property {{totalCopper:number,present:string[]}} [wallet]
  * @property {boolean} [goldEditable]
  * @property {boolean} [coinEditing]
+ * @property {boolean} [walletOpensInventory]
  * @property {boolean} historyAvailable
  * @property {boolean} [isSummon]
  */
@@ -202,7 +203,7 @@ const SkazPlayPresentation = (() => {
           <span class="play-hero-initial" aria-hidden="true">${escape(initial)}</span>
           <div><small class="play-active-hero-label" aria-hidden="true">Активный персонаж</small>${name}<small>${escape(character)}</small>${subclasses?`<small class="play-hero-subclass">${subclasses}</small>`:''}</div>
         </div>
-        <button id="workspace-health" type="button" class="play-hp-summary" aria-haspopup="dialog" aria-label="${escape(hits)}. Изменить хиты"><small>Хиты <span class="ui-inline-icon" data-ui-icon="note" aria-hidden="true"></span></small><strong><span class="play-hp-current" style="--play-hp-number-width:${digits}ch">${escape(view.hp)}</span><span${reserve}> / ${escape(view.maxHp)}</span></strong><progress value="${escape(view.hp)}" max="${escape(view.maxHp)}" aria-hidden="true"></progress>${view.tempHp ? `<small>+${escape(view.tempHp)} временных</small>` : ''}</button>
+        <button id="workspace-health" type="button" class="play-hp-summary" aria-haspopup="dialog" aria-label="${escape(hits)}. Изменить хиты"><small>Хиты <span class="ui-inline-icon" data-ui-icon="edit" aria-hidden="true"></span></small><strong><span class="play-hp-current" style="--play-hp-number-width:${digits}ch">${escape(view.hp)}</span><span${reserve}> / ${escape(view.maxHp)}</span></strong><progress value="${escape(view.hp)}" max="${escape(view.maxHp)}" aria-hidden="true"></progress>${view.tempHp ? `<small>+${escape(view.tempHp)} временных</small>` : ''}</button>
         <div class="play-armor-summary"><small>КД</small><strong>${escape(view.armorClass??'—')}</strong></div>
         <div class="play-effects"><small>Состояния и эффекты</small>
           <div>${effects.join('') || '<span>Без отмеченных эффектов</span>'}</div>
@@ -260,8 +261,11 @@ const SkazPlayPresentation = (() => {
     const types = count === 1 ? 'вид монет' : count < 5 ? 'вида монет' : 'видов монет';
     const balance = `<strong class="play-wallet-balance"><span data-ui-icon="coin" aria-hidden="true"></span>${escape(amount)}</strong>${count?`<small class="play-wallet-types">${count} ${types}</small>`:''}`;
     if (!view.goldEditable) return `<div class="play-gold"><small>Кошелёк</small>${balance}</div>`;
-    const label = view.wallet ? `${amount} в пересчёте, ${count} ${types}. ${view.coinEditing?'Изменить остатки':'Изменить золото'}` : `${amount}. Изменить`;
-    return `<button id="workspace-wallet" type="button" class="play-gold" aria-label="Кошелёк: ${escape(label)}"><small>Кошелёк <span class="ui-inline-icon" data-ui-icon="note" aria-hidden="true"></span></small>${balance}</button>`;
+    const summary = view.wallet ? `${amount} в пересчёте, ${count} ${types}` : amount;
+    const action = view.walletOpensInventory ? 'Перейти к кошельку в инвентаре' :
+      view.coinEditing ? 'Изменить остатки' : 'Изменить золото';
+    const icon = view.walletOpensInventory ? 'arrow-right' : 'edit';
+    return `<button id="workspace-wallet" type="button" class="play-gold" aria-label="Кошелёк: ${escape(summary)}. ${action}" title="${action}"><small>Кошелёк <span class="ui-inline-icon" data-ui-icon="${icon}" aria-hidden="true"></span></small>${balance}</button>`;
   }
 
   /** @param {string} [id] */
