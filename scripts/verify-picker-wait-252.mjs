@@ -40,6 +40,26 @@ try{
  const hint=page.locator('#picker-hint');
  let original;
  const endpoint=origin+'/api/resources/change';
+ // Shrink the visible area only, without selecting a different CSS breakpoint.
+ const keyboard=async height=>{
+  await page.evaluate(value=>{
+   if(value)Object.defineProperty(visualViewport,'height',{configurable:true,value});
+   else delete visualViewport.height;
+   visualViewport.dispatchEvent(new Event('resize'));
+  },height);
+  await frame(page);
+ };
+ const checkVisible=async control=>{
+  const result=await control.evaluate(el=>{
+   const panel=el.closest('.session-menu-panel'),bounds=panel.getBoundingClientRect();
+   const top=bounds.top+panel.clientTop,bottom=Math.min(visualViewport.height,top+panel.clientHeight);
+   const r=el.getBoundingClientRect(),css=getComputedStyle(el);
+   const gap=Math.max(0,parseFloat(css.outlineWidth)+parseFloat(css.outlineOffset));
+   const reachable=[r.left+10,r.right-10].every(x=>[r.top+8,r.bottom-8].every(y=>el.contains(document.elementFromPoint(x,y))));
+   return {id:el.id,top,bottom,y:r.top,end:r.bottom,gap,reachable};
+  });
+  assert.ok(result.reachable&&result.y-result.gap>=result.top-1&&result.end+result.gap<=result.bottom+1,JSON.stringify(result));
+ };
  for(const status of [503,200]){
   const held=Promise.withResolvers();
   await page.route(endpoint,async route=>{
@@ -54,11 +74,11 @@ try{
    }else{await open();await page.locator('#resource-send').click()}
    const command=(await sent).postDataJSON();
    if(status===503)original=command;else assert.deepEqual(command,original);
-   const checkMessage=async (id,pattern)=>{
+   const checkMessage=async (id,pattern,keyOnly=false)=>{
     await open();const button=page.locator('#'+id);
     await button.focus();
     assert.ok(await focused(button));
-    if(id==='campaign-settings')await button.press('Enter');
+    if(keyOnly||id==='campaign-settings')await button.press('Enter');
     else{
      await button.scrollIntoViewIfNeeded();
      const b=await button.boundingBox();await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);
@@ -66,11 +86,7 @@ try{
     await frame(page);
     await hint.waitFor();
     assert.match(await hint.innerText(),pattern);
-    const visible=await hint.evaluate(t=>{
-     const r=t.getBoundingClientRect();
-     return [r.left+10,r.right-10].every(x=>[r.top+8,r.bottom-8].every(y=>t.contains(document.elementFromPoint(x,y))));
-    });
-    assert.ok(visible,'hidden '+id+' '+JSON.stringify(await hint.boundingBox()));
+    await checkVisible(hint);
     assert.ok(await focused(hint));assert.equal(await hint.getAttribute("data-return-id"),id);assert.equal(await button.getAttribute('aria-describedby'),'picker-hint');
    };
    if(status===503){
@@ -81,12 +97,17 @@ try{
      await checkMessage('session-settings',/Дождись подтверждения/);
     }
    }
-   if(status===200)await checkMessage('campaign-settings',/Дождись подтверждения/);
+   await page.setViewportSize({width:320,height:700});
+   await keyboard(192);
+   await checkMessage(status===503?'session-settings':'campaign-settings',/Дождись подтверждения/,true);
+   if(status===503)await page.screenshot({path:join(dir,'keyboard.png')});
    const done=page.waitForResponse(endpoint);
    held.resolve();assert.equal((await done).status(),status);await frame(page);
    const returnId=status===503?'session-settings':'campaign-settings';
    await page.waitForFunction(id=>document.activeElement?.id===id,returnId);
-   if(status===503)await checkMessage('campaign-settings',/Отправить очередь/);
+   await checkVisible(page.locator('#'+returnId));
+   if(status===503)await checkMessage('campaign-settings',/Нет подтверждения.*Отправить очередь/);
+   await keyboard(null);
   }finally{held.resolve()}
  }
  await page.locator('#sync-status[data-state=ready]').waitFor();

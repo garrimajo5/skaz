@@ -2242,7 +2242,15 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   border-color: var(--muted);
   border-color: color-mix(in srgb, var(--muted) 78%, var(--line));
 }
-.session-menu-content :is(#resource-send, #resource-review)[aria-disabled="true"] {
+.session-menu-content #picker-hint {
+  color: inherit;
+  line-height: 1.2;
+}
+.session-menu-content #picker-hint:focus {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+.session-menu-content button[aria-disabled="true"] {
   color: var(--muted);
   border-color: currentColor;
   border-style: dashed;

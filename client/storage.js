@@ -426,7 +426,7 @@ const SkazStorage = (() => {
            previous.rect.bottom>previous.top&&previous.rect.top<previous.bottom){
           previous.panel.scrollTop=0;
         }
-        if(wasVisible)revealMenuFocus();
+        if(wasVisible || returnId)revealMenuFocus();
       }
     }
   }
@@ -1215,28 +1215,28 @@ const SkazStorage = (() => {
 
   function pickerUnavailable() {
     if (demo) return 'Кампании и сессии недоступны в демо.';
-    if (status === 'saving' || resourceSending) return 'Дождись подтверждения изменений и попробуй снова.';
+    if (status === 'saving' || resourceSending) return 'Дождись подтверждения.';
     if (status === 'loading') return 'Дождись загрузки игры и попробуй снова.';
     if (pending) {
-      if (status === 'denied') return 'Нет доступа. Выбери «Скачать черновик», чтобы сохранить копию.';
+      if (status === 'denied') return 'Нет доступа. Выбери «Скачать черновик».';
       const blocker=retryBlocker();
       if (blocker==='person' && pendingCampaignPerson(campaignScope())) {
-        return 'Открой «Кампания» → «Сверить черновик карточки».';
+        return '«Кампания» → «Сверить черновик карточки».';
       }
-      if (canResumeImport() && campaignScope()) return 'Открой «Кампания» → «Перенос кампании» и выбери тот же файл.';
-      if (blocker==='file') return 'Импорт недоступен. «Скачать черновик» сохранит только сведения о запросе.';
-      if (blocker || status==='conflict' || status==='error') return 'Перед загрузкой актуальных данных выбери «Скачать черновик».';
-      return 'Черновик не подтверждён. Выбери «Повторить сохранение».';
+      if (canResumeImport() && campaignScope()) return '«Кампания» → «Перенос кампании». Выбери тот же файл.';
+      if (blocker==='file') return '«Скачать черновик» сохранит только данные запроса.';
+      if (blocker || status==='conflict' || status==='error') return 'Сначала выбери «Скачать черновик».';
+      return 'Черновик ждёт. Выбери «Повторить сохранение».';
     }
     if (status === 'denied') return 'Нет доступа к игре. Проверь вход.';
     if (status === 'resource-conflict') {
       return resourceReviewAvailable()
-        ? 'Данные изменились. Выбери «Сверить очередь» в меню СКАЗ.'
+        ? 'Данные изменились. Выбери «Сверить очередь».'
         : 'Локальная очередь недоступна. Не очищай данные браузера.';
     }
     if (status === 'resource-pending') {
-      if (resourceSendAvailable()) return 'Нет подтверждения. Выбери «Отправить очередь» в меню СКАЗ.';
-      if (resourceReviewAvailable()) return 'Проверь изменения через «Сверить очередь» в меню СКАЗ.';
+      if (resourceSendAvailable()) return 'Нет подтверждения. Выбери «Отправить очередь».';
+      if (resourceReviewAvailable()) return 'Выбери «Сверить очередь».';
     }
     if (status === 'stale') return 'В меню СКАЗ выбери «Обновить игру».';
     if (status === 'error') return 'Не удалось загрузить игру. Выбери «Подключиться» в меню СКАЗ.';
