@@ -618,6 +618,40 @@ async function checkSpellMarkers(page,width){
   await page.screenshot({path:resolve(process.env.SKAZ_QA_SCREENSHOTS,'active-'+width+'.png')});
  }
 }
+async function checkChargeTap(page,list,width,height){
+ const group=list.locator('[data-resource-key="qa-reserve"]');
+ const dot=group.locator('button').last();
+ await dot.evaluate(b=>b.scrollIntoView({block:'center',inline:'end'}));
+ await frame(page);
+ const position=()=>dot.evaluate(b=>{
+  const box=b.getBoundingClientRect(),rail=b.closest('#quick-resource-list');
+  const label=b.closest('.resource-group').querySelector('.tracker-name').getBoundingClientRect();
+  const bounds=rail.getBoundingClientRect();
+  const x=box.left+box.width/2,y=box.top+box.height/2;
+  return {x,y,hit:b.contains(document.elementFromPoint(x,y)),scroll:rail.scrollLeft,
+   visible:label.left>=bounds.left-1&&label.right<=bounds.right+1};
+ });
+ const before=store.read(),start=await position();
+ assert.ok(start.hit&&start.visible,'last charge and label visible '+JSON.stringify(start));
+ // Tap the measured center. Locator auto-scrolling could hide a moving target.
+ const saved=page.waitForResponse(r=>r.url()===change&&r.status()===200);
+ await page.touchscreen.tap(start.x,start.y);
+ await saved;await ready(page);await frame(page);
+ const end=await position();
+ assert.equal(store.read().characterSheet.counters[0].current,9);
+ assert.ok(end.hit&&end.visible&&start.scroll===end.scroll&&Math.abs(start.x-end.x)<1&&Math.abs(start.y-end.y)<1,
+  'charge moved '+JSON.stringify({start,end}));
+ await page.setViewportSize({width:height,height:width});
+ await frame(page);
+ await page.locator('#toast.show #undo').tap();
+ await ready(page);await frame(page);
+ await page.setViewportSize({width,height});
+ await page.reload();await ready(page);
+ assert.equal(await group.locator('button[data-counter-delta="-1"]').count(),10);
+ const restored=store.read();
+ assert.equal(restored.revision,before.revision+2);
+ assert.deepEqual(restored.characterSheet.counters,before.characterSheet.counters);
+}
 async function checkResourceLabels([width,height,theme]){
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  try{
@@ -626,6 +660,7 @@ async function checkResourceLabels([width,height,theme]){
   await page.goto(origin+'/#play');
   await ready(page);
   const list=page.locator('#quick-resource-list');
+  if(width!==1512)await checkChargeTap(page,list,width,height);
   const groups=list.locator('.resource-group');
   assert.equal(await groups.count(),3);
   if(width===1512){
@@ -670,7 +705,7 @@ async function checkResourceLabels([width,height,theme]){
 }
 async function suite(){
  if(labelMode){
-  setSlot(3,4,[{id:'qa-reserve',name:'Дополнительные заряды артефакта',current:7,max:10},
+  setSlot(3,4,[{id:'qa-reserve',name:'Дополнительные заряды артефакта',current:10,max:10},
    {id:'qa-long-name',name:'СверхъестественноеВосстановление',current:2,max:2}]);
   const {revision,state,spellbook}=store.read();
   const {entry}=spellbook.find(s=>s.catalogId==='srd51:2014:spell:alter-self');
