@@ -783,14 +783,25 @@ async function run(browser,profile) {
 mkdirSync(out,{recursive:true});
 const browserOptions=chromiumPath?{executablePath:resolve(chromiumPath)}:{channel:'msedge'};
 const largePhone=process.env.SKAZ_QA_LARGE_PHONE==='1';
-if(largePhone)browserOptions.args=['--blink-settings=minimumFontSize=24'];
+const largeTablet=process.env.SKAZ_QA_LARGE_TABLET==='1';
+if(largePhone&&largeTablet)throw Error('Choose a single large-text profile set');
+if(largePhone||largeTablet)browserOptions.args=['--blink-settings=minimumFontSize=24'];
 if(process.env.SKAZ_QA_NATIVE_SCROLLBARS==='1')browserOptions.ignoreDefaultArgs=['--hide-scrollbars'];
 const browser=await chromium.launch({...browserOptions,headless:true});
 try{
  const results=[];
- const reviewProfiles=largePhone
-  ?['polar','coal','atlas'].map(theme=>({...profiles.find(profile=>profile.width===390),theme,capture:[]}))
-  :profiles;
+ let reviewProfiles=profiles;
+ if(largePhone){
+  reviewProfiles=['polar','coal','atlas'].map(theme=>({...profiles.find(profile=>profile.width===390),theme,capture:[]}));
+ }
+ if(largeTablet){
+  const capture=['play','hero-sticky','people','spells'];
+  reviewProfiles=[
+   {width:720,height:1080,theme:'polar',capture},
+   {width:744,height:1133,theme:'atlas',capture},
+   {width:1133,height:744,theme:'coal',capture}
+  ];
+ }
  for(const profile of reviewProfiles)results.push(await run(browser,profile));
  writeFileSync(join(out,chromiumPath?'chromium.json':'edge.json'),JSON.stringify({browser:browser.version(),results},null,2)+'\n');
 }finally{await browser.close();}
