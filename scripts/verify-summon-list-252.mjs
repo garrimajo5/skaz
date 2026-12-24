@@ -186,10 +186,23 @@ async function checkHealthReturn(){
   const back=await geometry();
   assert.equal(back.focus,'play-actor-next');
   assert.ok(back.top>=back.crest&&back.previous&&back.next,JSON.stringify({width,back}));
-  // Manual scrolling can bring the previous actor under the fixed menu.
-  await page.evaluate(y=>window.scrollBy(0,y-6),back.top);await frame(page);
-  const scrolled=await geometry();
-  assert.ok(scrolled.previous&&scrolled.next,JSON.stringify({width,scrolled}));
+  // Target the centre directly. Locator.tap() could scroll a covered button into view.
+  for(const [selector,expected] of [['#play-actor-prev',ids[0]],['#play-actor-next',ids[1]]]){
+   const arrow=l(selector);
+   await arrow.evaluate(el=>window.scrollBy(0,el.getBoundingClientRect().top-6));await frame(page);
+   const target=await arrow.boundingBox();
+   const menu=await l('#session-menu-trigger').boundingBox();
+   const x=target.x+target.width/2,y=target.y+target.height/2;
+   const details=JSON.stringify({width,height,selector,target,menu});
+   assert.ok(target.width>=44&&target.height>=44,details);
+   if(target.y<menu.y+menu.height&&target.y+target.height>menu.y)assert.ok(target.x>=menu.x+menu.width,details);
+   if(width>height)assert.ok(y>=menu.y&&y<menu.y+menu.height,details);
+   const scrolled=await geometry();
+   assert.ok(scrolled.previous&&scrolled.next,details);
+   await page.touchscreen.tap(x,y);await frame(page);
+   assert.equal(await id(),expected,details);
+  }
+  assert.equal(await l('.play-hp-current').innerText(),'0');
  }
  await tap(manager);assert.equal(await list.count(),4);
  console.log('summon HP after rotation: zero, focus and both arrows OK');
