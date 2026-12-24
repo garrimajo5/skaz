@@ -3,10 +3,15 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
+const mode=process.argv[3];
+if(!process.argv[2]||mode&&mode!=='--lost-reply'||process.argv.length>4)
+ throw Error('Usage: node scripts/verify-slot-art-252.mjs PLAYWRIGHT_PACKAGE_JSON [--lost-reply]');
+const lose=mode==='--lost-reply';
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const origin='http://127.0.0.1:4337';
 const url=origin+'/api/resources/change';
-const fixture=createQuickAccessFixture({chargedItem:true});
+const fixture=createQuickAccessFixture({chargedItem:true,campaignPeople:lose});
+const read=async()=>await (await fetch(origin+'/api/workspace')).json();
 const settle=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 
 async function check(page,route,touch){
@@ -38,6 +43,16 @@ async function check(page,route,touch){
   const before=JSON.stringify(geometry());
   const failures=new Set();
   const sources=images.map(img=>img.currentSrc);
+  // An unchanged img can disappear if a parent briefly fades during sync.
+  const painted=new Set();
+  for(const image of images){
+   for(let node=image;node&&!painted.has(node);node=node.parentElement)painted.add(node);
+  }
+  const appearance=node=>{
+   const style=getComputedStyle(node);
+   return [style.opacity,style.visibility,style.filter].join('|');
+  };
+  const expected=new Map([...painted].map(node=>[node,appearance(node)]));
   document.addEventListener('focusin',event=>{if(event.target!==nodes[0])failures.add('focusin')});
   new MutationObserver(records=>{
    for(const record of records)for(const removed of record.removedNodes){
@@ -48,6 +63,9 @@ async function check(page,route,touch){
   const checkFrame=()=>{
    if(nodes.some(node=>!node.isConnected))failures.add('detached');
    if(images.some((img,i)=>!img.complete||!img.naturalWidth||img.currentSrc!==sources[i]))failures.add('image');
+   for(const [node,initial] of expected){
+    if(appearance(node)!==initial)failures.add('visibility '+(node.id||node.tagName));
+   }
    if(document.activeElement!==nodes[0])failures.add('focus');
    if(JSON.stringify(geometry())!==before)failures.add('geometry');
    requestAnimationFrame(checkFrame);
@@ -57,8 +75,10 @@ async function check(page,route,touch){
   return images.length;
  },{cards,magic});
  assert.ok(count>0);
+ const before=await read();
+ assert.equal(before.state.slots[1],3);
  const commands=[];
- page.on('request',req=>{if(req.url()===url)commands.push(req.method())});
+ page.on('request',req=>{if(req.url()===url)commands.push({method:req.method(),body:req.postDataJSON()})});
  for(const remaining of [2,3]){
   let release,committed;
   const gate=new Promise(resolve=>{release=resolve});
@@ -68,13 +88,17 @@ async function check(page,route,touch){
     const response=await intercepted.fetch({timeout:5000});
     committed(response.status());
     await gate;
-    await intercepted.fulfill({response});
+    if(lose){
+     await response.dispose();
+     await intercepted.abort('failed');
+    }else await intercepted.fulfill({response});
    }catch{
     committed(0);
     await intercepted.abort().catch(()=>{});
    }
   },{times:1});
-  const sent=page.waitForRequest(url),reply=page.waitForResponse(url).catch(()=>null);
+  const sent=page.waitForRequest(url);
+  const received=lose?null:page.waitForResponse(url).catch(()=>null);
   try{
    if(touch)await slot.tap();
    else await slot.press('Enter');
@@ -83,22 +107,42 @@ async function check(page,route,touch){
    await settle(page);
    assert.deepEqual(await page.evaluate(()=>window.artChecks()),[],route+' pending '+remaining);
   }finally{release()}
-  assert.equal((await reply)?.status(),200);
+  const expectedRevision=before.revision+(remaining===2?1:2);
+  if(lose){
+   await page.locator('#sync-status[data-state=problem]').waitFor();
+   await settle(page);
+   assert.deepEqual(await page.evaluate(()=>window.artChecks()),[],route+' lost '+remaining);
+   const savedState=await read();
+   assert.equal(savedState.state.slots[1],remaining);
+   assert.equal(savedState.revision,expectedRevision);
+   const [reply]=await Promise.all([page.waitForResponse(url),page.evaluate(()=>window.dispatchEvent(new Event('online')))]);
+   assert.equal(reply.status(),200);
+  }else assert.equal((await received)?.status(),200);
   await ready();
   await settle(page);
   assert.deepEqual(await page.evaluate(()=>window.artChecks()),[],route+' saved '+remaining);
-  assert.equal((await (await fetch(origin+'/api/workspace')).json()).state.slots[1],remaining);
+  const confirmed=await read();
+  assert.equal(confirmed.state.slots[1],remaining);
+  assert.equal(confirmed.revision,expectedRevision);
  }
- assert.deepEqual(commands,['POST','POST']);
+ const step=lose?2:1;
+ assert.deepEqual(commands.map(c=>c.method),Array(2*step).fill('POST'));
+ if(lose){
+  assert.deepEqual(commands[0],commands[1]);
+  assert.deepEqual(commands[2],commands[3]);
+ }
+ assert.ok(commands[0].body.mutationId&&commands[step].body.mutationId);
+ assert.notEqual(commands[0].body.mutationId,commands[step].body.mutationId);
  return count;
 }
 
 try{
  await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
  for(const font of [0,24]){
-  const browser=await chromium.launch({channel:'msedge',args:font?['--blink-settings=minimumFontSize=24']:[]});
+  const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:lose?['--hide-scrollbars']:[],args:font?['--blink-settings=minimumFontSize=24']:[]});
   try{
-   for(const [width,height,theme] of [[1512,982,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[390,844,'polar'],[320,568,'coal'],[568,320,'atlas']]){
+   const tablets=lose?[[744,1133,'coal'],[1133,744,'atlas']]:[[820,1180,'coal'],[1180,820,'atlas']];
+   for(const [width,height,theme] of [[1512,982,'polar'],...tablets,[390,844,'polar'],[320,568,'coal'],[568,320,'atlas']]){
     for(const route of ['spells','play'])for(const touch of [false,true]){
      const page=await browser.newPage({viewport:{width,height},hasTouch:true});
      try{
