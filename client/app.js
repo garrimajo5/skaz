@@ -2360,7 +2360,7 @@ function readingFocusGroup(target){
  if(target.matches?.('[data-book-empty]'))return target.closest('.panel');
  if(target.id==='campaign-section-heading')return target.closest('#campaign-people-toolbar');
  if(target.dataset?.campaignAction==='reload')return target.closest('#campaign-notice');
- if(target.id==='catalog-sort')return target.closest('.catalog-display-controls');
+ if(target.matches?.(catalogDisplayControls))return target.closest('.catalog-kinds, .catalog-display-controls');
  if(target.id==='campaign-query'||target.matches?.(':is(#personal-quest-search, #personal-spell-search, #inventory-page .inventory-search) :is(input,select), [data-personal-step]'))return target.closest('label');
  if(target.matches?.('#campaign-card-history-entries summary, #personal-quest-results summary'))return target.closest('details[open]');
  if(target.matches?.('#personal-quest-results h3[tabindex]'))return target.closest('.quest-card-heading');
@@ -3459,6 +3459,7 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  if(offset)region.scrollTop+=offset;
 }
 const workspaceNavButtons=':is(.sidebar nav, .bottomnav) button';
+const catalogDisplayControls='#catalog-sort, [data-catalog-kind], [data-catalog-layout]';
 const catalogResultSelector='#catalog-results [data-catalog-entry], #catalog-results [data-catalog-book], #personal-spell-results [data-personal-spell]';
 
 function workspaceControlVisible(target,{fully=false}={}){
@@ -3552,7 +3553,8 @@ function rememberWorkspaceResizeFocus(event,castingEntry=false){
   event.target.closest?.('#inventory-page .inventory-pages button, :is(#personal-quest-results, #personal-spell-results, #proposal-results) .map-pagination button')||
   event.target.closest?.(campaignReadingControls)||event.target.closest?.(questReadingControls)||event.target.closest?.(bookToolbarControls+', [data-book-empty]')||
   event.target.closest?.('.campaign-sections button, #campaign-section-heading, #campaign-people-actions button, #campaign-search :is(input, button), #campaign-people-results button, [data-campaign-action="people-back"], #campaign-content [data-campaign-editor]')||
-  event.target.closest?.('#catalog-retry, #catalog-book-heading, #catalog-sort, #catalog-search input[name=q]')||event.target.closest?.(catalogResultSelector);
+  event.target.closest?.('#catalog-retry, #catalog-book-heading, #catalog-search input[name=q]')||
+  event.target.closest?.(catalogDisplayControls)||event.target.closest?.(catalogResultSelector);
  const target=resourceControl||castChoice||reading||event.target.closest?.(workspaceNavButtons);
  workspaceResizeFocus=target?{
   target, reading:Boolean(reading), resource:Boolean(resourceControl), cast:Boolean(castChoice), current:target.getAttribute('aria-current')==='page',
@@ -3570,7 +3572,7 @@ function restoreWorkspaceResizeFocus(){
  const focus=workspaceResizeFocus;
  if(!focus||focus.route!==routeVersion||focus.context!==SkazStorage.contextKey()||$('#dialog')?.open)return;
  const {target,current,resource}=focus;
- if((window.visualViewport?.scale??1)!==1&&(target.id==='catalog-sort'||target.matches?.(catalogResultSelector)))return;
+ if((window.visualViewport?.scale??1)!==1&&(target.matches?.(catalogDisplayControls)||target.matches?.(catalogResultSelector)))return;
  if(!target.isConnected||(document.activeElement!==target&&document.activeElement!==document.body))return;
  // A compact Campaign button may temporarily stand in for Map or People.
  // Check before the visible-target shortcut: both can now be in the same rail.
