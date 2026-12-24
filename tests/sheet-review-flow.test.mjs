@@ -192,6 +192,58 @@ test('a known spell title does not set its class or location and edits require a
  assert.deepEqual(h.read('confirmation.spells.value.rows[1]'),{rowId:'example-misty-step',name:'Туманный шаг',source:'warlock',location:'known'});
 });
 
+test('editing or hiding the HP maximum invalidates the dependent agreement without changing manual balances',async()=>{
+ const h=await form('cropped-hp');
+ const current=vm.runInContext('fields.find(f=>f.key==="hp.current")',h.context);
+ const max=vm.runInContext('fields.find(f=>f.key==="hp.max")',h.context);
+ const confirmException=()=>{
+  assert.equal(current.agreement.hidden,false);
+  current.agreementBox.checked=true;
+  current.agreementBox.onchange();
+  h.submit();
+  assert.match(h.node('result').textContent,/согласовано с мастером/i);
+ };
+ const checkReset=()=>{
+  assert.equal(h.read('confirmation'),null);
+  assert.equal(h.node('confirmed').checked,false);
+  assert.equal(h.node('result').hidden,true);
+  assert.equal(current.agreementBox.checked,false);
+  assert.equal(current.input.value,'40');
+  assert.equal(h.node('field-hp.temp').value,'0');
+ };
+ h.input('hp.max','33');
+ h.input('hp.current','40');
+ h.input('hp.temp','0');
+ confirmException();
+ // Same warning, different limit. A boolean acknowledgement alone would be stale.
+ h.input('hp.max','35');
+ checkReset();
+ assert.match(current.status.textContent,/Предупреждение.*35/);
+ h.submit();
+ assert.deepEqual(h.read('confirmation.values.map(field=>field.value)'),[35,40,0]);
+ assert.doesNotMatch(h.node('result').textContent,/согласовано с мастером/i);
+
+ h.input('hp.max','33');
+ checkReset();
+ confirmException();
+ h.unknown('hp.max');
+ checkReset();
+ assert.equal(current.agreement.hidden,true);
+ h.submit();
+ assert.deepEqual(h.read('confirmation.values.map(field=>field.value)'),[null,40,0]);
+ max.unknownBox.checked=false;
+ max.unknownBox.onchange();
+ checkReset();
+ assert.equal(max.input.value,'33');
+ assert.equal(current.agreement.hidden,false);
+ assert.match(current.status.textContent,/Предупреждение.*33/);
+ h.input('hp.max','40');
+ checkReset();
+ assert.equal(current.agreement.hidden,true);
+ h.submit();
+ assert.deepEqual(h.read('confirmation.values.map(field=>field.value)'),[40,40,0]);
+});
+
 test('unlabelled cropped values remain unresolved until a manual choice',async()=>{
  const h=await form('cropped-hp');
  for(const id of ['hp.max','hp.current','hp.temp'])assert.equal(h.node('field-'+id).value,'');

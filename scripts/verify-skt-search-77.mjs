@@ -98,4 +98,3 @@ try {
     } finally { await browser.close(); }
   }
 } finally { await fixture.stop(); }
-
