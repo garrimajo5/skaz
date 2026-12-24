@@ -1511,7 +1511,21 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  document.body.dataset.concentrationQuestion=String(Boolean($('.concentration-question')));
  scheduleWorkspaceNotice();
 }
+// Keep the player's keyboard target visible through a resize or late switch.
+function navigationTarget(nav,selected){
+ const focused=document.activeElement;
+ if(nav.contains?.(focused)){
+  const button=focused.closest('button');
+  if(button)return button;
+ }
+ return selected || nav.querySelector('[aria-current="page"]');
+}
+let navigationContext;
 function syncWorkspaceNavigation(){
+ // A confirmed switch can keep the same route. Otherwise respect a manual swipe.
+ const context=SkazStorage.contextKey();
+ const switched=navigationContext!==context;
+ navigationContext=context;
  const peopleShortcut=page==='campaign'&&SkazCampaign.currentSection()==='people'
   ?$('.sidebar nav [data-campaign-people-shortcut]'):null;
  const peopleNav=peopleShortcut?.closest('nav');
@@ -1526,11 +1540,13 @@ function syncWorkspaceNavigation(){
    !button.hidden&&button.dataset.page===target&&!(sidebarPeople&&target==='campaign');
   button.classList.toggle('active',selected);
   const current=selected?'page':'false';
-  if(nav&&button.getAttribute('aria-current')!==current){
-   button.setAttribute('aria-current',current);
-   if(selected&&compact)SkazUI.revealInlineControl(nav,button);
-   else if(selected)revealSidebarControl(nav,button);
-  }
+  if(!nav)return;
+  const changed=button.getAttribute('aria-current')!==current;
+  if(changed)button.setAttribute('aria-current',current);
+  if(!selected||(!changed&&!switched))return;
+  const targetButton=changed?button:navigationTarget(nav,button);
+  if(compact)SkazUI.revealInlineControl(nav,targetButton);
+  else revealSidebarControl(nav,targetButton);
  });
 }
 let displayedWorkspaceEntry=null,seenWorkspaceEntry=null,seenWorkspaceHistoryLength=0;
@@ -3729,15 +3745,12 @@ if(typeof ResizeObserver!=='undefined'){
   if(sidebarNav&&(sidebarNav.clientHeight!==sidebarHeight||sidebarNav.scrollHeight!==sidebarContent)){
    sidebarHeight=sidebarNav.clientHeight;
    sidebarContent=sidebarNav.scrollHeight;
-   const focus=document.activeElement;
-   revealSidebarControl(sidebarNav,sidebarNav.contains(focus)?focus.closest('button'):sidebarNav.querySelector('[aria-current="page"]'));
+   revealSidebarControl(sidebarNav,navigationTarget(sidebarNav));
   }
   if(nav && (nav.clientWidth !== navWidth || nav.scrollWidth !== navScrollWidth)){
    navWidth = nav.clientWidth;
    navScrollWidth = nav.scrollWidth;
-   const focus = document.activeElement;
-   const target = nav.contains(focus) ? focus.closest('button') : nav.querySelector('[aria-current="page"]');
-   SkazUI.revealInlineControl(nav, target);
+   SkazUI.revealInlineControl(nav,navigationTarget(nav));
   }
   const navHeight = nav && getComputedStyle(nav).display !== 'none' ? nav.getBoundingClientRect().height : 0;
   const bottomBarHeight = bar && getComputedStyle(bar).position === 'fixed' ? bar.getBoundingClientRect().height : 0;

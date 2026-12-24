@@ -2,9 +2,10 @@
 .sidebar nav [data-campaign-people-shortcut] { display: none; }
 .workspace-summary { display: none; }
 html:has(body[data-workspace-shell="shared"]) { scrollbar-gutter: stable; }
-/* Chromium 94 supports a stable gutter but discards the whole :has() rule. */
+/* Chromium 94 reports a stable gutter but widens fixed navigation while
+   a shorter loading view replaces a scrolling list. Reserve the track too. */
 @supports not selector(html:has(body)) {
- html { scrollbar-gutter: stable; }
+ html { scrollbar-gutter: stable; overflow-y: scroll; }
 }
 .sidebar nav button .nav-play-label {
   width: auto;
