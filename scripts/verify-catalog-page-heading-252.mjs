@@ -45,7 +45,7 @@ async function check(page,width,height,layout){
    document.activeElement.innerText.includes(range),forward?'21–40':'1–20');
   await frame(page);
   const position=await heading.evaluate(measure);
-  assert.ok(position.visible,JSON.stringify({width,height,layout,forward,position}));
+  assert.ok(position.ring>0&&position.visible,JSON.stringify({width,height,layout,forward,position}));
   assert.equal(await entry.locator('strong').innerText()===first,!forward);
   await page.keyboard.press('Tab');
   await frame(page);
