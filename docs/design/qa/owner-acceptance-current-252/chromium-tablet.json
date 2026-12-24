@@ -1,0 +1,1899 @@
+{
+  "browser": "94.0.4606.0",
+  "results": [
+    {
+      "width": 720,
+      "height": 1080,
+      "theme": "polar",
+      "views": [
+        {
+          "route": "play",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 703,
+            "height": 86.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 86.8,
+            "width": 703,
+            "height": 264
+          },
+          "actor": {
+            "x": 18.72,
+            "y": 99.8,
+            "width": 248.53,
+            "height": 154
+          },
+          "health": {
+            "x": 283.25,
+            "y": 137.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": {
+            "x": 18.72,
+            "y": 536.39,
+            "width": 665.56,
+            "height": 2372.28
+          },
+          "armor": {
+            "x": 383.95,
+            "y": 140.8,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 435.75,
+            "y": 101.8,
+            "width": 248.53,
+            "height": 150
+          },
+          "wallet": {
+            "x": 18.72,
+            "y": 265.8,
+            "width": 122.55,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 1012.2,
+            "width": 703,
+            "height": 67.8
+          },
+          "docWidth": 703,
+          "layoutWidth": 703,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "hero",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 703,
+            "height": 86.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 86.8,
+            "width": 703,
+            "height": 264
+          },
+          "actor": {
+            "x": 18.72,
+            "y": 99.8,
+            "width": 248.53,
+            "height": 154
+          },
+          "health": {
+            "x": 283.25,
+            "y": 137.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 383.95,
+            "y": 140.8,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 435.75,
+            "y": 101.8,
+            "width": 248.53,
+            "height": 150
+          },
+          "wallet": {
+            "x": 18.72,
+            "y": 265.8,
+            "width": 122.55,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 1012.2,
+            "width": 703,
+            "height": 67.8
+          },
+          "docWidth": 703,
+          "layoutWidth": 703,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "spells",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 703,
+            "height": 86.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 86.8,
+            "width": 703,
+            "height": 264
+          },
+          "actor": {
+            "x": 18.72,
+            "y": 99.8,
+            "width": 248.53,
+            "height": 154
+          },
+          "health": {
+            "x": 283.25,
+            "y": 137.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 383.95,
+            "y": 140.8,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 435.75,
+            "y": 101.8,
+            "width": 248.53,
+            "height": 150
+          },
+          "wallet": {
+            "x": 18.72,
+            "y": 265.8,
+            "width": 122.55,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 1012.2,
+            "width": 703,
+            "height": 67.8
+          },
+          "docWidth": 703,
+          "layoutWidth": 703,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "inventory",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 703,
+            "height": 86.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 86.8,
+            "width": 703,
+            "height": 264
+          },
+          "actor": {
+            "x": 18.72,
+            "y": 99.8,
+            "width": 248.53,
+            "height": 154
+          },
+          "health": {
+            "x": 283.25,
+            "y": 137.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 383.95,
+            "y": 140.8,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 435.75,
+            "y": 101.8,
+            "width": 248.53,
+            "height": 150
+          },
+          "wallet": {
+            "x": 18.72,
+            "y": 265.8,
+            "width": 122.55,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 1012.2,
+            "width": 703,
+            "height": 67.8
+          },
+          "docWidth": 703,
+          "layoutWidth": 703,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "quests",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 703,
+            "height": 86.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 86.8,
+            "width": 703,
+            "height": 264
+          },
+          "actor": {
+            "x": 18.72,
+            "y": 99.8,
+            "width": 248.53,
+            "height": 154
+          },
+          "health": {
+            "x": 283.25,
+            "y": 137.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 383.95,
+            "y": 140.8,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 435.75,
+            "y": 101.8,
+            "width": 248.53,
+            "height": 150
+          },
+          "wallet": {
+            "x": 18.72,
+            "y": 265.8,
+            "width": 122.55,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 1012.2,
+            "width": 703,
+            "height": 67.8
+          },
+          "docWidth": 703,
+          "layoutWidth": 703,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "journal",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 703,
+            "height": 86.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 86.8,
+            "width": 703,
+            "height": 264
+          },
+          "actor": {
+            "x": 18.72,
+            "y": 99.8,
+            "width": 248.53,
+            "height": 154
+          },
+          "health": {
+            "x": 283.25,
+            "y": 137.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 383.95,
+            "y": 140.8,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 435.75,
+            "y": 101.8,
+            "width": 248.53,
+            "height": 150
+          },
+          "wallet": {
+            "x": 18.72,
+            "y": 265.8,
+            "width": 122.55,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 1012.2,
+            "width": 703,
+            "height": 67.8
+          },
+          "docWidth": 703,
+          "layoutWidth": 703,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "people",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 703,
+            "height": 86.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 86.8,
+            "width": 703,
+            "height": 264
+          },
+          "actor": {
+            "x": 18.72,
+            "y": 99.8,
+            "width": 248.53,
+            "height": 154
+          },
+          "health": {
+            "x": 283.25,
+            "y": 137.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 383.95,
+            "y": 140.8,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 435.75,
+            "y": 101.8,
+            "width": 248.53,
+            "height": 150
+          },
+          "wallet": {
+            "x": 18.72,
+            "y": 265.8,
+            "width": 122.55,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 1012.2,
+            "width": 703,
+            "height": 67.8
+          },
+          "docWidth": 703,
+          "layoutWidth": 703,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "library",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 703,
+            "height": 86.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 86.8,
+            "width": 703,
+            "height": 264
+          },
+          "actor": {
+            "x": 18.72,
+            "y": 99.8,
+            "width": 248.53,
+            "height": 154
+          },
+          "health": {
+            "x": 283.25,
+            "y": 137.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 383.95,
+            "y": 140.8,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 435.75,
+            "y": 101.8,
+            "width": 248.53,
+            "height": 150
+          },
+          "wallet": {
+            "x": 18.72,
+            "y": 265.8,
+            "width": 122.55,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 1012.2,
+            "width": 703,
+            "height": 67.8
+          },
+          "docWidth": 703,
+          "layoutWidth": 703,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "campaign",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 703,
+            "height": 86.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 86.8,
+            "width": 703,
+            "height": 264
+          },
+          "actor": {
+            "x": 18.72,
+            "y": 99.8,
+            "width": 248.53,
+            "height": 154
+          },
+          "health": {
+            "x": 283.25,
+            "y": 137.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 383.95,
+            "y": 140.8,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 435.75,
+            "y": 101.8,
+            "width": 248.53,
+            "height": 150
+          },
+          "wallet": {
+            "x": 18.72,
+            "y": 265.8,
+            "width": 122.55,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 1012.2,
+            "width": 703,
+            "height": 67.8
+          },
+          "docWidth": 703,
+          "layoutWidth": 703,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
+        }
+      ],
+      "characterToolbar": {
+        "sections": 9,
+        "checkedHeadings": [
+          "Характеристики",
+          "Мировоззрение",
+          "Внешность",
+          "Союзники и организации",
+          "Цели",
+          "Идеалы",
+          "Привязанности",
+          "Слабости",
+          "Предыстория"
+        ],
+        "levelReturnRestored": true,
+        "statsFocusRestored": true,
+        "visibleAtEnd": true,
+        "visibleOnTab": true,
+        "headingFocused": true,
+        "editorFocusRestored": true
+      },
+      "round": 1,
+      "contextUnchanged": true
+    },
+    {
+      "width": 744,
+      "height": 1133,
+      "theme": "atlas",
+      "views": [
+        {
+          "route": "play",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 727,
+            "height": 86.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 86.8,
+            "width": 727,
+            "height": 228
+          },
+          "actor": {
+            "x": 19.34,
+            "y": 99.8,
+            "width": 259.91,
+            "height": 118
+          },
+          "health": {
+            "x": 295.25,
+            "y": 119.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": {
+            "x": 19.34,
+            "y": 500.39,
+            "width": 688.31,
+            "height": 2372.28
+          },
+          "armor": {
+            "x": 395.95,
+            "y": 122.8,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 447.75,
+            "y": 101.8,
+            "width": 259.91,
+            "height": 114
+          },
+          "wallet": {
+            "x": 19.34,
+            "y": 229.8,
+            "width": 122.55,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 1065.2,
+            "width": 727,
+            "height": 67.8
+          },
+          "docWidth": 727,
+          "layoutWidth": 727,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "hero",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 727,
+            "height": 86.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 86.8,
+            "width": 727,
+            "height": 228
+          },
+          "actor": {
+            "x": 19.34,
+            "y": 99.8,
+            "width": 259.91,
+            "height": 118
+          },
+          "health": {
+            "x": 295.25,
+            "y": 119.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 395.95,
+            "y": 122.8,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 447.75,
+            "y": 101.8,
+            "width": 259.91,
+            "height": 114
+          },
+          "wallet": {
+            "x": 19.34,
+            "y": 229.8,
+            "width": 122.55,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 1065.2,
+            "width": 727,
+            "height": 67.8
+          },
+          "docWidth": 727,
+          "layoutWidth": 727,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "spells",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 727,
+            "height": 86.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 86.8,
+            "width": 727,
+            "height": 228
+          },
+          "actor": {
+            "x": 19.34,
+            "y": 99.8,
+            "width": 259.91,
+            "height": 118
+          },
+          "health": {
+            "x": 295.25,
+            "y": 119.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 395.95,
+            "y": 122.8,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 447.75,
+            "y": 101.8,
+            "width": 259.91,
+            "height": 114
+          },
+          "wallet": {
+            "x": 19.34,
+            "y": 229.8,
+            "width": 122.55,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 1065.2,
+            "width": 727,
+            "height": 67.8
+          },
+          "docWidth": 727,
+          "layoutWidth": 727,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "inventory",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 727,
+            "height": 86.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 86.8,
+            "width": 727,
+            "height": 228
+          },
+          "actor": {
+            "x": 19.34,
+            "y": 99.8,
+            "width": 259.91,
+            "height": 118
+          },
+          "health": {
+            "x": 295.25,
+            "y": 119.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 395.95,
+            "y": 122.8,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 447.75,
+            "y": 101.8,
+            "width": 259.91,
+            "height": 114
+          },
+          "wallet": {
+            "x": 19.34,
+            "y": 229.8,
+            "width": 122.55,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 1065.2,
+            "width": 727,
+            "height": 67.8
+          },
+          "docWidth": 727,
+          "layoutWidth": 727,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "quests",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 727,
+            "height": 86.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 86.8,
+            "width": 727,
+            "height": 228
+          },
+          "actor": {
+            "x": 19.34,
+            "y": 99.8,
+            "width": 259.91,
+            "height": 118
+          },
+          "health": {
+            "x": 295.25,
+            "y": 119.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 395.95,
+            "y": 122.8,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 447.75,
+            "y": 101.8,
+            "width": 259.91,
+            "height": 114
+          },
+          "wallet": {
+            "x": 19.34,
+            "y": 229.8,
+            "width": 122.55,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 1065.2,
+            "width": 727,
+            "height": 67.8
+          },
+          "docWidth": 727,
+          "layoutWidth": 727,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "journal",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 727,
+            "height": 86.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 86.8,
+            "width": 727,
+            "height": 228
+          },
+          "actor": {
+            "x": 19.34,
+            "y": 99.8,
+            "width": 259.91,
+            "height": 118
+          },
+          "health": {
+            "x": 295.25,
+            "y": 119.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 395.95,
+            "y": 122.8,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 447.75,
+            "y": 101.8,
+            "width": 259.91,
+            "height": 114
+          },
+          "wallet": {
+            "x": 19.34,
+            "y": 229.8,
+            "width": 122.55,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 1065.2,
+            "width": 727,
+            "height": 67.8
+          },
+          "docWidth": 727,
+          "layoutWidth": 727,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "people",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 727,
+            "height": 86.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 86.8,
+            "width": 727,
+            "height": 228
+          },
+          "actor": {
+            "x": 19.34,
+            "y": 99.8,
+            "width": 259.91,
+            "height": 118
+          },
+          "health": {
+            "x": 295.25,
+            "y": 119.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 395.95,
+            "y": 122.8,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 447.75,
+            "y": 101.8,
+            "width": 259.91,
+            "height": 114
+          },
+          "wallet": {
+            "x": 19.34,
+            "y": 229.8,
+            "width": 122.55,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 1065.2,
+            "width": 727,
+            "height": 67.8
+          },
+          "docWidth": 727,
+          "layoutWidth": 727,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "library",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 727,
+            "height": 86.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 86.8,
+            "width": 727,
+            "height": 228
+          },
+          "actor": {
+            "x": 19.34,
+            "y": 99.8,
+            "width": 259.91,
+            "height": 118
+          },
+          "health": {
+            "x": 295.25,
+            "y": 119.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 395.95,
+            "y": 122.8,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 447.75,
+            "y": 101.8,
+            "width": 259.91,
+            "height": 114
+          },
+          "wallet": {
+            "x": 19.34,
+            "y": 229.8,
+            "width": 122.55,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 1065.2,
+            "width": 727,
+            "height": 67.8
+          },
+          "docWidth": 727,
+          "layoutWidth": 727,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "campaign",
+          "sidebar": null,
+          "heading": {
+            "x": 0,
+            "y": 0,
+            "width": 727,
+            "height": 86.8
+          },
+          "strip": {
+            "x": 0,
+            "y": 86.8,
+            "width": 727,
+            "height": 228
+          },
+          "actor": {
+            "x": 19.34,
+            "y": 99.8,
+            "width": 259.91,
+            "height": 118
+          },
+          "health": {
+            "x": 295.25,
+            "y": 119.3,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 395.95,
+            "y": 122.8,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 447.75,
+            "y": 101.8,
+            "width": 259.91,
+            "height": 114
+          },
+          "wallet": {
+            "x": 19.34,
+            "y": 229.8,
+            "width": 122.55,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": {
+            "x": 0,
+            "y": 1065.2,
+            "width": 727,
+            "height": 67.8
+          },
+          "docWidth": 727,
+          "layoutWidth": 727,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
+        }
+      ],
+      "characterToolbar": {
+        "sections": 9,
+        "checkedHeadings": [
+          "Характеристики",
+          "Мировоззрение",
+          "Внешность",
+          "Союзники и организации",
+          "Цели",
+          "Идеалы",
+          "Привязанности",
+          "Слабости",
+          "Предыстория"
+        ],
+        "levelReturnRestored": true,
+        "statsFocusRestored": true,
+        "visibleAtEnd": true,
+        "visibleOnTab": true,
+        "headingFocused": true,
+        "editorFocusRestored": true
+      },
+      "round": 1,
+      "contextUnchanged": true
+    },
+    {
+      "width": 1133,
+      "height": 744,
+      "theme": "coal",
+      "views": [
+        {
+          "route": "play",
+          "sidebar": {
+            "x": 0,
+            "y": 0,
+            "width": 261.39,
+            "height": 554
+          },
+          "heading": {
+            "x": 261.39,
+            "y": 0,
+            "width": 854.61,
+            "height": 98.78
+          },
+          "strip": {
+            "x": 261.39,
+            "y": 98.78,
+            "width": 854.61,
+            "height": 176
+          },
+          "actor": {
+            "x": 290.84,
+            "y": 127.78,
+            "width": 219.44,
+            "height": 118
+          },
+          "health": {
+            "x": 530.28,
+            "y": 147.28,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": {
+            "x": 290.84,
+            "y": 298.78,
+            "width": 473.13,
+            "height": 3296.13
+          },
+          "armor": {
+            "x": 634.98,
+            "y": 150.78,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 690.78,
+            "y": 111.78,
+            "width": 253.2,
+            "height": 150
+          },
+          "wallet": {
+            "x": 947.98,
+            "y": 150.78,
+            "width": 138.56,
+            "height": 72
+          },
+          "resources": {
+            "x": 791.97,
+            "y": 797.91,
+            "width": 294.58,
+            "height": 875.34
+          },
+          "economy": {
+            "x": 791.97,
+            "y": 298.78,
+            "width": 294.58,
+            "height": 485.13
+          },
+          "dock": null,
+          "docWidth": 1116,
+          "layoutWidth": 1116,
+          "menu": {
+            "initial": {
+              "x": 13.59,
+              "y": 12,
+              "width": 233.2,
+              "height": 79
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "hero",
+          "sidebar": {
+            "x": 0,
+            "y": 0,
+            "width": 261.39,
+            "height": 554
+          },
+          "heading": {
+            "x": 261.39,
+            "y": 0,
+            "width": 854.61,
+            "height": 98.78
+          },
+          "strip": {
+            "x": 261.39,
+            "y": 98.78,
+            "width": 854.61,
+            "height": 176
+          },
+          "actor": {
+            "x": 290.84,
+            "y": 127.78,
+            "width": 219.44,
+            "height": 118
+          },
+          "health": {
+            "x": 530.28,
+            "y": 147.28,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 634.98,
+            "y": 150.78,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 690.78,
+            "y": 111.78,
+            "width": 253.2,
+            "height": 150
+          },
+          "wallet": {
+            "x": 947.98,
+            "y": 150.78,
+            "width": 138.56,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": null,
+          "docWidth": 1116,
+          "layoutWidth": 1116,
+          "menu": {
+            "initial": {
+              "x": 13.59,
+              "y": 12,
+              "width": 233.2,
+              "height": 79
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "spells",
+          "sidebar": {
+            "x": 0,
+            "y": 0,
+            "width": 261.39,
+            "height": 554
+          },
+          "heading": {
+            "x": 261.39,
+            "y": 0,
+            "width": 854.61,
+            "height": 98.78
+          },
+          "strip": {
+            "x": 261.39,
+            "y": 98.78,
+            "width": 854.61,
+            "height": 176
+          },
+          "actor": {
+            "x": 290.84,
+            "y": 127.78,
+            "width": 219.44,
+            "height": 118
+          },
+          "health": {
+            "x": 530.28,
+            "y": 147.28,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 634.98,
+            "y": 150.78,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 690.78,
+            "y": 111.78,
+            "width": 253.2,
+            "height": 150
+          },
+          "wallet": {
+            "x": 947.98,
+            "y": 150.78,
+            "width": 138.56,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": null,
+          "docWidth": 1116,
+          "layoutWidth": 1116,
+          "menu": {
+            "initial": {
+              "x": 13.59,
+              "y": 12,
+              "width": 233.2,
+              "height": 79
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "inventory",
+          "sidebar": {
+            "x": 0,
+            "y": 0,
+            "width": 261.39,
+            "height": 554
+          },
+          "heading": {
+            "x": 261.39,
+            "y": 0,
+            "width": 854.61,
+            "height": 98.78
+          },
+          "strip": {
+            "x": 261.39,
+            "y": 98.78,
+            "width": 854.61,
+            "height": 176
+          },
+          "actor": {
+            "x": 290.84,
+            "y": 127.78,
+            "width": 219.44,
+            "height": 118
+          },
+          "health": {
+            "x": 530.28,
+            "y": 147.28,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 634.98,
+            "y": 150.78,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 690.78,
+            "y": 111.78,
+            "width": 253.2,
+            "height": 150
+          },
+          "wallet": {
+            "x": 947.98,
+            "y": 150.78,
+            "width": 138.56,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": null,
+          "docWidth": 1116,
+          "layoutWidth": 1116,
+          "menu": {
+            "initial": {
+              "x": 13.59,
+              "y": 12,
+              "width": 233.2,
+              "height": 79
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "quests",
+          "sidebar": {
+            "x": 0,
+            "y": 0,
+            "width": 261.39,
+            "height": 554
+          },
+          "heading": {
+            "x": 261.39,
+            "y": 0,
+            "width": 854.61,
+            "height": 98.78
+          },
+          "strip": {
+            "x": 261.39,
+            "y": 98.78,
+            "width": 854.61,
+            "height": 176
+          },
+          "actor": {
+            "x": 290.84,
+            "y": 127.78,
+            "width": 219.44,
+            "height": 118
+          },
+          "health": {
+            "x": 530.28,
+            "y": 147.28,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 634.98,
+            "y": 150.78,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 690.78,
+            "y": 111.78,
+            "width": 253.2,
+            "height": 150
+          },
+          "wallet": {
+            "x": 947.98,
+            "y": 150.78,
+            "width": 138.56,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": null,
+          "docWidth": 1116,
+          "layoutWidth": 1116,
+          "menu": {
+            "initial": {
+              "x": 13.59,
+              "y": 12,
+              "width": 233.2,
+              "height": 79
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "journal",
+          "sidebar": {
+            "x": 0,
+            "y": 0,
+            "width": 261.39,
+            "height": 554
+          },
+          "heading": {
+            "x": 261.39,
+            "y": 0,
+            "width": 854.61,
+            "height": 98.78
+          },
+          "strip": {
+            "x": 261.39,
+            "y": 98.78,
+            "width": 854.61,
+            "height": 176
+          },
+          "actor": {
+            "x": 290.84,
+            "y": 127.78,
+            "width": 219.44,
+            "height": 118
+          },
+          "health": {
+            "x": 530.28,
+            "y": 147.28,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 634.98,
+            "y": 150.78,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 690.78,
+            "y": 111.78,
+            "width": 253.2,
+            "height": 150
+          },
+          "wallet": {
+            "x": 947.98,
+            "y": 150.78,
+            "width": 138.56,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": null,
+          "docWidth": 1116,
+          "layoutWidth": 1116,
+          "menu": {
+            "initial": {
+              "x": 13.59,
+              "y": 12,
+              "width": 233.2,
+              "height": 79
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "people",
+          "sidebar": {
+            "x": 0,
+            "y": 0,
+            "width": 261.39,
+            "height": 554
+          },
+          "heading": {
+            "x": 261.39,
+            "y": 0,
+            "width": 854.61,
+            "height": 98.78
+          },
+          "strip": {
+            "x": 261.39,
+            "y": 98.78,
+            "width": 854.61,
+            "height": 176
+          },
+          "actor": {
+            "x": 290.84,
+            "y": 127.78,
+            "width": 219.44,
+            "height": 118
+          },
+          "health": {
+            "x": 530.28,
+            "y": 147.28,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 634.98,
+            "y": 150.78,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 690.78,
+            "y": 111.78,
+            "width": 253.2,
+            "height": 150
+          },
+          "wallet": {
+            "x": 947.98,
+            "y": 150.78,
+            "width": 138.56,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": null,
+          "docWidth": 1116,
+          "layoutWidth": 1116,
+          "menu": {
+            "initial": {
+              "x": 13.59,
+              "y": 12,
+              "width": 233.2,
+              "height": 79
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "library",
+          "sidebar": {
+            "x": 0,
+            "y": 0,
+            "width": 261.39,
+            "height": 554
+          },
+          "heading": {
+            "x": 261.39,
+            "y": 0,
+            "width": 854.61,
+            "height": 98.78
+          },
+          "strip": {
+            "x": 261.39,
+            "y": 98.78,
+            "width": 854.61,
+            "height": 176
+          },
+          "actor": {
+            "x": 290.84,
+            "y": 127.78,
+            "width": 219.44,
+            "height": 118
+          },
+          "health": {
+            "x": 530.28,
+            "y": 147.28,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 634.98,
+            "y": 150.78,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 690.78,
+            "y": 111.78,
+            "width": 253.2,
+            "height": 150
+          },
+          "wallet": {
+            "x": 947.98,
+            "y": 150.78,
+            "width": 138.56,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": null,
+          "docWidth": 1116,
+          "layoutWidth": 1116,
+          "menu": {
+            "initial": {
+              "x": 13.59,
+              "y": 12,
+              "width": 233.2,
+              "height": 79
+            },
+            "count": 5
+          }
+        },
+        {
+          "route": "campaign",
+          "sidebar": {
+            "x": 0,
+            "y": 0,
+            "width": 261.39,
+            "height": 554
+          },
+          "heading": {
+            "x": 261.39,
+            "y": 0,
+            "width": 854.61,
+            "height": 98.78
+          },
+          "strip": {
+            "x": 261.39,
+            "y": 98.78,
+            "width": 854.61,
+            "height": 176
+          },
+          "actor": {
+            "x": 290.84,
+            "y": 127.78,
+            "width": 219.44,
+            "height": 118
+          },
+          "health": {
+            "x": 530.28,
+            "y": 147.28,
+            "width": 84.7,
+            "height": 79
+          },
+          "actions": null,
+          "armor": {
+            "x": 634.98,
+            "y": 150.78,
+            "width": 35.8,
+            "height": 72
+          },
+          "effects": {
+            "x": 690.78,
+            "y": 111.78,
+            "width": 253.2,
+            "height": 150
+          },
+          "wallet": {
+            "x": 947.98,
+            "y": 150.78,
+            "width": 138.56,
+            "height": 72
+          },
+          "resources": null,
+          "economy": null,
+          "dock": null,
+          "docWidth": 1116,
+          "layoutWidth": 1116,
+          "menu": {
+            "initial": {
+              "x": 13.59,
+              "y": 12,
+              "width": 233.2,
+              "height": 79
+            },
+            "count": 5
+          }
+        }
+      ],
+      "characterToolbar": {
+        "sections": 9,
+        "checkedHeadings": [
+          "Характеристики",
+          "Мировоззрение",
+          "Внешность",
+          "Союзники и организации",
+          "Цели",
+          "Идеалы",
+          "Привязанности",
+          "Слабости",
+          "Предыстория"
+        ],
+        "levelReturnRestored": true,
+        "statsFocusRestored": true,
+        "visibleAtEnd": true,
+        "visibleOnTab": true,
+        "headingFocused": true,
+        "editorFocusRestored": true
+      },
+      "round": 1,
+      "contextUnchanged": true
+    }
+  ]
+}

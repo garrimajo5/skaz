@@ -1,6 +1,6 @@
 # Текущие экраны для приёмки #252
 
-Эталон широкого экрана — [Figma 288:3](https://www.figma.com/design/hskYV8FnfqELPW99dVMHXw/Skaz?node-id=288-3), 1512×982. В качестве измерений макета использованы [уточнённая граница навигации](figma-288-wide-nav-252.md), [положение правой колонки](figma-288-quick-access-252.md) и сохранённый кадр. Все кадры СКАЗ здесь сняты на вымышленном герое. Кадры сняты в Edge 159.0.4402.72 после выравнивания кнопок меню от 23.12.2026. [До правки на 16ba276c](owner-acceptance-current-252/1512-before.png) и [после](owner-acceptance-current-252/1512-play.png). При обычном размере текста на 1512×982 оба края подсветки совпадают с карточкой сессии. При увеличении шрифта оставляем кнопкам место для длинной подписи и четырёхзначного счётчика. [Прежние кадры и замеры](https://github.com/garrimajo5/skaz/tree/99e0b4ca/docs/design/qa/owner-acceptance-current-252) сохранены. Исходное расхождение подписи возврата описано ниже.
+Эталон широкого экрана — [Figma 288:3](https://www.figma.com/design/hskYV8FnfqELPW99dVMHXw/Skaz?node-id=288-3), 1512×982. В качестве измерений макета использованы [уточнённая граница навигации](figma-288-wide-nav-252.md), [положение правой колонки](figma-288-quick-access-252.md) и сохранённый кадр. Все кадры СКАЗ здесь сняты на вымышленном герое. Основная таблица и замеры обновлены 24.12.2026 на выпуске [e15ab716](https://github.com/garrimajo5/skaz/commit/e15ab7160b716243bd8adaa7dabe157cfe4b700e) в Edge 159.0.4402.78. [Предыдущий комплект](https://github.com/garrimajo5/skaz/tree/8afc2da2549da4cdfcc15ac88ea75b9558c79bc0/docs/design/qa/owner-acceptance-current-252) остаётся в Git. [До правки на 16ba276c](owner-acceptance-current-252/1512-before.png) и [после](owner-acceptance-current-252/1512-play.png). При обычном размере текста на 1512×982 оба края подсветки совпадают с карточкой сессии. При увеличении шрифта оставляем кнопкам место для длинной подписи и четырёхзначного счётчика. [Прежние кадры и замеры](https://github.com/garrimajo5/skaz/tree/99e0b4ca/docs/design/qa/owner-acceptance-current-252) сохранены. Исходное расхождение подписи возврата описано ниже.
 
 | Широкая компоновка, CSS px | Figma | СКАЗ |
 | --- | ---: | ---: |
@@ -21,8 +21,20 @@
 | 1512×982, Полярис, другие разделы | [Магия](owner-acceptance-current-252/1512-spells.png) · [Задания](owner-acceptance-current-252/1512-quests.png) · [Журнал](owner-acceptance-current-252/1512-journal.png) · [Персонажи](owner-acceptance-current-252/1512-people.png) |
 | 1512×982, Полярис, вход из справочника | [Кампания и кнопка «Назад»](owner-acceptance-current-252/1512-campaign.png) |
 | 1180×820, Уголь | [Бой и правая колонка](owner-acceptance-current-252/1180-play.png) |
-| 820×1180, Атлас | [Отдельная вкладка «Магия»](owner-acceptance-current-252/820-spells.png) |
+| 820×1180, Атлас | [Быстрый доступ](owner-acceptance-current-252/820-play.png) · [Отдельная вкладка «Магия»](owner-acceptance-current-252/820-spells.png) |
 | 390×844, Полярис | [Быстрый доступ](owner-acceptance-current-252/390-play.png) · [Хиты из общей полосы](owner-acceptance-current-252/390-health.png) |
+
+Меню СКАЗ на вкладке [«Магия» при 1512 px](owner-acceptance-current-252/1512-spells-menu.png) и в [«Быстром доступе» при 820 px](owner-acceptance-current-252/820-play-menu.png).
+
+Закреплённая панель «Персонажа» при переходе к предыстории — [1512](owner-acceptance-current-252/1512-hero-sticky.png), [1180](owner-acceptance-current-252/1180-hero-sticky.png), [820](owner-acceptance-current-252/820-hero-sticky.png), [390](owner-acceptance-current-252/390-hero-sticky.png). На телефоне лента разделов прокручивается горизонтально.
+
+### Крупный текст на планшете
+
+Минимум шрифта 24 px, системные полосы прокрутки. Девять разделов на каждом из трёх размеров, [Edge](owner-acceptance-current-252/edge-tablet.json) и [Chromium 94 Win64](owner-acceptance-current-252/chromium-tablet.json). Это размеры окна в CSS-пикселях. Физическая проверка на Xiaomi Pad 6 остаётся открытой.
+
+- [720 × 1080, Полярис](owner-acceptance-current-252/720-people.png). Из «Кампании» видна кнопка «Добавить персонажа» над нижним меню.
+- [744 × 1133, Атлас](owner-acceptance-current-252/744-play.png). В нижнем меню видны восемь кнопок, у ресурсов своя прокрутка. В [«Магии»](owner-acceptance-current-252/744-spells.png) выбрана отдельная вкладка.
+- [1133 × 744, Уголь](owner-acceptance-current-252/1133-play.png). Навигация переходит в боковую колонку. [Персонажи](owner-acceptance-current-252/1133-people.png) открываются в «Кампании».
 
 На трёх темах при обычном и крупном шрифтах проверены 450 выборов раздела и 528 изменений размера окна с клавиатурным фокусом. В 240 проверках с отложенным появлением счётчика журнала (1, 12, 100, 1000 предложений) элементы меню сохранили свои позиции. Для повтора используй `node scripts/verify-navigation-labels-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON` и `node scripts/verify-journal-badge-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON`.
 
@@ -34,7 +46,7 @@
 
 В Edge проверены 36 сочетаний размера и раздела, затем те же 36 [с системными полосами прокрутки](owner-acceptance-current-252/edge-native.json). У каждого маршрута одна видимая текущая вкладка. Проверено попадание в центр её значка. После поворотов проверены положение и ширина меню, полосы, кнопки хитов, действий и экономики хода. На 390×844 дополнительно пройдены девять маршрутов в каждой теме [с текстом от 24 px и системными полосами прокрутки](owner-acceptance-current-252/edge-large.json). Правая панель на 1512×982 совпадает с Figma по ширине, начало отличается менее чем на 2 CSS px. При системной прокрутке из 1512 px доступны 1497. Для пропорциональных элементов сравнение учитывает доступную ширину. Меню занимает 207,92 px, начало действий находится на x=261,81, правая колонка начинается на x=1103,11 и сохраняет ширину 340 px.
 
-В Chromium 94 Win64 проверены [36 обычных](owner-acceptance-current-252/chromium.json) и [27 увеличенных](owner-acceptance-current-252/chromium-large.json) вариантов. Колонка экономики хода начинается в (1100,58, 219,30), примерно на 4 px выше эталона. Прогоны крупного шрифта на телефоне относятся к той же мобильной вёрстке до изменения широкого меню. Физическая проверка остаётся отдельной.
+В Chromium 94 Win64 проверены [36 обычных](owner-acceptance-current-252/chromium.json) и [36 с системной прокруткой](owner-acceptance-current-252/chromium-native.json), а также [27 с увеличенным шрифтом на телефоне](owner-acceptance-current-252/chromium-large.json). Колонка экономики хода начинается в (1100,58, 219,30), примерно на 4 px выше эталона. Физическая проверка остаётся отдельной.
 
 ## Контраст и доступ к книге · f69038bf
 
@@ -81,6 +93,7 @@ node scripts/verify-catalog-book-recovery-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JS
 node scripts/review-owner-acceptance-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR
 SKAZ_QA_NATIVE_SCROLLBARS=1 node scripts/review-owner-acceptance-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON NATIVE_REPORT_DIR
 SKAZ_QA_LARGE_PHONE=1 SKAZ_QA_NATIVE_SCROLLBARS=1 node scripts/review-owner-acceptance-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON LARGE_REPORT_DIR
+SKAZ_QA_LARGE_TABLET=1 SKAZ_QA_NATIVE_SCROLLBARS=1 node scripts/review-owner-acceptance-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON TABLET_REPORT_DIR
 ~~~
 
 **Рефлексия QA.** Сверять геометрию общих панелей после перехода, а у кнопки возврата проверять одновременно название, фактическое направление, фокус и раунд. Это обнаружило неверную подпись даже при корректно сохранившемся контексте.

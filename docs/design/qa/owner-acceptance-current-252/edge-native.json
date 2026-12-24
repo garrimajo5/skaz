@@ -1,5 +1,5 @@
 {
-  "browser": "159.0.4402.72",
+  "browser": "159.0.4402.78",
   "results": [
     {
       "width": 1512,
@@ -76,7 +76,16 @@
           },
           "dock": null,
           "docWidth": 1497,
-          "layoutWidth": 1497
+          "layoutWidth": 1497,
+          "menu": {
+            "initial": {
+              "x": 17.95,
+              "y": 32,
+              "width": 171.02,
+              "height": 79
+            },
+            "count": 5
+          }
         },
         {
           "route": "hero",
@@ -133,7 +142,16 @@
           "economy": null,
           "dock": null,
           "docWidth": 1497,
-          "layoutWidth": 1497
+          "layoutWidth": 1497,
+          "menu": {
+            "initial": {
+              "x": 17.95,
+              "y": 32,
+              "width": 171.02,
+              "height": 79
+            },
+            "count": 5
+          }
         },
         {
           "route": "spells",
@@ -190,7 +208,16 @@
           "economy": null,
           "dock": null,
           "docWidth": 1497,
-          "layoutWidth": 1497
+          "layoutWidth": 1497,
+          "menu": {
+            "initial": {
+              "x": 17.95,
+              "y": 32,
+              "width": 171.02,
+              "height": 79
+            },
+            "count": 5
+          }
         },
         {
           "route": "inventory",
@@ -247,7 +274,16 @@
           "economy": null,
           "dock": null,
           "docWidth": 1497,
-          "layoutWidth": 1497
+          "layoutWidth": 1497,
+          "menu": {
+            "initial": {
+              "x": 17.95,
+              "y": 32,
+              "width": 171.02,
+              "height": 79
+            },
+            "count": 5
+          }
         },
         {
           "route": "quests",
@@ -304,7 +340,16 @@
           "economy": null,
           "dock": null,
           "docWidth": 1497,
-          "layoutWidth": 1497
+          "layoutWidth": 1497,
+          "menu": {
+            "initial": {
+              "x": 17.95,
+              "y": 32,
+              "width": 171.02,
+              "height": 79
+            },
+            "count": 5
+          }
         },
         {
           "route": "journal",
@@ -361,7 +406,16 @@
           "economy": null,
           "dock": null,
           "docWidth": 1497,
-          "layoutWidth": 1497
+          "layoutWidth": 1497,
+          "menu": {
+            "initial": {
+              "x": 17.95,
+              "y": 32,
+              "width": 171.02,
+              "height": 79
+            },
+            "count": 5
+          }
         },
         {
           "route": "people",
@@ -418,7 +472,16 @@
           "economy": null,
           "dock": null,
           "docWidth": 1497,
-          "layoutWidth": 1512
+          "layoutWidth": 1512,
+          "menu": {
+            "initial": {
+              "x": 17.95,
+              "y": 32,
+              "width": 171.02,
+              "height": 79
+            },
+            "count": 5
+          }
         },
         {
           "route": "library",
@@ -475,7 +538,16 @@
           "economy": null,
           "dock": null,
           "docWidth": 1497,
-          "layoutWidth": 1497
+          "layoutWidth": 1497,
+          "menu": {
+            "initial": {
+              "x": 17.95,
+              "y": 32,
+              "width": 171.02,
+              "height": 79
+            },
+            "count": 5
+          }
         },
         {
           "route": "campaign",
@@ -532,7 +604,16 @@
           "economy": null,
           "dock": null,
           "docWidth": 1497,
-          "layoutWidth": 1497
+          "layoutWidth": 1497,
+          "menu": {
+            "initial": {
+              "x": 17.95,
+              "y": 32,
+              "width": 171.02,
+              "height": 79
+            },
+            "count": 5
+          }
         }
       ],
       "characterToolbar": {
@@ -662,7 +743,16 @@
           },
           "dock": null,
           "docWidth": 1165,
-          "layoutWidth": 1165
+          "layoutWidth": 1165,
+          "menu": {
+            "initial": {
+              "x": 13.97,
+              "y": 12,
+              "width": 132.88,
+              "height": 79
+            },
+            "count": 5
+          }
         },
         {
           "route": "hero",
@@ -719,7 +809,16 @@
           "economy": null,
           "dock": null,
           "docWidth": 1165,
-          "layoutWidth": 1165
+          "layoutWidth": 1165,
+          "menu": {
+            "initial": {
+              "x": 13.97,
+              "y": 12,
+              "width": 132.88,
+              "height": 79
+            },
+            "count": 5
+          }
         },
         {
           "route": "spells",
@@ -776,7 +875,16 @@
           "economy": null,
           "dock": null,
           "docWidth": 1165,
-          "layoutWidth": 1165
+          "layoutWidth": 1165,
+          "menu": {
+            "initial": {
+              "x": 13.97,
+              "y": 12,
+              "width": 132.88,
+              "height": 79
+            },
+            "count": 5
+          }
         },
         {
           "route": "inventory",
@@ -833,7 +941,16 @@
           "economy": null,
           "dock": null,
           "docWidth": 1165,
-          "layoutWidth": 1165
+          "layoutWidth": 1165,
+          "menu": {
+            "initial": {
+              "x": 13.97,
+              "y": 12,
+              "width": 132.88,
+              "height": 79
+            },
+            "count": 5
+          }
         },
         {
           "route": "quests",
@@ -890,7 +1007,16 @@
           "economy": null,
           "dock": null,
           "docWidth": 1165,
-          "layoutWidth": 1165
+          "layoutWidth": 1165,
+          "menu": {
+            "initial": {
+              "x": 13.97,
+              "y": 12,
+              "width": 132.88,
+              "height": 79
+            },
+            "count": 5
+          }
         },
         {
           "route": "journal",
@@ -947,7 +1073,16 @@
           "economy": null,
           "dock": null,
           "docWidth": 1165,
-          "layoutWidth": 1165
+          "layoutWidth": 1165,
+          "menu": {
+            "initial": {
+              "x": 13.97,
+              "y": 12,
+              "width": 132.88,
+              "height": 79
+            },
+            "count": 5
+          }
         },
         {
           "route": "people",
@@ -1004,7 +1139,16 @@
           "economy": null,
           "dock": null,
           "docWidth": 1165,
-          "layoutWidth": 1180
+          "layoutWidth": 1180,
+          "menu": {
+            "initial": {
+              "x": 13.97,
+              "y": 12,
+              "width": 132.88,
+              "height": 79
+            },
+            "count": 5
+          }
         },
         {
           "route": "library",
@@ -1061,7 +1205,16 @@
           "economy": null,
           "dock": null,
           "docWidth": 1165,
-          "layoutWidth": 1165
+          "layoutWidth": 1165,
+          "menu": {
+            "initial": {
+              "x": 13.97,
+              "y": 12,
+              "width": 132.88,
+              "height": 79
+            },
+            "count": 5
+          }
         },
         {
           "route": "campaign",
@@ -1118,7 +1271,16 @@
           "economy": null,
           "dock": null,
           "docWidth": 1165,
-          "layoutWidth": 1165
+          "layoutWidth": 1165,
+          "menu": {
+            "initial": {
+              "x": 13.97,
+              "y": 12,
+              "width": 132.88,
+              "height": 79
+            },
+            "count": 5
+          }
         }
       ],
       "characterToolbar": {
@@ -1214,7 +1376,22 @@
             "height": 64
           },
           "docWidth": 805,
-          "layoutWidth": 805
+          "layoutWidth": 805,
+          "tabletResources": {
+            "available": 632,
+            "content": 632,
+            "targets": 13,
+            "visible": true
+          },
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
         },
         {
           "route": "hero",
@@ -1271,7 +1448,16 @@
             "height": 64
           },
           "docWidth": 805,
-          "layoutWidth": 805
+          "layoutWidth": 805,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
         },
         {
           "route": "spells",
@@ -1328,7 +1514,16 @@
             "height": 64
           },
           "docWidth": 805,
-          "layoutWidth": 805
+          "layoutWidth": 805,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
         },
         {
           "route": "inventory",
@@ -1385,7 +1580,16 @@
             "height": 64
           },
           "docWidth": 805,
-          "layoutWidth": 805
+          "layoutWidth": 805,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
         },
         {
           "route": "quests",
@@ -1442,7 +1646,16 @@
             "height": 64
           },
           "docWidth": 805,
-          "layoutWidth": 805
+          "layoutWidth": 805,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
         },
         {
           "route": "journal",
@@ -1499,7 +1712,16 @@
             "height": 64
           },
           "docWidth": 805,
-          "layoutWidth": 805
+          "layoutWidth": 805,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
         },
         {
           "route": "people",
@@ -1556,7 +1778,16 @@
             "height": 64
           },
           "docWidth": 805,
-          "layoutWidth": 820
+          "layoutWidth": 820,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
         },
         {
           "route": "library",
@@ -1613,7 +1844,16 @@
             "height": 64
           },
           "docWidth": 805,
-          "layoutWidth": 805
+          "layoutWidth": 805,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
         },
         {
           "route": "campaign",
@@ -1670,7 +1910,16 @@
             "height": 64
           },
           "docWidth": 805,
-          "layoutWidth": 820
+          "layoutWidth": 820,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
         }
       ],
       "characterToolbar": {
@@ -1761,12 +2010,21 @@
           "economy": null,
           "dock": {
             "x": 0,
-            "y": 776,
+            "y": 780,
             "width": 375,
-            "height": 68
+            "height": 64
           },
           "docWidth": 375,
-          "layoutWidth": 375
+          "layoutWidth": 375,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
         },
         {
           "route": "hero",
@@ -1818,12 +2076,21 @@
           "economy": null,
           "dock": {
             "x": 0,
-            "y": 776,
+            "y": 780,
             "width": 375,
-            "height": 68
+            "height": 64
           },
           "docWidth": 375,
-          "layoutWidth": 375
+          "layoutWidth": 375,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
         },
         {
           "route": "spells",
@@ -1875,12 +2142,21 @@
           "economy": null,
           "dock": {
             "x": 0,
-            "y": 776,
+            "y": 780,
             "width": 375,
-            "height": 68
+            "height": 64
           },
           "docWidth": 375,
-          "layoutWidth": 375
+          "layoutWidth": 375,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
         },
         {
           "route": "inventory",
@@ -1932,12 +2208,21 @@
           "economy": null,
           "dock": {
             "x": 0,
-            "y": 776,
+            "y": 780,
             "width": 375,
-            "height": 68
+            "height": 64
           },
           "docWidth": 375,
-          "layoutWidth": 375
+          "layoutWidth": 375,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
         },
         {
           "route": "quests",
@@ -1989,12 +2274,21 @@
           "economy": null,
           "dock": {
             "x": 0,
-            "y": 776,
+            "y": 780,
             "width": 375,
-            "height": 68
+            "height": 64
           },
           "docWidth": 375,
-          "layoutWidth": 375
+          "layoutWidth": 375,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
         },
         {
           "route": "journal",
@@ -2046,12 +2340,21 @@
           "economy": null,
           "dock": {
             "x": 0,
-            "y": 776,
+            "y": 780,
             "width": 375,
-            "height": 68
+            "height": 64
           },
           "docWidth": 375,
-          "layoutWidth": 375
+          "layoutWidth": 375,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
         },
         {
           "route": "people",
@@ -2103,12 +2406,21 @@
           "economy": null,
           "dock": {
             "x": 0,
-            "y": 776,
+            "y": 780,
             "width": 375,
-            "height": 68
+            "height": 64
           },
           "docWidth": 375,
-          "layoutWidth": 390
+          "layoutWidth": 390,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
         },
         {
           "route": "library",
@@ -2160,12 +2472,21 @@
           "economy": null,
           "dock": {
             "x": 0,
-            "y": 776,
+            "y": 780,
             "width": 375,
-            "height": 68
+            "height": 64
           },
           "docWidth": 375,
-          "layoutWidth": 375
+          "layoutWidth": 375,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
         },
         {
           "route": "campaign",
@@ -2217,12 +2538,21 @@
           "economy": null,
           "dock": {
             "x": 0,
-            "y": 776,
+            "y": 780,
             "width": 375,
-            "height": 68
+            "height": 64
           },
           "docWidth": 375,
-          "layoutWidth": 375
+          "layoutWidth": 375,
+          "menu": {
+            "initial": {
+              "x": 8,
+              "y": 8,
+              "width": 44,
+              "height": 44
+            },
+            "count": 5
+          }
         }
       ],
       "characterToolbar": {
