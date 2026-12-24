@@ -217,6 +217,7 @@ const SkazMulticlassAdvancement=(()=>{
   }
   const marker=el(card,'span');
   marker.className='advancement-class-marker';
+  for(const name of ['add','saved'])el(marker,'span').setAttribute('data-ui-icon',name);
   marker.setAttribute('aria-hidden','true');
   return radio;
  }

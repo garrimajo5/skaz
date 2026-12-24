@@ -232,7 +232,7 @@ const SkazPlay = (()=>{
    const pressed=current.selected===(member?.id??null);
    const title=member?summonDetails(current,member):'Герой · '+state.profile.name;
    return '<button type="button" id="play-summon-choice-'+index+'" data-play-select-summon="'+escape(member?.id??'')+'" aria-pressed="'+pressed+'">'+
-    (pressed?'<span aria-hidden="true">✓ </span>':'')+escape(title)+'</button>';
+    (pressed?'<span class="ui-inline-icon" data-ui-icon="saved" aria-hidden="true"></span> ':'')+escape(title)+'</button>';
   }).join('');
   const number=selected?summonNumber(current,selected):0;
   const suffix=number?' · №'+number:'';

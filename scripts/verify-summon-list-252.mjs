@@ -13,7 +13,8 @@ const themeAudit=readFileSync(new URL('./browser-theme-audit.js',import.meta.url
 const origin='http://127.0.0.1:4337';
 const fixture=createQuickAccessFixture({campaignPeople:true});
 
-const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
+const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
+const browser=await chromium.launch({...engine,ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
 try{
  await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
  mkdirSync(dir,{recursive:true});
@@ -250,6 +251,8 @@ async function checkRosterRemoval({page,l,manager,list,active,hp,tap,add,id},ids
  await tap(manager);
  assert.equal(await list.count(),12);
  assert.equal(await hp.inputValue(),'0');
+ assert.equal(await active.locator('[data-ui-icon=saved][aria-hidden=true] svg').isVisible(),true);
+ assert.equal(await page.locator('[data-play-select-summon][aria-pressed=false] [data-ui-icon=saved]').count(),0);
  assert.match(await active.textContent(),/№2 · .*хиты 0\/12/);
  assert.equal(await l('#play-summon-form label').nth(1).textContent(),'Текущие хиты · №2');
  assert.equal(await l('#play-summon-new').count(),1);
