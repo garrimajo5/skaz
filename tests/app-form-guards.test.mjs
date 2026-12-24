@@ -171,6 +171,41 @@ test('a form that expands after rotation scrolls its outer dialog instead of the
  assert.equal(result,true);
 });
 
+test('quick action returns with its price, avoids scrolling a visible group and keeps a tall title readable',()=>{
+ const h=harness({hash:'#play'});
+ const calls=h.run(`(()=>{
+  const shifts=[];
+  window.innerHeight=320;
+  window.scrollBy=options=>shifts.push(options.top);
+  $('.bottomnav').getBoundingClientRect=()=>({top:252,height:68});
+  getComputedStyle=()=>({position:'static'});
+  const rect=(top,height)=>({left:80,right:320,top,height,bottom:top+height});
+  let row=rect(-12,96),button=rect(4,64);
+  const title={getBoundingClientRect:()=>rect(button.top+2,60)};
+  const trigger={
+   dataset:{playRead:'spell'},
+   closest:()=>({getBoundingClientRect:()=>row}),
+   getBoundingClientRect:()=>button,
+   querySelector:s=>s==='strong'?title:null
+  };
+  document.activeElement=trigger;
+  revealWorkspaceDialogTrigger(trigger,true);
+  row=rect(10,96);
+  revealWorkspaceDialogTrigger(trigger,true);
+  trigger.dataset={playCast:'spell'};
+  row=rect(180,96);button=rect(190,44);
+  revealWorkspaceDialogTrigger(trigger,true);
+  document.activeElement=document.body;
+  revealWorkspaceDialogTrigger(trigger,true);
+  document.activeElement=trigger;
+  trigger.dataset={playRead:'spell'};
+  row=rect(-300,350);button=rect(-299,320);
+  revealWorkspaceDialogTrigger(trigger,true);
+  return JSON.stringify(shifts);
+ })()`);
+ assert.deepEqual(JSON.parse(calls),[-16,28,-305]);
+});
+
 test('closing a play dialog reveals the focused command only when the dock covers it',()=>{
  const h=harness({hash:'#play'});
  const result=h.run(`

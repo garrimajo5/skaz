@@ -2065,7 +2065,8 @@ function revealWorkspaceDialogTrigger(target,workspaceAction){
   revealReadingFocus(target);
   return;
  }
- if(target.id==='rest'||target.dataset?.playRead||target.dataset?.playCast)revealAboveWorkspaceDock(target);
+ if(target.dataset?.playRead||target.dataset?.playCast)return revealReadingFocus(target);
+ if(target.id==='rest')revealAboveWorkspaceDock(target);
  if(workspaceAction)revealBelowFixedCrest(target);
  if(target.id==='advance-class')revealAboveWorkspaceDock(target);
  else revealPlayDialogTrigger(target);
@@ -2357,6 +2358,7 @@ function revealConsumablesFocus(target){
  if(target?.matches?.(consumablesFocusSelector))revealReadingFocus(target);
 }
 function readingFocusGroup(target){
+ if(target.dataset?.playRead||target.dataset?.playCast)return target.closest?.('.play-spell-action, .play-item');
  if(target.matches?.('.play-actor-tools button'))return target.closest('.play-actor-tools');
  if(target.matches?.('[data-book-empty]'))return target.closest('.panel');
  if(target.id==='campaign-section-heading')return target.closest('#campaign-people-toolbar');
@@ -2394,6 +2396,11 @@ function revealReadingFocus(target){
  const rect=group?.getBoundingClientRect();
  const fits=rect&&rect.height+margin*2<=bottom-top;
  const bounds=fits?rect:target.getBoundingClientRect();
+ // With enlarged text a spell description can exceed the space above the dock.
+ if(bounds.height+margin*2>bottom-top){
+  if(target.dataset?.playRead)return revealCatalogTitle(target);
+  if(target.dataset?.playCast)return revealPlayDialogTrigger(target);
+ }
  if(!fits&&group?.matches?.('.quest-card-heading')){
   // Reserve two lines for the start of a title taller than the viewport.
   const style=getComputedStyle(target);
@@ -3585,7 +3592,7 @@ function rememberWorkspaceResizeFocus(event,castingEntry=false){
  const reading=(castingEntry&&event.target)||event.target.closest?.(headerControlSelector)||event.target.closest?.(inventoryReadSelector)||
   event.target.closest?.('#inventory-page :is(#inventory-query, #inventory-attunement, #inventory-search button, [data-inventory-group])')||
   event.target.closest?.('#play-actions-title, .play-spell-scopes button')||
-  event.target.closest?.(consumablesFocusSelector+', [data-play-list="items"]:focus, [data-play-read="item"], [data-play-spend]')||
+  event.target.closest?.(consumablesFocusSelector+', [data-play-list="items"]:focus, [data-play-read], [data-play-cast], [data-play-spend]')||
   event.target.closest?.('#skip-to-summons, .play-actor-tools button, #main .workspace-actions button[id], .section-retry, #proposal-filter, #proposal-results :is(summary, [data-review-proposal])')||
   event.target.closest?.('#inventory-page .inventory-pages button, :is(#personal-quest-results, #personal-spell-results, #proposal-results) .map-pagination button')||
   event.target.closest?.(campaignReadingControls)||event.target.closest?.(questReadingControls)||event.target.closest?.(bookToolbarControls+', [data-book-empty]')||
