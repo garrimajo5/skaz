@@ -123,6 +123,16 @@ async function run(browser,width,height,theme){
    });
    assert.equal(await hero.innerText(),firstName);
    await expectLibrary('.sidebar nav',{width:1180,height:820});
+   const toast=page.locator('#toast');
+   await toast.waitFor();
+   assert.ok(await toast.evaluate(message=>{
+    const t=message.getBoundingClientRect();
+    const labels=document.querySelectorAll('#inventory-page .inventory-search label');
+    return t.width>0&&t.height>0&&labels.length>=2&&Array.from(labels).every(label=>{
+     const r=label.getBoundingClientRect();
+     return t.bottom<=r.top+1||r.bottom<=t.top+1||t.right<=r.left+1||r.right<=t.left+1;
+    });
+   }),'hero confirmation must clear both inventory labels');
    await expectLibrary('.bottomnav',{width,height});
    const wide={width:1512,height:982},portrait={width:820,height:1180};
    const focused=async selector=>{

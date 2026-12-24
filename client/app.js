@@ -2526,9 +2526,14 @@ function positionWorkspaceNotice(campaign=false){
  });
  const left=viewport?.offsetLeft??0,right=left+(viewport?.width??window.innerWidth);
  const emptyInventory=topUndo&&page==='inventory'&&$('#inventory-results .inventory-grid [role="status"]');
- const preferred=emptyInventory?[...controls,...$$('#inventory-page .inventory-search label').map(label=>label.getBoundingClientRect())]:controls;
+ const passiveInventory=page==='inventory'&&!message.querySelector('button');
+ const withLabels=emptyInventory||passiveInventory
+  ?[...controls,...$$('#inventory-page .inventory-search label').map(label=>label.getBoundingClientRect())]:controls;
+ const preferred=emptyInventory?withLabels:controls;
  const offset=(gap,obstacles=preferred,limit=bottom)=>SkazUI.noticeClearance(message.getBoundingClientRect(),{left,right,top,bottom:limit},obstacles,gap);
- let shift=offset();
+ // On crowded screens keep the existing priority for controls over labels.
+ let shift=offset(undefined,withLabels);
+ if(shift===undefined&&passiveInventory)shift=offset(0,withLabels)??offset();
  // On empty results, try the space below the list before reducing Undo to its button.
  if(shift===undefined&&emptyInventory)shift=offset(undefined,preferred,bounds.bottom);
  if(shift===undefined){

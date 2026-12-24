@@ -1558,7 +1558,10 @@ const SkazStorage = (() => {
             if(shift>0&&anchor>=0&&anchor<window.innerHeight){
               const targetTop=list.getBoundingClientRect().top-shift;
               list.style.minHeight='min(100vh, '+Math.ceil(window.innerHeight-targetTop)+'px)';
-              window.scrollBy({top:shift,behavior:'instant'});
+              // Restoring room for the list can also restore the browser's
+              // own scroll anchor. Compensate only for the remaining shift.
+              const remaining=queryField.getBoundingClientRect().top-anchor;
+              if(remaining>0)window.scrollBy({top:remaining,behavior:'instant'});
             }
             layoutChanged();
           }else{
