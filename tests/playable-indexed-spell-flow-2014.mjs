@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import Casting from '../client/casting.js';
+import SpellFacts from '../client/spell-facts.js';
 import { openStore } from '../server/store.mjs';
 import { catalogWithSpellSourceLinks } from '../server/spell-source-links.mjs';
 import { assertPlayableIndexedSpells } from './playable-indexed-spell-coverage-2014.mjs';
@@ -88,6 +89,64 @@ test('every reviewed alternate spelling finds its exact in-app spell in the appr
       assert.ok(!result.spellSourceLinks.items.some(link => link.referenceId.endsWith('/' + observationId)), query);
     }
   }
+});
+
+test('SKT corrected actions resolve to playable cards without replacing player values', t => {
+  const store = installedStore(t);
+  const indexed = assertPlayableIndexedSpells(store.catalog, counts);
+  const byObservation = new Map(indexed.map(row => [row.observationId, row.card]));
+  const { records } = JSON.parse(readFileSync(new URL('../catalog/skt-action-spell-references-2014.json', import.meta.url), 'utf8'));
+  const spellIds = new Set();
+  const names = new Map();
+  const aliases = [];
+  const times = [];
+  const damage = [];
+  for (const row of records) {
+    assert.equal(row.candidates.length, 1, row.actionId);
+    const card = byObservation.get(row.candidates[0].observationId);
+    assert.ok(card, row.spellName);
+    spellIds.add(card.id);
+    if (!names.has(row.spellName)) {
+      names.set(row.spellName, card.id);
+      if (row.spellName !== card.name.en.toLowerCase()) aliases.push([row.spellName, card.id]);
+      const query = new URLSearchParams({ kind: 'spell', q: row.spellName, level: String(card.spell.level) });
+      assert.ok(store.catalog.search(query).entries.some(hit => hit.id === card.id), row.spellName);
+    }
+    assert.equal(names.get(row.spellName), card.id);
+    const local = row.actionLocalOverride;
+    if (!local) continue;
+    if (local.castingTime) {
+      assert.equal(local.castingTime, '1 action');
+      times.push([card.id, card.spell.castingTime]);
+    } else {
+      assert.deepEqual(local.damage, { dice: '1d10', type: 'fire' });
+      damage.push([row.actor, card.id]);
+      assert.deepEqual(SpellFacts.calculate(card, 6).damage.dice, { count: 2, sides: 10 });
+    }
+  }
+  assert.equal(records.length, 132);
+  assert.equal(new Set(records.map(row => row.actionId)).size, 13);
+  assert.equal(spellIds.size, 87);
+  assert.equal(names.size, 87);
+  assert.deepEqual(aliases.sort(), [
+    ['Mordenkainen’s sword', 'srd51:2014:spell:arcane-sword'],
+    ['Otiluke’s resilient sphere', 'srd51:2014:spell:resilient-sphere'],
+  ]);
+  assert.deepEqual(damage.sort(), [
+    ['Naxene', 'srd51:2014:spell:fire-bolt'],
+    ['Othovir', 'srd51:2014:spell:fire-bolt'],
+  ]);
+  assert.equal(times.length, 10);
+  assert.equal(new Set(times.map(([id]) => id)).size, 9);
+  assert.deepEqual(times.filter(([, time]) => time === '1 минута').map(([id]) => id).sort(), [
+    'srd51:2014:spell:augury', 'srd51:2014:spell:commune-with-nature',
+    'srd51:2014:spell:contact-other-plane', 'srd51:2014:spell:find-the-path',
+  ]);
+  assert.deepEqual(times.filter(([, time]) => time === '10 минут').map(([id]) => id).sort(), [
+    'srd51:2014:spell:control-weather', 'srd51:2014:spell:control-weather',
+    'srd51:2014:spell:hallucinatory-terrain', 'srd51:2014:spell:legend-lore',
+    'srd51:2014:spell:mirage-arcane', 'srd51:2014:spell:scrying',
+  ]);
 });
 
 for (const [level, count] of counts.entries()) {
