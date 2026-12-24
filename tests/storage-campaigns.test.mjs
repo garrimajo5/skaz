@@ -549,6 +549,41 @@ test('an unreadable local queue keeps both pickers locked without suggesting a m
  }
 });
 
+test('picker recovery suggests only actionable steps for restored commands without revealing their contents',async()=>{
+ for(const [fields,expected,canRetry,permissions] of [
+  [{permissionDenied:true},/Скачать черновик/,false],
+  [{operation:'campaign-person',campaignId:'first',personConflict:true},/Сверить черновик карточки/,false],
+  [{operation:'campaign-person',campaignId:'other',personConflict:true},/Скачать черновик/,false],
+  [{operation:'campaign-import',campaignFileHash:'test'},/Перенос кампании/,false],
+  [{operation:'campaign-import',campaignFileHash:'test'},/Скачать черновик/,false,permissionFixture('player',false)],
+  [{operation:'character-biography',field:'goals'},/Повторить сохранение/,true]
+ ]){
+  const local=memory(),session=memory(),id=randomUUID(),key='skaz-pending-v1:'+id;
+  session.setItem('skaz-tab-id',id);
+  const original=JSON.stringify({mutationId:randomUUID(),characterId:'first-hero',expectedRevision:0,value:'Секрет черновика',...fields});
+  local.setItem(key,original);
+  let writes=0;
+  const h=harness(local,session,async(url,options)=>{
+   if(options.method)writes++;
+   return response({...payload(1),permissions});
+  });
+  h.document.body={dataset:{campaignPeople:'enabled'}};
+  await h.api.boot();h.api.paint();
+  const menu=h.get('session-menu-content').innerHTML;
+  assert.equal(menu.includes('id="sync-retry"'),canRetry);
+  assert.match(menu,/id="sync-draft"/);
+  assert.match(menu,/id="sync-current"/);
+  for(const id of ['session-settings','campaign-settings']){
+   await h.click(id);
+   assert.match(h.messages.at(-1),expected);
+   assert.doesNotMatch(h.messages.at(-1),/Секрет черновика/);
+  }
+  if(!canRetry)await h.click('sync-retry');
+  assert.equal(writes,0);
+  assert.equal(local.getItem(key),original);
+ }
+});
+
 test('the campaign picker does not open after its loading dialog was dismissed', async () => {
  const pending=Promise.withResolvers();
  const h=harness(memory(),memory(),url=>url==='/api/campaigns'?pending.promise:response(payload(0)));
