@@ -1235,7 +1235,7 @@ const SkazStorage = (() => {
         : 'Локальная очередь недоступна. Не очищай данные браузера.';
     }
     if (status === 'resource-pending') {
-      if (resourceSendAvailable()) return 'Нет ответа. Выбери «Отправить очередь».';
+      if (resourceSendAvailable()) return 'Нет подтверждения. Выбери «Отправить очередь».';
       if (resourceReviewAvailable()) return 'Выбери «Сверить очередь».';
     }
     if (status === 'stale') return 'В меню СКАЗ выбери «Обновить игру».';

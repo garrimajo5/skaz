@@ -106,7 +106,7 @@ try{
    const returnId=status===503?'session-settings':'campaign-settings';
    await page.waitForFunction(id=>document.activeElement?.id===id,returnId);
    await checkVisible(page.locator('#'+returnId));
-   if(status===503)await checkMessage('campaign-settings',/Отправить очередь/);
+   if(status===503)await checkMessage('campaign-settings',/Нет подтверждения.*Отправить очередь/);
    await keyboard(null);
   }finally{held.resolve()}
  }
