@@ -170,6 +170,10 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   assert.equal(store.read().revision,before.revision+1);
   const undo=page.locator('#toast.show #undo');
   await undo.waitFor();
+  const status=page.locator('#toast.show [data-resource-status]');
+  assert.equal(await status.textContent(),'в очереди');
+  const clock=page.locator('#toast.show .slot-notice-balance [data-ui-icon]');
+  assert.equal(await clock.getAttribute('data-ui-icon'),'pending');
   if(keyboardLoss){await frame(page);await checkSlotNotice(page,'initial');}
   if(navOnly){
    await checkPendingNav(page,route,release,undo,before,rotation,ids);
@@ -245,6 +249,8 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   }
   await ready(page);
   await frame(page);
+  assert.equal(await status.textContent(),'сохранено');
+  assert.equal(await clock.getAttribute('data-ui-icon'),'saved');
   if(switchLoss){
    assert.deepEqual(ids,[ids[0],ids[0]]);
    assert.equal(store.read().revision,before.revision+1);
@@ -299,10 +305,11 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   }
   const notice=page.locator('#toast.show > span');
   const undoDetail=await notice.locator('.undo-detail').textContent();
+  assert.match(undoDetail,/сохранено$/);
   assert.ok(undoDetail.includes((counter.current+(recover?1:-1))+' → '+counter.current),'undo describes the restored balance: '+undoDetail);
-  assert.ok(await notice.evaluate(el=>el.innerText.includes('очеред')&&el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1),'readable undo status');
+  assert.ok(await notice.evaluate(el=>/сохранено|Отменено/.test(el.innerText)&&el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1),'readable undo status');
   if(empty&&height===212){
-   assert.equal(await notice.locator('.undo-short').innerText(),'Отмена в очереди');
+   assert.equal(await notice.locator('.undo-short').innerText(),'Отменено');
    const box=await notice.locator('.undo-short').boundingBox();
    assert.ok(box.height<=54,'at most two lines with 24px text');
    const plus=await group.locator('button').last().boundingBox();

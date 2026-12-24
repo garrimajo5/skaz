@@ -1,0 +1,184 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+import {createQuickAccessFixture} from './quick-access-fixture.mjs';
+
+const [pkg,option,...extra]=process.argv.slice(2);
+if(!pkg||extra.length||option&&option!=='--large-type')throw Error('Usage: node scripts/verify-concentration-retry-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE [--large-type]');
+const {chromium}=createRequire(resolve(pkg))('playwright');
+const origin='http://127.0.0.1:4337';
+const change=origin+'/api/resources/change';
+const read=async()=> (await fetch(origin+'/api/workspace')).json();
+const frame=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+async function check(browser,width,height,theme,mode){
+ const fixture=createQuickAccessFixture();
+ let p;
+ try{
+  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+  p=await browser.newPage({viewport:{width,height},hasTouch:true});
+  p.setDefaultTimeout(5000);
+  await p.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+  await p.goto(origin+'/#play');
+  const ready=async()=>{await p.locator('#sync-status[data-state=ready]').waitFor();await frame(p)};
+  await ready();
+  assert.equal(await p.locator('body').getAttribute('data-theme'),theme);
+  const cast=id=>p.locator('[data-play-cast="srd51:2014:spell:'+id+'"]');
+  const submit=p.locator('#play-cast-form button[type=submit]');
+  const spend=p.locator('#quick-resource-list button[data-resource=slot2][data-delta="-1"]').last();
+  const write=async control=>{
+   const [reply]=await Promise.all([p.waitForResponse(change),control.press('Enter')]);
+   assert.equal(reply.status(),200);
+   await ready();
+  };
+  await write(spend);await write(spend);await write(cast('detect-magic'));
+  const before=await read();
+  assert.equal(before.state.slots[2],1);
+  assert.equal(before.state.concentration,'Обнаружение магии');
+  const target=cast('invisibility');
+  await target.press('Enter');
+  await submit.waitFor();
+  assert.ok((await p.locator('#dialog .cast-warning').innerText()).includes(before.state.concentration));
+  const ids=[];
+  p.on('request',r=>{if(r.url()===change)ids.push(r.postDataJSON().mutationId)});
+  // Deliver the command to the server, then drop only its successful response.
+  const lose=()=>p.route(change,async route=>{
+   const reply=await route.fetch();
+   assert.equal(reply.status(),200);
+   await reply.dispose();
+   await route.abort('failed');
+  },{times:1});
+  const notice=p.locator('#toast.show');
+  const undo=notice.locator('#undo');
+  const problem=()=>p.locator('#sync-status[data-state=problem]').waitFor();
+  const confirm=async()=>{
+   await p.evaluate(()=>window.dispatchEvent(new Event('online')));
+   await ready();
+  };
+  const verify=async restored=>{
+   const current=await read();
+   assert.deepEqual(current.context,before.context);
+   assert.equal(current.revision,before.revision+(restored?2:1));
+   assert.equal(current.state.concentration,restored?before.state.concentration:'Невидимость');
+   assert.deepEqual(current.state.slots,{...before.state.slots,2:restored?1:0});
+   assert.equal(current.state.hp,before.state.hp);
+  };
+  if(mode==='denied'){
+   await p.route(change,route=>route.fulfill({status:403,json:{error:'Forbidden'}}),{times:1});
+   await submit.press('Enter');
+   await problem();
+   assert.match(await notice.innerText(),/Нет доступа/);
+   assert.doesNotMatch(await notice.textContent(),/сохранено/i);
+   assert.equal(await undo.count(),0);
+   const unchanged=await read();
+   assert.deepEqual(unchanged.context,before.context);
+   assert.deepEqual(unchanged.state,before.state);
+   assert.equal(unchanged.revision,before.revision);
+   return;
+  }
+  await lose();
+  await submit.press('Enter');
+  await problem();
+  await verify(false);
+  assert.match(await notice.textContent(),/очеред/);
+  assert.equal(ids.length,1);
+  assert.ok(ids[0]);
+  if(mode==='reload'){
+   await p.reload();await ready();
+   await verify(false);
+   assert.deepEqual(ids,[ids[0],ids[0]]);
+   assert.equal(await undo.count(),0);
+   for(const route of ['spells','play']){
+    const nav=p.locator('.sidebar nav:visible,.bottomnav:visible');
+    await nav.locator('[data-page="'+route+'"]').press('Enter');
+    await p.locator('body[data-page="'+route+'"]').waitFor();
+    await frame(p);
+    await verify(false);
+   }
+   assert.equal(ids.length,2);
+   return;
+  }
+  if(mode==='queued'){
+   // The retry acknowledges the cast, but the newer undo must still say pending.
+   await p.route(change,async route=>{
+    const reply=await route.fetch();
+    assert.equal(reply.status(),200);
+    if(route.request().postDataJSON().mutationId===ids[0])await route.fulfill({response:reply});
+    else await route.abort('failed');
+    await reply.dispose();
+   },{times:2});
+   await Promise.all([p.waitForEvent('requestfailed',r=>r.url()===change),undo.tap()]);
+   await problem();await frame(p);
+   assert.equal(ids.length,3);
+   assert.equal(ids[0],ids[1]);
+   assert.ok(ids[2]&&ids[2]!==ids[0]);
+   await verify(true);
+   assert.match(await notice.textContent(),/Сотворение отменено · в очереди/);
+   assert.doesNotMatch(await notice.textContent(),/сохранено/i);
+   await confirm();
+   assert.deepEqual(ids,[ids[0],ids[0],ids[2],ids[2]]);
+   assert.match(await notice.textContent(),/Сотворение отменено · сохранено/);
+   await verify(true);
+   return;
+  }
+  await p.setViewportSize({width:height,height:width});
+  await frame(p);
+  await undo.focus();
+  const original=await undo.elementHandle();
+  await frame(p);
+  const capture=async stage=>{
+   if(process.env.SKAZ_QA_SCREENSHOTS&&theme==='polar'&&!option){
+    await p.screenshot({path:resolve(process.env.SKAZ_QA_SCREENSHOTS,'concentration-'+width+'-'+stage+'.png')});
+   }
+  };
+  const checkNotice=async icon=>{
+   assert.equal(await notice.locator('.slot-notice-balance [data-ui-icon]').getAttribute('data-ui-icon'),icon);
+   assert.match(await notice.locator('.slot-notice-balance').textContent(),/2 круг · 1 → 0/);
+   const fit=await notice.evaluate(n=>{
+    const text=n.firstElementChild;
+    return n.classList.contains('workspace-notice-action-only')?'action':
+     text.scrollWidth<=text.clientWidth+1&&text.scrollHeight<=text.clientHeight+1?'fits':'cut';
+   });
+   assert.notEqual(fit,'cut','clipped confirmation at '+height);
+   if(height===1180&&!option)assert.equal(fit,'fits');
+  };
+  await checkNotice('pending');
+  await capture('pending');
+  const position=await undo.boundingBox();
+  await confirm();
+  await frame(p);
+  const result=await undo.boundingBox();
+  await checkNotice('saved');
+  await capture('saved');
+  assert.deepEqual(result,position,'confirmation must not move Undo');
+  assert.deepEqual(ids,[ids[0],ids[0]]);
+  await verify(false);
+  assert.match(await notice.textContent(),/сохранено/i);
+  assert.doesNotMatch(await notice.textContent(),/очеред/);
+  assert.ok(await original.evaluate(el=>{
+   const b=el.getBoundingClientRect();
+   return el===document.activeElement&&el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+  }),'same focused undo after acknowledgement');
+  await lose();
+  await p.keyboard.press('Enter');
+  await problem();
+  await verify(true);
+  assert.match(await notice.textContent(),/очеред/);
+  assert.notEqual(ids[0],ids[2]);
+  await confirm();
+  assert.equal(ids.length,4);
+  assert.equal(ids[2],ids[3]);
+  assert.match(await notice.textContent(),/Сотворение отменено · сохранено/i);
+  await p.reload();await ready();
+  await verify(true);
+  assert.equal(ids.length,4);
+ }finally{await p?.close();if(fixture.server.listening)await fixture.stop()}
+}
+const browser=await chromium.launch({channel:'msedge',args:option?['--blink-settings=minimumFontSize=24']:[]});
+try{
+ for(const [w,h] of [[390,844],[820,1180],[1180,820],[320,568]]){
+  for(const theme of ['polar','coal','atlas']){
+   for(const mode of ['retry','reload','queued','denied'])await check(browser,w,h,theme,mode);
+   console.log(w,h,theme,'OK');
+  }
+ }
+}finally{await browser.close()}

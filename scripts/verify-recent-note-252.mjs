@@ -39,7 +39,12 @@ try{
     if(key==='Enter')await page.locator('[data-play-recent]').getByText(text,{exact:true}).waitFor();
     await frame();
     await frame();
-    if(key==='Enter')assert.equal(await page.locator('#toast.show').getAttribute('data-position'),'top');
+    if(key==='Enter'){
+     const notice=page.locator('#toast.show');
+     assert.equal(await notice.getAttribute('data-position'),'top');
+     assert.equal(await notice.locator('[data-resource-status]').innerText(),'сохранено');
+     assert.ok(!(await notice.textContent()).includes(text));
+    }
     const result=await trigger.evaluate(el=>{
      const r=el.getBoundingClientRect();
      const hit=el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
@@ -86,6 +91,7 @@ async function checkNextDraft({page,width,height,trigger,draft,frame,ready},lose
   await draft.fill(first);
   await page.locator('#quick-note-save').tap();
   assert.equal(await Promise.race([saved.promise,page.waitForTimeout(4000).then(()=>-1)]),200);
+  assert.equal(await page.locator('#toast.show [data-resource-status]').textContent(),'в очереди');
   const committed=await workspace();
   assert.equal(committed.revision,before.revision+1);
   assert.equal(committed.state.notes.at(-1).text,first);

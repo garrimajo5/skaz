@@ -181,7 +181,16 @@ const SkazStorage = (() => {
     const before=resourceQueue.snapshot,prepared=SkazCasting.prepare(before,catalogId,cost),receipt=SkazCasting.project(before,prepared).receipt;
     const command=resourceDelta({kind:'cast',catalogId,cost},1,key),generation=resourceGeneration,context=JSON.stringify(activeContext);
     const label=cost?.kind==='manual'?prepared.spell.name+' · записано без расхода':prepared.spell.name+(cost?' · потрачена ячейка '+cost.level+' круга':' · без ячейки')+(prepared.spell.concentration?' · концентрация'+(prepared.focusBefore.concentration?' сменила «'+prepared.focusBefore.concentration+'»':' активна'):'');
-    toast(label+' · в очереди',cost||prepared.spell.concentration?()=>{try{if(context!==JSON.stringify(activeContext)||generation!==resourceGeneration)throw Error('После сотворения были действия. Открой историю');resourceDelta({kind:'cast',operation:'restore',receipt},1,snapshotKey(),command.mutationId);toast('Сотворение отменено · в очереди');}catch(error){toast(error.message);}}:undefined,{castUndoId:catalogId});
+    const undo=cost||prepared.spell.concentration?()=>{
+      try{
+        if(context!==JSON.stringify(activeContext)||generation!==resourceGeneration)throw Error('После сотворения были действия. Открой историю');
+        const restore=resourceDelta({kind:'cast',operation:'restore',receipt},1,snapshotKey(),command.mutationId);
+        toast('Сотворение отменено',undefined,{resourceMutationId:restore.mutationId});
+      }catch(error){toast(error.message);}
+    }:undefined;
+    const slotBalance=cost?.kind==='slot'||cost?.kind==='counter'
+      ?cost.level+' круг · '+receipt.before+' → '+receipt.after:null;
+    toast(label,undo,{castUndoId:catalogId,resourceMutationId:command.mutationId,slotBalance});
     return command;
   }
   function resourceDelta(resource,delta,key,targetMutationId){
@@ -195,12 +204,15 @@ const SkazStorage = (() => {
   }
   async function flushResources(){
     if(!resourceSendAvailable())return;
+    const acknowledgedResources=new Set();
     resourceSending=true;resourceFailure='';paint();
     try{
       while(resourceQueue.length){
         const command=resourceQueue.head;
         const payload=await request('/api/resources/change',{method:'POST',headers:{'Content-Type':'application/json','X-Skaz-Client':'local-v1'},body:JSON.stringify(command)});
-        resourceQueue.acknowledge(command,payload);adoptPermissions(payload);revision=payload.revision;sessionInfo=payload.session?{...payload.session,number:payload.sessionNumber}:null;characterStats=normalizedStats(payload.characterStats);characterSheet=normalizedSheet(payload.characterSheet);state={...payload.state,theme:state.theme};projectResources();
+        resourceQueue.acknowledge(command,payload);
+        acknowledgedResources.add(command.mutationId);
+        adoptPermissions(payload);revision=payload.revision;sessionInfo=payload.session?{...payload.session,number:payload.sessionNumber}:null;characterStats=normalizedStats(payload.characterStats);characterSheet=normalizedSheet(payload.characterSheet);state={...payload.state,theme:state.theme};projectResources();
         message='Последнее подтверждение: '+new Date(payload.updatedAt).toLocaleTimeString('ru-RU');
       }
       status='ready';
@@ -215,7 +227,7 @@ const SkazStorage = (() => {
       }else if(status==='denied'&&pendingNotice&&resourceContextMatches()){
         toast('Нет доступа. Проверь вход.',undefined,{error:true,resourceProblem:true});
       }
-    }finally{resourceSending=false;render('resources',{resourceSettled:true,resourceQueueChanged:true});}
+    }finally{resourceSending=false;render('resources',{resourceSettled:true,resourceQueueChanged:true,acknowledgedResources});}
   }
   function requireWorkspaceSnapshot(payload) {
     if(!payload||payload.schemaVersion!==1||!payload.state||Array.isArray(payload.state)||typeof payload.state!=='object'||!Number.isSafeInteger(payload.revision)||payload.revision<0||!payload.context||['campaignId','characterId','sessionId'].some(k=>typeof payload.context[k]!=='string'||!payload.context[k]))throw new Error('Сервер не подтвердил сохранённую игру');

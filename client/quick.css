@@ -316,6 +316,9 @@ body[data-page]:not([data-concentration-question="true"]) > #toast.show[data-pos
  white-space: nowrap;
  font-variant-numeric: tabular-nums;
 }
+#toast.slot-notice-tight { padding: 0 3px; gap: 4px; }
+#toast.slot-notice-tight .slot-notice-balance { word-spacing: -.22em; }
+#toast.slot-notice-tight .slot-notice-balance [data-ui-icon] { display: none; }
 #toast.slot-notice-short .slot-notice-detail,
 #toast.book-saved-check > span,
 #toast.workspace-notice-action-only > span {
