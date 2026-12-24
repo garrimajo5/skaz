@@ -1294,14 +1294,18 @@ const suppliesRetries=['supplies-retry','supplies-leave',...extraRetries];
 const delayed=['casting-scroll','casting-items','casting-items-scroll','casting-items-touch'].includes(scenario);
 const narrowOnly=extraRetries.includes(scenario)||delayed;
 const allSizes=[...standardSizes,...compactSizes];
+// Near the line-wrap boundary scroll anchoring can adjust scrollY during the handoff.
+const anchorSize=[479,750,'coal'];
 // Include the phone layouts with a visible heading as well as the clipped-heading range.
 const sizes=['casting-items-pan','casting-items-focus'].includes(scenario)?allSizes.filter(([w,h])=>w<=430&&h<=680)
- :scenario==='supplies-touch'?allSizes
- :delayed?allSizes.filter(([w,h])=>w===568||w<=431&&h>680)
+ :scenario==='supplies-touch'?[...allSizes,anchorSize]
+ :delayed?[...allSizes.filter(([w,h])=>w===568||w<=431&&h>680),anchorSize]
  :narrowOnly?scrollSizes
  :['casting-wrap','supplies',...suppliesRetries].includes(scenario)?compactSizes:standardSizes;
 for(const font of (narrowOnly?[24]:[0,24])){
- const browser=await chromium.launch({channel:'msedge',args:font?['--blink-settings=minimumFontSize=24']:[]});
+ const browser=await chromium.launch({channel:'msedge',
+  ignoreDefaultArgs:process.env.SKAZ_QA_SCROLLBARS==='1'?['--hide-scrollbars']:[],
+  args:font?['--blink-settings=minimumFontSize=24']:[]});
  try{
   for(const [width,height,theme] of sizes){
    const page=await browser.newPage({viewport:{width,height},hasTouch:true});
