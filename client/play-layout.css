@@ -2307,10 +2307,15 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   .sidebar, body[data-page="play"] .sidebar { display: contents; }
   .sidebar > :not(.sync-status) { display: none; }
   /* The fixed menu stays over the left gutter during vertical scrolling. */
-  .play-screen { --play-crest-edge: calc(var(--brand-inset) + var(--touch, 44px) + 4px); }
+  .play-screen {
+    --play-crest-edge: calc(var(--brand-inset) + var(--touch, 44px) + 4px);
+    --play-crest-offset: max(0px, var(--play-crest-edge) - var(--play-gutter));
+  }
+  #quick-state .quick-resource-actions { margin-inline-start: var(--play-crest-offset); }
+  #quick-state .quick-tools-panel { inset-inline-start: calc(0px - var(--play-crest-offset)); }
   body[data-page="play"] .play-actor-tools { padding-inline-start: var(--play-crest-edge); }
   body[data-page="play"] :is(.play-turn-counts, .play-spell-scopes) {
-    padding-inline-start: max(0px, var(--play-crest-edge) - var(--play-gutter));
+    padding-inline-start: var(--play-crest-offset);
   }
   :root {
     --workspace-brand-top: max(8px, env(safe-area-inset-top, 0px));
@@ -2520,6 +2525,15 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
     clip-path: inset(50%);
     pointer-events: none;
   }
+}
+
+/* Leave room for four slots and the 50vw label fallback in older engines. */
+@media (max-width: 389px) {
+  #play-quick-slot > #quick-state { grid-template-columns: auto minmax(0, 1fr); }
+  #quick-state .quick-tools { grid-column: 1; margin-inline-start: var(--play-crest-offset); }
+  #quick-state .quick-tools-panel { inset-inline-start: 0; }
+  #quick-state .quick-resources { grid-column: 2; grid-row: 1 / span 2; }
+  #quick-state .concentration-pending { grid-row: 3; }
 }
 
 /* Keep the query and its clear button legible above a phone keyboard. */

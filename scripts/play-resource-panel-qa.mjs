@@ -173,6 +173,28 @@ async function collapseWithConcentration(page) {
   await list.waitFor();
 }
 
+async function checkCompactConcentration(page) {
+  const cast = page.locator('[data-play-cast="srd51:2014:spell:invisibility"]');
+  await apply(page, () => cast.press('Enter'));
+  await page.locator('#workspace-health').press('Enter');
+  await page.locator('#hp-value').fill('4');
+  await apply(page, () => page.locator('#apply-hp').press('Enter'));
+  const check = page.locator('.concentration-pending');
+  await check.waitFor();
+  for (const [width, height] of [[320,568], [389,680], [568,320], [390,844]]) {
+    await page.setViewportSize({width, height});
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    const row = await check.boundingBox();
+    for (const selector of ['#rest', '#quick-tools-toggle', '#quick-resource-list']) {
+      const box = await page.locator(selector).boundingBox();
+      assert.ok(row.y >= box.y + box.height, JSON.stringify({width, selector, box, row}));
+    }
+  }
+  await apply(page, () => check.getByRole('button', {name: 'Прошёл', exact: true}).press('Enter'));
+  await check.waitFor({state: 'hidden'});
+  assert.ok((await workspace()).state.concentration);
+}
+
 async function checkResourceMarks(page) {
   const circle = page.locator('#quick-resource-list .tracker-mark.circle').first();
   const diamond = page.locator('#quick-resource-list .tracker-mark.diamond').first();
@@ -310,6 +332,7 @@ try {
       await checkResourceMarks(page);
       if (largeType) {
         if (wide) await filterAndRestore(page);
+        if (profile.width === 390) await checkCompactConcentration(page);
         results.push({...profile, wide, largeType, resourceMarks: true, filterAndRestore: wide});
         console.log(profile.width + '×' + profile.height + ' ' + profile.theme + ' enlarged markers passed');
         continue;
@@ -318,6 +341,7 @@ try {
       await useRest(page, wide);
       await checkResourceTabOrder(page, wide);
       await checkCounterEditor(page, wide);
+      if (profile.width === 390) await checkCompactConcentration(page);
       assert.equal(await page.locator('#play-quick-slot>#quick-state').count(), 1);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
       if (wide) {
