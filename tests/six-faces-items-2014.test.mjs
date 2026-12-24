@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { isReviewedCatalogEntry, validateCatalog } from '../server/catalog.mjs';
 import { openStore } from '../server/store.mjs';
+import { reviewedSupplementalReferences } from '../server/bundled-catalog.mjs';
 
 const read = name => JSON.parse(readFileSync(new URL('../catalog/' + name + '.json', import.meta.url), 'utf8'));
 const pack = read('legacy-2014-six-faces-items');
@@ -104,4 +105,63 @@ test('manual book charges preserve the hero and spellbook, and transfer through 
   assert.deepEqual(target.inventory().entries, store.inventory().entries);
   assert.deepEqual(target.spellbook().entries, previousBook);
   assert.equal(target.inventory().entries.find(entry => entry.catalogId === cloth.id).chargeCounts, undefined);
+});
+
+test('the six appendix items and both copies of the book survive a v17 transfer together', t => {
+  const store = fixture(t);
+  store.catalog.importEntries(phb, { apply: true });
+  const entries = reviewedSupplementalReferences().filter(card =>
+    card.kind === 'item' && card.source.url.split('#')[0] === 'https://media.wizards.com/2018/dnd/dragon/21/DRA21_sixfacesdeath.pdf');
+  const appendix = { schemaVersion: 1, entries };
+  const expected = [
+    'amulet-of-the-styx', 'book-of-patterns', 'censer-of-blood',
+    'handkerchief-of-darkness', 'merrenoloths-oar', 'pixel-glasses',
+  ].map(slug => 'legacy:2014:item:' + slug);
+  assert.deepEqual(appendix.entries.map(card => card.id).sort(), expected);
+  store.catalog.importEntries(appendix, { withBundledLinks: true, apply: true });
+  const command = fields => {
+    const { revision, context } = store.read();
+    return { mutationId: randomUUID(), expectedRevision: revision, characterId: context.characterId, ...fields };
+  };
+  for (const catalogId of expected) {
+    store.addInventory(command({ catalogId, quantity: catalogId === book.id ? 2 : 1 }));
+  }
+  const set = (unit, amount) => store.changeCharges(command({ catalogId: book.id, unit, operation: 'set', amount }));
+  set(0, 0);
+  set(1, 8);
+  const spend = command({ catalogId: book.id, unit: 1, operation: 'spend', amount: 5 });
+  store.changeCharges(spend);
+  assert.equal(store.changeCharges(spend).replayed, true);
+
+  const target = openStore(':memory:');
+  t.after(() => target.close());
+  const file = store.exportActive(17);
+  assert.equal(file.schemaVersion, 17);
+  target.importActive({
+    mutationId: randomUUID(), expectedRevision: target.read().revision, destination: 'new-campaign', file,
+  });
+  const inventory = target.inventory().entries;
+  assert.deepEqual(inventory, store.inventory().entries);
+  assert.deepEqual(inventory.find(row => row.catalogId === book.id).chargeCounts, [0, 3]);
+  let links = 0;
+  for (const id of expected) {
+    const original = lookup(store.catalog, id);
+    const copy = lookup(target.catalog, id);
+    links += copy.related.length;
+    assert.deepEqual(copy.entry, original.entry);
+    assert.ok(isReviewedCatalogEntry(copy.entry));
+    assert.deepEqual(copy.related.map(card => card.id), original.entry.links);
+  }
+  assert.equal(links, 18);
+  const censer = lookup(target.catalog, 'legacy:2014:item:censer-of-blood');
+  assert.ok(censer.related.some(card => card.id === 'legacy:2014:monster:vampiric-mist'));
+
+  const { revision, context } = target.read();
+  target.changeCharges({
+    mutationId: randomUUID(), expectedRevision: revision, characterId: context.characterId,
+    catalogId: book.id, unit: 0, operation: 'recover', amount: 5,
+  });
+  const charges = game => game.inventory().entries.find(row => row.catalogId === book.id).chargeCounts;
+  assert.deepEqual(charges(target), [5, 3]);
+  assert.deepEqual(charges(store), [0, 3]);
 });
