@@ -2237,7 +2237,12 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
 .session-menu-content > span { display: block; }
 .session-menu-content small { display: block; margin-block: 4px; color: var(--muted); }
 .session-menu-content > div { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 8px; }
-.session-menu-content button { flex: 1 1 min(140px, 100%); min-height: var(--touch); }
+/* Leave room for both focus edges when a neighbour wraps to two lines. */
+.session-menu-content button {
+  flex: 1 1 min(140px, 100%);
+  min-height: var(--touch);
+  padding-block: 4px;
+}
 :where(.session-menu-content) button {
   border-color: var(--muted);
   border-color: color-mix(in srgb, var(--muted) 78%, var(--line));

@@ -4,9 +4,9 @@ import {resolve} from 'node:path';
 import {createFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
 
-const reload=process.argv[2]==='--reload';
-const [playwright,executable,...extra]=process.argv.slice(reload?3:2);
-if(!playwright||extra.length)throw Error('Usage: node scripts/verify-biography-reply-252.mjs [--reload] ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON [CHROMIUM_EXECUTABLE]');
+const reload=process.argv[2]==='--reload',denied=process.argv[2]==='--denied';
+const [playwright,executable,...extra]=process.argv.slice(reload||denied?3:2);
+if(!playwright||extra.length)throw Error('Usage: node scripts/verify-biography-reply-252.mjs [--reload|--denied] ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON [CHROMIUM_EXECUTABLE]');
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const origin='http://127.0.0.1:4337';
 const endpoint=origin+'/api/character-biography';
@@ -638,6 +638,43 @@ async function checkHistoryReturn(page,story,snapshot,width,height){
  }
 }
 
+async function checkDenied(page){
+ let command,writes=0;
+ await page.route(endpoint,route=>{
+  command=route.request().postDataJSON();writes++;
+  return route.fulfill({status:403,json:{error:'Доступ изменился'}});
+ });
+ await page.locator('#hero-bio-edit-goals').click();
+ await page.locator('#hero-bio-input-goals').fill('Отправиться в путь');
+ await page.locator('#hero-bio-save-goals').click();
+ const denied=page.locator('#sync-status[data-status=denied]');
+ await denied.waitFor();
+ await page.reload();await denied.waitFor();
+ await page.locator('#session-menu-trigger').click();
+ assert.equal(await page.locator('#sync-retry').count(),0);
+ await setKeyboardHeight(page,192);
+ const checkFrame=async id=>{
+  const result=await page.locator('#'+id).evaluate(async el=>{
+   await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+   const r=el.getBoundingClientRect(),panel=el.closest('.session-menu-panel');
+   const top=panel.getBoundingClientRect().top+panel.clientTop;
+   const bottom=Math.min(visualViewport.height,top+panel.clientHeight);
+   const css=getComputedStyle(el),gap=parseFloat(css.outlineWidth)+parseFloat(css.outlineOffset);
+   return {focused:document.activeElement===el,top,bottom,start:r.top-gap,end:r.bottom+gap,height:r.height};
+  });
+  assert.ok(result.focused&&result.start>=result.top-1&&result.end<=result.bottom+1,id+' '+JSON.stringify(result));
+  if(id==='sync-draft')assert.ok(result.height>=44);
+ };
+ await page.locator('#campaign-settings').press('Enter');
+ await checkFrame('picker-hint');
+ assert.match(await page.locator('#picker-hint').innerText(),/Скачать черновик/);
+ assert.doesNotMatch(await page.locator('#session-menu-content').innerText(),/Отправиться в путь/);
+ await page.keyboard.press('Tab');
+ await checkFrame('sync-draft');
+ await downloadPending(page,page.locator('#sync-draft'),command);
+ assert.equal(writes,1);
+}
+
 async function check(browser,[width,height,theme,control,dialogTarget]){
  const store=createFieldFixture({campaignPeople:true});
  const server=createApp(store);
@@ -651,6 +688,12 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   context.on('weberror',error=>errors.push(error.error().message));
   await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),theme);
   await page.goto(origin+'/#hero');
+  if(denied){
+   await checkDenied(page);
+   assert.deepEqual(errors,[]);
+   console.log(width,theme,'denied OK');
+   return;
+  }
   if(reload){
    await page.locator('#sync-status[data-state=ready]').waitFor();
    await checkConcurrentDraft(page,store,false);
