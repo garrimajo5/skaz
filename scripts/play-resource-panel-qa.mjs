@@ -136,6 +136,26 @@ async function filterAndRestore(page) {
   assert.equal(await slot.isVisible(), true);
 }
 
+async function checkCollapsedRotation(page, toggle, list, answer) {
+  const initial = page.viewportSize();
+  for (const width of [719, 720, 744, 768, 810, 819, 820]) {
+    await page.setViewportSize({width, height: 1133});
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+    assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+    assert.equal(await list.isVisible(), false);
+    await answer.scrollIntoViewIfNeeded();
+    const reachable = await answer.evaluate(button => {
+      const box = button.getBoundingClientRect();
+      return box.width >= 44 && box.height >= 44 && document.documentElement.scrollWidth <= innerWidth &&
+        button.contains(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2));
+    });
+    assert.ok(reachable, 'Confirmation covered at ' + width);
+  }
+  await page.setViewportSize(initial);
+  assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+  assert.equal(await list.isVisible(), false);
+}
+
 async function collapseWithConcentration(page) {
   const toggle = page.getByRole('button', {name: 'Ресурсы персонажа'});
   const list = page.locator('#quick-resource-list');
@@ -166,9 +186,12 @@ async function collapseWithConcentration(page) {
   await check.waitFor();
   assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
   assert.equal(await list.isVisible(), false);
-  assert.equal(await check.getByRole('button', {name: 'Прошёл', exact: true}).isVisible(), true);
-  await apply(page, () => check.getByRole('button', {name: 'Прошёл', exact: true}).press('Enter'));
+  const answer = check.getByRole('button', {name: 'Прошёл', exact: true});
+  assert.equal(await answer.isVisible(), true);
+  if (page.viewportSize().width === 1180) await checkCollapsedRotation(page, toggle, list, answer);
+  await apply(page, () => answer.press('Enter'));
   await check.waitFor({state: 'hidden'});
+  assert.ok((await workspace()).state.concentration);
   await toggle.press('Enter');
   await list.waitFor();
 }
@@ -313,7 +336,8 @@ async function resizeWhileCollapsed(page) {
 }
 
 const results = [];
-const browser = await chromium.launch({channel: 'msedge', args: largeType ? ['--blink-settings=minimumFontSize=24'] : []});
+const engine = process.env.SKAZ_QA_ENGINE ? {executablePath: process.env.SKAZ_QA_ENGINE} : {channel: 'msedge'};
+const browser = await chromium.launch({...engine, args: largeType ? ['--blink-settings=minimumFontSize=24'] : []});
 try {
   for (const profile of profiles) {
     const wide = profile.width >= 1000 && profile.height >= 600;
@@ -332,6 +356,7 @@ try {
       await checkResourceMarks(page);
       if (largeType) {
         if (wide) await filterAndRestore(page);
+        if (profile.width === 1180) await collapseWithConcentration(page);
         if (profile.width === 390) await checkCompactConcentration(page);
         results.push({...profile, wide, largeType, resourceMarks: true, filterAndRestore: wide});
         console.log(profile.width + '×' + profile.height + ' ' + profile.theme + ' enlarged markers passed');
