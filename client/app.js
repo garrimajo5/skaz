@@ -3835,6 +3835,8 @@ if(typeof ResizeObserver!=='undefined'){
  let content = null;
  let navWidth = 0;
  let navScrollWidth = 0;
+ const campaignEntry=nav?.querySelector('[data-campaign-entry]');
+ let lastDockLayout='';
  const sidebarNav=$('.sidebar nav');
  let sidebarHeight=0,sidebarContent=0;
  const measure = () => {
@@ -3842,6 +3844,15 @@ if(typeof ResizeObserver!=='undefined'){
    sidebarHeight=sidebarNav.clientHeight;
    sidebarContent=sidebarNav.scrollHeight;
    revealSidebarControl(sidebarNav,navigationTarget(sidebarNav));
+  }
+  // Measure full captions once per layout, never on a manual scroll or a page switch.
+  if(nav?.clientWidth){
+   const layout=[nav.clientWidth,campaignEntry?.hidden,getComputedStyle(nav.firstElementChild).fontSize].join('/');
+   if(layout!==lastDockLayout){
+    lastDockLayout=layout;
+    nav.removeAttribute('data-short-labels');
+    if(nav.scrollWidth>nav.clientWidth)nav.setAttribute('data-short-labels','');
+   }
   }
   if(nav && (nav.clientWidth !== navWidth || nav.scrollWidth !== navScrollWidth)){
    navWidth = nav.clientWidth;
@@ -3857,7 +3868,7 @@ if(typeof ResizeObserver!=='undefined'){
   scheduleWorkspaceNotice();
  };
  const observer = new ResizeObserver(measure);
- for(const element of [bar, nav, sidebarNav]) if(element) observer.observe(element,{box:'border-box'});
+ for(const element of [bar, nav, campaignEntry, sidebarNav]) if(element) observer.observe(element,{box:'border-box'});
  const contentObserver = new ResizeObserver(scheduleWorkspaceNotice);
  const observeWorkspace = () => {
   const nextContent = main?.querySelector('.workspace-content') || null;
