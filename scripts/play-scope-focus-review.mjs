@@ -4,9 +4,10 @@ import {mkdirSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
-const [playwrightPackage, out] = process.argv.slice(2);
-if (!playwrightPackage || !out || process.argv.length !== 4) {
-  throw new Error('Usage: node scripts/play-scope-focus-review.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR');
+const [playwrightPackage, out, option] = process.argv.slice(2);
+const largeType = option === '--large-type';
+if (!playwrightPackage || !out || process.argv.length !== (largeType ? 5 : 4)) {
+  throw new Error('Usage: node scripts/play-scope-focus-review.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type]');
 }
 const {chromium} = createRequire(resolve(playwrightPackage))('playwright');
 const fixture = createQuickAccessFixture();
@@ -47,6 +48,22 @@ async function geometry(button) {
   });
 }
 
+// A large font pushes the filter row below the fold. Only move the document
+// vertically, leaving the application's own horizontal restoration observable.
+async function returnedFilter(page, button) {
+  const initial = await geometry(button);
+  if (!largeType) return initial;
+  const [,y,,height] = initial.rect;
+  const middle = y+height/2;
+  if (middle < 0 || middle >= page.viewportSize().height) {
+    await page.evaluate(top=>window.scrollBy(0,top-innerHeight/2),middle);
+    await waitPaint(page);
+  }
+  const visible = await geometry(button);
+  assert.equal(visible.scroll[0],initial.scroll[0]);
+  return visible;
+}
+
 async function checkScopeReturn(page, {touch,viewport,theme,forcedColors}) {
   const all = page.locator('[data-play-spell-scope=all]');
   if (touch) await all.tap();
@@ -71,7 +88,7 @@ async function checkScopeReturn(page, {touch,viewport,theme,forcedColors}) {
   const verify = async () => {
     await all.waitFor();
     await waitPaint(page);
-    const result = await geometry(all);
+    const result = await returnedFilter(page,all);
     assert.ok(result.hit && result.pressed==='true' && !result.focused, JSON.stringify(result));
     assert.equal(result.scroll[0],selected.scroll[0]);
     return result;
@@ -123,7 +140,7 @@ async function checkScopeReturn(page, {touch,viewport,theme,forcedColors}) {
   await navigate('play');
   await all.waitFor();
   await waitPaint(page);
-  const fromWide = await geometry(all);
+  const fromWide = await returnedFilter(page,all);
   assert.ok(fromWide.hit && fromWide.pressed==='true' && !fromWide.focused &&
     fromWide.clipped.every(px=>px<=1) && fromWide.scroll[0]>0,JSON.stringify(fromWide));
   if (viewport.width===320 && theme==='polar' && forcedColors==='none') {
@@ -136,7 +153,7 @@ async function checkScopeReturn(page, {touch,viewport,theme,forcedColors}) {
   const sameRow = await scopeRow.evaluateHandle(el=>el);
   await page.setViewportSize(viewport);
   await waitPaint(page);
-  const resized = await geometry(all);
+  const resized = await returnedFilter(page,all);
   assert.ok(resized.pressed==='true' && resized.hit &&
     resized.clipped.every(px=>px<=1) && resized.scroll[0]>0,JSON.stringify(resized));
   assert.ok(await scopeRow.evaluate((current,initial)=>current===initial,sameRow));
@@ -171,7 +188,10 @@ try {
     fixture.server.listen(4337,'127.0.0.1',ok);
   });
   const revision = (await (await fetch(origin+'/api/workspace')).json()).revision;
-  browser = await chromium.launch({channel:'msedge'});
+  browser = await chromium.launch({
+    channel:'msedge', ignoreDefaultArgs:['--hide-scrollbars'],
+    args:largeType ? ['--blink-settings=minimumFontSize=24'] : [],
+  });
   mkdirSync(out,{recursive:true});
   const rows = [];
   for (const viewport of scenarios) {
