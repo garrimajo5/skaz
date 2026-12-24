@@ -9,7 +9,7 @@ if(!process.argv[2])throw Error('Usage: node scripts/verify-journal-decision-252
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const origin='http://127.0.0.1:4337';
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-const profiles=[[390,844,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[320,568,'coal'],[1512,982,'polar'],[568,320,'atlas']];
+const profiles=[[390,844,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[320,568,'coal'],[1512,982,'polar'],[568,320,'atlas'],[390,320,'polar']];
 
 async function verify(browser,width,height,theme){
  const store=createFieldFixture({campaignPeople:true});
@@ -192,8 +192,9 @@ async function verify(browser,width,height,theme){
  }
 }
 
+const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
 for(const size of [24,0]){
- const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:size?['--blink-settings=minimumFontSize=24']:[]});
+ const browser=await chromium.launch({...engine,ignoreDefaultArgs:['--hide-scrollbars'],args:size?['--blink-settings=minimumFontSize=24']:[]});
  try{for(const profile of profiles)await verify(browser,...profile);}
  finally{await browser.close();}
 }
