@@ -2537,9 +2537,14 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
 }
 
 /* Keep the query and its clear button legible above a phone keyboard. */
+@media (max-width: 420px) {
+  #personal-quest-search { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Short campaign searches have their own notice layout. */
 @media (max-width: 420px) and (min-height: 261px) {
   #campaign-search label > span { width: fit-content; }
-  #personal-quest-search, #campaign-search {
+  #campaign-search {
     grid-template-columns: minmax(0, 1fr);
   }
 }
