@@ -2624,6 +2624,15 @@ function positionWorkspaceNotice(campaign=false){
     const focused=document.activeElement.getBoundingClientRect();
     shift=offset(0,[focused,...menuBounds,...controls.filter(rect=>rect.top>=top&&rect.bottom<=bottom)]);
    }
+   // On a very narrow journal the full message can push Undo off screen.
+   // Keep the focused action, menu and the centre of other commands accessible.
+   if(shift===undefined&&topUndo&&page==='journal'){
+    const centres=controls.map(r=>{
+     const inset=Math.max(0,(r.right-r.left-44)/2);
+     return {left:r.left+inset,right:r.right-inset,top:r.top,bottom:r.bottom};
+    });
+    shift=offset(0,[...menuBounds,document.activeElement.getBoundingClientRect(),...centres]);
+   }
    // On a full-height menu the only free space may be beside the logo.
    // Prefer the active menu and Undo over controls on the page behind it.
    if(shift===undefined&&topUndo&&$('#session-menu')?.open)shift=offset(0,menuBounds);
@@ -3134,7 +3143,7 @@ window.addEventListener('resize',syncDialogViewport);
 $('#dialog-content').addEventListener('focusin',event=>{
  rememberDialogReadingFocus(event.currentTarget);
  const field=event.target;
- if(field.matches('.advancement-class-choice input:focus-visible')||field.matches('#play-summon-form label > input')||isAgreementControl(field)||isKeyboardAdvancementField(field)||questStepForDescription(field))requestAnimationFrame(()=>{
+ if(field.matches('.advancement-class-choice input:focus-visible')||field.matches('#play-summon-form label > input')||isNoteControl(field)||isAgreementControl(field)||isKeyboardAdvancementField(field)||questStepForDescription(field))requestAnimationFrame(()=>{
   if(document.activeElement===field)revealWorkspaceDialogControl();
  });
 });
@@ -3330,6 +3339,9 @@ function isKeyboardAdvancementField(field){
 function questStepForDescription(field){
  return field?.id?.startsWith('quest-step-')?field.closest('.quest-step-editor'):null;
 }
+function isNoteControl(field){
+ return field?.matches?.('#note-body, #save-note');
+}
 function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const field=document.activeElement;
  const advancementField=isKeyboardAdvancementField(field);
@@ -3339,7 +3351,7 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const resizeFocus=resized&&(field?.matches?.('#dialog[open][data-reveal-focus-on-resize] #dialog-content *')||
   (field?.id==='dialog-content'&&isCampaignReference(field)));
  const agreementField=isAgreementControl(field);
- const fitted=classCard||stageHeading||advancementField||agreementField||resizeFocus||field?.matches?.('#dialog[open][data-dialog-viewport="form"] [data-fit-dialog-viewport] *');
+ const fitted=isNoteControl(field)||classCard||stageHeading||advancementField||agreementField||resizeFocus||field?.matches?.('#dialog[open][data-dialog-viewport="form"] [data-fit-dialog-viewport] *');
  if(!fitted&&!field?.matches?.('#dialog[open] #dialog-content :is(#place-form,#quest-form,#proposal-form,[data-fit-dialog-viewport]) :is(input,textarea,select)'))return;
  const content=field.closest('#dialog-content');
  const previous=(resizeFocus||resized&&stageHeading)&&dialogReadingFocus?.field===field?dialogReadingFocus:null;
@@ -3377,7 +3389,7 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const {top,bottom,pinned}=dialogControlViewport(content,region,field);
  const focused=field.getBoundingClientRect();
  const questStep=questStepForDescription(field);
- const outlineTarget=classCard||(questStep||stageHeading||advancementField||agreementField||resizeFocus&&field.matches(':focus-visible')?field:null);
+ const outlineTarget=classCard||(isNoteControl(field)||questStep||stageHeading||advancementField||agreementField||resizeFocus&&field.matches(':focus-visible')?field:null);
  const outline=outlineTarget?getComputedStyle(outlineTarget):null;
  const outlineClearance=outline?Math.max(0,(parseFloat(outline.outlineWidth)||0)+(parseFloat(outline.outlineOffset)||0)):0;
  // Keep the step number with its description when possible, then fall back to the label.
