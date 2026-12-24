@@ -1688,12 +1688,25 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
     max-inline-size: none;
     gap: 1px;
   }
-  .play-turn-counts button { column-gap: 1px; padding-inline: 0; }
+  .play-turn-counts button { column-gap: 2px; padding-inline: 0; }
+  .play-turn-counts button [data-ui-icon] { inline-size: 16px; }
+  .play-turn-caption { padding-inline: 3px; }
   .play-turn-counts strong { font-size: var(--ui-small); }
 }
 
 .play-turn-card { display: contents; }
-.play-rail-heading, .play-turn-heading, .play-turn-hint { display: none; }
+.play-rail-heading, .play-turn-heading, .play-turn-hint span { display: none; }
+.play-turn-hint {
+  /* Do not widen the counter row at the expense of the spell slots. */
+  inline-size: 0;
+  min-inline-size: 0;
+  flex: 0 0 100%;
+  order: -1;
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--ui-small);
+  overflow-wrap: anywhere;
+}
 #skip-to-resources { display: none; }
 
 @media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {
@@ -1809,7 +1822,8 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
     text-transform: uppercase;
   }
   .play-rail-heading h2 { margin: 0; font: inherit; font-weight: 600; }
-  .play-turn-hint { display: block; margin: 4px 0 0; color: var(--muted); font-size: var(--ui-secondary); }
+  .play-turn-hint { order: 0; margin-block-start: 7px; font-size: var(--ui-secondary); }
+  .play-turn-hint span { display: block; }
   .play-turn-counts [data-play-turn-counter="bonus"] [data-ui-icon] { color: var(--play-bonus-tone, var(--accent)); }
   /* Fit the mark in the existing column gap without moving the other vitals. */
   .play-hero-band .play-gold { padding-inline-start: 16px; margin-inline-start: -16px; }

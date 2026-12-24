@@ -1535,6 +1535,32 @@ test('turn editor describes the actual summon and a stale form cannot change its
  assert.equal(h.memory.get(key),before);
 });
 
+test('turn guidance distinguishes manual actions from a spell slot payment',async()=>{
+ const h=harness({environment:{render(){}}});
+ h.setSlots({1:3,2:3,3:2});
+ await loaded(h,[spell('Missile',1)]);
+ const guidance=()=>{
+  const html=h.api.view();
+  assert.match(html,/role="group" aria-label="Остаток действий хода" aria-describedby="play-turn-hint"/);
+  assert.equal(html.match(/id="play-turn-hint"/g)?.length,1);
+  assert.match(html,/id="play-turn-hint">В бою отмечай действия вручную\./);
+ };
+ guidance();
+ await h.click('play-battle-toggle');
+ await h.click('',{playCast:'Missile'});
+ assert.equal(h.casts.length,1);
+ assert.equal(h.casts[0][1].level,1);
+ assert.match(h.api.view(),/aria-label="Действия: осталось 1"/);
+ await h.click('play-turn-action',{playTurnCounter:'action'});
+ h.get('play-turn-form').onsubmit({preventDefault(){},
+  target:{elements:{remaining:{value:'0'},maximum:{value:'1'}}}});
+ assert.match(h.api.view(),/aria-label="Действия: осталось 0"/);
+ await h.click('play-next-round');
+ assert.match(h.api.view(),/aria-label="Действия: осталось 1"/);
+ assert.equal(h.casts.length,1);
+ guidance();
+});
+
 test('manual turn counters retain zero, reset on round and keep values separate by actor and context',async()=>{
  const h=harness({environment:{render(){}}});
  const key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
