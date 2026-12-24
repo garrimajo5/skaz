@@ -102,16 +102,25 @@ async function check(width,height,theme,retry){
   await page.goto(origin+'/#play');
   await page.locator('#sync-status[data-state=ready]').waitFor();
   assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
-  const rotate=async(w,h)=>{await page.setViewportSize({width:w,height:h});await frame(page);await frame(page)};
+  const checkScrollbar=async()=>{
+   if(scrollbars)assert.ok(await page.evaluate(()=>innerWidth>document.documentElement.clientWidth),'expected a non-overlay scrollbar');
+  };
+  const rotate=async(w,h)=>{
+   await page.setViewportSize({width:w,height:h});
+   await frame(page);
+   await frame(page);
+   // A modal locks page scrolling until Escape.
+   if(!await page.locator('#dialog[open]').count())await checkScrollbar();
+  };
   const acid=page.locator('[data-play-read][data-id$=":acid-splash"]');
   const cure=page.locator('[data-play-read][data-id$=":cure-wounds"]');
   const cast=page.locator('[data-play-cast$=":magic-missile"]');
   const item=page.locator('[data-play-read="item"]').first();
+  await checkScrollbar();
   if(retry){
    await retryOnTurn(page,{polar:cure,coal:cast,atlas:item}[theme],width,height,rotate);
    return;
   }
-  if(scrollbars)assert.ok(await page.evaluate(()=>innerWidth>document.documentElement.clientWidth),'expected a non-overlay scrollbar');
   const revision=(await read()).revision;
   // Escape should restore the complete name even when the centre was already visible.
   await acid.press('Enter');
@@ -119,6 +128,7 @@ async function check(width,height,theme,retry){
   await rotate(width,height);
   await page.keyboard.press('Escape');
   await frame(page);
+  await checkScrollbar();
   await visible(acid);
   for(const control of [item,cure,cast]){
    await rotate(height,width);
