@@ -12,11 +12,38 @@ const common=['play','hero','spells','inventory','journal','quests','campaign','
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 const rail='.sidebar nav:visible,.bottomnav:visible';
 
+async function verifyTabletDock(page,size){
+ const dock=page.locator('.bottomnav');
+ const buttons=dock.locator('button:visible');
+ for(const width of [744,720,768,820,1000,744]){
+  await page.setViewportSize({width,height:1133});await settle(page);
+  const area=await dock.evaluate(nav=>[nav.clientWidth,nav.scrollWidth,nav.scrollLeft]);
+  assert.ok(area[1]<=area[0]&&area[2]===0,JSON.stringify({width,size,area}));
+  const rows=await buttons.evaluateAll(measure);
+  assert.equal(rows.length,8);
+  assert.ok(rows.every(r=>r.visible&&r.inside&&r.centered&&r.rect[0]>=44&&r.rect[1]>=44),JSON.stringify(rows));
+  assert.equal(await dock.getByRole('button',{name:/Справочник/}).count(),1);
+  const short=size===24&&width<1000;
+  assert.equal((await buttons.first().innerText()).trim(),short?'Игра':'Быстрый доступ');
+  assert.equal((await buttons.last().innerText()).trim(),short?'Справка':'Справочник');
+  for(const [target,key] of [[buttons.last(),'library'],[buttons.first(),'play']]){
+   const box=await target.boundingBox();
+   await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+   await settle(page);
+   assert.equal(await dock.locator('[aria-current=page]').getAttribute('data-page'),key);
+   assert.equal(await dock.evaluate(nav=>nav.scrollLeft),0);
+   const after=await buttons.evaluateAll(measure);
+   assert.deepEqual(after.map(r=>r.rect),rows.map(r=>r.rect),'tab moved at '+width);
+  }
+ }
+}
+
 async function verify(page,size){
  const buttons=page.locator(rail).locator('button:visible');
  await page.goto(origin+'/#play');
  await page.locator('nav [data-page=play][aria-current=page]:visible').waitFor();
  await page.evaluate(()=>document.fonts.ready);
+ await verifyTabletDock(page,size);
  for(const width of [390,412,421,430,440,479,480]){
   await page.setViewportSize({width,height:844});await settle(page);
   const dock=page.locator('.bottomnav');
@@ -26,7 +53,7 @@ async function verify(page,size){
    assert.ok((await buttons.evaluateAll(measure)).every(row=>row.visible&&row.rect[0]>=44&&row.rect[1]>=44));
   }
   const quick=dock.locator('[data-page=play]');
-  assert.equal((await quick.innerText()).trim(),width<480?'Игра':'Быстрый доступ');
+  assert.equal((await quick.innerText()).trim(),width<480||size===24?'Игра':'Быстрый доступ');
   assert.equal(await dock.getByRole('button',{name:/Быстрый доступ/}).count(),1);
  }
  let selections=0,rotations=0;
