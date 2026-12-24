@@ -382,6 +382,7 @@ const SkazPlayPresentation = (() => {
         </span>
       </div>${turnCounters(round,turnCounts)}<p class="play-turn-hint">В бою нажми на счётчик для правки.<br>Новый раунд восстановит действия.</p></section>${summon?'':resources()}</div>
       <div class="play-layout">
+        ${summon?'':'<button type="button" class="skip-to-content" id="skip-to-resources" aria-controls="play-resource-toggle">К ресурсам</button>'}
         <div class="play-actions">
           ${switcher}
           <p class="play-section-caption" aria-hidden="true">Всё для твоего хода</p>
