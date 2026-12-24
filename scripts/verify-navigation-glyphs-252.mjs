@@ -107,7 +107,8 @@ async function dialogs(browser,theme){
    await nav.locator(magic?'[data-page=spells]':'[data-campaign-people-shortcut]').tap();
    const trigger=magic?page.locator('#book-add-spell'):page.getByRole('button',{name:'Добавить персонажа',exact:true});
    await trigger.tap();
-   await dialog.locator(magic?'#play-search-query':'.campaign-form input[name=name]').waitFor();
+   const field=dialog.locator(magic?'#play-search-query':'.campaign-form input[name=name]');
+   await field.waitFor();
    for(const [width,height] of sizes){
     await page.setViewportSize({width,height});
     await settle(page);
@@ -119,7 +120,15 @@ async function dialogs(browser,theme){
    await page.setViewportSize(mode==='touch'?{width:1512,height:982}:{width:390,height:844});
    await settle(page);
    if(mode==='touch')await close.locator('svg').tap();
-   else await close.press('Enter');
+   else{
+    assert.ok(await field.evaluate(el=>el===document.activeElement),section+' field focus');
+    for(let i=0;i<20&&!await close.evaluate(el=>el===document.activeElement);i++){
+     await page.keyboard.press('Tab');
+     assert.ok(await dialog.evaluate(el=>el.contains(document.activeElement)),section+' escaped dialog');
+    }
+    assert.ok(await close.evaluate(el=>el===document.activeElement),section+' close unreachable');
+    await page.keyboard.press('Enter');
+   }
    await dialog.waitFor({state:'hidden'});
    await settle(page);
    assert.ok(await trigger.evaluate(el=>el===document.activeElement),section+' focus');
