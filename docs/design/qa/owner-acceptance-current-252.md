@@ -94,7 +94,7 @@ node scripts/verify-catalog-book-recovery-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JS
 | Критерий #252 | Доказательство |
 | --- | --- |
 | Компоновка, панель героя и видимые ресурсы | Кадры и измерения выше |
-| Расход, отмена, фокус, концентрация и смена раунда | [Широкая раскладка](figma-288-quick-access-252.md) · [Отмена](figma-288-desktop-undo-252.md) · [Фокус широкой шапки](sticky-header-tab-252.md) |
+| Расход, отмена, фокус, концентрация и смена раунда | [Широкая раскладка](figma-288-quick-access-252.md) · [Отмена](figma-288-desktop-undo-252.md) · [Подтверждение после потери ответа](resource-acknowledgement-252.md) · [Фокус широкой шапки](sticky-header-tab-252.md) |
 | Восстановление связи, десять операций и повтор без дублей | [Маршрут NET-10 на вымышленной игре](../../qa/field-acceptance-plan.md#подготовка-и-порядок) · [Результат Edge](https://github.com/garrimajo5/skaz/issues/1#issuecomment-7238941565) |
 | Широкий, телефон и два планшетных размера | Кадры выше и [физический Xiaomi #15](https://github.com/garrimajo5/skaz/issues/15) после выхода на устройство |
 | Реальный старый Chrome | [Нативный Chrome 94 #812](https://github.com/garrimajo5/skaz/issues/812) |
