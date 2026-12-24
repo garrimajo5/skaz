@@ -1542,13 +1542,13 @@ body[data-page="play"] .play-layout { display: block; }
   flex-flow: row nowrap;
   inline-size: max-content;
   max-inline-size: none;
-  gap: 4px;
+  gap: 0;
   margin: 0;
 }
 #quick-state .quick-resources .resource-group {
   flex: none;
   max-inline-size: none;
-  padding: 0 3px;
+  padding: 0 2px;
   border: 0;
   border-inline-end: 1px solid var(--line);
   background: transparent;

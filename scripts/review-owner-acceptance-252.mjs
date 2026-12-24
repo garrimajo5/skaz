@@ -25,7 +25,7 @@ const origin='http://127.0.0.1:4337';
 const profiles=[
  {width:1512,height:982,theme:'polar',capture:['play','hero','hero-sticky','inventory','spells','quests','journal','people','library','campaign']},
  {width:1180,height:820,theme:'coal',capture:['play','hero-sticky']},
- {width:820,height:1180,theme:'atlas',capture:['spells','hero-sticky']},
+ {width:820,height:1180,theme:'atlas',capture:['play','spells','hero-sticky']},
  {width:390,height:844,theme:'polar',capture:['play','health','hero-sticky']},
 ];
 const routes=['hero','spells','inventory','quests','journal','people','library','campaign'];
@@ -143,6 +143,7 @@ async function screen(page, profile, route) {
  assert.equal(name,'Тестовый странник');
  const health=await page.locator('#workspace-health').getAttribute('aria-label');
  assert.match(health,/40 из 40/);
+ if(route==='play'&&profile.width===820)info.tabletResources=await verifyTabletResources(page);
  if(profile.capture.includes(route)){
   await page.screenshot({path:join(out,profile.width+'-'+route+'.png'),scale:'css'});
  }
@@ -623,6 +624,26 @@ async function checkCharacterToolbar(page,profile) {
  }
  await checkStatsReview(page,profile);
  return {sections:expected.length,checkedHeadings:expected,levelReturnRestored:true,statsFocusRestored:true,visibleAtEnd:true,visibleOnTab:true,headingFocused:true,editorFocusRestored:true};
+}
+
+async function verifyTabletResources(page){
+ await page.evaluate(()=>document.fonts.ready);
+ await frame(page);
+ const info=await page.locator('#quick-resource-list').evaluate(list=>{
+  const rail=list.getBoundingClientRect();
+  const buttons=[...list.querySelectorAll('.resource-dots button')];
+  const visible=buttons.every(button=>{
+   const r=button.getBoundingClientRect();
+   return r.width>=44&&r.height>=44&&r.left>=rail.left&&r.right<=rail.right&&
+    button.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+  });
+  return {available:list.clientWidth,content:list.scrollWidth,targets:buttons.length,visible};
+ });
+ // This fixture has three slot levels and four inspiration dice. Larger
+ // rosters must retain horizontal scrolling instead of shrinking targets.
+ assert.equal(info.targets,13,JSON.stringify(info));
+ assert.ok(info.visible&&info.content<=info.available,JSON.stringify(info));
+ return info;
 }
 
 async function run(browser,profile) {
