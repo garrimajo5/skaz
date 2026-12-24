@@ -1521,6 +1521,7 @@ function navigationTarget(nav,selected){
  return selected || nav.querySelector('[aria-current="page"]');
 }
 let navigationContext;
+let workspaceResizeFocus=null;
 function syncWorkspaceNavigation(){
  // A confirmed switch can keep the same route. Otherwise respect a manual swipe.
  const context=SkazStorage.contextKey();
@@ -1548,11 +1549,13 @@ function syncWorkspaceNavigation(){
   if(compact)SkazUI.revealInlineControl(nav,targetButton);
   else revealSidebarControl(nav,targetButton);
  });
- // Only live global navigation survives a hero change. Never rebind a
- // remembered control from the previous character's content.
+ // A live navigation button is shared across heroes. Refresh its guard
+ // in place so a compact Campaign button still remembers Map or People.
  const active=document.activeElement;
- if(switched&&active?.matches?.(workspaceNavButtons)&&active.getClientRects().length){
-  rememberWorkspaceResizeFocus({target:active});
+ if(switched&&workspaceResizeFocus&&workspaceResizeFocus.target===active&&workspaceResizeFocus.route===routeVersion
+  &&active.matches(workspaceNavButtons)&&active.getClientRects().length){
+  workspaceResizeFocus.context=context;
+  workspaceResizeFocus.current=active.getAttribute('aria-current')==='page';
  }
 }
 let displayedWorkspaceEntry=null,seenWorkspaceEntry=null,seenWorkspaceHistoryLength=0;
@@ -3391,7 +3394,7 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
 }
 const workspaceNavButtons=':is(.sidebar nav, .bottomnav) button';
 const catalogResultSelector='#catalog-results [data-catalog-entry], #catalog-results [data-catalog-book], #personal-spell-results [data-personal-spell]';
-let workspaceResizeFocus=null;
+
 function workspaceControlVisible(target,{fully=false}={}){
  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
  const box=target.getBoundingClientRect();
