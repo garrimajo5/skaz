@@ -186,6 +186,10 @@ async function checkHealthReturn(){
   const back=await geometry();
   assert.equal(back.focus,'play-actor-next');
   assert.ok(back.top>=back.crest&&back.previous&&back.next,JSON.stringify({width,back}));
+  // Manual scrolling can bring the previous actor under the fixed menu.
+  await page.evaluate(y=>window.scrollBy(0,y-6),back.top);await frame(page);
+  const scrolled=await geometry();
+  assert.ok(scrolled.previous&&scrolled.next,JSON.stringify({width,scrolled}));
  }
  await tap(manager);assert.equal(await list.count(),4);
  console.log('summon HP after rotation: zero, focus and both arrows OK');
