@@ -36,12 +36,19 @@ async function checkSlotNotice(page,stage){
  const state=await page.locator('#toast.show').evaluate(t=>{
   const label=t.firstElementChild,button=t.querySelector('#undo');
   const r=button.getBoundingClientRect();
+  const box=t.getBoundingClientRect();
+  const clear=Array.from(document.querySelectorAll('.resource-dots button')).every(el=>{
+   const cell=el.getBoundingClientRect();
+   const overlapX=Math.min(box.right,cell.right)-Math.max(box.left,cell.left);
+   const overlapY=Math.min(box.bottom,cell.bottom)-Math.max(box.top,cell.top);
+   return overlapX<=1||overlapY<=1;
+  });
   const compact=t.classList.contains('slot-notice-short');
   const visible=compact?t.querySelector('.slot-notice-balance'):label;
   return {
    // After a 700×212 rotation the viewport is only 212px wide.
    // Preserve the established icon-only fallback in that orientation.
-   minimal:innerWidth===212&&t.classList.contains('workspace-notice-action-only'),
+   clear,minimal:innerWidth===212&&t.classList.contains('workspace-notice-action-only'),
    value:visible.innerText.includes('3 → 2'),
    full:label.textContent.includes('Ячейки 1 круга: 3 → 2'),
    readable:label.clientWidth>1&&label.clientHeight>1&&
@@ -49,7 +56,7 @@ async function checkSlotNotice(page,stage){
    undo:button.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))
   };
  });
- assert.ok(state.undo&&state.full&&(state.minimal||state.value&&state.readable),stage+' '+JSON.stringify(state));
+ assert.ok(state.clear&&state.undo&&state.full&&(state.minimal||state.value&&state.readable),stage+' '+JSON.stringify(state));
 }
 async function checkPendingNav(page,route,release,undo,before,rotate,ids){
  // Keep the current route until Enter, even if a navigation rail is replaced.
