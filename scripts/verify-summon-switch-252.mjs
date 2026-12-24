@@ -414,10 +414,16 @@ async function openDraftAcrossSave(page,deliver){
   assert.ok(await summons.evaluate(hit),'focus after cancel');
 }
 
-async function checkPendingSlot(width,height,theme,scenario,cancel){
+async function checkPendingSlot(width,height,theme,scenario,remaining,cancel){
  const keyboard=scenario==='lost above keyboard';
  const rotate=keyboard||scenario==='lost during edit';
  const delayResponse=scenario!=='delayed request',lost=rotate||scenario==='lost response';
+ const circle=(keyboard||cancel)?3:rotate?2:1;
+ // Keep the intended last-slot and partial spends independent of the run order.
+ const {revision,state}=store.read();
+ if(state.slots[circle]!==remaining){
+  store.update({mutationId:randomUUID(),expectedRevision:revision,label:'QA',state:{...state,slots:{...state.slots,[circle]:remaining}}});
+ }
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(5000);
  const initial=store.read(),errors=[];
@@ -443,8 +449,8 @@ async function checkPendingSlot(width,height,theme,scenario,cancel){
    }catch(error){pending.reject(error);errors.push(error.message)}
   });
   const id=rotate||cancel?await prepareSummon(page):null;
-  const circle=(keyboard||cancel)?3:rotate?2:1;
-  if(cancel)assert.equal(initial.state.slots[circle],1);
+  assert.equal(initial.state.slots[circle],remaining);
+  if(cancel)assert.equal(remaining,1);
   const slot=page.locator('#quick-resource-list button[data-resource=slot'+circle+'][data-delta="-1"]').first();
   await slot.focus();
   await page.keyboard.press('Enter');
@@ -508,25 +514,22 @@ try{
  else profiles.push([1512,982,'polar']);
  for(const profile of profiles)await check(profile);
  if(!rotationMode){
-  await checkPendingSlot(390,844,'polar','delayed request');
-  await checkPendingSlot(820,1180,'coal','delayed response');
-  await checkPendingSlot(568,320,'atlas','delayed response');
-  await checkPendingSlot(320,568,'polar','lost response');
-  await checkPendingSlot(820,1180,'coal','lost during edit');
-  await checkPendingSlot(1180,820,'atlas','lost during edit');
-  await checkPendingSlot(320,568,'polar','lost above keyboard');
-  await checkPendingSlot(568,320,'coal','lost above keyboard');
-  for(const [width,height,theme,scenario,method] of [
-   [320,568,'polar','delayed response','escape'],
-   [568,320,'coal','delayed response','close'],
-   [820,1180,'atlas','lost response','close'],
-   [1180,820,'polar','lost response','escape']
-  ]){
-   // Spend the last slot each time, independently of previous network cases.
-   const {revision,state}=store.read();
-   store.update({mutationId:randomUUID(),expectedRevision:revision,label:'QA',state:{...state,slots:{...state.slots,3:1}}});
-   await checkPendingSlot(width,height,theme,scenario,method);
-  }
+  for(const profile of [
+   [390,844,'polar','delayed request',4],
+   [820,1180,'coal','delayed response',3],
+   [568,320,'atlas','delayed response',2],
+   [320,568,'polar','lost response',1],
+   [820,1180,'coal','lost during edit',3],
+   [1180,820,'atlas','lost during edit',2],
+   [320,568,'polar','lost above keyboard',2],
+   [568,320,'coal','lost above keyboard',1],
+   [744,1133,'atlas','lost above keyboard',1],
+   [1133,744,'coal','lost during edit',1],
+   [320,568,'polar','delayed response',1,'escape'],
+   [568,320,'coal','delayed response',1,'close'],
+   [820,1180,'atlas','lost response',1,'close'],
+   [1180,820,'polar','lost response',1,'escape']
+  ])await checkPendingSlot(...profile);
  }
 }finally{
  await browser.close();
