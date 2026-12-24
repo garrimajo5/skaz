@@ -773,10 +773,11 @@ body[data-theme="polar"] .play-effects {
   }
   .shell > main { grid-area: 1 / 2; }
   .sidebar {
-    grid-area: 1 / 1;
-    position: sticky;
-    top: 0;
-    align-self: start;
+    /* A sticky rail follows fractional grid ends when scrollY rounds up. */
+    position: fixed;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    inline-size: var(--workspace-nav-width);
     height: 100dvh;
     min-height: 0;
     overflow: visible;
