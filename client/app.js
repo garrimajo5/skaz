@@ -3210,26 +3210,29 @@ $('#quick-state').addEventListener('focusin', event => {
  if (!button.matches('button:focus-visible') || panel.scrollWidth <= panel.clientWidth || getComputedStyle(panel).overflowX !== 'auto') return;
  requestAnimationFrame(() => {
   if (document.activeElement !== button) return;
-  const bounds = button.getBoundingClientRect();
-  const start = panel.getBoundingClientRect().left + panel.clientLeft;
-  const end = start + panel.clientWidth;
-  // Keep the sticky label beside its focused charge. For a wide group
-  // reveal only the nearest slice containing the button and the heading.
-  const group = button.closest('.resource-group');
-  const label = group?.querySelector('.tracker-heading');
-  if (label && getComputedStyle(label).position === 'sticky') {
-   const area = group.getBoundingClientRect();
-   const near = area.left - start, far = area.right - end;
-   // If one rectangle contains the other, only the button can need scrolling.
-   const shift = near * far <= 0 ? 0 : Math.abs(near) < Math.abs(far) ? near : far;
-   const offset = Math.max(bounds.right - end, Math.min(bounds.left - start, shift));
-   if (offset) panel.scrollLeft += Math.round(offset);
-   return;
-  }
-  if (bounds.left < start) panel.scrollLeft += bounds.left - start - 4;
-  else if (bounds.right > end) panel.scrollLeft += bounds.right - end + 4;
+  revealChargeGroup(panel,button);
  });
 });
+function revealChargeGroup(panel,button){
+ const bounds = button.getBoundingClientRect();
+ const start = panel.getBoundingClientRect().left + panel.clientLeft;
+ const end = start + panel.clientWidth;
+ // Keep the sticky label beside its focused charge. For a wide group
+ // reveal only the nearest slice containing the button and the heading.
+ const group = button.closest('.resource-group');
+ const label = group?.querySelector('.tracker-heading');
+ if (label && getComputedStyle(label).position === 'sticky') {
+  const area = group.getBoundingClientRect();
+  const near = area.left - start, far = area.right - end;
+  // If one rectangle contains the other, only the button can need scrolling.
+  const shift = near * far <= 0 ? 0 : Math.abs(near) < Math.abs(far) ? near : far;
+  const offset = Math.max(bounds.right - end, Math.min(bounds.left - start, shift));
+  if (offset) panel.scrollLeft += Math.round(offset);
+  return;
+ }
+ if (bounds.left < start) panel.scrollLeft += bounds.left - start - 4;
+ else if (bounds.right > end) panel.scrollLeft += bounds.right - end + 4;
+}
 function dialogControlRegion(content,field){
  const region=field.closest('.entity-fields,.proposal-fields,.charges-fields,.catalog-picker-results');
  // An auto-overflow field group may expand to its entire height after a rotation.
@@ -3459,9 +3462,18 @@ function rememberPlayControlVisibility(){
  if(focus.view&&(focus.view.width!==window.innerWidth||focus.view.height!==window.innerHeight))return;
  // A tall result can still be on screen after the reader has scrolled past its name.
  const anchor=hasCardTitle(focus.target)?catalogTitle(focus.target):focus.target;
- focus.view={width:window.innerWidth,height:window.innerHeight,visible:workspaceControlVisible(anchor)};
+ const rail=focus.resource&&page==='play'&&anchor.closest('#quick-resource-list');
+ let visible=workspaceControlVisible(anchor);
+ if(visible&&rail&&rail!==anchor){
+  const button=anchor.getBoundingClientRect(),strip=rail.getBoundingClientRect();
+  visible=button.right>strip.left&&button.left<strip.right;
+ }
+ focus.view={width:window.innerWidth,height:window.innerHeight,visible};
 }
 window.addEventListener('scroll',rememberPlayControlVisibility,{passive:true});
+$('#quick-state').addEventListener('scroll',event=>{
+ if(event.target.id==='quick-resource-list')rememberPlayControlVisibility();
+},{capture:true,passive:true});
 function focusQuickResourceList(){
  const list=$('#quick-resource-list');
  if(page==='play'&&list?.getClientRects().length){
@@ -3579,7 +3591,7 @@ function restoreWorkspaceResizeFocus(){
   if((focus.reading||resource&&(page==='play'||page==='inventory'||page==='spells'))&&document.activeElement===target){
    // window and visualViewport can report the same rotation. A previously
    // offscreen control peeking into the new view is not a request to scroll.
-   if(focus.reading&&focus.view?.visible===false){
+   if((focus.reading||resource&&page==='play'&&target.closest('#quick-resource-list .resource-group'))&&focus.view?.visible===false){
     focus.view={width:window.innerWidth,height:window.innerHeight,visible:false};
     return;
    }
@@ -3592,7 +3604,13 @@ function restoreWorkspaceResizeFocus(){
     else if(hasCardTitle(target))revealCatalogTitle(target);
     else if(target.dataset?.catalogBook!==undefined)revealCatalogBookAfterResize(target);
     else if(focus.reading)revealReadingFocus(target);
-    else revealWorkspaceResource(target);
+    else {
+     revealWorkspaceResource(target);
+     const rail=target.closest('#quick-resource-list');
+     if(rail&&rail.scrollWidth>rail.clientWidth&&getComputedStyle(rail).overflowX==='auto'){
+      revealChargeGroup(rail,target);
+     }
+    }
    }
    focus.view=null;
    rememberPlayControlVisibility();
