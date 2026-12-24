@@ -263,7 +263,9 @@ async function run(browser,profile){
    await focused.focus();
    if(profile.height===240)await focused.evaluate(el=>{
     el.scrollIntoView({block:'end',behavior:'instant'});
-    window.scrollBy(0,document.querySelector('.bottomnav').getBoundingClientRect().height+8);
+    // scrollIntoView may already account for scroll-padding on the document.
+    const bottom=document.querySelector('.bottomnav').getBoundingClientRect().top;
+    window.scrollBy({top:el.getBoundingClientRect().bottom-bottom+8,behavior:'instant'});
    });
    await settle(page);
    const id=await focused.getAttribute('data-target');
@@ -273,6 +275,10 @@ async function run(browser,profile){
     assert.ok((await focused.boundingBox()).y>=profile.height);
    }
    const previousBox=await focused.boundingBox();
+   if(profile.height===240){
+    const dock=await page.locator('.bottomnav').boundingBox();
+    assert.ok(previousBox.y>=0&&previousBox.y+previousBox.height<=dock.y,JSON.stringify({profile,previousBox,dock}));
+   }
    release();
    assert.equal((await result).status(),profile.status);
    await page.locator('#campaign-people-results[aria-busy=false]').waitFor({state:'attached'});
