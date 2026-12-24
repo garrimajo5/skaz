@@ -300,6 +300,10 @@ body[data-theme="polar"] .play-effects {
 .play-cast-picker, .play-concentration-marker,
 .play-spell-copy .play-action-kind, .play-action-command .play-price-caption { display: none; }
 .play-layout .play-cast-picker { position: relative; }
+@media (max-height: 360px) {
+  /* Leave room for Undo above the circle when the command wraps. */
+  .play-layout .play-cast-picker { align-self: flex-end; }
+}
 .play-layout .play-cast-select {
   display: block;
   appearance: none;
@@ -314,6 +318,14 @@ body[data-theme="polar"] .play-effects {
   color: var(--text);
   font-family: inherit;
   font-size: var(--ui-small);
+}
+.play-layout .play-cast-levels ~ .play-cast .play-command-label {
+  min-inline-size: 10ch;
+}
+.play-layout .play-cast-levels button:disabled {
+  color: var(--muted);
+  background: var(--panel);
+  text-decoration: line-through;
 }
 .play-layout .play-cast-chevron {
   position: absolute;

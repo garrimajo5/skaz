@@ -648,18 +648,19 @@ const SkazPlay = (()=>{
   return true;
  }
  const spellActionName=item=>SkazUI.spellControlName(item.entry,book.map(({entry})=>entry));
- function castLevelControls(item,levels,circle,spellName){
+ function castLevelControls(item,circles,levels,circle,spellName){
   const id=escape(item.catalogId),name=escape('Круг ячейки для '+spellName);
   const label=level=>level+' круг · осталось '+state.slots[level];
-  const buttons=levels.map(level=>'<button data-play-cast-level="'+id+'" data-level="'+level+'" aria-pressed="'+(level===circle)+'" aria-label="'+label(level)+'">'+level+'</button>').join('');
-  const options=levels.map(level=>'<option value="'+level+'" aria-label="'+label(level)+'"'+(level===circle?' selected':'')+'>Кр.'+level+'</option>').join('');
+  const disabled=level=>levels.includes(level)?'':' disabled';
+  const buttons=circles.map(level=>'<button data-play-cast-level="'+id+'" data-level="'+level+'" aria-pressed="'+(level===circle)+'" aria-label="'+label(level)+'"'+disabled(level)+'>'+level+'</button>').join('');
+  const options=levels.length?circles.map(level=>'<option value="'+level+'" aria-label="'+label(level)+'"'+disabled(level)+(level===circle?' selected':'')+'>Кр.'+level+'</option>').join(''):'<option value="" selected disabled>—</option>';
   return '<div class="play-cast-levels" role="group" aria-label="'+name+'">'+buttons+'</div>'+
-   '<span class="play-cast-picker"><select class="play-cast-select" data-play-cast-select="'+id+'" aria-label="'+name+'">'+options+'</select><span class="play-cast-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></span>';
+   '<span class="play-cast-picker"><select class="play-cast-select" '+(levels.length?'':'disabled ')+'data-play-cast-select="'+id+'" aria-label="'+name+'">'+options+'</select><span class="play-cast-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></span>';
  }
  const queueReviewHint=()=>SkazStorage.resourceConflictInContext?.()?' · Сначала сверь очередь':'';
  function castControls(item,name=spellActionName(item)){
   const spell=item.entry.spell,level=spell?.level,snapshot=castingSnapshot(),sheet=snapshot.characterSheet;
-  const {levels,counters}=SkazCasting.choices(snapshot,level);
+  const {circles,levels,counters}=SkazCasting.choices(snapshot,level);
   const manual=level>0&&!levels.length&&!counters.length;
   const reviewHint=queueReviewHint();
   const canCast=Number.isInteger(level)&&(manual||state.hp>0&&(level===0||levels.length>0||counters.length>0));
@@ -667,12 +668,13 @@ const SkazPlay = (()=>{
   const label=!Number.isInteger(level)?'круг не указан':manual?'Записать вручную':state.hp===0?'0 HP':level===0?'Применить':'Сотворить';
   const warning=!manual&&spell?.concentration&&state.concentration?'Сменит концентрацию «'+state.concentration+'»':'';
   const circle=selectedLevel(item);
-  const choices=!sheet&&level>0&&levels.length>1?castLevelControls(item,levels,circle,name):'';
+  const choices=circles.length>1?castLevelControls(item,circles,levels,circle,name):'';
   const agreement=manual&&SkazCasting.manualAgreement(snapshot,item.catalogId,level);
   const showCost=enabled||Boolean(reviewHint)&&canCast;
   const cost=manual?(agreement?'Согласовано с мастером':sheet?'нет доступного счётчика':'нет ячеек '+level+'+'):SkazPlayPresentation.castCost(showCost,level,!!sheet,circle);
-  const visibleCost=choices?SkazPlayPresentation.castCost(showCost,level,!!sheet,circle,true):cost;
-  return '<div class="play-casting-controls">'+choices+'<button class="play-cast play-action-command" data-play-cast="'+escape(item.catalogId)+'" '+(enabled?'':'disabled')+' aria-label="'+escape(label+': '+name+(cost?' · '+cost:'')+(warning?' · '+warning:'')+reviewHint)+'">'+SkazPlayPresentation.commandCopy(label,visibleCost,warning?'Сменит конц.':'',level===0||(!manual&&!sheet))+'</button></div>';
+  const compactManual=manual&&choices&&!agreement;
+  const visibleCost=compactManual?'0 ячеек':choices&&!manual?SkazPlayPresentation.castCost(showCost,level,!!sheet,circle,true):cost;
+  return '<div class="play-casting-controls">'+choices+'<button class="play-cast play-action-command" data-play-cast="'+escape(item.catalogId)+'" '+(enabled?'':'disabled')+' aria-label="'+escape(label+': '+name+(cost?' · '+cost:'')+(warning?' · '+warning:'')+reviewHint)+'">'+SkazPlayPresentation.commandCopy(compactManual?'Вручную':label,visibleCost,warning?'Сменит конц.':'',level===0||(!manual&&!sheet))+'</button></div>';
  }
  function openManualCast(item,captured,snapshot,trigger){
   const {catalogId,entry}=item,level=entry.spell.level;
@@ -974,10 +976,12 @@ const SkazPlay = (()=>{
      options.some((option,index)=>option.value!==nextOptions[index].value))return false;
   patchActionName(current.querySelector('.play-cast-levels'),incoming.querySelector('.play-cast-levels'));
   patchActionName(picker,nextPicker);
+  if(picker.disabled!==nextPicker.disabled)picker.disabled=nextPicker.disabled;
   choices.forEach((choice,index)=>SkazUI.patchButton(choice,nextChoices[index]));
   options.forEach((option,index)=>{
    const updated=nextOptions[index],label=updated.getAttribute('aria-label');
    if(option.getAttribute('aria-label')!==label)option.setAttribute('aria-label',label);
+   if(option.disabled!==updated.disabled)option.disabled=updated.disabled;
    if(option.defaultSelected!==updated.defaultSelected)option.defaultSelected=updated.defaultSelected;
   });
   if(picker.value!==nextPicker.value)picker.value=nextPicker.value;

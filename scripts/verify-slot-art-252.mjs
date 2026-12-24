@@ -4,19 +4,21 @@ import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const mode=process.argv[3];
-if(!process.argv[2]||mode&&mode!=='--lost-reply'||process.argv.length>4)
- throw Error('Usage: node scripts/verify-slot-art-252.mjs PLAYWRIGHT_PACKAGE_JSON [--lost-reply]');
-const lose=mode==='--lost-reply';
+if(!process.argv[2]||mode&&!['--lost-reply','--last-slot'].includes(mode)||process.argv.length>4)
+ throw Error('Usage: node scripts/verify-slot-art-252.mjs PLAYWRIGHT_PACKAGE_JSON [--lost-reply|--last-slot]');
+const lastSlot=mode==='--last-slot';
+const lose=lastSlot||mode==='--lost-reply';
+const initial=lastSlot?1:3;
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const origin='http://127.0.0.1:4337';
 const url=origin+'/api/resources/change';
-const fixture=createQuickAccessFixture({chargedItem:true,campaignPeople:lose});
+const fixture=createQuickAccessFixture({chargedItem:true,campaignPeople:lose,lastSlot});
 const read=async()=>await (await fetch(origin+'/api/workspace')).json();
 const settle=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 
 async function check(page,route,touch){
  const magic=route==='spells';
- const slot=page.locator((magic?'#magic-slot-balances':'#quick-resource-list')+' button[data-resource=slot1]').nth(2);
+ const slot=page.locator((magic?'#magic-slot-balances':'#quick-resource-list')+' button[data-resource=slot1]').nth(initial-1);
  const cards=magic?'#personal-spell-results .book-spell-card':'[data-play-read=spell], [data-play-read=item]';
  const ready=()=>page.locator('#sync-status[data-status=ready]').waitFor();
  await page.goto(origin+'/#'+route);
@@ -76,10 +78,10 @@ async function check(page,route,touch){
  },{cards,magic});
  assert.ok(count>0);
  const before=await read();
- assert.equal(before.state.slots[1],3);
+ assert.equal(before.state.slots[1],initial);
  const commands=[];
  page.on('request',req=>{if(req.url()===url)commands.push({method:req.method(),body:req.postDataJSON()})});
- for(const remaining of [2,3]){
+ for(const remaining of [initial-1,initial]){
   let release,committed;
   const gate=new Promise(resolve=>{release=resolve});
   const saved=new Promise(resolve=>{committed=resolve});
@@ -107,7 +109,7 @@ async function check(page,route,touch){
    await settle(page);
    assert.deepEqual(await page.evaluate(()=>window.artChecks()),[],route+' pending '+remaining);
   }finally{release()}
-  const expectedRevision=before.revision+(remaining===2?1:2);
+  const expectedRevision=before.revision+(remaining===initial?2:1);
   if(lose){
    await page.locator('#sync-status[data-state=problem]').waitFor();
    await settle(page);
@@ -124,6 +126,13 @@ async function check(page,route,touch){
   const confirmed=await read();
   assert.equal(confirmed.state.slots[1],remaining);
   assert.equal(confirmed.revision,expectedRevision);
+  if(lastSlot&&!magic){
+   const circle=page.locator('[data-play-cast-level][data-level="1"]').first();
+   assert.equal(await circle.isDisabled(),remaining===0);
+   const picker=page.locator('[data-play-cast-select]').first();
+   assert.equal(await picker.locator('option[value="1"]').isDisabled(),remaining===0);
+   assert.equal(await picker.inputValue(),remaining===0?'2':'1');
+  }
  }
  const step=lose?2:1;
  assert.deepEqual(commands.map(c=>c.method),Array(2*step).fill('POST'));
