@@ -503,6 +503,35 @@ test('same revision with a different context or a restored older revision is als
  }
 });
 
+test('resource notices acknowledge only validated commands when the next successful HTTP response is inconsistent',async()=>{
+ const {openStore}=await import('../server/store.mjs');
+ const store=openStore(':memory:');
+ try{
+  const first=Promise.withResolvers(),settled=Promise.withResolvers();
+  let requests=0;
+  const h=harness(memory(),memory(),async(url,options)=>{
+   if(url==='/api/workspace')return response(store.read());
+   assert.equal(url,'/api/resources/change');
+   const result=store.changeResource(JSON.parse(options.body));
+   if(++requests===1)await first.promise;
+   else result.resourceReceipt.mutationId=randomUUID();
+   return response(result);
+  },undefined,undefined,true);
+  await h.api.boot();
+  h.setRender((change,options)=>{
+   if(change==='resources'&&options?.resourceSettled)settled.resolve(options.acknowledgedResources);
+  });
+  const spend=()=>h.api.resourceDelta({kind:'slot',level:1},-1,h.api.snapshotKey());
+  const a=spend(),b=spend();
+  first.resolve();
+  const ids=await settled.promise;
+  assert.equal(requests,2);
+  assert.deepEqual([...ids],[a.mutationId]);
+  assert.ok(!ids.has(b.mutationId));
+  assert.equal(h.api.pendingCount(),1);
+ }finally{store.close();}
+});
+
 test('campaign and session pickers explain a delayed resource, retry, conflict or denial without switching',async()=>{
  for(const [status,reason] of [[503,/Отправить очередь/],[409,/Сверить очередь/],[403,/Нет доступа/]]){
   const receipt=Promise.withResolvers(),reads=[];

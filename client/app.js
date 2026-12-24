@@ -1315,7 +1315,8 @@ function focusPrivateRouteHeading(){
  heading.focus({preventScroll:true});
  return heading;
 }
-function render(change,{resourceSettled=false,resourceQueueChanged=false,removedItemId}={}){
+function render(change,{resourceSettled=false,resourceQueueChanged=false,removedItemId,acknowledgedResources}={}){
+ if(acknowledgedResources?.size)confirmResourceNotice(acknowledgedResources);
  const main=$('#main'), quick=$('#quick-state'), home=$('#quick-state-home');
  const workspaceSummary=$('.workspace-summary');
  if(!main||!quick||!home)return;
@@ -2262,7 +2263,7 @@ function workspaceNoticeVisible(){
 }
 function resetWorkspaceNoticeLayout(message){
  message.style?.removeProperty('transform');
- message.classList.remove('slot-notice-short','workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only','inventory-undo-compact','book-saved-check');
+ message.classList.remove('slot-notice-tight','slot-notice-short','workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only','inventory-undo-compact','book-saved-check');
 }
 function workspaceVerticalBounds(viewport){
  const start=viewport?.offsetTop??0;
@@ -2590,7 +2591,11 @@ function positionWorkspaceNotice(campaign=false){
   const detail=balance.parentElement;
   if(shift===undefined||detail.scrollHeight>detail.clientHeight+1||detail.scrollWidth>detail.clientWidth+1){
    message.classList.add('slot-notice-short','workspace-notice-icon-only');
-   let compact=offset()??offset(0)??offset(0,preferred,bounds.bottom);
+   // A translated notice can round past the shared edge of a spell picker.
+   // Keep horizontal clearance even when vertical space requires zero gap.
+   const padded=preferred.map(({left,right,top,bottom})=>({left:left-1,right:right+1,top,bottom}));
+   const compactOffset=()=>offset()??offset(0,padded)??offset(0,padded,bounds.bottom);
+   let compact=compactOffset();
    if(compact===undefined&&combatBar){
     // A very short landscape viewport may show only the resource bar.
     // Use its empty space without covering a counter or a menu trigger.
@@ -2598,8 +2603,18 @@ function positionWorkspaceNotice(campaign=false){
      .map(button=>button.getBoundingClientRect()).filter(r=>r.width&&r.height);
     compact=offset(0,[...controls.filter(r=>r!==combatBar.rect),...buttons],bounds.bottom);
    }
-   if(compact!==undefined&&detail.scrollWidth<=detail.clientWidth+1&&detail.scrollHeight<=detail.clientHeight+1)shift=compact;
-   else message.classList.remove('slot-notice-short','workspace-notice-icon-only');
+   // Preserve the numbers before falling back to Undo alone. The sync
+   // indicator and the full accessible label still carry the status.
+   const fits=()=>detail.scrollWidth<=detail.clientWidth+1&&detail.scrollHeight<=detail.clientHeight+1;
+   if(compact===undefined||!fits()){
+    message.classList.add('slot-notice-tight');
+    compact=compactOffset();
+   }
+   if(compact!==undefined&&fits())shift=compact;
+   else{
+    message.classList.remove('slot-notice-tight','slot-notice-short','workspace-notice-icon-only');
+    shift=undefined;
+   }
   }
  }
  if(shift===undefined&&message.querySelector('#undo')){
@@ -2689,7 +2704,22 @@ function castUndoOrigin(id,dialog){
  }
  return source?.isConnected&&!source.disabled&&source.dataset?.playCast===id?source:null;
 }
-function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,workspaceTop=false,dialogAction=null,castUndoId=null,spentItemId=null,chargeControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false,slotBalance=null,bookSaved=false}={}){
+// Only update the matching live notice. Replacing the toast loses Undo focus and restarts its timer.
+function confirmResourceNotice(acknowledged){
+ const notice=$('#toast');
+ if(!notice?.matches?.('.show')||!acknowledged.has(notice.dataset.resourceMutation))return;
+ notice.dataset.resourceNotice='saved';
+ for(const status of notice.querySelectorAll('[data-resource-status]'))status.textContent='сохранено';
+ const short=notice.querySelector('.undo-short');
+ if(short)short.textContent='Отменено';
+ const icon=notice.querySelector('.slot-notice-balance [data-ui-icon]');
+ if(icon){
+  icon.dataset.uiIcon='saved';
+  icon.innerHTML=SkazIcons.markup('saved');
+ }
+ scheduleWorkspaceNotice();
+}
+function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,workspaceTop=false,dialogAction=null,castUndoId=null,spentItemId=null,chargeControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false,slotBalance=null,bookSaved=false}={}){
  const notification=$('#toast'),dialog=$('#dialog');
  dismissBiographyConflict=null;
  clearTimeout(toastTimer);
@@ -2749,10 +2779,12 @@ function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialo
  notification.dataset.kind=error?'error':'success';
  notification.dataset.bookSaved=String(bookSaved&&!error&&!undo&&!persistent&&!dismissible);
  notification.dataset.persistent=String(persistent);
- notification.dataset.resourceNotice=resourceUndo?'pending':resourceProblem?'problem':'';
+ notification.dataset.resourceMutation=resourceMutationId||'';
+ notification.dataset.resourceNotice=resourceMutationId?'pending':resourceProblem?'problem':'';
  notification.dataset.position=(workspaceTop||resourceProblem||inDialog&&dialogTop||undo&&!error&&!persistent&&!inDialog)?'top':'default';
  const undoMarkup='<button id="undo" title="Отменить" aria-label="Отменить"><span class="toast-undo-label">Отменить</span><span class="toast-undo-icon" data-ui-icon="undo" aria-hidden="true"></span></button>';
- const body=slotBalance?`<span class="slot-notice-detail">${esc(text)}</span><span class="slot-notice-balance" aria-hidden="true"><span data-ui-icon="pending"></span>${esc(slotBalance)}</span>`:queuedUndo?`<span class="undo-detail">${esc(text)}</span><span class="undo-short" aria-hidden="true">Отмена в очереди</span>`:esc(text);
+ const detail=esc(text)+(resourceMutationId?' · <span data-resource-status>в очереди</span>':'');
+ const body=slotBalance?`<span class="slot-notice-detail">${detail}</span><span class="slot-notice-balance" aria-hidden="true"><span data-ui-icon="pending"></span>${esc(slotBalance)}</span>`:queuedUndo?`<span class="undo-detail">${detail}</span><span class="undo-short" aria-hidden="true">Отмена в очереди</span>`:detail;
  notification.innerHTML=`<span${queuedUndo?' class="undo-status"':''}${persistent||dialogTop?' tabindex="0"':''}>${body}</span>${undo?undoMarkup:''}`;
  notification.classList.add('show');
  positionDialogNotice();
@@ -2876,7 +2908,7 @@ function resourceAction(resource,delta,label,undoable=true,targetMutationId,{cha
   const notice=resourceNotice(resource.kind,label,command.before,after,Boolean(targetMutationId));
   const slotBalance=undo&&(resource.kind==='slot'||resource.kind==='counter'&&SkazStorage.isSpellSlotCounter?.(resource.counterId))
    ?command.before+' → '+after:null;
-  toast(notice+' · записано в очередь',undo,{resourceUndo:true,queuedUndo:Boolean(targetMutationId),chargeControl,slotBalance});return true;
+  toast(notice,undo,{resourceMutationId:command.mutationId,resourceUndo:true,queuedUndo:Boolean(targetMutationId),chargeControl,slotBalance});return true;
  }catch(error){toast(error.message,undefined,{error:true,persistent:true});return false;}
 }
 const healthRecent=new Map();
@@ -2947,10 +2979,10 @@ function quickNote(){
   const now=new Date();
   try{
    const note=SkazPersonalNote.entry({text,at:now.getTime(),time:now.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})});
-   if(queued)SkazStorage.resourceDelta({kind:'note',text:note.text,at:note.at,time:note.time},1,SkazStorage.snapshotKey());
+   const command=queued?SkazStorage.resourceDelta({kind:'note',text:note.text,at:note.at,time:note.time},1,SkazStorage.snapshotKey()):null;
    submitted=true;
    closeModal();
-   if(queued)return toast('Личная заметка в очереди',undefined,{workspaceTop:true});
+   if(queued)return toast('Личная заметка',undefined,{workspaceTop:true,resourceMutationId:command.mutationId});
    return change('Личная заметка сохранена',()=>state.notes.push(note));
   }catch(error){
    toast(error.message,undefined,{error:true,persistent:true});
