@@ -66,27 +66,32 @@ async function run(browser,width,height,theme){
   assert.equal((await check('inventory')).focus,'session-menu-trigger');
   await page.screenshot({path:join(out,'new-'+width+'.png')});
 
-  for(const moveFocus of [false,true]){
-   const offset=await hideCurrent();
+  const switchWhile=async pending=>{
    await picker();
    const held=Promise.withResolvers(),endpoint=origin+'/api/context/select';
-   const library=dock.locator('[data-page=library]');
    await page.route(endpoint,async route=>{await held.promise;await route.continue();},{times:1});
    const selected=page.waitForResponse(endpoint);
-   let focusedOffset;
    try{
     const sent=page.waitForRequest(endpoint);
     await page.locator('[data-select-character]:enabled').first().press('Enter');
     await sent;
+    await pending();
+   }finally{held.resolve()}
+   assert.ok((await selected).ok());
+   await page.locator('#sync-status[data-status=ready]').waitFor();
+  };
+  const library=dock.locator('[data-page=library]');
+  for(const moveFocus of [false,true]){
+   const offset=await hideCurrent();
+   let focusedOffset;
+   await switchWhile(async()=>{
     assert.equal((await measure()).offset,offset);
     assert.equal(await hero.innerText(),moveFocus?firstName:'Лира');
     if(moveFocus){
      await library.focus();
      focusedOffset=(await measure()).offset;
     }
-   }finally{held.resolve()}
-   assert.ok((await selected).ok());
-   await page.locator('#sync-status[data-status=ready]').waitFor();
+   });
    assert.equal(await hero.innerText(),moveFocus?'Лира':firstName);
    if(moveFocus){
     assert.equal((await measure()).offset,focusedOffset);
@@ -95,6 +100,30 @@ async function run(browser,width,height,theme){
      return document.activeElement===b&&r.left>=0&&r.right<=document.documentElement.clientWidth+1;
     }));
    }else assert.equal((await check('inventory')).focus,'session-menu-trigger');
+  }
+  if(width===320){
+   // The next breakpoint replaces the dock with a different set of buttons.
+   const expectLibrary=async(nav,viewport)=>{
+    await page.setViewportSize(viewport);
+    const library=page.locator(nav+' [data-page=library]');
+    await library.waitFor();
+    await frame(page);
+    assert.ok(await library.evaluate(b=>{
+     const r=b.getBoundingClientRect();
+     return b===document.activeElement&&r.top>=0&&r.bottom<=innerHeight+1&&
+      r.left>=0&&r.right<=document.documentElement.clientWidth+1&&location.hash==='#inventory';
+    }),nav+' must retain focus without opening the library');
+   };
+   await expectLibrary('.bottomnav',{width:820,height:1180});
+   await expectLibrary('.sidebar nav',{width:1180,height:820});
+   await expectLibrary('.bottomnav',{width:820,height:1180});
+   await switchWhile(async()=>{
+    await library.focus();
+    await expectLibrary('.sidebar nav',{width:1180,height:820});
+   });
+   assert.equal(await hero.innerText(),firstName);
+   await expectLibrary('.sidebar nav',{width:1180,height:820});
+   await expectLibrary('.bottomnav',{width,height});
   }
   for(const route of ['library','campaign','hero','play','inventory']){
    await page.locator('.bottomnav button[data-page='+route+']').tap();

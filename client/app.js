@@ -1548,6 +1548,12 @@ function syncWorkspaceNavigation(){
   if(compact)SkazUI.revealInlineControl(nav,targetButton);
   else revealSidebarControl(nav,targetButton);
  });
+ // Only live global navigation survives a hero change. Never rebind a
+ // remembered control from the previous character's content.
+ const active=document.activeElement;
+ if(switched&&active?.matches?.(workspaceNavButtons)&&active.getClientRects().length){
+  rememberWorkspaceResizeFocus({target:active});
+ }
 }
 let displayedWorkspaceEntry=null,seenWorkspaceEntry=null,seenWorkspaceHistoryLength=0;
 function observeWorkspaceHistory(){
