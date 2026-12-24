@@ -622,7 +622,8 @@ async function checkChargeTap(page,list,width,height,scenario='saved'){
  const scrollAway=scenario==='scroll';
  const group=list.locator('[data-resource-key="qa-reserve"]');
  const dot=group.locator('button').last();
- await dot.evaluate(b=>b.scrollIntoView({block:'center',inline:'end'}));
+ // Align the group including its title, which can be wider than its dots at 24px.
+ await group.evaluate(el=>el.scrollIntoView({block:'center',inline:'end'}));
  await frame(page);
  const position=()=>dot.evaluate(b=>{
   const box=b.getBoundingClientRect(),rail=b.closest('#quick-resource-list');
@@ -672,7 +673,7 @@ async function checkChargeTap(page,list,width,height,scenario='saved'){
  }finally{release();}
  await saved;await ready(page);await frame(page);
  const end=await position();
- assert.equal(store.read().characterSheet.counters[0].current,9);
+ assert.equal(store.read().characterSheet.counters.find(c=>c.id==='qa-reserve')?.current,9);
  assert.deepEqual(end,rotated,'response moved the rotated charge');
  await page.locator('#toast.show #undo').tap();
  await ready(page);await frame(page);
@@ -717,7 +718,7 @@ async function checkRestClearance(page){
  assert.equal(store.read().revision,revision);
 }
 
-async function checkResourceLabels([width,height,theme]){
+async function checkResourceLabels([width,height,theme],{groupsExpected=3,buttonsExpected=16}={}){
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  try{
   page.setDefaultTimeout(5000);
@@ -731,7 +732,7 @@ async function checkResourceLabels([width,height,theme]){
   if(!wide)await checkChargeTap(page,list,width,height,'pending');
   if(width===320)await checkChargeTap(page,list,width,height,'scroll');
   const groups=list.locator('.resource-group');
-  assert.equal(await groups.count(),3);
+  assert.equal(await groups.count(),groupsExpected);
   if(wide){
    const balances=await list.locator('.tracker-balance').evaluateAll(nodes=>nodes.map(b=>{
     const current=b.querySelector('.tracker-current').getBoundingClientRect();
@@ -747,7 +748,7 @@ async function checkResourceLabels([width,height,theme]){
    return;
   }
   const buttons=await list.locator('.resource-group button').all();
-  assert.equal(buttons.length,16);
+  assert.equal(buttons.length,buttonsExpected);
   await buttons[0].focus();
   for(const back of [false,true]){
    const order=back?[...buttons].reverse():buttons;
@@ -783,12 +784,21 @@ async function checkResourceLabels([width,height,theme]){
 }
 async function suite(){
  if(labelMode){
-  setSlot(3,4,[{id:'qa-reserve',name:'Дополнительные заряды артефакта',current:10,max:10},
-   {id:'qa-long-name',name:'СверхъестественноеВосстановление',current:2,max:2}]);
+  const counters=[{id:'qa-reserve',name:'Дополнительные заряды артефакта',current:10,max:10},
+   {id:'qa-long-name',name:'СверхъестественноеВосстановление',current:2,max:2}];
+  setSlot(3,4,counters);
   const {revision,state,spellbook}=store.read();
   const {entry}=spellbook.find(s=>s.catalogId==='srd51:2014:spell:alter-self');
   store.update({mutationId:randomUUID(),expectedRevision:revision,label:'Концентрация QA',state:{...state,concentration:entry.name.ru}});
   for(const size of [[320,568,'polar'],[370,680,'coal'],[389,680,'polar'],[390,844,'atlas'],[568,320,'coal'],[820,1180,'polar'],[1000,600,'coal'],[1180,820,'atlas'],[1512,982,'polar']])await checkResourceLabels(size);
+  // Put the ten-charge counter after several slot groups to exercise scrolling in both directions.
+  setSlot(3,4,[
+   {id:'qa-slot-two',name:'Ячейки 2 круга',current:3,max:3},
+   {id:'qa-slot-three',name:'Ячейки 3 круга',current:2,max:3},
+   {id:'qa-slot-four',name:'Ячейки 4 круга',current:1,max:2},
+   ...counters
+  ]);
+  await checkResourceLabels([744,1133,'atlas'],{groupsExpected:6,buttonsExpected:24});
   return;
  }
  if(shortcutMode){
