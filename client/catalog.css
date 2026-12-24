@@ -154,7 +154,21 @@ dialog:has(#spell-inventory){max-width:760px}
 #catalog-results[data-catalog-previous="true"] button[aria-disabled="true"]{cursor:wait}
 #catalog-results [data-catalog-book][aria-disabled="true"]{color:var(--muted);cursor:not-allowed}
 .catalog-sort-label{display:grid;gap:4px;min-width:0;max-width:100%;font-size:12px;color:var(--muted)}
-.catalog-sort-label select{min-height:44px;width:100%;min-width:0}
+.catalog-sort-label select{
+ min-height:44px;width:100%;min-width:0;
+ /* Return from the results with the caption in view. Leave room for the bottom menu. */
+ scroll-margin-block-start:var(--touch,44px);
+}
+@media(max-height:260px){.catalog-sort-label select{scroll-margin-block-start:8px}}
+@media(max-height:260px) and (max-width:640px){
+ /* In short windows the caption shares a row with the fixed crest. */
+ .catalog-sort-label{text-indent:calc(var(--brand-inset,8px) + var(--touch,44px) - 8px)}
+ .catalog-sort-label select{text-indent:0}
+}
+@media(max-width:640px) and (min-height:340px){
+ /* Allow an extra row for the wrapped view switcher above the caption. */
+ .catalog-sort-label select{scroll-margin-block-start:calc(2 * var(--touch,44px) + 24px)}
+}
 
 .catalog-publisher-group { margin-block: 20px; }
 .catalog-publisher-group > h2 { font-size: 16px; margin-block-end: 4px; }
