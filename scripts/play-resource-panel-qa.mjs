@@ -181,7 +181,7 @@ async function checkCompactConcentration(page) {
   await apply(page, () => page.locator('#apply-hp').press('Enter'));
   const check = page.locator('.concentration-pending');
   await check.waitFor();
-  for (const [width, height] of [[320,568], [389,680], [568,320], [390,844]]) {
+  for (const [width, height] of [[320,568], [389,680], [568,320], [744,1133], [819,1080], [390,844]]) {
     await page.setViewportSize({width, height});
     await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
     const row = await check.boundingBox();
