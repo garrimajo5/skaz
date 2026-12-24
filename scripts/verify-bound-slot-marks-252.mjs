@@ -35,11 +35,14 @@ try{
  view.confirmMulticlass(update({classes,firstClassId:'wizard'}));
  for(const binding of slotBindings)view.bindMulticlassSlot(update(binding));
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
- const browser=await chromium.launch({channel:'msedge',args:large?['--blink-settings=minimumFontSize=24']:[]});
+ const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
+ const browser=await chromium.launch({...engine,args:large?['--blink-settings=minimumFontSize=24']:[]});
  try{
-  const profiles=[[820,1180,'coal'],[1180,820,'atlas'],[390,844,'polar']];
-  if(lateMenu)profiles.push([320,568,'coal'],[568,320,'atlas'],[844,390,'polar']);
-  for(const [width,height,theme] of profiles){
+  // Fourth value: exhausted-group filter expected on the rotated Quick Access screen.
+  const profiles=[[820,1180,'coal',true],[1180,820,'atlas',false],[390,844,'polar',false]];
+  if(last&&!lateMenu)profiles.push([744,1133,'atlas',true],[720,999,'polar',false],[720,1000,'coal',true]);
+  if(lateMenu)profiles.push([320,568,'coal',false],[568,320,'atlas',false],[844,390,'polar',false]);
+  for(const [width,height,theme,wideAfterRotation] of profiles){
    const page=await browser.newPage({viewport:{width,height},hasTouch:true});
    page.setDefaultTimeout(6000);
    try{
@@ -70,7 +73,7 @@ try{
       const filter=page.locator('#quick-filter-exhausted');
       const shared=root.locator('[data-counter-id="shared-second"]').first();
       assert.ok(await root.locator('[data-counter-id="pact-second"]').first().isVisible());
-      const wideAfterRotation=height===1180&&width===820;
+      assert.deepEqual(page.viewportSize(),{width:height,height:width});
       assert.equal(await filter.isVisible(),wideAfterRotation,'empty group filter after rotation');
       if(wideAfterRotation){
        assert.equal(await shared.isVisible(),false);
