@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 
 if(!process.argv[2])throw Error('Usage: node scripts/verify-journal-badge-252.mjs PLAYWRIGHT_PACKAGE_JSON');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
+const {expect}=createRequire(resolve(process.argv[2]))('playwright/test');
 const origin='http://127.0.0.1:4337';
 const profiles=[[1512,982],[1000,600],[1366,600],[1366,800],[1280,920],[1180,820],[1150,820],[1024,768],[820,1180],[320,568]];
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
@@ -45,10 +46,14 @@ async function sample(browser,theme,width,height,count){
   await Promise.all([page.waitForRequest('**/api/proposals'),journal.click()]);
   await settle(page);
   assert.ok(await badge.isHidden());
+  await expect(journal).toHaveAccessibleName('Журнал');
+  await expect(journal).toHaveAccessibleDescription('');
   const before=await snapshot();
   release();
   await page.locator('#proposal-results[aria-busy=false]').waitFor();await settle(page);
   assert.equal(await badge.textContent(),String(count));
+  await expect(journal).toHaveAccessibleName('Журнал');
+  await expect(journal).toHaveAccessibleDescription('События на проверку: '+count);
   const sidebar=await page.locator('.sidebar nav').isVisible();
   assert.equal(await badge.isVisible(),sidebar);
   if(sidebar)assert.ok(await badge.evaluate(el=>{

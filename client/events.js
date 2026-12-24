@@ -48,12 +48,17 @@ const SkazEvents = (() => {
       SkazUI.refreshSectionResults(region,{failure:failed()?error:null,busy:busy(),render:results,decorate:SkazStorage.decorate});
       if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
     }
+    syncJournalBadge(pendingCount());
+  }
+  function syncJournalBadge(count) {
+    const value=Number.isInteger(count)&&count>0?String(count):'';
     const badge=document.getElementById('pending-count');
     if(badge){
-      const count=pendingCount();
-      badge.hidden=!count;
-      badge.textContent=count===null?'':String(count);
+      badge.hidden=!value;
+      badge.textContent=value;
     }
+    const description=document.getElementById('journal-pending-description');
+    if(description)description.textContent=value?'События на проверку: '+value:'';
   }
   function updateResources(screen, settled) {
     if (!screen?.querySelector('.session-events') || context !== SkazStorage.contextKey()) return false;
@@ -103,5 +108,5 @@ const SkazEvents = (() => {
     }
     if(button.dataset.reviewProposal){const item=data.find(p=>p.id===button.dataset.reviewProposal);if(item)SkazStorage.reviewProposal(item);}
   });
-  return { view, pendingCount, updateResources };
+  return { view, pendingCount, syncJournalBadge, updateResources };
 })();

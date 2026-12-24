@@ -6,7 +6,10 @@ const ui=await readFile(new URL('../client/ui.js',import.meta.url),'utf8');
 const source=await readFile(new URL('../client/events.js',import.meta.url),'utf8');
 function harness(){
  const focused=[];
+ const badge={},description={};
  function getElementById(id){
+  if(id==='pending-count')return badge;
+  if(id==='journal-pending-description')return description;
   if(id!=='proposals-next'&&id!=='proposals-prev')return region;
   if(!region.innerHTML.includes('id="'+id+'"'))return null;
   return {disabled:region.innerHTML.includes('id="'+id+'" disabled'),focus:()=>focused.push(id)};
@@ -15,7 +18,7 @@ function harness(){
  const context=vm.createContext({queueMicrotask:fn=>tasks.push(fn),document:{addEventListener:(name,fn)=>handlers[name]=fn,getElementById},SkazStorage:{resourceConflictInContext:()=>conflict,resourceWriteInFlight:()=>inFlight,snapshotKey:()=>key,contextKey:()=>key.split(':')[0],proposalsData:()=>new Promise((resolve,reject)=>requests.push({resolve,reject})),newProposal:()=>reviews.push('new'),reviewProposal:item=>reviews.push(item)}});
  vm.runInContext(ui,context);
  vm.runInContext(source,context);
- return{context,region,tasks,requests,reviews,focused,setKey:value=>key=value,view:()=>vm.runInContext('SkazEvents.view()',context),inFlight:value=>inFlight=value,setConflict:value=>conflict=value,update:settled=>vm.runInContext('SkazEvents.updateResources({querySelector:()=>true,querySelectorAll:()=>[]},'+settled+')',context),count:()=>vm.runInContext('SkazEvents.pendingCount()',context),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset})}}),filter:value=>handlers.change({target:{id:'proposal-filter',value}})};
+ return{context,badge,description,region,tasks,requests,reviews,focused,setKey:value=>key=value,view:()=>vm.runInContext('SkazEvents.view()',context),inFlight:value=>inFlight=value,setConflict:value=>conflict=value,update:settled=>vm.runInContext('SkazEvents.updateResources({querySelector:()=>true,querySelectorAll:()=>[]},'+settled+')',context),count:()=>vm.runInContext('SkazEvents.pendingCount()',context),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset})}}),filter:value=>handlers.change({target:{id:'proposal-filter',value}})};
 }
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 const item=(status='pending')=>({id:'proposal-'+status,status,source:{text:'<script>source</script>',speaker:'Master',offsetMs:60000},suggestion:{kind:'journal',title:'<img src=x>',text:'Original'},appliedEntry:status==='accepted'?{title:'Corrected',text:'Corrected text'}:null});
@@ -29,6 +32,23 @@ test('an open event list keeps its readable proposals during a conflict',async()
  assert.equal(h.region.innerHTML,current);
  assert.equal(h.count(),1);
  h.setKey('other:1');assert.equal(h.update(true),false);
+});
+test('journal badge clears both representations on hero switch, zero and failure',async()=>{
+ const h=harness();
+ const load=()=>{h.view();h.tasks.shift()();return h.requests.at(-1);};
+ const check=value=>{
+  assert.equal(h.badge.hidden,!value);
+  assert.equal(h.badge.textContent,value);
+  assert.equal(h.description.textContent,value?'События на проверку: '+value:'');
+ };
+ load().resolve({proposals:[item(),item('accepted')]});await settle();check('1');
+ h.setKey('second');
+ const second=load();check('');
+ second.resolve({proposals:[]});await settle();check('');
+ h.setKey('third');
+ load().resolve({proposals:[item()]});await settle();check('1');
+ h.setKey('fourth');
+ load().reject(new Error('offline'));await settle();check('');
 });
 test('event review displays escaped source, counts pending only and keeps accepted corrections',async()=>{
  const h=harness();h.view();h.tasks.shift()();h.requests[0].resolve({proposals:[{...item(),importedFrom:{proposalId:'original-proposal'}},item('accepted'),item('dismissed')]});await settle();

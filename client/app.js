@@ -1463,8 +1463,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  syncWorkspaceNavigation();
  $$('[data-theme-choice]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.themeChoice===state.theme)));
  const pendingCount=location.protocol==='file:'?pending().length:SkazEvents.pendingCount();
- $('#pending-count').textContent=Number.isInteger(pendingCount)&&pendingCount>0?String(pendingCount):'';
- $('#pending-count').hidden=!(Number.isInteger(pendingCount)&&pendingCount>0);
+ SkazEvents.syncJournalBadge(pendingCount);
  SkazStorage.decorate?.();
  if(sectionNav&&!sectionNav.isConnected){
   const replacement=main.querySelector('.hero-toolbar .profile-sections');
