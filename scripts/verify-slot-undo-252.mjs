@@ -6,19 +6,20 @@ import {createFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [pkg,mode,...extra]=process.argv.slice(2);
+const labelMode=['--labels','--labels-large'].includes(mode);
 const shortcutMode=['--shortcut','--shortcut-large'].includes(mode);
 const historyMode=['--history','--history-large'].includes(mode);
 const keyboardLoss=['--keyboard-loss','--keyboard-loss-large'].includes(mode);
 const switchLoss=keyboardLoss||['--switch-loss','--switch-loss-large'].includes(mode);
 const navOnly=['--nav','--nav-large','--nav-loss','--nav-loss-large'].includes(mode);
 const lose=switchLoss||mode==='--nav-loss'||mode==='--nav-loss-large';
-if(!pkg||extra.length||mode&&!shortcutMode&&!switchLoss&&!navOnly&&!historyMode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-slot-undo-252.mjs PLAYWRIGHT_PACKAGE [--history|--history-large|--large-type|--nav|--nav-large|--nav-loss|--nav-loss-large|--switch-loss|--switch-loss-large|--keyboard-loss|--keyboard-loss-large|--shortcut|--shortcut-large]');
+if(!pkg||extra.length||mode&&!labelMode&&!shortcutMode&&!switchLoss&&!navOnly&&!historyMode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-slot-undo-252.mjs PLAYWRIGHT_PACKAGE [--labels|--labels-large|--history|--history-large|--large-type|--nav|--nav-large|--nav-loss|--nav-loss-large|--switch-loss|--switch-loss-large|--keyboard-loss|--keyboard-loss-large|--shortcut|--shortcut-large]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const change=origin+'/api/resources/change';
 const store=createFieldFixture();
 const server=createApp(store);
-const browser=await chromium.launch({ignoreDefaultArgs:keyboardLoss||shortcutMode?['--hide-scrollbars']:[],...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:mode==='--large-type'||mode?.endsWith('-large')?['--blink-settings=minimumFontSize=24']:[]});
+const browser=await chromium.launch({ignoreDefaultArgs:labelMode||keyboardLoss||shortcutMode?['--hide-scrollbars']:[],...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:mode==='--large-type'||mode?.endsWith('-large')?['--blink-settings=minimumFontSize=24']:[]});
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const hit=el=>{
  const r=el.getBoundingClientRect();
@@ -591,7 +592,56 @@ async function checkResourceShortcut([width,height,theme]){
   console.log(width,height,theme,'resource shortcut OK');
  }finally{await page.close()}
 }
+async function checkResourceLabels([width,height,theme]){
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+ try{
+  page.setDefaultTimeout(5000);
+  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+  await page.goto(origin+'/#play');
+  await ready(page);
+  const list=page.locator('#quick-resource-list');
+  const groups=list.locator('.resource-group');
+  assert.equal(await groups.count(),3);
+  const buttons=await list.locator('.resource-group button').all();
+  assert.equal(buttons.length,16);
+  await buttons[0].focus();
+  for(const back of [false,true]){
+   const order=back?[...buttons].reverse():buttons;
+   for(const [index,target] of order.entries()){
+    if(index)await page.keyboard.press(back?'Shift+Tab':'Tab');
+    await frame(page);
+    const geometry=await target.evaluate(button=>{
+     const list=button.closest('#quick-resource-list');
+     const rail=list.getBoundingClientRect();
+     const label=button.closest('.resource-group').querySelector('.tracker-name');
+     const box=button.getBoundingClientRect();
+     const lines=Array.from(label.getClientRects());
+     return {
+      name:label.textContent,scroll:list.scrollLeft,
+      left:Math.round(Math.min(...lines.map(r=>r.left))-rail.left),
+      right:Math.round(rail.right-Math.max(...lines.map(r=>r.right))),
+      w:box.width,h:box.height
+     };
+    });
+    if(!back&&[9,11,14].includes(index)&&process.env.SKAZ_QA_SCREENSHOTS){
+     await page.screenshot({path:resolve(process.env.SKAZ_QA_SCREENSHOTS,'label-'+width+'-'+index+'.png')});
+    }
+    const info=width+' '+JSON.stringify(geometry);
+    assert.ok(await target.evaluate(hit),'focused dot '+info);
+    assert.ok(geometry.w>=44&&geometry.h>=44,'touch size '+info);
+    assert.ok(geometry.left>=0&&geometry.right>=0,'visible label '+info);
+   }
+  }
+  console.log(width,height,theme,'resource labels OK');
+ }finally{await page.close();}
+}
 async function suite(){
+ if(labelMode){
+  setSlot(3,4,[{id:'qa-reserve',name:'Дополнительные заряды артефакта',current:7,max:10},
+   {id:'qa-long-name',name:'СверхъестественноеВосстановление',current:2,max:2}]);
+  for(const size of [[320,568,'polar'],[390,844,'atlas'],[568,320,'coal']])await checkResourceLabels(size);
+  return;
+ }
  if(shortcutMode){
   setSlot(3,4);
   for(const size of [[1000,600,'polar'],[1180,820,'atlas'],[1512,982,'coal']])await checkResourceShortcut(size);
