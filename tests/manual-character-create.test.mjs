@@ -74,6 +74,50 @@ test('published manual-2014 and v15 preserve zero but still reject unknown scala
  }finally{source.close();target.close();}
 });
 
+test('v17 imports the corrected manual maximum once after rejected drafts and preserves zero balances', t=>{
+ const source=openStore(':memory:'), target=openStore(':memory:');
+ t.after(()=>source.close());
+ t.after(()=>target.close());
+ const input=request(source);
+ input.manual.tempHp=0;
+ input.manual.maxHp=33;
+ source.createCharacter(input);
+ const file=source.exportActive(17);
+ assert.equal(file.schemaVersion,17);
+ const snapshot=()=>({active:target.read(),campaigns:target.campaigns(),history:target.history()});
+ const before=snapshot();
+ const submit=command(target,{destination:'new-campaign',file});
+ const reject=(change,label)=>{
+  const invalid=structuredClone(file);
+  change(invalid);
+  assert.throws(()=>target.importActive({...submit,file:invalid}),{status:422},label);
+  assert.deepEqual(snapshot(),before,label);
+ };
+ reject(f=>{delete f.state.maxHp;},'missing maximum');
+ for(const value of [null,0,'',false,'33']){
+  reject(f=>{f.state.maxHp=value;},'maximum '+JSON.stringify(value));
+ }
+ for(const field of ['hp','tempHp','gold']){
+  reject(f=>{f.state[field]=null;},field);
+ }
+ reject(f=>{f.characterSheet.counters[0].current=null;},'counter');
+ target.importActive(submit);
+ const after=snapshot();
+ assert.equal(after.campaigns.length,before.campaigns.length+1);
+ assert.equal(after.active.state.maxHp,33);
+ for(const field of ['hp','tempHp','gold'])assert.equal(after.active.state[field],0,field);
+ assert.deepEqual(after.active.characterSheet.counters,input.manual.sheet.counters);
+ assert.equal(target.importActive(submit).replayed,true);
+ assert.deepEqual(snapshot(),after);
+ const changed=structuredClone(submit);
+ changed.file.state.maxHp=34;
+ assert.throws(()=>target.importActive(changed),{status:409});
+ assert.deepEqual(snapshot(),after);
+ const again=target.exportActive(17);
+ assert.equal(again.state.maxHp,33);
+ for(const field of ['hp','tempHp','gold'])assert.equal(again.state[field],0,field);
+});
+
 test('reviewed slot counts survive v15 only as distinct numeric manual counters',()=>{
  const source=openStore(':memory:',{classAdvancement:true});
  const target=openStore(':memory:',{classAdvancement:true});
