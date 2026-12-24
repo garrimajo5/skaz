@@ -49,6 +49,7 @@ async function checkSessionMenu(page,profile,route){
   assert.equal(rail.x,0,route+' rail left');
   assert.equal(rail.y,0,route+' rail top');
   assert.equal(rail.width,main.x,route+' rail meets main');
+  assert.ok(main.height>=rail.height,route+' main fills viewport');
   assert.equal(rail.height,page.viewportSize().height,route+' full rail height');
  }
  const activeRoute=page.url();
