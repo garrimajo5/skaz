@@ -3689,6 +3689,7 @@ $('#main')?.addEventListener('focusin',event=>{
    event.target.matches?.(':is(.campaign-sections button, #campaign-query, #campaign-search-submit, '+campaignReadingControls+'):focus-visible'))){
   revealReadingFocus(event.target);
  }
+ if(page==='journal'&&event.target.matches?.('#proposal-results :is(summary,[data-review-proposal]):focus-visible'))revealReadingFocus(event.target);
  if(page==='quests'&&event.target.matches?.(':is('+questReadingControls+'):focus-visible'))revealReadingFocus(event.target);
  if(page==='spells'&&event.target.matches?.(bookToolbarControls+':focus-visible'))revealReadingFocus(event.target);
  if(page==='inventory'&&event.target.matches?.(inventoryAmountSelector)){
