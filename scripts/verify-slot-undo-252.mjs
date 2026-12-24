@@ -683,6 +683,40 @@ async function checkChargeTap(page,list,width,height,scenario='saved'){
  assert.equal(restored.revision,before.revision+2);
  assert.deepEqual(restored.characterSheet.counters,before.characterSheet.counters);
 }
+async function checkRestClearance(page){
+ const revision=store.read().revision;
+ const menu=await page.locator('#session-menu-trigger').boundingBox();
+ for(const selector of ['#rest','#quick-tools-toggle']){
+  const control=page.locator(selector);
+  await control.evaluate(el=>scrollBy(0,el.getBoundingClientRect().top-6));
+  await frame(page);
+  const box=await control.boundingBox();
+  const x=box.x+box.width/2,y=box.y+box.height/2;
+  const detail=JSON.stringify({viewport:page.viewportSize(),selector,box,menu});
+  assert.ok(box.width>=44&&box.height>=44&&box.x>=menu.x+menu.width,detail);
+  if(page.viewportSize().height<=680)assert.ok(y>=menu.y&&y<menu.y+menu.height,detail);
+  await page.touchscreen.tap(x,y);
+  await frame(page);
+  if(selector==='#rest'){
+   await page.locator('#rest-title').waitFor();
+   await page.keyboard.press('Escape');
+   await frame(page);
+   assert.ok(await control.evaluate(hit),detail);
+  }else{
+   const panel=page.locator('.quick-tools-panel');
+   await panel.waitFor();
+   assert.ok(await panel.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return r.left>=0&&r.right<=document.documentElement.clientWidth+1&&el.scrollWidth<=el.clientWidth+1;
+   }),detail);
+   await control.tap();
+   await frame(page);
+   assert.equal(await panel.isVisible(),false);
+  }
+ }
+ assert.equal(store.read().revision,revision);
+}
+
 async function checkResourceLabels([width,height,theme]){
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  try{
@@ -692,6 +726,7 @@ async function checkResourceLabels([width,height,theme]){
   await ready(page);
   const list=page.locator('#quick-resource-list');
   const wide=width>=1000&&width>height;
+  if(!wide)await checkRestClearance(page);
   if(!wide)await checkChargeTap(page,list,width,height);
   if(!wide)await checkChargeTap(page,list,width,height,'pending');
   if(width===320)await checkChargeTap(page,list,width,height,'scroll');
@@ -753,7 +788,7 @@ async function suite(){
   const {revision,state,spellbook}=store.read();
   const {entry}=spellbook.find(s=>s.catalogId==='srd51:2014:spell:alter-self');
   store.update({mutationId:randomUUID(),expectedRevision:revision,label:'Концентрация QA',state:{...state,concentration:entry.name.ru}});
-  for(const size of [[320,568,'polar'],[390,844,'atlas'],[568,320,'coal'],[1000,600,'coal'],[1180,820,'atlas'],[1512,982,'polar']])await checkResourceLabels(size);
+  for(const size of [[320,568,'polar'],[370,680,'coal'],[389,680,'polar'],[390,844,'atlas'],[568,320,'coal'],[820,1180,'polar'],[1000,600,'coal'],[1180,820,'atlas'],[1512,982,'polar']])await checkResourceLabels(size);
   return;
  }
  if(shortcutMode){
