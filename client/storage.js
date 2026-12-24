@@ -395,7 +395,10 @@ const SkazStorage = (() => {
     const menuContent = document.getElementById('session-menu-content');
     const queueActions=resourceQueue?.length?
       `<button id="resource-send"${resourceSendAvailable()?'':' aria-disabled="true" aria-describedby="session-menu-state"'}>Отправить очередь</button><button id="resource-download">Скачать очередь</button><button id="resource-review"${resourceReviewAvailable()?'':' aria-disabled="true" aria-describedby="session-menu-state"'}>Сверить очередь</button>`:'';
-    const menuMarkup = `<span id="session-menu-state">${labels[status]}${queueLength&&pending&&!resourceSending?' · сверка после сохранения':''}${permissions?` · ${permissions.role==='player'?'Игрок':permissions.role==='gm'?'Мастер':'Владелец'}${permissions.character?'':' · Только чтение'}`:''}${resourceFailure?`<small>${esc(resourceFailure)}</small>`:''}${message ? `<small>${esc(message)}</small>` : ''}${permissions?`<small>${!permissions.character?'Доступно чтение назначенных игр.':permissions.shared?'Личный лист и общие записи кампании доступны для изменения.':'Личные ресурсы и заметки доступны для изменения. Общий сюжет, задания и карту ведёт мастер.'}</small>`:''}</span><div>${queueActions}${status==='ready'?'<button id="sync-check" aria-label="Проверить обновления" title="Проверить обновления"><span data-ui-icon="refresh"></span></button>':''}${status==='stale'?'<button id="sync-refresh">Обновить игру</button>':''}${['error','pending','conflict'].includes(status) ? `<button id="sync-retry">${pending ? 'Повторить сохранение' : 'Подключиться'}</button>` : ''}${pending ? '<button id="sync-draft">Скачать черновик</button><button id="sync-current">Загрузить актуальное</button>' : ''}<button id="session-settings">Сессии</button><button id="campaign-settings">Кампании</button>${permissions?.members?'<button id="campaign-members">Участники</button>':''}${typeof SkazAccount!=='undefined' && SkazAccount.userId?'<button id="account-code">Мой код</button><button id="account-logout">Выйти</button>':''}<button id="data-settings" aria-label="Данные и настройки">Данные и настройки</button></div>`;
+    const blocked=demo || status!=='ready';
+    const pickerAttrs=blocked?' aria-disabled="true" aria-describedby="picker-hint"':'';
+    const hint=blocked?`<small id="picker-hint" tabindex="-1">${pickerUnavailable()}</small>`:'';
+    const menuMarkup = `<span id="session-menu-state">${labels[status]}${queueLength&&pending&&!resourceSending?' · сверка после сохранения':''}${permissions?` · ${permissions.role==='player'?'Игрок':permissions.role==='gm'?'Мастер':'Владелец'}${permissions.character?'':' · Только чтение'}`:''}${resourceFailure?`<small>${esc(resourceFailure)}</small>`:''}${message ? `<small>${esc(message)}</small>` : ''}${permissions?`<small>${!permissions.character?'Доступно чтение назначенных игр.':permissions.shared?'Личный лист и общие записи кампании доступны для изменения.':'Личные ресурсы и заметки доступны для изменения. Общий сюжет, задания и карту ведёт мастер.'}</small>`:''}${hint}</span><div>${queueActions}${status==='ready'?'<button id="sync-check" aria-label="Проверить обновления" title="Проверить обновления"><span data-ui-icon="refresh"></span></button>':''}${status==='stale'?'<button id="sync-refresh">Обновить игру</button>':''}${['error','pending','conflict'].includes(status) ? `<button id="sync-retry">${pending ? 'Повторить сохранение' : 'Подключиться'}</button>` : ''}${pending ? '<button id="sync-draft">Скачать черновик</button><button id="sync-current">Загрузить актуальное</button>' : ''}<button id="session-settings"${pickerAttrs}>Сессии</button><button id="campaign-settings"${pickerAttrs}>Кампании</button>${permissions?.members?'<button id="campaign-members">Участники</button>':''}${typeof SkazAccount!=='undefined' && SkazAccount.userId?'<button id="account-code">Мой код</button><button id="account-logout">Выйти</button>':''}<button id="data-settings" aria-label="Данные и настройки">Данные и настройки</button></div>`;
     if(lastMenuMarkup !== menuMarkup){
       lastMenuMarkup = menuMarkup;
       const focused = document.activeElement;
@@ -409,7 +412,8 @@ const SkazStorage = (() => {
       menuContent.innerHTML = menuMarkup;
       if(captionHeight)menuContent.querySelector('#session-menu-state').style.minBlockSize=captionHeight+'px';
       if(focusedId){
-        const target = document.getElementById(focusedId) || document.querySelector('#session-menu > summary');
+        const returnId=focusedId==='picker-hint' ? focused.dataset.returnId : '';
+        const target = document.getElementById(returnId || focusedId) || document.querySelector('#session-menu > summary');
         target?.focus({preventScroll:true});
         // A shorter sending caption must not move the focused retry button.
         if(wasVisible&&focusedId==='resource-send'&&target?.id===focusedId){
@@ -1190,8 +1194,36 @@ const SkazStorage = (() => {
       try{await campaignCommand('character-create',{campaignId,characterId,template:'bard5-demo',profile});}catch(error){toast(error.message);}
     };
   }
+  // Keep the explanation in the open menu without replacing an active Undo.
+  function explainPicker(id) {
+    const hint=document.getElementById('picker-hint');
+    if (!hint?.closest?.('#session-menu[open]')) return toast(pickerUnavailable());
+    hint.dataset.returnId=id;
+    hint.focus({preventScroll:true});
+    revealMenuFocus();
+  }
+
+  function pickerUnavailable() {
+    if (demo) return 'Кампании и сессии недоступны в демо.';
+    if (status === 'denied') return 'Нет доступа к игре. Проверь вход.';
+    if (status === 'saving' || resourceSending) return 'Дождись подтверждения изменений и попробуй снова.';
+    if (pending) return 'Сначала проверь неподтверждённое изменение в меню СКАЗ.';
+    if (status === 'resource-conflict') {
+      return resourceReviewAvailable()
+        ? 'Данные изменились. Выбери «Сверить очередь» в меню СКАЗ.'
+        : 'Локальная очередь недоступна. Не очищай данные браузера.';
+    }
+    if (status === 'resource-pending') {
+      if (resourceSendAvailable()) return 'Нет подтверждения. Выбери «Отправить очередь» в меню СКАЗ.';
+      if (resourceReviewAvailable()) return 'Проверь изменения через «Сверить очередь» в меню СКАЗ.';
+    }
+    if (status === 'stale') return 'В меню СКАЗ выбери «Обновить игру».';
+    if (status === 'error') return 'Не удалось загрузить игру. Выбери «Подключиться» в меню СКАЗ.';
+    return 'Дождись загрузки игры и попробуй снова.';
+  }
+
   async function campaigns(returnFocus=null) {
-    if (demo || status !== 'ready') return toast('Кампании доступны после подключения и сохранения черновика');
+    if (demo || status !== 'ready') return explainPicker('campaign-settings');
     const key=snapshotKey();
     modal('<section data-fit-dialog-viewport><h2 id="campaigns-list-loading-title">Твои кампании</h2><p role="status">Загружаем список…</p></section>',{revealFocusOnResize:true});
     const dialog=document.getElementById('dialog'), content=document.getElementById('dialog-content');
@@ -2522,7 +2554,7 @@ const SkazStorage = (() => {
   }
   function sessionTitle() { return sessionInfo?.name || (demo ? 'Демонстрационная сессия' : Number.isSafeInteger(sessionInfo?.number)&&sessionInfo.number>0?'Сессия '+sessionInfo.number:sessionInfo?.playedOn?'Сессия · '+sessionInfo.playedOn:'Текущая сессия'); }
   async function sessions(returnToSession=null) {
-    if (demo || status !== 'ready' || !activeContext) return toast('Сессии доступны после подключения и сохранения черновика');
+    if (demo || status !== 'ready' || !activeContext) return explainPicker('session-settings');
     const key = contextKey(), route = typeof routeVersion === 'number' ? routeVersion : 0;
     const dialog = document.getElementById('dialog'), content = document.getElementById('dialog-content');
     modal('<h2>Сессии кампании</h2><p role="status">Загружаем журнал…</p>');

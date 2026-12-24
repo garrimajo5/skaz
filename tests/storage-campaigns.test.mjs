@@ -503,6 +503,52 @@ test('same revision with a different context or a restored older revision is als
  }
 });
 
+test('campaign and session pickers explain a delayed resource, retry, conflict or denial without switching',async()=>{
+ for(const [status,reason] of [[503,/Отправить очередь/],[409,/Сверить очередь/],[403,/Нет доступа/]]){
+  const receipt=Promise.withResolvers(),reads=[];
+  const h=harness(memory(),memory(),async url=>{
+   if(url==='/api/workspace')return response(payload(0));
+   if(url==='/api/resources/change')return receipt.promise;
+   reads.push(url);
+   return response({campaigns:[],sessions:[]});
+  },undefined,undefined,true);
+  await h.api.boot();
+  const context=h.api.contextKey();
+  const blocked=async expected=>{
+   for(const id of ['campaign-settings','session-settings']){
+    const count=h.messages.length;
+    await h.click(id);
+    assert.equal(h.messages.length,count+1);
+    assert.match(h.messages.at(-1),expected);
+    assert.doesNotMatch(h.messages.at(-1),/секрет|черновик/i);
+    assert.equal(h.api.contextKey(),context);
+    assert.equal(h.api.pendingCount(),1);
+    assert.deepEqual(reads,[]);
+   }
+  };
+  h.api.resourceDelta({kind:'slot',level:1},-1,h.api.snapshotKey());
+  await blocked(/Дождись подтверждения/);
+  receipt.resolve({ok:false,status,json:async()=>({error:'секрет'})});
+  await tick();
+  await blocked(reason);
+ }
+});
+
+test('an unreadable local queue keeps both pickers locked without suggesting a missing review button',async()=>{
+ const local=memory(),session=memory(),id=randomUUID(),key='skaz-resource-v1:local:'+id;
+ session.setItem('skaz-tab-id',id);
+ local.setItem(key,'{broken');
+ const h=harness(local,session,async()=>response(payload(0)),undefined,undefined,true);
+ await h.api.boot();h.api.paint();
+ assert.doesNotMatch(h.get('session-menu-content').innerHTML,/id="resource-review"/);
+ for(const id of ['campaign-settings','session-settings']){
+  await h.click(id);
+  assert.match(h.messages.at(-1),/очередь недоступна/i);
+  assert.equal(local.getItem(key),'{broken');
+  assert.equal(h.dialog(),'');
+ }
+});
+
 test('the campaign picker does not open after its loading dialog was dismissed', async () => {
  const pending=Promise.withResolvers();
  const h=harness(memory(),memory(),url=>url==='/api/campaigns'?pending.promise:response(payload(0)));
@@ -2539,7 +2585,7 @@ test('a visible queue retry keeps its position across shorter sending and longer
  content.closest=()=>panel;
  content.querySelector=()=>caption;
  Object.defineProperty(content,'innerHTML',{set(markup){
-  natural=markup.includes('aria-disabled')?60:145;
+  natural=markup.includes('id="resource-send" aria-disabled="true"')?60:145;
   caption={style:{},getBoundingClientRect:()=>({height:height()})};
  }});
  caption.getBoundingClientRect=()=>({height:height()});
