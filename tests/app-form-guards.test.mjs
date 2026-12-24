@@ -982,6 +982,41 @@ test('initial links take precedence over remembered Quick Access, which remains 
  assert.equal(harness({hash:''}).run('page'),'hero');
 });
 
+test('navigation reveals the unchanged route on a workspace switch but respects a manual scroll in one workspace',()=>{
+ const h=harness();
+ const positions=h.run(`(()=>{
+  page='inventory';
+  let context='first',current='page';
+  SkazStorage.contextKey=()=>context;
+  const nav={clientWidth:300,clientLeft:0,scrollWidth:800,scrollLeft:0,classList:{contains:n=>n==='bottomnav'},getBoundingClientRect:()=>({left:0})};
+  const item={dataset:{page:'inventory'},classList:{toggle(){}},closest:()=>nav,
+   getAttribute:()=>current,setAttribute:(_,v)=>{current=v;},getClientRects:()=>[{}],
+   getBoundingClientRect:()=>({left:330-nav.scrollLeft,right:400-nav.scrollLeft})};
+  document.querySelectorAll=selector=>selector.includes('[data-campaign-people-shortcut]')?[item]:[];
+  syncWorkspaceNavigation();
+  nav.scrollLeft=500;
+  syncWorkspaceNavigation();
+  const manual=nav.scrollLeft;
+  context='second';
+  syncWorkspaceNavigation();
+  const second=nav.scrollLeft;
+  nav.scrollLeft=0;
+  syncWorkspaceNavigation();
+  const kept=nav.scrollLeft;
+  context='first';
+  syncWorkspaceNavigation();
+  const first=nav.scrollLeft;
+  const focused={closest:()=>focused,getClientRects:()=>[{}],getBoundingClientRect:()=>({left:210,right:290})};
+  nav.contains=el=>el===focused;
+  document.activeElement=focused;
+  nav.scrollLeft=500;
+  context='second';
+  syncWorkspaceNavigation();
+  return JSON.stringify([manual,second,kept,first,current,nav.scrollLeft]);
+ })()`);
+ assert.deepEqual(JSON.parse(positions),[500,330,0,100,'page',500]);
+});
+
 test('revealing a compact navigation button scrolls only the hidden part',()=>{
  const h=harness();
  const result=h.run(`(()=>{
