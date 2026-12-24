@@ -104,6 +104,24 @@ async function checkCommands(browser,width,height,theme,large,longList=false){
   await page.evaluate(()=>document.fonts.ready);
   const skip=page.locator('#skip-to-summons'),summons=page.locator('#play-summons');
   const compact=width<1000;
+  if(!large&&!longList&&[744,768,810,820].includes(width)){
+   await settle();
+   const panel=await page.locator('#quick-resource-list').evaluate(list=>{
+    const buttons=[...list.querySelectorAll('.resource-dots button')];
+    const rect=list.getBoundingClientRect();
+    return {count:buttons.length,overflow:list.scrollWidth-list.clientWidth,
+     reachable:buttons.every(button=>{
+      const b=button.getBoundingClientRect();
+      return b.width>=44&&b.height>=44&&b.left>=rect.left&&b.right<=rect.right&&
+       button.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+     })};
+   });
+   assert.deepEqual(panel,{count:13,overflow:0,reachable:true},JSON.stringify({width,theme,panel}));
+   await page.locator('#quick-tools-toggle').tap();
+   const menu=await page.locator('.quick-tools-panel').boundingBox();
+   assert.ok(menu&&menu.x>=0&&menu.x+menu.width<=width);
+   await page.locator('#quick-tools-toggle').tap();
+  }
   if(compact){
    assert.equal(await skip.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
    const rects=()=>page.evaluate(()=>['rest','quick-resource-list','play-summons'].map(id=>{
@@ -141,14 +159,15 @@ async function checkCommands(browser,width,height,theme,large,longList=false){
    await page.setViewportSize({width,height});await settle();
   }else assert.equal(await skip.isVisible(),false);
   // Fixed fixture: the narrow layout adds the shortcut plus 16 resource stops.
-  await checkTabPath(page,compact?(longList?68:21):4);
+  // Wide screens also have a keyboard shortcut to the resource rail.
+  await checkTabPath(page,compact?(longList?68:21):5);
   if(longList){
    assert.equal(await page.locator('#quick-resource-list button:visible').count(),60);
    return;
   }
   if(width===1512){
    const toggle=page.locator('#play-resource-toggle');
-   for(const [w,h] of [[820,1180],[390,844],[568,320],[320,568]]){
+   for(const [w,h] of [[744,1133],[820,1180],[390,844],[568,320],[320,568]]){
     await toggle.tap();
     assert.equal(await toggle.getAttribute('aria-expanded'),'false');
     await page.setViewportSize({width:w,height:h});await settle();
@@ -235,12 +254,12 @@ async function check(browser,width,height,theme,large){
 
 try{
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
- for(const large of [true,false]){
+ for(const large of [false,true]){
   const browser=await chromium.launch({...(executablePath?{executablePath}:{channel:'msedge'}),
    ignoreDefaultArgs:['--hide-scrollbars'],
    args:large?['--blink-settings=minimumFontSize=24']:[]});
   try{
-   for(const profile of [[390,844,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[320,568,'coal'],[1512,982,'polar'],[568,320,'atlas']]){
+   for(const profile of [[390,844,'polar'],[744,1133,'polar'],[768,1024,'atlas'],[810,1080,'coal'],[820,1180,'coal'],[1180,820,'atlas'],[320,568,'coal'],[1512,982,'polar'],[568,320,'atlas']]){
     await checkCommands(browser,...profile,large);
    }
    for(const profile of [[1000,600,'polar'],[1024,768,'atlas'],[1133,744,'coal'],[1180,820,'coal'],
@@ -259,6 +278,7 @@ try{
   const longBrowser=await chromium.launch(executablePath?{executablePath}:{channel:'msedge'});
   try{
    await checkCommands(longBrowser,390,844,'polar',false,true);
+   await checkCommands(longBrowser,744,1133,'atlas',false,true);
    await checkCommands(longBrowser,820,1180,'coal',false,true);
   }finally{await longBrowser.close();}
   assert.deepEqual(store.read().context,saved.context);

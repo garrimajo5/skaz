@@ -2527,6 +2527,32 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   }
 }
 
+/* Share the turn row with rest and tools so portrait tablets keep the
+   full next row for slots. Longer lists retain their own scroll area. */
+@media (min-width: 720px) and (max-width: 819px) {
+  .play-combat-bar {
+    position: relative; /* Anchor the keyboard shortcut when the aside has no box. */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    column-gap: 4px;
+  }
+  .play-combat-bar .play-resources[data-resources-collapsed] { grid-column: 1 / -1; }
+  .play-combat-bar .play-resources:not([data-resources-collapsed]),
+  #play-quick-slot:not([data-collapsed="true"]),
+  #play-quick-slot:not([data-collapsed="true"]) > #quick-state:not([hidden]) { display: contents; }
+  .play-turn-counts { grid-area: 1 / 1; }
+  #quick-state .quick-resource-actions { grid-area: 1 / 2; margin-inline-start: 0; }
+  #quick-state .quick-tools { grid-area: 1 / 3; }
+  #quick-state .concentration-pending { grid-row: auto; }
+  #quick-state .quick-tools-panel { inset-inline: auto 0; }
+  #quick-state .quick-resources {
+    grid-column: 1 / -1;
+    grid-row: 2; /* Pending concentration must not displace the slots. */
+    margin-inline-start: var(--play-crest-offset);
+    inline-size: auto;
+  }
+}
+
 /* Leave room for four slots and the 50vw label fallback in older engines. */
 @media (max-width: 389px) {
   #play-quick-slot > #quick-state { grid-template-columns: auto minmax(0, 1fr); }
