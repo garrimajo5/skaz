@@ -81,6 +81,47 @@ async function checkSessionMenu(page,profile,route){
  return {initial,count:buttons.length};
 }
 
+// Sample the shared shell before screen() resets scroll for the reference shot.
+// A focused campaign toolbar can legitimately scroll above the bottom dock.
+function watchShell(){
+ const selectors=['.play-heading','.play-actor-strip','.play-hero-name','#workspace-health',
+  '.play-armor-summary','.play-effects','#workspace-wallet'];
+ const box=selector=>{
+  const element=document.querySelector(selector);
+  if(!element?.getClientRects().length)return null;
+  const r=element.getBoundingClientRect();
+  // Wide screens pin the title to the viewport while the actor still scrolls.
+  const pinned=selector==='.play-heading'&&getComputedStyle(element).position==='sticky';
+  return [r.left,pinned?r.top:r.top+scrollY,r.width,r.height];
+ };
+ const baseline=selectors.map(box);
+ let request,firstChange=null,frames=0;
+ const sample=()=>{
+  frames++;
+  for(const [i,selector] of selectors.entries()){
+   const before=baseline[i],after=box(selector);
+   if(!before||!after||before.some((n,k)=>Math.abs(n-after[k])>0.5)){
+    firstChange={selector,before,after,frame:frames,scrollY};
+    return;
+   }
+  }
+  request=requestAnimationFrame(sample);
+ };
+ request=requestAnimationFrame(sample);
+ window.finishShellCheck=()=>{
+  cancelAnimationFrame(request);
+  delete window.finishShellCheck;
+  return {frames,firstChange};
+ };
+}
+
+async function checkTransition(page,route){
+ await frame(page);
+ const {frames,firstChange}=await page.evaluate(()=>window.finishShellCheck());
+ assert.equal(firstChange,null,route+' shell shifted '+JSON.stringify(firstChange));
+ assert.ok(frames>=2,route+' transition was not sampled');
+}
+
 async function geometry(page) {
  const result=await page.evaluate(()=>{
   const rect=selector=>{
@@ -680,6 +721,7 @@ async function run(browser,profile) {
   }
   let characterToolbar;
   for(const route of routes){
+   await page.evaluate(watchShell);
    if(route==='people'){
     const shortcut=page.locator('.sidebar nav [data-campaign-people-shortcut]');
     if(await shortcut.isVisible())await shortcut.click();
@@ -705,6 +747,7 @@ async function run(browser,profile) {
    if(route==='inventory')await page.locator('#inventory-page').waitFor();
    if(route==='library')await page.locator('#catalog-search').waitFor();
    if(route==='campaign')await page.locator('.campaign-sections').waitFor();
+   await checkTransition(page,route);
    const view=await screen(page,profile,route);
    for(const key of ['strip','actor','health','armor','effects','wallet']){
     assert.deepEqual(view[key],views[0][key],key+' moved on '+route);
