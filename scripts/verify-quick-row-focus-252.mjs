@@ -3,13 +3,18 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
-const [pkg,mode,...extra]=process.argv.slice(2);
-if(!pkg||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-quick-row-focus-252.mjs PLAYWRIGHT_PACKAGE [--large-type]');
+const [pkg,...flags]=process.argv.slice(2);
+const large=flags.includes('--large-type'),scrollbars=flags.includes('--system-scrollbars');
+if(!pkg||flags.length!==Number(large)+Number(scrollbars))throw Error('Usage: node scripts/verify-quick-row-focus-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--system-scrollbars]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const fixture=createQuickAccessFixture({chargedItem:true,extraSpells:['light','fly','resistance','fire-bolt','ray-of-frost','mage-hand']});
-const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
+const browser=await chromium.launch({
+ channel:'msedge',
+ ignoreDefaultArgs:scrollbars?['--hide-scrollbars']:[],
+ args:large?['--blink-settings=minimumFontSize=24']:[]
+});
 
 const read=async()=> (await fetch(origin+'/api/workspace')).json();
 const change=origin+'/api/resources/change';
@@ -70,7 +75,8 @@ async function retryOnTurn(page,control,width,height,rotate){
 }
 function centre(control){
  return control.evaluate(b=>{
-  b.scrollIntoView({block:'center',behavior:'instant'});
+  // A wrapped price may sit below the title. Start with the entire row in view.
+  b.closest('.play-spell-action, .play-item').scrollIntoView({block:'center',behavior:'instant'});
   b.focus({preventScroll:true});
  });
 }
@@ -105,6 +111,7 @@ async function check(width,height,theme,retry){
    await retryOnTurn(page,{polar:cure,coal:cast,atlas:item}[theme],width,height,rotate);
    return;
   }
+  if(scrollbars)assert.ok(await page.evaluate(()=>innerWidth>document.documentElement.clientWidth),'expected a non-overlay scrollbar');
   const revision=(await read()).revision;
   // Escape should restore the complete name even when the centre was already visible.
   await acid.press('Enter');
