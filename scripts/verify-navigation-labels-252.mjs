@@ -62,7 +62,7 @@ async function verifyPeopleFocus(page){
   const context=JSON.stringify({viewport,focus,selected,actual:rows.filter(r=>r.focused)});
   assert.equal(page.url(),route,context);
   assert.deepEqual(rows.filter(r=>r.selected).map(r=>r.key),[selected],context);
-  assert.deepEqual(rows.filter(r=>r.focused&&r.visible&&r.inside).map(r=>r.key),[focus],context);
+  assert.deepEqual(rows.filter(r=>r.focused&&r.visible&&r.named&&r.inside).map(r=>r.key),[focus],context);
   checks++;
  };
  for(const [width,height] of [[1319,900],[1320,899],[820,1180],[320,568]]){
