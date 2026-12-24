@@ -2533,7 +2533,7 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   #quick-state .quick-tools { grid-column: 1; margin-inline-start: var(--play-crest-offset); }
   #quick-state .quick-tools-panel { inset-inline-start: 0; }
   #quick-state .quick-resources { grid-column: 2; grid-row: 1 / span 2; }
-  #quick-state .concentration-pending ~ .quick-resources { grid-row-start: 2; }
+  #quick-state .concentration-pending { grid-row: 3; }
 }
 
 /* Keep the query and its clear button legible above a phone keyboard. */
