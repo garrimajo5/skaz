@@ -658,6 +658,10 @@ async function checkChargeTap(page,list,width,height,scenario='saved'){
   if(scrollAway){
    await list.evaluate(l=>l.scrollLeft=0);
    await frame(page);
+   assert.ok(await dot.evaluate(b=>{
+    const rail=b.closest('#quick-resource-list');
+    return document.activeElement===b&&b.getBoundingClientRect().left>=rail.getBoundingClientRect().right;
+   }),'manual scroll hid the focused charge');
   }
   await page.setViewportSize({width:height,height:width});
   await frame(page);
