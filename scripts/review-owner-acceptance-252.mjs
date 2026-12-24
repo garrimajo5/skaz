@@ -42,6 +42,16 @@ async function checkSessionMenu(page,profile,route){
  const menu=page.locator('#session-menu'),trigger=page.locator('#session-menu-trigger');
  const box=async()=>round(await trigger.boundingBox());
  const initial=await box();
+ const sidebar=page.locator('.sidebar');
+ const rail=await sidebar.boundingBox();
+ if(rail){
+  const main=await page.locator('#main').boundingBox();
+  assert.equal(rail.x,0,route+' rail left');
+  assert.equal(rail.y,0,route+' rail top');
+  assert.equal(rail.width,main.x,route+' rail meets main');
+  assert.ok(main.height>=rail.height,route+' main fills viewport');
+  assert.equal(rail.height,page.viewportSize().height,route+' full rail height');
+ }
  const activeRoute=page.url();
  const height=profile.width===390?215:300;
  const keyboard=value=>page.evaluate(async value=>{
@@ -78,6 +88,7 @@ async function checkSessionMenu(page,profile,route){
  assert.ok(await trigger.evaluate(el=>document.activeElement===el));
  assert.ok(await menu.evaluate(el=>!el.open&&!el.querySelector('.session-menu-panel').style.getPropertyValue('--menu-visible-bottom')));
  assert.deepEqual(await box(),initial);
+ assert.deepEqual(await sidebar.boundingBox(),rail,route+' stable rail after menu');
  return {initial,count:buttons.length};
 }
 
