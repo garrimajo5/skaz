@@ -38,6 +38,60 @@ async function verifyTabletDock(page,size){
  }
 }
 
+async function verifyPeopleFocus(page){
+ // Keep the selected section separate from the button being explored with Tab.
+ const buttons=page.locator(rail).locator('button:visible');
+ const people=page.locator('.sidebar nav [data-campaign-people-shortcut]');
+ const wide={width:1320,height:900};
+ await page.setViewportSize(wide);
+ await people.focus();
+ await page.keyboard.press('Tab');
+ await page.keyboard.press('Shift+Tab');
+ await page.setViewportSize({width:320,height:568});
+ await settle(page);
+ await page.setViewportSize(wide);
+ await settle(page);
+ await page.keyboard.press('Enter');
+ await page.locator('.campaign-sections [data-target=people][aria-current=page]').waitFor();
+ const route=page.url();
+ let checks=0;
+ const check=async(viewport,focus,selected)=>{
+  await page.setViewportSize(viewport);
+  await settle(page);
+  const rows=await buttons.evaluateAll(measure);
+  const context=JSON.stringify({viewport,focus,selected,actual:rows.filter(r=>r.focused)});
+  assert.equal(page.url(),route,context);
+  assert.deepEqual(rows.filter(r=>r.selected).map(r=>r.key),[selected],context);
+  assert.deepEqual(rows.filter(r=>r.focused&&r.visible&&r.inside).map(r=>r.key),[focus],context);
+  checks++;
+ };
+ for(const [width,height] of [[1319,900],[1320,899],[820,1180],[320,568]]){
+  for(const key of ['people','spells']){
+   const target=key==='people'?people:page.locator('.sidebar nav [data-page=spells]');
+   await target.focus();
+   await page.keyboard.press('Tab');
+   await page.keyboard.press('Shift+Tab');
+   await check(wide,key,'people');
+   await check({width,height},key==='people'?'campaign':key,'campaign');
+   await check(wide,key,'people');
+  }
+  await people.focus();
+  await check({width,height},'campaign','campaign');
+  await page.keyboard.press('Tab');
+  await check({width,height},'library','campaign');
+  await check(wide,'library','people');
+ }
+ // Activate the manually chosen tab, then follow the Magic shortcut back from the dock.
+ await page.keyboard.press('Enter');
+ await page.locator('nav [data-page=library][aria-current=page]:visible').waitFor();
+ await page.locator('.sidebar nav [data-page=spells]').focus();
+ await page.setViewportSize({width:820,height:1180});
+ await settle(page);
+ await page.keyboard.press('Enter');
+ await page.locator('.bottomnav [data-page=spells][aria-current=page]').waitFor();
+ return checks;
+}
+
 async function verify(page,size){
  const buttons=page.locator(rail).locator('button:visible');
  await page.goto(origin+'/#play');
@@ -99,7 +153,7 @@ async function verify(page,size){
    rotations++;
   }
  }
- return {selections,rotations};
+ return {selections,rotations,peopleFocus:await verifyPeopleFocus(page)};
 }
 
 const fixture=createQuickAccessFixture({campaignPeople:true});
@@ -117,7 +171,7 @@ try{
     try{
      await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
      const result=await verify(page,size);
-     assert.deepEqual(result,{selections:75,rotations:88});
+     assert.deepEqual(result,{selections:75,rotations:88,peopleFocus:36});
      console.log(theme,size,result);
      assert.equal(await revision(),before);
     }finally{await page.close();}
