@@ -1,0 +1,95 @@
+{
+  "schemaVersion": 1,
+  "ruleset": "5e-2014",
+  "checkedOn": "2026-12-24",
+  "source": {
+    "url": "https://media.wizards.com/2016/dnd/downloads/SKT_AppD.pdf",
+    "sha256": "f3290cda51f4aaf74af4f4aa9af5b7e03c13f5dc7e52a524e6dd094b4f6186f8",
+    "method": "visual-left-column",
+    "reusePermission": "not-established"
+  },
+  "automaticPatch": false,
+  "fullStatBlockCompared": false,
+  "traits": [
+    {
+      "name": "Naxene Drathkala",
+      "bookPage": 252,
+      "pdfPage": 6,
+      "comparisonActionId": "wotc:skt:errata2:page252:spellcasting",
+      "casterLevel": 6,
+      "preparedList": "wizard",
+      "ability": "intelligence",
+      "saveDc": 13,
+      "spellAttackBonus": 5,
+      "groups": [
+        {
+          "level": 0,
+          "slots": null,
+          "spellIds": [
+            "srd51:2014:spell:fire-bolt",
+            "srd51:2014:spell:light",
+            "srd51:2014:spell:mage-hand",
+            "srd51:2014:spell:prestidigitation"
+          ]
+        },
+        {
+          "level": 1,
+          "slots": 4,
+          "spellIds": [
+            "srd51:2014:spell:mage-armor",
+            "srd51:2014:spell:magic-missile",
+            "srd51:2014:spell:shield"
+          ]
+        },
+        {
+          "level": 2,
+          "slots": 3,
+          "spellIds": [
+            "srd51:2014:spell:misty-step",
+            "srd51:2014:spell:suggestion"
+          ]
+        },
+        {
+          "level": 3,
+          "slots": 3,
+          "spellIds": [
+            "srd51:2014:spell:fly",
+            "srd51:2014:spell:lightning-bolt"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Othovir",
+      "bookPage": 255,
+      "pdfPage": 9,
+      "comparisonActionId": "wotc:skt:errata2:page255:spellcasting",
+      "casterLevel": 2,
+      "preparedList": "sorcerer",
+      "ability": "charisma",
+      "saveDc": 13,
+      "spellAttackBonus": 5,
+      "groups": [
+        {
+          "level": 0,
+          "slots": null,
+          "spellIds": [
+            "phb:2014:spell:blade-ward",
+            "srd51:2014:spell:fire-bolt",
+            "srd51:2014:spell:mending",
+            "srd51:2014:spell:prestidigitation"
+          ]
+        },
+        {
+          "level": 1,
+          "slots": 3,
+          "spellIds": [
+            "srd51:2014:spell:mage-armor",
+            "srd51:2014:spell:thunderwave",
+            "phb:2014:spell:witch-bolt"
+          ]
+        }
+      ]
+    }
+  ]
+}
