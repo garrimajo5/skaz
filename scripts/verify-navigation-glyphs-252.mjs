@@ -4,7 +4,7 @@ import {resolve} from 'node:path';
 import {decodeSource} from './art-derivatives.mjs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
-if(!process.argv[2])throw Error('Usage: node scripts/verify-navigation-glyphs-252.mjs PLAYWRIGHT_PACKAGE_JSON');
+if(!process.argv[2])throw Error('Usage: node scripts/verify-navigation-glyphs-252.mjs PLAYWRIGHT_PACKAGE_JSON [--no-fonts] [--dialogs] [--large-type]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const fixture=createQuickAccessFixture({campaignPeople:true});
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
@@ -63,20 +63,87 @@ function inspectControls(){
  return problems;
 }
 
+async function prepare(page,theme){
+ const blocked=new Set();
+ if(blockFonts)await page.route('**/*',route=>{
+  if(route.request().resourceType()!=='font')return route.continue();
+  blocked.add(route.request().url());
+  return route.abort('failed');
+ });
+ await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+ await page.goto('http://127.0.0.1:4337/#play');
+ await page.locator('nav [data-page=play][aria-current=page]:visible').waitFor();
+ assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
+ return blocked;
+}
+
+async function checkFonts(page,blocked){
+ if(blockFonts){
+  await page.evaluate(()=>document.fonts.ready.then(()=>true));
+  assert.ok(blocked.size>0,'Expected at least one blocked font');
+  assert.equal(await page.evaluate(()=>[...document.fonts].some(font=>font.status==='loaded')),false);
+ }
+}
+
+function reachable(el){
+ const {left,top,width,height}=el.getBoundingClientRect();
+ return width>=44&&height>=44&&left>=-1&&top>=-1&&left+width<=document.documentElement.clientWidth+1
+  &&top+height<=innerHeight+1&&el.contains(document.elementFromPoint(left+width/2,top+height/2));
+}
+
+async function dialogs(browser,theme){
+ const page=await browser.newPage({viewport:{width:1512,height:982},hasTouch:true});
+ page.setDefaultTimeout(7500);
+ try{
+  const blocked=await prepare(page,theme);
+  const nav=page.locator('.sidebar nav:visible,.bottomnav:visible');
+  const dialog=page.locator('dialog[open]');
+  const close=dialog.getByRole('button',{name:'Закрыть',exact:true});
+  const sizes=[[1512,982],[1180,820],[820,1180],[744,1133],[390,844],[320,568],[700,320],[390,270],[700,212],[320,212]];
+  for(const mode of ['touch','keyboard'])for(const section of ['magic','people']){
+   const magic=section==='magic';
+   await page.setViewportSize({width:1512,height:982});
+   await settle(page);
+   await nav.locator(magic?'[data-page=spells]':'[data-campaign-people-shortcut]').tap();
+   const trigger=magic?page.locator('#book-add-spell'):page.getByRole('button',{name:'Добавить персонажа',exact:true});
+   await trigger.tap();
+   const field=dialog.locator(magic?'#play-search-query':'.campaign-form input[name=name]');
+   await field.waitFor();
+   for(const [width,height] of sizes){
+    await page.setViewportSize({width,height});
+    await settle(page);
+    const label=[theme,section,mode,width,height].join(' ');
+    assert.ok(await close.evaluate(reachable),label);
+    assert.equal(await close.locator('svg use[href="#skaz-icon-close"]').count(),1,label);
+    assert.deepEqual(await page.evaluate(inspectControls),[],label);
+   }
+   await page.setViewportSize(mode==='touch'?{width:1512,height:982}:{width:390,height:844});
+   await settle(page);
+   if(mode==='touch')await close.locator('svg').tap();
+   else{
+    assert.ok(await field.evaluate(el=>el===document.activeElement),section+' field focus');
+    for(let i=0;i<20&&!await close.evaluate(el=>el===document.activeElement);i++){
+     await page.keyboard.press('Tab');
+     assert.ok(await dialog.evaluate(el=>el.contains(document.activeElement)),section+' escaped dialog');
+    }
+    assert.ok(await close.evaluate(el=>el===document.activeElement),section+' close unreachable');
+    await page.keyboard.press('Enter');
+   }
+   await dialog.waitFor({state:'hidden'});
+   await settle(page);
+   assert.ok(await trigger.evaluate(el=>el===document.activeElement),section+' focus');
+   assert.ok(await trigger.evaluate(reachable),section+' return target');
+  }
+  await checkFonts(page,blocked);
+  console.log(theme,'dialogs',sizes.length*4);
+ }finally{await page.close();}
+}
+
 async function sample(browser,theme,forcedColors,width,height){
  const page=await browser.newPage({viewport:{width,height},hasTouch:true,forcedColors});
  page.setDefaultTimeout(7500);
  try{
-  const blocked=new Set();
-  if(blockFonts)await page.route('**/*',route=>{
-   if(route.request().resourceType()!=='font')return route.continue();
-   blocked.add(route.request().url());
-   return route.abort('failed');
-  });
-  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
-  await page.goto('http://127.0.0.1:4337/#play');
-  await page.locator('nav [data-page=play][aria-current=page]:visible').waitFor();
-  assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
+  const blocked=await prepare(page,theme);
   assert.equal(await page.evaluate(()=>matchMedia('(forced-colors:active)').matches),forcedColors==='active');
   const nav=page.locator('.sidebar nav:visible,.bottomnav:visible');
   const metrics=[];
@@ -118,11 +185,7 @@ async function sample(browser,theme,forcedColors,width,height){
    }
   }
   assert.equal(await page.locator('.campaign-sections button[data-target=people]').getAttribute('aria-current'),'page');
-  if(blockFonts){
-   await page.evaluate(()=>document.fonts.ready.then(()=>true));
-   assert.ok(blocked.size>0,'Expected at least one blocked font');
-   assert.equal(await page.evaluate(()=>[...document.fonts].some(font=>font.status==='loaded')),false);
-  }
+  await checkFonts(page,blocked);
   return metrics;
  }finally{await page.close();}
 }
@@ -131,9 +194,11 @@ try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
  const revision=async()=>(await (await fetch('http://127.0.0.1:4337/api/workspace')).json()).revision;
  const before=await revision();
- const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:['--hide-scrollbars']});
+ const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:process.argv.includes('--large-type')?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
  try{
-  for(const theme of themes)for(const mode of ['none','active']){
+  if(process.argv.includes('--dialogs')){
+   for(const theme of themes)await dialogs(browser,theme);
+  }else for(const theme of themes)for(const mode of ['none','active']){
    const rows=[];
    for(const [w,h] of [[1512,982],[1320,900],[1180,820],[820,1180],[390,844]])rows.push(...await sample(browser,theme,mode,w,h));
    assert.equal(rows.length,96);
