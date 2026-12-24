@@ -55,6 +55,50 @@ async function check(page,width,height,layout){
  }
 }
 
+async function checkReturn(page,width,height,untilLast){
+ await page.setViewportSize({width,height});
+ await page.locator('[data-catalog-layout=cards]').press('Enter');
+ const next=page.locator('#catalog-next-bottom');
+ const heading=page.locator('#catalog-result-heading');
+ const sort=page.locator('#catalog-sort');
+ const initial=await heading.innerText();
+ const pages=Number((await page.locator('.catalog-pages>span').innerText()).split('/')[1]);
+ assert.ok(Number.isInteger(pages)&&pages>1);
+ const end=untilLast?pages:2;
+ for(let current=2;current<=end;current++){
+  await next.press('Enter');
+  await page.waitForFunction(n=>document.activeElement?.id==='catalog-result-heading'&&
+   Number(document.querySelector('.catalog-pages>span')?.innerText.split('/')[0])===n,current);
+  await frame(page);
+  const position=await heading.evaluate(measure);
+  assert.ok(position.ring>0&&position.visible,JSON.stringify({width,height,current,position}));
+ }
+ assert.equal(await next.isDisabled(),end===pages);
+ await page.keyboard.press('Shift+Tab');
+ await frame(page);
+ assert.ok(await sort.evaluate(el=>document.activeElement===el));
+ assert.ok((await sort.evaluate(measure)).visible);
+ await page.keyboard.press('ArrowDown');
+ await page.waitForFunction(text=>document.querySelector('#catalog-result-heading')?.innerText===text,initial);
+ await frame(page);
+ assert.equal(await sort.inputValue(),'name');
+ assert.ok(await sort.evaluate(el=>document.activeElement===el));
+ assert.ok((await sort.evaluate(measure)).visible);
+ const restored=page.waitForResponse(response=>{
+  const url=new URL(response.url());
+  return url.pathname==='/api/catalog'&&url.searchParams.get('kind')==='spell'&&
+   !url.searchParams.has('sort')&&url.searchParams.get('offset')==='0';
+ });
+ await page.keyboard.press('ArrowUp');
+ const response=await restored;
+ assert.ok(response.ok());
+ await response.finished();
+ await page.waitForFunction(()=>document.querySelector('#catalog-sort')?.value===''&&
+  document.querySelector('#catalog-next-bottom')?.disabled===false);
+ await frame(page);
+ console.log('return',width,height,end);
+}
+
 const fixture=createQuickAccessFixture({campaignPeople:true});
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
@@ -73,6 +117,9 @@ try{
      await page.locator('[data-catalog-kind=spell]').press('Enter');
      assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
      for(const [w,h] of sizes)for(const mode of ['cards','list'])await check(page,w,h,mode);
+     if(large&&theme==='polar'){
+      for(const [w,h] of [[320,212],[390,240],[568,256],[700,212]])await checkReturn(page,w,h,w<=390);
+     }
      console.log(theme,large?'large':'normal',sizes.length*4);
     }finally{await page.close();}
    }
