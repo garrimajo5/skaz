@@ -135,6 +135,42 @@ async function checkReturn(page,width,height,untilLast){
  console.log('return',width,height,end);
 }
 
+async function checkOrientation(page,width,height,reading){
+ await page.setViewportSize({width,height});
+ await page.locator('[data-catalog-layout=cards]').press('Enter');
+ await page.locator('#catalog-next-bottom').press('Enter');
+ await page.waitForFunction(()=>document.activeElement?.id==='catalog-result-heading'&&
+  document.activeElement.innerText.includes('21–40'));
+ await page.keyboard.press('Shift+Tab');
+ await frame(page);
+ await checkSort(page);
+ const heading=page.locator('#catalog-result-heading');
+ const range=await heading.innerText();
+ const sort=page.locator('#catalog-sort');
+ const initial=await sort.inputValue();
+ const away=()=>sort.evaluate(field=>field===document.activeElement&&field.getBoundingClientRect().bottom<0);
+ if(reading){
+  await page.locator('#catalog-results [data-catalog-entry]').nth(12).evaluate(card=>
+   card.scrollIntoView({block:'center',behavior:'instant'}));
+  await frame(page);
+  assert.ok(await away());
+ }
+ await page.setViewportSize({width:height,height:width});
+ await frame(page);
+ await frame(page);
+ if(reading)assert.ok(await away(),'Manual reading position pulled back to the sort field');
+ else await checkSort(page);
+ assert.equal(await sort.inputValue(),initial);
+ assert.equal(await heading.innerText(),range);
+ const list=page.locator('[data-catalog-layout=list]');
+ await list.tap();
+ assert.equal(await list.getAttribute('aria-pressed'),'true');
+ assert.equal(await heading.innerText(),range);
+ await page.locator('#catalog-prev-bottom').press('Enter');
+ await page.waitForFunction(()=>document.activeElement?.id==='catalog-result-heading'&&
+  document.activeElement.innerText.includes('1–20'));
+}
+
 const fixture=createQuickAccessFixture({campaignPeople:true});
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
@@ -145,7 +181,7 @@ try{
    args:large?['--blink-settings=minimumFontSize=24']:[]});
   try{
    for(const theme of ['polar','coal','atlas']){
-    const page=await browser.newPage({viewport:{width:320,height:212}});
+    const page=await browser.newPage({viewport:{width:320,height:212},hasTouch:true});
     page.setDefaultTimeout(5000);
     try{
      await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
@@ -156,6 +192,12 @@ try{
      for(const [w,h] of returnSizes){
       const untilLast=large&&theme==='polar'&&h<=240&&w<=390;
       await checkReturn(page,w,h,untilLast);
+     }
+     if(theme==='polar'){
+      for(const [w,h] of [[320,568],[568,320],[390,844],[844,390],[744,1133],[1133,744],
+       [820,1180],[1180,820],[1000,600],[600,1000]]){
+       for(const reading of [false,true])await checkOrientation(page,w,h,reading);
+      }
      }
      console.log(theme,large?'large':'normal',sizes.length*4);
     }finally{await page.close();}
