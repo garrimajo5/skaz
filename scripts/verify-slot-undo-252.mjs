@@ -7,16 +7,17 @@ import {createApp} from '../server/app.mjs';
 
 const [pkg,mode,...extra]=process.argv.slice(2);
 const historyMode=['--history','--history-large'].includes(mode);
-const switchLoss=['--switch-loss','--switch-loss-large'].includes(mode);
+const keyboardLoss=['--keyboard-loss','--keyboard-loss-large'].includes(mode);
+const switchLoss=keyboardLoss||['--switch-loss','--switch-loss-large'].includes(mode);
 const navOnly=['--nav','--nav-large','--nav-loss','--nav-loss-large'].includes(mode);
 const lose=switchLoss||mode==='--nav-loss'||mode==='--nav-loss-large';
-if(!pkg||extra.length||mode&&!switchLoss&&!navOnly&&!historyMode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-slot-undo-252.mjs PLAYWRIGHT_PACKAGE [--history|--history-large|--large-type|--nav|--nav-large|--nav-loss|--nav-loss-large]');
+if(!pkg||extra.length||mode&&!switchLoss&&!navOnly&&!historyMode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-slot-undo-252.mjs PLAYWRIGHT_PACKAGE [--history|--history-large|--large-type|--nav|--nav-large|--nav-loss|--nav-loss-large|--switch-loss|--switch-loss-large|--keyboard-loss|--keyboard-loss-large]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const change=origin+'/api/resources/change';
 const store=createFieldFixture();
 const server=createApp(store);
-const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:mode==='--large-type'||mode?.endsWith('-large')?['--blink-settings=minimumFontSize=24']:[]});
+const browser=await chromium.launch({ignoreDefaultArgs:keyboardLoss?['--hide-scrollbars']:[],...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:mode==='--large-type'||mode?.endsWith('-large')?['--blink-settings=minimumFontSize=24']:[]});
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const hit=el=>{
  const r=el.getBoundingClientRect();
@@ -30,6 +31,25 @@ function setSlot(current,max,preceding=[]){
  store.saveCharacterSheet({mutationId:randomUUID(),expectedRevision:revision,characterId:context.characterId,
   sheet:{ruleset:'5e-2014',ancestry:'',className:'Тестовый волшебник',subclass:'',level:5,
    counters:[...preceding,{id:'qa-slot-one',name:'Ячейки 1 круга',current,max}]}});
+}
+async function checkSlotNotice(page,stage){
+ const state=await page.locator('#toast.show').evaluate(t=>{
+  const label=t.firstElementChild,button=t.querySelector('#undo');
+  const r=button.getBoundingClientRect();
+  const compact=t.classList.contains('slot-notice-short');
+  const visible=compact?t.querySelector('.slot-notice-balance'):label;
+  return {
+   // After a 700×212 rotation the viewport is only 212px wide.
+   // Preserve the established icon-only fallback in that orientation.
+   minimal:innerWidth===212&&t.classList.contains('workspace-notice-action-only'),
+   value:visible.innerText.includes('3 → 2'),
+   full:label.textContent.includes('Ячейки 1 круга: 3 → 2'),
+   readable:label.clientWidth>1&&label.clientHeight>1&&
+    label.scrollHeight<=label.clientHeight+1&&label.scrollWidth<=label.clientWidth+1,
+   undo:button.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))
+  };
+ });
+ assert.ok(state.undo&&state.full&&(state.minimal||state.value&&state.readable),stage+' '+JSON.stringify(state));
 }
 async function checkPendingNav(page,route,release,undo,before,rotate,ids){
  // Keep the current route until Enter, even if a navigation rail is replaced.
@@ -92,17 +112,21 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(5000);
  const before=store.read();
- let release;
+ let release,intercept;
  try{
   await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
   // Register before navigation so older Chromium also intercepts the first POST.
   const ids=[];
   // Drop the reply after fetch. Closing a reused socket before headers can
   // cause a transparent browser retry without notifying the application.
-  if(lose)await page.context().route(change,async request=>{
+  async function dropReply(request){
    const reply=await request.fetch();
    await reply.dispose();
    if(!page.isClosed())await request.abort('failed');
+  }
+  if(lose)await page.context().route(change,request=>{
+   intercept=dropReply(request);
+   return intercept;
   },{times:1});
   if(navOnly||switchLoss)page.context().on('request',req=>{
    if(req.url()===change)ids.push(req.postDataJSON().mutationId);
@@ -115,7 +139,7 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   const index=numeric?0:recover?counter.current:counter.current-1;
   const button=group.locator('button').nth(index);
   await button.focus();
-  if(rotation&&(numeric||switchRoute))await button.evaluate(b=>b.scrollIntoView({block:'center',inline:'center'}));
+  if(rotation&&!keyboardLoss&&(numeric||switchRoute))await button.evaluate(b=>b.scrollIntoView({block:'center',inline:'center'}));
   await frame(page);
   assert.ok(await button.evaluate(hit),'initial focus');
   const gate=new Promise(done=>{release=done});
@@ -137,6 +161,7 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   assert.equal(store.read().revision,before.revision+1);
   const undo=page.locator('#toast.show #undo');
   await undo.waitFor();
+  if(keyboardLoss){await frame(page);await checkSlotNotice(page,'initial');}
   if(navOnly){
    await checkPendingNav(page,route,release,undo,before,rotation,ids);
    console.log(width,height,theme,route,rotation||'stationary','OK');
@@ -146,8 +171,20 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   if(switchRoute){
    await page.locator('[data-page='+next+']:visible').first().tap();
    const target=slot(page,next).locator('button').nth(index);
-   await target.focus();
-   if(rotation){
+   if(keyboardLoss){
+    // Wide layouts put the action list before the counter panel. Stop
+    // on a repeated button instead of assuming a fixed number of actions.
+    const seen=new Set();
+    while(!await target.evaluate(b=>b===document.activeElement)){
+     await page.keyboard.press('Tab');
+     const index=await page.evaluate(()=>Array.from(document.querySelectorAll('*')).indexOf(document.activeElement));
+     assert.ok(!seen.has(index),'keyboard loop before slot');
+     seen.add(index);
+    }
+    await frame(page);
+    assert.ok(await target.evaluate(hit),'keyboard reached destination slot');
+   }else await target.focus();
+   if(rotation&&!keyboardLoss){
     await target.evaluate(b=>b.scrollIntoView({block:'center',inline:'center'}));
     await frame(page);
     assert.ok(await target.evaluate(hit),'destination slot before rotation');
@@ -163,6 +200,7 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
    if(switchRoute)assert.ok(await slot(page,next).locator('button').nth(index).evaluate(hit),'destination slot after rotation');
    else assert.ok(await undo.evaluate(hit),'floating undo is reachable after rotation');
   }
+  if(keyboardLoss)await checkSlotNotice(page,'after rotation');
   const focused=await page.locator(':focus').elementHandle();
   if(scrollAway){
    await page.keyboard.press('Shift');
@@ -179,6 +217,14 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
    await frame(page);
    assert.equal(await page.locator('body').getAttribute('data-page'),next);
    assert.ok(await focused.evaluate(hit),'destination lost focus with the response');
+   if(keyboardLoss){
+    await page.setViewportSize({width,height});await frame(page);await frame(page);
+    assert.ok(await focused.evaluate(hit),'destination lost focus returning to original size');
+    assert.ok(await page.locator('#sync-status').evaluate(el=>{
+     const r=el.getBoundingClientRect();
+     return r.width>0&&r.top>=0&&r.left>=0&&r.bottom<=innerHeight+1&&r.right<=innerWidth+1;
+    }),'problem status off screen');
+   }
    assert.equal(store.read().revision,before.revision+1);
    await page.evaluate(()=>window.dispatchEvent(new Event('online')));
   }
@@ -187,6 +233,7 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   if(switchLoss){
    assert.deepEqual(ids,[ids[0],ids[0]]);
    assert.equal(store.read().revision,before.revision+1);
+   if(keyboardLoss)await checkSlotNotice(page,'after retry');
   }
   if(switchRoute&&numeric){
    const replacement=slot(page,next).locator(empty?'.tracker-empty':'button').first();
@@ -261,7 +308,11 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   assert.deepEqual(end.context,before.context);
   assert.deepEqual(end.characterSheet.counters,before.characterSheet.counters);
   console.log(width,height,theme,route,counter.current+'/'+counter.max,rotation??(empty?'manual 1/0':switchRoute?'switch':menuOpen?'menu':'keyboard'),'OK');
- }finally{release?.();if(lose)await page.context().unrouteAll({behavior:'wait'});await page.close()}
+ }finally{
+  release?.();
+  // Finish the intercepted request before removing the handler on assertion failure.
+  try{await intercept;}finally{await page.close();}
+ }
 }
 
 // Lose the reply after the server accepted the spend. Undo belongs to the
@@ -481,7 +532,9 @@ async function suite(){
  const profiles=[[320,568,'polar'],[820,1180,'atlas'],[1180,820,'coal'],[1512,982,'polar']];
  setSlot(3,4);
  if(switchLoss){
-  for(const profile of [...profiles,[390,844,'atlas'],[568,320,'coal']]){
+  const sizes=keyboardLoss?[[320,568,'polar'],[568,320,'coal'],[744,1133,'atlas'],[1000,600,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[700,212,'coal']]
+   :[...profiles,[390,844,'atlas'],[568,320,'coal']];
+  for(const profile of sizes){
    for(const route of ['spells','play'])await check(profile,route,{switchRoute:true,rotation:'direct'});
   }
   return;

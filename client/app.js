@@ -2263,7 +2263,7 @@ function workspaceNoticeVisible(){
 }
 function resetWorkspaceNoticeLayout(message){
  message.style?.removeProperty('transform');
- message.classList.remove('workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only','inventory-undo-compact','book-saved-check');
+ message.classList.remove('slot-notice-short','workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only','inventory-undo-compact','book-saved-check');
 }
 function workspaceVerticalBounds(viewport){
  const start=viewport?.offsetTop??0;
@@ -2339,8 +2339,9 @@ function revealWorkspaceResource(target){
  const strip=target.closest('.quick-resources')?.getBoundingClientRect();
  if(rect.top<top||rect.bottom>bottom||strip&&(rect.left<strip.left||rect.right>strip.right)){
   target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+  // Centering in the full viewport can still leave the button under the dock.
+  revealAboveWorkspaceDock(target);
   if(page==='spells'){
-   revealAboveWorkspaceDock(target);
    const heading=$('#magic-slots-title');
    if(heading)revealBelowFixedCrest(heading,target);
   }
@@ -2505,6 +2506,7 @@ function positionWorkspaceNotice(campaign=false){
  const headingControls=topUndo?'.play-heading h1, .play-heading button, ':'';
  const pageControls=campaign?campaignNoticeControls:workspaceNoticeControls[page];
  const chargeFocused=page==='play'&&document.activeElement?.dataset?.playCharges;
+ let combatBar;
  const itemDetails=[],spellDetails=new Map(),pickers=new Set(),sheetHeadings=[],menuBounds=[];
  const controls=$$(headingControls+'.sidebar, #session-menu-trigger, #session-menu[open] .session-menu-panel, #workspace-health, #workspace-wallet, .play-hero-link, '+pageControls).flatMap(control=>{
   if(control.matches?.('details:not([open]) > :not(summary), details:not([open]) > :not(summary) *'))return [];
@@ -2512,6 +2514,7 @@ function positionWorkspaceNotice(campaign=false){
   const intersectsViewport=rect.width&&rect.bottom>top&&rect.top<bounds.bottom;
   if(!intersectsViewport||getComputedStyle(control).visibility!=='visible')return [];
   if(control.matches?.('.sidebar, #session-menu-trigger, .session-menu-panel'))menuBounds.push(rect);
+  if(page==='play'&&control.matches?.('.play-combat-bar'))combatBar={control,rect};
   if(page==='hero'&&control.matches?.('.hero-biography h2'))sheetHeadings.push(rect);
   if(chargeFocused&&control.matches?.('[data-play-read="item"]'))itemDetails.push(rect);
   if(page==='play'){
@@ -2579,6 +2582,25 @@ function positionWorkspaceNotice(campaign=false){
    shift=shift??offset(6,active)??offset(0,active);
   }
   if(shift===undefined)message.classList.remove('workspace-notice-compact');
+ }
+ // A pending slot change must stay readable without scrolling through a
+ // pointer-transparent notice. Prefer the full label wherever it fits.
+ const balance=message.querySelector('.slot-notice-balance');
+ if(balance&&(page==='play'||page==='spells')){
+  const detail=balance.parentElement;
+  if(shift===undefined||detail.scrollHeight>detail.clientHeight+1||detail.scrollWidth>detail.clientWidth+1){
+   message.classList.add('slot-notice-short','workspace-notice-icon-only');
+   let compact=offset()??offset(0)??offset(0,preferred,bounds.bottom);
+   if(compact===undefined&&combatBar){
+    // A very short landscape viewport may show only the resource bar.
+    // Use its empty space without covering a counter or a menu trigger.
+    const buttons=Array.from(combatBar.control.querySelectorAll('button,summary,input,select,.resource-group'))
+     .map(button=>button.getBoundingClientRect()).filter(r=>r.width&&r.height);
+    compact=offset(0,[...controls.filter(r=>r!==combatBar.rect),...buttons],bounds.bottom);
+   }
+   if(compact!==undefined&&detail.scrollWidth<=detail.clientWidth+1&&detail.scrollHeight<=detail.clientHeight+1)shift=compact;
+   else message.classList.remove('slot-notice-short','workspace-notice-icon-only');
+  }
  }
  if(shift===undefined&&message.querySelector('#undo')){
   message.classList.add('workspace-notice-action-only');
@@ -2658,7 +2680,7 @@ function castUndoOrigin(id,dialog){
  }
  return source?.isConnected&&!source.disabled&&source.dataset?.playCast===id?source:null;
 }
-function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,workspaceTop=false,dialogAction=null,castUndoId=null,spentItemId=null,chargeControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false,bookSaved=false}={}){
+function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,workspaceTop=false,dialogAction=null,castUndoId=null,spentItemId=null,chargeControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false,slotBalance=null,bookSaved=false}={}){
  const notification=$('#toast'),dialog=$('#dialog');
  dismissBiographyConflict=null;
  clearTimeout(toastTimer);
@@ -2721,7 +2743,7 @@ function toast(text,undo,{error=false,dismissible=false,persistent=false,inDialo
  notification.dataset.resourceNotice=resourceUndo?'pending':resourceProblem?'problem':'';
  notification.dataset.position=(workspaceTop||resourceProblem||inDialog&&dialogTop||undo&&!error&&!persistent&&!inDialog)?'top':'default';
  const undoMarkup='<button id="undo" title="Отменить" aria-label="Отменить"><span class="toast-undo-label">Отменить</span><span class="toast-undo-icon" data-ui-icon="undo" aria-hidden="true"></span></button>';
- const body=queuedUndo?`<span class="undo-detail">${esc(text)}</span><span class="undo-short" aria-hidden="true">Отмена в очереди</span>`:esc(text);
+ const body=slotBalance?`<span class="slot-notice-detail">${esc(text)}</span><span class="slot-notice-balance" aria-hidden="true"><span data-ui-icon="pending"></span>${esc(slotBalance)}</span>`:queuedUndo?`<span class="undo-detail">${esc(text)}</span><span class="undo-short" aria-hidden="true">Отмена в очереди</span>`:esc(text);
  notification.innerHTML=`<span${queuedUndo?' class="undo-status"':''}${persistent||dialogTop?' tabindex="0"':''}>${body}</span>${undo?undoMarkup:''}`;
  notification.classList.add('show');
  positionDialogNotice();
@@ -2843,7 +2865,9 @@ function resourceAction(resource,delta,label,undoable=true,targetMutationId,{cha
    :resource.kind==='charges'&&oldAgreement?{...resource,agreement:oldAgreement}:resource;
   const undo=undoable&&(actual||health&&(health.tempHp!==resource.temporaryBefore||health.concentration!==resource.concentrationBefore||JSON.stringify(health.concentrationChecks||[])!==JSON.stringify(command.resource.checksBefore||[])||JSON.stringify(health.deathSaves)!==JSON.stringify(command.resource.deathBefore)))?()=>{if(context!==SkazStorage.contextKey()||generation!==SkazStorage.resourceGeneration())return toast('После этого были другие действия. Открой историю для сверки');resourceAction(inverse,health?1:-actual,label,false,command.mutationId);}:undefined;
   const notice=resourceNotice(resource.kind,label,command.before,after,Boolean(targetMutationId));
-  toast(notice+' · записано в очередь',undo,{resourceUndo:true,queuedUndo:Boolean(targetMutationId),chargeControl});return true;
+  const slotBalance=undo&&(resource.kind==='slot'||resource.kind==='counter'&&SkazStorage.isSpellSlotCounter?.(resource.counterId))
+   ?command.before+' → '+after:null;
+  toast(notice+' · записано в очередь',undo,{resourceUndo:true,queuedUndo:Boolean(targetMutationId),chargeControl,slotBalance});return true;
  }catch(error){toast(error.message,undefined,{error:true,persistent:true});return false;}
 }
 const healthRecent=new Map();
