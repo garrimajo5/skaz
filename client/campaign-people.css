@@ -310,7 +310,7 @@ details.campaign-record > summary {
   max-block-size: min(44px, 2lh);
 }
 
-@media (max-width: 420px) {
+@media (max-width: 439px) {
   .bottomnav [data-campaign-entry] {
     flex-grow: 1.22;
   }
