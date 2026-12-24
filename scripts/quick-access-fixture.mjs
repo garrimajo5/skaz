@@ -9,7 +9,7 @@ const spellNames = [
   'misty-step', 'fireball', 'counterspell',
 ];
 
-export function createQuickAccessFixture({wizardBook = false, loseCastResponse = false,coinWalletWrites = false,campaignPeople = false, chargedItem = false, healingPotions = true, extraItems = []} = {}) {
+export function createQuickAccessFixture({wizardBook = false, loseCastResponse = false,coinWalletWrites = false,campaignPeople = false, chargedItem = false, healingPotions = true, extraItems = [], quests = []} = {}) {
   const store = openStore(':memory:',{coinWalletWrites,campaignPeople});
   const initial = store.read();
   store.createCampaign({
@@ -28,6 +28,13 @@ export function createQuickAccessFixture({wizardBook = false, loseCastResponse =
     const {revision, context} = store.read();
     return {mutationId: randomUUID(), expectedRevision: revision, characterId: context.characterId, ...fields};
   };
+  for (const quest of quests) {
+    const {revision,context}=store.read();
+    store.saveQuest({
+      mutationId:randomUUID(), expectedRevision:revision, campaignId:context.campaignId,
+      questId:randomUUID(), operation:'create', quest,
+    });
+  }
   if (wizardBook) store.saveCharacterSheet(command({
     sheet:{ruleset:'5e-2014',ancestry:'',className:'Волшебник',subclass:'',level:9,counters:[],spellLearning:'spellbook'},
   }));

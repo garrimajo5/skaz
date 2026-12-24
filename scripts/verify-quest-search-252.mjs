@@ -17,6 +17,9 @@ async function check(page,theme,size){
  await page.locator('#sync-status[data-status=ready]').waitFor();
  const form=page.locator('#personal-quest-search');
  const input=form.locator('input');
+ const cards=page.locator('#personal-quest-results .personal-quest-card');
+ await cards.nth(2).waitFor();
+ assert.equal(await cards.count(),3);
  await input.tap();
  await input.fill('маяк');
  await input.press('ArrowLeft');
@@ -56,10 +59,16 @@ async function check(page,theme,size){
  await submit.press('Enter');
  assert.equal(await input.inputValue(),'маяк');
  assert.equal(await status.inputValue(),'completed');
+ assert.equal(await cards.count(),1);
+ assert.match(await cards.innerText(),/Южный маяк/);
 }
 
 mkdirSync(out,{recursive:true});
-const fixture=createQuickAccessFixture();
+const fixture=createQuickAccessFixture({quests:[
+ {title:'Южный маяк',status:'completed',description:'',steps:[]},
+ {title:'Северный маяк',status:'active',description:'',steps:[]},
+ {title:'Гавань',status:'completed',description:'',steps:[]},
+]});
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
  for(const size of [24,0]){
