@@ -940,6 +940,7 @@ test('quick access has one resource mount and keeps actor identity in its status
  assert.match(html,/aria-label="Состояние активного персонажа"[\s\S]*<strong>Hero<\/strong>/);
  assert.match(html,/<strong><span class="play-hp-current" style="--play-hp-number-width:2ch">20<\/span><span> \/ 38<\/span>/);
  assert.equal((html.match(/id="play-quick-slot"/g)||[]).length,1);
+ assert.match(html,/id="skip-to-resources" aria-controls="play-resource-toggle">К ресурсам<\/button>[\s\S]*id="play-actions-title"/);
  h.setHp('18" onfocus="bad');
  const safe=h.api.view();
  assert.match(safe,/value="18&quot; onfocus=&quot;bad"/);
@@ -957,7 +958,7 @@ test('Quick Access and preparation share the actor band, while only Quick Access
  const strip=play.slice(play.indexOf(start),play.indexOf('<div class="play-combat-bar">')).trim();
  const prepared=presentation.prepare(view);
  assert.ok(prepared.includes(strip));
- assert.match(play,/<div class="play-layout">\s*<div class="play-actions">\s*<div class="play-actor-tools" role="group" aria-label="Участники">/);
+ assert.match(play,/<div class="play-layout">\s*<button [^>]*id="skip-to-resources"[^>]*>К ресурсам<\/button>\s*<div class="play-actions">\s*<div class="play-actor-tools" role="group" aria-label="Участники">/);
  const resourcePanel=markup=>markup.match(/<aside class="play-resources"[\s\S]*?<\/aside>/)?.[0];
  assert.ok(resourcePanel(play));
  assert.equal(resourcePanel(prepared),undefined);
@@ -1931,6 +1932,7 @@ test('the active summon is escaped in the switcher, arrow descriptions and roste
  assert.equal((screen.match(/aria-describedby="play-current-actor"/g)||[]).length,2);
  assert.match(screen,/id="play-summons"[^>]*aria-label="Призывы · 1\. Страж &lt;лес&gt; &quot;А&quot;"/);
  assert.doesNotMatch(screen,/<лес>/);
+ assert.doesNotMatch(screen,/id="skip-to-resources"/);
  await h.click('play-summons');
  assert.doesNotMatch(h.html(),/<лес>/);
 });

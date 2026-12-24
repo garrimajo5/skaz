@@ -1656,6 +1656,7 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
 
 .play-turn-card { display: contents; }
 .play-rail-heading, .play-turn-heading, .play-turn-hint { display: none; }
+#skip-to-resources { display: none; }
 
 @media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {
   body[data-page="play"] .play-screen {
@@ -1668,6 +1669,11 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   }
   body[data-page="play"] .play-screen > .play-heading { grid-area: heading; }
   body[data-page="play"] .play-screen > .play-actor-strip { grid-area: actor; }
+  #skip-to-resources {
+    display: block;
+    inset-inline-start: 61%;
+    transform: translateX(-50%);
+  }
   body[data-page="play"] .play-screen > .play-layout {
     --play-content-start: 24px;
     grid-area: actions;

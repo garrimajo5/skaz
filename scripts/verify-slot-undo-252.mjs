@@ -6,18 +6,19 @@ import {createFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [pkg,mode,...extra]=process.argv.slice(2);
+const shortcutMode=['--shortcut','--shortcut-large'].includes(mode);
 const historyMode=['--history','--history-large'].includes(mode);
 const keyboardLoss=['--keyboard-loss','--keyboard-loss-large'].includes(mode);
 const switchLoss=keyboardLoss||['--switch-loss','--switch-loss-large'].includes(mode);
 const navOnly=['--nav','--nav-large','--nav-loss','--nav-loss-large'].includes(mode);
 const lose=switchLoss||mode==='--nav-loss'||mode==='--nav-loss-large';
-if(!pkg||extra.length||mode&&!switchLoss&&!navOnly&&!historyMode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-slot-undo-252.mjs PLAYWRIGHT_PACKAGE [--history|--history-large|--large-type|--nav|--nav-large|--nav-loss|--nav-loss-large|--switch-loss|--switch-loss-large|--keyboard-loss|--keyboard-loss-large]');
+if(!pkg||extra.length||mode&&!shortcutMode&&!switchLoss&&!navOnly&&!historyMode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-slot-undo-252.mjs PLAYWRIGHT_PACKAGE [--history|--history-large|--large-type|--nav|--nav-large|--nav-loss|--nav-loss-large|--switch-loss|--switch-loss-large|--keyboard-loss|--keyboard-loss-large|--shortcut|--shortcut-large]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const change=origin+'/api/resources/change';
 const store=createFieldFixture();
 const server=createApp(store);
-const browser=await chromium.launch({ignoreDefaultArgs:keyboardLoss?['--hide-scrollbars']:[],...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:mode==='--large-type'||mode?.endsWith('-large')?['--blink-settings=minimumFontSize=24']:[]});
+const browser=await chromium.launch({ignoreDefaultArgs:keyboardLoss||shortcutMode?['--hide-scrollbars']:[],...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:mode==='--large-type'||mode?.endsWith('-large')?['--blink-settings=minimumFontSize=24']:[]});
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const hit=el=>{
  const r=el.getBoundingClientRect();
@@ -187,6 +188,12 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
      const index=await page.evaluate(()=>Array.from(document.querySelectorAll('*')).indexOf(document.activeElement));
      assert.ok(!seen.has(index),'keyboard loop before slot');
      seen.add(index);
+     if(await page.evaluate(()=>document.activeElement.id==='skip-to-resources')){
+      await frame(page);
+      assert.ok(await page.locator('#skip-to-resources').evaluate(hit),'shortcut with pending spend');
+      await page.keyboard.press('Enter');await frame(page);
+      assert.ok(await page.locator('#play-resource-toggle').evaluate(hit),'pending spend kept heading reachable');
+     }
     }
     await frame(page);
     assert.ok(await target.evaluate(hit),'keyboard reached destination slot');
@@ -530,7 +537,66 @@ async function checkSavedUndo([width,height,theme],retry,destination){
   console.log('saved undo',destination,theme,width,retry);
  }finally{await page.close();}
 }
+async function checkResourceShortcut([width,height,theme]){
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+ const before=store.read();
+ try{
+  page.setDefaultTimeout(5000);
+  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+  await page.goto(origin+'/#play');
+  await ready(page);
+  const skip=page.locator('#skip-to-resources'),heading=page.locator('#play-resource-toggle');
+  const capture=async name=>{
+   if(process.env.SKAZ_QA_SCREENSHOTS)await page.screenshot({path:resolve(process.env.SKAZ_QA_SCREENSHOTS,name+'-'+width+'.png')});
+  };
+  const list=page.locator('#quick-resource-list');
+  const layout=()=>page.evaluate(()=>['.play-actions','#play-actions-title','.play-combat-bar'].map(s=>{
+   const r=document.querySelector(s).getBoundingClientRect();
+   return [r.left,r.top+scrollY,r.width];
+  }));
+  const enter=async expanded=>{
+   const geometry=await layout();
+   await page.locator('#workspace-wallet').focus();
+   await page.keyboard.press('Tab');await frame(page);
+   assert.ok(await skip.evaluate(hit),'shortcut visible on Tab');
+   assert.ok(await skip.evaluate(b=>{
+    const r=b.getBoundingClientRect();
+    return [...document.querySelectorAll('.play-heading h1,.play-heading button,#session-menu-trigger')].every(node=>{
+     const text=document.createRange();
+     text.selectNodeContents(node);
+     const box=node.matches('h1')?text.getBoundingClientRect():node.getBoundingClientRect();
+     return box.width===0||box.left>=r.right||box.right<=r.left||box.top>=r.bottom||box.bottom<=r.top;
+    });
+   }),'skip button clears heading and battle actions');
+   if(expanded)await capture('shortcut');
+   assert.deepEqual(await layout(),geometry);
+   await page.keyboard.press('Enter');await frame(page);
+   assert.ok(await heading.evaluate(hit),'focus on resource heading');
+   if(!expanded)await capture('collapsed');
+   assert.equal(await heading.getAttribute('aria-expanded'),String(expanded));
+   assert.deepEqual(await layout(),geometry);
+  };
+  await enter(true);
+  await page.keyboard.press('Enter');await frame(page);
+  await page.locator('#play-battle-toggle').click();await frame(page);
+  await enter(false);
+  await page.keyboard.press('Enter');await frame(page);
+  await skip.focus();await page.keyboard.press('Tab');await frame(page);
+  assert.ok(await page.locator('#play-summons').evaluate(hit),'normal Tab continues to summons');
+  await skip.focus();await frame(page);
+  await page.setViewportSize({width:820,height:1180});await frame(page);await frame(page);
+  assert.ok(!await skip.isVisible());
+  assert.ok(await list.evaluate(hit),'rotation hands off to compact resources');
+  assert.equal(store.read().revision,before.revision);
+  console.log(width,height,theme,'resource shortcut OK');
+ }finally{await page.close()}
+}
 async function suite(){
+ if(shortcutMode){
+  setSlot(3,4);
+  for(const size of [[1000,600,'polar'],[1180,820,'atlas'],[1512,982,'coal']])await checkResourceShortcut(size);
+  return;
+ }
  if(historyMode){
   for(const profile of [[820,1180,'polar'],[1180,820,'atlas'],[390,844,'coal']])
    for(const destination of ['inventory','spells'])for(const retry of [false,true])await checkSavedUndo(profile,retry,destination);
