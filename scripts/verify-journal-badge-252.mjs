@@ -70,10 +70,100 @@ async function sample(browser,theme,width,height,count){
  }finally{release();await page.close();}
 }
 
+// Capture the original response before changing heroes. Delaying the request
+// itself would fetch the second hero's journal instead.
+async function checkContext(browser,theme){
+ const page=await browser.newPage({viewport:{width:1512,height:982},hasTouch:true});
+ page.setDefaultTimeout(7500);
+ const journal=page.locator('nav [data-page=journal]:visible');
+ const badge=page.locator('#pending-count');
+ const results=page.locator('#proposal-results');
+ const hero=page.locator('.play-hero-name strong').first();
+ const picker=async()=>{
+  await page.locator('#session-menu-trigger').press('Enter');
+  await page.locator('#campaign-settings').press('Enter');
+  await page.locator('#new-character').waitFor();
+ };
+ const verify=async count=>{
+  await expect(results).toHaveAttribute('aria-busy','false');
+  await expect(journal).toHaveAccessibleName('Журнал');
+  await expect(journal).toHaveAccessibleDescription(count?'События на проверку: '+count:'');
+  await expect(journal).toHaveAttribute('aria-current','page');
+  assert.equal(await badge.textContent(),count?String(count):'');
+  assert.equal(await badge.isVisible(),Boolean(count)&&await page.locator('.sidebar nav').isVisible());
+ };
+ const gate=Promise.withResolvers();
+ try{
+  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+  await page.goto(origin+'/#play');
+  await page.locator('#sync-status[data-status=ready]').waitFor();
+  await expect(page.locator('body')).toHaveAttribute('data-theme',theme);
+  await journal.press('Enter');
+  await verify(1);
+  const original=await hero.innerText();
+  await journal.focus();
+  for(const [width,height] of [[390,844],[820,1180],[1180,820],[1512,982]]){
+   await page.setViewportSize({width,height});
+   await settle(page);
+   await expect(journal).toBeFocused();
+   await verify(1);
+  }
+  const endpoint=origin+'/api/proposals';
+  const captured=Promise.withResolvers();
+  await page.route(endpoint,async route=>{
+   const response=await route.fetch({timeout:5000}).catch(error=>{captured.reject(error);});
+   if(!response)return route.abort();
+   captured.resolve(route.request());
+   await gate.promise;
+   await route.fulfill({response});
+  },{times:1});
+  const timer=setTimeout(()=>captured.reject(Error('No held journal response')),7500);
+  let old;
+  try{[old]=await Promise.all([captured.promise,page.reload()]);}finally{clearTimeout(timer);}
+  await expect(results).toHaveAttribute('aria-busy','true');
+  await picker();
+  await page.locator('#new-character').tap();
+  await page.locator('#character-name').fill('Лира');
+  const created=page.waitForResponse(origin+'/api/characters');
+  await page.locator('#character-form [type=submit]').tap();
+  assert.ok((await created).ok());
+  await expect(hero).toHaveText('Лира');
+  await verify(0);
+  const delivered=page.waitForResponse(response=>response.request()===old);
+  gate.resolve();
+  const late=await delivered;
+  assert.equal((await late.json()).proposals.length,1);
+  await settle(page);
+  await verify(0);
+  await expect(results).toContainText('Нет событий на проверку');
+  await page.setViewportSize({width:744,height:1133});
+  await settle(page);
+  await picker();
+  const selected=page.waitForResponse(origin+'/api/context/select');
+  await page.locator('[data-select-character]:enabled').first().press('Enter');
+  assert.ok((await selected).ok());
+  await expect(hero).toHaveText(original);
+  await verify(1);
+  await expect(results).toContainText('Учебный костёр');
+  await page.route(endpoint,route=>route.abort('failed'),{times:1});
+  await page.reload();
+  await expect(results).toContainText('События недоступны');
+  await verify(0);
+  await page.locator('#proposals-retry').press('Enter');
+  await verify(1);
+  await expect(results).toContainText('Учебный костёр');
+  console.log(theme,'journal focus, late response and retry OK');
+ }finally{gate.resolve();await page.close();}
+}
+
 try{
  await new Promise((ok,fail)=>server.once('error',fail).listen(4337,'127.0.0.1',ok));
  let total=0;
- for(const count of [1,12,100,1000]){
+ if(process.argv[3]==='--context'){
+  addEvent(1);
+  const browser=await chromium.launch({channel:'msedge'});
+  try{await checkContext(browser,process.argv[4]||'polar');}finally{await browser.close();}
+ }else for(const count of [1,12,100,1000]){
   while(total<count)addEvent(++total);
   const revision=store.read().revision;
   for(const size of [0,24]){
