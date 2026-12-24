@@ -660,10 +660,20 @@ async function checkResourceLabels([width,height,theme]){
   await page.goto(origin+'/#play');
   await ready(page);
   const list=page.locator('#quick-resource-list');
-  if(width!==1512)await checkChargeTap(page,list,width,height);
+  const wide=width>=1000&&width>height;
+  if(!wide)await checkChargeTap(page,list,width,height);
   const groups=list.locator('.resource-group');
   assert.equal(await groups.count(),3);
-  if(width===1512){
+  if(wide){
+   const balances=await list.locator('.tracker-balance').evaluateAll(nodes=>nodes.map(b=>{
+    const current=b.querySelector('.tracker-current').getBoundingClientRect();
+    const max=b.querySelector('.tracker-maximum').getBoundingClientRect();
+    const heading=b.closest('.tracker-heading');
+    const label=heading.querySelector('.tracker-name').getBoundingClientRect();
+    return current.width>0&&current.top<max.bottom&&max.top<current.bottom&&current.right<max.left&&
+     heading.scrollWidth<=heading.clientWidth+1&&(label.right<=current.left||label.bottom<=current.top+1);
+   }));
+   assert.deepEqual(balances,[true,true,true],'whole balances at '+width);
    await checkSpellMarkers(page,width);
    console.log(width,height,theme,'wide spell markers OK');
    return;
@@ -710,7 +720,7 @@ async function suite(){
   const {revision,state,spellbook}=store.read();
   const {entry}=spellbook.find(s=>s.catalogId==='srd51:2014:spell:alter-self');
   store.update({mutationId:randomUUID(),expectedRevision:revision,label:'Концентрация QA',state:{...state,concentration:entry.name.ru}});
-  for(const size of [[320,568,'polar'],[390,844,'atlas'],[568,320,'coal'],[1512,982,'polar']])await checkResourceLabels(size);
+  for(const size of [[320,568,'polar'],[390,844,'atlas'],[568,320,'coal'],[1000,600,'coal'],[1180,820,'atlas'],[1512,982,'polar']])await checkResourceLabels(size);
   return;
  }
  if(shortcutMode){
