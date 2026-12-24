@@ -9,6 +9,9 @@ const origin='http://127.0.0.1:4337';
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const sizes=[[320,212],[320,240],[390,212],[568,256],[700,260],[700,261],[390,844],[820,1180],[1180,820],[1512,982]];
 
+const returnSizes=[[320,212],[320,260],[320,261],[320,339],[320,340],[320,568],[390,240],[390,844],
+ [568,256],[700,212],[744,1133],[1000,600],[1180,820]];
+
 function measure(el){
  const r=el.getBoundingClientRect();
  const dock=document.querySelector('.bottomnav').getBoundingClientRect();
@@ -55,6 +58,30 @@ async function check(page,width,height,layout){
  }
 }
 
+async function checkSort(page){
+ const result=await page.locator('#catalog-sort').evaluate(field=>{
+  const label=field.labels[0];
+  const range=document.createRange();
+  range.selectNodeContents(label.firstChild);
+  const hits=(el,r,dx,dy)=>[r.left+dx,r.right-dx].every(x=>
+   [r.top+dy,r.bottom-dy].every(y=>el.contains(document.elementFromPoint(x,y))));
+  const caption=range.getBoundingClientRect();
+  const box=field.getBoundingClientRect();
+  const style=getComputedStyle(field);
+  const ring=parseFloat(style.outlineOffset)+parseFloat(style.outlineWidth);
+  const menu=document.querySelector('.bottomnav').getBoundingClientRect();
+  const crest=document.querySelector('.workspace-crest').getBoundingClientRect();
+  const clear=style.outlineStyle!=='none'&&ring>0&&box.bottom+ring<=(menu.height?menu.top:innerHeight)
+   &&box.top>=ring&&(box.left-ring>=crest.right||box.top-ring>=crest.bottom);
+  const modes=[...document.querySelectorAll('.catalog-layout button')];
+  const visibleModes=innerHeight<340||innerWidth>640||
+   (modes.length===2&&modes.every(button=>hits(button,button.getBoundingClientRect(),8,6)));
+  return {focused:document.activeElement===field,label:hits(label,caption,2,2),clear,visibleModes,
+   control:hits(field,box,8,2),top:caption.top,bottom:box.bottom};
+ });
+ assert.ok(result.visibleModes&&result.focused&&result.clear&&result.label&&result.control,JSON.stringify({...page.viewportSize(),...result}));
+}
+
 async function checkReturn(page,width,height,untilLast){
  await page.setViewportSize({width,height});
  await page.locator('[data-catalog-layout=cards]').press('Enter');
@@ -85,13 +112,13 @@ async function checkReturn(page,width,height,untilLast){
  assert.equal(await next.isDisabled(),end===pages);
  await page.keyboard.press('Shift+Tab');
  await frame(page);
- assert.ok(await sort.evaluate(el=>document.activeElement===el));
+ await checkSort(page);
  assert.ok((await sort.evaluate(measure)).visible);
  await page.keyboard.press('ArrowDown');
  await page.waitForFunction(text=>document.querySelector('#catalog-result-heading')?.innerText===text,initial);
  await frame(page);
  assert.equal(await sort.inputValue(),'name');
- assert.ok(await sort.evaluate(el=>document.activeElement===el));
+ await checkSort(page);
  assert.ok((await sort.evaluate(measure)).visible);
  const restored=page.waitForResponse(response=>{
   const url=new URL(response.url());
@@ -126,8 +153,9 @@ try{
      await page.locator('[data-catalog-kind=spell]').press('Enter');
      assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
      for(const [w,h] of sizes)for(const mode of ['cards','list'])await check(page,w,h,mode);
-     if(large&&theme==='polar'){
-      for(const [w,h] of [[320,212],[390,240],[568,256],[700,212]])await checkReturn(page,w,h,w<=390);
+     for(const [w,h] of returnSizes){
+      const untilLast=large&&theme==='polar'&&h<=240&&w<=390;
+      await checkReturn(page,w,h,untilLast);
      }
      console.log(theme,large?'large':'normal',sizes.length*4);
     }finally{await page.close();}
