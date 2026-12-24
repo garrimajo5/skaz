@@ -147,10 +147,17 @@ async function checkCommands(browser,width,height,theme,large,longList=false){
    if(width===320&&large)await page.screenshot({path:join(out,'summons-shortcut.png')});
    await page.keyboard.press('Enter');
    await visible(summons);
-   assert.equal(await page.locator('dialog[open]').count(),0);
+   const dialog=page.locator('#dialog[open]');
+   assert.equal(await dialog.count(),0);
+   // Rotate once on the trigger and again with the roster open, before dismissing it.
+   await page.setViewportSize({width:height,height:width});
+   await visible(summons);
    await page.keyboard.press('Enter');
-   await page.locator('#dialog[open]').waitFor();
+   await dialog.locator('#play-summon-form').waitFor();
+   await page.setViewportSize({width,height});await settle();
+   assert.ok(await dialog.evaluate(el=>el.contains(document.activeElement)));
    await page.keyboard.press('Escape');
+   await dialog.waitFor({state:'hidden'});
    await visible(summons);
    await page.locator('#workspace-wallet').focus();
    await page.keyboard.press('Tab');await visible(skip);
