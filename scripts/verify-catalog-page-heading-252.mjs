@@ -3,7 +3,8 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
-if(!process.argv[2])throw Error('Usage: node scripts/verify-catalog-page-heading-252.mjs PLAYWRIGHT_PACKAGE_JSON');
+if(!process.argv[2])throw Error('Usage: node scripts/verify-catalog-page-heading-252.mjs PLAYWRIGHT_PACKAGE_JSON [--rotation-only]');
+const rotationOnly=process.argv.includes('--rotation-only');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const origin='http://127.0.0.1:4337';
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
@@ -188,18 +189,21 @@ try{
      await page.goto(origin+'/#library');
      await page.locator('[data-catalog-kind=spell]').press('Enter');
      assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
-     for(const [w,h] of sizes)for(const mode of ['cards','list'])await check(page,w,h,mode);
-     for(const [w,h] of returnSizes){
-      const untilLast=large&&theme==='polar'&&h<=240&&w<=390;
-      await checkReturn(page,w,h,untilLast);
+     if(!rotationOnly){
+      for(const [w,h] of sizes)for(const mode of ['cards','list'])await check(page,w,h,mode);
+      for(const [w,h] of returnSizes){
+       const untilLast=large&&theme==='polar'&&h<=240&&w<=390;
+       await checkReturn(page,w,h,untilLast);
+      }
      }
-     if(theme==='polar'){
+     if(rotationOnly||theme==='polar'){
       for(const [w,h] of [[320,568],[568,320],[390,844],[844,390],[744,1133],[1133,744],
        [820,1180],[1180,820],[1000,600],[600,1000]]){
        for(const reading of [false,true])await checkOrientation(page,w,h,reading);
       }
+      console.log(theme,large?'large':'normal','rotations',20);
      }
-     console.log(theme,large?'large':'normal',sizes.length*4);
+     if(!rotationOnly)console.log(theme,large?'large':'normal','pagination',sizes.length*4);
     }finally{await page.close();}
    }
   }finally{await browser.close();}
