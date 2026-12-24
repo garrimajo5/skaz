@@ -592,6 +592,32 @@ async function checkResourceShortcut([width,height,theme]){
   console.log(width,height,theme,'resource shortcut OK');
  }finally{await page.close()}
 }
+async function checkSpellMarkers(page,width){
+ const rows=page.locator('.play-spell-row:visible');
+ await rows.first().waitFor();
+ const active=page.locator('.play-spell-row.is-concentrating');
+ await active.waitFor();
+ const markers=await rows.evaluateAll(items=>items.map(row=>{
+  const level=row.querySelector('.play-spell-level');
+  const box=level.getBoundingClientRect();
+  const marker=row.querySelector('.play-concentration-marker')?.getBoundingClientRect();
+  const title=row.querySelector('strong').getBoundingClientRect();
+  const range=document.createRange();
+  range.selectNodeContents(level);
+  const glyph=range.getBoundingClientRect();
+  return {text:level.textContent,active:Boolean(marker?.height),
+   inside:glyph.left>=box.left-1&&glyph.right<=box.right+1&&glyph.top>=box.top-1&&glyph.bottom<=box.bottom+1,
+   clear:box.right<=title.left&&(!marker?.height||marker.bottom<=box.top)};
+ }));
+ assert.ok(markers.some(m=>m.text==='∅')&&markers.some(m=>m.text==='2'),'cantrip and leveled spell');
+ assert.ok(markers.every(m=>m.inside&&m.clear),'badges fit '+width+' '+JSON.stringify(markers.filter(m=>!m.inside||!m.clear)));
+ if(width===320)assert.ok(markers.some(m=>m.active),'compact concentration marker');
+ if(process.env.SKAZ_QA_SCREENSHOTS){
+  await active.evaluate(el=>el.scrollIntoView({block:'center'}));
+  await frame(page);
+  await page.screenshot({path:resolve(process.env.SKAZ_QA_SCREENSHOTS,'active-'+width+'.png')});
+ }
+}
 async function checkResourceLabels([width,height,theme]){
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  try{
@@ -602,6 +628,11 @@ async function checkResourceLabels([width,height,theme]){
   const list=page.locator('#quick-resource-list');
   const groups=list.locator('.resource-group');
   assert.equal(await groups.count(),3);
+  if(width===1512){
+   await checkSpellMarkers(page,width);
+   console.log(width,height,theme,'wide spell markers OK');
+   return;
+  }
   const buttons=await list.locator('.resource-group button').all();
   assert.equal(buttons.length,16);
   await buttons[0].focus();
@@ -618,6 +649,7 @@ async function checkResourceLabels([width,height,theme]){
      const lines=Array.from(label.getClientRects());
      return {
       name:label.textContent,scroll:list.scrollLeft,
+      inside:lines.every(r=>r.top>=rail.top&&r.bottom<=rail.top+list.clientHeight),
       left:Math.round(Math.min(...lines.map(r=>r.left))-rail.left),
       right:Math.round(rail.right-Math.max(...lines.map(r=>r.right))),
       w:box.width,h:box.height
@@ -629,17 +661,21 @@ async function checkResourceLabels([width,height,theme]){
     const info=width+' '+JSON.stringify(geometry);
     assert.ok(await target.evaluate(hit),'focused dot '+info);
     assert.ok(geometry.w>=44&&geometry.h>=44,'touch size '+info);
-    assert.ok(geometry.left>=0&&geometry.right>=0,'visible label '+info);
+    assert.ok(geometry.inside&&geometry.left>=0&&geometry.right>=0,'visible label '+info);
    }
   }
-  console.log(width,height,theme,'resource labels OK');
+  await checkSpellMarkers(page,width);
+  console.log(width,height,theme,'resource labels and spell markers OK');
  }finally{await page.close();}
 }
 async function suite(){
  if(labelMode){
   setSlot(3,4,[{id:'qa-reserve',name:'Дополнительные заряды артефакта',current:7,max:10},
    {id:'qa-long-name',name:'СверхъестественноеВосстановление',current:2,max:2}]);
-  for(const size of [[320,568,'polar'],[390,844,'atlas'],[568,320,'coal']])await checkResourceLabels(size);
+  const {revision,state,spellbook}=store.read();
+  const {entry}=spellbook.find(s=>s.catalogId==='srd51:2014:spell:alter-self');
+  store.update({mutationId:randomUUID(),expectedRevision:revision,label:'Концентрация QA',state:{...state,concentration:entry.name.ru}});
+  for(const size of [[320,568,'polar'],[390,844,'atlas'],[568,320,'coal'],[1512,982,'polar']])await checkResourceLabels(size);
   return;
  }
  if(shortcutMode){
