@@ -1906,7 +1906,17 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
     border-radius: var(--radius-s);
     background: var(--bg);
   }
-  .play-screen #quick-state .quick-resources .tracker-heading { display: flex; justify-content: space-between; gap: 6px; white-space: normal; }
+  .play-screen #quick-state .quick-resources .tracker-heading {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 6px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .play-screen #quick-state .quick-resources .tracker-balance {
+    margin-inline-start: auto;
+    white-space: nowrap;
+  }
   .play-screen #quick-state .quick-resources .resource-group:has(.tracker-mark) .tracker-balance { display: inline; }
   .play-screen #quick-state .quick-resources .resource-dots { flex-wrap: wrap; }
   .play-screen #quick-state .quick-resources .resource-dots button {
