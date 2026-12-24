@@ -23,6 +23,7 @@ try{
  await checkLongRosterReturn(11);
  await checkLongRosterReturn(2);
  await checkCampaignReturn();
+ await checkRoundReturn(await openGame('atlas'));
  await checkTurnIdentity(await openGame(),dir,frame);
  for(const theme of ['polar','coal','atlas'])await checkSwitchConfirmation(theme);
  for(const [theme,width,height] of [['polar',320,568],['coal',568,320],['atlas',1180,820]]){
@@ -257,6 +258,58 @@ async function checkRosterRemoval({page,l,manager,list,active,hp,tap,add,id},ids
  assert.equal(await l('#play-summon-form label').nth(1).textContent(),'Текущие хиты · №2');
  assert.equal(await l('#play-summon-new').count(),1);
  console.log('full roster: cancellation, ordinal change, HP and reaction by ID OK');
+}
+
+// Owner rehearsal: two summons with the same name, different reactions in round 2.
+async function checkRoundReturn(game){
+ const {page,l,tap,add,id}=game;
+ const reaction=l('#play-turn-reaction');
+ const remaining=l('#play-turn-form [name=remaining]');
+ const maximum=l('#play-turn-form [name=maximum]');
+ const check=async(actor,count,round=2)=>{
+  assert.equal(await id(),actor);
+  assert.equal(await reaction.locator('[data-turn-remaining]').innerText(),String(count));
+  assert.equal(await l('#play-round-label').innerText(),String(round));
+ };
+ const edit=async(number,value)=>{
+  await tap(reaction);
+  assert.equal(await l('#play-turn-actor').innerText(),'Призыв №'+number+' · Страж · ручной счётчик');
+  assert.equal(await maximum.inputValue(),'1');
+  await remaining.fill(value);
+ };
+ try{
+  await page.setViewportSize({width:744,height:1133});
+  await tap(l('#play-battle-toggle'));
+  await tap(l('#play-next-round'));
+  const first=await add(1,'Страж'),second=await add(2,'Страж');
+  assert.ok(first&&second&&first!==second);
+  await tap(l('#play-actor-prev'));await check(first,1);
+  await tap(l('#play-actor-next'));await check(second,1);
+  await tap(l('.bottomnav [data-page=campaign]'));
+  await page.setViewportSize({width:1133,height:744});await frame(page);
+  await tap(page.getByRole('button',{name:'Вернуться в игру',exact:true}));
+  await check(second,1);
+  await edit(2,'0');
+  await page.setViewportSize({width:744,height:1133});await frame(page);
+  assert.equal(await remaining.inputValue(),'0');
+  await page.keyboard.press('Escape');await frame(page);
+  assert.ok(await reaction.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   return el===document.activeElement&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+  }),'return to visible reaction after cancel');
+  await check(second,1);
+  const save=l('#play-turn-form [type=submit]');
+  await edit(2,'0');await tap(save);await check(second,0);
+  await tap(l('#play-actor-prev'));await check(first,1);
+  await edit(1,'2');await tap(save);await check(first,2);
+  await page.reload();await l('#sync-status[data-state=ready]').waitFor();await frame(page);
+  await check(first,2);
+  await tap(l('#play-actor-next'));await check(second,0);
+  await tap(l('#play-next-round'));await check(second,1,3);
+  await tap(l('#play-actor-prev'));await check(first,1,3);
+  await tap(l('#play-actor-prev'));await check(null,1,3);
+  console.log('round 2, campaign return, separate reactions, round 3 OK');
+ }finally{await page.close()}
 }
 
 async function checkLongRosterReturn(index){
