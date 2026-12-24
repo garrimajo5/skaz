@@ -38,10 +38,41 @@ function ink(bytes){
  return {peak:Math.max(...ratios),area:mask.split('1').length-1,mask};
 }
 
+const blockFonts=process.argv.includes('--no-fonts');
+// The SVG sprite must remain self-contained even when font downloads fail.
+function inspectControls(){
+ const problems=[];
+ const oldGlyph=/[♙✧▣≋⚑◇▤⌕↶☾✎✓✔✕✖✗☑↻⟳⌫]|\p{Extended_Pictographic}/u;
+ for(const el of document.querySelectorAll('button, [role=button], nav a')){
+  if(!el.getClientRects().length)continue;
+  if(oldGlyph.test(el.innerText))problems.push('text '+el.innerText.slice(0,60));
+  for(const node of [el,...el.querySelectorAll('span,i')]){
+   for(const pseudo of ['::before','::after']){
+    const value=getComputedStyle(node,pseudo).content;
+    if(oldGlyph.test(value))problems.push(pseudo+' '+value);
+   }
+  }
+ }
+ for(const slot of document.querySelectorAll('[data-ui-icon]')){
+  const id='skaz-icon-'+slot.dataset.uiIcon;
+  const svg=slot.querySelector('svg.ui-icon');
+  if(!svg||svg.getAttribute('aria-hidden')!=='true'||svg.getAttribute('focusable')!=='false'
+   ||svg.querySelector('use')?.getAttribute('href')!=='#'+id
+   ||document.getElementById(id)?.localName!=='symbol')problems.push(id);
+ }
+ return problems;
+}
+
 async function sample(browser,theme,forcedColors,width,height){
  const page=await browser.newPage({viewport:{width,height},hasTouch:true,forcedColors});
  page.setDefaultTimeout(7500);
  try{
+  const blocked=new Set();
+  if(blockFonts)await page.route('**/*',route=>{
+   if(route.request().resourceType()!=='font')return route.continue();
+   blocked.add(route.request().url());
+   return route.abort('failed');
+  });
   await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
   await page.goto('http://127.0.0.1:4337/#play');
   await page.locator('nav [data-page=play][aria-current=page]:visible').waitFor();
@@ -63,6 +94,7 @@ async function sample(browser,theme,forcedColors,width,height){
     await page.mouse.move(1,1);
     await settle(page);
     const label=[theme,forcedColors,width,route,selected].join(' ');
+    if(blockFonts&&selected)assert.deepEqual(await page.evaluate(inspectControls),[],label);
     assert.equal(await button.getAttribute('aria-current')==='page',Boolean(selected),label);
     if(nested)assert.equal(await nav.locator('[data-page=campaign]').getAttribute('aria-current'),'page');
     assert.ok(await button.isVisible(),label+' hidden');
@@ -85,6 +117,11 @@ async function sample(browser,theme,forcedColors,width,height){
    }
   }
   assert.equal(await page.locator('.campaign-sections button[data-target=people]').getAttribute('aria-current'),'page');
+  if(blockFonts){
+   await page.evaluate(()=>document.fonts.ready.then(()=>true));
+   assert.ok(blocked.size>0,'Expected at least one blocked font');
+   assert.equal(await page.evaluate(()=>[...document.fonts].some(font=>font.status==='loaded')),false);
+  }
   return metrics;
  }finally{await page.close();}
 }
