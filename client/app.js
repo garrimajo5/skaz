@@ -2707,9 +2707,14 @@ function castUndoOrigin(id,dialog){
 // Only update the matching live notice. Replacing the toast loses Undo focus and restarts its timer.
 function confirmResourceNotice(acknowledged){
  const notice=$('#toast');
- if(!notice?.matches?.('.show')||!acknowledged.has(notice.dataset.resourceMutation))return;
+ if(!notice?.matches?.('.show')||notice.dataset.resourceNotice!=='pending'||!acknowledged.has(notice.dataset.resourceMutation))return;
  notice.dataset.resourceNotice='saved';
- for(const status of notice.querySelectorAll('[data-resource-status]'))status.textContent='сохранено';
+ for(const status of notice.querySelectorAll('[data-resource-status]')){
+  const receipt=status.parentElement;
+  const saved=receipt.dataset.alternate;
+  receipt.dataset.alternate=status.textContent;
+  status.textContent=saved;
+ }
  const short=notice.querySelector('.undo-short');
  if(short)short.textContent='Отменено';
  const icon=notice.querySelector('.slot-notice-balance [data-ui-icon]');
@@ -2783,7 +2788,7 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
  notification.dataset.resourceNotice=resourceMutationId?'pending':resourceProblem?'problem':'';
  notification.dataset.position=(workspaceTop||resourceProblem||inDialog&&dialogTop||undo&&!error&&!persistent&&!inDialog)?'top':'default';
  const undoMarkup='<button id="undo" title="Отменить" aria-label="Отменить"><span class="toast-undo-label">Отменить</span><span class="toast-undo-icon" data-ui-icon="undo" aria-hidden="true"></span></button>';
- const detail=esc(text)+(resourceMutationId?' · <span data-resource-status>в очереди</span>':'');
+ const detail=esc(text)+(resourceMutationId?' · <span class="resource-receipt" data-alternate="сохранено"><span data-resource-status>в очереди</span></span>':'');
  const body=slotBalance?`<span class="slot-notice-detail">${detail}</span><span class="slot-notice-balance" aria-hidden="true"><span data-ui-icon="pending"></span>${esc(slotBalance)}</span>`:queuedUndo?`<span class="undo-detail">${detail}</span><span class="undo-short" aria-hidden="true">Отмена в очереди</span>`:detail;
  notification.innerHTML=`<span${queuedUndo?' class="undo-status"':''}${persistent||dialogTop?' tabindex="0"':''}>${body}</span>${undo?undoMarkup:''}`;
  notification.classList.add('show');

@@ -189,7 +189,8 @@ const SkazStorage = (() => {
       }catch(error){toast(error.message);}
     }:undefined;
     const slotBalance=cost?.kind==='slot'||cost?.kind==='counter'
-      ?cost.level+' круг · '+receipt.before+' → '+receipt.after:null;
+      ?cost.level+' круг · '+receipt.before+' → '+receipt.after
+      :cost?.kind==='manual'?'Без расхода':prepared.spell.concentration?'Концентрация':null;
     toast(label,undo,{castUndoId:catalogId,resourceMutationId:command.mutationId,slotBalance});
     return command;
   }
