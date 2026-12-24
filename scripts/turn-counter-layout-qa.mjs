@@ -16,6 +16,17 @@ const themes = ['polar', 'coal', 'atlas'];
 const fixture = createQuickAccessFixture();
 const turnIds = ['attack', 'action', 'bonus', 'reaction'].map(kind => 'play-turn-' + kind);
 
+async function verifyCrestClearance(page, label) {
+  const edge = await page.locator('#session-menu-trigger').evaluate(el => el.getBoundingClientRect().right);
+  for (const selector of ['#play-turn-attack', '#play-summons', '[data-play-spell-scope]']) {
+    const target = page.locator(selector).first();
+    await target.waitFor();
+    const rect = await target.boundingBox();
+    assert.ok(rect.x >= edge && rect.width >= 44 && rect.height >= 44,
+      label + ' crest clearance ' + selector + ' ' + JSON.stringify(rect));
+  }
+}
+
 async function measure(page) {
   return page.locator('.play-turn-counts button').evaluateAll(buttons => buttons.map(button => {
     const box = button.getBoundingClientRect();
@@ -92,7 +103,8 @@ try {
   });
   for (const minimumFont of [null, 24]) {
     const browser = await chromium.launch({
-      channel: 'msedge',
+      ...(process.env.SKAZ_QA_ENGINE ? {executablePath: process.env.SKAZ_QA_ENGINE} : {channel: 'msedge'}),
+      ignoreDefaultArgs: ['--hide-scrollbars'],
       args: minimumFont ? ['--blink-settings=minimumFontSize=' + minimumFont] : [],
     });
     try {
@@ -144,6 +156,7 @@ try {
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, label);
             const rows = new Set(buttons.map(button => button.y)).size;
             const railIsOnTheRight = width >= 1000 && height >= 600;
+            if (!railIsOnTheRight) await verifyCrestClearance(page, label);
             const walletMark = page.locator('#workspace-wallet [data-ui-icon="coin"]');
             assert.equal(await walletMark.isVisible(), railIsOnTheRight, label);
             if (railIsOnTheRight) {
@@ -155,7 +168,7 @@ try {
                   icon.top >= wallet.top && icon.bottom <= wallet.bottom && icon.left >= effects.right - 0.1;
               }), label + ' wallet mark');
             }
-            if (!railIsOnTheRight) assert.equal(rows, minimumFont && width <= 390 ? 2 : 1, label);
+            if (!railIsOnTheRight) assert.equal(rows, minimumFont && width <= 390 ? 2 : 1, label + JSON.stringify(buttons.map(b=>b.width)));
             if (railIsOnTheRight) {
               assert.ok(buttons.every(button => button.height >= 60), label + ' turn tile height');
               assert.ok(buttons.every(button => button.valueCentered === true), label + ' centered icon and count');
