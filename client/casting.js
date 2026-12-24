@@ -15,8 +15,11 @@ const SkazCasting = (() => {
  const validAt=value=>Number.isSafeInteger(value)&&value>0&&value<=8640000000000000;
  function choices(snapshot,level){
   const sheet=snapshot.characterSheet;
+  // Keep the configured circles stable even when the last slot is spent.
+  const circles=sheet||!validLevel(level)?[]:[1,2,3].filter(n=>n>=level&&snapshot.state.slots?.[n]!=null);
   return {
-   levels:sheet||!validLevel(level)?[]:[1,2,3].filter(n=>n>=level&&snapshot.state.slots?.[n]>0),
+   circles,
+   levels:circles.filter(n=>snapshot.state.slots[n]>0),
    counters:sheet&&validLevel(level)?sheet.counters.filter(item=>item.current>0):[],
    basis:sheet?'counters':'slots'
   };

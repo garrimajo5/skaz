@@ -820,6 +820,33 @@ test('unknown charges open in Inventory and cannot open another hero editor',asy
  assert.equal(item.chargeCounts[1],null);
  h.setPage('play');h.context('other');await h.click('',{playCharges:'wand'});assert.equal(h.chargeEdits.length,1);
 });
+test('spending the last slot keeps circle positions without offering an empty circle',async()=>{
+ const h=harness();
+ h.setSlots({1:0,2:1,3:0});
+ await loaded(h,[spell('Shield',1)]);
+ const html=h.get('play-content').innerHTML;
+ assert.deepEqual([...html.matchAll(/data-play-cast-level="Shield" data-level="(\d)"/g)].map(m=>m[1]),['1','2','3']);
+ for(const level of [1,3]){
+  assert.match(html,new RegExp('data-level="'+level+'" aria-pressed="false" aria-label="'+level+' круг · осталось 0" disabled'));
+  assert.match(html,new RegExp('value="'+level+'" aria-label="'+level+' круг · осталось 0" disabled'));
+ }
+ assert.match(html,/value="2" aria-label="2 круг · осталось 1" selected/);
+ h.selectCast('Shield','1');
+ await h.click('',{playCast:'Shield'});
+ assert.equal(h.casts[0][1].level,2);
+});
+test('fully exhausted circles keep manual casting available and no false selection',async()=>{
+ const h=harness();
+ h.setSlots({1:0,2:0,3:0});
+ await loaded(h,[spell('Shield',1)]);
+ const html=h.get('play-content').innerHTML;
+ assert.match(html,/Записать вручную: Shield · нет ячеек 1\+/);
+ assert.match(html,/data-play-cast-select="Shield"[^>]*><option value="" selected disabled>—/);
+ assert.doesNotMatch(html,/data-level="[1-3]" aria-pressed="true"/);
+ await h.click('',{playCast:'Shield'});
+ assert.match(h.html(),/id="play-manual-cast-form"/);
+ assert.equal(h.casts.length,0);
+});
 test('compact slot picker sets the same circle for later casting and rejects stale or unavailable picks',async()=>{
  const h=harness();
  await loaded(h,[spell('Shield',1)]);
