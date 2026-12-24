@@ -229,6 +229,8 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
    await frame(page);
    assert.ok(await focused.evaluate(el=>el.matches(':focus-visible')&&el.getBoundingClientRect().top>innerHeight));
   }
+  await frame(page);
+  const pendingUndo=switchLoss?null:await undo.boundingBox();
   if(switchLoss)assert.equal(ids.length,1,'expected one intercepted spend before releasing its response');
   release();
   if(switchLoss){
@@ -251,6 +253,7 @@ async function check(profile,route,{empty=false,switchRoute=false,menuOpen=false
   await frame(page);
   assert.equal(await status.textContent(),'сохранено');
   assert.equal(await clock.getAttribute('data-ui-icon'),'saved');
+  if(pendingUndo)assert.deepEqual(await undo.boundingBox(),pendingUndo,'acknowledgement moved Undo');
   if(switchLoss){
    assert.deepEqual(ids,[ids[0],ids[0]]);
    assert.equal(store.read().revision,before.revision+1);

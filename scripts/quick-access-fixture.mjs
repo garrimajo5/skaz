@@ -9,7 +9,7 @@ const spellNames = [
   'misty-step', 'fireball', 'counterspell',
 ];
 
-export function createQuickAccessFixture({lastSlot = false, wizardBook = false, loseCastResponse = false,coinWalletWrites = false,campaignPeople = false, chargedItem = false, healingPotions = true, extraItems = [], quests = []} = {}) {
+export function createQuickAccessFixture({lastSlot = false, wizardBook = false, loseCastResponse = false,coinWalletWrites = false,campaignPeople = false, chargedItem = false, healingPotions = true, extraItems = [], extraSpells = [], quests = []} = {}) {
   const store = openStore(':memory:',{coinWalletWrites,campaignPeople});
   const initial = store.read();
   store.createCampaign({
@@ -38,7 +38,7 @@ export function createQuickAccessFixture({lastSlot = false, wizardBook = false, 
   if (wizardBook) store.saveCharacterSheet(command({
     sheet:{ruleset:'5e-2014',ancestry:'',className:'Волшебник',subclass:'',level:9,counters:[],spellLearning:'spellbook'},
   }));
-  for (const name of wizardBook ? [...spellNames,'light','fly'] : spellNames) {
+  for (const name of [...spellNames,...(wizardBook?['light','fly']:[]),...extraSpells]) {
     store.setSpell(command({catalogId: 'srd51:2014:spell:' + name, status: 'prepared'}));
   }
   if (healingPotions) store.addInventory(command({catalogId: 'srd51:2014:item:potion-of-healing', quantity: 2}));

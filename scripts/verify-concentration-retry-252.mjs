@@ -11,7 +11,7 @@ const change=origin+'/api/resources/change';
 const read=async()=> (await fetch(origin+'/api/workspace')).json();
 const frame=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 async function check(browser,width,height,theme,mode){
- const fixture=createQuickAccessFixture();
+ const fixture=createQuickAccessFixture({extraSpells:mode==='cantrip'?['resistance']:[]});
  let p;
  try{
   await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
@@ -30,6 +30,59 @@ async function check(browser,width,height,theme,mode){
    assert.equal(reply.status(),200);
    await ready();
   };
+  if(mode==='cantrip'||mode==='manual'){
+   const manual=mode==='manual';
+   let control=cast('resistance');
+   if(manual){
+    const third=p.locator('#quick-resource-list button[data-resource=slot3][data-delta="-1"]').last();
+    await write(third);await write(third);
+    await cast('fireball').press('Enter');
+    control=p.locator('#play-manual-cast-form button[type=submit]');
+   }
+   const initial=await read();
+   if(manual)assert.equal(initial.state.slots[3],0);
+   const receipt=p.locator('#toast.show');
+   const cancel=receipt.locator('#undo');
+   const gate=Promise.withResolvers();
+   await p.route(change,async route=>{
+    const response=await route.fetch();
+    await gate.promise;
+    await route.fulfill({response});
+    await response.dispose();
+   },{times:1});
+   const checkReceipt=async state=>{
+    await p.locator('#toast.show[data-resource-notice="'+state+'"]').waitFor();
+    await frame(p);
+    assert.equal(await receipt.locator('.slot-notice-balance').textContent(),manual?'Без расхода':'Концентрация');
+    if(!manual&&option&&(width===844||width===820)){
+     await receipt.locator('.slot-notice-balance').waitFor({state:'visible'});
+     assert.equal(await receipt.locator('.slot-notice-balance [data-ui-icon]').getAttribute('data-ui-icon'),state);
+    }
+    assert.ok(await receipt.evaluate(n=>{
+     const text=n.firstElementChild;
+     return n.classList.contains('workspace-notice-action-only')||
+      text.scrollWidth<=text.clientWidth+1&&text.scrollHeight<=text.clientHeight+1;
+    }),'clipped '+mode+' receipt');
+    return cancel.boundingBox();
+   };
+   let anchor;
+   try{
+    await control.press('Enter');
+    anchor=await checkReceipt('pending');
+    assert.ok(anchor);
+   }finally{gate.resolve()}
+   assert.deepEqual(await checkReceipt('saved'),anchor,mode+' confirmation moved Undo');
+   const saved=await read();
+   assert.equal(saved.revision,initial.revision+1);
+   assert.deepEqual(saved.state.slots,initial.state.slots);
+   assert.equal(saved.state.concentration,manual?initial.state.concentration:'Сопротивление');
+   await write(cancel);
+   const restored=await read();
+   assert.equal(restored.revision,initial.revision+2);
+   assert.deepEqual(restored.state.slots,initial.state.slots);
+   assert.equal(restored.state.concentration,initial.state.concentration);
+   return;
+  }
   await write(spend);await write(spend);await write(cast('detect-magic'));
   const before=await read();
   assert.equal(before.state.slots[2],1);
@@ -175,6 +228,10 @@ async function check(browser,width,height,theme,mode){
 }
 const browser=await chromium.launch({channel:'msedge',args:option?['--blink-settings=minimumFontSize=24']:[]});
 try{
+ for(const [w,h,theme] of [[320,568,'polar'],[844,390,'coal'],[820,1180,'atlas'],[1512,982,'polar']]){
+  for(const mode of ['cantrip','manual'])await check(browser,w,h,theme,mode);
+  console.log(w,h,theme,'cantrip and manual OK');
+ }
  for(const [w,h] of [[390,844],[820,1180],[1180,820],[320,568]]){
   for(const theme of ['polar','coal','atlas']){
    for(const mode of ['retry','reload','queued','denied'])await check(browser,w,h,theme,mode);

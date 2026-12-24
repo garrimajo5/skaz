@@ -306,6 +306,11 @@ body[data-page]:not([data-concentration-question="true"]) > #toast.show[data-pos
  border-width: 0 2px 2px 0;
  transform: translateY(-2px) rotate(45deg);
 }
+/* Reserve the confirmation width before the acknowledgement so Undo stays under the pointer. */
+#toast .resource-receipt { display: inline-grid; }
+#toast .resource-receipt::after { content: attr(data-alternate); visibility: hidden; }
+#toast .resource-receipt::after,
+#toast [data-resource-status] { grid-area: 1 / 1; }
 #toast .slot-notice-balance { display: none; }
 #toast.slot-notice-short { padding: 0 4px; gap: 6px; }
 #toast.slot-notice-short .slot-notice-balance {

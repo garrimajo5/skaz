@@ -1606,6 +1606,8 @@ body[data-page="play"] .play-layout { display: block; }
   max-inline-size: 100%;
   overflow-wrap: anywhere;
 }
+/* The zero-maximum label takes the place of the 44px charge controls. */
+.play-screen .resource-dots .tracker-empty { margin: 0; }
 .tracker-empty:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 #quick-state .quick-resources .resource-dots {
   display: flex;
