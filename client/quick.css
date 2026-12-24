@@ -280,6 +280,17 @@ body[data-page]:not([data-concentration-question="true"]) > #toast.show[data-pos
  border-width: 0 2px 2px 0;
  transform: translateY(-2px) rotate(45deg);
 }
+#toast .slot-notice-balance { display: none; }
+#toast.slot-notice-short { padding: 0 4px; gap: 6px; }
+#toast.slot-notice-short .slot-notice-balance {
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ gap: 6px;
+ white-space: nowrap;
+ font-variant-numeric: tabular-nums;
+}
+#toast.slot-notice-short .slot-notice-detail,
 #toast.book-saved-check > span,
 #toast.workspace-notice-action-only > span {
  position: absolute;
