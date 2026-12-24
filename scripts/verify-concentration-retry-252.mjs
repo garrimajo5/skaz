@@ -54,6 +54,10 @@ async function check(browser,width,height,theme,mode){
     await p.locator('#toast.show[data-resource-notice="'+state+'"]').waitFor();
     await frame(p);
     assert.equal(await receipt.locator('.slot-notice-balance').textContent(),manual?'Без расхода':'Концентрация');
+    if(!manual&&option&&(width===844||width===820)){
+     await receipt.locator('.slot-notice-balance').waitFor({state:'visible'});
+     assert.equal(await receipt.locator('.slot-notice-balance [data-ui-icon]').getAttribute('data-ui-icon'),state);
+    }
     assert.ok(await receipt.evaluate(n=>{
      const text=n.firstElementChild;
      return n.classList.contains('workspace-notice-action-only')||
