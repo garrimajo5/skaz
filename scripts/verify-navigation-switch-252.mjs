@@ -124,6 +124,31 @@ async function run(browser,width,height,theme){
    assert.equal(await hero.innerText(),firstName);
    await expectLibrary('.sidebar nav',{width:1180,height:820});
    await expectLibrary('.bottomnav',{width,height});
+   const wide={width:1512,height:982},portrait={width:820,height:1180};
+   const focused=async selector=>{
+    const button=page.locator(selector);
+    await button.waitFor();
+    await frame(page);
+    assert.ok(await button.evaluate(b=>b===document.activeElement&&location.hash==='#inventory'),
+     'Expected focus on '+selector);
+   };
+   for(const [selector,change] of [
+    ['[data-campaign-people-shortcut]',false],['[data-page=map]',false],['[data-page=map]',true]
+   ]){
+    const source='.sidebar nav '+selector;
+    await page.setViewportSize(wide);
+    await switchWhile(async()=>{
+     await page.locator(source).focus();
+     await focused(source);
+     await page.setViewportSize(portrait);
+     await focused('.bottomnav [data-page=campaign]');
+     if(change)await library.focus();
+    });
+    await focused('.bottomnav [data-page='+(change?'library':'campaign')+']');
+    await page.setViewportSize(wide);
+    await focused(change?'.sidebar nav [data-page=library]':source);
+   }
+   await page.setViewportSize({width,height});
   }
   for(const route of ['library','campaign','hero','play','inventory']){
    await page.locator('.bottomnav button[data-page='+route+']').tap();
