@@ -171,6 +171,36 @@ test('a form that expands after rotation scrolls its outer dialog instead of the
  assert.equal(result,true);
 });
 
+test('sticky battle controls stay visible across rotation without following a reader who scrolled away',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`(()=>{
+  const shifts=[];
+  window.innerHeight=982;
+  window.scrollBy=options=>shifts.push(options.top);
+  let sticky=true,top=29;
+  const box=()=>({top,bottom:top+46,height:46,left:500,right:620});
+  const control={
+   id:'play-battle-toggle',isConnected:true,dataset:{},
+   getBoundingClientRect:box,getClientRects:()=>[box()],getAttribute:()=>null,
+   matches:()=>false,closest:selector=>selector.includes('.play-battle-controls button')?control:null
+  };
+  const header={contains:el=>el===control,getBoundingClientRect:()=>({bottom:104})};
+  document.querySelector=selector=>selector==='#main .play-heading'?header:null;
+  getComputedStyle=el=>({position:sticky&&el===header?'sticky':'static'});
+  document.activeElement=control;
+  const samePositionOutsideHeader=workspaceControlVisible({getBoundingClientRect:box});
+  rememberWorkspaceResizeFocus({target:control});
+  sticky=false;top=-40;window.innerHeight=1512;
+  restoreWorkspaceResizeFocus();
+  top=-350;
+  rememberPlayControlVisibility();
+  window.innerHeight=982;
+  restoreWorkspaceResizeFocus();
+  return JSON.stringify({samePositionOutsideHeader,shifts});
+ })()`);
+ assert.deepEqual(JSON.parse(result),{samePositionOutsideHeader:false,shifts:[-44]});
+});
+
 test('quick action returns with its price, avoids scrolling a visible group and keeps a tall title readable',()=>{
  const h=harness({hash:'#play'});
  const calls=h.run(`(()=>{

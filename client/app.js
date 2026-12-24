@@ -2266,11 +2266,12 @@ function resetWorkspaceNoticeLayout(message){
  message.style?.removeProperty('transform');
  message.classList.remove('slot-notice-tight','slot-notice-short','workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only','inventory-undo-compact','book-saved-check');
 }
-function workspaceVerticalBounds(viewport){
+function workspaceVerticalBounds(viewport,target){
  const start=viewport?.offsetTop??0;
  const end=start+(viewport?.height??window.innerHeight);
  const heading=$('#main .play-heading');
- const header=heading&&getComputedStyle(heading).position==='sticky'?heading.getBoundingClientRect():null;
+ // Sticky headings obscure the content below them, never their own controls.
+ const header=heading&&!(target&&heading.contains?.(target))&&getComputedStyle(heading).position==='sticky'?heading.getBoundingClientRect():null;
  const bar=$('#quick-state');
  const nav=$('.bottomnav')?.getBoundingClientRect();
  const dock=bar&&getComputedStyle(bar).position==='fixed'?bar.getBoundingClientRect():null;
@@ -2375,7 +2376,7 @@ function readingFocusGroup(target){
 }
 function revealReadingFocus(target){
  if(target!==document.activeElement)return;
- const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
+ const {top,bottom}=workspaceVerticalBounds(window.visualViewport,target);
  const margin=target.id==='play-summon-stat-block'?6:4;
  // Keep the summon selector above HP when both fit below the fixed crest.
  if(target.id==='workspace-health'){
@@ -3507,7 +3508,7 @@ const catalogDisplayControls='#catalog-sort, [data-catalog-kind], [data-catalog-
 const catalogResultSelector='#catalog-results [data-catalog-entry], #catalog-results [data-catalog-book], #personal-spell-results [data-personal-spell]';
 
 function workspaceControlVisible(target,{fully=false}={}){
- const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
+ const {top,bottom}=workspaceVerticalBounds(window.visualViewport,target);
  const box=target.getBoundingClientRect();
  if(target.id==='play-content')return box.top>=top-1&&box.top<bottom;
  return fully?box.top>=top&&box.bottom<=bottom:box.top<bottom&&box.bottom>top;
@@ -3593,7 +3594,7 @@ function rememberWorkspaceResizeFocus(event,castingEntry=false){
   event.target.closest?.('#inventory-page :is(#inventory-query, #inventory-attunement, #inventory-search button, [data-inventory-group])')||
   event.target.closest?.('#play-actions-title, .play-spell-scopes button')||
   event.target.closest?.(consumablesFocusSelector+', [data-play-list="items"]:focus, [data-play-read], [data-play-cast], [data-play-spend]')||
-  event.target.closest?.('#skip-to-summons, .play-actor-tools button, #main .workspace-actions button[id], .section-retry, #proposal-filter, #proposal-results :is(summary, [data-review-proposal])')||
+  event.target.closest?.('#skip-to-summons, .play-actor-tools button, .play-battle-controls button, #main .workspace-actions button[id], .section-retry, #proposal-filter, #proposal-results :is(summary, [data-review-proposal])')||
   event.target.closest?.('#inventory-page .inventory-pages button, :is(#personal-quest-results, #personal-spell-results, #proposal-results) .map-pagination button')||
   event.target.closest?.(campaignReadingControls)||event.target.closest?.(questReadingControls)||event.target.closest?.(bookToolbarControls+', [data-book-empty]')||
   event.target.closest?.('.campaign-sections button, #campaign-section-heading, #campaign-people-actions button, #campaign-search :is(input, button), #campaign-people-results button, [data-campaign-action="people-back"], #campaign-content [data-campaign-editor]')||

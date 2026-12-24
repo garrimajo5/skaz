@@ -319,7 +319,7 @@ const SkazPlayPresentation = (() => {
 
   /** @param {number} round @param {TurnCounts} counts */
   function turnCounters(round,counts) {
-    return `<div class="play-turn-counts" role="group" aria-label="Остаток действий хода">${turnKinds.map(kind=>{
+    return `<div class="play-turn-counts" role="group" aria-label="Остаток действий хода" aria-describedby="play-turn-hint">${turnKinds.map(kind=>{
       const {caption,editor,icon}=turnLabels[kind];
       const count=counts[kind]??1;
       return `<button type="button" id="play-turn-${kind}" data-play-turn-counter="${kind}" aria-haspopup="dialog"
@@ -327,7 +327,7 @@ const SkazPlayPresentation = (() => {
         <span class="play-turn-value"><span data-ui-icon="${icon}" aria-hidden="true"></span>
           <strong data-turn-remaining>${round?count:'—'}</strong></span>
         <span class="play-turn-caption">${caption}</span></button>`;
-    }).join('')}</div>`;
+    }).join('')}<p class="play-turn-hint" id="play-turn-hint">В бою отмечай действия вручную.<span>Новый раунд восстановит действия.</span></p></div>`;
   }
 
   /** @param {number} round @param {TurnCounts} [counts] */
@@ -384,7 +384,7 @@ const SkazPlayPresentation = (() => {
           <span data-turn-mode-label="outside">Вне боя</span>
           <span data-turn-mode-label="active">В бою</span>
         </span>
-      </div>${turnCounters(round,turnCounts)}<p class="play-turn-hint">В бою нажми на счётчик для правки.<br>Новый раунд восстановит действия.</p></section>${summon?'':resources()}</div>
+      </div>${turnCounters(round,turnCounts)}</section>${summon?'':resources()}</div>
       <div class="play-layout">
         ${summon?'':'<button type="button" class="skip-to-content" id="skip-to-resources" aria-controls="play-resource-toggle">К ресурсам</button>'}
         <div class="play-actions">
