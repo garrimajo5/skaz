@@ -83,12 +83,14 @@ try {
           await page.addInitScript(value => localStorage.setItem('skaz-theme', value), theme);
           await page.goto(origin + '/#library');
           await page.locator('[data-catalog-kind=spell]').press('Enter');
+          assert.equal(await page.locator('body').getAttribute('data-theme'), theme);
           for (const [width, height] of [[390,844], [820,1180], [1180,820], [320,568]]) {
             for (const layout of ['cards', 'list']) {
               const rotate = large ? { width: height, height: width } : null;
               await verify(page, { width, height }, layout, rotate, (layout === 'list') !== large);
             }
           }
+          assert.equal(await page.locator('body').getAttribute('data-theme'), theme);
           assert.equal(await revision(), initial);
           console.log(theme, large ? '24px + rotation' : 'default', '16 queries OK');
         } finally { await page.close(); }
