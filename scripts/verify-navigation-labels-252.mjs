@@ -12,10 +12,23 @@ const common=['play','hero','spells','inventory','journal','quests','campaign','
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 const rail='.sidebar nav:visible,.bottomnav:visible';
 
-async function verify(page){
+async function verify(page,size){
  const buttons=page.locator(rail).locator('button:visible');
  await page.goto(origin+'/#play');
  await page.locator('nav [data-page=play][aria-current=page]:visible').waitFor();
+ await page.evaluate(()=>document.fonts.ready);
+ for(const width of [390,412,421,430,440,479,480]){
+  await page.setViewportSize({width,height:844});await settle(page);
+  const dock=page.locator('.bottomnav');
+  const box=await dock.evaluate(el=>({width:el.clientWidth,content:el.scrollWidth}));
+  if(!size){
+   assert.ok(box.content<=box.width,JSON.stringify({width,box}));
+   assert.ok((await buttons.evaluateAll(measure)).every(row=>row.visible&&row.rect[0]>=44&&row.rect[1]>=44));
+  }
+  const quick=dock.locator('[data-page=play]');
+  assert.equal((await quick.innerText()).trim(),width<480?'Игра':'Быстрый доступ');
+  assert.equal(await dock.getByRole('button',{name:/Быстрый доступ/}).count(),1);
+ }
  let selections=0,rotations=0;
  for(const [width,height] of profiles){
   await page.setViewportSize({width,height});await settle(page);
@@ -28,7 +41,13 @@ async function verify(page){
   assert.equal(new Set(initial.map(row=>row.icon)).size,keys.length);
   for(let i=1;i<=keys.length;i++){
    const j=i%keys.length;
-   await buttons.nth(j).tap();await settle(page);
+   if(!size&&width===390){
+    // Locator.tap() scrolls its target into view and can hide a clipped last tab.
+    const {x,y,width:w,height:h}=await buttons.nth(j).boundingBox();
+    await page.touchscreen.tap(x+w/2,y+h/2);
+    assert.equal(await page.locator('.bottomnav').evaluate(el=>el.scrollLeft),0);
+   }else await buttons.nth(j).tap();
+   await settle(page);
    const rows=await buttons.evaluateAll(measure);
    assert.deepEqual(rows.filter(row=>row.selected).map(row=>row.key),[keys[j]]);
    assert.deepEqual(rows.map(row=>row.key),keys);
@@ -62,14 +81,15 @@ try{
  const revision=async()=>(await (await fetch(origin+'/api/workspace')).json()).revision;
  const before=await revision();
  for(const size of [24,0]){
-  const browser=await chromium.launch({channel:'msedge',args:size?['--blink-settings=minimumFontSize=24']:[]});
+  const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
+  const browser=await chromium.launch({...engine,ignoreDefaultArgs:['--hide-scrollbars'],args:size?['--blink-settings=minimumFontSize=24']:[]});
   try{
    for(const theme of ['polar','coal','atlas']){
     const page=await browser.newPage({hasTouch:true});
     page.setDefaultTimeout(5000);
     try{
      await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
-     const result=await verify(page);
+     const result=await verify(page,size);
      assert.deepEqual(result,{selections:75,rotations:88});
      console.log(theme,size,result);
      assert.equal(await revision(),before);
