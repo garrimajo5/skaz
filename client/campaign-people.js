@@ -447,9 +447,9 @@ const SkazCampaign = (function(){
       alert.style.removeProperty('transform');
       searchNoticeOrigin=null;
     }
-    const dismiss=retained?button('×','dismiss-search-error','','aria-label="Закрыть сообщение о поиске"'):'';
+    const dismiss=retained?button('','dismiss-search-error','','aria-label="Закрыть сообщение о поиске"','close'):'';
     const reason=retained?'Поиск не обновлён. Показаны прежние результаты.':failure;
-    const retry=retained?`<button type="button" data-campaign-action="reload" aria-label="Повторить поиск"><span>Повторить</span><span aria-hidden="true">↻</span></button>`:button('Повторить','reload');
+    const retry=retained?`<button type="button" data-campaign-action="reload" aria-label="Повторить поиск"><span>Повторить</span><span aria-hidden="true" data-ui-icon="refresh"></span></button>`:button('Повторить','reload');
     const short=retained?'<span aria-hidden="true">Сбой поиска</span>':'';
     paintMarkup(alert,failure?`<div role="alert"><span>${esc(reason)}</span>${short}</div>${retry}${dismiss}`:'');
     for(const nav of root.querySelectorAll('[data-campaign-action="section"]')){

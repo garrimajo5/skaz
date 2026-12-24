@@ -486,6 +486,9 @@ try{
   for(let i=0;i<13;i++){
    if(i){await page.keyboard.press('ArrowRight');await frame();}
    const selected=host.locator('input[name="advancement-class"]:checked');
+   assert.equal(await host.locator('.advancement-class-marker [data-ui-icon=saved] svg:visible').count(),1);
+   assert.equal(await host.locator('.advancement-class-marker [data-ui-icon=add] svg:visible').count(),12);
+   assert.ok(await host.locator('input:checked + .advancement-class-card [data-ui-icon=saved] svg').isVisible());
    const result=await selected.evaluate((el,large)=>{
     const card=el.nextElementSibling;
     const target=large?card.querySelector('strong'):card;

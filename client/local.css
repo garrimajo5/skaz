@@ -418,12 +418,15 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 #class-advancement-host .advancement-entry-notice-measure { visibility: hidden; }
 #class-advancement-host .advancement-entry-requirements:empty { margin: 0; }
 #class-advancement-host .advancement-class-initial { color: var(--accent); font: 1.35rem 'PT Serif',serif; }
-#class-advancement-host .advancement-class-marker::before { content: '+'; }
+#class-advancement-host .advancement-class-marker { display: grid; place-items: center; grid-template-columns: 100%; }
+#class-advancement-host .advancement-class-marker [data-ui-icon],
+#class-advancement-host .advancement-class-marker .ui-icon { width: 14px; height: 14px; }
 #class-advancement-host input:checked + .advancement-class-card {
  border-color: var(--accent);
  background: var(--raised);
 }
-#class-advancement-host input:checked + .advancement-class-card .advancement-class-marker::before { content: '✓'; }
+#class-advancement-host input:checked + .advancement-class-card [data-ui-icon="add"],
+#class-advancement-host input:not(:checked) + .advancement-class-card [data-ui-icon="saved"] { display: none; }
 #class-advancement-host input:focus + .advancement-class-card { outline: 2px solid var(--accent); outline-offset: 2px; }
 #class-advancement-host .advancement-wizard-nav {
  display: grid;

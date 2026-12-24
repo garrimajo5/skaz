@@ -293,6 +293,18 @@ async function run(browser,profile){
    assert.equal(await notice.count(),profile.status===503?1:0);
    if(profile.status===503){
     assert.deepEqual(await focused.boundingBox(),previousBox);
+    const bounds=await notice.evaluate(el=>{
+     const {left,right}=el.getBoundingClientRect();
+     // Chromium 94 can reserve a stable gutter even with hidden scrollbars.
+     return {left,right,width:document.documentElement.getBoundingClientRect().right};
+    });
+    assert.ok(bounds.left>=0&&bounds.right<=bounds.width,JSON.stringify({profile,bounds}));
+    const small=await notice.evaluate(el=>el.hasAttribute('data-small'));
+    const close=notice.getByRole('button',{name:'Закрыть сообщение о поиске'});
+    assert.ok(await close.locator('[data-ui-icon=close] svg').isVisible());
+    const reload=notice.getByRole('button',{name:'Повторить поиск'});
+    assert.equal(await reload.locator('[data-ui-icon=refresh] svg').isVisible(),small);
+    assert.equal(await reload.getByText('Повторить',{exact:true}).isVisible(),!small);
     for(const button of await notice.locator('button').elementHandles()){
      assert.ok(await button.evaluate(el=>{
       const box=el.getBoundingClientRect();
@@ -300,6 +312,7 @@ async function run(browser,profile){
      }),JSON.stringify(profile));
     }
     if(profile.index===1){
+     await page.screenshot({path:join(output,'notice-'+profile.width+'-'+profile.height+'.png'),scale:'css'});
      await notice.locator('[data-campaign-action="dismiss-search-error"]').click();
      await settle(page);
      assert.deepEqual(await focused.boundingBox(),previousBox);
@@ -363,7 +376,8 @@ async function run(browser,profile){
 }
 mkdirSync(output,{recursive:true});
 const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
-const browser=await chromium.launch({...engine,args:process.env.SKAZ_QA_LARGE_TYPE==='1'?['--blink-settings=minimumFontSize=24']:[]});
+const nativeBars=process.env.SKAZ_QA_NATIVE_SCROLLBARS==='1';
+const browser=await chromium.launch({...engine,ignoreDefaultArgs:nativeBars?['--hide-scrollbars']:[],args:process.env.SKAZ_QA_LARGE_TYPE==='1'?['--blink-settings=minimumFontSize=24']:[]});
 try{
  const results=[];
  for(const profile of profiles){
