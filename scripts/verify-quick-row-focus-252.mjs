@@ -11,6 +11,69 @@ const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>
 const fixture=createQuickAccessFixture({chargedItem:true,extraSpells:['light','fly','resistance','fire-bolt','ray-of-frost','mage-hand']});
 const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
 
+const read=async()=> (await fetch(origin+'/api/workspace')).json();
+const change=origin+'/api/resources/change';
+async function retryOnTurn(page,control,width,height,rotate){
+ const before=await read(),ids=[];
+ const gate=Promise.withResolvers();
+ page.on('request',req=>{if(req.url()===change)ids.push(req.postDataJSON().mutationId)});
+ await page.route(change,async route=>{
+  const response=await route.fetch();
+  assert.equal(response.status(),200);
+  await response.dispose();
+  await gate.promise;
+  await route.abort('failed');
+ },{times:1});
+ const undo=page.locator('#toast.show #undo');
+ const position=async()=>{
+  await frame(page);
+  await visible(control);
+  return control.evaluate(b=>{
+   const r=b.getBoundingClientRect(),t=document.querySelector('#toast').getBoundingClientRect();
+   const x=r.left+r.width/2,y=r.top+r.height/2;
+   if(t.left<x&&x<t.right&&t.top<y&&y<t.bottom)throw Error('notice covered action');
+   return [scrollX,scrollY,r.x,r.y,r.width,r.height];
+  });
+ };
+ let anchor;
+ try{
+  await page.locator('#quick-resource-list button[data-resource=slot2][data-delta="-1"]').last().press('Enter');
+  await undo.waitFor();
+  await centre(control);
+  await rotate(width,height);
+  anchor=await position();
+ }finally{gate.resolve()}
+ await page.locator('#sync-status[data-state=problem]').waitFor();
+ assert.deepEqual(await position(),anchor,'lost response moved the row');
+ await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+ await page.locator('#sync-status[data-state=ready]').waitFor();
+ assert.deepEqual(await position(),anchor,'retry moved the row');
+ const saved=await read();
+ assert.ok(ids[0]);
+ assert.deepEqual(ids,[ids[0],ids[0]]);
+ assert.equal(saved.revision,before.revision+1);
+ assert.deepEqual(saved.state.slots,{...before.state.slots,2:before.state.slots[2]-1});
+ const box=await undo.boundingBox();
+ assert.ok(box);
+ const [reply]=await Promise.all([
+  page.waitForResponse(change),
+  page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2)
+ ]);
+ assert.equal(reply.status(),200);
+ await page.locator('#sync-status[data-state=ready]').waitFor();
+ const end=await read();
+ assert.equal(ids.length,3);
+ assert.notEqual(ids[2],ids[0]);
+ assert.equal(end.revision,before.revision+2);
+ assert.deepEqual(end.state.slots,before.state.slots);
+ assert.deepEqual(end.context,before.context);
+}
+function centre(control){
+ return control.evaluate(b=>{
+  b.scrollIntoView({block:'center',behavior:'instant'});
+  b.focus({preventScroll:true});
+ });
+}
 async function visible(control){
  const geometry=await control.evaluate(b=>{
   const r=b.getBoundingClientRect();
@@ -25,7 +88,7 @@ async function visible(control){
  });
  assert.ok(geometry.focus&&geometry.hit&&geometry.fullRow&&geometry.top>=0&&geometry.end<=geometry.bottom+1,JSON.stringify(geometry));
 }
-async function check(width,height,theme){
+async function check(width,height,theme,retry){
  const page=await browser.newPage({viewport:{width:height,height:width},hasTouch:true});
  page.setDefaultTimeout(5000);
  try{
@@ -38,6 +101,11 @@ async function check(width,height,theme){
   const cure=page.locator('[data-play-read][data-id$=":cure-wounds"]');
   const cast=page.locator('[data-play-cast$=":magic-missile"]');
   const item=page.locator('[data-play-read="item"]').first();
+  if(retry){
+   await retryOnTurn(page,{polar:cure,coal:cast,atlas:item}[theme],width,height,rotate);
+   return;
+  }
+  const revision=(await read()).revision;
   // Escape should restore the complete name even when the centre was already visible.
   await acid.press('Enter');
   await page.locator('#dialog[open]').waitFor();
@@ -47,10 +115,7 @@ async function check(width,height,theme){
   await visible(acid);
   for(const control of [item,cure,cast]){
    await rotate(height,width);
-   await control.evaluate(b=>{
-    b.scrollIntoView({block:'center',behavior:'instant'});
-    b.focus({preventScroll:true});
-   });
+   await centre(control);
    await frame(page);
    await visible(control);
    await rotate(width,height);
@@ -68,18 +133,24 @@ async function check(width,height,theme){
   await rotate(height,width);
   assert.equal(await page.evaluate(()=>scrollY),0,'rotation interrupted reading');
   assert.ok(await away.evaluate(el=>el===document.activeElement));
-  console.log(width,height,theme,'OK');
+  assert.equal((await read()).revision,revision,'reading changed the sheet');
+
  }finally{await page.close()}
 }
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
- const read=async()=> (await fetch(origin+'/api/workspace')).json();
  const before=await read();
  for(const [w,h] of [[740,320],[568,250],[568,320],[320,568],[820,1180],[1180,820]]){
-  for(const theme of ['polar','coal','atlas'])await check(w,h,theme);
+  for(const theme of ['polar','coal','atlas']){
+   await check(w,h,theme,false);
+   // A previous wheel gesture can continue after scrollY reaches zero.
+   // Isolate response geometry in a new tab, without relaxing the assertion.
+   await check(w,h,theme,true);
+   console.log(w,h,theme,'OK');
+  }
  }
  const after=await read();
- assert.equal(after.revision,before.revision);
+ assert.deepEqual(after.state.slots,before.state.slots);
  assert.deepEqual(after.context,before.context);
 }finally{
  await browser.close();
