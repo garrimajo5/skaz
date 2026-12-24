@@ -76,6 +76,7 @@ async function sample(browser,theme,forcedColors,width,height){
   await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
   await page.goto('http://127.0.0.1:4337/#play');
   await page.locator('nav [data-page=play][aria-current=page]:visible').waitFor();
+  assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
   assert.equal(await page.evaluate(()=>matchMedia('(forced-colors:active)').matches),forcedColors==='active');
   const nav=page.locator('.sidebar nav:visible,.bottomnav:visible');
   const metrics=[];
