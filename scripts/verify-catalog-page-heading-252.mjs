@@ -62,8 +62,13 @@ async function checkReturn(page,width,height,untilLast){
  const heading=page.locator('#catalog-result-heading');
  const sort=page.locator('#catalog-sort');
  const initial=await heading.innerText();
+ const match=initial.match(/Найдено:\s*(\d+)\s*·\s*1–(\d+)/);
+ assert.ok(match,initial);
+ const total=Number(match[1]);
+ const limit=Number(match[2]);
  const pages=Number((await page.locator('.catalog-pages>span').innerText()).split('/')[1]);
  assert.ok(Number.isInteger(pages)&&pages>1);
+ assert.equal(pages,Math.ceil(total/limit));
  const end=untilLast?pages:2;
  for(let current=2;current<=end;current++){
   await next.press('Enter');
@@ -73,6 +78,10 @@ async function checkReturn(page,width,height,untilLast){
   const position=await heading.evaluate(measure);
   assert.ok(position.ring>0&&position.visible,JSON.stringify({width,height,current,position}));
  }
+ const first=(end-1)*limit+1;
+ const last=Math.min(total,end*limit);
+ assert.ok((await heading.innerText()).endsWith(first+'–'+last));
+ assert.equal(await page.locator('#catalog-results [data-catalog-entry]').count(),last-first+1);
  assert.equal(await next.isDisabled(),end===pages);
  await page.keyboard.press('Shift+Tab');
  await frame(page);
