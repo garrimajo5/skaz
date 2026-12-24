@@ -11,6 +11,9 @@ const origin='http://127.0.0.1:4337';
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 const profiles=[[390,844,'polar'],[820,1180,'coal'],[1180,820,'atlas'],[320,568,'coal'],[1512,982,'polar'],[568,320,'atlas']];
 
+// Rotating this short window tests Undo when even the saved message cannot fit.
+if(directNote)profiles.push([320,240,'coal']);
+
 async function verify(browser,width,height,theme){
  const store=createFieldFixture({campaignPeople:true});
  const server=createApp(store);
@@ -44,6 +47,7 @@ async function verify(browser,width,height,theme){
   const text='Смотритель нашёл следы у западных ворот';
   const heading='Следы у ворот';
   const rotate=async(w,h)=>{await page.setViewportSize({width:w,height:h});await settle(page)};
+  if(directNote&&width===390)await checkShortNoteFocus(page,width,height,rotate);
   if(directNote){
    await verifyNote(page,store,before,width,height,theme,rotate,visible);
    assert.deepEqual(failures,[]);
@@ -116,6 +120,34 @@ async function verify(browser,width,height,theme){
   await page.close();
   server.closeAllConnections();server.close();store.close();
  }
+}
+
+async function checkShortNoteFocus(page,width,height,rotate){
+ // A keyboard can open in a shallow viewport without another resize after Tab.
+ for(const [w,h] of [[390,260],[568,250]]){
+  await rotate(w,h);
+  await page.locator('#add-note').press('Enter');
+  const field=page.locator('#note-body');
+  await field.waitFor();
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('Test');
+  for(const [control,key] of [[field,'Tab'],[page.locator('#save-note'),'Shift+Tab'],[field,null]]){
+   await settle(page);
+   const info=await control.evaluate(el=>{
+    const rect=el.getBoundingClientRect();
+    const area=el.closest('#dialog-content').getBoundingClientRect();
+    const hit=y=>el.contains(document.elementFromPoint(rect.x+rect.width/2,y));
+    return {focus:document.activeElement===el,inside:rect.top>=area.top-1&&rect.bottom<=area.bottom+1,
+     first:hit(rect.top+4),last:hit(rect.bottom-4)};
+   });
+   assert.ok(Object.values(info).every(Boolean),JSON.stringify({w,h,control:String(control),info}));
+   if(key)await page.keyboard.press(key);
+  }
+  assert.equal(await field.inputValue(),'Test');
+  await page.keyboard.press('Escape');
+  await field.waitFor({state:'hidden'});
+ }
+ await rotate(width,height);
 }
 
 async function verifyNote(page,store,before,width,height,theme,rotate,visible){
