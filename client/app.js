@@ -3229,8 +3229,10 @@ for(const type of ['focusin','input','scroll']){
 $('#dialog-content').addEventListener('focusin',event=>{
  rememberDialogReadingFocus(event.currentTarget);
  const field=event.target;
- if(field.matches('.advancement-class-choice input:focus-visible')||field.matches('#play-summon-form label > input')||isNoteControl(field)||isAgreementControl(field)||isKeyboardAdvancementField(field)||questStepForDescription(field))requestAnimationFrame(()=>{
-  if(document.activeElement===field)revealWorkspaceDialogControl();
+ // Native Tab scrolling can use the old position while the duplicate hint collapses.
+ const campaignControl=field.matches('.campaign-form :is(input,textarea,select,button):focus-visible');
+ if(campaignControl||field.matches('.advancement-class-choice input:focus-visible')||field.matches('#play-summon-form label > input')||isNoteControl(field)||isAgreementControl(field)||isKeyboardAdvancementField(field)||questStepForDescription(field))requestAnimationFrame(()=>{
+  if(document.activeElement===field)revealWorkspaceDialogControl({resized:campaignControl});
  });
 });
 $('#dialog-content').addEventListener('scroll',event=>{

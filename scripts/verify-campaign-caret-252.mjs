@@ -47,10 +47,29 @@ async function delayedHint(page,theme){
  await settle(page);
  assert.ok(Math.abs(await position()-before)<=1,'duplicate hint moved the editor');
  assert.deepEqual(await description.evaluate(el=>[document.activeElement===el,el.selectionStart,el.selectionEnd]),[true,185,186]);
- await keyboard(page,null);
- await hint.scrollIntoViewIfNeeded();
+
  assert.match(await hint.textContent(),/Такое имя уже есть/);
  assert.equal(await page.locator('#campaign-editor-submit').isEnabled(),true);
+ // Correcting the name removes the hint before native Tab scrolling finishes.
+ await page.keyboard.press('Shift+Tab');
+ await settle(page);
+ assert.ok(await field('name').evaluate(el=>el===document.activeElement));
+ await field('name').fill(name+' II');
+ for(const id of ['field-description','field-relation','field-knowledge','field-kind','editor-submit','editor-cancel']){
+  await page.keyboard.press('Tab');
+  await settle(page);
+  const control=await page.evaluate(()=>{
+   const el=document.activeElement,box=el.getBoundingClientRect();
+   const bounds=document.querySelector('#dialog-content').getBoundingClientRect();
+   return [el.id,box.top>=bounds.top-1&&box.bottom<=bounds.bottom+1];
+  });
+  assert.deepEqual(control,['campaign-'+id,true]);
+ }
+ assert.ok(await hint.isHidden());
+ await keyboard(page,null);
+ page.once('dialog',dialog=>dialog.accept());
+ await page.keyboard.press('Escape');
+ await page.locator('#dialog').waitFor({state:'hidden'});
 }
 
 try{
@@ -118,7 +137,7 @@ try{
     }
    }
    await delayedHint(page,theme);
-   console.log(browser.version(),theme,'3 fields × 3 selections × 6 sizes × 3 viewport states + delayed hint OK');
+   console.log(browser.version(),theme,'3 fields × 3 selections × 6 sizes × 3 viewport states + delayed hint + Tab OK');
    await context.close();
   }
  }finally{await browser.close();}
