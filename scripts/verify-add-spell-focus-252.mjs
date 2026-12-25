@@ -86,8 +86,17 @@ try{
     return row.top>=list.top&&row.bottom<=list.bottom&&el.contains(document.elementFromPoint(row.left+row.width/2,row.top+row.height/2));
    }),'First result must be readable and tappable without scrolling');
    await choice.tap();
-   await l('#spellbook-status').selectOption('known');
-   await l('#spellbook-save').tap();await ready(page);
+   const status=l('#spellbook-status'),save=l('#spellbook-save');
+   await status.focus();await status.selectOption('known');await frame(page);
+   assert.ok(await status.evaluate(hit),'spell status');
+   await page.keyboard.press('Tab');await frame(page);
+   assert.ok(await save.evaluate(hit),'save after status');
+   assert.ok(await save.evaluate(el=>{
+    const group=el.closest('.catalog-write-controls').getBoundingClientRect();
+    const region=document.querySelector('#dialog-content').getBoundingClientRect();
+    return group.top>=region.top+3&&group.bottom<=region.bottom-3;
+   }),'Spell status and save must fit together');
+   await save.tap();await ready(page);
   }
   await l('dialog[open]').waitFor({state:'hidden'});await frame(page);
   assert.ok(await add.evaluate(hit),cancel?'cancel':'save');

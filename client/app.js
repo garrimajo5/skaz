@@ -1980,6 +1980,8 @@ function modal(html,{retainView=false,onCancel=null,focusReturn=null,revealFocus
  else content.replaceChildren(html);
  rememberHistorySheet(dialog,content);
  const picker=content.querySelector('.catalog-picker');
+ if(content.querySelector('[data-catalog-save]'))dialog.setAttribute('data-catalog-write','');
+ else dialog.removeAttribute('data-catalog-write');
  const advancement=Boolean(content.querySelector('#class-advancement-host'));
  if(advancement)dialog.setAttribute('data-class-advancement','');
  else dialog.removeAttribute('data-class-advancement');
@@ -3232,7 +3234,7 @@ $('#dialog-content').addEventListener('focusin',event=>{
  rememberDialogReadingFocus(event.currentTarget);
  const field=event.target;
  // Native Tab scrolling can miss a collapsing hint or a sticky health action.
- const revealOnTab=field.matches('.campaign-form :is(input,textarea,select,button):focus-visible, .hp-entry :is(input,button):focus-visible');
+ const revealOnTab=field.matches('.campaign-form :is(input,textarea,select,button):focus-visible, .hp-entry :is(input,button):focus-visible, .catalog-write-controls :is(input,select,button):focus-visible');
  if(revealOnTab||field.matches('.advancement-class-choice input:focus-visible')||field.matches('#play-summon-form label > input')||isNoteControl(field)||isAgreementControl(field)||isKeyboardAdvancementField(field)||questStepForDescription(field))requestAnimationFrame(()=>{
   if(document.activeElement===field)revealWorkspaceDialogControl({resized:revealOnTab});
  });
@@ -3247,6 +3249,7 @@ $('#dialog').addEventListener('close', event=>{
   modalCancel=null;
   dialogReadingFocus=null;
   event.currentTarget.removeAttribute('data-catalog-picker');
+  event.currentTarget.removeAttribute('data-catalog-write');
   event.currentTarget.removeAttribute('data-class-advancement');
   event.currentTarget.removeAttribute('data-reveal-focus-on-resize');
   syncDialogViewport();
@@ -3524,7 +3527,7 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  // Native focus scrolling may reveal the input while leaving its label above the viewport.
  const label=classCard||(agreementField?field.closest('label'):null)||(advancementField?field.closest('.advancement-field'):null)
   ||field.closest('#play-summon-form label')||field.closest('.campaign-kind label')
-  ||(resizeFocus?field.closest('#sheet-form .sheet-counter label'):null);
+  ||(resizeFocus?field.closest('#sheet-form .sheet-counter label, .catalog-write-controls'):null);
  const labelBounds=label?.getBoundingClientRect();
  const showLabel=labelBounds&&labelBounds.height+2*outlineClearance<=bottom-top;
  // Above a sticky footer, prefer the full card, then its title and requirements, then the title alone.

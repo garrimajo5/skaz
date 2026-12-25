@@ -25,6 +25,12 @@ b=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.
  const read=pick.locator('[data-pick-entry]'),take=pick.locator('[data-pick-add]');
  const focus=el=>el===document.activeElement;
  const hit=el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};
+ const visibleGroup=el=>{
+  const bounds=document.querySelector('#dialog-content').getBoundingClientRect();
+  const area=el.closest('.catalog-write-controls').getBoundingClientRect();
+  const close=document.querySelector('#dialog .dialog-close').getBoundingClientRect();
+  return area.top>=bounds.top+3&&area.bottom<=bounds.bottom-3&&(area.right<=close.left||area.top>=close.bottom);
+ };
  const writes=[];
  p.on('request',req=>{if(req.url().endsWith('/api/inventory')&&req.method()==='POST')writes.push(req.url())});
  for(const [width,height] of [[320,212],[390,212],[431,212],[480,212],[559,212],[560,212],[700,212],[820,1180],[1180,820],[1512,982]]){
@@ -43,7 +49,8 @@ b=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.
   await key.press('Tab');await frame();
   assert.ok(await take.evaluate(focus)&&await take.evaluate(hit),'add '+width);
   await take.tap();await l('#inventory-quantity').waitFor();
-  await l('#inventory-quantity').fill('2');
+  await l('#inventory-quantity').fill('2');await frame();
+  assert.ok(await l('#inventory-quantity').evaluate(visibleGroup),'quantity group '+width);
   // Exercise both ways back on repeated visits to the same native dialog.
   await l('#inventory-add-back').tap();await frame();await take.waitFor();
   assert.ok(await take.evaluate(focus)&&await take.evaluate(hit),'back button '+width);
@@ -79,4 +86,36 @@ b=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.
  assert.ok(await retry.evaluate(hit),'retry');await retry.tap();
  await read.waitFor();await frame();assert.ok(await read.evaluate(focus));
  assert.equal(writes.length,0);
+ const commands=[];
+ await p.route('**/api/inventory',async route=>{
+  if(route.request().method()!=='POST')return route.continue();
+  commands.push(route.request().postDataJSON());
+  if(commands.length>1)return route.continue();
+  const response=await route.fetch();
+  assert.ok(response.ok());
+  await route.abort('failed');
+ });
+ await take.tap();
+ const qty=l('#inventory-quantity'),save=l('#inventory-add-save'),back=l('#inventory-add-back');
+ await qty.fill('2');await frame();await key.press('Tab');await frame();
+ assert.ok(await save.evaluate(focus));
+ const before=await save.boundingBox();
+ await save.tap();
+ await l('#inventory-add-save[data-catalog-save=retry]').waitFor();await frame();
+ assert.ok(await qty.isDisabled()&&await back.isDisabled());
+ assert.deepEqual(await save.boundingBox(),before,'Retry must not move the save target');
+ assert.ok(await save.evaluate(hit)&&await save.evaluate(focus),'Retry keeps focus and accepts touch');
+ await save.tap();
+ await l('#dialog').waitFor({state:'hidden'});
+ assert.equal(commands.length,2);
+ assert.deepEqual(commands[0],commands[1]);
+ await p.setViewportSize({width:820,height:1180});await frame();await go('play');
+ const potion=l('[data-play-list="items"] .play-item').filter({hasText:'Зелье лечения'});
+ await potion.first().waitFor();
+ assert.equal(await potion.count(),1);
+ assert.match(await potion.innerText(),/×\s*4\b/);
+ await p.reload();await potion.first().waitFor();
+ assert.equal(await potion.count(),1);
+ assert.match(await potion.innerText(),/×\s*4\b/);
+ console.log('lost reply, same button, same command, potion 2 → 4 after reload');
 }finally{await b?.close();await f.stop()}
