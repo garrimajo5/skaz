@@ -38,9 +38,11 @@ async function checkActorNavigation(page,manager,tap,frame,verify){
    assert.ok(await target.locator('[data-ui-icon='+icon+'] svg').isVisible(),route);
    await tap(target);
    const back=people?page.getByRole('button',{name:'Вернуться в игру',exact:true}):nav.locator('[data-page=play]');
-   if(!people)await page.locator('body[data-page='+route+']').waitFor();
+   const destination=page.locator(people?'.campaign-sections button[data-target=people][aria-current=page]':'body[data-page='+route+']');
+   await destination.waitFor();
    await back.waitFor();
    await resize(h,w);
+   await destination.waitFor();
    await tap(back);
    await page.locator('body[data-page=play]').waitFor();
    await verify();
@@ -86,6 +88,7 @@ export async function checkTurnIdentity({page,l,manager,list,id,tap,add},dir,fra
  const firstTurn=[4,0,2,1];
  await set(firstTurn,[9,9,9,9],'Призыв Страж');
  const second=await add(2,'Страж');
+ assert.ok(first&&second&&first!==second,'two distinct summon IDs');
  await editor('reaction','Призыв №2 · Страж');
  await page.screenshot({path:join(dir,'second.png')});
  await page.keyboard.press('Escape');await frame(page);
