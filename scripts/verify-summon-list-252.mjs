@@ -169,7 +169,16 @@ async function checkHealthReturn(){
    await tap(status);await hp.fill('2');await hp.press('Enter');await frame(page);
   }
   assert.equal(await l('.play-hp-current').innerText(),'2');
-  if(width===390)await status.press('Enter');else await tap(status);
+  if(width===390){
+   // Opening moves focus directly to the numeric field. Repeats must not submit it.
+   await status.focus();
+   await page.keyboard.down('Enter');
+   try{
+    await hp.waitFor();
+    for(let i=0;i<3;i++){await page.keyboard.down('Enter');await frame(page);}
+    assert.ok(await hp.evaluate(el=>document.activeElement===el),'held Enter closed summon health');
+   }finally{await page.keyboard.up('Enter');}
+  }else await tap(status);
   assert.equal(await hp.inputValue(),'2');
   await hp.fill('10');await hp.press('ArrowLeft');
   await page.setViewportSize({width,height});await frame(page);
