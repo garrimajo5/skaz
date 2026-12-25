@@ -110,7 +110,30 @@ async function repeatEscape(page,theme){
  await trigger.press('Enter');
  assert.equal(await field.inputValue(),value);
  assert.equal(posts,0);
- console.log(theme,'three declined closes, confirmed close, draft restored, zero POST');
+ // A disabled submit control can leave the document body as the keyboard target.
+ await page.locator('.campaign-form [name=name]').fill('Гонец '+theme);
+ const endpoint='**/api/campaign-people';
+ let release,questions=0;
+ const pending=new Promise(resolve=>release=resolve);
+ page.on('dialog',async dialog=>{questions++;await dialog.dismiss();});
+ await page.route(endpoint,async route=>{await pending;await route.continue();});
+ const request=page.waitForRequest(endpoint);
+ const response=page.waitForResponse(endpoint);
+ try{
+  await page.locator('#campaign-editor-submit').tap();
+  await request;
+  for(let i=0;i<4;i++){
+   await page.keyboard.press('Escape');
+   await settle(page);
+   assert.ok(await page.locator('#dialog').evaluate(el=>el.open));
+  }
+  assert.equal(questions,0);
+ }finally{release();}
+ assert.equal((await response).status(),200);
+ await page.getByRole('button',{name:'Изменить карточку',exact:true}).tap();
+ assert.equal(await field.inputValue(),value);
+ assert.equal(posts,1);
+ console.log(theme,'draft restored without POST, four pending Escapes, one save OK');
 }
 
 try{
