@@ -101,3 +101,22 @@ test('inline focus clears fractional edges even when scrollLeft truncates pixels
  reveal(rail,button(100.75,180));
  assert.equal(x,40);
 });
+
+test('a full-width shortcut stays visible when its outline cannot fit the rail',()=>{
+ const env=vm.createContext({getComputedStyle:()=>({outlineWidth:'2px',outlineOffset:'1px'})});
+ vm.runInContext(source,env);
+ const reveal=vm.runInContext('SkazUI.revealInlineControl',env);
+ for(const [width,offset,expected] of [[195,0,538],[195,0.375,538],[195,-12,526],[191,0,536],[180,0,535]]){
+  let x=538;
+  const rail={clientWidth:195,clientLeft:1,scrollWidth:1400,getBoundingClientRect:()=>({left:57}),
+   get scrollLeft(){return x;},set scrollLeft(value){x=Math.trunc(value);}};
+  const button={getClientRects:()=>[{}],getBoundingClientRect(){
+   const left=58+538+offset-x;
+   return {left,right:left+width};
+  }};
+  for(let i=0;i<3;i++){
+   reveal(rail,button,{includeOutline:true});
+   assert.equal(x,expected,'stable scroll for width '+width+' and offset '+offset);
+  }
+ }
+});

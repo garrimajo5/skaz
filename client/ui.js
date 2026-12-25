@@ -274,6 +274,14 @@ const SkazUI = (()=>{
   const left=container.getBoundingClientRect().left+container.clientLeft+clearance;
   const right=left+container.clientWidth-2*clearance;
   const target=control.getBoundingClientRect();
+  // When the outline cannot fit, keep the label centred instead of alternating
+  // between clipped edges on successive focus and resize events.
+  const spare=container.clientWidth-(target.right-target.left);
+  if(spare>=-1&&spare<2*clearance+1){
+   const delta=Math.round((target.left+target.right-left-right)/2);
+   if(delta)container.scrollLeft+=delta;
+   return;
+  }
   // Some engines truncate fractional scroll offsets, clipping the focused edge.
   if(target.left<left)container.scrollLeft+=Math.floor(target.left-left);
   else if(target.right>right)container.scrollLeft+=Math.ceil(target.right-right);

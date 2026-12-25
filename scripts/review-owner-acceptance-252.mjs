@@ -344,6 +344,26 @@ async function checkPannedKeyboard(page,field,profile){
   await frame(page);
   assert.equal(await field.inputValue(),text.replace('Шаг 15','Ход 15'));
   await field.fill(saved[0]);
+  // A full-width shortcut has no room for an external focus outline.
+  const allies=page.locator('#hero-jump-allies');
+  await allies.evaluate(el=>{
+   const rail=el.parentElement;
+   rail.scrollLeft+=el.getBoundingClientRect().left-rail.getBoundingClientRect().left;
+  });
+  await frame(page);
+  const point=await allies.boundingBox();
+  await page.touchscreen.tap(point.x+point.width/2,point.y+point.height/2);
+  await frame(page);
+  const visibleShortcut=()=>allies.evaluate(el=>{
+   const r=el.getBoundingClientRect(),rail=el.parentElement.getBoundingClientRect();
+   return r.left>=rail.left-1&&r.right<=rail.right+1&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+  });
+  assert.ok(await visibleShortcut(),'The outline must not displace a full-width shortcut on tap');
+  await viewport(null,null);
+  await page.locator('#hero-allies-heading:focus').waitFor();
+  assert.ok(await visibleShortcut(),'Keep the selected shortcut visible when the keyboard closes');
+  await page.screenshot({path:join(out,profile.width+'-allies.png'),scale:'css'});
+  assert.equal(await field.inputValue(),saved[0]);
  }finally{
   await viewport(null,null);
   await field.evaluate((el,[,start,end,direction])=>el.setSelectionRange(start,end,direction),saved);
