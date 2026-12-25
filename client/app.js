@@ -2396,7 +2396,9 @@ function readingFocusGroup(target){
  if(target.dataset?.playRead||target.dataset?.playCast)return target.closest?.('.play-spell-action, .play-item');
  if(target.matches?.('.play-actor-tools button'))return target.closest('.play-actor-tools');
  if(target.matches?.('[data-book-empty]'))return target.closest('.panel');
- if(target.id==='campaign-section-heading')return target.closest('#campaign-people-toolbar');
+ if(target.id==='campaign-section-heading'||target.matches?.('#campaign-people-actions [data-campaign-action="create"]')){
+  return target.closest('#campaign-people-toolbar');
+ }
  if(target.dataset?.campaignAction==='reload')return target.closest('#campaign-notice');
  if(target.matches?.(catalogDisplayControls))return target.closest('.catalog-kinds, .catalog-display-controls');
  if(target.id==='campaign-query'||target.matches?.(':is(#personal-quest-search, #personal-spell-search, #inventory-page .inventory-search) :is(input,select), [data-personal-step]'))return target.closest('label');
