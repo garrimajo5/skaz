@@ -53,6 +53,7 @@ try{
  const readerNav=reader.locator('.sidebar nav:visible,.bottomnav:visible');
  await readerNav.locator('[data-page=spells]').tap();
  await reader.setViewportSize({width:820,height:1180});
+ const updated=reader.locator('[data-personal-spell]').filter({hasText:'Тишина'});
  await reader.locator('#book-add-spell').tap();
  const draft=reader.locator('#play-search-query');
  await draft.fill('Тишина');await draft.press('Shift+ArrowLeft');
@@ -84,9 +85,10 @@ try{
  assert.deepEqual(await draft.evaluate(el=>[el.value,el.selectionStart,el.selectionEnd,el===document.activeElement]),['Тишина',5,6,true]);
  await reader.keyboard.press('Escape');
  await reader.locator('#session-menu-trigger').tap();
+ await reader.locator('#sync-refresh').waitFor();
+ assert.equal(await updated.count(),0,'The stale book must wait for explicit refresh');
  await reader.locator('#sync-refresh').tap();await ready(reader);
  assert.equal(await reader.locator('#session-menu').getAttribute('open'),null);
- const updated=reader.locator('[data-personal-spell]').filter({hasText:'Тишина'});
  await updated.waitFor();
  assert.equal(await updated.count(),1);
  assert.equal(await readerNav.locator('[data-page=spells]').getAttribute('aria-current'),'page');
