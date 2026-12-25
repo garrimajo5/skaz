@@ -830,3 +830,32 @@ test('campaign textarea restores a visible end across reflow without taking over
  assert.ok(field.scrollTop>=230);
  assert.deepEqual([field.selectionStart,field.selectionEnd,field.selectionDirection],[5,6,'backward']);
 });
+
+test('campaign Tab waits for layout and yields when focus has already moved',()=>{
+ const start=source.indexOf("$('#dialog-content').addEventListener('focusin',event=>{");
+ const handler=source.slice(start,source.indexOf("$('#dialog-content').addEventListener('scroll',event=>{",start));
+ let focus,frame;
+ const calls=[],document={};
+ const no=()=>false;
+ const context=vm.createContext({
+  $:()=>({addEventListener:(type,fn)=>{if(type==='focusin')focus=fn;}}),document,
+  rememberDialogReadingFocus:no,isNoteControl:no,isAgreementControl:no,isKeyboardAdvancementField:no,
+  questStepForDescription:no,requestAnimationFrame:fn=>{frame=fn;},
+  revealWorkspaceDialogControl:options=>calls.push(options.resized),
+ });
+ vm.runInContext(handler,context);
+ const field={matches:selector=>selector.includes('.campaign-form')&&selector.includes(':focus-visible')};
+ document.activeElement=field;
+ focus({target:field});
+ assert.deepEqual(calls,[]);
+ document.activeElement={};
+ frame();
+ assert.deepEqual(calls,[]);
+ document.activeElement=field;
+ focus({target:field});
+ frame();
+ assert.deepEqual(calls,[true]);
+ frame=null;
+ focus({target:{matches:no}});
+ assert.equal(frame,null,'unrelated controls keep native focus behavior');
+});
