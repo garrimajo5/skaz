@@ -3544,6 +3544,13 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const description=resizeFocus&&isOpenAdvancementReading(field)
   ?field.nextElementSibling:null;
  let readingMargin=0;
+ // Reserve the existing status area before a write. Keep the controls in
+ // place when the label changes to Retry and the status gains text.
+ const feedback=showLabel?label.nextElementSibling:null;
+ if(feedback?.classList?.contains('catalog-save-feedback')){
+  const space=bottom-top-targetBounds.height-2*clearance;
+  readingMargin=Math.max(0,Math.min(space,feedback.getBoundingClientRect().bottom-targetBounds.bottom));
+ }
  // When the label is too tall, keep the input and as much of its feedback as fits together.
  if(advancementField&&!showLabel&&field.nextElementSibling?.id==='advancement-choice-problem'){
   const feedback=field.nextElementSibling.getBoundingClientRect();

@@ -460,6 +460,22 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  labelHeight=186;
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
  assert.equal(scrolls.at(-1),'label','quantity and actions stay together when the group fits');
+ const group=label;
+ for(const [feedbackBottom,shift] of [[390,0],[430,34],[780,176]]){
+  label={
+   getBoundingClientRect:()=>({top:200,bottom:386,height:186}),
+   scrollIntoView(){},
+   nextElementSibling:{
+    classList:{contains:name=>name==='catalog-save-feedback'},
+    getBoundingClientRect:()=>({bottom:feedbackBottom})
+   }
+  };
+  position={top:342,bottom:386};
+  region.scrollTop=0;
+  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+  assert.equal(region.scrollTop,shift,'reserve feedback space without clipping the controls');
+ }
+ label=group;
  position={top:420,bottom:464};
  labelHeight=420;
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
