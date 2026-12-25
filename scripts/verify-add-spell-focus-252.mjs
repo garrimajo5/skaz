@@ -65,6 +65,14 @@ try{
  for(const cancel of [true,false]){
   await page.setViewportSize({width:820,height:1180});await frame(page);
   await add.tap();await search.fill('Тишина');
+  if(narrow&&cancel){
+   for(const testWidth of [479,480,481,559,560,561]){
+    await page.setViewportSize({width:testWidth,height:212});await frame(page);
+    const field=await page.getByRole('searchbox',{name:'Название RU / EN'}).boundingBox();
+    assert.ok(field.width>=100&&field.height>=44,'Search field too small at '+testWidth);
+    assert.ok(await search.evaluate(hit));
+   }
+  }
   await page.setViewportSize({width,height:212});await frame(page);
   assert.ok(await search.evaluate(hit));
   if(cancel){
