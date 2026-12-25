@@ -98,8 +98,12 @@ async function repeatEscape(page,theme){
   assert.deepEqual(await field.evaluate(e=>[e.value,e.selectionStart,e.selectionEnd,e===document.activeElement]),[value,value.length-1,value.length,true]);
   await keyboard(page,null);
  }
- page.once('dialog',d=>d.accept());
- await page.keyboard.press('Escape');
+ const question=page.waitForEvent('dialog');
+ const escape=page.keyboard.press('Escape');
+ const confirm=await question;
+ assert.equal(confirm.type(),'confirm');
+ await confirm.accept();
+ await escape;
  await page.locator('#dialog').waitFor({state:'hidden'});await settle(page);
  assert.ok(await trigger.evaluate(e=>e===document.activeElement));
  assert.equal(await nav.locator('[aria-current=page] [data-ui-icon]').getAttribute('data-ui-icon'),'campaign');
