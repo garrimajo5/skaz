@@ -21,7 +21,7 @@ async function verifyTabletDock(page,size){
   assert.ok(area[1]<=area[0]&&area[2]===0,JSON.stringify({width,size,area}));
   const rows=await buttons.evaluateAll(measure);
   assert.equal(rows.length,8);
-  assert.ok(rows.every(r=>r.visible&&r.inside&&r.centered&&r.rect[0]>=44&&r.rect[1]>=44),JSON.stringify(rows));
+  assert.ok(rows.every(r=>r.visible&&r.named&&r.inside&&r.centered&&r.rect[0]>=44&&r.rect[1]>=44),JSON.stringify(rows));
   assert.equal(await dock.getByRole('button',{name:/Справочник/}).count(),1);
   const short=size===24&&width<1000;
   assert.equal((await buttons.first().innerText()).trim(),short?'Игра':'Быстрый доступ');
@@ -92,12 +92,35 @@ async function verifyPeopleFocus(page){
  return checks;
 }
 
+async function verifyPhoneDock(page){
+ const dock=page.locator('.bottomnav');
+ const buttons=dock.locator('button:visible');
+ await page.setViewportSize({width:360,height:760});await settle(page);
+ const gutter=await dock.evaluate(nav=>innerWidth-nav.clientWidth);
+ for(const available of [358,360]){
+  const width=available+gutter;
+  await page.setViewportSize({width,height:760});await settle(page);
+  for(const key of ['library','spells','play']){
+   const box=await dock.locator('[data-page='+key+']').boundingBox();
+   await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+   await settle(page);
+   const area=await dock.evaluate(nav=>[nav.clientWidth,nav.scrollWidth,nav.scrollLeft]);
+   assert.deepEqual(area,[available,available,0],JSON.stringify({width,key,area}));
+   const rows=await buttons.evaluateAll(measure);
+   assert.equal(rows.length,8);
+   assert.deepEqual(rows.filter(r=>r.selected).map(r=>r.key),[key]);
+   assert.ok(rows.every(r=>r.visible&&r.named&&r.inside&&r.centered&&r.rect[0]>=44&&r.rect[1]>=44),JSON.stringify(rows));
+  }
+ }
+}
+
 async function verify(page,size){
  const buttons=page.locator(rail).locator('button:visible');
  await page.goto(origin+'/#play');
  await page.locator('nav [data-page=play][aria-current=page]:visible').waitFor();
  await page.evaluate(()=>document.fonts.ready);
  await verifyTabletDock(page,size);
+ if(!size)await verifyPhoneDock(page);
  for(const width of [390,412,421,430,440,479,480]){
   await page.setViewportSize({width,height:844});await settle(page);
   const dock=page.locator('.bottomnav');
