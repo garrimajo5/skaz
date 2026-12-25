@@ -10,7 +10,7 @@ const checks=new Map([
  ['--heading',verifyHeadingInsets],['--resources',verifyResourceInsets],
  ['--sheet',verifySheetInsets],['--health',verifyHealthInsets],
  ['--wallet',verifyWalletInsets],['--combat',verifyCombatInsets],
- ['--charges',verifyChargeInsets],['--manual',verifyManualInsets],['--stats',verifyStatsInsets],
+ ['--charges',verifyChargeInsets],['--manual',verifyManualInsets],['--stats',verifyStatsInsets],['--items',verifyItemInsets],['--mark',verifyMarkInsets],
 ]);
 const verifyEdges=checks.get(mode);
 const insets=Boolean(verifyEdges)||mode==='--insets';
@@ -173,6 +173,45 @@ async function verifyHealthInsets(page,session,size){
  await verifyEntryInsets(page,session,size,field,close,apply);
  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
  assert.ok(await trigger.evaluate(el=>document.activeElement===el));
+}
+
+async function verifyMarkInsets(page,session,size){
+ const dialog=page.locator('#dialog'),query=page.locator('#catalog-search input[name=q]');
+ await page.locator('[data-catalog-kind=spell]').click();
+ await query.fill('Огненный шар');await query.press('Enter');
+ const edit=page.getByRole('button',{name:'Изменить отметку: Огненный шар',exact:true});
+ await edit.press('Enter');
+ const mark=dialog.locator('#spellbook-status');
+ assert.equal(await mark.inputValue(),'prepared');
+ await mark.selectOption('known');await settle(page);
+ await verifyEntryInsets(page,session,size,mark,dialog.locator('.dialog-close'),dialog.locator('#spellbook-save'),'known');
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
+ assert.ok(await edit.evaluate(el=>document.activeElement===el));
+ await edit.press('Enter');assert.equal(await mark.inputValue(),'prepared');
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+}
+
+async function verifyItemInsets(page,session,size){
+ const dialog=page.locator('#dialog'),close=dialog.locator('.dialog-close');
+ const remove=page.locator('[data-inventory-remove]:visible').first();
+ await remove.press('Enter');
+ const amount=dialog.locator('#inventory-remove-quantity');
+ await amount.fill('1');await settle(page);
+ await verifyEntryInsets(page,session,size,amount,close,dialog.locator('#inventory-remove-form button[type=submit]'),'1');
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
+ assert.ok(await remove.evaluate(el=>document.activeElement===el));
+ const add=page.locator('#inventory-add-item');
+ await add.press('Enter');
+ await page.getByRole('searchbox',{name:'Поиск RU / EN'}).fill('Potion of Healing');
+ const take=dialog.locator('#inventory-picker-results[aria-busy=false] .inventory-picker-row').filter({hasText:'Potion of Healing'}).first().locator('[data-pick-add]');
+ await take.press('Enter');
+ const qty=dialog.locator('#inventory-quantity');
+ await qty.fill('2');await settle(page);
+ await verifyEntryInsets(page,session,size,qty,close,dialog.locator('#inventory-add-save'),'2');
+ await dialog.locator('#inventory-add-back').click();await take.waitFor();await settle(page);
+ assert.ok(await take.evaluate(el=>document.activeElement===el));
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
+ assert.ok(await add.evaluate(el=>document.activeElement===el));
 }
 
 async function verifyStatsInsets(page,session,size){
@@ -614,7 +653,7 @@ async function verify(page,size){
  return {selections,rotations,peopleFocus:await verifyPeopleFocus(page)};
 }
 
-const fixture=createQuickAccessFixture({campaignPeople:true,classAdvancement:mode==='--sheet',coinWalletWrites:mode==='--wallet',chargedItem:mode==='--charges',emptyThirdCircle:mode==='--manual'});
+const fixture=createQuickAccessFixture({campaignPeople:true,wizardBook:mode==='--mark',classAdvancement:mode==='--sheet',coinWalletWrites:mode==='--wallet',chargedItem:mode==='--charges',emptyThirdCircle:mode==='--manual'});
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
  const revision=async()=>(await (await fetch(origin+'/api/workspace')).json()).revision;
@@ -628,7 +667,8 @@ try{
     try{
      if(verifyEdges){
       await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),size===24?'coal':size===16?'atlas':'polar');
-      await page.goto(origin+(['--sheet','--stats'].includes(mode)?'/#hero':'/#play'));
+      const routes={'--items':'inventory','--mark':'library','--sheet':'hero','--stats':'hero'};
+      await page.goto(origin+'/#'+(routes[mode]||'play'));
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.evaluate(()=>document.fonts.ready);
       await verifyEdges(page,await page.context().newCDPSession(page),size);
