@@ -923,7 +923,7 @@ test('one held Enter cannot trigger the next command after focus moves or a writ
   handle({key,repeat,target:{closest:selector=>selector.split(', ').includes(control)},preventDefault(){blocked=true;}});
   return blocked;
  };
- for(const control of ['.play-battle-controls button','#play-initiative-dialog button','button[data-tracker]',
+ for(const control of ['.play-battle-controls button','#play-initiative-dialog button','button[data-resource][data-delta]','button[data-counter-delta]',
   'button[data-play-cast]','button[data-play-spend]','button[data-play-prepare]','button[data-inventory-remove]']){
   assert.equal(press(control),true,control);
   assert.equal(press(control,{repeat:false}),false,control);

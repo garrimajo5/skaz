@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
@@ -68,18 +69,42 @@ async function check(theme,width,height){
   const amount=page.locator('#charges-amount');
   await amount.fill('3');
   await once(amount);
+  assert.equal(await page.locator('#dialog[open]').count(),0,'initial charge save reopened a dialog');
   assert.equal((await inventory('wand-of-secrets')).chargeCounts[0],3);
   if(await page.locator('body').getAttribute('data-page')!=='inventory')await go('inventory');
   await once(page.locator('[data-inventory-charges]').first(),0);
   await page.locator('#charges-operation').selectOption('spend');
   await amount.fill('1');
   await once(page.locator('#charges-form button[type=submit]'));
+  assert.equal(await page.locator('#dialog[open]').count(),0,'spending a charge reopened a dialog');
   assert.equal((await inventory('wand-of-secrets')).chargeCounts[0],2);
   const remove=page.getByRole('button',{name:/Списать: Зелье лечения/}).first();
   await once(remove,0);
   await once(page.locator('#inventory-remove-quantity'));
   assert.equal(await potion(),0);
   assert.equal(await page.locator('#dialog[open]').count(),0);
+  // A large manual pool has a separate "+" button without the long-press tracker.
+  const snapshot=await workspace();
+  const setup=await fetch(origin+'/api/character-sheet',{
+   method:'POST',headers:{'Content-Type':'application/json','X-Skaz-Client':'local-v1',Origin:origin},
+   body:JSON.stringify({mutationId:randomUUID(),expectedRevision:snapshot.revision,characterId:snapshot.context.characterId,
+    sheet:{ruleset:'5e-2014',ancestry:'',className:'Тестовый волшебник',subclass:'',level:5,
+     counters:[{id:'qa-slot-one',name:'Ячейки 1 круга',current:3,max:4},
+      {id:'qa-manual-pool',name:'Ручной запас',current:2,max:15}]}})
+  });
+  assert.equal(setup.status,200);
+  await page.reload();await ready();await go('play');
+  const current=async id=>(await workspace()).characterSheet.counters.find(c=>c.id===id).current;
+  const manual=(id,delta)=>page.locator('button[data-counter-id="'+id+'"][data-counter-delta="'+delta+'"]:visible').first();
+  await once(manual('qa-manual-pool',1));
+  assert.equal(await current('qa-manual-pool'),3);
+  await once(manual('qa-manual-pool',-1));
+  assert.equal(await current('qa-manual-pool'),2);
+  await once(manual('qa-slot-one',-1));
+  assert.equal(await current('qa-slot-one'),2);
+  await go('spells');
+  await once(manual('qa-slot-one',1));
+  assert.equal(await current('qa-slot-one'),3);
   console.log(theme,width,height,'cast, slots, potion, charges and inventory OK');
  }finally{
   await page.close();
