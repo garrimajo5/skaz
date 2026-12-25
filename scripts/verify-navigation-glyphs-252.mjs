@@ -91,6 +91,36 @@ function reachable(el){
   &&top+height<=innerHeight+1&&el.contains(document.elementFromPoint(left+width/2,top+height/2));
 }
 
+// Model a keyboard followed by a pan without another layout resize.
+// Keep a real selection so a replacement input with the same value fails.
+async function panInput(page,field,height,label){
+ const available=215;
+ for(const offset of [0,(height-available)/2,null]){
+  await page.evaluate(({available,offset})=>{
+   const view=visualViewport;
+   for(const [key,value] of Object.entries({height:available,offsetTop:offset})){
+    if(offset===null)delete view[key];
+    else Object.defineProperty(view,key,{configurable:true,value});
+   }
+   view.dispatchEvent(new Event(offset?'scroll':'resize'));
+  },{available,offset});
+  await settle(page);
+  await settle(page);
+  const state=await field.evaluate(el=>{
+   const r=el.getBoundingClientRect(),v=visualViewport;
+   const top=v.offsetTop,bottom=top+v.height;
+   return {
+    selection:[el.value,el.selectionStart,el.selectionEnd,el.selectionDirection],
+    focused:document.activeElement===el,space:[r.top-top,bottom-r.bottom],
+    exposed:[r.top+2,r.bottom-2].every(y=>document.elementFromPoint(r.left+r.width/2,y)===el)
+   };
+  });
+  assert.deepEqual(state.selection,['Тест',3,4,'backward'],label);
+  assert.ok(state.focused&&state.exposed&&Math.min(...state.space)>=-1,
+   label+' offset '+offset+' '+JSON.stringify(state));
+ }
+}
+
 async function dialogs(browser,theme){
  const page=await browser.newPage({viewport:{width:1512,height:982},hasTouch:true});
  page.setDefaultTimeout(7500);
@@ -109,14 +139,18 @@ async function dialogs(browser,theme){
    await trigger.tap();
    const field=dialog.locator(magic?'#play-search-query':'.campaign-form input[name=name]');
    await field.waitFor();
+   await page.keyboard.insertText('Тест');
+   await page.keyboard.press('Shift+ArrowLeft');
    for(const [width,height] of sizes){
     await page.setViewportSize({width,height});
     await settle(page);
     const label=[theme,section,mode,width,height].join(' ');
+    if(height>=320)await panInput(page,field,height,label);
     assert.ok(await close.evaluate(reachable),label);
     assert.equal(await close.locator('svg use[href="#skaz-icon-close"]').count(),1,label);
     assert.deepEqual(await page.evaluate(inspectControls),[],label);
    }
+   await field.fill('');
    await page.setViewportSize(mode==='touch'?{width:1512,height:982}:{width:390,height:844});
    await settle(page);
    if(mode==='touch')await close.locator('svg').tap();
@@ -133,6 +167,12 @@ async function dialogs(browser,theme){
    await settle(page);
    assert.ok(await trigger.evaluate(el=>el===document.activeElement),section+' focus');
    assert.ok(await trigger.evaluate(reachable),section+' return target');
+   const current=nav.locator('[aria-current=page]');
+   const symbol=magic?'magic':mode==='touch'?'people':'campaign';
+   assert.equal(await current.count(),1,section+' current route');
+   assert.equal(await current.locator('[data-ui-icon='+symbol+']').count(),1,symbol);
+   assert.ok(await current.evaluate(reachable),symbol+' current route clipped');
+   if(!magic)assert.equal(await page.locator('.campaign-sections [data-target=people]').getAttribute('aria-current'),'page');
   }
   await checkFonts(page,blocked);
   console.log(theme,'dialogs',sizes.length*4);
