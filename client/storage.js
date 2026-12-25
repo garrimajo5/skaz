@@ -2122,7 +2122,7 @@ const SkazStorage = (() => {
     const context=JSON.stringify(activeContext);
     let base=clean(state),key=snapshotKey(),coin='gp',kind='receive',busy=false,mutationId=null;
 
-    modal(`<section id="wallet-operations" data-fit-dialog-viewport aria-labelledby="wallet-operations-title">
+    modal(`<section id="wallet-operations" data-numeric-entry data-fit-dialog-viewport aria-labelledby="wallet-operations-title">
       <div class="overline">Кошелёк · D&amp;D 5e</div>
       <h2 id="wallet-operations-title">Монеты</h2>
       <div class="wallet-operation-total">Всего в золоте <strong id="wallet-operation-total"></strong></div>
@@ -2275,7 +2275,7 @@ const SkazStorage = (() => {
       const field=([id,title,min,max])=>`<label for="resource-${id}">${title}<input id="resource-${id}" type="number" inputmode="numeric" min="${min}" max="${max}" step="1" required value="${esc(values[id])}"></label>`;
       const fieldsMarkup=fields.map(spec=>spec[0]==='ep'?`<details id="resource-electrum" ${Number(values.ep)>0?'open':''}><summary>Электрум</summary>${field(spec)}</details>`:field(spec)).join('');
       const totalMarkup=allCoins?`<p class="wallet-total">В пересчёте на золото <output id="wallet-total">${esc(walletTotal(values))}</output></p>`:'';
-      modal(`<h2>${editorTitle}</h2><p>${esc(before.profile.name)} · ${esc(before.profile.campaign)}. ${description}</p><p id="resource-draft-status" class="small" role="status">Ввод формы сохраняется только в этом браузере.</p><form id="resource-form" data-fit-dialog-viewport${walletOnly?' class="wallet-editor"':''}><div class="entity-fields"><div class="resource-fields${allCoins?' wallet-fields':''}">${fieldsMarkup}</div>${totalMarkup}<label for="resource-reason">Причина (необязательно)</label><input id="resource-reason" maxlength="100" value="${esc(reason)}">${allCoins?'':`<p>${resourceHint?resourceHint+' ':''}Инвентарь, концентрация и журнал не изменяются. Черновик этой формы остаётся в браузере до подтверждённого сохранения.</p>`}</div><div class="dialog-actions"><button id="resource-check" class="primary" type="submit">Проверить изменения</button></div></form>`,{revealFocusOnResize:true});
+      modal(`<h2>${editorTitle}</h2><p>${esc(before.profile.name)} · ${esc(before.profile.campaign)}. ${description}</p><p id="resource-draft-status" class="small" role="status">Ввод формы сохраняется только в этом браузере.</p><form id="resource-form" data-fit-dialog-viewport${walletOnly?' class="wallet-editor" data-numeric-entry':''}><div class="entity-fields"><div class="resource-fields${allCoins?' wallet-fields':''}">${fieldsMarkup}</div>${totalMarkup}<label for="resource-reason">Причина (необязательно)</label><input id="resource-reason" maxlength="100" value="${esc(reason)}">${allCoins?'':`<p>${resourceHint?resourceHint+' ':''}Инвентарь, концентрация и журнал не изменяются. Черновик этой формы остаётся в браузере до подтверждённого сохранения.</p>`}</div><div class="dialog-actions"><button id="resource-check" class="primary" type="submit">Проверить изменения</button></div></form>`,{revealFocusOnResize:true});
       const readDraft=()=>Object.fromEntries([...fields.map(([id])=>[id,$('#resource-'+id).value]),['reason',$('#resource-reason').value]]);
       const draft=entityFormDraft('resource',{id:activeContext.characterId},activeContext.characterId,readDraft,raw=>{
         for(const [id]of fields)if(Object.hasOwn(raw,id))$('#resource-'+id).value=raw[id];
@@ -2340,7 +2340,7 @@ const SkazStorage = (() => {
         ${cell(id,'current',original[id])}${cell(id,'next',values[id])}
       </tr>`).join('');
       const back=()=>form(values,reason,returnView);
-      modal(`<h2>${reviewTitle}</h2><p>${esc(before.profile.name)} · ${esc(before.profile.campaign)}</p><div class="resource-review${walletOnly?' wallet-review':''}" role="region" aria-label="Сравнение ресурсов" tabindex="0">
+      modal(`<h2>${reviewTitle}</h2><p>${esc(before.profile.name)} · ${esc(before.profile.campaign)}</p><div class="resource-review${walletOnly?' wallet-review':''}" ${walletOnly?'data-numeric-entry ':''}role="region" aria-label="Сравнение ресурсов" tabindex="0">
         <table role="table">
           <thead role="rowgroup"><tr role="row">
             <th role="columnheader" scope="col">Ресурс</th>
