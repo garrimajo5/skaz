@@ -284,7 +284,7 @@ async function checkPannedKeyboard(page,field,profile){
   },[height,offsetTop]);
   await frame(page);
  };
- const check=async()=>{
+ const check=async(atEnd=true)=>{
   const state=await field.evaluate(el=>{
    const r=el.getBoundingClientRect(),s=getComputedStyle(el),v=visualViewport;
    const top=Math.max(v.offsetTop,document.querySelector('.hero-toolbar').getBoundingClientRect().bottom);
@@ -296,7 +296,12 @@ async function checkPannedKeyboard(page,field,profile){
     cursor:el.selectionStart
    };
   });
-  assert.deepEqual(state,{visible:true,wholeLine:true,focused:true,atEnd:true,cursor:(await field.inputValue()).length});
+  const {cursor,atEnd:nearEnd,...box}=state;
+  assert.deepEqual(box,{visible:true,wholeLine:true,focused:true});
+  if(atEnd){
+   assert.ok(nearEnd);
+   assert.equal(cursor,(await field.inputValue()).length);
+  }
  };
  try{
   await field.press('Control+End');
@@ -326,6 +331,7 @@ async function checkPannedKeyboard(page,field,profile){
   await frame(page);
   for(const offset of [0,184,0]){
    await viewport(215,offset);
+   await check(false);
    const reading=await field.evaluate(el=>{
     const style=getComputedStyle(el),line=parseFloat(style.lineHeight);
     const y=parseFloat(style.paddingTop)+15*line-el.scrollTop;
