@@ -10,7 +10,7 @@ const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const store=createFieldFixture();
 const server=createApp(store);
-const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
+const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:mode?['--blink-settings=minimumFontSize=24']:[]});
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const hit=el=>{
  const r=el.getBoundingClientRect();
@@ -19,7 +19,8 @@ const hit=el=>{
 const ready=page=>page.locator('#sync-status[data-state=ready]').waitFor();
 try{
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
- const page=await browser.newPage({viewport:{width:1512,height:982},hasTouch:true});
+ const context=await browser.newContext({viewport:{width:1512,height:982},hasTouch:true});
+ const page=await context.newPage();
  page.setDefaultTimeout(5000);
  const l=sel=>page.locator(sel);
  const go=dest=>l(':is(.sidebar nav,.bottomnav) button[data-page='+dest+']:visible').first().tap();
@@ -43,6 +44,20 @@ try{
  await go('spells');
  const add=l('#book-add-spell'),search=l('#play-search-query');
  const silence=l('[data-personal-spell]').filter({hasText:'Тишина'});
+ // Keep a second reader in an active battle while the first player edits the book.
+ const reader=await context.newPage();
+ reader.setDefaultTimeout(7500);
+ await reader.goto(origin+'/#play');await ready(reader);
+ await reader.locator('#play-battle-toggle').tap();
+ await reader.locator('#play-next-round').tap();
+ const readerNav=reader.locator('.sidebar nav:visible,.bottomnav:visible');
+ await readerNav.locator('[data-page=spells]').tap();
+ await reader.setViewportSize({width:820,height:1180});
+ await reader.locator('#book-add-spell').tap();
+ const draft=reader.locator('#play-search-query');
+ await draft.fill('Тишина');await draft.press('Shift+ArrowLeft');
+ const initial=store.read().revision;
+ await page.bringToFront();
  for(const cancel of [true,false]){
   await page.setViewportSize({width:820,height:1180});await frame(page);
   await add.tap();await search.fill('Тишина');
@@ -62,6 +77,24 @@ try{
   if(cancel)assert.equal(await silence.count(),0);
   else await silence.waitFor();
  }
+ await reader.bringToFront();
+ await reader.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+ await reader.locator('#sync-status[data-status=stale]').waitFor({state:'attached'});
+ await reader.setViewportSize({width:1180,height:820});await frame(reader);
+ assert.deepEqual(await draft.evaluate(el=>[el.value,el.selectionStart,el.selectionEnd,el===document.activeElement]),['Тишина',5,6,true]);
+ await reader.keyboard.press('Escape');
+ await reader.locator('#session-menu-trigger').tap();
+ await reader.locator('#sync-refresh').tap();await ready(reader);
+ assert.equal(await reader.locator('#session-menu').getAttribute('open'),null);
+ const updated=reader.locator('[data-personal-spell]').filter({hasText:'Тишина'});
+ await updated.waitFor();
+ assert.equal(await updated.count(),1);
+ assert.equal(await readerNav.locator('[data-page=spells]').getAttribute('aria-current'),'page');
+ await readerNav.locator('[data-page=play]').tap();
+ assert.equal(await reader.locator('#play-round-label').innerText(),'2');
+ assert.equal(store.read().revision,initial+1);
+ await reader.close();
+ await page.bringToFront();
  await go('play');await frame(page);
  assert.equal(await l('#play-round-label').innerText(),'2');
  await l('#play-battle-end').tap();await frame(page);
