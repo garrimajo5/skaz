@@ -1,0 +1,72 @@
+import {resolve} from 'node:path';
+import {createQuickAccessFixture} from './quick-access-fixture.mjs';
+import {createRequire} from 'node:module';
+import assert from 'node:assert/strict';
+const [pkg,mode,...extra]=process.argv.slice(2);
+if(!pkg||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-inventory-picker-252.mjs PLAYWRIGHT_PACKAGE [--large-type]');
+const {chromium}=createRequire(resolve(pkg))('playwright');
+const origin='http://127.0.0.1:4337';
+const f=createQuickAccessFixture({campaignPeople:true});
+let b;
+try{
+await new Promise((ok,fail)=>f.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+b=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
+ const p=await b.newPage({viewport:{width:1512,height:982},hasTouch:true});
+ p.setDefaultTimeout(4500);
+ const frame=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+ const go=async route=>{await p.locator('.sidebar nav:visible [data-page='+route+'], .bottomnav:visible [data-page='+route+']').tap();await p.locator('body[data-page='+route+']').waitFor();await frame()};
+ await p.goto(origin+'/#play');await p.locator('#sync-status[data-state=ready]').waitFor();await p.evaluate(()=>document.fonts.ready);
+
+ const l=s=>p.locator(s),key=p.keyboard;
+
+ await go('inventory');
+ const add=l('#inventory-add-item'),field=p.getByRole('searchbox',{name:'Поиск RU / EN'});
+ const pick=l('#inventory-picker-results[aria-busy=false] .inventory-picker-row').filter({hasText:'Potion of Healing'}).first();
+ const read=pick.locator('[data-pick-entry]'),take=pick.locator('[data-pick-add]');
+ const focus=el=>el===document.activeElement;
+ const hit=el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};
+ const writes=[];
+ p.on('request',req=>{if(req.url().endsWith('/api/inventory')&&req.method()==='POST')writes.push(req.url())});
+ for(const [width,height] of [[320,212],[390,212],[431,212],[480,212],[559,212],[560,212],[700,212],[820,1180],[1180,820],[1512,982]]){
+  await p.setViewportSize({width,height});await frame();
+  await add.tap();await field.waitFor();await frame();
+  assert.ok(await field.evaluate(hit),'field '+width);
+  await field.fill('Potion of Healing');await field.press('Enter');
+  await pick.waitFor();await frame();
+  assert.ok(await field.evaluate(focus),'query focus '+width);
+  const title=read.locator('strong');
+  assert.ok(await title.evaluate(hit),'name '+width);
+  await title.tap();await l('#inventory-picker').waitFor({state:'detached'});
+  await key.press('Escape');await frame();await read.waitFor();
+  assert.ok(await read.evaluate(focus),'read return '+width);
+  assert.ok(await title.evaluate(hit),'return title '+width);
+  await key.press('Tab');await frame();
+  assert.ok(await take.evaluate(focus)&&await take.evaluate(hit),'add '+width);
+  await take.tap();await l('#inventory-quantity').waitFor();
+  await l('#inventory-add-back').tap();await frame();await take.waitFor();
+  assert.ok(await take.evaluate(focus)&&await take.evaluate(hit),'quantity return '+width);
+  assert.equal(await field.inputValue(),'Potion of Healing');
+  await key.press('Escape');await frame();
+  assert.ok(await add.evaluate(focus)&&await add.evaluate(hit),'close '+width);
+  assert.equal(writes.length,0);
+  console.log(width,height,'read, quantity and close OK');
+ }
+
+ // A short window keeps the filter row scrollable in both directions.
+ await p.setViewportSize({width:320,height:212});await frame();await add.tap();await field.waitFor();
+ const groups=l('[data-pick-group]');
+ assert.ok(await groups.count()>1);
+ for(let i=0;i<await groups.count();i++){
+  await key.press('Tab');await frame();
+  assert.ok(await groups.nth(i).evaluate(focus)&&await groups.nth(i).evaluate(hit),'filter '+i);
+ }
+ await field.fill('xyzнеизвестно');await field.press('Enter');
+ const empty=l('#inventory-picker-status').filter({hasText:'Предметы не найдены'});
+ await empty.waitFor();await frame();assert.ok(await empty.evaluate(hit));
+ await p.route('**/api/catalog?*',route=>route.fulfill({status:503,body:'{}'}),{times:1});
+ await field.fill('Potion of Healing');await field.press('Enter');
+ const retry=l('#inventory-picker-retry');await retry.waitFor();await frame();
+ assert.ok(await retry.evaluate(hit),'retry');await retry.tap();
+ await read.waitFor();await frame();assert.ok(await read.evaluate(focus));
+ assert.equal(writes.length,0);
+}finally{await b?.close();await f.stop()}

@@ -41,7 +41,7 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
     localStorage:{getItem:key=>memory.get(key)||null,setItem:(key,value)=>memory.set(key,value)},SkazAccount:{get userId(){return userId;}},setTimeout, clearTimeout, location: { protocol }, page: 'library', URL, URLSearchParams, AbortSignal,
     queueMicrotask: task => tasks.push(task),getComputedStyle:element=>element===readerNav?{position:readerPosition}:element===readerToolbar?{position:'sticky'}:{paddingTop:'48px'},
     fetch: (url,options) => new Promise((resolve, reject) => requests.push({ url, options, resolve, reject })),
-    document: { addEventListener: (name, fn) => handlers[name] = fn, getElementById: id => focusTargets.get(id)||spellControls[id]||(id==='catalog-filter-panel'?filterPanel:id==='catalog-filter-toggle'?filterToggle:null)|| (id==='catalog-creature-coverage'?typeRegion:id==='catalog-publisher-results'?publisherRegion:id==='dialog'?{open:isOpen,addEventListener:(_,fn)=>closeHandlers.push(fn)}:id==='catalog-reference-loading'?(dialog.includes('catalog-reference-loading')?region:null):id==='catalog-detail-title'?(dialog.includes('catalog-detail-title')?region:null):id==='spell-inventory'?(dialog.includes('spell-inventory')?region:null):id==='bundled-catalog'?(dialog.includes('bundled-catalog')?region:null):region), querySelector: selector => selector==='#dialog .catalog-reader-nav'?readerNav:selector==='#dialog .catalog-reference-navigation'?(toolbarHeight?readerToolbar:null):selector.startsWith('[data-catalog-entry=')?{focus:()=>movement.push(['focus-card',selector])}:null, querySelectorAll:()=>[] },
+    document: { addEventListener: (name, fn) => handlers[name] = fn, getElementById: id => focusTargets.get(id)||spellControls[id]||(id==='catalog-filter-panel'?filterPanel:id==='catalog-filter-toggle'?filterToggle:null)|| (id==='catalog-creature-coverage'?typeRegion:id==='catalog-publisher-results'?publisherRegion:id==='dialog'?{open:isOpen,getAttribute:()=>null,addEventListener:(_,fn)=>closeHandlers.push(fn)}:id==='catalog-reference-loading'?(dialog.includes('catalog-reference-loading')?region:null):id==='catalog-detail-title'?(dialog.includes('catalog-detail-title')?region:null):id==='spell-inventory'?(dialog.includes('spell-inventory')?region:null):id==='bundled-catalog'?(dialog.includes('bundled-catalog')?region:null):region), querySelector: selector => selector==='#dialog .catalog-reader-nav'?readerNav:selector==='#dialog .catalog-reference-navigation'?(toolbarHeight?readerToolbar:null):selector.startsWith('[data-catalog-entry=')?{focus:()=>movement.push(['focus-card',selector])}:null, querySelectorAll:()=>[] },
     FormData: class { constructor(form) { this.form = form; } get(key) { return this.form[key] || ''; } },
     toast:message=>messages.push(message),render:()=>{}, closeModal:()=>{isOpen=false;}, modal: html => {isOpen=true;dialog=html;}, SkazStorage: { canResource:()=>resourceAllowed,resourceConflictInContext:()=>resourceConflict, spellLearningMode:()=>spellLearning,access:()=>catalogAccess===null?null:{catalog:catalogAccess},can:action=>action==='character'?characterAllowed:action!=='catalog'||catalogAllowed,setSpell:async(...args)=>{marks.push(args);return spellResult?.(...args);}, ...(home?{contextKey:()=>snapshotKey.split(':')[0],snapshotKey:()=>snapshotKey,spellbookData:()=>new Promise((resolve,reject)=>requests.push({url:'/api/spellbook',resolve,reject,book:true}))}:{}),addInventory: entry => additions.push(entry), editSpell: (entry,status,_,options)=>{additions.push(entry);edits.push(status);editRoutes.push(options);} },
   });
@@ -62,7 +62,7 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
       '#inventory-picker-status':status,nav:pages};
     focusTargets.set('inventory-picker',{querySelector:selector=>controls[selector],querySelectorAll:()=>[]});
     handlers.click({target:{closest:()=>({id:'inventory-add-item',dataset:{},hasAttribute:()=>false})}});
-    return {field,results,status,pages,next,submit:()=>field.form.onsubmit({preventDefault(){}})};
+    return {field,results,status,pages,next,scroll:controls['#inventory-picker-scroll'],submit:()=>field.form.onsubmit({preventDefault(){}})};
   }
   return { reviewedFeatText:id=>vm.runInContext('SkazCatalog',context).reviewedFeatText(id), inventoryPicker,separateRelated,busyAction,searchStatus,filterPanel,filterToggle,escapeFilter:()=>{context.document.activeElement=filterField;handlers.keydown({target:filterField,key:'Escape',preventDefault(){}});},filterRestored:()=>context.document.activeElement===filterToggle,edits,editRoutes,setCharacterAllowed:value=>characterAllowed=value,factsCalls,publisherRegion,setPage:value=>{context.page=value;},readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id};}, activeId:()=>context.document.activeElement?.id, focusNode:node=>{context.document.activeElement=node;}, focusCard:index=>{context.document.activeElement={dataset:{catalogEntry:String(index)}};}, marks,spellControls,setSpellResult:value=>{spellResult=value;},offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[],options)=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons},options),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,isDialogOpen:()=>isOpen,
     click: (id,dataset={}) => {
@@ -1939,6 +1939,27 @@ test('the Feats tab keeps the feat restriction for a bilingual search and remove
   const spellRequest = h.requests.findLast(request => request.url.includes('kind=spell'));
   assert.ok(spellRequest);
   assert.doesNotMatch(spellRequest.url, /mechanicCategory/);
+});
+
+test('explicit inventory search reveals a clipped match unless the player moved on', async()=>{
+ for(const action of ['submit','scroll','focus','fits','stale']){
+  const h=harness('http:',true);
+  const picker=h.inventoryPicker('Rope');
+  const first={getBoundingClientRect:()=>({top:185,bottom:275})};
+  picker.results.querySelector=s=>s==='[data-pick-entry]'?first:null;
+  picker.scroll.getBoundingClientRect=()=>({top:60,bottom:action==='fits'?320:198});
+  const response={entries:[{kind:'artifact',name:{ru:'Верёвка',en:'Rope'}}],total:1};
+  respond(h.requests[0],response);
+  await settle();
+  assert.equal(picker.scroll.scrollTop,0,'opening the picker keeps filters visible');
+  picker.submit();
+  if(action==='scroll')picker.scroll.scrollTop=25;
+  if(action==='focus')h.focusNode(picker.next);
+  if(action==='stale')picker.submit();
+  respond(h.requests[1],response);
+  await settle();
+  assert.equal(picker.scroll.scrollTop,action==='submit'?121:action==='scroll'?25:0,action);
+ }
 });
 
 test('item picker keeps the search and explains late success or failure after a revision change', async()=>{

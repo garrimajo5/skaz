@@ -414,7 +414,18 @@ const SkazCatalog = (() => {
       if(restoreFocus)field.focus({preventScroll:true});
     }
 
-    async function load(){
+    // Explicit search may need to reveal a match below the filters. Leave
+    // typing, manual scrolling and keyboard navigation in control otherwise.
+    function revealSubmittedResult(){
+      if(scrollRegion.scrollTop>0||![field,scrollRegion].includes(document.activeElement))return;
+      const first=results.querySelector('[data-pick-entry]')||status;
+      const bounds=scrollRegion.getBoundingClientRect();
+      const target=first.getBoundingClientRect();
+      const end=results.querySelector('#inventory-picker-retry')?.getBoundingClientRect().bottom??target.bottom;
+      if(end>bounds.bottom)scrollRegion.scrollTop=Math.max(0,target.top-bounds.top-4);
+    }
+
+    async function load({submitted=false}={}){
       clearTimeout(timer);
       if(!visible())return;
       if(!current()){showPickerNeedsRefresh();return;}
@@ -457,6 +468,7 @@ const SkazCatalog = (() => {
         }
         status.textContent=entries.length?`${offset+1}–${offset+entries.length} из ${total}`:'Предметы не найдены';
         pages.hidden=total<=limit;
+        if(submitted)revealSubmittedResult();
         previous.disabled=offset===0;
         next.disabled=offset+limit>=total;
         if(retry&&focused===retry){
@@ -476,6 +488,7 @@ const SkazCatalog = (() => {
           }
           pages.hidden=true;
           status.textContent='Поиск недоступен.';
+          if(submitted)revealSubmittedResult();
           if(pageFocused)retry.focus();
         }
       }finally{
@@ -507,9 +520,12 @@ const SkazCatalog = (() => {
         scrollRegion.focus({preventScroll:true});
       }
       search();
-      void load();
+      void load({submitted:true});
     };
     const categories=panel.querySelectorAll('[data-pick-group]');
+    for(const button of categories)button.onfocus=()=>{
+      SkazUI.revealInlineControl(button.parentElement,button,{includeOutline:true});
+    };
     for(const button of categories)button.onclick=()=>{
       group=button.dataset.pickGroup;
       for(const choice of categories)choice.setAttribute('aria-pressed',String(choice===button));
