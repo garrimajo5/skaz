@@ -859,3 +859,26 @@ test('campaign Tab waits for layout and yields when focus has already moved',()=
  focus({target:{matches:no}});
  assert.equal(frame,null,'unrelated controls keep native focus behavior');
 });
+
+test('campaign Escape respects composition, handled keys and held Escape without affecting other dialogs',()=>{
+ const start=source.indexOf("$('#dialog').addEventListener('keydown',event=>{",source.indexOf('// Repeated Escape'));
+ const end=source.indexOf("$('#dialog').addEventListener('cancel'",start);
+ let handle,closed=0,campaign=true;
+ vm.runInNewContext(source.slice(start,end),{$:()=>({addEventListener:(_,fn)=>handle=fn}),closeModal:()=>closed++});
+ const press=options=>{
+  let blocked=false;
+  handle({key:'Escape',cancelable:true,currentTarget:{querySelector:s=>s==='.campaign-form'&&campaign},
+   preventDefault:()=>{blocked=true;},...options});
+  return blocked;
+ };
+ for(const options of [{key:'Tab'},{defaultPrevented:true},{isComposing:true},{cancelable:false}]){
+  assert.equal(press(options),false);
+ }
+ assert.equal(press({repeat:true}),true);
+ assert.equal(closed,0);
+ assert.equal(press({}),true);
+ assert.equal(closed,1);
+ campaign=false;
+ assert.equal(press({}),false);
+ assert.equal(closed,1);
+});

@@ -3252,6 +3252,14 @@ $('#dialog').addEventListener('close', event=>{
   restoreHistorySheet();
  }
 });
+// Repeated Escape can produce a non-cancelable native dialog cancel event.
+// Ask about the campaign draft while the key itself is still cancelable.
+$('#dialog').addEventListener('keydown',event=>{
+ if(event.key!=='Escape'||event.defaultPrevented||event.isComposing||!event.cancelable)return;
+ if(!event.currentTarget.querySelector('.campaign-form'))return;
+ event.preventDefault();
+ if(!event.repeat)closeModal();
+});
 $('#dialog').addEventListener('cancel',event=>{
  if(event.defaultPrevented)return;
  if((typeof SkazCampaign!=='undefined'&&!SkazCampaign.allowClose())||modalCancel?.())event.preventDefault();
