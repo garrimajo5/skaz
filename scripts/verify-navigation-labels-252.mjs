@@ -4,7 +4,8 @@ import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 
-if(!process.argv[2])throw Error('Usage: node scripts/verify-navigation-labels-252.mjs PLAYWRIGHT_PACKAGE_JSON');
+const insets=process.argv[3]==='--insets';
+if(!process.argv[2]||process.argv.length>(insets?4:3))throw Error('Usage: node scripts/verify-navigation-labels-252.mjs PLAYWRIGHT_PACKAGE_JSON [--insets]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const origin='http://127.0.0.1:4337';
 const profiles=[[1512,982],[1180,820],[820,1180],[1000,568],[744,1133],[390,844],[320,568],[700,320],[1180,460]];
@@ -142,6 +143,42 @@ async function verifyShortTargets(page,size){
  }
 }
 
+async function verifyInsets(page,size){
+ const session=await page.context().newCDPSession(page);
+ await page.goto(origin+'/#play');
+ const dock=page.locator('.bottomnav');
+ const buttons=dock.locator('button:visible');
+ await page.locator('nav [data-page=play][aria-current=page]:visible').waitFor();
+ await page.evaluate(()=>document.fonts.ready);
+ const check=async(i,left,right,bottom,width)=>{
+  const state=await buttons.nth(i).evaluate(el=>{
+   const b=el.getBoundingClientRect(),nav=el.closest('nav'),area=nav.getBoundingClientRect();
+   return {left:b.left-area.left,right:area.right-b.right,bottom:area.bottom-b.bottom,
+    key:el.dataset.page,focused:el===document.activeElement,
+    hit:el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))};
+  });
+  assert.ok(state.focused&&state.hit&&state.left>=left-1&&state.right>=right-1&&state.bottom>=bottom-1,
+   JSON.stringify({size,width,left,right,bottom,state}));
+ };
+ for(const [width,height] of [[320,568],[390,844],[480,320],[540,760],[568,320],[700,320],[744,1133],[1000,568]]){
+  await page.setViewportSize({width,height});await settle(page);
+  assert.equal(await buttons.count(),8);
+  for(const [left,right,bottom] of [[28,0,20],[0,28,20],[0,0,0]]){
+   const edge=left?0:7;
+   await buttons.nth(edge).focus();await settle(page);
+   await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right,bottom,top:0}});
+   await settle(page);
+   await check(edge,left,right,bottom,width);
+   await buttons.first().focus();
+   for(let i=0;i<8;i++){
+    if(i)await page.keyboard.press('Tab');
+    await settle(page);
+    await check(i,left,right,bottom,width);
+   }
+  }
+ }
+}
+
 async function verify(page,size){
  const buttons=page.locator(rail).locator('button:visible');
  await page.goto(origin+'/#play');
@@ -212,10 +249,19 @@ try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
  const revision=async()=>(await (await fetch(origin+'/api/workspace')).json()).revision;
  const before=await revision();
- for(const size of [14,16,24,0]){
+ for(const size of insets?[0,16,24]:[14,16,24,0]){
   const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
   const browser=await chromium.launch({...engine,ignoreDefaultArgs:['--hide-scrollbars'],args:size?['--blink-settings=minimumFontSize='+size]:[]});
   try{
+   if(insets){
+    const page=await browser.newPage({hasTouch:true});
+    try{
+     await verifyInsets(page,size);
+     assert.equal(await revision(),before);
+     console.log(size,'safe areas OK');
+    }finally{await page.close();}
+    continue;
+   }
    for(const theme of ['polar','coal','atlas']){
     const page=await browser.newPage({hasTouch:true});
     page.setDefaultTimeout(5000);
