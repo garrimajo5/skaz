@@ -2238,7 +2238,7 @@ const characterNoticeControls='.profile-sections a, .hero-toolbar button, .works
 const consumablesFocusSelector='#play-consumables-title, #play-prepare-inventory, [data-play-charges]';
 const bookToolbarControls='.book-toolbar :is(a, button, summary, input, select)';
 const workspaceNoticeControls={
- play:'#play-note:focus, .play-battle-controls button:not([hidden]), .play-combat-bar, .quick-tools[open] .quick-tools-panel, .play-actor-tools button:not([hidden]), .play-actions :is(button,select), :is('+consumablesFocusSelector+'):focus',
+ play:'.play-hero-band .play-effects, #play-note:focus, .play-battle-controls button:not([hidden]), .play-combat-bar, .quick-tools[open] .quick-tools-panel, .play-actor-tools button:not([hidden]), .play-actions :is(button,select), :is('+consumablesFocusSelector+'):focus',
  quests:'.workspace-actions button, #personal-quest-search :is(input,select,button), #personal-quest-results :is(input,button,summary), .demo-map-details :is(input,button,summary)',
  journal:'.workspace-actions button, .events-filter select, #proposal-results :is(button,summary)',
  inventory:'#inventory-page :is(input, select, button, summary, .inventory-group, .inventory-grid [role="status"], .inventory-search + p, #inventory-results > p), .workspace-actions button',
@@ -2536,7 +2536,11 @@ function positionWorkspaceNotice(campaign=false){
   }
   return [rect];
  });
- const left=viewport?.offsetLeft??0,right=left+(viewport?.width??window.innerWidth);
+ // A stable scrollbar gutter can be included in visualViewport.width but cannot receive taps.
+ const root=document.documentElement?.getBoundingClientRect?.();
+ const start=viewport?.offsetLeft??0;
+ const left=Math.max(start,root?.left??0);
+ const right=Math.min(start+(viewport?.width??window.innerWidth),root?.right??Infinity);
  const emptyInventory=topUndo&&page==='inventory'&&$('#inventory-results .inventory-grid [role="status"]');
  const passiveInventory=page==='inventory'&&!message.querySelector('button');
  const withLabels=emptyInventory||passiveInventory
