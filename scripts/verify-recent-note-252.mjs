@@ -29,14 +29,21 @@ try{
     await trigger.press('Enter');
     await draft.waitFor();
     const text='Дорога к башне '+width+' '+key;
+    const line='Вернуться утром';
     await page.keyboard.insertText(text);
+    await page.keyboard.press('Shift+Enter');
+    await page.keyboard.insertText(line);
+    await page.keyboard.press('ArrowLeft');
     await page.setViewportSize({width:height,height:width});
     await frame();
-    assert.equal(await draft.inputValue(),text);
+    const expected=text+'\n'+line;
+    assert.equal(await draft.inputValue(),expected);
+    assert.deepEqual(await draft.evaluate(el=>[el===document.activeElement,el.selectionStart,el.selectionEnd]),
+     [true,expected.length-1,expected.length-1]);
     await page.keyboard.press(key);
     await draft.waitFor({state:'hidden'});
     await ready();
-    if(key==='Enter')await page.locator('[data-play-recent]').getByText(text,{exact:true}).waitFor();
+    if(key==='Enter')await page.locator('[data-play-recent]').getByText(expected,{exact:true}).waitFor();
     await frame();
     await frame();
     if(key==='Enter'){

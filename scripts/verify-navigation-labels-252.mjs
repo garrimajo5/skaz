@@ -11,6 +11,7 @@ const checks=new Map([
  ['--sheet',verifySheetInsets],['--health',verifyHealthInsets],
  ['--wallet',verifyWalletInsets],['--combat',verifyCombatInsets],
  ['--charges',verifyChargeInsets],['--manual',verifyManualInsets],['--stats',verifyStatsInsets],['--items',verifyItemInsets],['--mark',verifyMarkInsets],
+ ['--notes',verifyNoteInsets],
 ]);
 const verifyEdges=checks.get(mode);
 const insets=Boolean(verifyEdges)||mode==='--insets';
@@ -173,6 +174,24 @@ async function verifyHealthInsets(page,session,size){
  await verifyEntryInsets(page,session,size,field,close,apply);
  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
  assert.ok(await trigger.evaluate(el=>document.activeElement===el));
+}
+
+async function verifyNoteInsets(page,session,size){
+ const dialog=page.locator('#dialog'),close=dialog.locator('.dialog-close');
+ const text='Знак на мосту\nВернуться к рассвету';
+ for(const [route,button,field,save] of [
+  ['play','#play-note','#quick-note-body','#quick-note-save'],
+  ['journal','#add-note','#note-body','#save-note'],
+ ]){
+  if(route==='journal')await page.goto(origin+'/#journal');
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  const opener=page.locator(button),body=dialog.locator(field);
+  await opener.press('Enter');
+  await body.fill(text);await settle(page);
+  await verifyEntryInsets(page,session,size,body,close,dialog.locator(save),text);
+  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
+  assert.ok(await opener.evaluate(el=>document.activeElement===el),route);
+ }
 }
 
 async function verifyMarkInsets(page,session,size){
