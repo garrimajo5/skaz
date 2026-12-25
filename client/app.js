@@ -3964,6 +3964,16 @@ window.addEventListener('scroll',rememberHeroFocusView,{passive:true});
 
 if(typeof ResizeObserver!=='undefined'){
  // Safe-area changes can shrink an open panel after the viewport resize event.
+ const dialogContent=$('#dialog-content');
+ if(dialogContent)new ResizeObserver(()=>{
+  const field=document.activeElement;
+  if(field?.id!=='hp-value'||!dialogContent.contains(field)||(window.visualViewport?.scale??1)!==1)return;
+  // Leave a deliberately scrolled-away field alone, but restore a clipped input.
+  const box=field.getBoundingClientRect(),area=dialogContent.getBoundingClientRect();
+  if(box.bottom>area.top&&box.top<area.bottom&&(box.top<area.top||box.bottom>area.bottom)){
+   revealWorkspaceDialogControl({resized:true});
+  }
+ }).observe(dialogContent);
  const sessionPanel = $('#session-menu .session-menu-panel');
  if(sessionPanel)new ResizeObserver(()=>{
   if(sessionPanel.contains(document.activeElement)&&(window.visualViewport?.scale??1)===1){

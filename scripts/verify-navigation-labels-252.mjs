@@ -1,4 +1,5 @@
 import {measure} from './measure-navigation-252.mjs';
+import {resizeVisibleArea} from './summon-viewport-252.mjs';
 import assert from 'node:assert/strict';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {createRequire} from 'node:module';
@@ -7,8 +8,9 @@ import {resolve} from 'node:path';
 const heading=process.argv[3]==='--heading';
 const resources=process.argv[3]==='--resources';
 const sheet=process.argv[3]==='--sheet';
-const insets=sheet||resources||heading||process.argv[3]==='--insets';
-if(!process.argv[2]||process.argv.length>(insets?4:3))throw Error('Usage: node scripts/verify-navigation-labels-252.mjs PLAYWRIGHT_PACKAGE_JSON [--insets|--heading|--resources|--sheet]');
+const health=process.argv[3]==='--health';
+const insets=health||sheet||resources||heading||process.argv[3]==='--insets';
+if(!process.argv[2]||process.argv.length>(insets?4:3))throw Error('Usage: node scripts/verify-navigation-labels-252.mjs PLAYWRIGHT_PACKAGE_JSON [--insets|--heading|--resources|--sheet|--health]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const origin='http://127.0.0.1:4337';
 const profiles=[[1512,982],[1180,820],[820,1180],[1000,568],[744,1133],[390,844],[320,568],[700,320],[1180,460]];
@@ -157,6 +159,44 @@ async function checkResourceEdge(target,size,width,height,insets){
  });
  assert.ok(state.focused&&state.hit&&state.left>=left-1&&state.right>=right-1&&
   state.top>=top-1&&state.bottom>=bottom-1,JSON.stringify({width,height,size,insets,state}));
+}
+
+async function verifyHealthInsets(page,session,size){
+ const dialog=page.locator('#dialog'),field=dialog.locator('#hp-value');
+ const close=dialog.locator('.dialog-close'),apply=dialog.locator('#apply-hp');
+ const trigger=page.locator('#workspace-health');
+ await trigger.press('Enter');await field.fill('6');await settle(page);
+ async function check(control,bounds,focused=true){
+  const state=await control.evaluate(el=>{
+   const b=el.getBoundingClientRect();
+   const hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
+   return {id:el.id||el.className,active:el===document.activeElement,hit:el.contains(hit),
+    left:b.left,right:innerWidth-b.right,top:b.top,bottom:innerHeight-b.bottom,
+    width:innerWidth,height:innerHeight,overflow:el.closest('dialog').scrollWidth-el.closest('dialog').clientWidth};
+  });
+  assert.ok(state.hit&&(!focused||state.active)&&state.overflow<=1&&
+   Object.entries(bounds).every(([edge,n])=>state[edge]>=n-1),JSON.stringify({size,state,bounds}));
+ }
+ for(const [width,height,k] of [[320,568,260],[390,844,320],[568,320,154],[844,390,168],[744,1133,570],[1133,744,330],[820,1180,580],[1180,820,374]]){
+  await page.setViewportSize({width,height});await settle(page);
+  for(const [left,right,top,bottom] of [[0,0,0,0],[44,0,0,20],[0,44,0,20],[0,0,32,28]]){
+   const insets={left,right,top,bottom};
+   await session.send('Emulation.setSafeAreaInsetsOverride',{insets});await settle(page);
+   for(const control of [field,close,apply]){
+    await control.focus();await settle(page);await check(control,insets);
+   }
+   await field.focus();
+   for(const offset of [0,42]){
+    await resizeVisibleArea(page,k,offset,offset?'scroll':'resize');await settle(page);
+    const bounds={left,right,top:Math.max(offset,top),bottom:height-offset-k};
+    await check(field,bounds);await check(close,bounds,false);
+    assert.equal(await field.inputValue(),'6');
+   }
+   await resizeVisibleArea(page,null,null);await settle(page);
+  }
+ }
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
+ assert.ok(await trigger.evaluate(el=>document.activeElement===el));
 }
 
 async function verifySheetInsets(page,session,size){
@@ -470,12 +510,12 @@ try{
    if(insets){
     const page=await browser.newPage({hasTouch:true});
     try{
-     if(heading||resources||sheet){
+     if(health||heading||resources||sheet){
       await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),size===24?'coal':size===16?'atlas':'polar');
       await page.goto(origin+(sheet?'/#hero':'/#play'));
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.evaluate(()=>document.fonts.ready);
-      const verifyEdges=sheet?verifySheetInsets:heading?verifyHeadingInsets:verifyResourceInsets;
+      const verifyEdges=health?verifyHealthInsets:sheet?verifySheetInsets:heading?verifyHeadingInsets:verifyResourceInsets;
       await verifyEdges(page,await page.context().newCDPSession(page),size);
      }else await verifyInsets(page,size);
      assert.equal(await revision(),before);

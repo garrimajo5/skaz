@@ -393,7 +393,7 @@ h1,h2,h3,.character-name,.brand,body[data-theme=polar] h1,body[data-theme=polar]
 .play-mode-switch button{border:0;border-radius:var(--radius-s);min-height:44px;background:transparent;color:var(--text);font-size:14px}
 .play-mode-switch button[aria-pressed=true]{background:var(--accent);color:var(--ink);font-weight:600}
 nav i[hidden]{display:none}
-#dialog:has(.hp-entry input[type="number"]){width:min(480px,calc(100% - 24px));max-width:560px}
+#dialog:has(.hp-entry input[type="number"]){max-width:560px}
 #dialog-content:has(.hp-entry){padding:20px;max-height:inherit}
 .hp-entry #hp-title{font-size:24px;margin:8px 30px 8px 0}.hp-entry .overline{margin-bottom:8px;padding-inline-end:calc(var(--touch) + 8px);overflow-wrap:anywhere}
 .hp-entry .dialog-actions{position:sticky;bottom:-16px;background:var(--panel);padding-block:8px 16px;margin-bottom:-16px}
@@ -463,7 +463,7 @@ nav i[hidden]{display:none}
 
 /* Keep the first dialog action on screen in low landscape. */
 @media (max-height: 320px) and (orientation: landscape) {
- #dialog:has(.hp-entry input[type="number"], .death-actions, #confirm-death) {
+ #dialog:has(.death-actions, #confirm-death) {
   margin: auto;
   width: min(560px, calc(100% - 16px));
   max-height: calc(100dvh - 8px);
@@ -897,35 +897,51 @@ input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{b
 
 /* Keep advancement content inside its dialog, including short landscapes. */
 #dialog[data-class-advancement]:is([data-class-advancement="multiclass"],[data-class-advancement="single"]) { max-width:980px; }
-#dialog[data-class-advancement] {
- max-width:760px;
- --level-left:max(12px, env(safe-area-inset-left, 0px));
- --level-right:max(12px, env(safe-area-inset-right, 0px));
- inset-inline:var(--level-left) var(--level-right);
- width:calc(100% - var(--level-left) - var(--level-right));
+#dialog[data-class-advancement] { max-width:760px; }
+#dialog[aria-labelledby="hp-title"] { --entry-width:480px; }
+@media (max-height:320px) and (orientation:landscape) {
+ #dialog[aria-labelledby="hp-title"] { --entry-width:560px; --entry-gap:8px; }
+}
+#dialog[open]:is([data-class-advancement],[aria-labelledby="hp-title"]) {
+ --entry-left:max(var(--entry-gap, 12px), env(safe-area-inset-left, 0px));
+ --entry-right:max(var(--entry-gap, 12px), env(safe-area-inset-right, 0px));
+ inset-inline:var(--entry-left) var(--entry-right);
+ width:min(var(--entry-width, 100%), calc(100% - var(--entry-left) - var(--entry-right)));
+}
+#dialog[open][aria-labelledby="hp-title"]:not([data-dialog-viewport]) {
+ inset-block:env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
+ max-height:calc(100dvh - max(64px, env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px)));
+}
+@media (max-height:320px) and (orientation:landscape) {
+ #dialog[open][aria-labelledby="hp-title"]:not([data-dialog-viewport]) {
+  margin:auto;
+  border-radius:var(--radius-l);
+  max-height:calc(100dvh - max(8px, env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px)));
+ }
 }
 #dialog[data-class-advancement]:not([data-dialog-viewport]) {
- --level-top:max(12px, env(safe-area-inset-top, 0px));
- --level-bottom:max(12px, env(safe-area-inset-bottom, 0px));
- --level-height:calc(100vh - var(--level-top) - var(--level-bottom));
- inset-block:var(--level-top) var(--level-bottom);
+ --entry-top:max(12px, env(safe-area-inset-top, 0px));
+ --entry-bottom:max(12px, env(safe-area-inset-bottom, 0px));
+ --entry-height:calc(100vh - var(--entry-top) - var(--entry-bottom));
+ inset-block:var(--entry-top) var(--entry-bottom);
  margin:auto;
- max-height:var(--level-height);
+ max-height:var(--entry-height);
 }
 @supports (height:100dvh) {
  #dialog[data-class-advancement]:not([data-dialog-viewport]) {
-  --level-height:calc(100dvh - var(--level-top) - var(--level-bottom));
+  --entry-height:calc(100dvh - var(--entry-top) - var(--entry-bottom));
  }
 }
 /* The keyboard may already have panned the viewport below the cutout. */
-#dialog[open][data-class-advancement][data-dialog-viewport="form"] {
- --level-top:max(calc(var(--dialog-visible-top) + 4px), env(safe-area-inset-top, 0px));
- --level-height:calc(var(--dialog-visible-height) + var(--dialog-visible-top) - var(--level-top) - 4px);
- inset-block-start:var(--level-top);
- max-height:var(--level-height);
+#dialog[open]:is([data-class-advancement],[aria-labelledby="hp-title"])[data-dialog-viewport="form"] {
+ --entry-top:max(calc(var(--dialog-visible-top) + 4px), env(safe-area-inset-top, 0px));
+ --entry-height:calc(var(--dialog-visible-height) + var(--dialog-visible-top) - var(--entry-top) - 4px);
+ inset-block-start:var(--entry-top);
+ max-height:var(--entry-height);
 }
-#dialog[data-class-advancement] > #dialog-content {
- max-height:calc(var(--level-height) - 2px);
+#dialog[data-class-advancement] > #dialog-content,
+#dialog[aria-labelledby="hp-title"][data-dialog-viewport="form"] > #dialog-content {
+ max-height:calc(var(--entry-height) - 2px);
  overscroll-behavior:contain;
 }
 
