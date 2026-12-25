@@ -270,6 +270,82 @@ async function assertLevelVisible(level,section) {
  }),'Level action must stay available at '+section);
 }
 
+async function checkPannedKeyboard(page,field,profile){
+ const level=page.locator('#advance-class');
+ const saved=await field.evaluate(el=>[el.value,el.selectionStart,el.selectionEnd,el.selectionDirection]);
+ const viewport=async(height,offsetTop)=>{
+  await page.evaluate(([height,offsetTop])=>{
+   const v=visualViewport,resize=height!==v.height;
+   for(const [key,value] of Object.entries({height,offsetTop})){
+    if(value==null)delete v[key];
+    else Object.defineProperty(v,key,{configurable:true,value});
+   }
+   v.dispatchEvent(new Event(resize?'resize':'scroll'));
+  },[height,offsetTop]);
+  await frame(page);
+ };
+ const check=async()=>{
+  const state=await field.evaluate(el=>{
+   const r=el.getBoundingClientRect(),s=getComputedStyle(el),v=visualViewport;
+   const top=Math.max(v.offsetTop,document.querySelector('.hero-toolbar').getBoundingClientRect().bottom);
+   const bottom=Math.min(v.offsetTop+v.height,document.querySelector('.bottomnav').getBoundingClientRect().top);
+   return {
+    visible:r.top>=top&&r.bottom<=bottom,
+    wholeLine:el.clientHeight-parseFloat(s.paddingTop)-parseFloat(s.paddingBottom)>=Math.floor(parseFloat(s.lineHeight)),
+    focused:document.activeElement===el,atEnd:el.scrollHeight-el.scrollTop-el.clientHeight<parseFloat(s.lineHeight),
+    cursor:el.selectionStart
+   };
+  });
+  assert.deepEqual(state,{visible:true,wholeLine:true,focused:true,atEnd:true,cursor:(await field.inputValue()).length});
+ };
+ try{
+  await field.press('Control+End');
+  await frame(page);
+  await viewport(215,0);
+  await check();
+  await assertLevelVisible(level,'visual keyboard');
+  await page.screenshot({path:join(out,profile.width+'-keyboard.png'),scale:'css'});
+  for(const offset of [95.5,184,0]){
+   await viewport(215,offset);
+   await check();
+  }
+  // Pan the keyboard while reading the first line with the caret still at the end.
+  await field.evaluate(el=>{el.scrollTop=0;});
+  await frame(page);
+  await viewport(215,184);
+  assert.equal(await field.evaluate(el=>el.scrollTop),0,'Do not jump back to the caret while reading');
+  assert.equal(await field.inputValue(),saved[0]);
+  // Backward selection halfway through a draft with short, unwrapped lines.
+  const text=Array.from({length:31},(_,i)=>'Шаг '+i).join('\n');
+  await field.fill(text);
+  const mid=text.indexOf('Шаг 15');
+  await field.evaluate((el,start)=>{
+   el.setSelectionRange(start,start+3,'backward');
+   el.scrollTop=14*parseFloat(getComputedStyle(el).lineHeight);
+  },mid);
+  await frame(page);
+  for(const offset of [0,184,0]){
+   await viewport(215,offset);
+   const reading=await field.evaluate(el=>{
+    const style=getComputedStyle(el),line=parseFloat(style.lineHeight);
+    const y=parseFloat(style.paddingTop)+15*line-el.scrollTop;
+    return [el.selectionStart,el.selectionEnd,el.selectionDirection,
+     y>=-1&&y+line<=el.clientHeight+1,el===document.activeElement];
+   });
+   assert.deepEqual(reading,[mid,mid+3,'backward',true,true]);
+  }
+  await page.keyboard.insertText('Ход');
+  await frame(page);
+  assert.equal(await field.inputValue(),text.replace('Шаг 15','Ход 15'));
+  await field.fill(saved[0]);
+ }finally{
+  await viewport(null,null);
+  await field.evaluate((el,[,start,end,direction])=>el.setSelectionRange(start,end,direction),saved);
+  await frame(page);
+ }
+ assert.equal(await level.locator('.heading-action-label').isVisible(),true);
+}
+
 async function checkVisualKeyboard(page,field){
  // Simulate a keyboard that shrinks the visual viewport only, not an Android device.
  const before=await field.evaluate(el=>[el.value,el.selectionStart,innerHeight]);
@@ -605,6 +681,7 @@ async function checkCharacterToolbar(page,profile) {
  }));
  assert.deepEqual(editorPosition,{focused:true,belowToolbar:true},'Editor focus must stay below the toolbar');
  if(profile.width<=1180)await checkVisualKeyboard(page,textarea);
+ if(narrowPhone)await checkPannedKeyboard(page,textarea,profile);
  if(profile.width===390){
   const originalSize=page.viewportSize();
   await page.keyboard.press('Control+A');

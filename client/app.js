@@ -2092,6 +2092,11 @@ function syncHeroKeyboardSpace(){
  if(page!=='hero'||!viewport)return;
  const blocks=$('#main .hero-biography');
  if(!blocks)return;
+ // A software keyboard may leave the CSS layout viewport at its full height.
+ if(viewport.scale===1){
+  $('#main .hero-toolbar')?.classList.toggle('short-keyboard',
+   viewport.height<=260&&sheetKeyboardHeight()!=null&&!!blocks.querySelector('textarea'));
+ }
  const comparison=blocks.querySelector('.hero-comparison p');
  if(comparison&&viewport.scale===1){
   const toolbar=$('#main .hero-toolbar');
@@ -2116,6 +2121,7 @@ function heroFocusViewport(){
  const bounds=workspaceVerticalBounds(viewport);
  const inToolbar=toolbar.contains(field);
  return {field,toolbar:inToolbar?toolbar:null,width:viewport?.width??window.innerWidth,height:viewport?.height??window.innerHeight,
+  keyboardTop:field.matches('textarea')&&sheetKeyboardHeight()!=null?viewport.offsetTop:0,
   top:(inToolbar?bounds.top:Math.max(bounds.top,toolbar.getBoundingClientRect().bottom))+4,bottom:bounds.bottom-4};
 }
 function visibleHeroJump(field){
@@ -2126,12 +2132,15 @@ function visibleHeroJump(field){
  const item=button.getBoundingClientRect(),rail=button.parentElement.getBoundingClientRect();
  return item.left>=rail.left-1&&item.right<=rail.right+1?button:null;
 }
+function sameHeroViewport(a,b){
+ return a.width===b.width&&a.height===b.height&&a.keyboardTop===b.keyboardTop;
+}
 function rememberHeroFocusView(){
  const view=heroFocusViewport();
  if(!view){heroFocusView=null;return;}
  const last=heroFocusView;
  // Native scroll anchoring can run before the resize handler.
- if(last?.field===view.field&&(last.width!==view.width||last.height!==view.height))return;
+ if(last?.field===view.field&&!sameHeroViewport(last,view))return;
  const rect=view.field.getBoundingClientRect();
  const field=view.field;
  const nearEnd=field.matches('textarea')&&biographyEndGap(field)!=null;
@@ -2174,7 +2183,7 @@ function restoreHeroFocusAfterResize(){
  requestAnimationFrame(()=>{
   if(heroFocusView!==before)return;
   const view=heroFocusViewport();
-  if(view?.field!==before.field||(view.width===before.width&&view.height===before.height))return;
+  if(view?.field!==before.field||sameHeroViewport(view,before))return;
   heroFocusView=null;
   if(before.visible){
    // Keep the section shortcut in reach unless the reader moved the row away.
@@ -3874,6 +3883,9 @@ function revealWorkspaceAfterResize(){
 window.addEventListener('resize',revealWorkspaceAfterResize);
 window.visualViewport?.addEventListener('resize',revealWorkspaceAfterResize);
 window.visualViewport?.addEventListener('scroll',revealCatalogSearch);
+window.visualViewport?.addEventListener('scroll',()=>{
+ if(heroFocusView?.field.matches('textarea')&&sheetKeyboardHeight()!=null)restoreHeroFocusAfterResize();
+});
 window.visualViewport?.addEventListener('scroll',syncSessionMenuViewport);
 window.addEventListener('scroll',rememberHeroFocusView,{passive:true});
 

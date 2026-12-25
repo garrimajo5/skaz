@@ -694,6 +694,17 @@ body[data-theme="polar"] .play-effects {
 /* Keep the section row usable when the full level label would wrap across several lines. */
 @media (max-width:539px) and (min-height:350px) {
  .hero-toolbar { display:block; padding-block:4px; }
+ .hero-toolbar.short-keyboard { display:flex; gap:4px; padding:1px 4px 1px calc(var(--brand-inset, 8px) + var(--touch) + 6px); }
+ .hero-toolbar.short-keyboard .profile-sections { margin:0; padding:1px 0; }
+ .hero-toolbar.short-keyboard .profile-sections button { padding:1px 2px; letter-spacing:-.025em; }
+ .hero-toolbar.short-keyboard #advance-class {
+  display:grid;
+  place-items:center;
+  inline-size:var(--touch);
+  padding:0;
+ }
+ .hero-toolbar.short-keyboard .heading-action-icon { display:inline-flex; }
+ .hero-toolbar.short-keyboard .heading-action-label { display:none; }
  /* Wrapped labels and native scrollbars still need room for the draft below. */
  .hero-toolbar .profile-sections button,
  .hero-toolbar #advance-class { padding-block:3px; line-height:1.15; }
