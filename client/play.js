@@ -251,7 +251,7 @@ const SkazPlay = (()=>{
    return true;
   };
   modal('<section id="play-summon-dialog" data-fit-dialog-viewport data-close-on-route-change'+(returnToDraft?' data-cancel-on-close':'')+'><h2 id="play-summon-title">'+heading+'</h2>'+actions+
-   (full&&!selected?'':'<form id="play-summon-form" data-numeric-entry>'+(healthOnly?'':'<label>Имя'+suffix+'<input name="name" maxlength="80" required value="'+escape(selected?.name)+'"></label>')+
+   (full&&!selected?'':'<form id="play-summon-form" data-safe-entry>'+(healthOnly?'':'<label>Имя'+suffix+'<input name="name" maxlength="80" required value="'+escape(selected?.name)+'"></label>')+
    '<label>Текущие хиты'+suffix+'<input id="play-summon-hp" name="hp" type="text" inputmode="numeric" pattern="[0-9]{1,4}" maxlength="4" required value="'+(selected?.hp??'')+'"></label>'+
    '<label>Максимум хитов'+suffix+'<input name="maximum" type="text" inputmode="numeric" pattern="0*[1-9][0-9]*" maxlength="4" title="От 1 до 9999" required value="'+(selected?.maxHp??'')+'"></label>'+
    '<div class="dialog-actions"><button type="submit" class="primary">'+(selected?'Сохранить изменения':'Добавить призыв')+'</button>'+
@@ -444,7 +444,7 @@ const SkazPlay = (()=>{
    '<p>Реакция возвращается в начале твоего следующего хода. Счётчик обновляется при смене раунда. При необходимости поправь остаток вручную.</p>'+
    '<div class="catalog-text" role="status"></div></details>':'';
   trigger.focus({preventScroll:true});
-  modal('<form id="play-turn-form" data-numeric-entry data-fit-dialog-viewport data-close-on-route-change><h2 id="play-turn-title">'+labels.editor+'</h2><p id="play-turn-actor">'+escape(actor)+' · ручной счётчик</p>'+reference+
+  modal('<form id="play-turn-form" data-safe-entry data-fit-dialog-viewport data-close-on-route-change><h2 id="play-turn-title">'+labels.editor+'</h2><p id="play-turn-actor">'+escape(actor)+' · ручной счётчик</p>'+reference+
    '<label>Осталось<input name="remaining" aria-describedby="play-turn-actor" type="number" min="0" max="9999" step="1" required value="'+turn.remaining[kind]+'"></label>'+
    '<label>На новый раунд<input name="maximum" aria-describedby="play-turn-actor" type="number" min="0" max="9999" step="1" required value="'+turn.maximum[kind]+'"></label>'+
    '<div class="dialog-actions"><button type="submit" class="primary">Сохранить</button></div></form>',{revealFocusOnResize:true});
@@ -686,7 +686,7 @@ const SkazPlay = (()=>{
    ? '<p class="small">Согласовано с мастером для этого заклинания '+level+' круга.</p>'
    : '<p class="cast-warning">'+shortage+'</p>';
   modal('<h2>'+escape(entry.name.ru)+' · ручное сотворение</h2>'+explanation+
-   '<form id="play-manual-cast-form" data-fit-dialog-viewport data-close-on-route-change><p>Запись появится в истории и личных заметках. Ячейки, концентрация и эффекты остаются как есть.</p>'+
+   '<form id="play-manual-cast-form" data-safe-entry data-fit-dialog-viewport data-close-on-route-change><p>Запись появится в истории и личных заметках. Ячейки, концентрация и эффекты остаются как есть.</p>'+
    '<label for="play-manual-cast-reason">Пояснение (необязательно)</label><textarea id="play-manual-cast-reason" maxlength="500">'+escape(agreed?.reason||'')+'</textarea>'+
    '<label class="manual-cast-agreement"><input id="play-manual-cast-agreed" type="checkbox" '+(agreed?'checked':'')+'> Согласовано с мастером (необязательно)</label>'+
    '<p id="play-manual-cast-error" class="red" role="alert" hidden></p>'+

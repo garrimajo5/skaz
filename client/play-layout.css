@@ -2145,10 +2145,10 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   #dialog[aria-labelledby="play-switch-title"] > #dialog-content { padding: 12px; }
 }
 /* The fixed close control must not cover an input after keyboard scrolling. */
-#dialog[aria-labelledby="play-summon-title"]:not([data-dialog-viewport]) > #dialog-content {
+#dialog:is([aria-labelledby="play-summon-title"],:has(:where(#play-manual-cast-form))):not([data-dialog-viewport]) > #dialog-content {
   padding-inline-end: calc(var(--touch, 44px) + 16px);
 }
-#dialog[aria-labelledby="play-summon-title"]:not([data-dialog-viewport]) > .dialog-close {
+#dialog:is([aria-labelledby="play-summon-title"],:has(:where(#play-manual-cast-form))):not([data-dialog-viewport]) > .dialog-close {
   inset-inline-end: 8px;
   inline-size: var(--touch, 44px);
   block-size: var(--touch, 44px);

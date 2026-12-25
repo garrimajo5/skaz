@@ -770,7 +770,9 @@ test('exhausted casting opens an explicit manual form with no required agreement
  h.get('play-manual-cast-agreed').checked=false;
  const form=h.get('play-manual-cast-form');
  assert.equal(h.get('dialog').revealFocusOnResize,true);
- assert.match(h.html(),/id="play-manual-cast-form" data-fit-dialog-viewport/);
+ const tag=h.html().match(/<form\b[^>]*\sid="play-manual-cast-form"[^>]*>/)?.[0]??'';
+ assert.match(tag,/\sdata-fit-dialog-viewport(?=[\s>])/);
+ assert.match(tag,/\sdata-safe-entry(?=[\s>])/);
  form.onsubmit({preventDefault(){}});
  form.onsubmit({preventDefault(){}});
  assert.equal(h.casts.length,1);
