@@ -1,0 +1,103 @@
+import {createQuickAccessFixture} from './quick-access-fixture.mjs';
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+import assert from 'node:assert/strict';
+if(!process.argv[2])throw Error('Usage: node scripts/verify-campaign-refresh-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type]');
+const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
+const fixture=createQuickAccessFixture({campaignPeople:true});
+const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
+
+try{
+ await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+ const origin='http://127.0.0.1:4337';
+ const read=async()=>await (await fetch(origin+'/api/workspace')).json();
+ const browser=await chromium.launch({
+  ...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),
+  args:process.argv.includes('--large-type')?['--blink-settings=minimumFontSize=24']:[]
+ });
+ try{
+  for(const theme of ['polar','coal','atlas']){
+   const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
+   await context.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+   const page=await context.newPage(),other=await context.newPage();
+   for(const p of [page,other])p.setDefaultTimeout(7500);
+   await page.goto(origin+'/#play');await other.goto(origin+'/#campaign');
+   await other.locator('.campaign-sections').waitFor();
+   assert.equal(await other.locator('body').getAttribute('data-theme'),theme);
+   const before=await read(),number=before.sessionNumber+1;
+   const name='Берег <dragon> и старая мельница '+number;
+   const index=String(number).padStart(2,'0');
+   const check=async(p)=>{
+    await p.locator('.play-session [data-session-index="'+index+'"]').waitFor({state:'attached'});
+    assert.equal(await p.locator('.play-session').textContent(),'Сессия '+index+' · '+name);
+    assert.equal(await p.locator('.play-session dragon').count(),0);
+   };
+   await other.setViewportSize({width:820,height:1180});
+   await other.locator('.campaign-sections button[data-target=people]').tap();
+   await other.getByRole('button',{name:'Добавить персонажа',exact:true}).tap();
+   await other.locator('.campaign-form input[name=name]').fill('Тест');
+   await other.keyboard.press('Shift+ArrowLeft');
+   await page.bringToFront();
+   await page.locator('#session-menu-trigger').tap();
+   await page.locator('#session-settings').tap();
+   await page.locator('#new-session').tap();
+   await page.locator('#session-name').fill(name);
+   await page.locator('#session-date').fill('2026-12-25');
+   // Lose the first response after the server commits, then retry from the menu.
+   let calls=0;
+   await page.route('**/api/sessions',async route=>{
+     if(route.request().method()!=='POST'||calls++)return route.continue();
+     const res=await route.fetch();assert.ok(res.ok()); await route.abort('failed');
+   });
+   await page.locator('#new-session-form button').tap();
+   await page.locator('#sync-status[data-status=pending]').waitFor({state:'attached'});
+   assert.equal((await read()).revision,before.revision+1);
+   await page.locator('#session-menu-trigger').tap();
+   await page.locator('#sync-retry').tap();
+   await check(page);
+   const after=await read();
+   assert.equal(after.sessionNumber,number);assert.equal(after.revision,before.revision+1);
+   assert.equal(after.state.hp,before.state.hp);assert.deepEqual(after.state.slots,before.state.slots);
+   await page.reload();await check(page);
+   await page.setViewportSize({width:1512,height:982});await settle(page);
+   assert.equal(await page.locator('#workspace-session-name').textContent(),name);
+
+   await other.bringToFront();
+   await other.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+   await other.locator('#sync-status[data-status=stale]').waitFor({state:'attached'});
+   const field=other.locator('.campaign-form input[name=name]');
+   assert.equal(await field.inputValue(),'Тест');
+   assert.equal(calls,2);
+   await other.setViewportSize({width:1180,height:820});await settle(other);
+   assert.deepEqual(await field.evaluate(el=>[el===document.activeElement,el.selectionStart,el.selectionEnd]),[true,3,4]);
+   let warning;
+   other.once('dialog',d=>{warning=d.message();return d.dismiss();});await other.keyboard.press('Escape');await settle(other);
+   assert.equal(await field.inputValue(),'Тест');
+   assert.match(warning,/скопировать текст/);
+   other.once('dialog',d=>d.accept());
+   await other.keyboard.press('Escape');await settle(other);
+   await other.locator('dialog[open]').waitFor({state:'hidden'});
+   const savedDraft=()=>other.evaluate(()=>Object.values(localStorage).some(v=>v.includes('Тест')&&v.includes('entity-form')));
+   assert.ok(await savedDraft());
+   await other.locator('#session-menu-trigger').tap();
+   if(await other.locator('#sync-check').isVisible())await other.locator('#sync-check').tap();
+   await other.locator('#sync-status[data-status=stale]').waitFor({state:'attached'});
+   if(!await other.locator('#sync-refresh').isVisible())await other.locator('#session-menu-trigger').tap();
+   await other.locator('#sync-refresh').tap();
+   await check(other);
+   await other.locator('.campaign-sections [data-target=people][aria-current=page]').waitFor();
+   assert.equal((await read()).revision,after.revision);
+   for(const [width,height,symbol] of [[1180,820,'campaign'],[1512,982,'people'],[390,844,'campaign']]){
+    await other.setViewportSize({width,height});await settle(other);
+    const current=other.locator('.sidebar nav:visible,.bottomnav:visible').locator('[aria-current=page]:visible');
+    assert.equal(await current.count(),1);
+    assert.equal(await current.locator('[data-ui-icon='+symbol+']').count(),1);
+   }
+   await other.getByRole('button',{name:'Добавить персонажа',exact:true}).tap();
+   assert.ok(await savedDraft());
+   assert.equal(await field.inputValue(),'');
+   console.log(browser.version(),theme,'session',number,'OK');
+   await context.close();
+  }
+ }finally{await browser.close();}
+}finally{await fixture.stop();}
