@@ -759,6 +759,21 @@ async function checkResourceLabels([width,height,theme],{groupsExpected=3,button
   }
   const buttons=await list.locator('.resource-group button').all();
   assert.equal(buttons.length,buttonsExpected);
+  if(groupsExpected===6){
+   await list.evaluate(el=>{el.scrollLeft=0;});
+   await frame(page);
+   const names=await groups.locator('.tracker-name').filter({hasText:/^Ячейки [234] круга$/}).evaluateAll(nodes=>nodes.map(n=>{
+    const text=document.createRange();
+    text.selectNodeContents(n);
+    const {left,right}=text.getBoundingClientRect();
+    return {left,right,lines:text.getClientRects().length};
+   }));
+   assert.equal(names.length,3);
+   for(const [i,name] of names.entries()){
+    assert.equal(name.lines,1,'unexpected wrap at '+width);
+    if(i)assert.ok(name.left-names[i-1].right>=(mode==='--labels-large'?10:5),'slot label gap at '+width);
+   }
+  }
   await buttons[0].focus();
   for(const back of [false,true]){
    const order=back?[...buttons].reverse():buttons;
@@ -808,7 +823,9 @@ async function suite(){
    {id:'qa-slot-four',name:'Ячейки 4 круга',current:1,max:2},
    ...counters
   ]);
-  await checkResourceLabels([744,1133,'atlas'],{groupsExpected:6,buttonsExpected:24});
+  for(const size of [[390,844,'polar'],[540,760,'coal'],[744,1133,'atlas']]){
+   await checkResourceLabels(size,{groupsExpected:6,buttonsExpected:24});
+  }
   return;
  }
  if(shortcutMode){
