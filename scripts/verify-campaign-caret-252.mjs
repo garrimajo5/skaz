@@ -2,7 +2,7 @@ import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
-if(!process.argv[2])throw Error('Usage: node scripts/verify-campaign-caret-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type] [--escape]');
+if(!process.argv[2])throw Error('Usage: node scripts/verify-campaign-caret-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type] [--escape|--retry|--offline-retry|--conflict]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const fixture=createQuickAccessFixture({campaignPeople:true});
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
@@ -70,6 +70,151 @@ async function delayedHint(page,theme){
  page.once('dialog',dialog=>dialog.accept());
  await page.keyboard.press('Escape');
  await page.locator('#dialog').waitFor({state:'hidden'});
+}
+
+async function focusedInDialog(control,label){
+ const position=await control.evaluate(el=>{
+  const box=el.getBoundingClientRect(),bounds=el.closest('#dialog-content').getBoundingClientRect();
+  const v=visualViewport;
+  return {focused:el===document.activeElement,top:box.top-Math.max(v.offsetTop,bounds.top),
+   bottom:Math.min(bounds.bottom,v.offsetTop+v.height)-box.bottom};
+ });
+ assert.ok(position.focused&&position.top>=-1&&position.bottom>=-1,label+' '+JSON.stringify(position));
+}
+
+async function retryCard(page,theme,origin){
+ const revision=async()=>(await (await fetch(origin+'/api/workspace')).json()).revision;
+ const offline=process.argv.includes('--offline-retry');
+ const before=await revision();
+ await page.goto(origin+'/#campaign');
+ await page.locator('.campaign-sections button[data-target=people]').tap();
+ assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
+ await page.getByRole('button',{name:'Добавить персонажа',exact:true}).tap();
+ const name='Летописец '+theme;
+ const text='У ворот.\n'.repeat(12)+'Читает карту';
+ const field=page.locator('.campaign-form [name=description]');
+ await page.locator('.campaign-form [name=name]').fill(name);
+ await field.fill(text);
+ const commands=[];
+ let firstStatus;
+ await page.route('**/api/campaign-people',async route=>{
+  commands.push(route.request().postDataJSON());
+  if(commands.length!==1)return route.continue();
+  if(offline)return route.abort('internetdisconnected');
+  const response=await route.fetch();
+  firstStatus=response.status();
+  await response.dispose();
+  await route.abort('connectionreset');
+ });
+ const submit=page.locator('#campaign-editor-submit');
+ await submit.press('Enter');
+ await page.getByRole('button',{name:'Повторить тот же запрос',exact:true}).waitFor();
+ if(offline){
+  assert.equal(await revision(),before);
+  page.once('dialog',d=>d.accept());
+  await page.keyboard.press('Escape');
+  await page.locator('#dialog').waitFor({state:'hidden'});
+  await page.reload();
+  await page.getByRole('button',{name:'Открыть запрос карточки',exact:true}).tap();
+  await submit.waitFor();
+  assert.equal(await field.inputValue(),text);
+  for(let i=0;i<8&&!await submit.evaluate(el=>el===document.activeElement);i++){
+   await page.keyboard.press('Tab');
+   await settle(page);
+   assert.ok(await page.locator('#dialog').evaluate(el=>el.contains(document.activeElement)));
+  }
+  assert.ok(await submit.evaluate(el=>el===document.activeElement));
+ }else{
+  assert.equal(firstStatus,200);
+  assert.equal(await revision(),before+1);
+ }
+ for(const [width,height] of [[320,568],[820,1180],[1180,820],[390,844]]){
+  await page.setViewportSize({width,height});
+  await settle(page);
+  await keyboard(page,0);
+  assert.equal(await field.inputValue(),text);
+  assert.ok(await field.isDisabled());
+  await focusedInDialog(submit,theme+' retry '+width);
+  await keyboard(page,null);
+ }
+ await page.keyboard.press('Enter');
+ await page.getByRole('button',{name:'Изменить карточку',exact:true}).waitFor();
+ assert.equal(commands.length,2);
+ assert.deepEqual(commands[0],commands[1]);
+ assert.equal(await revision(),before+1);
+ await page.getByRole('button',{name:'К списку персонажей',exact:true}).tap();
+ const card=page.getByRole('button',{name:'Открыть карточку '+name,exact:true});
+ await card.waitFor();
+ assert.equal(await card.count(),1);
+ await card.tap();
+ await page.getByRole('button',{name:'Изменить карточку',exact:true}).tap();
+ assert.equal(await field.inputValue(),text);
+ console.log(theme,offline?'offline':'lost 200','exact retry, one revision and one card');
+}
+
+async function conflictCard(page,theme,origin){
+ const revision=async()=>(await (await fetch(origin+'/api/workspace')).json()).revision;
+ const before=await revision();
+ const name='Страж '+theme;
+ const people=p=>p.locator('.campaign-sections button[data-target=people]');
+ const save=p=>p.locator('#campaign-editor-submit');
+ const text=p=>p.locator('.campaign-form [name=description]');
+ const edit=p=>p.getByRole('button',{name:'Изменить карточку',exact:true});
+ await page.goto(origin+'/#campaign');
+ await people(page).tap();
+ assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
+ await page.getByRole('button',{name:'Добавить персонажа',exact:true}).tap();
+ await page.locator('.campaign-form [name=name]').fill(name);
+ await save(page).tap();
+ await edit(page).tap();
+ const draft='Текст из первой вкладки';
+ const updated='Другая запись';
+ await text(page).fill(draft);
+ const other=await page.context().browser().newPage();
+ try{
+  other.setDefaultTimeout(7500);
+  await other.goto(origin+'/#campaign');
+  await people(other).click();
+  await other.getByRole('button',{name:'Открыть карточку '+name,exact:true}).click();
+  await edit(other).click();
+  await text(other).fill(updated);
+  await save(other).click();
+  await other.locator('#dialog').waitFor({state:'hidden',timeout:7500});
+ }finally{await other.close();}
+ await page.bringToFront();
+ assert.equal(await revision(),before+2);
+ await page.setViewportSize({width:320,height:568});
+ const reply=page.waitForResponse('**/api/campaign-people');
+ await save(page).press('Enter');
+ assert.equal((await reply).status(),409);
+ const compare=page.locator('#campaign-reconcile');
+ await compare.waitFor();
+ await settle(page);
+ assert.equal(await text(page).inputValue(),draft);
+ assert.ok(await save(page).isDisabled());
+ await focusedInDialog(compare,theme+' compare');
+ await page.keyboard.press('Enter');
+ const title=page.locator('#campaign-compare-title');
+ await title.waitFor();
+ await settle(page);
+ assert.equal(await text(page).inputValue(),draft);
+ assert.ok((await page.locator('#campaign-compare').textContent()).includes(updated));
+ assert.equal(await revision(),before+2);
+ for(const [width,height] of [[320,568],[568,320],[820,1180],[1180,820],[390,844]]){
+  await page.setViewportSize({width,height});await settle(page);
+  await keyboard(page,0);
+  await focusedInDialog(title,theme+' server snapshot '+width);
+  await keyboard(page,null);
+ }
+ await page.keyboard.press('Tab');
+ await settle(page);
+ await focusedInDialog(save(page),theme+' save');
+ await page.keyboard.press('Enter');
+ await page.locator('#dialog').waitFor({state:'hidden'});
+ await edit(page).tap();
+ assert.equal(await text(page).inputValue(),draft);
+ assert.equal(await revision(),before+3);
+ console.log(theme,'conflict, comparison and explicit save OK');
 }
 
 async function repeatEscape(page,theme){
@@ -149,6 +294,16 @@ try{
    await context.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
    const page=await context.newPage();
    page.setDefaultTimeout(7500);
+   if(process.argv.includes('--conflict')){
+    await conflictCard(page,theme,origin);
+    await context.close();
+    continue;
+   }
+   if(process.argv.includes('--retry')||process.argv.includes('--offline-retry')){
+    await retryCard(page,theme,origin);
+    await context.close();
+    continue;
+   }
    if(process.argv.includes('--escape')){
     await repeatEscape(page,theme);
     await context.close();
