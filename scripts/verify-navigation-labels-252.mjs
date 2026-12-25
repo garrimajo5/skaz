@@ -118,6 +118,29 @@ async function verifyPhoneDock(page){
  }
 }
 
+// Intermediate font sizes can trigger short labels before text alone fills
+// a 44px target. Check both ends of the dock after each selection.
+async function verifyShortTargets(page,size){
+ await page.goto(origin+'/#play');
+ const dock=page.locator('.bottomnav');
+ await page.locator('nav [data-page=play][aria-current=page]:visible').waitFor();
+ await page.evaluate(()=>document.fonts.ready);
+ for(const width of [540,480,481,490,541,480]){
+  await page.setViewportSize({width,height:760});await settle(page);
+  for(const key of ['library','spells','hero','play']){
+   const context=JSON.stringify({width,size,key});
+   const box=await dock.locator('[data-page='+key+']').boundingBox();
+   await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+   await settle(page);
+   const rows=await dock.locator('button:visible').evaluateAll(measure);
+   assert.equal(rows.length,8,context);
+   assert.deepEqual(rows.filter(r=>r.selected).map(r=>r.key),[key],context);
+   assert.ok(rows.every(r=>r.visible&&r.inside&&r.centered&&r.rect[0]>=44&&r.rect[1]>=44),context);
+   assert.ok(rows.slice(1).every((r,i)=>r.labelLeft-rows[i].labelRight>=2),context);
+  }
+ }
+}
+
 async function verify(page,size){
  const buttons=page.locator(rail).locator('button:visible');
  await page.goto(origin+'/#play');
@@ -188,15 +211,21 @@ try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
  const revision=async()=>(await (await fetch(origin+'/api/workspace')).json()).revision;
  const before=await revision();
- for(const size of [24,0]){
+ for(const size of [14,16,24,0]){
   const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
-  const browser=await chromium.launch({...engine,ignoreDefaultArgs:['--hide-scrollbars'],args:size?['--blink-settings=minimumFontSize=24']:[]});
+  const browser=await chromium.launch({...engine,ignoreDefaultArgs:['--hide-scrollbars'],args:size?['--blink-settings=minimumFontSize='+size]:[]});
   try{
    for(const theme of ['polar','coal','atlas']){
     const page=await browser.newPage({hasTouch:true});
     page.setDefaultTimeout(5000);
     try{
      await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+     if(size===14||size===16){
+      await verifyShortTargets(page,size);
+      assert.equal(await revision(),before);
+      console.log(theme,size,'short targets OK');
+      continue;
+     }
      const result=await verify(page,size);
      assert.deepEqual(result,{selections:75,rotations:88,peopleFocus:36});
      console.log(theme,size,result);

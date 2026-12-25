@@ -2433,7 +2433,6 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
     margin-block-start: calc(var(--touch, 44px) + 16px);
   }
   .bottomnav {
-    padding-inline: max(2px, env(safe-area-inset-left, 0px)) max(2px, env(safe-area-inset-right, 0px));
     background: var(--workspace-sidebar-bg, var(--panel));
   }
   .bottomnav button {
@@ -2455,11 +2454,9 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   .bottomnav button > span:not([data-ui-icon]) { grid-row: 2; grid-column: 1; line-height: 1.2; white-space: nowrap; }
 }
 
+/* Keep eight touch targets without reducing labels or ignoring safe areas. */
 @media (max-width: 389px) {
-  /* Keep eight touch targets without reducing labels or ignoring safe areas. */
-  body[data-page="play"] .bottomnav, .bottomnav {
-    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
-  }
+  .bottomnav { --dock-inset: 0px; }
   .bottomnav button {
     padding-inline: clamp(1px, 0.6ch - 4.5px, 8px);
   }
