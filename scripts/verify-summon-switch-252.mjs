@@ -1,5 +1,6 @@
 import {randomUUID} from 'node:crypto';
 import assert from 'node:assert/strict';
+import {holdEnter} from './hold-enter-252.mjs';
 import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
@@ -158,6 +159,15 @@ async function check([width,height,theme]){
   const second=await add(12);
   assert.ok(first&&second&&first!==second);
   await edits(4,5);
+  const checkChoice=async (button,id,count)=>{
+   await holdEnter(page,button,async()=>{
+    assert.equal(await current(),id,'one change of participant');
+    assert.equal(await actions(),count);
+    assert.equal(await l('#dialog[open]').count(),0,'selection stays closed');
+   });
+  };
+  await checkChoice(l('#play-actor-prev'),first,'0');
+  await checkChoice(next,second,'4');
   await next.scrollIntoViewIfNeeded();await frame(page);
   const r=await next.boundingBox();
   const x=r.x+r.width/2,y=r.y+r.height/2;
@@ -194,8 +204,7 @@ async function check([width,height,theme]){
   assert.match(await list.nth(2).innerText(),/№2 · «Страж» · хиты 12\/12/);
   assert.equal(await list.nth(2).getAttribute('aria-pressed'),'true');
   await page.screenshot({path:out+'/list-final-'+width+'.png'});
-  await list.nth(1).tap();await frame(page);
-  assert.equal(await current(),first);
+  await checkChoice(list.nth(1),first,'0');
   await click('#workspace-health');
   const hp=l('#play-summon-hp');
   await hp.focus();await hp.selectText();
@@ -231,6 +240,16 @@ async function check([width,height,theme]){
    await manager.tap();
    const name=form.locator('[name=name]'),hits=form.locator('[name=hp]');
    await name.fill('Черновик');await hits.fill('7');
+   await holdEnter(page,list.nth(2),async()=>{
+    assert.ok(await l('#play-switch-confirmation').isVisible());
+    assert.equal(await current(),first);
+   });
+   await holdEnter(page,l('#play-switch-back'),async()=>{
+    assert.ok(await form.isVisible(),'returning to draft must not submit');
+    assert.equal(await name.inputValue(),'Черновик');
+    assert.equal(await hits.inputValue(),'7');
+    assert.ok(await name.evaluate(el=>document.activeElement===el));
+   });
    for(const trigger of ['#play-summon-new','#play-remove-summon']){
     await click(trigger);await click('#dialog .dialog-close');
     assert.equal(await name.inputValue(),'Черновик');
@@ -244,7 +263,11 @@ async function check([width,height,theme]){
   }
   // Use the keyboard here so the theme audit checks the visible focus ring.
   await page.addScriptTag({content:themeAudit});
-  await l('#play-remove-active-summon').press('Enter');await frame(page);
+  await holdEnter(page,l('#play-remove-active-summon'),async()=>{
+   assert.equal(await page.evaluate(()=>document.activeElement.id),'play-cancel-remove-summon');
+   assert.equal(await current(),first);
+  });
+  await frame(page);
   await checkRemovalContrast(page,theme,'play-cancel-remove-summon');
   assert.match(await l('#play-remove-summon-confirmation').innerText(),/№1 · «Страж» · хиты 0\/12/);
   assert.ok(await l('#play-cancel-remove-summon').evaluate(hit),'cancel visible on open');
