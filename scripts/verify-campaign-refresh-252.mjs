@@ -2,7 +2,7 @@ import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
-if(!process.argv[2])throw Error('Usage: node scripts/verify-campaign-refresh-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type]');
+if(!process.argv[2])throw Error('Usage: node scripts/verify-campaign-refresh-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type] [--reconnect]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const fixture=createQuickAccessFixture({campaignPeople:true});
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
@@ -83,14 +83,26 @@ try{
    if(await other.locator('#sync-check').isVisible())await other.locator('#sync-check').tap();
    await other.locator('#sync-status[data-status=stale]').waitFor({state:'attached'});
    if(!await other.locator('#sync-refresh').isVisible())await other.locator('#session-menu-trigger').tap();
+   const reconnect=process.argv.includes('--reconnect');
+   if(reconnect)await other.route('**/api/workspace',route=>route.abort('failed'),{times:1});
    await other.locator('#sync-refresh').tap();
+   if(reconnect){
+    await other.locator('#sync-retry').waitFor();
+    assert.equal(await other.locator('#session-menu').getAttribute('open'),'');
+    await other.locator('#sync-retry').tap();
+   }
    await check(other);
+   assert.equal(await other.locator('#session-menu').getAttribute('open'),null);
    await other.locator('.campaign-sections [data-target=people][aria-current=page]').waitFor();
    assert.equal((await read()).revision,after.revision);
-   for(const [width,height,symbol] of [[1180,820,'campaign'],[1512,982,'people'],[390,844,'campaign']]){
+   for(const [width,height,symbol] of [[1180,820,'campaign'],[1512,982,'people'],[320,568,'campaign'],[568,320,'campaign'],[390,844,'campaign']]){
     await other.setViewportSize({width,height});await settle(other);
     const current=other.locator('.sidebar nav:visible,.bottomnav:visible').locator('[aria-current=page]:visible');
     assert.equal(await current.count(),1);
+    assert.ok(await current.evaluate(el=>{
+     const r=el.getBoundingClientRect();
+     return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    }),theme+' '+width+'×'+height);
     assert.equal(await current.locator('[data-ui-icon='+symbol+']').count(),1);
    }
    await other.getByRole('button',{name:'Добавить персонажа',exact:true}).tap();

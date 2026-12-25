@@ -474,6 +474,41 @@ test('returning to an old tab warns without replacing state or an open form, the
  h.get('dialog').open=false;await h.click('sync-refresh');assert.equal(calls,3);assert.equal(h.api.editable(),true);assert.equal(h.state().hp,12);assert.match(h.api.contextKey(),/other/);
 });
 
+test('explicit refresh closes the menu only on success without a later interaction',async()=>{
+ for(const mode of ['success','failed','reopen','keyboard','touch']){
+  let done,calls=0;
+  const h=harness(memory(),memory(),async()=>{
+   if(++calls<3)return response(payload(calls-1));
+   return new Promise(resolve=>{done=resolve;});
+  });
+  const menu=h.get('session-menu'),listeners=new Map();
+  menu.addEventListener=(type,handler)=>listeners.set(type,handler);
+  menu.removeEventListener=(type,handler)=>{if(listeners.get(type)===handler)listeners.delete(type);};
+  await h.api.boot();
+  h.visible('visible');await tick();
+  menu.open=true;
+  const refresh=h.click('sync-refresh');await tick();
+  assert.ok(menu.open);
+  if(mode==='reopen')listeners.get('toggle')();
+  if(mode==='keyboard')listeners.get('keydown')();
+  if(mode==='touch')listeners.get('pointerdown')();
+  done(mode==='failed'?{ok:false,status:503,json:async()=>({})}:response(payload(1)));
+  await refresh;
+  assert.equal(menu.open,mode!=='success',mode);
+  if(mode==='failed'){
+   h.get('dialog').open=true;
+   await h.click('sync-retry');
+   assert.equal(calls,3);
+   h.get('dialog').open=false;
+   const retry=h.click('sync-retry');await tick();
+   assert.equal(calls,4);
+   done(response(payload(1)));await retry;
+   assert.equal(menu.open,false);
+  }
+  assert.equal(listeners.size,0);
+ }
+});
+
 test('remote checks ignore late snapshots after a successful write and coalesce concurrent checks',async()=>{
  let resolveCheck,calls=0;
  const h=harness(memory(),memory(),async(url,options)=>{
