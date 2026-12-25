@@ -719,6 +719,8 @@ nav i[hidden]{display:none}
 }
 #spellbook-form .catalog-write-controls { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
 #spellbook-form [data-catalog-save] { justify-self: start; }
+/* Keep the select arrow clear of the fixed close button after a rotation. */
+#spellbook-form .catalog-write-controls { padding-inline-end: clamp(0px, 100% - 360px, var(--touch)); }
 
 /* A software keyboard reduces the visible area without resizing the page. */
 #dialog[open][data-dialog-viewport] {
