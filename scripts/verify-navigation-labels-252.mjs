@@ -4,8 +4,9 @@ import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 
-const insets=process.argv[3]==='--insets';
-if(!process.argv[2]||process.argv.length>(insets?4:3))throw Error('Usage: node scripts/verify-navigation-labels-252.mjs PLAYWRIGHT_PACKAGE_JSON [--insets]');
+const heading=process.argv[3]==='--heading';
+const insets=heading||process.argv[3]==='--insets';
+if(!process.argv[2]||process.argv.length>(insets?4:3))throw Error('Usage: node scripts/verify-navigation-labels-252.mjs PLAYWRIGHT_PACKAGE_JSON [--insets|--heading]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const origin='http://127.0.0.1:4337';
 const profiles=[[1512,982],[1180,820],[820,1180],[1000,568],[744,1133],[390,844],[320,568],[700,320],[1180,460]];
@@ -139,6 +140,52 @@ async function verifyShortTargets(page,size){
    assert.deepEqual(rows.filter(r=>r.selected).map(r=>r.key),[key],context);
    assert.ok(rows.every(r=>r.visible&&r.inside&&r.centered&&r.rect[0]>=44&&r.rect[1]>=44),context);
    assert.ok(rows.slice(1).every((r,i)=>r.labelLeft-rows[i].labelRight>=2),context);
+  }
+ }
+}
+
+async function verifyHeadingInsets(page,session,size){
+ const measure=async(route,width,height,insets)=>{
+  const action={play:'#play-battle-toggle',campaign:'.workspace-return-action'}[route];
+  await page.locator(action??'.play-heading h1').waitFor();
+  // Let the route restore its own focus before measuring the top of the page.
+  await settle(page);
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));await settle(page);
+  const boxes=await page.evaluate(action=>[action,'.play-heading h1','#workspace-hero-link','#workspace-health','#workspace-wallet'].filter(Boolean).map(selector=>{
+   const el=document.querySelector(selector),b=el.getBoundingClientRect();
+   return {selector,left:b.left,right:innerWidth-b.right,top:b.top,width:b.width,height:b.height,
+    hit:el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))};
+  }),action);
+  if(route==='play'&&insets.top){
+   await page.keyboard.press('Tab');
+   const ring=await page.locator(action).evaluate(el=>{
+    el.focus({preventScroll:true});
+    const css=getComputedStyle(el);
+    return el.getBoundingClientRect().top-parseFloat(css.outlineWidth)-parseFloat(css.outlineOffset);
+   });
+   assert.ok(ring>=insets.top-1,JSON.stringify({width,height,size,ring}));
+  }
+  for(const box of boxes){
+   assert.ok(box.width>0&&box.height>0&&box.left>=insets.left-1&&box.right>=insets.right-1&&
+    box.top>=insets.top-1&&(box.selector!==action||box.hit),JSON.stringify({route,width,height,insets,size,box}));
+  }
+ };
+ for(const [width,height] of [[320,568],[390,844],[568,320],[700,320],[744,1133],[1000,568],[1000,600],[1133,744],[1180,820],[1512,982]]){
+  await page.setViewportSize({width,height});
+  for(const [left,right,top] of [[0,0,0],[0,0,32],[44,0,0],[0,44,0]]){
+   const insets={left,right,top,bottom:0};
+   await session.send('Emulation.setSafeAreaInsetsOverride',{insets});
+   await measure('play',width,height,insets);
+   await page.locator('#workspace-hero-link').tap();
+   await page.locator('body[data-page=hero]').waitFor();
+   await measure('hero',width,height,insets);
+   await page.locator('nav [data-page=play]:visible').tap();
+   await page.locator('body[data-page=play]').waitFor();
+   await page.locator('nav [data-page=campaign]:visible').tap();
+   await page.locator('body[data-page=campaign]').waitFor();
+   await measure('campaign',width,height,insets);
+   await page.locator('.workspace-return-action').tap();
+   await page.locator('body[data-page=play]').waitFor();
   }
  }
 }
@@ -329,7 +376,13 @@ try{
    if(insets){
     const page=await browser.newPage({hasTouch:true});
     try{
-     await verifyInsets(page,size);
+     if(heading){
+      await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),size===24?'coal':size===16?'atlas':'polar');
+      await page.goto(origin+'/#play');
+      await page.locator('#sync-status[data-state=ready]').waitFor();
+      await page.evaluate(()=>document.fonts.ready);
+      await verifyHeadingInsets(page,await page.context().newCDPSession(page),size);
+     }else await verifyInsets(page,size);
      assert.equal(await revision(),before);
      console.log(size,'safe areas OK');
     }finally{await page.close();}
