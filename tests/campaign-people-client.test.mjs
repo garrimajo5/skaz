@@ -629,3 +629,36 @@ test('closing a campaign form lets the player cancel and copy text before refres
  assert.equal(saved,1);
  assert.equal(sandbox.editor,null);
 });
+
+test('a late duplicate preserves editor position and ignores stale names and other dialogs',async()=>{
+ const code=source.slice(source.indexOf('  async function suggestDuplicate('),source.indexOf('  function activeEditor('));
+ const name={value:'Гонец'},content={scrollTop:300};
+ const hint={hidden:true,closest:()=>content};
+ const field={getBoundingClientRect:()=>({top:370+(hint.hidden?0:172)-content.scrollTop})};
+ const document={activeElement:field};
+ const meta={form:{elements:{name},contains:node=>node===field||node===name}};
+ let editor=meta;
+ const scope=vm.createContext({document,window:{visualViewport:{scale:1}},
+  activeEditor:value=>value===editor,el:()=>hint,api:()=>({list:async()=>({people:[{name:'гонец'}]})})});
+ vm.runInContext(code,scope);
+ const suggest=()=>scope.suggestDuplicate(meta);
+ const changed=suggest();
+ name.value='Кузнец';await changed;
+ assert.equal(hint.hidden,true);
+ name.value='Гонец';
+ const closed=suggest();
+ editor=null;await closed;
+ assert.equal(hint.hidden,true);
+ editor=meta;
+ await suggest();
+ assert.equal(hint.hidden,false);
+ assert.equal(field.getBoundingClientRect().top,70);
+ assert.equal(content.scrollTop,472);
+ for(const target of [name,{},field]){
+  document.activeElement=target;
+  if(target===field)scope.window.visualViewport.scale=2;
+  await suggest();
+  assert.equal(content.scrollTop,472);
+  assert.equal(hint.hidden,false);
+ }
+});
