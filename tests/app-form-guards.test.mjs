@@ -1851,11 +1851,11 @@ test('the shared workspace keeps the session number in headings and uses the sav
  h.run("state.profile.name='Мирен';SkazStorage.currentSession=()=>({name:'',number:1});SkazStorage.sessionTitle=()=> 'Сессия 1';render();");
  assert.equal(h.get('#workspace-session-name').textContent,'Сессия 01');
  assert.equal(h.get('#workspace-session-name').title,'Сессия 01');
- assert.match(h.get('#main').innerHTML,/<p class="play-session">Сессия 01<\/p>/);
+ assert.match(h.get('#main').innerHTML,/<p class="play-session"><span>Сессия 01<\/span><span aria-hidden="true" data-session-index="01"><\/span><\/p>/);
  h.run("SkazStorage.currentSession=()=>({name:'<Башня>',number:2});SkazStorage.sessionTitle=()=> '<Башня>';SkazStorage.sessionDate=()=> '2026-11-24';render();");
  assert.equal(h.get('#workspace-session-name').textContent,'<Башня>');
  assert.equal(h.get('#workspace-session-name').title,'<Башня>');
- assert.match(h.get('#main').innerHTML,/<p class="play-session">Сессия 02 · &lt;Башня&gt;<\/p>/);
+ assert.match(h.get('#main').innerHTML,/<p class="play-session"><span>Сессия 02 · &lt;Башня&gt;<\/span><span aria-hidden="true" data-session-index="02"><\/span><\/p>/);
  assert.equal(h.get('#workspace-session-date').dateTime,'2026-11-24');
  assert.equal(h.writes.length,0);
 });
@@ -2197,7 +2197,7 @@ test('confirmed session labels are shared by Quick Access and other workspace pa
  h.run("SkazStorage.inventory=()=>{};SkazStorage.currentSession=()=>({number:2,name:'<Север>'});SkazStorage.sessionTitle=()=>'<Север>';render();");
  for(const route of ['play','hero','spells','inventory','journal','quests']){
   h.run(`go('${route}')`);
-  assert.match(h.get('#main').innerHTML,/class="play-session">Сессия 02 · &lt;Север&gt;<\/p>/);
+  assert.match(h.get('#main').innerHTML,/class="play-session"><span>Сессия 02 · &lt;Север&gt;<\/span><span aria-hidden="true" data-session-index="02"><\/span><\/p>/);
  }
 
  h.run("SkazStorage.currentSession=()=>({number:null,name:'<Север>'});render();");
