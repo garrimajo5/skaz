@@ -101,20 +101,21 @@ async function verifyShortReturn(page,trigger,field,close,section){
   await close.press('Enter');
   await field.waitFor({state:'hidden'});
   await settle(page);
-  const state=await trigger.evaluate(button=>{
+  const state=await trigger.evaluate((button,people)=>{
    const r=button.getBoundingClientRect(),style=getComputedStyle(button);
    const ring=parseFloat(style.outlineOffset)+parseFloat(style.outlineWidth);
    const crest=document.getElementById('session-menu-trigger').getBoundingClientRect();
    const dock=document.querySelector('.bottomnav').getBoundingClientRect();
    const heading=button.closest('#campaign-people-toolbar')?.querySelector('h2')?.getBoundingClientRect();
    return {
-    titleClear:!heading||heading.top>=crest.bottom||heading.bottom<=crest.top||heading.left>=crest.right,
+    titleClear:!people||Boolean(heading&&heading.height>0&&heading.top>=0&&heading.bottom<=dock.top&&
+     (heading.top>=crest.bottom||heading.bottom<=crest.top||heading.left>=crest.right)),
     focused:button===document.activeElement&&button.matches(':focus-visible'),
     ring,crestGap:Math.max(r.top-crest.bottom,r.left-crest.right)-ring,
     bottom:dock.top-r.bottom-ring,
     fits:button.scrollWidth<=button.clientWidth&&button.scrollHeight<=button.clientHeight
    };
-  });
+  },section==='people');
   const label=JSON.stringify({section,width,height,state});
   assert.ok(state.titleClear&&state.focused&&state.ring>0&&state.crestGap>=0&&state.bottom>=0&&state.fits,label);
   assert.ok(await trigger.evaluate(reachable),label);
