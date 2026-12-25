@@ -12,6 +12,7 @@ export function measure(buttons){
   const clearance=style.outlineStyle==='none'?0:parseFloat(style.outlineWidth)+parseFloat(style.outlineOffset);
   return {
    key:el.dataset.page??'people',icon:svg.querySelector('use')?.getAttribute('href'),
+   labelLeft:Math.min(...lines.map(r=>r.left)),labelRight:Math.max(...lines.map(r=>r.right)),
    named:lines.length>0,selected:el.getAttribute('aria-current')==='page',
    focused:el===document.activeElement&&el.matches(':focus-visible')&&style.outlineStyle!=='none',
    visible:Math.min(b.left-area.left,area.right-b.right,b.top-area.top,area.bottom-b.bottom)>=clearance-1

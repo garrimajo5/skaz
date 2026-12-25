@@ -109,6 +109,10 @@ async function verifyPhoneDock(page){
    const rows=await buttons.evaluateAll(measure);
    assert.equal(rows.length,8);
    assert.deepEqual(rows.filter(r=>r.selected).map(r=>r.key),[key]);
+   for(let i=1;i<rows.length;i++){
+    const gap=rows[i].labelLeft-rows[i-1].labelRight;
+    assert.ok(gap>=2,JSON.stringify({width,key,gap,at:rows[i].key}));
+   }
    assert.ok(rows.every(r=>r.visible&&r.named&&r.inside&&r.centered&&r.rect[0]>=44&&r.rect[1]>=44),JSON.stringify(rows));
   }
  }

@@ -2417,7 +2417,7 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
     padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
   }
   .bottomnav button {
-    padding-inline: clamp(0px, 0.6ch - 4.5px, 8px);
+    padding-inline: clamp(1px, 0.6ch - 4.5px, 8px);
   }
 }
 
