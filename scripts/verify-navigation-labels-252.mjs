@@ -133,6 +133,7 @@ async function verifyShortTargets(page,size){
    await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
    await settle(page);
    const rows=await dock.locator('button:visible').evaluateAll(measure);
+   assert.ok(await dock.evaluate(nav=>nav.scrollWidth<=nav.clientWidth&&nav.scrollLeft===0),context);
    assert.equal(rows.length,8,context);
    assert.deepEqual(rows.filter(r=>r.selected).map(r=>r.key),[key],context);
    assert.ok(rows.every(r=>r.visible&&r.inside&&r.centered&&r.rect[0]>=44&&r.rect[1]>=44),context);
