@@ -2800,11 +2800,26 @@ const SkazStorage = (() => {
     if(id==='resource-send')await flushResources();
     if(id==='resource-review')try{await reviewResourceQueue();}catch(error){toast(error.message,undefined,{error:true,persistent:true});}
     if(id==='resource-download'&&resourceQueue)download(resourceQueue.data,'skaz-resource-queue.json');
-    if (id === 'sync-retry') { try { pending ? await sendPending() : await load(); } catch {} }
+    const reconnect=id==='sync-retry'&&!pending&&loaded&&status==='error';
+    if(id==='sync-retry'&&!reconnect){
+      try{pending?await sendPending():await load();}catch{}
+      return;
+    }
     if(id==='sync-check')await checkRemote();
-    if(id==='sync-refresh'&&status==='stale'){
+    if(reconnect||(id==='sync-refresh'&&status==='stale')){
       if(document.getElementById('dialog')?.open)return toast('Открытая форма не сохранена. Скопируй нужный текст и закрой её перед обновлением игры.');
-      await load({refresh:true});
+      // The refresh control disappears during load. A later interaction owns the menu.
+      const menu=document.getElementById('session-menu');
+      let dismiss=menu?.open;
+      const keepOpen=()=>{dismiss=false;};
+      const events=dismiss?['toggle','pointerdown','keydown','click']:[];
+      for(const type of events)menu.addEventListener(type,keepOpen);
+      try{
+        await load({refresh:true});
+        if(dismiss&&menu.open&&status==='ready')menu.open=false;
+      }finally{
+        for(const type of events)menu.removeEventListener(type,keepOpen);
+      }
     }
     if (id === 'sync-draft' && pending) downloadDraft(pending);
     if (id === 'sync-current') reviewCurrentData();
