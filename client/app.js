@@ -3960,6 +3960,13 @@ window.visualViewport?.addEventListener('scroll',syncSessionMenuViewport);
 window.addEventListener('scroll',rememberHeroFocusView,{passive:true});
 
 if(typeof ResizeObserver!=='undefined'){
+ // Safe-area changes can shrink an open panel after the viewport resize event.
+ const sessionPanel = $('#session-menu .session-menu-panel');
+ if(sessionPanel)new ResizeObserver(()=>{
+  if(sessionPanel.contains(document.activeElement)&&(window.visualViewport?.scale??1)===1){
+   SkazStorage.revealMenuFocus();
+  }
+ }).observe(sessionPanel);
  const bar = $('#quick-state');
  const nav = $('.bottomnav');
  const main = $('#main');
