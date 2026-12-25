@@ -792,7 +792,8 @@ body[data-theme="polar"] .play-effects {
 @media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {
   html:has(body[data-workspace-shell="shared"]) {
     --workspace-heading-height: 56px;
-    --workspace-scroll-padding-start: calc(var(--workspace-header-height, var(--workspace-heading-height)) + 8px);
+    /* A large heading can stop sticking, but the system bar remains. */
+    --workspace-scroll-padding-start: calc(max(var(--workspace-header-height, var(--workspace-heading-height)), env(safe-area-inset-top, 0px)) + 8px);
     scroll-padding-block-start: var(--workspace-scroll-padding-start);
   }
   body {
@@ -1452,7 +1453,7 @@ body[data-page="play"] .play-layout { display: block; }
   flex-wrap: wrap;
   align-items: center;
   gap: 2px 12px;
-  padding-inline: var(--play-gutter);
+  padding-inline: var(--play-gutter) var(--play-safe-end);
   padding-block: 4px;
   background: var(--workspace-heading-bg, var(--bg));
   border-block-end: 1px solid var(--line);
@@ -1771,12 +1772,15 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
 #skip-to-resources { display: none; }
 
 @media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {
+  html:has(body[data-page="play"]) {
+    scroll-padding-block-end: env(safe-area-inset-bottom, 0px);
+  }
   body[data-page="play"] .play-screen {
     --play-actions-first: 1;
     --play-rail-width: clamp(272px, 26vw, 340px);
     --play-rail-gap: 28px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) calc(var(--play-rail-width) + var(--play-rail-gap) + var(--play-gutter));
+    grid-template-columns: minmax(0, 1fr) calc(var(--play-rail-width) + var(--play-rail-gap) + var(--play-safe-end));
     grid-template-areas: "heading heading" "actor actor" "actions rail";
   }
   body[data-page="play"] .play-screen > .play-heading { grid-area: heading; }
@@ -1799,7 +1803,7 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
     align-content: start;
     gap: 14px;
     min-inline-size: 0;
-    margin: 24px var(--play-gutter) 0 var(--play-rail-gap);
+    margin: 24px var(--play-safe-end) 0 var(--play-rail-gap);
     padding: 0;
     background: transparent;
     border: 0;
