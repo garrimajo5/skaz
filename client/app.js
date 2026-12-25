@@ -2967,7 +2967,7 @@ function hpDialog(heal=false,critical=false){
  if(state.deathSaves?.status==='dead')return toast('Обычное лечение не воскрешает погибшего');
  const openedKey=SkazStorage.snapshotKey(),context=(typeof SkazAccount==='undefined'?'local':SkazAccount.userId||'local')+':'+SkazStorage.contextKey(),old=state.hp;
  let temporary=false,resistance=false,vulnerability=false,submitted=false;const recent=healthRecent.get(context)||[];
- modal('<div class="hp-entry" data-fit-dialog-viewport><div class="overline">ЗДОРОВЬЕ · '+old+'/'+state.maxHp+'</div><h2 id="hp-title">'+ (heal?'Восстановить хиты':'Получить урон')+'</h2><div class="hp-tabs" role="group" aria-label="Операция здоровья"><button id="hp-damage">Урон</button><button id="hp-heal">Лечение</button><button id="hp-temporary">Временные</button></div><label id="hp-label" for="hp-value">'+(heal?'Количество лечения':'Итоговый урон после всех эффектов')+'</label><input id="hp-value" type="number" inputmode="numeric" min="1" max="999" value="" autocomplete="off"><div id="hp-factors" class="hp-factors" role="group" aria-label="Модификатор урона"><button id="hp-half">Сопротивление ÷2</button><button id="hp-double">Уязвимость ×2</button></div><p id="hp-preview" aria-live="polite">Введи количество</p><div id="hp-bar" class="hp-preview-bar" aria-hidden="true"></div><p id="hp-concentration" class="hp-concentration" aria-live="polite"></p><div class="hp-keypad">'+['1','2','3','4','5','6','7','8','9','⌫','0','+5'].map(key=>'<button type="button" data-hp-key="'+key+'" aria-label="'+(key==='⌫'?'Удалить последнюю цифру':key)+'">'+(key==='⌫'?'<span data-ui-icon="backspace"></span>':key)+'</button>').join('')+'</div><div class="hp-recent" role="group" aria-label="Недавние значения">'+recent.map(n=>'<button type="button" data-hp-recent="'+n+'">'+n+'</button>').join('')+'</div><div class="dialog-actions" data-dialog-sticky="bottom"><button class="primary" id="apply-hp" disabled>Применить</button></div></div>',{revealFocusOnResize:true});
+ modal('<div class="hp-entry" data-fit-dialog-viewport><div class="overline" data-dialog-sticky="top">ЗДОРОВЬЕ · '+old+'/'+state.maxHp+'</div><h2 id="hp-title">'+ (heal?'Восстановить хиты':'Получить урон')+'</h2><div class="hp-tabs" role="group" aria-label="Операция здоровья"><button id="hp-damage">Урон</button><button id="hp-heal">Лечение</button><button id="hp-temporary">Временные</button></div><label id="hp-label" for="hp-value">'+(heal?'Количество лечения':'Итоговый урон после всех эффектов')+'</label><input id="hp-value" type="number" inputmode="numeric" min="1" max="999" value="" autocomplete="off"><div id="hp-factors" class="hp-factors" role="group" aria-label="Модификатор урона"><button id="hp-half">Сопротивление ÷2</button><button id="hp-double">Уязвимость ×2</button></div><p id="hp-preview" aria-live="polite">Введи количество</p><div id="hp-bar" class="hp-preview-bar" aria-hidden="true"></div><p id="hp-concentration" class="hp-concentration" aria-live="polite"></p><div class="hp-keypad">'+['1','2','3','4','5','6','7','8','9','⌫','0','+5'].map(key=>'<button type="button" data-hp-key="'+key+'" aria-label="'+(key==='⌫'?'Удалить последнюю цифру':key)+'">'+(key==='⌫'?'<span data-ui-icon="backspace"></span>':key)+'</button>').join('')+'</div><div class="hp-recent" role="group" aria-label="Недавние значения">'+recent.map(n=>'<button type="button" data-hp-recent="'+n+'">'+n+'</button>').join('')+'</div><div class="dialog-actions" data-dialog-sticky="bottom"><button class="primary" id="apply-hp" disabled>Применить</button></div></div>',{revealFocusOnResize:true});
  const field=$('#hp-value'),apply=$('#apply-hp'),preview=$('#hp-preview');
  const value=()=>Number(field.value),valid=()=>Number.isInteger(value())&&value()>=(temporary?0:1)&&value()<=999&&field.value!=='';
  const amount=()=>heal||temporary?value():Math.floor(value()/(resistance?2:1))*(vulnerability?2:1);
@@ -2992,7 +2992,7 @@ function hpDialog(heal=false,critical=false){
  field.oninput=update;
  $$('[data-hp-key]').forEach(button=>button.onclick=()=>{const key=button.dataset.hpKey;field.value=key==='⌫'?field.value.slice(0,-1):key==='+5'?String(Math.min(999,(Number(field.value)||0)+5)):(field.value+key).slice(0,3);update();});
  $$('[data-hp-recent]').forEach(button=>button.onclick=()=>{field.value=button.dataset.hpRecent;update();});
- field.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();return apply.onclick();}};
+ field.onkeydown=event=>{if(event.key==='Enter'){event.preventDefault();if(!event.repeat)return apply.onclick();}};
  apply.onclick=()=>{
   if(submitted)return;
   if(!valid()||(!amount()&&!temporary)){update();return;}
@@ -3229,10 +3229,10 @@ for(const type of ['focusin','input','scroll']){
 $('#dialog-content').addEventListener('focusin',event=>{
  rememberDialogReadingFocus(event.currentTarget);
  const field=event.target;
- // Native Tab scrolling can use the old position while the duplicate hint collapses.
- const campaignControl=field.matches('.campaign-form :is(input,textarea,select,button):focus-visible');
- if(campaignControl||field.matches('.advancement-class-choice input:focus-visible')||field.matches('#play-summon-form label > input')||isNoteControl(field)||isAgreementControl(field)||isKeyboardAdvancementField(field)||questStepForDescription(field))requestAnimationFrame(()=>{
-  if(document.activeElement===field)revealWorkspaceDialogControl({resized:campaignControl});
+ // Native Tab scrolling can miss a collapsing hint or a sticky health action.
+ const revealOnTab=field.matches('.campaign-form :is(input,textarea,select,button):focus-visible, .hp-entry :is(input,button):focus-visible');
+ if(revealOnTab||field.matches('.advancement-class-choice input:focus-visible')||field.matches('#play-summon-form label > input')||isNoteControl(field)||isAgreementControl(field)||isKeyboardAdvancementField(field)||questStepForDescription(field))requestAnimationFrame(()=>{
+  if(document.activeElement===field)revealWorkspaceDialogControl({resized:revealOnTab});
  });
 });
 $('#dialog-content').addEventListener('scroll',event=>{
@@ -4014,6 +4014,8 @@ document.addEventListener('keydown',event=>{
  // Focus can move to a new command while the same Enter is still down.
  // Guard the native activation, not individual clicks, taps or fresh key presses.
  if(event.key==='Enter'&&event.repeat&&event.target.closest?.(
+  '#workspace-health, .hp-entry button, button[data-death-operation], #confirm-death, #cancel-death, '+
+  '#workspace-wallet, #inventory-wallet, #wallet-operations button, #wallet-operation-amount, '+
   '.play-battle-controls button, #play-initiative-dialog button, button[data-resource][data-delta], button[data-counter-delta], '+
   'button[data-play-cast], button[data-play-spend], button[data-play-charges], button[data-play-prepare], '+
   'button[data-inventory-remove], button[data-inventory-charges], '+
