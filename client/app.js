@@ -2386,6 +2386,12 @@ function revealWorkspaceResource(target){
  }
  revealBelowFixedCrest(target);
 }
+function revealResourceGroup(target){
+ const rail=target.closest('#quick-resource-list');
+ if(rail&&rail.scrollWidth>rail.clientWidth&&getComputedStyle(rail).overflowX==='auto'){
+  revealChargeGroup(rail,target);
+ }
+}
 function revealQuickControl(control){
  if(!control?.getClientRects().length)return;
  control.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
@@ -3750,10 +3756,7 @@ function restoreWorkspaceResizeFocus(){
     else if(focus.reading)revealReadingFocus(target);
     else {
      revealWorkspaceResource(target);
-     const rail=target.closest('#quick-resource-list');
-     if(rail&&rail.scrollWidth>rail.clientWidth&&getComputedStyle(rail).overflowX==='auto'){
-      revealChargeGroup(rail,target);
-     }
+     revealResourceGroup(target);
     }
    }
    focus.view=null;
@@ -3979,6 +3982,15 @@ if(typeof ResizeObserver!=='undefined'){
  let lastDockLayout='';
  const sidebarNav=$('.sidebar nav');
  let sidebarHeight=0,sidebarContent=0;
+ // A rotation and the subsequent system bars can cause separate reflows.
+ const keepResourceVisible = () => {
+  const focus=workspaceResizeFocus;
+  if(page!=='play'||!focus?.resource||!focus.view?.visible||focus.target!==document.activeElement||
+     !bar?.contains(focus.target)||$('#dialog')?.open||(window.visualViewport?.scale??1)!==1)return;
+  if(focus.route!==routeVersion||focus.context!==SkazStorage.contextKey())return;
+  revealQuickControl(focus.target);
+  revealResourceGroup(focus.target);
+ };
  const measure = () => {
   if(sidebarNav&&(sidebarNav.clientHeight!==sidebarHeight||sidebarNav.scrollHeight!==sidebarContent)){
    sidebarHeight=sidebarNav.clientHeight;
@@ -4007,7 +4019,10 @@ if(typeof ResizeObserver!=='undefined'){
   rootStyle.setProperty('--bottom-reserve', (bottomBarHeight + navHeight + 24) + 'px');
   scheduleWorkspaceNotice();
  };
- const observer = new ResizeObserver(measure);
+ const observer = new ResizeObserver(()=>{
+  measure();
+  keepResourceVisible();
+ });
  for(const element of [bar, nav, campaignEntry, sidebarNav]) if(element) observer.observe(element,{box:'border-box'});
  const contentObserver = new ResizeObserver(scheduleWorkspaceNotice);
  const observeWorkspace = () => {

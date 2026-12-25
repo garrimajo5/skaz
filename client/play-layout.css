@@ -1775,6 +1775,8 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   html:has(body[data-page="play"]) {
     scroll-padding-block-end: env(safe-area-inset-bottom, 0px);
   }
+  /* Rest uses an outer focus ring, unlike the inset slot indicators. */
+  #quick-state .quick-resource-actions button { scroll-margin-block-end: 6px; }
   body[data-page="play"] .play-screen {
     --play-actions-first: 1;
     --play-rail-width: clamp(272px, 26vw, 340px);
