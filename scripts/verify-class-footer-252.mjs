@@ -11,10 +11,54 @@ import {randomUUID} from 'node:crypto';
 const [pkg,out,mode,...extra]=process.argv.slice(2);
 if(!pkg||!out||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-class-footer-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
-await run('reconcile');
-await run('advance');
+const insetsOnly=process.env.SKAZ_QA_LEVEL_INSETS==='1';
+if(insetsOnly){
+ for(const size of [0,16,24])await run('advance',size);
+}else{
+ await run('reconcile');
+ await run('advance');
+}
 
-async function run(path){
+async function verifyLevelInsets(page,level,nav,frame){
+ const dialog=page.locator('#dialog');
+ const session=await page.context().newCDPSession(page);
+ const selected=dialog.getByRole('radio',{checked:true});
+ const controls=[dialog.locator('.dialog-close'),nav.getByRole('button',{name:/Далее/}),selected];
+ async function visible(control,insets){
+  const state=await control.evaluate(el=>{
+   // Class radios are visually hidden. Their sibling is the interactive card.
+   const target=el.type==='radio'?el.nextElementSibling:el;
+   const b=target.getBoundingClientRect();
+   const hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
+   return {id:el.id||el.className,width:innerWidth,height:innerHeight,
+    left:b.left,right:innerWidth-b.right,top:b.top,bottom:innerHeight-b.bottom,
+    active:document.activeElement===el,hit:target.contains(hit)};
+  });
+  assert.ok(state.active&&state.hit&&Object.entries(insets).every(([edge,n])=>state[edge]>=n-1),
+   JSON.stringify({insets,state}));
+ }
+ await page.evaluate(()=>document.fonts.ready);
+ for(const [w,h] of [[320,568],[390,844],[744,1133],[820,1180],[1000,568],[1512,982]]){
+  for(const [left,right,top,bottom] of [[0,0,0,0],[44,0,0,20],[0,44,0,20],[0,0,32,28]]){
+   const insets={left,right,top,bottom};
+   await page.setViewportSize({width:w,height:h});await frame();
+   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));await frame();
+   await level.press('Enter');await nav.waitFor();
+   for(const [width,height] of [[w,h],[h,w]]){
+    await page.setViewportSize({width,height});
+    await session.send('Emulation.setSafeAreaInsetsOverride',{insets});await frame();
+    for(const control of controls){
+     await control.focus();await frame();
+     await visible(control,insets);
+    }
+   }
+   await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await frame();
+   await visible(level,insets);
+  }
+ }
+}
+
+async function run(path,size=mode?24:0){
 const source=createAdvancementFieldFixture('multiclass');
 const file=source.exportActive(15);
 source.close();
@@ -35,10 +79,10 @@ view.confirmMulticlass({
 const revision=view.read().revision;
 const sessions={authenticate:()=>userId,check:()=>userId,login:()=>{throw Error('No login on synthetic fixture')},logout:()=>{}};
 const server=createApp(store,{classAdvancement:true,individualWrites:true,publicOrigin:'https://fixture.invalid',sessions});
-const nativeBars=process.env.SKAZ_QA_NATIVE_SCROLLBARS==='1';
+const nativeBars=insetsOnly||process.env.SKAZ_QA_NATIVE_SCROLLBARS==='1';
 const browser=await chromium.launch({
  ...(process.env.SKAZ_QA_CHROMIUM?{executablePath:process.env.SKAZ_QA_CHROMIUM}:{channel:'msedge'}),
- args:mode?['--blink-settings=minimumFontSize=24']:[],
+ args:size?['--blink-settings=minimumFontSize='+size]:[],
  ignoreDefaultArgs:nativeBars?['--hide-scrollbars']:false,
 });
 try{
@@ -47,6 +91,7 @@ try{
  const context=await browser.newContext({hasTouch:true});
  const page=await context.newPage();
  page.setDefaultTimeout(6000);
+ if(insetsOnly)await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),size===24?'coal':size===16?'atlas':'polar');
  await page.goto('http://127.0.0.1:4337/#hero');
  const frame=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
  const level=page.locator('.hero-toolbar #advance-class');
@@ -59,6 +104,12 @@ try{
   return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
  };
  await level.waitFor();
+ if(insetsOnly){
+  await verifyLevelInsets(page,level,nav,frame);
+  assert.equal(view.read().revision,revision);
+  console.log(size,'level dialog edges and focus return OK');
+  return;
+ }
  // Both paths write to different in-memory copies of the same fictional sheet.
  async function loseFirstReply(endpoint){
   const attempts=[];

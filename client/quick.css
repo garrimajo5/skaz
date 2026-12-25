@@ -899,13 +899,24 @@ input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{b
 #dialog[data-class-advancement] { width:min(760px,calc(100% - 24px)); max-width:760px; }
 #dialog:is([data-class-advancement="multiclass"],[data-class-advancement="single"]) { width:min(980px,calc(100% - 24px)); max-width:980px; }
 #dialog[data-class-advancement]:not([data-dialog-viewport]) {
+ /* Keep the native dialog centred in the unobstructed area after rotation. */
+ --level-left:max(12px, env(safe-area-inset-left, 0px));
+ --level-right:max(12px, env(safe-area-inset-right, 0px));
+ --level-top:max(12px, env(safe-area-inset-top, 0px));
+ --level-bottom:max(12px, env(safe-area-inset-bottom, 0px));
+ --level-height:calc(100vh - var(--level-top) - var(--level-bottom));
+ inset:var(--level-top) var(--level-right) var(--level-bottom) var(--level-left);
  margin:auto;
- max-height:calc(100vh - 24px);
- max-height:calc(100dvh - 24px);
+ width:calc(100% - var(--level-left) - var(--level-right));
+ max-height:var(--level-height);
+}
+@supports (height:100dvh) {
+ #dialog[data-class-advancement]:not([data-dialog-viewport]) {
+  --level-height:calc(100dvh - var(--level-top) - var(--level-bottom));
+ }
 }
 #dialog[data-class-advancement]:not([data-dialog-viewport]) > #dialog-content {
- max-height:calc(100vh - 26px);
- max-height:calc(100dvh - 26px);
+ max-height:calc(var(--level-height) - 2px);
  overscroll-behavior:contain;
 }
 
