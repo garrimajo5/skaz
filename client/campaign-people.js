@@ -1036,7 +1036,7 @@ const SkazCampaign = (function(){
       conflicted:recovery?.conflicted??false,command:recovery?.command??null};
     if(recovery){
       refreshEditorControls(editor);
-      setEditorMessage(recovery.conflicted?'Сверь черновик с сервером.':'Запрос ждёт подтверждения. Можно точно повторить его.','status');
+      setEditorMessage(recovery.conflicted?'Сверь черновик с сервером.':'Нет ответа. Можно повторить запрос.','status');
     }
     form.onsubmit=event=>{event.preventDefault();void submitEditor(editor);};
     el('campaign-editor-cancel').onclick=closeModal;

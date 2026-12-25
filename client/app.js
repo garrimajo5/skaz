@@ -3489,6 +3489,20 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const outlineTarget=classCard||(isNoteControl(field)||questStep||stageHeading||advancementField||agreementField||resizeFocus&&field.matches(':focus-visible')?field:null);
  const outline=outlineTarget?getComputedStyle(outlineTarget):null;
  const outlineClearance=outline?Math.max(0,(parseFloat(outline.outlineWidth)||0)+(parseFloat(outline.outlineOffset)||0)):0;
+ // Keep the reason for retrying with the focused action when both fit.
+ // A short keyboard viewport must still prioritise the action itself.
+ if(resizeFocus&&(field.id==='campaign-editor-submit'||field.id==='campaign-reconcile')&&(window.visualViewport?.scale??1)===1){
+  const feedback=content.querySelector('#campaign-editor-message');
+  if(feedback?.textContent){
+   const start=feedback.getBoundingClientRect().top;
+   const end=focused.bottom+outlineClearance;
+   if(start<=focused.top&&end-start<=bottom-top){
+    if(start<top)region.scrollTop+=Math.floor(start-top);
+    else if(end>bottom)region.scrollTop+=Math.ceil(end-bottom);
+    return;
+   }
+  }
+ }
  // Keep the step number with its description when possible, then fall back to the label.
  if(questStep&&bottom>top){
   for(const anchor of [questStep.querySelector('legend'),field.labels?.[0],field]){

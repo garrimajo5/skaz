@@ -406,6 +406,35 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
  assert.equal(scrolls.length,1,'already visible focus does not change scroll');
  assert.equal(region.scrollTop,4);
+ for(const id of ['campaign-editor-submit','campaign-reconcile']){
+  field.id=id;
+  position={top:245,bottom:342};
+  let messageTop=-4;
+  region.querySelector=selector=>selector==='#campaign-editor-message'?
+   {textContent:'Повторить запрос',getBoundingClientRect:()=>({top:messageTop})}:null;
+  region.scrollTop=100;
+  const reveal=()=>vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+  reveal();
+  assert.equal(region.scrollTop,76,'include the clipped alert when the action still fits');
+  messageTop=22;
+  reveal();
+  assert.equal(region.scrollTop,76,'a visible message needs no movement');
+  messageTop=-200;
+  reveal();
+  assert.equal(region.scrollTop,76,'a long error cannot push the action below the keyboard');
+  messageTop=-4;
+  context.window.visualViewport={scale:2,offsetTop:0,height:500};
+  reveal();
+  assert.equal(region.scrollTop,76,'leave the zoomed reading position alone');
+  delete context.window.visualViewport;
+  messageTop=100;
+  position={top:342,bottom:420};
+  reveal();
+  assert.equal(region.scrollTop,100,'scroll far enough for the button outline');
+ }
+ delete field.id;
+ delete region.querySelector;
+ region.scrollTop=4;
  position={top:355,bottom:399};
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
  assert.equal(scrolls.length,2,'a clipped focus outline requires the same reveal');
