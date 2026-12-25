@@ -1701,7 +1701,8 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
     gap: 1px;
   }
   .play-turn-counts button {
-    --play-turn-gap: 2px;
+    /* A 17px scrollbar leaves 243px for all four counters at 320px. */
+    --play-turn-gap: 1px;
     padding-inline: 0;
   }
   .play-turn-caption { padding-inline: 3px; }
