@@ -590,3 +590,42 @@ test('campaign redraw releases an inline notice only when replacing its content 
  vm.runInContext('draw()',sandbox);
  assert.deepEqual(notices,[message]);
 });
+
+
+test('campaign refresh keeps only the section for the same campaign and hero',()=>{
+ const context={campaignId:'a',characterId:'b',sessionId:'old'};
+ const previous={scope:{context},query:'private',selectedId:'npc',section:'people'};
+ const section=vm.runInNewContext(source.slice(source.indexOf('  function refreshedSection('),source.indexOf('  function mount('))+'\nrefreshedSection');
+ const next={context:{...context,sessionId:'new'}};
+ for(const value of ['people','journal','actions','overview']){
+  assert.equal(section({...previous,section:value},next),value);
+ }
+ for(const change of [{campaignId:'other'},{characterId:'other'},{sessionId:null}]){
+  assert.equal(section(previous,{context:{...next.context,...change}}),'overview');
+ }
+ assert.equal(section(previous,null),'overview');
+ assert.equal(section({...previous,scope:null},next),'overview');
+});
+
+test('closing a campaign form lets the player cancel and copy text before refreshing',()=>{
+ const close=source.slice(source.indexOf('  function allowClose('),source.indexOf('  return {mount,unmount'));
+ let saved=0,accepted=false;
+ const messages=[];
+ const sandbox=vm.createContext({
+  editor:{initial:'{}',read:()=>({name:'Тест'}),draft:{save:()=>saved++}},
+  window:{confirm:text=>{messages.push(text);return accepted;}},queueMicrotask:()=>{}
+ });
+ vm.runInContext(close,sandbox);
+ assert.equal(sandbox.allowClose(),false);
+ assert.match(messages[0],/обновления игры.*скопировать текст/);
+ assert.equal(sandbox.editor.read().name,'Тест');
+ assert.equal(saved,0);
+ sandbox.editor.command={};
+ assert.equal(sandbox.allowClose(),false);
+ assert.match(messages[1],/Запрос останется/);
+ sandbox.editor.command=null;
+ accepted=true;
+ assert.equal(sandbox.allowClose(),true);
+ assert.equal(saved,1);
+ assert.equal(sandbox.editor,null);
+});

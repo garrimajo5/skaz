@@ -1418,7 +1418,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   campaignEntry=null;
   const focused=document.activeElement;
   const returnLabel=campaignReturnTarget().page==='play'?'Вернуться в игру':'Назад';
-  SkazCampaign.mount(main,entry&&{section:entry.section,focus:focused===entry.trigger||focused===document.body},returnLabel);
+  SkazCampaign.mount(main,entry&&{section:entry.section,focus:focused===entry.trigger||focused===document.body},returnLabel,change==='refresh');
  }else if(page==='play'){
   if(!updatePlayResources||!SkazPlay.updateResources(main,resourceSettled,removedItemId)){
    if(quick.parentElement!==home) home.append(quick);

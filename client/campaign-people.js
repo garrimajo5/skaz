@@ -589,12 +589,21 @@ const SkazCampaign = (function(){
           ${SkazStorage.access()?.import===false?'':'<label class="file-label">Импортировать пакет<input id="campaign-transfer-file" type="file" accept=".json,application/json"></label>'}
         </div></details>`;
   }
+  // Only the section survives a session refresh. Rebuild all data from the new scope.
+  function refreshedSection(previous,next){
+    const from=previous.scope?.context,to=next?.context;
+    if(!from?.campaignId||!from.characterId||!from.sessionId||!to?.sessionId||
+       from.campaignId!==to.campaignId||from.characterId!==to.characterId)return 'overview';
+    return previous.section;
+  }
+
   /**
    * @param {HTMLElement} main
    * @param {{section: string, focus: boolean} | null} entry An explicit section requested by the outer navigation.
    * @param {string} [returnLabel] Label for the route that the heading returns to.
+   * @param {boolean} [refresh] Explicit refresh of the current screen.
    */
-  function mount(main, entry=null, returnLabel='Вернуться в игру'){
+  function mount(main, entry=null, returnLabel='Вернуться в игру', refresh=false){
     const scope=api().scope();
     const existing=main.querySelector('#campaign-screen');
     const section=entry&&Object.hasOwn(sections,entry.section)?entry.section:null;
@@ -602,7 +611,8 @@ const SkazCampaign = (function(){
     const actor=SkazPlay.actorView();
     if(replaceScreen){
       moveNotice(el('toast'));
-      ++serial; view={section:section||'overview',query:'',selectedId:null,scope}; version=null;editorState=null;
+      const target=section||(refresh&&existing?refreshedSection(view,scope):'overview');
+      ++serial; view={section:target,query:'',selectedId:null,scope}; version=null;editorState=null;
       history=null;historyWaiting=false;listDraft=null;listTrigger=null;listScroll=0;navigationFocus=null;result=null;failure='';
       if(editor){editor=null;closeModal();}
       // Existing fragments are replaced only on entry or a context change.
@@ -1166,7 +1176,7 @@ const SkazCampaign = (function(){
     if(meta.busy)return false;
     const dirty=JSON.stringify(meta.read())!==meta.initial;
     const message=meta.command?'Закрыть форму? Запрос останется в меню сохранения.':
-      'Закрыть форму? Введённые поля останутся в черновике.';
+      'Закрыть форму? После обновления игры черновик может не открыться. Чтобы скопировать текст, нажми «Отмена».';
     if((dirty||meta.command)&&!window.confirm(message))return false;
     if(dirty)meta.draft?.save();
     editor=null;
