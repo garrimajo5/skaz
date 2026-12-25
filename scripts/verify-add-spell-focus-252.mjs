@@ -75,7 +75,7 @@ try{
    await choice.waitFor();await frame(page);
    assert.ok(await choice.evaluate(el=>{
     const row=el.getBoundingClientRect(),list=el.closest('.catalog-picker-results').getBoundingClientRect();
-    return list.height>=Math.min(64,row.height)&&el.contains(document.elementFromPoint(row.left+row.width/2,row.top+row.height/2));
+    return row.top>=list.top&&row.bottom<=list.bottom&&el.contains(document.elementFromPoint(row.left+row.width/2,row.top+row.height/2));
    }),'First result must be readable and tappable without scrolling');
    await choice.tap();
    await l('#spellbook-status').selectOption('known');

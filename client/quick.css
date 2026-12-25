@@ -617,8 +617,9 @@ nav i[hidden]{display:none}
   clip-path: inset(50%);
   white-space: nowrap;
  }
- #play-search-form { margin-inline-end: 52px; }
+ #play-search-form { margin-inline-end: 44px; column-gap: 4px; }
  #play-search-form :is(input, button) { padding: 4px 6px; line-height: 1.2; }
+ #play-search-form input::-webkit-search-cancel-button { margin-inline-start: 4px; }
  #play-search-feedback { margin-block-start: 4px; padding-block: 2px; }
 }
 
