@@ -54,7 +54,8 @@ async function check(theme,width,height){
    const focus=n?next:start;
    await focus.waitFor();
    assert.equal(await el('round-label').textContent(),String(n));
-   assert.ok(await focus.evaluate(b=>b===document.activeElement));
+   // Read both identities in one DOM snapshot, even if a save replaces the button.
+   assert.equal(await page.evaluate(()=>document.activeElement.id),n?'play-next-round':'play-battle-toggle');
   };
   await page.goto(origin+'/#play');
   await page.locator('#sync-status[data-state=ready]').waitFor();
@@ -93,7 +94,32 @@ async function check(theme,width,height){
   assert.equal(store.read().revision,depleted.revision);
   await start.tap();
   await prompt.waitFor();
-  await hold(page,el('start-with-initiative'));
+  // Delay the response until after the repeats. A late save must respect a new focus.
+  const endpoint=origin+'/api/resources/profile-initiative';
+  let release;
+  const gate=new Promise(done=>{release=done;});
+  let requests=0;
+  await page.route(endpoint,async route=>{
+   requests++;
+   await gate;
+   await route.continue();
+  });
+  const request=page.waitForRequest(endpoint);
+  const response=page.waitForResponse(endpoint);
+  const summons=el('summons');
+  try{
+   await hold(page,el('start-with-initiative'));
+   await request;
+   await round(1);
+   if(theme==='coal')await summons.focus();
+  }finally{release();}
+  assert.ok((await response).ok());
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  assert.equal(requests,1);
+  if(theme==='coal'){
+   assert.equal(await page.evaluate(()=>document.activeElement.id),'play-summons');
+   await next.focus();
+  }
   await round(1);
   await page.locator('#sync-status[data-state=ready]').waitFor();
   const saved=store.read();

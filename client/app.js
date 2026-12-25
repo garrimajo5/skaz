@@ -4011,6 +4011,17 @@ if(typeof ResizeObserver!=='undefined'){
 }
 
 document.addEventListener('keydown',event=>{
+ // Focus can move to a new command while the same Enter is still down.
+ // Guard the native activation, not individual clicks, taps or fresh key presses.
+ if(event.key==='Enter'&&event.repeat&&event.target.closest?.(
+  '.play-battle-controls button, #play-initiative-dialog button, button[data-tracker], '+
+  'button[data-play-cast], button[data-play-spend], button[data-play-charges], button[data-play-prepare], '+
+  'button[data-inventory-remove], button[data-inventory-charges], '+
+  ':is(#play-cast-form,#play-manual-cast-form,#inventory-remove-form,#charges-form) :is(button,input[type="number"])'
+ )){
+  event.preventDefault();
+  return;
+ }
  if(event.key==='Tab')undoTabFocus?.(event);
  // Programmatic refocus after a late book response must preserve manual scroll.
  if(event.key==='Tab'&&!event.defaultPrevented&&page==='library'&&!$('#dialog')?.open){
