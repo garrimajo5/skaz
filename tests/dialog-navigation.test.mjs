@@ -799,3 +799,34 @@ test('closing a catalog description reveals its name without disturbing a visibl
  close(tile);
  assert.equal(name.getBoundingClientRect().top,16);
 });
+
+test('campaign textarea restores a visible end across reflow without taking over manual reading or zoom',()=>{
+ const field={value:'Ворота',selectionStart:5,selectionEnd:6,selectionDirection:'backward',
+  clientWidth:360,clientHeight:100,scrollHeight:300,scrollTop:185,matches:selector=>selector==='.campaign-form textarea'};
+ const viewport={scale:1};
+ const document={activeElement:field};
+ const scope=vm.createContext({document,window:{visualViewport:viewport},
+  getComputedStyle:()=>({lineHeight:'24px',paddingLeft:'8px',paddingRight:'8px',paddingTop:'8px'})});
+ vm.runInContext(source.slice(source.indexOf('function textareaEndGap('),source.indexOf('function biographyCursor(')),scope);
+ const remember=type=>scope.rememberCampaignField({target:field,type});
+ const resize=()=>scope.resizeCampaignField();
+ remember('focusin');
+ field.clientWidth=280;field.scrollHeight=440;
+ remember('scroll'); // layout scroll before the resize event
+ resize();
+ assert.ok(field.scrollTop>=340);
+ field.scrollTop=0;remember('scroll');
+ field.clientWidth=360;field.scrollHeight=300;resize();
+ assert.equal(field.scrollTop,0);
+ field.scrollTop=200;remember('input');
+ viewport.scale=2;field.clientHeight=70;resize();
+ assert.equal(field.scrollTop,200);
+ viewport.scale=1;
+ document.activeElement={...field};
+ resize();
+ assert.equal(document.activeElement.scrollTop,200,'replacement editor has no prior snapshot');
+ document.activeElement=field;
+ resize();
+ assert.ok(field.scrollTop>=230);
+ assert.deepEqual([field.selectionStart,field.selectionEnd,field.selectionDirection],[5,6,'backward']);
+});

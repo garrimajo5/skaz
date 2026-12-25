@@ -177,7 +177,7 @@ function restoreSectionTop(element,top){
 }
 // Ctrl+End can leave part of the bottom padding below the visible area.
 // With one extra line, a manual scroll to the start must not count as the end.
-function biographyEndGap(field){
+function textareaEndGap(field){
  const max=field.scrollHeight-field.clientHeight;
  if(max<=0)return 0;
  if(!field.scrollTop)return null;
@@ -186,7 +186,7 @@ function biographyEndGap(field){
 }
 // Measure wrapping only when the available space changes. The old width is needed to distinguish
 // editing a visible line from intentionally reading another part of the draft.
-function biographyLayout(field){
+function textareaLayout(field){
  const style=getComputedStyle(field);
  return {
   width:field.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),
@@ -195,15 +195,15 @@ function biographyLayout(field){
   fontWeight:style.fontWeight,letterSpacing:style.letterSpacing,
  };
 }
-function biographyCaret(field){
+function textareaCaret(field){
  return field.selectionDirection==='backward'?field.selectionStart:field.selectionEnd;
 }
-function restoreBiographyLine(field,previous){
- if(!previous||!field.value||editingBiographyEnd(field))return;
- const current=biographyLayout(field);
+function restoreTextareaLine(field,previous){
+ if(!previous||!field.value||editingTextareaEnd(field))return;
+ const current=textareaLayout(field);
  if(!(previous.width>0&&current.width>0&&previous.line>0&&current.line>0))return;
  if(Object.keys(current).every(key=>key==='scroll'||current[key]===previous[key]))return;
- const caret=biographyCaret(field);
+ const caret=textareaCaret(field);
  const mirror=document.createElement('div');
  Object.assign(mirror.style,{position:'fixed',visibility:'hidden',pointerEvents:'none',top:'0',left:'0',
   height:'0',overflow:'hidden',whiteSpace:'pre-wrap',overflowWrap:'break-word'});
@@ -233,15 +233,41 @@ function restoreBiographyLine(field,previous){
   else if(top+current.line>current.scroll+current.height)field.scrollTop=Math.ceil(top+current.line-current.height);
  }finally{mirror.remove();}
 }
-function editingBiographyEnd(field){
- const caret=biographyCaret(field);
+function editingTextareaEnd(field){
+ const caret=textareaCaret(field);
  return caret>=field.value.length-1;
 }
+function revealTextareaLine(field,before){
+ if(before.nearEnd&&editingTextareaEnd(field))field.scrollTop=field.scrollHeight;
+ else restoreTextareaLine(field,before.layout);
+}
+
+// Keep only geometry for the live control. A re-opened editor never inherits it.
+const campaignFieldLayouts=new WeakMap();
+function rememberCampaignField(event){
+ const field=event.target;
+ if(field!==document.activeElement||!field.matches('.campaign-form textarea'))return;
+ const previous=campaignFieldLayouts.get(field);
+ const layout=textareaLayout(field);
+ // Chrome can issue a layout scroll before the viewport notification.
+ if(event.type==='scroll'&&previous&&(previous.layout.width!==layout.width||previous.layout.height!==layout.height))return;
+ campaignFieldLayouts.set(field,{layout,nearEnd:textareaEndGap(field)!=null});
+}
+function resizeCampaignField(){
+ const field=document.activeElement;
+ const previous=campaignFieldLayouts.get(field);
+ if(!previous||(window.visualViewport?.scale??1)!==1)return;
+ const layout=textareaLayout(field);
+ if(previous.layout.width===layout.width&&previous.layout.height===layout.height)return;
+ revealTextareaLine(field,previous);
+ campaignFieldLayouts.set(field,{layout:textareaLayout(field),nearEnd:textareaEndGap(field)!=null});
+}
+
 function biographyCursor(field){
  if(!field)return null;
  const {selectionStart,selectionEnd,selectionDirection,scrollTop}=field;
- const endGap=field.value&&editingBiographyEnd(field)?biographyEndGap(field):null;
- const layout=field.clientWidth&&field.value&&!editingBiographyEnd(field)?biographyLayout(field):null;
+ const endGap=field.value&&editingTextareaEnd(field)?textareaEndGap(field):null;
+ const layout=field.clientWidth&&field.value&&!editingTextareaEnd(field)?textareaLayout(field):null;
  return {selectionStart,selectionEnd,selectionDirection,scrollTop,endGap,layout};
 }
 // Positions belong to the current in-memory draft, never to a field name alone.
@@ -280,7 +306,7 @@ function applyBiographyCursor(field,cursor){
  field.setSelectionRange(cursor.selectionStart,cursor.selectionEnd,cursor.selectionDirection);
  // The sheet may have been unmounted when the viewport changed.
  field.scrollTop=cursor.endGap==null?cursor.scrollTop:field.scrollHeight-field.clientHeight-cursor.endGap;
- restoreBiographyLine(field,cursor.layout);
+ restoreTextareaLine(field,cursor.layout);
 }
 function focusBiographyField(field,cursor){
  if(!field||field.readOnly)return;
@@ -2143,9 +2169,9 @@ function rememberHeroFocusView(){
  if(last?.field===view.field&&!sameHeroViewport(last,view))return;
  const rect=view.field.getBoundingClientRect();
  const field=view.field;
- const nearEnd=field.matches('textarea')&&biographyEndGap(field)!=null;
+ const nearEnd=field.matches('textarea')&&textareaEndGap(field)!=null;
  const visible=rect.top<view.bottom&&rect.bottom>view.top;
- const layout=visible&&field.matches('textarea')?biographyLayout(field):null;
+ const layout=visible&&field.matches('textarea')?textareaLayout(field):null;
  heroFocusView={...view,visible,nearEnd,layout,jump:visible&&!view.toolbar?visibleHeroJump(field):null};
 }
 // A blurred editor no longer receives the focused resize callback when
@@ -2192,8 +2218,7 @@ function restoreHeroFocusAfterResize(){
     const {field}=view;
     revealHeroEditor(view);
     // Wrapping changes the last line's offset. Keep it visible only while editing there.
-    if(before.nearEnd&&editingBiographyEnd(field))field.scrollTop=field.scrollHeight;
-    else restoreBiographyLine(field,before.layout);
+    revealTextareaLine(field,before);
    }else if(view.toolbar){
     // Keep both rows together when they fit above the bottom navigation.
     const fits=view.toolbar.getBoundingClientRect().height<=view.bottom-view.top;
@@ -3198,6 +3223,9 @@ $('#dialog').addEventListener('click',e=>{if(e.target===$('#dialog')){const r=$(
 window.visualViewport?.addEventListener('resize',syncDialogViewport);
 window.visualViewport?.addEventListener('scroll',syncDialogViewport);
 window.addEventListener('resize',syncDialogViewport);
+for(const type of ['focusin','input','scroll']){
+ $('#dialog-content').addEventListener(type,rememberCampaignField,{capture:true,passive:true});
+}
 $('#dialog-content').addEventListener('focusin',event=>{
  rememberDialogReadingFocus(event.currentTarget);
  const field=event.target;
@@ -3869,6 +3897,7 @@ function revealWorkspaceAfterResize(){
  if(dialog?.getAttribute('data-dialog-viewport')!=='form'||dialog.hasAttribute('data-reveal-focus-on-resize')){
   revealWorkspaceDialogControl({resized:(window.visualViewport?.scale??1)===1});
  }
+ resizeCampaignField();
  rememberDialogReadingFocus($('#dialog-content'));
  revealCharacterTabsAtTop();
  revealCatalogSearch({layout:true});
