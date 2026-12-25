@@ -92,6 +92,36 @@ function reachable(el){
   &&top+height<=innerHeight+1&&el.contains(document.elementFromPoint(left+width/2,top+height/2));
 }
 
+async function verifyShortReturn(page,trigger,field,close,section){
+ for(const [width,height] of [[320,212],[320,240],[340,212],[360,212],[361,212],[390,270],[540,212],[568,320]]){
+  await page.setViewportSize({width,height});
+  await settle(page);
+  await trigger.press('Enter');
+  await field.waitFor();
+  await close.press('Enter');
+  await field.waitFor({state:'hidden'});
+  await settle(page);
+  const state=await trigger.evaluate((button,people)=>{
+   const r=button.getBoundingClientRect(),style=getComputedStyle(button);
+   const ring=parseFloat(style.outlineOffset)+parseFloat(style.outlineWidth);
+   const crest=document.getElementById('session-menu-trigger').getBoundingClientRect();
+   const dock=document.querySelector('.bottomnav').getBoundingClientRect();
+   const heading=button.closest('#campaign-people-toolbar')?.querySelector('h2')?.getBoundingClientRect();
+   return {
+    titleClear:!people||Boolean(heading&&heading.height>0&&heading.top>=0&&heading.bottom<=dock.top&&
+     (heading.top>=crest.bottom||heading.bottom<=crest.top||heading.left>=crest.right)),
+    focused:button===document.activeElement&&button.matches(':focus-visible'),
+    ring,crestGap:Math.max(r.top-crest.bottom,r.left-crest.right)-ring,
+    bottom:dock.top-r.bottom-ring,
+    fits:button.scrollWidth<=button.clientWidth&&button.scrollHeight<=button.clientHeight
+   };
+  },section==='people');
+  const label=JSON.stringify({section,width,height,state});
+  assert.ok(state.titleClear&&state.focused&&state.ring>0&&state.crestGap>=0&&state.bottom>=0&&state.fits,label);
+  assert.ok(await trigger.evaluate(reachable),label);
+ }
+}
+
 // Model a keyboard followed by a pan without another layout resize.
 // Keep a real selection so a replacement input with the same value fails.
 async function panInput(page,field,height,label){
@@ -194,6 +224,7 @@ async function dialogs(browser,theme){
    assert.equal(await current.locator('[data-ui-icon='+symbol+']').count(),1,symbol);
    assert.ok(await current.evaluate(reachable),symbol+' current route clipped');
    if(!magic)assert.equal(await page.locator('.campaign-sections [data-target=people]').getAttribute('aria-current'),'page');
+   if(mode==='keyboard')await verifyShortReturn(page,trigger,field,close,section);
   }
   await checkFonts(page,blocked);
   console.log(theme,'dialogs',sizes.length*4);

@@ -2145,6 +2145,17 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   white-space: normal;
   overflow-wrap: anywhere;
 }
+/* Leave room for the focus outline between the pinned crest and the dock. */
+@media (max-width: 360px) and (max-height: 280px) {
+  #book-add-spell, .campaign-toolbar button[data-campaign-action="create"] {
+    padding: 2px 6px;
+    line-height: 1.15;
+  }
+}
+@media (max-width: 540px) and (max-height: 280px) {
+  #book-add-spell, .campaign-toolbar button[data-campaign-action="create"] { outline-offset: 1px; }
+  #campaign-people-toolbar #campaign-section-heading { margin-inline-start: var(--touch, 44px); }
+}
 #book-add-spell { display: inline-grid; align-items: center; text-align: center; }
 #book-add-spell > span { grid-area: 1 / 1; }
 #book-add-spell:not([aria-disabled="true"]) .book-add-wait,
