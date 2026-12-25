@@ -259,9 +259,9 @@ async function checkEntry(size,control,bounds,focused=true){
   const b=el.getBoundingClientRect();
   const hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
   // A centred hit test misses a close button covering the end of a long line.
-  if(el.id==='play-manual-cast-reason'){
+  if(!el.matches('.dialog-close')){
    const close=el.closest('dialog').querySelector('.dialog-close').getBoundingClientRect();
-   if(close.left<b.right&&close.right>b.left&&close.top<b.bottom&&close.bottom>b.top)return {overlap:true};
+   if(close.left<b.right&&close.right>b.left&&close.top<b.bottom&&close.bottom>b.top)return {overlap:true,id:el.id||el.name||el.className,width:innerWidth,height:innerHeight};
   }
   return {id:el.id||el.className,active:el===document.activeElement,hit:el.contains(hit),
    left:b.left,right:innerWidth-b.right,top:b.top,bottom:innerHeight-b.bottom,

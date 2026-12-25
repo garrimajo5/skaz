@@ -890,7 +890,7 @@ test('campaign Tab waits for layout and yields when focus has already moved',()=
  const no=()=>false;
  const context=vm.createContext({
   $:()=>({addEventListener:(type,fn)=>{if(type==='focusin')focus=fn;}}),document,
-  rememberDialogReadingFocus:no,isNoteControl:no,isAgreementControl:no,isKeyboardAdvancementField:no,
+  isEntryControl:no,rememberDialogReadingFocus:no,isNoteControl:no,isAgreementControl:no,isKeyboardAdvancementField:no,
   questStepForDescription:no,requestAnimationFrame:fn=>{frame=fn;},
   revealWorkspaceDialogControl:options=>calls.push(options.resized),
  });

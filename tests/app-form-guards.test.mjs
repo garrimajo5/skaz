@@ -102,6 +102,23 @@ test('focusing a bottom navigation button reveals it in both scroll directions',
  assert.equal(nav.scrollLeft,65);
 });
 
+test('entry controls keep their width and use the space below the close button only when needed',()=>{
+ const h=harness();
+ const edges=h.run(`(()=>{
+  window.innerHeight=320;
+  const close={getBoundingClientRect:()=>({left:260,right:304,top:20,bottom:64})};
+  const dialog={clientTop:1,clientHeight:298,getBoundingClientRect:()=>({top:10}),querySelector:()=>close};
+  const content={parentElement:dialog,getBoundingClientRect:()=>({top:11,bottom:309})};
+  const measure=(right,height,entry=true)=>{
+   const field={matches:()=>entry,getBoundingClientRect:()=>({left:18,right,height})};
+   const {top,pinned}=dialogControlViewport(content,content,field);
+   return [top,pinned];
+  };
+  return [measure(280,44),measure(252,44),measure(280,260),measure(280,44,false)];
+ })()`);
+ assert.deepEqual(Array.from(edges,row=>Array.from(row)),[[64,true],[11,false],[11,false],[11,false]]);
+});
+
 test('advancement shows a clipped label with its visible field when the pair fits',()=>{
  const h=harness();
  const result=h.run(`(()=>{

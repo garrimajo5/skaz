@@ -3240,7 +3240,7 @@ $('#dialog-content').addEventListener('focusin',event=>{
  rememberDialogReadingFocus(event.currentTarget);
  const field=event.target;
  // Native Tab scrolling can miss a collapsing hint or a sticky health action.
- const revealOnTab=field.matches('.campaign-form :is(input,textarea,select,button):focus-visible, .hp-entry :is(input,button):focus-visible, .catalog-write-controls :is(input,select,button):focus-visible');
+ const revealOnTab=(isEntryControl(field)&&field.matches(':focus-visible'))||field.matches('.campaign-form :is(input,textarea,select,button):focus-visible, .catalog-write-controls :is(input,select,button):focus-visible');
  if(revealOnTab||field.matches('.advancement-class-choice input:focus-visible')||field.matches('#play-summon-form label > input')||isNoteControl(field)||isAgreementControl(field)||isKeyboardAdvancementField(field)||questStepForDescription(field))requestAnimationFrame(()=>{
   if(document.activeElement===field)revealWorkspaceDialogControl({resized:revealOnTab});
  });
@@ -3359,6 +3359,9 @@ function dialogControlRegion(content,field){
  // An auto-overflow field group may expand to its entire height after a rotation.
  return region&&region.scrollHeight>region.clientHeight&&getComputedStyle(region).overflowY==='auto'?region:content;
 }
+function isEntryControl(field){
+ return field?.matches?.(':is(.hp-entry,#wallet-operations,.wallet-editor) :is(input,button)');
+}
 function dialogControlViewport(content,region,field){
  const bounds=region.getBoundingClientRect();
  const viewport=window.visualViewport, start=viewport?.offsetTop??0;
@@ -3375,6 +3378,17 @@ function dialogControlViewport(content,region,field){
   if(bar.dataset.dialogSticky==='top')top=Math.max(top,edge.bottom);
   else bottom=Math.min(bottom,edge.top);
   pinned=true;
+ }
+ // On short screens the input may slide partly behind the fixed close button.
+ // Keep the full field accessible without narrowing the keypad or moving the dialog.
+ if(isEntryControl(field)){
+  const close=dialog?.querySelector?.('.dialog-close')?.getBoundingClientRect();
+  // Allow 4 px on each side for the focus outline.
+  const box=field.getBoundingClientRect();
+  if(close&&box.right>close.left&&box.left<close.right&&bottom-close.bottom>=box.height+8){
+   top=Math.max(top,close.bottom);
+   pinned=true;
+  }
  }
  return {top,bottom,pinned};
 }
@@ -3967,10 +3981,11 @@ if(typeof ResizeObserver!=='undefined'){
  const dialogContent=$('#dialog-content');
  if(dialogContent)new ResizeObserver(()=>{
   const field=document.activeElement;
-  if(field?.id!=='hp-value'||!dialogContent.contains(field)||(window.visualViewport?.scale??1)!==1)return;
+  if(!isEntryControl(field)||!dialogContent.contains(field)||(window.visualViewport?.scale??1)!==1)return;
   // Leave a deliberately scrolled-away field alone, but restore a clipped input.
   const box=field.getBoundingClientRect(),area=dialogContent.getBoundingClientRect();
-  if(box.bottom>area.top&&box.top<area.bottom&&(box.top<area.top||box.bottom>area.bottom)){
+  const {top,bottom}=dialogControlViewport(dialogContent,dialogControlRegion(dialogContent,field),field);
+  if(box.bottom>area.top&&box.top<area.bottom&&box.height<=bottom-top&&(box.top<top||box.bottom>bottom)){
    revealWorkspaceDialogControl({resized:true});
   }
  }).observe(dialogContent);
