@@ -37,7 +37,7 @@ async function measure(page) {
     };
     const caption = textBox(button.querySelector('.play-turn-caption'));
     const count = textBox(button.querySelector('strong'));
-    const icon = button.querySelector('[data-ui-icon]').getBoundingClientRect();
+    const icon = button.querySelector('[data-ui-icon] svg').getBoundingClientRect();
     const fits = item => item.left >= box.left - 0.1 && item.right <= box.right + 0.1;
     const valueCentered = Math.abs((icon.left + count.right - box.left - box.right) / 2) <= 1;
     return {id: button.id, x: box.x, y: box.y + scrollY, width: box.width, height: box.height,

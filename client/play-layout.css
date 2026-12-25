@@ -1414,8 +1414,8 @@ body[data-page="play"] .play-layout { display: block; }
   border-block-end: 1px solid var(--line);
 }
 .play-turn-counts {
-  --play-turn-icon-size: 24px;
-  --play-turn-gap: 4px;
+  --play-turn-icon-size: 16px;
+  --play-turn-gap: 8px;
   display: flex;
   flex-wrap: wrap;
   gap: 3px;
@@ -1432,7 +1432,7 @@ body[data-page="play"] .play-layout { display: block; }
   row-gap: 2px;
   min-block-size: var(--touch, 44px);
   min-inline-size: var(--touch, 44px);
-  padding: 3px 4px;
+  padding: 3px 6px;
   border-radius: var(--radius-control, 8px);
   background: transparent;
   white-space: normal;
@@ -1701,7 +1701,6 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
     gap: 1px;
   }
   .play-turn-counts button {
-    --play-turn-icon-size: 16px;
     --play-turn-gap: 2px;
     padding-inline: 0;
   }
