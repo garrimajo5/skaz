@@ -10,7 +10,7 @@ const checks=new Map([
  ['--heading',verifyHeadingInsets],['--resources',verifyResourceInsets],
  ['--sheet',verifySheetInsets],['--health',verifyHealthInsets],
  ['--wallet',verifyWalletInsets],['--combat',verifyCombatInsets],
- ['--charges',verifyChargeInsets],
+ ['--charges',verifyChargeInsets],['--manual',verifyManualInsets],
 ]);
 const verifyEdges=checks.get(mode);
 const insets=Boolean(verifyEdges)||mode==='--insets';
@@ -175,6 +175,21 @@ async function verifyHealthInsets(page,session,size){
  assert.ok(await trigger.evaluate(el=>document.activeElement===el));
 }
 
+async function verifyManualInsets(page,session,size){
+ const dialog=page.locator('#dialog');
+ const trigger=page.locator('[data-play-cast="srd51:2014:spell:fireball"]');
+ await trigger.press('Enter');
+ const reason=dialog.locator('#play-manual-cast-reason');
+ const agreement=dialog.locator('#play-manual-cast-agreed');
+ const apply=dialog.locator('#play-manual-cast-form [type=submit]');
+ await agreement.check();
+ await reason.fill('Дар храма');await settle(page);
+ await verifyEntryInsets(page,session,size,reason,dialog.locator('.dialog-close'),apply,'Дар храма');
+ assert.ok(await agreement.isChecked());
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
+ assert.ok(await trigger.evaluate(el=>document.activeElement===el));
+}
+
 async function verifyChargeInsets(page,session,size){
  const dialog=page.locator('#dialog'),trigger=page.locator('[data-play-charges]').first();
  await trigger.press('Enter');
@@ -243,6 +258,11 @@ async function checkEntry(size,control,bounds,focused=true){
  const state=await control.evaluate(el=>{
   const b=el.getBoundingClientRect();
   const hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
+  // A centred hit test misses a close button covering the end of a long line.
+  if(el.id==='play-manual-cast-reason'){
+   const close=el.closest('dialog').querySelector('.dialog-close').getBoundingClientRect();
+   if(close.left<b.right&&close.right>b.left&&close.top<b.bottom&&close.bottom>b.top)return {overlap:true};
+  }
   return {id:el.id||el.className,active:el===document.activeElement,hit:el.contains(hit),
    left:b.left,right:innerWidth-b.right,top:b.top,bottom:innerHeight-b.bottom,
    width:innerWidth,height:innerHeight,overflow:el.closest('dialog').scrollWidth-el.closest('dialog').clientWidth};
@@ -574,7 +594,7 @@ async function verify(page,size){
  return {selections,rotations,peopleFocus:await verifyPeopleFocus(page)};
 }
 
-const fixture=createQuickAccessFixture({campaignPeople:true,classAdvancement:mode==='--sheet',coinWalletWrites:mode==='--wallet',chargedItem:mode==='--charges'});
+const fixture=createQuickAccessFixture({campaignPeople:true,classAdvancement:mode==='--sheet',coinWalletWrites:mode==='--wallet',chargedItem:mode==='--charges',emptyThirdCircle:mode==='--manual'});
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
  const revision=async()=>(await (await fetch(origin+'/api/workspace')).json()).revision;
