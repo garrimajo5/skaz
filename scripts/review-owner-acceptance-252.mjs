@@ -354,12 +354,14 @@ async function checkPannedKeyboard(page,field,profile){
   const point=await allies.boundingBox();
   await page.touchscreen.tap(point.x+point.width/2,point.y+point.height/2);
   await frame(page);
-  await viewport(null,null);
-  await page.locator('#hero-allies-heading:focus').waitFor();
-  assert.ok(await allies.evaluate(el=>{
+  const visibleShortcut=()=>allies.evaluate(el=>{
    const r=el.getBoundingClientRect(),rail=el.parentElement.getBoundingClientRect();
    return r.left>=rail.left-1&&r.right<=rail.right+1&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
-  }),'Keep the selected shortcut visible when the keyboard closes');
+  });
+  assert.ok(await visibleShortcut(),'The outline must not displace a full-width shortcut on tap');
+  await viewport(null,null);
+  await page.locator('#hero-allies-heading:focus').waitFor();
+  assert.ok(await visibleShortcut(),'Keep the selected shortcut visible when the keyboard closes');
   await page.screenshot({path:join(out,profile.width+'-allies.png'),scale:'css'});
   assert.equal(await field.inputValue(),saved[0]);
  }finally{
