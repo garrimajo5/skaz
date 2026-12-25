@@ -1414,6 +1414,8 @@ body[data-page="play"] .play-layout { display: block; }
   border-block-end: 1px solid var(--line);
 }
 .play-turn-counts {
+  --play-turn-icon-size: 24px;
+  --play-turn-gap: 4px;
   display: flex;
   flex-wrap: wrap;
   gap: 3px;
@@ -1423,11 +1425,11 @@ body[data-page="play"] .play-layout { display: block; }
 .play-turn-counts button {
   flex: 0 1 auto;
   display: grid;
-  grid-template-columns: auto auto;
+  grid-template-columns: auto;
   align-content: center;
   justify-content: center;
   justify-items: center;
-  gap: 2px 4px;
+  row-gap: 2px;
   min-block-size: var(--touch, 44px);
   min-inline-size: var(--touch, 44px);
   padding: 3px 4px;
@@ -1439,12 +1441,22 @@ body[data-page="play"] .play-layout { display: block; }
   border-color: var(--muted);
   border-color: color-mix(in srgb, var(--muted) 78%, var(--line));
 }
-.play-turn-value { display: contents; }
-.play-turn-counts button [data-ui-icon] { grid-column: 1; grid-row: 1; color: var(--accent); }
+.play-turn-value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: stretch;
+  gap: var(--play-turn-gap);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  /* Reserve the largest count, but center the icon with the actual digits. */
+  min-inline-size: calc(4ch + var(--play-turn-icon-size) + var(--play-turn-gap));
+}
+.play-turn-counts button [data-ui-icon] { inline-size: var(--play-turn-icon-size); color: var(--accent); }
 .play-turn-counts button [data-ui-icon] svg,
 .play-battle-controls button [data-ui-icon] svg { width: 16px; height: 16px; }
-.play-turn-counts strong { grid-column: 2; grid-row: 1; min-inline-size: 4ch; text-align: center; font-variant-numeric: tabular-nums; }
-.play-turn-caption { grid-column: 1 / -1; color: var(--muted); font-size: var(--ui-small); }
+.play-turn-value strong { font-size: inherit; font-weight: inherit; }
+.play-turn-caption { color: var(--muted); font-size: var(--ui-small); }
 .play-resources {
   position: static;
   flex: 1 1 29rem;
@@ -1688,10 +1700,13 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
     max-inline-size: none;
     gap: 1px;
   }
-  .play-turn-counts button { column-gap: 2px; padding-inline: 0; }
-  .play-turn-counts button [data-ui-icon] { inline-size: 16px; }
+  .play-turn-counts button {
+    --play-turn-icon-size: 16px;
+    --play-turn-gap: 2px;
+    padding-inline: 0;
+  }
   .play-turn-caption { padding-inline: 3px; }
-  .play-turn-counts strong { font-size: var(--ui-small); }
+  .play-turn-value { font-size: var(--ui-small); }
 }
 
 .play-turn-card { display: contents; }
@@ -1778,6 +1793,7 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   .play-turn-mode[data-in-battle="true"] > [data-turn-mode-label="active"] { visibility: visible; }
   .play-turn-card .play-turn-counts {
     --play-turn-icon-size: 14px;
+    --play-turn-gap: 1px;
     /* Borrow up to half of the card padding when the rail is narrower than 300px. */
     margin-inline: clamp(-8px, calc((var(--play-rail-width) - 300px) / 2), 0px);
     max-inline-size: none;
@@ -1786,7 +1802,6 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   .play-turn-card .play-turn-counts button {
     flex: 1 1 min-content;
     min-block-size: 60px;
-    grid-template-columns: auto;
     align-items: center;
     justify-content: stretch;
     padding-inline: 0;
@@ -1798,21 +1813,10 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
     block-size: var(--play-turn-icon-size);
   }
   .play-turn-card .play-turn-value {
-    grid-column: 1 / -1;
-    grid-row: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    justify-self: stretch;
     gap: clamp(1px, calc(100% - 4ch - var(--play-turn-icon-size) - 1px), 6px);
     font-size: clamp(var(--ui-secondary), 1.32vw, 20px);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-    /* Keep room for four digits within the existing row. */
-    min-inline-size: calc(4ch + var(--play-turn-icon-size) + 1px);
   }
   .play-turn-card .play-turn-caption { padding-inline: 3px; }
-  .play-turn-card .play-turn-value strong { min-inline-size: 0; font-size: inherit; font-weight: inherit; }
   .play-rail-heading { display: block; margin: 0; color: var(--text); font-size: var(--ui-body); }
   .play-turn-card .play-rail-heading {
     color: var(--accent);

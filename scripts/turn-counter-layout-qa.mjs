@@ -39,8 +39,7 @@ async function measure(page) {
     const count = textBox(button.querySelector('strong'));
     const icon = button.querySelector('[data-ui-icon]').getBoundingClientRect();
     const fits = item => item.left >= box.left - 0.1 && item.right <= box.right + 0.1;
-    const compact = getComputedStyle(button.closest('.play-turn-card')).display === 'contents';
-    const valueCentered = compact ? null : Math.abs((icon.left + count.right - box.left - box.right) / 2) <= 1;
+    const valueCentered = Math.abs((icon.left + count.right - box.left - box.right) / 2) <= 1;
     return {id: button.id, x: box.x, y: box.y + scrollY, width: box.width, height: box.height,
       captionFits: fits(caption), countFits: fits(count), iconFits: fits(icon), valueCentered};
   }));
@@ -169,9 +168,9 @@ try {
               }), label + ' wallet mark');
             }
             if (!railIsOnTheRight) assert.equal(rows, minimumFont && width <= 390 ? 2 : 1, label + JSON.stringify(buttons.map(b=>b.width)));
+            assert.ok(buttons.every(button => button.valueCentered), label + ' centered icon and count');
             if (railIsOnTheRight) {
               assert.ok(buttons.every(button => button.height >= 60), label + ' turn tile height');
-              assert.ok(buttons.every(button => button.valueCentered === true), label + ' centered icon and count');
               if (!minimumFont) assert.equal(rows, 1, label);
               if (width === 1512 && !minimumFont) {
                 const countSize = await page.locator('#play-turn-attack strong').evaluate(node => parseFloat(getComputedStyle(node).fontSize));
