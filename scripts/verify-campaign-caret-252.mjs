@@ -1,8 +1,9 @@
+import {execFileSync} from 'node:child_process';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
-if(!process.argv[2])throw Error('Usage: node scripts/verify-campaign-caret-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type] [--sibling] [--escape|--retry|--offline-retry|--conflict]');
+if(!process.argv[2])throw Error('Usage: node scripts/verify-campaign-caret-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type] [--sibling] [--draft-compat|--escape|--retry|--offline-retry|--conflict]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const fixture=createQuickAccessFixture({campaignPeople:true});
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
@@ -308,6 +309,61 @@ async function conflictCard(page,theme,origin){
  console.log(theme,'conflict, comparison and explicit save OK');
 }
 
+async function draftCompatibility(browser,theme,origin){
+ // Exercise the real pre-radio editor. All data and API calls stay on the synthetic fixture.
+ const old='55d22c54e46696f62ed55cc57309d06fdf313482';
+ const assets=new Map(['app.js','campaign-people.js','campaign-people.css','campaign-people-model.js'].map(file=>
+  ['/'+file,execFileSync('git',['show',old+':client/'+file],{cwd:new URL('../',import.meta.url),maxBuffer:4*1024*1024})]));
+ for(const width of [320,1512])for(const rollback of [false,true]){
+  const context=await browser.newContext({viewport:{width,height:width===320?568:982},hasTouch:true});
+  try{
+   await context.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+   const p=await context.newPage();
+   p.setDefaultTimeout(7500);
+   let previous=!rollback,posts=0;
+   p.on('request',req=>{if(req.method()==='POST')posts++;});
+   const delivered=new Set();
+   await p.route(url=>url.origin===origin&&assets.has(url.pathname),route=>{
+    const file=new URL(route.request().url()).pathname;
+    if(!previous)return route.continue();
+    delivered.add(file);
+    return route.fulfill({body:assets.get(file),contentType:file.endsWith('.css')?'text/css':'application/javascript'});
+   });
+   async function open(){
+    await p.locator('#sync-status[data-status=ready]').waitFor();
+    assert.equal(await p.locator('body').getAttribute('data-theme'),theme);
+    if(width===320){
+     await p.locator('.bottomnav [data-page=campaign]').tap();
+     await p.locator('.campaign-sections [data-target=people]').tap();
+    }else await p.locator('.sidebar [data-campaign-people-shortcut]').tap();
+    await p.getByRole('button',{name:'Добавить персонажа',exact:true}).tap();
+    await p.locator('#campaign-field-knowledge').waitFor();
+    if(previous)assert.equal(delivered.size,assets.size);
+   }
+   await p.goto(origin+'/#play');
+   await open();
+   const text='Догадка '+theme+' '+width+' '+(rollback?'откат':'обновление');
+   const field=p.locator('#campaign-field-knowledge');
+   const select=p.locator('select[name=kind]');
+   const radio=p.getByRole('radio',{name:'Предположение'});
+   await field.fill(text);
+   if(previous)await select.selectOption('assumption');
+   else await radio.check();
+   p.once('dialog',d=>d.accept());
+   await p.keyboard.press('Escape');
+   await p.locator('#dialog').waitFor({state:'hidden'});
+   previous=!previous;
+   await p.reload();
+   await open();
+   assert.equal(await field.inputValue(),text);
+   if(previous)assert.equal(await select.inputValue(),'assumption');
+   else assert.ok(await radio.isChecked());
+   assert.equal(posts,0);
+   console.log(theme,width,rollback?'rollback':'upgrade','draft kind and text OK');
+  }finally{await context.close();}
+ }
+}
+
 async function repeatEscape(page,theme){
  await page.setViewportSize({width:1512,height:982});
  let posts=0;page.on('request',req=>{if(req.method()==='POST')posts++});
@@ -381,6 +437,10 @@ try{
  });
  try{
   for(const theme of ['polar','coal','atlas']){
+   if(process.argv.includes('--draft-compat')){
+    await draftCompatibility(browser,theme,origin);
+    continue;
+   }
    const context=await browser.newContext({viewport:{width:390,height:844},hasTouch:true});
    await context.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
    const page=await context.newPage();
