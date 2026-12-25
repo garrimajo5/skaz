@@ -3254,18 +3254,22 @@ $('#dialog').addEventListener('close', event=>{
   restoreHistorySheet();
  }
 });
-// Repeated Escape can produce a non-cancelable native dialog cancel event.
-// Ask about the campaign draft while the key itself is still cancelable.
-// Disabling the submit button can move focus to body while the write is pending.
+function keepDialogOnCancel(){
+ return (typeof SkazCampaign!=='undefined'&&!SkazCampaign.allowClose())||modalCancel?.();
+}
+// A native cancel can be non-cancelable even on the next visit. Handle a
+// nested return or draft prompt while Escape itself is still cancelable.
 document.addEventListener('keydown',event=>{
  if(event.key!=='Escape'||event.defaultPrevented||event.isComposing||!event.cancelable)return;
- if(!event.currentTarget.querySelector('#dialog[open] .campaign-form'))return;
+ const dialog=$('#dialog');
+ if(!dialog.open)return;
+ if(event.repeat){event.preventDefault();return;}
+ if(!modalCancel&&!dialog.querySelector('.campaign-form'))return;
  event.preventDefault();
- if(!event.repeat)closeModal();
+ if(!keepDialogOnCancel())dialog.close();
 });
 $('#dialog').addEventListener('cancel',event=>{
- if(event.defaultPrevented)return;
- if((typeof SkazCampaign!=='undefined'&&!SkazCampaign.allowClose())||modalCancel?.())event.preventDefault();
+ if(!event.defaultPrevented&&keepDialogOnCancel())event.preventDefault();
 });
 $('#skip-to-content').addEventListener('click',()=>{
  const content=$('#main');

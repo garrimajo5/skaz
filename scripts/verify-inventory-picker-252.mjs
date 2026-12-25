@@ -43,7 +43,17 @@ b=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.
   await key.press('Tab');await frame();
   assert.ok(await take.evaluate(focus)&&await take.evaluate(hit),'add '+width);
   await take.tap();await l('#inventory-quantity').waitFor();
+  await l('#inventory-quantity').fill('2');
+  // Exercise both ways back on repeated visits to the same native dialog.
   await l('#inventory-add-back').tap();await frame();await take.waitFor();
+  assert.ok(await take.evaluate(focus)&&await take.evaluate(hit),'back button '+width);
+  await take.tap();await l('#inventory-quantity').fill('2');
+  try{
+   for(let i=0;i<4;i++){
+    await key.down('Escape');await frame();
+    assert.ok(await take.isVisible()&&await take.evaluate(focus),'Escape '+width+' repeat '+i);
+   }
+  }finally{await key.up('Escape');}
   assert.ok(await take.evaluate(focus)&&await take.evaluate(hit),'quantity return '+width);
   assert.equal(await field.inputValue(),'Potion of Healing');
   await key.press('Escape');await frame();

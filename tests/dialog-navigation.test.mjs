@@ -889,27 +889,57 @@ test('campaign Tab waits for layout and yields when focus has already moved',()=
  assert.equal(frame,null,'unrelated controls keep native focus behavior');
 });
 
-test('campaign Escape respects composition, handled keys and held Escape without affecting other dialogs',()=>{
- const start=source.indexOf("document.addEventListener('keydown',event=>{",source.indexOf('// Repeated Escape'));
- const end=source.indexOf("$('#dialog').addEventListener('cancel'",start);
- let handle,closed=0,campaign=true;
- vm.runInNewContext(source.slice(start,end),{document:{addEventListener:(_,fn)=>handle=fn},closeModal:()=>closed++});
- const press=options=>{
-  let blocked=false;
-  handle({key:'Escape',cancelable:true,currentTarget:{querySelector:s=>s==='#dialog[open] .campaign-form'&&campaign},
-   preventDefault:()=>{blocked=true;},...options});
-  return blocked;
+test('nested Escape handles only one step, honours drafts and retains native cancel',()=>{
+ const start=source.indexOf('function keepDialogOnCancel(');
+ const end=source.indexOf("$('#skip-to-content').addEventListener",start);
+ assert.ok(start>=0&&end>start);
+ let returns=0,closes=0,prompts=0,canClose=true,campaign=false;
+ const listeners={};
+ const events={addEventListener:(type,fn)=>{listeners[type]=fn;}};
+ const dialog={...events,open:true,querySelector:s=>s==='.campaign-form'&&campaign,close(){closes++;}};
+ const context={
+  document:events,$:()=>dialog,
+  SkazCampaign:{allowClose(){prompts++;return canClose;}},
+  modalCancel:()=>{returns++;return true;}
  };
- for(const options of [{key:'Tab'},{defaultPrevented:true},{isComposing:true},{cancelable:false}]){
-  assert.equal(press(options),false);
+ vm.runInNewContext(source.slice(start,end),context);
+ function send(type,props={}){
+  const event={key:'Escape',cancelable:true,preventDefault(){this.defaultPrevented=true;},...props};
+  listeners[type](event);
+  return Boolean(event.defaultPrevented);
  }
- assert.equal(press({repeat:true}),true);
- assert.equal(closed,0);
- assert.equal(press({}),true);
- assert.equal(closed,1);
- campaign=false;
- assert.equal(press({}),false);
- assert.equal(closed,1);
+ for(const props of [{key:'Tab'},{isComposing:true},{cancelable:false}]){
+  assert.equal(send('keydown',props),false);
+ }
+ send('keydown',{defaultPrevented:true});
+ assert.ok(send('keydown',{repeat:true}));
+ assert.equal(prompts,0);
+ assert.ok(send('keydown'));
+ context.modalCancel=null;
+ assert.ok(send('keydown',{repeat:true}));
+ assert.equal(send('keydown'),false,'ordinary dialog delegates one press to the browser');
+ assert.deepEqual([returns,closes,prompts],[1,0,1]);
+ context.modalCancel=()=>{returns++;return true;};
+ canClose=false;
+ assert.ok(send('keydown'));
+ assert.equal(returns,1,'draft veto runs before nested return');
+ canClose=true;
+ assert.ok(send('cancel'));
+ assert.equal(returns,2);
+ context.modalCancel=()=>false;
+ assert.ok(send('keydown'));
+ assert.equal(closes,1,'invalid parent falls back to close');
+
+ campaign=true;
+ context.modalCancel=null;
+ canClose=false;
+ assert.ok(send('keydown'));
+ assert.equal(closes,1,'declined campaign prompt keeps the draft open');
+ canClose=true;
+ assert.ok(send('keydown',{repeat:true}));
+ assert.equal(closes,1);
+ assert.ok(send('keydown'));
+ assert.equal(closes,2);
 });
 
 test('one held Enter cannot trigger the next command after focus moves or a write completes',()=>{
