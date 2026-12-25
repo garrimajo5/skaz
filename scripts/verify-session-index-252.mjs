@@ -43,7 +43,7 @@ async function verify(browser,theme,large){
      const compact=number?.getClientRects().length>0;
      const text=compact?getComputedStyle(number,'::before').content:el.textContent;
      return {compact,text,full:el.textContent,index:number?.dataset.sessionIndex,overflow:el.scrollWidth-el.clientWidth,
-      height:h.offsetHeight,lines:box.height/parseFloat(getComputedStyle(el).lineHeight),
+      bounds:[h.offsetHeight,action.left,action.top,action.width,action.height],lines:box.height/parseFloat(getComputedStyle(el).lineHeight),
       gap:action.left-box.right,touch:Math.min(action.width,action.height),
       hit:button.contains(document.elementFromPoint(action.left+action.width/2,action.top+action.height/2))};
     });
@@ -53,8 +53,8 @@ async function verify(browser,theme,large){
     assert.ok(!info.compact||info.text.includes('№01'),label);
     assert.ok(info.overflow<=1&&info.lines<=1.05&&info.hit&&info.gap>=0&&info.touch>=44,label);
     if(width>=521)assert.equal(info.compact,false,label);
-    if(mode==='start')start.set(width,info.height);
-    if(mode==='next')assert.equal(info.height,start.get(width),label);
+    if(mode==='start')start.set(width,info.bounds);
+    if(mode==='next')assert.deepEqual(info.bounds,start.get(width),label);
     if(large&&theme==='polar'&&((mode==='next'&&width===320)||(mode==='back'&&width===390))){
      await page.screenshot({path:resolve(out,mode+'-'+width+'.png')});
     }
