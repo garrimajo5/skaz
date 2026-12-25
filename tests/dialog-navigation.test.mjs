@@ -357,6 +357,7 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  let position={top:420,bottom:464};
  let fieldType='resize-enabled';
  let label=null,inlineNav=null,featureDescription=null,featPicker=null;
+ let labelSelector='#sheet-form .sheet-counter label';
  const inlineCalls=[],scrolls=[];
  const field={
   matches(selector){
@@ -370,7 +371,7 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
   },
   closest(selector){
    if(selector==='#dialog-content')return region;
-   if(selector==='#sheet-form .sheet-counter label')return label;
+   if(selector.split(', ').includes(labelSelector))return label;
    if(selector==='.catalog-reader-nav')return inlineNav;
    if(selector==='[data-advancement-feat-picker]')return featPicker;
    return null;
@@ -454,6 +455,11 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
  position={top:28,bottom:72};
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
  assert.equal(scrolls.at(-1),'label','a visible field still reveals its clipped label');
+ scrolls.pop();
+ labelSelector='.catalog-write-controls';
+ labelHeight=186;
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(scrolls.at(-1),'label','quantity and actions stay together when the group fits');
  position={top:420,bottom:464};
  labelHeight=420;
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);

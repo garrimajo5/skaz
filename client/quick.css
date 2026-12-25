@@ -671,6 +671,47 @@ nav i[hidden]{display:none}
  }
 }
 
+/* A short catalogue form needs one scroll surface. Keep the close button
+   out of the action column, including when a write changes to retry. */
+@media (max-height: 480px), (max-width: 560px) {
+ #dialog[data-catalog-write]:not([data-dialog-viewport]) {
+  margin: 8px auto 0;
+  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
+ }
+ #dialog[data-catalog-write]:not([data-dialog-viewport]) > #dialog-content {
+  max-height: calc(100vh - 18px);
+  max-height: calc(100dvh - 18px);
+  padding: 12px calc(var(--touch) + 16px) 12px 12px;
+  scroll-padding-block: 6px;
+ }
+ #dialog[data-catalog-write] > .dialog-close {
+  inset-block-start: 6px;
+  inset-inline-end: 8px;
+  width: var(--touch);
+  height: var(--touch);
+  padding: 0;
+ }
+}
+#dialog[data-catalog-write] .dialog-actions {
+ flex-wrap: wrap;
+ gap: 6px;
+ margin-block-start: 6px;
+}
+#dialog[data-catalog-write] .dialog-actions > button {
+ flex: 1 1 max-content;
+ min-inline-size: 0;
+}
+#dialog[data-catalog-write] :is(.dialog-actions button, [data-catalog-save], #inventory-quantity, #spellbook-status) {
+ min-block-size: var(--touch);
+ max-inline-size: 100%;
+ padding: 3px 6px;
+ line-height: 1.15;
+ scroll-margin-block: 6px;
+}
+#spellbook-form .catalog-write-controls { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
+#spellbook-form [data-catalog-save] { justify-self: start; }
+
 /* A software keyboard reduces the visible area without resizing the page. */
 #dialog[open][data-dialog-viewport] {
  position: fixed;
