@@ -607,7 +607,7 @@ nav i[hidden]{display:none}
 }
 
 /* A short, narrow window needs a single search row even without a virtual keyboard. */
-@media (max-height: 300px) and (max-width: 479px) {
+@media (max-height: 300px) and (max-width: 559px) {
  #dialog[data-catalog-picker="play-search-panel"] > #dialog-content { padding-block: 4px; }
  #play-search-panel :is(h2, label) {
   position: absolute;
@@ -633,6 +633,10 @@ nav i[hidden]{display:none}
   clip-path: inset(50%);
   white-space: nowrap;
  }
+}
+
+/* Reserve room for the query before placing its label alongside it. */
+@media (max-height: 280px) and (min-width: 560px) and (orientation: landscape) {
  #play-search-form {
   grid-template-columns: max-content minmax(0, 1fr) auto;
   margin-inline-end: 52px;
