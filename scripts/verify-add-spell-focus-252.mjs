@@ -4,13 +4,16 @@ import {resolve} from 'node:path';
 import {createFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
 
-const [pkg,mode,...extra]=process.argv.slice(2);
-if(!pkg||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-add-spell-focus-252.mjs PLAYWRIGHT_PACKAGE [--large-type]');
+const [pkg,...args]=process.argv.slice(2);
+const narrow=args.includes('--narrow');
+const [mode,...extra]=args.filter(flag=>flag!=='--narrow');
+const width=narrow?320:700;
+if(!pkg||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-add-spell-focus-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--narrow]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const store=createFieldFixture();
 const server=createApp(store);
-const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:mode?['--blink-settings=minimumFontSize=24']:[]});
+const browser=await chromium.launch({ignoreDefaultArgs:['--hide-scrollbars'],...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:mode?['--blink-settings=minimumFontSize=24']:[]});
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const hit=el=>{
  const r=el.getBoundingClientRect();
@@ -62,13 +65,18 @@ try{
  for(const cancel of [true,false]){
   await page.setViewportSize({width:820,height:1180});await frame(page);
   await add.tap();await search.fill('Тишина');
-  await page.setViewportSize({width:700,height:212});await frame(page);
+  await page.setViewportSize({width,height:212});await frame(page);
   assert.ok(await search.evaluate(hit));
   if(cancel){
    await page.keyboard.press('Escape');
   }else{
    await search.press('Enter');
    const choice=l('[data-play-search-result]').filter({hasText:'Тишина'}).first();
+   await choice.waitFor();await frame(page);
+   assert.ok(await choice.evaluate(el=>{
+    const row=el.getBoundingClientRect(),list=el.closest('.catalog-picker-results').getBoundingClientRect();
+    return row.top>=list.top&&row.bottom<=list.bottom&&el.contains(document.elementFromPoint(row.left+row.width/2,row.top+row.height/2));
+   }),'First result must be readable and tappable without scrolling');
    await choice.tap();
    await l('#spellbook-status').selectOption('known');
    await l('#spellbook-save').tap();await ready(page);
@@ -106,7 +114,7 @@ try{
  await silence.waitFor();
  assert.equal(await silence.count(),1);
  assert.equal(store.read().state.hp,33);assert.equal(store.read().state.slots[1],4);
- console.log(mode||'normal','cancel/save focus OK, round 2 ended, Тишина ×1, HP 33 slots 4');
+ console.log(width,mode||'normal','cancel/save focus OK, round 2 ended, Тишина ×1, HP 33 slots 4');
 }finally{
  await browser.close();
  if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}

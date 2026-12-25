@@ -606,6 +606,23 @@ nav i[hidden]{display:none}
  .play-search-feedback { margin-top: 8px; }
 }
 
+/* A short, narrow window needs a single search row even without a virtual keyboard. */
+@media (max-height: 300px) and (max-width: 479px) {
+ #dialog[data-catalog-picker="play-search-panel"] > #dialog-content { padding-block: 4px; }
+ #play-search-panel :is(h2, label) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+ }
+ #play-search-form { margin-inline-end: 44px; column-gap: 4px; }
+ #play-search-form :is(input, button) { padding: 4px 6px; line-height: 1.2; }
+ #play-search-form input::-webkit-search-cancel-button { margin-inline-start: 4px; }
+ #play-search-feedback { margin-block-start: 4px; padding-block: 2px; }
+}
+
 /* Keep a full result readable in a short landscape window with large text. */
 @media (max-height: 280px) and (min-width: 480px) and (orientation: landscape) {
  .catalog-picker h2 {
