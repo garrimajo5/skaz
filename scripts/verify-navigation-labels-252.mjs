@@ -6,8 +6,9 @@ import {resolve} from 'node:path';
 
 const heading=process.argv[3]==='--heading';
 const resources=process.argv[3]==='--resources';
-const insets=resources||heading||process.argv[3]==='--insets';
-if(!process.argv[2]||process.argv.length>(insets?4:3))throw Error('Usage: node scripts/verify-navigation-labels-252.mjs PLAYWRIGHT_PACKAGE_JSON [--insets|--heading|--resources]');
+const sheet=process.argv[3]==='--sheet';
+const insets=sheet||resources||heading||process.argv[3]==='--insets';
+if(!process.argv[2]||process.argv.length>(insets?4:3))throw Error('Usage: node scripts/verify-navigation-labels-252.mjs PLAYWRIGHT_PACKAGE_JSON [--insets|--heading|--resources|--sheet]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const origin='http://127.0.0.1:4337';
 const profiles=[[1512,982],[1180,820],[820,1180],[1000,568],[744,1133],[390,844],[320,568],[700,320],[1180,460]];
@@ -156,6 +157,28 @@ async function checkResourceEdge(target,size,width,height,insets){
  });
  assert.ok(state.focused&&state.hit&&state.left>=left-1&&state.right>=right-1&&
   state.top>=top-1&&state.bottom>=bottom-1,JSON.stringify({width,height,size,insets,state}));
+}
+
+async function verifySheetInsets(page,session,size){
+ for(const [width,height] of [[320,568],[390,844],[568,320],[700,320],[720,900],[744,1133],[820,1180],[1000,568],[1000,600],[1133,744],[1180,820],[1512,982]]){
+  await page.setViewportSize({width,height});await settle(page);
+  for(const [left,right,top,bottom] of [[0,0,0,0],[44,0,0,20],[0,44,0,20],[0,0,32,28]]){
+   await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right,top,bottom}});await settle(page);
+   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));await settle(page);
+   const items=page.locator('.hero-toolbar .profile-sections button:visible');
+   await page.keyboard.press('Tab');
+   for(const [name,target] of [['level',page.locator('#advance-class')],['first',items.first()],['last',items.last()]]){
+    await target.focus();await settle(page);
+    const state=await target.evaluate(el=>{
+     const b=el.getBoundingClientRect(),css=getComputedStyle(el),pad=Math.max(0,parseFloat(css.outlineWidth)+parseFloat(css.outlineOffset));
+     const hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
+     return {left:Math.round(b.left-pad),right:Math.round(innerWidth-b.right-pad),top:Math.round(b.top-pad),bottom:Math.round(innerHeight-b.bottom-pad),hit:el.contains(hit),active:el.matches(':focus-visible')&&parseFloat(css.outlineWidth)>0,other:hit?.id};
+    });
+    assert.ok(state.active&&state.hit&&state.left>=left-1&&state.right>=right-1&&state.top>=top-1&&state.bottom>=bottom-1,
+      JSON.stringify({size,width,height,left,right,top,bottom,name,state}));
+   }
+  }
+ }
 }
 
 async function verifyResourceInsets(page,session,size){
@@ -435,7 +458,7 @@ async function verify(page,size){
  return {selections,rotations,peopleFocus:await verifyPeopleFocus(page)};
 }
 
-const fixture=createQuickAccessFixture({campaignPeople:true});
+const fixture=createQuickAccessFixture({campaignPeople:true,classAdvancement:sheet});
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
  const revision=async()=>(await (await fetch(origin+'/api/workspace')).json()).revision;
@@ -447,12 +470,12 @@ try{
    if(insets){
     const page=await browser.newPage({hasTouch:true});
     try{
-     if(heading||resources){
+     if(heading||resources||sheet){
       await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),size===24?'coal':size===16?'atlas':'polar');
-      await page.goto(origin+'/#play');
+      await page.goto(origin+(sheet?'/#hero':'/#play'));
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.evaluate(()=>document.fonts.ready);
-      const verifyEdges=heading?verifyHeadingInsets:verifyResourceInsets;
+      const verifyEdges=sheet?verifySheetInsets:heading?verifyHeadingInsets:verifyResourceInsets;
       await verifyEdges(page,await page.context().newCDPSession(page),size);
      }else await verifyInsets(page,size);
      assert.equal(await revision(),before);

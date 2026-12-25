@@ -9,8 +9,8 @@ const spellNames = [
   'misty-step', 'fireball', 'counterspell',
 ];
 
-export function createQuickAccessFixture({lastSlot = false, wizardBook = false, loseCastResponse = false,coinWalletWrites = false,campaignPeople = false, chargedItem = false, healingPotions = true, extraItems = [], extraSpells = [], quests = []} = {}) {
-  const store = openStore(':memory:',{coinWalletWrites,campaignPeople});
+export function createQuickAccessFixture({lastSlot = false, wizardBook = false, loseCastResponse = false,coinWalletWrites = false,campaignPeople = false, classAdvancement = false, chargedItem = false, healingPotions = true, extraItems = [], extraSpells = [], quests = []} = {}) {
+  const store = openStore(':memory:',{coinWalletWrites,campaignPeople,classAdvancement});
   const initial = store.read();
   store.createCampaign({
     mutationId: randomUUID(),
@@ -45,7 +45,7 @@ export function createQuickAccessFixture({lastSlot = false, wizardBook = false, 
   if (chargedItem) store.addInventory(command({catalogId: 'srd51:2014:item:wand-of-secrets', quantity: 1}));
 
   for(const catalogId of extraItems)store.addInventory(command({catalogId,quantity:1}));
-  const server = createApp(store);
+  const server = createApp(store,{classAdvancement});
   if (loseCastResponse) {
     let pending = true;
     server.prependListener('request', (request, response) => {
