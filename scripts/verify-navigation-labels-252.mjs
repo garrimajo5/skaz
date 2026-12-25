@@ -5,14 +5,16 @@ import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 
-const heading=process.argv[3]==='--heading';
-const resources=process.argv[3]==='--resources';
-const sheet=process.argv[3]==='--sheet';
-const combat=process.argv[3]==='--combat';
-const wallet=process.argv[3]==='--wallet';
-const health=process.argv[3]==='--health';
-const insets=combat||wallet||health||sheet||resources||heading||process.argv[3]==='--insets';
-if(!process.argv[2]||process.argv.length>(insets?4:3))throw Error('Usage: node scripts/verify-navigation-labels-252.mjs PLAYWRIGHT_PACKAGE_JSON [--insets|--heading|--resources|--sheet|--health|--wallet|--combat]');
+const mode=process.argv[3];
+const checks=new Map([
+ ['--heading',verifyHeadingInsets],['--resources',verifyResourceInsets],
+ ['--sheet',verifySheetInsets],['--health',verifyHealthInsets],
+ ['--wallet',verifyWalletInsets],['--combat',verifyCombatInsets],
+ ['--charges',verifyChargeInsets],
+]);
+const verifyEdges=checks.get(mode);
+const insets=Boolean(verifyEdges)||mode==='--insets';
+if(!process.argv[2]||process.argv.length>(insets?4:3))throw Error('Usage: node scripts/verify-navigation-labels-252.mjs PLAYWRIGHT_PACKAGE_JSON [--insets|'+[...checks.keys()].join('|')+']');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const origin='http://127.0.0.1:4337';
 const profiles=[[1512,982],[1180,820],[820,1180],[1000,568],[744,1133],[390,844],[320,568],[700,320],[1180,460]];
@@ -171,6 +173,23 @@ async function verifyHealthInsets(page,session,size){
  await verifyEntryInsets(page,session,size,field,close,apply);
  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
  assert.ok(await trigger.evaluate(el=>document.activeElement===el));
+}
+
+async function verifyChargeInsets(page,session,size){
+ const dialog=page.locator('#dialog'),trigger=page.locator('[data-play-charges]').first();
+ await trigger.press('Enter');
+ const field=dialog.locator('#charges-amount'),apply=dialog.locator('#charges-form [type=submit]');
+ await field.fill('4');await settle(page);
+ await verifyEntryInsets(page,session,size,field,dialog.locator('.dialog-close'),apply,'4');
+ const agreement=dialog.locator('#charges-agreed');
+ await agreement.check();
+ const note=dialog.locator('#charges-agreement-note');
+ await note.fill('До отдыха');await settle(page);
+ await verifyEntryInsets(page,session,size,note,dialog.locator('.dialog-close'),apply,'До отдыха');
+ assert.equal(await field.inputValue(),'4');
+ assert.ok(await agreement.isChecked());
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
+ assert.ok(await page.locator('#inventory-page [data-inventory-charges]').first().evaluate(el=>document.activeElement===el));
 }
 
 async function verifyCombatInsets(page,session,size){
@@ -555,7 +574,7 @@ async function verify(page,size){
  return {selections,rotations,peopleFocus:await verifyPeopleFocus(page)};
 }
 
-const fixture=createQuickAccessFixture({campaignPeople:true,classAdvancement:sheet,coinWalletWrites:wallet});
+const fixture=createQuickAccessFixture({campaignPeople:true,classAdvancement:mode==='--sheet',coinWalletWrites:mode==='--wallet',chargedItem:mode==='--charges'});
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
  const revision=async()=>(await (await fetch(origin+'/api/workspace')).json()).revision;
@@ -567,12 +586,11 @@ try{
    if(insets){
     const page=await browser.newPage({hasTouch:true});
     try{
-     if(combat||wallet||health||heading||resources||sheet){
+     if(verifyEdges){
       await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),size===24?'coal':size===16?'atlas':'polar');
-      await page.goto(origin+(sheet?'/#hero':'/#play'));
+      await page.goto(origin+(mode==='--sheet'?'/#hero':'/#play'));
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.evaluate(()=>document.fonts.ready);
-      const verifyEdges=combat?verifyCombatInsets:wallet?verifyWalletInsets:health?verifyHealthInsets:sheet?verifySheetInsets:heading?verifyHeadingInsets:verifyResourceInsets;
       await verifyEdges(page,await page.context().newCDPSession(page),size);
      }else await verifyInsets(page,size);
      assert.equal(await revision(),before);
