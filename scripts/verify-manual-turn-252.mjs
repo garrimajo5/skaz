@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {holdEnter} from './hold-enter-252.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
@@ -66,18 +67,10 @@ async function play(width,height,theme){
   assert.equal((await read()).state.slots[1],2);
   const counter=l('#play-turn-action');
   const form=l('#play-turn-form');
-  const hold=async control=>{
-   await control.focus();
-   try{
-    for(let i=0;i<4;i++)await page.keyboard.down('Enter');
-   }finally{await page.keyboard.up('Enter');}
-  };
   for(const [selector,value] of [['[name=remaining]',2],['[name=maximum]',3],['button[type=submit]',1]]){
-   await hold(counter);
-   assert.ok(await form.isVisible(),'held opener must not submit');
+   await holdEnter(page,counter,async()=>assert.ok(await form.isVisible(),'held opener must not submit'));
    await form.locator('[name=remaining]').fill(String(value));
-   await hold(form.locator(selector));
-   assert.ok(!(await form.isVisible()),'held save must not reopen');
+   await holdEnter(page,form.locator(selector),async()=>assert.ok(!(await form.isVisible()),'held save must not reopen'));
    assert.ok(await counter.evaluate(b=>document.activeElement===b),'focus returns to counter');
    await counts(value,1);
   }
