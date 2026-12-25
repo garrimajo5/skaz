@@ -69,6 +69,7 @@ const SkazCampaignModel=(()=>{
     const values={};
     for(const element of Array.from(form.elements)){
       if(element instanceof HTMLInputElement && element.name){
+        if(element.type==='radio'&&!element.checked)continue;
         values[element.name]=element.type==='checkbox'?element.checked:element.value;
       }else if((element instanceof HTMLTextAreaElement||element instanceof HTMLSelectElement)&&element.name){
         values[element.name]=element.value;
@@ -84,6 +85,7 @@ const SkazCampaignModel=(()=>{
          !element.name||!Object.hasOwn(values,element.name))continue;
       const value=values[element.name];
       if(element instanceof HTMLInputElement&&element.type==='checkbox')element.checked=value===true;
+      else if(element instanceof HTMLInputElement&&element.type==='radio')element.checked=element.value===value;
       else element.value=String(value);
     }
   }
