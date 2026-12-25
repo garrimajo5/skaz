@@ -156,14 +156,17 @@ async function verifyHeadingInsets(page,session,size){
    return {selector,left:b.left,right:innerWidth-b.right,top:b.top,width:b.width,height:b.height,
     hit:el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))};
   }),action);
-  if(route==='play'&&insets.top){
+  if(action&&(insets.top||insets.right)){
    await page.keyboard.press('Tab');
    const ring=await page.locator(action).evaluate(el=>{
     el.focus({preventScroll:true});
-    const css=getComputedStyle(el);
-    return el.getBoundingClientRect().top-parseFloat(css.outlineWidth)-parseFloat(css.outlineOffset);
+    const css=getComputedStyle(el),b=el.getBoundingClientRect();
+    const clearance=parseFloat(css.outlineWidth)+parseFloat(css.outlineOffset);
+    return {visible:el.matches(':focus-visible')&&parseFloat(css.outlineWidth)>0,
+     top:b.top-clearance,right:innerWidth-b.right-clearance};
    });
-   assert.ok(ring>=insets.top-1,JSON.stringify({width,height,size,ring}));
+   assert.ok(ring.visible&&ring.top>=insets.top-1&&ring.right>=insets.right-1,
+    JSON.stringify({route,width,height,insets,size,ring}));
   }
   for(const box of boxes){
    assert.ok(box.width>0&&box.height>0&&box.left>=insets.left-1&&box.right>=insets.right-1&&
