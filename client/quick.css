@@ -538,6 +538,14 @@ nav i[hidden]{display:none}
 [data-catalog-save="busy"] > .catalog-save-busy,
 [data-catalog-save="retry"] > .catalog-save-retry { visibility: visible; }
 [data-catalog-save][aria-disabled="true"] { cursor: default; }
+.catalog-save-retry small { display: none; }
+/* On short screens the full status may be below the scrollport. Reserve both
+   lines up front so a lost response never moves the next tap. */
+@media (max-height: 360px) {
+ [data-catalog-save] { padding-block: 4px; }
+ .catalog-save-retry { line-height: 1.1; }
+ .catalog-save-retry small { display: block; font-size: .86em; font-weight: normal; }
+}
 .catalog-save-feedback { color: var(--red); line-height: 1.45; min-height: 2.9em; margin: 8px 0 0; }
 
 /* Anchor the search controls; only the feedback and results need to scroll. */

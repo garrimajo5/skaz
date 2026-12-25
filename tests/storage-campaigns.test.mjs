@@ -910,6 +910,7 @@ test('an open inventory form retries its confirmed quantity without making a new
   await writing;
   assert.equal(save.dataset.catalogSave,'retry');
   assert.equal(field.value,'2');
+  assert.equal(h.get('#inventory-add-save-reason').textContent,'Сбой сервера');
   assert.match(h.get('#inventory-add-save-feedback').textContent,/того же количества/);
   await submit();
   assert.deepEqual(calls,[calls[0],calls[0]]);
