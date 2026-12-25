@@ -141,6 +141,14 @@ try {
               }), 1, label);
             }
             assert.ok(startBox.fits && startBox.height >= 44 && startBox.width >= 44, label);
+            const clientWidth = await page.evaluate(() => document.documentElement.clientWidth);
+            if (width === 320) {
+              // An overlay scrollbar can hide the wrap seen at 303 CSS pixels on Windows.
+              if (process.env.SKAZ_QA_CLIENT_WIDTH_320) {
+                assert.equal(clientWidth, Number(process.env.SKAZ_QA_CLIENT_WIDTH_320), label + ' effective width');
+              }
+              assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), clientWidth, label + ' page overflow');
+            }
             const outsideButtons = await measure(page);
             await start.press('Enter');
             await next.waitFor();
@@ -216,7 +224,7 @@ try {
             assert.deepEqual(await battleBox(start), startBox, label);
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, label);
 
-            results.push({width, height, theme, minimumFont, rows, buttons, startBox, roundTransitions: [10, 100, 9999],
+            results.push({width, clientWidth, height, theme, minimumFont, rows, buttons, startBox, roundTransitions: [10, 100, 9999],
               input: width === 390 || width === 1180 ? 'touch' : 'keyboard'});
             console.log(label + ' · ' + rows + ' row(s)');
           } finally {
