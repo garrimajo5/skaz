@@ -2427,8 +2427,11 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   }
   #quick-state .quick-resource-actions { margin-inline-start: var(--play-crest-offset); }
   #quick-state .quick-tools-panel { inset-inline-start: calc(0px - var(--play-crest-offset)); }
-  body[data-page="play"] .play-actor-tools {
+  /* With summons the switcher moves outside the padded layout. */
+  body[data-page="play"] .play-layout .play-actor-tools {
     margin-inline: calc(-1 * var(--play-safe-start)) calc(-1 * var(--play-safe-end));
+  }
+  body[data-page="play"] .play-actor-tools {
     padding-inline: var(--play-crest-edge) var(--play-safe-end);
   }
   body[data-page="play"] :is(.play-turn-counts, .play-spell-scopes) {

@@ -95,7 +95,7 @@ async function visible(control){
  });
  assert.ok(geometry.focus&&geometry.hit&&geometry.fullRow&&geometry.top>=0&&geometry.end<=geometry.bottom+1,JSON.stringify(geometry));
 }
-async function checkActionEdges(theme){
+async function checkActionEdges(theme,summon=false){
  const page=await browser.newPage({hasTouch:true});
  page.setDefaultTimeout(4000);
  try{
@@ -104,7 +104,16 @@ async function checkActionEdges(theme){
   await page.locator('#sync-status[data-state=ready]').waitFor();
   await page.evaluate(()=>document.fonts.ready);
   const session=await page.context().newCDPSession(page);
-  const selectors=['.play-spell-scopes button[data-play-spell-scope]','[data-play-read="spell"]','[data-play-cast]','[data-play-read="item"]','[data-play-spend]'];
+  if(summon){
+   await page.locator('#play-summons').tap();
+   const form=page.locator('#play-summon-form');
+   await form.locator('[name=name]').fill('Страж');
+   await form.locator('[name=hp]').fill('10');
+   await form.locator('[name=maximum]').fill('12');
+   await form.locator('button[type=submit]').tap();
+   await page.locator('#play-actor-next').waitFor();
+  }
+  const selectors=summon?['#play-actor-prev','#play-summons','#play-actor-next']:['.play-spell-scopes button[data-play-spell-scope]','[data-play-read="spell"]','[data-play-cast]','[data-play-read="item"]','[data-play-spend]'];
   for(const [width,height] of [[320,568],[390,844],[568,320],[700,320],[744,1133],[820,1180],[1000,568]]){
    await page.setViewportSize({width,height});await frame(page);
    for(const [left,right] of [[44,0],[0,44],[0,0]]){
@@ -198,6 +207,8 @@ try{
    console.log(theme,'action edges OK');
   }
   assert.equal((await read()).revision,before.revision);
+  await checkActionEdges(large?'coal':'polar',true);
+  console.log('summon edges OK');
  }else for(const [w,h] of [[740,320],[568,250],[568,320],[320,568],[820,1180],[1180,820]]){
   for(const theme of ['polar','coal','atlas']){
    await check(w,h,theme,false);
