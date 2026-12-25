@@ -135,6 +135,18 @@ async function checkDrafts(page,other,edit,text,draft,updated){
  await other.bringToFront();
 }
 
+async function visibleAlertWhenItFits(action){
+ const geometry=await action.evaluate(el=>{
+  const message=document.querySelector('#campaign-editor-message[role="alert"]');
+  if(!message?.textContent)return null;
+  const area=el.closest('#dialog-content').getBoundingClientRect();
+  const top=message.getBoundingClientRect().top;
+  return {space:area.height,needed:el.getBoundingClientRect().bottom-top+6,margin:top-area.top};
+ });
+ assert.ok(geometry,'expected a campaign warning');
+ if(geometry.needed<=geometry.space)assert.ok(geometry.margin>=-1,JSON.stringify(geometry));
+}
+
 async function retryCard(page,theme,origin){
  const revision=async()=>(await (await fetch(origin+'/api/workspace')).json()).revision;
  const offline=process.argv.includes('--offline-retry');
@@ -190,6 +202,7 @@ async function retryCard(page,theme,origin){
   assert.ok(await field.isDisabled());
   await focusedInDialog(submit,theme+' retry '+width);
   await keyboard(page,null);
+  if(!offline)await visibleAlertWhenItFits(submit);
  }
  await page.keyboard.press('Enter');
  await page.getByRole('button',{name:'Изменить карточку',exact:true}).waitFor();
@@ -252,6 +265,7 @@ async function conflictCard(page,theme,origin){
  assert.equal(await text(page).inputValue(),draft);
  assert.ok(await save(page).isDisabled());
  await focusedInDialog(compare,theme+' compare');
+ await visibleAlertWhenItFits(compare);
  await page.keyboard.press('Enter');
  const title=page.locator('#campaign-compare-title');
  await title.waitFor();
