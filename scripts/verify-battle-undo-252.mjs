@@ -45,7 +45,9 @@ async function checkPhoneUndo(page,read,ready,width,height){
   assert.ok(toast.y+toast.height<=effects.y||effects.y+effects.height<=toast.y||
    toast.x+toast.width<=effects.x||effects.x+effects.width<=toast.x,'slot notice obscured effects');
   await page.locator('.bottomnav [data-page=spells]').tap();
+  await page.locator('body[data-page=spells]').waitFor();
   await page.setViewportSize({width:height,height:width});
+  assert.equal(await page.locator('body').getAttribute('data-page'),'spells');
   point=await undoPoint(page);
  }
  await page.touchscreen.tap(point.x,point.y);
@@ -77,6 +79,7 @@ async function run(browser,width,height,theme){
   await page.goto(origin+'/#play');
   await ready();
   await page.evaluate(()=>document.fonts.ready);
+  assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
   await checkPhoneUndo(page,read,ready,width,height);
  }finally{
   await page.close();
