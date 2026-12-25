@@ -48,19 +48,20 @@ async function geometry(button) {
   });
 }
 
-// A large font pushes the filter row below the fold. Only move the document
-// vertically, leaving the application's own horizontal restoration observable.
+// The combat controls and sticky navigation can leave the row below the
+// usable viewport even at the default font size. Scroll only the document.
 async function returnedFilter(page, button) {
   const initial = await geometry(button);
-  if (!largeType) return initial;
   const [,y,,height] = initial.rect;
-  const middle = y+height/2;
-  if (middle < 0 || middle >= page.viewportSize().height) {
-    await page.evaluate(top=>window.scrollBy(0,top-innerHeight/2),middle);
+  const bottom=await page.locator('.bottomnav').evaluate(nav=>
+    nav.getClientRects().length?nav.getBoundingClientRect().top:innerHeight);
+  if (y < 0 || y+height > bottom) {
+    await page.evaluate(top=>window.scrollBy(0,top),y+height/2-bottom/2);
     await waitPaint(page);
   }
   const visible = await geometry(button);
   assert.equal(visible.scroll[0],initial.scroll[0]);
+  assert.ok(visible.rect[1]>=0 && visible.rect[1]+visible.rect[3]<=bottom+1,JSON.stringify(visible));
   return visible;
 }
 
