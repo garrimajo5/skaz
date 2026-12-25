@@ -633,6 +633,41 @@ test('hero toolbar resize keeps both rows together, prioritizes focus and respec
  assert.deepEqual(JSON.parse(result),[79,98]);
 });
 
+test('visual keyboard panning only follows a visible focused biography editor',()=>{
+ const result=harness({hash:'#hero'}).run(`(()=>{
+  const frames=[],moves=[];
+  requestAnimationFrame=fn=>frames.push(fn);
+  const field={
+   matches:s=>s.includes('textarea'),closest:()=>null,
+   getBoundingClientRect:()=>({top:fieldTop,bottom:fieldTop+60}),
+   scrollTop:0,scrollHeight:100,clientHeight:60,value:'',selectionStart:0,selectionEnd:0
+  };
+  const toolbar={contains:()=>false,getBoundingClientRect:()=>({bottom:80})};
+  document.querySelector=s=>s==='#main .hero-toolbar'?toolbar:null;
+  window.innerHeight=568;
+  window.visualViewport={scale:1,width:320,height:215,offsetTop:0};
+  window.getComputedStyle=getComputedStyle=()=>({lineHeight:'24px'});
+  revealHeroEditor=view=>moves.push([view.top,view.bottom]);
+  let fieldTop;
+  for(const mode of ['follow','offscreen','blur','unchanged','browser','zoom']){
+   heroFocusView=null;
+   fieldTop=mode==='offscreen'?400:90;
+   document.activeElement=field;
+   const v=window.visualViewport;
+   v.offsetTop=0;v.scale=mode==='zoom'?2:1;v.height=mode==='browser'?540:215;
+   rememberHeroFocusView();
+   if(mode!=='unchanged')v.offsetTop=150;
+   // Native scroll anchoring may run first.
+   rememberHeroFocusView();
+   restoreHeroFocusAfterResize();
+   if(mode==='blur')document.activeElement=null;
+   while(frames.length)frames.shift()();
+  }
+  return JSON.stringify(moves);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[[154,361]]);
+});
+
 test('short sheet entry moves only a clipped title focus into the command row',()=>{
  const h=harness({hash:'#hero',matchMedia:()=>({matches:true,addEventListener(){}})});
  const result=h.run(`
