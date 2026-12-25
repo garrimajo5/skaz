@@ -1030,9 +1030,12 @@ test('hero band groups each saved subclass on a distinct line and escapes its na
 test('Quick Access keeps the real session number, title and legacy fallback',()=>{
  const h=harness();
  h.setSession({name:'<Маяк>',number:8},'Сохранённое название');
- assert.match(h.api.view(),/<p class="play-session">Сессия 08 · &lt;Маяк&gt;<\/p>/);
+ assert.match(h.api.view(),/<p class="play-session"><span>Сессия 08 · &lt;Маяк&gt;<\/span><span aria-hidden="true" data-session-index="08"><\/span><\/p>/);
  h.setSession({name:'',number:2},'Сессия 2');
- assert.match(h.api.view(),/<p class="play-session">Сессия 02<\/p>/);
+ assert.match(h.api.view(),/<p class="play-session"><span>Сессия 02<\/span><span aria-hidden="true" data-session-index="02"><\/span><\/p>/);
+ h.setSession({name:'Сессия 08',number:null},'Сессия 08');
+ assert.match(h.api.view(),/<p class="play-session">Сессия 08<\/p>/);
+ assert.doesNotMatch(h.api.view(),/data-session-index/);
  h.setSession({name:'Сторожка',number:null},'Сторожка');
  assert.match(h.api.view(),/<p class="play-session">Сторожка<\/p>/);
  h.setSession({name:'Текущая игра',number:-1},'Текущая игра');
@@ -1044,7 +1047,17 @@ test('a retained workspace refresh updates session and hero without remounting a
  const actor=h.api.actorView();
  const action='<button data-campaign-action="return-game">В игру</button>';
  let replacements=0,captionWrites=0,session=actor.session;
- const caption={get textContent(){return session;},set textContent(next){session=next;captionWrites++;}};
+ let index=actor.sessionIndex;
+ const caption={
+  get textContent(){return session;},
+  querySelector(){return index?{getAttribute:()=>index}:null;},
+  set outerHTML(html){
+   captionWrites++;
+   assert.ok(html.includes('Сессия 02 · &lt;Север&gt;'));
+   index=html.match(/data-session-index="(\d+)"/)?.[1];
+   session=html.replace(/<[^>]+>/g,'').replaceAll('&lt;','<').replaceAll('&gt;','>');
+  }
+ };
  const header={querySelector:selector=>selector==='.play-session'?caption:null};
  const element=markup=>({
   markup,icons:false,children:[],
@@ -1060,12 +1073,16 @@ test('a retained workspace refresh updates session and hero without remounting a
  const presentation=vm.runInNewContext(presentationSource+'\nSkazPlayPresentation',{
   document:fakeDocument,SkazIcons:{mount(next){next.icons=true;}}
  });
- const updated={...actor,session:'Сессия 02 · <Север>',hp:14,concentration:'Сопротивление'};
+ const updated={...actor,session:'Сессия 02 · <Север>',sessionIndex:'02',hp:14,concentration:'Сопротивление'};
  presentation.refreshActor(screen,updated);
  const mounted=band;
  presentation.refreshActor(screen,updated);
  assert.equal(caption.textContent,'Сессия 02 · <Север>');
  assert.equal(captionWrites,1);
+ assert.equal(index,'02');
+ presentation.refreshActor(screen,{...updated,sessionIndex:undefined});
+ assert.equal(index,undefined);
+ assert.equal(captionWrites,2);
  assert.match(band.markup,/<strong><span class="play-hp-current" style="--play-hp-number-width:2ch">14<\/span><span> \/ 38<\/span>/);
  assert.equal(band.icons,true);
  assert.equal(replacements,1);

@@ -89,6 +89,25 @@ body[data-workspace-shell="shared"] .shell main {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  container: session / inline-size;
+}
+/* Only the heading knows the space left by battle controls or the back button.
+   Keep the full label in the accessibility tree and the row at one line. */
+.play-session [data-session-index] { display:none; white-space:normal; overflow-wrap:anywhere; }
+@container session (max-width: 11ch) {
+  .play-session > span:first-child { position:absolute; clip-path:inset(50%); inline-size:1px; overflow:hidden; }
+  .play-session [data-session-index] { display:inline; }
+}
+.play-session [data-session-index]::before { content:"№" attr(data-session-index); }
+/* Chromium 94 has no container queries. Follow the two-row heading breakpoint. */
+@supports not (container-type:inline-size) {
+  @media (max-width:520px) {
+    .play-session > span:first-child { position:absolute; clip-path:inset(50%); inline-size:1px; overflow:hidden; }
+    .play-session [data-session-index] { display:inline; }
+  }
+}
+@media (min-width:390px) and (max-width:479px) {
+  .play-heading .workspace-return-action { padding-inline:5px; }
 }
 
 .play-hero-band {

@@ -584,7 +584,7 @@ const SkazPlay = (()=>{
    state.hp<=state.maxHp/4?'wounded':undefined;
   return {
    ...actorIdentity(sheet),
-   session:SkazPlayPresentation.sessionCaption(SkazStorage.currentSession?.(),SkazStorage.sessionTitle?.()||''),
+   ...SkazPlayPresentation.sessionDetails(SkazStorage.currentSession?.(),SkazStorage.sessionTitle?.()||''),
    hp:state.hp,
    maxHp:state.maxHp,
    tempHp:state.tempHp,

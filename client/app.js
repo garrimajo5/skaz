@@ -1399,7 +1399,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  }
  const sessionTitle=SkazStorage.sessionTitle(),sessionDate=SkazStorage.sessionDate();
  const workspaceSession=workspacePage?SkazStorage.currentSession?.():undefined;
- const sessionName=SkazPlayPresentation.sessionCaption(workspaceSession,sessionTitle);
+ const {session:sessionName}=SkazPlayPresentation.sessionDetails(workspaceSession,sessionTitle);
  const sessionCardTitle=$('#workspace-session-name');
  sessionCardTitle.textContent=workspaceSession?.name||sessionName;
  sessionCardTitle.title=sessionCardTitle.textContent;

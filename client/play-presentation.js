@@ -8,6 +8,7 @@
  * @property {string} [subclass]
  * @property {number | null | undefined} level
  * @property {string} session
+ * @property {string} [sessionIndex] Padded number from the current session, never parsed from its title.
  * @property {number} hp
  * @property {number} maxHp
  * @property {number} [rosterPeak] Largest displayed HP value across current summons
@@ -74,22 +75,23 @@ const SkazPlayPresentation = (() => {
    * @param {{name: string, number: number|null} | undefined} session
    * @param {string} fallback
    */
-  function sessionCaption(session, fallback) {
-    if (!session || typeof session.number !== 'number' || !Number.isSafeInteger(session.number) || session.number < 1) return fallback;
-    const index = 'Сессия ' + String(session.number).padStart(2, '0');
-    return session.name ? index + ' · ' + session.name : index;
+  function sessionDetails(session, fallback) {
+    if (!session || typeof session.number !== 'number' || !Number.isSafeInteger(session.number) || session.number < 1) return {session:fallback};
+    const sessionIndex = String(session.number).padStart(2, '0');
+    const index = 'Сессия ' + sessionIndex;
+    return {sessionIndex, session:session.name ? index + ' · ' + session.name : index};
   }
 
   /**
    * @param {string} title
-   * @param {string} session
+   * @param {WorkspaceActor} actor
    * @param {string} actions Trusted markup from the current page renderer.
    * @param {string} [titleId]
    */
-  function heading(title, session, actions = '', titleId) {
+  function heading(title, actor, actions = '', titleId) {
     const focusTarget = titleId ? ` id="${escape(titleId)}" tabindex="-1"` : '';
     return `<div class="play-heading">
-      <div>${sessionLine(session)}<h1${focusTarget}>${escape(title)}</h1></div>
+      <div>${sessionLine(actor)}<h1${focusTarget}>${escape(title)}</h1></div>
       ${actions}
     </div>`;
   }
@@ -118,9 +120,12 @@ const SkazPlayPresentation = (() => {
     return {character, initial: Array.from(view.heroName.trim())[0] || '?'};
   }
 
-  /** @param {string} session */
-  function sessionLine(session) {
-    return session ? `<p class="play-session">${escape(session)}</p>` : '';
+  /** @param {WorkspaceActor} actor */
+  function sessionLine({session, sessionIndex}) {
+    if (!session) return '';
+    const full = escape(session);
+    if (!sessionIndex) return `<p class="play-session">${full}</p>`;
+    return `<p class="play-session"><span>${full}</span><span aria-hidden="true" data-session-index="${escape(sessionIndex)}"></span></p>`;
   }
 
   /** Refresh the displayed context without replacing the page controls.
@@ -132,9 +137,12 @@ const SkazPlayPresentation = (() => {
     const caption = headingContent?.querySelector('.play-session');
     if (caption) {
       if (!actor.session) caption.remove();
-      else if (caption.textContent !== actor.session) caption.textContent = actor.session;
+      else if (caption.textContent !== actor.session ||
+        caption.querySelector('[data-session-index]')?.getAttribute('data-session-index') !== actor.sessionIndex) {
+        caption.outerHTML = sessionLine(actor);
+      }
     } else if (actor.session) {
-      headingContent?.insertAdjacentHTML('afterbegin', sessionLine(actor.session));
+      headingContent?.insertAdjacentHTML('afterbegin', sessionLine(actor));
     }
     const band = screen.querySelector('.play-hero-band');
     if (!band) return;
@@ -288,7 +296,7 @@ const SkazPlayPresentation = (() => {
     const actions = view.actions ? `<div class="workspace-actions" role="group" aria-label="Действия раздела">${view.actions}</div>` : '';
     const controls = view.sectionNavigation ? `<div class="hero-toolbar">${view.sectionNavigation}${actions}</div>` : actions;
     return `<section class="play-screen workspace-prepare${view.sectionNavigation?' workspace-character':''}${view.mapOnly?' workspace-map':''}">
-      ${heading(view.title, view.actor.session, back, view.titleId)}
+      ${heading(view.title, view.actor, back, view.titleId)}
       ${actorStrip(view.actor)}
       <div class="play-layout">
         <div class="workspace-content">
@@ -376,7 +384,7 @@ const SkazPlayPresentation = (() => {
       ${summonCount?'<button id="play-actor-next" aria-label="Следующий участник"'+actorDescription+'><span class="play-actor-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></button>':''}
     </div>`;
     return `<section class="play-screen"${summonCount?' data-has-summons':''}${summon?` data-play-summon-id="${escape(summon.id)}"`: ''} aria-label="Игровой экран">
-      ${heading('Быстрый доступ',view.session,battleButtons)}
+      ${heading('Быстрый доступ',view,battleButtons)}
       ${actorStrip(actor)}
       <div class="play-combat-bar"><section class="play-turn-card" aria-label="Экономика хода"><div class="play-turn-heading">
         <h2 class="play-rail-heading">Экономика хода</h2>
@@ -415,5 +423,5 @@ const SkazPlayPresentation = (() => {
       text:manual.level+' круг · без расхода ячейки.'+agreement+(manual.reason?' '+manual.reason:'')};
   }
 
-  return {castCost, commandCopy, coinGold, coinCount, walletAmount, resourceRecovery, healthStatusLabel, identityCopy, sessionCaption, prepare, refreshActor, reserveActorHeight, resources, historyButton, screen, refreshBattleControls, actorName, turnLabels, note};
+  return {castCost, commandCopy, coinGold, coinCount, walletAmount, resourceRecovery, healthStatusLabel, identityCopy, sessionDetails, prepare, refreshActor, reserveActorHeight, resources, historyButton, screen, refreshBattleControls, actorName, turnLabels, note};
 })();
