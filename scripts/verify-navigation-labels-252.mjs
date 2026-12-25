@@ -143,6 +143,30 @@ async function verifyShortTargets(page,size){
  }
 }
 
+async function verifyRailInsets(page,session,size){
+ for(const [width,height] of [[1000,600],[1024,768],[1133,744],[1180,820],[1280,800],[1320,900],[1512,982]]){
+  await page.setViewportSize({width,height});
+  let baseline;
+  for(const left of [0,28,44]){
+   await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right:0,top:0,bottom:24}});
+   await settle(page);
+   const layout=await page.locator('.sidebar').evaluate(sidebar=>{
+    const nav=sidebar.querySelector('nav'),brand=sidebar.querySelector('#session-menu-trigger');
+    return {start:brand.getBoundingClientRect().left,overflow:Math.max(nav.scrollWidth-nav.clientWidth,brand.scrollWidth-brand.clientWidth),
+     sizes:[brand,...nav.querySelectorAll('button')].flatMap(el=>{
+      const {width,height}=el.getBoundingClientRect();
+      return [width,height];
+     })};
+   });
+   const context=JSON.stringify({width,left,size,layout});
+   assert.ok(layout.start>=left-1&&layout.overflow<=1,context);
+   if(!left)baseline=layout.sizes;
+   else assert.ok(layout.sizes.length===baseline.length&&
+    layout.sizes.every((value,i)=>Math.abs(value-baseline[i])<1),context);
+  }
+ }
+}
+
 async function verifyMenuInsets(page,session,size){
  const trigger=page.locator('#session-menu-trigger');
  await page.locator('#sync-status[data-state=ready]').waitFor();
@@ -155,10 +179,11 @@ async function verifyMenuInsets(page,session,size){
    return {id:el.id,left:Math.min(brand.left,panel.left),top:Math.min(brand.top,panel.top),
     right:innerWidth-panel.right,bottom:innerHeight-panel.bottom,
     focusRoom:Math.min(box.top-panel.top,panel.bottom-box.bottom,box.left-panel.left,panel.right-box.right)-pad,
+    outlined:el.matches(':focus-visible')&&parseFloat(css.outlineWidth)>0,
     overflow:menu.scrollWidth-menu.clientWidth,
     hit:el.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))};
   });
-  assert.ok(state.id===id&&state.hit&&state.focusRoom>=-1&&state.overflow<=1&&
+  assert.ok(state.id===id&&state.hit&&state.outlined&&state.focusRoom>=-1&&state.overflow<=1&&
    state.left>=left-1&&state.right>=right-1&&state.top>=top-1&&state.bottom>=bottom-1,
    JSON.stringify({size,width,height,insets,id,state}));
  };
@@ -223,6 +248,7 @@ async function verifyInsets(page,size){
    }
   }
  }
+ await verifyRailInsets(page,session,size);
  await verifyMenuInsets(page,session,size);
 }
 
