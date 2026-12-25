@@ -143,6 +143,52 @@ async function verifyShortTargets(page,size){
  }
 }
 
+async function verifyMenuInsets(page,session,size){
+ const trigger=page.locator('#session-menu-trigger');
+ await page.locator('#sync-status[data-state=ready]').waitFor();
+ const check=async(id,width,height,insets)=>{
+  const {left,right,top,bottom}=insets;
+  const state=await trigger.evaluate(crest=>{
+   const el=document.activeElement,box=el.getBoundingClientRect(),brand=crest.getBoundingClientRect();
+   const menu=document.querySelector('.session-menu-panel'),panel=menu.getBoundingClientRect();
+   const css=getComputedStyle(el),pad=parseFloat(css.outlineWidth)+parseFloat(css.outlineOffset);
+   return {id:el.id,left:Math.min(brand.left,panel.left),top:Math.min(brand.top,panel.top),
+    right:innerWidth-panel.right,bottom:innerHeight-panel.bottom,
+    focusRoom:Math.min(box.top-panel.top,panel.bottom-box.bottom,box.left-panel.left,panel.right-box.right)-pad,
+    overflow:menu.scrollWidth-menu.clientWidth,
+    hit:el.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))};
+  });
+  assert.ok(state.id===id&&state.hit&&state.focusRoom>=-1&&state.overflow<=1&&
+   state.left>=left-1&&state.right>=right-1&&state.top>=top-1&&state.bottom>=bottom-1,
+   JSON.stringify({size,width,height,insets,id,state}));
+ };
+ for(const [width,height] of [[320,212],[320,568],[390,844],[480,320],[568,320],[700,212],[744,1133],[1000,568],[1180,820],[1512,982]]){
+  await page.setViewportSize({width,height});await settle(page);
+  for(const [left,right,top,bottom] of [[28,0,0,24],[0,28,0,24],[0,0,32,28],[0,0,0,0]]){
+   const insets={left,right,top,bottom};
+   await session.send('Emulation.setSafeAreaInsetsOverride',{insets});
+   await settle(page);
+   await trigger.press('Enter');
+   await page.locator('#session-menu[open]').waitFor();
+   for(const id of ['sync-check','session-settings','campaign-settings','data-settings','sync-history-chip']){
+    await page.keyboard.press('Tab');await settle(page);
+    await check(id,width,height,insets);
+    // System bars may appear after rotation without another window resize.
+    if(height===212&&!top&&!bottom){
+     const reduced={left:0,right:0,top:32,bottom:28};
+     await session.send('Emulation.setSafeAreaInsetsOverride',{insets:reduced});
+     await settle(page);
+     await check(id,width,height,reduced);
+     await session.send('Emulation.setSafeAreaInsetsOverride',{insets});
+     await settle(page);
+    }
+   }
+   await page.keyboard.press('Escape');await settle(page);
+   assert.ok(await trigger.evaluate(el=>el===document.activeElement&&!el.closest('details').open));
+  }
+ }
+}
+
 async function verifyInsets(page,size){
  const session=await page.context().newCDPSession(page);
  await page.goto(origin+'/#play');
@@ -177,6 +223,7 @@ async function verifyInsets(page,size){
    }
   }
  }
+ await verifyMenuInsets(page,session,size);
 }
 
 async function verify(page,size){

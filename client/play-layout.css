@@ -821,6 +821,10 @@ body[data-theme="polar"] .play-effects {
     overflow: visible;
     --rail-gutter: clamp(12px, 1.2vw, 18px);
     padding: 12px var(--rail-gutter);
+    padding-inline-start: max(var(--rail-gutter), env(safe-area-inset-left, 0px));
+    --workspace-brand-top: max(var(--rail-top, 12px), env(safe-area-inset-top, 0px));
+    padding-block-start: var(--workspace-brand-top);
+    padding-block-end: max(12px, env(safe-area-inset-bottom, 0px));
     background: var(--workspace-sidebar-bg, var(--bg));
   }
   /* Keep the open menu above hovered navigation buttons. Its fixed position
@@ -945,7 +949,7 @@ body[data-theme="polar"] .play-effects {
 }
 
 @media (min-width: 1320px) and (min-height: 900px) and (orientation: landscape) {
-  .sidebar { padding-block-start: clamp(12px, calc(25vh - 213px), 32px); }
+  .sidebar { --rail-top: clamp(12px, calc(25vh - 213px), 32px); }
   body[data-theme="polar"] {
     --workspace-charge-filled: #3bd2c0;
     --workspace-charge-empty: #284752;
@@ -2333,7 +2337,9 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   --menu-start: max(calc(100% + 6px), var(--menu-visible-top, 0px));
   inset-block-start: var(--menu-start);
   inline-size: min(380px, calc(100vw - 24px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px)));
-  --menu-limit: calc(100vh - var(--brand-height) - 28px - env(safe-area-inset-top, 0px));
+  /* Use the actual crest offset once. Allow 6px above and 4px below the panel. */
+  --menu-reserve: max(28px, calc(var(--workspace-brand-top, 12px) + 10px + env(safe-area-inset-bottom, 0px)));
+  --menu-limit: calc(100vh - var(--brand-height) - var(--menu-reserve));
   --menu-keyboard-limit: calc(var(--menu-visible-bottom) - var(--menu-start) - 6px);
   max-block-size: min(var(--menu-limit), var(--menu-keyboard-limit, var(--menu-limit)));
   overflow: auto;
@@ -2350,15 +2356,16 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
 /* Keep the vh limit when a browser defers unit validation until var() resolves. */
 @supports (height: 100dvh) {
   .session-menu-panel {
-    --menu-limit: calc(100dvh - var(--brand-height) - 28px - env(safe-area-inset-top, 0px));
+    --menu-limit: calc(100dvh - var(--brand-height) - var(--menu-reserve));
   }
 }
 .session-menu-content > span { display: block; }
 .session-menu-content small { display: block; margin-block: 4px; color: var(--muted); }
 .session-menu-content > div { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: 8px; }
 /* Leave room for both focus edges when a neighbour wraps to two lines. */
-.session-menu-content button {
-  flex: 1 1 min(140px, 100%);
+.session-menu-content button { flex: 1 1 min(140px, 100%); }
+.session-menu-content button, #sync-history-chip {
+  line-height: 1.25;
   min-height: var(--touch);
   padding-block: 4px;
 }
@@ -2380,7 +2387,7 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   border-style: dashed;
   cursor: not-allowed;
 }
-#sync-history-chip { inline-size: 100%; min-height: var(--touch); margin-block-start: 6px; }
+#sync-history-chip { inline-size: 100%; margin-block-start: 6px; }
 
 @media (min-width: 1000px) and (min-height: 600px) and (orientation: landscape) {
   .sync-status { --brand-height: 79px; margin-block-end: 12px; }
