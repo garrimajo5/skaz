@@ -5,7 +5,7 @@ import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const [pkg]=process.argv.slice(2);
-if(!pkg)throw Error('Usage: node scripts/verify-resource-enter-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type]');
+if(!pkg)throw Error('Usage: node scripts/verify-resource-enter-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type] [--status-strip]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const browser=await chromium.launch({
@@ -17,8 +17,75 @@ const workspace=()=>read('workspace');
 const inventory=async id=>(await read('inventory')).entries.find(item=>item.catalogId.endsWith(':'+id));
 const potion=async()=>(await inventory('potion-of-healing'))?.quantity??0;
 
+async function checkStrip(page,once){
+ const find=selector=>page.locator(selector);
+ const health=find('#workspace-health'),value=find('#hp-value');
+ const before=(await workspace()).state;
+ const closed=async()=>assert.equal(await find('#dialog[open]').count(),0,'dialog reopened after confirmation');
+ await health.tap();
+ const digit=find('[data-hp-key="3"]');
+ await once(digit,0);
+ assert.equal(await value.inputValue(),'3');
+ await digit.press('Enter');
+ assert.equal(await value.inputValue(),'33','two distinct presses');
+ await once(find('[data-hp-key="⌫"]'),0);
+ assert.equal(await value.inputValue(),'3');
+ await value.fill('6');
+ const half=find('#hp-half');
+ await once(half,0);
+ assert.equal(await half.getAttribute('aria-pressed'),'true');
+ const damage=await once(value,1,-3);
+ await closed();
+ assert.equal(damage.hp,before.hp-3);
+ await once(health,0);
+ await find('#hp-heal').tap();
+ await value.fill('3');
+ await once(find('#apply-hp'),1,3);
+ await closed();
+ await health.press('Enter');
+ await value.fill('999');
+ await once(value,0);
+ await find('#cancel-death').press('Enter');
+ await closed();
+
+ await health.press('Enter');
+ await value.fill(String(before.hp));
+ const zero=await once(value,1,-before.hp);
+ assert.equal(zero.deathSaves.status,'dying');
+ await closed();
+ await health.tap();
+ const failed=await once(find('[data-death-operation=death-1]'));
+ assert.equal(failed.deathSaves.failures,2);
+ await closed();
+ await health.tap();
+ await once(find('[data-death-operation=death-failure]'),0);
+ await once(find('#cancel-death'),0);
+ await closed();
+ await health.tap();
+ const recovered=await once(find('[data-death-operation=death-20]'),1,1);
+ assert.equal(recovered.deathSaves.status,'alive');
+ await closed();
+
+ await find('#workspace-wallet').tap();
+ await once(find('#inventory-wallet'),0);
+ await find('[data-wallet-coin=gp]').tap();
+ const amount=find('#wallet-operation-amount');
+ await amount.fill('2');
+ const received=await once(amount);
+ assert.equal(received.gold,before.gold+2);
+ await find('[data-wallet-kind=spend]').tap();
+ await amount.fill('2');
+ const spent=await once(find('#wallet-operation-submit'));
+ assert.equal(spent.gold,before.gold);
+ assert.deepEqual(spent.coins,received.coins);
+ assert.deepEqual(received.coins,before.coins);
+ await page.keyboard.press('Escape');
+ await closed();
+}
+
 async function check(theme,width,height){
- const f=createQuickAccessFixture({chargedItem:true});
+ const strip=process.argv.includes('--status-strip');
+ const f=createQuickAccessFixture({chargedItem:true,coinWalletWrites:strip});
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(5000);
  const frame=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
@@ -28,12 +95,13 @@ async function check(theme,width,height){
   await page.locator('body[data-page='+route+']').waitFor();
   await ready();
  };
- const posts=[];
- page.on('request',req=>{if(req.method()==='POST')posts.push(new URL(req.url()).pathname);});
- const once=async(target,expected=1)=>{
-  const before=await workspace(),start=posts.length;
+ const writes=[];
+ const isWrite=req=>['POST','PUT','PATCH','DELETE'].includes(req.method());
+ page.on('request',req=>{if(isWrite(req))writes.push(req.method()+' '+new URL(req.url()).pathname);});
+ const once=async(target,expected=1,hpDelta=0)=>{
+  const before=await workspace(),start=writes.length;
   await target.focus();
-  const response=expected?page.waitForResponse(r=>r.request().method()==='POST'):null;
+  const response=expected?page.waitForResponse(r=>isWrite(r.request())):null;
   await page.keyboard.down('Enter');
   try{
    if(response)assert.ok((await response).ok());
@@ -41,10 +109,10 @@ async function check(theme,width,height){
    // Repeat only after the pending state clears and focus may have moved.
    for(let i=0;i<3;i++){await page.keyboard.down('Enter');await frame();}
   }finally{await page.keyboard.up('Enter');}
-  assert.equal(posts.length-start,expected,JSON.stringify(posts.slice(start)));
+  assert.equal(writes.length-start,expected,JSON.stringify(writes.slice(start)));
   const after=await workspace();
   assert.equal(after.revision,before.revision+expected);
-  assert.equal(after.state.hp,before.state.hp);
+  assert.equal(after.state.hp,before.state.hp+hpDelta);
   return after.state;
  };
  try{
@@ -52,6 +120,11 @@ async function check(theme,width,height){
   await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
   await page.goto(origin+'/#play');await ready();
   assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
+  if(strip){
+   await checkStrip(page,once);
+   console.log(theme,width,height,'health and wallet OK');
+   return;
+  }
   const missile=page.locator('[data-play-cast$=":magic-missile"]').first();
   const initial=(await workspace()).state.slots;
   const cast=await once(missile);

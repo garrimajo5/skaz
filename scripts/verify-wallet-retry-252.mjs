@@ -13,7 +13,7 @@ async function checkRetry(width,height,touch){
 const f=createQuickAccessFixture({coinWalletWrites:true,campaignPeople:true});
 try{
  await new Promise((ok,fail)=>f.server.once('error',fail).listen(4337,'127.0.0.1',ok));
- const b=await chromium.launch({channel:'msedge',args:touch?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
+ const b=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:touch?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
  try{
   const p=await b.newPage({viewport:{width:1180,height:820},hasTouch:true});
   p.setDefaultTimeout(5000);
@@ -52,8 +52,17 @@ try{
   assert.equal(paid.state.gold,initial.state.gold-1);
   assert.deepEqual(paid.state.coins,{cp:0,sp:2,ep:1,pp:0});
   await p.setViewportSize({width,height});await frame();
-  if(touch)await retry.tap();else await retry.press('Enter');
-  await l('#wallet-operation-status').getByText('Кошелёк сохранён').waitFor();await frame();
+  if(touch)await retry.tap();
+  else{
+   await retry.focus();
+   await p.keyboard.down('Enter');
+  }
+  try{
+   await l('#wallet-operation-status').getByText('Кошелёк сохранён').waitFor();await frame();
+   await focused('wallet-operation-submit');
+   // The retry button disappears after success. Holding Enter must not pay again.
+   if(!touch)for(let i=0;i<3;i++){await p.keyboard.down('Enter');await frame();}
+  }finally{if(!touch)await p.keyboard.up('Enter');}
   const replay=await read();
   assert.equal(sent.length,2);
   assert.ok(sent[0]&&sent[0]===sent[1]);
