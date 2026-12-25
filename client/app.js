@@ -4014,7 +4014,7 @@ document.addEventListener('keydown',event=>{
  // Focus can move to a new command while the same Enter is still down.
  // Guard the native activation, not individual clicks, taps or fresh key presses.
  if(event.key==='Enter'&&event.repeat&&event.target.closest?.(
-  '#workspace-health, .hp-entry button, button[data-death-operation], #confirm-death, #cancel-death, '+
+  '#workspace-health, #play-summon-hp, .hp-entry button, button[data-death-operation], #confirm-death, #cancel-death, '+
   '#workspace-wallet, #inventory-wallet, #wallet-operations button, #wallet-operation-amount, '+
   '.play-battle-controls button, #play-initiative-dialog button, button[data-resource][data-delta], button[data-counter-delta], '+
   'button[data-play-cast], button[data-play-spend], button[data-play-charges], button[data-play-prepare], '+
