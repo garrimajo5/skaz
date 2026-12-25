@@ -357,6 +357,17 @@ async function checkReadingPosition(page,store){
   await page.locator('#hero-bio-edit-backstory').press('Enter');
   const input=page.locator('#hero-bio-input-backstory');
   await input.fill('Мост через реку');
+  await input.press('Shift+ArrowLeft');
+  const selection=()=>input.evaluate(el=>[el.selectionStart,el.selectionEnd,el.selectionDirection]);
+  const selected=await selection();
+  assert.equal(selected[1]-selected[0],1);
+  const refresh=async()=>{
+   await page.locator('#sync-refresh').press('Enter');
+   await page.locator(ready).waitFor();
+   assert.equal(await page.locator('#session-menu').getAttribute('open'),null);
+   assert.equal(await page.evaluate(()=>document.activeElement?.id),'session-menu-trigger');
+   assert.deepEqual(await selection(),selected);
+  };
   await jump();
   const position=()=>page.evaluate(()=>[
    document.querySelector('#hero-block-backstory').getBoundingClientRect().top,
@@ -374,9 +385,7 @@ async function checkReadingPosition(page,store){
    await other.locator('#hero-bio-edit-'+id).waitFor();
   }
   await page.locator('#sync-check').press('Enter');
-  await page.locator('#sync-refresh').press('Enter');
-  await page.locator(ready).waitFor();
-  await page.keyboard.press('Escape');
+  await refresh();
   const after=await position();
   assert.ok(Math.abs(after[0]-before[0])<=1,JSON.stringify({before,after}));
   assert.equal(after[1],before[1]);
@@ -400,9 +409,7 @@ async function checkReadingPosition(page,store){
   await other.locator('#hero-bio-save-appearance').press('Enter');
   await other.locator('#hero-bio-edit-appearance').waitFor();
   await page.locator('#sync-check').press('Enter');
-  await page.locator('#sync-refresh').press('Enter');
-  await page.locator(ready).waitFor();
-  await page.keyboard.press('Escape');
+  await refresh();
   assert.ok(Math.abs(await top()-reading)<=1,'The same paragraph stays visible');
   assert.equal(await input.inputValue(),'Мост через реку');
   assert.equal(store.read().revision,initial+3);

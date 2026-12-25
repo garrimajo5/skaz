@@ -2,10 +2,69 @@ import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
-if(!process.argv[2])throw Error('Usage: node scripts/verify-campaign-refresh-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type] [--reconnect]');
+if(!process.argv[2])throw Error('Usage: node scripts/verify-campaign-refresh-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type] [--reconnect|--routes]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const fixture=createQuickAccessFixture({campaignPeople:true});
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
+
+// A regular workspace update must not change the route or move the active navigation item.
+async function checkRoutes(writer,reader,origin,read,theme){
+ const sizes={polar:[[1512,982],[320,568]],coal:[[1180,820],[820,1180]],atlas:[[390,844],[568,320]]};
+ const firstCircle='.resource-group:visible button[aria-label*="Ячейка 1 круга"]:visible';
+ await writer.setViewportSize({width:1512,height:982});
+
+ await reader.goto(origin+'/#play');
+ await writer.goto(origin+'/#play');
+ const nav=reader.locator('.sidebar nav:visible,.bottomnav:visible');
+ const current=nav.locator('[aria-current=page]:visible');
+ assert.equal(await reader.locator('body').getAttribute('data-theme'),theme);
+ const routes=['hero','spells','inventory','journal','quests','library','play','campaign','people'];
+ for(const [width,height] of sizes[theme]){
+  await reader.setViewportSize({width,height});
+  for(const dest of routes){
+   const nested=dest==='people'&&width<1320;
+   if(dest==='people')await reader.locator('.campaign-sections button[data-target=people]').tap();
+   else await nav.locator('button[data-page='+dest+']:visible').tap();
+   await settle(reader);
+   const label=[theme,width,height,dest].join(' ');
+   const before=await read();
+   const bounds=await current.boundingBox();
+   assert.ok(bounds,label);
+   await writer.bringToFront();
+   const slot=writer.locator(firstCircle).last();
+   await slot.tap();
+   await writer.locator('#sync-status[data-status=ready]').waitFor({state:'attached'});
+   const after=await read();
+   assert.equal(after.revision,before.revision+1,label);
+   assert.equal(after.state.slots[1],before.state.slots[1]===3?4:3,label);
+
+   await reader.bringToFront();
+   await reader.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+   await reader.locator('#sync-status[data-status=stale]').waitFor({state:'attached'});
+   await reader.locator('#session-menu-trigger').tap();
+   await reader.locator('#sync-refresh').tap();
+   await reader.locator('#sync-status[data-status=ready]').waitFor({state:'attached'});
+   await settle(reader);
+   assert.equal(await reader.locator('#session-menu').getAttribute('open'),null,label);
+   assert.equal(await reader.evaluate(()=>document.activeElement?.id),'session-menu-trigger',label);
+   assert.equal(await reader.locator('body').getAttribute('data-page'),dest==='people'?'campaign':dest,label);
+   if(dest==='people')assert.equal(await reader.locator('.campaign-sections [aria-current=page]').getAttribute('data-target'),'people');
+   if(dest==='people'&&!nested)assert.ok(await current.evaluate(el=>el.hasAttribute('data-campaign-people-shortcut')),label);
+   else assert.equal(await current.getAttribute('data-page'),nested?'campaign':dest,label);
+   assert.deepEqual(await current.boundingBox(),bounds,label);
+   assert.ok(await current.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   }),label+' obstructed');
+   if(dest==='play'){
+    const shown=await reader.locator(firstCircle).first().evaluate(el=>el.closest('.resource-group').querySelector('.tracker-current').textContent);
+    assert.equal(Number(shown),after.state.slots[1],label+' stale slot count');
+   }
+   assert.equal((await read()).revision,after.revision,label);
+  }
+  console.log(theme,width,height,routes.length,'routes OK');
+ }
+}
 
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
@@ -21,6 +80,11 @@ try{
    await context.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
    const page=await context.newPage(),other=await context.newPage();
    for(const p of [page,other])p.setDefaultTimeout(7500);
+   if(process.argv.includes('--routes')){
+    await checkRoutes(page,other,origin,read,theme);
+    await context.close();
+    continue;
+   }
    await page.goto(origin+'/#play');await other.goto(origin+'/#campaign');
    await other.locator('.campaign-sections').waitFor();
    assert.equal(await other.locator('body').getAttribute('data-theme'),theme);
