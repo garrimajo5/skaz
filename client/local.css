@@ -168,8 +168,9 @@ dialog:has(#wallet-operations) { height: auto; width: min(36rem, calc(100% - 24p
 #wallet-operations button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--ink); }
 .wallet-coin-tiles button[aria-pressed="true"] span { color: inherit; }
 #wallet-operation-form { display: grid; gap: 6px; }
-.wallet-amount-controls { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 8px; }
-.wallet-amount-controls input { inline-size: 100%; min-inline-size: 0; margin: 0; min-block-size: var(--touch, 44px); }
+/* Wrap by available space after safe insets, scrollbars and the close button. */
+.wallet-amount-controls { display: flex; flex-wrap: wrap; gap: 8px; }
+.wallet-amount-controls input { flex: 1 1 calc(10ch + 48px); min-inline-size: 0; margin: 0; min-block-size: var(--touch, 44px); }
 .wallet-operation-feedback { overflow-wrap: anywhere; color: var(--muted); }
 #wallet-operation-preview { min-block-size: 2.8em; }
 #wallet-operation-status { min-block-size: 1.4em; }
@@ -179,9 +180,7 @@ dialog:has(#wallet-operations) { height: auto; width: min(36rem, calc(100% - 24p
   background: var(--panel);
   color: var(--muted);
 }
-@media (max-width: 360px) {
-  .wallet-amount-controls { grid-template-columns: minmax(0, 1fr); }
-}
+.wallet-amount-controls button { flex: 1 0 auto; }
 .wallet-fields #resource-electrum{grid-column:1 / -1}
 .wallet-fields #resource-electrum summary{min-block-size:var(--touch,44px);align-content:center;cursor:pointer}
 #wallet-total{font-weight:600;color:var(--accent);font-variant-numeric:tabular-nums}
