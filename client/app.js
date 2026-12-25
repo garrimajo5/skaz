@@ -3517,7 +3517,7 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  }
  // Native focus scrolling may reveal the input while leaving its label above the viewport.
  const label=classCard||(agreementField?field.closest('label'):null)||(advancementField?field.closest('.advancement-field'):null)
-  ||field.closest('#play-summon-form label')
+  ||field.closest('#play-summon-form label')||field.closest('.campaign-kind label')
   ||(resizeFocus?field.closest('#sheet-form .sheet-counter label'):null);
  const labelBounds=label?.getBoundingClientRect();
  const showLabel=labelBounds&&labelBounds.height+2*outlineClearance<=bottom-top;

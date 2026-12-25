@@ -76,7 +76,7 @@ async function focusedInDialog(control,label){
  const position=await control.evaluate(el=>{
   const box=el.getBoundingClientRect(),bounds=el.closest('#dialog-content').getBoundingClientRect();
   const v=visualViewport;
-  return {focused:el===document.activeElement,top:box.top-Math.max(v.offsetTop,bounds.top),
+  return {focused:el.contains(document.activeElement),top:box.top-Math.max(v.offsetTop,bounds.top),
    bottom:Math.min(bounds.bottom,v.offsetTop+v.height)-box.bottom};
  });
  assert.ok(position.focused&&position.top>=-1&&position.bottom>=-1,label+' '+JSON.stringify(position));
@@ -160,6 +160,18 @@ async function retryCard(page,theme,origin){
  const field=page.locator('.campaign-form [name=description]');
  await page.locator('.campaign-form [name=name]').fill(name);
  await field.fill(text);
+ await page.locator('#campaign-field-knowledge').fill('Ищет тайный вход');
+ const kind=page.getByRole('radiogroup',{name:'Вид сведения'});
+ const known=kind.getByRole('radio',{name:'Известно'});
+ const assumption=kind.getByRole('radio',{name:'Предположение'});
+ assert.ok(await known.isChecked());
+ const originalViewport=page.viewportSize();
+ await known.press('ArrowDown');
+ await page.setViewportSize({width:320,height:568});
+ await settle(page);
+ await focusedInDialog(assumption.locator('..'),theme+' kind label');
+ await page.setViewportSize(originalViewport);
+ assert.ok(await assumption.isChecked());
  const commands=[];
  let firstStatus;
  await page.route('**/api/campaign-people',async route=>{
@@ -200,6 +212,9 @@ async function retryCard(page,theme,origin){
   await keyboard(page,0);
   assert.equal(await field.inputValue(),text);
   assert.ok(await field.isDisabled());
+  assert.ok(await assumption.isChecked());
+  assert.ok(await kind.evaluate(group=>[...group.querySelectorAll('label span')].every(span=>
+   span.scrollWidth<=span.clientWidth&&span.getBoundingClientRect().right<=group.getBoundingClientRect().right+1)));
   await focusedInDialog(submit,theme+' retry '+width);
   await keyboard(page,null);
   await focusedInDialog(submit,theme+' after keyboard '+width);
@@ -215,6 +230,8 @@ async function retryCard(page,theme,origin){
  await card.waitFor();
  assert.equal(await card.count(),1);
  await card.tap();
+ await page.getByText('Ищет тайный вход',{exact:true}).waitFor({timeout:3000});
+ await page.getByRole('button',{name:'Подтвердить как факт',exact:true}).waitFor({timeout:3000});
  await page.getByRole('button',{name:'Изменить карточку',exact:true}).tap();
  assert.equal(await field.inputValue(),text);
  console.log(theme,offline?'offline':'lost 200','exact retry, one revision and one card');

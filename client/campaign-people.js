@@ -61,6 +61,11 @@ const SkazCampaign = (function(){
     `<label for="campaign-field-${name}">${label}</label><select id="campaign-field-${name}" name="${name}">
       <option value="">${esc(unknown)}</option>${rows.map(row=>`<option value="${esc(row.id)}" ${row.id===selected?'selected':''}>${esc(row.title)}</option>`).join('')}
     </select>`;
+  const knowledgeKind=`<div class="campaign-kind" role="radiogroup" aria-label="Вид сведения">
+    <span aria-hidden="true">Вид сведения</span>
+    <label><input id="campaign-field-kind" type="radio" name="kind" value="known" checked><span>Известно</span></label>
+    <label><input type="radio" name="kind" value="assumption"><span>Предпо<wbr>ложение</span></label>
+  </div>`;
   let noticeShift=0, noticeFrame=0, viewportResized=false;
 
   function moveNotice(message,slot=document.body){
@@ -884,7 +889,7 @@ const SkazCampaign = (function(){
           field('Краткое описание','description',base?.description??'')+
           field('Отношения','relation',base?.relation??'')+
           (!base?field('Первое сведение','knowledge')+
-            selector('Вид сведения','kind',[{id:'known',title:'Известно'},{id:'assumption',title:'Предположение'}],'known','Выбери вид'):''),
+            knowledgeKind:''),
         target:base,entityId:base?.id??itemId,
         build(values){
           const details={name:values.name.trim(),description:values.description,relation:values.relation.trim()||null};
@@ -905,10 +910,10 @@ const SkazCampaign = (function(){
       const sessionDefault=editing?row.sessionId??'':isKnowledge?'':api().scope().context.sessionId;
       const caution=(snapshot,key)=>snapshot?`<p>${esc(snapshot.text)} · Источник недоступен</p>
         <label><input type="checkbox" name="${key}"> Убрать сохранённый источник</label>`:'';
-      const kinds=[{id:'known',title:'Известно'},{id:'assumption',title:'Предположение'}];
+
       const markup=field(isKnowledge?'Что известно':'Уточнение встречи','text',row?.text||'',1200,isKnowledge)+
         (isKnowledge ? (editing ? `<p>${row.kind==='known'?'Известно':'Предположение'}</p>` :
-          selector('Вид сведения','kind',kinds,'known','Выбери вид')) :
+          knowledgeKind) :
           selector('Место','place',refs.places,row?.placeId||'')+caution(row?.placeSnapshot,'clearPlace'))+
         selector('Сессия','session',refs.sessions,sessionDefault)+caution(row?.sessionSnapshot,'clearSession')+
         (!isKnowledge&&!editing?'<label><input type="checkbox" name="latest"> Выбрать последней известной встречей</label>':'');

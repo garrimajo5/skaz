@@ -662,3 +662,18 @@ test('a late duplicate preserves editor position and ignores stale names and oth
   assert.equal(hint.hidden,false);
  }
 });
+
+test('campaign knowledge kind survives draft restore without replacing radio option values',()=>{
+ class Input {
+  constructor(value){Object.assign(this,{type:'radio',name:'kind',value,checked:value==='known'});}
+ }
+ const model=vm.runInNewContext(readFileSync(new URL('../client/campaign-people-model.js',import.meta.url),'utf8')+';SkazCampaignModel',
+  {HTMLInputElement:Input,HTMLTextAreaElement:class{},HTMLSelectElement:class{}});
+ const form={elements:[new Input('known'),new Input('assumption')]};
+ assert.equal(model.fields(form).kind,'known');
+ for(const kind of ['assumption','known','','assumption']){
+  model.restore(form,{kind});
+  assert.equal(model.fields(form).kind,kind||undefined);
+  assert.deepEqual(form.elements.map(input=>input.value),['known','assumption']);
+ }
+});
