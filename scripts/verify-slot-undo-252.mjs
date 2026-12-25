@@ -29,10 +29,13 @@ const ready=page=>page.locator('#sync-status[data-state=ready]').waitFor();
 const slot=(page,route)=>page.locator((route==='play'?'#quick-resource-list':'#magic-slot-balances')+' [data-resource-key="qa-slot-one"]');
 
 function setSlot(current,max,preceding=[]){
+ setCounters([...preceding,{id:'qa-slot-one',name:'Ячейки 1 круга',current,max}]);
+}
+function setCounters(counters){
  const {context,revision}=store.read();
  store.saveCharacterSheet({mutationId:randomUUID(),expectedRevision:revision,characterId:context.characterId,
   sheet:{ruleset:'5e-2014',ancestry:'',className:'Тестовый волшебник',subclass:'',level:5,
-   counters:[...preceding,{id:'qa-slot-one',name:'Ячейки 1 круга',current,max}]}});
+   counters}});
 }
 async function checkSlotNotice(page,stage){
  const state=await page.locator('#toast.show').evaluate(t=>{
@@ -759,6 +762,21 @@ async function checkResourceLabels([width,height,theme],{groupsExpected=3,button
   }
   const buttons=await list.locator('.resource-group button').all();
   assert.equal(buttons.length,buttonsExpected);
+  if(groupsExpected===6){
+   await list.evaluate(el=>{el.scrollLeft=0;});
+   await frame(page);
+   const names=await groups.locator('.tracker-name').filter({hasText:/^Ячейки [1-4] круга$/}).evaluateAll(nodes=>nodes.map(n=>{
+    const text=document.createRange();
+    text.selectNodeContents(n);
+    const {left,right}=text.getBoundingClientRect();
+    return {left,right,lines:text.getClientRects().length};
+   }));
+   assert.equal(names.length,4);
+   for(const [i,name] of names.entries()){
+    assert.equal(name.lines,1,'unexpected wrap at '+width);
+    if(i)assert.ok(name.left-names[i-1].right>=(mode==='--labels-large'?10:5),'slot label gap at '+width);
+   }
+  }
   await buttons[0].focus();
   for(const back of [false,true]){
    const order=back?[...buttons].reverse():buttons;
@@ -802,13 +820,16 @@ async function suite(){
   store.update({mutationId:randomUUID(),expectedRevision:revision,label:'Концентрация QA',state:{...state,concentration:entry.name.ru}});
   for(const size of [[320,568,'polar'],[370,680,'coal'],[389,680,'polar'],[390,844,'atlas'],[568,320,'coal'],[820,1180,'polar'],[1000,600,'coal'],[1180,820,'atlas'],[1512,982,'polar']])await checkResourceLabels(size);
   // Put the ten-charge counter after several slot groups to exercise scrolling in both directions.
-  setSlot(3,4,[
+  setCounters([
+   {id:'qa-slot-one',name:'Ячейки 1 круга',current:3,max:4},
    {id:'qa-slot-two',name:'Ячейки 2 круга',current:3,max:3},
    {id:'qa-slot-three',name:'Ячейки 3 круга',current:2,max:3},
    {id:'qa-slot-four',name:'Ячейки 4 круга',current:1,max:2},
    ...counters
   ]);
-  await checkResourceLabels([744,1133,'atlas'],{groupsExpected:6,buttonsExpected:24});
+  for(const size of [[390,844,'polar'],[540,760,'coal'],[744,1133,'atlas']]){
+   await checkResourceLabels(size,{groupsExpected:6,buttonsExpected:24});
+  }
   return;
  }
  if(shortcutMode){

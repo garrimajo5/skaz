@@ -1628,6 +1628,8 @@ body[data-page="play"] .play-layout { display: block; }
     position: sticky;
     inset-inline-start: 0;
     inline-size: fit-content;
+    /* Separate enlarged names across the divider without widening the dots. */
+    padding-inline: clamp(0px, .6ch - 4px, 4px);
     /* Keep the label inside the visible rail, even when the dots scroll. */
     max-inline-size: 50vw;
     max-inline-size: calc(100cqi - 8px);
