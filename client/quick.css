@@ -895,25 +895,25 @@ body{--control-line:var(--muted);--ok:var(--green);--danger:var(--red)}
 input:not([type=checkbox]):not([type=radio]),textarea,select{border-color:var(--control-line);border-radius:var(--radius-control)}
 input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{border-color:var(--danger)}
 
-/* Keep advancement content inside its dialog, including short landscapes. */
+/* Shared safe bounds for advancement and numeric dialogs, including short landscapes. */
 #dialog[data-class-advancement]:is([data-class-advancement="multiclass"],[data-class-advancement="single"]) { max-width:980px; }
 #dialog[data-class-advancement] { max-width:760px; }
 #dialog[aria-labelledby="hp-title"] { --entry-width:480px; }
 @media (max-height:320px) and (orientation:landscape) {
  #dialog[aria-labelledby="hp-title"] { --entry-width:560px; --entry-gap:8px; }
 }
-#dialog[open]:is([data-class-advancement],[aria-labelledby="hp-title"]) {
+#dialog[open]:is([data-class-advancement],[aria-labelledby="hp-title"],:has(:where(#wallet-operations,.wallet-editor,.wallet-review))) {
  --entry-left:max(var(--entry-gap, 12px), env(safe-area-inset-left, 0px));
  --entry-right:max(var(--entry-gap, 12px), env(safe-area-inset-right, 0px));
  inset-inline:var(--entry-left) var(--entry-right);
  width:min(var(--entry-width, 100%), calc(100% - var(--entry-left) - var(--entry-right)));
 }
-#dialog[open][aria-labelledby="hp-title"]:not([data-dialog-viewport]) {
+#dialog[open]:is([aria-labelledby="hp-title"],:has(:where(#wallet-operations,.wallet-editor,.wallet-review))):not([data-dialog-viewport]) {
  inset-block:env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
  max-height:calc(100dvh - max(64px, env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px)));
 }
 @media (max-height:320px) and (orientation:landscape) {
- #dialog[open][aria-labelledby="hp-title"]:not([data-dialog-viewport]) {
+ #dialog[open]:is([aria-labelledby="hp-title"],:has(:where(#wallet-operations,.wallet-editor,.wallet-review))):not([data-dialog-viewport]) {
   margin:auto;
   border-radius:var(--radius-l);
   max-height:calc(100dvh - max(8px, env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px)));
@@ -933,14 +933,14 @@ input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{b
  }
 }
 /* The keyboard may already have panned the viewport below the cutout. */
-#dialog[open]:is([data-class-advancement],[aria-labelledby="hp-title"])[data-dialog-viewport="form"] {
+#dialog[open]:is([data-class-advancement],[aria-labelledby="hp-title"],:has(:where(#wallet-operations,.wallet-editor,.wallet-review)))[data-dialog-viewport="form"] {
  --entry-top:max(calc(var(--dialog-visible-top) + 4px), env(safe-area-inset-top, 0px));
  --entry-height:calc(var(--dialog-visible-height) + var(--dialog-visible-top) - var(--entry-top) - 4px);
  inset-block-start:var(--entry-top);
  max-height:var(--entry-height);
 }
 #dialog[data-class-advancement] > #dialog-content,
-#dialog[aria-labelledby="hp-title"][data-dialog-viewport="form"] > #dialog-content {
+#dialog:is([aria-labelledby="hp-title"],:has(:where(#wallet-operations,.wallet-editor,.wallet-review)))[data-dialog-viewport="form"] > #dialog-content {
  max-height:calc(var(--entry-height) - 2px);
  overscroll-behavior:contain;
 }

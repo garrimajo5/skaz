@@ -8,9 +8,10 @@ import {resolve} from 'node:path';
 const heading=process.argv[3]==='--heading';
 const resources=process.argv[3]==='--resources';
 const sheet=process.argv[3]==='--sheet';
+const wallet=process.argv[3]==='--wallet';
 const health=process.argv[3]==='--health';
-const insets=health||sheet||resources||heading||process.argv[3]==='--insets';
-if(!process.argv[2]||process.argv.length>(insets?4:3))throw Error('Usage: node scripts/verify-navigation-labels-252.mjs PLAYWRIGHT_PACKAGE_JSON [--insets|--heading|--resources|--sheet|--health]');
+const insets=wallet||health||sheet||resources||heading||process.argv[3]==='--insets';
+if(!process.argv[2]||process.argv.length>(insets?4:3))throw Error('Usage: node scripts/verify-navigation-labels-252.mjs PLAYWRIGHT_PACKAGE_JSON [--insets|--heading|--resources|--sheet|--health|--wallet]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const origin='http://127.0.0.1:4337';
 const profiles=[[1512,982],[1180,820],[820,1180],[1000,568],[744,1133],[390,844],[320,568],[700,320],[1180,460]];
@@ -166,39 +167,74 @@ async function verifyHealthInsets(page,session,size){
  const close=dialog.locator('.dialog-close'),apply=dialog.locator('#apply-hp');
  const trigger=page.locator('#workspace-health');
  await trigger.press('Enter');await field.fill('6');await settle(page);
- async function check(control,bounds,focused=true){
-  const state=await control.evaluate(el=>{
-   const b=el.getBoundingClientRect();
-   const hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
-   return {id:el.id||el.className,active:el===document.activeElement,hit:el.contains(hit),
-    left:b.left,right:innerWidth-b.right,top:b.top,bottom:innerHeight-b.bottom,
-    width:innerWidth,height:innerHeight,overflow:el.closest('dialog').scrollWidth-el.closest('dialog').clientWidth};
-  });
-  assert.ok(state.hit&&(!focused||state.active)&&state.overflow<=1&&
-   Object.entries(bounds).every(([edge,n])=>state[edge]>=n-1),JSON.stringify({size,state,bounds}));
+ await verifyEntryInsets(page,session,size,field,close,apply);
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
+ assert.ok(await trigger.evaluate(el=>document.activeElement===el));
+}
+
+async function verifyWalletInsets(page,session,size){
+ const dialog=page.locator('#dialog'),trigger=page.locator('#inventory-wallet');
+ await page.locator('#workspace-wallet').press('Enter');await trigger.press('Enter');
+ for(const [input,action] of [['#wallet-operation-amount','#wallet-operation-submit'],['#resource-sp','#resource-check']]){
+  if(input==='#resource-sp')await dialog.locator('#wallet-operation-manual').click();
+  const field=dialog.locator(input);
+  const value=input==='#wallet-operation-amount'?'678901':'6';
+  await field.fill(value);await settle(page);
+  await verifyEntryInsets(page,session,size,field,dialog.locator('.dialog-close'),dialog.locator(action),value);
  }
+ await dialog.locator('#resource-check').click();
+ const back=dialog.locator('#resource-back');
+ await back.waitFor();
+ for(const [width,height] of [[320,568],[568,320],[744,1133],[1133,744]]){
+  await page.setViewportSize({width,height});await settle(page);
+  for(const [left,right,top,bottom] of [[44,0,0,20],[0,44,0,20],[0,0,32,28]]){
+   const insets={left,right,top,bottom};
+   await session.send('Emulation.setSafeAreaInsetsOverride',{insets});await settle(page);
+   for(const control of [back,dialog.locator('#resource-confirm'),dialog.locator('.dialog-close')]){
+    await control.focus();await settle(page);await checkEntry(size,control,insets);
+   }
+  }
+ }
+ await back.click();await settle(page);
+ assert.equal(await dialog.locator('#resource-sp').inputValue(),'6');
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
+ assert.ok(await trigger.evaluate(el=>document.activeElement===el));
+}
+
+async function checkEntry(size,control,bounds,focused=true){
+ const state=await control.evaluate(el=>{
+  const b=el.getBoundingClientRect();
+  const hit=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);
+  return {id:el.id||el.className,active:el===document.activeElement,hit:el.contains(hit),
+   left:b.left,right:innerWidth-b.right,top:b.top,bottom:innerHeight-b.bottom,
+   width:innerWidth,height:innerHeight,overflow:el.closest('dialog').scrollWidth-el.closest('dialog').clientWidth};
+ });
+ assert.ok(state.hit&&(!focused||state.active)&&state.overflow<=1&&
+  Object.entries(bounds).every(([edge,n])=>state[edge]>=n-1),JSON.stringify({size,state,bounds}));
+}
+
+async function verifyEntryInsets(page,session,size,field,close,apply,value='6'){
  for(const [width,height,k] of [[320,568,260],[390,844,320],[568,320,154],[844,390,168],[744,1133,570],[1133,744,330],[820,1180,580],[1180,820,374]]){
   await page.setViewportSize({width,height});await settle(page);
   for(const [left,right,top,bottom] of [[0,0,0,0],[44,0,0,20],[0,44,0,20],[0,0,32,28]]){
    const insets={left,right,top,bottom};
    await session.send('Emulation.setSafeAreaInsetsOverride',{insets});await settle(page);
    for(const control of [field,close,apply]){
-    await control.focus();await settle(page);await check(control,insets);
+    await control.focus();await settle(page);await checkEntry(size,control,insets);
    }
    await field.focus();
    for(const offset of [0,42]){
     await resizeVisibleArea(page,k,offset,offset?'scroll':'resize');await settle(page);
     const bounds={left,right,top:Math.max(offset,top),bottom:height-offset-k};
-    await check(field,bounds);await check(close,bounds,false);
-    assert.equal(await field.inputValue(),'6');
+    await checkEntry(size,field,bounds);await checkEntry(size,close,bounds,false);
+    assert.equal(await field.inputValue(),value);
+    assert.ok(await field.evaluate(el=>el.scrollWidth<=el.clientWidth+1),JSON.stringify({width,height,size,insets,offset,value}));
    }
    await resizeVisibleArea(page,null,null);await settle(page);
-   await check(field,insets);
-   assert.equal(await field.inputValue(),'6');
+   await checkEntry(size,field,insets);
+   assert.equal(await field.inputValue(),value);
   }
  }
- await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
- assert.ok(await trigger.evaluate(el=>document.activeElement===el));
 }
 
 async function verifySheetInsets(page,session,size){
@@ -500,7 +536,7 @@ async function verify(page,size){
  return {selections,rotations,peopleFocus:await verifyPeopleFocus(page)};
 }
 
-const fixture=createQuickAccessFixture({campaignPeople:true,classAdvancement:sheet});
+const fixture=createQuickAccessFixture({campaignPeople:true,classAdvancement:sheet,coinWalletWrites:wallet});
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
  const revision=async()=>(await (await fetch(origin+'/api/workspace')).json()).revision;
@@ -512,12 +548,12 @@ try{
    if(insets){
     const page=await browser.newPage({hasTouch:true});
     try{
-     if(health||heading||resources||sheet){
+     if(wallet||health||heading||resources||sheet){
       await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),size===24?'coal':size===16?'atlas':'polar');
       await page.goto(origin+(sheet?'/#hero':'/#play'));
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.evaluate(()=>document.fonts.ready);
-      const verifyEdges=health?verifyHealthInsets:sheet?verifySheetInsets:heading?verifyHeadingInsets:verifyResourceInsets;
+      const verifyEdges=wallet?verifyWalletInsets:health?verifyHealthInsets:sheet?verifySheetInsets:heading?verifyHeadingInsets:verifyResourceInsets;
       await verifyEdges(page,await page.context().newCDPSession(page),size);
      }else await verifyInsets(page,size);
      assert.equal(await revision(),before);
