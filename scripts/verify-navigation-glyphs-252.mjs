@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {holdEnter} from './hold-enter-252.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {decodeSource} from './art-derivatives.mjs';
@@ -161,7 +162,27 @@ async function dialogs(browser,theme){
      assert.ok(await dialog.evaluate(el=>el.contains(document.activeElement)),section+' escaped dialog');
     }
     assert.ok(await close.evaluate(el=>el===document.activeElement),section+' close unreachable');
+    if(!magic){
+     await field.fill('Страж');
+     let prompts=0;
+     const cancel=async prompt=>{prompts++;await prompt.dismiss()};
+     page.on('dialog',cancel);
+     try{
+      await holdEnter(page,close,async()=>{
+       assert.equal(prompts,1,'one close prompt per press');
+       assert.equal(await field.inputValue(),'Страж');
+      });
+     }finally{page.off('dialog',cancel)}
+     await field.fill('');
+    }
+    await holdEnter(page,close,async()=>{
+     assert.equal(await dialog.count(),0,section+' reopened');
+    });
+    await settle(page);
+    assert.ok(await trigger.evaluate(el=>el===document.activeElement),section+' return focus');
     await page.keyboard.press('Enter');
+    await field.waitFor();
+    await page.keyboard.press('Escape');
    }
    await dialog.waitFor({state:'hidden'});
    await settle(page);

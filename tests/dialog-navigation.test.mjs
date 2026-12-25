@@ -914,7 +914,7 @@ test('campaign Escape respects composition, handled keys and held Escape without
 
 test('one held Enter cannot trigger the next command after focus moves or a write completes',()=>{
  const end=source.indexOf('function dismissOutsideSessionMenu(');
- const start=source.lastIndexOf("document.addEventListener('keydown',event=>{",end);
+ const start=source.lastIndexOf('let enterFromDialogClose=',end);
  assert.ok(start>=0&&end>start);
  let handle;
  vm.runInNewContext(source.slice(start,end),{document:{addEventListener:(key,listener)=>{handle=listener;}}});
@@ -936,4 +936,9 @@ test('one held Enter cannot trigger the next command after focus moves or a writ
   assert.equal(press(control,{key:'ArrowUp'}),false,control);
  }
  for(const other of ['textarea','input[type="search"]','button[data-page]'])assert.equal(press(other),false);
+ assert.equal(press('#dialog .dialog-close',{repeat:false}),false);
+ assert.equal(press('#dialog .dialog-close'),true,'cancel does not reopen the prompt');
+ assert.equal(press('#book-add-spell'),true,'focus returned to opener');
+ assert.equal(press('#book-add-spell',{repeat:false}),false);
+ assert.equal(press('textarea'),false,'new gesture does not inherit close');
 });

@@ -4010,10 +4010,14 @@ if(typeof ResizeObserver!=='undefined'){
  measure();
 }
 
+// Native close returns focus to different commands across the workspace.
+// A fresh Enter starts a new gesture even after a cancelled close prompt.
+let enterFromDialogClose=false;
 document.addEventListener('keydown',event=>{
+ if(event.key==='Enter'&&!event.repeat)enterFromDialogClose=Boolean(event.target.closest?.('#dialog .dialog-close'));
  // Focus can move to a new command while the same Enter is still down.
  // Guard the native activation, not individual clicks, taps or fresh key presses.
- if(event.key==='Enter'&&event.repeat&&event.target.closest?.(
+ if(event.key==='Enter'&&event.repeat&&(enterFromDialogClose||event.target.closest?.(
   '#workspace-health, #play-summon-form input, .hp-entry button, button[data-death-operation], #confirm-death, #cancel-death, '+
   '#workspace-wallet, #inventory-wallet, #wallet-operations button, #wallet-operation-amount, '+
   '.play-actor-tools button, #play-summon-dialog button, #play-remove-active-summon, '+
@@ -4023,7 +4027,7 @@ document.addEventListener('keydown',event=>{
   'button[data-play-cast], button[data-play-spend], button[data-play-charges], button[data-play-prepare], '+
   'button[data-inventory-remove], button[data-inventory-charges], '+
   ':is(#play-cast-form,#play-manual-cast-form,#inventory-remove-form,#charges-form) :is(button,input[type="number"])'
- )){
+ ))){
   event.preventDefault();
   return;
  }
