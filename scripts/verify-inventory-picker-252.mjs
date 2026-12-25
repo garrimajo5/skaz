@@ -104,7 +104,7 @@ b=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.
  await l('#inventory-add-save[data-catalog-save=retry]').waitFor();await frame();
  assert.ok(await qty.isDisabled()&&await back.isDisabled());
  assert.deepEqual(await save.boundingBox(),before,'Retry must not move the save target');
- assert.ok(await save.evaluate(hit));
+ assert.ok(await save.evaluate(hit)&&await save.evaluate(focus),'Retry keeps focus and accepts touch');
  await save.tap();
  await l('#dialog').waitFor({state:'hidden'});
  assert.equal(commands.length,2);
