@@ -2,7 +2,7 @@ import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
-if(!process.argv[2])throw Error('Usage: node scripts/verify-campaign-caret-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type]');
+if(!process.argv[2])throw Error('Usage: node scripts/verify-campaign-caret-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type] [--escape]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const fixture=createQuickAccessFixture({campaignPeople:true});
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
@@ -72,6 +72,47 @@ async function delayedHint(page,theme){
  await page.locator('#dialog').waitFor({state:'hidden'});
 }
 
+async function repeatEscape(page,theme){
+ await page.setViewportSize({width:1512,height:982});
+ let posts=0;page.on('request',req=>{if(req.method()==='POST')posts++});
+ await page.goto('http://127.0.0.1:4337/#play');
+ assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
+ const nav=page.locator('.sidebar nav:visible,.bottomnav:visible');
+ await nav.locator('[data-campaign-people-shortcut]').tap();
+ assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
+ const trigger=page.getByRole('button',{name:'Добавить персонажа',exact:true});
+ await trigger.tap();
+ const field=page.locator('.campaign-form [name=description]');
+ const value='Вымышленная запись.\n'.repeat(10)+'Конец';
+ await field.fill(value);await field.press('Shift+ArrowLeft');await settle(page);
+ for(const [width,height] of [[820,1180],[1180,820],[320,568]]){
+  await page.setViewportSize({width,height});await settle(page);
+  await keyboard(page,0);
+  const question=page.waitForEvent('dialog');
+  const escape=page.keyboard.press('Escape');
+  const confirm=await question;
+  await confirm.dismiss();
+  assert.equal(confirm.type(),'confirm');
+  await escape;await settle(page);
+  assert.ok(await page.locator('#dialog').evaluate(el=>el.open));
+  assert.deepEqual(await field.evaluate(e=>[e.value,e.selectionStart,e.selectionEnd,e===document.activeElement]),[value,value.length-1,value.length,true]);
+  await keyboard(page,null);
+ }
+ const question=page.waitForEvent('dialog');
+ const escape=page.keyboard.press('Escape');
+ const confirm=await question;
+ assert.equal(confirm.type(),'confirm');
+ await confirm.accept();
+ await escape;
+ await page.locator('#dialog').waitFor({state:'hidden'});await settle(page);
+ assert.ok(await trigger.evaluate(e=>e===document.activeElement));
+ assert.equal(await nav.locator('[aria-current=page] [data-ui-icon]').getAttribute('data-ui-icon'),'campaign');
+ await trigger.press('Enter');
+ assert.equal(await field.inputValue(),value);
+ assert.equal(posts,0);
+ console.log(theme,'three declined closes, confirmed close, draft restored, zero POST');
+}
+
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
  const origin='http://127.0.0.1:4337';
@@ -85,6 +126,11 @@ try{
    await context.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
    const page=await context.newPage();
    page.setDefaultTimeout(7500);
+   if(process.argv.includes('--escape')){
+    await repeatEscape(page,theme);
+    await context.close();
+    continue;
+   }
    await page.goto(origin+'/#campaign');
    await page.locator('.campaign-sections button[data-target=people]').tap();
    await page.getByRole('button',{name:'Добавить персонажа',exact:true}).tap();
