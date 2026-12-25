@@ -2,7 +2,7 @@ import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
-if(!process.argv[2])throw Error('Usage: node scripts/verify-campaign-caret-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type] [--escape|--retry|--offline-retry|--conflict]');
+if(!process.argv[2])throw Error('Usage: node scripts/verify-campaign-caret-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type] [--sibling] [--escape|--retry|--offline-retry|--conflict]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const fixture=createQuickAccessFixture({campaignPeople:true});
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
@@ -82,6 +82,55 @@ async function focusedInDialog(control,label){
  assert.ok(position.focused&&position.top>=-1&&position.bottom>=-1,label+' '+JSON.stringify(position));
 }
 
+async function openSibling(page,origin){
+ // A window with an opener inherits sessionStorage before the client claims a tab ID.
+ const opened=page.waitForEvent('popup');
+ await page.evaluate(()=>{window.open('about:blank','_blank');});
+ const other=await opened;
+ other.setDefaultTimeout(7500);
+ try{
+  const tabId=p=>p.evaluate(()=>sessionStorage.getItem('skaz-tab-id'));
+  const original=await tabId(page);
+  assert.ok(original);
+  assert.equal(await tabId(other),original);
+  let writes=0;
+  other.on('request',req=>{if(req.method()==='POST')writes++;});
+  await other.goto(origin+'/#campaign');
+  await other.locator('.campaign-sections button[data-target=people]').click();
+  assert.ok(await tabId(other));
+  assert.notEqual(await tabId(other),original);
+  assert.equal(await other.locator('[data-campaign-action=recover-person]').count(),0);
+  assert.equal(writes,0);
+  return other;
+ }catch(error){
+  await other.close();
+  throw error;
+ }
+}
+
+async function checkSibling(page,origin){
+ const other=await openSibling(page,origin);
+ try{
+  await other.getByRole('button',{name:'Добавить персонажа',exact:true}).click();
+  for(const key of ['name','description']){
+   assert.equal(await other.locator('.campaign-form [name='+key+']').inputValue(),'');
+  }
+ }finally{await other.close();}
+ await page.bringToFront();
+}
+
+async function checkDrafts(page,other,edit,text,draft,updated){
+ for(const [tab,value] of [[other,updated],[page,draft]]){
+  await tab.bringToFront();
+  tab.once('dialog',d=>d.accept());
+  await tab.keyboard.press('Escape');
+  await tab.locator('#dialog').waitFor({state:'hidden'});
+  await edit(tab).click();
+  assert.equal(await text(tab).inputValue(),value);
+ }
+ await other.bringToFront();
+}
+
 async function retryCard(page,theme,origin){
  const revision=async()=>(await (await fetch(origin+'/api/workspace')).json()).revision;
  const offline=process.argv.includes('--offline-retry');
@@ -109,6 +158,7 @@ async function retryCard(page,theme,origin){
  const submit=page.locator('#campaign-editor-submit');
  await submit.press('Enter');
  await page.getByRole('button',{name:'Повторить тот же запрос',exact:true}).waitFor();
+ if(process.argv.includes('--sibling'))await checkSibling(page,origin);
  if(offline){
   assert.equal(await revision(),before);
   page.once('dialog',d=>d.accept());
@@ -170,14 +220,19 @@ async function conflictCard(page,theme,origin){
  const draft='Текст из первой вкладки';
  const updated='Другая запись';
  await text(page).fill(draft);
- const other=await page.context().browser().newPage();
+ const sibling=process.argv.includes('--sibling');
+ const other=sibling?await openSibling(page,origin):await page.context().browser().newPage();
  try{
-  other.setDefaultTimeout(7500);
-  await other.goto(origin+'/#campaign');
-  await people(other).click();
+  if(!sibling){
+   other.setDefaultTimeout(7500);
+   await other.goto(origin+'/#campaign');
+   await people(other).click();
+  }
   await other.getByRole('button',{name:'Открыть карточку '+name,exact:true}).click();
   await edit(other).click();
+  assert.equal(await text(other).inputValue(),'');
   await text(other).fill(updated);
+  if(sibling)await checkDrafts(page,other,edit,text,draft,updated);
   await save(other).click();
   await other.locator('#dialog').waitFor({state:'hidden',timeout:7500});
  }finally{await other.close();}
