@@ -1883,7 +1883,7 @@ const SkazStorage = (() => {
     };
   }
   function catalogSaveButton(id,label){
-    return `<button type="submit" class="primary" id="${id}" data-catalog-save="edit"><span class="catalog-save-edit">${esc(label)}</span><span class="catalog-save-busy">Сохраняем…</span><span class="catalog-save-retry">Повторить</span></button>`;
+    return `<button type="submit" class="primary" id="${id}" data-catalog-save="edit"><span class="catalog-save-edit">${esc(label)}</span><span class="catalog-save-busy">Сохраняем…</span><span class="catalog-save-retry"><small id="${id}-reason">Нет ответа</small>Повторить</span></button>`;
   }
   function catalogSaveFeedback(id){return `<p id="${id}-feedback" class="catalog-save-feedback" role="status"></p>`;}
   function bindCatalogSave({formId,fieldId,saveId,back,operation,catalogId,readData,staleMessage,retryMessage,savedMessage,afterSave,returnAfterSave}){
@@ -1923,6 +1923,7 @@ const SkazStorage = (() => {
       }catch(error){
         if(!visible())return;
         const replay=command&&pending===command&&status==='pending'&&(!error.status||error.status===429||error.status>=500);
+        if(replay)$('#'+saveId+'-reason').textContent=error.status===429?'Лимит':error.status?'Сбой сервера':'Нет ответа';
         setMode(replay?'retry':'blocked');
         feedback.textContent=replay?retryMessage:error.message;
         if(document.activeElement===save)save.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});

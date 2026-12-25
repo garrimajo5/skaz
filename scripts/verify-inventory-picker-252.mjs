@@ -90,7 +90,9 @@ b=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.
  await p.route('**/api/inventory',async route=>{
   if(route.request().method()!=='POST')return route.continue();
   commands.push(route.request().postDataJSON());
-  if(commands.length>1)return route.continue();
+  if(commands.length===2)return route.fulfill({status:503,body:'{}'});
+  if(commands.length===3)return route.fulfill({status:429,body:'{}'});
+  if(commands.length>3)return route.continue();
   const response=await route.fetch();
   assert.ok(response.ok());
   await route.abort('failed');
@@ -100,15 +102,25 @@ b=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.
  await qty.fill('2');await frame();await key.press('Tab');await frame();
  assert.ok(await save.evaluate(focus));
  const before=await save.boundingBox();
- await save.tap();
- await l('#inventory-add-save[data-catalog-save=retry]').waitFor();await frame();
- assert.ok(await qty.isDisabled()&&await back.isDisabled());
- assert.deepEqual(await save.boundingBox(),before,'Retry must not move the save target');
- assert.ok(await save.evaluate(hit)&&await save.evaluate(focus),'Retry keeps focus and accepts touch');
+ const reason=l('#inventory-add-save-reason');
+ for(const expected of ['Нет ответа','Сбой сервера','Лимит']){
+  await save.tap();
+  await l('#inventory-add-save[data-catalog-save=retry]').waitFor();await frame();
+  assert.ok(await qty.isDisabled()&&await back.isDisabled());
+  assert.equal(await reason.innerText(),expected);
+  assert.ok(await reason.evaluate(el=>{
+   const r=el.getBoundingClientRect(),button=el.closest('button').getBoundingClientRect();
+   const bounds=document.querySelector('#dialog-content').getBoundingClientRect();
+   return r.width>0&&r.height>0&&r.top>=Math.max(bounds.top,button.top)&&
+    r.bottom<=Math.min(bounds.bottom,button.bottom)&&r.left>=button.left&&r.right<=button.right;
+  }),'A lost response must be explained inside the visible button');
+  assert.deepEqual(await save.boundingBox(),before,'Retry must not move the save target');
+  assert.ok(await save.evaluate(hit)&&await save.evaluate(focus),'Retry keeps focus and accepts touch');
+ }
  await save.tap();
  await l('#dialog').waitFor({state:'hidden'});
- assert.equal(commands.length,2);
- assert.deepEqual(commands[0],commands[1]);
+ assert.equal(commands.length,4);
+ for(const command of commands.slice(1))assert.deepEqual(commands[0],command);
  await p.setViewportSize({width:820,height:1180});await frame();await go('play');
  const potion=l('[data-play-list="items"] .play-item').filter({hasText:'Зелье лечения'});
  await potion.first().waitFor();
@@ -117,5 +129,5 @@ b=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.
  await p.reload();await potion.first().waitFor();
  assert.equal(await potion.count(),1);
  assert.match(await potion.innerText(),/×\s*4\b/);
- console.log('lost reply, same button, same command, potion 2 → 4 after reload');
+ console.log('lost reply, 503, 429, same button, same command, potion 2 → 4 after reload');
 }finally{await b?.close();await f.stop()}

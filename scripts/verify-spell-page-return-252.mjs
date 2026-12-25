@@ -49,8 +49,10 @@ async function saveAfterLostResponse(page){
  assert.ok(await save.evaluate(el=>{
   const r=el.getBoundingClientRect();
   const feedback=document.getElementById('spellbook-save-feedback'),msg=feedback.getBoundingClientRect();
+  const bounds=document.getElementById('dialog-content').getBoundingClientRect();
   return document.activeElement===el&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))&&
-   feedback.innerText.trim().length>0&&msg.height>0&&msg.top>=0&&msg.bottom<=innerHeight;
+   feedback.innerText.trim().length>0&&msg.height>0&&
+   msg.top>=Math.max(0,bounds.top)&&msg.bottom<=Math.min(innerHeight,bounds.bottom);
  }));
  await save.press('Enter');
  await page.locator('#dialog').waitFor({state:'hidden'});
