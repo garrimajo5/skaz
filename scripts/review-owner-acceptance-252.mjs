@@ -793,6 +793,26 @@ async function run(browser,profile) {
    await page.locator('dialog[open]').waitFor({state:'hidden'});
    assert.equal(await page.locator('#workspace-health').evaluate(el=>el===document.activeElement),true);
   }
+  if(narrowPhone){
+   assert.equal(await page.locator('body').getAttribute('data-theme'),profile.theme);
+   const spell=page.locator('.play-spell-row').first();
+   const title=await spell.locator('strong').textContent();
+   await spell.evaluate(el=>el.scrollIntoView({block:'center'}));
+   await frame(page);
+   await page.screenshot({path:join(out,profile.width+'-actions.png'),scale:'css'});
+   await spell.tap();
+   const dialog=page.locator('dialog[open]');
+   await dialog.waitFor();
+   assert.ok(title&&(await dialog.textContent()).includes(title));
+   await page.keyboard.press('Escape');
+   await dialog.waitFor({state:'hidden'});
+   await frame(page);
+   assert.equal(await spell.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   }),true,'Spell should regain visible focus');
+   assert.equal(await page.locator('#play-round-label').textContent(),'1');
+  }
   let resize;
   if(profile.width===1512){
    const wide=views[0];
@@ -838,14 +858,22 @@ mkdirSync(out,{recursive:true});
 const browserOptions=chromiumPath?{executablePath:resolve(chromiumPath)}:{channel:'msedge'};
 const largePhone=process.env.SKAZ_QA_LARGE_PHONE==='1';
 const largeTablet=process.env.SKAZ_QA_LARGE_TABLET==='1';
-if(largePhone&&largeTablet)throw Error('Choose a single large-text profile set');
+const narrowPhone=process.env.SKAZ_QA_NARROW_PHONE==='1';
+if((largePhone||narrowPhone)&&largeTablet)throw Error('Choose phone or tablet profiles');
 if(largePhone||largeTablet)browserOptions.args=['--blink-settings=minimumFontSize=24'];
 if(process.env.SKAZ_QA_NATIVE_SCROLLBARS==='1')browserOptions.ignoreDefaultArgs=['--hide-scrollbars'];
 const browser=await chromium.launch({...browserOptions,headless:true});
 try{
  const results=[];
  let reviewProfiles=profiles;
- if(largePhone){
+ if(narrowPhone){
+  const capture=['play','hero','spells','health','inventory','library','people'];
+  reviewProfiles=[
+   {width:320,height:568,theme:'polar',capture},
+   {width:360,height:740,theme:'atlas',capture},
+   {width:375,height:740,theme:'coal',capture}
+  ];
+ }else if(largePhone){
   reviewProfiles=['polar','coal','atlas'].map(theme=>({...profiles.find(profile=>profile.width===390),theme,capture:[]}));
  }
  if(largeTablet){
