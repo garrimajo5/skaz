@@ -3157,6 +3157,31 @@ test('short sheet success message clears editing buttons even when the only gap 
  assert.equal(shift,'translate(-164px, 0px)');
 });
 
+test('workspace notices respect both the stable scrollbar gutter and the zoomed viewport',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`
+  const notice=$('#toast');
+  notice.matches=()=>true;
+  notice.dataset.position='top';
+  notice.querySelector=()=>null;
+  window.innerWidth=320;window.innerHeight=400;
+  $('.bottomnav').getBoundingClientRect=()=>({height:0});
+  $('#quick-state').getBoundingClientRect=()=>({height:0});
+  globalThis.getComputedStyle=()=>({position:'static',visibility:'visible'});
+  const original=document.querySelector;
+  document.querySelector=s=>s==='.concentration-question'?null:original(s);
+  document.querySelectorAll=()=>[];
+  const fits=(left,right,offsetLeft,width)=>{
+   document.documentElement={getBoundingClientRect:()=>({left,right})};
+   window.visualViewport={offsetLeft,width,height:400,offsetTop:0};
+   notice.getBoundingClientRect=()=>({left:210,right:310,width:100,top:12,bottom:56});
+   return positionWorkspaceNotice();
+  };
+  JSON.stringify([fits(0,320,0,320),fits(0,305,0,320),fits(0,320,100,200),fits(0,320,215,105),fits(0,320,180,140)]);
+ `);
+ assert.deepEqual(JSON.parse(result),[true,false,false,false,true]);
+});
+
 test('undo that cannot fit above the midpoint also avoids controls below it',()=>{
  const h=harness({hash:'#play'});
  const shift=h.run('(()=>{'+
