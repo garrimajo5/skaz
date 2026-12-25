@@ -35,13 +35,15 @@ async function verifyWideLevelSteps(page,level,host,frame,size){
   assert.equal(await steps.nth(i).getAttribute('aria-current'),'step');
   const data=await row.evaluate(el=>{
    const rect=node=>node.getBoundingClientRect();
-   const stage=[...document.querySelectorAll('.advancement-steps li')];
+   const content=el.closest('#dialog-content');
+   const steps=content.querySelector('.advancement-steps');
+   const stage=[...steps.querySelectorAll('li')];
    const button=rect(el.lastElementChild);
    const count=rect(el.children[1]);
    return {x:button.x,y:button.y,right:button.right,width:button.width,
     delta:count.x+count.width/2-rect(el).x-rect(el).width/2,
     top:rect(stage[0]).top,widths:stage.map(item=>rect(item).width),
-    overflow:Math.max(...[el,...stage,...el.children].map(node=>node.scrollWidth-node.clientWidth))};
+    overflow:Math.max(...[content,steps,el,...stage,...el.children].map(node=>node.scrollWidth-node.clientWidth))};
   });
   assert.ok(data.overflow<=1&&Math.abs(data.delta)<=1&&data.width>=139,JSON.stringify({size,i,data}));
   start??=data;
