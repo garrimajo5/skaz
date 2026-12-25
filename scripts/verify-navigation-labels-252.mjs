@@ -8,10 +8,11 @@ import {resolve} from 'node:path';
 const heading=process.argv[3]==='--heading';
 const resources=process.argv[3]==='--resources';
 const sheet=process.argv[3]==='--sheet';
+const combat=process.argv[3]==='--combat';
 const wallet=process.argv[3]==='--wallet';
 const health=process.argv[3]==='--health';
-const insets=wallet||health||sheet||resources||heading||process.argv[3]==='--insets';
-if(!process.argv[2]||process.argv.length>(insets?4:3))throw Error('Usage: node scripts/verify-navigation-labels-252.mjs PLAYWRIGHT_PACKAGE_JSON [--insets|--heading|--resources|--sheet|--health|--wallet]');
+const insets=combat||wallet||health||sheet||resources||heading||process.argv[3]==='--insets';
+if(!process.argv[2]||process.argv.length>(insets?4:3))throw Error('Usage: node scripts/verify-navigation-labels-252.mjs PLAYWRIGHT_PACKAGE_JSON [--insets|--heading|--resources|--sheet|--health|--wallet|--combat]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const origin='http://127.0.0.1:4337';
 const profiles=[[1512,982],[1180,820],[820,1180],[1000,568],[744,1133],[390,844],[320,568],[700,320],[1180,460]];
@@ -170,6 +171,24 @@ async function verifyHealthInsets(page,session,size){
  await verifyEntryInsets(page,session,size,field,close,apply);
  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
  assert.ok(await trigger.evaluate(el=>document.activeElement===el));
+}
+
+async function verifyCombatInsets(page,session,size){
+ const dialog=page.locator('#dialog');
+ await page.locator('#play-battle-toggle').press('Enter');
+ for(const [triggerId,formId,input,value] of [
+  ['#play-turn-reaction','#play-turn-form','[name=remaining]','9999'],
+  ['#play-summons','#play-summon-form','#play-summon-hp','0'],
+ ]){
+  await page.setViewportSize({width:1180,height:820});
+  const trigger=page.locator(triggerId);
+  await trigger.press('Enter');
+  const form=dialog.locator(formId),field=form.locator(input);
+  await field.fill(value);await settle(page);
+  await verifyEntryInsets(page,session,size,field,dialog.locator('.dialog-close'),form.locator('[type=submit]'),value);
+  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
+  assert.ok(await trigger.evaluate(el=>document.activeElement===el),triggerId);
+ }
 }
 
 async function verifyWalletInsets(page,session,size){
@@ -548,12 +567,12 @@ try{
    if(insets){
     const page=await browser.newPage({hasTouch:true});
     try{
-     if(wallet||health||heading||resources||sheet){
+     if(combat||wallet||health||heading||resources||sheet){
       await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),size===24?'coal':size===16?'atlas':'polar');
       await page.goto(origin+(sheet?'/#hero':'/#play'));
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.evaluate(()=>document.fonts.ready);
-      const verifyEdges=wallet?verifyWalletInsets:health?verifyHealthInsets:sheet?verifySheetInsets:heading?verifyHeadingInsets:verifyResourceInsets;
+      const verifyEdges=combat?verifyCombatInsets:wallet?verifyWalletInsets:health?verifyHealthInsets:sheet?verifySheetInsets:heading?verifyHeadingInsets:verifyResourceInsets;
       await verifyEdges(page,await page.context().newCDPSession(page),size);
      }else await verifyInsets(page,size);
      assert.equal(await revision(),before);
