@@ -21,7 +21,7 @@ async function verifyTabletDock(page,size){
   assert.ok(area[1]<=area[0]&&area[2]===0,JSON.stringify({width,size,area}));
   const rows=await buttons.evaluateAll(measure);
   assert.equal(rows.length,8);
-  assert.ok(rows.every(r=>r.visible&&r.inside&&r.centered&&r.rect[0]>=44&&r.rect[1]>=44),JSON.stringify(rows));
+  assert.ok(rows.every(r=>r.visible&&r.named&&r.inside&&r.centered&&r.rect[0]>=44&&r.rect[1]>=44),JSON.stringify(rows));
   assert.equal(await dock.getByRole('button',{name:/Справочник/}).count(),1);
   const short=size===24&&width<1000;
   assert.equal((await buttons.first().innerText()).trim(),short?'Игра':'Быстрый доступ');
@@ -109,7 +109,7 @@ async function verifyPhoneDock(page){
    const rows=await buttons.evaluateAll(measure);
    assert.equal(rows.length,8);
    assert.deepEqual(rows.filter(r=>r.selected).map(r=>r.key),[key]);
-   assert.ok(rows.every(r=>r.visible&&r.inside&&r.centered&&r.rect[0]>=44&&r.rect[1]>=44),JSON.stringify(rows));
+   assert.ok(rows.every(r=>r.visible&&r.named&&r.inside&&r.centered&&r.rect[0]>=44&&r.rect[1]>=44),JSON.stringify(rows));
   }
  }
 }
