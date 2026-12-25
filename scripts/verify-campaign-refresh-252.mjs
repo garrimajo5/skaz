@@ -25,7 +25,7 @@ try{
    await other.locator('.campaign-sections').waitFor();
    assert.equal(await other.locator('body').getAttribute('data-theme'),theme);
    const before=await read(),number=before.sessionNumber+1;
-   const name='Берег <Дракон> и старая мельница '+number;
+   const name='Берег <dragon> и старая мельница '+number;
    const index=String(number).padStart(2,'0');
    const check=async(p)=>{
     await p.locator('.play-session [data-session-index="'+index+'"]').waitFor({state:'attached'});
