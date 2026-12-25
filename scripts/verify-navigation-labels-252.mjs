@@ -5,8 +5,9 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 
 const heading=process.argv[3]==='--heading';
-const insets=heading||process.argv[3]==='--insets';
-if(!process.argv[2]||process.argv.length>(insets?4:3))throw Error('Usage: node scripts/verify-navigation-labels-252.mjs PLAYWRIGHT_PACKAGE_JSON [--insets|--heading]');
+const resources=process.argv[3]==='--resources';
+const insets=resources||heading||process.argv[3]==='--insets';
+if(!process.argv[2]||process.argv.length>(insets?4:3))throw Error('Usage: node scripts/verify-navigation-labels-252.mjs PLAYWRIGHT_PACKAGE_JSON [--insets|--heading|--resources]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const origin='http://127.0.0.1:4337';
 const profiles=[[1512,982],[1180,820],[820,1180],[1000,568],[744,1133],[390,844],[320,568],[700,320],[1180,460]];
@@ -140,6 +141,39 @@ async function verifyShortTargets(page,size){
    assert.deepEqual(rows.filter(r=>r.selected).map(r=>r.key),[key],context);
    assert.ok(rows.every(r=>r.visible&&r.inside&&r.centered&&r.rect[0]>=44&&r.rect[1]>=44),context);
    assert.ok(rows.slice(1).every((r,i)=>r.labelLeft-rows[i].labelRight>=2),context);
+  }
+ }
+}
+
+async function verifyResourceInsets(page,session,size){
+ const slots=page.locator('#quick-state .resource-dots button:visible');
+ const tools=page.locator('#quick-tools-toggle');
+ const controls=[page.locator('#rest'),tools,slots.first(),slots.last()];
+ for(const [width,height] of [[320,568],[390,844],[568,320],[700,320],[720,900],[744,1133],[820,1180],[1000,568],[1000,600],[1133,744],[1180,820],[1512,982]]){
+  await page.setViewportSize({width,height});await settle(page);
+  for(const [left,right,top,bottom] of [[0,0,0,0],[44,0,0,20],[0,44,0,20],[0,0,32,28]]){
+   const insets={left,right,top,bottom};
+   await session.send('Emulation.setSafeAreaInsetsOverride',{insets});await settle(page);
+   assert.ok(await slots.count()>1);
+   await page.keyboard.press('Tab');
+   for(const target of controls){
+    await target.focus();await settle(page);
+    const check=async()=>{
+     const state=await target.evaluate(el=>{
+      const b=el.getBoundingClientRect(),css=getComputedStyle(el);
+      const pad=Math.max(0,parseFloat(css.outlineWidth)+parseFloat(css.outlineOffset));
+      return {id:el.id||el.getAttribute('aria-label'),focused:el.matches(':focus-visible'),
+       left:b.left-pad,right:innerWidth-b.right-pad,top:b.top-pad,bottom:innerHeight-b.bottom-pad,
+       hit:el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))};
+     });
+     assert.ok(state.focused&&state.hit&&state.left>=left-1&&state.right>=right-1&&
+      state.top>=top-1&&state.bottom>=bottom-1,JSON.stringify({width,height,size,insets,state}));
+    };
+    await check();
+    await page.keyboard.press('Tab');await settle(page);
+    await page.keyboard.press('Shift+Tab');await settle(page);
+    await check();
+   }
   }
  }
 }
@@ -379,12 +413,13 @@ try{
    if(insets){
     const page=await browser.newPage({hasTouch:true});
     try{
-     if(heading){
+     if(heading||resources){
       await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),size===24?'coal':size===16?'atlas':'polar');
       await page.goto(origin+'/#play');
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.evaluate(()=>document.fonts.ready);
-      await verifyHeadingInsets(page,await page.context().newCDPSession(page),size);
+      const verifyEdges=heading?verifyHeadingInsets:verifyResourceInsets;
+      await verifyEdges(page,await page.context().newCDPSession(page),size);
      }else await verifyInsets(page,size);
      assert.equal(await revision(),before);
      console.log(size,'safe areas OK');
