@@ -193,6 +193,8 @@ async function verifyHealthInsets(page,session,size){
     assert.equal(await field.inputValue(),'6');
    }
    await resizeVisibleArea(page,null,null);await settle(page);
+   await check(field,insets);
+   assert.equal(await field.inputValue(),'6');
   }
  }
  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
