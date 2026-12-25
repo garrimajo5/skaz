@@ -7,7 +7,9 @@ const [pkg,mode,...extra]=process.argv.slice(2);
 if(!pkg||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-manual-turn-252.mjs PLAYWRIGHT_PACKAGE [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
-const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],
+const browser=await chromium.launch({
+ ...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),
+ ignoreDefaultArgs:['--hide-scrollbars'],
  args:mode?['--blink-settings=minimumFontSize=24']:[]});
 
 async function play(width,height,theme){
