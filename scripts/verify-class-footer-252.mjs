@@ -1,3 +1,4 @@
+import {resizeVisibleArea} from './summon-viewport-252.mjs';
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
 import {join,resolve} from 'node:path';
@@ -24,7 +25,7 @@ async function verifyLevelInsets(page,level,nav,frame){
  const session=await page.context().newCDPSession(page);
  const selected=dialog.getByRole('radio',{checked:true});
  const controls=[dialog.locator('.dialog-close'),nav.getByRole('button',{name:/Далее/}),selected];
- async function visible(control,insets){
+ async function visible(control,insets,expectFocus=true){
   const state=await control.evaluate(el=>{
    // Class radios are visually hidden. Their sibling is the interactive card.
    const target=el.type==='radio'?el.nextElementSibling:el;
@@ -34,14 +35,15 @@ async function verifyLevelInsets(page,level,nav,frame){
     left:b.left,right:innerWidth-b.right,top:b.top,bottom:innerHeight-b.bottom,
     active:document.activeElement===el,hit:target.contains(hit)};
   });
-  assert.ok(state.active&&state.hit&&Object.entries(insets).every(([edge,n])=>state[edge]>=n-1),
+  assert.ok((!expectFocus||state.active)&&state.hit&&Object.entries(insets).every(([edge,n])=>state[edge]>=n-1),
    JSON.stringify({insets,state}));
  }
  await page.evaluate(()=>document.fonts.ready);
  for(const [w,h] of [[320,568],[390,844],[744,1133],[820,1180],[1000,568],[1512,982]]){
   for(const [left,right,top,bottom] of [[0,0,0,0],[44,0,0,20],[0,44,0,20],[0,0,32,28]]){
    const insets={left,right,top,bottom};
-   await page.setViewportSize({width:w,height:h});await frame();
+   await page.setViewportSize({width:w,height:h});
+   await session.send('Emulation.setSafeAreaInsetsOverride',{insets});await frame();
    await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));await frame();
    await level.press('Enter');await nav.waitFor();
    for(const [width,height] of [[w,h],[h,w]]){
@@ -56,6 +58,31 @@ async function verifyLevelInsets(page,level,nav,frame){
    await visible(level,insets);
   }
  }
+ // A simulated keyboard can pan an already inset viewport without resizing it.
+ await page.setViewportSize({width:390,height:844});
+ await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left:0,right:44,top:0,bottom:20}});await frame();
+ await level.press('Enter');await nav.waitFor();
+ await nav.getByRole('button',{name:/Далее/}).press('Enter');
+ const host=page.locator('#class-advancement-host');
+ await host.getByRole('heading',{name:'Хиты и умения'}).waitFor();
+ await host.locator('select').filter({has:page.locator('option[value="roll"]')}).selectOption('roll');
+ const roll=host.getByRole('spinbutton',{name:'Результат броска'});
+ await roll.fill('6');
+ for(const [width,height,k] of [[320,568,260],[390,844,320],[568,320,154],[844,390,168],[744,1133,570],[1133,744,330],[820,1180,580],[1180,820,374]]){
+  await page.setViewportSize({width,height});await frame();
+  for(const [left,right,top,bottom] of [[0,0,0,0],[44,0,0,20],[0,44,0,20],[0,0,32,28]]){
+   await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right,top,bottom}});await frame();
+   for(const offset of [0,42]){
+    await resizeVisibleArea(page,k,offset,offset?'scroll':'resize');await frame();
+    const bounds={left,right,top:Math.max(offset,top),bottom:height-offset-k};
+    await visible(roll,bounds);
+    await visible(dialog.locator('.dialog-close'),bounds,false);
+    assert.equal(await roll.inputValue(),'6');
+   }
+   await resizeVisibleArea(page,null,null);await frame();
+  }
+ }
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
 }
 
 async function run(path,size=mode?24:0){

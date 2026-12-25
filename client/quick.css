@@ -896,18 +896,20 @@ input:not([type=checkbox]):not([type=radio]),textarea,select{border-color:var(--
 input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{border-color:var(--danger)}
 
 /* Keep advancement content inside its dialog, including short landscapes. */
-#dialog[data-class-advancement] { width:min(760px,calc(100% - 24px)); max-width:760px; }
-#dialog:is([data-class-advancement="multiclass"],[data-class-advancement="single"]) { width:min(980px,calc(100% - 24px)); max-width:980px; }
-#dialog[data-class-advancement]:not([data-dialog-viewport]) {
- /* Keep the native dialog centred in the unobstructed area after rotation. */
+#dialog[data-class-advancement]:is([data-class-advancement="multiclass"],[data-class-advancement="single"]) { max-width:980px; }
+#dialog[data-class-advancement] {
+ max-width:760px;
  --level-left:max(12px, env(safe-area-inset-left, 0px));
  --level-right:max(12px, env(safe-area-inset-right, 0px));
+ inset-inline:var(--level-left) var(--level-right);
+ width:calc(100% - var(--level-left) - var(--level-right));
+}
+#dialog[data-class-advancement]:not([data-dialog-viewport]) {
  --level-top:max(12px, env(safe-area-inset-top, 0px));
  --level-bottom:max(12px, env(safe-area-inset-bottom, 0px));
  --level-height:calc(100vh - var(--level-top) - var(--level-bottom));
- inset:var(--level-top) var(--level-right) var(--level-bottom) var(--level-left);
+ inset-block:var(--level-top) var(--level-bottom);
  margin:auto;
- width:calc(100% - var(--level-left) - var(--level-right));
  max-height:var(--level-height);
 }
 @supports (height:100dvh) {
@@ -915,7 +917,14 @@ input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{b
   --level-height:calc(100dvh - var(--level-top) - var(--level-bottom));
  }
 }
-#dialog[data-class-advancement]:not([data-dialog-viewport]) > #dialog-content {
+/* The keyboard may already have panned the viewport below the cutout. */
+#dialog[open][data-class-advancement][data-dialog-viewport="form"] {
+ --level-top:max(calc(var(--dialog-visible-top) + 4px), env(safe-area-inset-top, 0px));
+ --level-height:calc(var(--dialog-visible-height) + var(--dialog-visible-top) - var(--level-top) - 4px);
+ inset-block-start:var(--level-top);
+ max-height:var(--level-height);
+}
+#dialog[data-class-advancement] > #dialog-content {
  max-height:calc(var(--level-height) - 2px);
  overscroll-behavior:contain;
 }
