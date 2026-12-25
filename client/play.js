@@ -1290,11 +1290,6 @@ const SkazPlay = (()=>{
   if(kind==='scopes')rememberSpellScopeScroll(list);
   if(kind==='spells'||kind==='items')scrollPositions[kind]=list.scrollTop;
  },true);
- // Start and end move focus to a different button before Enter is released.
- document.addEventListener('keydown',event=>{
-  if(event.key==='Enter'&&event.repeat&&active()&&
-     event.target.closest?.('.play-battle-controls button, #play-initiative-dialog button'))event.preventDefault();
- });
  document.addEventListener('change',event=>{
   const input=event.target,id=input.dataset?.playCastSelect;
   if(id&&active()&&key===SkazStorage.snapshotKey())changeCastLevel(id,Number(input.value),input);

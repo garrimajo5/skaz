@@ -911,3 +911,24 @@ test('campaign Escape respects composition, handled keys and held Escape without
  assert.equal(press({}),false);
  assert.equal(closed,1);
 });
+
+test('one held Enter cannot trigger the next command after focus moves or a write completes',()=>{
+ const end=source.indexOf('function dismissOutsideSessionMenu(');
+ const start=source.lastIndexOf("document.addEventListener('keydown',event=>{",end);
+ assert.ok(start>=0&&end>start);
+ let handle;
+ vm.runInNewContext(source.slice(start,end),{document:{addEventListener:(key,listener)=>{handle=listener;}}});
+ const press=(control,{key='Enter',repeat=true}={})=>{
+  let blocked=false;
+  handle({key,repeat,target:{closest:selector=>selector.split(', ').includes(control)},preventDefault(){blocked=true;}});
+  return blocked;
+ };
+ for(const control of ['.play-battle-controls button','#play-initiative-dialog button','button[data-resource][data-delta]','button[data-counter-delta]',
+  'button[data-play-cast]','button[data-play-spend]','button[data-play-prepare]','button[data-inventory-remove]']){
+  assert.equal(press(control),true,control);
+  assert.equal(press(control,{repeat:false}),false,control);
+  assert.equal(press(control,{key:' '}),false,control);
+  assert.equal(press(control,{key:'ArrowUp'}),false,control);
+ }
+ for(const other of ['textarea','input[type="search"]','button[data-page]'])assert.equal(press(other),false);
+});
