@@ -145,6 +145,19 @@ async function verifyShortTargets(page,size){
  }
 }
 
+async function checkResourceEdge(target,size,width,height,insets){
+ const {left,right,top,bottom}=insets;
+ const state=await target.evaluate(el=>{
+  const b=el.getBoundingClientRect(),css=getComputedStyle(el);
+  const pad=Math.max(0,parseFloat(css.outlineWidth)+parseFloat(css.outlineOffset));
+  return {id:el.id||el.getAttribute('aria-label'),focused:el.matches(':focus-visible')&&parseFloat(css.outlineWidth)>0,
+   left:b.left-pad,right:innerWidth-b.right-pad,top:b.top-pad,bottom:innerHeight-b.bottom-pad,
+   hit:el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))};
+ });
+ assert.ok(state.focused&&state.hit&&state.left>=left-1&&state.right>=right-1&&
+  state.top>=top-1&&state.bottom>=bottom-1,JSON.stringify({width,height,size,insets,state}));
+}
+
 async function verifyResourceInsets(page,session,size){
  const slots=page.locator('#quick-state .resource-dots button:visible');
  const tools=page.locator('#quick-tools-toggle');
@@ -158,23 +171,44 @@ async function verifyResourceInsets(page,session,size){
    await page.keyboard.press('Tab');
    for(const target of controls){
     await target.focus();await settle(page);
-    const check=async()=>{
-     const state=await target.evaluate(el=>{
-      const b=el.getBoundingClientRect(),css=getComputedStyle(el);
-      const pad=Math.max(0,parseFloat(css.outlineWidth)+parseFloat(css.outlineOffset));
-      return {id:el.id||el.getAttribute('aria-label'),focused:el.matches(':focus-visible'),
-       left:b.left-pad,right:innerWidth-b.right-pad,top:b.top-pad,bottom:innerHeight-b.bottom-pad,
-       hit:el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2))};
-     });
-     assert.ok(state.focused&&state.hit&&state.left>=left-1&&state.right>=right-1&&
-      state.top>=top-1&&state.bottom>=bottom-1,JSON.stringify({width,height,size,insets,state}));
-    };
-    await check();
+    await checkResourceEdge(target,size,width,height,insets);
     await page.keyboard.press('Tab');await settle(page);
     await page.keyboard.press('Shift+Tab');await settle(page);
-    await check();
+    await checkResourceEdge(target,size,width,height,insets);
    }
   }
+ }
+ // The system can report its new safe area a frame after the rotation.
+ for(const target of controls){
+  await page.setViewportSize({width:1512,height:982});await settle(page);
+  await page.keyboard.press('Tab');await target.focus();await settle(page);
+  for(const [width,height,left,right,top,bottom] of [[820,1180,0,0,32,28],[1180,820,44,0,0,24],
+   [390,844,0,0,32,28],[700,320,0,44,0,20],[320,568,0,0,0,0],[1512,982,0,0,0,0]]){
+   const insets={left,right,top,bottom};
+   await page.setViewportSize({width,height});await settle(page);
+   await session.send('Emulation.setSafeAreaInsetsOverride',{insets});await settle(page);
+   await checkResourceEdge(target,size,width,height,insets);
+  }
+ }
+ // Respect readers who deliberately left a focused control behind.
+ for(const horizontal of [false,true]){
+  await page.setViewportSize({width:390,height:844});await settle(page);
+  await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left:0,right:0,bottom:0,top:0}});
+  const target=horizontal?slots.last():page.locator('#rest');
+  await target.focus();await settle(page);
+  if(horizontal)await page.locator('#quick-resource-list').evaluate(el=>{el.scrollLeft=0;});
+  else await page.evaluate(()=>window.scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'}));
+  await settle(page);
+  const stayedAway=()=>target.evaluate((el,horizontal)=>{
+   const box=el.getBoundingClientRect();
+   return document.activeElement===el&&(horizontal
+    ?box.left>=el.closest('#quick-resource-list').getBoundingClientRect().right
+    :box.bottom<=0);
+  },horizontal);
+  assert.ok(await stayedAway());
+  await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left:0,right:44,bottom:20,top:0}});
+  await settle(page);
+  assert.ok(await stayedAway());
  }
 }
 
