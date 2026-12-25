@@ -3492,9 +3492,9 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  // Keep the reason for retrying with the focused action when both fit.
  // A short keyboard viewport must still prioritise the action itself.
  if(resizeFocus&&(field.id==='campaign-editor-submit'||field.id==='campaign-reconcile')&&(window.visualViewport?.scale??1)===1){
-  const alert=content.querySelector('#campaign-editor-message[role="alert"]');
-  if(alert?.textContent){
-   const start=alert.getBoundingClientRect().top;
+  const feedback=content.querySelector('#campaign-editor-message');
+  if(feedback?.textContent){
+   const start=feedback.getBoundingClientRect().top;
    const end=focused.bottom+outlineClearance;
    if(start<=focused.top&&end-start<=bottom-top){
     if(start<top)region.scrollTop+=Math.floor(start-top);

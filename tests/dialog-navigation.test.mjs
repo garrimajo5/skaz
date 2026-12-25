@@ -410,7 +410,7 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
   field.id=id;
   position={top:245,bottom:342};
   let messageTop=-4;
-  region.querySelector=selector=>selector==='#campaign-editor-message[role="alert"]'?
+  region.querySelector=selector=>selector==='#campaign-editor-message'?
    {textContent:'Повторить запрос',getBoundingClientRect:()=>({top:messageTop})}:null;
   region.scrollTop=100;
   const reveal=()=>vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
