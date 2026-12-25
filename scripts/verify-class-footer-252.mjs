@@ -20,6 +20,46 @@ if(insetsOnly){
  await run('advance');
 }
 
+async function verifyWideLevelSteps(page,level,host,frame,size){
+ const dialog=page.locator('#dialog');
+ const row=host.locator('.advancement-wizard-nav');
+ const next=row.locator('button').last();
+ const steps=host.locator('.advancement-steps li');
+ await page.setViewportSize({width:1512,height:982});await frame();
+ await level.press('Enter');await row.waitFor();await frame();
+ let start;
+ for(let i=0;i<5;i++){
+  if(i===3)await host.getByRole('checkbox',{name:/Остальные классовые/}).check();
+  await frame();
+  assert.equal(await steps.count(),5);
+  assert.equal(await steps.nth(i).getAttribute('aria-current'),'step');
+  const data=await row.evaluate(el=>{
+   const rect=node=>node.getBoundingClientRect();
+   const content=el.closest('#dialog-content');
+   const steps=content.querySelector('.advancement-steps');
+   const stage=[...steps.querySelectorAll('li')];
+   const button=rect(el.lastElementChild);
+   const count=rect(el.children[1]);
+   return {x:button.x,y:button.y,right:button.right,width:button.width,
+    delta:count.x+count.width/2-rect(el).x-rect(el).width/2,
+    top:rect(stage[0]).top,widths:stage.map(item=>rect(item).width),
+    overflow:Math.max(...[content,steps,el,...stage,...el.children].map(node=>node.scrollWidth-node.clientWidth))};
+  });
+  assert.ok(data.overflow<=1&&Math.abs(data.delta)<=1&&data.width>=139,JSON.stringify({size,i,data}));
+  start??=data;
+  if(!size){
+   assert.ok(Math.max(...data.widths)-Math.min(...data.widths)<=1);
+   for(const key of ['top','y','right'])assert.ok(Math.abs(start[key]-data[key])<=1,JSON.stringify({i,key,start,data}));
+   if(i<3)assert.ok(Math.abs(start.x-data.x)<=1);
+  }
+  if(i<4){
+   await next.press('Enter');
+   await host.locator('.advancement-steps li[aria-current="step"]:nth-child('+(i+2)+')').waitFor();
+  }
+ }
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await frame();
+}
+
 async function verifyLevelInsets(page,level,nav,frame){
  const dialog=page.locator('#dialog');
  const session=await page.context().newCDPSession(page);
@@ -132,6 +172,8 @@ try{
  };
  await level.waitFor();
  if(insetsOnly){
+  await page.evaluate(()=>document.fonts.ready);
+  await verifyWideLevelSteps(page,level,host,frame,size);
   await verifyLevelInsets(page,level,nav,frame);
   assert.equal(view.read().revision,revision);
   console.log(size,'level dialog edges and focus return OK');
