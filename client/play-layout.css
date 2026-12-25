@@ -2413,7 +2413,13 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   /* The fixed menu stays over the left gutter during vertical scrolling. */
   .play-screen {
     --play-crest-edge: calc(var(--brand-inset) + var(--touch, 44px) + 4px);
+    --play-safe-start: max(var(--play-gutter), calc(env(safe-area-inset-left, 0px) + 5px));
     --play-crest-offset: max(0px, var(--play-crest-edge) - var(--play-gutter));
+  }
+  body[data-page="play"] .play-layout {
+    padding-inline: var(--play-safe-start) var(--play-safe-end);
+    /* The action column already includes the device inset. */
+    --play-crest-offset: max(0px, var(--play-crest-edge) - var(--play-safe-start));
   }
   /* Keep the same left edge as the filters when the crest floats over landscape rows. */
   @media (min-width: 540px) and (orientation: landscape) {
@@ -2421,7 +2427,10 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   }
   #quick-state .quick-resource-actions { margin-inline-start: var(--play-crest-offset); }
   #quick-state .quick-tools-panel { inset-inline-start: calc(0px - var(--play-crest-offset)); }
-  body[data-page="play"] .play-actor-tools { padding-inline-start: var(--play-crest-edge); }
+  body[data-page="play"] .play-actor-tools {
+    margin-inline: calc(-1 * var(--play-safe-start)) calc(-1 * var(--play-safe-end));
+    padding-inline: var(--play-crest-edge) var(--play-safe-end);
+  }
   body[data-page="play"] :is(.play-turn-counts, .play-spell-scopes) {
     padding-inline-start: var(--play-crest-offset);
   }
@@ -2448,7 +2457,7 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
     margin-inline-start: auto;
     max-inline-size: calc(100% - var(--brand-inset) - var(--touch, 44px));
   }
-  .play-hero-band { padding-inline-start: max(var(--play-gutter), calc(env(safe-area-inset-left, 0px) + 5px)); }
+  .play-hero-band { padding-inline-start: var(--play-safe-start); }
   .play-heading, .workspace-loading {
     padding-inline-start: calc(var(--brand-inset) + var(--touch, 44px) + 10px);
   }

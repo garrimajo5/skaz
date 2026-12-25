@@ -4,8 +4,9 @@ import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const [pkg,...flags]=process.argv.slice(2);
+const edges=flags.includes('--edges');
 const large=flags.includes('--large-type'),scrollbars=flags.includes('--system-scrollbars');
-if(!pkg||flags.length!==Number(large)+Number(scrollbars))throw Error('Usage: node scripts/verify-quick-row-focus-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--system-scrollbars]');
+if(!pkg||flags.length!==Number(large)+Number(scrollbars)+Number(edges))throw Error('Usage: node scripts/verify-quick-row-focus-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--system-scrollbars] [--edges]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
@@ -94,6 +95,40 @@ async function visible(control){
  });
  assert.ok(geometry.focus&&geometry.hit&&geometry.fullRow&&geometry.top>=0&&geometry.end<=geometry.bottom+1,JSON.stringify(geometry));
 }
+async function checkActionEdges(theme){
+ const page=await browser.newPage({hasTouch:true});
+ page.setDefaultTimeout(4000);
+ try{
+  await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+  await page.goto(origin+'/#play');
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  const session=await page.context().newCDPSession(page);
+  const selectors=['.play-spell-scopes button[data-play-spell-scope]','[data-play-read="spell"]','[data-play-cast]','[data-play-read="item"]','[data-play-spend]'];
+  for(const [width,height] of [[320,568],[390,844],[568,320],[700,320],[744,1133],[820,1180],[1000,568]]){
+   await page.setViewportSize({width,height});await frame(page);
+   for(const [left,right] of [[44,0],[0,44],[0,0]]){
+    await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right,top:0,bottom:0}});
+    await frame(page);
+    await page.keyboard.press('Tab');
+    for(const selector of selectors){
+     const rows=page.locator(selector+':visible');
+     const control=selector.includes('spell-scope')?rows.last():rows.first();
+     await control.focus();await frame(page);
+     const state=await control.evaluate(el=>{
+      const b=el.getBoundingClientRect(),css=getComputedStyle(el);
+      const pad=Math.max(0,parseFloat(css.outlineWidth)+parseFloat(css.outlineOffset));
+      return {focused:el.matches(':focus-visible')&&parseFloat(css.outlineWidth)>0,
+       hit:el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)),left:b.left-pad,right:innerWidth-b.right-pad,
+       overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
+     });
+     assert.ok(state.focused&&state.hit&&state.left>=left-1&&state.right>=right-1&&state.overflow<=1,
+      JSON.stringify({theme,large,width,height,left,right,selector,state}));
+    }
+   }
+  }
+ }finally{await page.close();}
+}
 async function check(width,height,theme,retry){
  const page=await browser.newPage({viewport:{width:height,height:width},hasTouch:true});
  page.setDefaultTimeout(5000);
@@ -157,7 +192,13 @@ async function check(width,height,theme,retry){
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
  const before=await read();
- for(const [w,h] of [[740,320],[568,250],[568,320],[320,568],[820,1180],[1180,820]]){
+ if(edges){
+  for(const theme of ['polar','coal','atlas']){
+   await checkActionEdges(theme);
+   console.log(theme,'action edges OK');
+  }
+  assert.equal((await read()).revision,before.revision);
+ }else for(const [w,h] of [[740,320],[568,250],[568,320],[320,568],[820,1180],[1180,820]]){
   for(const theme of ['polar','coal','atlas']){
    await check(w,h,theme,false);
    // A previous wheel gesture can continue after scrollY reaches zero.
