@@ -120,11 +120,15 @@ async function checkSibling(page,origin){
 }
 
 async function checkDrafts(page,other,edit,text,draft,updated){
- for(const [tab,value] of [[other,updated],[page,draft]]){
+ for(const tab of [other,page]){
   await tab.bringToFront();
   tab.once('dialog',d=>d.accept());
   await tab.keyboard.press('Escape');
   await tab.locator('#dialog').waitFor({state:'hidden'});
+ }
+ // Reopen only after both writes so a shared key would lose the first draft.
+ for(const [tab,value] of [[other,updated],[page,draft]]){
+  await tab.bringToFront();
   await edit(tab).click();
   assert.equal(await text(tab).inputValue(),value);
  }
