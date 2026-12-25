@@ -608,8 +608,8 @@ nav i[hidden]{display:none}
 
 /* A short, narrow window needs a single search row even without a virtual keyboard. */
 @media (max-height: 300px) and (max-width: 559px) {
- #dialog[data-catalog-picker="play-search-panel"] > #dialog-content { padding-block: 4px; }
- #play-search-panel :is(h2, label) {
+ #dialog[data-catalog-picker] > #dialog-content { padding-block: 4px; }
+ .catalog-picker :is(h2, label) {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -618,9 +618,10 @@ nav i[hidden]{display:none}
   white-space: nowrap;
  }
  #play-search-form { margin-inline-end: 44px; column-gap: 4px; }
- #play-search-form :is(input, button) { padding: 4px 6px; line-height: 1.2; }
- #play-search-form input::-webkit-search-cancel-button { margin-inline-start: 4px; }
- #play-search-feedback { margin-block-start: 4px; padding-block: 2px; }
+ #inventory-picker .inventory-picker-search { grid-template-columns: minmax(0, 1fr); margin: 0 52px 0 0; }
+ #play-search-form :is(input, button), #inventory-picker-query { padding: 4px 6px; line-height: 1.2; }
+ .catalog-picker input::-webkit-search-cancel-button { margin-inline-start: 4px; }
+ .catalog-picker-results { margin-block-start: 4px; padding-block: 2px; }
 }
 
 /* Keep a full result readable in a short landscape window with large text. */
