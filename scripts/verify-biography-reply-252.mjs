@@ -405,11 +405,13 @@ async function checkReadingPosition(page,store){
   assert.ok(reading<0);
   await page.locator('#session-menu-trigger').press('Enter');
   await other.locator('#hero-bio-edit-appearance').press('Enter');
-  await other.locator('#hero-bio-input-appearance').fill('Длинное описание.\n'.repeat(42));
+  const appearance='Длинное описание.\n'.repeat(42).trim();
+  await other.locator('#hero-bio-input-appearance').fill(appearance);
   await other.locator('#hero-bio-save-appearance').press('Enter');
   await other.locator('#hero-bio-edit-appearance').waitFor();
   await page.locator('#sync-check').press('Enter');
   await refresh();
+  assert.equal(await page.locator('#hero-block-appearance .hero-biography-value').textContent(),appearance);
   assert.ok(Math.abs(await top()-reading)<=1,'The same paragraph stays visible');
   assert.equal(await input.inputValue(),'Мост через реку');
   assert.equal(store.read().revision,initial+3);
