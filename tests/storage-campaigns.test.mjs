@@ -686,6 +686,8 @@ test('session UI retains failed start command and retries POST with the same key
   });
   await h.api.boot(); await h.click('session-settings'); await tick();
   h.get('#new-session').onclick();
+  assert.match(h.dialog(),/ожидающие события[\s\S]*нельзя подтвердить[\s\S]*архиве только для чтения[\s\S]*id="new-session-form"/);
+  assert.doesNotMatch(h.dialog(),/в других окнах тоже откроется/i);
   h.get('#session-name').value = 'Новая сессия'; h.get('#session-date').value = '2026-10-19';
   await h.get('#new-session-form').onsubmit({ preventDefault() {} });
   assert.equal(h.api.editable(), false);
@@ -738,7 +740,7 @@ test('starting a session confirms once without replacing a newer view', async ()
     assert.equal(requests, 1);
     assert.equal(h.api.sessionTitle(), updated.session.name);
     assert.equal(h.api.contextKey(), JSON.stringify(updated.context));
-    if (scenario === 'same view') assert.match(h.dialog(), /Сессия началась/);
+    if (scenario === 'same view') assert.match(h.dialog(), /Сессия началась[\s\S]*скопируй правки[\s\S]*Обновить игру/);
     else assert.doesNotMatch(h.dialog(), /Сессия началась/, scenario);
     if (scenario === 'different dialog') assert.match(h.dialog(), /Данные приключения/);
     if (scenario === 'different route' || scenario === 'other dialog closed') {

@@ -2629,7 +2629,11 @@ const SkazStorage = (() => {
         }
       });
       $('#new-session').onclick = () => {
-        modal('<h2 id="session-start-title">Следующая сессия</h2><p>Переход затронет всю кампанию: в других окнах тоже откроется новая сессия, выбранные герои сохранятся. Текущий журнал станет архивом только для чтения. Ресурсы персонажа, карта, задания и личные заметки сохранятся. Это не отдых. Новый журнал будет пустым. Сначала проверь ожидающие события в журнале: после перехода их нельзя подтвердить. Исходные предложения и решения останутся доступны в архиве только для чтения.</p><form id="new-session-form" data-fit-dialog-viewport><label for="session-name">Название</label><input id="session-name" maxlength="120" required><label for="session-date">Дата игры</label><input id="session-date" type="date" required><div class="dialog-actions"><button type="submit" class="primary">Завершить текущую и начать</button></div></form>',{revealFocusOnResize:true});
+        modal(`<h2 id="session-start-title">Следующая сессия</h2>
+          <p><strong>Проверь ожидающие события.</strong> После перехода их нельзя подтвердить.</p>
+          <p>Новый журнал будет пустым для всей кампании. Нынешний журнал с предложениями и решениями останется в архиве только для чтения.</p>
+          <p>Выбранные герои, ресурсы, карта, задания и личные заметки сохранятся. Отдыха не будет.</p>
+          <form id="new-session-form" data-fit-dialog-viewport><label for="session-name">Название</label><input id="session-name" maxlength="120" required><label for="session-date">Дата игры</label><input id="session-date" type="date" required><div class="dialog-actions"><button type="submit" class="primary">Завершить текущую и начать</button></div></form>`,{revealFocusOnResize:true});
         $('#new-session-form').onsubmit = async event => {
           event.preventDefault();
           const name = $('#session-name').value.trim(), playedOn = $('#session-date').value;
@@ -2641,7 +2645,7 @@ const SkazStorage = (() => {
             if (typeof SkazPlay === 'undefined' || dialog.open || content.firstElementChild !== formView ||
                 (typeof routeVersion === 'number' && routeVersion !== submittedRoute) ||
                 contextKey() !== JSON.stringify(result.context)) return;
-            modal('<section data-fit-dialog-viewport><h2 id="session-started-title">Сессия началась</h2><p>Перейти к подготовленным заклинаниям и расходникам?</p><div class="dialog-actions session-start-actions"><button type="button" data-play-mode="play">Перейти в игру</button><button type="button" data-play-mode="prepare">Остаться в подготовке</button></div></section>',{revealFocusOnResize:true});
+            modal('<section data-fit-dialog-viewport><h2 id="session-started-title">Сессия началась</h2><p>В других окнах скопируй правки и закрой формы. В меню СКАЗ проверь обновления и выбери «Обновить игру».</p><p>Перейти к подготовленным заклинаниям и расходникам?</p><div class="dialog-actions session-start-actions"><button type="button" data-play-mode="play">Перейти в игру</button><button type="button" data-play-mode="prepare">Остаться в подготовке</button></div></section>',{revealFocusOnResize:true});
           } catch (error) { toast(error.message); }
         };
       };
