@@ -16,6 +16,43 @@ export async function assertLabelClearance(field){
  assert.ok(gap!==null&&gap>=2,'space between label and focus outline: '+gap);
 }
 
+// Run while both summons share a name. The label alone cannot identify the actor.
+async function checkActorNavigation(page,manager,tap,frame,verify){
+ const nav=page.locator('.sidebar nav:visible,.bottomnav:visible');
+ const original=page.viewportSize();
+ const resize=async(width,height)=>{await page.setViewportSize({width,height});await frame(page)};
+ const hit=el=>{
+  const r=el.getBoundingClientRect();
+  return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+ };
+ for(const [w,h] of [[1512,982],[1180,820],[820,1180],[390,844],[320,568]]){
+  await resize(w,h);
+  for(const [route,icon] of [['hero','helmet'],['spells','magic'],['people','people']]){
+   const people=route==='people';
+   let target=nav.locator(people?'[data-campaign-people-shortcut]':'[data-page='+route+']');
+   if(people&&(w<1320||h<900)){
+    await tap(nav.locator('[data-page=campaign]'));
+    target=page.locator('.campaign-sections button[data-target=people]');
+   }
+   await target.waitFor();
+   assert.ok(await target.locator('[data-ui-icon='+icon+'] svg').isVisible(),route);
+   await tap(target);
+   const back=people?page.getByRole('button',{name:'Вернуться в игру',exact:true}):nav.locator('[data-page=play]');
+   if(!people)await page.locator('body[data-page='+route+']').waitFor();
+   await back.waitFor();
+   await resize(h,w);
+   await tap(back);
+   await page.locator('body[data-page=play]').waitFor();
+   await verify();
+   assert.ok(await manager.evaluate(hit),'switcher reachable on return from '+route+' at '+h);
+   await resize(w,h);
+   await verify();
+  }
+ }
+ await resize(original.width,original.height);
+ console.log('15 rotated returns via sheet, magic and people OK');
+}
+
 // Uses a fresh browser context from verify-summon-list-252.mjs.
 export async function checkTurnIdentity({page,l,manager,list,id,tap,add},dir,frame){
  const kinds=['attack','action','bonus','reaction'];
@@ -46,7 +83,8 @@ export async function checkTurnIdentity({page,l,manager,list,id,tap,add},dir,fra
  await tap(l('#play-battle-toggle'));
  await set(hero,heroMax,'Герой · Мирен Таль');
  const first=await add(1,'Страж');
- await set([4,3,2,1],[9,9,9,9],'Призыв Страж');
+ const firstTurn=[4,0,2,1];
+ await set(firstTurn,[9,9,9,9],'Призыв Страж');
  const second=await add(2,'Страж');
  await editor('reaction','Призыв №2 · Страж');
  await page.screenshot({path:join(dir,'second.png')});
@@ -54,6 +92,14 @@ export async function checkTurnIdentity({page,l,manager,list,id,tap,add},dir,fra
  await set(secondTurn,secondMax,'Призыв №2 · Страж');
  await reload();assert.equal(await id(),second);await counts(secondTurn);
  await tap(l('#play-actor-prev'));assert.equal(await id(),first);
+ const verifyFirst=async()=>{
+  assert.equal(await id(),first);
+  await counts(firstTurn);
+  assert.equal(await l('.play-hp-current').innerText(),'1');
+  assert.equal(await l('#play-round-label').innerText(),'1');
+ };
+ await checkActorNavigation(page,manager,tap,frame,verifyFirst);
+ await reload();await verifyFirst();
  await tap(l('#play-remove-active-summon'));await tap(l('#play-confirm-remove-summon'));
  await counts(hero);
  await pick(1);assert.equal(await id(),second);await counts(secondTurn);
