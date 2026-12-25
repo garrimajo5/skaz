@@ -3254,9 +3254,10 @@ $('#dialog').addEventListener('close', event=>{
 });
 // Repeated Escape can produce a non-cancelable native dialog cancel event.
 // Ask about the campaign draft while the key itself is still cancelable.
-$('#dialog').addEventListener('keydown',event=>{
+// Disabling the submit button can move focus to body while the write is pending.
+document.addEventListener('keydown',event=>{
  if(event.key!=='Escape'||event.defaultPrevented||event.isComposing||!event.cancelable)return;
- if(!event.currentTarget.querySelector('.campaign-form'))return;
+ if(!event.currentTarget.querySelector('#dialog[open] .campaign-form'))return;
  event.preventDefault();
  if(!event.repeat)closeModal();
 });

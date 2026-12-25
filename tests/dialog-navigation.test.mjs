@@ -861,13 +861,13 @@ test('campaign Tab waits for layout and yields when focus has already moved',()=
 });
 
 test('campaign Escape respects composition, handled keys and held Escape without affecting other dialogs',()=>{
- const start=source.indexOf("$('#dialog').addEventListener('keydown',event=>{",source.indexOf('// Repeated Escape'));
+ const start=source.indexOf("document.addEventListener('keydown',event=>{",source.indexOf('// Repeated Escape'));
  const end=source.indexOf("$('#dialog').addEventListener('cancel'",start);
  let handle,closed=0,campaign=true;
- vm.runInNewContext(source.slice(start,end),{$:()=>({addEventListener:(_,fn)=>handle=fn}),closeModal:()=>closed++});
+ vm.runInNewContext(source.slice(start,end),{document:{addEventListener:(_,fn)=>handle=fn},closeModal:()=>closed++});
  const press=options=>{
   let blocked=false;
-  handle({key:'Escape',cancelable:true,currentTarget:{querySelector:s=>s==='.campaign-form'&&campaign},
+  handle({key:'Escape',cancelable:true,currentTarget:{querySelector:s=>s==='#dialog[open] .campaign-form'&&campaign},
    preventDefault:()=>{blocked=true;},...options});
   return blocked;
  };
