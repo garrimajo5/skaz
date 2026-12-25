@@ -10,7 +10,7 @@ const checks=new Map([
  ['--heading',verifyHeadingInsets],['--resources',verifyResourceInsets],
  ['--sheet',verifySheetInsets],['--health',verifyHealthInsets],
  ['--wallet',verifyWalletInsets],['--combat',verifyCombatInsets],
- ['--charges',verifyChargeInsets],['--manual',verifyManualInsets],
+ ['--charges',verifyChargeInsets],['--manual',verifyManualInsets],['--stats',verifyStatsInsets],
 ]);
 const verifyEdges=checks.get(mode);
 const insets=Boolean(verifyEdges)||mode==='--insets';
@@ -171,6 +171,26 @@ async function verifyHealthInsets(page,session,size){
  const trigger=page.locator('#workspace-health');
  await trigger.press('Enter');await field.fill('6');await settle(page);
  await verifyEntryInsets(page,session,size,field,close,apply);
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
+ assert.ok(await trigger.evaluate(el=>document.activeElement===el));
+}
+
+async function verifyStatsInsets(page,session,size){
+ const dialog=page.locator('#dialog'),trigger=page.locator('#edit-stats');
+ const close=dialog.locator('.dialog-close');
+ await trigger.press('Enter');
+ const score=dialog.locator('#stats-str'),apply=dialog.locator('#stats-form button[type=submit]');
+ await score.fill('31');await settle(page);
+ await verifyEntryInsets(page,session,size,score,close,apply,'31');
+ await apply.click();
+ const agree=dialog.locator('[data-rule-agree]').first(),note=dialog.locator('[data-rule-note]').first();
+ await agree.check();
+ await note.fill('Дар великана');await settle(page);
+ await verifyEntryInsets(page,session,size,note,close,dialog.locator('#stats-warning-save'),'Дар великана');
+ assert.ok(await agree.isChecked());
+ await dialog.locator('#stats-warning-back').click();await settle(page);
+ assert.equal(await score.inputValue(),'31');
+ assert.ok(await score.evaluate(el=>document.activeElement===el));
  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
  assert.ok(await trigger.evaluate(el=>document.activeElement===el));
 }
@@ -608,7 +628,7 @@ try{
     try{
      if(verifyEdges){
       await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),size===24?'coal':size===16?'atlas':'polar');
-      await page.goto(origin+(mode==='--sheet'?'/#hero':'/#play'));
+      await page.goto(origin+(['--sheet','--stats'].includes(mode)?'/#hero':'/#play'));
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.evaluate(()=>document.fonts.ready);
       await verifyEdges(page,await page.context().newCDPSession(page),size);
