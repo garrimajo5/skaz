@@ -1056,7 +1056,13 @@ const SkazCampaign = (function(){
       const similar=people.filter(row=>row.name.toLocaleLowerCase('ru')===name.toLocaleLowerCase('ru'));
       if(similar.length){
         hint.textContent='Такое имя уже есть в кампании. Сверь записи, если это один и тот же персонаж.';
+        // A late match can insert several lines above the field the player is already editing.
+        const field=document.activeElement,content=hint.closest('#dialog-content');
+        const anchor=content&&meta.form.contains(field)&&field!==meta.form.elements.name
+          &&(window.visualViewport?.scale??1)===1?field:null;
+        const top=anchor?.getBoundingClientRect().top;
         hint.hidden=false;
+        if(anchor)content.scrollTop+=Math.round(anchor.getBoundingClientRect().top-top);
       }
     }catch{ /* Saving remains available if this optional check is unavailable. */ }
   }
