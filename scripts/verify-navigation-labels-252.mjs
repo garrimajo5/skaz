@@ -12,6 +12,7 @@ const checks=new Map([
  ['--wallet',verifyWalletInsets],['--combat',verifyCombatInsets],
  ['--charges',verifyChargeInsets],['--manual',verifyManualInsets],['--stats',verifyStatsInsets],['--items',verifyItemInsets],['--mark',verifyMarkInsets],
  ['--notes',verifyNoteInsets],['--event',verifyEventInsets],['--quest',verifyQuestInsets],['--session',verifySessionInsets],
+ ['--history',verifyHistoryInsets],
  ['--class-edit',verifyClassEditInsets],['--profile',verifyProfileInsets],['--summon-hp',verifySummonHpInsets],
 ]);
 const verifyEdges=checks.get(mode);
@@ -175,6 +176,37 @@ async function verifyHealthInsets(page,session,size){
  await verifyEntryInsets(page,session,size,field,close,apply);
  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
  assert.ok(await trigger.evaluate(el=>document.activeElement===el));
+}
+
+async function verifyHistoryInsets(page,session,size){
+ const dialog=page.locator('#dialog'),menu=page.locator('#session-menu-trigger');
+ const scope=dialog.locator('#history-scope'),refresh=dialog.locator('#history-refresh');
+ await menu.press('Enter');await page.locator('#sync-history-chip').press('Enter');
+ await scope.waitFor();
+ const original=await scope.innerText();
+ for(const [width,height] of [[320,568],[568,320],[390,844],[844,390],[744,1133],[1133,744],[820,1180],[1180,820]]){
+  await page.setViewportSize({width,height});await settle(page);
+  for(const [left,right,top,bottom] of [[0,0,0,0],[44,0,0,20],[0,44,0,20],[0,0,32,28]]){
+   const insets={left,right,top,bottom};
+   await session.send('Emulation.setSafeAreaInsetsOverride',{insets});await settle(page);
+   for(const control of [scope,refresh,dialog.locator('.dialog-close')]){
+    await control.focus();await settle(page);await checkEntry(size,control,insets);
+   }
+   if(top){
+    for(const control of [scope,refresh,scope]){
+     const old=await control.elementHandle();
+     await control.press('Enter');
+     await page.waitForFunction(button=>!button.isConnected,old,{timeout:4000});
+     await old.dispose();await settle(page);
+     await checkEntry(size,control,insets);
+     if(control===refresh)assert.notEqual(await scope.innerText(),original);
+    }
+    assert.equal(await scope.innerText(),original);
+   }
+  }
+ }
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
+ assert.ok(await menu.evaluate(el=>document.activeElement===el));
 }
 
 async function verifyProfileInsets(page,session,size){
