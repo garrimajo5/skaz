@@ -80,6 +80,43 @@ async function classLayout(dialog,nav,profile){
  assert.ok(await nav.evaluate(n=>n.getBoundingClientRect().bottom<=n.closest('dialog').getBoundingClientRect().bottom),'navigation inside dialog');
 }
 
+// Rotate an already selected class across both layout thresholds without reopening the wizard.
+async function verifyClassBreakpoints(page,level,nav,frame){
+ const dialog=page.locator('#dialog');
+ const selected=dialog.getByRole('radio',{checked:true});
+ const session=await page.context().newCDPSession(page);
+ try{
+  for(const right of [0,44]){
+   await page.setViewportSize({width:419,height:480});
+   await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{right}});
+   await frame();await level.press('Enter');await nav.waitFor();await selected.focus();await frame();
+   const expected=await selected.inputValue();
+   for(const [width,height] of [[419,480],[420,480],[420,479],[419,479],[320,479],[320,480],[419,480]]){
+    await page.setViewportSize({width,height});await frame();await frame();
+    const result=await selected.evaluate(input=>{
+     const title=input.nextElementSibling.querySelector('strong');
+     const r=title.getBoundingClientRect(),content=input.closest('#dialog-content');
+     const bar=content.querySelector('[data-advancement-class-navigation]').getBoundingClientRect();
+     return {
+      choice:input.value,focused:document.activeElement===input,
+      visible:r.top>=content.getBoundingClientRect().top-1&&r.bottom<=bar.top+1&&
+       title.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)),
+      overflow:content.scrollWidth-content.clientWidth
+     };
+    });
+    const details=JSON.stringify({width,height,right,result});
+    assert.equal(result.choice,expected,details);
+    assert.ok(result.focused&&result.visible&&result.overflow<=1,details);
+   }
+   await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await frame();
+  }
+ }finally{
+  await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{}});
+  await session.detach();
+ }
+}
+
+
 async function verifyLevelInsets(page,level,nav,frame){
  const dialog=page.locator('#dialog');
  const session=await page.context().newCDPSession(page);
@@ -192,6 +229,7 @@ try{
   return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
  };
  await level.waitFor();
+ if(insetsOnly)await verifyClassBreakpoints(page,level,nav,frame);
  if(path==='single'){
   await page.setViewportSize({width:320,height:568});await frame();
   await level.press('Enter');await nav.waitFor();await frame();
