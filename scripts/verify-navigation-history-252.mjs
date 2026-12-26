@@ -95,6 +95,70 @@ async function route(browser,width,height,theme,keyboard){
  }finally{await p.close()}
 }
 
+async function games(browser){
+ const tabs=await browser.newContext({viewport:wide,hasTouch:true});
+ try{
+  const reader=await tabs.newPage();
+  const other=await tabs.newPage();
+  const view=async tab=>{
+   tab.setDefaultTimeout(5000);
+   const loaded=tab.waitForRequest(r=>r.url().startsWith(origin+'/api/workspace'));
+   await tab.goto(origin+'/#spells');
+   await tab.locator('#sync-status[data-state=ready]').waitFor();
+   const id=(await loaded).headers()['x-skaz-view'];
+   assert.ok(id);
+   return async()=>await (await fetch(origin+'/api/workspace',{headers:{'X-Skaz-View':id}})).json();
+  };
+  const current=await view(reader);
+  const adjacent=await view(other);
+  const change=async tab=>{
+   await tab.bringToFront();
+   await tab.locator('#session-menu-trigger').tap();
+   await tab.locator('#campaign-settings').tap();
+   const switched=tab.waitForResponse(origin+'/api/context/select');
+   await tab.locator('[data-select-character]:enabled').tap();
+   const response=await switched;
+   assert.ok(response.ok());
+   await tab.locator('#dialog').waitFor({state:'hidden'});
+   await tab.locator('#sync-status[data-status=ready]').waitFor({state:'attached'});
+   await settle(tab);
+   return (await response.json()).context;
+  };
+  await reader.bringToFront();
+  const start=(await current()).context;
+  assert.deepEqual((await adjacent()).context,start);
+  await reader.locator('.book-cast-link').tap();
+  await reader.locator('body[data-page=play]').waitFor();
+  await reader.locator('.sidebar nav [data-campaign-people-shortcut]').tap();
+  await reader.locator('#campaign-query').fill('Найти маяк');
+  await reader.goBack();await check(reader,'spells');
+  const second=await change(other);
+  assert.notEqual(second.campaignId,start.campaignId);
+  assert.deepEqual((await adjacent()).context,second);
+  assert.deepEqual((await current()).context,start);
+  await reader.bringToFront();
+  await reader.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
+  await reader.locator('#sync-status[data-status=stale]').waitFor({state:'attached'});
+  await reader.locator('#session-menu-trigger').tap();
+  await reader.locator('#sync-refresh').tap();
+  await reader.locator('#sync-status[data-status=ready]').waitFor({state:'attached'});
+  await reader.goForward();await check(reader,'campaign','people');
+  await reader.goBack();await settle(reader);
+  assert.deepEqual(await change(reader),second);
+  const after=await current();
+  assert.deepEqual(after.context,second);
+  const length=await reader.evaluate(()=>history.length);
+  await reader.setViewportSize({width:390,height:844});await settle(reader);
+  await reader.goForward();await check(reader,'campaign','overview');
+  await reader.setViewportSize(wide);await check(reader,'campaign','overview');
+  assert.equal(await reader.evaluate(()=>history.length),length);
+  const entry=await reader.evaluate(()=>JSON.stringify(history.state));
+  for(const token of ['Найти маяк',...Object.values(start),...Object.values(second)])assert.ok(!entry.includes(token));
+  assert.deepEqual(await current(),after);
+  console.log('separate views, refresh and campaign switch OK');
+ }finally{await tabs.close()}
+}
+
 async function branches(browser){
  // Two distinct entries share #campaign. Browser history can traverse them
  // in either direction and a new visit may replace the forward branch.
@@ -183,5 +247,6 @@ try{
   for(const [w,h,t] of [[390,844,'polar'],[320,568,'coal'],[820,1180,'atlas'],[1180,820,'polar'],[700,320,'atlas'],[1512,982,'coal']]){
    for(const keyboard of [false,true])await route(browser,w,h,t,keyboard);
   }
+  await games(browser);
  }finally{await browser.close()}
 }finally{await fixture.stop()}
