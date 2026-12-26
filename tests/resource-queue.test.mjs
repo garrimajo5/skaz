@@ -86,6 +86,22 @@ test('explicit conflict archive preserves exact commands and refuses overwrite o
   q.enqueue({kind:'hp'},-1,randomUUID());assert.throws(()=>q.archiveAndReset(s.read(),'one:archive:1'));assert.equal(q.length,1);
  }finally{s.close();}
 });
+test('health review distinguishes temporary protection, death saves and an unknown server count',()=>{
+ const q=new Queue(memory(),'health-review');
+ const base={schemaVersion:1,context:{campaignId:'c',characterId:'p',sessionId:'s'},revision:7,
+  state:{hp:18,maxHp:22,tempHp:5,concentration:null,concentrationChecks:[]}};
+ q.resetBaseline(base);
+ q.enqueue({kind:'health',operation:'damage',temporaryBefore:5},2,randomUUID());
+ const remote={...base,state:{...base.state,hp:0,tempHp:0,deathSaves:{successes:1,failures:2,status:'dying'}}};
+ const before=plain(q.data);
+ assert.deepEqual(plain(q.reviewBalances(remote)),[{
+  kind:'health',local:{hp:18,max:22,temporary:3,death:null},
+  server:{hp:0,max:22,temporary:0,death:remote.state.deathSaves}
+ }]);
+ assert.equal(q.reviewBalances({...base,state:{...base.state,tempHp:null}})[0].server.temporary,null);
+ assert.equal(q.reviewBalances({...base,context:{...base.context,sessionId:'other'}}).length,0);
+ assert.deepEqual(plain(q.data),before);
+});
 test('charge review groups by item and copy, preserving unknown and zero through reload',()=>{
  const store=memory(),q=new Queue(store,'individual');
  const item=(catalogId,name,chargeCounts)=>({catalogId,quantity:chargeCounts.length,chargeCounts,

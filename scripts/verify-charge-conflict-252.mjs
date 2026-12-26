@@ -35,6 +35,7 @@ async function check(browser,width,height,theme){
   await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
   await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
   await page.goto(origin+'/#play');await ready();
+  assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
   await action.tap();await prepare(page,'set',2);
   await send(page,origin+'/api/inventory/charges',200);
   await ready();

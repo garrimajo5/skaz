@@ -2836,7 +2836,7 @@ test('explicit queue reconciliation archives exact commands, checks intervening 
  const h=harness(local,session,async(url,options)=>{if(options.method){if(offline)throw new Error('offline');throw new Error('unexpected write');}return response(current);},undefined,undefined,true);
  await h.api.boot();offline=true;h.api.resourceDelta({kind:'hp'},-2,h.api.snapshotKey());await tick();
  const key=[...local.values.keys()].find(k=>k.startsWith('skaz-resource-v1:')),saved=local.getItem(key);
- current={...payload(1),state:{...seed,hp:10}};await h.click('resource-review');assert.match(h.dialog(),/хиты 10\/38/);
+ current={...payload(1),state:{...seed,hp:10}};await h.click('resource-review');assert.match(h.dialog(),/На сервере<\/dt><dd>10\/38<small>Временные · 0/);
  current={...current,revision:2};await h.get('#resource-review-accept').onclick();assert.equal(local.getItem(key),saved);
  await h.click('resource-review');await h.get('#resource-review-accept').onclick();
  assert.equal(h.state().hp,10);assert.equal(h.api.editable(),true);
