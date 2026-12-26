@@ -16,6 +16,26 @@ const origin='http://127.0.0.1:4337';
 const read=async()=>await (await fetch(origin+'/api/workspace')).json();
 const frame=p=>p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
+async function verifyTabOrder(page,form){
+ const controls=await form.locator('button').all();
+ assert.equal(controls.length,13);
+ const close=page.locator('#dialog .dialog-close');
+ async function move(key,expected){
+  await page.keyboard.press(key);
+  await frame(page);
+  const position=await expected.evaluate(el=>{
+   const rect=el.getBoundingClientRect();
+   const dialog=el.closest('dialog').getBoundingClientRect();
+   return {id:el.dataset.castCircle||el.dataset.castCounter||el.className,
+    focused:document.activeElement===el,hit:el.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)),
+    top:rect.top-dialog.top,bottom:dialog.bottom-rect.bottom};
+  });
+  assert.ok(position.focused&&position.hit&&position.top>=0&&position.bottom>=0,JSON.stringify({size:page.viewportSize(),key,position}));
+ }
+ for(const target of controls)await move('Tab',target);
+ await move('Tab',close);
+ for(const target of controls.reverse())await move('Shift+Tab',target);
+}
 async function check(width,height,theme,touch){
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(5000);
@@ -34,6 +54,7 @@ async function check(width,height,theme,touch){
   await activate(cast);
   await form.waitFor();
   await page.evaluate(()=>document.fonts.ready);
+  if(!touch)await verifyTabOrder(page,form);
   const positions=()=>form.evaluate(f=>[...f.querySelectorAll('button')].map(b=>{
    const r=b.getBoundingClientRect();
    return [r.x,r.y-f.getBoundingClientRect().y,r.width,r.height];
