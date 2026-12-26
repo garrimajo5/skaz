@@ -2713,6 +2713,9 @@ function positionWorkspaceNotice(campaign=false){
    if(shift===undefined)message.classList.remove('workspace-notice-action-only','workspace-notice-icon-only');
   }
  }
+ // On a short screen a passive receipt can overlap a row, but not the focused menu.
+ if(shift===undefined&&page==='play'&&document.activeElement?.id==='session-menu-trigger'&&
+    !message.querySelector('button'))shift=offset(0,menuBounds);
  if(shift===undefined&&page==='inventory'&&message.querySelector('.undo-status')&&document.activeElement?.matches?.(inventoryAmountSelector)){
   // When the whole short viewport is occupied, keep the restored focus readable.
   message.classList.add('inventory-undo-compact');
