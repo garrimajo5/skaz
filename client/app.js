@@ -2401,7 +2401,7 @@ function revealConsumablesFocus(target){
  if(target?.matches?.(consumablesFocusSelector))revealReadingFocus(target);
 }
 function readingFocusGroup(target){
- if(target.dataset?.playRead||target.dataset?.playCast)return target.closest?.('.play-spell-action, .play-item');
+ if(target.dataset?.playRead||target.dataset?.playCast||target.dataset?.playCastSelect||target.dataset?.playCastLevel)return target.closest?.('.play-spell-action, .play-item');
  if(target.matches?.('.play-actor-tools button'))return target.closest('.play-actor-tools');
  if(target.matches?.('[data-book-empty]'))return target.closest('.panel');
  if(target.id==='campaign-section-heading'||target.matches?.('#campaign-people-actions [data-campaign-action="create"]')){
@@ -3743,8 +3743,7 @@ function restoreWorkspaceResizeFocus(){
   }
   if(focus.view?.visible!==false){
    revealPlayDialogTrigger(choice);
-   revealAboveWorkspaceDock(choice);
-   revealBelowFixedCrest(choice);
+   revealReadingFocus(choice);
   }
   if(workspaceResizeFocus?.target===choice){
    workspaceResizeFocus.view=null;
