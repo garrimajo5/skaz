@@ -16,7 +16,10 @@ const insetsOnly=process.env.SKAZ_QA_LEVEL_INSETS==='1';
 if(mode==='--history'){
  for(const size of [0,24])await run('history',size);
 }else if(insetsOnly){
- for(const size of [0,16,24])await run('advance',size);
+ for(const size of [0,16,24]){
+  await run('single',size);
+  await run('advance',size);
+ }
 }else{
  await run('reconcile');
  await run('advance');
@@ -62,6 +65,21 @@ async function verifyWideLevelSteps(page,level,host,frame,size){
  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await frame();
 }
 
+async function classLayout(dialog,nav,profile){
+ const rows=await dialog.locator('.advancement-class-card strong').evaluateAll(names=>names.map(name=>{
+  const range=document.createRange();
+  range.selectNodeContents(name);
+  const card=name.closest('.advancement-class-card');
+  return {title:name.textContent,lines:range.getClientRects().length,overflow:card.scrollWidth-card.clientWidth};
+ }));
+ assert.equal(rows.length,13);
+ for(const row of rows)assert.ok(row.lines===1&&row.overflow<=1,JSON.stringify({profile,row}));
+ const box=await dialog.locator('#dialog-content').boundingBox();
+ const close=await dialog.locator('.dialog-close').boundingBox();
+ assert.ok(box.y>=close.y+close.height,'close must clear the class list');
+ assert.ok(await nav.evaluate(n=>n.getBoundingClientRect().bottom<=n.closest('dialog').getBoundingClientRect().bottom),'navigation inside dialog');
+}
+
 async function verifyLevelInsets(page,level,nav,frame){
  const dialog=page.locator('#dialog');
  const session=await page.context().newCDPSession(page);
@@ -81,7 +99,7 @@ async function verifyLevelInsets(page,level,nav,frame){
    JSON.stringify({insets,state}));
  }
  await page.evaluate(()=>document.fonts.ready);
- for(const [w,h] of [[320,568],[390,844],[744,1133],[820,1180],[1000,568],[1512,982]]){
+ for(const [w,h] of [[320,568],[360,740],[390,844],[419,800],[744,1133],[820,1180],[1000,568],[1512,982]]){
   for(const [left,right,top,bottom] of [[0,0,0,0],[44,0,0,20],[0,44,0,20],[0,0,32,28]]){
    const insets={left,right,top,bottom};
    await page.setViewportSize({width:w,height:h});
@@ -91,6 +109,7 @@ async function verifyLevelInsets(page,level,nav,frame){
    for(const [width,height] of [[w,h],[h,w]]){
     await page.setViewportSize({width,height});
     await session.send('Emulation.setSafeAreaInsetsOverride',{insets});await frame();
+    if(width<=419&&height>=480)await classLayout(dialog,nav,{width,height,insets});
     for(const control of controls){
      await control.focus();await frame();
      await visible(control,insets);
@@ -128,7 +147,7 @@ async function verifyLevelInsets(page,level,nav,frame){
 }
 
 async function run(path,size=mode?24:0){
-const source=createAdvancementFieldFixture('multiclass');
+const source=createAdvancementFieldFixture(path==='single'?'fighter':'multiclass');
 const file=source.exportActive(15);
 source.close();
 const store=openStore(':memory:',{featWrites:true,campaignPeople:true,coinWalletWrites:true,multiclassRead:true,multiclassWrites:true,classAdvancement:true});
@@ -141,7 +160,7 @@ const userId='qa-level-owner';
 store.access.apply({action:'bootstrap-owner',userId,displayName:'Вымышленный тестер',campaignId:store.read().context.campaignId,characterId:store.read().context.characterId});
 // Disposable owner and confirmed rows, as in the storage tests. No real account or persistent data.
 const view=store.forUser(userId,'qa-class-footer',{write:true});
-view.confirmMulticlass({
+if(path!=='single')view.confirmMulticlass({
  mutationId:randomUUID(),expectedRevision:view.read().revision,characterId:view.read().context.characterId,
  version:1,classes:[{classId:'artificer',level:3},{classId:'wizard',level:6}],firstClassId:'artificer',
 });
@@ -173,6 +192,31 @@ try{
   return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
  };
  await level.waitFor();
+ if(path==='single'){
+  await page.setViewportSize({width:320,height:568});await frame();
+  await level.press('Enter');await nav.waitFor();await frame();
+  const dialog=page.locator('#dialog');
+  assert.equal(await dialog.getAttribute('data-class-advancement'),'single');
+  await classLayout(dialog,nav,{size,path});
+  const target=host.locator('.advancement-class-card').filter({hasText:'Изобретатель'});
+  await target.scrollIntoViewIfNeeded();await frame();
+  assert.ok(await target.evaluate(hit));
+  await page.screenshot({path:join(out,'single-'+size+'.png')});
+  await target.tap();await frame();
+  assert.equal(await host.getByRole('radio',{checked:true}).inputValue(),'enter:artificer');
+  const next=nav.getByRole('button',{name:/Далее/});
+  assert.ok(await next.evaluate(hit));
+  await next.tap();
+  await dialog.getByText('Сверка классов персонажа',{exact:true}).waitFor();await frame();
+  assert.equal(await dialog.getAttribute('data-class-advancement'),'multiclass');
+  assert.match(await dialog.innerText(),/Новый класс — Изобретатель/);
+  assert.equal(await nav.count(),0);
+  assert.equal(await dialog.locator('#dialog-content').evaluate(el=>el.scrollWidth-el.clientWidth),0);
+  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+  assert.equal(view.read().revision,revision);
+  console.log(size,'single class to multiclass reconciliation OK');
+  return;
+ }
  if(insetsOnly){
   await page.evaluate(()=>document.fonts.ready);
   await verifyWideLevelSteps(page,level,host,frame,size);
@@ -662,7 +706,9 @@ try{
    const selected=host.locator('input[name="advancement-class"]:checked');
    assert.equal(await host.locator('.advancement-class-marker [data-ui-icon=saved] svg:visible').count(),1);
    assert.equal(await host.locator('.advancement-class-marker [data-ui-icon=add] svg:visible').count(),12);
-   assert.ok(await host.locator('input:checked + .advancement-class-card [data-ui-icon=saved] svg').isVisible());
+   const marker=host.locator('input:checked + .advancement-class-card [data-ui-icon=saved]');
+   assert.ok(await marker.locator('svg').isVisible());
+   assert.ok(await marker.evaluate(hit),profile+' selected class marker '+i);
    const result=await selected.evaluate((el,large)=>{
     const card=el.nextElementSibling;
     const target=large?card.querySelector('strong'):card;
