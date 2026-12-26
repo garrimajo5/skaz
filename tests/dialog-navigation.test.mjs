@@ -851,9 +851,10 @@ test('closing a catalog description reveals its name without disturbing a visibl
  assert.equal(name.getBoundingClientRect().top,16);
 });
 
-test('campaign textarea restores a visible end across reflow without taking over manual reading or zoom',()=>{
+for(const target of ['.campaign-form textarea','#play-manual-cast-reason'])
+test(`${target} restores a visible end across reflow without taking over manual reading or zoom`,()=>{
  const field={value:'Ворота',selectionStart:5,selectionEnd:6,selectionDirection:'backward',
-  clientWidth:360,clientHeight:100,scrollHeight:300,scrollTop:185,matches:selector=>selector==='.campaign-form textarea'};
+  clientWidth:360,clientHeight:100,scrollHeight:300,scrollTop:185,matches:selector=>selector.split(',').some(part=>part.trim()===target)};
  const viewport={scale:1};
  const document={activeElement:field};
  const scope=vm.createContext({document,window:{visualViewport:viewport},
