@@ -11,7 +11,7 @@ const change=origin+'/api/resources/change';
 const read=async()=> (await fetch(origin+'/api/workspace')).json();
 const frame=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 async function check(browser,width,height,theme,mode){
- const fixture=createQuickAccessFixture({extraSpells:mode==='cantrip'||mode==='adjacent'?['resistance']:[]});
+ const fixture=createQuickAccessFixture({extraSpells:mode==='cantrip'||mode==='adjacent'||mode==='conflict'?['resistance']:[]});
  let p;
  try{
   await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
@@ -126,6 +126,40 @@ async function check(browser,width,height,theme,mode){
     return r.top>=Math.max(0,bounds.top)-1&&r.bottom<=Math.min(innerHeight,bounds.bottom)+1&&el.scrollWidth<=el.clientWidth+1;
    });
   }),'old spell and cost visible at confirmation');
+  if(mode==='conflict'){
+   await p.setViewportSize({width:height,height:width});
+   await frame(p);
+   assert.ok(await submit.evaluate(el=>document.activeElement===el));
+   await p.keyboard.press('Escape');
+   await p.locator('dialog[open]').waitFor({state:'hidden'});
+   assert.equal((await read()).revision,before.revision);
+   const other=await browser.newPage({viewport:{width,height}});
+   try{
+    await other.goto(origin+'/#play');
+    await other.locator('#sync-status[data-state=ready]').waitFor();
+    await other.locator('[data-play-cast="srd51:2014:spell:invisibility"]').press('Enter');
+    const [saved]=await Promise.all([other.waitForResponse(change),other.locator('#play-cast-form button[type=submit]').click()]);
+    assert.equal(saved.status(),200);
+    const server=await read();
+    assert.equal(server.state.concentration,'Невидимость');
+    await cast('resistance').press('Enter');
+    const [conflict]=await Promise.all([p.waitForResponse(change),submit.click()]);
+    assert.equal(conflict.status(),409);
+    await p.locator('#sync-status[data-state=problem]').waitFor();
+    await p.locator('#sync-status').click();
+    await p.locator('#resource-review').click();
+    const row=p.locator('.queue-focus');
+    await row.waitFor();
+    assert.deepEqual(await row.locator('dd').evaluateAll(nodes=>nodes.map(el=>el.firstChild.textContent)),['Сопротивление','Невидимость']);
+    assert.ok(await row.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    const accept=p.locator('#resource-review-accept');
+    await accept.click();
+    await ready();
+    assert.equal((await read()).revision,server.revision);
+    assert.ok(await p.locator('[data-play-read="spell"][data-id="srd51:2014:spell:invisibility"]').evaluate(el=>el.classList.contains('is-concentrating')));
+   }finally{await other.close();}
+   return;
+  }
   const ids=[];
   p.on('request',r=>{if(r.url()===change)ids.push(r.postDataJSON().mutationId)});
   // Deliver the command to the server, then drop only its successful response.
@@ -268,8 +302,8 @@ try{
   console.log(w,h,'adjacent spell touch OK');
  }
  for(const [w,h,theme] of [[320,568,'polar'],[844,390,'coal'],[820,1180,'atlas'],[1512,982,'polar']]){
-  for(const mode of ['cantrip','manual'])await check(browser,w,h,theme,mode);
-  console.log(w,h,theme,'cantrip and manual OK');
+  for(const mode of ['cantrip','manual','conflict'])await check(browser,w,h,theme,mode);
+  console.log(w,h,theme,'cantrip, manual and conflict OK');
  }
  for(const [w,h] of [[390,844],[820,1180],[1180,820],[320,568],[568,320]]){
   for(const theme of ['polar','coal','atlas']){

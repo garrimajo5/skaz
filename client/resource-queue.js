@@ -74,14 +74,19 @@ const SkazResourceQueue = (() => {
   reviewBalances(remote){
    if(!this.length||!sameContext(this.data.baseline.context,remote?.context))return [];
    const touched=new Map();
+   let concentration=false;
    for(const {resource} of this.data.commands){
+    if(resource.kind==='cast'){
+     concentration ||= resource.operation==='restore'?resource.receipt.changesFocus:
+      SkazCasting.touches(resource.command,{kind:'concentration'});
+    }
     const cost=resource.kind==='cast'?castCost(resource):resource;
     if(cost?.kind==='slot')touched.set('slot:'+cost.level,cost);
     if(cost?.kind==='counter')touched.set('counter:'+cost.counterId,cost);
    }
-   if(!touched.size)return [];
+   if(!touched.size&&!concentration)return [];
    const local=this.snapshot;
-   return [...touched.values()].map(cost=>{
+   const rows=[...touched.values()].map(cost=>{
     const slot=cost.kind==='slot';
     const name=slot?null:local.characterSheet.counters.find(c=>c.id===cost.counterId).name;
     const available=slot?!remote.characterSheet&&remote.state?.slots:Array.isArray(remote.characterSheet?.counters);
@@ -89,6 +94,14 @@ const SkazResourceQueue = (() => {
     return {level:slot?cost.level:null,name,local:balance(local,cost).value,
      server:Number.isSafeInteger(server)&&server>=0?server:null};
    });
+   if(concentration){
+    const focus=({state})=>{
+     if(state?.concentration!==null&&typeof state?.concentration!=='string')return null;
+     return {name:state.concentration,checks:Array.isArray(state.concentrationChecks)?state.concentrationChecks.length:null};
+    };
+    rows.push({kind:'concentration',local:focus(local),server:focus(remote)});
+   }
+   return rows;
   }
   get head(){return this.length?clone(this.data.commands[0]):null;}
   get snapshot(){if(!this.data)return null;return this.data.commands.reduce(projectOne,clone(this.data.baseline));}

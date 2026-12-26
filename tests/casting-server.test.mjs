@@ -9,6 +9,34 @@ function setup(file=':memory:'){const s=openStore(file);s.catalog.importEntries(
 function cast(s,id=focus.id,cost={kind:'slot',level:2}){const snapshot={...s.read(),spellbook:s.spellbook().entries},command=Casting.prepare(snapshot,id,cost);return cmd(s,{context:snapshot.context,resource:{kind:'cast',operation:'cast',command},delta:1,before:command.before,maximum:command.maximum});}
 const undo=(s,target)=>s.undoResource(cmd(s,{characterId:s.read().context.characterId,targetMutationId:target}));
 
+test('focus review uses the surviving undo receipt and skips manual casts and unrelated contexts',()=>{
+ const s=setup(),ctx=vm.createContext({});
+ try{
+  for(const name of ['health','casting','resource-queue'])vm.runInContext(readFileSync(new URL('../client/'+name+'.js',import.meta.url),'utf8'),ctx);
+  const Queue=vm.runInContext('SkazResourceQueue',ctx);
+  const q=new Queue({getItem:()=>null,setItem(){}},'focus');
+  const review=remote=>JSON.parse(JSON.stringify(q.reviewBalances(remote)));
+  q.resetBaseline(s.read());
+  const first=q.enqueue({kind:'cast',catalogId:focus.id,cost:{kind:'slot',level:2}},1,randomUUID());
+  q.enqueueUndo(first.mutationId,randomUUID());
+  const head=JSON.parse(JSON.stringify(q.head));
+  q.acknowledge(head,s.changeResource(head));
+  const remote=s.read();
+  assert.equal(q.length,1);
+  assert.deepEqual(review(remote).at(-1),{
+   kind:'concentration',local:{name:'Previous',checks:1},server:{name:focus.name.ru,checks:0}
+  });
+  assert.deepEqual(review({...remote,context:{...remote.context,characterId:'another'}}),[]);
+  assert.deepEqual(review({...remote,state:{...remote.state,concentration:null}}).at(-1).server,{name:null,checks:0});
+  assert.equal(review({...remote,state:{...remote.state,concentration:undefined}}).at(-1).server,null);
+  assert.equal(q.length,1);
+  const next=new Queue({getItem:()=>null,setItem(){}},'manual');
+  next.resetBaseline({...remote,state:{...remote.state,slots:{1:2,2:0,3:0}}});
+  next.enqueue({kind:'cast',catalogId:focus.id,cost:{kind:'manual',id:randomUUID(),at:1700000000000,level:2,agreed:false,reason:'Согласовано'}},1,randomUUID());
+  assert.equal(next.reviewBalances(remote).length,0);
+ }finally{s.close();}
+});
+
 test('manual shortage recording is idempotent, transfers as a private note and can be undone',()=>{
  const s=setup(),receiver=openStore(':memory:');
  try{
@@ -76,6 +104,7 @@ test('offline mixed cast/damage/heal/undo survives reload and lost responses; wr
  q.enqueue({kind:'health',operation:'damage',temporaryBefore:0},3,randomUUID());assert.throws(()=>q.enqueueUndo(first.mutationId,randomUUID()));
  q.enqueue({kind:'health',operation:'heal',temporaryBefore:0},1,randomUUID());const second=q.enqueue({kind:'cast',catalogId:focus.id,cost:{kind:'slot',level:3}},1,randomUUID());q.enqueueUndo(second.mutationId,randomUUID());q=new Queue(storage,'test');
  const reviewed=plain(q.reviewBalances(s.read()));
+ assert.deepEqual(reviewed.pop(),{kind:'concentration',local:{name:focus.name.ru,checks:1},server:{name:'Previous',checks:1}});
  assert.deepEqual(reviewed.map(row=>row.level),[2,3]);
  assert.equal(reviewed[0].local,reviewed[0].server-1);
  assert.equal(reviewed[1].local,reviewed[1].server);

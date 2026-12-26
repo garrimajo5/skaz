@@ -119,6 +119,9 @@ dialog:has(.resource-review){height:min(600px,90dvh);max-height:90dvh;overflow:h
 .queue-balances dl div { flex:1 1 9ch; min-width:0; }
 .queue-balances dt { color:var(--muted); font-size:14px; }
 .queue-balances dd { margin:0; font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
+.queue-balances .queue-focus dl div { flex-basis:15ch; }
+.queue-balances .queue-focus dd { font-size:16px; }
+.queue-focus small { display:block; font-size:14px; color:var(--muted); font-weight:400; }
 .wallet-review-label { display: none; }
 .wallet-review th, .wallet-review-label { overflow-wrap: normal; }
 @media (max-width: 560px) {
