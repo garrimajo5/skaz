@@ -11,7 +11,7 @@ const checks=new Map([
  ['--sheet',verifySheetInsets],['--health',verifyHealthInsets],
  ['--wallet',verifyWalletInsets],['--combat',verifyCombatInsets],
  ['--charges',verifyChargeInsets],['--manual',verifyManualInsets],['--stats',verifyStatsInsets],['--items',verifyItemInsets],['--mark',verifyMarkInsets],
- ['--notes',verifyNoteInsets],['--event',verifyEventInsets],
+ ['--notes',verifyNoteInsets],['--event',verifyEventInsets],['--quest',verifyQuestInsets],['--session',verifySessionInsets],
 ]);
 const verifyEdges=checks.get(mode);
 const insets=Boolean(verifyEdges)||mode==='--insets';
@@ -174,6 +174,44 @@ async function verifyHealthInsets(page,session,size){
  await verifyEntryInsets(page,session,size,field,close,apply);
  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
  assert.ok(await trigger.evaluate(el=>document.activeElement===el));
+}
+
+async function verifySessionInsets(page,session,size){
+ const dialog=page.locator('#dialog'),menu=page.locator('#session-menu-trigger');
+ await menu.press('Enter');
+ await page.locator('#session-settings').press('Enter');
+ const opener=dialog.locator('#new-session');
+ await opener.press('Enter');
+ const name=dialog.locator('#session-name'),date=dialog.locator('#session-date');
+ await date.fill('2026-12-26');await name.fill('За перевалом');await settle(page);
+ await verifyEntryInsets(page,session,size,name,dialog.locator('.dialog-close'),dialog.locator('#new-session-form button[type=submit]'),'За перевалом');
+ assert.equal(await date.inputValue(),'2026-12-26');
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
+ assert.ok(await menu.evaluate(el=>document.activeElement===el));
+}
+
+async function verifyQuestInsets(page,session,size){
+ const dialog=page.locator('#dialog'),close=dialog.locator('.dialog-close');
+ const trigger=page.locator('#create-personal-quest'),title=dialog.locator('#quest-title');
+ const description=dialog.locator('#quest-description'),step=dialog.locator('#quest-step-0');
+ const save=dialog.locator('#quest-form button[type=submit]');
+ await trigger.press('Enter');
+ await title.fill('Письмо смотрителя');
+ const text='Отыскать башню\nУточнить дорогу';
+ await description.fill(text);await settle(page);
+ await verifyEntryInsets(page,session,size,description,close,save,text);
+ await dialog.locator('#add-quest-step').press('Enter');
+ await step.fill('Перейти мост');await settle(page);
+ await verifyEntryInsets(page,session,size,step,close,save,'Перейти мост');
+ await dialog.locator('#quest-done-0').check();
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
+ assert.ok(await trigger.evaluate(el=>document.activeElement===el));
+ await trigger.press('Enter');
+ assert.equal(await title.inputValue(),'Письмо смотрителя');
+ assert.equal(await description.inputValue(),text);
+ assert.equal(await step.inputValue(),'Перейти мост');
+ assert.ok(await dialog.locator('#quest-done-0').isChecked());
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
 }
 
 async function verifyEventInsets(page,session,size){
@@ -383,7 +421,16 @@ async function verifyEntryInsets(page,session,size,field,close,apply,value='6'){
     const bounds={left,right,top:Math.max(offset,top),bottom:height-offset-k};
     await checkEntry(size,field,bounds);await checkEntry(size,close,bounds,false);
     assert.equal(await field.inputValue(),value);
-    assert.ok(await field.evaluate(el=>el.scrollWidth<=el.clientWidth+1),JSON.stringify({width,height,size,insets,offset,value}));
+    if(!await field.evaluate(el=>el.scrollWidth<=el.clientWidth+1)){
+     // Long single-line names scroll inside the input, never in the dialog.
+     assert.ok(await field.evaluate(el=>el.matches('#session-name, #quest-steps input[type=text], #quest-steps input:not([type])')),JSON.stringify({width,height,size,insets,offset,value}));
+     for(const [key,position] of [['Home',0],['End',value.length]]){
+      await field.press(key);await settle(page);
+      const caret=await field.evaluate(el=>[el.selectionStart,el.selectionEnd,el.closest('dialog').scrollLeft]);
+      assert.deepEqual(caret,[position,position,0]);
+      await checkEntry(size,field,bounds);
+     }
+    }
    }
    await resizeVisibleArea(page,null,null);await settle(page);
    await checkEntry(size,field,insets);
@@ -705,7 +752,7 @@ try{
     try{
      if(verifyEdges){
       await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),size===24?'coal':size===16?'atlas':'polar');
-      const routes={'--event':'journal','--items':'inventory','--mark':'library','--sheet':'hero','--stats':'hero'};
+      const routes={'--quest':'quests','--event':'journal','--items':'inventory','--mark':'library','--sheet':'hero','--stats':'hero'};
       await page.goto(origin+'/#'+(routes[mode]||'play'));
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.evaluate(()=>document.fonts.ready);
