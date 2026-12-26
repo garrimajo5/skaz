@@ -17,7 +17,9 @@ async function checkShortUndo(page,saved){
  await receipt.waitFor();await frame(page);
  const detail=await receipt.locator('.undo-detail').textContent();
  assert.ok(detail.includes('0 → 1')&&detail.endsWith(saved?'сохранено':'в очереди'),detail);
- if(!await receipt.locator('.undo-short').isVisible())return;
+ const short=await receipt.locator('.undo-short').isVisible();
+ if(page.viewportSize().height<=320)assert.ok(short);
+ if(!short)return;
  const layout=await receipt.evaluate(el=>{
   const r=el.getBoundingClientRect(),box=el.closest('#toast').getBoundingClientRect();
   const blocked=[...document.querySelectorAll('.play-heading h1,.play-heading button,#session-menu-trigger,#workspace-hero-link')].filter(e=>{
@@ -118,6 +120,14 @@ async function check(browser,width,height,theme,from,manual=false){
   if(!manual)await navigate(from);
   await retry();
   await checkShortUndo(page,true);
+  if(manual){
+   // Keep the menu open as the full receipt replaces the short one and back.
+   for(const h of [319,321,320]){
+    await page.setViewportSize({width,height:h});
+    await frame(page);await frame(page);
+    await checkShortUndo(page,true);
+   }
+  }
   const after=await workspace();
   assert.equal(commands.length,4);
   assert.deepEqual(commands[2],commands[3]);
