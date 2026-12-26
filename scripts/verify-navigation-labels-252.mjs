@@ -54,6 +54,9 @@ async function verifyTabletRoute(page,_session,size){
   await page.keyboard.press('Enter');
   await tab(focus).and(page.locator('[aria-current=page]')).waitFor();
   if(focus==='people')await people.waitFor();
+  else if(focus==='spells')await page.locator('#personal-spell-scopes').waitFor();
+  else await page.locator('#catalog-search input[name=q]').waitFor();
+  if(active!==focus)assert.notEqual(page.url(),url);
  }
 }
 
