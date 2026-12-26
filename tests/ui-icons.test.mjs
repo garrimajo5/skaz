@@ -26,6 +26,9 @@ test('navigation uses the same distinct local symbols on both rails and keeps pe
  const rails=[...html.matchAll(/<nav\b[^>]*>([\s\S]*?)<\/nav>/g)]
   .map(([,content])=>content).filter(content=>content.includes('data-page="play"'));
  assert.equal(rails.length,2);
+ // Tab follows DOM order, including Map in games without a Campaign menu.
+ const routes=rails.map(rail=>Array.from(rail.matchAll(/data-page="([^"]+)"/g),match=>match[1]));
+ assert.deepEqual(routes[1],routes[0],'Shared tabs keep their order after rotation');
  for(const [route,icon] of Object.entries(icons)){
   const attr=route==='people'?'data-campaign-people-shortcut':'data-page="'+route+'"';
   const buttons=rails.flatMap(rail=>[...rail.matchAll(/<button\b[^>]*>[\s\S]*?<\/button>/g)]
