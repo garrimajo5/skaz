@@ -98,10 +98,16 @@ async function verify(browser,theme,large){
     assert.ok(fits,'Named session at '+width);
    }
    const session=await page.context().newCDPSession(page);
-   for(const width of [320,390]){
+   cutouts: for(const width of [320,390]){
     await page.setViewportSize({width,height:800});
     for(const left of [0,44]){
-     await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right:44-left,top:0,bottom:0}});
+     try{
+      await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right:44-left,top:0,bottom:0}});
+     }catch(error){
+      if(!/Emulation\.setSafeAreaInsetsOverride.*(?:wasn't found|Method not found)/i.test(error.message))throw error;
+      console.log(theme,browser.version(),'SKIP cutouts only: missing Emulation.setSafeAreaInsetsOverride');
+      break cutouts;
+     }
      await settle(page);
      const compact=await page.locator('.play-session [data-session-index]').evaluate(el=>{
       const slot=el.parentElement;
