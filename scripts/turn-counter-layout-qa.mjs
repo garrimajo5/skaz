@@ -27,6 +27,14 @@ async function verifyCrestClearance(page, label) {
   }
 }
 
+async function measureTurnGaps(page) {
+  return page.locator('.play-turn-counts button').evaluateAll(buttons => buttons.map(button => {
+    const range = document.createRange();
+    range.selectNodeContents(button.querySelector('strong'));
+    return range.getBoundingClientRect().left - button.querySelector('svg').getBoundingClientRect().right;
+  }));
+}
+
 async function measure(page) {
   return page.locator('.play-turn-counts button').evaluateAll(buttons => buttons.map(button => {
     const box = button.getBoundingClientRect();
@@ -156,6 +164,7 @@ try {
             assert.equal(await page.evaluate(() => document.activeElement.id), 'play-next-round', label);
             assert.deepEqual(await battleBox(next), startBox, label);
             const buttons = await measure(page);
+            const gaps = await measureTurnGaps(page);
             assert.deepEqual(buttons, outsideButtons, label);
             assert.deepEqual(buttons.map(button => button.id), turnIds, label);
             assert.ok(buttons.every(button => button.captionFits && button.countFits && button.iconFits &&
@@ -163,6 +172,9 @@ try {
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, label);
             const rows = new Set(buttons.map(button => button.y)).size;
             const railIsOnTheRight = width >= 1000 && height >= 600;
+            if (railIsOnTheRight) {
+              assert.ok(gaps.every(gap => Math.abs(gap - 6) < 0.1), label + ' icon gaps ' + gaps);
+            }
             if (!railIsOnTheRight) await verifyCrestClearance(page, label);
             const walletMark = page.locator('#workspace-wallet [data-ui-icon="coin"]');
             assert.equal(await walletMark.isVisible(), railIsOnTheRight, label);
@@ -203,6 +215,8 @@ try {
             await editor.locator('button[type=submit]').click();
             await editor.waitFor({state: 'hidden'});
             assert.equal(await attack.locator('strong').textContent(), '9999', label);
+            const [maxCountGap] = await measureTurnGaps(page);
+            assert.ok(maxCountGap >= 0.9, label + ' four digit gap ' + maxCountGap);
             assert.equal(await page.evaluate(() => document.activeElement.id), turnIds[0], label);
             assert.deepEqual(await measure(page), buttons, label);
             await page.locator('#play-next-round').press('Enter');
@@ -224,7 +238,7 @@ try {
             assert.deepEqual(await battleBox(start), startBox, label);
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, label);
 
-            results.push({width, clientWidth, height, theme, minimumFont, rows, buttons, startBox, roundTransitions: [10, 100, 9999],
+            results.push({width, clientWidth, height, theme, minimumFont, rows, buttons, startBox, gaps, maxCountGap, roundTransitions: [10, 100, 9999],
               input: width === 390 || width === 1180 ? 'touch' : 'keyboard'});
             console.log(label + ' · ' + rows + ' row(s)');
           } finally {
