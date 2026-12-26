@@ -250,9 +250,26 @@ const SkazStorage = (() => {
       '<div><dt>На сервере</dt><dd>'+(server??'Нет данных')+'</dd></div></dl></section>'
     ).join('')+'</div>';
   }
+  let reviewSerial=0;
+  // A workspace read belongs to the exact view that requested it. Escape may
+  // leave the old DOM mounted, and a different editor can reuse the dialog.
+  function reviewView(serial){
+    const dialog=document.getElementById('dialog'),content=document.getElementById('dialog-content');
+    const before=content.firstElementChild,open=dialog.open,context=contextKey();
+    const route=typeof routeVersion==='number'?routeVersion:null;
+    return ()=>serial===reviewSerial&&context===contextKey()&&(route===null||route===routeVersion)&&
+      dialog.open===open&&content.firstElementChild===before;
+  }
   async function reviewResourceQueue(){
     if(!resourceReviewAvailable())return;
-    const captured=JSON.stringify(resourceQueue.data),remote=await request('/api/workspace');
+    const serial=++reviewSerial,origin=reviewView(serial);
+    const captured=JSON.stringify(resourceQueue.data);
+    let remote;
+    try{remote=await request('/api/workspace');}catch(error){
+      if(origin())throw error;
+      return;
+    }
+    if(!origin())return;
     if(resourceSending||captured!==JSON.stringify(resourceQueue.data))throw new Error('Очередь изменилась. Открой сверку заново');
     validateReviewSnapshot(remote);
     const focusContext=contextKey(),restoreMenuFocus=document.activeElement?.id==='resource-review';
@@ -270,10 +287,16 @@ const SkazStorage = (() => {
         }
       },{once:true});
     }
+    const reviewing=reviewView(serial);
+    let checking=false;
     accept.onclick=async()=>{
+      if(checking||!reviewing())return;
+      checking=true;
+      accept.setAttribute('aria-busy','true');
       try{
         if(resourceSending||captured!==JSON.stringify(resourceQueue.data))throw new Error('Очередь изменилась. Открой сверку заново');
         const fresh=await request('/api/workspace');
+        if(!reviewing())return;
         if(resourceSending||captured!==JSON.stringify(resourceQueue.data)||fresh.revision!==remote.revision||
           JSON.stringify(fresh.context)!==JSON.stringify(remote.context)||JSON.stringify(fresh.state)!==JSON.stringify(remote.state)){
           throw new Error('Игра изменилась. Открой сверку заново');
@@ -281,7 +304,12 @@ const SkazStorage = (() => {
         validateReviewSnapshot(fresh);
         resourceQueue.archiveAndReset(fresh,resourceQueue.key+':archive:'+crypto.randomUUID());
         apply(fresh,{retainPages:['library']});closeModal();toast('Принята серверная версия. Очередь сохранена в архиве браузера');
-      }catch(error){toast(error.message,undefined,{error:true,persistent:true});}
+      }catch(error){
+        if(reviewing())toast(error.message,undefined,{error:true,persistent:true});
+      }finally{
+        checking=false;
+        accept.removeAttribute('aria-busy');
+      }
     };
   }
   let message = '';

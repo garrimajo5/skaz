@@ -9,6 +9,61 @@ const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const workspace=async()=> (await (await fetch(origin+'/api/workspace')).json());
 
+async function addTwinSummons(page){
+ const form=page.locator('#play-summon-form');
+ const current=()=>page.locator('.play-screen').getAttribute('data-play-summon-id');
+ const ids=[];
+ for(const hp of ['8','0']){
+  await page.locator('#play-summons').tap();
+  if(ids.length)await page.locator('#play-summon-new').tap();
+  await form.locator('[name=name]').fill('Страж');
+  await form.locator('[name=hp]').fill(hp);
+  await form.locator('[name=maximum]').fill('12');
+  await form.locator('button[type=submit]').tap();
+  await form.waitFor({state:'hidden'});
+  ids.push(await current());
+ }
+ assert.ok(ids[0]&&ids[1]&&ids[0]!==ids[1]);
+ await page.locator('#play-actor-next').tap();
+ assert.equal(await current(),null);
+ return async index=>{
+  await page.locator('#play-actor-prev').tap();
+  assert.equal(await current(),ids[index]??null);
+  if(index>=0)assert.equal(await page.locator('.play-hp-current').innerText(),index?'0':'8');
+ };
+}
+
+// Hold only the confirmation read. Closing the review must leave the pending
+// command intact even if the same dialog now belongs to a summon.
+async function interruptConfirmation(page,fail){
+ const gate=Promise.withResolvers(),url=origin+'/api/workspace';
+ const request=page.waitForRequest(url);
+ await page.route(url,async route=>{
+  await gate.promise;
+  if(fail)await route.abort('failed');
+  else await route.continue();
+ },{times:1});
+ try{
+  await page.keyboard.press('Enter');
+  await request;
+  await page.keyboard.press('Escape');
+  await page.locator('dialog[open]').waitFor({state:'hidden'});
+  await page.locator('#workspace-health').tap();
+  const hp=page.locator('#play-summon-hp');
+  await hp.fill('10');await hp.press('ArrowLeft');
+  const reply=page.waitForEvent(fail?'requestfailed':'requestfinished',r=>r.url()===url);
+  gate.resolve();
+  await reply;
+  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+  assert.ok(await hp.isVisible());
+  assert.deepEqual(await hp.evaluate(el=>[document.activeElement===el,el.value,el.selectionStart]),[true,'10',1]);
+  assert.equal(await page.locator('#sync-status').getAttribute('data-state'),'problem');
+  await page.keyboard.press('Backspace');
+  assert.equal(await hp.inputValue(),'0');
+  await page.keyboard.press('Escape');
+ }finally{gate.resolve();}
+}
+
 const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:mode?['--blink-settings=minimumFontSize=24']:[]});
 try{
   for(const [width,height,theme] of [[320,568,'polar'],[390,844,'polar'],[820,1180,'atlas'],[1180,820,'coal']]){
@@ -22,6 +77,7 @@ try{
    const first=page.locator('#quick-resource-list button[data-resource=slot1]').first();
    await page.goto(origin+'/#play');await ready();
    await page.locator('#play-battle-toggle').tap();
+   const previous=width===320||width===820?await addTwinSummons(page):null;
    const fire=page.locator('.play-spell-action').filter({hasText:'Волшебная стрела'});
    await first.tap();await ready();
    const cast=fire.locator('.play-cast');
@@ -47,6 +103,10 @@ try{
     page.on('response',res=>{if(res.request().method()==='POST')posts.push([res.url().split('/').pop(),res.status()]);});
     await page.mouse.up();
     await page.locator('#sync-status[data-state=problem]').waitFor();
+    if(previous){
+     await previous(1);
+     assert.ok(!await cast.isVisible());
+    }
     const conflict=await workspace();
     assert.deepEqual(conflict.state.slots,{1:0,2:3,3:0});
     const dialog=page.locator('dialog[open]');
@@ -74,10 +134,19 @@ try{
      const rect=el.getBoundingClientRect();
      return document.activeElement===el&&rect.top>=Math.max(0,view.top)-1&&rect.bottom<=Math.min(innerHeight,view.bottom)+1;
     }),'accept outside dialog after rotation '+width);
-    await page.keyboard.press('Enter');
+    if(previous){
+     await interruptConfirmation(page,width===820);
+     await review();
+     await accept.click();
+    }else await page.keyboard.press('Enter');
     await ready();
     assert.equal(await page.evaluate(()=>document.activeElement.id),'session-menu-trigger');
     assert.deepEqual(posts,[['change',409]]);
+    if(previous){
+     assert.equal(await page.locator('.play-hp-current').innerText(),'0');
+     await previous(0);
+     await previous(-1);
+    }
     assert.equal((await workspace()).revision,conflict.revision);
     assert.match(await label(),/2 круг/);
     await cast.tap();await ready();
