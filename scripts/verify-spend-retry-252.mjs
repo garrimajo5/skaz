@@ -61,6 +61,11 @@ async function check(browser,width,height,theme,mode){
   }
   const keyboard=mode==='keyboard';
   const retry=page.locator('#sync-retry');
+  // Keep the original readers, not just another row with the same label.
+  const readers=mode==='reload'?[]:[
+   await page.locator('[data-play-read="spell"]').first().elementHandle(),
+   await page.locator('[data-id$=":wand-of-secrets"][data-play-read="item"]').elementHandle()
+  ];
   const [reply]=await Promise.all([page.waitForResponse(remove),keyboard?retry.press('Enter'):retry.tap()]);
   assert.equal(reply.status(),200);
   await ready();
@@ -81,6 +86,11 @@ async function check(browser,width,height,theme,mode){
    assert.equal(await button.isVisible(),false);
    console.log(theme,width,'later write OK');
    return;
+  }
+  if(mode!=='reload'){
+   for(const reader of readers)assert.ok(await reader.evaluate(el=>el.isConnected),mode+' replaced a reader');
+   if(mode==='last')assert.equal(await spend.count(),0);
+   else assert.match(await page.locator('[data-id$=":potion-of-healing"] .play-item-balance').innerText(),/×1/);
   }
   assert.equal(replay.revision,saved.revision);
   assert.deepEqual(replay.inventory,saved.inventory);

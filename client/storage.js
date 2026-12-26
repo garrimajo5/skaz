@@ -550,9 +550,12 @@ const SkazStorage = (() => {
     const bookSpellWrite=operation==='spell-set'&&destination==='spells'&&Array.isArray(payload.spellbook)&&payload.revision>=revision;
     const bookAfterWrite=(sectionForm||inventoryWrite)&&destination==='spells'&&Array.isArray(payload.spellbook);
     const sameContext=sameWorkspaceContext(payload.context);
+    // A replay can include unrelated changes. Patch only the single confirmed spend.
+    const replayedSpend=payload.replayed&&playInventory&&matchesQuickSpend(pending,payload)&&
+      Array.isArray(payload.spellbook)&&payload.permissions?.character!==false;
     const refreshAfterWrite=(browseAfterForm||bookAfterWrite||catalogAfterWrite||pending?.walletOnly||
       (operation==='resource-undo'||playInventory)&&Array.isArray(payload.inventory))&&
-      (!payload.replayed||pending?.walletOnly)&&payload.revision===revision+1;
+      (!payload.replayed||pending?.walletOnly||replayedSpend)&&payload.revision===revision+1;
     const questWrite=destination==='quests'&&(operation==='quest-update'||operation==='quest-create');
     const refreshResources=sameContext&&(refreshAfterWrite||inventoryPageWrite||bookSpellWrite||questWrite||retainPages.includes(destination));
     const nextSheet=normalizedSheet(payload.characterSheet);
@@ -642,13 +645,16 @@ const SkazStorage = (() => {
 
   // UI intent belongs to this tab. Never put it in an API request or a saved draft.
   const quickSpends=new WeakMap();
+  function matchesQuickSpend(command,payload){
+    const origin=quickSpends.get(command);
+    return origin!==undefined&&origin===contextKey()&&command.characterId===activeContext?.characterId&&
+      payload.revision===command.expectedRevision+1&&sameWorkspaceContext(payload.context)&&
+      (!payload.affectedContext||sameWorkspaceContext(payload.affectedContext));
+  }
   async function sendPending() {
     const command=pending;
-    const origin=quickSpends.get(command);
     const payload=await submitPending();
-    if(origin!==undefined&&origin===contextKey()&&command.characterId===activeContext?.characterId&&
-       payload.revision===command.expectedRevision+1&&can('character')&&
-       (!payload.affectedContext||sameWorkspaceContext(payload.affectedContext))){
+    if(matchesQuickSpend(command,payload)&&can('character')){
       quickSpends.delete(command);
       offerSpendUndo(command);
     }
