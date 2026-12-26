@@ -15,9 +15,14 @@ async function verifyResourceTabOrder(page){
  for(const [width,height] of [[390,844],[320,568],[844,390],[820,1180],[1180,820],[1512,982]]){
   await page.setViewportSize({width,height});await frame(page);
   const controls=page.locator('.play-resources :is(button:enabled,summary):visible');
-  const count=await controls.count();
-  assert.equal(await controls.and(page.locator('#rest')).count(),1);
-  assert.ok(await controls.and(page.locator('[data-resource=slot3]')).count()>0);
+  // Assert the fixture independently of the visible controls, then walk any extras too.
+  const keys=await controls.evaluateAll(nodes=>nodes.map(el=>el.id||el.dataset.resource));
+  const count=keys.length;
+  const actions=width>=1000?['play-resource-toggle','quick-filter-exhausted']:['skip-to-summons'];
+  for(const id of ['rest','quick-tools-toggle',...actions])assert.ok(keys.includes(id),width+' '+id);
+  for(const [id,n] of Object.entries({slot1:4,slot2:3,slot3:2,inspiration:4})){
+   assert.equal(keys.filter(key=>key===id).length,n,width+' '+id);
+  }
   // The keyboard can also stop on a scrollable region between the buttons.
   const regions=await page.locator('.play-resources [tabindex]:visible').count();
   let forward;
