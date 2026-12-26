@@ -1516,7 +1516,14 @@ body[data-page="play"] .play-layout { display: block; }
   /* Reserve the largest count, but center the icon with the actual digits. */
   min-inline-size: calc(4ch + var(--play-turn-icon-size) + var(--play-turn-gap));
 }
-.play-turn-counts button [data-ui-icon] { inline-size: var(--play-turn-icon-size); color: var(--accent); }
+/* Keep the gap at least 6px when possible. Only the space after the symbol can shrink. */
+.play-turn-counts button [data-ui-icon] {
+  inline-size: var(--play-turn-icon-size);
+  min-inline-size: var(--play-turn-icon-size);
+  flex: 0 1 calc(var(--play-turn-icon-size) + max(0px, 6px - var(--play-turn-gap)));
+  justify-content: flex-start;
+  color: var(--accent);
+}
 .play-turn-counts button [data-ui-icon] svg,
 .play-battle-controls button [data-ui-icon] svg { width: 16px; height: 16px; }
 .play-turn-value strong { font-size: inherit; font-weight: inherit; }
@@ -1885,12 +1892,6 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   }
   .play-turn-card .play-turn-value {
     font-size: clamp(var(--ui-secondary), 1.32vw, 20px);
-  }
-  /* Shrink the space after the symbol only when the actual count needs it. */
-  .play-turn-card .play-turn-value [data-ui-icon] {
-    flex: 0 1 calc(var(--play-turn-icon-size) + 5px);
-    min-inline-size: var(--play-turn-icon-size);
-    justify-content: flex-start;
   }
   .play-turn-card .play-turn-caption { padding-inline: 3px; }
   .play-rail-heading { display: block; margin: 0; color: var(--text); font-size: var(--ui-body); }

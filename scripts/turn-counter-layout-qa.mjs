@@ -172,9 +172,8 @@ try {
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, label);
             const rows = new Set(buttons.map(button => button.y)).size;
             const railIsOnTheRight = width >= 1000 && height >= 600;
-            if (railIsOnTheRight) {
-              assert.ok(gaps.every(gap => Math.abs(gap - 6) < 0.1), label + ' icon gaps ' + gaps);
-            }
+            const preferredGap = railIsOnTheRight || width <= 420 ? 6 : 8;
+            assert.ok(gaps.every(gap => Math.abs(gap - preferredGap) < 0.1), label + ' icon gaps ' + gaps);
             if (!railIsOnTheRight) await verifyCrestClearance(page, label);
             const walletMark = page.locator('#workspace-wallet [data-ui-icon="coin"]');
             assert.equal(await walletMark.isVisible(), railIsOnTheRight, label);
