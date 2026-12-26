@@ -3203,6 +3203,31 @@ test('quick spend retry offers one undo only for a matching, current confirmatio
  }
 });
 
+test('only consecutive quick spend replays with complete play data can retain the action list',async()=>{
+ for(const mode of ['same','later','different','other receipt','no inventory','no book','read only']){
+  const renders=[];
+  let attempt=0;
+  const h=harness(memory(),memory(),async(url)=>{
+   if(url==='/api/workspace')return response(payload(0));
+   if(++attempt===1)throw new TypeError('no reply');
+   const result={...payload(mode==='later'?2:1,mode==='different'?'other':'first'),replayed:true,
+    inventory:[],spellbook:[],affectedContext:payload(1,mode==='other receipt'?'other':'first').context};
+   if(mode==='no inventory')delete result.inventory;
+   if(mode==='no book')delete result.spellbook;
+   if(mode==='read only')result.permissions=permissionFixture('player',false);
+   return response(result);
+  });
+  await h.api.boot();
+  h.setPage('play');
+  h.document.body={dataset:{page:'play'}};
+  h.setRender((name,options)=>renders.push([name,options?.removedItemId]));
+  const item={catalogId:'test:potion',quantity:1,entry:{item:{type:'potion'}}};
+  await assert.rejects(h.api.spendInventoryOne(item,h.api.snapshotKey()));
+  await h.click('sync-retry');
+  assert.deepEqual(renders,mode==='same'?[['resources',item.catalogId]]:[[undefined,undefined]],mode);
+ }
+});
+
 test('quick potion undo addresses only the confirmed spend and expires on the next revision',async()=>{
  const writes=[];
  const h=harness(memory(),memory(),async(url,options)=>{
