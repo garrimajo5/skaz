@@ -2697,7 +2697,8 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
 
 /* Share the turn row with rest and tools so portrait tablets keep the
    full next row for slots. Longer lists retain their own scroll area. */
-@media (min-width: 720px) and (max-width: 819px) {
+@media (min-width: 720px) and (max-width: 819px),
+       (min-width: 720px) and (max-width: 1199px) and (orientation: portrait) {
   .play-combat-bar {
     position: relative; /* Anchor the keyboard shortcut when the aside has no box. */
     display: grid;
