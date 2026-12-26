@@ -47,6 +47,7 @@ async function checkDraftSelection(page,field,width,height){
   if(direction!=='reading'){
    assert.equal(selection[2],direction);
    assert.ok(selection[0]>0&&selection[1]<value.length&&selection[1]-selection[0]>8);
+   assert.ok(value.slice(selection[0],selection[1]).includes('\n'),'Selection must cross a paragraph boundary');
   }
   for(const size of [{width:height,height:width},{width:390,height:300},{width,height}]){
    await page.setViewportSize(size);
