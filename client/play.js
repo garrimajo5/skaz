@@ -872,14 +872,27 @@ const SkazPlay = (()=>{
   return '<div class="play-charge-heading"><div><strong class="tracker-name">'+escape(item.entry.name.ru)+'</strong><small>Заряды</small></div><span class="tracker-balance play-charge-balance">'+numeric+'</span></div>'+marks;
  }
 
- function reconcileSpellRows(root,fragment,{allowRemoval=false}={}){
-  const selector='[data-play-list="spells"]';
+ function replaceItemSection(root,fragment){
+  const section='[data-play-section=items]';
+  const bookSection='[data-play-section=book]';
+  const current=root.querySelector(section),replacement=fragment.querySelector(section);
+  const bookMoved=(root.querySelector(bookSection)?.parentElement===root)!==(fragment.querySelector(bookSection)?.parentNode===fragment);
+  if(!current||!replacement||bookMoved)return false;
+  const replaceFocus=current.contains(document.activeElement);
+  SkazIcons.mount(replacement);
+  current.replaceWith(replacement);
+  if(replaceFocus)focusConsumables();
+  return true;
+ }
+
+ function reconcilePlayRows(root,fragment,kind,{allowRemoval=false}={}){
+  const selector='[data-play-list="'+kind+'s"]';
   const current=root.querySelector(selector),next=fragment.querySelector(selector);
   if(!current||!next)return false;
   const rowKey=row=>{
    if(row.dataset.playSpellGroup)return 'group:'+row.dataset.playSpellGroup;
-   const id=row.querySelector('[data-play-read="spell"]')?.dataset.id;
-   return id?'spell:'+id:undefined;
+   const id=row.querySelector('[data-play-read="'+kind+'"]')?.dataset.id;
+   return id?kind+':'+id:undefined;
   };
   const mounted=[...current.children];
   if(!mounted.length)return false;
@@ -936,30 +949,32 @@ const SkazPlay = (()=>{
    row.dataset.playRead===after[index].dataset.playRead&&row.dataset.id===after[index].dataset.id);
   let sharedRows=gone?currentRows.filter(row=>row!==gone):currentRows;
   if(!sameRows(sharedRows,nextRows)){
-   const itemRows=rows=>rows.filter(row=>row.dataset.playRead==='item');
-   if(gone||!sameRows(itemRows(sharedRows),itemRows(nextRows))||!reconcileSpellRows(root,fragment))return false;
+   if(gone)return false;
+   const byKind=(rows,kind)=>rows.filter(row=>row.dataset.playRead===kind);
+   const currentItems=byKind(sharedRows,'item'),nextItems=byKind(nextRows,'item');
+   if(sameRows(currentItems,nextItems)){
+    if(!reconcilePlayRows(root,fragment,'spell'))return false;
+   }else{
+    // Undo may restore the last unit. Only the item list is allowed to grow here.
+    if(nextItems.length!==currentItems.length+1||
+       !sameRows(byKind(sharedRows,'spell'),byKind(nextRows,'spell')))return false;
+    if(currentItems.length){
+     if(!reconcilePlayRows(root,fragment,'item'))return false;
+    }else if(!replaceItemSection(root,fragment))return false;
+   }
    sharedRows=readRows(root);
+   if(!sameRows(sharedRows,nextRows))return false;
   }
 
   if(gone){
    const item=gone.closest('.play-item');
-   const focus=document.activeElement;
-   let replaceFocus=false;
    if(fragment.querySelector('[data-play-list=items]')){
-    replaceFocus=item?.contains(focus);
+    const replaceFocus=item?.contains(document.activeElement);
     item?.remove();
-   }else{
-    const section='[data-play-section=items]';
-    const bookSection='[data-play-section=book]';
-    const current=root.querySelector(section),replacement=fragment.querySelector(section);
-    const bookMoved=(root.querySelector(bookSection)?.parentElement===root)!==(fragment.querySelector(bookSection)?.parentNode===fragment);
-    if(!current||!replacement||bookMoved)return false;
-    SkazIcons.mount(replacement);
-    replaceFocus=current.contains(focus);
-    current.replaceWith(replacement);
-   }
-   if(replaceFocus)focusConsumables();
+    if(replaceFocus)focusConsumables();
+   }else if(!replaceItemSection(root,fragment))return false;
   }
+
   for(const [index,row] of sharedRows.entries()){
    const updated=nextRows[index];
    if(row.dataset.playRead==='spell'){
@@ -1095,7 +1110,7 @@ const SkazPlay = (()=>{
    draft.innerHTML=content(actorLevel(SkazStorage.sheet?.()));
    const updated=draft.content.querySelector('[data-play-list="spells"]');
    if(updated){
-    if(!reconcileSpellRows(section,draft.content,{allowRemoval:true}))list.replaceChildren(...updated.childNodes);
+    if(!reconcilePlayRows(section,draft.content,'spell',{allowRemoval:true}))list.replaceChildren(...updated.childNodes);
     list.scrollTop=0;
     for(const choice of section.querySelectorAll('[data-play-spell-scope]')){
      choice.setAttribute('aria-pressed',String(choice.dataset.playSpellScope===spellScope));

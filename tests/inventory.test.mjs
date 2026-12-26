@@ -190,10 +190,13 @@ test('inventory undo reverses add and full removal, preserves sources and reject
     const addition = add(store); store.addInventory(addition);
     const inventory = store.inventory().entries, state = store.read().state;
     const removal = add(store); store.removeInventory(removal);
-    const reversal = undo(store, removal.mutationId); store.undoInventory(reversal);
+    const reversal = undo(store, removal.mutationId);
+    assert.deepEqual(store.undoInventory(reversal).inventory, inventory);
     assert.deepEqual(store.inventory().entries, inventory);
     assert.deepEqual(store.read().state, state);
-    assert.equal(store.undoInventory(reversal).replayed, true);
+    const repeated = store.undoInventory(reversal);
+    assert.equal(repeated.replayed, true);
+    assert.deepEqual(repeated.inventory, inventory);
     assert.throws(() => store.undoInventory(undo(store, removal.mutationId)), { status: 409 });
     assert.throws(() => store.undoInventory(undo(store, reversal.mutationId)), { status: 409 });
     const more = add(store, { quantity: 1 }); store.addInventory(more);
@@ -204,6 +207,7 @@ test('inventory undo reverses add and full removal, preserves sources and reject
     store.undoInventory(undo(store, first.mutationId));
     assert.deepEqual(store.inventory().entries, []);
     const replay = store.undoInventory(reversal);
+    assert.deepEqual(replay.inventory, []);
     assert.notEqual(replay.context.characterId, replay.affectedContext.characterId);
     assert.deepEqual(store.inventory().entries, []);
   } finally { store.close(); }
@@ -246,7 +250,9 @@ test('undo failure rolls back inventory and audit, successful receipt survives r
     assert.deepEqual(JSON.parse(audit.before_json), before.entries);
     assert.deepEqual(JSON.parse(audit.after_json), []);
     store.close(); store = openStore(file);
-    assert.equal(store.undoInventory(reversal).replayed, true);
+    const repeated = store.undoInventory(reversal);
+    assert.equal(repeated.replayed, true);
+    assert.deepEqual(repeated.inventory, []);
     assert.deepEqual(store.inventory().entries, []);
     assert.equal(store.history().length, 2);
   } finally { raw.close(); store.close(); }
