@@ -2,7 +2,7 @@ const SkazCampaign = (function(){
   const sections = {
     overview:{label:'Обзор',icon:'campaign'},
     people:{label:'Персонажи',icon:'people'},
-    journal:{label:'Дневник',icon:'journal'},
+    journal:{label:'Дневник',icon:'volumes'},
     actions:{label:'История действий',icon:'history'}
   };
   const labels = {person:'Персонаж',quest:'Задание',place:'Место',session:'Сессия'};
