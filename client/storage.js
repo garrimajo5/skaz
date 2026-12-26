@@ -654,11 +654,16 @@ const SkazStorage = (() => {
   }
   async function sendPending() {
     const command=pending;
+    const retryUndo=command?.operation==='inventory-undo'&&document.activeElement?.id==='sync-retry';
     const payload=await submitPending();
     if(quickInventoryOrigins.has(command)){
       const current=matchesQuickInventoryWrite(command,payload);
       quickInventoryOrigins.delete(command);
-      if(command.operation==='inventory-undo')toast(current?inventoryUndoneMessage:'Сервер подтвердил отмену. Данные игры обновлены.');
+      if(command.operation==='inventory-undo'){
+        // A successful retry removes its button. Leave a newly focused menu action alone.
+        if(retryUndo&&document.activeElement?.id==='session-menu-trigger')closeSessionMenuForAction();
+        toast(current?inventoryUndoneMessage:'Сервер подтвердил отмену. Данные игры обновлены.',undefined,{workspaceTop:true});
+      }
       else if(current&&can('character'))offerSpendUndo(command);
     }
     return payload;
