@@ -2793,7 +2793,7 @@ test('late queue reads cannot replace an editor or archive a dismissed review',a
   const h=harness(local,memory(),async(url,options)=>{
    if(options.method)throw new Error('offline');
    if(hold){reads++;return pending.promise;}
-   return response(payload(0));
+   return response({...payload(0),permissions:permissionFixture('player')});
   },undefined,undefined,true);
   await h.api.boot();
   h.api.resourceDelta({kind:'hp'},-2,h.api.snapshotKey());await tick();
@@ -2816,8 +2816,9 @@ test('late queue reads cannot replace an editor or archive a dismissed review',a
   else h.api.settings();
   const current=h.dialog(),messages=h.messages.length;
   if(exit==='late failure')pending.reject(new Error('offline'));
-  else pending.resolve(response(payload(0)));
+  else pending.resolve(response({...payload(0),permissions:permissionFixture('owner')}));
   await read;
+  assert.equal(h.api.access().role,'player');
   assert.equal(h.dialog(),current);
   assert.equal(h.messages.length,messages);
   assert.equal(h.state().hp,hp);
