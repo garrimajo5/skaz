@@ -62,8 +62,16 @@ async function check(width,height,theme,sheet){
   for(const size of [{width:height,height:width},{width:390,height:300},{width,height}]){
    await page.setViewportSize(size);
    await frame(page);
-   for(const key of ['Tab','Tab','Shift+Tab','Shift+Tab'])await page.keyboard.press(key);
-   await frame(page);
+   const agreement=page.locator('#play-manual-cast-agreed');
+   const submit=page.locator('#play-manual-cast-form [type=submit]');
+   for(const [key,target] of [['Tab',agreement],['Tab',submit],['Shift+Tab',agreement],['Shift+Tab',reason]]){
+    await page.keyboard.press(key);
+    await frame(page);
+    assert.ok(await target.evaluate(el=>{
+     const b=el.getBoundingClientRect();
+     return document.activeElement===el&&el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+    }),key+' to '+target+' at '+JSON.stringify(size));
+   }
    assert.equal(await reason.inputValue(),draft);
    const result=await reason.evaluate(e=>{
     const b=e.getBoundingClientRect(),r=e.closest('dialog').getBoundingClientRect();
