@@ -3171,6 +3171,10 @@ document.addEventListener('click',e=>{
   const nav=b.closest('nav');
   const returning=nav&&page==='spells'&&destination==='hero'&&magicDraftReturn?.route===routeVersion?magicDraftReturn:null;
   const leaving=nav&&page==='hero'&&destination==='spells'?rememberMagicDraft():null;
+  // After a manual pan the active button may still have focus, so no focusin fires.
+  if(nav?.classList.contains('bottomnav')&&b.getAttribute('aria-current')==='page'){
+   SkazUI.revealInlineControl(nav,b);
+  }
   go(destination,section);
   if(leaving&&page==='spells')magicDraftReturn={...leaving,route:routeVersion};
   if(returning&&page==='hero'&&returning.context===SkazStorage.contextKey()&&
