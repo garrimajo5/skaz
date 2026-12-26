@@ -53,7 +53,7 @@ let biographyScope=null,magicDraftReturn=null;
 // Cancelling the editor does not resolve a pending server conflict.
 let dismissBiographyConflict=null;
 function biographyForScope(){
- const scope=JSON.stringify([SkazStorage.contextKey(),typeof SkazAccount==='undefined'?null:SkazAccount.userId]);
+ const scope=workspaceMemoryScope();
  if(scope!==biographyScope){
   biographyDrafts.clear();
   magicDraftReturn=null;
@@ -1556,7 +1556,9 @@ function syncWorkspaceNavigation(){
  const context=SkazStorage.contextKey();
  const switched=navigationContext!==context;
  navigationContext=context;
- const peopleShortcut=page==='campaign'&&SkazCampaign.currentSection()==='people'
+ const section=page==='campaign'?SkazCampaign.currentSection():null;
+ rememberCampaignSection(section);
+ const peopleShortcut=section==='people'
   ?$('.sidebar nav [data-campaign-people-shortcut]'):null;
  const peopleNav=peopleShortcut?.closest('nav');
  const selectedPeople=Boolean(peopleShortcut&&!peopleShortcut.hidden&&peopleShortcut.getClientRects().length);
@@ -1588,6 +1590,31 @@ function syncWorkspaceNavigation(){
  }
 }
 let displayedWorkspaceEntry=null,seenWorkspaceEntry=null,seenWorkspaceHistoryLength=0;
+// Keep only the subsection in this tab, never a search, person, or draft.
+// Normal navigation replaces the current entry. A replaced entry must forget
+// its old subsection, even when the new route later opens Campaign again.
+const campaignSectionsByEntry=new Map();
+let campaignHistoryScope;
+function workspaceMemoryScope(){
+ return JSON.stringify([SkazStorage.contextKey(),typeof SkazAccount==='undefined'?null:SkazAccount.userId]);
+}
+function campaignHistoryKey(entry){
+ const scope=workspaceMemoryScope();
+ if(campaignHistoryScope!==scope){
+  campaignSectionsByEntry.clear();
+  campaignHistoryScope=scope;
+ }
+ return JSON.stringify([entry.sequence,entry.index]);
+}
+function rememberCampaignSection(section){
+ if(!displayedWorkspaceEntry)return;
+ const key=campaignHistoryKey(displayedWorkspaceEntry);
+ campaignSectionsByEntry.delete(key);
+ if(!section||section==='overview')return;
+ campaignSectionsByEntry.set(key,section);
+ // Discard entries that aged out of browser history or were replaced by a branch.
+ while(campaignSectionsByEntry.size>history.length)campaignSectionsByEntry.delete(campaignSectionsByEntry.keys().next().value);
+}
 function observeWorkspaceHistory(){
  const saved=history.state?.skazWorkspaceEntry;
  const length=history.length;
@@ -1610,9 +1637,12 @@ function pushWorkspaceHistory(hash){
  seenWorkspaceEntry=next;
  return next;
 }
+function sameWorkspaceEntry(a,b){
+ return a?.sequence===b?.sequence&&a?.index===b?.index;
+}
 function restoreWorkspaceHistory(){
- if(location.hash==='#'+page)return;
  const current=observeWorkspaceHistory();
+ if(location.hash==='#'+page&&sameWorkspaceEntry(displayedWorkspaceEntry,current))return;
  if(displayedWorkspaceEntry?.sequence===current.sequence){
   const offset=displayedWorkspaceEntry.index-current.index;
   if(offset){
@@ -1623,15 +1653,40 @@ function restoreWorkspaceHistory(){
  // If the old position is unknown, keep the destination and append the open screen.
  displayedWorkspaceEntry=pushWorkspaceHistory('#'+page);
 }
-function followWorkspaceHash({focusDestination=null}={}){
+function followWorkspaceHash({focusDestination=null,type}={}){
+ const previous=seenWorkspaceEntry;
  seenWorkspaceEntry=observeWorkspaceHistory();
  const destination=location.hash.slice(1);
- if(destination===page){
+ // The history menu can skip directly between two different #campaign entries.
+ const revisit=destination==='campaign'&&page==='campaign'&&!sameWorkspaceEntry(displayedWorkspaceEntry,seenWorkspaceEntry);
+ if(destination===page&&!revisit){
   displayedWorkspaceEntry=seenWorkspaceEntry;
   SkazPrivateExit.cancelNavigation();
   return;
  }
- go(destination,null,{restoreHistory:restoreWorkspaceHistory,focusDestination});
+ if(page==='campaign'&&$('#dialog[open] #campaign-editor-title')){
+  // popstate and hashchange can both arrive before history.go finishes.
+  if(type==='hashchange'&&sameWorkspaceEntry(previous,seenWorkspaceEntry))return;
+  if(!SkazCampaign.allowClose({restoreFocus:false})){
+   restoreWorkspaceHistory();
+   return;
+  }
+  $('#dialog').close();
+ }
+ const section=destination==='campaign'
+  ?campaignSectionsByEntry.get(campaignHistoryKey(seenWorkspaceEntry))??(revisit?'overview':null):null;
+ go(destination,section,{restoreHistory:restoreWorkspaceHistory,focusDestination});
+ // The browser restores scroll after popstate. A heading may end up offscreen,
+ // but the active navigation button stays visible without moving the document.
+ if(type==='popstate'&&!focusDestination&&destination===page&&!$('#dialog')?.open){
+  const target=$$(workspaceNavButtons+'[aria-current="page"]').find(button=>button.getClientRects().length);
+  target?.focus({preventScroll:true});
+  // A restored People entry may start on a narrow sidebar. Its Campaign
+  // button stays mounted when the separate People shortcut becomes visible.
+  if(section==='people'&&target?.dataset.page==='campaign'&&workspaceResizeFocus?.target===target){
+   workspaceResizeFocus.shortcut=$('.sidebar nav [data-campaign-people-shortcut]');
+  }
+ }
 }
 function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDestination=null,restoreHistory=null}={}){
  if(!['hero','spells','journal','quests','map','library','inventory','play','campaign'].includes(p) ||
@@ -3046,7 +3101,7 @@ function endConcentration(expected,key){
 function quickNote(){
  const queued=location.protocol!=='file:'&&typeof SkazStorage.resourceDelta==='function';
  const noteContext=()=>queued
-  ?JSON.stringify([SkazStorage.contextKey(),typeof SkazAccount==='undefined'?null:SkazAccount.userId])
+  ?workspaceMemoryScope()
   :SkazStorage.snapshotKey();
  const key=noteContext();
  let submitted=false;

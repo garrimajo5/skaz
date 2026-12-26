@@ -10,10 +10,12 @@ import {createApp} from '../server/app.mjs';
 import {randomUUID} from 'node:crypto';
 
 const [pkg,out,mode,...extra]=process.argv.slice(2);
-if(!pkg||!out||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-class-footer-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type]');
+if(!pkg||!out||extra.length||mode&&!['--history','--large-type'].includes(mode))throw Error('Usage: node scripts/verify-class-footer-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type|--history]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const insetsOnly=process.env.SKAZ_QA_LEVEL_INSETS==='1';
-if(insetsOnly){
+if(mode==='--history'){
+ for(const size of [0,24])await run('history',size);
+}else if(insetsOnly){
  for(const size of [0,16,24])await run('advance',size);
 }else{
  await run('reconcile');
@@ -193,6 +195,58 @@ try{
    await route.fulfill({response});
   });
   return attempts;
+ }
+ if(path==='history'){
+  const raises=await loseFirstReply('class-advancement/multiclass-raise');
+  // Give the sheet a real previous entry. The application replaces ordinary
+  // sidebar visits rather than adding an entry on every tap.
+  await page.goto('http://127.0.0.1:4337/#spells');
+  await page.locator('body[data-page=spells]').waitFor();
+  await page.goto('http://127.0.0.1:4337/#hero');
+  await level.waitFor();
+  await page.goto('http://127.0.0.1:4337/#inventory');
+  await page.locator('body[data-page=inventory]').waitFor();
+  await page.goBack();await level.waitFor();
+  const length=await page.evaluate(()=>history.length);
+  await page.setViewportSize({width:820,height:1180});
+  await level.press('Enter');await nav.waitFor();
+  for(const name of ['Хиты и умения','Заклинания','Характеристики и черты']){
+   await host.getByRole('button',{name:/^Далее/}).press('Enter');
+   await host.getByRole('heading',{name,exact:true}).waitFor();
+  }
+  await host.getByRole('checkbox',{name:/Остальные классовые/}).check();
+  await host.getByRole('button',{name:'Проверить повышение'}).click();
+  await host.getByRole('button',{name:'Подтвердить повышение'}).click();
+  const retry=host.getByRole('button',{name:'Повторить сохранение'});
+  await retry.waitFor();await frame();
+  assert.equal(raises.length,1);
+  assert.equal(raises[0].status,200);
+  assert.equal(view.read().revision,revision+1);
+  const prompt=page.getByRole('alertdialog');
+  for(const direction of ['goBack','goForward']){
+   await page[direction]();
+   await prompt.waitFor();
+   await page.setViewportSize(direction==='goBack'?{width:1180,height:820}:{width:820,height:1180});await frame();
+   const stay=prompt.getByRole('button',{name:'Остаться'});
+   assert.ok(await stay.evaluate(hit));
+   await stay.press('Enter');await page.waitForURL('**/#hero');await frame();
+   assert.equal(await page.evaluate(()=>history.length),length);
+   assert.ok(await retry.evaluate(el=>document.activeElement===el));
+   assert.ok(await retry.evaluate(hit));
+   assert.equal(raises.length,1);
+  }
+  await retry.tap();await host.waitFor({state:'hidden'});await frame();
+  assert.equal(raises.length,2);
+  assert.deepEqual(raises[1],raises[0]);
+  assert.equal(view.read().revision,revision+1);
+  assert.equal(view.read().characterSheet.level,10);
+  await page.goBack();await page.locator('body[data-page=spells]').waitFor();
+  await page.goForward();await level.waitFor();
+  assert.equal(await page.evaluate(()=>history.length),length);
+  assert.equal(await prompt.count(),0);
+  assert.equal(raises.length,2);
+  console.log(size,'history guard and exact level retry OK');
+  return;
  }
  if(path==='reconcile'){
   const attempts=await loseFirstReply('multiclass-confirm');

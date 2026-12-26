@@ -274,6 +274,49 @@ test('switching character tabs preserves requested page scroll without restoring
 });
 
 
+test('campaign history restores the subsection only for its own entry, game and player',()=>{
+ const routes=source.slice(source.indexOf('let displayedWorkspaceEntry='),source.indexOf('function go(p,'));
+ const entry=(index,sequence='first')=>({index,sequence});
+ let game='one',destination;
+ const context=vm.createContext({
+  page:'spells',SkazStorage:{contextKey:()=>game},SkazAccount:{userId:1},
+  history:{length:3},location:{hash:'#campaign'},
+  go:(route,section)=>{assert.equal(route,'campaign');destination=section;},
+ });
+ vm.runInContext(routes,context);
+ function remember(id,section){
+  context.id=id;context.section=section;
+  vm.runInContext('displayedWorkspaceEntry=id;rememberCampaignSection(section)',context);
+ }
+ function restore(id){
+  context.history.state={skazWorkspaceEntry:id};
+  destination=undefined;
+  vm.runInContext('followWorkspaceHash()',context);
+  assert.deepEqual(context.history.state,{skazWorkspaceEntry:id});
+  return destination;
+ }
+ remember(entry(0),'people');
+ remember(entry(1),'journal');
+ assert.equal(restore(entry(0)),'people');
+ assert.equal(restore(entry(1)),'journal');
+ assert.equal(restore(entry(0,'other')),null);
+ remember(entry(0),'overview');
+ assert.equal(restore(entry(0)),null);
+ remember(entry(1),null);
+ assert.equal(restore(entry(1)),null);
+ remember(entry(2),'people');
+ game='two';
+ assert.equal(restore(entry(2)),null);
+ game='one';
+ assert.equal(restore(entry(2)),null);
+ remember(entry(2),'actions');
+ context.SkazAccount.userId=2;
+ assert.equal(restore(entry(2)),null);
+ context.SkazAccount.userId=1;
+ assert.equal(restore(entry(2)),null);
+});
+
+
 test('private route confirmation preserves entries in both directions',()=>{
  const go=source.slice(source.indexOf('let displayedWorkspaceEntry='),source.indexOf('function campaignReturnTarget(){'));
  const events=[];

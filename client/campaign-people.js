@@ -1181,7 +1181,7 @@ const SkazCampaign = (function(){
       }
     }
   }
-  function allowClose(){
+  function allowClose({restoreFocus=true}={}){
     if(!editor)return true;
     const meta=editor;
     if(meta.busy)return false;
@@ -1191,7 +1191,10 @@ const SkazCampaign = (function(){
     if((dirty||meta.command)&&!window.confirm(message))return false;
     if(dirty)meta.draft?.save();
     editor=null;
-    queueMicrotask(()=>{paintRecovery();(meta.origin.isConnected?meta.origin:el('campaign-title'))?.focus({preventScroll:true});});
+    queueMicrotask(()=>{
+      paintRecovery();
+      if(restoreFocus)(meta.origin.isConnected?meta.origin:el('campaign-title'))?.focus({preventScroll:true});
+    });
     return true;
   }
 
