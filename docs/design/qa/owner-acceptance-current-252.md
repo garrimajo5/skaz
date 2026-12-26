@@ -1,5 +1,9 @@
 # Текущие экраны для приёмки #252
 
+**Рисунок под эмблемой, 26.12.** Прокрути «Брызги кислоты» на высоту меню и нажми на рисунок. Открывается описание заклинания. Escape возвращает фокус на название, расхода нет. Отступ фильтров теперь действует и в списках портретного «Быстрого доступа». На ширине 320 выбор круга и цена «Волшебной стрелы» занимают вторую строку (98 вместо 50 px), на 360 и 390 высота осталась 50 px.
+
+[390 до](owner-acceptance-current-252/icons-before-390.png) и [после](owner-acceptance-current-252/icons-after-390.png) · [820 до](owner-acceptance-current-252/icons-before-820.png) и [после](owner-acceptance-current-252/icons-after-820.png). На семи ширинах 320–820 с длинным списком центр рисунка ранее попадал под меню, после правки во всех семи случаях открылась карточка. Edge, три темы, `node scripts/verify-quick-row-focus-252.mjs PLAYWRIGHT_PACKAGE --system-scrollbars --words` с обычным текстом и `--large-type`. Также проверены режим `--edges` и основной сценарий фокуса при повороте.
+
 **«Раунд» на телефоне, 26.12.** До 440 CSS px включительно подпись стоит над номером, плюс слева. Старт и следующий раунд занимают одно место. При минимальном шрифте 24 px шапка заранее оставляет место для двух строк во всех вкладках. При боковом вырезе знак номера сессии может занять отдельную строку, цифры остаются вместе.
 
 [390 до](owner-acceptance-current-252/round-390-before.png) и [после](owner-acceptance-current-252/round-390-after.png) · [320 крупно до](owner-acceptance-current-252/round-320-before.png) и [после](owner-acceptance-current-252/round-320-after.png) · [Вырез, промежуточный вариант](owner-acceptance-current-252/round-cutout-before.png) и [после](owner-acceptance-current-252/round-cutout-after.png).
