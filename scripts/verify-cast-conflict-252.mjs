@@ -62,7 +62,19 @@ try{
     await page.keyboard.press('Escape');
     await dialog.waitFor({state:'hidden'});
     await review();
-    await page.locator('#resource-review-accept').click();
+    await page.locator('#resource-review-download').focus();
+    await page.keyboard.press('Tab');
+    const accept=page.locator('#resource-review-accept');
+    assert.ok(await accept.evaluate(el=>document.activeElement===el));
+    await page.setViewportSize({width:height,height:width});
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+    assert.deepEqual(await dialog.locator('.queue-balances dd').allTextContents(),['1','0']);
+    assert.ok(await accept.evaluate(el=>{
+     const view=el.closest('#dialog-content').getBoundingClientRect();
+     const rect=el.getBoundingClientRect();
+     return document.activeElement===el&&rect.top>=Math.max(0,view.top)-1&&rect.bottom<=Math.min(innerHeight,view.bottom)+1;
+    }),'accept outside dialog after rotation '+width);
+    await page.keyboard.press('Enter');
     await ready();
     assert.equal(await page.evaluate(()=>document.activeElement.id),'session-menu-trigger');
     assert.deepEqual(posts,[['change',409]]);
@@ -70,7 +82,7 @@ try{
     assert.match(await label(),/2 круг/);
     await cast.tap();await ready();
     assert.deepEqual((await workspace()).state.slots,{1:0,2:2,3:0});
-    console.log(width,height,theme,'conflict, reopen, accept, recast OK');
+    console.log(width,height,theme,'conflict, reopen, rotate, accept, recast OK');
    }finally{await other.close();}
   }finally{await page.close();await fixture.stop();}
   }
