@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
@@ -8,8 +9,8 @@ if(!pkg||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-man
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const read=async()=>await (await fetch(origin+'/api/workspace')).json();
-const frame=p=>p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
-const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
+
+const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
 const change=origin+'/api/resources/change';
 async function checkDraftEdge(field,size,position){
  const state=await field.evaluate(e=>{
@@ -25,6 +26,32 @@ async function checkDraftEdge(field,size,position){
  const visible=position===0?state.top<=state.first+1:state.max-state.top<=state.last+1;
  assert.ok(visible,JSON.stringify({size,state,position}));
 }
+async function assertDraftSelection(field,size,direction,selection,value){
+ const state=await field.evaluate(e=>{
+  const css=getComputedStyle(e),box=e.getBoundingClientRect(),v=visualViewport;
+  const close=e.closest('dialog').querySelector('.dialog-close').getBoundingClientRect();
+  const clear=box.right<=close.left||box.left>=close.right||box.bottom<=close.top||box.top>=close.bottom;
+  const caret=e.selectionDirection==='backward'?e.selectionStart:e.selectionEnd;
+  const probe=e.cloneNode(false);
+  probe.removeAttribute('id');
+  probe.style.cssText='position:fixed;visibility:hidden;min-height:0;height:0;padding-block:0;width:'+e.getBoundingClientRect().width+'px';
+  probe.value=e.value.slice(0,caret);
+  e.after(probe);
+  const bottom=probe.scrollHeight+parseFloat(css.paddingTop)-e.scrollTop;
+  probe.remove();
+  return {selection:[e.selectionStart,e.selectionEnd,e.selectionDirection],focus:document.activeElement===e,
+   clear,hit:e.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)),
+   visible:box.top>=v.offsetTop-1&&box.bottom<=v.offsetTop+v.height+1,visibleHeight:v.height,offset:v.offsetTop,
+   bottom,height:e.clientHeight,line:parseFloat(css.lineHeight),scroll:e.scrollTop};
+ });
+ const label=JSON.stringify({direction,size,state});
+ assert.deepEqual(state.selection,selection,label);
+ assert.ok(state.focus&&state.visible&&state.clear&&state.hit,label);
+ if(direction==='reading')assert.equal(state.scroll,0,label);
+ else assert.ok(state.bottom>=state.line*0.75&&state.bottom<=state.height+state.line/4,label);
+ assert.equal(await field.inputValue(),value);
+}
+
 async function checkDraftSelection(page,field,width,height){
  const prefix='Согласовано с мастером. '.repeat(7)+'\nПервый';
  const value=prefix+'\nВторой\nТретий\nЧетвёртый\nПродолжение'.repeat(5);
@@ -52,25 +79,17 @@ async function checkDraftSelection(page,field,width,height){
   for(const size of [{width:height,height:width},{width:390,height:300},{width,height}]){
    await page.setViewportSize(size);
    await frame(page);
-   const state=await field.evaluate(e=>{
-    const css=getComputedStyle(e);
-    const caret=e.selectionDirection==='backward'?e.selectionStart:e.selectionEnd;
-    const probe=e.cloneNode(false);
-    probe.removeAttribute('id');
-    probe.style.cssText='position:fixed;visibility:hidden;min-height:0;height:0;padding-block:0;width:'+e.getBoundingClientRect().width+'px';
-    probe.value=e.value.slice(0,caret);
-    e.after(probe);
-    const bottom=probe.scrollHeight+parseFloat(css.paddingTop)-e.scrollTop;
-    probe.remove();
-    return {selection:[e.selectionStart,e.selectionEnd,e.selectionDirection],focus:document.activeElement===e,
-     bottom,height:e.clientHeight,line:parseFloat(css.lineHeight),scroll:e.scrollTop};
-   });
-   const label=JSON.stringify({direction,size,state});
-   assert.deepEqual(state.selection,selection,label);
-   assert.ok(state.focus,label);
-   if(direction==='reading')assert.equal(state.scroll,0,label);
-   else assert.ok(state.bottom>=state.line*0.75&&state.bottom<=state.height+state.line/4,label);
-   assert.equal(await field.inputValue(),value);
+   const inspect=()=>assertDraftSelection(field,size,direction,selection,value);
+   await inspect();
+   const available=size.width===568&&size.height===320?154:size.width===390&&size.height===300?215:0;
+   if(available){
+    await resizeVisibleArea(page,available,0);
+    await inspect();
+    await resizeVisibleArea(page,available,42,'scroll');
+    await inspect();
+    await resizeVisibleArea(page,null,null);
+    await inspect();
+   }
   }
  }
 }
