@@ -114,9 +114,10 @@ test('entry controls keep their width and use the space below the close button o
    const {top,pinned}=dialogControlViewport(content,content,field);
    return [top,pinned];
   };
-  return [measure(280,44),measure(252,44),measure(280,260),measure(280,44,false)];
+  // The mask reaches left to 257 and down to 67. A 234px field plus both outlines just fits.
+  return [measure(280,44),measure(258,234),measure(257,44),measure(280,235),measure(280,44,false)];
  })()`);
- assert.deepEqual(Array.from(edges,row=>Array.from(row)),[[64,true],[11,false],[11,false],[11,false]]);
+ assert.deepEqual(Array.from(edges,row=>Array.from(row)),[[67,true],[67,true],[11,false],[11,false],[11,false]]);
 });
 
 test('advancement shows a clipped label with its visible field when the pair fits',()=>{

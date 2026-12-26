@@ -3309,7 +3309,7 @@ const initialPage=location.hash.slice(1);
 go(initialPage || (SkazPlay.mode()==='play' ? 'play' : 'hero'));
 
 function editProfile(){
-  modal(`<div data-fit-dialog-viewport><div class="overline">ПЕРСОНАЖ И КАМПАНИЯ</div><h2 id="profile-editor-title">Твоя история</h2><label for="profile-name">Имя персонажа</label><input id="profile-name" maxlength="80" value="${esc(state.profile.name)}"><label for="profile-tagline">Короткое описание</label><input id="profile-tagline" maxlength="160" value="${esc(state.profile.tagline)}"><label for="profile-campaign">Название кампании</label><input id="profile-campaign" maxlength="120" value="${esc(state.profile.campaign)}"><div class="dialog-actions"><button class="primary" id="save-profile">Сохранить</button></div></div>`,{revealFocusOnResize:true});
+  modal(`<div class="profile-editor" data-fit-dialog-viewport data-safe-entry><div class="overline">ПЕРСОНАЖ И КАМПАНИЯ</div><h2 id="profile-editor-title">Твоя история</h2><label for="profile-name">Имя персонажа</label><input id="profile-name" maxlength="80" value="${esc(state.profile.name)}"><label for="profile-tagline">Короткое описание</label><input id="profile-tagline" maxlength="160" value="${esc(state.profile.tagline)}"><label for="profile-campaign">Название кампании</label><input id="profile-campaign" maxlength="120" value="${esc(state.profile.campaign)}"><div class="dialog-actions"><button class="primary" id="save-profile">Сохранить</button></div></div>`,{revealFocusOnResize:true});
   $('#save-profile').onclick=()=>{
     const profile={name:$('#profile-name').value.trim(),tagline:$('#profile-tagline').value.trim(),campaign:$('#profile-campaign').value.trim()};
     if(!profile.name||!profile.campaign){toast('Укажи имя персонажа и название кампании');return}
@@ -3360,7 +3360,7 @@ function dialogControlRegion(content,field){
  return region&&region.scrollHeight>region.clientHeight&&getComputedStyle(region).overflowY==='auto'?region:content;
 }
 function isEntryControl(field){
- return field?.matches?.(':is(.hp-entry,#wallet-operations,.wallet-editor) :is(input,button)');
+ return field?.matches?.(':is(.hp-entry,#wallet-operations,.wallet-editor,.profile-editor) :is(input,button)');
 }
 function dialogControlViewport(content,region,field){
  const bounds=region.getBoundingClientRect();
@@ -3383,10 +3383,11 @@ function dialogControlViewport(content,region,field){
  // Keep the full field accessible without narrowing the keypad or moving the dialog.
  if(isEntryControl(field)){
   const close=dialog?.querySelector?.('.dialog-close')?.getBoundingClientRect();
-  // Allow 4 px on each side for the focus outline.
+  // The close button masks another 3px around its box (style.css).
+  const mask=3; // Keep 4px on each side for the focus outline.
   const box=field.getBoundingClientRect();
-  if(close&&box.right>close.left&&box.left<close.right&&bottom-close.bottom>=box.height+8){
-   top=Math.max(top,close.bottom);
+  if(close&&box.right>close.left-mask&&box.left<close.right+mask&&bottom-close.bottom-mask>=box.height+8){
+   top=Math.max(top,close.bottom+mask);
    pinned=true;
   }
  }
