@@ -26,6 +26,15 @@ async function check(width,height,theme,sheet){
    await frame(page);
    return row.evaluate(el=>{
     const a=el.getBoundingClientRect(),b=el.querySelector('[data-play-cast]').getBoundingClientRect();
+    for(const part of el.querySelectorAll('.play-cost > span, .play-command-label')){
+     const range=document.createRange();
+     range.selectNodeContents(part);
+     for(const r of range.getClientRects()){
+      if(r.left<b.left-1||r.right>b.right+1||r.top<b.top-1||r.bottom>b.bottom+1){
+       throw Error('Clipped at '+innerWidth+'px: '+part.innerText);
+      }
+     }
+    }
     return [a.width,a.height,b.x-a.x,b.y-a.y,b.width,b.height];
    });
   };
