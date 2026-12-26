@@ -3166,6 +3166,43 @@ test('play inventory uses one addressed unit, leaves effects manual and rejects 
  await assert.rejects(h.api.spendInventoryOne(item,key));await assert.rejects(h.api.spendInventoryOne({...item,entry:{item:{type:'armor'}}},h.api.snapshotKey()));assert.equal(calls.length,1);
 });
 
+test('quick spend retry offers one undo only for a matching, current confirmation',async()=>{
+ for(const scenario of ['retry','missed','later','different','session','permission']){
+  const writes=[];
+  const h=harness(memory(),memory(),async(url,options)=>{
+   if(url==='/api/workspace')return response(payload(0));
+   if(url==='/api/inventory')return response({...payload(1),entries:[]});
+   writes.push({url,body:JSON.parse(options.body)});
+   if(writes.length<=2)throw new TypeError('connection lost');
+   if(url==='/api/inventory/undo')return response(payload(2));
+   const confirmed=payload(scenario==='later'?2:1,scenario==='different'?'second':'first');
+   if(scenario==='session')confirmed.context.sessionId='next';
+   if(scenario==='permission')confirmed.permissions=permissionFixture('player',false);
+   return response({...confirmed,replayed:scenario!=='missed',affectedContext:payload(0).context});
+  });
+  await h.api.boot();
+  const potion={catalogId:'test:potion',quantity:2,entry:{item:{type:'potion'}}};
+  await assert.rejects(h.api.spendInventoryOne(potion,h.api.snapshotKey()));
+  await h.click('sync-retry');
+  assert.equal(h.undoActions.filter(Boolean).length,0);
+  await h.click('sync-retry');
+  assert.equal(writes.length,3);
+  assert.deepEqual(writes[1],writes[0]);
+  assert.deepEqual(writes[2],writes[0]);
+  assert.equal(JSON.parse(h.api.snapshotKey()).revision,scenario==='later'?2:1,scenario);
+  const actions=h.undoActions.filter(Boolean);
+  if(['later','different','session','permission'].includes(scenario)){
+   assert.equal(actions.length,0,scenario);
+   continue;
+  }
+  assert.equal(actions.length,1,scenario);
+  await actions[0]();
+  assert.equal(writes[3].url,'/api/inventory/undo');
+  assert.equal(writes[3].body.targetMutationId,writes[0].body.mutationId);
+  assert.equal(writes[3].body.expectedRevision,1);
+ }
+});
+
 test('quick potion undo addresses only the confirmed spend and expires on the next revision',async()=>{
  const writes=[];
  const h=harness(memory(),memory(),async(url,options)=>{
