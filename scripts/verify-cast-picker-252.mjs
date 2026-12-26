@@ -58,6 +58,17 @@ try{
 
   assert.ok(check.space>=check.needed-0.5,JSON.stringify(check));
   assert.ok(check.focused&&check.hit&&check.within,JSON.stringify({width,height,...check}));
+  const card=await control.evaluate(el=>{
+   const row=el.closest('.play-spell-action').getBoundingClientRect();
+   const crest=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+   const dock=document.querySelector('.bottomnav').getBoundingClientRect();
+   const top=crest.width&&crest.right>row.left?crest.bottom:0;
+   const bottom=dock.height?Math.min(innerHeight,dock.top):innerHeight;
+   return {top,bottom,start:row.top,end:row.bottom,height:row.height};
+  });
+  if(card.height+8<=card.bottom-card.top){
+   assert.ok(card.start>=card.top&&card.end<=card.bottom+1,JSON.stringify({width,height,card}));
+  }
   assert.equal(check.label,narrow?'Кр.3':'3');
   if(height===844||width===1000)await page.screenshot({path:join(dir,width+'.png')});
  }
@@ -98,6 +109,26 @@ try{
  await page.locator('#sync-status[data-state=ready]').waitFor();
  assert.deepEqual((await state()).slots,before.slots);
  console.log(mode||'normal','15 viewports, scroll, focus, third circle and undo passed');
+ // Leave the selected circle just outside the viewport. Only its top edge
+ // becomes visible above the dock when the browser toolbar collapses.
+ for(const width of [568,744]){
+  await page.setViewportSize({width,height:320});
+  await frame(page);
+  await chosen.focus();
+  await chosen.evaluate(el=>scrollBy(0,el.getBoundingClientRect().top-330));
+  await frame(page);
+  const position=await page.evaluate(()=>scrollY);
+  assert.ok(await chosen.evaluate(el=>el.getBoundingClientRect().top>=innerHeight));
+  for(const height of [420,421]){
+   await page.setViewportSize({width,height});
+   await frame(page);
+   assert.equal(await page.evaluate(()=>scrollY),position,'Partially exposed choice pulled the page at '+width);
+   assert.ok(await chosen.evaluate(el=>{
+    const rect=el.getBoundingClientRect(),dock=document.querySelector('.bottomnav').getBoundingClientRect();
+    return el===document.activeElement&&rect.top<dock.top&&rect.bottom>dock.top;
+   }));
+  }
+ }
  const undo=page.locator('#toast.show #undo');
  const hit=el=>{
   const r=el.getBoundingClientRect();

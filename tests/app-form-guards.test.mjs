@@ -1343,6 +1343,31 @@ test('legacy casting controls use the action column at both layout thresholds',(
  assert.deepEqual(JSON.parse(result),[[],['cast-compact'],['cast-compact'],['cast-compact','cast-short'],[]]);
 });
 
+test('rotating a focused circle keeps the spell name in view unless the reader scrolled away',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`(()=> {
+  page='play';
+  const moves=[];
+  window.innerHeight=844;
+  window.scrollBy=options=>moves.push(options.top);
+  getComputedStyle=()=>({position:'static'});
+  document.querySelector=()=>null;
+  const row={getBoundingClientRect:()=>({top:-12,bottom:112,height:124})};
+  for(const key of ['playCastSelect','playCastLevel']){
+   const choice={isConnected:true,dataset:{[key]:'spell'},getClientRects:()=>[{}],
+    closest:selector=>selector.includes('.play-spell-action')?row:null,
+    getBoundingClientRect:()=>({top:62,bottom:106,height:44})};
+   document.activeElement=choice;
+   for(const visible of [true,false]){
+    workspaceResizeFocus={cast:true,target:choice,route:routeVersion,context:SkazStorage.contextKey(),view:{visible}};
+    restoreWorkspaceResizeFocus();
+   }
+  }
+  return JSON.stringify(moves);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[-16,-16]);
+});
+
 test('a visible cast choice clears the bottom menu even if native centering stops behind it',()=>{
  const h=harness({hash:'#play'});
  const result=h.run(`(()=>{

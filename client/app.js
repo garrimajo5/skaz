@@ -2401,7 +2401,7 @@ function revealConsumablesFocus(target){
  if(target?.matches?.(consumablesFocusSelector))revealReadingFocus(target);
 }
 function readingFocusGroup(target){
- if(target.dataset?.playRead||target.dataset?.playCast)return target.closest?.('.play-spell-action, .play-item');
+ if(target.dataset?.playRead||target.dataset?.playCast||target.dataset?.playCastSelect||target.dataset?.playCastLevel)return target.closest?.('.play-spell-action, .play-item');
  if(target.matches?.('.play-actor-tools button'))return target.closest('.play-actor-tools');
  if(target.matches?.('[data-book-empty]'))return target.closest('.panel');
  if(target.id==='campaign-section-heading'||target.matches?.('#campaign-people-actions [data-campaign-action="create"]')){
@@ -3731,21 +3731,23 @@ function restoreWorkspaceResizeFocus(){
  }
  if(focus.cast){
   if(page!=='play')return;
+  // Preserve a deliberate scroll across both window and visualViewport resize.
+  // A newly exposed edge of the choice is not a request to centre it.
+  if(focus.view?.visible===false){
+   if(!target.getClientRects().length)workspaceResizeFocus=null;
+   else focus.view={width:window.innerWidth,height:window.innerHeight,visible:false};
+   return;
+  }
   let choice=target;
   if(!target.getClientRects().length){
-   // Do not move keyboard focus to an offscreen replacement after the reader scrolled away.
-   if(focus.view?.visible===false){workspaceResizeFocus=null;return;}
    const selector=target.hasAttribute('data-play-cast-select')
     ?'[data-play-cast-level][aria-pressed="true"]':'[data-play-cast-select]';
    choice=target.closest('.play-casting-controls')?.querySelector(selector);
    if(!choice||choice.disabled||!choice.getClientRects().length)return;
    choice.focus({preventScroll:true});
   }
-  if(focus.view?.visible!==false){
-   revealPlayDialogTrigger(choice);
-   revealAboveWorkspaceDock(choice);
-   revealBelowFixedCrest(choice);
-  }
+  revealPlayDialogTrigger(choice);
+  revealReadingFocus(choice);
   if(workspaceResizeFocus?.target===choice){
    workspaceResizeFocus.view=null;
    rememberPlayControlVisibility();
