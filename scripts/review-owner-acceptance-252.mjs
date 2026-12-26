@@ -195,7 +195,16 @@ async function screen(page, profile, route) {
  assert.equal(name,'Тестовый странник');
  const health=await page.locator('#workspace-health').getAttribute('aria-label');
  assert.match(health,/40 из 40/);
- if(route==='play'&&profile.width===820)info.tabletResources=await verifyTabletResources(page);
+ if(route==='play'&&profile.width===820){
+  info.tabletResources=await verifyTabletResources(page);
+  // A wider portrait viewport used to put the counters beside the slots too early.
+  for(const width of [819,899,912,1024,1180,1199,1200,1280]){
+   await page.setViewportSize({width,height:1440});
+   await verifyTabletResources(page);
+  }
+  await page.setViewportSize({width:profile.width,height:profile.height});
+  await frame(page);
+ }
  if(profile.capture.includes(route)){
   await page.screenshot({path:join(out,profile.width+'-'+route+'.png'),scale:'css'});
  }
@@ -787,6 +796,12 @@ async function verifyTabletResources(page){
  const info=await page.locator('#quick-resource-list').evaluate(list=>{
   const rail=list.getBoundingClientRect();
   const buttons=[...list.querySelectorAll('.resource-dots button')];
+  const controls=[document.querySelector('#rest'),document.querySelector('#quick-tools-toggle')];
+  if(innerWidth<1200&&!controls.every(control=>{
+   const b=control.getBoundingClientRect();
+   return b.width>=44&&b.height>=44&&b.bottom<=rail.top+1&&
+    control.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+  }))throw Error('Rest or tools obstructed above slots at '+innerWidth);
   const visible=buttons.every(button=>{
    const r=button.getBoundingClientRect();
    return r.width>=44&&r.height>=44&&r.left>=rail.left&&r.right<=rail.right&&
@@ -797,7 +812,7 @@ async function verifyTabletResources(page){
  // This fixture has three slot levels and four inspiration dice. Larger
  // rosters must retain horizontal scrolling instead of shrinking targets.
  assert.equal(info.targets,13,JSON.stringify(info));
- assert.ok(info.visible&&info.content<=info.available,JSON.stringify(info));
+ assert.ok(info.visible&&info.content<=info.available,JSON.stringify({viewport:page.viewportSize(),info}));
  return info;
 }
 
