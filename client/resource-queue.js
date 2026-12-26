@@ -70,6 +70,9 @@ const SkazResourceQueue = (() => {
    this.persist(next);
   }
   get length(){return this.data?.commands.length||0;}
+  get needsInventoryForReview(){
+   return Boolean(this.data?.commands.some(({resource})=>resource.kind==='charges'));
+  }
   // Compare snapshots, never reapply the browser queue on top of the server.
   reviewBalances(remote){
    if(!this.length||!sameContext(this.data.baseline.context,remote?.context))return [];
@@ -83,10 +86,18 @@ const SkazResourceQueue = (() => {
     const cost=resource.kind==='cast'?castCost(resource):resource;
     if(cost?.kind==='slot')touched.set('slot:'+cost.level,cost);
     if(cost?.kind==='counter')touched.set('counter:'+cost.counterId,cost);
+    if(cost?.kind==='charges')touched.set('charges:'+cost.catalogId+':'+cost.unit,cost);
    }
    if(!touched.size&&!concentration)return [];
    const local=this.snapshot;
    const rows=[...touched.values()].map(cost=>{
+    if(cost.kind==='charges'){
+     const item=local.inventory.find(i=>i.catalogId===cost.catalogId);
+     const entry=Array.isArray(remote.inventory)?remote.inventory.find(i=>i?.catalogId===cost.catalogId):null;
+     const server=SkazItemCharges.balance(entry,cost.unit)?.value;
+     return {kind:'charges',name:item.entry.name?.ru??null,unit:cost.unit,local:balance(local,cost).value,
+      server:Number.isSafeInteger(server)&&server>=0?server:null};
+    }
     const slot=cost.kind==='slot';
     const name=slot?null:local.characterSheet.counters.find(c=>c.id===cost.counterId).name;
     const available=slot?!remote.characterSheet&&remote.state?.slots:Array.isArray(remote.characterSheet?.counters);

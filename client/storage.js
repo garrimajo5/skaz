@@ -252,7 +252,8 @@ const SkazStorage = (() => {
     };
     return '<div class="queue-balances">'+rows.map(row=>{
       const focus=row.kind==='concentration';
-      const title=focus?'Концентрация':row.level===null?row.name||'Счётчик':'Ячейки '+row.level+'-го круга';
+      const title=focus?'Концентрация':row.kind==='charges'?(row.name||'Предмет')+' · заряды · экземпляр №'+(row.unit+1):
+        row.level===null?row.name||'Счётчик':'Ячейки '+row.level+'-го круга';
       return '<section'+(focus?' class="queue-focus"':'')+'><strong>'+esc(title)+'</strong>'+
         '<dl><div><dt>В браузере</dt><dd>'+value(row,row.local)+'</dd></div>'+
         '<div><dt>На сервере</dt><dd>'+value(row,row.server)+'</dd></div></dl></section>';
@@ -272,8 +273,10 @@ const SkazStorage = (() => {
     if(!resourceReviewAvailable())return;
     const serial=++reviewSerial,origin=reviewView(serial);
     const captured=JSON.stringify(resourceQueue.data);
+    const withItems=resourceQueue.needsInventoryForReview;
+    const url=withItems?'/api/workspace?include=inventory':'/api/workspace';
     let remote;
-    try{remote=await request('/api/workspace');}catch(error){
+    try{remote=await request(url);}catch(error){
       if(origin())throw error;
       return;
     }
@@ -303,10 +306,11 @@ const SkazStorage = (() => {
       accept.setAttribute('aria-busy','true');
       try{
         if(resourceSending||captured!==JSON.stringify(resourceQueue.data))throw new Error('Очередь изменилась. Открой сверку заново');
-        const fresh=await request('/api/workspace');
+        const fresh=await request(url);
         if(!reviewing())return;
         if(resourceSending||captured!==JSON.stringify(resourceQueue.data)||fresh.revision!==remote.revision||
-          JSON.stringify(fresh.context)!==JSON.stringify(remote.context)||JSON.stringify(fresh.state)!==JSON.stringify(remote.state)){
+          JSON.stringify(fresh.context)!==JSON.stringify(remote.context)||JSON.stringify(fresh.state)!==JSON.stringify(remote.state)||
+          (withItems&&JSON.stringify(fresh.inventory)!==JSON.stringify(remote.inventory))){
           throw new Error('Игра изменилась. Открой сверку заново');
         }
         validateReviewSnapshot(fresh);
