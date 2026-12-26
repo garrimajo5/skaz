@@ -125,12 +125,12 @@ async function checkSpellWords(theme){
      }
     }
     const cast=rect(el.querySelector('[data-play-cast]')),card=rect(el);
-    return {words,overflow:el.scrollWidth-el.clientWidth,height:card.height,x:cast.x-card.x,y:cast.y-card.y};
+    return {right:cast.left>=rect(el.querySelector('.play-spell-row')).right,words,overflow:el.scrollWidth-el.clientWidth,height:card.height,x:cast.x-card.x,y:cast.y-card.y};
    });
    const before=await measure();
    assert.ok(before.overflow<=1,JSON.stringify({width,before}));
    if(width>=430)assert.deepEqual(before.words,[1,1],JSON.stringify({width,before}));
-   if(width===1512)assert.ok(before.y<before.height/2);
+   if(width===1512)assert.ok(before.right&&before.y<before.height/2);
    const picker=row.locator('select');
    const level=await picker.inputValue()==='1'?'2':'1';
    if(await picker.isVisible())await picker.selectOption(level);
