@@ -66,7 +66,7 @@
             "x": 1100.58,
             "y": 419.3,
             "width": 340,
-            "height": 534.19
+            "height": 554.19
           },
           "economy": {
             "x": 1100.58,
@@ -731,7 +731,7 @@
           },
           "resources": {
             "x": 825.53,
-            "y": 390.3,
+            "y": 387.17,
             "width": 306.8,
             "height": 490.19
           },
@@ -739,7 +739,7 @@
             "x": 825.53,
             "y": 190.3,
             "width": 306.8,
-            "height": 186
+            "height": 182.88
           },
           "dock": null,
           "docWidth": 1163,
@@ -1340,7 +1340,7 @@
           },
           "actions": {
             "x": 21.31,
-            "y": 279.8,
+            "y": 300.8,
             "width": 760.38,
             "height": 1623
           },
@@ -1363,12 +1363,17 @@
             "height": 45
           },
           "resources": {
-            "x": 21.31,
-            "y": 213,
-            "width": 760.38,
+            "x": 55.98,
+            "y": 234,
+            "width": 725.7,
             "height": 61.8
           },
-          "economy": null,
+          "economy": {
+            "x": 21.31,
+            "y": 159,
+            "width": 664.38,
+            "height": 73
+          },
           "dock": {
             "x": 0,
             "y": 1116,
@@ -1378,8 +1383,8 @@
           "docWidth": 803,
           "layoutWidth": 820,
           "tabletResources": {
-            "available": 629,
-            "content": 629,
+            "available": 726,
+            "content": 726,
             "targets": 13,
             "visible": true
           },
@@ -1979,7 +1984,7 @@
           },
           "actions": {
             "x": 16,
-            "y": 342.89,
+            "y": 361.89,
             "width": 341,
             "height": 1708
           },
@@ -2003,11 +2008,16 @@
           },
           "resources": {
             "x": 16,
-            "y": 276.09,
+            "y": 295.09,
             "width": 341,
             "height": 61.8
           },
-          "economy": null,
+          "economy": {
+            "x": 16,
+            "y": 222.09,
+            "width": 283.86,
+            "height": 71
+          },
           "dock": {
             "x": 0,
             "y": 780,

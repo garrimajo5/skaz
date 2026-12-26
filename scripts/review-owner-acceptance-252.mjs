@@ -144,7 +144,9 @@ async function geometry(page) {
   return {sidebar:rect('.sidebar'),heading:rect('.play-heading'),strip:rect('.play-actor-strip'),
     actor:rect('.play-hero-name'),health:rect('#workspace-health'),actions:rect('.play-actions'),
     armor:rect('.play-armor-summary'),effects:rect('.play-effects'),wallet:rect('#workspace-wallet'),
-    resources:rect('.play-resources'),economy:rect('.play-turn-card'),
+    // Compact grid wrappers use display:contents. Measure their visible rows.
+    resources:rect('.play-resources')??rect('#quick-resource-list'),
+    economy:rect('.play-turn-card')??rect('.play-turn-counts'),
     dock:rect('.bottomnav'),docWidth:document.documentElement.scrollWidth,
     layoutWidth:document.documentElement.clientWidth};
  });
@@ -176,6 +178,11 @@ async function screen(page, profile, route) {
  const info=await geometry(page);
  assert.ok(info.docWidth<=info.layoutWidth+1,JSON.stringify({profile,route,info}));
  assert.ok(info.strip && info.health && info.actor && info.armor && info.effects && info.wallet,JSON.stringify({route,info}));
+ if(route==='play'){
+  for(const key of ['resources','economy']){
+   assert.ok(info[key]?.width>0&&info[key].height>0,JSON.stringify({profile,key,info}));
+  }
+ }
  await selectedTab(page,route);
  if(profile.width===1512){
   const button=await page.locator('.sidebar nav button[aria-current=page]').boundingBox();
