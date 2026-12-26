@@ -77,18 +77,19 @@ const SkazResourceQueue = (() => {
   reviewBalances(remote){
    if(!this.length||!sameContext(this.data.baseline.context,remote?.context))return [];
    const touched=new Map();
-   let concentration=false;
+   let concentration=false,health=false;
    for(const {resource} of this.data.commands){
     if(resource.kind==='cast'){
      concentration ||= resource.operation==='restore'?resource.receipt.changesFocus:
       SkazCasting.touches(resource.command,{kind:'concentration'});
     }
+    health ||= resource.kind==='health'||resource.kind==='hp';
     const cost=resource.kind==='cast'?castCost(resource):resource;
     if(cost?.kind==='slot')touched.set('slot:'+cost.level,cost);
     if(cost?.kind==='counter')touched.set('counter:'+cost.counterId,cost);
     if(cost?.kind==='charges')touched.set('charges:'+cost.catalogId+':'+cost.unit,cost);
    }
-   if(!touched.size&&!concentration)return [];
+   if(!touched.size&&!concentration&&!health)return [];
    const local=this.snapshot;
    const rows=[...touched.values()].map(cost=>{
     if(cost.kind==='charges'){
@@ -105,6 +106,16 @@ const SkazResourceQueue = (() => {
     return {level:slot?cost.level:null,name,local:balance(local,cost).value,
      server:Number.isSafeInteger(server)&&server>=0?server:null};
    });
+   if(health){
+    const vitals=({state})=>{
+     if(!Number.isSafeInteger(state?.hp)||!Number.isSafeInteger(state.maxHp))return null;
+     const temporary=state.tempHp===undefined?0:state.tempHp;
+     return {hp:state.hp,max:state.maxHp,temporary:Number.isSafeInteger(temporary)&&temporary>=0?temporary:null,
+      death:state.hp===0?SkazHealth.deathState(state.hp,state.deathSaves):null};
+    };
+    rows.unshift({kind:'health',local:vitals(local),server:vitals(remote)});
+    concentration ||= Boolean(local.state.concentration||remote.state?.concentration);
+   }
    if(concentration){
     const focus=({state})=>{
      if(state?.concentration!==null&&typeof state?.concentration!=='string')return null;

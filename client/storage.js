@@ -240,21 +240,32 @@ const SkazStorage = (() => {
     adoptPermissions(payload);
   }
   const resourceReviewAvailable=()=>Boolean(resourceQueue?.length)&&!resourceSending&&!pending;
-  function queueBalanceSummary(remote){
-    if(!resourceContextMatches())return '';
-    const rows=resourceQueue.reviewBalances(remote);
+  function queueBalanceSummary(rows){
     if(!rows.length)return '';
     const value=(row,current)=>{
       if(current===null)return 'Нет данных';
+      if(row.kind==='health'){
+        const {hp,max,temporary,death}=current;
+        let text=hp+'/'+max+'<small>Временные · '+(temporary??'Нет данных')+'</small>';
+        if(death){
+          text+='<small>'+esc(SkazPlayPresentation.healthStatusLabel(death.status))+'</small>';
+          if(death.status==='dying')text+='<small>Успехи · '+death.successes+' / Провалы · '+death.failures+'</small>';
+        }
+        return text;
+      }
       if(row.kind!=='concentration')return esc(String(current));
       const checks=current.checks===null?'Нет данных':current.checks;
       return esc(current.name??'Нет концентрации')+'<small>Ожидающих проверок · '+checks+'</small>';
     };
     return '<div class="queue-balances">'+rows.map(row=>{
-      const focus=row.kind==='concentration';
-      const title=focus?'Концентрация':row.kind==='charges'?(row.name||'Предмет')+' · заряды · экземпляр №'+(row.unit+1):
-        row.level===null?row.name||'Счётчик':'Ячейки '+row.level+'-го круга';
-      return '<section'+(focus?' class="queue-focus"':'')+'><strong>'+esc(title)+'</strong>'+
+      let title,style='';
+      switch(row.kind){
+        case 'health':title='Хиты';style=' class="queue-health"';break;
+        case 'concentration':title='Концентрация';style=' class="queue-focus"';break;
+        case 'charges':title=(row.name||'Предмет')+' · заряды · экземпляр №'+(row.unit+1);break;
+        default:title=row.level===null?row.name||'Счётчик':'Ячейки '+row.level+'-го круга';
+      }
+      return '<section'+style+'><strong>'+esc(title)+'</strong>'+
         '<dl><div><dt>В браузере</dt><dd>'+value(row,row.local)+'</dd></div>'+
         '<div><dt>На сервере</dt><dd>'+value(row,row.server)+'</dd></div></dl></section>';
     }).join('')+'</div>';
@@ -285,7 +296,10 @@ const SkazStorage = (() => {
     validateReviewSnapshot(remote);
     const focusContext=contextKey(),restoreMenuFocus=document.activeElement?.id==='resource-review';
     const unit={one:'действие',few:'действия',many:'действий'}[new Intl.PluralRules('ru').select(resourceQueue.length)];
-    modal(`<h2 id="resource-queue-review-title">Сверить очередь</h2><p>В очереди браузера ${resourceQueue.length} ${unit}. На сервере: ${esc(remote.state.profile.name)}, хиты ${remote.state.hp}/${remote.state.maxHp}. Версия ${remote.revision}.</p>${queueBalanceSummary(remote)}<p>Часть действий уже могла сохраниться. Скачай очередь и сверь с историей. Автоматического объединения нет.</p><p>«Принять сервер» оставит очередь в архиве браузера без отправки.</p><div class="dialog-actions"><button id="resource-review-download">Скачать очередь</button><button id="resource-review-accept">Принять сервер и архивировать очередь</button></div>`,{revealFocusOnResize:'when-visible'});
+    const rows=resourceContextMatches()?resourceQueue.reviewBalances(remote):[];
+    const balances=queueBalanceSummary(rows);
+    const hp=rows.some(row=>row.kind==='health')?'':', хиты '+remote.state.hp+'/'+remote.state.maxHp;
+    modal(`<h2 id="resource-queue-review-title">Сверить очередь</h2><p>В очереди браузера ${resourceQueue.length} ${unit}. На сервере: ${esc(remote.state.profile.name)}${esc(hp)}. Версия ${remote.revision}.</p>${balances}<p>Часть действий уже могла сохраниться. Скачай очередь и сверь с историей. Автоматического объединения нет.</p><p>«Принять сервер» оставит очередь в архиве браузера без отправки.</p><div class="dialog-actions"><button id="resource-review-download">Скачать очередь</button><button id="resource-review-accept">Принять сервер и архивировать очередь</button></div>`,{revealFocusOnResize:'when-visible'});
     $('#resource-review-download').onclick=()=>download(JSON.parse(captured),'skaz-resource-queue.json');
     const accept=$('#resource-review-accept');
     if(restoreMenuFocus){
