@@ -54,7 +54,15 @@ async function verify(browser,theme,large){
     assert.ok(info.overflow<=1&&info.lines<=1.05&&info.hit&&info.gap>=0&&info.touch>=44,label);
     if(width>=521)assert.equal(info.compact,false,label);
     if(mode==='start')start.set(width,info.bounds);
-    if(mode==='next')assert.deepEqual(info.bounds,start.get(width),label);
+    if(mode==='next'){
+     assert.deepEqual(info.bounds,start.get(width),label);
+     assert.ok(await page.locator('#play-next-round .heading-action-label').evaluate(el=>{
+      const rect=el.getBoundingClientRect(),box=el.closest('button').getBoundingClientRect();
+      return el.innerText==='Раунд'&&rect.width>0&&rect.height>0&&rect.left>=box.left&&rect.right<=box.right&&
+       rect.top>=box.top&&rect.bottom<=box.bottom;
+     }),label+' missing round caption');
+    }
+    if(mode==='back'&&width<=440)assert.equal(info.bounds[0],start.get(width)[0],label+' heading moved');
     if(large&&theme==='polar'&&((mode==='next'&&width===320)||(mode==='back'&&width===390))){
      await page.screenshot({path:resolve(out,mode+'-'+width+'.png')});
     }
@@ -88,6 +96,27 @@ async function verify(browser,theme,large){
      return range.getBoundingClientRect().width+parseFloat(getComputedStyle(el).fontSize)<=el.clientWidth;
     });
     assert.ok(fits,'Named session at '+width);
+   }
+   const session=await page.context().newCDPSession(page);
+   cutouts: for(const width of [320,390]){
+    await page.setViewportSize({width,height:800});
+    for(const left of [0,44]){
+     try{
+      await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right:44-left,top:0,bottom:0}});
+     }catch(error){
+      if(!/Emulation\.setSafeAreaInsetsOverride.*(?:wasn't found|Method not found)/i.test(error.message))throw error;
+      console.log(theme,browser.version(),'SKIP cutouts only: missing Emulation.setSafeAreaInsetsOverride');
+      break cutouts;
+     }
+     await settle(page);
+     const compact=await page.locator('.play-session [data-session-index]').evaluate(el=>{
+      const slot=el.parentElement;
+      return {text:getComputedStyle(el,'::before').content,wrap:getComputedStyle(el).whiteSpace,
+       overflow:slot.scrollWidth-slot.clientWidth,height:slot.offsetHeight,button:document.getElementById('play-next-round').offsetHeight};
+     });
+     assert.ok(compact.text.includes('108')&&compact.wrap==='pre'&&compact.overflow<=1&&compact.height<=compact.button,
+      JSON.stringify({width,left,compact}));
+    }
    }
   }
   console.log(theme,large?'large':'normal',sizes.length*3);

@@ -1452,17 +1452,42 @@ body[data-theme="polar"] .play-effects {
   .play-heading :is(.play-battle-controls button, .workspace-return-action):focus-visible { outline-offset: 1px; }
 }
 @media (max-width: 440px) {
-  .play-round-title .heading-action-label { display: none; }
-  .play-round-copy { display: flex; align-items: center; gap: 3px; }
+  /* If the crest and a cutout leave too little room for №108, keep
+     the digits together under the sign within the two-line action row. */
+  @container session (max-width: 4.6ch) {
+    .play-session [data-session-index] { display: block; line-height: 1; white-space: pre; }
+    .play-session [data-session-index]::before { content: "№\a" attr(data-session-index); }
+  }
+  /* Reserve the same two lines in every tab when minimum text exceeds
+     the 44px target. The two rows have a 1px gap and 8px of button chrome. */
+  .play-heading::after {
+    content: "";
+    grid-area: action;
+    pointer-events: none;
+    font-size: var(--ui-small);
+    line-height: 1;
+    block-size: calc(3.2ch + 9px);
+    block-size: calc(2lh + 9px);
+  }
+  .play-round-copy {
+    display: grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    justify-items: center;
+    gap: 1px 2px;
+    line-height: 1;
+  }
+  .play-round-title { display: contents; }
+  .play-round-title [data-ui-icon] { display: flex; grid-row: 1 / 3; inline-size: 14px; }
+  .play-battle-controls .play-round-title svg { inline-size: 14px; block-size: 14px; }
   .play-battle-controls { grid-template-columns: var(--touch, 44px) minmax(var(--touch, 44px), max-content); }
   #play-battle-toggle, #play-next-round { inline-size: auto; min-inline-size: var(--touch, 44px); padding-inline: 5px; }
 }
 @media (max-width: 389px) {
   .play-heading { column-gap: 6px; padding-inline-end: max(8px, calc(env(safe-area-inset-right, 0px) + 3px)); }
-  .play-heading .heading-action-label { display: none; }
+  #play-next-round { padding-inline: 2px; }
+  .play-heading :is(#play-battle-toggle, .workspace-return-action) .heading-action-label { display: none; }
   .play-heading .heading-action-icon { display: inline-flex; }
-  .play-round-copy { gap: 2px; line-height: 1; }
-  .play-battle-controls .play-round-title svg { width: 12px; height: 12px; }
   .workspace-return-action { inline-size: var(--touch, 44px); padding-inline: 0; }
 }
 
