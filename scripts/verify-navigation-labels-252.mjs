@@ -933,11 +933,13 @@ try{
     const page=await browser.newPage({hasTouch:true});
     try{
      if(verifyEdges){
-      await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),size===24?'coal':size===16?'atlas':'polar');
+      const theme=size===24?'coal':size===16?'atlas':'polar';
+      await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
       const routes={'--profile':'hero','--class-edit':'hero','--quest':'quests','--event':'journal','--items':'inventory','--mark':'library','--sheet':'hero','--stats':'hero'};
       await page.goto(origin+'/#'+(routes[mode]||'play'));
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.evaluate(()=>document.fonts.ready);
+      if(mode==='--note-route')assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
       await verifyEdges(page,await page.context().newCDPSession(page),size);
      }else await verifyInsets(page,size);
      assert.equal(await revision(),before);
