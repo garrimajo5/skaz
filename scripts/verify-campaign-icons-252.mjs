@@ -10,7 +10,7 @@ const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const profiles=[[1512,982],[1180,820],[820,1180],[744,1133],[390,844],[320,568],[568,320]];
 const sections=[
- ['people','Персонажи','people'],['journal','Дневник','journal'],
+ ['people','Персонажи','people'],['journal','Дневник','volumes'],
  ['actions','История действий','history'],['overview','Обзор','campaign']
 ];
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
@@ -64,6 +64,14 @@ try{
        }),1,label+' split label');
        assert.equal(await button.locator('svg use').getAttribute('href'),'#skaz-icon-'+id,label);
        assert.equal(await button.locator('[data-ui-icon]').getAttribute('aria-hidden'),'true',label);
+       if(key==='journal'){
+        const currentJournal=page.locator('nav [data-page=journal]:visible svg use');
+        assert.equal(await currentJournal.getAttribute('href'),'#skaz-icon-journal',label);
+        assert.ok(await button.locator('svg').evaluate(svg=>{
+         const art=svg.getBBox();
+         return art.width>=16&&art.height>=14&&art.x>=1&&art.y>=1&&art.x+art.width<=23&&art.y+art.height<=23;
+        }),label+' volumes not drawn inside viewBox');
+       }
        const bounds=await button.evaluate(el=>{
         const svg=el.querySelector('svg').getBoundingClientRect(),box=el.getBoundingClientRect();
         const text=document.createRange();

@@ -1,5 +1,9 @@
 # Текущие экраны для приёмки #252
 
+**Дневник кампании и журнал сессии, 26.12.** Два тома с закладкой ведут к списку сессий из обзора и из меню кампании. Одна книга в основной навигации открывает текущий журнал. [Телефон до](navigation-icons-252/diary-390-before.png) и [после](navigation-icons-252/diary-390-after.png) · [1512 до](navigation-icons-252/diary-1512-before.png) и [после](navigation-icons-252/diary-1512-after.png).
+
+Edge, `node scripts/verify-campaign-icons-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR`. Системные полосы прокрутки, три темы, включая принудительные цвета на «Атласе», два размера текста, семь размеров окна. 168 переключений разделов и 84 перехода по значкам обзора. Ревизия игры не изменилась.
+
 **Порядок вкладок при повороте, 26.12.** В [288:3](https://www.figma.com/design/hskYV8FnfqELPW99dVMHXw/Skaz?node-id=288-3) «Задания» идут перед «Журналом». В нижнем меню было наоборот. Теперь порядок общих кнопок и обход Tab совпадают с боковым меню. При отдельной кнопке «Карта» она идёт сразу после вещей.
 
 Edge, [820 до](navigation-icons-252/order-820-before.png) и [после](navigation-icons-252/order-820-after.png), [390 до](navigation-icons-252/order-390-before.png) и [после](navigation-icons-252/order-390-after.png). В трёх темах с обычным шрифтом и минимумом 24 px проверены 450 выборов, 528 смен размеров с фокусом и 216 проверок фокуса в «Персонажах». Команда `node scripts/verify-navigation-labels-252.mjs PLAYWRIGHT_PACKAGE`. Вариант `--note-route` проверяет обратный обход до «Магии».

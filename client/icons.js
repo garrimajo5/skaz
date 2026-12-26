@@ -12,6 +12,7 @@ const SkazIcons=(()=>{
  "play": "<path d=\"m12 3 9 6v6l-9 6-9-6V9zM3 9l9 6 9-6M12 15v6M12 3v6\"/>",
  "magic": '<path d="m3 18 8-8 3 3-8 8zM8 13l3 3M17 2q.7 4.3 5 5-4.3.7-5 5-.7-4.3-5-5 4.3-.7 5-5ZM5 3v5M2.5 5.5h5M18 16v5m-2.5-2.5h5"/>',
  "bag": '<path d="M9 5a3 3 0 0 1 6 0M4 11a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM8 21v-7h8v7M9 9h6"/>',
+ "volumes": '<path d="M22 3H9a4 4 0 0 0 0 8h13q-2-4 0-8ZM14 19h5q-2-4 0-8H6a4 4 0 0 0 0 8h3M11 7h10M9 15h8M9 15v7l2.5-1.7L14 22v-7"/>',
  "journal": '<path d="M7 3h12v18H7a3 3 0 0 1 0-6h12M7 3a3 3 0 0 0-3 3v12M10 3v8l2.5-2 2.5 2V3"/>',
  "flag": '<path d="M5 22V3h15l-3 6 3 6H5M12 6v3m0 3h.01"/>',
  "map": '<path d="M9 4 3 6v15l6-2 6 2 6-2v-7M9 4v15m6-4v6M20 6c0 3-4 7-4 7s-4-4-4-7a4 4 0 1 1 8 0Z"/><circle cx="16" cy="6" r=".65" fill="currentColor"/>',

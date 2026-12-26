@@ -470,7 +470,7 @@ test('the campaign overview finds the latest narrative and archive on older brow
   ({html:overview(data),journal:state.journal.map(row=>row.title).join(','),sessions:data.sessions.map(row=>row.id).join(',')});
  `,sandbox);
  assert.match(output.html,/data-target="people"[^>]*><span aria-hidden="true" data-ui-icon="people"><\/span>Персонажи<\/button>/);
- assert.match(output.html,/data-target="journal"[^>]*><span aria-hidden="true" data-ui-icon="journal"><\/span>Дневник<\/button>/);
+ assert.match(output.html,/data-target="journal"[^>]*><span aria-hidden="true" data-ui-icon="volumes"><\/span>Дневник<\/button>/);
  assert.match(output.html,/<p>Последнее событие<\/p>/);
  assert.match(output.html,/<p>later<\/p>/);
  assert.doesNotMatch(output.html,/Старая зацепка|<p>(early|current)<\/p>/);
