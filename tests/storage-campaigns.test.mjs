@@ -2785,6 +2785,52 @@ test('a permission denial after a conflict invalidates the previously mounted sn
  assert.equal(h.api.canResource(),false);
  assert.notEqual(h.api.snapshotKey(),key);
 });
+test('late queue reads cannot replace an editor or archive a dismissed review',async()=>{
+ for(const phase of ['open','accept'])for(const exit of ['other dialog','closed','reopened','late failure']){
+  if(exit==='closed'&&phase==='open')continue;
+  const local=memory(),pending=Promise.withResolvers();
+  let hold=false,reads=0;
+  const h=harness(local,memory(),async(url,options)=>{
+   if(options.method)throw new Error('offline');
+   if(hold){reads++;return pending.promise;}
+   return response({...payload(0),permissions:permissionFixture('player')});
+  },undefined,undefined,true);
+  await h.api.boot();
+  h.api.resourceDelta({kind:'hp'},-2,h.api.snapshotKey());await tick();
+  const key=[...local.values.keys()].find(k=>k.startsWith('skaz-resource-v1:'));
+  const saved=local.getItem(key),hp=h.state().hp;
+  if(phase==='accept')await h.click('resource-review');
+  hold=true;
+  const accept=h.get('#resource-review-accept');
+  const read=phase==='open'?h.click('resource-review'):accept.onclick();
+  await tick();
+  assert.equal(reads,1);
+  if(phase==='accept'){
+   assert.equal(accept.getAttribute('aria-busy'),'true');
+   await accept.onclick();
+   assert.equal(reads,1);
+  }
+  hold=false;
+  if(exit==='closed'&&phase==='accept')h.get('dialog').open=false;
+  else if(exit==='reopened')await h.click('resource-review');
+  else h.api.settings();
+  const current=h.dialog(),messages=h.messages.length;
+  if(exit==='late failure')pending.reject(new Error('offline'));
+  else pending.resolve(response({...payload(0),permissions:permissionFixture('owner')}));
+  await read;
+  assert.equal(h.api.access().role,'player');
+  assert.equal(h.dialog(),current);
+  assert.equal(h.messages.length,messages);
+  assert.equal(h.state().hp,hp);
+  assert.equal(local.getItem(key),saved);
+  assert.equal([...local.values.keys()].some(k=>k.startsWith(key+':archive:')),false);
+  if(exit==='reopened'){
+   await h.get('#resource-review-accept').onclick();
+   assert.equal(h.api.editable(),true);
+   assert.equal([...local.values.keys()].filter(k=>k.startsWith(key+':archive:')).length,1);
+  }
+ }
+});
 test('explicit queue reconciliation archives exact commands, checks intervening edits and exposes archived copies',async()=>{
  const local=memory(),session=memory();let current=payload(0),offline=false;
  const h=harness(local,session,async(url,options)=>{if(options.method){if(offline)throw new Error('offline');throw new Error('unexpected write');}return response(current);},undefined,undefined,true);
