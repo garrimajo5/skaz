@@ -240,13 +240,24 @@ const SkazStorage = (() => {
     adoptPermissions(payload);
   }
   const resourceReviewAvailable=()=>Boolean(resourceQueue?.length)&&!resourceSending&&!pending;
+  function queueBalanceSummary(remote){
+    if(!resourceContextMatches())return '';
+    const rows=resourceQueue.reviewBalances(remote);
+    if(!rows.length)return '';
+    return '<div class="queue-balances">'+rows.map(({level,name,local,server})=>
+      '<section><strong>'+esc(level===null?name||'Счётчик':'Ячейки '+level+'-го круга')+'</strong>'+
+      '<dl><div><dt>В браузере</dt><dd>'+esc(String(local))+'</dd></div>'+
+      '<div><dt>На сервере</dt><dd>'+(server??'Нет данных')+'</dd></div></dl></section>'
+    ).join('')+'</div>';
+  }
   async function reviewResourceQueue(){
     if(!resourceReviewAvailable())return;
     const captured=JSON.stringify(resourceQueue.data),remote=await request('/api/workspace');
     if(resourceSending||captured!==JSON.stringify(resourceQueue.data))throw new Error('Очередь изменилась. Открой сверку заново');
     validateReviewSnapshot(remote);
     const focusContext=contextKey(),restoreMenuFocus=document.activeElement?.id==='resource-review';
-    modal(`<h2 id="resource-queue-review-title">Сверить очередь</h2><p>${resourceQueue.length} действий остаются в браузере. На сервере: ${esc(remote.state.profile.name)}, хиты ${remote.state.hp}/${remote.state.maxHp}. Версия ${remote.revision}.</p><p>При конфликте часть действий уже могла сохраниться. Автоматического объединения нет. Скачай очередь и сравни историю перед ручной корректировкой.</p><p>«Принять сервер» уберёт эти действия из отправки и сохранит их отдельным архивом в этом браузере. На сервер ничего не записывается.</p><div class="dialog-actions"><button id="resource-review-download">Скачать очередь</button><button id="resource-review-accept">Принять сервер и архивировать очередь</button></div>`);
+    const unit={one:'действие',few:'действия',many:'действий'}[new Intl.PluralRules('ru').select(resourceQueue.length)];
+    modal(`<h2 id="resource-queue-review-title">Сверить очередь</h2><p>В очереди браузера ${resourceQueue.length} ${unit}. На сервере: ${esc(remote.state.profile.name)}, хиты ${remote.state.hp}/${remote.state.maxHp}. Версия ${remote.revision}.</p>${queueBalanceSummary(remote)}<p>При конфликте часть действий уже могла сохраниться. Автоматического объединения нет. Скачай очередь и сравни историю перед ручной корректировкой.</p><p>«Принять сервер» уберёт эти действия из отправки и сохранит их отдельным архивом в этом браузере. На сервер ничего не записывается.</p><div class="dialog-actions"><button id="resource-review-download">Скачать очередь</button><button id="resource-review-accept">Принять сервер и архивировать очередь</button></div>`);
     $('#resource-review-download').onclick=()=>download(JSON.parse(captured),'skaz-resource-queue.json');
     const accept=$('#resource-review-accept');
     if(restoreMenuFocus){

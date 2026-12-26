@@ -2798,6 +2798,29 @@ test('explicit queue reconciliation archives exact commands, checks intervening 
  h.api.settings();h.get('#saved-drafts').onclick();assert.match(h.dialog(),/Архив очереди/);
 });
 
+test('queue review shows projected slots only for this character and does not send anything',async()=>{
+ for(const amount of [1,2,5]){
+  let current=payload(0),writes=0;
+  const h=harness(memory(),memory(),async(url,options)=>{
+   if(options.method==='POST'){writes++;return {ok:false,status:409,json:async()=>({error:'Конфликт'})};}
+   return response(current);
+  },undefined,undefined,true);
+  await h.api.boot();
+  for(let i=0;i<amount;i++)h.api.resourceDelta({kind:'slot',level:1},i%2?1:-1,h.api.snapshotKey());
+  await tick();
+  const prior=writes;
+  current={...payload(1),state:{...seed,slots:{...seed.slots,1:0}}};
+  await h.click('resource-review');
+  assert.match(h.dialog(),/Ячейки 1-го круга/);
+  assert.match(h.dialog(),/На сервере<\/dt><dd>0<\/dd>/);
+  assert.ok(h.dialog().includes('В очереди браузера '+({1:'1 действие',2:'2 действия',5:'5 действий'})[amount]+'.'));
+  current=payload(2,'other');
+  await h.click('resource-review');
+  assert.doesNotMatch(h.dialog(),/queue-balances/);
+  assert.equal(writes,prior);
+ }
+});
+
 test('queue reconciliation retains the catalog only in the same game context', async () => {
   for (const otherGame of [false, true]) {
     let current = payload(0);
