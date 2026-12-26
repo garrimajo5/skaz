@@ -246,7 +246,7 @@ function revealTextareaLine(field,before){
 const campaignFieldLayouts=new WeakMap();
 function rememberCampaignField(event){
  const field=event.target;
- if(field!==document.activeElement||!field.matches('.campaign-form textarea'))return;
+ if(field!==document.activeElement||!field.matches('.campaign-form textarea,#play-manual-cast-reason'))return;
  const previous=campaignFieldLayouts.get(field);
  const layout=textareaLayout(field);
  // Chrome can issue a layout scroll before the viewport notification.

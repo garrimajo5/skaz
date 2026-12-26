@@ -11,6 +11,20 @@ const read=async()=>await (await fetch(origin+'/api/workspace')).json();
 const frame=p=>p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
 const change=origin+'/api/resources/change';
+async function checkDraftEdge(field,size,position){
+ const state=await field.evaluate(e=>{
+  const css=getComputedStyle(e);
+  const leading=(parseFloat(css.lineHeight)-parseFloat(css.fontSize))/2;
+  return {start:e.selectionStart,end:e.selectionEnd,top:e.scrollTop,max:e.scrollHeight-e.clientHeight,
+   first:parseFloat(css.paddingTop)+leading,last:parseFloat(css.paddingBottom)+leading,
+   focused:document.activeElement===e};
+ });
+ assert.ok(state.focused&&state.start===position&&state.end===position,JSON.stringify({size,state,position}));
+ assert.ok(state.max>0,'Expected multiline overflow at '+JSON.stringify(size));
+ // Chromium can scroll away the padding and part of the leading to reveal the caret.
+ const visible=position===0?state.top<=state.first+1:state.max-state.top<=state.last+1;
+ assert.ok(visible,JSON.stringify({size,state,position}));
+}
 async function check(width,height,theme,sheet){
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(6500);
@@ -55,13 +69,14 @@ async function check(width,height,theme,sheet){
   },{times:1});
   await activate(cast);
   const reason=page.locator('#play-manual-cast-reason');
-  const draft='Разрешение мастера на ритуал. '.repeat(12);
+  const draft='Разрешение мастера на ритуал. '.repeat(12)+'\nИтог.';
   await reason.fill(draft);
   await page.keyboard.press('ArrowLeft');
   const offset=draft.length-1;
   for(const size of [{width:height,height:width},{width:390,height:300},{width,height}]){
    await page.setViewportSize(size);
    await frame(page);
+   await checkDraftEdge(reason,size,offset);
    const agreement=page.locator('#play-manual-cast-agreed');
    const submit=page.locator('#play-manual-cast-form [type=submit]');
    for(const [key,target] of [['Tab',agreement],['Tab',submit],['Shift+Tab',agreement],['Shift+Tab',reason]]){
@@ -80,6 +95,13 @@ async function check(width,height,theme,sheet){
      inside:b.top>=r.top&&b.bottom<=r.bottom};
    });
    assert.deepEqual(result,{start:offset,end:offset,focused:true,hit:true,inside:true},JSON.stringify(size));
+   await checkDraftEdge(reason,size,offset);
+   for(const [key,position] of [['Control+Home',0],['Control+End',draft.length],['ArrowLeft',offset]]){
+    await page.keyboard.press(key);
+    await frame(page);
+    await checkDraftEdge(reason,size,position);
+   }
+   assert.equal(await reason.inputValue(),draft);
   }
   await reason.fill('Разрешение для проверки');
   await page.locator('#play-manual-cast-agreed').check();
