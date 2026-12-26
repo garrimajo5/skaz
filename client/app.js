@@ -2595,7 +2595,13 @@ function positionWorkspaceNotice(campaign=false){
  const preferred=emptyInventory?withLabels:controls;
  const offset=(gap,obstacles=preferred,limit=bottom)=>SkazUI.noticeClearance(message.getBoundingClientRect(),{left,right,top,bottom:limit},obstacles,gap);
  // On crowded screens keep the existing priority for controls over labels.
- let shift=offset(undefined,withLabels);
+ // The passive receipt follows the same header as the Undo action. Prefer
+ // leaving the title visible, without taking space from interactive controls.
+ const shortUndo=(page==='play'||page==='spells')&&message.querySelector('.undo-short')?.offsetWidth;
+ const title=shortUndo&&$('.play-heading h1')?.getBoundingClientRect();
+ const withTitle=title?.width?[...withLabels,title]:withLabels;
+ let shift=offset(undefined,withTitle);
+ if(shift===undefined&&withTitle!==withLabels)shift=offset(0,withTitle)??offset(undefined,withLabels);
  if(shift===undefined&&passiveInventory)shift=offset(0,withLabels)??offset();
  // On empty results, try the space below the list before reducing Undo to its button.
  if(shift===undefined&&emptyInventory)shift=offset(undefined,preferred,bounds.bottom);
@@ -2853,7 +2859,7 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
  notification.dataset.position=(workspaceTop||resourceProblem||inDialog&&dialogTop||undo&&!error&&!persistent&&!inDialog)?'top':'default';
  const undoMarkup='<button id="undo" title="Отменить" aria-label="Отменить"><span class="toast-undo-label">Отменить</span><span class="toast-undo-icon" data-ui-icon="undo" aria-hidden="true"></span></button>';
  const detail=esc(text)+(resourceMutationId?' · <span class="resource-receipt" data-alternate="сохранено"><span data-resource-status>в очереди</span></span>':'');
- const body=slotBalance?`<span class="slot-notice-detail">${detail}</span><span class="slot-notice-balance" aria-hidden="true"><span data-ui-icon="pending"></span>${esc(slotBalance)}</span>`:queuedUndo?`<span class="undo-detail">${detail}</span><span class="undo-short" aria-hidden="true">Отмена в очереди</span>`:detail;
+ const body=slotBalance?`<span class="slot-notice-detail">${detail}</span><span class="slot-notice-balance" aria-hidden="true"><span data-ui-icon="pending"></span>${esc(slotBalance)}</span>`:queuedUndo?`<span class="undo-detail">${detail}</span><span class="undo-short" aria-hidden="true"><span data-ui-icon="pending"></span>Отмена</span>`:detail;
  notification.innerHTML=`<span${queuedUndo?' class="undo-status"':''}${persistent||dialogTop?' tabindex="0"':''}>${body}</span>${undo?undoMarkup:''}`;
  notification.classList.add('show');
  positionDialogNotice();
