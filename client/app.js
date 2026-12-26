@@ -2799,6 +2799,8 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
  const castOrigin=undo&&castUndoOrigin(castUndoId,dialog);
  const spentOrigin=undo&&spentItemId&&page==='play'&&!dialog.open&&
   (document.activeElement?.dataset?.playSpend===spentItemId||
+   // A confirmed retry replaces its menu button and restores focus to the trigger.
+   (document.activeElement?.id==='session-menu-trigger'&&$('#session-menu')?.open)||
    document.activeElement?.matches?.('#play-consumables-title, #play-prepare-inventory'));
  const quickOrigin=castOrigin||spentOrigin||chargeControl;
  const trigger=castOrigin||document.activeElement,openedRoute=routeVersion,openedContext=SkazStorage.contextKey();

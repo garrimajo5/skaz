@@ -640,7 +640,36 @@ const SkazStorage = (() => {
 
   const canResumeImport=()=>retryBlocker()==='file' && permissions?.import!==false;
 
+  // UI intent belongs to this tab. Never put it in an API request or a saved draft.
+  const quickSpends=new WeakMap();
   async function sendPending() {
+    const command=pending;
+    const origin=quickSpends.get(command);
+    const payload=await submitPending();
+    if(origin!==undefined&&origin===contextKey()&&command.characterId===activeContext?.characterId&&
+       payload.revision===command.expectedRevision+1&&can('character')&&
+       (!payload.affectedContext||sameWorkspaceContext(payload.affectedContext))){
+      quickSpends.delete(command);
+      offerSpendUndo(command);
+    }
+    return payload;
+  }
+
+  function offerSpendUndo(command){
+    const key=snapshotKey();
+    const undo=async()=>{
+      if(key!==snapshotKey()||command.characterId!==activeContext?.characterId){
+        toast('Игра изменилась. Проверь инвентарь перед отменой.',undefined,{error:true});
+        return;
+      }
+      try{
+        await campaignCommand('inventory-undo',{characterId:command.characterId,targetMutationId:command.mutationId});
+      }catch(error){toast(error.message,undefined,{error:true,persistent:true});}
+    };
+    toast('Списан 1 предмет',undo,{spentItemId:command.catalogId});
+  }
+
+  async function submitPending() {
     const blocker=retryBlocker();
     if(blocker==='file'){
       message='Открой «Кампания → Перенос кампании» и выбери тот же файл, чтобы повторить запрос.';
@@ -1154,23 +1183,11 @@ const SkazStorage = (() => {
     const limit=largePackage?8*1024*1024+4096:512*1024;
     if(new Blob([JSON.stringify(command)]).size>limit)throw new Error(largePackage?'Пакет больше 8 МиБ. Для переноса используй резервную копию SQLite.':'Команда больше 512 КиБ. Для переноса используй резервную копию SQLite.');
     pending = { ...command, operation, ...(formDraftKey ? { formDraftKey } : {}) };
+    if(quickSpend&&operation==='inventory-remove')quickSpends.set(pending,contextKey());
     rememberDraft();
     if(closeDialog)closeModal();
     const payload = await sendPending();
-    if(quickSpend&&operation==='inventory-remove'){
-      const key=snapshotKey();
-      const undo=async()=>{
-        if(key!==snapshotKey()||data.characterId!==activeContext?.characterId){
-          toast('Игра изменилась. Проверь инвентарь перед отменой.',undefined,{error:true});
-          return;
-        }
-        try{
-          await campaignCommand('inventory-undo',{characterId:data.characterId,targetMutationId:command.mutationId});
-        }catch(error){toast(error.message,undefined,{error:true,persistent:true});}
-      };
-      toast('Списан 1 предмет',undo,{spentItemId:data.catalogId});
-      return payload;
-    }
+    if(quickSpend)return payload;
     if(operation==='spell-set'){
       toast(spellSavedMessage,undefined,{bookSaved:true});
       return payload;
