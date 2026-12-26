@@ -204,8 +204,9 @@ async function verifySessionInsets(page,session,size){
  const opener=dialog.locator('#new-session');
  await opener.press('Enter');
  const name=dialog.locator('#session-name'),date=dialog.locator('#session-date');
- await date.fill('2026-12-26');await name.fill('За перевалом');await settle(page);
- await verifyEntryInsets(page,session,size,name,dialog.locator('.dialog-close'),dialog.locator('#new-session-form button[type=submit]'),'За перевалом');
+ const sessionTitle='За перевалом у старой башни '.repeat(4).trim();
+ await date.fill('2026-12-26');await name.fill(sessionTitle);await settle(page);
+ await verifyEntryInsets(page,session,size,name,dialog.locator('.dialog-close'),dialog.locator('#new-session-form button[type=submit]'),sessionTitle,{longText:true});
  assert.equal(await date.inputValue(),'2026-12-26');
  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
  assert.ok(await menu.evaluate(el=>document.activeElement===el));
@@ -217,20 +218,23 @@ async function verifyQuestInsets(page,session,size){
  const description=dialog.locator('#quest-description'),step=dialog.locator('#quest-step-0');
  const save=dialog.locator('#quest-form button[type=submit]');
  await trigger.press('Enter');
- await title.fill('Письмо смотрителя');
+ const questTitle='Письмо смотрителя восточной башни '.repeat(4).trim();
+ await title.fill(questTitle);await settle(page);
+ await verifyEntryInsets(page,session,size,title,close,save,questTitle,{longText:true});
  const text='Отыскать башню\nУточнить дорогу';
  await description.fill(text);await settle(page);
  await verifyEntryInsets(page,session,size,description,close,save,text);
  await dialog.locator('#add-quest-step').press('Enter');
- await step.fill('Перейти мост');await settle(page);
- await verifyEntryInsets(page,session,size,step,close,save,'Перейти мост');
+ const stepTitle='Перейти мост до наступления темноты '.repeat(5).trim();
+ await step.fill(stepTitle);await settle(page);
+ await verifyEntryInsets(page,session,size,step,close,save,stepTitle,{longText:true});
  await dialog.locator('#quest-done-0').check();
  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
  assert.ok(await trigger.evaluate(el=>document.activeElement===el));
  await trigger.press('Enter');
- assert.equal(await title.inputValue(),'Письмо смотрителя');
+ assert.equal(await title.inputValue(),questTitle);
  assert.equal(await description.inputValue(),text);
- assert.equal(await step.inputValue(),'Перейти мост');
+ assert.equal(await step.inputValue(),stepTitle);
  assert.ok(await dialog.locator('#quest-done-0').isChecked());
  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
 }
@@ -427,7 +431,7 @@ async function checkEntry(size,control,bounds,focused=true){
   Object.entries(bounds).every(([edge,n])=>state[edge]>=n-1),JSON.stringify({size,state,bounds}));
 }
 
-async function verifyEntryInsets(page,session,size,field,close,apply,value='6'){
+async function verifyEntryInsets(page,session,size,field,close,apply,value='6',{longText=false}={}){
  for(const [width,height,k] of [[320,568,260],[390,844,320],[568,320,154],[844,390,168],[744,1133,570],[1133,744,330],[820,1180,580],[1180,820,374]]){
   await page.setViewportSize({width,height});await settle(page);
   for(const [left,right,top,bottom] of [[0,0,0,0],[44,0,0,20],[0,44,0,20],[0,0,32,28]]){
@@ -442,13 +446,21 @@ async function verifyEntryInsets(page,session,size,field,close,apply,value='6'){
     const bounds={left,right,top:Math.max(offset,top),bottom:height-offset-k};
     await checkEntry(size,field,bounds);await checkEntry(size,close,bounds,false);
     assert.equal(await field.inputValue(),value);
-    if(!await field.evaluate(el=>el.scrollWidth<=el.clientWidth+1)){
+    const overflow=await field.evaluate(el=>el.scrollWidth>el.clientWidth+1);
+    if(width===320&&longText)assert.ok(overflow,'Long fixture must exercise horizontal scrolling');
+    if(overflow){
      // Long single-line names scroll inside the input, never in the dialog.
-     assert.ok(await field.evaluate(el=>el.matches('#session-name, #quest-steps input[type=text], #quest-steps input:not([type])')),JSON.stringify({width,height,size,insets,offset,value}));
+     assert.ok(longText,JSON.stringify({width,height,size,insets,offset,value}));
      for(const [key,position] of [['Home',0],['End',value.length]]){
       await field.press(key);await settle(page);
-      const caret=await field.evaluate(el=>[el.selectionStart,el.selectionEnd,el.closest('dialog').scrollLeft]);
-      assert.deepEqual(caret,[position,position,0]);
+      const caret=await field.evaluate(el=>({
+       selection:[el.selectionStart,el.selectionEnd],
+       left:el.scrollLeft,max:el.scrollWidth-el.clientWidth,
+       outer:[el.closest('#dialog-content').scrollLeft,el.closest('dialog').scrollLeft]
+      }));
+      assert.deepEqual(caret.selection,[position,position]);
+      assert.deepEqual(caret.outer,[0,0]);
+      assert.ok(Math.abs(caret.left-(key==='Home'?0:caret.max))<=1,JSON.stringify({key,caret,width,height,size}));
       await checkEntry(size,field,bounds);
      }
     }
@@ -721,7 +733,7 @@ async function verify(page,size){
   const keys=initial.map(row=>row.key);
   for(const key of common)assert.ok(keys.includes(key),width+' '+key);
   if(width===1512)assert.ok(keys.includes('people'));
-  assert.ok(initial.every(row=>row.icon));
+  for(const row of initial)assert.ok(row.icon&&row.drawn,JSON.stringify({width,height,row}));
   assert.equal(new Set(initial.map(row=>row.icon)).size,keys.length);
   for(let i=1;i<=keys.length;i++){
    const j=i%keys.length;
@@ -738,7 +750,7 @@ async function verify(page,size){
    assert.ok(rows[j].visible,width+'×'+height+' '+JSON.stringify(rows[j]));
    rows.forEach((row,k)=>{
     const context=width+'×'+height+' '+keys[j]+' '+JSON.stringify(row);
-    assert.ok(row.named&&row.inside&&row.centered,context);
+    assert.ok(row.drawn&&row.named&&row.inside&&row.centered,context);
     assert.equal(row.icon,initial[k].icon);
     assert.ok(row.rect.every((v,n)=>Math.abs(v-initial[k].rect[n])<1),context);
    });

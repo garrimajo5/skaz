@@ -2,6 +2,13 @@ export function measure(buttons){
  return buttons.map(el=>{
   const nav=el.closest('nav'),area=nav.getBoundingClientRect();
   const b=el.getBoundingClientRect(),svg=el.querySelector('svg'),icon=svg.getBoundingClientRect();
+  // A valid href alone does not guarantee that the sprite actually resolved.
+  const art=svg.getBBox(),view=svg.viewBox.baseVal,paint=getComputedStyle(svg);
+  const pad=parseFloat(paint.strokeWidth)/2;
+  const drawn=art.width>0&&art.height>0&&icon.width>0&&icon.height>0
+   &&paint.visibility==='visible'&&Number(paint.opacity)>0&&paint.stroke!=='none'
+   &&art.x>=view.x+pad&&art.y>=view.y+pad
+   &&art.x+art.width<=view.x+view.width-pad&&art.y+art.height<=view.y+view.height-pad;
   const text=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),range=document.createRange(),lines=[];
   while(text.nextNode()){
    range.selectNodeContents(text.currentNode);
@@ -11,7 +18,7 @@ export function measure(buttons){
   const style=getComputedStyle(el);
   const clearance=style.outlineStyle==='none'?0:parseFloat(style.outlineWidth)+parseFloat(style.outlineOffset);
   return {
-   key:el.dataset.page??'people',icon:svg.querySelector('use')?.getAttribute('href'),
+   drawn,key:el.dataset.page??'people',icon:svg.querySelector('use')?.getAttribute('href'),
    labelLeft:Math.min(...lines.map(r=>r.left)),labelRight:Math.max(...lines.map(r=>r.right)),
    named:lines.length>0,selected:el.getAttribute('aria-current')==='page',
    focused:el===document.activeElement&&el.matches(':focus-visible')&&style.outlineStyle!=='none',
