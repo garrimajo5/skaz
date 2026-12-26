@@ -86,6 +86,27 @@ test('explicit conflict archive preserves exact commands and refuses overwrite o
   q.enqueue({kind:'hp'},-1,randomUUID());assert.throws(()=>q.archiveAndReset(s.read(),'one:archive:1'));assert.equal(q.length,1);
  }finally{s.close();}
 });
+test('charge review groups by item and copy, preserving unknown and zero through reload',()=>{
+ const store=memory(),q=new Queue(store,'individual');
+ const item=(catalogId,name,chargeCounts)=>({catalogId,quantity:chargeCounts.length,chargeCounts,
+  entry:{name:{ru:name},item:{charges:{max:3}}}});
+ const original={schemaVersion:1,context:{campaignId:'c',characterId:'p',sessionId:'s'},revision:7,state:{},
+  inventory:[item('wand','Палочка',[2,3]),item('rod','Жезл',[1])]};
+ q.resetBaseline(original);
+ assert.equal(q.needsInventoryForReview,false);
+ const use=(catalogId,unit)=>q.enqueue({kind:'charges',catalogId,unit},-1,randomUUID());
+ use('wand',1);use('wand',1);use('rod',0);use('wand',0);
+ const restored=new Queue(store,'individual');
+ assert.equal(restored.needsInventoryForReview,true);
+ const remote={...original,inventory:[item('wand','Палочка',[null,0])]};
+ assert.deepEqual(plain(restored.reviewBalances(remote)),[
+  {kind:'charges',name:'Палочка',unit:1,local:1,server:0},
+  {kind:'charges',name:'Жезл',unit:0,local:0,server:null},
+  {kind:'charges',name:'Палочка',unit:0,local:1,server:null}
+ ]);
+ assert.equal(restored.length,4);
+ assert.equal(restored.reviewBalances({...remote,context:{...remote.context,sessionId:'other'}}).length,0);
+});
 test('offline charges preserve individual copies, unknown values, bounds and replay',()=>{
  const s=openStore(':memory:'),m=memory();try{
   const entry=JSON.parse(readFileSync(new URL('../catalog/srd51-wands.json',import.meta.url),'utf8')).entries[0];
