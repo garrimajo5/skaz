@@ -86,6 +86,17 @@ test('explicit conflict archive preserves exact commands and refuses overwrite o
   q.enqueue({kind:'hp'},-1,randomUUID());assert.throws(()=>q.archiveAndReset(s.read(),'one:archive:1'));assert.equal(q.length,1);
  }finally{s.close();}
 });
+test('legacy HP damage to zero keeps review available without inventing death saves',()=>{
+ const store=memory(),q=new Queue(store,'old-hp');
+ const base={schemaVersion:1,context:{campaignId:'c',characterId:'p',sessionId:'s'},revision:7,
+  state:{hp:3,maxHp:12,deathSaves:{successes:0,failures:0,status:'alive'}}};
+ q.resetBaseline(base);
+ q.enqueue({kind:'hp'},-3,randomUUID());
+ const restored=new Queue(store,'old-hp'),before=plain(restored.data);
+ assert.deepEqual(plain(restored.reviewBalances(base)[0].local),{hp:0,max:12,temporary:0,death:null});
+ assert.deepEqual(plain(restored.data),before);
+ assert.equal(restored.length,1);
+});
 test('health review distinguishes temporary protection, death saves and an unknown server count',()=>{
  const q=new Queue(memory(),'health-review');
  const base={schemaVersion:1,context:{campaignId:'c',characterId:'p',sessionId:'s'},revision:7,

@@ -247,6 +247,7 @@ const SkazStorage = (() => {
       if(row.kind==='health'){
         const {hp,max,temporary,death}=current;
         let text=hp+'/'+max+'<small>Временные · '+(temporary??'Нет данных')+'</small>';
+        if(hp===0&&!death)text+='<small>Спасброски от смерти · нет данных</small>';
         if(death){
           text+='<small>'+esc(SkazPlayPresentation.healthStatusLabel(death.status))+'</small>';
           if(death.status==='dying')text+='<small>Успехи · '+death.successes+' / Провалы · '+death.failures+'</small>';

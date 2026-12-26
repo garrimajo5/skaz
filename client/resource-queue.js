@@ -110,8 +110,13 @@ const SkazResourceQueue = (() => {
     const vitals=({state})=>{
      if(!Number.isSafeInteger(state?.hp)||!Number.isSafeInteger(state.maxHp))return null;
      const temporary=state.tempHp===undefined?0:state.tempHp;
-     return {hp:state.hp,max:state.maxHp,temporary:Number.isSafeInteger(temporary)&&temporary>=0?temporary:null,
-      death:state.hp===0?SkazHealth.deathState(state.hp,state.deathSaves):null};
+     // Legacy hp commands changed HP alone. An old "alive" record cannot
+     // describe a zero-HP projection. Keep the queue available for review.
+     let death=null;
+     if(state.hp===0&&state.deathSaves!==undefined){
+      try{death=SkazHealth.deathState(state.hp,state.deathSaves);}catch{death=null;}
+     }
+     return {hp:state.hp,max:state.maxHp,temporary:Number.isSafeInteger(temporary)&&temporary>=0?temporary:null,death};
     };
     rows.unshift({kind:'health',local:vitals(local),server:vitals(remote)});
     concentration ||= Boolean(local.state.concentration||remote.state?.concentration);

@@ -2844,6 +2844,21 @@ test('explicit queue reconciliation archives exact commands, checks intervening 
  h.api.settings();h.get('#saved-drafts').onclick();assert.match(h.dialog(),/Архив очереди/);
 });
 
+test('legacy damage to zero still offers queue download and explicit acceptance',async()=>{
+ const current={...payload(0),state:{...seed,hp:3,deathSaves:{successes:0,failures:0,status:'alive'}}};
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(options.method)throw new Error('offline');
+  return response(current);
+ },undefined,undefined,true);
+ await h.api.boot();
+ h.api.resourceDelta({kind:'hp'},-3,h.api.snapshotKey());await tick();
+ await h.click('resource-review');
+ assert.match(h.dialog(),/Спасброски от смерти · нет данных/);
+ assert.match(h.dialog(),/id="resource-review-download"/);
+ await h.get('#resource-review-accept').onclick();
+ assert.equal(h.state().hp,3);
+ assert.equal(h.api.editable(),true);
+});
 test('queue review shows projected slots only for this character and does not send anything',async()=>{
  for(const amount of [1,2,5]){
   let current=payload(0),writes=0;
