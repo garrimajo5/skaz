@@ -96,6 +96,24 @@ const SkazPlayPresentation = (() => {
     </div>`;
   }
 
+  /**
+   * @param {number} level
+   * @param {boolean} fromSheet
+   * @param {boolean} hasPicker
+   * @param {boolean} agreed
+   */
+  function manualCastCopy(level,fromSheet,hasPicker,agreed){
+    const shortage=fromSheet?'нет доступного счётчика':'нет ячеек '+level+'+';
+    const compact=hasPicker?'0 ячеек':shortage;
+    const approval='Согласовано с мастером';
+    const label='Записать вручную';
+    const cost=agreed?approval:shortage;
+    const visible=agreed?approval:compact;
+    const alternate=agreed?compact:approval;
+    const price='<small class="play-cost" data-alternate="'+escape(alternate)+'"><span>'+escape(visible)+'</span></small>';
+    return {label,cost,html:price+'<span class="play-command-label">'+(hasPicker?'Вручную':label)+'</span>'};
+  }
+
   /** Formats the label, cost and warning already chosen by the action controller.
    * @param {string} label
    * @param {string} [cost]
@@ -428,5 +446,5 @@ const SkazPlayPresentation = (() => {
     return name+'\n−1 · '+level+'\u00a0круг';
   }
 
-  return {castCost, counterPrice, commandCopy, coinGold, coinCount, walletAmount, resourceRecovery, healthStatusLabel, identityCopy, sessionDetails, prepare, refreshActor, reserveActorHeight, resources, historyButton, screen, refreshBattleControls, actorName, turnLabels, note};
+  return {castCost, manualCastCopy, counterPrice, commandCopy, coinGold, coinCount, walletAmount, resourceRecovery, healthStatusLabel, identityCopy, sessionDetails, prepare, refreshActor, reserveActorHeight, resources, historyButton, screen, refreshBattleControls, actorName, turnLabels, note};
 })();

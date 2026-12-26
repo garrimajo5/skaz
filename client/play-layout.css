@@ -313,6 +313,13 @@ body[data-theme="polar"] .play-effects {
   line-height: var(--play-command-line-height, 1.35);
 }
 .play-layout .play-cost { color: inherit; font-size: var(--ui-small); font-weight: 600; }
+/* A recorded agreement must not move this action or the next row. */
+.play-layout .play-action-command > .play-cost[data-alternate] {
+  display: grid;
+  align-items: center;
+}
+.play-cost[data-alternate] > span, .play-cost[data-alternate]::after { grid-area: 1 / 1; }
+.play-cost[data-alternate]::after { content: attr(data-alternate); visibility: hidden; }
 .play-action-command:not(:disabled) .play-command-label { color: var(--accent); }
 .play-layout .play-cast-warning { color: var(--warn); }
 .play-layout .play-cast:has(.play-cast-warning) {

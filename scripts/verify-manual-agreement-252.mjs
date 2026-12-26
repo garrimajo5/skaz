@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+import {createQuickAccessFixture} from './quick-access-fixture.mjs';
+
+const [pkg,mode]=process.argv.slice(2);
+if(!pkg||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-manual-agreement-252.mjs PLAYWRIGHT_PACKAGE [--large-type]');
+const {chromium}=createRequire(resolve(pkg))('playwright');
+const origin='http://127.0.0.1:4337';
+const read=async()=>await (await fetch(origin+'/api/workspace')).json();
+const frame=p=>p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
+const change=origin+'/api/resources/change';
+async function check(width,height,theme,sheet){
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+ page.setDefaultTimeout(6500);
+ const activate=b=>sheet?b.press('Enter'):b.tap();
+ try{
+  await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+  await page.goto(origin+'/#play');
+  const ready=()=>page.locator('#sync-status[data-state=ready]').waitFor();
+  await ready();
+  const cast=page.locator('[data-play-cast$=":protection-from-evil-and-good"]');
+  const row=page.locator('.play-spell-action').filter({has:cast});
+  const rect=async()=>{
+   await frame(page);
+   return row.evaluate(el=>{
+    const a=el.getBoundingClientRect(),b=el.querySelector('[data-play-cast]').getBoundingClientRect();
+    return [a.width,a.height,b.x-a.x,b.y-a.y,b.width,b.height];
+   });
+  };
+  await cast.waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  const initial=await rect();
+  const before=await read();
+  const cost=cast.locator('.play-cost');
+  const original=await cost.innerText();
+  assert.equal(original,sheet?'нет доступного счётчика':'0 ячеек');
+  const ids=[];
+  page.on('request',r=>{if(r.url()===change)ids.push(r.postDataJSON().mutationId)});
+  await page.route(change,async route=>{
+   const res=await route.fetch();
+   assert.equal(res.status(),200);
+   await res.dispose();
+   await route.abort('failed');
+  },{times:1});
+  await activate(cast);
+  await page.locator('#play-manual-cast-reason').fill('Разрешение для проверки');
+  await page.locator('#play-manual-cast-agreed').check();
+  await activate(page.locator('#play-manual-cast-form [type=submit]'));
+  await page.locator('#sync-status[data-state=problem]').waitFor();
+  assert.deepEqual(await rect(),initial,'lost reply');
+  await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+  await ready();
+  assert.ok(ids[0]&&ids.length===2&&ids[0]===ids[1]);
+  assert.equal(await cost.innerText(),'Согласовано с мастером');
+  assert.deepEqual(await rect(),initial,'recorded');
+  const after=await read();
+  assert.equal(after.revision,before.revision+1);
+  assert.deepEqual(after.state.slots,before.state.slots);
+  assert.equal(after.state.concentration,before.state.concentration);
+  const saved=page.waitForResponse(r=>r.url()===change);
+  await activate(page.locator('#toast.show #undo'));
+  assert.equal((await saved).status(),200);
+  await ready();
+  assert.equal((await read()).revision,before.revision+2);
+  assert.equal(await cost.innerText(),original);
+  assert.deepEqual(await rect(),initial,'undo');
+  console.log(width,height,theme,sheet?'sheet':'slots','OK');
+ }finally{await page.close()}
+}
+try{
+ for(const sheet of [true,false]){
+  const fixture=createQuickAccessFixture({wizardBook:sheet,emptySlots:!sheet,extraSpells:['protection-from-evil-and-good']});
+  try{
+   await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+   for(const [w,h,theme] of [[320,568,'polar'],[430,844,'atlas'],[568,320,'atlas'],[744,1133,'coal'],[1180,820,'polar'],[1512,982,'polar']]){
+    await check(w,h,theme,sheet);
+   }
+  }finally{if(fixture.server.listening)await fixture.stop()}
+ }
+}finally{await browser.close()}
