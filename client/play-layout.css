@@ -1140,14 +1140,25 @@ body[data-theme="polar"] .play-effects {
     margin-block-end: 2px;
     color: var(--play-action-tone, var(--muted));
   }
-  #play-quick-item-charges:not(:empty) { display: grid; gap: 7px; }
-  .play-charge-heading { display: flex; gap: 8px; align-items: baseline; justify-content: space-between; }
-  .play-charge-heading > div { min-width: 0; }
-  .play-charge-heading small { color: var(--muted); }
-  .play-charge-heading > div small { display: block; }
-  .play-charge-heading .tracker-name { color: var(--text); font-size: 12px; }
-  .quick-state .play-charge-balance { flex: none; color: var(--workspace-vital-text, var(--text)); font: 23px/1.15 'PT Serif', Georgia, serif; }
-  .quick-state .play-charge-balance small { font-size: 13px; }
+  /* Keep the item name and the scale stationary when an unknown count becomes zero. */
+  #play-quick-item-charges:not(:empty) {
+    display: grid;
+    grid-template-rows: auto 5px;
+    gap: 7px;
+  }
+  .play-charge-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 8px;
+    align-items: baseline;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
+  }
+  .play-charge-heading > div { display: contents; }
+  .play-charge-heading .tracker-name { grid-column: 1 / -1; color: var(--text); font-size: 12px; }
+  .play-charge-heading small, .quick-state .play-charge-balance { color: var(--muted); font-size: 12px; }
+  .play-charge-balance { font-weight: 700; }
+  .play-charge-balance small { font: inherit; }
   .play-charge-marks { display: flex; gap: 5px; }
   .play-charge-marks > span { flex: 1; block-size: 5px; border-radius: 3px; background: var(--workspace-charge-empty, var(--line)); }
   .play-charge-marks > span.filled { background: var(--workspace-charge-filled, var(--accent)); }
@@ -1996,7 +2007,8 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   .play-screen #quick-resource-list[data-show-exhausted="false"] [data-resource-exhausted]:not(:focus-within):not([data-resource-pending]):not([data-resource-undo-focus]):not([data-resource-press-focus]) { display: none; }
   .play-screen #quick-state .quick-resources { overflow: visible; padding: 0; }
   .play-screen #quick-state .resource-controls { display: grid; inline-size: 100%; gap: 6px; }
-  .play-screen #quick-state .quick-resources .resource-group {
+  .play-screen #quick-state .quick-resources .resource-group,
+  .play-screen #quick-state #play-quick-item-charges:not(:empty) {
     padding: 8px 10px;
     border: 1px solid var(--line);
     border-radius: var(--radius-s);

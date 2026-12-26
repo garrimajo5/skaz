@@ -11,12 +11,40 @@ const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>
 const narrow={width:320,height:568};
 mkdirSync(dir,{recursive:true});
 
+async function checkPanel(page,tag,amount,geometry){
+ const panel=page.locator('#play-quick-item-charges');
+ for(const [width,height] of [[1320,900],[1512,982]]){
+  await page.setViewportSize({width,height});
+  await panel.waitFor();await panel.scrollIntoViewIfNeeded();await frame(page);
+  assert.equal(await panel.locator('.play-charge-balance').textContent(),amount===null?'Не указаны':amount+' / 3');
+  assert.equal(await panel.locator('.play-charge-marks > span').count(),amount===null?0:3);
+  assert.equal(await panel.locator('.play-charge-marks > .filled').count(),amount??0);
+  const metrics=await panel.evaluate(el=>{
+   const name=el.querySelector('.tracker-name').getBoundingClientRect();
+   const balance=el.querySelector('.play-charge-balance');
+   const ref=document.querySelector('#quick-resource-list .tracker-balance');
+   const box=el.getBoundingClientRect(),value=balance.getBoundingClientRect();
+   return {font:getComputedStyle(balance).fontSize,ref:getComputedStyle(ref).fontSize,
+    clear:name.bottom<=value.top&&value.right<=box.right&&el.scrollWidth<=el.clientWidth+1,
+    size:[box.height,name.height,name.top-box.top,value.bottom-box.top]};
+  });
+  const context=JSON.stringify({tag,width,amount,metrics});
+  assert.equal(metrics.font,metrics.ref,context);
+  assert.ok(metrics.clear,context);
+  if(amount===null)geometry.set(width,metrics.size);
+  else assert.deepEqual(metrics.size,geometry.get(width),context);
+  if(width===1512)await panel.screenshot({path:join(dir,tag+'-'+(amount??'unknown')+'-panel.png')});
+ }
+}
+
 async function check(page,tag){
+ const geometry=new Map();
  const edit=page.locator('[data-play-charges]').first();
  const item=page.locator('.play-item').filter({has:page.locator('[data-play-charges]')});
  const balance=item.locator('.play-balance-short');
  await edit.waitFor();
  for(const [amount,next] of [[null,0],[0,2],[2,null]]){
+  await checkPanel(page,tag,amount,geometry);
   await page.setViewportSize(narrow);
   await frame(page);
   await balance.waitFor();
@@ -49,22 +77,20 @@ async function check(page,tag){
   await edit.waitFor();
   await page.reload();
   await edit.waitFor();
-  await page.setViewportSize({width:1512,height:982});
-  await page.locator('.play-charge-balance').waitFor();
-  assert.equal(await page.locator('.play-charge-balance').textContent(),next+' / 3');
  }
  console.log(tag,'unknown, zero, two, rotation and reload passed');
 }
 
-for(const large of [false,true]){
+for(const large of [false,true])for(const theme of ['polar','coal','atlas']){
  const fixture=createQuickAccessFixture({chargedItem:true});
  const browser=await chromium.launch({channel:'msedge',args:large?['--blink-settings=minimumFontSize=24']:[]});
  try{
   await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
   const page=await browser.newPage({hasTouch:true,viewport:narrow});
+  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
   page.setDefaultTimeout(6000);
   await page.goto('http://127.0.0.1:4337/#play');
-  await check(page,large?'large':'normal');
+  await check(page,theme+'-'+(large?'large':'normal'));
  }finally{
   await browser.close();
   if(fixture.server.listening)await fixture.stop();
