@@ -113,6 +113,19 @@ async function check(browser,width,height,theme,mode){
   await target.press('Enter');
   await submit.waitFor();
   assert.ok((await p.locator('#dialog .cast-warning').innerText()).includes(before.state.concentration));
+  assert.equal(await submit.getAttribute('aria-describedby'),'cast-replacement cast-checks cast-slot-price');
+  await submit.focus();
+  await submit.scrollIntoViewIfNeeded();
+  await frame(p);
+  assert.ok(await p.locator('#play-cast-form').evaluate(f=>{
+   const dialog=f.closest('dialog')||document.getElementById('dialog');
+   const bounds=dialog.getBoundingClientRect();
+   return ['#cast-replacement','#cast-slot-price','button[type=submit]'].every(selector=>{
+    const el=f.querySelector(selector);
+    const r=el.getBoundingClientRect();
+    return r.top>=Math.max(0,bounds.top)-1&&r.bottom<=Math.min(innerHeight,bounds.bottom)+1&&el.scrollWidth<=el.clientWidth+1;
+   });
+  }),'old spell and cost visible at confirmation');
   const ids=[];
   p.on('request',r=>{if(r.url()===change)ids.push(r.postDataJSON().mutationId)});
   // Deliver the command to the server, then drop only its successful response.
@@ -258,7 +271,7 @@ try{
   for(const mode of ['cantrip','manual'])await check(browser,w,h,theme,mode);
   console.log(w,h,theme,'cantrip and manual OK');
  }
- for(const [w,h] of [[390,844],[820,1180],[1180,820],[320,568]]){
+ for(const [w,h] of [[390,844],[820,1180],[1180,820],[320,568],[568,320]]){
   for(const theme of ['polar','coal','atlas']){
    for(const mode of ['retry','reload','queued','denied'])await check(browser,w,h,theme,mode);
    console.log(w,h,theme,'OK');

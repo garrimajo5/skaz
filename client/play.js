@@ -724,8 +724,9 @@ const SkazPlay = (()=>{
   if(!(manual&&spell.level>0)&&!changingFocus){try{SkazStorage.castSpell(item.catalogId,directCost,captured);}catch(error){toast(error.message);}return;}
   const openedRoute=typeof routeVersion==='number'?routeVersion:null;
   let counterId=counters[0]?.id,circle=manual?spell.level:selectedLevel(item),submitted=false;
-  const warning=changingFocus?'<p class="cast-warning">Сменит концентрацию «'+escape(state.concentration)+'» и завершит её ожидающие проверки.</p>':'';
+  const warning=changingFocus?'<p class="cast-warning" id="cast-replacement">Сменит концентрацию «'+escape(state.concentration)+'»</p>':'';
   const chooseCounter=spell.level>0&&manual;
+  const descriptions=[changingFocus&&'cast-replacement cast-checks',chooseCounter?'cast-counter-price':'cast-slot-price'].filter(Boolean).join(' ');
   const choices=chooseCounter
    ?'<p>Выбери счётчик и круг. Правила класса не проверяются.</p>'+
     '<fieldset class="cast-counters"><legend>Счётчик ячеек</legend>'+counters.map(c=>
@@ -733,14 +734,16 @@ const SkazPlay = (()=>{
      '<span>'+escape(c.name)+'</span><span class="cast-balance">'+c.current+'/'+c.max+'</span></button>').join('')+'</fieldset>'+
     '<fieldset><legend>Круг ячейки</legend>'+Array.from({length:10-spell.level},(_,i)=>i+spell.level).map(n=>
      '<button type="button" data-cast-circle="'+n+'" aria-pressed="'+(n===circle)+'">'+n+'</button>').join('')+'</fieldset>'
-   :spell.level===0?'<p>Заговор — ячейка не требуется.</p>':'<p>Ячейка '+circle+' круга · осталось '+state.slots[circle]+'</p>';
+   :'';
   // Overlap inaccessible sizing copies so a longer selection cannot move Submit.
   const price=chooseCounter?'<div class="cast-price">'+counters.map(c=>
    '<span aria-hidden="true">'+escape(SkazPlayPresentation.counterPrice(c.name,9))+'</span>').join('')+
-   '<output id="cast-counter-price" aria-live="polite"></output></div>':'';
-  modal('<h2>'+escape(item.entry.name.ru)+'</h2>'+warning+'<form id="play-cast-form" data-close-on-route-change>'+choices+
-   '<p class="small">Эффект, компоненты и действие подтверждаются за столом.</p>'+price+
-   '<button class="primary" type="submit"'+(chooseCounter?' aria-describedby="cast-counter-price"':'')+'>'+
+   '<output id="cast-counter-price" aria-live="polite"></output></div>':
+   '<p id="cast-slot-price">'+(spell.level===0?'Заговор — ячейка не требуется.':'Ячейка '+circle+' круга · осталось '+state.slots[circle])+'</p>';
+  modal('<h2>'+escape(item.entry.name.ru)+'</h2><form id="play-cast-form" data-close-on-route-change>'+choices+
+   '<p class="small">Эффект, компоненты и действие подтверждаются за столом.'+
+   (changingFocus?' <span id="cast-checks">Ожидающие проверки прежней концентрации завершатся.</span>':'')+'</p>'+warning+price+
+   '<button class="primary" type="submit" aria-describedby="'+descriptions+'">'+
    (spell.level?'Сотворить':'Применить заговор')+'</button></form>',{focusReturn:trigger,revealFocusOnResize:true});
   const form=document.getElementById('play-cast-form');
   const selectedCost=()=>spell.level===0?null:manual?{kind:'counter',counterId,level:circle}:{kind:'slot',level:circle};
