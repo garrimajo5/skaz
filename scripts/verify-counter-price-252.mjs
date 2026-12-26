@@ -121,8 +121,18 @@ async function checkReplacement(){
      const range=document.createRange();
      range.selectNodeContents(el);
      const lines=[...range.getClientRects()].filter(r=>r.width>0);
-     return lines.length>0&&lines.every(r=>[.05,.5,.95].every(t=>
-      el.contains(document.elementFromPoint(r.left+t*r.width,r.top+r.height/2))));
+     const dialog=el.closest('dialog');
+     const close=dialog.querySelector('.dialog-close').getBoundingClientRect();
+     const bounds=dialog.getBoundingClientRect();
+     return lines.length>0&&lines.every(r=>{
+      if(r.left<bounds.left||r.right>bounds.right||r.top<bounds.top||r.bottom>bounds.bottom)return false;
+      // Compare edges on the device pixel grid. At DPR 1 the last
+      // advance of «от» ends at 469.40625 while the close box starts at 469.
+      const px=v=>Math.round(v*devicePixelRatio);
+      if(px(r.left)<px(close.right)&&px(r.right)>px(close.left)&&
+         px(r.top)<px(close.bottom)&&px(r.bottom)>px(close.top))return false;
+      return [.05,.5,.95].every(t=>el.contains(document.elementFromPoint(r.left+t*r.width,r.top+r.height/2)));
+     });
     });
     assert.ok(visible,selector+' obscured at '+width+'×'+height);
    }
