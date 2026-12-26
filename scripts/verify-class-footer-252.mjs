@@ -117,6 +117,42 @@ async function verifyClassBreakpoints(page,level,nav,frame){
 }
 
 
+async function verifyClassExitNavigation(page,level,nav,frame,hit,colorScheme){
+ await page.emulateMedia({forcedColors:'active',colorScheme});
+ assert.ok(await page.evaluate(()=>matchMedia('(forced-colors:active)').matches));
+ const rail=page.locator('.sidebar nav:visible,.bottomnav:visible');
+ const selected=page.locator('#class-advancement-host').getByRole('radio',{checked:true});
+ const checkTab=async (route,icon,focused=true)=>{
+  await page.locator('body[data-page='+route+']').waitFor();
+  await frame();
+  const current=rail.locator('[aria-current=page]:visible');
+  assert.equal(await current.count(),1);
+  assert.equal(await current.getAttribute('data-page'),route);
+  assert.equal(await current.locator('[data-ui-icon]').getAttribute('data-ui-icon'),icon);
+  assert.ok(await current.evaluate(hit));
+  assert.ok(await current.evaluate(e=>getComputedStyle(e).textDecorationLine.includes('underline')));
+  if(focused)assert.ok(await current.evaluate(e=>e===document.activeElement));
+ };
+ for(const [w,h,width,height] of [[1512,982,390,844],[820,1180,1180,820],[1180,820,820,1180],[320,568,568,320],[390,844,1512,982]]){
+  await page.setViewportSize({width:w,height:h});await frame();
+  await level.press('Enter');await nav.waitFor();await selected.focus();
+  await page.keyboard.press('ArrowDown');await frame();
+  const choice=await selected.inputValue();
+  await page.setViewportSize({width,height});await frame();await frame();
+  assert.equal(await selected.inputValue(),choice);
+  await page.keyboard.press('Escape');
+  await page.locator('#dialog').waitFor({state:'hidden'});await frame();
+  assert.ok(await level.evaluate(hit));
+  assert.ok(await level.evaluate(e=>document.activeElement===e));
+  await checkTab('hero','helmet',false);
+  await rail.locator('button[data-page=spells]').press('Enter');
+  await checkTab('spells','magic');
+  await rail.locator('button[data-page=hero]').tap();
+  await checkTab('hero','helmet');
+ }
+}
+
+
 async function verifyLevelInsets(page,level,nav,frame){
  const dialog=page.locator('#dialog');
  const session=await page.context().newCDPSession(page);
@@ -251,6 +287,7 @@ try{
   assert.equal(await nav.count(),0);
   assert.equal(await dialog.locator('#dialog-content').evaluate(el=>el.scrollWidth-el.clientWidth),0);
   await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+  await verifyClassExitNavigation(page,level,nav,frame,hit,'dark');
   assert.equal(view.read().revision,revision);
   console.log(size,'single class to multiclass reconciliation OK');
   return;
@@ -259,6 +296,7 @@ try{
   await page.evaluate(()=>document.fonts.ready);
   await verifyWideLevelSteps(page,level,host,frame,size);
   await verifyLevelInsets(page,level,nav,frame);
+  await verifyClassExitNavigation(page,level,nav,frame,hit,'light');
   assert.equal(view.read().revision,revision);
   console.log(size,'level dialog edges and focus return OK');
   return;
