@@ -35,13 +35,14 @@ try{
    // Typing after reading must resume following the edited line.
    await page.keyboard.insertText('Правка');
    await frame(page);
-   assert.ok((await field.inputValue()).includes('Правка'));
-   await page.setViewportSize({width:568,height:320});
-   await frame(page);
-   await page.setViewportSize({width:320,height:568});
-   await frame(page);
+   const editedValue=await field.inputValue();
+   assert.ok(editedValue.includes('Правка'));
    const edited=await field.evaluate(e=>[e.selectionStart,e.selectionEnd,e.selectionDirection]);
-   await assertDraftSelection(field,{width:320,height:568},'editing',edited,await field.inputValue());
+   for(const size of [{width:568,height:320},{width:320,height:568}]){
+    await page.setViewportSize(size);
+    await frame(page);
+    await assertDraftSelection(field,size,'editing',edited,editedValue);
+   }
    // A scroll can put the first editable line directly beside the fixed close button.
    for(const [width,height] of [[568,320],[390,300],[320,568]]){
     await page.setViewportSize({width,height});
