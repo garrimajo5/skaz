@@ -740,7 +740,7 @@ const SkazPlay = (()=>{
    '<span aria-hidden="true">'+escape(SkazPlayPresentation.counterPrice(c.name,9))+'</span>').join('')+
    '<output id="cast-counter-price" aria-live="polite"></output></div>':
    '<p id="cast-slot-price">'+(spell.level===0?'Заговор — ячейка не требуется.':'Ячейка '+circle+' круга · осталось '+state.slots[circle])+'</p>';
-  modal('<h2>'+escape(item.entry.name.ru)+'</h2><form id="play-cast-form" data-close-on-route-change>'+choices+
+  modal('<h2 id="play-cast-title">'+escape(item.entry.name.ru)+'</h2><form id="play-cast-form" data-close-on-route-change>'+choices+
    '<p class="small">Эффект, компоненты и действие подтверждаются за столом.'+
    (changingFocus?' <span id="cast-checks">Ожидающие проверки прежней концентрации завершатся.</span>':'')+'</p>'+warning+price+
    '<button class="primary" type="submit" aria-describedby="'+descriptions+'">'+
