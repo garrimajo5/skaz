@@ -851,7 +851,7 @@ test('closing a catalog description reveals its name without disturbing a visibl
  assert.equal(name.getBoundingClientRect().top,16);
 });
 
-for(const target of ['.campaign-form textarea','#play-manual-cast-reason'])
+for(const target of ['.campaign-form textarea','#play-manual-cast-reason','#quick-note-body','#note-body'])
 test(`${target} restores a visible end across reflow without taking over manual reading or zoom`,()=>{
  const field={value:'Ворота',selectionStart:5,selectionEnd:6,selectionDirection:'backward',
   clientWidth:360,clientHeight:100,scrollHeight:300,scrollTop:185,matches:selector=>selector.split(',').some(part=>part.trim()===target)};
@@ -860,8 +860,8 @@ test(`${target} restores a visible end across reflow without taking over manual 
  const scope=vm.createContext({document,window:{visualViewport:viewport},
   getComputedStyle:()=>({lineHeight:'24px',paddingLeft:'8px',paddingRight:'8px',paddingTop:'8px'})});
  vm.runInContext(source.slice(source.indexOf('function textareaEndGap('),source.indexOf('function biographyCursor(')),scope);
- const remember=type=>scope.rememberCampaignField({target:field,type});
- const resize=()=>scope.resizeCampaignField();
+ const remember=type=>scope.rememberDialogTextarea({target:field,type});
+ const resize=()=>scope.resizeDialogTextarea();
  remember('focusin');
  field.clientWidth=280;field.scrollHeight=440;
  remember('scroll'); // layout scroll before the resize event

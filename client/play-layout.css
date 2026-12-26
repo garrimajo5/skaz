@@ -2170,10 +2170,10 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   #dialog[aria-labelledby="play-switch-title"] > #dialog-content { padding: 12px; }
 }
 /* The fixed close control must not cover an input after keyboard scrolling. */
-#dialog:is([aria-labelledby="play-summon-title"],[aria-labelledby="play-manual-cast-title"],:has(:where(#quick-note-body, #note-body))):not([data-dialog-viewport]) > #dialog-content {
+#dialog:is([aria-labelledby="play-summon-title"],[aria-labelledby="play-manual-cast-title"],[aria-labelledby="quick-note-title"],[aria-labelledby="journal-note-title"]):not([data-dialog-viewport]) > #dialog-content {
   padding-inline-end: calc(var(--touch, 44px) + 16px);
 }
-#dialog:is([aria-labelledby="play-summon-title"],[aria-labelledby="play-manual-cast-title"],:has(:where(#quick-note-body, #note-body))):not([data-dialog-viewport]) > .dialog-close {
+#dialog:is([aria-labelledby="play-summon-title"],[aria-labelledby="play-manual-cast-title"],[aria-labelledby="quick-note-title"],[aria-labelledby="journal-note-title"]):not([data-dialog-viewport]) > .dialog-close {
   inset-inline-end: 8px;
   inline-size: var(--touch, 44px);
   block-size: var(--touch, 44px);

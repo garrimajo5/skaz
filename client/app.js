@@ -243,24 +243,24 @@ function revealTextareaLine(field,before){
 }
 
 // Keep only geometry for the live control. A re-opened editor never inherits it.
-const campaignFieldLayouts=new WeakMap();
-function rememberCampaignField(event){
+const dialogTextareaLayouts=new WeakMap();
+function rememberDialogTextarea(event){
  const field=event.target;
- if(field!==document.activeElement||!field.matches('.campaign-form textarea,#play-manual-cast-reason'))return;
- const previous=campaignFieldLayouts.get(field);
+ if(field!==document.activeElement||!field.matches('.campaign-form textarea,#play-manual-cast-reason,#quick-note-body,#note-body'))return;
+ const previous=dialogTextareaLayouts.get(field);
  const layout=textareaLayout(field);
  // Chrome can issue a layout scroll before the viewport notification.
  if(event.type==='scroll'&&previous&&(previous.layout.width!==layout.width||previous.layout.height!==layout.height))return;
- campaignFieldLayouts.set(field,{layout,nearEnd:textareaEndGap(field)!=null});
+ dialogTextareaLayouts.set(field,{layout,nearEnd:textareaEndGap(field)!=null});
 }
-function resizeCampaignField(){
+function resizeDialogTextarea(){
  const field=document.activeElement;
- const previous=campaignFieldLayouts.get(field);
+ const previous=dialogTextareaLayouts.get(field);
  if(!previous||(window.visualViewport?.scale??1)!==1)return;
  const layout=textareaLayout(field);
  if(previous.layout.width===layout.width&&previous.layout.height===layout.height)return;
  revealTextareaLine(field,previous);
- campaignFieldLayouts.set(field,{layout:textareaLayout(field),nearEnd:textareaEndGap(field)!=null});
+ dialogTextareaLayouts.set(field,{layout:textareaLayout(field),nearEnd:textareaEndGap(field)!=null});
 }
 
 function biographyCursor(field){
@@ -3056,7 +3056,7 @@ function addNote(map=false){
  modal(`
   <section data-fit-dialog-viewport data-safe-entry>
   <div class="overline">${map?esc(places[place].title):'ЛИЧНЫЙ ЖУРНАЛ'}</div>
-  <h2>${map?'Заметка о месте':'Запомнить важное'}</h2>
+  <h2 id="journal-note-title">${map?'Заметка о месте':'Запомнить важное'}</h2>
   <label for="note-body">Текст заметки</label>
   <textarea id="note-body" maxlength="2000" placeholder="Что важно не забыть…"></textarea>
   <div class="dialog-actions"><button class="primary" id="save-note">Сохранить</button></div>
@@ -3234,7 +3234,7 @@ window.visualViewport?.addEventListener('resize',syncDialogViewport);
 window.visualViewport?.addEventListener('scroll',syncDialogViewport);
 window.addEventListener('resize',syncDialogViewport);
 for(const type of ['focusin','input','scroll']){
- $('#dialog-content').addEventListener(type,rememberCampaignField,{capture:true,passive:true});
+ $('#dialog-content').addEventListener(type,rememberDialogTextarea,{capture:true,passive:true});
 }
 $('#dialog-content').addEventListener('focusin',event=>{
  rememberDialogReadingFocus(event.currentTarget);
@@ -3958,7 +3958,7 @@ function revealWorkspaceAfterResize(){
  if(dialog?.getAttribute('data-dialog-viewport')!=='form'||dialog.hasAttribute('data-reveal-focus-on-resize')){
   revealWorkspaceDialogControl({resized:(window.visualViewport?.scale??1)===1});
  }
- resizeCampaignField();
+ resizeDialogTextarea();
  rememberDialogReadingFocus($('#dialog-content'));
  revealCharacterTabsAtTop();
  revealCatalogSearch({layout:true});
