@@ -816,6 +816,87 @@ async function verifyTabletResources(page){
  return info;
 }
 
+async function reviewResourceFocus(page,store,before,theme) {
+ const list=page.locator('#quick-resource-list');
+ const buttons=list.locator('.resource-dots button');
+ const count=await buttons.count();
+ assert.equal(count,13);
+ const last=buttons.last();
+ assert.equal(await last.getAttribute('data-resource'),'inspiration');
+ const visible=async(control,label)=>{
+  await frame(page);
+  const check=await control.evaluate(el=>{
+   const rect=el.getBoundingClientRect();
+   const rail=el.closest('#quick-resource-list')?.getBoundingClientRect();
+   return {
+    focused:document.activeElement===el,
+    size:rect.width>=44&&rect.height>=44,
+    inside:rect.left>=(rail?.left??0)-1&&rect.right<=(rail?.right??innerWidth)+1,
+    hit:el.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2))
+   };
+  });
+  assert.ok(Object.values(check).every(Boolean),JSON.stringify({theme,label,viewport:page.viewportSize(),check}));
+ };
+ const resize=async(width,height=1440)=>{
+  await page.setViewportSize({width,height});
+  await frame(page);
+ };
+ await resize(820);
+ await buttons.first().focus();
+ for(let i=1;i<count;i++){
+  await page.keyboard.press('Tab');
+  await visible(buttons.nth(i),'Tab '+i);
+ }
+ for(const width of [900,1024,1199]){
+  await resize(width);
+  await visible(last,'portrait');
+ }
+ // Hold the real command until the compact rail has become the desktop panel.
+ const endpoint='**/api/resources/change';
+ const gate=Promise.withResolvers();
+ const intercept=async route=>{await gate.promise;await route.continue();};
+ await page.route(endpoint,intercept);
+ try{
+  await Promise.all([page.waitForRequest(endpoint),last.tap()]);
+  await resize(1440,820);
+  await visible(last,'pending');
+  assert.equal(store.read().revision,before.revision);
+ }finally{
+  gate.resolve();
+  await page.unrouteAll({behavior:'wait'});
+ }
+ await ready(page);
+ await visible(last,'saved');
+ assert.equal(await last.getAttribute('data-delta'),'-1');
+ assert.equal(store.read().revision,before.revision+1);
+ assert.deepEqual(store.read().state,{...before.state,inspiration:before.state.inspiration+1});
+ await resize(820);
+ await visible(last,'after rotation');
+ for(let i=count-2;i>=0;i--){
+  await page.keyboard.press('Shift+Tab');
+  await visible(buttons.nth(i),'Shift+Tab '+i);
+ }
+ await resize(1440,820);
+ const rest=page.locator('#rest');
+ await rest.tap();
+ await page.locator('#dialog[open]').waitFor();
+ await resize(820);
+ await page.keyboard.press('Escape');
+ await page.locator('#dialog').waitFor({state:'hidden'});
+ await visible(rest,'rest return');
+ await buttons.first().focus();
+ await page.keyboard.press('Tab');
+ await visible(buttons.nth(1),'before scroll');
+ await list.evaluate(el=>{el.scrollLeft=el.scrollWidth;});
+ await frame(page);
+ await resize(840);
+ const scroll=await list.evaluate(el=>({left:el.scrollLeft,max:el.scrollWidth-el.clientWidth}));
+ assert.ok(scroll.max>0&&Math.abs(scroll.left-scroll.max)<=1,JSON.stringify(scroll));
+ assert.equal(store.read().revision,before.revision+1);
+ assert.deepEqual(store.read().context,before.context);
+ return {theme,count,scroll,changes:1};
+}
+
 async function run(browser,profile) {
  const store=openStore(':memory:',{campaignPeople:true,coinWalletWrites:true,classAdvancement:true});
  const command=fields=>({mutationId:randomUUID(),expectedRevision:store.read().revision,...fields});
@@ -838,6 +919,7 @@ async function run(browser,profile) {
   await page.locator('#play-battle-toggle').click();
   assert.equal(await page.locator('#play-round-label').textContent(),'1');
   await page.locator('.play-spell-action').first().waitFor();
+  if(resourceFocus)return await reviewResourceFocus(page,store,before,profile.theme);
   const views=[await screen(page,profile,'play')];
   if(profile.width===1512&&!chromiumPath){
    const wide=views[0];
@@ -978,7 +1060,9 @@ const largePhone=process.env.SKAZ_QA_LARGE_PHONE==='1';
 const largeTablet=process.env.SKAZ_QA_LARGE_TABLET==='1';
 const narrowPhone=process.env.SKAZ_QA_NARROW_PHONE==='1';
 if((largePhone||narrowPhone)&&largeTablet)throw Error('Choose phone or tablet profiles');
-if(largePhone||largeTablet)browserOptions.args=['--blink-settings=minimumFontSize=24'];
+const resourceFocus=process.env.SKAZ_QA_RESOURCE_FOCUS==='1';
+if(resourceFocus&&(largePhone||narrowPhone||largeTablet))throw Error('Use resource focus separately');
+if(resourceFocus||largePhone||largeTablet)browserOptions.args=['--blink-settings=minimumFontSize=24'];
 if(process.env.SKAZ_QA_NATIVE_SCROLLBARS==='1')browserOptions.ignoreDefaultArgs=['--hide-scrollbars'];
 const browser=await chromium.launch({...browserOptions,headless:true});
 try{
@@ -1002,6 +1086,7 @@ try{
    {width:1133,height:744,theme:'coal',capture}
   ];
  }
+ if(resourceFocus)reviewProfiles=['polar','coal','atlas'].map(theme=>({width:820,height:1440,theme}));
  for(const profile of reviewProfiles)results.push(await run(browser,profile));
  writeFileSync(join(out,chromiumPath?'chromium.json':'edge.json'),JSON.stringify({browser:browser.version(),results},null,2)+'\n');
 }finally{await browser.close();}
