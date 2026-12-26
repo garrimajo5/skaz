@@ -7,7 +7,7 @@ import {resolve} from 'node:path';
 
 const mode=process.argv[3];
 const checks=new Map([
- ['--note-route',verifyNoteRoute],
+ ['--dock-pan',verifyDockPan],['--note-route',verifyNoteRoute],
  ['--heading',verifyHeadingInsets],['--resources',verifyResourceInsets],
  ['--sheet',verifySheetInsets],['--health',verifyHealthInsets],
  ['--wallet',verifyWalletInsets],['--combat',verifyCombatInsets],
@@ -25,6 +25,49 @@ const profiles=[[1512,982],[1180,820],[820,1180],[1000,568],[744,1133],[390,844]
 const common=['play','hero','spells','inventory','quests','journal','campaign','library'];
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 const rail='.sidebar nav:visible,.bottomnav:visible';
+
+async function verifyDockPan(page,session,size){
+ const dock=page.locator('.bottomnav'),buttons=dock.locator('button:visible');
+ let pans=0;
+ for(const [width,height] of [[320,568],[568,320],[480,800]]){
+  await page.setViewportSize({width,height});await settle(page);
+  const overflow=await dock.evaluate(n=>n.scrollWidth-n.clientWidth);
+  if(!overflow)continue;
+  const area=await dock.boundingBox();
+  for(const forward of [true,false]){
+   const start=forward?buttons.first():buttons.last(),end=forward?buttons.last():buttons.first();
+   await start.focus();await settle(page);
+   // Fling to the opposite end while focus stays put. Do not reveal it with locator.tap().
+   const gesture=(type,x)=>session.send('Input.dispatchTouchEvent',{type,
+    touchPoints:x==null?[]:[{x,y:area.y+30,id:1}]});
+   const from=forward?area.width-22:22,travel=(area.width-44)*(forward?-1:1);
+   for(let i=0;i<Math.ceil((overflow+30)/(area.width-76));i++){
+    await gesture('touchStart',from);
+    for(let n=1;n<=12;n++){
+     await gesture('touchMove',from+travel*n/12);
+     await page.evaluate(()=>new Promise(r=>requestAnimationFrame(r)));
+    }
+    await gesture('touchEnd');await settle(page);
+   }
+   const context=JSON.stringify({width,height,size,forward});
+   const pos=await dock.evaluate(n=>n.scrollLeft);
+   assert.ok(Math.abs(pos-(forward?overflow:0))<=1,context+' pan '+pos);
+   const box=await end.boundingBox();
+   await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+   await settle(page);
+   assert.equal(await end.getAttribute('aria-current'),'page',context);
+   for(let i=1;i<8;i++){
+    await page.keyboard.press(forward?'Shift+Tab':'Tab');await settle(page);
+    const [row]=await buttons.nth(forward?7-i:i).evaluateAll(measure);
+    assert.ok(row.focused&&row.visible&&row.inside,context+' '+JSON.stringify(row));
+   }
+   assert.equal(await end.getAttribute('aria-current'),'page',context);
+   pans++;
+  }
+ }
+ assert.ok(pans>=2,'Exercise horizontal overflow');
+ console.log(size,pans,'dock pans OK');
+}
 
 async function verifyNoteRoute(page,session){
  page.setDefaultTimeout(6500);
@@ -971,7 +1014,7 @@ try{
       await verifyEdges(page,await page.context().newCDPSession(page),size);
      }else await verifyInsets(page,size);
      assert.equal(await revision(),before);
-     console.log(size,mode==='--note-route'?'note route OK':'safe areas OK');
+     if(mode!=='--dock-pan')console.log(size,mode==='--note-route'?'note route OK':'safe areas OK');
     }finally{await page.close();}
     continue;
    }

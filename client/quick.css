@@ -965,7 +965,8 @@ input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{b
    align-items: stretch;
    justify-content: flex-start;
    overflow-x: auto;
-   overscroll-behavior-inline: contain;
+   /* Edge rebound can move a newly focused tab back outside the dock. */
+   overscroll-behavior-inline: none;
  }
  .bottomnav button {
    flex: 1 0 44px;
