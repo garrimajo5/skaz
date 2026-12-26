@@ -1884,8 +1884,13 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
     block-size: var(--play-turn-icon-size);
   }
   .play-turn-card .play-turn-value {
-    gap: clamp(1px, calc(100% - 4ch - var(--play-turn-icon-size) - 1px), 6px);
     font-size: clamp(var(--ui-secondary), 1.32vw, 20px);
+  }
+  /* Shrink the space after the symbol only when the actual count needs it. */
+  .play-turn-card .play-turn-value [data-ui-icon] {
+    flex: 0 1 calc(var(--play-turn-icon-size) + 5px);
+    min-inline-size: var(--play-turn-icon-size);
+    justify-content: flex-start;
   }
   .play-turn-card .play-turn-caption { padding-inline: 3px; }
   .play-rail-heading { display: block; margin: 0; color: var(--text); font-size: var(--ui-body); }
