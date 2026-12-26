@@ -11,6 +11,37 @@ const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const read=async()=>await (await fetch(origin+'/api/workspace')).json();
 
+async function checkReadingZoom(page,field){
+ const capture=()=>field.evaluate(e=>({
+  value:e.value,start:e.selectionStart,end:e.selectionEnd,direction:e.selectionDirection,
+  focus:document.activeElement===e,scroll:e.scrollTop,
+ }));
+ const before=await capture();
+ assert.ok(before.focus&&before.scroll===0&&before.start<before.end);
+ const inspect=async scale=>{
+  await frame(page);
+  const actual=await page.evaluate(()=>visualViewport.scale);
+  assert.ok(Math.abs(actual-scale)<0.01,'Expected page zoom '+scale+', got '+actual);
+  assert.deepEqual(await capture(),before,'Reading at '+scale);
+ };
+ const session=await page.context().newCDPSession(page);
+ try{
+  for(const scale of [1.5,2,1.25,1]){
+   await session.send('Emulation.setPageScaleFactor',{pageScaleFactor:scale});
+   await inspect(scale);
+   if(scale===2){
+    for(const size of [{width:568,height:320},{width:320,height:568}]){
+     await page.setViewportSize(size);
+     await inspect(scale);
+    }
+   }
+  }
+ }finally{
+  await session.detach();
+ }
+ return before;
+}
+
 const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
 const fixture=createQuickAccessFixture({journalProposal:true,campaignPeople:true});
 try{
@@ -32,12 +63,15 @@ try{
    await trigger.press('Enter');
    const original=await field.inputValue();
    await checkDraftSelection(page,field,320,568);
+   const selection=await checkReadingZoom(page,field);
    // Typing after reading must resume following the edited line.
    await page.keyboard.insertText('Правка');
    await frame(page);
    const editedValue=await field.inputValue();
-   assert.ok(editedValue.includes('Правка'));
+   assert.equal(editedValue,selection.value.slice(0,selection.start)+'Правка'+selection.value.slice(selection.end));
    const edited=await field.evaluate(e=>[e.selectionStart,e.selectionEnd,e.selectionDirection]);
+   const caret=selection.start+'Правка'.length;
+   assert.deepEqual(edited.slice(0,2),[caret,caret]);
    for(const size of [{width:568,height:320},{width:320,height:568}]){
     await page.setViewportSize(size);
     await frame(page);
