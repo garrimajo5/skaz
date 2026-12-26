@@ -4,13 +4,22 @@ import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const [pkg,...flags]=process.argv.slice(2);
+const items=flags.includes('--items');
 const edges=flags.includes('--edges'),words=flags.includes('--words');
 const large=flags.includes('--large-type'),scrollbars=flags.includes('--system-scrollbars');
-if(!pkg||flags.length!==Number(large)+Number(scrollbars)+Number(edges||words))throw Error('Usage: node scripts/verify-quick-row-focus-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--system-scrollbars] [--edges|--words]');
+if(!pkg||flags.length!==Number(large)+Number(scrollbars)+Number(edges||words||items))throw Error('Usage: node scripts/verify-quick-row-focus-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--system-scrollbars] [--edges|--words|--items]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
-const fixture=createQuickAccessFixture({chargedItem:true,extraSpells:[...(words?['protection-from-evil-and-good']:[]),'light','fly','resistance','fire-bolt','ray-of-frost','mage-hand']});
+// Keep enough rows below the wand to reach the pinned menu on a tall tablet.
+const extraItems=[
+ 'staff-of-fire','dust-of-dryness','helm-of-teleportation','crystal-ball-of-telepathy','scarab-of-protection',
+ 'gray-bag-of-tricks','rust-bag-of-tricks','tan-bag-of-tricks','pipes-of-haunting','spell-scroll','nine-lives-stealer',
+ 'trident-of-fish-command','wand-of-binding','wand-of-fear','wand-of-wonder',
+ 'staff-of-charming','staff-of-frost','staff-of-healing','staff-of-power','staff-of-striking',
+ 'staff-of-swarming-insects','staff-of-the-magi','staff-of-the-woodlands','staff-of-withering'
+].map(id=>'srd51:2014:item:'+id);
+const fixture=createQuickAccessFixture({chargedItem:true,extraItems:items?extraItems:[],extraSpells:[...(words?['protection-from-evil-and-good']:[]),'light','fly','resistance','fire-bolt','ray-of-frost','mage-hand']});
 const browser=await chromium.launch({
  channel:'msedge',
  ignoreDefaultArgs:scrollbars?['--hide-scrollbars']:[],
@@ -95,6 +104,58 @@ async function visible(control){
  });
  assert.ok(geometry.focus&&geometry.hit&&geometry.fullRow&&geometry.top>=0&&geometry.end<=geometry.bottom+1,JSON.stringify(geometry));
 }
+async function openDrawing(page,control,title,context){
+ await control.evaluate(el=>{
+  const icon=el.firstElementChild.getBoundingClientRect();
+  const menu=document.getElementById('session-menu-trigger').getBoundingClientRect();
+  window.scrollBy({top:icon.y+icon.height/2-menu.y-menu.height/2,behavior:'instant'});
+ });
+ await frame(page);
+ const point=await control.evaluate(el=>{
+  const art=el.firstElementChild.getBoundingClientRect();
+  const menu=document.getElementById('session-menu-trigger').getBoundingClientRect();
+  const x=art.left+art.width/2,y=art.top+art.height/2;
+  return {x,y,level:y>=menu.top&&y<=menu.bottom,gap:art.left-menu.right,hit:el.contains(document.elementFromPoint(x,y))};
+ });
+ assert.ok(point.level&&point.gap>=0&&point.hit,JSON.stringify({...context,point}));
+ await page.touchscreen.tap(point.x,point.y);
+ await page.locator('#dialog[open]').waitFor();
+ assert.match(await page.locator('#dialog').innerText(),title);
+}
+async function checkItems(theme){
+ const page=await browser.newPage({hasTouch:true});
+ page.setDefaultTimeout(5000);
+ try{
+  await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+  await page.goto(origin+'/#play');
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  await page.locator('[data-play-read="item"][data-id$=":staff-of-power"]').waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  for(const [width,height] of [[320,568],[360,740],[390,844],[540,960],[744,1133],[820,1180],[568,320]]){
+   for(const [id,title] of [['potion-of-healing',/Зелье лечения/],['wand-of-secrets',/Палочка секретов/]]){
+    const row=page.locator('[data-play-read="item"][data-id$=":'+id+'"]');
+    for(const turn of [false,true]){
+     await page.setViewportSize({width,height});
+     await frame(page);
+     assert.equal(await row.locator(":scope > [data-skaz-art]").getAttribute("data-skaz-art"),"srd51:2014:item:"+id);
+     await openDrawing(page,row,title,{theme,width,id,turn});
+     if(turn){
+      await page.setViewportSize({width:height,height:width});
+      await frame(page);
+      const close=page.locator('#dialog .dialog-close');
+      const box=await close.boundingBox();
+      assert.ok(box&&box.y>=0&&box.y+box.height<=width,JSON.stringify({theme,width,id,box}));
+      await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+     }else await page.keyboard.press('Escape');
+     await page.locator('#dialog[open]').waitFor({state:'hidden'});
+     await frame(page);
+     await visible(row);
+    }
+   }
+   console.log(theme,width,'items OK');
+  }
+ }finally{await page.close()}
+}
 async function checkSpellWords(theme){
  const page=await browser.newPage({hasTouch:true});
  page.setDefaultTimeout(5000);
@@ -113,22 +174,7 @@ async function checkSpellWords(theme){
     // Put the first drawing at the height of the pinned menu by scrolling
     // the real list. A locator click could move it away from the obstruction.
     const acid=page.locator('[data-play-read="spell"][data-id$=":acid-splash"]');
-    await acid.evaluate(el=>{
-     const icon=el.firstElementChild.getBoundingClientRect();
-     const menu=document.getElementById('session-menu-trigger').getBoundingClientRect();
-     window.scrollBy({top:icon.y+icon.height/2-menu.y-menu.height/2,behavior:'instant'});
-    });
-    await frame(page);
-    const point=await acid.evaluate(el=>{
-     const art=el.firstElementChild.getBoundingClientRect();
-     const menu=document.getElementById('session-menu-trigger').getBoundingClientRect();
-     const x=art.left+art.width/2,y=art.top+art.height/2;
-     return {x,y,level:y>=menu.top&&y<=menu.bottom,gap:art.left-menu.right,hit:el.contains(document.elementFromPoint(x,y))};
-    });
-    assert.ok(point.level&&point.gap>=0&&point.hit,JSON.stringify({theme,width,point}));
-    await page.touchscreen.tap(point.x,point.y);
-    await page.locator('#dialog[open]').waitFor();
-    assert.match(await page.locator('#dialog').innerText(),/Брызги кислоты/);
+    await openDrawing(page,acid,/Брызги кислоты/,{theme,width});
     await page.keyboard.press('Escape');
     await frame(page);
     assert.ok(await acid.evaluate(el=>document.activeElement===el));
@@ -272,7 +318,14 @@ async function check(width,height,theme,retry){
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
  const before=await read();
- if(words){
+ if(items){
+  const inventory=async()=> (await (await fetch(origin+'/api/workspace?include=inventory')).json()).inventory;
+  const initial=await inventory();
+  assert.equal(initial.length,extraItems.length+2);
+  for(const theme of ['polar','coal','atlas'])await checkItems(theme);
+  assert.deepEqual(await inventory(),initial);
+  assert.equal((await read()).revision,before.revision);
+ }else if(words){
   for(const theme of ['polar','coal','atlas'])await checkSpellWords(theme);
   assert.equal((await read()).revision,before.revision);
   console.log('spell words OK');
