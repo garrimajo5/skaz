@@ -34,10 +34,15 @@ async function check(page,route,touch){
   return img?.complete&&img.naturalWidth>0;
  }),cards);
  const protection=page.locator('.play-spell-action').filter({has:page.locator('[data-id$=":protection-from-evil-and-good"]')});
+ const checkCircle=async level=>{
+  assert.equal(await protection.locator('[data-play-cast-select]').inputValue(),level);
+  assert.equal(await protection.locator('[data-play-cast-level][aria-pressed=true]').getAttribute('data-level'),level);
+  assert.equal(await protection.locator('[data-play-cast]').getAttribute('aria-label'),'Сотворить: Защита от добра и зла · 1 ячейка · '+level+' круг');
+ };
  if(lastSlot&&!magic){
   await protection.scrollIntoViewIfNeeded();
   await protection.locator('img').evaluate(img=>img.decode());
-  assert.equal(await protection.locator('[data-play-cast]').getAttribute('aria-label'),'Сотворить: Защита от добра и зла · 1 ячейка · 1 круг');
+  await checkCircle('1');
  }
  await slot.evaluate(el=>el.scrollIntoView({block:'center',inline:'center'}));
  await slot.focus();
@@ -137,10 +142,7 @@ async function check(page,route,touch){
   assert.equal(confirmed.state.slots[1],remaining);
   assert.equal(confirmed.revision,expectedRevision);
   if(lastSlot&&!magic){
-   const level=remaining===0?'2':'1';
-   assert.equal(await protection.locator('[data-play-cast-select]').inputValue(),level);
-   assert.equal(await protection.locator('[data-play-cast-level][aria-pressed=true]').getAttribute('data-level'),level);
-   assert.equal(await protection.locator('[data-play-cast]').getAttribute('aria-label'),'Сотворить: Защита от добра и зла · 1 ячейка · '+level+' круг');
+   await checkCircle(remaining===0?'2':'1');
    const circle=page.locator('[data-play-cast-level][data-level="1"]').first();
    assert.equal(await circle.isDisabled(),remaining===0);
    const picker=page.locator('[data-play-cast-select]').first();
