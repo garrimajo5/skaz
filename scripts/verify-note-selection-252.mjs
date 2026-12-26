@@ -39,6 +39,7 @@ async function checkReadingZoom(page,field){
  }finally{
   await session.detach();
  }
+ return before;
 }
 
 const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
@@ -62,13 +63,15 @@ try{
    await trigger.press('Enter');
    const original=await field.inputValue();
    await checkDraftSelection(page,field,320,568);
-   await checkReadingZoom(page,field);
+   const selection=await checkReadingZoom(page,field);
    // Typing after reading must resume following the edited line.
    await page.keyboard.insertText('Правка');
    await frame(page);
    const editedValue=await field.inputValue();
-   assert.ok(editedValue.includes('Правка'));
+   assert.equal(editedValue,selection.value.slice(0,selection.start)+'Правка'+selection.value.slice(selection.end));
    const edited=await field.evaluate(e=>[e.selectionStart,e.selectionEnd,e.selectionDirection]);
+   const caret=selection.start+'Правка'.length;
+   assert.deepEqual(edited.slice(0,2),[caret,caret]);
    for(const size of [{width:568,height:320},{width:320,height:568}]){
     await page.setViewportSize(size);
     await frame(page);
