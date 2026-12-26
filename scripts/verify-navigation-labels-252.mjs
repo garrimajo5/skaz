@@ -22,7 +22,7 @@ if(!process.argv[2]||process.argv.length>(insets?4:3))throw Error('Usage: node s
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const origin='http://127.0.0.1:4337';
 const profiles=[[1512,982],[1180,820],[820,1180],[1000,568],[744,1133],[390,844],[320,568],[700,320],[1180,460]];
-const common=['play','hero','spells','inventory','journal','quests','campaign','library'];
+const common=['play','hero','spells','inventory','quests','journal','campaign','library'];
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 const rail='.sidebar nav:visible,.bottomnav:visible';
 
@@ -90,7 +90,7 @@ async function verifyNoteRoute(page,session){
  const library=dock.locator('[data-page=library][aria-current=page]');
  await library.waitFor();
  // Tab explores the rail, but only activation may change the selected section.
- for(const key of ['campaign','quests','journal','inventory','spells']){
+ for(const key of ['campaign','journal','quests','inventory','spells']){
   await page.keyboard.press('Shift+Tab');
   await settle(page);
   const rows=await dock.locator('button:visible').evaluateAll(measure);
@@ -880,7 +880,7 @@ async function verify(page,size){
   const initial=await buttons.evaluateAll(measure);
   await page.locator(rail).evaluate(el=>{el.scrollLeft=el.scrollWidth;el.scrollTop=el.scrollHeight;});
   const keys=initial.map(row=>row.key);
-  for(const key of common)assert.ok(keys.includes(key),width+' '+key);
+  assert.deepEqual(keys.filter(key=>common.includes(key)),common,width+' shared navigation order');
   if(width===1512)assert.ok(keys.includes('people'));
   for(const row of initial)assert.ok(row.icon&&row.drawn,JSON.stringify({width,height,row}));
   assert.equal(new Set(initial.map(row=>row.icon)).size,keys.length);
