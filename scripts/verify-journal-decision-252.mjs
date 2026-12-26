@@ -42,6 +42,13 @@ async function verify(browser,width,height,theme){
    });
    assert.ok(p.focused&&p.hit&&p.top>=-1&&p.bottom<=p.limit+1,where+' '+width+' '+JSON.stringify(p));
   };
+  const waitForCount=expected=>page.waitForFunction(count=>{
+   const badge=document.getElementById('pending-count');
+   const description=document.getElementById('journal-pending-description');
+   return badge?.hidden===(count===0)&&badge.textContent===(count?String(count):'')&&
+    description?.textContent===(count?'События на проверку: '+count:'')&&
+    document.getElementById('proposal-results')?.getAttribute('aria-busy')!=='true';
+  },expected);
   let decisions=0;
   const decide=async(i,action,after=null)=>{
    const control=buttons.nth(i);
@@ -55,8 +62,7 @@ async function verify(browser,width,height,theme){
     assert.ok((await reply).ok());
     decisions++;
     if(after)await after();
-    await page.locator('#pending-count').waitFor({state:'attached'});
-    await page.waitForFunction(count=>document.getElementById('pending-count')?.textContent===String(count),12-decisions);
+    await waitForCount(12-decisions);
     await settle(page);
    }
    assert.equal(store.read().revision,before.revision+decisions);
@@ -129,7 +135,7 @@ async function verify(browser,width,height,theme){
   await opener.press('Enter');
   assert.equal(await page.locator('#proposal-title').inputValue(),'Дым на перевале');
   await page.locator('#proposal-form button[type=submit]').tap();
-  await page.waitForFunction(n=>document.getElementById('pending-count')?.textContent===String(n),remaining+1);
+  await waitForCount(remaining+1);
   await settle(page);
   await visible(opener,'saved');
   await page.setViewportSize({width:height,height:width});
