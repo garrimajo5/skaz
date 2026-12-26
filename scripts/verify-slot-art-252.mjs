@@ -12,7 +12,7 @@ const initial=lastSlot?1:3;
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const origin='http://127.0.0.1:4337';
 const url=origin+'/api/resources/change';
-const fixture=createQuickAccessFixture({chargedItem:true,campaignPeople:lose,lastSlot});
+const fixture=createQuickAccessFixture({chargedItem:true,campaignPeople:lose,lastSlot,extraSpells:lastSlot?['protection-from-evil-and-good']:[]});
 const read=async()=>await (await fetch(origin+'/api/workspace')).json();
 const settle=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 
@@ -21,14 +21,24 @@ async function check(page,route,touch){
  const slot=page.locator((magic?'#magic-slot-balances':'#quick-resource-list')+' button[data-resource=slot1]').nth(initial-1);
  const cards=magic?'#personal-spell-results .book-spell-card':'[data-play-read=spell], [data-play-read=item]';
  const ready=()=>page.locator('#sync-status[data-status=ready]').waitFor();
+ // The first request validates the local art registry. Measure that step
+ // separately from decoding PNGs and observing a resource update.
+ const index=page.waitForResponse(r=>r.url()===origin+'/api/art',{timeout:10000}).catch(()=>null);
  await page.goto(origin+'/#'+route);
  await ready();
  const first=page.locator(cards).first();
  await first.scrollIntoViewIfNeeded();
+ assert.equal((await index)?.status(),200,'art index unavailable before slot check');
  await page.waitForFunction(selector=>Array.from(document.querySelectorAll(selector)).some(el=>{
   const img=el.querySelector('img');
   return img?.complete&&img.naturalWidth>0;
  }),cards);
+ const protection=page.locator('.play-spell-action').filter({has:page.locator('[data-id$=":protection-from-evil-and-good"]')});
+ if(lastSlot&&!magic){
+  await protection.scrollIntoViewIfNeeded();
+  await protection.locator('img').evaluate(img=>img.decode());
+  assert.equal(await protection.locator('[data-play-cast]').getAttribute('aria-label'),'Сотворить: Защита от добра и зла · 1 ячейка · 1 круг');
+ }
  await slot.evaluate(el=>el.scrollIntoView({block:'center',inline:'center'}));
  await slot.focus();
  await settle(page);
@@ -37,7 +47,7 @@ async function check(page,route,touch){
   const rows=Array.from(document.querySelectorAll(cards));
   const images=rows.flatMap(row=>Array.from(row.querySelectorAll('img'))).filter(img=>img.complete&&img.naturalWidth>0);
   const controls=magic?['#personal-spell-search input[name=q]','#book-add-spell']:['[data-play-read=item]'];
-  const nodes=[document.activeElement,...controls.map(s=>document.querySelector(s)),...rows,...images];
+  const nodes=[document.activeElement,...controls.map(s=>document.querySelector(s)),...rows,...images,...document.querySelectorAll('.play-action-command')];
   const geometry=()=>[scrollX,scrollY,...nodes.flatMap(node=>{
    const r=node.getBoundingClientRect();
    return [r.left,r.top,r.width,r.height];
@@ -127,6 +137,10 @@ async function check(page,route,touch){
   assert.equal(confirmed.state.slots[1],remaining);
   assert.equal(confirmed.revision,expectedRevision);
   if(lastSlot&&!magic){
+   const level=remaining===0?'2':'1';
+   assert.equal(await protection.locator('[data-play-cast-select]').inputValue(),level);
+   assert.equal(await protection.locator('[data-play-cast-level][aria-pressed=true]').getAttribute('data-level'),level);
+   assert.equal(await protection.locator('[data-play-cast]').getAttribute('aria-label'),'Сотворить: Защита от добра и зла · 1 ячейка · '+level+' круг');
    const circle=page.locator('[data-play-cast-level][data-level="1"]').first();
    assert.equal(await circle.isDisabled(),remaining===0);
    const picker=page.locator('[data-play-cast-select]').first();
@@ -151,7 +165,7 @@ try{
   const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:lose?['--hide-scrollbars']:[],args:font?['--blink-settings=minimumFontSize=24']:[]});
   try{
    const tablets=lose?[[744,1133,'coal'],[1133,744,'atlas']]:[[820,1180,'coal'],[1180,820,'atlas']];
-   for(const [width,height,theme] of [[1512,982,'polar'],...tablets,[390,844,'polar'],[320,568,'coal'],[568,320,'atlas']]){
+   for(const [width,height,theme] of [[1512,982,'polar'],...tablets,...(lastSlot?[[430,844,'atlas']]:[]),[390,844,'polar'],[320,568,'coal'],[568,320,'atlas']]){
     for(const route of ['spells','play'])for(const touch of [false,true]){
      const page=await browser.newPage({viewport:{width,height},hasTouch:true});
      try{
