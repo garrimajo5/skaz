@@ -244,11 +244,19 @@ const SkazStorage = (() => {
     if(!resourceContextMatches())return '';
     const rows=resourceQueue.reviewBalances(remote);
     if(!rows.length)return '';
-    return '<div class="queue-balances">'+rows.map(({level,name,local,server})=>
-      '<section><strong>'+esc(level===null?name||'Счётчик':'Ячейки '+level+'-го круга')+'</strong>'+
-      '<dl><div><dt>В браузере</dt><dd>'+esc(String(local))+'</dd></div>'+
-      '<div><dt>На сервере</dt><dd>'+(server??'Нет данных')+'</dd></div></dl></section>'
-    ).join('')+'</div>';
+    const value=(row,current)=>{
+      if(current===null)return 'Нет данных';
+      if(row.kind!=='concentration')return esc(String(current));
+      const checks=current.checks===null?'Нет данных':current.checks;
+      return esc(current.name??'Нет концентрации')+'<small>Ожидающих проверок · '+checks+'</small>';
+    };
+    return '<div class="queue-balances">'+rows.map(row=>{
+      const focus=row.kind==='concentration';
+      const title=focus?'Концентрация':row.level===null?row.name||'Счётчик':'Ячейки '+row.level+'-го круга';
+      return '<section'+(focus?' class="queue-focus"':'')+'><strong>'+esc(title)+'</strong>'+
+        '<dl><div><dt>В браузере</dt><dd>'+value(row,row.local)+'</dd></div>'+
+        '<div><dt>На сервере</dt><dd>'+value(row,row.server)+'</dd></div></dl></section>';
+    }).join('')+'</div>';
   }
   let reviewSerial=0;
   // A workspace read belongs to the exact view that requested it. Escape may
@@ -274,7 +282,7 @@ const SkazStorage = (() => {
     validateReviewSnapshot(remote);
     const focusContext=contextKey(),restoreMenuFocus=document.activeElement?.id==='resource-review';
     const unit={one:'действие',few:'действия',many:'действий'}[new Intl.PluralRules('ru').select(resourceQueue.length)];
-    modal(`<h2 id="resource-queue-review-title">Сверить очередь</h2><p>В очереди браузера ${resourceQueue.length} ${unit}. На сервере: ${esc(remote.state.profile.name)}, хиты ${remote.state.hp}/${remote.state.maxHp}. Версия ${remote.revision}.</p>${queueBalanceSummary(remote)}<p>При конфликте часть действий уже могла сохраниться. Автоматического объединения нет. Скачай очередь и сравни историю перед ручной корректировкой.</p><p>«Принять сервер» уберёт эти действия из отправки и сохранит их отдельным архивом в этом браузере. На сервер ничего не записывается.</p><div class="dialog-actions"><button id="resource-review-download">Скачать очередь</button><button id="resource-review-accept">Принять сервер и архивировать очередь</button></div>`,{revealFocusOnResize:'when-visible'});
+    modal(`<h2 id="resource-queue-review-title">Сверить очередь</h2><p>В очереди браузера ${resourceQueue.length} ${unit}. На сервере: ${esc(remote.state.profile.name)}, хиты ${remote.state.hp}/${remote.state.maxHp}. Версия ${remote.revision}.</p>${queueBalanceSummary(remote)}<p>Часть действий уже могла сохраниться. Скачай очередь и сверь с историей. Автоматического объединения нет.</p><p>«Принять сервер» оставит очередь в архиве браузера без отправки.</p><div class="dialog-actions"><button id="resource-review-download">Скачать очередь</button><button id="resource-review-accept">Принять сервер и архивировать очередь</button></div>`,{revealFocusOnResize:'when-visible'});
     $('#resource-review-download').onclick=()=>download(JSON.parse(captured),'skaz-resource-queue.json');
     const accept=$('#resource-review-accept');
     if(restoreMenuFocus){
