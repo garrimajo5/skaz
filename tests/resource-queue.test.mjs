@@ -2,6 +2,44 @@ import test from 'node:test';import assert from 'node:assert/strict';import vm f
 const source=readFileSync(new URL('../client/resource-queue.js',import.meta.url),'utf8');const ctx=vm.createContext({});vm.runInContext(readFileSync(new URL('../client/item-charges.js',import.meta.url),'utf8')+'\n'+readFileSync(new URL('../client/health.js',import.meta.url),'utf8')+'\n'+readFileSync(new URL('../client/personal-note.js',import.meta.url),'utf8')+'\n'+source,ctx);const Queue=vm.runInContext('SkazResourceQueue',ctx);
 const memory=()=>{const data=new Map();return {data,getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)};};
 const plain=x=>JSON.parse(JSON.stringify(x));
+test('queue review shows each affected circle once, without rebasing or comparing different games',()=>{
+ const s=openStore(':memory:');
+ try{
+  const q=new Queue(memory(),'review');
+  const base=s.read();
+  q.resetBaseline(base);
+  q.enqueue({kind:'slot',level:1},-1,randomUUID());
+  q.enqueue({kind:'slot',level:1},1,randomUUID());
+  q.enqueue({kind:'slot',level:2},-1,randomUUID());
+  const remote=structuredClone(base);
+  remote.state.slots[1]=0;
+  remote.state.slots[2]=null;
+  const before=plain(q.data);
+  assert.deepEqual(plain(q.reviewBalances(remote)),[
+   {level:1,name:null,local:base.state.slots[1],server:0},
+   {level:2,name:null,local:base.state.slots[2]-1,server:null}
+  ]);
+  assert.deepEqual(plain(q.data),before);
+  for(const key of ['campaignId','characterId','sessionId']){
+   assert.deepEqual(plain(q.reviewBalances({...remote,context:{...remote.context,[key]:'other'}})),[]);
+  }
+ }finally{s.close();}
+});
+
+test('queue review matches counters by id across renames and never substitutes another counter with the same name',()=>{
+ const q=new Queue(memory(),'review');
+ const context={campaignId:'game',characterId:'hero',sessionId:'session'};
+ const counter={id:'a',name:'Заряды',max:3,current:2};
+ const base={revision:0,context,state:{},characterSheet:{counters:[counter]}};
+ q.resetBaseline(base);
+ q.enqueue({kind:'counter',counterId:'a'},-1,randomUUID());
+ const remote=structuredClone(base);
+ remote.characterSheet.counters=[{...counter,id:'b'}];
+ assert.deepEqual(plain(q.reviewBalances(remote)),[{level:null,name:'Заряды',local:1,server:null}]);
+ remote.characterSheet.counters.push({...counter,name:'Переименовано',current:0});
+ assert.deepEqual(plain(q.reviewBalances(remote)),[{level:null,name:'Заряды',local:1,server:0}]);
+});
+
 test('pending undo explains both rows without claiming a server confirmation',()=>{
  const s=openStore(':memory:'),storage=memory();
  try{

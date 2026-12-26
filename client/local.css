@@ -113,6 +113,12 @@ dialog:has(.resource-review){height:min(600px,90dvh);max-height:90dvh;overflow:h
   }
 }
 .wallet-review{min-block-size:max-content}
+.queue-balances { margin-bottom:12px; display:grid; gap:8px; overflow-wrap:anywhere; }
+.queue-balances section { padding:12px; border:1px solid var(--line); border-radius:10px; background:var(--raised); }
+.queue-balances dl { display:flex; flex-wrap:wrap; gap:8px; margin:8px 0 0; }
+.queue-balances dl div { flex:1 1 9ch; min-width:0; }
+.queue-balances dt { color:var(--muted); font-size:14px; }
+.queue-balances dd { margin:0; font-size:20px; font-weight:700; font-variant-numeric:tabular-nums; }
 .wallet-review-label { display: none; }
 .wallet-review th, .wallet-review-label { overflow-wrap: normal; }
 @media (max-width: 560px) {

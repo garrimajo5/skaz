@@ -3,9 +3,10 @@
 const SkazResourceQueue = (() => {
  const clone=value=>JSON.parse(JSON.stringify(value));
  const sameContext=(a,b)=>a&&b&&['campaignId','characterId','sessionId'].every(k=>typeof a[k]==='string'&&a[k]===b[k]);
+ const castCost=r=>r.operation==='restore'?r.receipt.cost:r.command?.cost??r.cost??null;
  function balance(snapshot,r){
   if(r.kind==='note')return {value:snapshot.state.notes?.length,maximum:SkazPersonalNote.maxCount};
-  if(r.kind==='cast')return SkazCasting.balance(snapshot,r.operation==='restore'?r.receipt.cost:r.command?.cost??r.cost??null);
+  if(r.kind==='cast')return SkazCasting.balance(snapshot,castCost(r));
   if(['hp','health'].includes(r.kind))return {value:snapshot.state.hp,maximum:snapshot.state.maxHp};
   if(r.kind==='slot'||r.kind==='inspiration'){
    if(snapshot.characterSheet)throw new Error('Используй счётчики своего класса');
@@ -69,6 +70,26 @@ const SkazResourceQueue = (() => {
    this.persist(next);
   }
   get length(){return this.data?.commands.length||0;}
+  // Compare snapshots, never reapply the browser queue on top of the server.
+  reviewBalances(remote){
+   if(!this.length||!sameContext(this.data.baseline.context,remote?.context))return [];
+   const touched=new Map();
+   for(const {resource} of this.data.commands){
+    const cost=resource.kind==='cast'?castCost(resource):resource;
+    if(cost?.kind==='slot')touched.set('slot:'+cost.level,cost);
+    if(cost?.kind==='counter')touched.set('counter:'+cost.counterId,cost);
+   }
+   if(!touched.size)return [];
+   const local=this.snapshot;
+   return [...touched.values()].map(cost=>{
+    const slot=cost.kind==='slot';
+    const name=slot?null:local.characterSheet.counters.find(c=>c.id===cost.counterId).name;
+    const available=slot?!remote.characterSheet&&remote.state?.slots:Array.isArray(remote.characterSheet?.counters);
+    const server=available?balance(remote,cost)?.value:null;
+    return {level:slot?cost.level:null,name,local:balance(local,cost).value,
+     server:Number.isSafeInteger(server)&&server>=0?server:null};
+   });
+  }
   get head(){return this.length?clone(this.data.commands[0]):null;}
   get snapshot(){if(!this.data)return null;return this.data.commands.reduce(projectOne,clone(this.data.baseline));}
   enqueue(resource,delta,mutationId,targetMutationId){

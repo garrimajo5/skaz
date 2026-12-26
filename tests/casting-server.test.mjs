@@ -75,6 +75,10 @@ test('offline mixed cast/damage/heal/undo survives reload and lost responses; wr
  let q=new Queue(storage,'test');q.resetBaseline(s.read());const first=q.enqueue({kind:'cast',catalogId:focus.id,cost:{kind:'slot',level:2}},1,randomUUID());
  q.enqueue({kind:'health',operation:'damage',temporaryBefore:0},3,randomUUID());assert.throws(()=>q.enqueueUndo(first.mutationId,randomUUID()));
  q.enqueue({kind:'health',operation:'heal',temporaryBefore:0},1,randomUUID());const second=q.enqueue({kind:'cast',catalogId:focus.id,cost:{kind:'slot',level:3}},1,randomUUID());q.enqueueUndo(second.mutationId,randomUUID());q=new Queue(storage,'test');
+ const reviewed=plain(q.reviewBalances(s.read()));
+ assert.deepEqual(reviewed.map(row=>row.level),[2,3]);
+ assert.equal(reviewed[0].local,reviewed[0].server-1);
+ assert.equal(reviewed[1].local,reviewed[1].server);
  const expected=plain(q.snapshot),head=plain(q.head),response=s.changeResource(head),fake=structuredClone(response);fake.resourceReceipt.casting.focusAfter.concentration='fake';assert.throws(()=>q.acknowledge(head,fake));assert.equal(q.head.mutationId,head.mutationId);
  while(q.length){const command=plain(q.head),result=s.changeResource(command);assert.equal(s.changeResource(command).replayed,true);q.acknowledge(command,result);}assert.deepEqual(s.read().state,expected.state);assert.equal(s.read().state.slots[3],1);assert.equal(s.read().state.concentrationChecks.length,1);
 }finally{s.close();}});
