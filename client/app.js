@@ -2303,7 +2303,7 @@ function workspaceNoticeVisible(){
 }
 function resetWorkspaceNoticeLayout(message){
  message.style?.removeProperty('transform');
- message.classList.remove('slot-notice-tight','slot-notice-short','workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only','inventory-undo-compact','book-saved-check');
+ message.classList.remove('undo-receipt-tight','slot-notice-tight','slot-notice-short','workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only','inventory-undo-compact','book-saved-check');
 }
 function workspaceVerticalBounds(viewport,target){
  const start=viewport?.offsetTop??0;
@@ -2597,15 +2597,21 @@ function positionWorkspaceNotice(campaign=false){
  // On crowded screens keep the existing priority for controls over labels.
  // The passive receipt follows the same header as the Undo action. Prefer
  // leaving the title visible, without taking space from interactive controls.
- const shortUndo=(page==='play'||page==='spells')&&message.querySelector('.undo-short')?.offsetWidth;
- const title=shortUndo&&$('.play-heading h1')?.getBoundingClientRect();
+ const undoReceipt=(page==='play'||page==='spells')&&message.querySelector('.undo-status');
+ const title=undoReceipt&&$('.play-heading h1')?.getBoundingClientRect();
  const withTitle=title?.width?[...withLabels,title]:withLabels;
  let shift=offset(undefined,withTitle);
- if(shift===undefined&&withTitle!==withLabels)shift=offset(0,withTitle)??offset(undefined,withLabels);
+ if(shift===undefined&&withTitle!==withLabels)shift=offset(0,withTitle);
  if(shift===undefined&&passiveInventory)shift=offset(0,withLabels)??offset();
  // On empty results, try the space below the list before reducing Undo to its button.
  if(shift===undefined&&emptyInventory)shift=offset(undefined,preferred,bounds.bottom);
- if(shift===undefined){
+ // A menu can leave only the strip between the crest and combat controls.
+ // Re-evaluate the full receipt on every resize, including when the menu closes.
+ if(shift===undefined&&undoReceipt){
+  message.classList.add('undo-receipt-tight');
+  shift=offset(undefined,withTitle)??offset(0,withTitle)??offset(0,controls);
+ }
+ if(shift===undefined&&!undoReceipt){
   message.classList.add('workspace-notice-compact');
   shift=offset();
   if(shift===undefined&&(page==='hero'||page==='spells'))shift=offset(0);
