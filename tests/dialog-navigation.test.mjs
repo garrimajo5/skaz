@@ -851,10 +851,12 @@ test('closing a catalog description reveals its name without disturbing a visibl
  assert.equal(name.getBoundingClientRect().top,16);
 });
 
-for(const target of ['.campaign-form textarea','#play-manual-cast-reason','#quick-note-body','#note-body'])
-test(`${target} restores a visible end across reflow without taking over manual reading or zoom`,()=>{
+for(const [target,props] of Object.entries({
+ draft:{},readonly:{readOnly:true},disabled:{disabled:true},input:{tagName:'INPUT'},
+}))
+test(`dialog reflow only follows active editable textareas: ${target}`,()=>{
  const field={value:'Ворота',selectionStart:5,selectionEnd:6,selectionDirection:'backward',
-  clientWidth:360,clientHeight:100,scrollHeight:300,scrollTop:185,matches:selector=>selector.split(',').some(part=>part.trim()===target)};
+  clientWidth:360,clientHeight:100,scrollHeight:300,scrollTop:185,tagName:'TEXTAREA',...props};
  const viewport={scale:1};
  const document={activeElement:field};
  const scope=vm.createContext({document,window:{visualViewport:viewport},
@@ -866,6 +868,10 @@ test(`${target} restores a visible end across reflow without taking over manual 
  field.clientWidth=280;field.scrollHeight=440;
  remember('scroll'); // layout scroll before the resize event
  resize();
+ if(target!=='draft'){
+  assert.equal(field.scrollTop,185);
+  return;
+ }
  assert.ok(field.scrollTop>=340);
  field.scrollTop=0;remember('scroll');
  field.clientWidth=360;field.scrollHeight=300;resize();

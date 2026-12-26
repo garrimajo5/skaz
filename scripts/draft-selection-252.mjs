@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
-async function assertDraftSelection(field,size,direction,selection,value){
+export async function assertDraftSelection(field,size,direction,selection,value){
  const state=await field.evaluate(e=>{
   const css=getComputedStyle(e),box=e.getBoundingClientRect(),v=visualViewport;
   const close=e.closest('dialog').querySelector('.dialog-close').getBoundingClientRect();

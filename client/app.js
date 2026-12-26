@@ -226,7 +226,9 @@ function restoreTextareaLine(field,previous){
   const oldTop=lineTop(previous);
   if(oldTop==null)return;
   const center=oldTop+previous.line/2-previous.scroll;
-  if(center<0||center>previous.height)return;
+  // A wider layout may temporarily bring the caret back into view while reading.
+  // Keep the reading position through subsequent keyboard and rotation changes.
+  if(center<0||center>previous.height)return caret;
   const top=lineTop(current);
   if(top==null)return;
   if(top<current.scroll)field.scrollTop=Math.floor(top);
@@ -239,14 +241,15 @@ function editingTextareaEnd(field){
 }
 function revealTextareaLine(field,before){
  if(before.nearEnd&&editingTextareaEnd(field))field.scrollTop=field.scrollHeight;
- else restoreTextareaLine(field,before.layout);
+ else return restoreTextareaLine(field,before.layout);
 }
 
 // Keep only geometry for the live control. A re-opened editor never inherits it.
 const dialogTextareaLayouts=new WeakMap();
 function rememberDialogTextarea(event){
  const field=event.target;
- if(field!==document.activeElement||!field.matches('.campaign-form textarea,#play-manual-cast-reason,#quick-note-body,#note-body'))return;
+ // Events are delegated by #dialog-content. New draft editors opt in without an ID list.
+ if(field!==document.activeElement||field.tagName!=='TEXTAREA'||field.readOnly||field.disabled)return;
  const previous=dialogTextareaLayouts.get(field);
  const layout=textareaLayout(field);
  // Chrome can issue a layout scroll before the viewport notification.
@@ -256,11 +259,11 @@ function rememberDialogTextarea(event){
 function resizeDialogTextarea(){
  const field=document.activeElement;
  const previous=dialogTextareaLayouts.get(field);
- if(!previous||(window.visualViewport?.scale??1)!==1)return;
+ if(!previous||field.readOnly||field.disabled||(window.visualViewport?.scale??1)!==1)return;
  const layout=textareaLayout(field);
  if(previous.layout.width===layout.width&&previous.layout.height===layout.height)return;
- revealTextareaLine(field,previous);
- dialogTextareaLayouts.set(field,{layout:textareaLayout(field),nearEnd:textareaEndGap(field)!=null});
+ const readingAt=previous.readingAt===textareaCaret(field)?previous.readingAt:revealTextareaLine(field,previous);
+ dialogTextareaLayouts.set(field,{layout:textareaLayout(field),nearEnd:textareaEndGap(field)!=null,readingAt});
 }
 
 function biographyCursor(field){
