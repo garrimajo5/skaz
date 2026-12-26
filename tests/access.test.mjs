@@ -435,7 +435,8 @@ test('inventory undo exposes only the current users own receipt even for a share
   const add=command(alice,{characterId:first.characterId,catalogId,quantity:1});alice.addInventory(add);
   assert.equal(alice.inventory().undo.mutationId,add.mutationId);assert.equal(master.inventory().undo,null);
   assert.throws(()=>master.undoInventory(command(master,{characterId:first.characterId,targetMutationId:add.mutationId})),{status:404});
-  const undo=command(alice,{characterId:first.characterId,targetMutationId:add.mutationId});alice.undoInventory(undo);
+  const undo=command(alice,{characterId:first.characterId,targetMutationId:add.mutationId});
+  assert.deepEqual(alice.undoInventory(undo).inventory,[]);
   assert.equal(alice.inventory().entries.length,0);assert.equal(alice.undoInventory(undo).replayed,true);
 });
 

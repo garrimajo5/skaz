@@ -108,6 +108,13 @@ async function check(browser,width,height,theme,mode){
   assert.equal(restored.status(),200);
   await ready();
   const end=await snapshot();
+  if(mode!=='reload'){
+   await spend.waitFor();
+   for(const reader of readers)assert.ok(await reader.evaluate(el=>el.isConnected),mode+' undo replaced a reader');
+   const itemIds=await page.locator('[data-play-read="item"]').evaluateAll(nodes=>nodes.map(el=>el.dataset.id));
+   assert.deepEqual(itemIds,[potion,'srd51:2014:item:wand-of-secrets']);
+   assert.equal(await spend.count(),1);
+  }
   assert.equal(commands.length,3);
   assert.equal(commands[2].targetMutationId,commands[0].mutationId);
   assert.equal(end.revision,saved.revision+1);

@@ -630,7 +630,7 @@ export function openStore(filename, {classAdvancement=false, profileWriteFormat=
     if (typeof label !== 'string' || !label.trim() || label.length > 200) throw new AppError(400, 'Нужно описание изменения');
     const responseSnapshot=()=>{
       const snapshot=read();
-      return ['class-advancement','class-resource-binding','inventory-charges','inventory-remove','resource-undo'].includes(operation)
+      return ['class-advancement','class-resource-binding','inventory-charges','inventory-remove','inventory-undo','resource-undo'].includes(operation)
         ? withInventory(snapshot) : snapshot;
     };
     db.exec('BEGIN IMMEDIATE');

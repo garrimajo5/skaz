@@ -24,6 +24,7 @@ try{
  const undo=page.locator('#toast.show #undo');
  const quantity=async()=> (await (await fetch(origin+'/api/inventory')).json()).entries.find(x=>x.catalogId.endsWith(':potion-of-healing'))?.quantity??0;
  const hp=(await state()).hp;
+ const spell=await page.locator('[data-play-read="spell"]').first().elementHandle();
  const focused=()=>page.evaluate(()=>document.activeElement.id||document.activeElement.dataset.playSpend);
  const save=async(kind,fn)=>{
   const response=page.waitForResponse(r=>r.url()===origin+'/api/inventory/'+kind);
@@ -63,6 +64,8 @@ try{
  await save('undo',()=>undo.tap());
  assert.equal(await quantity(),1);
  assert.equal(await focused(),'play-consumables-title');
+ assert.ok(await spell.evaluate(el=>el.isConnected),'restoring the only potion replaced spells');
+ assert.equal(await spend.count(),1);
  await page.reload();await spend.waitFor();
  assert.equal(await quantity(),1);
  assert.equal((await state()).hp,hp);
