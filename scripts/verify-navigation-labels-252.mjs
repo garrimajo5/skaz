@@ -7,6 +7,7 @@ import {resolve} from 'node:path';
 
 const mode=process.argv[3];
 const checks=new Map([
+ ['--note-route',verifyNoteRoute],
  ['--heading',verifyHeadingInsets],['--resources',verifyResourceInsets],
  ['--sheet',verifySheetInsets],['--health',verifyHealthInsets],
  ['--wallet',verifyWalletInsets],['--combat',verifyCombatInsets],
@@ -24,6 +25,86 @@ const profiles=[[1512,982],[1180,820],[820,1180],[1000,568],[744,1133],[390,844]
 const common=['play','hero','spells','inventory','journal','quests','campaign','library'];
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 const rail='.sidebar nav:visible,.bottomnav:visible';
+
+async function verifyNoteRoute(page,session){
+ page.setDefaultTimeout(6500);
+ const resize=async(width,height)=>{
+  await page.setViewportSize({width,height});
+  await settle(page);
+ };
+ const checkIcon=async(button,symbol)=>{
+  const [row]=await button.evaluateAll(measure);
+  assert.equal(row.icon,'#skaz-icon-'+symbol);
+  assert.ok(row.drawn&&row.inside&&row.visible&&row.named,JSON.stringify(row));
+  assert.ok(await button.locator('svg').evaluate(svg=>{
+   const b=svg.getBoundingClientRect();
+   return svg.closest('button').contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+  }),symbol);
+ };
+ await resize(320,568);
+ const note=page.locator('#play-note'),field=page.locator('#quick-note-body');
+ await note.press('Enter');
+ await field.fill('Проверить тропу и ворота. '.repeat(17));
+ await field.press('Control+End');
+ for(const scale of [2,1]){
+  await session.send('Emulation.setPageScaleFactor',{pageScaleFactor:scale});
+  if(scale===2)await resize(568,320);
+  await settle(page);
+  assert.equal(await page.evaluate(()=>visualViewport.scale),scale);
+ }
+ await field.press('Escape');
+ await settle(page);
+ assert.ok(await note.evaluate(e=>document.activeElement===e));
+ const magic=page.locator('.bottomnav [data-page=spells]');
+ await checkIcon(magic,'magic');
+ await magic.tap();
+ await page.locator('.bottomnav [data-page=spells][aria-current=page]').waitFor();
+ await resize(1180,820);
+ const sidebar=page.locator('.sidebar nav'),people=sidebar.locator('[data-campaign-people-shortcut]');
+ await sidebar.locator('[data-page=spells][aria-current=page]').waitFor();
+ await checkIcon(sidebar.locator('[data-page=spells]'),'magic');
+ assert.ok(!await people.isVisible());
+ await sidebar.locator('[data-page=campaign]').tap();
+ const section=page.locator('.campaign-sections [data-target=people][aria-current=page]');
+ await page.locator('.campaign-sections [data-target=people]').tap();
+ await section.waitFor();
+ await resize(1320,900);
+ await people.waitFor();
+ await sidebar.locator('[data-page=spells]').press('Enter');
+ await sidebar.locator('[data-page=spells][aria-current=page]').waitFor();
+ await checkIcon(people,'people');
+ await people.press('Enter');
+ await section.waitFor();
+ await people.focus();
+ for(const [width,height] of [[1319,900],[1320,899],[820,1180],[320,568]]){
+  await resize(width,height);
+  assert.ok(!await people.isVisible());
+  const campaign=page.locator('nav [data-page=campaign]:visible');
+  assert.ok(await campaign.evaluate(e=>document.activeElement===e&&e.getAttribute('aria-current')==='page'));
+  await resize(1320,900);
+  assert.ok(await people.evaluate(e=>document.activeElement===e&&e.getAttribute('aria-current')==='page'));
+ }
+ await resize(320,568);
+ const dock=page.locator('.bottomnav');
+ await dock.locator('[data-page=library]').tap();
+ const library=dock.locator('[data-page=library][aria-current=page]');
+ await library.waitFor();
+ // Tab explores the rail, but only activation may change the selected section.
+ for(const key of ['campaign','quests','journal','inventory','spells']){
+  await page.keyboard.press('Shift+Tab');
+  await settle(page);
+  const rows=await dock.locator('button:visible').evaluateAll(measure);
+  assert.deepEqual(rows.filter(r=>r.focused&&r.visible&&r.drawn&&r.inside).map(r=>r.key),[key]);
+  assert.deepEqual(rows.filter(r=>r.selected).map(r=>r.key),['library']);
+ }
+ await page.keyboard.press('Enter');
+ await dock.locator('[data-page=spells][aria-current=page]').waitFor();
+ await dock.locator('[data-page=play]').tap();
+ await note.press('Enter');
+ assert.equal(await field.inputValue(),'');
+ await field.press('Escape');
+ await field.waitFor({state:'hidden'});
+}
 
 async function verifyTabletDock(page,size){
  const dock=page.locator('.bottomnav');
@@ -852,15 +933,17 @@ try{
     const page=await browser.newPage({hasTouch:true});
     try{
      if(verifyEdges){
-      await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),size===24?'coal':size===16?'atlas':'polar');
+      const theme=size===24?'coal':size===16?'atlas':'polar';
+      await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
       const routes={'--profile':'hero','--class-edit':'hero','--quest':'quests','--event':'journal','--items':'inventory','--mark':'library','--sheet':'hero','--stats':'hero'};
       await page.goto(origin+'/#'+(routes[mode]||'play'));
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.evaluate(()=>document.fonts.ready);
+      if(mode==='--note-route')assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
       await verifyEdges(page,await page.context().newCDPSession(page),size);
      }else await verifyInsets(page,size);
      assert.equal(await revision(),before);
-     console.log(size,'safe areas OK');
+     console.log(size,mode==='--note-route'?'note route OK':'safe areas OK');
     }finally{await page.close();}
     continue;
    }
