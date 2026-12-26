@@ -25,6 +25,7 @@ async function check(width,height,theme,touch){
   await page.goto(origin+'/#play');
   const ready=()=>page.locator('#sync-status[data-state=ready]').waitFor();
   await ready();
+  assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
   const cast=page.locator('[data-play-cast$=":magic-missile"]');
   const form=page.locator('#play-cast-form');
   const submit=form.locator('button[type=submit]');
@@ -92,6 +93,7 @@ async function checkReplacement(theme){
   await page.goto(origin+'/#play');
   const ready=()=>page.locator('#sync-status[data-state=ready]').waitFor();
   await ready();
+  assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
   const cast=id=>page.locator('[data-play-cast$=":'+id+'"]');
   const form=page.locator('#play-cast-form');
   const submit=form.locator('button[type=submit]');
