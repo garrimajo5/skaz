@@ -1,5 +1,11 @@
 # Текущие экраны для приёмки #252
 
+**«Раунд» на телефоне, 26.12.** До 440 CSS px включительно подпись стоит над номером, плюс слева. Старт и следующий раунд занимают одно место. При минимальном шрифте 24 px шапка заранее оставляет место для двух строк во всех вкладках. При боковом вырезе знак номера сессии может занять отдельную строку, цифры остаются вместе.
+
+[390 до](owner-acceptance-current-252/round-390-before.png) и [после](owner-acceptance-current-252/round-390-after.png) · [320 крупно до](owner-acceptance-current-252/round-320-before.png) и [после](owner-acceptance-current-252/round-320-after.png) · [Вырез, промежуточный вариант](owner-acceptance-current-252/round-cutout-before.png) и [после](owner-acceptance-current-252/round-cutout-after.png).
+
+Edge, три темы. `node scripts/verify-session-index-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR` проверил 450 состояний шапки и сессию 108 с боковыми отступами. `node scripts/turn-counter-layout-qa.mjs PLAYWRIGHT_PACKAGE REPORT_JSON` проверил 42 сочетания размера окна, темы и шрифта, включая раунды 9 → 10, 99 → 100 и 9998 → 9999.
+
 **Дневник кампании и журнал сессии, 26.12.** Два тома с закладкой ведут к списку сессий из обзора и из меню кампании. Одна книга в основной навигации открывает текущий журнал. [Телефон до](navigation-icons-252/diary-390-before.png) и [после](navigation-icons-252/diary-390-after.png) · [1512 до](navigation-icons-252/diary-1512-before.png) и [после](navigation-icons-252/diary-1512-after.png).
 
 Edge, `node scripts/verify-campaign-icons-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR`. Системные полосы прокрутки, три темы, включая принудительные цвета на «Атласе», два размера текста, семь размеров окна. 168 переключений разделов и 84 перехода по значкам обзора. Ревизия игры не изменилась.
