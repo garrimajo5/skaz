@@ -4130,6 +4130,18 @@ function dismissOutsideSessionMenu({target}){
 }
 document.addEventListener('focusin',dismissOutsideSessionMenu);
 document.addEventListener('pointerdown',dismissOutsideSessionMenu);
+// Keep spent rows in place across consecutive presses, including the Tab
+// detour through Undo. Otherwise the next circle moves under the finger.
+document.addEventListener('focusout',event=>{
+ const list=event.target.closest?.('#quick-resource-list');
+ if(!list&&event.target.id!=='undo')return;
+ const next=event.relatedTarget;
+ if(next?.closest?.('#quick-resource-list, #undo')){
+  if(list)event.target.closest('[data-resource-exhausted]')?.setAttribute('data-resource-held','');
+  return;
+ }
+ document.querySelectorAll('#quick-resource-list [data-resource-held]').forEach(group=>group.removeAttribute('data-resource-held'));
+});
 let quickResourcePress=null,quickResourceReleaseTimer;
 function releaseQuickResourcePress(){
  clearTimeout(quickResourceReleaseTimer);

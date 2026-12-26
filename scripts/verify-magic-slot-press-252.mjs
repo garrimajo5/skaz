@@ -8,6 +8,81 @@ if(!pkg||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scri
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const url=origin+'/api/resources/change';
+async function checkLastSlot(page,group,buttons,ready){
+ const workspace=async()=> (await (await fetch(origin+'/api/workspace')).json());
+ const before=await workspace();
+ assert.equal(before.state.slots[1],1);
+ const dot=buttons.first();
+ const original=await dot.elementHandle();
+ const frame=()=>page.evaluate(()=>new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(ok))));
+ const read=async()=>{
+  await frame();
+  return original.evaluate(el=>{
+   const box=el.getBoundingClientRect();
+   return [el.isConnected,document.activeElement===el,el.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)),box.x,box.y,scrollY];
+  });
+ };
+ const start=await read();
+ assert.deepEqual(start.slice(0,3),[true,false,true]);
+ const expected=[true,true,true,...start.slice(3)];
+ const gate=Promise.withResolvers();
+ await page.route(url,async route=>{await gate.promise;await route.continue()},{times:1});
+ try{
+  await Promise.all([page.waitForRequest(url),dot.tap()]);
+  assert.equal(await group.locator('.tracker-current').textContent(),'0');
+  assert.deepEqual(await read(),expected,'last slot moved before acknowledgement');
+ }finally{gate.resolve();}
+ await ready();
+ assert.deepEqual(await read(),expected,'last slot moved after acknowledgement');
+ const saved=await workspace();
+ assert.equal(saved.revision,before.revision+1);
+ assert.deepEqual(saved.state.slots,{...before.state.slots,1:0});
+ await Promise.all([page.waitForResponse(url),dot.press('Enter')]);
+ await ready();
+ assert.deepEqual(await read(),expected,'last slot moved after return');
+ const after=await workspace();
+ assert.equal(after.revision,before.revision+2);
+ assert.deepEqual(after.state,before.state);
+ assert.deepEqual(after.context,before.context);
+}
+
+async function checkAdjacentCircle(page,ready){
+ const workspace=async()=> (await (await fetch(origin+'/api/workspace')).json());
+ const before=await workspace();
+ const slots=level=>page.locator('#quick-resource-list button[data-resource=slot'+level+']');
+ const first=slots(1).first(),second=slots(2).first();
+ const spend=async action=>{
+  const [response]=await Promise.all([page.waitForResponse(url),action()]);
+  assert.equal(response.status(),200);
+  await ready();
+ };
+ // Start with just one slot left. Keep the same screen point for both
+ // presses. A locator would silently follow a moving button.
+ assert.equal(before.state.slots[1],1);
+ await spend(()=>first.tap());
+ await second.scrollIntoViewIfNeeded();
+ const point=await second.boundingBox();
+ const tap=()=>page.touchscreen.tap(point.x+point.width/2,point.y+point.height/2);
+ for(const left of [2,1]){
+  await spend(tap);
+  const current=await workspace();
+  assert.deepEqual(current.state.slots,{...before.state.slots,1:0,2:left});
+  assert.deepEqual(await second.boundingBox(),point);
+  assert.ok(await second.evaluate(el=>el===document.activeElement));
+ }
+ assert.equal((await workspace()).revision,before.revision+3);
+ await page.keyboard.press('Tab');
+ await page.locator('#undo:focus').waitFor();
+ await page.keyboard.press('Shift+Tab');
+ assert.deepEqual(await second.boundingBox(),point);
+ await page.locator('#quick-filter-exhausted').focus();
+ await first.waitFor({state:'hidden'});
+ await page.locator('#quick-filter-exhausted').press('Enter');
+ await first.waitFor();
+ for(const button of [first,slots(2).nth(1),slots(2).nth(2)])await spend(()=>button.tap());
+ assert.deepEqual((await workspace()).state,before.state);
+}
+
 async function checkReplay(page,group,buttons,width,height){
  const workspace=async()=> (await (await fetch(origin+'/api/workspace')).json());
  const original=await workspace();
@@ -60,7 +135,8 @@ async function checkReplay(page,group,buttons,width,height){
 }
 
 const fixture=createQuickAccessFixture();
-const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
+const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
+const browser=await chromium.launch({...engine,args:mode?['--blink-settings=minimumFontSize=24']:[]});
 try{
  await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
  const read=async()=> (await (await fetch(origin+'/api/workspace')).json()).state.slots;
@@ -111,13 +187,14 @@ try{
    await page.mouse.up();
    await settled(spend);
    assert.deepEqual(await read(),{...baseline,1:1});
+   await checkLastSlot(page,group,buttons,ready);
    for(const button of [second,first]){
     const restore=page.waitForResponse(url);
     await button.press('Enter');
     await settled(restore);
    }
    assert.deepEqual(await read(),baseline);
-   assert.deepEqual(writes,['POST','POST','POST','POST']);
+   assert.deepEqual(writes,Array(6).fill('POST'));
    assert.deepEqual(await position(),before);
    assert.ok(await group.evaluate(el=>!el.hasAttribute('data-resource-pending')));
    for(const button of originals)assert.ok(await button.evaluate(el=>el.isConnected));
@@ -156,6 +233,7 @@ try{
    release();
    await ready();
    assert.equal((await read())[1],1);
+   if(route==='play')await checkAdjacentCircle(page,ready);
    await tap(second);
    await tap(slots.nth(2));
    assert.deepEqual(await read(),baseline);
