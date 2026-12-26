@@ -686,7 +686,7 @@ const SkazPlay = (()=>{
   const explanation=agreed
    ? '<p class="small">Согласовано с мастером для этого заклинания '+level+' круга.</p>'
    : '<p class="cast-warning">'+shortage+'</p>';
-  modal('<h2>'+escape(entry.name.ru)+' · ручное сотворение</h2>'+explanation+
+  modal('<h2 id="play-manual-cast-title">'+escape(entry.name.ru)+' · ручное сотворение</h2>'+explanation+
    '<form id="play-manual-cast-form" data-safe-entry data-fit-dialog-viewport data-close-on-route-change><p>Запись появится в истории и личных заметках. Ячейки, концентрация и эффекты остаются как есть.</p>'+
    '<label for="play-manual-cast-reason">Пояснение (необязательно)</label><textarea id="play-manual-cast-reason" maxlength="500">'+escape(agreed?.reason||'')+'</textarea>'+
    '<label class="manual-cast-agreement"><input id="play-manual-cast-agreed" type="checkbox" '+(agreed?'checked':'')+'> Согласовано с мастером (необязательно)</label>'+
