@@ -54,7 +54,34 @@ async function check(width,height,theme,sheet){
    await route.abort('failed');
   },{times:1});
   await activate(cast);
-  await page.locator('#play-manual-cast-reason').fill('Разрешение для проверки');
+  const reason=page.locator('#play-manual-cast-reason');
+  const draft='Разрешение мастера на ритуал. '.repeat(12);
+  await reason.fill(draft);
+  await page.keyboard.press('ArrowLeft');
+  const offset=draft.length-1;
+  for(const size of [{width:height,height:width},{width:390,height:300},{width,height}]){
+   await page.setViewportSize(size);
+   await frame(page);
+   const agreement=page.locator('#play-manual-cast-agreed');
+   const submit=page.locator('#play-manual-cast-form [type=submit]');
+   for(const [key,target] of [['Tab',agreement],['Tab',submit],['Shift+Tab',agreement],['Shift+Tab',reason]]){
+    await page.keyboard.press(key);
+    await frame(page);
+    assert.ok(await target.evaluate(el=>{
+     const b=el.getBoundingClientRect();
+     return document.activeElement===el&&el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+    }),key+' to '+target+' at '+JSON.stringify(size));
+   }
+   assert.equal(await reason.inputValue(),draft);
+   const result=await reason.evaluate(e=>{
+    const b=e.getBoundingClientRect(),r=e.closest('dialog').getBoundingClientRect();
+    return {start:e.selectionStart,end:e.selectionEnd,focused:document.activeElement===e,
+     hit:e.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2)),
+     inside:b.top>=r.top&&b.bottom<=r.bottom};
+   });
+   assert.deepEqual(result,{start:offset,end:offset,focused:true,hit:true,inside:true},JSON.stringify(size));
+  }
+  await reason.fill('Разрешение для проверки');
   await page.locator('#play-manual-cast-agreed').check();
   await activate(page.locator('#play-manual-cast-form [type=submit]'));
   await page.locator('#sync-status[data-state=problem]').waitFor();
