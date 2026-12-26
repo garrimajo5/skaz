@@ -989,7 +989,12 @@ input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{b
  .bottomnav[data-short-labels] :is(.nav-play-caption,.nav-library-full){display:none}
  .bottomnav[data-short-labels] :is(.nav-play-short,.nav-library-short){display:block}
  .bottomnav[data-short-labels]{--dock-inset:0px}
- .bottomnav[data-short-labels] button{padding-inline:1px}
+ /* Keep compact captions apart at large font sizes while retaining all eight at 720px. */
+ .bottomnav[data-short-labels] button{
+   flex-basis: max-content;
+   min-inline-size: 44px;
+   padding-inline: clamp(1px, 0.3ch - 2px, 6px);
+ }
 }
 @media(max-width:479px){
  .bottomnav .nav-play-caption{display:none}

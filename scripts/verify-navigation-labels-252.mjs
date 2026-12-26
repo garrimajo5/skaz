@@ -118,6 +118,11 @@ async function verifyTabletDock(page,size){
   assert.ok(rows.every(r=>r.visible&&r.named&&r.inside&&r.centered&&r.rect[0]>=44&&r.rect[1]>=44),JSON.stringify(rows));
   assert.equal(await dock.getByRole('button',{name:/Справочник/}).count(),1);
   const short=size===24&&width<1000;
+  if(short){
+   const gaps=rows.slice(1).map((row,i)=>row.labelLeft-rows[i].labelRight);
+   assert.ok(Math.min(...gaps)>=5,JSON.stringify({width,size,gaps}));
+   assert.ok(Math.max(...gaps)-Math.min(...gaps)<1,JSON.stringify({width,size,gaps}));
+  }
   assert.equal((await buttons.first().innerText()).trim(),short?'Игра':'Быстрый доступ');
   assert.equal((await buttons.last().innerText()).trim(),short?'Справка':'Справочник');
   for(const [target,key] of [[buttons.last(),'library'],[buttons.first(),'play']]){
@@ -848,6 +853,29 @@ async function verifyInsets(page,size){
     if(i)await page.keyboard.press('Tab');
     await settle(page);
     await check(i,left,right,bottom,width);
+   }
+  }
+ }
+ // Tapping an already focused tab after a pan does not fire focusin again.
+ if(size===24){
+  for(const [width,height] of [[320,568],[480,800],[568,320]]){
+   await page.setViewportSize({width,height});await settle(page);
+   for(const key of ['library','play']){
+    const button=dock.locator('[data-page='+key+']');
+    for(let tap=1;tap<=2;tap++){
+     await dock.evaluate((nav,key)=>{
+      nav.scrollLeft=key==='play'?24:nav.scrollWidth-nav.clientWidth-24;
+     },key);
+     await settle(page);
+     const area=await dock.boundingBox(),box=await button.boundingBox();
+     const left=key==='play';
+     assert.ok(left?box.x<area.x:box.x+box.width>area.x+area.width,'partially hidden '+key);
+     // Locator.tap would reveal the entire tab before tapping it.
+     await page.touchscreen.tap(area.x+(left?12:area.width-12),box.y+box.height/2);
+     await settle(page);
+     const [row]=await button.evaluateAll(measure);
+     assert.ok(row.selected&&row.visible&&row.inside,JSON.stringify({width,key,tap,row}));
+    }
    }
   }
  }
