@@ -50,11 +50,15 @@ async function check(width,height,theme,touch){
    await page.setViewportSize(size);await frame(page);
    const geometry=await submit.evaluate(b=>{
     const f=b.form,d=f.closest('dialog'),r=b.getBoundingClientRect();
-    const p=f.querySelector('output').getBoundingClientRect(),box=d.getBoundingClientRect();
-    return {focus:b===document.activeElement,hit:b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),
+    const output=f.querySelector('output'),p=output.getBoundingClientRect(),box=d.getBoundingClientRect();
+    const close=d.querySelector('.dialog-close').getBoundingClientRect();
+    const range=document.createRange();
+    range.selectNodeContents(output);
+    const covered=[...range.getClientRects()].some(t=>t.width>0&&t.left<close.right&&t.right>close.left&&t.top<close.bottom&&t.bottom>close.top);
+    return {covered,focus:b===document.activeElement,hit:b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)),
      overflow:d.scrollWidth-d.clientWidth,price:p.top,top:box.top,end:r.bottom,bottom:box.bottom};
    });
-   assert.ok(geometry.hit&&geometry.focus&&geometry.overflow<=1&&geometry.end<=geometry.bottom+1&&geometry.price>=geometry.top-1,JSON.stringify({size,geometry}));
+   assert.ok(!geometry.covered&&geometry.hit&&geometry.focus&&geometry.overflow<=1&&geometry.end<=geometry.bottom+1&&geometry.price>=geometry.top-1,JSON.stringify({size,geometry}));
   }
   await page.keyboard.press('Escape');
   await frame(page);
