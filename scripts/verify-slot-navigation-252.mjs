@@ -12,14 +12,13 @@ const endpoint=origin+'/api/resources/change';
 const workspace=async()=>await (await fetch(origin+'/api/workspace')).json();
 const fixture=createQuickAccessFixture({campaignPeople:true,lastSlot:true});
 
-async function checkShortUndo(page,saved){
+async function checkUndoReceipt(page,saved){
  const receipt=page.locator('#toast.show[data-resource-notice='+(saved?'saved':'pending')+'] .undo-status');
  await receipt.waitFor();await frame(page);
  const detail=await receipt.locator('.undo-detail').textContent();
  assert.ok(detail.includes('0 → 1')&&detail.endsWith(saved?'сохранено':'в очереди'),detail);
  const short=await receipt.locator('.undo-short').isVisible();
  if(page.viewportSize().height<=320)assert.ok(short);
- if(!short)return;
  const layout=await receipt.evaluate(el=>{
   const r=el.getBoundingClientRect(),box=el.closest('#toast').getBoundingClientRect();
   const blocked=[...document.querySelectorAll('.play-heading h1,.play-heading button,#session-menu-trigger,#workspace-hero-link')].filter(e=>{
@@ -35,6 +34,11 @@ async function checkShortUndo(page,saved){
    text:el.querySelector('.undo-short').innerText.trim(),
    visible:r.left>=0&&r.right<=document.documentElement.clientWidth+1&&r.top>=0&&r.bottom<=innerHeight+1};
  });
+ if(!short){
+  assert.deepEqual(layout.blocked,[]);
+  assert.ok(layout.visible&&!layout.gutter);
+  return;
+ }
  assert.deepEqual(layout,{gutter:0,blocked:[],clock:!saved,text:saved?'Отменено':'Отмена',visible:true});
 }
 
@@ -116,16 +120,16 @@ async function check(browser,width,height,theme,from,manual=false){
   const point=await undo.boundingBox();
   await page.touchscreen.tap(point.x+point.width/2,point.y+point.height/2);
   await problem();
-  await checkShortUndo(page,false);
+  await checkUndoReceipt(page,false);
   if(!manual)await navigate(from);
   await retry();
-  await checkShortUndo(page,true);
+  await checkUndoReceipt(page,true);
   if(manual){
    // Keep the menu open as the full receipt replaces the short one and back.
    for(const h of [319,321,320]){
     await page.setViewportSize({width,height:h});
     await frame(page);await frame(page);
-    await checkShortUndo(page,true);
+    await checkUndoReceipt(page,true);
    }
   }
   const after=await workspace();
