@@ -722,7 +722,10 @@ test('keyboard focus reveals the whole class card above the sticky review footer
  copyHeight=92;
  region.scrollTop=0;
  vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
- assert.equal(region.scrollTop,262,'the title is visible if the requirements cannot fit');
+ assert.equal(title.getBoundingClientRect().top,20,'an oversized class starts at the top of the usable region');
+ assert.equal(footerTop-title.getBoundingClientRect().bottom,41,'the space below the title shows the first requirements');
+ vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ assert.equal(region.scrollTop,303,'a second layout does not move the selection');
  assert.equal(copyScrolls,1);
  assert.equal(titleScrolls,1);
 

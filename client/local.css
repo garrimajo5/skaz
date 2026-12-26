@@ -618,7 +618,7 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
  /* The focus handler measures this wrapper when only the title fits above Next. */
  #class-advancement-host .advancement-class-initial + span { grid-area: 1 / 1 / 2 / -1; }
  #class-advancement-host .advancement-class-card small { padding-inline-end: 22px; }
- #class-advancement-host .advancement-class-marker { grid-area: 1 / 2; align-self: end; }
+ #class-advancement-host .advancement-class-marker { grid-area: 1 / 2; align-self: center; }
 }
 @media (max-width: 419px) and (min-height: 480px) {
  /* Reserve the close target above the scrollport instead of beside every class. */

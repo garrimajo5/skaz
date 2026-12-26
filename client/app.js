@@ -3644,6 +3644,10 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const description=resizeFocus&&isOpenAdvancementReading(field)
   ?field.nextElementSibling:null;
  let readingMargin=0;
+ // A tall class card cannot fit above Next. Keep its title and as many details as fit together.
+ if(classTitle&&!showClassText){
+  readingMargin=Math.max(0,bottom-top-targetBounds.height-2*clearance);
+ }
  // Reserve the existing status area before a write. Keep the controls in
  // place when the label changes to Retry and the status gains text.
  const feedback=showLabel?label.nextElementSibling:null;
