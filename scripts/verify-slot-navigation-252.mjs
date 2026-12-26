@@ -1,0 +1,147 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+import {createQuickAccessFixture} from './quick-access-fixture.mjs';
+import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
+
+const [pkg,mode]=process.argv.slice(2);
+if(!pkg||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-slot-navigation-252.mjs PLAYWRIGHT_PACKAGE [--large-type]');
+const {chromium}=createRequire(resolve(pkg))('playwright');
+const origin='http://127.0.0.1:4337';
+const endpoint=origin+'/api/resources/change';
+const workspace=async()=>await (await fetch(origin+'/api/workspace')).json();
+const fixture=createQuickAccessFixture({campaignPeople:true,lastSlot:true});
+
+async function checkShortUndo(page,saved){
+ const receipt=page.locator('#toast.show[data-resource-notice='+(saved?'saved':'pending')+'] .undo-status');
+ await receipt.waitFor();await frame(page);
+ const detail=await receipt.locator('.undo-detail').textContent();
+ assert.ok(detail.includes('0 → 1')&&detail.endsWith(saved?'сохранено':'в очереди'),detail);
+ if(!await receipt.locator('.undo-short').isVisible())return;
+ const layout=await receipt.evaluate(el=>{
+  const r=el.getBoundingClientRect(),box=el.closest('#toast').getBoundingClientRect();
+  const blocked=[...document.querySelectorAll('.play-heading h1,.play-heading button,#session-menu-trigger,#workspace-hero-link')].filter(e=>{
+   // A heading can span the whole row. Its unused inline space is valid.
+   const target=e.matches('h1')?document.createRange():e;
+   if(target!==e)target.selectNodeContents(e);
+   const b=target.getBoundingClientRect(),line=e.getBoundingClientRect();
+   return b.width&&b.height&&getComputedStyle(e).visibility==='visible'&&
+    b.left<box.right-1&&b.right>box.left+1&&Math.max(b.top,line.top)<box.bottom-1&&Math.min(b.bottom,line.bottom)>box.top+1;
+  }).map(e=>e.id||e.tagName);
+  const icon=el.querySelector('[data-ui-icon=pending] svg');
+  return {gutter:el.offsetWidth-el.clientWidth,blocked,clock:Boolean(icon?.getBBox().width),
+   text:el.querySelector('.undo-short').innerText.trim(),
+   visible:r.left>=0&&r.right<=document.documentElement.clientWidth+1&&r.top>=0&&r.bottom<=innerHeight+1};
+ });
+ assert.deepEqual(layout,{gutter:0,blocked:[],clock:!saved,text:saved?'Отменено':'Отмена',visible:true});
+}
+
+async function retryDuringEdit(page,{to,width,height,from,theme,gate,problem,retry}){
+ const field=page.locator(to==='spells'?'#personal-spell-search input[name=q]':'#quick-note-body');
+ await page.locator(to==='spells'?'.book-filters summary':'#play-note').tap();
+ await field.fill('Луч ода');
+ await field.evaluate(el=>el.setSelectionRange(4,4));
+ const original=await field.elementHandle();
+ const draft=async(text,index)=>{
+  await frame(page);
+  const state=await original.evaluate(el=>{
+   const r=el.getBoundingClientRect(),v=visualViewport;
+   return [document.activeElement===el,el.value,el.selectionStart,el.selectionEnd,
+    r.top>=v.offsetTop-1&&r.bottom<=v.offsetTop+v.height+1,
+    document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===el];
+  });
+  assert.deepEqual(state,[true,text,index,index,true,true],JSON.stringify({from,width,height,theme,state}));
+ };
+ await page.setViewportSize({width:height,height:width});
+ await resizeVisibleArea(page,Math.floor(width*.515),0);
+ gate.resolve();await problem();
+ await draft('Луч ода',4);
+ await page.keyboard.insertText('хо');
+ await retry();
+ await draft('Луч хоода',6);
+ await page.keyboard.insertText('л');
+ await draft('Луч холода',7);
+ await resizeVisibleArea(page,null,null);
+ if(to==='play'){
+  await page.keyboard.press('Escape');
+  await page.locator('#dialog').waitFor({state:'hidden'});
+ }
+}
+
+async function check(browser,width,height,theme,from,manual=false){
+ const to=from==='play'?'spells':'play';
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+ page.setDefaultTimeout(6000);
+ const commands=[];
+ const gate=Promise.withResolvers();
+ const ready=()=>page.locator('#sync-status[data-state=ready]').waitFor();
+ const problem=()=>page.locator('#sync-status[data-state=problem]').waitFor();
+ const group=k=>page.locator((k==='play'?'#quick-resource-list':'#magic-slot-balances')+' [data-resource-key=slot1]');
+ const navigate=async k=>{await page.locator('nav:visible [data-page='+k+']:visible').tap();await group(k).waitFor()};
+ const retry=async()=>{
+  if(manual){
+   if(!await page.locator('#session-menu[open]').isVisible())await page.locator('#session-menu-trigger').tap();
+   await page.locator('#resource-send').tap();
+  }else await Promise.all([page.waitForRequest(endpoint),page.evaluate(()=>window.dispatchEvent(new Event('online')))]);
+  await ready();await frame(page);
+ };
+ try{
+  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+  await page.goto(origin+'/#'+from);await ready();
+  const before=await workspace();
+  assert.equal(before.state.slots[1],1);
+  // Keep the writes. Lose the original replies to both the spend and its undo.
+  await page.route(endpoint,async route=>{
+   commands.push(route.request().postDataJSON());
+   const index=commands.length;
+   const response=await route.fetch();
+   if(index===1)await gate.promise;
+   await route.fulfill(index===1||index===3?{response,body:'{'}:{response});
+  });
+  const first=group(from).locator('button[data-resource=slot1]').first();
+  await Promise.all([page.waitForRequest(endpoint),first.tap()]);
+  await navigate(to);
+  assert.ok(await group(to).evaluate(el=>el.hasAttribute('data-resource-pending')));
+  if(manual){
+   gate.resolve();await problem();await retry();
+  }else await retryDuringEdit(page,{to,width,height,from,theme,gate,problem,retry});
+  const spent=await workspace();
+  assert.equal(spent.revision,before.revision+1);
+  assert.deepEqual(spent.state.slots,{...before.state.slots,1:0});
+  assert.deepEqual(commands[0],commands[1]);
+  const undo=page.locator('#toast.show #undo');
+  await undo.waitFor();await frame(page);
+  const point=await undo.boundingBox();
+  await page.touchscreen.tap(point.x+point.width/2,point.y+point.height/2);
+  await problem();
+  await checkShortUndo(page,false);
+  if(!manual)await navigate(from);
+  await retry();
+  await checkShortUndo(page,true);
+  const after=await workspace();
+  assert.equal(commands.length,4);
+  assert.deepEqual(commands[2],commands[3]);
+  assert.ok(commands[0].mutationId);
+  assert.equal(commands[2].targetMutationId,commands[0].mutationId);
+  assert.notEqual(commands[0].mutationId,commands[2].mutationId);
+  assert.equal(after.revision,before.revision+2);
+  assert.deepEqual(after.state,before.state);
+  assert.deepEqual(after.context,before.context);
+  assert.equal(await group(manual?to:from).evaluate(el=>el.hasAttribute('data-resource-pending')),false);
+  console.log(theme,width,height,from,manual?'menu':'online','OK');
+ }finally{gate.resolve();await page.close()}
+}
+
+try{
+ await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+ const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
+ const browser=await chromium.launch({...engine,args:mode?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
+ try{
+  for(const [w,h,theme] of [[320,212,'polar'],[568,320,'atlas'],[390,270,'coal'],[700,212,'polar']]){
+   for(const from of ['play','spells'])await check(browser,w,h,theme,from,true);
+  }
+  for(const [w,h,theme] of [[320,568,'polar'],[568,320,'atlas'],[820,1180,'coal'],[1180,820,'polar']]){
+   for(const from of ['play','spells'])await check(browser,w,h,theme,from);
+  }
+ }finally{await browser.close()}
+}finally{await fixture.stop()}

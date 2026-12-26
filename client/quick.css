@@ -270,9 +270,11 @@ body[data-page]:not([data-concentration-question="true"]) > #toast.show[data-pos
 }
 #toast .undo-short { display: none; }
 @media (max-height: 320px) {
- #toast > .undo-status { max-inline-size: 124px; max-block-size: none; line-height: 1.1; }
+ /* Only the short label participates in layout here. Let it wrap without
+    turning fractional line-height rounding into a one-pixel scroll range. */
+ #toast > .undo-status { max-inline-size: 124px; max-block-size: none; line-height: 1.1; overflow: visible; }
  #toast .undo-detail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
- #toast .undo-short { display: block; }
+ #toast .undo-short { display: flex; align-items: center; gap: 5px; }
  body[data-page="inventory"] #toast.inventory-undo-compact[data-kind="success"]:not([data-persistent="true"]) {
   max-width: calc(100vw - 70px);
   padding: 0 3px;
