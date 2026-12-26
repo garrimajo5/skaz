@@ -802,6 +802,34 @@ test('old casting confirmations cannot apply after a route round trip',async()=>
  }
 });
 
+test('manual price follows the chosen counter and circle, and only the submitted counter is spent',async()=>{
+ const h=harness();
+ const counters=[{id:'slot-a',name:'Первый',current:2,max:3},{id:'slot-b',name:'Личный <заряд>',current:1,max:4}];
+ h.setSheet({level:5,counters});
+ const choice=dataset=>({dataset,setAttribute(key,value){this[key]=value;}});
+ const buttons=counters.map(c=>choice({castCounter:c.id}));
+ const levels=['2','7'].map(castCircle=>choice({castCircle}));
+ const original=h.document.querySelectorAll;
+ h.document.querySelectorAll=s=>s==='[data-cast-counter]'?buttons:s==='[data-cast-circle]'?levels:original(s);
+ await loaded(h,[spell('Manual',2)]);
+ await h.click('',{playCast:'Manual'});
+ const price=h.get('cast-counter-price');
+ assert.equal(price.textContent,'Первый\n−1 · 2\u00a0круг');
+ assert.match(h.html(),/aria-describedby="cast-counter-price"/);
+ assert.doesNotMatch(h.html(),/<заряд>/);
+ buttons[1].onclick();
+ assert.equal(price.textContent,'Личный <заряд>\n−1 · 2\u00a0круг');
+ levels[1].onclick();
+ assert.equal(price.textContent,'Личный <заряд>\n−1 · 7\u00a0круг');
+ for(const group of [buttons,levels])assert.deepEqual(group.map(b=>b['aria-pressed']),['false','true']);
+ assert.equal(h.casts.length,0);
+ const submit=h.get('play-cast-form').onsubmit;
+ submit({preventDefault(){}});
+ submit({preventDefault(){}});
+ assert.equal(h.casts.length,1);
+ assert.deepEqual({...h.casts[0][1]},{kind:'counter',counterId:'slot-b',level:7});
+});
+
 test('manual casting remains explicit and has no native select',async()=>{
  const h=harness();h.setSheet({level:5,counters:[{id:'manual-slot',name:'Мой ресурс',current:2,max:3}]});await loaded(h,[spell('Manual',2)]);await h.click('',{playCast:'Manual'});assert.equal(h.casts.length,0);
  assert.equal(h.get('dialog').revealFocusOnResize,true);assert.match(h.html(),/Мой ресурс/);assert.match(h.html(),/data-cast-circle="2"/);assert.doesNotMatch(h.html(),/<select/);h.get('play-cast-form').onsubmit({preventDefault(){}});assert.equal(JSON.stringify(h.casts[0][1]),JSON.stringify({kind:'counter',counterId:'manual-slot',level:2}));

@@ -9,7 +9,7 @@ const spellNames = [
   'misty-step', 'fireball', 'counterspell',
 ];
 
-export function createQuickAccessFixture({lastSlot = false, emptyThirdCircle = false, wizardBook = false, loseCastResponse = false,coinWalletWrites = false,campaignPeople = false, classAdvancement = false, chargedItem = false, healingPotions = true, extraItems = [], extraSpells = [], quests = [], journalProposal = false} = {}) {
+export function createQuickAccessFixture({lastSlot = false, emptyThirdCircle = false, wizardBook = false, wizardCounters = [], loseCastResponse = false,coinWalletWrites = false,campaignPeople = false, classAdvancement = false, chargedItem = false, healingPotions = true, extraItems = [], extraSpells = [], quests = [], journalProposal = false} = {}) {
   const store = openStore(':memory:',{coinWalletWrites,campaignPeople,classAdvancement});
   const initial = store.read();
   store.createCampaign({
@@ -43,7 +43,7 @@ export function createQuickAccessFixture({lastSlot = false, emptyThirdCircle = f
     });
   }
   if (wizardBook) store.saveCharacterSheet(command({
-    sheet:{ruleset:'5e-2014',ancestry:'',className:'Волшебник',subclass:'',level:9,counters:[],spellLearning:'spellbook'},
+    sheet:{ruleset:'5e-2014',ancestry:'',className:'Волшебник',subclass:'',level:9,counters:wizardCounters,spellLearning:'spellbook'},
   }));
   for (const name of [...spellNames,...(wizardBook?['light','fly']:[]),...extraSpells]) {
     store.setSpell(command({catalogId: 'srd51:2014:spell:' + name, status: 'prepared'}));
