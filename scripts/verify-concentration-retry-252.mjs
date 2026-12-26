@@ -151,6 +151,7 @@ async function check(browser,width,height,theme,mode){
     const row=p.locator('.queue-focus');
     await row.waitFor();
     assert.deepEqual(await row.locator('dd').evaluateAll(nodes=>nodes.map(el=>el.firstChild.textContent)),['Сопротивление','Невидимость']);
+    assert.deepEqual(await row.locator('small').allTextContents(),['Ожидающих проверок · 0','Ожидающих проверок · 0']);
     assert.ok(await row.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
     const accept=p.locator('#resource-review-accept');
     await accept.click();
