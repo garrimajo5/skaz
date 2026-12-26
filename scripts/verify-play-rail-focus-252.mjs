@@ -11,6 +11,43 @@ const origin='http://127.0.0.1:4337';
 const fixture=createQuickAccessFixture({chargedItem:true});
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 
+async function verifyResourceTabOrder(page){
+ for(const [width,height] of [[390,844],[320,568],[844,390],[820,1180],[1180,820],[1512,982]]){
+  await page.setViewportSize({width,height});await frame(page);
+  const controls=page.locator('.play-resources :is(button:enabled,summary):visible');
+  const count=await controls.count();
+  assert.equal(await controls.and(page.locator('#rest')).count(),1);
+  assert.ok(await controls.and(page.locator('[data-resource=slot3]')).count()>0);
+  // The keyboard can also stop on a scrollable region between the buttons.
+  const regions=await page.locator('.play-resources [tabindex]:visible').count();
+  let forward;
+  await controls.first().focus();
+  for(const key of ['Tab','Shift+Tab']){
+   const seen=new Set();
+   for(let i=0;i<count+regions;i++){
+    await frame(page);
+    const active=await controls.evaluateAll(nodes=>{
+     const el=document.activeElement,box=el.getBoundingClientRect();
+     return {index:nodes.indexOf(el),id:el.id||el.dataset.resource,inside:!!el.closest('.play-resources'),
+      hit:el.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))};
+    });
+    const context=JSON.stringify({width,height,key,active,seen:seen.size,count});
+    assert.ok(active.inside,context);
+    if(active.index>=0){
+     assert.ok(active.hit&&!seen.has(active.index),context);
+     seen.add(active.index);
+    }
+    if(seen.size===count)break;
+    await page.keyboard.press(key);
+   }
+   assert.equal(seen.size,count);
+   if(key==='Tab')forward=[...seen];
+   else assert.deepEqual([...seen],forward.reverse());
+  }
+  console.log(width,height,count,'reachable in both directions');
+ }
+}
+
 const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
 try{
  await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
@@ -21,6 +58,8 @@ try{
  await page.locator('#sync-status[data-state=ready]').waitFor();
  const ready=page.locator('#quick-resource-list');
  await ready.waitFor();
+ await verifyResourceTabOrder(page);
+ await page.setViewportSize({width:390,height:844});await frame(page);
  await page.locator('#play-battle-toggle').tap();await frame(page);
  for(const [sel,width,height] of [
   ['#quick-filter-exhausted',999,600],
