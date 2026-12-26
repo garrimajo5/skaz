@@ -12,7 +12,7 @@ const checks=new Map([
  ['--wallet',verifyWalletInsets],['--combat',verifyCombatInsets],
  ['--charges',verifyChargeInsets],['--manual',verifyManualInsets],['--stats',verifyStatsInsets],['--items',verifyItemInsets],['--mark',verifyMarkInsets],
  ['--notes',verifyNoteInsets],['--event',verifyEventInsets],['--quest',verifyQuestInsets],['--session',verifySessionInsets],
- ['--class-edit',verifyClassEditInsets],
+ ['--class-edit',verifyClassEditInsets],['--profile',verifyProfileInsets],['--summon-hp',verifySummonHpInsets],
 ]);
 const verifyEdges=checks.get(mode);
 const insets=Boolean(verifyEdges)||mode==='--insets';
@@ -175,6 +175,39 @@ async function verifyHealthInsets(page,session,size){
  await verifyEntryInsets(page,session,size,field,close,apply);
  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
  assert.ok(await trigger.evaluate(el=>document.activeElement===el));
+}
+
+async function verifyProfileInsets(page,session,size){
+ const dialog=page.locator('#dialog'),trigger=page.locator('#edit-profile');
+ await trigger.press('Enter');
+ const original=new Map();
+ for(const [key,value] of [
+  ['name','Ариэль из северных земель '.repeat(3).trim()],
+  ['tagline','Хранитель дорог между мирами '.repeat(4).trim()],
+  ['campaign','Сказание о пропавшем караване '.repeat(3).trim()],
+ ]){
+  const field=dialog.locator('#profile-'+key);
+  original.set(key,await field.inputValue());
+  await field.fill(value);await settle(page);
+  await verifyEntryInsets(page,session,size,field,dialog.locator('.dialog-close'),dialog.locator('#save-profile'),value,{longText:true});
+ }
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
+ assert.ok(await trigger.evaluate(el=>document.activeElement===el));
+ await trigger.press('Enter');
+ for(const [key,value] of original)assert.equal(await dialog.locator('#profile-'+key).inputValue(),value);
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+}
+
+async function verifySummonHpInsets(page,session,size){
+ const trigger=page.locator('#play-summons'),dialog=page.locator('#dialog');
+ await trigger.tap();
+ const form=dialog.locator('#play-summon-form'),hp=form.locator('#play-summon-hp');
+ await form.locator('[name=name]').fill('Страж');
+ await form.locator('[name=maximum]').fill('12');
+ await hp.fill('10');await hp.press('ArrowLeft');await settle(page);
+ await verifyEntryInsets(page,session,size,hp,dialog.locator('.dialog-close'),form.locator('[type=submit]'),'10',{cursor:1});
+ await hp.press('Backspace');assert.equal(await hp.inputValue(),'0');
+ await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
 }
 
 async function verifyClassEditInsets(page,session,size){
@@ -421,7 +454,9 @@ async function checkEntry(size,control,bounds,focused=true){
   // A centred hit test misses a close button covering the end of a long line.
   if(!el.matches('.dialog-close')){
    const close=el.closest('dialog').querySelector('.dialog-close').getBoundingClientRect();
-   if(close.left<b.right&&close.right>b.left&&close.top<b.bottom&&close.bottom>b.top)return {overlap:true,id:el.id||el.name||el.className,width:innerWidth,height:innerHeight};
+   const style=getComputedStyle(el);
+   const gap=el.matches('.profile-editor input:focus-visible')?3+parseFloat(style.outlineWidth)+parseFloat(style.outlineOffset)-1:0;
+   if(close.left<b.right+gap&&close.right>b.left-gap&&close.top<b.bottom+gap&&close.bottom>b.top-gap)return {overlap:true,id:el.id||el.name||el.className,width:innerWidth,height:innerHeight};
   }
   return {id:el.id||el.className,active:el===document.activeElement,hit:el.contains(hit),
    left:b.left,right:innerWidth-b.right,top:b.top,bottom:innerHeight-b.bottom,
@@ -431,7 +466,7 @@ async function checkEntry(size,control,bounds,focused=true){
   Object.entries(bounds).every(([edge,n])=>state[edge]>=n-1),JSON.stringify({size,state,bounds}));
 }
 
-async function verifyEntryInsets(page,session,size,field,close,apply,value='6',{longText=false}={}){
+async function verifyEntryInsets(page,session,size,field,close,apply,value='6',{longText=false,cursor}={}){
  for(const [width,height,k] of [[320,568,260],[390,844,320],[568,320,154],[844,390,168],[744,1133,570],[1133,744,330],[820,1180,580],[1180,820,374]]){
   await page.setViewportSize({width,height});await settle(page);
   for(const [left,right,top,bottom] of [[0,0,0,0],[44,0,0,20],[0,44,0,20],[0,0,32,28]]){
@@ -446,6 +481,7 @@ async function verifyEntryInsets(page,session,size,field,close,apply,value='6',{
     const bounds={left,right,top:Math.max(offset,top),bottom:height-offset-k};
     await checkEntry(size,field,bounds);await checkEntry(size,close,bounds,false);
     assert.equal(await field.inputValue(),value);
+    if(cursor!==undefined)assert.deepEqual(await field.evaluate(el=>[el.selectionStart,el.selectionEnd]),[cursor,cursor]);
     const overflow=await field.evaluate(el=>el.scrollWidth>el.clientWidth+1);
     if(width===320&&longText)assert.ok(overflow,'Long fixture must exercise horizontal scrolling');
     if(overflow){
@@ -785,7 +821,7 @@ try{
     try{
      if(verifyEdges){
       await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),size===24?'coal':size===16?'atlas':'polar');
-      const routes={'--class-edit':'hero','--quest':'quests','--event':'journal','--items':'inventory','--mark':'library','--sheet':'hero','--stats':'hero'};
+      const routes={'--profile':'hero','--class-edit':'hero','--quest':'quests','--event':'journal','--items':'inventory','--mark':'library','--sheet':'hero','--stats':'hero'};
       await page.goto(origin+'/#'+(routes[mode]||'play'));
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.evaluate(()=>document.fonts.ready);
