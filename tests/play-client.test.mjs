@@ -871,6 +871,7 @@ test('fully exhausted circles keep manual casting available and no false selecti
  await loaded(h,[spell('Shield',1)]);
  const html=h.get('play-content').innerHTML;
  assert.match(html,/Записать вручную: Shield · нет ячеек 1\+/);
+ assert.match(html,/data-alternate="Согласовано с мастером"><span>0 ячеек<\/span>/);
  assert.match(html,/data-play-cast-select="Shield"[^>]*><option value="" selected disabled>—/);
  assert.doesNotMatch(html,/data-level="[1-3]" aria-pressed="true"/);
  await h.click('',{playCast:'Shield'});

@@ -9,7 +9,7 @@ const spellNames = [
   'misty-step', 'fireball', 'counterspell',
 ];
 
-export function createQuickAccessFixture({lastSlot = false, emptyThirdCircle = false, wizardBook = false, wizardCounters = [], loseCastResponse = false,coinWalletWrites = false,campaignPeople = false, classAdvancement = false, chargedItem = false, healingPotions = true, extraItems = [], extraSpells = [], quests = [], journalProposal = false} = {}) {
+export function createQuickAccessFixture({lastSlot = false, emptyThirdCircle = false, emptySlots = false, wizardBook = false, wizardCounters = [], loseCastResponse = false,coinWalletWrites = false,campaignPeople = false, classAdvancement = false, chargedItem = false, healingPotions = true, extraItems = [], extraSpells = [], quests = [], journalProposal = false} = {}) {
   const store = openStore(':memory:',{coinWalletWrites,campaignPeople,classAdvancement});
   const initial = store.read();
   store.createCampaign({
@@ -20,7 +20,7 @@ export function createQuickAccessFixture({lastSlot = false, emptyThirdCircle = f
       profile: {...initial.state.profile, name: 'Мирен Таль', campaign: 'Старая пристань'},
       hp: 18,
       maxHp: 22,
-      slots: {1: lastSlot ? 1 : 3, 2: 3, 3: emptyThirdCircle ? 0 : 2},
+      slots: emptySlots ? {1:0,2:0,3:0} : {1: lastSlot ? 1 : 3, 2: 3, 3: emptyThirdCircle ? 0 : 2},
     },
   });
   store.catalog.installBundled({version: store.catalog.previewBundled().version});

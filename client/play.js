@@ -666,16 +666,17 @@ const SkazPlay = (()=>{
   const reviewHint=queueReviewHint();
   const canCast=Number.isInteger(level)&&(manual||state.hp>0&&(level===0||levels.length>0||counters.length>0));
   const enabled=SkazStorage.canResource?.()&&canCast;
-  const label=!Number.isInteger(level)?'круг не указан':manual?'Записать вручную':state.hp===0?'0 HP':level===0?'Применить':'Сотворить';
   const warning=!manual&&spell?.concentration&&state.concentration?'Сменит концентрацию «'+state.concentration+'»':'';
   const circle=selectedLevel(item);
   const choices=circles.length>1?castLevelControls(item,circles,levels,circle,name):'';
   const agreement=manual&&SkazCasting.manualAgreement(snapshot,item.catalogId,level);
+  const manualCopy=manual?SkazPlayPresentation.manualCastCopy(level,!!sheet,!!choices,!!agreement):null;
+  const label=!Number.isInteger(level)?'круг не указан':manualCopy?manualCopy.label:state.hp===0?'0 HP':level===0?'Применить':'Сотворить';
   const showCost=enabled||Boolean(reviewHint)&&canCast;
-  const cost=manual?(agreement?'Согласовано с мастером':sheet?'нет доступного счётчика':'нет ячеек '+level+'+'):SkazPlayPresentation.castCost(showCost,level,!!sheet,circle);
-  const compactManual=manual&&choices&&!agreement;
-  const visibleCost=compactManual?'0 ячеек':choices&&!manual?SkazPlayPresentation.castCost(showCost,level,!!sheet,circle,true):cost;
-  return '<div class="play-casting-controls">'+choices+'<button class="play-cast play-action-command" data-play-cast="'+escape(item.catalogId)+'" '+(enabled?'':'disabled')+' aria-label="'+escape(label+': '+name+(cost?' · '+cost:'')+(warning?' · '+warning:'')+reviewHint)+'">'+SkazPlayPresentation.commandCopy(compactManual?'Вручную':label,visibleCost,warning?'Сменит конц.':'',level===0||(!manual&&!sheet))+'</button></div>';
+  const cost=manualCopy?.cost??SkazPlayPresentation.castCost(showCost,level,!!sheet,circle);
+  const visibleCost=choices&&!manual?SkazPlayPresentation.castCost(showCost,level,!!sheet,circle,true):cost;
+  const copy=manualCopy?.html??SkazPlayPresentation.commandCopy(label,visibleCost,warning?'Сменит конц.':'',level===0||!sheet);
+  return '<div class="play-casting-controls">'+choices+'<button class="play-cast play-action-command" data-play-cast="'+escape(item.catalogId)+'" '+(enabled?'':'disabled')+' aria-label="'+escape(label+': '+name+(cost?' · '+cost:'')+(warning?' · '+warning:'')+reviewHint)+'">'+copy+'</button></div>';
  }
  function openManualCast(item,captured,snapshot,trigger){
   const {catalogId,entry}=item,level=entry.spell.level;
