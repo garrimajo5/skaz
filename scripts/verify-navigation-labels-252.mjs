@@ -7,7 +7,7 @@ import {resolve} from 'node:path';
 
 const mode=process.argv[3];
 const checks=new Map([
- ['--dock-pan',verifyDockPan],['--note-route',verifyNoteRoute],
+ ['--tablet-route',verifyTabletRoute],['--dock-pan',verifyDockPan],['--note-route',verifyNoteRoute],
  ['--heading',verifyHeadingInsets],['--resources',verifyResourceInsets],
  ['--sheet',verifySheetInsets],['--health',verifyHealthInsets],
  ['--wallet',verifyWalletInsets],['--combat',verifyCombatInsets],
@@ -25,6 +25,37 @@ const profiles=[[1512,982],[1180,820],[820,1180],[1000,568],[744,1133],[390,844]
 const common=['play','hero','spells','inventory','quests','journal','campaign','library'];
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 const rail='.sidebar nav:visible,.bottomnav:visible';
+
+async function verifyTabletRoute(page,_session,size){
+ const bar=page.locator(rail);
+ const tab=key=>bar.locator(key==='people'?'[data-campaign-people-shortcut]':'[data-page='+key+']');
+ const people=page.locator('.campaign-sections [data-target=people][aria-current=page]');
+ page.setDefaultTimeout(5000);
+ await page.setViewportSize({width:1512,height:982});await settle(page);
+ for(const [active,focus] of [['people','spells'],['spells','people'],['spells','library'],['people','people']]){
+  await tab(active).tap();
+  if(active==='people')await people.waitFor();
+  await settle(page);
+  const url=page.url();
+  await tab(focus).focus();await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');
+  // Cross the threshold for the People shortcut and the separate threshold for the dock.
+  for(const [width,height] of [[1512,982],[1280,800],[800,1280],[640,800],[1000,568],[1024,640],[1280,800],[800,1280],[1512,982]]){
+   await page.setViewportSize({width,height});await settle(page);
+   const rows=await bar.locator('button:visible').evaluateAll(measure);
+   const mapped=key=>key==='people'&&width<1320?'campaign':key;
+   const focused=rows.filter(b=>b.focused),selected=rows.filter(b=>b.selected);
+   const context=JSON.stringify({size,width,height,active,focus,focused,selected});
+   assert.equal(page.url(),url,context);
+   assert.deepEqual(selected.map(b=>b.key),[mapped(active)],context);
+   assert.deepEqual(focused.map(b=>b.key),[mapped(focus)],context);
+   assert.ok(focused[0].visible&&focused[0].inside&&focused[0].named&&focused[0].drawn,context);
+   if(active==='people')assert.ok(await people.isVisible(),context);
+  }
+  await page.keyboard.press('Enter');
+  await tab(focus).and(page.locator('[aria-current=page]')).waitFor();
+  if(focus==='people')await people.waitFor();
+ }
+}
 
 async function verifyDockPan(page,session,size){
  const dock=page.locator('.bottomnav'),buttons=dock.locator('button:visible');
@@ -1001,7 +1032,7 @@ try{
   const browser=await chromium.launch({...engine,ignoreDefaultArgs:['--hide-scrollbars'],args:size?['--blink-settings=minimumFontSize='+size]:[]});
   try{
    if(insets){
-    const page=await browser.newPage({hasTouch:true});
+    const page=await browser.newPage(mode==='--tablet-route'?{hasTouch:true,isMobile:true,deviceScaleFactor:2}:{hasTouch:true});
     try{
      if(verifyEdges){
       const theme=size===24?'coal':size===16?'atlas':'polar';
@@ -1014,7 +1045,8 @@ try{
       await verifyEdges(page,await page.context().newCDPSession(page),size);
      }else await verifyInsets(page,size);
      assert.equal(await revision(),before);
-     if(mode!=='--dock-pan')console.log(size,mode==='--note-route'?'note route OK':'safe areas OK');
+     if(mode==='--tablet-route')console.log(size,'tablet route OK');
+     else if(mode!=='--dock-pan')console.log(size,mode==='--note-route'?'note route OK':'safe areas OK');
     }finally{await page.close();}
     continue;
    }
