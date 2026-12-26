@@ -189,16 +189,16 @@ test('all manual sheet entry points use the shared resize reveal',()=>{
  vm.runInContext(source,context);
 
  vm.runInContext('SkazCharacterSheet.edit({focusLevel:true})',context);
- assert.match(rendered.html,/<form id="sheet-form" data-fit-dialog-viewport data-close-on-route-change>/);
+ assert.match(rendered.html,/<form id="sheet-form" data-fit-dialog-viewport data-safe-entry data-close-on-route-change>/);
  assert.equal(rendered.options.revealFocusOnResize,true);
  assert.doesNotMatch(rendered.html,/id="sheet-template"|При возврате к барду|Демо-действия барда/);
 
  vm.runInContext('SkazCharacterSheet.edit({focusClass:true})',context);
- assert.match(rendered.html,/<form id="sheet-form" data-fit-dialog-viewport data-close-on-route-change>/);
+ assert.match(rendered.html,/<form id="sheet-form" data-fit-dialog-viewport data-safe-entry data-close-on-route-change>/);
  assert.equal(rendered.options.revealFocusOnResize,true);
 
  vm.runInContext('SkazCharacterSheet.edit()',context);
- assert.match(rendered.html,/<form id="sheet-form" data-fit-dialog-viewport>/);
+ assert.match(rendered.html,/<form id="sheet-form" data-fit-dialog-viewport data-safe-entry>/);
  assert.match(rendered.html,/id="sheet-template"/);
  assert.match(rendered.html,/При возврате к барду/);
  assert.equal(rendered.options.revealFocusOnResize,true);

@@ -3355,7 +3355,7 @@ function revealChargeGroup(panel,button){
  else if (bounds.right > end) panel.scrollLeft += bounds.right - end + 4;
 }
 function dialogControlRegion(content,field){
- const region=field.closest('.entity-fields,.proposal-fields,.charges-fields,.catalog-picker-results');
+ const region=field.closest('.entity-fields,.proposal-fields,.charges-fields,.catalog-picker-results,.sheet-review');
  // An auto-overflow field group may expand to its entire height after a rotation.
  return region&&region.scrollHeight>region.clientHeight&&getComputedStyle(region).overflowY==='auto'?region:content;
 }
@@ -3981,8 +3981,8 @@ if(typeof ResizeObserver!=='undefined'){
  const dialogContent=$('#dialog-content');
  if(dialogContent)new ResizeObserver(()=>{
   const field=document.activeElement;
-  // A cutout can rewrap the event label while the textarea keeps focus.
-  if(!(isEntryControl(field)||field?.matches?.('#proposal-source,#review-text'))||!dialogContent.contains(field)||(window.visualViewport?.scale??1)!==1)return;
+  // A cutout can rewrap a label while the textarea keeps focus.
+  if(!(isEntryControl(field)||field?.matches?.('#proposal-source,#review-text,.sheet-review [data-rule-note]'))||!dialogContent.contains(field)||(window.visualViewport?.scale??1)!==1)return;
   // Leave a deliberately scrolled-away field alone, but restore a clipped input.
   const box=field.getBoundingClientRect(),area=dialogContent.getBoundingClientRect();
   const {top,bottom}=dialogControlViewport(dialogContent,dialogControlRegion(dialogContent,field),field);
