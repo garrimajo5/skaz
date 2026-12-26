@@ -4,13 +4,13 @@ import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const [pkg,...flags]=process.argv.slice(2);
-const edges=flags.includes('--edges');
+const edges=flags.includes('--edges'),words=flags.includes('--words');
 const large=flags.includes('--large-type'),scrollbars=flags.includes('--system-scrollbars');
-if(!pkg||flags.length!==Number(large)+Number(scrollbars)+Number(edges))throw Error('Usage: node scripts/verify-quick-row-focus-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--system-scrollbars] [--edges]');
+if(!pkg||flags.length!==Number(large)+Number(scrollbars)+Number(edges||words))throw Error('Usage: node scripts/verify-quick-row-focus-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--system-scrollbars] [--edges|--words]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
-const fixture=createQuickAccessFixture({chargedItem:true,extraSpells:['light','fly','resistance','fire-bolt','ray-of-frost','mage-hand']});
+const fixture=createQuickAccessFixture({chargedItem:true,extraSpells:[...(words?['protection-from-evil-and-good']:[]),'light','fly','resistance','fire-bolt','ray-of-frost','mage-hand']});
 const browser=await chromium.launch({
  channel:'msedge',
  ignoreDefaultArgs:scrollbars?['--hide-scrollbars']:[],
@@ -95,6 +95,53 @@ async function visible(control){
  });
  assert.ok(geometry.focus&&geometry.hit&&geometry.fullRow&&geometry.top>=0&&geometry.end<=geometry.bottom+1,JSON.stringify(geometry));
 }
+async function checkSpellWords(theme){
+ const page=await browser.newPage({hasTouch:true});
+ page.setDefaultTimeout(5000);
+ try{
+  await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+  await page.goto(origin+'/#play');
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  await page.locator('[data-play-spell-scope=all]').tap();
+  const row=page.locator('.play-spell-action').filter({has:page.locator('[data-id$=":protection-from-evil-and-good"]')});
+  await row.waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  for(const [width,height] of [[320,568],[390,844],[430,844],[480,844],[568,320],[744,1133],[820,1180],[1180,820],[1512,982]]){
+   await page.setViewportSize({width,height});
+   await frame(page);
+   const measure=()=>row.evaluate(el=>{
+    const rect=node=>node.getBoundingClientRect();
+    const text=el.querySelector('.play-spell-copy strong + small');
+    const words=[];
+    if(rect(text).width>1){
+     const walker=document.createTreeWalker(text,NodeFilter.SHOW_TEXT);
+     for(let node;node=walker.nextNode();){
+      for(const match of node.data.matchAll(/Касание|Концентрация/gu)){
+       const range=document.createRange();
+       range.setStart(node,match.index);
+       range.setEnd(node,match.index+match[0].length);
+       words.push(range.getClientRects().length);
+      }
+     }
+    }
+    const cast=rect(el.querySelector('[data-play-cast]')),card=rect(el);
+    return {words,overflow:el.scrollWidth-el.clientWidth,height:card.height,x:cast.x-card.x,y:cast.y-card.y};
+   });
+   const before=await measure();
+   assert.ok(before.overflow<=1,JSON.stringify({width,before}));
+   if(width>=430)assert.deepEqual(before.words,[1,1],JSON.stringify({width,before}));
+   if(width===1512)assert.ok(before.y<before.height/2);
+   const picker=row.locator('select');
+   const level=await picker.inputValue()==='1'?'2':'1';
+   if(await picker.isVisible())await picker.selectOption(level);
+   else await row.locator('[data-play-cast-level][data-level="'+level+'"]').tap();
+   await frame(page);
+   assert.equal(await picker.inputValue(),level);
+   assert.deepEqual(await measure(),before,'circle moved the action at '+width);
+  }
+ }finally{await page.close()}
+}
+
 async function checkActionEdges(theme,summon=false){
  const page=await browser.newPage({hasTouch:true});
  page.setDefaultTimeout(4000);
@@ -201,7 +248,11 @@ async function check(width,height,theme,retry){
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
  const before=await read();
- if(edges){
+ if(words){
+  for(const theme of ['polar','coal','atlas'])await checkSpellWords(theme);
+  assert.equal((await read()).revision,before.revision);
+  console.log('spell words OK');
+ }else if(edges){
   for(const theme of ['polar','coal','atlas']){
    await checkActionEdges(theme);
    console.log(theme,'action edges OK');

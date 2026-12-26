@@ -292,9 +292,9 @@ body[data-theme="polar"] .play-effects {
   max-inline-size: 100%;
   text-align: left;
 }
-.play-layout .play-spell-copy strong { overflow-wrap: break-word; }
-.play-layout .play-spell-copy > :is(strong, small) { line-height: 1.25; }
-.play-layout .play-spell-copy > :is(small, .play-action-kind) { contain: inline-size; }
+/* Let visible summary words participate in min-content before controls wrap. */
+.play-layout .play-spell-copy > :is(strong, small) { line-height: 1.25; overflow-wrap: break-word; }
+.play-layout .play-spell-copy > .play-action-kind { contain: inline-size; }
 .play-layout .play-casting-controls {
   max-width: 100%;
   flex-wrap: wrap;
