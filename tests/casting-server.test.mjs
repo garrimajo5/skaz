@@ -105,6 +105,7 @@ test('offline mixed cast/damage/heal/undo survives reload and lost responses; wr
  q.enqueue({kind:'health',operation:'heal',temporaryBefore:0},1,randomUUID());const second=q.enqueue({kind:'cast',catalogId:focus.id,cost:{kind:'slot',level:3}},1,randomUUID());q.enqueueUndo(second.mutationId,randomUUID());q=new Queue(storage,'test');
  const reviewed=plain(q.reviewBalances(s.read()));
  assert.deepEqual(reviewed.pop(),{kind:'concentration',local:{name:focus.name.ru,checks:1},server:{name:'Previous',checks:1}});
+ assert.equal(reviewed.shift().kind,'health');
  assert.deepEqual(reviewed.map(row=>row.level),[2,3]);
  assert.equal(reviewed[0].local,reviewed[0].server-1);
  assert.equal(reviewed[1].local,reviewed[1].server);
