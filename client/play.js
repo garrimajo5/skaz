@@ -724,18 +724,50 @@ const SkazPlay = (()=>{
   const openedRoute=typeof routeVersion==='number'?routeVersion:null;
   let counterId=counters[0]?.id,circle=manual?spell.level:selectedLevel(item),submitted=false;
   const warning=changingFocus?'<p class="cast-warning">Сменит концентрацию «'+escape(state.concentration)+'» и завершит её ожидающие проверки.</p>':'';
-  const choices=spell.level>0&&manual?'<p>Укажи счётчик ячеек и круг вручную. Правила класса автоматически не проверяются.</p><fieldset><legend>Счётчик ячеек</legend>'+counters.map(c=>'<button type="button" data-cast-counter="'+escape(c.id)+'" aria-pressed="'+(c.id===counterId)+'">'+escape(c.name)+' · '+c.current+'/'+c.max+'</button>').join('')+'</fieldset><fieldset><legend>Круг выбранной ячейки</legend>'+Array.from({length:10-spell.level},(_,i)=>i+spell.level).map(n=>'<button type="button" data-cast-circle="'+n+'" aria-pressed="'+(n===circle)+'">'+n+'</button>').join('')+'</fieldset>':spell.level===0?'<p>Заговор — ячейка не требуется.</p>':'<p>Ячейка '+circle+' круга · осталось '+state.slots[circle]+'</p>';
-  modal('<h2>'+escape(item.entry.name.ru)+'</h2>'+warning+'<form id="play-cast-form" data-close-on-route-change>'+choices+'<p class="small">Эффект, компоненты и действие подтверждаются за столом.</p><button class="primary" type="submit">'+(spell.level?'Сотворить':'Применить заговор')+'</button></form>',{focusReturn:trigger,revealFocusOnResize:true});
-  for(const button of document.querySelectorAll('[data-cast-counter]'))button.onclick=()=>{counterId=button.dataset.castCounter;for(const b of document.querySelectorAll('[data-cast-counter]'))b.setAttribute('aria-pressed',String(b===button));};
-  for(const button of document.querySelectorAll('[data-cast-circle]'))button.onclick=()=>{circle=Number(button.dataset.castCircle);for(const b of document.querySelectorAll('[data-cast-circle]'))b.setAttribute('aria-pressed',String(b===button));};
+  const chooseCounter=spell.level>0&&manual;
+  const choices=chooseCounter
+   ?'<p>Выбери счётчик и круг. Правила класса не проверяются.</p>'+
+    '<fieldset class="cast-counters"><legend>Счётчик ячеек</legend>'+counters.map(c=>
+     '<button type="button" data-cast-counter="'+escape(c.id)+'" aria-pressed="'+(c.id===counterId)+'">'+
+     '<span>'+escape(c.name)+'</span><span class="cast-balance">'+c.current+'/'+c.max+'</span></button>').join('')+'</fieldset>'+
+    '<fieldset><legend>Круг ячейки</legend>'+Array.from({length:10-spell.level},(_,i)=>i+spell.level).map(n=>
+     '<button type="button" data-cast-circle="'+n+'" aria-pressed="'+(n===circle)+'">'+n+'</button>').join('')+'</fieldset>'
+   :spell.level===0?'<p>Заговор — ячейка не требуется.</p>':'<p>Ячейка '+circle+' круга · осталось '+state.slots[circle]+'</p>';
+  // Overlap inaccessible sizing copies so a longer selection cannot move Submit.
+  const price=chooseCounter?'<div class="cast-price">'+counters.map(c=>
+   '<span aria-hidden="true">'+escape(SkazPlayPresentation.counterPrice(c.name,9))+'</span>').join('')+
+   '<output id="cast-counter-price" aria-live="polite"></output></div>':'';
+  modal('<h2>'+escape(item.entry.name.ru)+'</h2>'+warning+'<form id="play-cast-form" data-close-on-route-change>'+choices+
+   '<p class="small">Эффект, компоненты и действие подтверждаются за столом.</p>'+price+
+   '<button class="primary" type="submit"'+(chooseCounter?' aria-describedby="cast-counter-price"':'')+'>'+
+   (spell.level?'Сотворить':'Применить заговор')+'</button></form>',{focusReturn:trigger,revealFocusOnResize:true});
   const form=document.getElementById('play-cast-form');
+  const selectedCost=()=>spell.level===0?null:manual?{kind:'counter',counterId,level:circle}:{kind:'slot',level:circle};
+  if(chooseCounter){
+   const output=document.getElementById('cast-counter-price');
+   const refreshPrice=()=>{
+    const cost=selectedCost();
+    const counter=counters.find(c=>c.id===cost.counterId);
+    output.textContent=SkazPlayPresentation.counterPrice(counter.name,cost.level);
+   };
+   const bindGroup=(selector,select)=>{
+    const buttons=document.querySelectorAll(selector);
+    for(const button of buttons)button.onclick=()=>{
+     select(button.dataset);
+     for(const b of buttons)b.setAttribute('aria-pressed',String(b===button));
+     refreshPrice();
+    };
+   };
+   bindGroup('[data-cast-counter]',data=>{counterId=data.castCounter;});
+   bindGroup('[data-cast-circle]',data=>{circle=Number(data.castCircle);});
+   refreshPrice();
+  }
   form.onsubmit=event=>{
    event.preventDefault();
    if(submitted||!actionFormVisible('play-cast-form',form,openedRoute))return;
    try{
     if(captured!==SkazStorage.snapshotKey())throw Error('Игра изменилась. Открой сотворение заново');
-    const cost=spell.level===0?null:manual?{kind:'counter',counterId,level:circle}:{kind:'slot',level:circle};
-    SkazStorage.castSpell(item.catalogId,cost,captured);
+    SkazStorage.castSpell(item.catalogId,selectedCost(),captured);
     submitted=true;
     closeModal();
    }catch(error){toast(error.message);}
