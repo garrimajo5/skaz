@@ -2472,10 +2472,8 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
     /* The action column already includes the device inset. */
     --play-crest-offset: max(0px, var(--play-crest-edge) - var(--play-safe-start));
   }
-  /* Keep the same left edge as the filters when the crest floats over landscape rows. */
-  @media (min-width: 540px) and (orientation: landscape) {
-    body[data-page="play"] .play-actions .play-list { padding-inline-start: var(--play-crest-offset); }
-  }
+  /* Keep spell and item targets clear of the fixed menu throughout a scroll. */
+  body[data-page="play"] .play-actions .play-list { padding-inline-start: var(--play-crest-offset); }
   #quick-state .quick-resource-actions { margin-inline-start: var(--play-crest-offset); }
   #quick-state .quick-tools-panel { inset-inline-start: calc(0px - var(--play-crest-offset)); }
   /* With summons the switcher moves outside the padded layout. */

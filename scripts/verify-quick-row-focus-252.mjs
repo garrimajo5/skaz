@@ -106,9 +106,33 @@ async function checkSpellWords(theme){
   const row=page.locator('.play-spell-action').filter({has:page.locator('[data-id$=":protection-from-evil-and-good"]')});
   await row.waitFor();
   await page.evaluate(()=>document.fonts.ready);
-  for(const [width,height] of [[320,568],[390,844],[430,844],[480,844],[568,320],[744,1133],[820,1180],[1180,820],[1512,982]]){
+  for(const [width,height] of [[320,568],[360,740],[390,844],[430,844],[480,844],[540,960],[568,320],[744,1133],[820,1180],[1180,820],[1512,982]]){
    await page.setViewportSize({width,height});
    await frame(page);
+   if(width<1000){
+    // Put the first drawing at the height of the pinned menu by scrolling
+    // the real list. A locator click could move it away from the obstruction.
+    const acid=page.locator('[data-play-read="spell"][data-id$=":acid-splash"]');
+    await acid.evaluate(el=>{
+     const icon=el.firstElementChild.getBoundingClientRect();
+     const menu=document.getElementById('session-menu-trigger').getBoundingClientRect();
+     window.scrollBy({top:icon.y+icon.height/2-menu.y-menu.height/2,behavior:'instant'});
+    });
+    await frame(page);
+    const point=await acid.evaluate(el=>{
+     const art=el.firstElementChild.getBoundingClientRect();
+     const menu=document.getElementById('session-menu-trigger').getBoundingClientRect();
+     const x=art.left+art.width/2,y=art.top+art.height/2;
+     return {x,y,level:y>=menu.top&&y<=menu.bottom,gap:art.left-menu.right,hit:el.contains(document.elementFromPoint(x,y))};
+    });
+    assert.ok(point.level&&point.gap>=0&&point.hit,JSON.stringify({theme,width,point}));
+    await page.touchscreen.tap(point.x,point.y);
+    await page.locator('#dialog[open]').waitFor();
+    assert.match(await page.locator('#dialog').innerText(),/Брызги кислоты/);
+    await page.keyboard.press('Escape');
+    await frame(page);
+    assert.ok(await acid.evaluate(el=>document.activeElement===el));
+   }
    const measure=()=>row.evaluate(el=>{
     const rect=node=>node.getBoundingClientRect();
     const text=el.querySelector('.play-spell-copy strong + small');
