@@ -109,6 +109,16 @@ async function branches(browser){
   await p.locator('.book-cast-link').click();
   await p.locator('.sidebar nav [data-page=campaign]').click();
   await select('journal');
+  const traverse=delta=>p.evaluate(n=>new Promise(resolve=>{
+    addEventListener('popstate',()=>resolve(),{once:true});
+    history.go(n);
+  }),delta);
+  const jump=async(delta,section)=>{
+   await traverse(delta);
+   await check(p,'campaign',section);
+  };
+  await jump(-2,'people');
+  await jump(2,'journal');
   await p.goBack();await check(p,'spells');
   await p.goBack();await check(p,'campaign','people');
   await p.goForward();await check(p,'spells');
@@ -118,7 +128,47 @@ async function branches(browser){
   await p.locator('.sidebar nav [data-page=campaign]').click();
   await p.goBack();await check(p,'spells');
   await p.goForward();await check(p,'campaign','overview');
+  await jump(-2,'people');
+  await select('journal');
+  await jump(2,'overview');
+  // Jump directly to an older campaign entry with an unsaved person open.
+  // Declining the jump must restore the exact history index, not just its hash.
   await select('people');
+  await p.getByRole('button',{name:'Добавить персонажа',exact:true}).click();
+  const field=p.locator('#campaign-field-name');
+  await field.fill('Мира');
+  await field.evaluate(e=>e.setSelectionRange(1,3,'backward'));
+  const current=await p.evaluate(()=>history.state.skazWorkspaceEntry);
+  const length=await p.evaluate(()=>history.length);
+  const prompts=[];
+  let leave=false;
+  p.on('dialog',async dialog=>{
+   prompts.push(dialog.type());
+   if(leave)await dialog.accept();
+   else await dialog.dismiss();
+  });
+  for(const n of [-2,-1]){
+   await p.setViewportSize(n===-2?{width:820,height:1180}:{width:1180,height:820});
+   await settle(p);
+   await traverse(n);
+   await p.waitForFunction(({index,sequence})=>{
+    const active=history.state.skazWorkspaceEntry;
+    return active.index===index&&active.sequence===sequence;
+   },current);
+   await settle(p);
+   assert.equal(await field.inputValue(),'Мира');
+   assert.deepEqual(await field.evaluate(e=>[document.activeElement===e,e.selectionStart,e.selectionEnd,e.selectionDirection]),[true,1,3,'backward']);
+   assert.ok(!JSON.stringify(await p.evaluate(()=>history.state)).includes('Мира'));
+   assert.equal(await p.evaluate(()=>history.length),length);
+  }
+  assert.deepEqual(prompts,['confirm','confirm']);
+  leave=true;
+  await p.setViewportSize({width:390,height:844});await settle(p);
+  await jump(-2,'journal');
+  assert.deepEqual(prompts,['confirm','confirm','confirm']);
+  assert.ok(!await p.locator('#dialog').isVisible());
+  await jump(2,'people');
+  await p.setViewportSize(wide);await check(p,'campaign','people');
   await p.reload();
   await p.locator('.campaign-sections [data-target=overview][aria-current=page]').waitFor();
   console.log('distinct history entries, replaced branch and reload OK');

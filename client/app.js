@@ -1637,9 +1637,12 @@ function pushWorkspaceHistory(hash){
  seenWorkspaceEntry=next;
  return next;
 }
+function sameWorkspaceEntry(a,b){
+ return a?.sequence===b?.sequence&&a?.index===b?.index;
+}
 function restoreWorkspaceHistory(){
- if(location.hash==='#'+page)return;
  const current=observeWorkspaceHistory();
+ if(location.hash==='#'+page&&sameWorkspaceEntry(displayedWorkspaceEntry,current))return;
  if(displayedWorkspaceEntry?.sequence===current.sequence){
   const offset=displayedWorkspaceEntry.index-current.index;
   if(offset){
@@ -1651,15 +1654,27 @@ function restoreWorkspaceHistory(){
  displayedWorkspaceEntry=pushWorkspaceHistory('#'+page);
 }
 function followWorkspaceHash({focusDestination=null,type}={}){
+ const previous=seenWorkspaceEntry;
  seenWorkspaceEntry=observeWorkspaceHistory();
  const destination=location.hash.slice(1);
- if(destination===page){
+ // The history menu can skip directly between two different #campaign entries.
+ const revisit=destination==='campaign'&&page==='campaign'&&!sameWorkspaceEntry(displayedWorkspaceEntry,seenWorkspaceEntry);
+ if(destination===page&&!revisit){
   displayedWorkspaceEntry=seenWorkspaceEntry;
   SkazPrivateExit.cancelNavigation();
   return;
  }
+ if(page==='campaign'&&$('#dialog[open] #campaign-editor-title')){
+  // popstate and hashchange can both arrive before history.go finishes.
+  if(type==='hashchange'&&sameWorkspaceEntry(previous,seenWorkspaceEntry))return;
+  if(!SkazCampaign.allowClose({restoreFocus:false})){
+   restoreWorkspaceHistory();
+   return;
+  }
+  $('#dialog').close();
+ }
  const section=destination==='campaign'
-  ?campaignSectionsByEntry.get(campaignHistoryKey(seenWorkspaceEntry))??null:null;
+  ?campaignSectionsByEntry.get(campaignHistoryKey(seenWorkspaceEntry))??(revisit?'overview':null):null;
  go(destination,section,{restoreHistory:restoreWorkspaceHistory,focusDestination});
  // The browser restores scroll after popstate. A heading may end up offscreen,
  // but the active navigation button stays visible without moving the document.
