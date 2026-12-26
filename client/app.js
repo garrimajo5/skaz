@@ -3981,7 +3981,8 @@ if(typeof ResizeObserver!=='undefined'){
  const dialogContent=$('#dialog-content');
  if(dialogContent)new ResizeObserver(()=>{
   const field=document.activeElement;
-  if(!isEntryControl(field)||!dialogContent.contains(field)||(window.visualViewport?.scale??1)!==1)return;
+  // A cutout can rewrap the event label while the textarea keeps focus.
+  if(!(isEntryControl(field)||field?.matches?.('#proposal-source,#review-text'))||!dialogContent.contains(field)||(window.visualViewport?.scale??1)!==1)return;
   // Leave a deliberately scrolled-away field alone, but restore a clipped input.
   const box=field.getBoundingClientRect(),area=dialogContent.getBoundingClientRect();
   const {top,bottom}=dialogControlViewport(dialogContent,dialogControlRegion(dialogContent,field),field);

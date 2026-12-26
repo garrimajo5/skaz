@@ -11,7 +11,7 @@ const checks=new Map([
  ['--sheet',verifySheetInsets],['--health',verifyHealthInsets],
  ['--wallet',verifyWalletInsets],['--combat',verifyCombatInsets],
  ['--charges',verifyChargeInsets],['--manual',verifyManualInsets],['--stats',verifyStatsInsets],['--items',verifyItemInsets],['--mark',verifyMarkInsets],
- ['--notes',verifyNoteInsets],
+ ['--notes',verifyNoteInsets],['--event',verifyEventInsets],
 ]);
 const verifyEdges=checks.get(mode);
 const insets=Boolean(verifyEdges)||mode==='--insets';
@@ -174,6 +174,25 @@ async function verifyHealthInsets(page,session,size){
  await verifyEntryInsets(page,session,size,field,close,apply);
  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
  assert.ok(await trigger.evaluate(el=>document.activeElement===el));
+}
+
+async function verifyEventInsets(page,session,size){
+ const dialog=page.locator('#dialog'),close=dialog.locator('.dialog-close');
+ for(const [opener,field,form] of [
+  ['#new-proposal','#proposal-source','#proposal-form'],
+  ['[data-review-proposal]','#review-text','#proposal-review'],
+ ]){
+  const button=page.locator(opener).first(),body=dialog.locator(field);
+  await button.press('Enter');
+  const text='У ворот\nСледы ведут на север';
+  await body.fill(text);await settle(page);
+  await verifyEntryInsets(page,session,size,body,close,dialog.locator(form+' button[type=submit]'),text);
+  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});await settle(page);
+  assert.ok(await button.evaluate(el=>document.activeElement===el),opener);
+  await button.press('Enter');
+  assert.equal(await body.inputValue(),form==='#proposal-form'?text:'Проверить ворота');
+  await page.keyboard.press('Escape');await dialog.waitFor({state:'hidden'});
+ }
 }
 
 async function verifyNoteInsets(page,session,size){
@@ -672,7 +691,7 @@ async function verify(page,size){
  return {selections,rotations,peopleFocus:await verifyPeopleFocus(page)};
 }
 
-const fixture=createQuickAccessFixture({campaignPeople:true,wizardBook:mode==='--mark',classAdvancement:mode==='--sheet',coinWalletWrites:mode==='--wallet',chargedItem:mode==='--charges',emptyThirdCircle:mode==='--manual'});
+const fixture=createQuickAccessFixture({campaignPeople:true,journalProposal:mode==='--event',wizardBook:mode==='--mark',classAdvancement:mode==='--sheet',coinWalletWrites:mode==='--wallet',chargedItem:mode==='--charges',emptyThirdCircle:mode==='--manual'});
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
  const revision=async()=>(await (await fetch(origin+'/api/workspace')).json()).revision;
@@ -686,7 +705,7 @@ try{
     try{
      if(verifyEdges){
       await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),size===24?'coal':size===16?'atlas':'polar');
-      const routes={'--items':'inventory','--mark':'library','--sheet':'hero','--stats':'hero'};
+      const routes={'--event':'journal','--items':'inventory','--mark':'library','--sheet':'hero','--stats':'hero'};
       await page.goto(origin+'/#'+(routes[mode]||'play'));
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.evaluate(()=>document.fonts.ready);

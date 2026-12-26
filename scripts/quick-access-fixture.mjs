@@ -9,7 +9,7 @@ const spellNames = [
   'misty-step', 'fireball', 'counterspell',
 ];
 
-export function createQuickAccessFixture({lastSlot = false, emptyThirdCircle = false, wizardBook = false, loseCastResponse = false,coinWalletWrites = false,campaignPeople = false, classAdvancement = false, chargedItem = false, healingPotions = true, extraItems = [], extraSpells = [], quests = []} = {}) {
+export function createQuickAccessFixture({lastSlot = false, emptyThirdCircle = false, wizardBook = false, loseCastResponse = false,coinWalletWrites = false,campaignPeople = false, classAdvancement = false, chargedItem = false, healingPotions = true, extraItems = [], extraSpells = [], quests = [], journalProposal = false} = {}) {
   const store = openStore(':memory:',{coinWalletWrites,campaignPeople,classAdvancement});
   const initial = store.read();
   store.createCampaign({
@@ -28,6 +28,13 @@ export function createQuickAccessFixture({lastSlot = false, emptyThirdCircle = f
     const {revision, context} = store.read();
     return {mutationId: randomUUID(), expectedRevision: revision, characterId: context.characterId, ...fields};
   };
+  if (journalProposal) {
+    store.createProposal(command({
+      ...store.read().context,proposalId:randomUUID(),
+      source:{kind:'manual-text',speaker:'Смотритель',text:'У западных ворот нашли следы',offsetMs:120000},
+      suggestion:{kind:'journal',title:'Следы',text:'Проверить ворота'},
+    }));
+  }
   for (const quest of quests) {
     const {revision,context}=store.read();
     store.saveQuest({
