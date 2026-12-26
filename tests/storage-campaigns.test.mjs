@@ -3228,6 +3228,27 @@ test('only consecutive quick spend replays with complete play data can retain th
  }
 });
 
+test('confirmed retry of a quick inventory undo clears the connection warning without offering another undo',async()=>{
+ const writes=[];
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(url==='/api/workspace')return response(payload(0));
+  writes.push(JSON.parse(options.body));
+  if(writes.length===2)throw new TypeError('no reply');
+  return response({...payload(writes.length===1?1:2),inventory:[],spellbook:[],replayed:writes.length===3});
+ });
+ await h.api.boot();
+ const potion={catalogId:'test:potion',quantity:1,entry:{item:{type:'potion'}}};
+ await h.api.spendInventoryOne(potion,h.api.snapshotKey());
+ await h.undoActions.at(-1)();
+ assert.match(h.messages.at(-1),/Нет связи/);
+ assert.equal(h.messageOptions.at(-1).persistent,true);
+ await h.click('sync-retry');
+ assert.deepEqual(writes[2],writes[1]);
+ assert.equal(writes[1].targetMutationId,writes[0].mutationId);
+ assert.equal(h.messages.at(-1),'Операция инвентаря отменена');
+ assert.equal(h.undoActions.filter(Boolean).length,1);
+});
+
 test('quick potion undo addresses only the confirmed spend and expires on the next revision',async()=>{
  const writes=[];
  const h=harness(memory(),memory(),async(url,options)=>{

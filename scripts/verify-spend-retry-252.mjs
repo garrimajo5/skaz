@@ -26,23 +26,26 @@ async function check(browser,width,height,theme,mode){
   const commands=[];
   page.on('request',req=>{if([remove,undo].includes(req.url()))commands.push(req.postDataJSON())});
   const spend=page.locator('[data-play-spend="'+potion+'"]');
-  if(mode==='last'){
+  const last=mode==='last'||mode==='last-retry';
+  const loseUndo=mode==='undo-retry'||mode==='last-retry';
+  if(last){
    await spend.tap();
    await page.locator('#toast.show #undo').waitFor();
    await ready();
    commands.length=0;
   }
-  await page.route(remove,async route=>{
+  const loseReply=url=>page.route(url,async route=>{
    const response=await route.fetch();
    assert.equal(response.status(),200);
    await response.dispose();
    await route.abort('failed');
   },{times:1});
+  await loseReply(remove);
   await spend.tap();
   await page.locator('#sync-status[data-state=problem]').waitFor();
   const saved=await snapshot();
-  assert.equal(amount(saved),mode==='last'?0:1);
-  assert.equal(saved.revision,before.revision+(mode==='last'?2:1));
+  assert.equal(amount(saved),last?0:1);
+  assert.equal(saved.revision,before.revision+(last?2:1));
   if(mode==='reload'){
    await page.reload();
    await page.locator('#sync-status[data-state=problem]').waitFor();
@@ -89,7 +92,7 @@ async function check(browser,width,height,theme,mode){
   }
   if(mode!=='reload'){
    for(const reader of readers)assert.ok(await reader.evaluate(el=>el.isConnected),mode+' replaced a reader');
-   if(mode==='last')assert.equal(await spend.count(),0);
+   if(last)assert.equal(await spend.count(),0);
    else assert.match(await page.locator('[data-id$=":potion-of-healing"] .play-item-balance').innerText(),/×1/);
   }
   assert.equal(replay.revision,saved.revision);
@@ -104,7 +107,17 @@ async function check(browser,width,height,theme,mode){
    await page.keyboard.press('Tab');
    assert.equal(await focus(),'undo');
   }
-  const [restored]=await Promise.all([page.waitForResponse(undo),keyboard?page.keyboard.press('Enter'):button.tap()]);
+  if(loseUndo){
+   await loseReply(undo);
+   await button.tap();
+   await page.locator('#sync-status[data-state=problem]').waitFor();
+   await page.locator('#toast.show[data-kind=error]').waitFor();
+   assert.equal(amount(await snapshot()),amount(saved)+1);
+   await page.locator('#session-menu-trigger').tap();
+  }
+  const [restored]=await Promise.all([
+   page.waitForResponse(undo),loseUndo?retry.tap():keyboard?page.keyboard.press('Enter'):button.tap()
+  ]);
   assert.equal(restored.status(),200);
   await ready();
   const end=await snapshot();
@@ -115,7 +128,12 @@ async function check(browser,width,height,theme,mode){
    assert.deepEqual(itemIds,[potion,'srd51:2014:item:wand-of-secrets']);
    assert.equal(await spend.count(),1);
   }
-  assert.equal(commands.length,3);
+  assert.equal(commands.length,loseUndo?4:3);
+  if(loseUndo){
+   assert.deepEqual(commands[3],commands[2]);
+   assert.equal(await page.locator('#toast.show[data-kind=error]').count(),0);
+   assert.match(await page.locator('#toast.show').innerText(),/Операция инвентаря отменена/);
+  }
   assert.equal(commands[2].targetMutationId,commands[0].mutationId);
   assert.equal(end.revision,saved.revision+1);
   assert.equal(amount(end),amount(saved)+1);
@@ -129,5 +147,5 @@ async function check(browser,width,height,theme,mode){
 }
 const browser=await chromium.launch({channel:'msedge'});
 try{
- for(const mode of ['reload','last','keyboard','touch','later'])for(const args of [[390,844,'polar'],[820,1180,'coal'],[1180,820,'atlas']])await check(browser,...args,mode);
+ for(const mode of ['undo-retry','last-retry','reload','last','keyboard','touch','later'])for(const args of [[390,844,'polar'],[820,1180,'coal'],[1180,820,'atlas']])await check(browser,...args,mode);
 }finally{await browser.close()}
