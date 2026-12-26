@@ -550,12 +550,12 @@ const SkazStorage = (() => {
     const bookSpellWrite=operation==='spell-set'&&destination==='spells'&&Array.isArray(payload.spellbook)&&payload.revision>=revision;
     const bookAfterWrite=(sectionForm||inventoryWrite)&&destination==='spells'&&Array.isArray(payload.spellbook);
     const sameContext=sameWorkspaceContext(payload.context);
-    // A replay can include unrelated changes. Patch only the single confirmed spend.
-    const replayedSpend=payload.replayed&&playInventory&&matchesQuickSpend(pending,payload)&&
+    // A replay can include unrelated changes. Patch only the single confirmed spend or undo.
+    const replayedQuickInventory=payload.replayed&&playInventory&&matchesQuickInventoryWrite(pending,payload)&&
       Array.isArray(payload.spellbook)&&payload.permissions?.character!==false;
     const refreshAfterWrite=(browseAfterForm||bookAfterWrite||catalogAfterWrite||pending?.walletOnly||
       (operation==='resource-undo'||playInventory)&&Array.isArray(payload.inventory))&&
-      (!payload.replayed||pending?.walletOnly||replayedSpend)&&payload.revision===revision+1;
+      (!payload.replayed||pending?.walletOnly||replayedQuickInventory)&&payload.revision===revision+1;
     const questWrite=destination==='quests'&&(operation==='quest-update'||operation==='quest-create');
     const refreshResources=sameContext&&(refreshAfterWrite||inventoryPageWrite||bookSpellWrite||questWrite||retainPages.includes(destination));
     const nextSheet=normalizedSheet(payload.characterSheet);
@@ -644,9 +644,10 @@ const SkazStorage = (() => {
   const canResumeImport=()=>retryBlocker()==='file' && permissions?.import!==false;
 
   // UI intent belongs to this tab. Never put it in an API request or a saved draft.
-  const quickSpends=new WeakMap();
-  function matchesQuickSpend(command,payload){
-    const origin=quickSpends.get(command);
+  const inventoryUndoneMessage='Операция инвентаря отменена';
+  const quickInventoryOrigins=new WeakMap();
+  function matchesQuickInventoryWrite(command,payload){
+    const origin=quickInventoryOrigins.get(command);
     return origin!==undefined&&origin===contextKey()&&command.characterId===activeContext?.characterId&&
       payload.revision===command.expectedRevision+1&&sameWorkspaceContext(payload.context)&&
       (!payload.affectedContext||sameWorkspaceContext(payload.affectedContext));
@@ -654,9 +655,11 @@ const SkazStorage = (() => {
   async function sendPending() {
     const command=pending;
     const payload=await submitPending();
-    if(matchesQuickSpend(command,payload)&&can('character')){
-      quickSpends.delete(command);
-      offerSpendUndo(command);
+    if(quickInventoryOrigins.has(command)){
+      const current=matchesQuickInventoryWrite(command,payload);
+      quickInventoryOrigins.delete(command);
+      if(command.operation==='inventory-undo')toast(current?inventoryUndoneMessage:'Сервер подтвердил отмену. Данные игры обновлены.');
+      else if(current&&can('character'))offerSpendUndo(command);
     }
     return payload;
   }
@@ -669,7 +672,7 @@ const SkazStorage = (() => {
         return;
       }
       try{
-        await campaignCommand('inventory-undo',{characterId:command.characterId,targetMutationId:command.mutationId});
+        await campaignCommand('inventory-undo',{characterId:command.characterId,targetMutationId:command.mutationId},undefined,{quickInventory:true});
       }catch(error){toast(error.message,undefined,{error:true,persistent:true});}
     };
     toast('Списан 1 предмет',undo,{spentItemId:command.catalogId});
@@ -1180,7 +1183,7 @@ const SkazStorage = (() => {
   }
   const spellSavedMessage='Список заклинаний сохранён';
   const inventoryAddedMessage='Предмет добавлен в инвентарь';
-  async function campaignCommand(operation, data, formDraftKey, {closeDialog=true,quickSpend=false,mutationId}={}) {
+  async function campaignCommand(operation, data, formDraftKey, {closeDialog=true,quickInventory=false,mutationId}={}) {
     if (demo || status !== 'ready') throw new Error('Сначала сохрани черновик или загрузи актуальные данные');
     const action=operation==='select'?'select':operation==='create'?'newCampaign':['import-active','campaign-import'].includes(operation)?'import':['quest-create','quest-update','place-create','place-update','session','character-create'].includes(operation)?'shared':operation==='proposal-create'&&data.suggestion?.kind==='journal'?'shared':'character';
     requirePermission(action);
@@ -1189,16 +1192,16 @@ const SkazStorage = (() => {
     const limit=largePackage?8*1024*1024+4096:512*1024;
     if(new Blob([JSON.stringify(command)]).size>limit)throw new Error(largePackage?'Пакет больше 8 МиБ. Для переноса используй резервную копию SQLite.':'Команда больше 512 КиБ. Для переноса используй резервную копию SQLite.');
     pending = { ...command, operation, ...(formDraftKey ? { formDraftKey } : {}) };
-    if(quickSpend&&operation==='inventory-remove')quickSpends.set(pending,contextKey());
+    if(quickInventory)quickInventoryOrigins.set(pending,contextKey());
     rememberDraft();
     if(closeDialog)closeModal();
     const payload = await sendPending();
-    if(quickSpend)return payload;
+    if(quickInventory)return payload;
     if(operation==='spell-set'){
       toast(spellSavedMessage,undefined,{bookSaved:true});
       return payload;
     }
-    toast(operation === 'resource-undo' ? 'Изменение ресурса отменено' : operation === 'character-create' ? 'Создан персонаж: ' + payload.state.profile.name : operation === 'select' ? 'Выбран персонаж: ' + payload.state.profile.name : operation === 'proposal-create' ? 'Предложение ждёт подтверждения' : operation === 'proposal-decide' ? 'Решение по событию сохранено' : operation.startsWith('place-') ? 'Место сохранено' : operation.startsWith('quest-') ? 'Задание сохранено' : ['import-active','campaign-import'].includes(operation) ? 'Игра импортирована в новую кампанию' : operation === 'inventory-charges' ? 'Остаток зарядов сохранён' : operation === 'inventory-remove' ? 'Количество списано' : operation === 'inventory-undo' ? 'Операция инвентаря отменена' : operation === 'inventory-add' ? inventoryAddedMessage : operation === 'session' ? 'Активная сессия: ' + sessionTitle() : 'Активна кампания: ' + payload.state.profile.campaign);
+    toast(operation === 'resource-undo' ? 'Изменение ресурса отменено' : operation === 'character-create' ? 'Создан персонаж: ' + payload.state.profile.name : operation === 'select' ? 'Выбран персонаж: ' + payload.state.profile.name : operation === 'proposal-create' ? 'Предложение ждёт подтверждения' : operation === 'proposal-decide' ? 'Решение по событию сохранено' : operation.startsWith('place-') ? 'Место сохранено' : operation.startsWith('quest-') ? 'Задание сохранено' : ['import-active','campaign-import'].includes(operation) ? 'Игра импортирована в новую кампанию' : operation === 'inventory-charges' ? 'Остаток зарядов сохранён' : operation === 'inventory-remove' ? 'Количество списано' : operation === 'inventory-undo' ? inventoryUndoneMessage : operation === 'inventory-add' ? inventoryAddedMessage : operation === 'session' ? 'Активная сессия: ' + sessionTitle() : 'Активна кампания: ' + payload.state.profile.campaign);
     return payload;
   }
   const campaignPeopleAvailable=()=>!demo&&document.body.dataset.campaignPeople==='enabled';
@@ -2073,7 +2076,7 @@ const SkazStorage = (() => {
   async function spendInventoryOne(item,key){
     if(key!==snapshotKey()||!can('character')||!item?.catalogId||item.quantity<1)throw new Error('Игра или права изменились');
     const info=item.entry?.item||item.entry?.artifact;if(info?.charges||!['potion','scroll'].includes(info?.type))throw new Error('Это не расходник');
-    return campaignCommand('inventory-remove',{characterId:activeContext.characterId,catalogId:item.catalogId,quantity:1},undefined,{quickSpend:true});
+    return campaignCommand('inventory-remove',{characterId:activeContext.characterId,catalogId:item.catalogId,quantity:1},undefined,{quickInventory:true});
   }
   function spellbookWithPreparation(entries){
     return entries.map(({alwaysPrepared,...entry})=>alwaysPreparedIds.has(entry.catalogId)?{...entry,alwaysPrepared:true}:entry);
