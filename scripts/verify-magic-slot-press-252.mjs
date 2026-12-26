@@ -8,8 +8,18 @@ if(!pkg||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scri
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const url=origin+'/api/resources/change';
+const workspace=async()=> (await (await fetch(origin+'/api/workspace')).json());
+
+// Keep the server write. Corrupt only its reply, optionally after a second press.
+async function loseNextReply(page,gate){
+ await page.route(url,async route=>{
+  const response=await route.fetch();
+  await gate;
+  await route.fulfill({response,body:'{'});
+ },{times:1});
+}
+
 async function checkLastSlot(page,group,buttons,ready){
- const workspace=async()=> (await (await fetch(origin+'/api/workspace')).json());
  const before=await workspace();
  assert.equal(before.state.slots[1],1);
  const dot=buttons.first();
@@ -46,8 +56,7 @@ async function checkLastSlot(page,group,buttons,ready){
  assert.deepEqual(after.context,before.context);
 }
 
-async function checkAdjacentCircle(page,ready){
- const workspace=async()=> (await (await fetch(origin+'/api/workspace')).json());
+async function checkAdjacentCircle(page,ready,{loseReply}){
  const before=await workspace();
  const slots=level=>page.locator('#quick-resource-list button[data-resource=slot'+level+']');
  const first=slots(1).first(),second=slots(2).first();
@@ -64,7 +73,24 @@ async function checkAdjacentCircle(page,ready){
  const point=await second.boundingBox();
  const tap=()=>page.touchscreen.tap(point.x+point.width/2,point.y+point.height/2);
  for(const left of [2,1]){
-  await spend(tap);
+  if(loseReply&&left===2){
+   await loseNextReply(page);
+   const [original]=await Promise.all([page.waitForRequest(url),tap()]);
+   await page.locator('#sync-status[data-state=problem]').waitFor();
+   assert.deepEqual(await second.boundingBox(),point,'error displaced next circle');
+   assert.ok(await second.evaluate(el=>el===document.activeElement));
+   const saved=await workspace();
+   assert.equal(saved.revision,before.revision+2);
+   assert.deepEqual(saved.state.slots,{...before.state.slots,1:0,2:2});
+   const [retry]=await Promise.all([
+    page.waitForRequest(url),
+    page.evaluate(()=>window.dispatchEvent(new Event('online')))
+   ]);
+   assert.ok(original.postDataJSON().mutationId);
+   assert.deepEqual(retry.postDataJSON(),original.postDataJSON());
+   await ready();
+   assert.equal((await workspace()).revision,saved.revision);
+  }else await spend(tap);
   const current=await workspace();
   assert.deepEqual(current.state.slots,{...before.state.slots,1:0,2:left});
   assert.deepEqual(await second.boundingBox(),point);
@@ -80,11 +106,14 @@ async function checkAdjacentCircle(page,ready){
  await page.locator('#quick-filter-exhausted').press('Enter');
  await first.waitFor();
  for(const button of [first,slots(2).nth(1),slots(2).nth(2)])await spend(()=>button.tap());
- assert.deepEqual((await workspace()).state,before.state);
+ await page.locator('#quick-filter-exhausted').press('Enter');
+ const after=await workspace();
+ assert.deepEqual(after.state,before.state);
+ assert.deepEqual(after.context,before.context);
+ assert.equal(after.revision,before.revision+6);
 }
 
 async function checkReplay(page,group,buttons,width,height){
- const workspace=async()=> (await (await fetch(origin+'/api/workspace')).json());
  const original=await workspace();
  const commands=[];
  const record=req=>{if(req.url()===url&&req.method()==='POST')commands.push(req.postDataJSON())};
@@ -92,12 +121,7 @@ async function checkReplay(page,group,buttons,width,height){
  let release;
  const gate=new Promise(resolve=>{release=resolve});
  try{
-  // Only the response body is lost. The first write has actually reached the server.
-  await page.route(url,async route=>{
-   const response=await route.fetch();
-   await gate;
-   await route.fulfill({response,body:'{'});
-  },{times:1});
+  await loseNextReply(page,gate);
   const sent=page.waitForRequest(url);
   await buttons.nth(2).tap();
   await sent;
@@ -139,7 +163,7 @@ const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGI
 const browser=await chromium.launch({...engine,args:mode?['--blink-settings=minimumFontSize=24']:[]});
 try{
  await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
- const read=async()=> (await (await fetch(origin+'/api/workspace')).json()).state.slots;
+ const read=async()=> (await workspace()).state.slots;
  const baseline=await read();
  assert.equal(baseline[1],3);
  for(const [width,height,theme] of [[320,568,'polar'],[820,1180,'atlas'],[1180,820,'coal'],[1512,982,'polar']]){
@@ -233,7 +257,11 @@ try{
    release();
    await ready();
    assert.equal((await read())[1],1);
-   if(route==='play')await checkAdjacentCircle(page,ready);
+   if(route==='play'){
+    await checkAdjacentCircle(page,ready,{loseReply:true});
+    await checkAdjacentCircle(page,ready,{loseReply:false});
+    console.log('adjacent circles: replay and ordinary presses OK');
+   }
    await tap(second);
    await tap(slots.nth(2));
    assert.deepEqual(await read(),baseline);
