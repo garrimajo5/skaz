@@ -1019,6 +1019,32 @@ h1[tabindex="-1"]:focus:not(:focus-visible),h2[tabindex="-1"]:focus:not(:focus-v
 .play-cast-levels button[aria-pressed=true]{font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .play-cast-levels button:focus-visible{outline-offset:-3px}
 .play-cast-levels button[aria-pressed=true]:focus-visible{outline-color:var(--ink)}
+/* Keep the close target clear of every line as the confirmation scrolls. */
+#dialog[aria-labelledby="play-cast-title"] {
+ width: calc(100% - 16px);
+}
+#dialog[aria-labelledby="play-cast-title"] > #dialog-content {
+ padding: 16px calc(var(--touch) + 24px) 16px clamp(8px, 5vw - 8px, 20px);
+}
+#dialog[aria-labelledby="play-cast-title"] > .dialog-close {
+ top: 8px;
+ right: 16px;
+ width: var(--touch);
+ height: var(--touch);
+ padding: 0;
+}
+#play-cast-title { margin: 8px 0 16px; overflow-wrap: anywhere; }
+@media (max-height: 480px) {
+ #dialog[aria-labelledby="play-cast-title"] {
+  max-height: calc(100vh - 12px);
+  max-height: calc(100dvh - 12px);
+ }
+ #dialog[aria-labelledby="play-cast-title"] > #dialog-content {
+  max-height: calc(100vh - 14px);
+  max-height: calc(100dvh - 14px);
+  padding-block: 10px;
+ }
+}
 #play-cast-form fieldset{display:flex;gap:6px;flex-wrap:wrap;margin-block:12px}
 #play-cast-form fieldset button{min-width:44px;min-height:44px;line-height:1.25}
 #play-cast-form fieldset{min-inline-size:0;margin-inline:0;padding:8px;border:1px solid var(--line);border-radius:var(--radius-s)}

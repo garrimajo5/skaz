@@ -11,7 +11,7 @@ const wizardCounters=[
  {id:'slot-rare-222',name:'Дополнительная магическая энергия зачарованного предмета',current:2,max:3},
  {id:'slot-long-333',name:'ЗарядыВолшебногоПосохаИзобретателяАрхимага',current:1,max:10}
 ];
-const fixture=createQuickAccessFixture({wizardBook:true,wizardCounters,extraSpells:['protection-from-evil-and-good']});
+const makeFixture=()=>createQuickAccessFixture({wizardBook:true,wizardCounters,extraSpells:['protection-from-evil-and-good']});
 const origin='http://127.0.0.1:4337';
 const read=async()=>await (await fetch(origin+'/api/workspace')).json();
 const frame=p=>p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
@@ -84,10 +84,11 @@ async function check(width,height,theme,touch){
   console.log(width,height,theme,touch?'tap':'Enter','OK');
  }finally{await page.close()}
 }
-async function checkReplacement(){
- const page=await browser.newPage({viewport:{width:568,height:320},hasTouch:true});
+async function checkReplacement(theme){
+ const page=await browser.newPage({viewport:{width:568,height:320},hasTouch:true,deviceScaleFactor:2});
  page.setDefaultTimeout(5000);
  try{
+  await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
   await page.goto(origin+'/#play');
   const ready=()=>page.locator('#sync-status[data-state=ready]').waitFor();
   await ready();
@@ -110,7 +111,7 @@ async function checkReplacement(){
   assert.equal(await submit.getAttribute('aria-describedby'),'cast-replacement cast-checks cast-counter-price');
   assert.ok((await form.locator('#cast-replacement').innerText()).includes(before.state.concentration));
   assert.equal(await form.locator('output').textContent(),wizardCounters[1].name+'\n−1 · 7\u00a0круг');
-  for(const [width,height] of [[320,568],[568,320],[1180,820],[744,1133]]){
+  for(const [width,height] of [[320,568],[480,320],[512,320],[540,320],[552,320],[564,320],[568,320],[580,320],[640,320],[740,320],[844,390],[1180,820],[744,1133]]){
    await page.setViewportSize({width,height});
    await frame(page);
    assert.ok(await submit.evaluate(b=>b===document.activeElement));
@@ -126,11 +127,7 @@ async function checkReplacement(){
      const bounds=dialog.getBoundingClientRect();
      return lines.length>0&&lines.every(r=>{
       if(r.left<bounds.left||r.right>bounds.right||r.top<bounds.top||r.bottom>bounds.bottom)return false;
-      // Compare edges on the device pixel grid. At DPR 1 the last
-      // advance of «от» ends at 469.40625 while the close box starts at 469.
-      const px=v=>Math.round(v*devicePixelRatio);
-      if(px(r.left)<px(close.right)&&px(r.right)>px(close.left)&&
-         px(r.top)<px(close.bottom)&&px(r.bottom)>px(close.top))return false;
+      if(r.left<close.right+4&&r.right>close.left-4&&r.top<close.bottom+4&&r.bottom>close.top-4)return false;
       return [.05,.5,.95].every(t=>el.contains(document.elementFromPoint(r.left+t*r.width,r.top+r.height/2)));
      });
     });
@@ -145,13 +142,22 @@ async function checkReplacement(){
   const undo=await read();
   assert.deepEqual(undo.characterSheet.counters,before.characterSheet.counters);
   assert.equal(undo.state.concentration,before.state.concentration);
-  console.log('replacement and counter across rotations OK');
+  console.log(theme,'replacement and counter across rotations OK');
  }finally{await page.close()}
 }
+const fixture=makeFixture();
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
  for(const [w,h,theme] of [[320,568,'polar'],[390,844,'coal'],[430,844,'atlas'],[568,320,'atlas'],[744,1133,'coal'],[1180,820,'polar'],[1512,982,'polar']]){
   for(const touch of [false,true])await check(w,h,theme,touch);
  }
- await checkReplacement();
+ await fixture.stop();
+ // Undo leaves the first spell active. Start each theme with fresh counters.
+ for(const theme of ['polar','coal','atlas']){
+  const game=makeFixture();
+  try{
+   await new Promise((ok,fail)=>game.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+   await checkReplacement(theme);
+  }finally{if(game.server.listening)await game.stop()}
+ }
 }finally{await browser.close();if(fixture.server.listening)await fixture.stop()}
