@@ -35,3 +35,16 @@ node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE LARGE_DIR --hero-retr
 До | После
 ---|---
 ![Перекрыта строка эффектов](retry-before.png) | ![Эффекты видны](retry-after.png)
+
+## Клавиатура и смена меню при повороте
+
+```
+node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR --undo-navigation
+node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE LARGE_DIR --undo-navigation --large-type
+```
+
+С выбранным Вороном перейти в «Магию», потратить ячейку, вернуться в игру. Пройти клавишей Tab через нижний «Справочник» до «Отменить» и повернуть планшет. На ce73e7d5 после Enter фокус попадал на main. Теперь видно рамку на том же пункте бокового меню, а выбранным разделом остаётся «Быстрый доступ».
+
+![Возврат фокуса в боковое меню](keyboard-return.png)
+
+Edge 744×1133 и 982×1512 — Enter возвращает ячейку. На 820×1180 таймер закрывает уведомление без возврата ячейки. Оба пути сохраняют призыв и проверяют число записей.

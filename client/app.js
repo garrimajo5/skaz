@@ -2925,8 +2925,13 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
   // The submit button can remain connected inside a closed dialog.
   const entry=toastFocusEntry;
   if(entry?.routeVersion===routeVersion&&entry.context===openedContext&&entry.target.isConnected){
-   focusTracker(entry.target,entry.target.matches?.(magicTrackerSelector)&&visibleSectionTop(entry.target)===null);
-   if(document.activeElement===entry.target)return entry.target;
+   // Rotation can hide the original navigation rail while Undo has focus.
+   let target=entry.target;
+   if(target.matches?.(workspaceNavButtons)&&!target.getClientRects().length){
+    target=visibleWorkspaceNavigation(target,target.getAttribute('aria-current')==='page')??target;
+   }
+   focusTracker(target,target.matches?.(magicTrackerSelector)&&visibleSectionTop(target)===null);
+   if(document.activeElement===target)return target;
   }
   if(sameRoute)return;
   const main=$('#main');
@@ -3834,6 +3839,14 @@ function clearWorkspaceResizeFocus(event){
   workspaceResizeFocus=null;
  }
 }
+function visibleWorkspaceNavigation(target,current,shortcut){
+ const visible=$$(workspaceNavButtons).filter(button=>!button.disabled&&button.getClientRects().length);
+ const matchingCurrent=!shortcut&&current&&visible.find(button=>button.getAttribute('aria-current')==='page');
+ const destination=target.dataset.page??'campaign';
+ const matchingDestination=visible.find(button=>button.dataset.page===destination);
+ const compactMap=destination==='map'&&visible.find(button=>button.dataset.page==='campaign');
+ return matchingCurrent||matchingDestination||compactMap;
+}
 function restoreWorkspaceResizeFocus(){
  const focus=workspaceResizeFocus;
  if(!focus||focus.route!==routeVersion||focus.context!==SkazStorage.contextKey()||$('#dialog')?.open)return;
@@ -3908,12 +3921,7 @@ function restoreWorkspaceResizeFocus(){
   focusQuickResourceList();
   return;
  }
- const visible=$$(workspaceNavButtons).filter(button=>!button.disabled&&button.getClientRects().length);
- const matchingCurrent=!shortcut&&current&&visible.find(button=>button.getAttribute('aria-current')==='page');
- const destination=target.dataset.page??'campaign';
- const matchingDestination=visible.find(button=>button.dataset.page===destination);
- const compactMap=destination==='map'&&visible.find(button=>button.dataset.page==='campaign');
- const replacement=matchingCurrent||matchingDestination||compactMap;
+ const replacement=visibleWorkspaceNavigation(target,current,shortcut);
  if(!replacement)return;
  replacement.focus({preventScroll:true});
  // focusin creates a fresh record. Carry the shortcut only through automatic
