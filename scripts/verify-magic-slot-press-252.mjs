@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
+import {decodeSource} from './art-derivatives.mjs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const [pkg,mode,...extra]=process.argv.slice(2);
@@ -158,6 +159,39 @@ async function checkReplay(page,group,buttons,width,height){
  assert.deepEqual((await workspace()).state.slots,original.state.slots);
 }
 
+// In Chromium the native tap overlay can briefly cover the entire marker.
+async function checkContrast(colorScheme){
+ const page=await browser.newPage({viewport:{width:820,height:1180},hasTouch:true,forcedColors:'active',colorScheme});
+ try{
+  await page.goto(origin+'/#spells');
+  const ready=()=>page.locator('#sync-status[data-state=ready]').waitFor();
+  await ready();
+  const slot=page.locator('#magic-slot-balances button[data-resource=slot1]').nth(2);
+  await slot.scrollIntoViewIfNeeded();
+  for(const available of [false,true]){
+   const marker=slot.locator('.tracker-mark');
+   const box=await marker.boundingBox();
+   const response=page.waitForResponse(url);
+   await slot.tap();
+   // A narrow horizontal slice misses the pending badge in the top right.
+   const clip={x:box.x-4,y:box.y+box.height/2-2,width:box.width+8,height:4};
+   const {pixels,width,channels}=decodeSource(await page.screenshot({clip}));
+   const ink=x=>{
+    const red=pixels[(width*2+x)*channels];
+    return colorScheme==='dark'?red>191:red<64;
+   };
+   const label=colorScheme+' available='+available;
+   assert.equal(ink(1),false,label+' background');
+   assert.ok([4,5,6].some(ink),label+' ring');
+   assert.equal(ink(Math.floor(width/2)),available,label+' center');
+   assert.equal((await response).status(),200);
+   await ready();
+   assert.deepEqual(await marker.boundingBox(),box,label+' position');
+   assert.equal(await marker.evaluate(el=>el.classList.contains('available')),available);
+  }
+ }finally{await page.close()}
+}
+
 const fixture=createQuickAccessFixture();
 const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
 const browser=await chromium.launch({...engine,args:mode?['--blink-settings=minimumFontSize=24']:[]});
@@ -166,6 +200,10 @@ try{
  const read=async()=> (await workspace()).state.slots;
  const baseline=await read();
  assert.equal(baseline[1],3);
+ for(const scheme of ['dark','light']){
+  await checkContrast(scheme);
+  assert.deepEqual(await read(),baseline);
+ }
  for(const [width,height,theme] of [[320,568,'polar'],[820,1180,'atlas'],[1180,820,'coal'],[1512,982,'polar']]){
   const page=await browser.newPage({viewport:{width,height},hasTouch:true});
   page.setDefaultTimeout(5000);
