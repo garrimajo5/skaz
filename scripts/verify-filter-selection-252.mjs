@@ -6,7 +6,7 @@ import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 if(!process.argv[2])throw Error('Usage: node scripts/verify-filter-selection-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const origin='http://127.0.0.1:4337';
-const fixture=createQuickAccessFixture();
+const fixture=createQuickAccessFixture({coinWalletWrites:true});
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 
 async function checkGroup(page,selector){
@@ -42,7 +42,42 @@ async function checkGroup(page,selector){
  assert.deepEqual(await inspect(0),sizes,selector+' keyboard');
 }
 
-async function check(page,theme){
+async function checkWallet(page,forcedColors){
+ await page.locator('#inventory-wallet').tap();
+ const coin=page.locator('[data-wallet-coin=sp]');
+ const spend=page.locator('[data-wallet-kind=spend]');
+ await coin.waitFor();
+ const choose=async button=>{
+  await button.scrollIntoViewIfNeeded();
+  await button.tap();
+  await settle(page);
+  assert.equal(await button.getAttribute('aria-pressed'),'true');
+  if(forcedColors!=='active')return;
+  const selected=await button.evaluate(el=>{
+   const style=getComputedStyle(el);
+   const other=getComputedStyle(el.parentElement.querySelector('[aria-pressed=false]'));
+   return style.backgroundColor===other.color&&style.color===other.backgroundColor&&
+    style.color!==style.backgroundColor&&style.textDecorationLine.includes('underline')&&
+    [...el.children].every(child=>getComputedStyle(child).color===style.color);
+  });
+  assert.ok(selected,'wallet selection follows system colors');
+  const first=await button.screenshot();
+  await page.waitForTimeout(550); // the native touch highlight fades during this interval
+  assert.ok(first.equals(await button.screenshot()),'wallet selection changed after tap');
+ };
+ await choose(coin);
+ await choose(spend);
+ assert.equal(await coin.getAttribute('aria-pressed'),'true');
+ await spend.press('Shift+Tab');
+ await settle(page);
+ assert.ok(await page.locator('[data-wallet-kind=receive]').evaluate(el=>
+  el.matches(':focus-visible')&&getComputedStyle(el).outlineStyle!=='none'));
+ assert.equal(await spend.getAttribute('aria-pressed'),'true');
+ await page.keyboard.press('Escape');
+ await page.locator('dialog[open]').waitFor({state:'hidden'});
+}
+
+async function check(page,theme,forcedColors){
  page.setDefaultTimeout(5000);
  await page.addInitScript(color=>localStorage.setItem('skaz-theme',color),theme);
  await page.goto(origin+'/#play');
@@ -53,6 +88,7 @@ async function check(page,theme){
   await nav.locator('[data-page='+route+']').tap();
   await checkGroup(page,group);
  }
+ await checkWallet(page,forcedColors);
  await page.getByRole('button',{name:'Добавить предмет',exact:true}).first().tap();
  await checkGroup(page,'.inventory-picker-groups');
  await page.keyboard.press('Escape');
@@ -70,7 +106,7 @@ try{
    for(const [width,height,forcedColors,colorScheme] of [[1180,820,'active','dark'],[320,568,'active','light'],[820,1180,'none','light']]){
     const page=await browser.newPage({viewport:{width,height},hasTouch:true,forcedColors,colorScheme});
     try{
-     await check(page,theme);
+     await check(page,theme,forcedColors);
      console.log(theme,width,height,forcedColors,'OK');
     }finally{await page.close();}
    }
