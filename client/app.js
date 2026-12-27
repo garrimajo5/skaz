@@ -2684,8 +2684,11 @@ function positionWorkspaceNotice(campaign=false){
  const heroReceipt=syncResourceOwner(message);
  if(message.parentElement===$('#dialog')||(!campaign&&!workspaceNoticeVisible()))return false;
  const pending=$('.concentration-question');
- if(pending&&(!pending.querySelector('.concentration-fold')?.getClientRects().length||
-  page==='play'&&!pending.hasAttribute('data-folded')))return false;
+ if(pending){
+  const foldable=pending.querySelector('.concentration-fold')?.getClientRects().length;
+  const wide=window.matchMedia?.('(min-width:1000px) and (min-height:600px) and (orientation:landscape)').matches;
+  if(!wide&&(!foldable||page==='play'&&!pending.hasAttribute('data-folded')))return false;
+ }
  const viewport=window.visualViewport;
  const bounds=workspaceVerticalBounds(viewport);
  const topUndo=message.dataset?.position==='top';

@@ -272,13 +272,13 @@ async function pending(browser,width,height,theme,keyboard){
   assert.equal(before.state.concentrationChecks.length,1);
   const fold=el('.concentration-fold');
   await press(fold);
-  const clear=async route=>{
-   assert.equal(await fold.count(),1);
-   assert.equal(await el('.concentration-question').getAttribute('data-check-id'),before.state.concentrationChecks[0].id);
-   const reachable=button=>{
+  const reachable=button=>{
     const r=button.getBoundingClientRect();
     return r.width>=44&&r.height>=44&&button.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
    };
+  const clear=async route=>{
+   assert.equal(await fold.count(),1);
+   assert.equal(await el('.concentration-question').getAttribute('data-check-id'),before.state.concentrationChecks[0].id);
    assert.ok(await fold.evaluate(reachable),'cannot reach check on '+route);
    const undo=el('#toast.show #undo');
    assert.equal(await undo.count(),1,'missing damage undo on '+route);
@@ -309,6 +309,19 @@ async function pending(browser,width,height,theme,keyboard){
   await jump('library');
   await p.goBack();await verify('spells');
   await p.goForward();await verify('library');
+  if(width===844){
+   await fold.focus();
+   for(const [w,h] of [[820,1180],[1180,820],[1512,982]]){
+    await p.setViewportSize({width:w,height:h});
+    await settle(p);
+    for(const selector of ['#toast.show #undo','[data-concentration-answer=pass]','[data-concentration-answer=fail]']){
+     assert.ok(await el(selector).evaluate(reachable),'covered '+selector+' at '+w);
+    }
+   }
+   await p.setViewportSize({width,height});
+   await settle(p);
+   await press(fold);
+  }
   for(const page of ['inventory','quests','journal','campaign']){
    await jump(page);
    if(!keyboard||page==='quests'||width!==915&&page!=='campaign')continue;
