@@ -244,6 +244,13 @@ async function checkResourceMarks(page, wide) {
       assert.equal(rail.stripe, rail.marker);
       assert.equal(rail.other, '0px');
       if (rail.circle) assert.equal(rail.size, '16px');
+      const button = mark.locator('xpath=ancestor::button[1]');
+      await page.mouse.move(1, 1);
+      const idle = await button.evaluate(node => getComputedStyle(node).backgroundColor);
+      await button.hover();
+      await page.waitForFunction(({node, idle}) => getComputedStyle(node).backgroundColor !== idle,
+        {node: await button.elementHandle(), idle}, {timeout: 1500});
+      await page.mouse.move(1, 1);
     }
     const box = await mark.evaluate(node => {
       const button = node.closest('button').getBoundingClientRect();

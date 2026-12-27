@@ -2169,6 +2169,10 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
     padding: 3px;
     background-color: var(--resource-tile, var(--raised));
   }
+  .play-screen #quick-state .quick-resources .resource-dots button:has(.tracker-mark):not(:disabled):hover {
+    background-color: var(--line);
+    background-color: color-mix(in srgb, var(--accent) 18%, var(--resource-tile, var(--raised)));
+  }
   .play-screen #quick-state .quick-resources .tracker-mark.circle {
     inline-size: 16px;
     block-size: 16px;
