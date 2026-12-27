@@ -2398,7 +2398,7 @@ function revealDeferredCrest(){
  if(pending.target===document.activeElement&&pending.target.isConnected)revealBelowFixedCrest(pending.target);
 }
 function closeModal(){if(typeof SkazCampaign==='undefined'||SkazCampaign.allowClose())$('#dialog').close()}
-const campaignNoticeControls='.campaign-sections button, #campaign-people-actions button, #campaign-search :is(input, select, button, label > span)';
+const campaignNoticeControls='.campaign-sections button, #campaign-content [data-campaign-action], #campaign-search :is(input, select, button, label > span)';
 const characterNoticeControls='.profile-sections a, .hero-toolbar button, .workspace-actions button';
 const consumablesFocusSelector='#play-consumables-title, #play-prepare-inventory, [data-play-charges]';
 const bookToolbarControls='.book-toolbar :is(a, button, summary, input, select)';
@@ -4296,7 +4296,13 @@ if(typeof ResizeObserver!=='undefined'){
   keepResourceVisible();
  });
  for(const element of [bar, nav, campaignEntry, sidebarNav]) if(element) observer.observe(element,{box:'border-box'});
- const contentObserver = new ResizeObserver(scheduleWorkspaceNotice);
+ // Safe-area borders on the dock and padding on the heading can change
+ // without resizing either border box or the visual viewport.
+ const contentObserver = new ResizeObserver(entries=>{
+  if(page!=='campaign')scheduleWorkspaceNotice();
+  else if(entries.some(entry=>entry.target===nav||entry.target===heading))SkazCampaign.scheduleNotice();
+ });
+ if(nav)contentObserver.observe(nav);
  const observeWorkspace = () => {
   const nextContent = main?.querySelector('.workspace-content') || null;
   if(nextContent!==content){
@@ -4306,9 +4312,15 @@ if(typeof ResizeObserver!=='undefined'){
   }
   const next = main?.querySelector('.play-heading') || null;
   if(next===heading)return;
-  if(heading)observer.unobserve(heading);
+  if(heading){
+   observer.unobserve(heading);
+   contentObserver.unobserve(heading);
+  }
   heading=next;
-  if(heading)observer.observe(heading,{box:'border-box'});
+  if(heading){
+   observer.observe(heading,{box:'border-box'});
+   contentObserver.observe(heading);
+  }
   measure();
  };
  if(main && typeof MutationObserver!=='undefined')new MutationObserver(observeWorkspace).observe(main,{childList:true});
