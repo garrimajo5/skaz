@@ -1,0 +1,60 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-croaker-bandit-camp-treasure",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Находка в лагере разбойников Пещеры Квакуна",
+        "en": "Croaker Cave Bandit Camp Treasure"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#C4BanditCamp",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), C4 · Bandit Camp · Treasure; открытая глава сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытой главе Wizards of the Coast."
+      },
+      "text": "В C4 вокруг остывшего кострища лежат десять пустых спальников. После обыска всех спальников герои находят одну запечатанную бутылку виски «Лысый дварф». Его делают эльфы Утодурна. Бутылка стоит 25 зм. Проверка спальника над ямой описана в связанной карточке.",
+      "links": [
+        "legacy:2014:mechanic:wildemount-frozen-sick-bandit-camp-pit"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "При обыске всех спальников находится одна запечатанная бутылка стоимостью 25 зм."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-croaker-hulil-treasure-and-clue",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Содержимое сундука Хулил и улика об Ирвене",
+        "en": "Hulil’s Chest Treasure and the Irven Clue"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#C6HulilsCavern",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), C6 · Treasure и Development; открытая глава сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытой главе Wizards of the Coast."
+      },
+      "text": "В сундуке C6 хранится добыча Ургона Уэнта: позолоченный футляр для свитков с картой мультивселенной (15 зм), нефритовая фигурка штормового великана (25 зм), колчан с шестью стрелами +1 и серебряное кольцо с яшмой (50 зм).\n\nТам же деньги Хулил: 415 мм, 234 см, 43 эм и 112 зм. В расписке указано, что Хулил продала Ирвену Лиэлю синий стеклянный флакон за 100 зм.\n\nЕсли герои не смогли расспросить ни Хулил, ни Рэйгрина, ведущий может положить в сундук журнал или записки. Они объяснят связь синих флаконов Ургона с болезнью, укажут на флакон у Ирвена и направят героев в гостиницу «Весёлый дварф». Условия ловушки сундука описаны в отдельной карточке.",
+      "links": [
+        "legacy:2014:mechanic:wildemount-frozen-sick-hulil-cavern-stone-chest",
+        "srd51:2014:item:arrows-plus-1",
+        "legacy:2014:mechanic:wildemount-frozen-sick-hulil-negotiation",
+        "legacy:2014:mechanic:wildemount-frozen-sick-frigid-woe"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Расписка остаётся уликой. Журнал или записки ведущий может добавить, если Хулил и Рэйгрина не удалось расспросить."
+        ]
+      }
+    }
+  ]
+}
