@@ -109,6 +109,73 @@ try{
  await page.locator('#sync-status[data-state=ready]').waitFor();
  assert.deepEqual((await state()).slots,before.slots);
  console.log(mode||'normal','15 viewports, scroll, focus, third circle and undo passed');
+ // A different tab can spend the last slot of a preferred circle.
+ const navigate=async key=>{
+  await page.locator('nav:visible [data-page='+key+']:visible').tap();
+  await page.locator('body[data-page='+key+']').waitFor();
+  await frame(page);
+ };
+ const checkPrice=async level=>{
+  await cast.waitFor();
+  assert.equal(await picker.inputValue(),String(level));
+  assert.equal(await chosen.getAttribute('data-level'),String(level));
+  assert.ok((await cast.getAttribute('aria-label')).endsWith('1 ячейка · '+level+' круг'));
+ };
+ const change=async button=>{
+  const [reply]=await Promise.all([nextWrite(),button.tap()]);
+  assert.equal(reply.status(),200);
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  await frame(page);
+ };
+ for(const remaining of [1,0]){
+  await navigate('spells');
+  await change(page.locator('#magic-slot-balances button[data-resource=slot3][data-delta="-1"]:visible').first());
+  assert.equal((await state()).slots[3],remaining);
+  await page.setViewportSize(remaining?{width:1180,height:820}:{width:390,height:844});
+  await navigate('play');
+  await checkPrice(remaining?3:1);
+ }
+ const exhausted=await state();
+ await change(cast);
+ assert.deepEqual((await state()).slots,{...exhausted.slots,1:exhausted.slots[1]-1});
+ await change(page.locator('#toast.show #undo'));
+ await navigate('spells');
+ for(let i=0;i<2;i++)await change(page.locator('#magic-slot-balances button[data-resource=slot3][data-delta="1"]:visible').first());
+ await navigate('play');
+ await checkPrice(3);
+ assert.deepEqual((await state()).slots,before.slots);
+ console.log('Magic round trip, fallback and restored price OK');
+ // The server accepted a non-minimum price but its reply never arrived.
+ const endpoint=origin+'/api/resources/change';
+ const workspace=async()=>await (await fetch(origin+'/api/workspace')).json();
+ const start=await workspace();
+ const attempts=[];
+ const loseFirst=async route=>{
+  attempts.push(route.request().postDataJSON());
+  const response=await route.fetch();
+  if(attempts.length===1)await route.abort();
+  else await route.fulfill({response});
+ };
+ await page.route(endpoint,loseFirst);
+ try{
+  await cast.tap();
+  await page.locator('#sync-status[data-state=problem]').waitFor();
+  await navigate('spells');
+  await page.setViewportSize({width:820,height:1180});
+  await Promise.all([nextWrite(),page.evaluate(()=>window.dispatchEvent(new Event('online')))]);
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  assert.equal(attempts.length,2);
+  assert.ok(attempts[0].mutationId);
+  assert.deepEqual(attempts[1],attempts[0]);
+  const saved=await workspace();
+  assert.equal(saved.revision,start.revision+1);
+  assert.deepEqual(saved.state.slots,{...start.state.slots,3:start.state.slots[3]-1});
+ }finally{await page.unroute(endpoint,loseFirst)}
+ await change(page.locator('#toast.show #undo'));
+ await navigate('play');
+ await checkPrice(3);
+ assert.deepEqual((await workspace()).state,start.state);
+ console.log('Third circle replayed exactly once and undone from Magic');
  // Leave the selected circle just outside the viewport. Only its top edge
  // becomes visible above the dock when the browser toolbar collapses.
  for(const width of [568,744]){
