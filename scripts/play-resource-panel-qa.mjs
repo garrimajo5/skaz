@@ -218,7 +218,7 @@ async function checkCompactConcentration(page) {
   assert.ok((await workspace()).state.concentration);
 }
 
-async function checkResourceMarks(page) {
+async function checkResourceMarks(page, wide) {
   const circle = page.locator('#quick-resource-list .tracker-mark.circle').first();
   const diamond = page.locator('#quick-resource-list .tracker-mark.diamond').first();
   const circleStyle = await circle.evaluate(node => {
@@ -233,6 +233,25 @@ async function checkResourceMarks(page) {
   });
   assert.equal(angle, 45);
   for (const mark of [circle, diamond]) {
+    if (wide) {
+      const rail = await mark.evaluate(node => {
+        const row = getComputedStyle(node.closest('.resource-group'));
+        return {width:row.borderInlineStartWidth, stripe:row.borderInlineStartColor,
+          marker:getComputedStyle(node).color, other:row.borderInlineEndWidth,
+          size: getComputedStyle(node).inlineSize, circle: node.classList.contains('circle')};
+      });
+      assert.equal(rail.width, '3px', JSON.stringify(rail));
+      assert.equal(rail.stripe, rail.marker);
+      assert.equal(rail.other, '0px');
+      if (rail.circle) assert.equal(rail.size, '16px');
+      const button = mark.locator('xpath=ancestor::button[1]');
+      await page.mouse.move(1, 1);
+      const idle = await button.evaluate(node => getComputedStyle(node).backgroundColor);
+      await button.hover();
+      await page.waitForFunction(({node, idle}) => getComputedStyle(node).backgroundColor !== idle,
+        {node: await button.elementHandle(), idle}, {timeout: 1500});
+      await page.mouse.move(1, 1);
+    }
     const box = await mark.evaluate(node => {
       const button = node.closest('button').getBoundingClientRect();
       const shape = node.getBoundingClientRect();
@@ -258,7 +277,7 @@ async function checkActionLayout(page, wide) {
   assert.ok(guideBounds.y + guideBounds.height < readBounds.y);
   assert.ok(readBounds.x + readBounds.width <= commandBounds.x);
   assert.ok(commandBounds.height >= 44);
-  assert.equal(await row.evaluate(node => getComputedStyle(node).borderInlineStartWidth), '2px');
+  assert.equal(await row.evaluate(node => getComputedStyle(node).borderInlineStartWidth), '3px');
 }
 
 async function checkResourceTabOrder(page, wide) {
@@ -353,7 +372,7 @@ try {
       else await page.goto(url);
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.locator('.play-spell-action').first().waitFor();
-      await checkResourceMarks(page);
+      await checkResourceMarks(page, wide);
       if (largeType) {
         if (wide) await filterAndRestore(page);
         if (profile.width === 1180) await collapseWithConcentration(page);
