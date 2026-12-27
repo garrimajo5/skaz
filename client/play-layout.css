@@ -273,9 +273,9 @@ body[data-theme="polar"] .play-effects {
   .play-spell-scopes button[data-play-spell-scope]::before { content: none !important; }
   /* Chromium can paint a dark tap overlay even with a transparent tap color.
      Use the system palette for navigation, combat rounds, wallet and filters. */
+  #quick-tools-toggle { -webkit-tap-highlight-color: transparent; }
   #magic-slot-balances .resource-dots button:enabled,
   #play-next-round:enabled,
-  #quick-tools-toggle { -webkit-tap-highlight-color: transparent; }
   #quick-tools-toggle, #play-resource-toggle:enabled, #quick-filter-exhausted:enabled,
   :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled,
   :is(#wallet-operations, .catalog-kinds, .catalog-layout, .book-scopes,

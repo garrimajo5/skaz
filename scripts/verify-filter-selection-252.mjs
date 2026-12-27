@@ -82,7 +82,13 @@ async function checkWallet(page,forcedColors){
  await page.locator('dialog[open]').waitFor({state:'hidden'});
 }
 
+async function checkSystemButton(button){
+ assert.equal(await button.evaluate(el=>getComputedStyle(el).forcedColorAdjust),'none',
+  'keep persistent controls in the shared system palette: '+button);
+}
+
 async function checkQuick(page,forcedColors){
+ if(forcedColors==='active')await checkSystemButton(page.locator('#play-next-round'));
  const scopes=page.locator('.play-spell-scopes button[aria-pressed]');
  await choose(page,scopes.nth(1),forcedColors);
  await choose(page,scopes.last(),forcedColors);
@@ -148,6 +154,9 @@ async function check(page,theme,forcedColors){
  await checkQuick(page,forcedColors);
  for(const [route,group] of [['spells','.book-scopes'],['library','.catalog-layout'],['inventory','.inventory-quick-filters']]){
   await nav.locator('[data-page='+route+']').tap();
+  if(route==='spells'&&forcedColors==='active'){
+   await checkSystemButton(page.locator('#magic-slot-balances button[data-resource=slot1]').first());
+  }
   if(route==='library')await choose(page,page.locator('[data-catalog-kind=spell]'),forcedColors);
   await checkGroup(page,group,forcedColors);
  }
