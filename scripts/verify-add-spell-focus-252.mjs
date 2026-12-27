@@ -1,3 +1,4 @@
+import {holdEnter,holdCatalogSearch} from './hold-enter-252.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
@@ -78,13 +79,21 @@ try{
   if(cancel){
    await page.keyboard.press('Escape');
   }else{
-   await search.press('Enter');
    const choice=l('[data-play-search-result]').filter({hasText:'Тишина'}).first();
+   await holdCatalogSearch(page,search,choice,()=>frame(page));
    await choice.waitFor();await frame(page);
    assert.ok(await choice.evaluate(el=>{
     const row=el.getBoundingClientRect(),list=el.closest('.catalog-picker-results').getBoundingClientRect();
     return row.top>=list.top&&row.bottom<=list.bottom&&el.contains(document.elementFromPoint(row.left+row.width/2,row.top+row.height/2));
    }),'First result must be readable and tappable without scrolling');
+   await choice.press('Enter');
+   await holdEnter(page,l('#spellbook-search-back'),async()=>{
+    await frame(page);
+    assert.ok(await choice.isVisible(),'Return must not immediately reopen the editor');
+    assert.ok(await choice.evaluate(hit),'Return to the same visible result');
+    assert.equal(await search.inputValue(),'Тишина');
+    assert.equal(store.read().revision,initial);
+   });
    await choice.tap();
    const status=l('#spellbook-status'),save=l('#spellbook-save');
    await status.focus();await status.selectOption('known');await frame(page);
