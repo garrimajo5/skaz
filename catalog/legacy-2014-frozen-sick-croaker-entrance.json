@@ -1,0 +1,90 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-croaker-entrance-pool",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Входной бассейн Пещеры Квакуна",
+        "en": "Croaker Cave Entrance Pool"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#C1EntrancePool",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), C1 · Entrance Pool; открытая глава сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытой главе Wizards of the Coast."
+      },
+      "text": "Днём и в ясную лунную ночь в C1 тусклый свет. С тёмным зрением или источником света персонажи видят тяжёлую балку длиной 25 футов. Она лежит у западной стены с южной стороны бассейна. Разбойники используют балку как переправу и утягивают её на дальнюю сторону, когда находятся внутри пещеры.\n\nВ мутной воде прячутся две гигантские ледяные лягушки. Если в C1 начинается бой, разбойники из C2 быстро идут проверить, что случилось.",
+      "links": [
+        "legacy:2014:mechanic:wildemount-frozen-sick-croaker-pools",
+        "legacy:2014:monster:wildemount-giant-ice-frog"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Бой у входного бассейна привлекает разбойников из C2."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-croaker-training-pool",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Дрессировка лягушек в Пещере Квакуна",
+        "en": "Croaker Cave Training Pool"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#C2TrainingPool",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), C2 · Training Pool; открытая глава сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытой главе Wizards of the Coast."
+      },
+      "text": "Обычно в C2 один дварф и два эльфа из разбойников Уттолотов с двумя гигантскими ледяными лягушками. Пока разбойников ничто не встревожило, они дрессируют лягушек, подбрасывая дохлых летучих мышей. Если разбойники ушли проверить, что случилось в соседних помещениях, лягушки прячутся в бассейне.\n\nВ ведре под крышкой шесть мёртвых летучих мышей. Если персонаж предлагает одну из них лягушке, он получает преимущество на следующую проверку Мудрости (Уход за животными), которой пытается управлять поведением этой лягушки.",
+      "links": [
+        "legacy:2014:monster:wildemount-giant-ice-frog",
+        "legacy:2014:monster:wildemount-uttolot-dwarf-bandit",
+        "legacy:2014:monster:wildemount-uttolot-elf-bandit",
+        "srd51:2014:mechanic:skills-and-abilities"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Угощение даёт преимущество на следующую подходящую проверку Ухода за животными для этой лягушки."
+        ]
+      }
+    },
+    {
+      "id": "legacy:2014:mechanic:wildemount-frozen-sick-croaker-bat-swarm",
+      "ruleset": "5e-2014",
+      "kind": "mechanic",
+      "name": {
+        "ru": "Рой в Пещере летучих мышей",
+        "en": "Croaker Cave Bat Swarm"
+      },
+      "source": {
+        "url": "https://www.dndbeyond.com/sources/dnd/wa/frozen-sick#C3BatCavern",
+        "title": "Explorer’s Guide to Wildemount · Frozen Sick",
+        "version": "D&D 5e (2014), C3 · Bat Cavern; открытая глава сверена 14.12.2026",
+        "usage": "original-summary",
+        "terms": "Русское изложение проверено по открытой главе Wizards of the Coast."
+      },
+      "text": "Рой спит среди сталактитов. Если мышей потревожить, например светом или громким шумом в этой пещере, они атакуют источник беспокойства. Когда у роя остаётся половина хитов или меньше, он улетает из всего пещерного комплекса.\n\nЕсли в C3 вспыхивает бой, разбойники из C2 идут проверить его причину. Правила скользкого пола собраны в связанной карточке.",
+      "links": [
+        "srd51:2014:monster:swarm-of-bats",
+        "legacy:2014:mechanic:wildemount-frozen-sick-bat-cavern-floor",
+        "legacy:2014:monster:wildemount-uttolot-dwarf-bandit",
+        "legacy:2014:monster:wildemount-uttolot-elf-bandit"
+      ],
+      "mechanic": {
+        "category": "exploration",
+        "effects": [
+          "Рой атакует источник беспокойства и улетает при половине хитов или меньше."
+        ]
+      }
+    }
+  ]
+}
