@@ -363,9 +363,12 @@ async function sample(browser,theme,forcedColors,width,height){
      await settle(page);
      assert.ok(await button.evaluate(el=>{
       const s=getComputedStyle(el);
+      const dock=el.closest('.bottomnav');
+      const ring=(style,min)=>style.outlineStyle!=='none'&&parseFloat(style.outlineWidth)>=min&&
+       style.outlineColor!==s.backgroundColor&&style.outlineColor===s.color;
       return document.activeElement===el&&el.matches(':focus-visible')&&
-       s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>=2&&s.outlineColor!==s.backgroundColor&&
-       parseFloat(s.paddingInlineStart)>=-parseFloat(s.outlineOffset);
+       ring(s,dock?1:2)&&(!dock||ring(getComputedStyle(el.querySelector('[data-ui-icon]')),2))&&
+       Math.min(parseFloat(s.paddingInlineStart),parseFloat(s.paddingInlineEnd))>=-parseFloat(s.outlineOffset);
      }),label+' keyboard focus ring');
     }
     shapes[selected].add(mask);

@@ -966,7 +966,14 @@ async function verify(page,size){
  await page.locator('nav [data-page=play][aria-current=page]:visible').waitFor();
  await page.evaluate(()=>document.fonts.ready);
  await verifyTabletDock(page,size);
- if(!size)await verifyPhoneDock(page);
+ if(!size){
+  await verifyPhoneDock(page);
+  await page.emulateMedia({forcedColors:'active'});
+  try{
+   assert.ok(await page.evaluate(()=>matchMedia('(forced-colors: active)').matches));
+   await verifyPhoneDock(page);
+  }finally{await page.emulateMedia({forcedColors:'none'})}
+ }
  for(const width of [390,412,421,430,440,479,480]){
   await page.setViewportSize({width,height:844});await settle(page);
   const dock=page.locator('.bottomnav');
