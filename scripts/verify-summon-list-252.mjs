@@ -4,34 +4,44 @@ import {assertLabelClearance,checkTurnIdentity} from './summon-turn-identity-252
 import {createRequire} from 'node:module';
 import {resolve,join} from 'node:path';
 import {mkdirSync,readFileSync} from 'node:fs';
+import {checkHeroReceipt} from './summon-hero-receipt-252.mjs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
-const [pkg,dir,mode='']=process.argv.slice(2);
-if(!pkg||!dir||mode&&mode!=='--large-type')throw new Error('Usage: node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type]');
+const onlyReceipt=process.argv[4]==='--hero-receipt';
+const [pkg,dir]=process.argv.slice(2);
+const mode=process.argv[onlyReceipt?5:4];
+if(!pkg||!dir||mode&&mode!=='--large-type')throw new Error('Usage: node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--hero-receipt] [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const themeAudit=readFileSync(new URL('./browser-theme-audit.js',import.meta.url),'utf8');
 const origin='http://127.0.0.1:4337';
-const fixture=createQuickAccessFixture({campaignPeople:true});
 
 const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
 const browser=await chromium.launch({...engine,ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
 try{
- await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
- mkdirSync(dir,{recursive:true});
- await checkList();
- await checkHealthReturn();
- await checkLongRosterReturn(11);
- await checkLongRosterReturn(2);
- await checkCampaignReturn();
- await checkRoundReturn(await openGame('atlas'));
- await checkTurnIdentity(await openGame(),dir,frame);
- for(const theme of ['polar','coal','atlas'])await checkSwitchConfirmation(theme);
- for(const [theme,width,height] of [['polar',320,568],['coal',568,320],['atlas',1180,820]]){
-  for(const scenario of ['error','retry','late','switch'])await checkBestiaryRetry(theme,width,height,scenario);
+ const sizes=onlyReceipt?[['coal',390,844],['polar',1180,820],['atlas',820,1180],['polar',320,568],['coal',568,320]]:[null];
+ for(const size of sizes)await run(size);
+}finally{await browser.close()}
+
+async function run(size){
+ const fixture=createQuickAccessFixture({campaignPeople:true});
+ try{
+  await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
+  mkdirSync(dir,{recursive:true});
+  if(size)return await checkHeroReceipt(await openGame(size[0]),dir,...size);
+  await checkList();
+  await checkHealthReturn();
+  await checkLongRosterReturn(11);
+  await checkLongRosterReturn(2);
+  await checkCampaignReturn();
+  await checkRoundReturn(await openGame('atlas'));
+  await checkTurnIdentity(await openGame(),dir,frame);
+  for(const theme of ['polar','coal','atlas'])await checkSwitchConfirmation(theme);
+  for(const [theme,width,height] of [['polar',320,568],['coal',568,320],['atlas',1180,820]]){
+   for(const scenario of ['error','retry','late','switch'])await checkBestiaryRetry(theme,width,height,scenario);
+  }
+ }finally{
+  if(fixture.server.listening)await fixture.stop();
  }
-}finally{
- await browser.close();
- if(fixture.server.listening)await fixture.stop();
 }
 
 async function openGame(theme){
