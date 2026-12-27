@@ -93,7 +93,7 @@ function reachable(el){
 }
 
 async function verifyShortReturn(page,trigger,field,close,section){
- for(const [width,height] of [[320,212],[320,240],[340,212],[360,212],[361,212],[390,270],[540,212],[568,320]]){
+ for(const [width,height] of [[320,212],[320,240],[340,212],[360,212],[361,212],[390,270],[539,212],[540,212],[541,212],[568,320]]){
   await page.setViewportSize({width,height});
   await settle(page);
   await trigger.press('Enter');
@@ -307,6 +307,19 @@ async function taps(browser,theme){
    if(nested)await nav.locator('[data-page=campaign]').tap();
    const people=nested?page.locator('.campaign-sections button[data-target=people]'):shortcut;
    await checkTap(page,people,theme+' '+width+' people');
+   if(nested){
+    const heading=page.locator('#campaign-section-heading');
+    const create=page.getByRole('button',{name:'Добавить персонажа',exact:true});
+    for(const control of [heading,create]){
+     const state=await control.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      const dock=document.querySelector('.bottomnav')?.getBoundingClientRect();
+      const end=dock?.height?dock.top:document.documentElement.clientHeight;
+      return {top:r.top,bottom:end-r.bottom,hit:el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};
+     });
+     assert.ok(state.top>=0&&state.bottom>=0&&state.hit,JSON.stringify({theme,width,state}));
+    }
+   }
    console.log(theme,width,'stable taps',colorScheme);
   }finally{await page.close()}
  }
