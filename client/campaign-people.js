@@ -156,7 +156,10 @@ const SkazCampaign = (function(){
     if(message)resetWorkspaceNoticeLayout(message);
     // The full-width phone query leaves no side slot. Keep Undo clear of the crest.
     const pendingUndo=pending&&isTransientWorkspaceNotice(message)&&message.querySelector('#undo');
-    if(pendingUndo||relevant&&!menuUndo&&message.dataset.position==='top'&&isNarrowKeyboardViewport(viewport)){
+    // Place incoming receipts clear of the return button and crest first.
+    // The search and toolbar slots below remain available on crowded screens.
+    const topNotice=ordinaryNotice&&!menuUndo&&message.dataset.position==='top';
+    if(pendingUndo||topNotice){
       moveNotice(message);
       noticeShift=0;
       message.style.removeProperty('--campaign-notice-shift');

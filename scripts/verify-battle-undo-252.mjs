@@ -84,9 +84,19 @@ async function checkCutoutUndo(page,read,ready){
   await page.locator('[data-play-cast$=":magic-missile"]').tap();
   await ready();
   assert.equal((await read()).state.slots[1],before.state.slots[1]-1);
-  const point=await undoPoint(page);
-  assert.ok(point.screenLeft>=left-1&&point.screenRight>=right-1&&point.top>=top-1,
-   JSON.stringify({width,left,right,top,point}));
+  let point=await undoPoint(page);
+  const check=(start,end)=>assert.ok(point.screenLeft>=start-1&&point.screenRight>=end-1&&point.top>=top-1,
+   JSON.stringify({width,start,end,top,point}));
+  check(left,right);
+  if(width===568){
+   // System bars may change after the viewport has settled. Keep this same Undo.
+   for(const [start,end] of [[0,0],[44,0],[0,44]]){
+    await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left:start,right:end,top,bottom:0}});
+    await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    point=await undoPoint(page);
+    check(start,end);
+   }
+  }
   await page.touchscreen.tap(point.x,point.y);
   await page.locator('#toast.show #undo').waitFor({state:'hidden'});
   await ready();
@@ -94,6 +104,43 @@ async function checkCutoutUndo(page,read,ready){
  }
  assert.equal((await read()).revision,before.revision+6);
  console.log('Landscape cutouts, both edges and single undo OK');
+}
+
+async function checkCampaignReturn(page,read,ready){
+ const before=await read();
+ const tap=async selector=>page.locator(selector).tap();
+ await tap('#play-battle-toggle');
+ await tap('#play-next-round');
+ for(const people of [false,true]){
+  await tap('[data-play-cast$=":magic-missile"]');
+  await ready();
+  await tap('.bottomnav [data-page=campaign]');
+  if(people){
+   await tap('.campaign-sections [data-target=people]');
+   await page.locator('#campaign-query').waitFor();
+   await page.locator('#campaign-section-heading:focus').waitFor();
+   await undoPoint(page);
+  }
+  // The section takes focus below the fold. Scroll back as a player would.
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  await undoPoint(page);
+  for(const selector of ['#session-menu-trigger','.workspace-return-action']){
+   assert.ok(await page.locator(selector).evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   }),selector+' blocked by incoming receipt');
+  }
+  await tap('.workspace-return-action');
+  await page.locator('#play-next-round').waitFor();
+  assert.equal(await page.locator('#play-round-label').innerText(),'2');
+  const point=await undoPoint(page);
+  await page.touchscreen.tap(point.x,point.y);
+  await page.locator('#toast.show #undo').waitFor({state:'hidden'});
+  await ready();
+  assert.deepEqual((await read()).state.slots,before.state.slots);
+ }
+ assert.equal((await read()).revision,before.revision+4);
+ console.log('Campaign and People return with Undo OK');
 }
 
 async function run(browser,width,height,theme,check=checkPhoneUndo){
@@ -121,7 +168,10 @@ for(const native of [false,true])for(const size of [0,24]){
  const browser=await chromium.launch({...engine,ignoreDefaultArgs:native?['--hide-scrollbars']:[],
   args:size?['--blink-settings=minimumFontSize=24']:[]});
  try{
-  if(native&&size===24)await run(browser,521,320,'polar',checkCutoutUndo);
+  if(native&&size===24){
+   await run(browser,521,320,'polar',checkCutoutUndo);
+   await run(browser,521,320,'coal',checkCampaignReturn);
+  }
   for(const [w,h] of [[320,568],[375,740]]){
    for(const theme of ['polar','coal','atlas'])await run(browser,w,h,theme);
    console.log({native,size,w,h,themes:3});
