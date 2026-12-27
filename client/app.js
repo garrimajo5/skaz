@@ -2605,9 +2605,28 @@ function spellUndoOffset(offset,controls,details,pickers,top,bottom){
  }
  return fit(commands);
 }
+// Resource changes belong to the hero even when Quick Access shows a summon.
+// Keep the original Undo node and mutation while the player switches actors.
+function syncResourceOwner(message){
+ const owner=message.querySelector('[data-resource-owner]');
+ if(!owner)return false;
+ const summon=page==='play'&&Boolean($('.play-screen[data-play-summon-id]'));
+ const label=summon?'Герой':'';
+ if(owner.textContent!==label){
+  owner.textContent=label;
+  const undo=message.querySelector('#undo');
+  if(undo){
+   const action=summon?'Отменить изменение героя':'Отменить';
+   undo.setAttribute('aria-label',action);
+   undo.title=action;
+  }
+ }
+ return summon;
+}
 function positionWorkspaceNotice(campaign=false){
  const message=$('#toast');
  resetWorkspaceNoticeLayout(message);
+ const heroReceipt=syncResourceOwner(message);
  if(message.parentElement===$('#dialog')||(!campaign&&!workspaceNoticeVisible())||$('.concentration-question'))return false;
  const viewport=window.visualViewport;
  const bounds=workspaceVerticalBounds(viewport);
@@ -2615,7 +2634,8 @@ function positionWorkspaceNotice(campaign=false){
  const top=topUndo?(viewport?.offsetTop??0):bounds.top;
  let bottom=topUndo?Math.min(bounds.bottom,top+(viewport?.height??window.innerHeight)/2):bounds.bottom;
  const headingControls=topUndo?'.play-heading h1, .play-heading button, ':'';
- const pageControls=campaign?campaignNoticeControls:workspaceNoticeControls[page];
+ const pageControls=campaign?campaignNoticeControls:workspaceNoticeControls[page]+
+  (heroReceipt?', .play-hero-band, #play-actions-title, #play-content > p':'');
  const chargeFocused=page==='play'&&document.activeElement?.dataset?.playCharges;
  let combatBar;
  const itemDetails=[],spellDetails=new Map(),pickers=new Set(),sheetHeadings=[],menuBounds=[];
@@ -2657,6 +2677,9 @@ function positionWorkspaceNotice(campaign=false){
  const withTitle=title?.width?[...withLabels,title]:withLabels;
  let shift=offset(undefined,withTitle);
  if(shift===undefined&&withTitle!==withLabels)shift=offset(0,withTitle);
+ // A summon has no hero resource panel. Use free space below its controls
+ // before shortening a receipt or obscuring the actor and their hit points.
+ if(shift===undefined&&heroReceipt)shift=offset(6,withTitle,bounds.bottom);
  if(shift===undefined&&passiveInventory)shift=offset(0,withLabels)??offset();
  // On empty results, try the space below the list before reducing Undo to its button.
  if(shift===undefined&&emptyInventory)shift=offset(undefined,preferred,bounds.bottom);
@@ -2800,7 +2823,7 @@ function scheduleWorkspaceNotice(){
  if(workspaceNoticeFrame||page==='campaign')return;
  if(!workspaceNoticeVisible()){
   const message=$('#toast');
-  if(message?.classList?.contains?.('show'))resetWorkspaceNoticeLayout(message);
+  if(message?.classList?.contains?.('show')){syncResourceOwner(message);resetWorkspaceNoticeLayout(message);}
   return;
  }
  workspaceNoticeFrame=requestAnimationFrame(()=>{
@@ -2921,11 +2944,12 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
  const undoMarkup='<button id="undo" title="Отменить" aria-label="Отменить"><span class="toast-undo-label">Отменить</span><span class="toast-undo-icon" data-ui-icon="undo" aria-hidden="true"></span></button>';
  const detail=esc(text)+(resourceMutationId?' · <span class="resource-receipt" data-alternate="сохранено"><span data-resource-status>в очереди</span></span>':'');
  const body=slotBalance?`<span class="slot-notice-detail">${detail}</span><span class="slot-notice-balance" aria-hidden="true"><span data-ui-icon="pending"></span>${esc(slotBalance)}</span>`:queuedUndo?`<span class="undo-detail">${detail}</span><span class="undo-short" aria-hidden="true"><span data-ui-icon="pending"></span>Отмена</span>`:detail;
- notification.innerHTML=`<span${queuedUndo?' class="undo-status"':''}${persistent||dialogTop?' tabindex="0"':''}>${body}</span>${undo?undoMarkup:''}`;
+ const owner=resourceUndo?'<span data-resource-owner></span>':'';
+ notification.innerHTML=`<span${queuedUndo?' class="undo-status"':''}${persistent||dialogTop?' tabindex="0"':''}>${owner}${body}</span>${undo?undoMarkup:''}`;
  notification.classList.add('show');
  positionDialogNotice();
  if(workspaceNoticeVisible())positionWorkspaceNotice();
- else resetWorkspaceNoticeLayout(notification);
+ else {if(resourceUndo)syncResourceOwner(notification);resetWorkspaceNoticeLayout(notification);}
  if(page==='campaign')SkazCampaign.scheduleNotice();
  if(undo){
   const action=$('#undo');
