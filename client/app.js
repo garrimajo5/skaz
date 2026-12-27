@@ -3455,7 +3455,7 @@ $('#dialog-content').addEventListener('focusin',event=>{
  rememberDialogReadingFocus(event.currentTarget);
  const field=event.target;
  // Native Tab scrolling can miss a collapsing hint or a sticky health action.
- const revealOnTab=(isEntryControl(field)&&field.matches(':focus-visible'))||field.matches('.campaign-form :is(input,textarea,select,button):focus-visible, .catalog-write-controls :is(input,select,button):focus-visible');
+ const revealOnTab=(isEntryControl(field)&&field.matches(':focus-visible'))||field.matches('[data-play-select-summon]:focus-visible, .campaign-form :is(input,textarea,select,button):focus-visible, .catalog-write-controls :is(input,select,button):focus-visible');
  if(revealOnTab||field.matches('.advancement-class-choice input:focus-visible')||field.matches('#play-summon-form label > input')||isNoteControl(field)||isAgreementControl(field)||isKeyboardAdvancementField(field)||questStepForDescription(field))requestAnimationFrame(()=>{
   if(document.activeElement===field)revealWorkspaceDialogControl({resized:revealOnTab});
  });
@@ -3808,8 +3808,10 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
   ?targetBounds.top-clearance<top||targetBounds.bottom+readingMargin+clearance>bottom
   :targetBounds.bottom<=top||targetBounds.top>=bottom;
  if(bottom<=top||!clipped)return;
- if(stageHeading||classTitle&&targetBounds.height>bottom-top){
-  const focusGap=stageHeading?Math.max(4,clearance):0;
+ // Tall roster rows start with the participant number. Native centering hides it.
+ const tallChoice=resizeFocus&&field.matches('[data-play-select-summon]')&&focused.height+2*clearance>bottom-top;
+ if(stageHeading||tallChoice||classTitle&&targetBounds.height>bottom-top){
+  const focusGap=stageHeading||tallChoice?Math.max(4,clearance):0;
   region.scrollTop+=Math.floor(targetBounds.top-top-focusGap);
   // A viewport resize may precede the scroll event and restore the pre-focus position.
   if(stageHeading&&advancementStep)rememberDialogReadingFocus(content);
