@@ -141,6 +141,9 @@ async function checkPendingNav(page,route,release,undo,before,rotate,ids){
   },rect),'Undo overlaps the session number');
   const band=await page.locator('.play-hero-band').boundingBox();
   const notice=await toast.boundingBox();
+  const search=await page.locator('#catalog-search > label').first().boundingBox();
+  assert.ok(notice.y+notice.height<=search.y+1||notice.y>=search.y+search.height-1||
+   notice.x+notice.width<=search.x+1||notice.x>=search.x+search.width-1,'Undo overlaps search label');
   assert.ok(notice.y+notice.height<=band.y+1||notice.y>=band.y+band.height-1,'Undo overlaps hero strip');
   assert.ok(await undo.evaluate(button=>{
    const r=button.getBoundingClientRect();

@@ -2713,6 +2713,8 @@ function positionWorkspaceNotice(campaign=false){
  const inset=edge=>parseFloat(style.getPropertyValue?.('--notice-'+edge))||0;
  const top=Math.max(topUndo?0:bounds.top,(viewport?.offsetTop??0)+inset('top'));
  let bottom=topUndo?Math.min(bounds.bottom,top+(viewport?.height??window.innerHeight)/2):bounds.bottom;
+ const balance=message.querySelector('.slot-notice-balance');
+ const incomingSlot=topUndo&&balance&&page!=='play'&&page!=='spells';
  const headingControls=topUndo?'.play-heading h1, .play-heading button, ':'';
  const pageControls=campaign?campaignNoticeControls:workspaceNoticeControls[page]+
   (heroReceipt?', .play-hero-band, #play-actions-title, #play-content > p':'');
@@ -2724,6 +2726,12 @@ function positionWorkspaceNotice(campaign=false){
   const rect=control.getBoundingClientRect();
   const intersectsViewport=rect.width&&rect.bottom>top&&rect.top<bounds.bottom;
   if(!intersectsViewport||getComputedStyle(control).visibility!=='visible')return [];
+  if(incomingSlot&&control.matches?.('.play-heading h1')){
+   // The heading can span the whole row. Only the text needs clearance.
+   const range=document.createRange();
+   range.selectNodeContents(control);
+   return Array.from(range.getClientRects()).filter(r=>r.width&&r.height);
+  }
   if(control.matches?.('.sidebar, #session-menu-trigger, .session-menu-panel, .concentration-question'))menuBounds.push(rect);
   if(heroReceipt&&control.matches?.('.play-hero-band'))summonBand=rect;
   if(page==='play'&&control.matches?.('.play-combat-bar'))combatBar={control,rect};
@@ -2746,12 +2754,10 @@ function positionWorkspaceNotice(campaign=false){
  const right=Math.min(start+(viewport?.width??window.innerWidth)-inset('right'),root?.right??Infinity);
  const emptyInventory=topUndo&&page==='inventory'&&$('#inventory-results .inventory-grid [role="status"]');
  const passiveInventory=page==='inventory'&&!message.querySelector('button');
- const balance=message.querySelector('.slot-notice-balance');
  // The paragraph spans the header. Reserve only the visible session text
  // when a slot receipt follows the player into another section.
- const incomingSlot=topUndo&&balance&&page!=='play'&&page!=='spells';
- const captions=incomingSlot?$$('.play-heading .play-session > span, .play-hero-band')
-  .map(node=>node.getBoundingClientRect()).filter(r=>r.width&&r.height&&r.bottom>top&&r.top<bottom):[];
+ const captions=incomingSlot?$$('.play-heading .play-session > span, .play-hero-band, #catalog-search > label')
+  .map(node=>node.getBoundingClientRect()).filter(r=>r.width&&r.height&&r.bottom>top&&r.top<bounds.bottom):[];
  const withLabels=emptyInventory||passiveInventory
   ?[...controls,...$$('#inventory-page .inventory-search label').map(label=>label.getBoundingClientRect())]:controls;
  const preferred=captions.length?[...withLabels,...captions]:(emptyInventory?withLabels:controls);
@@ -2839,7 +2845,7 @@ function positionWorkspaceNotice(campaign=false){
    // A translated notice can round past the shared edge of a spell picker.
    // Keep horizontal clearance even when vertical space requires zero gap.
    const padded=preferred.map(({left,right,top,bottom})=>({left:left-1,right:right+1,top,bottom}));
-   const compactOffset=()=>offset()??offset(0,padded)??offset(0,padded,bounds.bottom);
+   const compactOffset=()=>offset()??offset(0,padded)??(incomingSlot?undefined:offset(0,padded,bounds.bottom));
    let compact=compactOffset();
    if(compact===undefined&&combatBar){
     // A very short landscape viewport may show only the resource bar.
