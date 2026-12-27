@@ -11,6 +11,37 @@ const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const read=async()=>await (await fetch(origin+'/api/workspace')).json();
 
+async function checkJumps(page,width,height,fields){
+ const buttons=page.locator('.hero-toolbar [data-hero-section]');
+ assert.equal(await buttons.count(),fields.length+1);
+ await page.emulateMedia({forcedColors:'active',colorScheme:width===820?'light':'dark'});
+ try{
+  if(width===390)await page.setViewportSize({width:320,height:568});
+  for(const id of ['stats',...fields]){
+   const button=page.locator('#hero-jump-'+id);
+   await button.tap();
+   await frame(page);
+   const name=page.viewportSize().width+' '+id;
+   const heading=page.locator('#hero-'+id+'-heading');
+   assert.ok(await heading.evaluate(el=>{
+    const bar=document.querySelector('.hero-toolbar').getBoundingClientRect();
+    const dock=document.querySelector('.bottomnav').getBoundingClientRect();
+    const rect=el.getBoundingClientRect();
+    return el===document.activeElement&&rect.top>=bar.bottom-1&&rect.bottom<=(dock.height?dock.top:innerHeight)+1;
+   }),name+' focused heading in the reading area');
+   if(id==='allies'){
+    // A native touch overlay can hide the entire label while focus moves to the heading.
+    const first=await button.screenshot();
+    await page.waitForTimeout(500);
+    assert.ok(first.equals(await button.screenshot()),name+' visible after touch');
+   }
+  }
+ }finally{
+  await page.emulateMedia({forcedColors:'none',colorScheme:null});
+  await page.setViewportSize({width,height});
+ }
+}
+
 async function check(browser,width,height,theme){
  const fixture=createQuickAccessFixture();
  const p=await browser.newPage({viewport:{width,height},hasTouch:true});
@@ -24,6 +55,8 @@ async function check(browser,width,height,theme){
   const fields=await p.locator('[data-biography-action="edit"]').evaluateAll(list=>list.map(b=>b.dataset.biographyField));
   assert.equal(new Set(fields).size,8);
   const initial=await read();
+  await checkJumps(p,width,height,fields);
+  assert.equal((await read()).revision,initial.revision);
   for(const id of fields){
    const edit=p.locator('#hero-bio-edit-'+id),input=p.locator('#hero-bio-input-'+id);
    const save=p.locator('#hero-bio-save-'+id),cancel=p.locator('#hero-bio-cancel-'+id);
