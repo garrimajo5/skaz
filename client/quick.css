@@ -76,6 +76,9 @@ body[data-theme="atlas"]{--muted:#52665b;--warn:#805916}
 .catalog-kinds button[aria-pressed="true"] {
   border-color: var(--accent);
   color: var(--accent);
+}
+/* Keep selection distinct from the focus ring when system colors replace fills. */
+:is(.catalog-kinds, .catalog-layout, .book-scopes, .inventory-quick-filters) button[aria-pressed="true"] {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
