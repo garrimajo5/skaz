@@ -16,19 +16,42 @@ const hit=el=>{
  return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
 };
 const ready=page=>page.locator('#sync-status[data-state=ready]').waitFor();
-async function check(path,theme){
+async function checkLinked(page,store,query){
+ const before=store.read().revision;
+ await query.fill('Пляшущие огоньки');await query.press('Enter');
+ await page.locator('[data-catalog-entry]').filter({hasText:'Пляшущие огоньки'}).first().tap();
+ await page.locator('[data-catalog-related$=":light"]').first().tap();
+ await page.locator('#catalog-detail-title').filter({hasText:'Свет'}).waitFor();
+ const editor=page.locator('#catalog-add-spell:enabled');
+ await editor.waitFor();
+ await editor.press('Enter');
+ await holdEnter(page,page.locator('#spellbook-reader-back'),async()=>{
+  await frame(page);
+  assert.ok(await editor.isVisible(),'Return reopened editor');
+  assert.ok(await editor.evaluate(hit),'Visible focus on linked spell');
+  assert.equal(store.read().revision,before);
+ });
+ await editor.press('Enter');
+ await page.locator('#spellbook-reader-back').waitFor();
+ await page.keyboard.press('Escape');
+ await editor.waitFor();
+ assert.equal(store.read().revision,before);
+ console.log(mode||'normal',page.viewportSize(),'linked return OK');
+}
+async function check(path,theme,width=820,height=1180){
  const store=path==='prepared'?createManualFieldFixture():createFieldFixture();
  const server=createApp(store);
  let page;
  try{
   await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
-  page=await browser.newPage({viewport:{width:820,height:1180},hasTouch:true});
+  page=await browser.newPage({viewport:{width,height},hasTouch:true});
   page.setDefaultTimeout(5000);
   const l=sel=>page.locator(sel);
   await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
   await page.goto(origin+'/#library');await ready(page);
   const query=l('#catalog-search input[name=q]');
   await l('[data-catalog-kind=spell]').tap();
+  if(path==='linked')return await checkLinked(page,store,query);
   await query.fill('Луч холода');await query.press('Enter');
   await l('#catalog-results').getByText('Луч холода',{exact:true}).first().waitFor();
   const rotate=async(w,h)=>{await page.setViewportSize({width:w,height:h});await frame(page)};
@@ -119,4 +142,7 @@ try{
  await check('form','coal');
  await check('prepared','atlas');
  await check('delayed','atlas');
+ await check('linked','polar',390,844);
+ await check('linked','coal');
+ await check('linked','atlas',1180,820);
 }finally{await browser.close()}
