@@ -37,6 +37,7 @@ try{
   await page.setViewportSize({width:1000,height:600});await frame(page);
   const geometry=()=>page.locator('#workspace-health').boundingBox();
   const before=await geometry();
+  assert.ok(before&&before.width>=44&&before.height>=44,'HP button must be visible and tappable');
   await title.tap();await page.locator('body[data-page=hero]').waitFor();await frame(page);
   assert.deepEqual(await geometry(),before,'HP shifted after opening character');
   await page.close();
