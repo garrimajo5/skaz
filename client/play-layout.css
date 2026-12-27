@@ -941,6 +941,11 @@ body[data-theme="polar"] .play-effects {
   }
   body[data-page="play"] #toast { left: 50%; max-width: 90vw; transform: translateX(-50%); }
 }
+/* The session card returns at 720px. Give excess height to the eight
+   gaps between nine buttons before allowing a scrollbar to wrap labels. */
+@media (min-width: 1000px) and (min-height: 720px) and (orientation: landscape) {
+  .sidebar nav { row-gap: clamp(3px, (100vh - 720px) / 8, 7px); }
+}
 @media (min-width: 1000px) and (min-height: 600px) and (max-height: 719px) and (orientation: landscape) {
   .workspace-session-card { display: none; }
   .sidebar nav { gap: 4px; }

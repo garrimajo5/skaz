@@ -36,6 +36,24 @@ export async function checkUndoNavigation({page,l,id,tap,add},dir,theme,width,he
   assert.equal(after.state.slots[1],before.state.slots[1]-(expire?1:0));
   assert.equal(after.revision,before.revision+(expire?1:2));
   await page.screenshot({path:join(dir,theme+'-'+width+(expire?'-expiry':'-enter')+'.png')});
+  // The session card returns at 720px. A scrollbar here can narrow
+  // Quick Access enough to wrap it and scroll its first line away.
+  if(height===1133){
+   for(const h of [719,720,721,744,752,768,775,776,820]){
+    await page.setViewportSize({width:height,height:h});await frame(page);
+    const layout=await item.evaluate(button=>{
+     const nav=button.closest('nav');
+     const buttons=[...nav.querySelectorAll('button')].filter(el=>el.offsetHeight);
+     return {overflow:nav.scrollHeight-nav.clientHeight,scroll:nav.scrollTop,
+      smallest:Math.min(...buttons.map(el=>el.offsetHeight)),count:buttons.length};
+    });
+    assert.equal(layout.overflow,0,'navigation overflow at '+h);
+    assert.equal(layout.scroll,0);
+    assert.equal(layout.count,9);
+    assert.ok(layout.smallest>=44);
+    assert.ok(await focused(item));
+   }
+  }
   console.log(theme,width,height,expire?'expiry':'Enter','OK');
  }finally{await page.close()}
 }
