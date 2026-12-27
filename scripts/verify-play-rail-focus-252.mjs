@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {holdEnter} from './hold-enter-252.mjs';
 import {createRequire} from 'node:module';
 import {resolve,join} from 'node:path';
 import {mkdirSync} from 'node:fs';
@@ -53,7 +54,7 @@ async function verifyResourceTabOrder(page){
  }
 }
 
-async function verifyEmptyRail(browser,exhausted){
+async function verifyEmptyRail(browser,exhausted,loss=null){
  const wizardCounters=exhausted?[{id:'slot-first-111',name:'Ячейки первого круга',current:0,max:4}]:[];
  const empty=createQuickAccessFixture({wizardBook:true,wizardCounters});
  const page=await browser.newPage({viewport:{width:1180,height:820}});
@@ -85,15 +86,41 @@ async function verifyEmptyRail(browser,exhausted){
    assert.equal(await slot.count(),1,'reachable empty slot');
    const read=async()=>await (await fetch(origin+'/api/workspace')).json();
    const before=await read();
+   const endpoint=origin+'/api/resources/change';
+   const bodies=[];
+   if(loss){
+    await page.route(endpoint,async route=>{
+     bodies.push(route.request().postData());
+     if(bodies.length>1)return route.continue();
+     if(loss==='response')await route.fetch();
+     await route.abort('failed');
+    });
+    await page.keyboard.press('Enter');
+    await page.locator('#sync-status[data-status=resource-pending]').waitFor();
+    await page.waitForFunction(()=>document.getElementById('resource-send')?.getAttribute('aria-disabled')!=='true');
+    assert.equal((await read()).revision,before.revision+Number(loss==='response'));
+    await page.setViewportSize({width:820,height:1180});
+    await frame(page);
+    await page.locator('#session-menu-trigger').press('Enter');
+    await page.locator('#resource-send').waitFor();
+   }
+   const ready=()=>page.locator('#sync-status[data-state=ready]').waitFor();
    const [reply]=await Promise.all([
-    page.waitForResponse(origin+'/api/resources/change'),page.keyboard.press('Enter')
+    page.waitForResponse(endpoint),
+    loss?holdEnter(page,page.locator('#resource-send'),ready):page.keyboard.press('Enter')
    ]);
    assert.equal(reply.status(),200);
-   await page.locator('#sync-status[data-state=ready]').waitFor();
+   await ready();
+   if(loss){
+    assert.ok(JSON.parse(bodies[0]).mutationId);
+    assert.deepEqual(bodies,[bodies[0],bodies[0]]);
+    await page.reload();
+    await ready();
+   }
    const after=await read();
    assert.equal(after.revision,before.revision+1);
    assert.deepEqual(after.characterSheet.counters.map(row=>row.current),[1]);
-   console.log('exhausted rail focus and recovery OK');
+   console.log('exhausted rail focus and recovery OK',loss||'direct');
    return;
   }
   assert.equal(await list.isVisible(),false);
@@ -124,7 +151,7 @@ async function verifyEmptyRail(browser,exhausted){
 const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
 try{
  await verifyEmptyRail(browser,false);
- await verifyEmptyRail(browser,true);
+ for(const loss of [null,'request','response'])await verifyEmptyRail(browser,true,loss);
  await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
  mkdirSync(dir,{recursive:true});
  const page=await browser.newPage({hasTouch:true,viewport:{width:390,height:844}});
