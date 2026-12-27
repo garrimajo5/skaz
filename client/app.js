@@ -2746,16 +2746,22 @@ function positionWorkspaceNotice(campaign=false){
  const right=Math.min(start+(viewport?.width??window.innerWidth)-inset('right'),root?.right??Infinity);
  const emptyInventory=topUndo&&page==='inventory'&&$('#inventory-results .inventory-grid [role="status"]');
  const passiveInventory=page==='inventory'&&!message.querySelector('button');
+ const balance=message.querySelector('.slot-notice-balance');
+ // The paragraph spans the header. Reserve only the visible session text
+ // when a slot receipt follows the player into another section.
+ const incomingSlot=topUndo&&balance&&page!=='play'&&page!=='spells';
+ const captions=incomingSlot?$$('.play-heading .play-session > span, .play-hero-band')
+  .map(node=>node.getBoundingClientRect()).filter(r=>r.width&&r.height&&r.bottom>top&&r.top<bottom):[];
  const withLabels=emptyInventory||passiveInventory
   ?[...controls,...$$('#inventory-page .inventory-search label').map(label=>label.getBoundingClientRect())]:controls;
- const preferred=emptyInventory?withLabels:controls;
+ const preferred=captions.length?[...withLabels,...captions]:(emptyInventory?withLabels:controls);
  const offset=(gap,obstacles=preferred,limit=bottom)=>SkazUI.noticeClearance(message.getBoundingClientRect(),{left,right,top,bottom:limit},obstacles,gap);
  // On crowded screens keep the existing priority for controls over labels.
  // The passive receipt follows the same header as the Undo action. Prefer
  // leaving the title visible, without taking space from interactive controls.
  const undoReceipt=(page==='play'||page==='spells')&&message.querySelector('.undo-status');
  const title=undoReceipt&&$('.play-heading h1')?.getBoundingClientRect();
- const withTitle=title?.width?[...withLabels,title]:withLabels;
+ const withTitle=title?.width?[...withLabels,title]:(captions.length?preferred:withLabels);
  let shift=offset(undefined,withTitle);
  if(shift===undefined&&withTitle!==withLabels)shift=offset(0,withTitle);
  // A summon has no hero resource panel. Use free space below its controls
@@ -2826,8 +2832,7 @@ function positionWorkspaceNotice(campaign=false){
  }
  // A pending slot change must stay readable without scrolling through a
  // pointer-transparent notice. Prefer the full label wherever it fits.
- const balance=message.querySelector('.slot-notice-balance');
- if(balance&&(page==='play'||page==='spells')){
+ if(balance){
   const detail=balance.parentElement;
   if(shift===undefined||detail.scrollHeight>detail.clientHeight+1||detail.scrollWidth>detail.clientWidth+1){
    message.classList.add('slot-notice-short','workspace-notice-icon-only');
@@ -2869,7 +2874,7 @@ function positionWorkspaceNotice(campaign=false){
     shift=offset();
     if(shift===undefined&&(page==='play'||campaign||pending))shift=offset(0);
    }
-   if(shift===undefined&&emptyInventory)shift=offset(0,controls);
+   if(shift===undefined&&(emptyInventory||captions.length))shift=offset(0,controls);
    if(shift===undefined&&(spellDetails.size||pickers.size)){
     shift=spellUndoOffset(offset,controls,spellDetails,pickers,top,bottom);
    }
