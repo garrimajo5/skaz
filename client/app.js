@@ -1018,9 +1018,24 @@ function getQuickResourceView(){
  if(!quickResourceView||quickResourceView.context!==context)quickResourceView={context,collapsed:false,showExhausted:false};
  return quickResourceView;
 }
+function syncResourceTabStop(list){
+ if(!list||list.hidden)return;
+ // Exhausted rows remain usable in the compact layout. The desktop filter
+ // can hide them all without removing the scroll region from the DOM.
+ const filter=$('#quick-filter-exhausted');
+ const filtered=list.dataset.showExhausted==='false'&&!list.querySelector('.resource-group:not([data-resource-exhausted])')&&filter?.getClientRects().length;
+ const index=filtered?-1:0;
+ if(list.tabIndex!==index)list.tabIndex=index;
+ if(filtered&&document.activeElement===list){
+  filter.focus({preventScroll:true});
+  revealQuickControl(filter);
+ }
+}
 function syncQuickResourceView(slot=$('#play-quick-slot')){
  const list=slot?.querySelector('#quick-resource-list');
  if(!list)return;
+ // A character sheet can have no counters. Do not tab into an empty region.
+ list.hidden=!list.querySelector('.resource-group');
  const {collapsed,showExhausted}=getQuickResourceView();
  slot.dataset.collapsed=String(collapsed);
  slot.toggleAttribute('data-concentration-pending',Boolean(slot.querySelector('.concentration-pending')));
@@ -1032,6 +1047,7 @@ function syncQuickResourceView(slot=$('#play-quick-slot')){
  const count=$('#quick-filter-exhausted-count');
  const nextCount=String(list.querySelectorAll('[data-resource-exhausted]').length);
  if(count.textContent!==nextCount)count.textContent=nextCount;
+ syncResourceTabStop(list);
 }
 const cartomancerWarningText={
  'feat-level':'Обычно черта доступна с 4-го общего уровня.',
@@ -3838,9 +3854,10 @@ $('#quick-state').addEventListener('scroll',event=>{
 },{capture:true,passive:true});
 function focusQuickResourceList(){
  const list=$('#quick-resource-list');
- if(page==='play'&&list?.getClientRects().length){
-  list.focus({preventScroll:true});
-  revealQuickControl(list);
+ const control=list?.hidden?$('#quick-tools-toggle'):list?.tabIndex===-1?$('#quick-filter-exhausted'):list;
+ if(page==='play'&&control?.getClientRects().length){
+  control.focus({preventScroll:true});
+  revealQuickControl(control);
  }
 }
 function focusSummons(){
@@ -4163,6 +4180,7 @@ function revealWorkspaceAfterResize(){
  syncCheckClearance();
  syncSearchKeyboardSpace();
  syncPlayReadingOrder();
+ if(page==='play')syncResourceTabStop($('#quick-resource-list'));
  if(page==='campaign')syncWorkspaceNavigation();
  restoreWorkspaceResizeFocus();
  if(page==='hero'&&!$('#dialog')?.open)revealHeroSectionButton(document.activeElement);
