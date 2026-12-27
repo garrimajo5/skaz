@@ -11,6 +11,38 @@ const fixture=createQuickAccessFixture({campaignPeople:true});
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
 const sizes=[[320,568],[340,640],[360,800],[375,812],[389,844],[390,844],[412,915],[440,756],[441,756],[460,756],[479,800],[480,800],[520,768],[521,768],[568,320],[667,375],[700,320],[744,1133],[999,600],[1000,600],[1024,768],[1180,820],[820,1180],[1320,900],[1512,982]];
 
+async function verifyLandscapeHeading(page,session){
+ // The named session was reloaded in round one.
+ await page.locator('#play-battle-end').tap();
+ const height=320;
+ for(const left of [44,0]){
+  await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right:44-left,top:0,bottom:0}});
+  for(const width of [521,568,569]){
+   await page.setViewportSize({width,height});await settle(page);
+   const heading=async()=>{
+    await page.evaluate(()=>window.scrollTo(0,0));await settle(page);
+    return page.locator('.play-heading').evaluate(el=>{
+     const title=el.querySelector('h1'),range=document.createRange();
+     range.selectNodeContents(title);
+     return {height:el.offsetHeight,lines:range.getClientRects().length,overflow:el.scrollWidth-el.clientWidth};
+    });
+   };
+   const play=await heading();
+   const label=JSON.stringify({width,left,play});
+   assert.equal(play.lines,1,label);
+   assert.equal(play.overflow,0,label);
+   await page.locator('#play-battle-toggle').tap();await settle(page);
+   assert.deepEqual(await heading(),play,label);
+   await page.locator('#play-battle-end').tap();
+   for(const route of ['hero','play']){
+    await page.locator('.bottomnav [data-page='+route+']').tap();
+    await page.locator('body[data-page='+route+']').waitFor();
+    assert.deepEqual(await heading(),play,label+' '+route);
+   }
+  }
+ }
+}
+
 async function verify(browser,theme,large){
  const page=await browser.newPage({viewport:{width:1512,height:982},hasTouch:true});
  try{
@@ -20,6 +52,7 @@ async function verify(browser,theme,large){
   await page.locator('#play-battle-toggle').waitFor();
   await page.evaluate(()=>document.fonts.ready.then(()=>true));
   assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
+  const supportsContainers=await page.evaluate(()=>CSS.supports('container-type:inline-size'));
   const start=new Map();
   for(const mode of ['start','next','back']){
    await page.setViewportSize({width:1512,height:982});await settle(page);
@@ -52,7 +85,7 @@ async function verify(browser,theme,large){
     assert.equal(info.index,'01',label);
     assert.ok(!info.compact||info.text.includes('№01'),label);
     assert.ok(info.overflow<=1&&info.lines<=1.05&&info.hit&&info.gap>=0&&info.touch>=44,label);
-    if(width>=521)assert.equal(info.compact,false,label);
+    if(width>(supportsContainers?520:568))assert.equal(info.compact,false,label);
     if(mode==='start')start.set(width,info.bounds);
     if(mode==='next'){
      assert.deepEqual(info.bounds,start.get(width),label);
@@ -98,6 +131,7 @@ async function verify(browser,theme,large){
     assert.ok(fits,'Named session at '+width);
    }
    const session=await page.context().newCDPSession(page);
+   let supportsInsets=true;
    cutouts: for(const width of [320,390]){
     await page.setViewportSize({width,height:800});
     for(const left of [0,44]){
@@ -106,6 +140,7 @@ async function verify(browser,theme,large){
      }catch(error){
       if(!/Emulation\.setSafeAreaInsetsOverride.*(?:wasn't found|Method not found)/i.test(error.message))throw error;
       console.log(theme,browser.version(),'SKIP cutouts only: missing Emulation.setSafeAreaInsetsOverride');
+      supportsInsets=false;
       break cutouts;
      }
      await settle(page);
@@ -118,6 +153,7 @@ async function verify(browser,theme,large){
       JSON.stringify({width,left,compact}));
     }
    }
+   if(supportsInsets)await verifyLandscapeHeading(page,session);
   }
   console.log(theme,large?'large':'normal',sizes.length*3);
  }finally{await page.close();}
