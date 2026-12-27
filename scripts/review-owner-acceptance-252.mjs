@@ -154,6 +154,37 @@ async function geometry(page) {
  return result;
 }
 
+async function battleBookReturn(page,profile){
+ const positions=()=>page.locator(':is(.sidebar nav,.bottomnav) button:visible [data-ui-icon] svg').evaluateAll(nodes=>
+  nodes.map(node=>{
+   const {x,y,width,height}=node.getBoundingClientRect();
+   return [node.closest('[data-ui-icon]').dataset.uiIcon,x,y,width,height];
+  }));
+ const initial=await positions();
+ const press=async(route,icon)=>{
+  const svg=page.locator(':is(.sidebar nav,.bottomnav) button[data-page='+route+']:visible [data-ui-icon='+icon+'] svg');
+  const box=await svg.boundingBox();
+  assert.ok(box&&box.width&&box.height,route+' icon');
+  const x=box.x+box.width/2,y=box.y+box.height/2;
+  if(profile.width<1000)await page.touchscreen.tap(x,y);
+  else await page.mouse.click(x,y);
+  await page.waitForURL(new RegExp('#'+route+'$'));
+  await selectedTab(page,route);
+ };
+ await press('spells','magic');
+ await page.getByRole('region',{name:'Результаты книги заклинаний'}).waitFor();
+ await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+ await page.waitForFunction(()=>{
+  const root=document.scrollingElement;
+  return root.scrollTop>0&&root.scrollHeight-root.clientHeight-root.scrollTop<=1;
+ });
+ assert.deepEqual(await positions(),initial,'Navigation moved at end of spellbook');
+ await press('play','quick');
+ await page.locator('.play-spell-action').first().waitFor();
+ assert.equal(await page.locator('#play-round-label').textContent(),'1');
+ assert.deepEqual(await positions(),initial,'Navigation moved on return to battle');
+}
+
 async function selectedTab(page,route){
  const active=page.locator(':is(.sidebar nav,.bottomnav) button[aria-current="page"]:visible');
  assert.equal(await active.count(),1,route+' selected once');
@@ -992,6 +1023,7 @@ async function run(browser,profile) {
   await returnFromCampaign.click();
   await page.waitForURL(/#play$/);
   assert.equal(await page.locator('#play-round-label').textContent(),'1');
+  await battleBookReturn(page,profile);
   if(profile.capture.includes('health')){
    await page.locator('#workspace-health').click();
    await page.locator('dialog[open]').waitFor();
