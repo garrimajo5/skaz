@@ -9,7 +9,7 @@ const spellNames = [
   'misty-step', 'fireball', 'counterspell',
 ];
 
-export function createQuickAccessFixture({lastSlot = false, emptyThirdCircle = false, emptySlots = false, wizardBook = false, wizardCounters = [], loseCastResponse = false,coinWalletWrites = false,campaignPeople = false, classAdvancement = false, chargedItem = false, healingPotions = true, extraItems = [], extraSpells = [], quests = [], journalProposal = false} = {}) {
+export function createQuickAccessFixture({lastSlot = false, emptyThirdCircle = false, emptySlots = false, wizardBook = false, wizardCounters = [], loseCastResponse = false,coinWalletWrites = false,campaignPeople = false, classAdvancement = false, chargedItem = false, healingPotions = true, extraItems = [], extraSpells = [], quests = [], session = null, journalProposal = false} = {}) {
   const store = openStore(':memory:',{coinWalletWrites,campaignPeople,classAdvancement});
   const initial = store.read();
   store.createCampaign({
@@ -28,6 +28,7 @@ export function createQuickAccessFixture({lastSlot = false, emptyThirdCircle = f
     const {revision, context} = store.read();
     return {mutationId: randomUUID(), expectedRevision: revision, characterId: context.characterId, ...fields};
   };
+  if (session) store.startSession({mutationId: randomUUID(), expectedRevision: store.read().revision, session});
   if (journalProposal) {
     store.createProposal(command({
       ...store.read().context,proposalId:randomUUID(),
