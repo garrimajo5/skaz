@@ -1,4 +1,4 @@
-import {holdEnter} from './hold-enter-252.mjs';
+import {holdEnter,holdCatalogSearch} from './hold-enter-252.mjs';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {createRequire} from 'node:module';
@@ -38,8 +38,8 @@ b=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.
   await p.setViewportSize({width,height});await frame();
   await add.tap();await field.waitFor();await frame();
   assert.ok(await field.evaluate(hit),'field '+width);
-  await field.fill('Potion of Healing');await field.press('Enter');
-  await pick.waitFor();await frame();
+  await field.fill('Potion of Healing');
+  await holdCatalogSearch(p,field,pick,frame);
   assert.ok(await field.evaluate(focus),'query focus '+width);
   const title=read.locator('strong');
   assert.ok(await title.evaluate(hit),'name '+width);

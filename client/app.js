@@ -4319,8 +4319,9 @@ let enterFromTransition=false;
 document.addEventListener('keydown',event=>{
  if(event.key==='Enter'&&!event.repeat){
   enterFromTransition=Boolean(event.target.closest?.(
-   '#dialog .dialog-close, button[data-biography-action], button[data-pick-add], #inventory-add-form, '+
-   '#catalog-known, #catalog-prepared, #spellbook-form button'
+   '#dialog .dialog-close, button[data-biography-action], '+
+   '.catalog-picker form, button[data-pick-add], #inventory-add-form, '+
+   '#catalog-known, #catalog-prepared, #spellbook-form button, #spellbook-search-back, #spellbook-reader-back'
   ));
  }
  // Focus can move to a new command while the same Enter is still down.
