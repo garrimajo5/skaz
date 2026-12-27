@@ -147,7 +147,8 @@ body[data-workspace-shell="shared"] .shell main {
   color: var(--workspace-portrait-ink, var(--ink));
   background: var(--workspace-portrait-bg, var(--accent));
 }
-@container (max-width: 120px) {
+/* Reserve 11ch for the name before spending 42px + 12px on the initial. */
+@container (max-width: max(120px, 11ch + 54px)) {
   .play-hero-initial { display: none; }
 }
 :is(.play-hp-summary, button.play-gold) {
