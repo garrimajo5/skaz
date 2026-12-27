@@ -353,6 +353,26 @@ details.campaign-record > summary {
   }
 }
 
+@media (max-height: 400px) {
+  .campaign-screen { row-gap: 6px; }
+  .campaign-sections { gap: 4px; }
+  #campaign-people-actions button[data-campaign-action="create"],
+  .campaign-screen button[data-campaign-action="section"] {
+    line-height: 1.2;
+    padding-block: 6px;
+    min-height: 44px;
+  }
+}
+@media (min-width: 641px) and (max-height: 400px) {
+  .campaign-screen button[data-campaign-action="section"] {
+    padding: 3px;
+    gap: 4px;
+  }
+  .campaign-sections button { flex: 1 0 min-content; }
+  /* Leave room for the fixed crest when the toolbar fills the viewport. */
+  .campaign-sections { padding-inline-start: clamp(0px, 280px - 100vh, 40px); }
+}
+
 /* A failed refresh must not move the previous results under a player's finger. */
 #campaign-notice[data-retained] {
   position: fixed;
