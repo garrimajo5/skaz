@@ -3,6 +3,7 @@ import {randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {mkdirSync} from 'node:fs';
 import {join,resolve} from 'node:path';
+import {decodeSource} from './art-derivatives.mjs';
 import {createFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
 
@@ -12,6 +13,36 @@ const {chromium}=createRequire(resolve(pkg))('playwright');
 const store=createFieldFixture(),server=createApp(store),before=store.read();
 const origin='http://127.0.0.1:4337';
 mkdirSync(out,{recursive:true});
+
+async function checkRoundTouch(browser,width,height,colorScheme,large){
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true,forcedColors:'active',colorScheme});
+ try{
+  await page.goto(origin+'/#play');
+  await page.locator('#sync-status[data-status=ready]').waitFor();
+  await page.locator('#play-battle-toggle').tap();
+  const next=page.locator('#play-next-round');
+  await next.tap();
+  assert.equal(await page.locator('#play-round-label').textContent(),'2');
+  // Compare the number itself, excluding the button border and the plus icon.
+  const clip=await page.locator('#play-round-label').boundingBox();
+  const ink=async state=>{
+   const path=join(out,`round-${width}-${colorScheme}-${large}-${state}.png`);
+   const {pixels,channels}=decodeSource(await page.screenshot({clip,path}));
+   let dark=0,light=0;
+   for(let i=0;i<pixels.length;i+=channels){
+    if(pixels[i]<64)dark++;
+    if(pixels[i]>191)light++;
+   }
+   return Math.min(dark,light);
+  };
+  const first=await ink('tap');
+  await page.waitForTimeout(500);
+  const last=await ink('settled');
+  assert.ok(last>0&&first>=last*.8,`round label ${width} ${colorScheme}: ${first}/${last}`);
+  await page.locator('#play-battle-end').tap();
+  await page.locator('#play-battle-toggle').waitFor();
+ }finally{await page.close()}
+}
 
 async function measure(page,battle){
  const result=await page.locator('.play-turn-card').evaluate(card=>{
@@ -266,6 +297,8 @@ try{
    ignoreDefaultArgs:['--hide-scrollbars'],
    args:large?['--blink-settings=minimumFontSize=24']:[]});
   try{
+   await checkRoundTouch(browser,820,1180,'dark',large);
+   await checkRoundTouch(browser,320,568,'light',large);
    for(const profile of [[390,844,'polar'],[744,1133,'polar'],[768,1024,'atlas'],[810,1080,'coal'],[820,1180,'coal'],[1180,820,'atlas'],[320,568,'coal'],[1512,982,'polar'],[568,320,'atlas']]){
     await checkCommands(browser,...profile,large);
    }
