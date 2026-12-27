@@ -915,12 +915,20 @@ function concentrationQuestion(){
     `<button data-concentration-answer="${answer}" data-check-id="${esc(check.id)}" data-snapshot="${snapshot}" ${enabled?'':'disabled'}>${label}</button>`
   ).join('');
   return `<div class="concentration-question" role="status" data-check-id="${esc(check.id)}">
+    <button type="button" class="concentration-fold" aria-expanded="true" aria-label="Свернуть проверку концентрации" title="Свернуть проверку концентрации"><span>СЛ ${check.dc}</span></button>
     <div class="concentration-copy" tabindex="-1" role="group" aria-label="Проверка концентрации · СЛ ${check.dc} · Урон ${check.damage}">
       <strong><span>Проверка концентрации</span> <span class="concentration-difficulty">СЛ ${check.dc}</span></strong>
       <span>Урон ${check.damage} · осталось ${checks.length}</span>
     </div>
     <div class="concentration-answers">${answers}</div>
   </div>`;
+}
+function setConcentrationFold(button,folded){
+ button.closest('.concentration-question').toggleAttribute('data-folded',folded);
+ const label=folded?'Развернуть проверку концентрации · '+button.textContent:'Свернуть проверку концентрации';
+ button.setAttribute('aria-expanded',String(!folded));
+ button.setAttribute('aria-label',label);
+ button.title=label;
 }
 function concentrationFocus(){
  const control=document.activeElement;
@@ -3083,7 +3091,8 @@ function resourceAction(resource,delta,label,undoable=true,targetMutationId,{cha
   const undo=undoable&&(actual||health&&(health.tempHp!==resource.temporaryBefore||health.concentration!==resource.concentrationBefore||JSON.stringify(health.concentrationChecks||[])!==JSON.stringify(command.resource.checksBefore||[])||JSON.stringify(health.deathSaves)!==JSON.stringify(command.resource.deathBefore)))?()=>{if(context!==SkazStorage.contextKey()||generation!==SkazStorage.resourceGeneration())return toast('После этого были другие действия. Открой историю для сверки');resourceAction(inverse,health?1:-actual,label,false,command.mutationId);}:undefined;
   const notice=resourceNotice(resource.kind,label,command.before,after,Boolean(targetMutationId));
   const slotBalance=undo&&(resource.kind==='slot'||resource.kind==='counter'&&SkazStorage.isSpellSlotCounter?.(resource.counterId))
-   ?command.before+' → '+after:null;
+   ?command.before+' → '+after
+   :undo&&health?.concentrationChecks?.length&&actual<0?'Хиты '+command.before+' → '+after:null;
   toast(notice,undo,{resourceMutationId:command.mutationId,resourceUndo:true,queuedUndo:Boolean(targetMutationId),chargeControl,slotBalance});return true;
  }catch(error){toast(error.message,undefined,{error:true,persistent:true});return false;}
 }
@@ -3203,7 +3212,13 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('click',e=>{
  if(quickResourcePress)deferQuickResourceRelease(0);
- const b=e.target.closest('button,a');if(!b||b.disabled||SkazCharacterSheet.suppressTrackerClick(e))return;if(b.dataset.concentrationAnswer){answerConcentration(b.dataset.concentrationAnswer,b.dataset.checkId,b.dataset.snapshot);return}if(b.id==='workspace-health'){
+ const b=e.target.closest('button,a');if(!b||b.disabled||SkazCharacterSheet.suppressTrackerClick(e))return;
+ if(b.classList?.contains?.('concentration-fold')){
+  setConcentrationFold(b,b.getAttribute('aria-expanded')==='true');
+  b.focus({preventScroll:true});
+  return;
+ }
+ if(b.dataset.concentrationAnswer){answerConcentration(b.dataset.concentrationAnswer,b.dataset.checkId,b.dataset.snapshot);return}if(b.id==='workspace-health'){
   b.focus({preventScroll:true});
   if(page==='play'&&SkazPlay.summonActive())SkazPlay.manageSummons(b.id, 'health');
   else if(state.hp===0)deathDialog();
@@ -3826,7 +3841,7 @@ function rememberWorkspaceResizeFocus(event,castingEntry=false){
   event.target.closest?.('.campaign-sections button, #campaign-section-heading, #campaign-people-actions button, #campaign-search :is(input, button), #campaign-people-results button, [data-campaign-action="people-back"], #campaign-content [data-campaign-editor]')||
   event.target.closest?.('#catalog-retry, #catalog-book-heading, #catalog-search input[name=q]')||
   event.target.closest?.(catalogDisplayControls)||event.target.closest?.(catalogResultSelector);
- const target=resourceControl||castChoice||reading||event.target.closest?.(workspaceNavButtons);
+ const target=resourceControl||castChoice||reading||event.target.closest?.('.concentration-fold')||event.target.closest?.(workspaceNavButtons);
  workspaceResizeFocus=target?{
   target, reading:Boolean(reading), resource:Boolean(resourceControl), cast:Boolean(castChoice), current:target.getAttribute('aria-current')==='page',
   route:routeVersion, context:SkazStorage.contextKey(),
@@ -3853,6 +3868,14 @@ function restoreWorkspaceResizeFocus(){
  const {target,current,resource}=focus;
  if((window.visualViewport?.scale??1)!==1&&(target.matches?.(catalogDisplayControls)||target.matches?.(catalogResultSelector)))return;
  if(!target.isConnected||(document.activeElement!==target&&document.activeElement!==document.body))return;
+ if(target.classList?.contains?.('concentration-fold')){
+  if(!target.getClientRects().length){
+   const copy=target.closest('.concentration-question').querySelector('.concentration-copy');
+   copy.focus({preventScroll:true});
+   revealQuickControl(copy);
+  }
+  return;
+ }
  // A compact Campaign button may temporarily stand in for Map or People.
  // Check before the visible-target shortcut: both can now be in the same rail.
  const shortcut=focus.shortcut;
@@ -4069,6 +4092,8 @@ function syncSearchKeyboardSpace(){
  }
 }
 function revealWorkspaceAfterResize(){
+ const fold=$('.concentration-question[data-folded] .concentration-fold');
+ if(fold&&!fold.getClientRects().length)setConcentrationFold(fold,false);
  syncSearchKeyboardSpace();
  syncPlayReadingOrder();
  if(page==='campaign')syncWorkspaceNavigation();

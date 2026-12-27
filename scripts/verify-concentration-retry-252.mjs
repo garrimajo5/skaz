@@ -30,6 +30,87 @@ async function check(browser,width,height,theme,mode){
    assert.equal(reply.status(),200);
    await ready();
   };
+  // Deliver the command to the server, then drop only its successful response.
+  const lose=()=>p.route(change,async route=>{
+   const reply=await route.fetch();
+   assert.equal(reply.status(),200);
+   await reply.dispose();
+   await route.abort('failed');
+  },{times:1});
+  if(mode==='fold'||mode==='foldRetry'){
+   await p.locator('#play-battle-toggle').tap();
+   await write(cast('detect-magic'));
+   await p.locator('#workspace-health').tap();
+   const field=p.locator('#hp-value');
+   await field.fill('3');
+   const lost=mode==='foldRetry';
+   if(lost){
+    await lose();
+    await field.press('Enter');
+    await p.locator('#sync-status[data-state=problem]').waitFor();
+   }else await write(field);
+   const before=await read();
+   assert.equal(before.state.concentrationChecks.length,1);
+   const fold=p.locator('.concentration-fold');
+   const copy=p.locator('.concentration-copy');
+   const hit=el=>{
+    const b=el.getBoundingClientRect();
+    return b.width>=44&&b.height>=44&&el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+   };
+   const reachable=async selector=>{
+    const button=p.locator(selector);
+    assert.ok(await button.evaluate(hit),selector+' at '+width+'×'+height);
+   };
+   await reachable('.concentration-fold');
+   assert.ok(await copy.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&el.scrollHeight<=el.clientHeight+1));
+   await fold.tap();await frame(p);
+   assert.equal(await fold.getAttribute('aria-expanded'),'false');
+   assert.equal(await copy.isVisible(),false);
+   for(const selector of ['#session-menu-trigger','#play-next-round','#play-battle-end','#workspace-health','#undo','.concentration-fold']){
+    await reachable(selector);
+   }
+   assert.ok(await p.locator('#toast .slot-notice-balance').evaluate(el=>{
+    const host=el.parentElement;
+    return el.clientWidth>0&&host.scrollHeight<=host.clientHeight+1&&host.scrollWidth<=host.clientWidth+1;
+   }),'HP receipt needs scrolling');
+   if(width<=600){
+    const number=await p.locator('.play-session [data-session-index]').boundingBox();
+    assert.ok(number&&number.x+number.width<=(await fold.boundingBox()).x,'session number covered');
+   }
+   await p.locator('#play-next-round').tap();
+   assert.equal(await p.locator('#play-round-label').textContent(),'2');
+   await fold.focus();
+   if(lost){
+    await p.evaluate(()=>window.dispatchEvent(new Event('online')));
+    await ready();
+    assert.equal(await fold.getAttribute('aria-expanded'),'false');
+    assert.ok(await fold.evaluate(el=>document.activeElement===el));
+    assert.equal(await copy.isVisible(),false);
+   }
+   await p.keyboard.press('Space');
+   assert.ok(await copy.isVisible());
+   await p.keyboard.press('Enter');
+   assert.equal(await copy.isVisible(),false);
+   await p.setViewportSize({width:height,height:width});
+   await p.waitForFunction(()=>document.activeElement?.matches('.concentration-copy'));
+   await frame(p);
+   await reachable('#undo');
+   for(const answer of ['pass','fail'])await reachable('[data-concentration-answer='+answer+']');
+   assert.ok(await p.locator('#toast').evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return r.top>=0&&r.bottom<=document.querySelector('.concentration-question').getBoundingClientRect().top;
+   }),'receipt overlaps answers');
+   assert.match(await p.locator('#toast .slot-notice-balance').innerText(),/Хиты 18 → 15/);
+   await p.setViewportSize({width,height});await frame(p);
+   assert.equal(await fold.getAttribute('aria-expanded'),'true');
+   assert.ok(await copy.evaluate(el=>document.activeElement===el));
+   const current=await read();
+   assert.equal(current.revision,before.revision);
+   assert.deepEqual(current.state.concentrationChecks,before.state.concentrationChecks);
+   await write(p.locator('[data-concentration-answer=pass]'));
+   assert.deepEqual((await read()).state.concentrationChecks,[]);
+   return;
+  }
   if(mode==='secondHit'){
    await p.locator('#play-battle-toggle').tap();
    await write(cast('detect-magic'));
@@ -229,13 +310,6 @@ async function check(browser,width,height,theme,mode){
   }
   const ids=[];
   p.on('request',r=>{if(r.url()===change)ids.push(r.postDataJSON().mutationId)});
-  // Deliver the command to the server, then drop only its successful response.
-  const lose=()=>p.route(change,async route=>{
-   const reply=await route.fetch();
-   assert.equal(reply.status(),200);
-   await reply.dispose();
-   await route.abort('failed');
-  },{times:1});
   const notice=p.locator('#toast.show');
   const undo=notice.locator('#undo');
   const problem=()=>p.locator('#sync-status[data-state=problem]').waitFor();
@@ -291,11 +365,12 @@ async function check(browser,width,height,theme,mode){
    await p.route(change,async route=>{
     const reply=await route.fetch();
     assert.equal(reply.status(),200);
-    if(route.request().postDataJSON().mutationId===ids[0])await route.fulfill({response:reply});
-    else await route.abort('failed');
+    const retry=route.request().postDataJSON().mutationId===ids[0];
+    if(retry)await route.fulfill({response:reply});
     await reply.dispose();
+    if(!retry)await route.abort('failed');
    },{times:2});
-   await Promise.all([p.waitForEvent('requestfailed',r=>r.url()===change),undo.tap()]);
+   await Promise.all([p.waitForEvent('requestfailed',r=>r.url()===change&&r.postDataJSON().mutationId!==ids[0]),undo.tap()]);
    await problem();await frame(p);
    assert.equal(ids.length,3);
    assert.equal(ids[0],ids[1]);
@@ -364,6 +439,13 @@ async function check(browser,width,height,theme,mode){
 }
 const browser=await chromium.launch({channel:'msedge',args:option?['--blink-settings=minimumFontSize=24']:[]});
 async function suite(){
+ for(const [w,h,theme] of [[520,300,'atlas'],[568,320,'polar'],[640,360,'coal'],[740,320,'atlas'],[844,390,'polar'],[915,412,'coal']]){
+  await check(browser,w,h,theme,'fold');
+  console.log(w,h,theme,'fold, round, rotation and answer OK');
+ }
+ await check(browser,640,360,'coal','foldRetry');
+ console.log('folded HP retry without duplicate damage or focus loss OK');
+ if(process.env.SKAZ_QA_FOLD==='1')return;
  for(const [w,h,theme] of [[568,320,'polar'],[640,360,'coal'],[740,320,'atlas'],[667,375,'polar'],[812,375,'coal']]){
   await check(browser,w,h,theme,'secondHit');
   console.log(w,h,theme,'second hit OK');
