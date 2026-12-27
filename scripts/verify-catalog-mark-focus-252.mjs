@@ -1,7 +1,8 @@
+import {holdEnter} from './hold-enter-252.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
-import {createFieldFixture} from './field-fixture.mjs';
+import {createFieldFixture,createManualFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
 
 const [pkg,mode,...extra]=process.argv.slice(2);
@@ -16,7 +17,8 @@ const hit=el=>{
 };
 const ready=page=>page.locator('#sync-status[data-state=ready]').waitFor();
 async function check(path,theme){
- const store=createFieldFixture(),server=createApp(store);
+ const store=path==='prepared'?createManualFieldFixture():createFieldFixture();
+ const server=createApp(store);
  let page;
  try{
   await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
@@ -47,6 +49,16 @@ async function check(path,theme){
   await l('[data-catalog-entry]').first().tap();
   await rotate(700,212);
   const before=store.read().revision;
+  const mark=async control=>{
+   if(mode)return control.tap();
+   await holdEnter(page,control,async()=>{
+    await ready(page);
+    await page.getByRole('button',{name:'Изменить отметку: Луч холода'}).waitFor();
+    await frame(page);
+    assert.equal(await l('dialog[open]').count(),0,path+' repeated Enter reopened the editor');
+    assert.equal(store.read().revision,before+1);
+   });
+  };
   if(path==='delayed'||path==='scroll'){
    let release;
    const gate=new Promise(resolve=>{release=resolve});
@@ -66,8 +78,8 @@ async function check(path,theme){
    }finally{release()}
   }else if(path==='form'){
    await l('#catalog-add-spell').tap();
-   await l('#spellbook-save').tap();
-  }else await l('#catalog-known').tap();
+   await mark(l('#spellbook-save'));
+  }else await mark(l(path==='prepared'?'#catalog-prepared':'#catalog-known'));
   await ready(page);
   await page.getByRole('button',{name:'Изменить отметку: Луч холода'}).waitFor();
   assert.equal(store.read().revision,before+1);
@@ -82,7 +94,7 @@ async function check(path,theme){
   for(const cancel of [true,false]){
    await rotate(820,1180);await b.tap();
    await l('#spellbook-status').waitFor();await rotate(700,212);
-   assert.equal(await l('#spellbook-status').inputValue(),'known');
+   assert.equal(await l('#spellbook-status').inputValue(),path==='prepared'?'prepared':'known');
    if(cancel)await page.keyboard.press('Escape');
    else await l('#spellbook-save').tap();
    await l('dialog[open]').waitFor({state:'hidden'});await ready(page);
@@ -105,5 +117,6 @@ try{
  await check('scroll','polar');
  await check('direct','polar');
  await check('form','coal');
+ await check('prepared','atlas');
  await check('delayed','atlas');
 }finally{await browser.close()}
