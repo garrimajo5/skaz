@@ -174,7 +174,10 @@ async function battleBookReturn(page,profile){
  await press('spells','magic');
  await page.getByRole('region',{name:'Результаты книги заклинаний'}).waitFor();
  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
- await page.waitForFunction(()=>window.scrollY>0);
+ await page.waitForFunction(()=>{
+  const root=document.scrollingElement;
+  return root.scrollTop>0&&root.scrollHeight-root.clientHeight-root.scrollTop<=1;
+ });
  assert.deepEqual(await positions(),initial,'Navigation moved at end of spellbook');
  await press('play','quick');
  await page.locator('.play-spell-action').first().waitFor();
