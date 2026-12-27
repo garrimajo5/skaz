@@ -3226,7 +3226,14 @@ function quickNote(){
    toast(error.message,undefined,{error:true,persistent:true});
   }
  };
- $('#quick-note-save').onclick=submit;$('#quick-note-body').onkeydown=event=>{if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing){event.preventDefault();return submit();}};$('#quick-note-body').focus();
+ $('#quick-note-save').onclick=submit;
+ const body=$('#quick-note-body');
+ body.onkeydown=event=>{
+  if(event.key!=='Enter'||event.shiftKey||event.isComposing)return;
+  event.preventDefault();
+  if(!event.repeat)return submit();
+ };
+ body.focus();
 }
 function addNote(map=false){
  const key=SkazStorage.snapshotKey();
@@ -4305,6 +4312,7 @@ document.addEventListener('keydown',event=>{
   'button[data-play-cast], button[data-play-spend], button[data-play-charges], button[data-play-prepare], '+
   'button[data-inventory-remove], button[data-inventory-charges], button[data-inventory-delta], '+
   'button[data-inventory-read], button[data-personal-spell], #spellbook-save, '+
+  '#play-note, #quick-note, #quick-note-save, #add-note, #save-note, '+
   ':is(#play-cast-form,#play-manual-cast-form,#inventory-remove-form,#charges-form) :is(button,input[type="number"])'
  ))){
   event.preventDefault();

@@ -1041,7 +1041,8 @@ test('one held Enter cannot trigger the next command after focus moves or a writ
   'button[data-play-turn-counter]','#play-turn-form button','#play-turn-form input',
   '.play-battle-controls button','#play-initiative-dialog button','button[data-resource][data-delta]','button[data-counter-delta]',
   'button[data-play-cast]','button[data-play-spend]','button[data-play-prepare]','button[data-inventory-remove]',
-  'button[data-inventory-delta]','button[data-inventory-read]','button[data-personal-spell]','#spellbook-save']){
+  'button[data-inventory-delta]','button[data-inventory-read]','button[data-personal-spell]','#spellbook-save',
+  '#play-note','#quick-note','#quick-note-save','#add-note','#save-note']){
   assert.equal(press(control),true,control);
   assert.equal(press(control,{repeat:false}),false,control);
   assert.equal(press(control,{key:' '}),false,control);
