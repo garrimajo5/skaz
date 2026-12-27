@@ -4,8 +4,8 @@ import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const mode=process.argv[3];
-if(!process.argv[2]||mode&&!['--lost-reply','--last-slot'].includes(mode)||process.argv.length>4)
- throw Error('Usage: node scripts/verify-slot-art-252.mjs PLAYWRIGHT_PACKAGE_JSON [--lost-reply|--last-slot]');
+if(!process.argv[2]||mode&&!['--lost-reply','--last-slot','--delayed-art'].includes(mode)||process.argv.length>4)
+ throw Error('Usage: node scripts/verify-slot-art-252.mjs PLAYWRIGHT_PACKAGE_JSON [--lost-reply|--last-slot|--delayed-art]');
 const lastSlot=mode==='--last-slot';
 const lose=lastSlot||mode==='--lost-reply';
 const initial=lastSlot?1:3;
@@ -15,6 +15,43 @@ const url=origin+'/api/resources/change';
 const fixture=createQuickAccessFixture({chargedItem:true,campaignPeople:lose,lastSlot,extraSpells:lastSlot?['protection-from-evil-and-good']:[]});
 const read=async()=>await (await fetch(origin+'/api/workspace')).json();
 const settle=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+
+async function delayedArt(browser,width,height,theme){
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+ let release;
+ const held=new Promise(resolve=>{release=resolve});
+ try{
+  page.setDefaultTimeout(10000);
+  await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+  await page.route('**/api/art',async route=>{await held;await route.continue()});
+  const revision=(await read()).revision;
+  await page.goto(origin+'/#play',{waitUntil:'domcontentloaded'});
+  await page.locator('#sync-status[data-status=ready]').waitFor();
+  const first=page.locator('.play-spell-row:visible').first();
+  await first.scrollIntoViewIfNeeded();
+  await page.evaluate(()=>document.fonts.ready);
+  await settle(page);
+  const measure=()=>first.evaluate(el=>{
+   const action=el.closest('.play-spell-action');
+   return [el,el.querySelector('.play-art'),el.querySelector('.play-spell-level'),
+    el.querySelector('strong'),action.querySelector('[data-play-cast]')].map(node=>{
+     const r=node.getBoundingClientRect();
+     return [r.left,r.top,r.width,r.height];
+    });
+  });
+  const fallback=first.locator('.skaz-art-fallback .ui-icon');
+  await fallback.waitFor();
+  const before=await measure();
+  release();
+  const image=first.locator('.skaz-art-loaded img');
+  await image.waitFor();
+  await image.evaluate(img=>img.decode());
+  await fallback.waitFor({state:'hidden'});
+  await settle(page);
+  assert.deepEqual(await measure(),before,'Replacing the school icon moved the spell row');
+  assert.equal((await read()).revision,revision);
+ }finally{release();await page.close();}
+}
 
 async function check(page,route,touch){
  const magic=route==='spells';
@@ -168,6 +205,11 @@ try{
   try{
    const tablets=lose?[[744,1133,'coal'],[1133,744,'atlas']]:[[820,1180,'coal'],[1180,820,'atlas']];
    for(const [width,height,theme] of [[1512,982,'polar'],...tablets,...(lastSlot?[[430,844,'atlas']]:[]),[390,844,'polar'],[320,568,'coal'],[568,320,'atlas']]){
+    if(mode==='--delayed-art'){
+     await delayedArt(browser,width,height,theme);
+     console.log(width,height,font,'late art stable');
+     continue;
+    }
     for(const route of ['spells','play'])for(const touch of [false,true]){
      const page=await browser.newPage({viewport:{width,height},hasTouch:true});
      try{
