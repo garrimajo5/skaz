@@ -73,6 +73,7 @@ async function verify(browser,theme,width,height,mode){
    const amount=p.locator('#inventory-remove-quantity');
    await amount.fill(String(quantity));
    if(mode==='touch')await p.locator('#inventory-remove-form button[type=submit]').tap();
+   else if(mode==='keyboard'){await amount.focus();await p.keyboard.down('Enter')}
    else await amount.press('Enter');
    await dialog.waitFor({state:'hidden'});
   }
@@ -85,6 +86,13 @@ async function verify(browser,theme,width,height,mode){
   const message=p.locator('#toast.show');
   await message.waitFor();
   await settle(p);
+  if(mode==='keyboard'){
+   try{
+    await p.keyboard.down('Enter');
+    await settle(p);
+    assert.equal(await dialog.count(),0);
+   }finally{await p.keyboard.up('Enter')}
+  }
   assert.equal(await message.innerText(),'Списано '+quantity);
   assert.ok(await message.locator('span').evaluate(s=>s.clientWidth>=s.scrollWidth-1&&s.clientHeight>=s.scrollHeight-1));
   if(mode==='draft'||mode==='empty'){
@@ -127,9 +135,66 @@ async function verify(browser,theme,width,height,mode){
  }
 }
 
+async function verifyHeld(browser,delta){
+ const fixture=createQuickAccessFixture();
+ const p=await browser.newPage({viewport:{width:390,height:844}});
+ p.setDefaultTimeout(5000);
+ let release;
+ const gate=new Promise(done=>release=done);
+ try{
+  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+  await p.goto(origin+'/#inventory');
+  const potion=p.locator('[data-inventory-index]').filter({hasText:'Potion of Healing'});
+  const step=potion.locator('[data-inventory-delta="'+delta+'"]');
+  await step.waitFor();
+  const before=await read();
+  let writes=0;
+  const endpoint=delta>0?'/api/inventory':'/api/inventory/remove';
+  const written=r=>r.url().endsWith(endpoint)&&r.request().method()==='POST';
+  await p.route('**'+endpoint,async route=>{
+   if(route.request().method()!=='POST')return route.continue();
+   writes++;
+   await gate;
+   await route.continue();
+  });
+  const done=p.waitForResponse(written);
+  await step.focus();
+  try{
+   await p.keyboard.down('Enter');
+   await p.keyboard.down('Enter');
+   release();
+   assert.ok((await done).ok());
+   const amount=potion.locator('.inventory-item-quantity');
+   await amount.filter({hasText:(2+delta)+' шт.'}).waitFor();
+   await settle(p);
+   assert.equal(await amount.innerText(),(2+delta)+' шт.');
+   assert.ok(await step.evaluate(b=>b===document.activeElement));
+   for(let i=0;i<3;i++){
+    await p.keyboard.down('Enter');
+    await settle(p);
+    assert.equal(writes,1);
+    assert.equal(await p.locator('#dialog[open]').count(),0);
+   }
+  }finally{await p.keyboard.up('Enter')}
+  assert.equal((await read()).revision,before.revision+1);
+  // A new physical press is a new intent.
+  const second=p.waitForResponse(written);
+  await p.keyboard.press('Enter');
+  assert.ok((await second).ok());
+  assert.equal(writes,2);
+  assert.equal((await read()).revision,before.revision+2);
+  console.log('held and fresh Enter',delta,'OK');
+ }finally{
+  release();
+  await p.close();
+  if(fixture.server.listening)await fixture.stop();
+ }
+}
+
 for(const size of [0,24]){
  const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:size?['--blink-settings=minimumFontSize='+size]:[]});
  try{
+  for(const delta of [-1,1])await verifyHeld(browser,delta);
   for(const args of [
    ['polar',390,844,'keyboard'],['coal',820,1180,'touch'],['atlas',1180,820,'last'],
    ['polar',320,240,'touch'],['atlas',700,212,'keyboard'],['coal',568,320,'minus'],

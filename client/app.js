@@ -4303,7 +4303,8 @@ document.addEventListener('keydown',event=>{
   'button[data-play-turn-counter], #play-turn-form button, #play-turn-form input, '+
   '.play-battle-controls button, #play-initiative-dialog button, button[data-resource][data-delta], button[data-counter-delta], '+
   'button[data-play-cast], button[data-play-spend], button[data-play-charges], button[data-play-prepare], '+
-  'button[data-inventory-remove], button[data-inventory-charges], '+
+  'button[data-inventory-remove], button[data-inventory-charges], button[data-inventory-delta], '+
+  'button[data-inventory-read], button[data-personal-spell], #spellbook-save, '+
   ':is(#play-cast-form,#play-manual-cast-form,#inventory-remove-form,#charges-form) :is(button,input[type="number"])'
  ))){
   event.preventDefault();
