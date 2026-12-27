@@ -766,10 +766,15 @@ nav i[hidden]{display:none}
  .spellbook-context button { min-width: 0; max-width: 100%; }
  .spellbook-context .personal-art-card-controls { flex-basis: 100%; min-width: 0; }
  #spellbook-search-identity, .spellbook-context + p { margin-block: 8px; line-height: 1.35; }
- #dialog-content:has(> #spellbook-search-identity) > h2 { margin-block: 8px; }
+ #inventory-add-title, #dialog-content:has(> #spellbook-search-identity) > h2 { margin-block: 8px; }
+ #inventory-add-form > label { margin-block-start: 0; }
 }
 #spellbook-form .catalog-write-controls { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
 #spellbook-form [data-catalog-save] { justify-self: start; }
+/* Keep both actions in view on a short phone when two labels fit. */
+@media (min-width: 520px) and (max-height: 480px) {
+ #dialog #inventory-add-form .dialog-actions > button { flex-basis: 7em; min-width: 0; }
+}
 /* Keep the select arrow clear of the fixed close button after a rotation. */
 #spellbook-form .catalog-write-controls { padding-inline-end: clamp(0px, 100% - 360px, var(--touch)); }
 

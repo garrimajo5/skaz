@@ -34,7 +34,7 @@ b=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.
  };
  const writes=[];
  p.on('request',req=>{if(req.url().endsWith('/api/inventory')&&req.method()==='POST')writes.push(req.url())});
- for(const [width,height] of [[320,212],[390,212],[431,212],[480,212],[559,212],[560,212],[700,212],[820,1180],[1180,820],[1512,982]]){
+ for(const [width,height] of [[320,568],[568,320],[320,212],[390,212],[431,212],[480,212],[559,212],[560,212],[700,212],[820,1180],[1180,820],[1512,982]]){
   await p.setViewportSize({width,height});await frame();
   await add.tap();await field.waitFor();await frame();
   assert.ok(await field.evaluate(hit),'field '+width);
@@ -54,6 +54,16 @@ b=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.
    assert.equal(writes.length,0,'Holding Add must not confirm quantity');
    assert.ok(await l('#inventory-quantity').isVisible(),'Quantity remains open');
   });
+  if(width===320&&height===568||width===568&&height===320){
+   for(const id of ['inventory-quantity','inventory-add-save','inventory-add-back']){
+    assert.ok(await l('#'+id).evaluate(el=>{
+     const r=el.getBoundingClientRect(),d=el.closest('dialog').getBoundingClientRect();
+     return r.top>=d.top&&r.bottom<=d.bottom&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    }),id+' visible on first open');
+   }
+   assert.equal(await l('#inventory-quantity').getAttribute('aria-describedby'),'inventory-add-note');
+   assert.match(await l('#inventory-add-note').innerText(),/Золото не списывается/);
+  }
   await l('#inventory-quantity').fill('2');await frame();
   assert.ok(await l('#inventory-quantity').evaluate(visibleGroup),'quantity group '+width);
   // Exercise both ways back on repeated visits to the same native dialog.
