@@ -4,13 +4,53 @@ import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const [pkg,mode]=process.argv.slice(2);
-if(!pkg||mode&&mode!=='--fallback')throw Error('Usage: node scripts/verify-book-dialog-252.mjs PLAYWRIGHT_PACKAGE_JSON [--fallback]');
+if(!pkg||mode&&!['--fallback','--save'].includes(mode))throw Error('Usage: node scripts/verify-book-dialog-252.mjs PLAYWRIGHT_PACKAGE_JSON [--fallback|--save]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const settle=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(done)))));
 const sizes=[[820,1180],[390,844],[844,390],[320,568],[568,320],[1512,982],[1000,600],[1320,900]];
-const fixture=createQuickAccessFixture({campaignPeople:true});
+const fixture=createQuickAccessFixture({campaignPeople:true,wizardBook:mode==='--save'});
 const read=async()=>await (await fetch(origin+'/api/workspace')).json();
+
+async function verifySave(page,theme,size,checkTitle){
+ const initial=await read();
+ const shield=page.locator('[data-personal-spell="srd51:2014:spell:shield"]');
+ const all=page.locator('[data-book-scope="all"]');
+ const status=page.locator('#spellbook-status');
+ const save=page.locator('#spellbook-save');
+ let writes=0;
+ const mark=async(next,width,height,filtered=false)=>{
+  await shield.press('Enter');
+  await status.waitFor();
+  assert.equal(await status.inputValue(),next==='known'?'prepared':'known');
+  await page.setViewportSize({width,height});
+  await status.selectOption(next);
+  if(width<height)await save.tap();
+  else await save.press('Enter');
+  await page.locator('#dialog[open]').waitFor({state:'hidden'});
+  await settle(page);
+  if(filtered){
+   assert.equal(await shield.count(),0);
+   await checkTitle(page.locator('[data-personal-spell]:focus'),theme+' filtered');
+  }else await checkTitle(shield,theme+' '+next);
+  const current=await read();
+  writes++;
+  assert.equal(current.revision,initial.revision+writes);
+  assert.deepEqual(current.context,initial.context);
+  assert.deepEqual(current.state.slots,initial.state.slots);
+ };
+ await mark('known',390,844,true);
+ await all.tap();
+ await mark('prepared',844,390);
+ await mark('known',320,568);
+ await mark('prepared',1180,820);
+ await page.reload();
+ await shield.press('Enter');
+ await status.waitFor();
+ assert.equal(await status.inputValue(),'prepared');
+ assert.equal((await read()).revision,initial.revision+writes);
+ console.log(theme,size,'filtered return, full list, four saves and reload OK');
+}
 
 async function verify(browser,theme,size){
  const page=await browser.newPage({viewport:{width:1512,height:982},hasTouch:true});
@@ -31,7 +71,7 @@ async function verify(browser,theme,size){
   await cards.nth(10).waitFor();
   await page.evaluate(()=>document.fonts.ready);
   assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
-  if(mode)assert.ok(blocked&&await page.evaluate(()=>matchMedia('(forced-colors: active)').matches));
+  if(mode==='--fallback')assert.ok(blocked&&await page.evaluate(()=>matchMedia('(forced-colors: active)').matches));
   const dialog=page.locator('#dialog[open]');
   const checkTitle=async(button,id)=>{
    const state=await button.evaluate(el=>{
@@ -42,6 +82,7 @@ async function verify(browser,theme,size){
    });
    assert.ok(state.focus&&state.visible&&state.top>=-1&&state.bottom<=state.limit+1,id+' '+JSON.stringify(state));
   };
+  if(mode==='--save')return await verifySave(page,theme,size,checkTitle);
   for(const [i,[width,height]] of sizes.entries()){
    const index=[10,5,0,0,0,5,10,0][i];
    const button=cards.nth(index),title=button.locator('strong');
@@ -98,6 +139,6 @@ try{
   finally{await browser.close();}
  }
  const after=await read();
- assert.equal(after.revision,before.revision);
+ assert.equal(after.revision,before.revision+(mode==='--save'?36:0));
  assert.deepEqual(after.context,before.context);
 }finally{if(fixture.server.listening)await fixture.stop();}
