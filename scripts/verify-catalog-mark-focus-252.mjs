@@ -16,6 +16,45 @@ const hit=el=>{
  return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
 };
 const ready=page=>page.locator('#sync-status[data-state=ready]').waitFor();
+async function checkSections(page){
+ const nav=page.locator('.catalog-reader-nav');
+ const buttons=nav.locator('button');
+ assert.equal(await buttons.count(),5);
+ const check=async button=>{
+  await frame(page);
+  const state=await button.evaluate(el=>{
+   const range=document.createRange();range.selectNodeContents(el);
+   const area=el.closest('.catalog-reader-nav').getBoundingClientRect();
+   const r=el.getBoundingClientRect();
+   return {name:el.textContent,lines:range.getClientRects().length,focused:document.activeElement===el,
+    height:area.height,hit:[r.left+2,r.right-2].every(x=>el.contains(document.elementFromPoint(x,r.top+r.height/2))),
+    size:r.height>=44&&r.width>=44,overflow:el.closest('#dialog-content').scrollWidth-el.closest('#dialog-content').clientWidth};
+  });
+  assert.ok(state.lines===1&&state.focused&&state.hit&&state.size&&state.overflow<=1&&state.height<=160,JSON.stringify({size:page.viewportSize(),state}));
+ };
+ const first=buttons.first();
+ await first.focus();await check(first);
+ for(let i=1;i<5;i++){await page.keyboard.press('Tab');await check(buttons.nth(i));}
+ const {width,height}=page.viewportSize();
+ await page.setViewportSize({width:height,height:width});await check(buttons.last());
+ await page.setViewportSize({width,height});await check(buttons.last());
+ for(let i=3;i>=0;i--){await page.keyboard.press('Shift+Tab');await check(buttons.nth(i));}
+ for(const i of [1,2,3,4,0]){
+  const button=buttons.nth(i);
+  const target=page.locator('#'+await button.getAttribute('data-catalog-section'));
+  if(i%2)await button.tap();else await button.press('Enter');
+  await frame(page);
+  const bounds=await target.evaluate(el=>{
+   const box=el.getBoundingClientRect();
+   const content=el.closest('#dialog-content');
+   const region=content.getBoundingClientRect();
+   const nav=content.querySelector('.catalog-reader-nav');
+   const top=getComputedStyle(nav).position==='sticky'?nav.getBoundingClientRect().bottom:region.top;
+   return {id:el.id,focus:document.activeElement===el,above:box.top-top,below:region.bottom-box.bottom};
+  });
+  assert.ok(bounds.focus&&bounds.above>=-1&&bounds.below>=-1,JSON.stringify({width,height,bounds}));
+ }
+}
 async function checkLinked(page,store,query){
  const before=store.read().revision;
  await query.fill('Пляшущие огоньки');await query.press('Enter');
@@ -24,6 +63,7 @@ async function checkLinked(page,store,query){
  await page.locator('#catalog-detail-title').filter({hasText:'Свет'}).waitFor();
  const editor=page.locator('#catalog-add-spell:enabled');
  await editor.waitFor();
+ await checkSections(page);
  await editor.press('Enter');
  await holdEnter(page,page.locator('#spellbook-reader-back'),async()=>{
   await frame(page);
@@ -143,6 +183,7 @@ try{
  await check('prepared','atlas');
  await check('delayed','atlas');
  await check('linked','polar',390,844);
+ await check('linked','coal',320,568);
  await check('linked','coal');
  await check('linked','atlas',1180,820);
 }finally{await browser.close()}

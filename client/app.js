@@ -3450,6 +3450,8 @@ for(const type of ['focusin','input','scroll']){
  $('#dialog-content').addEventListener(type,rememberDialogTextarea,{capture:true,passive:true});
 }
 $('#dialog-content').addEventListener('focusin',event=>{
+ const actions=event.target.closest?.('.catalog-reader-actions');
+ if(actions)SkazUI.revealInlineControl(actions,event.target,{includeOutline:true});
  rememberDialogReadingFocus(event.currentTarget);
  const field=event.target;
  // Native Tab scrolling can miss a collapsing hint or a sticky health action.
@@ -3665,7 +3667,7 @@ function rememberDialogReadingFocus(content,scrolled=false){
  const region=dialogControlRegion(content,field);
  const {top,bottom}=dialogControlViewport(content,region,field);
  const box=field.getBoundingClientRect();
- const navigationBounds=field.closest('.catalog-reader-nav')?.getBoundingClientRect();
+ const navigationBounds=field.closest('.catalog-reader-actions')?.getBoundingClientRect();
  const horizontallyVisible=!navigationBounds||(box.left>=navigationBounds.left-1&&box.right<=navigationBounds.right+1);
  const advancementAnchor=advancementReadingAnchor(readingHeading,box,top,bottom);
  dialogReadingFocus=keepPosition||advancementAnchor
@@ -3723,7 +3725,7 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
   return;
  }
  if(resizeFocus&&field.closest('#play-summon-dialog'))SkazPlay.revealSummonSources(content,field);
- const navigation=resizeFocus?field.closest('.catalog-reader-nav'):null;
+ const navigation=resizeFocus?field.closest('.catalog-reader-actions'):null;
  if(navigation)SkazUI.revealInlineControl(navigation,field,{includeOutline:true});
  const region=dialogControlRegion(content,field);
  const {top,bottom,pinned}=dialogControlViewport(content,region,field);
