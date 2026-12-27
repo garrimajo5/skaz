@@ -270,18 +270,21 @@ body[data-theme="polar"] .play-effects {
 }
 @media (forced-colors: active) {
   /* Chromium can paint a dark tap overlay even with a transparent tap color.
-     Keep the user's system palette and the underline in both navigation layouts. */
-  :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled {
+     Use the system palette for navigation and the wallet's two selectors. */
+  :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled,
+  #wallet-operations button:enabled[aria-pressed] {
     forced-color-adjust: none;
     color: CanvasText !important;
     background: Canvas !important;
     border-color: CanvasText;
   }
-  :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled[aria-current="page"] {
+  :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled[aria-current="page"],
+  #wallet-operations button:enabled[aria-pressed="true"] {
     color: Canvas !important;
     background: CanvasText !important;
   }
-  :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled:focus-visible {
+  :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled:focus-visible,
+  #wallet-operations button:enabled[aria-pressed]:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: -3px;
   }
@@ -294,11 +297,13 @@ body[data-theme="polar"] .play-effects {
   nav.bottomnav button:enabled:focus-visible > [data-ui-icon] {
     outline: 2px solid currentColor;
   }
-  :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled :is(span, [data-ui-icon], #pending-count) {
+  :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled :is(span, [data-ui-icon], #pending-count),
+  #wallet-operations button:enabled[aria-pressed] :is(span, strong) {
     color: inherit !important;
     background: transparent !important;
   }
   :is(.sidebar nav, .bottomnav, .campaign-sections) button[aria-current="page"],
+  #wallet-operations button[aria-pressed="true"],
   .profile-sections a[aria-current="page"],
   .play-spell-scopes button[aria-pressed="true"] {
     text-decoration: underline 2px;
