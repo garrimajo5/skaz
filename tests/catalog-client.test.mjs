@@ -15,6 +15,7 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
   let spellResult;
   const movement=[], marks=[];
   const spellControls=Object.fromEntries(['catalog-known','catalog-prepared','catalog-book-status','catalog-add-spell'].map(id=>[id,{
+    style:{},scrollIntoView(options){this.scrollOptions=options;},
     id,isConnected:true,setAttribute(name,value){this[name]=value;},focus(){context.document.activeElement=this;},
     closest(){return {querySelectorAll:()=>Object.values(spellControls).filter(control=>control.id!=='catalog-book-status')};},
   }]));
@@ -570,9 +571,12 @@ test('nested spell editor restores the original reader on cancel and receipt',as
  const {'catalog-add-spell':edit,'catalog-book-status':status}=h.spellControls;
  edit.onclick();
  const cancel=h.editRoutes.at(-1).returnToCard.cancel;
+ h.readerSize(341);
  assert.ok(cancel());
  assert.match(h.dialog(),/catalog-detail-back/);
  assert.equal(h.activeId(),'catalog-add-spell');
+ assert.equal(edit.style.scrollMarginTop,'405px');
+ assert.equal(edit.scrollOptions.block,'start');
  assert.equal(book().length,1);
  edit.onclick();
  const save=h.editRoutes.at(-1).returnToCard.saved;
@@ -580,6 +584,8 @@ test('nested spell editor restores the original reader on cancel and receipt',as
  assert.ok(save([{catalogId:child.id,status:'prepared'}]));
  assert.match(status.textContent,/Подготовлено/);
  assert.equal(h.activeId(),'catalog-book-status');
+ assert.equal(status.style.scrollMarginTop,'405px');
+ assert.equal(status.scrollOptions.block,'start');
  assert.match(h.dialog(),/catalog-detail-back/);
  assert.equal(book().length,1);
 

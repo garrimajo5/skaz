@@ -1014,6 +1014,16 @@ const SkazCatalog = (() => {
     trail=[];
     return previous?.valid()&&previous.onBack()!==false;
   }
+  function focusReaderTarget(target,content){
+    const toolbar=document.querySelector('#dialog .catalog-reference-navigation');
+    const nav=document.querySelector('#dialog .catalog-reader-nav');
+    // Measure the sticky element on each jump because the available space can change.
+    const sticky=[toolbar,nav].find(element=>element&&getComputedStyle(element).position==='sticky');
+    const padding=sticky?parseFloat(getComputedStyle(content).paddingTop)||0:0;
+    const reserved=sticky?sticky.getBoundingClientRect().height+padding:0;
+    target.style.scrollMarginTop=(reserved+16)+'px';
+    target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'});
+  }
   function showDetails(entry, related, returnToLink, spellReturn) {
     if(referenceReturn&&!referenceReturn.valid())return;
     const token=++detailSerial; currentEntry=entry;rememberEntry(entry);
@@ -1041,7 +1051,7 @@ const SkazCatalog = (() => {
         const status=document.getElementById('catalog-book-status');
         const editor=document.getElementById('catalog-add-spell');
         status.tabIndex=-1;
-        (spellReturn.focusEditor&&!editor.disabled?editor:status).focus();
+        focusReaderTarget(spellReturn.focusEditor&&!editor.disabled?editor:status,document.getElementById('dialog-content'));
       }
     }
     if(summonAction){
@@ -1491,14 +1501,7 @@ const SkazCatalog = (() => {
             return;
           }
           if(id==='catalog-source-title')target.parentElement.open=true;
-          const toolbar=document.querySelector('#dialog .catalog-reference-navigation');
-          const nav=document.querySelector('#dialog .catalog-reader-nav');
-          // Measure the sticky element on each jump because the available space can change.
-          const sticky=[toolbar,nav].find(element=>element&&getComputedStyle(element).position==='sticky');
-          const padding=sticky?parseFloat(getComputedStyle(content).paddingTop)||0:0;
-          const reserved=sticky?sticky.getBoundingClientRect().height+padding:0;
-          target.style.scrollMarginTop=(reserved+16)+'px';
-          target.focus({preventScroll:true});target.scrollIntoView({block:'start',behavior:'instant'});
+          focusReaderTarget(target,content);
         }
       }
     }
