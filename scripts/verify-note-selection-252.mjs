@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {holdEnter} from './hold-enter-252.mjs';
 import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 import {assertDraftSelection,checkDraftSelection} from './draft-selection-252.mjs';
 import {createRequire} from 'node:module';
@@ -40,6 +41,54 @@ async function checkReadingZoom(page,field){
   await session.detach();
  }
  return before;
+}
+
+async function verifyNoteEnter(browser,theme,width,height){
+ const page=await browser.newPage({viewport:{width,height}});
+ page.setDefaultTimeout(6500);
+ try{
+  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+  for(const [route,button,fieldId,save] of [
+   ['play','#play-note','#quick-note-body',null],
+   ['play','#quick-note','#quick-note-body','#quick-note-save'],
+   ['journal','#add-note','#note-body','#save-note'],
+  ]){
+   await page.goto(origin+'/#'+route);
+   const ready=()=>page.locator('#sync-status[data-state=ready]').waitFor();
+   await ready();
+   assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
+   if(button==='#quick-note')await page.locator('#quick-tools-toggle').press('Enter');
+   const trigger=page.locator(button),field=page.locator(fieldId);
+   const before=await read();
+   await holdEnter(page,trigger,async()=>{
+    await field.waitFor();
+    assert.equal(await field.inputValue(),'');
+    assert.equal(await page.locator('#toast.show').filter({hasText:'Напиши текст заметки'}).count(),0);
+   });
+   await field.fill('У моста');
+   await field.press('End');
+   await field.press('Shift+Enter');
+   await page.keyboard.insertText('Встретить стража');
+   const text='У моста\nВстретить стража';
+   assert.equal(await field.inputValue(),text);
+   await holdEnter(page,save?page.locator(save):field,async()=>{
+    await frame(page);
+    assert.equal(await page.locator('#dialog[open]').count(),0);
+    await ready();
+    assert.ok(await trigger.evaluate(el=>document.activeElement===el),button);
+   });
+   const after=await read();
+   assert.equal(after.revision,before.revision+1);
+   assert.deepEqual(after.state.notes.slice(before.state.notes.length).map(n=>n.text),[text]);
+   await page.keyboard.press('Enter');
+   await field.waitFor();
+   assert.equal(await field.inputValue(),'');
+   await page.keyboard.press('Escape');
+   await field.waitFor({state:'hidden'});
+   assert.equal((await read()).revision,after.revision);
+  }
+  console.log(theme,width,height,'held Enter and fresh press OK');
+ }finally{await page.close();}
 }
 
 const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
@@ -136,6 +185,7 @@ try{
    console.log(route,mode||'default','OK');
   }finally{await page.close()}
  }
+ for(const args of [['polar',390,844],['coal',820,1180],['atlas',1180,820]])await verifyNoteEnter(browser,...args);
 }finally{
  await browser.close();
  if(fixture.server.listening)await fixture.stop();

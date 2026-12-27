@@ -2435,6 +2435,10 @@ test('quick personal note saves once on Enter, preserves newlines and never writ
  h.get('#quick-note-body').value='Запомнить имя';
  let prevented=0;
  const handler=h.get('#quick-note-body').onkeydown;
+ let repeatBlocked=false;
+ await handler({key:'Enter',repeat:true,preventDefault(){repeatBlocked=true;}});
+ assert.equal(repeatBlocked,true);
+ assert.equal(h.writes.length,0,'holding the opener must not submit a draft');
  handler({key:'Enter',shiftKey:true,preventDefault(){prevented++;}});handler({key:'Enter',isComposing:true,preventDefault(){prevented++;}});assert.equal(h.writes.length,0);
  await handler({key:'Enter',preventDefault(){prevented++;}});await handler({key:'Enter',preventDefault(){prevented++;}});
  assert.equal(h.writes.length,1);assert.equal(h.state().notes.at(-1).text,'Запомнить имя');assert.equal(h.state().journal.length,0);assert.equal(prevented,2);
