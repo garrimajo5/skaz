@@ -272,7 +272,8 @@ body[data-theme="polar"] .play-effects {
   /* Use the real button edge instead of the decorative inset pill. */
   .play-spell-scopes button[data-play-spell-scope]::before { content: none !important; }
   /* Chromium can paint a dark tap overlay even with a transparent tap color.
-     Use the system palette for navigation, wallet and filter buttons. */
+     Use the system palette for navigation, combat rounds, wallet and filters. */
+  #play-next-round:enabled,
   :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled,
   :is(#wallet-operations, .catalog-kinds, .catalog-layout, .book-scopes,
       .inventory-quick-filters, .play-spell-scopes, .play-cast-levels) button:enabled[aria-pressed] {
@@ -287,6 +288,7 @@ body[data-theme="polar"] .play-effects {
     color: Canvas !important;
     background: CanvasText !important;
   }
+  #play-next-round:enabled:focus-visible,
   :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled:focus-visible,
   :is(#wallet-operations, .catalog-kinds, .catalog-layout, .book-scopes,
       .inventory-quick-filters, .play-spell-scopes, .play-cast-levels) button:enabled[aria-pressed]:focus-visible {
@@ -302,6 +304,7 @@ body[data-theme="polar"] .play-effects {
   nav.bottomnav button:enabled:focus-visible > [data-ui-icon] {
     outline: 2px solid currentColor;
   }
+  #play-next-round:enabled :is(span, small),
   :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled :is(span, [data-ui-icon], #pending-count),
   :is(#wallet-operations, .catalog-kinds, .catalog-layout, .book-scopes,
       .inventory-quick-filters, .play-spell-scopes, .play-cast-levels) button:enabled[aria-pressed] :is(span, strong, small) {
