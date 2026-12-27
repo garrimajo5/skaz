@@ -1008,6 +1008,10 @@ input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{b
    padding-inline: clamp(1px, 0.3ch - 2px, 6px);
  }
 }
+/* A 480px window can leave only 463px for eight targets at a 16px font minimum. */
+@media(min-width:480px) and (max-width:540px){
+ .bottomnav[data-short-labels] button{letter-spacing:-.01em}
+}
 @media(max-width:479px){
  .bottomnav .nav-play-caption{display:none}
  .bottomnav .nav-play-short{display:block}
