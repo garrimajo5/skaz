@@ -733,6 +733,10 @@ body[data-theme="polar"] .play-effects {
  overflow-wrap:anywhere;
 }
 .hero-toolbar .workspace-actions { margin:0; padding:0; }
+@media (min-width:520px) and (min-height:300px) and (max-height:500px) and (orientation:landscape) {
+ /* Keep the sticky row below the compact difficulty badge while scrolling. */
+ body[data-concentration-question="true"] .hero-toolbar { inset-block-start:max(var(--check-clearance, 52px), env(safe-area-inset-top, 0px)); }
+}
 /* The focused control is already pinned beside the crest or below the heading. */
 .hero-toolbar button { scroll-margin-block-start:calc(-1 * var(--workspace-scroll-padding-start, 0px)); }
 .hero-toolbar button:focus-visible { outline-offset:-2px; }

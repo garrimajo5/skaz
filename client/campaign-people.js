@@ -146,7 +146,8 @@ const SkazCampaign = (function(){
     }
     positionSearchError(viewport);
     if(message?.parentElement===el('dialog'))return;
-    const ordinaryNotice=isTransientWorkspaceNotice(message)&&!document.querySelector('.concentration-question');
+    const pending=document.querySelector('.concentration-question');
+    const ordinaryNotice=isTransientWorkspaceNotice(message)&&!pending;
     const relevant=search&&ordinaryNotice;
     const menuSlot=el('session-menu-notice');
     const menuUndo=ordinaryNotice&&el('session-menu')?.open&&message.dataset.position==='top'&&
@@ -154,7 +155,8 @@ const SkazCampaign = (function(){
     if(menuUndo&&message.parentElement===menuSlot)return;
     if(message)resetWorkspaceNoticeLayout(message);
     // The full-width phone query leaves no side slot. Keep Undo clear of the crest.
-    if(relevant&&!menuUndo&&message.dataset.position==='top'&&isNarrowKeyboardViewport(viewport)){
+    const pendingUndo=pending&&isTransientWorkspaceNotice(message)&&message.querySelector('#undo');
+    if(pendingUndo||relevant&&!menuUndo&&message.dataset.position==='top'&&isNarrowKeyboardViewport(viewport)){
       moveNotice(message);
       noticeShift=0;
       message.style.removeProperty('--campaign-notice-shift');
