@@ -231,8 +231,29 @@ async function dialogs(browser,theme){
  }finally{await page.close();}
 }
 
+// Sample the browser's own system colors. A dark highlight can have light text or vice versa.
+function navigationPalette(button){
+ const current=button.getAttribute('aria-current')==='page';
+ const probe=document.createElement('span');
+ probe.style.color=current?'Canvas':'CanvasText';
+ probe.style.backgroundColor=current?'CanvasText':'Canvas';
+ probe.style.forcedColorAdjust='none';
+ document.body.append(probe);
+ try{
+  const expected=getComputedStyle(probe),style=getComputedStyle(button);
+  const icon=getComputedStyle(button.querySelector('[data-ui-icon]'));
+  return {
+   text:style.color===expected.color,
+   icon:icon.color===expected.color,
+   background:style.backgroundColor===expected.backgroundColor,
+   current:!current||style.textDecorationLine.includes('underline'),
+  };
+ }finally{probe.remove();}
+}
+
 async function sample(browser,theme,forcedColors,width,height){
- const page=await browser.newPage({viewport:{width,height},hasTouch:true,forcedColors});
+ const colorScheme=forcedColors==='active'&&(width===1320||width===820)?'dark':'light';
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true,forcedColors,colorScheme});
  page.setDefaultTimeout(7500);
  try{
   const blocked=await prepare(page,theme);
@@ -258,6 +279,10 @@ async function sample(browser,theme,forcedColors,width,height){
     assert.equal(await button.getAttribute('aria-current')==='page',Boolean(selected),label);
     if(nested)assert.equal(await nav.locator('[data-page=campaign]').getAttribute('aria-current'),'page');
     assert.ok(await button.isVisible(),label+' hidden');
+    if(forcedColors==='active'){
+     assert.deepEqual(await button.evaluate(navigationPalette),
+      {text:true,icon:true,background:true,current:true},label+' '+colorScheme+' system colors');
+    }
     await button.scrollIntoViewIfNeeded();
     await settle(page);
     const clip=await glyph.boundingBox();
@@ -271,6 +296,17 @@ async function sample(browser,theme,forcedColors,width,height){
     assert.ok(!shapes[selected].has(mask),label+' duplicate painted shape');
     if(process.env.SKAZ_QA_SCREENSHOTS&&selected&&theme==='polar'&&width===1512&&['hero','spells','people'].includes(route)){
      await nav.screenshot({path:resolve(process.env.SKAZ_QA_SCREENSHOTS,id+'-'+forcedColors+'.png')});
+    }
+    if(forcedColors==='active'&&selected&&route==='spells'){
+     await page.keyboard.press('Shift+Tab');
+     await page.keyboard.press('Tab');
+     await settle(page);
+     assert.ok(await button.evaluate(el=>{
+      const s=getComputedStyle(el);
+      return document.activeElement===el&&el.matches(':focus-visible')&&
+       s.outlineStyle!=='none'&&parseFloat(s.outlineWidth)>=2&&s.outlineColor!==s.backgroundColor&&
+       parseFloat(s.paddingInlineStart)>=-parseFloat(s.outlineOffset);
+     }),label+' keyboard focus ring');
     }
     shapes[selected].add(mask);
     metrics.push({peak,area});
