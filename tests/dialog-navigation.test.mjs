@@ -417,7 +417,7 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
   closest(selector){
    if(selector==='#dialog-content')return region;
    if(selector.split(', ').includes(labelSelector))return label;
-   if(selector==='.catalog-reader-nav')return inlineNav;
+   if(selector==='.catalog-reader-actions')return inlineNav;
    if(selector==='[data-advancement-feat-picker]')return featPicker;
    return null;
   },

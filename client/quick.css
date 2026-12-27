@@ -400,7 +400,7 @@ button.play-abilities{text-align:left;justify-content:flex-start;padding:4px 8px
 .play-action-heading{font-size:12px;text-transform:uppercase;color:var(--muted);margin:12px 0 4px}
 .play-screen .play-spell-row{height:50px;min-height:50px;max-height:50px;gap:8px;padding:3px 8px;flex-shrink:0}.play-spell-row .play-spell-level{width:24px;max-width:24px;flex:none;text-align:center;color:var(--accent)}.play-spell-row .play-spell-copy{flex:1;min-width:0;max-width:none;text-align:left}.play-spell-copy strong,.play-spell-copy small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.play-spell-copy strong{font-size:14px;color:var(--text)}.play-spell-copy small{font-size:12px;color:var(--muted)}.play-spell-row.is-concentrating{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
 @media(min-width:700px){body[data-page="play"] #dialog:has(#catalog-detail-title){margin:0 0 0 auto;width:420px;max-width:calc(100% - 160px);height:100dvh;max-height:100dvh;border-radius:var(--radius-l) var(--radius-none) var(--radius-none) var(--radius-l)}body[data-page="play"] #dialog:has(#catalog-detail-title)::backdrop{background:#0002;backdrop-filter:none}}
-@media(min-width:700px){body[data-page="play"] #dialog:has(#catalog-detail-title){padding:24px}body[data-page="play"] #dialog .catalog-facts dl{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-page="play"] #dialog .catalog-reader-nav{grid-template-columns:repeat(3,minmax(0,1fr));padding-right:0}body[data-page="play"] #dialog .catalog-reader-nav button{white-space:nowrap}body[data-page="play"] #dialog .catalog-reader-name{padding-right:28px}}
+@media(min-width:700px){body[data-page="play"] #dialog:has(#catalog-detail-title){padding:24px}body[data-page="play"] #dialog .catalog-facts dl{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-page="play"] #dialog .catalog-reader-nav button{white-space:nowrap}body[data-page="play"] #dialog .catalog-reader-name{padding-right:28px}}
 /* Typography: serif only for titles, character names and the wordmark. */
 :root{font-family:Inter,Arial,sans-serif;font-variant-numeric:tabular-nums}
 h1,h2,h3,.character-name,.brand,body[data-theme=polar] h1,body[data-theme=polar] .character-name{font-family:'PT Serif',Georgia,serif}
@@ -1302,15 +1302,9 @@ body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-fac
   border-bottom: 1px solid var(--line);
  }
  body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-reader-nav {
-  display: flex;
-  overflow: auto;
   margin: 0;
-  padding: 5px;
+  padding: 0;
   border-bottom: 0;
- }
- body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-reader-nav button {
-  flex: 0 0 auto;
-  white-space: nowrap;
  }
  body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-reader-name { display: none; }
  body[data-page="play"] #dialog-content:has(.catalog-reference-note) :is(h2, h3, summary)[tabindex="-1"]:focus-visible {
