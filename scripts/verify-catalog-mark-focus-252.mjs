@@ -1,3 +1,4 @@
+import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {holdEnter} from './hold-enter-252.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
@@ -16,6 +17,60 @@ const hit=el=>{
  return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
 };
 const ready=page=>page.locator('#sync-status[data-state=ready]').waitFor();
+async function checkFacts(page){
+ const facts=page.locator('.catalog-facts dl');
+ const layout=await facts.evaluate(dl=>{
+  const broken=[];
+  const range=document.createRange();
+  for(const label of dl.querySelectorAll('dt,dd')){
+   const text=label.firstChild;
+   for(const match of text.data.matchAll(/[а-яё]+/giu)){
+    range.setStart(text,match.index);
+    range.setEnd(text,match.index+match[0].length);
+    if(range.getClientRects().length>1)broken.push(match[0]);
+   }
+  }
+  const cells=[...dl.children];
+  const rows=new Map();
+  for(const cell of cells){
+   const top=Math.round(cell.getBoundingClientRect().top);
+   rows.set(top,(rows.get(top)||0)+1);
+  }
+  return {broken,labels:cells.length,columns:Math.max(...rows.values()),
+   overflow:[dl,...cells].some(el=>el.scrollWidth>el.clientWidth+1)};
+ });
+ assert.equal(layout.labels,8);
+ assert.ok(!layout.overflow&&!layout.broken.length,JSON.stringify({size:page.viewportSize(),layout}));
+ return layout;
+}
+async function checkPlay(){
+ const fixture=createQuickAccessFixture({extraSpells:['light']});
+ try{
+  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+  const snapshot=async()=>await (await fetch(origin+'/api/workspace')).json();
+  const before=await snapshot();
+  for(const [width,height,theme] of [[320,568,'polar'],[390,844,'coal'],[568,320,'atlas'],[700,212,'polar'],[820,1180,'coal'],[1180,820,'atlas']]){
+   const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+   try{
+    page.setDefaultTimeout(5000);
+    await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+    await page.goto(origin+'/#play');await ready(page);
+    const source=page.locator('[data-play-read="spell"][data-id$=":light"]');
+    await source.tap();
+    const back=page.locator('#catalog-reference-back');
+    await back.waitFor();
+    await page.evaluate(()=>document.fonts.ready);
+    const {columns}=await checkFacts(page);
+    if(!mode)assert.ok(columns>=2,'Preserve compact layout');
+    await checkSections(page);
+    await back.press('Enter');await frame(page);
+    assert.ok(await source.evaluate(hit),'Return to spell at '+width);
+    console.log(mode||'normal',width,height,theme,columns,'play OK');
+   }finally{await page.close();}
+  }
+  assert.equal((await snapshot()).revision,before.revision);
+ }finally{if(fixture.server.listening)await fixture.stop();}
+}
 async function checkSections(page){
  const nav=page.locator('.catalog-reader-nav');
  const buttons=nav.locator('button');
@@ -49,7 +104,9 @@ async function checkSections(page){
    const content=el.closest('#dialog-content');
    const region=content.getBoundingClientRect();
    const nav=content.querySelector('.catalog-reader-nav');
-   const top=getComputedStyle(nav).position==='sticky'?nav.getBoundingClientRect().bottom:region.top;
+   const toolbar=nav.closest('.catalog-reference-navigation');
+   const sticky=[toolbar,nav].find(bar=>bar&&getComputedStyle(bar).position==='sticky');
+   const top=sticky?sticky.getBoundingClientRect().bottom:region.top;
    return {id:el.id,focus:document.activeElement===el,above:box.top-top,below:region.bottom-box.bottom};
   });
   assert.ok(bounds.focus&&bounds.above>=-1&&bounds.below>=-1,JSON.stringify({width,height,bounds}));
@@ -63,6 +120,7 @@ async function checkLinked(page,store,query){
  await page.locator('#catalog-detail-title').filter({hasText:'Свет'}).waitFor();
  const editor=page.locator('#catalog-add-spell:enabled');
  await editor.waitFor();
+ await checkFacts(page);
  await checkSections(page);
  await editor.press('Enter');
  await holdEnter(page,page.locator('#spellbook-reader-back'),async()=>{
@@ -177,6 +235,7 @@ async function check(path,theme,width=820,height=1180){
  }
 }
 try{
+ await checkPlay();
  await check('scroll','polar');
  await check('direct','polar');
  await check('form','coal');

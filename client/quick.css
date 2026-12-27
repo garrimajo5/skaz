@@ -20,10 +20,9 @@ button{min-height:44px}.hp-actions{gap:16px}.hp-actions button,.quick-state butt
 
 /* Preserve prepared status in compact rows. */
 .catalog-card>.tag{display:inline-block;width:max-content}
-.catalog-facts dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .catalog-facts dl>div{padding:6px}.catalog-facts dt{font-size:12px}.catalog-facts dd{font-size:14px;margin:2px 0}
 .catalog-facts h3{margin:8px 0}.catalog-facts>p{font-size:12px;margin:4px 0}
-@media(max-width:650px){.catalog-facts dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.catalog-facts dl{--fact-columns:2}}
 
 body[data-examples="hide"] .demo-example,body[data-examples="hide"] .demo-map-details{display:none}
 .resource-controls{display:flex;gap:16px;flex-wrap:wrap;margin:16px 0}.resource-group{background:var(--panel);padding:8px;border:1px solid var(--line);border-radius:var(--radius-s)}.resource-group strong{font-size:12px}.resource-dots{display:flex;gap:4px}.resource-dots button{min-width:48px;min-height:48px;padding:4px;font-size:24px;color:var(--accent)}
@@ -400,7 +399,7 @@ button.play-abilities{text-align:left;justify-content:flex-start;padding:4px 8px
 .play-action-heading{font-size:12px;text-transform:uppercase;color:var(--muted);margin:12px 0 4px}
 .play-screen .play-spell-row{height:50px;min-height:50px;max-height:50px;gap:8px;padding:3px 8px;flex-shrink:0}.play-spell-row .play-spell-level{width:24px;max-width:24px;flex:none;text-align:center;color:var(--accent)}.play-spell-row .play-spell-copy{flex:1;min-width:0;max-width:none;text-align:left}.play-spell-copy strong,.play-spell-copy small{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}.play-spell-copy strong{font-size:14px;color:var(--text)}.play-spell-copy small{font-size:12px;color:var(--muted)}.play-spell-row.is-concentrating{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
 @media(min-width:700px){body[data-page="play"] #dialog:has(#catalog-detail-title){margin:0 0 0 auto;width:420px;max-width:calc(100% - 160px);height:100dvh;max-height:100dvh;border-radius:var(--radius-l) var(--radius-none) var(--radius-none) var(--radius-l)}body[data-page="play"] #dialog:has(#catalog-detail-title)::backdrop{background:#0002;backdrop-filter:none}}
-@media(min-width:700px){body[data-page="play"] #dialog:has(#catalog-detail-title){padding:24px}body[data-page="play"] #dialog .catalog-facts dl{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-page="play"] #dialog .catalog-reader-nav button{white-space:nowrap}body[data-page="play"] #dialog .catalog-reader-name{padding-right:28px}}
+@media(min-width:700px){body[data-page="play"] #dialog:has(#catalog-detail-title){padding:24px}body[data-page="play"] #dialog .catalog-facts dl{--fact-columns:2}body[data-page="play"] #dialog .catalog-reader-nav button{white-space:nowrap}body[data-page="play"] #dialog .catalog-reader-name{padding-right:28px}}
 /* Typography: serif only for titles, character names and the wordmark. */
 :root{font-family:Inter,Arial,sans-serif;font-variant-numeric:tabular-nums}
 h1,h2,h3,.character-name,.brand,body[data-theme=polar] h1,body[data-theme=polar] .character-name{font-family:'PT Serif',Georgia,serif}
@@ -1254,8 +1253,8 @@ body[data-page="map"] .shell main{margin-left:0}
 }
 
 #dialog:has(.skaz-art-card) .catalog-facts{clear:both}
-body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-fact-recovery { grid-column: 1 / -1; }
-@media(max-width:420px){#dialog .catalog-facts dl{grid-template-columns:1fr}}
+body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-fact-recovery { flex-basis:100%; }
+@media(max-width:420px){#dialog .catalog-facts dl{--fact-columns:1}}
 /* Native disclosures keep keyboard semantics and a full touch target. */
 .class-advancement details>summary{min-height:44px;padding:10px 4px;box-sizing:border-box;cursor:pointer;line-height:1.5}
 .class-advancement details>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--radius-s)}
@@ -1349,9 +1348,9 @@ body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-fac
  }
  body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-reference-note { grid-row: 6; }
  body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-facts dl {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  --fact-columns: 3;
+  --fact-gap: 4px;
   align-items: start;
-  gap: 4px;
   margin-block: 4px 8px;
  }
  body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-facts dl > div { padding: 4px; }
@@ -1392,7 +1391,21 @@ body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-fac
   height: 64px;
  }
  body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-facts dl {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  --fact-columns: 2;
+ }
+}
+
+/* On very narrow portrait windows the close button needs its own row. */
+@media (max-width: 299px) and (orientation: portrait) {
+ body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-reference-navigation {
+  padding-block-start: calc(var(--touch) + 4px);
+ }
+ body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-reader-nav {
+  margin-inline-end: 0;
+ }
+ body[data-page="play"] #dialog-content:has(.catalog-reference-note) .catalog-reader-nav button {
+  max-width: 100%;
+  white-space: normal;
  }
 }
 
