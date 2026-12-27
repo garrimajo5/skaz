@@ -81,10 +81,14 @@ export async function checkHeroReceipt({page,l,id,tap,add},dir,theme,width,heigh
      const targets=document.querySelectorAll('.play-hero-band > *, .play-heading button,.bottomnav,#play-actions-title,#play-content > p');
      return [...targets].filter(node=>{
       const r=node.getBoundingClientRect();
-      return r.width&&r.height&&box.bottom>r.top&&box.top<r.bottom&&box.left<r.right&&box.right>r.left;
+      // A translated edge at 360×800 differs by 0.000015 CSS px in Edge.
+      const dx=Math.min(box.right,r.right)-Math.max(box.left,r.left);
+      const dy=Math.min(box.bottom,r.bottom)-Math.max(box.top,r.top);
+      return dx>0.001&&dy>0.001;
      }).map(node=>node.id||node.className);
     });
     assert.deepEqual(covered,[],status+' receipt overlaps '+covered);
+    await l('#play-battle-end').tap({trial:true,timeout:1500});
    };
    await checkUndo('pending');
    const restored=await read();
