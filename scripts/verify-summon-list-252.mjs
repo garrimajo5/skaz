@@ -468,6 +468,26 @@ async function checkList(){
   await page.screenshot({path:join(dir,width+'.png')});
   await visible();
  }
+ // Browser centering can hide the only distinguishing number on a tall row.
+ const checkChoice=async index=>{
+  await frame(page);
+  const position=await list.nth(index).evaluate(button=>{
+   const clip=button.closest('#dialog-content').getBoundingClientRect();
+   const rect=button.getBoundingClientRect();
+   return [document.activeElement===button,rect.top-clip.top,clip.bottom-rect.bottom,rect.height,clip.height];
+  });
+  const [focused,start,end,height,available]=position;
+  assert.ok(focused&&start>=0&&(height+12>available||end>=0),'visible choice '+index+' '+position);
+  assert.equal(await active.getAttribute('data-play-select-summon'),ids[12]);
+ };
+ await page.keyboard.press('Shift+Tab');
+ await checkChoice(11);
+ for(const [width,height] of [[568,320],[320,240]]){
+  await page.setViewportSize({width,height});
+  await checkChoice(11);
+ }
+ await page.keyboard.press('Tab');
+ await checkChoice(12);
  await hp.fill('0');
  await tap(list.nth(12));
  assert.equal(await hp.evaluate(e=>document.activeElement===e),true);
