@@ -726,7 +726,8 @@ const SkazPlay = (()=>{
   let counterId=counters[0]?.id,circle=manual?spell.level:selectedLevel(item),submitted=false;
   const warning=changingFocus?'<p class="cast-warning" id="cast-replacement">Сменит концентрацию «'+escape(state.concentration)+'»</p>':'';
   const chooseCounter=spell.level>0&&manual;
-  const descriptions=[changingFocus&&'cast-replacement cast-checks',chooseCounter?'cast-counter-price':'cast-slot-price'].filter(Boolean).join(' ');
+  const checks=changingFocus&&SkazPlayPresentation.checkPreview(state.concentrationChecks?.length??0);
+  const descriptions=[changingFocus&&'cast-replacement',checks&&'cast-checks',chooseCounter?'cast-counter-price':'cast-slot-price'].filter(Boolean).join(' ');
   const choices=chooseCounter
    ?'<p>Выбери счётчик и круг. Правила класса не проверяются.</p>'+
     '<fieldset class="cast-counters"><legend>Счётчик ячеек</legend>'+counters.map(c=>
@@ -739,10 +740,10 @@ const SkazPlay = (()=>{
   const price=chooseCounter?'<div class="cast-price">'+counters.map(c=>
    '<span aria-hidden="true">'+escape(SkazPlayPresentation.counterPrice(c.name,9))+'</span>').join('')+
    '<output id="cast-counter-price" aria-live="polite"></output></div>':
-   '<p id="cast-slot-price">'+(spell.level===0?'Заговор — ячейка не требуется.':'Ячейка '+circle+' круга · осталось '+state.slots[circle])+'</p>';
+   '<p id="cast-slot-price">'+(spell.level===0?'Заговор — ячейка не требуется.':SkazPlayPresentation.slotPreview(circle,state.slots[circle],SkazCasting.balanceAfter(directCost,state.slots[circle])))+'</p>';
   modal('<h2 id="play-cast-title">'+escape(item.entry.name.ru)+'</h2><form id="play-cast-form" data-close-on-route-change>'+choices+
    '<p class="small">Эффект, компоненты и действие подтверждаются за столом.'+
-   (changingFocus?' <span id="cast-checks">Ожидающие проверки прежней концентрации завершатся.</span>':'')+'</p>'+warning+price+
+   (checks?' <span id="cast-checks">'+escape(checks)+'</span>':'')+'</p>'+warning+price+
    '<button class="primary" type="submit" aria-describedby="'+descriptions+'">'+
    (spell.level?'Сотворить':'Применить заговор')+'</button></form>',{focusReturn:trigger,revealFocusOnResize:true});
   const form=document.getElementById('play-cast-form');
