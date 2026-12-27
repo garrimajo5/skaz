@@ -162,8 +162,22 @@ try{
  await go('spells');await l('[data-personal-spell]').first().waitFor();
  await silence.waitFor();
  assert.equal(await silence.count(),1);
+ await silence.tap();
+ const status=l('#spellbook-status'),confirm=l('#spellbook-save');
+ await status.waitFor();await status.focus();await frame(page);
+ const previous=await status.inputValue(),position=await confirm.boundingBox();
+ const choose=async value=>{
+  await status.selectOption(value);await frame(page);
+  assert.equal(await confirm.innerText(),value==='remove'?'Убрать из книги':'Сохранить отметку');
+  assert.deepEqual(await confirm.boundingBox(),position);
+  assert.equal(store.read().revision,initial+1);
+ };
+ await choose('remove');await choose(previous);await choose('remove');
+ await confirm.tap();await l('dialog[open]').waitFor({state:'hidden'});await ready(page);
+ await page.reload();await ready(page);await go('spells');await l('[data-personal-spell]').first().waitFor();
+ assert.equal(await silence.count(),0);assert.equal(store.read().revision,initial+2);
  assert.equal(store.read().state.hp,33);assert.equal(store.read().state.slots[1],4);
- console.log(width,mode||'normal','cancel/save focus OK, round 2 ended, Тишина ×1, HP 33 slots 4');
+ console.log(width,mode||'normal','cancel/save focus OK, round 2 ended, Тишина ×1 → 0, HP 33 slots 4');
 }finally{
  await browser.close();
  if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}
