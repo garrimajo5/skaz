@@ -273,6 +273,7 @@ body[data-theme="polar"] .play-effects {
   .play-spell-scopes button[data-play-spell-scope]::before { content: none !important; }
   /* Chromium can paint a dark tap overlay even with a transparent tap color.
      Use the system palette for navigation, combat rounds, wallet and filters. */
+  #magic-slot-balances .resource-dots button:enabled,
   #play-next-round:enabled,
   :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled,
   :is(#wallet-operations, .catalog-kinds, .catalog-layout, .book-scopes,
@@ -288,6 +289,7 @@ body[data-theme="polar"] .play-effects {
     color: Canvas !important;
     background: CanvasText !important;
   }
+  #magic-slot-balances .resource-dots button:enabled:focus-visible,
   #play-next-round:enabled:focus-visible,
   :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled:focus-visible,
   :is(#wallet-operations, .catalog-kinds, .catalog-layout, .book-scopes,
@@ -304,6 +306,7 @@ body[data-theme="polar"] .play-effects {
   nav.bottomnav button:enabled:focus-visible > [data-ui-icon] {
     outline: 2px solid currentColor;
   }
+  #magic-slot-balances .resource-dots button:enabled .tracker-pending,
   #play-next-round:enabled :is(span, small),
   :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled :is(span, [data-ui-icon], #pending-count),
   :is(#wallet-operations, .catalog-kinds, .catalog-layout, .book-scopes,
