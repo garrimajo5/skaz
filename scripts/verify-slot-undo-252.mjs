@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {measure} from './measure-navigation-252.mjs';
 import {randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
@@ -11,15 +12,16 @@ const shortcutMode=['--shortcut','--shortcut-large'].includes(mode);
 const historyMode=['--history','--history-large'].includes(mode);
 const keyboardLoss=['--keyboard-loss','--keyboard-loss-large'].includes(mode);
 const switchLoss=keyboardLoss||['--switch-loss','--switch-loss-large'].includes(mode);
-const navOnly=['--nav','--nav-large','--nav-loss','--nav-loss-large'].includes(mode);
-const lose=switchLoss||mode==='--nav-loss'||mode==='--nav-loss-large';
-if(!pkg||extra.length||mode&&!labelMode&&!shortcutMode&&!switchLoss&&!navOnly&&!historyMode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-slot-undo-252.mjs PLAYWRIGHT_PACKAGE [--labels|--labels-large|--history|--history-large|--large-type|--nav|--nav-large|--nav-loss|--nav-loss-large|--switch-loss|--switch-loss-large|--keyboard-loss|--keyboard-loss-large|--shortcut|--shortcut-large]');
+const dockLoss=['--nav-cutout','--nav-cutout-large'].includes(mode);
+const navOnly=dockLoss||['--nav','--nav-large','--nav-loss','--nav-loss-large'].includes(mode);
+const lose=dockLoss||switchLoss||mode==='--nav-loss'||mode==='--nav-loss-large';
+if(!pkg||extra.length||mode&&!labelMode&&!shortcutMode&&!switchLoss&&!navOnly&&!historyMode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-slot-undo-252.mjs PLAYWRIGHT_PACKAGE [--labels|--labels-large|--history|--history-large|--large-type|--nav|--nav-large|--nav-loss|--nav-loss-large|--nav-cutout|--nav-cutout-large|--switch-loss|--switch-loss-large|--keyboard-loss|--keyboard-loss-large|--shortcut|--shortcut-large]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const change=origin+'/api/resources/change';
 const store=createFieldFixture();
 const server=createApp(store);
-const browser=await chromium.launch({ignoreDefaultArgs:labelMode||keyboardLoss||shortcutMode?['--hide-scrollbars']:[],...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:mode==='--large-type'||mode?.endsWith('-large')?['--blink-settings=minimumFontSize=24']:[]});
+const browser=await chromium.launch({ignoreDefaultArgs:dockLoss||labelMode||keyboardLoss||shortcutMode?['--hide-scrollbars']:[],...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:mode==='--large-type'||mode?.endsWith('-large')?['--blink-settings=minimumFontSize=24']:[]});
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const hit=el=>{
  const r=el.getBoundingClientRect();
@@ -73,6 +75,10 @@ async function checkPendingNav(page,route,release,undo,before,rotate,ids){
  const library=nav.locator('[data-page="library"]');
  const check=async stage=>{
   assert.ok(await library.evaluate(hit),'library focus '+stage);
+  if(dockLoss){
+   const [tab]=await library.evaluateAll(measure);
+   assert.ok(tab.focused&&tab.visible&&tab.named&&tab.inside&&tab.drawn,stage+' '+JSON.stringify(tab));
+  }
   assert.equal(await nav.locator('[aria-current=page]').getAttribute('data-page'),route);
   assert.equal(await page.locator('body').getAttribute('data-page'),route);
  };
@@ -87,6 +93,17 @@ async function checkPendingNav(page,route,release,undo,before,rotate,ids){
   const r=el.getBoundingClientRect();
   return [r.left,r.top,r.width,r.height,el.closest('nav').scrollLeft,el.closest('nav').scrollTop,scrollY];
  };
+ if(dockLoss){
+  const session=await page.context().newCDPSession(page);
+  // Change only the usable area, after the server commits but before the
+  // response reaches the player. Keep the final inset during the retry.
+  for(const [left,right] of [[44,0],[0,44]]){
+   await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right,bottom:0,top:0}});
+   await frame(page);
+   await check('insets '+left+'/'+right);
+   await checkSlotNotice(page,'pending '+left+'/'+right);
+  }
+ }
  const initial=await library.evaluate(geometry);
  release();
  if(lose){
@@ -105,7 +122,37 @@ async function checkPendingNav(page,route,release,undo,before,rotate,ids){
  await page.locator('#catalog-search').waitFor();
  await frame(page);
  assert.equal(await page.locator('body').getAttribute('data-page'),'library');
- await undo.tap();
+ if(dockLoss){
+  const toast=page.locator('#toast.show');
+  const snapshot=await toast.ariaSnapshot();
+  assert.match(snapshot,/Ячейки 1 круга: 3 → 2/,snapshot);
+  assert.match(snapshot,/сохранено/,snapshot);
+  assert.equal(await toast.getByRole('button',{name:'Отменить',exact:true}).count(),1);
+  // A narrow or short Library may keep the full receipt for assistive
+  // technology and show just the action beside the heading.
+  const compact=await toast.evaluate(t=>(innerHeight<=320||innerWidth<=390)&&t.classList.contains('workspace-notice-action-only'));
+  if(!compact)await checkSlotNotice(page,'library');
+  const caption=page.locator('.play-heading .play-session > span:visible').first();
+  const rect=await caption.boundingBox();
+  assert.ok(rect&&rect.width>0);
+  assert.ok(await toast.evaluate((t,c)=>{
+   const b=t.getBoundingClientRect();
+   return b.left>=c.x+c.width-1||b.right<=c.x+1||b.top>=c.y+c.height-1||b.bottom<=c.y+1;
+  },rect),'Undo overlaps the session number');
+  const band=await page.locator('.play-hero-band').boundingBox();
+  const notice=await toast.boundingBox();
+  const search=await page.locator('#catalog-search > label').first().boundingBox();
+  assert.ok(notice.y+notice.height<=search.y+1||notice.y>=search.y+search.height-1||
+   notice.x+notice.width<=search.x+1||notice.x>=search.x+search.width-1,'Undo overlaps search label');
+  assert.ok(notice.y+notice.height<=band.y+1||notice.y>=band.y+band.height-1,'Undo overlaps hero strip');
+  assert.ok(await undo.evaluate(button=>{
+   const r=button.getBoundingClientRect();
+   return button.offsetWidth>=44&&button.offsetHeight>=44&&r.left>=0&&r.right<=document.documentElement.clientWidth-44+1&&
+    button.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+  }),'undo reachable before automatic scrolling');
+  const box=await undo.boundingBox();
+  await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+ }else await undo.tap();
  await ready(page);
  await frame(page);
  assert.equal(ids.length,lose?3:2);
@@ -853,6 +900,12 @@ async function suite(){
    :[...profiles,[390,844,'atlas'],[568,320,'coal']];
   for(const profile of sizes){
    for(const route of ['spells','play'])await check(profile,route,{switchRoute:true,rotation:'direct'});
+  }
+  return;
+ }
+ if(dockLoss){
+  for(const profile of [[521,320,'coal'],[568,320,'polar'],[744,1133,'atlas'],[320,568,'coal'],[390,844,'atlas'],[844,390,'polar']]){
+   for(const route of ['spells','play'])await check(profile,route);
   }
   return;
  }
