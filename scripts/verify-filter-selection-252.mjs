@@ -56,6 +56,10 @@ async function choose(page,button,forcedColors){
    [...el.children].every(child=>getComputedStyle(child).color===style.color);
  });
  assert.ok(selected,'selection follows system colors');
+ await checkTapFrame(page,button);
+}
+
+async function checkTapFrame(page,button){
  const first=await button.screenshot();
  await page.waitForTimeout(550); // the native touch highlight fades during this interval
  assert.ok(first.equals(await button.screenshot()),'selection changed after tap');
@@ -78,7 +82,13 @@ async function checkWallet(page,forcedColors){
  await page.locator('dialog[open]').waitFor({state:'hidden'});
 }
 
+async function checkSystemButton(button){
+ assert.equal(await button.evaluate(el=>getComputedStyle(el).forcedColorAdjust),'none',
+  'keep persistent controls in the shared system palette: '+button);
+}
+
 async function checkQuick(page,forcedColors){
+ if(forcedColors==='active')await checkSystemButton(page.locator('#play-next-round'));
  const scopes=page.locator('.play-spell-scopes button[aria-pressed]');
  await choose(page,scopes.nth(1),forcedColors);
  await choose(page,scopes.last(),forcedColors);
@@ -88,6 +98,40 @@ async function checkQuick(page,forcedColors){
  const picker=page.locator('[data-play-cast-select="'+id+'"]');
  const resize=async size=>{await page.setViewportSize(size);await settle(page);};
  await resize({width:1512,height:982});
+ const filter=page.locator('#quick-filter-exhausted');
+ await filter.scrollIntoViewIfNeeded();
+ const position=await filter.boundingBox();
+ const palette=()=>filter.evaluate(el=>{
+  const style=getComputedStyle(el);
+  return [style.color,style.backgroundColor];
+ });
+ const originalColors=await palette();
+ for(const pressed of [true,false]){
+  await filter.tap();
+  await settle(page);
+  assert.equal(await filter.getAttribute('aria-pressed'),String(pressed));
+  assert.equal(await page.locator('#quick-resource-list').getAttribute('data-show-exhausted'),String(pressed));
+  assert.deepEqual(await filter.boundingBox(),position,'resource filter moved');
+  if(forcedColors==='active'){
+   await checkTapFrame(page,filter);
+   assert.deepEqual(await palette(),pressed?[...originalColors].reverse():originalColors);
+  }
+ }
+ const heading=page.locator('#play-resource-toggle');
+ for(const expanded of [false,true]){
+  await heading.tap();
+  await settle(page);
+  assert.equal(await heading.getAttribute('aria-expanded'),String(expanded));
+  assert.equal(await filter.isVisible(),expanded);
+  if(forcedColors==='active')await checkTapFrame(page,heading);
+ }
+ const tools=page.locator('#quick-tools-toggle');
+ for(const open of [true,false]){
+  await tools.tap();
+  await settle(page);
+  assert.equal(await page.locator('#quick-note').isVisible(),open);
+  if(forcedColors==='active')await checkTapFrame(page,tools);
+ }
  await choose(page,circle,forcedColors);
  await resize({width:390,height:844});
  await picker.waitFor();
@@ -110,6 +154,9 @@ async function check(page,theme,forcedColors){
  await checkQuick(page,forcedColors);
  for(const [route,group] of [['spells','.book-scopes'],['library','.catalog-layout'],['inventory','.inventory-quick-filters']]){
   await nav.locator('[data-page='+route+']').tap();
+  if(route==='spells'&&forcedColors==='active'){
+   await checkSystemButton(page.locator('#magic-slot-balances button[data-resource=slot1]').first());
+  }
   if(route==='library')await choose(page,page.locator('[data-catalog-kind=spell]'),forcedColors);
   await checkGroup(page,group,forcedColors);
  }
