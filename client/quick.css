@@ -714,14 +714,18 @@ nav i[hidden]{display:none}
 /* A short catalogue form needs one scroll surface. Keep the close button
    out of the action column, including when a write changes to retry. */
 @media (max-height: 480px), (max-width: 560px) {
- #dialog[data-catalog-write]:not([data-dialog-viewport]) {
+ #dialog[open][data-catalog-write]:not([data-dialog-viewport]) {
   margin: 8px auto 0;
-  max-height: calc(100vh - 16px);
-  max-height: calc(100dvh - 16px);
+  --catalog-height: calc(100vh - 16px);
+  max-height: var(--catalog-height);
+ }
+ @supports (height: 100dvh) {
+  #dialog[open][data-catalog-write]:not([data-dialog-viewport]) {
+   --catalog-height: calc(100dvh - 16px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  }
  }
  #dialog[data-catalog-write]:not([data-dialog-viewport]) > #dialog-content {
-  max-height: calc(100vh - 18px);
-  max-height: calc(100dvh - 18px);
+  max-height: calc(var(--catalog-height) - 2px);
   padding: 12px calc(var(--touch) + 16px) 12px 12px;
   scroll-padding-block: 6px;
  }
@@ -748,6 +752,21 @@ nav i[hidden]{display:none}
  padding: 3px 6px;
  line-height: 1.15;
  scroll-margin-block: 6px;
+}
+.spellbook-context { display: contents; }
+@media (max-width: 600px) {
+ .spellbook-context {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+ }
+ .spellbook-context .skaz-art-card { width: 48px; height: 48px; margin: 0; }
+ .spellbook-context button { min-width: 0; max-width: 100%; }
+ .spellbook-context .personal-art-card-controls { flex-basis: 100%; min-width: 0; }
+ #spellbook-search-identity, .spellbook-context + p { margin-block: 8px; line-height: 1.35; }
+ #dialog-content:has(> #spellbook-search-identity) > h2 { margin-block: 8px; }
 }
 #spellbook-form .catalog-write-controls { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); }
 #spellbook-form [data-catalog-save] { justify-self: start; }
@@ -1033,13 +1052,13 @@ input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{b
 }
 #dialog[open]:is([aria-labelledby="hp-title"],:has([data-safe-entry])):not([data-dialog-viewport]) {
  inset-block:env(safe-area-inset-top, 0px) env(safe-area-inset-bottom, 0px);
- max-height:calc(100dvh - max(64px, env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px)));
+ max-height:var(--catalog-height, calc(100dvh - max(64px, env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px))));
 }
 @media (max-height:320px) and (orientation:landscape) {
  #dialog[open]:is([aria-labelledby="hp-title"],:has([data-safe-entry])):not([data-dialog-viewport]) {
   margin:auto;
   border-radius:var(--radius-l);
-  max-height:calc(100dvh - max(8px, env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px)));
+  max-height:var(--catalog-height, calc(100dvh - max(8px, env(safe-area-inset-top, 0px) + env(safe-area-inset-bottom, 0px))));
  }
 }
 #dialog[data-class-advancement]:not([data-dialog-viewport]) {

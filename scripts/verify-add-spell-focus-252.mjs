@@ -95,7 +95,30 @@ try{
     assert.equal(store.read().revision,initial);
    });
    await choice.tap();
+   if(narrow){
+    const geometry=await l('#spellbook-form').evaluate(form=>{
+     const root=form.closest('#dialog-content');
+     const art=root.querySelector('.skaz-art-card');
+     const hint=form.previousElementSibling;
+     const back=root.querySelector('#spellbook-search-back');
+     return [!!art,art&&art.getBoundingClientRect().bottom<=hint.getBoundingClientRect().top+1,
+      back.getBoundingClientRect().height>=44,root.scrollWidth<=root.clientWidth];
+    });
+    assert.deepEqual(geometry,[true,true,true,true],'thumbnail clear of guidance, reachable back action');
+   }
    const status=l('#spellbook-status'),save=l('#spellbook-save');
+   if(narrow){
+    await page.setViewportSize({width:320,height:568});await frame(page);
+    const checkEnd=()=>l('#dialog-content').evaluate(root=>{
+     const dialog=root.closest('dialog').getBoundingClientRect();
+     root.scrollTop=root.scrollHeight;
+     return root.getBoundingClientRect().bottom<=dialog.bottom&&
+      root.lastElementChild.getBoundingClientRect().bottom<=dialog.bottom;
+    });
+    assert.ok(await checkEnd(),'last line reachable in portrait');
+    await page.setViewportSize({width,height:212});await frame(page);
+    assert.ok(await checkEnd(),'last line reachable after rotation');
+   }
    await status.focus();await status.selectOption('known');await frame(page);
    assert.ok(await status.evaluate(hit),'spell status');
    await page.keyboard.press('Tab');await frame(page);
