@@ -353,7 +353,8 @@ details.campaign-record > summary {
   }
 }
 
-@media (max-height: 400px) {
+/* Keep the stacked narrow toolbar clear of the crest on keyboard return. */
+@media (min-width: 540px) and (max-height: 400px) {
   .campaign-screen { row-gap: 6px; }
   .campaign-sections { gap: 4px; }
   #campaign-people-actions button[data-campaign-action="create"],
