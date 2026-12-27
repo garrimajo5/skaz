@@ -162,6 +162,7 @@ try{
  await go('spells');await l('[data-personal-spell]').first().waitFor();
  await silence.waitFor();
  assert.equal(await silence.count(),1);
+ if(narrow){await page.setViewportSize({width,height:568});await frame(page);}
  await silence.tap();
  const status=l('#spellbook-status'),confirm=l('#spellbook-save');
  await status.waitFor();await status.focus();await frame(page);
@@ -173,6 +174,17 @@ try{
   assert.equal(store.read().revision,initial+1);
  };
  await choose('remove');await choose(previous);await choose('remove');
+ if(narrow){
+  const limit=route=>route.request().method()==='POST'
+   ?route.fulfill({status:429,json:{error:'Лимит'}}):route.continue();
+  await page.route('**/*',limit);
+  await confirm.tap();
+  await l('#spellbook-save[data-catalog-save=retry]').waitFor();await frame(page);
+  await page.unroute('**/*',limit);
+  assert.equal(await page.getByRole('button',{name:'Лимит Повторить',exact:true}).count(),1);
+  assert.deepEqual(await confirm.boundingBox(),position);
+  assert.equal(store.read().revision,initial+1);
+ }
  await confirm.tap();await l('dialog[open]').waitFor({state:'hidden'});await ready(page);
  await page.reload();await ready(page);await go('spells');await l('[data-personal-spell]').first().waitFor();
  assert.equal(await silence.count(),0);assert.equal(store.read().revision,initial+2);
