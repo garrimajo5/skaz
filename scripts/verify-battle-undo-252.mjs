@@ -107,6 +107,24 @@ async function checkCutoutUndo(page,read,ready){
 }
 
 async function checkCampaignReturn(page,read,ready){
+ const session=await page.context().newCDPSession(page);
+ const campaign=page.locator('.bottomnav [data-page=campaign][aria-current=page]');
+ async function checkDock(left,right){
+  try{
+   await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right,top:0,bottom:0}});
+  }catch(error){
+   if(!/Emulation\.setSafeAreaInsetsOverride.*(?:wasn't found|Method not found)/i.test(error.message))throw error;
+   console.log('SKIP campaign cutouts only: missing Emulation.setSafeAreaInsetsOverride');
+   return;
+  }
+  const bounds=await campaign.evaluate(async button=>{
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   const nav=button.closest('nav'),r=button.getBoundingClientRect();
+   const start=nav.getBoundingClientRect().left+nav.clientLeft;
+   return {start,end:start+nav.clientWidth,left:r.left,right:r.right};
+  });
+  assert.ok(bounds.left>=bounds.start-1&&bounds.right<=bounds.end+1,JSON.stringify(bounds));
+ }
  const before=await read();
  const tap=async selector=>page.locator(selector).tap();
  await tap('#play-battle-toggle');
@@ -115,6 +133,10 @@ async function checkCampaignReturn(page,read,ready){
   await tap('[data-play-cast$=":magic-missile"]');
   await ready();
   await tap('.bottomnav [data-page=campaign]');
+  await checkDock(0,0);
+  await checkDock(44,0);
+  await checkDock(0,44);
+  await checkDock(0,0);
   if(people){
    await tap('.campaign-sections [data-target=people]');
    await page.locator('#campaign-query').waitFor();

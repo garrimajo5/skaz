@@ -4263,12 +4263,7 @@ if(typeof ResizeObserver!=='undefined'){
   revealQuickControl(focus.target);
   revealResourceGroup(focus.target);
  };
- const measure = () => {
-  if(sidebarNav&&(sidebarNav.clientHeight!==sidebarHeight||sidebarNav.scrollHeight!==sidebarContent)){
-   sidebarHeight=sidebarNav.clientHeight;
-   sidebarContent=sidebarNav.scrollHeight;
-   revealSidebarControl(sidebarNav,navigationTarget(sidebarNav));
-  }
+ const measureDock = () => {
   // Measure full captions once per layout, never on a manual scroll or a page switch.
   if(nav?.clientWidth){
    const layout=[nav.clientWidth,campaignEntry?.hidden,getComputedStyle(nav.firstElementChild).fontSize].join('/');
@@ -4283,6 +4278,14 @@ if(typeof ResizeObserver!=='undefined'){
    navScrollWidth = nav.scrollWidth;
    SkazUI.revealInlineControl(nav,navigationTarget(nav));
   }
+ };
+ const measure = () => {
+  if(sidebarNav&&(sidebarNav.clientHeight!==sidebarHeight||sidebarNav.scrollHeight!==sidebarContent)){
+   sidebarHeight=sidebarNav.clientHeight;
+   sidebarContent=sidebarNav.scrollHeight;
+   revealSidebarControl(sidebarNav,navigationTarget(sidebarNav));
+  }
+  measureDock();
   const navHeight = nav && getComputedStyle(nav).display !== 'none' ? nav.getBoundingClientRect().height : 0;
   const bottomBarHeight = bar && getComputedStyle(bar).position === 'fixed' ? bar.getBoundingClientRect().height : 0;
   const titleHeight = heading && getComputedStyle(heading).position === 'sticky' ? heading.getBoundingClientRect().height : 0;
@@ -4299,6 +4302,7 @@ if(typeof ResizeObserver!=='undefined'){
  // Safe-area borders on the dock and padding on the heading can change
  // without resizing either border box or the visual viewport.
  const contentObserver = new ResizeObserver(entries=>{
+  if(entries.some(entry=>entry.target===nav))measureDock();
   if(page!=='campaign')scheduleWorkspaceNotice();
   else if(entries.some(entry=>entry.target===nav||entry.target===heading))SkazCampaign.scheduleNotice();
  });
