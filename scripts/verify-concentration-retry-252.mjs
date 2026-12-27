@@ -30,6 +30,35 @@ async function check(browser,width,height,theme,mode){
    assert.equal(reply.status(),200);
    await ready();
   };
+  if(mode==='secondHit'){
+   await p.locator('#play-battle-toggle').tap();
+   await write(cast('detect-magic'));
+   const hp=p.locator('#workspace-health');
+   for(const amount of ['3','4']){
+    await p.evaluate(()=>window.scrollTo(0,0));await frame(p);
+    assert.ok(await hp.evaluate(el=>{
+     const r=el.getBoundingClientRect();
+     return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    }),'HP covered before '+amount+' damage at '+width);
+    await hp.tap();
+    const field=p.locator('#hp-value');
+    await field.fill(amount);
+    await write(field);
+    await frame(p);
+    const question=p.locator('.concentration-question');
+    await question.waitFor();
+    assert.ok(await question.evaluate(el=>{
+     const r=el.getBoundingClientRect(), undo=document.querySelector('#toast.show #undo');
+     return (!undo||r.bottom<=undo.getBoundingClientRect().top)&&
+      [...el.querySelectorAll('button')].every(b=>{
+       const box=b.getBoundingClientRect();
+       return box.width>=44&&box.height>=44&&b.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));
+      });
+    }),'concentration choices blocked at '+width);
+   }
+   assert.deepEqual((await read()).state.concentrationChecks.map(check=>check.damage),[3,4]);
+   return;
+  }
   if(mode==='pendingChecks'){
    await p.locator('#play-battle-toggle').tap();
    await write(cast('detect-magic'));
@@ -332,7 +361,12 @@ async function check(browser,width,height,theme,mode){
  }finally{await p?.close();if(fixture.server.listening)await fixture.stop()}
 }
 const browser=await chromium.launch({channel:'msedge',args:option?['--blink-settings=minimumFontSize=24']:[]});
-try{
+async function suite(){
+ for(const [w,h,theme] of [[568,320,'polar'],[640,360,'coal'],[740,320,'atlas'],[667,375,'polar'],[812,375,'coal']]){
+  await check(browser,w,h,theme,'secondHit');
+  console.log(w,h,theme,'second hit OK');
+ }
+ if(process.env.SKAZ_QA_SECOND_HIT==='1')return;
  for(const [w,h,theme] of [[390,844,'polar'],[820,1180,'atlas'],[1180,820,'coal'],[1512,982,'polar']]){
   await check(browser,w,h,theme,'pendingChecks');
   console.log(w,h,theme,'two pending checks and undo OK');
@@ -351,4 +385,5 @@ try{
    console.log(w,h,theme,'OK');
   }
  }
-}finally{await browser.close()}
+}
+try{await suite()}finally{await browser.close()}
