@@ -275,6 +275,8 @@ body[data-theme="polar"] .play-effects {
      Use the system palette for navigation, combat rounds, wallet and filters. */
   #magic-slot-balances .resource-dots button:enabled,
   #play-next-round:enabled,
+  #quick-tools-toggle { -webkit-tap-highlight-color: transparent; }
+  #quick-tools-toggle, #play-resource-toggle:enabled, #quick-filter-exhausted:enabled,
   :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled,
   :is(#wallet-operations, .catalog-kinds, .catalog-layout, .book-scopes,
       .inventory-quick-filters, .play-spell-scopes, .play-cast-levels) button:enabled[aria-pressed] {
@@ -283,6 +285,7 @@ body[data-theme="polar"] .play-effects {
     background: Canvas !important;
     border-color: CanvasText;
   }
+  #quick-filter-exhausted:enabled[aria-pressed="true"],
   :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled[aria-current="page"],
   :is(#wallet-operations, .catalog-kinds, .catalog-layout, .book-scopes,
       .inventory-quick-filters, .play-spell-scopes, .play-cast-levels) button:enabled[aria-pressed="true"] {
@@ -291,6 +294,7 @@ body[data-theme="polar"] .play-effects {
   }
   #magic-slot-balances .resource-dots button:enabled:focus-visible,
   #play-next-round:enabled:focus-visible,
+  :is(#quick-tools-toggle, #play-resource-toggle:enabled, #quick-filter-exhausted:enabled):focus-visible,
   :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled:focus-visible,
   :is(#wallet-operations, .catalog-kinds, .catalog-layout, .book-scopes,
       .inventory-quick-filters, .play-spell-scopes, .play-cast-levels) button:enabled[aria-pressed]:focus-visible {
@@ -308,6 +312,7 @@ body[data-theme="polar"] .play-effects {
   }
   #magic-slot-balances .resource-dots button:enabled .tracker-pending,
   #play-next-round:enabled :is(span, small),
+  :is(#quick-tools-toggle, #play-resource-toggle:enabled, #quick-filter-exhausted:enabled) span,
   :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled :is(span, [data-ui-icon], #pending-count),
   :is(#wallet-operations, .catalog-kinds, .catalog-layout, .book-scopes,
       .inventory-quick-filters, .play-spell-scopes, .play-cast-levels) button:enabled[aria-pressed] :is(span, strong, small) {

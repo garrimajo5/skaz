@@ -56,6 +56,10 @@ async function choose(page,button,forcedColors){
    [...el.children].every(child=>getComputedStyle(child).color===style.color);
  });
  assert.ok(selected,'selection follows system colors');
+ await checkTapFrame(page,button);
+}
+
+async function checkTapFrame(page,button){
  const first=await button.screenshot();
  await page.waitForTimeout(550); // the native touch highlight fades during this interval
  assert.ok(first.equals(await button.screenshot()),'selection changed after tap');
@@ -88,6 +92,40 @@ async function checkQuick(page,forcedColors){
  const picker=page.locator('[data-play-cast-select="'+id+'"]');
  const resize=async size=>{await page.setViewportSize(size);await settle(page);};
  await resize({width:1512,height:982});
+ const filter=page.locator('#quick-filter-exhausted');
+ await filter.scrollIntoViewIfNeeded();
+ const position=await filter.boundingBox();
+ const palette=()=>filter.evaluate(el=>{
+  const style=getComputedStyle(el);
+  return [style.color,style.backgroundColor];
+ });
+ const originalColors=await palette();
+ for(const pressed of [true,false]){
+  await filter.tap();
+  await settle(page);
+  assert.equal(await filter.getAttribute('aria-pressed'),String(pressed));
+  assert.equal(await page.locator('#quick-resource-list').getAttribute('data-show-exhausted'),String(pressed));
+  assert.deepEqual(await filter.boundingBox(),position,'resource filter moved');
+  if(forcedColors==='active'){
+   await checkTapFrame(page,filter);
+   assert.deepEqual(await palette(),pressed?[...originalColors].reverse():originalColors);
+  }
+ }
+ const heading=page.locator('#play-resource-toggle');
+ for(const expanded of [false,true]){
+  await heading.tap();
+  await settle(page);
+  assert.equal(await heading.getAttribute('aria-expanded'),String(expanded));
+  assert.equal(await filter.isVisible(),expanded);
+  if(forcedColors==='active')await checkTapFrame(page,heading);
+ }
+ const tools=page.locator('#quick-tools-toggle');
+ for(const open of [true,false]){
+  await tools.tap();
+  await settle(page);
+  assert.equal(await page.locator('#quick-note').isVisible(),open);
+  if(forcedColors==='active')await checkTapFrame(page,tools);
+ }
  await choose(page,circle,forcedColors);
  await resize({width:390,height:844});
  await picker.waitFor();
