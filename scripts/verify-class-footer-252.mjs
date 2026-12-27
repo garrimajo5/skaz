@@ -553,7 +553,9 @@ try{
     await page.mouse.up();
     await frame();
     const edge=page.locator(end?'#hero-jump-backstory':'#hero-jump-stats');
-    assert.ok(await edge.evaluate(hit),'Scrollbar must expose the end shortcut');
+    // Native scrollbar movement can reach the renderer after the mouse-up frame.
+    await page.waitForFunction(hit,await edge.elementHandle(),{timeout:1500});
+    assert.ok(await edge.evaluate(hit),'Scrollbar must expose the end shortcut at '+width+' end='+end);
     assert.equal(await page.evaluate(()=>scrollY),top,'Dragging the scrollbar moved the sheet');
     assert.ok(await level.evaluate(hit),'Level control remains reachable');
    }
@@ -840,6 +842,39 @@ try{
   assert.ok(await level.evaluate(el=>document.activeElement===el),profile+' return');
   assert.equal(await page.evaluate(()=>scrollY),before,profile+' position');
   console.log(profile,theme,'OK');
+ }
+ // A failed plan read must not leave the retry toast over the class or its warning.
+ for(const [width,height] of [[568,320],[320,568],[820,1180]]){
+  await page.setViewportSize({width,height});await frame();
+  await level.press('Enter');await nav.waitFor();await frame();
+  const option=host.locator('input[value="enter:paladin"]');
+  const card=option.locator('..').locator('.advancement-class-card');
+  await card.tap();await frame();
+  await nav.getByRole('button',{name:'Условия'}).tap();await frame();
+  const attempts=[];
+  const pattern=/multiclass-plan\?/;
+  await page.route(pattern,async route=>{
+   attempts.push(route.request().url());
+   if(attempts.length===1){await route.fetch();await route.abort('failed');}
+   else await route.continue();
+  });
+  const forward=nav.getByRole('button',{name:/Далее/});
+  await forward.press('Enter');
+  const retryMessage=page.getByText(/Нажми «Далее», чтобы повторить/).first();
+  await retryMessage.waitFor();await frame();
+  assert.ok(await forward.evaluate(hit));
+  assert.ok(await forward.evaluate(el=>el===document.activeElement));
+  await nav.getByRole('button',{name:'К классу'}).tap();await frame();
+  assert.ok(await retryMessage.isHidden());
+  assert.ok(await option.evaluate(el=>el===document.activeElement&&el.checked));
+  assert.ok(await card.locator('strong').evaluate(hit));
+  await forward.press('Enter');
+  await host.getByRole('heading',{name:'Хиты и умения',exact:true}).waitFor();
+  assert.equal(attempts.length,2);
+  assert.equal(attempts[0],attempts[1]);
+  await page.unroute(pattern);
+  await page.keyboard.press('Escape');await host.waitFor({state:'hidden'});await frame();
+  assert.equal(view.read().revision,revision);
  }
  // Rotate inside the wizard, then return to a still-unsaved sheet.
  for(const theme of ['polar','atlas','coal'])for(const [width,height] of [[820,1180],[1180,820],[390,844],[844,390]]){

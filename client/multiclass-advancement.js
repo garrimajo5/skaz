@@ -571,8 +571,13 @@ const SkazMulticlassAdvancement=(()=>{
      jump.title='';
     }
    }
+   grid.addEventListener('focusin',()=>{
+    dismissPlanError();
+    if(reading)showRequirements();
+   });
    jump.onclick=()=>{
     if(busy||!alive()||!notice.textContent)return;
+    dismissPlanError();
     reading=!reading;
     if(reading)labelJump('К классу','↑');
     else labelJump('Условия','?');
