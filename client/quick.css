@@ -50,8 +50,13 @@ body[data-theme="atlas"]{--muted:#52665b;--warn:#805916}
 #dialog > #toast:is([data-position="top"],[data-position="dialog-bottom"]) {
  align-items:flex-start;
  max-block-size:min(10rem,40vh,var(--dialog-notice-space,100vh));
- max-block-size:min(10rem,40dvh,var(--dialog-notice-space,100dvh));
  overflow:auto;
+}
+/* With var(), an unsupported dvh unit can invalidate the earlier vh fallback at computed-value time. */
+@supports (height: 1dvh) {
+ #dialog > #toast:is([data-position="top"],[data-position="dialog-bottom"]) {
+  max-block-size:min(10rem,40dvh,var(--dialog-notice-space,100dvh));
+ }
 }
 #dialog > #toast[data-position="top"] { inset:12px 80px auto 12px; }
 #dialog > #toast:is([data-position="top"],[data-position="dialog-bottom"]) > span { max-block-size:none; }

@@ -844,7 +844,7 @@ try{
   console.log(profile,theme,'OK');
  }
  // A failed plan read must not leave the retry toast over the class or its warning.
- for(const [width,height] of [[568,320],[320,568],[820,1180]]){
+ for(const [width,height] of [[320,212],[568,320],[320,568],[820,1180]]){
   await page.setViewportSize({width,height});await frame();
   await level.press('Enter');await nav.waitFor();await frame();
   const option=host.locator('input[value="enter:paladin"]');
@@ -862,6 +862,10 @@ try{
   await forward.press('Enter');
   const retryMessage=page.getByText(/Нажми «Далее», чтобы повторить/).first();
   await retryMessage.waitFor();await frame();
+  const toast=page.locator('#dialog > #toast');
+  const box=await toast.boundingBox();
+  assert.ok(box.y+box.height<=(await nav.boundingBox()).y,'The retry notice covers the class controls');
+  assert.ok(await nav.getByRole('button',{name:'К классу'}).evaluate(hit));
   assert.ok(await forward.evaluate(hit));
   assert.ok(await forward.evaluate(el=>el===document.activeElement));
   await nav.getByRole('button',{name:'К классу'}).tap();await frame();
