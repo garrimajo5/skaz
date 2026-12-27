@@ -277,7 +277,7 @@ body[data-theme="polar"] .play-effects {
   #magic-slot-balances .resource-dots button:enabled,
   #play-next-round:enabled,
   #quick-tools-toggle, #play-resource-toggle:enabled, #quick-filter-exhausted:enabled,
-  :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled,
+  :is(.sidebar nav, .bottomnav, .campaign-sections, .hero-toolbar .profile-sections) button:enabled,
   :is(#wallet-operations, .catalog-kinds, .catalog-layout, .book-scopes,
       .inventory-quick-filters, .play-spell-scopes, .play-cast-levels) button:enabled[aria-pressed] {
     forced-color-adjust: none;
@@ -295,7 +295,7 @@ body[data-theme="polar"] .play-effects {
   #magic-slot-balances .resource-dots button:enabled:focus-visible,
   #play-next-round:enabled:focus-visible,
   :is(#quick-tools-toggle, #play-resource-toggle:enabled, #quick-filter-exhausted:enabled):focus-visible,
-  :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled:focus-visible,
+  :is(.sidebar nav, .bottomnav, .campaign-sections, .hero-toolbar .profile-sections) button:enabled:focus-visible,
   :is(#wallet-operations, .catalog-kinds, .catalog-layout, .book-scopes,
       .inventory-quick-filters, .play-spell-scopes, .play-cast-levels) button:enabled[aria-pressed]:focus-visible {
     outline: 2px solid currentColor;
