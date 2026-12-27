@@ -14,13 +14,15 @@ const read=async()=>await (await fetch(origin+'/api/workspace')).json();
 
 async function verifySave(page,theme,size,checkTitle){
  const initial=await read();
- const shield=page.locator('[data-personal-spell="srd51:2014:spell:shield"]');
+ const spell=id=>page.locator('[data-personal-spell="srd51:2014:spell:'+id+'"]');
+ const shield=spell('shield');
+ const fly=spell('fly');
  const all=page.locator('[data-book-scope="all"]');
  const status=page.locator('#spellbook-status');
  const save=page.locator('#spellbook-save');
  let writes=0;
- const mark=async(next,width,height,filtered=false)=>{
-  await shield.press('Enter');
+ const mark=async(card,next,width,height,expected=card)=>{
+  await card.press('Enter');
   await status.waitFor();
   assert.equal(await status.inputValue(),next==='known'?'prepared':'known');
   await page.setViewportSize({width,height});
@@ -29,27 +31,37 @@ async function verifySave(page,theme,size,checkTitle){
   else await save.press('Enter');
   await page.locator('#dialog[open]').waitFor({state:'hidden'});
   await settle(page);
-  if(filtered){
-   assert.equal(await shield.count(),0);
-   await checkTitle(page.locator('[data-personal-spell]:focus'),theme+' filtered');
-  }else await checkTitle(shield,theme+' '+next);
+  if(expected!==card)assert.equal(await card.count(),0);
+  await checkTitle(expected,theme+' '+next);
   const current=await read();
   writes++;
   assert.equal(current.revision,initial.revision+writes);
   assert.deepEqual(current.context,initial.context);
   assert.deepEqual(current.state.slots,initial.state.slots);
  };
- await mark('known',390,844,true);
+ const cards=page.locator('#personal-spell-results [data-personal-spell]');
+ const firstPage=await cards.evaluateAll(nodes=>nodes.map(n=>n.dataset.personalSpell));
+ const at=id=>page.locator('[data-personal-spell="'+id+'"]');
+ const index=firstPage.indexOf(await shield.getAttribute('data-personal-spell'));
+ assert.ok(index>0&&index<firstPage.length-1);
+ await page.locator('#personal-spell-next').tap();
+ assert.equal(await cards.count(),1);
+ await mark(fly,'known',820,1180,at(firstPage.at(-1)));
  await all.tap();
- await mark('prepared',844,390);
- await mark('known',320,568);
- await mark('prepared',1180,820);
+ await page.locator('#personal-spell-next').tap();
+ await mark(fly,'prepared',1180,820);
+ await page.locator('[data-book-scope="prepared"]').tap();
+ await mark(shield,'known',390,844,at(firstPage[index+1]));
+ await all.tap();
+ await mark(shield,'prepared',844,390);
+ await mark(shield,'known',320,568);
+ await mark(shield,'prepared',1180,820);
  await page.reload();
  await shield.press('Enter');
  await status.waitFor();
  assert.equal(await status.inputValue(),'prepared');
  assert.equal((await read()).revision,initial.revision+writes);
- console.log(theme,size,'filtered return, full list, four saves and reload OK');
+ console.log(theme,size,'filtered return, full list, six saves and reload OK');
 }
 
 async function verify(browser,theme,size){
@@ -139,6 +151,6 @@ try{
   finally{await browser.close();}
  }
  const after=await read();
- assert.equal(after.revision,before.revision+(mode==='--save'?36:0));
+ assert.equal(after.revision,before.revision+(mode==='--save'?54:0));
  assert.deepEqual(after.context,before.context);
 }finally{if(fixture.server.listening)await fixture.stop();}
