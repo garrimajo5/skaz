@@ -566,7 +566,8 @@ nav i[hidden]{display:none}
 
 [data-catalog-save] { display: inline-grid; place-items: center; }
 [data-catalog-save] > span { grid-area: 1 / 1; visibility: hidden; }
-[data-catalog-save]:not([data-catalog-save="busy"]):not([data-catalog-save="retry"]) > .catalog-save-edit,
+[data-catalog-save]:not([data-catalog-save="busy"], [data-catalog-save="retry"], [data-removing]) > .catalog-save-edit,
+[data-catalog-save][data-removing]:not([data-catalog-save="busy"], [data-catalog-save="retry"]) > .catalog-save-remove,
 [data-catalog-save="busy"] > .catalog-save-busy,
 [data-catalog-save="retry"] > .catalog-save-retry { visibility: visible; }
 [data-catalog-save][aria-disabled="true"] { cursor: default; }

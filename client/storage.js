@@ -1980,8 +1980,8 @@ const SkazStorage = (() => {
       }catch(error){toast(error.message,undefined,{error:true,persistent:true});}
     };
   }
-  function catalogSaveButton(id,label){
-    return `<button type="submit" class="primary" id="${id}" data-catalog-save="edit"><span class="catalog-save-edit">${esc(label)}</span><span class="catalog-save-busy">Сохраняем…</span><span class="catalog-save-retry"><small id="${id}-reason">Нет ответа</small>Повторить</span></button>`;
+  function catalogSaveButton(id,label,removeLabel){
+    return `<button type="submit" class="primary" id="${id}" data-catalog-save="edit"><span class="catalog-save-edit">${esc(label)}</span>${removeLabel?`<span class="catalog-save-remove">${esc(removeLabel)}</span>`:''}<span class="catalog-save-busy">Сохраняем…</span><span class="catalog-save-retry"><small id="${id}-reason">Нет ответа</small>Повторить</span></button>`;
   }
   function catalogSaveFeedback(id){return `<p id="${id}-feedback" class="catalog-save-feedback" role="status"></p>`;}
   function bindCatalogSave({formId,fieldId,saveId,back,operation,catalogId,readData,staleMessage,retryMessage,savedMessage,afterSave,returnAfterSave}){
@@ -2142,13 +2142,18 @@ const SkazStorage = (() => {
     const backId=returnToCard?'spellbook-reader-back':'spellbook-search-back';
     const backLabel=returnToCard?'К карточке заклинания':'К поиску';
     const alwaysNote='<p>Постоянно подготовлено умением класса. Не входит в обычный предел подготовки; снять подготовку или удалить нельзя. Применение учитывай по правилам своего умения.</p>';
+    const removable=selected&&!classGrantedIds.has(entry.id);
     const editForm=editable?`<p>Отметка не меняет ячейки и эффекты.${classGrantedIds.has(entry.id)?" Заклинание связано с историей класса; удалить его нельзя.":selected?" Удаление убирает запись только из списка персонажа.":""}</p>
-      <form id="spellbook-form" data-fit-dialog-viewport data-safe-entry><label for="spellbook-status">Отметка</label><div class="catalog-write-controls"><select id="spellbook-status">${spellLearning==='known'?'<option value="known" selected>Известно</option>':`<option value="known" ${selected==='known'?'selected':''}>Изучено</option><option value="prepared" ${selected==='prepared'?'selected':''}>Подготовлено</option>`}${selected&&!classGrantedIds.has(entry.id)?'<option value="remove">Убрать из моего списка</option>':''}</select>${catalogSaveButton('spellbook-save',selected?'Сохранить отметку':'Добавить в книгу')}</div>${catalogSaveFeedback('spellbook-save')}</form>`:'';
+      <form id="spellbook-form" data-fit-dialog-viewport data-safe-entry><label for="spellbook-status">Отметка</label><div class="catalog-write-controls"><select id="spellbook-status">${spellLearning==='known'?'<option value="known" selected>Известно</option>':`<option value="known" ${selected==='known'?'selected':''}>Изучено</option><option value="prepared" ${selected==='prepared'?'selected':''}>Подготовлено</option>`}${removable?'<option value="remove">Убрать</option>':''}</select>${catalogSaveButton('spellbook-save',selected?'Сохранить отметку':'Добавить в книгу',removable?'Убрать из книги':null)}</div>${catalogSaveFeedback('spellbook-save')}</form>`:'';
     modal(`${editable?`<div class="overline">${esc(state.profile.name)}</div>`:''}<h2 data-close-on-route-change tabindex="-1" autofocus>${esc(entry.name.ru)}</h2>${returnToSearch?`<p class="small" id="spellbook-search-identity">${SkazUI.spellIdentityMarkup(entry)}</p>`:''}<div class="spellbook-context">${goBack?`<button type="button" class="text-button" id="${backId}">${backLabel}</button>`:''}${typeof SkazArt==='undefined'?'':SkazArt.markup(entry,'card')}</div>${alwaysPrepared?alwaysNote:editForm}<p class="session-text">${esc(entry.text||(alwaysPrepared?'':'Сохранена только справочная ссылка; текста нет.'))}</p><p>${esc(entry.source.title)} · ${esc(entry.source.version)}</p><p>${esc(entry.source.terms)}</p>${sourceLink}${entry.source.attribution?`<p>${esc(entry.source.attribution)}</p><p>${esc(entry.source.changes)}</p>`:''}`,{onCancel:goBack,revealFocusOnResize:editable});
     const back=goBack?$('#'+backId):null;
     if(back)back.onclick=()=>{if(!goBack())closeModal();};
     if(typeof SkazPersonalArtCards!=='undefined')SkazPersonalArtCards.mount($('#dialog-content'),entry);
     if(!editable)return;
+    if(removable){
+      const status=$('#spellbook-status'),save=$('#spellbook-save');
+      status.onchange=()=>save.toggleAttribute('data-removing',status.value==='remove');
+    }
     bindCatalogSave({
       formId:'spellbook-form',fieldId:'spellbook-status',saveId:'spellbook-save',back,
       operation:'spell-set',catalogId:entry.id,readData:status=>({status}),
