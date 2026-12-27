@@ -199,10 +199,13 @@ const SkazSpellbook = (() => {
     }
     refresh(data);
   }
-  function focusResults(catalogId) {
+  const resultCards=region=>Array.from(region?.querySelectorAll?.('[data-personal-spell]')||[]);
+  function focusResults(catalogId,position=offset) {
     const region=document.getElementById('personal-spell-results');
-    const cards=[...region?.querySelectorAll?.('[data-personal-spell]')||[]];
-    const target=cards.find(button=>button.dataset.personalSpell===catalogId)||cards[0];
+    const cards=resultCards(region);
+    // The filter may drop this spell and even its whole page after saving.
+    const index=Math.max(0,Math.min(position-offset,cards.length-1));
+    const target=cards.find(button=>button.dataset.personalSpell===catalogId)||cards[index];
     if(target){
       target.focus({preventScroll:true});
       revealCatalogTitle(target);
@@ -294,10 +297,12 @@ const SkazSpellbook = (() => {
         return;
       }
       const openedContext = SkazStorage.contextKey();
+      const cards=resultCards(document.getElementById('personal-spell-results'));
+      const position=offset+Math.max(0,cards.findIndex(card=>card.dataset.personalSpell===item.catalogId));
       SkazStorage.editSpell(item.entry, item.status, () => {
         const results = document.getElementById('personal-spell-results');
         if(page!=='spells'||openedContext!==SkazStorage.contextKey()||!results)return;
-        focusResults(item.catalogId);
+        focusResults(item.catalogId,position);
       });
     }
   });

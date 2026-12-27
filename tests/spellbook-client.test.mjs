@@ -28,6 +28,42 @@ function harness(preparedDefault=false,canEdit=true,revealReadingFocus=()=>{},re
 }
 const settle=()=>new Promise(r=>setImmediate(r));
 const item=(i=0)=>({catalogId:'spell:'+i,status:i%2?'prepared':'known',entry:{id:'spell:'+i,kind:'spell',name:{ru:'Заклинание '+i,en:'Magic '+i},spell:{level:i%3,castingTime:'<action>',range:{type:'feet',feet:60},duration:'1 минута',concentration:false,ritual:true}}});
+test('mark changes keep the spell or its visible position, including the end of a page',async()=>{
+ for(const [ids,expected] of [[[2,3,1],1],[[0,2,3],2],[[0],0]]){
+  const shown=[];
+  const h=harness(true,true,()=>{},card=>shown.push(card.dataset.personalSpell));
+  h.view();h.tasks.shift()();h.requests[0].resolve({entries:[item(0),item(1),item(2),item(3)]});await settle();
+  h.search('','all');
+  const buttons=values=>values.map(i=>({dataset:{personalSpell:'spell:'+i},focus:()=>h.focusControl('card-'+i)}));
+  let cards=buttons([0,1,2,3]);
+  h.region.querySelectorAll=()=>cards;
+  h.click('',{personalSpell:'spell:1'});
+  cards=buttons(ids);
+  h.edits[0][2]();
+  assert.equal(h.activeControl(),'card-'+expected);
+  assert.deepEqual(shown,['spell:'+expected]);
+ }
+});
+
+test('removing the only result on page two returns to the last spell of page one',async()=>{
+ const h=harness(true);
+ const entries=Array.from({length:13},(_,i)=>({...item(i),status:'prepared'}));
+ h.view();h.tasks.shift()();h.requests[0].resolve({entries});await settle();
+ h.click('personal-spell-next');
+ const visible=()=>Array.from(h.region.innerHTML.matchAll(/data-personal-spell="([^"]+)"/g),m=>({
+  dataset:{personalSpell:m[1]},focus:()=>h.focusControl(m[1])
+ }));
+ const [only]=visible();
+ assert.equal(visible().length,1);
+ h.region.querySelectorAll=visible;
+ h.click('',only.dataset);
+ h.setKey('hero:1');h.view();h.tasks.shift()();
+ h.requests[1].resolve({entries:entries.filter(e=>e.catalogId!==only.dataset.personalSpell)});await settle();
+ assert.equal(visible().length,12);
+ h.edits[0][2]();
+ assert.equal(h.activeControl(),visible().at(-1).dataset.personalSpell);
+});
+
 test('saving the last filtered spell focuses its empty heading only in the original game',async()=>{
  const revealed=[];
  const h=harness(true,true,el=>revealed.push(el));
