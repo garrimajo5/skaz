@@ -285,9 +285,14 @@ body[data-theme="polar"] .play-effects {
     outline: 2px solid currentColor;
     outline-offset: -3px;
   }
-  /* Keep the inset focus ring clear of the first and last letters. */
-  .bottomnav button:enabled {
-    padding-inline: clamp(3px, 0.6ch - 2.6px, 8px);
+  /* Keep the same touch targets and label widths as in normal colors.
+     A thick inset frame would overlap the first and last letters. */
+  nav.bottomnav button:enabled:focus-visible {
+    outline-width: 1px;
+    outline-offset: -1px;
+  }
+  nav.bottomnav button:enabled:focus-visible > [data-ui-icon] {
+    outline: 2px solid currentColor;
   }
   :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled :is(span, [data-ui-icon], #pending-count) {
     color: inherit !important;
