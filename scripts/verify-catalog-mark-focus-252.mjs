@@ -71,11 +71,11 @@ async function checkOtherCards(page){
   const accessible=await opener.evaluate(el=>{
    const dock=document.querySelector('.bottomnav')?.getBoundingClientRect();
    const limit=dock?.height?dock.top:innerHeight;
-   const box=el.getBoundingClientRect();
-   const anchor=box.height>limit-12?el.querySelector('strong'):el;
+   const anchor=el.querySelector('strong')??el;
    const r=anchor.getBoundingClientRect();
-   const x=r.left+r.width/2,y=r.top+r.height/2;
-   return document.activeElement===el&&y>=0&&y<limit&&el.contains(document.elementFromPoint(x,y));
+   const x=r.left+r.width/2;
+   return document.activeElement===el&&r.top>=-1&&r.bottom<=limit+1&&
+    [r.top+2,r.top+r.height/2,r.bottom-2].every(y=>el.contains(document.elementFromPoint(x,y)));
   });
   assert.ok(accessible,'Return to '+name+' from '+kind+' '+page.viewportSize().width);
  }
