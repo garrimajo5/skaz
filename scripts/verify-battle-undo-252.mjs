@@ -19,7 +19,8 @@ async function undoPoint(page){
   const r=button.getBoundingClientRect(),y=r.top+r.height/2;
   const reachable=[r.left+1,r.right-1].every(x=>button.contains(document.elementFromPoint(x,y)));
   return {x:r.right-1,y,reachable,width:r.width,height:r.height,
-   left:notice.left-root.left,right:root.right-notice.right};
+   left:notice.left-root.left,right:root.right-notice.right,
+   screenLeft:notice.left,screenRight:innerWidth-notice.right,top:notice.top};
  });
  assert.ok(hit.reachable&&hit.width>=44&&hit.height>=44&&hit.left>=-1&&hit.right>=-1,JSON.stringify(hit));
  return hit;
@@ -67,7 +68,35 @@ async function checkPhoneUndo(page,read,ready,width,height){
  assert.deepEqual(end.context,before.context);
 }
 
-async function run(browser,width,height,theme){
+async function checkCutoutUndo(page,read,ready){
+ const session=await page.context().newCDPSession(page);
+ const before=await read();
+ await page.locator('#play-battle-toggle').tap();
+ for(const [width,left,right,top] of [[521,44,0,0],[568,0,44,0],[600,44,0,32]]){
+  await page.setViewportSize({width,height:320});
+  try{
+   await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right,top,bottom:0}});
+  }catch(error){
+   if(!/Emulation\.setSafeAreaInsetsOverride.*(?:wasn't found|Method not found)/i.test(error.message))throw error;
+   console.log('SKIP cutouts only: missing Emulation.setSafeAreaInsetsOverride');
+   return;
+  }
+  await page.locator('[data-play-cast$=":magic-missile"]').tap();
+  await ready();
+  assert.equal((await read()).state.slots[1],before.state.slots[1]-1);
+  const point=await undoPoint(page);
+  assert.ok(point.screenLeft>=left-1&&point.screenRight>=right-1&&point.top>=top-1,
+   JSON.stringify({width,left,right,top,point}));
+  await page.touchscreen.tap(point.x,point.y);
+  await page.locator('#toast.show #undo').waitFor({state:'hidden'});
+  await ready();
+  assert.deepEqual((await read()).state.slots,before.state.slots);
+ }
+ assert.equal((await read()).revision,before.revision+6);
+ console.log('Landscape cutouts, both edges and single undo OK');
+}
+
+async function run(browser,width,height,theme,check=checkPhoneUndo){
  const fixture=createQuickAccessFixture({campaignPeople:true});
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(5000);
@@ -80,7 +109,7 @@ async function run(browser,width,height,theme){
   await ready();
   await page.evaluate(()=>document.fonts.ready);
   assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
-  await checkPhoneUndo(page,read,ready,width,height);
+  await check(page,read,ready,width,height);
  }finally{
   await page.close();
   if(fixture.server.listening)await fixture.stop();
@@ -92,6 +121,7 @@ for(const native of [false,true])for(const size of [0,24]){
  const browser=await chromium.launch({...engine,ignoreDefaultArgs:native?['--hide-scrollbars']:[],
   args:size?['--blink-settings=minimumFontSize=24']:[]});
  try{
+  if(native&&size===24)await run(browser,521,320,'polar',checkCutoutUndo);
   for(const [w,h] of [[320,568],[375,740]]){
    for(const theme of ['polar','coal','atlas'])await run(browser,w,h,theme);
    console.log({native,size,w,h,themes:3});
