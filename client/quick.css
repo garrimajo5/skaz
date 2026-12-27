@@ -324,7 +324,10 @@ body[data-page] #toast.undo-receipt-tight[data-kind="success"]:not([data-persist
 #toast .resource-receipt::after,
 #toast [data-resource-status] { grid-area: 1 / 1; }
 #toast .slot-notice-balance { display: none; }
-#toast:not(.slot-notice-short):not(.undo-receipt-tight) [data-resource-owner]:not(:empty)::after { content: " · "; }
+#toast:not(.slot-notice-short) > :not(.undo-status) [data-resource-owner]:not(:empty)::after { content: " · "; }
+@media (min-height: 321px) {
+ #toast:not(.undo-receipt-tight) .undo-status [data-resource-owner]:not(:empty)::after { content: " · "; }
+}
 #toast.slot-notice-short { padding: 0 4px; gap: 6px; }
 #toast.slot-notice-short .slot-notice-balance {
  display: flex;

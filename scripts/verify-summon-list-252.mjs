@@ -7,10 +7,11 @@ import {mkdirSync,readFileSync} from 'node:fs';
 import {checkHeroReceipt} from './summon-hero-receipt-252.mjs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
-const onlyReceipt=process.argv[4]==='--hero-receipt';
+const retry=process.argv[4]==='--hero-retry';
+const onlyReceipt=retry||process.argv[4]==='--hero-receipt';
 const [pkg,dir]=process.argv.slice(2);
 const mode=process.argv[onlyReceipt?5:4];
-if(!pkg||!dir||mode&&mode!=='--large-type')throw new Error('Usage: node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--hero-receipt] [--large-type]');
+if(!pkg||!dir||mode&&mode!=='--large-type')throw new Error('Usage: node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--hero-receipt|--hero-retry] [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const themeAudit=readFileSync(new URL('./browser-theme-audit.js',import.meta.url),'utf8');
 const origin='http://127.0.0.1:4337';
@@ -27,7 +28,7 @@ async function run(size){
  try{
   await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
   mkdirSync(dir,{recursive:true});
-  if(size)return await checkHeroReceipt(await openGame(size[0]),dir,...size);
+  if(size)return await checkHeroReceipt(await openGame(size[0]),dir,...size,retry);
   await checkList();
   await checkHealthReturn();
   await checkLongRosterReturn(11);

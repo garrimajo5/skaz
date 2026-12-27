@@ -2637,7 +2637,7 @@ function positionWorkspaceNotice(campaign=false){
  const pageControls=campaign?campaignNoticeControls:workspaceNoticeControls[page]+
   (heroReceipt?', .play-hero-band, #play-actions-title, #play-content > p':'');
  const chargeFocused=page==='play'&&document.activeElement?.dataset?.playCharges;
- let combatBar;
+ let combatBar,summonBand;
  const itemDetails=[],spellDetails=new Map(),pickers=new Set(),sheetHeadings=[],menuBounds=[];
  const controls=$$(headingControls+'.sidebar, #session-menu-trigger, #session-menu[open] .session-menu-panel, #workspace-health, #workspace-wallet, .play-hero-link, '+pageControls).flatMap(control=>{
   if(control.matches?.('details:not([open]) > :not(summary), details:not([open]) > :not(summary) *'))return [];
@@ -2645,6 +2645,7 @@ function positionWorkspaceNotice(campaign=false){
   const intersectsViewport=rect.width&&rect.bottom>top&&rect.top<bounds.bottom;
   if(!intersectsViewport||getComputedStyle(control).visibility!=='visible')return [];
   if(control.matches?.('.sidebar, #session-menu-trigger, .session-menu-panel'))menuBounds.push(rect);
+  if(heroReceipt&&control.matches?.('.play-hero-band'))summonBand=rect;
   if(page==='play'&&control.matches?.('.play-combat-bar'))combatBar={control,rect};
   if(page==='hero'&&control.matches?.('.hero-biography h2'))sheetHeadings.push(rect);
   if(chargeFocused&&control.matches?.('[data-play-read="item"]'))itemDetails.push(rect);
@@ -2688,6 +2689,16 @@ function positionWorkspaceNotice(campaign=false){
  if(shift===undefined&&undoReceipt){
   message.classList.add('undo-receipt-tight');
   shift=offset(undefined,withTitle)??offset(0,withTitle)??offset(0,controls);
+  if(shift===undefined&&summonBand){
+   // The band may fill the phone. Keep its children clear but allow the
+   // passive receipt beside the stats, e.g. in the empty wallet column.
+   const safe=withTitle.filter(rect=>rect!==summonBand);
+   for(const node of $$('.play-hero-band > *')){
+    const rect=node.getBoundingClientRect();
+    if(rect.width&&rect.height)safe.push(rect);
+   }
+   shift=offset(4,safe,bounds.bottom)??offset(0,safe,bounds.bottom);
+  }
  }
  if(shift===undefined&&!undoReceipt){
   message.classList.add('workspace-notice-compact');
