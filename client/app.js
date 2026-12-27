@@ -4295,14 +4295,16 @@ if(typeof ResizeObserver!=='undefined'){
  measure();
 }
 
-// Native close returns focus to different commands across the workspace.
-// A fresh Enter starts a new gesture even after a cancelled close prompt.
-let enterFromDialogClose=false;
+// Closing a dialog or editing a biography block moves focus during keydown.
+// Guard repeats from the original command, leaving fresh textarea input alone.
+let enterFromTransition=false;
 document.addEventListener('keydown',event=>{
- if(event.key==='Enter'&&!event.repeat)enterFromDialogClose=Boolean(event.target.closest?.('#dialog .dialog-close'));
+ if(event.key==='Enter'&&!event.repeat){
+  enterFromTransition=Boolean(event.target.closest?.('#dialog .dialog-close, button[data-biography-action]'));
+ }
  // Focus can move to a new command while the same Enter is still down.
  // Guard the native activation, not individual clicks, taps or fresh key presses.
- if(event.key==='Enter'&&event.repeat&&(enterFromDialogClose||event.target.closest?.(
+ if(event.key==='Enter'&&event.repeat&&(enterFromTransition||event.target.closest?.(
   '#workspace-health, #play-summon-form input, .hp-entry button, button[data-death-operation], #confirm-death, #cancel-death, '+
   '#workspace-wallet, #inventory-wallet, #wallet-operations button, #wallet-operation-amount, '+
   '.play-actor-tools button, #play-summon-dialog button, #play-remove-active-summon, '+

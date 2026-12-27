@@ -1025,7 +1025,7 @@ test('nested Escape handles only one step, honours drafts and retains native can
 
 test('one held Enter cannot trigger the next command after focus moves or a write completes',()=>{
  const end=source.indexOf('function dismissOutsideSessionMenu(');
- const start=source.lastIndexOf('let enterFromDialogClose=',end);
+ const start=source.lastIndexOf('let enterFromTransition=',end);
  assert.ok(start>=0&&end>start);
  let handle;
  vm.runInNewContext(source.slice(start,end),{document:{addEventListener:(key,listener)=>{handle=listener;}}});
@@ -1054,4 +1054,9 @@ test('one held Enter cannot trigger the next command after focus moves or a writ
  assert.equal(press('#book-add-spell'),true,'focus returned to opener');
  assert.equal(press('#book-add-spell',{repeat:false}),false);
  assert.equal(press('textarea'),false,'new gesture does not inherit close');
+ assert.equal(press('button[data-biography-action]',{repeat:false}),false);
+ assert.equal(press('textarea'),true,'opening the biography editor must not insert a newline');
+ assert.equal(press('button[data-biography-action]'),true,'saving must not reopen the editor');
+ assert.equal(press('textarea',{repeat:false}),false);
+ assert.equal(press('textarea'),false,'a new gesture inside a multiline field can repeat');
 });
