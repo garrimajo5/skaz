@@ -2554,9 +2554,9 @@ function revealReadingFocus(target){
  const rect=group?.getBoundingClientRect();
  const fits=rect&&rect.height+margin*2<=bottom-top;
  const bounds=fits?rect:target.getBoundingClientRect();
- // With enlarged text a spell description can exceed the space above the dock.
+ // With enlarged text a spell or item can exceed the space above the dock.
  if(bounds.height+margin*2>bottom-top){
-  if(target.dataset?.playRead)return revealCatalogTitle(target);
+  if(target.dataset?.playRead||target.dataset?.inventoryRead!==undefined)return revealCatalogTitle(target);
   if(target.dataset?.playCast)return revealPlayDialogTrigger(target);
  }
  if(!fits&&group?.matches?.('.quest-card-heading')){
@@ -4303,7 +4303,8 @@ document.addEventListener('keydown',event=>{
   'button[data-play-turn-counter], #play-turn-form button, #play-turn-form input, '+
   '.play-battle-controls button, #play-initiative-dialog button, button[data-resource][data-delta], button[data-counter-delta], '+
   'button[data-play-cast], button[data-play-spend], button[data-play-charges], button[data-play-prepare], '+
-  'button[data-inventory-remove], button[data-inventory-charges], '+
+  'button[data-inventory-remove], button[data-inventory-charges], button[data-inventory-delta], '+
+  'button[data-inventory-read], button[data-personal-spell], #spellbook-save, '+
   ':is(#play-cast-form,#play-manual-cast-form,#inventory-remove-form,#charges-form) :is(button,input[type="number"])'
  ))){
   event.preventDefault();
