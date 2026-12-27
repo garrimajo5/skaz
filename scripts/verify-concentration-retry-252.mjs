@@ -49,8 +49,10 @@ async function check(browser,width,height,theme,mode){
     await question.waitFor();
     assert.ok(await question.evaluate(el=>{
      const r=el.getBoundingClientRect(), undo=document.querySelector('#toast.show #undo');
-     return (!undo||r.bottom<=undo.getBoundingClientRect().top)&&
-      [...el.querySelectorAll('button')].every(b=>{
+     const answers=[...el.querySelectorAll('[data-concentration-answer]')];
+     return undo&&r.bottom<=undo.getBoundingClientRect().top&&
+      answers.map(b=>b.dataset.concentrationAnswer).join(',')==='pass,fail'&&
+      [...answers,undo].every(b=>{
        const box=b.getBoundingClientRect();
        return box.width>=44&&box.height>=44&&b.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2));
       });
