@@ -12,7 +12,9 @@ assert.ok(conditionFocusStart>=0&&conditionFocusEnd>conditionFocusStart,'conditi
 const conditionFocus=source.slice(conditionFocusStart,conditionFocusEnd);
 const inventoryRead=source.match(/^const inventoryReadSelector=.*;$/m)?.[0];
 assert.ok(inventoryRead,'inventory dialog trigger selector is present');
-const modal=inventoryRead+'\n'+source.slice(dialogStart,dialogEnd);
+const catalogResults=source.match(/^const catalogResultSelector=.*;$/m)?.[0];
+assert.ok(catalogResults,'catalog and spellbook dialog trigger selector is present');
+const modal=[inventoryRead,catalogResults,source.slice(dialogStart,dialogEnd)].join('\n');
 
 test('history restores only the original sheet after a resize and only once',()=>{
  for(const mode of ['rotate','same','route','context','replace','round-trip']){
@@ -852,13 +854,17 @@ test('Tab reveals a multiclass field and its label above the sticky wizard contr
  assert.equal(context.document.activeElement,field);
 });
 
-test('closing a catalog description reveals its name without disturbing a visible title or a newer focus',()=>{
+for(const [kind,selector,dataset] of [
+ ['catalog','#catalog-results [data-catalog-entry]',{catalogEntry:'0'}],
+ ['spellbook','#personal-spell-results [data-personal-spell]',{personalSpell:'acid-splash'}],
+])
+test(`closing a ${kind} description reveals its name without disturbing a visible title or a newer focus`,()=>{
  const shifts=[];
  let top=1030,offset=60;
  const name={getBoundingClientRect:()=>({top:top+offset,bottom:top+offset+22})};
  const tile={
-  isConnected:true,dataset:{catalogEntry:'0'},
-  closest:selector=>selector.split(', ').includes('#catalog-results [data-catalog-entry]')?tile:null,
+  isConnected:true,dataset,
+  closest:query=>query.split(', ').includes(selector)?tile:null,
   querySelector:selector=>selector==='strong'?name:null,
   getBoundingClientRect:()=>({top,bottom:top+520}),
   focus(options){assert.equal(options.preventScroll,true);document.activeElement=tile;}

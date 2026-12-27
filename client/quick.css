@@ -1101,6 +1101,11 @@ input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{b
    padding-inline: clamp(1px, 0.3ch - 2px, 6px);
  }
 }
+/* When enlarged captions need a scrolling row, keep a 10px reading gap.
+   At 16px the padding stays at 1px so eight buttons still fit. */
+@media(min-width:480px) and (max-width:719px){
+ .bottomnav[data-short-labels] button{padding-inline:clamp(1px, .84ch - 7.6px, 8px)}
+}
 /* A 480px window can leave only 463px for eight targets at a 16px font minimum. */
 @media(min-width:480px) and (max-width:540px){
  .bottomnav[data-short-labels] button{letter-spacing:-.01em}
