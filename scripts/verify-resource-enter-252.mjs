@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {holdEnter} from './hold-enter-252.mjs';
 import {randomUUID} from 'node:crypto';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
@@ -16,6 +17,28 @@ const read=async path=>(await fetch(origin+'/api/'+path)).json();
 const workspace=()=>read('workspace');
 const inventory=async id=>(await read('inventory')).entries.find(item=>item.catalogId.endsWith(':'+id));
 const potion=async()=>(await inventory('potion-of-healing'))?.quantity??0;
+
+async function checkToggles(page,wide){
+ const selectors=['#session-menu-trigger','#quick-tools-toggle'];
+ if(wide)selectors.push('#play-resource-toggle','#quick-filter-exhausted');
+ for(const selector of selectors){
+  const button=page.locator(selector);
+  const state=()=>button.evaluate(el=>el.matches('summary')?el.parentElement.open:
+   (el.getAttribute('aria-expanded')??el.getAttribute('aria-pressed'))==='true');
+  await button.waitFor();
+  const original=await state();
+  await holdEnter(page,button,async()=>{
+   assert.equal(await state(),!original,selector);
+   assert.ok(await button.evaluate(el=>document.activeElement===el),selector);
+  });
+  await page.keyboard.press('Enter');
+  assert.equal(await state(),original,selector+' fresh Enter');
+  await button.tap();
+  assert.equal(await state(),!original,selector+' touch');
+  await button.press('Space');
+  assert.equal(await state(),original,selector+' Space');
+ }
+}
 
 async function checkStrip(page,once){
  const find=selector=>page.locator(selector);
@@ -125,6 +148,9 @@ async function check(theme,width,height){
    console.log(theme,width,height,'health and wallet OK');
    return;
   }
+  const preceding=writes.length;
+  await checkToggles(page,width>=1180);
+  assert.equal(writes.length,preceding,'opening controls must not change the game');
   const missile=page.locator('[data-play-cast$=":magic-missile"]').first();
   const initial=(await workspace()).state.slots;
   const cast=await once(missile);

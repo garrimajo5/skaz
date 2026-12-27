@@ -1034,7 +1034,8 @@ test('one held Enter cannot trigger the next command after focus moves or a writ
   handle({key,repeat,target:{closest:selector=>selector.split(', ').includes(control)},preventDefault(){blocked=true;}});
   return blocked;
  };
- for(const control of ['#workspace-health','#play-summon-form input','.hp-entry button','button[data-death-operation]','#confirm-death','#cancel-death',
+ for(const control of ['summary','button[aria-expanded]','button[aria-pressed]',
+  '#workspace-health','#play-summon-form input','.hp-entry button','button[data-death-operation]','#confirm-death','#cancel-death',
   '#workspace-wallet','#inventory-wallet','#wallet-operations button','#wallet-operation-amount',
   '.play-actor-tools button','#play-summon-dialog button','#play-remove-active-summon',
   '#play-remove-summon-confirmation button','#play-switch-confirmation button',
