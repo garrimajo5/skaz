@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+import {createQuickAccessFixture} from './quick-access-fixture.mjs';
+
+const [pkg,mode]=process.argv.slice(2);
+if(!pkg||mode&&mode!=='--fallback')throw Error('Usage: node scripts/verify-book-dialog-252.mjs PLAYWRIGHT_PACKAGE_JSON [--fallback]');
+const {chromium}=createRequire(resolve(pkg))('playwright');
+const origin='http://127.0.0.1:4337';
+const settle=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(done)))));
+const sizes=[[820,1180],[390,844],[844,390],[320,568],[568,320],[1512,982],[1000,600],[1320,900]];
+const fixture=createQuickAccessFixture({campaignPeople:true});
+const read=async()=>await (await fetch(origin+'/api/workspace')).json();
+
+async function verify(browser,theme,size){
+ const page=await browser.newPage({viewport:{width:1512,height:982},hasTouch:true});
+ page.setDefaultTimeout(5000);
+ try{
+  let blocked=0;
+  if(mode==='--fallback'){
+   await page.route('**/*',route=>{
+    if(route.request().resourceType()!=='font')return route.continue();
+    blocked++;
+    return route.abort();
+   });
+   await page.emulateMedia({forcedColors:'active',colorScheme:theme==='atlas'?'light':'dark'});
+  }
+  await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+  await page.goto(origin+'/#spells');
+  const cards=page.locator('#personal-spell-results [data-personal-spell]');
+  await cards.nth(10).waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
+  if(mode)assert.ok(blocked&&await page.evaluate(()=>matchMedia('(forced-colors: active)').matches));
+  const dialog=page.locator('#dialog[open]');
+  const checkTitle=async(button,id)=>{
+   const state=await button.evaluate(el=>{
+    const title=el.querySelector('strong'),r=title.getBoundingClientRect();
+    const hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    return {focus:el===document.activeElement,visible:el.contains(hit),top:r.top,bottom:r.bottom,
+     limit:document.querySelector('.bottomnav').offsetHeight?document.querySelector('.bottomnav').getBoundingClientRect().top:innerHeight};
+   });
+   assert.ok(state.focus&&state.visible&&state.top>=-1&&state.bottom<=state.limit+1,id+' '+JSON.stringify(state));
+  };
+  for(const [i,[width,height]] of sizes.entries()){
+   const index=[10,5,0,0,0,5,10,0][i];
+   const button=cards.nth(index),title=button.locator('strong');
+   const spell=await button.getAttribute('data-personal-spell');
+   const id=[width,height,theme,size,spell].join('/');
+   await title.evaluate(t=>t.scrollIntoView({block:'center',behavior:'instant'}));
+   await settle(page);
+   const touch=i%2===1;
+   if(touch)await title.tap();else await button.press('Enter');
+   await dialog.waitFor();
+   await page.setViewportSize({width,height});
+   await settle(page);
+   if(touch)await dialog.locator('.dialog-close').tap();else await page.keyboard.press('Escape');
+   await dialog.waitFor({state:'hidden'});
+   await settle(page);
+   assert.equal(await button.getAttribute('data-personal-spell'),spell);
+   await checkTitle(button,id);
+   // No resize: closing the same card again must leave its visible name in place.
+   const y=await page.evaluate(()=>scrollY);
+   await page.keyboard.press('Enter');
+   await dialog.waitFor();
+   await page.keyboard.press('Escape');
+   await dialog.waitFor({state:'hidden'});
+   await settle(page);
+   await checkTitle(button,id);
+   assert.ok(Math.abs(await page.evaluate(()=>scrollY)-y)<=1,'moved on close '+id);
+   const facts=await page.locator('.book-spell-facts').evaluateAll(nodes=>nodes.map(node=>{
+    const labels=Array.from(node.querySelectorAll('small'));
+    const unbroken=labels.every(label=>{
+     const range=document.createRange();
+     range.selectNodeContents(label);
+     return range.getClientRects().length===1;
+    });
+    return {unbroken,columns:getComputedStyle(node).gridTemplateColumns.split(' ').length,
+     fits:node.scrollWidth<=node.clientWidth+1,labels:labels.map(el=>el.textContent)};
+   }));
+   assert.equal(facts.length,await cards.count());
+   for(const fact of facts){
+    assert.deepEqual(fact.labels,['Время','Дистанция','Длительность']);
+    assert.ok(fact.unbroken&&fact.fits,id+' '+JSON.stringify(fact));
+    if(width===1512&&size===0&&!mode)assert.equal(fact.columns,3);
+   }
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1),id);
+  }
+  console.log(theme,size,mode||'normal',sizes.length,'rotations and reopens OK');
+ }finally{await page.close();}
+}
+try{
+ await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+ const before=await read();
+ for(const size of [0,16,24]){
+  const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:size?['--blink-settings=minimumFontSize='+size]:[]});
+  try{for(const theme of ['polar','coal','atlas'])await verify(browser,theme,size);}
+  finally{await browser.close();}
+ }
+ const after=await read();
+ assert.equal(after.revision,before.revision);
+ assert.deepEqual(after.context,before.context);
+}finally{if(fixture.server.listening)await fixture.stop();}

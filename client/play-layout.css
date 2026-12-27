@@ -2325,6 +2325,8 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   .book-spell-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 .book-spell-card {
+  container: spell-card / inline-size;
+  font-size: var(--ui-small);
   min-inline-size: 0;
   border: 1px solid var(--workspace-play-card-line, var(--line));
   border-inline-start-width: 3px;
@@ -2362,12 +2364,27 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
 .book-spell-mark { color: var(--accent); }
 .book-spell-facts {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
   border-block: 1px solid var(--line);
 }
-.book-spell-facts > span { display: grid; align-content: start; gap: 2px; min-inline-size: 0; padding: 6px 8px; }
-.book-spell-facts > span + span { border-inline-start: 1px solid var(--line); }
+.book-spell-facts > span {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 2px 8px;
+  min-inline-size: 0;
+  padding: 6px 8px;
+}
+.book-spell-facts > span + span { border-block-start: 1px solid var(--line); }
 .book-spell-facts small { color: var(--muted); font-size: var(--ui-small); }
+/* Allow three columns only when “Длительность” fits. Check both digit
+   width and x-height since the fallback face has narrower digits. */
+@container spell-card (min-width: calc(max(38ch, 44ex) + 18px)) {
+  .book-spell-facts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .book-spell-facts > span { display: grid; align-content: start; align-items: normal; justify-content: normal; }
+  .book-spell-facts > span + span { border-block-start: 0; border-inline-start: 1px solid var(--line); }
+}
 .book-spell-missing { padding: 8px 10px; color: var(--muted); }
 .book-spell-tags {
   display: flex;

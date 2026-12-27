@@ -2084,7 +2084,7 @@ function modal(html,{retainView=false,onCancel=null,focusReturn=null,revealFocus
  if (!dialog.open) {
   deferredCrestReveal=null;
   const active = document.activeElement;
-  const action = focusReturn || active?.closest('#main .workspace-actions button[id]') || active?.closest('#catalog-results [data-catalog-book], #catalog-results [data-catalog-entry]');
+  const action = focusReturn || active?.closest('#main .workspace-actions button[id]') || active?.closest(catalogResultSelector);
   const trigger = action || active?.closest('#create-personal-quest-empty, [data-personal-edit]') || active?.closest(inventoryReadSelector) || active?.closest('#edit-stats, #workspace-health, #workspace-wallet, #quick-note, #play-note, [data-review-proposal], #advance-class, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
   workspaceDialogTrigger = trigger ? {trigger, workspaceAction:Boolean(action), route:routeVersion, context:SkazStorage.contextKey()} : null;
  }
@@ -2197,7 +2197,7 @@ function revealWorkspaceDialogTrigger(target,workspaceAction){
  if(target.dataset?.campaignEditor!==undefined||target.dataset?.campaignAction==='reference')return revealReadingFocus(target);
  if(target.id==='create-personal-quest-empty'||target.id==='create-personal-quest'||target.dataset?.personalEdit)return revealReadingFocus(target);
  if(target.id==='new-proposal'||target.id==='add-note'||target.dataset?.reviewProposal||target.matches?.(inventoryReadSelector))return revealReadingFocus(target);
- if(target.dataset?.catalogEntry!==undefined)return revealCatalogTitle(target);
+ if(hasCardTitle(target))return revealCatalogTitle(target);
  if(target.id==='edit-stats'){
   revealBelowHeroToolbar(target);
   return;
