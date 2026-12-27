@@ -17,7 +17,7 @@ const hit=el=>{
  return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
 };
 const ready=page=>page.locator('#sync-status[data-state=ready]').waitFor();
-async function checkFacts(page){
+async function checkFacts(page,expectedCount=8){
  const facts=page.locator('.catalog-facts dl');
  const layout=await facts.evaluate(dl=>{
   const broken=[];
@@ -39,12 +39,49 @@ async function checkFacts(page){
   return {broken,labels:cells.length,columns:Math.max(...rows.values()),
    overflow:[dl,...cells].some(el=>el.scrollWidth>el.clientWidth+1)};
  });
- assert.equal(layout.labels,8);
+ assert.equal(layout.labels,expectedCount);
  assert.ok(!layout.overflow&&!layout.broken.length,JSON.stringify({size:page.viewportSize(),layout}));
  return layout;
 }
+async function checkOtherCards(page){
+ const locator=selector=>page.locator(selector);
+ for(const kind of ['play','item','monster']){
+  const name=kind==='monster'?'Взрослый красный дракон':'Палочка секретов';
+  if(kind!=='play'){
+   await page.goto(origin+'/#library');await ready(page);
+   await locator('[data-catalog-kind='+kind+']').tap();
+   const query=locator('#catalog-search input[name=q]');
+   await query.fill(name);await query.press('Enter');
+  }
+  const opener=locator(kind==='play'?'[data-play-read="item"]':'[data-catalog-entry]').filter({hasText:name}).first();
+  await opener.tap();
+  await locator('#catalog-detail-title').filter({hasText:name}).waitFor();
+  await frame(page);
+  await checkFacts(page,kind==='monster'?15:5);
+  if(kind==='monster'){
+   assert.equal(await locator('.catalog-facts .catalog-fact-primary').count(),3);
+  }else{
+   const recovery=locator('.catalog-fact-recovery');
+   assert.match(await recovery.innerText(),/1d3.*рассвете/);
+   assert.ok(await recovery.evaluate(el=>el.offsetWidth>=el.parentElement.clientWidth-1),'Full recovery row');
+  }
+  await page.keyboard.press('Escape');
+  await locator('dialog[open]').waitFor({state:'hidden'});await frame(page);
+  // A result taller than the viewport returns to its title, not its midpoint.
+  const accessible=await opener.evaluate(el=>{
+   const dock=document.querySelector('.bottomnav')?.getBoundingClientRect();
+   const limit=dock?.height?dock.top:innerHeight;
+   const box=el.getBoundingClientRect();
+   const anchor=box.height>limit-12?el.querySelector('strong'):el;
+   const r=anchor.getBoundingClientRect();
+   const x=r.left+r.width/2,y=r.top+r.height/2;
+   return document.activeElement===el&&y>=0&&y<limit&&el.contains(document.elementFromPoint(x,y));
+  });
+  assert.ok(accessible,'Return to '+name+' from '+kind+' '+page.viewportSize().width);
+ }
+}
 async function checkPlay(){
- const fixture=createQuickAccessFixture({extraSpells:['light']});
+ const fixture=createQuickAccessFixture({extraSpells:['light'],chargedItem:true});
  try{
   await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
   const snapshot=async()=>await (await fetch(origin+'/api/workspace')).json();
@@ -65,7 +102,8 @@ async function checkPlay(){
     await checkSections(page);
     await back.press('Enter');await frame(page);
     assert.ok(await source.evaluate(hit),'Return to spell at '+width);
-    console.log(mode||'normal',width,height,theme,columns,'play OK');
+    await checkOtherCards(page);
+    console.log(mode||'normal',width,height,theme,columns,'play, item and monster OK');
    }finally{await page.close();}
   }
   assert.equal((await snapshot()).revision,before.revision);

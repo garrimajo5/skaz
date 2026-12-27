@@ -13,6 +13,9 @@
 
 .catalog-specific{grid-column:1/-1;display:flex;align-items:end;gap:16px;flex-wrap:wrap}.catalog-specific:empty{display:none}.catalog-specific label{min-width:180px;flex:1}.catalog-specific p{font-size:12px;color:var(--muted);flex:2;margin:0 0 10px}#catalog-reset{justify-self:start;grid-column:1/-1}
 
+@media(max-width:360px){
+ #dialog-content:has(.catalog-reader-nav){padding-inline:12px}
+}
 .catalog-facts{margin:24px 0}
 /* Let whole words set the minimum width of each fact. Long custom values
    still break within a full row, even when the browser enlarges text. */
