@@ -923,8 +923,41 @@ function concentrationQuestion(){
     <div class="concentration-answers">${answers}</div>
   </div>`;
 }
+// Moving between the quick panel and the floating host rebuilds the question.
+let foldedConcentration=null;
+function restoreConcentrationFold(host){
+ if(!foldedConcentration)return;
+ const button=host.querySelector('.concentration-fold');
+ const question=button?.closest('.concentration-question');
+ const keep=question&&question.dataset.checkId===foldedConcentration.id&&
+  SkazStorage.contextKey()===foldedConcentration.context&&button.getClientRects().length>0;
+ if(!keep)foldedConcentration=null;
+ if(button&&Boolean(keep)!==question.hasAttribute('data-folded'))setConcentrationFold(button,Boolean(keep));
+}
+function syncCheckClearance(){
+ if(page!=='hero')return;
+ const toolbar=$('.hero-toolbar');
+ if(!toolbar?.style)return;
+ const panel=$('.concentration-question');
+ const compact=panel?.querySelector('.concentration-fold')?.getClientRects().length;
+ if(compact)toolbar.style.setProperty('--check-clearance',Math.ceil(panel.getBoundingClientRect().bottom+4)+'px');
+ else toolbar.style.removeProperty('--check-clearance');
+}
+function revealBelowCheck(target){
+ if(document.activeElement!==target||target.closest('.concentration-question,.hero-toolbar'))return;
+ const panel=$('.concentration-question');
+ if(!panel?.querySelector('.concentration-fold')?.getClientRects().length)return;
+ const box=target.getBoundingClientRect(),question=panel.getBoundingClientRect();
+ const top=question.bottom+4;
+ if(box.right<=question.left||box.left>=question.right||box.bottom<=question.top||box.top>=top)return;
+ if(top+box.height<=workspaceVerticalBounds(window.visualViewport,target).bottom){
+  window.scrollBy({top:Math.floor(box.top-top),behavior:'instant'});
+ }
+}
 function setConcentrationFold(button,folded){
- button.closest('.concentration-question').toggleAttribute('data-folded',folded);
+ const question=button.closest('.concentration-question');
+ foldedConcentration=folded?{id:question.dataset.checkId,context:SkazStorage.contextKey()}:null;
+ question.toggleAttribute('data-folded',folded);
  const label=folded?'Развернуть проверку концентрации · '+button.textContent:'Свернуть проверку концентрации';
  button.setAttribute('aria-expanded',String(!folded));
  button.setAttribute('aria-label',label);
@@ -1440,6 +1473,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  }
  workspaceSummary.hidden=!ready;
  if(!ready){
+  foldedConcentration=null;
   if(page==='campaign')SkazCampaign.unmount();
   quick.innerHTML='';
   main.innerHTML='<div class="panel workspace-loading" role="status"><h1>Открываем твою игру</h1><p>Загружаем сохранённый лист и проверяем доступ.</p></div>';
@@ -1549,6 +1583,8 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  }
  if(page==='play') SkazPlay.restoreFocus();
  const activeConcentrationHost=quick.hidden?concentrationHost:quick;
+ restoreConcentrationFold(activeConcentrationHost);
+ syncCheckClearance();
  restoreConcentrationFocus(checkFocus,activeConcentrationHost);
  if(healthMayBeCovered)focusConcentrationCoveringHealth(activeConcentrationHost);
  if(page==='inventory'&&!retainedPreparation) void SkazStorage.inventory({preserveDialog:true});
@@ -2646,7 +2682,10 @@ function positionWorkspaceNotice(campaign=false){
  const message=$('#toast');
  resetWorkspaceNoticeLayout(message);
  const heroReceipt=syncResourceOwner(message);
- if(message.parentElement===$('#dialog')||(!campaign&&!workspaceNoticeVisible())||$('.concentration-question'))return false;
+ if(message.parentElement===$('#dialog')||(!campaign&&!workspaceNoticeVisible()))return false;
+ const pending=$('.concentration-question');
+ if(pending&&(!pending.querySelector('.concentration-fold')?.getClientRects().length||
+  page==='play'&&!pending.hasAttribute('data-folded')))return false;
  const viewport=window.visualViewport;
  const bounds=workspaceVerticalBounds(viewport);
  const topUndo=message.dataset?.position==='top';
@@ -2658,12 +2697,12 @@ function positionWorkspaceNotice(campaign=false){
  const chargeFocused=page==='play'&&document.activeElement?.dataset?.playCharges;
  let combatBar,summonBand;
  const itemDetails=[],spellDetails=new Map(),pickers=new Set(),sheetHeadings=[],menuBounds=[];
- const controls=$$(headingControls+'.sidebar, #session-menu-trigger, #session-menu[open] .session-menu-panel, #workspace-health, #workspace-wallet, .play-hero-link, '+pageControls).flatMap(control=>{
+ const controls=$$(headingControls+'.concentration-question, .sidebar, #session-menu-trigger, #session-menu[open] .session-menu-panel, #workspace-health, #workspace-wallet, .play-hero-link, '+pageControls).flatMap(control=>{
   if(control.matches?.('details:not([open]) > :not(summary), details:not([open]) > :not(summary) *'))return [];
   const rect=control.getBoundingClientRect();
   const intersectsViewport=rect.width&&rect.bottom>top&&rect.top<bounds.bottom;
   if(!intersectsViewport||getComputedStyle(control).visibility!=='visible')return [];
-  if(control.matches?.('.sidebar, #session-menu-trigger, .session-menu-panel'))menuBounds.push(rect);
+  if(control.matches?.('.sidebar, #session-menu-trigger, .session-menu-panel, .concentration-question'))menuBounds.push(rect);
   if(heroReceipt&&control.matches?.('.play-hero-band'))summonBand=rect;
   if(page==='play'&&control.matches?.('.play-combat-bar'))combatBar={control,rect};
   if(page==='hero'&&control.matches?.('.hero-biography h2'))sheetHeadings.push(rect);
@@ -2806,7 +2845,7 @@ function positionWorkspaceNotice(campaign=false){
    if(shift===undefined&&topUndo){
     bottom=bounds.bottom;
     shift=offset();
-    if(shift===undefined&&(page==='play'||campaign))shift=offset(0);
+    if(shift===undefined&&(page==='play'||campaign||pending))shift=offset(0);
    }
    if(shift===undefined&&emptyInventory)shift=offset(0,controls);
    if(shift===undefined&&(spellDetails.size||pickers.size)){
@@ -2818,9 +2857,9 @@ function positionWorkspaceNotice(campaign=false){
     const focused=document.activeElement.getBoundingClientRect();
     shift=offset(0,[focused,...menuBounds,...controls.filter(rect=>rect.top>=top&&rect.bottom<=bottom)]);
    }
-   // On a very narrow journal the full message can push Undo off screen.
+   // A narrow journal or a campaign under a pending check may have no full gap.
    // Keep the focused action, menu and the centre of other commands accessible.
-   if(shift===undefined&&topUndo&&page==='journal'){
+   if(shift===undefined&&topUndo&&(page==='journal'||campaign&&pending)){
     const centres=controls.map(r=>{
      const inset=Math.max(0,(r.right-r.left-44)/2);
      return {left:r.left+inset,right:r.right-inset,top:r.top,bottom:r.bottom};
@@ -3226,6 +3265,9 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button,a');if(!b||b.disabled||SkazCharacterSheet.suppressTrackerClick(e))return;
  if(b.classList?.contains?.('concentration-fold')){
   setConcentrationFold(b,b.getAttribute('aria-expanded')==='true');
+  syncCheckClearance();
+  if(page==='campaign')SkazCampaign.scheduleNotice();
+  else scheduleWorkspaceNotice();
   b.focus({preventScroll:true});
   return;
  }
@@ -3985,6 +4027,9 @@ document.addEventListener('keydown',clearBiographyPress,true);
 window.addEventListener('blur',clearBiographyPress);
 $('#main')?.addEventListener('focusin',event=>{
  rememberSheetEditor(page==='hero'&&event.target.matches?.('.hero-biography-block textarea')?event.target:null);
+ if(document.body.dataset.concentrationQuestion==='true'&&event.target.matches?.(':is(button,a,summary):focus-visible')){
+  requestAnimationFrame(()=>revealBelowCheck(event.target));
+ }
  if(event.target.matches?.(workspaceSearchFields)&&SkazUI.keyboardReducesViewport(window.visualViewport,window.innerHeight)){
   syncSearchKeyboardSpace();
   revealReadingFocus(event.target);
@@ -4105,6 +4150,7 @@ function syncSearchKeyboardSpace(){
 function revealWorkspaceAfterResize(){
  const fold=$('.concentration-question[data-folded] .concentration-fold');
  if(fold&&!fold.getClientRects().length)setConcentrationFold(fold,false);
+ syncCheckClearance();
  syncSearchKeyboardSpace();
  syncPlayReadingOrder();
  if(page==='campaign')syncWorkspaceNavigation();

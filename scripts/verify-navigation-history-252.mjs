@@ -8,7 +8,7 @@ if(!pkg||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-nav
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const workspace=async()=>await (await fetch(origin+'/api/workspace')).json();
-const fixture=createQuickAccessFixture({campaignPeople:true,lastSlot:true});
+
 const settle=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
 const rail='.sidebar nav:visible,.bottomnav:visible';
 const wide={width:1512,height:982};
@@ -239,14 +239,140 @@ async function branches(browser){
  }finally{await p.close()}
 }
 
-try{
- await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
- const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
+async function pending(browser,width,height,theme,keyboard){
+ const game=createQuickAccessFixture({campaignPeople:true});
+ let p;
  try{
-  await branches(browser);
-  for(const [w,h,t] of [[390,844,'polar'],[320,568,'coal'],[820,1180,'atlas'],[1180,820,'polar'],[700,320,'atlas'],[1512,982,'coal']]){
-   for(const keyboard of [false,true])await route(browser,w,h,t,keyboard);
+  await new Promise((ok,fail)=>game.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+  p=await browser.newPage({viewport:{width,height},hasTouch:true});
+  p.setDefaultTimeout(5000);
+  await p.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+  const el=selector=>p.locator(selector);
+  const ready=async()=>{await el('#sync-status[data-state=ready]').waitFor();await settle(p)};
+  const press=async target=>keyboard?target.press('Enter'):target.tap();
+  const write=async target=>{
+   const [response]=await Promise.all([p.waitForResponse(origin+'/api/resources/change'),target.press('Enter')]);
+   assert.equal(response.status(),200);
+   await ready();
+  };
+  await p.goto(origin+'/#spells');
+  await ready();
+  await press(el('.book-cast-link'));
+  await el('body[data-page=play]').waitFor();
+  await press(el('#play-battle-toggle'));
+  await write(el('[data-play-cast="srd51:2014:spell:detect-magic"]'));
+  const damage=async()=>{
+   await press(el('#workspace-health'));
+   const hp=el('#hp-value');
+   await hp.fill('3');
+   await write(hp);
+  };
+  await damage();
+  const before=await workspace();
+  assert.equal(before.state.concentrationChecks.length,1);
+  const fold=el('.concentration-fold');
+  await press(fold);
+  const clear=async route=>{
+   assert.equal(await fold.count(),1);
+   assert.equal(await el('.concentration-question').getAttribute('data-check-id'),before.state.concentrationChecks[0].id);
+   assert.ok(await fold.evaluate(button=>{
+    const r=button.getBoundingClientRect();
+    return r.width>=44&&r.height>=44&&button.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   }),'cannot reach check on '+route);
+   const covered=await p.evaluate(()=>{
+    const list=document.querySelectorAll('.concentration-fold,[data-concentration-answer],#undo,#session-menu-trigger,.hero-toolbar button,.book-cast-link');
+    return Array.from(list).filter(button=>{
+     const r=button.getBoundingClientRect();
+     const x=r.left+r.width/2,y=r.top+r.height/2;
+     if(!r.width||!r.height||x<0||x>=document.documentElement.clientWidth||y<0||y>=innerHeight)return false;
+     const hit=document.elementFromPoint(x,y);
+     return !button.contains(hit)&&hit?.closest('#toast,.concentration-question');
+    }).map(b=>b.id||b.className||b.textContent);
+   });
+   assert.deepEqual(covered,[],route+' '+width+' '+JSON.stringify(covered));
+  };
+  const verify=async route=>{
+   await check(p,route);
+   assert.equal(await fold.getAttribute('aria-expanded'),'false',route+' reopened the check');
+   await clear(route);
+  };
+  const jump=async route=>{
+   await press(p.locator(rail).locator('[data-page='+route+']'));
+   await verify(route);
+  };
+  await jump('library');
+  await p.goBack();await verify('spells');
+  await p.goForward();await verify('library');
+  for(const page of ['inventory','quests','journal','campaign']){
+   await jump(page);
+   if(!keyboard||page==='quests'||width!==915&&page!=='campaign')continue;
+   const control=el({inventory:'#inventory-catalog',journal:'#export-journal',campaign:'.campaign-sections [data-target=journal]'}[page]);
+   await p.evaluate(()=>scrollBy(0,200));
+   await press(fold);
+   await control.focus();
+   await p.keyboard.press('Shift+Tab');
+   await p.keyboard.press('Tab');
+   await settle(p);
+   assert.ok(await control.evaluate(button=>{
+    const r=button.getBoundingClientRect();
+    const undo=document.querySelector('#toast.show #undo')?.getBoundingClientRect();
+    const clear=!undo||r.left>=undo.right||r.right<=undo.left||r.top>=undo.bottom||r.bottom<=undo.top;
+    return clear&&button===document.activeElement&&button.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   }),'hidden keyboard focus on '+page);
+   assert.equal(await fold.getAttribute('aria-expanded'),'true');
+   await press(fold);
   }
-  await games(browser);
- }finally{await browser.close()}
-}finally{await fixture.stop()}
+  await jump('hero');
+  await fold.focus();
+  await p.setViewportSize({width:height,height:width});
+  await p.waitForFunction(()=>document.activeElement?.matches('.concentration-copy'));
+  await settle(p);
+  assert.equal(await fold.getAttribute('aria-expanded'),'true');
+  await p.setViewportSize({width,height});
+  await settle(p);
+  assert.equal(await fold.getAttribute('aria-expanded'),'true');
+  await clear('hero after rotation');
+  await p.evaluate(()=>scrollBy(0,200));
+  await settle(p);
+  assert.ok(await el('.hero-toolbar').evaluate(bar=>
+   bar.getBoundingClientRect().top>=document.querySelector('.concentration-question').getBoundingClientRect().bottom
+  ),'sheet toolbar behind expanded check');
+  await clear('hero after scrolling');
+  await press(fold);
+  await jump('spells');
+  await jump('play');
+  const current=await workspace();
+  assert.equal(current.revision,before.revision);
+  assert.deepEqual(current.state.concentrationChecks,before.state.concentrationChecks);
+  await press(fold);
+  await write(el('[data-concentration-answer=pass]'));
+  await damage();
+  assert.equal(await fold.getAttribute('aria-expanded'),'true');
+  assert.notEqual(await el('.concentration-question').getAttribute('data-check-id'),before.state.concentrationChecks[0].id);
+  assert.equal((await workspace()).state.hp,12);
+  console.log('pending',width,height,theme,keyboard?'keyboard':'touch','OK');
+ }finally{await p?.close();if(game.server.listening)await game.stop()}
+}
+
+async function pendingSuite(browser){
+ for(const [w,h,t] of [[520,300,'atlas'],[540,300,'coal'],[568,320,'polar'],[640,360,'coal'],[740,320,'atlas'],[844,390,'polar'],[915,412,'coal']]){
+  for(const keyboard of [false,true])await pending(browser,w,h,t,keyboard);
+ }
+}
+
+
+const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
+try{
+ await pendingSuite(browser);
+ if(process.env.SKAZ_QA_PENDING_NAV!=='1'){
+  const fixture=createQuickAccessFixture({campaignPeople:true,lastSlot:true});
+  try{
+   await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+   await branches(browser);
+   for(const [w,h,t] of [[390,844,'polar'],[320,568,'coal'],[820,1180,'atlas'],[1180,820,'polar'],[700,320,'atlas'],[1512,982,'coal']]){
+    for(const keyboard of [false,true])await route(browser,w,h,t,keyboard);
+   }
+   await games(browser);
+  }finally{if(fixture.server.listening)await fixture.stop();}
+ }
+}finally{await browser.close()}

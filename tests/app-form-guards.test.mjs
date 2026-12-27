@@ -2755,6 +2755,35 @@ test('a pending concentration check remains actionable on Map without the resour
  assert.match(h.get("#quick-state").innerHTML,/data-check-id="check-1"/);
 });
 
+test('a folded check follows the same game and check only while the compact button is available',()=>{
+ const h=harness();
+ h.run(`
+  let game='one',visible=true;
+  SkazStorage.contextKey=()=>game;
+  function makeButton(id){
+   const question={dataset:{checkId:id},hasAttribute(){return this.folded},toggleAttribute(name,value){this.folded=value}};
+   return {closest:()=>question,textContent:'СЛ 10',getClientRects:()=>visible?[{}]:[],setAttribute(key,value){this[key]=value}};
+  }
+  let button=makeButton('a');
+  const host={querySelector:()=>button};
+  setConcentrationFold(button,true);
+  button=makeButton('a');
+  restoreConcentrationFold(host);
+ `);
+ assert.equal(h.run("button['aria-expanded']"),'false');
+ assert.match(h.run('button.title'),/Развернуть.*СЛ 10/);
+ h.run("game='two';restoreConcentrationFold(host)");
+ assert.equal(h.run("button['aria-expanded']"),'true');
+ h.run("game='one';restoreConcentrationFold(host)");
+ assert.equal(h.run("button['aria-expanded']"),'true');
+ h.run("setConcentrationFold(button,true);button=makeButton('b');restoreConcentrationFold(host)");
+ assert.equal(h.run('foldedConcentration'),null);
+ h.run("setConcentrationFold(button,true);visible=false;restoreConcentrationFold(host)");
+ assert.equal(h.run("button['aria-expanded']"),'true');
+ h.run("visible=true;setConcentrationFold(button,true);button=null;restoreConcentrationFold(host)");
+ assert.equal(h.run('foldedConcentration'),null);
+});
+
 test('concentration focus preserves an unanswered control and moves safely after the check changes',()=>{
  const h=harness();
  h.run(`
