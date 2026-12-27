@@ -278,7 +278,8 @@ async function checkTap(page,button,label){
    {text:true,icon:true,background:true,current:true},label+' selected colors');
   await page.waitForTimeout(500); // compare with the same button after the native overlay fades
   const last=await capture();
-  const dy=await page.evaluate(()=>scrollY)-scroll;
+  const fixed=await button.evaluate(el=>!!el.closest('.bottomnav'));
+  const dy=fixed?0:await page.evaluate(()=>scrollY)-scroll;
   assert.deepEqual(selected,{...clip,y:clip.y-dy},label+' layout shifted');
   assert.deepEqual(await button.boundingBox(),selected,label+' moved after release');
   assert.ok(first.equals(last),label+' changed after release');
@@ -287,6 +288,7 @@ async function checkTap(page,button,label){
 
 async function taps(browser,theme){
  for(const [width,height,colorScheme,nested] of [
+  [320,568,'light',true],[568,320,'dark',true],[700,212,'light',true],
   [390,844,'light',true],[744,1133,'dark',true],
   [1133,744,'light',true],[1512,982,'dark',false],
  ]){
