@@ -76,17 +76,22 @@ async function verifyDockPan(page,session,size){
    const gesture=(type,x)=>session.send('Input.dispatchTouchEvent',{type,
     touchPoints:x==null?[]:[{x,y:area.y+30,id:1}]});
    const from=forward?area.width-22:22,travel=(area.width-44)*(forward?-1:1);
-   for(let i=0;i<Math.ceil((overflow+30)/(area.width-76));i++){
+   const route=page.url(),target=forward?overflow:0;
+   let pos=await dock.evaluate(n=>n.scrollLeft);
+   assert.ok(Math.abs(pos-target)>1,'Expected a scrollable distance');
+   // Stop at the actual edge. An extra swipe there can invoke browser history.
+   for(let i=0;i<Math.ceil((overflow+30)/(area.width-76))&&Math.abs(pos-target)>1;i++){
     await gesture('touchStart',from);
     for(let n=1;n<=12;n++){
      await gesture('touchMove',from+travel*n/12);
      await page.evaluate(()=>new Promise(r=>requestAnimationFrame(r)));
     }
     await gesture('touchEnd');await settle(page);
+    assert.equal(page.url(),route,'Unexpected navigation during dock pan');
+    pos=await dock.evaluate(n=>n.scrollLeft);
    }
    const context=JSON.stringify({width,height,size,forward});
-   const pos=await dock.evaluate(n=>n.scrollLeft);
-   assert.ok(Math.abs(pos-(forward?overflow:0))<=1,context+' pan '+pos);
+   assert.ok(Math.abs(pos-target)<=1,context+' pan '+pos);
    const box=await end.boundingBox();
    await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
    await settle(page);
