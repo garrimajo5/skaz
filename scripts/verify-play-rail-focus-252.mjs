@@ -80,7 +80,20 @@ async function verifyEmptyRail(browser,exhausted){
    await page.keyboard.press('Enter');
    await list.waitFor();
    assert.ok(await list.evaluate(e=>e.tabIndex===0&&e.clientHeight>0));
-   console.log('exhausted rail focus OK');
+   const slot=list.locator('button[data-counter-id="slot-first-111"][data-counter-delta="1"]:focus');
+   for(let i=0;i<8&&!await slot.count();i++)await page.keyboard.press('Tab');
+   assert.equal(await slot.count(),1,'reachable empty slot');
+   const read=async()=>await (await fetch(origin+'/api/workspace')).json();
+   const before=await read();
+   const [reply]=await Promise.all([
+    page.waitForResponse(origin+'/api/resources/change'),page.keyboard.press('Enter')
+   ]);
+   assert.equal(reply.status(),200);
+   await page.locator('#sync-status[data-state=ready]').waitFor();
+   const after=await read();
+   assert.equal(after.revision,before.revision+1);
+   assert.deepEqual(after.characterSheet.counters.map(row=>row.current),[1]);
+   console.log('exhausted rail focus and recovery OK');
    return;
   }
   assert.equal(await list.isVisible(),false);
