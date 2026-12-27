@@ -53,8 +53,65 @@ async function verifyResourceTabOrder(page){
  }
 }
 
+async function verifyEmptyRail(browser,exhausted){
+ const wizardCounters=exhausted?[{id:'slot-first-111',name:'Ячейки первого круга',current:0,max:4}]:[];
+ const empty=createQuickAccessFixture({wizardBook:true,wizardCounters});
+ const page=await browser.newPage({viewport:{width:1180,height:820}});
+ page.setDefaultTimeout(6000);
+ try{
+  await new Promise((ok,fail)=>empty.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+  await page.goto(origin+'/#play');
+  const tools=page.locator('#quick-tools-toggle');
+  await tools.waitFor();
+  const list=page.locator('#quick-resource-list');
+  assert.equal(await list.locator('.resource-group').count(),wizardCounters.length);
+  if(exhausted){
+   const filter=page.locator('#quick-filter-exhausted');
+   await filter.focus();
+   await frame(page);
+   assert.equal(await list.evaluate(e=>e.tabIndex),-1);
+   await page.setViewportSize({width:820,height:1180});
+   await list.and(page.locator(':focus')).waitFor();
+   assert.ok(await list.evaluate(e=>e.tabIndex===0&&e.clientHeight>0));
+   await page.setViewportSize({width:1180,height:820});
+   await filter.and(page.locator(':focus')).waitFor();
+   await frame(page);
+   assert.equal(await list.evaluate(e=>e.tabIndex),-1);
+   await page.keyboard.press('Enter');
+   await list.waitFor();
+   assert.ok(await list.evaluate(e=>e.tabIndex===0&&e.clientHeight>0));
+   console.log('exhausted rail focus OK');
+   return;
+  }
+  assert.equal(await list.isVisible(),false);
+  for(const id of ['quick-filter-exhausted','play-resource-toggle']){
+   await page.locator('#'+id).focus();
+   await frame(page);
+   for(const [width,height] of [[820,1180],[1180,820]]){
+    await page.setViewportSize({width,height});
+    await frame(page);
+    await tools.and(page.locator(':focus')).waitFor();
+    assert.ok(await tools.evaluate(el=>{
+     const r=el.getBoundingClientRect();
+     return r.height>=40&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+    }),id+' '+width);
+    await page.keyboard.press('Tab');
+    assert.notEqual(await page.evaluate(()=>document.activeElement.id),'quick-resource-list');
+    await page.keyboard.press('Shift+Tab');
+    await tools.and(page.locator(':focus')).waitFor();
+   }
+  }
+  console.log('empty rail focus OK');
+ }finally{
+  await page.close();
+  if(empty.server.listening)await empty.stop();
+ }
+}
+
 const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
 try{
+ await verifyEmptyRail(browser,false);
+ await verifyEmptyRail(browser,true);
  await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
  mkdirSync(dir,{recursive:true});
  const page=await browser.newPage({hasTouch:true,viewport:{width:390,height:844}});
