@@ -507,7 +507,7 @@ const SkazMulticlassAdvancement=(()=>{
    const messages=new Map(options.map(option=>{
     const warnings=option.requirements?.filter(row=>row.state!=='met')??[];
     const message=warnings.length
-     ?warnings.map(row=>name(row.classId)+' · '+formatAlternatives(row.alternatives,abilities,true)+' · '+prerequisiteStates[row.state]).join('. ')+
+     ?warnings.map(describeRequirement).join('. ')+
       '. Можно продолжить.':'';
     return [option.value,message];
    }));
@@ -529,9 +529,14 @@ const SkazMulticlassAdvancement=(()=>{
    const notice=el(requirements,'p');
    notice.className='advancement-entry-requirements';
    notice.setAttribute('role','status');
-   const showRequirements=()=>{notice.textContent=messages.get(selected?.value)??'';};
-   for(const option of options)classOption(grid,option,option===selected,choice=>{selected=choice;showRequirements();});
-   showRequirements();
+   notice.tabIndex=-1;
+   const radios=new Map();
+   for(const option of options){
+    radios.set(option.value,classOption(grid,option,option===selected,choice=>{
+     selected=choice;
+     showRequirements();
+    }));
+   }
    const next=navigation(1,null,()=>{
     if(!selected)return;
     if(selected.legacy){onSingle();return;}
@@ -539,18 +544,58 @@ const SkazMulticlassAdvancement=(()=>{
     void loadPlan(next);
    });
    next.disabled=!selected;
-   next.parentElement.setAttribute('data-advancement-class-navigation','');
+   const nav=next.parentElement;
+   nav.setAttribute('data-advancement-class-navigation','');
+   // The first step has no previous page. Use that space for the advisory notice.
+   const jump=nav.children[0];
+   let reading=false;
+   function labelJump(label,symbol){
+    jump.textContent='';
+    jump.setAttribute('aria-label',label);
+    jump.title=label;
+    const icon=el(jump,'span',symbol);
+    icon.className='advancement-jump-icon';
+    icon.setAttribute('aria-hidden','true');
+    el(jump,'span',label).className='advancement-jump-label';
+   }
+   function showRequirements(){
+    reading=false;
+    notice.textContent=messages.get(selected?.value)??'';
+    const available=Boolean(notice.textContent);
+    nav.setAttribute('data-entry-link',String(available));
+    jump.disabled=!available;
+    if(available)labelJump('Условия','?');
+    else{
+     jump.textContent='Назад';
+     jump.setAttribute('aria-label','Назад');
+     jump.title='';
+    }
+   }
+   jump.onclick=()=>{
+    if(busy||!alive()||!notice.textContent)return;
+    reading=!reading;
+    if(reading)labelJump('К классу','↑');
+    else labelJump('Условия','?');
+    if(reading){
+     notice.focus({preventScroll:true});
+     notice.scrollIntoView?.({block:'start',inline:'nearest',behavior:'instant'});
+    }else{
+     radios.get(selected.value).focus({preventScroll:true});
+     onStepFocus();
+    }
+   };
+   showRequirements();
    if(onManual)action(body,'Изменить уровни вручную',onManual).className='text-button advancement-manual-link';
    return title;
   }
   const trainingLabel=kind=>kind==='skill'?'Навык':'Музыкальный инструмент';
+  function describeRequirement(row){
+   return name(row.classId)+' · '+formatAlternatives(row.alternatives,abilities,true)+' · '+prerequisiteStates[row.state];
+  }
   function checkPrerequisites(entry,{editable=false,agreed=false}={}){
    if(!entry)return;
    el(body,'h4','Требования к классам');
-   for(const row of entry.prerequisites){
-    const alternatives=formatAlternatives(row.alternatives,abilities,true);
-    el(body,'p',name(row.classId)+' · '+alternatives+' · '+prerequisiteStates[row.state]);
-   }
+   for(const row of entry.prerequisites)el(body,'p',describeRequirement(row));
    if(entry.warnings.length){
     if(editable){
      const group=el(body,'div');

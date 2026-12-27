@@ -585,16 +585,29 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
  #class-advancement-host .advancement-wizard-nav > button:last-child { margin-inline-start: auto; }
  #class-advancement-host .advancement-wizard-nav > span { flex: 1 1 auto; font-size: 0.7rem; }
 }
+#class-advancement-host .advancement-jump-icon { display: none; }
+@media (max-width: 359px), (max-height: 479px) and (max-width: 419px) {
+ #class-advancement-host .advancement-jump-label { display: none; }
+ #class-advancement-host .advancement-jump-icon { display: inline; }
+}
 @media (max-height: 349px) and (max-width: 539px), (max-width: 419px) {
- /* On the first step Back is always disabled. Leave room for the focused class. */
+ #class-advancement-host .advancement-wizard-nav[data-advancement-class-navigation] { margin-inline-end: calc(18px - var(--touch)); }
+}
+@media (max-width: 600px) {
+ /* Share the first column between the step counter and the requirements shortcut. */
  #class-advancement-host .advancement-wizard-nav[data-advancement-class-navigation] {
   display: grid;
   grid-template-columns: minmax(0,1fr) auto;
   padding-block-start: 4px;
   gap: 4px;
-  margin-inline-end: calc(18px - var(--touch));
  }
- #class-advancement-host [data-advancement-class-navigation] > button:first-child:disabled { display: none; }
+ #class-advancement-host [data-advancement-class-navigation][data-entry-link="true"] > span,
+ #class-advancement-host [data-advancement-class-navigation]:not([data-entry-link="true"]) > button:first-child:disabled { display: none; }
+ #class-advancement-host [data-advancement-class-navigation][data-entry-link="true"] > button:first-child {
+  min-inline-size: 0;
+  padding-inline: 2px;
+  overflow-wrap: anywhere;
+ }
  #class-advancement-host [data-advancement-class-navigation] > button:last-child { padding-inline: 4px; }
  #class-advancement-host [data-advancement-class-navigation] > span {
   line-height: 1.1;

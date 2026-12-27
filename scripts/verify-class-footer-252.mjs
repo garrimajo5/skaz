@@ -747,7 +747,7 @@ try{
  }
  await page.locator('#hero-bio-cancel-goals').press('Enter');
  await resize(1512,982);
- for(const [width,height,theme] of [[390,630,'polar'],[390,631,'polar'],[390,844,'polar'],[320,212,'polar'],[320,300,'coal'],[481,300,'atlas'],[600,212,'atlas'],[700,212,'coal'],[820,1180,'atlas'],[1180,820,'coal'],[1512,982,'polar']]){
+ for(const [width,height,theme] of [[390,630,'polar'],[390,631,'polar'],[390,844,'polar'],[320,212,'polar'],[320,300,'coal'],[481,300,'atlas'],[480,510,'polar'],[545,510,'coal'],[600,212,'atlas'],[700,212,'coal'],[820,1180,'atlas'],[1180,820,'coal'],[1512,982,'polar']]){
   const profile=width+'x'+height;
   await page.setViewportSize({width,height});
   if(await page.getAttribute('body','data-theme')!==theme){
@@ -777,6 +777,7 @@ try{
   }
   await page.keyboard.press('Tab');await frame();
   const seen=new Set();
+  const navHeight=(await nav.boundingBox()).height;
   for(let i=0;i<13;i++){
    if(i){await page.keyboard.press('ArrowRight');await frame();}
    const selected=host.locator('input[name="advancement-class"]:checked');
@@ -795,9 +796,40 @@ try{
    },Boolean(mode));
    assert.ok(result.visible,profile+' '+result.id);
    seen.add(result.id);
+   if(result.id==='enter:paladin'){
+    const warning=host.locator('.advancement-entry-requirements');
+    assert.match(await warning.textContent(),/Паладин.*Можно продолжить/);
+    const jump=nav.getByRole('button',{name:'Условия'});
+    assert.ok(await jump.evaluate(hit),profile+' requirements');
+    assert.equal((await nav.boundingBox()).height,navHeight,profile+' requirements panel height');
+    await page.keyboard.press('Tab');await frame();
+    assert.ok(await jump.evaluate(el=>el===document.activeElement),profile+' Tab to requirements');
+    await page.keyboard.press('Enter');await frame();
+    assert.ok(await warning.evaluate(el=>{
+     const r=el.getBoundingClientRect();
+     const top=el.closest('#dialog-content').getBoundingClientRect().top;
+     const bottom=document.querySelector('[data-advancement-class-navigation]').getBoundingClientRect().top;
+     return el===document.activeElement&&r.top>=top-1&&r.top+parseFloat(getComputedStyle(el).fontSize)<=bottom;
+    }),profile+' requirements start');
+    await page.keyboard.press('Tab');await frame();
+    const back=nav.getByRole('button',{name:'К классу'});
+    assert.ok(await back.evaluate(el=>el===document.activeElement),profile+' Tab to return');
+    assert.equal((await nav.boundingBox()).height,navHeight,profile+' return panel height');
+    await page.keyboard.press('Enter');await frame();
+    assert.equal(await selected.inputValue(),result.id);
+    assert.ok(await selected.evaluate(el=>el===document.activeElement),profile+' return focus');
+    assert.ok(await selected.locator('..').locator('strong').evaluate(hit),profile+' return visibility');
+   }
    if(i===12&&width===320&&height===212)await page.screenshot({path:join(out,profile+'.png')});
   }
   assert.equal(seen.size,13,profile);
+  const warning=host.locator('.advancement-entry-requirements');
+  if(await warning.textContent()){
+   await page.keyboard.press('Tab');await frame();
+   const jump=nav.getByRole('button',{name:'Условия'});
+   assert.ok(await jump.evaluate(el=>el===document.activeElement),profile+' requirements focus');
+   assert.ok(await jump.evaluate(hit),profile+' requirements hit');
+  }
   await page.keyboard.press('Tab');await frame();
   assert.ok(await nav.getByRole('button',{name:/Далее/}).evaluate(el=>el===document.activeElement),profile+' next focus');
   await page.keyboard.press('Tab');await frame();

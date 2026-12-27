@@ -1118,6 +1118,16 @@ test('the class picker shows advisory requirements before a new class loads',asy
  q.choose('enter:paladin');
  assert.equal(notice.parent.children.at(-1),notice);
  assert.match(notice.textContent,/Харизма 13 \(сейчас 10\).*Можно продолжить/);
+ const jump=walk(q.root).find(node=>node.getAttribute('aria-label')==='Условия');
+ jump.onclick();
+ assert.equal(notice.ownerDocument.activeElement,notice);
+ assert.equal(jump.getAttribute('aria-label'),'К классу');
+ jump.onclick();
+ assert.equal(paladin.ownerDocument.activeElement,paladin);
+ q.choose('raise:review-fighter');
+ assert.equal(notice.textContent,'');
+ assert.equal(q.button('Назад').disabled,true);
+ q.choose('enter:paladin');
  assert.equal(q.button('Далее →').disabled,false);
  assert.equal(reads.length,0);
  q.button('Далее →').onclick();await tick();
