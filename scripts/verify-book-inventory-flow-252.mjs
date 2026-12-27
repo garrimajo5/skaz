@@ -37,6 +37,7 @@ async function verifyAcrossPages(browser,theme,width,height,withCounter){
    await p.locator('#dialog[open]').waitFor({state:'hidden'});
   };
   await missile.waitFor();
+  assert.equal(await p.locator('body').getAttribute('data-theme'),theme);
   const initial=await read();
   await go('play');
   await cast.waitFor();
@@ -84,7 +85,13 @@ async function verifyAcrossPages(browser,theme,width,height,withCounter){
   assert.deepEqual(prepared.characterSheet.counters,initial.characterSheet.counters);
   await cast.tap();
   if(withCounter){
-   await p.locator('#play-cast-form button[type=submit]').tap();
+   const [saved]=await Promise.all([
+    p.waitForResponse(origin+'/api/resources/change'),
+    p.locator('#play-cast-form button[type=submit]').tap()
+   ]);
+   assert.equal(saved.status(),200);
+   assert.equal(await saved.finished(),null);
+   await p.locator('#sync-status[data-state=ready]').waitFor();
   }else{
    await p.locator('#play-manual-cast-form').waitFor();
    await p.keyboard.press('Escape');
