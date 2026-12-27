@@ -131,7 +131,7 @@ async function checkReplacement(theme){
   await form.locator('[data-cast-counter]').nth(1).press('Enter');
   await form.locator('[data-cast-circle="7"]').press('Enter');
   await submit.focus();
-  assert.equal(await submit.getAttribute('aria-describedby'),'cast-replacement cast-checks cast-counter-price');
+  assert.equal(await submit.getAttribute('aria-describedby'),'cast-replacement cast-counter-price');
   assert.ok((await form.locator('#cast-replacement').innerText()).includes(before.state.concentration));
   assert.equal(await form.locator('output').textContent(),wizardCounters[1].name+'\n−1 · 7\u00a0круг');
   for(const [width,height] of [[320,568],[480,320],[512,320],[540,320],[552,320],[564,320],[568,320],[580,320],[640,320],[740,320],[844,390],[1180,820],[744,1133]]){

@@ -30,6 +30,39 @@ async function check(browser,width,height,theme,mode){
    assert.equal(reply.status(),200);
    await ready();
   };
+  if(mode==='pendingChecks'){
+   await p.locator('#play-battle-toggle').tap();
+   await write(cast('detect-magic'));
+   for(const amount of ['3','4']){
+    await p.locator('#workspace-health').tap();
+    const hp=p.locator('#hp-value');
+    await hp.fill(amount);
+    await write(hp);
+   }
+   const before=await read();
+   assert.equal(before.state.concentrationChecks.length,2);
+   assert.equal(before.state.slots[2],3);
+   await cast('invisibility').tap();
+   await submit.waitFor();
+   assert.match(await p.locator('#cast-slot-price').innerText(),/3 → 2/);
+   assert.match(await p.locator('#cast-checks').innerText(),/концентрации: 2/);
+   assert.equal(await submit.getAttribute('aria-describedby'),'cast-replacement cast-checks cast-slot-price');
+   await p.keyboard.press('Escape');
+   assert.equal((await read()).revision,before.revision);
+   await cast('invisibility').tap();
+   await write(submit);
+   const after=await read();
+   assert.equal(after.state.concentration,'Невидимость');
+   assert.equal(after.state.slots[2],2);
+   assert.deepEqual(after.state.concentrationChecks,[]);
+   await write(p.locator('#toast.show #undo'));
+   const restored=await read();
+   assert.deepEqual(restored.state.concentrationChecks,before.state.concentrationChecks);
+   assert.deepEqual(restored.state.slots,before.state.slots);
+   assert.equal(restored.state.concentration,before.state.concentration);
+   assert.equal(restored.state.hp,before.state.hp);
+   return;
+  }
   if(mode==='adjacent'){
    await write(cast('resistance'));
    const current=await read();
@@ -113,7 +146,9 @@ async function check(browser,width,height,theme,mode){
   await target.press('Enter');
   await submit.waitFor();
   assert.ok((await p.locator('#dialog .cast-warning').innerText()).includes(before.state.concentration));
-  assert.equal(await submit.getAttribute('aria-describedby'),'cast-replacement cast-checks cast-slot-price');
+  assert.equal(await submit.getAttribute('aria-describedby'),'cast-replacement cast-slot-price');
+  assert.equal(await p.locator('#cast-checks').count(),0);
+  assert.match(await p.locator('#cast-slot-price').innerText(),/1 → 0/);
   await submit.focus();
   await submit.scrollIntoViewIfNeeded();
   await frame(p);
@@ -298,6 +333,10 @@ async function check(browser,width,height,theme,mode){
 }
 const browser=await chromium.launch({channel:'msedge',args:option?['--blink-settings=minimumFontSize=24']:[]});
 try{
+ for(const [w,h,theme] of [[390,844,'polar'],[820,1180,'atlas'],[1180,820,'coal'],[1512,982,'polar']]){
+  await check(browser,w,h,theme,'pendingChecks');
+  console.log(w,h,theme,'two pending checks and undo OK');
+ }
  if(option)for(const [w,h] of [[568,320],[740,320],[844,390]]){
   for(const theme of ['polar','coal','atlas'])await check(browser,w,h,theme,'adjacent');
   console.log(w,h,'adjacent spell touch OK');

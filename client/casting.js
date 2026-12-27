@@ -113,6 +113,8 @@ const SkazCasting = (() => {
   }
   return {kind:'cast',context:context(snapshot),spell:metadata,cost:copy(cost),before:b.value,maximum:b.maximum,focusBefore:focus(snapshot),...(manualBasis?{manualBasis}:{})};
  }
+ // The preview, projection and undo validation use the same debit.
+ const balanceAfter=(cost,before)=>noDebit(cost)?0:before-1;
  function writeCost(snapshot,cost,value){
   if(cost?.kind==='slot')snapshot.state.slots[cost.level]=value;
   if(cost?.kind==='counter'){snapshot.characterSheet.counters.find(item=>item.id===cost.counterId).current=value;if(snapshot.characterSheet.ruleAcknowledgements)snapshot.characterSheet.ruleAcknowledgements=snapshot.characterSheet.ruleAcknowledgements.filter(a=>a.key!=='counter:'+cost.counterId);}
@@ -122,7 +124,7 @@ const SkazCasting = (() => {
   const expected=prepare(snapshot,command.spell?.catalogId,command.cost,ritualEntry);
   if(!equal(command,expected))reject('Заклинание, игра или ресурсы изменились');
   const next=copy(snapshot),manual=command.cost?.kind==='manual';
-  const after=noDebit(command.cost)?0:command.before-1;
+  const after=balanceAfter(command.cost,command.before);
   const record=manual?createManualNote(command):null;
   if(record)next.state.notes=[...(next.state.notes||[]),record];
   writeCost(next,command.cost,after);
@@ -139,7 +141,7 @@ const SkazCasting = (() => {
   const manual=receipt?.cost?.kind==='manual';
   if(!exact(receipt,['context','cost','before','after','maximum','focusBefore','focusAfter','changesFocus',...(manual?['record']:[])])||!equal(context(snapshot),receipt.context))reject('Отмена относится к другой игре');
   const b=balance(snapshot,receipt.cost);
-  if(b.value!==receipt.after||b.maximum!==receipt.maximum||!Number.isSafeInteger(receipt.before)||receipt.before<0||receipt.before>(receipt.cost?.kind==='counter'?9999:b.maximum)||receipt.after!==(noDebit(receipt.cost)?0:receipt.before-1))reject('Остаток после сотворения изменился');
+  if(b.value!==receipt.after||b.maximum!==receipt.maximum||!Number.isSafeInteger(receipt.before)||receipt.before<0||receipt.before>(receipt.cost?.kind==='counter'?9999:b.maximum)||receipt.after!==balanceAfter(receipt.cost,receipt.before))reject('Остаток после сотворения изменился');
   if(receipt.changesFocus&&!equal(focus(snapshot),receipt.focusAfter))reject('После сотворения менялась концентрация');
   const next=copy(snapshot);writeCost(next,receipt.cost,receipt.before);
   if(manual){
@@ -163,6 +165,6 @@ const SkazCasting = (() => {
   if(/^\d+\s+(?:минут\S*|час\S*|minute\S*|hour\S*)(?:$|[,.;\s])/.test(time))return 'long';
   return 'other';
  }
- return {castingGroup,prepare,project,restore,touches,balance,choices,manualAgreement,readManualNote,confirmsManualNote};
+ return {castingGroup,prepare,project,restore,touches,balance,balanceAfter,choices,manualAgreement,readManualNote,confirmsManualNote};
 })();
 if(typeof module!=='undefined')module.exports=SkazCasting;

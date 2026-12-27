@@ -446,5 +446,15 @@ const SkazPlayPresentation = (() => {
     return name+'\n−1 · '+level+'\u00a0круг';
   }
 
-  return {castCost, manualCastCopy, counterPrice, commandCopy, coinGold, coinCount, walletAmount, resourceRecovery, healthStatusLabel, identityCopy, sessionDetails, prepare, refreshActor, reserveActorHeight, resources, historyButton, screen, refreshBattleControls, actorName, turnLabels, note};
+  /** @param {number} circle @param {number} before @param {number} after */
+  function slotPreview(circle,before,after){
+    return 'Ячейка '+circle+' круга · '+before+' → '+after;
+  }
+
+  /** @param {number} count */
+  function checkPreview(count){
+    return count?'Завершатся проверки прежней концентрации: '+count+'.':'';
+  }
+
+  return {slotPreview, checkPreview, castCost, manualCastCopy, counterPrice, commandCopy, coinGold, coinCount, walletAmount, resourceRecovery, healthStatusLabel, identityCopy, sessionDetails, prepare, refreshActor, reserveActorHeight, resources, historyButton, screen, refreshBattleControls, actorName, turnLabels, note};
 })();
