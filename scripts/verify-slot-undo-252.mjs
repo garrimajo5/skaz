@@ -618,12 +618,16 @@ async function checkSpellMarkers(page,width){
   const range=document.createRange();
   range.selectNodeContents(level);
   const glyph=range.getBoundingClientRect();
+  const school=row.querySelector('.skaz-art-fallback .ui-icon')?.getBoundingClientRect();
   return {text:level.textContent,active:Boolean(marker?.height),
+   bounds:[school?.width,school?.height,school?.bottom,box.top,school?.right,marker?.left],
+   schoolClear:!!school&&school.width>=18&&school.height>=18&&school.bottom<=box.top+0.5&&
+    (!marker?.height||school.right<=marker.left+0.5),
    inside:glyph.left>=box.left-1&&glyph.right<=box.right+1&&glyph.top>=box.top-1&&glyph.bottom<=box.bottom+1,
    clear:box.right<=title.left&&(!marker?.height||marker.bottom<=box.top)};
  }));
  assert.ok(markers.some(m=>m.text==='∅')&&markers.some(m=>m.text==='2'),'cantrip and leveled spell');
- assert.ok(markers.every(m=>m.inside&&m.clear),'badges fit '+width+' '+JSON.stringify(markers.filter(m=>!m.inside||!m.clear)));
+ assert.ok(markers.every(m=>m.inside&&m.clear&&m.schoolClear),'badges fit '+width+' '+JSON.stringify(markers.filter(m=>!m.inside||!m.clear||!m.schoolClear).slice(0,2)));
  if(width===320)assert.ok(markers.some(m=>m.active),'compact concentration marker');
  if(process.env.SKAZ_QA_SCREENSHOTS){
   await active.evaluate(el=>el.scrollIntoView({block:'center'}));
