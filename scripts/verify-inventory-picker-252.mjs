@@ -1,3 +1,4 @@
+import {holdEnter} from './hold-enter-252.mjs';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {createRequire} from 'node:module';
@@ -48,12 +49,24 @@ b=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.
   assert.ok(await title.evaluate(hit),'return title '+width);
   await key.press('Tab');await frame();
   assert.ok(await take.evaluate(focus)&&await take.evaluate(hit),'add '+width);
-  await take.tap();await l('#inventory-quantity').waitFor();
+  await holdEnter(p,take,async()=>{
+   await frame();
+   assert.equal(writes.length,0,'Holding Add must not confirm quantity');
+   assert.ok(await l('#inventory-quantity').isVisible(),'Quantity remains open');
+  });
   await l('#inventory-quantity').fill('2');await frame();
   assert.ok(await l('#inventory-quantity').evaluate(visibleGroup),'quantity group '+width);
   // Exercise both ways back on repeated visits to the same native dialog.
-  await l('#inventory-add-back').tap();await frame();await take.waitFor();
+  let returned=false;
+  await holdEnter(p,l('#inventory-add-back'),async()=>{
+   if(!returned){await take.waitFor();returned=true;}
+   await frame();
+   assert.ok(await take.isVisible(),'Back must not reopen quantity');
+   assert.ok(await take.evaluate(focus),'Return focus to Add');
+  });
   assert.ok(await take.evaluate(focus)&&await take.evaluate(hit),'back button '+width);
+  await take.tap();await l('#inventory-quantity').fill('2');
+  await l('#inventory-add-back').tap();await take.waitFor();
   await take.tap();await l('#inventory-quantity').fill('2');
   try{
    for(let i=0;i<4;i++){
@@ -103,9 +116,17 @@ b=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.
  assert.ok(await save.evaluate(focus));
  const before=await save.boundingBox();
  const reason=l('#inventory-add-save-reason');
+ // Keep the touch path in large type and exercise auto-repeat in normal type.
+ const confirm=async check=>{
+  if(mode){await save.tap();await check();}
+  else await holdEnter(p,save,check);
+ };
  for(const expected of ['Нет ответа','Сбой сервера','Лимит']){
-  await save.tap();
-  await l('#inventory-add-save[data-catalog-save=retry]').waitFor();await frame();
+  const count=commands.length+1;
+  await confirm(async()=>{
+   await l('#inventory-add-save[data-catalog-save=retry]').waitFor();await frame();
+   assert.equal(commands.length,count,'Retry requires a new key press');
+  });
   assert.ok(await qty.isDisabled()&&await back.isDisabled());
   assert.equal(await reason.innerText(),expected);
   assert.ok(await reason.evaluate(el=>{
@@ -117,8 +138,10 @@ b=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.
   assert.deepEqual(await save.boundingBox(),before,'Retry must not move the save target');
   assert.ok(await save.evaluate(hit)&&await save.evaluate(focus),'Retry keeps focus and accepts touch');
  }
- await save.tap();
- await l('#dialog').waitFor({state:'hidden'});
+ await confirm(async()=>{
+  await l('#dialog').waitFor({state:'hidden'});await frame();
+  assert.ok(!await l('#dialog').isVisible(),'Save must not reopen the picker');
+ });
  assert.equal(commands.length,4);
  for(const command of commands.slice(1))assert.deepEqual(commands[0],command);
  await p.setViewportSize({width:820,height:1180});await frame();await go('play');

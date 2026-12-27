@@ -4313,12 +4313,14 @@ if(typeof ResizeObserver!=='undefined'){
  measure();
 }
 
-// Closing a dialog or editing a biography block moves focus during keydown.
+// A dialog transition can move focus or turn Save into Retry before keyup.
 // Guard repeats from the original command, leaving fresh textarea input alone.
 let enterFromTransition=false;
 document.addEventListener('keydown',event=>{
  if(event.key==='Enter'&&!event.repeat){
-  enterFromTransition=Boolean(event.target.closest?.('#dialog .dialog-close, button[data-biography-action]'));
+  enterFromTransition=Boolean(event.target.closest?.(
+   '#dialog .dialog-close, button[data-biography-action], button[data-pick-add], #inventory-add-form'
+  ));
  }
  // Focus can move to a new command while the same Enter is still down.
  // Guard the native activation, not individual clicks, taps or fresh key presses.
