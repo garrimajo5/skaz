@@ -20,6 +20,7 @@ const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGI
 const browser=await chromium.launch({...engine,ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
 try{
  const sizes=onlyReceipt?[['coal',390,844],['polar',1180,820],['atlas',820,1180],['polar',320,568],['coal',568,320]]:[null];
+ if(retry)sizes.push(['coal',360,800]);
  for(const size of sizes)await run(size);
 }finally{await browser.close()}
 
