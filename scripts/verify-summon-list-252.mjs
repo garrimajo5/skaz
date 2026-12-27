@@ -474,7 +474,12 @@ async function checkList(){
   const position=await list.nth(index).evaluate(button=>{
    const clip=button.closest('#dialog-content').getBoundingClientRect();
    const rect=button.getBoundingClientRect();
-   return [document.activeElement===button,rect.top-clip.top,clip.bottom-rect.bottom,rect.height,clip.height];
+   const text=button.lastChild;
+   const number=document.createRange();
+   number.setStart(text,0);
+   number.setEnd(text,text.data.indexOf('·'));
+   const visible=number.getBoundingClientRect().bottom<=clip.bottom;
+   return [document.activeElement===button&&visible,rect.top-clip.top,clip.bottom-rect.bottom,rect.height,clip.height];
   });
   const [focused,start,end,height,available]=position;
   assert.ok(focused&&start>=0&&(height+12>available||end>=0),'visible choice '+index+' '+position);
