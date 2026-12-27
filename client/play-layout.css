@@ -269,6 +269,30 @@ body[data-theme="polar"] .play-effects {
   background: var(--workspace-play-filter-active-bg, var(--raised));
 }
 @media (forced-colors: active) {
+  /* Chromium can paint a dark tap overlay even with a transparent tap color.
+     Keep the user's system palette and the underline in both navigation layouts. */
+  :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled {
+    forced-color-adjust: none;
+    color: CanvasText !important;
+    background: Canvas !important;
+    border-color: CanvasText;
+  }
+  :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled[aria-current="page"] {
+    color: Canvas !important;
+    background: CanvasText !important;
+  }
+  :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+  /* Keep the inset focus ring clear of the first and last letters. */
+  .bottomnav button:enabled {
+    padding-inline: clamp(3px, 0.6ch - 2.6px, 8px);
+  }
+  :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled :is(span, [data-ui-icon], #pending-count) {
+    color: inherit !important;
+    background: transparent !important;
+  }
   :is(.sidebar nav, .bottomnav, .campaign-sections) button[aria-current="page"],
   .profile-sections a[aria-current="page"],
   .play-spell-scopes button[aria-pressed="true"] {
