@@ -78,6 +78,28 @@ async function checkWallet(page,forcedColors){
  await page.locator('dialog[open]').waitFor({state:'hidden'});
 }
 
+async function checkQuick(page,forcedColors){
+ const scopes=page.locator('.play-spell-scopes button[aria-pressed]');
+ await choose(page,scopes.nth(1),forcedColors);
+ await choose(page,scopes.last(),forcedColors);
+ const original=page.viewportSize();
+ const id='srd51:2014:spell:magic-missile';
+ const circle=page.locator('[data-play-cast-level="'+id+'"][data-level="2"]');
+ const picker=page.locator('[data-play-cast-select="'+id+'"]');
+ const resize=async size=>{await page.setViewportSize(size);await settle(page);};
+ await resize({width:1512,height:982});
+ await choose(page,circle,forcedColors);
+ await resize({width:390,height:844});
+ await picker.waitFor();
+ assert.equal(await picker.inputValue(),'2');
+ assert.ok(await circle.isHidden());
+ await resize({width:1512,height:982});
+ await circle.waitFor();
+ assert.equal(await circle.getAttribute('aria-pressed'),'true');
+ assert.ok(await picker.isHidden());
+ await resize(original);
+}
+
 async function check(page,theme,forcedColors){
  page.setDefaultTimeout(5000);
  await page.addInitScript(color=>localStorage.setItem('skaz-theme',color),theme);
@@ -85,6 +107,7 @@ async function check(page,theme,forcedColors){
  const nav=page.locator('.sidebar nav:visible,.bottomnav:visible');
  await nav.locator('[data-page=play][aria-current=page]').waitFor();
  await page.evaluate(()=>document.fonts.ready);
+ await checkQuick(page,forcedColors);
  for(const [route,group] of [['spells','.book-scopes'],['library','.catalog-layout'],['inventory','.inventory-quick-filters']]){
   await nav.locator('[data-page='+route+']').tap();
   if(route==='library')await choose(page,page.locator('[data-catalog-kind=spell]'),forcedColors);
