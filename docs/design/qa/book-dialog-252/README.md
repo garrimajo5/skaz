@@ -34,6 +34,9 @@ node scripts/verify-book-dialog-252.mjs "$PLAYWRIGHT_PACKAGE_JSON" --fallback
 
 ```sh
 node scripts/verify-mounted-book-conflict-252.mjs "$PLAYWRIGHT_PACKAGE_JSON" "$REPORT_DIR" --large-type
+# Восемь кнопок без прокрутки на 480 и 720 px
+node scripts/verify-navigation-labels-252.mjs "$PLAYWRIGHT_PACKAGE_JSON"
+# Жесты на экранах с прокруткой
 node scripts/verify-navigation-labels-252.mjs "$PLAYWRIGHT_PACKAGE_JSON" --dock-pan
 ```
 
