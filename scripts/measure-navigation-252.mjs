@@ -1,6 +1,9 @@
 export function measure(buttons){
  return buttons.map(el=>{
   const nav=el.closest('nav'),area=nav.getBoundingClientRect();
+  // Only the scrollport is usable. Cutout borders and native scrollbars
+  // can leave the centre clickable while hiding the end of the caption.
+  const x=area.left+nav.clientLeft,y=area.top+nav.clientTop;
   const b=el.getBoundingClientRect(),svg=el.querySelector('svg'),icon=svg.getBoundingClientRect();
   // A valid href alone does not guarantee that the sprite actually resolved.
   const art=svg.getBBox(),view=svg.viewBox.baseVal,paint=getComputedStyle(svg);
@@ -22,7 +25,7 @@ export function measure(buttons){
    labelLeft:Math.min(...lines.map(r=>r.left)),labelRight:Math.max(...lines.map(r=>r.right)),
    named:lines.length>0,selected:el.getAttribute('aria-current')==='page',
    focused:el===document.activeElement&&el.matches(':focus-visible')&&style.outlineStyle!=='none',
-   visible:Math.min(b.left-area.left,area.right-b.right,b.top-area.top,area.bottom-b.bottom)>=clearance-1
+   visible:Math.min(b.left-x,x+nav.clientWidth-b.right,b.top-y,y+nav.clientHeight-b.bottom)>=clearance-1
     &&el.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)),
    centered:Math.abs((top+bottom-b.top-b.bottom)/2)<=2.5,
    inside:group.every(r=>r.left>=b.left-1&&r.right<=b.right+1&&r.top>=b.top-1&&r.bottom<=b.bottom+1),

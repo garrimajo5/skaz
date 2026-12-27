@@ -8,7 +8,7 @@ import {resolve} from 'node:path';
 const mode=process.argv[3];
 const checks=new Map([
  ['--short-sidebar',verifyShortSidebar],['--short-sidebar-fallback',verifyShortSidebar],
- ['--tablet-route',verifyTabletRoute],['--dock-pan',verifyDockPan],['--note-route',verifyNoteRoute],
+ ['--tablet-route',verifyTabletRoute],['--dock-pan',verifyDockPan],['--dock-focus',verifyDockFocus],['--note-route',verifyNoteRoute],
  ['--heading',verifyHeadingInsets],['--resources',verifyResourceInsets],
  ['--sheet',verifySheetInsets],['--health',verifyHealthInsets],
  ['--wallet',verifyWalletInsets],['--combat',verifyCombatInsets],
@@ -59,6 +59,43 @@ async function verifyTabletRoute(page,_session,size){
   else await page.locator('#catalog-search input[name=q]').waitFor();
   if(active!==focus)assert.notEqual(page.url(),url);
  }
+}
+
+async function verifyDockFocus(page,session,size){
+ const dock=page.locator('.bottomnav'),buttons=dock.locator('button:visible');
+ const route=page.url();
+ const inset=(left,right)=>session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right,top:0,bottom:0}});
+ for(const [width,height] of [[320,568],[521,320],[568,320],[744,1133]]){
+  await page.setViewportSize({width,height});
+  await settle(page);
+  assert.equal(await buttons.count(),common.length);
+  await buttons.first().focus();
+  for(const key of ['Tab','Shift+Tab']){
+   const targets=key==='Tab'?common.slice(1):common.slice(0,-1).reverse();
+   for(const target of targets){
+    await page.keyboard.press(key);
+    await settle(page);
+    for(const [left,right] of [[44,0],[0,44],[0,0]]){
+     await inset(left,right);
+     await settle(page);
+     const rows=await buttons.evaluateAll(measure);
+     const focused=rows.filter(b=>b.focused);
+     const id=JSON.stringify({width,height,size,key,target,left,right,focused});
+     assert.equal(page.url(),route,id);
+     assert.deepEqual(rows.filter(b=>b.selected).map(b=>b.key),['play'],id);
+     assert.deepEqual(focused.map(b=>b.key),[target],id);
+     assert.ok(focused[0].visible&&focused[0].drawn&&focused[0].inside&&focused[0].named,id);
+    }
+   }
+  }
+ }
+ await page.keyboard.press('Tab');
+ await page.keyboard.press('Tab');
+ await page.keyboard.press('Enter');
+ await page.locator('body[data-page=spells]').waitFor();
+ await settle(page);
+ assert.equal(await dock.locator('[aria-current=page]').getAttribute('data-page'),'spells');
+ console.log(size,'dock focus OK');
 }
 
 async function verifyDockPan(page,session,size){
