@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {join,resolve} from 'node:path';
 import assert from 'node:assert/strict';
 
+import {visibleArt,waitForVisibleArt} from './visible-art-252.mjs';
 import {createFieldFixture} from './field-fixture.mjs';
 import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
@@ -202,6 +203,8 @@ async function selectedTab(page,route){
  }),route+' active icon reachable');
 }
 
+const illustratedIds=artLibrary.index().entries.map(entry=>entry.id);
+
 async function screen(page, profile, route) {
  await ready(page);
  await page.evaluate(()=>window.scrollTo(0,0));
@@ -244,7 +247,22 @@ async function screen(page, profile, route) {
   await frame(page);
  }
  if(profile.capture.includes(route)){
+  info.visibleIllustrations=(await waitForVisibleArt(page,illustratedIds)).length;
   await page.screenshot({path:join(out,profile.width+'-'+route+'.png'),scale:'css'});
+  // The hero strip can fill a small phone. Exercise deferred rendering below
+  // the fold separately, preserving the unscrolled owner screenshot.
+  if(!info.visibleIllustrations&&['play','spells','inventory','library'].includes(route)){
+   const first=page.locator('[data-skaz-art]:visible').first();
+   await first.waitFor();
+   await first.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));
+   await frame(page);
+   const revealed=await waitForVisibleArt(page,illustratedIds);
+   assert.ok(revealed.some(icon=>icon.ready),route+' expected art after scrolling');
+   info.revealedIllustrations=revealed.length;
+   await page.screenshot({path:join(out,profile.width+'-'+route+'-scroll.png'),scale:'css'});
+   await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+   await frame(page);
+  }
  }
  return {route,...info,menu:await checkSessionMenu(page,profile,route)};
 }
@@ -935,6 +953,27 @@ async function reviewResourceFocus(page,store,before,theme) {
  return {theme,count,scroll,changes:1};
 }
 
+async function reviewDelayedArt(page,profile,release){
+ const first=page.locator('.play-spell-action button:visible').first();
+ await first.focus();
+ await frame(page);
+ const buttons=()=>page.locator('.play-spell-action button:visible').evaluateAll(nodes=>nodes.map(node=>{
+  const {x,y,width,height}=node.getBoundingClientRect();
+  return {x,y,width,height,focused:node===document.activeElement};
+ }));
+ const before=await buttons();
+ assert.ok(before[0].focused);
+ const initial=await visibleArt(page,illustratedIds);
+ assert.ok(initial.length&&initial.every(icon=>!icon.ready),'Expected delayed visible art');
+ release();
+ const loaded=await waitForVisibleArt(page,illustratedIds);
+ await frame(page);
+ assert.deepEqual(loaded,initial.map(icon=>({...icon,ready:true})),'Art moved during loading');
+ assert.deepEqual(await buttons(),before,'Action or focus moved during loading');
+ console.log(profile.width,profile.theme,loaded.length,'illustrations stable');
+ return {width:profile.width,theme:profile.theme,illustrations:loaded.length};
+}
+
 async function run(browser,profile) {
  const store=openStore(':memory:',{campaignPeople:true,coinWalletWrites:true,classAdvancement:true});
  const command=fields=>({mutationId:randomUUID(),expectedRevision:store.read().revision,...fields});
@@ -946,17 +985,30 @@ async function run(browser,profile) {
  }
  const before=store.read();
  const server=createApp(store,{artLibrary,classAdvancement:true});
- let page;
+ let page,releaseArt;
  try{
   await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
   page=await browser.newPage({viewport:{width:profile.width,height:profile.height},hasTouch:profile.width<1000});
   page.setDefaultTimeout(7500);
   await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),profile.theme);
+  if(process.env.SKAZ_QA_DELAY_ART==='1'){
+   const gate=new Promise(resolve=>{releaseArt=resolve;});
+   await page.route('**/art/common/*.png',async route=>{
+    await gate;
+    await route.continue();
+   });
+  }
   await page.goto(origin+'/#play');
   await ready(page);
   await page.locator('#play-battle-toggle').click();
   assert.equal(await page.locator('#play-round-label').textContent(),'1');
   await page.locator('.play-spell-action').first().waitFor();
+  if(releaseArt){
+   const delayed=await reviewDelayedArt(page,profile,releaseArt);
+   assert.equal(store.read().revision,before.revision);
+   assert.deepEqual(store.read().context,before.context);
+   return delayed;
+  }
   if(resourceFocus)return await reviewResourceFocus(page,store,before,profile.theme);
   const views=[await screen(page,profile,'play')];
   if(profile.width===1512&&!chromiumPath){
@@ -1087,6 +1139,7 @@ async function run(browser,profile) {
   assert.deepEqual(store.read().context,before.context);
   return {width:profile.width,height:profile.height,theme:profile.theme,views,characterToolbar,resize,round:1,contextUnchanged:true};
  } finally {
+  releaseArt?.();
   await page?.close();
   if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok));}
   store.close();
@@ -1100,6 +1153,7 @@ const largeTablet=process.env.SKAZ_QA_LARGE_TABLET==='1';
 const narrowPhone=process.env.SKAZ_QA_NARROW_PHONE==='1';
 if((largePhone||narrowPhone)&&largeTablet)throw Error('Choose phone or tablet profiles');
 const resourceFocus=process.env.SKAZ_QA_RESOURCE_FOCUS==='1';
+if(resourceFocus&&process.env.SKAZ_QA_DELAY_ART==='1')throw Error('Use delayed art separately');
 if(resourceFocus&&(largePhone||narrowPhone||largeTablet))throw Error('Use resource focus separately');
 if(resourceFocus||largePhone||largeTablet)browserOptions.args=['--blink-settings=minimumFontSize=24'];
 if(process.env.SKAZ_QA_NATIVE_SCROLLBARS==='1')browserOptions.ignoreDefaultArgs=['--hide-scrollbars'];
