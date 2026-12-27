@@ -3288,9 +3288,15 @@ test('workspace notices respect both the stable scrollbar gutter and the zoomed 
    notice.getBoundingClientRect=()=>({left:210,right:310,width:100,top:12,bottom:56});
    return positionWorkspaceNotice();
   };
-  JSON.stringify([fits(0,320,0,320),fits(0,305,0,320),fits(0,320,100,200),fits(0,320,215,105),fits(0,320,180,140)]);
+  const ordinary=[fits(0,320,0,320),fits(0,305,0,320),fits(0,320,100,200),fits(0,320,215,105),fits(0,320,180,140)];
+  const safe=(edge,offsetLeft,width)=>{
+   globalThis.getComputedStyle=()=>({position:'static',visibility:'visible',
+    getPropertyValue:key=>key==='--notice-'+edge?'44px':''});
+   return fits(0,320,offsetLeft,width);
+  };
+  JSON.stringify({ordinary,right:safe('right',0,320),left:safe('left',0,320),zoom:safe('left',180,140)});
  `);
- assert.deepEqual(JSON.parse(result),[true,false,false,false,true]);
+ assert.deepEqual(JSON.parse(result),{ordinary:[true,false,false,false,true],right:false,left:true,zoom:false});
 });
 
 test('undo that cannot fit above the midpoint also avoids controls below it',()=>{

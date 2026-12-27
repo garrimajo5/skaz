@@ -2708,7 +2708,10 @@ function positionWorkspaceNotice(campaign=false){
  const viewport=window.visualViewport;
  const bounds=workspaceVerticalBounds(viewport);
  const topUndo=message.dataset?.position==='top';
- const top=topUndo?(viewport?.offsetTop??0):bounds.top;
+ // Translation can move a notice beyond its original CSS safe area.
+ const style=getComputedStyle(message);
+ const inset=edge=>parseFloat(style.getPropertyValue?.('--notice-'+edge))||0;
+ const top=Math.max(topUndo?0:bounds.top,(viewport?.offsetTop??0)+inset('top'));
  let bottom=topUndo?Math.min(bounds.bottom,top+(viewport?.height??window.innerHeight)/2):bounds.bottom;
  const headingControls=topUndo?'.play-heading h1, .play-heading button, ':'';
  const pageControls=campaign?campaignNoticeControls:workspaceNoticeControls[page]+
@@ -2739,8 +2742,8 @@ function positionWorkspaceNotice(campaign=false){
  // A stable scrollbar gutter can be included in visualViewport.width but cannot receive taps.
  const root=document.documentElement?.getBoundingClientRect?.();
  const start=viewport?.offsetLeft??0;
- const left=Math.max(start,root?.left??0);
- const right=Math.min(start+(viewport?.width??window.innerWidth),root?.right??Infinity);
+ const left=Math.max(start+inset('left'),root?.left??0);
+ const right=Math.min(start+(viewport?.width??window.innerWidth)-inset('right'),root?.right??Infinity);
  const emptyInventory=topUndo&&page==='inventory'&&$('#inventory-results .inventory-grid [role="status"]');
  const passiveInventory=page==='inventory'&&!message.querySelector('button');
  const withLabels=emptyInventory||passiveInventory
