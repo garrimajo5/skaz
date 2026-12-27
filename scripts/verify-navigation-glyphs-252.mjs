@@ -5,7 +5,7 @@ import {resolve} from 'node:path';
 import {decodeSource} from './art-derivatives.mjs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
-if(!process.argv[2])throw Error('Usage: node scripts/verify-navigation-glyphs-252.mjs PLAYWRIGHT_PACKAGE_JSON [--no-fonts] [--dialogs] [--large-type]');
+if(!process.argv[2])throw Error('Usage: node scripts/verify-navigation-glyphs-252.mjs PLAYWRIGHT_PACKAGE_JSON [--no-fonts] [--dialogs|--taps] [--large-type]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const fixture=createQuickAccessFixture({campaignPeople:true});
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
@@ -251,6 +251,66 @@ function navigationPalette(button){
  }finally{probe.remove();}
 }
 
+// A mouse move or an auto-scrolling locator screenshot can hide Chromium's tap overlay.
+async function checkTap(page,button,label){
+ await button.scrollIntoViewIfNeeded();
+ await settle(page);
+ const clip=await button.boundingBox();
+ assert.ok(clip&&await button.evaluate(reachable),label+' unreachable');
+ const scroll=await page.evaluate(()=>scrollY);
+ const touch=await page.context().newCDPSession(page);
+ try{
+  await touch.send('Input.dispatchTouchEvent',{type:'touchStart',
+   touchPoints:[{x:clip.x+clip.width/2,y:clip.y+clip.height/2}]});
+  await settle(page);
+  await page.screenshot({clip,scale:'css'}); // force a painted pressed state before release
+  await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await settle(page);
+  // Opening a nested section may scroll to reveal its heading and actions.
+  const selected=await button.boundingBox();
+  assert.ok(selected&&await button.evaluate(reachable),label+' missing after release');
+  // Rounded corners can rasterize differently while Chromium recomposites the button.
+  const interior={...selected,y:selected.y+8,height:selected.height-16};
+  const capture=async()=>decodeSource(await page.screenshot({clip:interior,scale:'css'})).pixels;
+  const first=await capture();
+  assert.equal(await button.getAttribute('aria-current'),'page',label+' selection');
+  assert.deepEqual(await button.evaluate(navigationPalette),
+   {text:true,icon:true,background:true,current:true},label+' selected colors');
+  await page.waitForTimeout(500); // compare with the same button after the native overlay fades
+  const last=await capture();
+  const dy=await page.evaluate(()=>scrollY)-scroll;
+  assert.deepEqual(selected,{...clip,y:clip.y-dy},label+' layout shifted');
+  assert.deepEqual(await button.boundingBox(),selected,label+' moved after release');
+  assert.ok(first.equals(last),label+' changed after release');
+ }finally{await touch.detach()}
+}
+
+async function taps(browser,theme){
+ for(const [width,height,colorScheme,nested] of [
+  [390,844,'light',true],[744,1133,'dark',true],
+  [1133,744,'light',true],[1512,982,'dark',false],
+ ]){
+  const page=await browser.newPage({viewport:{width,height},hasTouch:true,forcedColors:'active',colorScheme});
+  page.setDefaultTimeout(7500);
+  try{
+   const blocked=await prepare(page,theme);
+   await checkFonts(page,blocked);
+   assert.ok(await page.evaluate(()=>matchMedia('(forced-colors: active)').matches));
+   const nav=page.locator('.sidebar nav:visible,.bottomnav:visible');
+   await nav.locator('[data-page=hero]').tap();
+   await settle(page);
+   await checkTap(page,nav.locator('[data-page=spells]'),theme+' '+width+' magic');
+   const shortcut=nav.locator('[data-campaign-people-shortcut]');
+   assert.equal(await shortcut.isVisible(),!nested,theme+' '+width+' people shortcut');
+   if(nested)await nav.locator('[data-page=campaign]').tap();
+   const people=nested?page.locator('.campaign-sections button[data-target=people]'):shortcut;
+   await checkTap(page,people,theme+' '+width+' people');
+   console.log(theme,width,'stable taps',colorScheme);
+  }finally{await page.close()}
+ }
+}
+
+
 async function sample(browser,theme,forcedColors,width,height){
  const colorScheme=forcedColors==='active'&&(width===1320||width===820)?'dark':'light';
  const page=await browser.newPage({viewport:{width,height},hasTouch:true,forcedColors,colorScheme});
@@ -324,7 +384,9 @@ try{
  const before=await revision();
  const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:process.argv.includes('--large-type')?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
  try{
-  if(process.argv.includes('--dialogs')){
+  if(process.argv.includes('--taps')){
+   for(const theme of themes)await taps(browser,theme);
+  }else if(process.argv.includes('--dialogs')){
    for(const theme of themes)await dialogs(browser,theme);
   }else for(const theme of themes)for(const mode of ['none','active']){
    const rows=[];
