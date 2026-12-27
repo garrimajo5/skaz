@@ -149,10 +149,11 @@ try{
  const endpoint=origin+'/api/resources/change';
  const workspace=async()=>await (await fetch(origin+'/api/workspace')).json();
  const start=await workspace();
- const attempts=[];
+ const attempts=[],statuses=[];
  const loseFirst=async route=>{
   attempts.push(route.request().postDataJSON());
   const response=await route.fetch();
+  statuses.push(response.status());
   if(attempts.length===1)await route.abort();
   else await route.fulfill({response});
  };
@@ -160,6 +161,10 @@ try{
  try{
   await cast.tap();
   await page.locator('#sync-status[data-state=problem]').waitFor();
+  assert.deepEqual(statuses,[200]);
+  const accepted=await workspace();
+  assert.equal(accepted.revision,start.revision+1);
+  assert.deepEqual(accepted.state.slots,{...start.state.slots,3:start.state.slots[3]-1});
   await navigate('spells');
   await page.setViewportSize({width:820,height:1180});
   await Promise.all([nextWrite(),page.evaluate(()=>window.dispatchEvent(new Event('online')))]);
@@ -168,8 +173,9 @@ try{
   assert.ok(attempts[0].mutationId);
   assert.deepEqual(attempts[1],attempts[0]);
   const saved=await workspace();
-  assert.equal(saved.revision,start.revision+1);
-  assert.deepEqual(saved.state.slots,{...start.state.slots,3:start.state.slots[3]-1});
+  assert.deepEqual(statuses,[200,200]);
+  assert.equal(saved.revision,accepted.revision);
+  assert.deepEqual(saved.state,accepted.state);
  }finally{await page.unroute(endpoint,loseFirst)}
  await change(page.locator('#toast.show #undo'));
  await navigate('play');
