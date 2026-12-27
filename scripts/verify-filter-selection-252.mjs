@@ -9,7 +9,7 @@ const origin='http://127.0.0.1:4337';
 const fixture=createQuickAccessFixture({coinWalletWrites:true});
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 
-async function checkGroup(page,selector){
+async function checkGroup(page,selector,forcedColors){
  const group=page.locator(selector+':visible').first();
  const buttons=group.locator('button[aria-pressed]');
  await buttons.first().waitFor();
@@ -29,7 +29,7 @@ async function checkGroup(page,selector){
   return rows.map(row=>row.size);
  };
  const sizes=await inspect(0);
- await buttons.nth(1).tap();
+ await choose(page,buttons.nth(1),forcedColors);
  assert.deepEqual(await inspect(1),sizes,selector+' touch');
  await buttons.nth(1).press('Shift+Tab');
  await settle(page);
@@ -42,31 +42,32 @@ async function checkGroup(page,selector){
  assert.deepEqual(await inspect(0),sizes,selector+' keyboard');
 }
 
+async function choose(page,button,forcedColors){
+ await button.scrollIntoViewIfNeeded();
+ await button.tap();
+ await settle(page);
+ assert.equal(await button.getAttribute('aria-pressed'),'true');
+ if(forcedColors!=='active')return;
+ const selected=await button.evaluate(el=>{
+  const style=getComputedStyle(el);
+  const other=getComputedStyle(el.parentElement.querySelector('[aria-pressed=false]'));
+  return style.backgroundColor===other.color&&style.color===other.backgroundColor&&
+   style.color!==style.backgroundColor&&style.textDecorationLine.includes('underline')&&
+   [...el.children].every(child=>getComputedStyle(child).color===style.color);
+ });
+ assert.ok(selected,'selection follows system colors');
+ const first=await button.screenshot();
+ await page.waitForTimeout(550); // the native touch highlight fades during this interval
+ assert.ok(first.equals(await button.screenshot()),'selection changed after tap');
+}
+
 async function checkWallet(page,forcedColors){
  await page.locator('#inventory-wallet').tap();
  const coin=page.locator('[data-wallet-coin=sp]');
  const spend=page.locator('[data-wallet-kind=spend]');
  await coin.waitFor();
- const choose=async button=>{
-  await button.scrollIntoViewIfNeeded();
-  await button.tap();
-  await settle(page);
-  assert.equal(await button.getAttribute('aria-pressed'),'true');
-  if(forcedColors!=='active')return;
-  const selected=await button.evaluate(el=>{
-   const style=getComputedStyle(el);
-   const other=getComputedStyle(el.parentElement.querySelector('[aria-pressed=false]'));
-   return style.backgroundColor===other.color&&style.color===other.backgroundColor&&
-    style.color!==style.backgroundColor&&style.textDecorationLine.includes('underline')&&
-    [...el.children].every(child=>getComputedStyle(child).color===style.color);
-  });
-  assert.ok(selected,'wallet selection follows system colors');
-  const first=await button.screenshot();
-  await page.waitForTimeout(550); // the native touch highlight fades during this interval
-  assert.ok(first.equals(await button.screenshot()),'wallet selection changed after tap');
- };
- await choose(coin);
- await choose(spend);
+ await choose(page,coin,forcedColors);
+ await choose(page,spend,forcedColors);
  assert.equal(await coin.getAttribute('aria-pressed'),'true');
  await spend.press('Shift+Tab');
  await settle(page);
@@ -86,11 +87,12 @@ async function check(page,theme,forcedColors){
  await page.evaluate(()=>document.fonts.ready);
  for(const [route,group] of [['spells','.book-scopes'],['library','.catalog-layout'],['inventory','.inventory-quick-filters']]){
   await nav.locator('[data-page='+route+']').tap();
-  await checkGroup(page,group);
+  if(route==='library')await choose(page,page.locator('[data-catalog-kind=spell]'),forcedColors);
+  await checkGroup(page,group,forcedColors);
  }
  await checkWallet(page,forcedColors);
  await page.getByRole('button',{name:'Добавить предмет',exact:true}).first().tap();
- await checkGroup(page,'.inventory-picker-groups');
+ await checkGroup(page,'.inventory-picker-groups',forcedColors);
  await page.keyboard.press('Escape');
  await page.locator('dialog[open]').waitFor({state:'hidden'});
 }

@@ -270,21 +270,21 @@ body[data-theme="polar"] .play-effects {
 }
 @media (forced-colors: active) {
   /* Chromium can paint a dark tap overlay even with a transparent tap color.
-     Use the system palette for navigation and the wallet's two selectors. */
+     Use the system palette for navigation, wallet and filter buttons. */
   :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled,
-  #wallet-operations button:enabled[aria-pressed] {
+  :is(#wallet-operations, .catalog-kinds, .catalog-layout, .book-scopes, .inventory-quick-filters) button:enabled[aria-pressed] {
     forced-color-adjust: none;
     color: CanvasText !important;
     background: Canvas !important;
     border-color: CanvasText;
   }
   :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled[aria-current="page"],
-  #wallet-operations button:enabled[aria-pressed="true"] {
+  :is(#wallet-operations, .catalog-kinds, .catalog-layout, .book-scopes, .inventory-quick-filters) button:enabled[aria-pressed="true"] {
     color: Canvas !important;
     background: CanvasText !important;
   }
   :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled:focus-visible,
-  #wallet-operations button:enabled[aria-pressed]:focus-visible {
+  :is(#wallet-operations, .catalog-kinds, .catalog-layout, .book-scopes, .inventory-quick-filters) button:enabled[aria-pressed]:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: -3px;
   }
@@ -298,7 +298,7 @@ body[data-theme="polar"] .play-effects {
     outline: 2px solid currentColor;
   }
   :is(.sidebar nav, .bottomnav, .campaign-sections) button:enabled :is(span, [data-ui-icon], #pending-count),
-  #wallet-operations button:enabled[aria-pressed] :is(span, strong) {
+  :is(#wallet-operations, .catalog-kinds, .catalog-layout, .book-scopes, .inventory-quick-filters) button:enabled[aria-pressed] :is(span, strong, small) {
     color: inherit !important;
     background: transparent !important;
   }
