@@ -7,6 +7,7 @@ import {resolve} from 'node:path';
 
 const mode=process.argv[3];
 const checks=new Map([
+ ['--short-sidebar',verifyShortSidebar],['--short-sidebar-fallback',verifyShortSidebar],
  ['--tablet-route',verifyTabletRoute],['--dock-pan',verifyDockPan],['--note-route',verifyNoteRoute],
  ['--heading',verifyHeadingInsets],['--resources',verifyResourceInsets],
  ['--sheet',verifySheetInsets],['--health',verifyHealthInsets],
@@ -828,6 +829,85 @@ async function verifyHeadingInsets(page,session,size){
  }
 }
 
+async function verifyShortSidebar(page,session,size){
+ if(mode==='--short-sidebar-fallback'){
+  let blocked=0;
+  await page.route('**/*',route=>{
+   if(route.request().resourceType()!=='font')return route.continue();
+   blocked++;
+   return route.abort();
+  });
+  await page.emulateMedia({forcedColors:'active',colorScheme:size===16?'light':'dark'});
+  await page.reload();
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  assert.ok(blocked&&await page.evaluate(()=>matchMedia('(forced-colors: active)').matches));
+ }
+ const rail=page.locator('.sidebar nav');
+ const buttons=rail.locator('button:visible');
+ const sizes=[[1000,600],[1180,720],[1320,600],[1366,719],[1366,720],[1366,768],[1366,820],[1320,899],[1320,900],[1320,960],[1512,982]];
+ for(const left of [0,44]){
+  await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right:0,top:0,bottom:left?24:0}});
+  for(const [width,height] of sizes){
+   await page.setViewportSize({width,height});
+   await settle(page);
+   assert.equal(await page.locator('#workspace-session-date').isVisible(),height>=720,JSON.stringify([width,height,size,left,await page.locator('.workspace-session-card').textContent(),page.url()]));
+   // Stress the badge width without creating thousands of journal entries.
+   await page.evaluate(()=>{
+    const count=document.querySelector('#pending-count');
+    count.hidden=false;
+    count.textContent='1234';
+   });
+   await settle(page);
+   // Measure before any locator action can scroll the last destination into view.
+   const rows=await buttons.evaluateAll(measure);
+   const id=[width,height,size,left].join('/');
+   assert.equal(rows.length,width>=1320&&height>=900?10:9,id);
+   for(const row of rows){
+    assert.ok(row.visible&&row.drawn&&row.inside&&row.named&&row.rect[0]>=44&&row.rect[1]>=44,id+' '+JSON.stringify(row));
+   }
+  }
+ }
+ // Use physical coordinates. Locator.tap() would reveal a clipped row for us.
+ const tap=async key=>{
+  const button=rail.locator('[data-page='+key+']');
+  const box=await button.boundingBox();
+  await page.touchscreen.tap(box.x+box.width/2,box.y+box.height/2);
+  await page.locator('body[data-page='+key+']').waitFor();
+  await settle(page);
+  assert.equal(await button.getAttribute('aria-current'),'page');
+ };
+ const resize=async(width,height)=>{
+  await page.setViewportSize({width,height});
+  await settle(page);
+ };
+ await resize(1366,720);
+ await tap('library');
+ await tap('spells');
+ await tap('campaign');
+ await page.locator('.campaign-sections [data-target=people]').tap();
+ const people=rail.locator('[data-campaign-people-shortcut]');
+ await resize(1320,900);
+ await people.waitFor();
+ for(let i=0;i<20&&!await people.evaluate(b=>b===document.activeElement);i++){
+  await page.keyboard.press('Shift+Tab');
+ }
+ const [shortcut]=await people.evaluateAll(measure);
+ assert.ok(shortcut.focused&&shortcut.visible,JSON.stringify(shortcut));
+ for(const [width,height] of [[1366,720],[1000,600],[820,1180],[1320,900]]){
+  await resize(width,height);
+  const current=page.locator('.sidebar nav:visible [aria-current=page],.bottomnav:visible [aria-current=page]');
+  const [row]=await current.evaluateAll(measure);
+  assert.equal(row.key,height===900?'people':'campaign');
+  assert.ok(row.visible&&row.inside&&row.focused,JSON.stringify(row));
+ }
+ await page.keyboard.press('Tab');
+ const [last]=await rail.locator('button:focus').evaluateAll(measure);
+ assert.ok(last?.key==='library'&&last.focused&&last.visible,JSON.stringify(last));
+ await page.keyboard.press('Enter');
+ await page.locator('body[data-page=library]').waitFor();
+}
+
 async function verifyRailInsets(page,session,size){
  for(const [width,height] of [[1000,600],[1024,768],[1133,744],[1180,820],[1280,800],[1320,900],[1512,982]]){
   await page.setViewportSize({width,height});
@@ -1032,7 +1112,9 @@ async function verify(page,size){
  return {selections,rotations,peopleFocus:await verifyPeopleFocus(page)};
 }
 
-const fixture=createQuickAccessFixture({campaignPeople:true,journalProposal:mode==='--event',wizardBook:['--mark','--class-edit'].includes(mode),classAdvancement:mode==='--sheet',coinWalletWrites:mode==='--wallet',chargedItem:mode==='--charges',emptyThirdCircle:mode==='--manual'});
+const fixture=createQuickAccessFixture({campaignPeople:true,
+ session:verifyEdges===verifyShortSidebar?{name:'Длинная дорога к затерянной башне',playedOn:'2026-12-27'}:null,
+ journalProposal:mode==='--event',wizardBook:['--mark','--class-edit'].includes(mode),classAdvancement:mode==='--sheet',coinWalletWrites:mode==='--wallet',chargedItem:mode==='--charges',emptyThirdCircle:mode==='--manual'});
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
  const revision=async()=>(await (await fetch(origin+'/api/workspace')).json()).revision;

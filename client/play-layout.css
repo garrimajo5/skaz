@@ -838,10 +838,11 @@ body[data-theme="polar"] .play-effects {
     scroll-padding-block-start: var(--workspace-scroll-padding-start);
   }
   body {
-    /* Reserve room for sidebar labels when the browser enlarges text. */
+    /* Fallback fonts can have narrow digits. Allow for the height of the
+       letters as well as the four-digit badge at large minimum font sizes. */
     --rail-gutter: clamp(12px, 1.2vw, 18px);
     --rail-start: max(var(--rail-gutter), env(safe-area-inset-left, 0px));
-    --rail-content: max(clamp(146px, 13.89vw, 225px), min(30vw, calc(17ch + 4px)));
+    --rail-content: max(clamp(146px, 13.89vw, 225px), min(30vw, max(17ch + 4px, 19.8ex)));
     --workspace-nav-width: calc(var(--rail-content) + var(--rail-start) - var(--rail-gutter));
     --workspace-quick-width: 300px;
   }
@@ -945,6 +946,17 @@ body[data-theme="polar"] .play-effects {
   }
   body[data-page="play"] #toast { left: 50%; max-width: 90vw; transform: translateX(-50%); }
 }
+/* Keep the last destination visible with enlarged text. At 720px the
+   session card returns, and at 900px People gets a separate button. */
+@media (min-width: 1000px) and (600px <= height < 960px) and (orientation: landscape) {
+  .workspace-brand-title { line-height: 1.2; }
+  .sidebar nav button { padding-block: 3px; line-height: 1.25; }
+}
+@media (min-width: 1000px) and (720px <= height < 900px) and (orientation: landscape) {
+  .workspace-summary:not([hidden]) { padding-block-start: 6px; }
+  .workspace-session-card { padding-block: 6px; row-gap: 2px; }
+  .workspace-session-card :is(p, strong, time) { line-height: 1.2; }
+}
 /* The session card returns at 720px. Give excess height to the eight
    gaps between nine buttons before allowing a scrollbar to wrap labels. */
 @media (min-width: 1000px) and (min-height: 720px) and (orientation: landscape) {
@@ -956,7 +968,6 @@ body[data-theme="polar"] .play-effects {
 }
 @media (min-width: 1320px) and (min-height: 600px) and (orientation: landscape) {
   body { --workspace-wide-gutter: clamp(35px, 3.6vw, 64px); }
-  .workspace-session-card p { letter-spacing: .08em; text-transform: uppercase; }
   body[data-theme="polar"][data-workspace-shell="shared"] .shell > main {
     background-image: radial-gradient(ellipse 39% 312px at 81% 198px, #0d2632 20%, #0a202a 62%, transparent 100%);
   }
@@ -1003,6 +1014,8 @@ body[data-theme="polar"] .play-effects {
 
 @media (min-width: 1320px) and (min-height: 900px) and (orientation: landscape) {
   .sidebar { --rail-top: clamp(12px, calc(25vh - 213px), 32px); }
+  .workspace-session-card p { letter-spacing: .08em; text-transform: uppercase; }
+  .workspace-session-card:has(time:not([hidden])) :is(p, strong, time) { line-height: 1.2; }
   body[data-theme="polar"] {
     --workspace-charge-filled: #3bd2c0;
     --workspace-charge-empty: #284752;
