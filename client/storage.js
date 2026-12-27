@@ -1206,7 +1206,7 @@ const SkazStorage = (() => {
       toast(spellSavedMessage,undefined,{bookSaved:true});
       return payload;
     }
-    toast(operation === 'resource-undo' ? 'Изменение ресурса отменено' : operation === 'character-create' ? 'Создан персонаж: ' + payload.state.profile.name : operation === 'select' ? 'Выбран персонаж: ' + payload.state.profile.name : operation === 'proposal-create' ? 'Предложение ждёт подтверждения' : operation === 'proposal-decide' ? 'Решение по событию сохранено' : operation.startsWith('place-') ? 'Место сохранено' : operation.startsWith('quest-') ? 'Задание сохранено' : ['import-active','campaign-import'].includes(operation) ? 'Игра импортирована в новую кампанию' : operation === 'inventory-charges' ? 'Остаток зарядов сохранён' : operation === 'inventory-remove' ? 'Количество списано' : operation === 'inventory-undo' ? inventoryUndoneMessage : operation === 'inventory-add' ? inventoryAddedMessage : operation === 'session' ? 'Активная сессия: ' + sessionTitle() : 'Активна кампания: ' + payload.state.profile.campaign);
+    toast(operation === 'resource-undo' ? 'Изменение ресурса отменено' : operation === 'character-create' ? 'Создан персонаж: ' + payload.state.profile.name : operation === 'select' ? 'Выбран персонаж: ' + payload.state.profile.name : operation === 'proposal-create' ? 'Предложение ждёт подтверждения' : operation === 'proposal-decide' ? 'Решение по событию сохранено' : operation.startsWith('place-') ? 'Место сохранено' : operation.startsWith('quest-') ? 'Задание сохранено' : ['import-active','campaign-import'].includes(operation) ? 'Игра импортирована в новую кампанию' : operation === 'inventory-charges' ? 'Остаток зарядов сохранён' : operation === 'inventory-remove' ? `Списано ${data.quantity}` : operation === 'inventory-undo' ? inventoryUndoneMessage : operation === 'inventory-add' ? inventoryAddedMessage : operation === 'session' ? 'Активная сессия: ' + sessionTitle() : 'Активна кампания: ' + payload.state.profile.campaign);
     return payload;
   }
   const campaignPeopleAvailable=()=>!demo&&document.body.dataset.campaignPeople==='enabled';
@@ -1616,10 +1616,10 @@ const SkazStorage = (() => {
       }
       inventoryCache=structuredClone(data);
       let reuse=previous&&inventoryCanRetainRows(previous.entries,data.entries);
-      const oldControl=previous&&document.activeElement?.closest?.('[data-inventory-delta]');
+      const oldControl=previous&&document.activeElement?.closest?.('[data-inventory-delta],[data-inventory-remove],[data-inventory-read]');
       const oldRow=oldControl?.closest('[data-inventory-index]');
       const oldId=oldRow?previous.entries[Number(oldRow.dataset.inventoryIndex)]?.catalogId:null;
-      const oldPosition=oldRow?[...root.querySelectorAll('[data-inventory-index]')].indexOf(oldRow):-1;
+      const oldPosition=oldRow?inventoryFilter.offset+[...root.querySelectorAll('[data-inventory-index]')].indexOf(oldRow):-1;
       const filterDraft=previous?['#inventory-query','#inventory-attunement'].map(selector=>[selector,root.querySelector(selector)]):[];
       const activeFilter=document.activeElement;
       const focusedWriteAction=previous&&resourceConflictInContext()&&
@@ -1801,10 +1801,11 @@ const SkazStorage = (() => {
         const index=data.entries.findIndex(item=>item.catalogId===oldId);
         const row=root.querySelector('[data-inventory-index="'+index+'"]');
         const rows=root.querySelectorAll('[data-inventory-index]');
-        const nearby=rows[Math.min(oldPosition,rows.length-1)];
+        const nearby=rows[Math.min(oldPosition-inventoryFilter.offset,rows.length-1)];
         // A repeated Enter must never spend a different item when a row disappears.
-        const same=row?.querySelector('[data-inventory-delta="'+oldControl.dataset.inventoryDelta+'"]');
-        const target=same||nearby?.querySelector('button[data-inventory-read]')||root.querySelector('#inventory-query');
+        const delta=oldControl.dataset.inventoryDelta;
+        const same=delta&&row?.querySelector('[data-inventory-delta="'+delta+'"]');
+        const target=same||(row||nearby)?.querySelector('button[data-inventory-read]')||root.querySelector('#inventory-query');
         target?.focus({preventScroll:true});
         if(!same&&target&&typeof revealReadingFocus==='function')revealReadingFocus(target);
       }

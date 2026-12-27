@@ -3619,6 +3619,35 @@ test('network and empty successful responses are readable while explicit server 
  }
 });
 
+test('inventory reflow keeps reading near a spent item and never transfers a write action to a neighbour',async()=>{
+ for(const control of ['remove','delta','read']){
+  let entries=['a','b','c'].map(catalogId=>({catalogId,quantity:1,entry:{kind:'item',name:{ru:catalogId,en:catalogId},item:{type:'potion'}}}));
+  const h=harness(memory(),memory(),async url=>url==='/api/workspace'?response(payload(0)):
+   response({...payload(0),entries:structuredClone(entries),undo:null}),undefined,undefined,true);
+  await h.api.boot();
+  h.setPage('inventory');
+  const root=h.get('inventory-page');
+  const focused=[];
+  const row=i=>({dataset:{inventoryIndex:String(i)},querySelector:selector=>({
+   focus:()=>focused.push([i,selector])
+  })});
+  const oldRows=[row(0),row(1),row(2)],newRows=[row(0),row(1)];
+  const button={
+   isConnected:true,dataset:control==='delta'?{inventoryDelta:'-1'}:{},
+   closest:selector=>selector==='[data-inventory-index]'?oldRows[1]:selector.includes('[data-inventory-'+control+']')?button:null
+  };
+  root.querySelector=()=>null;
+  root.querySelectorAll=selector=>selector==='[data-inventory-index]'?(button.isConnected?oldRows:newRows):[];
+  await h.api.inventory({preserveDialog:true});
+  h.document.activeElement=button;
+  Object.defineProperty(root,'innerHTML',{get:()=>'<h2 id="inventory-view"></h2>',set:()=>{button.isConnected=false;}});
+  entries.splice(1,1);
+  assert.equal(h.api.updateInventoryResources(root),true);
+  await tick();
+  assert.deepEqual(focused,[[1,'button[data-inventory-read]']],control);
+ }
+});
+
 test('a resource update retains same inventory markup, binds the confirmed revision and clears denied access',async()=>{
  let current=payload(0),finish;
  let entries=[{catalogId:'potion',quantity:2,entry:{kind:'item',name:{ru:'Зелье',en:'Potion'},item:{type:'potion'}}}];

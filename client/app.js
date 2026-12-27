@@ -2554,9 +2554,9 @@ function revealReadingFocus(target){
  const rect=group?.getBoundingClientRect();
  const fits=rect&&rect.height+margin*2<=bottom-top;
  const bounds=fits?rect:target.getBoundingClientRect();
- // With enlarged text a spell description can exceed the space above the dock.
+ // With enlarged text a spell or item can exceed the space above the dock.
  if(bounds.height+margin*2>bottom-top){
-  if(target.dataset?.playRead)return revealCatalogTitle(target);
+  if(target.dataset?.playRead||target.dataset?.inventoryRead!==undefined)return revealCatalogTitle(target);
   if(target.dataset?.playCast)return revealPlayDialogTrigger(target);
  }
  if(!fits&&group?.matches?.('.quest-card-heading')){
