@@ -275,10 +275,14 @@ async function pending(browser,width,height,theme,keyboard){
   const clear=async route=>{
    assert.equal(await fold.count(),1);
    assert.equal(await el('.concentration-question').getAttribute('data-check-id'),before.state.concentrationChecks[0].id);
-   assert.ok(await fold.evaluate(button=>{
+   const reachable=button=>{
     const r=button.getBoundingClientRect();
     return r.width>=44&&r.height>=44&&button.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
-   }),'cannot reach check on '+route);
+   };
+   assert.ok(await fold.evaluate(reachable),'cannot reach check on '+route);
+   const undo=el('#toast.show #undo');
+   assert.equal(await undo.count(),1,'missing damage undo on '+route);
+   assert.ok(await undo.evaluate(reachable),'cannot undo damage on '+route+' at '+width);
    const covered=await p.evaluate(()=>{
     const list=document.querySelectorAll('.concentration-fold,[data-concentration-answer],#undo,#session-menu-trigger,.hero-toolbar button,.book-cast-link');
     return Array.from(list).filter(button=>{
@@ -300,6 +304,8 @@ async function pending(browser,width,height,theme,keyboard){
    await press(p.locator(rail).locator('[data-page='+route+']'));
    await verify(route);
   };
+  await settle(p);
+  await clear('play before navigation');
   await jump('library');
   await p.goBack();await verify('spells');
   await p.goForward();await verify('library');
@@ -349,7 +355,28 @@ async function pending(browser,width,height,theme,keyboard){
   await damage();
   assert.equal(await fold.getAttribute('aria-expanded'),'true');
   assert.notEqual(await el('.concentration-question').getAttribute('data-check-id'),before.state.concentrationChecks[0].id);
-  assert.equal((await workspace()).state.hp,12);
+  const second=await workspace();
+  assert.equal(second.state.hp,12);
+  await press(fold);
+  const destination=keyboard?'hero':'library';
+  await press(p.locator(rail).locator('[data-page='+destination+']'));
+  await check(p,destination);
+  assert.equal(await fold.getAttribute('aria-expanded'),'false');
+  const [reply]=await Promise.all([
+   p.waitForResponse(origin+'/api/resources/change'),press(el('#toast.show #undo'))
+  ]);
+  assert.equal(reply.status(),200);
+  await ready();
+  assert.equal(await fold.count(),0);
+  await p.reload();
+  await ready();
+  const saved=await workspace();
+  assert.equal(saved.revision,second.revision+1);
+  assert.equal(saved.state.hp,15);
+  assert.equal(saved.state.concentration,before.state.concentration);
+  assert.deepEqual(saved.state.concentrationChecks,[]);
+  assert.deepEqual(saved.state.slots,before.state.slots);
+  assert.equal(await fold.count(),0);
   console.log('pending',width,height,theme,keyboard?'keyboard':'touch','OK');
  }finally{await p?.close();if(game.server.listening)await game.stop()}
 }
