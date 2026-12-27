@@ -37,13 +37,24 @@ async function check(browser,width,height,theme,mode){
    await reply.dispose();
    await route.abort('failed');
   },{times:1});
-  if(mode==='fold'||mode==='foldRetry'){
+  if(mode==='fold'||mode==='foldRetry'||mode==='foldSummon'){
+   const summon=mode==='foldSummon';
+   if(summon){
+    await p.locator('#play-summons').tap();
+    const form=p.locator('#play-summon-form');
+    await form.locator('[name=name]').fill('Страж');
+    await form.locator('[name=hp]').fill('8');
+    await form.locator('[name=maximum]').fill('12');
+    await form.locator('button[type=submit]').tap();
+    await form.waitFor({state:'hidden'});
+    await p.locator('#play-actor-next').tap();
+   }
    await p.locator('#play-battle-toggle').tap();
    await write(cast('detect-magic'));
    await p.locator('#workspace-health').tap();
    const field=p.locator('#hp-value');
    await field.fill('3');
-   const lost=mode==='foldRetry';
+   const lost=mode==='foldRetry'||summon;
    if(lost){
     await lose();
     await field.press('Enter');
@@ -51,6 +62,11 @@ async function check(browser,width,height,theme,mode){
    }else await write(field);
    const before=await read();
    assert.equal(before.state.concentrationChecks.length,1);
+   if(summon){
+    await p.locator('#play-actor-prev').press('Enter');
+    assert.ok(await p.locator('.play-screen').getAttribute('data-play-summon-id'));
+    await p.locator('#workspace-concentration-check .concentration-fold').waitFor();
+   }
    const fold=p.locator('.concentration-fold');
    const copy=p.locator('.concentration-copy');
    const hit=el=>{
@@ -106,6 +122,8 @@ async function check(browser,width,height,theme,mode){
    assert.ok(await copy.evaluate(el=>document.activeElement===el));
    const current=await read();
    assert.equal(current.revision,before.revision);
+   assert.equal(current.state.hp,15);
+   if(summon)assert.equal(await p.locator('.play-hp-current').innerText(),'8');
    assert.deepEqual(current.state.concentrationChecks,before.state.concentrationChecks);
    await write(p.locator('[data-concentration-answer=pass]'));
    assert.deepEqual((await read()).state.concentrationChecks,[]);
@@ -444,6 +462,7 @@ async function suite(){
   console.log(w,h,theme,'fold, round, rotation and answer OK');
  }
  await check(browser,640,360,'coal','foldRetry');
+ await check(browser,844,390,'polar','foldSummon');
  console.log('folded HP retry without duplicate damage or focus loss OK');
  if(process.env.SKAZ_QA_FOLD==='1')return;
  for(const [w,h,theme] of [[568,320,'polar'],[640,360,'coal'],[740,320,'atlas'],[667,375,'polar'],[812,375,'coal']]){

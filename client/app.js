@@ -935,7 +935,7 @@ function concentrationFocus(){
  const question=control?.closest?.('.concentration-question');
  if(!question)return null;
  const answer=control.dataset.concentrationAnswer;
- if(!answer&&control!==question.querySelector('.concentration-copy'))return null;
+ if(!answer&&control!==question.querySelector('.concentration-copy')&&control!==question.querySelector('.concentration-fold'))return null;
  return {control,answer,checkId:question.dataset.checkId};
 }
 function restoreConcentrationFocus(previous,host){
@@ -1204,6 +1204,11 @@ function patchQuickExtras(current,draft){
 function patchQuickConcentration(current,draft){
  const end=current.querySelector('#quick-end-concentration'),nextEnd=draft.querySelector('#quick-end-concentration');
  if(!end||!nextEnd||end.dataset.concentration!==nextEnd.dataset.concentration||current.className!==draft.className)return false;
+ if(!patchConcentrationQuestion(current,draft))return false;
+ SkazUI.patchButton(end,nextEnd);
+ return true;
+}
+function patchConcentrationQuestion(current,draft){
  const answers=[...current.querySelectorAll('[data-concentration-answer]')];
  const nextAnswers=[...draft.querySelectorAll('[data-concentration-answer]')];
  if(answers.length!==nextAnswers.length||answers.some(({dataset},index)=>{
@@ -1211,9 +1216,8 @@ function patchQuickConcentration(current,draft){
   return dataset.concentrationAnswer!==next.concentrationAnswer||dataset.checkId!==next.checkId;
  }))return false;
  const copy=current.querySelector('.concentration-copy'),nextCopy=draft.querySelector('.concentration-copy');
- if(Boolean(copy)!==Boolean(nextCopy))return false;
+ if(Boolean(copy)!==Boolean(nextCopy)||copy?.getAttribute('aria-label')!==nextCopy?.getAttribute('aria-label'))return false;
  if(copy&&!copy.isEqualNode(nextCopy))copy.replaceChildren(...nextCopy.childNodes);
- SkazUI.patchButton(end,nextEnd);
  answers.forEach((button,index)=>SkazUI.patchButton(button,nextAnswers[index]));
  return true;
 }
@@ -1426,7 +1430,14 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  const ready=SkazStorage.readyToDisplay?.()!==false;
  const concentrationHost=$('#workspace-concentration-check');
  const floatingCheck=ready&&quick.hidden?concentrationQuestion():'';
- if(concentrationHost.innerHTML!==floatingCheck)concentrationHost.innerHTML=floatingCheck;
+ if(concentrationHost.innerHTML!==floatingCheck){
+  // The expanded state belongs to this check, not the incoming server snapshot.
+  if(floatingCheck&&concentrationHost.firstElementChild&&(sameCheckScope||updateResources)){
+   const template=document.createElement('template');
+   template.innerHTML=floatingCheck;
+   if(!patchConcentrationQuestion(concentrationHost,template.content))concentrationHost.replaceChildren(template.content);
+  }else concentrationHost.innerHTML=floatingCheck;
+ }
  workspaceSummary.hidden=!ready;
  if(!ready){
   if(page==='campaign')SkazCampaign.unmount();
