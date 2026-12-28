@@ -46,17 +46,60 @@ async function check(browser,theme,font){
    if(width===320)assert.equal(report.stacked,font===24,context);
    assert.ok(report.focus,context);
   }
+  const ability=page.getByRole('button',{name:'Открыть проверки и навыки',exact:true});
+  async function checkAbilityFocus(stage,width,height){
+   const report=await ability.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    const hit=y=>el.contains(document.elementFromPoint(r.left+r.width/2,y));
+    return {top:r.top,bottom:r.bottom,focused:document.activeElement===el,visible:hit(r.top+4)&&hit(r.bottom-4)};
+   });
+   assert.ok(report.focused&&report.visible,JSON.stringify({stage,theme,font,width,height,report}));
+  }
+  for(const [width,height] of [[320,568],[390,844],[744,1133],[820,1180],[1000,600],[568,320],[844,390],[1133,744],[1180,820],[600,1000]]){
+   await page.setViewportSize({width,height});
+   await frame(page);
+   await control.focus();
+   await page.keyboard.press('Tab');
+   await frame(page);
+   await checkAbilityFocus('Tab',width,height);
+   await page.setViewportSize({width:height,height:width});
+   await frame(page);
+   await frame(page);
+   await checkAbilityFocus('rotate',height,width);
+   await page.keyboard.press('Enter');
+   await page.locator('#dialog').getByRole('heading',{name:'Проверки и навыки',exact:true}).waitFor({timeout:3000});
+   await page.keyboard.press('Escape');
+   await page.locator('#dialog').waitFor({state:'hidden'});
+   await frame(page);
+   await checkAbilityFocus('Escape',height,width);
+   await ability.tap();
+   await page.locator('#dialog').waitFor();
+   await page.setViewportSize({width,height});
+   await frame(page);
+   const close=page.locator('#dialog .dialog-close');
+   assert.ok(await close.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   }),JSON.stringify({theme,font,width,height}));
+   await close.tap();
+   await page.locator('#dialog').waitFor({state:'hidden'});
+   await frame(page);
+   await checkAbilityFocus('tap close',width,height);
+  }
   await control.tap();
   assert.equal(await page.locator('.play-character-checks').evaluate(d=>d.open),false);
-  console.log(theme,font,'9 views OK');
+  console.log(theme,font,'9 views, 20 rotations OK');
  }finally{await page.close()}
 }
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+ const revision=async()=>(await (await fetch('http://127.0.0.1:4337/api/workspace')).json()).revision;
+ const before=await revision();
  for(const font of [0,24]){
   const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],
    args:font?['--blink-settings=minimumFontSize='+font]:[]});
   try{for(const theme of ['polar','coal','atlas'])await check(browser,theme,font)}
   finally{await browser.close()}
  }
+ assert.equal(await revision(),before);
 }finally{if(fixture.server.listening)await fixture.stop()}
