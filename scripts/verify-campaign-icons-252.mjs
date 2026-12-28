@@ -8,7 +8,7 @@ const [pkg,out,mode]=process.argv.slice(2);
 if(!pkg||!out||(mode&&mode!=='observe'))throw Error('Usage: node scripts/verify-campaign-icons-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [observe]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
-const profiles=[[1512,982],[1180,820],[820,1180],[744,1133],[390,844],[320,568],[568,320]];
+const profiles=[[1512,982],[1180,820],[820,1180],[744,1133],[391,844],[390,844],[360,740],[320,568],[568,320]];
 const sections=[
  ['people','Персонажи','people'],['journal','Дневник','volumes'],
  ['actions','История действий','history'],['overview','Обзор','campaign']
@@ -78,11 +78,14 @@ try{
         text.selectNodeContents(el.lastChild);
         const lines=Array.from(text.getClientRects());
         const inside=r=>r.left>=box.left-1&&r.right<=box.right+1&&r.top>=box.top-1&&r.bottom<=box.bottom+1;
-        return {height:box.height,icon:svg.width,inside:inside(svg)&&lines.every(inside),
+        const caption=text.getBoundingClientRect();
+        const offset=(svg.left+caption.right-box.left-box.right)/2;
+        return {offset,gap:caption.left-svg.right,height:box.height,icon:svg.width,inside:inside(svg)&&lines.every(inside),
          overlap:lines.some(r=>r.left<svg.right&&r.right>svg.left&&r.top<svg.bottom&&r.bottom>svg.top),
          overflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
        });
        assert.ok(bounds.icon>=16&&bounds.height>=44&&bounds.inside&&!bounds.overlap&&bounds.overflow<=1,label+' '+JSON.stringify(bounds));
+       if(width<=390)assert.ok(Math.abs(bounds.offset)<=1&&Math.abs(bounds.gap-6)<=1,label+' '+JSON.stringify(bounds));
        const current=await geometry();
        assert.deepEqual(current.map(r=>r.slice(2)),initial.map(r=>r.slice(2)),label);
        assert.deepEqual(current.map(r=>[r[0]-current[0][0],r[1]-current[0][1]]),
