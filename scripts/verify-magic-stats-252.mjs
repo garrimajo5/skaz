@@ -1,0 +1,118 @@
+import assert from 'node:assert/strict';
+import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
+import {createQuickAccessFixture} from './quick-access-fixture.mjs';
+
+const [pkg,...flags]=process.argv.slice(2);
+if(!pkg||flags.some(f=>f!=='--large-type'))throw Error('Usage: node scripts/verify-magic-stats-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type]');
+const {chromium}=createRequire(resolve(pkg))('playwright');
+const origin='http://127.0.0.1:4337';
+const endpoint=origin+'/api/character-sheet';
+const frame=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+async function check(browser,width,height,theme,mode){
+ const game=createQuickAccessFixture({wizardBook:true});
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+ page.setDefaultTimeout(6000);
+ const el=sel=>page.locator(sel);
+ const writes=[],errors=[];
+ page.on('pageerror',e=>errors.push(e.message));
+ page.on('request',req=>{if(req.url()===endpoint)writes.push(req.postDataJSON())});
+ const settings=el('#edit-sheet-magic'),confirm=el('#sheet-confirm');
+ const ready=el('#sync-status[data-state=ready]');
+ const route=name=>el('nav:visible [data-page='+name+']:visible').first().press('Enter');
+ const stats=selector=>el(selector+' .spell-stat').evaluateAll(cards=>cards.map(c=>[
+  c.querySelector('strong').textContent,c.querySelector('small')?.textContent??''
+ ]));
+ const change=async(dc,attack)=>{
+  await settings.press('Enter');
+  await el('#sheet-casting').selectOption('int');
+  await el('#sheet-dc').fill(dc);
+  await el('#sheet-attack').fill(attack);
+  await el('#sheet-form button[type=submit]').press('Enter');
+  await confirm.waitFor();
+ };
+ const checkReturn=async()=>{
+  await el('#dialog').waitFor({state:'hidden'});
+  await ready.waitFor();
+  await frame(page);
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'edit-sheet-magic');
+  assert.match(await el('#toast').textContent(),/Ручной лист сохранён/);
+  const hits=await el('.magic-resources .panel-title, #magic-slot-balances .spell-stat').evaluateAll(nodes=>{
+   const t=document.querySelector('#toast').getBoundingClientRect();
+   return nodes.filter(n=>{
+    const r=n.getBoundingClientRect();
+    return Math.min(t.bottom,r.bottom)-Math.max(t.top,r.top)>1&&Math.min(t.right,r.right)-Math.max(t.left,r.left)>1;
+   }).map(n=>n.textContent);
+  });
+  assert.deepEqual(hits,[]);
+ };
+ try{
+  await new Promise((ok,fail)=>game.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+  await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+  await page.goto(origin+'/#spells');
+  await ready.waitFor();
+  const read=async()=>await (await page.request.get(origin+'/api/workspace')).json();
+  const before=await read();
+  await change('0','-2');
+  const manual=[['0','изменено вручную'],['-2','изменено вручную']];
+  assert.deepEqual(await stats('.sheet-review'),manual);
+  const gate=Promise.withResolvers();
+  await page.route(endpoint,async route=>{
+   await gate.promise;
+   if(mode==='lost'){
+    const response=await route.fetch();
+    assert.equal(response.status(),200);
+    await response.dispose();
+    await route.abort('failed');
+   }else if(mode==='503')await route.fulfill({status:503,json:{error:'Временная ошибка'}});
+   else await route.continue();
+  },{times:1});
+  try{
+   const sent=page.waitForRequest(endpoint);
+   await confirm.press('Enter');
+   await sent;
+   await frame(page);
+   assert.ok(await confirm.isVisible());
+   assert.equal(await page.evaluate(()=>document.activeElement.id),'sheet-confirm');
+   await page.keyboard.press('Enter');
+   await frame(page);
+   assert.equal(writes.length,1);
+  }finally{gate.resolve()}
+  if(mode!=='success'){
+   await page.getByRole('button',{name:'Повторить сохранение',exact:true}).waitFor();
+   assert.deepEqual(await stats('.sheet-review'),manual);
+   await page.setViewportSize({width:height,height:width});
+   await frame(page);
+   await confirm.tap();
+  }
+  await checkReturn();
+  if(mode!=='success')assert.deepEqual(writes[1],writes[0]);
+  assert.deepEqual(await stats('.magic-resources'),manual);
+  const saved=await read();
+  assert.equal(saved.revision,before.revision+1);
+  assert.deepEqual(saved.characterSheet,{...before.characterSheet,spellcasting:{ability:'int',dcOverride:0,attackOverride:-2}});
+  await route('play');
+  await el('.play-character-checks summary').press('Enter');
+  assert.deepEqual(await stats('.play-spell-stats'),manual);
+  await route('spells');
+  await change('','');
+  const automatic=await stats('.sheet-review');
+  assert.equal(automatic.length,2);
+  assert.ok(automatic.every(([value,note])=>/^[+-]?\d+$/.test(value)&&!note));
+  await confirm.tap();
+  await checkReturn();
+  assert.deepEqual(await stats('.magic-resources'),automatic);
+  await route('play');
+  await el('.play-character-checks summary').press('Enter');
+  assert.deepEqual(await stats('.play-spell-stats'),automatic);
+  const final=await read();
+  assert.equal(final.revision,before.revision+2);
+  assert.deepEqual(final.characterSheet,{...before.characterSheet,spellcasting:{ability:'int',dcOverride:null,attackOverride:null}});
+  assert.deepEqual(errors,[]);
+  console.log(theme,width,height,mode,'OK');
+ }finally{await page.close();if(game.server.listening)await game.stop()}
+}
+const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:flags.length?['--blink-settings=minimumFontSize=24']:[]});
+try{
+ for(const profile of [[320,568,'polar','success'],[390,844,'coal','503'],[744,1133,'atlas','lost'],[1133,744,'coal','503'],[568,320,'atlas','lost'],[1512,982,'polar','success']])await check(browser,...profile);
+}finally{await browser.close()}

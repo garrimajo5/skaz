@@ -2411,7 +2411,7 @@ const workspaceNoticeControls={
  hero:characterNoticeControls+', .hero-biography :is(button,textarea,h2), .rule-warnings summary',
  spells:characterNoticeControls+
   ', .play-hero-band :is(.play-hero-name strong, .play-armor-summary strong, .play-effects > div > span, .play-gold strong)'+
-  ', #magic-slot-balances :is(button, .tracker-empty), '+bookToolbarControls+
+  ', .magic-resources .panel-title, #magic-slot-balances :is(button, .tracker-empty, .spell-stat), '+bookToolbarControls+
   ', #personal-spell-results :is(button:not(.entry-primary), .entry-name), #spell-catalog-setup button, [data-book-empty], [data-book-empty] + p',
  // Keep the visible labels of full-card and full-row buttons clear.
  library:'.workspace-actions button, .catalog :is(input:not([type="hidden"]), select, button:not(.catalog-tile-open,.entry-primary), summary), .catalog-tile-open :is(.catalog-tile-heading,.catalog-tile-read), .catalog-row .entry-primary .entry-name',
