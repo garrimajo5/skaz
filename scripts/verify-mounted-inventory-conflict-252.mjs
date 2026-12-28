@@ -5,12 +5,13 @@ import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const [playwright,output,...flags]=process.argv.slice(2);
-if(!playwright||!output||flags.some(flag=>!['--large-type','--retry','--rotate'].includes(flag))){
- throw new Error('Usage: node scripts/verify-mounted-inventory-conflict-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--retry] [--rotate]');
+if(!playwright||!output||flags.some(flag=>!['--large-type','--retry','--rotate','--deny-first'].includes(flag))){
+ throw new Error('Usage: node scripts/verify-mounted-inventory-conflict-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--retry] [--rotate] [--deny-first]');
 }
 const largeType=flags.includes('--large-type');
 const rotate=flags.includes('--rotate');
-const retryMode=rotate||flags.includes('--retry');
+const denyFirst=flags.includes('--deny-first');
+const retryMode=denyFirst||rotate||flags.includes('--retry');
 const repo=fileURLToPath(new URL('../',import.meta.url));
 const require=createRequire(resolve(playwright));
 const {chromium}=require('playwright');
@@ -172,13 +173,17 @@ async function run(browser,profile){
    await page.locator('#resource-review-accept').click();
    await page.getByRole('button',{name:'Сверить заново'}).click();
   }
-  const denied=profile.theme==='atlas';
+  const denied=denyFirst||profile.theme==='atlas';
   let reads=0;
   const overlaps=[];
   if(retryMode)await page.route('**/api/inventory',route=>{
    reads++;
-   if(reads===1)return route.abort();
-   if(reads===2)return route.fulfill({status:denied?403:503,json:{error:'Unavailable'}});
+   if(reads===1){
+    if(!denyFirst)return route.abort();
+    const status={polar:401,coal:404,atlas:403}[profile.theme];
+    return route.fulfill({status,json:{error:'No access'}});
+   }
+   if(reads===2)return route.fulfill({status:denied&&!denyFirst?403:503,json:{error:'Unavailable'}});
    return route.continue();
   });
   await page.getByRole('button',{name:'Принять сервер и архивировать очередь'}).click();
@@ -188,10 +193,12 @@ async function run(browser,profile){
    for(let attempt=1;attempt<=2;attempt++){
     await retry.waitFor();
     assert.equal(reads,attempt);
+    assert.match(await page.locator('#inventory-page [data-inventory-receipt]').innerText(),/Версия принята. Очередь в архиве/);
+    assert.equal(await page.locator('#toast.show').count(),0);
     assert.equal(await input.count(),0);
     assert.equal(await page.locator(selectors.card).count(),0);
     const alert=page.locator('#inventory-page [role=alert]');
-    assert.match(await alert.innerText(),denied&&attempt===2?/вход и доступ/:/соединение/);
+    assert.match(await alert.innerText(),denyFirst||(denied&&attempt===2)?/вход и доступ/:/соединение/);
     if(!rotate){
      await retry.press('Enter');
      continue;
@@ -210,8 +217,9 @@ async function run(browser,profile){
     assert.ok(reachable,`Retry after rotation: ${profile.width} ${profile.theme} attempt ${attempt}`);
     // Passive notices may cover text despite a successful hit test on the button.
     overlaps.push(await retry.evaluate(button=>{
-     const toast=document.querySelector('#toast').getBoundingClientRect();
+     const toast=document.querySelector('#toast.show')?.getBoundingClientRect();
      const overlap=node=>{
+      if(!toast)return 0;
       const range=document.createRange();
       range.selectNodeContents(node);
       const text=range.getBoundingClientRect();
@@ -220,6 +228,16 @@ async function run(browser,profile){
      };
      return {alertPx:overlap(document.querySelector('#inventory-page [role=alert]')),buttonPx:overlap(button)};
     }));
+    assert.deepEqual(overlaps.at(-1),{alertPx:0,buttonPx:0});
+    const covered=await retry.evaluate(button=>{
+     const block=button.closest('[data-inventory-failure]').getBoundingClientRect();
+     const crest=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+     const dock=document.querySelector('.bottomnav').getBoundingClientRect();
+     const start=getComputedStyle(document.querySelector('#sync-status')).position==='fixed'?crest.bottom:0;
+     const end=dock.height?dock.top:innerHeight;
+     return block.height<=end-start&&(block.top<start||block.bottom>end);
+    });
+    assert.equal(covered,false,'The error and retry should fit between crest and dock');
     if(attempt===2)await page.screenshot({path:join(output,profile.width+'-'+profile.theme+'-retry.png'),scale:'css'});
     await page.keyboard.press('Enter');
    }
@@ -228,6 +246,7 @@ async function run(browser,profile){
   await turn(page);
   if(retryMode){
    assert.equal(reads,3);
+   assert.equal(await page.locator('[data-inventory-receipt]').count(),0);
    const restored=await signature();
    assert.deepEqual(restored.slice(4,7),[old[4],1,'inventory-page']);
    if(denied)assert.equal(restored[0],'Potion of Healing');
@@ -254,7 +273,7 @@ async function run(browser,profile){
   assert.deepEqual(final.context,original.context);
   assert.equal(final.state.slots[1],original.state.slots[1]);
   assert.equal(commands.filter(url=>url.endsWith('/api/resources/change')).length,1);
-  return {profile,retryMode,rotate,overlaps,reads,pending,conflict,artRequestsAfter,readOnly,revision:final.revision,commands};
+  return {profile,retryMode,rotate,denyFirst,overlaps,reads,pending,conflict,artRequestsAfter,readOnly,revision:final.revision,commands};
  }finally{
   finish?.();
   await context?.close();

@@ -371,7 +371,13 @@ const SkazStorage = (() => {
         }
         validateReviewSnapshot(fresh);
         resourceQueue.archiveAndReset(fresh,resourceQueue.key+':archive:'+crypto.randomUUID());
-        apply(fresh,{retainPages:['library','inventory']});closeModal();toast('Принята серверная версия. Очередь сохранена в архиве браузера');
+        const beforeRead=inventorySerial;
+        apply(fresh,{retainPages:['library','inventory']});
+        closeModal();
+        const text='Принята серверная версия. Очередь сохранена в архиве браузера';
+        const dismiss=toast(text,undefined,{dismissible:true});
+        const root=inventorySerial!==beforeRead&&document.getElementById('inventory-page');
+        if(root)inventoryReceipt={token:inventorySerial,dismiss};
       }catch(error){
         if(reviewing())toast(error.message,undefined,{error:true,persistent:true,inDialog:true,dialogTop:true,dialogAction:accept});
       }finally{
@@ -1560,6 +1566,7 @@ const SkazStorage = (() => {
   }
   let inventorySerial=0,mountedInventory=null;
   const pendingChargeReturns=new WeakMap();
+  let inventoryReceipt=null;
   // Unit numbers are positions within one stack, not persistent item IDs.
   const chargeSelections=new WeakMap();
   function inventoryItemControl(root,catalogId,control){
@@ -1683,7 +1690,7 @@ const SkazStorage = (() => {
     const state=sheetSaveStatus();
     return state?SkazUI.sheetSaveNotice(state,sheetRefusals.get(pending),'inventory'):'';
   }
-  async function inventory({preserveDialog=false,retain=false,returnToRead,retryDraft}={}) {
+  async function inventory({preserveDialog=false,retain=false,returnToRead,retryDraft,retryReceipt=false}={}) {
     const inPage=typeof page!=='undefined' && page==='inventory';
     const root=inPage?document.getElementById('inventory-page'):null;
     const previous=retain&&root===mountedInventory?.root?mountedInventory:null;
@@ -1711,6 +1718,7 @@ const SkazStorage = (() => {
     }
     const key = JSON.stringify(activeContext), version = revision;
     const token=++inventorySerial;
+    inventoryReceipt=null;
     const currentPage=()=>inPage&&page==='inventory'&&root&&root===document.getElementById('inventory-page');
     const visible=()=>token===inventorySerial && (inPage ? currentPage() && (preserveDialog || !document.getElementById('dialog')?.open) : document.getElementById('dialog')?.open!==false) && document.getElementById('inventory-view') && key===JSON.stringify(activeContext) && version===revision;
     // Keep only form values for this retry. Never carry item data through an error.
@@ -1725,23 +1733,34 @@ const SkazStorage = (() => {
       });
     }
     function showReadFailure(denied,transient=false){
+      // A receipt belongs to the read started by acceptance, never to a later refresh.
+      const receipt=inPage&&inventoryReceipt;
+      const confirmation=receipt?.token===token||retryReceipt;
+      if(receipt?.token===token)receipt.dismiss?.();
       const draft=inPage&&transient&&!denied
         ?filterSnapshot(false)
         :undefined;
       const focusRetry=inPage&&root?.contains(document.activeElement);
       const message=denied?'Проверь вход и доступ к выбранной игре.':'Проверь соединение.';
-      paintInventory('<h2>Не удалось открыть инвентарь</h2><p role="alert">'+message+'</p><button id="inventory-retry">Повторить</button>');
+      const note=confirmation?'<p class="small" data-inventory-receipt>Версия принята. Очередь в архиве.</p>':'';
+      paintInventory('<div data-inventory-failure><h2>Не удалось открыть инвентарь</h2><p role="alert">'+message+'</p><button id="inventory-retry">Повторить</button></div>'+note);
       const retry=$('#inventory-retry');
       retry.onclick=()=>{
         if(inPage)document.getElementById('inventory-page')?.focus({preventScroll:true});
         const same=currentPage()&&key===contextKey()&&version===revision&&token===inventorySerial;
-        return inventory({returnToRead,retryDraft:same&&!knownInventoryDenial(key)?draft:undefined});
+        return inventory({returnToRead,retryReceipt:same&&confirmation,retryDraft:same&&!knownInventoryDenial(key)?draft:undefined});
       };
-      if(focusRetry)retry.focus();
+      if(focusRetry){
+        retry.focus();
+        if(typeof revealReadingFocus==='function')revealReadingFocus(retry);
+      }
     }
     function showDenial(){
       if(currentPage()&&key===contextKey())showReadFailure(true);
     }
+    // Access can be revoked while the old rows are still mounted. Report it
+    // through this read, before recordInventoryAccess replaces those rows.
+    if(previous&&previous.key===key)previous.showDenial=showDenial;
     if(!previous)paintInventory(`<h2 id="inventory-view">${inPage?'Предметы':'Инвентарь'}</h2><p role="status">Загружаем предметы…</p>`);
     try {
       const data = projected || await readInventorySnapshot(key,version).catch(error=>{
@@ -1968,6 +1987,8 @@ const SkazStorage = (() => {
       }
     } catch(error) {
       if(visible())showReadFailure(inventoryAccessDenied(error.status)||knownInventoryDenial(key),!error.status||error.status>=500);
+    } finally {
+      if(inventoryReceipt?.token===token)inventoryReceipt=null;
     }
   }
   function readInventoryItem(item, returnToRead) {

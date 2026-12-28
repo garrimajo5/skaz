@@ -2508,7 +2508,7 @@ function revealAboveWorkspaceDock(target,stickyBottom=0){
  const shift=Math.ceil(bounds.bottom-bottom+focusMargin);
  if(shift>0&&bounds.height+2*focusMargin<=bottom-Math.max(top,stickyBottom))window.scrollBy({top:shift,behavior:'instant'});
 }
-const inventoryReadSelector='#inventory-page [data-inventory-read]';
+const inventoryReadSelector='#inventory-page :is([data-inventory-read],#inventory-retry)';
 const inventoryAmountSelector='#inventory-page :is([data-inventory-charges],[data-inventory-delta],.inventory-search button)';
 const headerControlSelector='#workspace-hero-link, #workspace-health, #workspace-wallet, #inventory-wallet, #inventory-add-item, #inventory-catalog, #book-add-spell';
 const magicTrackerSelector='#magic-slot-balances .resource-dots :is(button, .tracker-empty)';
@@ -2553,6 +2553,7 @@ function revealConsumablesFocus(target){
  if(target?.matches?.(consumablesFocusSelector))revealReadingFocus(target);
 }
 function readingFocusGroup(target){
+ if(target.id==='inventory-retry')return target.closest('[data-inventory-failure]');
  if(target.dataset?.playRead||target.dataset?.playCast||target.dataset?.playCastSelect||target.dataset?.playCastLevel)return target.closest?.('.play-spell-action, .play-item');
  if(target.matches?.('.play-actor-tools button'))return target.closest('.play-actor-tools');
  if(target.matches?.('[data-book-empty]'))return target.closest('.panel');
@@ -4155,6 +4156,7 @@ $('#main')?.addEventListener('focusin',event=>{
  if(page==='journal'&&event.target.matches?.('#proposal-results :is(summary,[data-review-proposal]):focus-visible'))revealReadingFocus(event.target);
  if(page==='quests'&&event.target.matches?.(':is('+questReadingControls+'):focus-visible'))revealReadingFocus(event.target);
  if(page==='spells'&&event.target.matches?.(bookToolbarControls+':focus-visible'))revealReadingFocus(event.target);
+ if(page==='inventory'&&event.target.matches?.('#inventory-retry:focus-visible'))revealReadingFocus(event.target);
  if(page==='inventory'&&event.target.matches?.(inventoryAmountSelector)){
   if(event.target.matches(':focus-visible'))revealWorkspaceResource(event.target);
   scheduleWorkspaceNotice();
