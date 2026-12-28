@@ -193,6 +193,23 @@ dialog:has(#spell-inventory){max-width:760px}
  .play-screen .catalog-view-list{padding-inline-start:var(--play-crest-offset)}
  .play-screen .catalog .catalog-view-list .catalog-row{padding-inline:0}
  .play-screen .catalog-view-list .entry-primary{gap:8px;padding-inline:8px}
+ .play-screen .catalog :is(.catalog-pages,.catalog-footer){padding-inline-start:var(--catalog-control-inset)}
+ .play-screen .catalog-footer button{max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}
+ .play-screen .catalog-pages{
+  container:catalog-pager / inline-size;
+  flex-wrap:wrap;
+  gap:6px;
+ }
+ @container catalog-pager (max-width:380px){
+  .catalog-pages button{padding-inline:6px}
+  .catalog-pages button .ui-inline-icon{display:none}
+ }
+ @container catalog-pager (max-width:285px){
+  .catalog-pages>span{order:-1;flex-basis:100%;text-align:center}
+ }
+ @media(max-width:390px){
+  .play-screen .catalog-footer .ui-inline-icon{display:none}
+ }
  /* Move the focus outline as well as the caption text. */
  .play-screen .catalog .catalog-result-caption{
   margin-inline-start:var(--catalog-control-inset);

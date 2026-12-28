@@ -61,6 +61,47 @@ async function check(page,width,height,layout){
  }
 }
 
+async function checkFooter(page){
+ const session=await page.context().newCDPSession(page);
+ const inset=(left,right)=>session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right,bottom:0,top:0}});
+ const prev=page.locator('#catalog-prev-bottom');
+ const pageNumber=n=>page.waitForFunction(number=>document.activeElement?.id==='catalog-result-heading'&&
+  Number(document.querySelector('.catalog-pages>span')?.innerText.split('/')[0])===number,n);
+ try{
+  for(const [width,height] of [[320,568],[390,844],[568,212],[844,390],[744,1133],[1000,599]]){
+   await page.setViewportSize({width,height});
+   for(const [left,right] of [[0,0],[44,0],[0,44]]){
+    await inset(left,right);
+    await page.locator('#catalog-next-bottom').press('Enter');
+    await pageNumber(2);
+    // A short viewport lets the active previous button reach the menu while scrolling.
+    await prev.evaluate(el=>scrollBy({top:el.getBoundingClientRect().top-10,behavior:'instant'}));
+    await frame(page);
+    const state=await prev.evaluate(button=>{
+     const menu=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+     const nav=button.parentElement;
+     const controls=[...nav.querySelectorAll('button'),document.querySelector('.catalog-footer button')];
+     const boxes=controls.map(n=>n.getBoundingClientRect());
+     const x=boxes[0].left+6,y=boxes[0].top+14;
+     return {x,y,gap:Math.min(...boxes.map(b=>b.left))-menu.right,
+      end:innerWidth-Math.max(...boxes.map(b=>b.right)),
+      hit:button.contains(document.elementFromPoint(x,y)),
+      aligned:boxes[0].top===boxes[1].top,
+      touch:boxes.every(b=>b.width>=44&&b.height>=44),
+      clipped:[nav,...controls].some(n=>n.scrollWidth>n.clientWidth+1)};
+    });
+    assert.ok(state.gap>=7&&state.end>=right&&state.hit&&state.aligned&&state.touch&&!state.clipped,
+     JSON.stringify({width,height,left,right,state}));
+    await page.touchscreen.tap(state.x,state.y);
+    await pageNumber(1);
+   }
+  }
+ }finally{
+  await inset(0,0);
+  await session.detach();
+ }
+}
+
 async function checkSort(page){
  const result=await page.locator('#catalog-sort').evaluate(field=>{
   const label=field.labels[0];
@@ -192,6 +233,8 @@ try{
      await page.locator('[data-catalog-kind=spell]').press('Enter');
      assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
      if(!rotationOnly){
+      await checkFooter(page);
+      console.log(theme,large?'large':'normal','footer',18);
       for(const [w,h] of sizes)for(const mode of ['cards','list'])await check(page,w,h,mode);
       for(const [w,h] of returnSizes){
        const untilLast=large&&theme==='polar'&&h<=240&&w<=390;
