@@ -2470,8 +2470,13 @@ function revealCatalogSearch({layout=false,results=false}={}){
  const {top,bottom}=workspaceVerticalBounds(viewport);
  const bounds=field.getBoundingClientRect();
  const margin=fromSummon?6:0;
- if(bottom>top&&(bounds.top<top+margin||bounds.bottom>bottom-margin)){
-  window.scrollBy({top:Math.round((bounds.top+bounds.bottom-top-bottom)/2),behavior:'instant'});
+ // On rotation keep the draft return button with the query if both fit.
+ // Otherwise the focused control takes priority over its neighbour.
+ const button=fromSummon&&search?$('#catalog-return-to-summons')?.getBoundingClientRect?.():null;
+ const start=button?.height&&button.top<bounds.top&&bounds.bottom-button.top<=bottom-top-2*margin
+  ?button.top:bounds.top;
+ if(bottom>top&&(start<top+margin||bounds.bottom>bottom-margin)){
+  window.scrollBy({top:Math.round((start+bounds.bottom-top-bottom)/2),behavior:'instant'});
  }
  if(fromSummon){
   const label=field.closest?.('label');

@@ -540,6 +540,29 @@ test('a deferred dialog return clears the crest after the keyboard leaves only f
  assert.deepEqual(JSON.parse(result),[-42]);
 });
 
+test('summon search keeps the return button on rotation only when both controls fit above the dock',()=>{
+ const h=harness();
+ const result=h.run(`
+  page='library';
+  summonCatalogReturn={context:'same',resume:()=>{}};
+  const calls=[];
+  window.innerHeight=212;
+  window.visualViewport={offsetTop:0,height:212,scale:1};
+  window.scrollBy=options=>calls.push(options.top);
+  getComputedStyle=()=>({position:'static'});
+  $('.bottomnav').getBoundingClientRect=()=>({top:148,height:64});
+  $('#catalog-return-to-summons').getBoundingClientRect=()=>({top:-31,bottom:13,height:44});
+  document.activeElement={matches:s=>s==='#catalog-search input[name=q]',getBoundingClientRect:()=>({top:51,bottom:97})};
+  revealCatalogSearch({results:true});
+  revealCatalogSearch({layout:true});
+  window.visualViewport.height=120;
+  revealCatalogSearch({layout:true});
+  window.visualViewport.offsetTop=60;
+  revealCatalogSearch({layout:true});
+  JSON.stringify(calls)`);
+ assert.deepEqual(JSON.parse(result),[-41,-30]);
+});
+
 test('bestiary layout follows the active summon draft, not delayed results, zoom or another campaign',()=>{
  const h=harness();
  const result=h.run(`
