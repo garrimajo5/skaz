@@ -4,7 +4,7 @@ import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const [pkg,mode]=process.argv.slice(2);
-if(!pkg||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-navigation-history-252.mjs PLAYWRIGHT_PACKAGE [--large-type]');
+if(!pkg||mode&&!['--large-type','--held-reply'].includes(mode))throw Error('Usage: node scripts/verify-navigation-history-252.mjs PLAYWRIGHT_PACKAGE [--large-type|--held-reply]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const workspace=async()=>await (await fetch(origin+'/api/workspace')).json();
@@ -427,6 +427,90 @@ async function pending(browser,width,height,theme,keyboard){
  }finally{await p?.close();if(game.server.listening)await game.stop()}
 }
 
+async function heldReply(browser,width,height,theme,vertical,cancel){
+ const game=createQuickAccessFixture({campaignPeople:true});
+ let p,release;
+ try{
+  await new Promise((ok,fail)=>game.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+  p=await browser.newPage({viewport:{width,height}});
+  p.setDefaultTimeout(5000);
+  await p.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+  if(vertical){
+   const session=await p.context().newCDPSession(p);
+   await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left:44,right:0,top:32,bottom:24}});
+  }
+  await p.goto(origin+'/#play');
+  const ready=p.locator('#sync-status[data-state=ready]');
+  await ready.waitFor();
+  await p.evaluate(()=>document.fonts.ready);
+  const target=p.locator(rail).locator('button[data-page=library]');
+  const start=await workspace();
+  const url=origin+'/api/resources/change';
+  let posts=0;
+  const gate=new Promise(resolve=>{release=resolve});
+  await p.route(url,async route=>{
+   posts++;
+   const response=await route.fetch();
+   await gate;
+   await route.fulfill({response});
+  });
+  const request=p.waitForRequest(url);
+  await p.locator('button[data-resource=slot1][data-delta="-1"]').last().press('Enter');
+  await request;
+  // Only the edge of the destination is visible. Do not auto-scroll it with locator.click().
+  await target.evaluate((button,v)=>{
+   const bar=button.closest('nav');
+   if(v)bar.scrollTop=0;
+   else bar.scrollLeft=bar.scrollWidth-bar.clientWidth-(button.offsetWidth-24);
+  },vertical);
+  await settle(p);
+  const position=()=>target.evaluate((button,v)=>{
+   const bar=button.closest('nav'),r=bar.getBoundingClientRect(),b=button.getBoundingClientRect();
+   const edge=v?r.top+bar.clientTop+bar.clientHeight:r.left+bar.clientLeft+bar.clientWidth;
+   return {x:v?b.left+b.width/2:(b.left+edge)/2,y:v?(b.top+edge)/2:b.top+b.height/2,
+    origin:v?b.top:b.left,partial:v?b.top<edge&&edge<b.bottom:b.left<edge&&edge<b.right};
+  },vertical);
+  const before=await position();
+  assert.ok(before.partial);
+  await p.mouse.move(before.x,before.y);
+  await p.mouse.down();
+  await settle(p);
+  assert.deepEqual(await position(),before);
+  const response=p.waitForResponse(url);
+  release();
+  assert.equal((await response).status(),200);
+  await ready.waitFor();
+  await settle(p);
+  assert.deepEqual(await position(),before);
+  if(cancel)await p.mouse.move(width/2,80,{steps:5});
+  await p.mouse.up();
+  await settle(p);
+  if(cancel){
+   assert.equal(await p.locator('body').getAttribute('data-page'),'play');
+   assert.deepEqual(await position(),before);
+   await p.keyboard.press('Shift+Tab');
+   await p.keyboard.press('Tab');
+   assert.ok(await target.evaluate(el=>el===document.activeElement));
+   await p.keyboard.press('Enter');
+  }
+  await check(p,'library');
+  const end=await workspace();
+  assert.equal(posts,1);
+  assert.equal(end.state.slots[1],start.state.slots[1]-1);
+  console.log('held reply',theme,width,height,cancel?'cancel and keyboard':'click','OK');
+ }finally{
+  release?.();
+  await p?.close();
+  if(game.server.listening)await game.stop();
+ }
+}
+
+async function heldSuite(browser){
+ for(const [w,h,t,v] of [[568,320,'polar',false],[1366,600,'coal',true],[390,844,'atlas',false]]){
+  for(const cancel of [false,true])await heldReply(browser,w,h,t,v,cancel);
+ }
+}
+
 async function pendingSuite(browser){
  for(const [w,h,t] of [[520,300,'atlas'],[540,300,'coal'],[568,320,'polar'],[640,360,'coal'],[740,320,'atlas'],[844,390,'polar'],[915,412,'coal']]){
   for(const keyboard of [false,true])await pending(browser,w,h,t,keyboard);
@@ -436,8 +520,9 @@ async function pendingSuite(browser){
 
 const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
 try{
- await pendingSuite(browser);
- if(process.env.SKAZ_QA_PENDING_NAV!=='1'){
+ if(mode==='--held-reply')await heldSuite(browser);
+ else await pendingSuite(browser);
+ if(mode!=='--held-reply'&&process.env.SKAZ_QA_PENDING_NAV!=='1'){
   await fallback(browser);
   const fixture=createQuickAccessFixture({campaignPeople:true,lastSlot:true});
   try{
