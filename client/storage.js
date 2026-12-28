@@ -341,7 +341,7 @@ const SkazStorage = (() => {
         resourceQueue.archiveAndReset(fresh,resourceQueue.key+':archive:'+crypto.randomUUID());
         apply(fresh,{retainPages:['library']});closeModal();toast('Принята серверная версия. Очередь сохранена в архиве браузера');
       }catch(error){
-        if(reviewing())toast(error.message,undefined,{error:true,persistent:true});
+        if(reviewing())toast(error.message,undefined,{error:true,persistent:true,inDialog:true,dialogTop:true,dialogAction:accept});
       }finally{
         checking=false;
         accept.removeAttribute('aria-busy');
