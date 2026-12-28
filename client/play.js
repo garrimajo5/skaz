@@ -823,6 +823,9 @@ const SkazPlay = (()=>{
  function content(level){
   if(status==='loading'&&bookState!=='ready'&&inventoryState!=='ready')return '<p role="status">Открываем подготовленные заклинания и инвентарь…</p>';
   if(status==='waiting-resource')return '<p role="status">Заклинания и расходники появятся после подтверждения или сверки очереди.</p>';
+  if(status==='error'&&SkazStorage.selectionNeedsRetry?.()){
+   return '<div class="panel"><h2>Выбор персонажа не подтверждён</h2><p>Чтобы увидеть заклинания и расходники, повтори выбор в меню СКАЗ.</p><button id="play-selection-menu" aria-controls="session-menu">Открыть меню СКАЗ</button></div>';
+  }
   if(status==='error')return '<div class="panel"><h2>Игровые списки недоступны</h2><p>Проверь соединение или заверши отправку очереди. Хиты и доступные ресурсы остаются в панели.</p><button id="play-retry">Повторить</button></div>';
   const spells=book.filter(x=>SkazStorage.spellLearningMode?.()==='known'||x.status==='prepared'||x.entry.spell?.level===0).sort((a,b)=>(a.entry.spell?.level??99)-(b.entry.spell?.level??99)||a.entry.name.ru.localeCompare(b.entry.name.ru,'ru'));
   const consumables=items.filter(x=>{const info=x.entry.item||x.entry.artifact;return info?.charges||['potion','scroll'].includes(info?.type);}).sort((a,b)=>a.entry.name.ru.localeCompare(b.entry.name.ru,'ru'));
