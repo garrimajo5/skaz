@@ -2806,16 +2806,17 @@ function positionWorkspaceNotice(campaign=false){
  const start=viewport?.offsetLeft??0;
  const left=Math.max(start+inset('left'),root?.left??0);
  const right=Math.min(start+(viewport?.width??window.innerWidth)-inset('right'),root?.right??Infinity);
- const emptyInventory=topUndo&&page==='inventory'&&$('#inventory-results .inventory-grid [role="status"]');
+ const inventoryUndo=topUndo&&page==='inventory';
+ const emptyInventory=inventoryUndo&&$('#inventory-results .inventory-grid [role="status"]');
  const passiveInventory=page==='inventory'&&!message.querySelector('button');
  // The paragraph spans the header. Reserve only the visible session text
  // when a slot receipt follows the player into another section.
  const captions=incomingSlot?$$('.play-heading .play-session > span, .play-hero-band, #catalog-search > label')
   .map(node=>node.getBoundingClientRect()).filter(r=>r.width&&r.height&&r.bottom>top&&r.top<bounds.bottom):[];
- const inventoryLabels=emptyInventory||passiveInventory?$$('#inventory-page .inventory-search label'):[];
+ const inventoryLabels=inventoryUndo||passiveInventory?$$('#inventory-page .inventory-search label'):[];
  const withLabels=inventoryLabels.length
   ?[...controls,...inventoryLabels.map(label=>label.getBoundingClientRect())]:controls;
- const preferred=captions.length?[...withLabels,...captions]:(emptyInventory?withLabels:controls);
+ const preferred=captions.length?[...withLabels,...captions]:(inventoryUndo?withLabels:controls);
  const offset=(gap,obstacles=preferred,limit=bottom)=>SkazUI.noticeClearance(message.getBoundingClientRect(),{left,right,top,bottom:limit},obstacles,gap);
  // On crowded screens keep the existing priority for controls over labels.
  // The passive receipt follows the same header as the Undo action. Prefer
@@ -2936,14 +2937,9 @@ function positionWorkspaceNotice(campaign=false){
    message.classList.add('workspace-notice-icon-only');
    shift=offset();
    if(shift===undefined&&(tightNoticePages.has(page)||$('#session-menu')?.open))shift=offset(0);
-   if(shift===undefined&&topUndo){
-    bottom=bounds.bottom;
-    shift=offset();
-    if(shift===undefined&&(page==='play'||campaign||pending))shift=offset(0);
-   }
    // Wrapped captions leave usable space beside their shorter lines.
-   // Try it before dropping the labels to keep the controls reachable.
-   if(shift===undefined&&emptyInventory&&document.createRange){
+   // Try it before expanding the search over inventory results.
+   if(shift===undefined&&inventoryUndo&&document.createRange){
     const range=document.createRange();
     const lines=inventoryLabels.flatMap(label=>{
      range.selectNodeContents(label);
@@ -2953,7 +2949,12 @@ function positionWorkspaceNotice(campaign=false){
     const padded=lines.map(({left,right,top,bottom})=>({left:left-4,right:right+4,top,bottom}));
     shift=offset(0,[...controls,...padded])??offset(0,[...controls,...lines]);
    }
-   if(shift===undefined&&(emptyInventory||captions.length))shift=offset(0,controls);
+   if(shift===undefined&&topUndo){
+    bottom=bounds.bottom;
+    shift=offset();
+    if(shift===undefined&&(page==='play'||campaign||pending))shift=offset(0);
+   }
+   if(shift===undefined&&(inventoryUndo||captions.length))shift=offset(0,controls);
    if(shift===undefined&&(spellDetails.size||pickers.size)){
     shift=spellUndoOffset(offset,controls,spellDetails,pickers,top,bottom);
    }
