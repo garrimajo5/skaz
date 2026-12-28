@@ -3314,6 +3314,35 @@ test('short sheet success message clears editing buttons even when the only gap 
  assert.equal(shift,'translate(-164px, 0px)');
 });
 
+test('inventory Undo checks the rows below a focused filter when a concentration question leaves no room',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`
+  page='inventory';
+  const notice=$('#toast');
+  notice.style={removeProperty(){},setProperty(){}};
+  notice.matches=()=>true;
+  notice.dataset.position='top';
+  notice.querySelector=id=>id==='#undo'?{}:null;
+  notice.getBoundingClientRect=()=>({left:12,right:64,top:8,bottom:52,width:52});
+  window.innerWidth=320;window.innerHeight=400;
+  window.matchMedia=()=>({matches:true});
+  $('.bottomnav').getBoundingClientRect=()=>({height:0});
+  $('#quick-state').getBoundingClientRect=()=>({height:0});
+  globalThis.getComputedStyle=()=>({position:'static',visibility:'visible',getPropertyValue:()=>''});
+  const box=(top,bottom)=>({matches:()=>false,getBoundingClientRect:()=>({left:0,right:320,top,bottom,width:320})});
+  const original=document.querySelector;
+  const question={querySelector:()=>null};
+  document.querySelector=s=>s==='.concentration-question'?question:original(s);
+  document.activeElement={closest:s=>s==='#inventory-search'?box(0,100):null};
+  let rowTop=240;
+  document.querySelectorAll=s=>s.includes('.concentration-question')?[box(0,200),box(rowTop,400)]:[];
+  const cramped=positionWorkspaceNotice();
+  rowTop=244;
+  JSON.stringify([cramped,positionWorkspaceNotice()]);
+ `);
+ assert.deepEqual(JSON.parse(result),[false,true]);
+});
+
 test('workspace notices respect both the stable scrollbar gutter and the zoomed viewport',()=>{
  const h=harness({hash:'#play'});
  const result=h.run(`

@@ -114,7 +114,9 @@ Edge, [820 до](navigation-icons-252/order-820-before.png) и [после](navi
 | 390 × 844 с результатом | [Перекрыта первая строка](play-checks-252/filter-match-390-before.png) | [Обе подписи видны](play-checks-252/filter-match-390-after.png) |
 | 390 × 844 без результатов | [Поиск](play-checks-252/filter-caption-390-before.png) | [Кнопка между подписями](play-checks-252/filter-caption-390-after.png) |
 
-Запусти `node scripts/verify-charge-return-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR --large-type` на свободном 4337, затем повтори без последнего параметра. В сценарии pendingFilter проверяются обе подписи построчно, доступность отмены, выделение текста и возврат заряда. Проверка экрана в Edge не заменяет игру на Xiaomi Pad 6.
+Запусти `node scripts/verify-charge-return-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR --large-type` на свободном 4337, затем повтори без последнего параметра. В сценарии pendingFilter проверяются обе подписи построчно, положение кнопки до и после смены запроса, область касания не меньше 44 × 44 px, выделение текста и возврат заряда. Проверка экрана в Edge не заменяет игру на Xiaomi Pad 6.
+
+При обычном размере текста на 320 × 700 смени «зелье» на «ледник» без поворота экрана. На b2276c1c кнопка [уходила вниз](play-checks-252/filter-stable-320-before.png) с 8 до 548 px. Теперь при той же прокрутке она [остаётся наверху](play-checks-252/filter-stable-320-after.png). Если места около формы нет, для отмены доступна остальная видимая область.
 
 ### Счётчики хода и заряды предметов
 
