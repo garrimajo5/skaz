@@ -39,6 +39,39 @@ async function check(p,route,section=null){
  assert.equal(new URL(p.url()).hash,'#'+route);
 }
 
+async function fallback(browser){
+ const fixture=createQuickAccessFixture({campaignPeople:false});
+ try{
+  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+  for(const [width,height,theme] of [[320,568,'polar'],[744,1133,'atlas'],[1180,820,'coal'],[1512,982,'polar']]){
+   const p=await browser.newPage({viewport:{width,height},hasTouch:true});
+   try{
+    p.setDefaultTimeout(5000);
+    await p.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+    await p.goto(origin+'/#play');
+    await p.locator('#sync-status[data-state=ready]').waitFor();
+    const before=await workspace();
+    for(const destination of ['campaign','unavailable']){
+     await p.locator('.play-character-checks summary').press('Enter');
+     await p.locator('#play-checks').press('Enter');
+     await p.locator('#dialog[open]').waitFor();
+     await p.evaluate(name=>{location.hash=name},destination);
+     await p.locator('#dialog').waitFor({state:'hidden'});
+     await check(p,'hero');
+     await p.goBack();
+     await check(p,'play');
+     await p.goForward();
+     await check(p,'hero');
+     await p.goBack();
+     await check(p,'play');
+    }
+    assert.equal((await workspace()).revision,before.revision);
+    console.log('fallback',width,height,theme,'OK');
+   }finally{await p.close()}
+  }
+ }finally{if(fixture.server.listening)await fixture.stop()}
+}
+
 async function route(browser,width,height,theme,keyboard){
  const p=await browser.newPage({viewport:wide,hasTouch:true});
  const errors=[];
@@ -405,6 +438,7 @@ const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settin
 try{
  await pendingSuite(browser);
  if(process.env.SKAZ_QA_PENDING_NAV!=='1'){
+  await fallback(browser);
   const fixture=createQuickAccessFixture({campaignPeople:true,lastSlot:true});
   try{
    await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
