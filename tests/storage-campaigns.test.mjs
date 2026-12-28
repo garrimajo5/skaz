@@ -16,7 +16,7 @@ const sheetSource=await readFile(new URL('../client/character-sheet.js',import.m
 const advancementSource=await readFile(new URL('../client/class-advancement.js',import.meta.url),'utf8');
 const memory = () => { const values = new Map(); return { get length() { return values.size; }, key: index => [...values.keys()][index], getItem: key => values.get(key) || null, setItem: (key, value) => values.set(key, value), removeItem: key => values.delete(key), values }; };
 function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, withQueue=false) {
-  const handlers = {}, elements = new Map(), messages = [], messageOptions = [], undoActions = [], archiveCalls = [], references = [], downloads = []; let dialog='', cancelDialog=null;
+  const handlers = {}, elements = new Map(), messages = [], messageOptions = [], undoActions = [], archiveCalls = [], references = [], downloads = []; let dialog='', cancelDialog=null, dialogCloses=0;
   const get = id => { if (!elements.has(id)) elements.set(id, { value: '', dataset: {}, innerHTML: '', style: {}, classList:{toggle(){},remove(){}}, focus() {}, addEventListener(type,listener){this['on'+type]=listener;}, contains() { return false; }, setAttribute(name,value){this[name]=value;},getAttribute(name){return this[name]??null;},removeAttribute(name){delete this[name];} }); return elements.get(id); };
   const breathSelector='#sheet-breath-counter';
   const query=id=>{
@@ -45,13 +45,13 @@ function harness(localStorage, sessionStorage, fetch, navigator, SkazAccount, wi
     revealWorkspaceDialogControl() {},
     state: { ...structuredClone(seed), theme: 'polar' }, initial: { ...structuredClone(seed), theme: 'polar' },
     document: { querySelector:query, createElement:()=>({click(){downloads.push(this.download);}}), getElementById: id=>id==='inventory-view'&&!dialog.includes('id="inventory-view"')&&!get('inventory-page').innerHTML.includes('id="inventory-view"')?null:get(id), addEventListener: (key, handler) => handlers[key] = handler },
-    SkazArchive: { open: id => archiveCalls.push(id) }, SkazCatalog:{openReference:(...args)=>references.push(args)}, window: { innerHeight:800,addEventListener() {} }, $: query, $$: selector => selector === '[data-queued-undo]' ? [get('queued-undo-button')] : selector === '[data-resource-undo]' ? [get('resource-undo-button')] : selector === '[data-session-view]' ? [get('session-view-button')] : selector === '[data-select-character]' ? [get('character-choice')] : selector === '[data-inventory-read]' ? [get('inventory-read-button')] : selector === '[data-inventory-remove]' ? [get('inventory-remove-button')] : [], esc: value=>String(value).replaceAll('<','&lt;').replaceAll('>','&gt;'), render() {}, modal:openDialog, closeModal() {dialog='';cancelDialog=null;get('dialog').open=false;}, toast: (value,undo,options) => {messages.push(value);messageOptions.push(options);undoActions.push(undo);},
+    SkazArchive: { open: id => archiveCalls.push(id) }, SkazCatalog:{openReference:(...args)=>references.push(args)}, window: { innerHeight:800,addEventListener() {} }, $: query, $$: selector => selector === '[data-queued-undo]' ? [get('queued-undo-button')] : selector === '[data-resource-undo]' ? [get('resource-undo-button')] : selector === '[data-session-view]' ? [get('session-view-button')] : selector === '[data-select-character]' ? [get('character-choice')] : selector === '[data-inventory-read]' ? [get('inventory-read-button')] : selector === '[data-inventory-remove]' ? [get('inventory-remove-button')] : [], esc: value=>String(value).replaceAll('<','&lt;').replaceAll('>','&gt;'), render() {}, modal:openDialog, closeModal() {dialogCloses++;dialog='';cancelDialog=null;get('dialog').open=false;}, toast: (value,undo,options) => {messages.push(value);messageOptions.push(options);undoActions.push(undo);},
   });
   vm.runInContext(itemChargesSource,context);
   if(withQueue)vm.runInContext(queueSource,context);
   vm.runInContext(profileRulesSource,context);vm.runInContext(conditionsSource,context);vm.runInContext(sheetSource,context);
   vm.runInContext(uiSource,context);vm.runInContext(advancementSource,context);vm.runInContext(source, context);
-  return { api: vm.runInContext('SkazStorage', context), document:context.document, setRender:callback=>{context.render=callback;}, get, messages, messageOptions, undoActions, archiveCalls, references, downloads, dialog:()=>dialog, cancelDialog:()=>cancelDialog?.(), enablePlay:()=>{context.SkazPlay={};}, setPage:value=>{context.page=value;}, setRouteVersion:value=>{context.routeVersion=value;}, pageHtml:()=>get('inventory-page').innerHTML,
+  return { api: vm.runInContext('SkazStorage', context), document:context.document, setRender:callback=>{context.render=callback;}, get, messages, messageOptions, undoActions, archiveCalls, references, downloads, dialog:()=>dialog, dialogCloses:()=>dialogCloses, cancelDialog:()=>cancelDialog?.(), enablePlay:()=>{context.SkazPlay={};}, setPage:value=>{context.page=value;}, setRouteVersion:value=>{context.routeVersion=value;}, pageHtml:()=>get('inventory-page').innerHTML,
     click: (id,dataset={},disabled=false) => handlers.click({ target: { closest: () => ({ id,dataset,disabled,focus(){} }) } }),
     onNoticeLayout:callback=>{context.scheduleWorkspaceNotice=callback;},
     installArt:(art,cards)=>{context.SkazArt=art;context.SkazPersonalArtCards=cards;},
@@ -4484,5 +4484,32 @@ test('a late sheet save keeps catalog input only for the next revision of the sa
   }
   assert.equal(h.api.sheet().level,10,name);
   assert.deepEqual(renders,name==='single'?[['resources',true]]:[[undefined,undefined]],name);
+ }
+});
+
+test('adding from a catalog card keeps the original dialog open through confirmation and retry',async()=>{
+ for(const retry of [false,true]){
+  const writes=[];
+  const h=harness(memory(),memory(),async(url,options={})=>{
+   if(url==='/api/workspace')return response(payload(3));
+   if(url==='/api/inventory'&&!options.method)return response({revision:4,context:payload(4).context,entries:[]});
+   writes.push(JSON.parse(options.body));
+   if(retry&&writes.length===1)return {ok:false,status:503,json:async()=>({error:'Ответ потерян'})};
+   return response(payload(4));
+  });
+  await h.api.boot();h.setPage('library');h.setRouteVersion(3);
+  h.api.addInventory(inventoryEntry);
+  const closed=h.dialogCloses();
+  h.get('#inventory-quantity').value='2';
+  const submit=()=>h.get('#inventory-add-form').onsubmit({preventDefault(){}});
+  await submit();
+  if(retry){
+   assert.match(h.dialog(),/inventory-add-form/);
+   await submit();
+   assert.deepEqual(writes[1],writes[0]);
+  }
+  assert.equal(writes.length,retry?2:1);
+  assert.equal(h.dialogCloses(),closed);
+  assert.match(h.dialog(),/inventory-view/);
  }
 });

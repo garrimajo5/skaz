@@ -385,7 +385,7 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
       if(!changed){
        if(item){
         const count=async()=> (await (await page.request.get(origin+'/api/inventory')).json()).entries.reduce((n,e)=>n+e.quantity,0);
-        const initial=await count();
+        const initial=await count(),name=await opener.getAttribute('aria-label');
         await editor.press('Enter');
         await el('#inventory-quantity').waitFor();
         if(mode.endsWith('-edit')){
@@ -394,11 +394,20 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
          assert.equal((await read()).revision,before.revision+1);
         }else{
          await el('#inventory-quantity').fill('2');
+         await el('#dialog').evaluate(dialog=>{
+          dialog.addEventListener('close',()=>dialog.dataset.closedOnSave='yes',{once:true});
+         });
          await el('#inventory-add-save').press('Enter');
          await el('#inventory-view').waitFor();
          assert.equal(await count(),initial+2);
+         await frame(page);
+         assert.equal(await el('#dialog').getAttribute('data-closed-on-save'),null);
+         await page.keyboard.press('Escape');
          assert.equal((await read()).revision,before.revision+2);
         }
+        await page.waitForFunction(label=>document.activeElement?.matches('[data-catalog-entry]')&&
+         document.activeElement.getAttribute('aria-label')===label,name);
+        assert.equal(await count(),initial+(mode.endsWith('-edit')?0:2));
        }else if(mode.endsWith('-edit')){
         await editor.tap();
         await el('#spellbook-save').waitFor();
@@ -718,6 +727,7 @@ try{
   [390,844,'polar','inventory-503-summon-add'],[744,1133,'atlas','play-lost-summon-add'],
   [1133,744,'coal','play-429-reload-summon-changed'],[568,320,'atlas','inventory-429-summon-closed'],
   [1512,982,'polar','play-503-summon-add'],[320,568,'coal','inventory-lost-summon-changed'],
+  [744,1133,'atlas','inventory-lost-item-save'],[1180,820,'coal','play-429-reload-item-save'],
   [390,844,'polar','inventory-503-item-refused-403'],[744,1133,'atlas','play-503-item-refused-409'],
   [1133,744,'coal','play-429-item-refused-422'],[568,320,'atlas','inventory-429-item-refused-503'],
   [390,844,'polar','inventory-503-item-save'],[820,1180,'coal','play-429-reload-item-edit'],

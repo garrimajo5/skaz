@@ -2141,7 +2141,8 @@ const SkazStorage = (() => {
       staleMessage:'Игра изменилась. Открой карточку заново.',
       retryMessage:'Подтверждение не получено. Повтори добавление того же количества.',
       savedMessage:inventoryAddedMessage,
-      afterSave:()=>{if(!inPage)return inventory();},
+      // Keep the original result as the dialog trigger, even if a refresh replaced its DOM node.
+      returnAfterSave:inPage?null:()=>{void inventory();return true;},
     });
   }
   function removeInventory(item) {
