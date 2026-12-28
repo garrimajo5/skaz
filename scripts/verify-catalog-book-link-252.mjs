@@ -4,7 +4,9 @@ import {resolve,join} from 'node:path';
 import {mkdirSync} from 'node:fs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
-const [pkg,out]=process.argv.slice(2);
+const [pkg,out,mode]=process.argv.slice(2);
+const wizard=mode==='--wizard';
+const alternate=wizard?'known':'all';
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const sizes=[[320,568],[568,320],[390,844],[700,212],[744,1133],[820,1180],[1180,820],[1512,982]];
@@ -43,11 +45,21 @@ async function check(browser,theme,large,width,height){
   await link.press('Enter');
   await l('#personal-spell-results [data-personal-spell]').first().waitFor();
   const key=await visible(page,context);
+  assert.equal(key,wizard?'prepared':'known');
+  const scope=l('#personal-spell-scopes [aria-pressed=true]');
+  const gap=await scope.evaluate(el=>{
+   const heading=document.querySelector('#main .play-heading');
+   const header=heading&&getComputedStyle(heading).position==='sticky'?heading.getBoundingClientRect().bottom:0;
+   const crest=getComputedStyle(document.querySelector('#sync-status')).position==='fixed'
+    ?document.querySelector('#session-menu-trigger').getBoundingClientRect().bottom:0;
+   return el.getBoundingClientRect().top-Math.max(header,crest);
+  });
+  assert.ok(gap<=20,JSON.stringify({context,gap}));
   if(out&&theme==='polar'&&!large&&[320,1180].includes(width))await page.screenshot({path:join(out,width+'.png')});
   await page.setViewportSize({width:Math.max(height,320),height:width});
   await frame(page);
   assert.equal(await visible(page,{...context,rotated:true}),key);
-  await l('[data-book-scope=all]').tap();
+  await l(`[data-book-scope=${alternate}]`).tap();
   await l('nav button[data-page=library]:visible').first().tap();
   await l('[data-catalog-kind=spell]').press('Enter');
   const query=l('#catalog-search input[name=q]');
@@ -61,16 +73,21 @@ async function check(browser,theme,large,width,height){
   const rect=await link.boundingBox();
   assert.ok(rect.y>=0&&rect.y+rect.height<=Math.min(width,240),JSON.stringify({context,rect}));
   await link.tap();
-  assert.equal(await visible(page,{...context,keyboard:true}),'all');
+  assert.equal(await visible(page,{...context,keyboard:true}),alternate);
   await resizeVisibleArea(page,null,null);
   await page.setViewportSize({width,height});
   await frame(page);
-  assert.equal(await visible(page,{...context,restored:true}),'all');
+  assert.equal(await visible(page,{...context,restored:true}),alternate);
+  await l('nav button[data-page=library]:visible').first().tap();
+  await l('nav button[data-page=spells]:visible').first().tap();
+  await l('.personal-book').waitFor();
+  assert.equal(await l('.book-destination').count(),0);
+  assert.equal(await page.evaluate(()=>scrollY),0);
   console.log(theme,large,width,height,'OK');
  }finally{await page.close()}
 }
 
-async function delayedBook(browser,fail){
+async function delayedBook(browser,fail,measure=false){
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
  page.setDefaultTimeout(5000);
  const l=s=>page.locator(s);
@@ -91,6 +108,17 @@ async function delayedBook(browser,fail){
   await l('.catalog-footer button').tap();
   await page.waitForFunction(()=>!!window.finishRead,null,{timeout:3000});
   await visible(page,{pending:true,fail});
+  if(measure){
+   const scope=l('#personal-spell-scopes [aria-pressed=true]');
+   const before=await scope.boundingBox();
+   await page.evaluate(()=>window.finishRead());
+   await l('#personal-spell-results [data-personal-spell]').first().waitFor();
+   await visible(page,{loaded:true});
+   const after=await scope.boundingBox();
+   assert.ok(before.y<80&&Math.abs(after.y-before.y)<1,JSON.stringify({before,after}));
+   console.log('pending stable OK');
+   return;
+  }
   const summary=l('.book-filters summary');
   await summary.press('Enter');
   const input=l('#personal-spell-search input[name=q]');
@@ -108,7 +136,7 @@ async function delayedBook(browser,fail){
  }finally{await page.close()}
 }
 
-const fixture=createQuickAccessFixture({campaignPeople:true});
+const fixture=createQuickAccessFixture({campaignPeople:true,wizardBook:wizard});
 try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
  const revision=async()=>(await (await fetch(origin+'/api/workspace')).json()).revision;
@@ -117,6 +145,7 @@ try{
   const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],
    args:large?['--blink-settings=minimumFontSize=24']:[]});
   try{
+   await delayedBook(browser,false,true);
    for(const fail of [false,true])await delayedBook(browser,fail);
    for(const theme of ['polar','coal','atlas']){
     for(const [w,h] of sizes)await check(browser,theme,large,w,h);
