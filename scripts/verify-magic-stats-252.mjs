@@ -93,6 +93,43 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
    await page.keyboard.press('Enter');
    await frame(page);
    assert.equal(writes.length,1);
+   if(mode==='search'||mode==='search-direct'){
+    await page.keyboard.press('Escape');
+    await el('#dialog').waitFor({state:'hidden'});
+    if(mode==='search')await route('inventory');
+    const coverage=()=>page.waitForResponse(r=>r.url()===origin+'/api/catalog/coverage'&&r.ok());
+    const opened=coverage();
+    if(mode==='search-direct')await route('library');
+    else await el('#inventory-catalog').press('Enter');
+    await opened;
+    const field=el('#catalog-search input[name=q]');
+    await field.fill('щит и меч');
+    await field.press('Shift+ArrowLeft');
+    await field.press('Shift+ArrowLeft');
+    const selection=()=>field.evaluate(n=>[n.value,n.selectionStart,n.selectionEnd,n.selectionDirection,document.activeElement===n]);
+    const draft=['щит и меч',7,9,'backward',true];
+    assert.deepEqual(await selection(),draft);
+    const refreshed=coverage();
+    gate.resolve();
+    await ready.waitFor();
+    await refreshed;
+    await frame(page);
+    assert.deepEqual(await selection(),draft);
+    await page.keyboard.insertText('агия');
+    assert.equal(await field.inputValue(),'щит и магия');
+    await field.fill('щит');
+    const result=page.waitForResponse(r=>{
+     const url=new URL(r.url());
+     return url.pathname==='/api/catalog'&&url.searchParams.get('q')==='щит'&&r.ok();
+    });
+    await field.press('Enter');
+    await result;
+    assert.equal(writes.length,1);
+    assert.equal((await read()).revision,before.revision+1);
+    assert.deepEqual(errors,[]);
+    console.log(theme,width,height,mode,'OK');
+    return;
+   }
    if(mode==='leave'||browse){
     await page.keyboard.press('Escape');
     await el('#dialog').waitFor({state:'hidden'});
@@ -290,6 +327,9 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
 }
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:flags.length?['--blink-settings=minimumFontSize=24']:[]});
 try{
+ for(const [w,h,t] of [[320,568,'polar'],[744,1133,'atlas'],[1180,820,'coal'],[1512,982,'polar']]){
+  for(const mode of ['search','search-direct'])await check(browser,w,h,t,mode);
+ }
  for(const profile of [
   [320,568,'polar','inventory-lost'],[744,1133,'atlas','inventory-503-reload'],
   [1133,744,'coal','inventory-403'],[390,844,'polar','inventory-409'],

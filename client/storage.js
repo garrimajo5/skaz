@@ -609,7 +609,8 @@ const SkazStorage = (() => {
     const inventoryPageWrite=inventoryWrite&&destination==='inventory';
     const sectionForm=isSectionFormWrite(pending);
     const browseAfterForm=sectionForm&&['library','inventory'].includes(destination);
-    const catalogAfterWrite=(operation==='spell-set'||inventoryWrite)&&destination==='library';
+    // Keep the live search field. The catalog reloads its results for the new snapshot.
+    const catalogAfterWrite=(operation==='spell-set'||operation==='character-sheet'||inventoryWrite)&&destination==='library';
     const bookSpellWrite=operation==='spell-set'&&destination==='spells'&&Array.isArray(payload.spellbook)&&payload.revision>=revision;
     const bookAfterWrite=(sectionForm||inventoryWrite)&&destination==='spells'&&Array.isArray(payload.spellbook);
     const sameContext=sameWorkspaceContext(payload.context);

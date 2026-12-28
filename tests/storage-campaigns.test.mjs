@@ -4455,3 +4455,34 @@ test('late resource conflict replaces only the visible resource notice outside p
   }
  }
 });
+
+test('a late sheet save keeps catalog input only for the next revision of the same workspace',async()=>{
+ for(const [name,reply] of [
+  ['single',payload(1)],['replay',{...payload(1),replayed:true}],
+  ['other',payload(1,'second')],['gap',payload(2)]
+ ]){
+  const initial={...payload(0),characterSheet:{...ownSheet(),level:9,counters:[]}};
+  const receipt=Promise.withResolvers();
+  const h=harness(memory(),memory(),async(url,options)=>options.method?receipt.promise:response(initial));
+  await h.api.boot();
+  h.editSheet({focusLevel:true});
+  sheetFields(h);
+  h.get('#sheet-level').value='10';
+  h.get('#sheet-form').onsubmit({preventDefault(){}});
+  const sent=h.get('#sheet-confirm').onclick();
+  h.document.body={dataset:{page:'library'}};
+  const renders=[];
+  h.setRender((change,options)=>renders.push([change,options?.resourceSettled]));
+  receipt.resolve(response({...reply,characterSheet:{...initial.characterSheet,level:10}}));
+  await sent;
+  if(name==='other'){
+   // The draft belongs to the original workspace. Reject a reply for another game.
+   assert.equal(h.api.sheet().level,9);
+   assert.equal(h.api.sheetSaveStatus(),'pending');
+   assert.deepEqual(renders,[]);
+   continue;
+  }
+  assert.equal(h.api.sheet().level,10,name);
+  assert.deepEqual(renders,name==='single'?[['resources',true]]:[[undefined,undefined]],name);
+ }
+});
