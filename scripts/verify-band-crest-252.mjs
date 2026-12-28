@@ -34,6 +34,7 @@ async function measure(page){
 }
 
 async function checkTabs(page,options){
+ let transitions=0;
  for(const [width,height] of [[320,568],[390,844],[844,390],[744,1133],[1180,820],[1512,982]]){
   await page.setViewportSize({width,height});
   let reference;
@@ -53,10 +54,12 @@ async function checkTabs(page,options){
    });
    const info=JSON.stringify({...options,width,height,key});
    assert.equal(coords.length,5,info);
+   transitions++;
    if(reference)assert.deepEqual(coords,reference,info);
    else reference=coords;
   }
  }
+ return transitions;
 }
 
 async function verify(page,options){
@@ -85,12 +88,12 @@ async function verify(page,options){
   }
   await inset(0,0);
  }
- await checkTabs(page,options);
- console.log(theme,{large,active,layouts:sizes.length*3,transitions:44});
+ const transitions=await checkTabs(page,options);
+ console.log(theme,{large,active,layouts:sizes.length*3,transitions});
 }
 
 for(const active of [false,true]){
- const {server}=active?createConditionsFixture():createQuickAccessFixture({campaignPeople:true});
+ const {server,stop}=active?createConditionsFixture():createQuickAccessFixture({campaignPeople:true});
  await new Promise((ok,fail)=>server.once('error',fail).listen(4337,'127.0.0.1',ok));
  try{
   const revision=async()=>(await (await fetch(origin+'/api/workspace')).json()).revision;
@@ -107,5 +110,8 @@ for(const active of [false,true]){
    }finally{await browser.close();}
   }
   assert.equal(await revision(),before);
- }finally{await new Promise(ok=>server.close(ok));}
+ }finally{
+  if(stop)await stop();
+  else await new Promise(ok=>server.close(ok));
+ }
 }
