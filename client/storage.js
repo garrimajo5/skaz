@@ -493,6 +493,11 @@ const SkazStorage = (() => {
       labels.pending='«'+SkazCharacterBiography.fields[pending.field]+'» · сохранение не подтверждено';
     }
     box.dataset.status = status;
+    const inventoryNotice=document.getElementById('inventory-sheet-notice');
+    if(inventoryNotice){
+      const notice=inventorySheetNotice();
+      if(notice&&inventoryNotice.innerHTML!==notice)inventoryNotice.innerHTML=notice;
+    }
     if(typeof SkazPlay!=='undefined')SkazPlay.updateSelectionNotice?.();
     const queueLength=resourceQueue?.length||0;
     labels['resource-pending']=resourceSending?`Отправляем · ${queueLength} · сверка после ответа`:`В очереди · ${queueLength}`;
@@ -1617,6 +1622,10 @@ const SkazStorage = (() => {
       </div>`:''}
     </article>`;
   }
+  function inventorySheetNotice(){
+    const state=sheetSaveStatus();
+    return state?SkazUI.sheetSaveNotice(state,sheetRefusals.get(pending),'inventory'):'';
+  }
   async function inventory({preserveDialog=false,retain=false,returnToRead}={}) {
     const inPage=typeof page!=='undefined' && page==='inventory';
     const root=inPage?document.getElementById('inventory-page'):null;
@@ -1636,6 +1645,8 @@ const SkazStorage = (() => {
     const readDuringFormSave=inPage&&status==='saving'&&isSectionFormWrite(pending);
     const projected=queuedInventory({includeConflict:Boolean(previous)});
     if(demo||(status!=='ready'&&!readDuringFormSave&&!projected)||!activeContext){
+      const notice=inPage&&inventorySheetNotice();
+      if(notice)return paintInventory('<div id="inventory-sheet-notice" class="panel" role="status">'+notice+'</div>');
       const message=resourceReadPending()?'Предметы появятся после подтверждения или сверки очереди.':'Инвентарь доступен после подключения и сохранения черновика';
       if(inPage)paintInventory('<p role="status">'+message+'</p>');
       else toast(message);
@@ -2936,11 +2947,11 @@ const SkazStorage = (() => {
   document.addEventListener('click', async event => {
     if(typeof SkazCharacterSheet!=='undefined'&&SkazCharacterSheet.suppressTrackerClick?.(event))return;
     const id = event.target.closest('button')?.id;
-    if(id==='play-review-sheet'&&sheetSaveStatus()==='rejected'){
+    if((id==='play-review-sheet'||id==='inventory-review-sheet')&&sheetSaveStatus()==='rejected'){
       reviewCurrentData();
       return;
     }
-    if(id==='play-selection-menu'){
+    if(id==='play-selection-menu'||id==='inventory-selection-menu'){
       const menu=document.getElementById('session-menu'),retry=document.getElementById('sync-retry');
       if((selectionStatus()!=='pending'&&sheetSaveStatus()!=='pending')||retryBlocker()||!menu||!retry)return;
       menu.open=true;
