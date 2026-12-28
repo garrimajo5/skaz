@@ -788,7 +788,7 @@ test('the multiclass step reveals its heading on resize and keeps deliberate scr
  assert.equal(region.scrollTop,130,'deliberate reading position survives reflow');
  assert.equal(context.document.activeElement,heading);
 });
-for(const form of ['play-summon-form','play-turn-form'])test(form+' reveals the field label only when it fits above the keyboard',()=>{
+for(const owner of ['#play-summon-form','#play-turn-form','.charges-fields >'])test(owner+' reveals the field label only when it fits above the keyboard',()=>{
  const start=source.indexOf('function dialogControlRegion(');
  const end=source.indexOf('const workspaceNavButtons=',start);
  const viewport={offsetTop:40,height:165};
@@ -801,7 +801,7 @@ for(const form of ['play-summon-form','play-turn-form'])test(form+' reveals the 
  };
  const field={
   matches:selector=>selector.includes('[data-dialog-viewport="form"]'),
-  closest:selector=>selector==='#dialog-content'?region:selector==='#'+form+' label'?label:null,
+  closest:selector=>selector==='#dialog-content'?region:selector===owner+' label'?label:null,
   getBoundingClientRect:()=>({top:top+39,bottom:top+101,height:62}),
   scrollIntoView:()=>calls.push('input'),
  };
@@ -950,7 +950,7 @@ test('campaign Tab waits for layout and yields when focus has already moved',()=
  const context=vm.createContext({
   $:()=>({addEventListener:(type,fn)=>{if(type==='focusin')focus=fn;}}),document,
   isEntryControl:no,rememberDialogReadingFocus:no,isNoteControl:no,isAgreementControl:no,isKeyboardAdvancementField:no,
-  playInputLabel:no,questStepForDescription:no,requestAnimationFrame:fn=>{frame=fn;},
+  editorFieldLabel:no,questStepForDescription:no,requestAnimationFrame:fn=>{frame=fn;},
   revealWorkspaceDialogControl:options=>calls.push(options.resized),
  });
  vm.runInContext(handler,context);

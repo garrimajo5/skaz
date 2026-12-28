@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
+import {frame,resizeVisibleArea,assertEditorFocus} from './summon-viewport-252.mjs';
 import {holdEnter} from './hold-enter-252.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
@@ -27,14 +27,7 @@ async function verifyCounterLabels(page){
    if(key)await page.keyboard.press(key);
    await frame(page);
    const target=form.locator(name?'[name='+name+']':'button[type=submit]');
-   const state=await target.evaluate(el=>{
-    const v=visualViewport,box=el.getBoundingClientRect();
-    const label=el.closest('label')?.getBoundingClientRect();
-    const top=label?.top??box.top;
-    return {focus:el===document.activeElement,top:top-v.offsetTop,bottom:v.offsetTop+v.height-box.bottom,
-     hit:el.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height/2))};
-   });
-   assert.ok(state.focus&&state.hit&&state.top>=0&&state.bottom>=0,JSON.stringify({width,key,name,state}));
+   await assertEditorFocus(target);
   }
   assert.equal(await remaining.inputValue(),'2');
  }
