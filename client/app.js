@@ -4283,7 +4283,7 @@ function syncSessionMenuViewport(){
  SkazUI.updateSessionMenuViewport($('#session-menu'),window.visualViewport,window.innerHeight);
  if((window.visualViewport?.scale??1)===1)SkazStorage.revealMenuFocus();
 }
-const workspaceSearchFields='#campaign-query, #catalog-search input[name=q], #personal-quest-search input[name=q]';
+const workspaceSearchFields='#personal-spell-search input[name=q], #campaign-query, #catalog-search input[name=q], #personal-quest-search input[name=q]';
 function syncSearchKeyboardSpace(){
  const viewport=window.visualViewport;
  // Campaign keeps the same section when navigating from People to Overview.
@@ -4292,7 +4292,8 @@ function syncSearchKeyboardSpace(){
  // On a short list the visual keyboard leaves the document at its old scroll limit.
  if(!SkazUI.keyboardReducesViewport(viewport,window.innerHeight)){
   screen.style.removeProperty('padding-block-end');
- }else if(document.activeElement?.matches?.(workspaceSearchFields+', '+campaignTransferControls)){
+ }else if(document.activeElement?.matches?.(workspaceSearchFields+', '+campaignTransferControls)||
+   page==='spells'&&document.activeElement?.matches?.(catalogResultSelector)){
   screen.style.paddingBlockEnd=Math.ceil(window.innerHeight-viewport.height)+'px';
  }
 }
@@ -4485,11 +4486,12 @@ document.addEventListener('keydown',event=>{
  }
  if(event.key==='Tab')undoTabFocus?.(event);
  // Programmatic refocus after a late book response must preserve manual scroll.
- if(event.key==='Tab'&&!event.defaultPrevented&&page==='library'&&!$('#dialog')?.open){
+ if(event.key==='Tab'&&!event.defaultPrevented&&(page==='library'||page==='spells')&&!$('#dialog')?.open){
   const route=routeVersion,previous=document.activeElement;
   requestAnimationFrame(()=>{
    const target=document.activeElement;
-   if(route===routeVersion&&target!==previous&&target?.matches?.('#catalog-results [data-catalog-entry]:focus-visible'))revealCatalogTitle(target);
+   if(route!==routeVersion||target===previous||!target?.matches?.(catalogResultSelector))return;
+   if(hasCardTitle(target)&&target.matches(':focus-visible'))revealCatalogTitle(target);
   });
  }
  if(event.key==='Escape'&&!event.defaultPrevented&&!event.isComposing&&!$('#dialog')?.open){
