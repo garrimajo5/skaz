@@ -293,7 +293,16 @@ async function check(width,height,theme,retry){
   await visible(acid);
   // One Tab from the final filter should enter the results, not the whole region.
   const all=page.locator('[data-play-spell-scope=all]');
-  await all.press('Enter');
+  const feedback=page.locator('.play-spells [role=status]');
+  assert.equal(await feedback.innerText(),'');
+  for(const scope of ['reaction','all']){
+   const choice=page.locator('[data-play-spell-scope='+scope+']');
+   await choice.press('Enter');
+   assert.ok(await choice.evaluate(b=>b===document.activeElement));
+   const count=await page.locator('[data-play-read=spell]').count();
+   assert.ok(count>0);
+   assert.equal(await feedback.textContent(),(scope==='all'?'Все':'Реакция')+'. Показано заклинаний: '+count);
+  }
   const shortcut=page.locator('#play-show-consumables');
   await shortcut.press('Tab');
   await frame(page);
