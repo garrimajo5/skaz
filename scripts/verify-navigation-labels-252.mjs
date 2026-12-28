@@ -316,6 +316,14 @@ async function verifyPhoneDock(page){
  const buttons=dock.locator('button:visible');
  await page.setViewportSize({width:360,height:760});await settle(page);
  const gutter=await dock.evaluate(nav=>innerWidth-nav.clientWidth);
+ for(const available of [305,320,350]){
+  await page.setViewportSize({width:available+gutter,height:760});await settle(page);
+  const rows=await buttons.evaluateAll(measure);
+  assert.equal(rows.length,8);
+  const gaps=rows.slice(1).map((row,i)=>row.labelLeft-rows[i].labelRight);
+  assert.ok(Math.min(...gaps)>=7.9,JSON.stringify({available,gaps}));
+  assert.ok(rows.every(r=>r.named&&r.inside&&r.centered&&r.rect[0]>=44&&r.rect[1]>=44),JSON.stringify(rows));
+ }
  for(const available of [358,360]){
   const width=available+gutter;
   await page.setViewportSize({width,height:760});await settle(page);
