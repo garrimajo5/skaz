@@ -34,7 +34,7 @@ const SkazCatalog = (() => {
     return {reference,loaded,description:m?.description||(loaded?'Материальные условия этой версии ещё не проверены.':'Справка материалов для этой записи ещё не загружена.'),
       price:m?.price?.kind==='stated'?m.price.text:m?.price?.kind==='not-stated'?'Цена в правиле не указана.':'Стоимость не уточнена.',
       consumption:m?.consumption?.kind&&m.consumption.kind!=='unknown'?m.consumption.text:'Расход не уточнён.',
-      badge:({retained:'Сохраняется',consumed:'Расходуется',partial:'Частичный расход',conditional:'Расход по условию'}[m?.consumption?.kind]||'Нужно уточнить'),
+      badge:({retained:'Не расходуется',consumed:'Расходуется',partial:'Частичный расход',conditional:'Расход по условию'}[m?.consumption?.kind]||'Нужно уточнить'),
       note:m?.note||'Материалы могут быть указаны в описании заклинания ниже.'};
   }
   function materialDetails(entry){
@@ -906,6 +906,27 @@ const SkazCatalog = (() => {
     if(holdingResults)return retainedSearchLabel;
     return queryPending()&&!homeMode&&(status==='ready'||status==='error')?'Запрос изменён':'';
   }
+  const spellSaveMessages={
+    saving:'Сохраняем отметку в книге…',
+    pending:'Сохранение отметки не подтверждено. Закрой карточку и сверь запись в меню СКАЗ.',
+    denied:'Нет доступа к изменению книги. Проверь права в меню СКАЗ.',
+    conflict:'Книга изменилась. Сверь изменения в меню СКАЗ.'
+  };
+  const bookLabels=new WeakMap();
+  function showBookReview(button,review){
+    const original=bookLabels.get(button);
+    if(Boolean(original)===review)return;
+    if(review){
+      bookLabels.set(button,{label:button.getAttribute('aria-label'),text:button.lastChild.textContent});
+      button.setAttribute('aria-label',button.getAttribute('aria-label').replace(/^[^:]+:/,'Сверить запись в меню СКАЗ:'));
+      button.lastChild.textContent=' Сверить запись';
+    }else{
+      button.setAttribute('aria-label',original.label);
+      button.lastChild.textContent=original.text;
+      bookLabels.delete(button);
+    }
+    button.firstElementChild.hidden=review;
+  }
   function syncResultStatus(region=document.getElementById('catalog-results'),message=previousResultsMessage(region)) {
     region?.setAttribute('aria-busy',String(status==='loading'));
     const retry=region?.querySelector('#catalog-retry');
@@ -917,8 +938,13 @@ const SkazCatalog = (() => {
     const caption=region?.querySelector('.catalog-retained-caption');
     if(caption&&message&&caption.textContent!==message)caption.textContent=message;
     const bookLocked=!SkazStorage.can('character');
+    const save=SkazStorage.spellSaveState?.();
     for(const action of region?.querySelectorAll('[data-catalog-entry], [data-catalog-book], .catalog-pages button')||[]){
-      const lockedBookAction=bookLocked&&action.hasAttribute('data-catalog-book');
+      const book=action.hasAttribute('data-catalog-book');
+      const review=Boolean(book&&!message&&save?.status==='pending'&&save.catalogId===action.dataset.catalogBookId&&
+        status==='ready'&&!queryPending()&&resultOwner===owner()&&ownerKey===snapshot());
+      if(book)showBookReview(action,review);
+      const lockedBookAction=bookLocked&&book&&!review;
       if(lockedBookAction)action.setAttribute('title',bookWriteUnavailable);
       else if(action.getAttribute('title')===bookWriteUnavailable)action.removeAttribute('title');
       if(message&&!action.disabled){
@@ -1207,7 +1233,7 @@ const SkazCatalog = (() => {
   let waitingReader=null;
   function waitForSheet(entry,fieldId,knownCaster){
     if(page!=='library'||trail.length||returnToInventory||
-       !readerSheetMessages[SkazStorage.sheetSaveStatus?.()])return false;
+       !readerSaveMessage(entry))return false;
     const field=document.getElementById(fieldId);
     waitingReader={field,fieldId,entry,knownCaster,account:owner(),content:JSON.stringify(entry)};
     updateSheetReaderStatus();
@@ -1228,16 +1254,23 @@ const SkazCatalog = (() => {
     }
     return w;
   }
+  function readerSaveMessage(entry){
+    return readerSheetMessages[SkazStorage.sheetSaveStatus?.()]||
+      (entry.kind==='spell'&&spellSaveMessages[SkazStorage.spellSaveState?.()?.status]);
+  }
+  let trackingSpellSave=false;
   function updateSheetReaderStatus(){
+    const spellSave=Boolean(SkazStorage.spellSaveState?.());
+    if((spellSave||trackingSpellSave)&&page==='library'&&document.getElementById('catalog-results'))syncResultStatus();
+    trackingSpellSave=spellSave;
     const waiting=activeWaitingReader();
     if(!waiting)return;
-    const state=SkazStorage.sheetSaveStatus?.();
-    const message=readerSheetMessages[state];
+    const message=readerSaveMessage(waiting.entry);
     if(message&&waiting.field.textContent!==message)waiting.field.textContent=message;
   }
   function resumeSheetReader(){
     const waiting=activeWaitingReader();
-    if(!waiting||status==='loading'||status==='idle'||ownerKey!==snapshot()||SkazStorage.sheetSaveStatus?.())return;
+    if(!waiting||status==='loading'||status==='idle'||ownerKey!==snapshot()||SkazStorage.sheetSaveStatus?.()||readerSaveMessage(waiting.entry))return;
     waitingReader=null;
     const {entry,field,knownCaster}=waiting;
     const fresh=status==='ready'&&resultOwner===waiting.account&&result.entries.find(e=>
@@ -1676,8 +1709,12 @@ const SkazCatalog = (() => {
       return;
     }
     if (button.dataset.catalogBook!==undefined){
-      if(status!=='ready'||queryPending()||ownerKey!==snapshot()||cardBookState!=='ready'||!SkazStorage.can('character'))return;
+      if(status!=='ready'||queryPending()||ownerKey!==snapshot()||cardBookState!=='ready')return;
       const entry=result?.entries[Number(button.dataset.catalogBook)];
+      if(!SkazStorage.can('character')){
+        if(bookLabels.has(button)&&resultOwner===owner()&&entry?.id===button.dataset.catalogBookId)SkazStorage.reviewSpellSave?.(entry.id);
+        return;
+      }
       const owned=cardBook?.get(entry?.id);
       if(entry?.kind==='spell'&&entry.id===button.dataset.catalogBookId&&!owned?.alwaysPrepared)editCatalogSpell(entry,owned);
       return;
