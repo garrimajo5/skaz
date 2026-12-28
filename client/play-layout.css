@@ -1164,34 +1164,6 @@ body[data-theme="polar"] .play-effects {
     column-gap: var(--play-card-art-gap);
   }
   .play-layout .play-spell-action > .play-casting-controls { align-self: stretch; }
-  .play-layout .play-side > .play-consumables {
-    padding: 0;
-    border: 0;
-    background: transparent;
-  }
-  .play-layout .play-consumables .play-item {
-    min-height: var(--play-card-min-block-size);
-    margin-block-end: 5px;
-    padding-inline-start: 8px;
-    gap: 6px;
-    border: 1px solid var(--workspace-play-card-line, var(--line));
-    border-radius: var(--radius-s);
-    background: var(--workspace-play-card-bg, var(--panel));
-  }
-  .play-layout .play-consumables .play-item > .play-row {
-    min-height: calc(var(--play-card-min-block-size) - 2px);
-    column-gap: var(--play-card-art-gap);
-    padding-inline: 7px 8px;
-    background: transparent;
-    border-color: transparent;
-  }
-  .play-layout .play-consumables .play-item > .play-row:hover { border-color: var(--accent); }
-  .play-layout :is(.play-spell-action .play-casting-controls, .play-consumables .play-item) > .play-action-command {
-    min-block-size: calc(var(--play-card-min-block-size) - 2px);
-    align-self: stretch;
-    border-radius: 0 var(--radius-s) var(--radius-s) 0;
-    background: var(--workspace-play-price-bg, var(--raised));
-  }
   body[data-page="play"] :is(.play-spell-copy .play-action-kind, .play-action-command .play-price-caption) {
     display: block;
     color: var(--muted);
@@ -2077,13 +2049,40 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   body[data-page="play"] :is(.play-spell-action, .play-consumables .play-item) {
     border-inline-start: var(--play-stripe-width) solid var(--play-action-tone, var(--line));
   }
+  .play-layout .play-side > .play-consumables {
+    padding: 0;
+    border: 0;
+    background: transparent;
+  }
+  .play-layout .play-consumables .play-item {
+    min-height: var(--play-card-min-block-size, 50px);
+    margin-block-end: 5px;
+    padding-inline-start: 8px;
+    gap: 6px;
+    border: 1px solid var(--workspace-play-card-line, var(--line));
+    border-radius: var(--radius-s);
+    background: var(--workspace-play-card-bg, var(--panel));
+  }
+  .play-layout .play-consumables .play-item > .play-row {
+    min-height: calc(var(--play-card-min-block-size, 50px) - 2px);
+    column-gap: var(--play-card-art-gap, 8px);
+    padding-inline: 7px 8px;
+    background: transparent;
+    border-color: transparent;
+  }
+  .play-layout .play-consumables .play-item > .play-row:hover { border-color: var(--accent); }
+  .play-layout :is(.play-spell-action .play-casting-controls, .play-consumables .play-item) > .play-action-command {
+    min-block-size: calc(var(--play-card-min-block-size, 50px) - 2px);
+    align-self: stretch;
+    border-radius: 0 var(--radius-s) var(--radius-s) 0;
+    background: var(--workspace-play-price-bg, var(--raised));
+  }
+  /* Figma 288:3. Both lists use one command column. Allow long labels to grow at large text sizes. */
   .play-layout :is(.play-casting-controls, .play-consumables .play-item) > .play-action-command {
+    width: 124px;
+    min-inline-size: min-content;
     padding-inline: 6px;
     text-align: center;
-  }
-  .play-layout .play-spell-action .play-casting-controls > .play-action-command {
-    width: clamp(124px, 16cqw, 150px);
-    min-inline-size: min-content;
     overflow-wrap: break-word;
   }
   .play-layout .play-action-command > .play-cost { color: var(--muted); font-weight: 400; }
