@@ -2957,7 +2957,7 @@ function positionWorkspaceNotice(campaign=false){
    if(shift===undefined&&topUndo){
     bottom=bounds.bottom;
     shift=offset(undefined,preferred);
-    if(shift===undefined&&(page==='play'||campaign||pending))shift=offset(0);
+    if(shift===undefined&&(page==='play'||campaign||pending))shift=offset(0,preferred);
    }
    if(shift===undefined&&(inventoryUndo||captions.length))shift=offset(0,controls);
    if(shift===undefined&&(spellDetails.size||pickers.size)){
