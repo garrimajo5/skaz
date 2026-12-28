@@ -121,7 +121,7 @@ async function conflict(browser,width,height,theme,editing){
    assert.equal((await workspace()).revision,before.revision+1);
    await retryRead.tap();
   }else await l('#resource-review').tap();
-  await l('#resource-queue-review-title').waitFor();
+  await l('#resource-review-accept').waitFor();
   if(retry){
    // Lose the fresh read, not the original write. Retry from the same open dialog.
    await page.route(origin+'/api/workspace',route=>route.abort('connectionreset'),{times:1});
