@@ -2716,7 +2716,10 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
 @media (max-width: 389px) {
   .bottomnav { --dock-inset: 0px; }
   .bottomnav button {
-    padding-inline: clamp(1px, 0.7ch - 5.4px, 8px);
+    /* Eight 44px targets already need panning below 352px. Ease down
+       from 4px per side to 1px as the available row approaches 356px. */
+    --caption-gap: clamp(1px, 179px - 50%, 4px);
+    padding-inline: clamp(var(--caption-gap), 0.7ch - 5.4px, 8px);
   }
 }
 
