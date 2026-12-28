@@ -2440,7 +2440,7 @@ function workspaceNoticeVisible(){
 }
 function resetWorkspaceNoticeLayout(message){
  message.style?.removeProperty('transform');
- message.classList.remove('undo-receipt-tight','slot-notice-tight','slot-notice-short','workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only','inventory-undo-compact','book-saved-check');
+ message.classList.remove('undo-receipt-narrow','undo-receipt-tight','slot-notice-tight','slot-notice-short','workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only','inventory-undo-compact','book-saved-check');
 }
 function workspaceVerticalBounds(viewport,target){
  const start=viewport?.offsetTop??0;
@@ -2813,6 +2813,12 @@ function positionWorkspaceNotice(campaign=false){
     if(rect.width&&rect.height)safe.push(rect);
    }
    shift=offset(4,safe,bounds.bottom)??offset(0,safe,bounds.bottom);
+   // An enlarged confirmation may only fit in the gap beside summon HP.
+   if(shift===undefined){
+    message.classList.add('undo-receipt-narrow');
+    shift=offset(4,safe,bounds.bottom)??offset(0,safe,bounds.bottom);
+    if(shift===undefined)message.classList.remove('undo-receipt-narrow');
+   }
   }
  }
  if(shift===undefined&&!undoReceipt){
@@ -2993,7 +2999,7 @@ function confirmResourceNotice(acknowledged){
   status.textContent=saved;
  }
  const short=notice.querySelector('.undo-short');
- if(short)short.textContent='Отменено';
+ if(short)short.textContent=notice.querySelector('[data-resource-owner]')?.textContent?'Отме\u00adнено':'Отменено';
  const icon=notice.querySelector('.slot-notice-balance [data-ui-icon]');
  if(icon){
   icon.dataset.uiIcon='saved';
