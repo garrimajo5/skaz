@@ -8,7 +8,8 @@ import {resolve} from 'node:path';
 const mode=process.argv[3];
 const checks=new Map([
  ['--short-sidebar',verifyShortSidebar],['--short-sidebar-fallback',verifyShortSidebar],
- ['--tablet-route',verifyTabletRoute],['--dock-pan',verifyDockPan],['--dock-press',verifyDockPress],['--sidebar-press',verifySidebarPress],['--dock-focus',verifyDockFocus],['--note-route',verifyNoteRoute],
+ ['--tablet-route',verifyTabletRoute],['--dock-pan',verifyDockPan],
+ ['--interrupted-touch',verifyInterruptedTouch],['--dock-press',verifyDockPress],['--sidebar-press',verifySidebarPress],['--dock-focus',verifyDockFocus],['--note-route',verifyNoteRoute],
  ['--heading',verifyHeadingInsets],['--resources',verifyResourceInsets],
  ['--sheet',verifySheetInsets],['--health',verifyHealthInsets],
  ['--wallet',verifyWalletInsets],['--combat',verifyCombatInsets],
@@ -170,6 +171,64 @@ async function verifySidebarPress(page,session,size){
  }
  assert.ok(presses>=4,'Exercise vertical overflow');
  console.log(size,presses,'sidebar presses OK');
+}
+
+async function verifyInterruptedTouch(page,session,size){
+ const bar=page.locator(rail);
+ const tab=key=>bar.locator(key==='people'?'[data-campaign-people-shortcut]':'[data-page='+key+']');
+ const touch=(type,point)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:point?[point]:[]});
+ page.setDefaultTimeout(5000);
+ let count=0;
+ for(const [width,height,key,next,other] of [
+  [1366,900,'people',[1366,899],'library'],
+  [1366,899,'library',[1366,900],'people'],
+  [1320,900,'people',[1319,900],'library'],
+  [1319,900,'library',[1320,900],'people'],
+  [1366,900,'people',[900,1366]],
+  [600,1366,'spells',[1366,600]],
+  [844,390,'spells',[390,844]],
+  [390,844,'spells',[844,390]]
+ ]){
+  for(const end of ['touchCancel','touchEnd']){
+   const context=JSON.stringify({size,width,height,key,next,end});
+   await page.setViewportSize({width,height});
+   await settle(page);
+   await tab('play').tap();
+   await settle(page);
+   const url=page.url();
+   const target=tab(key);
+   await target.scrollIntoViewIfNeeded();
+   const box=await target.boundingBox();
+   const point={x:box.x+box.width/2,y:box.y+box.height/2};
+   // Aim inside the overlap even when large text changes the row height.
+   if(other){
+    await page.setViewportSize({width:next[0],height:next[1]});
+    await settle(page);
+    const b=await tab(other).boundingBox();
+    point.y=(Math.max(box.y,b.y)+Math.min(box.y+box.height,b.y+b.height))/2;
+    await page.setViewportSize({width,height});
+    await settle(page);
+   }
+   const underFinger=el=>el.evaluate((button,p)=>button.contains(document.elementFromPoint(p.x,p.y)),point);
+   assert.ok(await underFinger(target),context);
+   await touch('touchStart',point);
+   await page.setViewportSize({width:next[0],height:next[1]});
+   await settle(page);
+   if(other)assert.ok(await underFinger(tab(other)),context+' replacement');
+   await touch(end);
+   await settle(page);
+   assert.equal(page.url(),url,context);
+   assert.equal(await tab('play').getAttribute('aria-current'),'page',context);
+   const choice=other||'spells';
+   await tab(choice).tap();
+   await tab(choice).and(page.locator('[aria-current=page]')).waitFor();
+   await tab('hero').focus();
+   await page.keyboard.press('Enter');
+   await tab('hero').and(page.locator('[aria-current=page]')).waitFor();
+   count++;
+  }
+ }
+ console.log(size,count,'interrupted touches OK');
 }
 
 async function verifyDockPan(page,session,size){
