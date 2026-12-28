@@ -204,7 +204,6 @@ dialog:has(#spell-inventory){max-width:760px}
 @media(max-width:640px){
  .play-screen .catalog-search>label{flex-basis:100%;min-inline-size:0}
  .play-screen .catalog-search .catalog-disclosure-toggle{white-space:normal}
- .play-screen .catalog-specific label{overflow-wrap:anywhere}
  .play-screen :is(.catalog-kinds,.catalog-layout){gap:6px}
  .play-screen :is(.catalog-kinds,.catalog-layout) button{padding-inline:6px}
 }
@@ -240,3 +239,5 @@ dialog:has(#spell-inventory){max-width:760px}
   .catalog-publisher-row { grid-template-columns: minmax(0, 1fr); }
 }
 .catalog-reader-summary{clear:both;margin:8px 0 12px;color:var(--text);line-height:1.45;overflow-wrap:break-word}
+/* Four filter columns can be narrower than a phone column. */
+.play-screen .catalog-specific label{overflow-wrap:anywhere}
