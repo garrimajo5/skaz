@@ -2912,7 +2912,19 @@ function positionWorkspaceNotice(campaign=false){
    // A translated notice can round past the shared edge of a spell picker.
    // Keep horizontal clearance even when vertical space requires zero gap.
    const padded=preferred.map(({left,right,top,bottom})=>({left:left-1,right:right+1,top,bottom}));
-   const compactOffset=()=>offset()??offset(0,padded)??(incomingSlot?undefined:offset(0,padded,bounds.bottom));
+   // On a rotated tablet the keyboard can push the inventory heading
+   // just below mid-screen. Use the gap beside it before hiding the balance.
+   const filterTop=filter?Math.min(filter.getBoundingClientRect().top,bounds.bottom):0;
+   const byHeading=()=>{
+    if(filterTop<=bottom||!document.createRange)return;
+    const range=document.createRange();
+    const text=$$('#inventory-view, #inventory-page .inventory-count-bar > p').flatMap(node=>{
+     range.selectNodeContents(node);
+     return Array.from(range.getClientRects());
+    });
+    return offset(4,[...padded,...text],filterTop);
+   };
+   const compactOffset=()=>offset()??offset(0,padded)??(incomingSlot?byHeading():offset(0,padded,bounds.bottom));
    let compact=compactOffset();
    if(compact===undefined&&combatBar){
     // A very short landscape viewport may show only the resource bar.
@@ -3273,6 +3285,7 @@ function resourceAction(resource,delta,label,undoable=true,targetMutationId,{cha
   const notice=resourceNotice(resource.kind,label,command.before,after,Boolean(targetMutationId));
   const slotBalance=undo&&(resource.kind==='slot'||resource.kind==='counter'&&SkazStorage.isSpellSlotCounter?.(resource.counterId))
    ?command.before+' → '+after
+   :undo&&resource.kind==='charges'?'Заряды '+command.before+' → '+after
    :undo&&health?.concentrationChecks?.length&&actual<0?'Хиты '+command.before+' → '+after:null;
   toast(notice,undo,{resourceMutationId:command.mutationId,resourceUndo:true,queuedUndo:Boolean(targetMutationId),chargeControl,slotBalance});return true;
  }catch(error){toast(error.message,undefined,{error:true,persistent:true});return false;}
