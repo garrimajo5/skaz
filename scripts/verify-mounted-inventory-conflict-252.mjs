@@ -188,6 +188,8 @@ async function run(browser,profile){
    for(let attempt=1;attempt<=2;attempt++){
     await retry.waitFor();
     assert.equal(reads,attempt);
+    assert.match(await page.locator('#inventory-page [data-inventory-receipt]').innerText(),/Версия принята. Очередь в архиве/);
+    assert.equal(await page.locator('#toast.show').count(),0);
     assert.equal(await input.count(),0);
     assert.equal(await page.locator(selectors.card).count(),0);
     const alert=page.locator('#inventory-page [role=alert]');
@@ -210,8 +212,9 @@ async function run(browser,profile){
     assert.ok(reachable,`Retry after rotation: ${profile.width} ${profile.theme} attempt ${attempt}`);
     // Passive notices may cover text despite a successful hit test on the button.
     overlaps.push(await retry.evaluate(button=>{
-     const toast=document.querySelector('#toast').getBoundingClientRect();
+     const toast=document.querySelector('#toast.show')?.getBoundingClientRect();
      const overlap=node=>{
+      if(!toast)return 0;
       const range=document.createRange();
       range.selectNodeContents(node);
       const text=range.getBoundingClientRect();
@@ -220,6 +223,16 @@ async function run(browser,profile){
      };
      return {alertPx:overlap(document.querySelector('#inventory-page [role=alert]')),buttonPx:overlap(button)};
     }));
+    assert.deepEqual(overlaps.at(-1),{alertPx:0,buttonPx:0});
+    const covered=await retry.evaluate(button=>{
+     const block=button.closest('[data-inventory-failure]').getBoundingClientRect();
+     const crest=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+     const dock=document.querySelector('.bottomnav').getBoundingClientRect();
+     const start=getComputedStyle(document.querySelector('#sync-status')).position==='fixed'?crest.bottom:0;
+     const end=dock.height?dock.top:innerHeight;
+     return block.height<=end-start&&(block.top<start||block.bottom>end);
+    });
+    assert.equal(covered,false,'The error and retry should fit between crest and dock');
     if(attempt===2)await page.screenshot({path:join(output,profile.width+'-'+profile.theme+'-retry.png'),scale:'css'});
     await page.keyboard.press('Enter');
    }
@@ -228,6 +241,7 @@ async function run(browser,profile){
   await turn(page);
   if(retryMode){
    assert.equal(reads,3);
+   assert.equal(await page.locator('[data-inventory-receipt]').count(),0);
    const restored=await signature();
    assert.deepEqual(restored.slice(4,7),[old[4],1,'inventory-page']);
    if(denied)assert.equal(restored[0],'Potion of Healing');
