@@ -12,6 +12,41 @@ const {chromium}=createRequire(pkg)('playwright');
 const origin='http://127.0.0.1:4337';
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 mkdirSync(out,{recursive:true});
+async function scrollRow(page,rows,out,kind){
+ const session=await page.context().newCDPSession(page);
+ const inset=(left,right)=>session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right,bottom:0,top:0}});
+ try{
+  for(const [width,height,left,right] of [[390,540,0,0],[320,568,44,0],[568,320,0,44],[744,1133,0,0]]){
+   await page.setViewportSize({width,height});
+   await inset(left,right);
+   const target=rows.nth(1);
+   await rows.first().focus();
+   await page.keyboard.press('Tab');
+   await target.evaluate(el=>scrollBy({top:el.getBoundingClientRect().top-10,behavior:'instant'}));
+   await frame(page);
+   const state=await target.evaluate(el=>{
+    const box=el.getBoundingClientRect(),menu=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+    const x=box.left+6,y=box.top+18;
+    return {x,y,gap:box.left-menu.right,end:innerWidth-box.right,focus:el.matches(':focus-visible'),
+     hit:el.contains(document.elementFromPoint(x,y)),title:el.querySelector('strong').innerText,
+     name:el.querySelector('.entry-name').clientWidth,clipped:el.scrollWidth>el.clientWidth+1};
+   });
+   assert.ok(state.gap>=4&&state.focus&&state.hit&&state.end>=right&&state.name>=120&&!state.clipped,
+    JSON.stringify({width,height,left,right,kind,state}));
+   if(width===390)await page.screenshot({path:join(out,'list-'+kind+'.png')});
+   await page.touchscreen.tap(state.x,state.y);
+   const title=page.locator('dialog[open] #catalog-detail-title');
+   await title.waitFor();
+   assert.ok((await title.innerText()).includes(state.title));
+   await page.keyboard.press('Escape');
+   await title.waitFor({state:'hidden'});
+   assert.ok(await target.evaluate(el=>el===document.activeElement));
+  }
+ }finally{
+  await inset(0,0);
+  await session.detach();
+ }
+}
 async function check(browser,theme,kind,search){
  const store=createFieldFixture(),server=createApp(store),before=store.read();
  let page;
@@ -42,18 +77,19 @@ async function check(browser,theme,kind,search){
      const button=el.getBoundingClientRect(),m=meta.getBoundingClientRect(),t=title.getBoundingClientRect();
      const thumb=el.querySelector('.skaz-art')?.getBoundingClientRect();
      const excerpt=el.querySelector('.catalog-excerpt')?.getBoundingClientRect();
-     return {hit:!!excerpt,badHit:!!excerpt&&(excerpt.top<Math.max(t.bottom,m.bottom)-1||!el.querySelector('mark')),
+     return {gap:button.left-document.querySelector('#session-menu-trigger').getBoundingClientRect().right,hit:!!excerpt,badHit:!!excerpt&&(excerpt.top<Math.max(t.bottom,m.bottom)-1||!el.querySelector('mark')),
       meta:Math.round(m.width),title:Math.round(t.width),height:Math.round(button.height),
       stacked:m.top>=t.bottom,artAlone:!!thumb&&thumb.bottom<=t.top,
       clipped:el.scrollWidth>el.clientWidth+1||meta.scrollWidth>meta.clientWidth+1};
     });
-    return {hits:rows.filter(r=>r.hit).length,badHits:rows.filter(r=>r.badHit).length,count:rows.length,w:document.documentElement.clientWidth,full:document.documentElement.scrollWidth,
+    return {gap:Math.min(...rows.map(r=>r.gap)),hits:rows.filter(r=>r.hit).length,badHits:rows.filter(r=>r.badHit).length,count:rows.length,w:document.documentElement.clientWidth,full:document.documentElement.scrollWidth,
      minMeta:Math.min(...rows.map(r=>r.meta)),minTitle:Math.min(...rows.map(r=>r.title)),
      maxHeight:Math.max(...rows.map(r=>r.height)),stacked:rows.filter(r=>r.stacked).length,
      clipped:rows.filter(r=>r.clipped).length,orphan:rows.filter(r=>r.artAlone).length};
    });
    console.log(JSON.stringify({theme,kind,width,large,search,...report}));
    assert.ok(report.count>0&&report.minTitle>=120,'title collapsed');
+   assert.ok(report.gap>=4,'row hidden by menu');
    assert.equal(report.hits>0,search);
    assert.equal(report.badHits,0,'excerpt must follow the title and metadata');
    assert.equal(report.full,report.w,'document overflow');
@@ -66,6 +102,7 @@ async function check(browser,theme,kind,search){
     await page.screenshot({path:join(out,width+'-'+kind+(search?'-search':'')+'.png')});
    }
   }
+  if(!search)await scrollRow(page,rows,out,kind);
   assert.equal(store.read().revision,before.revision);
   assert.deepEqual(store.read().context,before.context);
  }finally{
