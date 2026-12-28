@@ -9,7 +9,7 @@ const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const endpoint=origin+'/api/character-sheet';
 const frame=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-async function check(browser,width,height,theme,mode){
+async function check(browser,width,height,theme,mode,rotate=false){
  const game=createQuickAccessFixture({wizardBook:true});
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(6000);
@@ -86,6 +86,16 @@ async function check(browser,width,height,theme,mode){
     await toggle.press('Enter');
     await toggle.evaluate(e=>e.scrollIntoView({block:'center'}));
     await frame(page);
+    if(rotate){
+     [width,height]=[height,width];
+     await page.setViewportSize({width,height});
+     await frame(page);
+     await frame(page);
+     assert.ok(await toggle.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return [r.top+2,r.bottom-2].every(y=>el.contains(document.elementFromPoint(r.left+r.width/2,y)));
+     }),JSON.stringify({theme,width,height}));
+    }
     anchor=(await toggle.boundingBox()).y;
    }
   }finally{gate.resolve()}
@@ -144,4 +154,7 @@ async function check(browser,width,height,theme,mode){
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:flags.length?['--blink-settings=minimumFontSize=24']:[]});
 try{
  for(const profile of [[320,568,'polar','leave'],[744,1133,'atlas','leave'],[1133,744,'coal','leave'],[320,568,'polar','success'],[390,844,'coal','503'],[744,1133,'atlas','lost'],[1133,744,'coal','503'],[568,320,'atlas','lost'],[1512,982,'polar','success']])await check(browser,...profile);
+ if(flags.length)for(const [w,h] of [[320,568],[568,320],[744,1133],[1133,744],[820,1180],[1180,820]]){
+  for(const theme of ['polar','coal','atlas'])await check(browser,w,h,theme,'leave',true);
+ }
 }finally{await browser.close()}

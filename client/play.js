@@ -542,6 +542,8 @@ const SkazPlay = (()=>{
   }
   return selector;
  }
+ // A loading list can be too short to restore the previous viewport position.
+ const pendingCheckTops=new WeakMap();
  function captureFocus(){
   const focused=document.activeElement;
   if(!focused?.closest('.play-screen'))return;
@@ -551,7 +553,10 @@ const SkazPlay = (()=>{
    focused.closest('.play-item')?consumablesTarget:null;
   const checks=focused.id==='play-checks-toggle'||focused.id==='play-checks';
   if(checks&&owner!==SkazStorage.contextKey())return;
-  const top=checks&&typeof visibleSectionTop==='function'?visibleSectionTop(focused):null;
+  let top=checks&&typeof visibleSectionTop==='function'?visibleSectionTop(focused):null;
+  const prior=pendingCheckTops.get(focused);
+  if(prior&&top!=null&&Math.abs(top-prior.actual)<1&&prior.width===innerWidth&&prior.height===innerHeight)top=prior.wanted;
+  pendingCheckTops.delete(focused);
   returnFocus={selector,context:SkazStorage.contextKey(),fallback,top};
  }
  function consumablesTarget(){
@@ -577,7 +582,14 @@ const SkazPlay = (()=>{
    revealConsumablesFocus(target);
   }
   if(returnFocus.top!=null&&returnFocus.context===SkazStorage.contextKey()&&
-     document.activeElement?.matches?.(returnFocus.selector))restoreSectionTop(document.activeElement,returnFocus.top);
+     document.activeElement?.matches?.(returnFocus.selector)){
+   const target=document.activeElement;
+   restoreSectionTop(target,returnFocus.top);
+   const actual=target.getBoundingClientRect().top;
+   if((status==='loading'||status==='idle')&&actual<returnFocus.top-1&&window.scrollY===0){
+    pendingCheckTops.set(target,{actual,wanted:returnFocus.top,width:innerWidth,height:innerHeight});
+   }
+  }
   returnFocus=null;
  }
  function actorLevel(sheet){return sheet?sheet.level:5;}

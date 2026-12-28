@@ -4217,6 +4217,7 @@ function revealWorkspaceAfterResize(){
  if(page==='play')SkazPlay.revealSpellScopeAfterResize($('#main'));
  revealDeferredCrest();
  if(page==='play'&&!$('#dialog')?.open){
+  if(document.activeElement?.id==='play-checks-toggle'&&(window.visualViewport?.scale??1)===1)revealReadingFocus(document.activeElement);
   revealQuickControl(document.activeElement?.closest?.('.quick-tools[open] :is(button, summary)'));
  }
  const dialog=$('#dialog');
