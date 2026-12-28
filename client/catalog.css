@@ -189,6 +189,10 @@ dialog:has(#spell-inventory){max-width:760px}
  .play-screen :is(.catalog-search,.catalog-kinds,.catalog-display-controls){
   padding-inline-start:var(--catalog-control-inset);
  }
+ /* Leave the entire compact row, including its focus outline, beside the menu. */
+ .play-screen .catalog-view-list{padding-inline-start:var(--play-crest-offset)}
+ .play-screen .catalog .catalog-view-list .catalog-row{padding-inline:0}
+ .play-screen .catalog-view-list .entry-primary{gap:8px;padding-inline:8px}
  /* Move the focus outline as well as the caption text. */
  .play-screen .catalog .catalog-result-caption{
   margin-inline-start:var(--catalog-control-inset);
