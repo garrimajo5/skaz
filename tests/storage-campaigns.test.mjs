@@ -92,6 +92,29 @@ test('a loaded game distinguishes a pending receipt from a failed connection wit
  }
 });
 
+test('retry describes the pending character switch without disclosing the target or changing the command',async()=>{
+ const local=memory(),session=memory(),id=randomUUID(),key='skaz-pending-v1:'+id;
+ session.setItem('skaz-tab-id',id);
+ const draft={operation:'select',mutationId:randomUUID(),expectedRevision:1,context:payload(1,'private-target').context};
+ local.setItem(key,JSON.stringify(draft));
+ const writes=[];
+ const h=harness(local,session,async(url,options)=>{
+  if(!options.method)return response(payload(1));
+  writes.push([url,JSON.parse(options.body)]);
+  return {ok:false,status:503,json:async()=>({})};
+ });
+ await h.api.boot();h.api.paint();
+ const menu=h.get('session-menu-content').innerHTML;
+ assert.match(menu,/id="sync-retry">Повторить выбор</);
+ assert.match(menu,/Выбери «Повторить выбор»/);
+ assert.doesNotMatch(menu,/private-target|Повторить сохранение/);
+ await h.click('sync-retry');await h.click('sync-retry');
+ assert.equal(writes.length,2);
+ assert.equal(writes[0][0],'/api/context/select');
+ assert.equal(writes[0][1].mutationId,draft.mutationId);
+ assert.deepEqual(writes[1],writes[0]);
+});
+
 test('a malformed cached primitive cannot break the status update on HTTP error',async()=>{
  const local=memory(),session=memory(),id=randomUUID(),key='skaz-pending-v1:'+id;
  session.setItem('skaz-tab-id',id);

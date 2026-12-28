@@ -9,7 +9,7 @@ const spellNames = [
   'misty-step', 'fireball', 'counterspell',
 ];
 
-export function createQuickAccessFixture({lastSlot = false, emptyThirdCircle = false, emptySlots = false, wizardBook = false, wizardCounters = [], loseCastResponse = false,coinWalletWrites = false,campaignPeople = false, classAdvancement = false, chargedItem = false, healingPotions = true, extraItems = [], extraSpells = [], quests = [], session = null, journalProposal = false} = {}) {
+export function createQuickAccessFixture({lastSlot = false, emptyThirdCircle = false, emptySlots = false, wizardBook = false, wizardCounters = [], loseCastResponse = false,coinWalletWrites = false,campaignPeople = false, classAdvancement = false, chargedItem = false, healingPotions = true, extraItems = [], extraSpells = [], secondBook = null, quests = [], session = null, journalProposal = false} = {}) {
   const store = openStore(':memory:',{coinWalletWrites,campaignPeople,classAdvancement});
   const initial = store.read();
   store.createCampaign({
@@ -53,6 +53,15 @@ export function createQuickAccessFixture({lastSlot = false, emptyThirdCircle = f
   if (chargedItem) store.addInventory(command({catalogId: 'srd51:2014:item:wand-of-secrets', quantity: 1}));
 
   for(const catalogId of extraItems)store.addInventory(command({catalogId,quantity:1}));
+  if(secondBook){
+    const {context}=store.read();
+    store.createCharacter(command({campaignId:context.campaignId,characterId:randomUUID(),
+      template:'bard5-demo',profile:{name:secondBook.name,tagline:'Вымышленный герой'}}));
+    for(const name of secondBook.spells){
+      store.setSpell(command({catalogId:'srd51:2014:spell:'+name,status:'prepared'}));
+    }
+    store.selectContext({mutationId:randomUUID(),expectedRevision:store.read().revision,context});
+  }
   const server = createApp(store,{classAdvancement});
   if (loseCastResponse) {
     let pending = true;

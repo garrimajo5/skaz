@@ -425,6 +425,11 @@ const SkazStorage = (() => {
     if(start<0)panel.scrollTop+=Math.floor(start);
     else if(end>0)panel.scrollTop+=Math.ceil(end);
   }
+  function retryLabel(){
+    if(!pending)return 'Подключиться';
+    return pending.operation==='select'?'Повторить выбор':'Повторить сохранение';
+  }
+
   function paint() {
     if(typeof SkazPersonalArtView!=='undefined')SkazPersonalArtView.sync();
     if(typeof SkazPersonalArtCards!=='undefined')SkazPersonalArtCards.sweep();
@@ -441,6 +446,10 @@ const SkazStorage = (() => {
     };
     if(status==='denied'&&pending&&!pending.permissionDenied)labels.denied='Нет доступа к игре';
     if(status==='error'&&pending)labels.error='Не удалось загрузить игру';
+    if(pending?.operation==='select'){
+      labels.saving='Переключаем игру…';
+      labels.pending='Сервер не подтвердил выбор персонажа';
+    }
     if(status==='pending'&&pending?.operation==='character-biography'&&pending.characterId===activeContext?.characterId&&
        typeof pending.field==='string'&&Object.hasOwn(SkazCharacterBiography.fields,pending.field)){
       labels.pending='«'+SkazCharacterBiography.fields[pending.field]+'» · сохранение не подтверждено';
@@ -477,7 +486,7 @@ const SkazStorage = (() => {
     const blocked=demo || status!=='ready';
     const pickerAttrs=blocked?' aria-disabled="true" aria-describedby="picker-hint"':'';
     const hint=blocked?`<small id="picker-hint" tabindex="-1">${pickerUnavailable()}</small>`:'';
-    const menuMarkup = `<span id="session-menu-state">${labels[status]}${queueLength&&pending&&!resourceSending?' · сверка после сохранения':''}${permissions?` · ${permissions.role==='player'?'Игрок':permissions.role==='gm'?'Мастер':'Владелец'}${permissions.character?'':' · Только чтение'}`:''}${resourceFailure?`<small>${esc(resourceFailure)}</small>`:''}${message ? `<small>${esc(message)}</small>` : ''}${permissions?`<small>${!permissions.character?'Доступно чтение назначенных игр.':permissions.shared?'Личный лист и общие записи кампании доступны для изменения.':'Личные ресурсы и заметки доступны для изменения. Общий сюжет, задания и карту ведёт мастер.'}</small>`:''}${hint}</span><div>${queueActions}${status==='ready'?'<button id="sync-check" aria-label="Проверить обновления" title="Проверить обновления"><span data-ui-icon="refresh"></span></button>':''}${status==='stale'?'<button id="sync-refresh">Обновить игру</button>':''}${['error','pending','conflict'].includes(status) && !retryBlocker() ? `<button id="sync-retry">${pending ? 'Повторить сохранение' : 'Подключиться'}</button>` : ''}${pending ? '<button id="sync-draft">Скачать черновик</button><button id="sync-current">Загрузить актуальное</button>' : ''}<button id="session-settings"${pickerAttrs}>Сессии</button><button id="campaign-settings"${pickerAttrs}>Кампании</button>${permissions?.members?'<button id="campaign-members">Участники</button>':''}${typeof SkazAccount!=='undefined' && SkazAccount.userId?'<button id="account-code">Мой код</button><button id="account-logout">Выйти</button>':''}<button id="data-settings" aria-label="Данные и настройки">Данные и настройки</button></div>`;
+    const menuMarkup = `<span id="session-menu-state">${labels[status]}${queueLength&&pending&&!resourceSending?' · сверка после сохранения':''}${permissions?` · ${permissions.role==='player'?'Игрок':permissions.role==='gm'?'Мастер':'Владелец'}${permissions.character?'':' · Только чтение'}`:''}${resourceFailure?`<small>${esc(resourceFailure)}</small>`:''}${message ? `<small>${esc(message)}</small>` : ''}${permissions?`<small>${!permissions.character?'Доступно чтение назначенных игр.':permissions.shared?'Личный лист и общие записи кампании доступны для изменения.':'Личные ресурсы и заметки доступны для изменения. Общий сюжет, задания и карту ведёт мастер.'}</small>`:''}${hint}</span><div>${queueActions}${status==='ready'?'<button id="sync-check" aria-label="Проверить обновления" title="Проверить обновления"><span data-ui-icon="refresh"></span></button>':''}${status==='stale'?'<button id="sync-refresh">Обновить игру</button>':''}${['error','pending','conflict'].includes(status) && !retryBlocker() ? `<button id="sync-retry">${retryLabel()}</button>` : ''}${pending ? '<button id="sync-draft">Скачать черновик</button><button id="sync-current">Загрузить актуальное</button>' : ''}<button id="session-settings"${pickerAttrs}>Сессии</button><button id="campaign-settings"${pickerAttrs}>Кампании</button>${permissions?.members?'<button id="campaign-members">Участники</button>':''}${typeof SkazAccount!=='undefined' && SkazAccount.userId?'<button id="account-code">Мой код</button><button id="account-logout">Выйти</button>':''}<button id="data-settings" aria-label="Данные и настройки">Данные и настройки</button></div>`;
     if(lastMenuMarkup !== menuMarkup){
       lastMenuMarkup = menuMarkup;
       const focused = document.activeElement;
@@ -1336,7 +1345,8 @@ const SkazStorage = (() => {
       if (canResumeImport() && campaignScope()) return '«Кампания» → «Перенос кампании». Выбери тот же файл.';
       if (blocker==='file') return '«Скачать черновик» сохранит только данные запроса.';
       if (blocker || status==='conflict' || status==='error') return 'Сначала выбери «Скачать черновик».';
-      return 'Черновик ждёт. Выбери «Повторить сохранение».';
+      const reason=pending.operation==='select'?'':'Черновик ждёт. ';
+      return reason+'Выбери «'+retryLabel()+'».';
     }
     if (status === 'denied') return 'Нет доступа к игре. Проверь вход.';
     if (status === 'resource-conflict') {
