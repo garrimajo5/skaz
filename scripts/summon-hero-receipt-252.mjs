@@ -76,6 +76,14 @@ export async function checkHeroReceipt({page,l,id,tap,add},dir,theme,width,heigh
     assert.equal(await notice.locator('[data-resource-owner]').textContent(),'Герой');
     assert.match(await notice.locator('.undo-detail').textContent(),/1 → 2/);
     assert.equal(await notice.locator('#undo').count(),0);
+    if(await notice.locator('.undo-short').isVisible()){
+     const short=notice.locator('.undo-short');
+     assert.equal((await short.innerText()).replaceAll('\u00ad',''),status==='saved'?'Отменено':'Отмена');
+     assert.ok(await short.evaluate(n=>{
+      const r=n.getBoundingClientRect(),box=n.closest('#toast').getBoundingClientRect();
+      return n.scrollWidth<=n.clientWidth+1&&r.top>=box.top-1&&r.bottom<=box.bottom+1;
+     }),'The short confirmation must fit inside the receipt');
+    }
     const covered=await notice.evaluate(el=>{
      const box=el.getBoundingClientRect();
      const targets=document.querySelectorAll('.play-hero-band > *, .play-heading button,.bottomnav,#play-actions-title,#play-content > p');

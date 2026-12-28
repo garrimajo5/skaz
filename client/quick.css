@@ -299,6 +299,8 @@ body[data-page] #toast.undo-receipt-tight[data-kind="success"]:not([data-persist
 #toast.undo-receipt-tight > .undo-status { max-block-size: none; line-height: 1.1; overflow: visible; }
 #toast.undo-receipt-tight .undo-detail { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 #toast.undo-receipt-tight .undo-short { display: flex; align-items: center; gap: 5px; }
+#toast.undo-receipt-narrow .undo-status { max-inline-size: 92px; }
+#toast.undo-receipt-narrow .undo-short { flex-direction: column; gap: 0; hyphens: manual; overflow-wrap: anywhere; }
 @media (max-height: 320px) {
  /* Only the short label participates in layout here. Let it wrap without
     turning fractional line-height rounding into a one-pixel scroll range. */
