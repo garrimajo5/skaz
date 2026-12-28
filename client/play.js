@@ -795,11 +795,14 @@ const SkazPlay = (()=>{
    '<small title="'+escape(summary)+'">'+(on?'<span data-ui-icon="focus"></span> действует · ':'')+escape(summary)+'</small></span></button>'+
    castControls(item,name)+'</div>';
  }
+ const noScopeResults='В этой группе нет заклинаний.';
  function spellPanel(spells,showConsumablesLink,level){
   if(!spells.length)return '<section class="panel play-empty" data-play-section="book"><button id="play-prepare-spells" data-play-prepare="spells">'+(SkazStorage.spellLearningMode?.()==='known'?'Добавить известные заклинания':'Подготовить заклинания')+' <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></section>';
   const visible=spells.filter(x=>inSpellScope(x.entry.spell,spellScope));
   const groups=[['action','Действие'],['bonus','Бонусное действие'],['reaction','Реакция'],['long','Длительное сотворение'],['other','Прочее']];
-  return '<section class="panel play-spells" data-play-section="book"><h3 class="visually-hidden">'+(SkazStorage.spellLearningMode?.()==='known'?'Заклинания и заговоры':'Подготовленные и заговоры')+'</h3><div class="play-spell-scopes" role="group" aria-label="Заклинания по ситуации"><div data-play-list="scopes">'+spellScopes.map(([id,label])=>'<button data-play-spell-scope="'+id+'" aria-pressed="'+(spellScope===id)+'">'+label+(id==='all'?' '+spells.length:'')+'</button>').join('')+'</div>'+(showConsumablesLink?'<button id="play-show-consumables" aria-label="Расходники" title="Расходники"><span class="consumables-label">Расходники</span><span class="consumables-potion" data-ui-icon="potion"></span> <span class="ui-inline-icon" data-ui-icon="arrow-down"></span></button>':'')+'</div><div class="play-list" tabindex="-1" role="region" aria-label="Заклинания персонажа" data-play-list="spells">'+(visible.length?groups.map(([id,label])=>{const rows=visible.filter(x=>castingGroup(x.entry.spell)===id);if(!rows.length)return '';return '<h3 class="play-action-heading" data-play-spell-group="'+id+'">'+label+'</h3>'+rows.map(item=>spellAction(item,id,label,level)).join('');}).join(''):'<p class="small">В этой группе нет заклинаний.</p>')+'</div></section>';
+  return '<section class="panel play-spells" data-play-section="book"><h3 class="visually-hidden">'+(SkazStorage.spellLearningMode?.()==='known'?'Заклинания и заговоры':'Подготовленные и заговоры')+'</h3>'+
+   '<span class="visually-hidden" data-spell-results role="status" aria-atomic="true"></span>'+
+   '<div class="play-spell-scopes" role="group" aria-label="Заклинания по ситуации"><div data-play-list="scopes">'+spellScopes.map(([id,label])=>'<button data-play-spell-scope="'+id+'" aria-pressed="'+(spellScope===id)+'">'+label+(id==='all'?' '+spells.length:'')+'</button>').join('')+'</div>'+(showConsumablesLink?'<button id="play-show-consumables" aria-label="Расходники" title="Расходники"><span class="consumables-label">Расходники</span><span class="consumables-potion" data-ui-icon="potion"></span> <span class="ui-inline-icon" data-ui-icon="arrow-down"></span></button>':'')+'</div><div class="play-list" tabindex="-1" role="region" aria-label="Заклинания персонажа" data-play-list="spells">'+(visible.length?groups.map(([id,label])=>{const rows=visible.filter(x=>castingGroup(x.entry.spell)===id);if(!rows.length)return '';return '<h3 class="play-action-heading" data-play-spell-group="'+id+'">'+label+'</h3>'+rows.map(item=>spellAction(item,id,label,level)).join('');}).join(''):'<p class="small">'+noScopeResults+'</p>')+'</div></section>';
  }
 
  function consumableRow(item){
@@ -1113,6 +1116,13 @@ const SkazPlay = (()=>{
    if(updated){
     if(!reconcilePlayRows(section,draft.content,'spell',{allowRemoval:true}))list.replaceChildren(...updated.childNodes);
     list.scrollTop=0;
+    // Announce only a deliberate filter change, never background updates to cards.
+    const feedback=section.querySelector('[data-spell-results]');
+    if(feedback){
+     const count=list.querySelectorAll('[data-play-read="spell"]').length;
+     const label=spellScopes.find(([id])=>id===spellScope)?.[1];
+     feedback.textContent=label+'. '+(count?'Показано заклинаний: '+count:noScopeResults);
+    }
     for(const choice of section.querySelectorAll('[data-play-spell-scope]')){
      choice.setAttribute('aria-pressed',String(choice.dataset.playSpellScope===spellScope));
     }

@@ -653,7 +653,9 @@ test('a scope change patches visible spell rows and keeps the current filter con
  const list={scrollTop:19,children:[],replaceChildren(...children){this.children=children;}};
  const choice=id=>({id:'',dataset:{playSpellScope:id},setAttribute(name,value){this[name]=value;}});
  const combat=choice('combat'),exploration=choice('exploration');
- const section={querySelector:()=>list,querySelectorAll:()=>[combat,exploration]};
+ const feedback={textContent:''};
+ list.querySelectorAll=()=>list.children;
+ const section={querySelector:key=>key==='[data-spell-results]'?feedback:list,querySelectorAll:()=>[combat,exploration]};
  const draft={content:{querySelector:()=>({children:nextRows,childNodes:nextRows})}};
  h.document.createElement=()=>draft;
  exploration.closest=()=>section;
@@ -667,6 +669,10 @@ test('a scope change patches visible spell rows and keeps the current filter con
  assert.equal(combat['aria-pressed'],'false');
  assert.equal(exploration['aria-pressed'],'true');
  assert.equal(exploration.focusOptions.preventScroll,true);
+ assert.equal(feedback.textContent,'Вне боя. Показано заклинаний: 1');
+ nextRows.length=0;
+ await h.click('',exploration.dataset,exploration);
+ assert.equal(feedback.textContent,'Вне боя. В этой группе нет заклинаний.');
 });
 
 test('a spell filter removes only excluded groups and keeps the selected spell row mounted',async()=>{
