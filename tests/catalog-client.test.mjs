@@ -92,6 +92,13 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
       handlers.input({target:{name:'q',value:'draft',form}});
       return fire;
     },
+    inventoryControls(){
+      const get=context.document.getElementById;
+      const button={disabled:true,setAttribute(name,value){this[name]=value;},removeAttribute(name){delete this[name];}};
+      const field={textContent:''};
+      context.document.getElementById=id=>id==='catalog-add-inventory'?button:id==='catalog-item-status'?field:get(id);
+      return {button,field};
+    },
     sheetState(value){context.SkazStorage.sheetSaveStatus=()=>value;},
     learningMode(value){spellLearning=value;},
     pagerReturn(id,{disabled=false}={}){
@@ -2173,7 +2180,7 @@ test('open reader resumes a pending sheet only for the same owner, spell, permis
   const editor=h.spellControls['catalog-add-spell'];
   editor.disabled=true;
   h.detail();
-  assert.match(h.spellControls['catalog-book-status'].textContent,/После сохранения/);
+  assert.match(h.spellControls['catalog-book-status'].textContent,/Сохраняем лист/);
   if(scenario==='closed')h.close();
   if(scenario==='mode')h.learningMode('known');
   h.sheetState(null);
@@ -2188,5 +2195,33 @@ test('open reader resumes a pending sheet only for the same owner, spell, permis
    assert.equal(h.additions[0].id,spell.id);
   }
   if(scenario==='always')assert.match(h.spellControls['catalog-book-status'].textContent,/Постоянно/);
+ }
+});
+
+test('item reader only restores the same visible item for its owner after a sheet retry',async()=>{
+ for(const scenario of ['same','artifact','game','account','permission','content','closed','removed','pending']){
+  const h=harness('http:',true),{button,field}=h.inventoryControls();
+  const item={...entry,id:'pending-item',kind:scenario==='artifact'?'artifact':'item'};
+  const load=async entries=>{
+   const [list,sources]=h.requests.slice(-2);
+   respond(list,{entries,total:entries.length});respond(sources,coverage);
+   await settle();
+  };
+  h.sheetState('saving');h.setCharacterAllowed(false);
+  h.submit('fixture',{kind:item.kind});await load([item]);
+  h.detail();
+  assert.match(field.textContent,/Сохраняем лист/);
+  assert.ok(button.disabled);
+  if(scenario==='closed')h.close();
+  h.sheetState(scenario==='pending'?'pending':null);
+  h.setCharacterAllowed(scenario!=='permission');
+  h.setOwner(scenario==='game'?'another:1':'hero:1',scenario==='account'?'user-b':'user-a');
+  h.updateResources();
+  await load(scenario==='removed'?[]:[scenario==='content'?{...item,text:'Changed'}:item]);
+  const allowed=['same','artifact'].includes(scenario);
+  assert.equal(button.disabled,!allowed,scenario);
+  assert.equal(h.additions.length,0);
+  button.onclick?.();
+  assert.deepEqual(h.additions.map(e=>e.id),allowed?[item.id]:[]);
  }
 });

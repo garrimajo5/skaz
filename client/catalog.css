@@ -79,6 +79,8 @@ dialog:has(#spell-inventory){max-width:760px}
 :is(#inventory-page,#catalog-results):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 /* Spell descriptions start in the first viewport; keep facts readable inline. */
+#catalog-item-status:not(:empty){display:block;margin-block:8px;overflow-wrap:anywhere}
+@media(max-width:500px){#dialog .catalog-spell-actions{clear:both}}
 #dialog:has(.catalog-spell-actions) #catalog-detail-title{margin:8px 0;font-size:28px;line-height:1.2}
 #dialog:has(.catalog-spell-actions) #catalog-detail-title+p{margin:4px 0 12px}
 #dialog:has(.catalog-spell-actions) .catalog-facts{margin:12px 0}
