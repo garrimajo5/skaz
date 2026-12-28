@@ -2951,7 +2951,7 @@ function scheduleWorkspaceNotice(){
   if(page!=='campaign')positionWorkspaceNotice();
  });
 }
-let toastTimer,toastVersion=0,returnToastFocus,toastFocusEntry,undoTabFocus;
+let toastTimer,toastVersion=0,dismissBookNotice,returnToastFocus,toastFocusEntry,undoTabFocus;
 function resetUndoTabFocus(){
  undoTabFocus=null;
  $('#quick-state [data-resource-undo-focus]')?.removeAttribute('data-resource-undo-focus');
@@ -2998,6 +2998,7 @@ function confirmResourceNotice(acknowledged){
 }
 function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,workspaceTop=false,dialogAction=null,castUndoId=null,spentItemId=null,chargeControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false,slotBalance=null,bookSaved=false}={}){
  const notification=$('#toast'),dialog=$('#dialog');
+ dismissBookNotice=null;
  dismissBiographyConflict=null;
  clearTimeout(toastTimer);
  resetDialogNoticePosition(notification);
@@ -3048,6 +3049,7 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
   return main;
  };
  const hide=()=>{
+  dismissBookNotice=null;
   dismissBiographyConflict=null;
   const target=returnToastFocus();
   returnToastFocus=null;
@@ -3139,12 +3141,14 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
   // Undo can expire after rotation while its original button is off screen.
   if(target&&sameScope()&&(quickOrigin||resourceFocus))revealWorkspaceResource(target);
  },undo?12000:5000);
- if(dialogTop||dismissible)return ()=>{
+ const dismiss=()=>{
   if(version!==toastVersion)return;
   clearTimeout(toastTimer);
   toastVersion++;
   hide();
  };
+ if(notification.dataset.bookSaved==='true')dismissBookNotice=dismiss;
+ if(dialogTop||dismissible)return dismiss;
 }
 function canChange(allowed=SkazStorage.editable()){
  if(allowed)return true;
