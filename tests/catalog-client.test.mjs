@@ -2232,7 +2232,7 @@ test('item reader only restores the same visible item for its owner after a shee
 });
 
 test('a session summon keeps its local action until the catalog changes and rechecks the verified creature',async()=>{
- for(const scenario of ['same','account','game','content','limit','closed','local','removed','next']){
+ for(const scenario of ['same','account','game','content','limit','closed','local','removed','next','switch-during-check']){
   const h=harness('http:',true),{button,field,allow}=h.summonControls();
   const creature={...entry,id:'pending-monster',kind:'monster'};
   const load=async entries=>{
@@ -2256,6 +2256,20 @@ test('a session summon keeps its local action until the catalog changes and rech
   original();
   assert.equal(h.additions.length,0);
   if(scenario==='closed')h.close();
+  if(scenario==='switch-during-check'){
+   assert.equal(button['aria-busy'],'true');
+   const originalRequests=h.requests.slice(-2);
+   h.setOwner('other:1','user-b');h.updateResources();
+   assert.equal(button['aria-busy'],undefined);
+   assert.match(field.textContent,/Открой карточку заново/);
+   await load([creature]);
+   h.setOwner('hero:2');h.updateResources();await load([creature]);
+   respond(originalRequests[0],{entries:[creature],total:1});respond(originalRequests[1],coverage);await settle();
+   assert.equal(button['aria-disabled'],'true');
+   assert.equal(button.onclick,null);
+   assert.equal(h.additions.length,0);
+   continue;
+  }
   if(scenario==='limit')allow(false);
   await load(scenario==='removed'?[]:[scenario==='content'?{...creature,text:'Changed'}:creature]);
   assert.equal(h.additions.length,0);

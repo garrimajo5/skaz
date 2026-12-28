@@ -1106,7 +1106,7 @@ const SkazCatalog = (() => {
       return;
     }
     action.setAttribute('aria-busy','true');
-    waitingReader={entry,account,fieldId,field,content:JSON.stringify(entry)};
+    waitingReader={entry,account,fieldId,field,action,content:JSON.stringify(entry)};
   }
   function setInventoryAccess(action,allowed){
     action.disabled=!allowed;
@@ -1215,8 +1215,18 @@ const SkazCatalog = (() => {
   }
   function activeWaitingReader(){
     const w=waitingReader;
-    return w&&w.account===owner()&&currentEntry===w.entry&&detailVisible(detailSerial)&&
-      w.field===document.getElementById(w.fieldId)?w:null;
+    if(!w)return null;
+    if(currentEntry!==w.entry||!detailVisible(detailSerial)||w.field!==document.getElementById(w.fieldId)){
+      waitingReader=null;
+      return null;
+    }
+    if(w.account!==owner()){
+      waitingReader=null;
+      w.action?.removeAttribute('aria-busy');
+      w.field.textContent='Данные игры обновились. Открой карточку заново.';
+      return null;
+    }
+    return w;
   }
   function updateSheetReaderStatus(){
     const waiting=activeWaitingReader();
@@ -1233,7 +1243,7 @@ const SkazCatalog = (() => {
     const fresh=status==='ready'&&resultOwner===waiting.account&&result.entries.find(e=>
       e.id===entry.id&&e.kind===entry.kind&&JSON.stringify(e)===waiting.content);
     if(entry.kind==='monster'){
-      document.getElementById('catalog-add-summon').removeAttribute('aria-busy');
+      waiting.action.removeAttribute('aria-busy');
       if(!fresh||!SkazPlay.canSummonEntry(fresh)){
         field.textContent='Данные игры обновились. Открой карточку заново.';
         return;
@@ -1330,6 +1340,8 @@ const SkazCatalog = (() => {
   }
   const relatedListRetry='<button id="catalog-related-retry">Повторить загрузку связей</button>';
   function invalidateDetails(){
+    // Drop a pending action immediately on owner change, even if the user switches back.
+    if(waitingReader)activeWaitingReader();
     pauseSummonReader();
     ++detailSerial;
     relatedCache=new WeakMap();
