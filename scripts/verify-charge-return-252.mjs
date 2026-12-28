@@ -193,6 +193,14 @@ try{
       const toast=button.closest('#toast').getBoundingClientRect(),b=button.getBoundingClientRect();
       if(!button.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)))return 'undo';
       const label=document.querySelector('label[for="inventory-query"]').getBoundingClientRect();
+      // The input can be clear while Undo hides part of the text above it.
+      for(const field of document.querySelectorAll('.inventory-search label')){
+       const range=document.createRange();
+       range.selectNodeContents(field.firstChild);
+       for(const line of range.getClientRects()){
+        if(line.top<toast.bottom&&toast.top<line.bottom&&line.left<toast.right&&toast.left<line.right)return field.textContent.trim().slice(0,20);
+       }
+      }
       const crest=document.querySelector('#session-menu-trigger').getBoundingClientRect();
       if(label.left<crest.right&&label.top<crest.bottom)return 'crest';
       return ['#inventory-query','#inventory-reset','.inventory-grid [role="status"]','.inventory-search + p','#inventory-results > p'].find(selector=>{

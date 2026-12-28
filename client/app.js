@@ -2812,8 +2812,9 @@ function positionWorkspaceNotice(campaign=false){
  // when a slot receipt follows the player into another section.
  const captions=incomingSlot?$$('.play-heading .play-session > span, .play-hero-band, #catalog-search > label')
   .map(node=>node.getBoundingClientRect()).filter(r=>r.width&&r.height&&r.bottom>top&&r.top<bounds.bottom):[];
- const withLabels=emptyInventory||passiveInventory
-  ?[...controls,...$$('#inventory-page .inventory-search label').map(label=>label.getBoundingClientRect())]:controls;
+ const inventoryLabels=emptyInventory||passiveInventory?$$('#inventory-page .inventory-search label'):[];
+ const withLabels=inventoryLabels.length
+  ?[...controls,...inventoryLabels.map(label=>label.getBoundingClientRect())]:controls;
  const preferred=captions.length?[...withLabels,...captions]:(emptyInventory?withLabels:controls);
  const offset=(gap,obstacles=preferred,limit=bottom)=>SkazUI.noticeClearance(message.getBoundingClientRect(),{left,right,top,bottom:limit},obstacles,gap);
  // On crowded screens keep the existing priority for controls over labels.
@@ -2939,6 +2940,18 @@ function positionWorkspaceNotice(campaign=false){
     bottom=bounds.bottom;
     shift=offset();
     if(shift===undefined&&(page==='play'||campaign||pending))shift=offset(0);
+   }
+   // Wrapped captions leave usable space beside their shorter lines.
+   // Try it before dropping the labels to keep the controls reachable.
+   if(shift===undefined&&emptyInventory&&document.createRange){
+    const range=document.createRange();
+    const lines=inventoryLabels.flatMap(label=>{
+     range.selectNodeContents(label);
+     if(label.control)range.setEndBefore(label.control);
+     return Array.from(range.getClientRects());
+    });
+    const padded=lines.map(({left,right,top,bottom})=>({left:left-4,right:right+4,top,bottom}));
+    shift=offset(0,[...controls,...padded])??offset(0,[...controls,...lines]);
    }
    if(shift===undefined&&(emptyInventory||captions.length))shift=offset(0,controls);
    if(shift===undefined&&(spellDetails.size||pickers.size)){
