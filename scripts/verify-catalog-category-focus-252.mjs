@@ -10,6 +10,30 @@ const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>
 const sizes=[[390,844],[600,1000],[744,1133],[1000,600]];
 const order=['list','cards','artifact','item','monster','feat','spell','mechanic'];
 
+async function checkControls(page,large){
+ // On returning from a card, a non-focused control can scroll under the fixed menu.
+ // Horizontal separation covers every scroll offset, including intermediate frames.
+ for(const [width,height] of [[320,568],[360,800],[390,844],[568,320],[700,212],[744,1133],
+   [820,1180],[999,610],[1000,600],[1180,820],[1512,982]]){
+  await page.setViewportSize({width,height});
+  await frame(page);
+  const layout=await page.evaluate(()=>{
+   const menu=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+   const categories=[...document.querySelectorAll('.catalog-kinds button')];
+   const controls=[...categories,...document.querySelectorAll('.catalog-layout button,#catalog-sort')];
+   const boxes=controls.map(n=>n.getBoundingClientRect());
+   return {count:boxes.length,gap:Math.min(...boxes.map(b=>b.left))-menu.right,
+    touch:boxes.every(b=>b.width>=44&&b.height>=44&&b.right<=innerWidth),
+    rows:new Set(categories.map(n=>n.getBoundingClientRect().top)).size,
+    overflow:document.documentElement.scrollWidth>innerWidth};
+  });
+  const note=JSON.stringify({width,height,large,...layout});
+  assert.equal(layout.count,order.length+1,note);
+  assert.ok(layout.touch&&!layout.overflow&&layout.gap>=4,note);
+  if(!large&&width===390)assert.equal(layout.rows,2,note);
+ }
+}
+
 async function checkFocus(page,key,selected=false){
  const result=await page.evaluate(()=>{
   const e=document.activeElement;
@@ -115,6 +139,7 @@ try{
      await page.goto(origin+'/#library');
      await page.locator('[data-catalog-kind=spell]').waitFor();
      assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
+     await checkControls(page,large);
      for(const [w,h] of sizes)for(const key of order)await verify(page,w,h,key);
      console.log(theme,large?'large':'normal',sizes.length*order.length);
     }finally{await page.close();}
