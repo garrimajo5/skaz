@@ -62,6 +62,7 @@ export async function checkTurnIdentity({page,l,manager,list,id,tap,add},dir,fra
   for(const [index,kind] of kinds.entries()){
    const button=l('#play-turn-'+kind);
    assert.equal(await button.locator('[data-turn-remaining]').innerText(),String(expected[index]),kind);
+   assert.equal(await button.getAttribute('data-spent'),String(expected[index]===0),kind+' icon');
   }
  };
  const editor=async(kind,label)=>{

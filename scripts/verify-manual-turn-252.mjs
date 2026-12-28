@@ -26,6 +26,11 @@ async function play(width,height,theme){
  };
  const counts=async(action,reaction)=>{
   assert.deepEqual(await l('[data-turn-remaining]').allTextContents(),['1',String(action),'1',String(reaction)]);
+  const marks=await l('[data-play-turn-counter]').evaluateAll(buttons=>buttons.map(button=>{
+   const icon=button.querySelector('[data-ui-icon]');
+   return !button.disabled && getComputedStyle(icon,'::after').content!=='none';
+  }));
+  assert.deepEqual(marks,[false,action===0,false,reaction===0]);
  };
  const mark=async kind=>{
   await tap(l('#play-turn-'+kind));

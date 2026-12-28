@@ -1523,6 +1523,22 @@ test('a manual battle switches the controls in the heading without repainting Qu
  assert.equal(mode['data-in-battle'],'false');
 });
 
+test('turn icons distinguish a spent counter from a disabled one and keep a manual zero maximum',async()=>{
+ const h=harness({environment:{render(){}}});
+ await h.click('play-battle-toggle');
+ for(const kind of ['attack','action','bonus','reaction']){
+  await h.click('play-turn-'+kind,{playTurnCounter:kind});
+  h.get('play-turn-form').onsubmit({preventDefault(){},
+   target:{elements:{remaining:{value:'0'},maximum:{value:kind==='bonus'?'0':'1'}}}});
+ }
+ const spent=()=>[...h.api.view().matchAll(/data-play-turn-counter="(\w+)"[^>]*data-spent="true"/g)].map(m=>m[1]);
+ assert.deepEqual(spent(),['attack','action','bonus','reaction']);
+ await h.click('play-next-round');
+ assert.deepEqual(spent(),['bonus']);
+ await h.click('play-battle-end');
+ assert.deepEqual(spent(),[]);
+});
+
 test('Bountiful Luck is available only for the hero reaction and ignores late rules after a context change',async()=>{
  const h=harness({environment:{render(){}}});
  const key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);

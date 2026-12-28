@@ -343,15 +343,25 @@ const SkazPlayPresentation = (() => {
   /** @param {number} round */
   const nextRoundLabel = round => 'Следующий раунд. Текущий раунд '+round;
 
+  /** @param {TurnKind} kind @param {number} round @param {TurnCounts} counts */
+  function turnCounterView(kind,round,counts) {
+    const count=counts[kind]??1;
+    return {
+      label:turnLabels[kind].editor+(round?': осталось '+count:''),
+      value:round?String(count):'—',
+      spent:round>0 && count===0,
+    };
+  }
+
   /** @param {number} round @param {TurnCounts} counts */
   function turnCounters(round,counts) {
     return `<div class="play-turn-counts" role="group" aria-label="Остаток действий хода" aria-describedby="play-turn-hint">${turnKinds.map(kind=>{
-      const {caption,editor,icon}=turnLabels[kind];
-      const count=counts[kind]??1;
+      const {caption,icon}=turnLabels[kind];
+      const {label,value,spent}=turnCounterView(kind,round,counts);
       return `<button type="button" id="play-turn-${kind}" data-play-turn-counter="${kind}" aria-haspopup="dialog"
-        aria-label="${editor}${round?': осталось '+count:''}" ${round?'':'disabled'}>
+        data-spent="${spent}" aria-label="${label}" ${round?'':'disabled'}>
         <span class="play-turn-value"><span data-ui-icon="${icon}" aria-hidden="true"></span>
-          <strong data-turn-remaining>${round?count:'—'}</strong></span>
+          <strong data-turn-remaining>${value}</strong></span>
         <span class="play-turn-caption">${caption}</span></button>`;
     }).join('')}<p class="play-turn-hint" id="play-turn-hint">В бою отмечай действия вручную.<span>Новый раунд восстановит действия.</span></p></div>`;
   }
@@ -374,9 +384,10 @@ const SkazPlayPresentation = (() => {
       const remaining=button?.querySelector('[data-turn-remaining]');
       if(!button||!remaining)continue;
       button.disabled=round===0;
-      const count=counts[kind]??1;
-      button.setAttribute('aria-label',turnLabels[kind].editor+(round?': осталось '+count:''));
-      remaining.textContent=round?String(count):'—';
+      const view=turnCounterView(kind,round,counts);
+      button.setAttribute('aria-label',view.label);
+      button.setAttribute('data-spent',String(view.spent));
+      remaining.textContent=view.value;
     }
   }
 

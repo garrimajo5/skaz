@@ -1600,6 +1600,18 @@ body[data-page="play"] .play-layout { display: block; }
 .play-turn-counts button [data-ui-icon] svg,
 .play-battle-controls button [data-ui-icon] svg { width: 16px; height: 16px; }
 .play-turn-value strong { font-size: inherit; font-weight: inherit; }
+/* Strike the symbol only. A spent counter is still editable. */
+.play-turn-counts button[data-spent="true"] [data-ui-icon] { position: relative; }
+.play-turn-counts button[data-spent="true"] [data-ui-icon]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: var(--play-turn-icon-size);
+  border-top: 2px solid currentColor;
+  transform: translateY(-50%) rotate(45deg) scaleX(1.25);
+  pointer-events: none;
+}
 .play-turn-caption { color: var(--muted); font-size: var(--ui-small); }
 .play-resources {
   position: static;
