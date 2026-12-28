@@ -11,7 +11,7 @@ const checks=new Map([
  ['--command-touch-mobile',verifyCommandTouch],['--health-touch-mobile',verifyHealthTouch],
  ['--short-sidebar',verifyShortSidebar],['--short-sidebar-fallback',verifyShortSidebar],
  ['--tablet-route',verifyTabletRoute],['--dock-pan',verifyDockPan],
- ['--transfer-focus',verifyTransferFocus],
+ ['--transfer-focus',verifyTransferFocus],['--book-tab',verifyBookTab],
  ['--command-touch',verifyCommandTouch],['--interrupted-touch',verifyInterruptedTouch],['--dock-press',verifyDockPress],['--sidebar-press',verifySidebarPress],['--dock-focus',verifyDockFocus],['--note-route',verifyNoteRoute],
  ['--heading',verifyHeadingInsets],['--resources',verifyResourceInsets],
  ['--sheet',verifySheetInsets],['--health',verifyHealthInsets],['--health-touch',verifyHealthTouch],
@@ -174,6 +174,44 @@ async function verifySidebarPress(page,session,size){
  }
  assert.ok(presses>=4,'Exercise vertical overflow');
  console.log(size,presses,'sidebar presses OK');
+}
+
+async function verifyBookTab(page,session,size){
+ page.setDefaultTimeout(5000);
+ const query=page.locator('#personal-spell-search input[name=q]');
+ const cards=page.locator('#personal-spell-results [data-personal-spell]');
+ const visible=async(index,width)=>{
+  const geometry=await cards.nth(index).evaluate(button=>{
+   const title=button.querySelector('strong').getBoundingClientRect();
+   const v=visualViewport,hit=document.elementFromPoint(title.x+title.width/2,title.y+title.height/2);
+   return {focus:button===document.activeElement,hit:button.contains(hit),
+    top:title.top,bottom:title.bottom,first:v.offsetTop,last:v.offsetTop+v.height};
+  });
+  assert.ok(geometry.focus&&geometry.hit&&geometry.top>=geometry.first&&geometry.bottom<=geometry.last,
+   JSON.stringify({size,width,index,geometry}));
+ };
+ for(const [width,height,available,offset] of [[390,844,270,0],[844,390,180,25],[320,568,210,25],[568,320,165,18],[820,1180,365,45],[1180,820,245,0]]){
+  await page.setViewportSize({width,height});await settle(page);
+  if(!await query.isVisible())await page.locator('.book-filters summary').tap();
+  await query.fill('огонь');await query.scrollIntoViewIfNeeded();await settle(page);
+  await resizeVisibleArea(page,available,offset);await settle(page);
+  const count=await cards.count();
+  assert.ok(count>2);
+  for(let i=0;i<16&&!await cards.first().evaluate(b=>b===document.activeElement);i++){
+   await page.keyboard.press('Tab');await settle(page);
+  }
+  await visible(0,width);
+  for(let i=1;i<count;i++){
+   await page.keyboard.press('Tab');await settle(page);await visible(i,width);
+  }
+  for(let i=count-2;i>=0;i--){
+   await page.keyboard.press('Shift+Tab');await settle(page);await visible(i,width);
+  }
+  assert.equal(await query.inputValue(),'огонь');
+  await resizeVisibleArea(page,null,null);await settle(page);
+  assert.equal(await page.locator('.personal-book').evaluate(el=>el.style.paddingBlockEnd),'');
+ }
+ console.log(size,'book titles OK');
 }
 
 async function verifyTransferFocus(page,session,size){
@@ -1464,7 +1502,7 @@ try{
      if(verifyEdges){
       const theme=size===24?'coal':size===16?'atlas':'polar';
       await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
-      const routes={'--profile':'hero','--class-edit':'hero','--quest':'quests','--event':'journal','--items':'inventory','--mark':'library','--sheet':'hero','--stats':'hero'};
+      const routes={'--book-tab':'spells','--profile':'hero','--class-edit':'hero','--quest':'quests','--event':'journal','--items':'inventory','--mark':'library','--sheet':'hero','--stats':'hero'};
       await page.goto(origin+'/#'+(routes[mode]||'play'));
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.evaluate(()=>document.fonts.ready);
