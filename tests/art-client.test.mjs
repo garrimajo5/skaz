@@ -17,7 +17,7 @@ function harness(data=index,protocol='http:',cache=null,imageFetch=null,privateR
   document:{body:{},querySelectorAll:()=>nodes,createElement:()=>{const image={handlers:{},addEventListener(type,fn){this.handlers[type]=fn;},remove(){this.removed=true;}};images.push(image);return image;}}
  });vm.runInContext(source,context);
  const api=vm.runInContext('SkazArt',context);
- return {api,requests,images,observed,offline:value=>networkError=value,online:()=>events.online(),scan:()=>mutation(),visible:node=>visibility([{target:node,isIntersecting:true}]),node(id='spell-a',role='thumbnail'){const classes=new Set(),node={dataset:{skazArt:id,artRole:role},isConnected:true,classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)},classes,children:[],append(child){this.children.push(child);}};nodes.push(node);return node;}};
+ return {api,requests,images,observed,offline:value=>networkError=value,online:()=>events.online(),scan:()=>mutation(),visible:node=>{mutation();queueMicrotask(()=>visibility([{target:node,isIntersecting:true}]));},node(id='spell-a',role='thumbnail'){const classes=new Set(),node={dataset:{skazArt:id,artRole:role},isConnected:true,classList:{add:x=>classes.add(x),remove:x=>classes.delete(x)},classes,children:[],append(child){this.children.push(child);}};nodes.push(node);return node;}};
 }
 
 test('cached thumbnail avoids image network and decoding errors evict it',async()=>{
@@ -276,4 +276,42 @@ test('catalog art index can start before visible images and a cache write never 
  assert.equal(next.children[0].src,'blob:test');
  assert.deepEqual(h.requests.map(([url])=>url),['/api/art',file.url]);
  finish();await settle();
+});
+
+test('preview shares one observed thumbnail with repeated focus and a queued intersection',async()=>{
+ const h=harness(),thumb=h.node(),card=h.node('spell-a','card'),gone=h.node();
+ h.scan();await settle();
+ gone.isConnected=false;
+ for(const node of [card,gone,thumb,thumb])h.api.previewThumbnail(node);
+ h.visible(thumb);await settle();
+ assert.equal(thumb.children.length,1);
+ assert.equal(card.children.length,0);
+ assert.equal(gone.children.length,0);
+ assert.equal(h.images.length,1);
+ h.visible(card);await settle();
+ assert.equal(card.children.length,1);
+});
+test('locking a page before preview prevents requests even for queued intersections',async()=>{
+ const h=harness(),node=h.node();
+ h.scan();await settle();h.api.lock();
+ h.api.previewThumbnail(node);h.visible(node);await settle();
+ assert.equal(h.requests.length,0);
+});
+test('a late private preview cannot paint over the next hero in a reused thumbnail',async()=>{
+ const pending=[];
+ const h=harness(index,'http:',null,null,()=>new Promise(resolve=>pending.push(resolve)));
+ const node=h.node();
+ h.scan();await settle();
+ h.api.previewThumbnail(node);
+ h.api.refreshPrivate();
+ h.api.previewThumbnail(node);
+ assert.equal(pending.length,2);
+ pending[1](new Blob(['current']));await settle();
+ assert.equal(node.children.length,1);
+ const current=node.children[0];
+ pending[0](new Blob(['previous']));await settle();
+ h.visible(node);await settle();
+ assert.deepEqual(node.children,[current]);
+ assert.equal(h.images.length,1);
+ assert.equal(h.requests.length,0);
 });

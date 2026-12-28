@@ -1325,6 +1325,14 @@ const SkazPlay = (()=>{
    else status.textContent='Ничего не найдено. Измени название.';
   };
  }
+ function previewConsumables(event){
+  if(!event.target.closest?.('#play-show-consumables')||!active()||owner!==SkazStorage.contextKey())return;
+  if(typeof SkazArt==='undefined'||navigator.connection?.saveData)return;
+  const items=document.querySelectorAll('.play-consumables .play-item:nth-child(-n+2) [data-skaz-art]');
+  for(const item of items)SkazArt.previewThumbnail(item);
+ }
+ document.addEventListener('pointerover',previewConsumables);
+ document.addEventListener('focusin',previewConsumables);
  document.addEventListener('focusin',event=>{
   const button=event.target;
   if(button.matches?.('[data-play-spell-scope]:focus-visible')){
