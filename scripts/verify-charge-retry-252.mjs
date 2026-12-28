@@ -17,11 +17,12 @@ const searchRoutes={
 };
 const searchRoute=searchRoutes[scenario];
 const leave=scenario==='--leave'||Boolean(searchRoute);
-const repeated=Boolean(scenario);
-if(!pkg||!dir||scenarios.length>1||scenarios.some(flag=>!['--repeat','--history-undo','--read-next','--leave',...Object.keys(searchRoutes)].includes(flag)))throw new Error('Usage: node scripts/verify-charge-retry-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type] [--repeat | --history-undo | --read-next | --leave | --people-search | --catalog-search | --quest-search]');
+const nextItem=scenario==='--next-item';
+const repeated=Boolean(scenario)&&!nextItem;
+if(!pkg||!dir||scenarios.length>1||scenarios.some(flag=>!['--repeat','--history-undo','--read-next','--next-item','--leave',...Object.keys(searchRoutes)].includes(flag)))throw new Error('Usage: node scripts/verify-charge-retry-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--large-type] [--repeat | --history-undo | --read-next | --next-item | --leave | --people-search | --catalog-search | --quest-search]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
-const fixture=createQuickAccessFixture({chargedItem:true,campaignPeople:leave});
+const fixture=createQuickAccessFixture({chargedItem:true,campaignPeople:leave,extraItems:nextItem?['srd51:2014:item:staff-of-fire']:[]});
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
 const browser=await chromium.launch({...engine,ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
@@ -90,23 +91,43 @@ try{
  assert.equal(await balance(),remaining);
  assert.ok(await focused(edit));
  assert.match(await page.locator('#session-menu-trigger').getAttribute('title'),/Ждём ответа · 1/);
- if(!repeated)await page.setViewportSize({width:320,height:240});
- else if(mode&&!searchRoute){
-  await page.setViewportSize({width:320,height:568});
-  await page.evaluate(()=>{
-   Object.defineProperty(visualViewport,'height',{configurable:true,value:215});
-   visualViewport.dispatchEvent(new Event('resize'));
-  });
- }
- await frame(page);
  const trigger=page.locator('#session-menu-trigger');
- await trigger.tap();
  const state=page.locator('#session-menu-state');
- assert.match(await state.textContent(),/В очереди · 1/);
- await page.screenshot({path:join(dir,'before.png')});
- if(leave)await leaveDuringUndo();
- else if(readNext)await readDuringUndo();
- else await retryCharge();
+ if(nextItem)await keepNextItem();
+ else {
+  if(!repeated)await page.setViewportSize({width:320,height:240});
+  else if(mode&&!searchRoute){
+   await page.setViewportSize({width:320,height:568});
+   await page.evaluate(()=>{
+    Object.defineProperty(visualViewport,'height',{configurable:true,value:215});
+    visualViewport.dispatchEvent(new Event('resize'));
+   });
+  }
+  await frame(page);
+  await trigger.tap();
+  assert.match(await state.textContent(),/В очереди · 1/);
+  await page.screenshot({path:join(dir,'before.png')});
+  if(leave)await leaveDuringUndo();
+  else if(readNext)await readDuringUndo();
+  else await retryCharge();
+ }
+
+ async function keepNextItem(){
+  await goPlay();
+  const staff=page.locator('[data-play-read="item"][data-id="srd51:2014:item:staff-of-fire"]');
+  await staff.focus();await frame(page);
+  assert.ok(await focused(staff));
+  const reply=page.waitForResponse(endpoint);
+  await page.evaluate(()=>window.dispatchEvent(new Event('online')));
+  assert.equal((await reply).status(),200);
+  await page.locator('#sync-status[data-state=ready]').waitFor();await frame(page);
+  assert.equal(await balance(),1);
+  assert.equal(commands.length,2);
+  assert.ok(commands[0].mutationId);
+  assert.equal(commands[0].mutationId,commands[1].mutationId);
+  assert.ok(await focused(staff),'wand retry moved focus away from the staff');
+  console.log('Focus on next item after wand retry passed',mode);
+ }
 
  async function leaveDuringUndo(){
   await page.locator('#sync-history-chip').press('Enter');
