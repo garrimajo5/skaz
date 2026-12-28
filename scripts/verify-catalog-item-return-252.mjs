@@ -40,6 +40,7 @@ try{
    const opener=l('#catalog-results [data-catalog-entry]').filter({hasText:'Potion of Healing'}).first();
    await opener.waitFor();
    const title=await opener.getAttribute('aria-label');
+   assert.ok(title?.trim());
    await opener.press('Enter');
    await l('#catalog-add-inventory').press('Enter');
    await l('#inventory-quantity').fill('2');
@@ -74,6 +75,8 @@ try{
    assert.equal(await revision(),version+1);
    await p.keyboard.press('Escape');
    await p.waitForFunction(title=>document.activeElement?.getAttribute('aria-label')===title,title);
+   // A catalog refresh can replace the opener. Re-resolve the locator after Escape.
+   assert.ok(await opener.evaluate(button=>button===document.activeElement));
    await p.reload();
    await l('#sync-status[data-state=ready]').waitFor();
    assert.equal(await count(),4);
