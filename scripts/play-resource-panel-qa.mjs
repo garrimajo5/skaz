@@ -277,16 +277,39 @@ async function checkActionLayout(page, wide) {
   assert.ok(guideBounds.y + guideBounds.height < readBounds.y);
   assert.ok(readBounds.x + readBounds.width <= commandBounds.x);
   assert.ok(commandBounds.height >= 44);
+  const columns = await page.evaluate(() => [
+    '.play-spell-action[data-play-action-kind=action] .play-spell-row',
+    '.play-consumables .play-row',
+  ].map(selector => {
+    const row = document.querySelector(selector);
+    const art = row.querySelector('.skaz-art').getBoundingClientRect();
+    const card = row.closest('.play-item, .play-spell-action');
+    return {x: art.left, size: art.width, title: row.querySelector('strong').getBoundingClientRect().left,
+      stripe: getComputedStyle(card).borderInlineStartColor};
+  }));
+  const [spell, item] = columns;
+  assert.notEqual(spell.stripe, item.stripe, JSON.stringify(columns));
+  assert.ok(Math.abs(spell.x - item.x) < 1, JSON.stringify(columns));
+  assert.equal(spell.size, item.size);
+  if (!largeType) {
+    assert.ok(Math.abs(spell.title - item.title) < 1, JSON.stringify(columns));
+    if (page.viewportSize().width === 1512) {
+      assert.equal(spell.size, 40);
+      assert.ok(Math.abs(spell.title - spell.x - 52) < 1);
+    }
+  }
   // Spell, consumable and charge actions share the same column at normal text size.
   const layout = await page.locator('.play-action-command:visible').evaluateAll(nodes => nodes.map(node => {
     const rect = node.getBoundingClientRect();
-    return {item: !!node.closest('.play-item'), left: rect.left, right: rect.right,
+    const card = node.closest('.play-item, .play-spell-action').getBoundingClientRect();
+    const outside = Math.max(card.left - rect.left, rect.right - card.right, card.top - rect.top, rect.bottom - card.bottom);
+    return {outside, item: !!node.closest('.play-item'), left: rect.left, right: rect.right,
       height: rect.height, overflow: node.scrollWidth - node.clientWidth};
   }));
   assert.ok(layout.some(action => action.item));
   assert.ok(layout.some(action => !action.item));
   for (const action of layout) {
-    assert.ok(action.height >= 44 && action.overflow <= 1, JSON.stringify(action));
+    assert.ok(action.height >= 44 && action.overflow <= 1 && action.outside <= 1, JSON.stringify(action));
     if (!largeType) {
       assert.ok(Math.abs(action.left - commandBounds.x) < 1, JSON.stringify({commandBounds, action}));
       assert.ok(Math.abs(action.right - commandBounds.x - commandBounds.width) < 1, JSON.stringify(action));
