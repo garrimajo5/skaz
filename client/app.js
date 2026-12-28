@@ -2934,6 +2934,19 @@ function positionWorkspaceNotice(campaign=false){
    if(shift===undefined)message.classList.remove('workspace-notice-action-only','workspace-notice-icon-only');
   }
  }
+ // A conflict notice ignores taps but can still hide the focused book filter.
+ if((!shift||shift[1]>0)&&page==='spells'&&message.dataset.resourceNotice==='problem'&&
+    document.activeElement?.matches?.(bookToolbarControls)){
+  const compact=message.classList.contains('workspace-notice-compact');
+  message.classList.add('workspace-notice-compact');
+  const active=[...menuBounds,document.activeElement.getBoundingClientRect()];
+  const toolbar=document.activeElement.closest('.book-toolbar').getBoundingClientRect();
+  const protectedArea=[...menuBounds,toolbar];
+  const above=offset(0,protectedArea,Math.min(bounds.bottom,toolbar.top-4));
+  if(above)shift=above;
+  else if(!shift)shift=offset(6,protectedArea,bounds.bottom)??offset(6,active,bounds.bottom)??offset(0,active,bounds.bottom);
+  else if(!compact)message.classList.remove('workspace-notice-compact');
+ }
  // On a short screen a passive receipt can overlap a row, but not the focused menu.
  if(shift===undefined&&page==='play'&&document.activeElement?.id==='session-menu-trigger'&&
     !message.querySelector('button'))shift=offset(0,menuBounds);

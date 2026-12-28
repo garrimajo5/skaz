@@ -268,7 +268,7 @@ body:is([data-page="quests"],[data-page="journal"],[data-page="hero"],[data-page
  --notice-top: env(safe-area-inset-top, 0px);
 }
 body[data-page]:not([data-concentration-question="true"]) > #toast.show[data-position="top"]:is([data-kind="success"],[data-resource-notice="problem"]):not([data-persistent="true"]) {
- top: max(8px, env(safe-area-inset-top, 0px));
+ top: max(var(--notice-gap, 8px), env(safe-area-inset-top, 0px));
  bottom: auto;
  left: 50%;
  right: auto;
@@ -293,6 +293,19 @@ body[data-page]:not([data-concentration-question="true"]) > #toast.show[data-pos
  body[data-page="play"] #toast.workspace-notice-compact { padding-block: 0; }
  body[data-page="play"] #toast.workspace-notice-compact > span:not(:only-child) { max-block-size: 44px; }
  body[data-page="play"] #toast.workspace-notice-compact > span:only-child { line-height: 1.1; }
+}
+@media (max-width: 459px) {
+ /* Keep the conflict instruction beside the crest, above the book filters. */
+ body[data-page="spells"] #toast.workspace-notice-compact[data-resource-notice="problem"] {
+  --notice-gap: 2px;
+  padding: 0 6px;
+ }
+ body[data-page="spells"] #toast.workspace-notice-compact[data-resource-notice="problem"] > span {
+  scrollbar-gutter: auto;
+  overflow: visible;
+  line-height: 1.02;
+  text-wrap: balance;
+ }
 }
 #toast .undo-short { display: none; }
 body[data-page] #toast.undo-receipt-tight[data-kind="success"]:not([data-persistent="true"]) { padding: 2px 4px; }
