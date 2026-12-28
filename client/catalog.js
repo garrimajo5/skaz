@@ -1164,6 +1164,19 @@ const SkazCatalog = (() => {
       };
     }
   }
+  const readerSheetMessages={
+    saving:'После сохранения листа проверим книгу заклинаний.',
+    pending:'Сохранение листа не подтверждено. Повтори отправку в меню СКАЗ.',
+    conflict:'Игра изменилась. Сверь изменения листа в меню СКАЗ.',
+    denied:'Нет доступа к изменению листа. Проверь доступ в меню СКАЗ.',
+    rejected:'Сервер отклонил изменения листа. Проверь их перед сохранением.'
+  };
+  function updateSheetReaderStatus(){
+    const waiting=detailBook?.waiting;
+    if(!waiting||waiting.field!==document.getElementById('catalog-book-status')||waiting.account!==owner())return;
+    const message=readerSheetMessages[SkazStorage.sheetSaveStatus?.()];
+    if(message&&waiting.field.textContent!==message)waiting.field.textContent=message;
+  }
   function resumeSheetReader(){
     const detail=detailBook, waiting=detail?.waiting;
     if(!waiting||status==='loading'||status==='idle'||ownerKey!==snapshot())return;
@@ -1188,10 +1201,10 @@ const SkazCatalog = (() => {
     const detail={entry,token,knownCaster,scope,key:SkazStorage.snapshotKey(),loaded:false,owned:null,retained:false};
     detailBook=detail;
     if(page==='library'&&!trail.length&&!returnToInventory&&
-       ['saving','pending'].includes(SkazStorage.sheetSaveStatus?.())){
+       readerSheetMessages[SkazStorage.sheetSaveStatus?.()]){
       const field=document.getElementById('catalog-book-status');
       detail.waiting={field,account:owner(),content:JSON.stringify(entry)};
-      field.textContent='После сохранения листа проверим книгу заклинаний.';
+      updateSheetReaderStatus();
       return;
     }
     const accept=owned=>{
@@ -1698,5 +1711,5 @@ const SkazCatalog = (() => {
     referenceReturn={onBack,valid,label,returnOnEscape,focusReturn,spellFactsLevel};
     showDetails(entry);
   }
-  return { view, updateResources, rememberResults, captureResultFocus, captureSearchFocus, reload: load, reviewedFeatText,openReference,readSnapshot,offerSetup,openBestiary };
+  return { view, updateResources, updateSheetReaderStatus, rememberResults, captureResultFocus, captureSearchFocus, reload: load, reviewedFeatText,openReference,readSnapshot,offerSetup,openBestiary };
 })();

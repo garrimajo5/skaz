@@ -258,7 +258,12 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
     await open.press('Enter');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'sync-retry');
     const retry=el('#sync-retry'),hold=Promise.withResolvers();
-    await page.route(endpoint,async route=>{await hold.promise;await route.continue()},{times:1});
+    const refused=Number(mode.split('-book-refused-')[1]);
+    await page.route(endpoint,async route=>{
+     await hold.promise;
+     if(refused)await route.fulfill({status:refused,json:{error:reason}});
+     else await route.continue();
+    },{times:1});
     try{
      const sent=page.waitForRequest(endpoint);
      await retry.press('Enter');
@@ -290,6 +295,17 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
        });
       }
       hold.resolve();
+      if(refused){
+       const expected={403:/Нет доступа/,409:/Игра изменилась/,422:/Сервер отклонил/,503:/не подтверждено/};
+       await message.getByText(expected[refused]).waitFor();
+       assert.ok(await editor.isDisabled());
+       assert.equal(await page.evaluate(()=>document.activeElement.id),oldFocus);
+       assert.equal(writes.length,2);
+       assert.equal((await read()).revision,before.revision);
+       assert.deepEqual(errors,[]);
+       console.log(theme,width,height,mode,'OK');
+       return;
+      }
       await ready.waitFor();
       await el('#catalog-results[aria-busy=false]').waitFor();
       await frame(page);
@@ -623,6 +639,8 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:flags.length?['--blink-settings=minimumFontSize=24']:[]});
 try{
  for(const profile of [
+  [390,844,'polar','inventory-503-book-refused-403'],[744,1133,'atlas','play-503-book-refused-409'],
+  [1133,744,'coal','play-429-book-refused-422'],[568,320,'atlas','inventory-429-book-refused-503'],
   [390,844,'atlas','inventory-lost-book-edit'],[744,1133,'coal','play-503-book-mark'],
   [1133,744,'polar','inventory-429-reload-book-changed'],[568,320,'atlas','play-lost-book-changed'],
   [744,1133,'atlas','inventory-lost-pager-heading'],[744,1133,'atlas','play-lost-reload-pager-prev'],
