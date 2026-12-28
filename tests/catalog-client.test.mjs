@@ -1326,12 +1326,12 @@ const materialReference={catalogId:'material:one',materials:{description:'Жем
 test('material cards show supplied price and consumption separately and preserve original entries',async()=>{
  const h=harness();h.submit('materials',{kind:'spell'});assert.match(h.requests[0].url,/includeMaterials=1/);
  const original=JSON.stringify(materialSpell);respond(h.requests[0],{entries:[materialSpell],total:1,materialReferences:[materialReference]});respond(h.requests[1],coverage);await settle();
- assert.match(h.region.innerHTML,/100 зм/);assert.match(h.region.innerHTML,/Сохраняется/);h.detail();assert.match(h.dialog(),/Не расходуется при накладывании/);assert.match(h.dialog(),/Жемчужина &lt;проверка&gt;/);assert.match(h.dialog(),/<details class="catalog-source-details"><summary>Источник материальных условий<\/summary>/);assert.match(h.dialog(),/Открыть источник материальных условий/);assert.equal(JSON.stringify(materialSpell),original);assert.equal(h.additions.length,0);
+ assert.match(h.region.innerHTML,/100 зм/);assert.match(h.region.innerHTML,/Не расходуется/);h.detail();assert.match(h.dialog(),/Не расходуется при накладывании/);assert.match(h.dialog(),/Жемчужина &lt;проверка&gt;/);assert.match(h.dialog(),/<details class="catalog-source-details"><summary>Источник материальных условий<\/summary>/);assert.match(h.dialog(),/Открыть источник материальных условий/);assert.equal(JSON.stringify(materialSpell),original);assert.equal(h.additions.length,0);
 });
 test('unreviewed same-ID replacement cannot reuse another response material reference',async()=>{
  const h=harness();h.submit('first',{kind:'spell'});respond(h.requests[0],{entries:[materialSpell],total:1,materialReferences:[materialReference]});respond(h.requests[1],coverage);await settle();
  h.submit('personal',{kind:'spell'});respond(h.requests[2],{entries:[{...materialSpell,text:'Личное исключение'}],total:1,materialReferences:[]});respond(h.requests[3],coverage);await settle();
- assert.doesNotMatch(h.region.innerHTML,/100 зм|Сохраняется/);assert.match(h.region.innerHTML,/Стоимость не уточнена/);h.detail();assert.match(h.dialog(),/Расход не уточнён/);assert.match(h.dialog(),/catalog-add-spell/);
+ assert.doesNotMatch(h.region.innerHTML,/100 зм|Не расходуется/);assert.match(h.region.innerHTML,/Стоимость не уточнена/);h.detail();assert.match(h.dialog(),/Расход не уточнён/);assert.match(h.dialog(),/catalog-add-spell/);
 });
 test('late material response cannot replace a newer search',async()=>{
  const h=harness();h.submit('old',{kind:'spell'});h.submit('new',{kind:'spell'});
