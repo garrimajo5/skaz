@@ -11,7 +11,7 @@ const checks=new Map([
  ['--tablet-route',verifyTabletRoute],['--dock-pan',verifyDockPan],
  ['--command-touch',verifyCommandTouch],['--interrupted-touch',verifyInterruptedTouch],['--dock-press',verifyDockPress],['--sidebar-press',verifySidebarPress],['--dock-focus',verifyDockFocus],['--note-route',verifyNoteRoute],
  ['--heading',verifyHeadingInsets],['--resources',verifyResourceInsets],
- ['--sheet',verifySheetInsets],['--health',verifyHealthInsets],
+ ['--sheet',verifySheetInsets],['--health',verifyHealthInsets],['--health-touch',verifyHealthTouch],
  ['--wallet',verifyWalletInsets],['--combat',verifyCombatInsets],
  ['--charges',verifyChargeInsets],['--manual',verifyManualInsets],['--stats',verifyStatsInsets],['--items',verifyItemInsets],['--mark',verifyMarkInsets],
  ['--notes',verifyNoteInsets],['--event',verifyEventInsets],['--quest',verifyQuestInsets],['--session',verifySessionInsets],
@@ -568,6 +568,42 @@ async function checkResourceEdge(target,size,width,height,insets){
  });
  assert.ok(state.focused&&state.hit&&state.left>=left-1&&state.right>=right-1&&
   state.top>=top-1&&state.bottom>=bottom-1,JSON.stringify({width,height,size,insets,state}));
+}
+
+async function verifyHealthTouch(page,session,size){
+ const dialog=page.locator('#dialog'),field=dialog.locator('#hp-value');
+ const zero=dialog.locator('[data-hp-key="0"]'),apply=dialog.locator('#apply-hp');
+ const resize=async height=>{await page.setViewportSize({width:390,height});await settle(page);};
+ const touch=(type,p)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:p?[p]:[]});
+ const center=async button=>{const b=await button.boundingBox();return {x:b.x+b.width/2,y:b.y+b.height/2};};
+ const height=size===24?1200:930;
+ await resize(height);
+ await page.locator('#workspace-health').tap();
+ await field.fill('6');await settle(page);
+ for(const [source,destination,end] of [
+  [zero,apply,'touchCancel'],[zero,apply,'touchEnd'],[apply,zero,'touchEnd'],[field,apply,'touchEnd']
+ ]){
+  const p=await center(source);
+  const delta=Math.round((await center(destination)).y-p.y);
+  const hit=el=>el.evaluate((b,{x,y})=>b.contains(document.elementFromPoint(x,y)),p);
+  assert.ok(await hit(source));
+  await touch('touchStart',p);
+  await resize(height-delta);
+  assert.ok(await hit(destination));
+  await touch(end);await settle(page);
+  assert.ok(await dialog.isVisible(),end+' submitted damage');
+  assert.equal(await field.inputValue(),'6');
+  await resize(height);
+ }
+ await field.blur();await field.tap();
+ assert.ok(await field.evaluate(el=>document.activeElement===el));
+ await zero.tap();
+ assert.equal(await field.inputValue(),'60');
+ await dialog.locator('[data-hp-key="⌫"]').press('Enter');
+ assert.equal(await field.inputValue(),'6');
+ await dialog.locator('.dialog-close').tap();
+ await dialog.waitFor({state:'hidden'});
+ console.log(size,'health touch OK');
 }
 
 async function verifyHealthInsets(page,session,size){
