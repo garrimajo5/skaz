@@ -140,7 +140,15 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
      selected:document.activeElement.closest('nav [aria-current=page]')?.dataset.page,
      open:document.querySelector('#dialog').open
     }));
+    const actions=()=>page.evaluate(()=>['inventory-wallet','inventory-add-item','inventory-catalog'].map(id=>{
+     const r=document.getElementById(id).getBoundingClientRect();
+     return [r.left,r.top+scrollY,r.width,r.height].map(Math.round);
+    }));
+    let positions;
     if(destination==='inventory'){
+     await page.evaluate(()=>document.fonts.ready);
+     assert.equal(await el('#inventory-add-item').isDisabled(),true);
+     positions=await actions();
      await el('#inventory-sheet-notice').getByText(/Сохраняем лист персонажа/).waitFor();
     }
     const expected={page:destination,visible:true,selected:destination,open:false};
@@ -151,6 +159,10 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
     if(destination==='inventory')await el('#inventory-results').waitFor();
     await frame(page);
     assert.deepEqual(await focused(),expected);
+    if(destination==='inventory'){
+     assert.equal(await el('#inventory-add-item').isEnabled(),true);
+     assert.deepEqual(await actions(),positions);
+    }
     const saved=await read();
     assert.equal(writes.length,1);
     assert.equal(saved.revision,before.revision+1);
@@ -285,7 +297,8 @@ try{
   [1180,820,'polar','inventory-429']
  ])await check(browser,...profile);
  for(const [w,h,theme,destination] of [
-  [320,568,'polar','inventory'],[744,1133,'atlas','hero'],[1180,820,'coal','spells'],
+  [320,568,'polar','inventory'],[744,1133,'atlas','inventory'],[1512,982,'coal','inventory'],
+  [744,1133,'atlas','hero'],[1180,820,'coal','spells'],
   [320,568,'polar','library'],[390,844,'atlas','campaign'],[568,320,'coal','quests']
  ]){
   for(const rotate of [false,true])await check(browser,w,h,theme,'leave',rotate,destination);
