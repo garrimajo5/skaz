@@ -158,15 +158,30 @@ async function check(browser,theme,lost){
   await checkBook(firstName,['shield','counterspell'],'');
   assert.equal(writes.length,3);
   assert.notEqual(writes[2].mutationId,writes[0].mutationId);
+  if(reload){
+   await page.route(endpoint,route=>route.fulfill({status:503,json:{error:'Временная ошибка'}}),{times:1});
+   await choose('Лира');
+   await page.locator('#sync-status[data-status=pending]').waitFor();
+   await page.reload();
+   await page.locator('#play-selection-menu').press('Enter');
+  }
   await page.route(endpoint,route=>route.fulfill({status:403,json:{error:'Нет доступа'}}),{times:1});
-  await choose('Лира');
+  if(reload)await retry.press('Enter');else await choose('Лира');
   await page.locator('#sync-status[data-status=denied]').waitFor();
-  assert.match(await notice.innerText(),/Нет доступа/);
-  assert.doesNotMatch(await notice.innerText(),/Повторить выбор/);
-  await menu.press('Enter');
+  if(reload){
+   assert.deepEqual(writes[4],writes[3]);
+   await page.keyboard.press('Escape');
+   assert.match(await page.locator('#play-content').innerText(),/Нет доступа/);
+   assert.doesNotMatch(await page.locator('#play-content').innerText(),/повтори выбор/i);
+   assert.equal(await page.locator('#play-selection-menu').count(),0);
+  }else{
+   assert.match(await notice.innerText(),/Нет доступа/);
+   assert.doesNotMatch(await notice.innerText(),/Повторить выбор/);
+   await menu.press('Enter');
+   await checkBook(firstName,['shield','counterspell'],'');
+  }
   assert.equal(await page.locator('#sync-retry').count(),0);
-  await checkBook(firstName,['shield','counterspell'],'');
-  assert.equal(writes.length,4);
+  assert.equal(writes.length,reload?5:4);
   if(reload){
    await page.reload();
    await page.locator('#sync-status[data-status=denied]').waitFor();
@@ -174,7 +189,7 @@ async function check(browser,theme,lost){
    assert.equal(await page.locator('#play-selection-menu').count(),0);
    await menu.press('Enter');
    assert.equal(await page.locator('#sync-retry').count(),0);
-   assert.equal(writes.length,4);
+   assert.equal(writes.length,5);
   }
   console.log(theme,lost?'lost':'503',reload?'reload':'direct','OK');
  }finally{
