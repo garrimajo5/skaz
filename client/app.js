@@ -2573,7 +2573,7 @@ function readingFocusGroup(target){
  }
  if(target.dataset?.campaignAction==='reload')return target.closest('#campaign-notice');
  if(target.matches?.(catalogDisplayControls))return target.closest('.catalog-kinds, .catalog-display-controls');
- if(target.id==='campaign-query'||target.matches?.(':is(#personal-quest-search, #personal-spell-search, #inventory-page .inventory-search) :is(input,select), [data-personal-step]'))return target.closest('label');
+ if(target.id==='campaign-query'||target.id==='campaign-transfer-file'||target.matches?.(':is(#personal-quest-search, #personal-spell-search, #inventory-page .inventory-search) :is(input,select), [data-personal-step]'))return target.closest('label');
  if(target.matches?.('#campaign-card-history-entries summary, #personal-quest-results summary'))return target.closest('details[open]');
  if(target.matches?.('#personal-quest-results h3[tabindex]'))return target.closest('.quest-card-heading');
  if(target.dataset?.campaignAction==='person-open')return target.closest('article');
@@ -3989,7 +3989,8 @@ function focusSummons(){
 }
 
 const questReadingControls='#personal-quest-search :is(input,select,button), #personal-quest-results :is([data-personal-step],summary,[data-personal-edit],h3[tabindex])';
-const campaignReadingControls='#campaign-notice [data-campaign-action="reload"], #campaign-card-history-entries summary, #campaign-card-history-actions, #campaign-card-history-actions button, [data-campaign-action="reference"]';
+const campaignTransferControls='.campaign-transfer :is(summary, button, input)';
+const campaignReadingControls=campaignTransferControls+', #campaign-notice [data-campaign-action="reload"], #campaign-card-history-entries summary, #campaign-card-history-actions, #campaign-card-history-actions button, [data-campaign-action="reference"]';
 function revealCastingEntry(target){
  // The spell list can still be loading. Keep focus on the stable region.
  if(target.id==='play-actions-title')revealReadingFocus(target);
@@ -4291,7 +4292,7 @@ function syncSearchKeyboardSpace(){
  // On a short list the visual keyboard leaves the document at its old scroll limit.
  if(!SkazUI.keyboardReducesViewport(viewport,window.innerHeight)){
   screen.style.removeProperty('padding-block-end');
- }else if(document.activeElement?.matches?.(workspaceSearchFields)){
+ }else if(document.activeElement?.matches?.(workspaceSearchFields+', '+campaignTransferControls)){
   screen.style.paddingBlockEnd=Math.ceil(window.innerHeight-viewport.height)+'px';
  }
 }

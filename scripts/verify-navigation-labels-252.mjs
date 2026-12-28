@@ -11,6 +11,7 @@ const checks=new Map([
  ['--command-touch-mobile',verifyCommandTouch],['--health-touch-mobile',verifyHealthTouch],
  ['--short-sidebar',verifyShortSidebar],['--short-sidebar-fallback',verifyShortSidebar],
  ['--tablet-route',verifyTabletRoute],['--dock-pan',verifyDockPan],
+ ['--transfer-focus',verifyTransferFocus],
  ['--command-touch',verifyCommandTouch],['--interrupted-touch',verifyInterruptedTouch],['--dock-press',verifyDockPress],['--sidebar-press',verifySidebarPress],['--dock-focus',verifyDockFocus],['--note-route',verifyNoteRoute],
  ['--heading',verifyHeadingInsets],['--resources',verifyResourceInsets],
  ['--sheet',verifySheetInsets],['--health',verifyHealthInsets],['--health-touch',verifyHealthTouch],
@@ -173,6 +174,56 @@ async function verifySidebarPress(page,session,size){
  }
  assert.ok(presses>=4,'Exercise vertical overflow');
  console.log(size,presses,'sidebar presses OK');
+}
+
+async function verifyTransferFocus(page,session,size){
+ const query=page.locator('#campaign-query');
+ const block=page.locator('.campaign-transfer');
+ page.setDefaultTimeout(5000);
+ await page.setViewportSize({width:390,height:844});await settle(page);
+ await page.locator('.bottomnav [data-page=campaign]').tap();
+ await page.locator('.campaign-sections [data-target=people]').tap();
+ await query.fill('Северная башня');await settle(page);
+ const visible=async selector=>{
+  await settle(page);
+  const target=page.locator(selector);
+  const result=await target.evaluate(el=>{
+   const v=visualViewport,box=el.getBoundingClientRect();
+   const label=el.closest('label')?.getBoundingClientRect();
+   const r=label&&label.height+10<=v.height-60?label:box;
+   const hit=document.elementFromPoint(box.x+box.width/2,box.y+box.height/2);
+   return {focus:document.activeElement===el,hit:el.contains(hit),top:r.top,bottom:r.bottom,
+    start:v.offsetTop,end:v.offsetTop+v.height};
+  });
+  assert.ok(result.focus&&result.hit&&result.top>=result.start&&result.bottom<=result.end,
+   JSON.stringify({size,selector,result}));
+ };
+ const step=async(key,selector)=>{await page.keyboard.press(key);await visible(selector);};
+ await resizeVisibleArea(page,270,0);
+ await visible('#campaign-query');
+ await step('Tab','#campaign-search-submit');
+ await step('Tab','.campaign-transfer > summary');
+ await step('Enter','.campaign-transfer > summary');
+ assert.ok(await block.evaluate(el=>el.open));
+ await step('Tab','[data-campaign-action=transfer-export]');
+ await step('Tab','#campaign-transfer-file');
+ // Never activate export or choose a file. Follow focus through rotation.
+ for(const [width,height,available,offset] of [[844,390,180,25],[320,568,240,0],[820,1180,380,30],[1180,820,245,0],[390,844,270,0]]){
+  await page.setViewportSize({width,height});await settle(page);
+  await resizeVisibleArea(page,available,offset);
+  await visible('#campaign-transfer-file');
+ }
+ await step('Shift+Tab','[data-campaign-action=transfer-export]');
+ await step('Shift+Tab','.campaign-transfer > summary');
+ await step('Enter','.campaign-transfer > summary');
+ assert.ok(!await block.evaluate(el=>el.open));
+ await step('Shift+Tab','#campaign-search-submit');
+ await step('Shift+Tab','#campaign-query');
+ assert.equal(await query.inputValue(),'Северная башня');
+ await resizeVisibleArea(page,null,null);
+ await visible('#campaign-query');
+ assert.equal(await page.locator('#campaign-screen').evaluate(el=>el.style.paddingBlockEnd),'');
+ console.log(size,'campaign transfer focus OK');
 }
 
 async function verifyCommandTouch(page,session,size){
