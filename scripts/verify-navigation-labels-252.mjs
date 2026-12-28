@@ -6,7 +6,9 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 
 const mode=process.argv[3];
+const mobileTouch=mode==='--command-touch-mobile'||mode==='--health-touch-mobile';
 const checks=new Map([
+ ['--command-touch-mobile',verifyCommandTouch],['--health-touch-mobile',verifyHealthTouch],
  ['--short-sidebar',verifyShortSidebar],['--short-sidebar-fallback',verifyShortSidebar],
  ['--tablet-route',verifyTabletRoute],['--dock-pan',verifyDockPan],
  ['--command-touch',verifyCommandTouch],['--interrupted-touch',verifyInterruptedTouch],['--dock-press',verifyDockPress],['--sidebar-press',verifySidebarPress],['--dock-focus',verifyDockFocus],['--note-route',verifyNoteRoute],
@@ -207,9 +209,11 @@ async function verifyCommandTouch(page,session,size){
   const second=page.locator('[data-play-cast-level$="magic-missile"][data-level="2"]');
   await second.tap();await settle(page);
   assert.equal(await second.getAttribute('aria-pressed'),'true');
-  await resize(440,800);
+  // Mobile Chromium uses overlay scrollbars. Match the available row width.
+  const itemWidth=mobileTouch?425:440;
+  await resize(itemWidth,800);
   await page.locator('.play-item').first().evaluate(b=>b.scrollIntoView({block:'center'}));await settle(page);
-  await interrupt('[data-play-read="item"]',390,'[data-play-spend]', 'touchEnd',800);
+  await interrupt('[data-play-read="item"]',itemWidth-50,'[data-play-spend]','touchEnd',800);
   await page.evaluate(()=>window.scrollTo(0,0));await settle(page);
  }
  await resize(744);
@@ -1404,7 +1408,7 @@ try{
   const browser=await chromium.launch({...engine,ignoreDefaultArgs:['--hide-scrollbars'],args:size?['--blink-settings=minimumFontSize='+size]:[]});
   try{
    if(insets){
-    const page=await browser.newPage(mode==='--tablet-route'?{hasTouch:true,isMobile:true,deviceScaleFactor:2}:{hasTouch:true});
+    const page=await browser.newPage((mobileTouch||mode==='--tablet-route')?{hasTouch:true,isMobile:true,deviceScaleFactor:2}:{hasTouch:true});
     try{
      if(verifyEdges){
       const theme=size===24?'coal':size===16?'atlas':'polar';
