@@ -203,3 +203,19 @@ test('all manual sheet entry points use the shared resize reveal',()=>{
  assert.match(rendered.html,/При возврате к барду/);
  assert.equal(rendered.options.revealFocusOnResize,true);
 });
+
+test('skill dialogs follow workspace navigation for trained, manual and out-of-table heroes',()=>{
+ for(const [level,trained] of [[4,true],[4,false],[21,false]]){
+  let html='';
+  const context=vm.createContext({structuredClone,esc:String,modal:value=>{html=value},SkazStorage:{
+   stats:()=>({abilities:{str:10,dex:12,con:12,int:14,wis:12,cha:10}}),
+   sheet:()=>({level,saveProficiencies:[]}),
+   classSkills:()=>trained?{skills:[]}:null
+  }});
+  vm.runInContext(profileRulesSource,context);
+  vm.runInContext(source,context);
+  vm.runInContext('SkazCharacterSheet.checks()',context);
+  assert.match(html,/<h2 data-close-on-route-change>Проверки и навыки<\/h2>/);
+  assert.match(html,level>20?/вне таблицы/:trained?/подтверждённые владения/:/не включает владение/);
+ }
+});
