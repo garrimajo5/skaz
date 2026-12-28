@@ -3123,7 +3123,7 @@ test('queue review shows projected slots only for this character and does not se
  }
 });
 
-test('queue reconciliation retains the catalog only in the same game context', async () => {
+for (const destination of ['library','inventory']) test('queue reconciliation retains '+destination+' only in the same game context', async () => {
   for (const otherGame of [false, true]) {
     let current = payload(0);
     const renders = [];
@@ -3131,7 +3131,7 @@ test('queue reconciliation retains the catalog only in the same game context', a
       if (options.method === 'POST') return {ok:false,status:409,json:async()=>({error:'Conflict'})};
       return response(current);
     }, undefined, undefined, true);
-    h.document.body = {dataset:{page:'library'}};
+    h.document.body = {dataset:{page:destination}};
     h.setRender((...args) => renders.push(args));
     await h.api.boot();
     h.api.resourceDelta({kind:'hp'}, -2, h.api.snapshotKey());
