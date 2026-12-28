@@ -19,7 +19,9 @@ function measure(el){
  const edge=dock.height?dock.top:innerHeight;
  const style=getComputedStyle(el);
  const ring=el.id!=='catalog-result-heading'||style.outlineStyle==='none'?0:parseFloat(style.outlineOffset)+parseFloat(style.outlineWidth);
- return {top:r.top,bottom:r.bottom,edge,ring,visible:r.top>=ring-1&&r.bottom+ring<=edge+1&&
+ const crest=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+ const clear=el.id!=='catalog-result-heading'||(r.left-ring>=crest.right&&el.scrollWidth<=el.clientWidth+1);
+ return {top:r.top,bottom:r.bottom,edge,ring,clear,visible:clear&&r.top>=ring-1&&r.bottom+ring<=edge+1&&
   (el.id==='catalog-result-heading'?[r.top+1,r.bottom-1]:[(r.top+r.bottom)/2]).every(y=>el.contains(document.elementFromPoint(r.left+r.width/2,y)))};
 }
 
