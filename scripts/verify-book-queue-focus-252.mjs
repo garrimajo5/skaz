@@ -5,7 +5,7 @@ import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {frame} from './summon-viewport-252.mjs';
 
 const [pkg,...flags]=process.argv.slice(2);
-if(!pkg||flags.some(flag=>!['--large-type','--stale','--retry','--open-error'].includes(flag)))throw Error('Usage: node scripts/verify-book-queue-focus-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--stale] [--retry] [--open-error]');
+if(!pkg||flags.some(flag=>!['--large-type','--stale','--retry','--open-error','--contrast'].includes(flag)))throw Error('Usage: node scripts/verify-book-queue-focus-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--stale] [--retry] [--open-error] [--contrast]');
 const large=flags.includes('--large-type'),stale=flags.includes('--stale'),retry=flags.includes('--retry');
 async function checkFailure(page,text){
  const warning=page.locator('#dialog:modal > #toast.show').filter({hasText:text});
@@ -28,7 +28,7 @@ const endpoint=origin+'/api/resources/change';
 const workspace=async()=>await (await fetch(origin+'/api/workspace')).json();
 async function conflict(browser,width,height,theme,editing){
  const fixture=createQuickAccessFixture({campaignPeople:true,lastSlot:true});
- const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true,forcedColors:flags.includes('--contrast')?'active':'none'});
  const other=await browser.newPage({viewport:{width:1180,height:820}});
  const gate=Promise.withResolvers();
  const l=s=>page.locator(s);
@@ -111,6 +111,11 @@ async function conflict(browser,width,height,theme,editing){
    await l('#resource-review').tap();
    const retryRead=l('#dialog:modal #resource-review-retry');
    await retryRead.waitFor();
+   await frame(page);
+   assert.ok(await retryRead.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return r.width>=44&&r.height>=44&&[r.top+3,r.bottom-3].every(y=>el.contains(document.elementFromPoint(r.left+r.width/2,y)));
+   }),JSON.stringify({width,height,editing}));
    const error=l('#resource-review-error');
    assert.match(await error.innerText(),/Не удалось связаться/);
    assert.equal(await l('#dialog #resource-review-accept').count(),0);
@@ -168,5 +173,8 @@ async function conflict(browser,width,height,theme,editing){
 }
 const browser=await chromium.launch({channel:'msedge',args:large?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
 try{
- for(const [w,h,t] of [[320,568,'polar'],[568,320,'atlas'],[700,212,'polar'],[390,844,'atlas'],[459,760,'coal'],[460,760,'atlas'],[744,1133,'coal'],[820,1180,'coal'],[1180,820,'polar'],[1512,982,'polar']])for(const editing of [false,true])await conflict(browser,w,h,t,editing);
+ const sizes=flags.includes('--contrast')
+  ?[[390,320,'atlas'],[412,320,'polar'],[480,390,'coal'],[481,390,'atlas'],[640,559,'polar'],[640,560,'coal'],[640,561,'atlas'],[568,320,'polar'],[1180,820,'coal']]
+  :[[320,568,'polar'],[568,320,'atlas'],[700,212,'polar'],[390,844,'atlas'],[459,760,'coal'],[460,760,'atlas'],[744,1133,'coal'],[820,1180,'coal'],[1180,820,'polar'],[1512,982,'polar']];
+ for(const [w,h,t] of sizes)for(const editing of [false,true])await conflict(browser,w,h,t,editing);
 }finally{await browser.close()}

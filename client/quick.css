@@ -745,6 +745,12 @@ nav i[hidden]{display:none}
  }
 }
 
+@media (max-height: 480px) {
+ #dialog:has(#resource-review-retry) #dialog-content { padding-block: 12px; }
+ #dialog:has(#resource-review-retry) #resource-queue-review-title { margin: 0 56px 8px 0; }
+ #resource-review-error { margin: 8px 0; }
+ #resource-review-error + .dialog-actions { margin-top: 8px; }
+}
 /* A short catalogue form needs one scroll surface. Keep the close button
    out of the action column, including when a write changes to retry. */
 @media (max-height: 480px), (max-width: 560px) {
