@@ -135,8 +135,18 @@ const SkazArt=(()=>{
   node.append(img);
  }
  const seen=new WeakSet(),watching=new Set();
+ // A queued intersection may arrive after an explicit preview. Claim each
+ // observed node only once, including while its first fetch is still pending.
+ function reveal(node){
+  if(closed||!watching.delete(node))return;
+  visibility.unobserve(node);
+  if(node.isConnected)void hydrate(node);
+ }
+ function previewThumbnail(node){
+  if(node?.dataset.artRole==='thumbnail')reveal(node);
+ }
  const visibility=typeof IntersectionObserver==='function'?new IntersectionObserver(entries=>{
-  for(const entry of entries)if(entry.isIntersecting){visibility.unobserve(entry.target);watching.delete(entry.target);hydrate(entry.target);}
+  for(const entry of entries)if(entry.isIntersecting)reveal(entry.target);
  },{rootMargin:'80px'}):null;
  function scan(){
   for(const [node,url] of objectUrls)if(!node.isConnected){URL.revokeObjectURL(url);objectUrls.delete(node);}
@@ -158,5 +168,5 @@ const SkazArt=(()=>{
  function refreshPrivate(){renderGeneration++;invalidateThumbnails();for(const url of objectUrls.values())URL.revokeObjectURL(url);objectUrls.clear();for(const node of document.querySelectorAll('[data-skaz-art]')){for(const img of node.querySelectorAll?.('img')||[])img.remove();node.classList.remove('skaz-art-loaded');seen.delete(node);}failed.clear();scan();}
  async function clearCache(){invalidateThumbnails();return cache?cache.clear():false;}
  function lock(){closed=true;invalidateThumbnails();pendingIndex=null;failed.clear();for(const url of objectUrls.values())URL.revokeObjectURL(url);objectUrls.clear();void cache?.clear({lock:true});}
- return {refreshPrivate,markup,preloadIndex:()=>{void index();},clearCache,cacheStats:async()=>cache?cache.stats():null,lock};
+ return {refreshPrivate,markup,previewThumbnail,preloadIndex:()=>{void index();},clearCache,cacheStats:async()=>cache?cache.stats():null,lock};
 })();
