@@ -2100,7 +2100,7 @@ function modal(html,{retainView=false,onCancel=null,focusReturn=null,revealFocus
  if (!dialog.open) {
   deferredCrestReveal=null;
   const active = document.activeElement;
-  const action = focusReturn || active?.closest('#main .workspace-actions button[id]') || active?.closest(catalogResultSelector);
+  const action = focusReturn || active?.closest('#main .workspace-actions button[id], #play-checks') || active?.closest(catalogResultSelector);
   const trigger = action || active?.closest('#create-personal-quest-empty, [data-personal-edit]') || active?.closest(inventoryReadSelector) || active?.closest('#edit-stats, #workspace-health, #workspace-wallet, #quick-note, #play-note, [data-review-proposal], #advance-class, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
   workspaceDialogTrigger = trigger ? {trigger, workspaceAction:Boolean(action), route:routeVersion, context:SkazStorage.contextKey()} : null;
  }
@@ -2222,7 +2222,7 @@ function revealWorkspaceDialogTrigger(target,workspaceAction){
   revealReadingFocus(target);
   return;
  }
- if(target.dataset?.playRead||target.dataset?.playCast)return revealReadingFocus(target);
+ if(target.id==='play-checks'||target.dataset?.playRead||target.dataset?.playCast)return revealReadingFocus(target);
  if(target.id==='rest')revealAboveWorkspaceDock(target);
  if(workspaceAction)revealBelowFixedCrest(target);
  if(target.id==='advance-class')revealAboveWorkspaceDock(target);
@@ -4217,7 +4217,8 @@ function revealWorkspaceAfterResize(){
  if(page==='play')SkazPlay.revealSpellScopeAfterResize($('#main'));
  revealDeferredCrest();
  if(page==='play'&&!$('#dialog')?.open){
-  if(document.activeElement?.id==='play-checks-toggle'&&(window.visualViewport?.scale??1)===1)revealReadingFocus(document.activeElement);
+  const focused=document.activeElement;
+  if((focused?.id==='play-checks-toggle'||focused?.id==='play-checks')&&(window.visualViewport?.scale??1)===1)revealReadingFocus(focused);
   revealQuickControl(document.activeElement?.closest?.('.quick-tools[open] :is(button, summary)'));
  }
  const dialog=$('#dialog');
