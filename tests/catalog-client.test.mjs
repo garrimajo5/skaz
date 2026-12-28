@@ -20,6 +20,23 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
     closest(){return {querySelectorAll:()=>Object.values(spellControls).filter(control=>control.id!=='catalog-book-status')};},
   }]));
   const region = { dataset:{}, style:{}, parentElement:{open:false}, innerHTML: '', querySelectorAll(selector){return selector.includes('.catalog-pages button')?[busyAction]:[];}, querySelector(selector){return selector==='.catalog-result-caption'&&this.innerHTML.includes('catalog-result-caption')?{}:null;}, getAttribute(name){return this[name];}, setAttribute(name,value){this[name]=value;}, focus:options=>movement.push(['focus',options]),scrollIntoView:options=>movement.push(['scroll',options]) };
+  // Replacing results detaches the focused button. The browser then focuses body.
+  const selectResult=region.querySelector.bind(region);
+  region.querySelector=selector=>selector.startsWith('[data-catalog-entry=')
+    ? {getAttribute:()=>null,focus:()=>movement.push(['focus-card',selector])}
+    : selectResult(selector);
+  let markup='';
+  Object.defineProperty(region,'innerHTML',{
+    get:()=>markup,
+    set(value){
+      markup=value;
+      const active=context.document.activeElement;
+      if(active?.parentElement===region){
+        active.isConnected=false;
+        context.document.activeElement=context.document.body;
+      }
+    }
+  });
   const focusTargets=new Map();
   function separateRelated(){
     const attributes=new Map(),feedback={textContent:''},related={dataset:{},innerHTML:'',
@@ -65,7 +82,7 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
     handlers.click({target:{closest:()=>({id:'inventory-add-item',dataset:{},hasAttribute:()=>false})}});
     return {field,results,status,pages,next,scroll:controls['#inventory-picker-scroll'],submit:()=>field.form.onsubmit({preventDefault(){}})};
   }
-  return { reviewedFeatText:id=>vm.runInContext('SkazCatalog',context).reviewedFeatText(id), inventoryPicker,separateRelated,busyAction,searchStatus,filterPanel,filterToggle,escapeFilter:()=>{context.document.activeElement=filterField;handlers.keydown({target:filterField,key:'Escape',preventDefault(){}});},filterRestored:()=>context.document.activeElement===filterToggle,edits,editRoutes,setCharacterAllowed:value=>characterAllowed=value,factsCalls,publisherRegion,setPage:value=>{context.page=value;},readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id};}, activeId:()=>context.document.activeElement?.id, focusNode:node=>{context.document.activeElement=node;}, focusCard:index=>{context.document.activeElement={dataset:{catalogEntry:String(index)}};}, marks,spellControls,setSpellResult:value=>{spellResult=value;},offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[],options)=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons},options),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,isDialogOpen:()=>isOpen,
+  return { reviewedFeatText:id=>vm.runInContext('SkazCatalog',context).reviewedFeatText(id), inventoryPicker,separateRelated,busyAction,searchStatus,filterPanel,filterToggle,escapeFilter:()=>{context.document.activeElement=filterField;handlers.keydown({target:filterField,key:'Escape',preventDefault(){}});},filterRestored:()=>context.document.activeElement===filterToggle,edits,editRoutes,setCharacterAllowed:value=>characterAllowed=value,factsCalls,publisherRegion,setPage:value=>{context.page=value;},readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id,parentElement:region};}, activeId:()=>context.document.activeElement?.id, focusNode:node=>{context.document.activeElement=node;}, focusCard:index=>{context.document.activeElement={parentElement:region,dataset:{catalogEntry:String(index)}};}, marks,spellControls,setSpellResult:value=>{spellResult=value;},offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[],options)=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons},options),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,isDialogOpen:()=>isOpen,
     pendingSearch(submit){
       const form={id:'catalog-search',requestSubmit:submit};
       const get=context.document.getElementById;
@@ -74,6 +91,14 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
       context.setTimeout=fn=>{fire=fn;};
       handlers.input({target:{name:'q',value:'draft',form}});
       return fire;
+    },
+    pagerReturn(id,{disabled=false}={}){
+      const catalog=vm.runInContext('SkazCatalog',context);
+      const resume=catalog.captureResultFocus({id,isConnected:false});
+      const target={id,disabled,focus(){context.document.activeElement=target;}};
+      focusTargets.set(id,target);
+      context.document.activeElement=context.document.body;
+      return ()=>{resume();return context.document.activeElement===target;};
     },
     entryReturn({fromDialog=false,visible=false}={}){
       const events=[];
@@ -87,7 +112,7 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
       const next={getAttribute:()=>null,focus:options=>events.push(options.preventScroll?'focus':'scroll')};
       region.querySelector=selector=>selector==='[data-catalog-entry="0"]'?next:null;
       context.document.activeElement=context.document.body;
-      const resume=catalog.captureEntryFocus(button,{fromDialog});
+      const resume=catalog.captureResultFocus(button,{fromDialog});
       return ()=>{resume();return events;};
     },
     replaceFilter(reason){
@@ -2109,5 +2134,22 @@ test('reader dismissal reveals its title while a background update anchors only 
   const stale=h.entryReturn(options);
   h.setOwner('another-game:1');
   assert.deepEqual(stale(),[]);
+ }
+});
+
+test('late pagination focus checks the current game, draft, button availability and chosen focus',async()=>{
+ for(const reason of ['same','account','game','disabled','draft','moved','dialog']){
+  const h=harness('http:',true);
+  h.submit('fixture',{kind:'mechanic'});
+  respond(h.requests[0],{entries:[{...entry,id:'fixture'}],total:42});
+  respond(h.requests[1],coverage);
+  await settle();
+  const restore=h.pagerReturn('catalog-next-bottom',{disabled:reason==='disabled'});
+  if(reason==='game')h.setOwner('another-game:1');
+  if(reason==='account')h.setOwner('hero:1','other-user');
+  if(reason==='moved')h.focusNode({name:'q'});
+  if(reason==='draft')h.draft('q','other');
+  if(reason==='dialog')h.otherModal();
+  assert.equal(restore(),reason==='same',reason);
  }
 });
