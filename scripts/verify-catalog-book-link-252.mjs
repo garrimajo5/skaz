@@ -4,9 +4,11 @@ import {resolve,join} from 'node:path';
 import {mkdirSync} from 'node:fs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
-const [pkg,out,mode]=process.argv.slice(2);
-const wizard=mode==='--wizard';
-const alternate=wizard?'known':'all';
+const [pkg,out,...flags]=process.argv.slice(2);
+if(flags.some(flag=>!['--wizard','--resume'].includes(flag)))throw Error('Usage: PLAYWRIGHT_PACKAGE OUT [--wizard] [--resume]');
+const wizard=flags.includes('--wizard');
+const resume=flags.includes('--resume');
+const alternate=wizard?(resume?'prepared':'known'):'all';
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const sizes=[[320,568],[568,320],[390,844],[700,212],[744,1133],[820,1180],[1180,820],[1512,982]];
@@ -28,6 +30,52 @@ async function visible(page,context){
  assert.ok(info.focused&&info.hits&&!info.overflow&&info.top>=info.start&&info.bottom<=info.end,
   JSON.stringify({context,info}));
  return info.key;
+}
+
+// --resume checks a saved page for a wizard and an unsubmitted search for a bard.
+async function leaveBook(l){
+ if(!resume||!wizard)await l(`[data-book-scope=${alternate}]`).tap();
+ if(!resume)return;
+ if(wizard){
+  await l('#personal-spell-next').press('Enter');
+  const row=l('#personal-spell-results [data-personal-spell]');
+  assert.equal(await row.count(),1);
+  const last=await row.getAttribute('data-personal-spell');
+  assert.ok(last);
+  assert.ok(await l('#personal-spell-next').isDisabled());
+  return last;
+ }
+ await l('.book-filters summary').press('Enter');
+ const field=l('#personal-spell-search input[name=q]');
+ await field.fill('Далёкий маяк');
+ await field.press('Enter');
+ await l('[data-book-empty]').waitFor();
+ await field.fill('Щит');
+}
+
+async function checkResume(l,last){
+ const rows=l('#personal-spell-results [data-personal-spell]');
+ if(wizard){
+  await rows.first().waitFor();
+  assert.equal(await rows.count(),1);
+  assert.equal(await rows.getAttribute('data-personal-spell'),last);
+  await l('#personal-spell-prev').press('Enter');
+  assert.equal(await rows.count(),12);
+  assert.ok(await l('#personal-spell-next').evaluate(el=>document.activeElement===el));
+  return;
+ }
+ const field=l('#personal-spell-search input[name=q]');
+ if(!await field.isVisible())await l('.book-filters summary').press('Enter');
+ assert.equal(await field.inputValue(),'Щит');
+ await l('[data-book-empty]').waitFor();
+ await field.press('Enter');
+ await rows.first().waitFor();
+ assert.match(await rows.first().innerText(),/Щит/);
+ const reset=l('#personal-spell-reset');
+ await reset.press('Enter');
+ assert.equal(await field.inputValue(),'');
+ assert.ok(await reset.evaluate(el=>document.activeElement===el));
+ assert.equal(await rows.count(),11);
 }
 
 async function check(browser,theme,large,width,height){
@@ -59,7 +107,7 @@ async function check(browser,theme,large,width,height){
   await page.setViewportSize({width:Math.max(height,320),height:width});
   await frame(page);
   assert.equal(await visible(page,{...context,rotated:true}),key);
-  await l(`[data-book-scope=${alternate}]`).tap();
+  const last=await leaveBook(l);
   await l('nav button[data-page=library]:visible').first().tap();
   await l('[data-catalog-kind=spell]').press('Enter');
   const query=l('#catalog-search input[name=q]');
@@ -78,6 +126,7 @@ async function check(browser,theme,large,width,height){
   await page.setViewportSize({width,height});
   await frame(page);
   assert.equal(await visible(page,{...context,restored:true}),alternate);
+  if(resume)await checkResume(l,last);
   await l('nav button[data-page=library]:visible').first().tap();
   await l('nav button[data-page=spells]:visible').first().tap();
   await l('.personal-book').waitFor();
@@ -145,8 +194,10 @@ try{
   const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],
    args:large?['--blink-settings=minimumFontSize=24']:[]});
   try{
-   await delayedBook(browser,false,true);
-   for(const fail of [false,true])await delayedBook(browser,fail);
+   if(!resume){
+    await delayedBook(browser,false,true);
+    for(const fail of [false,true])await delayedBook(browser,fail);
+   }
    for(const theme of ['polar','coal','atlas']){
     for(const [w,h] of sizes)await check(browser,theme,large,w,h);
    }
