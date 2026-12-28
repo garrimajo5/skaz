@@ -270,6 +270,38 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
      await frame(page);
      assert.equal(writes.length,2);
      assert.deepEqual(writes[1],writes[0]);
+     if(mode.includes('-filter-')){
+      await page.keyboard.press('Escape');
+      await route('library');
+      await el('[data-catalog-kind=spell]').press('Enter');
+      await el('#catalog-filter-toggle').press('Enter');
+      const level=el('#catalog-specific select[name=level]');
+      await level.selectOption('0');
+      const key=mode.split('-').at(-1);
+      const target={level,kind:el('[data-catalog-kind=spell]'),layout:el('[data-catalog-layout=list]'),
+       scope:el('#catalog-filter-panel [name=scope]'),sort:el('#catalog-sort'),
+       toggle:el('#catalog-filter-toggle'),find:el('#catalog-search button[type=submit]').first()}[key];
+      if(key==='layout')await target.press('Enter');
+      await target.scrollIntoViewIfNeeded();
+      await target.focus();
+      const focused=()=>target.evaluate(n=>document.activeElement===n);
+      assert.ok(await focused(),mode+' before');
+      hold.resolve();
+      await ready.waitFor();
+      await el('#catalog-results[aria-busy=false]').waitFor();
+      await frame(page);
+      assert.ok(await focused(),mode+' after');
+      if(['kind','layout'].includes(key))assert.equal(await target.getAttribute('aria-pressed'),'true');
+      assert.equal(await level.inputValue(),'0');
+      const submitted=page.waitForRequest(r=>new URL(r.url()).searchParams.get('level')==='0');
+      await el('#catalog-search .catalog-search-actions button[type=submit]').press('Enter');
+      await submitted;
+      assert.equal(writes.length,2);
+      assert.equal((await read()).revision,before.revision+1);
+      assert.deepEqual(errors,[]);
+      console.log(theme,width,height,mode,'OK');
+      return;
+     }
      if(questTarget){
       await page.keyboard.press('Escape');
       await route('quests');
@@ -377,6 +409,10 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:flags.length?['--blink-settings=minimumFontSize=24']:[]});
 try{
  for(const profile of [
+  [744,1133,'atlas','inventory-lost-filter-kind'],[1133,744,'coal','play-lost-reload-filter-layout'],
+  [390,844,'polar','inventory-lost-filter-level'],[744,1133,'atlas','play-lost-reload-filter-sort'],
+  [1180,820,'coal','play-lost-filter-scope'],[1512,982,'polar','inventory-lost-filter-toggle'],
+  [568,320,'atlas','play-lost-filter-find'],
   [390,844,'polar','inventory-lost-quests-field'],[744,1133,'atlas','play-503-quests-status'],
   [1133,744,'coal','play-lost-reload-quests-submit'],[568,320,'atlas','inventory-429-quests-field'],
   [320,568,'polar','inventory-lost-search'],[744,1133,'atlas','play-lost-reload-search'],
