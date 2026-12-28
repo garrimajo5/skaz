@@ -310,9 +310,10 @@ const SkazStorage = (() => {
       retry?.removeAttribute('aria-busy');
     }
   }
-  async function reviewResourceQueue(){
+  async function reviewResourceQueue({serial,fromMenu=false}={}){
     if(!resourceReviewAvailable())return;
-    const serial=++reviewSerial,origin=reviewView(serial);
+    serial??=++reviewSerial;
+    const origin=reviewView(serial);
     const captured=JSON.stringify(resourceQueue.data);
     const withItems=resourceQueue.needsInventoryForReview;
     const url=withItems?'/api/workspace?include=inventory':'/api/workspace';
@@ -324,12 +325,12 @@ const SkazStorage = (() => {
     if(!origin())return;
     if(resourceSending||captured!==JSON.stringify(resourceQueue.data))throw new Error('Очередь изменилась. Открой сверку заново');
     validateReviewSnapshot(remote);
-    const focusContext=contextKey(),restoreMenuFocus=document.activeElement?.id==='resource-review';
+    const focusContext=contextKey(),restoreMenuFocus=fromMenu||document.activeElement?.id==='resource-review';
     const unit={one:'действие',few:'действия',many:'действий'}[new Intl.PluralRules('ru').select(resourceQueue.length)];
     const rows=resourceContextMatches()?resourceQueue.reviewBalances(remote):[];
     const balances=queueBalanceSummary(rows);
     const hp=rows.some(row=>row.kind==='health')?'':', хиты '+remote.state.hp+'/'+remote.state.maxHp;
-    modal(`<h2 id="resource-queue-review-title">Сверить очередь</h2><p>В очереди браузера ${resourceQueue.length} ${unit}. На сервере: ${esc(remote.state.profile.name)}${esc(hp)}. Версия ${remote.revision}.</p>${balances}<p>Часть действий уже могла сохраниться. Скачай очередь и сверь с историей. Автоматического объединения нет.</p><p>«Принять сервер» оставит очередь в архиве браузера без отправки.</p><div class="dialog-actions"><button id="resource-review-download">Скачать очередь</button><button id="resource-review-accept">Принять сервер и архивировать очередь</button></div>`,{revealFocusOnResize:'when-visible'});
+    modal(`<h2 id="resource-queue-review-title">Сверить очередь</h2><p>В очереди браузера ${resourceQueue.length} ${unit}. На сервере: ${esc(remote.state.profile.name)}${esc(hp)}. Версия ${remote.revision}.</p>${balances}<p>Часть действий уже могла сохраниться. Скачай очередь и сверь с историей. Автоматического объединения нет.</p><p>«Принять сервер» оставит очередь в архиве браузера без отправки.</p><div class="dialog-actions"><button id="resource-review-download">Скачать очередь</button><button id="resource-review-accept"><span>Принять сервер и архивировать очередь</span></button></div>`,{revealFocusOnResize:'when-visible'});
     $('#resource-review-download').onclick=()=>download(JSON.parse(captured),'skaz-resource-queue.json');
     const accept=$('#resource-review-accept');
     if(restoreMenuFocus){
@@ -343,18 +344,29 @@ const SkazStorage = (() => {
       },{once:true});
     }
     const reviewing=reviewView(serial);
-    let checking=false;
+    let checking=false,refresh=false;
     accept.onclick=async()=>{
       if(checking||!reviewing())return;
       checking=true;
       accept.setAttribute('aria-busy','true');
       try{
         if(resourceSending||captured!==JSON.stringify(resourceQueue.data))throw new Error('Очередь изменилась. Открой сверку заново');
+        if(refresh){
+          // Re-read in this view. A failed read must leave this retry usable.
+          await reviewResourceQueue({serial,fromMenu:restoreMenuFocus});
+          return;
+        }
         const fresh=await request(url);
         if(!reviewing())return;
         if(resourceSending||captured!==JSON.stringify(resourceQueue.data)||fresh.revision!==remote.revision||
           JSON.stringify(fresh.context)!==JSON.stringify(remote.context)||JSON.stringify(fresh.state)!==JSON.stringify(remote.state)||
           (withItems&&JSON.stringify(fresh.inventory)!==JSON.stringify(remote.inventory))){
+          if(Number.isSafeInteger(fresh.revision)&&fresh.revision!==remote.revision){
+            refresh=true;
+            accept.setAttribute('data-original-label',accept.textContent);
+            accept.innerHTML='<span>Сверить заново</span>';
+            throw new Error('Игра изменилась.');
+          }
           throw new Error('Игра изменилась. Открой сверку заново');
         }
         validateReviewSnapshot(fresh);

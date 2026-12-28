@@ -2995,6 +2995,80 @@ test('a late retry from the failed review cannot replace another dialog or archi
  assert.equal(writes,1);
 });
 
+test('changed review reads again without accepting or archiving until the player confirms the new balances',async()=>{
+ const local=memory();
+ let current=payload(0),writes=0,offline=false;
+ const h=harness(local,memory(),async(url,options)=>{
+  if(options.method==='POST'){writes++;return {ok:false,status:409,json:async()=>({error:'Конфликт'})};}
+  if(offline)throw new Error('offline');
+  return response(current);
+ },undefined,undefined,true);
+ await h.api.boot();
+ h.api.resourceDelta({kind:'slot',level:1},-1,h.api.snapshotKey());await tick();
+ const key=[...local.values.keys()].find(k=>k.startsWith('skaz-resource-v1:'));
+ const saved=local.getItem(key);
+ assert.ok(saved);
+ current={...payload(1),state:{...seed,slots:{...seed.slots,1:0}}};
+ await h.click('resource-review');
+ const accept=()=>h.get('#resource-review-accept').onclick();
+ for(const revision of [2,3]){
+  current={...current,revision,state:{...seed,slots:{...seed.slots,1:revision}}};
+  await accept();
+  assert.match(h.messages.at(-1),/Игра изменилась/);
+  offline=true;
+  await accept();
+  assert.match(h.messages.at(-1),/Не удалось связаться/);
+  assert.equal(local.getItem(key),saved);
+  offline=false;
+  await accept();
+  assert.ok(h.dialog().includes('На сервере</dt><dd>'+revision+'</dd>'));
+  assert.equal(local.getItem(key),saved);
+  assert.equal(h.api.pendingCount(),1);
+  assert.ok(![...local.values.keys()].some(k=>k.startsWith(key+':archive:')));
+ }
+ await accept();
+ assert.equal(h.api.pendingCount(),0);
+ assert.equal(h.state().slots[1],3);
+ assert.equal(writes,1);
+ assert.deepEqual([...local.values.keys()].filter(k=>k.startsWith(key+':archive:')).map(k=>local.getItem(k)),[saved]);
+});
+
+test('a late comparison refresh cannot replace another editor or commit a second click',async()=>{
+ for(const exit of ['close','settings','failure']){
+  const local=memory(),pending=Promise.withResolvers();
+  let current=payload(0),reads=0,hold=false;
+  const h=harness(local,memory(),async(url,options)=>{
+   if(options.method==='POST')throw new Error('offline');
+   if(hold){reads++;return pending.promise;}
+   return response(current);
+  },undefined,undefined,true);
+  await h.api.boot();
+  h.api.resourceDelta({kind:'hp'},-2,h.api.snapshotKey());await tick();
+  const key=[...local.values.keys()].find(k=>k.startsWith('skaz-resource-v1:'));
+  const saved=local.getItem(key);
+  assert.ok(saved);
+  await h.click('resource-review');
+  current=payload(1);
+  const button=h.get('#resource-review-accept');
+  await button.onclick();
+  hold=true;
+  const refresh=button.onclick();
+  await button.onclick();
+  assert.equal(reads,1);
+  assert.equal(button.getAttribute('aria-busy'),'true');
+  if(exit==='close')h.get('dialog').open=false;
+  else h.api.settings();
+  const previous=h.dialog(),messages=h.messages.length;
+  if(exit==='failure')pending.reject(new Error('offline'));
+  else pending.resolve(response(current));
+  await refresh;
+  assert.equal(h.messages.length,messages);
+  assert.equal(h.dialog(),previous);
+  assert.equal(local.getItem(key),saved);
+  assert.equal(h.api.pendingCount(),1);
+ }
+});
+
 test('failed queue verification stays in the dialog and retries without another write',async()=>{
  const local=memory();
  let offline=false,writes=0;

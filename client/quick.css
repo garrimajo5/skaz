@@ -711,6 +711,15 @@ nav i[hidden]{display:none}
  }
 }
 
+/* A changed revision turns acceptance into a read. Reserve the previous
+   caption's footprint as it wraps, including after a viewport rotation. */
+#resource-review-accept { display: grid; align-items: center; }
+#resource-review-accept > span,
+#resource-review-accept[data-original-label]::before { grid-area: 1 / 1; }
+#resource-review-accept[data-original-label]::before {
+ content: attr(data-original-label);
+ visibility: hidden;
+}
 @media (max-width: 560px) {
  #dialog[aria-labelledby="resource-queue-review-title"] .dialog-actions {
   display: grid;
