@@ -85,6 +85,34 @@ test('confirmed spell slot uses the same marks as regular slots and a matching m
  assert.match(html,/Мои чары/);
 });
 
+test('a captured touch cannot restore a tracker after another control moves under the finger',()=>{
+ const events={},clicks=[];
+ let now=0;
+ const context=vm.createContext({
+  structuredClone,Date:{now:()=>now},document:{addEventListener:(name,fn)=>events[name]=fn},
+  SkazStorage:{snapshotKey:()=> 'active-hero'},
+ });
+ vm.runInContext(profileRulesSource,context);
+ vm.runInContext(source,context);
+ const api=vm.runInContext('SkazCharacterSheet',context);
+ const slot={dataset:{tracker:'true',resource:'slot1',delta:'-1'},isConnected:true,click(){clicks.push(this.dataset.delta)}};
+ const event={pointerType:'touch',pointerId:8,button:0,isPrimary:true,clientX:35,clientY:45,target:{closest:()=>slot},preventDefault(){}};
+ let moved=true;
+ api.bindTrackerGestures((target,point)=>{
+  assert.equal(target,slot);
+  assert.equal(point,event);
+  return moved;
+ });
+ const hold=()=>{events.pointerdown(event);now+=600;events.pointerup(event)};
+ hold();
+ assert.deepEqual(clicks,[]);
+ assert.equal(slot.dataset.delta,'-1');
+ moved=false;
+ hold();
+ assert.deepEqual(clicks,['1']);
+ assert.equal(slot.dataset.delta,'-1');
+});
+
 test('hold recovery emits once on release, suppresses ghost click and cancels scrolling or stale context',()=>{
  const events={};let now=0,key='hero-a',clicks=[];const context=vm.createContext({structuredClone,Date:{now:()=>now},document:{addEventListener:(name,handler)=>events[name]=handler},SkazStorage:{snapshotKey:()=>key}});vm.runInContext(profileRulesSource,context);vm.runInContext(source,context);const api=vm.runInContext('SkazCharacterSheet',context);api.bindTrackerGestures();
  const button={dataset:{tracker:'true',resource:'slot2',delta:'-1'},isConnected:true,click(){clicks.push(this.dataset.delta);}},event=(overrides={})=>({pointerId:1,button:0,isPrimary:true,clientX:20,clientY:20,target:{closest:()=>button},preventDefault(){},...overrides});

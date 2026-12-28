@@ -155,11 +155,14 @@ function validateCasting(value){
  }
  let gesture=null,suppressed=null,bound=false;
  function suppressTrackerClick(event){const b=event.target.closest('button');return Boolean(event.isTrusted&&event.detail!==0&&suppressed&&Date.now()<suppressed.until&&b&&(b===suppressed.button||b.dataset.tracker&&(b.dataset.resource||b.dataset.counterId)===suppressed.resource));}
- function bindTrackerGestures(){if(bound)return;bound=true;
+ function bindTrackerGestures(touchTargetChanged){if(bound)return;bound=true;
   document.addEventListener('pointerdown',event=>{gesture=null;suppressed=null;const button=event.target.closest('button[data-tracker]');if(!button||button.disabled||event.button!==0||event.isPrimary===false)return;gesture={button,id:event.pointerId,x:event.clientX,y:event.clientY,at:Date.now(),context:SkazStorage.snapshotKey()};});
   document.addEventListener('pointermove',event=>{if(gesture&&event.pointerId===gesture.id&&Math.hypot(event.clientX-gesture.x,event.clientY-gesture.y)>10)gesture=null;});
   document.addEventListener('pointercancel',()=>{gesture=null;});
-  document.addEventListener('pointerup',event=>{const g=gesture;gesture=null;if(!g||g.id!==event.pointerId||Date.now()-g.at<500||g.context!==SkazStorage.snapshotKey()||!g.button.isConnected||event.target.closest('button')!==g.button)return;event.preventDefault();suppressed={button:g.button,resource:g.button.dataset.resource||g.button.dataset.counterId,until:Date.now()+1000};const key=g.button.dataset.counterId?'counterDelta':'delta',before=g.button.dataset[key];g.button.dataset[key]='1';try{g.button.click();}finally{
+  document.addEventListener('pointerup',event=>{const g=gesture;gesture=null;if(!g||g.id!==event.pointerId||Date.now()-g.at<500||g.context!==SkazStorage.snapshotKey()||!g.button.isConnected||event.target.closest('button')!==g.button)return;
+   // Implicit pointer capture still reports the original button after a reflow.
+   if(event.pointerType==='touch'&&touchTargetChanged(g.button,event))return;
+   event.preventDefault();suppressed={button:g.button,resource:g.button.dataset.resource||g.button.dataset.counterId,until:Date.now()+1000};const key=g.button.dataset.counterId?'counterDelta':'delta',before=g.button.dataset[key];g.button.dataset[key]='1';try{g.button.click();}finally{
    // A synchronous resource update may have already set the next press to spend.
    if(g.button.dataset[key]==='1')g.button.dataset[key]=before;
   }});
