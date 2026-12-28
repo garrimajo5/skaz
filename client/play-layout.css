@@ -1174,6 +1174,20 @@ body[data-theme="polar"] .play-effects {
     inline-size: var(--play-card-art-size);
     block-size: var(--play-card-art-size);
   }
+  /* Use the space above the circle badge. Enlarging its text can shrink
+     this first row, so a fixed offset would overlap the badge. */
+  @supports (grid-template-rows: subgrid) {
+    .play-spell-row .play-art .skaz-art:not(.skaz-art-loaded) {
+      display: grid;
+      grid-template-rows: subgrid;
+      grid-template-columns: 100%;
+    }
+    .play-spell-row .play-art .skaz-art-fallback {
+      position: static;
+      grid-row: 1;
+      align-items: center;
+    }
+  }
   body[data-page="play"] .play-spell-action { min-height: var(--play-card-min-block-size); }
   body[data-page="play"] .play-spell-action > .play-spell-row {
     min-height: calc(var(--play-card-min-block-size) - 2px);
