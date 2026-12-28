@@ -41,6 +41,15 @@ async function delayedArt(browser,width,height,theme){
   });
   const fallback=first.locator('.skaz-art-fallback .ui-icon');
   await fallback.waitFor();
+  const spacing=await first.evaluate(row=>{
+   const tile=row.querySelector('.play-art').getBoundingClientRect();
+   const icon=row.querySelector('.skaz-art-fallback .ui-icon').getBoundingClientRect();
+   const level=row.querySelector('.play-spell-level').getBoundingClientRect();
+   return {above:icon.top-tile.top,below:level.top-icon.bottom,
+    centered:tile.width>=40 && CSS.supports('grid-template-rows','subgrid')};
+  });
+  assert.ok(spacing.above>=-0.5 && spacing.below>=-0.5,JSON.stringify(spacing));
+  if(spacing.centered)assert.ok(Math.abs(spacing.above-spacing.below)<=1,JSON.stringify(spacing));
   const before=await measure();
   release();
   const image=first.locator('.skaz-art-loaded img');
