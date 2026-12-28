@@ -57,7 +57,8 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
    await page.goto(origin+'/#'+destination);
    await ready.waitFor();
    await page.evaluate(()=>{location.hash='play'});
-   await el('#play-content').waitFor();
+   await el('[data-play-read=spell]').first().waitFor();
+   await el('.play-item').first().waitFor();
    await route('spells');
    await settings.waitFor();
   }else await page.goto(origin+'/#spells');
