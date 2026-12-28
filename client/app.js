@@ -2477,11 +2477,18 @@ function revealPlayDialogTrigger(target){
   target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
  }
 }
+function workspaceFocusMargin(target){
+ // Form launchers can have a wider keyboard outline than the usual 4px.
+ if(target.id==='book-add-spell'||target.matches?.('#campaign-people-toolbar [data-campaign-action="create"]')){
+  return Math.max(4,focusOutlineExtent(target));
+ }
+ return target.id==='play-summon-stat-block'?6:4;
+}
 function revealAboveWorkspaceDock(target,stickyBottom=0){
  if(!target)return;
  const bounds=target.getBoundingClientRect();
  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
- const focusMargin=4;
+ const focusMargin=workspaceFocusMargin(target);
  const shift=Math.ceil(bounds.bottom-bottom+focusMargin);
  if(shift>0&&bounds.height+2*focusMargin<=bottom-Math.max(top,stickyBottom))window.scrollBy({top:shift,behavior:'instant'});
 }
@@ -2550,7 +2557,7 @@ function readingFocusGroup(target){
 function revealReadingFocus(target){
  if(target!==document.activeElement)return;
  const {top,bottom}=workspaceVerticalBounds(window.visualViewport,target);
- const margin=target.id==='play-summon-stat-block'?6:4;
+ const margin=workspaceFocusMargin(target);
  // Keep the summon selector above HP when both fit below the fixed crest.
  if(target.id==='workspace-health'){
   const screen=target.closest('.play-screen[data-play-summon-id]');
@@ -3591,6 +3598,11 @@ function dialogControlRegion(content,field){
 function isEntryControl(field){
  return field?.matches?.(':is(.hp-entry,#wallet-operations,.wallet-editor,.profile-editor) :is(input,button)');
 }
+function focusOutlineExtent(target){
+ if(!target)return 0;
+ const style=getComputedStyle(target);
+ return Math.max(0,(parseFloat(style.outlineWidth)||0)+(parseFloat(style.outlineOffset)||0));
+}
 function dialogControlViewport(content,region,field){
  const bounds=region.getBoundingClientRect();
  const viewport=window.visualViewport, start=viewport?.offsetTop??0;
@@ -3746,8 +3758,7 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const focused=field.getBoundingClientRect();
  const questStep=questStepForDescription(field);
  const outlineTarget=classCard||(isNoteControl(field)||questStep||stageHeading||advancementField||agreementField||resizeFocus&&field.matches(':focus-visible')?field:null);
- const outline=outlineTarget?getComputedStyle(outlineTarget):null;
- const outlineClearance=outline?Math.max(0,(parseFloat(outline.outlineWidth)||0)+(parseFloat(outline.outlineOffset)||0)):0;
+ const outlineClearance=focusOutlineExtent(outlineTarget);
  // Keep the reason for retrying with the focused action when both fit.
  // A short keyboard viewport must still prioritise the action itself.
  if(resizeFocus&&(field.id==='campaign-editor-submit'||field.id==='campaign-reconcile')&&(window.visualViewport?.scale??1)===1){

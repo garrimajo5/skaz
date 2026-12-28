@@ -161,7 +161,8 @@ async function dialogs(browser,theme){
   const dialog=page.locator('dialog[open]');
   const close=dialog.getByRole('button',{name:'Закрыть',exact:true});
   const sizes=[[1512,982],[1180,820],[820,1180],[744,1133],[390,844],[320,568],[700,320],[390,270],[700,212],[320,212]];
-  for(const mode of ['touch','keyboard'])for(const section of ['magic','people']){
+  let checks=0;
+  for(const mode of ['touch','compact-touch','keyboard'])for(const section of ['magic','people']){
    const magic=section==='magic';
    await page.setViewportSize({width:1512,height:982});
    await settle(page);
@@ -172,7 +173,11 @@ async function dialogs(browser,theme){
    await field.waitFor();
    await page.keyboard.insertText('Тест');
    await page.keyboard.press('Shift+ArrowLeft');
-   for(const [width,height] of sizes){
+   // Collapse the sidebar directly with the form open, then close on the
+   // same narrow screen. The other paths also cover intermediate sizes.
+   const compact=mode==='compact-touch';
+   const screens=compact?[[320,568]]:sizes;
+   for(const [width,height] of screens){
     await page.setViewportSize({width,height});
     await settle(page);
     const label=[theme,section,mode,width,height].join(' ');
@@ -180,11 +185,12 @@ async function dialogs(browser,theme){
     assert.ok(await close.evaluate(reachable),label);
     assert.equal(await close.locator('svg use[href="#skaz-icon-close"]').count(),1,label);
     assert.deepEqual(await page.evaluate(inspectControls),[],label);
+    checks++;
    }
    await field.fill('');
-   await page.setViewportSize(mode==='touch'?{width:1512,height:982}:{width:390,height:844});
+   if(!compact)await page.setViewportSize(mode==='touch'?{width:1512,height:982}:{width:390,height:844});
    await settle(page);
-   if(mode==='touch')await close.locator('svg').tap();
+   if(mode!=='keyboard')await close.locator('svg').tap();
    else{
     assert.ok(await field.evaluate(el=>el===document.activeElement),section+' field focus');
     for(let i=0;i<20&&!await close.evaluate(el=>el===document.activeElement);i++){
@@ -227,7 +233,7 @@ async function dialogs(browser,theme){
    if(mode==='keyboard')await verifyShortReturn(page,trigger,field,close,section);
   }
   await checkFonts(page,blocked);
-  console.log(theme,'dialogs',sizes.length*4);
+  console.log(theme,'dialogs',checks);
  }finally{await page.close();}
 }
 
