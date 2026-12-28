@@ -307,8 +307,10 @@ const SkazUI = (()=>{
   const status=manual?form.elements.namedItem('status'):null;
   const active=document.activeElement;
   const selection=active===field;
-  const chosen=status&&active===status;
-  const submit=manual&&active?.form===form&&active.type==='submit';
+  // Form elements also include the external sort control. Never match by position.
+  const control=!selection && active?.form===form ? active : null;
+  const key=control?.id||control?.name;
+  const kind=form.elements.namedItem('kind')?.value;
   const filter=status?.value;
   const {value,selectionStart,selectionEnd,selectionDirection,scrollLeft}=field;
   return ()=>{
@@ -328,8 +330,12 @@ const SkazUI = (()=>{
     next.focus({preventScroll:true});
     next.setSelectionRange(selectionStart,selectionEnd,selectionDirection);
     next.scrollLeft=scrollLeft;
-   }else if(chosen)nextStatus?.focus({preventScroll:true});
-   else if(submit)replacement.querySelector('button[type=submit]')?.focus({preventScroll:true});
+   }else if(control && replacement.elements.namedItem('kind')?.value===kind){
+    const target=key ? replacement.elements.namedItem(key) :
+      control.type==='submit' ? replacement.querySelector('button[type=submit]:not([id])') : null;
+    if(target?.form===replacement && target.type===control.type && !target.disabled &&
+       !target.closest('[hidden]'))target.focus({preventScroll:true});
+   }
   };
  }
  return {captureSearchForm,sheetSaveNotice,entryRow,spellSchools,spellCircleLabel,spellControlName,spellIdentityMarkup,spellRange,ordinaryArmorFacts,ordinaryEquipmentFacts,patchButton,sectionLoadFailure,focusPager,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateSessionMenuViewport,updateDialogViewport,dialogReturn,revealInlineControl};

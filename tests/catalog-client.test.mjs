@@ -75,6 +75,21 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
       handlers.input({target:{name:'q',value:'draft',form}});
       return fire;
     },
+    replaceFilter(reason){
+      const doc=context.document;
+      const field={value:'draft'};
+      const form={elements:{namedItem:key=>({q:field,kind:{value:'spell'}}[key])}};
+      doc.getElementById=id=>id==='catalog-search'?form:null;
+      doc.activeElement={name:'level',type:'select-one',form};
+      const restore=vm.runInContext('SkazCatalog.captureSearchFocus()',context);
+      const replacement={elements:{namedItem:key=>({q:field,kind:{value:reason==='category'?'item':'spell'},level:target}[key])}};
+      const target={type:reason==='type'?'text':'select-one',form:reason==='foreign'?form:replacement,
+        disabled:reason==='disabled',closest:()=>reason==='hidden',focus(){this.focused=true;}};
+      doc.activeElement=doc.body;
+      doc.getElementById=id=>id==='catalog-search'?replacement:null;
+      restore();
+      return Boolean(target.focused);
+    },
     captureQuery(field){
       const doc=context.document;
       doc.activeElement=field;
@@ -2055,5 +2070,11 @@ test('a queued catalog search checks ownership even before the next render',()=>
   h.setOwner(key);
   fire();
   assert.equal(count,key==='hero:1'?1:0);
+ }
+});
+
+test('filter focus stays in the same category and on an available control of the new form',()=>{
+ for(const reason of ['same','category','type','foreign','disabled','hidden']){
+  assert.equal(harness().replaceFilter(reason),reason==='same',reason);
  }
 });

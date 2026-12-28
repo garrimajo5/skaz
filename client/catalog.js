@@ -45,7 +45,7 @@ const SkazCatalog = (() => {
   let cardLayout='cards';
   const disclosures={filter:false,about:false};
   let filterDisclosureVersion=0;
-  const layoutControl=()=>`<div class="catalog-layout" role="group" aria-label="Вид справочника"><button data-catalog-layout="cards" aria-pressed="${cardLayout==='cards'}">Карточки</button><button data-catalog-layout="list" aria-pressed="${cardLayout==='list'}">Список</button></div>`;
+  const layoutControl=()=>`<div class="catalog-layout" role="group" aria-label="Вид справочника"><button type="button" form="catalog-search" id="catalog-layout-cards" data-catalog-layout="cards" aria-pressed="${cardLayout==='cards'}">Карточки</button><button type="button" form="catalog-search" id="catalog-layout-list" data-catalog-layout="list" aria-pressed="${cardLayout==='list'}">Список</button></div>`;
   let ownerKey='',homeMode=false,homeGroups=[],homeDirty=false;
   let cardBook=null,cardBookState='idle',bookRequest=null;
   function readCardBook(){
@@ -343,7 +343,7 @@ const SkazCatalog = (() => {
       <div id="catalog-about-panel" class="catalog-about" data-catalog-panel="about" ${disclosures.about?'':'hidden'}><div class="notice"><b>Каталог пополняется</b><p>${coverage ? `В базе: ${coverage.total}. Справочных ссылок: ${coverage.referenceOnly}, личных записей: ${coverage.personal}, CC BY 4.0: ${coverage.openlyLicensed || 0}.` : 'Полнота базы пока не подтверждена.'} Предметы и артефакты можно добавить в инвентарь из карточки.${scopeText()}</p></div>
       <div id="catalog-creature-coverage">${creatureCoverage()}</div>
       <div class="catalog-tools" aria-label="Наполнение каталога"><button type="button" id="catalog-bundled">Проверенная подборка 2014</button><button type="button" id="catalog-help">Личный импорт</button><button type="button" id="catalog-inventory">Охват заклинаний SRD</button></div>
-      </div></form><div class="catalog-kinds" aria-label="Категория">${Object.entries(names).map(([key,label])=>`<button data-catalog-kind="${key}" aria-pressed="${draft.kind===key}">${label}</button>`).join('')}</div>
+      </div></form><div class="catalog-kinds" aria-label="Категория">${Object.entries(names).map(([key,label])=>`<button type="button" form="catalog-search" id="catalog-kind-${key}" data-catalog-kind="${key}" aria-pressed="${draft.kind===key}">${label}</button>`).join('')}</div>
       <div class="catalog-display-controls">${layoutControl()}${sortControl(draft.kind,draft.sort)}</div>
       <span id="catalog-search-status" class="visually-hidden" role="status">${holdingResults?retainedSearchLabel:''}</span>
       <div id="catalog-results" role="region" aria-label="Результаты справочника" tabindex="-1" aria-live="polite" aria-busy="${status === 'loading'}">${results()}</div>
