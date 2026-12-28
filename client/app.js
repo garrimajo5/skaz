@@ -3417,6 +3417,19 @@ document.addEventListener('click',e=>{
  }else if(destination==='campaign'&&b.dataset.campaignEntry!==undefined)section='overview';
  if(destination){
   const nav=b.closest('nav');
+  // The catalog footer names the book, below the spell slots. Keep main navigation at the top.
+  if(page==='library'&&destination==='spells'&&b.closest('.catalog-footer')){
+   if(go(destination)===destination){
+    const scope=$('#personal-spell-scopes [aria-pressed="true"]');
+    if(scope){
+     scope.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
+     scope.focus({preventScroll:true});
+     revealReadingFocus(scope);
+     rememberPlayControlVisibility();
+    }else focusPrivateRouteHeading();
+   }
+   return;
+  }
   const returning=nav&&page==='spells'&&destination==='hero'&&magicDraftReturn?.route===routeVersion?magicDraftReturn:null;
   const leaving=nav&&page==='hero'&&destination==='spells'?rememberMagicDraft():null;
   // After a manual pan the active button may still have focus, so no focusin fires.
