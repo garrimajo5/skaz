@@ -1102,7 +1102,12 @@ async function verify(page,size){
   const box=await dock.evaluate(el=>({width:el.clientWidth,content:el.scrollWidth}));
   if(!size){
    assert.ok(box.content<=box.width,JSON.stringify({width,box}));
-   assert.ok((await buttons.evaluateAll(measure)).every(row=>row.visible&&row.rect[0]>=44&&row.rect[1]>=44));
+   const rows=await buttons.evaluateAll(measure);
+   assert.ok(rows.every(row=>row.visible&&row.rect[0]>=44&&row.rect[1]>=44));
+   if(width<480){
+    const gaps=rows.slice(1).map((row,i)=>row.labelLeft-rows[i].labelRight);
+    assert.ok(Math.min(...gaps)>=5,JSON.stringify({width,box,gaps}));
+   }
   }
   const quick=dock.locator('[data-page=play]');
   assert.equal((await quick.innerText()).trim(),width<480||size===24?'Игра':'Быстрый доступ');

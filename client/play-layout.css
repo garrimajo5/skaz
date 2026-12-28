@@ -2689,6 +2689,15 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   .bottomnav button > span:not([data-ui-icon]) { grid-row: 2; grid-column: 1; line-height: 1.2; white-space: nowrap; }
 }
 
+/* Share spare space between captions, not equal-width slots. Short labels
+   keep a full touch target while longer neighbours get room to breathe. */
+@media (max-width: 479px) {
+  .bottomnav button {
+    flex-basis: max-content;
+    min-inline-size: 44px;
+  }
+}
+
 /* Keep eight touch targets without reducing labels or ignoring safe areas. */
 @media (max-width: 389px) {
   .bottomnav { --dock-inset: 0px; }
