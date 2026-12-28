@@ -75,6 +75,44 @@ async function measure(page,battle){
  return result.counters;
 }
 
+async function checkShortTurn(browser,theme,large){
+ const page=await browser.newPage({viewport:{width:320,height:568},hasTouch:true});
+ try{
+  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+  await page.goto(origin+'/#play');
+  await page.locator('#sync-status[data-status=ready]').waitFor();
+  await page.locator('#play-battle-toggle').tap();
+  await page.locator('#play-next-round').waitFor();
+  const group=page.locator('.play-turn-counts');
+  for(const [width,height] of [[568,320],[568,250],[480,300],[360,300],[320,568]]){
+   await page.setViewportSize({width,height});
+   await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+   await group.evaluate(el=>el.scrollIntoView({block:'start'}));
+   const boxes=await group.evaluate(async el=>{
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const dock=document.querySelector('.bottomnav').getBoundingClientRect();
+    return [...el.querySelectorAll('button')].map(button=>{
+     const r=button.getBoundingClientRect();
+     const text=document.createRange();
+     text.selectNodeContents(button.querySelector('.play-turn-caption'));
+     const label=text.getBoundingClientRect();
+     return {top:r.top,kind:button.dataset.playTurnCounter,
+      visible:r.top>=0&&r.bottom<=dock.top&&r.left>=0&&r.right<=document.documentElement.clientWidth&&
+       r.width>=44&&r.height>=44&&label.left>=r.left&&label.right<=r.right&&label.bottom<=r.bottom&&
+       button.contains(document.elementFromPoint(label.x+label.width/2,label.y+label.height/2))};
+    });
+   });
+   const info=JSON.stringify({theme,large,width,height,boxes});
+   assert.equal(boxes.length,4,info);
+   assert.ok(boxes.every(box=>box.visible),info);
+   if(width===568)assert.equal(new Set(boxes.map(box=>box.top)).size,1,info);
+  }
+  await page.locator('#play-battle-end').tap();
+  await page.locator('#play-battle-toggle').waitFor();
+ }finally{await page.close()}
+}
+
+
 async function checkTabPath(page,expectedCount){
  const start=page.locator('#play-battle-toggle');
  await start.focus();
@@ -297,6 +335,7 @@ try{
    ignoreDefaultArgs:['--hide-scrollbars'],
    args:large?['--blink-settings=minimumFontSize=24']:[]});
   try{
+   for(const theme of ['polar','coal','atlas'])await checkShortTurn(browser,theme,large);
    await checkRoundTouch(browser,820,1180,'dark',large);
    await checkRoundTouch(browser,320,568,'light',large);
    for(const profile of [[390,844,'polar'],[744,1133,'polar'],[768,1024,'atlas'],[810,1080,'coal'],[820,1180,'coal'],[1180,820,'atlas'],[320,568,'coal'],[1512,982,'polar'],[568,320,'atlas']]){
