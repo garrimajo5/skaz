@@ -287,9 +287,28 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
       const title=await opener.getAttribute('aria-label');
       const early=mode.endsWith('-early');
       const reader=mode.includes('-reader'),removed=mode.endsWith('-removed'),moved=mode.endsWith('-moved');
-      await opener.focus();
+      const turn=mode.includes('-turn-'),background=mode.endsWith('-background');
+      const dismiss=()=>mode.includes('-cross-')?el('#dialog .dialog-close').tap():page.keyboard.press('Escape');
+      if(turn){
+       await opener.evaluate(n=>n.scrollIntoView({block:'center'}));
+       await frame(page);
+      }else await opener.focus();
+      const anchored=mode.endsWith('-anchored');
+      let previousTop;
+      if(anchored){
+       await opener.locator('strong').first().evaluate(n=>n.scrollIntoView({block:'center'}));
+       await frame(page);
+       previousTop=await opener.evaluate(n=>n.querySelector('strong').getBoundingClientRect().top);
+      }
+      if(background){
+       await frame(page);
+       await page.evaluate(()=>window.scrollTo(0,1800));
+       await frame(page);
+       assert.ok(await opener.evaluate(n=>n===document.activeElement&&n.querySelector('strong').getBoundingClientRect().bottom<0));
+      }
       if(reader){
-       await opener.press('Enter');
+       if(turn)await opener.tap();
+       else await opener.press('Enter');
        await el('#dialog[open] #catalog-detail-title').waitFor();
       }
       const gate=Promise.withResolvers();
@@ -304,8 +323,12 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
       hold.resolve();
       try{
        await pending;
+       if(turn){
+        await page.setViewportSize({width:height,height:width});
+        await frame(page);
+       }
        if(early){
-        await page.keyboard.press('Escape');
+        await dismiss();
         await frame(page);
        }
        if(moved)await el('#catalog-search input[name=q]').focus();
@@ -316,7 +339,7 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
       await opener.waitFor();
       if(reader&&!early){
        assert.ok(await el('#dialog[open]').isVisible());
-       await page.keyboard.press('Escape');
+       await dismiss();
       }
       await frame(page);
       if(removed)assert.equal(await page.evaluate(()=>document.activeElement.dataset.catalogEntry),undefined);
@@ -324,6 +347,19 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
       else{
        assert.equal(await cards.nth(1).getAttribute('aria-label'),title);
        assert.ok(await cards.nth(1).evaluate(n=>n===document.activeElement),mode);
+       if(turn){
+        await frame(page);
+        const visible=await cards.nth(1).evaluate(n=>{
+         const r=n.querySelector('strong').getBoundingClientRect();
+         return r.top>=0&&r.bottom<=innerHeight&&n.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+        });
+        assert.ok(visible,mode+' title');
+       }
+       if(background)assert.equal(await page.evaluate(()=>window.scrollY),1800,mode);
+       if(anchored){
+        const top=await cards.nth(1).evaluate(n=>n.querySelector('strong').getBoundingClientRect().top);
+        assert.ok(Math.abs(top-previousTop)<=1,mode+' '+previousTop+' → '+top);
+       }
       }
       assert.equal(writes.length,2);
       assert.equal((await read()).revision,before.revision+1);
@@ -470,6 +506,15 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:flags.length?['--blink-settings=minimumFontSize=24']:[]});
 try{
  for(const profile of [
+  [844,390,'polar','inventory-lost-entry-return-turn-reader'],
+  [568,320,'atlas','play-lost-entry-turn-reader-early'],
+  [844,390,'coal','play-503-entry-turn-cross-reader'],
+  [1133,744,'coal','inventory-lost-entry-turn-cross-reader-early'],
+  [744,1133,'atlas','play-lost-entry-turn-list-reader'],
+  [820,1180,'polar','inventory-503-entry-turn-reader'],
+  [390,844,'atlas','inventory-503-entry-background'],
+  [390,844,'polar','inventory-503-entry-anchored'],
+  [744,1133,'coal','play-lost-entry-anchored'],
   [744,1133,'atlas','inventory-lost-entry-return-reader'],[1180,820,'polar','play-503-entry-return-card'],
   [744,1133,'atlas','play-lost-reload-entry-reader'],[390,844,'polar','inventory-lost-entry-card'],
   [1133,744,'coal','inventory-503-entry-list-reader'],[1180,820,'polar','inventory-503-entry-card'],

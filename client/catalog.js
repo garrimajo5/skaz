@@ -1439,7 +1439,7 @@ const SkazCatalog = (() => {
   function rememberResults(region){
     if(region)displayedCatalog.set(region,{owner:resultOwner,entries:result?.entries});
   }
-  function captureEntryFocus(button){
+  function captureEntryFocus(button,{fromDialog=false}={}){
     const index=button?.dataset?.catalogEntry;
     if(index===undefined)return null;
     const displayed=displayedCatalog.get(document.getElementById('catalog-results'));
@@ -1447,7 +1447,11 @@ const SkazCatalog = (() => {
     const entry=displayed.entries?.[Number(index)];
     if(!entry?.id)return null;
     const account=owner(), id=entry.id, category=entry.kind;
-    const reveal=typeof workspaceControlVisible==='function'&&workspaceControlVisible(button.querySelector('strong')||button,{fully:true});
+    // Closing a reader returns to the title even if only the illustration was tapped.
+    // A background refresh must respect the reader's own scroll position.
+    const title=button.querySelector?.('strong')||button;
+    const top=!fromDialog&&typeof visibleSectionTop==='function'&&workspaceControlVisible(title,{fully:true})
+      ? visibleSectionTop(title) : null;
     return function resume(){
       const region=document.getElementById('catalog-results');
       const dialog=document.getElementById('dialog');
@@ -1463,7 +1467,8 @@ const SkazCatalog = (() => {
       const target=region.querySelector('[data-catalog-entry="'+next+'"]');
       if(!target||target.disabled||target.getAttribute('aria-disabled')==='true')return;
       target.focus({preventScroll:true});
-      if(reveal&&typeof revealCatalogTitle==='function')revealCatalogTitle(target);
+      if(top!==null)restoreSectionTop(catalogTitle(target),top);
+      if(fromDialog||top!==null)revealCatalogTitle(target);
     };
   }
   function captureSearchFocus(){

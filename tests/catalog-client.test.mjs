@@ -75,6 +75,21 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
       handlers.input({target:{name:'q',value:'draft',form}});
       return fire;
     },
+    entryReturn({fromDialog=false,visible=false}={}){
+      const events=[];
+      const catalog=vm.runInContext('SkazCatalog',context);
+      context.visibleSectionTop=()=>94;
+      context.workspaceControlVisible=()=>visible;
+      context.restoreSectionTop=(_,y)=>events.push(y);
+      context.catalogTitle=node=>node;
+      context.revealCatalogTitle=()=>events.push('reveal');
+      const button={dataset:{catalogEntry:'0'},isConnected:false};
+      const next={getAttribute:()=>null,focus:options=>events.push(options.preventScroll?'focus':'scroll')};
+      region.querySelector=selector=>selector==='[data-catalog-entry="0"]'?next:null;
+      context.document.activeElement=context.document.body;
+      const resume=catalog.captureEntryFocus(button,{fromDialog});
+      return ()=>{resume();return events;};
+    },
     replaceFilter(reason){
       const doc=context.document;
       const field={value:'draft'};
@@ -2076,5 +2091,23 @@ test('a queued catalog search checks ownership even before the next render',()=>
 test('filter focus stays in the same category and on an available control of the new form',()=>{
  for(const reason of ['same','category','type','foreign','disabled','hidden']){
   assert.equal(harness().replaceFilter(reason),reason==='same',reason);
+ }
+});
+
+test('reader dismissal reveals its title while a background update anchors only a visible title',async()=>{
+ for(const [options,expected] of [
+  [{fromDialog:true},['focus','reveal']],
+  [{visible:true},['focus',94,'reveal']],
+  [{},['focus']]
+ ]){
+  const h=harness('http:',true);
+  h.submit('fixture',{kind:'mechanic'});
+  respond(h.requests[0],{entries:[{...entry,id:'fixture'}],total:1});respond(h.requests[1],coverage);
+  await settle();
+  const resume=h.entryReturn(options);
+  assert.deepEqual(resume(),expected);
+  const stale=h.entryReturn(options);
+  h.setOwner('another-game:1');
+  assert.deepEqual(stale(),[]);
  }
 });
