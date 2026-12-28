@@ -227,6 +227,24 @@ try{
      }
     }
     await search.fill('зелье');await search.press('Enter');await frame(page);
+   }else{
+    // Do not scroll the active field into view here. The workspace must
+    // preserve selection and leave room for the keyboard after rotation.
+    const query=width===1180?'ледник':'зелье';
+    await search.fill(query);await search.press('Enter');await frame(page);
+    await search.press('Shift+ArrowLeft');
+    const beforeTurn=await selection();
+    assert.equal(beforeTurn[1]-beforeTurn[0],1);
+    for(const [w,h] of [[height,width],[width,height]]){
+     await page.setViewportSize({width:w,height:h});await frame(page);
+     await resizeVisibleArea(page,w>h?476:614,0);
+     await assertEditorFocus(search);
+     assert.deepEqual(await selection(),beforeTurn);
+     assert.equal(await search.inputValue(),query);
+    }
+    await resizeVisibleArea(page,null,null);
+    assert.ok(await search.evaluate(el=>!el.closest('#inventory-page').style.paddingBlockEnd));
+    await search.fill('зелье');await search.press('Enter');await frame(page);
    }
   }finally{
    release();await request;await page.unroute(endpoint,handler);

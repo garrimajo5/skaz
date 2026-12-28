@@ -4324,7 +4324,7 @@ function syncSessionMenuViewport(){
  SkazUI.updateSessionMenuViewport($('#session-menu'),window.visualViewport,window.innerHeight);
  if((window.visualViewport?.scale??1)===1)SkazStorage.revealMenuFocus();
 }
-const workspaceSearchFields='#personal-spell-search input[name=q], #campaign-query, #catalog-search input[name=q], #personal-quest-search input[name=q]';
+const workspaceSearchFields='#inventory-page #inventory-query, #personal-spell-search input[name=q], #campaign-query, #catalog-search input[name=q], #personal-quest-search input[name=q]';
 function syncSearchKeyboardSpace(){
  const viewport=window.visualViewport;
  // Campaign keeps the same section when navigating from People to Overview.
