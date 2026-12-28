@@ -125,9 +125,11 @@ async function verifyDockPress(page,session,size){
       button.addEventListener(type,()=>events.push([type,button.getBoundingClientRect().left]),{once:true,capture:true});
      }
      button.pressTrace=events;
-     return {x,y:box.top+box.height/2,left:box.left};
+     const visible=Math.min(start+rail.clientWidth,box.right)-Math.max(start,box.left);
+     return {x,y:box.top+box.height/2,left:box.left,visible,width:box.width};
     });
     const label=JSON.stringify({size,width,height,left,right,last});
+    assert.ok(tap.visible>=23&&tap.visible<tap.width-1,label+' expected a partially visible tab');
     await page.touchscreen.tap(tap.x,tap.y);
     await settle(page);
     const events=await target.evaluate(button=>button.pressTrace);
