@@ -18,16 +18,16 @@ const source=await readFile(new URL('../client/app.js',import.meta.url),'utf8');
 const advancementSource=await readFile(new URL('../client/class-advancement.js',import.meta.url),'utf8');
 function harness({hash='#hero',rememberedMode=null,protocol='http:',matchMedia}={}){
  let editable=true,revision=0;const elements=new Map(),handlers={},writes=[],pointerHandlers=new Map();
- const get=id=>{if(!elements.has(id))elements.set(id,{value:'',innerHTML:'',children:[],querySelector:()=>null,contains:()=>false,dataset:{},classList:{add(){},remove(){},toggle(){}},focus(){},scrollIntoView(){},append(node){elements.set('#'+node.id,node);},setAttribute(){},removeAttribute(){},addEventListener(type,listener){handlers[id+':'+type]=listener;},showModal(){this.open=true;},close(){this.open=false;}});return elements.get(id);};
+ const get=id=>{if(!elements.has(id))elements.set(id,{value:'',innerHTML:'',children:[],querySelector:()=>null,contains:()=>false,dataset:{},classList:{add(){},remove(){},toggle(){},contains:name=>id==='.'+name},focus(){},scrollIntoView(){},append(node){elements.set('#'+node.id,node);},setAttribute(){},removeAttribute(){},addEventListener(type,listener){handlers[id+':'+type]=listener;},showModal(){this.open=true;},close(){this.open=false;}});return elements.get(id);};
  const context=vm.createContext({structuredClone,URL,Blob,location:{protocol,hash},history:{replaceState(){}},localStorage:{getItem:()=>null},sessionStorage:{getItem:key=>key==='skaz-play-mode-v1'?rememberedMode:null,setItem(){}},setTimeout:()=>0,clearTimeout(){},queueMicrotask(){},
   document:{body:{dataset:{}},querySelector:get,querySelectorAll:()=>[],getElementById:id=>id==='blocked-form-message'?(elements.get('#'+id)||null):get('#'+id),createElement:()=>({setAttribute(){},scrollIntoView(){}}),addEventListener:(key,fn)=>{
-   if(key.startsWith('pointer'))pointerHandlers.set(key,[...(pointerHandlers.get(key)??[]),fn]);
+   if(key.startsWith('pointer')||key==='mousedown'||key==='mouseup')pointerHandlers.set(key,[...(pointerHandlers.get(key)??[]),fn]);
    else handlers[key]=fn;
   }},window:{addEventListener(){},scrollTo(){},matchMedia},requestAnimationFrame(){},
   SkazStorage:{classFeats:()=>[],hasBoundFeatCounters:()=>false,can:action=>action==='character'&&editable,historyAvailable:()=>true,stats:()=>({abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18},armorClass:14,initiative:2,speed:30}),preference:()=> 'polar',paint(){},boot(){},setTheme(){},sessionTitle:()=>'',sessionDate:()=>'',contextKey:()=> 'same',snapshotKey:()=> 'same:'+revision,editable:()=>editable,commit:async(state,label)=>{writes.push({state:structuredClone(state),label});revision++;return {state};}},SkazEvents:{pendingCount:()=>0,syncJournalBadge(){},view:()=>'<section>События на проверку</section>'},SkazQuests:{view:()=>'<section>Задания кампании</section>'}
  });vm.runInContext(profileRulesSource,context);vm.runInContext(conditionsSource,context);vm.runInContext(healthSource,context);vm.runInContext(personalNoteSource,context);vm.runInContext(biographySource,context);vm.runInContext(sheetSource,context);vm.runInContext(presentationSource,context);vm.runInContext(castingSource,context);vm.runInContext(playSource,context);vm.runInContext(spellbookSource,context);vm.runInContext(uiSource,context);vm.runInContext(privateExitSource,context);vm.runInContext(source,context);
  const pointerEvent=(type,event)=>(pointerHandlers.get(type)??[]).forEach(listener=>listener(event));
- return {get,writes,keyDown:event=>handlers.keydown(event),pointerEvent,pointerDown:(target,properties={})=>pointerEvent('pointerdown',{target,...properties}),focusInsideBottomNav:button=>handlers['.bottomnav:focusin']({currentTarget:get('.bottomnav'),target:{closest:()=>button}}),block:()=>editable=false,run:code=>vm.runInContext(code,context),state:()=>JSON.parse(vm.runInContext('JSON.stringify(state)',context)),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset,focus(){},classList:{contains:()=>false}})}})};
+ return {get,writes,keyDown:event=>handlers.keydown(event),pointerEvent,pointerDown:(target,properties={})=>pointerEvent('pointerdown',{target,...properties}),focusInsideNav:(button,nav='.bottomnav')=>handlers[nav+':focusin']({currentTarget:get(nav),target:{closest:()=>button}}),block:()=>editable=false,run:code=>vm.runInContext(code,context),state:()=>JSON.parse(vm.runInContext('JSON.stringify(state)',context)),click:(id,dataset={})=>handlers.click({target:{closest:()=>({id,dataset,focus(){},classList:{contains:()=>false}})}})};
 }
 
 
@@ -89,16 +89,31 @@ test('route changes close only the editor scoped to its original route',()=>{
 });
 
 
+test('a pressed navigation button stays still until release and focus can reveal it afterwards',()=>{
+ for(const selector of ['.sidebar nav','.bottomnav']){
+  const h=harness(),nav=h.get(selector);
+  Object.assign(nav,{clientTop:0,clientLeft:0,clientHeight:320,clientWidth:320,
+   scrollHeight:560,scrollWidth:560,scrollTop:0,scrollLeft:0,getBoundingClientRect:()=>({top:0,left:0})});
+  const item={getClientRects:()=>[{}],getBoundingClientRect:()=>({top:315,bottom:425,left:315,right:425})};
+  h.pointerEvent('mousedown',{button:0,target:{closest:()=>item}});
+  h.focusInsideNav(item,selector);
+  assert.deepEqual([nav.scrollTop,nav.scrollLeft],[0,0]);
+  h.pointerEvent('mouseup',{});
+  h.focusInsideNav(item,selector);
+  assert.deepEqual([nav.scrollTop,nav.scrollLeft],selector==='.bottomnav'?[0,105]:[105,0]);
+ }
+});
+
 test('focusing a bottom navigation button reveals it in both scroll directions',()=>{
  const h=harness();
  const nav=h.get('.bottomnav');
  Object.assign(nav,{clientWidth:320,clientLeft:0,scrollWidth:560,scrollLeft:0,getBoundingClientRect:()=>({left:0})});
  const item=(left,right)=>({getClientRects:()=>[{}],getBoundingClientRect:()=>({left,right})});
- h.focusInsideBottomNav(item(315,425));
+ h.focusInsideNav(item(315,425));
  assert.equal(nav.scrollLeft,105);
- h.focusInsideBottomNav(item(-40,70));
+ h.focusInsideNav(item(-40,70));
  assert.equal(nav.scrollLeft,65);
- h.focusInsideBottomNav(item(10,110));
+ h.focusInsideNav(item(10,110));
  assert.equal(nav.scrollLeft,65);
 });
 

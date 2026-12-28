@@ -8,7 +8,7 @@ import {resolve} from 'node:path';
 const mode=process.argv[3];
 const checks=new Map([
  ['--short-sidebar',verifyShortSidebar],['--short-sidebar-fallback',verifyShortSidebar],
- ['--tablet-route',verifyTabletRoute],['--dock-pan',verifyDockPan],['--dock-press',verifyDockPress],['--dock-focus',verifyDockFocus],['--note-route',verifyNoteRoute],
+ ['--tablet-route',verifyTabletRoute],['--dock-pan',verifyDockPan],['--dock-press',verifyDockPress],['--sidebar-press',verifySidebarPress],['--dock-focus',verifyDockFocus],['--note-route',verifyNoteRoute],
  ['--heading',verifyHeadingInsets],['--resources',verifyResourceInsets],
  ['--sheet',verifySheetInsets],['--health',verifyHealthInsets],
  ['--wallet',verifyWalletInsets],['--combat',verifyCombatInsets],
@@ -98,6 +98,39 @@ async function verifyDockFocus(page,session,size){
  console.log(size,'dock focus OK');
 }
 
+async function verifyPartialPress(page,target,last,vertical,label){
+ // Leave only a partial target. locator.tap() would scroll it into view first.
+ await target.evaluate((button,{last,vertical})=>{
+  const rail=button.closest('nav');
+  const overflow=vertical?rail.scrollHeight-rail.clientHeight:rail.scrollWidth-rail.clientWidth;
+  const delta=Math.min((vertical?button.offsetHeight:button.offsetWidth)-24,overflow);
+  rail[vertical?'scrollTop':'scrollLeft']=last?overflow-delta:delta;
+ },{last,vertical});
+ await settle(page);
+ const tap=await target.evaluate((button,vertical)=>{
+  const rail=button.closest('nav'),box=button.getBoundingClientRect();
+  const axis=vertical?'top':'left';
+  const start=rail.getBoundingClientRect()[axis]+(vertical?rail.clientTop:rail.clientLeft);
+  const end=start+(vertical?rail.clientHeight:rail.clientWidth);
+  const min=Math.max(start,box[axis]),max=Math.min(end,vertical?box.bottom:box.right);
+  const mid=(min+max)/2;
+  const events=[];
+  for(const type of ['mousedown','mouseup','click']){
+   button.addEventListener(type,()=>events.push([type,button.getBoundingClientRect()[axis]]),{once:true,capture:true});
+  }
+  button.pressTrace=events;
+  return {x:vertical?box.left+box.width/2:mid,y:vertical?mid:box.top+box.height/2,
+   position:box[axis],visible:max-min,length:vertical?box.height:box.width};
+ },vertical);
+ assert.ok(tap.visible>=23&&tap.visible<tap.length-1,label+' expected a partially visible tab');
+ await page.touchscreen.tap(tap.x,tap.y);
+ await settle(page);
+ const events=await target.evaluate(button=>button.pressTrace);
+ assert.deepEqual(events,['mousedown','mouseup','click'].map(type=>[type,tap.position]),label);
+ const [row]=await target.evaluateAll(measure);
+ assert.ok(row.selected&&row.visible&&row.inside,label);
+}
+
 async function verifyDockPress(page,session,size){
  const dock=page.locator('.bottomnav'),buttons=dock.locator('button:visible');
  let presses=0;
@@ -109,39 +142,34 @@ async function verifyDockPress(page,session,size){
    if(await dock.evaluate(el=>el.scrollWidth-el.clientWidth)<15)continue;
    for(const last of [true,false]){
     const target=last?buttons.last():buttons.first();
-    // Leave only a partial target. locator.tap() would scroll it into view first.
-    await target.evaluate((button,last)=>{
-     const rail=button.closest('.bottomnav');
-     const delta=Math.min(button.offsetWidth-24,rail.scrollWidth-rail.clientWidth);
-     rail.scrollLeft=last?rail.scrollWidth-rail.clientWidth-delta:delta;
-    },last);
-    await settle(page);
-    const tap=await target.evaluate(button=>{
-     const rail=button.closest('.bottomnav'),box=button.getBoundingClientRect();
-     const start=rail.getBoundingClientRect().left+rail.clientLeft;
-     const x=(Math.max(start,box.left)+Math.min(start+rail.clientWidth,box.right))/2;
-     const events=[];
-     for(const type of ['mousedown','mouseup','click']){
-      button.addEventListener(type,()=>events.push([type,button.getBoundingClientRect().left]),{once:true,capture:true});
-     }
-     button.pressTrace=events;
-     const visible=Math.min(start+rail.clientWidth,box.right)-Math.max(start,box.left);
-     return {x,y:box.top+box.height/2,left:box.left,visible,width:box.width};
-    });
-    const label=JSON.stringify({size,width,height,left,right,last});
-    assert.ok(tap.visible>=23&&tap.visible<tap.width-1,label+' expected a partially visible tab');
-    await page.touchscreen.tap(tap.x,tap.y);
-    await settle(page);
-    const events=await target.evaluate(button=>button.pressTrace);
-    assert.deepEqual(events,['mousedown','mouseup','click'].map(type=>[type,tap.left]),label);
-    const [row]=await target.evaluateAll(measure);
-    assert.ok(row.selected&&row.visible&&row.inside,label);
+    await verifyPartialPress(page,target,last,false,JSON.stringify({size,width,height,left,right,last}));
     presses++;
    }
   }
  }
  assert.ok(presses>=2);
  console.log(size,presses,'dock presses OK');
+}
+
+async function verifySidebarPress(page,session,size){
+ const sidebar=page.locator('.sidebar nav'),buttons=sidebar.locator('button:visible');
+ await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left:44,right:0,top:32,bottom:24}});
+ let presses=0;
+ for(const width of [1180,1320,1366,1512]){
+  await page.setViewportSize({width,height:600});
+  await settle(page);
+  if(await sidebar.evaluate(el=>el.scrollHeight-el.clientHeight)<3)continue;
+  for(const last of [true,false]){
+   const target=last?buttons.last():buttons.first();
+   // The second tap starts on an already selected, manually obscured tab.
+   for(const repeat of [false,true]){
+    await verifyPartialPress(page,target,last,true,JSON.stringify({size,width,last,repeat}));
+    presses++;
+   }
+  }
+ }
+ assert.ok(presses>=4,'Exercise vertical overflow');
+ console.log(size,presses,'sidebar presses OK');
 }
 
 async function verifyDockPan(page,session,size){
@@ -1220,7 +1248,8 @@ try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
  const revision=async()=>(await (await fetch(origin+'/api/workspace')).json()).revision;
  const before=await revision();
- for(const size of insets?[0,16,24]:[14,16,24,0]){
+ const fontSizes=verifyEdges===verifySidebarPress?[24,28]:insets?[0,16,24]:[14,16,24,0];
+ for(const size of fontSizes){
   const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
   const browser=await chromium.launch({...engine,ignoreDefaultArgs:['--hide-scrollbars'],args:size?['--blink-settings=minimumFontSize='+size]:[]});
   try{
