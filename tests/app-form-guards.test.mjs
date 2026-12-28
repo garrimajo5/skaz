@@ -2077,7 +2077,11 @@ test('campaign return adjusts a remounted draft after the toolbar reduces its he
   getComputedStyle=()=>({lineHeight:'20px',top:inset+'px'});
   Object.assign(field,{id:'hero-bio-input-goals',value:'Река',selectionStart:4,selectionEnd:4,
    scrollHeight:480,clientHeight:160,scrollTop:320,
-   setSelectionRange(){},style:{setProperty(key,value){field.clientHeight=parseInt(value)}},
+   setSelectionRange(){},style:{
+    getPropertyValue(){return field.clientHeight<160?field.clientHeight+'px':''},
+    removeProperty(){field.clientHeight=160},
+    setProperty(key,value){field.clientHeight=parseInt(value)},
+   },
    getBoundingClientRect:()=>({top:84+inset,bottom:184+inset})});
   const offsets=[];
   for(const [scroll,replace,header] of [[320,false,0],[0,false,0],[320,true,0],[320,false,78]]){
@@ -2091,9 +2095,13 @@ test('campaign return adjusts a remounted draft after the toolbar reduces its he
    restoreSheetReturn({scrollLeft:0,anchor:{id:'hero-block-goals'},width:9999,height:9999});
    offsets.push(field.scrollTop);
   }
+  // After returning to a taller viewport, keep the same end gap with the natural height.
+  workspaceVerticalBounds=()=>({top:0,bottom:800});
+  restoreSheetReturn({scrollLeft:0,anchor:{id:'hero-block-goals',top:100},width:9999,height:9999});
+  offsets.push(field.clientHeight,field.scrollTop);
   return JSON.stringify(offsets);
  })()`);
- assert.deepEqual(JSON.parse(result),[380,0,320,380]);
+ assert.deepEqual(JSON.parse(result),[380,0,320,380,160,320]);
 });
 
 test('a shortened section returns below the pinned toolbar when the saved offset no longer exists',()=>{
