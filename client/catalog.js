@@ -948,10 +948,12 @@ const SkazCatalog = (() => {
     const html=previousMessage?null:results();
     if(html!==null&&resultMarkup.get(region)!==html){
       const focused=document.activeElement;
+      const resumeEntry=captureEntryFocus(focused);
       const activeSpell=focused?.dataset?.catalogBookId;
       const wasVisible=activeSpell&&typeof workspaceControlVisible==='function'&&workspaceControlVisible(focused,{fully:true});
       region.innerHTML=html;
       resultMarkup.set(region,html);
+      if(resumeEntry)pendingEntryFocus.set(region,resumeEntry);
       if(activeSpell&&focused.isConnected===false){
         const actions=[...region.querySelectorAll('[data-catalog-book]')].filter(button=>button.dataset.catalogBookId===activeSpell);
         const replacement=actions.find(button=>button.dataset.catalogBook===focused.dataset.catalogBook)||actions[0]||region;
@@ -962,7 +964,11 @@ const SkazCatalog = (() => {
       if(typeof revealCatalogSearch==='function')revealCatalogSearch({results:true});
       if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
     }
+    if(html!==null)rememberResults(region);
     syncResultStatus(region,previousMessage);
+    const resume=pendingEntryFocus.get(region);
+    pendingEntryFocus.delete(region);
+    resume?.();
     refreshPublisher();
   }
   function refreshPublisher(){
@@ -1428,8 +1434,41 @@ const SkazCatalog = (() => {
       if(form&&account===owner()&&document.getElementById('catalog-search')===form)form.requestSubmit();
     },200);
   }
+  // A replay can remove the reader's opener before its replacement results arrive.
+  const pendingEntryFocus=new WeakMap(), displayedCatalog=new WeakMap();
+  function rememberResults(region){
+    if(region)displayedCatalog.set(region,{owner:resultOwner,entries:result?.entries});
+  }
+  function captureEntryFocus(button){
+    const index=button?.dataset?.catalogEntry;
+    if(index===undefined)return null;
+    const displayed=displayedCatalog.get(document.getElementById('catalog-results'));
+    if(!displayed||displayed.owner!==owner())return null;
+    const entry=displayed.entries?.[Number(index)];
+    if(!entry?.id)return null;
+    const account=owner(), id=entry.id, category=entry.kind;
+    const reveal=typeof workspaceControlVisible==='function'&&workspaceControlVisible(button.querySelector('strong')||button,{fully:true});
+    return function resume(){
+      const region=document.getElementById('catalog-results');
+      const dialog=document.getElementById('dialog');
+      if(!region||button.isConnected||account!==owner()||dialog?.open||queryPending())return;
+      if(document.activeElement!==document.body&&!dialog?.contains?.(document.activeElement))return;
+      if(status==='loading'){
+        pendingEntryFocus.set(region,resume);
+        return;
+      }
+      if(status!=='ready'||resultOwner!==account)return;
+      const next=result.entries.findIndex(item=>item.id===id&&item.kind===category);
+      if(next<0)return;
+      const target=region.querySelector('[data-catalog-entry="'+next+'"]');
+      if(!target||target.disabled||target.getAttribute('aria-disabled')==='true')return;
+      target.focus({preventScroll:true});
+      if(reveal&&typeof revealCatalogTitle==='function')revealCatalogTitle(target);
+    };
+  }
   function captureSearchFocus(){
-    return SkazUI.captureSearchForm('catalog-search',{onQuery:scheduleSearch});
+    return captureEntryFocus(document.activeElement) ||
+      SkazUI.captureSearchForm('catalog-search',{onQuery:scheduleSearch});
   }
   function rememberSearch(event){
     const field=event.target;
@@ -1605,5 +1644,5 @@ const SkazCatalog = (() => {
     referenceReturn={onBack,valid,label,returnOnEscape,focusReturn,spellFactsLevel};
     showDetails(entry);
   }
-  return { view, updateResources, captureSearchFocus, reload: load, reviewedFeatText,openReference,readSnapshot,offerSetup,openBestiary };
+  return { view, updateResources, rememberResults, captureEntryFocus, captureSearchFocus, reload: load, reviewedFeatText,openReference,readSnapshot,offerSetup,openBestiary };
 })();

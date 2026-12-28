@@ -1532,6 +1532,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   if(!retainedPreparation){
    if(quick.parentElement!==home) home.append(quick);
    main.innerHTML=({hero,spells:spellsPage,journal,quests,map:mapPage,library,inventory:inventoryPage}[page]||hero)();
+   if(page==='library')SkazCatalog.rememberResults?.(main.querySelector('#catalog-results'));
   }
  }
  if(page==='hero'){
@@ -2109,7 +2110,9 @@ function modal(html,{retainView=false,onCancel=null,focusReturn=null,revealFocus
   const active = document.activeElement;
   const action = focusReturn || active?.closest('#main .workspace-actions button[id], #play-checks') || active?.closest(catalogResultSelector);
   const trigger = action || active?.closest('#create-personal-quest-empty, [data-personal-edit]') || active?.closest(inventoryReadSelector) || active?.closest('#edit-stats, #workspace-health, #workspace-wallet, #quick-note, #play-note, [data-review-proposal], #advance-class, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
-  workspaceDialogTrigger = trigger ? {trigger, workspaceAction:Boolean(action), route:routeVersion, context:SkazStorage.contextKey()} : null;
+  const returnEntry=trigger?.dataset?.catalogEntry!==undefined && typeof SkazCatalog!=='undefined'
+    ? SkazCatalog.captureEntryFocus?.(trigger) : null;
+  workspaceDialogTrigger = trigger ? {trigger, returnEntry, workspaceAction:Boolean(action), route:routeVersion, context:SkazStorage.contextKey()} : null;
  }
  releaseDialogNotice();
  if(typeof html==='string')content.innerHTML=html;
@@ -2166,6 +2169,7 @@ function restoreWorkspaceDialogFocus() {
  // A save can replace and refocus the action before the dialog's close event.
  if(workspaceAction&&trigger.id&&focused?.id===trigger.id)return revealWorkspaceDialogTrigger(focused,true);
  if (focused !== document.body && !dialog.contains(focused)) return;
+ if(previous.returnEntry)return previous.returnEntry();
  let replacement=document.getElementById(trigger.id);
  if(!replacement&&workspaceAction&&trigger.dataset){
   const selector=SkazPlay.focusSelector(trigger);

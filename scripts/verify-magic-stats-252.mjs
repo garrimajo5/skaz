@@ -270,6 +270,67 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
      await frame(page);
      assert.equal(writes.length,2);
      assert.deepEqual(writes[1],writes[0]);
+     if(mode.includes('-entry-')){
+      await page.keyboard.press('Escape');
+      await route('library');
+      await el('[data-catalog-kind=spell]').press('Enter');
+      if(mode.includes('-list-'))await el('[data-catalog-layout=list]').press('Enter');
+      const cards=el('#catalog-results [data-catalog-entry]');
+      const opener=cards.first();
+      await opener.waitFor();
+      if(mode.includes('-return-')){
+       await route('play');
+       await el('body[data-page=play]').waitFor();
+       await route('library');
+       await opener.waitFor();
+      }
+      const title=await opener.getAttribute('aria-label');
+      const early=mode.endsWith('-early');
+      const reader=mode.includes('-reader'),removed=mode.endsWith('-removed'),moved=mode.endsWith('-moved');
+      await opener.focus();
+      if(reader){
+       await opener.press('Enter');
+       await el('#dialog[open] #catalog-detail-title').waitFor();
+      }
+      const gate=Promise.withResolvers();
+      const pending=page.waitForRequest(r=>new URL(r.url()).pathname==='/api/catalog'&&new URL(r.url()).searchParams.get('kind')==='spell');
+      await page.route(url=>url.pathname==='/api/catalog'&&url.searchParams.get('kind')==='spell',async route=>{
+       const response=await route.fetch(),json=await response.json();
+       const first=json.entries.shift();
+       if(!removed)json.entries.splice(1,0,first);
+       await gate.promise;
+       await route.fulfill({response,json});
+      });
+      hold.resolve();
+      try{
+       await pending;
+       if(early){
+        await page.keyboard.press('Escape');
+        await frame(page);
+       }
+       if(moved)await el('#catalog-search input[name=q]').focus();
+      }finally{gate.resolve()}
+      await ready.waitFor();
+      await el('#catalog-results[aria-busy=false]').waitFor();
+      await page.waitForFunction(label=>document.querySelector('[data-catalog-entry="0"]')?.getAttribute('aria-label')!==label,title);
+      await opener.waitFor();
+      if(reader&&!early){
+       assert.ok(await el('#dialog[open]').isVisible());
+       await page.keyboard.press('Escape');
+      }
+      await frame(page);
+      if(removed)assert.equal(await page.evaluate(()=>document.activeElement.dataset.catalogEntry),undefined);
+      else if(moved)assert.ok(await el('#catalog-search input[name=q]').evaluate(n=>n===document.activeElement));
+      else{
+       assert.equal(await cards.nth(1).getAttribute('aria-label'),title);
+       assert.ok(await cards.nth(1).evaluate(n=>n===document.activeElement),mode);
+      }
+      assert.equal(writes.length,2);
+      assert.equal((await read()).revision,before.revision+1);
+      assert.deepEqual(errors,[]);
+      console.log(theme,width,height,mode,'OK');
+      return;
+     }
      if(mode.includes('-filter-')){
       await page.keyboard.press('Escape');
       await route('library');
@@ -409,6 +470,11 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:flags.length?['--blink-settings=minimumFontSize=24']:[]});
 try{
  for(const profile of [
+  [744,1133,'atlas','inventory-lost-entry-return-reader'],[1180,820,'polar','play-503-entry-return-card'],
+  [744,1133,'atlas','play-lost-reload-entry-reader'],[390,844,'polar','inventory-lost-entry-card'],
+  [1133,744,'coal','inventory-503-entry-list-reader'],[1180,820,'polar','inventory-503-entry-card'],
+  [744,1133,'atlas','play-lost-entry-reader-removed'],[1180,820,'coal','inventory-lost-entry-moved'],
+  [1133,744,'coal','inventory-lost-entry-reader-early'],
   [744,1133,'atlas','inventory-lost-filter-kind'],[1133,744,'coal','play-lost-reload-filter-layout'],
   [390,844,'polar','inventory-lost-filter-level'],[744,1133,'atlas','play-lost-reload-filter-sort'],
   [1180,820,'coal','play-lost-filter-scope'],[1512,982,'polar','inventory-lost-filter-toggle'],
