@@ -264,6 +264,33 @@ async function checkResourceMarks(page, wide) {
   }
 }
 
+async function checkActionCaption(page, viewport) {
+  try {
+    for (const [width, height] of [[1319,982],[1320,899],[1320,900],[1320,982],[1440,960],[1512,982]]) {
+      await page.setViewportSize({width, height});
+      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+      const layout = await page.locator('.play-actions > .play-section-caption').evaluate(caption => {
+        const lines = node => {
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          return Array.from(range.getClientRects(), rect => ({top: rect.top, bottom: rect.bottom}));
+        };
+        return {caption: lines(caption), heading: lines(caption.parentElement.querySelector('h2'))};
+      });
+      const visible = width >= 1320 && height >= 900;
+      assert.equal(layout.caption.length > 0, visible);
+      if (!visible) continue;
+      const rows = [...layout.caption, layout.heading[0]];
+      for (let i = 1; i < rows.length; i++) {
+        assert.ok(rows[i].top >= rows[i - 1].bottom, JSON.stringify({width, height, rows}));
+      }
+    }
+  } finally {
+    await page.setViewportSize(viewport);
+  }
+}
+
 async function checkActionLayout(page, wide) {
   const guide = page.locator('.play-action-guide');
   assert.equal(await guide.isVisible(), wide);
@@ -413,6 +440,7 @@ try {
       await page.locator('.play-spell-action').first().waitFor();
       await checkResourceMarks(page, wide);
       await checkActionLayout(page, wide);
+      if (wide) await checkActionCaption(page, page.viewportSize());
       if (largeType) {
         if (wide) await filterAndRestore(page);
         if (profile.width === 1180) await collapseWithConcentration(page);
