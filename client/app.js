@@ -1746,10 +1746,10 @@ function followWorkspaceHash({focusDestination=null,type}={}){
  }
  const section=destination==='campaign'
   ?campaignSectionsByEntry.get(campaignHistoryKey(seenWorkspaceEntry))??(revisit?'overview':null):null;
- go(destination,section,{restoreHistory:restoreWorkspaceHistory,focusDestination});
+ const reached=go(destination,section,{restoreHistory:restoreWorkspaceHistory,focusDestination});
  // The browser restores scroll after popstate. A heading may end up offscreen,
  // but the active navigation button stays visible without moving the document.
- if(type==='popstate'&&!focusDestination&&destination===page&&!$('#dialog')?.open){
+ if(type==='popstate'&&!focusDestination&&reached===page&&!$('#dialog')?.open){
   const target=$$(workspaceNavButtons+'[aria-current="page"]').find(button=>button.getClientRects().length);
   target?.focus({preventScroll:true});
   // A restored People entry may start on a narrow sidebar. Its Campaign
@@ -1810,6 +1810,8 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDest
   }
  }
  if(p==='campaign'&&!campaignSection)document.getElementById('campaign-title')?.focus({preventScroll:true});
+ // A stale link can resolve to the hero sheet. A cancelled navigation returns nothing.
+ return p;
 }
 // The sheet is unmounted in Campaign. Keep an offset into the visible text,
 // never a second copy of the biography or a live Range into the old sheet.
