@@ -9,12 +9,12 @@ const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const endpoint=origin+'/api/character-sheet';
 const frame=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
-async function check(browser,width,height,theme,mode,rotate=false){
+async function check(browser,width,height,theme,mode,rotate=false,destination=null){
  const inPlay=mode.startsWith('play-');
  const reload=mode.endsWith('-reload');
  const outcome=inPlay?mode.split('-')[1]:mode;
  const reason='Ошибка записи <b>тест</b>'+(['400','422'].includes(outcome)?'Я'.repeat(96):'');
- const game=createQuickAccessFixture({wizardBook:true});
+ const game=createQuickAccessFixture({wizardBook:true,campaignPeople:destination==='campaign'});
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(6000);
  const el=sel=>page.locator(sel);
@@ -53,7 +53,15 @@ async function check(browser,width,height,theme,mode,rotate=false){
  try{
   await new Promise((ok,fail)=>game.server.once('error',fail).listen(4337,'127.0.0.1',ok));
   await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
-  await page.goto(origin+'/#spells');
+  if(destination&&rotate){
+   await page.goto(origin+'/#'+destination);
+   await ready.waitFor();
+   await page.evaluate(()=>{location.hash='play'});
+   await el('[data-play-read=spell]').first().waitFor();
+   await el('.play-item').first().waitFor();
+   await route('spells');
+   await settings.waitFor();
+  }else await page.goto(origin+'/#spells');
   await ready.waitFor();
   const read=async()=>await (await page.request.get(origin+'/api/workspace')).json();
   const before=await read();
@@ -86,8 +94,13 @@ async function check(browser,width,height,theme,mode,rotate=false){
     await page.keyboard.press('Escape');
     await el('#dialog').waitFor({state:'hidden'});
     await route('play');
-    await el('#play-selection-notice').waitFor();
-    assert.match(await el('#play-content').innerText(),/Сохраняем лист персонажа/);
+    if(destination&&rotate){
+     // A return to a warm play screen retains its lists during the write.
+     await el('[data-play-read=spell]').first().waitFor();
+    }else{
+     await el('#play-selection-notice').waitFor();
+     assert.match(await el('#play-content').innerText(),/Сохраняем лист персонажа/);
+    }
     assert.equal(await el('#play-retry,#play-selection-menu').count(),0);
    }
    if(mode==='leave'){
@@ -106,6 +119,38 @@ async function check(browser,width,height,theme,mode,rotate=false){
      }),JSON.stringify({theme,width,height}));
     }
     anchor=(await toggle.boundingBox()).y;
+   }
+   if(mode==='leave'&&destination){
+    const button=page.getByRole('button',{name:'Открыть проверки и навыки',exact:true});
+    if(rotate)await button.tap();
+    else await button.press('Enter');
+    await el('#dialog[open]').waitFor();
+    if(rotate)await page.goBack();
+    else await page.evaluate(name=>{location.hash=name},destination);
+    await el('#dialog').waitFor({state:'hidden'});
+    const focused=()=>page.evaluate(()=>({
+     page:document.body.dataset.page,
+     visible:(()=>{
+      const active=document.activeElement,r=active.getBoundingClientRect();
+      return active.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+     })(),
+     selected:document.activeElement.closest('nav [aria-current=page]')?.dataset.page,
+     open:document.querySelector('#dialog').open
+    }));
+    const expected={page:destination,visible:true,selected:destination,open:false};
+    await frame(page);
+    assert.deepEqual(await focused(),expected);
+    gate.resolve();
+    await ready.waitFor();
+    await frame(page);
+    assert.deepEqual(await focused(),expected);
+    const saved=await read();
+    assert.equal(writes.length,1);
+    assert.equal(saved.revision,before.revision+1);
+    assert.deepEqual(saved.characterSheet,{...before.characterSheet,spellcasting:{ability:'int',dcOverride:0,attackOverride:-2}});
+    assert.deepEqual(errors,[]);
+    console.log(theme,width,height,'skills →',destination,'OK');
+    return;
    }
   }finally{gate.resolve()}
   if(inPlay){
@@ -223,6 +268,12 @@ async function check(browser,width,height,theme,mode,rotate=false){
 }
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:flags.length?['--blink-settings=minimumFontSize=24']:[]});
 try{
+ for(const [w,h,theme,destination] of [
+  [320,568,'polar','inventory'],[744,1133,'atlas','hero'],[1180,820,'coal','spells'],
+  [320,568,'polar','library'],[390,844,'atlas','campaign'],[568,320,'coal','quests']
+ ]){
+  for(const rotate of [false,true])await check(browser,w,h,theme,'leave',rotate,destination);
+ }
  for(const profile of [[320,568,'polar','leave'],[744,1133,'atlas','leave'],[1133,744,'coal','leave'],[320,568,'polar','success'],[390,844,'coal','503'],[744,1133,'atlas','lost'],[1133,744,'coal','503'],[568,320,'atlas','lost'],[1512,982,'polar','success']])await check(browser,...profile);
  for(const profile of [[320,568,'polar','play-lost'],[744,1133,'atlas','play-503'],[1133,744,'coal','play-403'],[390,844,'polar','play-409'],[568,320,'atlas','play-lost-reload'],[1180,820,'coal','play-503-reload'],[320,568,'polar','play-400'],[820,1180,'coal','play-422-reload'],[744,1133,'atlas','play-429']])await check(browser,...profile);
  if(flags.length)for(const [w,h] of [[320,568],[568,320],[744,1133],[1133,744],[820,1180],[1180,820]]){

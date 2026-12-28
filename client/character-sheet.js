@@ -96,9 +96,10 @@ function validateCasting(value){
   </section>`;
  }
  function checks(){
+  const heading='<h2 data-close-on-route-change>Проверки и навыки</h2>';
   const stats=SkazStorage.stats(),sheet=SkazStorage.sheet(),saveOrigin=SkazStorage.classSaveBenefits?.();
   const {abilities,proficiency:bonus}=abilityFacts(stats,sheet,saveOrigin);
-  if(bonus===null)return modal('<h2>Проверки и навыки</h2><p>Для уровня вне таблицы 2014 бонус мастерства нужно определить вручную. Сохранённый уровень не изменён.</p>');
+  if(bonus===null)return modal(heading+'<p>Для уровня вне таблицы 2014 бонус мастерства нужно определить вручную. Сохранённый уровень не изменён.</p>');
   const skills={str:'Атлетика',dex:'Акробатика, Ловкость рук, Скрытность',con:'Навыков нет',int:'Анализ, История, Магия, Природа, Религия',wis:'Внимательность, Выживание, Медицина, Проницательность, Уход за животными',cha:'Выступление, Запугивание, Обман, Убеждение'};
   const saveNote=saveOrigin&&sheet&&saveOrigin.level===sheet.level?'<p>'+esc(saveOrigin.origin?.name||'Классовое владение')+': бонус мастерства учтён в спасбросках.'+(saveOrigin.deathSaveProficiency?' В спасбросках от смерти также добавь мастерство +'+bonus+'.':'')+'</p>':'';
   const candidate=SkazStorage.classCheckBenefits?.(),checkBenefit=candidate&&sheet&&candidate.level===sheet.level?candidate:null;
@@ -106,13 +107,13 @@ function validateCasting(value){
   const saveLine=fact=>'<p>Спасбросок '+signed(fact.save)+saveMark(fact.proficient)+'</p>';
   const trained=SkazStorage.classSkills?.();
   if(trained){
-   modal('<h2>Проверки и навыки</h2>'+saveNote+'<p>Мастерство +'+bonus+'. В навыках учтены подтверждённые владения, Компетентность'+(trained.jackOfAllTrades?' и половина мастерства от Мастера на все руки.':'.')+' Ситуативные поправки учитывай вручную.</p>'+Object.entries(abilities).map(([id,fact])=>{
+   modal(heading+saveNote+'<p>Мастерство +'+bonus+'. В навыках учтены подтверждённые владения, Компетентность'+(trained.jackOfAllTrades?' и половина мастерства от Мастера на все руки.':'.')+' Ситуативные поправки учитывай вручную.</p>'+Object.entries(abilities).map(([id,fact])=>{
     const check=fact.modifier+(trained.jackOfAllTrades?Math.floor(bonus/2):0);
     return '<section><h3>'+abilityNames[id]+' · проверка без владения '+signed(check)+'</h3>'+saveLine(fact)+trained.skills.filter(o=>o.ability===id).map(o=>'<p>'+esc(o.name)+' <strong>'+esc(signed(o.modifier))+'</strong> · '+({expertise:'Компетентность',proficient:'владение',untrained:trained.jackOfAllTrades?'Мастер на все руки':'без владения'}[o.rank])+(o.minimumD20===10?' · Надёжный талант: к20 не ниже10, итог от '+signed(10+o.modifier):'')+'</p>').join('')+'</section>';
    }).join('')+(trained.tools?'<section><h3>Воровские инструменты</h3><p>Бонус владения '+signed(trained.tools.proficiencyBonus)+'. Добавь модификатор характеристики, выбранной для этой проверки.'+(trained.tools.minimumD20===10?' Надёжный талант: результат к20 от1 до9 считается10.':'')+'</p></section>':''));
    return;
   }
-  modal('<h2>Проверки и навыки</h2>'+saveNote+checkNote+'<p>Мастерство +'+bonus+'. <span class="ui-inline-icon" data-ui-icon="saved"></span> Владение спасброском. Модификатор проверки не включает владение навыком, компетентность и ситуативные поправки: добавь их по своему листу.</p>'+Object.entries(abilities).map(([id,fact])=>{
+  modal(heading+saveNote+checkNote+'<p>Мастерство +'+bonus+'. <span class="ui-inline-icon" data-ui-icon="saved"></span> Владение спасброском. Модификатор проверки не включает владение навыком, компетентность и ситуативные поправки: добавь их по своему листу.</p>'+Object.entries(abilities).map(([id,fact])=>{
    const benefit=checkBenefit?.untrainedAbilities.includes(id)?'<p>Без владения · '+esc(checkBenefit.origin.name)+': <strong>'+signed(fact.modifier+checkBenefit.bonus)+'</strong></p>':'';
    return '<section><h3>'+abilityNames[id]+' · проверка '+signed(fact.modifier)+'</h3>'+benefit+saveLine(fact)+'<p>'+skills[id]+'</p></section>';
   }).join(''));
