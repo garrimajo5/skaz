@@ -369,7 +369,7 @@ function validateCasting(value){
     }catch(error){
      if(!reviewOpen()){
       // The play panel already announces this result and offers recovery.
-      const notice=SkazStorage.sheetSaveStatus?.()&&document.getElementById('play-selection-notice');
+      const notice=SkazStorage.sheetSaveStatus?.()&&(document.getElementById('play-selection-notice')||document.getElementById('inventory-sheet-notice'));
       if(!notice?.getClientRects?.().length)toast(error.message);
       return;
      }

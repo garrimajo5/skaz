@@ -10,9 +10,12 @@ const origin='http://127.0.0.1:4337';
 const endpoint=origin+'/api/character-sheet';
 const frame=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 async function check(browser,width,height,theme,mode,rotate=false,destination=null){
- const inPlay=mode.startsWith('play-');
+ const screen=mode.startsWith('inventory-')?'inventory':'play';
+ const browse=mode.startsWith(screen+'-');
+ const panel=screen==='inventory'?'#inventory-sheet-notice':'#play-selection-notice';
+ const menu='#'+screen+'-selection-menu';
  const reload=mode.endsWith('-reload');
- const outcome=inPlay?mode.split('-')[1]:mode;
+ const outcome=browse?mode.split('-')[1]:mode;
  const reason='Ошибка записи <b>тест</b>'+(['400','422'].includes(outcome)?'Я'.repeat(96):'');
  const game=createQuickAccessFixture({wizardBook:true,campaignPeople:destination==='campaign'});
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
@@ -90,18 +93,18 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
    await page.keyboard.press('Enter');
    await frame(page);
    assert.equal(writes.length,1);
-   if(mode==='leave'||inPlay){
+   if(mode==='leave'||browse){
     await page.keyboard.press('Escape');
     await el('#dialog').waitFor({state:'hidden'});
-    await route('play');
+    await route(screen);
     if(destination&&rotate){
      // A return to a warm play screen retains its lists during the write.
      await el('[data-play-read=spell]').first().waitFor();
     }else{
-     await el('#play-selection-notice').waitFor();
-     assert.match(await el('#play-content').innerText(),/Сохраняем лист персонажа/);
+     await el(panel).waitFor();
+     assert.match(await el(panel).innerText(),/Сохраняем лист персонажа/);
     }
-    assert.equal(await el('#play-retry,#play-selection-menu').count(),0);
+    assert.equal(await el('#play-retry,#inventory-selection-menu,#play-selection-menu').count(),0);
    }
    if(mode==='leave'){
     const toggle=el('.play-character-checks summary');
@@ -137,11 +140,15 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
      selected:document.activeElement.closest('nav [aria-current=page]')?.dataset.page,
      open:document.querySelector('#dialog').open
     }));
+    if(destination==='inventory'){
+     await el('#inventory-sheet-notice').getByText(/Сохраняем лист персонажа/).waitFor();
+    }
     const expected={page:destination,visible:true,selected:destination,open:false};
     await frame(page);
     assert.deepEqual(await focused(),expected);
     gate.resolve();
     await ready.waitFor();
+    if(destination==='inventory')await el('#inventory-results').waitFor();
     await frame(page);
     assert.deepEqual(await focused(),expected);
     const saved=await read();
@@ -153,8 +160,8 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
     return;
    }
   }finally{gate.resolve()}
-  if(inPlay){
-   const notice=el('#play-selection-notice');
+  if(browse){
+   const notice=el(panel);
    if(['400','422'].includes(outcome)){
     await notice.getByText(reason,{exact:true}).waitFor();
     await frame(page);
@@ -165,18 +172,18 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
     assert.ok(gaps.every(gap=>gap<=0),JSON.stringify({theme,width,height,gaps}));
     assert.equal(await notice.locator('b').count(),0);
     if(reload)await page.reload();
-    await el('#play-review-sheet').press('Enter');
+    await el('#'+screen+'-review-sheet').press('Enter');
     await el('#keep-draft').waitFor();
-    assert.equal(await el('#play-retry,#sync-retry,#play-selection-menu').count(),0);
+    assert.equal(await el('#play-retry,#sync-retry,#inventory-selection-menu,#play-selection-menu').count(),0);
     assert.equal((await read()).revision,before.revision);
     assert.equal(writes.length,1);
    }else if(outcome==='403'||outcome==='409'){
     await notice.getByText(outcome==='403'?/Нет доступа к изменению листа/:/Сверь изменения/).waitFor();
-    assert.equal(await el('#play-retry,#play-selection-menu,[data-play-cast],[data-play-spend],#toast.show').count(),0);
+    assert.equal(await el('#play-retry,#inventory-selection-menu,#play-selection-menu,[data-play-cast],[data-play-spend],#toast.show').count(),0);
     assert.equal(writes.length,1);
     assert.equal((await read()).revision,before.revision);
    }else{
-    const open=el('#play-selection-menu');
+    const open=el(menu);
     await open.waitFor();
     await frame(page);
     assert.equal(await el('#toast.show').count(),0);
@@ -202,8 +209,11 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
      assert.deepEqual(writes[1],writes[0]);
     }finally{hold.resolve()}
     await ready.waitFor();
-    await el('[data-play-read=spell]').first().waitFor();
-    await el('.play-item').first().waitFor();
+    if(screen==='inventory')await el('#inventory-results').waitFor();
+    else{
+     await el('[data-play-read=spell]').first().waitFor();
+     await el('.play-item').first().waitFor();
+    }
     assert.equal(await notice.count(),0);
     assert.equal(await el('#session-menu').evaluate(menu=>menu.open),false);
     const saved=await read();
@@ -268,6 +278,12 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
 }
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:flags.length?['--blink-settings=minimumFontSize=24']:[]});
 try{
+ for(const profile of [
+  [320,568,'polar','inventory-lost'],[744,1133,'atlas','inventory-503-reload'],
+  [1133,744,'coal','inventory-403'],[390,844,'polar','inventory-409'],
+  [568,320,'atlas','inventory-422-reload'],[820,1180,'coal','inventory-400'],
+  [1180,820,'polar','inventory-429']
+ ])await check(browser,...profile);
  for(const [w,h,theme,destination] of [
   [320,568,'polar','inventory'],[744,1133,'atlas','hero'],[1180,820,'coal','spells'],
   [320,568,'polar','library'],[390,844,'atlas','campaign'],[568,320,'coal','quests']

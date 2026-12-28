@@ -286,5 +286,19 @@ const SkazUI = (()=>{
   if(target.left<left)container.scrollLeft+=Math.floor(target.left-left);
   else if(target.right>right)container.scrollLeft+=Math.ceil(target.right-right);
  }
- return {entryRow,spellSchools,spellCircleLabel,spellControlName,spellIdentityMarkup,spellRange,ordinaryArmorFacts,ordinaryEquipmentFacts,patchButton,sectionLoadFailure,focusPager,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateSessionMenuViewport,updateDialogViewport,dialogReturn,revealInlineControl};
+ function sheetSaveNotice(state,reason,screen){
+  const inventory=screen==='inventory';
+  if(state==='saving'){
+   const next=inventory?'Предметы появятся после сохранения.':'Заклинания и расходники появятся после сохранения.';
+   return '<p>Сохраняем лист персонажа…</p><p>'+next+'</p>';
+  }
+  if(state==='rejected')return '<h2>Сервер отклонил изменения листа</h2>'+(reason?'<p>'+escape(reason)+'</p>':'')+
+   '<p>Перед загрузкой актуального листа можно скачать черновик.</p><button id="'+screen+'-review-sheet" aria-haspopup="dialog">Сверить изменения</button>';
+  if(state==='denied')return '<h2>Нет доступа к изменению листа</h2><p>Проверь доступ к игре в меню СКАЗ.</p>';
+  if(state==='conflict')return '<h2>Игра изменилась</h2><p>Сверь изменения в меню СКАЗ.</p>';
+  if(state==='pending')return '<h2>Сохранение листа не подтверждено</h2><p>Повтори сохранение в меню СКАЗ.</p>'+
+   '<button id="'+screen+'-selection-menu" aria-controls="session-menu">Открыть меню СКАЗ</button>';
+  return '';
+ }
+ return {sheetSaveNotice,entryRow,spellSchools,spellCircleLabel,spellControlName,spellIdentityMarkup,spellRange,ordinaryArmorFacts,ordinaryEquipmentFacts,patchButton,sectionLoadFailure,focusPager,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateSessionMenuViewport,updateDialogViewport,dialogReturn,revealInlineControl};
 })();

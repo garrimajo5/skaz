@@ -842,20 +842,13 @@ const SkazPlay = (()=>{
  }
  function pendingWriteNotice(){
   const sheet=SkazStorage.sheetSaveStatus?.();
-  const state=sheet||SkazStorage.selectionStatus?.();
-  if(sheet==='saving')return '<p>Сохраняем лист персонажа…</p><p>Заклинания и расходники появятся после сохранения.</p>';
-  if(sheet==='rejected'){
-   const reason=SkazStorage.sheetRefusalMessage?.();
-   return '<h2>Сервер отклонил изменения листа</h2>'+(reason?'<p>'+escape(reason)+'</p>':'')+
-    '<p>Перед загрузкой актуального листа можно скачать черновик.</p><button id="play-review-sheet" aria-haspopup="dialog">Сверить изменения</button>';
-  }
-  if(sheet==='denied')return '<h2>Нет доступа к изменению листа</h2><p>Проверь доступ к игре в меню СКАЗ.</p>';
+  if(sheet)return SkazUI.sheetSaveNotice(sheet,SkazStorage.sheetRefusalMessage?.(),'play');
+  const state=SkazStorage.selectionStatus?.();
   if(state==='denied')return '<h2>Нет доступа к выбранному персонажу</h2><p>Проверь доступ к игре в меню СКАЗ.</p>';
   if(state==='conflict')return '<h2>Игра изменилась</h2><p>Сверь изменения в меню СКАЗ.</p>';
   if(state==='saving')return '<p>Переключаем игру…</p>';
   if(state==='pending'){
-   const message=sheet?'<h2>Сохранение листа не подтверждено</h2><p>Повтори сохранение в меню СКАЗ.</p>':
-    '<h2>Выбор персонажа не подтверждён</h2><p>Чтобы увидеть заклинания и расходники, повтори выбор в меню СКАЗ.</p>';
+   const message='<h2>Выбор персонажа не подтверждён</h2><p>Чтобы увидеть заклинания и расходники, повтори выбор в меню СКАЗ.</p>';
    return message+'<button id="play-selection-menu" aria-controls="session-menu">Открыть меню СКАЗ</button>';
   }
   return '';

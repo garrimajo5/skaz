@@ -2216,3 +2216,18 @@ test('a wounded bestiary summon starts at the source remainder and preserves the
  assert.equal(h.api.summonActive(),true);
  assert.match(h.api.view(),/id="play-summon-stat-block"/);
 });
+
+test('sheet notifications distinguish waiting, retry and refusal on both screens',()=>{
+ const ui=vm.runInNewContext(uiSource+'\nSkazUI');
+ for(const screen of ['inventory','play']){
+  const render=state=>ui.sheetSaveNotice(state,'Ошибка <b>тест</b>',screen);
+  assert.match(render('saving'),screen==='inventory'?/Предметы появятся/:/Заклинания и расходники/);
+  assert.match(render('pending'),new RegExp(screen+'-selection-menu'));
+  assert.match(render('rejected'),new RegExp(screen+'-review-sheet'));
+  assert.match(render('rejected'),/Ошибка &lt;b&gt;тест&lt;\/b&gt;/);
+  for(const state of ['saving','conflict','denied','rejected']){
+   assert.doesNotMatch(render(state),/selection-menu|Повтори сохранение|<b>/);
+  }
+  assert.equal(render(null),'');
+ }
+});
