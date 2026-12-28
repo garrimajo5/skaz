@@ -979,6 +979,7 @@ const SkazCatalog = (() => {
   function refresh() {
     if (typeof page !== 'undefined' && page === 'library') {
       refreshResults();
+      resumeSheetReader();
       syncFilterOptions();
       const notice = document.querySelector('.catalog-about .notice p');
       if (notice && coverage) notice.textContent = `В базе: ${coverage.total}. Справочных ссылок: ${coverage.referenceOnly}, личных записей: ${coverage.personal}, CC BY 4.0: ${coverage.openlyLicensed || 0}. Предметы и артефакты можно добавить в инвентарь из карточки.${scopeText()}`;
@@ -1122,6 +1123,8 @@ const SkazCatalog = (() => {
     for(const [id,mark] of knownCaster?[['catalog-known','known']]:[['catalog-known','known'],['catalog-prepared','prepared']]){
       const button=document.getElementById(id);
       button.disabled=alwaysPrepared||(knownCaster?!!existing:existing===mark)||!allowed;
+      button.setAttribute?.('aria-disabled',String(button.disabled));
+      if(allowed&&button.title==='Недоступно с текущими правами')button.removeAttribute('title');
       button.onclick=async()=>{
         if(!detailVisible(detail.token)||detail.scope!==snapshot()||alwaysPrepared||detail.writing||!SkazStorage.can('character'))return;
         const keepReader=trail.length>0;
@@ -1161,10 +1164,49 @@ const SkazCatalog = (() => {
       };
     }
   }
+  const readerSheetMessages={
+    saving:'После сохранения листа проверим книгу заклинаний.',
+    pending:'Сохранение листа не подтверждено. Повтори отправку в меню СКАЗ.',
+    conflict:'Игра изменилась. Сверь изменения листа в меню СКАЗ.',
+    denied:'Нет доступа к изменению листа. Проверь доступ в меню СКАЗ.',
+    rejected:'Сервер отклонил изменения листа. Проверь их перед сохранением.'
+  };
+  function updateSheetReaderStatus(){
+    const waiting=detailBook?.waiting;
+    if(!waiting||waiting.field!==document.getElementById('catalog-book-status')||waiting.account!==owner())return;
+    const message=readerSheetMessages[SkazStorage.sheetSaveStatus?.()];
+    if(message&&waiting.field.textContent!==message)waiting.field.textContent=message;
+  }
+  function resumeSheetReader(){
+    const detail=detailBook, waiting=detail?.waiting;
+    if(!waiting||status==='loading'||status==='idle'||ownerKey!==snapshot())return;
+    if(waiting.account!==owner()||currentEntry!==detail.entry||!detailVisible(detailSerial)||
+       waiting.field!==document.getElementById('catalog-book-status'))return;
+    if(SkazStorage.sheetSaveStatus?.())return;
+    detail.waiting=null;
+    // The existing dialog describes a particular spell and learning mode.
+    // Re-enable its actions only for the same verified content on the fresh page.
+    const fresh=status==='ready'&&resultOwner===waiting.account&&result.entries.find(e=>
+      e.id===detail.entry.id&&e.kind==='spell'&&JSON.stringify(e)===waiting.content);
+    if(!fresh||!SkazStorage.can('character')||
+       detail.knownCaster!==(SkazStorage.spellLearningMode?.()==='known')){
+      waiting.field.textContent='Данные игры обновились. Открой карточку заново для проверки книги.';
+      return;
+    }
+    waiting.field.textContent='Проверяем книгу…';
+    prepareDetailBook(fresh,detailSerial,detail.knownCaster,cardBookState==='ready'?[...cardBook.values()]:null);
+  }
   function prepareDetailBook(entry,token,knownCaster,confirmedBook){
     const scope=snapshot();
     const detail={entry,token,knownCaster,scope,key:SkazStorage.snapshotKey(),loaded:false,owned:null,retained:false};
     detailBook=detail;
+    if(page==='library'&&!trail.length&&!returnToInventory&&
+       readerSheetMessages[SkazStorage.sheetSaveStatus?.()]){
+      const field=document.getElementById('catalog-book-status');
+      detail.waiting={field,account:owner(),content:JSON.stringify(entry)};
+      updateSheetReaderStatus();
+      return;
+    }
     const accept=owned=>{
       if(!detailVisible(token)||scope!==snapshot())return;
       detail.owned=owned;detail.loaded=true;paintDetailBook(detail);
@@ -1669,5 +1711,5 @@ const SkazCatalog = (() => {
     referenceReturn={onBack,valid,label,returnOnEscape,focusReturn,spellFactsLevel};
     showDetails(entry);
   }
-  return { view, updateResources, rememberResults, captureResultFocus, captureSearchFocus, reload: load, reviewedFeatText,openReference,readSnapshot,offerSetup,openBestiary };
+  return { view, updateResources, updateSheetReaderStatus, rememberResults, captureResultFocus, captureSearchFocus, reload: load, reviewedFeatText,openReference,readSnapshot,offerSetup,openBestiary };
 })();

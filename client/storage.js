@@ -505,6 +505,7 @@ const SkazStorage = (() => {
       if(notice&&inventoryNotice.innerHTML!==notice)inventoryNotice.innerHTML=notice;
     }
     if(typeof SkazPlay!=='undefined')SkazPlay.updateSelectionNotice?.();
+    if(typeof SkazCatalog!=='undefined')SkazCatalog.updateSheetReaderStatus?.();
     const queueLength=resourceQueue?.length||0;
     labels['resource-pending']=resourceSending?`Отправляем · ${queueLength} · сверка после ответа`:`В очереди · ${queueLength}`;
     labels['resource-conflict']='Очередь требует сверки';
