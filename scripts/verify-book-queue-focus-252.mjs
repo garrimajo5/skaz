@@ -5,7 +5,7 @@ import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {frame} from './summon-viewport-252.mjs';
 
 const [pkg,...flags]=process.argv.slice(2);
-if(!pkg||flags.some(flag=>!['--large-type','--stale','--retry'].includes(flag)))throw Error('Usage: node scripts/verify-book-queue-focus-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--stale] [--retry]');
+if(!pkg||flags.some(flag=>!['--large-type','--stale','--retry','--open-error'].includes(flag)))throw Error('Usage: node scripts/verify-book-queue-focus-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--stale] [--retry] [--open-error]');
 const large=flags.includes('--large-type'),stale=flags.includes('--stale'),retry=flags.includes('--retry');
 async function checkFailure(page,text){
  const warning=page.locator('#dialog:modal > #toast.show').filter({hasText:text});
@@ -105,8 +105,23 @@ async function conflict(browser,width,height,theme,editing){
   }
   const crest=l('#session-menu-trigger');
   await crest.tap();
-  await l('#resource-review').tap();
-  await l('#resource-queue-review-title').waitFor();
+  if(flags.includes('--open-error')){
+   const firstRead=origin+'/api/workspace';
+   await page.route(firstRead,route=>route.abort('connectionreset'),{times:2});
+   await l('#resource-review').tap();
+   const retryRead=l('#dialog:modal #resource-review-retry');
+   await retryRead.waitFor();
+   const error=l('#resource-review-error');
+   assert.match(await error.innerText(),/Не удалось связаться/);
+   assert.equal(await l('#dialog #resource-review-accept').count(),0);
+   const lost=page.waitForEvent('requestfailed',{predicate:r=>r.url()===firstRead});
+   await retryRead.tap();await lost;
+   await l('#resource-review-retry:not([aria-busy])').waitFor();
+   assert.equal(posts,1);
+   assert.equal((await workspace()).revision,before.revision+1);
+   await retryRead.tap();
+  }else await l('#resource-review').tap();
+  await l('#resource-review-accept').waitFor();
   if(retry){
    // Lose the fresh read, not the original write. Retry from the same open dialog.
    await page.route(origin+'/api/workspace',route=>route.abort('connectionreset'),{times:1});
