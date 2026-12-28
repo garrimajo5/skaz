@@ -101,14 +101,24 @@ test('retry describes the pending character switch without disclosing the target
  const h=harness(local,session,async(url,options)=>{
   if(!options.method)return response(payload(1));
   writes.push([url,JSON.parse(options.body)]);
+  if(writes.length===1)await gate.promise;
   return {ok:false,status:503,json:async()=>({})};
  });
+ const gate=Promise.withResolvers();
  await h.api.boot();h.api.paint();
  const menu=h.get('session-menu-content').innerHTML;
  assert.match(menu,/id="sync-retry">Повторить выбор</);
  assert.match(menu,/Выбери «Повторить выбор»/);
  assert.doesNotMatch(menu,/private-target|Повторить сохранение/);
- await h.click('sync-retry');await h.click('sync-retry');
+ const first=h.click('sync-retry');
+ try{
+  await tick();
+  assert.match(h.get('session-menu-content').innerHTML,/id="sync-retry" aria-disabled="true"/);
+  await h.click('sync-retry');
+  assert.equal(writes.length,1);
+ }finally{gate.resolve();await first}
+ assert.match(h.get('session-menu-content').innerHTML,/id="sync-retry">Повторить выбор</);
+ await h.click('sync-retry');
  assert.equal(writes.length,2);
  assert.equal(writes[0][0],'/api/context/select');
  assert.equal(writes[0][1].mutationId,draft.mutationId);
