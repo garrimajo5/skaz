@@ -2111,7 +2111,7 @@ function modal(html,{retainView=false,onCancel=null,focusReturn=null,revealFocus
   const action = focusReturn || active?.closest('#main .workspace-actions button[id], #play-checks') || active?.closest(catalogResultSelector);
   const trigger = action || active?.closest('#create-personal-quest-empty, [data-personal-edit]') || active?.closest(inventoryReadSelector) || active?.closest('#edit-stats, #workspace-health, #workspace-wallet, #quick-note, #play-note, [data-review-proposal], #advance-class, #play-summons, #play-summon-stat-block, [data-play-turn-counter]');
   const returnEntry=trigger?.dataset?.catalogEntry!==undefined && typeof SkazCatalog!=='undefined'
-    ? SkazCatalog.captureEntryFocus?.(trigger,{fromDialog:true}) : null;
+    ? SkazCatalog.captureResultFocus?.(trigger,{fromDialog:true}) : null;
   workspaceDialogTrigger = trigger ? {trigger, returnEntry, workspaceAction:Boolean(action), route:routeVersion, context:SkazStorage.contextKey()} : null;
  }
  releaseDialogNotice();

@@ -270,6 +270,67 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
      await frame(page);
      assert.equal(writes.length,2);
      assert.deepEqual(writes[1],writes[0]);
+     if(mode.includes('-pager-')){
+      await page.keyboard.press('Escape');
+      await route('library');
+      await el('[data-catalog-kind=spell]').press('Enter');
+      const heading=el('#catalog-result-heading'),next=el('#catalog-next-bottom');
+      const moving=mode.includes('-pending'),search=mode.endsWith('-search');
+      const target=search?el('#catalog-search input[name=q]'):mode.endsWith('-prev')?
+       el('#catalog-prev-bottom'):mode.endsWith('-next')?next:heading;
+      const gate=Promise.withResolvers();
+      const second=url=>url.pathname==='/api/catalog'&&url.searchParams.get('offset')==='20';
+      if(moving)await page.route(second,async r=>{await gate.promise;await r.continue()});
+      const sent=page.waitForRequest(r=>second(new URL(r.url())));
+      const count=()=>page.waitForFunction(()=>document.querySelector('#catalog-result-heading')?.textContent.includes('21–40'));
+      const position=()=>target.evaluate(n=>n.getBoundingClientRect().top);
+      let top;
+      try{
+       await next.press('Enter');
+       await sent;
+       if(moving){
+        if(search)await target.focus();
+       }else{
+        await count();
+        await frame(page);
+        if(target!==heading){
+         await target.evaluate(n=>n.scrollIntoView({block:'center'}));
+         await target.focus();
+        }
+        await frame(page);
+        assert.ok(await target.evaluate(n=>n===document.activeElement));
+        top=await position();
+       }
+       hold.resolve();
+       await ready.waitFor();
+      }finally{gate.resolve()}
+      await count();
+      await el('#catalog-results[aria-busy=false]').waitFor();
+      await frame(page);
+      assert.ok(await target.evaluate(n=>n===document.activeElement),mode+' focus');
+      if(!search){
+       const visible=await target.evaluate(n=>{
+        const r=n.getBoundingClientRect();
+        return n.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+       });
+       assert.ok(visible,mode+' covered');
+      }
+      if(!moving){
+       const y=await position();
+       assert.ok(Math.abs(y-top)<=2,mode+' '+top+' → '+y);
+       if(target!==heading){
+        await page.keyboard.press('Enter');
+        await page.waitForFunction(range=>document.querySelector('#catalog-result-heading')?.textContent.includes(range),
+         target===next?'41–60':'1–20');
+        assert.ok(await heading.evaluate(n=>n===document.activeElement));
+       }
+      }
+      assert.equal(writes.length,2);
+      assert.equal((await read()).revision,before.revision+1);
+      assert.deepEqual(errors,[]);
+      console.log(theme,width,height,mode,'OK');
+      return;
+     }
      if(mode.includes('-entry-')){
       await page.keyboard.press('Escape');
       await route('library');
@@ -506,6 +567,10 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:flags.length?['--blink-settings=minimumFontSize=24']:[]});
 try{
  for(const profile of [
+  [744,1133,'atlas','inventory-lost-pager-heading'],[744,1133,'atlas','play-lost-reload-pager-prev'],
+  [1133,744,'coal','inventory-503-pager-next'],[390,844,'polar','play-429-pager-prev'],
+  [390,844,'atlas','inventory-lost-pager-pending'],[568,320,'coal','play-503-pager-pending'],
+  [744,1133,'polar','play-lost-pager-pending-search'],[1180,820,'atlas','inventory-429-pager-pending-search'],
   [844,390,'polar','inventory-lost-entry-return-turn-reader'],
   [568,320,'atlas','play-lost-entry-turn-reader-early'],
   [844,390,'coal','play-503-entry-turn-cross-reader'],
