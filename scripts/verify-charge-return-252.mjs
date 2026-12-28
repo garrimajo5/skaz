@@ -183,33 +183,40 @@ try{
    assert.equal(await search.inputValue(),'зелье');
    await page.screenshot({path:join(dir,'query-'+width+'.png')});
    if(width===320){
-    await search.fill('ледник');await search.press('Enter');
-    for(const [w,h] of [[390,844],[320,700],[844,390]]){
-     await page.setViewportSize({width:w,height:h});await frame(page);
-     await search.evaluate(el=>window.scrollBy(0,el.getBoundingClientRect().top-64));
-     await search.press('Enter');await frame(page);
-     assert.ok(await focused(search));
-     const blocked=await undo.evaluate(button=>{
-      const toast=button.closest('#toast').getBoundingClientRect(),b=button.getBoundingClientRect();
-      if(!button.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)))return 'undo';
-      const label=document.querySelector('label[for="inventory-query"]').getBoundingClientRect();
-      // The input can be clear while Undo hides part of the text above it.
-      for(const field of document.querySelectorAll('.inventory-search label')){
-       const range=document.createRange();
-       range.selectNodeContents(field.firstChild);
-       for(const line of range.getClientRects()){
-        if(line.top<toast.bottom&&toast.top<line.bottom&&line.left<toast.right&&toast.left<line.right)return field.textContent.trim().slice(0,20);
+    for(const [query,empty] of [['зелье',false],['ледник',true]]){
+     await search.fill(query);await search.press('Enter');
+     assert.equal(await page.locator('.inventory-grid [role="status"]').isVisible(),empty);
+     for(const [w,h] of [[390,844],[320,700],[844,390]]){
+      await page.setViewportSize({width:w,height:h});await frame(page);
+      await search.evaluate(el=>window.scrollBy(0,el.getBoundingClientRect().top-64));
+      await search.press('Enter');await frame(page);
+      assert.ok(await focused(search));
+      const blocked=await undo.evaluate((button,isEmpty)=>{
+       const toast=button.closest('#toast').getBoundingClientRect(),b=button.getBoundingClientRect();
+       if(!button.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)))return 'undo';
+       const label=document.querySelector('label[for="inventory-query"]').getBoundingClientRect();
+       // The input can be clear while Undo hides part of the text above it.
+       for(const field of document.querySelectorAll('.inventory-search label')){
+        const range=document.createRange();
+        range.selectNodeContents(field.firstChild);
+        for(const line of range.getClientRects()){
+         if(line.top<toast.bottom&&toast.top<line.bottom&&line.left<toast.right&&toast.left<line.right)return field.textContent.trim().slice(0,20);
+        }
        }
-      }
-      const crest=document.querySelector('#session-menu-trigger').getBoundingClientRect();
-      if(label.left<crest.right&&label.top<crest.bottom)return 'crest';
-      return ['#inventory-query','#inventory-reset','.inventory-grid [role="status"]','.inventory-search + p','#inventory-results > p'].find(selector=>{
-       const r=document.querySelector(selector).getBoundingClientRect();
-       return r.top<toast.bottom&&toast.top<r.bottom&&r.left<toast.right&&toast.left<r.right;
-      });
-     });
-     assert.equal(blocked,undefined,'covered by Undo at '+w+': '+blocked);
-     await page.screenshot({path:join(dir,'empty-'+w+'.png')});
+       const crest=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+       if(label.left<crest.right&&label.top<crest.bottom)return 'crest';
+       const targets=['#inventory-query','#inventory-attunement','#inventory-reset','.inventory-search + p','#inventory-results > p'];
+       if(isEmpty)targets.push('.inventory-grid [role="status"]');
+       return targets.find(selector=>{
+        const node=document.querySelector(selector);
+        const r=node.getBoundingClientRect();
+        return r.top<toast.bottom&&toast.top<r.bottom&&r.left<toast.right&&toast.left<r.right;
+       });
+      },empty);
+      assert.equal(blocked,undefined,query+' covered by Undo at '+w+': '+blocked);
+      if(w===390&&mode)assert.ok(await undo.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight/2),'prefer space above results');
+      await page.screenshot({path:join(dir,(empty?'empty-':'found-')+w+'.png')});
+     }
     }
     await search.fill('зелье');await search.press('Enter');await frame(page);
    }
