@@ -2807,7 +2807,13 @@ function positionWorkspaceNotice(campaign=false){
  const left=Math.max(start+inset('left'),root?.left??0);
  const right=Math.min(start+(viewport?.width??window.innerWidth)-inset('right'),root?.right??Infinity);
  const inventoryUndo=topUndo&&page==='inventory';
- const emptyInventory=inventoryUndo&&$('#inventory-results .inventory-grid [role="status"]');
+ // While filtering, use the same search area for Undo regardless of the
+ // result count. The full viewport remains available as a last resort.
+ const filter=inventoryUndo&&document.activeElement?.closest?.('#inventory-search');
+ if(filter){
+  const edge=filter.getBoundingClientRect().bottom;
+  if(edge>top)bottom=Math.min(bottom,edge);
+ }
  const passiveInventory=page==='inventory'&&!message.querySelector('button');
  // The paragraph spans the header. Reserve only the visible session text
  // when a slot receipt follows the player into another section.
@@ -2817,21 +2823,20 @@ function positionWorkspaceNotice(campaign=false){
  const withLabels=inventoryLabels.length
   ?[...controls,...inventoryLabels.map(label=>label.getBoundingClientRect())]:controls;
  const preferred=captions.length?[...withLabels,...captions]:(inventoryUndo?withLabels:controls);
- const offset=(gap,obstacles=preferred,limit=bottom)=>SkazUI.noticeClearance(message.getBoundingClientRect(),{left,right,top,bottom:limit},obstacles,gap);
+ const upper=filter?preferred.filter(rect=>rect.top<bottom):preferred;
+ const offset=(gap,obstacles=upper,limit=bottom)=>SkazUI.noticeClearance(message.getBoundingClientRect(),{left,right,top,bottom:limit},obstacles,gap);
  // On crowded screens keep the existing priority for controls over labels.
  // The passive receipt follows the same header as the Undo action. Prefer
  // leaving the title visible, without taking space from interactive controls.
  const undoReceipt=(page==='play'||page==='spells')&&message.querySelector('.undo-status');
  const title=undoReceipt&&$('.play-heading h1')?.getBoundingClientRect();
- const withTitle=title?.width?[...withLabels,title]:(captions.length?preferred:withLabels);
+ const withTitle=title?.width?[...withLabels,title]:(filter||captions.length?upper:withLabels);
  let shift=offset(undefined,withTitle);
  if(shift===undefined&&withTitle!==withLabels)shift=offset(0,withTitle);
  // A summon has no hero resource panel. Use free space below its controls
  // before shortening a receipt or obscuring the actor and their hit points.
  if(shift===undefined&&heroReceipt)shift=offset(6,withTitle,bounds.bottom);
  if(shift===undefined&&passiveInventory)shift=offset(0,withLabels)??offset();
- // On empty results, try the space below the list before reducing Undo to its button.
- if(shift===undefined&&emptyInventory)shift=offset(undefined,preferred,bounds.bottom);
  // A menu can leave only the strip between the crest and combat controls.
  // Re-evaluate the full receipt on every resize, including when the menu closes.
  if(shift===undefined&&undoReceipt){
@@ -2951,7 +2956,7 @@ function positionWorkspaceNotice(campaign=false){
    }
    if(shift===undefined&&topUndo){
     bottom=bounds.bottom;
-    shift=offset();
+    shift=offset(undefined,preferred);
     if(shift===undefined&&(page==='play'||campaign||pending))shift=offset(0);
    }
    if(shift===undefined&&(inventoryUndo||captions.length))shift=offset(0,controls);

@@ -183,14 +183,22 @@ try{
    assert.equal(await search.inputValue(),'зелье');
    await page.screenshot({path:join(dir,'query-'+width+'.png')});
    if(width===320){
-    for(const [query,empty] of [['зелье',false],['ледник',true]]){
-     await search.fill(query);await search.press('Enter');
-     assert.equal(await page.locator('.inventory-grid [role="status"]').isVisible(),empty);
-     for(const [w,h] of [[390,844],[320,700],[844,390]]){
-      await page.setViewportSize({width:w,height:h});await frame(page);
-      await search.evaluate(el=>window.scrollBy(0,el.getBoundingClientRect().top-64));
-      await search.press('Enter');await frame(page);
+    for(const [w,h] of [[390,844],[320,700],[412,915],[844,390]]){
+     await page.setViewportSize({width:w,height:h});await frame(page);
+     // Start each orientation with enough rows to scroll to the same field.
+     await search.fill('');await search.press('Enter');await frame(page);
+     await search.evaluate(el=>window.scrollBy(0,el.getBoundingClientRect().top-64));await frame(page);
+     let previous;
+     for(const [query,empty] of [['зелье',false],['ледник',true]]){
+      await search.fill(query);await search.press('Enter');await frame(page);
+      assert.equal(await page.locator('.inventory-grid [role="status"]').isVisible(),empty);
       assert.ok(await focused(search));
+      const box=await undo.boundingBox();
+      assert.ok(box&&box.width>=44&&box.height>=44,'Undo touch target at '+w);
+      if(previous)for(const key of ['x','y','width','height']){
+       assert.ok(Math.abs(box[key]-previous[key])<=1,'Undo moved at '+w+' on '+key);
+      }
+      previous=box;
       const blocked=await undo.evaluate((button,isEmpty)=>{
        const toast=button.closest('#toast').getBoundingClientRect(),b=button.getBoundingClientRect();
        if(!button.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)))return 'undo';
