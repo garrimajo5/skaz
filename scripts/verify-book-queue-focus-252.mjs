@@ -5,8 +5,23 @@ import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {frame} from './summon-viewport-252.mjs';
 
 const [pkg,...flags]=process.argv.slice(2);
-if(!pkg||flags.some(flag=>!['--large-type','--stale'].includes(flag)))throw Error('Usage: node scripts/verify-book-queue-focus-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--stale]');
-const large=flags.includes('--large-type'),stale=flags.includes('--stale');
+if(!pkg||flags.some(flag=>!['--large-type','--stale','--retry'].includes(flag)))throw Error('Usage: node scripts/verify-book-queue-focus-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--stale] [--retry]');
+const large=flags.includes('--large-type'),stale=flags.includes('--stale'),retry=flags.includes('--retry');
+async function checkFailure(page,text){
+ const warning=page.locator('#dialog:modal > #toast.show').filter({hasText:text});
+ await warning.waitFor();
+ await frame(page);
+ const status=await warning.evaluate(el=>{
+  const button=document.querySelector('#resource-review-accept');
+  const a=button.getBoundingClientRect(),r=el.getBoundingClientRect();
+  const download=document.querySelector('#resource-review-download').getBoundingClientRect();
+  return {stacked:innerWidth>560||download.bottom<=a.top,
+   readable:el.scrollHeight<=el.clientHeight+1||innerHeight<480||!el.innerText.includes('Не удалось связаться'),
+   busy:button.hasAttribute('aria-busy'),visible:r.top>=0&&r.bottom<=innerHeight&&r.height>0,
+   clear:r.bottom<=a.top||r.top>=a.bottom,scrollable:el.scrollHeight<=el.clientHeight||getComputedStyle(el).overflowY==='auto'};
+ });
+ assert.deepEqual(status,{stacked:true,readable:true,busy:false,visible:true,clear:true,scrollable:true});
+}
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const endpoint=origin+'/api/resources/change';
@@ -92,25 +107,35 @@ async function conflict(browser,width,height,theme,editing){
   await crest.tap();
   await l('#resource-review').tap();
   await l('#resource-queue-review-title').waitFor();
+  if(retry){
+   // Lose the fresh read, not the original write. Retry from the same open dialog.
+   await page.route(origin+'/api/workspace',route=>route.abort('connectionreset'),{times:1});
+   await l('#resource-review-accept').tap();
+   await checkFailure(page,'Не удалось связаться');
+   assert.equal(await l('#sync-status').getAttribute('data-status'),'resource-conflict');
+   assert.equal((await workspace()).revision,before.revision+1);
+   assert.equal(posts,1);
+  }
   if(stale){
    // The server changes again while the first review is still open.
    await other.locator('#sync-status[data-state=ready]').waitFor();
    const [later]=await Promise.all([other.waitForResponse(endpoint,{timeout:5000}),other.locator(slot(2)).last().click()]);
    assert.ok(later.ok());
    await l('#resource-review-accept').tap();
-   const warning=l('#toast.show').filter({hasText:'Игра изменилась'});
-   await warning.waitFor();
+   await checkFailure(page,'Игра изменилась');
    assert.ok(await l('#dialog[open] #resource-review-accept').isVisible());
    assert.equal(await l('#sync-status').getAttribute('data-status'),'resource-conflict');
    assert.equal((await workspace()).revision,before.revision+2);
    assert.equal(posts,1);
   }
-  await page.keyboard.press('Escape');
-  await l('#dialog').waitFor({state:'hidden'});
-  await frame(page);
-  assert.ok(await crest.evaluate(el=>document.activeElement===el),'menu return');
-  if(!await l('#session-menu[open]').isVisible())await crest.tap();
-  await l('#resource-review').tap();
+  if(stale||!retry){
+   await page.keyboard.press('Escape');
+   await l('#dialog').waitFor({state:'hidden'});
+   await frame(page);
+   assert.ok(await crest.evaluate(el=>document.activeElement===el),'menu return');
+   if(!await l('#session-menu[open]').isVisible())await crest.tap();
+   await l('#resource-review').tap();
+  }
   await l('#resource-review-accept').tap();
   await l('#sync-status[data-state=ready]').waitFor();
   await frame(page);

@@ -2962,6 +2962,37 @@ test('legacy damage to zero still offers queue download and explicit acceptance'
  assert.equal(h.state().hp,3);
  assert.equal(h.api.editable(),true);
 });
+test('failed queue verification stays in the dialog and retries without another write',async()=>{
+ const local=memory();
+ let offline=false,writes=0;
+ const h=harness(local,memory(),async(url,options)=>{
+  if(options.method==='POST'){writes++;return {ok:false,status:409,json:async()=>({error:'Конфликт'})};}
+  if(offline)throw new Error('offline');
+  return response(payload(writes));
+ },undefined,undefined,true);
+ await h.api.boot();
+ h.api.resourceDelta({kind:'slot',level:1},-1,h.api.snapshotKey());await tick();
+ const key=[...local.values.keys()].find(k=>k.startsWith('skaz-resource-v1:'));
+ const saved=local.getItem(key);
+ assert.ok(saved);
+ await h.click('resource-review');
+ const accept=h.get('#resource-review-accept');
+ offline=true;
+ await accept.onclick();
+ const options=h.messageOptions.at(-1);
+ assert.equal(options.inDialog,true);
+ assert.equal(options.dialogTop,true);
+ assert.equal(options.dialogAction,accept);
+ assert.equal(options.persistent,true);
+ assert.equal(local.getItem(key),saved);
+ assert.equal(accept.getAttribute('aria-busy'),null);
+ offline=false;
+ await accept.onclick();
+ assert.equal(h.api.editable(),true);
+ assert.equal(writes,1);
+ assert.ok([...local.values.keys()].some(k=>k.startsWith(key+':archive:')&&local.getItem(k)===saved));
+});
+
 test('queue review shows projected slots only for this character and does not send anything',async()=>{
  for(const amount of [1,2,5]){
   let current=payload(0),writes=0;

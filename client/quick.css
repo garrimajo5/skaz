@@ -711,6 +711,18 @@ nav i[hidden]{display:none}
  }
 }
 
+@media (max-width: 560px) {
+ #dialog[aria-labelledby="resource-queue-review-title"] .dialog-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+ }
+ #dialog[aria-labelledby="resource-queue-review-title"] .dialog-actions button {
+  padding-inline: 6px;
+ }
+ #dialog[aria-labelledby="resource-queue-review-title"] > #toast[data-kind="error"] {
+  padding: 6px 8px;
+ }
+}
 @media (max-height: 360px) {
  #dialog[aria-labelledby="resource-queue-review-title"] > #dialog-content {
   padding: 8px calc(var(--touch) + 18px) 12px 16px;
