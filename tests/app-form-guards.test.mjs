@@ -2530,6 +2530,7 @@ test('queued undo reports the actual balance direction without parsing the name'
  for(const [index,[spent,undo]] of JSON.parse(actual).entries()){
   const name=index===3?'Руна 9 → 8 · заряды ':'Руна 9 → 8: ';
   assert.ok(spent.includes(name+'1 → 0'));
+  if(index===3)assert.match(spent,/class="slot-notice-balance" aria-hidden="true">.*Заряды 1 → 0/);
   assert.ok(undo.includes('Отмена: '+name+'0 → 1'));
   assert.doesNotMatch(undo,/<button/);
  }

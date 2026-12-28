@@ -239,6 +239,23 @@ try{
      await page.setViewportSize({width:w,height:h});await frame(page);
      await resizeVisibleArea(page,w>h?476:614,0);
      await assertEditorFocus(search);
+     const receipt=await undo.evaluate(button=>{
+      const toast=button.closest('#toast'),text=toast.firstElementChild;
+      const compact=toast.classList.contains('slot-notice-short');
+      const shown=compact?text.querySelector('.slot-notice-balance'):text;
+      const box=shown.getBoundingClientRect();
+      return {
+       clipped:text.scrollHeight>text.clientHeight+1||text.scrollWidth>text.clientWidth+1,
+       visible:box.width>1&&box.height>1&&box.top>=0&&box.bottom<=visualViewport.height,
+       value:shown.textContent,
+      };
+     });
+     assert.ok(!receipt.clipped&&receipt.visible,JSON.stringify(receipt));
+     assert.match(receipt.value,/2 → 1/);
+     const spoken=await page.locator('#toast').ariaSnapshot();
+     assert.match(spoken,/Палочка секретов № 1 · заряды 2 → 1 · сохранено/);
+     assert.equal(spoken.split('2 → 1').length,2,'announce the transition once');
+     assert.match(spoken,/button "Отменить"/);
      assert.deepEqual(await selection(),beforeTurn);
      assert.equal(await search.inputValue(),query);
     }
