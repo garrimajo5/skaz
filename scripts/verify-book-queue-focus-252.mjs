@@ -75,7 +75,7 @@ async function conflict(browser,width,height,theme,editing){
     el.scrollHeight<=el.clientHeight+1&&el.scrollWidth<=el.clientWidth+1&&
     (rect.left>=crest.right||rect.right<=crest.left||rect.top>=crest.bottom||rect.bottom<=crest.top);
   }),JSON.stringify({width,height,theme,editing}));
-  if(!editing&&width<=390){
+  if(!editing&&width<=460){
    assert.ok(await notice.evaluate(el=>{
     const bar=document.querySelector('.book-toolbar').getBoundingClientRect();
     return el.getBoundingClientRect().bottom<=bar.top;
@@ -112,5 +112,5 @@ async function conflict(browser,width,height,theme,editing){
 }
 const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
 try{
- for(const [w,h,t] of [[320,568,'polar'],[568,320,'atlas'],[700,212,'polar'],[390,844,'atlas'],[744,1133,'coal'],[820,1180,'coal'],[1180,820,'polar'],[1512,982,'polar']])for(const editing of [false,true])await conflict(browser,w,h,t,editing);
+ for(const [w,h,t] of [[320,568,'polar'],[568,320,'atlas'],[700,212,'polar'],[390,844,'atlas'],[459,760,'coal'],[460,760,'atlas'],[744,1133,'coal'],[820,1180,'coal'],[1180,820,'polar'],[1512,982,'polar']])for(const editing of [false,true])await conflict(browser,w,h,t,editing);
 }finally{await browser.close()}
