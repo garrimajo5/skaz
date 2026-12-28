@@ -3116,6 +3116,8 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
  if(page==='campaign')SkazCampaign.scheduleNotice();
  if(undo){
   const action=$('#undo');
+  // The notice may expire or be replaced while the finger is still down.
+  action.addEventListener('touchend',guardWorkspaceTouch,{passive:false});
   if((quickOrigin||resourceUndo&&resourceFocus)&&notification.dataset.position==='top'){
    let enteredFromResource=false,heldGroup;
    const releaseGroup=()=>{
@@ -3930,7 +3932,7 @@ function guardWorkspaceTouch(event){
  if(!event.cancelable||event.touches.length)return;
  // A browser can snap a tap in the gap between controls to the nearest
  // command (including End combat). Require release on the original control.
- const command=event.target.closest(':is(.play-screen,#dialog) :is(button:not([data-tracker]),select,summary), #dialog :is(input,textarea)');
+ const command=event.target.closest('#undo, :is(.play-screen,#dialog) :is(button:not([data-tracker]),select,summary), #dialog :is(input,textarea)');
  if(command){
   const point=event.changedTouches[0];
   if(!command.contains(document.elementFromPoint(point.clientX,point.clientY)))event.preventDefault();
