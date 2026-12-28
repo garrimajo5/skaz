@@ -2548,6 +2548,8 @@ test('manual advancement retries the submitted sheet without closing or reading 
  h.get('#sheet-form').onsubmit({preventDefault(){}});
  const button=h.get('#sheet-confirm');
  await button.onclick();
+ assert.equal(h.api.showPendingInventoryAdd(),true);
+ assert.equal(h.api.can("character"),false);
  assert.equal(h.get('dialog').open,true);
  assert.equal(button['aria-label'],'Повторить сохранение');
  assert.equal(button['aria-disabled'],undefined);
@@ -2555,6 +2557,8 @@ test('manual advancement retries the submitted sheet without closing or reading 
  assert.equal(h.get('#sheet-back').disabled,true);
  assert.equal(h.api.sheet().level,9);
  const retry=button.onclick();
+ assert.equal(h.api.showPendingInventoryAdd(),true);
+ assert.equal(h.api.can("character"),false);
  await button.onclick();
  assert.equal(writes.length,2);
  assert.equal(writes[1],writes[0]);
@@ -2562,6 +2566,8 @@ test('manual advancement retries the submitted sheet without closing or reading 
  assert.equal(saved.level,10);
  receipt.resolve(response({...payload(1),characterSheet:saved}));
  await retry;
+ assert.equal(h.api.showPendingInventoryAdd(),false);
+ assert.equal(h.api.can("character"),true);
  assert.equal(h.get('dialog').open,false);
  assert.equal(h.api.sheet().level,10);
 });
@@ -2584,6 +2590,8 @@ test('manual advancement offers the shared draft review after denial or conflict
   h.get('#sheet-form').onsubmit({preventDefault(){}});
   const button=h.get('#sheet-confirm');
   await button.onclick();
+  assert.equal(h.api.showPendingInventoryAdd(),false);
+  assert.equal(h.api.can("character"),false);
   assert.equal(h.get('dialog').open,true);
   assert.equal(button['aria-label'],'Сверить с актуальным листом');
   const pendingKey=[...local.values.keys()].find(key=>key.startsWith('skaz-pending-v1:'));

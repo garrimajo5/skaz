@@ -898,7 +898,8 @@ function library(){
  });
 }
 function inventoryPage(){
- const canAdd=SkazStorage.can('character'),showAdd=location.protocol!=='file:'&&(canAdd||SkazStorage.canResource?.());
+ const canAdd=SkazStorage.can('character');
+ const showAdd=location.protocol!=='file:'&&(canAdd||SkazStorage.canResource?.()||SkazStorage.showPendingInventoryAdd?.());
  return renderPreparation({
   title:'Инвентарь',
   actions:`<button type="button" id="inventory-wallet"><span data-ui-icon="coin"></span> Кошелёк</button>${showAdd?`<button type="button" id="inventory-add-item" class="primary" ${canAdd?'':'disabled'}><span class="ui-inline-icon" data-ui-icon="add"></span> Добавить предмет</button>`:''}<button type="button" id="inventory-catalog" data-page="library">Открыть справочник</button>`,
