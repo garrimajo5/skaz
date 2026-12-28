@@ -507,6 +507,31 @@ test('returning to an old tab warns without replacing state or an open form, the
  h.get('dialog').open=false;await h.click('sync-refresh');assert.equal(calls,3);assert.equal(h.api.editable(),true);assert.equal(h.state().hp,12);assert.match(h.api.contextKey(),/other/);
 });
 
+test('selection retry closes the menu only after success and respects later interaction',async()=>{
+ for(const mode of ['success','failed','reopen','keyboard','touch']){
+  const local=memory(),session=memory(),id=randomUUID(),gate=Promise.withResolvers();
+  session.setItem('skaz-tab-id',id);
+  local.setItem('skaz-pending-v1:'+id,JSON.stringify({operation:'select',mutationId:randomUUID(),
+   expectedRevision:1,context:payload(2,'other').context}));
+  const h=harness(local,session,async(url,options)=>options.method?gate.promise:response(payload(1)));
+  const menu=h.get('session-menu'),listeners=new Map();
+  menu.addEventListener=(type,handler)=>listeners.set(type,handler);
+  menu.removeEventListener=(type,handler)=>{if(listeners.get(type)===handler)listeners.delete(type);};
+  await h.api.boot();
+  menu.open=true;
+  const retry=h.click('sync-retry');await tick();
+  assert.ok(menu.open);
+  listeners.get('toggle')({type:'toggle',oldState:'closed',newState:'open'});
+  if(mode==='reopen')listeners.get('toggle')({type:'toggle',oldState:'open',newState:'closed'});
+  if(mode==='keyboard')listeners.get('keydown')();
+  if(mode==='touch')listeners.get('pointerdown')();
+  gate.resolve(mode==='failed'?{ok:false,status:503,json:async()=>({})}:response(payload(2,'other')));
+  await retry;
+  assert.equal(menu.open,mode!=='success',mode);
+  assert.equal(listeners.size,0);
+ }
+});
+
 test('explicit refresh closes the menu only on success without a later interaction',async()=>{
  for(const mode of ['success','failed','reopen','keyboard','touch']){
   let done,calls=0;
