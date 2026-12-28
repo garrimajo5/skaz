@@ -3563,7 +3563,7 @@ $('#dialog-content').addEventListener('focusin',event=>{
  const field=event.target;
  // Native Tab scrolling can miss a collapsing hint or a sticky health action.
  const revealOnTab=(isEntryControl(field)&&field.matches(':focus-visible'))||field.matches('[data-play-select-summon]:focus-visible, .campaign-form :is(input,textarea,select,button):focus-visible, .catalog-write-controls :is(input,select,button):focus-visible');
- if(revealOnTab||field.matches('.advancement-class-choice input:focus-visible')||field.matches('#play-summon-form label > input')||isNoteControl(field)||isAgreementControl(field)||isKeyboardAdvancementField(field)||questStepForDescription(field))requestAnimationFrame(()=>{
+ if(revealOnTab||field.matches('.advancement-class-choice input:focus-visible')||playInputLabel(field)||isNoteControl(field)||isAgreementControl(field)||isKeyboardAdvancementField(field)||questStepForDescription(field))requestAnimationFrame(()=>{
   if(document.activeElement===field)revealWorkspaceDialogControl({resized:revealOnTab});
  });
 });
@@ -3796,6 +3796,9 @@ function questStepForDescription(field){
 function isNoteControl(field){
  return field?.matches?.('#note-body, #save-note');
 }
+function playInputLabel(field){
+ return field.closest('#play-summon-form label')||field.closest('#play-turn-form label');
+}
 function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const field=document.activeElement;
  const advancementField=isKeyboardAdvancementField(field);
@@ -3873,7 +3876,7 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  }
  // Native focus scrolling may reveal the input while leaving its label above the viewport.
  const label=classCard||(agreementField?field.closest('label'):null)||(advancementField?field.closest('.advancement-field'):null)
-  ||field.closest('#play-summon-form label')||field.closest('.campaign-kind label')
+  ||playInputLabel(field)||field.closest('.campaign-kind label')
   ||(resizeFocus?field.closest('#sheet-form .sheet-counter label, .catalog-write-controls'):null);
  const labelBounds=label?.getBoundingClientRect();
  const showLabel=labelBounds&&labelBounds.height+2*outlineClearance<=bottom-top;
