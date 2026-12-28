@@ -92,11 +92,16 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
       handlers.input({target:{name:'q',value:'draft',form}});
       return fire;
     },
-    inventoryControls(){
+    summonControls(){
+      let allowed=true;
+      context.SkazPlay={canSummonEntry:card=>allowed&&card.kind==='monster',addCatalogSummon:card=>additions.push(card)};
+      return {...this.inventoryControls('catalog-add-summon','catalog-summon-status'),allow:value=>{allowed=value;}};
+    },
+    inventoryControls(actionId='catalog-add-inventory',statusId='catalog-item-status'){
       const get=context.document.getElementById;
       const button={disabled:true,setAttribute(name,value){this[name]=value;},removeAttribute(name){delete this[name];}};
       const field={textContent:''};
-      context.document.getElementById=id=>id==='catalog-add-inventory'?button:id==='catalog-item-status'?field:get(id);
+      context.document.getElementById=id=>id===actionId?button:id===statusId?field:get(id);
       return {button,field};
     },
     sheetState(value){context.SkazStorage.sheetSaveStatus=()=>value;},
@@ -2223,5 +2228,45 @@ test('item reader only restores the same visible item for its owner after a shee
   assert.equal(h.additions.length,0);
   button.onclick?.();
   assert.deepEqual(h.additions.map(e=>e.id),allowed?[item.id]:[]);
+ }
+});
+
+test('a session summon keeps its local action until the catalog changes and rechecks the verified creature',async()=>{
+ for(const scenario of ['same','account','game','content','limit','closed','local','removed','next']){
+  const h=harness('http:',true),{button,field,allow}=h.summonControls();
+  const creature={...entry,id:'pending-monster',kind:'monster'};
+  const load=async entries=>{
+   const [list,sources]=h.requests.slice(-2);
+   respond(list,{entries,total:entries.length});respond(sources,coverage);
+   await settle();
+  };
+  h.setCharacterAllowed(false);
+  h.sheetState('saving');
+  h.submit('fixture',{kind:'monster'});await load([creature]);h.detail();
+  const original=button.onclick;
+  if(scenario==='local'){
+   original();
+   assert.deepEqual(h.additions.map(e=>e.id),[creature.id]);
+   continue;
+  }
+  h.sheetState(null);
+  h.setOwner(scenario==='game'?'other:1':'hero:1',scenario==='account'?'user-b':'user-a');
+  h.updateResources();
+  assert.equal(button['aria-disabled'],'true');
+  original();
+  assert.equal(h.additions.length,0);
+  if(scenario==='closed')h.close();
+  if(scenario==='limit')allow(false);
+  await load(scenario==='removed'?[]:[scenario==='content'?{...creature,text:'Changed'}:creature]);
+  assert.equal(h.additions.length,0);
+  if(scenario==='next'){
+   const restored=button.onclick;
+   h.setOwner('hero:2');h.updateResources();
+   restored();assert.equal(h.additions.length,0);
+   await load([creature]);
+  }
+  button.onclick?.();
+  assert.equal(h.additions.length,['same','next'].includes(scenario)?1:0,scenario);
+  if(['content','removed','game','account','limit'].includes(scenario))assert.match(field.textContent,/Открой карточку заново/);
  }
 });

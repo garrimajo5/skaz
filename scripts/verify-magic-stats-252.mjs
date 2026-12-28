@@ -275,6 +275,61 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
      await frame(page);
      assert.equal(writes.length,2);
      assert.deepEqual(writes[1],writes[0]);
+     if(mode.includes('-summon-')){
+      await page.keyboard.press('Escape');
+      await route('library');
+      await el('[data-catalog-kind=monster]').press('Enter');
+      const search=el('#catalog-search input[name=q]');
+      await search.fill('Полярный волк');
+      await search.press('Enter');
+      await el('.catalog-tile').filter({hasText:'Полярный волк'}).getByRole('button').first().press('Enter');
+      const add=el('#catalog-add-summon'),stat=el('#play-summon-stat-block');
+      await add.focus();
+      const position=()=>add.evaluate(n=>[n===document.activeElement,n.getBoundingClientRect().top]);
+      const initial=await position();
+      const changed=mode.endsWith('-changed'),closed=mode.endsWith('-closed');
+      const loading=Promise.withResolvers(),release=Promise.withResolvers();
+      await page.route(url=>url.pathname==='/api/catalog'&&url.searchParams.get('kind')==='monster',async request=>{
+       const response=await request.fetch(),json=await response.json();
+       loading.resolve();
+       await release.promise;
+       if(changed)json.entries=json.entries.map(entry=>({...entry,text:'Изменённый статблок'}));
+       await request.fulfill({response,json});
+      },{times:1});
+      hold.resolve();
+      try{
+       await ready.waitFor();
+       await Promise.race([loading.promise,page.waitForTimeout(3000)]);
+       assert.equal(await add.getAttribute('aria-disabled'),'true');
+       await page.keyboard.press('Enter');
+       assert.equal(await el('#dialog').isVisible(),true);
+       assert.deepEqual(await position(),initial);
+       if(closed)await page.keyboard.press('Escape');
+      }finally{release.resolve()}
+      await el('#catalog-results[aria-busy=false]').waitFor();
+      await frame(page);
+      if(closed){
+       assert.equal(await el('#dialog').isVisible(),false);
+      }else if(changed){
+       await el('#catalog-summon-status').getByText(/Открой карточку заново/).waitFor();
+       assert.ok(await add.isDisabled());
+       await page.keyboard.press('Enter');
+       assert.ok(await el('#dialog').isVisible());
+      }else{
+       assert.deepEqual(await position(),initial);
+       assert.ok(await add.isEnabled());
+       if(screen==='inventory')await add.tap();else await add.press('Enter');
+       await stat.waitFor();
+       assert.equal(await el('.play-hp-current').innerText(),'75');
+       await stat.press('Enter');
+       assert.match(await el('#dialog-content').innerText(),/Полярный волк/);
+      }
+      assert.equal((await read()).revision,before.revision+1);
+      assert.equal(writes.length,2);
+      assert.deepEqual(errors,[]);
+      console.log(theme,width,height,mode,'OK');
+      return;
+     }
      if(mode.includes('-book-')||mode.includes('-item-')){
       await page.keyboard.press('Escape');
       await route('library');
@@ -660,6 +715,9 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:flags.length?['--blink-settings=minimumFontSize=24']:[]});
 try{
  for(const profile of [
+  [390,844,'polar','inventory-503-summon-add'],[744,1133,'atlas','play-lost-summon-add'],
+  [1133,744,'coal','play-429-reload-summon-changed'],[568,320,'atlas','inventory-429-summon-closed'],
+  [1512,982,'polar','play-503-summon-add'],[320,568,'coal','inventory-lost-summon-changed'],
   [390,844,'polar','inventory-503-item-refused-403'],[744,1133,'atlas','play-503-item-refused-409'],
   [1133,744,'coal','play-429-item-refused-422'],[568,320,'atlas','inventory-429-item-refused-503'],
   [390,844,'polar','inventory-503-item-save'],[820,1180,'coal','play-429-reload-item-edit'],
