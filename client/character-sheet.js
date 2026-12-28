@@ -198,7 +198,7 @@ function validateCasting(value){
    const slot=SkazStorage.isSpellSlotCounter?.(counter.id);
    return section==='magic'?slot:section==='counters'&&!slot;
   }
-  const routeScope=focusLevel||focusClass?' data-close-on-route-change':'';
+  const routeScope=focusLevel||focusClass||section==='magic'?' data-close-on-route-change':'';
   const openedRoute=typeof routeVersion==='number'?routeVersion:null;
   const viewCurrent=(selector,element)=>!routeScope||((openedRoute===null||openedRoute===routeVersion)&&
    document.getElementById('dialog')?.open&&$(selector)===element);
@@ -227,7 +227,12 @@ function validateCasting(value){
    const breathSelection=()=>breathField?.value
     ?{source:SkazProfileRules.dragonbornBreathRule.source,counterId:breathField.value}
     :breathField&&(original?.dragonbornBreath||Object.hasOwn(values,'dragonbornBreath'))?null:currentBreath;
-   const readRaw=()=>{const breath=breathSelection();return {...(breath!==undefined?{dragonbornBreath:breath}:{}),...('ruleAcknowledgements' in values?{ruleAcknowledgements:values.ruleAcknowledgements}:{}),ruleset:'5e-2014',spellLearning:$('#sheet-learning').value||null,ancestry:$('#sheet-ancestry').value,className:$('#sheet-class').value,subclass:$('#sheet-subclass').value,level:$('#sheet-level').value,saveProficiencies:Object.keys(abilityNames).filter(id=>$('[data-save-prof="'+id+'"]').checked),spellcasting:$('#sheet-casting').value?{ability:$('#sheet-casting').value,dcOverride:$('#sheet-dc').value,attackOverride:$('#sheet-attack').value}:null,counters:values.counters.map((c,i)=>({id:c.id,name:$('#counter-name-'+i).value,current:$('#counter-current-'+i).value,max:$('#counter-max-'+i).value,...(c.maximumOverridden?{maximumOverridden:true}:{})}))};};
+   // Hidden checkboxes cannot distinguish an absent list from an explicit empty one.
+   const saveFields=()=>{
+    if(editIdentity)return {saveProficiencies:Object.keys(abilityNames).filter(id=>$('[data-save-prof="'+id+'"]').checked)};
+    return Object.hasOwn(values,'saveProficiencies')?{saveProficiencies:values.saveProficiencies}:{};
+   };
+   const readRaw=()=>{const breath=breathSelection();return {...(breath!==undefined?{dragonbornBreath:breath}:{}),...('ruleAcknowledgements' in values?{ruleAcknowledgements:values.ruleAcknowledgements}:{}),ruleset:'5e-2014',spellLearning:$('#sheet-learning').value||null,ancestry:$('#sheet-ancestry').value,className:$('#sheet-class').value,subclass:$('#sheet-subclass').value,level:$('#sheet-level').value,...saveFields(),spellcasting:$('#sheet-casting').value?{ability:$('#sheet-casting').value,dcOverride:$('#sheet-dc').value,attackOverride:$('#sheet-attack').value}:null,counters:values.counters.map((c,i)=>({id:c.id,name:$('#counter-name-'+i).value,current:$('#counter-current-'+i).value,max:$('#counter-max-'+i).value,...(c.maximumOverridden?{maximumOverridden:true}:{})}))};};
    if(breathField)for(const [index,counter] of values.counters.entries()){
     const name=$('#counter-name-'+index);
     const option=[...breathField.options].find(item=>item.value===counter.id);
@@ -314,7 +319,7 @@ function validateCasting(value){
     ${spellTiles(SkazStorage.stats(),sheet)}${breathDetails}
     ${sheet.counters.map(c=>`<div class="action-row"><strong>${esc(c.name)}</strong><span>${c.current} / ${c.max}</span></div>${featHint(c,true)}`).join('')}`
     :'<p>Класс и ручные счётчики будут убраны. Вернутся прежние ячейки и вдохновение барда. Хиты, золото, инвентарь и ручные характеристики сохранятся. Чтобы сохранить копию ручного листа, сначала выбери «Экспортировать игру» в меню.</p>';
-   const keepReview=Boolean(focusLevel&&sheet);
+   const keepReview=Boolean((focusLevel||section==='magic')&&sheet);
    const waitingStatus=keepReview?'<p id="sheet-review-status" role="status" class="visually-hidden" tabindex="-1"></p><span id="sheet-review-announcement" role="status" class="visually-hidden"></span>':'';
    modal(`<h2 id="sheet-review-title" tabindex="-1">${reviewTitle}</h2>
     <div class="sheet-review" data-fit-dialog-viewport data-safe-entry${routeScope}>${sheetDetails}${SkazProfileRules.render(warnings,true,{sheet,featCounterMaxima})}</div>
@@ -357,7 +362,9 @@ function validateCasting(value){
       await attempt.result;
      }
      if(reviewOpen())closeModal();
-     toast(SkazStorage.requiresLevelReview?.()?'Лист сохранён. Нажми «Сверить уровни» для расчётов классов.':'Ручной лист сохранён');
+     const levelReview=SkazStorage.requiresLevelReview?.();
+     toast(levelReview?'Лист сохранён. Нажми «Сверить уровни» для расчётов классов.':'Ручной лист сохранён',
+       undefined,{bookSaved:section==='magic'&&!levelReview});
     }catch(error){
      if(!reviewOpen())return toast(error.message);
      needsReview=!attempt?.canRetry();

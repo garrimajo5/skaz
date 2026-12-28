@@ -2945,7 +2945,7 @@ const SkazStorage = (() => {
     if (['open-inventory','nav-inventory','catalog-inventory-open'].includes(id)) {if(typeof go==='function' && location.protocol!=='file:'){closeModal();if(!event.target.closest('button')?.dataset?.page)go('inventory');}else inventory();}
     if (id === 'edit-sheet') SkazCharacterSheet.edit({section:'class'});
     if (id === 'edit-sheet-resources') SkazCharacterSheet.edit({section:'counters',focusReturn:event.target.closest('button')});
-    if (id === 'edit-sheet-magic') {if(characterSheet)SkazCharacterSheet.edit({section:'magic'});else editResources('slots');}
+    if (id === 'edit-sheet-magic') {if(characterSheet)SkazCharacterSheet.edit({section:'magic',focusReturn:event.target.closest('button')});else editResources('slots');}
     if (id === 'edit-hero-health') editResources('health');
     if (id === 'edit-stats') editStats();
     if (id === 'edit-resources') editResources();
