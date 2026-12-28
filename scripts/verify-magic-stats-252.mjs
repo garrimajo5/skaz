@@ -270,6 +270,62 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
      await frame(page);
      assert.equal(writes.length,2);
      assert.deepEqual(writes[1],writes[0]);
+     if(mode.includes('-book-')){
+      await page.keyboard.press('Escape');
+      await route('library');
+      await el('[data-catalog-kind=spell]').press('Enter');
+      const opener=el('#catalog-results [data-catalog-entry]').first();
+      await opener.press('Enter');
+      const editor=el('#catalog-add-spell'),message=el('#catalog-book-status');
+      await message.waitFor();
+      assert.ok(await editor.isDisabled());
+      assert.match(await message.innerText(),/После сохранения листа/);
+      const oldFocus=await page.evaluate(()=>document.activeElement.id);
+      const changed=mode.endsWith('-changed');
+      if(changed){
+       await page.route(url=>url.pathname==='/api/catalog'&&url.searchParams.get('kind')==='spell',async route=>{
+        const response=await route.fetch(),json=await response.json();
+        json.entries[0].text='Новая версия описания';
+        await route.fulfill({response,json});
+       });
+      }
+      hold.resolve();
+      await ready.waitFor();
+      await el('#catalog-results[aria-busy=false]').waitFor();
+      await frame(page);
+      if(changed){
+       await message.getByText(/Открой карточку заново/).waitFor();
+       assert.ok(await editor.isDisabled());
+       assert.ok(await el('#catalog-known').isDisabled());
+      }else{
+       await el('#catalog-add-spell:enabled').waitFor();
+       assert.equal(await editor.getAttribute('aria-disabled'),'false');
+       assert.ok(!await editor.getAttribute('title'));
+       assert.equal(await message.textContent(),'Ещё не в книге');
+       assert.equal(await page.evaluate(()=>document.activeElement.id),oldFocus);
+      }
+      assert.equal(writes.length,2);
+      assert.equal((await read()).revision,before.revision+1);
+      if(!changed){
+       if(mode.endsWith('-edit')){
+        await editor.tap();
+        await el('#spellbook-save').waitFor();
+        await page.keyboard.press('Escape');
+        await frame(page);
+        assert.equal((await read()).revision,before.revision+1);
+       }else{
+        const mark=el('#catalog-known');
+        assert.equal(await mark.getAttribute('aria-disabled'),'false');
+        await mark.press('Enter');
+        await el('#dialog').waitFor({state:'hidden'});
+        await el('[data-catalog-book]').first().filter({hasText:/Изменить отметку/}).waitFor();
+        assert.equal((await read()).revision,before.revision+2);
+       }
+      }
+      assert.deepEqual(errors,[]);
+      console.log(theme,width,height,mode,'OK');
+      return;
+     }
      if(mode.includes('-pager-')){
       await page.keyboard.press('Escape');
       await route('library');
@@ -567,6 +623,8 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:flags.length?['--blink-settings=minimumFontSize=24']:[]});
 try{
  for(const profile of [
+  [390,844,'atlas','inventory-lost-book-edit'],[744,1133,'coal','play-503-book-mark'],
+  [1133,744,'polar','inventory-429-reload-book-changed'],[568,320,'atlas','play-lost-book-changed'],
   [744,1133,'atlas','inventory-lost-pager-heading'],[744,1133,'atlas','play-lost-reload-pager-prev'],
   [1133,744,'coal','inventory-503-pager-next'],[390,844,'polar','play-429-pager-prev'],
   [390,844,'atlas','inventory-lost-pager-pending'],[568,320,'coal','play-503-pager-pending'],

@@ -92,6 +92,8 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
       handlers.input({target:{name:'q',value:'draft',form}});
       return fire;
     },
+    sheetState(value){context.SkazStorage.sheetSaveStatus=()=>value;},
+    learningMode(value){spellLearning=value;},
     pagerReturn(id,{disabled=false}={}){
       const catalog=vm.runInContext('SkazCatalog',context);
       const resume=catalog.captureResultFocus({id,isConnected:false});
@@ -2151,5 +2153,40 @@ test('late pagination focus checks the current game, draft, button availability 
   if(reason==='draft')h.draft('q','other');
   if(reason==='dialog')h.otherModal();
   assert.equal(restore(),reason==='same',reason);
+ }
+});
+
+test('open reader resumes a pending sheet only for the same owner, spell, permissions and learning mode',async()=>{
+ const spell={...entry,id:'pending-spell',kind:'spell',spell:{level:1,components:['V']}};
+ for(const scenario of ['same','account','game','permission','mode','content','closed','always']){
+  const h=harness('http:',true);
+  const load=async data=>{
+   const [list,sources]=h.requests.slice(-2);
+   respond(list,{entries:[data],total:1});respond(sources,coverage);
+   await settle();
+   const owned=scenario==='always'?[{catalogId:spell.id,status:'prepared',alwaysPrepared:true}]:[];
+   h.requests.filter(r=>r.book).at(-1).resolve({entries:owned});
+   await settle();
+  };
+  h.sheetState('saving');h.setCharacterAllowed(false);
+  h.submit('fixture',{kind:'spell'});await load(spell);
+  const editor=h.spellControls['catalog-add-spell'];
+  editor.disabled=true;
+  h.detail();
+  assert.match(h.spellControls['catalog-book-status'].textContent,/После сохранения/);
+  if(scenario==='closed')h.close();
+  if(scenario==='mode')h.learningMode('known');
+  h.sheetState(null);
+  h.setCharacterAllowed(scenario!=='permission');
+  h.setOwner(scenario==='game'?'another:1':'hero:1',scenario==='account'?'user-b':'user-a');
+  h.updateResources();
+  await load(scenario==='content'?{...spell,text:'Changed'}:spell);
+  assert.equal(editor.disabled,scenario!=='same',scenario);
+  assert.equal(h.marks.length,0);
+  if(scenario==='same'){
+   editor.onclick();
+   assert.equal(h.additions[0].id,spell.id);
+  }
+  if(scenario==='always')assert.match(h.spellControls['catalog-book-status'].textContent,/Постоянно/);
  }
 });
