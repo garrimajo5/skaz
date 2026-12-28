@@ -844,6 +844,11 @@ const SkazPlay = (()=>{
   const sheet=SkazStorage.sheetSaveStatus?.();
   const state=sheet||SkazStorage.selectionStatus?.();
   if(sheet==='saving')return '<p>Сохраняем лист персонажа…</p><p>Заклинания и расходники появятся после сохранения.</p>';
+  if(sheet==='rejected'){
+   const reason=SkazStorage.sheetRefusalMessage?.();
+   return '<h2>Сервер отклонил изменения листа</h2>'+(reason?'<p>'+escape(reason)+'</p>':'')+
+    '<p>Перед загрузкой актуального листа можно скачать черновик.</p><button id="play-review-sheet" aria-haspopup="dialog">Сверить изменения</button>';
+  }
   if(sheet==='denied')return '<h2>Нет доступа к изменению листа</h2><p>Проверь доступ к игре в меню СКАЗ.</p>';
   if(state==='denied')return '<h2>Нет доступа к выбранному персонажу</h2><p>Проверь доступ к игре в меню СКАЗ.</p>';
   if(state==='conflict')return '<h2>Игра изменилась</h2><p>Сверь изменения в меню СКАЗ.</p>';

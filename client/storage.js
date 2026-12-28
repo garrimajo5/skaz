@@ -34,6 +34,9 @@ const SkazStorage = (() => {
   let privateServer = false, permissions = null, characterStats=null,characterSheet=null;
   const baseStats={abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18},armorClass:14,initiative:2,speed:30};
   function normalizedSheet(value){if(value===undefined||value===null)return null;if(typeof SkazCharacterSheet==='undefined')throw new Error('Редактор ручного листа не загрузился');const {runeShaper,highSorcery,adeptSpells,touchedSpells,initiateSpells,cartomancer,...sheet}=value;return SkazCharacterSheet.validate(sheet);}
+  const retryableSheetFailure=code=>!code||code===429||code>=500;
+  // Persist only the refusal code. Keep the server explanation in this tab.
+  const sheetRefusals=new WeakMap();
   function startSheetSave(sheet,key,formDraftKey){
     if(key!==snapshotKey()||!can('character'))throw new Error('Игра или права изменились');
     const command={operation:'character-sheet',mutationId:crypto.randomUUID(),expectedRevision:revision,characterId:activeContext.characterId,sheet:normalizedSheet(sheet),...(formDraftKey?{formDraftKey}:{})};
@@ -46,7 +49,7 @@ const SkazStorage = (() => {
     }
     const sameAttempt=()=>pending===command&&key===snapshotKey();
     const canRetry=()=>lastFailure&&sameAttempt()&&status==='pending'&&!command.permissionDenied&&
-      (!lastFailure.status||lastFailure.status===429||lastFailure.status>=500);
+      retryableSheetFailure(lastFailure.status);
     const canReviewCurrent=()=>Boolean(lastFailure)&&sameAttempt()&&['conflict','denied','pending'].includes(status)&&!canRetry();
     return {result:send(),canRetry,canReviewCurrent,
       reviewCurrent:()=>canReviewCurrent()&&reviewCurrentData(command),
@@ -390,6 +393,7 @@ const SkazStorage = (() => {
     if(['conflict','resource-conflict','denied'].includes(status))return {text:status==='denied'?'Нет доступа':'Нужен выбор · '+(number==='0'?'1':number),kind:'conflict',icon:'warning'};
     if(status==='resource-pending')return {text:'Ждём ответа · '+number,kind:'pending',icon:'offline'};
     if(status==='error'&&pending)return {text:'Сбой чтения · '+number,kind:'pending',icon:'warning'};
+    if(sheetSaveStatus()==='rejected')return {text:'Лист отклонён',kind:'pending',icon:'warning'};
     if(status==='pending'&&restoredCommands.has(pending))return {text:'Нет ответа · '+number,kind:'pending',icon:'warning'};
     if(['error','pending'].includes(status))return {text:'Без сети · ждут '+number,kind:'pending',icon:'offline'};
     if(status==='ready'&&message===remoteCheckWarning)return {text:'Сбой проверки связи',kind:'pending',icon:'offline'};
@@ -451,7 +455,9 @@ const SkazStorage = (() => {
   }
 
   function sheetSaveStatus(){
-    return pending?.operation==='character-sheet'&&['saving','pending','conflict','denied'].includes(status)?status:null;
+    if(pending?.operation!=='character-sheet')return null;
+    if(status==='pending'&&pending.sheetRefusal)return pending.sheetRefusal===409?'conflict':'rejected';
+    return ['saving','pending','conflict','denied'].includes(status)?status:null;
   }
   function selectionStatus(){
     return pending?.operation==='select'?status:null;
@@ -475,6 +481,7 @@ const SkazStorage = (() => {
       conflict: 'Другая вкладка уже изменила данные',
       stale: 'В другом окне есть изменения', denied: 'Сервер отклонил изменение по правам доступа',
     };
+    if(sheetSaveStatus()==='rejected')labels.pending='Сервер отклонил изменения листа';
     if(status==='denied'&&pending&&!pending.permissionDenied)labels.denied='Нет доступа к игре';
     if(status==='error'&&pending)labels.error='Не удалось загрузить игру';
     if(pending?.operation==='select'){
@@ -655,6 +662,7 @@ const SkazStorage = (() => {
       if(discard)pending=null;
       else try { pending = JSON.parse(localStorage.getItem(pendingKey) || 'null'); } catch { pending = null; }
       status = pending ? pending.permissionDenied ? 'denied' : pending.personConflict ? 'conflict' : 'pending' : 'ready';
+      if(sheetSaveStatus()==='conflict')status='conflict';
       if(status==='pending'&&typeof pending==='object'){
         restoredCommands.add(pending);
         if(pending.operation==='character-biography')message='Игра загружена. Повторное сохранение не применит изменение дважды.';
@@ -682,6 +690,7 @@ const SkazStorage = (() => {
   function retryBlocker() {
     if (pending?.permissionDenied) return 'denied';
     if (pending?.personConflict) return 'person';
+    if (pending?.operation==='character-sheet'&&pending.sheetRefusal)return 'sheet';
     if (pending?.operation==='campaign-import' && !pending.file) return 'file';
     return null;
   }
@@ -734,12 +743,13 @@ const SkazStorage = (() => {
       message='Открой «Кампания → Перенос кампании» и выбери тот же файл, чтобы повторить запрос.';
       paint();throw new Error(message);
     }
+    if(blocker==='sheet')throw new Error('Сначала сверь черновик с актуальным листом.');
     if(blocker==='person')throw new Error('Сначала сверь черновик с актуальной карточкой кампании.');
     if(blocker==='denied')throw new Error('Сервер отклонил этот черновик по правам. Скачай его и загрузи актуальную игру.');
     restoredCommands.delete(pending);
     status = 'saving'; message = ''; paint();
     try {
-      const { operation, formDraftKey, permissionDenied, personConflict, campaignFileHash, walletOnly, ...body } = pending;
+      const { operation, formDraftKey, permissionDenied, personConflict, sheetRefusal, campaignFileHash, walletOnly, ...body } = pending;
       if(operation==='campaign-person'){body.operation=body.personOperation;delete body.personOperation;}
       if(operation === 'inventory-charges'){body.operation=body.chargeAction;delete body.chargeAction;}
       if (operation === 'place-create' || operation === 'place-update') body.operation = operation === 'place-create' ? 'create' : 'update';
@@ -751,6 +761,11 @@ const SkazStorage = (() => {
       return payload;
     } catch (error) {
       if([403,404].includes(error.status)&&pending){pending.permissionDenied=true;rememberDraft();}
+      if(pending?.operation==='character-sheet'&&!pending.permissionDenied&&!retryableSheetFailure(error.status)){
+        pending.sheetRefusal=error.status;
+        sheetRefusals.set(pending,error.message);
+        rememberDraft();
+      }
       if(error.status===409&&pending?.operation==='campaign-person'){pending.personConflict=true;rememberDraft();}
       status = [403,404].includes(error.status) ? 'denied' : error.status === 409 ? 'conflict' : 'pending';
       if(status==='pending'&&error.status&&pending&&typeof pending==='object')restoredCommands.add(pending);
@@ -2921,6 +2936,10 @@ const SkazStorage = (() => {
   document.addEventListener('click', async event => {
     if(typeof SkazCharacterSheet!=='undefined'&&SkazCharacterSheet.suppressTrackerClick?.(event))return;
     const id = event.target.closest('button')?.id;
+    if(id==='play-review-sheet'&&sheetSaveStatus()==='rejected'){
+      reviewCurrentData();
+      return;
+    }
     if(id==='play-selection-menu'){
       const menu=document.getElementById('session-menu'),retry=document.getElementById('sync-retry');
       if((selectionStatus()!=='pending'&&sheetSaveStatus()!=='pending')||retryBlocker()||!menu||!retry)return;
@@ -3000,5 +3019,5 @@ const SkazStorage = (() => {
   function contextKey(){return JSON.stringify(activeContext);}
   document.addEventListener('change',event=>{if(event.target.id!=='show-examples')return;try{localStorage.setItem('skaz-show-examples',String(event.target.checked));render();}catch{toast('Не удалось сохранить настройку браузера');}});
   window.addEventListener('online',()=>{if(resourceQueue?.length)void flushResources();});
-  return { walletOpensInventory, runeShaper:()=>structuredClone(runeShaper),saveRuneShaper,highSorcery:()=>structuredClone(highSorcery),saveHighSorcery,adeptSpells:()=>structuredClone(adeptSpells),saveAdeptSpell,touchedSpells:()=>structuredClone(touchedSpells),saveTouchedSpell,initiateSpells:()=>structuredClone(initiateSpells),saveInitiateSpell,initiateSpellPreview,cartomancer:()=>structuredClone(cartomancer),cartomancerPreview,saveCartomancer,biography:()=>({...characterBiography}), saveBiography, shortRestProfile, confirmProfileInitiative, featInitiativeRecoveryAvailable, featShortRestAvailable:()=>featShortRestAvailable, hasBoundFeatCounters:()=>featCounterIds.length>0||Boolean(characterSheet?.dragonbornBreath||runeShaper?.hasInscriptions||highSorcery?.counterIds.length||highSorcery?.needsRest), historyAvailable, revealMenuFocus, resourceWriteInFlight:()=>resourceSending, campaignPeopleAvailable, campaignApi, classCheckBenefits:()=>classCheckBenefits?structuredClone(classCheckBenefits):null,classSaveBenefits:()=>classSaveBenefits?structuredClone(classSaveBenefits):null,classFeats:()=>structuredClone(classFeats),classSkills:()=>classSkills?structuredClone(classSkills):null,unlimitedResources:()=>structuredClone(unlimitedResources),isSpellSlotCounter:id=>spellSlotCounterIds.has(id)||/^(?:ячейки|ячейка)\s+[1-9](?:\s*[-‑]?(?:го|й))?\s+круга$/iu.test(characterSheet?.counters.find(c=>c.id===id)?.name.trim()??''),isBoundClassCounter:id=>boundClassCounterIds.has(id),featCounterRule:id=>featCounterRules.get(id),canAgreeFeatLimits:()=>featLimitWrites,isProficiencyFeatCounter:id=>proficiencyFeatCounterIds.has(id),spellLearningMode:()=>spellLearning, editCharges, playResourceLists, selectionStatus, sheetSaveStatus, refreshAfterAdvancement:()=>load({retainPages:advancementPages}), acceptAdvancement, hasMulticlassProfile:()=>multiclassHistory, requiresLevelReview:()=>requiresLevelReview, characterClassLabel:()=>multiclassClassLabel||characterSheet?.className||'', editStats, advancementAvailable, advancementScope, personalTransferScope, reloadAfterArtTransfer, personalArtReadScope, personalArtScope, castSpell,pendingResourceIndices,inventoryData,spendInventoryOne,pendingCount,canResource,resourceConflictInContext,resourceReadPending,resourceDelta,resourceGeneration:()=>resourceGeneration,flushResources, showExamples, sheetDraft:(read,restore,variant)=>entityFormDraft('sheet',{id:activeContext.characterId},activeContext.characterId,read,restore,SkazCharacterSheet.validDraft,variant),sheet:()=>structuredClone(characterSheet),saveSheet,startSheetSave,changeCounter,stats:()=>structuredClone(characterStats||baseStats),manualStats:()=>characterStats!==null,membersData, changeMembers, readyToDisplay:()=>demo||loaded, can, profileEditorsAvailable, decorate, access:()=>permissions?{...permissions}:null, commit, paint, settings, sessionReviewData, newCharacter, inventory, updateInventoryResources, addInventory, removeInventory, spellbook, spellbookData, editSpell, setSpell, queuedSpellbook, questList, editQuest, proposalsData, newProposal, reviewProposal, questsData, setQuestStep, placesData, editPlace, snapshotKey, preference, setTheme, currentSession, sessionTitle, sessionDate: () => sessionInfo?.playedOn || '', contextKey: () => JSON.stringify(activeContext), editable: () => can('character'), boot: () => demo ? paint() : load() };
+  return { walletOpensInventory, runeShaper:()=>structuredClone(runeShaper),saveRuneShaper,highSorcery:()=>structuredClone(highSorcery),saveHighSorcery,adeptSpells:()=>structuredClone(adeptSpells),saveAdeptSpell,touchedSpells:()=>structuredClone(touchedSpells),saveTouchedSpell,initiateSpells:()=>structuredClone(initiateSpells),saveInitiateSpell,initiateSpellPreview,cartomancer:()=>structuredClone(cartomancer),cartomancerPreview,saveCartomancer,biography:()=>({...characterBiography}), saveBiography, shortRestProfile, confirmProfileInitiative, featInitiativeRecoveryAvailable, featShortRestAvailable:()=>featShortRestAvailable, hasBoundFeatCounters:()=>featCounterIds.length>0||Boolean(characterSheet?.dragonbornBreath||runeShaper?.hasInscriptions||highSorcery?.counterIds.length||highSorcery?.needsRest), historyAvailable, revealMenuFocus, resourceWriteInFlight:()=>resourceSending, campaignPeopleAvailable, campaignApi, classCheckBenefits:()=>classCheckBenefits?structuredClone(classCheckBenefits):null,classSaveBenefits:()=>classSaveBenefits?structuredClone(classSaveBenefits):null,classFeats:()=>structuredClone(classFeats),classSkills:()=>classSkills?structuredClone(classSkills):null,unlimitedResources:()=>structuredClone(unlimitedResources),isSpellSlotCounter:id=>spellSlotCounterIds.has(id)||/^(?:ячейки|ячейка)\s+[1-9](?:\s*[-‑]?(?:го|й))?\s+круга$/iu.test(characterSheet?.counters.find(c=>c.id===id)?.name.trim()??''),isBoundClassCounter:id=>boundClassCounterIds.has(id),featCounterRule:id=>featCounterRules.get(id),canAgreeFeatLimits:()=>featLimitWrites,isProficiencyFeatCounter:id=>proficiencyFeatCounterIds.has(id),spellLearningMode:()=>spellLearning, editCharges, playResourceLists, selectionStatus, sheetSaveStatus, sheetRefusalMessage:()=>sheetRefusals.get(pending), refreshAfterAdvancement:()=>load({retainPages:advancementPages}), acceptAdvancement, hasMulticlassProfile:()=>multiclassHistory, requiresLevelReview:()=>requiresLevelReview, characterClassLabel:()=>multiclassClassLabel||characterSheet?.className||'', editStats, advancementAvailable, advancementScope, personalTransferScope, reloadAfterArtTransfer, personalArtReadScope, personalArtScope, castSpell,pendingResourceIndices,inventoryData,spendInventoryOne,pendingCount,canResource,resourceConflictInContext,resourceReadPending,resourceDelta,resourceGeneration:()=>resourceGeneration,flushResources, showExamples, sheetDraft:(read,restore,variant)=>entityFormDraft('sheet',{id:activeContext.characterId},activeContext.characterId,read,restore,SkazCharacterSheet.validDraft,variant),sheet:()=>structuredClone(characterSheet),saveSheet,startSheetSave,changeCounter,stats:()=>structuredClone(characterStats||baseStats),manualStats:()=>characterStats!==null,membersData, changeMembers, readyToDisplay:()=>demo||loaded, can, profileEditorsAvailable, decorate, access:()=>permissions?{...permissions}:null, commit, paint, settings, sessionReviewData, newCharacter, inventory, updateInventoryResources, addInventory, removeInventory, spellbook, spellbookData, editSpell, setSpell, queuedSpellbook, questList, editQuest, proposalsData, newProposal, reviewProposal, questsData, setQuestStep, placesData, editPlace, snapshotKey, preference, setTheme, currentSession, sessionTitle, sessionDate: () => sessionInfo?.playedOn || '', contextKey: () => JSON.stringify(activeContext), editable: () => can('character'), boot: () => demo ? paint() : load() };
 })();

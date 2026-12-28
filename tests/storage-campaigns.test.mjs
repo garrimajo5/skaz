@@ -2621,6 +2621,43 @@ test('a newer acknowledgement for another hero or session cannot clear any manua
  }
 });
 
+test('sheet form and session menu agree about retry eligibility before and after reload',async()=>{
+ for(const [code,expected] of [[400,'rejected'],[403,'denied'],[404,'denied'],[409,'conflict'],[422,'rejected'],[429,'pending'],[503,'pending'],[0,'pending']]){
+  const local=memory(),session=memory(),calls=[];
+  const request=async(url,options)=>{
+   if(!options.method)return response(payload(0));
+   calls.push(JSON.parse(options.body));
+   if(!code)throw new Error('test network loss');
+   return {ok:false,status:code,json:async()=>({error:'Test rejection reason'})};
+  };
+  const h=harness(local,session,request);
+  await h.api.boot();
+  const attempt=h.api.startSheetSave(ownSheet(),h.api.snapshotKey());
+  assert.equal(h.api.sheetSaveStatus(),'saving');
+  await assert.rejects(attempt.result);
+  const retry=expected==='pending';
+  assert.equal(Boolean(attempt.canRetry()),retry);
+  assert.equal(attempt.canReviewCurrent(),!retry);
+  const restored=harness(local,session,request);
+  await restored.api.boot();
+  for(const view of [h,restored]){
+   view.api.paint();
+   assert.equal(view.api.sheetSaveStatus(),expected,String(code));
+   const menu=view.get('session-menu-content').innerHTML;
+   assert.equal(menu.includes('id="sync-retry"'),retry,String(code));
+   assert.match(menu,/id="sync-current"/);
+   if(!retry)await view.click('sync-retry');
+  }
+  assert.equal(restored.api.sheetRefusalMessage(),undefined);
+  assert.equal(calls.length,1);
+  if(retry){
+   await restored.click('sync-retry');
+   assert.deepEqual(calls[1],calls[0]);
+   assert.ok(!('sheetRefusal' in calls[1]));
+  }
+ }
+});
+
 test('manual sheet delivery loss retains raw form and retries the identical command after reload',async()=>{
  const local=memory(),session=memory(),calls=[],h=harness(local,session,async(url,options)=>{if(options.method){calls.push(options.body);throw new Error('lost response');}return response(payload(0));});await h.api.boot();h.click('edit-sheet');sheetFields(h);h.get('#sheet-level').value='01';h.get('#sheet-form').oninput();const key=sheetDraftKeys(local)[0];h.get('#sheet-form').onsubmit({preventDefault(){}});h.get('#sheet-back').onclick();assert.match(h.dialog(),/id="sheet-level"[^>]*value="01"/);sheetFields(h);h.get('#sheet-level').value='01';h.get('#sheet-form').onsubmit({preventDefault(){}});await h.get('#sheet-confirm').onclick();assert.equal(JSON.parse(local.getItem(key)).values.level,'01');assert.equal(h.api.sheet(),null);
  const reload=harness(local,session,async(url,options)=>{if(options.method){calls.push(options.body);return response({...payload(1),characterSheet:JSON.parse(options.body).sheet});}return response(payload(0));});await reload.api.boot();await reload.click('sync-retry');assert.equal(calls.length,2);assert.equal(calls[0],calls[1]);assert.equal(JSON.parse(calls[0]).sheet.level,1);assert.equal(JSON.parse(calls[0]).formDraftKey,undefined);assert.equal(local.getItem(key),null);assert.equal(reload.api.sheet().level,1);
