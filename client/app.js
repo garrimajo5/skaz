@@ -3928,6 +3928,14 @@ function touchTargetChanged(target,point){
 }
 function guardWorkspaceTouch(event){
  if(!event.cancelable||event.touches.length)return;
+ // A browser can snap a tap in the gap between controls to the nearest
+ // command (including End combat). Require release on the original control.
+ const command=event.target.closest('.play-screen :is(button:not([data-tracker]),select,summary)');
+ if(command){
+  const point=event.changedTouches[0];
+  if(!command.contains(document.elementFromPoint(point.clientX,point.clientY)))event.preventDefault();
+  return;
+ }
  const target=event.target.closest(workspacePressTargets+', button[data-tracker]');
  if(target&&touchTargetChanged(target,event.changedTouches[0]))event.preventDefault();
 }
