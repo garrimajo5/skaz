@@ -1895,6 +1895,12 @@ function restoreSheetReturn(saved){
   restoreBiographyAnchor(block,saved.anchor);
   return;
  }
+ if(field&&sheetKeyboardHeight()==null&&field.style.getPropertyValue('--hero-editor-space')){
+  // A taller layout may fit the full editor again after a short landscape turn.
+  field.style.removeProperty('--hero-editor-space');
+  const id=field.id.slice('hero-bio-input-'.length);
+  resizeIdleBiography(biographyDrafts.get(id),id);
+ }
  // A rotation can put the previous reading position below the navigation.
  // The toolbar still follows the header on a remounted sheet. It will stick
  // to the top once we scroll to the draft, even if it starts below the fold.

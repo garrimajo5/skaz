@@ -796,6 +796,12 @@ body[data-theme="polar"] .play-effects {
  .hero-toolbar .profile-sections { flex:1; margin:0; }
  .hero-toolbar .workspace-actions { flex:none; }
 }
+/* A visual-only keyboard can leave the wide layout with room for just one row. */
+@media (min-width:1000px) and (min-height:600px) and (orientation:landscape) {
+ .hero-toolbar.short-keyboard { display:flex; align-items:center; gap:8px; padding-block:2px; }
+ .hero-toolbar.short-keyboard .profile-sections { flex:1; margin:0; padding-block:1px; }
+ .hero-toolbar.short-keyboard .workspace-actions { flex:none; }
+}
 /* Keep the section row usable when the full level label would wrap across several lines. */
 @media (max-width:539px) and (min-height:350px) {
  .hero-toolbar { display:block; padding-block:4px; }

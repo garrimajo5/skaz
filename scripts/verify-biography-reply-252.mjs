@@ -4,9 +4,9 @@ import {resolve} from 'node:path';
 import {createFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
 
-const reload=process.argv[2]==='--reload',denied=process.argv[2]==='--denied';
-const [playwright,executable,...extra]=process.argv.slice(reload||denied?3:2);
-if(!playwright||extra.length)throw Error('Usage: node scripts/verify-biography-reply-252.mjs [--reload|--denied] ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON [CHROMIUM_EXECUTABLE]');
+const reload=process.argv[2]==='--reload',denied=process.argv[2]==='--denied',large=process.argv[2]==='--large-type';
+const [playwright,executable,...extra]=process.argv.slice(reload||denied||large?3:2);
+if(!playwright||extra.length)throw Error('Usage: node scripts/verify-biography-reply-252.mjs [--reload|--denied|--large-type] ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON [CHROMIUM_EXECUTABLE]');
 const {chromium}=createRequire(resolve(playwright))('playwright');
 const origin='http://127.0.0.1:4337';
 const endpoint=origin+'/api/character-biography';
@@ -812,7 +812,8 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
  }
 }
 
-const browser=await chromium.launch(executable?{executablePath:resolve(executable)}:{channel:'msedge'});
+const engine=executable?{executablePath:resolve(executable)}:{channel:'msedge'};
+const browser=await chromium.launch({...engine,args:large?['--blink-settings=minimumFontSize=24']:[]});
 try{
  console.log(browser.version());
  for(const profile of profiles)await check(browser,profile);
