@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve,join} from 'node:path';
 import {mkdirSync} from 'node:fs';
+import {frame,resizeVisibleArea,assertEditorFocus} from './summon-viewport-252.mjs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const [pkg,dir,mode='']=process.argv.slice(2);
@@ -12,7 +13,6 @@ const extraItems=['adamantine-armor','amulet-of-health','animated-shield','armor
  'arrow-catching-shield','bag-of-holding','belt-of-dwarvenkind','belt-of-fire-giant-strength',
  'belt-of-frost-giant-strength'].map(id=>'srd51:2014:item:'+id);
 const fixture=createQuickAccessFixture({chargedItem:true,extraItems});
-const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const browser=await chromium.launch({
  ...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),
  ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]
@@ -47,6 +47,22 @@ try{
    return [r.top+2,r.bottom-2].every(y=>b.contains(document.elementFromPoint(r.left+r.width/2,y)));
   }),'overlap '+label);
  };
+ await action.click();await amount.fill('2');
+ for(const [width,height,visible,offset] of [[320,568,220,4],[568,320,165,25],[820,1180,335,0],[1180,820,245,30]]){
+  await page.setViewportSize({width,height});await frame(page);
+  await resizeVisibleArea(page,visible,offset);
+  await assertEditorFocus(amount);
+  for(const [key,id] of [['Shift+Tab','operation'],['Shift+Tab','unit'],['Tab','operation'],['Tab','amount']]){
+   await page.keyboard.press(key);await frame(page);
+   await assertEditorFocus(page.locator('#charges-'+id));
+  }
+  assert.equal(await amount.inputValue(),'2');
+ }
+ await resizeVisibleArea(page,null,null);
+ await edit.waitFor();
+ await page.keyboard.press('Escape');await check('keyboard');
+ assert.equal(await balance(),null);
+ await goPlay();
  for(const [w,h] of [[390,844],[820,1180],[1180,820],[844,390],[320,240]]){
   await action.click();await amount.fill('2');
   await page.setViewportSize({width:w,height:h});await frame(page);
