@@ -291,6 +291,28 @@ async function check(width,height,theme,retry){
   await frame(page);
   await checkScrollbar();
   await visible(acid);
+  // One Tab from the final filter should enter the results, not the whole region.
+  const all=page.locator('[data-play-spell-scope=all]');
+  await all.press('Enter');
+  const shortcut=page.locator('#play-show-consumables');
+  await shortcut.press('Tab');
+  await frame(page);
+  await visible(page.locator('[data-play-read=spell]').first());
+  const last=page.locator('[data-play-read=spell]').last();
+  await last.press('Enter');
+  await page.locator('#dialog[open]').waitFor();
+  await rotate(height,width);
+  await page.keyboard.press('Escape');
+  await frame(page);
+  await visible(last);
+  assert.equal(await all.getAttribute('aria-pressed'),'true');
+  await shortcut.tap();
+  await frame(page);
+  await rotate(width,height);
+  assert.equal(await page.evaluate(()=>document.activeElement.id),'play-consumables-title');
+  await page.keyboard.press('Tab');
+  await frame(page);
+  await visible(item);
   for(const control of [item,cure,cast]){
    await rotate(height,width);
    await centre(control);
