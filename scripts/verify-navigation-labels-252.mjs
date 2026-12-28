@@ -8,7 +8,7 @@ import {resolve} from 'node:path';
 const mode=process.argv[3];
 const checks=new Map([
  ['--short-sidebar',verifyShortSidebar],['--short-sidebar-fallback',verifyShortSidebar],
- ['--tablet-route',verifyTabletRoute],['--dock-pan',verifyDockPan],['--dock-focus',verifyDockFocus],['--note-route',verifyNoteRoute],
+ ['--tablet-route',verifyTabletRoute],['--dock-pan',verifyDockPan],['--dock-press',verifyDockPress],['--dock-focus',verifyDockFocus],['--note-route',verifyNoteRoute],
  ['--heading',verifyHeadingInsets],['--resources',verifyResourceInsets],
  ['--sheet',verifySheetInsets],['--health',verifyHealthInsets],
  ['--wallet',verifyWalletInsets],['--combat',verifyCombatInsets],
@@ -96,6 +96,50 @@ async function verifyDockFocus(page,session,size){
  await settle(page);
  assert.equal(await dock.locator('[aria-current=page]').getAttribute('data-page'),'spells');
  console.log(size,'dock focus OK');
+}
+
+async function verifyDockPress(page,session,size){
+ const dock=page.locator('.bottomnav'),buttons=dock.locator('button:visible');
+ let presses=0;
+ for(const [width,height] of [[320,568],[390,844],[568,320],[521,320],[744,1133]]){
+  await page.setViewportSize({width,height});
+  for(const [left,right] of [[0,0],[44,0],[0,44]]){
+   await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right,top:0,bottom:0}});
+   await settle(page);
+   if(await dock.evaluate(el=>el.scrollWidth-el.clientWidth)<15)continue;
+   for(const last of [true,false]){
+    const target=last?buttons.last():buttons.first();
+    // Leave only a partial target. locator.tap() would scroll it into view first.
+    await target.evaluate((button,last)=>{
+     const rail=button.closest('.bottomnav');
+     const delta=Math.min(button.offsetWidth-24,rail.scrollWidth-rail.clientWidth);
+     rail.scrollLeft=last?rail.scrollWidth-rail.clientWidth-delta:delta;
+    },last);
+    await settle(page);
+    const tap=await target.evaluate(button=>{
+     const rail=button.closest('.bottomnav'),box=button.getBoundingClientRect();
+     const start=rail.getBoundingClientRect().left+rail.clientLeft;
+     const x=(Math.max(start,box.left)+Math.min(start+rail.clientWidth,box.right))/2;
+     const events=[];
+     for(const type of ['mousedown','mouseup','click']){
+      button.addEventListener(type,()=>events.push([type,button.getBoundingClientRect().left]),{once:true,capture:true});
+     }
+     button.pressTrace=events;
+     return {x,y:box.top+box.height/2,left:box.left};
+    });
+    const label=JSON.stringify({size,width,height,left,right,last});
+    await page.touchscreen.tap(tap.x,tap.y);
+    await settle(page);
+    const events=await target.evaluate(button=>button.pressTrace);
+    assert.deepEqual(events,['mousedown','mouseup','click'].map(type=>[type,tap.left]),label);
+    const [row]=await target.evaluateAll(measure);
+    assert.ok(row.selected&&row.visible&&row.inside,label);
+    presses++;
+   }
+  }
+ }
+ assert.ok(presses>=2);
+ console.log(size,presses,'dock presses OK');
 }
 
 async function verifyDockPan(page,session,size){

@@ -1193,7 +1193,9 @@ $('.sidebar nav')?.addEventListener('focusin',event=>{
  revealSidebarControl(event.currentTarget,event.target.closest('button'));
 });
 $('.bottomnav')?.addEventListener('focusin',event=>{
- SkazUI.revealInlineControl(event.currentTarget,event.target.closest('button'));
+ const button=event.target.closest('button');
+ // The click reveals the selected tab. Do not pan between press and release.
+ if(button!==pressedWorkspaceControl)SkazUI.revealInlineControl(event.currentTarget,button);
 });
 const quickPartKey=node=>node.id||node.classList[0];
 const quickPartMarkup=new WeakMap();
@@ -4126,15 +4128,15 @@ function revealHeroSectionButton(target){
 document.addEventListener('focusin',rememberWorkspaceResizeFocus);
 // A tap also generates mousedown → focus → mouseup. Moving the button
 // during that sequence can send the click to the surrounding section.
-let pressedBiographyControl=null;
-$('#main')?.addEventListener('mousedown',event=>{
- pressedBiographyControl=event.button===0
-  ?event.target.closest?.('.hero-biography button, .hero-comparison summary'):null;
+let pressedWorkspaceControl=null;
+document.addEventListener('mousedown',event=>{
+ pressedWorkspaceControl=event.button===0
+  ?event.target.closest?.('.hero-biography button, .hero-comparison summary, .bottomnav button'):null;
 },true);
-function clearBiographyPress(){pressedBiographyControl=null;}
-document.addEventListener('mouseup',clearBiographyPress,true);
-document.addEventListener('keydown',clearBiographyPress,true);
-window.addEventListener('blur',clearBiographyPress);
+function clearWorkspacePress(){pressedWorkspaceControl=null;}
+document.addEventListener('mouseup',clearWorkspacePress,true);
+document.addEventListener('keydown',clearWorkspacePress,true);
+window.addEventListener('blur',clearWorkspacePress);
 $('#main')?.addEventListener('focusin',event=>{
  rememberSheetEditor(page==='hero'&&event.target.matches?.('.hero-biography-block textarea')?event.target:null);
  if(document.body.dataset.concentrationQuestion==='true'&&event.target.matches?.(':is(button,a,summary):focus-visible')){
@@ -4190,7 +4192,7 @@ $('#main')?.addEventListener('focusin',event=>{
   }
   rememberHeroFocusView();
  }else if(target.matches?.('.hero-comparison summary, .hero-biography button')){
-  if(target!==pressedBiographyControl)revealBelowHeroToolbar(target,true);
+  if(target!==pressedWorkspaceControl)revealBelowHeroToolbar(target,true);
   rememberHeroFocusView();
  }
 });
