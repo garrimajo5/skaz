@@ -991,8 +991,8 @@ const SkazCatalog = (() => {
       if(typeof revealCatalogSearch==='function')revealCatalogSearch({results:true});
       if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
     }
-    if(html!==null)rememberResults(region);
-    syncResultStatus(region,previousMessage);
+    if(html!==null)rememberResults(region,previousMessage);
+    else syncResultStatus(region,previousMessage);
     const resume=pendingResultFocus.get(region);
     pendingResultFocus.delete(region);
     resume?.();
@@ -1581,8 +1581,10 @@ const SkazCatalog = (() => {
   }
   // A replay can remove the reader's opener before its replacement results arrive.
   const pendingResultFocus=new WeakMap(), displayedCatalog=new WeakMap();
-  function rememberResults(region){
-    if(region)displayedCatalog.set(region,{owner:resultOwner,entries:result?.entries,offset,kind,query});
+  function rememberResults(region,message){
+    if(!region)return;
+    displayedCatalog.set(region,{owner:resultOwner,entries:result?.entries,offset,kind,query});
+    syncResultStatus(region,message);
   }
   const pageRequests=new WeakMap();
   const pageControls=new Set(['catalog-result-heading','catalog-prev','catalog-next','catalog-prev-bottom','catalog-next-bottom']);

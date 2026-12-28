@@ -60,6 +60,13 @@ try{
     await read.tap();
     assert.match(await l('#catalog-book-status').innerText(),/Сохранение отметки не подтверждено/);
     await p.keyboard.press('Escape');
+    if(mode==='503'||width===390){
+     await l('nav:visible [data-page="play"]:visible').first().press('Enter');
+     await l('#catalog-results').waitFor({state:'detached'});
+     await l('nav:visible [data-page="library"]:visible').first().press('Enter');
+     await b.waitFor();
+     assert.equal(await b.innerText(),'Сверить запись');
+    }
     if(width===320||mode==='503'){
      await l('#catalog-layout-list').press('Enter');
      await l('#catalog-layout-cards').press('Enter');
