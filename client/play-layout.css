@@ -1873,6 +1873,8 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
 #quick-state .quick-tools-panel #play-health-history svg { width: 16px; height: 16px; }
 @media (max-width: 700px) {
   .play-resources { flex-basis: 100%; }
+  /* Keep the four counters together at 568px with a scrollbar and 24px text. */
+  .play-turn-counts button { padding-inline: 4px; }
 }
 @media (max-width: 420px) {
   .play-turn-counts {
@@ -1901,6 +1903,11 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   color: var(--muted);
   font-size: var(--ui-small);
   overflow-wrap: anywhere;
+}
+@media (max-width: 700px) and (max-height: 360px) {
+  /* Show the controls before the hint when the bottom navigation takes a row. */
+  .play-turn-hint { order: 1; }
+  .play-turn-counts button { line-height: 1.15; }
 }
 #skip-to-resources { display: none; }
 
