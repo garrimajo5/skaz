@@ -3930,7 +3930,7 @@ function guardWorkspaceTouch(event){
  if(!event.cancelable||event.touches.length)return;
  // A browser can snap a tap in the gap between controls to the nearest
  // command (including End combat). Require release on the original control.
- const command=event.target.closest('.play-screen :is(button:not([data-tracker]),select,summary)');
+ const command=event.target.closest(':is(.play-screen,#dialog) :is(button:not([data-tracker]),select,summary), #dialog :is(input,textarea)');
  if(command){
   const point=event.changedTouches[0];
   if(!command.contains(document.elementFromPoint(point.clientX,point.clientY)))event.preventDefault();
@@ -3939,7 +3939,7 @@ function guardWorkspaceTouch(event){
  const target=event.target.closest(workspacePressTargets+', button[data-tracker]');
  if(target&&touchTargetChanged(target,event.changedTouches[0]))event.preventDefault();
 }
-for(const area of [$('.sidebar nav'),$('.bottomnav'),$('#main'),$('#quick-state-home')]){
+for(const area of [$('.sidebar nav'),$('.bottomnav'),$('#main'),$('#quick-state-home'),$('#dialog')]){
  area?.addEventListener('touchend',guardWorkspaceTouch,{passive:false});
 }
 
