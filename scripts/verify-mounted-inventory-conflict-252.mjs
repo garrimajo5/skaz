@@ -4,11 +4,12 @@ import {randomUUID} from 'node:crypto';
 import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-const [playwright,output,mode,...extra]=process.argv.slice(2);
-if(!playwright||!output||(mode&&mode!=='--large-type')||extra.length){
- throw new Error('Usage: node scripts/verify-mounted-inventory-conflict-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type]');
+const [playwright,output,...flags]=process.argv.slice(2);
+if(!playwright||!output||flags.some(flag=>!['--large-type','--retry'].includes(flag))){
+ throw new Error('Usage: node scripts/verify-mounted-inventory-conflict-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--retry]');
 }
-const largeType=mode==='--large-type';
+const largeType=flags.includes('--large-type');
+const retryMode=flags.includes('--retry');
 const repo=fileURLToPath(new URL('../',import.meta.url));
 const require=createRequire(resolve(playwright));
 const {chromium}=require('playwright');
@@ -170,15 +171,43 @@ async function run(browser,profile){
    await page.locator('#resource-review-accept').click();
    await page.getByRole('button',{name:'Сверить заново'}).click();
   }
+  const denied=profile.theme==='atlas';
+  let reads=0;
+  if(retryMode)await page.route('**/api/inventory',route=>{
+   reads++;
+   if(reads===1)return route.abort();
+   if(reads===2)return route.fulfill({status:denied?403:503,json:{error:'Unavailable'}});
+   return route.continue();
+  });
   await page.getByRole('button',{name:'Принять сервер и архивировать очередь'}).click();
   await ready(page);
+  if(retryMode){
+   const retry=page.locator('#inventory-retry');
+   for(let attempt=1;attempt<=2;attempt++){
+    await retry.waitFor();
+    assert.equal(reads,attempt);
+    assert.equal(await input.count(),0);
+    assert.equal(await page.locator(selectors.card).count(),0);
+    const alert=page.locator('#inventory-page [role=alert]');
+    assert.match(await alert.innerText(),denied&&attempt===2?/вход и доступ/:/соединение/);
+    await retry.press('Enter');
+   }
+  }
   await page.locator(selectors.quantity+':not([aria-disabled="true"])').first().waitFor();
   await turn(page);
-  // Removing the wand can shorten the page below the original scroll offset.
-  const limit=await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight);
-  const expectedY=remove?Math.min(old[7],limit):old[7];
-  assert.deepEqual(await signature(),[...old.slice(0,6),'session-menu-trigger',expectedY]);
-  if(!remove)assert.equal(await oldNode.evaluate(e=>e.isConnected),true);
+  if(retryMode){
+   assert.equal(reads,3);
+   const restored=await signature();
+   assert.deepEqual(restored.slice(4,7),[old[4],1,'inventory-page']);
+   if(denied)assert.equal(restored[0],'Potion of Healing');
+   else assert.deepEqual(restored.slice(0,4),old.slice(0,4));
+  }else{
+   // Removing the wand can shorten the page below the original scroll offset.
+   const limit=await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight);
+   const expectedY=remove?Math.min(old[7],limit):old[7];
+   assert.deepEqual(await signature(),[...old.slice(0,6),'session-menu-trigger',expectedY]);
+   if(!remove)assert.equal(await oldNode.evaluate(e=>e.isConnected),true);
+  }
   await input.fill('Wand of Secrets');
   await input.press('Enter');
   assert.equal(await page.locator(selectors.card).count(),remove?0:1);
@@ -187,7 +216,7 @@ async function run(browser,profile){
   assert.deepEqual(final.context,original.context);
   assert.equal(final.state.slots[1],original.state.slots[1]);
   assert.equal(commands.filter(url=>url.endsWith('/api/resources/change')).length,1);
-  return {profile,pending,conflict,artRequestsAfter,readOnly,revision:final.revision,commands};
+  return {profile,retryMode,reads,pending,conflict,artRequestsAfter,readOnly,revision:final.revision,commands};
  }finally{
   finish?.();
   await context?.close();

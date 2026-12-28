@@ -1683,7 +1683,7 @@ const SkazStorage = (() => {
     const state=sheetSaveStatus();
     return state?SkazUI.sheetSaveNotice(state,sheetRefusals.get(pending),'inventory'):'';
   }
-  async function inventory({preserveDialog=false,retain=false,returnToRead}={}) {
+  async function inventory({preserveDialog=false,retain=false,returnToRead,retryDraft}={}) {
     const inPage=typeof page!=='undefined' && page==='inventory';
     const root=inPage?document.getElementById('inventory-page'):null;
     const previous=retain&&root===mountedInventory?.root?mountedInventory:null;
@@ -1713,14 +1713,29 @@ const SkazStorage = (() => {
     const token=++inventorySerial;
     const currentPage=()=>inPage&&page==='inventory'&&root&&root===document.getElementById('inventory-page');
     const visible=()=>token===inventorySerial && (inPage ? currentPage() && (preserveDialog || !document.getElementById('dialog')?.open) : document.getElementById('dialog')?.open!==false) && document.getElementById('inventory-view') && key===JSON.stringify(activeContext) && version===revision;
-    function showReadFailure(denied){
+    // Keep only form values for this retry. Never carry item data through an error.
+    function filterSnapshot(keepNodes=true){
+      if(!previous||previous.key!==key)return retryDraft;
+      return ['#inventory-query','#inventory-attunement'].map(selector=>{
+        const field=root.querySelector(selector);
+        return {
+          selector,oldField:keepNodes?field:null,value:field?.value,
+          start:field?.selectionStart,end:field?.selectionEnd,direction:field?.selectionDirection
+        };
+      });
+    }
+    function showReadFailure(denied,transient=false){
+      const draft=inPage&&transient&&!denied
+        ?filterSnapshot(false)
+        :undefined;
       const focusRetry=inPage&&root?.contains(document.activeElement);
       const message=denied?'Проверь вход и доступ к выбранной игре.':'Проверь соединение.';
       paintInventory('<h2>Не удалось открыть инвентарь</h2><p role="alert">'+message+'</p><button id="inventory-retry">Повторить</button>');
       const retry=$('#inventory-retry');
       retry.onclick=()=>{
         if(inPage)document.getElementById('inventory-page')?.focus({preventScroll:true});
-        return inventory({returnToRead});
+        const same=currentPage()&&key===contextKey()&&version===revision&&token===inventorySerial;
+        return inventory({returnToRead,retryDraft:same&&!knownInventoryDenial(key)?draft:undefined});
       };
       if(focusRetry)retry.focus();
     }
@@ -1754,7 +1769,7 @@ const SkazStorage = (() => {
       const oldRow=oldControl?.closest('[data-inventory-index]');
       const oldId=oldRow?previous.entries[Number(oldRow.dataset.inventoryIndex)]?.catalogId:null;
       const oldPosition=oldRow?inventoryFilter.offset+[...root.querySelectorAll('[data-inventory-index]')].indexOf(oldRow):-1;
-      const filterDraft=previous?['#inventory-query','#inventory-attunement'].map(selector=>[selector,root.querySelector(selector)]):[];
+      const filterDraft=filterSnapshot()??[];
       const activeFilter=document.activeElement;
       const focusedWriteAction=previous&&resourceConflictInContext()&&
         activeFilter?.closest?.('[data-inventory-charges],[data-inventory-remove],#inventory-undo');
@@ -1921,15 +1936,14 @@ const SkazStorage = (() => {
         const read=focusedWriteAction.closest('[data-inventory-index]')?.querySelector('[data-inventory-read]');
         ((read?.isConnected&&read)||root).focus({preventScroll:true});
       }
-      for(const [selector,oldField] of filterDraft){
-        if(!oldField||oldField.isConnected)continue;
+      for(const {selector,oldField,value,start,end,direction} of filterDraft){
+        if(value===undefined||oldField?.isConnected)continue;
         const field=root.querySelector(selector);
         if(!field)continue;
-        field.value=oldField.value;
-        if(oldField===activeFilter)field.focus({preventScroll:true});
-        // A review can return focus to the menu while the inventory rows change.
-        if(field.type==='search'&&oldField.selectionStart!==null){
-          field.setSelectionRange(oldField.selectionStart,oldField.selectionEnd,oldField.selectionDirection);
+        field.value=value;
+        if(oldField&&oldField===activeFilter)field.focus({preventScroll:true});
+        if(field.type==='search'&&start!=null){
+          field.setSelectionRange(start,end,direction);
         }
       }
       if(oldId&&!oldControl.isConnected){
@@ -1953,7 +1967,7 @@ const SkazStorage = (() => {
         }
       }
     } catch(error) {
-      if(visible())showReadFailure(inventoryAccessDenied(error.status)||knownInventoryDenial(key));
+      if(visible())showReadFailure(inventoryAccessDenied(error.status)||knownInventoryDenial(key),!error.status||error.status>=500);
     }
   }
   function readInventoryItem(item, returnToRead) {
