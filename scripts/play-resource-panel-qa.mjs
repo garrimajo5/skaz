@@ -277,6 +277,22 @@ async function checkActionLayout(page, wide) {
   assert.ok(guideBounds.y + guideBounds.height < readBounds.y);
   assert.ok(readBounds.x + readBounds.width <= commandBounds.x);
   assert.ok(commandBounds.height >= 44);
+  // Spell, consumable and charge actions share the same column at normal text size.
+  const layout = await page.locator('.play-action-command:visible').evaluateAll(nodes => nodes.map(node => {
+    const rect = node.getBoundingClientRect();
+    return {item: !!node.closest('.play-item'), left: rect.left, right: rect.right,
+      height: rect.height, overflow: node.scrollWidth - node.clientWidth};
+  }));
+  assert.ok(layout.some(action => action.item));
+  assert.ok(layout.some(action => !action.item));
+  for (const action of layout) {
+    assert.ok(action.height >= 44 && action.overflow <= 1, JSON.stringify(action));
+    if (!largeType) {
+      assert.ok(Math.abs(action.left - commandBounds.x) < 1, JSON.stringify({commandBounds, action}));
+      assert.ok(Math.abs(action.right - commandBounds.x - commandBounds.width) < 1, JSON.stringify(action));
+    }
+  }
+  if (!largeType && page.viewportSize().width === 1512) assert.equal(commandBounds.width, 124);
   assert.equal(await row.evaluate(node => getComputedStyle(node).borderInlineStartWidth), '3px');
 }
 
@@ -373,6 +389,7 @@ try {
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.locator('.play-spell-action').first().waitFor();
       await checkResourceMarks(page, wide);
+      await checkActionLayout(page, wide);
       if (largeType) {
         if (wide) await filterAndRestore(page);
         if (profile.width === 1180) await collapseWithConcentration(page);
@@ -381,7 +398,6 @@ try {
         console.log(profile.width + '×' + profile.height + ' ' + profile.theme + ' enlarged markers passed');
         continue;
       }
-      await checkActionLayout(page, wide);
       await useRest(page, wide);
       await checkResourceTabOrder(page, wide);
       await checkCounterEditor(page, wide);
