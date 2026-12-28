@@ -840,25 +840,37 @@ const SkazPlay = (()=>{
   const art=typeof SkazArt!=='undefined'?SkazArt.markup(entry):'';
   return `<div class="play-item"><button class="play-row" data-play-read="item" data-id="${id}">${art}<span class="play-item-copy"><strong>${name}</strong><span class="play-item-balance">${details}</span></span></button>${action}</div>`;
  }
- function selectionNotice(){
-  const state=SkazStorage.selectionStatus?.();
+ function pendingWriteNotice(){
+  const sheet=SkazStorage.sheetSaveStatus?.();
+  const state=sheet||SkazStorage.selectionStatus?.();
+  if(sheet==='saving')return '<p>Сохраняем лист персонажа…</p><p>Заклинания и расходники появятся после сохранения.</p>';
+  if(sheet==='rejected'){
+   const reason=SkazStorage.sheetRefusalMessage?.();
+   return '<h2>Сервер отклонил изменения листа</h2>'+(reason?'<p>'+escape(reason)+'</p>':'')+
+    '<p>Перед загрузкой актуального листа можно скачать черновик.</p><button id="play-review-sheet" aria-haspopup="dialog">Сверить изменения</button>';
+  }
+  if(sheet==='denied')return '<h2>Нет доступа к изменению листа</h2><p>Проверь доступ к игре в меню СКАЗ.</p>';
   if(state==='denied')return '<h2>Нет доступа к выбранному персонажу</h2><p>Проверь доступ к игре в меню СКАЗ.</p>';
   if(state==='conflict')return '<h2>Игра изменилась</h2><p>Сверь изменения в меню СКАЗ.</p>';
   if(state==='saving')return '<p>Переключаем игру…</p>';
-  if(state==='pending')return '<h2>Выбор персонажа не подтверждён</h2><p>Чтобы увидеть заклинания и расходники, повтори выбор в меню СКАЗ.</p><button id="play-selection-menu" aria-controls="session-menu">Открыть меню СКАЗ</button>';
+  if(state==='pending'){
+   const message=sheet?'<h2>Сохранение листа не подтверждено</h2><p>Повтори сохранение в меню СКАЗ.</p>':
+    '<h2>Выбор персонажа не подтверждён</h2><p>Чтобы увидеть заклинания и расходники, повтори выбор в меню СКАЗ.</p>';
+   return message+'<button id="play-selection-menu" aria-controls="session-menu">Открыть меню СКАЗ</button>';
+  }
   return '';
  }
  function updateSelectionNotice(){
   const panel=document.getElementById('play-selection-notice');
   if(!panel)return;
-  const notice=selectionNotice();
+  const notice=pendingWriteNotice();
   if(notice&&panel.innerHTML!==notice)panel.innerHTML=notice;
  }
  function content(level){
   if(status==='loading'&&bookState!=='ready'&&inventoryState!=='ready')return '<p role="status">Открываем подготовленные заклинания и инвентарь…</p>';
   if(status==='waiting-resource')return '<p role="status">Заклинания и расходники появятся после подтверждения или сверки очереди.</p>';
-  if(status==='error'){
-   const notice=selectionNotice();
+  if(status==='error'||status==='waiting-sheet'){
+   const notice=pendingWriteNotice();
    if(notice)return '<div class="panel" id="play-selection-notice" role="status">'+notice+'</div>';
   }
   if(status==='error')return '<div class="panel"><h2>Игровые списки недоступны</h2><p>Проверь соединение или заверши отправку очереди. Хиты и доступные ресурсы остаются в панели.</p><button id="play-retry">Повторить</button></div>';
@@ -1236,6 +1248,11 @@ const SkazPlay = (()=>{
   if(retryButton&&(status==='loading'||status==='retrying'))return;
   const token=++serial,captured=key;
   readKey=captured;
+  if(SkazStorage.sheetSaveStatus?.()&&bookState!=='ready'&&inventoryState!=='ready'){
+   status='waiting-sheet';
+   refresh();
+   return;
+  }
   const couldReadSnapshot=()=>SkazStorage.playResourceLists({book:true,items:false})||
     SkazStorage.playResourceLists({book:false,items:true});
   if(bookState!=='ready'&&inventoryState!=='ready'&&SkazStorage.resourceReadPending?.()&&!couldReadSnapshot()){

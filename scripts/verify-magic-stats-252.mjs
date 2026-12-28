@@ -10,6 +10,9 @@ const origin='http://127.0.0.1:4337';
 const endpoint=origin+'/api/character-sheet';
 const frame=p=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
 async function check(browser,width,height,theme,mode,rotate=false){
+ const inPlay=mode.startsWith('play-');
+ const reload=mode.endsWith('-reload');
+ const outcome=inPlay?mode.split('-')[1]:mode;
  const game=createQuickAccessFixture({wizardBook:true});
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(6000);
@@ -60,12 +63,12 @@ async function check(browser,width,height,theme,mode,rotate=false){
   let anchor;
   await page.route(endpoint,async route=>{
    await gate.promise;
-   if(mode==='lost'){
+   if(outcome==='lost'){
     const response=await route.fetch();
     assert.equal(response.status(),200);
     await response.dispose();
     await route.abort('failed');
-   }else if(mode==='503')await route.fulfill({status:503,json:{error:'Временная ошибка'}});
+   }else if(['503','403','409','400','422','429'].includes(outcome))await route.fulfill({status:Number(outcome),json:{error:'Ошибка записи <b>тест</b>'}});
    else await route.continue();
   },{times:1});
   try{
@@ -78,10 +81,15 @@ async function check(browser,width,height,theme,mode,rotate=false){
    await page.keyboard.press('Enter');
    await frame(page);
    assert.equal(writes.length,1);
-   if(mode==='leave'){
+   if(mode==='leave'||inPlay){
     await page.keyboard.press('Escape');
     await el('#dialog').waitFor({state:'hidden'});
     await route('play');
+    await el('#play-selection-notice').waitFor();
+    assert.match(await el('#play-content').innerText(),/Сохраняем лист персонажа/);
+    assert.equal(await el('#play-retry,#play-selection-menu').count(),0);
+   }
+   if(mode==='leave'){
     const toggle=el('.play-character-checks summary');
     await toggle.press('Enter');
     await toggle.evaluate(e=>e.scrollIntoView({block:'center'}));
@@ -99,6 +107,61 @@ async function check(browser,width,height,theme,mode,rotate=false){
     anchor=(await toggle.boundingBox()).y;
    }
   }finally{gate.resolve()}
+  if(inPlay){
+   const notice=el('#play-selection-notice');
+   if(['400','422'].includes(outcome)){
+    await notice.getByText('Ошибка записи <b>тест</b>',{exact:true}).waitFor();
+    assert.equal(await notice.locator('b').count(),0);
+    if(reload)await page.reload();
+    await el('#play-review-sheet').press('Enter');
+    await el('#keep-draft').waitFor();
+    assert.equal(await el('#play-retry,#sync-retry,#play-selection-menu').count(),0);
+    assert.equal((await read()).revision,before.revision);
+    assert.equal(writes.length,1);
+   }else if(outcome==='403'||outcome==='409'){
+    await notice.getByText(outcome==='403'?/Нет доступа к изменению листа/:/Сверь изменения/).waitFor();
+    assert.equal(await el('#play-retry,#play-selection-menu,[data-play-cast],[data-play-spend],#toast.show').count(),0);
+    assert.equal(writes.length,1);
+    assert.equal((await read()).revision,before.revision);
+   }else{
+    const open=el('#play-selection-menu');
+    await open.waitFor();
+    await frame(page);
+    assert.equal(await el('#toast.show').count(),0);
+    if(reload){
+     await page.reload();
+     await open.waitFor();
+     assert.equal(writes.length,1);
+    }
+    await open.press('Enter');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'sync-retry');
+    const retry=el('#sync-retry'),hold=Promise.withResolvers();
+    await page.route(endpoint,async route=>{await hold.promise;await route.continue()},{times:1});
+    try{
+     const sent=page.waitForRequest(endpoint);
+     await retry.press('Enter');
+     await sent;
+     await frame(page);
+     assert.match(await notice.textContent(),/Сохраняем лист персонажа/);
+     assert.equal(await retry.getAttribute('aria-disabled'),'true');
+     await page.keyboard.press('Enter');
+     await frame(page);
+     assert.equal(writes.length,2);
+     assert.deepEqual(writes[1],writes[0]);
+    }finally{hold.resolve()}
+    await ready.waitFor();
+    await el('[data-play-read=spell]').first().waitFor();
+    await el('.play-item').first().waitFor();
+    assert.equal(await notice.count(),0);
+    assert.equal(await el('#session-menu').evaluate(menu=>menu.open),false);
+    const saved=await read();
+    assert.equal(saved.revision,before.revision+1);
+    assert.deepEqual(saved.characterSheet,{...before.characterSheet,spellcasting:{ability:'int',dcOverride:0,attackOverride:-2}});
+   }
+   assert.deepEqual(errors,[]);
+   console.log(theme,width,height,mode,'OK');
+   return;
+  }
   if(mode==='leave'){
    await ready.waitFor();
    await el('[data-play-read=spell]').first().waitFor();
@@ -154,6 +217,7 @@ async function check(browser,width,height,theme,mode,rotate=false){
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:flags.length?['--blink-settings=minimumFontSize=24']:[]});
 try{
  for(const profile of [[320,568,'polar','leave'],[744,1133,'atlas','leave'],[1133,744,'coal','leave'],[320,568,'polar','success'],[390,844,'coal','503'],[744,1133,'atlas','lost'],[1133,744,'coal','503'],[568,320,'atlas','lost'],[1512,982,'polar','success']])await check(browser,...profile);
+ for(const profile of [[320,568,'polar','play-lost'],[744,1133,'atlas','play-503'],[1133,744,'coal','play-403'],[390,844,'polar','play-409'],[568,320,'atlas','play-lost-reload'],[1180,820,'coal','play-503-reload'],[320,568,'polar','play-400'],[820,1180,'coal','play-422-reload'],[744,1133,'atlas','play-429']])await check(browser,...profile);
  if(flags.length)for(const [w,h] of [[320,568],[568,320],[744,1133],[1133,744],[820,1180],[1180,820]]){
   for(const theme of ['polar','coal','atlas'])await check(browser,w,h,theme,'leave',true);
  }
