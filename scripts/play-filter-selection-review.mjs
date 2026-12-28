@@ -13,7 +13,7 @@ if (!playwrightPackage || !out || process.argv.length !== 4) {
 const {chromium} = createRequire(resolve(playwrightPackage))('playwright');
 const fixture = createQuickAccessFixture();
 const origin = 'http://127.0.0.1:4337';
-const profiles = [{width:320,height:568},{width:430,height:680},{width:1180,height:820},{width:1512,height:982}];
+const profiles = [{width:320,height:568},{width:430,height:680},{width:1000,height:768},{width:1024,height:768},{width:1180,height:820},{width:1512,height:982}];
 const themes = ['polar','coal','atlas'];
 const colorModes = ['none','active'];
 
@@ -24,6 +24,13 @@ async function unfocus(page) {
   });
   await page.mouse.move(2,2);
   await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+}
+
+async function stripGeometry(page) {
+  return page.locator('.play-spell-scopes button').evaluateAll(buttons=>buttons.map(button=>{
+    const {x,y,width,height}=button.getBoundingClientRect();
+    return [x,y,width,height];
+  }));
 }
 
 async function sample(button,writeTo) {
@@ -68,6 +75,14 @@ try {
       await action.scrollIntoViewIfNeeded();
       await unfocus(page);
       const basename=theme==='atlas'&&[320,1512].includes(viewport.width)?viewport.width+'-'+forcedColors:null;
+      const strip=await stripGeometry(page);
+      if(viewport.width>=1000){
+        assert.equal(strip.length,7);
+        for(const [x,y,w,h] of strip){
+          assert.equal(y,strip[0][1],'The consumables shortcut belongs on the filter row');
+          assert.ok(w>=44 && h>=44 && x>=0 && x+w<=viewport.width,JSON.stringify({viewport,strip}));
+        }
+      }
       const before=await sample(action,basename?join(out,basename+'-inactive.png'):undefined);
       assert.equal(before.spec.pressed,false);
       await action.press('Enter');
@@ -75,6 +90,7 @@ try {
       await unfocus(page);
       const after=await sample(action,basename?join(out,basename+'-selected.png'):undefined);
       assert.equal(after.spec.pressed,true);
+      assert.deepEqual(await stripGeometry(page),strip,'Selection must keep neighbouring buttons in place');
       assert.deepEqual(after.spec.rect,before.spec.rect,'Selection must keep the filter geometry');
       assert.deepEqual([after.bitmap.width,after.bitmap.height,after.bitmap.channels],
         [before.bitmap.width,before.bitmap.height,before.bitmap.channels]);
