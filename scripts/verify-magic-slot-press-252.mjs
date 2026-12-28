@@ -192,6 +192,74 @@ async function checkContrast(colorScheme){
  }finally{await page.close()}
 }
 
+// A resize can put the first circle under a finger held on the second, or vice versa.
+async function checkChangingTarget(){
+ const page=await browser.newPage({viewport:{width:360,height:950},hasTouch:true});
+ page.setDefaultTimeout(5000);
+ try{
+  const session=await page.context().newCDPSession(page);
+  const touch=(type,p)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:p?[p]:[]});
+  const settle=()=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
+  const resize=async width=>{await page.setViewportSize({width,height:950});await settle()};
+  const ready=()=>page.locator('#sync-status[data-state=ready]').waitFor();
+  let requests=0;
+  page.on('request',r=>{if(r.url()===url)requests++});
+  await page.goto(origin+'/#play');
+  await ready();
+  await page.evaluate(()=>document.fonts.ready);
+  await settle();
+  const start=await workspace();
+  const first=page.locator('button[data-tracker][data-resource=slot1]:visible');
+  const second=page.locator('button[data-tracker][data-resource=slot2]:visible').first();
+  const a=await second.boundingBox();
+  await resize(390);
+  const b=await first.last().boundingBox();
+  const point={
+   x:(Math.max(a.x,b.x)+Math.min(a.x+a.width,b.x+b.width))/2,
+   y:(Math.max(a.y,b.y)+Math.min(a.y+a.height,b.y+b.height))/2
+  };
+  const underFinger=(button,p)=>button.evaluate((el,p)=>el.contains(document.elementFromPoint(p.x,p.y)),p);
+  const hold=()=>new Promise(resolve=>setTimeout(resolve,560)); // Recovery starts at 500 ms.
+  for(const long of [false,true]){
+   for(const [from,to,width] of [[first.last(),second,360],[second,first.last(),390]]){
+    const context=JSON.stringify({mode,long,width,point});
+    assert.ok(await underFinger(from,point),context+' start');
+    await touch('touchStart',point);
+    await resize(width);
+    assert.ok(await underFinger(to,point),context+' replacement');
+    if(long)await hold();
+    await touch('touchEnd');
+    await settle();
+    await ready();
+    const current=await workspace();
+    assert.equal(requests,0,context);
+    assert.equal(current.revision,start.revision,context);
+    assert.deepEqual(current.state.slots,start.state.slots,context);
+   }
+  }
+  // An intentional hold still restores one, and the next tap spends exactly one.
+  const box=await first.first().boundingBox();
+  const center={x:box.x+box.width/2,y:box.y+box.height/2};
+  assert.ok(await underFinger(first.first(),center));
+  await touch('touchStart',center);
+  await hold();
+  const restored=page.waitForResponse(url);
+  await touch('touchEnd');
+  await restored;
+  await ready();
+  await settle();
+  assert.equal(requests,1);
+  assert.deepEqual((await workspace()).state.slots,{...start.state.slots,1:4});
+  await Promise.all([page.waitForResponse(url),first.last().tap()]);
+  await ready();
+  const end=await workspace();
+  assert.equal(requests,2);
+  assert.equal(end.revision,start.revision+2);
+  assert.deepEqual(end.state.slots,start.state.slots);
+  console.log('changing target, intentional hold and tap OK');
+ }finally{await page.close()}
+}
+
 const fixture=createQuickAccessFixture();
 const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
 const browser=await chromium.launch({...engine,args:mode?['--blink-settings=minimumFontSize=24']:[]});
@@ -200,6 +268,7 @@ try{
  const read=async()=> (await workspace()).state.slots;
  const baseline=await read();
  assert.equal(baseline[1],3);
+ await checkChangingTarget();
  for(const scheme of ['dark','light']){
   await checkContrast(scheme);
   assert.deepEqual(await read(),baseline);

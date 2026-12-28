@@ -3915,16 +3915,17 @@ const workspaceNavButtons=':is(.sidebar nav, .bottomnav) button';
 const workspacePressTargets='.hero-biography button, .hero-comparison summary, '+workspaceNavButtons;
 // A layout change may put a different action under a finger before the browser
 // synthesizes a click. In particular, Save and Cancel can trade places.
+function touchTargetChanged(target,point){
+ const hit=document.elementFromPoint(point.clientX,point.clientY);
+ const replacement=hit?.closest('button,a,input,select,textarea,summary,label');
+ return !target.getClientRects().length||Boolean(replacement&&!target.contains(replacement));
+}
 function guardWorkspaceTouch(event){
  if(!event.cancelable||event.touches.length)return;
- const target=event.target.closest(workspacePressTargets);
- if(!target)return;
- const touch=event.changedTouches[0];
- const hit=document.elementFromPoint(touch.clientX,touch.clientY);
- const replacement=hit?.closest('button,a,input,select,textarea,summary,label');
- if(!target.getClientRects().length||(replacement&&!target.contains(replacement)))event.preventDefault();
+ const target=event.target.closest(workspacePressTargets+', button[data-tracker]');
+ if(target&&touchTargetChanged(target,event.changedTouches[0]))event.preventDefault();
 }
-for(const area of [$('.sidebar nav'),$('.bottomnav'),$('#main')]){
+for(const area of [$('.sidebar nav'),$('.bottomnav'),$('#main'),$('#quick-state-home')]){
  area?.addEventListener('touchend',guardWorkspaceTouch,{passive:false});
 }
 
@@ -4535,4 +4536,4 @@ document.addEventListener('pointercancel',event=>{
  if(quickResourcePress?.pointerId===event.pointerId)releaseQuickResourcePress();
 });
 
-SkazCharacterSheet.bindTrackerGestures();
+SkazCharacterSheet.bindTrackerGestures(touchTargetChanged);
