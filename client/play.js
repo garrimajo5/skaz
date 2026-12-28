@@ -820,9 +820,27 @@ const SkazPlay = (()=>{
   const art=typeof SkazArt!=='undefined'?SkazArt.markup(entry):'';
   return `<div class="play-item"><button class="play-row" data-play-read="item" data-id="${id}">${art}<span class="play-item-copy"><strong>${name}</strong><span class="play-item-balance">${details}</span></span></button>${action}</div>`;
  }
+ function selectionNotice(){
+  const state=SkazStorage.selectionStatus?.();
+  if(state==='denied')return '<h2>Нет доступа к выбранному персонажу</h2><p>Проверь доступ к игре в меню СКАЗ.</p>';
+  if(state==='conflict')return '<h2>Игра изменилась</h2><p>Сверь изменения в меню СКАЗ.</p>';
+  if(state==='saving')return '<p>Переключаем игру…</p>';
+  if(state==='pending')return '<h2>Выбор персонажа не подтверждён</h2><p>Чтобы увидеть заклинания и расходники, повтори выбор в меню СКАЗ.</p><button id="play-selection-menu" aria-controls="session-menu">Открыть меню СКАЗ</button>';
+  return '';
+ }
+ function updateSelectionNotice(){
+  const panel=document.getElementById('play-selection-notice');
+  if(!panel)return;
+  const notice=selectionNotice();
+  if(notice&&panel.innerHTML!==notice)panel.innerHTML=notice;
+ }
  function content(level){
   if(status==='loading'&&bookState!=='ready'&&inventoryState!=='ready')return '<p role="status">Открываем подготовленные заклинания и инвентарь…</p>';
   if(status==='waiting-resource')return '<p role="status">Заклинания и расходники появятся после подтверждения или сверки очереди.</p>';
+  if(status==='error'){
+   const notice=selectionNotice();
+   if(notice)return '<div class="panel" id="play-selection-notice" role="status">'+notice+'</div>';
+  }
   if(status==='error')return '<div class="panel"><h2>Игровые списки недоступны</h2><p>Проверь соединение или заверши отправку очереди. Хиты и доступные ресурсы остаются в панели.</p><button id="play-retry">Повторить</button></div>';
   const spells=book.filter(x=>SkazStorage.spellLearningMode?.()==='known'||x.status==='prepared'||x.entry.spell?.level===0).sort((a,b)=>(a.entry.spell?.level??99)-(b.entry.spell?.level??99)||a.entry.name.ru.localeCompare(b.entry.name.ru,'ru'));
   const consumables=items.filter(x=>{const info=x.entry.item||x.entry.artifact;return info?.charges||['potion','scroll'].includes(info?.type);}).sort((a,b)=>a.entry.name.ru.localeCompare(b.entry.name.ru,'ru'));
@@ -1387,5 +1405,5 @@ const SkazPlay = (()=>{
   }
   if(b.dataset.playSpend){const item=items.find(x=>x.catalogId===b.dataset.playSpend);if(!item)return;try{await SkazStorage.spendInventoryOne(item,key);}catch(error){toast(error.message);}}
  });
- return {actorIdentity,actorView,view,manageSummons,revealSummonSources,returnToCasting,canSummonEntry,addCatalogSummon,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,focusSelector,captureFocus,restoreFocus,captureResourceScroll,restoreResourceScroll,captureSpellScopeScroll,restoreSpellScopeScroll,revealSpellScopeAfterResize,findSpell};
+ return {updateSelectionNotice,actorIdentity,actorView,view,manageSummons,revealSummonSources,returnToCasting,canSummonEntry,addCatalogSummon,summonActive:()=>Boolean(activeSummon()),updateResources,mode,remember,castingGroup,inSpellScope,spellSummary,focusSelector,captureFocus,restoreFocus,captureResourceScroll,restoreResourceScroll,captureSpellScopeScroll,restoreSpellScopeScroll,revealSpellScopeAfterResize,findSpell};
 })();
