@@ -151,11 +151,15 @@ async function check(browser,theme,lost){
    assert.equal(await page.locator('#sync-retry').count(),0);
    assert.equal(writes.length,2);
   }
+  const checks=page.locator('.play-character-checks');
+  await checks.locator('summary').press('Enter');
+  assert.equal(await checks.evaluate(d=>d.open),true);
   const done=page.waitForResponse(endpoint);
   await choose(firstName);
   assert.ok((await done).ok());
   await ready.waitFor();
   await checkBook(firstName,['shield','counterspell'],'');
+  assert.equal(await checks.evaluate(d=>d.open),false,'a different hero inherited the open checks');
   assert.equal(writes.length,3);
   assert.notEqual(writes[2].mutationId,writes[0].mutationId);
   if(reload){

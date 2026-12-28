@@ -57,6 +57,7 @@ async function check(browser,width,height,theme,mode){
   const manual=[['0','изменено вручную'],['-2','изменено вручную']];
   assert.deepEqual(await stats('.sheet-review'),manual);
   const gate=Promise.withResolvers();
+  let anchor;
   await page.route(endpoint,async route=>{
    await gate.promise;
    if(mode==='lost'){
@@ -77,7 +78,35 @@ async function check(browser,width,height,theme,mode){
    await page.keyboard.press('Enter');
    await frame(page);
    assert.equal(writes.length,1);
+   if(mode==='leave'){
+    await page.keyboard.press('Escape');
+    await el('#dialog').waitFor({state:'hidden'});
+    await route('play');
+    const toggle=el('.play-character-checks summary');
+    await toggle.press('Enter');
+    await toggle.evaluate(e=>e.scrollIntoView({block:'center'}));
+    await frame(page);
+    anchor=(await toggle.boundingBox()).y;
+   }
   }finally{gate.resolve()}
+  if(mode==='leave'){
+   await ready.waitFor();
+   await el('[data-play-read=spell]').first().waitFor();
+   await el('.play-item').first().waitFor();
+   await frame(page);
+   assert.equal(await page.evaluate(()=>document.activeElement.id),'play-checks-toggle');
+   const toggle=el('.play-character-checks[open] summary');
+   await toggle.waitFor();
+   const y=(await toggle.boundingBox()).y;
+   // A shorter section below the heading can put the old position past the end.
+   const remaining=await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight-scrollY);
+   assert.ok(Math.abs(y-anchor)<3||(y>anchor&&Math.abs(remaining)<2&&y<height-44),
+    JSON.stringify({width,height,anchor,y,remaining}));
+   assert.deepEqual(await stats('.play-spell-stats'),manual);
+   assert.deepEqual(errors,[]);
+   console.log(theme,width,height,mode,anchor,y,'OK');
+   return;
+  }
   if(mode!=='success'){
    await page.getByRole('button',{name:'Повторить сохранение',exact:true}).waitFor();
    assert.deepEqual(await stats('.sheet-review'),manual);
@@ -114,5 +143,5 @@ async function check(browser,width,height,theme,mode){
 }
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:flags.length?['--blink-settings=minimumFontSize=24']:[]});
 try{
- for(const profile of [[320,568,'polar','success'],[390,844,'coal','503'],[744,1133,'atlas','lost'],[1133,744,'coal','503'],[568,320,'atlas','lost'],[1512,982,'polar','success']])await check(browser,...profile);
+ for(const profile of [[320,568,'polar','leave'],[744,1133,'atlas','leave'],[1133,744,'coal','leave'],[320,568,'polar','success'],[390,844,'coal','503'],[744,1133,'atlas','lost'],[1133,744,'coal','503'],[568,320,'atlas','lost'],[1512,982,'polar','success']])await check(browser,...profile);
 }finally{await browser.close()}

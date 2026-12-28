@@ -549,7 +549,10 @@ const SkazPlay = (()=>{
   if(!selector)return;
   const fallback=focused.closest('.play-spell-action')?()=>document.querySelector?.('.play-screen [data-play-list="spells"]'):
    focused.closest('.play-item')?consumablesTarget:null;
-  returnFocus={selector,context:SkazStorage.contextKey(),fallback};
+  const checks=focused.id==='play-checks-toggle'||focused.id==='play-checks';
+  if(checks&&owner!==SkazStorage.contextKey())return;
+  const top=checks&&typeof visibleSectionTop==='function'?visibleSectionTop(focused):null;
+  returnFocus={selector,context:SkazStorage.contextKey(),fallback,top};
  }
  function consumablesTarget(){
   return document.getElementById('play-consumables-title')||document.getElementById('play-prepare-inventory');
@@ -573,6 +576,8 @@ const SkazPlay = (()=>{
    target?.focus({preventScroll:true});
    revealConsumablesFocus(target);
   }
+  if(returnFocus.top!=null&&returnFocus.context===SkazStorage.contextKey()&&
+     document.activeElement?.matches?.(returnFocus.selector))restoreSectionTop(document.activeElement,returnFocus.top);
   returnFocus=null;
  }
  function actorLevel(sheet){return sheet?sheet.level:5;}
@@ -601,6 +606,8 @@ const SkazPlay = (()=>{
   };
  }
  function view(reload=false){
+  const checksOpen=owner===SkazStorage.contextKey()&&
+   Boolean(document.querySelector?.('.play-character-checks[open]:not([hidden])'));
   const next=SkazStorage.snapshotKey();if(reload||next!==key){key=next;const context=SkazStorage.contextKey();if(context!==owner){owner=context;scrollPositions={};castLevels={};}status='idle';book=[];items=[];++serial;}
   if(status==='idle'){
    status='loading';bookState=inventoryState='pending';book=[];items=[];
@@ -613,6 +620,7 @@ const SkazPlay = (()=>{
    ...actor,
    initiative:stats.initiative,
    speed:stats.speed,
+   checksOpen,
    checks:SkazCharacterSheet.abilityRow(stats,sheet),
    magicStats:SkazCharacterSheet.spellTiles(stats,sheet),
    content:summon?'':content(actor.level),
