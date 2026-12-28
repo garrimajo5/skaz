@@ -294,18 +294,19 @@ body[data-page]:not([data-concentration-question="true"]) > #toast.show[data-pos
  body[data-page="play"] #toast.workspace-notice-compact > span:not(:only-child) { max-block-size: 44px; }
  body[data-page="play"] #toast.workspace-notice-compact > span:only-child { line-height: 1.1; }
 }
-@media (max-width: 459px) {
- /* Keep the conflict instruction beside the crest, above the book filters. */
- body[data-page="spells"] #toast.workspace-notice-compact[data-resource-notice="problem"] {
-  --notice-gap: 2px;
-  padding: 0 6px;
- }
- body[data-page="spells"] #toast.workspace-notice-compact[data-resource-notice="problem"] > span {
-  scrollbar-gutter: auto;
-  overflow: visible;
-  line-height: 1.02;
-  text-wrap: balance;
- }
+/* Keep the conflict instruction beside the crest, above the book filters. */
+body[data-page="spells"] #toast.workspace-notice-compact[data-resource-notice="problem"] {
+ --notice-gap: 2px;
+ padding: 0 6px;
+}
+body[data-page="spells"] #toast.workspace-notice-compact[data-resource-notice="problem"] > span {
+ min-block-size: 28px;
+ display: grid;
+ align-content: center;
+ scrollbar-gutter: auto;
+ overflow: visible;
+ line-height: 1.02;
+ text-wrap: balance;
 }
 #toast .undo-short { display: none; }
 body[data-page] #toast.undo-receipt-tight[data-kind="success"]:not([data-persistent="true"]) { padding: 2px 4px; }
