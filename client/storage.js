@@ -426,8 +426,8 @@ const SkazStorage = (() => {
     else if(end>0)panel.scrollTop+=Math.ceil(end);
   }
   // UI-only reference. Never persist retry state in a pending command.
-  let retryingSelection=null;
-  // Refresh and character selection remove their trigger on success.
+  let retryingMenuCommand=null;
+  // Refresh, sheet saves and character selection remove their trigger on success.
   // Leave the menu alone if the player has moved on while waiting.
   async function runMenuRequest(request){
     const menu=document.getElementById('session-menu');
@@ -436,7 +436,7 @@ const SkazStorage = (() => {
       // A details toggle is delivered asynchronously. The opening that made
       // the command available can still be queued when the command starts.
       if(event?.type==='toggle'&&event.oldState==='closed'&&event.newState==='open')return;
-      if(event?.target?.id==='sync-retry'&&retryingSelection&&
+      if(event?.target?.id==='sync-retry'&&retryingMenuCommand&&
          (event.type!=='keydown'||event.key==='Enter'||event.key===' '))return;
       dismiss=false;
     };
@@ -450,6 +450,9 @@ const SkazStorage = (() => {
     }
   }
 
+  function sheetSaveStatus(){
+    return pending?.operation==='character-sheet'&&['saving','pending','conflict','denied'].includes(status)?status:null;
+  }
   function selectionStatus(){
     return pending?.operation==='select'?status:null;
   }
@@ -515,7 +518,7 @@ const SkazStorage = (() => {
     const blocked=demo || status!=='ready';
     const pickerAttrs=blocked?' aria-disabled="true" aria-describedby="picker-hint"':'';
     const hint=blocked?`<small id="picker-hint" tabindex="-1">${pickerUnavailable()}</small>`:'';
-    const switching=status==='saving'&&pending&&pending===retryingSelection;
+    const switching=status==='saving'&&pending&&pending===retryingMenuCommand;
     const showRetry=switching||(['error','pending','conflict'].includes(status)&&!retryBlocker());
     const retryAttrs=switching?' aria-disabled="true" aria-describedby="session-menu-state"':'';
     const retry=showRetry?`<button id="sync-retry"${retryAttrs}>${retryLabel()}</button>`:'';
@@ -2920,7 +2923,7 @@ const SkazStorage = (() => {
     const id = event.target.closest('button')?.id;
     if(id==='play-selection-menu'){
       const menu=document.getElementById('session-menu'),retry=document.getElementById('sync-retry');
-      if(selectionStatus()!=='pending'||retryBlocker()||!menu||!retry)return;
+      if((selectionStatus()!=='pending'&&sheetSaveStatus()!=='pending')||retryBlocker()||!menu||!retry)return;
       menu.open=true;
       retry.focus({preventScroll:true});
       revealMenuFocus();
@@ -2965,14 +2968,14 @@ const SkazStorage = (() => {
     const reconnect=id==='sync-retry'&&!pending&&loaded&&status==='error';
     if(id==='sync-retry'&&!reconnect){
       if(status==='saving')return;
-      const selection=pending?.operation==='select'?pending:null;
-      if(selection)retryingSelection=selection;
+      const retryCommand=selectionStatus()||sheetSaveStatus()?pending:null;
+      if(retryCommand)retryingMenuCommand=retryCommand;
       try{
-        if(selection)await runMenuRequest(sendPending);
+        if(retryCommand)await runMenuRequest(sendPending);
         else if(pending)await sendPending();
         else await load();
       }catch{}
-      finally{if(selection&&retryingSelection===selection)retryingSelection=null;}
+      finally{if(retryCommand&&retryingMenuCommand===retryCommand)retryingMenuCommand=null;}
       return;
     }
     if(id==='sync-check')await checkRemote();
@@ -2997,5 +3000,5 @@ const SkazStorage = (() => {
   function contextKey(){return JSON.stringify(activeContext);}
   document.addEventListener('change',event=>{if(event.target.id!=='show-examples')return;try{localStorage.setItem('skaz-show-examples',String(event.target.checked));render();}catch{toast('Не удалось сохранить настройку браузера');}});
   window.addEventListener('online',()=>{if(resourceQueue?.length)void flushResources();});
-  return { walletOpensInventory, runeShaper:()=>structuredClone(runeShaper),saveRuneShaper,highSorcery:()=>structuredClone(highSorcery),saveHighSorcery,adeptSpells:()=>structuredClone(adeptSpells),saveAdeptSpell,touchedSpells:()=>structuredClone(touchedSpells),saveTouchedSpell,initiateSpells:()=>structuredClone(initiateSpells),saveInitiateSpell,initiateSpellPreview,cartomancer:()=>structuredClone(cartomancer),cartomancerPreview,saveCartomancer,biography:()=>({...characterBiography}), saveBiography, shortRestProfile, confirmProfileInitiative, featInitiativeRecoveryAvailable, featShortRestAvailable:()=>featShortRestAvailable, hasBoundFeatCounters:()=>featCounterIds.length>0||Boolean(characterSheet?.dragonbornBreath||runeShaper?.hasInscriptions||highSorcery?.counterIds.length||highSorcery?.needsRest), historyAvailable, revealMenuFocus, resourceWriteInFlight:()=>resourceSending, campaignPeopleAvailable, campaignApi, classCheckBenefits:()=>classCheckBenefits?structuredClone(classCheckBenefits):null,classSaveBenefits:()=>classSaveBenefits?structuredClone(classSaveBenefits):null,classFeats:()=>structuredClone(classFeats),classSkills:()=>classSkills?structuredClone(classSkills):null,unlimitedResources:()=>structuredClone(unlimitedResources),isSpellSlotCounter:id=>spellSlotCounterIds.has(id)||/^(?:ячейки|ячейка)\s+[1-9](?:\s*[-‑]?(?:го|й))?\s+круга$/iu.test(characterSheet?.counters.find(c=>c.id===id)?.name.trim()??''),isBoundClassCounter:id=>boundClassCounterIds.has(id),featCounterRule:id=>featCounterRules.get(id),canAgreeFeatLimits:()=>featLimitWrites,isProficiencyFeatCounter:id=>proficiencyFeatCounterIds.has(id),spellLearningMode:()=>spellLearning, editCharges, playResourceLists, selectionStatus, refreshAfterAdvancement:()=>load({retainPages:advancementPages}), acceptAdvancement, hasMulticlassProfile:()=>multiclassHistory, requiresLevelReview:()=>requiresLevelReview, characterClassLabel:()=>multiclassClassLabel||characterSheet?.className||'', editStats, advancementAvailable, advancementScope, personalTransferScope, reloadAfterArtTransfer, personalArtReadScope, personalArtScope, castSpell,pendingResourceIndices,inventoryData,spendInventoryOne,pendingCount,canResource,resourceConflictInContext,resourceReadPending,resourceDelta,resourceGeneration:()=>resourceGeneration,flushResources, showExamples, sheetDraft:(read,restore,variant)=>entityFormDraft('sheet',{id:activeContext.characterId},activeContext.characterId,read,restore,SkazCharacterSheet.validDraft,variant),sheet:()=>structuredClone(characterSheet),saveSheet,startSheetSave,changeCounter,stats:()=>structuredClone(characterStats||baseStats),manualStats:()=>characterStats!==null,membersData, changeMembers, readyToDisplay:()=>demo||loaded, can, profileEditorsAvailable, decorate, access:()=>permissions?{...permissions}:null, commit, paint, settings, sessionReviewData, newCharacter, inventory, updateInventoryResources, addInventory, removeInventory, spellbook, spellbookData, editSpell, setSpell, queuedSpellbook, questList, editQuest, proposalsData, newProposal, reviewProposal, questsData, setQuestStep, placesData, editPlace, snapshotKey, preference, setTheme, currentSession, sessionTitle, sessionDate: () => sessionInfo?.playedOn || '', contextKey: () => JSON.stringify(activeContext), editable: () => can('character'), boot: () => demo ? paint() : load() };
+  return { walletOpensInventory, runeShaper:()=>structuredClone(runeShaper),saveRuneShaper,highSorcery:()=>structuredClone(highSorcery),saveHighSorcery,adeptSpells:()=>structuredClone(adeptSpells),saveAdeptSpell,touchedSpells:()=>structuredClone(touchedSpells),saveTouchedSpell,initiateSpells:()=>structuredClone(initiateSpells),saveInitiateSpell,initiateSpellPreview,cartomancer:()=>structuredClone(cartomancer),cartomancerPreview,saveCartomancer,biography:()=>({...characterBiography}), saveBiography, shortRestProfile, confirmProfileInitiative, featInitiativeRecoveryAvailable, featShortRestAvailable:()=>featShortRestAvailable, hasBoundFeatCounters:()=>featCounterIds.length>0||Boolean(characterSheet?.dragonbornBreath||runeShaper?.hasInscriptions||highSorcery?.counterIds.length||highSorcery?.needsRest), historyAvailable, revealMenuFocus, resourceWriteInFlight:()=>resourceSending, campaignPeopleAvailable, campaignApi, classCheckBenefits:()=>classCheckBenefits?structuredClone(classCheckBenefits):null,classSaveBenefits:()=>classSaveBenefits?structuredClone(classSaveBenefits):null,classFeats:()=>structuredClone(classFeats),classSkills:()=>classSkills?structuredClone(classSkills):null,unlimitedResources:()=>structuredClone(unlimitedResources),isSpellSlotCounter:id=>spellSlotCounterIds.has(id)||/^(?:ячейки|ячейка)\s+[1-9](?:\s*[-‑]?(?:го|й))?\s+круга$/iu.test(characterSheet?.counters.find(c=>c.id===id)?.name.trim()??''),isBoundClassCounter:id=>boundClassCounterIds.has(id),featCounterRule:id=>featCounterRules.get(id),canAgreeFeatLimits:()=>featLimitWrites,isProficiencyFeatCounter:id=>proficiencyFeatCounterIds.has(id),spellLearningMode:()=>spellLearning, editCharges, playResourceLists, selectionStatus, sheetSaveStatus, refreshAfterAdvancement:()=>load({retainPages:advancementPages}), acceptAdvancement, hasMulticlassProfile:()=>multiclassHistory, requiresLevelReview:()=>requiresLevelReview, characterClassLabel:()=>multiclassClassLabel||characterSheet?.className||'', editStats, advancementAvailable, advancementScope, personalTransferScope, reloadAfterArtTransfer, personalArtReadScope, personalArtScope, castSpell,pendingResourceIndices,inventoryData,spendInventoryOne,pendingCount,canResource,resourceConflictInContext,resourceReadPending,resourceDelta,resourceGeneration:()=>resourceGeneration,flushResources, showExamples, sheetDraft:(read,restore,variant)=>entityFormDraft('sheet',{id:activeContext.characterId},activeContext.characterId,read,restore,SkazCharacterSheet.validDraft,variant),sheet:()=>structuredClone(characterSheet),saveSheet,startSheetSave,changeCounter,stats:()=>structuredClone(characterStats||baseStats),manualStats:()=>characterStats!==null,membersData, changeMembers, readyToDisplay:()=>demo||loaded, can, profileEditorsAvailable, decorate, access:()=>permissions?{...permissions}:null, commit, paint, settings, sessionReviewData, newCharacter, inventory, updateInventoryResources, addInventory, removeInventory, spellbook, spellbookData, editSpell, setSpell, queuedSpellbook, questList, editQuest, proposalsData, newProposal, reviewProposal, questsData, setQuestStep, placesData, editPlace, snapshotKey, preference, setTheme, currentSession, sessionTitle, sessionDate: () => sessionInfo?.playedOn || '', contextKey: () => JSON.stringify(activeContext), editable: () => can('character'), boot: () => demo ? paint() : load() };
 })();

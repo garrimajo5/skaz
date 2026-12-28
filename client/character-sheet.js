@@ -366,7 +366,12 @@ function validateCasting(value){
      toast(levelReview?'Лист сохранён. Нажми «Сверить уровни» для расчётов классов.':'Ручной лист сохранён',
        undefined,{bookSaved:section==='magic'&&!levelReview});
     }catch(error){
-     if(!reviewOpen())return toast(error.message);
+     if(!reviewOpen()){
+      // The play panel already announces this result and offers recovery.
+      const notice=SkazStorage.sheetSaveStatus?.()&&document.getElementById('play-selection-notice');
+      if(!notice?.getClientRects?.().length)toast(error.message);
+      return;
+     }
      needsReview=!attempt?.canRetry();
      const canReview=needsReview&&attempt?.canReviewCurrent?.();
      confirm.dataset.sheetReviewAction=canReview?'Сверить':needsReview?'Закрыть':'Повторить';
