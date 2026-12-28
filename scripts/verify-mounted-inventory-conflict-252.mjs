@@ -5,11 +5,12 @@ import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const [playwright,output,...flags]=process.argv.slice(2);
-if(!playwright||!output||flags.some(flag=>!['--large-type','--retry'].includes(flag))){
- throw new Error('Usage: node scripts/verify-mounted-inventory-conflict-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--retry]');
+if(!playwright||!output||flags.some(flag=>!['--large-type','--retry','--rotate'].includes(flag))){
+ throw new Error('Usage: node scripts/verify-mounted-inventory-conflict-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--retry] [--rotate]');
 }
 const largeType=flags.includes('--large-type');
-const retryMode=flags.includes('--retry');
+const rotate=flags.includes('--rotate');
+const retryMode=rotate||flags.includes('--retry');
 const repo=fileURLToPath(new URL('../',import.meta.url));
 const require=createRequire(resolve(playwright));
 const {chromium}=require('playwright');
@@ -173,6 +174,7 @@ async function run(browser,profile){
   }
   const denied=profile.theme==='atlas';
   let reads=0;
+  const overlaps=[];
   if(retryMode)await page.route('**/api/inventory',route=>{
    reads++;
    if(reads===1)return route.abort();
@@ -190,7 +192,36 @@ async function run(browser,profile){
     assert.equal(await page.locator(selectors.card).count(),0);
     const alert=page.locator('#inventory-page [role=alert]');
     assert.match(await alert.innerText(),denied&&attempt===2?/вход и доступ/:/соединение/);
-    await retry.press('Enter');
+    if(!rotate){
+     await retry.press('Enter');
+     continue;
+    }
+    if(attempt===1){
+     await page.setViewportSize({width:profile.height,height:profile.width});
+     await turn(page);
+    }
+    // Move from the menu (first failure) or the failed read (second) using Tab alone.
+    for(let i=0;i<32&&!await retry.evaluate(el=>el===document.activeElement);i++)await page.keyboard.press('Tab');
+    await turn(page);
+    const reachable=await retry.evaluate(el=>{
+     const r=el.getBoundingClientRect();
+     return el===document.activeElement&&el===document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);
+    });
+    assert.ok(reachable,`Retry after rotation: ${profile.width} ${profile.theme} attempt ${attempt}`);
+    // Passive notices may cover text despite a successful hit test on the button.
+    overlaps.push(await retry.evaluate(button=>{
+     const toast=document.querySelector('#toast').getBoundingClientRect();
+     const overlap=node=>{
+      const range=document.createRange();
+      range.selectNodeContents(node);
+      const text=range.getBoundingClientRect();
+      if(text.left>=toast.right||text.right<=toast.left)return 0;
+      return Math.max(0,Math.min(text.bottom,toast.bottom)-Math.max(text.top,toast.top));
+     };
+     return {alertPx:overlap(document.querySelector('#inventory-page [role=alert]')),buttonPx:overlap(button)};
+    }));
+    if(attempt===2)await page.screenshot({path:join(output,profile.width+'-'+profile.theme+'-retry.png'),scale:'css'});
+    await page.keyboard.press('Enter');
    }
   }
   await page.locator(selectors.quantity+':not([aria-disabled="true"])').first().waitFor();
@@ -201,6 +232,13 @@ async function run(browser,profile){
    assert.deepEqual(restored.slice(4,7),[old[4],1,'inventory-page']);
    if(denied)assert.equal(restored[0],'Potion of Healing');
    else assert.deepEqual(restored.slice(0,4),old.slice(0,4));
+   if(rotate){
+    await page.keyboard.press('Tab');
+    await turn(page);
+    assert.ok(await page.evaluate(()=>document.querySelector('#inventory-page').contains(document.activeElement)
+      &&document.activeElement.id!=='inventory-page'));
+    await page.screenshot({path:join(output,profile.width+'-'+profile.theme+'-restored.png'),scale:'css'});
+   }
   }else{
    // Removing the wand can shorten the page below the original scroll offset.
    const limit=await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight);
@@ -216,7 +254,7 @@ async function run(browser,profile){
   assert.deepEqual(final.context,original.context);
   assert.equal(final.state.slots[1],original.state.slots[1]);
   assert.equal(commands.filter(url=>url.endsWith('/api/resources/change')).length,1);
-  return {profile,retryMode,reads,pending,conflict,artRequestsAfter,readOnly,revision:final.revision,commands};
+  return {profile,retryMode,rotate,overlaps,reads,pending,conflict,artRequestsAfter,readOnly,revision:final.revision,commands};
  }finally{
   finish?.();
   await context?.close();
