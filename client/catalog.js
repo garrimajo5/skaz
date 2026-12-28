@@ -626,10 +626,12 @@ const SkazCatalog = (() => {
     const allowed=SkazStorage.can('character');
     const hasResourceAccess=SkazStorage.canResource?.()||
       SkazStorage.resourceConflictInContext?.()&&SkazStorage.access?.()?.character!==false;
-    if(!allowed&&!hasResourceAccess)return '';
+    const save=SkazStorage.spellSaveState?.();
+    const matching=save?.catalogId===entry.id&&resultOwner===owner();
+    if(!allowed&&!hasResourceAccess&&!matching)return '';
     const owned=cardBook?.get(entry.id);
     const label=owned?'Изменить отметку':'В книгу заклинаний';
-    const action=cardBookState==='ready'&&!owned?.alwaysPrepared
+    const action=(matching||cardBookState==='ready')&&!owned?.alwaysPrepared
       ? `<button data-catalog-book="${index}" data-catalog-book-id="${escape(entry.id)}" aria-label="${label}: ${escape(name)}"><span class="ui-inline-icon" data-ui-icon="${owned?'note':'add'}"></span> ${label}</button>`
       : '';
     return `<div class="catalog-tile-spell-action">${action}</div>`;
@@ -1709,12 +1711,13 @@ const SkazCatalog = (() => {
       return;
     }
     if (button.dataset.catalogBook!==undefined){
-      if(status!=='ready'||queryPending()||ownerKey!==snapshot()||cardBookState!=='ready')return;
+      if(status!=='ready'||queryPending()||ownerKey!==snapshot())return;
       const entry=result?.entries[Number(button.dataset.catalogBook)];
-      if(!SkazStorage.can('character')){
-        if(bookLabels.has(button)&&resultOwner===owner()&&entry?.id===button.dataset.catalogBookId)SkazStorage.reviewSpellSave?.(entry.id);
+      if(bookLabels.has(button)){
+        if(resultOwner===owner()&&entry?.kind==='spell'&&entry.id===button.dataset.catalogBookId)SkazStorage.reviewSpellSave?.(entry.id);
         return;
       }
+      if(cardBookState!=='ready'||!SkazStorage.can('character'))return;
       const owned=cardBook?.get(entry?.id);
       if(entry?.kind==='spell'&&entry.id===button.dataset.catalogBookId&&!owned?.alwaysPrepared)editCatalogSpell(entry,owned);
       return;
