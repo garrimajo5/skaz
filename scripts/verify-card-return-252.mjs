@@ -52,12 +52,18 @@ async function checkFacts(page,kind){
     }
     if(paired)pairedCards++;
    }
-   return {count:blocks.length,pairedCards,broken,overflow,material,longFits};
+   const menu=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+   const content=document.querySelectorAll('#catalog-results .catalog-tile-open>*,#catalog-results [data-catalog-book]');
+   const covered=[...content].filter(node=>{
+    const box=node.getBoundingClientRect();
+    return box.width&&box.left<menu.right+3;
+   }).length;
+   return {count:blocks.length,pairedCards,broken,overflow,material,longFits,covered};
   });
   const result={kind,width,height,...state};
   console.log(JSON.stringify(result));
   if(width===320||width===820)await page.screenshot({path:join(out,width+'-'+kind+'.png')});
-  assert.ok(state.count>=(kind==='artifact'?1:20)&&state.longFits&&!state.broken&&!state.overflow&&!state.material,JSON.stringify(result));
+  assert.ok(state.count>=(kind==='artifact'?1:20)&&state.longFits&&!state.covered&&!state.broken&&!state.overflow&&!state.material,JSON.stringify(result));
   if(!large&&kind==='spell')assert.ok(state.pairedCards===state.count,'keep two columns at regular text size');
  }
 }
