@@ -108,7 +108,15 @@ const SkazCatalog = (() => {
     return {label:source.title,publisher:'D&D Beyond',url:publisherSpellUrl};
   }
   let publisherRequestKey = null, publisherResponse = null;
-  let extraFilters={}, searchDraft=null;
+  let extraFilters={}, searchDraft=null, searchOwner;
+  function checkSearchOwner(){
+    const current=owner();
+    if(searchOwner && searchOwner!==current){
+      clearTimeout(searchTimer);
+      searchDraft=null;
+    }
+    searchOwner=current;
+  }
   const queryPending=()=>searchDraft!==null&&searchDraft.q.trim()!==query;
   const schools=SkazUI.spellSchools;
   const monsterTypes={aberration:'Аберрация',beast:'Зверь',celestial:'Небожитель',construct:'Конструкт',dragon:'Дракон',elemental:'Элементаль',fey:'Фея',fiend:'Исчадие',giant:'Великан',humanoid:'Гуманоид',monstrosity:'Монстр',ooze:'Слизь',plant:'Растение',undead:'Нежить'};
@@ -317,6 +325,7 @@ const SkazCatalog = (() => {
   function view({showTitle=true}={}) {
     if (location.protocol === 'file:') return `<section class="panel"><h2>Каталог доступен с сервером</h2><p>Этот HTML-файл — автономная демонстрация. Открой локальное приложение, чтобы искать импортированные материалы.</p><button data-page="spells">8 демо-заклинаний <span class="ui-inline-icon" data-ui-icon="arrow-right"></span></button></section>`;
     if(typeof SkazArt!=='undefined')SkazArt.preloadIndex?.();
+    checkSearchOwner();
     if(homeDirty&&isHome()){homeDirty=false;status='idle';holdingResults=false;}
     const nextOwner=snapshot();if(ownerKey!==nextOwner){ownerKey=nextOwner;result=null;resultOwner='';homeGroups=[];cardBook=null;cardBookState='idle';bookRequest=null;status='idle';holdingResults=false;++serial;invalidateDetails();}
     if (status === 'idle'){status='loading';const scheduled=serial;queueMicrotask(() => {if(serial===scheduled)load();});}
@@ -758,6 +767,7 @@ const SkazCatalog = (() => {
     return true;
   }
   async function load({focusResults=null,retainResults=false,recoverBook=false}={}) {
+    checkSearchOwner();
     const requestedFilterVersion=filterDisclosureVersion,displayedEntries=result?.entries;
     checkCoverageOwner();
     const requestId = ++serial, requestedOwner=snapshot();ownerKey=requestedOwner;homeMode=isHome();homeDirty=false;
@@ -1410,16 +1420,27 @@ const SkazCatalog = (() => {
     load({retainResults,focusResults});
   });
   let searchTimer;
+  function scheduleSearch(field){
+    clearTimeout(searchTimer);
+    if(!queryPending())return;
+    const form=field.form, account=owner();
+    searchTimer=setTimeout(()=>{
+      if(form&&account===owner()&&document.getElementById('catalog-search')===form)form.requestSubmit();
+    },200);
+  }
+  function captureSearchFocus(){
+    return SkazUI.captureSearchForm('catalog-search',{onQuery:scheduleSearch});
+  }
   function rememberSearch(event){
     const field=event.target;
     if(field.form?.id!=='catalog-search'||!['q','scope','kind','sort',...filterFields].includes(field.name))return;
+    checkSearchOwner();
     const wasPending=queryPending();
     searchDraft={...draftValues(),[field.name]:field.name==='scope'?(field.checked?'text':'name'):field.value};
     if(field.name==='q'){
-      clearTimeout(searchTimer);
       const pending=queryPending();
       if(pending!==wasPending)refreshResults();
-      if(pending)searchTimer=setTimeout(()=>{if(document.getElementById('catalog-search')!==field.form)return;field.form.requestSubmit();},200);
+      scheduleSearch(field);
     }
     if(['scope','sort'].includes(field.name)&&event.type==='change')field.form.requestSubmit?.();
     if(event.type==='change'&&['challengeMin','challengeMax'].includes(field.name)){
@@ -1584,5 +1605,5 @@ const SkazCatalog = (() => {
     referenceReturn={onBack,valid,label,returnOnEscape,focusReturn,spellFactsLevel};
     showDetails(entry);
   }
-  return { view, updateResources, reload: load, reviewedFeatText,openReference,readSnapshot,offerSetup,openBestiary };
+  return { view, updateResources, captureSearchFocus, reload: load, reviewedFeatText,openReference,readSnapshot,offerSetup,openBestiary };
 })();

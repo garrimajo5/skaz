@@ -1448,6 +1448,9 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  const updateResources=change==='resources'&&SkazStorage.readyToDisplay?.()!==false;
  const checkContext=page==='play'?quickResourceView?.context:mountedPreparation?.context;
  const sameCheckScope=document.body.dataset.page===page&&checkContext===SkazStorage.contextKey();
+ // A replay can replace the full screen. Never transfer a draft to another game.
+ const resumeSearch=!sameCheckScope?null:page==='library'?SkazCatalog.captureSearchFocus?.():
+  page==='quests'?SkazUI.captureSearchForm('personal-quest-search',{manual:true}):null;
  const checkFocus=updateResources||sameCheckScope?concentrationFocus():null;
  const healthMayBeCovered=document.activeElement?.id==='workspace-health'&&!$('.concentration-question');
  const updatePlayResources=updateResources&&page==='play';
@@ -1595,6 +1598,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   }
  }
  restoreQuickResourceFocus(quick,resourceFocus);
+ resumeSearch?.();
  if(visibleTracker&&!visibleTracker.isConnected&&document.activeElement?.closest?.('#quick-resource-list .resource-dots')){
   revealWorkspaceResource(document.activeElement);
  }
