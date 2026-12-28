@@ -5,12 +5,13 @@ import {mkdirSync,readFileSync,writeFileSync} from 'node:fs';
 import {resolve,join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const [playwright,output,...flags]=process.argv.slice(2);
-if(!playwright||!output||flags.some(flag=>!['--large-type','--retry','--rotate'].includes(flag))){
- throw new Error('Usage: node scripts/verify-mounted-inventory-conflict-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--retry] [--rotate]');
+if(!playwright||!output||flags.some(flag=>!['--large-type','--retry','--rotate','--deny-first'].includes(flag))){
+ throw new Error('Usage: node scripts/verify-mounted-inventory-conflict-252.mjs ABSOLUTE_PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--retry] [--rotate] [--deny-first]');
 }
 const largeType=flags.includes('--large-type');
 const rotate=flags.includes('--rotate');
-const retryMode=rotate||flags.includes('--retry');
+const denyFirst=flags.includes('--deny-first');
+const retryMode=denyFirst||rotate||flags.includes('--retry');
 const repo=fileURLToPath(new URL('../',import.meta.url));
 const require=createRequire(resolve(playwright));
 const {chromium}=require('playwright');
@@ -172,13 +173,17 @@ async function run(browser,profile){
    await page.locator('#resource-review-accept').click();
    await page.getByRole('button',{name:'Сверить заново'}).click();
   }
-  const denied=profile.theme==='atlas';
+  const denied=denyFirst||profile.theme==='atlas';
   let reads=0;
   const overlaps=[];
   if(retryMode)await page.route('**/api/inventory',route=>{
    reads++;
-   if(reads===1)return route.abort();
-   if(reads===2)return route.fulfill({status:denied?403:503,json:{error:'Unavailable'}});
+   if(reads===1){
+    if(!denyFirst)return route.abort();
+    const status={polar:401,coal:404,atlas:403}[profile.theme];
+    return route.fulfill({status,json:{error:'No access'}});
+   }
+   if(reads===2)return route.fulfill({status:denied&&!denyFirst?403:503,json:{error:'Unavailable'}});
    return route.continue();
   });
   await page.getByRole('button',{name:'Принять сервер и архивировать очередь'}).click();
@@ -193,7 +198,7 @@ async function run(browser,profile){
     assert.equal(await input.count(),0);
     assert.equal(await page.locator(selectors.card).count(),0);
     const alert=page.locator('#inventory-page [role=alert]');
-    assert.match(await alert.innerText(),denied&&attempt===2?/вход и доступ/:/соединение/);
+    assert.match(await alert.innerText(),denyFirst||(denied&&attempt===2)?/вход и доступ/:/соединение/);
     if(!rotate){
      await retry.press('Enter');
      continue;
@@ -268,7 +273,7 @@ async function run(browser,profile){
   assert.deepEqual(final.context,original.context);
   assert.equal(final.state.slots[1],original.state.slots[1]);
   assert.equal(commands.filter(url=>url.endsWith('/api/resources/change')).length,1);
-  return {profile,retryMode,rotate,overlaps,reads,pending,conflict,artRequestsAfter,readOnly,revision:final.revision,commands};
+  return {profile,retryMode,rotate,denyFirst,overlaps,reads,pending,conflict,artRequestsAfter,readOnly,revision:final.revision,commands};
  }finally{
   finish?.();
   await context?.close();

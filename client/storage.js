@@ -1758,6 +1758,9 @@ const SkazStorage = (() => {
     function showDenial(){
       if(currentPage()&&key===contextKey())showReadFailure(true);
     }
+    // Access can be revoked while the old rows are still mounted. Report it
+    // through this read, before recordInventoryAccess replaces those rows.
+    if(previous&&previous.key===key)previous.showDenial=showDenial;
     if(!previous)paintInventory(`<h2 id="inventory-view">${inPage?'Предметы':'Инвентарь'}</h2><p role="status">Загружаем предметы…</p>`);
     try {
       const data = projected || await readInventorySnapshot(key,version).catch(error=>{
