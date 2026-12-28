@@ -16,6 +16,20 @@ async function check(browser,theme,font){
   await page.locator('#sync-status[data-state=ready]').waitFor();
   await page.locator('[data-play-read=spell]').first().waitFor();
   await page.evaluate(()=>document.fonts.ready);
+  await page.locator('.play-item').first().waitFor();
+  for(const [width,height] of [[390,844],[568,320],[744,1133],[820,1180],[999,800],[1000,800],[1180,820],[1512,982],[320,568]]){
+   await page.setViewportSize({width,height});
+   await frame(page);
+   const offsets=await page.evaluate(()=>[
+    ['#play-actions-title','.play-spell-action'],
+    ['#play-consumables-title','.play-item']
+   ].map(([selector,row])=>{
+    const title=document.querySelector(selector).getBoundingClientRect();
+    // Short portrait phones keep a one-pixel heading for screen readers.
+    return title.width<=1?0:Math.round(title.left-document.querySelector(row).getBoundingClientRect().left);
+   }));
+   assert.deepEqual(offsets,[0,0],JSON.stringify({theme,font,width,height,offsets}));
+  }
   const control=page.locator('.play-character-checks summary');
   await control.press('Enter');
   await control.evaluate(el=>el.scrollIntoView({block:'start'}));
@@ -88,7 +102,7 @@ async function check(browser,theme,font){
   }
   await control.tap();
   assert.equal(await page.locator('.play-character-checks').evaluate(d=>d.open),false);
-  console.log(theme,font,'9 views, 20 rotations OK');
+  console.log(theme,font,'9 alignments, 9 stat views, 20 rotations OK');
  }finally{await page.close()}
 }
 try{

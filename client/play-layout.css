@@ -2640,6 +2640,8 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   }
   /* Keep spell and item targets clear of the fixed menu throughout a scroll. */
   body[data-page="play"] .play-actions .play-list { padding-inline-start: var(--play-crest-offset); }
+  /* Match the first card without narrowing the list or shifting the resource rail. */
+  body[data-page="play"] :is(.play-actions > h2, .play-consumables > h2) { margin-inline-start: var(--play-crest-offset); }
   #quick-state .quick-resource-actions { margin-inline-start: var(--play-crest-offset); }
   #quick-state .quick-tools-panel { inset-inline-start: calc(0px - var(--play-crest-offset)); }
   /* With summons the switcher moves outside the padded layout. */
