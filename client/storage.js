@@ -776,6 +776,7 @@ const SkazStorage = (() => {
     if(blocker==='person')throw new Error('Сначала сверь черновик с актуальной карточкой кампании.');
     if(blocker==='denied')throw new Error('Сервер отклонил этот черновик по правам. Скачай его и загрузи актуальную игру.');
     restoredCommands.delete(pending);
+    if(pending.operation==='spell-set'&&typeof dismissBookNotice==='function')dismissBookNotice();
     status = 'saving'; message = ''; paint();
     try {
       const { operation, formDraftKey, permissionDenied, personConflict, sheetRefusal, campaignFileHash, walletOnly, ...body } = pending;
