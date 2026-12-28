@@ -14,7 +14,7 @@ async function checkControls(page,large){
  // On returning from a card, a non-focused control can scroll under the fixed menu.
  // Horizontal separation covers every scroll offset, including intermediate frames.
  for(const [width,height] of [[320,568],[360,800],[390,844],[568,320],[700,212],[744,1133],
-   [820,1180],[999,610],[1000,600],[1180,820],[1512,982]]){
+   [820,1180],[999,610],[1000,599],[1000,600],[1024,1366],[1180,820],[1512,982]]){
   await page.setViewportSize({width,height});
   await frame(page);
   const layout=await page.evaluate(()=>{
@@ -31,6 +31,39 @@ async function checkControls(page,large){
   assert.equal(layout.count,order.length+1,note);
   assert.ok(layout.touch&&!layout.overflow&&layout.gap>=4,note);
   if(!large&&width===390)assert.equal(layout.rows,2,note);
+ }
+}
+
+async function checkCutout(page){
+ const session=await page.context().newCDPSession(page);
+ const inset=(left,right)=>session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left,right,bottom:0,top:0}});
+ try{
+  await page.locator('[data-catalog-kind=spell]').press('Enter');
+  await settle(page);
+  await page.locator('#catalog-filter-toggle').press('Enter');
+  await page.locator('#catalog-filter-panel').waitFor();
+  for(const [width,height] of [[320,568],[844,390],[1024,1366]]){
+   await page.setViewportSize({width,height});
+   for(const [left,right] of [[44,0],[0,44]]){
+    await inset(left,right);
+    await frame(page);
+    const state=await page.evaluate(()=>{
+     const menu=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+     const controls=document.querySelectorAll('#catalog-search :is(input,button,select),.catalog-kinds button,.catalog-display-controls :is(button,select),.catalog-tile-open>*,.catalog-tile-spell-action button');
+     const boxes=[...controls].map(n=>n.getBoundingClientRect()).filter(b=>b.width);
+     const labels=document.querySelectorAll('.catalog-specific label,#catalog-search button,.catalog-search-actions');
+     return {menu:menu.left,gap:Math.min(...boxes.map(b=>b.left))-menu.right,
+      end:innerWidth-Math.max(...boxes.map(b=>b.right)),
+      clipped:[...labels].some(n=>n.scrollWidth>n.clientWidth+1),overflow:document.documentElement.scrollWidth>innerWidth};
+    });
+    assert.ok(state.menu>=left&&state.gap>=3&&state.end>=right&&!state.clipped&&!state.overflow,
+      JSON.stringify({width,height,left,right,state}));
+   }
+  }
+  await page.locator('#catalog-filter-toggle').press('Enter');
+ }finally{
+  await inset(0,0);
+  await session.detach();
  }
 }
 
@@ -140,6 +173,7 @@ try{
      await page.locator('[data-catalog-kind=spell]').waitFor();
      assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
      await checkControls(page,large);
+     await checkCutout(page);
      for(const [w,h] of sizes)for(const key of order)await verify(page,w,h,key);
      console.log(theme,large?'large':'normal',sizes.length*order.length);
     }finally{await page.close();}

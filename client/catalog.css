@@ -137,10 +137,18 @@ dialog:has(#spell-inventory){max-width:760px}
 
 /* Spell identity and personal state stay distinct from reference facts. */
 .catalog-tile-top{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;width:100%}
-/* The fixed crest overlaps the first column while scrolling. Keep the title at full width. */
+@media(max-width:430px){
+ .catalog-tile-heading{gap:8px}
+ .catalog-tile-heading .skaz-art{width:72px;height:72px;flex-basis:72px}
+ .catalog-tile-spell-action button{padding-inline:6px}
+}
+/* Keep the grid columns and align the contents inside each tile with the fixed menu. */
 @media (max-width: 999px), (max-height: 599px), (orientation: portrait) {
-  .catalog-tile-top {
-    padding-inline-start: max(0px, calc(var(--brand-inset) + var(--touch, 44px) + 4px - var(--play-gutter, 16px) - var(--tile-inset)));
+  .play-screen .catalog-tile-open {
+    padding-inline-start: max(var(--tile-inset), var(--play-crest-offset));
+  }
+  .play-screen .catalog-tile-spell-action {
+    padding-inline-start: max(18px, var(--play-crest-offset));
   }
 }
 .catalog-tile-level{font-size:14px;font-weight:700;color:var(--accent);border:1px solid var(--line);border-radius:var(--radius-s);padding:6px 10px}
@@ -174,7 +182,8 @@ dialog:has(#spell-inventory){max-width:760px}
 @media(max-height:260px){.catalog-sort-label select{scroll-margin-block-start:8px}}
 @media(max-width:999px),(max-height:599px),(orientation:portrait){
  /* Leave the fixed menu and a focus outline clear throughout scrolling. */
- .play-screen :is(.catalog-kinds,.catalog-display-controls){
+ .play-screen .catalog{padding-inline-end:calc(var(--play-safe-end) - var(--play-gutter))}
+ .play-screen :is(.catalog-search,.catalog-kinds,.catalog-display-controls){
   padding-inline-start:calc(var(--play-crest-offset) + 4px);
  }
  .catalog-display-controls .catalog-layout{min-inline-size:0;flex-wrap:wrap}
@@ -186,6 +195,9 @@ dialog:has(#spell-inventory){max-width:760px}
  }
 }
 @media(max-width:640px){
+ .play-screen .catalog-search>label{flex-basis:100%;min-inline-size:0}
+ .play-screen .catalog-search .catalog-disclosure-toggle{white-space:normal}
+ .play-screen .catalog-specific label{overflow-wrap:anywhere}
  .play-screen :is(.catalog-kinds,.catalog-layout){gap:6px}
  .play-screen :is(.catalog-kinds,.catalog-layout) button{padding-inline:6px}
 }
