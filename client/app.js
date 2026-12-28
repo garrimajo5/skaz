@@ -1195,15 +1195,6 @@ function revealNavigationButton(nav,button){
 }
 let pressedWorkspaceControl=null;
 for(const nav of [$('.sidebar nav'),$('.bottomnav')]){
- // A resize can put another control under the finger before the browser synthesizes a click.
- nav?.addEventListener('touchend',event=>{
-  const button=event.target.closest('button');
-  if(!button||!event.cancelable||event.touches.length)return;
-  const touch=event.changedTouches[0];
-  const hit=document.elementFromPoint(touch.clientX,touch.clientY);
-  const replacement=hit?.closest('button,a,input,select,textarea');
-  if(!button.getClientRects().length||(replacement&&!button.contains(replacement)))event.preventDefault();
- },{passive:false});
  nav?.addEventListener('focusin',event=>{
   const button=event.target.closest('button');
   // The click reveals the selected tab. Do not pan between press and release.
@@ -3921,6 +3912,22 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  if(offset)region.scrollTop+=offset;
 }
 const workspaceNavButtons=':is(.sidebar nav, .bottomnav) button';
+const workspacePressTargets='.hero-biography button, .hero-comparison summary, '+workspaceNavButtons;
+// A layout change may put a different action under a finger before the browser
+// synthesizes a click. In particular, Save and Cancel can trade places.
+function guardWorkspaceTouch(event){
+ if(!event.cancelable||event.touches.length)return;
+ const target=event.target.closest(workspacePressTargets);
+ if(!target)return;
+ const touch=event.changedTouches[0];
+ const hit=document.elementFromPoint(touch.clientX,touch.clientY);
+ const replacement=hit?.closest('button,a,input,select,textarea,summary,label');
+ if(!target.getClientRects().length||(replacement&&!target.contains(replacement)))event.preventDefault();
+}
+for(const area of [$('.sidebar nav'),$('.bottomnav'),$('#main')]){
+ area?.addEventListener('touchend',guardWorkspaceTouch,{passive:false});
+}
+
 const catalogDisplayControls='#catalog-sort, [data-catalog-kind], [data-catalog-layout]';
 const catalogResultSelector='#catalog-results [data-catalog-entry], #catalog-results [data-catalog-book], #personal-spell-results [data-personal-spell]';
 
@@ -4142,7 +4149,7 @@ document.addEventListener('focusin',rememberWorkspaceResizeFocus);
 // during that sequence can send the click to the surrounding section.
 document.addEventListener('mousedown',event=>{
  pressedWorkspaceControl=event.button===0
-  ?event.target.closest?.('.hero-biography button, .hero-comparison summary, '+workspaceNavButtons):null;
+  ?event.target.closest?.(workspacePressTargets):null;
 },true);
 function clearWorkspacePress(){pressedWorkspaceControl=null;}
 document.addEventListener('mouseup',clearWorkspacePress,true);
