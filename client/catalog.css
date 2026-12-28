@@ -172,10 +172,22 @@ dialog:has(#spell-inventory){max-width:760px}
  scroll-margin-block-start:var(--touch,44px);
 }
 @media(max-height:260px){.catalog-sort-label select{scroll-margin-block-start:8px}}
-@media(max-height:260px) and (max-width:640px){
- /* In short windows the caption shares a row with the fixed crest. */
- .catalog-sort-label{text-indent:calc(var(--brand-inset,8px) + var(--touch,44px) - 8px)}
- .catalog-sort-label select{text-indent:0}
+@media(max-width:999px),(max-height:599px),(orientation:portrait){
+ /* Leave the fixed menu and a focus outline clear throughout scrolling. */
+ .play-screen :is(.catalog-kinds,.catalog-display-controls){
+  padding-inline-start:calc(var(--play-crest-offset) + 4px);
+ }
+ .catalog-display-controls .catalog-layout{min-inline-size:0;flex-wrap:wrap}
+ :is(.catalog-kinds,.catalog-layout) button{
+  min-block-size:var(--touch,44px);
+  min-inline-size:var(--touch,44px);
+  max-inline-size:100%;
+  overflow-wrap:anywhere;
+ }
+}
+@media(max-width:640px){
+ .play-screen :is(.catalog-kinds,.catalog-layout){gap:6px}
+ .play-screen :is(.catalog-kinds,.catalog-layout) button{padding-inline:6px}
 }
 @media(max-width:640px) and (min-height:340px){
  /* Allow an extra row for the wrapped view switcher above the caption. */
