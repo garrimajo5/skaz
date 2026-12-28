@@ -4,8 +4,9 @@ import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {frame} from './summon-viewport-252.mjs';
 
-const [pkg,mode]=process.argv.slice(2);
-if(!pkg||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-book-queue-focus-252.mjs PLAYWRIGHT_PACKAGE [--large-type]');
+const [pkg,...flags]=process.argv.slice(2);
+if(!pkg||flags.some(flag=>!['--large-type','--stale'].includes(flag)))throw Error('Usage: node scripts/verify-book-queue-focus-252.mjs PLAYWRIGHT_PACKAGE [--large-type] [--stale]');
+const large=flags.includes('--large-type'),stale=flags.includes('--stale');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const endpoint=origin+'/api/resources/change';
@@ -91,6 +92,19 @@ async function conflict(browser,width,height,theme,editing){
   await crest.tap();
   await l('#resource-review').tap();
   await l('#resource-queue-review-title').waitFor();
+  if(stale){
+   // The server changes again while the first review is still open.
+   await other.locator('#sync-status[data-state=ready]').waitFor();
+   const [later]=await Promise.all([other.waitForResponse(endpoint,{timeout:5000}),other.locator(slot(2)).last().click()]);
+   assert.ok(later.ok());
+   await l('#resource-review-accept').tap();
+   const warning=l('#toast.show').filter({hasText:'Игра изменилась'});
+   await warning.waitFor();
+   assert.ok(await l('#dialog[open] #resource-review-accept').isVisible());
+   assert.equal(await l('#sync-status').getAttribute('data-status'),'resource-conflict');
+   assert.equal((await workspace()).revision,before.revision+2);
+   assert.equal(posts,1);
+  }
   await page.keyboard.press('Escape');
   await l('#dialog').waitFor({state:'hidden'});
   await frame(page);
@@ -105,12 +119,14 @@ async function conflict(browser,width,height,theme,editing){
   assert.ok(await crest.evaluate(el=>document.activeElement===el),'accepted focus');
   assert.equal(posts,1);
   const after=await workspace();
-  assert.equal(after.revision,before.revision+1);
-  assert.deepEqual(after.state.slots,{...before.state.slots,1:0});
+  assert.equal(after.revision,before.revision+(stale?2:1));
+  assert.deepEqual(after.state.slots,{...before.state.slots,1:0,2:stale?2:before.state.slots[2]});
+  const bookSlot=l('#magic-slot-balances [data-resource-key=slot2] button[data-resource=slot2][data-delta="-1"]');
+  assert.equal(await bookSlot.count(),after.state.slots[2],'book reflects accepted spell slots');
   console.log(width,height,theme,editing?'search':'scope','OK');
  }finally{gate.resolve();await page.close();await other.close();await fixture.stop()}
 }
-const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
+const browser=await chromium.launch({channel:'msedge',args:large?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
 try{
  for(const [w,h,t] of [[320,568,'polar'],[568,320,'atlas'],[700,212,'polar'],[390,844,'atlas'],[459,760,'coal'],[460,760,'atlas'],[744,1133,'coal'],[820,1180,'coal'],[1180,820,'polar'],[1512,982,'polar']])for(const editing of [false,true])await conflict(browser,w,h,t,editing);
 }finally{await browser.close()}
