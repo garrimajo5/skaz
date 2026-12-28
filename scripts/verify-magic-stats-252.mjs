@@ -13,6 +13,7 @@ async function check(browser,width,height,theme,mode,rotate=false){
  const inPlay=mode.startsWith('play-');
  const reload=mode.endsWith('-reload');
  const outcome=inPlay?mode.split('-')[1]:mode;
+ const reason='Ошибка записи <b>тест</b>'+(['400','422'].includes(outcome)?'Я'.repeat(96):'');
  const game=createQuickAccessFixture({wizardBook:true});
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(6000);
@@ -68,7 +69,7 @@ async function check(browser,width,height,theme,mode,rotate=false){
     assert.equal(response.status(),200);
     await response.dispose();
     await route.abort('failed');
-   }else if(['503','403','409','400','422','429'].includes(outcome))await route.fulfill({status:Number(outcome),json:{error:'Ошибка записи <b>тест</b>'}});
+   }else if(['503','403','409','400','422','429'].includes(outcome))await route.fulfill({status:Number(outcome),json:{error:reason}});
    else await route.continue();
   },{times:1});
   try{
@@ -110,7 +111,13 @@ async function check(browser,width,height,theme,mode,rotate=false){
   if(inPlay){
    const notice=el('#play-selection-notice');
    if(['400','422'].includes(outcome)){
-    await notice.getByText('Ошибка записи <b>тест</b>',{exact:true}).waitFor();
+    await notice.getByText(reason,{exact:true}).waitFor();
+    await frame(page);
+    const gaps=await notice.evaluate(panel=>[
+     document.documentElement.scrollWidth-document.documentElement.clientWidth,
+     panel.scrollWidth-panel.clientWidth
+    ]);
+    assert.ok(gaps.every(gap=>gap<=0),JSON.stringify({theme,width,height,gaps}));
     assert.equal(await notice.locator('b').count(),0);
     if(reload)await page.reload();
     await el('#play-review-sheet').press('Enter');
