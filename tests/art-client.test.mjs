@@ -297,3 +297,21 @@ test('locking a page before preview prevents requests even for queued intersecti
  h.api.previewThumbnail(node);h.visible(node);await settle();
  assert.equal(h.requests.length,0);
 });
+test('a late private preview cannot paint over the next hero in a reused thumbnail',async()=>{
+ const pending=[];
+ const h=harness(index,'http:',null,null,()=>new Promise(resolve=>pending.push(resolve)));
+ const node=h.node();
+ h.scan();await settle();
+ h.api.previewThumbnail(node);
+ h.api.refreshPrivate();
+ h.api.previewThumbnail(node);
+ assert.equal(pending.length,2);
+ pending[1](new Blob(['current']));await settle();
+ assert.equal(node.children.length,1);
+ const current=node.children[0];
+ pending[0](new Blob(['previous']));await settle();
+ h.visible(node);await settle();
+ assert.deepEqual(node.children,[current]);
+ assert.equal(h.images.length,1);
+ assert.equal(h.requests.length,0);
+});
