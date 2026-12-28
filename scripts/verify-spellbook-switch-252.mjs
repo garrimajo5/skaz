@@ -70,6 +70,9 @@ async function check(browser,theme,lost){
   },{times:1});
   await choose('Лира');
   await page.locator('#sync-status[data-state=problem]').waitFor();
+  const notice=page.locator('#toast');
+  assert.equal(await notice.innerText(),'Выбор не подтверждён. В меню СКАЗ нажми «Повторить выбор».');
+  assert.ok(await notice.isVisible());
   await firstBook();
   await menu.press('Enter');
   const retry=page.getByRole('button',{name:'Повторить выбор',exact:true});
@@ -123,6 +126,15 @@ async function check(browser,theme,lost){
   await checkBook(firstName,['shield','counterspell'],'');
   assert.equal(writes.length,3);
   assert.notEqual(writes[2].mutationId,writes[0].mutationId);
+  await page.route(endpoint,route=>route.fulfill({status:403,json:{error:'Нет доступа'}}),{times:1});
+  await choose('Лира');
+  await page.locator('#sync-status[data-status=denied]').waitFor();
+  assert.match(await notice.innerText(),/Нет доступа/);
+  assert.doesNotMatch(await notice.innerText(),/Повторить выбор/);
+  await menu.press('Enter');
+  assert.equal(await page.locator('#sync-retry').count(),0);
+  await checkBook(firstName,['shield','counterspell'],'');
+  assert.equal(writes.length,4);
   console.log(theme,lost?'lost':'503','OK');
  }finally{
   await page.close();

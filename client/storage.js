@@ -1413,7 +1413,13 @@ const SkazStorage = (() => {
         if(key!==snapshotKey())return toast('Игра изменилась. Открой список заново.');
         const [gi,ci]=button.dataset.selectCharacter.split(':').map(Number),game=data.campaigns[gi],character=game.characters[ci];
         if(game.sessions.length!==1)return toast('Нужна одна текущая сессия кампании');
-        try{await campaignCommand('select',{context:{campaignId:game.id,characterId:character.id,sessionId:game.sessions[0].id}});}catch(error){toast(error.message);}
+        try{
+          await campaignCommand('select',{context:{campaignId:game.id,characterId:character.id,sessionId:game.sessions[0].id}});
+        }catch(error){
+          const retryable=status==='pending'&&pending?.operation==='select'&&draftStored&&
+            (!error.status||error.status>=500)&&!retryBlocker();
+          toast(retryable?'Выбор не подтверждён. В меню СКАЗ нажми «'+retryLabel()+'».':error.message);
+        }
       });
       if($('#new-character'))$('#new-character').onclick=newCharacter;
       $('#new-campaign').onclick = () => {
