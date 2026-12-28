@@ -75,12 +75,28 @@ async function check(browser,theme,lost){
   const retry=page.getByRole('button',{name:'Повторить выбор',exact:true});
   await retry.waitFor();
   assert.match(await page.locator('#picker-hint').textContent(),/Повторить выбор/);
+  const position=async()=>{
+   await frame(page);
+   return retry.evaluate(b=>{
+    const {x,y,width,height}=b.getBoundingClientRect();
+    return {x,y,width,height,focused:b===document.activeElement,
+     visible:b.contains(document.elementFromPoint(x+width/2,y+height/2))};
+   });
+  };
+  await retry.focus();
+  const before=await position();
+  assert.ok(before.focused&&before.visible,JSON.stringify(before));
   const gate=Promise.withResolvers();
   await page.route(endpoint,async route=>{await gate.promise;await route.continue()},{times:1});
   try{
    const sent=page.waitForRequest(endpoint);
    if(lost)await retry.tap();else await retry.press('Enter');
    await sent;
+   assert.equal(await retry.getAttribute('aria-disabled'),'true');
+   assert.deepEqual(await position(),before);
+   await page.keyboard.press('Enter');
+   await frame(page);
+   assert.equal(writes.length,2,'a second press submitted the same choice again');
    await page.setViewportSize({width:744,height:1133});
    await firstBook();
   }finally{gate.resolve()}
@@ -90,6 +106,7 @@ async function check(browser,theme,lost){
   assert.deepEqual(writes[1],writes[0]);
   assert.ok(writes[0].mutationId);
   assert.deepEqual(await page.evaluate(()=>window.staleFrames),[]);
+  assert.ok(await menu.evaluate(b=>b===document.activeElement),'focus did not return to menu');
   if(await page.locator('#session-menu[open]').count())await page.keyboard.press('Escape');
   await reaction.press('Enter');
   await page.setViewportSize({width:1133,height:744});

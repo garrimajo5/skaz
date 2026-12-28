@@ -425,6 +425,8 @@ const SkazStorage = (() => {
     if(start<0)panel.scrollTop+=Math.floor(start);
     else if(end>0)panel.scrollTop+=Math.ceil(end);
   }
+  // UI-only reference. Never persist retry state in a pending command.
+  let retryingSelection=null;
   function retryLabel(){
     if(!pending)return 'Подключиться';
     return pending.operation==='select'?'Повторить выбор':'Повторить сохранение';
@@ -486,7 +488,11 @@ const SkazStorage = (() => {
     const blocked=demo || status!=='ready';
     const pickerAttrs=blocked?' aria-disabled="true" aria-describedby="picker-hint"':'';
     const hint=blocked?`<small id="picker-hint" tabindex="-1">${pickerUnavailable()}</small>`:'';
-    const menuMarkup = `<span id="session-menu-state">${labels[status]}${queueLength&&pending&&!resourceSending?' · сверка после сохранения':''}${permissions?` · ${permissions.role==='player'?'Игрок':permissions.role==='gm'?'Мастер':'Владелец'}${permissions.character?'':' · Только чтение'}`:''}${resourceFailure?`<small>${esc(resourceFailure)}</small>`:''}${message ? `<small>${esc(message)}</small>` : ''}${permissions?`<small>${!permissions.character?'Доступно чтение назначенных игр.':permissions.shared?'Личный лист и общие записи кампании доступны для изменения.':'Личные ресурсы и заметки доступны для изменения. Общий сюжет, задания и карту ведёт мастер.'}</small>`:''}${hint}</span><div>${queueActions}${status==='ready'?'<button id="sync-check" aria-label="Проверить обновления" title="Проверить обновления"><span data-ui-icon="refresh"></span></button>':''}${status==='stale'?'<button id="sync-refresh">Обновить игру</button>':''}${['error','pending','conflict'].includes(status) && !retryBlocker() ? `<button id="sync-retry">${retryLabel()}</button>` : ''}${pending ? '<button id="sync-draft">Скачать черновик</button><button id="sync-current">Загрузить актуальное</button>' : ''}<button id="session-settings"${pickerAttrs}>Сессии</button><button id="campaign-settings"${pickerAttrs}>Кампании</button>${permissions?.members?'<button id="campaign-members">Участники</button>':''}${typeof SkazAccount!=='undefined' && SkazAccount.userId?'<button id="account-code">Мой код</button><button id="account-logout">Выйти</button>':''}<button id="data-settings" aria-label="Данные и настройки">Данные и настройки</button></div>`;
+    const switching=status==='saving'&&pending&&pending===retryingSelection;
+    const showRetry=switching||(['error','pending','conflict'].includes(status)&&!retryBlocker());
+    const retryAttrs=switching?' aria-disabled="true" aria-describedby="session-menu-state"':'';
+    const retry=showRetry?`<button id="sync-retry"${retryAttrs}>${retryLabel()}</button>`:'';
+    const menuMarkup = `<span id="session-menu-state">${labels[status]}${queueLength&&pending&&!resourceSending?' · сверка после сохранения':''}${permissions?` · ${permissions.role==='player'?'Игрок':permissions.role==='gm'?'Мастер':'Владелец'}${permissions.character?'':' · Только чтение'}`:''}${resourceFailure?`<small>${esc(resourceFailure)}</small>`:''}${message ? `<small>${esc(message)}</small>` : ''}${permissions?`<small>${!permissions.character?'Доступно чтение назначенных игр.':permissions.shared?'Личный лист и общие записи кампании доступны для изменения.':'Личные ресурсы и заметки доступны для изменения. Общий сюжет, задания и карту ведёт мастер.'}</small>`:''}${hint}</span><div>${queueActions}${status==='ready'?'<button id="sync-check" aria-label="Проверить обновления" title="Проверить обновления"><span data-ui-icon="refresh"></span></button>':''}${status==='stale'?'<button id="sync-refresh">Обновить игру</button>':''}${retry}${pending ? '<button id="sync-draft">Скачать черновик</button><button id="sync-current">Загрузить актуальное</button>' : ''}<button id="session-settings"${pickerAttrs}>Сессии</button><button id="campaign-settings"${pickerAttrs}>Кампании</button>${permissions?.members?'<button id="campaign-members">Участники</button>':''}${typeof SkazAccount!=='undefined' && SkazAccount.userId?'<button id="account-code">Мой код</button><button id="account-logout">Выйти</button>':''}<button id="data-settings" aria-label="Данные и настройки">Данные и настройки</button></div>`;
     if(lastMenuMarkup !== menuMarkup){
       lastMenuMarkup = menuMarkup;
       const focused = document.activeElement;
@@ -495,7 +501,7 @@ const SkazStorage = (() => {
       const wasVisible=previous&&previous.rect.top>=previous.top-1&&previous.rect.bottom<=previous.bottom+1;
       // During a retry the error details disappear. Reserve their previous
       // space until the response replaces this caption, including on touch.
-      const captionHeight=resourceSending&&menuContent.closest?.('#session-menu[open]')
+      const captionHeight=(resourceSending||switching)&&menuContent.closest?.('#session-menu[open]')
         ?menuContent.querySelector('#session-menu-state')?.getBoundingClientRect().height:0;
       menuContent.innerHTML = menuMarkup;
       if(captionHeight)menuContent.querySelector('#session-menu-state').style.minBlockSize=captionHeight+'px';
@@ -504,7 +510,7 @@ const SkazStorage = (() => {
         const target = document.getElementById(returnId || focusedId) || document.querySelector('#session-menu > summary');
         target?.focus({preventScroll:true});
         // A shorter sending caption must not move the focused retry button.
-        if(wasVisible&&focusedId==='resource-send'&&target?.id===focusedId){
+        if(wasVisible&&(focusedId==='resource-send'||focusedId==='sync-retry')&&target?.id===focusedId){
           const next=menuControlViewport(target);
           if(next?.panel===previous.panel){
             next.panel.scrollTop+=Math.round(next.rect.top-previous.rect.top);
@@ -2918,7 +2924,11 @@ const SkazStorage = (() => {
     if(id==='resource-download'&&resourceQueue)download(resourceQueue.data,'skaz-resource-queue.json');
     const reconnect=id==='sync-retry'&&!pending&&loaded&&status==='error';
     if(id==='sync-retry'&&!reconnect){
+      if(status==='saving')return;
+      const selection=pending?.operation==='select'?pending:null;
+      if(selection)retryingSelection=selection;
       try{pending?await sendPending():await load();}catch{}
+      finally{if(selection&&retryingSelection===selection)retryingSelection=null;}
       return;
     }
     if(id==='sync-check')await checkRemote();
