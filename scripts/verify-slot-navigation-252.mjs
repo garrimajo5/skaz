@@ -52,11 +52,16 @@ async function retryDuringEdit(page,{to,width,height,from,theme,gate,problem,ret
   await frame(page);
   const state=await original.evaluate(el=>{
    const r=el.getBoundingClientRect(),v=visualViewport;
+   // A notice behind a modal cannot obscure its text field.
+   const layer=el.closest('dialog[open]')||document.body;
+   const toast=layer.querySelector(':scope > #toast.show')?.getBoundingClientRect();
+   const covered=toast&&toast.left<r.right&&toast.right>r.left&&toast.top<r.bottom&&toast.bottom>r.top;
    return [document.activeElement===el,el.value,el.selectionStart,el.selectionEnd,
+    !covered,
     r.top>=v.offsetTop-1&&r.bottom<=v.offsetTop+v.height+1,
     document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===el];
   });
-  assert.deepEqual(state,[true,text,index,index,true,true],JSON.stringify({from,width,height,theme,state}));
+  assert.deepEqual(state,[true,text,index,index,true,true,true],JSON.stringify({from,width,height,theme,state}));
  };
  await page.setViewportSize({width:height,height:width});
  await resizeVisibleArea(page,Math.floor(width*.515),0);
@@ -74,7 +79,7 @@ async function retryDuringEdit(page,{to,width,height,from,theme,gate,problem,ret
  }
 }
 
-async function check(browser,width,height,theme,from,manual=false){
+async function check(browser,width,height,theme,from,manual=false,viaCatalog=false){
  const to=from==='play'?'spells':'play';
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(6000);
@@ -106,7 +111,18 @@ async function check(browser,width,height,theme,from,manual=false){
   });
   const first=group(from).locator('button[data-resource=slot1]').first();
   await Promise.all([page.waitForRequest(endpoint),first.tap()]);
-  await navigate(to);
+  if(viaCatalog){
+   await page.locator('nav:visible [data-page=library]:visible').tap();
+   await page.locator('[data-catalog-kind=spell]').press('Enter');
+   await page.locator('#catalog-next-bottom').waitFor();
+   await page.locator('.catalog-footer button').press('Enter');
+   const scope=page.locator('#personal-spell-scopes [aria-pressed=true]');
+   await frame(page);
+   assert.ok(await scope.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   }),JSON.stringify({width,height,theme,viaCatalog}));
+  }else await navigate(to);
   assert.ok(await group(to).evaluate(el=>el.hasAttribute('data-resource-pending')));
   if(manual){
    gate.resolve();await problem();await retry();
@@ -142,7 +158,7 @@ async function check(browser,width,height,theme,from,manual=false){
   assert.deepEqual(after.state,before.state);
   assert.deepEqual(after.context,before.context);
   assert.equal(await group(manual?to:from).evaluate(el=>el.hasAttribute('data-resource-pending')),false);
-  console.log(theme,width,height,from,manual?'menu':'online','OK');
+  console.log(theme,width,height,viaCatalog?'catalog':from,manual?'menu':'online','OK');
  }finally{gate.resolve();await page.close()}
 }
 
@@ -156,6 +172,7 @@ try{
   }
   for(const [w,h,theme] of [[320,568,'polar'],[568,320,'atlas'],[820,1180,'coal'],[1180,820,'polar']]){
    for(const from of ['play','spells'])await check(browser,w,h,theme,from);
+   await check(browser,w,h,theme,'play',false,true);
   }
  }finally{await browser.close()}
 }finally{await fixture.stop()}
