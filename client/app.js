@@ -1189,14 +1189,18 @@ function revealSidebarControl(nav,button){
  if(item.top<top)nav.scrollTop+=Math.floor(item.top-top);
  else if(item.bottom>bottom)nav.scrollTop+=Math.ceil(item.bottom-bottom);
 }
-$('.sidebar nav')?.addEventListener('focusin',event=>{
- revealSidebarControl(event.currentTarget,event.target.closest('button'));
-});
-$('.bottomnav')?.addEventListener('focusin',event=>{
- const button=event.target.closest('button');
- // The click reveals the selected tab. Do not pan between press and release.
- if(button!==pressedWorkspaceControl)SkazUI.revealInlineControl(event.currentTarget,button);
-});
+function revealNavigationButton(nav,button){
+ if(nav.classList.contains('bottomnav'))SkazUI.revealInlineControl(nav,button);
+ else revealSidebarControl(nav,button);
+}
+let pressedWorkspaceControl=null;
+for(const nav of [$('.sidebar nav'),$('.bottomnav')]){
+ nav?.addEventListener('focusin',event=>{
+  const button=event.target.closest('button');
+  // The click reveals the selected tab. Do not pan between press and release.
+  if(button!==pressedWorkspaceControl)revealNavigationButton(nav,button);
+ });
+}
 const quickPartKey=node=>node.id||node.classList[0];
 const quickPartMarkup=new WeakMap();
 function rememberQuickPart(part,markup=part.outerHTML){
@@ -1656,8 +1660,7 @@ function syncWorkspaceNavigation(){
   if(changed)button.setAttribute('aria-current',current);
   if(!selected||(!changed&&!switched))return;
   const targetButton=changed?button:navigationTarget(nav,button);
-  if(compact)SkazUI.revealInlineControl(nav,targetButton);
-  else revealSidebarControl(nav,targetButton);
+  revealNavigationButton(nav,targetButton);
  });
  // A live navigation button is shared across heroes. Refresh its guard
  // in place so a compact Campaign button still remembers Map or People.
@@ -3450,8 +3453,8 @@ document.addEventListener('click',e=>{
   const returning=nav&&page==='spells'&&destination==='hero'&&magicDraftReturn?.route===routeVersion?magicDraftReturn:null;
   const leaving=nav&&page==='hero'&&destination==='spells'?rememberMagicDraft():null;
   // After a manual pan the active button may still have focus, so no focusin fires.
-  if(nav?.classList.contains('bottomnav')&&b.getAttribute('aria-current')==='page'){
-   SkazUI.revealInlineControl(nav,b);
+  if(nav?.matches('.bottomnav, .sidebar nav')&&b.getAttribute('aria-current')==='page'){
+   revealNavigationButton(nav,b);
   }
   go(destination,section);
   if(leaving&&page==='spells')magicDraftReturn={...leaving,route:routeVersion};
@@ -4128,10 +4131,9 @@ function revealHeroSectionButton(target){
 document.addEventListener('focusin',rememberWorkspaceResizeFocus);
 // A tap also generates mousedown → focus → mouseup. Moving the button
 // during that sequence can send the click to the surrounding section.
-let pressedWorkspaceControl=null;
 document.addEventListener('mousedown',event=>{
  pressedWorkspaceControl=event.button===0
-  ?event.target.closest?.('.hero-biography button, .hero-comparison summary, .bottomnav button'):null;
+  ?event.target.closest?.('.hero-biography button, .hero-comparison summary, '+workspaceNavButtons):null;
 },true);
 function clearWorkspacePress(){pressedWorkspaceControl=null;}
 document.addEventListener('mouseup',clearWorkspacePress,true);
