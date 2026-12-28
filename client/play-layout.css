@@ -2677,7 +2677,8 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
     margin-inline-start: auto;
     max-inline-size: calc(100% - var(--brand-inset) - var(--touch, 44px));
   }
-  .play-hero-band { padding-inline-start: var(--play-safe-start); }
+  /* Wrapped effects can become the first item on a row behind the fixed menu. */
+  .play-hero-band { padding-inline-start: max(var(--play-safe-start), var(--play-crest-edge)); }
   .play-heading, .workspace-loading {
     padding-inline-start: calc(var(--brand-inset) + var(--touch, 44px) + 10px);
   }
