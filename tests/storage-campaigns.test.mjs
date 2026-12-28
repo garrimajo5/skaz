@@ -2962,6 +2962,39 @@ test('legacy damage to zero still offers queue download and explicit acceptance'
  assert.equal(h.state().hp,3);
  assert.equal(h.api.editable(),true);
 });
+test('a late retry from the failed review cannot replace another dialog or archive the queue',async()=>{
+ const local=memory(),pending=Promise.withResolvers();
+ let writes=0,reads=0,hold=false;
+ const h=harness(local,memory(),async(url,options)=>{
+  if(options.method==='POST'){writes++;return {ok:false,status:409,json:async()=>({error:'Конфликт'})};}
+  if(hold){reads++;return pending.promise;}
+  if(writes)throw new Error('offline');
+  return response(payload(0));
+ },undefined,undefined,true);
+ await h.api.boot();
+ h.api.resourceDelta({kind:'slot',level:1},-1,h.api.snapshotKey());await tick();
+ const key=[...local.values.keys()].find(k=>k.startsWith('skaz-resource-v1:'));
+ const saved=local.getItem(key);
+ assert.ok(saved);
+ h.get('#session-menu').open=true;
+ h.document.activeElement={id:'resource-review'};
+ await h.click('resource-review');
+ assert.match(h.dialog(),/Не удалось связаться/);
+ assert.doesNotMatch(h.dialog(),/resource-review-accept/);
+ hold=true;
+ const retry=h.get('#resource-review-retry');
+ const read=retry.onclick();
+ await retry.onclick();
+ assert.equal(reads,1);
+ assert.equal(retry.getAttribute('aria-busy'),'true');
+ h.api.settings();const replacement=h.dialog();
+ pending.resolve(response(payload(1)));await read;
+ assert.equal(retry.getAttribute('aria-busy'),null);assert.equal(h.dialog(),replacement);
+ assert.doesNotMatch(h.dialog(),/resource-review-accept/);
+ assert.equal(local.getItem(key),saved);
+ assert.equal(writes,1);
+});
+
 test('failed queue verification stays in the dialog and retries without another write',async()=>{
  const local=memory();
  let offline=false,writes=0;

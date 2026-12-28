@@ -290,6 +290,26 @@ const SkazStorage = (() => {
     return ()=>serial===reviewSerial&&context===contextKey()&&(route===null||route===routeVersion)&&
       dialog.open===open&&content.firstElementChild===before;
   }
+  async function openResourceReview(retry=null){
+    if(retry?.getAttribute('aria-busy')==='true')return;
+    retry?.setAttribute('aria-busy','true');
+    try{
+      if(retry&&!resourceReviewAvailable())throw new Error('Очередь изменилась. Открой сверку заново');
+      await reviewResourceQueue();
+    }catch(error){
+      if(retry){
+        $('#resource-review-error').textContent=error.message;
+      }else if($('#session-menu')?.open&&document.activeElement?.id==='resource-review'){
+        // A workspace toast would be hidden behind the menu that requested this read.
+        modal(`<h2 id="resource-queue-review-title">Сверить очередь</h2><p id="resource-review-error" role="alert">${esc(error.message)}</p><div class="dialog-actions"><button id="resource-review-retry">Повторить</button></div>`,
+          {focusReturn:$('#session-menu-trigger'),revealFocusOnResize:'when-visible'});
+        const button=$('#resource-review-retry');
+        button.onclick=()=>openResourceReview(button);
+      }else toast(error.message,undefined,{error:true,persistent:true});
+    }finally{
+      retry?.removeAttribute('aria-busy');
+    }
+  }
   async function reviewResourceQueue(){
     if(!resourceReviewAvailable())return;
     const serial=++reviewSerial,origin=reviewView(serial);
@@ -3015,7 +3035,7 @@ const SkazStorage = (() => {
     if(id==='sync-history-chip'||id==='play-history'||id==='play-health-history')try{await showResourceHistory();}catch(error){toast(error.message);}
     if (id === 'data-settings') settings();
     if(id==='resource-send')await flushResources();
-    if(id==='resource-review')try{await reviewResourceQueue();}catch(error){toast(error.message,undefined,{error:true,persistent:true});}
+    if(id==='resource-review')await openResourceReview();
     if(id==='resource-download'&&resourceQueue)download(resourceQueue.data,'skaz-resource-queue.json');
     const reconnect=id==='sync-retry'&&!pending&&loaded&&status==='error';
     if(id==='sync-retry'&&!reconnect){
