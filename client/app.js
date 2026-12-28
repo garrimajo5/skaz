@@ -1532,6 +1532,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   if(!retainedPreparation){
    if(quick.parentElement!==home) home.append(quick);
    main.innerHTML=({hero,spells:spellsPage,journal,quests,map:mapPage,library,inventory:inventoryPage}[page]||hero)();
+   if(page==='library')SkazCatalog.rememberResults?.(main.querySelector('#catalog-results'));
   }
  }
  if(page==='hero'){

@@ -964,7 +964,7 @@ const SkazCatalog = (() => {
       if(typeof revealCatalogSearch==='function')revealCatalogSearch({results:true});
       if(typeof scheduleWorkspaceNotice==='function')scheduleWorkspaceNotice();
     }
-    if(html!==null)displayedCatalog.set(region,{owner:resultOwner,entries:result?.entries});
+    if(html!==null)rememberResults(region);
     syncResultStatus(region,previousMessage);
     const resume=pendingEntryFocus.get(region);
     pendingEntryFocus.delete(region);
@@ -1436,6 +1436,9 @@ const SkazCatalog = (() => {
   }
   // A replay can remove the reader's opener before its replacement results arrive.
   const pendingEntryFocus=new WeakMap(), displayedCatalog=new WeakMap();
+  function rememberResults(region){
+    if(region)displayedCatalog.set(region,{owner:resultOwner,entries:result?.entries});
+  }
   function captureEntryFocus(button){
     const index=button?.dataset?.catalogEntry;
     if(index===undefined)return null;
@@ -1641,5 +1644,5 @@ const SkazCatalog = (() => {
     referenceReturn={onBack,valid,label,returnOnEscape,focusReturn,spellFactsLevel};
     showDetails(entry);
   }
-  return { view, updateResources, captureEntryFocus, captureSearchFocus, reload: load, reviewedFeatText,openReference,readSnapshot,offerSetup,openBestiary };
+  return { view, updateResources, rememberResults, captureEntryFocus, captureSearchFocus, reload: load, reviewedFeatText,openReference,readSnapshot,offerSetup,openBestiary };
 })();

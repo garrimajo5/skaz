@@ -278,6 +278,12 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
       const cards=el('#catalog-results [data-catalog-entry]');
       const opener=cards.first();
       await opener.waitFor();
+      if(mode.includes('-return-')){
+       await route('play');
+       await el('body[data-page=play]').waitFor();
+       await route('library');
+       await opener.waitFor();
+      }
       const title=await opener.getAttribute('aria-label');
       const early=mode.endsWith('-early');
       const reader=mode.includes('-reader'),removed=mode.endsWith('-removed'),moved=mode.endsWith('-moved');
@@ -464,6 +470,7 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:flags.length?['--blink-settings=minimumFontSize=24']:[]});
 try{
  for(const profile of [
+  [744,1133,'atlas','inventory-lost-entry-return-reader'],[1180,820,'polar','play-503-entry-return-card'],
   [744,1133,'atlas','play-lost-reload-entry-reader'],[390,844,'polar','inventory-lost-entry-card'],
   [1133,744,'coal','inventory-503-entry-list-reader'],[1180,820,'polar','inventory-503-entry-card'],
   [744,1133,'atlas','play-lost-entry-reader-removed'],[1180,820,'coal','inventory-lost-entry-moved'],
