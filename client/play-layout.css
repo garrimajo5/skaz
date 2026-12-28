@@ -2385,6 +2385,8 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
 }
 
 .personal-book { container-type: inline-size; }
+/* On direct entry, leave room for the first page before the rows arrive. */
+.personal-book.book-destination { min-block-size: calc(100svh - var(--bottom-reserve, 0px)); }
 .personal-book .book-toolbar { gap: 8px 12px; }
 .personal-book .book-scopes button { padding: 8px 14px; font-size: var(--ui-secondary); }
 .personal-book .book-scopes button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent); color: var(--ink); }

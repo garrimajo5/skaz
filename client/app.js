@@ -3422,6 +3422,7 @@ document.addEventListener('click',e=>{
    if(go(destination)===destination){
     const scope=$('#personal-spell-scopes [aria-pressed="true"]');
     if(scope){
+     scope.closest('.personal-book').classList.add('book-destination');
      scope.scrollIntoView({block:'start',inline:'nearest',behavior:'instant'});
      scope.focus({preventScroll:true});
      revealReadingFocus(scope);
