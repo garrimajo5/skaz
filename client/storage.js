@@ -427,6 +427,29 @@ const SkazStorage = (() => {
   }
   // UI-only reference. Never persist retry state in a pending command.
   let retryingSelection=null;
+  // Refresh and character selection remove their trigger on success.
+  // Leave the menu alone if the player has moved on while waiting.
+  async function runMenuRequest(request){
+    const menu=document.getElementById('session-menu');
+    let dismiss=menu?.open;
+    const keepOpen=event=>{
+      // A details toggle is delivered asynchronously. The opening that made
+      // the command available can still be queued when the command starts.
+      if(event?.type==='toggle'&&event.oldState==='closed'&&event.newState==='open')return;
+      if(event?.target?.id==='sync-retry'&&retryingSelection&&
+         (event.type!=='keydown'||event.key==='Enter'||event.key===' '))return;
+      dismiss=false;
+    };
+    const events=dismiss?['toggle','pointerdown','keydown','click']:[];
+    for(const type of events)menu.addEventListener(type,keepOpen);
+    try{
+      await request();
+      if(dismiss&&menu.open&&status==='ready')menu.open=false;
+    }finally{
+      for(const type of events)menu.removeEventListener(type,keepOpen);
+    }
+  }
+
   function retryLabel(){
     if(!pending)return 'Подключиться';
     return pending.operation==='select'?'Повторить выбор':'Повторить сохранение';
@@ -2927,25 +2950,18 @@ const SkazStorage = (() => {
       if(status==='saving')return;
       const selection=pending?.operation==='select'?pending:null;
       if(selection)retryingSelection=selection;
-      try{pending?await sendPending():await load();}catch{}
+      try{
+        if(selection)await runMenuRequest(sendPending);
+        else if(pending)await sendPending();
+        else await load();
+      }catch{}
       finally{if(selection&&retryingSelection===selection)retryingSelection=null;}
       return;
     }
     if(id==='sync-check')await checkRemote();
     if(reconnect||(id==='sync-refresh'&&status==='stale')){
       if(document.getElementById('dialog')?.open)return toast('Открытая форма не сохранена. Скопируй нужный текст и закрой её перед обновлением игры.');
-      // The refresh control disappears during load. A later interaction owns the menu.
-      const menu=document.getElementById('session-menu');
-      let dismiss=menu?.open;
-      const keepOpen=()=>{dismiss=false;};
-      const events=dismiss?['toggle','pointerdown','keydown','click']:[];
-      for(const type of events)menu.addEventListener(type,keepOpen);
-      try{
-        await load({refresh:true});
-        if(dismiss&&menu.open&&status==='ready')menu.open=false;
-      }finally{
-        for(const type of events)menu.removeEventListener(type,keepOpen);
-      }
+      await runMenuRequest(()=>load({refresh:true}));
     }
     if (id === 'sync-draft' && pending) downloadDraft(pending);
     if (id === 'sync-current') reviewCurrentData();

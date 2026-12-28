@@ -99,6 +99,10 @@ async function check(browser,theme,lost){
    assert.equal(writes.length,2,'a second press submitted the same choice again');
    await page.setViewportSize({width:744,height:1133});
    await firstBook();
+   if(lost){
+    for(let i=0;i<3;i++)await page.keyboard.press('Tab');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'session-settings');
+   }
   }finally{gate.resolve()}
   await ready.waitFor();
   await checkBook('Лира',['hellish-rebuke'],'');
@@ -106,8 +110,9 @@ async function check(browser,theme,lost){
   assert.deepEqual(writes[1],writes[0]);
   assert.ok(writes[0].mutationId);
   assert.deepEqual(await page.evaluate(()=>window.staleFrames),[]);
-  assert.ok(await menu.evaluate(b=>b===document.activeElement),'focus did not return to menu');
-  if(await page.locator('#session-menu[open]').count())await page.keyboard.press('Escape');
+  assert.equal(await page.locator('#session-menu').evaluate(el=>el.open),lost);
+  assert.equal(await page.evaluate(()=>document.activeElement.id),lost?'session-settings':'session-menu-trigger');
+  if(lost)await page.keyboard.press('Escape');
   await reaction.press('Enter');
   await page.setViewportSize({width:1133,height:744});
   await checkBook('Лира',['hellish-rebuke'],'Реакция. Показано заклинаний: 1');
