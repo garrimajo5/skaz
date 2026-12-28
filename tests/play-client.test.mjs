@@ -78,7 +78,10 @@ test('play lists expose all fourteen prepared spells and consumables without pag
  await loaded(h,[...Array.from({length:14},(_,i)=>spell('Spell '+i)),spell('Cantrip',0,'known'),spell('Unprepared',2,'known')],items);
  const html=h.get('play-content').innerHTML;assert.match(html,/Cantrip/);assert.doesNotMatch(html,/Unprepared|data-play-page|Назад|Дальше|Импорт|Демо/);
  for(let i=0;i<14;i++){assert.ok(html.includes('data-id="Spell '+i+'"'));assert.ok(html.includes('data-play-spend="item'+i+'"'));}
- assert.match(html,/tabindex="0" role="region"/);
+ // Keep both regions available for focus recovery without extra Tab stops.
+ for(const kind of ['spells','items']){
+  assert.match(html,new RegExp('tabindex="-1" role="region" aria-label="[^"]+" data-play-list="'+kind+'"'));
+ }
 });
 test('empty play panels have one preparation action and no blank list or pager',async()=>{
  const h=harness();await loaded(h);const html=h.get('play-content').innerHTML;
