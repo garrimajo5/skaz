@@ -12,7 +12,7 @@ const checks=new Map([
  ['--short-sidebar',verifyShortSidebar],['--short-sidebar-fallback',verifyShortSidebar],
  ['--tablet-route',verifyTabletRoute],['--dock-pan',verifyDockPan],
  ['--transfer-focus',verifyTransferFocus],['--book-tab',verifyBookTab],
- ['--command-touch',verifyCommandTouch],['--interrupted-touch',verifyInterruptedTouch],['--dock-press',verifyDockPress],['--sidebar-press',verifySidebarPress],['--dock-focus',verifyDockFocus],['--note-route',verifyNoteRoute],
+ ['--command-touch',verifyCommandTouch],['--interrupted-touch',verifyInterruptedTouch],['--dock-press',verifyDockPress],['--sidebar-press',verifySidebarPress],['--keyboard-dock',verifyKeyboardDock],['--dock-focus',verifyDockFocus],['--note-route',verifyNoteRoute],
  ['--heading',verifyHeadingInsets],['--resources',verifyResourceInsets],
  ['--sheet',verifySheetInsets],['--health',verifyHealthInsets],['--health-touch',verifyHealthTouch],
  ['--wallet',verifyWalletInsets],['--combat',verifyCombatInsets],
@@ -63,6 +63,59 @@ async function verifyTabletRoute(page,_session,size){
   else await page.locator('#catalog-search input[name=q]').waitFor();
   if(active!==focus)assert.notEqual(page.url(),url);
  }
+}
+
+async function verifyKeyboardDock(page,session,size){
+ const dock=page.locator('.bottomnav'),buttons=dock.locator('button:visible');
+ const input=page.locator('#personal-spell-search input[name=q]');
+ const bounds=()=>dock.evaluate(el=>el.getBoundingClientRect().bottom);
+ const check=async(index)=>{
+  await settle(page);
+  const position=await buttons.nth(index).evaluate(b=>{
+   const r=b.getBoundingClientRect(),v=visualViewport;
+   return {focus:b===document.activeElement,top:r.top,bottom:r.bottom,
+    start:v.offsetTop,end:v.offsetTop+v.height,
+    hit:b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+  });
+  assert.ok(position.focus&&position.hit&&position.top>=position.start&&position.bottom<=position.end,
+   JSON.stringify({size,index,position}));
+ };
+ page.setDefaultTimeout(5000);
+ await page.setViewportSize({width:390,height:844});await settle(page);
+ if(!await input.isVisible())await page.locator('.book-filters summary').tap();
+ await input.fill('Северный маяк');
+ await resizeVisibleArea(page,270,0);
+ await input.press('Enter');await settle(page);
+ await page.locator('#personal-spell-results [data-personal-spell]').first().waitFor({state:'hidden'});
+ assert.equal(await bounds(),844);
+ for(let i=0;i<16&&!await buttons.first().evaluate(b=>b===document.activeElement);i++){
+  await page.keyboard.press('Tab');await settle(page);
+ }
+ await check(0);
+ await page.keyboard.press('Shift+Tab');await settle(page);
+ assert.equal(await bounds(),844);
+ assert.ok(await page.locator('.book-cast-link').evaluate(el=>{
+  const r=el.getBoundingClientRect();
+  return el===document.activeElement&&r.top>=0&&r.bottom<=visualViewport.height;
+ }));
+ await page.keyboard.press('Tab');await check(0);
+ for(let i=1;i<await buttons.count();i++){
+  await page.keyboard.press('Tab');await check(i);
+ }
+ const last=await buttons.count()-1;
+ await resizeVisibleArea(page,270,42,'scroll');await check(last);
+ assert.equal(await bounds(),312);
+ for(const [width,height,available,offset] of [[844,390,180,25],[320,568,235,0],[820,1180,380,30],[390,844,270,0]]){
+  await page.setViewportSize({width,height});await settle(page);
+  await resizeVisibleArea(page,available,offset);
+  await check(last);
+ }
+ await resizeVisibleArea(page,null,null);await check(last);
+ assert.equal(await bounds(),844);
+ assert.equal(await input.inputValue(),'Северный маяк');
+ await page.keyboard.press('Enter');
+ await page.locator('#catalog-search').waitFor();
+ console.log(size,'keyboard dock OK');
 }
 
 async function verifyDockFocus(page,session,size){
@@ -1502,7 +1555,7 @@ try{
      if(verifyEdges){
       const theme=size===24?'coal':size===16?'atlas':'polar';
       await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
-      const routes={'--book-tab':'spells','--profile':'hero','--class-edit':'hero','--quest':'quests','--event':'journal','--items':'inventory','--mark':'library','--sheet':'hero','--stats':'hero'};
+      const routes={'--keyboard-dock':'spells','--book-tab':'spells','--profile':'hero','--class-edit':'hero','--quest':'quests','--event':'journal','--items':'inventory','--mark':'library','--sheet':'hero','--stats':'hero'};
       await page.goto(origin+'/#'+(routes[mode]||'play'));
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.evaluate(()=>document.fonts.ready);

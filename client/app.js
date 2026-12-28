@@ -1194,13 +1194,32 @@ function revealNavigationButton(nav,button){
  else revealSidebarControl(nav,button);
 }
 let pressedWorkspaceControl=null;
-for(const nav of [$('.sidebar nav'),$('.bottomnav')]){
+const keyboardDock=$('.bottomnav');
+for(const nav of [$('.sidebar nav'),keyboardDock]){
  nav?.addEventListener('focusin',event=>{
   const button=event.target.closest('button');
   // The click reveals the selected tab. Do not pan between press and release.
-  if(button!==pressedWorkspaceControl)revealNavigationButton(nav,button);
+  if(button===pressedWorkspaceControl)return;
+  if(nav===keyboardDock)syncKeyboardDock();
+  revealNavigationButton(nav,button);
  });
 }
+// Some keyboards shrink the visual viewport before the layout viewport.
+// Leave the dock in place while typing. Raise it only for keyboard navigation.
+function syncKeyboardDock(){
+ const viewport=window.visualViewport;
+ const active=document.activeElement;
+ if(!keyboardDock||!viewport)return;
+ const focused=keyboardDock.contains(active)&&(active.matches(':focus-visible')||keyboardDock.style.bottom);
+ const inset=focused&&SkazUI.keyboardReducesViewport(viewport,window.innerHeight)
+  ?Math.ceil(window.innerHeight-viewport.height-viewport.offsetTop):0;
+ if(inset>0&&viewport.height>=keyboardDock.offsetHeight)keyboardDock.style.bottom=inset+'px';
+ else keyboardDock.style.removeProperty('bottom');
+}
+keyboardDock?.addEventListener('focusout',event=>{
+ if(!keyboardDock.contains(event.relatedTarget))keyboardDock.style.removeProperty('bottom');
+});
+window.visualViewport?.addEventListener('scroll',syncKeyboardDock);
 const quickPartKey=node=>node.id||node.classList[0];
 const quickPartMarkup=new WeakMap();
 function rememberQuickPart(part,markup=part.outerHTML){
@@ -4298,6 +4317,7 @@ function syncSearchKeyboardSpace(){
  }
 }
 function revealWorkspaceAfterResize(){
+ syncKeyboardDock();
  const fold=$('.concentration-question[data-folded] .concentration-fold');
  if(fold&&!fold.getClientRects().length)setConcentrationFold(fold,false);
  syncCheckClearance();
