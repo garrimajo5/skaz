@@ -300,5 +300,37 @@ const SkazUI = (()=>{
    '<button id="'+screen+'-selection-menu" aria-controls="session-menu">Открыть меню СКАЗ</button>';
   return '';
  }
- return {sheetSaveNotice,entryRow,spellSchools,spellCircleLabel,spellControlName,spellIdentityMarkup,spellRange,ordinaryArmorFacts,ordinaryEquipmentFacts,patchButton,sectionLoadFailure,focusPager,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateSessionMenuViewport,updateDialogViewport,dialogReturn,revealInlineControl};
+ function captureSearchForm(id,{manual=false,onQuery=null}={}){
+  const form=document.getElementById(id);
+  const field=form?.elements?.namedItem('q');
+  if(!field)return null;
+  const status=manual?form.elements.namedItem('status'):null;
+  const active=document.activeElement;
+  const selection=active===field;
+  const chosen=status&&active===status;
+  const submit=manual&&active?.form===form&&active.type==='submit';
+  const filter=status?.value;
+  const {value,selectionStart,selectionEnd,selectionDirection,scrollLeft}=field;
+  return ()=>{
+   if(form.isConnected)return;
+   const replacement=document.getElementById(id);
+   const next=replacement?.elements?.namedItem('q');
+   if(!next)return;
+   const nextStatus=status&&replacement.elements.namedItem('status');
+   // Manual filters belong to this form, not to the applied results.
+   if(manual){
+    next.value=value;
+    if(nextStatus)nextStatus.value=filter;
+   }else if(next.value!==value)return;
+   onQuery?.(next);
+   if(document.activeElement!==document.body||document.getElementById('dialog')?.open)return;
+   if(selection){
+    next.focus({preventScroll:true});
+    next.setSelectionRange(selectionStart,selectionEnd,selectionDirection);
+    next.scrollLeft=scrollLeft;
+   }else if(chosen)nextStatus?.focus({preventScroll:true});
+   else if(submit)replacement.querySelector('button[type=submit]')?.focus({preventScroll:true});
+  };
+ }
+ return {captureSearchForm,sheetSaveNotice,entryRow,spellSchools,spellCircleLabel,spellControlName,spellIdentityMarkup,spellRange,ordinaryArmorFacts,ordinaryEquipmentFacts,patchButton,sectionLoadFailure,focusPager,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateSessionMenuViewport,updateDialogViewport,dialogReturn,revealInlineControl};
 })();

@@ -1410,16 +1410,26 @@ const SkazCatalog = (() => {
     load({retainResults,focusResults});
   });
   let searchTimer;
+  function scheduleSearch(field){
+    clearTimeout(searchTimer);
+    if(!queryPending())return;
+    const form=field.form;
+    searchTimer=setTimeout(()=>{
+      if(form&&document.getElementById('catalog-search')===form)form.requestSubmit();
+    },200);
+  }
+  function captureSearchFocus(){
+    return SkazUI.captureSearchForm('catalog-search',{onQuery:scheduleSearch});
+  }
   function rememberSearch(event){
     const field=event.target;
     if(field.form?.id!=='catalog-search'||!['q','scope','kind','sort',...filterFields].includes(field.name))return;
     const wasPending=queryPending();
     searchDraft={...draftValues(),[field.name]:field.name==='scope'?(field.checked?'text':'name'):field.value};
     if(field.name==='q'){
-      clearTimeout(searchTimer);
       const pending=queryPending();
       if(pending!==wasPending)refreshResults();
-      if(pending)searchTimer=setTimeout(()=>{if(document.getElementById('catalog-search')!==field.form)return;field.form.requestSubmit();},200);
+      scheduleSearch(field);
     }
     if(['scope','sort'].includes(field.name)&&event.type==='change')field.form.requestSubmit?.();
     if(event.type==='change'&&['challengeMin','challengeMax'].includes(field.name)){
@@ -1584,5 +1594,5 @@ const SkazCatalog = (() => {
     referenceReturn={onBack,valid,label,returnOnEscape,focusReturn,spellFactsLevel};
     showDetails(entry);
   }
-  return { view, updateResources, reload: load, reviewedFeatText,openReference,readSnapshot,offerSetup,openBestiary };
+  return { view, updateResources, captureSearchFocus, reload: load, reviewedFeatText,openReference,readSnapshot,offerSetup,openBestiary };
 })();

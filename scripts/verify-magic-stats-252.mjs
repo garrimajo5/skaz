@@ -14,10 +14,16 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
  const browse=mode.startsWith(screen+'-');
  const panel=screen==='inventory'?'#inventory-sheet-notice':'#play-selection-notice';
  const menu='#'+screen+'-selection-menu';
- const reload=mode.endsWith('-reload');
+ const reload=mode.split('-').includes('reload');
  const outcome=browse?mode.split('-')[1]:mode;
  const reason='Ошибка записи <b>тест</b>'+(['400','422'].includes(outcome)?'Я'.repeat(96):'');
- const game=createQuickAccessFixture({wizardBook:true,campaignPeople:destination==='campaign'});
+ const questTarget=mode.split('-quests-')[1];
+ const quests=questTarget?[
+  {title:'Северный маяк',status:'active',description:'',steps:[]},
+  {title:'Старый маяк',status:'completed',description:'',steps:[]},
+  {title:'Южный порт',status:'active',description:'',steps:[]}
+ ]:[];
+ const game=createQuickAccessFixture({quests,wizardBook:true,campaignPeople:destination==='campaign'});
  const page=await browser.newPage({viewport:{width,height},hasTouch:true});
  page.setDefaultTimeout(6000);
  const el=sel=>page.locator(sel);
@@ -68,6 +74,44 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
   await ready.waitFor();
   const read=async()=>await (await page.request.get(origin+'/api/workspace')).json();
   const before=await read();
+  async function checkDraft(barrier,direct,expectedWrites){
+    const coverage=()=>page.waitForResponse(r=>r.url()===origin+'/api/catalog/coverage'&&r.ok());
+    const opened=coverage();
+    if(direct)await route('library');
+    else await el('#inventory-catalog').press('Enter');
+    await opened;
+    const field=el('#catalog-search input[name=q]');
+    const auto=page.waitForResponse(r=>{
+     const url=new URL(r.url());
+     return url.pathname==='/api/catalog'&&url.searchParams.get('q')==='щит и меч'&&r.ok();
+    });
+    await field.fill('щит и меч');
+    await field.press('Shift+ArrowLeft');
+    await field.press('Shift+ArrowLeft');
+    const selection=()=>field.evaluate(n=>[n.value,n.selectionStart,n.selectionEnd,n.selectionDirection,document.activeElement===n]);
+    const draft=['щит и меч',7,9,'backward',true];
+    assert.deepEqual(await selection(),draft);
+    const refreshed=coverage();
+    barrier.resolve();
+    await ready.waitFor();
+    await refreshed;
+    await auto;
+    await frame(page);
+    assert.deepEqual(await selection(),draft);
+    await page.keyboard.insertText('агия');
+    assert.equal(await field.inputValue(),'щит и магия');
+    await field.fill('щит');
+    const result=page.waitForResponse(r=>{
+     const url=new URL(r.url());
+     return url.pathname==='/api/catalog'&&url.searchParams.get('q')==='щит'&&r.ok();
+    });
+    await field.press('Enter');
+    await result;
+    assert.equal(writes.length,expectedWrites);
+    assert.equal((await read()).revision,before.revision+1);
+    assert.deepEqual(errors,[]);
+    console.log(theme,width,height,mode,'OK');
+  }
   await change('0','-2');
   const manual=[['0','изменено вручную'],['-2','изменено вручную']];
   assert.deepEqual(await stats('.sheet-review'),manual);
@@ -97,37 +141,7 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
     await page.keyboard.press('Escape');
     await el('#dialog').waitFor({state:'hidden'});
     if(mode==='search')await route('inventory');
-    const coverage=()=>page.waitForResponse(r=>r.url()===origin+'/api/catalog/coverage'&&r.ok());
-    const opened=coverage();
-    if(mode==='search-direct')await route('library');
-    else await el('#inventory-catalog').press('Enter');
-    await opened;
-    const field=el('#catalog-search input[name=q]');
-    await field.fill('щит и меч');
-    await field.press('Shift+ArrowLeft');
-    await field.press('Shift+ArrowLeft');
-    const selection=()=>field.evaluate(n=>[n.value,n.selectionStart,n.selectionEnd,n.selectionDirection,document.activeElement===n]);
-    const draft=['щит и меч',7,9,'backward',true];
-    assert.deepEqual(await selection(),draft);
-    const refreshed=coverage();
-    gate.resolve();
-    await ready.waitFor();
-    await refreshed;
-    await frame(page);
-    assert.deepEqual(await selection(),draft);
-    await page.keyboard.insertText('агия');
-    assert.equal(await field.inputValue(),'щит и магия');
-    await field.fill('щит');
-    const result=page.waitForResponse(r=>{
-     const url=new URL(r.url());
-     return url.pathname==='/api/catalog'&&url.searchParams.get('q')==='щит'&&r.ok();
-    });
-    await field.press('Enter');
-    await result;
-    assert.equal(writes.length,1);
-    assert.equal((await read()).revision,before.revision+1);
-    assert.deepEqual(errors,[]);
-    console.log(theme,width,height,mode,'OK');
+    await checkDraft(gate,mode==='search-direct',1);
     return;
    }
    if(mode==='leave'||browse){
@@ -256,6 +270,41 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
      await frame(page);
      assert.equal(writes.length,2);
      assert.deepEqual(writes[1],writes[0]);
+     if(questTarget){
+      await page.keyboard.press('Escape');
+      await route('quests');
+      const form=el('#personal-quest-search');
+      const field=form.locator('input[name=q]'),status=form.locator('select'),submit=form.locator('button[type=submit]');
+      await status.selectOption('active');
+      await field.fill('маяк');
+      await field.press('Shift+ArrowLeft');
+      const target={field,status,submit}[questTarget];
+      await target.focus();
+      hold.resolve();
+      await ready.waitFor();
+      const results=el('#personal-quest-results');
+      await results.getByText('Южный порт',{exact:true}).first().waitFor();
+      await frame(page);
+      assert.equal(await target.evaluate(n=>document.activeElement===n),true);
+      assert.equal(await field.inputValue(),'маяк');
+      assert.equal(await status.inputValue(),'active');
+      if(questTarget==='field'){
+       assert.deepEqual(await field.evaluate(n=>[n.selectionStart,n.selectionEnd,n.selectionDirection]),[3,4,'backward']);
+      }
+      await submit.press('Enter');
+      await results.getByText('Северный маяк',{exact:true}).first().waitFor();
+      assert.doesNotMatch(await results.innerText(),/Южный порт|Старый маяк/);
+      assert.equal(writes.length,2);
+      assert.equal((await read()).revision,before.revision+1);
+      assert.deepEqual(errors,[]);
+      console.log(theme,width,height,mode,'OK');
+      return;
+     }
+     if(mode.endsWith('-search')){
+      await page.keyboard.press('Escape');
+      await checkDraft(hold,true,2);
+      return;
+     }
     }finally{hold.resolve()}
     await ready.waitFor();
     if(screen==='inventory')await el('#inventory-results').waitFor();
@@ -327,6 +376,12 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
 }
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:flags.length?['--blink-settings=minimumFontSize=24']:[]});
 try{
+ for(const profile of [
+  [390,844,'polar','inventory-lost-quests-field'],[744,1133,'atlas','play-503-quests-status'],
+  [1133,744,'coal','play-lost-reload-quests-submit'],[568,320,'atlas','inventory-429-quests-field'],
+  [320,568,'polar','inventory-lost-search'],[744,1133,'atlas','play-lost-reload-search'],
+  [1180,820,'coal','inventory-503-search'],[1512,982,'polar','play-429-search']
+ ])await check(browser,...profile);
  for(const [w,h,t] of [[320,568,'polar'],[744,1133,'atlas'],[1180,820,'coal'],[1512,982,'polar']]){
   for(const mode of ['search','search-direct'])await check(browser,w,h,t,mode);
  }

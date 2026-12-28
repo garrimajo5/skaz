@@ -66,6 +66,19 @@ function harness(protocol = 'http:', home=false, memory=new Map(), spellLearning
     return {field,results,status,pages,next,scroll:controls['#inventory-picker-scroll'],submit:()=>field.form.onsubmit({preventDefault(){}})};
   }
   return { reviewedFeatText:id=>vm.runInContext('SkazCatalog',context).reviewedFeatText(id), inventoryPicker,separateRelated,busyAction,searchStatus,filterPanel,filterToggle,escapeFilter:()=>{context.document.activeElement=filterField;handlers.keydown({target:filterField,key:'Escape',preventDefault(){}});},filterRestored:()=>context.document.activeElement===filterToggle,edits,editRoutes,setCharacterAllowed:value=>characterAllowed=value,factsCalls,publisherRegion,setPage:value=>{context.page=value;},readerToolbarSize:value=>{toolbarHeight=value;}, readSnapshot:(...args)=>vm.runInContext('SkazCatalog',context).readSnapshot(...args),readerSize:(height,position='sticky')=>{readerHeight=height;readerPosition=position;},focusId:id=>{const target={id,focus:options=>{context.document.activeElement=target;movement.push(['focus-id',id,options]);}};focusTargets.set(id,target);context.document.activeElement={id};}, activeId:()=>context.document.activeElement?.id, focusNode:node=>{context.document.activeElement=node;}, focusCard:index=>{context.document.activeElement={dataset:{catalogEntry:String(index)}};}, marks,spellControls,setSpellResult:value=>{spellResult=value;},offerSetup:id=>vm.runInContext('SkazCatalog',context).offerSetup(id),memory,setOwner:(key,user='user-a')=>{snapshotKey=key;userId=user;},messages,typeRegion,updateResources:(buttons=[],options)=>vm.runInContext('SkazCatalog',context).updateResources({querySelectorAll:()=>buttons},options),setCatalogAllowed:value=>catalogAllowed=value,setResourceAllowed:value=>resourceAllowed=value,setResourceConflict:value=>resourceConflict=value,openReference:(...args)=>vm.runInContext('SkazCatalog',context).openReference(...args), view, requests, tasks, region, additions, movement, dialog: () => dialog,isDialogOpen:()=>isOpen,
+    captureQuery(field){
+      const doc=context.document;
+      doc.activeElement=field;
+      const form={elements:{namedItem:()=>field}};
+      doc.getElementById=()=>form;
+      const resume=vm.runInContext('SkazCatalog.captureSearchFocus()',context);
+      return (replacement,reason)=>{
+        doc.activeElement=reason==='moved'?{}:doc.body;
+        form.isConnected=field.isConnected;
+        doc.getElementById=id=>id==='dialog'?{open:reason==='dialog'}:{elements:{namedItem:()=>replacement}};
+        resume();
+      };
+    },
     click: (id,dataset={}) => {
       const button={id,dataset,hasAttribute:()=>false,focus(){context.document.activeElement=this;}};
       return handlers.click({target:{closest:()=>button}});
@@ -1991,5 +2004,22 @@ test('item picker keeps the search and explains late success or failure after a 
   h.focusNode(null);
   picker.submit();
   assert.equal(h.requests.length,2);
+ }
+});
+
+test('catalog restores a live selection only when the same draft replaces the focused field',()=>{
+ const h=harness();
+ for(const reason of ['attached','different','dialog','moved','same']){
+  const old={name:'q',form:{id:'catalog-search'},value:'щит',selectionStart:1,selectionEnd:3,selectionDirection:'backward',scrollLeft:8,isConnected:true};
+  const restore=h.captureQuery(old);
+  old.isConnected=reason==='attached';
+  let range;
+  const next={value:reason==='different'?'меч':old.value,focus(){this.focused=true},setSelectionRange(...r){range=r}};
+  restore(next,reason);
+  assert.equal(Boolean(next.focused),reason==='same',reason);
+  if(reason==='same'){
+   assert.deepEqual(range,[1,3,'backward']);
+   assert.equal(next.scrollLeft,8);
+  }
  }
 });
