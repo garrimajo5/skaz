@@ -9,7 +9,7 @@ const mode=process.argv[3];
 const checks=new Map([
  ['--short-sidebar',verifyShortSidebar],['--short-sidebar-fallback',verifyShortSidebar],
  ['--tablet-route',verifyTabletRoute],['--dock-pan',verifyDockPan],
- ['--interrupted-touch',verifyInterruptedTouch],['--dock-press',verifyDockPress],['--sidebar-press',verifySidebarPress],['--dock-focus',verifyDockFocus],['--note-route',verifyNoteRoute],
+ ['--command-touch',verifyCommandTouch],['--interrupted-touch',verifyInterruptedTouch],['--dock-press',verifyDockPress],['--sidebar-press',verifySidebarPress],['--dock-focus',verifyDockFocus],['--note-route',verifyNoteRoute],
  ['--heading',verifyHeadingInsets],['--resources',verifyResourceInsets],
  ['--sheet',verifySheetInsets],['--health',verifyHealthInsets],
  ['--wallet',verifyWalletInsets],['--combat',verifyCombatInsets],
@@ -171,6 +171,61 @@ async function verifySidebarPress(page,session,size){
  }
  assert.ok(presses>=4,'Exercise vertical overflow');
  console.log(size,presses,'sidebar presses OK');
+}
+
+async function verifyCommandTouch(page,session,size){
+ page.setDefaultTimeout(5000);
+ const touch=(type,p)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:p?[p]:[]});
+ const resize=async(width,height=930)=>{await page.setViewportSize({width,height});await settle(page);};
+ await page.evaluate(()=>{
+  window.commandClicks=[];
+  document.addEventListener('click',e=>window.commandClicks.push(e.target.closest('button,select')?.outerHTML.slice(0,120)),true);
+ });
+ const interrupt=async(selector,width,replacement,end='touchEnd',height=930)=>{
+  const target=page.locator(selector).first();
+  const box=await target.boundingBox();
+  // The right edge of the item name moves over Spend when the row shrinks.
+  const p={x:box.x+(selector.includes('item')?box.width-10:box.width/2),y:box.y+box.height/2};
+  const hit=el=>el.evaluate((b,{x,y})=>b.contains(document.elementFromPoint(x,y)),p);
+  const context=JSON.stringify({size,selector,width,replacement,end,p});
+  assert.ok(await hit(target),context);
+  await page.evaluate(()=>window.commandClicks.length=0);
+  await touch('touchStart',p);
+  await resize(width,height);
+  if(replacement)assert.ok(await hit(page.locator(replacement).first()),context);
+  else assert.ok(!await hit(target),context);
+  await touch(end);
+  await settle(page);
+  assert.deepEqual(await page.evaluate(()=>window.commandClicks),[],context);
+ };
+ if(!size){
+  for(const end of ['touchCancel','touchEnd']){
+   await resize(900);
+   await interrupt('[data-play-cast-level$="magic-missile"]',744,'[data-play-cast$="magic-missile"]',end);
+  }
+  await resize(900);
+  const second=page.locator('[data-play-cast-level$="magic-missile"][data-level="2"]');
+  await second.tap();await settle(page);
+  assert.equal(await second.getAttribute('aria-pressed'),'true');
+  await resize(440,800);
+  await page.locator('.play-item').first().evaluate(b=>b.scrollIntoView({block:'center'}));await settle(page);
+  await interrupt('[data-play-read="item"]',390,'[data-play-spend]', 'touchEnd',800);
+  await page.evaluate(()=>window.scrollTo(0,0));await settle(page);
+ }
+ await resize(744);
+ const start=page.locator('#play-battle-toggle'),round=page.locator('#play-next-round'),finish=page.locator('#play-battle-end');
+ await start.tap();await round.waitFor();await settle(page);
+ const center=async el=>{const b=await el.boundingBox();return b.x+b.width/2;};
+ const shift=Math.round(await center(round)-await center(finish));
+ // Edge may snap the release in the gap to End combat.
+ if(!size){await interrupt('#play-next-round',810);await resize(744);}
+ await interrupt('#play-next-round',744+shift,'#play-battle-end');
+ await interrupt('#play-battle-end',744,'#play-next-round');
+ assert.match(await round.getAttribute('aria-label'),/раунд 1$/);
+ await round.tap();await settle(page);
+ assert.match(await round.getAttribute('aria-label'),/раунд 2$/);
+ await finish.focus();await page.keyboard.press('Enter');await start.waitFor();
+ console.log(size,'command touch OK');
 }
 
 async function verifyInterruptedTouch(page,session,size){
