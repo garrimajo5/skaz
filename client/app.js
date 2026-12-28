@@ -1195,6 +1195,15 @@ function revealNavigationButton(nav,button){
 }
 let pressedWorkspaceControl=null;
 for(const nav of [$('.sidebar nav'),$('.bottomnav')]){
+ // A resize can put another control under the finger before the browser synthesizes a click.
+ nav?.addEventListener('touchend',event=>{
+  const button=event.target.closest('button');
+  if(!button||!event.cancelable||event.touches.length)return;
+  const touch=event.changedTouches[0];
+  const hit=document.elementFromPoint(touch.clientX,touch.clientY);
+  const replacement=hit?.closest('button,a,input,select,textarea');
+  if(!button.getClientRects().length||(replacement&&!button.contains(replacement)))event.preventDefault();
+ },{passive:false});
  nav?.addEventListener('focusin',event=>{
   const button=event.target.closest('button');
   // The click reveals the selected tab. Do not pan between press and release.
