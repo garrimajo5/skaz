@@ -220,6 +220,8 @@ try {
             assert.deepEqual(await measure(page), buttons, label);
             await page.locator('#play-next-round').press('Enter');
             assert.equal(await attack.locator('strong').textContent(), '0', label);
+            assert.equal(await attack.getAttribute('data-spent'), 'true', label);
+            assert.ok(await attack.isEnabled(), label + ' zero remains editable');
             assert.deepEqual(await measure(page), buttons, label);
             if (minimumFont && width === 320 && theme === 'polar') await snapshot(page, 'turn-counter-after');
 
@@ -234,6 +236,7 @@ try {
             else await end.press('Enter');
             assert.equal(await next.count(), 0, label);
             assert.equal(await page.evaluate(() => document.activeElement.id), 'play-battle-toggle', label);
+            assert.equal(await attack.getAttribute('data-spent'), 'false', label + ' no spent mark outside combat');
             assert.deepEqual(await battleBox(start), startBox, label);
             assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, label);
 
