@@ -150,13 +150,40 @@ async function run(browser,profile){
   await input.press('Enter');
   assert.equal(await page.locator(selectors.card).count(),1);
   assert.match(await card.getAttribute('aria-label'),/Зелье лечения/);
+  await input.fill('Поиск черновик');
+  await input.focus();
+  await input.evaluate(el=>el.setSelectionRange(3,5,'backward'));
+  const signature=async()=>page.evaluate(s=>{
+   const el=document.querySelector(s.search),card=document.querySelector(s.card);
+   return [el?.value,el?.selectionStart,el?.selectionEnd,el?.selectionDirection,card?.getAttribute('aria-label'),document.querySelectorAll(s.card).length,document.activeElement?.id,window.scrollY];
+  },selectors);
+  await turn(page);
+  const old=await signature();
+  const oldNode=await input.elementHandle();
   await page.locator('#sync-status').click();
   await page.locator('#resource-review').click();
-  await page.locator('#resource-review-accept').click();
+  const remove=profile.theme==='coal';
+  if(remove){
+   await page.locator('#resource-review-accept').waitFor();
+   const fresh=store.read();
+   store.removeInventory({catalogId:wand,characterId:fresh.context.characterId,quantity:1,expectedRevision:fresh.revision,mutationId:randomUUID()});
+   await page.locator('#resource-review-accept').click();
+   await page.getByRole('button',{name:'Сверить заново'}).click();
+  }
+  await page.getByRole('button',{name:'Принять сервер и архивировать очередь'}).click();
   await ready(page);
-  await card.waitFor();
+  await page.locator(selectors.quantity+':not([aria-disabled="true"])').first().waitFor();
+  await turn(page);
+  // Removing the wand can shorten the page below the original scroll offset.
+  const limit=await page.evaluate(()=>document.documentElement.scrollHeight-innerHeight);
+  const expectedY=remove?Math.min(old[7],limit):old[7];
+  assert.deepEqual(await signature(),[...old.slice(0,6),'session-menu-trigger',expectedY]);
+  if(!remove)assert.equal(await oldNode.evaluate(e=>e.isConnected),true);
+  await input.fill('Wand of Secrets');
+  await input.press('Enter');
+  assert.equal(await page.locator(selectors.card).count(),remove?0:1);
   const final=store.read();
-  assert.equal(final.revision,original.revision+1);
+  assert.equal(final.revision,original.revision+(remove?2:1));
   assert.deepEqual(final.context,original.context);
   assert.equal(final.state.slots[1],original.state.slots[1]);
   assert.equal(commands.filter(url=>url.endsWith('/api/resources/change')).length,1);

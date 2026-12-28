@@ -371,7 +371,7 @@ const SkazStorage = (() => {
         }
         validateReviewSnapshot(fresh);
         resourceQueue.archiveAndReset(fresh,resourceQueue.key+':archive:'+crypto.randomUUID());
-        apply(fresh,{retainPages:['library']});closeModal();toast('Принята серверная версия. Очередь сохранена в архиве браузера');
+        apply(fresh,{retainPages:['library','inventory']});closeModal();toast('Принята серверная версия. Очередь сохранена в архиве браузера');
       }catch(error){
         if(reviewing())toast(error.message,undefined,{error:true,persistent:true,inDialog:true,dialogTop:true,dialogAction:accept});
       }finally{
@@ -1926,9 +1926,10 @@ const SkazStorage = (() => {
         const field=root.querySelector(selector);
         if(!field)continue;
         field.value=oldField.value;
-        if(oldField===activeFilter){
-          field.focus({preventScroll:true});
-          if(field.type==='search'&&oldField.selectionStart!==null)field.setSelectionRange(oldField.selectionStart,oldField.selectionEnd);
+        if(oldField===activeFilter)field.focus({preventScroll:true});
+        // A review can return focus to the menu while the inventory rows change.
+        if(field.type==='search'&&oldField.selectionStart!==null){
+          field.setSelectionRange(oldField.selectionStart,oldField.selectionEnd,oldField.selectionDirection);
         }
       }
       if(oldId&&!oldControl.isConnected){
