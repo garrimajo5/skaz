@@ -1109,10 +1109,10 @@ body[data-theme="polar"] .play-effects {
     margin: 0;
     padding-block-start: 8px;
     color: var(--muted);
-    font-size: 10px;
-    line-height: 12px;
+    font-size: var(--ui-small);
+    line-height: 1.4;
     font-weight: 600;
-    letter-spacing: .12em;
+    letter-spacing: .08em;
     text-transform: uppercase;
   }
   body[data-page="play"] .play-actions > h2 { margin-block-end: 4px; }
@@ -1997,7 +1997,7 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
     min-block-size: 0;
     margin: 0;
   }
-  .play-screen .play-actions > .play-section-caption { grid-area: 1 / 1; padding-block-start: 0; color: var(--accent); }
+  .play-screen .play-actions > .play-section-caption { grid-area: 1 / 1; padding-block: 0 .25em; color: var(--accent); }
   .play-screen .play-actions > h2 { grid-area: 2 / 1; margin-block-end: 12px; }
   .play-screen .play-action-guide {
     display: block;
