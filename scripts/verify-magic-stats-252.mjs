@@ -258,7 +258,7 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
     await open.press('Enter');
     assert.equal(await page.evaluate(()=>document.activeElement.id),'sync-retry');
     const retry=el('#sync-retry'),hold=Promise.withResolvers();
-    const refused=Number(mode.split('-book-refused-')[1]);
+    const refused=Number(mode.split(/-(?:book|item)-refused-/)[1]);
     await page.route(endpoint,async route=>{
      await hold.promise;
      if(refused)await route.fulfill({status:refused,json:{error:reason}});
@@ -275,20 +275,24 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
      await frame(page);
      assert.equal(writes.length,2);
      assert.deepEqual(writes[1],writes[0]);
-     if(mode.includes('-book-')){
+     if(mode.includes('-book-')||mode.includes('-item-')){
       await page.keyboard.press('Escape');
       await route('library');
-      await el('[data-catalog-kind=spell]').press('Enter');
+      const item=mode.includes('-item-'),kind=item?'item':'spell';
+      await el('[data-catalog-kind='+kind+']').press('Enter');
       const opener=el('#catalog-results [data-catalog-entry]').first();
       await opener.press('Enter');
-      const editor=el('#catalog-add-spell'),message=el('#catalog-book-status');
+      const editor=el(item?'#catalog-add-inventory':'#catalog-add-spell'),message=el(item?'#catalog-item-status':'#catalog-book-status');
+      const bodyTop=()=>el('#catalog-body-title').evaluate(b=>b.getBoundingClientRect().top);
       await message.waitFor();
       assert.ok(await editor.isDisabled());
-      assert.match(await message.innerText(),/После сохранения листа/);
+      assert.match(await message.innerText(),/Сохраняем лист/);
+      await frame(page);
+      const initialTop=await bodyTop();
       const oldFocus=await page.evaluate(()=>document.activeElement.id);
       const changed=mode.endsWith('-changed');
       if(changed){
-       await page.route(url=>url.pathname==='/api/catalog'&&url.searchParams.get('kind')==='spell',async route=>{
+       await page.route(url=>url.pathname==='/api/catalog'&&url.searchParams.get('kind')===kind,async route=>{
         const response=await route.fetch(),json=await response.json();
         json.entries[0].text='Новая версия описания';
         await route.fulfill({response,json});
@@ -312,18 +316,35 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
       if(changed){
        await message.getByText(/Открой карточку заново/).waitFor();
        assert.ok(await editor.isDisabled());
-       assert.ok(await el('#catalog-known').isDisabled());
+       if(!item)assert.ok(await el('#catalog-known').isDisabled());
       }else{
-       await el('#catalog-add-spell:enabled').waitFor();
+       await el(item?'#catalog-add-inventory:enabled':'#catalog-add-spell:enabled').waitFor();
+       assert.ok(Math.abs((await bodyTop())-initialTop)<1,'reader moved during confirmation');
        assert.equal(await editor.getAttribute('aria-disabled'),'false');
        assert.ok(!await editor.getAttribute('title'));
-       assert.equal(await message.textContent(),'Ещё не в книге');
+       assert.equal(await message.textContent(),item?'Лист сохранён.':'Ещё не в книге');
        assert.equal(await page.evaluate(()=>document.activeElement.id),oldFocus);
       }
       assert.equal(writes.length,2);
       assert.equal((await read()).revision,before.revision+1);
       if(!changed){
-       if(mode.endsWith('-edit')){
+       if(item){
+        const count=async()=> (await (await page.request.get(origin+'/api/inventory')).json()).entries.reduce((n,e)=>n+e.quantity,0);
+        const initial=await count();
+        await editor.press('Enter');
+        await el('#inventory-quantity').waitFor();
+        if(mode.endsWith('-edit')){
+         await page.keyboard.press('Escape');
+         await frame(page);
+         assert.equal((await read()).revision,before.revision+1);
+        }else{
+         await el('#inventory-quantity').fill('2');
+         await el('#inventory-add-save').press('Enter');
+         await el('#inventory-view').waitFor();
+         assert.equal(await count(),initial+2);
+         assert.equal((await read()).revision,before.revision+2);
+        }
+       }else if(mode.endsWith('-edit')){
         await editor.tap();
         await el('#spellbook-save').waitFor();
         await page.keyboard.press('Escape');
@@ -639,6 +660,11 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
 const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:flags.length?['--blink-settings=minimumFontSize=24']:[]});
 try{
  for(const profile of [
+  [390,844,'polar','inventory-503-item-refused-403'],[744,1133,'atlas','play-503-item-refused-409'],
+  [1133,744,'coal','play-429-item-refused-422'],[568,320,'atlas','inventory-429-item-refused-503'],
+  [390,844,'polar','inventory-503-item-save'],[820,1180,'coal','play-429-reload-item-edit'],
+  [1133,744,'atlas','inventory-429-reload-item-changed'],[568,320,'polar','play-lost-item-changed'],
+  [1512,982,'polar','play-lost-item-save'],[320,568,'coal','inventory-lost-item-edit'],
   [390,844,'polar','inventory-503-book-refused-403'],[744,1133,'atlas','play-503-book-refused-409'],
   [1133,744,'coal','play-429-book-refused-422'],[568,320,'atlas','inventory-429-book-refused-503'],
   [390,844,'atlas','inventory-lost-book-edit'],[744,1133,'coal','play-503-book-mark'],
