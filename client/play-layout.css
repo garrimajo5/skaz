@@ -1816,7 +1816,7 @@ body[data-page="play"] .play-layout { display: block; }
   overflow-wrap: anywhere;
 }
 #quick-state .quick-resources .resource-group:has(.tracker-mark) .tracker-balance { display: none; }
-#quick-state .quick-resources :is(.tracker-recovery, .tracker-hint) { display: none; }
+#quick-state .quick-resources .tracker-recovery { display: none; }
 .resource-dots .tracker-empty {
   display: flex;
   align-items: center;

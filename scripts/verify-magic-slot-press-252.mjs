@@ -325,7 +325,7 @@ try{
  if(mode){
   await checkReleaseAfterBack(1180,820,'spells',slots,[.5],'play','[data-play-read="spell"]',true);
  }else{
-  await checkReleaseAfterBack(360,950,'inventory','.inventory-search button[type=submit]',[.2],'spells','[data-resource=slot2][data-tracker]');
+  await checkReleaseAfterBack(390,950,'inventory','.inventory-search button[type=submit]',[.2],'spells','[data-resource=slot2][data-tracker]');
   await checkReleaseAfterBack(820,1180,'play','[data-play-cast-level$=":cure-wounds"][data-level="2"]',[.8,.88],'inventory','[data-inventory-delta="-1"]');
   await checkReleaseAfterBack(360,950,'play',slots+' >> nth=-1',[.5],'spells','#edit-sheet-magic',true);
  }
@@ -346,6 +346,16 @@ try{
    await page.goto(origin+'/#spells');
    const ready=()=>page.locator('#sync-status[data-state=ready]').waitFor();
    await ready();
+   const panel=page.locator('.magic-resources');
+   const hint=panel.locator('.tracker-hint');
+   assert.equal(await hint.count(),1);
+   assert.ok(await hint.isVisible());
+   assert.ok(await panel.locator('.resource-dots button').evaluateAll(nodes=>nodes.length>0&&nodes.every(el=>{
+    const {width,height}=el.getBoundingClientRect();
+    return width>=44&&height>=44;
+   })),'У ячеек остаётся зона касания 44×44');
+   assert.ok(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1),'Панель не выходит за границы');
+   assert.equal(await panel.locator('.resource-group .tracker-hint').count(),0);
    const group=page.locator('#magic-slot-balances [data-resource-key="slot1"]');
    const buttons=group.locator('.resource-dots button');
    const first=buttons.nth(2),second=buttons.nth(1);

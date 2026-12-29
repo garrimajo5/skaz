@@ -74,6 +74,11 @@ async function check(browser,width,height,theme,mode,rotate=false,destination=nu
   await ready.waitFor();
   const read=async()=>await (await page.request.get(origin+'/api/workspace')).json();
   const before=await read();
+  // This wizard has no slot counters. Instructions for dot buttons would be misleading.
+  const balances=el('#magic-slot-balances');
+  await balances.waitFor({state:'attached'});
+  assert.equal(await balances.locator('.tracker-mark').count(),0);
+  assert.equal(await balances.locator('.tracker-hint').isVisible(),false);
   async function checkDraft(barrier,direct,expectedWrites){
     const coverage=()=>page.waitForResponse(r=>r.url()===origin+'/api/catalog/coverage'&&r.ok());
     const opened=coverage();
