@@ -612,6 +612,12 @@ nav i[hidden]{display:none}
 }
 .catalog-save-feedback { color: var(--red); line-height: 1.45; min-height: 2.9em; margin: 8px 0 0; }
 
+/* Reserve the actual wrapped retry message without announcing it before a failure. */
+#dialog[data-dialog-viewport="form"] #spellbook-save-feedback:empty::before {
+ content: attr(data-retry-text);
+ visibility: hidden;
+}
+
 /* Anchor the search controls; only the feedback and results need to scroll. */
 #dialog[data-catalog-picker] {
  --catalog-picker-viewport-height: 100vh;
