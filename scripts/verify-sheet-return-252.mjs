@@ -11,7 +11,31 @@ const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const store=openStore(':memory:',{campaignPeople:true,classAdvancement:true,coinWalletWrites:true});
 const server=createApp(store,{classAdvancement:true});
-const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
+const contrast=process.env.SKAZ_QA_SHEET_CONTRAST==='1';
+const browser=await chromium.launch({
+ ...(process.env.SKAZ_QA_ENGINE?{executablePath:resolve(process.env.SKAZ_QA_ENGINE)}:{channel:'msedge'}),
+ ...(contrast?{ignoreDefaultArgs:['--hide-scrollbars']}:{}),
+ args:mode?['--blink-settings=minimumFontSize=24']:[]
+});
+async function openSheet(page,theme){
+ let blocked=0;
+ if(contrast){
+  await page.emulateMedia({forcedColors:'active',colorScheme:theme==='atlas'?'light':'dark'});
+  await page.route('**/*',route=>{
+   if(route.request().resourceType()!=='font')return route.continue();
+   blocked++;
+   return route.abort('failed');
+  });
+ }
+ await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+ await page.goto(origin+'/#hero');await ready(page);
+ if(contrast){
+  await page.evaluate(()=>document.fonts.ready.then(()=>true));
+  assert.ok(blocked>0,'Expected at least one blocked web font');
+  assert.equal(await page.evaluate(()=>[...document.fonts].some(f=>f.status==='loaded')),false);
+  assert.equal(await page.evaluate(()=>matchMedia('(forced-colors:active)').matches),true);
+ }
+}
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const hit=el=>{
  const r=el.getBoundingClientRect();
@@ -23,8 +47,7 @@ async function checkLateInset(theme,width,height){
  const start=store.read().revision;
  try{
   const session=await page.context().newCDPSession(page);
-  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
-  await page.goto(origin+'/#hero');await ready(page);
+  await openSheet(page,theme);
   const field=page.locator('#hero-bio-input-backstory');
   const saved=page.locator('#hero-block-backstory .hero-biography-value');
   const original=await saved.textContent();
@@ -119,8 +142,7 @@ async function checkSheetInsets(theme,sizes){
  const start=store.read().revision;
  try{
   const session=await page.context().newCDPSession(page);
-  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
-  await page.goto(origin+'/#hero');await ready(page);
+  await openSheet(page,theme);
   const buttons=page.locator('.hero-toolbar [data-hero-section]');
   await buttons.first().waitFor();
   assert.equal(await buttons.count(),9);
@@ -164,8 +186,7 @@ async function check(theme,wrapped,manual){
  page.setDefaultTimeout(5000);
  const start=store.read();
  try{
-  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
-  await page.goto(origin+'/#hero');await ready(page);
+  await openSheet(page,theme);
   const jump=page.locator('#hero-jump-backstory'),field=page.locator('#hero-bio-input-backstory');
   await jump.press('Enter');
   await page.locator('#hero-bio-edit-backstory').press('Enter');
