@@ -2509,6 +2509,25 @@ test('restoring a manual slot also restores the saved breath binding on the same
  assert.deepEqual(writes[0].counters,[counters[0],{...counters[1],current:0}]);
 });
 
+test('manual slot warnings follow the change before the full list and do not block saving',async()=>{
+ const slot={id:'manual-slot',name:'Ячейки 1 круга',current:1,max:1};
+ const data={...payload(0),characterSheet:{...ownSheet(),counters:[slot]}};
+ const writes=[];
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(!options.method)return response(data);
+  const {sheet}=JSON.parse(options.body);writes.push(sheet);
+  return response({...data,revision:1,characterSheet:sheet});
+ });
+ await h.api.boot();
+ h.setPage('spells');
+ h.editSheet({section:'magic'});
+ fillMagicCounters(h,[{...slot,max:0}]);
+ h.get('#sheet-form').onsubmit({preventDefault(){}});
+ assert.match(h.dialog(),/sheet-counter-changes[\s\S]*1 \/ 1 → 1 \/ 0[\s\S]*rule-warnings[\s\S]*sheet-all-counters/);
+ await h.get('#sheet-confirm').onclick();
+ assert.deepEqual(writes.map(sheet=>sheet.counters),[[{...slot,max:0}]]);
+});
+
 test('magic review keeps zero, identifies edits after removal by ID and focuses the new row index',async()=>{
  const counters=[
   {id:'manual-first',name:'Ячейки 1 круга',current:3,max:4},

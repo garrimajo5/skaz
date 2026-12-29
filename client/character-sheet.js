@@ -377,10 +377,12 @@ function validateCasting(value){
     ${changes.length&&counters?`<details class="sheet-all-counters"><summary>Все счётчики · ${sheet.counters.length}</summary>${counters}</details>`:counters}`
     :'<p>Класс и ручные счётчики будут убраны. Вернутся прежние ячейки и вдохновение барда. Хиты, золото, инвентарь и ручные характеристики сохранятся. Чтобы сохранить копию ручного листа, сначала выбери «Экспортировать игру» в меню.</p>';
    const correction=changes.find(change=>change.next&&counterEditable(change.next));
+   const rules=SkazProfileRules.render(warnings,true,{sheet,featCounterMaxima});
+   const reviewContent=changes.length?counterChangeSummary(changes)+rules+sheetDetails:sheetDetails+rules;
    const keepReview=Boolean((focusLevel||section==='magic')&&sheet);
    const waitingStatus=keepReview?'<p id="sheet-review-status" role="status" class="visually-hidden" tabindex="-1"></p><span id="sheet-review-announcement" role="status" class="visually-hidden"></span>':'';
    modal(`<h2 id="sheet-review-title" tabindex="-1">${reviewTitle}</h2>
-    <div class="sheet-review" data-fit-dialog-viewport data-safe-entry${routeScope}>${counterChangeSummary(changes)}${sheetDetails}${SkazProfileRules.render(warnings,true,{sheet,featCounterMaxima})}</div>
+    <div class="sheet-review" data-fit-dialog-viewport data-safe-entry${routeScope}>${reviewContent}</div>
     <div class="dialog-actions"><button id="sheet-confirm" class="primary"${keepReview?' aria-label="Подтвердить"':''}>Подтвердить</button><button id="sheet-back">Исправить</button></div>${waitingStatus}`,{revealFocusOnResize:true});
    SkazProfileRules.bindAgreementNotes(document,warnings);
    const back=$('#sheet-back'),confirm=$('#sheet-confirm');
