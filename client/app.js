@@ -2559,6 +2559,15 @@ function revealWorkspaceResource(target){
  if(!target?.getClientRects?.().length||document.activeElement!==target)return;
  const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
  const rect=target.getBoundingClientRect();
+ // A long list is a reading surface. Centering it on every resize skips
+ // several groups even when the viewport changes by just one pixel.
+ if(target.id==='quick-resource-list'&&rect.height>bottom-top){
+  const visible=Math.min(bottom,rect.bottom)-Math.max(top,rect.top);
+  // Keep the current position if at least one touch target fits.
+  if(visible>=44)return;
+  target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+  return;
+ }
  const strip=target.closest('.quick-resources')?.getBoundingClientRect();
  if(rect.top<top||rect.bottom>bottom||strip&&(rect.left<strip.left||rect.right>strip.right)){
   target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
@@ -4474,6 +4483,7 @@ if(typeof ResizeObserver!=='undefined'){
   if(page!=='play'||!focus?.resource||!focus.view?.visible||focus.target!==document.activeElement||
      !bar?.contains(focus.target)||$('#dialog')?.open||(window.visualViewport?.scale??1)!==1)return;
   if(focus.route!==routeVersion||focus.context!==SkazStorage.contextKey())return;
+  if(focus.target.id==='quick-resource-list')return revealWorkspaceResource(focus.target);
   revealQuickControl(focus.target);
   revealResourceGroup(focus.target);
  };
