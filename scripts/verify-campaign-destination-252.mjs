@@ -48,9 +48,26 @@ try{
     try{
      page.setDefaultTimeout(5000);
      await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
-     await page.goto(origin+'/#campaign');
+     await page.goto(origin+'/#spells');
+     const entry=page.locator('.bottomnav [data-page=campaign]:visible');
+     await page.locator('nav [data-page=campaign]:visible').first().waitFor();
+     const compact=await entry.isVisible();
+     if(compact)await entry.tap();
+     else await page.goto(origin+'/#campaign');
      const nav=page.locator('.campaign-sections');
      await page.locator('.campaign-overview').waitFor();
+     if(compact){
+      await settle(page);
+      // A locator tap would scroll the target into view and hide a covered first row.
+      for(const key of ['overview','people']){
+       const visible=await nav.locator('[data-target='+key+']').evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        return r.top>=0&&r.bottom<=document.querySelector('.bottomnav').getBoundingClientRect().top+1&&
+         el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+       });
+       if(verify)assert.ok(visible,JSON.stringify({width,height,font,key,phase:'entry'}));
+      }
+     }
      for(const key of ['people','journal','actions','overview']){
       const button=nav.locator('[data-target='+key+']');
       await button.scrollIntoViewIfNeeded();
