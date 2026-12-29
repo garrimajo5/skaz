@@ -3299,7 +3299,7 @@ function hpDialog(heal=false,critical=false){
  if(state.deathSaves?.status==='dead')return toast('Обычное лечение не воскрешает погибшего');
  const openedKey=SkazStorage.snapshotKey(),context=(typeof SkazAccount==='undefined'?'local':SkazAccount.userId||'local')+':'+SkazStorage.contextKey(),old=state.hp;
  let temporary=false,resistance=false,vulnerability=false,submitted=false;const recent=healthRecent.get(context)||[];
- modal('<div class="hp-entry" data-fit-dialog-viewport><div class="overline" data-dialog-sticky="top">ЗДОРОВЬЕ · '+old+'/'+state.maxHp+'</div><h2 id="hp-title">'+ (heal?'Восстановить хиты':'Получить урон')+'</h2><div class="hp-tabs" role="group" aria-label="Операция здоровья"><button id="hp-damage">Урон</button><button id="hp-heal">Лечение</button><button id="hp-temporary">Временные</button></div><label id="hp-label" for="hp-value">'+(heal?'Количество лечения':'Итоговый урон после всех эффектов')+'</label><input id="hp-value" type="number" inputmode="numeric" min="1" max="999" value="" autocomplete="off"><div id="hp-factors" class="hp-factors" role="group" aria-label="Модификатор урона"><button id="hp-half">Сопротивление ÷2</button><button id="hp-double">Уязвимость ×2</button></div><p id="hp-preview" aria-live="polite">Введи количество</p><div id="hp-bar" class="hp-preview-bar" aria-hidden="true"></div><p id="hp-concentration" class="hp-concentration" aria-live="polite"></p><div class="hp-keypad">'+['1','2','3','4','5','6','7','8','9','⌫','0','+5'].map(key=>'<button type="button" data-hp-key="'+key+'" aria-label="'+(key==='⌫'?'Удалить последнюю цифру':key)+'">'+(key==='⌫'?'<span data-ui-icon="backspace"></span>':key)+'</button>').join('')+'</div><div class="hp-recent" role="group" aria-label="Недавние значения">'+recent.map(n=>'<button type="button" data-hp-recent="'+n+'">'+n+'</button>').join('')+'</div><div class="dialog-actions" data-dialog-sticky="bottom"><button class="primary" id="apply-hp" disabled>Применить</button></div></div>',{revealFocusOnResize:true});
+ modal('<div class="hp-entry" data-fit-dialog-viewport><div class="overline" data-dialog-sticky="top"><span class="hp-caption">ЗДОРОВЬЕ · </span>'+old+'/'+state.maxHp+'</div><h2 id="hp-title">'+ (heal?'Восстановить хиты':'Получить урон')+'</h2><div class="hp-tabs" role="group" aria-label="Операция здоровья"><button id="hp-damage">Урон</button><button id="hp-heal">Лечение</button><button id="hp-temporary">Временные</button></div><label id="hp-label" for="hp-value">'+(heal?'Количество лечения':'Итоговый урон после всех эффектов')+'</label><input id="hp-value" type="number" inputmode="numeric" min="1" max="999" value="" autocomplete="off"><div id="hp-factors" class="hp-factors" role="group" aria-label="Модификатор урона"><button id="hp-half">Сопротивление ÷2</button><button id="hp-double">Уязвимость ×2</button></div><p id="hp-preview" aria-live="polite">Введи количество</p><div id="hp-bar" class="hp-preview-bar" aria-hidden="true"></div><p id="hp-concentration" class="hp-concentration" aria-live="polite"></p><div class="hp-keypad">'+['1','2','3','4','5','6','7','8','9','⌫','0','+5'].map(key=>'<button type="button" data-hp-key="'+key+'" aria-label="'+(key==='⌫'?'Удалить последнюю цифру':key)+'">'+(key==='⌫'?'<span data-ui-icon="backspace"></span>':key)+'</button>').join('')+'</div><div class="hp-recent" role="group" aria-label="Недавние значения">'+recent.map(n=>'<button type="button" data-hp-recent="'+n+'">'+n+'</button>').join('')+'</div><div class="dialog-actions" data-dialog-sticky="bottom"><button class="primary" id="apply-hp" disabled>Применить</button></div></div>',{revealFocusOnResize:true});
  const field=$('#hp-value'),apply=$('#apply-hp'),preview=$('#hp-preview');
  const value=()=>Number(field.value),valid=()=>Number.isInteger(value())&&value()>=(temporary?0:1)&&value()<=999&&field.value!=='';
  const amount=()=>heal||temporary?value():Math.floor(value()/(resistance?2:1))*(vulnerability?2:1);
@@ -3913,14 +3913,15 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
    }
   }
  }
- // Separate labels sit above the field. Keep them visible when both fit,
+ // Keep a label above or beside its field visible when both fit,
  // giving quest steps an extra chance to include their number.
- const campaignLabel=field.matches('.campaign-form :is(textarea,select,input:not([type=radio],[type=checkbox]))')?field.labels?.[0]:null;
- if((questStep||campaignLabel)&&bottom>top){
-  for(const anchor of [questStep?.querySelector('legend'),campaignLabel||field.labels?.[0],field]){
+ const fieldLabel=field.matches('#hp-value,.campaign-form :is(textarea,select,input:not([type=radio],[type=checkbox]))')?field.labels?.[0]:null;
+ if((questStep||fieldLabel)&&bottom>top){
+  for(const anchor of [questStep?.querySelector('legend'),fieldLabel||field.labels?.[0],field]){
    if(!anchor)continue;
-   const start=anchor.getBoundingClientRect().top-outlineClearance;
-   const end=focused.bottom+outlineClearance;
+   const rect=anchor.getBoundingClientRect();
+   const start=Math.min(rect.top,focused.top)-outlineClearance;
+   const end=Math.max(rect.bottom,focused.bottom)+outlineClearance;
    if(end-start>bottom-top)continue;
    if(start<top)region.scrollTop+=Math.floor(start-top);
    else if(end>bottom)region.scrollTop+=Math.ceil(end-bottom);

@@ -448,6 +448,7 @@ h1,h2,h3,.character-name,.brand,body[data-theme=polar] h1,body[data-theme=polar]
 nav i[hidden]{display:none}
 #dialog:has(.hp-entry input[type="number"]){max-width:560px}
 #dialog-content:has(.hp-entry){padding:20px;max-height:inherit}
+.hp-entry .hp-caption { display: contents; }
 .hp-entry #hp-title{font-size:24px;margin:8px 30px 8px 0}.hp-entry .overline{margin-bottom:8px;padding-inline-end:calc(var(--touch) + 8px);overflow-wrap:anywhere}
 .hp-entry .dialog-actions{position:sticky;bottom:-16px;background:var(--panel);padding-block:8px 16px;margin-bottom:-16px}
 @media(min-height:480px){
@@ -529,6 +530,7 @@ nav i[hidden]{display:none}
   gap: 4px 12px;
  }
  .hp-entry > :not(.overline, #hp-title, #hp-label, #hp-value) { grid-column: 1 / -1; }
+ .hp-entry .hp-caption { display: none; }
  .hp-entry #hp-title { grid-area: 1 / 1; margin: 0; font-size: 20px; line-height: 1.2; }
  .hp-entry .overline {
   grid-area: 1 / 2;
