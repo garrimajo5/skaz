@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
@@ -78,21 +79,86 @@ async function visibleRows(page,spell){
  return [...first,...second];
 }
 
-async function verify(browser,spell,step,status){
+async function verifyRefusedDraft(page,body){
+ const menu=page.locator('#session-menu-trigger');
+ for(const [width,height] of [[320,568],[360,740],[375,667],[390,844],[400,820],[412,915],[568,320],[744,1133],[1133,744]]){
+  await page.setViewportSize({width,height});
+  await frame(page);
+  // A wide enough menu can still strand a single letter on a separate line.
+  const splitWords=await page.locator('.session-menu-panel button').evaluateAll(buttons=>{
+   const split=[];
+   for(const button of buttons){
+    const walker=document.createTreeWalker(button,NodeFilter.SHOW_TEXT);
+    for(let text=walker.nextNode();text;text=walker.nextNode()){
+     for(const word of text.data.matchAll(/[А-Яа-яЁё]+/g)){
+      const range=document.createRange();
+      range.setStart(text,word.index);
+      range.setEnd(text,word.index+word[0].length);
+      const lines=new Set([...range.getClientRects()].filter(r=>r.width).map(r=>r.y));
+      if(lines.size>1)split.push(button.id+' '+word[0]);
+     }
+    }
+   }
+   return split;
+  });
+  assert.deepEqual(splitWords,[],width+'×'+height);
+  await menu.focus();
+  for(const id of ['sync-draft','sync-current']){
+   await page.keyboard.press('Tab');
+   await frame(page);
+   const state=await page.evaluate(()=>{
+    const panel=document.querySelector('.session-menu-panel'),bounds=panel.getBoundingClientRect();
+    const focused=document.activeElement,box=focused.getBoundingClientRect();
+    return {
+     id:focused.id,
+     fits:panel.scrollWidth<=panel.clientWidth+1&&box.height>=44,
+     visible:box.top>=Math.max(0,bounds.top)-1&&box.bottom<=Math.min(innerHeight,bounds.bottom)+1,
+     hit:[.05,.5,.95].every(y=>focused.contains(document.elementFromPoint(box.x+box.width/2,box.y+box.height*y)))
+    };
+   });
+   assert.deepEqual(state,{id,fits:true,visible:true,hit:true},width+'×'+height);
+   if(id==='sync-draft'&&width===320){
+    const [download]=await Promise.all([page.waitForEvent('download'),page.keyboard.press('Enter')]);
+    try{
+     const copy=JSON.parse(await readFile(await download.path(),'utf8'));
+     assert.equal(copy.app,'skaz-command');
+     for(const key of Object.keys(body))assert.deepEqual(copy.command[key],body[key]);
+    }finally{await download.delete();}
+   }
+  }
+ }
+}
+
+async function retryFromMenu(page,menu,path,status){
+ await menu.press('Enter');
+ const [response]=await Promise.all([
+  page.waitForResponse(r=>r.url()===origin+'/api/'+path&&r.status()===status),
+  page.locator('#sync-retry').press('Enter')
+ ]);
+ assert.equal(await response.finished(),null);
+ await frame(page);
+ assert.ok(await menu.evaluate(el=>el===document.activeElement&&el.closest('details').open));
+ await page.keyboard.press('Escape');
+ await frame(page);
+}
+
+async function verify(browser,spell,step,status,retry=false){
+ const firstStatus=retry?503:status;
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
  try{
   page.setDefaultTimeout(5000);
   const path=spell?'spellbook':'inventory';
   const before=await snapshot(path);
-  let writes=0,ran=false;
+  let ran=false;
+  const writes=[];
   const {promise:gate,resolve:release}=Promise.withResolvers();
   if(step==='stay')release();
   await page.route(origin+'/api/'+path,async route=>{
    if(route.request().method()==='GET')return route.continue();
    assert.equal(route.request().method(),'POST');
-   writes++;
+   writes.push(route.request().postDataJSON());
    await gate;
-   return route.fulfill({status,json:{error:message}});
+   return route.fulfill({status:writes.length===1?firstStatus:status,json:{error:message}});
   });
   await page.goto(origin+'/#'+(spell?'spells':'inventory'));
   await page.locator('#sync-status[data-state=ready]').waitFor();
@@ -127,7 +193,7 @@ async function verify(browser,spell,step,status){
    await page.keyboard.press('Tab');
    assert.ok(await save.evaluate(el=>document.activeElement===el));
    const [response,verifyTarget]=await Promise.all([
-    page.waitForResponse(r=>r.url()===origin+'/api/'+path&&r.status()===status),
+    page.waitForResponse(r=>r.url()===origin+'/api/'+path&&r.status()===firstStatus),
     page.keyboard.press('Enter').then(()=>step==='stay'?null:deliverAfterNavigation(page,inset,step,release))
    ]);
    assert.equal(await response.finished(),null);
@@ -180,19 +246,22 @@ async function verify(browser,spell,step,status){
     assert.doesNotMatch(text,/Повторить сохранение|Нет ответа/);
    }
   };
+  if(retry)await retryFromMenu(page,menu,path,status);
   await checkRefusal();
   if(step==='leave'){
    await page.reload();
    await page.locator('#sync-current').waitFor({state:'attached'});
    await checkRefusal();
+   if(retry)await verifyRefusedDraft(page,writes[0]);
   }
   await page.locator('#sync-current').tap();
   await page.locator('#discard-draft').tap();
   await page.locator('#sync-status[data-state=ready]').waitFor();
   assert.deepEqual(await visibleRows(page,spell),original,'Visible rows after rejection');
-  assert.equal(writes,1);
+  assert.equal(writes.length,retry?2:1);
+  if(retry)assert.deepEqual(writes[1],writes[0]);
   assert.deepEqual(await snapshot(path),before);
-  console.log(path,status,step,'focus and sheet OK');
+  console.log(path,retry?'503 → '+status:status,step,'focus and sheet OK');
  }finally{await page.close();}
 }
 
@@ -203,6 +272,7 @@ try{
   try{
    for(const [spell,status] of [[false,403],[false,400],[false,422],[true,400],[true,422]]){
     for(const step of ['stay','close','leave'])await verify(browser,spell,step,status);
+    if(status===422)await verify(browser,spell,'leave',status,true);
    }
   }
   finally{await browser.close();}
