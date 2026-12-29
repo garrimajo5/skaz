@@ -4464,8 +4464,11 @@ if(typeof ResizeObserver!=='undefined'){
  const dialogContent=$('#dialog-content');
  if(dialogContent)new ResizeObserver(()=>{
   const field=document.activeElement;
-  // A cutout can rewrap a label while the textarea keeps focus.
-  if(!(isEntryControl(field)||field?.matches?.('#proposal-source,#review-text,.sheet-review [data-rule-note]'))||!dialogContent.contains(field)||(window.visualViewport?.scale??1)!==1)return;
+  // Insets can shrink the list after visualViewport.resize. Re-evaluate the
+  // compact header before measuring the focused row against the new list.
+  if(dialogContent.parentElement?.matches('[data-dialog-viewport="picker"]'))syncDialogViewport();
+  // A late inset can clip a focused result even when the viewport hasn't resized.
+  if(!(isEntryControl(field)||field?.matches?.('#proposal-source,#review-text,.sheet-review [data-rule-note],.catalog-picker-results button'))||!dialogContent.contains(field)||(window.visualViewport?.scale??1)!==1)return;
   // Leave a deliberately scrolled-away field alone, but restore a clipped input.
   const box=field.getBoundingClientRect(),area=dialogContent.getBoundingClientRect();
   const {top,bottom}=dialogControlViewport(dialogContent,dialogControlRegion(dialogContent,field),field);

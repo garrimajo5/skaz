@@ -1,4 +1,5 @@
 import {holdEnter,holdCatalogSearch} from './hold-enter-252.mjs';
+import {resizeVisibleArea} from './summon-viewport-252.mjs';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {createRequire} from 'node:module';
@@ -34,6 +35,32 @@ b=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.
  };
  const writes=[];
  p.on('request',req=>{if(req.url().endsWith('/api/inventory')&&req.method()==='POST')writes.push(req.url())});
+ // Tab before the keyboard finishes opening, then change the cutout without another resize.
+ const session=await p.context().newCDPSession(p);
+ try{
+  await p.setViewportSize({width:844,height:390});await frame();
+  await add.tap();await field.fill('Potion of Healing');await take.waitFor();
+  for(let i=0;i<18&&!await take.evaluate(focus);i++)await key.press('Tab');
+  assert.ok(await take.evaluate(focus),'Tab reaches the first add action');
+  await frame();await resizeVisibleArea(p,214,0);
+  for(const insets of [{left:44},{right:44},{top:32,bottom:28}]){
+   await session.send('Emulation.setSafeAreaInsetsOverride',{insets});await frame();await frame();
+   const visible=await take.evaluate((el,cut)=>{
+    const r=el.getBoundingClientRect(),list=el.closest('.catalog-picker-results').getBoundingClientRect();
+    const box=el.closest('dialog').getBoundingClientRect();
+    return box.left>=(cut.left||0)-1&&box.right<=innerWidth-(cut.right||0)+1&&
+     r.top>=Math.max(list.top,cut.top||0)-1&&r.bottom<=Math.min(list.bottom,visualViewport.height)+1;
+   },insets);
+   assert.ok(visible&&await take.evaluate(focus)&&await take.evaluate(hit),'Add clipped '+JSON.stringify(insets));
+   assert.equal(await field.inputValue(),'Potion of Healing');
+  }
+  await key.press('Escape');await frame();
+  assert.equal(writes.length,0);
+ }finally{
+  await resizeVisibleArea(p,null,null);
+  await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{}});
+  await session.detach();
+ }
  for(const [width,height] of [[320,568],[568,320],[320,212],[390,212],[431,212],[480,212],[559,212],[560,212],[700,212],[820,1180],[1180,820],[1512,982]]){
   await p.setViewportSize({width,height});await frame();
   await add.tap();await field.waitFor();await frame();
