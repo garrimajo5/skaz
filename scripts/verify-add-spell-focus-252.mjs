@@ -2,7 +2,7 @@ import {holdEnter,holdCatalogSearch} from './hold-enter-252.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
-import {withPickerInsets} from './picker-insets-252.mjs';
+import {withPickerInsets,checkEditorRotation} from './picker-insets-252.mjs';
 import {resizeVisibleArea} from './summon-viewport-252.mjs';
 import {createFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
@@ -148,6 +148,7 @@ try{
     assert.ok(await checkEnd(),'last line reachable after rotation');
    }
    await status.focus();await status.selectOption('known');await frame(page);
+   if(narrow)await checkEditorRotation(page,status,save);
    assert.ok(await status.evaluate(hit),'spell status');
    await page.keyboard.press('Tab');await frame(page);
    assert.ok(await save.evaluate(hit),'save after status');

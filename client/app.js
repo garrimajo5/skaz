@@ -3873,6 +3873,13 @@ function isNoteControl(field){
 function editorFieldLabel(field){
  return field.closest('#play-summon-form label')||field.closest('#play-turn-form label')||field.closest('.charges-fields > label');
 }
+// The label sits outside the action group. Above the keyboard keep the
+// input and its name together before trying to fit the buttons below it.
+function catalogEntryCaption(field){
+ const group=field?.closest?.('#dialog[data-dialog-viewport="form"] .catalog-write-controls');
+ const label=group?.previousElementSibling;
+ return label?.matches?.('label[for]')&&group.contains(label.control)?label:null;
+}
 function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const field=document.activeElement;
  const advancementField=isKeyboardAdvancementField(field);
@@ -3922,6 +3929,20 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const questStep=questStepForDescription(field);
  const outlineTarget=classCard||(isNoteControl(field)||questStep||stageHeading||advancementField||agreementField||resizeFocus&&field.matches(':focus-visible')?field:null);
  const outlineClearance=focusOutlineExtent(outlineTarget);
+ const caption=catalogEntryCaption(field);
+ if(caption){
+  const start=caption.getBoundingClientRect().top;
+  const groupEnd=field.closest('.catalog-write-controls').getBoundingClientRect().bottom;
+  const room=bottom-top-outlineClearance;
+  if(focused.bottom-start<=room){
+   const end=groupEnd-start<=room?groupEnd:focused.bottom;
+   // Leave one pixel of slack to avoid alternating rounded scroll offsets.
+   const gap=Math.max(0,Math.min(outlineClearance,room-(end-start)-1));
+   if(start<top+gap)region.scrollTop+=Math.floor(start-top-gap);
+   else if(end>bottom-outlineClearance)region.scrollTop+=Math.ceil(end-bottom+outlineClearance);
+   return;
+  }
+ }
  // Keep the reason for retrying with the focused action when both fit.
  // A short keyboard viewport must still prioritise the action itself.
  if(resizeFocus&&(field.id==='campaign-editor-submit'||field.id==='campaign-reconcile')&&(window.visualViewport?.scale??1)===1){
@@ -4468,11 +4489,12 @@ if(typeof ResizeObserver!=='undefined'){
   // compact header before measuring the focused row against the new list.
   if(dialogContent.parentElement?.matches('[data-dialog-viewport="picker"]'))syncDialogViewport();
   // A late inset can clip a focused result even when the viewport hasn't resized.
-  if(!(isEntryControl(field)||field?.matches?.('#proposal-source,#review-text,.sheet-review [data-rule-note],.catalog-picker-results button'))||!dialogContent.contains(field)||(window.visualViewport?.scale??1)!==1)return;
+  const caption=catalogEntryCaption(field);
+  if(!(caption||isEntryControl(field)||field?.matches?.('#proposal-source,#review-text,.sheet-review [data-rule-note],.catalog-picker-results button'))||!dialogContent.contains(field)||(window.visualViewport?.scale??1)!==1)return;
   // Leave a deliberately scrolled-away field alone, but restore a clipped input.
   const box=field.getBoundingClientRect(),area=dialogContent.getBoundingClientRect();
   const {top,bottom}=dialogControlViewport(dialogContent,dialogControlRegion(dialogContent,field),field);
-  if(box.bottom>area.top&&box.top<area.bottom&&box.height<=bottom-top&&(box.top<top||box.bottom>bottom)){
+  if(box.bottom>area.top&&box.top<area.bottom&&box.height<=bottom-top&&(caption||box.top<top||box.bottom>bottom)){
    revealWorkspaceDialogControl({resized:true});
   }
  }).observe(dialogContent);

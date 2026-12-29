@@ -597,13 +597,18 @@ nav i[hidden]{display:none}
 [data-catalog-save="busy"] > .catalog-save-busy,
 [data-catalog-save="retry"] > .catalog-save-retry { visibility: visible; }
 [data-catalog-save][aria-disabled="true"] { cursor: default; }
-.catalog-save-retry small { display: none; }
+.catalog-save-retry { line-height: 1.1; }
+.catalog-save-retry small { display: var(--retry-reason, none); font-size: .86em; font-weight: normal; }
 /* On short or narrow screens the full status may be below the scrollport. Reserve both
    lines up front so a lost response never moves the next tap. */
 @media (max-height: 360px), (max-width: 360px) {
- [data-catalog-save] { padding-block: 4px; }
- .catalog-save-retry { line-height: 1.1; }
- .catalog-save-retry small { display: block; font-size: .86em; font-weight: normal; }
+ [data-catalog-save] { padding-block: 4px; --retry-reason: block; }
+}
+/* With a keyboard the scrollport already reserves the focus ring. A second
+   scroll margin makes native Tab move the action after the form has settled. */
+#dialog[data-catalog-write][data-dialog-viewport="form"] {
+ --catalog-scroll-margin: 0px;
+ --retry-reason: block;
 }
 .catalog-save-feedback { color: var(--red); line-height: 1.45; min-height: 2.9em; margin: 8px 0 0; }
 
@@ -807,7 +812,7 @@ nav i[hidden]{display:none}
  max-inline-size: 100%;
  padding: 3px 6px;
  line-height: 1.15;
- scroll-margin-block: 6px;
+ scroll-margin-block: var(--catalog-scroll-margin, 6px);
 }
 .spellbook-context { display: contents; }
 @media (max-width: 600px) {
@@ -833,6 +838,17 @@ nav i[hidden]{display:none}
 }
 /* Keep the select arrow clear of the fixed close button after a rotation. */
 #spellbook-form .catalog-write-controls { padding-inline-end: clamp(0px, 100% - 360px, var(--touch)); }
+
+/* Leave room for both lines of the actions and a 44px field above the keyboard. */
+@media (max-height: 480px) and (orientation: landscape) {
+ #dialog[data-dialog-viewport="form"] :is(#inventory-add-form,#spellbook-form) > label {
+  line-height: 1.15;
+  margin-block-end: 4px;
+ }
+ #dialog[data-dialog-viewport="form"] #inventory-add-form .dialog-actions { margin-block-start: 6px; }
+ #dialog[data-dialog-viewport="form"] #spellbook-form .catalog-write-controls { gap: 6px; }
+ #dialog[data-dialog-viewport="form"] .catalog-write-controls button { line-height: 1.05; }
+}
 
 /* A software keyboard reduces the visible area without resizing the page. */
 #dialog[open][data-dialog-viewport] {
