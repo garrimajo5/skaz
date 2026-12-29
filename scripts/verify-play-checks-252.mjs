@@ -17,7 +17,8 @@ async function check(browser,theme,font){
   await page.locator('[data-play-read=spell]').first().waitFor();
   await page.evaluate(()=>document.fonts.ready);
   await page.locator('.play-item').first().waitFor();
-  for(const [width,height] of [[390,844],[568,320],[744,1133],[820,1180],[999,800],[1000,800],[1180,820],[1512,982],[320,568]]){
+  const sizes=[[390,844],[568,320],[744,1133],[820,1180],[999,800],[1024,599],[1000,800],[1180,820],[1512,982],[320,568]];
+  for(const [width,height] of sizes){
    await page.setViewportSize({width,height});
    await frame(page);
    const offsets=await page.evaluate(()=>[
@@ -29,6 +30,22 @@ async function check(browser,theme,font){
     return title.width<=1?0:Math.round(title.left-document.querySelector(row).getBoundingClientRect().left);
    }));
    assert.deepEqual(offsets,[0,0],JSON.stringify({theme,font,width,height,offsets}));
+   if(width>=568&&(width<1000||height<600||height>=width)){
+    const [title,button,card]=await Promise.all(['#play-actions-title','#play-summons','.play-spell-action'].map(s=>page.locator(s).first().boundingBox()));
+    const context=JSON.stringify({width,height,theme,font,title,button,card});
+    assert.ok(title.x+title.width+8<=button.x&&button.width>=44&&button.height>=44,context);
+    assert.ok(Math.abs(title.y+title.height/2-button.y-button.height/2)<1,context);
+    assert.ok(Math.abs(button.x+button.width-card.x-card.width)<1,context);
+    if(width===744){
+     const summons=page.locator('#play-summons');
+     if(font===24)await summons.press('Enter');else await summons.tap();
+     await page.locator('#play-summon-dialog').waitFor();
+     await page.keyboard.press('Escape');
+     await page.locator('#play-summons:focus').waitFor();
+     await frame(page);
+     assert.deepEqual(await summons.boundingBox(),button,context);
+    }
+   }
   }
   const control=page.locator('.play-character-checks summary');
   await control.press('Enter');
@@ -102,7 +119,7 @@ async function check(browser,theme,font){
   }
   await control.tap();
   assert.equal(await page.locator('.play-character-checks').evaluate(d=>d.open),false);
-  console.log(theme,font,'9 alignments, 9 stat views, 20 rotations OK');
+  console.log(theme,font,sizes.length,'alignments, 9 stat views, 20 rotations OK');
  }finally{await page.close()}
 }
 try{
