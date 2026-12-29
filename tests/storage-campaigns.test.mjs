@@ -2528,6 +2528,64 @@ test('manual slot warnings follow the change before the full list and do not blo
  assert.deepEqual(writes.map(sheet=>sheet.counters),[[{...slot,max:0}]]);
 });
 
+test('manual rename previews the editor after save using the same classification as the saved sheet',async()=>{
+ for(const [section,name,next,explicit,destination] of [
+  ['magic','Ячейки 9 круга','Запас арканиста',false,'Быстрый доступ'],
+  ['magic','Ячейки 9 круга','Ячейка 8-го круга',false,null],
+  ['magic','Ячейки 9 круга','Запас арканиста',true,null],
+  ['counters','Запас арканиста','Ячейки 9 круга',false,'Магия'],
+  ['counters','Запас арканиста','Запас удачи',false,null],
+ ]){
+  const row={id:'fixed-id',name,current:0,max:1};
+  const data={...payload(0),characterSheet:{...ownSheet(),counters:[row]},spellSlotCounterIds:explicit?[row.id]:[]};
+  const writes=[];
+  const h=harness(memory(),memory(),async(url,options)=>{
+   if(!options.method)return response(data);
+   const {sheet}=JSON.parse(options.body);writes.push(sheet.counters);
+   return response({...data,revision:1,characterSheet:sheet});
+  });
+  await h.api.boot();
+  h.setPage(section==='magic'?'spells':'play');
+  h.editSheet({section});
+  fillMagicCounters(h,[{...row,name:next}]);
+  h.get('#sheet-form').onsubmit({preventDefault(){}});
+  if(destination)assert.ok(h.dialog().includes('После сохранения редактируй в разделе «'+destination+'»'),next);
+  else assert.doesNotMatch(h.dialog(),/После сохранения редактируй/);
+  assert.equal(writes.length,0);
+  await h.get('#sheet-confirm').onclick();
+  assert.deepEqual(writes,[[{...row,name:next}]]);
+ }
+});
+
+test('magic deletion review returns to the first missing saved slot after indices shift',async()=>{
+ const counters=[...ownSheet().counters,
+  {id:'manual-eighth',name:'Ячейки 8 круга',current:0,max:1},
+  {id:'manual-ninth',name:'Ячейки 9 круга',current:1,max:1}];
+ const data={...payload(0),characterSheet:{...ownSheet(),counters}};
+ const focused=[];
+ const h=harness(memory(),memory(),async(url,options)=>{
+  assert.ok(!options.method);
+  return response(data);
+ });
+ await h.api.boot();
+ h.setPage('spells');
+ h.editSheet({section:'magic'});
+ fillMagicCounters(h,counters);
+ h.get('#counter-remove-1').onclick();
+ fillMagicCounters(h,[counters[0],counters[2]]);
+ h.get('#counter-remove-1').onclick();
+ h.get('#restore-slot-1').focus=()=>focused.push(1);
+ h.get('#restore-slot-2').focus=()=>focused.push(2);
+ for(const count of [1,2]){
+  fillMagicCounters(h,counters.slice(0,count));
+  h.get('#sheet-form').onsubmit({preventDefault(){}});
+  h.get('#sheet-back').onclick();
+  assert.equal(focused.at(-1),count);
+  fillMagicCounters(h,counters.slice(0,count));
+  h.get('#restore-slot-'+count).onclick();
+ }
+});
+
 test('magic review keeps zero, identifies edits after removal by ID and focuses the new row index',async()=>{
  const counters=[
   {id:'manual-first',name:'Ячейки 1 круга',current:3,max:4},

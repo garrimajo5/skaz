@@ -168,13 +168,17 @@ function validateCasting(value){
   }});
  }
  // Match by stable ID. A removed row changes the indices used by the editor.
- function counterChanges(before,after){
+ function counterChanges(before,after,section){
   const changes=[];
   for(const [index,next] of after.entries()){
    const previous=before.find(row=>row.id===next.id);
    const field=['name','current','max'].find(key=>previous?.[key]!==next[key]);
-   if(field)changes.push({previous,next,index,field});
+   if(!field)continue;
+   const slot=SkazStorage.isSpellSlotCounter(next.id,next.name);
+   const moved=slot!==Boolean(previous&&SkazStorage.isSpellSlotCounter(next.id));
+   if(section==='magic'||moved)changes.push({previous,next,index,field,destination:moved?(slot?'magic':'counters'):null});
   }
+  if(section!=='magic')return changes;
   for(const previous of before){
    if(!after.some(row=>row.id===previous.id))changes.push({previous});
   }
@@ -184,11 +188,13 @@ function validateCasting(value){
   if(!changes.length)return '';
   const count=row=>row.current+' / '+row.max;
   return '<section class="sheet-counter-changes" aria-labelledby="counter-changes-title"><h3 id="counter-changes-title">Изменения ячеек</h3>'+
-   changes.map(({previous,next})=>{
+   changes.map(({previous,next,destination})=>{
     if(!next)return `<p><strong>${esc(previous.name)}</strong> · Удаление счётчика (${count(previous)})</p>`;
     const name=previous&&previous.name!==next.name?esc(previous.name)+' → '+esc(next.name):esc(next.name);
-    const values=previous?count(previous)+' → '+count(next):count(next);
-    return `<p><strong>${name}</strong> · ${values}</p>`;
+    const values=previous&&count(previous)!==count(next)?count(previous)+' → '+count(next):count(next);
+    const path=destination==='magic'?'«Магия» → «Настроить»':'«Быстрый доступ» → «Другие действия с ресурсами» (…) → «Ручные счётчики»';
+    const hint=destination?'<br>После сохранения редактируй в разделе '+path+'.':'';
+    return `<p><strong>${name}</strong> · ${values}${hint}</p>`;
    }).join('')+'</section>';
  }
  function edit({focusLevel=false,focusClass=false,section=null,focusReturn=null}={}){
@@ -233,7 +239,7 @@ function validateCasting(value){
   const current=()=>key===SkazStorage.snapshotKey()&&SkazStorage.editable();
   const changed=()=>toast('Игра или права изменились. Открой ручной лист заново.');
   const integer=raw=>{if(typeof raw!=='string'||!/^\d+$/.test(raw.trim()))throw new Error('Нужны целые неотрицательные числа');return Number(raw);};
-  function show(values,{restore=true,persist=false,focusSelector=null}={}){
+  function show(values,{restore=true,persist=false,focusSelector=null,focusRemoved=false}={}){
    if(!current())return changed();
    const fieldsSelector='#sheet-form .entity-fields';
    const previousScroll=focusSelector?$(fieldsSelector)?.scrollTop:null;
@@ -332,6 +338,7 @@ function validateCasting(value){
    });
    form.onsubmit=event=>{event.preventDefault();if(!formCurrent())return;if(!current())return changed();try{const raw=readRaw();draft.save();review(validate({...raw,level:integer(raw.level),spellcasting:raw.spellcasting?{...raw.spellcasting,dcOverride:raw.spellcasting.dcOverride.trim()===''?null:Number(raw.spellcasting.dcOverride),attackOverride:raw.spellcasting.attackOverride.trim()===''?null:Number(raw.spellcasting.attackOverride)}:null,counters:raw.counters.map(c=>({...c,current:integer(c.current),max:integer(c.max)}))}),raw,draft);}catch(error){toast(error.message);}};
    if(canRestoreDemo)$('#sheet-template').onclick=()=>{if(!formCurrent())return;const raw=readRaw();draft.save();review(null,raw,draft);};
+   if(focusRemoved&&missing.length)focusSelector='#restore-slot-'+missing[0].position;
    if(focusSelector){
     const scroller=$(fieldsSelector);
     if(scroller&&Number.isFinite(previousScroll))scroller.scrollTop=previousScroll;
@@ -368,13 +375,13 @@ function validateCasting(value){
    const breath=SkazProfileRules.dragonbornBreathCounter(sheet);
    const breathDetails=breath?`<p>Оружие дыхания использует счётчик «${esc(breath.name)}». ${breath.current} / ${breath.max}.${breath.max!==SkazProfileRules.dragonbornBreathRule.maximum?' Обычный максимум 1. Твоё значение сохранится.':''}</p>`:
     original?.dragonbornBreath?'<p>Оружие дыхания перейдёт на ручной учёт.</p>':'';
-   const changes=section==='magic'&&sheet?counterChanges(original?.counters??[],sheet.counters):[];
+   const changes=sheet&&(section==='magic'||section==='counters')?counterChanges(original?.counters??[],sheet.counters,section):[];
    const counters=sheet?.counters.map(c=>`<div class="action-row"><strong>${esc(c.name)}</strong><span>${c.current} / ${c.max}</span></div>${featHint(c,true)}`).join('');
    const sheetDetails=sheet?`<p>${esc(details)}</p>${levelSummary}${historyNote}${manualNote}
     <p>Заклинания: ${esc(({known:'Известные',prepared:'Подготавливаемые',spellbook:'Книга волшебника'})[sheet.spellLearning]||'Модель не задана')}</p>
     <p>Спасброски с владением: ${sheet.saveProficiencies?.map(id=>abilityNames[id]).join(' · ')||'не заданы'}</p>
     ${spellTiles(SkazStorage.stats(),sheet)}${breathDetails}
-    ${changes.length&&counters?`<details class="sheet-all-counters"><summary>Все счётчики · ${sheet.counters.length}</summary>${counters}</details>`:counters}`
+    ${section==='magic'&&changes.length&&counters?`<details class="sheet-all-counters"><summary>Все счётчики · ${sheet.counters.length}</summary>${counters}</details>`:counters}`
     :'<p>Класс и ручные счётчики будут убраны. Вернутся прежние ячейки и вдохновение барда. Хиты, золото, инвентарь и ручные характеристики сохранятся. Чтобы сохранить копию ручного листа, сначала выбери «Экспортировать игру» в меню.</p>';
    const correction=changes.find(change=>change.next&&counterEditable(change.next));
    const rules=SkazProfileRules.render(warnings,true,{sheet,featCounterMaxima});
@@ -392,7 +399,7 @@ function validateCasting(value){
     if(busy||!confirmationCurrent())return;
     if(sheet&&warnings.length)raw.ruleAcknowledgements=readAgreements();
     const focusSelector=correction?'#counter-'+correction.field+'-'+correction.index:null;
-    show(raw,{restore:false,focusSelector});
+    show(raw,{restore:false,focusSelector,focusRemoved:section==='magic'&&!correction});
     if(focusLevel)$('#sheet-level')?.focus();
    };
    const status=$('#sheet-review-status'),announcement=$('#sheet-review-announcement');
