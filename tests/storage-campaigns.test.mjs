@@ -2474,6 +2474,101 @@ test('manual multiclass review uses the submitted label and keeps confirmed leve
  assert.deepEqual(writes.map(sheet=>[sheet.className,sheet.level]),[[next,10]]);
 });
 
+function fillMagicCounters(h,rows){
+ sheetFields(h);
+ for(const [i,row] of rows.entries()){
+  for(const field of ['name','current','max'])h.get('#counter-'+field+'-'+i).value=String(row[field]);
+ }
+}
+
+test('restoring a manual slot also restores the saved breath binding on the same ID',async()=>{
+ const counters=[{id:'bound-breath',name:'Ячейки 1 круга',current:0,max:1},
+  {id:'other-slot',name:'Ячейки 2 круга',current:1,max:2}];
+ const dragonbornBreath={source:'phb-2014-dragonborn',counterId:counters[0].id};
+ const data={...payload(0),characterSheet:{...ownSheet(),counters,dragonbornBreath}};
+ const writes=[];
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(!options.method)return response(data);
+  const {sheet}=JSON.parse(options.body);writes.push(sheet);
+  return response({...data,revision:1,characterSheet:sheet});
+ });
+ await h.api.boot();
+ h.setPage('spells');
+ h.editSheet({section:'magic'});
+ const fill=rows=>fillMagicCounters(h,rows);
+ fill(counters);
+ h.get('#counter-remove-0').onclick();
+ fill([counters[1]]);
+ h.get('#restore-slot-0').onclick();
+ fill(counters);
+ h.get('#counter-current-1').value='0';
+ h.get('#sheet-form').onsubmit({preventDefault(){}});
+ assert.equal(writes.length,0);
+ await h.get('#sheet-confirm').onclick();
+ assert.deepEqual(writes.map(sheet=>sheet.dragonbornBreath),[dragonbornBreath]);
+ assert.deepEqual(writes[0].counters,[counters[0],{...counters[1],current:0}]);
+});
+
+test('manual slot warnings follow the change before the full list and do not block saving',async()=>{
+ const slot={id:'manual-slot',name:'Ячейки 1 круга',current:1,max:1};
+ const data={...payload(0),characterSheet:{...ownSheet(),counters:[slot]}};
+ const writes=[];
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(!options.method)return response(data);
+  const {sheet}=JSON.parse(options.body);writes.push(sheet);
+  return response({...data,revision:1,characterSheet:sheet});
+ });
+ await h.api.boot();
+ h.setPage('spells');
+ h.editSheet({section:'magic'});
+ fillMagicCounters(h,[{...slot,max:0}]);
+ h.get('#sheet-form').onsubmit({preventDefault(){}});
+ assert.match(h.dialog(),/sheet-counter-changes[\s\S]*1 \/ 1 → 1 \/ 0[\s\S]*rule-warnings[\s\S]*sheet-all-counters/);
+ await h.get('#sheet-confirm').onclick();
+ assert.deepEqual(writes.map(sheet=>sheet.counters),[[{...slot,max:0}]]);
+});
+
+test('magic review keeps zero, identifies edits after removal by ID and focuses the new row index',async()=>{
+ const counters=[
+  {id:'manual-first',name:'Ячейки 1 круга',current:3,max:4},
+  ...ownSheet().counters,
+  {id:'manual-ninth',name:'Ячейки 9 круга',current:1,max:1},
+ ];
+ const data={...payload(0),characterSheet:{...ownSheet(),counters}};
+ const writes=[],focus=[];
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(!options.method)return response(data);
+  const {sheet}=JSON.parse(options.body);writes.push(sheet);
+  return response({...data,revision:1,characterSheet:sheet});
+ });
+ await h.api.boot();
+ const fill=rows=>fillMagicCounters(h,rows);
+ const review=()=>h.get('#sheet-form').onsubmit({preventDefault(){}});
+ h.setPage('spells');
+ h.editSheet({section:'magic'});
+ fill(counters);
+ h.get('#counter-remove-0').onclick();
+ const changed=[counters[1],{...counters[2],current:0}];
+ fill(changed);
+ h.get('#counter-current-1').focus=()=>focus.push('remaining');
+ review();
+ assert.match(h.dialog(),/sheet-counter-changes/);
+ const summary=h.dialog().split('class="sheet-counter-changes"')[1].split('</section>')[0];
+ assert.match(summary,/Ячейки 9 круга<\/strong> · 1 \/ 1 → 0 \/ 1/);
+ assert.match(summary,/Ячейки 1 круга<\/strong> · Удаление счётчика/);
+ assert.doesNotMatch(summary,/Второе дыхание/);
+ h.get('#sheet-back').onclick();
+ assert.deepEqual(focus,['remaining']);
+ assert.equal(writes.length,0);
+ fill(changed);
+ h.get('#counter-name-1').value='Ячейки <b>9</b>';
+ review();
+ assert.match(h.dialog(),/Ячейки 9 круга → Ячейки &lt;b&gt;9&lt;\/b&gt;/);
+ assert.doesNotMatch(h.dialog(),/<b>9<\/b>/);
+ await h.get('#sheet-confirm').onclick();
+ assert.deepEqual(writes.map(sheet=>sheet.counters),[[counters[1],{...changed[1],name:'Ячейки <b>9</b>'}]]);
+});
+
 test('manual advancement review shows both levels and retains the draft when correcting it', async () => {
  const initial={...payload(0),characterSheet:{...ownSheet(),ancestry:'',level:9}};
  const writes=[],focus=[],save=Promise.withResolvers();
