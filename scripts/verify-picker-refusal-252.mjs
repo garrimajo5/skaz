@@ -167,7 +167,13 @@ async function verifyDraftHistory(page,body,{width,height,keyboard,theme}){
   await activate(trigger);
   await activate(page.locator('#data-settings'));
   await activate(page.locator('#saved-drafts'));
-  const button=page.locator('[data-draft-index]');
+  const list=page.locator('#saved-drafts-view');
+  assert.equal(await list.locator('[data-draft-index]').count(),2);
+  for(const n of [1,2]){
+   assert.equal(await list.getByRole('button',{name:new RegExp('^Скачать № '+n+' · Изменение списка заклинаний')}).count(),1);
+  }
+  const button=list.getByRole('button',{name:/^Скачать .* · Эта вкладка$/});
+  assert.equal(await button.count(),1);
   const [file]=await Promise.all([page.waitForEvent('download'),activate(button)]);
   try{
    const {command}=JSON.parse(await readFile(await file.path(),'utf8'));
@@ -177,6 +183,13 @@ async function verifyDraftHistory(page,body,{width,height,keyboard,theme}){
  };
  await page.keyboard.press('Escape');
  await resize(width,height);
+ // A second tab can hold the same kind of command. Its key must not affect the current download.
+ await page.evaluate(()=>{
+  const key='skaz-pending-v1:'+sessionStorage.getItem('skaz-tab-id');
+  const sibling=JSON.parse(localStorage.getItem(key));
+  sibling.mutationId=crypto.randomUUID();
+  localStorage.setItem('skaz-pending-v1:fixture-sibling',JSON.stringify(sibling));
+ });
  // The book link pushes a new entry. Ordinary navigation replaces that entry.
  const initial=await page.evaluate(()=>history.length);
  await activate(page.locator('.book-cast-link').first());
