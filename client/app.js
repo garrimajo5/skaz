@@ -3519,7 +3519,22 @@ document.addEventListener('click',e=>{
   if(nav?.matches('.bottomnav, .sidebar nav')&&b.getAttribute('aria-current')==='page'){
    revealNavigationButton(nav,b);
   }
-  go(destination,section);
+  const opened=go(destination,section);
+  if(opened==='campaign'&&section==='overview'&&nav?.matches('.bottomnav')){
+   // On short screens the character strip can fill the space above the dock.
+   const first=$('.campaign-sections [data-target="overview"]');
+   const people=$('.campaign-sections [data-target="people"]');
+   if(first&&people){
+    const {top,bottom}=workspaceVerticalBounds(window.visualViewport);
+    const end=people.getBoundingClientRect().bottom;
+    const sections=first.closest('.campaign-sections');
+    const space=bottom-top-2*workspaceFocusMargin(people);
+    if(end>bottom){
+     const row=end-first.getBoundingClientRect().top<=space?people:first;
+     revealAboveWorkspaceDock(sections.getBoundingClientRect().height<=space?sections:row);
+    }
+   }
+  }
   if(leaving&&page==='spells')magicDraftReturn={...leaving,route:routeVersion};
   if(returning&&page==='hero'&&returning.context===SkazStorage.contextKey()&&
      biographyDrafts.get(returning.id)===returning.draft)restoreSheetReturn(returning.sheet);
