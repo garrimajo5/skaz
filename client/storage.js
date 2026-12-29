@@ -3030,6 +3030,7 @@ const SkazStorage = (() => {
     if (!demo) $('#export-active').onclick = exportActive;
     if ($('#saved-drafts')) $('#saved-drafts').onclick = () => {
       const drafts = [];
+      let currentCommand=null;
       try {
         for (let i = 0; i < localStorage.length; i++) {
           const key = localStorage.key(i);
@@ -3047,12 +3048,18 @@ const SkazStorage = (() => {
             try {
               const raw=localStorage.getItem(key);
               const value=matchesRejectedCommand(key,raw)?pending:JSON.parse(raw);
-              if(value?.state||value?.operation)drafts.push(value);
+              if(value?.state||value?.operation){
+                if(key===pendingKey)currentCommand=value;
+                drafts.push(value);
+              }
             } catch {}
           }
         }
       } catch { toast('Хранилище браузера недоступно'); return; }
-      modal(`<section id="saved-drafts-view" data-fit-dialog-viewport data-close-on-route-change><h2 id="saved-drafts-title">Несохранённые черновики</h2><button type="button" id="drafts-back">К настройкам</button><p>Здесь остаются черновики закрытых вкладок. Ввод события, задания, места, класса, характеристик или ресурсов можно скачать для чтения и копирования; это ещё не запись сервера и не файл импорта игры. Прогресс можно скачать и восстановить импортом. Копии команд создания и переключения — только для сохранности; повтор доступен в исходной вкладке.</p>${drafts.map((draft, i) => `<div class="list-row"><strong>${esc((draft.kind === 'entity-form' ? entityDraftLabel(draft) : draft.kind === 'proposal-form' ? 'Текст события · ' + (draft.characterName || '') + ' · ' + (draft.sessionName || '') : draft.label) || (draft.operation?.startsWith('proposal-') ? 'Решение по событию' : draft.operation?.startsWith('place-') ? 'Сохранение места' : draft.operation?.startsWith('quest-') ? 'Сохранение задания' : draft.operation === 'spell-set' ? 'Изменение списка заклинаний' : draft.operation === 'import-active' ? 'Импорт игры в новую кампанию' : draft.operation === 'inventory-charges' ? 'Изменение зарядов' : draft.operation === 'inventory-remove' ? 'Списание предмета' : draft.operation === 'inventory-undo' ? 'Отмена операции инвентаря' : draft.operation === 'inventory-add' ? 'Добавление предмета' : draft.operation === 'session' ? 'Начало сессии' : draft.operation === 'select' ? 'Переключение кампании' : 'Создание кампании'))}</strong><button data-draft-index="${i}">Скачать</button></div>`).join('') || '<p>Несохранённых черновиков нет.</p>'}</section>`,{revealFocusOnResize:true});
+      modal(`<section id="saved-drafts-view" data-fit-dialog-viewport data-close-on-route-change><h2 id="saved-drafts-title">Несохранённые черновики</h2><button type="button" id="drafts-back">К настройкам</button><p>Здесь остаются черновики закрытых вкладок. Ввод события, задания, места, класса, характеристик или ресурсов можно скачать для чтения и копирования; это ещё не запись сервера и не файл импорта игры. Прогресс можно скачать и восстановить импортом. Копии команд создания и переключения — только для сохранности; повтор доступен в исходной вкладке.</p>${drafts.map((draft, i) => `<div class="list-row">
+        <strong id="draft-label-${i}">${drafts.length>1?'№ '+(i+1)+' · ':''}${esc((draft.kind === 'entity-form' ? entityDraftLabel(draft) : draft.kind === 'proposal-form' ? 'Текст события · ' + (draft.characterName || '') + ' · ' + (draft.sessionName || '') : draft.label) || (draft.operation?.startsWith('proposal-') ? 'Решение по событию' : draft.operation?.startsWith('place-') ? 'Сохранение места' : draft.operation?.startsWith('quest-') ? 'Сохранение задания' : draft.operation === 'spell-set' ? 'Изменение списка заклинаний' : draft.operation === 'import-active' ? 'Импорт игры в новую кампанию' : draft.operation === 'inventory-charges' ? 'Изменение зарядов' : draft.operation === 'inventory-remove' ? 'Списание предмета' : draft.operation === 'inventory-undo' ? 'Отмена операции инвентаря' : draft.operation === 'inventory-add' ? 'Добавление предмета' : draft.operation === 'session' ? 'Начало сессии' : draft.operation === 'select' ? 'Переключение кампании' : 'Создание кампании'))}${drafts.length>1&&draft===currentCommand?' · Эта вкладка':''}</strong>
+        <button id="draft-download-${i}" data-draft-index="${i}" aria-labelledby="draft-download-${i} draft-label-${i}">Скачать</button>
+      </div>`).join('') || '<p>Несохранённых черновиков нет.</p>'}</section>`,{revealFocusOnResize:true});
       $('#drafts-back').onclick=()=>settings('#saved-drafts');
       $$('[data-draft-index]').forEach(button => button.onclick = () => downloadDraft(drafts[Number(button.dataset.draftIndex)]));
     };
