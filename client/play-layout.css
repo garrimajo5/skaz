@@ -748,6 +748,12 @@ body[data-theme="polar"] .play-effects {
   body[data-page="spells"] .personal-book .book-circle h2 { margin-block-end: 2px; }
 }
 
+/* The sheet already sits inside the layout gutter. Reserve only the
+   extra space needed by a side cutout, including the focus outline. */
+.play-screen .hero-biography {
+ margin-inline-start:calc(var(--play-safe-start, var(--play-gutter)) - var(--play-gutter));
+ margin-inline-end:calc(var(--play-safe-end) - var(--play-gutter));
+}
 .hero-toolbar {
  position:sticky;
  inset-block-start:env(safe-area-inset-top, 0px);

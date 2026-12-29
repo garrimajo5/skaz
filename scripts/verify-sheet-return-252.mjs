@@ -17,6 +17,43 @@ const hit=el=>{
  return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
 };
 const ready=page=>page.locator('#sync-status[data-state=ready]').waitFor();
+async function checkSheetInsets(theme,sizes){
+ const page=await browser.newPage({hasTouch:true});
+ const start=store.read().revision;
+ try{
+  const session=await page.context().newCDPSession(page);
+  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+  await page.goto(origin+'/#hero');await ready(page);
+  const buttons=page.locator('.hero-toolbar [data-hero-section]');
+  await buttons.first().waitFor();
+  assert.equal(await buttons.count(),9);
+  for(const [width,height] of sizes){
+   await page.setViewportSize({width,height});
+   await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));await frame(page);
+   for(const insets of [{top:32,bottom:28},{left:44},{right:44}]){
+    await session.send('Emulation.setSafeAreaInsetsOverride',{insets});await frame(page);
+    for(const button of await buttons.all()){
+     await button.press('Enter');await frame(page);
+     const state=await button.evaluate(b=>{
+      const target=document.getElementById(b.getAttribute('aria-controls'));
+      const heading=document.activeElement;
+      const bounds=el=>{
+       const r=el.getBoundingClientRect();
+       return {left:r.left,top:r.top,right:innerWidth-r.right,bottom:innerHeight-r.bottom,
+        hit:el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))};
+      };
+      return {id:b.id,focused:target.contains(heading)&&heading.matches('h2'),
+       controls:[bounds(b),bounds(document.getElementById('advance-class')),bounds(heading)]};
+     });
+     assert.ok(state.focused&&state.controls.every(c=>c.hit&&
+      Object.entries(insets).every(([edge,n])=>c[edge]>=n-1)),JSON.stringify({theme,width,height,insets,state}));
+    }
+   }
+  }
+  assert.equal(store.read().revision,start);
+  console.log(theme,sizes.length*3*9,'sheet insets OK');
+ }finally{await page.close()}
+}
 async function check(theme,wrapped,manual){
  const page=await browser.newPage({viewport:{width:820,height:1180},hasTouch:true});
  page.setDefaultTimeout(5000);
@@ -68,6 +105,11 @@ try{
  await check('polar',false,false);
  await check('atlas',true,false);
  await check('coal',true,true);
+ if(process.env.SKAZ_QA_SHEET_INSETS==='1'){
+  await checkSheetInsets('polar',[[320,568],[568,320],[1180,820]]);
+  await checkSheetInsets('atlas',[[390,844],[844,390],[820,1180]]);
+  await checkSheetInsets('coal',[[744,1133],[1133,744]]);
+ }
 }finally{
  await browser.close();
  if(server.listening){server.closeAllConnections();await new Promise(ok=>server.close(ok))}
