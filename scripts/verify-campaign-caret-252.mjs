@@ -386,7 +386,7 @@ async function checkDraftStatus(page,theme,origin){
  await page.locator('.campaign-sections button[data-target=people]').tap();
  const add=page.getByRole('button',{name:'Добавить персонажа',exact:true});
  await add.tap();
- const name=page.locator('#campaign-field-name');
+ const field=page.locator('#campaign-field-knowledge');
  const warning=page.locator('#campaign-details-draft-status');
  const note=page.locator('#campaign-details-form .campaign-save-note');
  // Fail only the first campaign details draft in this disposable page.
@@ -400,12 +400,21 @@ async function checkDraftStatus(page,theme,origin){
    return original.call(this,key,value);
   };
  });
- await name.fill('Проводник');
+ await field.tap();
+ await field.fill('Проводник');
  assert.match(await warning.textContent(),/Черновик не сохранён/);
- assert.equal(await note.textContent(),'');
- assert.equal(await name.inputValue(),'Проводник');
- await name.press('End');
- await name.press('1');
+ assert.match(await note.textContent(),/Скопируй/);
+ await settle(page);
+ const visible=await warning.evaluate(el=>{
+  const r=el.getBoundingClientRect(),f=document.activeElement.getBoundingClientRect();
+  const d=el.closest('dialog').getBoundingClientRect();
+  return document.activeElement.id==='campaign-field-knowledge'&&r.top>=d.top-1&&
+   r.bottom<=f.top+1&&f.bottom<=d.bottom+1&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+ });
+ assert.ok(visible,theme+' quota notice and active field');
+ assert.equal(await field.inputValue(),'Проводник');
+ await field.press('End');
+ await field.press('1');
  assert.equal(await warning.textContent(),'');
  assert.match(await note.textContent(),/Черновик сохранён/);
  page.once('dialog',d=>d.accept());
@@ -414,7 +423,7 @@ async function checkDraftStatus(page,theme,origin){
  await add.tap();
  assert.match(await warning.textContent(),/Восстановлен черновик/);
  assert.equal(await note.textContent(),'');
- assert.equal(await name.inputValue(),'Проводник1');
+ assert.equal(await field.inputValue(),'Проводник1');
  assert.equal(await revision(),before);
  console.log(theme,'quota, recovery and local draft without server write OK');
 }

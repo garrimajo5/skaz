@@ -197,6 +197,21 @@ details.campaign-record > summary {
   display: block;
 }
 
+#dialog-content:has(> .campaign-form) {
+  --campaign-inset: 48px;
+  padding-block-start: var(--campaign-inset);
+}
+.campaign-form [data-dialog-sticky="top"] {
+  position: sticky;
+  top: calc(-1 * var(--campaign-inset, 0px));
+  padding-block: 4px;
+  z-index: 1;
+  background: var(--panel);
+  color: var(--danger);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
 /* Reserve the wrapped save notice after the actions so a centred dialog
    keeps its height without pushing the fields down on the first input. */
 .campaign-save-note:empty::before {

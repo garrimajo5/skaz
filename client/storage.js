@@ -2664,18 +2664,24 @@ const SkazStorage = (() => {
     if(note)note.dataset.savedMessage=savedMessage;
     const keyFor=variant=>draftPrefix('entity-form')+tabId+':'+encodeURIComponent(JSON.stringify({context:target,revision:version,kind,id:selected?.id||'new',...(variant?{variant}:{})}));
     const draftKey=keyFor(variant);
-    const show=(text,localSave=false)=>{
+    const show=(text,localSave=false,failed=false)=>{
       const region=$('#'+kind+'-draft-status');
       // Keep errors and recovery notices above the fields. Routine saves
       // belong next to the submit button, outside the typing area.
       const saved=note&&localSave;
-      const message=saved?'':text;
+      const warning=note&&failed;
+      const message=warning?'Черновик не сохранён.':saved?'':text;
       if(region.textContent!==message){
-        const update=()=>{region.textContent=message;};
+        const update=()=>{
+          if(warning)region.dataset.dialogSticky='top';
+          else if(note)delete region.dataset.dialogSticky;
+          region.textContent=message;
+        };
         if(note)SkazUI.updateFormHint(form,update);
         else update();
       }
-      if(note&&note.textContent!==(saved?text:''))note.textContent=saved?text:'';
+      const detail=saved||warning?text:'';
+      if(note&&note.textContent!==detail)note.textContent=detail;
     };
     const validString=(value,max)=>typeof value==='string'&&value.length<=max;
     const valid=validateValues||((values)=>values&&validString(values.title,200)&&validString(values.description,12000)&&(kind==='quest'
@@ -2691,11 +2697,11 @@ const SkazStorage = (() => {
     }catch{show('Хранилище черновика недоступно. Скопируй текст перед закрытием.');}
     const save=()=>{
       if(!current())return false;
-      try {const values=readValues();if(!valid(values)){show('Ввод пока не сохранён как черновик. Проверь длину полей и значения.');return false;}
+      try {const values=readValues();if(!valid(values)){show('Ввод пока не сохранён как черновик. Проверь длину полей и значения.',false,true);return false;}
         localStorage.setItem(draftKey,JSON.stringify({schemaVersion:1,kind:'entity-form',entityKind:kind,creating:!selected,entityId,context:target,revision:version,campaignName:state.profile.campaign,characterName:state.profile.name,sessionName:sessionTitle(),savedAt:new Date().toISOString(),values}));
         show(savedMessage,true);
         return true;
-      }catch{show('Черновик не сохранён. Скопируй текст перед закрытием или перезагрузкой.');return false;}
+      }catch{show('Черновик не сохранён. Скопируй текст перед закрытием или перезагрузкой.',false,true);return false;}
     };
     form.oninput=save;form.onchange=save;
     const discard=()=>{try{localStorage.removeItem(draftKey);}catch{}};
