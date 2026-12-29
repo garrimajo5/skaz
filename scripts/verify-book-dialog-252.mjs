@@ -81,7 +81,7 @@ async function verifyDelayedSearch(browser,size){
    await page.route(origin+'/api/spellbook',async route=>{
     calls++;
     await gate.promise;
-    if(path==='retry'&&calls===1)return route.fulfill({status:503,json:{error:'QA'}});
+    if(path==='retry'&&calls<=2)return route.fulfill({status:503,json:{error:'QA'}});
     await route.continue();
    });
    await page.goto(origin+'/#spells');
@@ -90,15 +90,24 @@ async function verifyDelayedSearch(browser,size){
    const focused=locator=>locator.evaluate(el=>document.activeElement===el);
    await page.locator('.book-filters summary').press('Enter');
    await field.fill(path==='empty'?'нет-совпадений':'shield');
-   await field.press('Enter');
-   assert.ok(await focused(region));
-   if(path==='edit')await field.fill('ещё один запрос');
-   gate.resolve();
-   await page.locator('#personal-spell-results[aria-busy=false]').waitFor();
+   const ready=page.locator('#personal-spell-results[aria-busy=false]');
    if(path==='retry'){
     const retry=page.locator('#personal-spell-retry');
-    assert.ok(await focused(retry));
+    const checkRetry=async expected=>{
+     await ready.waitFor();
+     await settle(page);
+     assert.ok(await focused(retry));
+     assert.equal(calls,expected,'Holding Enter must not send another book request');
+    };
+    await holdEnter(page,field,async()=>{gate.resolve();await checkRetry(1);});
+    await holdEnter(page,retry,()=>checkRetry(2));
     await retry.press('Enter');
+   }else{
+    await field.press('Enter');
+    assert.ok(await focused(region));
+    if(path==='edit')await field.fill('ещё один запрос');
+    gate.resolve();
+    await ready.waitFor();
    }
    if(path==='empty'){
     assert.ok(await focused(region.locator('[data-book-empty]')));
@@ -108,7 +117,7 @@ async function verifyDelayedSearch(browser,size){
     assert.ok(await focused(path==='edit'?field:hit));
     if(path==='edit')assert.equal(await field.inputValue(),'ещё один запрос');
    }
-   assert.equal(calls,path==='retry'?2:1);
+   assert.equal(calls,path==='retry'?3:1);
   }finally{gate.resolve();await page.close();}
  }
  console.log(size,'delayed book search and retry OK');

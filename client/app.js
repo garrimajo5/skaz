@@ -4641,7 +4641,7 @@ document.addEventListener('keydown',event=>{
   '.play-battle-controls button, #play-initiative-dialog button, button[data-resource][data-delta], button[data-counter-delta], '+
   'button[data-play-cast], button[data-play-spend], button[data-play-charges], button[data-play-prepare], '+
   'button[data-inventory-remove], button[data-inventory-charges], button[data-inventory-delta], '+
-  'button[data-inventory-read], button[data-personal-spell], #spellbook-save, '+
+  'button[data-inventory-read], button[data-personal-spell], #personal-spell-retry, #spellbook-save, '+
   '#play-note, #quick-note, #quick-note-save, #add-note, #save-note, '+
   ':is(#play-cast-form,#play-manual-cast-form,#inventory-remove-form,#charges-form) :is(button,input[type="number"])'
  ))){
