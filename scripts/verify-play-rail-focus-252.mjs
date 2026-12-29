@@ -90,6 +90,47 @@ async function verifyResourceTabOrder(page){
  }
 }
 
+async function verifyLongRail(browser){
+ const wizardCounters=Array.from({length:8},(_,i)=>({
+  id:'counter-frost-00'+i,name:'Сила ледяной бури '+(i+1),current:i+1,max:10
+ }));
+ const game=createQuickAccessFixture({wizardBook:true,wizardCounters});
+ const page=await browser.newPage({viewport:{width:1180,height:820}});
+ page.setDefaultTimeout(6000);
+ try{
+  await new Promise((ok,fail)=>game.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+  await page.goto(origin+'/#play');
+  const list=page.locator('#quick-resource-list');
+  await list.waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  await list.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await frame(page);
+  assert.ok(await list.evaluate(el=>el.getBoundingClientRect().height>innerHeight));
+  const position=()=>list.evaluate(el=>el.getBoundingClientRect().top);
+  for(const [offset,height] of [[8,819],[240,820],[-120,819]]){
+   await list.evaluate((el,y)=>window.scrollBy({top:el.getBoundingClientRect().top-y,behavior:'instant'}),offset);
+   await frame(page);
+   const before=await position();
+   assert.ok(Math.abs(before-offset)<=1);
+   await page.setViewportSize({width:1180,height});
+   await frame(page);await frame(page);
+   assert.ok(await list.evaluate(el=>el.matches(':focus-visible')));
+   assert.ok(Math.abs(await position()-before)<=1,'list shifted from '+before);
+  }
+  await page.setViewportSize({width:568,height:320});
+  await frame(page);await frame(page);
+  assert.ok(await list.evaluate(el=>{
+   const box=el.getBoundingClientRect();
+   return el.matches(':focus-visible')&&[box.top+4,box.bottom-4].every(y=>el.contains(document.elementFromPoint(box.left+box.width/2,y)));
+  }));
+ }finally{
+  await page.close();
+  if(game.server.listening)await game.stop();
+ }
+}
+
 async function verifyEmptyRail(browser,exhausted,loss=null){
  const wizardCounters=exhausted?[{id:'slot-first-111',name:'Ячейки первого круга',current:0,max:4}]:[];
  const empty=createQuickAccessFixture({wizardBook:true,wizardCounters});
@@ -186,6 +227,7 @@ async function verifyEmptyRail(browser,exhausted,loss=null){
 
 const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
 try{
+ await verifyLongRail(browser);
  await verifyEmptyRail(browser,false);
  for(const loss of [null,'request','response'])await verifyEmptyRail(browser,true,loss);
  await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
