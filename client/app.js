@@ -2772,9 +2772,10 @@ function positionWorkspaceNotice(campaign=false){
  let bottom=topUndo?Math.min(bounds.bottom,top+(viewport?.height??window.innerHeight)/2):bounds.bottom;
  const balance=message.querySelector('.slot-notice-balance');
  const incomingSlot=topUndo&&balance&&page!=='play'&&page!=='spells';
+ const slotHeading=topUndo&&balance&&page==='play'&&!heroReceipt;
  const headingControls=topUndo?'.play-heading h1, .play-heading button, ':'';
  const pageControls=campaign?campaignNoticeControls:workspaceNoticeControls[page]+
-  (heroReceipt?', .play-hero-band, #play-actions-title, #play-content > p':'');
+  (heroReceipt?', .play-hero-band, #play-actions-title, #play-content > p':slotHeading?', .play-screen:not([data-has-summons]) #play-actions-title':'');
  const chargeFocused=page==='play'&&document.activeElement?.dataset?.playCharges;
  let combatBar,summonBand;
  const itemDetails=[],spellDetails=new Map(),pickers=new Set(),sheetHeadings=[],menuBounds=[];
@@ -2783,7 +2784,7 @@ function positionWorkspaceNotice(campaign=false){
   const rect=control.getBoundingClientRect();
   const intersectsViewport=rect.width&&rect.bottom>top&&rect.top<bounds.bottom;
   if(!intersectsViewport||getComputedStyle(control).visibility!=='visible')return [];
-  if(incomingSlot&&control.matches?.('.play-heading h1')){
+  if((incomingSlot&&control.matches?.('.play-heading h1'))||(slotHeading&&control.id==='play-actions-title')){
    // The heading can span the whole row. Only the text needs clearance.
    const range=document.createRange();
    range.selectNodeContents(control);
