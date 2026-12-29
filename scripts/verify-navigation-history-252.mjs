@@ -366,7 +366,10 @@ async function pending(browser,width,height,theme,keyboard){
   await press(fold);
   const reachable=button=>{
     const r=button.getBoundingClientRect();
-    return r.width>=44&&r.height>=44&&button.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    // Edge reports 43.9999847 for a 44px button inside a translated toast at 640×360.
+    const meetsMinimum=(actual,layout)=>actual>=44||(layout>=44&&actual>=44-0.001);
+    return meetsMinimum(r.width,button.offsetWidth)&&meetsMinimum(r.height,button.offsetHeight)&&
+     button.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
    };
   const clear=async route=>{
    assert.equal(await fold.count(),1);
