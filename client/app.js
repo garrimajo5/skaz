@@ -209,9 +209,12 @@ function restoreTextareaLine(field,previous){
   height:'0',overflow:'hidden',whiteSpace:'pre-wrap',overflowWrap:'break-word'});
  mirror.textContent=field.value;
  const range=document.createRange();
- range.setStart(mirror.firstChild,caret);
- // At a soft wrap a collapsed range can resolve to the preceding line.
- if(field.value[caret]!=='\n')range.setEnd(mirror.firstChild,caret+1);
+ // A forward selection ends just after the selected text. At a soft wrap
+ // measure its last character, not the first character on the next line.
+ const selected=field.selectionStart<caret;
+ const index=selected?caret-1:caret;
+ range.setStart(mirror.firstChild,index);
+ if(field.value[index]!=='\n')range.setEnd(mirror.firstChild,index+1);
  else range.collapse(true);
  function lineTop(layout){
   const {fontFamily,fontSize,fontWeight,letterSpacing}=layout;
@@ -2834,6 +2837,11 @@ function positionWorkspaceNotice(campaign=false){
  const headingControls=topUndo?'.play-heading h1, .play-heading button, ':'';
  const pageControls=campaign?campaignNoticeControls:workspaceNoticeControls[page]+
   (heroReceipt?', .play-hero-band, #play-actions-title, #play-content > p':slotHeading?', .play-screen:not([data-has-summons]) #play-actions-title':'');
+ // A save can still be visible after switching between the sheet and Magic.
+ // Place it against the destination's controls without changing its meaning.
+ const sheetPage=page==='hero'||page==='spells';
+ const biography=sheetPage&&message.dataset.biographyStatus;
+ const sheetReceipt=biography||sheetPage&&message.dataset.bookSaved==='true';
  const chargeFocused=page==='play'&&document.activeElement?.dataset?.playCharges;
  let combatBar,summonBand,focusedBookCard;
  const itemDetails=[],spellDetails=new Map(),pickers=new Set(),sheetHeadings=[],menuBounds=[];
@@ -2859,7 +2867,7 @@ function positionWorkspaceNotice(campaign=false){
    if(control.matches?.('[data-play-cast-select]'))pickers.add(rect);
   }
   // Older Chromium rounds the centering transform to a pixel when read as a matrix.
-  if(page==='spells'&&message.dataset.bookSaved==='true'){
+  if(sheetReceipt){
    return [{left:rect.left-1,right:rect.right+1,top:rect.top,bottom:rect.bottom}];
   }
   return [rect];
@@ -2923,7 +2931,6 @@ function positionWorkspaceNotice(campaign=false){
   }
  }
  // A passive receipt cannot be scrolled. Measure the text as well as its box.
- const biography=page==='hero'&&message.dataset.biographyStatus;
  const clipped=()=>{
   const text=message.firstElementChild;
   return text.scrollHeight>text.clientHeight+1||text.scrollWidth>text.clientWidth+1;
@@ -2931,8 +2938,8 @@ function positionWorkspaceNotice(campaign=false){
  if(biography&&(shift===undefined||clipped())){
   message.classList.add('biography-compact');
   shift=offset();
-  if(clipped())shift=undefined;
  }
+ if(sheetReceipt&&clipped())shift=undefined;
  if(shift===undefined&&!undoReceipt){
   message.classList.add('workspace-notice-compact');
   shift=offset();
@@ -2943,9 +2950,8 @@ function positionWorkspaceNotice(campaign=false){
    const action=[document.activeElement.getBoundingClientRect(),...menuBounds];
    shift=offset(6,action)??offset(0,action);
   }
-  if(biography&&clipped())shift=undefined;
-  const bookReceipt=page==='spells'&&message.dataset.bookSaved==='true';
-  if(shift===undefined&&(biography||bookReceipt)&&!$('#session-menu')?.open){
+  if(sheetReceipt&&clipped())shift=undefined;
+  if(shift===undefined&&sheetReceipt&&!$('#session-menu')?.open){
    // Keep the live message. On a crowded phone show its status inside the ready crest.
    const crest=fixedCrestBounds();
    if(crest&&$('#sync-status').dataset.state==='ready'){
@@ -4433,9 +4439,14 @@ $('#main')?.addEventListener('focusin',event=>{
   revealHeroSectionButton(target);
   rememberHeroFocusView();
  }else if(target.matches?.('.hero-biography-block textarea')){
+  // Tab can shrink a previously blurred editor without a viewport resize.
+  const before=biographyCursor(target);
   syncHeroKeyboardSpace();
   const view=heroFocusViewport();
-  if(view)revealHeroEditor(view);
+  if(view){
+   revealHeroEditor(view);
+   revealTextareaLine(target,{layout:before.layout,nearEnd:before.endGap!=null});
+  }
   rememberHeroFocusView();
  }else if(target.matches?.('.hero-comparison p')){
   // Read the server version first. A repeated Enter must never confirm it.
