@@ -2194,7 +2194,10 @@ const SkazStorage = (() => {
         if(replay)$('#'+saveId+'-reason').textContent=error.status===429?'Лимит':error.status?'Сбой сервера':'Нет ответа';
         setMode(replay?'retry':'blocked');
         feedback.textContent=replay?retryMessage:error.message;
-        if(document.activeElement===save)save.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+        if(document.activeElement===save){
+          if(replay)save.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+          else revealWorkspaceDialogControl({resized:true});
+        }
         return;
       }
       if(!visible())return;

@@ -3929,8 +3929,12 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const questStep=questStepForDescription(field);
  const outlineTarget=classCard||(isNoteControl(field)||questStep||stageHeading||advancementField||agreementField||resizeFocus&&field.matches(':focus-visible')?field:null);
  const outlineClearance=focusOutlineExtent(outlineTarget);
+ // A permanent refusal has no inline Retry reason. Keep the button and
+ // feedback together, giving them priority over the disabled input.
+ const refusal=field.dataset?.catalogSave==='blocked'
+  ?field.closest('.catalog-write-controls')?.nextElementSibling:null;
  const caption=catalogEntryCaption(field);
- if(caption){
+ if(caption&&!refusal){
   const start=caption.getBoundingClientRect().top;
   const groupEnd=field.closest('.catalog-write-controls').getBoundingClientRect().bottom;
   const room=bottom-top-outlineClearance;
@@ -3990,7 +3994,7 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  // An oversized history row can expose its last action while clipping the selected change.
  const historyTitle=resizeFocus&&field.matches('[data-history-entry]')&&focused.height+2*outlineClearance>bottom-top
   ?field.querySelector('strong'):null;
- const visibleTarget=showLabel?label:(showClassText?classText:classTitle)||historyTitle||field;
+ const visibleTarget=refusal?field:showLabel?label:(showClassText?classText:classTitle)||historyTitle||field;
  const targetBounds=visibleTarget===field?focused:visibleTarget.getBoundingClientRect();
  const clearance=classTitle?0:outlineClearance;
  const description=resizeFocus&&isOpenAdvancementReading(field)
@@ -4002,7 +4006,7 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  }
  // Reserve the existing status area before a write. Keep the controls in
  // place when the label changes to Retry and the status gains text.
- const feedback=showLabel?label.nextElementSibling:null;
+ const feedback=refusal||(showLabel?label.nextElementSibling:null);
  if(feedback?.classList?.contains('catalog-save-feedback')){
   const space=bottom-top-targetBounds.height-2*clearance;
   readingMargin=Math.max(0,Math.min(space,feedback.getBoundingClientRect().bottom-targetBounds.bottom));
