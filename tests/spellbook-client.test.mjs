@@ -28,6 +28,37 @@ function harness(preparedDefault=false,canEdit=true,revealReadingFocus=()=>{},re
 }
 const settle=()=>new Promise(r=>setImmediate(r));
 const item=(i=0)=>({catalogId:'spell:'+i,status:i%2?'prepared':'known',entry:{id:'spell:'+i,kind:'spell',name:{ru:'Заклинание '+i,en:'Magic '+i},spell:{level:i%3,castingTime:'<action>',range:{type:'feet',feet:60},duration:'1 минута',concentration:false,ritual:true}}});
+test('explicit book search reveals its first match or empty heading, never a draft or stale game',async()=>{
+ const revealed=[];
+ const h=harness(true,true,el=>revealed.push(el.id||'empty'),card=>revealed.push(card.dataset.personalSpell));
+ h.view();h.tasks.shift()();
+ h.focusControl('search');
+ h.search('Magic');
+ assert.equal(h.activeControl(),'personal-spell-results');
+ h.focusControl('search');h.draft('Magic 3');
+ h.requests[0].resolve({entries:[item(1),item(3)]});await settle();
+ assert.equal(h.activeControl(),'search');
+ const card={dataset:{personalSpell:'spell:3'},focus:()=>h.focusControl('third')};
+ const empty={focus:()=>h.focusControl('empty')};
+ // Emulate mounting a fresh result list without the browser's template reuse path.
+ let markup='';
+ Object.defineProperty(h.region,'innerHTML',{get:()=>markup,set:value=>{
+  markup=value;
+  h.region.querySelectorAll=()=>value.includes('data-personal-spell="spell:3"')?[card]:[];
+ }});
+ h.region.querySelector=selector=>selector==='[data-book-empty]'?empty:null;
+ h.draft('Magic 3');
+ assert.equal(h.activeControl(),'search');
+ h.search('Magic 3');
+ assert.equal(h.activeControl(),'third');
+ delete h.region.querySelectorAll;
+ h.search('no match');
+ assert.equal(h.activeControl(),'empty');
+ h.setKey('another:1');h.focusControl('search');
+ h.search('Magic 3');
+ assert.equal(h.activeControl(),'search');
+ assert.deepEqual(revealed,['personal-spell-results','spell:3','empty']);
+});
 test('mark changes keep the spell or its visible position, including the end of a page',async()=>{
  for(const [ids,expected] of [[[2,3,1],1],[[0,2,3],2],[[0],0]]){
   const shown=[];

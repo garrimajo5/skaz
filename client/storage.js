@@ -2251,8 +2251,10 @@ const SkazStorage = (() => {
         setMode(replay?'retry':'blocked');
         feedback.textContent=replay?retryMessage:error.message;
         if(document.activeElement===save){
-          if(replay)save.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
-          else revealWorkspaceDialogControl({resized:true});
+          // Keep the touch target still. A keyboard retry in the book also reveals the full explanation.
+          const showFeedback=!replay||(operation==='spell-set'&&save.matches?.(':focus-visible'));
+          if(showFeedback)revealWorkspaceDialogControl({resized:true,saveFeedback:feedback});
+          else save.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
         }
         return;
       }

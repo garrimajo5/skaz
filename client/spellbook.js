@@ -215,6 +215,14 @@ const SkazSpellbook = (() => {
     (heading||region)?.focus({preventScroll:true});
     if(heading)revealReadingFocus(heading);
   }
+  function focusSearch(){
+    if(status==='ready')return focusResults();
+    const region=document.getElementById('personal-spell-results');
+    if(!region)return;
+    const target=region.querySelector?.('#personal-spell-retry')||region;
+    target.focus({preventScroll:true});
+    revealReadingFocus(target);
+  }
   function acceptBook(value){
     const wasKnown=knownCaster();
     data=value.entries;
@@ -239,15 +247,17 @@ const SkazSpellbook = (() => {
       const value = await SkazStorage.spellbookData();
       if(token !== serial || requestedKey !== SkazStorage.snapshotKey()) return;
       status='ready';
-      const retryFocused=document.activeElement?.id==='personal-spell-retry';
+      // A submitted search can be waiting on the first read. Leave newer typing alone.
+      const readingResults=['personal-spell-retry','personal-spell-results'].includes(document.activeElement?.id);
       acceptBook(value);
       refresh();
-      if(retryFocused)focusResults();
+      if(readingResults)focusResults();
     }catch(e){
       if(token !== serial || requestedKey !== SkazStorage.snapshotKey()) return;
       status = 'error';
       error = e.message || 'Проверь соединение';
       refresh();
+      if(document.activeElement?.id==='personal-spell-results')focusSearch();
     }
   }
   function rememberSearch(event){const form=event.target.form;if(form?.id!=='personal-spell-search'||key!==SkazStorage.snapshotKey())return;draft={q:form.elements.q.value,scope:form.elements.scope.value,level:form.elements.level.value,ritual:form.elements.ritual?.value||'',concentration:form.elements.concentration?.value||''};}
@@ -258,7 +268,21 @@ const SkazSpellbook = (() => {
   }
   document.addEventListener('input',rememberSearch);
   document.addEventListener('change',rememberSearch);
-  document.addEventListener('submit',event=>{if(event.target.id!=='personal-spell-search')return;event.preventDefault();if(key!==SkazStorage.snapshotKey())return;query=event.target.elements.q.value.trim();scope=event.target.elements.scope.value;level=event.target.elements.level.value;ritual=event.target.elements.ritual?.value||'';concentration=event.target.elements.concentration?.value||'';draft={q:query,scope,level,ritual,concentration};offset=0;refresh(data);});
+  document.addEventListener('submit',event=>{
+    if(event.target.id!=='personal-spell-search')return;
+    event.preventDefault();
+    if(key!==SkazStorage.snapshotKey())return;
+    const fields=event.target.elements;
+    query=fields.q.value.trim();
+    scope=fields.scope.value;
+    level=fields.level.value;
+    ritual=fields.ritual?.value||'';
+    concentration=fields.concentration?.value||'';
+    draft={q:query,scope,level,ritual,concentration};
+    offset=0;
+    refresh(data);
+    focusSearch();
+  });
   document.addEventListener('click',event=>{const b=event.target.closest('button');if(!b)return;if(key!==SkazStorage.snapshotKey())return;
     if(b.id==='personal-spell-retry'){if(status==='error')return load(true);return;}
     if(b.id==='book-add-spell'){

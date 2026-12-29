@@ -3886,7 +3886,7 @@ function catalogEntryCaption(field){
  const label=group?.previousElementSibling;
  return label?.matches?.('label[for]')&&group.contains(label.control)?label:null;
 }
-function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
+function revealWorkspaceDialogControl({resized=false,advancementStep=false,saveFeedback=null}={}){
  const field=document.activeElement;
  const advancementField=isKeyboardAdvancementField(field);
  const classSelector=advancementStep?'.advancement-class-choice input':'.advancement-class-choice input:focus-visible';
@@ -3935,10 +3935,9 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const questStep=questStepForDescription(field);
  const outlineTarget=classCard||(isNoteControl(field)||questStep||stageHeading||advancementField||agreementField||resizeFocus&&field.matches(':focus-visible')?field:null);
  const outlineClearance=focusOutlineExtent(outlineTarget);
- // A permanent refusal has no inline Retry reason. Keep the button and
- // feedback together, giving them priority over the disabled input.
- const refusal=field.dataset?.catalogSave==='blocked'
-  ?field.closest('.catalog-write-controls')?.nextElementSibling:null;
+ // Prioritize the focused command and its feedback over the disabled input.
+ const refusal=saveFeedback||(field.dataset?.catalogSave==='blocked'
+  ?field.closest('.catalog-write-controls')?.nextElementSibling:null);
  const caption=catalogEntryCaption(field);
  if(caption&&!refusal){
   const start=caption.getBoundingClientRect().top;
