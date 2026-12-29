@@ -2629,6 +2629,88 @@ test('a newer acknowledgement for another hero or session cannot clear any manua
  }
 });
 
+test('legacy catalog drafts retain the same mutation until the server confirms a refusal',async()=>{
+ for(const spell of [false,true]){
+  const local=memory(),session=memory(),tab=randomUUID(),key='skaz-pending-v1:'+tab;
+  session.setItem('skaz-tab-id',tab);
+  const body={mutationId:randomUUID(),expectedRevision:3,characterId:'first-hero',
+   ...(spell?{catalogId:'test:spell',status:'prepared'}:{catalogId:inventoryEntry.id,quantity:12})};
+  local.setItem(key,JSON.stringify({operation:spell?'spell-set':'inventory-add',...body}));
+  const calls=[];
+  const request=async(url,options)=>{
+   if(!options.method)return response(payload(3));
+   calls.push(JSON.parse(options.body));
+   return {ok:false,status:calls.length===1?503:422,json:async()=>({})};
+  };
+  for(const retry of [true,true,false]){
+   const h=harness(local,session,request);
+   await h.api.boot();h.api.paint();
+   assert.equal(h.get('session-menu-content').innerHTML.includes('id="sync-retry"'),retry);
+   await h.click('sync-retry');
+  }
+  assert.deepEqual(calls,[body,body]);
+  assert.equal(JSON.parse(local.getItem(key)).catalogRefusal,422);
+ }
+});
+
+test('catalog form, menu and restored draft agree on retry and retain the original command',async()=>{
+ for(const spell of [false,true])for(const code of [400,403,404,409,422,429,503,0]){
+  const local=memory(),session=memory(),calls=[];
+  const request=async(url,options)=>{
+   if(!options.method)return response(payload(3));
+   calls.push(JSON.parse(options.body));
+   if(!code)throw new Error('test network loss');
+   return {ok:false,status:code,json:async()=>{
+    if(code===400)throw new Error('not JSON');
+    return {error:'Transient diagnostic'};
+   }};
+  };
+  const h=harness(local,session,request);
+  await h.api.boot();
+  if(spell){
+   h.api.editSpell({id:'test:spell',kind:'spell',name:{ru:'Тест'},source:{title:'Own',version:'1',terms:'Own'}},'known',()=>{});
+   h.get('#spellbook-status').value='prepared';
+  }else{
+   h.api.addInventory(inventoryEntry);
+   h.get('#inventory-quantity').value='12';
+  }
+  const prefix=spell?'#spellbook':'#inventory-add';
+  await h.get(prefix+'-form').onsubmit({preventDefault(){}});
+  if(code===400)assert.match(h.get(prefix+'-save-feedback').textContent,/Сервер отклонил/);
+  if(code===422)assert.equal(h.get(prefix+'-save-feedback').textContent,'Transient diagnostic');
+  const retry=[0,429,503].includes(code);
+  const menuRetry=retry||code===409;
+  assert.equal(h.get(prefix+'-save').dataset.catalogSave,retry?'retry':'blocked',String(code));
+  const key=[...local.values.keys()].find(k=>k.startsWith('skaz-pending-v1:'));
+  const draft=local.getItem(key);
+  assert.ok(draft&&!draft.includes('Transient diagnostic'));
+  assert.equal(JSON.parse(draft).mutationId,calls[0].mutationId);
+  assert.equal(spell?JSON.parse(draft).status:JSON.parse(draft).quantity,spell?'prepared':12);
+  const restored=harness(local,session,request);
+  await restored.api.boot();
+  for(const view of [h,restored]){
+   view.api.paint();
+   const menu=view.get('session-menu-content').innerHTML;
+   assert.equal(menu.includes('id="sync-retry"'),menuRetry,String(code));
+   assert.match(menu,/id="sync-current"/);
+   if([400,422].includes(code)){
+    assert.equal(view.get('sync-status-caption').textContent,'Запись отклонена');
+    assert.match(menu,spell?/отклонил отметку заклинания/:/отклонил добавление предмета/);
+    assert.doesNotMatch(menu,/Повторить сохранение/);
+    if(spell)assert.equal(view.api.spellSaveState().status,'rejected');
+   }
+   if(!menuRetry)await view.click('sync-retry');
+  }
+  assert.equal(calls.length,1);
+  assert.equal(local.getItem(key),draft);
+  if(menuRetry){
+   await restored.click('sync-retry');
+   assert.deepEqual(calls[1],calls[0]);
+   assert.equal('catalogRefusal' in calls[1],false);
+  }
+ }
+});
+
 test('sheet form and session menu agree about retry eligibility before and after reload',async()=>{
  for(const [code,expected] of [[400,'rejected'],[403,'denied'],[404,'denied'],[409,'conflict'],[422,'rejected'],[429,'pending'],[503,'pending'],[0,'pending']]){
   const local=memory(),session=memory(),calls=[];

@@ -34,7 +34,7 @@ const SkazStorage = (() => {
   let privateServer = false, permissions = null, characterStats=null,characterSheet=null;
   const baseStats={abilities:{str:8,dex:14,con:14,int:12,wis:10,cha:18},armorClass:14,initiative:2,speed:30};
   function normalizedSheet(value){if(value===undefined||value===null)return null;if(typeof SkazCharacterSheet==='undefined')throw new Error('Редактор ручного листа не загрузился');const {runeShaper,highSorcery,adeptSpells,touchedSpells,initiateSpells,cartomancer,...sheet}=value;return SkazCharacterSheet.validate(sheet);}
-  const retryableSheetFailure=code=>!code||code===429||code>=500;
+  const retryableWriteFailure=code=>!code||code===429||code>=500;
   // Persist only the refusal code. Keep the server explanation in this tab.
   const sheetRefusals=new WeakMap();
   function startSheetSave(sheet,key,formDraftKey){
@@ -49,7 +49,7 @@ const SkazStorage = (() => {
     }
     const sameAttempt=()=>pending===command&&key===snapshotKey();
     const canRetry=()=>lastFailure&&sameAttempt()&&status==='pending'&&!command.permissionDenied&&
-      retryableSheetFailure(lastFailure.status);
+      retryableWriteFailure(lastFailure.status);
     const canReviewCurrent=()=>Boolean(lastFailure)&&sameAttempt()&&['conflict','denied','pending'].includes(status)&&!canRetry();
     return {result:send(),canRetry,canReviewCurrent,
       reviewCurrent:()=>canReviewCurrent()&&reviewCurrentData(command),
@@ -408,7 +408,9 @@ const SkazStorage = (() => {
     catch { draftStored = false; message = 'Черновик остался только в этой вкладке. Скачай его перед закрытием.'; }
   }
   function responseFailure(response,serverMessage){
-    const fallback=response.ok?'Не удалось прочитать ответ сервера.':({401:'Войди в приложение заново.',403:'Недостаточно прав для этого действия.',404:'Запись не найдена или доступ к ней изменился.',409:'Данные изменились. Сверь изменения с сервером.'}[response.status]||'Сервер не смог выполнить запрос. Повтори попытку позже.');
+    const fallback=response.ok?'Не удалось прочитать ответ сервера.':
+      [400,422].includes(response.status)?'Сервер отклонил запрос. Проверь введённые данные.':
+      ({401:'Войди в приложение заново.',403:'Недостаточно прав для этого действия.',404:'Запись не найдена или доступ к ней изменился.',409:'Данные изменились. Сверь изменения с сервером.'}[response.status]||'Сервер не смог выполнить запрос. Повтори попытку позже.');
     const error=new Error(typeof serverMessage==='string'&&serverMessage.trim()?serverMessage:fallback);
     if(!response.ok)error.status=response.status;
     return error;
@@ -438,6 +440,7 @@ const SkazStorage = (() => {
     if(status==='resource-pending')return {text:'Ждём ответа · '+number,kind:'pending',icon:'offline'};
     if(status==='error'&&pending)return {text:'Сбой чтения · '+number,kind:'pending',icon:'warning'};
     if(sheetSaveStatus()==='rejected')return {text:'Лист отклонён',kind:'pending',icon:'warning'};
+    if(status==='pending'&&catalogRefusal())return {text:'Запись отклонена',kind:'pending',icon:'warning'};
     if(status==='pending'&&restoredCommands.has(pending))return {text:'Нет ответа · '+number,kind:'pending',icon:'warning'};
     if(['error','pending'].includes(status))return {text:'Без сети · ждут '+number,kind:'pending',icon:'offline'};
     if(status==='ready'&&message===remoteCheckWarning)return {text:'Сбой проверки связи',kind:'pending',icon:'offline'};
@@ -503,10 +506,14 @@ const SkazStorage = (() => {
     if(status==='pending'&&pending.sheetRefusal)return pending.sheetRefusal===409?'conflict':'rejected';
     return ['saving','pending','conflict','denied'].includes(status)?status:null;
   }
+  function catalogRefusal(code=pending?.catalogRefusal){
+    return ['inventory-add','spell-set'].includes(pending?.operation)&&[400,422].includes(code)?code:null;
+  }
   function spellSaveState(){
     if(!loaded||!activeContext||pending?.operation!=='spell-set'||pending.characterId!==activeContext.characterId||
        !['saving','pending','conflict','denied'].includes(status))return null;
-    return {catalogId:pending.catalogId,status:pending.permissionDenied?'denied':status};
+    const rejected=status==='pending'&&catalogRefusal();
+    return {catalogId:pending.catalogId,status:pending.permissionDenied?'denied':rejected?'rejected':status};
   }
   function openSaveMenu(){
     const menu=document.getElementById('session-menu'),retry=document.getElementById('sync-retry');
@@ -542,6 +549,7 @@ const SkazStorage = (() => {
       stale: 'В другом окне есть изменения', denied: 'Сервер отклонил изменение по правам доступа',
     };
     if(sheetSaveStatus()==='rejected')labels.pending='Сервер отклонил изменения листа';
+    if(status==='pending'&&catalogRefusal())labels.pending=pending.operation==='spell-set'?'Сервер отклонил отметку заклинания':'Сервер отклонил добавление предмета';
     if(status==='denied'&&pending&&!pending.permissionDenied)labels.denied='Нет доступа к игре';
     if(status==='error'&&pending)labels.error='Не удалось загрузить игру';
     if(pending?.operation==='select'){
@@ -757,6 +765,7 @@ const SkazStorage = (() => {
   function retryBlocker() {
     if (pending?.permissionDenied) return 'denied';
     if (pending?.personConflict) return 'person';
+    if (catalogRefusal()) return 'catalog';
     if (pending?.operation==='character-sheet'&&pending.sheetRefusal)return 'sheet';
     if (pending?.operation==='campaign-import' && !pending.file) return 'file';
     return null;
@@ -810,6 +819,7 @@ const SkazStorage = (() => {
       message='Открой «Кампания → Перенос кампании» и выбери тот же файл, чтобы повторить запрос.';
       paint();throw new Error(message);
     }
+    if(blocker==='catalog')throw new Error('Сначала сверь черновик с актуальными данными.');
     if(blocker==='sheet')throw new Error('Сначала сверь черновик с актуальным листом.');
     if(blocker==='person')throw new Error('Сначала сверь черновик с актуальной карточкой кампании.');
     if(blocker==='denied')throw new Error('Сервер отклонил этот черновик по правам. Скачай его и загрузи актуальную игру.');
@@ -817,7 +827,7 @@ const SkazStorage = (() => {
     if(pending.operation==='spell-set'&&typeof dismissBookNotice==='function')dismissBookNotice();
     status = 'saving'; message = ''; paint();
     try {
-      const { operation, formDraftKey, permissionDenied, personConflict, sheetRefusal, campaignFileHash, walletOnly, ...body } = pending;
+      const { operation, formDraftKey, permissionDenied, personConflict, sheetRefusal, catalogRefusal, campaignFileHash, walletOnly, ...body } = pending;
       if(operation==='campaign-person'){body.operation=body.personOperation;delete body.personOperation;}
       if(operation === 'inventory-charges'){body.operation=body.chargeAction;delete body.chargeAction;}
       if (operation === 'place-create' || operation === 'place-update') body.operation = operation === 'place-create' ? 'create' : 'update';
@@ -829,7 +839,11 @@ const SkazStorage = (() => {
       return payload;
     } catch (error) {
       if([403,404].includes(error.status)&&pending){pending.permissionDenied=true;rememberDraft();}
-      if(pending?.operation==='character-sheet'&&!pending.permissionDenied&&!retryableSheetFailure(error.status)){
+      if(catalogRefusal(error.status)){
+        pending.catalogRefusal=error.status;
+        rememberDraft();
+      }
+      if(pending?.operation==='character-sheet'&&!pending.permissionDenied&&!retryableWriteFailure(error.status)){
         pending.sheetRefusal=error.status;
         sheetRefusals.set(pending,error.message);
         rememberDraft();
@@ -1458,6 +1472,7 @@ const SkazStorage = (() => {
     if (pending) {
       if (status === 'denied') return 'Нет доступа. Выбери «Скачать черновик».';
       const blocker=retryBlocker();
+      if (blocker==='catalog') return 'Скачай черновик перед тем, как выбрать «Загрузить актуальное».';
       if (blocker==='person' && pendingCampaignPerson(campaignScope())) {
         return '«Кампания» → «Сверить черновик карточки».';
       }
@@ -2190,7 +2205,7 @@ const SkazStorage = (() => {
         }
       }catch(error){
         if(!visible())return;
-        const replay=command&&pending===command&&status==='pending'&&(!error.status||error.status===429||error.status>=500);
+        const replay=command&&pending===command&&status==='pending'&&retryableWriteFailure(error.status);
         if(replay)$('#'+saveId+'-reason').textContent=error.status===429?'Лимит':error.status?'Сбой сервера':'Нет ответа';
         setMode(replay?'retry':'blocked');
         feedback.textContent=replay?retryMessage:error.message;
