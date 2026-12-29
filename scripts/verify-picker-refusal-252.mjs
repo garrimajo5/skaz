@@ -58,11 +58,30 @@ async function deliverAfterNavigation(page,inset,step,release){
  }finally{release();}
 }
 
-async function verify(browser,spell,step){
+async function visibleRows(page,spell){
+ if(!spell){
+  const row=page.locator('[data-inventory-index]').filter({hasText:'Potion of Healing'});
+  await row.waitFor();
+  assert.equal(await page.locator('[data-inventory-index]').count(),1);
+  return [await row.locator('.inventory-item-quantity').innerText()];
+ }
+ await page.locator('#personal-spell-results[aria-busy=false] [data-personal-spell]').first().waitFor();
+ const all=page.locator('[data-book-scope=all]');
+ if(await all.getAttribute('aria-pressed')!=='true')await all.tap();
+ const cards=page.locator('[data-personal-spell]:visible');
+ const ids=()=>cards.evaluateAll(nodes=>nodes.map(el=>el.dataset.personalSpell));
+ const first=await ids();
+ await page.locator('#personal-spell-next').tap();
+ const second=await ids();
+ assert.ok(await page.locator('#personal-spell-next').isDisabled());
+ await page.locator('#personal-spell-prev').tap();
+ return [...first,...second];
+}
+
+async function verify(browser,spell,step,status){
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
  try{
   page.setDefaultTimeout(5000);
-  const status=spell?422:403;
   const path=spell?'spellbook':'inventory';
   const before=await snapshot(path);
   let writes=0,ran=false;
@@ -78,6 +97,11 @@ async function verify(browser,spell,step){
   await page.goto(origin+'/#'+(spell?'spells':'inventory'));
   await page.locator('#sync-status[data-state=ready]').waitFor();
   await page.evaluate(()=>document.fonts.ready);
+  const original=await visibleRows(page,spell);
+  if(spell){
+   assert.equal(new Set(original).size,before.entries.length);
+   assert.ok(!original.some(id=>id.endsWith(':silence')));
+  }else assert.deepEqual(original,['2 шт.']);
   const opener=page.locator(spell?'#book-add-spell':'#inventory-add-item');
   await opener.tap();
   const search=page.locator(spell?'#play-search-query':'#inventory-picker-query');
@@ -133,6 +157,25 @@ async function verify(browser,spell,step){
    }),'Escape restores a visible opener');
   });
   if(!ran)return;
+  if(step==='close')await page.keyboard.press('Escape');
+  await page.locator('#dialog').waitFor({state:'hidden'});
+  if(step==='leave'){
+   const key=spell?'spells':'inventory';
+   await page.locator('nav:visible [data-page='+key+']').tap();
+   await page.locator('body[data-page='+key+']').waitFor();
+  }
+  await frame(page);
+  if(status===403)await page.locator('#sync-status[data-status=denied]').waitFor();
+  // Inventory hides rows while a write awaits reconciliation. Do not retry the write.
+  if(!spell){
+   await page.locator('#sync-current').waitFor({state:'attached'});
+   if(step==='leave')assert.equal(await page.locator('[data-inventory-index]').count(),0);
+   await page.locator('#session-menu-trigger').tap();
+   await page.locator('#sync-current').tap();
+   await page.locator('#discard-draft').tap();
+   await page.locator('#sync-status[data-state=ready]').waitFor();
+  }
+  assert.deepEqual(await visibleRows(page,spell),original,'Visible rows after rejection');
   assert.equal(writes,1);
   assert.deepEqual(await snapshot(path),before);
   console.log(path,status,step,'focus and sheet OK');
@@ -143,7 +186,11 @@ try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
  for(const args of [[],['--blink-settings=minimumFontSize=24']]){
   const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args,ignoreDefaultArgs:['--hide-scrollbars']});
-  try{for(const spell of [false,true])for(const step of ['stay','close','leave'])await verify(browser,spell,step);}
+  try{
+   for(const [spell,status] of [[false,403],[false,422],[true,422]]){
+    for(const step of ['stay','close','leave'])await verify(browser,spell,step,status);
+   }
+  }
   finally{await browser.close();}
  }
 }finally{await fixture.stop();}
