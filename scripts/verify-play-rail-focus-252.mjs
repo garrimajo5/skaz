@@ -55,6 +55,30 @@ async function verifyFocusedListRotation(page){
  }
  await resize(320,568);
  await check(true);
+ // The compact layout removes the desktop filter. Follow its focus through
+ // a second rotation before the player reaches the first slot.
+ await resize(1512,982);
+ const filter=page.locator('#quick-filter-exhausted');
+ await filter.focus();
+ await page.keyboard.press('Shift+Tab');
+ await page.keyboard.press('Tab');
+ await frame(page);
+ assert.ok(await filter.evaluate(el=>el.matches(':focus-visible')));
+ await resize(320,568);
+ await check(true);
+ await resize(740,320);
+ await check(true);
+ await page.keyboard.press('Tab');
+ await frame(page);
+ assert.ok(await list.locator('button:visible').first().evaluate(el=>{
+  const box=el.getBoundingClientRect();
+  return el.matches(':focus-visible')&&el.contains(document.elementFromPoint(box.left+box.width/2,box.top+box.height/2));
+ }));
+ await page.keyboard.press('Shift+Tab');
+ await frame(page);
+ await check(true);
+ await resize(320,568);
+ await check(true);
  // Scrolling to read the actions must not pull the player back to the list.
  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
  await frame(page);
