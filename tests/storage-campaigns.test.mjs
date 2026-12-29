@@ -2629,6 +2629,104 @@ test('a newer acknowledgement for another hero or session cannot clear any manua
  }
 });
 
+test('a session-only refusal is scoped to the signed-in account and tab',async()=>{
+ const session=memory(),local=memory(),tab=randomUUID(),otherTab=randomUUID();
+ const account=id=>({userId:id,prefix:kind=>'skaz-user-v1:'+id+':'+kind+':'});
+ const owner=account('alice-user'),other=account('other-user');
+ const draft={operation:'inventory-add',catalogId:inventoryEntry.id,characterId:'first-hero',quantity:1,
+  mutationId:randomUUID(),expectedRevision:3};
+ const ownerKey=owner.prefix('pending')+tab;
+ session.setItem(ownerKey+':decision',JSON.stringify({mutationId:draft.mutationId,operation:draft.operation,code:422}));
+ for(const [identity,view,blocked] of [[other,tab,false],[owner,otherTab,false],[owner,tab,true]]){
+  session.setItem('skaz-tab-id',view);
+  local.setItem(identity.prefix('pending')+view,JSON.stringify(draft));
+  const h=harness(local,session,async(url,options)=>{
+   assert.ok(!options.method);
+   return response({...payload(3),permissions:permissionFixture('owner')});
+  },undefined,identity);
+  await h.api.boot();h.api.paint();
+  assert.equal(h.get('sync-status').dataset.status,'pending');
+  assert.equal(h.get('session-menu-content').innerHTML.includes('id="sync-retry"'),!blocked);
+ }
+ assert.equal(session.getItem(ownerKey+':decision'),null);
+});
+
+test('both stores refusing an update leaves an explicit warning and the original draft intact',async()=>{
+ const session=memory(),local=memory(),tab=randomUUID(),key='skaz-pending-v1:'+tab;
+ const draft=JSON.stringify({operation:'spell-set',status:'prepared',catalogId:'test:spell',
+  characterId:'first-hero',mutationId:randomUUID(),expectedRevision:3});
+ session.setItem('skaz-tab-id',tab);
+ local.setItem(key,draft);
+ const save=session.setItem;
+ session.setItem=(k,v)=>{if(k.endsWith(':decision'))throw Error('quota');save(k,v);};
+ local.setItem=()=>{throw Error('quota');};
+ let calls=0;
+ const h=harness(local,session,async(url,options)=>{
+  if(!options.method)return response(payload(3));
+  calls++;return {ok:false,status:422,json:async()=>({})};
+ });
+ await h.api.boot();await h.click('sync-retry');
+ const menu=h.get('session-menu-content').innerHTML;
+ assert.match(menu,/Не удалось обновить черновик/);
+ assert.match(menu,/Скачай черновик до перезагрузки/);
+ assert.match(menu,/id="sync-draft"/);
+ assert.doesNotMatch(menu,/id="sync-retry"|Отказ сохранён/);
+ await h.click('sync-retry');
+ assert.equal(calls,1);
+ assert.equal(local.getItem(key),draft);
+});
+
+test('catalog refusal survives a failed local update only in the originating tab and command',async()=>{
+ for(const spell of [true,false])for(const code of [400,403,404,422]){
+  const local=memory(),session=memory(),tab=randomUUID(),key='skaz-pending-v1:'+tab;
+  session.setItem('skaz-tab-id',tab);
+  const body={mutationId:randomUUID(),expectedRevision:3,characterId:'first-hero',
+   ...(spell?{catalogId:'test:spell',status:'prepared'}:{catalogId:inventoryEntry.id,quantity:12})};
+  const command={operation:spell?'spell-set':'inventory-add',...body};
+  const raw=JSON.stringify(command);
+  local.setItem(key,raw);
+  const save=local.setItem;
+  local.setItem=(k,v)=>{if(k===key)throw Error('quota');save(k,v);};
+  const calls=[];
+  const request=async(url,options)=>{
+   if(!options.method)return response(payload(3));
+   calls.push(JSON.parse(options.body));
+   return {ok:false,status:code,json:async()=>({error:'Test diagnostic'})};
+  };
+  const boot=async()=>{
+   const h=harness(local,session,request);
+   await h.api.boot();h.api.paint();
+   return h;
+  };
+  const first=await boot();
+  await first.click('sync-retry');
+  assert.equal(local.getItem(key),raw);
+  const marker=key+':decision';
+  assert.deepEqual(JSON.parse(session.getItem(marker)),{operation:command.operation,mutationId:body.mutationId,
+   code:[403,404].includes(code)?'denied':code});
+  for(const view of [first,await boot()]){
+   const menu=view.get('session-menu-content').innerHTML;
+   assert.doesNotMatch(menu,/id="sync-retry"/);
+   assert.match(menu,/только в этой вкладке/);
+   assert.match(menu,/id="sync-draft"/);
+   await view.click('sync-retry');
+  }
+  assert.deepEqual(calls,[body]);
+  for(const change of [{mutationId:randomUUID()},{operation:'select'}]){
+   save(key,JSON.stringify({...command,...change}));
+   assert.match((await boot()).get('session-menu-content').innerHTML,/id="sync-retry"/);
+  }
+  save(key,raw);local.setItem=save;
+  const recovered=await boot();
+  assert.equal(session.getItem(marker),null);
+  assert.doesNotMatch(recovered.get('session-menu-content').innerHTML,/только в этой вкладке|id="sync-retry"/);
+  const restored=JSON.parse(local.getItem(key));
+  if(code===403||code===404)assert.equal(restored.permissionDenied,true);
+  else assert.equal(restored.catalogRefusal,code);
+  assert.deepEqual(calls,[body]);
+ }
+});
+
 test('legacy catalog drafts retain the same mutation until the server confirms a refusal',async()=>{
  for(const spell of [false,true]){
   const local=memory(),session=memory(),tab=randomUUID(),key='skaz-pending-v1:'+tab;
