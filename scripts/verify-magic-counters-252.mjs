@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {resizeVisibleArea,assertEditorFocus} from './summon-viewport-252.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
@@ -41,6 +42,16 @@ async function check(browser,width,height,theme,keyboard){
   await activate(el('#edit-sheet-magic'));
   const max=el('#counter-max-8');
   if(keyboard)await max.focus();else await max.tap();
+  await activate(el('#counter-remove-8'));
+  await review();
+  assert.match(await el('.sheet-counter-changes p').innerText(),/Ячейки 9 круга · Удаление/);
+  await activate(el('#sheet-back'));
+  await frame(p);
+  const undo=el('#restore-slot-8');
+  assert.ok(await undo.evaluate(e=>document.activeElement===e));
+  assert.ok(await undo.evaluate(visible),'restore hidden at '+width);
+  await activate(undo);
+  assert.equal(await max.inputValue(),'1');
   await max.fill('2');
   if(width===744||width===320){
    // Remove adjacent rows, reload the private draft, then restore in reverse order.
@@ -75,7 +86,32 @@ async function check(browser,width,height,theme,keyboard){
   assert.ok(await max.evaluate(e=>document.activeElement===e));
   assert.ok(await max.evaluate(visible),'correction hidden at '+height);
   assert.equal((await workspace()).revision,initial.revision);
-  await max.fill('3');
+  const small={width:height,height:Math.round(width*.55)};
+  const full={width:height,height:width};
+  const focused=async field=>{
+   await frame(p);
+   assert.ok(await field.evaluate(e=>document.activeElement===e),'lost focus at '+height);
+   assert.ok(await field.evaluate(visible),'field covered at '+height);
+  };
+  // An overlay keyboard changes the visible bounds without resizing the page.
+  await resizeVisibleArea(p,small.height,0);
+  await assertEditorFocus(max);
+  await resizeVisibleArea(p,small.height,20,'scroll');
+  await assertEditorFocus(max);
+  await resizeVisibleArea(p,null,null);
+  await p.setViewportSize(small);
+  await focused(max);
+  if(keyboard){
+   await p.keyboard.press('Shift+Tab');
+   await focused(el('#counter-current-8'));
+   await p.keyboard.press('Tab');
+   await focused(max);
+  }
+  await p.keyboard.press('ControlOrMeta+a');
+  await p.keyboard.press('3');
+  assert.equal(await max.inputValue(),'3');
+  await p.setViewportSize(full);
+  await focused(max);
   await review();
   assert.match(await delta.innerText(),/1 \/ 1 → 1 \/ 3/);
   await activate(el('#sheet-confirm'));
@@ -98,6 +134,28 @@ async function check(browser,width,height,theme,keyboard){
   assert.equal(final.revision,initial.revision+3);
   assert.deepEqual(final.characterSheet.counters,expected);
   assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth),0);
+  // Unbound slots are recognized by name. Check where to edit them after each rename.
+  if(width===744||width===320||width===1133){
+   const rename=async (editor,label,path)=>{
+    await activate(el(editor));
+    await el('#counter-name-8').fill(label);
+    await review();
+    assert.match(await delta.innerText(),path);
+    await activate(el('#sheet-confirm'));
+    await el('#dialog').waitFor({state:'hidden'});
+    await ready.waitFor();
+   };
+   await rename('#edit-sheet-magic','Запас арканиста',/Быстрый доступ.*Другие действия с ресурсами.*Ручные счётчики/);
+   await p.reload();await ready.waitFor();
+   assert.equal(await fields.count(),8);
+   assert.deepEqual((await workspace()).characterSheet.counters[8],{...expected[8],name:'Запас арканиста'});
+   await p.goto(origin+'/#play');
+   await activate(el('#quick-tools-toggle'));
+   await rename('#edit-sheet-resources','Ячейки 9 круга',/Магия.*Настроить/);
+   await p.goto(origin+'/#spells');
+   await fields.nth(8).waitFor();
+   assert.deepEqual((await workspace()).characterSheet.counters,expected);
+  }
   console.log('magic counters',width,height,theme,keyboard?'keyboard':'touch','OK');
  }finally{
   await p?.close();
