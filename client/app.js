@@ -3987,6 +3987,14 @@ function touchTargetChanged(target,point){
  const replacement=hit?.closest('button,a,input,select,textarea,summary,label');
  return !target.getClientRects().length||Boolean(replacement&&!target.contains(replacement));
 }
+// After Back the original control may be detached. Its touchend no longer
+// bubbles to the workspace, but a synthetic click can hit the new screen.
+function stopDetachedTouch(event){
+ if(!event.target.isConnected&&event.cancelable)event.preventDefault();
+}
+$('#main')?.addEventListener('touchstart',event=>{
+ event.target.addEventListener('touchend',stopDetachedTouch,{once:true,passive:false});
+},{passive:true});
 function guardWorkspaceTouch(event){
  if(!event.cancelable||event.touches.length)return;
  // A browser can snap a tap in the gap between controls to the nearest

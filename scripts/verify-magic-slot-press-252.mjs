@@ -192,6 +192,45 @@ async function checkContrast(colorScheme){
  }finally{await page.close()}
 }
 
+async function checkReleaseAfterBack(width,height,from,source,ratio,to,destination,opensDialog=false){
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,deviceScaleFactor:2});
+ page.setDefaultTimeout(5000);
+ try{
+  const session=await page.context().newCDPSession(page);
+  const writes=[];
+  page.on('request',req=>{if(req.method()==='POST')writes.push(req.url())});
+  await page.goto(origin+'/#'+to);
+  await page.locator(destination).first().waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  await page.goto(origin+'/#'+from);
+  const button=page.locator(source).first();
+  await button.waitFor();
+  const point=await button.evaluate((el,ratio)=>{
+   const r=el.getBoundingClientRect(),x=Math.floor(r.x+r.width*ratio),y=Math.floor(r.y+r.height/2);
+   return el.contains(document.elementFromPoint(x,y))?{x,y}:null;
+  },ratio);
+  assert.ok(point,'touch starts on '+source);
+  const start=await workspace();
+  await session.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+  await page.goBack();
+  await page.waitForURL('**/#'+to);
+  await page.locator(destination).first().waitFor();
+  await page.waitForTimeout(560); // Cross the threshold for restoring a slot.
+  assert.ok(await page.evaluate(({x,y,destination})=>document.elementFromPoint(x,y)?.closest(destination)!=null,{...point,destination}),'expected '+destination+' under finger');
+  await session.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+  const dialog=page.locator('#dialog[open]');
+  assert.equal(await dialog.count(),0,'Back must not activate the new screen on release');
+  assert.deepEqual(writes,[],'Back must not spend resources');
+  assert.equal((await workspace()).revision,start.revision);
+  if(opensDialog){
+   await page.touchscreen.tap(point.x,point.y);
+   await dialog.waitFor();
+  }
+  console.log(from,to,width,'release after Back OK');
+ }finally{await page.close()}
+}
+
 // A resize can put the first circle under a finger held on the second, or vice versa.
 async function checkChangingTarget(){
  const page=await browser.newPage({viewport:{width:360,height:950},hasTouch:true});
@@ -282,6 +321,14 @@ try{
  const read=async()=> (await workspace()).state.slots;
  const baseline=await read();
  assert.equal(baseline[1],3);
+ const slots='button[data-tracker][data-resource=slot1]:visible';
+ if(mode){
+  await checkReleaseAfterBack(1180,820,'spells',slots,.5,'play','[data-play-read="spell"]',true);
+ }else{
+  await checkReleaseAfterBack(360,950,'inventory','.inventory-search button[type=submit]',.2,'spells','[data-resource=slot2][data-tracker]');
+  await checkReleaseAfterBack(820,1180,'play','[data-play-cast-level$=":cure-wounds"][data-level="2"]',.8,'inventory','[data-inventory-delta="-1"]');
+  await checkReleaseAfterBack(360,950,'play',slots+' >> nth=-1',.5,'spells','#edit-sheet-magic',true);
+ }
  await checkChangingTarget();
  for(const scheme of ['dark','light']){
   await checkContrast(scheme);
