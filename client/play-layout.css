@@ -1387,10 +1387,11 @@ body[data-theme="polar"] .play-effects {
 .workspace-prepare .play-layout,
 .play-screen[data-play-summon-id] .play-layout { display: block; }
 .play-actor-tools {
+  --actor-gap: 8px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 8px;
+  gap: 6px var(--actor-gap);
 }
 
 @media (max-width: 999px), (max-height: 599px), (orientation: portrait) {
@@ -1398,7 +1399,8 @@ body[data-theme="polar"] .play-effects {
     margin-block: calc(-1 * var(--play-content-start)) var(--play-content-start);
     margin-inline: calc(-1 * var(--play-gutter));
     padding-inline: var(--play-gutter);
-    gap: 4px;
+    --actor-gap: 4px;
+    gap: var(--actor-gap);
     background: var(--workspace-heading-bg, var(--bg));
   }
 }
@@ -1418,10 +1420,28 @@ body[data-theme="polar"] .play-effects {
 }
 .play-screen[data-has-summons] #play-summons {
   inline-size: var(--actor-label-width, 164px);
-  max-inline-size: calc(100% - 2 * var(--touch, 44px) - 16px);
+  max-inline-size: calc(100% - 2 * (var(--touch, 44px) + var(--actor-gap)));
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+.play-screen[data-has-summons] #play-summons.play-roster {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding-inline: 2px;
+}
+.play-roster-label {
+  letter-spacing: -.02em;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.play-roster-total {
+  flex: none;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
 }
 /* A 24px arrow fits the same touch target as the single text button. */
 .play-actor-tools :is(#play-actor-prev, #play-actor-next) { padding-block: 8px; }
@@ -2288,7 +2308,7 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
 /* Reserve a separate row only when the title and controls cannot share the column.
    Use the same tracks before the first summon and after the last one. */
 @container action-panel (width < 520px) {
-  .play-actor-tools { --actor-label-width: 140px; }
+  .play-actor-tools { --actor-label-width: 152px; }
 }
 @container action-panel (width < 470px) {
   .play-screen .play-actions > .play-actor-tools {
@@ -2663,6 +2683,10 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   body[data-page="play"] :is(.play-actions > h2, .play-consumables > h2) { margin-inline-start: var(--play-crest-offset); }
   #quick-state .quick-resource-actions { margin-inline-start: var(--play-crest-offset); }
   #quick-state .quick-tools-panel { inset-inline-start: calc(0px - var(--play-crest-offset)); }
+  /* Keep room for the two-digit total and the focused arrow at 320px. */
+  body[data-page="play"] .play-screen[data-has-summons] > .play-actor-tools {
+    padding-inline-end: calc(env(safe-area-inset-right, 0px) + 6px);
+  }
   /* With summons the switcher moves outside the padded layout. */
   body[data-page="play"] .play-layout .play-actor-tools {
     margin-inline: calc(-1 * var(--play-safe-start)) calc(-1 * var(--play-safe-end));

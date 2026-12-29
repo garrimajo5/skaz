@@ -1714,7 +1714,8 @@ test('switching a summon restores the arrow after layout without scrolling a new
  const h=harness({environment:{routeVersion:0,render(){},requestAnimationFrame:callback=>frames.push(callback)}});
  const key='skaz-play-battle-v1:'+JSON.stringify(['local','hero-a']);
  h.memory.set(key,JSON.stringify({round:1,selected:null,summons:[{id:'owl',name:'Сова',hp:0,maxHp:2},{id:'fey',name:'Фея',hp:3,maxHp:4}]}));
- assert.match(h.api.view(),/Призывы · 2/);
+ assert.match(h.api.view(),/id="play-summons"[^>]*aria-label="Призывы · 2"/);
+ assert.match(h.api.view(),/<span class="play-roster-total">2<\/span>/);
  const control=h.get('play-actor-next'), restored=[];
  control.closest=()=>null;
  control.focus=options=>{

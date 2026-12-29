@@ -403,12 +403,21 @@ const SkazPlayPresentation = (() => {
       <button type="button" id="play-battle-toggle" ${round?'hidden':''} aria-label="Начать бой" title="Начать бой"><span class="heading-action-icon" data-ui-icon="combat-attack" aria-hidden="true"></span><span class="heading-action-label">Начать бой</span></button>
       <button type="button" id="play-next-round" ${round?'':'hidden'} aria-label="${nextRoundLabel(round)}"><span class="play-round-copy"><span class="play-round-title"><span data-ui-icon="add" aria-hidden="true"></span><span class="heading-action-label">Раунд</span></span> <small id="play-round-label">${round}</small></span></button>
     </div>`;
-    const roster=summonCount?'Призывы · '+summonCount:'Призывы';
+    const rosterTitle='Призывы';
+    const roster=summonCount?rosterTitle+' · '+summonCount:rosterTitle;
     const selectedName=summon?actorName(summon.name,summon.number):view.heroName;
+    let rosterLabel=rosterTitle,rosterAttributes='';
+    if(summon){
+      rosterLabel=escape(selectedName);
+      rosterAttributes=' aria-label="'+escape(roster+'. '+selectedName)+'"';
+    }else if(summonCount){
+      rosterLabel='<span class="play-roster-label">'+rosterTitle+'</span> <span class="play-roster-total">'+escape(String(summonCount))+'</span>';
+      rosterAttributes=' class="play-roster" aria-label="'+escape(roster)+'"';
+    }
     const actorDescription=summonCount?' aria-describedby="play-current-actor"':'';
     const switcher=`<div class="play-actor-tools" role="group" aria-label="Участники">
       ${summonCount?'<button id="play-actor-prev" aria-label="Предыдущий участник"'+actorDescription+'><span class="play-actor-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></button>':''}
-      <button id="play-summons" aria-haspopup="dialog"${summon?' aria-label="'+escape(roster+'. '+selectedName)+'"':''}>${summon?escape(selectedName):roster}</button>
+      <button id="play-summons" aria-haspopup="dialog"${rosterAttributes}>${rosterLabel}</button>
       ${summonCount?`<span id="play-current-actor" class="visually-hidden">Сейчас: ${escape(selectedName)}</span>`:''}
       ${summonCount?'<button id="play-actor-next" aria-label="Следующий участник"'+actorDescription+'><span class="play-actor-chevron" data-ui-icon="chevron-down" aria-hidden="true"></span></button>':''}
     </div>`;
