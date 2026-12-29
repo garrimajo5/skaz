@@ -1244,22 +1244,32 @@ async function check(page,width,font){
   assert.equal(await page.locator('[data-book-scope][aria-pressed=true]').getAttribute('data-book-scope'),'prepared');
   await results.getByText('1–12 из 12',{exact:true}).waitFor();
   await settle(page);
-  const inspect=()=>cards.first().evaluate(el=>{
+  // Removing the sole card on page two returns to the preceding spell (49613b50).
+  const inspect=(card=cards.last())=>card.evaluate(el=>{
    const name=el.querySelector('strong'),r=name.getBoundingClientRect();
    const active=document.activeElement;
    return {active:active.id||active.tagName,focused:active===el,visible:r.top>=-1&&r.bottom<=innerHeight+1&&name.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)),top:r.top};
   });
   const status=await inspect();
-  await checkCrest(cards.first(),'saved',width,font);
+  await checkCrest(cards.last(),'saved',width,font);
   console.log(width,font,JSON.stringify(status));
   if(!status.visible||width===320||width===568)await page.screenshot({path:join(out,width+'-'+font+'.png')});
   if(mode!=='observe')assert.ok(status.visible&&status.focused);
   await page.setViewportSize({width:page.viewportSize().height,height:width});
   await settle(page);
   const turned=await inspect();
-  await checkCrest(cards.first(),'turned',width,font);
+  await checkCrest(cards.last(),'turned',width,font);
   if(!turned.visible||!turned.focused)console.log('turned',width,font,turned);
   if(mode!=='observe')assert.ok(turned.visible&&turned.focused);
+  // An explicit search starts at the first result and leaves room to scroll past it.
+  const query=page.locator('#personal-spell-search input[name=q]');
+  if(!await query.isVisible())await page.locator('.book-filters summary').press('Enter');
+  await query.fill('');
+  await query.press('Enter');
+  await settle(page);
+  const first=await inspect(cards.first());
+  assert.ok(first.visible&&first.focused,JSON.stringify(first));
+  await checkCrest(cards.first(),'search',width,font);
   // A reader can leave part of the button visible while scrolling past its title.
   await cards.first().evaluate(el=>window.scrollBy(0,el.querySelector('strong').getBoundingClientRect().bottom+12));
   await settle(page);
@@ -1276,7 +1286,7 @@ async function check(page,width,font){
   await page.setViewportSize({width,height:page.viewportSize().width});
   await settle(page);
   if(!await leftBehind()){
-   console.log('returned',width,font,await inspect());
+   console.log('returned',width,font,await inspect(cards.first()));
    await page.screenshot({path:join(out,'return-'+width+'-'+font+'.png')});
   }
   if(mode!=='observe')assert.ok(await leftBehind(),'rotation pulled the reader back to the first result');

@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
+import {holdEnter} from './hold-enter-252.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const [pkg,mode]=process.argv.slice(2);
-if(!pkg||mode&&!['--fallback','--save'].includes(mode))throw Error('Usage: node scripts/verify-book-dialog-252.mjs PLAYWRIGHT_PACKAGE_JSON [--fallback|--save]');
+if(!pkg||mode&&!['--fallback','--save','--search'].includes(mode))throw Error('Usage: node scripts/verify-book-dialog-252.mjs PLAYWRIGHT_PACKAGE_JSON [--fallback|--save|--search]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const settle=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(done)))));
@@ -64,6 +65,113 @@ async function verifySave(page,theme,size,checkTitle){
  console.log(theme,size,'filtered return, full list, six saves and reload OK');
 }
 
+// The book can arrive separately from the rest of the workspace.
+async function verifyDelayedSearch(browser,size){
+ for(const path of ['match','edit','retry','empty']){
+  const page=await browser.newPage({viewport:{width:390,height:390},hasTouch:true});
+  const gate=Promise.withResolvers();
+  let calls=0;
+  try{
+   page.setDefaultTimeout(5000);
+   await page.route(origin+'/api/workspace',async route=>{
+    const response=await route.fetch(),json=await response.json();
+    delete json.spellbook;
+    await route.fulfill({response,json});
+   });
+   await page.route(origin+'/api/spellbook',async route=>{
+    calls++;
+    await gate.promise;
+    if(path==='retry'&&calls<=2)return route.fulfill({status:503,json:{error:'QA'}});
+    await route.continue();
+   });
+   await page.goto(origin+'/#spells');
+   const field=page.locator('#personal-spell-search input[name=q]');
+   const region=page.locator('#personal-spell-results');
+   const focused=locator=>locator.evaluate(el=>document.activeElement===el);
+   await page.locator('.book-filters summary').press('Enter');
+   await field.fill(path==='empty'?'нет-совпадений':'shield');
+   const ready=page.locator('#personal-spell-results[aria-busy=false]');
+   if(path==='retry'){
+    const retry=page.locator('#personal-spell-retry');
+    const checkRetry=async expected=>{
+     await ready.waitFor();
+     await settle(page);
+     assert.ok(await focused(retry));
+     assert.equal(calls,expected,'Holding Enter must not send another book request');
+    };
+    await holdEnter(page,field,async()=>{gate.resolve();await checkRetry(1);});
+    await holdEnter(page,retry,()=>checkRetry(2));
+    await retry.press('Enter');
+   }else{
+    await field.press('Enter');
+    assert.ok(await focused(region));
+    if(path==='edit')await field.fill('ещё один запрос');
+    gate.resolve();
+    await ready.waitFor();
+   }
+   if(path==='empty'){
+    assert.ok(await focused(region.locator('[data-book-empty]')));
+   }else{
+    const hit=region.locator('[data-personal-spell="srd51:2014:spell:shield"]');
+    await hit.waitFor();
+    assert.ok(await focused(path==='edit'?field:hit));
+    if(path==='edit')assert.equal(await field.inputValue(),'ещё один запрос');
+   }
+   assert.equal(calls,path==='retry'?3:1);
+  }finally{gate.resolve();await page.close();}
+ }
+ console.log(size,'delayed book search and retry OK');
+}
+
+async function verifySearch(page,theme,size,checkTitle){
+ const field=page.locator('#personal-spell-search input[name=q]');
+ const submit=page.locator('#personal-spell-search [type=submit]');
+ const matches=page.locator('#personal-spell-results [data-personal-spell]');
+ const empty=page.locator('#personal-spell-results [data-book-empty]');
+ const dialog=page.locator('#dialog[open]');
+ await page.locator('.book-filters summary').press('Enter');
+ // Reduced heights model the space left by a keyboard. No physical IME is involved.
+ for(const [width,height,w,h,tap] of [
+  [390,390,844,390,false],[744,643,1133,744,true],
+  [1133,410,744,1133,false],[320,350,568,320,true]
+ ]){
+  const id=[width,height,theme,size].join('/');
+  await page.setViewportSize({width,height});
+  await settle(page);
+  await field.fill(tap?'Щит':'shield');
+  assert.ok(await field.evaluate(el=>document.activeElement===el),id+' typing');
+  const found=async()=>{
+   await settle(page);
+   assert.equal(await dialog.count(),0,id+' held Enter');
+   assert.equal(await matches.count(),1,id);
+   assert.equal(await matches.getAttribute('data-personal-spell'),'srd51:2014:spell:shield');
+   await checkTitle(matches,id);
+  };
+  if(tap){await submit.tap();await found();}
+  else await holdEnter(page,field,found);
+  await page.keyboard.press('Enter');
+  await dialog.waitFor();
+  await page.setViewportSize({width:w,height:h});
+  await settle(page);
+  if(tap)await dialog.locator('.dialog-close').tap();
+  else await page.keyboard.press('Escape');
+  await dialog.waitFor({state:'hidden'});
+  await settle(page);
+  await checkTitle(matches,id+' return');
+  assert.equal(await field.inputValue(),tap?'Щит':'shield');
+  await field.fill('xyz-нет-совпадений');
+  await field.press('Enter');
+  await settle(page);
+  assert.ok(await empty.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   const limit=document.querySelector('.bottomnav').getBoundingClientRect().top||innerHeight;
+   return document.activeElement===el&&r.top>=-1&&r.bottom<=limit+1
+    &&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+  }),id+' empty');
+ }
+ console.log(theme,size,'search, rotate, return and empty OK');
+}
+
 async function verify(browser,theme,size){
  const page=await browser.newPage({viewport:{width:1512,height:982},hasTouch:true});
  page.setDefaultTimeout(5000);
@@ -94,6 +202,7 @@ async function verify(browser,theme,size){
    });
    assert.ok(state.focus&&state.visible&&state.top>=-1&&state.bottom<=state.limit+1,id+' '+JSON.stringify(state));
   };
+  if(mode==='--search')return await verifySearch(page,theme,size,checkTitle);
   if(mode==='--save')return await verifySave(page,theme,size,checkTitle);
   for(const [i,[width,height]] of sizes.entries()){
    const index=[10,5,0,0,0,5,10,0][i];
@@ -146,8 +255,12 @@ try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
  const before=await read();
  for(const size of [0,16,24]){
-  const browser=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars'],args:size?['--blink-settings=minimumFontSize='+size]:[]});
-  try{for(const theme of ['polar','coal','atlas'])await verify(browser,theme,size);}
+  const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
+  const browser=await chromium.launch({...engine,ignoreDefaultArgs:['--hide-scrollbars'],args:size?['--blink-settings=minimumFontSize='+size]:[]});
+  try{
+   if(mode==='--search')await verifyDelayedSearch(browser,size);
+   for(const theme of ['polar','coal','atlas'])await verify(browser,theme,size);
+  }
   finally{await browser.close();}
  }
  const after=await read();
