@@ -1,5 +1,5 @@
 import {holdEnter,holdCatalogSearch} from './hold-enter-252.mjs';
-import {withPickerInsets} from './picker-insets-252.mjs';
+import {withPickerInsets,checkEditorRotation} from './picker-insets-252.mjs';
 import {resizeVisibleArea} from './summon-viewport-252.mjs';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
@@ -119,6 +119,7 @@ b=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.
    assert.match(await l('#inventory-add-note').innerText(),/Золото не списывается/);
   }
   await l('#inventory-quantity').fill('2');await frame();
+  if(width===320&&height===568)await checkEditorRotation(p,l('#inventory-quantity'),l('#inventory-add-save'));
   assert.ok(await l('#inventory-quantity').evaluate(visibleGroup),'quantity group '+width);
   // Exercise both ways back on repeated visits to the same native dialog.
   let returned=false;
