@@ -2827,7 +2827,7 @@ function positionWorkspaceNotice(campaign=false){
  const pageControls=campaign?campaignNoticeControls:workspaceNoticeControls[page]+
   (heroReceipt?', .play-hero-band, #play-actions-title, #play-content > p':slotHeading?', .play-screen:not([data-has-summons]) #play-actions-title':'');
  const chargeFocused=page==='play'&&document.activeElement?.dataset?.playCharges;
- let combatBar,summonBand;
+ let combatBar,summonBand,focusedBookCard;
  const itemDetails=[],spellDetails=new Map(),pickers=new Set(),sheetHeadings=[],menuBounds=[];
  const controls=$$(headingControls+'.concentration-question, .sidebar, #session-menu-trigger, #session-menu[open] .session-menu-panel, #workspace-health, #workspace-wallet, .play-hero-link, '+pageControls).flatMap(control=>{
   if(control.matches?.('details:not([open]) > :not(summary), details:not([open]) > :not(summary) *'))return [];
@@ -2843,6 +2843,7 @@ function positionWorkspaceNotice(campaign=false){
   if(control.matches?.('.sidebar, #session-menu-trigger, .session-menu-panel, .concentration-question'))menuBounds.push(rect);
   if(heroReceipt&&control.matches?.('.play-hero-band'))summonBand=rect;
   if(page==='play'&&control.matches?.('.play-combat-bar'))combatBar={control,rect};
+  if(page==='spells'&&control===document.activeElement&&control.matches?.('[data-personal-spell]'))focusedBookCard=rect;
   if(page==='hero'&&control.matches?.('.hero-biography h2'))sheetHeadings.push(rect);
   if(chargeFocused&&control.matches?.('[data-play-read="item"]'))itemDetails.push(rect);
   if(page==='play'){
@@ -3034,6 +3035,19 @@ function positionWorkspaceNotice(campaign=false){
     // Prefer the focused description and all fully visible commands.
     const focused=document.activeElement.getBoundingClientRect();
     shift=offset(0,[focused,...menuBounds,...controls.filter(rect=>rect.top>=top&&rect.bottom<=bottom)]);
+   }
+   // A tall book card may fill the viewport. Keep its text and central tap target clear.
+   if(shift===undefined&&topUndo&&page==='spells'&&focusedBookCard){
+    const card=document.activeElement,rect=focusedBookCard;
+    const centre=(rect.top+rect.bottom)/2;
+    const occupied=[...controls.filter(r=>r!==rect),{left:rect.left,right:rect.right,top:centre-22,bottom:centre+22}];
+    const range=document.createRange(),text=document.createTreeWalker(card,NodeFilter.SHOW_TEXT);
+    while(text.nextNode()){
+     range.selectNodeContents(text.currentNode);
+     occupied.push(...range.getClientRects());
+    }
+    for(const image of card.querySelectorAll('img,svg'))occupied.push(image.getBoundingClientRect());
+    shift=offset(4,occupied)??offset(0,occupied);
    }
    // A narrow journal or a campaign under a pending check may have no full gap.
    // Keep the focused action, menu and the centre of other commands accessible.
