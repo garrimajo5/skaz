@@ -5,7 +5,7 @@ import {resolve} from 'node:path';
 import {decodeSource} from './art-derivatives.mjs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
-if(!process.argv[2])throw Error('Usage: node scripts/verify-navigation-glyphs-252.mjs PLAYWRIGHT_PACKAGE_JSON [--no-fonts] [--dialogs|--taps] [--large-type]');
+if(!process.argv[2])throw Error('Usage: node scripts/verify-navigation-glyphs-252.mjs PLAYWRIGHT_PACKAGE_JSON [--no-fonts] [--dialogs|--taps|--phone] [--large-type]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const fixture=createQuickAccessFixture({campaignPeople:true});
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
@@ -39,6 +39,7 @@ function ink(bytes){
  return {peak:Math.max(...ratios),area:mask.split('1').length-1,mask};
 }
 
+const phone=process.argv.includes('--phone');
 const blockFonts=process.argv.includes('--no-fonts');
 // The SVG sprite must remain self-contained even when font downloads fail.
 function inspectControls(){
@@ -332,6 +333,28 @@ async function taps(browser,theme){
 }
 
 
+async function rotateFocus(page,button,width,height,label){
+ const route=page.url();
+ await button.focus();
+ await page.keyboard.press('Shift+Tab');
+ await page.keyboard.press('Tab');
+ for(const size of [{width,height},{width:height,height:width},{width,height}]){
+  await page.setViewportSize(size);
+  await settle(page);
+  await settle(page);
+  assert.equal(page.url(),route,label);
+  const state=await button.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   const icon=el.querySelector('[data-ui-icon]').getBoundingClientRect();
+   const clear=[r.top+3,r.bottom-3,icon.top+2,icon.bottom-2].every(y=>
+    el.contains(document.elementFromPoint(icon.left+icon.width/2,y)));
+   const painted=[icon.left+2,icon.right-2].every(x=>el.contains(document.elementFromPoint(x,icon.top+icon.height/2)));
+   return {painted,focus:el===document.activeElement&&el.matches(':focus-visible'),clear,x:r.left,y:r.top,w:r.width,h:r.height};
+  });
+  assert.ok(state.focus&&state.clear&&state.painted&&await button.evaluate(reachable),JSON.stringify({label,size,state}));
+ }
+}
+
 async function sample(browser,theme,forcedColors,width,height){
  const colorScheme=forcedColors==='active'&&(width===1320||width===820)?'dark':'light';
  const page=await browser.newPage({viewport:{width,height},hasTouch:true,forcedColors,colorScheme});
@@ -363,6 +386,9 @@ async function sample(browser,theme,forcedColors,width,height){
     if(forcedColors==='active'){
      assert.deepEqual(await button.evaluate(navigationPalette),
       {text:true,icon:true,background:true,current:true},label+' '+colorScheme+' system colors');
+    }
+    if(phone&&['hero','spells','people'].includes(route)){
+     await rotateFocus(page,button,width,height,label);
     }
     await button.scrollIntoViewIfNeeded();
     await settle(page);
@@ -414,8 +440,9 @@ try{
    for(const theme of themes)await dialogs(browser,theme);
   }else for(const theme of themes)for(const mode of ['none','active']){
    const rows=[];
-   for(const [w,h] of [[1512,982],[1320,900],[1180,820],[820,1180],[390,844]])rows.push(...await sample(browser,theme,mode,w,h));
-   assert.equal(rows.length,96);
+   const sizes=phone?[[320,568],[568,320]]:[[1512,982],[1320,900],[1180,820],[820,1180],[390,844]];
+   for(const [w,h] of sizes)rows.push(...await sample(browser,theme,mode,w,h));
+   assert.equal(rows.length,phone?36:96);
    console.log(theme,mode,rows.length,'min area',Math.min(...rows.map(r=>r.area)),'min peak',Math.min(...rows.map(r=>r.peak)).toFixed(2));
   }
   assert.equal(await revision(),before);
