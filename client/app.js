@@ -3987,19 +3987,26 @@ function touchTargetChanged(target,point){
  const replacement=hit?.closest('button,a,input,select,textarea,summary,label');
  return !target.getClientRects().length||Boolean(replacement&&!target.contains(replacement));
 }
-// After Back the original control may be detached. Its touchend no longer
-// bubbles to the workspace, but a synthetic click can hit the new screen.
-function stopDetachedTouch(event){
- if(!event.target.isConnected&&event.cancelable)event.preventDefault();
+// Back can detach a button or leave it live in an open dialog. Listen on
+// the original node because detached touchend events no longer bubble.
+const touchRoutes=new WeakMap();
+function stopInterruptedTouch(event){
+ const target=event.currentTarget;
+ if(event.cancelable&&(!target.isConnected||touchRoutes.get(target)!==routeVersion))event.preventDefault();
 }
-$('#main')?.addEventListener('touchstart',event=>{
- event.target.addEventListener('touchend',stopDetachedTouch,{once:true,passive:false});
-},{passive:true});
+function rememberTouchRoute(event){
+ const target=event.target;
+ touchRoutes.set(target,routeVersion);
+ target.addEventListener('touchend',stopInterruptedTouch,{once:true,passive:false});
+}
+for(const area of [$('#main'),$('#dialog'),$('#session-menu')]){
+ area?.addEventListener('touchstart',rememberTouchRoute,{passive:true});
+}
 function guardWorkspaceTouch(event){
  if(!event.cancelable||event.touches.length)return;
  // A browser can snap a tap in the gap between controls to the nearest
  // command (including End combat). Require release on the original control.
- const command=event.target.closest('#undo, :is(.play-screen,#dialog) :is(button:not([data-tracker]),select,summary), #dialog :is(input,textarea)');
+ const command=event.target.closest('#undo, #session-menu :is(button,a,summary), :is(.play-screen,#dialog) :is(button:not([data-tracker]),select,summary), #dialog :is(input,textarea)');
  if(command){
   const point=event.changedTouches[0];
   if(!command.contains(document.elementFromPoint(point.clientX,point.clientY)))event.preventDefault();
@@ -4008,7 +4015,7 @@ function guardWorkspaceTouch(event){
  const target=event.target.closest(workspacePressTargets+', button[data-tracker]');
  if(target&&touchTargetChanged(target,event.changedTouches[0]))event.preventDefault();
 }
-for(const area of [$('.sidebar nav'),$('.bottomnav'),$('#main'),$('#quick-state-home'),$('#dialog')]){
+for(const area of [$('.sidebar nav'),$('.bottomnav'),$('#main'),$('#quick-state-home'),$('#dialog'),$('#session-menu')]){
  area?.addEventListener('touchend',guardWorkspaceTouch,{passive:false});
 }
 
