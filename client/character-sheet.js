@@ -287,6 +287,9 @@ function validateCasting(value){
      const next=readRaw();
      if(next.counters.length>=20||next.counters.some(row=>row.id===c.id))return;
      next.counters.splice(index,0,{...c,current:String(c.current),max:String(c.max)});
+     if(!next.dragonbornBreath&&original.dragonbornBreath?.counterId===c.id){
+      next.dragonbornBreath={...original.dragonbornBreath};
+     }
      show(next,{restore:false,persist:true,focusSelector:'#counter-current-'+index});
     };
    }

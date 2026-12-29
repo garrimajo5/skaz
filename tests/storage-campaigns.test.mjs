@@ -2474,6 +2474,41 @@ test('manual multiclass review uses the submitted label and keeps confirmed leve
  assert.deepEqual(writes.map(sheet=>[sheet.className,sheet.level]),[[next,10]]);
 });
 
+function fillMagicCounters(h,rows){
+ sheetFields(h);
+ for(const [i,row] of rows.entries()){
+  for(const field of ['name','current','max'])h.get('#counter-'+field+'-'+i).value=String(row[field]);
+ }
+}
+
+test('restoring a manual slot also restores the saved breath binding on the same ID',async()=>{
+ const counters=[{id:'bound-breath',name:'Ячейки 1 круга',current:0,max:1},
+  {id:'other-slot',name:'Ячейки 2 круга',current:1,max:2}];
+ const dragonbornBreath={source:'phb-2014-dragonborn',counterId:counters[0].id};
+ const data={...payload(0),characterSheet:{...ownSheet(),counters,dragonbornBreath}};
+ const writes=[];
+ const h=harness(memory(),memory(),async(url,options)=>{
+  if(!options.method)return response(data);
+  const {sheet}=JSON.parse(options.body);writes.push(sheet);
+  return response({...data,revision:1,characterSheet:sheet});
+ });
+ await h.api.boot();
+ h.setPage('spells');
+ h.editSheet({section:'magic'});
+ const fill=rows=>fillMagicCounters(h,rows);
+ fill(counters);
+ h.get('#counter-remove-0').onclick();
+ fill([counters[1]]);
+ h.get('#restore-slot-0').onclick();
+ fill(counters);
+ h.get('#counter-current-1').value='0';
+ h.get('#sheet-form').onsubmit({preventDefault(){}});
+ assert.equal(writes.length,0);
+ await h.get('#sheet-confirm').onclick();
+ assert.deepEqual(writes.map(sheet=>sheet.dragonbornBreath),[dragonbornBreath]);
+ assert.deepEqual(writes[0].counters,[counters[0],{...counters[1],current:0}]);
+});
+
 test('magic review keeps zero, identifies edits after removal by ID and focuses the new row index',async()=>{
  const counters=[
   {id:'manual-first',name:'Ячейки 1 круга',current:3,max:4},
@@ -2488,12 +2523,7 @@ test('magic review keeps zero, identifies edits after removal by ID and focuses 
   return response({...data,revision:1,characterSheet:sheet});
  });
  await h.api.boot();
- const fill=rows=>{
-  sheetFields(h);
-  for(const [i,row] of rows.entries()){
-   for(const field of ['name','current','max'])h.get('#counter-'+field+'-'+i).value=String(row[field]);
-  }
- };
+ const fill=rows=>fillMagicCounters(h,rows);
  const review=()=>h.get('#sheet-form').onsubmit({preventDefault(){}});
  h.setPage('spells');
  h.editSheet({section:'magic'});
