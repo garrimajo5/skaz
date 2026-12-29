@@ -505,6 +505,44 @@ async function heldReply(browser,width,height,theme,vertical,cancel){
  }
 }
 
+async function heldIcon(browser,width,height,theme,people=false){
+ const page=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:2});
+ try{
+  page.setDefaultTimeout(5000);
+  await page.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+  const cdp=await page.context().newCDPSession(page);
+  const before=await workspace();
+  await page.goto(origin+'/#inventory');
+  await page.locator('#sync-status[data-state=ready]').waitFor();
+  await page.goto(origin+'/#play');
+  await page.locator('#play-summons').waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  const nav=page.locator(rail);
+  const button=nav.locator(people?'[data-campaign-people-shortcut]':'[data-page=spells]');
+  await button.scrollIntoViewIfNeeded();await settle(page);
+  const point=await button.locator('[data-ui-icon]').evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   return {x:r.x+r.width/2,y:r.y+r.height/2};
+  });
+  const hit=()=>button.evaluate((el,p)=>el.contains(document.elementFromPoint(p.x,p.y)),point);
+  assert.ok(await hit());
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+  await page.goBack();await page.waitForURL('**/#inventory');await settle(page);
+  assert.ok(await hit(),'the same icon must still be under the finger');
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await settle(page);
+  assert.equal(new URL(page.url()).hash,'#inventory');
+  assert.equal(await nav.locator('[data-page=inventory]').getAttribute('aria-current'),'page');
+  await page.goForward();await page.waitForURL('**/#play');await settle(page);
+  await button.tap();
+  if(people)await page.locator('.campaign-sections [data-target=people][aria-current=page]').waitFor();
+  else await page.waitForURL('**/#spells');
+  assert.equal(await button.getAttribute('aria-current'),'page');
+  assert.equal((await workspace()).revision,before.revision);
+  console.log('interrupted icon',width,theme,people?'people':'magic','OK');
+ }finally{await page.close()}
+}
+
 async function heldSuite(browser){
  for(const [w,h,t,v] of [[568,320,'polar',false],[1366,600,'coal',true],[390,844,'atlas',false]]){
   for(const cancel of [false,true])await heldReply(browser,w,h,t,v,cancel);
@@ -527,6 +565,7 @@ try{
   const fixture=createQuickAccessFixture({campaignPeople:true,lastSlot:true});
   try{
    await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+   for(const args of [[390,844,'polar'],[744,1133,'atlas'],[1180,820,'coal'],[1512,982,'polar',true]])await heldIcon(browser,...args);
    await branches(browser);
    for(const [w,h,t] of [[390,844,'polar'],[320,568,'coal'],[820,1180,'atlas'],[1180,820,'polar'],[700,320,'atlas'],[1512,982,'coal']]){
     for(const keyboard of [false,true])await route(browser,w,h,t,keyboard);

@@ -4000,9 +4000,6 @@ function rememberTouchRoute(event){
  touchRoutes.set(target,routeVersion);
  target.addEventListener('touchend',stopInterruptedTouch,{once:true,passive:false});
 }
-for(const area of [$('#main'),$('#dialog'),$('#session-menu')]){
- area?.addEventListener('touchstart',rememberTouchRoute,{passive:true});
-}
 function guardWorkspaceTouch(event){
  if(!event.cancelable||event.touches.length)return;
  // A browser can snap a tap in the gap between controls to the nearest
@@ -4017,6 +4014,7 @@ function guardWorkspaceTouch(event){
  if(target&&touchTargetChanged(target,event.changedTouches[0]))event.preventDefault();
 }
 for(const area of [$('.sidebar nav'),$('.bottomnav'),$('#main'),$('#quick-state-home'),$('#dialog'),$('#session-menu')]){
+ area?.addEventListener('touchstart',rememberTouchRoute,{passive:true});
  area?.addEventListener('touchend',guardWorkspaceTouch,{passive:false});
 }
 
