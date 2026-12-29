@@ -396,7 +396,6 @@ const SkazStorage = (() => {
   // A command may fit in localStorage while its later refusal does not.
   // Keep only the decision in this tab, never a second copy of the input.
   let decisionInTab=false;
-  function isCatalogDraft(){return ['spell-set','inventory-add'].includes(pending?.operation);}
   function catalogDecisionKey(){return pendingKey+':decision';}
   function matchesRejectedCommand(key,raw){
     if(key!==pendingKey||!isCatalogDraft()||!pending.mutationId)return false;
@@ -543,6 +542,7 @@ const SkazStorage = (() => {
     if(status==='pending'&&pending.sheetRefusal)return pending.sheetRefusal===409?'conflict':'rejected';
     return ['saving','pending','conflict','denied'].includes(status)?status:null;
   }
+  function isCatalogDraft(){return ['spell-set','inventory-add'].includes(pending?.operation);}
   function catalogRefusal(code=pending?.catalogRefusal){
     return isCatalogDraft()&&[400,422].includes(code)?code:null;
   }
