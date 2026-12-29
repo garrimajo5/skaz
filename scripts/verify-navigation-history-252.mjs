@@ -4,7 +4,7 @@ import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const [pkg,mode]=process.argv.slice(2);
-if(!pkg||mode&&!['--large-type','--held-reply'].includes(mode))throw Error('Usage: node scripts/verify-navigation-history-252.mjs PLAYWRIGHT_PACKAGE [--large-type|--held-reply]');
+if(!pkg||mode&&!['--large-type','--held-reply','--book','--book-large'].includes(mode))throw Error('Usage: node scripts/verify-navigation-history-252.mjs PLAYWRIGHT_PACKAGE [--large-type|--held-reply|--book|--book-large]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const workspace=async()=>await (await fetch(origin+'/api/workspace')).json();
@@ -37,6 +37,65 @@ async function check(p,route,section=null){
  if(['people','campaign','spells'].includes(key))assert.equal(actual.icon,key==='spells'?'magic':key);
  assert.ok(actual.focused&&actual.visible&&actual.drawn,JSON.stringify({actual,section,size:p.viewportSize()}));
  assert.equal(new URL(p.url()).hash,'#'+route);
+}
+
+async function bookBack(browser){
+ const fixture=createQuickAccessFixture({campaignPeople:true});
+ try{
+  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+  const before=await workspace();
+  for(const [width,height,theme] of [[320,568,'polar'],[568,320,'atlas'],[390,844,'coal'],[744,1133,'atlas'],[1133,744,'polar']]){
+   const p=await browser.newPage({viewport:{width,height},hasTouch:true});
+   try{
+    p.setDefaultTimeout(5000);
+    await p.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+    await p.goto(origin+'/#spells');
+    await p.locator('#sync-status[data-state=ready]').waitFor();
+    const link=p.locator('.book-cast-link'),input=p.locator('#personal-spell-search input');
+    const cards=p.locator('#personal-spell-results [data-personal-spell]');
+    await cards.nth(5).waitFor();
+    await p.locator('.book-filters summary').press('Enter');
+    await input.fill('shield');
+    await input.press('Enter');
+    await cards.first().filter({hasText:'Щит'}).waitFor();
+    const results=()=>cards.evaluateAll(items=>items.map(item=>item.dataset.personalSpell));
+    const expected=await results();
+    for(const [keyboard,rotate] of [[true,false],[true,true],[false,true]]){
+     await p.setViewportSize({width,height});await settle(p);
+     await link.focus();await settle(p);
+     const y=await p.evaluate(()=>scrollY);
+     if(keyboard)await link.press('Enter');else await link.tap();
+     await p.locator('body[data-page=play]').waitFor();
+     const spend=!keyboard&&width===320;
+     if(spend){
+      assert.equal((await workspace()).revision,before.revision);
+      const slot=p.locator('#quick-resource-list button[data-resource=slot1][data-delta="-1"]').last();
+      const [reply]=await Promise.all([p.waitForResponse(origin+'/api/resources/change'),slot.press('Enter')]);
+      assert.ok(reply.ok());
+      await p.locator('#sync-status[data-state=ready]').waitFor();
+     }
+     if(rotate)await p.setViewportSize({width:height,height:width});
+     await settle(p);
+     await p.goBack();await check(p,'spells');
+     await cards.first().waitFor();
+     assert.equal(await input.inputValue(),'shield');
+     assert.deepEqual(await results(),expected);
+     if(!rotate)assert.equal(await p.evaluate(()=>scrollY),y);
+     if(spend){
+      await p.locator('#magic-slot-balances button[data-resource=slot1][data-delta="-1"]').nth(1).waitFor();
+      assert.equal(await p.locator('#magic-slot-balances button[data-resource=slot1][data-delta="-1"]').count(),2);
+     }
+     const visible=await link.evaluate(el=>{
+      const r=el.getBoundingClientRect();
+      return [2,r.height/2,r.height-2].every(dy=>el.contains(document.elementFromPoint(r.left+r.width/2,r.top+dy)));
+     });
+     assert.ok(visible,JSON.stringify({width,height,keyboard,rotate,rect:await link.boundingBox()}));
+    }
+    console.log('book history',width,height,theme,'OK');
+   }finally{await p.close()}
+  }
+  assert.equal((await workspace()).revision,before.revision+1);
+ }finally{if(fixture.server.listening)await fixture.stop()}
 }
 
 async function fallback(browser){
@@ -585,11 +644,13 @@ async function pendingSuite(browser){
 }
 
 
-const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
+const browser=await chromium.launch({channel:'msedge',args:mode&&mode!=='--book'?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
 try{
- if(mode==='--held-reply')await heldSuite(browser);
+ const book=mode==='--book'||mode==='--book-large';
+ if(book)await bookBack(browser);
+ else if(mode==='--held-reply')await heldSuite(browser);
  else await pendingSuite(browser);
- if(mode!=='--held-reply'&&process.env.SKAZ_QA_PENDING_NAV!=='1'){
+ if(!book&&mode!=='--held-reply'&&process.env.SKAZ_QA_PENDING_NAV!=='1'){
   await fallback(browser);
   const fixture=createQuickAccessFixture({campaignPeople:true,lastSlot:true});
   try{
