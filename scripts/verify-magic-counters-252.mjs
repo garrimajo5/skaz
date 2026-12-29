@@ -4,8 +4,11 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
-const [pkg,mode]=process.argv.slice(2);
-if(!pkg||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-magic-counters-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type]');
+const [pkg,...args]=process.argv.slice(2);
+const returns=args[0]==='--sheet-return';
+if(returns)args.shift();
+const [mode,...extra]=args;
+if(!pkg||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-magic-counters-252.mjs PLAYWRIGHT_PACKAGE_JSON [--sheet-return] [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const workspace=async()=>await (await fetch(origin+'/api/workspace')).json();
@@ -14,7 +17,88 @@ function visible(e){
  const r=e.getBoundingClientRect();
  return [2,r.height/2,r.height-2].every(dy=>e.contains(document.elementFromPoint(r.left+r.width/2,r.top+dy)));
 }
-async function check(browser,width,height,theme,keyboard){
+// Passive notices ignore pointer events. Hit testing alone misses covered text.
+async function checkReceipt(p,control,label){
+ await frame(p);
+ const state=await control.evaluate(n=>{
+  const notice=document.querySelector('#toast.show');
+  if(!notice)return null;
+  const r=n.getBoundingClientRect(),b=notice.getBoundingClientRect();
+  const caption=notice.firstElementChild,crest=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+  return {text:notice.textContent,focus:document.activeElement===n,
+   overlap:b.left<r.right&&b.right>r.left&&b.top<r.bottom&&b.bottom>r.top,
+   readable:caption.scrollWidth<=caption.clientWidth+1&&caption.scrollHeight<=caption.clientHeight+1,
+   mark:notice.classList.contains('book-saved-check'),
+   onCrest:b.left>=crest.left-1&&b.right<=crest.right+1&&b.top>=crest.top-1&&b.bottom<=crest.bottom+1};
+ });
+ const why=JSON.stringify([p.viewportSize(),state]);
+ assert.ok(state?.focus&&!state.overlap,why);
+ assert.match(state.text,label);
+ assert.ok(state.mark?state.onCrest:state.readable,why);
+ assert.ok(await control.evaluate(visible),why);
+}
+
+async function checkSheetReturn(p,activate,fields,ready,review,short){
+ const el=s=>p.locator(s);
+ const go=async route=>{
+  await activate(el('.sidebar nav:visible [data-page='+route+'], .bottomnav:visible [data-page='+route+']'));
+  await el('body[data-page='+route+']').waitFor();
+  await frame(p);
+ };
+ const {width,height}=p.viewportSize();
+ const story=el('#hero-bio-input-backstory');
+ const snapshot=()=>story.evaluate(n=>[n.value,n.selectionStart,n.selectionEnd,n.selectionDirection]);
+ await p.goto(origin+'/#hero');
+ await ready.waitFor();
+ const initial=await workspace();
+ await activate(el('#hero-jump-backstory'));
+ await activate(el('#hero-bio-edit-backstory'));
+ await story.fill('По следам разведчика\n'.repeat(22));
+ await story.press('Control+Home');
+ for(let i=0;i<8;i++)await story.press('ArrowDown');
+ await story.press('Shift+End');
+ const before=await snapshot();
+ assert.ok(before[2]>before[1]);
+ await activate(el('#hero-jump-allies'));
+ await activate(el('#hero-bio-edit-allies'));
+ await el('#hero-bio-input-allies').fill('Смотрители маяка');
+ await activate(el('#hero-bio-save-allies'));
+ await el('#hero-bio-edit-allies').waitFor();
+ await go('spells');
+ const rotated=short?{width:320,height:212}:{width:height,height:width};
+ await p.setViewportSize(rotated);await frame(p);
+ const last=fields.nth(8).locator('button').first();
+ await last.focus();await frame(p);
+ await checkReceipt(p,last,/Союзники и организации · сохранено/);
+ await activate(el('#edit-sheet-magic'));
+ await el('#counter-max-8').fill('2');
+ await p.setViewportSize({width,height});await frame(p);
+ await review();
+ await activate(el('#sheet-confirm'));
+ await el('#dialog').waitFor({state:'hidden'});
+ await ready.waitFor();await frame(p);
+ await checkReceipt(p,el('#edit-sheet-magic'),/Ручной лист сохранён/);
+ await go('hero');
+ await p.setViewportSize(rotated);await frame(p);
+ await activate(el('#hero-jump-backstory'));
+ for(let i=0;i<3;i++)await p.keyboard.press('Tab');
+ await frame(p);
+ await checkReceipt(p,story,/Ручной лист сохранён/);
+ assert.deepEqual(await snapshot(),before);
+ // Moving one character inside the selected line must not reveal a hidden row.
+ const scroll=await story.evaluate(n=>n.scrollTop);
+ await story.press('Shift+ArrowLeft');await frame(p);
+ assert.ok(Math.abs(await story.evaluate(n=>n.scrollTop)-scroll)<=1,'selection clipped after Tab');
+ const expected=structuredClone(initial.characterSheet.counters);
+ expected[8].max=2;
+ const saved=await workspace();
+ assert.equal(saved.revision,initial.revision+2);
+ assert.deepEqual(saved.characterSheet.counters,expected);
+ assert.equal(saved.characterBiography.allies,'Смотрители маяка');
+ assert.equal(saved.characterBiography.backstory,initial.characterBiography.backstory);
+ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth===document.documentElement.clientWidth));
+}
+async function check(browser,width,height,theme,keyboard,short=false){
  const wizardCounters=[4,3,3,3,3,2,2,1,1].map((max,i)=>({
   name:'Ячейки '+(i+1)+' круга',id:'manual-level-'+(i+1),current:i===6?0:max,max
  }));
@@ -34,6 +118,11 @@ async function check(browser,width,height,theme,keyboard){
    await el('#sheet-confirm').waitFor();
    await frame(p);
   };
+  if(returns){
+   await checkSheetReturn(p,activate,fields,ready,review,short);
+   console.log('sheet return',width,height,theme,keyboard?'keyboard':'touch',short?'short':'rotation','OK');
+   return;
+  }
   await p.goto(origin+'/#spells');
   await ready.waitFor();
   const initial=await workspace();
@@ -162,9 +251,12 @@ async function check(browser,width,height,theme,keyboard){
   if(game.server.listening)await game.stop();
  }
 }
-const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
+const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:resolve(process.env.SKAZ_QA_ENGINE)}:{channel:'msedge'}),args:mode?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
 try{
  for(const size of [[744,1133,'atlas'],[1133,744,'coal'],[320,568,'polar'],[568,320,'atlas'],[390,844,'coal'],[820,1180,'polar'],[1180,820,'atlas']]){
-  for(const keyboard of [false,true])await check(browser,...size,keyboard);
+  for(const keyboard of [false,true]){
+   await check(browser,...size,keyboard);
+   if(returns&&size[0]===320)await check(browser,...size,keyboard,true);
+  }
  }
 }finally{await browser.close()}
