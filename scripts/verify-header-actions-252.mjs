@@ -31,7 +31,36 @@ async function rotateEntry(page,field,trigger,width,height,value){
  }),field+' return '+width+'x'+height);
 }
 
+async function checkModeEdge(page){
+ const hp=page.locator('#workspace-health');
+ for(const height of [321,390,479,480]){
+  await page.setViewportSize({width:320,height:568});
+  await hp.tap();
+  await page.locator('#hp-value').fill('13');
+  await page.setViewportSize({width:568,height});
+  await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(done)))));
+  const mode=page.locator('#hp-temporary');
+  const edge=await mode.evaluate(el=>{
+   const r=el.getBoundingClientRect(),c=document.querySelector('#dialog > .dialog-close').getBoundingClientRect();
+   const x=r.right-9,y=Math.max(r.top+10,Math.min(r.bottom-10,c.top+c.height/2));
+   return {x,y,hit:el.contains(document.elementFromPoint(x,y)),overlap:r.right>c.left&&r.top<c.bottom&&r.bottom>c.top};
+  });
+  const regressionHeight=process.argv.includes('--large-type')?390:321;
+  if(height===regressionHeight)assert.ok(edge.hit,JSON.stringify({height,edge}));
+  if(height<480)assert.ok(!edge.overlap,JSON.stringify({height,edge}));
+  // A sticky heading can cover a scrolled tab. Expose it before the tap.
+  if(!edge.hit)await mode.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+  const r=await mode.boundingBox();
+  await page.touchscreen.tap(r.x+r.width-9,edge.hit?edge.y:r.y+r.height/2);
+  assert.equal(await mode.getAttribute('aria-pressed'),'true','temporary HP at '+height);
+  assert.equal(await page.locator('#hp-value').inputValue(),'13');
+  await page.keyboard.press('Escape');
+  await page.locator('dialog[open]').waitFor({state:'hidden'});
+ }
+}
+
 async function checkRotation(page,coinWalletWrites){
+ await checkModeEdge(page);
  const hp=page.locator('#workspace-health'),wallet=page.locator('#workspace-wallet');
  for(const [width,height] of [[568,320],[568,212],[390,270],[700,240]]){
   const portrait=()=>page.setViewportSize({width:320,height:568});

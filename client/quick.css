@@ -451,7 +451,10 @@ nav i[hidden]{display:none}
 .hp-entry .hp-caption { display: contents; }
 .hp-entry #hp-title{font-size:24px;margin:8px 30px 8px 0}.hp-entry .overline{margin-bottom:8px;padding-inline-end:calc(var(--touch) + 8px);overflow-wrap:anywhere}
 .hp-entry .dialog-actions{position:sticky;bottom:-16px;background:var(--panel);padding-block:8px 16px;margin-bottom:-16px}
+/* Only the sticky summary keeps the mode buttons clear of the fixed close button. */
+.hp-entry .hp-tabs { padding-inline-end: calc(var(--touch) + 8px); }
 @media(min-height:480px){
+ #dialog[aria-labelledby="hp-title"]:not([data-dialog-viewport]) .hp-tabs { padding-inline-end: 0; }
  #dialog[aria-labelledby="hp-title"]:not([data-dialog-viewport]) > #dialog-content{padding:16px}
  #dialog[aria-labelledby="hp-title"]:not([data-dialog-viewport]) .hp-entry .overline{
   position:sticky;top:-16px;z-index:1;min-height:72px;margin-block:-16px 0;
@@ -545,7 +548,7 @@ nav i[hidden]{display:none}
   height: var(--touch);
   padding: 0;
  }
- .hp-entry .hp-tabs { margin: 0; padding-inline-end: calc(var(--touch) + 8px); }
+ .hp-entry .hp-tabs { margin: 0; }
  .hp-entry #hp-label { align-self: center; margin: 0; }
  .hp-entry #hp-value {
   align-self: center;
