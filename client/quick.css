@@ -549,7 +549,7 @@ nav i[hidden]{display:none}
   padding: 0;
  }
  .hp-entry .hp-tabs { margin: 0; }
- .hp-entry #hp-label { align-self: center; margin: 0; }
+ .hp-entry #hp-label { align-self: center; margin: 0; line-height: 1.25; }
  .hp-entry #hp-value {
   align-self: center;
   margin: 0;
@@ -857,6 +857,7 @@ nav i[hidden]{display:none}
  flex: 1 1 max-content;
  min-inline-size: 0;
 }
+#dialog[data-dialog-viewport="form"] .hp-entry #hp-label { line-height: 1.25; }
 #dialog[data-dialog-viewport="form"] .hp-entry .dialog-actions { position: static; }
 #dialog[data-dialog-viewport="form"] > .dialog-close {
  inset-block-start: 4px;

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
@@ -31,6 +32,29 @@ async function rotateEntry(page,field,trigger,width,height,value){
  }),field+' return '+width+'x'+height);
 }
 
+async function checkDamageKeyboard(page){
+ await page.setViewportSize({width:320,height:568});
+ await page.locator('#workspace-health').tap();
+ const input=page.locator('#hp-value');
+ await input.fill('13');
+ for(const offset of [0,176.5,353,null]){
+  await resizeVisibleArea(page,offset===null?null:215,offset,offset?'scroll':'resize');
+  await frame(page);
+  assert.ok(await input.evaluate(el=>{
+   const v=visualViewport,content=el.closest('#dialog-content').getBoundingClientRect();
+   const top=Math.max(content.top,v.offsetTop),bottom=Math.min(content.bottom,v.offsetTop+v.height);
+   const visible=node=>{
+    const r=node.getBoundingClientRect();
+    return r.top>=top-1&&r.bottom<=bottom+1&&[r.top+2,r.bottom-2].every(y=>
+     node.contains(document.elementFromPoint(r.left+r.width/2,y)));
+   };
+   return el===document.activeElement&&el.value==='13'&&visible(el)&&visible(el.labels[0]);
+  }),'damage field and caption at '+offset);
+ }
+ await page.keyboard.press('Escape');
+ await page.locator('dialog[open]').waitFor({state:'hidden'});
+}
+
 async function checkModeEdge(page){
  const hp=page.locator('#workspace-health');
  for(const height of [321,390,479,480]){
@@ -60,6 +84,7 @@ async function checkModeEdge(page){
 }
 
 async function checkRotation(page,coinWalletWrites){
+ await checkDamageKeyboard(page);
  await checkModeEdge(page);
  const hp=page.locator('#workspace-health'),wallet=page.locator('#workspace-wallet');
  for(const [width,height] of [[568,320],[568,212],[390,270],[700,240]]){
