@@ -74,13 +74,20 @@ async function checkSheetInsets(theme,sizes){
   const buttons=page.locator('.hero-toolbar [data-hero-section]');
   await buttons.first().waitFor();
   assert.equal(await buttons.count(),9);
+  const applyInset=async insets=>{
+   await session.send('Emulation.setSafeAreaInsetsOverride',{insets});
+   // The observer schedules restoration in the following animation frame.
+   await frame(page);await frame(page);
+  };
   for(const [width,height] of sizes){
    await page.setViewportSize({width,height});
    await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));await frame(page);
    for(const insets of [{top:32,bottom:28},{left:44},{right:44}]){
-    await session.send('Emulation.setSafeAreaInsetsOverride',{insets});await frame(page);
-    for(const button of await buttons.all()){
+    await applyInset(insets);
+    for(const late of [false,true])for(const button of await buttons.all()){
+     if(late)await applyInset({});
      await button.press('Enter');await frame(page);
+     if(late)await applyInset(insets);
      const state=await button.evaluate(b=>{
       const target=document.getElementById(b.getAttribute('aria-controls'));
       const heading=document.activeElement;
@@ -93,12 +100,12 @@ async function checkSheetInsets(theme,sizes){
        controls:[bounds(b),bounds(document.getElementById('advance-class')),bounds(heading)]};
      });
      assert.ok(state.focused&&state.controls.every(c=>c.hit&&
-      Object.entries(insets).every(([edge,n])=>c[edge]>=n-1)),JSON.stringify({theme,width,height,insets,state}));
+      Object.entries(insets).every(([edge,n])=>c[edge]>=n-1)),JSON.stringify({theme,width,height,insets,late,state}));
     }
    }
   }
   assert.equal(store.read().revision,start);
-  console.log(theme,sizes.length*3*9,'sheet insets OK');
+  console.log(theme,sizes.length*3*9*2,'sheet insets OK');
  }finally{await page.close()}
 }
 async function check(theme,wrapped,manual){

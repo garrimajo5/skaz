@@ -2318,7 +2318,10 @@ function heroFocusViewport(){
  const viewport=window.visualViewport;
  const bounds=workspaceVerticalBounds(viewport);
  const inToolbar=toolbar.contains(field);
+ const style=getComputedStyle(toolbar);
  return {field,toolbar:inToolbar?toolbar:null,width:viewport?.width??window.innerWidth,height:viewport?.height??window.innerHeight,
+  // A cutout can move the sticky edge without changing the viewport.
+  sheetInsets:[style.top,style.paddingLeft,style.paddingRight].join('/'),
   editorWidth:field.matches('textarea')?field.clientWidth:null,
   keyboardTop:field.matches('textarea')&&sheetKeyboardHeight()!=null?viewport.offsetTop:0,
   top:(inToolbar?bounds.top:Math.max(bounds.top,toolbar.getBoundingClientRect().bottom))+4,bottom:bounds.bottom-4};
@@ -2332,7 +2335,7 @@ function visibleHeroJump(field){
  return item.left>=rail.left-1&&item.right<=rail.right+1?button:null;
 }
 function sameHeroViewport(a,b){
- return a.width===b.width&&a.height===b.height&&a.keyboardTop===b.keyboardTop&&a.editorWidth===b.editorWidth;
+ return a.width===b.width&&a.height===b.height&&a.keyboardTop===b.keyboardTop&&a.editorWidth===b.editorWidth&&a.sheetInsets===b.sheetInsets;
 }
 function rememberHeroFocusView(){
  const view=heroFocusViewport();
@@ -2393,6 +2396,7 @@ function restoreHeroFocusAfterResize(){
     // Wrapping changes the last line's offset. Keep it visible only while editing there.
     revealTextareaLine(field,before);
    }else if(view.toolbar){
+    revealHeroSectionButton(view.field);
     // Keep both rows together when they fit above the bottom navigation.
     const fits=view.toolbar.getBoundingClientRect().height<=view.bottom-view.top;
     revealAboveWorkspaceDock(fits?view.toolbar:view.field);
@@ -4530,6 +4534,7 @@ if(typeof ResizeObserver!=='undefined'){
  };
  const observer = new ResizeObserver(()=>{
   measure();
+  if(page==='hero'&&heroFocusView)restoreHeroFocusAfterResize();
   keepResourceVisible();
  });
  for(const element of [bar, nav, campaignEntry, sidebarNav]) if(element) observer.observe(element,{box:'border-box'});
@@ -4538,9 +4543,7 @@ if(typeof ResizeObserver!=='undefined'){
  // A late side inset can rewrap the sheet without a viewport resize.
  let biography=null;
  const contentObserver = new ResizeObserver(entries=>{
-  if(biography&&entries.some(entry=>entry.target===biography)&&heroFocusView?.field.matches('textarea')){
-   restoreHeroFocusAfterResize();
-  }
+  if(biography&&heroFocusView)restoreHeroFocusAfterResize();
   if(entries.some(entry=>entry.target===nav))measureDock();
   if(page!=='campaign')scheduleWorkspaceNotice();
   else if(entries.some(entry=>entry.target===nav||entry.target===heading))SkazCampaign.scheduleNotice();

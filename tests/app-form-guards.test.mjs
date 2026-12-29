@@ -666,14 +666,17 @@ test('hero toolbar resize keeps both rows together, prioritizes focus and respec
   const toolbar={contains:el=>el===button,getBoundingClientRect:()=>barBox};
   document.querySelector=s=>s==='#main .hero-toolbar'?toolbar:null;
   document.activeElement=button;
-  let barBox,buttonBox;
-  function resize(start,barHeight,buttonTop,blur=false){
+  let barBox,buttonBox,inset=0;
+  globalThis.getComputedStyle=()=>({top:inset+'px'});
+  function resize(start,barHeight,buttonTop,blur=false,late=false){
    heroFocusView=null;
-   window.innerHeight=600;
+   document.activeElement=button;
+   window.innerHeight=late?300:600;
    buttonBox=bounds(start,44);
    barBox=bounds(start,barHeight);
    rememberHeroFocusView();
    window.innerHeight=300;
+   if(late)inset=32;
    buttonBox=bounds(buttonTop,44);
    barBox=bounds(275,barHeight);
    restoreHeroFocusAfterResize();
@@ -684,9 +687,10 @@ test('hero toolbar resize keeps both rows together, prioritizes focus and respec
   resize(100,400,350);
   resize(650,100,280);
   resize(100,100,280,true);
+  resize(100,100,280,false,true);
   JSON.stringify(moves)
  `);
- assert.deepEqual(JSON.parse(result),[79,98]);
+ assert.deepEqual(JSON.parse(result),[79,98,79]);
 });
 
 test('visual keyboard panning only follows a visible focused biography editor',()=>{
