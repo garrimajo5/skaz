@@ -461,7 +461,7 @@ function spellbookActions(state=spellAddState()){
 }
 function magicResourceContent(){
  const tiles=SkazCharacterSheet.spellTiles(SkazStorage.stats(),SkazStorage.sheet?.());
- return `${tiles?`<div class="spell-stats">${tiles}</div>`:''}${resourceControls(true)}`;
+ return `${tiles?`<div class="spell-stats">${tiles}</div>`:''}<small class="tracker-hint">Нажми на заполненную ячейку, чтобы потратить её. На пустую — чтобы вернуть.</small>${resourceControls(true)}`;
 }
 function magicResources(){
  const content=magicResourceContent();

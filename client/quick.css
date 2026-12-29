@@ -415,7 +415,7 @@ button.play-abilities{text-align:left;justify-content:flex-start;padding:4px 8px
 .quick-concentration-row{grid-area:concentration;display:flex;align-items:center;gap:4px;min-width:0}.quick-concentration{max-width:none;flex:1;min-width:0}.quick-state .quick-concentration-row button{min-height:44px;padding:4px 8px}
 .quick-extras{grid-area:extras;margin:0;gap:4px}.quick-state .quick-extras button{min-height:44px;padding:4px 8px}
 .quick-state .quick-resources{grid-area:resources;order:0;max-width:none;width:100%;overflow-x:auto;overflow-y:hidden;padding:0;margin:0;flex:none}
-.quick-state .resource-controls{margin:0;gap:8px}.quick-state .resource-group{padding:2px 4px}.quick-state .tracker-hint{display:none}.quick-state .resource-dots button{min-width:44px;min-height:44px;height:44px;padding:4px}.quick-state .resource-dots{gap:2px}.quick-state .resource-group strong{display:block;line-height:18px}
+.quick-state .resource-controls{margin:0;gap:8px}.quick-state .resource-group{padding:2px 4px}.quick-state .resource-dots button{min-width:44px;min-height:44px;height:44px;padding:4px}.quick-state .resource-dots{gap:2px}.quick-state .resource-group strong{display:block;line-height:18px}
 .hero-grid{grid-template-columns:1fr}
 @media(min-width:1000px) and (min-height:600px) and (orientation:landscape){
  header{position:sticky;top:0}.shell{display:grid;max-width:none}
