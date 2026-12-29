@@ -621,6 +621,7 @@ nav i[hidden]{display:none}
    heights. A browser minimum font size can make 2.9em shorter than two lines. */
 #dialog:not([data-dialog-viewport="form"]) #spellbook-save-feedback:empty::before {
  display: block;
+ max-height: max(2.9em, 70px); /* two 1.45 lines at the tested 24px minimum */
  max-height: 2lh;
  overflow: hidden;
 }

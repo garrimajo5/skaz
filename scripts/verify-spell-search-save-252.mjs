@@ -95,7 +95,8 @@ async function check(browser,[width,height,visibleHeight,theme],outcome){
    await el('#spellbook-save[data-catalog-save=retry]').waitFor();await frame(page);
    const next=await inspect('retry');
    for(const key of ['x','y','width','height'])assert.ok(Math.abs(position[key]-next[key])<=1,label+' moved '+key);
-   if(overlay||await el('#spellbook-save-reason').isVisible())assert.ok(await el('#spellbook-save-reason').evaluate(e=>{
+   const viewport=page.viewportSize();
+   if(overlay||viewport.width<=360||viewport.height<=360)assert.ok(await el('#spellbook-save-reason').evaluate(e=>{
     const button=e.closest('button'),b=button.getBoundingClientRect(),r=e.getBoundingClientRect();
     return getComputedStyle(e).visibility==='visible'&&r.height>0&&r.top>=b.top&&r.bottom<=b.bottom&&
      r.left>=b.left&&r.right<=b.right&&button.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
