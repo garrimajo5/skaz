@@ -2568,6 +2568,15 @@ function revealWorkspaceResource(target){
   target.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
   return;
  }
+ // On compact layouts the fixed crest starts below the system cutout.
+ // Its top inset can arrive after the viewport has already rotated.
+ if(target.id==='quick-resource-list'){
+  const safeTop=Math.max(top,fixedCrestBounds()?.top??top);
+  if(rect.top<safeTop&&rect.height<=bottom-safeTop){
+   window.scrollBy({top:Math.floor(rect.top-safeTop),behavior:'instant'});
+   return;
+  }
+ }
  const strip=target.closest('.quick-resources')?.getBoundingClientRect();
  if(rect.top<top||rect.bottom>bottom||strip&&(rect.left<strip.left||rect.right>strip.right)){
   target.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});

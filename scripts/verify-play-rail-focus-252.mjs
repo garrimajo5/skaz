@@ -38,6 +38,21 @@ async function verifyFocusedListRotation(page){
  await check(true);
  assert.ok(await list.evaluate(el=>el.scrollWidth<=el.clientWidth||el.scrollLeft>0));
  await page.screenshot({path:join(dir,'focused-list-740.png')});
+ // A browser can report the top cutout after finishing the rotation.
+ const session=await page.context().newCDPSession(page);
+ const inset=top=>session.send('Emulation.setSafeAreaInsetsOverride',{insets:{left:0,right:0,top,bottom:0}});
+ try{
+  await list.evaluate(el=>window.scrollBy({top:el.getBoundingClientRect().top-10,behavior:'instant'}));
+  await frame(page);
+  assert.ok(await list.evaluate(el=>Math.abs(el.getBoundingClientRect().top-10)<=1));
+  await inset(32);
+  await frame(page);await frame(page);
+  await check(true);
+  assert.ok(await list.evaluate(el=>el.getBoundingClientRect().top>=32));
+ }finally{
+  await inset(0);
+  await session.detach();
+ }
  await resize(320,568);
  await check(true);
  // Scrolling to read the actions must not pull the player back to the list.
