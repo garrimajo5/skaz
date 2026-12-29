@@ -2,6 +2,7 @@ import {holdEnter,holdCatalogSearch} from './hold-enter-252.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
+import {resizeVisibleArea} from './summon-viewport-252.mjs';
 import {createFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
 
@@ -20,6 +21,35 @@ const hit=el=>{
  const r=el.getBoundingClientRect();
  return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
 };
+async function checkPickerInsets(page,search){
+ const session=await page.context().newCDPSession(page);
+ const inset=async insets=>{
+  await session.send('Emulation.setSafeAreaInsetsOverride',{insets});
+  await frame(page);
+ };
+ try{
+  await search.press('Shift+ArrowLeft');
+  await page.setViewportSize({width:568,height:320});
+  for(const [height,offset,cut] of [[190,0,{left:44}],[190,0,{right:44,top:32}],[190,48,{left:44,top:32}],[null,null,{right:44,bottom:28,top:32}]]){
+   await resizeVisibleArea(page,height,offset);
+   await inset(cut);
+   const state=await search.evaluate((e,cut)=>{
+    const dialog=e.closest('dialog'),r=dialog.getBoundingClientRect(),v=visualViewport;
+    return [document.activeElement===e,e.value,e.selectionStart,e.selectionEnd,e.selectionDirection,
+     r.left>=(cut.left||0)-1,r.right<=innerWidth-(cut.right||0)+1,
+     r.top>=Math.max(v.offsetTop,cut.top||0)-1,
+     r.bottom<=Math.min(v.offsetTop+v.height,innerHeight-(cut.bottom||0))+1,
+     dialog.scrollWidth<=dialog.clientWidth];
+   },cut);
+   assert.deepEqual(state,[true,'Тишина',5,6,'backward',true,true,true,true,true],JSON.stringify(cut));
+   assert.ok(await search.evaluate(hit));
+  }
+ }finally{
+  await resizeVisibleArea(page,null,null);
+  await inset({});
+  await session.detach();
+ }
+}
 const ready=page=>page.locator('#sync-status[data-state=ready]').waitFor();
 try{
  await new Promise((ok,fail)=>{server.once('error',fail);server.listen(4337,'127.0.0.1',ok)});
@@ -67,6 +97,7 @@ try{
   await page.setViewportSize({width:820,height:1180});await frame(page);
   await add.tap();await search.fill('Тишина');
   if(narrow&&cancel){
+   await checkPickerInsets(page,search);
    for(const testWidth of [479,480,481,559,560,561]){
     await page.setViewportSize({width:testWidth,height:212});await frame(page);
     const field=await page.getByRole('searchbox',{name:'Название RU / EN'}).boundingBox();

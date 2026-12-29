@@ -611,10 +611,11 @@ nav i[hidden]{display:none}
 #dialog[data-catalog-picker] {
  --catalog-picker-viewport-height: 100vh;
  --catalog-picker-offset: clamp(8px, 8vh, 80px);
- --catalog-picker-height: calc(var(--catalog-picker-viewport-height) - var(--catalog-picker-offset));
- width: min(800px, calc(100% - 24px));
- max-height: calc(var(--catalog-picker-height) - 8px);
- margin: var(--catalog-picker-offset) auto 0;
+ --catalog-picker-top: max(var(--catalog-picker-offset), env(safe-area-inset-top, 0px));
+ --catalog-picker-height: calc(var(--catalog-picker-viewport-height) - var(--catalog-picker-top) - max(8px, env(safe-area-inset-bottom, 0px)));
+ --entry-width: 800px;
+ max-height: var(--catalog-picker-height);
+ margin: var(--catalog-picker-top) auto 0;
 }
 @supports (height: 100dvh) {
  #dialog[data-catalog-picker] {
@@ -625,7 +626,7 @@ nav i[hidden]{display:none}
 #dialog[data-catalog-picker] > #dialog-content {
  display: flex;
  flex-direction: column;
- max-height: calc(var(--catalog-picker-height) - 10px);
+ max-height: calc(var(--catalog-picker-height) - 2px);
  scrollbar-gutter: auto;
 }
 .catalog-picker {
@@ -647,7 +648,8 @@ nav i[hidden]{display:none}
 @media (max-height: 500px) and (orientation: landscape), (max-width: 480px) and (orientation: portrait) {
  #dialog[data-catalog-picker] {
   --catalog-picker-offset: 8px;
-  width: min(560px, calc(100% - 16px));
+  --entry-width: 560px;
+  --entry-gap: 8px;
   border-radius:var(--radius-l);
  }
  #dialog[data-catalog-picker] > #dialog-content { padding: 8px 12px; }
@@ -1104,7 +1106,7 @@ input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{b
 @media (max-height:320px) and (orientation:landscape) {
  #dialog[aria-labelledby="hp-title"] { --entry-width:560px; --entry-gap:8px; }
 }
-#dialog[open]:is([data-class-advancement],[aria-labelledby="hp-title"],:has([data-safe-entry])) {
+#dialog[open]:is([data-catalog-picker],[data-class-advancement],[aria-labelledby="hp-title"],:has([data-safe-entry])) {
  --entry-left:max(var(--entry-gap, 12px), env(safe-area-inset-left, 0px));
  --entry-right:max(var(--entry-gap, 12px), env(safe-area-inset-right, 0px));
  inset-inline:var(--entry-left) var(--entry-right);
@@ -1135,12 +1137,14 @@ input[aria-invalid=true],textarea[aria-invalid=true],select[aria-invalid=true]{b
  }
 }
 /* The keyboard may already have panned the viewport below the cutout. */
+#dialog[open][data-dialog-viewport="picker"],
 #dialog[open]:is([data-class-advancement],[aria-labelledby="hp-title"],:has([data-safe-entry]))[data-dialog-viewport="form"] {
  --entry-top:max(calc(var(--dialog-visible-top) + 4px), env(safe-area-inset-top, 0px));
  --entry-height:calc(var(--dialog-visible-height) + var(--dialog-visible-top) - var(--entry-top) - 4px);
  inset-block-start:var(--entry-top);
  max-height:var(--entry-height);
 }
+#dialog[data-dialog-viewport="picker"] > #dialog-content,
 #dialog[data-class-advancement] > #dialog-content,
 #dialog:is([aria-labelledby="hp-title"],:has([data-safe-entry]))[data-dialog-viewport="form"] > #dialog-content {
  max-height:calc(var(--entry-height) - 2px);
