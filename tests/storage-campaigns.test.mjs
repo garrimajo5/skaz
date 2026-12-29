@@ -187,7 +187,7 @@ test('loading current data keeps the original pending command until a valid resp
  }
 });
 
-test('book confirmation follows changes of the crest without repositioning unrelated notices',async()=>{
+test('book and biography confirmations follow changes of the crest without repositioning unrelated notices',async()=>{
  const h=harness(memory(),memory(),()=>response(payload(0)));
  await h.api.boot();
  const states=[];
@@ -203,6 +203,13 @@ test('book confirmation follows changes of the crest without repositioning unrel
  crest.dataset.state='problem';
  h.api.paint();
  assert.deepEqual(states,['ready']);
+ for(const kind of ['saved','unsent']){
+  h.get('toast').dataset.biographyStatus=kind;
+  crest.dataset.state='busy';
+  h.api.paint();
+  h.api.paint();
+ }
+ assert.deepEqual(states,['ready','ready','ready']);
 });
 
 test('save indicator is actionable only when the current game history can open', async () => {

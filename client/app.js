@@ -326,6 +326,14 @@ function finishBiographyEdit(id,returnToEditor,restoreButton){
  const anchor=active?.closest?.(heroSectionTarget+',.hero-biography-block textarea');
  const top=returnFocus?null:visibleSectionTop(anchor);
  replaceBiographySection(id);
+ // A section jump made while the request was pending owns focus, even
+ // when the response replaced that very heading with a new DOM node.
+ if(active?.id==='hero-'+id+'-heading'){
+  const heading=document.getElementById(active.id);
+  heading?.focus({preventScroll:true});
+  if(heading)restoreSectionTop(heading,top);
+  return;
+ }
  restoreSectionTop(anchor,top);
  if(!returnFocus)return;
  if(!returnToEditor)return restoreBiographyButton(id,'edit');
@@ -384,7 +392,7 @@ async function biographyAction(button){
  }else biographyDrafts.delete(id);
  if(page==='hero')finishBiographyEdit(id,unsent,restoreButton);
  if(unsent&&page==='hero'&&document.activeElement?.id==='hero-bio-input-'+id)return;
- toast(SkazCharacterBiography.fields[id]+(unsent?' · новые правки ещё не сохранены':' · сохранено'));
+ toast(SkazCharacterBiography.fields[id]+(unsent?' · новые правки ещё не сохранены':' · сохранено'),undefined,{biographyStatus:unsent?'unsent':'saved'});
 }
 function hero(){return renderPreparation(heroView());}
 function heroView(){
@@ -2502,7 +2510,7 @@ function workspaceNoticeVisible(){
 }
 function resetWorkspaceNoticeLayout(message){
  message.style?.removeProperty('transform');
- message.classList.remove('undo-receipt-narrow','undo-receipt-tight','slot-notice-tight','slot-notice-short','workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only','inventory-undo-compact','book-saved-check');
+ message.classList.remove('undo-receipt-narrow','undo-receipt-tight','slot-notice-tight','slot-notice-short','workspace-notice-compact','workspace-notice-action-only','workspace-notice-icon-only','inventory-undo-compact','book-saved-check','biography-draft-mark','biography-compact');
 }
 function workspaceVerticalBounds(viewport,target){
  const start=viewport?.offsetTop??0;
@@ -2914,6 +2922,17 @@ function positionWorkspaceNotice(campaign=false){
    }
   }
  }
+ // A passive receipt cannot be scrolled. Measure the text as well as its box.
+ const biography=page==='hero'&&message.dataset.biographyStatus;
+ const clipped=()=>{
+  const text=message.firstElementChild;
+  return text.scrollHeight>text.clientHeight+1||text.scrollWidth>text.clientWidth+1;
+ };
+ if(biography&&(shift===undefined||clipped())){
+  message.classList.add('biography-compact');
+  shift=offset();
+  if(clipped())shift=undefined;
+ }
  if(shift===undefined&&!undoReceipt){
   message.classList.add('workspace-notice-compact');
   shift=offset();
@@ -2924,11 +2943,13 @@ function positionWorkspaceNotice(campaign=false){
    const action=[document.activeElement.getBoundingClientRect(),...menuBounds];
    shift=offset(6,action)??offset(0,action);
   }
-  if(shift===undefined&&page==='spells'&&message.dataset.bookSaved==='true'&&!$('#session-menu')?.open){
-   // Keep the live message. On a crowded phone show its check inside the ready crest.
+  if(biography&&clipped())shift=undefined;
+  const bookReceipt=page==='spells'&&message.dataset.bookSaved==='true';
+  if(shift===undefined&&(biography||bookReceipt)&&!$('#session-menu')?.open){
+   // Keep the live message. On a crowded phone show its status inside the ready crest.
    const crest=fixedCrestBounds();
    if(crest&&$('#sync-status').dataset.state==='ready'){
-    message.classList.add('book-saved-check');
+    message.classList.add(biography==='unsent'?'biography-draft-mark':'book-saved-check');
     const box=message.getBoundingClientRect();
     shift=[crest.right-box.right,crest.bottom-box.bottom];
    }
@@ -3150,7 +3171,7 @@ function confirmResourceNotice(acknowledged){
  }
  scheduleWorkspaceNotice();
 }
-function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,workspaceTop=false,dialogAction=null,castUndoId=null,spentItemId=null,chargeControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false,slotBalance=null,bookSaved=false}={}){
+function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,workspaceTop=false,dialogAction=null,castUndoId=null,spentItemId=null,chargeControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false,slotBalance=null,bookSaved=false,biographyStatus=''}={}){
  const notification=$('#toast'),dialog=$('#dialog');
  dismissBookNotice=null;
  dismissBiographyConflict=null;
@@ -3217,6 +3238,7 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
  };
  let used=false;
  notification.dataset.kind=error?'error':'success';
+ notification.dataset.biographyStatus=biographyStatus;
  notification.dataset.bookSaved=String(bookSaved&&!error&&!undo&&!persistent&&!dismissible);
  notification.dataset.persistent=String(persistent);
  notification.dataset.resourceMutation=resourceMutationId||'';
@@ -3225,8 +3247,11 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
  const undoMarkup='<button id="undo" title="Отменить" aria-label="Отменить"><span class="toast-undo-label">Отменить</span><span class="toast-undo-icon" data-ui-icon="undo" aria-hidden="true"></span></button>';
  const detail=esc(text)+(resourceMutationId?' · <span class="resource-receipt" data-alternate="сохранено"><span data-resource-status>в очереди</span></span>':'');
  const body=slotBalance?`<span class="slot-notice-detail">${detail}</span><span class="slot-notice-balance" aria-hidden="true"><span data-ui-icon="pending"></span>${esc(slotBalance)}</span>`:queuedUndo?`<span class="undo-detail">${detail}</span><span class="undo-short" aria-hidden="true"><span data-ui-icon="pending"></span>Отмена</span>`:detail;
+ const receipt=biographyStatus
+  ?`<span class="biography-detail">${body}</span><span class="biography-short" aria-hidden="true">${biographyStatus==='saved'?'Сохранено':'Черновик'}</span>`
+  :body;
  const owner=resourceUndo?'<span data-resource-owner></span>':'';
- notification.innerHTML=`<span${queuedUndo?' class="undo-status"':''}${persistent||dialogTop?' tabindex="0"':''}>${owner}${body}</span>${undo?undoMarkup:''}`;
+ notification.innerHTML=`<span${queuedUndo?' class="undo-status"':''}${persistent||dialogTop?' tabindex="0"':''}>${owner}${receipt}</span>${undo?undoMarkup:''}`;
  notification.classList.add('show');
  positionDialogNotice();
  if(workspaceNoticeVisible())positionWorkspaceNotice();

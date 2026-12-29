@@ -337,7 +337,7 @@ body[data-page] #toast.undo-receipt-tight[data-kind="success"]:not([data-persist
 }
 #toast.workspace-notice-icon-only .toast-undo-label { display: none; }
 #toast.workspace-notice-icon-only .toast-undo-icon { display: grid; place-items: center; }
-#toast.book-saved-check {
+#toast.biography-draft-mark, #toast.book-saved-check {
  box-sizing: border-box;
  z-index: 23;
  width: 22px;
@@ -346,6 +346,15 @@ body[data-page] #toast.undo-receipt-tight[data-kind="success"]:not([data-persist
  border-radius: 50%;
  justify-content: center;
  box-shadow: none;
+}
+#toast.biography-draft-mark { background:var(--panel); color:var(--warn); border:2px solid currentColor; }
+#toast.biography-draft-mark::before {
+ content: "";
+ width: 3px;
+ border-block: solid currentColor;
+ border-width: 8px 0 3px;
+ box-sizing: content-box;
+ height: 2px;
 }
 #toast.book-saved-check::before {
  content: "";
@@ -377,8 +386,11 @@ body[data-page] #toast.undo-receipt-tight[data-kind="success"]:not([data-persist
 #toast.slot-notice-tight { padding: 0 3px; gap: 4px; }
 #toast.slot-notice-tight .slot-notice-balance { word-spacing: -.22em; }
 #toast.slot-notice-tight .slot-notice-balance [data-ui-icon] { display: none; }
+#toast .biography-short { display: none; }
+#toast.biography-compact .biography-short { display: inline; }
+#toast.biography-compact .biography-detail,
 #toast.slot-notice-short .slot-notice-detail,
-#toast.book-saved-check > span,
+#toast.biography-draft-mark > span, #toast.book-saved-check > span,
 #toast.workspace-notice-action-only > span {
  position: absolute;
  inline-size: 1px;
