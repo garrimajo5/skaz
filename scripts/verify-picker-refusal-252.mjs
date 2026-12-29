@@ -9,25 +9,77 @@ const [pkg]=process.argv.slice(2);
 if(!pkg)throw Error('Usage: node scripts/verify-picker-refusal-252.mjs PLAYWRIGHT_PACKAGE_JSON');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
-const fixture=createQuickAccessFixture({campaignPeople:true});
+const fixture=createQuickAccessFixture({campaignPeople:true,wizardBook:true});
 const message='Изменение не разрешено.';
 
-async function verify(browser,spell){
+async function read(path){
+ const response=await fetch(origin+'/api/'+path);
+ assert.ok(response.ok);
+ return response.json();
+}
+
+async function snapshot(path){
+ const [sheet,list]=await Promise.all([read('workspace'),read(path)]);
+ const {revision,context,characterSheet}=sheet;
+ assert.ok(characterSheet&&context?.characterId&&Number.isInteger(revision));
+ assert.ok(list.entries.length>0);
+ assert.equal(list.revision,revision);
+ assert.equal(list.context.characterId,context.characterId);
+ return {revision,context,characterSheet,entries:list.entries};
+}
+async function deliverAfterNavigation(page,inset,step,release){
+ const close=page.locator('#dialog .dialog-close');
+ const hero=page.locator('nav:visible [data-page=hero]').first();
+ try{
+  await page.locator('[data-catalog-save=busy]').waitFor();
+  if(step==='leave'){
+   await page.keyboard.press('Escape');
+   await page.locator('#dialog').waitFor({state:'hidden'});
+   await resizeVisibleArea(page,null,null);await inset({});
+   await hero.press('Enter');
+   await page.locator('body[data-page=hero]').waitFor();
+   await frame(page);
+  }else{
+   await close.focus();
+  }
+  const target=step==='leave'?hero:close;
+  assert.ok(await target.evaluate(el=>document.activeElement===el),'Precondition: new focus');
+  const current=await target.elementHandle();
+  return async()=>{
+   await frame(page);
+   assert.ok(await current.evaluate(el=>el.isConnected&&document.activeElement===el),'Late refusal stole focus');
+   if(step==='leave'){
+    assert.equal(await page.locator('dialog[open]').count(),0);
+    assert.equal(await page.locator('body').getAttribute('data-page'),'hero');
+   }else{
+    assert.equal(await page.locator('.catalog-save-feedback').innerText(),message);
+   }
+  };
+ }finally{release();}
+}
+
+async function verify(browser,spell,step){
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
  try{
   page.setDefaultTimeout(5000);
   const status=spell?422:403;
   const path=spell?'spellbook':'inventory';
-  let writes=0;
-  await page.route(origin+'/api/'+path,route=>{
+  const before=await snapshot(path);
+  let writes=0,ran=false;
+  const {promise:gate,resolve:release}=Promise.withResolvers();
+  if(step==='stay')release();
+  await page.route(origin+'/api/'+path,async route=>{
    if(route.request().method()==='GET')return route.continue();
+   assert.equal(route.request().method(),'POST');
    writes++;
+   await gate;
    return route.fulfill({status,json:{error:message}});
   });
   await page.goto(origin+'/#'+(spell?'spells':'inventory'));
   await page.locator('#sync-status[data-state=ready]').waitFor();
   await page.evaluate(()=>document.fonts.ready);
-  await page.locator(spell?'#book-add-spell':'#inventory-add-item').tap();
+  const opener=page.locator(spell?'#book-add-spell':'#inventory-add-item');
+  await opener.tap();
   const search=page.locator(spell?'#play-search-query':'#inventory-picker-query');
   await search.fill(spell?'Тишина':'Potion of Healing');
   if(spell){
@@ -42,6 +94,7 @@ async function verify(browser,spell){
   if(spell)await field.selectOption('known');
   else await field.fill('12');
   await withPickerInsets(page,async inset=>{
+   ran=true;
    await resizeVisibleArea(page,464,0);
    await page.setViewportSize({width:844,height:390});
    await resizeVisibleArea(page,214,0);
@@ -49,7 +102,13 @@ async function verify(browser,spell){
    const save=page.locator('[data-catalog-save]');
    await page.keyboard.press('Tab');
    assert.ok(await save.evaluate(el=>document.activeElement===el));
-   await page.keyboard.press('Enter');
+   const [response,verifyTarget]=await Promise.all([
+    page.waitForResponse(r=>r.url()===origin+'/api/'+path&&r.status()===status),
+    page.keyboard.press('Enter').then(()=>step==='stay'?null:deliverAfterNavigation(page,inset,step,release))
+   ]);
+   assert.equal(await response.finished(),null);
+   await frame(page);
+   if(verifyTarget){await verifyTarget();return;}
    await page.locator('[data-catalog-save=blocked]').waitFor();
    assert.equal(await page.locator('.catalog-save-feedback').innerText(),message);
    const visible=el=>{
@@ -66,9 +125,17 @@ async function verify(browser,spell){
    await inset({top:28,left:44});await frame(page);
    assert.ok(await save.evaluate(visible),'Retain feedback after reflow');
    await page.keyboard.press('Enter');await frame(page);
-   assert.equal(writes,1);
-   console.log(path,status,'reason visible, no resubmission');
+   await page.keyboard.press('Escape');await frame(page);
+   assert.equal(await page.locator('dialog[open]').count(),0);
+   assert.ok(await opener.evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return document.activeElement===el&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+   }),'Escape restores a visible opener');
   });
+  if(!ran)return;
+  assert.equal(writes,1);
+  assert.deepEqual(await snapshot(path),before);
+  console.log(path,status,step,'focus and sheet OK');
  }finally{await page.close();}
 }
 
@@ -76,7 +143,7 @@ try{
  await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
  for(const args of [[],['--blink-settings=minimumFontSize=24']]){
   const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args,ignoreDefaultArgs:['--hide-scrollbars']});
-  try{for(const spell of [false,true])await verify(browser,spell);}
+  try{for(const spell of [false,true])for(const step of ['stay','close','leave'])await verify(browser,spell,step);}
   finally{await browser.close();}
  }
 }finally{await fixture.stop();}
