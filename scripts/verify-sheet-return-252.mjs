@@ -11,7 +11,31 @@ const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const store=openStore(':memory:',{campaignPeople:true,classAdvancement:true,coinWalletWrites:true});
 const server=createApp(store,{classAdvancement:true});
-const browser=await chromium.launch({channel:'msedge',args:mode?['--blink-settings=minimumFontSize=24']:[]});
+const contrast=process.env.SKAZ_QA_SHEET_CONTRAST==='1';
+const browser=await chromium.launch({
+ ...(process.env.SKAZ_QA_ENGINE?{executablePath:resolve(process.env.SKAZ_QA_ENGINE)}:{channel:'msedge'}),
+ ...(contrast?{ignoreDefaultArgs:['--hide-scrollbars']}:{}),
+ args:mode?['--blink-settings=minimumFontSize=24']:[]
+});
+async function openSheet(page,theme){
+ let blocked=0;
+ if(contrast){
+  await page.emulateMedia({forcedColors:'active',colorScheme:theme==='atlas'?'light':'dark'});
+  await page.route('**/*',route=>{
+   if(route.request().resourceType()!=='font')return route.continue();
+   blocked++;
+   return route.abort('failed');
+  });
+ }
+ await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+ await page.goto(origin+'/#hero');await ready(page);
+ if(contrast){
+  await page.evaluate(()=>document.fonts.ready.then(()=>true));
+  assert.ok(blocked>0,'Expected at least one blocked web font');
+  assert.equal(await page.evaluate(()=>[...document.fonts].some(f=>f.status==='loaded')),false);
+  assert.equal(await page.evaluate(()=>matchMedia('(forced-colors:active)').matches),true);
+ }
+}
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const hit=el=>{
  const r=el.getBoundingClientRect();
@@ -23,8 +47,7 @@ async function checkLateInset(theme,width,height){
  const start=store.read().revision;
  try{
   const session=await page.context().newCDPSession(page);
-  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
-  await page.goto(origin+'/#hero');await ready(page);
+  await openSheet(page,theme);
   const field=page.locator('#hero-bio-input-backstory');
   const saved=page.locator('#hero-block-backstory .hero-biography-value');
   const original=await saved.textContent();
@@ -64,13 +87,62 @@ async function checkLateInset(theme,width,height){
   console.log(theme,width,height,'keyboard + late inset OK');
  }finally{await page.close()}
 }
+async function checkToolbarFocus(page,buttons,applyInset){
+ const rail=page.locator('.hero-toolbar .profile-sections');
+ const level=page.locator('#advance-class');
+ const changes=[{left:44},{right:44},{top:32,bottom:28},{bottom:34},{}];
+ const {width,height}=page.viewportSize();
+ await applyInset({});
+ await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));await frame(page);
+ // Enter keyboard mode, then follow tab order without re-focusing each button.
+ await buttons.first().focus();
+ await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');
+ for(const button of [...await buttons.all(),level]){
+  for(const inset of changes){
+   await applyInset(inset);
+   const state=await button.evaluate((el,cut)=>{
+    const r=el.getBoundingClientRect();
+    const row=el.closest('.profile-sections')?.getBoundingClientRect();
+    const dock=document.querySelector('.bottomnav').getBoundingClientRect();
+    const left=Math.max(cut.left||0,row?.left??0);
+    const right=Math.min(innerWidth-(cut.right||0),row?.right??innerWidth);
+    const bottom=dock.height?dock.top:innerHeight-(cut.bottom||0);
+    return {id:el.id,active:document.activeElement.id,focus:el===document.activeElement&&el.matches(':focus-visible'),
+     fits:r.left>=left-1&&r.right<=right+1&&r.top>=(cut.top||0)-1&&r.bottom<=bottom+1,
+     clear:[r.left+3,r.right-3].every(x=>el.contains(document.elementFromPoint(x,r.top+r.height/2)))};
+   },inset);
+   assert.ok(state.focus&&state.fits&&state.clear,JSON.stringify({width,height,inset,state}));
+  }
+  if(button!==level)await page.keyboard.press('Tab');
+ }
+ // Once the heading owns focus, the player may scroll either axis away.
+ const jump=page.locator('#hero-jump-backstory');
+ await jump.press('Enter');await frame(page);
+ const heading=page.locator('#hero-backstory-heading');
+ await rail.evaluate(el=>el.scrollLeft=0);await frame(page);
+ const away=await jump.evaluate(el=>el.getBoundingClientRect().right>el.parentElement.getBoundingClientRect().right+1);
+ if(away){
+  for(const inset of changes){
+   await applyInset(inset);
+   assert.ok(await rail.evaluate(el=>el.scrollLeft<=1),'preserve manual section scroll '+width);
+   assert.ok(await heading.evaluate(hit),'keep heading visible '+width);
+  }
+ }
+ await page.evaluate(()=>scrollTo(0,0));await frame(page);
+ assert.ok(await heading.evaluate(el=>el.getBoundingClientRect().top>=innerHeight),'heading must start offscreen');
+ for(const inset of changes){
+  await applyInset(inset);
+  assert.ok(await page.evaluate(()=>scrollY<=1),'preserve manual reading position '+width);
+  assert.ok(await heading.evaluate(el=>el===document.activeElement),'no focus theft '+width);
+ }
+ console.log(width,height,'toolbar focus OK',away?'both axes':'vertical only');
+}
 async function checkSheetInsets(theme,sizes){
  const page=await browser.newPage({hasTouch:true});
  const start=store.read().revision;
  try{
   const session=await page.context().newCDPSession(page);
-  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
-  await page.goto(origin+'/#hero');await ready(page);
+  await openSheet(page,theme);
   const buttons=page.locator('.hero-toolbar [data-hero-section]');
   await buttons.first().waitFor();
   assert.equal(await buttons.count(),9);
@@ -81,6 +153,7 @@ async function checkSheetInsets(theme,sizes){
   };
   for(const [width,height] of sizes){
    await page.setViewportSize({width,height});
+   await checkToolbarFocus(page,buttons,applyInset);
    await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));await frame(page);
    for(const insets of [{top:32,bottom:28},{left:44},{right:44}]){
     await applyInset(insets);
@@ -113,8 +186,7 @@ async function check(theme,wrapped,manual){
  page.setDefaultTimeout(5000);
  const start=store.read();
  try{
-  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
-  await page.goto(origin+'/#hero');await ready(page);
+  await openSheet(page,theme);
   const jump=page.locator('#hero-jump-backstory'),field=page.locator('#hero-bio-input-backstory');
   await jump.press('Enter');
   await page.locator('#hero-bio-edit-backstory').press('Enter');
