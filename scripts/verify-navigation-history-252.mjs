@@ -505,7 +505,7 @@ async function heldReply(browser,width,height,theme,vertical,cancel){
  }
 }
 
-async function heldIcon(browser,width,height,theme,people=false){
+async function heldIcon(browser,width,height,theme,target='spells'){
  const page=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true,deviceScaleFactor:2});
  try{
   page.setDefaultTimeout(5000);
@@ -518,28 +518,57 @@ async function heldIcon(browser,width,height,theme,people=false){
   await page.locator('#play-summons').waitFor();
   await page.evaluate(()=>document.fonts.ready);
   const nav=page.locator(rail);
-  const button=nav.locator(people?'[data-campaign-people-shortcut]':'[data-page=spells]');
+  const button=nav.locator(target==='people'?'[data-campaign-people-shortcut]':'[data-page='+target+']');
   await button.scrollIntoViewIfNeeded();await settle(page);
   const point=await button.locator('[data-ui-icon]').evaluate(el=>{
    const r=el.getBoundingClientRect();
    return {x:r.x+r.width/2,y:r.y+r.height/2};
   });
   const hit=()=>button.evaluate((el,p)=>el.contains(document.elementFromPoint(p.x,p.y)),point);
+  const inventoryVisible=()=>nav.locator('[data-page=inventory]').evaluate(el=>{
+   const r=el.getBoundingClientRect(),dock=el.closest('nav').getBoundingClientRect();
+   return r.left>=dock.left-1&&r.right<=dock.right+1;
+  });
+  const mustPan=target==='campaign'&&!await inventoryVisible();
   assert.ok(await hit());
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
   await page.goBack();await page.waitForURL('**/#inventory');await settle(page);
-  assert.ok(await hit(),'the same icon must still be under the finger');
+  // On narrow docks Back must reveal Inventory even if this moves a different icon under the finger.
+  if(mustPan){
+   assert.ok(await inventoryVisible(),'Back must reveal the inventory tab');
+   const underFinger=await page.evaluate(p=>document.elementFromPoint(p.x,p.y)?.closest('.bottomnav button')?.dataset.page,point);
+   assert.ok(underFinger&&underFinger!==target,'expected a neighbouring tab after panning');
+   console.log('after pan',width,target,'→',underFinger);
+  }
+  else assert.ok(await hit(),'the same icon must still be under the finger');
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await settle(page);
   assert.equal(new URL(page.url()).hash,'#inventory');
   assert.equal(await nav.locator('[data-page=inventory]').getAttribute('aria-current'),'page');
   await page.goForward();await page.waitForURL('**/#play');await settle(page);
   await button.tap();
-  if(people)await page.locator('.campaign-sections [data-target=people][aria-current=page]').waitFor();
+  if(target==='campaign'){
+   await page.locator('.campaign-overview').waitFor();
+   await settle(page);
+   assert.equal(await button.getAttribute('aria-current'),'page');
+   // Tap the actual screen coordinates. Locator.tap would reveal a covered button.
+   const point=await page.locator('.campaign-sections [data-target=people]').evaluate(el=>{
+    const r=el.getBoundingClientRect();
+    return {x:r.left+r.width/2,y:r.top+r.height/2};
+   });
+   await page.touchscreen.tap(point.x,point.y);
+   await page.locator('.campaign-sections [data-target=people][aria-current=page]').waitFor();
+   await page.setViewportSize({width:height,height:width});
+   await settle(page);
+   await page.locator('[data-campaign-action=return-game]:visible').tap();
+   await page.waitForURL('**/#play');
+   await page.locator('#play-summons').waitFor();
+   assert.equal(await nav.locator('[data-page=play]').getAttribute('aria-current'),'page');
+  }else if(target==='people')await page.locator('.campaign-sections [data-target=people][aria-current=page]').waitFor();
   else await page.waitForURL('**/#spells');
-  assert.equal(await button.getAttribute('aria-current'),'page');
+  if(target!=='campaign')assert.equal(await button.getAttribute('aria-current'),'page');
   assert.equal((await workspace()).revision,before.revision);
-  console.log('interrupted icon',width,theme,people?'people':'magic','OK');
+  console.log('interrupted icon',width,theme,target,'OK');
  }finally{await page.close()}
 }
 
@@ -565,7 +594,10 @@ try{
   const fixture=createQuickAccessFixture({campaignPeople:true,lastSlot:true});
   try{
    await new Promise((ok,fail)=>fixture.server.once('error',fail).listen(4337,'127.0.0.1',ok));
-   for(const args of [[390,844,'polar'],[744,1133,'atlas'],[1180,820,'coal'],[1512,982,'polar',true]])await heldIcon(browser,...args);
+   for(const args of [[390,844,'polar'],[744,1133,'atlas'],[1180,820,'coal'],[1512,982,'polar','people']])await heldIcon(browser,...args);
+   for(const [w,h,t] of [[320,568,'polar'],[568,320,'atlas'],[700,212,'coal'],[844,390,'polar']]){
+    await heldIcon(browser,w,h,t,'campaign');
+   }
    await branches(browser);
    for(const [w,h,t] of [[390,844,'polar'],[320,568,'coal'],[820,1180,'atlas'],[1180,820,'polar'],[700,320,'atlas'],[1512,982,'coal']]){
     for(const keyboard of [false,true])await route(browser,w,h,t,keyboard);
