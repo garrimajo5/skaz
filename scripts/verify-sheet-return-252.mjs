@@ -64,6 +64,56 @@ async function checkLateInset(theme,width,height){
   console.log(theme,width,height,'keyboard + late inset OK');
  }finally{await page.close()}
 }
+async function checkToolbarFocus(page,buttons,applyInset){
+ const rail=page.locator('.hero-toolbar .profile-sections');
+ const level=page.locator('#advance-class');
+ const changes=[{left:44},{right:44},{top:32,bottom:28},{bottom:34},{}];
+ const {width,height}=page.viewportSize();
+ await applyInset({});
+ await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));await frame(page);
+ // Enter keyboard mode, then follow tab order without re-focusing each button.
+ await buttons.first().focus();
+ await page.keyboard.press('Tab');await page.keyboard.press('Shift+Tab');
+ for(const button of [...await buttons.all(),level]){
+  for(const inset of changes){
+   await applyInset(inset);
+   const state=await button.evaluate((el,cut)=>{
+    const r=el.getBoundingClientRect();
+    const row=el.closest('.profile-sections')?.getBoundingClientRect();
+    const dock=document.querySelector('.bottomnav').getBoundingClientRect();
+    const left=Math.max(cut.left||0,row?.left??0);
+    const right=Math.min(innerWidth-(cut.right||0),row?.right??innerWidth);
+    const bottom=dock.height?dock.top:innerHeight-(cut.bottom||0);
+    return {id:el.id,active:document.activeElement.id,focus:el===document.activeElement&&el.matches(':focus-visible'),
+     fits:r.left>=left-1&&r.right<=right+1&&r.top>=(cut.top||0)-1&&r.bottom<=bottom+1,
+     clear:[r.left+3,r.right-3].every(x=>el.contains(document.elementFromPoint(x,r.top+r.height/2)))};
+   },inset);
+   assert.ok(state.focus&&state.fits&&state.clear,JSON.stringify({width,height,inset,state}));
+  }
+  if(button!==level)await page.keyboard.press('Tab');
+ }
+ // Once the heading owns focus, the player may scroll either axis away.
+ const jump=page.locator('#hero-jump-backstory');
+ await jump.press('Enter');await frame(page);
+ const heading=page.locator('#hero-backstory-heading');
+ await rail.evaluate(el=>el.scrollLeft=0);await frame(page);
+ const away=await jump.evaluate(el=>el.getBoundingClientRect().right>el.parentElement.getBoundingClientRect().right+1);
+ if(away){
+  for(const inset of changes){
+   await applyInset(inset);
+   assert.ok(await rail.evaluate(el=>el.scrollLeft<=1),'preserve manual section scroll '+width);
+   assert.ok(await heading.evaluate(hit),'keep heading visible '+width);
+  }
+ }
+ await page.evaluate(()=>scrollTo(0,0));await frame(page);
+ assert.ok(await heading.evaluate(el=>el.getBoundingClientRect().top>=innerHeight),'heading must start offscreen');
+ for(const inset of changes){
+  await applyInset(inset);
+  assert.ok(await page.evaluate(()=>scrollY<=1),'preserve manual reading position '+width);
+  assert.ok(await heading.evaluate(el=>el===document.activeElement),'no focus theft '+width);
+ }
+ console.log(width,height,'toolbar focus OK',away?'both axes':'vertical only');
+}
 async function checkSheetInsets(theme,sizes){
  const page=await browser.newPage({hasTouch:true});
  const start=store.read().revision;
@@ -81,6 +131,7 @@ async function checkSheetInsets(theme,sizes){
   };
   for(const [width,height] of sizes){
    await page.setViewportSize({width,height});
+   await checkToolbarFocus(page,buttons,applyInset);
    await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));await frame(page);
    for(const insets of [{top:32,bottom:28},{left:44},{right:44}]){
     await applyInset(insets);
