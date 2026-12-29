@@ -914,14 +914,14 @@ const SkazCampaign = (function(){
       const title=(editing?'Исправить ':'Добавить ')+(isKnowledge?'сведение':'встречу');
       const sessionDefault=editing?row.sessionId??'':isKnowledge?'':api().scope().context.sessionId;
       const caution=(snapshot,key)=>snapshot?`<p>${esc(snapshot.text)} · Источник недоступен</p>
-        <label><input type="checkbox" name="${key}"> Убрать сохранённый источник</label>`:'';
+        <label class="campaign-check"><input type="checkbox" name="${key}"><span>Убрать сохранённый источник</span></label>`:'';
 
       const markup=field(isKnowledge?'Что известно':'Уточнение встречи','text',row?.text||'',1200,isKnowledge)+
         (isKnowledge ? (editing ? `<p>${row.kind==='known'?'Известно':'Предположение'}</p>` :
           knowledgeKind) :
           selector('Место','place',refs.places,row?.placeId||'')+caution(row?.placeSnapshot,'clearPlace'))+
         selector('Сессия','session',refs.sessions,sessionDefault)+caution(row?.sessionSnapshot,'clearSession')+
-        (!isKnowledge&&!editing?'<label><input type="checkbox" name="latest"> Выбрать последней известной встречей</label>':'');
+        (!isKnowledge&&!editing?'<label class="campaign-check"><input type="checkbox" name="latest"><span>Выбрать последней известной встречей</span></label>':'');
       return {
         kind:isKnowledge?'campaign-knowledge':'campaign-encounter',title,markup,target:row||person,
         entityId:row?.id??person.id,personId:person.id,
@@ -1035,6 +1035,7 @@ const SkazCampaign = (function(){
         <div class="dialog-actions campaign-dialog-actions"><button id="campaign-editor-submit" class="primary" type="submit">Сохранить</button>
           <button id="campaign-reconcile" type="button" hidden>Сверить с сервером</button>
           <button id="campaign-editor-cancel" type="button">Отменить</button></div>
+        <p class="campaign-save-note small" role="status"></p>
       </form>`,{revealFocusOnResize:true,focusReturn:origin});
     const form=el(spec.kind+'-form');
     const defaults={read:()=>SkazCampaignModel.fields(form),restore:values=>SkazCampaignModel.restore(form,values),valid:validValues};
@@ -1066,13 +1067,8 @@ const SkazCampaign = (function(){
       const similar=people.filter(row=>row.name.toLocaleLowerCase('ru')===name.toLocaleLowerCase('ru'));
       if(similar.length){
         hint.textContent='Такое имя уже есть в кампании. Сверь записи, если это один и тот же персонаж.';
-        // A late match can insert several lines above the field the player is already editing.
-        const field=document.activeElement,content=hint.closest('#dialog-content');
-        const anchor=content&&meta.form.contains(field)&&field!==meta.form.elements.name
-          &&(window.visualViewport?.scale??1)===1?field:null;
-        const top=anchor?.getBoundingClientRect().top;
-        hint.hidden=false;
-        if(anchor)content.scrollTop+=Math.round(anchor.getBoundingClientRect().top-top);
+        if(document.activeElement===meta.form.elements.name)hint.hidden=false;
+        else SkazUI.updateFormHint(meta.form,()=>{hint.hidden=false;});
       }
     }catch{ /* Saving remains available if this optional check is unavailable. */ }
   }

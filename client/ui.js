@@ -267,6 +267,14 @@ const SkazUI = (()=>{
    return true;
   };
  }
+ // Late form feedback above an active field must not move it under the pointer.
+ function updateFormHint(form,update){
+  const field=document.activeElement,content=form.closest('#dialog-content');
+  const anchor=content&&form.contains(field)&&(window.visualViewport?.scale??1)===1?field:null;
+  const top=anchor?.getBoundingClientRect().top;
+  update();
+  if(anchor)content.scrollTop+=Math.round(anchor.getBoundingClientRect().top-top);
+ }
  function revealInlineControl(container,control,{includeOutline=false}={}){
   if(!control||!container.clientWidth||container.scrollWidth<=container.clientWidth||!control.getClientRects().length)return;
   const outline=includeOutline?getComputedStyle(control):null;
@@ -338,5 +346,5 @@ const SkazUI = (()=>{
    }
   };
  }
- return {captureSearchForm,sheetSaveNotice,entryRow,spellSchools,spellCircleLabel,spellControlName,spellIdentityMarkup,spellRange,ordinaryArmorFacts,ordinaryEquipmentFacts,patchButton,sectionLoadFailure,focusPager,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateSessionMenuViewport,updateDialogViewport,dialogReturn,revealInlineControl};
+ return {captureSearchForm,sheetSaveNotice,entryRow,spellSchools,spellCircleLabel,spellControlName,spellIdentityMarkup,spellRange,ordinaryArmorFacts,ordinaryEquipmentFacts,patchButton,sectionLoadFailure,focusPager,refreshSectionResults,noticePlacement,noticeClearance,keyboardReducesViewport,updateSessionMenuViewport,updateDialogViewport,dialogReturn,updateFormHint,revealInlineControl};
 })();

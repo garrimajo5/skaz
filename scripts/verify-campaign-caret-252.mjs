@@ -3,7 +3,7 @@ import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import assert from 'node:assert/strict';
-if(!process.argv[2])throw Error('Usage: node scripts/verify-campaign-caret-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type] [--sibling] [--draft-compat|--escape|--retry|--offline-retry|--conflict]');
+if(!process.argv[2])throw Error('Usage: node scripts/verify-campaign-caret-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type] [--sibling] [--draft-compat|--escape|--retry|--offline-retry|--conflict|--quota]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const fixture=createQuickAccessFixture({campaignPeople:true});
 const settle=page=>page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(r)))));
@@ -378,6 +378,56 @@ async function draftCompatibility(browser,theme,origin){
  }
 }
 
+async function checkDraftStatus(page,theme,origin){
+ const revision=async()=>(await (await fetch(origin+'/api/workspace')).json()).revision;
+ const before=await revision();
+ await page.setViewportSize({width:320,height:568});
+ await page.goto(origin+'/#campaign');
+ await page.locator('.campaign-sections button[data-target=people]').tap();
+ const add=page.getByRole('button',{name:'Добавить персонажа',exact:true});
+ await add.tap();
+ const field=page.locator('#campaign-field-knowledge');
+ const warning=page.locator('#campaign-details-draft-status');
+ const note=page.locator('#campaign-details-form .campaign-save-note');
+ // Fail only the first campaign details draft in this disposable page.
+ await page.evaluate(()=>{
+  const original=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(key,value){
+   if(String(value).includes('"entityKind":"campaign-details"')){
+    Storage.prototype.setItem=original;
+    throw new DOMException('Full','QuotaExceededError');
+   }
+   return original.call(this,key,value);
+  };
+ });
+ await field.tap();
+ await field.fill('Проводник');
+ assert.match(await warning.textContent(),/Черновик не сохранён/);
+ assert.match(await note.textContent(),/Скопируй/);
+ await settle(page);
+ const visible=await warning.evaluate(el=>{
+  const r=el.getBoundingClientRect(),f=document.activeElement.getBoundingClientRect();
+  const d=el.closest('dialog').getBoundingClientRect();
+  return document.activeElement.id==='campaign-field-knowledge'&&r.top>=d.top-1&&
+   r.bottom<=f.top+1&&f.bottom<=d.bottom+1&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+ });
+ assert.ok(visible,theme+' quota notice and active field');
+ assert.equal(await field.inputValue(),'Проводник');
+ await field.press('End');
+ await field.press('1');
+ assert.equal(await warning.textContent(),'');
+ assert.match(await note.textContent(),/Черновик сохранён/);
+ page.once('dialog',d=>d.accept());
+ await page.keyboard.press('Escape');
+ await page.locator('#dialog').waitFor({state:'hidden'});
+ await add.tap();
+ assert.match(await warning.textContent(),/Восстановлен черновик/);
+ assert.equal(await note.textContent(),'');
+ assert.equal(await field.inputValue(),'Проводник1');
+ assert.equal(await revision(),before);
+ console.log(theme,'quota, recovery and local draft without server write OK');
+}
+
 async function repeatEscape(page,theme){
  await page.setViewportSize({width:1512,height:982});
  let posts=0;page.on('request',req=>{if(req.method()==='POST')posts++});
@@ -459,6 +509,11 @@ try{
    await context.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
    const page=await context.newPage();
    page.setDefaultTimeout(7500);
+   if(process.argv.includes('--quota')){
+    await checkDraftStatus(page,theme,origin);
+    await context.close();
+    continue;
+   }
    if(process.argv.includes('--conflict')){
     await conflictCard(page,theme,origin);
     await context.close();

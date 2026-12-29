@@ -1510,6 +1510,39 @@ async function inspectSave(page,profile){
   }
  }
 }
+async function checkLatestEncounter(page,profile){
+ const checkbox=page.locator('.campaign-form input[name=latest]');
+ const label=checkbox.locator('..');
+ await page.locator('#campaign-field-session').press('Tab');
+ await settle(page);
+ const info=await label.evaluate(el=>{
+  const r=el.getBoundingClientRect(),box=el.querySelector('input').getBoundingClientRect();
+  const content=el.closest('#dialog-content').getBoundingClientRect();
+  const dialog=el.closest('dialog').getBoundingClientRect();
+  const top=Math.max(content.top,dialog.top),bottom=Math.min(content.bottom,dialog.bottom);
+  return {top:r.top,focused:el.contains(document.activeElement),height:r.height,aligned:box.width<=24,
+   visible:r.top>=top-1&&r.bottom<=bottom+1,inside:r.left>=content.left-1&&r.right<=content.right+1};
+ });
+ assert.ok(info.focused&&info.aligned&&info.visible&&info.inside&&info.height>=44,JSON.stringify({profile,info}));
+ assert.equal(await checkbox.isChecked(),false);
+ await page.keyboard.press('Space');
+ assert.ok(await checkbox.isChecked());
+ await settle(page);
+ const after=await label.evaluate(el=>el.getBoundingClientRect().top);
+ assert.ok(Math.abs(after-info.top)<=1,JSON.stringify({profile,info,after}));
+ assert.match(await page.locator('#campaign-encounter-form .campaign-save-note').textContent(),/Черновик сохранён/);
+ // Tap text, not the native checkbox. Leave the form clean before cancelling it.
+ const point=await label.evaluate(el=>{
+  const range=document.createRange();
+  range.selectNodeContents(el.lastChild);
+  const r=range.getClientRects()[0];
+  return {x:r.left+r.width/2,y:r.top+r.height/2};
+ });
+ await page.touchscreen.tap(point.x,point.y);
+ await settle(page);
+ assert.equal(await checkbox.isChecked(),false);
+}
+
 async function inspectDialogs(page,profile){
  const {width,height}=profile;
  const items=page.locator('#campaign-people-results [data-campaign-action=person-open]');
@@ -1534,6 +1567,7 @@ async function inspectDialogs(page,profile){
   await settle(page);
   if(action==='create'||action==='add-knowledge')await origin.press('Enter');else await origin.tap();
   await page.locator('#campaign-editor-title').waitFor();
+  if(action==='add-encounter')await checkLatestEncounter(page,profile);
   await resize(page,height,width);
   if(action==='edit'){
    const field=page.locator('#campaign-details-form [name=description]');
