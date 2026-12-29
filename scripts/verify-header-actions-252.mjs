@@ -3,7 +3,8 @@ import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
-if(!process.argv[2])throw Error('Usage: node scripts/verify-header-actions-252.mjs PLAYWRIGHT_PACKAGE_JSON [--rotate] [--large-type]');
+if(!process.argv[2])throw Error('Usage: node scripts/verify-header-actions-252.mjs PLAYWRIGHT_PACKAGE_JSON [--rotate] [--large-type] [--mobile-no-fonts]');
+const mobile=process.argv.includes('--mobile-no-fonts');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const origin='http://127.0.0.1:4337';
 const rev=async()=>(await (await fetch(origin+'/api/workspace')).json()).revision;
@@ -111,10 +112,17 @@ for(const coinWalletWrites of [false,true]){
  try{
   await new Promise((ok,fail)=>f.server.once('error',fail).listen(4337,'127.0.0.1',ok));
   const before=await rev();
-  const b=await chromium.launch({channel:'msedge',args:process.argv.includes('--large-type')?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
+  const b=await chromium.launch({channel:mobile?'chrome':'msedge',args:process.argv.includes('--large-type')?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
   try{
    for(const theme of ['polar','coal','atlas']){
-    const p=await b.newPage({viewport:{width:1512,height:982},hasTouch:true});
+    const p=await b.newPage({viewport:{width:1512,height:982},hasTouch:true,
+     ...(mobile?{isMobile:true,deviceScaleFactor:2}:{})});
+    const blocked=new Set();
+    if(mobile)await p.route('**/*',route=>{
+     if(route.request().resourceType()!=='font')return route.continue();
+     blocked.add(route.request().url());
+     return route.abort();
+    });
     p.setDefaultTimeout(4500);
     await p.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
     await p.goto(origin+'/#play');
@@ -153,6 +161,12 @@ for(const coinWalletWrites of [false,true]){
      assert.ok((await wallet.getAttribute('aria-label')).includes(coinWalletWrites?'Изменить остатки':'Изменить золото'));
      await activate(wallet);
      await l(coinWalletWrites?'#wallet-operation-manual':'#resource-gold').waitFor();await cancel(wallet);
+    }
+    if(mobile){
+     await p.evaluate(()=>document.fonts.ready.then(()=>true));
+     assert.ok(blocked.size>0,'Expected at least one blocked font');
+     assert.ok(await p.evaluate(()=>devicePixelRatio===2&&navigator.maxTouchPoints>0&&
+      ![...document.fonts].some(font=>font.status==='loaded')),'touch, DPR 2 and fallback fonts');
     }
     await p.close();console.log(theme,coinWalletWrites,'ok');
    }
