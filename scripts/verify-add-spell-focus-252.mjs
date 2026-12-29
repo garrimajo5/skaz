@@ -2,6 +2,7 @@ import {holdEnter,holdCatalogSearch} from './hold-enter-252.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
+import {withPickerInsets} from './picker-insets-252.mjs';
 import {resizeVisibleArea} from './summon-viewport-252.mjs';
 import {createFieldFixture} from './field-fixture.mjs';
 import {createApp} from '../server/app.mjs';
@@ -22,15 +23,15 @@ const hit=el=>{
  return el===document.activeElement&&el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
 };
 async function checkPickerInsets(page,search){
- const session=await page.context().newCDPSession(page);
- const inset=async insets=>{
-  await session.send('Emulation.setSafeAreaInsetsOverride',{insets});
-  await frame(page);
- };
- try{
+ await withPickerInsets(page,async inset=>{
   await search.press('Shift+ArrowLeft');
   await page.setViewportSize({width:568,height:320});
-  for(const [height,offset,cut] of [[190,0,{left:44}],[190,0,{right:44,top:32}],[190,48,{left:44,top:32}],[null,null,{right:44,bottom:28,top:32}]]){
+  // The keyboard may close and reopen without a new focus event.
+  for(const [height,offset,cut] of [
+   [190,0,{left:44}],[190,0,{right:44,top:32}],
+   [null,null,{top:32,bottom:28}],[190,48,{left:44,top:32}],
+   [null,null,{right:44,bottom:28,top:32}]
+  ]){
    await resizeVisibleArea(page,height,offset);
    await inset(cut);
    const state=await search.evaluate((e,cut)=>{
@@ -44,11 +45,7 @@ async function checkPickerInsets(page,search){
    assert.deepEqual(state,[true,'Тишина',5,6,'backward',true,true,true,true,true],JSON.stringify(cut));
    assert.ok(await search.evaluate(hit));
   }
- }finally{
-  await resizeVisibleArea(page,null,null);
-  await inset({});
-  await session.detach();
- }
+ });
 }
 const ready=page=>page.locator('#sync-status[data-state=ready]').waitFor();
 try{
