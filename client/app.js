@@ -2503,8 +2503,11 @@ function revealCatalogSearch({layout=false,results=false}={}){
  // On rotation keep the draft return button with the query if both fit.
  // Otherwise the focused control takes priority over its neighbour.
  const button=fromSummon&&search?$('#catalog-return-to-summons')?.getBoundingClientRect?.():null;
- const start=button?.height&&button.top<bounds.top&&bounds.bottom-button.top<=bottom-top-2*margin
-  ?button.top:bounds.top;
+ // On keyboard resize, keep a wrapped search caption with the input when it fits.
+ const caption=layout&&search&&!draft?field.closest?.('label')?.getBoundingClientRect():null;
+ const group=button??caption;
+ const start=group?.height&&group.top<bounds.top&&bounds.bottom-group.top<=bottom-top-2*margin
+  ?group.top:bounds.top;
  if(bottom>top&&(start<top+margin||bounds.bottom>bottom-margin)){
   window.scrollBy({top:Math.round((start+bounds.bottom-top-bottom)/2),behavior:'instant'});
  }

@@ -143,9 +143,7 @@ try{
   await check(op);
  };
  await send('set',2);
- // The user can filter inventory while a resource receipt is still on the way.
- const pendingFilter=async(width,height)=>{
-  await page.setViewportSize({width,height});await frame(page);
+ const withPendingCharge=async run=>{
   let release,request;
   const held=new Promise(resolve=>release=resolve);
   const endpoint=origin+'/api/resources/change';
@@ -158,6 +156,40 @@ try{
    await edit.click();await operation.selectOption('spend');await amount.fill('1');
    const sent=page.waitForRequest(endpoint);
    await submit.tap();await sent;
+   await run(release);
+  }finally{
+   release();await request;await page.unroute(endpoint,handler);
+  }
+ };
+ // Follow a delayed inventory receipt into the catalogue with the keyboard open.
+ await page.setViewportSize({width:320,height:700});await frame(page);
+ const queryField=page.locator('#catalog-search input[name=q]');
+ await withPendingCharge(async release=>{
+  await page.locator('nav:visible [data-page=library]:visible').first().tap();
+  await queryField.tap();await queryField.fill('щит');await queryField.press('Shift+ArrowLeft');
+  await resizeVisibleArea(page,364,48);
+  release();await page.locator('#sync-status[data-state=ready]').waitFor();await frame(page);
+  assert.equal(await balance(),1);
+  await page.setViewportSize({width:700,height:320});await frame(page);
+  await resizeVisibleArea(page,186,48);
+  await page.screenshot({path:join(dir,'catalog-charge-rotation.png'),clip:{x:0,y:48,width:685,height:186}});
+  await assertEditorFocus(queryField);
+  assert.deepEqual(await queryField.evaluate(el=>[el.selectionStart,el.selectionEnd]),[2,3]);
+  await page.keyboard.insertText('п');
+ });
+ const restoredCharge=page.waitForResponse(origin+'/api/resources/change');
+ await undo.tap();assert.ok((await restoredCharge).ok());
+ await page.locator('#sync-status[data-state=ready]').waitFor();
+ assert.equal(await balance(),2);assert.equal(await queryField.inputValue(),'щип');
+ await resizeVisibleArea(page,null,null);
+ await page.locator('nav:visible [data-page=inventory]:visible').first().tap();
+ await edit.waitFor();
+ console.log('catalogue query and undo after rotation OK');
+ // The user can filter inventory while a resource receipt is still on the way.
+ const pendingFilter=async(width,height)=>{
+  await page.setViewportSize({width,height});await frame(page);
+  const endpoint=origin+'/api/resources/change';
+  await withPendingCharge(async release=>{
    const field=await search.elementHandle();
    await search.fill('зел');
    await search.evaluate(el=>el.scrollIntoView({block:'center'}));await frame(page);
@@ -263,9 +295,7 @@ try{
     assert.ok(await search.evaluate(el=>!el.closest('#inventory-page').style.paddingBlockEnd));
     await search.fill('зелье');await search.press('Enter');await frame(page);
    }
-  }finally{
-   release();await request;await page.unroute(endpoint,handler);
-  }
+  });
   const resetFilter=page.locator('#inventory-reset');
   if(width!==320){
    await search.press('Tab');await page.keyboard.press('Tab');await page.keyboard.press('Tab');
