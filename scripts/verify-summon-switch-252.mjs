@@ -137,6 +137,29 @@ async function check([width,height,theme]){
     assert.equal(await toggle.getAttribute('aria-expanded'),String(!collapsed));
     await resize(wide);await visible(next);
    }
+   // The opener moves between the heading and actor strip while the dialog
+   // is open. Equal names must not change which actor receives the next turn.
+   await next.press('Enter');await visible(next);
+   assert.equal(await current(),summon);
+   const second=await add(12);
+   assert.ok(second&&second!==summon);
+   await edits(4,5);
+   for(const [id,count] of [[second,'4'],[null,'1'],[summon,'0']]){
+    assert.equal(await current(),id);
+    for(const [size,key] of [[compact,true],[wide,false]]){
+     if(key)await manager.press('Enter');
+     else await manager.tap();
+     await l('#play-summon-dialog').waitFor();
+     await resize(size);
+     if(key)await keyboard.press('Escape');
+     else await click('#dialog .dialog-close');
+     await visible(manager);
+     assert.equal(await current(),id);
+     assert.equal(await actions(),count);
+    }
+    await next.press('Enter');await visible(next);
+   }
+   assert.equal(await current(),second);
    assert.equal(store.read().revision,before.revision);
    console.log(width,height,theme,'rotation OK');
    return;
