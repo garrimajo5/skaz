@@ -493,15 +493,24 @@ try{
         el.after(probe);
         const style=getComputedStyle(el);
         const bottom=probe.scrollHeight+parseFloat(style.paddingTop)-el.scrollTop;
+        const caption=el.labels[0].getBoundingClientRect();
+        const dialog=el.closest('dialog'),content=el.closest('#dialog-content').getBoundingClientRect();
+        const start=dialog.getBoundingClientRect().top+dialog.clientTop;
+        const top=Math.max(start,content.top,v.offsetTop);
+        const end=Math.min(start+dialog.clientHeight,content.bottom,v.offsetTop+v.height);
+        const clearance=Math.max(0,parseFloat(style.outlineWidth)+parseFloat(style.outlineOffset));
         probe.remove();
         return {
          visible:r.top>=v.offsetTop-1&&r.bottom<=v.offsetTop+v.height+1,
+         captionFits:r.bottom-caption.top+2*clearance<=end-top,
+         captionVisible:caption.top>=top-1&&r.bottom<=end+1,
          focus:document.activeElement===el,range:[el.selectionStart,el.selectionEnd,el.selectionDirection],
          scroll:el.scrollTop,bottom,line:parseFloat(style.lineHeight),height:el.clientHeight,
         };
        });
        const label=JSON.stringify({theme,name,mode,width,offset,result});
        assert.ok(result.visible&&result.focus,label);
+       if(result.captionFits)assert.ok(result.captionVisible,label);
        assert.deepEqual(result.range,[prefix.length-1,prefix.length,'backward'],label);
        if(mode==='manual')assert.equal(result.scroll,0,label);
        // The native editor can clip a few pixels of line leading at the bottom.
