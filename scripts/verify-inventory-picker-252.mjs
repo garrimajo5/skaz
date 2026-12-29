@@ -75,13 +75,16 @@ b=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.
     return Math.min(r.bottom,area.bottom)-Math.max(r.top,area.top);
    };
    return rows.filter(row=>height(row)>0).sort((a,b)=>height(b)-height(a))
-    .map(row=>row.querySelector('[data-pick-entry]').getAttribute('aria-label'));
+    .map(row=>{
+     const entry=row.querySelector('[data-pick-entry]');
+     return [entry.dataset.pickEntry,entry.getAttribute('aria-label')];
+    });
   });
   const [item]=await reading();
-  assert.ok(item&&await take.evaluate(focus));
+  assert.ok(item?.[0]&&item[1]&&await take.evaluate(focus));
   await inset({top:28,left:44});await frame();
   assert.ok(await take.evaluate(focus)&&await take.evaluate(hiddenAbove),'Keep reading after a late inset');
-  assert.ok((await reading()).includes(item),'Keep the same item on screen');
+  assert.ok((await reading()).some(([index,name])=>index===item[0]&&name===item[1]),'Keep the same item on screen');
   await key.press('Escape');await frame();
   assert.equal(writes.length,0);
  });
