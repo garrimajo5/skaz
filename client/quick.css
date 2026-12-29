@@ -612,6 +612,20 @@ nav i[hidden]{display:none}
 }
 .catalog-save-feedback { color: var(--red); line-height: 1.45; min-height: 2.9em; margin: 8px 0 0; }
 
+/* Reserve the actual wrapped retry message without announcing it before a failure. */
+#spellbook-save-feedback:empty::before {
+ content: attr(data-retry-text);
+ visibility: hidden;
+}
+/* Without the keyboard, cap the existing two-line allowance in real line
+   heights. A browser minimum font size can make 2.9em shorter than two lines. */
+#dialog:not([data-dialog-viewport="form"]) #spellbook-save-feedback:empty::before {
+ display: block;
+ max-height: max(2.9em, 70px); /* two 1.45 lines at the tested 24px minimum */
+ max-height: 2lh;
+ overflow: hidden;
+}
+
 /* Anchor the search controls; only the feedback and results need to scroll. */
 #dialog[data-catalog-picker] {
  --catalog-picker-viewport-height: 100vh;

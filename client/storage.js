@@ -2212,6 +2212,7 @@ const SkazStorage = (() => {
   function catalogSaveFeedback(id){return `<p id="${id}-feedback" class="catalog-save-feedback" role="status"></p>`;}
   function bindCatalogSave({formId,fieldId,saveId,back,operation,catalogId,readData,staleMessage,retryMessage,savedMessage,afterSave,returnAfterSave}){
     const form=$('#'+formId),field=$('#'+fieldId),save=$('#'+saveId),feedback=$('#'+saveId+'-feedback');
+    if(operation==='spell-set')feedback.dataset.retryText=retryMessage;
     const key=contextKey(),version=revision,characterId=activeContext.characterId;
     const openedPage=typeof page==='undefined'?null:page;
     const openedRoute=returnAfterSave&&typeof routeVersion==='number'?routeVersion:null;

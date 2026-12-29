@@ -3979,12 +3979,17 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false,saveF
  const refusal=saveFeedback||(field.dataset?.catalogSave==='blocked'
   ?field.closest('.catalog-write-controls')?.nextElementSibling:null);
  const caption=catalogEntryCaption(field);
- if(caption&&!refusal){
+ if(caption&&(!refusal||field.dataset?.catalogSave==='retry')){
   const start=caption.getBoundingClientRect().top;
-  const groupEnd=field.closest('.catalog-write-controls').getBoundingClientRect().bottom;
+  const group=field.closest('.catalog-write-controls');
+  const groupEnd=group.getBoundingClientRect().bottom;
   const room=bottom-top-outlineClearance;
   if(focused.bottom-start<=room){
-   const end=groupEnd-start<=room?groupEnd:focused.bottom;
+   // A compact spell editor shows the reason inside Retry. Include the full
+   // explanation from the start only when the label and controls still fit.
+   const feedback=group.nextElementSibling;
+   const reservedEnd=feedback?.dataset.retryText?feedback.getBoundingClientRect().bottom:groupEnd;
+   const end=reservedEnd-start<=room?reservedEnd:groupEnd-start<=room?groupEnd:focused.bottom;
    // Leave one pixel of slack to avoid alternating rounded scroll offsets.
    const gap=Math.max(0,Math.min(outlineClearance,room-(end-start)-1));
    if(start<top+gap)region.scrollTop+=Math.floor(start-top-gap);

@@ -1120,6 +1120,8 @@ test('an open spell form retries the same command after a lost response and keep
  const mark=h.get('#spellbook-status'),button=h.get('#spellbook-save');
  const submit=()=>h.get('#spellbook-form').onsubmit({preventDefault(){}});
  mark.value='prepared';
+ const feedback=h.get('#spellbook-save-feedback');
+ assert.ok(!feedback.textContent);
  const writing=submit();
  assert.match(h.dialog(),/id="spellbook-form"/);
  assert.equal(mark.disabled,true);
@@ -1132,6 +1134,7 @@ test('an open spell form retries the same command after a lost response and keep
  assert.equal(button.dataset.catalogSave,'retry');
  assert.equal(mark.value,'prepared');
  assert.match(h.get('#spellbook-save-feedback').textContent,/Повтори отправку/);
+ assert.equal(feedback.dataset.retryText,feedback.textContent,'reserve exactly the localized message');
  await submit();
  assert.deepEqual(calls,[calls[0],calls[0]]);
  assert.equal(calls[0].body.expectedRevision,3);
