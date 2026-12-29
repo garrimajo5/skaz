@@ -13,7 +13,8 @@ try{
   [390,844,'polar','lost'],[744,1133,'atlas','lost'],[1180,820,'coal','503'],
   [1512,982,'polar','lost'],[320,568,'coal','lost'],[568,320,'atlas','ok'],
   [390,844,'coal','lost',true],[820,1180,'polar','503',true],[1180,820,'atlas','lost',true],
-  [1512,982,'polar','403',true],[744,1133,'atlas','409',true]
+  [1512,982,'polar','403',true],[744,1133,'atlas','409',true],
+  [390,844,'coal','400',true],[1180,820,'atlas','422',true]
  ]){
   const f=createQuickAccessFixture({wizardBook:true});
   const p=await browser.newPage({viewport:{width,height},hasTouch:true});
@@ -66,17 +67,28 @@ try{
     await field.selectOption('remove');
     assert.ok(await receipt.isVisible());
     await save.press('Enter');
-    const blocked=mode==='403'||mode==='409';
+    const rejected=mode==='400'||mode==='422';
+    const blocked=rejected||mode==='403'||mode==='409';
     await l('#spellbook-save[data-catalog-save='+(blocked?'blocked':'retry')+']').waitFor();
     assert.equal(await receipt.count(),0);
     assert.equal(writes.length,2);
     assert.equal(writes[1].status,'remove');
     assert.equal(await mark(),mode==='lost'?undefined:'prepared');
     if(blocked){
+     if(rejected){
+      assert.match(await l('#spellbook-save-feedback').innerText(),/отклон/i);
+      assert.equal(await l('#sync-retry').count(),0);
+     }
      await p.keyboard.press('Escape');
      assert.equal(await b.getAttribute('aria-disabled'),'true');
      await b.press('Enter');
      assert.equal(await l('#dialog[open]').count(),0);
+     if(rejected){
+      await read.press('Enter');
+      await l('#dialog[open]').waitFor();
+      assert.match(await l('#dialog').innerText(),/Отметка отклонена/);
+      await p.keyboard.press('Escape');
+     }
      assert.equal(writes.length,2);
      assert.equal((await get('workspace')).revision,before+1);
     }else{

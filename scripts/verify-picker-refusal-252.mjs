@@ -166,15 +166,29 @@ async function verify(browser,spell,step,status){
   }
   await frame(page);
   if(status===403)await page.locator('#sync-status[data-status=denied]').waitFor();
-  // Inventory hides rows while a write awaits reconciliation. Do not retry the write.
-  if(!spell){
+  if(step==='leave'&&!spell)assert.equal(await page.locator('[data-inventory-index]').count(),0);
+  if(spell)assert.deepEqual(await visibleRows(page,spell),original,'Visible book before reconciliation');
+  const menu=page.locator('#session-menu-trigger');
+  const checkRefusal=async()=>{
+   await menu.tap();
+   assert.equal(await page.locator('#sync-retry').count(),0);
+   assert.ok(await page.locator('#sync-draft').isVisible());
+   if(status!==403){
+    assert.equal(await page.locator('#sync-status-caption').textContent(),'Запись отклонена');
+    const text=await page.locator('#session-menu-state').innerText();
+    assert.match(text,spell?/отклонил отметку заклинания/:/отклонил добавление предмета/);
+    assert.doesNotMatch(text,/Повторить сохранение|Нет ответа/);
+   }
+  };
+  await checkRefusal();
+  if(step==='leave'){
+   await page.reload();
    await page.locator('#sync-current').waitFor({state:'attached'});
-   if(step==='leave')assert.equal(await page.locator('[data-inventory-index]').count(),0);
-   await page.locator('#session-menu-trigger').tap();
-   await page.locator('#sync-current').tap();
-   await page.locator('#discard-draft').tap();
-   await page.locator('#sync-status[data-state=ready]').waitFor();
+   await checkRefusal();
   }
+  await page.locator('#sync-current').tap();
+  await page.locator('#discard-draft').tap();
+  await page.locator('#sync-status[data-state=ready]').waitFor();
   assert.deepEqual(await visibleRows(page,spell),original,'Visible rows after rejection');
   assert.equal(writes,1);
   assert.deepEqual(await snapshot(path),before);
@@ -187,7 +201,7 @@ try{
  for(const args of [[],['--blink-settings=minimumFontSize=24']]){
   const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args,ignoreDefaultArgs:['--hide-scrollbars']});
   try{
-   for(const [spell,status] of [[false,403],[false,422],[true,422]]){
+   for(const [spell,status] of [[false,403],[false,400],[false,422],[true,400],[true,422]]){
     for(const step of ['stay','close','leave'])await verify(browser,spell,step,status);
    }
   }
