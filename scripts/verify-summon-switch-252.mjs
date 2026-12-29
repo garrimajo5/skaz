@@ -160,6 +160,21 @@ async function check([width,height,theme]){
     await next.press('Enter');await visible(next);
    }
    assert.equal(await current(),second);
+   if(width===320){
+    for(let i=3;i<=12;i++)await add(12);
+    await next.press('Enter');await visible(next);
+    assert.equal(await current(),null);
+    assert.equal(await manager.getAttribute('aria-label'),'Призывы · 12');
+    for(const size of [compact,{width:1000,height:600},{width:1180,height:820},wide]){
+     await resize(size);await visible(next);
+     assert.ok(await manager.evaluate(el=>{
+      const label=el.querySelector('.play-roster-label'),count=el.querySelector('.play-roster-total');
+      return label?.textContent==='Призывы'&&count?.textContent==='12'&&
+       [label,count].every(part=>part.clientWidth>=part.scrollWidth&&part.clientWidth>0)&&
+       count.getBoundingClientRect().right<=el.getBoundingClientRect().right;
+     }),'full summon count at '+size.width);
+    }
+   }
    assert.equal(store.read().revision,before.revision);
    console.log(width,height,theme,'rotation OK');
    return;
