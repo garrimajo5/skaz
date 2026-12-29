@@ -4,7 +4,7 @@ import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const [pkg,mode]=process.argv.slice(2);
-if(!pkg||mode&&!['--large-type','--held-reply','--book','--book-large'].includes(mode))throw Error('Usage: node scripts/verify-navigation-history-252.mjs PLAYWRIGHT_PACKAGE [--large-type|--held-reply|--book|--book-large]');
+if(!pkg||mode&&!['--large-type','--held-reply','--book','--book-large','--book-undo'].includes(mode))throw Error('Usage: node scripts/verify-navigation-history-252.mjs PLAYWRIGHT_PACKAGE [--large-type|--held-reply|--book|--book-large|--book-undo]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const workspace=async()=>await (await fetch(origin+'/api/workspace')).json();
@@ -96,6 +96,79 @@ async function bookBack(browser){
   }
   assert.equal((await workspace()).revision,before.revision+1);
  }finally{if(fixture.server.listening)await fixture.stop()}
+}
+
+async function bookUndo(browser,width,height,theme){
+ const game=createQuickAccessFixture({campaignPeople:true});
+ let p,release;
+ try{
+  await new Promise((ok,fail)=>game.server.once('error',fail).listen(4337,'127.0.0.1',ok));
+  p=await browser.newPage({viewport:{width,height},hasTouch:true});
+  p.setDefaultTimeout(5000);
+  await p.addInitScript(t=>localStorage.setItem('skaz-theme',t),theme);
+  await p.route('**/*',r=>r.request().resourceType()==='font'?r.abort():r.continue());
+  await p.goto(origin+'/#spells');
+  const ready=p.locator('#sync-status[data-state=ready]');
+  await ready.waitFor();
+  const slots=p.locator('#magic-slot-balances button[data-resource=slot1][data-delta="-1"]');
+  const card=p.locator('#personal-spell-results [data-personal-spell]').first();
+  await card.waitFor();
+  assert.equal(await slots.count(),3);
+  const initial=await workspace();
+  await p.locator('.book-filters summary').press('Enter');
+  const input=p.locator('#personal-spell-search input');
+  await input.fill('shield');await input.press('Enter');
+  await card.filter({hasText:'Щит'}).waitFor();
+  await p.locator('.book-cast-link').press('Enter');
+  const url=origin+'/api/resources/change';
+  const gate=new Promise(resolve=>{release=resolve});
+  await p.route(url,async r=>{
+   const response=await r.fetch();
+   await gate;
+   await r.fulfill({response});
+  },{times:1});
+  await Promise.all([p.waitForRequest(url),p.locator('#quick-resource-list button[data-resource=slot1][data-delta="-1"]').last().press('Enter')]);
+  await p.setViewportSize({width:height,height:width});
+  await p.goBack();await check(p,'spells');
+  for(let i=0;i<60&&!await card.evaluate(e=>document.activeElement===e);i++)await p.keyboard.press('Tab');
+  await settle(p);
+  const position=()=>card.evaluate(e=>[scrollY,e.getBoundingClientRect().top,document.activeElement===e]);
+  const reading=await position();
+  assert.ok(reading[2]);
+  const undo=p.locator('#toast.show #undo');
+  const verify=async()=>{
+   assert.deepEqual(await position(),reading);
+   assert.ok(await undo.evaluate(b=>{
+    const r=b.getBoundingClientRect();
+    return b.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+   }));
+   const covered=await card.evaluate(e=>{
+    const toast=document.querySelector('#toast').getBoundingClientRect();
+    const range=document.createRange(),nodes=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);
+    while(nodes.nextNode()){
+     range.selectNodeContents(nodes.currentNode);
+     for(const r of range.getClientRects()){
+      if(r.width&&r.height&&r.left<toast.right&&r.right>toast.left&&r.top<toast.bottom&&r.bottom>toast.top)return nodes.currentNode.textContent;
+     }
+    }
+    return null;
+   });
+   assert.equal(covered,null,'receipt over '+covered);
+  };
+  await verify();
+  release();await ready.waitFor();await settle(p);
+  await verify();
+  assert.equal(await slots.count(),2);
+  await undo.tap();await ready.waitFor();await slots.nth(2).waitFor();
+  assert.equal(await slots.count(),3);
+  assert.equal((await workspace()).revision,initial.revision+2);
+  assert.equal(await input.inputValue(),'shield');
+  console.log('book undo',width,height,theme,'OK');
+ }finally{
+  release?.();
+  await p?.close();
+  if(game.server.listening)await game.stop();
+ }
 }
 
 async function fallback(browser){
@@ -649,8 +722,10 @@ async function pendingSuite(browser){
 
 const browser=await chromium.launch({channel:'msedge',args:mode&&mode!=='--book'?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
 try{
- const book=mode==='--book'||mode==='--book-large';
- if(book)await bookBack(browser);
+ const book=mode?.startsWith('--book');
+ if(mode==='--book-undo'){
+  for(const size of [[320,568,'atlas'],[568,320,'atlas'],[390,844,'coal'],[744,1133,'polar']])await bookUndo(browser,...size);
+ }else if(book)await bookBack(browser);
  else if(mode==='--held-reply')await heldSuite(browser);
  else await pendingSuite(browser);
  if(!book&&mode!=='--held-reply'&&process.env.SKAZ_QA_PENDING_NAV!=='1'){
