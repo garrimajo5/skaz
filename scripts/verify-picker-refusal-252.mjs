@@ -7,7 +7,7 @@ import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 import {withPickerInsets} from './picker-insets-252.mjs';
 
 const [pkg,mode,...extra]=process.argv.slice(2);
-if(!pkg||extra.length||mode&&mode!=='--quota')throw Error('Usage: node scripts/verify-picker-refusal-252.mjs PLAYWRIGHT_PACKAGE_JSON [--quota]');
+if(!pkg||extra.length||mode&&!['--quota','--history'].includes(mode))throw Error('Usage: node scripts/verify-picker-refusal-252.mjs PLAYWRIGHT_PACKAGE_JSON [--quota|--history]');
 const quota=mode==='--quota';
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
@@ -148,11 +148,74 @@ async function retryFromMenu(page,menu,path,status){
  await frame(page);
 }
 
-async function verify(browser,spell,step,status,retry=false){
+async function verifyDraftHistory(page,body,{width,height,keyboard,theme}){
+ const activate=button=>keyboard?button.press('Enter'):button.tap();
+ const nav=route=>page.locator('nav:visible [data-page='+route+']');
+ const trigger=page.locator('#session-menu-trigger');
+ const resize=async(w,h)=>{
+  await page.setViewportSize({width:w,height:h});
+  await frame(page);
+ };
+ const focused=async target=>{
+  await frame(page);
+  assert.ok(await target.evaluate(el=>{
+   const r=el.getBoundingClientRect();
+   return document.activeElement===el&&el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+  }),theme+' '+width+' '+target);
+ };
+ const openList=async()=>{
+  await activate(trigger);
+  await activate(page.locator('#data-settings'));
+  await activate(page.locator('#saved-drafts'));
+  const button=page.locator('[data-draft-index]');
+  const [file]=await Promise.all([page.waitForEvent('download'),activate(button)]);
+  try{
+   const {command}=JSON.parse(await readFile(await file.path(),'utf8'));
+   assert.equal(command.mutationId,body.mutationId);
+   assert.equal(command.catalogRefusal,422);
+  }finally{await file.delete();}
+ };
+ await page.keyboard.press('Escape');
+ await resize(width,height);
+ // The book link pushes a new entry. Ordinary navigation replaces that entry.
+ const initial=await page.evaluate(()=>history.length);
+ await activate(page.locator('.book-cast-link').first());
+ await page.locator('body[data-page=play]').waitFor();
+ await activate(nav('hero'));
+ await page.locator('body[data-page=hero]').waitFor();
+ assert.equal(await page.evaluate(()=>history.length),initial+1);
+ await openList();
+ await resize(height,width);
+ await page.keyboard.press('Escape');
+ await focused(trigger);
+ for(const route of ['spells','hero']){
+  await openList();
+  if(route==='spells'){
+   await resize(width,height);
+   await page.goBack();
+  }else{
+   await resize(height,width);
+   await page.goForward();
+  }
+  await page.locator('body[data-page='+route+']').waitFor();
+  await frame(page);
+  assert.equal(await page.locator('dialog[open]').count(),0,route);
+  await focused(nav(route));
+  assert.equal(await nav(route).getAttribute('aria-current'),'page');
+  assert.equal(await page.locator('#sync-retry').count(),0);
+ }
+ await activate(nav('spells'));
+ await page.locator('body[data-page=spells]').waitFor();
+ assert.equal(await page.locator('body').getAttribute('data-theme'),theme);
+ console.log('draft history',theme,width,keyboard?'keyboard':'touch');
+}
+
+async function verify(browser,spell,step,status,retry=false,historyCase=null){
  const firstStatus=retry?503:status;
  const page=await browser.newPage({viewport:{width:390,height:844},hasTouch:true});
  try{
   page.setDefaultTimeout(5000);
+  if(historyCase)await page.addInitScript(theme=>localStorage.setItem('skaz-theme',theme),historyCase.theme);
   const path=spell?'spellbook':'inventory';
   const before=await snapshot(path);
   let ran=false;
@@ -280,6 +343,10 @@ async function verify(browser,spell,step,status,retry=false){
    await page.reload();
    await page.locator('#sync-current').waitFor({state:'attached'});
    await checkRefusal();
+   if(historyCase){
+    await verifyDraftHistory(page,writes[0],historyCase);
+    await checkRefusal();
+   }
    if(retry||quota){
     const direct=await verifyRefusedDraft(page,writes[0],status);
     await page.locator('#data-settings').tap();
@@ -314,6 +381,14 @@ try{
  for(const args of [[],['--blink-settings=minimumFontSize=24']]){
   const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args,ignoreDefaultArgs:['--hide-scrollbars']});
   try{
+   if(mode==='--history'){
+    for(const theme of ['polar','coal','atlas']){
+     for(const [width,height] of [[390,844],[744,1133]]){
+      for(const keyboard of [false,true])await verify(browser,true,'leave',422,false,{width,height,keyboard,theme});
+     }
+    }
+    continue;
+   }
    for(const [spell,status] of [[false,403],[false,400],[false,422],[true,400],[true,422]]){
     if(quota){await verify(browser,spell,'leave',status);continue;}
     for(const step of ['stay','close','leave'])await verify(browser,spell,step,status);
