@@ -534,7 +534,12 @@ async function heldIcon(browser,width,height,theme,target='spells'){
   await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
   await page.goBack();await page.waitForURL('**/#inventory');await settle(page);
   // On narrow docks Back must reveal Inventory even if this moves a different icon under the finger.
-  if(mustPan)assert.ok(await inventoryVisible(),'Back must reveal the inventory tab');
+  if(mustPan){
+   assert.ok(await inventoryVisible(),'Back must reveal the inventory tab');
+   const underFinger=await page.evaluate(p=>document.elementFromPoint(p.x,p.y)?.closest('.bottomnav button')?.dataset.page,point);
+   assert.ok(underFinger&&underFinger!==target,'expected a neighbouring tab after panning');
+   console.log('after pan',width,target,'→',underFinger);
+  }
   else assert.ok(await hit(),'the same icon must still be under the finger');
   await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
   await settle(page);
