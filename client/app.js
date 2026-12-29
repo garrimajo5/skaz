@@ -1760,6 +1760,24 @@ function restoreWorkspaceHistory(){
  // If the old position is unknown, keep the destination and append the open screen.
  displayedWorkspaceEntry=pushWorkspaceHistory('#'+page);
 }
+let castingOrigin=null;
+function revealBookOnBack(nav,origin){
+ if(!origin||origin.scope!==workspaceMemoryScope()||!sameWorkspaceEntry(origin.entry,displayedWorkspaceEntry))return;
+ if(origin.width===window.innerWidth&&origin.height===window.innerHeight)return;
+ const link=$('.book-cast-link'),route=routeVersion;
+ // Let the browser restore the old pixel offset first. Keep keyboard focus on the tab.
+ requestAnimationFrame(()=>{
+  if(!link?.isConnected||route!==routeVersion||document.activeElement!==nav||
+     origin.scope!==workspaceMemoryScope()||$('#dialog')?.open)return;
+  const {top,bottom}=workspaceVerticalBounds(window.visualViewport,link);
+  const bounds=link.getBoundingClientRect();
+  if(bounds.height>bottom-top)return;
+  if(bounds.top<top||bounds.bottom>bottom){
+   window.scrollBy({top:Math.round((bounds.top+bounds.bottom-top-bottom)/2),behavior:'instant'});
+  }
+  revealBelowFixedCrest(link);
+ });
+}
 function followWorkspaceHash({focusDestination=null,type}={}){
  const previous=seenWorkspaceEntry;
  seenWorkspaceEntry=observeWorkspaceHistory();
@@ -1782,12 +1800,14 @@ function followWorkspaceHash({focusDestination=null,type}={}){
  }
  const section=destination==='campaign'
   ?campaignSectionsByEntry.get(campaignHistoryKey(seenWorkspaceEntry))??(revisit?'overview':null):null;
+ const origin=page==='play'&&destination==='spells'?castingOrigin:null;
  const reached=go(destination,section,{restoreHistory:restoreWorkspaceHistory,focusDestination});
  // The browser restores scroll after popstate. A heading may end up offscreen,
  // but the active navigation button stays visible without moving the document.
  if(type==='popstate'&&!focusDestination&&reached===page&&!$('#dialog')?.open){
   const target=$$(workspaceNavButtons+'[aria-current="page"]').find(button=>button.getClientRects().length);
   target?.focus({preventScroll:true});
+  if(origin&&target)revealBookOnBack(target,origin);
   // A restored People entry may start on a narrow sidebar. Its Campaign
   // button stays mounted when the separate People shortcut becomes visible.
   if(section==='people'&&target?.dataset.page==='campaign'&&workspaceResizeFocus?.target===target){
@@ -1821,6 +1841,7 @@ function go(p, campaignSection=null, {scrollTop=0,returnToSummons=null,focusDest
  if(page!==p){
   routeVersion++;
   magicDraftReturn=null;
+  castingOrigin=null;
   if(closesDialog)closeModal();
  }
  page=p;
@@ -3440,8 +3461,13 @@ document.addEventListener('click',e=>{
  const target=link.hash.slice(1);
  if(target===page)return;
  const scrollTop=window.scrollY;
+ const entry=displayedWorkspaceEntry;
  pushWorkspaceHistory(link.hash);
- if(target==='play'){SkazPlay.returnToCasting();return;}
+ if(target==='play'){
+  SkazPlay.returnToCasting();
+  castingOrigin={entry,scope:workspaceMemoryScope(),width:window.innerWidth,height:window.innerHeight};
+  return;
+ }
  go(target,null,{scrollTop});
 });
 document.addEventListener('click',e=>{
