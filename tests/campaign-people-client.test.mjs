@@ -636,11 +636,12 @@ test('a late duplicate preserves editor position and ignores stale names and oth
  const hint={hidden:true,closest:()=>content};
  const field={getBoundingClientRect:()=>({top:370+(hint.hidden?0:172)-content.scrollTop})};
  const document={activeElement:field};
- const meta={form:{elements:{name},contains:node=>node===field||node===name}};
+ const meta={form:{elements:{name},closest:()=>content,contains:node=>node===field||node===name}};
  let editor=meta;
  const scope=vm.createContext({document,window:{visualViewport:{scale:1}},
   activeEditor:value=>value===editor,el:()=>hint,api:()=>({list:async()=>({people:[{name:'гонец'}]})})});
  vm.runInContext(code,scope);
+ vm.runInContext(readFileSync(new URL('../client/ui.js',import.meta.url),'utf8'),scope);
  const suggest=()=>scope.suggestDuplicate(meta);
  const changed=suggest();
  name.value='Кузнец';await changed;

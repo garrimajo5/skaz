@@ -197,13 +197,22 @@ details.campaign-record > summary {
   display: block;
 }
 
+/* Reserve the wrapped save notice after the actions so a centred dialog
+   keeps its height without pushing the fields down on the first input. */
+.campaign-save-note:empty::before {
+  content: attr(data-saved-message);
+  visibility: hidden;
+  display: block;
+}
+
 .campaign-form fieldset {
   display: grid;
   gap: 8px;
   min-width: 0;
 }
 
-.campaign-kind label {
+.campaign-kind label,
+.campaign-form .campaign-check {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -212,7 +221,8 @@ details.campaign-record > summary {
   cursor: pointer;
 }
 
-.campaign-kind input[type="radio"] {
+.campaign-kind input[type="radio"],
+.campaign-check input[type="checkbox"] {
   flex: none;
   width: 18px;
   height: 18px;

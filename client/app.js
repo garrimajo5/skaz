@@ -3933,7 +3933,7 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const kindGroup=kind&&kind.getBoundingClientRect().height+2*outlineClearance<=bottom-top?kind:null;
  // Native focus scrolling may reveal the input while leaving its label above the viewport.
  const label=classCard||(agreementField?field.closest('label'):null)||(advancementField?field.closest('.advancement-field'):null)
-  ||editorFieldLabel(field)||kindGroup||(kind?field.closest('label'):null)
+  ||editorFieldLabel(field)||kindGroup||field.closest('.campaign-kind label, .campaign-check')
   ||(resizeFocus?field.closest('#sheet-form .sheet-counter label, .catalog-write-controls'):null);
  const labelBounds=label?.getBoundingClientRect();
  const showLabel=labelBounds&&labelBounds.height+2*outlineClearance<=bottom-top;
