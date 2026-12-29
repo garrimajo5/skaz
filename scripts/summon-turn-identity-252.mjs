@@ -20,6 +20,10 @@ export async function assertLabelClearance(field){
 async function checkActorNavigation(page,manager,tap,frame,verify){
  const nav=page.locator('.sidebar nav:visible,.bottomnav:visible');
  const original=page.viewportSize();
+ const story=page.locator('#hero-bio-input-backstory');
+ const cursor=()=>story.evaluate(n=>[n.value,n.selectionStart,n.selectionEnd,n.selectionDirection]);
+ const allies=page.locator('#hero-allies-heading');
+ let draft;
  const resize=async(width,height)=>{await page.setViewportSize({width,height});await frame(page)};
  const hit=el=>{
   const r=el.getBoundingClientRect();
@@ -40,9 +44,29 @@ async function checkActorNavigation(page,manager,tap,frame,verify){
    const back=people?page.getByRole('button',{name:'Вернуться в игру',exact:true}):nav.locator('[data-page=play]');
    const destination=page.locator(people?'.campaign-sections button[data-target=people][aria-current=page]':'body[data-page='+route+']');
    await destination.waitFor();
+   if(route==='hero'){
+    // A summon is active, but the unsaved biography belongs to the hero.
+    await tap(page.locator('#hero-jump-backstory'));
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'hero-backstory-heading');
+    if(!draft){
+     await page.locator('#hero-bio-edit-backstory').press('Enter');
+     await story.fill('Встретили двух сов у маяка.\n'.repeat(12));
+     await story.press('Control+Home');
+     for(let i=0;i<5;i++)await story.press('ArrowDown');
+     await story.press('Shift+End');
+     draft=await cursor();
+     assert.ok(draft[2]>draft[1]);
+    }else assert.deepEqual(await cursor(),draft);
+    await tap(page.locator('#hero-jump-allies'));
+   }
    await back.waitFor();
    await resize(h,w);
    await destination.waitFor();
+   if(route==='hero'){
+    assert.ok(await allies.evaluate(hit),'allies visible after rotation '+h);
+    assert.ok(await allies.evaluate(n=>n===document.activeElement),'allies focused after rotation '+h);
+    assert.deepEqual(await cursor(),draft);
+   }
    await tap(back);
    await page.locator('body[data-page=play]').waitFor();
    await verify();
@@ -52,7 +76,7 @@ async function checkActorNavigation(page,manager,tap,frame,verify){
   }
  }
  await resize(original.width,original.height);
- console.log('15 rotated returns via sheet, magic and people OK');
+ console.log('15 rotated returns via sheet, magic and people with biography selection OK');
 }
 
 // Uses a fresh browser context from verify-summon-list-252.mjs.
