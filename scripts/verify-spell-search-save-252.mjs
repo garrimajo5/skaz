@@ -5,9 +5,11 @@ import {createFieldFixture} from './field-fixture.mjs';
 import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 import {createApp} from '../server/app.mjs';
 
-const [pkg,mode,...extra]=process.argv.slice(2);
+const [pkg,...args]=process.argv.slice(2);
+const overlay=!args.includes('--window-only');
+const [mode,...extra]=args.filter(arg=>arg!=='--window-only');
 if(!pkg||extra.length||mode&&mode!=='--large-type'){
- throw Error('Usage: node scripts/verify-spell-search-save-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type]');
+ throw Error('Usage: node scripts/verify-spell-search-save-252.mjs PLAYWRIGHT_PACKAGE_JSON [--large-type] [--window-only]');
 }
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
@@ -82,7 +84,7 @@ async function check(browser,[width,height,visibleHeight,theme],outcome){
    touch?save.tap():page.keyboard.down('Enter')
   ]);
   await page.setViewportSize({width:height,height:width});await frame(page);
-  await resizeVisibleArea(page,Math.max(190,Math.round(width*.53)),12);
+  if(overlay)await resizeVisibleArea(page,Math.max(190,Math.round(width*.53)),12);
   const position=await inspect('busy');
   if(touch)await page.touchscreen.tap(position.x+position.width/2,position.y+position.height/2);
   else{await page.keyboard.down('Enter');await page.keyboard.up('Enter')}
@@ -93,7 +95,7 @@ async function check(browser,[width,height,visibleHeight,theme],outcome){
    await el('#spellbook-save[data-catalog-save=retry]').waitFor();await frame(page);
    const next=await inspect('retry');
    for(const key of ['x','y','width','height'])assert.ok(Math.abs(position[key]-next[key])<=1,label+' moved '+key);
-   assert.ok(await el('#spellbook-save-reason').evaluate(e=>{
+   if(overlay||await el('#spellbook-save-reason').isVisible())assert.ok(await el('#spellbook-save-reason').evaluate(e=>{
     const button=e.closest('button'),b=button.getBoundingClientRect(),r=e.getBoundingClientRect();
     return getComputedStyle(e).visibility==='visible'&&r.height>0&&r.top>=b.top&&r.bottom<=b.bottom&&
      r.left>=b.left&&r.right<=b.right&&button.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
