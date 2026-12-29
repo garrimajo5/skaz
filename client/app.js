@@ -736,6 +736,10 @@ function spellsPage(){
  const content=magicResources()+runeShaperPanel()+highSorceryPanel()+selectedFeatSpellPanels()+SkazSpellbook.view()+`<details class="demo-section"><summary>Демонстрационные заклинания и ячейки барда 5 уровня</summary>${demoSpellsPage({showHeading:false})}</details>`;
  return renderPreparation({title:'Магия',actions:spellbookActions(),content});
 }
+function syncSlotHint(container){
+ const hint=container?.querySelector('.tracker-hint');
+ if(hint)hint.hidden=!container.querySelector('.tracker-mark');
+}
 function updateSpellbookResources(screen,settled){
  const actions=screen.querySelector('.workspace-actions');
  if(!actions||!screen.querySelector('.personal-book')||!SkazSpellbook.updateResources(settled))return false;
@@ -753,6 +757,7 @@ function updateSpellbookResources(screen,settled){
    const position=slots.contains(active)?trackerPosition(active.closest('.resource-dots :is(button, .tracker-empty)')):null;
    const preserveScroll=position&&visibleSectionTop(active)===null;
    if(!sameStats||!patchResourceTrackers(slots,draft))slots.replaceChildren(draft);
+   syncSlotHint(slots);
    // A numeric restore disables itself at the maximum even without a rebuild.
    if(position)restoreQuickResourceFocus(slots,position,preserveScroll);
    slots._resourceMarkup=markup;
@@ -1557,6 +1562,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   if(!retainedPreparation){
    if(quick.parentElement!==home) home.append(quick);
    main.innerHTML=({hero,spells:spellsPage,journal,quests,map:mapPage,library,inventory:inventoryPage}[page]||hero)();
+   if(page==='spells')syncSlotHint(main.querySelector('#magic-slot-balances'));
    if(page==='library')SkazCatalog.rememberResults?.(main.querySelector('#catalog-results'));
   }
  }
