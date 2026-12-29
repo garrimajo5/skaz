@@ -612,8 +612,10 @@ const SkazStorage = (() => {
     const previousState=box.dataset.state;
     box.dataset.state = status==='loading'||chip.kind==='saving' ? 'busy' :
       chip.kind==='saved' ? 'ready' : ['offline','warning'].includes(chip.icon) ? 'problem' : 'neutral';
-    if(previousState!==box.dataset.state&&typeof scheduleWorkspaceNotice==='function'&&
-      document.getElementById('toast')?.dataset?.bookSaved==='true')scheduleWorkspaceNotice();
+    if(previousState!==box.dataset.state&&typeof scheduleWorkspaceNotice==='function'){
+      const notice=document.getElementById('toast')?.dataset;
+      if(notice?.bookSaved==='true'||notice?.biographyStatus)scheduleWorkspaceNotice();
+    }
     const menuTrigger = document.getElementById('session-menu-trigger');
     if(menuTrigger) menuTrigger.title = 'Меню СКАЗ. ' + chip.text;
     const historyButton = document.getElementById('sync-history-chip');
