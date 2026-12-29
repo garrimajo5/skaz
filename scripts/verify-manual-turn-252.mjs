@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {frame,resizeVisibleArea,assertEditorFocus} from './summon-viewport-252.mjs';
 import {holdEnter} from './hold-enter-252.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
@@ -12,6 +13,30 @@ const browser=await chromium.launch({
  ...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),
  ignoreDefaultArgs:['--hide-scrollbars'],
  args:mode?['--blink-settings=minimumFontSize=24']:[]});
+
+async function verifyCounterLabels(page){
+ const reaction=page.locator('#play-turn-reaction');
+ await reaction.tap();
+ const form=page.locator('#play-turn-form');
+ const remaining=form.locator('[name=remaining]');
+ await remaining.fill('2');
+ for(const [width,height,visible,offset] of [[320,568,220,4],[568,320,165,25],[820,1180,335,0],[1180,820,245,30],[320,568,220,0]]){
+  await page.setViewportSize({width,height});
+  await resizeVisibleArea(page,visible,offset);
+  for(const [key,name] of [['','remaining'],['Tab','maximum'],['Tab',''],['Shift+Tab','maximum'],['Shift+Tab','remaining']]){
+   if(key)await page.keyboard.press(key);
+   await frame(page);
+   const target=form.locator(name?'[name='+name+']':'button[type=submit]');
+   await assertEditorFocus(target);
+  }
+  assert.equal(await remaining.inputValue(),'2');
+ }
+ await resizeVisibleArea(page,null,null);
+ await page.keyboard.press('Escape');
+ await form.waitFor({state:'hidden'});
+ assert.ok(await reaction.evaluate(el=>el===document.activeElement));
+}
+
 
 async function play(width,height,theme){
  const fixture=createQuickAccessFixture();
@@ -67,6 +92,7 @@ async function play(width,height,theme){
   const start=await measure();
   await tap(l('#play-battle-toggle'));
   assert.deepEqual(await measure(),start,'entering combat moved counters');
+  if(width===320){await verifyCounterLabels(page);await counts(1,1)}
   await cast('magic-missile');
   await counts(1,1);
   assert.equal((await read()).state.slots[1],2);

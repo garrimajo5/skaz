@@ -6,10 +6,13 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 
 const mode=process.argv[3];
+const mobileTouch=mode==='--command-touch-mobile'||mode==='--health-touch-mobile';
 const checks=new Map([
+ ['--command-touch-mobile',verifyCommandTouch],['--health-touch-mobile',verifyHealthTouch],
  ['--short-sidebar',verifyShortSidebar],['--short-sidebar-fallback',verifyShortSidebar],
  ['--tablet-route',verifyTabletRoute],['--dock-pan',verifyDockPan],
- ['--command-touch',verifyCommandTouch],['--interrupted-touch',verifyInterruptedTouch],['--dock-press',verifyDockPress],['--sidebar-press',verifySidebarPress],['--dock-focus',verifyDockFocus],['--note-route',verifyNoteRoute],
+ ['--transfer-focus',verifyTransferFocus],['--book-tab',verifyBookTab],
+ ['--command-touch',verifyCommandTouch],['--interrupted-touch',verifyInterruptedTouch],['--dock-press',verifyDockPress],['--sidebar-press',verifySidebarPress],['--keyboard-dock',verifyKeyboardDock],['--dock-focus',verifyDockFocus],['--note-route',verifyNoteRoute],
  ['--heading',verifyHeadingInsets],['--resources',verifyResourceInsets],
  ['--sheet',verifySheetInsets],['--health',verifyHealthInsets],['--health-touch',verifyHealthTouch],
  ['--wallet',verifyWalletInsets],['--combat',verifyCombatInsets],
@@ -60,6 +63,59 @@ async function verifyTabletRoute(page,_session,size){
   else await page.locator('#catalog-search input[name=q]').waitFor();
   if(active!==focus)assert.notEqual(page.url(),url);
  }
+}
+
+async function verifyKeyboardDock(page,session,size){
+ const dock=page.locator('.bottomnav'),buttons=dock.locator('button:visible');
+ const input=page.locator('#personal-spell-search input[name=q]');
+ const bounds=()=>dock.evaluate(el=>el.getBoundingClientRect().bottom);
+ const check=async(index)=>{
+  await settle(page);
+  const position=await buttons.nth(index).evaluate(b=>{
+   const r=b.getBoundingClientRect(),v=visualViewport;
+   return {focus:b===document.activeElement,top:r.top,bottom:r.bottom,
+    start:v.offsetTop,end:v.offsetTop+v.height,
+    hit:b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))};
+  });
+  assert.ok(position.focus&&position.hit&&position.top>=position.start&&position.bottom<=position.end,
+   JSON.stringify({size,index,position}));
+ };
+ page.setDefaultTimeout(5000);
+ await page.setViewportSize({width:390,height:844});await settle(page);
+ if(!await input.isVisible())await page.locator('.book-filters summary').tap();
+ await input.fill('Северный маяк');
+ await resizeVisibleArea(page,270,0);
+ await input.press('Enter');await settle(page);
+ await page.locator('#personal-spell-results [data-personal-spell]').first().waitFor({state:'hidden'});
+ assert.equal(await bounds(),844);
+ for(let i=0;i<16&&!await buttons.first().evaluate(b=>b===document.activeElement);i++){
+  await page.keyboard.press('Tab');await settle(page);
+ }
+ await check(0);
+ await page.keyboard.press('Shift+Tab');await settle(page);
+ assert.equal(await bounds(),844);
+ assert.ok(await page.locator('.book-cast-link').evaluate(el=>{
+  const r=el.getBoundingClientRect();
+  return el===document.activeElement&&r.top>=0&&r.bottom<=visualViewport.height;
+ }));
+ await page.keyboard.press('Tab');await check(0);
+ for(let i=1;i<await buttons.count();i++){
+  await page.keyboard.press('Tab');await check(i);
+ }
+ const last=await buttons.count()-1;
+ await resizeVisibleArea(page,270,42,'scroll');await check(last);
+ assert.equal(await bounds(),312);
+ for(const [width,height,available,offset] of [[844,390,180,25],[320,568,235,0],[820,1180,380,30],[390,844,270,0]]){
+  await page.setViewportSize({width,height});await settle(page);
+  await resizeVisibleArea(page,available,offset);
+  await check(last);
+ }
+ await resizeVisibleArea(page,null,null);await check(last);
+ assert.equal(await bounds(),844);
+ assert.equal(await input.inputValue(),'Северный маяк');
+ await page.keyboard.press('Enter');
+ await page.locator('#catalog-search').waitFor();
+ console.log(size,'keyboard dock OK');
 }
 
 async function verifyDockFocus(page,session,size){
@@ -173,6 +229,94 @@ async function verifySidebarPress(page,session,size){
  console.log(size,presses,'sidebar presses OK');
 }
 
+async function verifyBookTab(page,session,size){
+ page.setDefaultTimeout(5000);
+ const query=page.locator('#personal-spell-search input[name=q]');
+ const cards=page.locator('#personal-spell-results [data-personal-spell]');
+ const visible=async(index,width)=>{
+  const geometry=await cards.nth(index).evaluate(button=>{
+   const title=button.querySelector('strong').getBoundingClientRect();
+   const v=visualViewport,hit=document.elementFromPoint(title.x+title.width/2,title.y+title.height/2);
+   return {focus:button===document.activeElement,hit:button.contains(hit),
+    top:title.top,bottom:title.bottom,first:v.offsetTop,last:v.offsetTop+v.height};
+  });
+  assert.ok(geometry.focus&&geometry.hit&&geometry.top>=geometry.first&&geometry.bottom<=geometry.last,
+   JSON.stringify({size,width,index,geometry}));
+ };
+ for(const [width,height,available,offset] of [[390,844,270,0],[844,390,180,25],[320,568,210,25],[568,320,165,18],[820,1180,365,45],[1180,820,245,0]]){
+  await page.setViewportSize({width,height});await settle(page);
+  if(!await query.isVisible())await page.locator('.book-filters summary').tap();
+  await query.fill('огонь');await query.scrollIntoViewIfNeeded();await settle(page);
+  await resizeVisibleArea(page,available,offset);await settle(page);
+  const count=await cards.count();
+  assert.ok(count>2);
+  for(let i=0;i<16&&!await cards.first().evaluate(b=>b===document.activeElement);i++){
+   await page.keyboard.press('Tab');await settle(page);
+  }
+  await visible(0,width);
+  for(let i=1;i<count;i++){
+   await page.keyboard.press('Tab');await settle(page);await visible(i,width);
+  }
+  for(let i=count-2;i>=0;i--){
+   await page.keyboard.press('Shift+Tab');await settle(page);await visible(i,width);
+  }
+  assert.equal(await query.inputValue(),'огонь');
+  await resizeVisibleArea(page,null,null);await settle(page);
+  assert.equal(await page.locator('.personal-book').evaluate(el=>el.style.paddingBlockEnd),'');
+ }
+ console.log(size,'book titles OK');
+}
+
+async function verifyTransferFocus(page,session,size){
+ const query=page.locator('#campaign-query');
+ const block=page.locator('.campaign-transfer');
+ page.setDefaultTimeout(5000);
+ await page.setViewportSize({width:390,height:844});await settle(page);
+ await page.locator('.bottomnav [data-page=campaign]').tap();
+ await page.locator('.campaign-sections [data-target=people]').tap();
+ await query.fill('Северная башня');await settle(page);
+ const visible=async selector=>{
+  await settle(page);
+  const target=page.locator(selector);
+  const result=await target.evaluate(el=>{
+   const v=visualViewport,box=el.getBoundingClientRect();
+   const label=el.closest('label')?.getBoundingClientRect();
+   const r=label&&label.height+10<=v.height-60?label:box;
+   const hit=document.elementFromPoint(box.x+box.width/2,box.y+box.height/2);
+   return {focus:document.activeElement===el,hit:el.contains(hit),top:r.top,bottom:r.bottom,
+    start:v.offsetTop,end:v.offsetTop+v.height};
+  });
+  assert.ok(result.focus&&result.hit&&result.top>=result.start&&result.bottom<=result.end,
+   JSON.stringify({size,selector,result}));
+ };
+ const step=async(key,selector)=>{await page.keyboard.press(key);await visible(selector);};
+ await resizeVisibleArea(page,270,0);
+ await visible('#campaign-query');
+ await step('Tab','#campaign-search-submit');
+ await step('Tab','.campaign-transfer > summary');
+ await step('Enter','.campaign-transfer > summary');
+ assert.ok(await block.evaluate(el=>el.open));
+ await step('Tab','[data-campaign-action=transfer-export]');
+ await step('Tab','#campaign-transfer-file');
+ // Never activate export or choose a file. Follow focus through rotation.
+ for(const [width,height,available,offset] of [[844,390,180,25],[320,568,240,0],[820,1180,380,30],[1180,820,245,0],[390,844,270,0]]){
+  await page.setViewportSize({width,height});await settle(page);
+  await resizeVisibleArea(page,available,offset);
+  await visible('#campaign-transfer-file');
+ }
+ await step('Shift+Tab','[data-campaign-action=transfer-export]');
+ await step('Shift+Tab','.campaign-transfer > summary');
+ await step('Enter','.campaign-transfer > summary');
+ assert.ok(!await block.evaluate(el=>el.open));
+ await step('Shift+Tab','#campaign-search-submit');
+ await step('Shift+Tab','#campaign-query');
+ assert.equal(await query.inputValue(),'Северная башня');
+ await resizeVisibleArea(page,null,null);
+ await visible('#campaign-query');
+ assert.equal(await page.locator('#campaign-screen').evaluate(el=>el.style.paddingBlockEnd),'');
+ console.log(size,'campaign transfer focus OK');
+}
+
 async function verifyCommandTouch(page,session,size){
  page.setDefaultTimeout(5000);
  const touch=(type,p)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:p?[p]:[]});
@@ -207,9 +351,11 @@ async function verifyCommandTouch(page,session,size){
   const second=page.locator('[data-play-cast-level$="magic-missile"][data-level="2"]');
   await second.tap();await settle(page);
   assert.equal(await second.getAttribute('aria-pressed'),'true');
-  await resize(440,800);
+  // Mobile Chromium uses overlay scrollbars. Match the available row width.
+  const itemWidth=mobileTouch?425:440;
+  await resize(itemWidth,800);
   await page.locator('.play-item').first().evaluate(b=>b.scrollIntoView({block:'center'}));await settle(page);
-  await interrupt('[data-play-read="item"]',390,'[data-play-spend]', 'touchEnd',800);
+  await interrupt('[data-play-read="item"]',itemWidth-50,'[data-play-spend]','touchEnd',800);
   await page.evaluate(()=>window.scrollTo(0,0));await settle(page);
  }
  await resize(744);
@@ -1404,12 +1550,12 @@ try{
   const browser=await chromium.launch({...engine,ignoreDefaultArgs:['--hide-scrollbars'],args:size?['--blink-settings=minimumFontSize='+size]:[]});
   try{
    if(insets){
-    const page=await browser.newPage(mode==='--tablet-route'?{hasTouch:true,isMobile:true,deviceScaleFactor:2}:{hasTouch:true});
+    const page=await browser.newPage((mobileTouch||mode==='--tablet-route')?{hasTouch:true,isMobile:true,deviceScaleFactor:2}:{hasTouch:true});
     try{
      if(verifyEdges){
       const theme=size===24?'coal':size===16?'atlas':'polar';
       await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
-      const routes={'--profile':'hero','--class-edit':'hero','--quest':'quests','--event':'journal','--items':'inventory','--mark':'library','--sheet':'hero','--stats':'hero'};
+      const routes={'--keyboard-dock':'spells','--book-tab':'spells','--profile':'hero','--class-edit':'hero','--quest':'quests','--event':'journal','--items':'inventory','--mark':'library','--sheet':'hero','--stats':'hero'};
       await page.goto(origin+'/#'+(routes[mode]||'play'));
       await page.locator('#sync-status[data-state=ready]').waitFor();
       await page.evaluate(()=>document.fonts.ready);

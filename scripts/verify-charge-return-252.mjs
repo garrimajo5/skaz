@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve,join} from 'node:path';
 import {mkdirSync} from 'node:fs';
+import {frame,resizeVisibleArea,assertEditorFocus} from './summon-viewport-252.mjs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
 const [pkg,dir,mode='']=process.argv.slice(2);
@@ -12,7 +13,6 @@ const extraItems=['adamantine-armor','amulet-of-health','animated-shield','armor
  'arrow-catching-shield','bag-of-holding','belt-of-dwarvenkind','belt-of-fire-giant-strength',
  'belt-of-frost-giant-strength'].map(id=>'srd51:2014:item:'+id);
 const fixture=createQuickAccessFixture({chargedItem:true,extraItems});
-const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 const browser=await chromium.launch({
  ...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),
  ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]
@@ -47,6 +47,22 @@ try{
    return [r.top+2,r.bottom-2].every(y=>b.contains(document.elementFromPoint(r.left+r.width/2,y)));
   }),'overlap '+label);
  };
+ await action.click();await amount.fill('2');
+ for(const [width,height,visible,offset] of [[320,568,220,4],[568,320,165,25],[820,1180,335,0],[1180,820,245,30]]){
+  await page.setViewportSize({width,height});await frame(page);
+  await resizeVisibleArea(page,visible,offset);
+  await assertEditorFocus(amount);
+  for(const [key,id] of [['Shift+Tab','operation'],['Shift+Tab','unit'],['Tab','operation'],['Tab','amount']]){
+   await page.keyboard.press(key);await frame(page);
+   await assertEditorFocus(page.locator('#charges-'+id));
+  }
+  assert.equal(await amount.inputValue(),'2');
+ }
+ await resizeVisibleArea(page,null,null);
+ await edit.waitFor();
+ await page.keyboard.press('Escape');await check('keyboard');
+ assert.equal(await balance(),null);
+ await goPlay();
  for(const [w,h] of [[390,844],[820,1180],[1180,820],[844,390],[320,240]]){
   await action.click();await amount.fill('2');
   await page.setViewportSize({width:w,height:h});await frame(page);
@@ -127,9 +143,7 @@ try{
   await check(op);
  };
  await send('set',2);
- // The user can filter inventory while a resource receipt is still on the way.
- const pendingFilter=async(width,height)=>{
-  await page.setViewportSize({width,height});await frame(page);
+ const withPendingCharge=async run=>{
   let release,request;
   const held=new Promise(resolve=>release=resolve);
   const endpoint=origin+'/api/resources/change';
@@ -142,6 +156,40 @@ try{
    await edit.click();await operation.selectOption('spend');await amount.fill('1');
    const sent=page.waitForRequest(endpoint);
    await submit.tap();await sent;
+   await run(release);
+  }finally{
+   release();await request;await page.unroute(endpoint,handler);
+  }
+ };
+ // Follow a delayed inventory receipt into the catalogue with the keyboard open.
+ await page.setViewportSize({width:320,height:700});await frame(page);
+ const queryField=page.locator('#catalog-search input[name=q]');
+ await withPendingCharge(async release=>{
+  await page.locator('nav:visible [data-page=library]:visible').first().tap();
+  await queryField.tap();await queryField.fill('щит');await queryField.press('Shift+ArrowLeft');
+  await resizeVisibleArea(page,364,48);
+  release();await page.locator('#sync-status[data-state=ready]').waitFor();await frame(page);
+  assert.equal(await balance(),1);
+  await page.setViewportSize({width:700,height:320});await frame(page);
+  await resizeVisibleArea(page,186,48);
+  await page.screenshot({path:join(dir,'catalog-charge-rotation.png'),clip:{x:0,y:48,width:685,height:186}});
+  await assertEditorFocus(queryField);
+  assert.deepEqual(await queryField.evaluate(el=>[el.selectionStart,el.selectionEnd]),[2,3]);
+  await page.keyboard.insertText('п');
+ });
+ const restoredCharge=page.waitForResponse(origin+'/api/resources/change');
+ await undo.tap();assert.ok((await restoredCharge).ok());
+ await page.locator('#sync-status[data-state=ready]').waitFor();
+ assert.equal(await balance(),2);assert.equal(await queryField.inputValue(),'щип');
+ await resizeVisibleArea(page,null,null);
+ await page.locator('nav:visible [data-page=inventory]:visible').first().tap();
+ await edit.waitFor();
+ console.log('catalogue query and undo after rotation OK');
+ // The user can filter inventory while a resource receipt is still on the way.
+ const pendingFilter=async(width,height)=>{
+  await page.setViewportSize({width,height});await frame(page);
+  const endpoint=origin+'/api/resources/change';
+  await withPendingCharge(async release=>{
    const field=await search.elementHandle();
    await search.fill('зел');
    await search.evaluate(el=>el.scrollIntoView({block:'center'}));await frame(page);
@@ -167,31 +215,87 @@ try{
    assert.equal(await search.inputValue(),'зелье');
    await page.screenshot({path:join(dir,'query-'+width+'.png')});
    if(width===320){
-    await search.fill('ледник');await search.press('Enter');
-    for(const [w,h] of [[390,844],[320,700],[844,390]]){
+    for(const [w,h] of [[390,844],[320,700],[412,915],[844,390]]){
      await page.setViewportSize({width:w,height:h});await frame(page);
-     await search.evaluate(el=>window.scrollBy(0,el.getBoundingClientRect().top-64));
-     await search.press('Enter');await frame(page);
-     assert.ok(await focused(search));
-     const blocked=await undo.evaluate(button=>{
-      const toast=button.closest('#toast').getBoundingClientRect(),b=button.getBoundingClientRect();
-      if(!button.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)))return 'undo';
-      const label=document.querySelector('label[for="inventory-query"]').getBoundingClientRect();
-      const crest=document.querySelector('#session-menu-trigger').getBoundingClientRect();
-      if(label.left<crest.right&&label.top<crest.bottom)return 'crest';
-      return ['#inventory-query','#inventory-reset','.inventory-grid [role="status"]','.inventory-search + p','#inventory-results > p'].find(selector=>{
-       const r=document.querySelector(selector).getBoundingClientRect();
-       return r.top<toast.bottom&&toast.top<r.bottom&&r.left<toast.right&&toast.left<r.right;
-      });
-     });
-     assert.equal(blocked,undefined,'covered by Undo at '+w+': '+blocked);
-     await page.screenshot({path:join(dir,'empty-'+w+'.png')});
+     // Start each orientation with enough rows to scroll to the same field.
+     await search.fill('');await search.press('Enter');await frame(page);
+     await search.evaluate(el=>window.scrollBy(0,el.getBoundingClientRect().top-64));await frame(page);
+     let previous;
+     for(const [query,empty] of [['зелье',false],['ледник',true]]){
+      await search.fill(query);await search.press('Enter');await frame(page);
+      assert.equal(await page.locator('.inventory-grid [role="status"]').isVisible(),empty);
+      assert.ok(await focused(search));
+      const box=await undo.boundingBox();
+      assert.ok(box&&box.width>=44&&box.height>=44,'Undo touch target at '+w);
+      if(previous)for(const key of ['x','y','width','height']){
+       assert.ok(Math.abs(box[key]-previous[key])<=1,'Undo moved at '+w+' on '+key);
+      }
+      previous=box;
+      const blocked=await undo.evaluate((button,isEmpty)=>{
+       const toast=button.closest('#toast').getBoundingClientRect(),b=button.getBoundingClientRect();
+       if(!button.contains(document.elementFromPoint(b.left+b.width/2,b.top+b.height/2)))return 'undo';
+       const label=document.querySelector('label[for="inventory-query"]').getBoundingClientRect();
+       // The input can be clear while Undo hides part of the text above it.
+       for(const field of document.querySelectorAll('.inventory-search label')){
+        const range=document.createRange();
+        range.selectNodeContents(field.firstChild);
+        for(const line of range.getClientRects()){
+         if(line.top<toast.bottom&&toast.top<line.bottom&&line.left<toast.right&&toast.left<line.right)return field.textContent.trim().slice(0,20);
+        }
+       }
+       const crest=document.querySelector('#session-menu-trigger').getBoundingClientRect();
+       if(label.left<crest.right&&label.top<crest.bottom)return 'crest';
+       const targets=['#inventory-query','#inventory-attunement','#inventory-reset','.inventory-search + p','#inventory-results > p'];
+       if(isEmpty)targets.push('.inventory-grid [role="status"]');
+       return targets.find(selector=>{
+        const node=document.querySelector(selector);
+        const r=node.getBoundingClientRect();
+        return r.top<toast.bottom&&toast.top<r.bottom&&r.left<toast.right&&toast.left<r.right;
+       });
+      },empty);
+      assert.equal(blocked,undefined,query+' covered by Undo at '+w+': '+blocked);
+      if(w===390&&mode)assert.ok(await undo.evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight/2),'prefer space above results');
+      await page.screenshot({path:join(dir,(empty?'empty-':'found-')+w+'.png')});
+     }
     }
     await search.fill('зелье');await search.press('Enter');await frame(page);
+   }else{
+    // Do not scroll the active field into view here. The workspace must
+    // preserve selection and leave room for the keyboard after rotation.
+    const query=width===1180?'ледник':'зелье';
+    await search.fill(query);await search.press('Enter');await frame(page);
+    await search.press('Shift+ArrowLeft');
+    const beforeTurn=await selection();
+    assert.equal(beforeTurn[1]-beforeTurn[0],1);
+    for(const [w,h] of [[height,width],[width,height]]){
+     await page.setViewportSize({width:w,height:h});await frame(page);
+     await resizeVisibleArea(page,w>h?476:614,0);
+     await assertEditorFocus(search);
+     const receipt=await undo.evaluate(button=>{
+      const toast=button.closest('#toast'),text=toast.firstElementChild;
+      const compact=toast.classList.contains('slot-notice-short');
+      const shown=compact?text.querySelector('.slot-notice-balance'):text;
+      const box=shown.getBoundingClientRect();
+      return {
+       clipped:text.scrollHeight>text.clientHeight+1||text.scrollWidth>text.clientWidth+1,
+       visible:box.width>1&&box.height>1&&box.top>=0&&box.bottom<=visualViewport.height,
+       value:shown.textContent,
+      };
+     });
+     assert.ok(!receipt.clipped&&receipt.visible,JSON.stringify(receipt));
+     assert.match(receipt.value,/2 → 1/);
+     const spoken=await page.locator('#toast').ariaSnapshot();
+     assert.match(spoken,/Палочка секретов № 1 · заряды 2 → 1 · сохранено/);
+     assert.equal(spoken.split('2 → 1').length,2,'announce the transition once');
+     assert.match(spoken,/button "Отменить"/);
+     assert.deepEqual(await selection(),beforeTurn);
+     assert.equal(await search.inputValue(),query);
+    }
+    await resizeVisibleArea(page,null,null);
+    assert.ok(await search.evaluate(el=>!el.closest('#inventory-page').style.paddingBlockEnd));
+    await search.fill('зелье');await search.press('Enter');await frame(page);
    }
-  }finally{
-   release();await request;await page.unroute(endpoint,handler);
-  }
+  });
   const resetFilter=page.locator('#inventory-reset');
   if(width!==320){
    await search.press('Tab');await page.keyboard.press('Tab');await page.keyboard.press('Tab');

@@ -1194,13 +1194,32 @@ function revealNavigationButton(nav,button){
  else revealSidebarControl(nav,button);
 }
 let pressedWorkspaceControl=null;
-for(const nav of [$('.sidebar nav'),$('.bottomnav')]){
+const keyboardDock=$('.bottomnav');
+for(const nav of [$('.sidebar nav'),keyboardDock]){
  nav?.addEventListener('focusin',event=>{
   const button=event.target.closest('button');
   // The click reveals the selected tab. Do not pan between press and release.
-  if(button!==pressedWorkspaceControl)revealNavigationButton(nav,button);
+  if(button===pressedWorkspaceControl)return;
+  if(nav===keyboardDock)syncKeyboardDock();
+  revealNavigationButton(nav,button);
  });
 }
+// Some keyboards shrink the visual viewport before the layout viewport.
+// Leave the dock in place while typing. Raise it only for keyboard navigation.
+function syncKeyboardDock(){
+ const viewport=window.visualViewport;
+ const active=document.activeElement;
+ if(!keyboardDock||!viewport)return;
+ const focused=keyboardDock.contains(active)&&(active.matches(':focus-visible')||keyboardDock.style.bottom);
+ const inset=focused&&SkazUI.keyboardReducesViewport(viewport,window.innerHeight)
+  ?Math.ceil(window.innerHeight-viewport.height-viewport.offsetTop):0;
+ if(inset>0&&viewport.height>=keyboardDock.offsetHeight)keyboardDock.style.bottom=inset+'px';
+ else keyboardDock.style.removeProperty('bottom');
+}
+keyboardDock?.addEventListener('focusout',event=>{
+ if(!keyboardDock.contains(event.relatedTarget))keyboardDock.style.removeProperty('bottom');
+});
+window.visualViewport?.addEventListener('scroll',syncKeyboardDock);
 const quickPartKey=node=>node.id||node.classList[0];
 const quickPartMarkup=new WeakMap();
 function rememberQuickPart(part,markup=part.outerHTML){
@@ -2484,8 +2503,11 @@ function revealCatalogSearch({layout=false,results=false}={}){
  // On rotation keep the draft return button with the query if both fit.
  // Otherwise the focused control takes priority over its neighbour.
  const button=fromSummon&&search?$('#catalog-return-to-summons')?.getBoundingClientRect?.():null;
- const start=button?.height&&button.top<bounds.top&&bounds.bottom-button.top<=bottom-top-2*margin
-  ?button.top:bounds.top;
+ // On keyboard resize, keep a wrapped search caption with the input when it fits.
+ const caption=layout&&search&&!draft?field.closest?.('label')?.getBoundingClientRect():null;
+ const group=button??caption;
+ const start=group?.height&&group.top<bounds.top&&bounds.bottom-group.top<=bottom-top-2*margin
+  ?group.top:bounds.top;
  if(bottom>top&&(start<top+margin||bounds.bottom>bottom-margin)){
   window.scrollBy({top:Math.round((start+bounds.bottom-top-bottom)/2),behavior:'instant'});
  }
@@ -2573,7 +2595,7 @@ function readingFocusGroup(target){
  }
  if(target.dataset?.campaignAction==='reload')return target.closest('#campaign-notice');
  if(target.matches?.(catalogDisplayControls))return target.closest('.catalog-kinds, .catalog-display-controls');
- if(target.id==='campaign-query'||target.matches?.(':is(#personal-quest-search, #personal-spell-search, #inventory-page .inventory-search) :is(input,select), [data-personal-step]'))return target.closest('label');
+ if(target.id==='campaign-query'||target.id==='campaign-transfer-file'||target.matches?.(':is(#personal-quest-search, #personal-spell-search, #inventory-page .inventory-search) :is(input,select), [data-personal-step]'))return target.closest('label');
  if(target.matches?.('#campaign-card-history-entries summary, #personal-quest-results summary'))return target.closest('details[open]');
  if(target.matches?.('#personal-quest-results h3[tabindex]'))return target.closest('.quest-card-heading');
  if(target.dataset?.campaignAction==='person-open')return target.closest('article');
@@ -2787,30 +2809,37 @@ function positionWorkspaceNotice(campaign=false){
  const start=viewport?.offsetLeft??0;
  const left=Math.max(start+inset('left'),root?.left??0);
  const right=Math.min(start+(viewport?.width??window.innerWidth)-inset('right'),root?.right??Infinity);
- const emptyInventory=topUndo&&page==='inventory'&&$('#inventory-results .inventory-grid [role="status"]');
+ const inventoryUndo=topUndo&&page==='inventory';
+ // While filtering, use the same search area for Undo regardless of the
+ // result count. The full viewport remains available as a last resort.
+ const filter=inventoryUndo&&document.activeElement?.closest?.('#inventory-search');
+ if(filter){
+  const edge=filter.getBoundingClientRect().bottom;
+  if(edge>top)bottom=Math.min(bottom,edge);
+ }
  const passiveInventory=page==='inventory'&&!message.querySelector('button');
  // The paragraph spans the header. Reserve only the visible session text
  // when a slot receipt follows the player into another section.
  const captions=incomingSlot?$$('.play-heading .play-session > span, .play-hero-band, #catalog-search > label')
   .map(node=>node.getBoundingClientRect()).filter(r=>r.width&&r.height&&r.bottom>top&&r.top<bounds.bottom):[];
- const withLabels=emptyInventory||passiveInventory
-  ?[...controls,...$$('#inventory-page .inventory-search label').map(label=>label.getBoundingClientRect())]:controls;
- const preferred=captions.length?[...withLabels,...captions]:(emptyInventory?withLabels:controls);
- const offset=(gap,obstacles=preferred,limit=bottom)=>SkazUI.noticeClearance(message.getBoundingClientRect(),{left,right,top,bottom:limit},obstacles,gap);
+ const inventoryLabels=inventoryUndo||passiveInventory?$$('#inventory-page .inventory-search label'):[];
+ const withLabels=inventoryLabels.length
+  ?[...controls,...inventoryLabels.map(label=>label.getBoundingClientRect())]:controls;
+ const preferred=captions.length?[...withLabels,...captions]:(inventoryUndo?withLabels:controls);
+ const upper=filter?preferred.filter(rect=>rect.top<bottom):preferred;
+ const offset=(gap,obstacles=upper,limit=bottom)=>SkazUI.noticeClearance(message.getBoundingClientRect(),{left,right,top,bottom:limit},obstacles,gap);
  // On crowded screens keep the existing priority for controls over labels.
  // The passive receipt follows the same header as the Undo action. Prefer
  // leaving the title visible, without taking space from interactive controls.
  const undoReceipt=(page==='play'||page==='spells')&&message.querySelector('.undo-status');
  const title=undoReceipt&&$('.play-heading h1')?.getBoundingClientRect();
- const withTitle=title?.width?[...withLabels,title]:(captions.length?preferred:withLabels);
+ const withTitle=title?.width?[...withLabels,title]:(filter||captions.length?upper:withLabels);
  let shift=offset(undefined,withTitle);
  if(shift===undefined&&withTitle!==withLabels)shift=offset(0,withTitle);
  // A summon has no hero resource panel. Use free space below its controls
  // before shortening a receipt or obscuring the actor and their hit points.
  if(shift===undefined&&heroReceipt)shift=offset(6,withTitle,bounds.bottom);
  if(shift===undefined&&passiveInventory)shift=offset(0,withLabels)??offset();
- // On empty results, try the space below the list before reducing Undo to its button.
- if(shift===undefined&&emptyInventory)shift=offset(undefined,preferred,bounds.bottom);
  // A menu can leave only the strip between the crest and combat controls.
  // Re-evaluate the full receipt on every resize, including when the menu closes.
  if(shift===undefined&&undoReceipt){
@@ -2886,7 +2915,19 @@ function positionWorkspaceNotice(campaign=false){
    // A translated notice can round past the shared edge of a spell picker.
    // Keep horizontal clearance even when vertical space requires zero gap.
    const padded=preferred.map(({left,right,top,bottom})=>({left:left-1,right:right+1,top,bottom}));
-   const compactOffset=()=>offset()??offset(0,padded)??(incomingSlot?undefined:offset(0,padded,bounds.bottom));
+   // On a rotated tablet the keyboard can push the inventory heading
+   // just below mid-screen. Use the gap beside it before hiding the balance.
+   const filterTop=filter?Math.min(filter.getBoundingClientRect().top,bounds.bottom):0;
+   const byHeading=()=>{
+    if(filterTop<=bottom||!document.createRange)return;
+    const range=document.createRange();
+    const text=$$('#inventory-view, #inventory-page .inventory-count-bar > p').flatMap(node=>{
+     range.selectNodeContents(node);
+     return Array.from(range.getClientRects());
+    });
+    return offset(4,[...padded,...text],filterTop);
+   };
+   const compactOffset=()=>offset()??offset(0,padded)??(incomingSlot?byHeading():offset(0,padded,bounds.bottom));
    let compact=compactOffset();
    if(compact===undefined&&combatBar){
     // A very short landscape viewport may show only the resource bar.
@@ -2916,12 +2957,24 @@ function positionWorkspaceNotice(campaign=false){
    message.classList.add('workspace-notice-icon-only');
    shift=offset();
    if(shift===undefined&&(tightNoticePages.has(page)||$('#session-menu')?.open))shift=offset(0);
+   // Wrapped captions leave usable space beside their shorter lines.
+   // Try it before expanding the search over inventory results.
+   if(shift===undefined&&inventoryUndo&&document.createRange){
+    const range=document.createRange();
+    const lines=inventoryLabels.flatMap(label=>{
+     range.selectNodeContents(label);
+     if(label.control)range.setEndBefore(label.control);
+     return Array.from(range.getClientRects());
+    });
+    const padded=lines.map(({left,right,top,bottom})=>({left:left-4,right:right+4,top,bottom}));
+    shift=offset(0,[...controls,...padded])??offset(0,[...controls,...lines]);
+   }
    if(shift===undefined&&topUndo){
     bottom=bounds.bottom;
-    shift=offset();
-    if(shift===undefined&&(page==='play'||campaign||pending))shift=offset(0);
+    shift=offset(undefined,preferred);
+    if(shift===undefined&&(page==='play'||campaign||pending))shift=offset(0,preferred);
    }
-   if(shift===undefined&&(emptyInventory||captions.length))shift=offset(0,controls);
+   if(shift===undefined&&(inventoryUndo||captions.length))shift=offset(0,controls);
    if(shift===undefined&&(spellDetails.size||pickers.size)){
     shift=spellUndoOffset(offset,controls,spellDetails,pickers,top,bottom);
    }
@@ -3235,6 +3288,7 @@ function resourceAction(resource,delta,label,undoable=true,targetMutationId,{cha
   const notice=resourceNotice(resource.kind,label,command.before,after,Boolean(targetMutationId));
   const slotBalance=undo&&(resource.kind==='slot'||resource.kind==='counter'&&SkazStorage.isSpellSlotCounter?.(resource.counterId))
    ?command.before+' → '+after
+   :undo&&resource.kind==='charges'?'Заряды '+command.before+' → '+after
    :undo&&health?.concentrationChecks?.length&&actual<0?'Хиты '+command.before+' → '+after:null;
   toast(notice,undo,{resourceMutationId:command.mutationId,resourceUndo:true,queuedUndo:Boolean(targetMutationId),chargeControl,slotBalance});return true;
  }catch(error){toast(error.message,undefined,{error:true,persistent:true});return false;}
@@ -3544,7 +3598,7 @@ $('#dialog-content').addEventListener('focusin',event=>{
  const field=event.target;
  // Native Tab scrolling can miss a collapsing hint or a sticky health action.
  const revealOnTab=(isEntryControl(field)&&field.matches(':focus-visible'))||field.matches('[data-play-select-summon]:focus-visible, .campaign-form :is(input,textarea,select,button):focus-visible, .catalog-write-controls :is(input,select,button):focus-visible');
- if(revealOnTab||field.matches('.advancement-class-choice input:focus-visible')||field.matches('#play-summon-form label > input')||isNoteControl(field)||isAgreementControl(field)||isKeyboardAdvancementField(field)||questStepForDescription(field))requestAnimationFrame(()=>{
+ if(revealOnTab||field.matches('.advancement-class-choice input:focus-visible')||editorFieldLabel(field)||isNoteControl(field)||isAgreementControl(field)||isKeyboardAdvancementField(field)||questStepForDescription(field))requestAnimationFrame(()=>{
   if(document.activeElement===field)revealWorkspaceDialogControl({resized:revealOnTab});
  });
 });
@@ -3777,6 +3831,9 @@ function questStepForDescription(field){
 function isNoteControl(field){
  return field?.matches?.('#note-body, #save-note');
 }
+function editorFieldLabel(field){
+ return field.closest('#play-summon-form label')||field.closest('#play-turn-form label')||field.closest('.charges-fields > label');
+}
 function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  const field=document.activeElement;
  const advancementField=isKeyboardAdvancementField(field);
@@ -3854,7 +3911,7 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
  }
  // Native focus scrolling may reveal the input while leaving its label above the viewport.
  const label=classCard||(agreementField?field.closest('label'):null)||(advancementField?field.closest('.advancement-field'):null)
-  ||field.closest('#play-summon-form label')||field.closest('.campaign-kind label')
+  ||editorFieldLabel(field)||field.closest('.campaign-kind label')
   ||(resizeFocus?field.closest('#sheet-form .sheet-counter label, .catalog-write-controls'):null);
  const labelBounds=label?.getBoundingClientRect();
  const showLabel=labelBounds&&labelBounds.height+2*outlineClearance<=bottom-top;
@@ -3989,7 +4046,8 @@ function focusSummons(){
 }
 
 const questReadingControls='#personal-quest-search :is(input,select,button), #personal-quest-results :is([data-personal-step],summary,[data-personal-edit],h3[tabindex])';
-const campaignReadingControls='#campaign-notice [data-campaign-action="reload"], #campaign-card-history-entries summary, #campaign-card-history-actions, #campaign-card-history-actions button, [data-campaign-action="reference"]';
+const campaignTransferControls='.campaign-transfer :is(summary, button, input)';
+const campaignReadingControls=campaignTransferControls+', #campaign-notice [data-campaign-action="reload"], #campaign-card-history-entries summary, #campaign-card-history-actions, #campaign-card-history-actions button, [data-campaign-action="reference"]';
 function revealCastingEntry(target){
  // The spell list can still be loading. Keep focus on the stable region.
  if(target.id==='play-actions-title')revealReadingFocus(target);
@@ -4282,7 +4340,7 @@ function syncSessionMenuViewport(){
  SkazUI.updateSessionMenuViewport($('#session-menu'),window.visualViewport,window.innerHeight);
  if((window.visualViewport?.scale??1)===1)SkazStorage.revealMenuFocus();
 }
-const workspaceSearchFields='#campaign-query, #catalog-search input[name=q], #personal-quest-search input[name=q]';
+const workspaceSearchFields='#inventory-page #inventory-query, #personal-spell-search input[name=q], #campaign-query, #catalog-search input[name=q], #personal-quest-search input[name=q]';
 function syncSearchKeyboardSpace(){
  const viewport=window.visualViewport;
  // Campaign keeps the same section when navigating from People to Overview.
@@ -4291,11 +4349,13 @@ function syncSearchKeyboardSpace(){
  // On a short list the visual keyboard leaves the document at its old scroll limit.
  if(!SkazUI.keyboardReducesViewport(viewport,window.innerHeight)){
   screen.style.removeProperty('padding-block-end');
- }else if(document.activeElement?.matches?.(workspaceSearchFields)){
+ }else if(document.activeElement?.matches?.(workspaceSearchFields+', '+campaignTransferControls)||
+   page==='spells'&&document.activeElement?.matches?.(catalogResultSelector)){
   screen.style.paddingBlockEnd=Math.ceil(window.innerHeight-viewport.height)+'px';
  }
 }
 function revealWorkspaceAfterResize(){
+ syncKeyboardDock();
  const fold=$('.concentration-question[data-folded] .concentration-fold');
  if(fold&&!fold.getClientRects().length)setConcentrationFold(fold,false);
  syncCheckClearance();
@@ -4484,11 +4544,12 @@ document.addEventListener('keydown',event=>{
  }
  if(event.key==='Tab')undoTabFocus?.(event);
  // Programmatic refocus after a late book response must preserve manual scroll.
- if(event.key==='Tab'&&!event.defaultPrevented&&page==='library'&&!$('#dialog')?.open){
+ if(event.key==='Tab'&&!event.defaultPrevented&&(page==='library'||page==='spells')&&!$('#dialog')?.open){
   const route=routeVersion,previous=document.activeElement;
   requestAnimationFrame(()=>{
    const target=document.activeElement;
-   if(route===routeVersion&&target!==previous&&target?.matches?.('#catalog-results [data-catalog-entry]:focus-visible'))revealCatalogTitle(target);
+   if(route!==routeVersion||target===previous||!target?.matches?.(catalogResultSelector))return;
+   if(hasCardTitle(target)&&target.matches(':focus-visible'))revealCatalogTitle(target);
   });
  }
  if(event.key==='Escape'&&!event.defaultPrevented&&!event.isComposing&&!$('#dialog')?.open){
