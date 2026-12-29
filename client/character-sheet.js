@@ -167,6 +167,30 @@ function validateCasting(value){
    if(g.button.dataset[key]==='1')g.button.dataset[key]=before;
   }});
  }
+ // Match by stable ID. A removed row changes the indices used by the editor.
+ function counterChanges(before,after){
+  const changes=[];
+  for(const [index,next] of after.entries()){
+   const previous=before.find(row=>row.id===next.id);
+   const field=['name','current','max'].find(key=>previous?.[key]!==next[key]);
+   if(field)changes.push({previous,next,index,field});
+  }
+  for(const previous of before){
+   if(!after.some(row=>row.id===previous.id))changes.push({previous});
+  }
+  return changes;
+ }
+ function counterChangeSummary(changes){
+  if(!changes.length)return '';
+  const count=row=>row.current+' / '+row.max;
+  return '<section class="sheet-counter-changes" aria-labelledby="counter-changes-title"><h3 id="counter-changes-title">Изменения ячеек</h3>'+
+   changes.map(({previous,next})=>{
+    if(!next)return `<p><strong>${esc(previous.name)}</strong> · Удаление счётчика (${count(previous)})</p>`;
+    const name=previous&&previous.name!==next.name?esc(previous.name)+' → '+esc(next.name):esc(next.name);
+    const values=previous?count(previous)+' → '+count(next):count(next);
+    return `<p><strong>${name}</strong> · ${values}</p>`;
+   }).join('')+'</section>';
+ }
  function edit({focusLevel=false,focusClass=false,section=null,focusReturn=null}={}){
   if(SkazStorage.profileEditorsAvailable?.()===false)return toast('Редакторы профиля временно отключены для восстановления.');
   if(!SkazStorage.editable()||location.protocol==='file:')return toast('Ручной класс доступен после подключения с правом изменения листа');
@@ -223,7 +247,20 @@ function validateCasting(value){
      '<option value="'+esc(counter.id)+'" '+(currentBreath?.counterId===counter.id?'selected':'')+'>'+esc(counter.name||'Новый счётчик')+'</option>').join('')+
     '</select></label><p class="small" id="sheet-breath-note">Выбери существующий счётчик, если выдох восстанавливается после короткого или длительного отдыха. Обычный выдох и «Драконий страх» будут расходовать один остаток.</p>':'';
    const addBreath=editBreath&&!currentBreath&&values.counters.length<20?'<button type="button" id="counter-add-dragonborn-breath">Добавить счётчик дыхания 2014</button>':'';
-   modal(`<h2 id="sheet-editor-title">${titles[section]||'Свой класс и ресурсы'}</h2><p>${esc(state.profile.name)} · D&D 2014. Названия и значения задаются вручную.</p><p id="sheet-draft-status" class="small" role="status">Ввод формы сохраняется только в этом браузере.</p><form id="sheet-form" data-fit-dialog-viewport data-safe-entry${routeScope}><div class="entity-fields"><div ${editIdentity?'' : 'hidden'}><label for="sheet-ancestry">Происхождение<input id="sheet-ancestry" maxlength="80" value="${esc(values.ancestry)}"></label><label for="sheet-class">Класс или сочетание классов<input id="sheet-class" maxlength="80" required value="${esc(values.className)}"></label><label for="sheet-subclass">Подкласс или уточнение<input id="sheet-subclass" maxlength="80" value="${esc(values.subclass)}"></label><label for="sheet-level">Общий уровень<input id="sheet-level" type="number" min="1" max="9007199254740991" step="1" required value="${esc(values.level)}"></label><fieldset><legend>Владение спасбросками</legend>${Object.entries(abilityNames).map(([id,name])=>`<label class="save-choice"><input type="checkbox" data-save-prof="${id}" ${values.saveProficiencies?.includes(id)?'checked':''}>${name}</label>`).join('')}</fieldset></div><div ${editMagic?'' : 'hidden'}><h3>Заклинания</h3><label for="sheet-learning">Как выбираются заклинания<select id="sheet-learning" aria-label="Как выбираются заклинания">${[['','Не задано'],['known','Известные'],['prepared','Подготавливаемые'],['spellbook','Книга волшебника']].map(([id,label])=>`<option value="${id}" ${(values.spellLearning||'')===id?'selected':''}>${label}</option>`).join('')}</select></label><p>Выбор меняет список и подписи, не назначает лимиты и не переписывает старые отметки.</p><label for="sheet-casting">Заклинательная характеристика<select id="sheet-casting">${[['','Нет / не задана'],['int','Интеллект'],['wis','Мудрость'],['cha','Харизма']].map(([id,name])=>`<option value="${id}" ${(values.spellcasting?.ability||'')===id?'selected':''}>${name}</option>`).join('')}</select></label><p>Мастерство считается от общего уровня. Для разных заклинательных классов выбери характеристику нужного набора заклинаний. Пустая поправка возвращает расчёт по формуле.</p><label for="sheet-dc">Итоговая СЛ вручную<input id="sheet-dc" type="number" min="0" max="100" step="1" value="${esc(values.spellcasting?.dcOverride??'')}"></label><label for="sheet-attack">Итоговая атака заклинанием вручную<input id="sheet-attack" type="number" min="-20" max="40" step="1" value="${esc(values.spellcasting?.attackOverride??'')}"></label></div><div ${editCounters?'' : 'hidden'}><h3>Счётчики</h3><p>${section==='counters'?'Добавь свой счётчик или поправь запас черты. Заряды класса показаны отдельно в Быстром доступе.':section==='magic'?'Максимум связанных ячеек определяется классом. Остаток меняется кнопками в Магии.':'Максимумы и восстановление определяй по правилам своего класса.'}</p>${values.counters.map((c,i)=>`<fieldset class="sheet-counter" ${counterEditable(c)?'' : 'hidden'}><legend>Счётчик ${i+1}</legend>${featHint(c)}<label for="counter-name-${i}">Название<input id="counter-name-${i}" maxlength="80" required value="${esc(c.name)}"></label><div class="resource-fields"><label for="counter-current-${i}">Осталось<input id="counter-current-${i}" type="number" min="0" max="9999" step="1" required value="${esc(c.current)}"></label><label for="counter-max-${i}">Максимум<input id="counter-max-${i}" type="number" min="0" max="9999" step="1" required value="${esc(c.max)}"></label></div><button type="button" id="counter-remove-${i}"${linkedFeat(c)?' hidden':''}>Убрать счётчик</button></fieldset>`).join('')}<button type="button" id="counter-add" ${section==='magic'?'hidden ':''}${values.counters.length>=20?'disabled':''}>Добавить счётчик</button>${addBreath}${breathSelector}<p>Хиты и характеристики можно изменить в «Характеристиках», монеты и предметы — в «Инвентаре».${canRestoreDemo?' При возврате к барду 5 уровня вернутся его прежние ячейки и вдохновение.':''}${focusLevel?'':' Демо-действия барда и его автоматический отдых отключаются.'} Черновик не отправляется на сервер до подтверждения.</p></div><div class="dialog-actions"><button type="submit" class="primary">Проверить лист</button>${canRestoreDemo?'<button type="button" id="sheet-template">Вернуть барда 5 уровня</button>':''}</div></form>`,{retainView:Boolean(focusSelector),focusReturn,revealFocusOnResize:true});
+   // In Magic a removed manual slot cannot be recreated with "Add counter".
+   // Leave a restore button in its original place, including in a reopened draft.
+   const saved=original?.counters??[];
+   const missing=[];
+   if(section==='magic')saved.forEach((counter,position)=>{
+    if(!counterEditable(counter)||linkedFeat(counter)||values.counters.some(row=>row.id===counter.id))return;
+    const later=saved.slice(position+1);
+    const following=values.counters.findIndex(row=>later.some(item=>item.id===row.id));
+    missing.push({counter,position,index:following<0?values.counters.length:following});
+   });
+   const restoreSlotsAt=index=>missing.filter(item=>item.index===index).map(({counter:c,position})=>
+    `<button type="button" class="restore-sheet-slot" id="restore-slot-${position}">Вернуть «${esc(c.name)}» · ${c.current} / ${c.max}</button>`
+   ).join('');
+   modal(`<h2 id="sheet-editor-title">${titles[section]||'Свой класс и ресурсы'}</h2><p>${esc(state.profile.name)} · D&D 2014. Названия и значения задаются вручную.</p><p id="sheet-draft-status" class="small" role="status">Ввод формы сохраняется только в этом браузере.</p><form id="sheet-form" data-fit-dialog-viewport data-safe-entry${routeScope}><div class="entity-fields"><div ${editIdentity?'' : 'hidden'}><label for="sheet-ancestry">Происхождение<input id="sheet-ancestry" maxlength="80" value="${esc(values.ancestry)}"></label><label for="sheet-class">Класс или сочетание классов<input id="sheet-class" maxlength="80" required value="${esc(values.className)}"></label><label for="sheet-subclass">Подкласс или уточнение<input id="sheet-subclass" maxlength="80" value="${esc(values.subclass)}"></label><label for="sheet-level">Общий уровень<input id="sheet-level" type="number" min="1" max="9007199254740991" step="1" required value="${esc(values.level)}"></label><fieldset><legend>Владение спасбросками</legend>${Object.entries(abilityNames).map(([id,name])=>`<label class="save-choice"><input type="checkbox" data-save-prof="${id}" ${values.saveProficiencies?.includes(id)?'checked':''}>${name}</label>`).join('')}</fieldset></div><div ${editMagic?'' : 'hidden'}><h3>Заклинания</h3><label for="sheet-learning">Как выбираются заклинания<select id="sheet-learning" aria-label="Как выбираются заклинания">${[['','Не задано'],['known','Известные'],['prepared','Подготавливаемые'],['spellbook','Книга волшебника']].map(([id,label])=>`<option value="${id}" ${(values.spellLearning||'')===id?'selected':''}>${label}</option>`).join('')}</select></label><p>Выбор меняет список и подписи, не назначает лимиты и не переписывает старые отметки.</p><label for="sheet-casting">Заклинательная характеристика<select id="sheet-casting">${[['','Нет / не задана'],['int','Интеллект'],['wis','Мудрость'],['cha','Харизма']].map(([id,name])=>`<option value="${id}" ${(values.spellcasting?.ability||'')===id?'selected':''}>${name}</option>`).join('')}</select></label><p>Мастерство считается от общего уровня. Для разных заклинательных классов выбери характеристику нужного набора заклинаний. Пустая поправка возвращает расчёт по формуле.</p><label for="sheet-dc">Итоговая СЛ вручную<input id="sheet-dc" type="number" min="0" max="100" step="1" value="${esc(values.spellcasting?.dcOverride??'')}"></label><label for="sheet-attack">Итоговая атака заклинанием вручную<input id="sheet-attack" type="number" min="-20" max="40" step="1" value="${esc(values.spellcasting?.attackOverride??'')}"></label></div><div ${editCounters?'' : 'hidden'}><h3>Счётчики</h3><p>${section==='counters'?'Добавь свой счётчик или поправь запас черты. Заряды класса показаны отдельно в Быстром доступе.':section==='magic'?'Максимум связанных ячеек определяется классом. Остаток меняется кнопками в Магии.':'Максимумы и восстановление определяй по правилам своего класса.'}</p>${values.counters.map((c,i)=>`${restoreSlotsAt(i)}<fieldset class="sheet-counter" ${counterEditable(c)?'' : 'hidden'}><legend>${section==='magic'&&counterEditable(c)?esc(saved.find(row=>row.id===c.id)?.name||c.name):'Счётчик '+(i+1)}</legend>${featHint(c)}<label for="counter-name-${i}">Название<input id="counter-name-${i}" maxlength="80" required value="${esc(c.name)}"></label><div class="resource-fields"><label for="counter-current-${i}">Осталось<input id="counter-current-${i}" type="number" min="0" max="9999" step="1" required value="${esc(c.current)}"></label><label for="counter-max-${i}">Максимум<input id="counter-max-${i}" type="number" min="0" max="9999" step="1" required value="${esc(c.max)}"></label></div><button type="button" id="counter-remove-${i}"${linkedFeat(c)?' hidden':''}>Убрать счётчик</button></fieldset>`).join('')}${restoreSlotsAt(values.counters.length)}<button type="button" id="counter-add" ${section==='magic'?'hidden ':''}${values.counters.length>=20?'disabled':''}>Добавить счётчик</button>${addBreath}${breathSelector}<p>Хиты и характеристики можно изменить в «Характеристиках», монеты и предметы — в «Инвентаре».${canRestoreDemo?' При возврате к барду 5 уровня вернутся его прежние ячейки и вдохновение.':''}${focusLevel?'':' Демо-действия барда и его автоматический отдых отключаются.'} Черновик не отправляется на сервер до подтверждения.</p></div><div class="dialog-actions"><button type="submit" class="primary">Проверить лист</button>${canRestoreDemo?'<button type="button" id="sheet-template">Вернуть барда 5 уровня</button>':''}</div></form>`,{retainView:Boolean(focusSelector),focusReturn,revealFocusOnResize:true});
    const form=$('#sheet-form');
    const formCurrent=()=>viewCurrent('#sheet-form',form);
    const castingFields=()=>{for(const id of ['#sheet-dc','#sheet-attack'])$(id).disabled=!$('#sheet-casting').value;};$('#sheet-casting').onchange=()=>{if(formCurrent())castingFields();};castingFields();
@@ -243,6 +280,16 @@ function validateCasting(value){
     if(option)name.addEventListener('input',()=>{option.textContent=name.value.trim()||'Новый счётчик';});
    }
    let restored=null;const draft=SkazStorage.sheetDraft(readRaw,raw=>{restored=raw;},section??undefined);if(restore&&restored)return show(restored,{restore:false});if(persist)draft.save();
+   for(const {counter:c,position,index} of missing){
+    $('#restore-slot-'+position).onclick=()=>{
+     if(!formCurrent())return;
+     if(!current())return changed();
+     const next=readRaw();
+     if(next.counters.length>=20||next.counters.some(row=>row.id===c.id))return;
+     next.counters.splice(index,0,{...c,current:String(c.current),max:String(c.max)});
+     show(next,{restore:false,persist:true,focusSelector:'#counter-current-'+index});
+    };
+   }
    $('#counter-add').onclick=()=>{
     if(!formCurrent())return;
     if(!current())return changed();
@@ -275,7 +322,8 @@ function validateCasting(value){
      next.counters.splice(i,1);
      if(next.dragonbornBreath?.counterId===c.id)next.dragonbornBreath=null;
      const visibleIndex=next.counters.findIndex((counter,index)=>index>=i&&counterEditable(counter));
-     const focusSelector=visibleIndex>=0?(linkedFeat(next.counters[visibleIndex])?'#counter-max-':'#counter-remove-')+visibleIndex:section==='magic'?'#sheet-learning':'#counter-add';
+     const restoreIndex=section==='magic'?saved.findIndex(row=>row.id===c.id):-1;
+     const focusSelector=restoreIndex>=0?'#restore-slot-'+restoreIndex:visibleIndex>=0?(linkedFeat(next.counters[visibleIndex])?'#counter-max-':'#counter-remove-')+visibleIndex:section==='magic'?'#sheet-learning':'#counter-add';
      show(next,{restore:false,persist:true,focusSelector});
     };
    });
@@ -306,7 +354,7 @@ function validateCasting(value){
    };
    if(!current())return changed();
    if(!warnings.length&&JSON.stringify(sheet)===JSON.stringify(original))return toast('Ручной лист не изменился');
-   const reviewTitle=sheet?'Проверить ручной лист':'Вернуть барда 5 уровня?';
+   const reviewTitle=sheet?(section==='magic'?'Проверить магию':'Проверить ручной лист'):'Вернуть барда 5 уровня?';
    const levelChanged=Boolean(focusLevel&&sheet&&original&&sheet.level!==original.level);
    const details=sheet?[sheet.ancestry,sheet.className,levelChanged?'':`${sheet.level} уровень`,sheet.subclass].filter(Boolean).join(' · '):'';
    const levelSummary=levelChanged?`<p>Общий уровень: ${original.level} → ${sheet.level}</p>`:'';
@@ -317,16 +365,19 @@ function validateCasting(value){
    const breath=SkazProfileRules.dragonbornBreathCounter(sheet);
    const breathDetails=breath?`<p>Оружие дыхания использует счётчик «${esc(breath.name)}». ${breath.current} / ${breath.max}.${breath.max!==SkazProfileRules.dragonbornBreathRule.maximum?' Обычный максимум 1. Твоё значение сохранится.':''}</p>`:
     original?.dragonbornBreath?'<p>Оружие дыхания перейдёт на ручной учёт.</p>':'';
+   const changes=section==='magic'&&sheet?counterChanges(original?.counters??[],sheet.counters):[];
+   const counters=sheet?.counters.map(c=>`<div class="action-row"><strong>${esc(c.name)}</strong><span>${c.current} / ${c.max}</span></div>${featHint(c,true)}`).join('');
    const sheetDetails=sheet?`<p>${esc(details)}</p>${levelSummary}${historyNote}${manualNote}
     <p>Заклинания: ${esc(({known:'Известные',prepared:'Подготавливаемые',spellbook:'Книга волшебника'})[sheet.spellLearning]||'Модель не задана')}</p>
     <p>Спасброски с владением: ${sheet.saveProficiencies?.map(id=>abilityNames[id]).join(' · ')||'не заданы'}</p>
     ${spellTiles(SkazStorage.stats(),sheet)}${breathDetails}
-    ${sheet.counters.map(c=>`<div class="action-row"><strong>${esc(c.name)}</strong><span>${c.current} / ${c.max}</span></div>${featHint(c,true)}`).join('')}`
+    ${changes.length&&counters?`<details class="sheet-all-counters"><summary>Все счётчики · ${sheet.counters.length}</summary>${counters}</details>`:counters}`
     :'<p>Класс и ручные счётчики будут убраны. Вернутся прежние ячейки и вдохновение барда. Хиты, золото, инвентарь и ручные характеристики сохранятся. Чтобы сохранить копию ручного листа, сначала выбери «Экспортировать игру» в меню.</p>';
+   const correction=changes.find(change=>change.next&&counterEditable(change.next));
    const keepReview=Boolean((focusLevel||section==='magic')&&sheet);
    const waitingStatus=keepReview?'<p id="sheet-review-status" role="status" class="visually-hidden" tabindex="-1"></p><span id="sheet-review-announcement" role="status" class="visually-hidden"></span>':'';
    modal(`<h2 id="sheet-review-title" tabindex="-1">${reviewTitle}</h2>
-    <div class="sheet-review" data-fit-dialog-viewport data-safe-entry${routeScope}>${sheetDetails}${SkazProfileRules.render(warnings,true,{sheet,featCounterMaxima})}</div>
+    <div class="sheet-review" data-fit-dialog-viewport data-safe-entry${routeScope}>${counterChangeSummary(changes)}${sheetDetails}${SkazProfileRules.render(warnings,true,{sheet,featCounterMaxima})}</div>
     <div class="dialog-actions"><button id="sheet-confirm" class="primary"${keepReview?' aria-label="Подтвердить"':''}>Подтвердить</button><button id="sheet-back">Исправить</button></div>${waitingStatus}`,{revealFocusOnResize:true});
    SkazProfileRules.bindAgreementNotes(document,warnings);
    const back=$('#sheet-back'),confirm=$('#sheet-confirm');
@@ -335,7 +386,8 @@ function validateCasting(value){
    back.onclick=()=>{
     if(busy||!confirmationCurrent())return;
     if(sheet&&warnings.length)raw.ruleAcknowledgements=readAgreements();
-    show(raw,{restore:false});
+    const focusSelector=correction?'#counter-'+correction.field+'-'+correction.index:null;
+    show(raw,{restore:false,focusSelector});
     if(focusLevel)$('#sheet-level')?.focus();
    };
    const status=$('#sheet-review-status'),announcement=$('#sheet-review-announcement');

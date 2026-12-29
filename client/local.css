@@ -218,6 +218,12 @@ dialog:has(#sheet-form),dialog:has(.sheet-review){height:min(860px,90dvh);max-he
 #dialog-content:has(#sheet-form)>h2,#dialog-content:has(.sheet-review)>h2{font-size:26px;margin-block:8px;flex-shrink:0}
 #dialog-content:has(#sheet-form)>p{font-size:12px;margin-block:6px;flex-shrink:0}
 #sheet-form{display:flex;flex-direction:column;flex:1;min-height:0}
+.restore-sheet-slot{white-space:normal;overflow-wrap:anywhere;min-height:44px}
+.sheet-counter-changes{border:1px solid var(--line);border-radius:10px;padding:12px;overflow-wrap:anywhere}
+.sheet-counter-changes h3,.sheet-counter-changes p{margin:0}
+.sheet-counter-changes p{margin-top:6px;line-height:1.4}
+.sheet-all-counters summary{min-height:44px;padding-block:10px;cursor:pointer}
+.sheet-all-counters strong{overflow-wrap:anywhere;min-width:0}
 #sheet-form .entity-fields,.sheet-review{min-height:0;overflow:auto;padding:4px;scrollbar-gutter:stable}
 #sheet-form .dialog-actions,#dialog-content:has(.sheet-review)>.dialog-actions{flex-shrink:0;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)}
 #sheet-form label{display:grid;gap:5px;margin-block:10px}#sheet-form input{min-height:44px;width:100%;min-width:0}.sheet-counter{border:1px solid var(--line);border-radius:10px;margin:14px 0;min-width:0;padding:12px}.sheet-counter legend{color:var(--muted);padding-inline:6px}.sheet-counter .resource-fields label{margin-top:0}
