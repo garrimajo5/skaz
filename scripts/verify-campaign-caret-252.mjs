@@ -167,10 +167,24 @@ async function retryCard(page,theme,origin){
  const assumption=kind.getByRole('radio',{name:'Предположение'});
  assert.ok(await known.isChecked());
  const originalViewport=page.viewportSize();
- await known.press('ArrowDown');
  await page.setViewportSize({width:320,height:568});
  await settle(page);
- await focusedInDialog(assumption.locator('..'),theme+' kind label');
+ const knowledge=page.locator('#campaign-field-knowledge');
+ // Reproduce a user reading the last field with only the first option exposed.
+ await known.evaluate(el=>el.closest('label').scrollIntoView({block:'end',behavior:'instant'}));
+ await settle(page);
+ await knowledge.press('Tab');
+ await settle(page);
+ await focusedInDialog(kind,theme+' both choices before selecting');
+ await page.keyboard.press('ArrowDown');
+ await settle(page);
+ await focusedInDialog(kind,theme+' both choices after selecting');
+ await page.setViewportSize({width:320,height:185});
+ await settle(page);
+ await focusedInDialog(assumption.locator('..'),theme+' selected option on short screen');
+ await page.setViewportSize({width:320,height:568});
+ await settle(page);
+ await focusedInDialog(kind,theme+' both choices after rotation');
  await page.setViewportSize(originalViewport);
  assert.ok(await assumption.isChecked());
  const commands=[];
