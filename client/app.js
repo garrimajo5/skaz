@@ -3982,6 +3982,8 @@ const workspacePressTargets='.hero-biography button, .hero-comparison summary, '
 // synthesizes a click. In particular, Save and Cancel can trade places.
 function touchTargetChanged(target,point){
  const hit=document.elementFromPoint(point.clientX,point.clientY);
+ // A captured hold can restore a charge even when the finger ends in a gap.
+ if(target.matches('button[data-tracker]'))return !target.contains(hit);
  const replacement=hit?.closest('button,a,input,select,textarea,summary,label');
  return !target.getClientRects().length||Boolean(replacement&&!target.contains(replacement));
 }

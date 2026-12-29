@@ -237,6 +237,20 @@ async function checkChangingTarget(){
     assert.deepEqual(current.state.slots,start.state.slots,context);
    }
   }
+  // After reflow, empty space is not permission to restore the original slot.
+  await resize(390);
+  const gap={x:b.x+0.5,y:b.y+b.height/2};
+  for(const long of [false,true]){
+   assert.ok(await underFinger(first.last(),gap));
+   await touch('touchStart',gap);
+   await resize(360);
+   assert.ok(await page.evaluate(p=>!document.elementFromPoint(p.x,p.y)?.closest('button'),gap),'release in a gap');
+   if(long)await hold();
+   await touch('touchEnd');await settle();await ready();
+   assert.equal(requests,0,'unexpected change after release outside a slot, hold='+long);
+   assert.equal((await workspace()).revision,start.revision);
+   await resize(390);
+  }
   // An intentional hold still restores one, and the next tap spends exactly one.
   const box=await first.first().boundingBox();
   const center={x:box.x+box.width/2,y:box.y+box.height/2};
