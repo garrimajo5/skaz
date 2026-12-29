@@ -2,16 +2,62 @@ import assert from 'node:assert/strict';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
-if(!process.argv[2])throw Error('Usage: node scripts/verify-header-actions-252.mjs PLAYWRIGHT_PACKAGE_JSON');
+if(!process.argv[2])throw Error('Usage: node scripts/verify-header-actions-252.mjs PLAYWRIGHT_PACKAGE_JSON [--rotate] [--large-type]');
 const {chromium}=createRequire(resolve(process.argv[2]))('playwright');
 const origin='http://127.0.0.1:4337';
 const rev=async()=>(await (await fetch(origin+'/api/workspace')).json()).revision;
+async function rotateEntry(page,field,trigger,width,height,value){
+ const box=page.locator(field);
+ await box.fill(value);
+ await page.setViewportSize({width,height});
+ await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(done)))));
+ assert.equal(await box.inputValue(),value);
+ const state=await box.evaluate(el=>{
+  const label=el.labels[0],r=el.getBoundingClientRect(),l=label.getBoundingClientRect();
+  const content=el.closest('#dialog-content').getBoundingClientRect();
+  const visible=(node,rect)=>[rect.top+2,rect.bottom-2].every(y=>node.contains(document.elementFromPoint(rect.left+rect.width/2,y)));
+  const fits=Math.max(r.bottom,l.bottom)-Math.min(r.top,l.top)+8<=content.height;
+  const summary=el.closest('.hp-entry')?.querySelector('.overline');
+  return {focus:el===document.activeElement,field:visible(el,r),label:!summary||!fits||visible(label,l),
+   summary:!summary||summary.innerText.trim()==='18/22',range:[l.top,l.bottom,r.top,r.bottom,content.height]};
+ });
+ assert.ok(state.focus&&state.field&&state.label&&state.summary,JSON.stringify({field,width,height,state}));
+ await page.keyboard.press('Escape');
+ await page.locator('dialog[open]').waitFor({state:'hidden'});
+ await page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+ assert.ok(await trigger.evaluate(el=>{
+  const r=el.getBoundingClientRect();
+  return el===document.activeElement&&[r.top+3,r.bottom-3].every(y=>el.contains(document.elementFromPoint(r.left+r.width/2,y)));
+ }),field+' return '+width+'x'+height);
+}
+
+async function checkRotation(page,coinWalletWrites){
+ const hp=page.locator('#workspace-health'),wallet=page.locator('#workspace-wallet');
+ for(const [width,height] of [[568,320],[568,212],[390,270],[700,240]]){
+  const portrait=()=>page.setViewportSize({width:320,height:568});
+  for(const mode of ['damage','heal','temporary']){
+   await portrait();
+   await hp.tap();
+   if(mode!=='damage')await page.locator('#hp-'+mode).tap();
+   await rotateEntry(page,'#hp-value',hp,width,height,mode==='temporary'?'0':'13');
+  }
+  await portrait();
+  if(await wallet.getAttribute('aria-label').then(label=>label.includes('Перейти'))){
+   await wallet.tap();
+   await page.locator('#inventory-wallet').waitFor();
+  }
+  await wallet.tap();
+  if(coinWalletWrites)await page.locator('#wallet-operation-manual').tap();
+  await rotateEntry(page,'#resource-gold',wallet,width,height,'234');
+ }
+}
+
 for(const coinWalletWrites of [false,true]){
  const f=createQuickAccessFixture({coinWalletWrites,campaignPeople:true});
  try{
   await new Promise((ok,fail)=>f.server.once('error',fail).listen(4337,'127.0.0.1',ok));
   const before=await rev();
-  const b=await chromium.launch({channel:'msedge',ignoreDefaultArgs:['--hide-scrollbars']});
+  const b=await chromium.launch({channel:'msedge',args:process.argv.includes('--large-type')?['--blink-settings=minimumFontSize=24']:[],ignoreDefaultArgs:['--hide-scrollbars']});
   try{
    for(const theme of ['polar','coal','atlas']){
     const p=await b.newPage({viewport:{width:1512,height:982},hasTouch:true});
@@ -22,7 +68,8 @@ for(const coinWalletWrites of [false,true]){
     const frame=()=>p.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
     await l('#sync-status[data-status=ready]').waitFor();
     assert.equal(await l('body').getAttribute('data-theme'),theme);
-    for(const [width,height] of [[1512,982],[1180,820],[820,1180],[390,844]]){
+    if(process.argv.includes('--rotate'))await checkRotation(p,coinWalletWrites);
+    else for(const [width,height] of [[1512,982],[1180,820],[820,1180],[390,844]]){
      await p.setViewportSize({width,height});await frame();
      const nav=l('.sidebar nav:visible,.bottomnav:visible');
      const hp=l('#workspace-health'),wallet=l('#workspace-wallet');

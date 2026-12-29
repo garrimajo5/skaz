@@ -408,6 +408,7 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
   matches(selector){
    if(selector===':focus-visible')return true;
    if(selector.includes('[data-rule-note]'))return fieldType==='agreement';
+   if(selector.includes('#hp-value'))return this.id==='hp-value';
    if(selector==='select')return fieldType==='feat-picker';
    if(selector==='#class-advancement-host details[data-advancement-reading][open] > summary')return Boolean(featureDescription)&&fieldType!=='feat-picker';
    if(selector.includes('[data-dialog-viewport="form"]'))return fieldType==='keyboard-form';
@@ -478,6 +479,21 @@ test('a size change reveals clipped focus in an opted-in dialog without replacin
   reveal();
   assert.equal(region.scrollTop,100,'scroll far enough for the button outline');
  }
+ field.id='hp-value';
+ position={top:342,bottom:390};
+ let caption={top:310,bottom:422};
+ field.labels=[{getBoundingClientRect:()=>caption}];
+ region.scrollTop=100;
+ const revealHp=()=>vm.runInContext('revealWorkspaceDialogControl({resized:true})',context);
+ revealHp();
+ assert.equal(region.scrollTop,126,'include the lower lines of a label beside the health field');
+ caption={top:-80,bottom:460};
+ revealHp();
+ assert.equal(region.scrollTop,126,'a taller label must not displace a visible field');
+ position={top:354,bottom:402};
+ revealHp();
+ assert.equal(region.scrollTop,132,'keep the field outline visible when its label cannot fit');
+ delete field.labels;
  delete field.id;
  delete region.querySelector;
  region.scrollTop=4;
