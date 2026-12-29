@@ -398,14 +398,17 @@ const SkazStorage = (() => {
   let decisionInTab=false;
   function isCatalogDraft(){return ['spell-set','inventory-add'].includes(pending?.operation);}
   function catalogDecisionKey(){return pendingKey+':decision';}
-  function rememberCatalogDecision(){
-    if(!isCatalogDraft())return false;
+  function matchesRejectedCommand(key,raw){
+    if(key!==pendingKey||!isCatalogDraft()||!pending.mutationId)return false;
     const {catalogRefusal:code,permissionDenied,...original}=pending;
-    if(!permissionDenied&&!catalogRefusal(code))return false;
+    return Boolean(permissionDenied||catalogRefusal(code))&&raw===JSON.stringify(original);
+  }
+  function rememberCatalogDecision(){
     try{
-      if(localStorage.getItem(pendingKey)!==JSON.stringify(original))return false;
+      if(!matchesRejectedCommand(pendingKey,localStorage.getItem(pendingKey)))return false;
+      const {mutationId,operation,permissionDenied,catalogRefusal:code}=pending;
       sessionStorage.setItem(catalogDecisionKey(),JSON.stringify({
-        mutationId:original.mutationId,operation:original.operation,code:permissionDenied?'denied':code
+        mutationId,operation,code:permissionDenied?'denied':code
       }));
       return true;
     }catch{return false;}
@@ -980,7 +983,7 @@ const SkazStorage = (() => {
     if(draft.kind==='resource-queue')return download({schemaVersion:draft.schemaVersion,baseline:draft.baseline,commands:draft.commands},'skaz-resource-queue.json');
     if (draft.kind === 'entity-form') return download({ app: 'skaz-form-draft', ...draft, note: 'Локальный ввод формы. Это не запись сервера и не файл импорта игры.' }, 'skaz-'+draft.entityKind+'-draft.json');
     if (draft.kind === 'proposal-form') download({ app: 'skaz-form-draft', ...draft, note: 'Локальный текст формы. Это не запись сервера и не файл импорта игры.' }, 'skaz-event-draft.json');
-    else if (draft.operation) download({ app: 'skaz-command', command: draft, note: 'Копия команды для сохранности. Повтор выполняется кнопкой в исходной вкладке; это не файл импорта прогресса.' }, 'skaz-pending-command.json');
+    else if (draft.operation) download({ app: 'skaz-command', command: draft, note: 'Копия команды для сверки. Доступные действия указаны в меню СКАЗ исходной вкладки. Это не файл импорта прогресса.' }, 'skaz-pending-command.json');
     else download({ app: 'skaz', schemaVersion: 1, state: draft.state }, 'skaz-unsaved-draft.json');
   }
   function historyFocusPoint(control){
@@ -3041,7 +3044,11 @@ const SkazStorage = (() => {
             try { const value=JSON.parse(localStorage.getItem(key));if(value?.kind==='entity-form'&&(['quest','place'].includes(value.entityKind)&&typeof value.values?.title==='string'||['sheet','stats','resource'].includes(value.entityKind)&&value.values&&typeof value.values==='object'&&!Array.isArray(value.values)))drafts.push(value); } catch {}
           }
           if (key.startsWith(draftPrefix('pending'))) {
-            try { const value = JSON.parse(localStorage.getItem(key)); if (value?.state || value?.operation) drafts.push(value); } catch {}
+            try {
+              const raw=localStorage.getItem(key);
+              const value=matchesRejectedCommand(key,raw)?pending:JSON.parse(raw);
+              if(value?.state||value?.operation)drafts.push(value);
+            } catch {}
           }
         }
       } catch { toast('Хранилище браузера недоступно'); return; }

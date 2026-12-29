@@ -80,7 +80,8 @@ async function visibleRows(page,spell){
  return [...first,...second];
 }
 
-async function verifyRefusedDraft(page,body){
+async function verifyRefusedDraft(page,body,status){
+ let direct;
  const menu=page.locator('#session-menu-trigger');
  for(const [width,height] of [[320,568],[360,740],[375,667],[390,844],[400,820],[412,915],[568,320],[744,1133],[1133,744]]){
   await page.setViewportSize({width,height});
@@ -122,12 +123,16 @@ async function verifyRefusedDraft(page,body){
     const [download]=await Promise.all([page.waitForEvent('download'),page.keyboard.press('Enter')]);
     try{
      const copy=JSON.parse(await readFile(await download.path(),'utf8'));
+     direct=copy;
      assert.equal(copy.app,'skaz-command');
+     assert.doesNotMatch(copy.note,/Повтор выполняется/);
+     assert.equal(status===403?copy.command.permissionDenied:copy.command.catalogRefusal,status===403?true:status);
      for(const key of Object.keys(body))assert.deepEqual(copy.command[key],body[key]);
     }finally{await download.delete();}
    }
   }
  }
+ return direct;
 }
 
 async function retryFromMenu(page,menu,path,status){
@@ -275,7 +280,17 @@ async function verify(browser,spell,step,status,retry=false){
    await page.reload();
    await page.locator('#sync-current').waitFor({state:'attached'});
    await checkRefusal();
-   if(retry||quota)await verifyRefusedDraft(page,writes[0]);
+   if(retry||quota){
+    const direct=await verifyRefusedDraft(page,writes[0],status);
+    await page.locator('#data-settings').tap();
+    await page.locator('#saved-drafts').tap();
+    const [download]=await Promise.all([page.waitForEvent('download'),page.locator('[data-draft-index]').tap()]);
+    try{
+     assert.deepEqual(JSON.parse(await readFile(await download.path(),'utf8')),direct);
+    }finally{await download.delete();}
+    await page.keyboard.press('Escape');
+    await checkRefusal();
+   }
   }
   await page.locator('#sync-current').tap();
   await page.locator('#discard-draft').tap();
