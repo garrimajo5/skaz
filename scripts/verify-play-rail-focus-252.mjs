@@ -12,6 +12,42 @@ const origin='http://127.0.0.1:4337';
 const fixture=createQuickAccessFixture({chargedItem:true});
 const frame=page=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
 
+async function verifyFocusedListRotation(page){
+ const list=page.locator('#quick-resource-list');
+ const resize=async(width,height)=>{
+  await page.setViewportSize({width,height});
+  await frame(page);await frame(page);
+ };
+ const check=async visible=>{
+  const state=await list.evaluate(el=>{
+   const box=el.getBoundingClientRect();
+   const hit=y=>el.contains(document.elementFromPoint(box.left+box.width/2,y));
+   return {focused:el.matches(':focus-visible'),visible:hit(box.top+4)&&hit(box.bottom-4),above:box.bottom<0};
+  });
+  assert.deepEqual(state,{focused:true,visible,above:!visible},JSON.stringify(page.viewportSize()));
+ };
+ await resize(320,568);
+ await list.focus();
+ await page.keyboard.press('Shift+Tab');
+ await page.keyboard.press('Tab');
+ await frame(page);
+ await check(true);
+ await list.evaluate(el=>{el.scrollLeft=el.scrollWidth;});
+ await frame(page);
+ await resize(740,320);
+ await check(true);
+ assert.ok(await list.evaluate(el=>el.scrollWidth<=el.clientWidth||el.scrollLeft>0));
+ await page.screenshot({path:join(dir,'focused-list-740.png')});
+ await resize(320,568);
+ await check(true);
+ // Scrolling to read the actions must not pull the player back to the list.
+ await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+ await frame(page);
+ await check(false);
+ await resize(740,320);
+ await check(false);
+}
+
 async function verifyResourceTabOrder(page){
  for(const [width,height] of [[390,844],[320,568],[844,390],[820,1180],[1180,820],[1512,982]]){
   await page.setViewportSize({width,height});await frame(page);
@@ -160,6 +196,7 @@ try{
  await page.locator('#sync-status[data-state=ready]').waitFor();
  const ready=page.locator('#quick-resource-list');
  await ready.waitFor();
+ await verifyFocusedListRotation(page);
  await verifyResourceTabOrder(page);
  await page.setViewportSize({width:390,height:844});await frame(page);
  await page.locator('#play-battle-toggle').tap();await frame(page);

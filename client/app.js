@@ -2573,7 +2573,7 @@ function revealWorkspaceResource(target){
 }
 function revealResourceGroup(target){
  const rail=target.closest('#quick-resource-list');
- if(rail&&rail.scrollWidth>rail.clientWidth&&getComputedStyle(rail).overflowX==='auto'){
+ if(rail&&rail!==target&&rail.scrollWidth>rail.clientWidth&&getComputedStyle(rail).overflowX==='auto'){
   revealChargeGroup(rail,target);
  }
 }
@@ -4126,7 +4126,7 @@ function castingEntryTarget(){
 function rememberWorkspaceResizeFocus(event,castingEntry=false){
  if(deferredCrestReveal&&event.target!==deferredCrestReveal.target)deferredCrestReveal=null;
  const resourceControl=event.target.closest?.(inventoryAmountSelector)||event.target.closest?.(magicTrackerSelector)||
-  event.target.closest?.('#play-summon-stat-block, #skip-to-resources, #play-resource-toggle, #quick-filter-exhausted, #rest, #quick-tools-toggle, #quick-resource-list :is(button, .tracker-empty), [data-play-turn-counter]');
+  event.target.closest?.('#play-summon-stat-block, #skip-to-resources, #play-resource-toggle, #quick-filter-exhausted, #rest, #quick-tools-toggle, #quick-resource-list:focus, #quick-resource-list :is(button, .tracker-empty), [data-play-turn-counter]');
  const castChoice=event.target.closest?.('[data-play-cast-select], [data-play-cast-level]');
  const reading=(castingEntry&&event.target)||event.target.closest?.(headerControlSelector)||event.target.closest?.(inventoryReadSelector)||
   event.target.closest?.('#inventory-page :is(#inventory-query, #inventory-attunement, #inventory-search button, [data-inventory-group])')||
@@ -4209,7 +4209,7 @@ function restoreWorkspaceResizeFocus(){
   if((focus.reading||resource&&(page==='play'||page==='inventory'||page==='spells'))&&document.activeElement===target){
    // window and visualViewport can report the same rotation. A previously
    // offscreen control peeking into the new view is not a request to scroll.
-   if((focus.reading||resource&&page==='play'&&target.closest('#quick-resource-list .resource-group'))&&focus.view?.visible===false){
+   if((focus.reading||resource&&page==='play'&&target.closest('#quick-resource-list'))&&focus.view?.visible===false){
     focus.view={width:window.innerWidth,height:window.innerHeight,visible:false};
     return;
    }
