@@ -2865,7 +2865,7 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
 .inventory-picker-search label { margin: 0; }
 .inventory-picker-search input { inline-size: 100%; min-inline-size: 0; min-block-size: var(--touch); margin: 0; }
 @media (max-height: 280px) and (min-width: 480px) and (orientation: landscape) {
-  #dialog[data-catalog-picker="inventory-picker"] { width: min(660px, calc(100% - 16px)); max-width: none; }
+  #dialog[data-catalog-picker="inventory-picker"] { --entry-width: 660px; max-width: none; }
   .inventory-picker-search {
     grid-template-columns: max-content minmax(0, 1fr);
     align-items: center;
