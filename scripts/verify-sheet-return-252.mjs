@@ -3,6 +3,7 @@ import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {openStore} from '../server/store.mjs';
 import {createApp} from '../server/app.mjs';
+import {resizeVisibleArea} from './summon-viewport-252.mjs';
 
 const [pkg,mode,...extra]=process.argv.slice(2);
 if(!pkg||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-sheet-return-252.mjs PLAYWRIGHT_PACKAGE [--large-type]');
@@ -17,6 +18,52 @@ const hit=el=>{
  return el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
 };
 const ready=page=>page.locator('#sync-status[data-state=ready]').waitFor();
+async function checkLateInset(theme,width,height){
+ const page=await browser.newPage({viewport:{width,height},hasTouch:true});
+ const start=store.read().revision;
+ try{
+  const session=await page.context().newCDPSession(page);
+  await page.addInitScript(value=>localStorage.setItem('skaz-theme',value),theme);
+  await page.goto(origin+'/#hero');await ready(page);
+  const field=page.locator('#hero-bio-input-backstory');
+  const saved=page.locator('#hero-block-backstory .hero-biography-value');
+  const original=await saved.textContent();
+  const cursor=()=>field.evaluate(e=>[e.value,e.selectionStart,e.selectionEnd,e.selectionDirection,e===document.activeElement]);
+  const settle=async()=>{await frame(page);await frame(page)};
+  const text='Бакен за каменной грядой. Дозорный ждёт возвращения корабля. '.repeat(11);
+  await page.locator('#hero-jump-backstory').press('Enter');
+  await page.locator('#hero-bio-edit-backstory').tap();
+  await field.fill(text);await field.press('Shift+ArrowLeft');await settle();
+  const before=await cursor();
+  assert.deepEqual(before,[text,text.length-1,text.length,'backward',true]);
+  await resizeVisibleArea(page,Math.floor(height*.55),0);
+  await page.setViewportSize({width:height,height:width});
+  await resizeVisibleArea(page,Math.max(190,Math.floor(width*.55)),0);
+  await settle();
+  for(const manual of [false,true]){
+   if(manual){await field.evaluate(el=>el.scrollTop=0);await settle()}
+   for(const insets of [{left:44},{},{right:44},{}]){
+    // Only the inset changes. No resize or input event may rescue the caret.
+    await session.send('Emulation.setSafeAreaInsetsOverride',{insets});await settle();
+    assert.deepEqual(await cursor(),before);
+    const state=await field.evaluate(el=>{
+     const r=el.getBoundingClientRect(),v=visualViewport;
+     const toolbar=document.querySelector('.hero-toolbar').getBoundingClientRect();
+     return {top:r.top-Math.max(toolbar.bottom,v.offsetTop),bottom:v.offsetTop+v.height-r.bottom,
+      scroll:el.scrollTop,gap:el.scrollHeight-el.clientHeight-el.scrollTop};
+    });
+    assert.ok(state.top>=-1&&state.bottom>=-1&&await field.evaluate(hit),JSON.stringify({theme,width,insets,state}));
+    assert.ok(manual?state.scroll===0&&state.gap>0:Math.abs(state.gap)<=1,JSON.stringify({theme,width,insets,manual,state}));
+   }
+  }
+  await resizeVisibleArea(page,null,null);await page.setViewportSize({width,height});await settle();
+  await page.locator('#hero-bio-cancel-backstory').tap();await settle();
+  assert.equal(await field.count(),0);
+  assert.equal(await saved.textContent(),original);
+  assert.equal(store.read().revision,start);
+  console.log(theme,width,height,'keyboard + late inset OK');
+ }finally{await page.close()}
+}
 async function checkSheetInsets(theme,sizes){
  const page=await browser.newPage({hasTouch:true});
  const start=store.read().revision;
@@ -106,6 +153,9 @@ try{
  await check('atlas',true,false);
  await check('coal',true,true);
  if(process.env.SKAZ_QA_SHEET_INSETS==='1'){
+  for(const [theme,width,height] of [['polar',320,568],['coal',390,844],['atlas',744,1133],['polar',820,1180]]){
+   await checkLateInset(theme,width,height);
+  }
   await checkSheetInsets('polar',[[320,568],[568,320],[1180,820]]);
   await checkSheetInsets('atlas',[[390,844],[844,390],[820,1180]]);
   await checkSheetInsets('coal',[[744,1133],[1133,744]]);

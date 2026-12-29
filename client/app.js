@@ -2319,6 +2319,7 @@ function heroFocusViewport(){
  const bounds=workspaceVerticalBounds(viewport);
  const inToolbar=toolbar.contains(field);
  return {field,toolbar:inToolbar?toolbar:null,width:viewport?.width??window.innerWidth,height:viewport?.height??window.innerHeight,
+  editorWidth:field.matches('textarea')?field.clientWidth:null,
   keyboardTop:field.matches('textarea')&&sheetKeyboardHeight()!=null?viewport.offsetTop:0,
   top:(inToolbar?bounds.top:Math.max(bounds.top,toolbar.getBoundingClientRect().bottom))+4,bottom:bounds.bottom-4};
 }
@@ -2331,7 +2332,7 @@ function visibleHeroJump(field){
  return item.left>=rail.left-1&&item.right<=rail.right+1?button:null;
 }
 function sameHeroViewport(a,b){
- return a.width===b.width&&a.height===b.height&&a.keyboardTop===b.keyboardTop;
+ return a.width===b.width&&a.height===b.height&&a.keyboardTop===b.keyboardTop&&a.editorWidth===b.editorWidth;
 }
 function rememberHeroFocusView(){
  const view=heroFocusViewport();
@@ -4534,13 +4535,24 @@ if(typeof ResizeObserver!=='undefined'){
  for(const element of [bar, nav, campaignEntry, sidebarNav]) if(element) observer.observe(element,{box:'border-box'});
  // Safe-area borders on the dock and padding on the heading can change
  // without resizing either border box or the visual viewport.
+ // A late side inset can rewrap the sheet without a viewport resize.
+ let biography=null;
  const contentObserver = new ResizeObserver(entries=>{
+  if(biography&&entries.some(entry=>entry.target===biography)&&heroFocusView?.field.matches('textarea')){
+   restoreHeroFocusAfterResize();
+  }
   if(entries.some(entry=>entry.target===nav))measureDock();
   if(page!=='campaign')scheduleWorkspaceNotice();
   else if(entries.some(entry=>entry.target===nav||entry.target===heading))SkazCampaign.scheduleNotice();
  });
  if(nav)contentObserver.observe(nav);
  const observeWorkspace = () => {
+  const nextBiography=main?.querySelector('.hero-biography')||null;
+  if(nextBiography!==biography){
+   if(biography)contentObserver.unobserve(biography);
+   biography=nextBiography;
+   if(biography)contentObserver.observe(biography);
+  }
   const nextContent = main?.querySelector('.workspace-content') || null;
   if(nextContent!==content){
    if(content)contentObserver.unobserve(content);
