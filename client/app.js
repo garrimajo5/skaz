@@ -3927,9 +3927,13 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
    return;
   }
  }
+ // Show both alternatives before the player chooses. With a short viewport
+ // the focused option and its label still take precedence.
+ const kind=field.closest('.campaign-kind');
+ const kindGroup=kind&&kind.getBoundingClientRect().height+2*outlineClearance<=bottom-top?kind:null;
  // Native focus scrolling may reveal the input while leaving its label above the viewport.
  const label=classCard||(agreementField?field.closest('label'):null)||(advancementField?field.closest('.advancement-field'):null)
-  ||editorFieldLabel(field)||field.closest('.campaign-kind label')
+  ||editorFieldLabel(field)||kindGroup||(kind?field.closest('label'):null)
   ||(resizeFocus?field.closest('#sheet-form .sheet-counter label, .catalog-write-controls'):null);
  const labelBounds=label?.getBoundingClientRect();
  const showLabel=labelBounds&&labelBounds.height+2*outlineClearance<=bottom-top;
