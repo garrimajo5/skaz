@@ -393,6 +393,37 @@ const SkazStorage = (() => {
   const preference = () => { try { return localStorage.getItem('skaz-theme') || 'polar'; } catch { return 'polar'; } };
   function showExamples(){try{return localStorage.getItem('skaz-show-examples')==='true'||demo;}catch{return demo;}}
   function setTheme(theme) { try { localStorage.setItem('skaz-theme', theme); } catch {} }
+  // A command may fit in localStorage while its later refusal does not.
+  // Keep only the decision in this tab, never a second copy of the input.
+  let decisionInTab=false;
+  function catalogDecisionKey(){return pendingKey+':decision';}
+  function matchesRejectedCommand(key,raw){
+    if(key!==pendingKey||!isCatalogDraft()||!pending.mutationId)return false;
+    const {catalogRefusal:code,permissionDenied,...original}=pending;
+    return Boolean(permissionDenied||catalogRefusal(code))&&raw===JSON.stringify(original);
+  }
+  function rememberCatalogDecision(){
+    try{
+      if(!matchesRejectedCommand(pendingKey,localStorage.getItem(pendingKey)))return false;
+      const {mutationId,operation,permissionDenied,catalogRefusal:code}=pending;
+      sessionStorage.setItem(catalogDecisionKey(),JSON.stringify({
+        mutationId,operation,code:permissionDenied?'denied':code
+      }));
+      return true;
+    }catch{return false;}
+  }
+  function restoreCatalogDecision(){
+    if(!pending?.mutationId||!isCatalogDraft()||
+       pending.permissionDenied||catalogRefusal())return;
+    try{
+      const saved=JSON.parse(sessionStorage.getItem(catalogDecisionKey()));
+      if(saved?.mutationId!==pending.mutationId||saved.operation!==pending.operation)return;
+      if(saved.code==='denied')pending.permissionDenied=true;
+      else if(catalogRefusal(saved.code))pending.catalogRefusal=saved.code;
+      else return;
+      rememberDraft();
+    }catch{/* Ignore unrelated or malformed tab data. */}
+  }
   function rememberDraft() {
     try {
       // Keep package contents in memory. The durable receipt metadata lets
@@ -404,8 +435,13 @@ const SkazStorage = (() => {
       }
       stored ? localStorage.setItem(pendingKey, JSON.stringify(stored)) : localStorage.removeItem(pendingKey);
       draftStored = true;
+      decisionInTab=false;
+      try{sessionStorage.removeItem(catalogDecisionKey());}catch{}
+    }catch{
+      decisionInTab=rememberCatalogDecision();
+      draftStored=decisionInTab;
+      if(!draftStored)message='Черновик остался только в этой вкладке. Скачай его перед закрытием.';
     }
-    catch { draftStored = false; message = 'Черновик остался только в этой вкладке. Скачай его перед закрытием.'; }
   }
   function responseFailure(response,serverMessage){
     const fallback=response.ok?'Не удалось прочитать ответ сервера.':
@@ -506,8 +542,9 @@ const SkazStorage = (() => {
     if(status==='pending'&&pending.sheetRefusal)return pending.sheetRefusal===409?'conflict':'rejected';
     return ['saving','pending','conflict','denied'].includes(status)?status:null;
   }
+  function isCatalogDraft(){return ['spell-set','inventory-add'].includes(pending?.operation);}
   function catalogRefusal(code=pending?.catalogRefusal){
-    return ['inventory-add','spell-set'].includes(pending?.operation)&&[400,422].includes(code)?code:null;
+    return isCatalogDraft()&&[400,422].includes(code)?code:null;
   }
   function spellSaveState(){
     if(!loaded||!activeContext||pending?.operation!=='spell-set'||pending.characterId!==activeContext.characterId||
@@ -736,6 +773,7 @@ const SkazStorage = (() => {
       // Keep the durable command until the replacement workspace renders.
       if(discard)pending=null;
       else try { pending = JSON.parse(localStorage.getItem(pendingKey) || 'null'); } catch { pending = null; }
+      restoreCatalogDecision();
       status = pending ? pending.permissionDenied ? 'denied' : pending.personConflict ? 'conflict' : 'pending' : 'ready';
       if(sheetSaveStatus()==='conflict')status='conflict';
       if(status==='pending'&&typeof pending==='object'){
@@ -851,7 +889,8 @@ const SkazStorage = (() => {
       if(error.status===409&&pending?.operation==='campaign-person'){pending.personConflict=true;rememberDraft();}
       status = [403,404].includes(error.status) ? 'denied' : error.status === 409 ? 'conflict' : 'pending';
       if(status==='pending'&&error.status&&pending&&typeof pending==='object')restoredCommands.add(pending);
-      message = !draftStored ? 'Черновик только в памяти вкладки. Скачай его перед закрытием.' : error.status ? error.message : 'Черновик сохранён в браузере. Повторный запрос не применит изменение дважды.';
+      if(!draftStored)message=isCatalogDraft()?'Не удалось обновить черновик в браузере.':'Черновик только в памяти вкладки. Скачай его перед закрытием.';
+      else message=error.status?error.message:'Черновик сохранён в браузере. Повторный запрос не применит изменение дважды.';
       if (!error.status) error.message = 'Нет связи с сервером. Черновик можно отправить повторно.';
       paint();
       throw error;
@@ -944,7 +983,7 @@ const SkazStorage = (() => {
     if(draft.kind==='resource-queue')return download({schemaVersion:draft.schemaVersion,baseline:draft.baseline,commands:draft.commands},'skaz-resource-queue.json');
     if (draft.kind === 'entity-form') return download({ app: 'skaz-form-draft', ...draft, note: 'Локальный ввод формы. Это не запись сервера и не файл импорта игры.' }, 'skaz-'+draft.entityKind+'-draft.json');
     if (draft.kind === 'proposal-form') download({ app: 'skaz-form-draft', ...draft, note: 'Локальный текст формы. Это не запись сервера и не файл импорта игры.' }, 'skaz-event-draft.json');
-    else if (draft.operation) download({ app: 'skaz-command', command: draft, note: 'Копия команды для сохранности. Повтор выполняется кнопкой в исходной вкладке; это не файл импорта прогресса.' }, 'skaz-pending-command.json');
+    else if (draft.operation) download({ app: 'skaz-command', command: draft, note: 'Копия команды для сверки. Доступные действия указаны в меню СКАЗ исходной вкладки. Это не файл импорта прогресса.' }, 'skaz-pending-command.json');
     else download({ app: 'skaz', schemaVersion: 1, state: draft.state }, 'skaz-unsaved-draft.json');
   }
   function historyFocusPoint(control){
@@ -1470,6 +1509,8 @@ const SkazStorage = (() => {
     if (status === 'saving' || resourceSending) return 'Дождись подтверждения.';
     if (status === 'loading') return 'Дождись загрузки игры и попробуй снова.';
     if (pending) {
+      if (!draftStored&&isCatalogDraft())return 'Скачай черновик до перезагрузки.';
+      if (decisionInTab&&isCatalogDraft())return 'Отказ сохранён только в этой вкладке. Скачай черновик перед закрытием.';
       if (status === 'denied') return 'Нет доступа. Выбери «Скачать черновик».';
       const blocker=retryBlocker();
       if (blocker==='catalog') return 'Скачай черновик перед тем, как выбрать «Загрузить актуальное».';
@@ -3003,7 +3044,11 @@ const SkazStorage = (() => {
             try { const value=JSON.parse(localStorage.getItem(key));if(value?.kind==='entity-form'&&(['quest','place'].includes(value.entityKind)&&typeof value.values?.title==='string'||['sheet','stats','resource'].includes(value.entityKind)&&value.values&&typeof value.values==='object'&&!Array.isArray(value.values)))drafts.push(value); } catch {}
           }
           if (key.startsWith(draftPrefix('pending'))) {
-            try { const value = JSON.parse(localStorage.getItem(key)); if (value?.state || value?.operation) drafts.push(value); } catch {}
+            try {
+              const raw=localStorage.getItem(key);
+              const value=matchesRejectedCommand(key,raw)?pending:JSON.parse(raw);
+              if(value?.state||value?.operation)drafts.push(value);
+            } catch {}
           }
         }
       } catch { toast('Хранилище браузера недоступно'); return; }

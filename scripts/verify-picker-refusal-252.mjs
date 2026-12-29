@@ -6,8 +6,9 @@ import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {frame,resizeVisibleArea} from './summon-viewport-252.mjs';
 import {withPickerInsets} from './picker-insets-252.mjs';
 
-const [pkg]=process.argv.slice(2);
-if(!pkg)throw Error('Usage: node scripts/verify-picker-refusal-252.mjs PLAYWRIGHT_PACKAGE_JSON');
+const [pkg,mode,...extra]=process.argv.slice(2);
+if(!pkg||extra.length||mode&&mode!=='--quota')throw Error('Usage: node scripts/verify-picker-refusal-252.mjs PLAYWRIGHT_PACKAGE_JSON [--quota]');
+const quota=mode==='--quota';
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const fixture=createQuickAccessFixture({campaignPeople:true,wizardBook:true});
@@ -79,7 +80,8 @@ async function visibleRows(page,spell){
  return [...first,...second];
 }
 
-async function verifyRefusedDraft(page,body){
+async function verifyRefusedDraft(page,body,status){
+ let direct;
  const menu=page.locator('#session-menu-trigger');
  for(const [width,height] of [[320,568],[360,740],[375,667],[390,844],[400,820],[412,915],[568,320],[744,1133],[1133,744]]){
   await page.setViewportSize({width,height});
@@ -121,12 +123,16 @@ async function verifyRefusedDraft(page,body){
     const [download]=await Promise.all([page.waitForEvent('download'),page.keyboard.press('Enter')]);
     try{
      const copy=JSON.parse(await readFile(await download.path(),'utf8'));
+     direct=copy;
      assert.equal(copy.app,'skaz-command');
+     assert.doesNotMatch(copy.note,/Повтор выполняется/);
+     assert.equal(status===403?copy.command.permissionDenied:copy.command.catalogRefusal,status===403?true:status);
      for(const key of Object.keys(body))assert.deepEqual(copy.command[key],body[key]);
     }finally{await download.delete();}
    }
   }
  }
+ return direct;
 }
 
 async function retryFromMenu(page,menu,path,status){
@@ -159,6 +165,16 @@ async function verify(browser,spell,step,status,retry=false){
    writes.push(route.request().postDataJSON());
    await gate;
    return route.fulfill({status:writes.length===1?firstStatus:status,json:{error:message}});
+  });
+  if(quota)await page.addInitScript(()=>{
+   const set=Storage.prototype.setItem;
+   Storage.prototype.setItem=function(key,value){
+    if(this===localStorage&&key.startsWith('skaz-pending-v1:')&&this.getItem(key)){
+     const data=JSON.parse(value);
+     if(data.catalogRefusal||data.permissionDenied)throw new DOMException('fixture','QuotaExceededError');
+    }
+    return set.call(this,key,value);
+   };
   });
   await page.goto(origin+'/#'+(spell?'spells':'inventory'));
   await page.locator('#sync-status[data-state=ready]').waitFor();
@@ -239,6 +255,18 @@ async function verify(browser,spell,step,status,retry=false){
    await menu.tap();
    assert.equal(await page.locator('#sync-retry').count(),0);
    assert.ok(await page.locator('#sync-draft').isVisible());
+   if(quota){
+    const text=await page.locator('#session-menu-state').innerText();
+    assert.match(text,/Отказ сохранён только в этой вкладке/);
+    assert.equal((text.match(/Скачай черновик/g)||[]).length,1);
+    const original=await page.evaluate(()=>{
+     const key='skaz-pending-v1:'+sessionStorage.getItem('skaz-tab-id');
+     return JSON.parse(localStorage.getItem(key));
+    });
+    assert.equal(original.mutationId,writes[0].mutationId);
+    assert.equal(original.catalogRefusal,undefined);
+    assert.equal(original.permissionDenied,undefined);
+   }
    if(status!==403){
     assert.equal(await page.locator('#sync-status-caption').textContent(),'Запись отклонена');
     const text=await page.locator('#session-menu-state').innerText();
@@ -252,11 +280,27 @@ async function verify(browser,spell,step,status,retry=false){
    await page.reload();
    await page.locator('#sync-current').waitFor({state:'attached'});
    await checkRefusal();
-   if(retry)await verifyRefusedDraft(page,writes[0]);
+   if(retry||quota){
+    const direct=await verifyRefusedDraft(page,writes[0],status);
+    await page.locator('#data-settings').tap();
+    await page.locator('#saved-drafts').tap();
+    const [download]=await Promise.all([page.waitForEvent('download'),page.locator('[data-draft-index]').tap()]);
+    try{
+     assert.deepEqual(JSON.parse(await readFile(await download.path(),'utf8')),direct);
+    }finally{await download.delete();}
+    await page.keyboard.press('Escape');
+    await checkRefusal();
+   }
   }
   await page.locator('#sync-current').tap();
   await page.locator('#discard-draft').tap();
   await page.locator('#sync-status[data-state=ready]').waitFor();
+  if(quota){
+   assert.deepEqual(await page.evaluate(()=>{
+    const key='skaz-pending-v1:'+sessionStorage.getItem('skaz-tab-id');
+    return [localStorage.getItem(key),sessionStorage.getItem(key+':decision')];
+   }),[null,null]);
+  }
   assert.deepEqual(await visibleRows(page,spell),original,'Visible rows after rejection');
   assert.equal(writes.length,retry?2:1);
   if(retry)assert.deepEqual(writes[1],writes[0]);
@@ -271,6 +315,7 @@ try{
   const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args,ignoreDefaultArgs:['--hide-scrollbars']});
   try{
    for(const [spell,status] of [[false,403],[false,400],[false,422],[true,400],[true,422]]){
+    if(quota){await verify(browser,spell,'leave',status);continue;}
     for(const step of ['stay','close','leave'])await verify(browser,spell,step,status);
     if(status===422)await verify(browser,spell,'leave',status,true);
    }
