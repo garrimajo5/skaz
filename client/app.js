@@ -3913,9 +3913,11 @@ function revealWorkspaceDialogControl({resized=false,advancementStep=false}={}){
    }
   }
  }
- // Keep the step number with its description when possible, then fall back to the label.
- if(questStep&&bottom>top){
-  for(const anchor of [questStep.querySelector('legend'),field.labels?.[0],field]){
+ // Separate labels sit above the field. Keep them visible when both fit,
+ // giving quest steps an extra chance to include their number.
+ const campaignLabel=field.matches('.campaign-form :is(textarea,select,input:not([type=radio],[type=checkbox]))')?field.labels?.[0]:null;
+ if((questStep||campaignLabel)&&bottom>top){
+  for(const anchor of [questStep?.querySelector('legend'),campaignLabel||field.labels?.[0],field]){
    if(!anchor)continue;
    const start=anchor.getBoundingClientRect().top-outlineClearance;
    const end=focused.bottom+outlineClearance;
