@@ -145,7 +145,7 @@ const SkazPlay = (()=>{
    // The workspace observer updates scroll padding after the hero dock returns.
    requestAnimationFrame(()=>{
     if(document.activeElement!==control)return;
-    if(control.id==='workspace-health')revealReadingFocus(control);
+    if(control.id==='workspace-health'||control.id==='play-summon-stat-block')revealReadingFocus(control);
     else{
      control.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
      // After closing the picker, reveal the round controls too if they fit.

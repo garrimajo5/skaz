@@ -2822,6 +2822,8 @@ function revealReadingFocus(target){
  }
  if(fits)revealBelowFixedCrest(group,target);
  revealBelowFixedCrest(target);
+ // A touch return from the bestiary also restores focus, without :focus-visible.
+ if(target.id==='play-summon-stat-block'||target.id==='play-remove-active-summon')revealBelowCheck(target);
  scheduleWorkspaceNotice();
 }
 function revealCharacterTabsAtTop(){
@@ -4516,10 +4518,7 @@ function restoreWorkspaceResizeFocus(){
     }
     else if(hasCardTitle(target))revealCatalogTitle(target);
     else if(target.dataset?.catalogBook!==undefined)revealCatalogBookAfterResize(target);
-    else if(focus.reading){
-     revealReadingFocus(target);
-     if(target.id==='play-remove-active-summon')revealBelowCheck(target);
-    }
+    else if(focus.reading)revealReadingFocus(target);
     else {
      revealWorkspaceResource(target);
      revealResourceGroup(target);

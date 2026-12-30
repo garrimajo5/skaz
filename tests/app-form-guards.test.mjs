@@ -204,7 +204,7 @@ test('a form that expands after rotation scrolls its outer dialog instead of the
  assert.equal(result,true);
 });
 
-test('summon removal keeps keyboard focus above the hero check but respects deliberate scrolling',()=>{
+for(const action of ['play-remove-active-summon','play-summon-stat-block'])test((action==='play-remove-active-summon'?'summon removal':'summon stat block')+' keeps keyboard focus above the hero check but respects deliberate scrolling',()=>{
  const h=harness({hash:'#play'});
  const result=h.run(`(()=>{
   const shifts=[];
@@ -213,9 +213,9 @@ test('summon removal keeps keyboard focus above the hero check but respects deli
   let top=200;
   const box=()=>({top,bottom:top+44,height:44,left:180,right:305});
   const control={
-   id:'play-remove-active-summon',isConnected:true,dataset:{},
+   id:'${action}',isConnected:true,dataset:{},
    getBoundingClientRect:box,getClientRects:()=>[box()],getAttribute:()=>null,
-   matches:()=>false,closest:selector=>selector==='#play-remove-active-summon:focus-visible'||
+   matches:()=>false,closest:selector=>selector.includes('#${action}')||
     selector==='.play-screen[data-play-summon-id]'?control:null
   };
   const question={querySelector:()=>null,getBoundingClientRect:()=>({top:405,bottom:496,left:12,right:308})};
