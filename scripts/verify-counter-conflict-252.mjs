@@ -15,7 +15,7 @@ async function check(browser,width,height,theme,reload){
   wizardCounters:[{id:'slot-first-111',name:'Ячейки 1 круга',current:1,max:4}]});
  const context=await browser.newContext({viewport:{width,height},hasTouch:true});
  context.setDefaultTimeout(6000);
- const writes=[],commands=[],errors=[];
+ const writes=[],commands=[],senders=[],errors=[];
  context.on('weberror',e=>errors.push(e.error().message));
  try{
   await new Promise((ok,fail)=>game.server.once('error',fail).listen(4337,'127.0.0.1',ok));
@@ -23,7 +23,7 @@ async function check(browser,width,height,theme,reload){
   const play=await context.newPage(),magic=await context.newPage();
   const ready=p=>p.locator('#sync-status[data-state=ready]').waitFor();
   const read=async()=>await (await fetch(origin+'/api/workspace')).json();
-  context.on('request',req=>{if(req.url()===change)commands.push(req.postDataJSON())});
+  context.on('request',req=>{if(req.url()===change){commands.push(req.postDataJSON());senders.push(req.frame().page()===magic?'magic':req.frame().page()===play?'play':'unknown')}});
   context.on('response',res=>{if(res.url()===change)writes.push(res.status())});
   await play.goto(origin+'/#play');await ready(play);
   const action=play.locator('[data-play-cast$=":magic-missile"]');
@@ -87,6 +87,7 @@ async function check(browser,width,height,theme,reload){
   assert.match(await action.getAttribute('aria-label'),price);
   await play.reload();await ready(play);await frame(play);
   assert.deepEqual(writes,reload?[200,409,409,200]:[200,409]);
+  assert.deepEqual(senders,reload?['magic','play','play','magic']:['magic','play']);
   if(reload)assert.deepEqual(commands[2],commands[1]);
   assert.ok(commands[1].mutationId);
   assert.notEqual(commands[0].mutationId,commands[1].mutationId);
