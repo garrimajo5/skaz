@@ -1209,6 +1209,16 @@ test('health refresh keeps the actor band, vital value and progress nodes mounte
  }
 });
 
+test('a spell with one circle keeps manual space but announces only its active command',async()=>{
+ const h=harness(),last=spell('Last',3);
+ await loaded(h,[last]);
+ const html=h.get('play-content').innerHTML;
+ assert.match(html,/aria-label="Сотворить: Last · 1 ячейка · 3 круг"/);
+ assert.match(html,/data-alternate="Согласовано с мастером"><span>1 ячейка · 3 круг<\/span>/);
+ assert.match(html,/data-alternate="Записать вручную"><span>Сотворить<\/span>/);
+ assert.doesNotMatch(html,/aria-label="Записать вручную: Last/);
+});
+
 test('cast price follows the selected command, with distinct free and manual paths',async()=>{
  const h=harness(),free=spell('Free',0),paid=spell('Paid',1),exhausted=spell('Exhausted',4);
  paid.entry.spell.castingTime='1 действие';

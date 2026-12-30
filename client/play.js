@@ -695,7 +695,8 @@ const SkazPlay = (()=>{
   const showCost=enabled||Boolean(reviewHint)&&canCast;
   const cost=manualCopy?.cost??SkazPlayPresentation.castCost(showCost,level,!!sheet,circle);
   const visibleCost=choices&&!manual?SkazPlayPresentation.castCost(showCost,level,!!sheet,circle,true):cost;
-  const copy=manualCopy?.html??SkazPlayPresentation.commandCopy(label,visibleCost,warning?'Сменит конц.':'',level===0||!sheet);
+  const reserveManual=!sheet&&level>0&&circles.length===1;
+  const copy=manualCopy?.html??SkazPlayPresentation.commandCopy(label,visibleCost,warning?'Сменит конц.':'',level===0||!sheet,reserveManual);
   return '<div class="play-casting-controls">'+choices+'<button class="play-cast play-action-command" data-play-cast="'+escape(item.catalogId)+'" '+(enabled?'':'disabled')+' aria-label="'+escape(label+': '+name+(cost?' · '+cost:'')+(warning?' · '+warning:'')+reviewHint)+'">'+copy+'</button></div>';
  }
  function openManualCast(item,captured,snapshot,trigger){
