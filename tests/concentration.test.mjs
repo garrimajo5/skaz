@@ -1,6 +1,23 @@
 import test from 'node:test';import assert from 'node:assert/strict';import{randomUUID}from'node:crypto';import{readFileSync}from'node:fs';import vm from'node:vm';
+import {seed,validateState} from '../server/state.mjs';
 import{openStore}from'../server/store.mjs';
 const ctx=vm.createContext({});for(const file of ['health.js','resource-queue.js'])vm.runInContext(readFileSync(new URL('../client/'+file,import.meta.url),'utf8'),ctx);const Queue=vm.runInContext('SkazResourceQueue',ctx);const plain=x=>JSON.parse(JSON.stringify(x));
+test('concentration DC uses final damage even when temporary HP absorb it all',()=>{
+ const Health=vm.runInContext('SkazHealth',ctx);
+ for(const [damage,dc] of [[1,10],[19,10],[20,10],[21,10],[22,11],[23,11],[28,14],[29,14],[10000,5000]]){
+  assert.equal(Health.concentrationDC(damage),dc);
+  const event={id:'damage-event',spell:'Bless',damage,dc};
+  const state={...seed,concentration:event.spell,concentrationChecks:[event]};
+  assert.doesNotThrow(()=>validateState(state));
+  assert.throws(()=>validateState({...state,concentrationChecks:[{...event,dc:dc+1}]}),/Неверная проверка концентрации/);
+  if(damage<10000){
+   const resource={operation:'damage',temporaryBefore:damage,concentrationBefore:event.spell,checksBefore:[]};
+   const result=Health.project(1,1,damage,resource,damage,event.spell,[],event.id);
+   assert.equal(result.hp,1);
+   assert.deepEqual(plain(result.concentrationChecks),[event]);
+  }
+ }
+});
 function setup(){const s=openStore(':memory:');s.update({mutationId:randomUUID(),expectedRevision:0,label:'Concentration',state:{...s.read().state,concentration:'Bless'}});return s;}
 function command(s,operation,delta,checkId){const c=s.read();return{mutationId:randomUUID(),expectedRevision:c.revision,context:c.context,resource:{kind:'health',operation,temporaryBefore:c.state.tempHp||0,concentrationBefore:c.state.concentration,checksBefore:c.state.concentrationChecks||[],...(checkId?{checkId}:{})},delta,before:c.state.hp,maximum:c.state.maxHp};}
 const undo=(s,id)=>s.undoResource({mutationId:randomUUID(),expectedRevision:s.read().revision,characterId:s.read().context.characterId,targetMutationId:id});

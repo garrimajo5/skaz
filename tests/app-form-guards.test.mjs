@@ -2508,6 +2508,20 @@ test('health entry starts empty, previews clamping and submits explicit numbers 
  await h.get('#confirm-death').onclick();await new Promise(r=>setImmediate(r));assert.equal(h.state().hp,0);assert.match(h.writes[0].label,/−99 хитов · 28 → 0/);
 });
 
+test('health preview and confirmation agree on concentration after damage modifiers',async()=>{
+ for(const [input,modifier,dc] of [[43,'#hp-half',10],[45,'#hp-half',11],[14,'#hp-double',14]]){
+  const h=harness();
+  h.run("state.concentration='Свет';state.tempHp=40;hpDialog()");
+  const field=h.get('#hp-value');
+  field.value=String(input);
+  field.oninput();
+  h.get(modifier).onclick();
+  const expected='Телосложение Сл '+dc;
+  assert.ok(h.get('#hp-concentration').textContent.includes(expected));
+  await h.get('#apply-hp').onclick();
+  assert.ok(h.get('#toast').innerHTML.includes(expected));
+ }
+});
 test('health entry rejects stale preview and keeps concentration reminder with undo',async()=>{
  const h=harness();h.run('hpDialog()');h.get('#hp-value').value='12';h.run("SkazStorage.snapshotKey=()=> 'changed'");await h.get('#apply-hp').onclick();assert.equal(h.writes.length,0);
  const c=harness();c.run("state.concentration='Свет';hpDialog()");c.get('#hp-value').value='22';await c.get('#apply-hp').onclick();assert.match(c.get('#toast').innerHTML,/Телосложение Сл 11/);assert.match(c.get('#toast').innerHTML,/id="undo"/);

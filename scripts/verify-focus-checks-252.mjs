@@ -71,6 +71,54 @@ async function reopenReview(p,l,revision,shot){
   if(!await l('#session-menu[open]').isVisible())await p.keyboard.press('Enter');
   await review.press('Enter');
 }
+async function verifyDamage({p,l,shot,write,mode,before}){
+ await p.evaluate(()=>window.scrollTo(0,0));
+ const hp=l('#workspace-health');
+ await hp.scrollIntoViewIfNeeded();
+ const field=l('#hp-value');
+ await activate(hp);
+ await field.fill('7');
+ await p.keyboard.press('Escape');
+ await l('#dialog').waitFor({state:'hidden'});
+ assert.ok(await hp.evaluate(el=>document.activeElement===el),'return focus to HP');
+ const cancelled=await workspace();
+ assert.equal(cancelled.revision,before.revision);
+ assert.deepEqual(cancelled.state,before.state);
+ await activate(hp);
+ const preview=l('#hp-concentration');
+ const {width,height}=p.viewportSize();
+ const half=width<height;
+ const damage=half?22:28,dc=half?11:14;
+ if(mode==='second'){
+  // The damage is fully absorbed by temporary HP. Its DC still uses the modified amount.
+  await field.fill(half?'45':'14');
+  await activate(l(half?'#hp-half':'#hp-double'));
+  assert.ok((await preview.textContent()).includes('Телосложение Сл '+dc));
+ }else{
+  await field.fill(String(before.state.hp));
+  assert.match(await preview.textContent(),/При 0 хитов концентрация/);
+  assert.doesNotMatch(await preview.textContent(),/Телосложение/);
+ }
+ await preview.scrollIntoViewIfNeeded();
+ await shot('preview');
+ const updated=await write(l('#apply-hp'));
+ assert.equal(updated.revision,before.revision+1);
+ assert.equal(updated.state.slots[1],1);
+ const checks=updated.state.concentrationChecks;
+ if(mode==='second'){
+  assert.equal(updated.state.hp,before.state.hp);
+  assert.equal(updated.state.tempHp,before.state.tempHp-damage);
+  assert.deepEqual(checks.slice(0,-1),before.state.concentrationChecks);
+  const added=checks.at(-1);
+  assert.deepEqual(added,{id:added.id,spell:before.state.concentration,damage,dc});
+  assert.equal(new Set(checks.map(check=>check.id)).size,checks.length);
+ }else{
+  assert.equal(updated.state.hp,0);
+  assert.equal(updated.state.concentration,null);
+  assert.deepEqual(checks,[]);
+ }
+ await shot('damage');
+}
 async function changedChecks(width,height,theme,mode='single'){
  const game=createQuickAccessFixture({campaignPeople:true,lastSlot:true});
  const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,forcedColors:keyboard?'active':'none'});
@@ -83,7 +131,7 @@ async function changedChecks(width,height,theme,mode='single'){
   const response=await fetch(origin+'/api/workspace',{method:'PUT',
    headers:{'Content-Type':'application/json','X-Skaz-Client':'local-v1',Origin:origin},
    body:JSON.stringify({mutationId:crypto.randomUUID(),expectedRevision:revision,label:'Проверка',state:{
-    ...state,concentration:spell,concentrationChecks:[
+    ...state,tempHp:mode==='second'?40:0,concentration:spell,concentrationChecks:[
      ...(mode==='second'?[{id:'unchanged-check',spell,damage:4,dc:10}]:[]),
      {id,spell,damage,dc}
     ]
@@ -191,6 +239,7 @@ async function changedChecks(width,height,theme,mode='single'){
    await control.scrollIntoViewIfNeeded();
    assert.ok(await control.evaluate(reachable),'restored check covered');
   }
+  await verifyDamage({p,l,shot,write,mode,before:reverted});
   console.log(width,height,theme,mode,'different checks OK');
  }catch(e){await shot('failed');throw e}
  finally{await p.close();await game.stop()}
