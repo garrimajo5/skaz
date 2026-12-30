@@ -3027,6 +3027,27 @@ test('the shared actor band flags low positive health only at the established th
  assert.match(h.run("hero()"),/class="play-condition-effect">Тяжело ранен/);
 });
 
+test('summon scroll space tracks the floating check and clears when it disappears',()=>{
+ const h=harness({hash:'#play'});
+ h.run(`
+  const space=new Map();
+  $('.play-screen[data-play-summon-id]').style={
+   setProperty:(name,value)=>space.set(name,value),
+   removeProperty:name=>space.delete(name)
+  };
+  let checkHeight=90.5;
+  const query=document.querySelector;
+  document.querySelector=selector=>selector==='#workspace-concentration-check .concentration-question'
+   ?checkHeight?{getBoundingClientRect:()=>({height:checkHeight})}:null
+   :query(selector);
+  syncCheckClearance();
+ `);
+ const gap="space.get('--summon-check-height')";
+ assert.equal(h.run(gap),'91px');
+ assert.equal(h.run('checkHeight=204;syncCheckClearance();'+gap),'204px');
+ assert.equal(h.run('checkHeight=0;syncCheckClearance();'+gap),undefined);
+});
+
 test('the concentration check still belongs to the hero while a summon is selected',()=>{
  const h=harness({hash:'#play'});
  h.run(`state.concentration='Свет';

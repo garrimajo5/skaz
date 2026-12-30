@@ -2352,6 +2352,11 @@ body[data-theme="atlas"] { --play-slot-tone: #544477; }
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 #play-remove-active-summon { grid-column: 2; }
+@media (orientation: portrait), (min-height: 501px) {
+  .play-screen[data-play-summon-id] .play-layout {
+    padding-block-end: var(--summon-check-height, 0px);
+  }
+}
 #dialog[aria-labelledby="play-remove-title"] > #dialog-content {
   display: flex;
   flex-direction: column;

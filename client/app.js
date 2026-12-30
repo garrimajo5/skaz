@@ -992,6 +992,16 @@ function restoreConcentrationFold(host){
  if(button&&Boolean(keep)!==question.hasAttribute('data-folded'))setConcentrationFold(button,Boolean(keep));
 }
 function syncCheckClearance(){
+ if(page==='play'){
+  // The summon has no resource dock. Leave room to scroll its last action
+  // above the hero's floating check without moving the actor strip.
+  const screen=$('.play-screen[data-play-summon-id]');
+  if(!screen?.style)return;
+  const panel=$('#workspace-concentration-check .concentration-question');
+  if(panel)screen.style.setProperty('--summon-check-height',Math.ceil(panel.getBoundingClientRect().height)+'px');
+  else screen.style.removeProperty('--summon-check-height');
+  return;
+ }
  if(page!=='hero')return;
  const toolbar=$('.hero-toolbar');
  if(!toolbar?.style)return;
@@ -1003,8 +1013,18 @@ function syncCheckClearance(){
 function revealBelowCheck(target){
  if(document.activeElement!==target||target.closest('.concentration-question,.hero-toolbar'))return;
  const panel=$('.concentration-question');
- if(!panel?.querySelector('.concentration-fold')?.getClientRects().length)return;
+ if(!panel)return;
+ const foldable=panel.querySelector('.concentration-fold')?.getClientRects().length;
+ if(!foldable&&!target.closest('.play-screen[data-play-summon-id]'))return;
  const box=target.getBoundingClientRect(),question=panel.getBoundingClientRect();
+ if(!foldable){
+  const limit=question.top-6;
+  if(box.right>question.left&&box.left<question.right&&box.bottom>limit&&
+     limit-box.height>=workspaceVerticalBounds(window.visualViewport,target).top){
+   window.scrollBy({top:Math.ceil(box.bottom-limit),behavior:'instant'});
+  }
+  return;
+ }
  const top=question.bottom+4;
  if(box.right<=question.left||box.left>=question.right||box.bottom<=question.top||box.top>=top)return;
  if(top+box.height<=workspaceVerticalBounds(window.visualViewport,target).bottom){
