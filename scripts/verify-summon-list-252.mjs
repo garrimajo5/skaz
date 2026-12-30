@@ -5,6 +5,7 @@ import {createRequire} from 'node:module';
 import {resolve,join} from 'node:path';
 import {mkdirSync,readFileSync} from 'node:fs';
 import {checkUndoNavigation} from './summon-undo-navigation-252.mjs';
+import {checkEditorRotation} from './summon-editor-rotation-252.mjs';
 import {checkHeroReceipt} from './summon-hero-receipt-252.mjs';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 
@@ -12,9 +13,10 @@ const retry=process.argv[4]==='--hero-retry';
 const keyboard=process.argv[4]==='--undo-navigation';
 const onlyReceipt=keyboard||retry||process.argv[4]==='--hero-receipt';
 const [pkg,dir]=process.argv.slice(2);
+const rotation=process.argv[4]==='--editor-rotation';
 const onlyTurn=process.argv[4]==='--turn-identity';
-const mode=process.argv[onlyReceipt||onlyTurn?5:4];
-if(!pkg||!dir||mode&&mode!=='--large-type')throw new Error('Usage: node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--hero-receipt|--hero-retry|--undo-navigation|--turn-identity] [--large-type]');
+const mode=process.argv[onlyReceipt||onlyTurn||rotation?5:4];
+if(!pkg||!dir||mode&&mode!=='--large-type')throw new Error('Usage: node scripts/verify-summon-list-252.mjs PLAYWRIGHT_PACKAGE REPORT_DIR [--hero-receipt|--hero-retry|--undo-navigation|--turn-identity|--editor-rotation] [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const themeAudit=readFileSync(new URL('./browser-theme-audit.js',import.meta.url),'utf8');
 const origin='http://127.0.0.1:4337';
@@ -22,7 +24,7 @@ const origin='http://127.0.0.1:4337';
 const engine=process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'};
 const browser=await chromium.launch({...engine,ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]});
 try{
- const sizes=keyboard?[['coal',744,1133,false],['atlas',820,1180,true],['polar',982,1512,false]]:
+ const sizes=rotation?[['polar'],['coal'],['atlas']]:keyboard?[['coal',744,1133,false],['atlas',820,1180,true],['polar',982,1512,false]]:
   onlyReceipt?[['coal',390,844],['polar',1180,820],['atlas',820,1180],['polar',320,568],['coal',568,320]]:[null];
  if(retry)sizes.push(['coal',360,800]);
  for(const size of sizes)await run(size);
@@ -33,6 +35,7 @@ async function run(size){
  try{
   await new Promise((ok,fail)=>{fixture.server.once('error',fail);fixture.server.listen(4337,'127.0.0.1',ok)});
   mkdirSync(dir,{recursive:true});
+  if(rotation)return await checkEditorRotation(openGame,size[0]);
   if(keyboard)return await checkUndoNavigation(await openGame(size[0]),dir,...size);
   if(size)return await checkHeroReceipt(await openGame(size[0]),dir,...size,retry);
   if(onlyTurn)return await checkTurnIdentity(await openGame(),dir,frame);
