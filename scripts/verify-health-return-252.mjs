@@ -7,19 +7,21 @@ import {createApp} from '../server/app.mjs';
 import {openStore} from '../server/store.mjs';
 import {frame} from './summon-viewport-252.mjs';
 
-const [pkg,out,mode,...extra]=process.argv.slice(2);
-if(!pkg||!out||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-health-return-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type]');
+const [pkg,out,...flags]=process.argv.slice(2);
+const sections=flags.includes('--sections');
+if(!pkg||!out||flags.some(flag=>!['--large-type','--sections'].includes(flag))||new Set(flags).size!==flags.length)throw Error('Usage: node scripts/verify-health-return-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--sections]');
 mkdirSync(out,{recursive:true});
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const change=origin+'/api/resources/change';
 const browser=await chromium.launch({
  ...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),
- ignoreDefaultArgs:['--hide-scrollbars'],args:mode?['--blink-settings=minimumFontSize=24']:[]
+ ignoreDefaultArgs:['--hide-scrollbars'],args:flags.includes('--large-type')?['--blink-settings=minimumFontSize=24']:[]
 });
 
-async function check(width,height,theme,source,queued=false){
- const store=openStore(':memory:');
+async function check(width,height,theme,source,queued=false,page='play'){
+ const play=page==='play';
+ const store=openStore(':memory:',page==='campaign'?{campaignPeople:true,coinWalletWrites:true}:{});
  const server=createApp(store);
  const context=await browser.newContext({viewport:{width,height},hasTouch:true,isMobile:true});
  const p=await context.newPage();
@@ -29,7 +31,7 @@ async function check(width,height,theme,source,queued=false){
  const l=s=>p.locator(s);
  const ready=async()=>{await l('#sync-status[data-state=ready]').waitFor();await frame(p)};
  const press=async key=>{await p.keyboard.press(key);await frame(p)};
- const shot=name=>p.screenshot({path:resolve(out,[source,width,height,name].join('-')+'.png')});
+ const shot=name=>p.screenshot({path:resolve(out,[...(play?[]:[page]),source,width,height,name].join('-')+'.png')});
  const focused=async id=>{
   const result=await l('#'+id).evaluate(el=>{
    const r=el.getBoundingClientRect();
@@ -57,10 +59,15 @@ async function check(width,height,theme,source,queued=false){
    if(writes.length===1){pending.resolve();await gate.promise}
    await route.fulfill({response});
   });
-  await p.goto(origin+'/#play');await ready();
+  await p.goto(origin+'/#'+page);await ready();
+  const onPage=async()=>{
+   assert.equal(new URL(p.url()).hash,'#'+page);
+   assert.equal(await l('body').getAttribute('data-page'),page);
+  };
+  await onPage();
   const filter=l('#quick-filter-exhausted');
-  if(width>=1000)await filter.tap();
-  const pressed=await filter.getAttribute('aria-pressed');
+  if(play&&width>=1000)await filter.tap();
+  const pressed=play&&await filter.getAttribute('aria-pressed');
   const enter=async()=>{
    await l('#'+launcher).tap();
    if(resting)return;
@@ -76,7 +83,7 @@ async function check(width,height,theme,source,queued=false){
   await Promise.race([pending.promise,new Promise((_,reject)=>AbortSignal.timeout(6000).addEventListener('abort',()=>reject(Error('missing health response'))))]);
   await frame(p);
   await focused(launcher);
-  assert.equal(await l('#rest').getAttribute('aria-disabled'),'true');
+  if(play)assert.equal(await l('#rest').getAttribute('aria-disabled'),'true');
   if(launcher==='rest'){
    await press('Enter');
    assert.equal(await l('#dialog').isVisible(),false);
@@ -122,22 +129,26 @@ async function check(width,height,theme,source,queued=false){
    });
    assert.equal(receipt.events,'none');
    if(receipt.overlaps)console.log('receipt passes through',receipt.overlaps);
-   assert.equal(await filter.getAttribute('aria-pressed'),pressed);
-   assert.equal(await l('#rest').getAttribute('aria-disabled'),'false');
+   await onPage();
+   if(play)assert.equal(await filter.getAttribute('aria-pressed'),pressed);
+   if(play)assert.equal(await l('#rest').getAttribute('aria-disabled'),'false');
   }
   assert.equal(writes.length,2);
   assert.equal(store.read().revision,before.revision+2);
   const after=store.read().state;
   for(const key of ['hp','tempHp','deathSaves','slots','inspiration'])assert.deepEqual(after[key],before.state[key],key);
   assert.deepEqual(errors,[]);
-  console.log(source,width,height,queued?'queued':'settled','OK');
- }catch(error){await shot('failed');console.error(source,width,height,errors);throw error}
+  console.log(page,source,width,height,resting&&queued?'inventory':queued?'queued':'settled','OK');
+ }catch(error){await shot('failed');console.error(page,source,width,height,errors);throw error}
  finally{gate.resolve();await context.close();server.closeAllConnections();server.close();store.close()}
 }
 try{
- for(const source of ['short-rest','long-rest','rest','workspace-health']){
+ const targets=sections
+  ?['hero','inventory','spells','library','quests','journal','map','campaign'].map(page=>[page,'workspace-health'])
+  :['short-rest','long-rest','rest','workspace-health'].map(source=>['play',source]);
+ for(const [page,source] of targets){
   for(const [w,h,t,q] of [[1180,820,'polar',true],[820,1180,'coal'],[844,390,'atlas'],[390,844,'polar',true],[568,320,'coal',true],[320,568,'atlas']]){
-   await check(w,h,t,source,q);
+   await check(w,h,t,source,q,page);
   }
  }
 }finally{await browser.close()}
