@@ -9,6 +9,8 @@ import { DatabaseSync } from 'node:sqlite';
 import { openStore } from '../server/store.mjs';
 import { createApp } from '../server/app.mjs';
 import { seed } from '../server/state.mjs';
+import Casting from '../client/casting.js';
+import {bundledCatalog} from '../server/bundled-catalog.mjs';
 
 const command=(view,fields)=>({mutationId:randomUUID(),expectedRevision:view.read().revision,...fields});
 const userA='user-alice',userB='user-boris',userGM='user-master';
@@ -22,6 +24,31 @@ test('resource inverse remains actor-owned and revocation blocks both history an
  assert.ok(p.history().find(r=>r.mutationId===damage.mutationId).canUndo);assert.ok(p.history('session').some(r=>r.mutationId===damage.mutationId));assert.ok(!owner.history('session').some(r=>r.mutationId===damage.mutationId));assert.ok(!owner.history().some(r=>r.mutationId===damage.mutationId));
  store.access.apply({action:'revoke-character',userId:userB,campaignId:first.campaignId,characterId:second.characterId});assert.throws(()=>p.undoResource(request),{status:404});assert.throws(()=>p.changeResource(queuedUndo),{status:404});assert.throws(()=>p.history(),{status:404});assert.throws(()=>p.history('session'),{status:404});
 });
+test('revoking the character blocks replay of a committed cast undo without spending another slot',t=>{
+ const {store,first,second,b}=setup(t);
+ const player=store.forUser(userB,'cast-return',{write:true});
+ const {bundle}=bundledCatalog();
+ const spell=bundle.entries.find(e=>e.kind==='spell'&&e.id.endsWith(':magic-missile'));
+ assert.ok(spell);
+ store.catalog.importEntries(bundle,{apply:true});
+ player.setSpell(command(player,{characterId:second.characterId,catalogId:spell.id,status:'prepared'}));
+ const initial=player.read();
+ const snapshot={...initial,spellbook:player.spellbook().entries};
+ const prepared=Casting.prepare(snapshot,spell.id,{kind:'slot',level:1});
+ const cast=command(player,{context:initial.context,resource:{kind:'cast',operation:'cast',command:prepared},
+  delta:1,before:prepared.before,maximum:prepared.maximum});
+ const spent=player.changeResource(cast);
+ assert.equal(spent.state.slots[1],initial.state.slots[1]-1);
+ const undo=command(player,{context:initial.context,resource:{kind:'cast',operation:'restore',receipt:spent.resourceReceipt.casting},
+  targetMutationId:cast.mutationId,delta:1,before:spent.state.slots[1],maximum:prepared.maximum});
+ const restored=player.changeResource(undo);
+ assert.deepEqual(restored.state.slots,initial.state.slots);
+ store.access.apply({action:'revoke-character',userId:userB,campaignId:first.campaignId,characterId:second.characterId});
+ assert.throws(()=>player.changeResource(undo),{status:404});
+ assert.equal(b.read().revision,restored.revision);
+ assert.deepEqual(b.read().state.slots,restored.state.slots);
+});
+
 test('queued resource writes bind actor and hero, and revocation blocks replay',t=>{
  const {store,first,second}=setup(t),player=store.forUser(userB,'queued-resource',{write:true}),owner=store.forUser(userA,'queued-resource');
  const before=player.read(),other=owner.read(),request=command(player,{context:before.context,resource:{kind:'hp'},delta:-2,before:before.state.hp,maximum:before.state.maxHp});

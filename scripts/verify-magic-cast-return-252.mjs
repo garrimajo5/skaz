@@ -5,9 +5,9 @@ import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 import {frame} from './summon-viewport-252.mjs';
 const [pkg,out,...args]=process.argv.slice(2);
-const retry=args[0]==='--retry';
-const [mode,...extra]=args.slice(retry?1:0);
-if(!pkg||!out||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-magic-cast-return-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--retry] [--large-type]');
+const suite=['--retry','--denied'].includes(args[0])?args.shift():'direct';
+const [mode,...extra]=args;
+if(!pkg||!out||extra.length||mode&&mode!=='--large-type')throw Error('Usage: node scripts/verify-magic-cast-return-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--retry|--denied] [--large-type]');
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
 const workspace=async()=>await (await fetch(origin+'/api/workspace')).json();
@@ -30,6 +30,7 @@ async function spendInAnotherTab(){
  }finally{await other.close()}
 }
 async function check(width,height,theme,back,scenario='direct'){
+ const denied=typeof scenario==='number';
  const replay=scenario!=='direct',newer=scenario==='newer';
  const game=createQuickAccessFixture({campaignPeople:true,lastSlot:true});
  const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true});
@@ -61,6 +62,10 @@ async function check(width,height,theme,back,scenario='direct'){
   await p.route(endpoint,async route=>{
    writes.push(route.request().postDataJSON());
    const attempt=writes.length;
+   if(denied&&attempt===3){
+    await route.fulfill({status:scenario,json:{error:'Нет доступа к игре'}});
+    return;
+   }
    const response=await route.fetch();
    if(attempt===3){
     const data=await response.json();
@@ -140,6 +145,45 @@ async function check(width,height,theme,back,scenario='direct'){
    }else{
     await Promise.all([p.waitForRequest(endpoint),p.evaluate(()=>window.dispatchEvent(new Event('online')))]);
    }
+   if(denied){
+    const reason=l('#session-menu-state');
+    await reason.filter({hasText:'Нет доступа'}).waitFor({state:'attached'});
+    if(!await l('#session-menu[open]').isVisible())await l('#session-menu-trigger').tap();
+    assert.doesNotMatch(await reason.innerText(),/повторить отправку|Очередь требует сверки/);
+    const send=l('#resource-send');
+    assert.equal(await send.getAttribute('aria-disabled'),'true');
+    await send.press('Enter');
+    await p.evaluate(()=>window.dispatchEvent(new Event('online')));
+    await frame(p);
+    assert.equal(await send.getAttribute('aria-disabled'),'true');
+    // A denied read must not offer to replace the pending queue.
+    let reads=0;
+    await p.route(origin+'/api/workspace*',route=>{
+     reads++;
+     return route.fulfill({status:scenario,json:{error:'Нет доступа к игре'}});
+    });
+    await l('#resource-review').press('Enter');
+    await l('#resource-review-error').waitFor();
+    assert.equal(await l('#resource-review-accept').count(),0);
+    assert.equal(reads,1);
+    await shot('denied');
+    // Once read access returns, review the saved queue without another POST.
+    await p.unroute(origin+'/api/workspace*');
+    await l('#resource-review-retry').press('Enter');
+    await l('.queue-balances').waitFor();
+    assert.deepEqual(await l('.queue-balances dd').allTextContents(),['1','1']);
+    await l('#resource-review-accept').tap();
+    await ready();
+    assert.equal(await l('#undo').isVisible(),false);
+    assert.equal(writes.length,3);
+    assert.ok(writes[1].mutationId);
+    assert.deepEqual(writes[2],writes[1]);
+    assert.equal((await workspace()).revision,accepted.revision);
+    assert.deepEqual((await workspace()).state.slots,accepted.state.slots);
+    assert.deepEqual(errors,[]);
+    console.log(width,height,back?'book':'play',scenario,'OK');
+    return;
+   }
    if(newer){
     await l('#session-menu-state').filter({hasText:'Очередь требует сверки'}).waitFor({state:'attached'});
     if(!await l('#session-menu[open]').isVisible())await l('#session-menu-trigger').tap();
@@ -187,7 +231,9 @@ try{
  const sizes=[[700,212,'coal'],[212,700,'polar'],[212,320,'polar'],[320,212,'atlas'],[568,320,'coal'],[320,568,'atlas'],[390,844,'polar'],
   [844,390,'coal'],[820,1180,'atlas'],[1180,820,'polar'],[1280,800,'coal'],[800,1280,'atlas'],[1512,982,'polar']];
  for(const back of [false,true])for(const [w,h,t] of sizes){
-  if(!retry)await check(w,h,t,back);
+  if(suite==='--denied'){
+   if([390,820].includes(w))for(const status of [401,403,404])await check(w,h,t,back,status);
+  }else if(suite==='direct')await check(w,h,t,back);
   else if([320,390,820,1180].includes(w)){
    await check(w,h,t,back,'retry');
    await check(w,h,t,back,'newer');
