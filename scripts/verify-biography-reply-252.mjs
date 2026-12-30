@@ -419,6 +419,8 @@ async function checkReadingPosition(page,store){
 }
 
 async function checkReadingRotation(page,store,selector='#hero-block-allies p.hero-biography-value'){
+ // The second editor may still be in front. Scroll the tab the player is reading.
+ await page.bringToFront();
  const original=page.viewportSize();
  const revision=store.read().revision;
  const frame=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
@@ -732,6 +734,7 @@ async function check(browser,[width,height,theme,control,dialogTarget]){
   const original=await story.evaluate(snapshot);
   assert.deepEqual(original.slice(0,4),[text,text.length-1,text.length,'backward']);
   await checkCampaignEditor(page,story,snapshot);
+  assert.deepEqual(await story.evaluate(snapshot),original,'campaign round trip preserves bottom padding');
   assert.equal(await field.inputValue(),'Найти маяк');
   assert.equal(store.read().revision,start.revision);
   await checkHistoryReturn(page,story,snapshot,width,height);
