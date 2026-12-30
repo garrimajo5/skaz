@@ -1,3 +1,4 @@
+import {overlayKeyboard} from './hero-keyboard-252.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
@@ -51,6 +52,7 @@ async function check(browser,width,height,theme,current){
   const timeout=new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error('missing save')),6000)});
   assert.equal(await Promise.race([committed.promise,timeout]),200);
   await input.focus();
+  await overlayKeyboard(page,true);
   await input.press('End');
   await input.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
   const field=await input.elementHandle();
@@ -64,6 +66,7 @@ async function check(browser,width,height,theme,current){
   const expected=base+' на острове';
   assert.equal(await input.inputValue(),expected);
   assert.ok(await field.evaluate(el=>el===document.activeElement));
+  await overlayKeyboard(page,false);
   assert.deepEqual((await read()).characterBiography,{...start.characterBiography,goals:sent});
   assert.deepEqual(writes,[endpoint]);
   await page.locator('#hero-bio-save-'+current).click();

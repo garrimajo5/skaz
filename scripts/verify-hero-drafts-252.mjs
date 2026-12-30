@@ -1,3 +1,4 @@
+import {overlayKeyboard} from './hero-keyboard-252.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
@@ -50,6 +51,7 @@ async function saveWhileReading(page,save,other,jump,same=false){
   assert.equal(await Promise.race([committed.promise,timeout]),200);
   await jump(other);
   await input.tap();
+  await overlayKeyboard(page,true);
   await input.press('Control+End');
   await input.press('Shift+ArrowLeft');
   await settle(page);
@@ -78,6 +80,7 @@ async function saveWhileReading(page,save,other,jump,same=false){
  assert.equal(await input.inputValue(),before[1],'redo after save');
  await input.press('Control+z');
  assert.equal(await input.inputValue(),original);
+ await overlayKeyboard(page,false);
  if(same){
   await jump(other);
   await tapVisible(page,page.locator('#hero-bio-cancel-'+other));

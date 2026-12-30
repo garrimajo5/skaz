@@ -123,7 +123,13 @@ function refreshAroundBiography(root,field,markup){
  for(let live=field;live!==root;live=live.parentNode,next=next.parentNode){
   if(!live||!next)return false;
   const shell=live.cloneNode(false);
-  if(live===field)shell.removeAttribute('style'); // local keyboard clearance
+  // Ignore only client-side keyboard layout, never server attributes.
+  if(live===field)shell.style.removeProperty('--hero-editor-space');
+  if(live.matches('.hero-biography')){
+   shell.style.removeProperty('padding-block-end');
+   shell.classList.remove('compact-comparisons');
+  }
+  if(shell.getAttribute('style')==='')shell.removeAttribute('style');
   if(!shell.isEqualNode(next.cloneNode(false)))return false;
   path.push([live,next]);
  }
@@ -1615,7 +1621,7 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
  if(page==='hero'){
   if(!retainedPreparation){
    biographyDrafts.forEach(restoreBiographyPosition);
-   if(main.querySelector('.hero-comparison'))syncHeroKeyboardSpace();
+   if(biographyField||main.querySelector('.hero-comparison'))syncHeroKeyboardSpace();
    // A new server value hides the comparison. Never expand a different draft.
    for(const [id,draft] of openComparisons){
     if(draft&&biographyDrafts.get(id)===draft&&draft.conflict===(SkazStorage.biography?.()?.[id]??'')){
