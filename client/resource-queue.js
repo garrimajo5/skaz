@@ -191,10 +191,10 @@ const SkazResourceQueue = (() => {
      throw Error('Неверная квитанция сотворения');
     const record=r.operation==='restore'?r.receipt.record:receipt.casting?.record;
     if(record&&!SkazCasting.confirmsManualNote(actual,record,r.operation==='cast'))throw Error('Сервер не подтвердил ручную запись');
+    const {concentration:name,concentrationChecks:checks=[]}=actual.state;
+    if(!Array.isArray(checks))throw Error('Сервер не подтвердил концентрацию');
     if(focusChanged(expected,actual)){
-     const {concentration:name,concentrationChecks:checks=[]}=actual.state;
-     if(!laterReplay||!(name===null||typeof name==='string'&&name.trim()&&name.length<=200)||
-        !Array.isArray(checks))throw Error('Сервер не подтвердил концентрацию');
+     if(!laterReplay||!(name===null||typeof name==='string'&&name.trim()&&name.length<=200))throw Error('Сервер не подтвердил концентрацию');
      // A queued cast or health command also carries a snapshot of focus.
      if(changesFocus(r)||this.data.commands.slice(1).some(({resource})=>['cast','health'].includes(resource.kind))||
         checks.length||expected.state.concentrationChecks?.length){

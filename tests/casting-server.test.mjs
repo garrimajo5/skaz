@@ -60,8 +60,8 @@ test('cast replay accepts omitted legacy checks but rejects malformed lists',t=>
  s.update(cmd(s,{label:'Focus only',state:{...s.read().state,concentration:'New'}}));
  const response=wire(s.changeResource(head)),raw=storage.raw;
  assert.equal(Object.hasOwn(response.state,'concentrationChecks'),false);
- for(const concentrationChecks of [null,false,{},'']){
-  assert.throws(()=>q.acknowledge(head,{...response,state:{...response.state,concentrationChecks}}),/не подтвердил концентрацию/);
+ for(const concentration of [null,'New'])for(const concentrationChecks of [null,false,{},'']){
+  assert.throws(()=>q.acknowledge(head,{...response,state:{...response.state,concentration,concentrationChecks}}),/не подтвердил концентрацию/);
   assert.equal(storage.raw,raw);
  }
  q.acknowledge(head,response);
