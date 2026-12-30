@@ -50,10 +50,14 @@ async function saveWhileReading(page,save,other,jump){
   assert.equal(await Promise.race([committed.promise,timeout]),200);
   await jump(other);
   await input.tap();
-  await input.evaluate(el=>el.setSelectionRange(2,5,'backward'));await settle(page);
+  await input.press('Control+End');
+  await input.press('Shift+ArrowLeft');
+  await settle(page);
   before=await pos();
   assert.ok(before[0]);
-  assert.deepEqual(before.slice(2,5),[2,5,'backward']);
+  const end=before[1].length;
+  assert.deepEqual(before.slice(2,5),[end-1,end,'backward']);
+  assert.ok(before[5]>0,'reading a scrolled draft');
  }finally{clearTimeout(timer);release.resolve()}
  await save.waitFor({state:'detached'});await settle(page);
  assert.deepEqual(await pos(),before);
@@ -80,7 +84,8 @@ async function check(browser,width,height,theme){
     assert.ok(await p.locator('#hero-'+id+'-heading').evaluate(el=>el===document.activeElement),id);
    }
   };
-  const draft=id=>'Запись '+width+' '+id;
+  const order=width===390||width===820?fields:fields.slice().reverse();
+  const draft=id=>(id===order.at(-1)?'По дороге к маяку.\n'.repeat(30):'')+'Запись '+width+' '+id;
   const displayed=id=>p.locator('#hero-block-'+id+' .hero-biography-value').textContent();
   const original=new Map();
   for(const id of fields)original.set(id,await displayed(id));
@@ -96,7 +101,6 @@ async function check(browser,width,height,theme){
   const expected={...before.characterBiography};
   let saved=0;
   // Alternate which side of the active editor collapses on a late response.
-  const order=width===390||width===820?fields:fields.slice().reverse();
   for(const [index,id] of order.entries()){
    await jump(id);
    assert.equal(await input(id).inputValue(),draft(id));
