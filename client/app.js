@@ -3244,6 +3244,10 @@ function positionWorkspaceNotice(campaign=false){
  }
  // A fixed question can take the entire upper half in landscape.
  if(pendingPrompt&&shift===undefined){
+  // If only the menu can be kept clear, do not restore a clipped balance.
+  if(heroReceipt&&balance&&message.dataset.checkReceipt==='true'&&clipped()){
+   message.classList.add('summon-undo','slot-notice-short','workspace-notice-icon-only');
+  }
   shift=offset(0,controls,bounds.bottom)??offset(0,menuBounds,bounds.bottom);
  }
  // On a short screen a passive receipt can overlap a row, but not the focused menu.
