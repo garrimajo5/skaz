@@ -9,7 +9,8 @@ import {frame} from './summon-viewport-252.mjs';
 
 const [pkg,out,...flags]=process.argv.slice(2);
 const sections=flags.includes('--sections');
-if(!pkg||!out||flags.some(flag=>!['--large-type','--sections'].includes(flag))||new Set(flags).size!==flags.length)throw Error('Usage: node scripts/verify-health-return-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--sections]');
+const retryRest=flags.includes('--retry-rest');
+if(!pkg||!out||(sections&&retryRest)||flags.some(flag=>!['--large-type','--sections','--retry-rest'].includes(flag))||new Set(flags).size!==flags.length)throw Error('Usage: node scripts/verify-health-return-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--sections|--retry-rest]');
 mkdirSync(out,{recursive:true});
 const {chromium}=createRequire(resolve(pkg))('playwright');
 const origin='http://127.0.0.1:4337';
@@ -19,7 +20,7 @@ const browser=await chromium.launch({
  ignoreDefaultArgs:['--hide-scrollbars'],args:flags.includes('--large-type')?['--blink-settings=minimumFontSize=24']:[]
 });
 
-async function check(width,height,theme,source,queued=false,page='play'){
+async function check(width,height,theme,source,queued=false,page='play',newer=false){
  const play=page==='play';
  const store=openStore(':memory:',page==='campaign'?{campaignPeople:true,coinWalletWrites:true}:{});
  const server=createApp(store);
@@ -31,7 +32,7 @@ async function check(width,height,theme,source,queued=false,page='play'){
  const l=s=>p.locator(s);
  const ready=async()=>{await l('#sync-status[data-state=ready]').waitFor();await frame(p)};
  const press=async key=>{await p.keyboard.press(key);await frame(p)};
- const shot=name=>p.screenshot({path:resolve(out,[...(play?[]:[page]),source,width,height,name].join('-')+'.png')});
+ const shot=name=>p.screenshot({path:resolve(out,[...(play?[]:[page]),...(retryRest?[newer?'newer':'retry']:[]),source,width,height,name].join('-')+'.png')});
  const focused=async id=>{
   const result=await l('#'+id).evaluate(el=>{
    const r=el.getBoundingClientRect();
@@ -57,7 +58,8 @@ async function check(width,height,theme,source,queued=false,page='play'){
    writes.push(route.request().postDataJSON());
    const response=await route.fetch();
    if(writes.length===1){pending.resolve();await gate.promise}
-   await route.fulfill({response});
+   // The first PUT succeeded, but the client cannot read its reply.
+   await route.fulfill(retryRest&&writes.length===1?{response,body:'{'}:{response});
   });
   await p.goto(origin+'/#'+page);await ready();
   const onPage=async()=>{
@@ -95,6 +97,41 @@ async function check(width,height,theme,source,queued=false,page='play'){
   assert.equal(store.read().state.hp,resting?(source==='short-rest'?0:before.state.maxHp):1);
   if(resting)assert.equal(store.read().state.inspiration,4);
   assert.equal(writes.length,1);
+  if(retryRest){
+   const first=store.read();
+   assert.equal(first.revision,before.revision+1);
+   if(newer){
+    store.update({mutationId:randomUUID(),expectedRevision:first.revision,label:'Коррекция хитов',state:{
+     ...first.state,hp:7,deathSaves:{successes:0,failures:0,status:'alive'}
+    }});
+   }
+   const expected=store.read();
+   assert.equal(expected.revision,first.revision+Number(newer));
+   gate.resolve();
+   await l('#sync-status[data-state=problem]').waitFor();await frame(p);
+   assert.equal(await l('#rest').getAttribute('aria-disabled'),'true');
+   await l('#session-menu-trigger').tap();await l('#sync-retry').tap();await ready();
+   const verifyRecovery=async()=>{
+    await onPage();
+    assert.equal(writes.length,2);
+    assert.deepEqual(writes[1],writes[0]);
+    const current=store.read();
+    assert.equal(current.revision,expected.revision);
+    assert.deepEqual(current.state,expected.state);
+    assert.equal(await l('#rest').getAttribute('aria-disabled'),'false');
+    assert.equal(await l('#undo').isVisible(),false);
+    const hp=await l('#workspace-health').innerText();
+    assert.deepEqual(hp.match(/(\d+)\s*\/\s*(\d+)/)?.slice(1).map(Number),[expected.state.hp,expected.state.maxHp],hp);
+   };
+   if(await l('#session-menu').evaluate(el=>el.open))await press('Escape');
+   await verifyRecovery();
+   await l('#rest').tap();await l('#dialog').waitFor();
+   await press('Escape');await focused('rest');
+   await p.reload();await ready();await verifyRecovery();
+   assert.deepEqual(errors,[]);
+   console.log(page,source,width,height,newer?'newer':'retry','OK');
+   return;
+  }
   if(resting&&queued){
    await l('nav:visible [data-page=inventory]:visible').first().tap();
    await l('body[data-page=inventory]').waitFor();await frame(p);
@@ -145,10 +182,11 @@ async function check(width,height,theme,source,queued=false,page='play'){
 try{
  const targets=sections
   ?['hero','inventory','spells','library','quests','journal','map','campaign'].map(page=>[page,'workspace-health'])
-  :['short-rest','long-rest','rest','workspace-health'].map(source=>['play',source]);
+  :(retryRest?['short-rest','long-rest']:['short-rest','long-rest','rest','workspace-health']).map(source=>['play',source]);
  for(const [page,source] of targets){
   for(const [w,h,t,q] of [[1180,820,'polar',true],[820,1180,'coal'],[844,390,'atlas'],[390,844,'polar',true],[568,320,'coal',true],[320,568,'atlas']]){
    await check(w,h,t,source,q,page);
+   if(retryRest)await check(w,h,t,source,q,page,true);
   }
  }
 }finally{await browser.close()}
