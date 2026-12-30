@@ -1077,11 +1077,30 @@ nav i[hidden]{display:none}
 @media (max-width: 500px) and (orientation: portrait) {
  .concentration-question {
   padding: 4px 8px;
-  max-block-size: min(174px, calc(100dvh - var(--concentration-bottom) - 8px));
+  grid-template-rows: minmax(0, 1fr) auto;
+  max-block-size: min(236px, calc(100dvh - var(--concentration-bottom) - 8px));
  }
- .concentration-question .concentration-copy { gap: 0; line-height: 1.1; min-height: 0; overflow-y: auto; padding-block: 1px; }
- .concentration-question .concentration-answers { flex-wrap: nowrap; gap: 4px; }
- .concentration-question .concentration-answers button { padding-inline: 5px; }
+ .concentration-question .concentration-copy { gap: 0; line-height: 1.1; min-height: 0; overflow-y: auto; overflow-wrap: anywhere; padding-block: 1px; }
+ .concentration-question .concentration-answers { flex-wrap: wrap; gap: 4px; }
+ .concentration-question .concentration-answers button { padding: 4px 5px; }
+ /* Preserve a single line for the actor next to the 44px Undo button. */
+ body[data-concentration-question="true"] #toast.show[data-check-receipt="true"]:has([data-resource-owner]:not(:empty)) {
+  padding-inline: 3px;
+ }
+ body[data-concentration-question="true"] #toast[data-check-receipt="true"] [data-resource-owner]:not(:empty) {
+  white-space: nowrap;
+ }
+ body[data-concentration-question="true"] #toast[data-check-receipt="true"] [data-resource-owner]:not(:empty)::after {
+  content: none;
+ }
+ body[data-concentration-question="true"] #toast.show[data-check-receipt="true"]:has([data-resource-owner]:not(:empty)) > span {
+  max-block-size: none;
+  column-gap: 4px;
+ }
+ body[data-concentration-question="true"] #toast[data-check-receipt="true"]:has([data-resource-owner]:not(:empty)) .slot-notice-balance {
+  white-space: nowrap;
+  flex-wrap: nowrap;
+ }
  body[data-concentration-question="true"] #toast[data-kind="success"]:not([data-persistent="true"]) {
   bottom: calc(var(--bottom-reserve, 190px) + 164px);
   padding: 4px 6px;
@@ -1105,7 +1124,7 @@ nav i[hidden]{display:none}
  body[data-concentration-question="true"] #toast .slot-notice-detail {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
  }
- body[data-concentration-question="true"] #toast .slot-notice-balance {
+ body[data-concentration-question="true"] #toast:not(.summon-undo) .slot-notice-balance {
   display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
  }
 }
@@ -1124,6 +1143,8 @@ nav i[hidden]{display:none}
 
 .concentration-question > .concentration-fold { display: none; }
 @media (min-width: 520px) and (max-width: 600px) and (min-height: 300px) and (max-height: 500px) and (orientation: landscape) {
+ /* Without summons, keep room for the check text above the hero HP target. */
+ body:has(.play-screen:not([data-has-summons])) .concentration-question { --check-answer-width: 132px; }
  /* Use the header existing compact session number beside the pending check. */
  body[data-concentration-question="true"] .play-session { max-inline-size: 10ch; }
 }
@@ -1143,7 +1164,7 @@ nav i[hidden]{display:none}
  /* The check can cover the actor switcher even below 300px in landscape. */
  body:has(.play-actor-tools, #catalog-return-to-summons) .concentration-question:not([data-folded]) {
   width: min(558px, calc(100% - var(--brand-inset, 8px) - var(--touch, 44px) - 20px));
-  grid-template-columns: 44px minmax(0, 1fr) fit-content(208px);
+  grid-template-columns: 44px minmax(0, 1fr) fit-content(var(--check-answer-width, 208px));
   gap: 6px;
  }
  body:has(.play-actor-tools, #catalog-return-to-summons) .concentration-question > .concentration-fold { display: inline-flex; }

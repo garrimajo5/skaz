@@ -168,12 +168,50 @@ for(const [width,height,theme] of sizes){
     const action='Отменить изменение героя';
     assert.equal(await l('#toast').getByRole('button',{name:action,exact:true}).getAttribute('id',{timeout:1500}),'undo');
     assert.equal(await undo.getAttribute('title'),action);
-    await activate(undo);await frame();
+    if(keyboard){
+     const focused=el=>el===document.activeElement&&el.matches(':focus-visible');
+     const key=async name=>{await p.keyboard.press(name);await frame()};
+     assert.ok(await l('#play-actor-prev').evaluate(focused));
+     for(let i=0;i<40&&!await undo.evaluate(focused);i++)await key('Tab');
+     assert.ok(await undo.evaluate(focused),'Tab never reached Undo');
+     assert.ok((await undo.evaluate(hitPoints)).every(pt=>pt.hit),'Undo clipped before rotation');
+     await p.setViewportSize({width:height,height:width});await frame();
+     await p.screenshot({path:resolve(out,width+'-rotated-undo.png')});
+     assert.ok(await undo.evaluate(focused),'focus lost after rotation');
+     assert.ok((await undo.evaluate(hitPoints)).every(pt=>pt.hit),'Undo clipped after rotation');
+     const answers=l('.concentration-answers button');
+     assert.equal(await answers.count(),2);
+     assert.ok(await l('.concentration-copy').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'check text scrolls sideways at '+height);
+     for(const answer of await answers.all()){
+      assert.ok(await answer.evaluate(el=>{
+       const r=el.getBoundingClientRect();
+       // Probe the four edges, avoiding the rounded corners.
+       const x=r.left+r.width/2,y=r.top+r.height/2;
+       return r.width>=44&&r.height>=44&&[[x,r.top+2],[x,r.bottom-2],[r.left+2,y],[r.right-2,y],[x,y]]
+        .every(([px,py])=>el.contains(document.elementFromPoint(px,py)));
+      }),'answer clipped at '+height);
+     }
+     assert.ok(await l('#toast [data-resource-owner]').evaluate(el=>{
+      const range=document.createRange();range.selectNodeContents(el);
+      const text=range.getBoundingClientRect(),box=el.parentElement.getBoundingClientRect();
+      return range.getClientRects().length===1&&text.width>0&&text.left>=box.left-1&&text.top>=box.top-1&&
+       text.right<=box.right+1&&text.bottom<=box.bottom+1&&el.parentElement.scrollWidth<=el.parentElement.clientWidth+1;
+     }),'hero caption clipped at '+height);
+     await key('Shift+Tab');
+     assert.ok(await answers.last().evaluate(focused),'reverse Tab missed last answer');
+     await key('Tab');
+     assert.ok(await undo.evaluate(focused),'reverse navigation failed');
+     await key('Enter');
+     assert.ok(await hp.evaluate(focused),'focus lost after Undo');
+    }else{
+     await activate(undo);await frame();
+    }
     assert.equal(await actor(),second);assert.equal(await l('.play-hp-current').textContent(),'75');
     assert.equal(writes.length,1);
     release.resolve();await l('#sync-status[data-state=problem]').waitFor();await frame();
     await p.evaluate(()=>window.dispatchEvent(new Event('online')));
     await ready(p);await frame();
+    if(keyboard)assert.ok(await hp.evaluate(el=>el===document.activeElement),'focus lost after replay');
     assert.equal(writes.length,3);assert.deepEqual(writes[0],writes[1]);
     assert.equal(writes[2].targetMutationId,writes[0].mutationId);
     assert.notEqual(writes[2].mutationId,writes[0].mutationId);

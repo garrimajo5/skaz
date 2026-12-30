@@ -671,7 +671,7 @@ async function suite(){
  await check(browser,844,390,'polar','foldSummon');
  console.log('folded HP retry without duplicate damage or focus loss OK');
  if(process.env.SKAZ_QA_FOLD==='1')return;
- for(const [w,h,theme] of [[568,320,'polar'],[640,360,'coal'],[740,320,'atlas'],[667,375,'polar'],[812,375,'coal']]){
+ for(const [w,h,theme] of [[520,300,'atlas'],[568,320,'polar'],[640,360,'coal'],[740,320,'atlas'],[667,375,'polar'],[812,375,'coal']]){
   await check(browser,w,h,theme,'secondHit');
   console.log(w,h,theme,'second hit OK');
  }
