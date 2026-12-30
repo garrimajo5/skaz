@@ -56,7 +56,28 @@ async function check(browser,width,height,theme,mode){
    const start=await read(),initial=await layout();
    assert.equal(start.state.slots[1],1);
    for(const button of [missile,heal])assert.match(await button.getAttribute('aria-label'),/^Сотворить:/);
-   await write(missile);
+   // A relative row comparison alone misses jumps of the whole viewport.
+   await missile.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await frame(p);
+   const target=()=>missile.evaluate(el=>{
+    const b=el.getBoundingClientRect(),x=b.x+b.width/2,y=b.y+b.height/2;
+    return {x,y,hit:el.contains(document.elementFromPoint(x,y))};
+   });
+   const point=await target();
+   assert.ok(point.hit,'missile covered before touch');
+   const gate=Promise.withResolvers();
+   await p.route(change,async route=>{
+    const response=await route.fetch();
+    try{await gate.promise;await route.fulfill({response})}finally{await response.dispose()}
+   },{times:1});
+   try{
+    await p.touchscreen.tap(point.x,point.y);
+    await p.locator('#toast.show[data-resource-notice=pending]').waitFor();await frame(p);
+    assert.deepEqual(await target(),point,'pending touch target');
+    assert.deepEqual(await layout(),initial,'pending neighbours');
+   }finally{gate.resolve()}
+   await ready();
+   assert.deepEqual(await target(),point,'saved touch target');
+   assert.ok(await missile.evaluate(el=>document.activeElement===el),'saved touch focus');
    const spent=await read();
    assert.equal(spent.revision,start.revision+1);
    assert.deepEqual(spent.state.slots,{...start.state.slots,1:0});
@@ -74,6 +95,27 @@ async function check(browser,width,height,theme,mode){
    const restored=await read();
    assert.equal(restored.revision,spent.revision+1);
    assert.deepEqual(restored.state.slots,start.state.slots);
+   // Exercise the long price on a neighbour without changing the missile's agreement.
+   if(!await missile.isVisible())await p.locator('[data-play-spell-scope=all]').tap();
+   await write(missile);
+   await heal.press('Enter');await form.waitFor();
+   await form.locator('textarea').fill('Свиток без ячейки');
+   await form.locator('input[type=checkbox]').check();
+   await write(form.locator('button[type=submit]'));
+   const price=heal.locator('.play-cost > span');
+   assert.equal(await price.innerText(),'Согласовано с мастером');
+   assert.equal(await missile.locator('.play-cost').innerText(),'0 ячеек');
+   assert.deepEqual(await layout(),initial,'manual agreement');
+   assert.ok(await price.evaluate(el=>{
+    const range=document.createRange(),b=el.closest('button').getBoundingClientRect();
+    range.selectNodeContents(el);
+    const lines=[...range.getClientRects()];
+    return getComputedStyle(el).visibility==='visible'&&lines.length>0&&lines.every(r=>
+     r.width>0&&r.height>0&&r.top>=b.top-1&&r.bottom<=b.bottom+1&&r.left>=b.left-1&&r.right<=b.right+1);
+   }),'agreement clipped');
+   await write(p.locator('#undo'));
+   assert.equal(await price.innerText(),'0 ячеек');
+   assert.deepEqual(await layout(),initial,'manual agreement undone');
    return;
   }
   if(mode.endsWith('Slot')){

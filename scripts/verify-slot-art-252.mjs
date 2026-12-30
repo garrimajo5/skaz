@@ -83,7 +83,7 @@ async function check(page,route,touch){
  const checkCircle=async level=>{
   assert.equal(await protection.locator('[data-play-cast-select]').inputValue(),level);
   assert.equal(await protection.locator('[data-play-cast-level][aria-pressed=true]').getAttribute('data-level'),level);
-  assert.equal(await protection.locator('[data-play-cast]').getAttribute('aria-label'),'Сотворить: Защита от добра и зла · 1 ячейка · '+level+' круг');
+  assert.equal(await protection.locator('[data-play-cast]').getAttribute('aria-label'),'Сотворить: Защита от добра и зла · 1 ячейка · '+level+' круг · Начнёт концентрацию');
  };
  if(lastSlot&&!magic){
   await protection.scrollIntoViewIfNeeded();
