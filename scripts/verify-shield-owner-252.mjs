@@ -4,8 +4,10 @@ import {mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {createQuickAccessFixture} from './quick-access-fixture.mjs';
 const [pkg,out,...flags]=process.argv.slice(2);
-if(!pkg||!out||flags.some(flag=>!['--large-type','--keyboard-contrast','--profiles'].includes(flag)))throw Error('Usage: node scripts/verify-shield-owner-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--keyboard-contrast] [--profiles]');
+if(!pkg||!out||flags.some(flag=>!['--large-type','--keyboard-contrast','--profiles','--rotate'].includes(flag)))throw Error('Usage: node scripts/verify-shield-owner-252.mjs PLAYWRIGHT_PACKAGE_JSON REPORT_DIR [--large-type] [--keyboard-contrast] [--profiles | --rotate]');
 const profiles=flags.includes('--profiles');
+const rotate=flags.includes('--rotate');
+assert.ok(!(profiles&&rotate));
 const keyboard=flags.includes('--keyboard-contrast');
 const activate=button=>keyboard?button.press('Enter'):button.tap();
 const {chromium}=createRequire(resolve(pkg))('playwright');
@@ -20,7 +22,8 @@ const browser=await chromium.launch({
 const ready=p=>p.locator('#sync-status[data-state=ready]').waitFor();
 
 try{
-for(const [width,height,theme] of [[320,568,'polar'],[568,320,'coal'],[820,1180,'atlas'],[1180,820,'polar']]){
+const sizes=rotate?[[320,568,'polar'],[568,320,'coal'],[844,390,'polar'],[640,360,'atlas'],[1180,820,'polar'],[932,430,'coal'],[720,540,'polar']]:[[320,568,'polar'],[568,320,'coal'],[820,1180,'atlas'],[1180,820,'polar']];
+for(const [width,height,theme] of sizes){
  const game=createQuickAccessFixture({secondBook:profiles?{name:'Лира',spells:['light']}:null,campaignPeople:true,lastSlot:true});
  const p=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,forcedColors:keyboard?'active':'none'});
  p.setDefaultTimeout(6000);
@@ -106,6 +109,50 @@ for(const [width,height,theme] of [[320,568,'polar'],[568,320,'coal'],[820,1180,
   assert.ok(await next.evaluate(reachable),'actor switch covered '+width);
   await activate(next);
   assert.equal(await actor(),raven);
+  if(rotate){
+   await tap('#workspace-health');
+   const field=l('#play-summon-hp');
+   await field.fill('0');
+   await p.setViewportSize({width:height,height:width});
+   await frame();
+   release.resolve();await ready(p);await frame();
+   assert.equal(await field.inputValue(),'0');
+   assert.ok(await field.evaluate(e=>document.activeElement===e));
+   assert.ok(await field.evaluate(reachable));
+   await p.keyboard.press('Escape');
+   await l('#dialog').waitFor({state:'hidden'});
+   await frame();
+   assert.equal(await p.evaluate(()=>document.activeElement.id),'workspace-health');
+   const remove=l('#play-remove-active-summon');
+   if(keyboard){
+    for(let i=0;i<16&&!await remove.evaluate(el=>document.activeElement===el);i++){
+     await p.keyboard.press('Tab');await frame();
+    }
+    assert.ok(await remove.evaluate(el=>document.activeElement===el));
+   }else{
+    // In short landscape the check opens at the top and can be collapsed.
+    if(await fold.isVisible()&&await fold.getAttribute('aria-expanded')==='true')await activate(fold);
+    await p.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));await frame();
+   }
+   const point=await remove.evaluate(el=>{
+    const r=el.getBoundingClientRect(),x=r.left+r.width/2;
+    return [r.top+2,r.top+r.height/2,r.bottom-2].map(y=>({x,y,hit:el.contains(document.elementFromPoint(x,y))}));
+   });
+   assert.ok(point.every(p=>p.hit),width+' '+JSON.stringify(point));
+   await p.screenshot({path:resolve(out,width+'-remove.png')});
+   if(keyboard)await p.keyboard.press('Enter');
+   else await p.touchscreen.tap(point[2].x,point[2].y);
+   await l('#play-remove-summon-confirmation').waitFor();
+   await tap('#play-cancel-remove-summon');await frame();
+   assert.ok(await remove.evaluate(el=>document.activeElement===el));
+   assert.equal(await actor(),raven);
+   assert.equal(await l('.play-hp-current').textContent(),'7');
+   assert.equal((await workspace()).revision,before.revision+1);
+   assert.equal(await l('.concentration-question').count(),1);
+   assert.deepEqual(errors,[]);
+   console.log(width,height,theme,'rotate OK');
+   continue;
+  }
   release.resolve();await ready(p);
   const undo=l('#toast.show #undo');
   await undo.waitFor();await frame();
