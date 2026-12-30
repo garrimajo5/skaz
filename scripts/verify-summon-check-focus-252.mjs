@@ -201,6 +201,8 @@ for(const [width,height,theme] of sizes){
   }
   const after=await workspace();
   assert.equal(after.revision,expected.revision);
+  assert.equal(after.state.hp,expected.state.hp);
+  assert.equal(after.state.tempHp,expected.state.tempHp);
   assert.deepEqual(after.state.concentrationChecks,expected.state.concentrationChecks);
   assert.equal(after.state.concentration,expected.state.concentration);
   assert.deepEqual(errors,[]);
