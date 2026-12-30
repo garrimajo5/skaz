@@ -386,6 +386,15 @@ body[data-page] #toast.undo-receipt-tight[data-kind="success"]:not([data-persist
 #toast.slot-notice-tight { padding: 0 3px; gap: 4px; }
 #toast.slot-notice-tight .slot-notice-balance { word-spacing: -.22em; }
 #toast.slot-notice-tight .slot-notice-balance [data-ui-icon] { display: none; }
+/* Keep the actor and Undo together beside a summon's hit points. */
+#toast.summon-undo-stack {
+ flex-direction: column;
+ gap: 2px;
+ padding: 3px;
+}
+#toast.summon-undo > span { max-block-size: none; line-height: 1.1; }
+#toast.summon-undo .slot-notice-balance { display: none; }
+
 #toast .biography-short { display: none; }
 #toast.biography-compact .biography-short { display: inline; }
 #toast.biography-compact .biography-detail,
