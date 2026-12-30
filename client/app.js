@@ -1472,7 +1472,8 @@ function render(change,{resourceSettled=false,resourceQueueChanged=false,removed
   }
  }
  const biographyField=page==='hero'&&document.activeElement?.matches?.('textarea[id^=hero-bio-input-]')?document.activeElement:null;
- const readingAnchor=change==='refresh'&&sectionNav&&!sectionTarget&&page==='hero'
+ // A pending save can also remount a different editor while the player types.
+ const readingAnchor=(change==='refresh'||biographyField)&&sectionNav&&!sectionTarget&&page==='hero'
   ?visibleBiographyAnchor(main,biographyField):null;
  if(biographyDrafts.size){
   biographyForScope();
