@@ -1209,6 +1209,24 @@ test('health refresh keeps the actor band, vital value and progress nodes mounte
  }
 });
 
+test('a spell with a circle picker reserves the compact manual price and announces only its active summary',async()=>{
+ const h=harness(),focus=spell('Focus',1);
+ focus.entry.spell.concentration=true;
+ h.concentration('Previous');
+ await loaded(h,[focus]);
+ let html=h.get('play-content').innerHTML;
+ assert.match(html,/data-alternate="Вручную"><span>Сотворить<\/span>/);
+ assert.match(html,/class="play-focus-summary"><span aria-hidden="false">.*?<\/span><span aria-hidden="true">/);
+ assert.match(html,/Сменит концентрацию «Previous»/);
+ h.setSlots({1:0,2:0,3:0});
+ h.concentration('Focus');
+ await h.click('',{playSpellScope:'all'});
+ html=h.get('play-content').innerHTML;
+ assert.match(html,/class="play-focus-summary"><span aria-hidden="true">.*?<\/span><span aria-hidden="false">/);
+ assert.match(html,/Записать вручную: Focus · нет ячеек 1\+ · Концентрация не изменится/);
+ assert.doesNotMatch(html,/play-cast-warning/);
+});
+
 test('a fixed-circle concentration spell distinguishes starting, replacing and manual recording',async()=>{
  const h=harness(),fly=spell('Fly',3);
  fly.entry.spell.concentration=true;

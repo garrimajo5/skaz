@@ -139,12 +139,13 @@ const SkazPlayPresentation = (() => {
    * @param {string} [cost]
    * @param {boolean} [hasFixedPrice] The cost is known before opening the action.
    * @param {boolean} [reserveManual] Keep the manual fallback in the same place after the final slot.
+   * @param {boolean} [hasPicker] Use the short manual label next to the circle selector.
    */
-  function commandCopy(label, cost = '', hasFixedPrice = false, reserveManual = false) {
+  function commandCopy(label, cost = '', hasFixedPrice = false, reserveManual = false, hasPicker = false) {
     const caption = hasFixedPrice && cost ? '<small class="play-price-caption" aria-hidden="true">Цена</small>' : '';
     const price = cost ? `${caption}<small class="play-cost">${escape(cost)}</small>` : '';
     if (reserveManual && cost) {
-      const command = '<span class="play-command-label" data-alternate="'+escape(manualLabel)+'"><span>'+escape(label)+'</span></span>';
+      const command = '<span class="play-command-label" data-alternate="'+escape(hasPicker?'Вручную':manualLabel)+'"><span>'+escape(label)+'</span></span>';
       return caption + reservedPrice(cost,approval) + command;
     }
     return `${price}<span class="play-command-label">${escape(label)}</span>`;
