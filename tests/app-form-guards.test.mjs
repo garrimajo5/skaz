@@ -1410,6 +1410,57 @@ test('rotating a focused circle keeps the spell name in view unless the reader s
  assert.deepEqual(JSON.parse(result),[-16,-16]);
 });
 
+test('a scroll anchor exposing only the edge of a circle does not resume following it',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`(()=>{
+  page='play';
+  window.innerWidth=568;window.innerHeight=320;
+  workspaceVerticalBounds=()=>({top:0,bottom:window.innerHeight-64});
+  let top=330;
+  const choice={isConnected:true,getClientRects:()=>[{}],closest:()=>null,
+   getBoundingClientRect:()=>({top,bottom:top+44,height:44})};
+  document.activeElement=choice;
+  const calls=[];
+  revealPlayDialogTrigger=()=>calls.push(top);
+  revealReadingFocus=()=>{};
+  workspaceResizeFocus={cast:true,target:choice,route:routeVersion,context:SkazStorage.contextKey()};
+  rememberPlayControlVisibility();
+  window.innerHeight=420;
+  restoreWorkspaceResizeFocus();
+  rememberPlayControlVisibility();
+  window.innerHeight=421;
+  restoreWorkspaceResizeFocus();
+  const partial=calls.slice();
+  top=240;
+  rememberPlayControlVisibility();
+  window.innerHeight=320;
+  restoreWorkspaceResizeFocus();
+  return JSON.stringify({partial,calls});
+ })()`);
+ assert.deepEqual(JSON.parse(result),{partial:[],calls:[240]});
+});
+
+test('a cast command that fits above the dock takes priority over its outer focus margin',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`(()=>{
+  page='play';
+  const calls=[];
+  workspaceVerticalBounds=()=>({top:0,bottom:157.2});
+  readingFocusGroup=()=>null;
+  revealBelowFixedCrest=()=>{};
+  scheduleWorkspaceNotice=()=>{};
+  window.scrollBy=options=>calls.push(options.top);
+  revealPlayDialogTrigger=()=>calls.push('center');
+  for(const height of [154,120,160]){
+   const target={dataset:{playCast:'spell'},getBoundingClientRect:()=>({top:20,bottom:20+height,height})};
+   document.activeElement=target;
+   revealReadingFocus(target);
+  }
+  return JSON.stringify(calls);
+ })()`);
+ assert.deepEqual(JSON.parse(result),[18,'center']);
+});
+
 test('a visible cast choice clears the bottom menu even if native centering stops behind it',()=>{
  const h=harness({hash:'#play'});
  const result=h.run(`(()=>{
