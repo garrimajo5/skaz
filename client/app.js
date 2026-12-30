@@ -2634,7 +2634,16 @@ function revealWorkspaceResource(target){
  // The marker can clear the crest while its spell level is still underneath.
  if(page==='spells'){
   const level=target.closest('.resource-group')?.querySelector('.tracker-heading');
-  if(level)revealBelowFixedCrest(level,target);
+  if(level){
+   // After rotation the marker can stay visible while its level is clipped.
+   // Reveal only the missing part and leave room for the focused marker.
+   const gap=level.getBoundingClientRect().top-top;
+   const shift=Math.floor(gap-4);
+   if(gap<0&&target.getBoundingClientRect().bottom-shift<=bottom-4){
+    window.scrollBy({top:shift,behavior:'instant'});
+   }
+   revealBelowFixedCrest(level,target);
+  }
  }
 }
 function revealResourceGroup(target){

@@ -3645,7 +3645,9 @@ test('revealing a resource only scrolls obscured active controls in quick access
   const scrolls=[];
   page='play';
   workspaceVerticalBounds=()=>({top:80,bottom:500});
-  const heading={},reveals=[];
+  let levelTop=80;
+ const heading={getBoundingClientRect:()=>({top:levelTop})},reveals=[],shifts=[];
+ window.scrollBy=options=>shifts.push(options.top);
   const group={querySelector:s=>s==='.tracker-heading'?heading:null};
   revealBelowFixedCrest=(node,keep)=>{if(node===heading)reveals.push(keep===target)};
   let rect={top:120,bottom:164,left:70,right:114};
@@ -3668,10 +3670,17 @@ test('revealing a resource only scrolls obscured active controls in quick access
   target.matches=selector=>selector===magicTrackerSelector;
   rect={top:490,bottom:534,left:70,right:114};
   revealWorkspaceResource(target);
-  return JSON.stringify({scrolls,reveals});
+  rect={top:105.25,bottom:153.25,left:70,right:114};
+  // Already flush, fractionally clipped, then too little space for both.
+  for(const y of [80,68.25,-300]){
+   levelTop=y;
+   revealWorkspaceResource(target);
+  }
+  return JSON.stringify({scrolls,reveals,shifts});
  })()`);
- const {scrolls,reveals}=JSON.parse(result);
- assert.deepEqual(reveals,[true]);
+ const {scrolls,reveals,shifts}=JSON.parse(result);
+ assert.deepEqual(reveals,[true,true,true,true]);
+ assert.deepEqual(shifts,[-16]);
  assert.deepEqual(scrolls,[
   [79,70,'center','nearest'],[457,70,'center','nearest'],
   [120,49,'center','nearest'],[120,307,'center','nearest'],[490,70,'center','nearest'],
