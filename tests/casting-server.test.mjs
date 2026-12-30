@@ -9,6 +9,121 @@ function setup(file=':memory:'){const s=openStore(file);s.catalog.importEntries(
 function cast(s,id=focus.id,cost={kind:'slot',level:2}){const snapshot={...s.read(),spellbook:s.spellbook().entries},command=Casting.prepare(snapshot,id,cost);return cmd(s,{context:snapshot.context,resource:{kind:'cast',operation:'cast',command},delta:1,before:command.before,maximum:command.maximum});}
 const undo=(s,target)=>s.undoResource(cmd(s,{characterId:s.read().context.characterId,targetMutationId:target}));
 
+function queuedCast(t,changesFocus,undo=true,legacy=false){
+ const s=setup();
+ t.after(()=>s.close());
+ const ctx=vm.createContext({});
+ for(const name of ['health','casting','resource-queue'])vm.runInContext(readFileSync(new URL('../client/'+name+'.js',import.meta.url),'utf8'),ctx);
+ const Queue=vm.runInContext('SkazResourceQueue',ctx);
+ const plain=x=>JSON.parse(JSON.stringify(x));
+ const storage={getItem(){return this.raw},setItem(key,value){this.raw=value}};
+ const q=new Queue(storage,'cast');
+ const missile=bundle.entries.find(e=>e.id.endsWith(':magic-missile'));
+ s.setSpell(cmd(s,{characterId:s.read().context.characterId,catalogId:missile.id,status:'prepared'}));
+ if(!changesFocus)s.update(cmd(s,{label:'Clear',state:{...s.read().state,concentration:null,concentrationChecks:[]}}));
+ // Model legacy wire snapshots without deleting a field from an upgraded sheet.
+ const wire=snapshot=>{
+  if(legacy)delete snapshot.state.concentrationChecks;
+  return snapshot;
+ };
+ q.resetBaseline(wire(s.read()));
+ const first=q.enqueue({kind:'cast',catalogId:changesFocus?focus.id:missile.id,cost:{kind:'slot',level:2}},1,randomUUID());
+ if(undo){
+  q.enqueueUndo(first.mutationId,randomUUID());
+  const castHead=plain(q.head);
+  q.acknowledge(castHead,wire(s.changeResource(castHead)));
+ }
+ const head=plain(q.head),saved=s.changeResource(head);
+ const change=(name,checks=[])=>s.update(cmd(s,{label:'New focus',state:{...s.read().state,concentration:name,concentrationChecks:checks}}));
+ return {s,q,head,saved,storage,change,plain,wire};
+}
+
+test('cast replay requires review when a later focus replaces the restored focus or its checks',t=>{
+ const {s,q,head,saved,storage,change,plain}=queuedCast(t,true);
+ const raw=storage.raw;
+ for(const name of ['Previous','New']){
+  change(name);
+  const response=s.changeResource(head);
+  assert.equal(response.replayed,true);
+  assert.equal(response.resourceReceipt.revision,saved.revision);
+  assert.throws(()=>q.acknowledge(head,response),{code:'BALANCE_CHANGED'});
+  assert.equal(storage.raw,raw);
+  assert.deepEqual(plain(q.reviewBalances(response)).at(-1),{
+   kind:'concentration',local:{name:'Previous',checks:1},server:{name,checks:0}
+  });
+ }
+});
+
+test('cast replay accepts omitted legacy checks but rejects malformed lists',t=>{
+ const {s,q,head,storage,wire}=queuedCast(t,false,true,true);
+ assert.equal(Object.hasOwn(q.snapshot.state,'concentrationChecks'),false);
+ s.update(cmd(s,{label:'Focus only',state:{...s.read().state,concentration:'New'}}));
+ const response=wire(s.changeResource(head)),raw=storage.raw;
+ assert.equal(Object.hasOwn(response.state,'concentrationChecks'),false);
+ for(const concentration of [null,'New'])for(const concentrationChecks of [null,false,{},'']){
+  assert.throws(()=>q.acknowledge(head,{...response,state:{...response.state,concentration,concentrationChecks}}),/не подтвердил концентрацию/);
+  assert.equal(storage.raw,raw);
+ }
+ q.acknowledge(head,response);
+ assert.equal(q.length,0);
+ assert.equal(q.snapshot.state.concentration,'New');
+});
+
+test('cast replay preserves a newer independent focus only for a verified later receipt',t=>{
+ const {s,q,head,saved,storage,change,plain}=queuedCast(t,false);
+ change('New');
+ const response=s.changeResource(head),raw=storage.raw;
+ for(const invalid of [{...response,replayed:false},{...response,revision:saved.revision},
+  {...response,resourceReceipt:{...response.resourceReceipt,after:0}},
+  {...response,state:{...response.state,concentration:123}}]){
+  assert.throws(()=>q.acknowledge(head,invalid),/не подтвердил концентрацию/);
+  assert.equal(storage.raw,raw);
+ }
+ q.acknowledge(head,response);
+ assert.equal(q.length,0);
+ assert.deepEqual(plain(q.snapshot.state),s.read().state);
+ assert.equal(q.snapshot.state.concentration,'New');
+});
+
+test('cast replay keeps a queued focus change for manual review instead of rebasing it',t=>{
+ const {s,q,head,storage,change,plain}=queuedCast(t,false);
+ q.enqueue({kind:'cast',catalogId:focus.id,cost:{kind:'slot',level:2}},1,randomUUID());
+ const raw=storage.raw;
+ change('New');
+ const response=s.changeResource(head);
+ assert.throws(()=>q.acknowledge(head,response),{code:'BALANCE_CHANGED'});
+ assert.equal(q.length,2);
+ assert.equal(storage.raw,raw);
+ assert.equal(plain(q.reviewBalances(response)).at(-1).server.name,'New');
+});
+
+test('cast replay verifies the original casting receipt before comparing the newer focus',t=>{
+ const {s,q,change,plain,head}=queuedCast(t,true,false);
+ change('New');
+ const response=s.changeResource(head);
+ const forged=structuredClone(response);
+ forged.resourceReceipt.casting.changesFocus=false;
+ assert.throws(()=>q.acknowledge(head,forged),/Неверная квитанция сотворения/);
+ assert.throws(()=>q.acknowledge(head,response),{code:'BALANCE_CHANGED'});
+ assert.deepEqual(plain(q.head),head);
+});
+
+test('cast replay keeps an independent pending slot spend on the updated baseline',t=>{
+ const {s,q,head,change,plain}=queuedCast(t,false);
+ const tail=q.enqueue({kind:'slot',level:1},-1,randomUUID());
+ change('New');
+ const response=s.changeResource(head);
+ q.acknowledge(head,response);
+ assert.equal(q.head.mutationId,tail.mutationId);
+ assert.equal(q.head.expectedRevision,response.revision);
+ assert.equal(q.snapshot.state.concentration,'New');
+ const next=plain(q.head);
+ q.acknowledge(next,s.changeResource(next));
+ assert.equal(q.length,0);
+ assert.deepEqual(plain(q.snapshot.state),s.read().state);
+ assert.equal(q.snapshot.state.slots[1],response.state.slots[1]-1);
+});
+
 test('focus review uses the surviving undo receipt and skips manual casts and unrelated contexts',()=>{
  const s=setup(),ctx=vm.createContext({});
  try{
