@@ -310,7 +310,10 @@ function resizeIdleBiography(draft,id){
 }
 function applyBiographyCursor(field,cursor){
  field.setSelectionRange(cursor.selectionStart,cursor.selectionEnd,cursor.selectionDirection);
- // The sheet may have been unmounted when the viewport changed.
+ restoreBiographyScroll(field,cursor);
+}
+function restoreBiographyScroll(field,cursor){
+ // Refocusing a restored draft must not scroll through its bottom padding.
  field.scrollTop=cursor.endGap==null?cursor.scrollTop:field.scrollHeight-field.clientHeight-cursor.endGap;
  restoreTextareaLine(field,cursor.layout);
 }
@@ -2439,7 +2442,13 @@ function restoreHeroFocusAfterResize(){
     const fits=view.toolbar.getBoundingClientRect().height<=view.bottom-view.top;
     revealAboveWorkspaceDock(fits?view.toolbar:view.field);
    }
-   else revealBelowHeroToolbar(view.field,true);
+   else{
+    // After rotation the edit button can wrap below the focused heading.
+    // In short viewports keep the focused control itself in view first.
+    const header=view.field.closest('.hero-block-header');
+    const fits=header&&header.getBoundingClientRect().height<=view.bottom-view.top;
+    revealBelowHeroToolbar(fits?header:view.field,true);
+   }
   }
   rememberHeroFocusView();
  });
@@ -4470,7 +4479,7 @@ $('#main')?.addEventListener('focusin',event=>{
   const view=heroFocusViewport();
   if(view){
    revealHeroEditor(view);
-   revealTextareaLine(target,{layout:before.layout,nearEnd:before.endGap!=null});
+   restoreBiographyScroll(target,before);
   }
   rememberHeroFocusView();
  }else if(target.matches?.('.hero-comparison p')){
