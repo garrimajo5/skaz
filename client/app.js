@@ -2892,7 +2892,7 @@ function positionWorkspaceNotice(campaign=false){
  const heroReceipt=syncResourceOwner(message);
  if(message.parentElement===$('#dialog')||(!campaign&&!workspaceNoticeVisible()))return false;
  const pending=$('.concentration-question');
- const pendingPrompt=pending&&(message.dataset.resourceNotice==='problem'||message.dataset.reviewReceipt==='true');
+ const pendingPrompt=pending&&(message.dataset.resourceNotice==='problem'||message.dataset.reviewReceipt==='true'||message.dataset.checkReceipt==='true');
  if(pending&&!pendingPrompt){
   const foldable=pending.querySelector('.concentration-fold')?.getClientRects().length;
   const wide=window.matchMedia?.('(min-width:1000px) and (min-height:600px) and (orientation:landscape)').matches;
@@ -3289,7 +3289,7 @@ function confirmResourceNotice(acknowledged){
  }
  scheduleWorkspaceNotice();
 }
-function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,workspaceTop=false,dialogAction=null,castUndoId=null,spentItemId=null,undoControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false,receiptLabel=null,slotBalance=null,bookSaved=false,biographyStatus=''}={}){
+function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,persistent=false,inDialog=false,dialogTop=false,workspaceTop=false,dialogAction=null,castUndoId=null,spentItemId=null,undoControl=null,resourceUndo=false,resourceProblem=false,queuedUndo=false,checkReceipt=false,receiptLabel=null,slotBalance=null,bookSaved=false,biographyStatus=''}={}){
  const notification=$('#toast'),dialog=$('#dialog');
  dismissBookNotice=null;
  dismissBiographyConflict=null;
@@ -3362,8 +3362,9 @@ function toast(text,undo,{resourceMutationId=null,error=false,dismissible=false,
  notification.dataset.resourceMutation=resourceMutationId||'';
  notification.dataset.castReceipt=castUndoId?'true':'';
  notification.dataset.reviewReceipt=receiptLabel?'true':'';
+ notification.dataset.checkReceipt=checkReceipt?'true':'';
  notification.dataset.resourceNotice=resourceMutationId?'pending':resourceProblem?'problem':'';
- notification.dataset.position=(workspaceTop||resourceProblem||inDialog&&dialogTop||undo&&!error&&!persistent&&!inDialog)?'top':'default';
+ notification.dataset.position=(workspaceTop||checkReceipt||resourceProblem||inDialog&&dialogTop||undo&&!error&&!persistent&&!inDialog)?'top':'default';
  const undoMarkup='<button id="undo" title="Отменить" aria-label="Отменить"><span class="toast-undo-label">Отменить</span><span class="toast-undo-icon" data-ui-icon="undo" aria-hidden="true"></span></button>';
  const detail=esc(text)+(resourceMutationId?' · <span class="resource-receipt" data-alternate="сохранено"><span data-resource-status>в очереди</span></span>':'');
  const shortReceipt=queuedUndo?'<span data-ui-icon="pending"></span>Отмена':esc(receiptLabel||'');
@@ -3510,12 +3511,14 @@ function resourceAction(resource,delta,label,undoable=true,targetMutationId,{cha
    :resource.kind==='charges'&&oldAgreement?{...resource,agreement:oldAgreement}:resource;
   const undo=undoable&&(actual||health&&(health.tempHp!==resource.temporaryBefore||health.concentration!==resource.concentrationBefore||JSON.stringify(health.concentrationChecks||[])!==JSON.stringify(command.resource.checksBefore||[])||JSON.stringify(health.deathSaves)!==JSON.stringify(command.resource.deathBefore)))?()=>{if(context!==SkazStorage.contextKey()||generation!==SkazStorage.resourceGeneration())return toast('После этого были другие действия. Открой историю для сверки');resourceAction(inverse,health?1:-actual,label,false,command.mutationId);}:undefined;
   const notice=resourceNotice(resource.kind,label,command.before,after,Boolean(targetMutationId));
-  const slotBalance=undo&&(resource.kind==='slot'||resource.kind==='counter'&&SkazStorage.isSpellSlotCounter?.(resource.counterId))
+  // Passing one check can leave another question open. Undo restores the original queue.
+  const checkReceipt=Boolean(health?.concentrationChecks?.length&&(targetMutationId||resource.operation==='pass'));
+  const slotBalance=undo&&checkReceipt?'Пройдена':undo&&(resource.kind==='slot'||resource.kind==='counter'&&SkazStorage.isSpellSlotCounter?.(resource.counterId))
    ?command.before+' → '+after
    :undo&&resource.kind==='charges'?'Заряды '+command.before+' → '+after
    :undo&&health?.concentrationChecks?.length&&actual<0?'Хиты '+command.before+' → '+after:null;
   const undoControl=undo&&resource.kind==='health'?healthUndoControl():chargeControl;
-  toast(notice,undo,{resourceMutationId:command.mutationId,resourceUndo:true,queuedUndo:Boolean(targetMutationId),undoControl,slotBalance});return true;
+  toast(notice,undo,{resourceMutationId:command.mutationId,resourceUndo:true,queuedUndo:Boolean(targetMutationId),checkReceipt,undoControl,slotBalance});return true;
  }catch(error){toast(error.message,undefined,{error:true,persistent:true});return false;}
 }
 const healthRecent=new Map();
