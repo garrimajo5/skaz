@@ -35,7 +35,8 @@ async function check(browser,width,height,theme){
      const edit=head.parentElement.querySelector('button');
      const hit=el=>{
       const r=el.getBoundingClientRect();
-      return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+      return [r.top+1,r.y+r.height/2,r.bottom-1].every(y=>
+       el.contains(document.elementFromPoint(r.x+r.width/2,y)));
      };
      return {focus:head===document.activeElement,heading:hit(head),edit:hit(edit)};
     });
