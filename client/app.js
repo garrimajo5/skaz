@@ -2995,6 +2995,17 @@ function positionWorkspaceNotice(campaign=false){
  if(shift===undefined&&undoReceipt){
   message.classList.add('undo-receipt-tight');
   shift=offset(undefined,withTitle)??offset(0,withTitle)??offset(0,controls);
+  // A passive confirmation must leave the restored cast button readable too.
+  if(shift===undefined&&page==='play'&&document.activeElement?.matches?.('[data-play-cast]')){
+   bottom=bounds.bottom;
+   shift=offset(0,controls)??spellUndoOffset(offset,controls,spellDetails,pickers,top,bottom);
+   if(shift===undefined){
+    message.classList.add('undo-receipt-narrow');
+    shift=offset(0,controls)??spellUndoOffset(offset,controls,spellDetails,pickers,top,bottom)
+     ??offset(0,[document.activeElement.getBoundingClientRect(),...menuBounds]);
+    if(shift===undefined)message.classList.remove('undo-receipt-narrow');
+   }
+  }
   if(shift===undefined&&summonBand){
    // The band may fill the phone. Keep its children clear but allow the
    // passive receipt beside the stats, e.g. in the empty wallet column.
@@ -3254,7 +3265,10 @@ function confirmResourceNotice(acknowledged){
   status.textContent=saved;
  }
  const short=notice.querySelector('.undo-short');
- if(short)short.textContent=notice.querySelector('[data-resource-owner]')?.textContent?'Отме\u00adнено':'Отменено';
+ if(short){
+  const narrow=notice.querySelector('[data-resource-owner]')?.textContent||document.activeElement?.matches?.('[data-play-cast]');
+  short.textContent=narrow?'Отме\u00adнено':'Отменено';
+ }
  const icon=notice.querySelector('.slot-notice-balance [data-ui-icon]');
  if(icon){
   icon.dataset.uiIcon='saved';

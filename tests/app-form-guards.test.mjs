@@ -3591,6 +3591,49 @@ test('spell undo fits beside text before allowing overlap and only borrows the m
  assert.deepEqual(JSON.parse(result),[[200,0],[55,78],null,true,true,true]);
 });
 
+test('short cast receipt uses the narrow confirmation beside the restored command',()=>{
+ const h=harness({hash:'#play'});
+ const result=h.run(`(()=>{
+  const notice=$('#toast');
+  notice.matches=()=>true;
+  notice.dataset.position='top';
+  $('.play-heading h1').getBoundingClientRect=()=>({width:0});
+  const classes=new Set();
+  notice.classList={add:(...args)=>args.forEach(c=>classes.add(c)),remove:(...args)=>args.forEach(c=>classes.delete(c)),contains:c=>classes.has(c)};
+  notice.querySelector=id=>id==='.undo-status'?{}:null;
+  notice.getBoundingClientRect=()=>notice.classList.contains('undo-receipt-narrow')
+   ?{left:110,right:210,top:85,bottom:141,width:100,height:56}
+   :{left:96,right:224,top:111,bottom:141,width:128,height:30};
+  window.innerWidth=320;
+  window.innerHeight=212;
+  $('.bottomnav').getBoundingClientRect=()=>({height:68,top:144});
+  $('#quick-state').getBoundingClientRect=()=>({height:0});
+  const original=document.querySelector;
+  document.querySelector=s=>s==='.concentration-question'?null:original(s);
+  globalThis.getComputedStyle=()=>({position:'static',visibility:'visible',getPropertyValue:()=>''});
+  const cast={
+   matches:s=>s==='[data-play-cast]',
+   getBoundingClientRect:()=>({left:115,right:301,top:23,bottom:139,width:186})
+  };
+  document.querySelectorAll=()=>[cast];
+  document.activeElement=cast;
+  let shift='';
+  notice.style={removeProperty(){shift='';},setProperty(name,value){shift=value;}};
+  const fits=positionWorkspaceNotice();
+  const narrow=notice.classList.contains('undo-receipt-narrow');
+  const moved=shift;
+  window.innerHeight=640;
+  $('.bottomnav').getBoundingClientRect=()=>({height:68,top:572});
+  const roomy=positionWorkspaceNotice();
+  return JSON.stringify([fits,narrow,moved,roomy,notice.classList.contains('undo-receipt-narrow')]);
+ })()`);
+ const [fits,narrow,moved,roomy,stillNarrow]=JSON.parse(result);
+ assert.deepEqual([fits,narrow,roomy,stillNarrow],[true,true,true,false]);
+ const [dx,dy]=moved.match(/-?\d+(?=px)/g).map(Number);
+ assert.ok(110+dx>=0&&210+dx<=115,'clear of cast button');
+ assert.ok(85+dy>=0&&141+dy<=144,'above the bottom navigation');
+});
+
 test('tight cast undo can use the edge of an unfocused read button but preserves its name and active focus',()=>{
  const h=harness({hash:'#play'});
  const result=h.run(`(()=>{
