@@ -3027,6 +3027,20 @@ test('the shared actor band flags low positive health only at the established th
  assert.match(h.run("hero()"),/class="play-condition-effect">Тяжело ранен/);
 });
 
+test('the concentration check still belongs to the hero while a summon is selected',()=>{
+ const h=harness({hash:'#play'});
+ h.run(`state.concentration='Свет';
+  state.concentrationChecks=[{id:'shield',spell:'Свет',damage:22,dc:11}];
+  let summoned=true;
+  SkazPlay.summonActive=()=>summoned;`);
+ const prompt=h.run('concentrationQuestion()');
+ assert.match(prompt,/aria-label="Концентрация героя · СЛ 11 · Урон 22"/);
+ assert.match(prompt,/<span>Концентрация героя<\/span>/);
+ assert.match(prompt,/data-concentration-answer="pass" data-check-id="shield"/);
+ assert.match(h.run("page='map';concentrationQuestion()"),/Проверка концентрации/);
+ assert.match(h.run("page='play';summoned=false;concentrationQuestion()"),/Проверка концентрации/);
+});
+
 test('a pending concentration check remains actionable on Map without the resource panel',()=>{
  const h=harness({hash:'#play'});
  h.run("globalThis.SkazMap={view:()=>'<section>Места кампании</section>'};state.concentration='Свет';state.concentrationChecks=[{id:'check-1',spell:'Свет',damage:8,dc:10}];render()");
