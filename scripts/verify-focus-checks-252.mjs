@@ -17,20 +17,36 @@ const browser=await chromium.launch({
  ignoreDefaultArgs:['--hide-scrollbars'],args:flags.includes('--large-type')?['--blink-settings=minimumFontSize=24']:[]
 });
 const ready=p=>p.locator('#sync-status[data-state=ready]').waitFor();
-async function reopenReview(p,l,revision){
+async function reopenReview(p,l,revision,shot){
+  // clip-path alone cannot detect another panel covering the prompt.
+  const inspect=async (target,key)=>{
+   await p.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+   const overlap=await target.evaluate(node=>{
+    const rect=node.getBoundingClientRect();
+    return [...document.querySelectorAll('.concentration-question')].some(panel=>{
+     const box=panel.getBoundingClientRect();
+     return Math.min(rect.right,box.right)>Math.max(rect.left,box.left)
+      &&Math.min(rect.bottom,box.bottom)>Math.max(rect.top,box.top);
+    });
+   });
+   await shot(key);
+   if(overlap)console.warn('Inspect overlap with concentration panel:',p.viewportSize(),key);
+  };
   const trigger=l('#session-menu-trigger'), prompt=l('#toast.show[data-resource-notice="problem"]');
-  const promptIsVisible=async visible=>{
+  const promptIsUnclipped=async visible=>{
    assert.match(await prompt.textContent(),/Сверить очередь/);
    assert.equal(await prompt.evaluate(node=>getComputedStyle(node).clipPath==='none'),visible);
   };
-  await promptIsVisible(true);
-  await trigger.press('Enter');await promptIsVisible(false);
+  await promptIsUnclipped(true);
+  await trigger.press('Enter');await promptIsUnclipped(false);
+  await inspect(l('#session-menu-state'),'menu');
   await p.keyboard.press('Escape');
   await l('#session-menu:not([open])').waitFor({state:'attached'});
-  await promptIsVisible(true);
+  await promptIsUnclipped(true);
+  await inspect(prompt,'prompt');
   assert.equal(await p.evaluate(()=>document.activeElement.id),'session-menu-trigger');
   await p.keyboard.press('Enter');
-  await promptIsVisible(false);
+  await promptIsUnclipped(false);
   const review=l('#resource-review');
   await review.press('Enter');
   await l('#resource-review-accept').waitFor();
@@ -78,7 +94,7 @@ async function changedChecks(width,height,theme,mode='single'){
   const latest=await workspace();
   assert.equal(latest.state.slots[1],1);
   await l('#sync-status[data-state=problem]').waitFor();
-  if(keyboard)await reopenReview(p,l,latest.revision);
+  if(keyboard)await reopenReview(p,l,latest.revision,shot);
   else{
    await l('#session-menu-trigger').tap();
    await l('#resource-review').tap();
