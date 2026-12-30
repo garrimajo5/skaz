@@ -395,6 +395,7 @@ body[data-theme="polar"] .play-effects {
   align-items: center;
 }
 .play-action-command > [data-alternate] > span, .play-action-command > [data-alternate]::after { grid-area: 1 / 1; }
+.play-action-command > [data-shortage]::before { grid-area: 1 / 1; content: attr(data-shortage); visibility: hidden; }
 .play-action-command > [data-alternate]::after { content: attr(data-alternate); visibility: hidden; }
 .play-action-command:not(:disabled) .play-command-label { color: var(--accent); }
 .play-layout .play-cast-warning { color: var(--warn); }

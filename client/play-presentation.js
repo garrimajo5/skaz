@@ -97,11 +97,14 @@ const SkazPlayPresentation = (() => {
   }
 
   const approval='Согласовано с мастером';
+  const sheetShortage='нет доступного счётчика';
   const manualLabel='Записать вручную';
 
-  /** @param {string} text @param {string} alternate */
-  function reservedPrice(text,alternate){
-    return '<small class="play-cost" data-alternate="'+escape(alternate)+'"><span>'+escape(text)+'</span></small>';
+  /** @param {string} text @param {string} alternate @param {boolean} [fromSheet] */
+  function reservedPrice(text,alternate,fromSheet=false){
+    // A counter can run out before the player records an agreement.
+    const shortage=fromSheet?' data-shortage="'+sheetShortage+'"':'';
+    return '<small class="play-cost"'+shortage+' data-alternate="'+escape(alternate)+'"><span>'+escape(text)+'</span></small>';
   }
 
   /**
@@ -111,7 +114,7 @@ const SkazPlayPresentation = (() => {
    * @param {boolean} agreed
    */
   function manualCastCopy(level,fromSheet,hasPicker,agreed){
-    const shortage=fromSheet?'нет доступного счётчика':'нет ячеек '+level+'+';
+    const shortage=fromSheet?sheetShortage:'нет ячеек '+level+'+';
     const compact=hasPicker?'0 ячеек':shortage;
     const cost=agreed?approval:shortage;
     const visible=agreed?approval:compact;
@@ -146,7 +149,7 @@ const SkazPlayPresentation = (() => {
     const price = cost ? `${caption}<small class="play-cost">${escape(cost)}</small>` : '';
     if (reserveManual && cost) {
       const command = '<span class="play-command-label" data-alternate="'+escape(hasPicker?'Вручную':manualLabel)+'"><span>'+escape(label)+'</span></span>';
-      return caption + reservedPrice(cost,approval) + command;
+      return caption + reservedPrice(cost,approval,!hasFixedPrice) + command;
     }
     return `${price}<span class="play-command-label">${escape(label)}</span>`;
   }
