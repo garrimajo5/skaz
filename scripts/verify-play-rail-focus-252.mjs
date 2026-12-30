@@ -264,7 +264,30 @@ async function verifyEmptyRail(browser,exhausted,loss=null){
  }
 }
 
-async function verifyFilteredCircle(browser,width,height,theme){
+async function rotateBeforeSpendReply(page,lost,rotate){
+ const saved=Promise.withResolvers();
+ const gate=Promise.withResolvers();
+ await page.route(origin+'/api/resources/change',async route=>{
+  try{
+   const response=await route.fetch({timeout:6000});
+   saved.resolve(response.status());
+   await gate.promise;
+   if(lost)await route.abort('failed');
+   else await route.fulfill({response});
+  }catch(error){saved.reject(error);throw error}
+ },{times:1});
+ let timer;
+ try{
+  await page.keyboard.press('Enter');
+  const timeout=new Promise((_,reject)=>{
+   timer=setTimeout(()=>reject(new Error('Spend did not reach the server')),6500);
+  });
+  assert.equal(await Promise.race([saved.promise,timeout]),200);
+  await rotate();
+ }finally{clearTimeout(timer);gate.resolve()}
+}
+
+async function verifyFilteredCircle(browser,width,height,theme,lost){
  const wizardCounters=[4,3,3,3,3,2,2,1,1].map((max,i)=>({
   name:'Ячейки '+(i+1)+' круга',id:'manual-level-'+(i+1),current:i===6?0:max,max
  }));
@@ -339,15 +362,48 @@ async function verifyFilteredCircle(browser,width,height,theme){
   await p.keyboard.press('Shift+Tab');await readFocus(1);
   await rotate(height,width,1);
   await p.keyboard.press('Enter');await ready();await frame(p);
-  await frame(p);
-  assert.deepEqual(await probe.evaluate(stop=>stop()),[]);
   const after=await read();
   assert.equal(commands.length,1);
   assert.equal(after.revision,before.revision+1);
   assert.deepEqual(after.characterSheet.counters,wizardCounters.map((c,i)=>i===6?{...c,current:1}:c));
   assert.deepEqual(after.state.slots,before.state.slots);
+  // A restored marker is now the only remaining charge. Commit a spend
+  // on the server but deliver its reply only after switching layouts.
+  await rotate(width,height,1);
+  await p.keyboard.press('Shift+Tab');await readFocus(0);
+  await rotateBeforeSpendReply(p,lost,async()=>{
+   const spent=await read();
+   assert.equal(spent.revision,after.revision+1);
+   assert.equal(spent.characterSheet.counters[6].current,0);
+   await rotate(height,width,0);
+  });
+  if(lost){
+   await p.locator('#sync-status[data-state=problem]').waitFor();
+   await readFocus(0);
+   assert.equal(commands.length,2);
+   await p.evaluate(()=>window.dispatchEvent(new Event('online')));
+  }
+  await ready();await readFocus(0);
+  assert.equal(commands.length,lost?3:2);
+  assert.ok(commands[1].mutationId);
+  if(lost)assert.deepEqual(commands[2],commands[1]);
+  const undo=p.locator('#toast.show #undo');
+  await undo.focus();
+  await p.setViewportSize({width,height});await frame(p);await frame(p);
+  assert.ok(await undo.evaluate(b=>{
+   const r=b.getBoundingClientRect();
+   return b===document.activeElement&&b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+  }));
+  await p.keyboard.press('Enter');await ready();await frame(p);
+  const final=await read();
+  assert.equal(commands.length,lost?4:3);
+  assert.equal(commands.at(-1).targetMutationId,commands[1].mutationId);
+  assert.equal(final.revision,after.revision+2);
+  assert.deepEqual(final.characterSheet,after.characterSheet);
+  assert.deepEqual(final.state.slots,after.state.slots);
+  assert.deepEqual(await probe.evaluate(stop=>stop()),[]);
   assert.deepEqual(errors,[]);
-  console.log('filtered circle',width,height,theme,'OK');
+  console.log('filtered circle',width,height,theme,lost?'lost':'delayed','OK');
  }finally{
   try{await p.close()}finally{if(game.server.listening)await game.stop()}
  }
@@ -355,7 +411,9 @@ async function verifyFilteredCircle(browser,width,height,theme){
 
 const browser=await chromium.launch({...(process.env.SKAZ_QA_ENGINE?{executablePath:process.env.SKAZ_QA_ENGINE}:{channel:'msedge'}),args:mode?['--blink-settings=minimumFontSize=24']:[]});
 try{
- for(const [w,h,t] of [[744,1133,'atlas'],[820,1180,'coal'],[982,1512,'polar']])await verifyFilteredCircle(browser,w,h,t);
+ for(const [w,h,t] of [[744,1133,'atlas'],[820,1180,'coal'],[982,1512,'polar']]){
+  for(const lost of [false,true])await verifyFilteredCircle(browser,w,h,t,lost);
+ }
  await verifyLongRail(browser);
  await verifyEmptyRail(browser,false);
  for(const loss of [null,'request','response'])await verifyEmptyRail(browser,true,loss);
